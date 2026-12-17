@@ -1045,7 +1045,8 @@ namespace ForestOverlay.Modules
             if (_stateText.text != s) _stateText.text = s;
         }
 
-        /// Settings' one-line note under an unticked Problem reports with reports held (audit r3
+        /// A one-line note for an unticked Problem reports with reports held; not drawn while the
+        /// page matches the mock (T-0871, after 1.0; was audit r3
         /// I-0265: the tick already says off; the page fits without scrolling). "" otherwise.
         public string HeldNote { get { return _heldNote; } }
         private string _heldNote = "";

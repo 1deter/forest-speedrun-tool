@@ -639,7 +639,6 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent PbsText = new GUIContent("Personal bests to Discord");
         private static readonly GUIContent DeleteRowText = new GUIContent("Delete the runs from the website");
         private static readonly GUIContent DeleteText = new GUIContent("DELETE");
-        private static readonly GUIContent NothingSentText = new GUIContent("NOTHING SENT YET");
         private static readonly GUIContent UpdatesHead = new GUIContent("UPDATES");
         private static readonly GUIContent PerfHead = new GUIContent("PERFORMANCE");
         private static readonly GUIContent CoresText = new GUIContent("Use " + CoreMask.Cores + " processor cores");
@@ -730,17 +729,16 @@ namespace ForestOverlay.Modules
                 bool on = _problems.SendOn;
                 if (TickRow(ref y, cw, ProblemsText, on)) _problems.SetSend(!on);
                 string st = _problems.StatusContent.text;
-                // off: only what is held, in one line (the tick says off; I-0265)
-                if (!on) y = Note(y, cw, _problems.HeldNote);
-                else if (!string.Equals(st, "Problem reports: on")) y = Note(y, cw, st);
+                // off: the mock's bare tick (the held-reports line: T-0871, after 1.0)
+                if (on && !string.Equals(st, "Problem reports: on")) y = Note(y, cw, st);
                 y = _problems.DrawOffer(y, cw);
             }
             if (_upload != null)
             {
                 bool post = _upload.PostPbs;
                 if (TickRow(ref y, cw, PbsText, post)) _upload.PostPbs = !post;   // logs itself
-                // no account yet: the reason in place of the action, grey (I-0261)
-                if (MenuRows.ActionRow(0f, ref y, cw, MenuRows.PageRow, DeleteRowText, _upload.HasAccount ? DeleteText : NothingSentText, _upload.CanDelete)) OpenDelete();
+                // the mock's plain DELETE, greyed with no account (a reason in its place: T-0871, after 1.0)
+                if (MenuRows.ActionRow(0f, ref y, cw, MenuRows.PageRow, DeleteRowText, DeleteText, _upload.CanDelete)) OpenDelete();
                 y = Note(y, cw, _upload.DeleteStatus);
             }
 
