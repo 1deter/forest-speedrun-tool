@@ -228,9 +228,11 @@ namespace ForestOverlay.Data
 
         /// Whether the "Lock: unavailable (...)" line draws (T-0891): only while the window is open, the hold is
         /// unavailable and a player exists - on the title it told nothing and sat under Edit HUD's title line.
-        public static bool LockLineShown(bool playerFound, bool lockAvailable, bool windowOpen)
+        /// `atTitle`: the title screen has a stand-in player (its camera rig), so a found player alone
+        /// does not mean in game (T-0891).
+        public static bool LockLineShown(bool playerFound, bool atTitle, bool lockAvailable, bool windowOpen)
         {
-            return playerFound && !lockAvailable && windowOpen;
+            return playerFound && !atTitle && !lockAvailable && windowOpen;
         }
 
         /// Lines drawn but never listed as a value (T-0806): the player hold

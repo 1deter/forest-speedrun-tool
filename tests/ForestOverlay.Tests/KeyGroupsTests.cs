@@ -109,10 +109,11 @@ namespace ForestOverlay.Tests
         [Fact]
         public void TheLockLineNeedsAPlayerAndAnOpenWindow()
         {
-            Assert.False(HudLines.LockLineShown(false, false, true));   // the title screen under Edit HUD
-            Assert.True(HudLines.LockLineShown(true, false, true));
-            Assert.False(HudLines.LockLineShown(true, true, true));
-            Assert.False(HudLines.LockLineShown(true, false, false));
+            Assert.False(HudLines.LockLineShown(true, true, false, true));    // the title screen: its stand-in player is found (under Edit HUD)
+            Assert.False(HudLines.LockLineShown(false, false, false, true));  // no player at all
+            Assert.True(HudLines.LockLineShown(true, false, false, true));    // in game, the lock not bound yet
+            Assert.False(HudLines.LockLineShown(true, false, true, true));
+            Assert.False(HudLines.LockLineShown(true, false, false, false));
         }
 
         // A line with no row reads no saved tick (T-0806): nothing left on the HUD a runner cannot untick.

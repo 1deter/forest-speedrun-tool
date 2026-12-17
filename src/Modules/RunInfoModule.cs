@@ -113,7 +113,7 @@ namespace ForestOverlay.Modules
             // when holding the player matters (T-0336: on the title screen it
             // was a line of "unavailable (searching...)" that told nothing; T-0891:
             // still drawn under Edit HUD's title line there, so only with a player).
-            if (Ctx.Bridge != null && HudLines.LockLineShown(Ctx.Player.Found, Ctx.Bridge.PlayerLockAvailable, WindowOpen()))
+            if (Ctx.Bridge != null && HudLines.LockLineShown(Ctx.Player.Found, Game.PlayerRef.AtTitleScreen, Ctx.Bridge.PlayerLockAvailable, WindowOpen()))
             {
                 string status = Ctx.Bridge.LockStatus;
                 if (_lockText == null || !string.Equals(status, _lockFor))
