@@ -70,6 +70,19 @@ namespace ForestOverlay.Core
             y = MenuRows.Band(0f, y, w, text, BandGap);
         }
 
+        /// A bare action word on a page (ADD KEY, REMOVE: the mock's white capitals, no box, T-0835):
+        /// its width, and the word drawn ending at `right`, lit under the pointer; true on a click.
+        public const int WordSize = 13;
+        public static float WordWidth(GUIContent text) { return MenuRows.Width(text, WordSize, true); }
+        public static bool Word(float right, float y, GUIContent text, bool enabled)
+        {
+            float tw = WordWidth(text);
+            Rect r = new Rect(right - tw, y, tw, Row.H);
+            bool hot = enabled && !Dropdown.AnyOpen && MenuRows.Hot(r);
+            MenuRows.Text(r, text, WordSize, TextAnchor.MiddleRight, !enabled ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.White, true);
+            return enabled && !Dropdown.AnyOpen && MenuRows.Click(r);
+        }
+
         /// A plain tick row: the words at the left, the tick at the right; returns the value
         /// after a click.
         public static bool Tick(ref float y, float w, bool on, GUIContent label)

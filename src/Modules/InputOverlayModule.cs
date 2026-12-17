@@ -42,6 +42,7 @@ namespace ForestOverlay.Modules
         private const float DragStartPx = 4f;    // a press that moves less is a click (picks the key)
         private const int LabelBase = 15, NameBase = 9;
         private const float MinOpacity = 0.1f;
+        private const float DefaultOpacity = 0.8f;   // the mock's 80 (T-0835); a saved value stays
         private const float WriteAfter = 0.5f;
 
         private sealed class Cell
@@ -118,7 +119,7 @@ namespace ForestOverlay.Modules
             _mouseCfg = ctx.Config.Bind("Inputs", "MouseButtons", true, "Show the mouse buttons (M1, M3, M2) beside the keys.");
             _namesCfg = ctx.Config.Bind("Inputs", "ActionNames", false, "Write the game's action in small text inside each key (Forward, Jump...).");
             _pitchCfg = ctx.Config.Bind("Inputs", "KeySize", KeyBlock.Pitch, "The pitch of the keys in pixels (48 = 100 %). Size the block by its frame in Edit HUD.");
-            _opacityCfg = ctx.Config.Bind("Inputs", "Opacity", 1f, "How solid the keys are, 0.1 to 1.");
+            _opacityCfg = ctx.Config.Bind("Inputs", "Opacity", DefaultOpacity, "How solid the keys are, 0.1 to 1.");
             _colourCfg = ctx.Config.Bind("Inputs", "PressedColour", 0, "The colour of a held key: 0 White, 1 Yellow, 2 Green, 3 Red, 4 Blue.");
             _xCfg = ctx.Config.Bind("Inputs", "X", -1f, "The block's left edge in pixels (-1 = bottom centre).");
             _yCfg = ctx.Config.Bind("Inputs", "Y", -1f, "The block's top edge in pixels (-1 = bottom centre).");
@@ -744,14 +745,13 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent OnlyTip = new GUIContent("A key is drawn only while it is held. This window still shows every key so you can place the block.");
         private static readonly GUIContent KeysHead = new GUIContent("KEYS");
         private static readonly GUIContent AddText = new GUIContent("ADD KEY");
-        private static readonly GUIContent AddTip = new GUIContent("Press a key: it lands where it sits on a keyboard.");
+        private static readonly GUIContent AddTip = new GUIContent("Press a key: it lands where it sits on a keyboard. Click a key on screen to pick it and REMOVE it.");
         private static readonly GUIContent DefaultText = new GUIContent("DEFAULT KEYS");
         private static readonly GUIContent DefaultTip = new GUIContent("The keys the game's own bindings use for moving, jumping, sprinting and crouching, and the mouse.");
         private static readonly GUIContent WaitingText = new GUIContent("Press the key to add");
         private static readonly GUIContent CancelText = new GUIContent("ESC CANCELS");
         private static readonly GUIContent RemoveText = new GUIContent("REMOVE");
         private static readonly GUIContent NoKeysText = new GUIContent("No keys yet: ADD KEY, or DEFAULT KEYS for the moving keys.");
-        private static readonly GUIContent PickHint = new GUIContent("Click a key on screen to pick it.");
         private readonly GUIContent _sizeShown = new GUIContent(""), _opacityShown = new GUIContent(""), _colourName = new GUIContent("");
         private readonly GUIContent _pickedName = new GUIContent(""), _pickedAction = new GUIContent("");
         private int _sizeShownFor = -1, _opacityShownFor = -1;
@@ -820,18 +820,19 @@ namespace ForestOverlay.Modules
             }
             else
             {
-                float bw = (w - 6f) * 0.5f;
-                Rect addR = new Rect(0f, y, bw, EditRows.RowH - 2f), defR = new Rect(bw + 6f, y, bw, EditRows.RowH - 2f);
-                if (WinPx.Button(addR, AddText))
+                // the mock's two bare capitals at the row's right (T-0835): DEFAULT KEYS last
+                float dw = EditRows.WordWidth(DefaultText), aw = EditRows.WordWidth(AddText);
+                Rect defR = new Rect(w - dw, y, dw, EditRows.RowH - 4f), addR = new Rect(w - dw - 18f - aw, y, aw, EditRows.RowH - 4f);
+                if (EditRows.Word(addR.xMax, y, AddText, true))
                 {
                     _capturing = true;
                     Host.Hotkeys.HoldCapture();
                     SetStatus("");
                 }
-                if (WinPx.Button(defR, DefaultText)) DefaultKeys();
+                if (EditRows.Word(defR.xMax, y, DefaultText, true)) DefaultKeys();
                 UiKit.Hint(addR, AddTip);
                 UiKit.Hint(defR, DefaultTip);
-                y += EditRows.RowH + 2f;
+                y += EditRows.RowH;
             }
             if (_picked.Length > 0)
             {
@@ -841,17 +842,16 @@ namespace ForestOverlay.Modules
                     _pickedName.text = KeyboardGrid.LabelFor(_picked);
                     _pickedAction.text = ActionWord(_picked);
                 }
-                float rw = Mathf.Max(70f, WinPx.CalcSize(GUI.skin.button, RemoveText).x + 12f);
+                float rw = EditRows.WordWidth(RemoveText);
                 WinPx.Label(new Rect(0f, y, w - rw - 6f, EditRows.RowH - 4f), _pickedName, EditRows.Label);
                 if (_pickedAction.text.Length > 0)
                 {
                     float nw = WinPx.CalcSize(EditRows.Label, _pickedName).x + 12f;
                     WinPx.Label(new Rect(nw, y, Mathf.Max(0f, w - rw - nw - 6f), EditRows.RowH - 4f), _pickedAction, UiKit.HintStyle);
                 }
-                if (WinPx.Button(new Rect(w - rw, y, rw, EditRows.RowH - 4f), RemoveText)) RemovePicked();
+                if (EditRows.Word(w, y, RemoveText, true)) RemovePicked();
                 y += EditRows.RowH;
             }
-            else if (_cells.Count > 0) { y += UiText.Draw(0f, y, w, PickHint, UiKit.HintStyle) + 2f; }
             if (_keys.Count == 0) y += UiText.Draw(0f, y, w, NoKeysText, UiKit.HintStyle) + 2f;
             if (_status.text.Length > 0) y += UiText.Draw(0f, y, w, _status, UiKit.HintStyle) + 4f;
             return y + 8f;
