@@ -7111,7 +7111,7 @@ choice list), and `CoopSteamNGUI.LobbySetupScreen._playerCountInput` (a
 | Child | Components | Role |
 |---|---|---|
 | `Label` | `UILabel`, `UiTranslationLabel` | the setting's name |
-| `Popup List` | `UIPopupList`, `BoxCollider` (**disabled**), `UIButtonColor`, `UIPlaySound`, `UIKeyNavigation`; child `PopupLABEL_SWITCH` (`UILabel`, `UiTranslationPopupLabel`, a disabled `BoxCollider`) | holds the choices and the pick; the label shows it |
+| `Popup List` | `UIPopupList`, `BoxCollider` (**disabled**), `UIButtonColor`, `UIPlaySound`, `UIKeyNavigation`; child `PopupLABEL_SWITCH` (`UILabel`, `UiTranslationPopupLabel`, a disabled `BoxCollider`) on the Display / Graphics rows, `PopupLabel` (`UILabel`, `UiTranslationPopupLabel`) on the Controls / Gameplay rows (bridge 2026-12-17, T-0879: 29 PopupLABEL_SWITCH, all on Display / Graphics; `UILabel.enabled = false` on a PopupLabel hides it and the game does not switch it back on; tasks/notes/T-0879-probe.md) | holds the choices and the pick; the label shows it |
 | `Fwd`, `Bwd` | `UITexture`, `UIButton`, `BoxCollider`, `TheForest.UI.ToggleUIPopupListSelection` (`_target` the popup, `_direction` `Previous` / `Next`, `_active`), `UIKeyNavigation` | the right / left arrow |
 | `BG` | `UISprite` (depth -18), `BoxCollider` (trigger, enabled), `UIButtonColor` | the row's dark box and hover; covers the arrows' span |
 
