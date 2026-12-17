@@ -248,10 +248,10 @@ Written by ClipWatch.cs; info / warning.
 
 ## `Collectibles refresh`
 
-Meaning: Dev build only. A collectibles refresh that took over 10 ms, split by reader (survival book, nature guide, passengers, item catalogue), to name the slow one in a load (T-0839).
+Meaning: Dev build only. A collectibles refresh that took over 10 ms, split by reader (survival book, nature guide, passengers, item catalogue, the drawings and bag read, pick-up detection), to name the slow one in a load (T-0839).
 Written by CollectiblesModule.cs; info.
 
-- info `Collectibles refresh: <..> ms - book <..>, nature <..>, passengers <..>, catalogue <..>.`
+- info `Collectibles refresh: <..> ms - book <..>, nature <..>, passengers <..>, catalogue <..>, seen (drawings, bag) <..>, pickups <..>.`
 
 ## `Collection list`
 

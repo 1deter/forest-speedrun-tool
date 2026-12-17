@@ -277,18 +277,25 @@ namespace ForestOverlay.Modules
                 }
             }
 #if DEV
-            // Which reader a slow refresh spent its time in (T-0839: the
-            // 20-60 ms tick in a load).
             float t4 = Time.realtimeSinceStartup;
-            if (t4 - t0 > 0.010f)
-                Ctx.Log.LogInfo("Collectibles refresh: " + ((t4 - t0) * 1000f).ToString("0.0") + " ms - book " +
-                                ((t1 - t0) * 1000f).ToString("0.0") + ", nature " + ((t2 - t1) * 1000f).ToString("0.0") +
-                                ", passengers " + ((t3 - t2) * 1000f).ToString("0.0") + ", catalogue " +
-                                ((t4 - t3) * 1000f).ToString("0.0") + ".");
 #endif
 
             UpdateSeen();
+#if DEV
+            float t5 = Time.realtimeSinceStartup;
+#endif
             DetectPickups(now);
+#if DEV
+            // Which reader a slow refresh spent its time in (T-0839: the
+            // 20-60 ms tick in a load).
+            float t6 = Time.realtimeSinceStartup;
+            if (t6 - t0 > 0.010f)
+                Ctx.Log.LogInfo("Collectibles refresh: " + ((t6 - t0) * 1000f).ToString("0.0") + " ms - book " +
+                                ((t1 - t0) * 1000f).ToString("0.0") + ", nature " + ((t2 - t1) * 1000f).ToString("0.0") +
+                                ", passengers " + ((t3 - t2) * 1000f).ToString("0.0") + ", catalogue " +
+                                ((t4 - t3) * 1000f).ToString("0.0") + ", seen (drawings, bag) " + ((t5 - t4) * 1000f).ToString("0.0") +
+                                ", pickups " + ((t6 - t5) * 1000f).ToString("0.0") + ".");
+#endif
             if (showing) RebuildRows();
             else if (_timerKeys.Count > 0 || _timerLines.Count > 0 || now < _choicesUntil) UpdateTimerLines(BuildBlocks(), now);
             return true;
