@@ -122,8 +122,8 @@ namespace ForestOverlay.Core
             if (text.Length == 0) return;
             NoticeStack.Entry e = _stack.Add(text, Time.unscaledTime, 0f, true);
             if (e == null) return;
-            e.Kind = NoticeKind.Happened;
-            e.Sentence = true;
+            e.Kind = NoticeKind.Waits;   // waits on the runner, in capitals like the rest (T-0815)
+            e.Sentence = false;
             e.What = text;
             e.Why = e.Cap = e.Word = e.Go = "";
         }

@@ -652,7 +652,7 @@ namespace ForestOverlay.Modules
                     string msg = "Start state not restored - " + error + ". Teleported only.";
                     _status = "";   // said once, under the button clicked
                     RestartStatus(s, from, msg);
-                    if (!Host.AnyPanelOpen()) Ctx.Notice.Show(NoticeKind.NotDone, "START STATE NOT RESTORED", NoticeRules.Grey(error));
+                    if (!Host.AnyPanelOpen()) Ctx.Notice.Show(NoticeKind.NotDone, "START STATE NOT RESTORED", "teleported only, " + NoticeRules.Grey(error));
                 });
                 return;
             }
@@ -741,9 +741,21 @@ namespace ForestOverlay.Modules
                 string msg = "Run not started - " + error + ".";
                 _status = "";
                 RestartStatus(s, from, msg);
-                NoticeRules.Go go;
-                if (!Host.AnyPanelOpen()) Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.RunNotStartedWhy(error, out go));
+                if (!Host.AnyPanelOpen()) NotStartedNotice(error);
             });
+        }
+
+        /// RUN NOT STARTED and its cause, with a key to the fix where one
+        /// goes there (as run mode's NotStarted, T-0815 checker).
+        private void NotStartedNotice(string cause)
+        {
+            NoticeRules.Go go;
+            string why = NoticeRules.RunNotStartedWhy(cause, out go);
+            if (go == NoticeRules.Go.Updates)
+                Ctx.Notice.ShowGo(NoticeKind.NotDone, NoticeRules.RunNotStarted, why, UpdateModule.TabId, "Updates");
+            else if (go == NoticeRules.Go.Runs && Ctx.RunsTabOwner != null)
+                Ctx.Notice.ShowGo(NoticeKind.NotDone, NoticeRules.RunNotStarted, why, Ctx.RunsTabOwner.Id, "Runs");
+            else Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, why);
         }
 
         /// A run start's load placed the player (its save's own place and

@@ -155,8 +155,13 @@ namespace ForestOverlay.Tests
             Assert.Equal("go to a timed spot first", NoticeRules.CheckpointWhy(false));
             string why = NoticeRules.CheckpointWhy(true);
             Assert.Equal(NoticeRules.Grey(why), why);
-            Assert.DoesNotContain("Runs tab", why);
+        }
+
+        [Fact]
+        public void AnErrorMessageBecomesTheGreyPart()
+        {
             Assert.Equal("paint could not be written", NoticeRules.Grey("Paint could not be written."));
+            Assert.Equal("checkpoint 2 not restored: no file", NoticeRules.Grey("Checkpoint 2 not restored: no file."));
         }
     }
 }

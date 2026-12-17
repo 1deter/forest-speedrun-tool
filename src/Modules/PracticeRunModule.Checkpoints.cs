@@ -175,7 +175,7 @@ namespace ForestOverlay.Modules
         private void CheckpointMessage(string text)
         {
             _cpStatus.text = text;
-            if (!TabShowing) Ctx.Notice.Show(text, 6f);
+            if (!TabShowing) Ctx.Notice.Show(NoticeKind.NotDone, "NOT RESTARTED", NoticeRules.Grey(text));
         }
 
         private void RestartFromCheckpoint(int index)
