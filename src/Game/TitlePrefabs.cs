@@ -20,15 +20,19 @@ namespace ForestOverlay.Game
     // asset takes 53-85 ms, Instantiate 1 ms, InitPrefabList 0. Preloading
     // the asset first did not help.
     //
-    // WHAT: once the title has idled IdleSeconds, make that request here
-    // (the same freeze, at the title, while the runner looks at it) and keep
-    // it; a prefix on Resources.LoadAsync(string, Type) hands the kept
-    // request - a real one Unity made, already done - to the next call for
-    // that path, once. The next title makes a new one. Nothing in game.
+    // WHAT: once the title has shown IdleSeconds with no load under way,
+    // make that request here (the same freeze, at the title, before the
+    // click) and keep it; a prefix on Resources.LoadAsync(string, Type) hands
+    // the kept request - a real one Unity made, already done - to the next
+    // call for that path, once. A request not taken is dropped when the
+    // title goes; the next title makes a new one. Nothing in game. A load
+    // that asked first (a click inside IdleSeconds) stops this title's
+    // request, so a quick Continue never pays twice.
     //
     // UNPROVED (the tester decides): which overload the loader calls (both
-    // public ones end in LoadAsync(string, Type)) and that it only yields
-    // the request and reads its asset.
+    // public ones end in LoadAsync(string, Type)), that Harmony can prefix
+    // that one (Apply refuses an internal call), and that the loader only
+    // yields the request and reads its asset.
     // ------------------------------------------------------------------
     public static class TitlePrefabs
     {
@@ -52,6 +56,8 @@ namespace ForestOverlay.Game
             _target = typeof(Resources).GetMethod("LoadAsync", BindingFlags.Static | BindingFlags.Public, null,
                                                    new Type[] { typeof(string), typeof(Type) }, null);
             if (_target == null) return "Resources.LoadAsync(string, Type) not found";
+            if ((_target.GetMethodImplementationFlags() & MethodImplAttributes.InternalCall) != 0)
+                return "Resources.LoadAsync(string, Type) is an internal call here: not patchable";
             harmony.Patch(_target, prefix: new HarmonyMethod(typeof(TitlePrefabs).GetMethod("Prefix", BindingFlags.Static | BindingFlags.NonPublic)));
             _on = true;
             _madeThisTitle = false;
@@ -74,11 +80,13 @@ namespace ForestOverlay.Game
             {
                 _titleSince = -1f;
                 _madeThisTitle = false;
+                _ready = null;   // not taken: a fresh one at the next title
                 return;
             }
             float now = Time.realtimeSinceStartup;
             if (_titleSince < 0f) _titleSince = now;
             if (_madeThisTitle || _ready != null || now - _titleSince < IdleSeconds) return;
+            if (GameLoading.Now) { _madeThisTitle = true; return; }   // a load from the title is under way
             _madeThisTitle = true;
 
             long start = Stopwatch.GetTimestamp();
@@ -94,9 +102,14 @@ namespace ForestOverlay.Game
 
         private static bool Prefix(object[] __args, ref ResourceRequest __result)
         {
-            if (!_on || _making || _ready == null) return true;
+            if (!_on || _making) return true;
             string path = __args != null && __args.Length > 0 ? __args[0] as string : null;
             if (!string.Equals(path, Path, StringComparison.Ordinal)) return true;
+            if (_ready == null)
+            {
+                _madeThisTitle = true;   // the loader asked first: no second request on this title
+                return true;
+            }
             __result = _ready;
             _ready = null;
             Handed++;
