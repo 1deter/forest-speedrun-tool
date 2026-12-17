@@ -114,5 +114,16 @@ namespace ForestOverlay.Tests
             ItemSearch.Find("", names, null, found);
             Assert.Equal(new[] { 1, 2, 0 }, found.ToArray());
         }
+
+        [Fact]
+        public void CapsKeepsTheLengthSoTheMatchedPlacesLineUp()
+        {
+            Assert.Equal("MODERN AXE", ItemSearch.Caps("Modern axe"));
+            Assert.Equal("", ItemSearch.Caps(null));
+            var at = new List<int>();
+            ItemSearch.Match("mda", "Modern axe", at);
+            Assert.Equal("MODERN AXE".Length, ItemSearch.Caps("Modern axe").Length);
+            Assert.NotEmpty(at);
+        }
     }
 }

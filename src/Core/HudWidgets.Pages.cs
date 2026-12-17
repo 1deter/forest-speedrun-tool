@@ -189,7 +189,7 @@ namespace ForestOverlay.Core
                         else done = true;
                     }
                 }
-                else if (DrawFoot(fy, area.width, BackWord)) LeaveLevel();
+                else if (DrawFoot(fy, area.width, was == Page.Values ? DoneWord : BackWord)) LeaveLevel();   // the mock's Values foot is ESC DONE (T-0912)
             }
             return done;
         }
@@ -405,11 +405,12 @@ namespace ForestOverlay.Core
             // once per edit (CloseText), never per keystroke.
             if (_textLine != i) OpenText(i);
             TextKeys();
-            if (_beforeShown.text != _beforeEdit) _beforeShown.text = _beforeEdit;
-            if (_afterShown.text != _afterEdit) _afterShown.text = _afterEdit;
+            // At rest the two values are dim capitals, as the mock's ROPE (T-0912); typed, they show as typed.
+            if (_beforeShown.text != _beforeEdit) { _beforeShown.text = _beforeEdit; _beforeCaps.text = _beforeEdit.ToUpperInvariant(); }
+            if (_afterShown.text != _afterEdit) { _afterShown.text = _afterEdit; _afterCaps.text = _afterEdit.ToUpperInvariant(); }
             bool tb = _textEdit.Is(TextBefore), ta = _textEdit.Is(TextAfter);
-            if (MenuRows.ValueRow(0f, ref y, w, MenuRows.SideRow, TextBeforeText, _beforeShown, tb, false, false)) BeginText(TextBefore, _beforeEdit);
-            if (MenuRows.ValueRow(0f, ref y, w, MenuRows.SideRow, TextAfterText, _afterShown, ta, false, false)) BeginText(TextAfter, _afterEdit);
+            if (MenuRows.ValueRow(0f, ref y, w, MenuRows.SideRow, TextBeforeText, tb ? _beforeShown : _beforeCaps, tb, false, false, true)) BeginText(TextBefore, _beforeEdit);
+            if (MenuRows.ValueRow(0f, ref y, w, MenuRows.SideRow, TextAfterText, ta ? _afterShown : _afterCaps, ta, false, false, true)) BeginText(TextAfter, _afterEdit);
 
             if (item) return DrawItemExtras(y, w, settings, i);
 
@@ -433,6 +434,7 @@ namespace ForestOverlay.Core
         private const int TextBefore = 1, TextAfter = 2;
         private readonly CaretEdit _textEdit = new CaretEdit { Max = HudLayout.MaxText };
         private readonly GUIContent _beforeShown = new GUIContent(""), _afterShown = new GUIContent("");
+        private readonly GUIContent _beforeCaps = new GUIContent(""), _afterCaps = new GUIContent("");
 
         private void BeginText(int which, string from)
         {

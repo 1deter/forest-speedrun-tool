@@ -19,6 +19,7 @@ namespace ForestOverlay.Core
     public sealed partial class HudWidgets
     {
         private const int VisibleResults = 7;
+        private const int PlusSize = 11, ResultSize = 11;   // the mock's 16 and 15 px at the window's 1.40625 px a unit
 
         private readonly GUIContent[] _itemNames = new GUIContent[ItemValues.MaxSlots];
         private readonly List<string> _slotNames = new List<string>();
@@ -45,14 +46,14 @@ namespace ForestOverlay.Core
         }
 
         private static readonly GUIContent PlusText = new GUIContent("+");
+        private static readonly GUIContent PlusItemText = new GUIContent("+  Item");
         private static readonly GUIContent AddHint = new GUIContent("Type an item");
         private readonly object _addField = new object();
         private static readonly GUIContent NoMatchText = new GUIContent("No item matches.");
         private static readonly GUIContent FullText = new GUIContent("All 12 item values are in use.");
         private static readonly GUIContent HideAtZeroText = new GUIContent("Hide at 0");
         private static readonly GUIContent RemoveText = new GUIContent("REMOVE");
-        private static readonly GUIContent RemoveRowText = new GUIContent("This value");
-        private static GUIStyle _hitStyle;
+        private static GUIStyle _hitStyle, _restStyle, _pickStyle;
         private static object _itemStylesFor;
 
         private static void EnsureItemStyles()
@@ -61,6 +62,12 @@ namespace ForestOverlay.Core
             _itemStylesFor = UiKit.Palette;
             _hitStyle = UiKit.Style(EditRows.Label);
             _hitStyle.normal.textColor = UiKit.Accent;
+            _hitStyle.fontSize = ResultSize;
+            _restStyle = UiKit.Style(EditRows.Label);
+            _restStyle.normal.textColor = MenuRows.Dim;
+            _restStyle.fontSize = ResultSize;
+            _pickStyle = UiKit.Style(_restStyle);
+            _pickStyle.normal.textColor = Color.white;
         }
 
         private GUIContent ItemContent(HudSettings settings, int slot)
@@ -114,8 +121,8 @@ namespace ForestOverlay.Core
 
         private float DrawPlus(float y, float w)
         {
-            // the + as a bare mark on its own row (no button box, T-0773)
-            if (MenuRows.Action(new Rect(0f, y, 24f, EditRows.LinkH - 4f), PlusText, 18, true, TextAnchor.MiddleLeft))
+            // "+  Item" dim on its own row (no button box, T-0773; the mock's row.plus, T-0912)
+            if (MenuRows.Action(new Rect(0f, y, MenuRows.ActionWidth(PlusItemText, PlusSize) + 8f, EditRows.LinkH - 4f), PlusItemText, PlusSize, true, TextAnchor.MiddleLeft, MenuRows.Dim, false))
             {
                 _adding = true;
                 _addQuery = "";
@@ -174,21 +181,20 @@ namespace ForestOverlay.Core
             return y;
         }
 
-        // A result row: the picked one has the accent edge and a faint fill; true when it was clicked and added.
+        // A result row: dim capitals, the typed letters yellow; the picked one white on a faint fill (the mock's
+        // row.m / .sel, T-0912). True when it was clicked and added.
         private bool DrawResult(ref float y, float w, int k, HudSettings settings)
         {
             Rect row = new Rect(0f, y, w, EditRows.RowH - 2f);
             if (k == _addPick)
             {
                 Color keep = GUI.color;
-                GUI.color = new Color(UiKit.Accent.r, UiKit.Accent.g, UiKit.Accent.b, 0.18f);
+                GUI.color = new Color(1f, 1f, 1f, 0.08f);
                 WinPx.DrawTexture(row, Texture2D.whiteTexture);
-                GUI.color = UiKit.Accent;
-                WinPx.DrawTexture(new Rect(0f, y, 3f, row.height), Texture2D.whiteTexture);
                 GUI.color = keep;
             }
             ResultRow rr = _rows[k];
-            GUIStyle plain = EditRows.Label;
+            GUIStyle plain = k == _addPick ? _pickStyle : _restStyle;
             float x = 6f;
             for (int p = 0; p < rr.Parts.Length; p++)
             {
@@ -230,13 +236,14 @@ namespace ForestOverlay.Core
             _addPick = 0;
             _addTop = 0;
             while (_rows.Count < _found.Count) _rows.Add(new ResultRow());
-            for (int k = 0; k < _found.Count; k++) BuildRow(_rows[k], _catLabel[_found[k]]);
+            for (int k = 0; k < _found.Count; k++) BuildRow(_rows[k], _catLabel[_found[k]]);   // shown as capitals, matched on the label
         }
 
         // The name cut where the matched letters start and stop.
         private void BuildRow(ResultRow row, string label)
         {
             ItemSearch.Match(_addQuery, label, _hitAt);
+            string shown = ItemSearch.Caps(label);
             List<GUIContent> parts = new List<GUIContent>();
             List<bool> hits = new List<bool>();
             int start = 0;
@@ -245,7 +252,7 @@ namespace ForestOverlay.Core
             {
                 bool h = i < label.Length && _hitAt.Contains(i);
                 if (i < label.Length && h == hit) continue;
-                parts.Add(new GUIContent(label.Substring(start, i - start)));
+                parts.Add(new GUIContent(shown.Substring(start, i - start)));
                 hits.Add(hit);
                 start = i;
                 hit = h;
@@ -305,8 +312,12 @@ namespace ForestOverlay.Core
                 settings.SetItemHidesAtZero(slot, !hide);
                 if (_log != null) _log.LogInfo("Edit HUD: item value " + settings.ItemName(slot) + " hide at 0 " + (!hide ? "on" : "off") + ".");
             }
-            // REMOVE: an action, bare capitals at the row's right
-            if (MenuRows.ActionRow(0f, ref y, w, MenuRows.SideRow, RemoveRowText, RemoveText, true))
+            // REMOVE: bare capitals alone at the row's right, no label (the mock's last row, T-0912)
+            RowLook rk = MenuRows.SideRow;
+            float aw = MenuRows.ActionWidth(RemoveText, rk.Value);
+            bool remove = MenuRows.Action(new Rect(w - rk.Edge - aw, y, aw, rk.H), RemoveText, rk.Value, true, TextAnchor.MiddleRight);
+            y += rk.H;
+            if (remove)
             {
                 string name = settings.ItemName(slot);
                 CloseText();

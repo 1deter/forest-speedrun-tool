@@ -345,12 +345,19 @@ namespace ForestOverlay.Core
         /// As Value; `bad`: the typed text cannot be kept - it shows red (T-0781).
         public static bool Value(Rect r, GUIContent shown, int size, bool typing, bool off, bool bad)
         {
+            return Value(r, shown, size, typing, off, bad, false);
+        }
+
+        /// As Value; `quiet`: the text rests dim and not bold (the mock's Text before / after values, T-0912).
+        public static bool Value(Rect r, GUIContent shown, int size, bool typing, bool off, bool bad, bool quiet)
+        {
             if (typing) _typingFrame = Time.frameCount;
             bool hot = !off && !typing && Hot(r);
             bool empty = shown == null || shown.text.Length == 0;
             float caret = typing ? 5f : 0f;
             Rect tr = new Rect(r.x, r.y, r.width - caret, r.height);
             if (empty && !typing) Text(tr, DashText, size, TextAnchor.MiddleRight, off ? Faint : hot ? Hover : Grey, true);
+            else if (!empty && quiet && !typing) Text(tr, shown, size, TextAnchor.MiddleRight, off ? Faint : hot ? Hover : Dim, false);
             else if (!empty) Text(tr, shown, size, TextAnchor.MiddleRight, off ? Faint : bad ? Red : hot ? Hover : White, true);
             if (typing) Fill(new Rect(r.xMax - 2f, r.y + r.height * 0.5f - size * 0.6f, 2f, size * 1.2f), Yellow);
             return !off && !typing && Click(r);
@@ -359,11 +366,17 @@ namespace ForestOverlay.Core
         /// A row with a typed value at its right: the label, the value. Returns true on a click on the value.
         public static bool ValueRow(float x, ref float y, float w, RowLook k, GUIContent label, GUIContent shown, bool typing, bool off, bool capitals)
         {
+            return ValueRow(x, ref y, w, k, label, shown, typing, off, capitals, false);
+        }
+
+        /// As ValueRow; `quiet`: the value rests dim and not bold (see Value).
+        public static bool ValueRow(float x, ref float y, float w, RowLook k, GUIContent label, GUIContent shown, bool typing, bool off, bool capitals, bool quiet)
+        {
             x += k.Pad; w -= k.Pad * 2f;
             RowLine(x, y, w);
             Text(new Rect(x, y, w * 0.45f, k.H), label, k.Label, TextAnchor.MiddleLeft, off ? Faint : typing ? Yellow : White, false);
             Rect v = new Rect(x + w * 0.45f, y, w * 0.55f - Right(k), k.H);
-            bool hit = Value(v, shown, capitals ? k.Value : k.Label, typing, off);
+            bool hit = Value(v, shown, capitals ? k.Value : k.Label, typing, off, false, quiet);
             y += k.H;
             return hit;
         }
@@ -630,8 +643,14 @@ namespace ForestOverlay.Core
         /// An action as bare capitals in `r` (no button box): grey and dead while it cannot act.
         public static bool Action(Rect r, GUIContent text, int size, bool can, TextAnchor a)
         {
+            return Action(r, text, size, can, a, White, true);
+        }
+
+        /// An action drawn in `rest` (white when lit), bold or not: the Values list's quiet "+  Item" (T-0912).
+        public static bool Action(Rect r, GUIContent text, int size, bool can, TextAnchor a, Color rest, bool bold)
+        {
             bool hot = can && Hot(r);
-            Text(r, text, size, a, !can ? Faint : hot ? Hover : White, true);
+            Text(r, text, size, a, !can ? Faint : hot ? White : rest, bold);
             return can && Click(r);
         }
 

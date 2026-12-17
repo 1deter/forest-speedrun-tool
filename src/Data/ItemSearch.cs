@@ -100,6 +100,15 @@ namespace ForestOverlay.Data
         }
 
         /// A rank for a name that matched (lower is better); -1 when it does not.
+        /// A result's name as capitals for the list (the mock's row.m, T-0912), the same length as `label`
+        /// so the matched places still line up; `label` itself when a letter would change the length.
+        public static string Caps(string label)
+        {
+            if (string.IsNullOrEmpty(label)) return label ?? "";
+            string up = label.ToUpperInvariant();
+            return up.Length == label.Length ? up : label;
+        }
+
         public static int Rank(string query, string name)
         {
             if (name == null) return -1;
