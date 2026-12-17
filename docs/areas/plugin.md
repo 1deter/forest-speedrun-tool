@@ -320,7 +320,7 @@ second comes or it is let go; tested), `Core/HotkeyMap`,
 
 Every key the tool reads is a bind (T-0776, ui-pass round 5; T-0783's defaults,
 a runner's stored binds keep loading): the zone
-editor's (`zone.*`: click place, right click undo click, the turn binds unbound
+editor's (`zone.*`: click place, right click undo click, the turn binds R / Shift+R beside the wheel (T-0523)
 (the mouse wheel turns the grid), Tab / Shift + Tab next / previous zone, G grid
 size, Backspace remove), the
 replay's (`replay.*`: Space, Left / Right 5 s and Shift + Left / Right 1 s, `,` / `.` a

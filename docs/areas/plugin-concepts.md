@@ -104,7 +104,7 @@ concept before changing its feature. Where the code lives:
   upright plane through the footprint facing the camera. G cycles the grid
   (off, 0.5, 1, 2, 4 m; x / z only - the ground keeps its height), the
   mouse wheel turns it 15 degrees a step and the box takes the grid's turn
-  (the turn binds stay, unbound by default); Tab / Shift+Tab pick start / a
+  (R / Shift+R turn it too, T-0523); Tab / Shift+Tab pick start / a
   checkpoint / a new checkpoint / end - for about a second the zone before
   and after show grey beside the title, sliding sideways, with one mark per
   zone under it (the pick yellow, the start green, the end red; idea D,
