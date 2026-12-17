@@ -34,7 +34,7 @@ namespace ForestOverlay.Modules
         public override string DisplayName { get { return "Settings"; } }
         public override bool HasTab { get { return true; } }
         public override string TabTitle { get { return "Settings"; } }
-        public override int TabOrder { get { return 60; } }
+        public override int TabOrder { get { return TabOrders.Settings; } }
 
 
         // Key names: KeyCode.ToString() allocates, and the list asked for

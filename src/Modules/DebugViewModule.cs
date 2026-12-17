@@ -51,7 +51,7 @@ namespace ForestOverlay.Modules
         public override bool HasTab { get { return true; } }
         public override ForestOverlay.Data.Feature Feature { get { return ForestOverlay.Data.Feature.Views; } }
         public override string TabTitle { get { return "Views"; } }
-        public override int TabOrder { get { return 46; } }   // PRACTICE, VIEWS, 100% (47), SETTINGS: the mocks' and decisions.md's order (T-0889); the run file has no Views
+        public override int TabOrder { get { return TabOrders.Views; } }
 
         public override bool HoldsPlayer { get { return _freeCamOn; } }
         public override bool ModeOn { get { return _freeCamOn; } }

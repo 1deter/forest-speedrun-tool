@@ -27,7 +27,7 @@ namespace ForestOverlay.Modules
         public override string DisplayName { get { return "Updates"; } }
         public override bool HasTab { get { return true; } }
         public override string TabTitle { get { return "Updates"; } }
-        public override int TabOrder { get { return 70; } }
+        public override int TabOrder { get { return TabOrders.Updates; } }
 
         private UpdateChecker _checker;
         private bool _autoOpened;

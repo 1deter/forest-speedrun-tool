@@ -59,7 +59,7 @@ namespace ForestOverlay.Modules
         public override string DisplayName { get { return "Practice"; } }
         public override bool HasTab { get { return true; } }
         public override string TabTitle { get { return "Practice"; } }
-        public override int TabOrder { get { return 10; } }
+        public override int TabOrder { get { return TabOrders.Practice; } }
         public override bool IsPracticeOnly { get { return true; } }
 
         private SegmentLibrary _library;

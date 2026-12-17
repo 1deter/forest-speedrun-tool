@@ -205,6 +205,15 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void PracticeFileTabsRunPracticeViewsCollectiblesSettingsUpdates()
+        {
+            Assert.True(TabOrders.Practice < TabOrders.Views);
+            Assert.True(TabOrders.Views < TabOrders.Collectibles);
+            Assert.True(TabOrders.Collectibles < TabOrders.Settings);
+            Assert.True(TabOrders.Settings < TabOrders.Updates);
+        }
+
+        [Fact]
         public void FramesAreTheMocksFromThePaneX()
         {
             // 1920x1080 stage: the pane at mock 608 (96 + 512), 1124 wide, the frames 84 apart (T-0898)
