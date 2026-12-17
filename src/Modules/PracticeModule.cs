@@ -848,7 +848,7 @@ namespace ForestOverlay.Modules
             Segment s = TargetSpot;
             if (s == null)
             {
-                _status = NoticeRules.PickSpotFirst;
+                _status = NoticeRules.PickSpotStatus;
                 if (NoticeRules.PickSpotNoticeShows(TabShowing)) Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.NotRestarted, NoticeRules.PickSpotFirst);
                 return;
             }

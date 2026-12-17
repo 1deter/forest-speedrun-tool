@@ -20,7 +20,8 @@ namespace ForestOverlay.Tests
         public void F7WithNoSpotSaysWhatDidNotHappenAndWhy()
         {
             Assert.Equal("NOT RESTARTED", NoticeRules.NotRestarted);
-            Assert.Equal("Pick a spot first.", NoticeRules.PickSpotFirst);
+            Assert.Equal("pick a spot first", NoticeRules.PickSpotFirst);
+            Assert.Equal("Pick a spot first.", NoticeRules.PickSpotStatus);
             Assert.True(NoticeRules.PickSpotNoticeShows(false));    // window closed, or open on another tab
             Assert.False(NoticeRules.PickSpotNoticeShows(true));    // the Practice tab shows the status line
             Assert.Equal(NoticeRules.PickSpotFirst, NoticeRules.Grey(NoticeRules.PickSpotFirst));   // already the grey form

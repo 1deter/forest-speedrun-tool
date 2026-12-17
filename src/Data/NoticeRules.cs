@@ -79,7 +79,8 @@ namespace ForestOverlay.Data
         public const string AnotherStart = "another start is running";
         /// F7 with no spot picked (T-0822).
         public const string NotRestarted = "NOT RESTARTED";
-        public const string PickSpotFirst = "Pick a spot first.";   // the notice's line and the status line (T-0829)
+        public const string PickSpotFirst = "pick a spot first";   // the notice's grey line
+        public const string PickSpotStatus = "Pick a spot first.";   // the status line: the same sentence (T-0829)
         /// F7 with no spot: the notice shows unless the Practice tab itself is on screen (its status line says it there).
         public static bool PickSpotNoticeShows(bool practiceTabOnScreen) { return !practiceTabOnScreen; }
         public const string RestartTheGame = "restart the game";
