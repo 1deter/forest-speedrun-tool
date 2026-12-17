@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-286 prefixes from 1320 log calls.
+287 prefixes from 1321 log calls.
 
 ## `ActionRecorder`
 
@@ -288,6 +288,13 @@ Meaning: The dumper's component scan of the scene failed (dev).
 Written by GameBridge.cs; warning.
 
 - warning `Component scan failed: <ex.Message>`
+
+## `Could not clear the golds of`
+
+Meaning: CLEAR TIMES could not remove a spot's checkpoint segments or unfinished runs (the files its golds come from); the golds may stay (T-0840).
+Written by AttemptStore.cs; warning.
+
+- warning `Could not clear the golds of <anchorLabel>: <ex.Message>`
 
 ## `Could not count attempts`
 

@@ -322,7 +322,7 @@ namespace ForestOverlay.Modules
             int n = _timesAttempts.Count;
             Segment ask = s;
             Ask("Clear the times?", "Deletes this spot's " + n + (n == 1 ? " attempt" : " attempts") +
-                                    " and their recordings. The spot, its start and its checkpoints stay.", "Delete",
+                                    ", their recordings and its golds. The spot, its start and its checkpoints stay.", "Delete",
                 delegate { ClearTimesNow(ask); });
         }
 

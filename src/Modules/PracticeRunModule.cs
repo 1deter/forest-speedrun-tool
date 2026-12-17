@@ -369,6 +369,9 @@ namespace ForestOverlay.Modules
             string route = s.RouteFingerprint();
             System.Predicate<string> own = _timer.IsOwnRunner;
             int n = _timer.Store.DeleteWhere(s.Id, delegate(Attempt a) { return OwnRuns.Shown(a, route, own); });
+            // the golds go with the times: the checkpoint segments and the unfinished runs (author, 2026-12-17, T-0840)
+            int g = _timer.Store.ClearGolds(s.Id);
+            if (n >= 0 && g < 0) n = -1;
             if (n >= 0 && _timer.Segment != null && _timer.Segment.Id == s.Id) { ClearTimes(); _timer.Status = "times cleared"; }
             return n;
         }

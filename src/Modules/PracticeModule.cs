@@ -2353,12 +2353,26 @@ namespace ForestOverlay.Modules
             // Written straight through: a delete that only existed in memory
             // would reappear on reload and look like a bug.
             bool written = WriteFile(file);
-            _status = written ? "Deleted." : "Deleted here, but writing the file failed - see log.";
+            // its saved data goes with it (author, 2026-12-17, T-0840): attempts, recordings, golds, unfinished runs
+            int files = SharesData(gone) ? 0 : _attempts.DeleteFolder(gone.Id);
+            _status = !written ? "Deleted here, but writing the file failed - see log."
+                    : files < 0 ? "Deleted, but some of its attempts could not be removed - see log." : "Deleted.";
             // Here only (author, 2026-10-09, T-0265): the website copy stays
             // until Share -> Delete from the website; the owner can add it
             // back from Import -> Website spots.
             Ctx.Log.LogInfo("Practice: deleted '" + gone.Id + "' here" + (written ? "" : " (the file was not written)") +
+                            (files > 0 ? ", " + files + " saved file(s) removed" : files < 0 ? ", its saved files not all removed" : "") +
                             "; any website copy stays.");
+        }
+
+        /// Another spot in the list has the same id, so the saved-runs folder (by id) is shared:
+        /// a delete then leaves it (T-0840).
+        private bool SharesData(Segment s)
+        {
+            int n = 0;
+            for (int i = 0; i < _library.All.Count; i++)
+                if (string.Equals(_library.All[i].Id, s.Id, StringComparison.OrdinalIgnoreCase)) n++;
+            return n > (_library.All.Contains(s) ? 1 : 0);
         }
 
         /// Why an entry cannot be exported / submitted: spots autosave, so it

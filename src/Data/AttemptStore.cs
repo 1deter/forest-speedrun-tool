@@ -84,6 +84,36 @@ namespace ForestOverlay.Data
             }
         }
 
+        /// The files a spot's golds come from beside its saved runs: the checkpoint practice
+        /// segments (checkpoint-segments.txt) and the unfinished runs (unfinished.txt). CLEAR TIMES
+        /// clears them with the attempts (author, 2026-12-17, T-0840). Returns how many files went;
+        /// -1 when one could not be removed (logged).
+        public int ClearGolds(string anchorLabel)
+        {
+            int n = 0;
+            try
+            {
+                string dir = FolderFor(anchorLabel);
+                if (!Directory.Exists(dir)) return 0;
+                for (int i = 0; i < GoldFiles.Length; i++)
+                {
+                    string path = Path.Combine(dir, GoldFiles[i]);
+                    if (!File.Exists(path)) continue;
+                    File.Delete(path);
+                    n++;
+                }
+                return n;
+            }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Could not clear the golds of " + anchorLabel + ": " + ex.Message);
+                return -1;
+            }
+        }
+
+        /// The golds' files ClearGolds removes.
+        public static readonly string[] GoldFiles = { "checkpoint-segments.txt", "unfinished.txt" };
+
         public bool Save(Attempt attempt)
         {
             if (attempt == null || attempt.Samples.Count == 0) return false;
