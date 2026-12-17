@@ -68,6 +68,8 @@ namespace ForestOverlay.Game
         private GameObject _pause, _panelMain, _panelOptions, _entry;
         private string _closeBy = "Esc";   // what asked the close: Esc (default, the game's key), BACK, F2
         private bool _pendingOptionsBack;
+        private bool _optionsBackWaiting;   // the BACK click was sent; its effect is checked each frame
+        private int _optionsBackFrames;
         private bool _tried, _menuWasOn, _pendingBack, _pendingLeave, _pendingCloseShown, _pendingLeaveShown, _slidePending;
         // The game's list was already out when the overlay opened (the pause menu was on its
         // OPTIONS page: opened there by F2, or reopened there after an Esc out of it). The
@@ -327,6 +329,16 @@ namespace ForestOverlay.Game
                 OptionsBack();
                 return;
             }
+            if (_optionsBackWaiting)
+            {
+                // The build proves its own click: Panel - Main active again, else the game's close (T-0894).
+                OptionsBackStep st = ForestOverlay.Data.OptionsBack.Decide(true, _panelMain != null && _panelMain.activeSelf, _optionsBackFrames++);
+                if (st == OptionsBackStep.Wait) return;
+                _optionsBackWaiting = false;
+                if (st == OptionsBackStep.Done) _log.LogInfo("PauseEntry: the Options page's BACK took effect (" + _optionsBackFrames + " frames)");
+                else CloseFallback("the BACK click had no effect");
+                return;
+            }
 
             if (_pendingLeave)
             {
@@ -382,12 +394,18 @@ namespace ForestOverlay.Game
                 {
                     back.gameObject.SendMessage("OnClick", SendMessageOptions.DontRequireReceiver);
                     _log.LogInfo("PauseEntry: Esc on the game's Options page - clicked its BACK (" + back.parent.parent.name + ")");
+                    _optionsBackWaiting = true; _optionsBackFrames = 0;
                     return;
                 }
-                _log.LogInfo("PauseEntry: Esc on the game's Options page - no BACK button found, the menu closes as the game does");
-                MenuClose.TogglePause();
+                CloseFallback("no BACK button found");
             }
             catch (Exception ex) { _log.LogWarning("PauseEntry: Esc on the Options page failed: " + ex.Message); }
+        }
+
+        private void CloseFallback(string why)
+        {
+            _log.LogWarning("PauseEntry: Esc on the game's Options page - " + why + ", the menu closes as the game does");
+            MenuClose.TogglePause();
         }
 
         private static Transform FindBack(Transform t)
@@ -405,7 +423,7 @@ namespace ForestOverlay.Game
         private void Forget()
         {
             _hud = null; _pause = null; _panelMain = null; _panelOptions = null; _entry = null; _tween = null;
-            _tried = false; _listWasOut = false; _pendingBack = false; _pendingOptionsBack = false; _pendingLeave = false; _pendingLeaveShown = false; _pendingCloseShown = false;
+            _tried = false; _listWasOut = false; _pendingBack = false; _pendingOptionsBack = false; _optionsBackWaiting = false; _pendingLeave = false; _pendingLeaveShown = false; _pendingCloseShown = false;
             _back.Closed();
             _grace.On();
         }

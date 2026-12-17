@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-294 prefixes from 1348 log calls.
+294 prefixes from 1349 log calls.
 
 ## `ActionRecorder`
 
@@ -1593,8 +1593,8 @@ Written by PauseMenuEntry.cs; info / warning.
 - warning `PauseEntry: <why> - no entry.`
 - info `PauseEntry: Esc left the text box` (x2)
 - warning `PauseEntry: Esc on the Options page failed: <ex.Message>`
+- warning `PauseEntry: Esc on the game's Options page - <why>, the menu closes as the game does`
 - info `PauseEntry: Esc on the game's Options page - clicked its BACK (<back.parent.parent.name>)`
-- info `PauseEntry: Esc on the game's Options page - no BACK button found, the menu closes as the game does`
 - info `PauseEntry: F2 paused the game<..>`
 - warning `PauseEntry: Input.GetButtonDown not found - Esc closes the whole menu.`
 - warning `PauseEntry: Panel - Main not found.`
@@ -1608,6 +1608,7 @@ Written by PauseMenuEntry.cs; info / warning.
 - info `PauseEntry: opened`
 - info `PauseEntry: opened by F2 over the pause menu`
 - info `PauseEntry: reopened in the overlay`
+- info `PauseEntry: the Options page's BACK took effect (<_optionsBackFrames> frames)`
 - warning `PauseEntry: the list did not come back: <ex.Message>`
 - warning `PauseEntry: the list did not slide out: <ex.Message>`
 - info `PauseEntry: the pause ended under the menu - closed it.`
