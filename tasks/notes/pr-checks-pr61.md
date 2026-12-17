@@ -259,3 +259,17 @@ Slot1 / Slot3, cfg, categories.txt, hud/, segments/, runs/ backed up and restore
 Notes (not faults of the PR): (1) the real finish headline never drops below 2 decimals (`RunResults.cs:97`, `Math.Max(2, ...)`: 3.02 beside a 3.0 table), the Edit HUD sample at Decimals 0 / 1 shows 11:08.4, so sample and real screen differ (p63s14-26 vs -27). (2) A Load-removed time tick shows no line in the sample. (3) A spot's zone triggers set over the bridge are memory only: lost on a restart of the game (my test setup, not the plugin).
 
 Clean-up: all restored, uploads off throughout, game closed, main-473 Dev pair (7f0d13a4) deployed, pr61-check at bb78f18b.
+
+## PR 66 (2e7092bd), Dev build v0.24.474, 2026-12-17
+
+cfg, categories.txt, hud/ backed up (`*.deter-backup-pr66`) and restored, backups removed; no save loaded (title scene); uploads off (upload module). Update check at startup not switched off (title only, nothing uploaded). Real input via sendinput, 1920x1080. The "Overlay features" question appeared (EVERYTHING + CONTINUE clicked; restored with the cfg). Shots `tasks/notes/shots/pr61/p66-*`.
+
+| Step | Result | Evidence |
+|---|---|---|
+| 1 Edit HUD > Finish screen: Decimals 0 -> headline 11:08.49, cells whole seconds (0:40, -1, 11:08) | PASS | p66-04-dec0 |
+| Decimals 1 -> headline 11:08.49, cells 0:40.1, -1.2, 11:08.4 | PASS | p66-05-dec1 |
+| Decimals 3 -> headline 11:08.497, cells 3 decimals | PASS | p66-08-dec3 (also p66-03 at the saved 3) |
+| 2 Tick Load-removed time: LOAD-REMOVED TIME line appears in the sample (value 11:08.49); untick: line goes | PASS | p66-06-loadtick-on, p66-07-loadtick-off |
+| 3 e2e `--smoke` | PASS 2/2 | tests/e2e/reports/20261217-144043.smoke.md (copy tasks/notes/p66-e2e-smoke.md) |
+
+Faults: none. Clean-up: cfg, categories, hud/ restored, game closed, main-474 Dev pair (678b43d8) deployed, pr61-check back at bb78f18b.

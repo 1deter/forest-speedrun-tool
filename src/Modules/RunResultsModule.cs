@@ -807,6 +807,7 @@ namespace ForestOverlay.Modules
 
         private bool _resSample;
         private int _resSampleDecimals = -1;
+        private bool _resSampleLoad;
         private Rect _resDrawn;
         private int _resDrawnFrame = -100;
         private static readonly string[] SampleNames = { "PLANE", "CAVE 2", "KEYCARD", "SINKHOLE", "END" };
@@ -824,11 +825,14 @@ namespace ForestOverlay.Modules
         private void FillResultSample()
         {
             int dec = Mathf.Clamp(_resDecimals.Value, 0, 3);
-            if (_resSample && _resSampleDecimals == dec) return;   // refilled when Decimals changes (T-0836)
+            bool load = _resLoadAlways.Value;
+            if (_resSample && _resSampleDecimals == dec && _resSampleLoad == load) return;   // refilled when Decimals (T-0836) or Load-removed time (T-0859) changes
             _resSample = true;
             _resSampleDecimals = dec;
+            _resSampleLoad = load;
             int shown = SampleNames.Length;
-            _result = new RunResult { Headline = TimerLayout.SampleDecimals(SampleSplit[shown - 1], dec), NewPb = true, Golds = 2 };
+            // the headline keeps 2 decimals at least, as the real one (T-0859)
+            _result = new RunResult { Headline = TimerLayout.SampleDecimals(SampleSplit[shown - 1], TimerLayout.HeadlineDecimals(dec)), NewPb = true, Golds = 2 };
             _resOutcome = null;
             _resReasons.Clear();
             _resReasonsWhen.Clear();
@@ -836,7 +840,8 @@ namespace ForestOverlay.Modules
             _resVs.text = TimerLayout.VsLine("", true);
             _resHeadline.text = _result.Headline;
             _resTag.text = PbTag.text;
-            _resLoadValue.text = "";
+            // Load-removed time ticked: its line, as after a run with no loads (T-0859)
+            _resLoadValue.text = load ? TimerLayout.SampleDecimals(SampleSplit[shown - 1], TimerLayout.HeadlineDecimals(dec)) : "";
             _resRunMode.text = "";
             _resLink = "";
             _resShownDecimals = dec;

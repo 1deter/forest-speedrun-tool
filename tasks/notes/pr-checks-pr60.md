@@ -331,3 +331,37 @@ Set-up: Slot1 / Slot3 copied to `*.deter-backup-pr64r9` (diff -rq identical afte
 
 ### Clean-up
 cfg and categories.txt restored identical, sampler removed, Slot1 / Slot3 identical and backups removed, main-473 (7f0d13a4) Dev pair deployed, game closed, pr60-check back at eeb7223c, lock freed.
+
+## Round 10 (PR 64 head 5dee4ea8; forest-tester, 2026-12-17, EXPO RAM profile OFF since 2026-12-16 - every timing below is without it; v0.24.473 Dev pair)
+
+Set-up: Slot1 / Slot3 backups `*.deter-backup-pr64r10` (identical after, removed), cfg + categories.txt restored identical, CheckAtStartup / RefreshAutomatically false, uploads off (bridge `uploads off`; SendRuns / SendRunAttempts already false). Switches toggled over the bridge: `call static:ForestOverlay.Game.PerfPatches _self.Toggle 27` (MainCameraOncePerFrame) / index 28 (SaveLoadCleanupsOnce, via the cfg for step 3). Continue: `TitleScreen.OnSlotSelection 1`; step 3 driver scratch `ld.py` (a game restart per load, GC.CollectionCount(0) / GetTotalMemory over the bridge, control = the `Load N finished` line).
+
+### Step 1, T-0798 counts: PASS on the Apply line, aim not testable
+- Apply: `one Camera.main lookup a frame for 5 of 5 readers; 62 other readers counted, not cached (IL scan 121 ms, scan and patches 295 ms)`, `'MainCameraOncePerFrame': on`.
+- `Main camera cache:` at the start area (428,78,-4), cannibal family spot (523,56.3,10) and cave 6 (1283.92,-70.59,612.88): **0.0 calls a frame, 0.00 lookups a frame** in every 30 s window (8000-9300 frames); only `NGUITools.FindCameraForLayer (not cached) 0.0` and `gooseController.Start / StarField.InitializeStarfield (not cached)` appear at 0.0, none runs every frame. The cached readers do not read `Camera.main` every frame at these places: `mutantVis.Update` counted 42 calls in 12 s next to the active babies at (1040,54,478) (about 0.01 a frame, counting works), AfsGrassDisplacementController.Update and VirtualCursor.LateUpdate 0 in 12 s. The "~11 calls a frame" of the perf notes (counts of live instances) does not hold: the readers return before the lookup.
+### Step 2, T-0798 A/B (`Frame (30 s)`, 3 windows a place, in-game order; ms/frame)
+| place | on | off |
+|---|---|---|
+| start area | 3.66 / 3.74 / 3.74 | 3.70 / 3.78 / 3.80 (a 4th 3.80) |
+| cannibal spot | 3.65 / 3.57 / 3.66 | 3.67 / 3.65 / 3.66 |
+Gain about 0.03-0.06 ms a frame at the start area, 0.0-0.03 at the cannibal spot, against the ~0.25 expected: inside the window-to-window noise (0.1). Follows from step 1 (almost no calls to save). Parity sampler: NOT CHECKED (turn budget; `config/ParitySampler` is empty, no sampler build on this machine).
+### Step 3, T-0794 A/B (Slot 1 Continue from the title, `SaveLoadWaitAtFullSpeed` OFF, one game restart per load, `LoadCleanups.Skip` false = count only vs true; n 4 + 4, one off load (A1) has a wrong control stamp so its GC/heap columns are not used; 5 each was not reached, turn budget)
+| load | Skip | Activation | GC.Collect in the load | GCs title -> +12 s | GCs control -> +60 s | heap at +100 s (2 reads) |
+|---|---|---|---|---|---|---|
+| A1 | false | 6.56 s | ran 3 (244 ms) | 19 | - | (330 MB, off) |
+| A2 | false | 6.55 s | ran 3 (236 ms) | 19 | +1 | 313.5 / 313.7 MB |
+| A3 | false | 6.62 s | ran 3 (244 ms) | 19 | +1 | 327.4 / 327.6 MB |
+| A4 | false | 6.54 s | ran 3 (230 ms) | 19 | +1 | 316.3 / 316.5 MB |
+| B1 | true | 6.54 s | ran 0, held 3, one at the 0.5 s wait (91 ms) | 17 | +1 | 316.2 MB |
+| B2 | true | 6.61 s | same (89 ms) | 17 | +1 | 317.2 / 317.5 MB |
+| B3 | true | 6.52 s | same (90 ms) | 17 | **0** | **442.8 / 443.0 MB** |
+| B4 | true | 6.52 s | same (92 ms) | 17 | +1 | 321.0 / 321.2 MB |
+Every `Load clean-ups:` line with Skip true says `ran a GC.Collect at the 0.5 s wait` (the right placement, none at the load's end); the sweep is 1 in both (0 ms to start).
+- Activation: on 6.52-6.61 (mean 6.55) vs off 6.54-6.62 (mean 6.58): **no real drop (0.03 s, noise)** although the 3 GCs (about 240 ms) become one (about 90 ms): the 0.5 s wait absorbs it. 2 fewer GCs by +12 s (17 vs 19). No extra GC in the first 60 s of play (0 or +1 in both). Heap: B1/B2/B4 equal to off (316-321 vs 313-327), **B3 443 MB** (no GC ran in that 60 s, so the heap stayed at the post-load level; off loads always had one). **Verdict: FAIL on "Activation goes down" (no change) and on "heap no higher" in 1 of 4 on-loads; placement and no-extra-GC pass.**
+### Step 4, death reload with the switch on: PASS
+Cfg `OnDeath = ReloadSave`, `QuickLoadSkipMenu = true`, `SaveLoadCleanupsOnce` on, Continue Slot 1, `Stats.Fell`: `Death (Capture, ReloadSave): reloads the save`, `Quick-load: loading slot 1 from in game (no menu)`, `Load clean-ups: GC.Collect ran 0, held 3; ... ran a GC.Collect at the 0.5 s wait (126 ms)`, Activation 6.68 s, `Load 2 finished: Mono heap 433 MB`. Player back at (428, 78.48, -3.99), timeScale 1, shot `pr64r10-deathreload.png` (forest, HUD, normal). 
+### Step 5 (schedule the GcHammer rig): step 3 did NOT pass, so not yet worth the overnight run unless the author accepts "same Activation, fewer GCs" as the goal.
+### Smoke
+`python scripts/e2e.py --smoke --by forest-tester` on the PR pair: 2/2 pass (report tests/e2e/reports/20261217-143648.smoke.md, not committed).
+### Clean-up
+cfg / categories restored identical, Slot1 / Slot3 identical and backups removed, v0.24.474 Dev pair deployed from main-474 (678b43d8), game closed, pr60-check back at eeb7223c, lock freed.

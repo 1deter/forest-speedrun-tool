@@ -94,7 +94,7 @@ namespace ForestOverlay.Data
             res.CompareFinal = compare[n - 1];
             res.SumOfBestBefore = before.SumOfBest;
             res.SumOfBestAfter = SumOfBestAfter(before.BestSegments, times);
-            res.Headline = SplitTable.Time(final, Math.Max(2, timeDecimals));
+            res.Headline = SplitTable.Time(final, TimerLayout.HeadlineDecimals(timeDecimals));
 
             res.FirstFinish = float.IsNaN(before.Pb);
             int cmp = res.FirstFinish ? -1 : Math.Sign(Ms(final) - Ms(before.Pb));
@@ -206,7 +206,7 @@ namespace ForestOverlay.Data
             if (float.IsNaN(final)) return "";
             if (loads <= 0 && !always) return "";
             float lrt = LoadClock.Without(final, loads > 0 ? loadTime : 0f);
-            return "Load-removed time: " + SplitTable.Time(lrt, Math.Max(2, timeDecimals)) + " (" + LoadClock.Describe(loads, loadTime) + ").";
+            return "Load-removed time: " + SplitTable.Time(lrt, TimerLayout.HeadlineDecimals(timeDecimals)) + " (" + LoadClock.Describe(loads, loadTime) + ").";
         }
 
         /// A row's time against the comparison's: "saved 0.40", "lost 1.20",
