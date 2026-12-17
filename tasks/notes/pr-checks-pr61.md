@@ -138,3 +138,20 @@ Not checked: T-0827 REPLACE box, T-0820, 1024x768 Practice layout, T-0822 ONLINE
 
 ### Clean-up
 Test spots gone (config restored from `config.pr61b4`; my-segments has no pr61 entry), Slot1 restored (582010 bytes, same as before), uploads off throughout, game closed, Dev build of 51318ed9 left deployed. Faults: T-0833.
+
+## PR 63 (d9384294), Dev build v0.24.473, 2026-12-17
+
+Slot1 + config backed up and restored, uploads off, real input via sendinput. Shots `tasks/notes/shots/pr61/p63-*`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| ONLINE: pick "1st logboost", DOWNLOAD (button): copy picked, DUPLICATE live (bold, was greyed in b4-12) with no re-pick; RESTART click restarts the copy (`Restart 's-6a42bcf056fb': ... teleport only`, current spot is the copy) | PASS | p63-03-pick, p63-04-downloaded |
+| UPDATE (button): "Updated '1st logboost'..." (log `Website spots: updated`), DUPLICATE live, RESTART acts on the copy | PASS (ENTER key by SendInput did nothing; the button worked) | p63-05, p63-06 |
+| DUPLICATE from the ONLINE page: "Copied.", `1st logboost (copy)` in LOCAL, TIMED | PASS | p63-07-duplicated |
+| LOCAL pick during a fetch stays | WEAK PASS: DOWNLOAD of "2nd logboost" (log `added 's-8ac9faa48a84'`), then LOCAL and the local row clicked at once; LOCAL pick stayed on `1st logboost (copy)`. The three clicks take ~1 s each (one process per click), so the fetch may have ended before the LOCAL click: the race is not proved | p63-09, p63-10 |
+| ONLINE SPLITS head SPLIT / BEST | PASS | p63-03-pick |
+| Views > WORLD, Colliders + Triggers on: orange trigger box and label CaveTrigger_07 inside the preview, right edge clear of the frame (shown and hidden) | PASS | p63-11-world-shown, p63-12-world-hidden |
+| Scenery, BEHIND SCENERY hidden, draw distance 30: the block hides about 70% of the orange trigger's width (its right side); label stays readable. At draw distance 97 the far (small green) collider sits inside the trigger: about 85-90% hidden by the block, a thin left edge remains. Shown: all visible | measured | p63-12, p63-13-far-hidden, p63-14-far-shown |
+| e2e `tabs timed restart --evidence` | PASS 3/3 | p63-e2e-report.md, p63-e2e-tab-practice |
+
+Faults: none new. Clean-up: config and Slot1 restored (582010 bytes), local copies gone with the config restore, uploads off throughout, game closed, main-473 Dev pair (HEAD 7f0d13a4) deployed.
