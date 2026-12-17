@@ -18,6 +18,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AFinishedFetchPicksItsCopyOnlyWhileThatSpotIsPicked()
+        {
+            Assert.True(OnlineSpots.FollowsCopy("cave7", "cave7"));
+            Assert.True(OnlineSpots.FollowsCopy("Cave7", "cave7"));      // ids ignore case
+            Assert.False(OnlineSpots.FollowsCopy("cave7", "sinkhole"));  // another spot picked meanwhile
+            Assert.False(OnlineSpots.FollowsCopy("cave7", null));        // nothing picked
+            Assert.False(OnlineSpots.FollowsCopy(null, "cave7"));        // no fetch
+        }
+
+        [Fact]
         public void FindMatchesLettersInOrderInNameOrGroup()
         {
             Assert.True(SpotFind.Matches("clmb", "Climb to the cave", "Elsewhere"));
@@ -244,6 +254,30 @@ namespace ForestOverlay.Tests
             List<int> rank = new List<int>();
             OnlineSpots.Ranked(board, rank);
             Assert.Equal(new[] { 1, 2, 0 }, rank.ToArray());
+        }
+
+        [Fact]
+        public void GoldsWithNoAttemptsComeFromCheckpointRestartsAndUnfinishedRuns()
+        {
+            // T-0844: two checkpoints, so three rows (the end last)
+            var segs = new List<PracticeSegment>
+            {
+                new PracticeSegment { Route = "r", Row = 1, Seconds = 9f, Utc = DateTime.UtcNow },
+                new PracticeSegment { Route = "r", Row = 2, Seconds = 7f, Utc = DateTime.UtcNow },
+                new PracticeSegment { Route = "other", Row = 2, Seconds = 1f, Utc = DateTime.UtcNow },   // another route
+            };
+            var unfinished = new List<UnfinishedAttempt>
+            {
+                new UnfinishedAttempt { Route = "r", Splits = new[] { 12f, 20f } },   // rows 0 and 1: 12, 8
+            };
+            float[] golds = SpotBest.Golds(2, segs, unfinished, "r");
+            Assert.Equal(3, golds.Length);
+            Assert.Equal(12f, golds[0]);
+            Assert.Equal(8f, golds[1]);    // the unfinished run beat the restart's 9
+            Assert.Equal(7f, golds[2]);
+
+            float[] none = SpotBest.Golds(2, null, new List<UnfinishedAttempt>(), "r");
+            Assert.True(float.IsNaN(none[0]) && float.IsNaN(none[2]));
         }
     }
 }

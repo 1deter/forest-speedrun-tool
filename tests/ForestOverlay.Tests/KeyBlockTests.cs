@@ -16,6 +16,54 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheWordsSitBelowTheRemoveMark()
+        {
+            // T-0847 (tester, Size 50 with action names): no mark: today's bands
+            float ly, lh, ny, nh;
+            KeyBlock.LabelBands(10f, 50f, 0f, true, out ly, out lh, out ny, out nh);
+            Assert.Equal(10f, ly, 3); Assert.Equal(31f, lh, 3); Assert.Equal(37.5f, ny, 3); Assert.Equal(20f, nh, 3);
+            // a 6 px mark on a 22 px tile: both lines below it
+            KeyBlock.LabelBands(0f, 22f, 6f, true, out ly, out lh, out ny, out nh);
+            Assert.Equal(6f, ly, 3); Assert.Equal(16f * 0.62f, lh, 3); Assert.Equal(6f + 16f * 0.55f, ny, 3);
+            Assert.True(ny + nh <= 22f);
+            // no names: the label takes the rest; a mark never takes more than half
+            KeyBlock.LabelBands(0f, 22f, 6f, false, out ly, out lh, out ny, out nh);
+            Assert.Equal(16f, lh, 3); Assert.Equal(0f, nh, 3);
+            KeyBlock.LabelBands(0f, 20f, 15f, false, out ly, out lh, out ny, out nh);
+            Assert.Equal(10f, ly, 3);
+        }
+
+        [Fact]
+        public void TheRemoveMarkSitsOnTheTilesTopRightCorner()
+        {
+            // T-0841: about a third of the short side, never under the minimum, never past the tile;
+            // T-0847: inside the tile sideways, raised into the gap above it (never past half its side)
+            float cx, cy, side;
+            KeyBlock.CrossRect(100f, 50f, 60f, 60f, 10f, 4f, out cx, out cy, out side);
+            Assert.Equal(21f, side, 3);
+            Assert.Equal(160f - 21f, cx, 3);
+            Assert.Equal(46f, cy, 3);
+            KeyBlock.CrossRect(0f, 0f, 22f, 22f, 10f, 2f, out cx, out cy, out side);
+            Assert.Equal(10f, side, 3);   // Size 50's 22 px tile: the minimum, 8 px of it on the tile
+            Assert.Equal(12f, cx, 3);
+            Assert.Equal(-2f, cy, 3);
+            KeyBlock.CrossRect(0f, 0f, 8f, 8f, 10f, 9f, out cx, out cy, out side);
+            Assert.Equal(8f, side, 3);    // never larger than the tile
+            Assert.Equal(0f, cx, 3);
+            Assert.Equal(-4f, cy, 3);     // the lift held to half the side
+        }
+
+        [Fact]
+        public void AnOffOverlaysPageStillReadsItsKeys()
+        {
+            // T-0837: the Show tick left the page, so an off overlay's page must still list and add keys
+            Assert.True(InputKeyList.PageNeedsKeys(false, false, true));
+            Assert.False(InputKeyList.PageNeedsKeys(false, false, false));   // off, page closed: nothing
+            Assert.False(InputKeyList.PageNeedsKeys(true, false, true));     // on: the normal Tick does it
+            Assert.False(InputKeyList.PageNeedsKeys(false, true, true));     // a replay asks: the normal Tick
+        }
+
+        [Fact]
         public void Grid_RowsStartWhereAKeyboardsDo()
         {
             KeySpot q, a, z, shift, space;

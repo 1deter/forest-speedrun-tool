@@ -8,6 +8,14 @@ namespace ForestOverlay.Tests
     public class OptionRowsTests
     {
         [Fact]
+        public void TheOptionMenuCarriesTheTitleOnlyWithoutTheOverlayWindowOverIt()
+        {
+            Assert.True(OptionRows.MenuOwnsTitle(true, false));    // Esc > OPTIONS: one title, the menu's (T-0801)
+            Assert.False(OptionRows.MenuOwnsTitle(true, true));    // the overlay window is over it: its title
+            Assert.False(OptionRows.MenuOwnsTitle(false, false));  // no option menu: the HUD's title line
+        }
+
+        [Fact]
         public void OnlyATwoChoiceSettingFlips()
         {
             Assert.True(OptionRows.IsFlip(2));

@@ -12,7 +12,8 @@ namespace ForestOverlay.Data
     // pinned, which difficulties the strip offers and which board it reads.
     //
     // Times are at 3 decimals like speedrun.com's boards; deltas at the
-    // runner's delta decimals (`[Splits] DeltaDecimals`, 0-3). A delta
+    // runner's delta decimals (RunTimerModule.DeltaPlaces: `[Splits] TimeDecimals` while
+    // Edit HUD has one Decimals, T-0849; 0-3). A delta
     // that rounds to nothing is "±0" at those decimals, grey.
     // ------------------------------------------------------------------
     public static class RunsBoard

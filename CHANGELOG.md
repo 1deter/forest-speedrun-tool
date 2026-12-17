@@ -9,6 +9,21 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.474 - 2026-12-17
+
+- Changed: A new game runs at normal speed until the plane is down and half a second after, then x3, so the world spawns as in the game's own new game (site 5's ferns, bushes and cliffs, and the trees after a save load). Control comes about 2.5 s later. The new-game start hash changed (start mechanism 6): new-game attempts from v0.24.473 or earlier count as a different start.
+- Fixed: The collectibles counts no longer cause a 20-60 ms hitch while a save loads.
+- Changed: Load and start times in this release were measured on a test PC with its RAM profile (EXPO) off since 2026-12-16, so they read slower than earlier releases' numbers.
+- Fixed: Practice > ONLINE: DUPLICATE, RESTART and F7 work on the copy right after DOWNLOAD or UPDATE, and the SPLITS table heads SPLIT.
+- Fixed: Esc > OPTIONS shows the overlay title once.
+- Changed: The zone editor's key row names SCROLL / R / SHIFT + R for turning.
+- Changed: Edit HUD matches its design: no Show tick on the pages (the list's tick switches each), an x on each Inputs key removes it, Values text size is S / M / L, and Live delta sits under COLUMNS.
+- Changed: Edit HUD's Timer and Finish pages are trimmed to the design: the Clock row, coloured clock, delta decimals, the extra columns and the finish Golds line are gone for now.
+- Changed: Practice DELETE also removes the spot's attempts and golds; CLEAR TIMES also clears its golds and unfinished runs.
+- Fixed: Practice TIMES lists a spot's golds when it has no attempts, and CLEAR TIMES is live then.
+- Fixed: A click on the right of DELETE in a confirm box no longer reaches the row under it.
+- Fixed: The Views WORLD trigger sample stays inside the preview.
+
 ## v0.24.473 - 2026-12-17
 
 - New: Settings > General has an opt-in switch to run the game on 4 processor cores, which can raise the frame rate.

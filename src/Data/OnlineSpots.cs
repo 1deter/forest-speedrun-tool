@@ -36,6 +36,13 @@ namespace ForestOverlay.Data
             return onlinePage && isEnterKey && !confirmOpen && !typing;
         }
 
+        /// A DOWNLOAD / UPDATE of `fetched` ended: its copy becomes the pick when that shared spot
+        /// is still the one picked on ONLINE (T-0833; an update replaces the copy, so the old pick is stale).
+        public static bool FollowsCopy(string fetched, string picked)
+        {
+            return fetched != null && picked != null && string.Equals(fetched, picked, System.StringComparison.OrdinalIgnoreCase);
+        }
+
         /// The shared spots by name (case ignored), the site's order kept for equal names: indices into `names`.
         public static void ByName(IList<string> names, List<int> into)
         {

@@ -173,3 +173,161 @@ First step: Slot 3 loaded by the menu (held 20 s), then the reset to a new game 
 | tool x3 | 2 | 176, 176 | 415, 415 | 13, 15 | 512, 512 | -245.986, 415.020 / -245.980, 415.009 | 0.27, 1.60 | 6.1 s, 6.1 s (control after 10.7 s, ff 6.0 s real) |
 | vanilla | 2 | 185, 180 | 417, 418 | 15, 13 | 512, 612 | -245.972, 414.989 / -245.976, 414.995 | 2.45, 2.34 | 15.4 s |
 After a save load vanilla keeps 180-185 trees (fresh-process range 174-182); the tool 176 / 176, so 4-9 trees (2-5 %) fewer, CGR 415 against 417-418. That is not the 113 collapse: the long-frame fix works after a load, with a small remaining gap that n 2 cannot size (vanilla's own spread at one site is 174-182). The cap after the load was not read live (assumed 9 per game-notes).
+
+## T-0831 / T-0832 (6a4b6c64; forest-tester, 2026-12-17, EXPO off, v0.24.472 Dev run file alone) - STOPPED EARLY on the coordinator's request (release smoke needs the game)
+
+Set-up as rounds 2-4 (slots 1 / 3, cfg, categories.txt backed up and restored byte-identical; SendRuns false; sampler installed and removed). Driver `pr60-r5-tools/parity-drive-r5.py` = parity-drive.py + the r4b diff + a log of the bridge reply to the R3_LATE commands (`bridge-*.log`; its first line holds older out.txt text, read the last value of each reply). P12b at site 8, Slot 3 loaded by the menu (held 20 s), then F7 held (category any-newgame-test), one driver call per start.
+
+### T-0832 (site 8 after a Slot 3 load; control+35 heavy)
+| set-up | n | TreeHealth | CGR | mutantAI | slots | place x, z | maximumDeltaTime after load / at start |
+|---|---|---|---|---|---|---|---|
+| tool x3, default step | 5 | 176 x5 | 415, 415, 415, 414, 415 | 13, 12, 15, 15, 15 | 512 x5 | -245.980..-245.986, 415.012..415.021 | 9 / 0.1111 (0.3333 / 3) |
+| tool x3, ForwardStep 9 (cap 3) | 3 (stopped) | 177 x3 | 416, 418, 417 | 14, 12, 15 | 612 x3 | -245.986..-245.987, 415.023..415.024 | 9 / 3 (9 / 3) |
+| vanilla | 0 (not run) | round 4: 185, 180 (fresh-process 174-182) | 417-418 | | 512, 612 | | |
+The cap is read live: 9 after the load (as game-notes say), then 0.1111 at the start with the default step, 3 with ForwardStep 9. The default step is deterministic at 176 (5 of 5); ForwardStep 9 gives 177 (3 of 3), 1 tree different, and slots 612 (vanilla after a load gave 512 and 612). Neither reaches 180-185; the vanilla n 5 side was NOT run, so the size of the gap (4-9 trees, 2-5 %) stays at round 4's n 2. Verdict: not closed; ForwardStep 9 is no better in a way n 3 can show (177 against 176); gap not sized.
+
+### T-0831
+NOT CHECKED: not started (sampler P12a site 5 at FastForward 1, the greebles.* parity compare and the IL part). The IL part needs tools/ILScan, not tried.
+
+### T-0832 round 2 (forest-tester, 2026-12-17, v0.24.473 Dev run file alone, same set-up; vanilla via `parity-side.py vanilla`, restored with `tool`)
+Site 8 after a Slot 3 load (menu, held 20 s), P12b, sampler fields at control+35 (trees / CGR / mutantAI / slots), place from control+5 (`pr60-r3-tools/ext.py`). Vanilla `aim hit` 5 of 5 (site 8, formula 8, ~3 min a start). Driver and loop as round 1 (`pr60-r5-tools/parity-drive-r5.py`); the tool ForwardStep 9 starts n 4, 5 added to round 1's three (`bridge-t0832b-tool-fs9.log`: maximumDeltaTime 9 after load, 3 at start, ForwardStep 9).
+| side (site 8, after Slot 3) | n | TreeHealth | CGR | mutantAI | slots | place x, z |
+|---|---|---|---|---|---|---|
+| vanilla | 5 | 184, 185, 180, 179, 179 (mean 181.4) | 416, 418, 418, 418, 420 | 13, 13, 13, 15, 12 | 512, 512, 612, 612, 612 | -245.972..-245.976, 414.989..414.999 |
+| tool x3, default step (round 1) | 5 | 176 x5 | 415 (414 once) | 12-15 | 512 x5 | -245.980..-245.986, 415.009..415.021 |
+| tool x3, ForwardStep 9 (3 from round 1, 2 new) | 5 | 177 x5 | 416-418 | 12-16 | 612 x5 | -245.986..-245.987, 415.023..415.024 |
+Gap at n 5 a side: default step -5.4 trees (-3.0 %) against vanilla's mean, the nearest vanilla start (179) is 3 above; ForwardStep 9 -4.4 trees (-2.4 %), nearest vanilla 2 above. Both tool sets are deterministic (176 x5, 177 x5); vanilla spreads 179-185 (round 4: 185, 180). Vanilla's fresh-process range (174-182) holds 176 / 177, its after-load range (179-185, n 7) does not: the gap is real but small, 2-3 %, and ForwardStep 9 shrinks it by one tree and flips slots to 612 (vanilla 612 in 3 of 5). Place: the tool sits 0.010-0.014 m further -x and 0.025-0.035 m further +z than vanilla with either step. CGR 415-418 against 416-420 and mutantAI 12-16 against 12-15: no gap. Verdict: gap sized, not closed (neither step reaches 179+).
+
+### T-0831 (forest-tester, 2026-12-17, v0.24.473 Dev run file alone; P12a at site 5 = planecrashPos2; driver `pr60-r5-tools/parity-drive-r5.py`, tool samples `bridge-t0831-*.log` = FastForward / maximumDeltaTime read after the load)
+Step 1, FastForward 1 (n 2), step 2, x3 default (n 2) and vanilla (n 3), all at control+35 (ext.py; `parity-compare.py --vanilla ... --tool ... --path P12a`):
+| side | n | trees | CGR | mutantAI | greebles.slots | saved_state 252 / 253 / 254 | visible zones | drawn |
+|---|---|---|---|---|---|---|---|---|
+| vanilla | 3 | 81, 79, 81 | 491, 489, 491 | 13, 14, 13 | 1242, 1198, 1242 | 24 / 522 / 30294 (1198: 24 / 478 / 30338) | 26-27 | 316-320 |
+| tool FastForward 1 | 2 | 79, 79 | 489, 489 | 14, 13 | 1198, 1198 | 24 / 478 / 30338 | 27 | 320-322 |
+| tool x3 (default) | 2 | 78, 78 | 487, 486 | 14, 13 | 498, 498 | 24 / 124 / 30692 | 27 | 320-321 |
+1. It is the forward: at FastForward 1 slots are 1198 (vanilla's own value, saved_state identical), at x3 498 on both starts (the old 498 reproduces on v0.24.473).
+2. Zones (live over the bridge, scratch `greeble-zone-dump.py`: every GreebleZone's `instances.Length`, tool side only - vanilla has no bridge and the sampler records no per-zone data, so the vanilla zone list is NOT CHECKED; FastForward 1 matches vanilla's totals exactly): 1811 zones; at x3 27 zones hold an array (sum 498 = the sampler's slots; these are exactly the currently visible zones, PlaneGreebles / ferns / berry), at FastForward 1 48 zones (sum 1198). The 27 are the same zones with the same lengths in both. The 21 zones that hold NO instances array at x3 and one at FastForward 1 (700 slots; `zones-ff1-not-x3.tsv`: name, x y z, slots, distance): Greeble_ferns x11 (50 slots each), Greeble_BushesSmall x7 (15), Greeble_CliffRocks 31, CliffRocks 32, Greeble_LakePlants (15 each); x 30..277, z 392..591, 265-492 m from the start (239.7, 851.2), out of sight and past the visible set.
+3. IL (tools/ILScan on Assembly-CSharp, runs with `dotnet run --project tools/ILScan -c Release -- body ...`): `GreebleZone.instances` is written only in Spawn (newarr, length InstanceCount), SpawnAll and OnDestroy; Despawn does not clear it. Spawn runs from `MainThreadRefresh` when `nextVisible != currentlyVisible`; `nextVisible` is set by `ThreadedRefresh` (a background thread) from `GreeblePlugin.GetCameraPosition()` against the zone's Radius / Size and `ToggleDistance * TheForestQualitySettings.DrawDistanceGreebleRatio`. So the array count = every zone the camera was ever near, kept after Despawn: a pass of the camera over the 21 zones that the background thread did not sample while it crossed them (the fast-forward moves the camera 3x further per real second of that thread) leaves them never spawned.
+Verdict: the 498 is the fast-forward's skipping of the camera's pass over 21 far (265-492 m) fern / bush / cliff / lake zones; at the start the 27 visible zones and 320 drawn instances are the same as vanilla (visible 27 / 26-27, drawn 320-322 against 316-320), so no greeble a runner can see differs at control; the zones spawn when the player nears them (not tested: whether they then draw the same). Cost to the runner: none found; the sum is a bookkeeping difference. Not tested: the same at x3 after the player walks to one of the 21.
+
+## Round 6 (x1 until the plane is down, dfd89702; forest-tester, 2026-12-17, EXPO off, v0.24.473 Dev run file alone)
+
+Set-up as rounds 2-5 (Slot1 / Slot3, cfg, categories.txt backed up and restored; SendRuns / SendRunAttempts false; sampler installed then removed; local `any-newgame-test`). Driver `pr60-r5-tools/parity-drive-r5.py` unchanged (copied into the check worktree's scripts/ and removed), fields by `pr60-r3-tools/ext.py` (trees / CGR / mutantAI / slots at control+35, place from control+5). FlightRate read live: 1 (Single) after every load. Control line: "x1 until the plane was down (4.0-4.1 s real)".
+
+| step | site / path | n | trees | CGR | mutantAI | slots | place x, z | time to control |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 5, P12a fresh, x1 flight | 2 | 79, 79 | 489, 489 | 12, 13 | **498, 498** | 239.745, 851.192 | 11.7 s (ff 8.1 s real); was 9.7 |
+| 2 | 8, P12b after a Slot 3 load | 5 | **180, 179, 180, 180, 180** | 420, 419, 420, 420, 421 | 15, 14, 14, 12, 15 | 612 x5 | -245.981..-245.987, 415.007..415.024 | 12.9 s (was 10.7 after a load) |
+| 3 | 8, P12a fresh | 2 | 178, 175 | 416, 416 | 13, 14 | 512, 512 | -245.985, 415.02..415.023 | since plane at control 8.11 / 8.20 s (x3: 6.05) |
+| 3 | 4, P12a fresh | 2 | 127, 127 | 433, 433 | 15, 12 | 643, 433 | 891.728/891.729, 349.768 | since plane 8.02 / 8.03 s |
+| 4 | 5, FlightRate 3 (set at the title) | 1 | 78 | 486 | 13 | 498 | 239.744, 851.193 | 9.7 s (ff 6.0 s real, 1141 frames) |
+
+Comparison: site 5 vanilla 80 trees / 490 CGR / slots 1198-1242 (round 5: 73-81); site 8 vanilla after a Slot 3 load 179-185 (mean 181.4), tool x3 176 x5; site 8 fresh vanilla 178 (174-182), CGR 416, slots 512; site 4 vanilla 127 / 433 / 643 or 433, place within 1 mm (here 891.728-891.729, 349.768).
+- **T-0832 (trees after a load): fixed.** 180, 179, 180, 180, 180 (n 5; the 5 runs are 1, 3, 4, 5 with a bridge read, and 2 without) sit inside vanilla's 179-185 (x3 was 176 x5). CGR 419-421 vs vanilla 416-420, slots 612 (vanilla 512 or 612). Cost: control about 2.0-2.2 s later (since the plane 8.1-8.25 s against 6.05; site 5 11.7 s against 9.7 s). Fresh starts at sites 8 and 4 stay on vanilla's numbers (178 / 175 vs 174-182; 127 exactly).
+- **T-0831 (site 5 greeble slots): NOT fixed.** At x1 until the plane is down slots are still 498 on both starts (vanilla 1198-1242; FlightRate 3 gives the same 498, so the x1 flight changes nothing for slots). The x1 flight is the trees' cause (after a load) but not the 21 far zones'. Round 4's finding stands: FastForward 1 for the whole opening gives 1198. The thread that checks zones may sample the camera on the plane's way only after the plane is down, so x3 afterwards still skips them; not tested (zone dump not run this round). The PR text's step 1 expectation (1198-1242) fails.
+- Step 5 of the PR (report): step 2 passed (trees 179-185); step 1 failed. The 2.0 s control cost is real.
+
+### T-0796 A/B (PR 64 step 6; 49ef3d92 vs main-473 7f0d13a4, full Dev pair, MeasureModules on, Continue Slot 1 from the title, fresh launch each; `_nextSlowReport` cleared every 0.2 s (main load 1) / 1 s (load 2) / 2 s (the rest))
+| build | load | `Slow tick: 'collectibles'` (ms, in order) | Perf (30 s) overlay-tick max (ms) |
+|---|---|---|---|
+| main | 1 | 5.8, 51.7, 20.4, 19.2 | 54.28 |
+| main | 2 | 5.5, 19.8, 55.9, 20.6 | 55.96 |
+| main | 3 | 5.7, 67.3, 19.2 | 67.39 |
+| PR 49ef3d92 | 1 | 5.6, 53.7, 19.8 | 53.75 |
+| PR | 2 | 5.6, 20.6, 21.6 | 42.50 (no module named above 21.6) |
+| PR | 3 | 5.6, 16.1, 38.2, 20.3 | 40.61 |
+The PR build does not bring the load-window tick under 10 ms: the largest collectibles tick is 53.7 / 21.6 / 38.2 ms against main's 51.7-67.3 (the 20 ms ticks after the guide's "Nature guide: 43 entries" line are the same on both). Some starts look 15-25 ms lower but load 1 is the same as main, and the spread of main alone is 52-67. So FindHost's full scan is not (the only) cause: next candidate `Ctx.Inventory.BuildCatalog()`, as the PR text says. Verdict T-0796: not met (collectibles under 10 ms NOT reached). Collectibles tab N/44 after a Continue / death reload: NOT CHECKED (turn budget). MeasureModules put back to false.
+
+## Round 7 (eeb7223c; forest-tester, 2026-12-17, EXPO off, v0.24.473 Dev)
+
+Set-up: Slot1 / Slot3 copied to `*.deter-backup-pr60r7`, BepInEx config folder copied to the scratchpad, SendRuns / SendRunAttempts false, CheckAtStartup / RefreshAutomatically false, MeasureModules true. Full Dev pair from pr60-check (eeb7223c). The cfg (rewritten by the earlier run-file-alone rounds) had no feature choice, so the first start showed the "Overlay features" box and the collectibles tab was off; I picked EVERYTHING (shot `pr60-r7-100pct-after-continue.png`, nature guide 35/43 and to-do 18/21 behind the box) and restarted, so the loads below have 100% on. Driver: scratch `r7load.py` (Continue Slot 1 from the title by `TitleScreen.OnSlotSelection 1`, `_nextSlowReport.Clear` every ~0.4 s for 40 s).
+
+### T-0839 A/B, PR side only (main's numbers = round 6, same machine, EXPO off: 51.7-67.3 ms)
+| PR eeb7223c load | `Slow tick: 'collectibles'` (ms, in order) | Perf (30 s) overlay-tick max | `Collectibles refresh:` lines |
+|---|---|---|---|
+| 1 | 5.6, 16.6, 19.8 | 19.90 | none |
+| 2 | 6.6, 24.0, 20.5 | 24.23 | none |
+| 3 | 5.7, 23.5, 19.3 | 25.93 | none |
+- Load-window max 19.9-25.9 ms against main's 54-67 and the previous PR build's 40-54: a clear drop, but not under 10 ms. The refresh line logs any refresh over 10 ms and never fired, so book + nature + passengers + catalogue (the timed part of the tick) were each under 10 ms in total; the 16-24 ms ticks (the first at scene loaded, the second after "Load 1 finished") are NOT in those four steps. Load 3: the "Nature guide: 43 entries" line is logged just before the 23.5 ms tick, so the guide's parse happens in that tick, but the refresh line did not log; I cannot name the step without code reading (UpdateSeen / DetectPickups / RebuildRows are 1-3 ms warm over the bridge: UpdateSeen 3 ms, DetectPickups 1 ms, Tick 1 ms). Verdict T-0839: the full scans are gone (big drop), under-10 ms NOT met; the remaining ~20 ms cold tick is outside the timed steps (or the log's `t4 - t0` gate misses it).
+- Main's side not re-run (round 6 numbers used; 3 more main loads would have cost the budget).
+- Collectibles tab, nature guide and to-do after a Continue: 35 / 43 and 18 / 21 (`pr60-r7-100pct-after-continue2.png`). After a Full load of savestate pr1test (scene reload, `Nature guide: 43 entries` re-parsed, collectibles tick 12.4 ms): the same 35 / 43, 18 / 21 (`pr60-r7-100pct-after-fullload.png`). Death reload: NOT CHECKED as such: with Deaths OnDeath = ReloadSave `LocalPlayer.Stats.KillPlayer` ran the game's own cave death (player moved, no reload log), so the Full load stands in for a world reload.
+
+### Round 7, PR head moved to 40a5be9b (pr60-check checked out there for steps 4-5; forest-tester)
+- **Step 1 / 2 (T-0838 FlightExtra starts, zone dump): NOT CHECKED** (turn budget; the T-0839 A/B and the new steps 4-5 came first). Driver and set-up not started.
+- **Step 4, ILScan (T-0795):** `body LoadAsync::MoveNext` has no match; the loader is `LoadAsync/<LoadLevelWithProgress>c__Iterator0::MoveNext` (refs `Resources::LoadAsync` lists it). It calls `Resources::LoadAsync(String)` (the one-string overload, IL_01e6), stores the ResourceRequest, yields it, reads `isDone`, then `get_asset` and `Object.Instantiate(asset)`, then `LevelSerializer.InitPrefabList`.
+- **Step 4, game (Dev pair, 40a5be9b, TitlePrefabsWhileIdle true in the cfg):** FAILS at Apply: log `Performance patch 'TitlePrefabsWhileIdle': failed: Object reference not set to an instance of an object.` No `made while the title idles` and no `handed over` line (title sat 16 s). Continue: `Load timing: hitch 1765 ms`, `Resume` 1.91 s (switch off, n 1: hitch 1773, Resume 1.92). Only 1 load each (off, on); 3 + 3 not done because the patch never applied. Likely location: `src/Game/TitlePrefabs.cs` `Apply` (the `harmony.Patch(_one, prefix: pre)` / `GetMethod("Prefix")` lines), or the patched overload; not read further.
+- **Step 5 (T-0799 caves):** 1 exit (tp 428 78 -4 from the Cave 6 spot), not 2. `GC.CollectionCount(0)` read 88 at the exit and the frames right after (the bridge's calls ran in one frame, so no per-frame stamps), 92 three seconds later: +4 GCs, and no `Load timing: GC.Collect by` line in the window; the named line is `UnloadUnusedAssets by SceneUnloadInCave.DelayedCleanUp: 751 ms, 43 frame(s), longest 136 ms` (same for GreebleZonesManager.DelayedCleanUp), then `hitch 368 ms`. So the 4 GCs have no named caller. ILScan `refs GC::Collect`: no hit in SceneUnloadInCave / GreebleZonesManager / dragAwayCutScene; `refs UnloadUnusedAssets` (ResourcesHelper.UnloadUnusedAssets) is called from GreebleZonesManager::DelayedCleanUp, PlayerStats/<dragAwayCutScene>.MoveNext and SceneUnloadInCave::DelayedCleanUp. Per-frame correlation with the 113-126 ms frames NOT done.
+- Clean-up: cfg restored from the pre-test copy, categories.txt unchanged, Slot1 / Slot3 identical to `*.deter-backup-pr60r7` (the backup folders are left in SinglePlayer: my rm was blocked by a safety check; delete them by hand), full Dev pair from main-473 deployed, game closed, pr60-check back at eeb7223c, lock freed.
+
+## Round 7, rest / Round 8 (forest-tester, 2026-12-17, EXPO off since 2026-12-16 - every timing below is without the EXPO profile)
+
+### T-0838 step 1 (40a5be9b, Dev run file alone, sampler, P12a site 5 = planecrashPos2, n 1 each; `set static:ForestOverlay.Game.NewGameStart FlightExtra N` at the title via R3_SET; fields at control+35, since = sampler `since_plane` at control)
+| FlightExtra (game s after the plane is down) | trees | CGR | slots | since plane at control |
+|---|---|---|---|---|
+| 0 | 79 | 489 | **498** | 8.08 s |
+| 0.1 | 79 | 489 | **498** | 8.15 s |
+| 0.25 | 82 | 494 | **1192** | 8.17 s |
+| 0.5 | 79 | 489 | **1198** | 8.43 s |
+| 1 | 79 | 489 | 1198 | 8.68 s |
+| 2 | 79 | 489 | 1198 | 9.15 s |
+| 4 | 79 | 489 | 1198 | 10.41 s |
+| 8 | 79 | 489 | 1198 | 13.07 s |
+Slots flip from 498 to ~1198 between 0.1 and 0.25 game s of x1 after the plane is down; 0.5 s gives the full 1198 (vanilla 1198-1242) for +0.35 s to control over FlightExtra 0 (n 1 each, noisy). Trees/CGR unchanged. (Log line at 8: "x1 until the plane was down (4.0 s real) and 8.0 s of game time after".) Zone dump (step 2): see below if run.
+
+Zone dump (T-0838 step 2), FastForward 1 at site 5, bridge poller (the 21 zones of zones-ff1-not-x3.tsv matched by position, `GreebleZone.instances.Length` + camera + Time.time every ~0.2 s wall = 0.2 s game time at x1): INCONCLUSIVE. Three tries: the zones are not visible to `type GreebleZone` until the scene is up (first match at game Time.time ~12.9, wall 13 s after the launch, camera at (154.8, 108.8, 472.5) on the way in, 380 m before the crash site at (240.7, 70.7, 853.1)); at the first successful read the arrays already counted 21/21 on the first poll, then 14/21, 28/21 (my reply-count regex overlapped), 21/21, so I cannot say when each got its array. The poll cannot see the zones before the plane's flight is well under way, so "when the 21 zones get arrays" would need the poller started inside the scene load (or a plugin-side log of the first non-null `instances` per zone). The slots table above (flip between 0.1 and 0.25 s of x1 after the plane is down) is the usable result.
+
+### Main side T-0839 (main-473 7f0d13a4, v0.24.473 Dev pair, MeasureModules on, 100% features on, Continue Slot 1 from the title, a fresh launch each, `_nextSlowReport.Clear` every ~0.2 s for 40 s; EXPO off)
+| load | `Slow tick: 'collectibles'` (ms, in order) | Perf (30 s) overlay-tick max |
+|---|---|---|
+| 1 | 16.4, 53.4, 21.2 | 53.41 |
+| 2 | 19.6, 55.8, 19.2 | 55.88 |
+| 3 | 5.5, 68.6, 19.7 | 68.64 |
+No `Collectibles refresh:` lines on main (the line is the PR's). Round 6 main: 51.7-67.3 - same.
+
+### Round 8 T-0839 (PR head 7152f4f8, Dev pair, same set-up; the tab's "Overlay features" box answered with A + Enter first: EVERYTHING)
+| load | `Slow tick: 'collectibles'` | Perf (30 s) overlay-tick max | `Collectibles refresh:` |
+|---|---|---|---|
+| 1 | 5.0 | 5.07 | none |
+| 2 | none (max <= 5.0) | 5.00 | none |
+| 3 | none | 7.15 | none |
+**PASS: collectibles tick max under 10 ms (5.0, 5.0, 7.15 against main's 53-69 and the 19.9-25.9 of round 7).** The module ran (`Nature guide: 43 entries` logged in loads 1 and 3). Collectibles tab (shot after load 3, `mcp-120311-906.png`): nature guide 35 / 43, to-do 18 / 21, Megan drawings 4 / 4, Timmy drawings 5 / 8, FOUND 142 / 201 - the same as after the first Continue (`mcp-115800-108.png`, the guide before the first load of the session) and after the death reload.
+
+### Death reload on the PR build (7152f4f8, OnDeath = ReloadSave, QuickLoadSkipMenu true)
+`Stats.KillPlayer` on the SURFACE also gives the game's own scripted death (player moved to (-682, 104, 1101), no reload): it is not the Fell path. `LocalPlayer.Stats.Fell` (the sampler's "die") does: log `Death (Capture, ReloadSave): reloads the save`, `Quick-load: loading slot 1 from in game (no menu)`, `Load 2 finished: Mono heap 584 MB`, `Nature guide: 43 entries` parsed again. Collectibles tab after the reload (`mcp-121044-348.png`): 35 / 43, 18 / 21, drawings 4 / 4 and 5 / 8: **PASS**. A `Slow tick: 'deaths' took 405 ms - a garbage collection ran inside it` during the reload.
+
+### T-0795 (7152f4f8), switch `TitlePrefabsWhileIdle = true`: FAIL, cause found
+Apply now works: `Performance: the title's prefab request patches LoadAsync(string); LoadAsync(string, Type) is an internal call, left alone.` / `Performance patch 'TitlePrefabsWhileIdle': on.` But no `made while the title idles` line in 35 s at the title with no input, no `handed over`; Continue still `hitch 1766 / 1759 ms`, `Resume` 1.91 s (n 2 on; off n 1 in round 7: 1773 / 1.92 s). Probe at the idle title: `TitlePrefabs._madeThisTitle = True`, `_ready = null`, `_madeAt = 0`, `GameLoading.Now = True`, `AtTitleScreen = True`, `Input.anyKey` False, mouse still. So `Tick` returns at `if (GameLoading.Now) { _madeThisTitle = true; return; }` (src/Game/TitlePrefabs.cs, in Tick): GameLoading.Now is already true at the idle title (the title's own scene load / PreloadSerializerPrefabs), so the request is never made. 3 + 3 loads not done (nothing to compare). Die -> title -> Continue not done for this switch.
+
+### Other
+- e2e `--smoke` on the PR pair: 2/2 journeys pass (launch 32 s, restart 8 s); its hygiene check flagged my restored cfg being regenerated by the plugin (new default keys), not a plugin fault. Report tests/e2e/reports/20261217-121051.smoke.md (not committed).
+
+## Round 9 (PR 64 head 7db31881; forest-tester, 2026-12-17, EXPO RAM profile OFF since 2026-12-16 - every timing below is without it; v0.24.473 Dev)
+
+Set-up: Slot1 / Slot3 copied to `*.deter-backup-pr64r9` (diff -rq identical after, removed), cfg + categories.txt backed up and restored (cmp identical), CheckAtStartup / RefreshAutomatically false, SendRuns / SendRunAttempts already false. Continue by `TitleScreen.OnSlotSelection 1` over the bridge (handle #274354, destroyed after a game-over title: re-read with `type TitleScreen`), fresh launch per Continue, title idle 10 s before it.
+
+### T-0795 (Dev pair, `TitlePrefabsWhileIdle` on vs off; Continue Slot 1, hitch = the `Load timing: hitch` line right before Resume)
+| switch | n | hitch in the load (ms) | `Resume` timer |
+|---|---|---|---|
+| off | 1 / 2 / 3 | 1777 / 1771 / 1799 | 1.92 / 1.92 / 1.99 s |
+| on | 1 / 2 / 3 | none in the load (the 1761-1780 ms freeze is at the idle title: `made while the title idles (1761 / 1763 / 1778 ms)`) | 130 / 130 / 152 ms |
+- Each on load logs `the title's prefab request handed to the game's loader (made 18.6 / 10.0 / 11.1 s before)`. **PASS**: made at the idle title, handed over, Resume 0.13-0.15 s, the in-load hitch gone (the freeze moved to the title). Load works: scene ForestMain_v08, player at (428, 78.48, -3.99), axe held, HUD up (shot r9-on1-ingame); a placed structure was not found by name (Craft_Structure / BuildingHealth 0 objects; Slot 1 is the endgame-lab save) - NOT CHECKED beyond the player and the HUD.
+- Die -> game over -> title (OnDeath GameDeath, `Stats.Fell` x2): title visit 2 logs `made while the title idles (1765 ms)`, Continue from it logs `handed ... (made 58.0 s before)`, Resume 307 ms, Load 2 finished. **PASS**.
+- Death reload through the title (OnDeath ReloadSave, QuickLoadSkipMenu false, switch on): the plugin presses the load itself: no request made, no `handed` line, Resume 2.07 s, Load 2 finished - as the PR says (a plugin press stops the request); no extra freeze.
+- Death reload in place (OnDeath ReloadSave, QuickLoadSkipMenu true, `Stats.Fell`), hitches in the reload on / off: 481, 1058, 704, 299, 447 ms / 420, 1064, 706, 301, 444 ms; Activation 6.56 / 6.57 s. **PASS**: no extra freeze with the switch on, and no prefab request involved.
+- Run start from the title (`newrun any-newgame-test Normal planecrashPos2`, run file alone, switch on, 10 s idle first): the `made` line is from the idle title before the press; after the press no further `made` and no `handed` line in that load (the new-game path never calls LoadAsync(string)). **PASS** (the press was not inside the 3 s window, so "a made line cancelled by the press" is untested).
+
+### T-0838 at the default 0.5 (Dev run file alone, sampler, drivers as round 6; fields at control+35, since = game seconds from the plane to control)
+| step | site / path | n | trees | CGR | slots | place x, z | since plane at control |
+|---|---|---|---|---|---|---|---|
+| 1 | 5, P12a fresh | 2 | 79, 79 | 489, 489 | **1198, 1198** | 239.745, 851.19 | 8.34, 8.42 s (round 6, 498 slots: 8.11) |
+| 2 | 8, P12b after a Slot 3 load | 2 | **178**, 180 | 418, 421 | 612, 612 | -245.983/-245.986, 415.014/415.02 | 8.64, 8.52 s (round 6 after a load: 8.1-8.25) |
+| 3 | 4, P12a fresh | 2 | 127, 127 | 433, 433 | 643, 643 | 891.727/891.729, 349.768 | 8.44, 8.36 s |
+- Control line of every start reads `x1 until the plane was down (3.9-4.1 s real) and 0.5 s of game time after`. Manual start at site 5 (bridge): control after 12.0 s (fast-forward 8.3 s real).
+- Step 1 PASS (1198, vanilla 1198-1242). Step 3 PASS (127). Step 2: 180 PASS, **178 is 1 tree under vanilla's 179-185** (round 6 gave 179-180 x5; n 2 here): within the noise of that table, flagged. Cost of 0.5: about +0.3-0.4 s to control against round 6.
+- The driver stopped after the first P12b sample on its own `attempt 1 ended - reset` check (known, round 4): one call per sample, s8 and s8b.
+
+### Smoke
+`python scripts/e2e.py --smoke --by forest-tester` on the PR pair: 2/2 journeys pass (report tests/e2e/reports/20261217-130538.smoke.md, not committed); hygiene lines all ok.
+
+### Clean-up
+cfg and categories.txt restored identical, sampler removed, Slot1 / Slot3 identical and backups removed, main-473 (7f0d13a4) Dev pair deployed, game closed, pr60-check back at eeb7223c, lock freed.

@@ -138,3 +138,124 @@ Not checked: T-0827 REPLACE box, T-0820, 1024x768 Practice layout, T-0822 ONLINE
 
 ### Clean-up
 Test spots gone (config restored from `config.pr61b4`; my-segments has no pr61 entry), Slot1 restored (582010 bytes, same as before), uploads off throughout, game closed, Dev build of 51318ed9 left deployed. Faults: T-0833.
+
+## PR 63 (d9384294), Dev build v0.24.473, 2026-12-17
+
+Slot1 + config backed up and restored, uploads off, real input via sendinput. Shots `tasks/notes/shots/pr61/p63-*`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| ONLINE: pick "1st logboost", DOWNLOAD (button): copy picked, DUPLICATE live (bold, was greyed in b4-12) with no re-pick; RESTART click restarts the copy (`Restart 's-6a42bcf056fb': ... teleport only`, current spot is the copy) | PASS | p63-03-pick, p63-04-downloaded |
+| UPDATE (button): "Updated '1st logboost'..." (log `Website spots: updated`), DUPLICATE live, RESTART acts on the copy | PASS (ENTER key by SendInput did nothing; the button worked) | p63-05, p63-06 |
+| DUPLICATE from the ONLINE page: "Copied.", `1st logboost (copy)` in LOCAL, TIMED | PASS | p63-07-duplicated |
+| LOCAL pick during a fetch stays | WEAK PASS: DOWNLOAD of "2nd logboost" (log `added 's-8ac9faa48a84'`), then LOCAL and the local row clicked at once; LOCAL pick stayed on `1st logboost (copy)`. The three clicks take ~1 s each (one process per click), so the fetch may have ended before the LOCAL click: the race is not proved | p63-09, p63-10 |
+| ONLINE SPLITS head SPLIT / BEST | PASS | p63-03-pick |
+| Views > WORLD, Colliders + Triggers on: orange trigger box and label CaveTrigger_07 inside the preview, right edge clear of the frame (shown and hidden) | PASS | p63-11-world-shown, p63-12-world-hidden |
+| Scenery, BEHIND SCENERY hidden, draw distance 30: the block hides about 70% of the orange trigger's width (its right side); label stays readable. At draw distance 97 the far (small green) collider sits inside the trigger: about 85-90% hidden by the block, a thin left edge remains. Shown: all visible | measured | p63-12, p63-13-far-hidden, p63-14-far-shown |
+| e2e `tabs timed restart --evidence` | PASS 3/3 | p63-e2e-report.md, p63-e2e-tab-practice |
+
+Faults: none new. Clean-up: config and Slot1 restored (582010 bytes), local copies gone with the config restore, uploads off throughout, game closed, main-473 Dev pair (HEAD 7f0d13a4) deployed.
+
+## PR 63 step 7 (d1ce1dff), Dev build v0.24.473, 2026-12-17
+
+Slot1 + config backed up and restored (Slot1 582010 bytes), uploads off, real input via sendinput, 1920x1080. Shots `tasks/notes/shots/pr61/p63s7-*`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| T-0801 Esc: pause menu shows the HUD title top left as before; click OPTIONS: ONE title "FOREST OVERLAY V0.24.473 PRACTICE" (top left, game's menu position), not two | PASS | p63s7-01-esc-menu, p63s7-02-options |
+| T-0803 zone editor key row reads `SCROLL / R / SHIFT + R  TURN 0°`, each key apart, one line (1920x1080 only; 1024x768 wrap not checked) | PASS | p63s7-07-zone-editor |
+| T-0835 Edit HUD > Inputs: ADD KEY and DEFAULT KEYS bare white capitals at the right, ADD KEY yellow on hover, hover hint holds the "Press a key... Click a key on screen to pick it and REMOVE it." sentence, nothing under the keys; clicking W on screen shows `W  REMOVE` | PASS | p63s7-11-inputs-on, p63s7-12-key-remove, p63s7-13-hover-addkey |
+| T-0835 fresh config (`@Inputs.Opacity` renamed out of hud/Default.txt): Opacity 80; saved config showed 100 | PASS | p63s7-17-fresh-opacity |
+| T-0836 Finish screen sample, no run: Delta column drawn with Delta ticked; Decimals 3 -> 11:08.497, 2 -> 11:08.49 / best possible 10:52.31, 0 -> 11:08 / 10:52 (deltas whole seconds too) | PASS | p63s7-14-finish, p63s7-15-dec2, p63s7-16-dec0 |
+
+Notes (not faults): with Inputs off, its page shows a Show tick (mock says no tick inside a page; it is the only way on from the page). Mock HTML not diffed pixel by pixel.
+
+Faults: none. Clean-up: Slot1 and config restored, uploads off throughout, game closed, main-473 Dev pair (7f0d13a4) deployed.
+
+## PR 63 step 8 (bb78f18b), Dev build v0.24.473, 2026-12-17
+
+hud/ folder, cfg, categories.txt and Slot1 / Slot3 backed up and restored; uploads off; real input via sendinput, 1920x1080. The "Overlay features" question appeared on the first Settings open (answered EVERYTHING; restored with the config). Shots `tasks/notes/shots/pr61/p63s8-*`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Timer, Finish screen, Values (list) and a value (Speed) open with their rows under the title, no Show tick | PASS | p63s8-06-timer-page, -07-finish-page, -08-values-page, -09-value-speed-page |
+| List tick still switches an element (Inputs tick on: keys draw at the bottom, log `Inputs: on`) | PASS | p63s8-10-inputs-tick-on (before: p63s8-01-edithud, Inputs unticked) |
+| Inputs off on the list: its page opens with no Show tick, Size / Opacity / colour / ticks and KEYS, no "No keys yet" sentence | PASS | p63s8-02-inputs-page-off |
+| ADD KEY takes a press while off: J pressed, log `Inputs: key J added.`, `@Inputs.Keys` W,S,D,A,Space,LeftShift,LeftControl,J | PASS | p63s8-05-after-addkey-j |
+| DEFAULT KEYS while off: log `Inputs: default keys W,S,D,A,Space,LeftShift,LeftControl with the mouse.`, `@Inputs.Keys` back to the default seven | PASS | p63s8-03-default-keys |
+
+Note (not a fault): with Inputs off the page draws no key rows or on-screen keys (the keys only draw on screen when Inputs is on), so "lists the saved keys" is read as: the page shows no empty-list hint and ADD KEY / DEFAULT KEYS change the saved list. The page after ADD KEY shows the new key's picked row `J` at the left (p63s8-05).
+Faults: none. Clean-up: config, categories, hud/ and slots restored, uploads off, game closed, main-473 Dev pair (7f0d13a4) deployed.
+
+## PR 63 steps 9+ (45bbca66), Dev build v0.24.473, 2026-12-17
+
+Slot1 / Slot3, cfg, categories.txt, hud/, segments/ and runs/ backed up and restored (Slot1 582010 bytes, both slots identical); uploads off (SendRuns false, upload module off); update checks off for the run (cfg `[Network]` both false, restored); the Features were all ticked for the run (they were off in the cfg). Real input via sendinput (clicks, plus a drag helper in the session scratchpad), 1920x1080. Test spots `p63-a` (attempts) and `p63-g` (golds only) in my-segments.txt, removed with the config restore. Shots `tasks/notes/shots/pr61/p63s9-*`.
+
+| Step | Result | Evidence |
+|---|---|---|
+| T-0840 CLEAR TIMES (p63-a: 1 attempt, 1 gold via RestartFromCheckpoint, 1 unfinished): box "Deletes this spot's 1 attempt, their recordings and its golds. The spot, its start and its checkpoints stay."; after Enter: TIMES "No times yet. Restart the spot and run it.", CLEAR TIMES greyed, spot still armed (no gold splits), folder holds only `started.txt` (checkpoint-segments.txt, unfinished.txt, the .run gone) | PASS | p63s9-03, -04, -07 |
+| T-0840 DELETE (new attempt on p63-a): box "Deletes 'p63 attempts' with its 1 attempt and golds from this computer."; after DELETE `runs/p63-a` gone, spot off the list ("Deleted.") | PASS | p63s9-08, -10 |
+| T-0843 / T-0844 (p63-g: golds, no attempts): SPLITS with one GOLD column (Middle 1.51, Finish 0.30), "No attempts" under ATTEMPTS; CLEAR TIMES live, box "Deletes this spot's golds. The spot, its start and its checkpoints stay."; after: checkpoint-segments.txt and unfinished.txt gone, started.txt stays, CLEAR TIMES greyed, TIMES "No times yet. Restart the spot and run it." | PASS | p63s9-11, -12, -13 |
+| T-0845 Edit HUD > Timer PANEL: COLUMNS = Delta, Live delta, Split time, Segment time, ...; LAYOUT has no Live delta. CLOCK: COLUMNS and the tick gone | PASS | p63s9-15, -16 |
+| T-0846 Edit HUD > Values > THE COLUMN: Text size S M L (a saved 11 shows M lit; M writes 0, S 9?, L 16). S shrinks and L grows the column's Speed / Pos lines at once, the title line stays | PASS (fresh-config M default not rebuilt) | p63s9-21..27 |
+| T-0841 Edit HUD > Inputs: every key tile (W A S D Shift Ctrl Space) has a small dark x chip top-right; M1 / M2 / M3 none. Click on the tile body: nothing. Click 5 px outside a chip: nothing; 4 px inside the chip (Size 200): the key is removed at once (`@Inputs.Keys` W,S,A,Space,LeftShift,LeftControl; D gone, mouse tiles close up). Drag from empty block space and from a tile body: block moves (+-100 px). Drag of the right frame edge: Size 100 -> 131 | PASS | p63s9-33..36, -41..44 |
+| T-0841 look: Size 100 the chip is ~8 px and clear of the labels; Size 50 (tile ~24 px) the chip is about a third of the tile and covers the right end of CTRL ("CT"+chip) and leaves W/A/S/D only a few px beside it; Size 200 the chip is ~28 px, clear of the letter (A and D closest) | cosmetic: crowded at Size 50 | p63s9-39 (crop), -33, -42 |
+| e2e `--smoke` | PASS 2/2 | tests/e2e/reports/20261217-123249.smoke.md |
+
+Faults / notes:
+- Both confirm boxes (CLEAR TIMES and DELETE): a mouse click on the right part of the DELETE word does not confirm and goes THROUGH the box to the EDIT page's Compare to row, which opens its dropdown under the shade (p63s9-04, -05; a second click closed it). Enter and a click on the left part of the word work. Likely cause: the Compare to control is not gated by `Live` (`PracticeModule.Edit.cs` `Live`, `ConfirmBox.Draw` is drawn last), so it takes the MouseDown before `MenuRows.Click(yes)`. Not from PR 63 as far as I can tell (the box text is new, the layout is not); worth a task.
+- Edit HUD panel flips side with the pointer (a click at the left puts the panel at the right on the next frame): sendinput clicks need a shot per step; not a fault.
+- Inputs at the default position runs off the bottom edge at Size 100 (CTRL / SPACE row under the key legend), pre-existing.
+
+## PR 63 step 13 (00cf87d1), Dev build v0.24.473, 2026-12-17
+
+Slot1 / Slot3, cfg, categories.txt, hud/, segments/, runs/ backed up and restored (slots identical, backups removed); uploads off (SendRuns false, upload module off), update checks and auto refresh off for the run (cfg restored); features all ticked for the run. Real input via sendinput (clicks, drag helper), 1920x1080. Shots `tasks/notes/shots/pr61/p63s13-*` (zoom crops `p63s13-zoom-*`; the PNG files are full frames, the crops are my own enlargements).
+
+| Check | Result | Evidence |
+|---|---|---|
+| T-0847 x chip, Size 50, Action names off: chips sit top-right, partly above the tile; "CTRL", W, A, S, D, SHIFT labels all clear; no chip reaches the next key | PASS | p63s13-zoom-size50-actionsoff |
+| T-0847 Size 50, Action names ON: the chip covers the right end of CTRL's "L" and the top-right of A / S / D / W letters (label moves up beside the chip) | FAIL (cosmetic) | p63s13-zoom-size50-actionson |
+| Size 100, names on: clear; CTRL's last letter touches the chip edge (not covered) | PASS (marginal) | p63s13-zoom-size100-actionson |
+| Size 200 (198), names on: chips clear of the labels | PASS | p63s13-16-size200-actions |
+| Click on M3's top-left corner (next to D's chip): nothing removed | PASS | p63s13-09 |
+| Click on CTRL's chip (Size 50): only LeftControl removed (`@Inputs.Keys` W,S,D,A,Space,LeftShift); top-row W chip: only W removed (S,D,A,Space,LeftShift). DEFAULT KEYS put them back | PASS | p63s13-10, -11, hud/Default.txt |
+| Frame edge drag still resizes (Size 100 -> 117) | PASS | p63s13-15 |
+| T-0848 DELETE box (new spot p63, TIMED so Compare to shows under the box): press on DELETE, drag off, release -> box stays, nothing deleted | PASS | p63s13-22 |
+| press outside, release over DELETE -> nothing | PASS | p63s13-23 |
+| BACK on a fresh box closes it, Compare to still BEST | PASS (log `answered BACK, nothing changed`) | p63s13-24 |
+| Click on the right end of DELETE (x over the Compare to row's left end) -> confirms, spot deleted ("Deleted."); log `deleted 's-e6cc885ba9b5'`. No dropdown seen, but the spot (and the row) is gone, so a stray open dropdown is not observable | PASS | p63s13-27, -28 |
+| Menu BACK with the box open: window closes | PASS | p63s13-26 |
+| Footer RESTART with the box open: greyed, does nothing (not "works") | observed | p63s13-25 |
+| Window drag strip with a box open | NOT CHECKED (could not find the strip) | |
+| Settings confirm box | NOT CHECKED: Settings > Keys' RESET ALL KEYS is an inline SURE? (no box) and no other Settings box found in the time | p63s13-29 |
+| CLEAR TIMES box | NOT CHECKED: the new spot had no attempts or golds, so CLEAR TIMES was greyed (same box code as DELETE) | p63s13-21 |
+| e2e `--smoke` | PASS 2/2 | tests/e2e/reports/20261217-131523.smoke.md |
+
+Faults: T-0847 Size 50 with Action names on, chip over the end of CTRL (and letter tops).
+Clean-up: config, hud/, segments/, runs/, categories and slots restored, uploads off throughout, game closed, main-473 Dev pair (7f0d13a4) deployed, pr61-check at bb78f18b.
+
+## PR 63 steps 13-15 (8ca36010), Dev build v0.24.473, 2026-12-17
+
+Slot1 / Slot3, cfg, categories.txt, hud/, segments/, runs/ backed up and restored (slots identical, backups removed); uploads off (upload module off, SendRuns false), update checks / auto refresh off for the run. Real input via sendinput at 1920x1080 (own press-move-release drag script). Shots `tasks/notes/shots/pr61/p63s14-*` (`-07z`, `-08z`, `-09z`, `-10z`, `-14z` are my 4-6x enlargements). Size was set with `_modules[inputs]._pitchCfg.Value` 24 / 48 / 96; clicks were real.
+
+| Check | Result | Evidence |
+|---|---|---|
+| T-0847 Size 50, names off: no x covers a letter | PASS | p63s14-08z |
+| Size 50, names ON: x sits above-right of the tile, CTRL / W / A / S / D whole, action names inside the tile bottom (the last round's FAIL is fixed) | PASS | p63s14-07z |
+| Size 100 names off / on (CTRL clear) | PASS | p63s14-09z, -10z |
+| Size 200 names on / off | PASS | p63s14-11-size200-names-on, -12 |
+| Click on M3's top-left corner by D's x: nothing removed (keys unchanged) | PASS | p63s14-14z |
+| x on CTRL removes only LeftControl; x on top-row W removes only W; DEFAULT KEYS restores | PASS | -15, -16, -17 (`_keysCfg`) |
+| Edge drag resizes (pitch 24 -> 33) | PASS | -17 |
+| T-0848 / CLEAR TIMES with real times (3 finished + 1 unfinished attempts made first): box "Deletes this spot's 3 attempts, their recordings and its golds"; click at the right end of DELETE (x 1245, Compare to row under it) confirms; Compare to dropdown stays shut | PASS | -18, -19; log `cleared the times of 's-3d26148c1457' (3 attempt file(s) removed)` |
+| Window drag strip with a box open | NOT APPLICABLE / NOT CHECKED: by code `DragStrip()` returns in the Normal window mode and is never called on the Edit HUD path; only the first-start question window has one. Dragging the Edit HUD list by its title moved nothing (p63s14-21). The question window was not reachable | -21 |
+| Settings confirm box | no box: RESET ALL KEYS is an inline SURE? (not confirmed) | -37 |
+| T-0849 Timer page: LAYOUT looks, Splits shown, one Decimals, Backdrop (no Clock, no Clock coloured); COLUMNS Delta, Live delta, Split time, Segment time, Headings; UNDER THE CLOCK; COLOURS Ahead / Behind / Best segment | PASS vs mock (the page lists more UNDER THE CLOCK rows and 100% lines than the mock) | -22, -23, -24 |
+| Decimals 1 changes times and deltas in the real panel and finish table (3.02 -> 3.0, -1.40 -> -1.4) | PASS | -28, -29 |
+| Old config (ColumnBestSegment, ResultsColumnBestSegment, ClockColoured = true, TimerInPanel = false): panel shows only Delta + split columns, white clock in the panel | PASS | -32, -35, -36 |
+| Finish page: Rows, Decimals, Backdrop; COLUMNS Split time, Delta, Segment time, Best segment, Saved / lost; LINES Best possible time, PB chance, Attempts, Total playtime, Load-removed time (no Golds), drawn in that order | PASS vs mock (mock also has Sum of best, cut by design) | -25, -26, -27 |
+| e2e `--smoke` | PASS 2/2 | tests/e2e/reports/20261217-133943.smoke.md (copy tasks/notes/p63s14-e2e-smoke.md) |
+
+Notes (not faults of the PR): (1) the real finish headline never drops below 2 decimals (`RunResults.cs:97`, `Math.Max(2, ...)`: 3.02 beside a 3.0 table), the Edit HUD sample at Decimals 0 / 1 shows 11:08.4, so sample and real screen differ (p63s14-26 vs -27). (2) A Load-removed time tick shows no line in the sample. (3) A spot's zone triggers set over the bridge are memory only: lost on a restart of the game (my test setup, not the plugin).
+
+Clean-up: all restored, uploads off throughout, game closed, main-473 Dev pair (7f0d13a4) deployed, pr61-check at bb78f18b.

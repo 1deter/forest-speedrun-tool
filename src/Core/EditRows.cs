@@ -70,6 +70,17 @@ namespace ForestOverlay.Core
             y = MenuRows.Band(0f, y, w, text, BandGap);
         }
 
+        /// A bare action word on a page (ADD KEY, REMOVE: the mock's white capitals, no box, T-0835):
+        /// its width, and the word drawn ending at `right`, lit under the pointer; true on a click.
+        public const int WordSize = 13;
+        /// The kit's one bare action (MenuRows.Action), dead under an open list.
+        public static float WordWidth(GUIContent text) { return MenuRows.ActionWidth(text, WordSize); }
+        public static bool Word(float right, float y, GUIContent text, bool enabled)
+        {
+            float tw = WordWidth(text);
+            return MenuRows.Action(new Rect(right - tw, y, tw, Row.H), text, WordSize, enabled && !Dropdown.AnyOpen, TextAnchor.MiddleRight);
+        }
+
         /// A plain tick row: the words at the left, the tick at the right; returns the value
         /// after a click.
         public static bool Tick(ref float y, float w, bool on, GUIContent label)
@@ -92,6 +103,12 @@ namespace ForestOverlay.Core
         {
             int c = MenuRows.Choice(0f, ref y, w, Row, label, choices, picked, false);
             return c >= 0 ? c : picked;
+        }
+
+        /// As Choice, but returns the word clicked this frame, the lit one included; -1 with none.
+        public static int ChoiceClick(ref float y, float w, GUIContent label, GUIContent[] choices, int picked)
+        {
+            return MenuRows.Choice(0f, ref y, w, Row, label, choices, picked, false);
         }
 
         private static readonly GUIContent Minus = new GUIContent("-"), Plus = new GUIContent("+");
