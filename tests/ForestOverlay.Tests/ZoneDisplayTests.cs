@@ -231,5 +231,19 @@ namespace ForestOverlay.Tests
             a.RecordedUtc = when;
             return a;
         }
+
+        [Fact]
+        public void TheEditorMakesBoxesOnlyAndKeepsAnExistingShapesChoice()
+        {
+            // T-0782: sphere and polygon zones are read only
+            Assert.True(ZoneShapes.Offered(ZoneShape.Box, TriggerKind.Item, ZoneShape.Sphere));
+            Assert.True(ZoneShapes.Offered(ZoneShape.Box, TriggerKind.Zone, ZoneShape.Polygon));
+            Assert.False(ZoneShapes.Offered(ZoneShape.Sphere, TriggerKind.Zone, ZoneShape.Box));
+            Assert.False(ZoneShapes.Offered(ZoneShape.Polygon, TriggerKind.Zone, ZoneShape.Box));
+            // an item trigger's shape field is a default, not a sphere zone
+            Assert.False(ZoneShapes.Offered(ZoneShape.Sphere, TriggerKind.Item, ZoneShape.Sphere));
+            Assert.True(ZoneShapes.Offered(ZoneShape.Sphere, TriggerKind.Zone, ZoneShape.Sphere));
+            Assert.True(ZoneShapes.Offered(ZoneShape.Polygon, TriggerKind.Zone, ZoneShape.Polygon));
+        }
     }
 }

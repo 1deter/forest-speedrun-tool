@@ -15,7 +15,7 @@ namespace ForestOverlay.Modules
     // run mode attempt - it shows:
     //
     // - a header: the category, and what the deltas compare against under
-    //   it (VS YOUR PREVIOUS PB), apart from the time and its tag
+    //   it (VS PREVIOUS PB), apart from the time and its tag
     //   (PERSONAL BEST, or NOT VALID with every reason, T-0740);
     // - the splits with the columns the runner ticked (split time and
     //   delta by default; segment, best segment, saved / lost), at most
@@ -105,6 +105,12 @@ namespace ForestOverlay.Modules
         private readonly GUIContent[] _resColOptionText = new GUIContent[ResCols];
         private readonly GUIContent[] _resLineOptionText = new GUIContent[ResLines];
         private readonly List<GUIContent> _resNames = new List<GUIContent>();
+        // What each row draws: its name, cut with "..." to its column (T-0779),
+        // cut again only when the name, the column or the text size changes.
+        private readonly List<GUIContent> _resShown = new List<GUIContent>();
+        private readonly List<CutMemo> _resCuts = new List<CutMemo>();
+        private System.Func<string, float> _resNameWidth;
+        private readonly GUIContent _resNameMeasure = new GUIContent("");
         private readonly List<GUIContent> _resCells = new List<GUIContent>();
         private SplitColour[] _resDeltaColour = new SplitColour[0];
         private int[] _resSavedLost = new int[0];   // -1 saved, 1 lost, 0 neither
@@ -116,7 +122,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent HideText = new GUIContent("HIDE");
         private static readonly GUIContent ScrollText = new GUIContent("SCROLL");
         private static readonly GUIContent WebText = new GUIContent("VIEW ON THE WEBSITE");
-        private KeyCode _hideFor = (KeyCode)(-1), _upFor = (KeyCode)(-1), _downFor = (KeyCode)(-1), _webFor = (KeyCode)(-1);
+        private string _hideFor, _upFor, _downFor, _webFor;   // the binds' names the caps show (by reference)
         private HotkeyMap.Binding _hideBinding, _upBinding, _downBinding, _webBinding;
 
         private GUIStyle _resTitleStyle, _resVsStyle, _resHeadStyle, _resTagGold, _resTagBad, _resTagPlain, _resHeading,
@@ -190,7 +196,7 @@ namespace ForestOverlay.Modules
                 profiles.RegisterProfileEntry(_resColCfg[i], null);
                 _resColTitles[i] = new GUIContent(ResColNames[i].ToUpperInvariant());
                 _resColShort[i] = new GUIContent(ResColShort[i]);
-                _resColOptionText[i] = new GUIContent(" " + ResColNames[i]);
+                _resColOptionText[i] = new GUIContent(ResColNames[i]);
             }
             for (int i = 0; i < ResLines; i++)
             {
@@ -199,7 +205,7 @@ namespace ForestOverlay.Modules
                 profiles.RegisterProfileEntry(_resLineCfg[i], null);
                 _resLineLabels[i] = new GUIContent(ResLineNames[i].ToUpperInvariant());
                 _resLineValues[i] = new GUIContent("");
-                _resLineOptionText[i] = new GUIContent(" " + ResLineNames[i]);
+                _resLineOptionText[i] = new GUIContent(ResLineNames[i]);
             }
             _resRowsCfg = c.Bind("Splits", "ResultsRows", TimerLayout.DefaultResultRows,
                 "Results panel: splits shown at once; a longer run scrolls on the up / down keys.");
@@ -275,7 +281,11 @@ namespace ForestOverlay.Modules
                 string why = _resOutcome == null ? "A practice run has no page on the website."
                     : !_resOutcome.SendOn ? "Sending runs to the website is off (Settings)."
                     : "This run is not on the website yet.";
-                Ctx.Notice.Show(NoticeKind.NotDone, "RUN PAGE NOT OPENED", NoticeRules.Grey(why.Replace(" (Settings)", "")));
+                // sending off: the key opens Settings on GENERAL, the Runs row lit (T-0784)
+                if (_resOutcome != null && !_resOutcome.SendOn)
+                    Ctx.Notice.ShowAt(NoticeKind.NotDone, "RUN PAGE NOT OPENED", NoticeRules.Grey(why.Replace(" (Settings)", "")), SettingsModule.TabId, "Settings",
+                                      SettingRows.PageOf(SettingRows.Runs), SettingRows.Runs);
+                else Ctx.Notice.Show(NoticeKind.NotDone, "RUN PAGE NOT OPENED", NoticeRules.Grey(why.Replace(" (Settings)", "")));
                 Ctx.Log.LogInfo("Results panel: no page to open - " + why);
                 return;
             }
@@ -329,7 +339,7 @@ namespace ForestOverlay.Modules
 
             // The header: the category, what the deltas compare against.
             _resTitle.text = _timer.Segment.Name;
-            // VS YOUR PREVIOUS PB only when this run is the new PB (the mock's slower run reads VS YOUR PB).
+            // VS PREVIOUS PB only when this run is the new PB (the mock's slower run reads VS PB).
             // Nothing to compare against (a first run): no VS line, no delta
             // column (ux run 25-28, finding 5); one split and no delta: the
             // row would only repeat the big time (finding 6).
@@ -425,9 +435,10 @@ namespace ForestOverlay.Modules
             _resClickable = (main != null && main.PanelOpen) || MenuClose.PauseMenuOpen();
         }
 
-        private static bool Held(HotkeyMap.Binding b)
+        // A pair only with its held key (T-0777).
+        private bool Held(HotkeyMap.Binding b)
         {
-            return b != null && b.Key != KeyCode.None && Input.GetKey(b.Key);
+            return Host.Hotkeys.IsHeld(b);
         }
 
         // The footer's key caps, as runners say the keys (rebuilt on a rebind).
@@ -439,12 +450,13 @@ namespace ForestOverlay.Modules
             Cap(_webBinding, _webKey, ref _webFor);
         }
 
-        private static void Cap(HotkeyMap.Binding b, GUIContent c, ref KeyCode shownFor)
+        // A pair is one cap with its plus: "SHIFT + F3" (T-0777).
+        private static void Cap(HotkeyMap.Binding b, GUIContent c, ref string shownFor)
         {
-            KeyCode k = b != null ? b.Key : KeyCode.None;
-            if (k == shownFor) return;
+            string k = b != null ? b.Name : "";
+            if (ReferenceEquals(k, shownFor)) return;
             shownFor = k;
-            c.text = k == KeyCode.None ? "" : HotkeyMap.KeyName(k).ToUpperInvariant();
+            c.text = k.ToUpperInvariant();
         }
 
         // The receipt line follows the outbox (waiting, sent, refused).
@@ -554,7 +566,8 @@ namespace ForestOverlay.Modules
             _colFit = 1f;
             bool table = TableShown;
             for (int c = 0; c < ResCols; c++) if (table && ColOn(c)) { cols++; colsW += ColWidth(c); }
-            float barW = table && TimerLayout.MaxScroll(_resRows, ResRowsNow) > 0 ? 8f : 0f;
+            // the flat bar (8) and its gap, while the list scrolls (T-0775: every scrolling frame's bar)
+            float barW = table && TimerLayout.MaxScroll(_resRows, ResRowsNow) > 0 ? FlatBar.Width + 6f : 0f;
             // Every column on: they share what the names leave (at least 120 px).
             if (colsW > w - barW - 120f && colsW > 0f)
             {
@@ -588,7 +601,7 @@ namespace ForestOverlay.Modules
                 {
                     Band(new Rect(x, y, w - barW, 1f), Separator);
                     // The name stays white: the delta carries the colour (mock).
-                    CrispText.Label(new Rect(x, y, nameW, ResRowH), _resNames[r], _rName);
+                    CrispText.Label(new Rect(x, y, nameW, ResRowH), ResName(r, nameW - 8f), _rName);
                     float cx = cellsX;
                     for (int c = 0; c < ResCols; c++)
                     {
@@ -609,8 +622,7 @@ namespace ForestOverlay.Modules
             {
                 float top, th;
                 TimerLayout.ScrollBar(y - rowsTop, _resRows, ResRowsNow, first, out top, out th);
-                Band(new Rect(x + w - 3f, rowsTop, 2f, y - rowsTop), Separator);
-                Band(new Rect(x + w - 3f, rowsTop + top, 2f, th), UiKit.TextColour);
+                FlatBar.PaintAt(new Rect(x + w - FlatBar.Width, rowsTop, FlatBar.Width, y - rowsTop), top, th);
             }
             y += 8f;
 
@@ -1009,12 +1021,29 @@ namespace ForestOverlay.Modules
         private int _resOpShown = -1;
         private static readonly GUIContent ColumnsHead = new GUIContent("COLUMNS");
         private static readonly GUIContent LinesHead = new GUIContent("LINES");
-        private static readonly GUIContent ResLoadText = new GUIContent(" Load-removed time");
+        private static readonly GUIContent ResLoadText = new GUIContent("Load-removed time");
         private static readonly GUIContent ResLoadTip = new GUIContent(
             "After a run with no loads too: a run with loads always shows its time without them.");
         private const int MinResRows = 3, MaxResRows = 40;
 
         public int ElementOrder { get { return 1; } }
+        /// Row r's name as drawn: cut with "..." to `room` (the gap before the
+        /// numbers kept), measured only when the name, the room or the size moved.
+        private GUIContent ResName(int r, float room)
+        {
+            while (_resShown.Count <= r) { _resShown.Add(new GUIContent("")); _resCuts.Add(new CutMemo()); }
+            if (_resNameWidth == null) _resNameWidth = ResNameWidth;
+            if (_resCuts[r].Update(_resNames[r].text, Mathf.Floor(room), _rName.fontSize, _resNameWidth))
+                _resShown[r].text = _resCuts[r].Text;
+            return _resShown[r];
+        }
+
+        private float ResNameWidth(string s)
+        {
+            _resNameMeasure.text = s;
+            return CrispText.CalcSize(_rName, _resNameMeasure).x;
+        }
+
         public GUIContent ElementName { get { return ResultsPanelText; } }
         public bool ElementOn { get { return _resultsCfg.Value; } }
         public GUIContent ElementSummary { get { return GUIContent.none; } }
@@ -1043,7 +1072,7 @@ namespace ForestOverlay.Modules
             int rd = EditRows.Choice(ref y, w, ResDecimalsText, DecimalChoices, Mathf.Clamp(_resDecimals.Value, 0, 3));
             if (rd != _resDecimals.Value) _resDecimals.Value = rd;
             int op = Mathf.RoundToInt(ResOpacity * 100f);
-            if (op != _resOpShown) { _resOpShown = op; _resOpText.text = op + "%"; }
+            if (op != _resOpShown) { _resOpShown = op; _resOpText.text = op.ToString(); }   // the number, no unit (T-0773)
             float v = EditRows.Slider(ref y, w, BackdropText, ResOpacity, _resOpText);
             if (Mathf.Abs(v - ResOpacity) > 0.004f)
             {

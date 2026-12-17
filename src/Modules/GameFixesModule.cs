@@ -91,23 +91,35 @@ namespace ForestOverlay.Modules
             _perf.Tick(Ctx.Player, Ctx.Events);
         }
 
+        private static readonly GUIContent LoadFixesHead = new GUIContent("AFTER A LOAD");
+        private static readonly GUIContent ThreadsText = new GUIContent("Stop the worker threads the game leaves running");
+        private static readonly GUIContent SubscribersText = new GUIContent("Drop the old world's event subscriptions");
+        private static readonly GUIContent PathsText = new GUIContent("Empty the old pathfinding paths");
+
         // Drawn by the Settings tab's Loads and savestates fold, after
         // Savestate's own toggle (T-0226).
-        public float DrawOptions(float x, float y, float w)
+        public float DrawOptions(float x, float y, float w) { return DrawOptions(x, y, w, false); }
+
+        /// `first`: the page's first heading (no ground above it).
+        public float DrawOptions(float x, float y, float w, bool first)
         {
-            // The load leak: what each load leaves behind.
-            bool fix = UiKit.Toggle(new Rect(x, y, w, 22), _threadsFix.Value,
-                                  " Fix: stop the worker threads the game leaves running after a load");
-            if (fix != _threadsFix.Value) { _threadsFix.Value = fix; LeakedThreads.Enabled = fix; }
-            y += 26f;
-            bool subs = UiKit.Toggle(new Rect(x, y, w, 22), _subscribersFix.Value,
-                                   " Fix: drop the old world's event subscriptions after a load (the game keeps them)");
-            if (subs != _subscribersFix.Value) { _subscribersFix.Value = subs; StaleSubscribers.Enabled = subs; }
-            y += 26f;
-            bool pool = UiKit.Toggle(new Rect(x, y, w, 22), _pathPoolFix.Value,
-                                   " Fix: empty the old pathfinding paths when a world starts (they keep its navmesh)");
-            if (pool != _pathPoolFix.Value) { _pathPoolFix.Value = pool; PathPoolCleanup.Enabled = pool; }
-            y += 26f;
+            // The load leak: what each load leaves behind (the kit's band and tick rows, T-0773).
+            y = MenuRows.Band(x, y, w, LoadFixesHead, first ? 0f : MenuRows.BandGap);
+            if (MenuRows.TickRow(x, ref y, w, MenuRows.PageRow, ThreadsText, _threadsFix.Value))
+            {
+                bool fix = !_threadsFix.Value;
+                _threadsFix.Value = fix; LeakedThreads.Enabled = fix;
+            }
+            if (MenuRows.TickRow(x, ref y, w, MenuRows.PageRow, SubscribersText, _subscribersFix.Value))
+            {
+                bool subs = !_subscribersFix.Value;
+                _subscribersFix.Value = subs; StaleSubscribers.Enabled = subs;
+            }
+            if (MenuRows.TickRow(x, ref y, w, MenuRows.PageRow, PathsText, _pathPoolFix.Value))
+            {
+                bool pool = !_pathPoolFix.Value;
+                _pathPoolFix.Value = pool; PathPoolCleanup.Enabled = pool;
+            }
             return y;
         }
 

@@ -68,21 +68,19 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent CaptureText = new GUIContent("Cave capture");
         private static readonly GUIContent BossText = new GUIContent("Boss fight");
         private static readonly GUIContent ReloadHowText = new GUIContent("Reload");
-        private static readonly GUIContent[] RunAnswers = { new GUIContent("GAME'S OWN"), new GUIContent("RESTART") };
-        private static readonly GUIContent[] PracticeAnswers =
-            { new GUIContent("GAME'S OWN"), new GUIContent("RELOAD SAVE"), new GUIContent("RESTART SPOT"), new GUIContent("REVIVE AT SPOT") };
+        // The game's own behaviour reads DEFAULT (ui-pass round 6). The practice file's four
+        // answers are a list (round 6: four long choices crowd the label; T-0774's list form).
+        private static readonly GUIContent[] RunAnswers = { new GUIContent("DEFAULT"), new GUIContent("RESTART") };
+        private static readonly DropdownItem[] PracticeAnswers =
+            { DropdownItem.Option("Default"), DropdownItem.Option("Reload save"), DropdownItem.Option("Restart spot"), DropdownItem.Option("Revive at spot") };
+        private readonly Dropdown _onDeathDd = new Dropdown();
         private static readonly GUIContent[] KeepSkip = { new GUIContent("KEEP"), new GUIContent("SKIP") };
         private static readonly GUIContent[] KeepReload = { new GUIContent("KEEP"), new GUIContent("RELOAD") };
         private static readonly GUIContent[] InPlaceLoad = { new GUIContent("IN PLACE"), new GUIContent("WITH A LOAD") };
-        private static readonly GUIContent[] OffOn = { new GUIContent("OFF"), new GUIContent("ON") };
-        private static readonly GUIContent PracticeHead = new GUIContent("PRACTICE");
-        private static readonly GUIContent NoBloodText = new GUIContent("No blood");
-        private static readonly GUIContent NoStaggerText = new GUIContent("No stagger");
-        private static readonly GUIContent GodModeText = new GUIContent("God mode");
         private const string ReloadFailedText = "The save did not reload. Load it from the menu.";
-        private static readonly GUIContent ByCategoryText = new GUIContent("SET BY THE RUN'S CATEGORY");
-        private const float PageRowH = 30f, PageMaxW = 600f;
-        private const int PageRowSize = 13, PageAnswerSize = 11;
+        // the kit's page rows (T-0773; ui-pass round 4: 44 px rows, 20 px text, a 640 px column)
+        private const float PageRowH = MenuRows.RowH, PageMaxW = MenuRows.ColW;
+        private const int PageRowSize = MenuRows.LabelSize, PageAnswerSize = MenuRows.ValueSize;
 
         private DeathHooks _hooks;
         private ConfigEntry<string> _choiceCfg;
@@ -528,7 +526,13 @@ namespace ForestOverlay.Modules
             w = Mathf.Min(w, PageMaxW);
             DeathChoice choice = Choice;
             int picked = DeathRows.AnswerIndex(choice, practice);
-            int a = Row(ref y, w, OnDeathText, practice ? PracticeAnswers : RunAnswers, picked, false);
+            int a;
+            if (practice)
+            {
+                _onDeathDd.SetItems(PracticeAnswers);
+                a = MenuRows.ListRow(0f, ref y, w, PageRowH, OnDeathText, _onDeathDd, picked, false, PageRowSize, PageAnswerSize);
+            }
+            else a = Row(ref y, w, OnDeathText, RunAnswers, picked, false);
             if (a >= 0 && a != picked)
             {
                 DeathChoice c = DeathRows.ChoiceAt(a, practice);
@@ -556,22 +560,7 @@ namespace ForestOverlay.Modules
                 tools.InPlace = a == 0;
                 Ctx.Log.LogInfo("Deaths: reload " + (a == 0 ? "in place" : "with a load") + " (Settings).");
             }
-
-            // The practice toggles, not tied to dying (they cover Creative):
-            // here until the GAME page is built (ui-pass 4.6). A run's
-            // category decides them during a run.
-            y += 10f;
-            MenuRows.Text(new Rect(0f, y + 8f, w, 22f), PracticeHead, 10, TextAnchor.MiddleLeft, MenuRows.Grey, false);
-            bool run = Ctx.Run.Active;
-            // During a run they follow its category: said where they grey out.
-            if (run) MenuRows.Text(new Rect(0f, y + 8f, w, 22f), ByCategoryText, 10, TextAnchor.MiddleRight, MenuRows.Grey, false);
-            y += 30f;
-            a = Row(ref y, w, NoBloodText, OffOn, tools.NoBlood ? 1 : 0, run);
-            if (a >= 0) tools.NoBlood = a == 1;
-            a = Row(ref y, w, NoStaggerText, OffOn, tools.NoStagger ? 1 : 0, run);
-            if (a >= 0) tools.NoStagger = a == 1;
-            a = Row(ref y, w, GodModeText, OffOn, tools.GodMode ? 1 : 0, run);
-            if (a >= 0) tools.GodMode = a == 1;
+            // The practice toggles (god mode, no blood, no stagger) are Settings > GAME's PLAYER (T-0781).
             return y;
         }
 

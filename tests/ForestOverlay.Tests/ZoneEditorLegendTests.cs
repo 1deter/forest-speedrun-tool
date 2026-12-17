@@ -7,38 +7,46 @@ namespace ForestOverlay.Tests
     public class ZoneEditorLegendTests
     {
         [Fact]
-        public void EveryKeyHasAnActionExceptTheClickRow()
+        public void TheKeyRowHasAWordPerItem()
         {
-            Assert.Equal(ZoneEditorLegend.Keys.Length, ZoneEditorLegend.Actions.Length);
-            for (int i = 1; i < ZoneEditorLegend.Keys.Length; i++)
-            {
-                Assert.False(string.IsNullOrEmpty(ZoneEditorLegend.Keys[i]));
-                Assert.False(string.IsNullOrEmpty(ZoneEditorLegend.Actions[i]));
-            }
+            Assert.Equal(ZoneEditorLegend.Items, ZoneEditorLegend.Words.Length);
+            Assert.Equal("PLACE", ZoneEditorLegend.Words[ZoneEditorLegend.ItemPlace]);
+            Assert.Equal("UNDO", ZoneEditorLegend.Words[ZoneEditorLegend.ItemUndo]);
+            Assert.Equal("NEXT ZONE", ZoneEditorLegend.Words[ZoneEditorLegend.ItemNext]);
+            Assert.Equal("PREVIOUS", ZoneEditorLegend.Words[ZoneEditorLegend.ItemPrev]);
+            Assert.Equal("REMOVE", ZoneEditorLegend.Words[ZoneEditorLegend.ItemRemove]);
+            Assert.Equal("FLY", ZoneEditorLegend.Words[ZoneEditorLegend.ItemFly]);
         }
 
         [Fact]
-        public void TheClickRowFollowsTheStep()
+        public void TheCrosshairLabelSaysWhatTheNextClickDoes()
         {
-            Assert.Equal("Place corner", ZoneEditorLegend.ClickAction(0));
-            Assert.Equal("Opposite corner", ZoneEditorLegend.ClickAction(1));
-            Assert.Equal("Set height", ZoneEditorLegend.ClickAction(2));
+            Assert.Equal("FIRST CORNER", ZoneEditorLegend.ClickAction(0));
+            Assert.Equal("OPPOSITE CORNER", ZoneEditorLegend.ClickAction(1));
+            Assert.Equal("HEIGHT", ZoneEditorLegend.ClickAction(2));
         }
 
         [Fact]
-        public void TargetsAreNamedForTheirSlot()
+        public void TargetsAreNamedInOrder()
         {
             Assert.Equal("Start", ZoneEditorLegend.TargetName(-1, 2));
             Assert.Equal("Checkpoint 1", ZoneEditorLegend.TargetName(0, 2));
             Assert.Equal("New checkpoint 3", ZoneEditorLegend.TargetName(2, 2));
             Assert.Equal("End", ZoneEditorLegend.TargetName(3, 2));
+            Assert.Equal("CHECKPOINT 2", ZoneEditorLegend.Title(1, 2));
+            Assert.Equal("START", ZoneEditorLegend.Title(-1, 0));
         }
 
         [Fact]
-        public void StatusShowsTargetGridAndTurn()
+        public void ViewsFreecamLineNamesTheBoundKeys()
         {
-            Assert.Equal("Start  |  Grid 0.5 m  |  Turn 15 deg", ZoneEditorLegend.Status(-1, 0, 0.5f, 15f));
-            Assert.Equal("End  |  Grid off  |  Turn 0 deg", ZoneEditorLegend.Status(1, 0, 0f, 0f));
+            Assert.Equal("LMB", ZoneEditorLegend.CapText("Left mouse"));
+            Assert.Equal("Del", ZoneEditorLegend.CapText("Delete"));
+            Assert.Equal("-", ZoneEditorLegend.CapText(""));
+            Assert.Equal("WASD", ZoneEditorLegend.FlyCap("W", "A", "S", "D"));
+            Assert.Equal("Up Left Down Right", ZoneEditorLegend.FlyCap("Up", "Left", "Down", "Right"));
+            Assert.Equal("W - S D", ZoneEditorLegend.FlyCap("W", "", "S", "D"));
+            Assert.Equal("-", ZoneEditorLegend.FlyCap("", "", null, ""));
         }
     }
 }

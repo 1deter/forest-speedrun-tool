@@ -41,9 +41,9 @@ namespace ForestOverlay.Modules
     {
         public override ModuleKind Kind { get { return ModuleKind.Practice; } }
 
-        private const float RowHeight = 22f;
+        private const float RowHeight = MenuRows.DenseH;   // the kit's list row, 36 px (T-0773)
         private const float DefaultRadius = 3f;
-        private const float ListWidth = 250f;
+        private const float ListWidth = 318f;   // the mock's 430 px list
 
         public override string Id { get { return "practice"; } }
         public override string DisplayName { get { return "Practice"; } }
@@ -107,9 +107,13 @@ namespace ForestOverlay.Modules
 
         private float _tabW;
         private float _tabH;
-        private Vector2 _listScroll;
-        private Vector2 _editScroll;
-        private float _editHeight = 700f;
+        // The spot list scrolls by whole rows, its group's header sticking at the top (T-0775).
+        private int _listFirst;
+        private const int ListBarId = 0x5e79;
+        // The editor, a community spot's page and the import list scroll by whole rows
+        // with the flat bar (Core/BlockFrame, T-0775).
+        private readonly BlockFrame _editFrame = new BlockFrame();
+        private const int EditBarId = 0x5e7d, ImportBarId = 0x5e7e;
 
         private GUIStyle _rowStyle;
         private GUIStyle _selectedRowStyle;
@@ -160,12 +164,6 @@ namespace ForestOverlay.Modules
         // where to go; "all" draws the route (Data/ZoneDisplay).
         private Segment _runPreviewSegment;
         private int _runPreviewNext = -1;
-
-        // Item search state. The target identifies which trigger is being
-        // searched for: -2 start, -3 end, >= 0 a checkpoint index.
-        private string _itemQuery = "";
-        private readonly List<ItemInfo> _itemResults = new List<ItemInfo>();
-        private int _itemSearchTarget = -1;
 
         public SegmentLibrary Library { get { return _library; } }
 
@@ -222,8 +220,7 @@ namespace ForestOverlay.Modules
         private readonly List<ImportEntry> _imports = new List<ImportEntry>();
         private readonly GUIContent _importStatus = new GUIContent("");
         private GUIContent _importHeader = new GUIContent("");
-        private Vector2 _importScroll;
-        private float _importListHeight;
+        private readonly BlockFrame _importFrame = new BlockFrame();
         private string _importArmedPath;
         private float _importArmedUntil;
         private bool _exportAttempts;
@@ -236,7 +233,7 @@ namespace ForestOverlay.Modules
         private Segment _communityFor;
         private readonly GUIContent _communityInfo = new GUIContent("");
         private readonly GUIContent _communityNote = new GUIContent(
-            "Website spot (read-only) - it updates from the website. Duplicate makes your own copy " +
+            "Website spot (read-only) - it updates from the website. Duplicate makes an editable copy " +
             "to edit, start state included.");
         private static readonly GUIContent CheckNowText = new GUIContent("Check now");
         private static readonly GUIContent CheckNowTip = new GUIContent(
@@ -286,7 +283,7 @@ namespace ForestOverlay.Modules
             _lssFiles = new FolderStamp(_lssDir, ImportCheckInterval, "*.lss", "*.lsl");
             _importHeader = new GUIContent("Import a shared segment (.foseg) from " + _sharedDir +
                                            ", or a LiveSplit splits file (.lss) from " + _lssDir +
-                                           " - that one makes a timed spot where you stand, split like your autosplitter.");
+                                           " - that one makes a timed spot where you stand, split like the autosplitter.");
 
             _previewHost = new GameObject("ForestOverlay_ZonePreview");
             _previewHost.hideFlags = HideFlags.HideAndDontSave;
@@ -307,8 +304,8 @@ namespace ForestOverlay.Modules
         private string RestartWhat()
         {
             HotkeyMap.Binding b = Host.Hotkeys.Find("practice.goToSpot");
-            KeyCode key = b != null ? b.Key : KeyCode.None;
-            return KeyText.With("restart", key == KeyCode.None ? null : key.ToString());
+            string name = b != null ? b.Name : "";
+            return KeyText.With("restart", name.Length == 0 ? null : name);
         }
 
         private void Reload()
@@ -471,16 +468,14 @@ namespace ForestOverlay.Modules
 
                 if (_rows[i].IsHeader)
                 {
-                    int count = CountIn(_rows[i].Category);
-                    text = (IsCollapsed(_rows[i].Category) ? "+ " : "- ") +
-                           _rows[i].Category + "   (" + count + ")";
+                    // a band's capitals; folded, its count after the name (T-0773)
+                    bool folded = IsCollapsed(_rows[i].Category);
+                    text = _rows[i].Category.ToUpperInvariant() + (folded ? "   " + CountIn(_rows[i].Category) : "");
                 }
                 else
                 {
-                    // A star marks a timed segment; plain entries are just
-                    // somewhere to teleport.
-                    text = (_rows[i].Entry.IsTimed ? "  * " : "     ") + _rows[i].Entry.Name +
-                           (_unsaved.Contains(_rows[i].Entry) ? "  (unsaved)" : "");
+                    // a timed spot says TIMED at the row's right (drawn there); plain ones are somewhere to go
+                    text = _rows[i].Entry.Name + (_unsaved.Contains(_rows[i].Entry) ? "  (unsaved)" : "");
                 }
 
                 if (i < _rowLabels.Count) _rowLabels[i].text = text;
@@ -1158,7 +1153,7 @@ namespace ForestOverlay.Modules
 
             Segment s = new Segment();
             s.Name = name;
-            s.Category = "My spots";
+            s.Category = SegmentFormat.DefaultGroup;
             s.Id = NewId();
             s.SourceFile = SegmentLibrary.UserFileName;
 
@@ -1196,38 +1191,57 @@ namespace ForestOverlay.Modules
             if (_live != null) t = _live.DrawRow(t, w);
 #endif
 
-            // --- toolbar ---------------------------------------------------
-            if (WinPx.Button(new Rect(0, t, 70, 24), "New")) CreateNew();
+            // --- the spot actions, bare capitals (the kit, T-0773) ---------------
+            float ax = 0f;
+            if (BarAction(ref ax, t, NewWord, true, false)) CreateNew();
+            if (BarAction(ref ax, t, DuplicateWord, _selected != null, false)) Duplicate();
+            if (BarAction(ref ax, t, DeleteWord, _selected != null && !SegmentLibrary.IsCommunity(_selected), false)) Delete();
+            if (BarAction(ref ax, t, ImportWord, true, _importing)) ToggleImport();
 
-            GUI.enabled = _selected != null;
-            if (WinPx.Button(new Rect(74, t, 80, 24), "Duplicate")) Duplicate();
-            GUI.enabled = _selected != null && !SegmentLibrary.IsCommunity(_selected);
-            if (WinPx.Button(new Rect(158, t, 70, 24), "Delete")) Delete();
-            GUI.enabled = true;
-            if (UiKit.Toggle(new Rect(232, t, 70, 24), _importing, "Import", GUI.skin.button) != _importing) ToggleImport();
+            // --- find: a typed line, no box; a click types, ESC puts it back -----
+            {
+                float fy = t + 26f;
+                if (!_finding)
+                {
+                    Rect fr = new Rect(0f, fy, ListWidth, MenuRows.DenseH);
+                    bool fh = MenuRows.Hot(fr);
+                    MenuRows.RowLine(0f, fy, ListWidth);
+                    if (_filter.Length > 0)
+                    {
+                        if (!ReferenceEquals(_filterShownFor, _filter)) { _filterShownFor = _filter; _filterShown.text = _filter; }
+                        MenuRows.Text(new Rect(0f, fy, ListWidth - 24f, MenuRows.DenseH), _filterShown, MenuRows.DenseLabelSize, TextAnchor.MiddleLeft, fh ? MenuRows.Hover : MenuRows.White, false);
+                        if (MenuRows.Action(new Rect(ListWidth - 20f, fy, 20f, MenuRows.DenseH), ClearMark, MenuRows.DenseLabelSize, true, TextAnchor.MiddleRight)) { _filter = ""; RebuildVisible(); }
+                    }
+                    else MenuRows.Text(fr, FindHint, MenuRows.DenseLabelSize, TextAnchor.MiddleLeft, fh ? MenuRows.Hover : MenuRows.Grey, false);
+                    if (MenuRows.Click(new Rect(0f, fy, ListWidth - 24f, MenuRows.DenseH))) { _finding = true; _findFrom = _filter; }
+                }
+                else if (MenuRows.Pressed && !new Rect(0f, fy, ListWidth, MenuRows.DenseH).Contains(WinPx.Mouse))
+                {
+                    // a click elsewhere keeps the typed filter (the kit's rule, I-0199); an edit
+                    // that click began on another row is left alone
+                    _finding = false;
+                    MenuRows.KeepTyping(_findField);
+                }
+                else
+                {
+                    string typed;
+                    float ry = fy;
+                    CaretEdit.Result r = MenuRows.FieldRow(0f, ref ry, ListWidth, MenuRows.DenseRow, _findField, FindHint, true, _filter, out typed);
+                    if (r != CaretEdit.Result.None && r != CaretEdit.Result.Typed) _finding = false;
+                    if (!string.Equals(typed, _filter)) { _filter = typed; RebuildVisible(); }
+                }
+            }
 
-            // --- filter ----------------------------------------------------
-            WinPx.Label(new Rect(0, t + 30, 36, 20), "Find");
-            string filter = WinPx.TextField(new Rect(38, t + 28, ListWidth - 80, 22), _filter);
-            if (filter != _filter) { _filter = filter; RebuildVisible(); }
-            if (WinPx.Button(new Rect(ListWidth - 38, t + 28, 38, 22), "x")) { _filter = ""; RebuildVisible(); }
-
-            // Which zones are drawn (all / next only during a run / off).
-            float zx = ListWidth + 14;
-            WinPx.Label(new Rect(zx, t + 30, 46, 20), "Zones");
-            ZoneMode mode = _zoneMode;
-            if (UiKit.Toggle(new Rect(zx + 48, t + 30, 46, 20), mode == ZoneMode.All, " all")) mode = ZoneMode.All;
-            if (UiKit.Toggle(new Rect(zx + 96, t + 30, 136, 20), mode == ZoneMode.NextOnly, " next only (in a run)")) mode = ZoneMode.NextOnly;
-            if (UiKit.Toggle(new Rect(zx + 234, t + 30, 46, 20), mode == ZoneMode.Off, " off")) mode = ZoneMode.Off;
-            if (mode != _zoneMode) { _zoneMode = mode; _zoneModeCfg.Value = mode.ToString(); }   // one write per click
+            // Which zones are drawn: a row on Views > WORLD (T-0782, DrawZoneDisplayRow).
 
             // Over the spot panel it is about, wrapped to that panel and as
             // tall as it needs (UiText); the editor starts below it.
             // Start-state messages sit under their own buttons.
-            float statusH = Mathf.Max(22f, UiText.Draw(ListWidth + 14, t + 54, w - ListWidth - 14, _status));
+            float listTop = t + 26f + MenuRows.DenseH + 8f;
+            float statusH = Mathf.Max(22f, UiText.Draw(ListWidth + 14, listTop - 2f, w - ListWidth - 14, _status));
 
-            DrawList(new Rect(0, t + 56, ListWidth, _tabH - t - 60));
-            DrawEditor(new Rect(ListWidth + 14, t + 56 + statusH, w - ListWidth - 14, _tabH - t - 60 - statusH));
+            DrawList(new Rect(0, listTop, ListWidth, _tabH - listTop - 4f));
+            DrawEditor(new Rect(ListWidth + 14, listTop + statusH, w - ListWidth - 14, _tabH - listTop - 4f - statusH));
         }
 
         // --- the start strip (T-0256) --------------------------------------
@@ -1251,28 +1265,79 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TipStripRestart = new GUIContent(
             "Restore the selected spot's start state and go there (F7). On a timed segment it arms the run.");
 
-        /// Draws the strip; returns where the rest of the tab starts.
+        private static readonly GUIContent NewWord = new GUIContent("NEW"), DuplicateWord = new GUIContent("DUPLICATE"),
+                                            DeleteWord = new GUIContent("DELETE"), ImportWord = new GUIContent("IMPORT");
+        private static readonly GUIContent FindHint = new GUIContent("Find");
+        private static readonly GUIContent ClearMark = new GUIContent("\u00d7");
+        private static readonly GUIContent ZonesText = new GUIContent("Zones");
+        private static readonly GUIContent[] ZoneWords = { new GUIContent("ALL"), new GUIContent("NEXT ONLY"), new GUIContent("OFF") };
+
+        /// Which zones are drawn (all / during a run only the next / off), three underlined words:
+        /// drawn by Views > WORLD (author, 2026-12-16, T-0782 keep or cut). Returns the new y.
+        public float DrawZoneDisplayRow(float x, float y, float w, RowLook k)
+        {
+            int zi = MenuRows.Choice(x, ref y, w, k, ZonesText, ZoneWords,
+                                     _zoneMode == ZoneMode.All ? 0 : _zoneMode == ZoneMode.NextOnly ? 1 : 2, false);
+            ZoneMode mode = zi == 0 ? ZoneMode.All : zi == 1 ? ZoneMode.NextOnly : zi == 2 ? ZoneMode.Off : _zoneMode;
+            if (mode != _zoneMode) { _zoneMode = mode; _zoneModeCfg.Value = mode.ToString(); }   // one write per click
+            return y;
+        }
+        private static readonly GUIContent GoWord = new GUIContent("GO"), TimedWord = new GUIContent("TIMED");
+        private readonly GUIContent _filterShown = new GUIContent("");
+        private string _filterShownFor;
+        private readonly object _findField = new object();
+        private bool _finding;
+        private string _findFrom = "";   // the filter when the find line began typing (ESC puts it back)
+        private SettingsModule _keysPage;
+
+        /// Esc's first level: the find line types (the kit's typed value is MainWindow's own check).
+        public override bool MenuLevelOpen { get { return _finding; } }
+        public override void LeaveMenuLevel()
+        {
+            _finding = false;
+            MenuRows.CancelTyping();
+            if (!string.Equals(_filter, _findFrom)) { _filter = _findFrom; RebuildVisible(); }   // the kit's Cancel: ESC puts it back
+        }
+
+        // One bare-capital action of the row over the list; `on` (IMPORT open) is yellow.
+        private static bool BarAction(ref float x, float y, GUIContent word, bool can, bool on)
+        {
+            const int Size = MenuRows.ValueSize;
+            float aw = MenuRows.ActionWidth(word, Size);
+            Rect r = new Rect(x, y, aw, 22f);
+            x += aw + 18f;
+            if (on) { MenuRows.Text(r, word, Size, TextAnchor.MiddleLeft, MenuRows.Yellow, true); return MenuRows.Click(r); }
+            return MenuRows.Action(r, word, Size, can, TextAnchor.MiddleLeft);
+        }
+
+        /// Draws the strip; returns where the rest of the tab starts. The kit's action (T-0773):
+        /// the restart key's cap and RESTART in yellow, the spot's state beside it.
         private float DrawStartStrip(float w)
         {
             RefreshStripText();
             float h = _stripH;
-            WinPx.Box(new Rect(0, 0, w, h), GUIContent.none, UiKit.Card);
+            if (_keysPage == null) _keysPage = Host.Find<SettingsModule>();
 
             Segment s = _selected;
-            Rect r = new Rect(6, 5, 96, 24);
-            GUI.enabled = s != null && s.HasSpawn && (_savestates == null || !_savestates.Busy);
-            if (UiKit.PrimaryButton(r, TextStripRestart)) Restart(s, null, RestartFrom.Strip);
-            GUI.enabled = true;
+            bool can = s != null && s.HasSpawn && (_savestates == null || !_savestates.Busy);
+            float cy = 13f;
+            float capW = _keysPage != null ? _keysPage.KeyCapWidth("practice.goToSpot") : 0f;
+            if (capW > 0f) _keysPage.DrawKeyCap(capW, cy, "practice.goToSpot");
+            float aw = MenuRows.ActionWidth(RestartWord, 15);
+            Rect r = new Rect(capW > 0f ? capW + 10f : 0f, 0f, aw, 26f);
+            bool hot = can && MenuRows.Hot(r);
+            MenuRows.Text(r, RestartWord, 15, TextAnchor.MiddleLeft, !can ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.Yellow, false);
+            if (can && MenuRows.Click(r)) Restart(s, null, RestartFrom.Strip);
             UiKit.Hint(r, TipStripRestart);
 
-            const float right = 6f;
-
-            const float tx = 110f;
-            float y = 8f + UiText.Draw(tx, 8, w - tx - right, _stripText);
-            if (_stripStatus.text.Length > 0) y += UiText.Draw(tx, y, w - tx - 6, _stripStatus);
-            _stripH = Mathf.Max(34f, y + 4f);
+            float tx = r.xMax + 22f;
+            float y = 4f + UiText.Note(tx, 4f, w - tx, _stripText);
+            if (_stripStatus.text.Length > 0) y += UiText.Draw(tx, y, w - tx, _stripStatus);
+            _stripH = Mathf.Max(30f, y + 4f);
             return h + 6f;
         }
+
+        private static readonly GUIContent RestartWord = new GUIContent("RESTART");
 
         /// The strip's line, rebuilt only when what it says changes (no
         /// string per frame); the start-state file is looked at twice a second.
@@ -1337,24 +1402,39 @@ namespace ForestOverlay.Modules
             _headerStyle.fontStyle = FontStyle.Bold;
         }
 
+        // The spot list on the kit (T-0773; mock T-0712-practice.html): a group is a band (a click
+        // folds it, its count shown folded), a spot a 36 px row, the picked one lit in yellow, a
+        // timed spot TIMED in grey, GO as bare capitals at the right. Whole rows only, the band of
+        // the group at the top stuck there while its group is in view; the flat bar at the right.
         private void DrawList(Rect area)
         {
-            WinPx.Box(area, GUIContent.none);
+            int total = Mathf.Min(_rows.Count, _rowLabels.Count);
+            float top = area.y;
+            int vis = Mathf.Max(1, (int)(area.height / RowHeight));
+            bool scrolls = total > vis;
+            _listFirst = RowScroll.Clamp(_listFirst, total, vis);
+            if (scrolls)
+                _listFirst = FlatBar.Draw(ListBarId, new Rect(area.xMax - FlatBar.Width, top, FlatBar.Width, vis * RowHeight),
+                                          area, total, vis, _listFirst);
+            float cx = area.x, cw = area.width - (scrolls ? FlatBar.Width + 8f : 0f);
+            int stuck = -1;
+            if (scrolls && _listFirst > 0 && _listFirst < total && !_rows[_listFirst].IsHeader)
+                for (int h = _listFirst - 1; h >= 0; h--) if (_rows[h].IsHeader) { stuck = h; break; }
 
-            Rect content = new Rect(0, 0, area.width - 20f, _rows.Count * RowHeight + 4f);
-            _listScroll = WinPx.BeginScrollView(area, _listScroll, content);
-
-            for (int i = 0; i < _rows.Count; i++)
+            RowLook k = MenuRows.DenseRow;
+            float goW = MenuRows.ActionWidth(GoWord, k.Value), tagW = MenuRows.ActionWidth(TimedWord, MenuRows.CapSize);
+            for (int n = 0; n < vis; n++)
             {
-                if (i >= _rowLabels.Count) break;
-
-                float rowY = 2f + i * RowHeight;
-                if (rowY + RowHeight < _listScroll.y || rowY > _listScroll.y + area.height) continue;
+                int i = n == 0 && stuck >= 0 ? stuck : _listFirst + n;
+                if (i >= total) break;
+                float rowY = top + n * RowHeight;
 
                 if (_rows[i].IsHeader)
                 {
-                    if (WinPx.Button(new Rect(2f, rowY, content.width - 4f, RowHeight - 2f),
-                                   _rowLabels[i], _headerStyle))
+                    // the band, on a strip of ground (the list's 8 px over a 28 px band)
+                    Rect band = new Rect(cx, rowY + MenuRows.DenseGap, cw, RowHeight - MenuRows.DenseGap);
+                    MenuRows.PaintBand(band, _rowLabels[i], -1, false);
+                    if (MenuRows.Click(band))
                     {
                         ToggleCategory(_rows[i].Category);
                         break;   // _rows was rebuilt underneath us
@@ -1363,13 +1443,25 @@ namespace ForestOverlay.Modules
                 }
 
                 Segment entry = _rows[i].Entry;
-                Rect r = new Rect(2f, rowY, content.width - 52f, RowHeight - 2f);
                 bool isSelected = ReferenceEquals(entry, _selected);
+                Rect row = new Rect(cx, rowY, cw - goW - 12f, RowHeight);
+                MenuRows.RowLine(cx, rowY, cw);
+                if (isSelected)
+                {
+                    MenuRows.Fill(new Rect(cx, rowY, cw, RowHeight), new Color(MenuRows.Yellow.r, MenuRows.Yellow.g, MenuRows.Yellow.b, 0.14f));
+                    MenuRows.Fill(new Rect(cx, rowY, 2f, RowHeight), MenuRows.Yellow);
+                }
+                bool hot = MenuRows.Hot(row);
+                float nw = row.width - 10f - (entry.IsTimed ? tagW + 8f : 0f);
+                MenuRows.Text(new Rect(cx + 10f, rowY, nw, RowHeight), _rowLabels[i], MenuRows.FitSize(_rowLabels[i], k.Label, nw), TextAnchor.MiddleLeft,
+                              isSelected ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White, false);
+                if (entry.IsTimed)
+                    MenuRows.Text(new Rect(row.xMax - tagW, rowY, tagW, RowHeight), TimedWord, MenuRows.CapSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
 
                 // A click on the selected row too closes the Import view: an
                 // import selects its spot, so that is the row clicked next
                 // (author, 2026-10-11, T-0307).
-                if (WinPx.Button(r, _rowLabels[i], isSelected ? _selectedRowStyle : _rowStyle))
+                if (MenuRows.Click(row))
                 {
                     if (isSelected) _importing = false;
                     else
@@ -1379,8 +1471,7 @@ namespace ForestOverlay.Modules
                     }
                 }
 
-                GUI.enabled = entry.HasSpawn;
-                if (WinPx.Button(new Rect(content.width - 48f, rowY, 44f, RowHeight - 2f), "Go"))
+                if (MenuRows.Action(new Rect(cx + cw - MenuRows.Inset - goW, rowY, goW, RowHeight), GoWord, k.Value, entry.HasSpawn, TextAnchor.MiddleRight))
                 {
                     // Go selects its row too (author, 2026-10-10, T-0271): the
                     // strip, F7 and the HUD's Spot then name the same spot.
@@ -1388,18 +1479,11 @@ namespace ForestOverlay.Modules
                     else _importing = false;
                     Teleport(entry);
                 }
-                GUI.enabled = true;
             }
-
-            WinPx.EndScrollView();
 
             if (_entryCount == 0)
-            {
-                WinPx.Label(new Rect(area.x + 8, area.y + 8, area.width - 16, 80),
-                          _library.All.Count == 0
-                              ? "Nothing yet.\n\nStand somewhere and\npress New (or F6)."
-                              : "No matches for that filter.");
-            }
+                UiText.Note(area.x, area.y + 8f, area.width,
+                            _library.All.Count == 0 ? "Nothing yet. Stand somewhere and press NEW (or F6)." : "No spot matches.");
         }
 
         // ------------------------------------------------------------------
@@ -1420,24 +1504,24 @@ namespace ForestOverlay.Modules
             float w = area.width;
             if (SegmentLibrary.IsCommunity(s)) { DrawCommunityEntry(area, s); return; }
 
-            // The height drawn last pass - wrapped text makes it vary.
-            Rect content = new Rect(0, 0, w - 20f, Mathf.Max(_editHeight, 200f));
-            _editScroll = WinPx.BeginScrollView(area, _editScroll, content);
+            float cw = _editFrame.Begin(EditBarId, area, MenuRows.Black);
             Dropdown.BeginFrame();
 
             // Not 0: a text field sits 2 px above its row and the scroll
             // view clipped its top edge (author, v0.22.3).
             float y = 4f;
-            float cw = content.width;
 
             string name = s.Name, category = s.Category;
             y = Field(y, cw, "Name", ref s.Name);
-            y = Field(y, cw, "Category", ref s.Category);
+            y = DrawGroup(y, cw, s);
             if (s.Name != name || s.Category != category) _regroupAt = Time.realtimeSinceStartup + 0.6f;
             // No Id field (author, 2026-09-26: runners never need it): the
             // id is a hidden key (NewId); the name is what they see.
 
+            // a spot's Notes: later, not in 1.0 (T-0782); kept in the spot file and its shared text
+#if DEV
             y = Field(y, cw, "Notes", ref s.Notes);
+#endif
             y += 6f;
 
             // --- spawn -----------------------------------------------------
@@ -1462,78 +1546,81 @@ namespace ForestOverlay.Modules
             y = DrawStartState(y, cw, s);
             y = DrawShare(y, cw, s);
 
-            // --- timed toggle ----------------------------------------------
-            bool timed = UiKit.Toggle(new Rect(0, y, 150, 20), s.IsTimed, " Timed segment");
-            if (timed != s.IsTimed) ToggleTimed(s, timed);
-
-            WinPx.Label(new Rect(156, y, cw - 166, 20),
-                      timed ? "runs start -> end, splitting at checkpoints"
-                            : "teleport only - tick to add a start and end",
-                      _dimStyle);
-            y += 28f;
-
-            // The zone editor (T-0492): the zones drawn in the world.
-            // ZoneEditorShown hides the button if the editor must be held back again.
-            if (ZoneEditorShown && s.IsTimed)
+            // Overlay features > Timing off (T-0786): no timed toggle, zones, checkpoints or autosplit; they stay as left.
+            if (Host.FeatureShown(ForestOverlay.Data.Feature.Timing))
             {
-                if (_zoneEditor == null) _zoneEditor = Host.Find<ZoneEditorModule>();
-                if (_zoneEditor != null && WinPx.Button(new Rect(0, y, 200, 22), "Edit zones in the world"))
-                {
-                    string why = _zoneEditor.Enter(s);
-                    _zoneEditorNote.text = why ?? "";
-                }
-                y += 26f;
-                if (_zoneEditorNote.text.Length > 0) y += UiText.Draw(0, y, cw - 10, _zoneEditorNote) + 4f;
-            }
+                // --- timed toggle ----------------------------------------------
+                bool timed = UiKit.Toggle(new Rect(0, y, 150, 20), s.IsTimed, " Timed segment");
+                if (timed != s.IsTimed) ToggleTimed(s, timed);
 
-            if (s.IsTimed || s.Start.IsSet || s.End.IsSet)
-            {
-                y = DrawAutoSplit(y, cw, s);
-                y = DrawTrigger(y, cw, "Start", ref s.Start, -2);
-
-                for (int i = 0; i < s.Checkpoints.Count; i++)
-                {
-                    Trigger t = s.Checkpoints[i];
-                    float before = y;
-                    y = DrawTrigger(y, cw, CheckName(i), ref t, i);
-                    s.Checkpoints[i] = t;
-
-                    // The splits table's name for it (v0.24.146).
-                    string split = i < s.CheckpointNames.Count ? s.CheckpointNames[i] : "";
-                    string before2 = split;
-                    y = Field(y, cw - 70f, "  split", ref split);
-                    if (split != before2) s.SetCheckpointName(i, split);
-
-                    // Not drawn during runs (display only: no times retired).
-                    bool hidden = s.IsCheckpointHidden(i);
-                    if (UiKit.Toggle(new Rect(cw - 76f, y - 26f, 72f, 20f), hidden, " hide") != hidden)
-                    {
-                        s.SetCheckpointHidden(i, !hidden);
-                        Touch();
-                    }
-
-                    if (WinPx.Button(new Rect(cw - 26f, before - 2f, 22f, 22f), "x"))
-                    {
-                        s.RemoveCheckpoint(i);
-                        Touch();
-                        break;
-                    }
-                }
-
-                if (WinPx.Button(new Rect(0, y, 160, 22), "Add checkpoint here"))
-                {
-                    s.Checkpoints.Add(ZoneHere());
-                    Touch();
-                }
+                WinPx.Label(new Rect(156, y, cw - 166, 20),
+                          timed ? "runs start -> end, splitting at checkpoints"
+                                : "teleport only - tick to add a start and end",
+                          _dimStyle);
                 y += 28f;
 
-                y = DrawTrigger(y, cw, "End", ref s.End, -3);
-                y = Field(y, cw, "  split", ref s.EndName);
+                // The zone editor (T-0492): the zones drawn in the world.
+                // ZoneEditorShown hides the button if the editor must be held back again.
+                if (ZoneEditorShown && s.IsTimed)
+                {
+                    if (_zoneEditor == null) _zoneEditor = Host.Find<ZoneEditorModule>();
+                    if (_zoneEditor != null && WinPx.Button(new Rect(0, y, 200, 22), "Edit zones in the world"))
+                    {
+                        string why = _zoneEditor.Enter(s);
+                        _zoneEditorNote.text = why ?? "";
+                    }
+                    y += 26f;
+                    if (_zoneEditorNote.text.Length > 0) y += UiText.Draw(0, y, cw - 10, _zoneEditorNote) + 4f;
+                }
+
+                if (s.IsTimed || s.Start.IsSet || s.End.IsSet)
+                {
+                    y = DrawAutoSplit(y, cw, s);
+                    y = DrawTrigger(y, cw, "Start", ref s.Start, -2);
+
+                    for (int i = 0; i < s.Checkpoints.Count; i++)
+                    {
+                        Trigger t = s.Checkpoints[i];
+                        float before = y;
+                        y = DrawTrigger(y, cw, CheckName(i), ref t, i);
+                        s.Checkpoints[i] = t;
+
+                        // The splits table's name for it (v0.24.146).
+                        string split = i < s.CheckpointNames.Count ? s.CheckpointNames[i] : "";
+                        string before2 = split;
+                        y = Field(y, cw - 70f, "  split", ref split);
+                        if (split != before2) s.SetCheckpointName(i, split);
+
+                        // Not drawn during runs (display only: no times retired).
+                        bool hidden = s.IsCheckpointHidden(i);
+                        if (UiKit.Toggle(new Rect(cw - 76f, y - 26f, 72f, 20f), hidden, " hide") != hidden)
+                        {
+                            s.SetCheckpointHidden(i, !hidden);
+                            Touch();
+                        }
+
+                        if (WinPx.Button(new Rect(cw - 26f, before - 2f, 22f, 22f), "x"))
+                        {
+                            s.RemoveCheckpoint(i);
+                            Touch();
+                            break;
+                        }
+                    }
+
+                    if (WinPx.Button(new Rect(0, y, 160, 22), "Add checkpoint here"))
+                    {
+                        s.Checkpoints.Add(ZoneHere());
+                        Touch();
+                    }
+                    y += 28f;
+
+                    y = DrawTrigger(y, cw, "End", ref s.End, -3);
+                    y = Field(y, cw, "  split", ref s.EndName);
+                }
             }
 
-            _editHeight = y + 40f;   // room for the item search results below a trigger
-            DrawEditorMenus(s, _editScroll.y, _editScroll.y + area.height);
-            WinPx.EndScrollView();
+            // room for the item search results below a trigger
+            _editFrame.End(y + 40f);
         }
 
         // --- autosplit list (v0.24.186) ---------------------------------------
@@ -1637,12 +1724,19 @@ namespace ForestOverlay.Modules
 
         private float DrawCave(float y, float cw, Segment s)
         {
-            WinPx.Label(new Rect(0, y, 74, 20), "Cave");
+            // One list, opened in place under its row (T-0774).
+            ListLabel(new Rect(0, y, 74, 20), CaveText, _caveDd);
             int at = Array.IndexOf(CaveChoices, s.Cave ?? "");
             _caveDd.Configure(false);
             _caveDd.SetItems(CaveItems);
             _caveDd.MaxWidth = cw - 90f;
-            _caveDd.Draw(80, y - 2, at, s.Cave ?? "");
+            int p = _caveDd.Draw(new Rect(0, y - 2, cw, 24), at, s.Cave ?? "");
+            if (p >= 0 && p < CaveChoices.Length && !string.Equals(s.Cave ?? "", CaveChoices[p]))
+            {
+                s.Cave = CaveChoices[p];
+                Ctx.Log.LogInfo("Practice: cave picked - " + (p == 0 ? "none" : CaveChoices[p]) + " on '" + s.Name + "'.");
+                Touch();
+            }
             y += _caveDd.Height + 4f;
             if (!ReferenceEquals(_caveLabelFor, s.Cave))
             {
@@ -1653,39 +1747,78 @@ namespace ForestOverlay.Modules
             return y;
         }
 
-        // The editor's open list, drawn last over the page (inside its scroll view).
-        private void DrawEditorMenus(Segment s, float top, float bottom)
+        private static readonly GUIContent CaveText = new GUIContent("Cave");
+        private static readonly GUIContent GroupText = new GUIContent("Group");
+
+        // The spot's group (its category): one list of the groups the spots use; typed letters
+        // narrow it (T-0774, mock T-0712-practice.html new2: TAB COMPLETE / ENTER KEEP): Enter
+        // keeps the letters - an existing group when they are its name, any case, else a new
+        // group - unless a row was lit by the arrows or the mouse; Tab completes the letters to
+        // the lit group; letters taken back to nothing and Enter move the spot to the default group
+        // (SegmentFormat.DefaultGroup, where a spot saved with none loads).
+        private readonly Dropdown _groupDd = new Dropdown();
+        private DropdownItem[] _groupItems = new DropdownItem[0];
+        private readonly List<string> _groupNames = new List<string>();
+        private int _groupsFor = -1;
+
+        private float DrawGroup(float y, float cw, Segment s)
         {
-            int p = _caveDd.DrawMenu(top, bottom);
-            if (p >= 0 && p < CaveChoices.Length && !string.Equals(s.Cave ?? "", CaveChoices[p]))
+            if (_groupsFor != _library.All.Count || _groupDd.IsOpen == false && _groupsDirty) BuildGroups();
+            ListLabel(new Rect(0, y, 74, 20), GroupText, _groupDd);
+            _groupDd.Configure(false);
+            _groupDd.FreeText = true;
+            _groupDd.FreeTextHint = "Enter makes a new group";
+            _groupDd.SetItems(_groupItems);
+            _groupDd.MaxWidth = cw - 90f;
+            int at = -1;
+            for (int i = 0; i < _groupNames.Count; i++) if (SegmentLibrary.SameCategory(_groupNames[i], s.Category)) { at = i; break; }
+            int p = _groupDd.Draw(new Rect(0, y - 2, cw, 24), at, s.Category ?? "");
+            string typed = _groupDd.TakeTyped();
+            string to = p >= 0 && p < _groupNames.Count ? _groupNames[p] : typed;
+            bool made = typed != null && typed.Length > 0;
+            // letters that are an existing group's name (any case) keep that group's own spelling
+            if (made)
+                for (int i = 0; i < _groupNames.Count; i++)
+                    if (SegmentLibrary.SameCategory(_groupNames[i], typed)) { to = _groupNames[i]; made = false; break; }
+            // cleared: the group a spot saved with none loads into, never a blank heading
+            if (to != null && to.Length == 0) to = SegmentFormat.DefaultGroup;
+            if (to != null && !SegmentLibrary.SameCategory(to, s.Category))
             {
-                s.Cave = CaveChoices[p];
-                Ctx.Log.LogInfo("Practice: cave picked - " + (p == 0 ? "none" : CaveChoices[p]) + " on '" + s.Name + "'.");
+                s.Category = to;
+                _groupsDirty = true;
+                Ctx.Log.LogInfo("Practice: group picked - '" + to + "'" + (made ? " (new)" : "") + " on '" + s.Name + "'.");
                 Touch();
             }
-            foreach (KeyValuePair<int, Dropdown> kv in _eventDds)
-            {
-                p = kv.Value.DrawMenu(top, bottom);
-                if (p < 0 || _evNames == null || p >= _evNames.Length || _evNames[p] == null) continue;
-                SetEventName(s, kv.Key, _evNames[p]);
-            }
+            return y + _groupDd.Height + 2f;
         }
 
-        // A picked event onto its trigger: -2 the start, -3 the end, else a checkpoint.
-        private void SetEventName(Segment s, int slot, string name)
+        private bool _groupsDirty;
+
+        private void BuildGroups()
         {
-            if (slot == -2) { if (s.Start.EventName == name) return; s.Start.EventName = name; }
-            else if (slot == -3) { if (s.End.EventName == name) return; s.End.EventName = name; }
-            else if (slot >= 0 && slot < s.Checkpoints.Count)
+            _groupsFor = _library.All.Count;
+            _groupsDirty = false;
+            _groupNames.Clear();
+            for (int i = 0; i < _library.All.Count; i++)
             {
-                Trigger t = s.Checkpoints[slot];
-                if (t.EventName == name) return;
-                t.EventName = name;
-                s.Checkpoints[slot] = t;
+                string c = _library.All[i].Category;
+                if (string.IsNullOrEmpty(c) || SegmentLibrary.IsCommunity(_library.All[i])) continue;
+                bool seen = false;
+                for (int k = 0; k < _groupNames.Count && !seen; k++) seen = SegmentLibrary.SameCategory(_groupNames[k], c);
+                if (!seen) _groupNames.Add(c.Trim());
             }
-            else return;
-            Ctx.Log.LogInfo("Practice: event picked - " + name + " (" + (slot == -2 ? "start" : slot == -3 ? "end" : "checkpoint " + (slot + 1)) + ") on '" + s.Name + "'.");
-            Touch();
+            _groupItems = new DropdownItem[_groupNames.Count];
+            for (int i = 0; i < _groupNames.Count; i++) _groupItems[i] = DropdownItem.Option(_groupNames[i]);
+        }
+
+        // A list's label: the menu's yellow while its list is open (T-0774).
+        private static void ListLabel(Rect r, GUIContent label, Dropdown dd)
+        {
+            Color was = GUI.color;
+            Color c = dd.LabelTint(was);
+            GUI.color = new Color(c.r, c.g, c.b, was.a);
+            WinPx.Label(r, label);
+            GUI.color = was;
         }
 
         private void ToggleTimed(Segment s, bool on)
@@ -1719,9 +1852,10 @@ namespace ForestOverlay.Modules
             WinPx.Label(new Rect(0, y, labelW, 20), label);
 
             float x = x0;
-            x = KindButton(x, ref y, x0, w, "zone", TriggerKind.Zone, ZoneShape.Sphere, ref t);
+            // boxes only; an existing sphere or polygon keeps its choice (read only, T-0782)
+            if (ZoneShapes.Offered(ZoneShape.Sphere, t.Kind, t.Shape)) x = KindButton(x, ref y, x0, w, "zone", TriggerKind.Zone, ZoneShape.Sphere, ref t);
             x = KindButton(x, ref y, x0, w, "box", TriggerKind.Zone, ZoneShape.Box, ref t);
-            x = KindButton(x, ref y, x0, w, "poly", TriggerKind.Zone, ZoneShape.Polygon, ref t);
+            if (ZoneShapes.Offered(ZoneShape.Polygon, t.Kind, t.Shape)) x = KindButton(x, ref y, x0, w, "poly", TriggerKind.Zone, ZoneShape.Polygon, ref t);
             x = KindButton(x, ref y, x0, w, "item", TriggerKind.Item, ZoneShape.Sphere, ref t);
             x = KindButton(x, ref y, x0, w, "event", TriggerKind.Event, ZoneShape.Sphere, ref t);
             x = KindButton(x, ref y, x0, w, "manual", TriggerKind.Manual, ZoneShape.Sphere, ref t);
@@ -1777,7 +1911,14 @@ namespace ForestOverlay.Modules
                         Dropdown dd = EventDropdown(slot);
                         int at = EventIndex(t.EventName);
                         dd.MaxWidth = w - x0 - 6f;
-                        dd.Draw(x0, y - 2f, at, string.IsNullOrEmpty(t.EventName) ? "pick an event" : t.EventName);
+                        int p = dd.Draw(new Rect(x0, y - 2f, w - x0, 24f), at, string.IsNullOrEmpty(t.EventName) ? "pick an event" : t.EventName);
+                        if (p >= 0 && _evNames != null && p < _evNames.Length && _evNames[p] != null && t.EventName != _evNames[p])
+                        {
+                            t.EventName = _evNames[p];
+                            Ctx.Log.LogInfo("Practice: event picked - " + t.EventName + " (" + (slot == -2 ? "start" : slot == -3 ? "end" : "checkpoint " + (slot + 1)) + ")" +
+                                            (_selected != null ? " on '" + _selected.Name + "'" : "") + ".");
+                            Touch();
+                        }
                         y += dd.Height + 4f;
                         if (at < 0) y += UiText.DrawDim(x0, y, w - x0 - 6f, EventLabel(t.EventName)) + 2f;
                         // The clock from the first input (maks): already an event.
@@ -1892,6 +2033,8 @@ namespace ForestOverlay.Modules
         private string[] _evNames;   // per item: its event id, null for a heading
         private readonly Dictionary<string, int> _evIndex = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
+        // No taken flags (SetTaken): an event another checkpoint of the spot uses stays offered,
+        // since an event can fire more than once (I-0197).
         private Dropdown EventDropdown(int slot)
         {
             Dropdown dd;
@@ -1953,7 +2096,7 @@ namespace ForestOverlay.Modules
         private readonly Dictionary<string, GUIContent> _eventLabels = new Dictionary<string, GUIContent>();
         private static readonly GUIContent PickEventLabel = new GUIContent("pick an event from the list");
         private static readonly GUIContent FirstInputHint = new GUIContent(
-            "Tip: Starts -> first-input starts the clock on your first button or move after a restart.");
+            "Tip: Starts -> first-input starts the clock on the first button or move after a restart.");
 
         private GUIContent EventLabel(string name)
         {
@@ -2126,26 +2269,34 @@ namespace ForestOverlay.Modules
         // Item triggers search by NAME, because nobody knows item ids.
         private float ItemFields(float y, float w, float x0, ref Trigger t, int slot)
         {
-            WinPx.Label(new Rect(x0, y, w - x0 - 6f, 20), ItemLabel(slot, t.ItemId));
-            y += 24f;
-
-            bool searching = _itemSearchTarget == slot;
-
-            if (WinPx.Button(new Rect(x0, y - 2f, 70f, 22f), searching ? "close" : "find"))
+            // The item: one list of the game's items, typed letters narrowing it (T-0774).
+            _itemChoices.Refresh(Ctx.Inventory);
+            Dropdown dd = ItemDropdown(slot);
+            int at = _itemChoices.IndexOf(t.ItemId);
+            int p = dd.Draw(new Rect(x0, y - 2f, w - x0, 24f), at, t.ItemId > 0 ? ItemLabel(slot, t.ItemId).text : "pick an item");
+            if (p >= 0 && p < _itemChoices.Ids.Length && _itemChoices.Ids[p] != t.ItemId)
             {
-                _itemSearchTarget = searching ? -1 : slot;
-                _itemQuery = "";
-                _itemResults.Clear();
-                RebuildItemResultLabels();
+                t.ItemId = _itemChoices.Ids[p];
+                Ctx.Log.LogInfo("Practice: item picked - " + t.ItemId + " (" + (slot == -2 ? "start" : slot == -3 ? "end" : "checkpoint " + (slot + 1)) + ")" +
+                                (_selected != null ? " on '" + _selected.Name + "'" : "") + ".");
+                Touch();
+            }
+            y += dd.Height + 4f;
+            if (_itemChoices.Items.Length == 0)
+            {
+                // the catalogue never loaded: said, not an empty list (an empty search once looked the same)
+                string st = Ctx.Inventory.CatalogStatus;
+                if (!ReferenceEquals(st, _catalogStatusFor)) { _catalogStatusFor = st; _noMatchesLabel.text = "The item list is not read yet (" + st + ")."; }
+                y += UiText.DrawDim(x0, y, w - x0 - 6f, _noMatchesLabel) + 2f;
             }
 
-            if (WinPx.Button(new Rect(x0 + 76f, y - 2f, 44f, 22f), Trigger.OpText(t.Compare)))
+            if (WinPx.Button(new Rect(x0, y - 2f, 44f, 22f), Trigger.OpText(t.Compare)))
             {
                 t.Compare = (Comparison)(((int)t.Compare + 1) % 3);
                 Touch();
             }
 
-            string amtText = WinPx.TextField(new Rect(x0 + 126f, y - 2f, 50f, 22f), AmountText(slot, t.Amount));
+            string amtText = WinPx.TextField(new Rect(x0 + 50f, y - 2f, 50f, 22f), AmountText(slot, t.Amount));
             if (!ReferenceEquals(amtText, AmountText(slot, t.Amount)))
             {
                 _amountText[slot] = amtText;
@@ -2153,7 +2304,7 @@ namespace ForestOverlay.Modules
                 if (int.TryParse(amtText, out parsedAmt) && parsedAmt != t.Amount) { t.Amount = parsedAmt; Touch(); }
             }
 
-            bool rel = UiKit.Toggle(new Rect(x0 + 184f, y, 100f, 20), t.Relative, " relative");
+            bool rel = UiKit.Toggle(new Rect(x0 + 108f, y, 100f, 20), t.Relative, " relative");
             if (rel != t.Relative) { t.Relative = rel; Touch(); }
             y += 24f;
 
@@ -2163,42 +2314,20 @@ namespace ForestOverlay.Modules
                           : "fires when the total held crosses this",
                       _dimStyle);
             y += 22f;
-
-            if (!searching) return y;
-
-            // --- search ----------------------------------------------------
-            WinPx.Label(new Rect(x0, y, 46f, 20), "name");
-            string q = WinPx.TextField(new Rect(x0 + 48f, y - 2f, w - x0 - 58f, 22f), _itemQuery);
-
-            if (q != _itemQuery)
-            {
-                _itemQuery = q;
-                Ctx.Inventory.SearchItems(q, _itemResults, 8);
-                RebuildItemResultLabels();
-            }
-            y += 26f;
-
-            for (int i = 0; i < _itemResults.Count && i < _itemResultLabels.Count; i++)
-            {
-                if (WinPx.Button(new Rect(x0 + 10f, y, w - x0 - 20f, 20f), _itemResultLabels[i], _rowStyle))
-                {
-                    t.ItemId = _itemResults[i].Id;
-                    _itemSearchTarget = -1;
-                    _itemResults.Clear();
-                    Touch();
-                    break;
-                }
-                y += 21f;
-            }
-
-            if (_itemQuery.Length > 0 && _itemResults.Count == 0)
-            {
-                // Distinguishes "nothing matched" from "the catalogue never
-                // loaded", which previously looked identical.
-                y += UiText.DrawDim(x0 + 10f, y, w - x0 - 20f, _noMatchesLabel);
-            }
-
             return y + 4f;
+        }
+
+        // The item lists, one per trigger slot (-2 start, -3 end, else a checkpoint).
+        private readonly ItemChoices _itemChoices = new ItemChoices();
+        private readonly Dictionary<int, Dropdown> _itemDds = new Dictionary<int, Dropdown>();
+        private string _catalogStatusFor;
+
+        private Dropdown ItemDropdown(int slot)
+        {
+            Dropdown dd;
+            if (!_itemDds.TryGetValue(slot, out dd)) { dd = new Dropdown(); dd.Configure(false); _itemDds[slot] = dd; }
+            dd.SetItems(_itemChoices.Items);
+            return dd;
         }
 
         private float KindButton(float x, ref float y, float x0, float w, string text, TriggerKind kind,
@@ -2276,7 +2405,7 @@ namespace ForestOverlay.Modules
 
             s.Id = NewId();   // a copy is a fork: its own times
             s.Name = src.Name + " (copy)";
-            s.Category = SegmentLibrary.IsCommunity(src) ? "My spots" : src.Category;
+            s.Category = SegmentLibrary.IsCommunity(src) ? SegmentFormat.DefaultGroup : src.Category;
             s.Notes = src.Notes;
             s.RunCategory = src.RunCategory;
             s.NewGameDifficulty = src.NewGameDifficulty;
@@ -2411,9 +2540,7 @@ namespace ForestOverlay.Modules
                 _communityInfo.text = sb.ToString();
             }
 
-            float cw = area.width - 20f;
-            Rect content = new Rect(0, 0, cw, Mathf.Max(_editHeight, 200f));
-            _editScroll = WinPx.BeginScrollView(area, _editScroll, content);
+            float cw = _editFrame.Begin(EditBarId, area, MenuRows.Black);
             float y = 4f;
             y += UiText.DrawDim(0, y, cw - 10, _communityNote) + 6f;
             y += UiText.Draw(0, y, cw - 10, _communityInfo) + 8f;
@@ -2443,8 +2570,7 @@ namespace ForestOverlay.Modules
             }
 
             y = DrawShare(y, cw, s);
-            _editHeight = y + 10f;
-            WinPx.EndScrollView();
+            _editFrame.End(y + 10f);
         }
 
         private void Delete()
@@ -2851,7 +2977,7 @@ namespace ForestOverlay.Modules
                 _shareFor = s;
                 _shareForId = s.Id;
                 int n = _attempts.CountFiles(s.Id);
-                _exportAttemptsLabel.text = " with my attempts (" + n + ")";
+                _exportAttemptsLabel.text = " with the attempts (" + n + ")";
                 _siteSavedRuns = n;
                 _siteNext = 0f;
                 _siteCountNext = Time.unscaledTime + 5f;
@@ -2945,8 +3071,8 @@ namespace ForestOverlay.Modules
                 string what = (b.StartState != null ? "start state" : "no start state") + ", " +
                               b.Attempts.Count + " attempt" + (b.Attempts.Count == 1 ? "" : "s") +
                               (named == 0 ? "" : runnerName.Length > 0
-                                  ? ", yours under the name '" + runnerName + "'"
-                                  : ", yours with no name - set one in the Runs tab");
+                                  ? ", stamped with the name '" + runnerName + "'"
+                                  : ", with no runner name - set one in Settings > General");
                 _shareStatus.text = (replaced ? "Exported again (replaced) " : "Exported ") + "to shared\\" + file + " (" + what +
                                     "). Send that file; the other player puts it in their shared folder and uses Import.";
                 Ctx.Log.LogInfo("Practice: exported '" + s.Id + "' to " + path + " (" + what + ").");
@@ -3210,8 +3336,8 @@ namespace ForestOverlay.Modules
             string[] starts = e.Asl.StartEvents();
             string[] splits = e.Asl.SplitEvents();
             string start = starts.Length == 0 ? "starts by hand (F12)"
-                         : starts.Length == 2 ? "starts on a hold-to-interact or on your first input"
-                         : starts[0] == LssAutoSplit.FirstInput ? "starts on your first input (instead of LiveSplit's velocity start)" : "starts on a hold-to-interact (the plane meal)";
+                         : starts.Length == 2 ? "starts on a hold-to-interact or on the first input"
+                         : starts[0] == LssAutoSplit.FirstInput ? "starts on the first input (instead of LiveSplit's velocity start)" : "starts on a hold-to-interact (the plane meal)";
             string split = splits.Length == 0 ? "splits by hand (F12)"
                          : "splits on the next of " + splits.Length + " autosplitter setting" + (splits.Length == 1 ? "" : "s");
             return "Autosplitter" + (e.AslFrom != null ? " (from the layout " + e.AslFrom + ")" : "") + ": " + start + ", " + split + ".";
@@ -3224,7 +3350,7 @@ namespace ForestOverlay.Modules
             return s.Name + "  -  " + (s.IsTimed ? "timed" : "spot") +
                    (b.StartState != null ? ", start state" : "") +
                    (b.Attempts.Count > 0 ? ", " + b.Attempts.Count + " attempt" + (b.Attempts.Count == 1 ? "" : "s") : "") +
-                   (mine != null ? "  [already in your list]" : "");
+                   (mine != null ? "  [already in the list]" : "");
         }
 
         private void DrawImport(Rect area)
@@ -3237,7 +3363,7 @@ namespace ForestOverlay.Modules
             if (WinPx.Button(new Rect(100, y + 2, 60, 22), "Close")) _importing = false;
             // Automatic refresh off (Settings > Network, T-0326): the lists
             // below are asked for only on this click; the answer shows under it.
-            if (_community != null && !Ctx.Network.Refresh.Value)
+            if (_community != null && _community.Online && !Ctx.Network.Refresh.Value)
             {
                 GUI.enabled = !_community.WebBusy;
                 Rect checkR = new Rect(164, y + 2, 90, 22);
@@ -3246,7 +3372,7 @@ namespace ForestOverlay.Modules
                 GUI.enabled = true;
             }
             y += 28f;
-            if (_community != null)
+            if (_community != null && _community.Online)
             {
                 // Runners' spots on the website: listed when the view
                 // opens, one click adds one (read-only, "Website").
@@ -3263,10 +3389,9 @@ namespace ForestOverlay.Modules
             // scroll height is the last pass's. Fixed rows cut a long name
             // or id off on the right (bridge sweep, v0.24.71).
             Rect list = new Rect(0, y, w, area.height - y);
-            Rect content = new Rect(0, 0, w - 20f, Mathf.Max(_importListHeight, 40f));
-            _importScroll = WinPx.BeginScrollView(list, _importScroll, content);
+            Rect content = new Rect(0, 0, _importFrame.Begin(ImportBarId, list, MenuRows.Black), 0f);
             float ry = 2f;
-            if (_community != null)
+            if (_community != null && _community.Online)
             {
                 for (int i = 0; i < _community.WebSpots.Count; i++)
                 {
@@ -3296,8 +3421,7 @@ namespace ForestOverlay.Modules
                 }
                 ry += Mathf.Max(24f, UiText.Draw(90f, ry + 2f, content.width - 94f, e.Label) + 4f) + 4f;
             }
-            _importListHeight = ry;
-            WinPx.EndScrollView();
+            _importFrame.End(ry);
             WinPx.EndGroup();
         }
 
@@ -3315,8 +3439,8 @@ namespace ForestOverlay.Modules
             {
                 _importArmedPath = e.Path;
                 _importArmedUntil = Time.unscaledTime + 3f;
-                _importStatus.text = "'" + mine.Name + "' is already in your list (the same original). Click Replace? within 3 s to " +
-                                     "overwrite it with the file's version (your recorded attempts stay).";
+                _importStatus.text = "'" + mine.Name + "' is already in the list (the same original). Click Replace? within 3 s to " +
+                                     "overwrite it with the file's version (the recorded attempts stay).";
                 return;
             }
             _importArmedPath = null;
@@ -3521,7 +3645,6 @@ namespace ForestOverlay.Modules
         private readonly Dictionary<int, NumLabel> _numLabels = new Dictionary<int, NumLabel>();
         private readonly Dictionary<int, string> _amountText = new Dictionary<int, string>();
         private readonly List<string> _checkNames = new List<string>();
-        private readonly List<GUIContent> _itemResultLabels = new List<GUIContent>();
         private readonly GUIContent _noMatchesLabel = new GUIContent("");
 
         private NumLabel Num(int slot, int field, Vector3 value, out bool changed)
@@ -3688,17 +3811,6 @@ namespace ForestOverlay.Modules
         {
             while (_checkNames.Count <= i) _checkNames.Add("Check " + (_checkNames.Count + 1));
             return _checkNames[i];
-        }
-
-        private void RebuildItemResultLabels()
-        {
-            for (int i = 0; i < _itemResults.Count; i++)
-            {
-                string text = _itemResults[i].Name + "   (" + _itemResults[i].Id + ")";
-                if (i < _itemResultLabels.Count) _itemResultLabels[i].text = text;
-                else _itemResultLabels.Add(new GUIContent(text));
-            }
-            _noMatchesLabel.text = "no matches  (" + Ctx.Inventory.CatalogStatus + ")";
         }
 
         private float Field(float y, float w, string label, ref string value)

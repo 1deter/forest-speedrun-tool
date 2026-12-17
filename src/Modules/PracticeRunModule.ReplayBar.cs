@@ -1,138 +1,485 @@
+using System.Collections.Generic;
+using BepInEx.Configuration;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
+using ForestOverlay.Game;
 using UnityEngine;
 
 namespace ForestOverlay.Modules
 {
     // ------------------------------------------------------------------
-    // The replay bar (T-0369; QA 2026-10-15, from a replay viewer's
-    // transport bar): while the replay camera plays, a card at the bottom
-    // of the screen with no F2 window open. The replay time / duration,
-    // play or paused, the speed and the view in a line; a timeline with
-    // the playhead, a tall tick at each checkpoint the watched run reached
-    // and a small one at each recorded interaction; the values the runner
-    // picked (Data/ReplayValues, default the site's Basic) and, for a
-    // recording, the keys held (Data/KeyTrack) - T-0344; buttons to play /
-    // pause, step 1 s, change the speed and the view; a key hint. The
-    // mouse is free while it shows (WantsMouse; the player is held anyway):
-    // a click or drag on the timeline seeks. The keys keep working, Esc /
-    // the key / the Runs tab button still stop it. Drawn in DrawScreen
-    // inside the scaled HUD matrix, from text cached in RefreshCameraText.
+    // The replay bar (T-0369; redrawn in T-0783 to docs/mocks/T-0712-modes.html
+    // rp / ra / rc / rf / rn, docs/ui-pass.md *For the builders*, round 5
+    // "keyboard first"): while the replay camera plays, with no F2 window
+    // open, at the bottom of the screen with no block behind it and no
+    // buttons. The timeline (a dark track with a thin edge, the played part
+    // white, a yellow tick at each checkpoint the watched run reached, the
+    // playhead) with the run's actions as white marks under it, repeats
+    // merged with a count (Data/ReplayActions); under it the clock / the
+    // run's length and the last action passed, SPEED in the centre, and at
+    // the right SPLITS / INPUTS / ACTIONS and the views, each with its key
+    // cap, the shown ones white and underlined in yellow. Above the bar the
+    // key row (Core/KeyRow): ESC DONE, pause, 5 s, 1 s, a frame, the speed,
+    // RIGHT CLICK CURSOR, and FLY's keys in the free view. KEY HINTS >
+    // Replay off hides the key row and the bar's caps (mock rn). The clock
+    // row is placed from measured widths (Data/ReplayBarLayout): on a narrow
+    // screen the caps go, then the right group takes its own row; ACTIONS
+    // greys while it cannot list (SPLITS off, a recording) and the clock line
+    // keeps the last action; the input overlay sits above it all at the left
+    // (ReplayShow.ClearBottom).
+    //
+    // The cursor is locked (the free view looks with the mouse) until RIGHT
+    // CLICK frees it (rc): then the timeline seeks on a click or drag, a
+    // word on the bar is clicked, and an action mark under the pointer names
+    // itself. Drawn at identity in screen pixels, sizes the mock's at 1080 p
+    // (Core/ModeHud); text built when it changes (RefreshCameraText), never
+    // per frame.
     // ------------------------------------------------------------------
     public sealed partial class PracticeRunModule
     {
-        private const float BarMaxW = 760f, BarPad = 8f, BarLine = 24f, TimelineH = 24f;
-
         private bool _barScrub;
-        private float _barH = 130f;
-        private readonly GUIContent _barInfo = new GUIContent("");
-        // The watched run's chosen values at the playhead (T-0386, T-0344).
+        private bool _cursorFree;
+
+        // SPLITS / INPUTS / ACTIONS, kept between replays.
+        private ConfigEntry<bool> _replaySplitsCfg, _replayInputsCfg, _replayActionsCfg;
+
+        // The clock line, set by RefreshCameraText; widths measured when the text changes.
+        private readonly GUIContent _barClock = new GUIContent("");
+        private readonly GUIContent _barTotal = new GUIContent("");
+        private readonly GUIContent _barAction = new GUIContent("");
+        private readonly GUIContent _barSpeed = new GUIContent("");
+        private static readonly GUIContent SpeedWord = new GUIContent("SPEED");
+        private float _clockW, _totalW, _actionW, _speedW, _speedWordW;
+        private string _clockFrom, _totalFrom, _actionFrom, _speedFrom;
+        private float _barFor = -1f;
+
+        // The watched run's actions, merged (Data/ReplayActions), rebuilt per watched run.
+        private readonly List<ReplayActions.Group> _actions = new List<ReplayActions.Group>();
+        private Attempt _actionsFor;
+        private int _actionsCount = -1;
+        private readonly GUIContent _actionCountText = new GUIContent("");
+        private readonly GUIContent _hoverText = new GUIContent("");
+        private int _hoverFor = -1;
+        private float _hoverW;
+        // The watched run's chosen values and a recording's keys at the playhead (T-0386, T-0344;
+        // drawn in the Dev build only since T-0783).
         private readonly GUIContent _barStats = new GUIContent("");
         private readonly ReplayValues.Cache _valuesCache = new ReplayValues.Cache();
-        // A recording's keys held at the playhead (T-0344).
         private readonly GUIContent _barKeys = new GUIContent("");
         private readonly KeyTrack.Cache _keysCache = new KeyTrack.Cache();
-        private static readonly GUIContent BarHint = new GUIContent(
-            "Click or drag the timeline to seek. Keys: Space play / pause, Left / Right 1 s (Shift 5 s), " +
-            "Up / Down speed, 1 2 3 4 or V view, R from the start, Esc stops. " +
-            "Free view: W A S D fly, Q / E down / up, hold the right mouse button to look.");
 
-        private static readonly Color BarTrack = new Color(1f, 1f, 1f, 0.16f);
-        private static readonly Color BarPlayed = new Color(0.35f, 0.75f, 1f, 0.9f);
-        private static readonly Color BarCheckpoint = new Color(1f, 0.85f, 0.3f, 1f);
-        private static readonly Color BarEvent = new Color(1f, 1f, 1f, 0.5f);
+        // The words at the right and their caps.
+        private readonly GUIContent[] _showWords = MakeWords(ReplayBar.ShowWords);
+        private readonly GUIContent[] _viewWords = MakeWords(ReplayBar.ViewWords);
+        private readonly GUIContent[] _showCaps = { new GUIContent(""), new GUIContent(""), new GUIContent("") };
+        private readonly GUIContent _viewCap = new GUIContent("");
+        private readonly string[] _showCapFrom = new string[3];
+        private string _viewCapFrom;
+        private readonly float[] _showW = new float[3], _viewW = new float[4], _showCapW = new float[3];
+        private float _viewCapW;
+        private bool _capsDirty = true;
 
-        /// The bar shows (and claims the mouse) while the replay camera plays
-        /// and no F2 window is open: the window owns the screen then.
+        // The key row above the bar (ESC DONE first).
+        private readonly KeyRow _replayRow = new KeyRow(1 + ReplayBar.Items);
+        private bool _replayRowWords;
+        private string _rFlyF, _rFlyL, _rFlyB, _rFlyR;
+
+        // The Runs tab's help names the bound keys (T-0776): rebuilt when a bind's name changes.
+        private readonly string[] _hintReplay = new string[ReplayBar.KeyCount];
+        private readonly string[] _hintFly = new string[7];
+        private static readonly int[] HintFlyKeys = { FlyKeys.Forward, FlyKeys.Left, FlyKeys.Back, FlyKeys.Right, FlyKeys.Down, FlyKeys.Up, FlyKeys.Fast };
+
+        private static GUIContent[] MakeWords(string[] words)
+        {
+            GUIContent[] c = new GUIContent[words.Length];
+            for (int i = 0; i < words.Length; i++) c[i] = new GUIContent(words[i]);
+            return c;
+        }
+
+        private void InitReplayBar(ModuleContext ctx)
+        {
+            _replaySplitsCfg = ctx.Config.Bind("Runs", "ReplaySplits", true, "A replay shows the watched run's splits in the timer (its 1 key, T-0783).");
+            _replayInputsCfg = ctx.Config.Bind("Runs", "ReplayInputs", true, "A replay shows the watched run's inputs in the input overlay (its 2 key, T-0783).");
+            _replayActionsCfg = ctx.Config.Bind("Runs", "ReplayActions", false, "A replay lists the watched run's actions under their split (its 3 key, T-0783).");
+        }
+
+        private void SyncBarHint()
+        {
+            bool changed = _cameraHelp.text.Length == 0;
+            for (int i = 0; i < ReplayBar.KeyCount; i++)
+            {
+                string n = _replayKeys.Name(i);
+                if (!ReferenceEquals(n, _hintReplay[i])) { _hintReplay[i] = n; changed = true; _capsDirty = true; }
+            }
+            for (int i = 0; i < HintFlyKeys.Length; i++)
+            {
+                string n = _replayFly.Name(HintFlyKeys[i]);
+                if (!ReferenceEquals(n, _hintFly[i])) { _hintFly[i] = n; changed = true; }
+            }
+            if (!changed) return;
+            _cameraHelp.text = ReplayBar.Help(_hintReplay, _hintFly);   // the Runs tab's help
+        }
+
+        /// The bar shows while the replay camera plays and no F2 window is open (the
+        /// window owns the screen then); the hide key hides it.
         private bool BarShowing
         {
             get { return _camOn && Watched != null && Host != null && Host.UiVisible && !Host.AnyPanelOpen(); }
         }
 
-        /// From DrawScreen, inside the scaled matrix.
-        private void DrawReplayBar()
+        private bool ReplayHints { get { return KeyHints.Replays(Ctx.KeyHints); } }
+
+        /// Each frame the camera plays: what the replay shows, for the timer and the input overlay.
+        private void PublishReplayShow()
         {
-            if (!BarShowing) { _barScrub = false; return; }
-            Event e = Event.current;
-            if (e == null) return;
-            _timer.Styles.Ensure();
-            UiScale ui = HudUi;
-
-            float w = Mathf.Min(ui.VW - 16f, BarMaxW);
-            float x = Mathf.Round((ui.VW - w) * 0.5f);
-            float y = Mathf.Max(0f, Mathf.Round(ui.VH - _barH - 14f));
-            float inner = w - BarPad * 2f;
-            float left = x + BarPad;
-
-            if (e.type == EventType.Repaint)
-            {
-                Color before = GUI.color;
-                GUI.color = new Color(before.r, before.g, before.b, Mathf.Clamp(_timer.Opacity, 0.6f, 1f));
-                WinPx.Box(new Rect(x, y, w, _barH), GUIContent.none, _timer.Styles.Panel);
-                GUI.color = before;
-            }
-
-            float cy = y + BarPad;
-            cy += UiText.Draw(left, cy, inner, _barInfo);
-            if (_barStats.text.Length > 0) cy += UiText.Draw(left, cy, inner, _barStats);
-            if (_barKeys.text.Length > 0) cy += UiText.Draw(left, cy, inner, _barKeys);
-
-            DrawTimeline(new Rect(left, cy + 2f, inner, TimelineH), e);
-            cy += TimelineH + 8f;
-
-            // Buttons: one row when it fits, else they wrap.
-            float bx = left, right = left + inner;
-            if (WinPx.Button(BarSlot(ref bx, ref cy, 84f, left, right), _clock.Paused ? "Play" : "Pause"))
-            {
-                _clock.TogglePause();
-                Ctx.Log.LogInfo("Replay camera: bar " + (_clock.Paused ? "paused" : "playing") + " at " + _clock.T.ToString("0.00") + " s.");
-            }
-            if (WinPx.Button(BarSlot(ref bx, ref cy, 56f, left, right), "-1 s")) BarStep(-1f);
-            if (WinPx.Button(BarSlot(ref bx, ref cy, 56f, left, right), "+1 s")) BarStep(1f);
-            if (WinPx.Button(BarSlot(ref bx, ref cy, 68f, left, right), "slower")) { _clock.Slower(); BarSpeedLog(); }
-            if (WinPx.Button(BarSlot(ref bx, ref cy, 68f, left, right), "faster")) { _clock.Faster(); BarSpeedLog(); }
-
-            ReplayView v = _camView;
-            if (UiKit.Toggle(BarSlot(ref bx, ref cy, 76f, left, right), v == ReplayView.Chase, " chase")) v = ReplayView.Chase;
-            if (UiKit.Toggle(BarSlot(ref bx, ref cy, 112f, left, right), v == ReplayView.FirstPerson, " first person")) v = ReplayView.FirstPerson;
-            if (UiKit.Toggle(BarSlot(ref bx, ref cy, 104f, left, right), v == ReplayView.Trajectory, " trajectory")) v = ReplayView.Trajectory;
-            if (UiKit.Toggle(BarSlot(ref bx, ref cy, 64f, left, right), v == ReplayView.Free, " free")) v = ReplayView.Free;
-            if (v != _camView) SetView(v);
-            cy += BarLine + 2f;
-
-            cy += UiText.DrawDim(left, cy, inner, BarHint);
-            if (e.type == EventType.Repaint) _barH = cy + BarPad - y;
+            ReplayShow r = Ctx.Replay;
+            if (r == null) return;
+            r.On = _camOn;
+            r.Splits = _replaySplitsCfg == null || _replaySplitsCfg.Value;
+            r.Inputs = _replayInputsCfg == null || _replayInputsCfg.Value;
+            r.Actions = ActionsListed;
         }
 
-        // The next control's rect, wrapping to a new row when it would pass `right`.
-        private static Rect BarSlot(ref float bx, ref float cy, float bw, float left, float right)
+        /// Why ACTIONS cannot list the actions now (SPLITS off, a recording), or null (forest-ux I-0216).
+        private string ActionsBlockedNow { get { return ReplayBar.ActionsBlocked(Shown(0), _watchTake); } }
+
+        /// The actions are listed under the splits: ACTIONS on and nothing blocks it.
+        private bool ActionsListed { get { return Shown(2) && ActionsBlockedNow == null; } }
+
+        private void ToggleShow(int which)
         {
-            if (bx > left && bx + bw > right) { bx = left; cy += BarLine + 2f; }
-            Rect r = new Rect(bx, cy, bw, BarLine - 2f);
-            bx += bw + 6f;
-            return r;
+            ConfigEntry<bool> c = which == 0 ? _replaySplitsCfg : which == 1 ? _replayInputsCfg : _replayActionsCfg;
+            if (c == null) return;
+            string blocked = which == 2 ? ActionsBlockedNow : null;
+            if (blocked != null)
+            {
+                // ACTIONS is grey: say why where the runner looks, leave the setting as it is
+                Ctx.Notice.Show(blocked, 4f);
+                Ctx.Log.LogInfo("Replay camera: actions not listed (" + (_watchTake ? "a recording" : "splits hidden") + ").");
+                return;
+            }
+            c.Value = !c.Value;
+            PublishReplayShow();
+            _timer.MarkSplitsDirty();
+            Ctx.Log.LogInfo("Replay camera: " + ReplayBar.ShowWords[which].ToLowerInvariant() + " " + (c.Value ? "shown" : "hidden") + ".");
+        }
+
+        private bool Shown(int which)
+        {
+            ConfigEntry<bool> c = which == 0 ? _replaySplitsCfg : which == 1 ? _replayInputsCfg : _replayActionsCfg;
+            return c == null ? which < 2 : c.Value;
+        }
+
+        private void ToggleCursor()
+        {
+            _cursorFree = !_cursorFree;
+            if (!_cursorFree) _barScrub = false;
+            Ctx.Log.LogInfo("Replay camera: cursor " + (_cursorFree ? "free" : "locked") + ".");
+        }
+
+        /// The watched run's merged actions: rebuilt when the run or its event count changes.
+        private void SyncActions(Attempt src)
+        {
+            int n = src.Events != null ? src.Events.Count : 0;
+            if (ReferenceEquals(src, _actionsFor) && n == _actionsCount) return;
+            _actionsFor = src;
+            _actionsCount = n;
+            ReplayActions.Merge(src.Events, _actions);
+            _hoverFor = -1;
+        }
+
+        /// The clock line's text (from RefreshCameraText, throttled): the clock, the run's
+        /// length, the last action passed, the speed.
+        private void RefreshBarText(Attempt src)
+        {
+            _barClock.text = ClockText.Clock(_clock.T);
+            if (_clock.Duration != _barTotalFor || _barTotal.text.Length == 0)
+            {
+                _barTotalFor = _clock.Duration;
+                _barTotal.text = "/ " + ClockText.Clock(_clock.Duration);
+            }
+            if (!ReferenceEquals(_speedFrom, _camTail)) { _speedFrom = _camTail; _barSpeed.text = ModeKeyText.Speed(_clock.Speed); }
+            string action = "";
+            if (src != null)
+            {
+                SyncActions(src);
+                int last = ReplayActions.LastAt(_actions, _clock.T);
+                if (last >= 0) action = _actions[last].Upper;
+            }
+            if (!ReferenceEquals(action, _barAction.text)) _barAction.text = action;
+        }
+
+        /// From DrawScreen, at identity in screen pixels.
+        private void DrawReplayBar()
+        {
+            if (!BarShowing)
+            {
+                _barScrub = false;
+                if (Ctx.Replay != null) Ctx.Replay.ClearBottom = 0f;
+                return;
+            }
+            Event e = Event.current;
+            if (e == null) return;
+            Matrix4x4 outer = GUI.matrix;
+            GUI.matrix = Matrix4x4.identity;
+            try { DrawBar(e); }
+            finally { GUI.matrix = outer; }
+        }
+
+        // The mode title (mock rp): the watched run's runner and its spot at the top centre, the
+        // spot cut with "..." to the room the title has (I-0219).
+        private readonly GUIContent _rTitle = new GUIContent("");
+        private readonly ModeTitleDetail _rSpot = new ModeTitleDetail();
+        private string _rSpotFull = "";
+        private float _rTitleW, _rTitleH = -1f;
+        private Attempt _rTitleFor;
+
+        private void DrawReplayTitle(Attempt src)
+        {
+            if (!ReferenceEquals(src, _rTitleFor) || _rTitleH != Screen.height)
+            {
+                _rTitleFor = src;
+                _rTitleH = Screen.height;
+                string runner = src.RunnerName ?? "";
+                _rTitle.text = runner.Length > 0 ? runner.ToUpperInvariant() : "REPLAY";
+                _rSpotFull = _watchTake ? "Recording" : (_timer.Segment != null ? _timer.Segment.Name ?? "" : "");
+                _rTitleW = ModeHud.Width(ModeHud.Title, _rTitle);
+            }
+            _rSpot.Fit(_rSpotFull, _rTitleW);
+            ModeHud.DrawTitle(_rTitle, _rTitleW, _rSpot.Shown, _rSpot.W);
+        }
+
+        // The clock row's places (Data/ReplayBarLayout), refilled each frame from the measured widths.
+        private readonly ReplayBarLayout _layout = new ReplayBarLayout();
+
+        private void DrawBar(Event e)
+        {
+            ModeHud.Sync();
+            float s = ModeHud.S;
+            Attempt src = Watched;
+            if (e.type == EventType.Repaint) DrawReplayTitle(src);
+            SyncActions(src);
+            SyncBarHint();
+            MeasureBar();
+            bool hints = ReplayHints;
+            bool actionsBlocked = ActionsBlockedNow != null;
+
+            float left = Mathf.Round(40f * s), right = Screen.width - left;
+            float rowH = Mathf.Round(28f * s), rowGap = Mathf.Round(6f * s);
+
+            // Where the clock row's pieces go: SPEED never meets the right group (I-0214).
+            ReplayBarLayout L = _layout;
+            L.S = s;
+            L.Left = left;
+            L.Right = right;
+            L.ClockW = _clockW;
+            L.TotalW = _totalW;
+            L.ActionW = !ActionsListed ? _actionW : 0f;   // the last action beside the clock unless the list shows it
+            L.SpeedWordW = _speedWordW;
+            L.SpeedW = _speedW;
+            for (int i = 0; i < 3; i++) { L.ShowW[i] = _showW[i]; L.ShowCapW[i] = _showCapW[i]; }
+            for (int i = 0; i < 4; i++) L.ViewW[i] = _viewW[i];
+            L.ViewCapW = _viewCapW;
+            L.Hints = hints;
+            L.Place();
+            float extra = L.TwoRows ? rowH + rowGap : 0f;   // the right group's own row lifts the bar
+
+            float barTop = Screen.height - Mathf.Round(18f * s) - Mathf.Round(46f * s) - extra;
+            float trackH = Mathf.Round(8f * s);
+            Rect track = new Rect(left, barTop, right - left, trackH);
+            float rowY = barTop + trackH + Mathf.Round(10f * s);
+            float clockY = L.TwoRows ? rowY + rowH + rowGap : rowY;
+
+            // the key row, above the bar (mock rp .kl.up: 76 px from the edge)
+            float keyBottom = Mathf.Round(76f * s) + extra;
+            float clear = keyBottom;
+            if (hints)
+            {
+                SyncReplayRow();
+                float top = _replayRow.Draw(keyBottom);
+                clear = Screen.height - top + Mathf.Round(10f * s);
+            }
+            if (Ctx.Replay != null) Ctx.Replay.ClearBottom = clear;   // the input overlay sits above (I-0215)
+
+            DrawTimeline(track, e, src);
+
+            // the clock, the run's length, the last action (not while ACTIONS lists them)
+            float x = left;
+            ModeHud.Outlined(new Rect(x, clockY, _clockW + 4f, rowH), _barClock, ModeHud.Bar);
+            x += _clockW + Mathf.Round(ReplayBarLayout.ClockGap * s);
+            ModeHud.Outlined(new Rect(x, clockY, _totalW + 4f, rowH), _barTotal, ModeHud.BarDetail);
+            if (L.Action)
+                ModeHud.Outlined(new Rect(Mathf.Round(L.ActionX), clockY, _actionW + 4f, rowH), _barAction, ModeHud.Label);
+
+            // SPEED in the centre (or right of the clock when that reaches it)
+            float sx = Mathf.Round(L.SpeedX);
+            ModeHud.Outlined(new Rect(sx, clockY, _speedWordW + 4f, rowH), SpeedWord, ModeHud.BarDetail);
+            ModeHud.Outlined(new Rect(sx + _speedWordW + Mathf.Round(ReplayBarLayout.SpeedGap * s), clockY, _speedW + 4f, rowH), _barSpeed, ModeHud.Bar);
+
+            // SPLITS / INPUTS / ACTIONS, then the views, from the right edge (on its own row when narrow)
+            float capGap = Mathf.Round(ReplayBarLayout.CapGap * s), wordGap = Mathf.Round(ReplayBarLayout.WordGap * s), groupGap = Mathf.Round(ReplayBarLayout.GroupGap * s);
+            bool caps = L.Caps;
+            x = Mathf.Round(L.RightX);
+            for (int i = 0; i < 3; i++)
+            {
+                if (i > 0) x += wordGap;
+                bool blocked = i == 2 && actionsBlocked;
+                if (caps)
+                {
+                    BarCap(x, rowY, rowH, _showCapW[i], _showCaps[i], blocked);
+                    x += _showCapW[i] + capGap;
+                }
+                if (BarWord(new Rect(x, rowY, _showW[i], rowH), _showWords[i], Shown(i), blocked, e)) ToggleShow(i);
+                x += _showW[i];
+            }
+            x += groupGap;
+            if (caps)
+            {
+                BarCap(x, rowY, rowH, _viewCapW, _viewCap, false);
+                x += _viewCapW + capGap;
+            }
+            ReplayView picked = _camView;
+            for (int i = 0; i < 4; i++)
+            {
+                if (i > 0) x += wordGap;
+                if (BarWord(new Rect(x, rowY, _viewW[i], rowH), _viewWords[i], ViewOrder[i] == _camView, false, e)) picked = ViewOrder[i];
+                x += _viewW[i];
+            }
+            if (picked != _camView) SetView(picked);
+
+#if DEV
+            // The Dev build keeps the values and keys lines (T-0344) over the key row.
+            float vy = Screen.height - keyBottom - (hints ? _replayRow.Height : 0f) - rowH - Mathf.Round(6f * s);
+            if (_barKeys.text.Length > 0) { ModeHud.Outlined(new Rect(left, vy, right - left, rowH), _barKeys, ModeHud.Detail); vy -= rowH; }
+            if (_barStats.text.Length > 0) ModeHud.Outlined(new Rect(left, vy, right - left, rowH), _barStats, ModeHud.Detail);
+#endif
+        }
+
+        private static readonly ReplayView[] ViewOrder = { ReplayView.Chase, ReplayView.FirstPerson, ReplayView.Trajectory, ReplayView.Free };
+
+        // A cap on the bar, centred on its row.
+        private static void BarCap(float x, float rowY, float rowH, float w, GUIContent c, bool blocked)
+        {
+            float h = Mathf.Round(22f * ModeHud.S);
+            Color old = GUI.color;
+            if (blocked) GUI.color = new Color(1f, 1f, 1f, 0.6f);
+            ModeHud.DrawCap(new Rect(x, rowY + Mathf.Round((rowH - h) * 0.5f), w, h), c);
+            GUI.color = old;
+        }
+
+        // A word on the bar: white and underlined in yellow when on, grey when off, a darker
+        // grey with no underline when it cannot show now (ACTIONS, I-0216: a click or its key
+        // says why); a click (the cursor free) returns true.
+        private bool BarWord(Rect r, GUIContent c, bool on, bool blocked, Event e)
+        {
+            if (_cursorFree && e.type == EventType.MouseDown && e.button == 0 && r.Contains(e.mousePosition))
+            {
+                e.Use();
+                return true;
+            }
+            if (e.type != EventType.Repaint) return false;
+            bool hover = _cursorFree && r.Contains(e.mousePosition);
+            if (blocked)
+            {
+                ModeHud.Outlined(new Rect(r.x, r.y, r.width + 4f, r.height), c, ModeHud.Bar, ModeHud.Blocked);
+                return false;
+            }
+            ModeHud.Outlined(new Rect(r.x, r.y, r.width + 4f, r.height), c, ModeHud.Bar, on || hover ? Color.white : ModeHud.Grey);
+            if (on)
+            {
+                float uy = Mathf.Round(r.y + r.height * 0.5f + 12f * ModeHud.S);
+                ModeHud.EdgedBar(new Rect(r.x, uy, r.width, Mathf.Max(2f, Mathf.Round(2f * ModeHud.S))), ModeHud.Yellow);
+            }
+            return false;
+        }
+
+        // The widths of the bar's texts: the fixed words once per screen height, the clock
+        // line when its text changes, the caps when a bind changes.
+        private void MeasureBar()
+        {
+            bool screen = _barFor != Screen.height;
+            if (screen)
+            {
+                _barFor = Screen.height;
+                _speedWordW = ModeHud.Width(ModeHud.BarDetail, SpeedWord);
+                for (int i = 0; i < 3; i++) _showW[i] = ModeHud.Width(ModeHud.Bar, _showWords[i]);
+                for (int i = 0; i < 4; i++) _viewW[i] = ModeHud.Width(ModeHud.Bar, _viewWords[i]);
+                _capsDirty = true;
+                _clockFrom = _totalFrom = _actionFrom = null;
+                _speedFromW = null;
+                _hoverFor = -1;
+            }
+            if (!ReferenceEquals(_clockFrom, _barClock.text)) { _clockFrom = _barClock.text; _clockW = ModeHud.Width(ModeHud.Bar, _barClock); }
+            if (!ReferenceEquals(_totalFrom, _barTotal.text)) { _totalFrom = _barTotal.text; _totalW = ModeHud.Width(ModeHud.BarDetail, _barTotal); }
+            if (!ReferenceEquals(_actionFrom, _barAction.text)) { _actionFrom = _barAction.text; _actionW = ModeHud.Width(ModeHud.Label, _barAction); }
+            if (!ReferenceEquals(_speedFromW, _barSpeed.text)) { _speedFromW = _barSpeed.text; _speedW = ModeHud.Width(ModeHud.Bar, _barSpeed); }
+            if (!_capsDirty) return;
+            _capsDirty = false;
+            for (int i = 0; i < 3; i++)
+            {
+                string n = _replayKeys.Name(ReplayBar.Splits + i);
+                if (!ReferenceEquals(n, _showCapFrom[i]) || _showCaps[i].text.Length == 0) { _showCapFrom[i] = n; _showCaps[i].text = ModeKeyText.Cap(n); }
+                _showCapW[i] = ModeHud.CapWidth(_showCaps[i]);
+            }
+            string v = _replayKeys.Name(ReplayBar.View);
+            if (!ReferenceEquals(v, _viewCapFrom) || _viewCap.text.Length == 0) { _viewCapFrom = v; _viewCap.text = ModeKeyText.Cap(v); }
+            _viewCapW = ModeHud.CapWidth(_viewCap);
+        }
+
+        private string _speedFromW;
+        private float _barTotalFor = -1f;
+
+        // The key row's caps follow the binds (by reference); PAUSE reads PLAY while paused;
+        // CURSOR is grey while the cursor is locked (mock rp / rc); FLY's keys in the free view.
+        private void SyncReplayRow()
+        {
+            KeyRow k = _replayRow;
+            if (!_replayRowWords)
+            {
+                k.Fixed(0, ModeKeyText.EscCap, ModeKeyText.DoneWord);
+                for (int i = 0; i < ReplayBar.Items; i++) k.Word(1 + i, ReplayBar.Words[i]);
+                _replayRowWords = true;
+            }
+            k.Word(1 + ReplayBar.ItemPause, _clock.Paused ? ReplayBar.PlayWord : ReplayBar.Words[ReplayBar.ItemPause]);
+            k.Bind(1 + ReplayBar.ItemPause, _replayKeys.Name(ReplayBar.Pause));
+            k.Pair(1 + ReplayBar.ItemFive, _replayKeys.Name(ReplayBar.Back5), _replayKeys.Name(ReplayBar.Forward5));
+            k.Pair(1 + ReplayBar.ItemOne, _replayKeys.Name(ReplayBar.Back), _replayKeys.Name(ReplayBar.Forward));
+            k.Pair(1 + ReplayBar.ItemFrame, _replayKeys.Name(ReplayBar.FrameBack), _replayKeys.Name(ReplayBar.FrameForward));
+            k.Pair(1 + ReplayBar.ItemSpeed, _replayKeys.Name(ReplayBar.Faster), _replayKeys.Name(ReplayBar.Slower));
+            k.Bind(1 + ReplayBar.ItemCursor, _replayKeys.Name(ReplayBar.Cursor));
+            k.Dim(1 + ReplayBar.ItemCursor, !_cursorFree);
+            bool free = _camView == ReplayView.Free;
+            k.Show(1 + ReplayBar.ItemFly, free);
+            k.Show(1 + ReplayBar.ItemUpDown, free);
+            k.Show(1 + ReplayBar.ItemFast, free);
+            if (!free) return;
+            string f = _replayFly.Name(FlyKeys.Forward), l = _replayFly.Name(FlyKeys.Left), b = _replayFly.Name(FlyKeys.Back), r = _replayFly.Name(FlyKeys.Right);
+            if (!ReferenceEquals(f, _rFlyF) || !ReferenceEquals(l, _rFlyL) || !ReferenceEquals(b, _rFlyB) || !ReferenceEquals(r, _rFlyR))
+            {
+                _rFlyF = f; _rFlyL = l; _rFlyB = b; _rFlyR = r;
+                k.Cap(1 + ReplayBar.ItemFly, ModeKeyText.Fly(f, l, b, r));
+            }
+            k.Pair(1 + ReplayBar.ItemUpDown, _replayFly.Name(FlyKeys.Down), _replayFly.Name(FlyKeys.Up));
+            k.Bind(1 + ReplayBar.ItemFast, _replayFly.Name(FlyKeys.Fast));
         }
 
         private void BarStep(float seconds)
         {
             _clock.Seek(seconds);
             _camSnap = true;
-            Ctx.Log.LogInfo("Replay camera: bar step " + seconds.ToString("+0;-0") + " s, at " + _clock.T.ToString("0.00") + " s.");
         }
 
-        private void BarSpeedLog()
-        {
-            Ctx.Log.LogInfo("Replay camera: bar speed x" + _clock.Speed.ToString("0.##") + ".");
-        }
+        private static readonly Color BarTrack = new Color(0f, 0f, 0f, 0.55f);
+        private static readonly Color BarEdge = new Color(1f, 1f, 1f, 0.35f);
 
-        private void DrawTimeline(Rect r, Event e)
+        private void DrawTimeline(Rect r, Event e, Attempt src)
         {
             float duration = Mathf.Max(0.01f, _clock.Duration);
-            Attempt src = Watched;
+            float s = ModeHud.S;
 
-            // Input first, so a click lands where the playhead is drawn after.
-            Rect hit = new Rect(r.x - 6f, r.y - 2f, r.width + 12f, r.height + 4f);
-            if (e.type == EventType.MouseDown && e.button == 0 && hit.Contains(e.mousePosition))
+            // Input first (the cursor free), so a click lands where the playhead is drawn after.
+            Rect hit = new Rect(r.x - 6f, r.y - Mathf.Round(8f * s), r.width + 12f, r.height + Mathf.Round(20f * s));
+            if (_cursorFree && e.type == EventType.MouseDown && e.button == 0 && hit.Contains(e.mousePosition))
             {
                 _barScrub = true;
                 BarSeekTo(e.mousePosition.x, r, duration);
@@ -153,45 +500,69 @@ namespace ForestOverlay.Modules
 
             Texture2D white = Texture2D.whiteTexture;
             Color before = GUI.color;
-            float mid = r.y + r.height * 0.5f;
             GUI.color = BarTrack;
-            WinPx.DrawTexture(new Rect(r.x, mid - 3f, r.width, 6f), white);
-
+            WinPx.DrawTexture(r, white);
+            GUI.color = BarEdge;   // a thin edge round the track
+            WinPx.DrawTexture(new Rect(r.x - 1f, r.y - 1f, r.width + 2f, 1f), white);
+            WinPx.DrawTexture(new Rect(r.x - 1f, r.yMax, r.width + 2f, 1f), white);
+            WinPx.DrawTexture(new Rect(r.x - 1f, r.y, 1f, r.height), white);
+            WinPx.DrawTexture(new Rect(r.xMax, r.y, 1f, r.height), white);
             float head = Mathf.Round(ReplayBar.PixelOf(_clock.T, duration, r.x, r.width));
-            GUI.color = BarPlayed;
-            WinPx.DrawTexture(new Rect(r.x, mid - 3f, Mathf.Max(0f, head - r.x), 6f), white);
+            GUI.color = before;
+            // the played stretch, white with a 1 px black edge so it reads over snow (I-0218)
+            if (head > r.x) ModeHud.EdgedBar(new Rect(r.x, r.y, head - r.x, r.height), Color.white);
 
-            // Interactions: small ticks, one per pixel column.
-            if (_replayMarkersCfg == null || _replayMarkersCfg.Value)
-            {
-                GUI.color = BarEvent;
-                float lastCol = float.NaN;
-                for (int i = 0; i < src.Events.Count; i++)
-                {
-                    float col = Mathf.Round(ReplayBar.PixelOf(src.Events[i].T, duration, r.x, r.width));
-                    if (col == lastCol) continue;
-                    lastCol = col;
-                    WinPx.DrawTexture(new Rect(col, mid - 5f, 1f, 10f), white);
-                }
-            }
-
-            // Checkpoints the watched run reached (its end is the timeline's end); a recording has none.
+            // Checkpoints the watched run reached: yellow ticks across the track; a recording has none.
             float[] cps = _watchTake ? null : ReplayBar.TickTimes(src.Splits, _timer.SplitRows);
             if (cps != null)
             {
-                GUI.color = BarCheckpoint;
+                float th = Mathf.Round(20f * s), tw = Mathf.Max(2f, Mathf.Round(2f * s));
                 for (int i = 0; i < cps.Length; i++)
                 {
                     float t = cps[i];
                     if (float.IsNaN(t) || t < 0f || t > duration) continue;
                     float col = Mathf.Round(ReplayBar.PixelOf(t, duration, r.x, r.width));
-                    WinPx.DrawTexture(new Rect(col - 1f, r.y + 1f, 2f, r.height - 2f), white);
+                    ModeHud.EdgedBar(new Rect(col - tw * 0.5f, r.y - Mathf.Round(6f * s), tw, th), ModeHud.Yellow);
                 }
             }
 
-            GUI.color = Color.white;
-            WinPx.DrawTexture(new Rect(head - 1f, r.y - 1f, 3f, r.height + 2f), white);
-            GUI.color = before;
+            // The actions: a white mark under the track each, a merged one with its count.
+            int hover = -1;
+            if (_replayMarkersCfg == null || _replayMarkersCfg.Value)
+            {
+                float my = r.yMax + Mathf.Round(2f * s), mh = Mathf.Round(7f * s);
+                float lastCol = float.NaN;
+                for (int i = 0; i < _actions.Count; i++)
+                {
+                    ReplayActions.Group g = _actions[i];
+                    float col = Mathf.Round(ReplayBar.PixelOf(g.T, duration, r.x, r.width));
+                    if (_cursorFree && Mathf.Abs(e.mousePosition.x - col) <= 3f && e.mousePosition.y >= r.y - 8f && e.mousePosition.y <= my + mh + 8f) hover = i;
+                    if (col == lastCol) continue;
+                    lastCol = col;
+                    ModeHud.EdgedBar(new Rect(col, my, 1f, mh), Color.white);
+                    if (g.Count > 1)
+                    {
+                        _actionCountText.text = g.CountText;   // a string kept in the group: no allocation
+                        ModeHud.Outlined(new Rect(col + Mathf.Round(4f * s), my - Mathf.Round(2f * s), Mathf.Max(60f * s, 40f), Mathf.Max(Mathf.Round(12f * s), ModeHud.Small.fontSize + 2f)), _actionCountText, ModeHud.Small);
+                    }
+                }
+            }
+
+            ModeHud.EdgedBar(new Rect(head - Mathf.Round(2f * s), r.y - Mathf.Round(8f * s), Mathf.Max(3f, Mathf.Round(4f * s)), Mathf.Round(24f * s)), Color.white);
+
+            // The pointer on an action mark names it, above the track (mock rc).
+            if (hover >= 0)
+            {
+                if (hover != _hoverFor)
+                {
+                    _hoverFor = hover;
+                    _hoverText.text = ClockText.Clock(_actions[hover].T) + "   " + _actions[hover].Upper;   // once per mark hovered
+                    _hoverW = ModeHud.Width(ModeHud.Label, _hoverText);
+                }
+                float w = _hoverW;
+                float col = Mathf.Round(ReplayBar.PixelOf(_actions[hover].T, duration, r.x, r.width));
+                ModeHud.Outlined(new Rect(Mathf.Round(col - w * 0.5f), r.y - Mathf.Round(40f * s), w + 4f, Mathf.Round(24f * s)), _hoverText, ModeHud.Label);
+            }
         }
 
         private void BarSeekTo(float mouseX, Rect r, float duration)

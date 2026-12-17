@@ -17,6 +17,20 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class SegmentFormat
     {
+        /// The group of a spot saved with none: a cleared group lands here too, so it
+        /// reads the same before and after a reload (T-0774).
+        public const string DefaultGroup = "Segments";
+
+        /// The group a file's `category` line names, as the list shows it: none lands
+        /// in DefaultGroup, and the old new-spot group "My spots" reads as DefaultGroup
+        /// too - nothing on screen says my / your (T-0773).
+        public static string GroupFromFile(string value)
+        {
+            if (value == null || value.Length == 0) return DefaultGroup;
+            if (string.Equals(value, "My spots", StringComparison.OrdinalIgnoreCase)) return DefaultGroup;
+            return value;
+        }
+
         /// Applies one `key = value` line. Returns null on success, or a
         /// human-readable reason so the caller decides how to report it.
         public static string ApplyKey(Segment s, string key, string value)
@@ -25,7 +39,7 @@ namespace ForestOverlay.Data
             {
                 case "id": s.Id = value; return null;
                 case "name": s.Name = value; return null;
-                case "category": s.Category = value.Length > 0 ? value : "Segments"; return null;
+                case "category": s.Category = GroupFromFile(value); return null;
                 case "notes": s.Notes = value; return null;
 
                 case "restore":

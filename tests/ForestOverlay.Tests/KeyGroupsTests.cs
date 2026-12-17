@@ -78,7 +78,9 @@ namespace ForestOverlay.Tests
         [Fact]
         public void HudValuesAreGroupedFromTheFirstLine()
         {
-            Assert.NotNull(HudLines.HeadingAt(0));
+            // the title (line 0) has no row (T-0782): the first listed line starts the first group
+            Assert.True(HudLines.IsTitle(0));
+            Assert.NotNull(HudLines.HeadingAt(1));
             int headings = 0;
             bool lockedGroupStarted = false;
             for (int i = 0; i < HudLines.All.Length; i++)
@@ -108,6 +110,8 @@ namespace ForestOverlay.Tests
             {
                 // A tracked item's slot is never listed as a value: its rows are Edit HUD's own (T-0752).
                 if (HudLines.IsItemSlot(i)) { Assert.False(HudLines.Offered(i, true)); Assert.False(HudLines.Offered(i, false)); continue; }
+                // The title is a fixed element: no row in either build (T-0782).
+                if (HudLines.IsTitle(i)) { Assert.False(HudLines.Offered(i, true)); Assert.False(HudLines.Offered(i, false)); continue; }
                 Assert.True(HudLines.Offered(i, true), HudLines.All[i].Name);
                 bool isDev = System.Array.IndexOf(dev, HudLines.All[i].ConfigKey) >= 0;
                 Assert.Equal(!isDev, HudLines.Offered(i, false));

@@ -62,14 +62,14 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _lineWidthText = new GUIContent("");
         private float _lineOpacityShown = -1f, _lineAheadShown = -1f, _replayOpacityShown = -1f, _lineWidthShown = -1f;
 
-        private static readonly GUIContent TextGhost = new GUIContent(" Ghost during a run");
+        private static readonly GUIContent TextGhost = new GUIContent("Ghost during a run");
         private static readonly GUIContent TipGhost = new GUIContent(
-            "Where the comparison run was at your run's time, in pink. The replay camera always shows it.");
+            "Where the comparison run was at this run's time, in pink. The replay camera always shows it.");
         private static readonly GUIContent TipReplayOpacity = new GUIContent(
             "The ghost, the replay's buildings and markers, and the comparison line while you watch it.");
-        private static readonly GUIContent TipLineOpacity = new GUIContent("Your run's line, the comparison's and the red one.");
-        private static readonly GUIContent TipKeepDone = new GUIContent("On: the line of the run you just finished stays drawn until the next run starts.");
-        private static readonly GUIContent TipOwnLive = new GUIContent("Off: your own run's line is hidden while a run is going. The comparison line is unchanged.");
+        private static readonly GUIContent TipLineOpacity = new GUIContent("This run's line, the comparison's and the red one.");
+        private static readonly GUIContent TipKeepDone = new GUIContent("On: the line of the run just finished stays drawn until the next run starts.");
+        private static readonly GUIContent TipOwnLive = new GUIContent("Off: this run's line is hidden while a run is going. The comparison line is unchanged.");
         private static readonly GUIContent TipLineWidth = new GUIContent("How thick the run lines and the ghost are drawn, in pixels on a 1080p screen.");
 
         private float LineOpacity { get { return _lineOpacityNow >= 0f ? _lineOpacityNow : _lineOpacity.Value; } }
@@ -79,7 +79,7 @@ namespace ForestOverlay.Modules
 
         private void InitLineOptions(ModuleContext ctx)
         {
-            _lineOpacity = ctx.Config.Bind("Runs", "RunLineOpacity", 0.9f, "Run lines (yours, the comparison's, the red one), 0.1 (faint) to 1 (solid).");
+            _lineOpacity = ctx.Config.Bind("Runs", "RunLineOpacity", 0.9f, "Run lines (this run's, the comparison's, the red one), 0.1 (faint) to 1 (solid).");
             // Defaults from the settings they split off (T-0253): the ghost
             // was drawn with the run lines and at their opacity.
             _ghostCfg = ctx.Config.Bind("Runs", "Ghost", _showLinesCfg.Value,
@@ -110,9 +110,9 @@ namespace ForestOverlay.Modules
             }
             InitExtraLines(ctx);
             _ownLineLiveCfg = ctx.Config.Bind("Runs", "RunLineOwnLive", false,
-                "Draw your own run's line while a run is going (off: it is hidden while a run is going).");
+                "Draw this run's line while a run is going (off: it is hidden while a run is going).");
             _keepDoneCfg = ctx.Config.Bind("Runs", "KeepFinishedRunLine", true,
-                "Keep the line of the run you just finished drawn after it ends, until the next run starts.");
+                "Keep the line of the run just finished drawn after it ends, until the next run starts.");
             _keepFailedCfg = ctx.Config.Bind("Runs", "KeepFailedRunLine", true,
                 "Keep the line of the last run that did not finish (a restart, abort or death), in red, until the next one fails.");
         }
@@ -138,7 +138,9 @@ namespace ForestOverlay.Modules
         private readonly List<string> _markItems = new List<string>();
         private readonly List<string> _markItemLabels = new List<string>();
         private bool _markItemsOpen;
-        private Vector2 _markItemsScroll;
+        // The open items list scrolls by whole rows with the flat bar (Core/BlockFrame, T-0775).
+        private readonly BlockFrame _markItemsFrame = new BlockFrame();
+        private const int MarkItemsBarId = 0x5e7c;
         private float _markItemsH = 22f;            // the open list's height, last frame
         private const float MarkItemsMaxH = 3 * 22f; // at most three rows, then it scrolls
         private readonly GUIContent _markItemsFold = new GUIContent("");
@@ -156,7 +158,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TipMarks = new GUIContent(
             "What the comparison line's checkpoint dots show: nothing, only the dots, or the dots with a label of the fields you pick.");
         private static readonly GUIContent TipMarkTime = new GUIContent("The comparison run's time at the checkpoint.");
-        private static readonly GUIContent TipMarkDelta = new GUIContent("Your time against it, once your run is past the checkpoint (green ahead, red behind).");
+        private static readonly GUIContent TipMarkDelta = new GUIContent("The time against it, once the run is past the checkpoint (green ahead, red behind).");
         private static readonly GUIContent TipMarkSegment = new GUIContent("How long the comparison run took from the checkpoint before to this one.");
         private static readonly GUIContent TipMarkSpeed = new GUIContent("The comparison run's speed at the checkpoint.");
         private readonly List<GUIContent> _markChanTips = new List<GUIContent>();
@@ -299,7 +301,7 @@ namespace ForestOverlay.Modules
             y += 24f;
             if (_lineBySpeedCfg.Value) y = DrawSpeedLegend(x, y, w);
 
-            bool own = UiKit.Toggle(new Rect(x, y, w, 20), _ownLineLiveCfg.Value, " Your own line while a run is going");
+            bool own = UiKit.Toggle(new Rect(x, y, w, 20), _ownLineLiveCfg.Value, " This run's line while a run is going");
             UiKit.Hint(new Rect(x, y, w, 20), TipOwnLive);
             if (own != _ownLineLiveCfg.Value)
             {
@@ -440,17 +442,16 @@ namespace ForestOverlay.Modules
                         // Three rows at most so the rows below stay on screen.
                         float viewH = Mathf.Min(_markItemsH, MarkItemsMaxH);
                         Rect area = new Rect(x0, y, right - x0, viewH);
-                        Rect content = new Rect(0, 0, right - x0 - 18f, _markItemsH);
-                        _markItemsScroll = WinPx.BeginScrollView(area, _markItemsScroll, content);
+                        float iw = _markItemsFrame.Begin(MarkItemsBarId, area, MenuRows.Black);
                         float iy = 0f, icx = 0f;
                         for (int c = 0; c < _markItems.Count; c++)
                         {
                             bool on = sp.HasItem(_markItems[c]);
-                            v = MarkFieldToggle(ref icx, ref iy, 0f, content.width, 34f + 8f * _markItems[c].Length, on, _markItemLabels[c], TipMarkItem);
+                            v = MarkFieldToggle(ref icx, ref iy, 0f, iw, 34f + 8f * _markItems[c].Length, on, _markItemLabels[c], TipMarkItem);
                             if (v != on) { edit = MarkSpec.Parse(sp.Serialize()); edit.SetItem(_markItems[c], v); }
                         }
-                        WinPx.EndScrollView();
                         _markItemsH = iy + 22f;
+                        _markItemsFrame.End(_markItemsH);
                         y += viewH + 4f;
                     }
                 }

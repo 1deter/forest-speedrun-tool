@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-281 prefixes from 1271 log calls.
+283 prefixes from 1297 log calls.
 
 ## `ActionRecorder`
 
@@ -601,6 +601,13 @@ Written by FastBuild.cs; info / warning.
 - info `FastBuild: <_replaced> Creative read(s) in Craft_Structure.Update follow the switch.`
 - warning `FastBuild: <ex>`
 
+## `Features`
+
+Meaning: An overlay feature was ticked off and a module failed to stop what of it was running (T-0786); the feature stays off.
+Written by ModuleHost.cs; error.
+
+- error `Features: <..> failed to stop for <f> off: <e>`
+
 ## `Filtered detail dump`
 
 Meaning: The type explorer wrote a filtered type dump (dev); the path follows.
@@ -677,6 +684,7 @@ Meaning: The Debug view's free camera: which camera it flies and what it moved.
 Written by DebugViewModule.cs; info.
 
 - info `<_freeCam.LastReport>` *(declared)*
+- info `Freecam: off (Esc).`
 
 ## `Fresh slate`
 
@@ -829,6 +837,13 @@ Meaning: Holding the player's body still during the restart hold (kinematic, no 
 Written by PlayerTeleport.cs; warning.
 
 - warning `Holding the body failed: <ex.Message>`
+
+## `Hotkeys`
+
+Meaning: At startup a bind still on a default that changed (T-0783: zone editor undo / remove / turn, replay 1 s / 5 s steps) was moved to its new default, once per bind; a bind changed by hand is never moved.
+Written by HotkeyMap.cs; info.
+
+- info `Hotkeys: <b.Id> moved from the old default <old> to the new default <..>.`
 
 ## `HUD column moved to`
 
@@ -1002,6 +1017,9 @@ Meaning: Runner-set item carry caps (practice mod) and a run category's caps.
 Written by InventoryToolsModule.cs; info / warning.
 
 - info `Item caps: <..> (<ItemCapPatch.Status>).`
+- info `Item caps: <..> set to <cap> (Settings).`
+- info `Item caps: added <name> at <cap> (Settings).`
+- info `Item caps: removed <name> - the game's cap again (Settings).`
 - info `Item caps: the run's category <key> - <..>.`
 - warning `Item caps: the run's category <key> names items the game does not have: <..>.`
 
@@ -1442,11 +1460,13 @@ Written by PaintModule.cs; info / warning.
 
 - info `Paint: <recovered> (<path>)`
 - info `Paint: cleared <n> dot(s) - <..>`
+- info `Paint: colour <i> picked (Settings).`
 - warning `Paint: could not read <path>: <ex.Message>`
 - warning `Paint: could not read the drawn surface (<why>), aiming at colliders`
 - warning `Paint: could not save <path>: <ex.Message>`
 - info `Paint: erased <_erased> dot(s) - <..> (<Current.Count> left)`
 - info `Paint: loaded <set.Count> dot(s) for spot '<id>'<..>`
+- info `Paint: size <..> (Settings).`
 - info `Paint: stroke of <dots> dot(s), colour <Colour>, size <..>, <_onSurface> on the drawn surface (<_onCollider> on its collider) - <..> (<set.Count> in all)`
 - info `Paint: undid a stroke of <n> dot(s) - <..> (<Current.Count> left)`
 
@@ -1667,10 +1687,12 @@ Written by PracticeModule.cs; info / warning.
 - warning `Practice: could not list <_lssDir> - <ex.Message>`
 - warning `Practice: could not read layouts beside <lssPath> - <ex.Message>`
 - info `Practice: deleted '<gone.Id>' here<..>; any website copy stays.`
-- info `Practice: event picked - <name> (<..>) on '<s.Name>'.`
+- info `Practice: event picked - <t.EventName> (<..>)<..>.`
 - warning `Practice: export of '<s.Id>' failed: <ex>`
 - info `Practice: exported '<s.Id>' to <path> (<what>).`
+- info `Practice: group picked - '<to>'<..> on '<s.Name>'.`
 - warning `Practice: import of <e.Path> failed: <ex>`
+- info `Practice: item picked - <t.ItemId> (<..>)<..>.`
 - info `Practice: selected '<entry.Id>'<..> (<_unsaved.Count> unsaved).`
 - info `Practice: start state of '<s.Id>' named by SHA-256 now (<..>...) - route <oldRoute> -> <..>.`
 - warning `Practice: start state of '<s.Id>' not re-hashed: <ex.Message>`
@@ -1870,17 +1892,18 @@ Written by BuildWatch.cs; info.
 ## `Replay camera`
 
 Meaning: The replay camera: on (which run, how many samples), off and why, or a view change.
-Written by PracticeRunModule.Camera.cs, PracticeRunModule.ReplayBar.cs; info / warning.
+Written by PracticeRunModule.Camera.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs; info / warning.
 
 - warning `Replay camera: arms not shown - <why>.`
 - info `Replay camera: arms replica ready (<src.Anim.LayerKeys.Count> layer keys, <src.Anim.HeldChanges.Count> held changes).`
 - info `Replay camera: off - <why>, at <..> s.`
 - info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
 - info `Replay camera: view <..>.`
-- info `Replay camera: bar <..> at <..> s.`
+- info `Replay camera: split row seek to <..> s.`
+- info `Replay camera: <..> <..>.`
+- info `Replay camera: actions not listed (<..>).`
 - info `Replay camera: bar seek to <..> s.`
-- info `Replay camera: bar speed x<..>.`
-- info `Replay camera: bar step <..> s, at <..> s.`
+- info `Replay camera: cursor <..>.`
 
 ## `Restart`
 
@@ -1945,6 +1968,7 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<_timer.Segment.Id>': not held after the restart (<why>) - the first-input reader is not available.`
 - info `Run '<_timer.Segment.Id>': auto-restart<..>.`
 - info `Run '<cur.AnchorLabel>': unfinished after <..> (<why>, <u.Splits.Length> split(s) reached) - kept for PB chance and playtime.`
+- info `Run '<..>': Timing turned off - <..>, the spot is plain.`
 - info `Run '<..>': abort key with no run going - nothing aborted; a new game starts the next run.`
 - info `Run '<..>': aborted - <cause>.`
 - info `Run '<..>': aborted by the runner - an official run's clock is not armed again; a new game starts the next run.`
@@ -2000,8 +2024,8 @@ Written by ItemCounter.cs; info / warning.
 
 ## `Run lines`
 
-Meaning: The runner chose how run lines meet plants, rocks and ground (Hidden, Faint, Through).
-Written by PracticeRunModule.ExtraLines.cs, PracticeRunModule.Lines.cs; info.
+Meaning: The runner changed a run lines setting: drawn on / off (RUN LINES band), how they meet plants, rocks and ground (Hidden, Faint, Through), the live and finished lines.
+Written by PracticeRunModule.ExtraLines.cs, PracticeRunModule.Lines.cs, PracticeRunModule.cs; info.
 
 - info `Run lines: extra line <token> <..> (now '<value>').`
 - info `Run lines: behind things set to <..>.`
@@ -2010,6 +2034,7 @@ Written by PracticeRunModule.ExtraLines.cs, PracticeRunModule.Lines.cs; info.
 - info `Run lines: comparison colour set to <..>.`
 - info `Run lines: keep the finished run's line set to <..>.`
 - info `Run lines: your own line while running set to <..>.`
+- info `Run lines: drawn <..>.`
 
 ## `Run mode`
 
@@ -2387,15 +2412,26 @@ Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 ## `Settings`
 
 Meaning: The runner reset the keys or the HUD values in Settings (after its Sure?), reset or unbound one key, rebound a key (with the key it also clashes with) or cancelled a rebind (T-0260); once, a config still on the old default theme moved to the mockup's look (`theme warm -> mockup`, T-0593).
-Written by MainWindowModule.cs, SettingsModule.Pages.cs, SettingsModule.cs; info.
+Written by InventoryToolsModule.cs, MainWindowModule.Features.cs, MainWindowModule.cs, SavestateModule.cs, SettingsModule.Pages.cs, SettingsModule.cs; info.
 
+- info `Settings: <what> <..> (GAME).`
+- info `Settings: logs in the inventory hold <v> (GAME).`
+- info `Settings: overlay feature <..> <..>.`
+- info `Settings: overlay features box - <..> ticked.`
+- info `Settings: overlay features box answered (<by>), timing <..>, views <..>, 100% <..>, paint <..>, game <..>, online <..>.`
 - info `Settings: first-start box answered (<by>)<..>.`
+- info `Settings: killed enemies after a restore <..> (GAME).`
+- info `Settings: '<_askTitle.text>' answered BACK, nothing removed.`
+- info `Settings: KEYS opened at '<id>' from a key cap.`
 - info `Settings: all keys reset to their defaults.`
+- info `Settings: asked '<_askTitle.text>' (<_askWhat.text>).`
 - info `Settings: check for updates at startup <..>.`
 - info `Settings: delete my runs box closed, nothing deleted.`
 - info `Settings: delete my runs box opened.`
 - info `Settings: hold to restart <what> set to <..>.`
 - info `Settings: key '<b.Description>' reset to <..>.`
+- info `Settings: key hints in the <what> <..>.`
+- info `Settings: overlay feature <..> <..>.`
 - info `Settings: rebind of '<map.AwaitingRebind.Description>' cancelled.`
 - info `Settings: refresh lists automatically <..>.`
 - info `Settings: runner name typed.`
@@ -2442,7 +2478,7 @@ Written by GameBridge.cs; info.
 ## `Site board`
 
 Meaning: A spot's leaderboard from the site: runners to compare with, or why not.
-Written by PracticeRunModule.Site.cs; info / warning.
+Written by PracticeRunModule.Site.cs, PracticeRunModule.cs; info / warning.
 
 - info `Site board '<_boardKey>': Check now.`
 - info `Site board '<key>': <board.Count> runner(s), <_siteOthers.Count> to compare with.`
@@ -2716,7 +2752,7 @@ Written by UiFont.cs; info / warning.
 Meaning: The overlay's UI mode: switched (ONE WINDOW / PANELS / SEARCH MENU), a panel opened or closed in Panels, the search menu opened (n entries) what Enter acted on, and the focus released by an Esc (the control and name that held it).
 Written by MainWindowModule.Menu.cs, MainWindowModule.Modes.cs; info / warning / error.
 
-- info `UiMode: opened on the <go.TabTitle> tab (the notice's key)`
+- info `UiMode: opened on the <go.TabTitle> tab (the notice's key<..>)`
 - info `UiMode: <..>`
 - info `UiMode: Edit HUD from the panels list`
 - info `UiMode: focus released (control <GUIUtility.keyboardControl>, name '<..>')`
@@ -2969,4 +3005,6 @@ Written by ZoneEditorModule.cs; info.
 - info `Zone editor: <what> of '<_segment.Name>' is now <..>.`
 - info `Zone editor: off (<why>).`
 - info `Zone editor: on for '<s.Name>' (<s.Id>).`
+- info `Zone editor: picked <name> (not a drawn zone, the view stays).`
+- info `Zone editor: picked <name>, the view faces it from <..> m.`
 - info `Zone editor: removed checkpoint <..> of '<_segment.Name>'.`

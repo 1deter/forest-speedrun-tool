@@ -80,10 +80,10 @@ namespace ForestOverlay.Tests
 
         // I-0016 / I-0022: the words, and the way back.
         [Theory]
-        [InlineData(Reference.Best, "my best")]
-        [InlineData(Reference.Last, "my last")]
-        [InlineData(Reference.Average, "my average")]
-        [InlineData(Reference.BestSegments, "my best segments")]
+        [InlineData(Reference.Best, "best")]
+        [InlineData(Reference.Last, "last")]
+        [InlineData(Reference.Average, "average")]
+        [InlineData(Reference.BestSegments, "best segments")]
         public void CompareName_OwnPicks(Reference kind, string want)
         {
             Assert.Equal(want, RunsBoard.CompareName(kind, null));
@@ -97,10 +97,10 @@ namespace ForestOverlay.Tests
         }
 
         [Theory]
-        [InlineData(Reference.Best, "VS MY BEST")]
-        [InlineData(Reference.Last, "VS MY LAST")]
-        [InlineData(Reference.Average, "VS MY AVG")]
-        [InlineData(Reference.BestSegments, "VS MY SEGS")]
+        [InlineData(Reference.Best, "VS BEST")]
+        [InlineData(Reference.Last, "VS LAST")]
+        [InlineData(Reference.Average, "VS AVG")]
+        [InlineData(Reference.BestSegments, "VS SEGS")]
         public void CompareHead_IsShort(Reference kind, string want)
         {
             Assert.Equal(want, RunsBoard.CompareHead(kind, null));

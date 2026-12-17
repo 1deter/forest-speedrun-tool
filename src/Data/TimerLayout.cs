@@ -26,6 +26,18 @@ namespace ForestOverlay.Data
             return TimerLook.Panel;
         }
 
+        /// The attempts count (the timer's Attempts line and the HUD value,
+        /// T-0779): started runs as LiveSplit counts them (failed ones too),
+        /// the finished ones in brackets when they differ.
+        public static string AttemptsText(int started, int finished)
+        {
+            if (started < finished) started = finished;
+            string done = finished.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            return started > finished
+                ? started.ToString(System.Globalization.CultureInfo.InvariantCulture) + " (" + done + " finished)"
+                : done;
+        }
+
         /// The line under the category that names the comparison (the mock's
         /// VS YOUR PB): your own comparisons say "your", a board run or a
         /// runner's splits by name. After a finish the PB compared against
@@ -35,10 +47,10 @@ namespace ForestOverlay.Data
             switch (comparisonName ?? "")
             {
                 case "":
-                case "Personal best": return afterFinish ? "VS YOUR PREVIOUS PB" : "VS YOUR PB";
-                case "Last run": return "VS YOUR LAST RUN";
-                case "Average": return "VS YOUR AVERAGE";
-                case "Best segments": return "VS YOUR BEST SEGMENTS";
+                case "Personal best": return afterFinish ? "VS PREVIOUS PB" : "VS PB";   // no your / my (T-0773; mock T-0712-timer.html)
+                case "Last run": return "VS LAST RUN";
+                case "Average": return "VS AVERAGE";
+                case "Best segments": return "VS BEST SEGMENTS";
                 default: return "VS " + comparisonName.ToUpperInvariant();
             }
         }
@@ -49,6 +61,13 @@ namespace ForestOverlay.Data
         /// segment time, segment delta, best segment, possible time save,
         /// LRT): the delta and the split time.
         public static readonly bool[] ColumnDefaults = { true, true, false, false, false, false, false };
+
+        /// The possible time save column (index 5): gone (author, 2026-12-16, T-0782 keep or cut) -
+        /// it repeated the line of the same name. Its stored switch is kept and never drawn.
+        public const int TimeSaveColumn = 5;
+
+        /// A column Edit HUD offers and the timer draws.
+        public static bool ColumnOffered(int column) { return column != TimeSaveColumn; }
 
         /// The timer's summary lines in RunTimerModule's order (previous
         /// segment, sum of best, best possible time, current pace, possible

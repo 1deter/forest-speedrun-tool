@@ -133,7 +133,7 @@ namespace ForestOverlay.Tests
         public void Words()
         {
             Assert.Equal("All 214 runs on the website", RunsBoard.LinkText(CategoryBoard.Top, 214));
-            Assert.Equal("All your runs on the website", RunsBoard.LinkText(CategoryBoard.Mine, 3));
+            Assert.Equal("All these runs on the website", RunsBoard.LinkText(CategoryBoard.Mine, 3));
             Assert.Equal("#23 now, #17 when set", RunsBoard.RankWhenSet(23, 17));
             Assert.Equal("#17 when set", RunsBoard.RankWhenSet(0, 17));
             Assert.Equal("", RunsBoard.VerdictWord("green"));

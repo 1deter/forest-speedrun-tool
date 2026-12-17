@@ -279,7 +279,7 @@ namespace ForestOverlay.Modules
                     sb.Append(". ");
                 }
             }
-            if (allowed.Count > 0) sb.Append("Your choice: ").Append(string.Join(", ", allowed.ToArray())).Append(". ");
+            if (allowed.Count > 0) sb.Append("Free to pick: ").Append(string.Join(", ", allowed.ToArray())).Append(". ");
             sb.Append("Everything else is locked.");
             if (!c.AntiSplice) sb.Append(" No anti-splice code on screen.");
             if (c.Banned.Count > 0) sb.Append(" Banned: ").Append(string.Join("; ", c.Banned.ToArray())).Append('.');
@@ -302,7 +302,7 @@ namespace ForestOverlay.Modules
             // Short (T-0583): what the category allows is its tooltip.
             if (Ctx.Run.AttemptOpen)
                 _catText.text = shown != null ? "Category: " + shown.Label + "."
-                                              : "Category: none the site knows - every practice feature is locked, Reload save on death is yours.";
+                                              : "Category: none the site knows - every practice feature is locked, Reload save on death is free to pick.";
             else
                 _catText.text = shown != null ? ""
                               : _categories.Count == 0 ? "No categories yet." : "";
@@ -324,12 +324,11 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < _categories.Count; i++) { _catLabels[i] = _categories[i].Label; _catItems[i] = DropdownItem.Option(_catLabels[i]); }
         }
 
-        /// The open category list, drawn last over the page (T-0512).
+        /// An attempt that opens closes the category list (its row is gone). The list draws
+        /// in place under its row (DrawCategories, T-0774).
         public void DrawCategoryMenu(float top, float bottom)
         {
-            if (Ctx.Run.AttemptOpen) { if (_catDd.IsOpen) Dropdown.CloseAll(); return; }
-            int p = _catDd.DrawMenu(top, bottom);
-            if (p >= 0 && p < _categories.Count) SetPicked(_categories[p]);
+            if (Ctx.Run.AttemptOpen && _catDd.IsOpen) Dropdown.CloseAll();
         }
 
         /// The Runs tab's category rows; returns the new y.
@@ -353,21 +352,26 @@ namespace ForestOverlay.Modules
         {
             if (!Ctx.Run.AttemptOpen)
             {
-                // One dropdown of the categories (T-0512, inbox I-0051; T-0583's label and tip), Check now after it.
-                float lw = WinPx.CalcSize(GUI.skin.label, CategoryLabel).x + 8f;
-                WinPx.Label(new Rect(0, y + 2, lw, 22), CategoryLabel);
+                // One list of the categories (T-0512, inbox I-0051; T-0583's label and tip; the in-place
+                // list form, T-0774), Check now at the right while the automatic refresh is off.
+                bool check = !Ctx.Network.Refresh.Value;
+                float rw = check ? w - 96f : w;
                 if (CatItemsStale()) BuildCatItems();
                 _catDd.Configure(false);
                 _catDd.SetItems(_catItems);
-                _catDd.MaxWidth = Mathf.Max(80f, w - lw - 100f);
-                _catDd.Draw(lw, y + 2, _categories.IndexOf(Picked), _categories.Count == 0 ? "none yet" : "pick one");
+                Color was = GUI.color;
+                Color lt = _catDd.LabelTint(was);
+                GUI.color = new Color(lt.r, lt.g, lt.b, was.a);
+                WinPx.Label(new Rect(0, y + 2, rw, 22), CategoryLabel);
+                GUI.color = was;
+                int p = _catDd.Draw(new Rect(0, y, rw, 26), _categories.IndexOf(Picked), _categories.Count == 0 ? "none yet" : "pick one");
+                if (p >= 0 && p < _categories.Count) SetPicked(_categories[p]);
                 if (!Dropdown.AnyOpen) UiKit.Hint(_catDd.Box, _catTip);   // not over an open list
-                float cx = _catDd.Box.xMax + 6f;
                 // Automatic refresh off (Settings > Network, T-0326).
-                if (!Ctx.Network.Refresh.Value)
+                if (check)
                 {
-                    GUI.enabled = !_fetching;
-                    Rect checkR = new Rect(cx, y + 2, 90, 22);
+                    GUI.enabled = !_fetching && !Dropdown.AnyOpen;
+                    Rect checkR = new Rect(w - 90f, y + 2, 90, 22);
                     if (WinPx.Button(checkR, CheckNowText))
                     {
                         Ctx.Log.LogInfo("Run mode: categories Check now.");
@@ -376,7 +380,7 @@ namespace ForestOverlay.Modules
                     UiKit.Hint(checkR, CheckNowTip);
                     GUI.enabled = true;
                 }
-                y += 28f;
+                y += _catDd.Height + 2f;
             }
             if (_catText.text.Length > 0)
             {

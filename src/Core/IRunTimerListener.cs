@@ -72,6 +72,9 @@ namespace ForestOverlay.Core
 
         /// About to arm: cancel the restart hold and its notice.
         void Arming();
+        /// A split row clicked in a replay's timer (the cursor freed, T-0783): the
+        /// replay jumps to `t` seconds into the watched run.
+        void SeekWatch(float t);
         /// Armed: the board fetch, the linked file.
         void Armed(string cause);
         /// An attempt is about to be dropped (its line is kept, the
@@ -148,6 +151,7 @@ namespace ForestOverlay.Core
         public bool NextExternal(Reference current) { if (Off("NextExternal")) return false; try { return _l.NextExternal(current); } catch (Exception e) { Fail("NextExternal", e); return false; } }
 
         public void Arming() { if (Off("Arming")) return; try { _l.Arming(); } catch (Exception e) { Fail("Arming", e); } }
+        public void SeekWatch(float t) { if (Off("SeekWatch")) return; try { _l.SeekWatch(t); } catch (Exception e) { Fail("SeekWatch", e); } }
         public void Armed(string cause) { if (Off("Armed")) return; try { _l.Armed(cause); } catch (Exception e) { Fail("Armed", e); } }
         public void Dropping(DropKind why) { if (Off("Dropping")) return; try { _l.Dropping(why); } catch (Exception e) { Fail("Dropping", e); } }
         public void Dropped(DropKind why) { if (Off("Dropped")) return; try { _l.Dropped(why); } catch (Exception e) { Fail("Dropped", e); } }

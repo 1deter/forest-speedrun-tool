@@ -17,13 +17,25 @@ namespace ForestOverlay.Modules
     //   * A box is three clicks: two ground corners (width and length),
     //     then the height - the view ray on the upright plane through the
     //     footprint's middle. Data/ZoneBuilder does the geometry.
-    //   * The grid snaps x / z (G cycles off, 0.5, 1, 2, 4 m; R / Shift+R
-    //     turn it 15 degrees - the box takes the grid's turn).
+    //   * The grid snaps x / z (G cycles off, 0.5, 1, 2, 4 m; the mouse
+    //     wheel turns it 15 degrees a step - the box takes the grid's turn;
+    //     the turn binds, unbound by default since T-0783, still turn it).
     //   * Tab picks what the box becomes: the start, a checkpoint, a new
     //     checkpoint or the end. The segment's zones show in their colours
-    //     meanwhile (Game/ZonePreview, the Practice selection).
-    //   * Backspace takes back a click, Delete removes the picked
-    //     checkpoint, Enter or Esc leaves. The window closes on entering.
+    //     meanwhile (Game/ZonePreview, the Practice selection). A switch
+    //     shows the zone before and after beside the title for a moment,
+    //     sliding sideways, with one mark per zone under it (T-0783, mock
+    //     frame zD), and jumps the view to a zone that is already drawn,
+    //     facing it from outside (T-0778, Data/ZoneSwitch).
+    //   * Right click takes back a click, Backspace removes the picked
+    //     checkpoint, Enter (a bind) or Esc leaves. The window closes on entering.
+    //   * Every key but Esc and the wheel is a bind (T-0776): Settings > KEYS
+    //     ZONE EDITOR, with FLY for the view; the key row shows what is bound.
+    //   * On screen (T-0783, mock frames z0 / z2 / zD / zn): the zone's name
+    //     and its spot at the top centre, a dot and what the next click does
+    //     at the crosshair, the key row at the bottom (Core/KeyRow; KEY HINTS
+    //     on Settings > GENERAL hides it); the hide key hides all of it but
+    //     the dot.
     //
     // Writes game state (the body held) and edits the segment: practice
     // only, marked; run mode refuses it.
@@ -36,6 +48,7 @@ namespace ForestOverlay.Modules
         public override string DisplayName { get { return "Zone editor"; } }
         public override bool IsPracticeOnly { get { return true; } }
         public override bool HoldsPlayer { get { return _active; } }
+        public override bool ModeOn { get { return _active; } }
 
         private const float RayLength = 1500f;
         private const float GridStep = 15f;
@@ -55,13 +68,42 @@ namespace ForestOverlay.Modules
         private bool _hit;
         private Vector3 _point;
         private bool _helpDirty = true;
-        private readonly GUIContent _status = new GUIContent("");
+
+        // The zone editor's binds (Data/KeyModes.Zone), in the order of these constants.
+        // T-0783 defaults (mock z0): right click undoes, Backspace removes, the wheel turns;
+        // T-0523: R / Shift + R stay the turn binds, the keyboard fallback beside the wheel
+        // (Backspace is REMOVE's, so undo has no keyboard default). Stored binds keep loading.
+        private const int KPlace = 0, KUndo = 1, KTurnLeft = 2, KTurnRight = 3, KNext = 4, KPrev = 5, KGrid = 6, KRemove = 7, KDone = 8;
+        private readonly ModeKeys _keys = new ModeKeys(
+            new[] { "zone.place", "zone.undo", "zone.turnLeft", "zone.turnRight", "zone.next", "zone.prev", "zone.grid", "zone.remove", "zone.done" },
+            new[] { KeyCode.None, KeyCode.None, KeyCode.LeftShift, KeyCode.None, KeyCode.None, KeyCode.LeftShift, KeyCode.None, KeyCode.None, KeyCode.None },
+            new[] { KeyCode.Mouse0, KeyCode.Mouse1, KeyCode.R, KeyCode.R, KeyCode.Tab, KeyCode.Tab, KeyCode.G, KeyCode.Backspace, KeyCode.Return },
+            new[]
+            {
+                "Zone editor: place a corner, then the height", "Zone editor: take back a click",
+                "Zone editor: turn the grid left (the mouse wheel turns it too)", "Zone editor: turn the grid right (the mouse wheel turns it too)",
+                "Zone editor: next zone", "Zone editor: previous zone",
+                "Zone editor: grid size", "Zone editor: remove the picked checkpoint",
+                "Zone editor: done (leave)",
+            });
+        private readonly ModeKeys _fly = FlyKeys.Make();
+
+        // On screen (T-0783): the title (the zone, its spot), the crosshair's label, the key row.
+        private readonly GUIContent _title = new GUIContent("");
+        private readonly ModeTitleDetail _spot = new ModeTitleDetail();   // the spot, cut to the title's room (I-0219)
+        private string _spotFull = "";
         private readonly GUIContent _clickLabel = new GUIContent("");
-        private readonly GUIContent _refusedLabel = new GUIContent("");
-        private float _refusedUntil;
-        private GUIStyle _capStyle, _rowStyle;
-        private static GUIContent[] _caps, _acts;
-        private static float[] _capW;
+        private float _titleW, _measuredFor = -1f;
+        private readonly KeyRow _row = new KeyRow(ZoneEditorLegend.Items + 1);   // ESC DONE first
+
+        // The zone switch (T-0778, idea D in T-0783): until _switchUntil after a switch the
+        // neighbours show beside the title, the row sliding in from _switchStep's side.
+        private float _switchUntil, _switchStart;
+        private int _switchStep = 1;
+        private GUIContent[] _zoneNames;     // one per row, rebuilt when the checkpoint count changes
+        private float[] _zoneW;
+        private int _zoneNamesFor = -1;
+        private float _zoneNamesH = -1f;
 
         public bool Active { get { return _active; } }
 
@@ -77,7 +119,14 @@ namespace ForestOverlay.Modules
             Object.DontDestroyOnLoad(_host);
             _cam = _host.AddComponent<FreeCamBehaviour>();
             _cam.Owner = "Zone editor";
+            _cam.KeyHeld = _fly.HeldFn;
             _draw = _host.AddComponent<ZoneEditorDraw>();
+        }
+
+        public override void RegisterHotkeys(HotkeyMap map)
+        {
+            _keys.Register(map);
+            _fly.Register(map);
         }
 
         // --- entering and leaving -------------------------------------------
@@ -112,7 +161,7 @@ namespace ForestOverlay.Modules
             if (!_active) return;
             _active = false;
             _clicks = 0;
-            _refusedUntil = 0f;
+            _switchUntil = 0f;
             if (_cam != null) _cam.End();
             if (_draw != null)
             {
@@ -142,9 +191,15 @@ namespace ForestOverlay.Modules
 
             bool input = !Host.AnyPanelOpen();
             _cam.InputEnabled = input;
+            if (input)
+            {
+                // The editor owns its keys and flies the view (Data/KeyModes).
+                Host.Hotkeys.HoldMode(KeyModes.Zone);
+                Host.Hotkeys.HoldMode(KeyModes.Fly);
+            }
             Aim();
             if (input) Keys();
-            if (!_active) return;   // Keys can leave (Enter, Esc): nothing left to preview
+            if (!_active) return;   // Keys can leave (done, Esc): nothing left to preview
             Preview();
         }
 
@@ -158,44 +213,51 @@ namespace ForestOverlay.Modules
 
         private void Keys()
         {
-            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+            if (Input.GetKeyDown(KeyCode.Escape) || _keys.Pressed(KDone))
             {
                 Leave("done");
                 return;
             }
-            if (Input.GetKeyDown(KeyCode.Tab))
+            bool next = _keys.Pressed(KNext), prev = _keys.Pressed(KPrev);
+            if (next || prev)
             {
                 int n = _segment.Checkpoints.Count;
-                _target = Input.GetKey(KeyCode.LeftShift) ? (_target <= -1 ? n + 1 : _target - 1)
-                                                          : (_target >= n + 1 ? -1 : _target + 1);
+                int was = _target;
+                _target = prev ? (_target <= -1 ? n + 1 : _target - 1)
+                               : (_target >= n + 1 ? -1 : _target + 1);
                 _clicks = 0;
                 _helpDirty = true;
+                Switched(was, prev);
             }
-            if (Input.GetKeyDown(KeyCode.G))
+            if (_keys.Pressed(KGrid))
             {
                 _grid = ZoneBuilder.NextGrid(_grid);
                 _helpDirty = true;
             }
-            if (Input.GetKeyDown(KeyCode.R))
+            bool left = _keys.Pressed(KTurnLeft), right = _keys.Pressed(KTurnRight);
+            float wheel = Input.mouseScrollDelta.y;   // the wheel turns the grid (mock z0: SCROLL TURN)
+            if (wheel > 0.01f) right = true;
+            else if (wheel < -0.01f) left = true;
+            if (left || right)
             {
-                _gridYaw += Input.GetKey(KeyCode.LeftShift) ? -GridStep : GridStep;
+                _gridYaw += left ? -GridStep : GridStep;
                 _gridYaw = ((_gridYaw % 360f) + 360f) % 360f;
                 _helpDirty = true;
             }
-            if (Input.GetKeyDown(KeyCode.Backspace) && _clicks > 0)
+            if (_keys.Pressed(KUndo) && _clicks > 0)
             {
                 _clicks--;
                 _helpDirty = true;
             }
-            if (Input.GetKeyDown(KeyCode.Delete)) RemoveTarget();
-            if (Input.GetMouseButtonDown(0)) Click();
+            if (_keys.Pressed(KRemove)) RemoveTarget();
+            if (_keys.Pressed(KPlace)) Click();
         }
 
         private void Click()
         {
             if (_clicks < 2 && !_hit)
             {
-                Refuse("Aim at the ground.");
+                Refuse("CORNER NOT PLACED", "aim at the ground");
                 return;
             }
             if (_clicks == 0) { _a = _point; _clicks = 1; _helpDirty = true; return; }
@@ -204,7 +266,7 @@ namespace ForestOverlay.Modules
             float top;
             if (!TopNow(out top))
             {
-                Refuse("Look at the box from the side.");
+                Refuse("HEIGHT NOT SET", "look at the box from the side");
                 return;
             }
             Trigger box = ZoneBuilder.Finish(_a, _b, top, _gridYaw);
@@ -247,7 +309,7 @@ namespace ForestOverlay.Modules
             int n = _segment.Checkpoints.Count;
             if (_target < 0 || _target >= n)
             {
-                Refuse("Only a checkpoint can be deleted.");
+                Refuse("NOT REMOVED", "only a checkpoint can be removed");
                 return;
             }
             _segment.RemoveCheckpoint(_target);
@@ -258,10 +320,48 @@ namespace ForestOverlay.Modules
             _helpDirty = true;
         }
 
-        private void Refuse(string text)
+        /// After Tab / Shift+Tab: the neighbours and the marks show, the row slides in from
+        /// the side it came from, and the view jumps to the new zone if it is drawn.
+        private void Switched(int was, bool back)
         {
-            _refusedLabel.text = text;
-            _refusedUntil = Time.realtimeSinceStartup + 2.5f;
+            float now = Time.realtimeSinceStartup;
+            _switchStep = ZoneSwitch.Step(back);
+            _switchStart = now;
+            _switchUntil = now + ZoneSwitch.ShowSeconds;
+
+            string name = ZoneEditorLegend.TargetName(_target, _segment.Checkpoints.Count);
+            bool has;
+            Trigger zone = TargetTrigger(out has);
+            if (!has || !ZoneSwitch.Faceable(zone))
+            {
+                Ctx.Log.LogInfo("Zone editor: picked " + name + " (not a drawn zone, the view stays).");
+                return;
+            }
+            Transform t = _cam.Camera.transform;
+            Vector3 pos;
+            float pitch, yaw;
+            ZoneSwitch.FacePose(zone, t.position, t.forward, out pos, out pitch, out yaw);
+            _cam.Place(pos, pitch, yaw);
+            Ctx.Log.LogInfo("Zone editor: picked " + name + ", the view faces it from " +
+                            Vector3.Distance(pos, zone.Position).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " m.");
+        }
+
+        /// The picked target's trigger; `has` false for a new checkpoint (nothing yet).
+        private Trigger TargetTrigger(out bool has)
+        {
+            int cps = _segment.Checkpoints.Count;
+            has = true;
+            if (_target == -1) return _segment.Start;
+            if (_target == cps + 1) return _segment.End;
+            if (_target >= 0 && _target < cps) return _segment.Checkpoints[_target];
+            has = false;
+            return _segment.Start;
+        }
+
+        // A click that did nothing says why, as a notice (no block of the editor's own, T-0783).
+        private void Refuse(string what, string why)
+        {
+            Ctx.Notice.Show(NoticeKind.NotDone, what, why);
         }
 
         private void Preview()
@@ -274,10 +374,10 @@ namespace ForestOverlay.Modules
             _draw.GridYaw = _gridYaw;
             _draw.Kind = _target == -1 ? 0 : _target == _segment.Checkpoints.Count + 1 ? 2 : 1;
             _draw.HasBox = false;
-            int cps = _segment.Checkpoints.Count;
-            // a new checkpoint (_target == cps) has no zone yet
-            Trigger picked = _target == -1 ? _segment.Start : _target == cps + 1 ? _segment.End : _target < cps ? _segment.Checkpoints[_target] : _segment.Start;
-            _draw.HasTarget = _target != cps && picked.Kind == TriggerKind.Zone;
+            // a new checkpoint has no zone yet
+            bool has;
+            Trigger picked = TargetTrigger(out has);
+            _draw.HasTarget = has && picked.Kind == TriggerKind.Zone;
             if (_draw.HasTarget)
             {
                 _draw.TargetIsBox = picked.Shape == ZoneShape.Box;
@@ -301,90 +401,130 @@ namespace ForestOverlay.Modules
             _draw.BoxYaw = t.Yaw;
         }
 
-        // --- on screen --------------------------------------------------------
+        // --- on screen (T-0783, mock docs/mocks/T-0712-modes.html z0 / z2 / zD / zn) ----------
 
         public override void DrawScreenAlways()
         {
             if (!_active || _segment == null || Host.AnyPanelOpen()) return;
+            Event e = Event.current;
+            if (e == null || e.type != EventType.Repaint) return;
+            ModeHud.Sync();
+            // The hide key hides the mode's pieces too; the dot stays to aim by.
+            if (!Host.UiVisible) { ModeHud.Dot(Color.white, 10f); return; }
+            int cps = _segment.Checkpoints.Count;
             if (_helpDirty)
             {
-                _status.text = ZoneEditorLegend.Status(_target, _segment.Checkpoints.Count, ZoneBuilder.GridSizes[_grid], _gridYaw);
+                _title.text = ZoneEditorLegend.Title(_target, cps);
+                _spotFull = _segment.Name ?? "";
                 _clickLabel.text = ZoneEditorLegend.ClickAction(_clicks);
+                _row.Detail(1 + ZoneEditorLegend.ItemTurn, ModeKeyText.Turn(_gridYaw));
+                _row.Detail(1 + ZoneEditorLegend.ItemGrid, ModeKeyText.Grid(ZoneBuilder.GridSizes[_grid]));
                 _helpDirty = false;
+                _measuredFor = -1f;
             }
-            if (_capStyle == null) BuildStyles();
-
-            const float rowH = 26f, gap = 10f, pad = 8f, labelW = 130f;
-            int rows = ZoneEditorLegend.Keys.Length;
-            bool refused = Time.realtimeSinceStartup < _refusedUntil;
-            float capW = _capW[rows];
-            float panelW = pad * 2f + capW + gap + labelW;
-            float panelH = pad * 2f + rowH * (rows + 1) + (refused ? rowH : 0f);
-            float px = Screen.width - panelW - 20f, py = Screen.height - panelH - 20f;
-
-            Color old = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, 0.65f);
-            WinPx.DrawTexture(new Rect(px, py, panelW, panelH), Texture2D.whiteTexture);
-            GUI.color = old;
-
-            float y = py + pad, x = px + pad;
-            if (refused)
+            if (_measuredFor != Screen.height)
             {
-                GUI.color = new Color(1f, 0.55f, 0.45f, 1f);
-                WinPx.Label(new Rect(x, y, panelW - pad * 2f, rowH), _refusedLabel, _rowStyle);
-                GUI.color = old;
-                y += rowH;
+                _measuredFor = Screen.height;
+                _titleW = ModeHud.Width(ModeHud.Title, _title);
             }
-            WinPx.Label(new Rect(x, y, panelW - pad * 2f, rowH), _status, _rowStyle);
-            y += rowH;
-            for (int i = 0; i < rows; i++)
-            {
-                float w = _capW[i];
-                GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                WinPx.DrawTexture(new Rect(x, y + 1f, w, rowH - 4f), Texture2D.whiteTexture);
-                GUI.color = new Color(0.1f, 0.1f, 0.1f, 1f);
-                WinPx.DrawTexture(new Rect(x + 1f, y + 2f, w - 2f, rowH - 6f), Texture2D.whiteTexture);
-                GUI.color = old;
-                WinPx.Label(new Rect(x, y + 1f, w, rowH - 4f), _caps[i], _capStyle);
-                WinPx.Label(new Rect(x + capW + gap, y, labelW, rowH - 2f), i == 0 ? _clickLabel : _acts[i], _rowStyle);
-                y += rowH;
-            }
+            _spot.Fit(_spotFull, _titleW);
 
-            if (Event.current.type == EventType.Repaint) Crosshair();
-        }
+            float now = Time.realtimeSinceStartup;
+            if (now < _switchUntil) SwitchRow(cps, now);
+            else ModeHud.DrawTitle(_title, _titleW, _spot.Shown, _spot.W);
 
-        private void BuildStyles()
-        {
-            _capStyle = UiKit.Style(UiText.Plain);
-            _capStyle.wordWrap = false;
-            _capStyle.alignment = TextAnchor.MiddleCenter;
-            _capStyle.normal.textColor = Color.white;
-            _rowStyle = UiKit.Style(UiText.Plain);
-            _rowStyle.wordWrap = false;
-            _rowStyle.alignment = TextAnchor.MiddleLeft;
-            _rowStyle.normal.textColor = Color.white;
-            if (_caps != null) return;
-            int n = ZoneEditorLegend.Keys.Length;
-            _caps = new GUIContent[n];
-            _acts = new GUIContent[n];
-            _capW = new float[n + 1];
-            for (int i = 0; i < n; i++)
+            ModeHud.Dot(Color.white, 10f);
+            ModeHud.CrossLabel(_clickLabel);
+
+            if (KeyHints.Zone(Ctx.KeyHints))
             {
-                _caps[i] = new GUIContent(ZoneEditorLegend.Keys[i]);
-                _acts[i] = new GUIContent(ZoneEditorLegend.Actions[i]);
-                _capW[i] = Mathf.Max(34f, _capStyle.CalcSize(_caps[i]).x + 14f);
-                if (_capW[i] > _capW[n]) _capW[n] = _capW[i];
+                SyncRow();
+                _row.Draw(KeyRow.BottomPx);
             }
         }
 
-        private static void Crosshair()
+        // The row's caps follow the binds (by reference: nothing built unless one changed).
+        private void SyncRow()
         {
-            float cx = Mathf.Round(Screen.width * 0.5f), cy = Mathf.Round(Screen.height * 0.5f);
-            Texture2D t = Texture2D.whiteTexture;
-            WinPx.DrawTexture(new Rect(cx - 8f, cy - 1f, 6f, 2f), t);
-            WinPx.DrawTexture(new Rect(cx + 2f, cy - 1f, 6f, 2f), t);
-            WinPx.DrawTexture(new Rect(cx - 1f, cy - 8f, 2f, 6f), t);
-            WinPx.DrawTexture(new Rect(cx - 1f, cy + 2f, 2f, 6f), t);
+            if (_row.Count > 0 && _rowWords == false)
+            {
+                _row.Fixed(0, ModeKeyText.EscCap, ModeKeyText.DoneWord);
+                for (int i = 0; i < ZoneEditorLegend.Items; i++) _row.Word(1 + i, ZoneEditorLegend.Words[i]);
+                _row.Cap(1 + ZoneEditorLegend.ItemTurn, ZoneEditorLegend.ScrollCap);
+                _rowWords = true;
+            }
+            _row.Bind(1 + ZoneEditorLegend.ItemPlace, _keys.Name(KPlace));
+            _row.Bind(1 + ZoneEditorLegend.ItemUndo, _keys.Name(KUndo));
+            _row.Bind(1 + ZoneEditorLegend.ItemNext, _keys.Name(KNext));
+            _row.Bind(1 + ZoneEditorLegend.ItemPrev, _keys.Name(KPrev));
+            _row.Bind(1 + ZoneEditorLegend.ItemGrid, _keys.Name(KGrid));
+            _row.Bind(1 + ZoneEditorLegend.ItemRemove, _keys.Name(KRemove));
+            string f = _fly.Name(FlyKeys.Forward), l = _fly.Name(FlyKeys.Left), b = _fly.Name(FlyKeys.Back), r = _fly.Name(FlyKeys.Right);
+            if (!ReferenceEquals(f, _flyF) || !ReferenceEquals(l, _flyL) || !ReferenceEquals(b, _flyB) || !ReferenceEquals(r, _flyR))
+            {
+                _flyF = f; _flyL = l; _flyB = b; _flyR = r;
+                _row.Cap(1 + ZoneEditorLegend.ItemFly, ModeKeyText.Fly(f, l, b, r));
+            }
+            _row.Pair(1 + ZoneEditorLegend.ItemUpDown, _fly.Name(FlyKeys.Down), _fly.Name(FlyKeys.Up));
+            _row.Bind(1 + ZoneEditorLegend.ItemFast, _fly.Name(FlyKeys.Fast));
+        }
+
+        private bool _rowWords;
+        private string _flyF, _flyL, _flyB, _flyR;
+
+        // The zone switch, idea D (mock zD): the zone before and after, grey, beside the
+        // title, the row sliding sideways to the pick; the picked name underlined in yellow;
+        // one mark per zone under the title - the pick yellow and taller, the start green,
+        // the end red, the rest white, each with a 1 px black edge.
+        private void SwitchRow(int cps, float now)
+        {
+            int count = ZoneSwitch.Count(cps);
+            SyncZoneNames(cps, count);
+            float s = ModeHud.S, band = ModeHud.TitleBandH;
+            int pick = ZoneSwitch.Row(_target);
+            int before = ZoneSwitch.Neighbour(pick, count, -1), after = ZoneSwitch.Neighbour(pick, count, 1);
+            float gap = Mathf.Round(56f * s), inner = Mathf.Round(16f * s);
+            float pickW = _titleW + (_spot.W > 0f ? inner + _spot.W : 0f);
+            float slide = ZoneSwitch.SlideAt(_switchStep, 0f, now - _switchStart) * (gap + _zoneW[_switchStep > 0 ? after : before]);
+            float x = Mathf.Round((Screen.width - pickW) * 0.5f + slide);
+
+            // the neighbours only where they stay on screen and clear of the tool title (I-0219)
+            float room = ModeHud.TitleRoom, edge = Mathf.Round((Screen.width - room) * 0.5f);
+            if (x - gap - _zoneW[before] >= edge)
+                ModeHud.Outlined(new Rect(x - gap - _zoneW[before], 0f, _zoneW[before] + 4f, band), _zoneNames[before], ModeHud.Word, ModeHud.Grey);
+            if (x + pickW + gap + _zoneW[after] <= Screen.width - edge)
+                ModeHud.Outlined(new Rect(x + pickW + gap, 0f, _zoneW[after] + 4f, band), _zoneNames[after], ModeHud.Word, ModeHud.Grey);
+            ModeHud.Outlined(new Rect(x, 0f, _titleW + 4f, band), _title, ModeHud.Title);
+            if (_spot.W > 0f) ModeHud.Outlined(new Rect(x + _titleW + inner, 0f, _spot.W + 4f, band), _spot.Shown, ModeHud.TitleDetail);
+            float uy = Mathf.Round(band * 0.5f + 14f * s);
+            ModeHud.EdgedBar(new Rect(x, uy, _titleW, Mathf.Max(2f, Mathf.Round(2f * s))), ModeHud.Yellow);
+
+            float mw = Mathf.Round(18f * s), mh = Mathf.Max(2f, Mathf.Round(3f * s)), mg = Mathf.Round(6f * s);
+            float mx = Mathf.Round((Screen.width - ZoneSwitch.MarksWidth(count, mw, mg)) * 0.5f), my = band;
+            for (int i = 0; i < count; i++)
+            {
+                int k = ZoneSwitch.Mark(i, pick, count);
+                Color c = k == ZoneSwitch.Picked ? ModeHud.Yellow : k == ZoneSwitch.Start ? ModeHud.Green : k == ZoneSwitch.End ? ModeHud.Red : Color.white;
+                float h = k == ZoneSwitch.Picked ? Mathf.Round(7f * s) : mh;
+                float y = k == ZoneSwitch.Picked ? my - Mathf.Round(2f * s) : my;
+                ModeHud.EdgedBar(new Rect(mx + i * (mw + mg), y, mw, h), c);
+            }
+        }
+
+        /// Every row's name in capitals and its width: rebuilt when the checkpoint count or the
+        /// screen height changes, never per frame.
+        private void SyncZoneNames(int cps, int count)
+        {
+            if (cps == _zoneNamesFor && _zoneNamesH == Screen.height) return;
+            _zoneNamesFor = cps;
+            _zoneNamesH = Screen.height;
+            _zoneNames = new GUIContent[count];
+            _zoneW = new float[count];
+            for (int r = 0; r < count; r++)
+            {
+                _zoneNames[r] = new GUIContent(ZoneEditorLegend.Title(r - 1, cps));
+                _zoneW[r] = ModeHud.Width(ModeHud.Word, _zoneNames[r]);
+            }
         }
     }
 

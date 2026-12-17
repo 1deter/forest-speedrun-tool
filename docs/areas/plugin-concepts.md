@@ -38,6 +38,17 @@ concept before changing its feature. Where the code lives:
   time (`Data/RunTiming`). Run mode is never switched by hand either: the
   run file alone starts official runs from a new game (F7 / START RUN); a
   category with no new game cannot be started.
+- **The practice file's features are ticks** (author, 2026-12-16, T-0786): Spots
+  always, then Timing, Views, 100%, Paint, Game and Online, picked in a first-open box
+  (all off, for an install from before the ticks too - author, 2026-12-17; A takes
+  everything) and later on
+  Settings > GENERAL. The box is modal (shade, no page, dead tabs, no BACK; Enter and A
+  only while it shows). A feature off has no tab, page, keys or HUD piece and does
+  nothing: Timing = the timer / splits HUD and keys, timed spots time nothing, the
+  editor's timed rows, the Runs tab; Views = colliders, run lines, replays (the Runs
+  tab's replay section, replay keys, HUD and bar); ticked back on, its
+  settings are as left. The run file has no such ticks and hides nothing. No Map tab
+  in 1.0 (author: dropped in the UI pass; `MapModule` stays, tab and key not offered).
 - **A restart holds the clock and the player until the first input**
   (author, 2026-11-28, T-0497; `Data/RestartHold`, `PracticeRunModule.RestartHold.cs`).
   After a restart from a checkpoint, or to the start of a segment that
@@ -89,18 +100,37 @@ concept before changing its feature. Where the code lives:
   splits, segment bounds and eventually autosplits are all "a trigger fired".
   Item triggers can be **relative** (`+3` = three more than at the start).
   A new start / end / checkpoint is a 3 m **box** facing the player's look;
-  the editor's zone / box / poly buttons change only the shape of a zone
-  (place and facing stay, **Here** moves it) - a trigger that was item /
-  event / manual takes the player's place (author, 2026-11-28, T-0486).
+  the editor makes boxes only - sphere (`zone`) and polygon (`poly`) zones
+  are read only: an existing one keeps working, drawing and its own button
+  and fields, nothing makes a new one (author, 2026-12-16, T-0782); a shape
+  button changes only the shape of a zone (place and facing stay, **Here**
+  moves it) - a trigger that was item / event / manual takes the player's
+  place (author, 2026-11-28, T-0486). Which zones are drawn (ALL / NEXT
+  ONLY - during a run the trigger that fires next - / OFF) is a row on
+  Views > WORLD (T-0782).
   **The zone editor** (T-0492, `Modules/ZoneEditorModule`, geometry in
-  `Data/ZoneBuilder`, tested; its bottom-right key legend in `Data/ZoneEditorLegend`, T-0521): *Edit zones in the world* on a timed
+  `Data/ZoneBuilder`, tested; its words in `Data/ZoneEditorLegend`, T-0521): *Edit zones in the world* on a timed
   segment flies the view free (the body held), and a box is three clicks
   on what the crosshair hits - two ground corners, then the height on the
   upright plane through the footprint facing the camera. G cycles the grid
-  (off, 0.5, 1, 2, 4 m; x / z only - the ground keeps its height), R /
-  Shift+R turn it 15 degrees and the box takes the grid's turn; Tab picks
-  start / a checkpoint / a new checkpoint / end; Backspace takes back a
-  click, Delete removes a checkpoint, Enter or Esc leaves. Each placed
+  (off, 0.5, 1, 2, 4 m; x / z only - the ground keeps its height), the
+  mouse wheel turns it 15 degrees a step and the box takes the grid's turn
+  (R / Shift+R turn it too, T-0523); Tab / Shift+Tab pick start / a
+  checkpoint / a new checkpoint / end - for about a second the zone before
+  and after show grey beside the title, sliding sideways, with one mark per
+  zone under it (the pick yellow, the start green, the end red; idea D,
+  T-0783) - and the view jumps
+  to a drawn zone, facing it from outside: back along the view's heading,
+  30 degrees up, 2.5 times the zone's reach (at least 5 m clear) (T-0778,
+  `Data/ZoneSwitch`, tested); right click takes back a
+  click, Backspace removes a checkpoint, Enter or Esc leaves. Those are the
+  defaults (T-0783; a runner's stored binds keep loading): every key but
+  Esc, Enter and the wheel is a bind under Settings > KEYS ZONE EDITOR (the
+  view's under FLY; the editor owns its keys while open). On screen as every
+  in-world mode (T-0783, mock `docs/mocks/T-0712-modes.html` z0 / z2 / zD /
+  zn): the zone and its spot at the top centre, a dot at the crosshair with
+  what the next click does (FIRST CORNER / OPPOSITE CORNER / HEIGHT), the
+  key row at the bottom; a refused click is a notice. Each placed
   zone is an edit like the tab's (autosaved, the armed run re-arms).
   Practice only, refused in run mode.
   `event` triggers fire from `Game/GameEvents`; the segment editor steps
@@ -149,7 +179,8 @@ concept before changing its feature. Where the code lives:
   event has its mark. The site serves them as
   `/api/attempts/<id>/marks.txt`.
 - **Deaths** (Settings > DEATHS *On death*, T-0759; no category sets or forbids it, `[Deaths] OnDeath`, decided in
-  `DeathPlan.Decide`): **the game's own death by default** (T-0316, author
+  `DeathPlan.Decide`; the answer reads DEFAULT - DEFAULT / RESTART in the run
+  file, a list of four in the practice file, T-0774): **the game's own death by default** (T-0316, author
   2026-10-15: the default is what the vanilla game does, runners opt in;
   the old *Automatic* rules - restart a spot with a start state, revive
   with practice mode on, else reload - are gone, and a stored `Automatic`
@@ -323,7 +354,8 @@ concept before changing its feature. Where the code lives:
   removes dots within 30 cm (or the size) of the crosshair and cuts the
   join after them; undo (X) takes the last stroke. The selected spot's
   paint is drawn and saved (its own file, rewritten after each stroke /
-  erase / undo / clear, removed when empty); with no spot selected the
+  erase / undo / clear - CLEAR on Settings > PAINT's MARKS row asks
+  first, T-0781 - removed when empty); with no spot selected the
   paint is the session's. Nothing is drawn or painted outside practice
   mode, in run mode, or while a window / game menu has the mouse. Capped
   at 30 000 dots (a notice says so).
@@ -338,8 +370,8 @@ concept before changing its feature. Where the code lives:
   0 in single player), slides the pause list out and opens the menu; BACK,
   Esc or F2 close it and unpause (`PauseBack.PausedByUs`). From the pause
   menu's OVERLAY entry they go back to the list instead. F2 at the
-  title screen opens it, Esc closes it. An open dropdown list takes the
-  first Esc, then a focused text box. EDIT HUD leaves for the HUD editor
+  title screen opens it, Esc closes it. An open list (it opens in place
+  under its row, T-0774) takes the first Esc and keeps its pick, then a focused text box. EDIT HUD leaves for the HUD editor
   (the old window look) over the still-paused game and comes back. The
   overlay holds the player and blocks game input while open, always, in
   every mode; the game's own menus (title screen, pause menu) read no
@@ -363,13 +395,51 @@ concept before changing its feature. Where the code lives:
   black cover and **on the whole title screen** - `Game/GameLoading.Now`
   is true on the title and from launch to the first load
   (`Scene.FinishGameLoad` is false there), and the author wants the title
-  clean. `Plugin.OnGUI` sets `ModuleHost.WorldHidden` (`Data/HudGate`,
-  tested) and skips `DrawHud` and `DrawScreens` (info lines, timer, splits,
-  results, input overlay, practice labels, the paint crosshair) and the
-  run code box; the F2 window, notices, the LiveLink banner and the zone
-  editor still draw. Timing is untouched. While the HUD editor is open
-  the HUD draws wherever the runner is (EDIT HUD opens from the title's
-  menu too, and it edits what it shows).
+  clean. `Plugin.OnGUI` tells `ModuleHost` the screen (`HudGate.ScreenOf`:
+  play, load, title - `Game/PlayerRef.AtTitleScreen` - or cover), whether
+  an attempt is open (`HudGate.InAttempt`) and whether the HUD editor is open (`SetHudGate`), and
+  each piece asks `Shows(HudPiece)` (`Data/HudGate`, tested): **while an
+  attempt is open a loading screen keeps the HUD's title line, the run code box and the
+  timer** (a video needs the code and the clock on every frame, the title
+  names the tool) and **the title screen the code and the timer** (no
+  title line there); between attempts and outside a run nothing, as before
+  (leaving for the title screen ends the attempt, so in practice the title
+  shows none of it); the cover hides
+  everything. The rest hides: `DrawHud`'s column and placed values, and
+  every `DrawScreen` piece but the timer's (`OverlayModule.ScreenPiece`:
+  results, input overlay, practice labels, the paint crosshair). The F2
+  window, notices, the LiveLink banner and the zone editor still draw.
+  **The in-world modes' one form** (T-0783, mock `docs/mocks/T-0712-modes.html`;
+  `Core/ModeHud`, `Core/KeyRow`, `Data/KeyRowLayout` + `Data/ModeKeyText`, tested):
+  the zone editor, a replay and freecam draw only their title at the top
+  centre on the tool title's line and the key row at the bottom (28 px at
+  1080 p): ESC DONE then the mode's keys, each a dark cap (14 px, a thin
+  light edge) naming the bound key and a white word with a 1 px black
+  outline, evenly spaced, wrapping upward on a narrow screen; no
+  background blocks (notices and the run code keep theirs). While a mode
+  is on the HUD column hides but its FOREST OVERLAY line (`OverlayModule.ModeOn`).
+  KEY HINTS on Settings > GENERAL (`Core/KeyHints`, `[Modes] KeyHints*`, on by
+  default; with the practice file) hides a mode's keys, ESC DONE and the
+  replay bar's caps included. The hide key hides the modes' pieces too
+  (the zone editor keeps its dot). Freecam: FREECAM, the fly keys, Esc
+  leaves it. Paint is no mode: the crosshair is a dot in the paint colour
+  while its key is held; PAINT FULL is a notice whose key opens Settings.
+  A replay (mock rp / ra / rc / rf / rn; `PracticeRunModule.ReplayBar`):
+  keyboard first, no bar buttons - the timeline with the checkpoints and
+  the actions as marks (repeats merged with a count, `Data/ReplayActions`),
+  the clock with the last action, SPEED centred, SPLITS / INPUTS / ACTIONS
+  (1 / 2 / 3, `Core/ReplayShow`) and the views (V) with their caps; the
+  cursor locked (the free view looks) until RIGHT CLICK frees it for the
+  bar (seek, the words, an action mark names itself, a split row in the
+  timer jumps to its stretch's start, `IRunTimerListener.SeekWatch`). The timer drops its
+  title, VS line and big clock (the comparison heads the name column, the
+  column headings always on), ACTIONS lists the actions under their split
+  (four at most); the input overlay lights the keys whose game action the
+  run held and draws only those the run pressed.
+  Timing is untouched. While the HUD editor is open the HUD draws
+  wherever the runner is (EDIT HUD opens from the title's menu too, and
+  it edits what it shows). T-0779 (author, 2026-12-16, the closing review
+  of the UI pass).
 - **The title screen keeps one line: the version** (T-0604, author
   2026-12-12; T-0709): `FOREST OVERLAY V0.24.n` beside the game's own
   `BUILD ID: n` at the bottom right, three font sizes to its left. **The

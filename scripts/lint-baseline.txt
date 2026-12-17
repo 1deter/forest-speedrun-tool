@@ -1,8 +1,6 @@
 # scripts/lint.py: UI heuristic hits accepted on purpose (rule, file, line text).
 # Written by `python scripts/lint.py --update-baseline` - new code fixes the line instead.
 alloc	src/Modules/MapModule.cs	_goStatus.text = r.Length > 0 ? r : "Moved to '" + sel.Name + "'.";
-alloc	src/Modules/PracticeModule.cs	if (mode != _zoneMode) { _zoneMode = mode; _zoneModeCfg.Value = mode.ToString(); }   // one write per click
-alloc	src/Modules/PracticeRunModule.cs	_compareCfg.Value = kind.ToString();   // one write per click
 alloc	src/Plugin.cs	Logger.LogError("OnGUI() threw, HUD disabled: " + ex);
 cfgwrite	src/Modules/PracticeModule.cs	f.Value = p3;
 findall	src/Core/UiFont.cs	Object[] all = Resources.FindObjectsOfTypeAll(typeof(Font));
@@ -28,9 +26,6 @@ findall	src/Game/WorldDump.cs	UnityEngine.Object[] all = Resources.FindObjectsOf
 findall	src/Game/WorldDump.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(zoneType);
 findall	src/Game/WorldDump.cs	UnityEngine.Object[] lods = high != null ? Resources.FindObjectsOfTypeAll(lodType) : new UnityEngine.Object[0];
 findall	src/Game/WorldDump.cs	foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(type))
-label20	src/Modules/DebugViewModule.cs	WinPx.Label(new Rect(12, y, w - 24, 20), _hiddenLabel);
-label20	src/Modules/DebugViewModule.cs	WinPx.Label(new Rect(12, y, w - 24, 20), _radiusLabel);
-label20	src/Modules/DebugViewModule.cs	WinPx.Label(new Rect(74, y, w - 86, 20), _largestLabels[i]);
 label20	src/Modules/MapModule.cs	WinPx.Label(new Rect(x + 14f, y - 2f, tw, 20f), _legend[i]);
 label20	src/Modules/MapModule.cs	WinPx.Label(new Rect(x + 20f, y + r * 18f - 2f, labelW, 20f), _key[i]);
 label20	src/Modules/PracticeModule.cs	WinPx.Label(new Rect(0, y, 74, 20), label);
@@ -39,7 +34,6 @@ label20	src/Modules/PracticeModule.cs	WinPx.Label(new Rect(x0, y, 110f, 20), Deg
 label20	src/Modules/PracticeModule.cs	WinPx.Label(new Rect(x0, y, 110f, 20), MetresLabel(slot, 1, "radius", t.Radius));
 label20	src/Modules/PracticeModule.cs	WinPx.Label(new Rect(x0, y, 110f, 20), MetresLabel(slot, field, label, value * 2f));
 label20	src/Modules/PracticeModule.cs	WinPx.Label(new Rect(x0, y, 34f, 20), PointName(i));
-label20	src/Modules/PracticeModule.cs	WinPx.Label(new Rect(x0, y, w - x0 - 6f, 20), ItemLabel(slot, t.ItemId));
 label20	src/Modules/PracticeRunModule.Lines.cs	WinPx.Label(new Rect(130f + sliderW, y, 60, 20), _replayOpacityText);
 label20	src/Modules/PracticeRunModule.Lines.cs	WinPx.Label(new Rect(x + 130f + sliderW, y, 60, 20), _lineAheadText);
 label20	src/Modules/PracticeRunModule.Lines.cs	WinPx.Label(new Rect(x + 130f + sliderW, y, 60, 20), _lineOpacityText);

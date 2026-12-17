@@ -185,7 +185,7 @@ namespace ForestOverlay.Data
         /// (revision 5: "All 214 runs on the website").
         public static string LinkText(string view, int runners)
         {
-            if (view == CategoryBoard.Mine) return "All your runs on the website";
+            if (view == CategoryBoard.Mine) return "All these runs on the website";
             return runners == 1 ? "The run on the website" : "All " + runners.ToString(CultureInfo.InvariantCulture) + " runs on the website";
         }
 
@@ -246,24 +246,24 @@ namespace ForestOverlay.Data
 
         // --- Compare to ---
 
-        /// The comparison as a runner reads it under the box: "my best",
-        /// "my last", ... or the board runner's name.
+        /// The comparison as a runner reads it under the box: "best",
+        /// "last", ... or the board runner's name (no my: T-0773).
         public static string CompareName(Reference kind, string boardName)
         {
             switch (kind)
             {
-                case Reference.Last: return "my last";
-                case Reference.Average: return "my average";
-                case Reference.BestSegments: return "my best segments";
+                case Reference.Last: return "last";
+                case Reference.Average: return "average";
+                case Reference.BestSegments: return "best segments";
                 case Reference.Board: return string.IsNullOrEmpty(boardName) ? "a board run" : boardName;
-                default: return "my best";
+                default: return "best";
             }
         }
 
-        /// The short form for a column head ("VS MY BEST", "VS MY SEGS").
+        /// The short form for a column head ("VS BEST", "VS SEGS").
         public static string CompareHead(Reference kind, string boardName)
         {
-            string n = kind == Reference.BestSegments ? "my segs" : kind == Reference.Average ? "my avg" : CompareName(kind, boardName);
+            string n = kind == Reference.BestSegments ? "segs" : kind == Reference.Average ? "avg" : CompareName(kind, boardName);
             return "VS " + n.ToUpperInvariant();
         }
 

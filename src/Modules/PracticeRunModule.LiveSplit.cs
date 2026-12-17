@@ -410,21 +410,6 @@ namespace ForestOverlay.Modules
 
         // --- the Runs tab ----------------------------------------------------
 
-        /// The section's open list, drawn last over the page (T-0512).
-        private void DrawLiveSplitMenus(float top, float bottom)
-        {
-            int p = _lssPickDd.DrawMenu(top, bottom);
-            if (p >= 0) PickLss(p);
-            p = _lssFileDd.DrawMenu(top, bottom);
-            // NONE unlinks even a file that left the folder (its index is -1 too)
-            if (p >= 0 && (p - 1 != LssFileIndex() || (p == 0 && _lssLink != null))) SetLssFile(p - 1);
-            for (int r = 0; r < _lssRowDds.Count; r++)
-            {
-                p = _lssRowDds[r].DrawMenu(top, bottom);
-                if (p >= 0) SetLssRow(r, p - 1);
-            }
-        }
-
         /// Under "another runner"; returns the new y.
         private float DrawLiveSplitSection(float y, float w)
         {
@@ -437,9 +422,12 @@ namespace ForestOverlay.Modules
                 _lssPickDd.Configure(false);
                 _lssPickDd.SetItems(_lssPickItems);
                 _lssPickDd.MaxWidth = Mathf.Max(60f, w - 134f - 120f);
-                _lssPickDd.Draw(134, y - 2f, _lssPick < _lssPickItems.Length ? _lssPick : -1, "");
+                // the list opens in place under its row (T-0774)
+                int p = _lssPickDd.Draw(new Rect(134, y - 2f, Mathf.Max(60f, w - 134f - 116f), 24f), _lssPick < _lssPickItems.Length ? _lssPick : -1, "");
+                if (p >= 0) PickLss(p);
+                y += _lssPickDd.ListHeight;
             }
-            if (WinPx.Button(new Rect(w - 110, y, 110, 20), _lssOpen ? "LiveSplit file  ^" : "LiveSplit file  v"))
+            if (WinPx.Button(new Rect(w - 110, y - _lssPickDd.ListHeight, 110, 20), _lssOpen ? "LiveSplit file  ^" : "LiveSplit file  v"))
             {
                 _lssOpen = !_lssOpen;
                 if (_lssOpen) ScanLssFiles();
@@ -457,13 +445,19 @@ namespace ForestOverlay.Modules
             y += 24f;
             y += UiText.DrawDim(x, y, cw, _lssDirText) + 4f;
 
+            Color was = GUI.color;
+            Color lt = _lssFileDd.LabelTint(was);
+            GUI.color = new Color(lt.r, lt.g, lt.b, was.a);
             WinPx.Label(new Rect(x, y, 40, 20), "File");
+            GUI.color = was;
             _lssFileDd.Configure(false);
             _lssFileDd.SetItems(_lssFileItems);
             _lssFileDd.MaxWidth = cw - 44f;
             int fileAt = LssFileIndex();
             // a linked file that is not in the folder any more shows by its name
-            _lssFileDd.Draw(x + 44, y - 2f, fileAt + 1 > 0 ? fileAt + 1 : (_lssLink == null ? 0 : -1), _lssFileText.text);
+            int fp = _lssFileDd.Draw(new Rect(x, y - 2f, cw, 24f), fileAt + 1 > 0 ? fileAt + 1 : (_lssLink == null ? 0 : -1), _lssFileText.text);
+            // NONE unlinks even a file that left the folder (its index is -1 too)
+            if (fp >= 0 && (fp - 1 != LssFileIndex() || (fp == 0 && _lssLink != null))) SetLssFile(fp - 1);
             y += _lssFileDd.Height + 2f;
 
             if (_lssRun != null && _lssLink != null)
@@ -488,8 +482,10 @@ namespace ForestOverlay.Modules
                     Dropdown dd = _lssRowDds[r];
                     dd.SetItems(_lssSplitItems);
                     dd.MaxWidth = Mathf.Max(60f, cw - nameW - 8f);
-                    dd.Draw(ddX, y - 2f, _lssComp.Match.Map[r] + 1, "");
-                    y += Mathf.Max(dd.Height + 2f, UiText.Draw(x, y, nameW, _lssRowText[r]));
+                    float th = UiText.Draw(x, y, nameW, _lssRowText[r]);
+                    int rp = dd.Draw(new Rect(ddX, y - 2f, x + cw - ddX, 24f), _lssComp.Match.Map[r] + 1, "");
+                    if (rp >= 0) SetLssRow(r, rp - 1);
+                    y += Mathf.Max(dd.Height + 2f, th + dd.ListHeight);
                 }
             }
             return y + 4f;

@@ -31,7 +31,7 @@ slower **energy** bar; every soda and mix raises both.
      (`_nextAddItem = Time.time + 0.065f`), and none are taken from the bag
      (`AddIngredient`: `!Cheats.Creative` skips the removal). A structure
      needing N items takes about N x 0.065 s of holding [code].
-   - ForestOverlay's *Fast building* (Inventory tab, a practice-only mod)
+   - ForestOverlay's *Fast building* (Settings > GAME, in the practice file)
      gives the Creative hold in any mode; the items still come out of the
      bag.
 3. The structure becomes solid **when it is built** - and if that happens

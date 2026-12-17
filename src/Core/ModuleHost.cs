@@ -64,9 +64,30 @@ namespace ForestOverlay.Core
 
         /// The game's world is not on screen (a load, the new-game start's
         /// black cover, the title screen; Data/HudGate): Plugin.OnGUI sets it
-        /// each pass and draws no HUD piece (T-0604); a DrawScreenAlways HUD
-        /// piece (the run code box) reads it.
+        /// each pass and draws none of the HUD's ordinary pieces (T-0604).
         public bool WorldHidden;
+
+        // What Shows answers from, set with WorldHidden each OnGUI pass.
+        private HudScreen _screen = HudScreen.Play;
+        private bool _inAttempt, _editingHud;
+
+        /// Plugin.OnGUI, each pass: the screen under the overlay, an attempt open,
+        /// the HUD editor open.
+        public void SetHudGate(HudScreen screen, bool inAttempt, bool editingHud)
+        {
+            _screen = screen;
+            _inAttempt = inAttempt;
+            _editingHud = editingHud;
+            WorldHidden = HudGate.WorldHidden(screen, editingHud);
+        }
+
+        /// Whether a HUD piece draws now (Data/HudGate.Shows, T-0779): with an
+        /// attempt open a loading screen keeps the title, the run code and the
+        /// timer; the title screen the code and the timer.
+        public bool Shows(HudPiece piece)
+        {
+            return HudGate.Shows(_screen, _inAttempt, _editingHud, piece);
+        }
 
         /// Master switch: hides EVERYTHING this plugin draws, including
         /// windows and overlays. "Hide HUD" meaning "hide one box" was
@@ -94,6 +115,9 @@ namespace ForestOverlay.Core
             _perf = new PerfMonitor(ctx.Log);
             _perf.Breakdown = this;
             _hotkeys = new HotkeyMap(ctx.Config);
+            _hotkeys.FeatureShown = FeatureShown;
+            if (ctx.Features != null) ctx.Features.TurnedOff = FeatureTurnedOff;
+            _hotkeys.Log = ctx.Log;
             _hud.Settings = new HudSettings(ctx.Config);
             _hud.Settings.Log = ctx.Log;
             _hud.Widgets = new HudWidgets(ctx.Config, _hud.Settings, ctx.ConfigDirectory, ctx.Log);
@@ -178,15 +202,38 @@ namespace ForestOverlay.Core
         /// module is disabled. Callers must not modify it.
         public List<OverlayModule> Tabs()
         {
-            if (_tabs != null && _tabsBuiltFailed == _failed.Count) return _tabs;
+            int fv = _ctx.Features != null ? _ctx.Features.Set.Version : 0;
+            if (_tabs != null && _tabsBuiltFailed == _failed.Count && _tabsFeatures == fv) return _tabs;
 
             _tabs = new List<OverlayModule>();
             for (int i = 0; i < _modules.Count; i++)
-                if (_modules[i].HasTab && IsLive(_modules[i])) _tabs.Add(_modules[i]);
+                if (_modules[i].HasTab && IsLive(_modules[i]) && OverlayFeatures.ShowsEither(_ctx.Features, _modules[i].TabFeature, _modules[i].TabAlsoFeature)) _tabs.Add(_modules[i]);
 
             _tabs.Sort(CompareTabs);
             _tabsBuiltFailed = _failed.Count;
+            _tabsFeatures = fv;
             return _tabs;
+        }
+
+        private int _tabsFeatures = -1;
+
+        /// A tick went off: each live module stops what of that feature it has running (T-0786).
+        private void FeatureTurnedOff(ForestOverlay.Data.Feature f)
+        {
+            if (!PracticePack.Loaded) return;
+            for (int i = 0; i < _modules.Count; i++)
+            {
+                OverlayModule m = _modules[i];
+                if (!IsLive(m)) continue;
+                try { m.FeatureTurnedOff(f); }
+                catch (System.Exception e) { _ctx.Log.LogError("Features: " + m.GetType().Name + " failed to stop for " + f + " off: " + e); }
+            }
+        }
+
+        /// An overlay feature shows (T-0786): always in the run file and for spots; else its tick.
+        public bool FeatureShown(ForestOverlay.Data.Feature f)
+        {
+            return OverlayFeatures.Shows(_ctx.Features, f);
         }
 
         private List<OverlayModule> _tabs;
@@ -222,7 +269,9 @@ namespace ForestOverlay.Core
                 try
                 {
                     m.Initialise(_ctx);
+                    _hotkeys.Registering = m.Feature;
                     m.RegisterHotkeys(_hotkeys);
+                    _hotkeys.Registering = ForestOverlay.Data.Feature.None;
                     _ctx.Log.LogInfo("  module ready: " + m.Id);
                 }
                 catch (Exception ex)
@@ -440,7 +489,7 @@ namespace ForestOverlay.Core
             // keyboardControl counts only with the window open: a stale id with it closed is no box (T-0576);
             // a box outside the window says it is typing itself (HotkeyMap.HoldTyping).
             bool windowOpen = AnyPanelOpen();
-            _hotkeys.Dispatch(windowOpen, windowOpen && (GUIUtility.keyboardControl != 0 || Dropdown.AnyOpen));
+            _hotkeys.Dispatch(windowOpen, windowOpen && (GUIUtility.keyboardControl != 0 || Dropdown.AnyOpen || MenuRows.TypingNow));   // a boxless value typing (T-0773)
 
             double tickTotal = 0.0;
             bool reports = MeasurePlan.Reports(_measure);
@@ -594,6 +643,14 @@ namespace ForestOverlay.Core
                 if (_modules[i].PanelOpen) TogglePanel(_modules[i]);
         }
 
+        /// An in-world mode is on (OverlayModule.ModeOn, T-0783).
+        public bool AnyModeOn()
+        {
+            for (int i = 0; i < _modules.Count; i++)
+                if (IsLive(_modules[i]) && _modules[i].ModeOn) return true;
+            return false;
+        }
+
         public bool AnyPanelOpen()
         {
             for (int i = 0; i < _modules.Count; i++)
@@ -632,15 +689,15 @@ namespace ForestOverlay.Core
             _hud.Begin();
             // The title, first in the column as in the pre-overhaul box (T-0018).
             _hud.Source = HudLines.PluginModule;
-            // With the practice file the title is its label: shown whatever the switch (T-0739).
+            // A fixed element in both files (T-0782): no tick hides it; with the practice file it is its label (T-0739).
             if (PracticePack.Loaded) _hud.PairAlways(HudLines.TitleLabel, TitlePractice);
-            else _hud.Pair(HudLines.TitleLabel, _hud.Compact ? TitleCompact : TitleFull);
+            else _hud.PairAlways(HudLines.TitleLabel, _hud.Compact ? TitleCompact : TitleFull);
             bool measure = MeasurePlan.PerModule(_measure, ForestOverlay.Game.AllocSeam.Counting);
             if (!measure) StallWatch.At(StallWatch.Hook.Hud, -1);   // hook-level only
             for (int i = 0; i < _modules.Count; i++)
             {
                 OverlayModule m = _modules[i];
-                if (!IsLive(m)) continue;
+                if (!IsLive(m) || !FeatureShown(m.Feature)) continue;
                 _hud.Source = m.Id;
                 long heap0 = measure ? Heap() : -1;
                 if (measure) StallWatch.At(StallWatch.Hook.Hud, i);
@@ -674,7 +731,7 @@ namespace ForestOverlay.Core
             for (int i = 0; i < _modules.Count; i++)
             {
                 OverlayModule m = _modules[i];
-                if (!IsLive(m) || !_drawsScreen[i]) continue;
+                if (!IsLive(m) || !_drawsScreen[i] || !FeatureShown(m.Feature) || !Shows(m.ScreenPiece)) continue;
                 long heap0 = measure ? Heap() : -1;
                 if (measure) StallWatch.At(StallWatch.Hook.DrawScreen, i);
                 try { m.DrawScreen(); }
@@ -707,7 +764,7 @@ namespace ForestOverlay.Core
             for (int i = 0; i < _modules.Count; i++)
             {
                 OverlayModule m = _modules[i];
-                if (!IsLive(m) || !_drawsAlways[i]) continue;
+                if (!IsLive(m) || !_drawsAlways[i] || !FeatureShown(m.Feature)) continue;
                 long heap0 = measure ? Heap() : -1;
                 if (measure) StallWatch.At(StallWatch.Hook.DrawScreenAlways, i);
                 try { m.DrawScreenAlways(); }

@@ -15,27 +15,36 @@ namespace ForestOverlay.Data
     /// input to a game action) in the mock's look until T-0589 ships key-to-key remaps.
     public static class SettingsPages
     {
-        public const int Keys = 0, Controls = 1, General = 2, Performance = 3, Loads = 4, Paint = 5, Deaths = 6;
+        public const int Keys = 0, Controls = 1, General = 2, Performance = 3, Loads = 4, Paint = 5, Deaths = 6, Game = 7;
 
-        public static readonly string[] Titles = { "KEYS", "KEY REMAPS", "GENERAL", "PERFORMANCE", "LOADS", "PAINT", "DEATHS" };
-        /// The page row's order (T-0759, ui-pass 5.3): KEYS, KEY REMAPS, DEATHS, the practice pages, GENERAL.
-        public static readonly int[] Order = { Keys, Controls, Deaths, Performance, Loads, Paint, General };
+        public static readonly string[] Titles = { "KEYS", "KEY REMAPS", "GENERAL", "PERFORMANCE", "LOADS", "PAINT", "DEATHS", "GAME" };
+        /// The page row's order (T-0759, ui-pass 5.3): KEYS, KEY REMAPS, DEATHS, the practice pages
+        /// (GAME and PAINT first, as the mock T-0712-practice-settings, T-0781), GENERAL.
+        public static readonly int[] Order = { Keys, Controls, Deaths, Game, Paint, Performance, Loads, General };
     }
 
     /// Settings > KEYS: the runner's keys in groups, two columns.
     public static class KeyPage
     {
-        public const int None = -1, Runs = 0, Timer = 1, Overlay = 2, Tabs = 3, PracticeRuns = 4, Paint = 5, Other = 6;
+        public const int None = -1, Runs = 0, Timer = 1, Overlay = 2, Tabs = 3, PracticeRuns = 4, Paint = 5, Other = 6,
+                         ZoneEditor = 7, Replay = 8, Fly = 9;
 
-        public static readonly string[] Headings = { "RUNS", "TIMER", "OVERLAY", "OVERLAY TABS", "PRACTICE AND RUNS", "PAINT", "OTHER" };
+        public static readonly string[] Headings =
+        {
+            "RUNS", "TIMER", "OVERLAY", "OVERLAY TABS", "PRACTICE AND RUNS", "PAINT", "OTHER",
+            "ZONE EDITOR", "REPLAY", "FLY",
+        };
 
         /// Top to bottom: the left column, then the right.
         public static readonly int[] LeftRunFile = { Runs, Timer };
         public static readonly int[] RightRunFile = { Overlay, Tabs, Other };
         /// With the practice file the practice and run keys are one group
-        /// (the author's direction: runs merge into practice).
-        public static readonly int[] LeftPractice = { PracticeRuns, Paint };
-        public static readonly int[] RightPractice = { Timer, Overlay, Tabs, Other };
+        /// (the author's direction: runs merge into practice); the modes' keys
+        /// (T-0776: PAINT, ZONE EDITOR, REPLAY, FLY) take the right column
+        /// (mock T-0712-settings screen PRACTICE FILE: SCROLLED). HOLD TO
+        /// RESTART OR ABORT sits right under PRACTICE AND RUNS.
+        public static readonly int[] LeftPractice = { PracticeRuns, Timer, Overlay, Tabs, Other };
+        public static readonly int[] RightPractice = { Paint, ZoneEditor, Replay, Fly };
 
         /// The group of a key by its hotkey id; None for the developer keys
         /// (the Developer tab's) and a key drawn beside its switch.
@@ -43,6 +52,12 @@ namespace ForestOverlay.Data
         {
             if (string.IsNullOrEmpty(id)) return Other;
             if (KeyGroups.IsDeveloper(id) || KeyGroups.BesideSwitch(id)) return None;
+            switch (KeyModes.Of(id))
+            {
+                case KeyModes.Zone: return ZoneEditor;
+                case KeyModes.Replay: return Replay;
+                case KeyModes.Fly: return Fly;
+            }
             if (id.StartsWith("paint.", StringComparison.Ordinal)) return practice ? Paint : Other;
             if (id.StartsWith("timer.", StringComparison.Ordinal) || id == "run.showTimer") return Timer;
             if (id.StartsWith("run.", StringComparison.Ordinal) || id.StartsWith("practice.", StringComparison.Ordinal)
@@ -53,6 +68,18 @@ namespace ForestOverlay.Data
             return Other;
         }
 
+        /// A key cut from the 1.0 UI with its feature (author, 2026-12-16, T-0782 keep or cut): free
+        /// recordings' Record / done. No key by default; its row shows only while a key is bound
+        /// (a runner who bound it sees it and can clear it).
+        public static bool IsCut(string id) { return string.Equals(id, "rec.toggle", StringComparison.Ordinal); }
+
+        /// The row's group with the key's bind known: a cut key with no key has no row.
+        public static int Of(string id, bool practice, bool bound)
+        {
+            if (!bound && IsCut(id)) return None;
+            return Of(id, practice);
+        }
+
         private static readonly string[] LabelIds =
         {
             "run.startNewGame", "run.abort", "run.manualSplit", "run.cycleComparison", "run.closeResults",
@@ -61,6 +88,10 @@ namespace ForestOverlay.Data
             "practice.goToSpot", "practice.saveSpot", "rec.toggle", "debug.freecam",
             "paint.paint", "paint.erase", "paint.undo",
             "panel.main", "ui.toggleAll", "ui.toggleInfo", "panel.search",
+            "zone.place", "zone.undo", "zone.turnLeft", "zone.turnRight", "zone.next", "zone.prev", "zone.grid", "zone.remove", "zone.done",
+            "replay.pause", "replay.back", "replay.forward", "replay.back5", "replay.forward5", "replay.frameBack", "replay.frameForward",
+            "replay.slower", "replay.faster", "replay.view", "replay.splits", "replay.inputs", "replay.actions", "replay.cursor", "replay.restart",
+            "fly.forward", "fly.back", "fly.left", "fly.right", "fly.down", "fly.up", "fly.fast", "fly.slow",
         };
         private static readonly string[] LabelTexts =
         {
@@ -70,6 +101,10 @@ namespace ForestOverlay.Data
             "Restart", "Save spot here", "Record / done", "Freecam",
             "Paint", "Erase", "Undo",
             "Open Forest Overlay", "Hide / show the HUD", "Hide / show the values", "Search",
+            "Place", "Undo click", "Turn grid left", "Turn grid right", "Next zone", "Previous zone", "Grid size", "Remove zone", "Done",
+            "Pause", "Back 1 s", "Forward 1 s", "Back 5 s", "Forward 5 s", "Back a frame", "Forward a frame",
+            "Slower", "Faster", "Next view", "Splits", "Inputs", "Actions", "Cursor", "From the start",
+            "Forward", "Back", "Left", "Right", "Down", "Up", "Fast", "Slow",
         };
 
         /// The row's words: short, a key's description otherwise; an
@@ -164,10 +199,43 @@ namespace ForestOverlay.Data
         public static bool NeedsMerge(bool runs, bool attempts) { return runs != attempts; }
     }
 
+    /// Settings > GAME's typed numbers (T-0781): the logs the inventory holds and an item's
+    /// cap. A number out of its range is not kept (it shows red while typed).
+    public static class GameNumbers
+    {
+        public const int LogsMin = 1, LogsMax = 99;
+
+        /// A whole number from `min` to `max`, no sign, no unit; false otherwise.
+        public static bool TryParse(string text, int min, int max, out int value)
+        {
+            value = 0;
+            if (text == null) return false;
+            string t = text.Trim();
+            if (t.Length == 0 || t.Length > 6) return false;
+            int v = 0;
+            for (int i = 0; i < t.Length; i++)
+            {
+                char c = t[i];
+                if (c < '0' || c > '9') return false;
+                v = v * 10 + (c - '0');
+            }
+            if (v < min || v > max) return false;
+            value = v;
+            return true;
+        }
+
+        /// Typed text that is not (yet) a number the row keeps: red. Empty is not red (nothing typed).
+        public static bool Bad(string typed, int min, int max)
+        {
+            int v;
+            return !string.IsNullOrEmpty(typed) && !TryParse(typed, min, max, out v);
+        }
+    }
+
     /// Delete my runs: the button works once the phrase is typed.
     public static class DeletePhrase
     {
-        public const string Text = "delete my runs";
+        public const string Text = "delete runs";   // nothing says my (T-0773)
 
         public static bool Matches(string typed)
         {
@@ -179,7 +247,7 @@ namespace ForestOverlay.Data
     /// the On death answer per file and which rows apply to it.
     public static class DeathRows
     {
-        /// The run file answers GAME'S OWN / RESTART; the practice file adds the spot answers (DeathChoice order).
+        /// The run file answers DEFAULT / RESTART; the practice file adds the spot answers (DeathChoice order).
         public static int AnswerIndex(DeathChoice c, bool practice)
         {
             if (practice) return (int)c;

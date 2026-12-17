@@ -19,6 +19,9 @@ namespace ForestOverlay.Data
             public string Cap = "", Word = "";
             /// The tab the window key opens while this shows ("" = none).
             public string Go = "";
+            /// Where on that tab (T-0784): a page (-1 = the tab's own choice) and a row ("" = none) lit a moment.
+            public int GoPage = -1;
+            public string GoRow = "";
             public float Start, Until;
             public bool Pinned;
             /// Bumped at every fill: the view rebuilds its text when it moves.
@@ -103,9 +106,16 @@ namespace ForestOverlay.Data
         /// The tab of the newest notice with one, "" when none (the window key's target).
         public string GoTab(float now)
         {
+            Entry e = Going(now);
+            return e != null ? e.Go : "";
+        }
+
+        /// The newest notice with a tab, null when none: its Go, GoPage and GoRow are where the window key goes.
+        public Entry Going(float now)
+        {
             for (int i = _count - 1; i >= 0; i--)
-                if (_shown[i].Go.Length > 0 && now < _shown[i].Until) return _shown[i].Go;
-            return "";
+                if (_shown[i].Go.Length > 0 && now < _shown[i].Until) return _shown[i];
+            return null;
         }
 
         private void RemoveAt(int i)
@@ -113,7 +123,8 @@ namespace ForestOverlay.Data
             Entry e = _shown[i];
             for (int j = i; j < _count - 1; j++) _shown[j] = _shown[j + 1];
             _shown[--_count] = null;
-            e.Key = e.What = e.Why = e.Cap = e.Word = e.Go = "";
+            e.Key = e.What = e.Why = e.Cap = e.Word = e.Go = e.GoRow = "";
+            e.GoPage = -1;
             e.Sentence = e.Pinned = false;
             e.Kind = NoticeKind.Happened;
             _spare[_spareCount++] = e;

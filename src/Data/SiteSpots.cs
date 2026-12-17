@@ -160,7 +160,7 @@ namespace ForestOverlay.Data
             StringBuilder sb = new StringBuilder();
             sb.Append("# ForestOverlay website spots - written by the plugin from the spots\n");
             sb.Append("# you added from the website; any edit here is replaced on the next update.\n");
-            sb.Append("# Duplicate an entry in the Practice tab to make your own copy.\n");
+            sb.Append("# Duplicate an entry in the Practice tab to make an editable copy.\n");
             for (int i = 0; i < segments.Count; i++)
             {
                 Segment s = segments[i];

@@ -52,6 +52,11 @@ namespace ForestOverlay.Modules
             public GUIContent Label;
             public GUIContent Action;    // the game's action in small text (null: none)
             public bool Down;            // held this frame
+            // A replay (T-0783): the game's actions the key stands for (resolved once), and
+            // whether the watched run ever pressed one of them (a cell it never pressed hides).
+            public int[] Acts, Signs;
+            public int ActN = -1;
+            public bool Unused;
             public Rect Rect;            // as last drawn (virtual pixels)
             public int FitSize, NameFitSize;
         }
@@ -60,7 +65,7 @@ namespace ForestOverlay.Modules
         private static readonly string[] ColourNames = { "White", "Yellow", "Green", "Red", "Blue" };
         private static readonly Color[] Colours =
         {
-            new Color(1f, 1f, 1f, 0.92f), new Color(227f / 255f, 195f / 255f, 0f, 1f), new Color(60f / 255f, 200f / 255f, 90f / 255f, 1f),
+            new Color(1f, 1f, 1f, 0.92f), MenuRows.Yellow, new Color(60f / 255f, 200f / 255f, 90f / 255f, 1f),
             new Color(235f / 255f, 80f / 255f, 60f / 255f, 1f), new Color(90f / 255f, 160f / 255f, 1f, 1f)
         };
         private static readonly bool[] DarkText = { true, true, true, false, false };
@@ -231,6 +236,7 @@ namespace ForestOverlay.Modules
             bool live = editing || !Cursor.visible;
             if (_capturing) CaptureKey();
             TrackEditorClicks(editing);
+            if (!editing && ReplayInputs()) return;
             for (int i = 0; i < _cells.Count; i++)
             {
                 Cell c = _cells[i];
@@ -240,6 +246,43 @@ namespace ForestOverlay.Modules
                 c.Down = down;
             }
         }
+
+        // In a replay (T-0783; ui-pass *For the builders*: "the input overlay shows only the
+        // inputs the recorded run pressed, in the viewer's Edit HUD look"): each key lights when
+        // the watched run held the game action that key stands for (GameActions.ReplayHeld, set by
+        // the replay), and a key whose actions the run never pressed is not drawn. False when no
+        // replay plays its keys (then the raw keys as always).
+        private bool ReplayInputs()
+        {
+            Func<int, int, bool> held = GameActions.ReplayHeld;
+            if (held == null || Ctx.Replay == null || !Ctx.Replay.On) { _replayCells = false; return false; }
+            GameActions.Ensure(Ctx.Log);
+            if (!GameActions.Ready) { _replayCells = false; return false; }
+            Func<int, int, bool> pressed = GameActions.ReplayPressed;
+            for (int i = 0; i < _cells.Count; i++)
+            {
+                Cell c = _cells[i];
+                if (c.ActN < 0)
+                {
+                    // once per cell (its key does not change while the list does not)
+                    c.Acts = new int[InputActionTable.MaxPerKey];
+                    c.Signs = new int[InputActionTable.MaxPerKey];
+                    c.ActN = Math.Max(0, GameActions.Table.Resolve(c.Spot.Key, c.Acts, c.Signs));
+                }
+                bool down = false, used = false;
+                for (int j = 0; j < c.ActN; j++)
+                {
+                    if (held(c.Acts[j], c.Signs[j])) down = true;
+                    if (pressed == null || pressed(c.Acts[j], c.Signs[j])) used = true;
+                }
+                c.Down = down;
+                c.Unused = !used;
+            }
+            _replayCells = true;
+            return true;
+        }
+
+        private bool _replayCells;
 
         // The sliders' values land in the config after a pause, in one save.
         private void WritePending()
@@ -446,6 +489,7 @@ namespace ForestOverlay.Modules
             float x, y;
             if (_resizing != 0) { x = _resizeX; y = _resizeY; }
             else if (_dragging) { x = _dragX; y = _dragY; }
+            else if (ReplayPlace(ui, h, out x, out y)) { }
             else if (_xCfg.Value < 0f || _yCfg.Value < 0f) KeyBlock.DefaultOrigin(ui.VW, ui.VH, w, h, out x, out y);
             else { x = ui.PosX(_xCfg.Value); y = ui.PosY(_yCfg.Value); }
             // Kept ScreenMargin in from every edge, so the dashed frame (drawn
@@ -456,12 +500,29 @@ namespace ForestOverlay.Modules
             return new Rect(x, y, w, h);
         }
 
+        // In a replay with its bar up (T-0783, forest-ux I-0215; mock rp .inp: left 40, bottom 112 at
+        // 1080 p): the block sits at the bottom left, clear above the bar and its key row, whatever
+        // its saved place - which comes back when the replay ends (nothing is saved here).
+        private bool ReplayPlace(UiScale ui, float h, out float x, out float y)
+        {
+            x = y = 0f;
+            ReplayShow r = Ctx.Replay;
+            if (r == null || !r.On || r.ClearBottom <= 0f || Editing) return false;
+            float f = ui.F > 0f ? ui.F : 1f;
+            x = Mathf.Round(KeyRowLayout.Left * KeyRowLayout.Scale(Screen.height)) / f;
+            y = ui.VH - r.ClearBottom / f - h;
+            return true;
+        }
+
         public override void DrawScreen()
         {
             if (_on == null || !_on.Value) return;
             bool editing = Editing;
             if (!editing) EndGestures();
-            if (!editing && Cursor.visible) return;   // a menu's cursor hides the block
+            // A replay's INPUTS off hides it (T-0783, Core/ReplayShow); a replay's freed cursor does not.
+            bool replay = Ctx.Replay != null && Ctx.Replay.On;
+            if (!editing && replay && !Ctx.Replay.Inputs) return;
+            if (!editing && Cursor.visible && !replay) return;   // a menu's cursor hides the block
             EnsureBuilt();
             if (_cells.Count == 0) { _blockRect = new Rect(); return; }
             bool picked = editing && Host.Hud.Widgets.IsPicked(this);
@@ -499,6 +560,7 @@ namespace ForestOverlay.Modules
                 {
                     Cell c = _cells[i];
                     if (onlyDown && !c.Down) continue;   // vanish: nothing on screen while not pressed
+                    if (_replayCells && !editing && c.Unused) continue;   // a replay: only what the run pressed
                     DrawKey(c, scale, colour);
                 }
                 GUI.color = before;
@@ -669,7 +731,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent OpacityText = new GUIContent("Opacity");
         private static readonly GUIContent ColourText = new GUIContent("Pressed colour");
         private static readonly GUIContent NamesText = new GUIContent("Action names");
-        private static readonly GUIContent NamesTip = new GUIContent("The game's action in small text inside each key (Forward, Jump...), for viewers who do not know your bindings. Needs the game's actions to be readable.");
+        private static readonly GUIContent NamesTip = new GUIContent("The game's action in small text inside each key (Forward, Jump...), for viewers who do not know the bindings. Needs the game's actions to be readable.");
         private static readonly GUIContent MouseText = new GUIContent("Mouse buttons");
         private static readonly GUIContent OnlyText = new GUIContent("Only while pressed");
         private static readonly GUIContent OnlyTip = new GUIContent("A key is drawn only while it is held. This window still shows every key so you can place the block.");
@@ -708,9 +770,9 @@ namespace ForestOverlay.Modules
             // Size: 50 % to 200 % of the keys' pitch.
             float pitch = Pitch;
             int pct = Mathf.RoundToInt(pitch / KeyBlock.Pitch * 100f);
-            if (pct != _sizeShownFor) { _sizeShownFor = pct; _sizeShown.text = pct + "%"; }
+            if (pct != _sizeShownFor) { _sizeShownFor = pct; _sizeShown.text = pct.ToString(); }   // the number, no unit (T-0773)
             float sv = Mathf.Clamp01((pitch / KeyBlock.Pitch - 0.5f) / 1.5f);
-            float nsv = EditRows.Slider(ref y, w, SizeText, sv, _sizeShown);
+            float nsv = EditRows.Slider(ref y, w, SizeText, sv, _sizeShown, 50f, 200f);
             if (Mathf.Abs(nsv - sv) > 0.004f)
             {
                 _pitchNow = KeyBlock.ClampPitch(Mathf.Round(KeyBlock.Pitch * (0.5f + nsv * 1.5f)));
@@ -720,9 +782,9 @@ namespace ForestOverlay.Modules
             // Opacity: 10 % to 100 %.
             float op = Opacity;
             int opPct = Mathf.RoundToInt(op * 100f);
-            if (opPct != _opacityShownFor) { _opacityShownFor = opPct; _opacityShown.text = opPct + "%"; }
+            if (opPct != _opacityShownFor) { _opacityShownFor = opPct; _opacityShown.text = opPct.ToString(); }
             float ov = Mathf.Clamp01((op - MinOpacity) / (1f - MinOpacity));
-            float nov = EditRows.Slider(ref y, w, OpacityText, ov, _opacityShown);
+            float nov = EditRows.Slider(ref y, w, OpacityText, ov, _opacityShown, MinOpacity * 100f, 100f);
             if (Mathf.Abs(nov - ov) > 0.004f)
             {
                 _opacityNow = Mathf.Round((MinOpacity + nov * (1f - MinOpacity)) * 100f) / 100f;

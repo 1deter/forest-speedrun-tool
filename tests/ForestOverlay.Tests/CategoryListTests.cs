@@ -69,7 +69,7 @@ namespace ForestOverlay.Tests
             Assert.Equal(new[] { "One.", "Two." }, CategoryList.Rules(own).ToArray());
 
             var r = CategoryList.Rules(NewGame());
-            Assert.Equal("The clock starts on your first input.", r[0]);
+            Assert.Equal("The clock starts on the first input.", r[0]);
             Assert.Contains("end panel", r[1]);
 
             RunCategory hundred = NewGame();

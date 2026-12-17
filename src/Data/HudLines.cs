@@ -156,7 +156,11 @@ namespace ForestOverlay.Data
             Off("runtimer", "Next", "ShowNextSplit", "Next split",
               "The next split's time in the comparison while a run is on (hidden where it has none)."),
             Off("runtimer", "Last", "ShowLastTime", "Last time",
-              "Your previous time on the segment."),
+              "The previous time on the segment."),
+            // The one run count now that the code box has no run number
+            // (author, 2026-12-16, T-0712 round 5, T-0779).
+            Off("runtimer", "Attempts", "ShowAttempts", "Attempts",
+              "How many runs of the segment you started, the finished ones in brackets when they differ."),
             Always("Run code",
               "Always shown during a run, even with every overlay hidden (run mode's anti-splice code)."),
         };
@@ -205,13 +209,14 @@ namespace ForestOverlay.Data
             new[] { "ShowLoadRemoved", "LRT " },
             new[] { "ShowNextSplit", "Next split " },
             new[] { "ShowLastTime", "Last " },
+            new[] { "ShowAttempts", "Attempts " },
         };
 
         /// Settings > HUD's value list under short headings (T-0263): the
         /// line each group starts at (by Name, so a reorder cannot shift
         /// them) and its heading (proposed words, tasks/notes/T-0263.md).
         private static readonly string[] GroupFirst =
-            { "Title", "Speed", "Items carried", "Freecam", "Current spot", "Run timer" };
+            { "Update check", "Speed", "Items carried", "Freecam", "Current spot", "Run timer" };   // the title has no row (T-0782)
         private static readonly string[] GroupHeadings =
             { "Overlay", "Movement", "Inventory and 100%", "Tools", "Practice", "Runs" };
 
@@ -234,11 +239,23 @@ namespace ForestOverlay.Data
         {
             if (index < 0 || index >= All.Length) return false;
             if (IsItemSlot(index)) return false;   // a tracked item has its own rows (Edit HUD > Values)
+            if (IsTitle(index)) return false;      // a fixed element: no tick hides it (T-0782)
             if (devBuild) return true;
             string key = All[index].ConfigKey;
             for (int k = 0; k < DevOnlyKeys.Length; k++)
                 if (string.Equals(DevOnlyKeys[k], key, StringComparison.Ordinal)) return false;
             return true;
+        }
+
+        /// The title line's [HUD] key. The title is a fixed element (author, 2026-12-16, T-0782
+        /// keep or cut): it shows which file is loaded on video, and PRACTICE in yellow is the
+        /// practice marker (rule 12) - no tick hides it; a stored ShowTitle = false is kept and
+        /// not read.
+        public const string TitleKey = "ShowTitle";
+
+        public static bool IsTitle(int index)
+        {
+            return index >= 0 && index < All.Length && string.Equals(All[index].ConfigKey, TitleKey, StringComparison.Ordinal);
         }
 
         /// Offered in this build.

@@ -35,12 +35,12 @@ namespace ForestOverlay.Modules
 
         private int _runnerPick = -1;              // index into _others
         private string _runnerPickId;              // kept across a re-read
+        private string _runnerPickName;            // shown (grey) while the runner is not on the board
         private readonly Dictionary<long, Attempt> _runnerRuns = new Dictionary<long, Attempt>();
         private long _runnerRunFetching = -1;
 
         private readonly GUIContent _boardText = new GUIContent("");
         // The other runners as one dropdown (T-0512): "#rank NAME", the time (and FILE for an imported one) in grey.
-        private readonly Dropdown _runnerDd = new Dropdown();
         private DropdownItem[] _runnerItems = new DropdownItem[0];
 
         private const string BoardNotAsked = "Other runners: not asked (automatic refresh is off in Settings > Network).";
@@ -116,7 +116,7 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Site board '" + key + "': " + board.Count + " runner(s), " + _siteOthers.Count + " to compare with.");
             _boardState = _siteOthers.Count == 0
                 ? (board.Count == 0 ? "Other runners: no runs of this version of the spot on the website yet."
-                                    : "Other runners: only your own runs of this version so far.")
+                                    : "Other runners: only the runs sent from here for this version so far.")
                 : "Other runners: " + _siteOthers.Count + " on this version of the spot.";
             MergeOthers();
         }
@@ -212,6 +212,7 @@ namespace ForestOverlay.Modules
             if (_others.Count == 0) return;
             _runnerPick = (index % _others.Count + _others.Count) % _others.Count;
             _runnerPickId = _others[_runnerPick].RunnerId;
+            _runnerPickName = _others[_runnerPick].Name;
             _timer.ReferenceKind = Reference.Runner;
             RefreshRunnerPickText();
             _timer.SelectReference();
@@ -223,33 +224,13 @@ namespace ForestOverlay.Modules
             _boardText.text = _boardState;
         }
 
-        /// The runner list's open panel, drawn last over the page (T-0512).
-        private void DrawRunnerMenu(float top, float bottom)
-        {
-            int p = _runnerDd.DrawMenu(top, bottom);
-            if (p >= 0 && p < _others.Count)
-            {
-                Ctx.Log.LogInfo("Site board: runner picked - " + _others[p].Name + ".");
-                PickRunner(p);
-            }
-        }
-
         /// The Runs tab's row under "Compare to"; returns the new y.
         private float DrawRunnersSection(float y, float w)
         {
             if (_timer.Segment == null) return y;
             if (!ReferenceEquals(_boardText.text, _boardState)) _boardText.text = _boardState;
 
-            if (_others.Count > 0)
-            {
-                bool on = UiKit.Toggle(new Rect(0, y, 130, 20), _timer.ReferenceKind == Reference.Runner, " another runner");
-                if (on && _timer.ReferenceKind != Reference.Runner) PickRunner(_runnerPick < 0 ? 0 : _runnerPick);
-                _runnerDd.Configure(false);
-                _runnerDd.SetItems(_runnerItems);
-                _runnerDd.MaxWidth = Mathf.Max(60f, w - 134f);
-                _runnerDd.Draw(134, y - 2f, _runnerPick < _runnerItems.Length ? _runnerPick : -1, "pick a runner");
-                y += Mathf.Max(24f, _runnerDd.Height + 2f);
-            }
+            // the runners are choices of the Compare to list at the top (T-0774)
             // Never during a run: its comparison must not change under it.
             if (!Ctx.Network.Refresh.Value && _timer.Run.Recorder.State != RunRecorder.RunState.Running)
             {

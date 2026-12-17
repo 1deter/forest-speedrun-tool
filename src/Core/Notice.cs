@@ -28,8 +28,8 @@ namespace ForestOverlay.Core
         private readonly NoticeStack _stack = new NoticeStack();
 
         /// The window key (F2, as bound): the cap of a notice that opens a
-        /// tab. Set once the host has its keys; None = no cap and no jump.
-        public Func<KeyCode> WindowKey;
+        /// tab. Set once the host has its keys; "" = no cap and no jump.
+        public Func<string> WindowKey;   // the window bind's name ("" unbound; "Shift + F2" a pair, T-0777)
 
         /// A sentence, drawn as it is, for `seconds` (no short form).
         public void Show(string text, float seconds)
@@ -41,48 +41,62 @@ namespace ForestOverlay.Core
             e.Kind = NoticeKind.Happened;
             e.Sentence = true;
             e.What = text;
-            e.Why = e.Cap = e.Word = e.Go = "";
+            e.Why = e.Cap = e.Word = e.Go = e.GoRow = "";
+            e.GoPage = -1;
         }
 
         /// What happened (capitals) and why or what to do (grey, may be "").
         public void Show(NoticeKind kind, string what, string why)
         {
-            Fill(kind, what, why, "", "", "", NoticeRules.Seconds(kind, why));
+            Fill(kind, what, why, "", "", "", -1, "", NoticeRules.Seconds(kind, why));
         }
 
         /// The same, staying at least `atLeast` seconds (a startup notice that
         /// may show during loading keeps its old time, T-0761 checker).
         public void Show(NoticeKind kind, string what, string why, float atLeast)
         {
-            Fill(kind, what, why, "", "", "", Math.Max(atLeast, NoticeRules.Seconds(kind, why)));
+            Fill(kind, what, why, "", "", "", -1, "", Math.Max(atLeast, NoticeRules.Seconds(kind, why)));
         }
 
         /// The same, with the window key's cap and `word`: the key opens the
         /// window on tab `tabId` (a module's Id) while the notice shows.
         public void ShowGo(NoticeKind kind, string what, string why, string tabId, string word)
         {
-            Fill(kind, what, why, "", tabId ?? "", word ?? "", NoticeRules.Seconds(kind, why));
+            Fill(kind, what, why, "", tabId ?? "", word ?? "", -1, "", NoticeRules.Seconds(kind, why));
+        }
+
+        /// ShowGo to a setting (T-0784): the key opens tab `tabId` on page `page` (-1 = the tab's
+        /// own choice), with row `row` scrolled into view and lit a moment (Data/RowLight).
+        public void ShowAt(NoticeKind kind, string what, string why, string tabId, string word, int page, string row)
+        {
+            Fill(kind, what, why, "", tabId ?? "", word ?? "", page, row ?? "", NoticeRules.Seconds(kind, why));
+        }
+
+        /// ShowAt, staying at least `atLeast` seconds.
+        public void ShowAt(NoticeKind kind, string what, string why, string tabId, string word, int page, string row, float atLeast)
+        {
+            Fill(kind, what, why, "", tabId ?? "", word ?? "", page, row ?? "", Math.Max(atLeast, NoticeRules.Seconds(kind, why)));
         }
 
         /// ShowGo, staying at least `atLeast` seconds.
         public void ShowGo(NoticeKind kind, string what, string why, string tabId, string word, float atLeast)
         {
-            Fill(kind, what, why, "", tabId ?? "", word ?? "", Math.Max(atLeast, NoticeRules.Seconds(kind, why)));
+            Fill(kind, what, why, "", tabId ?? "", word ?? "", -1, "", Math.Max(atLeast, NoticeRules.Seconds(kind, why)));
         }
 
         /// The same, with a fixed key cap (a key that is not ours, ESC).
         public void ShowKey(NoticeKind kind, string what, string why, string cap, string word)
         {
-            Fill(kind, what, why, cap ?? "", "", word ?? "", NoticeRules.Seconds(kind, why));
+            Fill(kind, what, why, cap ?? "", "", word ?? "", -1, "", NoticeRules.Seconds(kind, why));
         }
 
         /// A notice a key repeats (Compare to): stays RepeatSeconds from the last press.
         public void Repeat(string what, string why)
         {
-            Fill(NoticeKind.Happened, what, why, "", "", "", NoticeRules.RepeatSeconds);
+            Fill(NoticeKind.Happened, what, why, "", "", "", -1, "", NoticeRules.RepeatSeconds);
         }
 
-        private void Fill(NoticeKind kind, string what, string why, string cap, string go, string word, float seconds)
+        private void Fill(NoticeKind kind, string what, string why, string cap, string go, string word, int page, string row, float seconds)
         {
             what = what ?? "";
             NoticeStack.Entry e = _stack.Add(KeyOf(kind, what), Time.unscaledTime, seconds, false);
@@ -93,6 +107,8 @@ namespace ForestOverlay.Core
             e.Why = why ?? "";
             e.Cap = cap;
             e.Go = go;
+            e.GoPage = go.Length > 0 ? page : -1;
+            e.GoRow = go.Length > 0 ? row : "";
             e.Word = word;
         }
 
@@ -133,8 +149,28 @@ namespace ForestOverlay.Core
         {
             get
             {
-                if (WindowKey == null || WindowKey() == KeyCode.None) return "";
+                if (WindowKey == null || WindowKey().Length == 0) return "";
                 return _stack.GoTab(Time.unscaledTime);
+            }
+        }
+
+        /// The page the window key opens the tab on (-1 = the tab's own choice).
+        public int GoPage
+        {
+            get
+            {
+                NoticeStack.Entry e = _stack.Going(Time.unscaledTime);
+                return e != null ? e.GoPage : -1;
+            }
+        }
+
+        /// The row the window key lights there ("" = none).
+        public string GoRow
+        {
+            get
+            {
+                NoticeStack.Entry e = _stack.Going(Time.unscaledTime);
+                return e != null ? e.GoRow : "";
             }
         }
 

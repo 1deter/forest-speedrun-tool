@@ -37,6 +37,21 @@ namespace ForestOverlay.Core
         /// which is worse than one window they can navigate.
         public virtual bool HasTab { get { return false; } }
 
+        /// The overlay feature this module is (T-0786): with it ticked off, the host drops its tab,
+        /// HUD pieces, screen drawing and keys. None = always there.
+        public virtual ForestOverlay.Data.Feature Feature { get { return ForestOverlay.Data.Feature.None; } }
+
+        /// The feature its tab belongs to when only the tab is the feature's (the Runs tab is Timing;
+        /// its replays are Views). Defaults to Feature.
+        public virtual ForestOverlay.Data.Feature TabFeature { get { return Feature; } }
+
+        /// A second feature that also keeps the tab (None: no other). The Runs tab is Timing's and Views'
+        /// (its replays), so it goes only when both are off.
+        public virtual ForestOverlay.Data.Feature TabAlsoFeature { get { return ForestOverlay.Data.Feature.None; } }
+
+        /// A feature was ticked off (T-0786): stop what of it is running, as its keys and HUD are gone.
+        public virtual void FeatureTurnedOff(ForestOverlay.Data.Feature f) { }
+
         public virtual string TabTitle { get { return DisplayName; } }
 
         /// Lower sorts first in the tab strip.
@@ -80,6 +95,11 @@ namespace ForestOverlay.Core
         /// so. Unlike WantsPlayerLock it ignores the "hold player while a
         /// panel is open" setting: that is about windows, this is not.
         public virtual bool HoldsPlayer { get { return false; } }
+
+        /// An in-world mode is on (the zone editor, a replay, freecam; T-0783): the HUD
+        /// column hides but its FOREST OVERLAY title line, which stays top left in every
+        /// mode (author, 2026-12-16); the mode draws its own title and key row.
+        public virtual bool ModeOn { get { return false; } }
 
         /// The player is held in place (the lock) but the game's input is
         /// left alone: a module that waits for the runner's own first input
@@ -154,6 +174,11 @@ namespace ForestOverlay.Core
         /// Plain GUI calls only (no GUILayout), and never allocate here.
         public virtual void DrawScreen() { }
 
+        /// Which HUD piece DrawScreen draws, for the gate over loading
+        /// screens and the title screen (Data/HudGate, T-0779): the timer
+        /// says Timer, everything else is Other and hides there.
+        public virtual ForestOverlay.Data.HudPiece ScreenPiece { get { return ForestOverlay.Data.HudPiece.Other; } }
+
         /// Like DrawScreen, but also while F5 hides the overlay: only for
         /// what a recording must show (run mode's code).
         public virtual void DrawScreenAlways() { }
@@ -165,6 +190,10 @@ namespace ForestOverlay.Core
         public virtual GUIContent HudLineIdle(string label) { return null; }
 
         public virtual void OnPanelToggled(bool open) { }
+
+        /// A notice's key is opening this tab at a setting (T-0784): `page` (-1 = none) and the
+        /// row to light (Ctx.Lit). Called before the tab opens; a tab with no pages ignores it.
+        public virtual void ShowTarget(int page, string row) { }
 
         /// The fullscreen menu's footer for this tab, on BACK's line at the right
         /// (the Runs tab's two switches). `area` is the line's rectangle in menu units.

@@ -1,0 +1,105 @@
+using System;
+using ForestOverlay.Data;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // T-0783 (forest-ux I-0214): the replay bar's SPEED never meets the right-hand group
+    // (SPLITS / INPUTS / ACTIONS and the views) at 1920 x 1080, 1366 x 768 or 1024 x 768.
+    // Widths estimated as the game draws them: bold capitals ~0.7 em, the font size the
+    // mock's 1080 p size times height / 1080, never under 11 px (Core/ModeHud).
+    public class ReplayBarLayoutTests
+    {
+        private static float Px(float px1080, float s) { return Math.Max(11f, (float)Math.Round(px1080 * s)); }
+        private static float W(string text, float px1080, float s) { return (float)Math.Ceiling(text.Length * 0.7f * Px(px1080, s)); }
+        private static float Cap(string text, float s) { return W(text, 14f, s) + (float)Math.Round(16f * s); }
+
+        private static ReplayBarLayout Bar(int screenW, int screenH, bool hints, string action, string speed)
+        {
+            float s = KeyRowLayout.Scale(screenH);
+            ReplayBarLayout b = new ReplayBarLayout();
+            b.S = s;
+            b.Left = (float)Math.Round(40f * s);
+            b.Right = screenW - b.Left;
+            b.ClockW = W("0:42.10", 18f, s);
+            b.TotalW = W("/ 1:31.86", 18f, s);
+            b.ActionW = action == null ? 0f : W(action, 16f, s);
+            b.SpeedWordW = W("SPEED", 18f, s);
+            b.SpeedW = W(speed, 18f, s);
+            for (int i = 0; i < 3; i++) { b.ShowW[i] = W(ReplayBar.ShowWords[i], 18f, s); b.ShowCapW[i] = Cap((i + 1).ToString(), s); }
+            for (int i = 0; i < 4; i++) b.ViewW[i] = W(ReplayBar.ViewWords[i], 18f, s);
+            b.ViewCapW = Cap("V", s);
+            b.Hints = hints;
+            b.Place();
+            return b;
+        }
+
+        private static void NothingTouches(ReplayBarLayout b)
+        {
+            Assert.True(b.RightX >= b.Left, "the right group starts off screen");
+            Assert.True(b.RightX + b.RightW <= b.Right + 0.5f, "the right group runs off the right edge");
+            Assert.True(b.SpeedX >= b.LeftEnd(b.Action), "SPEED meets the clock / action");
+            Assert.True(b.SpeedX + b.SpeedWidth <= b.Right, "SPEED runs off the right edge");
+            if (!b.TwoRows) Assert.True(b.SpeedX + b.SpeedWidth < b.RightX, "SPEED meets the right group");
+        }
+
+        [Theory]
+        [InlineData(1920, 1080)]
+        [InlineData(1366, 768)]
+        [InlineData(1024, 768)]
+        public void Speed_never_meets_the_right_group(int w, int h)
+        {
+            foreach (bool hints in new[] { true, false })
+                foreach (string speed in new[] { "1\u00d7", "0.25\u00d7" })
+                    foreach (string action in new[] { null, "PLACED STICK \u00d73", "PICKED UP REBREATHER \u00d712" })
+                        NothingTouches(Bar(w, h, hints, action, speed));
+        }
+
+        [Fact]
+        public void At_1080p_one_row_with_its_caps_as_the_mock()
+        {
+            ReplayBarLayout b = Bar(1920, 1080, true, "PLACED STICK \u00d73", "0.25\u00d7");
+            Assert.False(b.TwoRows);
+            Assert.True(b.Caps);
+            Assert.True(b.Action);
+        }
+
+        [Fact]
+        public void At_4_3_the_right_group_takes_its_own_row()
+        {
+            ReplayBarLayout b = Bar(1024, 768, true, "PLACED STICK \u00d73", "0.25\u00d7");
+            Assert.True(b.TwoRows);
+            Assert.True(b.Caps);   // back on its own row, where they fit
+        }
+
+        [Fact]
+        public void The_caps_go_before_the_row_does()
+        {
+            // A right group that fits only without its caps: one row, no caps.
+            ReplayBarLayout b = new ReplayBarLayout { S = 1f, Left = 0f, Right = 1000f, ClockW = 100f, TotalW = 100f, SpeedWordW = 60f, SpeedW = 40f, ViewCapW = 30f };
+            for (int i = 0; i < 3; i++) { b.ShowW[i] = 40f; b.ShowCapW[i] = 30f; }
+            for (int i = 0; i < 4; i++) b.ViewW[i] = 30f;
+            // without caps: 3*40 + 2*22 + 26 + 4*30 + 3*22 = 376 -> starts 624; with: + 4 * 40 = 536 -> 464
+            // SPEED centred: (1000 - 108) / 2 = 446 .. 554
+            b.Place();
+            Assert.False(b.TwoRows);
+            Assert.False(b.Caps);
+            Assert.Equal(624f, b.RightX);
+        }
+
+        [Fact]
+        public void Actions_greys_with_its_reason_when_the_list_cannot_show()
+        {
+            Assert.Null(ReplayBar.ActionsBlocked(true, false));
+            Assert.Contains("SPLITS", ReplayBar.ActionsBlocked(false, false));
+            Assert.Contains("recording", ReplayBar.ActionsBlocked(true, true));
+            Assert.Contains("recording", ReplayBar.ActionsBlocked(false, true));
+        }
+
+        [Fact]
+        public void The_view_word_is_the_mocks_TOP()
+        {
+            Assert.Equal(new[] { "CHASE", "FIRST PERSON", "TOP", "FREE" }, ReplayBar.ViewWords);
+        }
+    }
+}

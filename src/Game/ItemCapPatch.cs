@@ -7,7 +7,7 @@ using HarmonyLib;
 namespace ForestOverlay.Game
 {
     // ------------------------------------------------------------------
-    // Any item's carry cap, set by the runner (Inventory tab -> Item caps;
+    // Any item's carry cap, set by the runner (Settings > GAME -> ITEM CAPS;
     // sxczurass, QA 2026-09-27; v0.24.192). A gameplay mod: practice.
     //
     // HOW (IL): an item's cap is InventoryItem.MaxAmount (`_maxAmount` +
