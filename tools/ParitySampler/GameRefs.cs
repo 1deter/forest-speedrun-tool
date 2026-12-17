@@ -19,6 +19,12 @@ namespace ParitySampler
         public static FieldInfo PlayerTransform, PlayerRigidbody, MainCamTr, Stats, Inventory, ScriptSetup,
             FpCharacter, ActiveAreaInfo, IsInEndgame;
         public static FieldInfo ClockDay, ClockDark;
+        // P12 (T-0771): Clock.planecrash (set true on the plane's first frame,
+        // docs/game-notes.md *A new game*) and the static
+        // PlaneCrashLocations.<crashSite>k__BackingField (IL: static, no .cctor;
+        // tasks/notes/T-0533.md P12). planecrash is bound as a static like Day /
+        // Dark; a miss shows in Missing (the log's bind line), not as an error.
+        public static FieldInfo ClockPlanecrash, CrashSite;
         public static FieldInfo GameSetupSlot, GameSetupMode, GameSetupUserId;
         public static Type EventRegistry, TfEvent;
         public static FieldInfo TreeCutDown, PlayMakerGlobalsInstance;
@@ -90,6 +96,8 @@ namespace ParitySampler
             Type clock = Find("Clock");
             ClockDay = S(clock, "Day");
             ClockDark = S(clock, "Dark");
+            ClockPlanecrash = S(clock, "planecrash");
+            CrashSite = S(Find("PlaneCrashLocations"), "<crashSite>k__BackingField");
 
             Type setup = Find("TheForest.Utils.GameSetup");
             GameSetupSlot = S(setup, "<Slot>k__BackingField");

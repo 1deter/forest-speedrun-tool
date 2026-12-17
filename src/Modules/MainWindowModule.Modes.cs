@@ -106,6 +106,8 @@ namespace ForestOverlay.Modules
             if (_launchFn == null) { _launchFn = LaunchWatched; _panelFn = PanelWatched; }
             List<OverlayModule> tabs = Host.Tabs();
             while (_panelOpen.Count < tabs.Count) { _panelOpen.Add(false); _panelRects.Add(new Rect()); }
+            float sw = Screen.width / _f, sh = Screen.height / _f;
+            if (!_layoutLoaded) LoadLayout(tabs, sw, sh);
 
             if (!_launchPlaced)
             {
@@ -121,9 +123,8 @@ namespace ForestOverlay.Modules
             _launchId = windowId;
             Dropdown.TakeKeys();   // an open list's letters, whatever panel has the focus (T-0512)
             Rect moved = GUI.Window(windowId, px, _launchFn, _title, frame);
-            if (moved.x != px.x || moved.y != px.y) { _launchRect.x = moved.x / _f; _launchRect.y = moved.y / _f; }
+            if (moved.x != px.x || moved.y != px.y) { _launchRect.x = moved.x / _f; _launchRect.y = moved.y / _f; _layoutDirty = true; }
 
-            float sw = Screen.width / _f, sh = Screen.height / _f;
             for (int i = 0; i < tabs.Count; i++)
             {
                 if (!_panelOpen[i]) continue;
@@ -134,8 +135,67 @@ namespace ForestOverlay.Modules
                 try { ppx = WinPx.Px(r); }
                 finally { WinPx.K = 1f; }
                 Rect pm = GUI.Window(PanelIdBase + i, ppx, _panelFn, tabs[i].TabTitle.ToUpperInvariant(), frame);
-                if (pm.x != ppx.x || pm.y != ppx.y) { r.x = pm.x / _f; r.y = pm.y / _f; }
+                if (pm.x != ppx.x || pm.y != ppx.y) { r.x = pm.x / _f; r.y = pm.y / _f; _layoutDirty = true; }
+                if (_panelRects[i] != r) _layoutDirty = true;   // placed afresh this frame
                 _panelRects[i] = r;
+            }
+            // Written once a change is over: not mid-drag (a window drag holds hotControl).
+            if (_layoutDirty && Event.current.type == EventType.Repaint && GUIUtility.hotControl == 0) SaveLayout(tabs);
+        }
+
+        // --- the places across sessions (T-0772; Data/PanelLayout, panels.txt) ---
+        private bool _layoutLoaded, _layoutDirty, _layoutWarned;
+
+        private string LayoutPath()
+        {
+            return Ctx.ConfigDirectory == null ? null : System.IO.Path.Combine(Ctx.ConfigDirectory, PanelLayout.FileName);
+        }
+
+        private void LoadLayout(List<OverlayModule> tabs, float sw, float sh)
+        {
+            _layoutLoaded = true;
+            string path = LayoutPath();
+            if (path == null || !System.IO.File.Exists(path)) return;
+            List<PanelLayout.Place> places;
+            try { places = PanelLayout.Parse(System.IO.File.ReadAllText(path)); }
+            catch (System.Exception ex) { Ctx.Log.LogWarning("UiMode: panels layout not read: " + ex.Message); return; }
+            PanelLayout.Place l = PanelLayout.Find(places, PanelLayout.Launcher);
+            float launchH = 62f + tabs.Count * RowH + 6f;
+            if (l != null && PanelLayout.Fits(new PanelLayout.Place(l.Name, l.X, l.Y, 250f, launchH), sw, sh))
+            {
+                _launchRect = new Rect(l.X, l.Y, 250f, 0f);
+                _launchPlaced = true;
+            }
+            int opened = 0;
+            for (int i = 0; i < tabs.Count; i++)
+            {
+                PanelLayout.Place p = PanelLayout.Find(places, tabs[i].TabTitle);
+                if (p == null) continue;
+                _panelOpen[i] = true;
+                // A place off this screen (another resolution) is placed afresh (PanelPlace).
+                _panelRects[i] = PanelLayout.Fits(p, sw, sh) ? new Rect(p.X, p.Y, p.W, p.H) : new Rect();
+                opened++;
+            }
+            Ctx.Log.LogInfo("UiMode: panels layout restored (" + opened + " panel(s))");
+        }
+
+        private void SaveLayout(List<OverlayModule> tabs)
+        {
+            _layoutDirty = false;
+            string path = LayoutPath();
+            if (path == null) return;
+            List<PanelLayout.Place> places = new List<PanelLayout.Place>();
+            places.Add(new PanelLayout.Place(PanelLayout.Launcher, _launchRect.x, _launchRect.y, _launchRect.width, Mathf.Max(1f, _launchRect.height)));
+            for (int i = 0; i < tabs.Count && i < _panelOpen.Count; i++)
+            {
+                Rect r = _panelRects[i];
+                if (_panelOpen[i] && r.width > 0f) places.Add(new PanelLayout.Place(tabs[i].TabTitle, r.x, r.y, r.width, r.height));
+            }
+            try { SafeFile.WriteAllText(path, PanelLayout.Format(places), new System.Text.UTF8Encoding(false)); }
+            catch (System.Exception ex)
+            {
+                if (!_layoutWarned) Ctx.Log.LogWarning("UiMode: panels layout not saved: " + ex.Message);
+                _layoutWarned = true;
             }
         }
         private int _launchId;
@@ -167,6 +227,7 @@ namespace ForestOverlay.Modules
         {
             _panelOpen[i] = false;
             _panelRects[i] = new Rect();   // placed afresh when opened again, so it never reopens over another (T-0580)
+            _layoutDirty = true;
             Ctx.Log.LogInfo("UiMode: panel " + tab.TabTitle + " closed");
         }
 
@@ -218,6 +279,7 @@ namespace ForestOverlay.Modules
                     else
                     {
                         _panelOpen[i] = true;
+                        _layoutDirty = true;
                         Ctx.Log.LogInfo("UiMode: panel " + tabs[i].TabTitle + " opened");
                     }
                 }
@@ -456,7 +518,7 @@ namespace ForestOverlay.Modules
             {
                 _active = (int)r;
                 _search = false;
-                if (Mode == UiMode.Panels && (int)r < _panelOpen.Count) _panelOpen[(int)r] = true;
+                if (Mode == UiMode.Panels && (int)r < _panelOpen.Count) { _panelOpen[(int)r] = true; _layoutDirty = true; }
             }
             else if (kind == SearchLabels.KindKey)
             {
