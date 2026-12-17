@@ -95,6 +95,30 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void WorldTrigger_SitsInsideThePreview_WithRoomForItsLabel()
+        {
+            // T-0833: the trigger sample ran out of the preview's right edge. Project its corners
+            // through the WORLD view (FOV 50, the frame's aspect) and keep them left of 0.75.
+            float px, py, pz, tx, ty, tz, cx, cy, cz, sx, sy, sz;
+            PreviewRigMath.WorldView(out px, out py, out pz, out tx, out ty, out tz);
+            PreviewRigMath.WorldShape(1, out cx, out cy, out cz, out sx, out sy, out sz);
+            Assert.True(ViewsPreviewMath.ShapeTrigger[1]);
+            double fx = tx - px, fy = ty - py, fz = tz - pz, n = System.Math.Sqrt(fx * fx + fy * fy + fz * fz);
+            fx /= n; fy /= n; fz /= n;
+            double rx = fz, rz = -fx, rn = System.Math.Sqrt(rx * rx + rz * rz);
+            rx /= rn; rz /= rn;
+            double half = System.Math.Tan(PreviewRigMath.Fov * 0.5 * System.Math.PI / 180.0) * (ViewsLayout.PreviewW / ViewsLayout.PreviewH);
+            for (int a = -1; a <= 1; a += 2)
+                for (int b = -1; b <= 1; b += 2)
+                {
+                    double dx = cx + sx * 0.5 - px, dy = cy + a * sy * 0.5 - py, dz = cz + b * sz * 0.5 - pz;
+                    double depth = dx * fx + dy * fy + dz * fz, side = dx * rx + dz * rz;
+                    Assert.True(depth > 0);
+                    Assert.True(side / depth / half < 0.75, "trigger corner at " + (side / depth / half).ToString("0.00") + " of the half-width");
+                }
+        }
+
+        [Fact]
         public void ReplayView_ChaseSitsBehindTheGhost_FirstPersonAtItsEye()
         {
             float gx, gy, gz;

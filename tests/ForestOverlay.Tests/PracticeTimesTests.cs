@@ -18,6 +18,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AFinishedFetchPicksItsCopyOnlyWhileThatSpotIsPicked()
+        {
+            Assert.True(OnlineSpots.FollowsCopy("cave7", "cave7"));
+            Assert.True(OnlineSpots.FollowsCopy("Cave7", "cave7"));      // ids ignore case
+            Assert.False(OnlineSpots.FollowsCopy("cave7", "sinkhole"));  // another spot picked meanwhile
+            Assert.False(OnlineSpots.FollowsCopy("cave7", null));        // nothing picked
+            Assert.False(OnlineSpots.FollowsCopy(null, "cave7"));        // no fetch
+        }
+
+        [Fact]
         public void FindMatchesLettersInOrderInNameOrGroup()
         {
             Assert.True(SpotFind.Matches("clmb", "Climb to the cave", "Elsewhere"));

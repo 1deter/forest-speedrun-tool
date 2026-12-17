@@ -97,7 +97,7 @@ namespace ForestOverlay.Modules
         {
             string id = _onFollowCopy;
             _onFollowCopy = null;
-            if (!string.Equals(_onId, id, System.StringComparison.OrdinalIgnoreCase)) return;
+            if (!OnlineSpots.FollowsCopy(id, _onId)) return;
             Segment copy = OnlineCopy(id);
             if (copy != null && !ReferenceEquals(_selected, copy)) Select(copy);
         }
