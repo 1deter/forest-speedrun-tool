@@ -57,7 +57,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent WordDownload = new GUIContent("DOWNLOAD"), WordUpdate = new GUIContent("UPDATE"),
                                            WordRestart = new GUIContent("RESTART");
         private static readonly GUIContent PickOnline = new GUIContent("Pick a shared spot on the left to see its top times.");
-        private static readonly GUIContent OnlineOff = new GUIContent("Online is off (Overlay features). Switch it on to see the shared spots.");
+        private static readonly GUIContent OnlineOff = new GUIContent("Online is off. Switch it on in Settings > GENERAL to see the shared spots.");
         private static readonly GUIContent NoTimesOnline = new GUIContent("No times on the website for this spot yet.");
 
         /// True while the main window is on the Practice tab (the run module builds its status text only then).
@@ -123,10 +123,7 @@ namespace ForestOverlay.Modules
         private void DrawOnlineList(Rect area)
         {
             if (_community == null || !_community.Online)
-            {
-                UiText.DrawDim(area.x, area.y + 8f, area.width, OnlineOff);
-                return;
-            }
+                return;   // empty: the right frame says why, once (T-0830)
             if (_onVersion != _community.WebVersion || !string.Equals(_onFilter, _filter)) RebuildOnline();
 
             int total = _onRows.Count;
