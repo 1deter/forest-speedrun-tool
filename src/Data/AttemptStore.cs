@@ -84,6 +84,59 @@ namespace ForestOverlay.Data
             }
         }
 
+        /// The files a spot's golds come from beside its saved runs: the checkpoint practice
+        /// segments (checkpoint-segments.txt) and the unfinished runs (unfinished.txt). CLEAR TIMES
+        /// clears them with the attempts (author, 2026-12-17, T-0840). Returns how many files went;
+        /// -1 when one could not be removed (logged).
+        public int ClearGolds(string anchorLabel)
+        {
+            int n = 0;
+            try
+            {
+                string dir = FolderFor(anchorLabel);
+                if (!Directory.Exists(dir)) return 0;
+                for (int i = 0; i < GoldFiles.Length; i++)
+                {
+                    string path = Path.Combine(dir, GoldFiles[i]);
+                    if (!File.Exists(path)) continue;
+                    File.Delete(path);
+                    n++;
+                }
+                return n;
+            }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Could not clear the golds of " + anchorLabel + ": " + ex.Message);
+                return -1;
+            }
+        }
+
+        /// Whether the spot has a golds' file (checkpoint segments, unfinished runs) to clear
+        /// (T-0843: CLEAR TIMES is live for golds alone).
+        public bool HasGolds(string anchorLabel) { return GoldsStamp(anchorLabel) > 0; }
+
+        /// 0 with no golds' file; otherwise a number that changes when one is added to or
+        /// removed (each file's length plus one), so TIMES reads the golds again (T-0844).
+        public long GoldsStamp(string anchorLabel)
+        {
+            long stamp = 0;
+            try
+            {
+                string dir = FolderFor(anchorLabel);
+                if (!Directory.Exists(dir)) return 0;
+                for (int i = 0; i < GoldFiles.Length; i++)
+                {
+                    FileInfo f = new FileInfo(Path.Combine(dir, GoldFiles[i]));
+                    if (f.Exists) stamp += f.Length + 1;
+                }
+            }
+            catch (Exception) { }
+            return stamp;
+        }
+
+        /// The golds' files ClearGolds removes.
+        public static readonly string[] GoldFiles = { "checkpoint-segments.txt", "unfinished.txt" };
+
         public bool Save(Attempt attempt)
         {
             if (attempt == null || attempt.Samples.Count == 0) return false;

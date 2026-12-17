@@ -210,7 +210,7 @@ namespace ForestOverlay.Modules
 
         // --- WORLD ----------------------------------------------------------------------------
 
-        private static readonly float[] WorldScenery = { 0.70f, 0.46f, 0.23f, 0.38f };
+        private static readonly float[] WorldScenery = { 0.61f, 0.46f, 0.22f, 0.38f };   // over half the trigger (T-0833)
         private static readonly string[] ShapeNames = { null, "CaveTrigger_07", null, "WaterVolume", null };
 
         /// Colliders (green) and triggers (orange) as the world drawing colours them, the scenery

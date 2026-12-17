@@ -38,6 +38,22 @@ namespace ForestOverlay.Data
                 : done;
         }
 
+        /// A sample number written with 3 decimals ("10:52.310", "1.200 SAVED") cut to the
+        /// Decimals choice (0-3): "10:52.31", "1 SAVED". Edit HUD's finish-screen sample (T-0836).
+        public static string SampleDecimals(string text, int decimals)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            int dot = text.IndexOf('.');
+            if (dot < 0) return text;
+            int end = dot + 1;
+            while (end < text.Length && char.IsDigit(text[end])) end++;
+            int have = end - dot - 1;
+            if (decimals < 0) decimals = 0;
+            if (decimals >= have) return text;
+            int keep = decimals == 0 ? dot : dot + 1 + decimals;
+            return text.Substring(0, keep) + text.Substring(end);
+        }
+
         /// The line under the category that names the comparison (the mock's
         /// VS YOUR PB): your own comparisons say "your", a board run or a
         /// runner's splits by name. After a finish the PB compared against
@@ -66,8 +82,27 @@ namespace ForestOverlay.Data
         /// it repeated the line of the same name. Its stored switch is kept and never drawn.
         public const int TimeSaveColumn = 5;
 
-        /// A column Edit HUD offers and the timer draws.
-        public static bool ColumnOffered(int column) { return column != TimeSaveColumn; }
+        /// A column Edit HUD offers and the timer draws: the mock's Delta, Split time and Segment
+        /// time (T-0849, author 2026-12-17: "match the mock for now"; Segment delta, Best segment
+        /// and the load-removed split time are cut, their switches kept for the review after 1.0).
+        public static bool ColumnOffered(int column) { return column <= SegmentColumn; }
+        public const int SegmentColumn = 2;
+
+        // --- cut to match the mock (T-0849, author 2026-12-17) ---------------------------
+        // Built features the accepted mock (docs/mocks/T-0712-edithud.html) has no row for. Each is
+        // one switch here: off, Edit HUD offers no row and nothing draws it, while its code and
+        // stored setting stay, so the review after 1.0 can bring it back where it fits (the
+        // author: modular, "review everything that was previously cut out").
+        /// The Timer page's Clock row (ON ITS OWN: the clock as the HUD's Run timer value); off, the clock stays in the timer.
+        public static readonly bool ClockOnItsOwnOffered = false;
+        /// The Timer page's "Clock coloured ahead / behind"; off, the clock is white.
+        public static readonly bool ClockColouredOffered = false;
+        /// A Delta decimals row of its own; off, one Decimals row and the deltas take the times' places.
+        public static readonly bool DeltaDecimalsOffered = false;
+        /// The finish screen's Golds line (index 4 of its lines); off, neither offered nor drawn.
+        public static readonly bool ResultGoldsOffered = false;
+        public const int ResultGoldsLine = 4;
+        public static bool ResultLineOffered(int line) { return line != ResultGoldsLine || ResultGoldsOffered; }
 
         /// The timer's summary lines in RunTimerModule's order (previous
         /// segment, sum of best, best possible time, current pace, possible

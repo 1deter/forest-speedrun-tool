@@ -235,6 +235,39 @@ namespace ForestOverlay.Data
             h = c.H * pitch - gap;
         }
 
+        /// The remove mark of a key tile in Edit HUD (T-0841, forest-ux I-0253): a square at the
+        /// tile's top-right corner, inside it sideways and raised by `lift` (the gap above the tile,
+        /// so it never reaches another tile), so a short tile's label stays clear (T-0847); about
+        /// a third of the short side, never under `minSide`, never larger than the tile.
+        public static void CrossRect(float x, float y, float w, float h, float minSide, float lift,
+                                     out float cx, out float cy, out float side)
+        {
+            float shortSide = w < h ? w : h;
+            side = shortSide * 0.35f;
+            if (side < minSide) side = minSide;
+            if (side > shortSide) side = shortSide;
+            if (lift < 0f) lift = 0f;
+            if (lift > side * 0.5f) lift = side * 0.5f;
+            cx = x + w - side;
+            cy = y - lift;
+        }
+
+        /// Where a key tile's label (and its action name under it) go: the tile's height below
+        /// `top` (the remove mark's part on the tile while Edit HUD's Inputs page is open, else
+        /// 0), the label in the upper 62 %, the name from 55 % for 40 % (T-0847: the mark never
+        /// sits over the words).
+        public static void LabelBands(float y, float h, float top, bool names,
+                                      out float labelY, out float labelH, out float nameY, out float nameH)
+        {
+            if (top < 0f) top = 0f;
+            if (top > h * 0.5f) top = h * 0.5f;
+            float room = h - top;
+            labelY = y + top;
+            labelH = names ? room * 0.62f : room;
+            nameY = y + top + room * 0.55f;
+            nameH = names ? room * 0.4f : 0f;
+        }
+
         /// The block's pixel size at `pitch` (the last gap is not drawn).
         public float PixelWidth(float pitch, float gap) { return Width * pitch - gap; }
         public float PixelHeight(float pitch, float gap) { return Height * pitch - gap; }
@@ -387,6 +420,14 @@ namespace ForestOverlay.Data
             if (l.Count == 0)
                 for (int i = 0; i < Fallback.Length; i++) l.Add(Fallback[i]);
             return l;
+        }
+
+        /// What Tick keeps up while the overlay is off (T-0837): the key list is read and ADD KEY
+        /// listens when its Edit HUD page is open, so an off overlay's KEYS rows can be tuned; the
+        /// keys are sampled only while it is on or a replay asks for it.
+        public static bool PageNeedsKeys(bool on, bool replayAsks, bool pageOpen)
+        {
+            return !on && !replayAsks && pageOpen;
         }
 
         public static readonly string[] DefaultActions = { "Vertical", "Horizontal", "Jump", "Run", "Crouch" };
