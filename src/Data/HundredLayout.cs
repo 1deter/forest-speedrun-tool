@@ -170,15 +170,22 @@ namespace ForestOverlay.Data
             return result;
         }
 
-        /// One row per drawing, all eight named (Data/BookWords, the mock's "3 Cave
-        /// barricade"), found by the ids the game holds; an id the list does not name
-        /// follows as a found "Drawing N".
-        public static void FillDrawings(HundredGroup g, int[] found)
+        /// One row per drawing, TimmyDrawingsTotal in all: with BookWords.DrawingsNamed the eight names
+        /// ("3 Cave barricade"), ticked by the found ids (an id outside the eight has no row); else the found
+        /// ids as "Drawing N" (to eight) and the rest "Drawing ?", the names not being confirmed yet (T-0910).
+        public static void FillDrawings(HundredGroup g, int[] found) { FillDrawings(g, found, BookWords.DrawingsNamed); }
+
+        public static void FillDrawings(HundredGroup g, int[] found, bool named)
         {
-            for (int i = 0; i < BookWords.DrawingIds.Length; i++)
-                g.Items.Add(new HundredItem { Name = BookWords.Drawing(BookWords.DrawingIds[i]), Found = Has(found, BookWords.DrawingIds[i]) });
-            for (int i = 0; found != null && i < found.Length; i++)
-                if (Array.IndexOf(BookWords.DrawingIds, found[i]) < 0) g.Items.Add(new HundredItem { Name = BookWords.Drawing(found[i]), Found = true });
+            if (named)
+            {
+                for (int i = 0; i < BookWords.DrawingIds.Length; i++)
+                    g.Items.Add(new HundredItem { Name = BookWords.Drawing(BookWords.DrawingIds[i], true), Found = Has(found, BookWords.DrawingIds[i]) });
+                return;
+            }
+            int n = found == null ? 0 : Math.Min(found.Length, TimmyDrawingsTotal);
+            for (int i = 0; i < n; i++) g.Items.Add(new HundredItem { Name = BookWords.Drawing(found[i], false), Found = true });
+            for (int i = n; i < TimmyDrawingsTotal; i++) g.Items.Add(new HundredItem { Name = "Drawing ?", Found = false });
         }
 
         private static bool Has(int[] ids, int id) { return ids != null && Array.IndexOf(ids, id) >= 0; }

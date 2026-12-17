@@ -170,7 +170,7 @@ namespace ForestOverlay.Game
                 _taskFields.Add(fields[i]);
                 _doneFields.Add(doneField);
                 _doneGets.Add(FastField.Instance<bool>(doneField));
-                _taskNames.Add(BookWords.Todo(fields[i].Name));
+                _taskNames.Add(TaskWords(fields[i].Name));
             }
 
             if (_taskFields.Count == 0) return false;
@@ -189,6 +189,24 @@ namespace ForestOverlay.Game
                 t = t.BaseType;
             }
             return null;
+        }
+
+        /// A to-do field's name to the neutral key the wording table takes (Data/BookWords.Todo):
+        /// _son, _camp, _food, _cave1.._cave10, SinkHoleTodoTask, PassengersTodoTask (game-notes);
+        /// any other field is read as words from its own name.
+        private static string TaskWords(string field)
+        {
+            if (string.IsNullOrEmpty(field)) return BookWords.Todo(null, 0);
+            string low = field.TrimStart('_').ToLowerInvariant();
+            if (low == "son" || low == "findtimmytodotask") return BookWords.Todo("timmy", 0);
+            if (low == "camp") return BookWords.Todo("shelter", 0);
+            if (low == "food") return BookWords.Todo("food", 0);
+            if (low == "sinkholetodotask") return BookWords.Todo("sinkhole", 0);
+            if (low == "passengerstodotask") return BookWords.Todo("passengers", 0);
+            int n;
+            if (low.StartsWith("cave") && low.Length > 4 && int.TryParse(low.Substring(4), out n) && n >= 1 && n <= 10)
+                return BookWords.Todo("cave", n);
+            return BookWords.Words(field.TrimStart('_'));
         }
     }
 }

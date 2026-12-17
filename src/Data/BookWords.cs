@@ -5,47 +5,52 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     // The words the 100% lists use for the game's own pieces (T-0910; mock
     // docs/mocks/T-0712-lists.html): Timmy's drawings by their id and the
-    // survival book's to-do tasks by their field. The ids and fields are
-    // from the game (docs/game-notes.md: DrawingPickUp._id indexes
-    // Prefabs.TimmyDrawingsMats; SerializableSurvivalBookTodo's _son,
-    // _camp, _food, _cave1.._cave10, SinkHoleTodoTask, PassengersTodoTask);
-    // the wording is the mock's. Pure, tested.
+    // survival book's to-do tasks by a neutral key (src/Game/SurvivalBookReader
+    // maps the game's fields to the keys; no game name lives here, rule 1).
+    // That DrawingPickUp._id indexes Prefabs.TimmyDrawingsMats is from IL
+    // (src/Game/DrawingsReader.cs); WHICH drawing each id is, is only the
+    // mock's, so the names are off (DrawingsNamed) until the bridge read in
+    // tasks/notes/T-0910.md confirms them (rule 7). The to-do wording is the
+    // mock's too, not yet checked against the game's own text. Pure, tested.
     // ------------------------------------------------------------------
     public static class BookWords
     {
-        /// The eight drawings' ids, in the mock's order (the game's materials 4 and 7 are not drawings in the list).
+        /// The one switch for the mock's drawing names: false until each id's drawing is read in game.
+        public const bool DrawingsNamed = false;
+
+        /// The eight drawings' ids in the mock's order (the game's materials 4 and 7 are not drawings in the list, per the mock: unconfirmed).
         public static readonly int[] DrawingIds = { 1, 2, 3, 5, 6, 8, 9, 10 };
         private static readonly string[] DrawingNames =
         {
             "Cannibal", "Plane taking off", "Cave barricade", "Red man", "Sinkhole", "Rebreather", "Vault door", "Timmy and dad"
         };
 
-        /// "3 Cave barricade" for a drawing's id; "Drawing 4" for an id the list does not name.
-        public static string Drawing(int id)
+        /// "Drawing 3" for a drawing's id; with DrawingsNamed on and the id in the list, "3 Cave barricade".
+        public static string Drawing(int id) { return Drawing(id, DrawingsNamed); }
+
+        public static string Drawing(int id, bool named)
         {
-            for (int i = 0; i < DrawingIds.Length; i++)
-                if (DrawingIds[i] == id) return id + " " + DrawingNames[i];
+            if (named)
+                for (int i = 0; i < DrawingIds.Length; i++)
+                    if (DrawingIds[i] == id) return id + " " + DrawingNames[i];
             return "Drawing " + id;
         }
 
-        /// A to-do task's name from its field ("_cave3" -> "Explore cave 3", "_son" -> "Find Timmy");
-        /// a field it does not know is read as words ("FindMeganTodoTask" -> "Find Megan").
-        public static string Todo(string field)
+        /// A to-do task's words from a neutral key ("timmy", "shelter", "food", "sinkhole", "passengers", "cave" + n);
+        /// a key it does not know is read as words (Words). The Game side picks the key from the field.
+        public static string Todo(string key, int n)
         {
-            if (string.IsNullOrEmpty(field)) return "Unknown";
-            string f = field.TrimStart('_');
-            string low = f.ToLowerInvariant();
-            if (low == "son" || low == "findtimmytodotask") return "Find Timmy";
-            if (low == "camp") return "Build a shelter";
-            if (low == "food") return "Find food";
-            if (low == "sinkholetodotask") return "Explore the sinkhole";
-            if (low == "passengerstodotask") return "Find the passengers";
-            if (low.StartsWith("cave") && low.Length > 4)
+            if (string.IsNullOrEmpty(key)) return "Unknown";
+            switch (key)
             {
-                int n;
-                if (int.TryParse(low.Substring(4), out n) && n >= 1 && n <= 10) return "Explore cave " + n;
+                case "timmy": return "Find Timmy";
+                case "shelter": return "Build a shelter";
+                case "food": return "Find food";
+                case "sinkhole": return "Explore the sinkhole";
+                case "passengers": return "Find the passengers";
+                case "cave": return n >= 1 ? "Explore cave " + n : "Explore a cave";
             }
-            return Words(f);
+            return Words(key);
         }
 
         /// "FoundBoar" / "cave_1_tab" as words; a trailing "TodoTask" dropped.

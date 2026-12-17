@@ -604,7 +604,7 @@ namespace ForestOverlay.Modules
             return sb.Append(text);
         }
 
-        // The not-loaded line: one line cut to its room with "...", the whole text in a tip over the sub row
+        // The not-loaded line: one line cut to its room with "...", the whole text in a tip over the line's own room
         // (a long path no longer wraps into the blocks, and a room too small for any is not silent; T-0910).
         private readonly GUIContent _stateShown = new GUIContent(""), _stateMeasure = new GUIContent("");
         private string _stateShownFor;
@@ -916,7 +916,7 @@ namespace ForestOverlay.Modules
             {
                 float sx = _allW + MenuFrame.SubGap + _missW + MenuFrame.SubGap * 2f;
                 float sr = _tabW - _totalNumW - MenuFrame.TotalWordGap - 170f - 24f;
-                StateLine(sx, y + 2f, sr - sx, new Rect(0f, y, _tabW, 34f));
+                StateLine(sx, y + 2f, sr - sx, new Rect(sx, y, Mathf.Max(0f, sr - sx), 34f));
             }
             y += MenuFrame.BodyList;   // the list at the mock's 226 px (T-0881)
 

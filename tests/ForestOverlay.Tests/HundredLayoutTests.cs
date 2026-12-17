@@ -167,17 +167,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void TimmyDrawings_AreNamedRowsTickedByTheFoundIds_EightInAll()
+        public void TimmyDrawings_AreRowsFromTheFoundIds_EightInAll()
         {
             var l = CollectionList.FromText(null, "[[INVENTORY STORY ITEMS]]\n[Timmy drawings]\nTimmy drawings = 208\n");
             var blocks = HundredLayout.Assemble(l.Entries, new[] { 9, 10 }, null);
             var items = blocks[0].Groups[0].Items;
             Assert.Equal(8, items.Count);
-            Assert.Equal("1 Cannibal", items[0].Name);
-            Assert.False(items[0].Found);
-            Assert.Equal("9 Vault door", items[6].Name);
-            Assert.True(items[6].Found);
-            Assert.True(items[7].Found);
+            Assert.True(items[0].Found);
+            Assert.True(items[1].Found);
+            Assert.False(items[2].Found);
+            Assert.Equal("Drawing ?", items[2].Name);
         }
 
         [Fact]
