@@ -222,7 +222,7 @@ namespace ForestOverlay.Modules
             if (_on == null) return;
             MigrateIfUnset();
             WritePending();
-            if (!_on.Value) { _capturing = false; return; }
+            if (!_on.Value && !ReplayAsks) { _capturing = false; return; }
             bool editing = Editing;
             if (!editing)
             {
@@ -283,6 +283,13 @@ namespace ForestOverlay.Modules
         }
 
         private bool _replayCells;
+
+        // A replay with its INPUTS on draws the overlay though Show is off (the replay's own
+        // choice, the saved setting untouched, T-0820): the bar's lit word means drawn.
+        private bool ReplayAsks
+        {
+            get { return Ctx.Replay != null && Ctx.Replay.On && Ctx.Replay.Inputs && !Editing; }
+        }
 
         // The sliders' values land in the config after a pause, in one save.
         private void WritePending()
@@ -516,7 +523,7 @@ namespace ForestOverlay.Modules
 
         public override void DrawScreen()
         {
-            if (_on == null || !_on.Value) return;
+            if (_on == null || (!_on.Value && !ReplayAsks)) return;
             bool editing = Editing;
             if (!editing) EndGestures();
             // A replay's INPUTS off hides it (T-0783, Core/ReplayShow); a replay's freed cursor does not.
