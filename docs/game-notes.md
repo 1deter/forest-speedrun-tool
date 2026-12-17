@@ -2307,6 +2307,23 @@ starts. Faster still loses trees: x4 174, x5 172, x10 156-159. After a
 save load (cap 9) the start at x3 gave 176 / 176 against vanilla's 185 /
 180 (n 2; T-0832). Site 5's greeble slot sum stays 498 against vanilla's
 1198-1242 at x3 with either cap, 1198 with a capture rate (T-0831).
+**The way in spawns what the camera passes** (live + IL, PR 60 tester,
+2026-12-17, T-0831). At site 5 FastForward 1 gives vanilla's 1198 slots
+and x3 498: at x3 21 zones (`Greeble_ferns` x11, `Greeble_BushesSmall`
+x7, `Greeble_CliffRocks 31` / `32`, `Greeble_LakePlants`; 265-492 m from
+the start, along the way in) never get an instances array. IL:
+`GreebleZone.instances` is written only in `Spawn` (newarr of
+`InstanceCount`), `SpawnAll` and `OnDestroy`, never cleared by `Despawn`;
+`Spawn` runs from `MainThreadRefresh` when `nextVisible !=
+currentlyVisible`, and `nextVisible` is set by `ThreadedRefresh` on a
+background thread from `GreeblePlugin.GetCameraPosition()` against the
+zone's `Radius` / `Size` and `ToggleDistance x TheForestQualitySettings.
+DrawDistanceGreebleRatio`. So a zone the camera passed keeps its array,
+and a forward that moves the camera further per look of that thread can
+skip one. At control the visible zones (27) and drawn instances (320)
+were vanilla's. After a save load x3 gave 176 trees at site 8 (5 of 5)
+against vanilla's 179-185 (n 5; T-0832). ForestOverlay runs x1 until the
+plane is down since (`NewGameStart.FlightRate`).
 
 **The in-game loading screen has readers** (IL, 2026-12-09).
 `HudGui.Loading._cam` is `HudGui/HUD_Ngui/LoadCam` (a camera that covers
