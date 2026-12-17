@@ -544,6 +544,7 @@ namespace ForestOverlay.Modules
                 UiScale ui = Host.Hud.Settings.Scale();
                 float pitch = _resizing != 0 ? _resizePitch : Pitch;
                 float scale = pitch / KeyBlock.Pitch, gap = KeyBlock.Gap * scale;
+                _crossLift = Mathf.Min(gap, CrossLiftMax);
                 _blockRect = BlockRect(ui, pitch);
                 for (int i = 0; i < _cells.Count; i++)
                 {
@@ -604,7 +605,8 @@ namespace ForestOverlay.Modules
         }
 
         // --- the remove mark: an x on each key tile while the Inputs page is open (T-0841) ----------
-        private const float CrossMin = 10f;
+        private const float CrossMin = 10f, CrossLiftMax = 5f;   // the lift stays inside ExpandedBlock's 6 px
+        private float _crossLift;   // the gap between tiles at this size, at most CrossLiftMax
         private static readonly GUIContent CrossText = new GUIContent("\u00d7");
         private static readonly Color CrossChip = new Color(0f, 0f, 0f, 0.75f);
         private GUIStyle _crossStyle;
@@ -612,7 +614,7 @@ namespace ForestOverlay.Modules
         private Rect CrossOf(Cell c)
         {
             float cx, cy, side;
-            KeyBlock.CrossRect(c.Rect.x, c.Rect.y, c.Rect.width, c.Rect.height, CrossMin, out cx, out cy, out side);
+            KeyBlock.CrossRect(c.Rect.x, c.Rect.y, c.Rect.width, c.Rect.height, CrossMin, _crossLift, out cx, out cy, out side);
             return new Rect(cx, cy, side, side);
         }
 

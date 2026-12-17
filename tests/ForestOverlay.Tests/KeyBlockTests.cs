@@ -19,19 +19,20 @@ namespace ForestOverlay.Tests
         public void TheRemoveMarkSitsOnTheTilesTopRightCorner()
         {
             // T-0841: about a third of the short side, never under the minimum, never past the tile;
-            // T-0847: centred on the corner, so a quarter of it covers the tile
+            // T-0847: inside the tile sideways, raised into the gap above it (never past half its side)
             float cx, cy, side;
-            KeyBlock.CrossRect(100f, 50f, 60f, 60f, 10f, out cx, out cy, out side);
+            KeyBlock.CrossRect(100f, 50f, 60f, 60f, 10f, 4f, out cx, out cy, out side);
             Assert.Equal(21f, side, 3);
-            Assert.Equal(160f - 10.5f, cx, 3);
-            Assert.Equal(50f - 10.5f, cy, 3);
-            KeyBlock.CrossRect(0f, 0f, 24f, 24f, 10f, out cx, out cy, out side);
-            Assert.Equal(10f, side, 3);   // Size 50's tile: the minimum, 5 x 5 on the tile
-            Assert.Equal(19f, cx, 3);
-            Assert.Equal(-5f, cy, 3);
-            KeyBlock.CrossRect(0f, 0f, 8f, 8f, 10f, out cx, out cy, out side);
+            Assert.Equal(160f - 21f, cx, 3);
+            Assert.Equal(46f, cy, 3);
+            KeyBlock.CrossRect(0f, 0f, 22f, 22f, 10f, 2f, out cx, out cy, out side);
+            Assert.Equal(10f, side, 3);   // Size 50's 22 px tile: the minimum, 8 px of it on the tile
+            Assert.Equal(12f, cx, 3);
+            Assert.Equal(-2f, cy, 3);
+            KeyBlock.CrossRect(0f, 0f, 8f, 8f, 10f, 9f, out cx, out cy, out side);
             Assert.Equal(8f, side, 3);    // never larger than the tile
-            Assert.Equal(4f, cx, 3);
+            Assert.Equal(0f, cx, 3);
+            Assert.Equal(-4f, cy, 3);     // the lift held to half the side
         }
 
         [Fact]

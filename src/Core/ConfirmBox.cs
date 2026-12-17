@@ -70,13 +70,13 @@ namespace ForestOverlay.Core
             _btnY = _box.y + padY + 22f + 6f + _whatH + 19f;
             float ew = MenuRows.Width(EnterText, MenuRows.CapSize, false) + 12f, aw = MenuRows.Width(_action, 13, false);
             float yx = x + iw - ew - 10f - aw - 2f;
-            // the hit areas run to the box's inner edges, so a click on any part of the word lands (T-0848)
+            // the hit areas run out to the box's own edge, so a click on any part of the word lands (T-0848)
             _yes = new Rect(yx - 6f, _btnY - 6f, _box.xMax - (yx - 6f), 30f);
             float kw = MenuRows.Width(EscCapText, MenuRows.CapSize, false) + 12f, bwd = MenuRows.Width(BackText, 13, false) + 2f;
             _back = new Rect(_box.x, _btnY - 6f, (x - _box.x) + kw + 10f + bwd + 6f, 30f);
         }
 
-        /// Takes every mouse press and release while open: the box is modal, so nothing under it sees
+        /// Takes every mouse press and release over the tab (its `w` x `h`) while open: the box is modal, so nothing under it sees
         /// the click (T-0848: a control drawn before the box took the press). A press on the action or
         /// BACK answers on its release over the same place. Call it first thing in the tab's draw, with
         /// the arguments Draw gets; Draw calls it too.
@@ -87,6 +87,7 @@ namespace ForestOverlay.Core
             if (e == null || (e.type != EventType.MouseDown && e.type != EventType.MouseUp)) return;
             Layout(w, h, minTop);
             Vector2 m = WinPx.Mouse;
+            if (!new Rect(0f, 0f, w, h).Contains(m)) return;   // only over the tab's shade: the window's own row and footer still work
             if (e.type == EventType.MouseDown)
             {
                 _pressed = e.button != 0 ? 0 : _yes.Contains(m) ? 1 : _back.Contains(m) ? 2 : 0;
