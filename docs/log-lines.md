@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-288 prefixes from 1329 log calls.
+289 prefixes from 1332 log calls.
 
 ## `ActionRecorder`
 
@@ -2752,6 +2752,14 @@ Written by TitleLoad.cs; info / warning.
 - info `TitleLoad: the menu's load started (slot <slot>), <..>`
 - warning `TitleLoad: the pending title-screen load timed out - Resume reads the slot again.`
 
+## `TitleMenuHide`
+
+Meaning: The title screen's own menu (its UI camera) switched off while Edit HUD shows at the title, and why it could not be (T-0877).
+Written by TitleMenuHide.cs; info / warning.
+
+- warning `TitleMenuHide: <what>`
+- info `TitleMenuHide: the title's menu is hidden while Edit HUD shows.`
+
 ## `TodoListKeeper`
 
 Meaning: The survival book's to-do list after a Quick load failed.
@@ -2812,6 +2820,7 @@ Written by MainWindowModule.Menu.cs, MainWindowModule.Modes.cs; info / warning /
 - info `UiMode: opened on the <go.TabTitle> tab (the notice's key<..>)`
 - info `UiMode: <..>`
 - info `UiMode: Edit HUD from the panels list`
+- info `UiMode: Esc left Edit HUD`
 - info `UiMode: focus released (control <GUIUtility.keyboardControl>, name '<..>')`
 - info `UiMode: panel <..> opened`
 - info `UiMode: panel <tab.TabTitle> closed`

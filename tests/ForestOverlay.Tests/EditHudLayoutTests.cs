@@ -141,5 +141,24 @@ namespace ForestOverlay.Tests
             Assert.Equal(120f, EditHudLayout.ListHeight(50f, 800f, 56f, 60f, 24f));
             Assert.Equal(120f, EditHudLayout.ListHeight(400f, 200f, 56f, 60f, 24f));   // a tiny screen keeps the minimum
         }
+
+        // T-0877: Esc steps out one level, and at the list it is DONE (back to the menu)
+        [Fact]
+        public void EscLeavesALevelThenIsDone()
+        {
+            Assert.Equal(EditEsc.LeaveLevel, EditHudLayout.Esc(true, false, true));
+            Assert.Equal(EditEsc.Done, EditHudLayout.Esc(true, false, false));
+            Assert.Equal(EditEsc.None, EditHudLayout.Esc(false, false, false));
+            Assert.Equal(EditEsc.None, EditHudLayout.Esc(true, true, true));   // the search view has its own Esc
+        }
+
+        // T-0877: the title's menu goes only while the edit look shows at the title
+        [Fact]
+        public void TheTitleMenuHidesOnlyUnderEditHudAtTheTitle()
+        {
+            Assert.True(EditHudLayout.HidesTitleMenu(true, true));
+            Assert.False(EditHudLayout.HidesTitleMenu(true, false));
+            Assert.False(EditHudLayout.HidesTitleMenu(false, true));
+        }
     }
 }

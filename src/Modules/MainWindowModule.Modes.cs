@@ -335,9 +335,10 @@ namespace ForestOverlay.Modules
         // rules panel and category page, T-0594): Esc / B leaves it like a focused box.
         private bool TabLevelOpen()
         {
-            // Edit HUD: a typed value, an open list or a nested page goes before the window does (ESC BACK, T-0773)
+            // Edit HUD: a typed value, an open list or a nested page goes before the window does (ESC BACK, T-0773),
+            // and the list itself is a level too: ESC DONE leaves Edit HUD for the menu, as DONE does (T-0877)
             HudWidgets hudw = Host.Hud.Widgets;
-            if (hudw != null && hudw.Editing && !_search) return hudw.LevelOpen;
+            if (hudw != null && EditHudLayout.Esc(hudw.Editing, _search, hudw.LevelOpen) != EditEsc.None) return true;
             if (!_fullscreenNow || _search) return false;
             List<OverlayModule> tabs = Host.Tabs();
             // the tab's own level first (it ends its typing too), then a typed value of the kit's (T-0773)
@@ -355,7 +356,9 @@ namespace ForestOverlay.Modules
             if (!Dropdown.AnyOpen && GUIUtility.keyboardControl == 0 && TabLevelOpen())
             {
                 HudWidgets hudw = Host.Hud.Widgets;
-                if (hudw != null && hudw.Editing) hudw.LeaveLevel();   // Edit HUD's level (T-0773)
+                EditEsc step = hudw == null ? EditEsc.None : EditHudLayout.Esc(hudw.Editing, _search, hudw.LevelOpen);
+                if (step == EditEsc.LeaveLevel) hudw.LeaveLevel();   // Edit HUD's level (T-0773)
+                else if (step == EditEsc.Done) { hudw.StopEditing(); Ctx.Log.LogInfo("UiMode: Esc left Edit HUD"); }   // at the list, DONE (T-0877)
                 else
                 {
                     List<OverlayModule> tl = Host.Tabs();

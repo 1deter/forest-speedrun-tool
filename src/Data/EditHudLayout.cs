@@ -15,8 +15,25 @@ namespace ForestOverlay.Data
     /// The timer page's option groups a layout may not use.
     public enum TimerOption { SplitsShown, Backdrop, Columns, Headings, UnderTheClock, Colours }
 
+    /// What one Esc does in Edit HUD (T-0773, T-0877).
+    public enum EditEsc { None, LeaveLevel, Done }
+
     public static class EditHudLayout
     {
+        /// One Esc in Edit HUD steps out one level: a typed value, an open list or a
+        /// nested page first (ESC BACK), and at the list itself it is DONE - back to
+        /// the menu, as a click on DONE (ESC DONE, T-0877). None while not editing
+        /// (or in the search view, which has its own Esc).
+        public static EditEsc Esc(bool editing, bool search, bool levelOpen)
+        {
+            if (!editing || search) return EditEsc.None;
+            return levelOpen ? EditEsc.LeaveLevel : EditEsc.Done;
+        }
+
+        /// The title's own menu is hidden while the Edit HUD look shows at the title
+        /// (in a game the pause list is slid out already; T-0877).
+        public static bool HidesTitleMenu(bool editLook, bool atTitle) { return editLook && atTitle; }
+
         /// Whether layout `look` uses `option`: a layout hides what it does
         /// not draw and never rewrites it (the setting keeps its value). The
         /// transparent and compact layouts have no backdrop; the clock alone

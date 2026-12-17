@@ -79,7 +79,9 @@ namespace ForestOverlay.Modules
                 }
                 _pauseEntry.Tick();
             }
-            Game.PauseBlur.Hold(OptionRows.Fresh(_editLookFrame, Time.frameCount, 2), Ctx.Log);
+            bool editLook = OptionRows.Fresh(_editLookFrame, Time.frameCount, 2);
+            Game.PauseBlur.Hold(editLook, Ctx.Log);
+            Game.TitleMenuHide.Hold(EditHudLayout.HidesTitleMenu(editLook, Game.PlayerRef.AtTitleScreen), Ctx.Log);   // the title's menu under the list (T-0877)
             TickMenu();
         }
 
@@ -227,6 +229,14 @@ namespace ForestOverlay.Modules
             try { px = WinPx.Px(_windowRect); }
             finally { WinPx.K = 1f; }
             Dropdown.TakeKeys();   // an open list's letters, whatever window has the focus (T-0512)
+            if (want == WindowMode.Edit)
+            {
+                // Esc is read here too, as the fullscreen menu does (T-0633): IMGUI hands a key to the
+                // window's function only while it has the focus, and at the title the game reads no Esc
+                // (T-0877). One level out, the list itself last (ESC DONE: back to the menu).
+                EscLeavesBox();
+                if (!hudw.Editing) return;   // that Esc was DONE: the menu draws from the next event
+            }
             if (_asking && Asking) QuestionKeys();   // the first-start box's ENTER, focused or not
             // Edit HUD's list: no title bar (T-0743), a plain translucent panel with no edge (T-0813)
             Rect moved = GUI.Window(windowId, px, _contentsFn, want == WindowMode.Edit ? GUIContent.none : _title, want == WindowMode.Edit ? EditFrame() : frame);
