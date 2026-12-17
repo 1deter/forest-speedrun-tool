@@ -25,3 +25,37 @@ Changed during the run (the caller restores cfg / hud from tester-backup-pr69): 
 profile edit (Modern axe value row, Inputs block shown with default keys, timer moved, finish screen ResultsWidth
 reset to 640), Item caps ticked then removed and unticked again. Upload module was already off. No save slot was written.
 Tool notes: no long-name test; the finish panel's edge drag needed a down / move / up script (scratchpad drag.py).
+
+## Steps 4-6 and leftovers 1d, 3e (tester pc-tester-pr69-b, 2026-12-17, build 88eebd8a, Dev)
+
+Steps 4, 5 on the run file alone (-NoPractice), Slot 1 not written (diff against the backup empty), uploads off, the
+website token emptied for the run-file part (no upload possible). Shots in the bridge folder.
+
+| # | Sub-step | Verdict | Evidence / differences |
+|---|---|---|---|
+| 4a | General signed out: no OPEN row, plain grey DELETE | PASS | p69b-s4-general-signedout |
+| 4b | Reports off, some held: nothing under Problem reports, no scroll bar at 1080 | PASS | p69b-s4-general-held (`problems`: held 11 -> 12 after a problem test) |
+| 4c | Token back: OPEN and DELETE return | NOT CHECKED | token restored with the game closed, then the practice build ran; the General page was not re-shot signed in |
+| 4d | KEYS (run file): RUNS order Start / restart, Abort, Manual split, Next comparison, Hide / show (the finish screen), View the run; OVERLAY: Open, Hide the HUD, Hide / show the values, Search | PASS | mcp-161317-670 (the labels are longer than the step's: "Open Forest Overlay", "Hide / show the HUD"; an extra "Hide / show the values" row sits between HUD and Search) |
+| 5a | Not-valid reasons in sentence case, FROM THE START / AT m:ss in capitals | PARTIAL | The Runs-tab warning before a run shows "Test bridge on" in sentence case with "THE DEV BUILD'S BRIDGE: USE A RELEASE" (p69b-s5-play-spot). In a run the code box shows NOT VALID / GAME SPEED CHANGED (p69b-s5-run-hud). The finish screen's reasons list was not reached: the run only ends at the game's end button (F12 gave "SPLIT KEY NOT USED, the run ends at the end button") |
+| 5b | Abort a new-game run: "F7 STARTS A NEW RUN" under ------ | PASS | p69b-s5-abort-crop |
+| 5c | Run-spot category: "F7 RESTARTS THE RUN" | NOT CHECKED | the only run-spot category on the site (PC test - spot category) has no official save (HTTP 404, "RUN NOT STARTED"), so it never became the picked category (p69b-s5-play-spot2, p69b-s5-spot-hud) |
+| 5d | Rebind F7: the line follows | PASS | F7 -> F8 through the binding's config entry: "F8 STARTS A NEW RUN" (p69b-s5-rebind); put back to F7 |
+| 6a | Refresh automatically off: "The board has not been checked yet." and CHECK NOW whole above ESC BACK, 1920x1080 | PASS | p69b-s6-cats / p69b-s5-cat-page (new-game category) |
+| 6b | Same at 1366x768 | PASS | p69b-s6-1366-unchecked |
+| 6c | CHECK NOW (uploads off): the board loads | PASS | p69b-s6-checknow ("NO RUNS YET.", "checked a moment ago") |
+| 1d | 40-letter split name | PASS with a note | a segment p69b-long with a 40-letter checkpoint name (p69b-1d-finish4) reads in full at the 2-column width (no "..." needed, panel 640); a 70-letter name ends in "..." with a clear gap before SPLIT TIME (p69b-1d-long70c). The 5-column case with the 40-letter name was not shown |
+| 3e | Old saved cap still applies | PASS | cfg `ItemCapsOn = true`, `ItemCaps = 88:1` written with the game closed: log "Item caps: 88:1 (on).", `_capsApplied` True, `GetMaxAmountOf 88` returns 1. Needs Overlay features > Game on (it was off in the restored cfg, so the cap showed `_capsApplied` False until Game was turned on) |
+
+Set-up facts for the next tester: the site had two categories (testing category: not startable; PC test spot category: no
+save), so a new-game attempt needed a test category added to config/ForestOverlay/categories.txt with the site's
+refresh and startup check off (the site overwrites the file otherwise). The attempt that ran: a-212d504b446c0e8c
+(p69b newgame test, "not sent - sending attempts is off"), never uploaded; run folder removed. F12 manual triggers
+and zone triggers need Features > Timing on (it was off): a timed segment HUD does not show without it.
+Teleported zone starts need a second tp pass: after `restart` the first tp to the check zone was missed twice.
+
+## e2e (`scripts/e2e.py --evidence --by pc-tester-pr69-b`, full pair)
+
+6/7 journeys passed (report tests/e2e/reports/20261217-162640.md). FAIL: runmode (no "Run mode: attempt n started" within 120 s
+after the Normal run spot's Restart) - the known failure with the practice file loaded. launch, savestates, tabs and
+inventory_fps pass; hygiene lines all clean. timed passed too (9 s): launch, restart, timed, restores, tabs, inventory_fps.
