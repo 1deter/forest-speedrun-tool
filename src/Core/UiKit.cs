@@ -699,8 +699,9 @@ namespace ForestOverlay.Core
             if (!r.Contains(WinPx.Mouse)) return;
             _tipHover = tip;
             _tipAt = Unclip(e.mousePosition);
-            _tipRowTop = Unclip(new Vector2(r.x, r.y));
-            _tipRowBottom = Unclip(new Vector2(r.x, r.yMax));
+            // `r` is in window units, Unclip works in pixels as drawn (as e.mousePosition): scale by WinPx.K
+            _tipRowTop = Unclip(new Vector2(r.x * WinPx.K, r.y * WinPx.K));
+            _tipRowBottom = Unclip(new Vector2(r.x * WinPx.K, r.yMax * WinPx.K));
             _tipByRow = true;
         }
 

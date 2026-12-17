@@ -1786,7 +1786,7 @@ namespace ForestOverlay.Modules
         private float DrawHundredPicks(float y, float w)
         {
             CollectiblesModule hundred = Hundred;
-            if (hundred == null || HundredTimerLines.CutToMock) return y;   // no row in any mock (T-0920)
+            if (hundred == null || HundredTimerLines.ChooserCutToMock) return y;   // the chooser has no row in any mock; the lines still draw (T-0920)
             EditRows.Heading(ref y, w, HundredHead);
             IList<HundredChoice> choices = hundred.TimerChoices();
             for (int i = 0; i < choices.Count; i++)

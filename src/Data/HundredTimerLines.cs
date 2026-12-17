@@ -20,10 +20,11 @@ namespace ForestOverlay.Data
 
     public static class HundredTimerLines
     {
-        /// The Timer page's 100% LINES block has no row in any T-0712 mock (author, 2026-12-17: "any feature not in a
-        /// mock is cut", the T-0849 way): while on, Edit HUD does not offer the block and the timer draws no 100% line.
-        /// The code, the choices and the saved ticks stay; the held review is T-0919.
-        public static readonly bool CutToMock = true;
+        /// The Timer page's 100% LINES chooser has no row in any T-0712 mock (author, 2026-12-17: "any feature not in a
+        /// mock is cut"): while on, Edit HUD does not offer the block. The lines themselves are in the lists mock
+        /// (T-0712-lists.html, under the clock), so the timer still draws the saved ones (default FOUND). The code and
+        /// the choices stay; the held review is T-0919.
+        public static readonly bool ChooserCutToMock = true;
 
         public const string Total = "TOTAL";
         public const string TotalLabel = "FOUND";

@@ -412,8 +412,7 @@ namespace ForestOverlay.Modules
         // ------------------------------------------------------------------
         // The 100% lines under the clock (T-0752): the timer asks for them,
         // Edit HUD for the choices and to tick one.
-        public IList<HundredTimerLine> TimerLines { get { return HundredTimerLines.CutToMock ? _noTimerLines : _timerLines; } }
-        private static readonly IList<HundredTimerLine> _noTimerLines = new List<HundredTimerLine>(0);   // the lines while cut to the mock
+        public IList<HundredTimerLine> TimerLines { get { return _timerLines; } }   // in the lists mock under the clock; only their chooser is cut (T-0920)
 
         public bool TimerLineOn(string key) { return _timerKeys.Contains(key); }
 
