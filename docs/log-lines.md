@@ -330,7 +330,7 @@ Written by AttemptStore.cs; warning.
 
 ## `Could not delete the saved runs of`
 
-Meaning: The bridge's delspot could not remove a spot's saved-runs folder (the spot itself is gone).
+Meaning: DELETE on the Practice tab (T-0840) or the bridge's delspot could not remove a spot's saved-runs folder (the spot itself is gone).
 Written by AttemptStore.cs; warning.
 
 - warning `Could not delete the saved runs of <anchorLabel>: <ex.Message>`

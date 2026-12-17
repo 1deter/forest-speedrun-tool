@@ -334,7 +334,7 @@ namespace ForestOverlay.Modules
             if (n < 0)
             {
                 Ctx.Log.LogWarning("Practice: could not clear all the times of '" + s.Id + "'.");
-                _status = "Some attempts could not be deleted. TIMES shows what is left.";
+                _status = "Some attempts or golds could not be deleted. TIMES shows what is left.";
                 return;
             }
             Ctx.Log.LogInfo("Practice: cleared the times of '" + s.Id + "' (" + n + " attempt file(s) removed).");

@@ -360,9 +360,10 @@ namespace ForestOverlay.Modules
         }
 
         /// CLEAR TIMES (asked first by the Practice tab): the spot's own runs on its current route
-        /// (what TIMES shows) deleted; imported runs, other routes, the started count and the
-        /// checkpoint segments stay. The loaded times go with them when it is the armed spot.
-        /// Returns the files removed, -1 when one could not be (then nothing else changes).
+        /// (what TIMES shows) deleted, and with them its golds' files, the checkpoint segments and
+        /// the unfinished runs (T-0840); imported runs, other routes and the started count stay.
+        /// The loaded times and golds go with them when it is the armed spot. Returns the attempt
+        /// files removed; -1 when one could not be (a failed attempt delete leaves the golds too).
         public int ClearSavedTimes(Segment s)
         {
             if (s == null) return 0;
