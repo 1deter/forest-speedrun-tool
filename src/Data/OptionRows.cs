@@ -23,9 +23,11 @@ namespace ForestOverlay.Data
 
         /// Whether a game text label under an option row is the row's value text, switched off
         /// while the overlay draws the row (T-0879): every label but the row's own name ("Label",
-        /// a direct child). The value is not one label in every prefab copy: the PC tester saw the
-        /// game's small HOLD / ON / ENGLISH left on under ours on Controls and Gameplay with only
-        /// Popup List/PopupLABEL_SWITCH switched off. `path` is the label's path under the row.
+        /// a direct child). game-notes' row dump (2026-12-13) found only PopupLABEL_SWITCH besides
+        /// the name; the PC tester still saw the game's small HOLD / ON / ENGLISH under ours on
+        /// Controls and Gameplay (v0.24.477), cause not proved (T-0879): this switches off whatever
+        /// label a row holds and the log names them, so the next live look tells which it is.
+        /// `path` is the label's path under the row.
         public static bool IsValueText(string path) { return !string.IsNullOrEmpty(path) && path != "Label"; }
 
         /// Whether the game's option menu, drawn in the overlay's form, carries the tool's title

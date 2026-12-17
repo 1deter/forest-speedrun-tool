@@ -417,7 +417,7 @@ namespace ForestOverlay.Game
             b.enabled = false;
             if (!_hidden.Contains(b)) { _hidden.Add(b); return; }
             // switched off by us before and on again without ShowGamePieces: the game did it (T-0879's question)
-            if (!_backOnSaid) { _backOnSaid = true; _log.LogInfo("OptionMenus: the game switched " + b.name + " (" + b.GetType().Name + ") back on; off again each draw."); }
+            if (!_backOnSaid) { _backOnSaid = true; _log.LogInfo("OptionMenus: the game switched " + b.name + " (" + b.GetType().Name + ") back on - switched off again at the next draw, so it may still show (T-0879)."); }
         }
 
         private static bool _backOnSaid;

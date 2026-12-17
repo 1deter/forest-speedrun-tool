@@ -1471,7 +1471,7 @@ Written by OptionMenus.cs; info / warning.
 - info `OptionMenus: ghost tint colours read (<rgb.Length>).`
 - info `OptionMenus: ghost tint swatch raised x<OptionRows.SwatchBoost> (<now> -> <..>).`
 - warning `OptionMenus: reading the ghost tint colours failed: <ex.Message>`
-- info `OptionMenus: the game switched <b.name> (<..>) back on; off again each draw.`
+- info `OptionMenus: the game switched <b.name> (<..>) back on - switched off again at the next draw, so it may still show (T-0879).`
 - info `OptionMenus: the ghost tint colours could not be read yet; the tint list shows TINT 1-4.`
 - info `OptionMenus: the ghost tint swatch has no _TintColor material, left as the game draws it.`
 
