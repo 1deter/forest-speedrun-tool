@@ -7320,6 +7320,10 @@ Not checked there: whether the world at hand-over is the same (the streamed
 scenes `MainSceneGreebles` / `MainSceneWorldStorySpots` and the cave prop
 scenes load during those 5 s; ~1250 frames become ~125) - that is the
 parity sampler's job (T-0533) before a build may ship for runs.
+Built as the Dev build's `[Performance] SaveLoadWaitAtFullSpeed` (off; T-0793,
+`Game/LoadWaitSpeed`): a postfix on the iterator's `MoveNext` sets
+`timeScale` 1 when it has just yielded `WaitPointFiveSeconds` at state 9
+from 0.1, single player only. Not yet run in game.
 
 **Forced collections and asset sweeps in a load (IL).** `GC.Collect`
 callers on the path: `LevelLoader.Load` (several), `LevelSerializer.Resume`,
