@@ -278,7 +278,17 @@ namespace ForestOverlay.Modules
 
         private float EditKeyRowH() { KeyRow k = EditKeys(); k.Measure(); return (k.Height + KeyRow.BottomPx) / _f; }
 
-        private void DrawEditKeys() { EditKeys().Draw(KeyRow.BottomPx); }
+        // Above the picked element while it reaches into the row (T-0862, the list's way of moving off it).
+        private void DrawEditKeys()
+        {
+            KeyRow k = EditKeys();
+            k.Measure();
+            Rect p = Host.Hud.Widgets.PickedRect;
+            float f = Host.Hud.Settings.Scale().F;   // the HUD's virtual pixels to screen pixels
+            float bottom = EditHudLayout.KeyRowBottom(KeyRow.BottomPx, k.Height, k.Left, k.Right, Screen.height,
+                                                      p.x * f, p.y * f, p.width * f, p.height * f, Mathf.Round(8f * ModeHud.S));
+            k.Draw(bottom);
+        }
 
         private GUIStyle EditFrame()
         {

@@ -125,7 +125,22 @@ namespace ForestOverlay.Core
             }
             float left = Mathf.Round(KeyRowLayout.Left * s);
             _rows = KeyRowLayout.Place(_w, _shown, _n, left, Screen.width - left, s, _x, _row);
+            _left = Screen.width;
+            _right = 0f;
+            for (int i = 0; i < _n; i++)
+            {
+                if (_row[i] < 0) continue;
+                if (_x[i] < _left) _left = _x[i];
+                if (_x[i] + _w[i] > _right) _right = _x[i] + _w[i];
+            }
+            if (_right <= 0f) _left = 0f;
         }
+
+        private float _left, _right;
+
+        /// The row's left and right ends (pixels), after a Draw or Measure.
+        public float Left { get { return _left; } }
+        public float Right { get { return _right; } }
 
         /// Draws the row with its last line `bottom` px above the screen's bottom edge;
         /// returns the block's top (pixels).

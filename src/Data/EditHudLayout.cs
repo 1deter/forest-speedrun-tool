@@ -166,6 +166,24 @@ namespace ForestOverlay.Data
         /// element (`ex`..`ex + ew`, `ey`..`ey + eh`) is under it where it
         /// sits at the left (`lx`, `lw`, `ly`, `lh`), and the right has room.
         /// Width 0 = nothing picked.
+        /// How far above the screen's bottom edge Edit HUD's key row sits
+        /// (T-0862): at `bottom` unless the picked element (`ex`..`ex + ew`,
+        /// `ey`..`ey + eh`; width 0 = none) reaches into the row's band
+        /// (`left`..`right`, `rowH` tall); then just above the element, `gap`
+        /// clear. An element so tall the row would leave the screen keeps the
+        /// row at the bottom. Screen pixels.
+        public static float KeyRowBottom(float bottom, float rowH, float left, float right, float screenH,
+                                         float ex, float ey, float ew, float eh, float gap)
+        {
+            if (ew <= 0f || eh <= 0f || right <= left) return bottom;
+            float top = screenH - bottom - rowH;
+            bool under = ex < right && ex + ew > left && ey < screenH - bottom && ey + eh > top;
+            if (!under) return bottom;
+            float lifted = screenH - ey + gap;
+            if (lifted + rowH > screenH) return bottom;
+            return lifted > bottom ? lifted : bottom;
+        }
+
         public static bool ListOnRight(float lx, float ly, float lw, float lh, float ex, float ey, float ew, float eh, float screenW)
         {
             if (ew <= 0f || eh <= 0f) return false;
