@@ -255,8 +255,7 @@ rows with an x, a + row; the action list is typed to narrow, in place;
 T-0589's key-to-key remaps later), GENERAL (name typed in place; SENDS TO THE WEBSITE: one switch for
 runs and attempts, `SendSwitch` merges the two old keys once; Hold back runs under it; problem
 reports, with the held reports' SEND / DELETE row (T-0782); PBs to Discord; Delete the runs behind the typed phrase `delete runs`, DELETE
-/api/runner/data; UPDATES; 44 px rows), and the practice file's GAME / PAINT (T-0781, mock `docs/mocks/T-0712-practice-settings.html`; no PERFORMANCE / LOADS page since T-0807)
-(kit rows too; a removal asks in one box, `SettingsModule.Ask`). Typing is in place (no text box, `Data/CaretEdit`: Esc puts the
+/api/runner/data; UPDATES; 44 px rows), and the practice file's GAME / PAINT (T-0781, mock `docs/mocks/T-0712-practice-settings.html`; kit rows too; a removal asks in one box, `SettingsModule.Ask`; no PERFORMANCE / LOADS page since T-0807). Typing is in place (no text box, `Data/CaretEdit`: Esc puts the
 value back, Enter keeps it; the page's). No HUD page and no theme (decisions.md *No themes in 1.0*); a new
 install answers one first-start box (`MainWindowModule.DrawSendQuestion`). With the practice file, GENERAL opens on OVERLAY FEATURES and KEY HINTS: the
 feature ticks Timing, Views, 100%, Paint, Game, Online (Spots always on; T-0786, mock

@@ -318,13 +318,18 @@ namespace ForestOverlay.Modules
                 Dropdown.BeginFrame();
                 // The first-open box is modal (T-0786): the page under it is drawn dimmed on a repaint
                 // only (T-0812: no click, wheel or key reaches it), the tabs are dead and BACK is hidden.
-                if (FeatureBoxOn)
-                {
-                    DrawPageUnderBox(tabs[_active], new Rect(0f, 0f, body.width, body.height));
-                    DrawFeatureBox(new Rect(0f, 0f, body.width, body.height));
-                }
+                bool boxOn = FeatureBoxOn;
+                if (boxOn) DrawPageUnderBox(tabs[_active], new Rect(0f, 0f, body.width, body.height), false);
                 else tabs[_active].DrawTab(new Rect(0f, 0f, body.width, body.height));
                 WinPx.EndGroup();
+                if (boxOn)
+                {
+                    // the shade over the whole frame (tabs and title too, the mock's), then the box over it
+                    DrawFeatureShade(new Rect(0f, 0f, sw, MenuFrame.Height));
+                    WinPx.BeginGroup(body);
+                    DrawFeatureBox(new Rect(0f, 0f, body.width, body.height));
+                    WinPx.EndGroup();
+                }
             }
 
             // --- BACK with its key, bottom left; the tab's footer on the same line at the right ---

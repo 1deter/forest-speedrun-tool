@@ -65,17 +65,23 @@ namespace ForestOverlay.Modules
 
         /// The page under the box (T-0812): drawn on a repaint only and disabled, so it
         /// is seen dimmed but takes nothing; then the shade over it.
-        private void DrawPageUnderBox(OverlayModule tab, Rect r)
+        private bool _pageUnderFailed;
+
+        private void DrawPageUnderBox(OverlayModule tab, Rect r, bool shade)
         {
             if (FeatureBox.DrawPageUnder(Event.current != null && Event.current.type == EventType.Repaint))
             {
                 bool was = GUI.enabled;
                 GUI.enabled = false;
-                try { tab.DrawTab(r); }
-                catch (System.Exception ex) { Ctx.Log.LogWarning("Settings: the page under the features box failed (" + ex.Message + ")."); }
+                try { if (!_pageUnderFailed) tab.DrawTab(r); }
+                catch (System.Exception ex)
+                {
+                    _pageUnderFailed = true;   // once: the box goes on over a plain shade
+                    Ctx.Log.LogWarning("Settings: the page under the features box failed (" + ex.Message + ") - not drawn again.");
+                }
                 finally { GUI.enabled = was; }
             }
-            DrawFeatureShade(r);
+            if (shade) DrawFeatureShade(r);
         }
 
         /// One left edge for every note: the widest name and a gap.

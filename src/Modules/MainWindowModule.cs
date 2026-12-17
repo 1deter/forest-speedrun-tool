@@ -398,7 +398,7 @@ namespace ForestOverlay.Modules
             StallWatch.Tab(tabs[_active].Index);
             if (FeatureBoxOn)   // modal: the page drawn dimmed under it on a repaint only (T-0786, T-0812)
             {
-                DrawPageUnderBox(tabs[_active], new Rect(0f, 0f, body.width, body.height));
+                DrawPageUnderBox(tabs[_active], new Rect(0f, 0f, body.width, body.height), true);
                 DrawFeatureBox(new Rect(0f, 0f, body.width, body.height));
             }
             else tabs[_active].DrawTab(new Rect(0f, 0f, body.width, body.height));
