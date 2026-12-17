@@ -28,8 +28,8 @@ concept before changing its feature. Where the code lives:
   double-purposes"). **Go only teleports**, start state or not. Restoring
   is **Restart**: F7, the bottom line's RESTART, a death revive, the
   *Restart* button on the editor's Start state row and the Practice tab's
-  **start strip** (T-0256: pinned on top for the selected spot, with
-  the spot's run state; no Practice mode toggle since T-0574).
+  bottom line (the start strip on top went with T-0884; no Practice mode
+  toggle since T-0574).
 - **Practice mode is the practice file being loaded** (author, 2026-12-12,
   T-0574: no switch, no F9, no `[Runs] PracticeMode`). With it loaded every
   placement at a timed spot arms its run - Restart, Go, a death's restart
