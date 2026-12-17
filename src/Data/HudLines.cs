@@ -146,7 +146,7 @@ namespace ForestOverlay.Data
             // The clock only (author, 2026-10-14, T-0336): it sits in the
             // splits panel by default and shows here when popped out.
             L("runtimer", "Run", "ShowRunTimer", "Run timer",
-              "The run's clock, when it is not in the splits panel (Edit HUD: Splits panel, Run timer)."),
+              "The run's clock, when the splits panel is off (it holds the clock while on, T-0849)."),
             Off("runtimer", "Delta", "ShowRunDelta", "Live delta",
               "Ahead (-) or behind (+) right now. A dash off the comparison's path."),
             // Off until ticked (added after the HUD settings: the old look stays).

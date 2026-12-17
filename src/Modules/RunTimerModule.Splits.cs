@@ -217,7 +217,7 @@ namespace ForestOverlay.Modules
             LoadsAt = new float[0];
             Unfinished = new List<UnfinishedAttempt>();
             TimeDecimals = c.Bind("Splits", "TimeDecimals", 2, "Decimal places for split times (0-3). Attempts always save milliseconds.");
-            DeltaDecimals = c.Bind("Splits", "DeltaDecimals", 2, "Decimal places for deltas (0-3). The live delta keeps one.");
+            DeltaDecimals = c.Bind("Splits", "DeltaDecimals", 2, "Decimal places for deltas (0-3). The live delta keeps one. Not read while Edit HUD has one Decimals (T-0849): the deltas take TimeDecimals.");
             // The own pick of Compare to is kept across launches (the practice file's tab shares the entry);
             // a board run is not: it is never written, a launch starts on the saved own pick.
             _compareCfg = c.Bind("Runs", "CompareTo", "Best",
@@ -226,7 +226,7 @@ namespace ForestOverlay.Modules
             if (RunsBoard.ParseOwnKind(_compareCfg.Value, out savedCmp)) { ReferenceKind = savedCmp; _prevOwn = savedCmp; }
             _panelOpacity = c.Bind("Splits", "PanelOpacity", TimerLayout.DefaultOpacity, "Opacity of the panel's background, 0 (none) to 1 (solid). The text stays solid.");
             _timerInPanel = c.Bind("Splits", "TimerInPanel", true,
-                "The run timer inside the splits panel, as in LiveSplit (false: on its own - the HUD's Run timer value).");
+                "The run timer inside the splits panel, as in LiveSplit (false: on its own - the HUD's Run timer value). Not read while cut to the mock (T-0849): the clock stays in the panel.");
             bool[] colDefaults = TimerLayout.ColumnDefaults;
             for (int i = 0; i < ColCount; i++)
             {
@@ -247,7 +247,7 @@ namespace ForestOverlay.Modules
                 "The timer's look: Panel (dark backdrop), Transparent (no backdrop, the current split keeps a band), Compact (a right-aligned list) or ClockOnly.");
             _headingsCfg = c.Bind("Splits", "ColumnHeadings", false, "Headings over the timer's columns.");
             _clockColourCfg = c.Bind("Splits", "ClockColoured", false,
-                "The clock coloured ahead / behind as LiveSplit's (T-0336); off: white, as the T-0712 mock (the deltas carry it).");
+                "The clock coloured ahead / behind as LiveSplit's (T-0336); off: white, as the T-0712 mock (the deltas carry it). Not read while cut to the mock (T-0849).");
             _liveDeltaCfg = c.Bind("Splits", "LiveDelta", true,
                 "The current split's delta follows the player's place on the comparison's recorded path (personal best, last run, a runner's run): ahead or behind right now, a dash off the path. Off: the running delta shows once behind, as LiveSplit's.");
             _aheadCfg = c.Bind("Splits", "ColourAhead", HudTrend.Format(SplitColours.DefaultAhead), "Timer and finish screen: ahead of the comparison (#RRGGBB).");

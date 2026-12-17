@@ -64,7 +64,7 @@ namespace ForestOverlay.Modules
         private readonly GUIContent[] _resColShort = new GUIContent[ResCols];
         // Lines: best possible time, attempts, PB chance, total playtime, golds.
         private const int ResLines = 5;
-        private const int LineGolds = TimerLayout.ResultGoldsLine;
+        private const int LineGolds = TimerLayout.ResultGoldsLine, LinePbChance = 2;
         private static readonly string[] ResLineKeys = { "BestPossible", "Attempts", "PbChance", "Playtime", "Golds" };
         private static readonly string[] ResLineNames = { "Best possible time", "Attempts", "PB chance (next run)", "Total playtime", "Golds" };
 
@@ -205,7 +205,7 @@ namespace ForestOverlay.Modules
                 profiles.RegisterProfileEntry(_resLineCfg[i], null);
                 _resLineLabels[i] = new GUIContent(ResLineNames[i].ToUpperInvariant());
                 _resLineValues[i] = new GUIContent("");
-                _resLineOptionText[i] = new GUIContent(i == 2 ? "PB chance" : ResLineNames[i]);   // the mock's row name (T-0849)
+                _resLineOptionText[i] = new GUIContent(i == LinePbChance ? "PB chance" : ResLineNames[i]);   // the mock's row name (T-0849)
             }
             _resRowsCfg = c.Bind("Splits", "ResultsRows", TimerLayout.DefaultResultRows,
                 "Results panel: splits shown at once; a longer run scrolls on the up / down keys.");
@@ -627,8 +627,9 @@ namespace ForestOverlay.Modules
             y += 8f;
 
             // The lines ticked, and the load-removed time after a run with loads.
-            for (int i = 0; i < ResLines; i++)
+            for (int k = 0; k < ResLines; k++)
             {
+                int i = PageLineOrder[k];   // the Finish page's order, the mock's (T-0849)
                 if (!_resLineCfg[i].Value || !TimerLayout.ResultLineOffered(i)) continue;   // Golds cut to the mock (T-0849)
                 if (i == LineGolds && _resRows <= 1) continue;   // one row: its gold is the PB
                 if (draw) DrawLine(x, y, w, _resLineLabels[i], _resLineValues[i]);
