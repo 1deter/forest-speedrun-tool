@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
 using ForestOverlay.Game;
@@ -6,20 +7,37 @@ using UnityEngine;
 namespace ForestOverlay.Modules
 {
     // ------------------------------------------------------------------
-    // The game's option menus' < > settings as dropdowns (T-0588;
-    // decisions.md *Game menu < > settings become dropdowns*,
-    // docs/mocks/T-0588.html rev 3). Game/OptionMenus finds the rows and
-    // opens one on a press; this draws each row's dark box with its value
-    // centred and a caret where the right arrow was, and the open list
-    // over the box (Core/Dropdown, the fullscreen menu's look, a filter
-    // line above 6 choices). A pick sets the game's own value, exactly as
-    // an arrow would. Sets nothing the arrows could not: Core, both files.
+    // The game's option menus in the overlay's form (T-0588, T-0780;
+    // decisions.md *Game menu < > settings become dropdowns*, docs/ui-pass.md
+    // *The closing review* rounds 9-12, docs/mocks/T-0588.html rev 6).
+    // Game/OptionMenus finds the rows, switches off the game's box, value
+    // text and arrows of each row this draws, and opens one on a press.
+    // This draws:
+    //   - FOREST OVERLAY and the version top left, where the overlay menu has
+    //     them;
+    //   - each < > row with no box: a two-choice row as its two words in the
+    //     arrows' order, the pick white and underlined in yellow (a click
+    //     flips it); a longer list as its value and one thin chevron; values
+    //     and chevrons 8 units off the row's right edge;
+    //   - the open list in place under its row (Core/Dropdown.Draw, the one
+    //     list form: typing on the value, 8 rows, one row per wheel step, the
+    //     flat bar); the game's rows cannot move down, so the list lies over
+    //     them on the menu's black; a list that would run off the screen's
+    //     bottom opens upward (Dropdown.CoverBottom, I-0207);
+    //   - a row lit in the hover yellow under the pointer or the keys / pad
+    //     (I-0208); a click anywhere on the lit row acts.
+    // The slider rows stay the game's (no UISlider member is confirmed yet:
+    // tasks/notes/T-0780.md). A pick sets the game's own value, exactly as an
+    // arrow would. Sets nothing the arrows could not: Core, both files.
     // ------------------------------------------------------------------
     public sealed class OptionMenusModule : OverlayModule
     {
         public override ModuleKind Kind { get { return ModuleKind.Core; } }
         public override string Id { get { return "optionmenus"; } }
         public override string DisplayName { get { return "Option menus"; } }
+
+        private const int ValueSize = 14;
+        private const float ListRowShare = 30f / 37f;   // the mock's choice row (30) to the game's row (37)
 
         private readonly Dropdown _dd = new Dropdown();
         private int _row = -1;                 // the row whose list is open
@@ -29,17 +47,18 @@ namespace ForestOverlay.Modules
         private GUIContent[] _text = new GUIContent[0];
         private string[] _textFor = new string[0];
         private float[] _roomFor = new float[0];
+        private GUIContent[][] _words = new GUIContent[0][];   // a two-choice row's words, by game index
+        private string[][] _wordsFor = new string[0][];
         private readonly GUIContent _probe = new GUIContent();
-        private GUIStyle _value;
-        private static Texture2D _white;
-        private static readonly Color Dark = new Color(0.047f, 0.047f, 0.047f, 1f);
-        private static readonly Color Hover = new Color(1f, 0.93f, 0.55f, 1f);
+        private static readonly GUIContent TitleWord = new GUIContent(Watermark.Word);
+        private static readonly GUIContent TitleVersion = new GUIContent("V" + OverlayPlugin.PluginVersion);
+        private float _titleW = -1f, _titleK = -1f;
+        private static readonly Color ListBack = new Color(0.031f, 0.031f, 0.031f, 1f);
 
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
-            _dd.Configure(true);
-            _dd.FitScreen = true;
+            _dd.Look(ValueSize, 30f);
             OptionMenus.ListIsOpen = ListIsOpen;
             OptionMenus.Install(ctx.Log, OverlayPlugin.PluginGuid);
         }
@@ -86,14 +105,10 @@ namespace ForestOverlay.Modules
                     Dropdown.CloseAll(); _row = -1; OptionMenus.NoteEscClosed(); e.Use();
                     return;
                 }
-                if (_dd.IsOpen) Dropdown.BeginFrame();
-                if (e.type == EventType.Repaint && !OptionMenus.NguiPopupOpen()) DrawBoxes(k);
-                if (_dd.IsOpen) PlaceOpen(k);
-                if (_dd.IsOpen)
-                {
-                    int picked = _dd.DrawMenu(0f, Screen.height / k);
-                    if (picked >= 0) Picked(picked);
-                }
+                // the list's clicks, wheel and keys (not on the frame it opened: it has not drawn yet)
+                if (_dd.IsOpen && !opening) Dropdown.BeginFrame();
+                if (e.type == EventType.Repaint) DrawTitle();
+                if (!OptionMenus.NguiPopupOpen()) DrawRows(k, e);
             }
             finally { WinPx.K = 1f; }
         }
@@ -101,26 +116,17 @@ namespace ForestOverlay.Modules
         private void OpenRow(int row, float k)
         {
             if (row < 0) return;
-            System.Collections.Generic.List<string> choices = OptionMenus.Items(row);
+            List<string> choices = OptionMenus.Items(row);
             if (choices == null) return;
             _row = row;
             _items = OptionRows.Items(OptionMenus.Name(row), choices, OptionMenus.Swatch(row) ? OptionMenus.TintArt() : null);
             _openChoices = new string[choices.Count];
             choices.CopyTo(_openChoices);
             _dd.SetItems(_items);
-            _openFrame = Time.frameCount;
-            PlaceOpen(k);
-            _dd.Open();
-        }
-
-        private void PlaceOpen(float k)
-        {
             Rect px;
-            if (_row < 0 || !OptionMenus.BoxOf(_row, out px)) return;
-            // the list's pick row sits over the box: as high as the panel's own row
-            float rowH = DropdownMath.OverRowH;
-            float cy = (px.y + px.height * 0.5f) / k;
-            _dd.Place(new Rect(px.x / k, cy - rowH * 0.5f + 1f, px.width / k, rowH), OptionMenus.Index(_row));
+            if (OptionMenus.RowOf(row, out px)) _dd.Look(ValueSize, Mathf.Round(px.height / k * ListRowShare));
+            _openFrame = Time.frameCount;
+            _dd.Open();
         }
 
         private void Picked(int index)
@@ -130,103 +136,128 @@ namespace ForestOverlay.Modules
             OptionMenus.Set(row, index, "list");
         }
 
-        // --- each row's box: the game's dark box, its value centred, a caret where the right arrow was ---
+        // --- the title, as the overlay menu has it ---
 
-        private void DrawBoxes(float k)
+        private void DrawTitle()
         {
-            Styles();
-            if (OptionMenus.Count > _text.Length) { _text = new GUIContent[OptionMenus.Count]; _textFor = new string[OptionMenus.Count]; _roomFor = new float[OptionMenus.Count]; }
-            Vector2 m = WinPx.Mouse;
+            if (_titleW < 0f || _titleK != WinPx.K)
+            {
+                _titleK = WinPx.K;
+                _titleW = MenuRows.Width(TitleWord, 15, false);
+            }
+            float x = MenuFrame.Margin, y = MenuFrame.TitleTop;
+            MenuRows.Text(new Rect(x, y, _titleW + 4f, 18f), TitleWord, 15, TextAnchor.MiddleLeft, MenuRows.White, false);
+            MenuRows.Text(new Rect(x + _titleW + 12f, y + 1f, 200f, 18f), TitleVersion, 13, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+        }
+
+        // --- the rows: no box, the value at the right ---
+
+        private void DrawRows(float k, Event e)
+        {
+            int n = OptionMenus.Count;
+            if (n > _text.Length)
+            {
+                _text = new GUIContent[n]; _textFor = new string[n]; _roomFor = new float[n];
+                _words = new GUIContent[n][]; _wordsFor = new string[n][];
+            }
+            bool repaint = e.type == EventType.Repaint;
             bool listOpen = _dd.IsOpen;
-            for (int i = 0; i < OptionMenus.Count; i++)
+            Vector2 m = WinPx.Mouse;
+            // the row the keys / pad are on is lit as the pointer lights one: the hover yellow, no outline (I-0208)
+            int keyRow = repaint && !listOpen ? OptionMenus.KeyRow() : -1;
+            for (int i = 0; repaint && i < n; i++)
             {
                 Rect px;
-                if (!OptionMenus.BoxOf(i, out px)) continue;
-                Rect r = new Rect(px.x / k, px.y / k, px.width / k, px.height / k);
-                // the open list is shorter than the game's row: our dark box stays under it, or a band of the
-                // lit game row shows above and below the list (forest-ux run 14, T-0722)
-                if (listOpen && i == _row) { Fill(r, Dark); continue; }
+                if (!OptionMenus.RowOf(i, out px)) continue;
+                OptionMenus.HideGamePieces(i);
                 OptionMenus.KeepTitle(i);
-                bool hover = !listOpen && r.Contains(m);
+                if (listOpen && i == _row) continue;   // drawn last, over the rows below
+                Rect r = new Rect(px.x / k, px.y / k, px.width / k, px.height / k);
+                Rect box;
+                if (!OptionMenus.BoxOf(i, out box)) continue;
+                float boxW = box.width / k;
+                bool hover = !listOpen && (r.Contains(m) || i == keyRow);
+                int count = OptionMenus.ChoiceCount(i);
                 if (OptionMenus.Swatch(i))
                 {
-                    OptionMenus.BoostSwatch(i);   // the game's cubes, their tint raised (T-0710)
-                    // the colour swatch sits between the game's own < > arrows: our dark box covers only those two
-                    // sprites' rects (measured), a chevron in the right one; the swatch itself stays the game's (T-0701)
-                    Rect bw, fw;
-                    if (!OptionMenus.ArrowsOf(i, out bw, out fw)) continue;
-                    // whole device pixels, 2 px wider each way: the sprites' anti-aliased edges left white dashes
-                    Rect bk = Cover(bw, k), fk = Cover(fw, k);
-                    // hovered, the game lights the row's middle grey: our covers take the same grey so the row
-                    // stays one box (forest-ux 2026-12-13, measured (56,56,56); T-0722)
-                    Color cover = hover ? SwatchHover : Dark;
-                    Fill(bk, cover);
-                    // the chevron sits where every other row's does (28 units in from the box's right edge), so the
-                    // > cover reaches that slot too
-                    float sx = Mathf.Min(fk.x, r.xMax - 28f);
-                    Fill(new Rect(sx, fk.y, Mathf.Max(fk.xMax, r.xMax) - sx, fk.height), cover);
-                    Chevron.InBox(r, 28f, hover ? Hover : new Color(1f, 1f, 1f, 0.7f), ChevronDir.Down);
+                    // the game's cubes stay where they are, their tint raised (T-0710); the chevron at the right
+                    OptionMenus.BoostSwatch(i);
+                    float side = Dropdown.ChevronFor(r.height);
+                    Chevron.Draw(r.xMax - Dropdown.Edge - side * 0.5f, r.y + r.height * 0.5f, side, hover ? MenuRows.Hover : MenuRows.Grey, ChevronDir.Down);
                     continue;
                 }
-                Fill(r, Dark);   // the game's own dark box, no outline of ours
-                string v = OptionMenus.Value(i);
-                float room = r.width - 48f;
-                if (!ReferenceEquals(v, _textFor[i]) || _roomFor[i] != room)
-                {
-                    // measured once per value change: a long value ends in "..." inside its box
-                    _textFor[i] = v;
-                    _roomFor[i] = room;
-                    if (_text[i] == null) _text[i] = new GUIContent();
-                    _text[i].text = TextCut.Ellipsis(OptionRows.DisplayText(OptionMenus.Name(i), OptionMenus.Index(i), v), room, Measure);
-                }
-                _value.normal.textColor = hover ? Hover : Color.white;
-                WinPx.Label(new Rect(r.x + 24f, r.y, r.width - 48f, r.height), _text[i], _value);
-                // a two-choice row is a button: it flips on a click, no chevron
-                if (OptionRows.HasCaret(OptionMenus.ChoiceCount(i))) Chevron.InBox(r, 28f, hover ? Hover : new Color(1f, 1f, 1f, 0.7f), ChevronDir.Down);
+                if (OptionRows.IsFlip(count)) DrawWords(i, r, hover);
+                else DrawValue(i, r, boxW, hover, OptionRows.HasCaret(count));
+            }
+            if (!listOpen || _row < 0) return;
+            Rect op;
+            if (!OptionMenus.RowOf(_row, out op)) return;
+            Rect row = new Rect(op.x / k, op.y / k, op.width / k, op.height / k);
+            // the game's rows below cannot move down: the list lies over them on the menu's black; one
+            // that would run off the screen's bottom opens upward over the rows above (I-0207)
+            _dd.CoverBottom = Screen.height / k;
+            float lh = _dd.ListHeight;
+            if (repaint && lh > 0f) MenuRows.Fill(new Rect(row.x - 8f, _dd.ListTop(row), row.width + 8f, lh), ListBack);
+            int picked = _dd.Draw(row, OptionMenus.Index(_row), "");
+            if (picked >= 0) Picked(picked);
+            else if (!_dd.IsOpen) _row = -1;
+        }
+
+        // A list row: the value right-aligned 8 units off the edge, a thin chevron after it.
+        private void DrawValue(int i, Rect r, float boxW, bool hover, bool chevron)
+        {
+            float side = chevron ? Dropdown.ChevronFor(r.height) : -Dropdown.ChevronGap;
+            float right = r.xMax - Dropdown.Edge;
+            float valueR = right - side - Dropdown.ChevronGap;
+            string v = OptionMenus.Value(i);
+            float room = Mathf.Max(0f, boxW - Dropdown.Edge - side - Dropdown.ChevronGap);
+            if (!ReferenceEquals(v, _textFor[i]) || _roomFor[i] != room)
+            {
+                // measured once per value change: a long value ends in "..." inside the old box's width
+                _textFor[i] = v;
+                _roomFor[i] = room;
+                if (_text[i] == null) _text[i] = new GUIContent();
+                _text[i].text = TextCut.Ellipsis(OptionRows.DisplayText(OptionMenus.Name(i), OptionMenus.Index(i), v), room, Measure);
+            }
+            MenuRows.Text(new Rect(valueR - room, r.y, room, r.height), _text[i], ValueSize, TextAnchor.MiddleRight, hover ? MenuRows.Hover : MenuRows.White, true);
+            if (chevron) Chevron.Draw(right - side * 0.5f, r.y + r.height * 0.5f, side, hover ? MenuRows.Hover : MenuRows.Grey, ChevronDir.Down);
+        }
+
+        // A two-choice row: both words at the right in the arrows' order, the pick white and underlined
+        // in yellow, the other grey (lit on hover: a click anywhere on the row flips to it).
+        private void DrawWords(int i, Rect r, bool hover)
+        {
+            List<string> items = OptionMenus.Items(i);
+            if (items == null || items.Count != 2) return;
+            if (_words[i] == null) { _words[i] = new[] { new GUIContent(), new GUIContent() }; _wordsFor[i] = new string[2]; }
+            string name = OptionMenus.Name(i);
+            for (int w = 0; w < 2; w++)
+            {
+                if (ReferenceEquals(items[w], _wordsFor[i][w])) continue;
+                _wordsFor[i][w] = items[w];
+                _words[i][w].text = OptionRows.DisplayText(name, w, items[w]);
+            }
+            int picked = OptionMenus.Index(i);
+            int first = OptionMenus.FirstWord(i);
+            float gap = Mathf.Round(ValueSize * 1.2f);
+            float right = r.xMax - Dropdown.Edge;
+            for (int s = 1; s >= 0; s--)
+            {
+                int w = s == 0 ? first : 1 - first;
+                GUIContent c = _words[i][w];
+                float ww = MenuRows.Width(c, ValueSize, true);
+                Rect wr = new Rect(right - ww, r.y, ww, r.height);
+                bool on = w == picked;
+                MenuRows.Text(wr, c, ValueSize, TextAnchor.MiddleCenter, on ? MenuRows.White : hover ? MenuRows.Hover : MenuRows.Grey, true);
+                if (on) MenuRows.Fill(new Rect(wr.x, r.y + r.height * 0.5f + ValueSize * 0.75f, ww, 2f), MenuRows.Yellow);
+                right -= ww + gap;
             }
         }
 
         private float Measure(string t)
         {
             _probe.text = t;
-            return WinPx.CalcSize(_value, _probe).x;
-        }
-
-        private void Styles()
-        {
-            if (_white == null)
-            {
-                _white = new Texture2D(1, 1);
-                _white.SetPixel(0, 0, Color.white);
-                _white.Apply();
-            }
-            if (_value != null) return;
-            _value = UiKit.Style(GUI.skin.label);
-            _value.fontSize = 14;
-            _value.alignment = TextAnchor.MiddleCenter;
-            _value.wordWrap = false;
-            _value.richText = false;
-            _value.clipping = TextClipping.Clip;
-            _value.padding = new RectOffset(0, 0, 0, 0);
-            _value.normal.background = null; _value.hover.background = null; _value.active.background = null;
-        }
-
-        // A sprite's measured screen rect (device pixels) widened to whole pixels plus 2 each side, in IMGUI units.
-        private static Rect Cover(Rect px, float k)
-        {
-            float x0 = Mathf.Floor(px.x) - 2f, y0 = Mathf.Floor(px.y) - 2f;
-            float x1 = Mathf.Ceil(px.xMax) + 2f, y1 = Mathf.Ceil(px.yMax) + 2f;
-            return new Rect(x0 / k, y0 / k, (x1 - x0) / k, (y1 - y0) / k);
-        }
-
-        private static readonly Color SwatchHover = new Color(0.22f, 0.22f, 0.22f, 1f);
-
-        private static void Fill(Rect r, Color c)
-        {
-            Color was = GUI.color;
-            GUI.color = c;
-            WinPx.DrawTexture(r, _white);
-            GUI.color = was;
+            return MenuRows.Width(_probe, ValueSize, true);
         }
     }
 }

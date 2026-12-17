@@ -545,6 +545,51 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class ReplayBar
     {
+        // The replay's binds (T-0776; T-0783 round 5: views by V alone, 1 / 2 / 3 the SPLITS /
+        // INPUTS / ACTIONS words, RIGHT CLICK the cursor), PracticeRunModule.Camera's order.
+        public const int Pause = 0, Back = 1, Forward = 2, Back5 = 3, Forward5 = 4, FrameBack = 5, FrameForward = 6,
+                         Slower = 7, Faster = 8, View = 9, Splits = 10, Inputs = 11, Actions = 12, Cursor = 13, Restart = 14;
+        public const int KeyCount = 15;
+
+        /// The key row's items after ESC DONE (mock rp): pause, 5 s, 1 s, a frame, the speed, the cursor; FLY's three in the free view.
+        public const int ItemPause = 0, ItemFive = 1, ItemOne = 2, ItemFrame = 3, ItemSpeed = 4, ItemCursor = 5,
+                         ItemFly = 6, ItemUpDown = 7, ItemFast = 8, Items = 9;
+        public static readonly string[] Words = { "PAUSE", "5 S", "1 S", "FRAME", "SPEED", "CURSOR", "FLY", "DOWN / UP", "FAST" };
+        public const string PlayWord = "PLAY";
+
+        /// The bar's words with their keys (mock rp): SPLITS / INPUTS / ACTIONS, then the views.
+        public static readonly string[] ShowWords = { "SPLITS", "INPUTS", "ACTIONS" };
+        public static readonly string[] ViewWords = { "CHASE", "FIRST PERSON", "TOP", "FREE" };   // the mock's words (TOP: the trajectory view)
+
+        /// Why ACTIONS cannot list the watched run's actions now (forest-ux I-0216), or null: the list
+        /// sits under the splits in the timer, so it needs SPLITS on and a run with splits (a
+        /// recording has none). Meanwhile ACTIONS greys and the clock line keeps naming the last action.
+        public static string ActionsBlocked(bool splitsShown, bool recording)
+        {
+            if (recording) return "ACTIONS: a recording has no splits to list its actions under - the last one shows beside the clock.";
+            if (!splitsShown) return "ACTIONS lists the actions under the splits: turn SPLITS on first.";
+            return null;
+        }
+
+        /// The Runs tab's replay camera help, from the bound keys (`replay` by the constants
+        /// above; `fly`: forward, left, back, right, down, up, fast).
+        public static string Help(string[] replay, string[] fly)
+        {
+            return "Plays the comparison run back and follows its ghost (a recording made here: Recordings, above). " +
+                   "Close this window to use the keys: " + K(replay[Pause]) + " play / pause, " +
+                   K(replay[Back5]) + " / " + K(replay[Forward5]) + " 5 s back / on (" + K(replay[Back]) + " / " + K(replay[Forward]) + " 1 s), " +
+                   K(replay[FrameBack]) + " and " + K(replay[FrameForward]) + " one frame, " +
+                   K(replay[Faster]) + " / " + K(replay[Slower]) + " faster / slower, " +
+                   K(replay[View]) + " the next view, " + K(replay[Splits]) + " / " + K(replay[Inputs]) + " / " + K(replay[Actions]) +
+                   " the splits, inputs and actions, " + K(replay[Cursor]) + " frees the cursor for the bar, " +
+                   K(replay[Restart]) + " from the start, Esc stops. " +
+                   "Free view: " + K(fly[0]) + " " + K(fly[1]) + " " + K(fly[2]) + " " + K(fly[3]) + " fly, " +
+                   K(fly[4]) + " / " + K(fly[5]) + " down / up, " + K(fly[6]) + " faster. " +
+                   "First person shows where the runner looked, with their arms and held item, for runs recorded from this version on; older runs face where they moved.";
+        }
+
+        private static string K(string name) { return string.IsNullOrEmpty(name) ? "-" : name; }
+
         /// Where x sits along a track from `left`, `width` wide: 0 to 1.
         public static float Fraction(float x, float left, float width)
         {

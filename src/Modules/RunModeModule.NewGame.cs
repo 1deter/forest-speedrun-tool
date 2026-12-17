@@ -51,7 +51,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent StartNewText = new GUIContent("Start new game");
         private static readonly GUIContent ResetNewText = new GUIContent("Reset (new game)");
         private static readonly GUIContent StartNewTip = new GUIContent(
-            "Starts the game's own new game at this difficulty and spawn; the run clock starts on your first move. The Start key (F7 by default) does the same, and during an attempt it resets.");
+            "Starts the game's own new game at this difficulty and spawn; the run clock starts on the first move. The Start key (F7 by default) does the same, and during an attempt it resets.");
 
         private static GUIContent[] BuildSpawnText()
         {
@@ -334,7 +334,7 @@ namespace ForestOverlay.Modules
             string why = NoticeRules.RunNotStartedWhy(cause, out go);
             if (go == NoticeRules.Go.Updates)
                 Ctx.Notice.ShowGo(NoticeKind.NotDone, NoticeRules.RunNotStarted, why, UpdateModule.TabId, "Updates");
-            else if (go == NoticeRules.Go.Runs)
+            else if (go == NoticeRules.Go.Runs && (Ctx.RunsTabOwner == null || Ctx.RunsTabOwner.HasTab))   // the practice file has no Runs tab (T-0762)
                 Ctx.Notice.ShowGo(NoticeKind.NotDone, NoticeRules.RunNotStarted, why, Ctx.RunsTabOwner != null ? Ctx.RunsTabOwner.Id : RunsTabModule.TabId, "Runs");
             else Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, why);
         }

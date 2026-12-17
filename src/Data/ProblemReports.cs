@@ -476,6 +476,12 @@ namespace ForestOverlay.Data
         }
 
         /// "1 problem report", "2 problem reports".
+        /// The line left where the held reports' row was after SEND / DELETE (T-0782).
+        public static string HeldAnswerWords(int n, bool sent)
+        {
+            return Plural(n, "report") + (sent ? " sent" : " deleted");
+        }
+
         public static string Plural(int n, string noun)
         {
             return n.ToString(CultureInfo.InvariantCulture) + " " + noun + (n == 1 ? "" : "s");

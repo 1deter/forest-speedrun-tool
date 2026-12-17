@@ -1,0 +1,598 @@
+using ForestOverlay.Data;
+using UnityEngine;
+
+namespace ForestOverlay.Core
+{
+    /// A row's height and type sizes: the kit's rows take one (T-0773).
+    public struct RowLook
+    {
+        public readonly float H;
+        public readonly int Label, Value;
+
+        public RowLook(float h, int label, int value) { H = h; Label = label; Value = value; }
+    }
+
+    // ------------------------------------------------------------------
+    // The kit every overlay frame draws from (T-0773; docs/ui-pass.md *The
+    // closing review* rounds 1-12; mocks docs/mocks/T-0712-settings.html,
+    // T-0712-edithud.html, T-0712-compare.html; docs/ux.md):
+    //
+    // - a heading is a band: #262626, white capitals, full width, no rule
+    //   between it and its first row (Band); a heading with a tick carries
+    //   the tick in the band (BandTick) and, off, its rows grey in place
+    //   (the caller passes `off` to them: the layout does not move);
+    // - a plain tick row: the label flush left, the tick at the right
+    //   (TickRow); a row that opens its own page or has a reorder handle
+    //   keeps the tick at the left, the arrow / handle at the right
+    //   (LeadRow, GripRow);
+    // - a choose-one of up to four: underlined words (Choice);
+    // - a typed value has no box: clicked, a yellow caret follows it, ESC
+    //   puts it back, Enter keeps it (Value, Data/CaretEdit, TypeKeys);
+    // - a number: a hairline slider and its typed boxless number, no unit
+    //   (Number, Data/SliderNumber);
+    // - an action: bare capitals (Action, ActionRow);
+    // - a key cap holds only the key (KeyCap); ESC + its word at the
+    //   bottom left (EscWord);
+    // - ONE yellow (Yellow, 227,195,0); the best-time gold stays its own.
+    //
+    // Sizes are the mocks' pixels at 1080 high in the menu's units (800
+    // high: x 0.74). Labels arrive in sentence case, values and actions in
+    // capitals (the kit draws the text it is given: nothing allocates).
+    // ------------------------------------------------------------------
+    public static partial class MenuRows
+    {
+        // 44 px rows, 36 px in lists and KEYS; a band 28 px (8 px of ground over it in a list).
+        public const float RowH = 32.5f, DenseH = 27f, BandH = 21f, BandGap = 16f, DenseGap = 6f, BandPad = 7f;
+        /// Values and ticks sit this far off the row's right edge (8 px).
+        public const float Inset = 6f;
+        /// A column is 640 px, two sit 84 px apart.
+        public const float ColW = 474f, ColGap = 62f;
+        public const float TickSide = 13f, SliderW = 148f, NumW = 44f;
+        public const int LabelSize = 15, DenseLabelSize = 14, ValueSize = 13, BandSize = 10, CapSize = 9, EscSize = 18;
+
+        /// A page's rows (Settings), a list's (KEYS, the spot list) and Edit HUD's narrow side list.
+        public static readonly RowLook PageRow = new RowLook(RowH, LabelSize, ValueSize);
+        public static readonly RowLook DenseRow = new RowLook(DenseH, DenseLabelSize, ValueSize);
+        public static readonly RowLook SideRow = new RowLook(28f, 13, 11);
+
+        /// A heading band's fill (#262626) and the slider's hairline (#777).
+        public static readonly Color BandFill = new Color(0.149f, 0.149f, 0.149f, 1f);
+        public static readonly Color Hairline = new Color(0.467f, 0.467f, 0.467f, 1f);
+
+        private static readonly GUIContent EscCap = new GUIContent("ESC");
+        private static readonly GUIContent DashText = new GUIContent("—");
+
+        // the last band's bottom: the row right under it draws no rule
+        private static float _bandEndX = float.NaN, _bandEndY = float.NaN;
+
+        // --- the band -----------------------------------------------------------------
+
+        /// Paints a band in `band` (no ground above it): the fill, the white capitals, a tick at
+        /// the right when `tick` is 0 (off) or 1 (on). BlockFrame's stuck bands and Settings' KEYS
+        /// paint through here, so every heading is the same band.
+        public static void PaintBand(Rect band, GUIContent text, int tick, bool hot)
+        {
+            Fill(band, BandFill);
+            float right = tick >= 0 ? TickSide + BandPad * 2f : BandPad;
+            Text(new Rect(band.x + BandPad, band.y, Mathf.Max(0f, band.width - BandPad - right), band.height), text, BandSize, TextAnchor.MiddleLeft, White, true);
+            if (tick >= 0) Tick(band.xMax - BandPad, band.y + band.height * 0.5f, tick == 1, hot);
+            _bandEndX = band.x;
+            _bandEndY = band.yMax;
+        }
+
+        /// A heading band at y, `gap` of ground above it (0 for a page's first heading, BandGap
+        /// between groups, DenseGap in KEYS): it sticks at the top of a frame that scrolls while
+        /// its group is in view (BlockFrame). Returns the y under it.
+        public static float Band(float x, float y, float w, GUIContent text, float gap)
+        {
+            Record(x, y, w, text, gap, -1);
+            PaintBand(new Rect(x, y + gap, w, BandH), text, -1, false);
+            return y + gap + BandH;
+        }
+
+        /// A heading band with its tick at the right; the band is the click. Off, the caller
+        /// greys the rows it governs in place. Returns true on a click.
+        public static bool BandTick(float x, ref float y, float w, GUIContent text, bool on, float gap)
+        {
+            Record(x, y, w, text, gap, on ? 1 : 0);
+            Rect band = new Rect(x, y + gap, w, BandH);
+            bool hot = Hot(band);
+            PaintBand(band, text, on ? 1 : 0, hot);
+            y += gap + BandH;
+            return Click(band);
+        }
+
+        // Stuck, a band keeps at most a list's ground above it (the mocks: 8 px + the band).
+        private static void Record(float x, float y, float w, GUIContent text, float gap, int tick)
+        {
+            float g = Mathf.Min(gap, DenseGap);
+            BlockFrame.Band(new Rect(x, y + gap - g, w, g + BandH), g, text, tick);
+        }
+
+        /// A row's top rule, one pixel; none right under a band.
+        public static void RowLine(float x, float y, float w)
+        {
+            if (Mathf.Abs(y - _bandEndY) < 0.5f && Mathf.Abs(x - _bandEndX) < 0.5f) return;
+            Fill(new Rect(x, y, w, Px), Line);
+        }
+
+        // --- ticks ----------------------------------------------------------------------
+
+        /// A square tick ending at `right`, centred on `cy`: yellow filled on, a grey frame off.
+        public static void Tick(float right, float cy, bool on, bool hot) { Tick(right, cy, on, hot, false); }
+
+        /// `dead`: its heading's tick is off - drawn grey in place.
+        public static void Tick(float right, float cy, bool on, bool hot, bool dead)
+        {
+            float s = TickSide;
+            Rect b = new Rect(right - s, cy - s * 0.5f, s, s);
+            if (dead) { if (on) Fill(b, Faint); else Frame(b, Faint); return; }
+            if (on) Fill(b, hot ? Hover : Yellow);
+            else Frame(b, hot ? Hover : Grey);
+        }
+
+        /// A plain tick row: the label flush left, the tick at the right; the row is the click.
+        /// `off`: grey and dead (its heading's tick is off); `waiting`: yellow, a second click is
+        /// wanted. Returns true on a click.
+        public static bool TickRow(float x, ref float y, float w, RowLook k, GUIContent label, bool on, bool off, bool waiting)
+        {
+            Rect r = new Rect(x, y, w, k.H);
+            RowLine(x, y, w);
+            bool hot = !off && Hot(r);
+            float lw = Mathf.Max(0f, w - TickSide - Inset * 3f);
+            Text(new Rect(x, y, lw, k.H), label, FitSize(label, k.Label, lw), TextAnchor.MiddleLeft,
+                 off ? Faint : waiting ? Yellow : hot ? Hover : White, false);
+            Tick(x + w - Inset, y + k.H * 0.5f, on, hot, off);
+            y += k.H;
+            return !off && Click(r);
+        }
+
+        /// The size a one-line label is drawn at to fit `w`: `size`, a step or three smaller for a
+        /// long one (never cut; a label longer still runs to its end).
+        public static int FitSize(GUIContent label, int size, float w)
+        {
+            int s = size;
+            while (s > size - 3 && Width(label, s, false) > w) s--;
+            return s;
+        }
+
+        public static bool TickRow(float x, ref float y, float w, RowLook k, GUIContent label, bool on)
+        {
+            return TickRow(x, ref y, w, k, label, on, false, false);
+        }
+
+        /// A row that opens its own page: the tick at the left (`tick` -1 none, 0 off, 1 on), the
+        /// label, a grey summary and the arrow at the right. `ticked` is the tick's value after a
+        /// click on it; returns true when the rest of the row was clicked. `picked` lights it.
+        public static bool LeadRow(float x, ref float y, float w, RowLook k, int tick, GUIContent label, GUIContent summary, bool picked, out bool ticked)
+        {
+            ticked = tick == 1;
+            Rect row = new Rect(x, y, w, k.H);
+            RowLine(x, y, w);
+            if (picked)
+            {
+                Fill(row, new Color(Yellow.r, Yellow.g, Yellow.b, 0.14f));
+                Fill(new Rect(x, y, 2f, k.H), Yellow);
+            }
+            float cy = y + k.H * 0.5f, lx = x;
+            if (tick >= 0)
+            {
+                Rect tr = new Rect(x, y, TickSide + 10f, k.H);
+                bool th = Hot(tr);
+                Tick(x + TickSide, cy, tick == 1, th);
+                if (Click(tr)) ticked = tick != 1;
+                lx = x + TickSide + 10f;
+            }
+            const float ArrowW = 12f;
+            float sw = summary != null && summary.text.Length > 0 ? Width(summary, k.Value, true) + 8f : 0f;
+            Rect rest = new Rect(lx, y, x + w - lx, k.H);
+            bool hot = Hot(rest);
+            Text(new Rect(lx, y, Mathf.Max(0f, x + w - lx - sw - ArrowW), k.H), label, k.Label, TextAnchor.MiddleLeft, hot ? Hover : White, false);
+            if (sw > 0f) Text(new Rect(x + w - ArrowW - sw, y, sw - 6f, k.H), summary, k.Value, TextAnchor.MiddleRight, Grey, true);
+            if (Repaint) Chevron.Draw(x + w - ArrowW * 0.5f, cy, 8f, hot ? Hover : Grey, ChevronDir.Right);
+            y += k.H;
+            return Click(rest);
+        }
+
+        /// A row of a list the runner orders: the tick at the left, the label, the handle at the
+        /// right. Returns the tick's value; `grip` is the handle's rect (the caller starts a drag there).
+        public static bool GripRow(float x, float y, float w, RowLook k, bool on, GUIContent label, out Rect grip)
+        {
+            grip = new Rect(x + w - 22f, y, 22f, k.H);
+            RowLine(x, y, w);
+            Rect tickR = new Rect(x, y, w - 24f, k.H);
+            bool hot = Hot(tickR);
+            float cy = y + k.H * 0.5f;
+            Tick(x + TickSide, cy, on, hot);
+            Text(new Rect(x + TickSide + 10f, y, Mathf.Max(0f, w - TickSide - 36f), k.H), label, k.Label, TextAnchor.MiddleLeft, hot ? Hover : White, false);
+            // the handle: three hairlines (no glyph to miss from the font)
+            Color g = Hot(grip) ? Hover : Grey;
+            for (int i = -1; i <= 1; i++) Fill(new Rect(grip.x + 5f, cy + i * 4f, 12f, Mathf.Max(Px, 1f)), g);
+            return Click(tickR) ? !on : on;
+        }
+
+        // --- underlined words ------------------------------------------------------------
+
+        /// A choose-one of up to four: the words at the right, the picked one white and
+        /// underlined in yellow, the others grey; too wide beside the label, they take the line
+        /// under it (still flush right). `off`: grey and dead. Returns the clicked word, else -1.
+        public static int Choice(float x, ref float y, float w, RowLook k, GUIContent label, GUIContent[] words, int picked, bool off)
+        {
+            float gap = Mathf.Round(k.Value * 1.2f);
+            float ww = -gap;
+            for (int i = 0; i < words.Length; i++) ww += Width(words[i], k.Value, true) + gap;
+            bool hasLabel = label != null && label.text.Length > 0;
+            float lw = hasLabel ? Width(label, k.Label, false) + 16f : 0f;
+            RowLine(x, y, w);
+            if (hasLabel) Text(new Rect(x, y, Mathf.Max(0f, w - (lw + ww <= w - Inset ? ww : 0f)), k.H), label, k.Label, TextAnchor.MiddleLeft, off ? Faint : White, false);
+            if (hasLabel && lw + ww > w - Inset) y += k.H;   // the words take the next line
+            int clicked = Words(x + w - Inset, y, k, words, picked, off, gap);
+            y += k.H;
+            return clicked;
+        }
+
+        // The words right-aligned to `right`; returns the clicked one.
+        private static int Words(float right, float y, RowLook k, GUIContent[] words, int picked, bool off, float gap)
+        {
+            int clicked = -1;
+            for (int i = words.Length - 1; i >= 0; i--)
+            {
+                float aw = Width(words[i], k.Value, true);
+                Rect r = new Rect(right - aw, y, aw, k.H);
+                bool on = i == picked && !off;
+                bool hot = !off && !on && Hot(r);
+                Text(r, words[i], k.Value, TextAnchor.MiddleCenter, off ? Faint : on ? White : hot ? Hover : Grey, true);
+                if (on) Fill(new Rect(r.x, y + k.H * 0.5f + k.Value * 0.75f, aw, 2f), Yellow);
+                if (!off && Click(r)) clicked = i;
+                right -= aw + gap;
+            }
+            return clicked;
+        }
+
+        /// A settings row with its answers at the right (T-0759): Choice at a given height and size.
+        public static int AnswerRow(float x, float y, float w, float h, GUIContent label, GUIContent[] answers, int picked, bool off, int labelSize, int answerSize)
+        {
+            return Choice(x, ref y, w, new RowLook(h, labelSize, answerSize), label, answers, picked, off);
+        }
+
+        /// A choose-one inside a band (the Runs board's filter): the words at the band's right in
+        /// its capitals, the picked one white and underlined in yellow, the others grey. Returns the
+        /// clicked word, else -1.
+        public static int BandWords(Rect band, GUIContent[] words, int picked)
+        {
+            RowLook k = new RowLook(band.height, BandSize, BandSize);
+            return Words(band.xMax - BandPad, band.y, k, words, picked, false, Mathf.Round(BandSize * 1.8f));
+        }
+
+        /// The room BandWords leaves word `index` in `band` under heading `head`: the band less its
+        /// pads, the heading, and the other words with their gaps (a word that may be long, the
+        /// runner's name, is cut to it; checker, T-0773). Measures: call it when the band moves.
+        public static float BandWordRoom(Rect band, GUIContent head, GUIContent[] words, int index)
+        {
+            float gap = Mathf.Round(BandSize * 1.8f);
+            float room = band.width - BandPad * 2f - Width(head, BandSize, true) - gap;
+            for (int i = 0; i < words.Length; i++)
+                if (i != index) room -= Width(words[i], BandSize, true) + gap;
+            return Mathf.Max(0f, room);
+        }
+
+        // --- a typed value -----------------------------------------------------------------
+
+        /// A value with no box at the right of `r`: a grey dash when empty; typing, the yellow
+        /// caret follows it. Returns true when it was clicked (the caller begins typing).
+        public static bool Value(Rect r, GUIContent shown, int size, bool typing, bool off)
+        {
+            return Value(r, shown, size, typing, off, false);
+        }
+
+        /// As Value; `bad`: the typed text cannot be kept - it shows red (T-0781).
+        public static bool Value(Rect r, GUIContent shown, int size, bool typing, bool off, bool bad)
+        {
+            if (typing) _typingFrame = Time.frameCount;
+            bool hot = !off && !typing && Hot(r);
+            bool empty = shown == null || shown.text.Length == 0;
+            float caret = typing ? 5f : 0f;
+            Rect tr = new Rect(r.x, r.y, r.width - caret, r.height);
+            if (empty && !typing) Text(tr, DashText, size, TextAnchor.MiddleRight, off ? Faint : hot ? Hover : Grey, true);
+            else if (!empty) Text(tr, shown, size, TextAnchor.MiddleRight, off ? Faint : bad ? Red : hot ? Hover : White, true);
+            if (typing) Fill(new Rect(r.xMax - 2f, r.y + r.height * 0.5f - size * 0.6f, 2f, size * 1.2f), Yellow);
+            return !off && !typing && Click(r);
+        }
+
+        /// A row with a typed value at its right: the label, the value. Returns true on a click on the value.
+        public static bool ValueRow(float x, ref float y, float w, RowLook k, GUIContent label, GUIContent shown, bool typing, bool off, bool capitals)
+        {
+            RowLine(x, y, w);
+            Text(new Rect(x, y, w * 0.45f, k.H), label, k.Label, TextAnchor.MiddleLeft, off ? Faint : typing ? Yellow : White, false);
+            Rect v = new Rect(x + w * 0.45f, y, w * 0.55f - Inset, k.H);
+            bool hit = Value(v, shown, capitals ? k.Value : k.Label, typing, off);
+            y += k.H;
+            return hit;
+        }
+
+        private static int _typingFrame = -10;
+
+        /// A value is typed on screen now (drawn with its caret this frame or the last): no
+        /// hotkey fires on a typed letter (ModuleHost).
+        public static bool TypingNow { get { return Time.frameCount - _typingFrame <= 1; } }
+
+        /// The typing keys of `edit` from this event: Enter, ESC, Backspace and letters, each used.
+        public static CaretEdit.Result TypeKeys(CaretEdit edit)
+        {
+            Event e = Event.current;
+            if (edit == null || !edit.Active || e == null || e.type != EventType.KeyDown) return CaretEdit.Result.None;
+            bool enter = e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter;
+            CaretEdit.Result r = edit.Key(enter, e.keyCode == KeyCode.Escape, e.keyCode == KeyCode.Backspace, e.character);
+            if (r != CaretEdit.Result.None || e.keyCode != KeyCode.None) e.Use();   // a typed value takes the keyboard
+            return r;
+        }
+
+        // --- a number ------------------------------------------------------------------------
+
+        public const int NumNone = 0, NumClick = 1, NumDrag = 2, NumDrop = 3;
+        private static int _dragId;
+        private static float _dragAt;
+
+        /// The slider `id` is being dragged (its thumb follows DragFraction).
+        public static bool Dragging(int id) { return id != 0 && _dragId == id; }
+        public static float DragFraction { get { return _dragAt; } }
+
+        /// A number row: the label, a hairline slider, the number with no box and no unit at the
+        /// right (typed in place: `typing` draws the caret). `fraction`: the thumb (0..1).
+        /// Returns NumClick (the number was clicked: begin typing), NumDrag (moving; `at` is the
+        /// slider's point 0..1), NumDrop (let go: write `at` once), else NumNone.
+        public static int Number(float x, ref float y, float w, RowLook k, int id, GUIContent label, float fraction, GUIContent number, bool typing, bool off, out float at)
+        {
+            return Number(x, ref y, w, k, id, label, fraction, number, typing, off, false, out at);
+        }
+
+        /// As Number; `bad`: the typed number cannot be kept - it shows red (I-0205).
+        public static int Number(float x, ref float y, float w, RowLook k, int id, GUIContent label, float fraction, GUIContent number, bool typing, bool off, bool bad, out float at)
+        {
+            at = fraction;
+            RowLine(x, y, w);
+            Rect num = new Rect(x + w - Inset - NumW, y, NumW, k.H);
+            Rect track = new Rect(num.x - 14f - SliderW, y, SliderW, k.H);
+            Text(new Rect(x, y, Mathf.Max(0f, track.x - x - 12f), k.H), label, k.Label, TextAnchor.MiddleLeft, off ? Faint : White, false);
+            bool dragging = Dragging(id);
+            float f = dragging ? _dragAt : fraction;
+            float cy = y + k.H * 0.5f;
+            bool th = !off && (dragging || Hot(track));
+            Fill(new Rect(track.x, cy, track.width, Mathf.Max(Px, 1f)), off ? Faint : Hairline);
+            Fill(new Rect(track.x + track.width * f - 1f, cy - 5.5f, 2f, 11f), off ? Faint : th ? Hover : White);
+            int result = NumNone;
+            if (Value(num, number, k.Value, typing, off, typing && bad)) result = NumClick;
+            Event e = Event.current;
+            if (!off && e != null && GUI.enabled)
+            {
+                Vector2 m = WinPx.Mouse;
+                if (e.type == EventType.MouseDown && e.button == 0 && track.Contains(m))
+                {
+                    _dragId = id;
+                    _dragAt = Mathf.Clamp01((m.x - track.x) / track.width);   // a click with no drag sets the value where it lands
+                    at = _dragAt;
+                    result = NumDrag;
+                    e.Use();
+                }
+                else if (dragging && e.type == EventType.MouseDrag)
+                {
+                    _dragAt = Mathf.Clamp01((m.x - track.x) / track.width);
+                    at = _dragAt;
+                    result = NumDrag;
+                    e.Use();
+                }
+                else if (dragging && e.rawType == EventType.MouseUp)
+                {
+                    _dragId = 0;
+                    at = _dragAt;
+                    result = NumDrop;   // one write per drag (gotcha 60)
+                }
+            }
+            y += k.H;
+            return result;
+        }
+
+        // --- the menu's one typed value (a tab's number or name) ------------------------------
+        //
+        // Settings and Edit HUD keep their own CaretEdit; every other frame types through this
+        // one (one value types at a time). MainWindowModule asks KitTyping before ESC leaves
+        // the tab and cancels it (CancelTyping); a click anywhere else keeps what was typed.
+
+        private static readonly CaretEdit _kitEdit = new CaretEdit();
+        private static object _kitOwner;
+        private static int _kitSeen = -10;
+
+        private sealed class Memo { public readonly GUIContent Shown = new GUIContent(""); public float For = float.NaN; public string Text; }
+        private static readonly System.Collections.Generic.Dictionary<object, Memo> _memos = new System.Collections.Generic.Dictionary<object, Memo>();
+
+        private static Memo MemoOf(object owner)
+        {
+            Memo m;
+            if (!_memos.TryGetValue(owner, out m)) { m = new Memo(); _memos[owner] = m; }
+            return m;
+        }
+
+        /// A value of a tab types now (its row was drawn this frame or the last).
+        public static bool KitTyping
+        {
+            get
+            {
+                if (_kitEdit.Active && Time.frameCount - _kitSeen > 2) { _kitEdit.Cancel(); _kitOwner = null; }
+                return _kitEdit.Active;
+            }
+        }
+
+        /// ESC: the typed value goes back to what it was.
+        public static void CancelTyping() { if (_kitEdit.Active) _kitEdit.Cancel(); _kitOwner = null; }
+
+        /// A click elsewhere: `owner`'s typing ends keeping what was typed; an edit another row
+        /// began is left alone. Returns the kept text, null when `owner` was not typing.
+        public static string KeepTyping(object owner)
+        {
+            if (!_kitEdit.Active || !ReferenceEquals(_kitOwner, owner)) return null;
+            _kitOwner = null;
+            return _kitEdit.Commit();
+        }
+
+        /// This event is a mouse press, even one a control drawn earlier has used.
+        public static bool Pressed { get { Event e = Event.current; return e != null && e.rawType == EventType.MouseDown; } }
+
+        // This row's typing this event: true while it types; `kept` is the text on Enter or a click
+        // elsewhere (null otherwise).
+        private static bool KitKeys(object owner, out string kept)
+        {
+            kept = null;
+            if (!_kitEdit.Active || !ReferenceEquals(_kitOwner, owner)) return false;
+            _kitSeen = Time.frameCount;
+            bool away = Pressed;
+            CaretEdit.Result r = TypeKeys(_kitEdit);
+            if (r == CaretEdit.Result.Cancel) { _kitEdit.Cancel(); _kitOwner = null; return false; }
+            if (r == CaretEdit.Result.Commit || away) { kept = _kitEdit.Commit(); _kitOwner = null; return false; }
+            return true;
+        }
+
+        private static void KitBegin(object owner, string from, bool replace, int max)
+        {
+            _kitEdit.Max = max;
+            _kitEdit.Begin(1, from, replace);
+            _kitOwner = owner;
+            _kitSeen = Time.frameCount;
+        }
+
+        /// A number row of a tab: the label, a hairline slider from `min` to `reach`, the number
+        /// typed in place (up to `max`; `decimals` shown, no unit). Returns true when `set` is to
+        /// be written: once when the slider is let go, or a typed number kept. `label` is the
+        /// row's identity (one GUIContent per row).
+        public static bool SliderRow(float x, ref float y, float w, RowLook k, GUIContent label, float value, float min, float reach, float max, float step, int decimals, bool off, out float set)
+        {
+            set = value;
+            string kept;
+            bool typing = KitKeys(label, out kept);
+            bool hit = false;
+            if (kept != null && SliderNumber.TryParse(kept, min, max, out set)) { set = SliderNumber.Snap(set, min, max, step); hit = set != value; }
+            int id = 0x6b00 + (label.GetHashCode() & 0xffff);
+            bool dragging = Dragging(id);
+            float shownV = dragging ? SliderNumber.At(DragFraction, min, reach, step) : value;
+            Memo m = MemoOf(label);
+            if (typing) { if (!ReferenceEquals(m.Text, _kitEdit.Text)) { m.Text = _kitEdit.Text; m.Shown.text = m.Text; m.For = float.NaN; } }
+            else if (m.For != shownV || m.Text != null) { m.For = shownV; m.Text = null; m.Shown.text = SliderNumber.Format(shownV, decimals); }
+            float at;
+            bool bad = typing && SliderNumber.Bad(_kitEdit.Text, min, max);   // red, as GAME's numbers (I-0205)
+            int r = Number(x, ref y, w, k, id, label, SliderNumber.Fraction(shownV, min, reach), m.Shown, typing, off, bad, out at);
+            if (r == NumClick) KitBegin(label, SliderNumber.Format(value, decimals), true, 8);
+            else if (r == NumDrag && typing) CancelTyping();
+            else if (r == NumDrop) { set = SliderNumber.At(at, min, reach, step); hit = set != value; }
+            return hit;
+        }
+
+        /// A row with a typed text value at its right (no box; a dash when empty). Returns true
+        /// when `set` is to be written (Enter or a click elsewhere). `label` is the row's identity.
+        public static bool TextRow(float x, ref float y, float w, RowLook k, GUIContent label, string value, int max, bool off, out string set)
+        {
+            set = value ?? "";
+            string kept;
+            bool typing = KitKeys(label, out kept);
+            bool hit = false;
+            if (kept != null) { set = kept.Trim(); hit = set != (value ?? ""); }
+            Memo m = MemoOf(label);
+            string want = typing ? _kitEdit.Text : (value ?? "");
+            if (!ReferenceEquals(m.Text, want)) { m.Text = want; m.Shown.text = want; }
+            if (ValueRow(x, ref y, w, k, label, m.Shown, typing, off, false)) KitBegin(label, value ?? "", false, max);
+            return hit;
+        }
+
+        /// The text `owner` types now, null while it does not type.
+        public static string TypingText(object owner)
+        {
+            return _kitEdit.Active && ReferenceEquals(_kitOwner, owner) ? _kitEdit.Text : null;
+        }
+
+        /// A value with no box at the right of `r`, typed in place (a number in a list row, T-0781):
+        /// a click, or `open`, begins typing with the value picked (what is typed replaces it);
+        /// `bad` draws the typed text red. `owner` is its identity (one object per row). Returns
+        /// true when `kept` holds the text to keep (Enter or a click elsewhere; ESC gives back).
+        public static bool TypedValue(Rect r, object owner, string value, int size, bool off, bool open, bool bad, out string kept)
+        {
+            if (open && !off && !(_kitEdit.Active && ReferenceEquals(_kitOwner, owner))) KitBegin(owner, value ?? "", true, 6);
+            bool typing = KitKeys(owner, out kept);
+            Memo m = MemoOf(owner);
+            string want = typing ? _kitEdit.Text : (value ?? "");
+            if (!ReferenceEquals(m.Text, want)) { m.Text = want; m.Shown.text = want; }
+            if (Value(r, m.Shown, size, typing, off, typing && bad)) KitBegin(owner, value ?? "", true, 6);
+            return kept != null;
+        }
+
+        /// A typed line with no label (an add field, a search): the text flush left, a grey hint
+        /// when empty, the yellow caret while it types. `owner` is its identity; `open` starts the
+        /// typing from `start` (shown while it does not type). Returns the CaretEdit result of
+        /// this event (Typed / Commit / Cancel; ESC gives back `start`); `text` is the text now.
+        public static CaretEdit.Result FieldRow(float x, ref float y, float w, RowLook k, object owner, GUIContent hint, bool open, out string text)
+        {
+            return FieldRow(x, ref y, w, k, owner, hint, open, "", out text);
+        }
+
+        public static CaretEdit.Result FieldRow(float x, ref float y, float w, RowLook k, object owner, GUIContent hint, bool open, string start, out string text)
+        {
+            text = start ?? "";
+            CaretEdit.Result res = CaretEdit.Result.None;
+            if (open && !(_kitEdit.Active && ReferenceEquals(_kitOwner, owner))) KitBegin(owner, start ?? "", false, 40);
+            if (_kitEdit.Active && ReferenceEquals(_kitOwner, owner))
+            {
+                _kitSeen = Time.frameCount;
+                _typingFrame = Time.frameCount;
+                res = TypeKeys(_kitEdit);
+                if (res == CaretEdit.Result.Cancel) { text = _kitEdit.Cancel(); _kitOwner = null; }
+                else if (res == CaretEdit.Result.Commit) text = _kitEdit.Commit();
+                else text = _kitEdit.Text;
+                if (!_kitEdit.Active) _kitOwner = null;
+            }
+            bool typing = _kitEdit.Active && ReferenceEquals(_kitOwner, owner);
+            Memo m = MemoOf(owner);
+            string want = typing ? _kitEdit.Text : (start ?? "");
+            if (!ReferenceEquals(m.Text, want)) { m.Text = want; m.Shown.text = want; }
+            RowLine(x, y, w);
+            bool empty = m.Shown.text.Length == 0;
+            float tw = empty ? 0f : Width(m.Shown, k.Label, false);
+            if (empty) Text(new Rect(x, y, w, k.H), hint, k.Label, TextAnchor.MiddleLeft, Grey, false);
+            else Text(new Rect(x, y, w, k.H), m.Shown, k.Label, TextAnchor.MiddleLeft, White, false);
+            if (typing) Fill(new Rect(x + tw + 2f, y + k.H * 0.5f - k.Label * 0.6f, 2f, k.Label * 1.2f), Yellow);
+            y += k.H;
+            return res;
+        }
+
+        // --- actions and keys ------------------------------------------------------------------
+
+        public static float ActionWidth(GUIContent text, int size) { return Width(text, size, true) + 4f; }
+
+        /// An action as bare capitals in `r` (no button box): grey and dead while it cannot act.
+        public static bool Action(Rect r, GUIContent text, int size, bool can, TextAnchor a)
+        {
+            bool hot = can && Hot(r);
+            Text(r, text, size, a, !can ? Faint : hot ? Hover : White, true);
+            return can && Click(r);
+        }
+
+        /// A row whose action sits at its right as bare capitals. Returns true on a click on it.
+        public static bool ActionRow(float x, ref float y, float w, RowLook k, GUIContent label, GUIContent action, bool can)
+        {
+            RowLine(x, y, w);
+            float aw = ActionWidth(action, k.Value);
+            Text(new Rect(x, y, Mathf.Max(0f, w - aw - 16f), k.H), label, k.Label, TextAnchor.MiddleLeft, White, false);
+            bool hit = Action(new Rect(x + w - Inset - aw, y, aw, k.H), action, k.Value, can, TextAnchor.MiddleRight);
+            y += k.H;
+            return hit;
+        }
+
+        /// ESC and its word (DONE, BACK, CANCEL) on one centre line at the bottom left. Returns true on a click.
+        public static bool EscWord(float x, float cy, GUIContent word, int size)
+        {
+            float kw = Width(EscCap, CapSize, false) + 12f, ww = Width(word, size, false) + 2f;
+            Rect r = new Rect(x, cy - Mathf.Max(9f, size * 0.7f), kw + 10f + ww, Mathf.Max(18f, size * 1.4f));
+            bool hot = Hot(r);
+            Color t = hot ? Hover : White;
+            KeyCap(x, cy, EscCap, t, CapSize);
+            Text(new Rect(x + kw + 10f, r.y, ww, r.height), word, size, TextAnchor.MiddleLeft, t, false);
+            return Click(r);
+        }
+    }
+}

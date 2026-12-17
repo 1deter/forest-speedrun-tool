@@ -56,6 +56,23 @@ namespace ForestOverlay.Tests
             Assert.Equal(PauseBackStep.Pass, b.Press(false));
         }
 
+        // T-0809: a mode taking the screen from the overlay opened at the pause
+        // menu's entry makes the close end the pause, as F2's does.
+        [Fact]
+        public void A_mode_taking_the_screen_closes_the_pause_menu_too()
+        {
+            PauseBack b = new PauseBack();
+            b.ToGame();                       // overlay shut: nothing
+            Assert.False(b.PausedByUs);
+            b.Open();                         // the entry's click: BACK goes back to the list
+            Assert.False(b.PausedByUs);
+            b.ToGame();
+            Assert.True(b.PausedByUs);
+            b.Closed();                       // the window closed from itself
+            Assert.True(b.TakePausedByUs());  // so the pause ends with it
+            Assert.False(b.TakePausedByUs());
+        }
+
         [Fact]
         public void SearchBoxSequence_FirstEscLeavesTheBox_NextGoesBack()
         {

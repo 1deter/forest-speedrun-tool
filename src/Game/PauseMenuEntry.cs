@@ -40,6 +40,12 @@ namespace ForestOverlay.Game
 
         private static PauseMenuEntry _active;
         private static int _handledFrame = -1;
+        private static int _modeOnFrame = -100;
+
+        /// An in-world mode is on (ModuleHost.AnyModeOn), noted every frame: its Esc is
+        /// hidden from the game while it is on and just after (Data/ModeEsc, T-0817).
+        public static Func<bool> ModeOn;
+        public static void NoteModes(bool on) { if (on) _modeOnFrame = Time.frameCount; }
 
         private readonly ManualLogSource _log;
         private readonly Action _open, _close, _leave;
@@ -75,6 +81,15 @@ namespace ForestOverlay.Game
         }
 
         public bool OverlayOpen { get { return _back.OverlayOpen; } }
+
+        /// The overlay's next close goes to the game: the pause menu closes and the
+        /// game unpauses (an in-world mode took the screen, T-0809).
+        public void ToGameOnClose()
+        {
+            if (!_back.OverlayOpen) return;
+            _back.ToGame();
+            _log.LogInfo("PauseEntry: a mode takes the screen - the close goes to the game");
+        }
 
         /// F2 in a game (T-0622): pauses it the way Esc does (PlayerInventory.TogglePauseMenu),
         /// slides the pause list out as the entry's click does and opens the overlay's menu over
@@ -155,6 +170,15 @@ namespace ForestOverlay.Game
         {
             PauseMenuEntry e = _active;
             if (__result && (button == "Esc" || button == "Back") && OptionMenus.EscTaken()) { __result = false; return; }   // an option dropdown closes first (T-0588)
+            if (__result && (button == "Esc" || button == "Back"))
+            {
+                bool on = ModeOn != null && ModeOn();
+                if (on) _modeOnFrame = Time.frameCount;
+                // The mode's ESC DONE, not the pause menu (T-0817). Dev build: while the aerial
+                // capture flies the freecam it ignores Esc, so Esc does nothing until it ends.
+                bool up = e != null && (e._back.OverlayOpen || e._shown());
+                if (ModeEsc.Hides(up, on, _modeOnFrame, Time.frameCount)) { __result = false; return; }
+            }
             if (!__result || e == null || (button != "Esc" && button != "Back")) return;
             int f = Time.frameCount;
             if (f != _handledFrame)

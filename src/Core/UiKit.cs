@@ -47,6 +47,10 @@ namespace ForestOverlay.Core
         /// 4.5:1 on the panel's backdrop over bright foliage, where the
         /// window's dim grey measured 2.7-3.4:1 (ux runs 25-28, finding 1).
         public static readonly Color HudDim = new Color(0.72f, 0.72f, 0.72f, 1f);
+        /// The fullscreen menu's yellow (the active tab, PRACTICE) and the
+        /// HUD title's PRACTICE: one fixed look no palette re-colours, so
+        /// the two stay the same yellow (T-0779, forest-ux I-0187).
+        public static readonly Color MenuYellow = MenuRows.Yellow;
         private static Color _buttonBorder, _buttonHoverBorder, _field, _widget, _widgetBorder, _tipBg, _tipBorder;
 
         public static UiPalette Palette { get; private set; }
@@ -315,7 +319,7 @@ namespace ForestOverlay.Core
 
         private static void FlatScroll(GUIStyle bar, GUIStyle thumb, GUIStyle less, GUIStyle more, bool vertical)
         {
-            Texture2D track = Solid(new Color(1f, 1f, 1f, 0.06f)), block = Solid(new Color(1f, 1f, 1f, 0.40f)), hot = Solid(new Color(0.89f, 0.765f, 0f, 0.86f));
+            Texture2D track = Solid(new Color(1f, 1f, 1f, 0.06f)), block = Solid(new Color(1f, 1f, 1f, 0.40f)), hot = Solid(MenuRows.Hover);
             StyleState(bar.normal, track, TextColour); StyleState(bar.hover, track, TextColour);
             StyleState(bar.active, track, TextColour); StyleState(bar.focused, track, TextColour);
             StyleState(thumb.normal, block, TextColour); StyleState(thumb.hover, hot, TextColour);
@@ -438,7 +442,7 @@ namespace ForestOverlay.Core
             bar.hideFlags = HideFlags.HideAndDontSave;
             for (int py = 0; py < 16; py++) bar.SetPixel(0, py, py >= 6 && py < 10 ? new Color(1f, 1f, 1f, 0.45f) : new Color(0f, 0f, 0f, 0f));
             bar.Apply();
-            Texture2D knob = Solid(new Color(1f, 1f, 1f, 0.92f)), knobHot = Solid(new Color(0.89f, 0.765f, 0f, 1f));
+            Texture2D knob = Solid(new Color(1f, 1f, 1f, 0.92f)), knobHot = Solid(MenuRows.Yellow);
             GUIStyle hs = _skin.horizontalSlider, ht = _skin.horizontalSliderThumb;
             StyleState(hs.normal, bar, TextColour); StyleState(hs.hover, bar, TextColour); StyleState(hs.active, bar, TextColour); StyleState(hs.focused, bar, TextColour);
             hs.border = new RectOffset(0, 0, 6, 6); hs.padding = new RectOffset(0, 0, 0, 0); hs.margin = new RectOffset(0, 0, 0, 0); hs.fixedHeight = 0f;
@@ -719,13 +723,23 @@ namespace ForestOverlay.Core
             Ensure();
             Vector2 local = (_tipAt - Unclip(Vector2.zero)) / WinPx.K;   // window units in the F2 window
             float w = Mathf.Min(TipMaxW, bounds.width - 12f);
-            float h = WinPx.CalcHeight(_tip, tip, w);
+            // The kit's look (T-0814, the closing review's one system): a near-black box with the
+            // 1 px grey edge, the kit's font - not the old rounded grey box.
+            GUIStyle text = MenuRows.Wrap(TipSize);
+            float h = WinPx.CalcHeight(text, tip, w - 2f * TipPadX) + 2f * TipPadY;
             float x = local.x + 14f, y = local.y + 20f;
             if (x + w > bounds.xMax - 4f) x = bounds.xMax - 4f - w;
             if (y + h > bounds.yMax - 4f) y = local.y - h - 6f;
             if (x < bounds.x + 4f) x = bounds.x + 4f;
             if (y < bounds.y + 4f) y = bounds.y + 4f;
-            WinPx.Box(new Rect(x, y, w, h), tip, _tip);
+            Rect box = new Rect(x, y, w, h);
+            MenuRows.Fill(box, MenuRows.BoxBg);
+            MenuRows.Frame(box, MenuRows.BoxEdge);
+            MenuRows.TextWrapped(new Rect(x + TipPadX, y + TipPadY, w - 2f * TipPadX, h - 2f * TipPadY), tip, TipSize, TipText);
         }
+
+        private const int TipSize = 13;
+        private const float TipPadX = 10f, TipPadY = 6f;
+        private static readonly Color TipText = new Color(1f, 1f, 1f, 0.86f);
     }
 }

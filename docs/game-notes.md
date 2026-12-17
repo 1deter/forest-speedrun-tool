@@ -3175,7 +3175,13 @@ section.
   (IL) sets the view (Pause 6 / World 2), `Input.SetState(1, on)`,
   `PauseMenu.SetActive`, the HUD off, `timeScale` 0 (not in multiplayer),
   `LockView`, the `PauseMenuBlur` image effects on, and
-  `PauseMenuCoordsLabel` = the player's position.
+  `PauseMenuCoordsLabel` = the player's position. The blur seen while
+  paused (bridge, PC tester 2026-12-17, PR 61 check): a
+  `UnityStandardAssets.ImageEffects.Blur` on
+  `player/player_BASE/LookObject/MainCamNew` (iterations 3, blurSpread 0.5;
+  its child `ParticleCam` has its own); `enabled = false` removes it live,
+  and the unpause turns it off. Edit HUD switches it off while it shows
+  (`Game/PauseBlur`, T-0818).
 - **`Panel - Main`** (`UIPanel` depth 3, `MenuMain`, `TweenTransform` +
   `TweenAlpha`): `Title_Classic` (a `UITexture`, `TheForest_oldie2`, 440
   x 220), `BackingContainer/Title_Backing` (texture `cover` tinted

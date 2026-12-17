@@ -40,7 +40,7 @@ namespace ForestOverlay
         // The ModAPI notices (T-0246; the notice form, T-0761). No window then:
         // the overlay is off, so no key goes anywhere.
         private const string ModApiWhat = "MODAPI FOUND", ModApiWhy = "restart the game once to turn Forest Overlay on";
-        private const string ModApiFailedWhat = "FOREST OVERLAY NOT STARTED", ModApiFailedWhy = "ModAPI's game files could not be fixed, please send your log";
+        private const string ModApiFailedWhat = "FOREST OVERLAY NOT STARTED", ModApiFailedWhy = "ModAPI's game files could not be fixed, please send the log";
 
         private ModuleHost _host;
         private PlayerRef _player;
@@ -156,6 +156,8 @@ namespace ForestOverlay
                 ctx.WorldEvents = _worldEvents;
                 ctx.RunStart = _runStart;
                 ctx.Network = new NetworkSwitches(Config, Logger);
+                ctx.KeyHints = new KeyHints(Config);
+                ctx.Features = new OverlayFeatures(Config);
                 ctx.ConfigDirectory = configDir;
                 ctx.Logs = _logs;
                 ctx.Runner = this;
@@ -344,19 +346,27 @@ namespace ForestOverlay
                 // and notices stay on top - with the overlay hidden too.
                 bool cover = _runStart != null && _runStart.CoverNow;
                 if (cover) DrawStartCover();
-                // No HUD piece while the world is not on screen (T-0604): a
-                // loading screen, the cover, the whole title screen
-                // (GameLoading.Now is true there). The F2 window and notices
-                // still draw; the HUD editor shows the HUD it edits.
+                // While the world is not on screen (T-0604): a loading
+                // screen, the cover, the whole title screen (GameLoading.Now
+                // is true there) only the pieces HudGate keeps draw - with an
+                // attempt open the title, the code and the timer over a load,
+                // the code and the timer on the title screen (T-0779); between
+                // attempts nothing, as outside run mode (I-0185). The F2 window and
+                // notices still draw; the HUD editor shows the HUD it edits.
                 HudWidgets hudWidgets = _host.Hud.Widgets;
-                _host.WorldHidden = HudGate.WorldHidden(GameLoading.Now, cover, hudWidgets != null && hudWidgets.Editing);
+                RunMode run = _host.Context.Run;
+                bool inAttempt = run != null && HudGate.InAttempt(run.Active, run.AttemptOpen);
+                _host.SetHudGate(HudGate.ScreenOf(GameLoading.Now, PlayerRef.AtTitleScreen, cover), inAttempt,
+                                 hudWidgets != null && hudWidgets.Editing,
+                                 _host.AnyModeHidesHud() && !_host.AnyPanelOpen());   // T-0810
+                bool titleShown = _host.Shows(HudPiece.Title);
                 // Run mode's code stays on screen with the overlay hidden:
                 // a recording needs it (docs/run-mode.md phase 2).
                 // So does the practice file's PRACTICE title (T-0739).
                 if (!_host.UiVisible)
                 {
                     _host.DrawScreensAlways();
-                    if (TitlePractice && !_host.WorldHidden) DrawPracticeTitleAlone();
+                    if (TitlePractice && titleShown) DrawTitleAlone();
                     _host.DrawHoldRing();
                     return;
                 }
@@ -365,13 +375,22 @@ namespace ForestOverlay
                 bool exact = AllocSeam.Counting;
                 long bytes0 = exact ? AllocSeam.MainBytes : 0;
                 EnsureStyles();
-                if (_host.HudVisible && !_host.WorldHidden)
+                // An in-world mode (T-0783): the column hides, its title line stays.
+                bool mode = _host.AnyModeOn() && !_host.AnyPanelOpen();
+                bool column = _host.HudVisible && !_host.WorldHidden && !mode;
+                if (column)
                 {
                     StallWatch.At(StallWatch.Hook.DrawHud, -1);
                     DrawHud();
                 }
-                if (TitlePractice && !_host.WorldHidden && !(_host.HudVisible && HudHasTitle())) DrawPracticeTitleAlone();
-                if (!_host.WorldHidden) _host.DrawScreens();
+                // The title line on its own: the practice file's PRACTICE
+                // whenever the HUD column is not drawn with it, the HUD's
+                // title over a loading screen in an attempt (T-0779), where the
+                // column's other values hide, and in an in-world mode (T-0783).
+                if (titleShown && !(column && HudHasTitle())
+                    && (TitlePractice || mode || (_host.HudVisible && HudHasTitle())))
+                    DrawTitleAlone();
+                _host.DrawScreens();   // each piece gated by its ScreenPiece (HudGate)
                 _host.DrawScreensAlways();
                 _host.DrawPanels();
                 _host.DrawHoldRing();
@@ -413,10 +432,10 @@ namespace ForestOverlay
 
         // The window key as bound now (F2 by default): a notice's key cap.
         private HotkeyMap.Binding _windowKey;
-        private KeyCode WindowKey()
+        private string WindowKey()
         {
             if (_windowKey == null && _host != null) _windowKey = _host.Hotkeys.Find("panel.main");
-            return _windowKey != null ? _windowKey.Key : KeyCode.None;
+            return _windowKey != null ? _windowKey.Name : "";
         }
 
         // Text size from Settings -> HUD; 0 = the skin's own (the old look).
@@ -439,6 +458,8 @@ namespace ForestOverlay
         private static readonly GUIContent TitleWordText = new GUIContent(Watermark.Word);
         private static readonly GUIContent TitleVersionText = new GUIContent(Watermark.Version(PluginVersion));
         private static readonly GUIContent TitlePracticeText = new GUIContent(Watermark.Practice);
+        // PRACTICE is the menu's one yellow, as in the menu (T-0779; ui-pass.md *The closing review* round 8).
+        private static readonly Color TitlePracticeColour = MenuRows.Yellow;
         private static readonly Color TitleVersionColour = new Color(Watermark.VersionGrey, Watermark.VersionGrey, Watermark.VersionGrey, 1f);
         private GUIStyle _hudTitleStyle, _hudVersionStyle;
         private Font _hudTitleFont;
@@ -506,6 +527,8 @@ namespace ForestOverlay
             // One baseline: each piece sits at the line's bottom.
             Rect word = new Rect(px, py + lineH - _titleWordH, _titleWordW + 2f, _titleWordH);
             Rect ver = new Rect(px + _titleWordW + _titleGapPx, py + lineH - _titleVerH, _titleVerW + 2f, _titleVerH);
+            // where it is, so an in-world mode's title keeps clear of it (Core/ModeHud.TitleRoom, T-0783)
+            ModeHud.ToolTitleAt(new Rect(px - _titleRingPx, py - _titleRingPx, ver.xMax - px + (TitlePractice ? _titleGapPx + _titlePracW : 0f) + 2f * _titleRingPx, lineH + 2f * _titleRingPx));
             GUI.matrix = Matrix4x4.identity;
             try
             {
@@ -513,7 +536,7 @@ namespace ForestOverlay
                 TitlePiece(ver, TitleVersionText, _hudVersionStyle, TitleVersionColour);
                 if (TitlePractice)
                     TitlePiece(new Rect(ver.x + _titleVerW + _titleGapPx, word.y, _titlePracW + 2f, _titleWordH),
-                               TitlePracticeText, _hudTitleStyle, Color.white);
+                               TitlePracticeText, _hudTitleStyle, TitlePracticeColour);
             }
             finally { GUI.matrix = m; }
         }
@@ -688,7 +711,7 @@ namespace ForestOverlay
             return false;
         }
 
-        private void DrawPracticeTitleAlone()
+        private void DrawTitleAlone()
         {
             Event e = Event.current;
             if (e == null || e.type != EventType.Repaint) return;

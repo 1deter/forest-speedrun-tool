@@ -216,13 +216,25 @@ namespace ForestOverlay.Tests
             Assert.False(s.IsTimed);
         }
 
+        // T-0773: no my / your on screen - a stored "My spots" group reads as the neutral default.
+        [Fact]
+        public void TheOldMySpotsGroupLoadsAsTheDefaultGroup()
+        {
+            Segment s = new Segment();
+            SegmentFormat.ApplyKey(s, "category", "My spots");
+            Assert.Equal(SegmentFormat.DefaultGroup, s.Category);
+            Assert.Equal(SegmentFormat.DefaultGroup, SegmentFormat.GroupFromFile("my spots"));
+            Assert.Equal(SegmentFormat.DefaultGroup, SegmentFormat.GroupFromFile(""));
+            Assert.Equal("Caves", SegmentFormat.GroupFromFile("Caves"));
+        }
+
         [Fact]
         public void ASpawnOnlyEntryRoundTrips()
         {
             Segment s = new Segment();
             s.Id = "spot.my.ledge";
             s.Name = "Ledge";
-            s.Category = "My spots";
+            s.Category = "Ledges";
             s.HasSpawn = true;
             s.SpawnPosition = new Vector3(1.25f, 2.5f, 3.75f);
             s.SpawnYaw = 90f;
@@ -333,6 +345,47 @@ namespace ForestOverlay.Tests
             Assert.Contains("run      = Any% glitchless", text);
             Assert.Equal("Any% glitchless", Parse(text)[0].RunCategory);
             Assert.Equal(route, s.RouteFingerprint());
+        }
+
+        [Fact]
+        public void CopyOfRunRoundTripsAndStaysOutOfTheRoute()
+        {
+            Segment s = Sample();
+            Assert.DoesNotContain("copyof", Write(s));
+            string route = s.RouteFingerprint();
+            s.CopyOfRun = "Any%";
+            string text = Write(s);
+            Assert.Contains("copyof   = Any%", text);
+            Assert.Equal("Any%", Parse(text)[0].CopyOfRun);
+            Assert.Equal("", Parse(text)[0].RunCategory);
+            Assert.Equal(route, s.RouteFingerprint());
+        }
+
+        [Fact]
+        public void ACopyOfAGameSaveRunIsAPracticeSpotMarkedCopyOfRun()
+        {
+            Segment src = new Segment { RunCategory = "Any%" };
+            Segment c = new Segment();
+            SpotStart.MarkCopy(c, src, true);
+            Assert.Equal("", c.RunCategory);
+            Assert.Equal("Any%", c.CopyOfRun);
+            Segment c2 = new Segment();
+            SpotStart.MarkCopy(c2, c, false);   // a copy of the copy keeps the mark
+            Assert.Equal("Any%", c2.CopyOfRun);
+        }
+
+        [Fact]
+        public void ACopyOfANewGameRunKeepsItsCategoryToRestart()
+        {
+            Segment src = new Segment { RunCategory = "Any%", NewGameDifficulty = "Normal", NewGameSpawn = "planecrashPos14" };
+            Segment c = new Segment { NewGameDifficulty = "Normal", NewGameSpawn = "planecrashPos14" };
+            SpotStart.MarkCopy(c, src, true);
+            Assert.Equal("Any%", c.RunCategory);
+            Assert.Equal("", c.CopyOfRun);
+            // a website spot (not counted as a full run by Duplicate) keeps it too
+            Segment w = new Segment { NewGameDifficulty = "Normal", NewGameSpawn = "planecrashPos14" };
+            SpotStart.MarkCopy(w, src, false);
+            Assert.Equal("Any%", w.RunCategory);
         }
 
         [Fact]

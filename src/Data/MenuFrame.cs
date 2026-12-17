@@ -175,6 +175,15 @@ namespace ForestOverlay.Data
             while (len > 1 && width(text.Substring(0, len).TrimEnd() + "...") > room) len--;
             return text.Substring(0, len).TrimEnd() + "...";
         }
+
+        /// Ellipsis, or `fallback` when even the cut does not fit (the room is smaller than a
+        /// letter and its "...": the Runs board's runner-name filter falls back to OWN RUNS).
+        public static string EllipsisOr(string text, float room, Func<string, float> width, string fallback)
+        {
+            string cut = Ellipsis(text, room, width);
+            if (string.IsNullOrEmpty(cut) || width(cut) <= room) return cut;
+            return fallback;
+        }
     }
 
     /// The Runs tab's table columns and the sign every delta reads in.

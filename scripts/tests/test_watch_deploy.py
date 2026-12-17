@@ -59,7 +59,9 @@ class Paths(unittest.TestCase):
                 used = re.search(r"(?<![\w.])(?:new\s+%s\b|%s\.\w)" % (n, n), text)
                 member = re.search(r"\b\w[\w<>,\[\]]*\s+%s\s*(?:=|;|\{|\()" % n, text) and not re.search(
                     r"\b(?:class|struct|enum|interface)\s+%s\b" % n, text)
-                if used and not member and not files & listed:
+                # a nested type of the same name in this file is its own (RunCategory.Feature vs Data.Feature)
+                own = re.search(r"\b(?:class|struct|enum|interface)\s+%s\b" % n, text)
+                if used and not member and not own and not files & listed:
                     bad.append("%s uses %s (in %s)" % (f, n, ", ".join(sorted(files))))
         self.assertEqual(bad, [], "add these files to site.yml's paths")
 

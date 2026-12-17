@@ -7,8 +7,10 @@ namespace ForestOverlay.Data
     /// Each is a full set of the tokens UiKit draws with, as 0xRRGGBBAA.
     public sealed class UiPalette
     {
-        /// The loading screen's progress bar and the logo: rgb(229, 197, 1).
-        public const uint Yellow = 0xE5C501FF;
+        /// The overlay's one yellow, rgb(227, 195, 0) (T-0773, the closing
+        /// review's mocks; it was the loading screen's rgb(229, 197, 1), one
+        /// step off the menu's yellow, so the overlay showed two).
+        public const uint Yellow = 0xE3C300FF;
 
         public string Id;
         public string Name;

@@ -39,7 +39,7 @@ namespace ForestOverlay.Modules
                 bool wasRunning = Free.Running;
                 Free.Reset();
                 Ctx.Log.LogInfo("Free timer: hidden, a run or spot is timed now.");
-                if (wasRunning) Ctx.Notice.Show("Free timer stopped: a run is timed.", 4f);
+                if (wasRunning) Ctx.Notice.Show(NoticeKind.Happened, "FREE TIMER STOPPED", NoticeRules.RunIsTimed);
             }
             // The split rows' text, rebuilt only when the splits change (not in OnGUI).
             int dec = TimeDecimals.Value;
@@ -72,7 +72,7 @@ namespace ForestOverlay.Modules
         {
             if (!AutoTiming) return false;
             Ctx.Log.LogInfo("Free timer: " + what + " not taken, a run or spot is timed.");
-            Ctx.Notice.Show("Free timer: off while a run is timed.", 3f);
+            Ctx.Notice.Show(NoticeKind.NotDone, "FREE TIMER NOT STARTED", NoticeRules.RunIsTimed);
             return true;
         }
 

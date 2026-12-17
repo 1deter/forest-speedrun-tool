@@ -166,8 +166,7 @@ namespace ForestOverlay.Modules
             int pick = CheckpointFiles.PickForHotkey(_cpUsable, _cpLast);
             if (pick < 0)
             {
-                Ctx.Notice.Show(_timer.Segment == null ? "Restart from checkpoint: go to a timed segment first."
-                                                 : "Restart from checkpoint: no checkpoint state yet - tick Capture at checkpoints in the Runs tab and run it.", 6f);
+                Ctx.Notice.Show(NoticeKind.NotDone, "NOT RESTARTED", NoticeRules.CheckpointWhy(_timer.Segment != null));
                 return;
             }
             RestartFromCheckpoint(pick);
@@ -176,7 +175,7 @@ namespace ForestOverlay.Modules
         private void CheckpointMessage(string text)
         {
             _cpStatus.text = text;
-            if (!TabShowing) Ctx.Notice.Show(text, 6f);
+            if (!TabShowing) Ctx.Notice.Show(NoticeKind.NotDone, "NOT RESTARTED", NoticeRules.Grey(text));
         }
 
         private void RestartFromCheckpoint(int index)
@@ -318,43 +317,5 @@ namespace ForestOverlay.Modules
                              (_cpUsable.Count == 0 && !_cpCapture.Value ? " - tick Capture at checkpoints and run the segment." : ".");
         }
 
-        /// Below the run mode section; returns the new y.
-        private float DrawCheckpointSection(float y, float w)
-        {
-            if (_timer.Segment == null || _cpCapture == null) return y;
-            // No checkpoints, nothing to capture: one line says why.
-            if (_cpRows == 0) return y + UiText.Draw(0, y, w, _cpHeader) + 4f;
-
-            bool cap = UiKit.Toggle(new Rect(0, y, w, 20), _cpCapture.Value, " Capture at checkpoints (practice runs)");
-            if (cap != _cpCapture.Value) { _cpCapture.Value = cap; _cpDirty = true; }
-            y += 22f;
-            y += UiText.DrawDim(0, y, w, _cpNote);
-            y += UiText.Draw(0, y, w, _cpHeader);
-
-            int rows = Mathf.Min(_cpRows, Mathf.Min(_cpButtons.Count, _cpRowUsable.Length));
-            for (int i = 0; i < rows; i++)
-            {
-                bool was = GUI.enabled;
-                GUI.enabled = was && _cpRowUsable[i] && !_cpRestoring;
-                if (WinPx.Button(new Rect(0, y, 120, 22), _cpButtons[i])) RestartFromCheckpoint(i);
-                GUI.enabled = was;
-                float h = UiText.Draw(126, y + 2, w - 126, _cpLines[i]);
-                y += Mathf.Max(24f, h + 4f);
-            }
-
-            if (_cpUsable.Count > 0)
-            {
-                if (WinPx.Button(new Rect(0, y, 200, 22), "Delete checkpoint states"))
-                {
-                    int n = _savestates != null ? _savestates.DeleteCheckpointStates(_timer.Segment) : 0;
-                    _cpStatus.text = n + " checkpoint state file(s) deleted.";
-                    _cpLast = -1;
-                    _cpDirty = true;
-                }
-                y += 24f;
-            }
-            y += UiText.Draw(0, y, w, _cpStatus);
-            return y + 6f;
-        }
     }
 }

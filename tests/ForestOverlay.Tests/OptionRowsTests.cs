@@ -56,6 +56,35 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AnOptionListNearTheBottomOpensUpwardAndAlwaysFits()
+        {
+            // fits under its row: opens down
+            Assert.Equal(130f, DropdownMath.CoverTop(100f, 30f, 200f, 0f, 800f));
+            // the last row (GRAPHICS): would run off the bottom, opens upward over the rows above (I-0207)
+            Assert.Equal(500f, DropdownMath.CoverTop(700f, 30f, 200f, 0f, 800f));
+            // fits neither way: kept inside the view
+            float top = DropdownMath.CoverTop(300f, 30f, 700f, 0f, 800f);
+            Assert.True(top >= 0f && top + 700f <= 800f);
+        }
+
+        [Fact]
+        public void AnUpwardListKeepsItsSideWhileTypingShrinksIt()
+        {
+            // opened with 200 px near the bottom: upward
+            int side = DropdownMath.CoverSide(700f, 30f, 200f, 0f, 800f);
+            Assert.Equal(DropdownMath.CoverAbove, side);
+            // typing shrinks it to 60 px: it would fit under now, but stays over its row, ending at its top
+            Assert.Equal(640f, DropdownMath.CoverTop(side, 700f, 30f, 60f, 0f, 800f));
+            // a list that opened downward stays under its row
+            int down = DropdownMath.CoverSide(100f, 30f, 60f, 0f, 800f);
+            Assert.Equal(DropdownMath.CoverBelow, down);
+            Assert.Equal(130f, DropdownMath.CoverTop(down, 100f, 30f, 60f, 0f, 800f));
+            // grown past the view on its side: kept inside the view
+            float top = DropdownMath.CoverTop(DropdownMath.CoverAbove, 100f, 30f, 300f, 0f, 800f);
+            Assert.True(top >= 0f && top + 300f <= 800f);
+        }
+
+        [Fact]
         public void TheDisplayRowIsWindowModeWithThreeNamedModesByIndex()
         {
             Assert.True(OptionRows.IsDisplayRow("Option - Fullscreen"));
@@ -163,6 +192,16 @@ namespace ForestOverlay.Tests
             Assert.Equal(0f, OptionRows.Boost(float.NaN));
             Assert.Equal(0f, OptionRows.Boost(-0.5f));
             Assert.True(OptionRows.SwatchBoost > 1f);
+        }
+    
+
+        [Fact]
+        public void ATwoChoiceRowReadsInItsArrowsOrder()
+        {
+            // ON, OFF rows step right towards index 0: OFF (index 1) is the left word
+            Assert.Equal(1, OptionRows.FirstWord(true));
+            // OFF, ON (REGROWING TREES) and HOLD, TOGGLE step right to index + 1: index 0 at the left
+            Assert.Equal(0, OptionRows.FirstWord(false));
         }
     }
 }

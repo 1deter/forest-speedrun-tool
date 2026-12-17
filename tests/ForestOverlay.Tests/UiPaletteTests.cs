@@ -50,10 +50,10 @@ namespace ForestOverlay.Tests
             // The yellow-on-black themes; the first redesign and Catppuccin keep their own yellow.
             if (id == "bluegrey" || id.StartsWith("catppuccin")) return;
             UiPalette p = UiPalette.Find(id);
-            Assert.Equal(0xE5C501FFu, p.Accent);
-            Assert.Equal(229 / 255f, UiPalette.R(p.Accent));
-            Assert.Equal(197 / 255f, UiPalette.G(p.Accent));
-            Assert.Equal(1 / 255f, UiPalette.B(p.Accent));
+            Assert.Equal(0xE3C300FFu, p.Accent);   // the one yellow (T-0773)
+            Assert.Equal(227 / 255f, UiPalette.R(p.Accent));
+            Assert.Equal(195 / 255f, UiPalette.G(p.Accent));
+            Assert.Equal(0 / 255f, UiPalette.B(p.Accent));
         }
 
         [Theory, MemberData(nameof(Variants))]

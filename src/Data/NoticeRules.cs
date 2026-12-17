@@ -77,6 +77,13 @@ namespace ForestOverlay.Data
 
         public const string RunNotStarted = "RUN NOT STARTED";
         public const string AnotherStart = "another start is running";
+        /// F7 with no spot picked (T-0822).
+        public const string NotRestarted = "NOT RESTARTED";
+        public const string PickSpotFirst = "pick a spot first";   // the notice's grey line
+        public const string PickSpotStatus = "Pick a spot first.";   // the status line: the same sentence (T-0829)
+        /// F7 with no spot: the notice shows unless the Practice tab itself is on screen (its status line says it there).
+        /// The status line shows only on the Practice tab's LOCAL page (ONLINE draws none, T-0829 checker).
+        public static bool PickSpotNoticeShows(bool practiceTabOnScreen, bool onlinePage) { return !practiceTabOnScreen || onlinePage; }
         public const string RestartTheGame = "restart the game";
         public const string PracticeLoaded = "the practice file is loaded";
         public const string PickCategory = "pick a category";
@@ -85,6 +92,10 @@ namespace ForestOverlay.Data
         public const string UpdateFirst = "update the tool first";
         /// A category with no new game and no run spot: nothing here starts it.
         public const string NoNewGameStart = "this category has no start yet, pick another";
+
+        /// The practice file has no Runs tab to pick a category, spawn or difficulty on, and a
+        /// full run has no SAVE HERE: what a runner can do there.
+        public const string PracticeStartUnusable = "this full run has no start set, pick another spot";
 
         /// Where a run start's notice sends the runner, if a key goes there.
         public enum Go { None, Runs, Updates }
@@ -106,6 +117,16 @@ namespace ForestOverlay.Data
             if (c.StartsWith("This category is played in Creative", StringComparison.Ordinal))
                 return "no start can match its Creative difficulty, tell the moderators";
             return Grey(c);
+        }
+
+        /// Why the free timer stopped or did not start.
+        public const string RunIsTimed = "a run is timed";
+
+        /// Why the restart-from-checkpoint key did nothing: no timed spot,
+        /// or a timed one with no checkpoint state captured yet.
+        public static string CheckpointWhy(bool inTimedSpot)
+        {
+            return inTimedSpot ? "no checkpoint state yet, tick Capture at checkpoints" : "go to a timed spot first";
         }
 
         /// The run spot's read found no save: why, short, and what to do

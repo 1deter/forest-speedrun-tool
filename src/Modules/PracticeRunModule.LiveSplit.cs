@@ -35,7 +35,6 @@ namespace ForestOverlay.Modules
         private string _lssDir;
         private List<LssLink> _lssLinks;
         private string[] _lssFiles = new string[0];
-        private bool _lssOpen;
         private bool _lssDirty = true;
         private Segment _lssSegment;
         private int _lssRows = -1;
@@ -410,89 +409,5 @@ namespace ForestOverlay.Modules
 
         // --- the Runs tab ----------------------------------------------------
 
-        /// The section's open list, drawn last over the page (T-0512).
-        private void DrawLiveSplitMenus(float top, float bottom)
-        {
-            int p = _lssPickDd.DrawMenu(top, bottom);
-            if (p >= 0) PickLss(p);
-            p = _lssFileDd.DrawMenu(top, bottom);
-            // NONE unlinks even a file that left the folder (its index is -1 too)
-            if (p >= 0 && (p - 1 != LssFileIndex() || (p == 0 && _lssLink != null))) SetLssFile(p - 1);
-            for (int r = 0; r < _lssRowDds.Count; r++)
-            {
-                p = _lssRowDds[r].DrawMenu(top, bottom);
-                if (p >= 0) SetLssRow(r, p - 1);
-            }
-        }
-
-        /// Under "another runner"; returns the new y.
-        private float DrawLiveSplitSection(float y, float w)
-        {
-            if (_timer.Segment == null) return y;
-
-            if (LssAvailable)
-            {
-                bool on = UiKit.Toggle(new Rect(0, y, 130, 20), _timer.ReferenceKind == Reference.LiveSplit, " LiveSplit");
-                if (on && _timer.ReferenceKind != Reference.LiveSplit) PickLss(_lssPick);
-                _lssPickDd.Configure(false);
-                _lssPickDd.SetItems(_lssPickItems);
-                _lssPickDd.MaxWidth = Mathf.Max(60f, w - 134f - 120f);
-                _lssPickDd.Draw(134, y - 2f, _lssPick < _lssPickItems.Length ? _lssPick : -1, "");
-            }
-            if (WinPx.Button(new Rect(w - 110, y, 110, 20), _lssOpen ? "LiveSplit file  ^" : "LiveSplit file  v"))
-            {
-                _lssOpen = !_lssOpen;
-                if (_lssOpen) ScanLssFiles();
-            }
-            y += 24f;
-            if (!_lssOpen) return y;
-
-            float x = 10f, cw = w - 10f;
-            if (WinPx.Button(new Rect(x, y, 84, 20), "Rescan")) ScanLssFiles();
-            if (WinPx.Button(new Rect(x + 88, y, 92, 20), "Open folder"))
-            {
-                try { Directory.CreateDirectory(LssDir); Application.OpenURL("file:///" + LssDir.Replace('\\', '/')); }
-                catch (Exception) { }
-            }
-            y += 24f;
-            y += UiText.DrawDim(x, y, cw, _lssDirText) + 4f;
-
-            WinPx.Label(new Rect(x, y, 40, 20), "File");
-            _lssFileDd.Configure(false);
-            _lssFileDd.SetItems(_lssFileItems);
-            _lssFileDd.MaxWidth = cw - 44f;
-            int fileAt = LssFileIndex();
-            // a linked file that is not in the folder any more shows by its name
-            _lssFileDd.Draw(x + 44, y - 2f, fileAt + 1 > 0 ? fileAt + 1 : (_lssLink == null ? 0 : -1), _lssFileText.text);
-            y += _lssFileDd.Height + 2f;
-
-            if (_lssRun != null && _lssLink != null)
-            {
-                WinPx.Label(new Rect(x, y, 60, 20), "_timer.Timing");
-                if (UiKit.Toggle(new Rect(x + 64, y, 90, 20), _lssLink.Timing == LssTiming.RealTime, " real time")) SetLssTiming(LssTiming.RealTime);
-                if (UiKit.Toggle(new Rect(x + 158, y, 90, 20), _lssLink.Timing == LssTiming.GameTime, " game time")) SetLssTiming(LssTiming.GameTime);
-                if (_lssLink.Map != null && WinPx.Button(new Rect(w - 130, y, 130, 20), "Match by name")) ResetLssMap();
-                y += 24f;
-            }
-
-            y += UiText.Draw(x, y, cw, _lssStatus) + 2f;
-
-            if (_lssComp != null)
-            {
-                // each of your rows, then the LiveSplit split it compares with
-                int rows = Mathf.Min(_lssComp.Match.Map.Length, _lssRowText.Count);
-                float nameW = Mathf.Floor(cw * 0.4f), ddX = x + nameW + 8f;
-                while (_lssRowDds.Count < rows) { Dropdown dd = new Dropdown(); dd.Configure(false); _lssRowDds.Add(dd); }
-                for (int r = 0; r < rows; r++)
-                {
-                    Dropdown dd = _lssRowDds[r];
-                    dd.SetItems(_lssSplitItems);
-                    dd.MaxWidth = Mathf.Max(60f, cw - nameW - 8f);
-                    dd.Draw(ddX, y - 2f, _lssComp.Match.Map[r] + 1, "");
-                    y += Mathf.Max(dd.Height + 2f, UiText.Draw(x, y, nameW, _lssRowText[r]));
-                }
-            }
-            return y + 4f;
-        }
     }
 }

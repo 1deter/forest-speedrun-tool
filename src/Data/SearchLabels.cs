@@ -96,10 +96,24 @@ namespace ForestOverlay.Data
             if (section == "Site" && (key == "Token" || key == "AskedToSend")) return true;
             if (section == "Updates" && key == "PracticeFileChecked") return true;
             if (section == "HUD" && (key == "ReferenceWidth" || key == "ReferenceHeight")) return true;
+            if (IsCut(section, key)) return true;
             if (string.IsNullOrEmpty(description)) return false;
             return description.StartsWith("Replaced by", System.StringComparison.Ordinal) ||
                    description.StartsWith("Set once", System.StringComparison.Ordinal) ||
                    description.IndexOf("leave it", System.StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        /// A setting cut from the 1.0 UI (author, 2026-12-16, T-0782 keep or cut): its stored value
+        /// loads and is kept, nothing offers it - the HUD title's tick (the title is fixed), the
+        /// possible time save column, the replay bar's values chooser; and the Map tab's settings,
+        /// as there is no Map tab in 1.0 (author, 2026-12-17, T-0786).
+        public static bool IsCut(string section, string key)
+        {
+            if (section == "HUD" && key == "ShowTitle") return true;
+            if (section == "Splits" && key == "ColumnTimeSave") return true;
+            if (section == "Runs" && key == "ReplayValues") return true;
+            if (section == "Map") return true;
+            return false;
         }
 
         /// The tab a setting of this config section lives in, by tab title:
@@ -114,7 +128,6 @@ namespace ForestOverlay.Data
                 case "Site": return "Runs";
                 case "Deaths": return "Deaths";
                 case "Inventory": return "Inventory";
-                case "Map": return "Map";
                 case "Practice": return "Practice";
                 default: return "Settings";
             }

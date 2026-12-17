@@ -35,6 +35,7 @@ namespace ForestOverlay.Core
         private int _keyFont;
         private readonly GUIContent _keyText = new GUIContent("");
         private KeyCode _keyShown = KeyCode.None;
+        private KeyCode _heldShown = KeyCode.None;
 
         /// Draws the ring of the key being held, if any. In OnGUI.
         public void Draw(HotkeyMap map)
@@ -58,7 +59,7 @@ namespace ForestOverlay.Core
                 Rect r = new Rect(Mathf.Round((Screen.width - size) * 0.5f),
                                   Mathf.Round(Screen.height * 0.5f + BelowCentreUnits * unit), size, size);
                 WinPx.DrawTexture(r, _tex);
-                PrepareKey(b.Key, unit);
+                PrepareKey(b.Held, b.Key, unit);
                 CrispText.LabelOutlined(r, _keyText, _keyStyle);
             }
             finally { GUI.matrix = was; }
@@ -85,7 +86,7 @@ namespace ForestOverlay.Core
             _tex.Apply(false);
         }
 
-        private void PrepareKey(KeyCode key, float unit)
+        private void PrepareKey(KeyCode held, KeyCode key, float unit)
         {
             int font = Mathf.Max(9, Mathf.RoundToInt(KeyFontUnits * unit));
             if (_keyStyle == null)
@@ -98,7 +99,13 @@ namespace ForestOverlay.Core
                 _keyStyle.normal.textColor = Color.white;
             }
             if (font != _keyFont) { _keyFont = font; _keyStyle.fontSize = font; }
-            if (key != _keyShown) { _keyShown = key; _keyText.text = ShortName(key); }
+            // T-0777: a pair shows both keys ("SHIFT+F7"); built on a change only.
+            if (key != _keyShown || held != _heldShown)
+            {
+                _keyShown = key;
+                _heldShown = held;
+                _keyText.text = held == KeyCode.None ? ShortName(key) : (KeyChord.IsModifier((int)held) ? KeyChord.HeldName(held.ToString()) : ShortName(held)) + "+" + ShortName(key);
+            }
         }
 
         /// The key's name to fit inside the ring ("[", "F7", "M4").

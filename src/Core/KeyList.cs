@@ -5,7 +5,7 @@ namespace ForestOverlay.Core
 {
     // ------------------------------------------------------------------
     // A mode's compact key list (docs/ux.md check 42; T-0582 the search
-    // menu, T-0586 Edit HUD): each item a key cap (thin white frame, as in
+    // menu; Edit HUD's keys are a Core/KeyRow since T-0813): each item a key cap (thin white frame, as in
     // docs/mocks/T-0482.html's .keys) and one or two words, wrapped to the
     // width given (Data/KeyListLayout). Built once; drawing allocates
     // nothing (widths are measured again only when the font size or the UI scale changes).

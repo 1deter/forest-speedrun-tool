@@ -1,0 +1,159 @@
+using ForestOverlay.Data;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // T-0763 stage 3: the pure parts of the live PREVIEW rig - the texture's size, when a render
+    // is needed, the settings signature and the sample scene's layout and views.
+    public class PreviewRigTests
+    {
+        [Fact]
+        public void TextureSize_IsTheFramesPixels_Clamped()
+        {
+            int w, h;
+            PreviewRigMath.TextureSize(472f, 520f, 1.35f, out w, out h);
+            Assert.Equal(637, w);
+            Assert.Equal(702, h);
+            PreviewRigMath.TextureSize(10f, 10f, 1f, out w, out h);
+            Assert.Equal(PreviewRigMath.MinPx, w);
+            Assert.Equal(PreviewRigMath.MinPx, h);
+            PreviewRigMath.TextureSize(5000f, 5000f, 2f, out w, out h);
+            Assert.Equal(PreviewRigMath.MaxPx, w);
+            Assert.Equal(PreviewRigMath.MaxPx, h);
+            PreviewRigMath.TextureSize(472f, 520f, 0f, out w, out h);   // a scale of 0 reads as 1
+            Assert.Equal(472, w);
+        }
+
+        [Fact]
+        public void RenderNeeded_WhenNoImage_ASettingChanged_OrTheIdleRateIsUp()
+        {
+            Assert.True(PreviewRigMath.RenderNeeded(false, 5, 5, 10f, 10f, 1f));
+            Assert.True(PreviewRigMath.RenderNeeded(true, 6, 5, 10f, 10f, 1f));
+            Assert.False(PreviewRigMath.RenderNeeded(true, 5, 5, 10.5f, 10f, 1f));
+            Assert.True(PreviewRigMath.RenderNeeded(true, 5, 5, 11f, 10f, 1f));
+        }
+
+        [Fact]
+        public void Closed_AfterTheGracePeriod()
+        {
+            Assert.False(PreviewRigMath.Closed(10f, 9f));
+            Assert.True(PreviewRigMath.Closed(10f, 10f - PreviewRigMath.CloseAfter - 0.1f));
+        }
+
+        [Fact]
+        public void Signature_EqualValuesEqual_AChangeDiffers_PagesDiffer()
+        {
+            PreviewRigMath.Signature a = PreviewRigMath.Signature.Start(1);
+            a.Add(true); a.Add(0.9f); a.Add(3);
+            PreviewRigMath.Signature b = PreviewRigMath.Signature.Start(1);
+            b.Add(true); b.Add(0.9f); b.Add(3);
+            Assert.Equal(a.Value, b.Value);
+            PreviewRigMath.Signature c = PreviewRigMath.Signature.Start(1);
+            c.Add(true); c.Add(0.8f); c.Add(3);
+            Assert.NotEqual(a.Value, c.Value);
+            PreviewRigMath.Signature d = PreviewRigMath.Signature.Start(2);
+            d.Add(true); d.Add(0.9f); d.Add(3);
+            Assert.NotEqual(a.Value, d.Value);
+        }
+
+        [Fact]
+        public void Signature_FlippedBool_Differs()
+        {
+            PreviewRigMath.Signature a = PreviewRigMath.Signature.Start(0);
+            a.Add(true); a.Add(false);
+            PreviewRigMath.Signature b = PreviewRigMath.Signature.Start(0);
+            b.Add(false); b.Add(true);
+            Assert.NotEqual(a.Value, b.Value);
+        }
+
+        [Fact]
+        public void Path_LiesOnTheGround_RunsAwayFromTheViewer()
+        {
+            float x0, y0, z0, x1, y1, z1;
+            PreviewRigMath.PathPoint(0, out x0, out y0, out z0);
+            PreviewRigMath.PathPoint(ViewsPreviewMath.PathPoints - 1, out x1, out y1, out z1);
+            Assert.True(z1 > z0);
+            Assert.Equal(y0, y1);
+            Assert.InRange(z0, 0f, PreviewRigMath.GroundDepth);
+            Assert.InRange(x0, -PreviewRigMath.GroundHalfW, PreviewRigMath.GroundHalfW);
+            Assert.InRange(PreviewRigMath.GhostYaw(), -90f, 90f);
+        }
+
+        [Fact]
+        public void WorldShapes_StandOnTheGround_AllInFrontOfTheViewer()
+        {
+            float px, py, pz, tx, ty, tz;
+            PreviewRigMath.WorldView(out px, out py, out pz, out tx, out ty, out tz);
+            for (int i = 0; i < ViewsPreviewMath.WorldShapes; i++)
+            {
+                float cx, cy, cz, sx, sy, sz;
+                PreviewRigMath.WorldShape(i, out cx, out cy, out cz, out sx, out sy, out sz);
+                Assert.True(sx > 0f && sy > 0f && sz > 0f);
+                Assert.True(cz > pz);
+                Assert.Equal(sy * 0.5f, i == PreviewRigMath.WorldSphere ? cy - sy * 0.5f : cy, 3);
+            }
+        }
+
+        [Fact]
+        public void ReplayView_ChaseSitsBehindTheGhost_FirstPersonAtItsEye()
+        {
+            float gx, gy, gz;
+            PreviewRigMath.PathPoint(ViewsPreviewMath.GhostAt, out gx, out gy, out gz);
+            float px, py, pz, pitch, yaw;
+            PreviewRigMath.ReplayView(0, out px, out py, out pz, out pitch, out yaw);
+            Assert.True(py > 1.6f);
+            Assert.True(System.Math.Abs(px - gx) + System.Math.Abs(pz - gz) > 3f);
+            PreviewRigMath.ReplayView(1, out px, out py, out pz, out pitch, out yaw);
+            Assert.Equal(gx, px, 3);
+            Assert.Equal(ReplayCamera.DefaultEye, py, 3);
+            for (int v = 0; v < 4; v++)
+            {
+                PreviewRigMath.ReplayView(v, out px, out py, out pz, out pitch, out yaw);
+                Assert.InRange(pitch, -90f, 90f);
+            }
+        }
+
+        [Fact]
+        public void RunBlock_StandsBetweenTheViewerAndThePath()
+        {
+            float cx, cy, cz, sx, sy, sz, x, y, z;
+            PreviewRigMath.RunBlock(out cx, out cy, out cz, out sx, out sy, out sz);
+            PreviewRigMath.PathPoint(PreviewRigMath.BlockPathAt, out x, out y, out z);
+            Assert.True(cz < z);
+            Assert.True(cy + sy * 0.5f > 2f);
+        }
+
+        [Fact]
+        public void SampleSpeeds_FeedTheBuckets()
+        {
+            float lo, hi;
+            SpeedRamp.Range(ViewsPreviewMath.PathSpeed, ViewsPreviewMath.PathPoints, out lo, out hi);
+            for (int i = 0; i < ViewsPreviewMath.PathPoints; i++)
+                Assert.Equal(SpeedRamp.Bucket(ViewsPreviewMath.PathSpeed[i], lo, hi), ViewsPreviewMath.PathBucket[i]);
+        }
+
+        [Fact]
+        public void LineScale_EachWidthStepShowsAndGrows()
+        {
+            // the Width slider runs 1..8 px in steps of 0.5; at the smallest preview (a 349 x 385 unit
+            // frame at 1 px per unit) each step must draw a visibly different core
+            float scale = PreviewRigMath.LineScale(385f, 385f);
+            float prev = 0f;
+            for (float w = 1f; w <= 8f; w += 0.5f)
+            {
+                float core = System.Math.Max(0.5f, w * scale);
+                Assert.True(core - prev >= 0.3f, "step " + w);
+                prev = core;
+            }
+        }
+
+        [Fact]
+        public void LineScale_FollowsTheTextureAndMatchesTheFlatSample()
+        {
+            Assert.True(PreviewRigMath.LineScale(770f, 385f) > PreviewRigMath.LineScale(385f, 385f));
+            // 3 px: the flat sample's width in menu units, times the texture pixels per unit
+            Assert.Equal(ViewsPreviewMath.WidthUnits(3f) * 2f, 3f * PreviewRigMath.LineScale(770f, 385f), 3);
+            Assert.True(PreviewRigMath.LineScale(100f, 0f) > 0f);
+        }
+    }
+}

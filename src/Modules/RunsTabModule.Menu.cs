@@ -18,11 +18,13 @@ namespace ForestOverlay.Modules
     // the left and the picked run on the right. Row lines: solid #1f1f1f,
     // one pixel; every row draws only its top line, headings none, each
     // list's frame one bottom line, TOTAL only its bottom line; lists move
-    // a whole row (Data/RowScroll), so no line ever doubles. YOU is one row
-    // of the board list (sticky to the bottom edge while below the view, in
-    // place at its rank, sticky to the top once passed). Every column is
-    // left-aligned; every delta reads from the runner's side (+ red = you
-    // lose time).
+    // a whole row (Data/RowScroll), so no line ever doubles. The runner's own
+    // row (named by the runner name, not YOU: T-0773) is one row of the board
+    // list (sticky to the bottom edge while below the view, in place at its
+    // rank, sticky to the top once passed). Every column is left-aligned;
+    // every delta reads from the runner's side (+ red = time lost).
+    // T-0773 (the closing review): BOARD and the picked run are heading
+    // bands, the filters underlined words in BOARD's band.
     // ------------------------------------------------------------------
     public sealed partial class RunsTabModule
     {
@@ -51,6 +53,7 @@ namespace ForestOverlay.Modules
         {
             float w = area.width, h = area.height;
             _pageW = w;
+            SyncOwnName();
             St(14, TextAnchor.MiddleLeft, CWhite);   // (re)builds the styles
             _ddDiff.Configure(true); _ddSpawn.Configure(true); _ddCmp.Configure(true);
             if (_runMode == null) return;
@@ -58,9 +61,8 @@ namespace ForestOverlay.Modules
             RunCategory cat = _runMode.PickedCategory;
             if (cat == null) _nav.OnList = true;   // nothing to open a page for
 
-            ProblemModule();
-            bool offer = _problems != null && _problems.OfferOpen;
-            float extraH = offer ? 74f : 0f;
+            // the held problem reports are one notice and one row on Settings > GENERAL (T-0782)
+            const float extraH = 0f;
 
             MenuKeys();
             bool guiWas = GUI.enabled;
@@ -91,9 +93,6 @@ namespace ForestOverlay.Modules
             }
             GUI.enabled = guiWas;
 
-            // The held-reports offer is a consent: it stays, above the tab's bottom edge, only while it is open.
-            if (offer && !_nav.BoxOpen) _problems.DrawOffer(h - extraH, w);
-
             DrawMenus(0f, h);
             if (_nav.RulesOpen) DrawRulesPanel(w, h);   // over everything of the tab
             else if (_nav.WarnOpen) DrawWarnPanel(w, h);
@@ -101,10 +100,10 @@ namespace ForestOverlay.Modules
 
 
         // A field's label and place; wraps to a new row when it would overflow (the boxes are 32 high, 12 apart).
-        private float MField(ref float x, ref float y, float w, float fw, GUIContent label, float labelW)
+        private float MField(ref float x, ref float y, float w, float fw, GUIContent label, float labelW, Dropdown dd)
         {
-            if (x > 0f && x + fw > w) { x = 0f; y += DropdownMath.BoxH + 12f; }
-            WinPx.Label(new Rect(x, y, labelW, DropdownMath.BoxH), label, St(13, TextAnchor.MiddleLeft, CGrey));
+            if (x > 0f && x + fw > w) { x = 0f; y += DropdownMath.BoxH + 12f + _ddExtra; _ddExtra = 0f; }
+            WinPx.Label(new Rect(x, y, labelW, DropdownMath.BoxH), label, St(13, TextAnchor.MiddleLeft, dd.IsOpen ? CAccent : CGrey));
             float at = x;
             x += fw + 30f;
             return at;
@@ -134,8 +133,21 @@ namespace ForestOverlay.Modules
         private float[] _mShownW = new float[0];   // the shown name's width: a speedrun.com row's SRC tag follows it
         private int _mCount, _mYou = -1;
         private string _mLink = "";
-        private float _mLinkW = -1f, _mBoardW = -1f, _mHeadK = -1f;
-        private readonly float[] _mFilterW = new float[3];
+        private float _mLinkW = -1f, _mHeadK = -1f;
+        private static readonly GUIContent BoardHead = new GUIContent("BOARD"), PickedHead = new GUIContent("PICKED RUN");
+        // the runner-name filter word, cut to its room in the BOARD band
+        private readonly CutMemo _ownCut = new CutMemo();
+        private readonly GUIContent _ownMeasureC = new GUIContent("");
+        private Func<string, float> _ownMeasure;
+        private float _ownRoomW = -1f, _ownRoom;
+
+        private float OwnWordWidth(string s)
+        {
+            _ownMeasureC.text = s;
+            return MenuRows.Width(_ownMeasureC, MenuRows.BandSize, true);
+        }
+        // the heading bands sit over the column headings (y 32), level on both sides
+        private const float HeadBandY = 32f - MenuRows.BandH - 5f;
 
         private void SyncMenuRows(BoardState b, bool narrow)
         {
@@ -166,8 +178,8 @@ namespace ForestOverlay.Modules
                 bool isYou = i == _mYou;
                 _mRun[i] = r;
                 _mRank[i] = b.View == CategoryBoard.Mine ? "" : r.Rank > 0 ? r.Rank.ToString() : "";
-                _mName[i] = b.View == CategoryBoard.Mine ? "YOU · " + (r.SetDay.Length >= 10 ? r.SetDay.Substring(5) : r.SetDay)
-                          : isYou ? "YOU" : (r.Name ?? "").ToUpperInvariant();
+                _mName[i] = b.View == CategoryBoard.Mine ? OwnRowName(r) + " · " + (r.SetDay.Length >= 10 ? r.SetDay.Substring(5) : r.SetDay)
+                          : isYou ? OwnRowName(r) : (r.Name ?? "").ToUpperInvariant();
                 _mTime[i] = RunsBoard.Time(r.TimerMs);
                 if (isYou || double.IsNaN(you)) { _mDelta[i] = ""; _mDeltaCol[i] = CGrey; }
                 else
@@ -242,27 +254,22 @@ namespace ForestOverlay.Modules
         {
             SyncMenuRows(b, narrow);
             WinPx.BeginGroup(new Rect(0f, top, lw, 100000f));
-            if (_mHeadK != WinPx.K)
-            {
-                _mHeadK = WinPx.K;
-                _mBoardW = WidthOf("BOARD", St(20, TextAnchor.MiddleLeft, CAccent));
-                for (int i = 0; i < 3; i++) _mFilterW[i] = WidthOf(FilterNames[i], St(20, TextAnchor.MiddleLeft, CWhite)) + 2f;
-                _mLinkW = -1f;
-            }
+            if (_mHeadK != WinPx.K) { _mHeadK = WinPx.K; _mLinkW = -1f; _ownRoomW = -1f; }
             float ln = Ln;
 
-            // BOARD, then the filters at BOARD's size
-            T(0, 0, _mBoardW + 4f, 32f, "BOARD", 20, TextAnchor.MiddleLeft, CAccent);
-            float fx = _mBoardW + 30f;
-            for (int i = 0; i < 3; i++)
-            {
-                bool sel = _view == FilterViews[i];
-                Rect r = new Rect(fx, 0f, _mFilterW[i], 32f);
-                T(fx, 0f, _mFilterW[i], 32f, FilterNames[i], 20, TextAnchor.MiddleLeft, sel ? CWhite : Hover(r) ? CHover : CGrey);
-                if (sel && Repaint) Fill(new Rect(fx, 28f, _mFilterW[i], 2f), UiKit.Accent);
-                if (Click(r) && !sel) SetView(FilterViews[i], cat);
-                fx += _mFilterW[i] + 22f;
-            }
+            // BOARD is a band (the closing review: every heading a band); the filters are its
+            // underlined words at the right (TOP TIMES / RECENT / the runner's name)
+            Rect band = new Rect(0f, HeadBandY, lw, MenuRows.BandH);
+            MenuRows.PaintBand(band, BoardHead, -1, false);
+            int picked = Array.IndexOf(FilterViews, _view);
+            // the runner's name is cut with "..." to the room the band leaves it, never over BOARD;
+            // a room smaller than a letter and its ellipsis falls back to OWN RUNS (T-0781)
+            if (_ownRoomW != lw) { _ownRoomW = lw; _ownRoom = Mathf.Floor(MenuRows.BandWordRoom(band, BoardHead, FilterWords, 2)); }
+            if (_ownMeasure == null) _ownMeasure = OwnWordWidth;
+            _ownCut.Update(FilterNames[2], _ownRoom, Mathf.RoundToInt(WinPx.K * 100f), _ownMeasure, OwnRunsWord);
+            FilterWords[2].text = _ownCut.Text;
+            int fi = MenuRows.BandWords(band, FilterWords, picked);
+            if (fi >= 0 && fi != picked) SetView(FilterViews[fi], cat);
 
             // an empty board (loaded, no runs): no column headings and no bottom line, only NO RUNS YET.
             // level with the picked run's sentence at the right
@@ -318,7 +325,7 @@ namespace ForestOverlay.Modules
                 Rect lr = new Rect(lx, ay, total, 24f);
                 bool lhot = Hover(lr);
                 if (Time.unscaledTime < _linkMsgUntil)
-                    T(Mathf.Max(0f, lw - 260f), ay, 260f, 24f, "Opening it in your browser...", 12, TextAnchor.MiddleRight, CGrey);
+                    T(Mathf.Max(0f, lw - 260f), ay, 260f, 24f, "Opening it in the browser...", 12, TextAnchor.MiddleRight, CGrey);
                 else
                 {
                     T(lx, ay, _mLinkW, 24f, _mLink, 14, TextAnchor.MiddleRight, lhot ? CHover : CWhite);
@@ -363,6 +370,7 @@ namespace ForestOverlay.Modules
             public BoardState Board; public int Version, Dec; public string RunId;
             public Reference Kind; public BoardComparison Cmp; public OwnRunData Own; public bool Narrow, IsOwn, ForSrc;
             public string Head1 = "", Name = "", Aside = "";
+            public readonly GUIContent Band = new GUIContent(""), BandAside = new GUIContent("");
             public string[] Heads, Names;
             public string[][] Cell;
             public int[][] Col;
@@ -465,7 +473,7 @@ namespace ForestOverlay.Modules
             }
             CategoryRun yb = YouOf(b);
             bool best = yb != null && run.AttemptId == yb.AttemptId;
-            v.Head1 = best ? "YOUR BEST" : "YOUR RUN";
+            v.Head1 = best ? "PB" : "THIS RUN";   // no your / my (T-0773)
             v.Aside = day + (best ? " · " + RunsBoard.RankWhenSet(run.Rank, run.RankWhenSet).ToUpperInvariant() : "");
             if (forSrc) v.Aside = ToolRunTitle;
             return v;
@@ -477,7 +485,7 @@ namespace ForestOverlay.Modules
             CategoryRun run = _pickedRun;
             if (run == null)
             {
-                T(0, 0, rw, 32f, "PICKED RUN", 20, TextAnchor.MiddleLeft, CAccent);
+                MenuRows.PaintBand(new Rect(0f, HeadBandY, rw, MenuRows.BandH), PickedHead, -1, false);
                 DimText(0, 40f, rw, b.Data == null ? "The runs appear here once the board loads." : "NO RUN TO SHOW.");
                 WinPx.EndGroup();
                 return;
@@ -494,17 +502,15 @@ namespace ForestOverlay.Modules
             if (v.HeadK != WinPx.K)
             {
                 v.HeadK = WinPx.K;
-                v.H1W = WidthOf(v.Head1, St(20, TextAnchor.MiddleLeft, CAccent));
-                v.NameW = v.Name.Length > 0 ? WidthOf(v.Name, St(20, TextAnchor.MiddleLeft, CWhite)) : 0f;
+                v.Band.text = v.Head1.Length > 0 && v.Name.Length > 0 ? v.Head1 + "  " + v.Name : v.Head1 + v.Name;
+                v.BandAside.text = v.Aside.ToUpperInvariant();
+                v.H1W = MenuRows.Width(v.BandAside, MenuRows.BandSize, true);
             }
             if (v.MeasK != WinPx.K) MeasurePick(v);
             float ln = Ln;
 
-            // one line: #rank NAME date (YOUR BEST date for your own)
-            float hx = 0f;
-            if (v.Head1.Length > 0) { T(0, 0, v.H1W + 4f, 32f, v.Head1, 20, TextAnchor.MiddleLeft, CAccent); hx = v.H1W + 14f; }
-            if (v.Name.Length > 0) { T(hx, 0, Mathf.Min(v.NameW + 4f, Mathf.Max(0f, rw - hx)), 32f, v.Name, 20, TextAnchor.MiddleLeft, CWhite); hx += v.NameW + 14f; }
-            T(hx, 1f, Mathf.Max(0f, rw - hx), 32f, v.Aside, 13, TextAnchor.MiddleLeft, CGrey);
+            // one band: #rank NAME, the date (and the rank when set) grey at its right
+            DrawPickBand(rw, v.Band, v.BandAside, v.H1W);
 
             // columns: the first takes what the others leave; the gutter's room is kept on the right
             float tw = rw - MGut;
@@ -563,10 +569,10 @@ namespace ForestOverlay.Modules
             string note = cmpLocked && !v.IsOwn ? "Compare and Watch: after this run." : _pickMsg;
             if (note.Length == 0 && comparing)
             {
-                if (_raceFor != run.AttemptId) { _raceFor = run.AttemptId; _raceNote = "YOUR NEXT RUN RACES " + (run.Name ?? "").ToUpperInvariant() + "."; }
+                if (_raceFor != run.AttemptId) { _raceFor = run.AttemptId; _raceNote = "THE NEXT RUN RACES " + (run.Name ?? "").ToUpperInvariant() + "."; }
                 note = _raceNote;
             }
-            if (note.Length == 0) note = OwnLoading ? "Reading your runs..." : OwnFailed(_board.CategoryId) ? "Your own runs could not be read (see the log)." : "";
+            if (note.Length == 0) note = OwnLoading ? "Reading the saved runs..." : OwnFailed(_board.CategoryId) ? "The saved runs could not be read (see the log)." : "";
             if (note.Length > 0) DimText(0, ay + 30f, rw, note);
             WinPx.EndGroup();
         }
@@ -580,16 +586,13 @@ namespace ForestOverlay.Modules
             if (p.K != WinPx.K)
             {
                 p.K = WinPx.K;
-                p.H1W = WidthOf(p.Head1, St(20, TextAnchor.MiddleLeft, CAccent));
-                p.NameW = WidthOf(p.Name, St(20, TextAnchor.MiddleLeft, CWhite));
+                p.Band.text = p.Head1.Length > 0 ? p.Head1 + "  " + p.Name : p.Name;
+                p.BandAside.text = p.Aside.ToUpperInvariant();
+                p.H1W = MenuRows.Width(p.BandAside, MenuRows.BandSize, true);
                 p.TimeW = WidthOf(p.Time, St(26, TextAnchor.MiddleLeft, CWhite));
                 p.ToolLabelW = WidthOf(BestWithToolLabel, St(13, TextAnchor.MiddleLeft, CGrey));
             }
-            float hx = 0f;
-            if (p.Head1.Length > 0) { T(0, 0, p.H1W + 4f, 32f, p.Head1, 20, TextAnchor.MiddleLeft, CAccent); hx = p.H1W + 14f; }
-            T(hx, 0, Mathf.Min(p.NameW + 4f, Mathf.Max(0f, rw - hx)), 32f, p.Name, 20, TextAnchor.MiddleLeft, CWhite);
-            hx += p.NameW + 14f;
-            T(hx, 1f, Mathf.Max(0f, rw - hx), 32f, p.Aside, 13, TextAnchor.MiddleLeft, CGrey);
+            DrawPickBand(rw, p.Band, p.BandAside, p.H1W);
 
             float y = 62f + 6f;
             T(0, y, p.TimeW + 4f, 36f, p.Time, 26, TextAnchor.MiddleLeft, CWhite);
@@ -606,6 +609,19 @@ namespace ForestOverlay.Modules
             SrcAction(ref ax, ay, 14, OpenSrcLabel, run, true);
             if (run.Tool != null) SrcAction(ref ax, ay, 14, ShowToolLabel, run, false);
             if (_pickMsg.Length > 0) DimText(0, ay + 30f, rw, _pickMsg);
+        }
+
+        // The picked run's heading band: #rank NAME at the left, the date (and the rank when set) grey at the right.
+        private static void DrawPickBand(float rw, GUIContent head, GUIContent aside, float asideW)
+        {
+            Rect band = new Rect(0f, HeadBandY, rw, MenuRows.BandH);
+            MenuRows.Fill(band, MenuRows.BandFill);
+            float aw = aside.text.Length > 0 ? asideW + 14f : 0f;
+            MenuRows.Text(new Rect(band.x + MenuRows.BandPad, band.y, Mathf.Max(0f, band.width - MenuRows.BandPad * 2f - aw), band.height), head,
+                          MenuRows.BandSize, TextAnchor.MiddleLeft, MenuRows.White, true);
+            if (aw > 0f)
+                MenuRows.Text(new Rect(band.xMax - MenuRows.BandPad - asideW - 2f, band.y, asideW + 2f, band.height), aside,
+                              MenuRows.BandSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
         }
 
         private static float SumTo(float[] a, int upTo)

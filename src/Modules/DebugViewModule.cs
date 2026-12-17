@@ -49,10 +49,12 @@ namespace ForestOverlay.Modules
         public override string Id { get { return "debugview"; } }
         public override string DisplayName { get { return "Views"; } }
         public override bool HasTab { get { return true; } }
+        public override ForestOverlay.Data.Feature Feature { get { return ForestOverlay.Data.Feature.Views; } }
         public override string TabTitle { get { return "Views"; } }
         public override int TabOrder { get { return 50; } }
 
         public override bool HoldsPlayer { get { return _freeCamOn; } }
+        public override bool ModeOn { get { return _freeCamOn; } }
 
         private GameObject _host;
         private DebugDrawBehaviour _draw;
@@ -86,17 +88,18 @@ namespace ForestOverlay.Modules
         private float _saveAt = -1f;
 
         // Labels are built in Tick; OnGUI runs several times a frame.
-        private string _radiusLabel = "";
-        private string _sizeLabel = "";
+        private string _hiddenFor;
+        private GUIContent[] _hiddenRows = new GUIContent[0];
         private string _hiddenLabel = "";
         private string _meshBoxLabel = "";
         private int _builtMeshLarge = -1, _builtMeshUndrawable = -1;
-        private readonly string[] _largestLabels = new string[5];
+        private readonly GUIContent[] _largestLabels = { new GUIContent(""), new GUIContent(""), new GUIContent(""), new GUIContent(""), new GUIContent("") };
+        private readonly string[] _largestSizes = new string[5];
         private readonly string[] _largestNames = new string[5];
         private int _largestCount;
+        private readonly GUIContent _largestReason = new GUIContent("");
+        private readonly GUIContent _hiddenReason = new GUIContent("");
         private float _nextLabelBuild;
-        private int _builtRadius = -1;
-        private int _builtSize = -1;
 
 #if DEV
         private GameProfiler _profiler;
@@ -125,9 +128,9 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TrajectoryLockedText = new GUIContent(
             "Locked during a run.");
         private static readonly GUIContent TrajectoryHelp = new GUIContent(
-            "Draws where you come down if you let go now (blue; orange during an explosion knockback) and marks the landing " +
-            "(green, red = fall damage). From your live speed with the game's gravity (16 + the controller's 10), its 55 m/s cap and drag, " +
-            "swept with your body's capsule; your steering in the air is not simulated - it assumes you keep holding the way you move. " +
+            "Draws where the player comes down on letting go now (blue; orange during an explosion knockback) and marks the landing " +
+            "(green, red = fall damage). From the live speed with the game's gravity (16 + the controller's 10), its 55 m/s cap and drag, " +
+            "swept with the body's capsule; steering in the air is not simulated - it assumes the keys held now stay held. " +
             "In the pause menu during a knockback it shows the bomb boost the menu is piling up and what each more second adds. " +
             "The HUD's Flight / Boost lines show the numbers with the window closed.");
         // Under a ticked Flight / Boost HUD value that shows nothing (T-0322).
@@ -135,15 +138,16 @@ namespace ForestOverlay.Modules
             "Blank while the trajectory preview is off: turn it on in the Developer tab, Experimental.");
         private static readonly GUIContent TrajectoryLockedHud = new GUIContent(
             "Blank during a run: run mode locks the trajectory preview.");
-#if DEV
-        private SettingsModule _settings;   // the trajectory key's row (DrawExperimental)
-#endif
+        private PracticeModule _practice;      // Views > WORLD's Zones row (T-0782)
+        private SettingsModule _settings;      // the freecam key's cap (Views); DEV: the trajectory key's row
+        private readonly ModeKeys _fly = FlyKeys.Make();
 
 #if DEV
         private AreaKeeper _areas;   // the aerial capture's moves
 #endif
-        private Vector2 _scroll;
-        private float _contentHeight = 600f;
+        // The tab scrolls by whole rows, the flat bar at its right (Core/BlockFrame, T-0775).
+        private readonly BlockFrame _frame = new BlockFrame();
+        private const int BarId = 0x5e82;
 
         public override void Initialise(ModuleContext ctx)
         {
@@ -158,11 +162,16 @@ namespace ForestOverlay.Modules
 
             _draw = _host.AddComponent<DebugDrawBehaviour>();
             _freeCam = _host.AddComponent<FreeCamBehaviour>();
+            _freeCam.KeyHeld = _fly.HeldFn;
 #if DEV
             _aerial = _host.AddComponent<AerialCapture>();
 #endif
             _trajectory = _host.AddComponent<TrajectoryView>();
             TrajectoryView.Log = Ctx.Log;
+            PreviewScene.SetLog(delegate(string m)
+            {
+                Ctx.Log.LogInfo(m);   // log: Preview
+            });
 #if DEV
             AerialCapture.Log = Ctx.Log;
             _aerial.SetOverlayUi = on => { if (Host != null) Host.UiVisible = on; };
@@ -272,6 +281,7 @@ namespace ForestOverlay.Modules
             // not rebound yet would get both.
             map.Add("tab.debugview", KeyCode.None, "Open Views tab", OpenMyTab);
             map.Add("debug.freecam", KeyCode.KeypadMultiply, "Toggle freecam", ToggleFreeCam);
+            _fly.Register(map);   // FLY on Settings > KEYS (T-0776)
 #if DEV
             // The trajectory preview: Developer tab, Dev build only until rebuilt (author, 2026-12-04).
             map.Add("debug.trajectory", KeyCode.None, "Toggle trajectory preview", ToggleTrajectory);
@@ -298,6 +308,14 @@ namespace ForestOverlay.Modules
             aerial = _aerial.Running;
 #endif
             _freeCam.InputEnabled = (Host == null || !Host.AnyPanelOpen()) && !aerial;
+            // Flying owns its keys meanwhile (Data/KeyModes).
+            if (_freeCamOn && _freeCam.InputEnabled && Host != null) Host.Hotkeys.HoldMode(KeyModes.Fly);
+            // Esc leaves it, as every mode (T-0783, mock fc: ESC DONE); its own key still does.
+            if (_freeCamOn && _freeCam.InputEnabled && !aerial && Input.GetKeyDown(KeyCode.Escape))
+            {
+                ToggleFreeCam();
+                Ctx.Log.LogInfo("Freecam: off (Esc).");
+            }
 
             if (_draw != null)
             {
@@ -455,23 +473,17 @@ namespace ForestOverlay.Modules
             _excludeCfg.Value = _excludeText;
         }
 
-        private bool _builtFreeCam;
 
         private void BuildLabels()
         {
-            int r = Mathf.RoundToInt(_radius);
-            if (r != _builtRadius || _freeCamOn != _builtFreeCam)
+            // the hidden names as rows, rebuilt when the field changes (T-0773)
+            if (!ReferenceEquals(_hiddenFor, _excludeText))
             {
-                _builtRadius = r;
-                _builtFreeCam = _freeCamOn;
-                _radiusLabel = "Radius " + r + " m" + (_freeCamOn ? " around the freecam" : " around you");
-            }
-
-            int s = Mathf.RoundToInt(_maxSize);
-            if (s != _builtSize)
-            {
-                _builtSize = s;
-                _sizeLabel = " Hide volumes larger than " + s + " m";
+                _hiddenFor = _excludeText;
+                string[] f = VolumeFilter.ParseExclude(_excludeText);
+                _hiddenRows = new GUIContent[f.Length];
+                for (int i = 0; i < f.Length; i++) _hiddenRows[i] = new GUIContent(f[i]);
+                _nextLabelBuild = 0f;   // the reason line follows the list at once
             }
 
             if (Time.unscaledTime < _nextLabelBuild) return;
@@ -485,6 +497,7 @@ namespace ForestOverlay.Modules
                 _hiddenLabel = "";
                 _meshBoxLabel = "";
                 _largestCount = 0;
+                SetReasons();
                 return;
             }
 
@@ -505,8 +518,19 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < _largestCount; i++)
             {
                 _largestNames[i] = l.Names[i];
-                _largestLabels[i] = l.Names[i] + "  (" + l.Sizes[i].ToString("F0") + " m)";
+                _largestLabels[i].text = l.Names[i];
+                _largestSizes[i] = l.Sizes[i].ToString("F0") + " m";
             }
+            SetReasons();
+        }
+
+        // What an empty band says (Data/ViewsPages), set with the labels, not drawn per frame.
+        private void SetReasons()
+        {
+            string a = ViewsPages.LargestReason(_draw.ShowColliders, _draw.ShowTriggers, _largestCount, _draw.HiddenBySize, _draw.HiddenByName);
+            if (_largestReason.text != a) _largestReason.text = a;
+            string b = ViewsPages.HiddenReason(_draw.ShowColliders, _draw.ShowTriggers, _hiddenRows.Length);
+            if (_hiddenReason.text != b) _hiddenReason.text = b;
         }
 
         // ------------------------------------------------------------------
@@ -535,120 +559,400 @@ namespace ForestOverlay.Modules
         private float DrawPerf(float y, float w)
         {
             if (_perf == null) return y;
+            // the kit's tick rows (T-0773): the label left, the tick right; a status under its row
+            if (_perfLabels == null || _perfLabels.Length != _perf.Count)
+            {
+                _perfLabels = new GUIContent[_perf.Count];
+                for (int i = 0; i < _perfLabels.Length; i++) _perfLabels[i] = new GUIContent(_perf.Label(i), _perf.Note(i));
+            }
             for (int i = 0; i < _perf.Count; i++)
             {
-                bool on = UiKit.Toggle(new Rect(12, y, w - 24, 22), _perf.IsOn(i), _perf.Label(i));
-                if (on != _perf.IsOn(i)) _perf.Toggle(i);
-                y += Row;
-                if (_perf.Note(i).Length > 0) UiText.Note(30, y, w - 42, _perf.Note(i));
+                float ry = y;
+                if (MenuRows.TickRow(0f, ref y, w, MenuRows.DenseRow, _perfLabels[i], _perf.IsOn(i))) _perf.Toggle(i);
+                if (_perf.Note(i).Length > 0) UiKit.Hint(new Rect(0f, ry, w, MenuRows.DenseH), _perfTip(i));
                 if (_perf.Status(i) != (_perf.IsOn(i) ? "on" : "off"))
-                    y += UiText.Draw(30, y, w - 42, _perf.Status(i));
+                    y += UiText.Draw(0f, y, w, _perf.Status(i));
             }
             return y;
         }
 
-        public override float MenuInset { get { return 12; } }
+        // --- freecam on screen (T-0783, mock docs/mocks/T-0712-modes.html fc) ---------------
+        // FREECAM centred on the tool title's line and the key row (ESC DONE, the fly keys);
+        // KEY HINTS > Freecam off hides the row, the hide key all of it.
+        private static readonly GUIContent FreecamTitle = new GUIContent("FREECAM");
+        private float _fcTitleW, _fcTitleFor = -1f;
+        private readonly KeyRow _fcRow = new KeyRow(5);
+        private string _fcF, _fcL, _fcB, _fcR;
+
+        public override void DrawScreenAlways()
+        {
+            if (!_freeCamOn || Host == null || !Host.UiVisible || Host.AnyPanelOpen()) return;
+            Event e = Event.current;
+            if (e == null || e.type != EventType.Repaint) return;
+            ModeHud.Sync();
+            if (_fcTitleFor != Screen.height)
+            {
+                _fcTitleFor = Screen.height;
+                _fcTitleW = ModeHud.Width(ModeHud.Title, FreecamTitle);
+            }
+            ModeHud.DrawTitle(FreecamTitle, _fcTitleW, null, 0f);
+            if (!KeyHints.Fly(Ctx.KeyHints)) return;
+            _fcRow.Fixed(0, ModeKeyText.EscCap, ModeKeyText.DoneWord);
+            string f = _fly.Name(FlyKeys.Forward), l = _fly.Name(FlyKeys.Left), b = _fly.Name(FlyKeys.Back), r = _fly.Name(FlyKeys.Right);
+            if (!ReferenceEquals(f, _fcF) || !ReferenceEquals(l, _fcL) || !ReferenceEquals(b, _fcB) || !ReferenceEquals(r, _fcR))
+            {
+                _fcF = f; _fcL = l; _fcB = b; _fcR = r;
+                _fcRow.Cap(1, ModeKeyText.Fly(f, l, b, r));
+            }
+            _fcRow.Word(1, "FLY");
+            _fcRow.Pair(2, _fly.Name(FlyKeys.Down), _fly.Name(FlyKeys.Up));
+            _fcRow.Word(2, "DOWN / UP");
+            _fcRow.Bind(3, _fly.Name(FlyKeys.Fast));
+            _fcRow.Word(3, "FAST");
+            _fcRow.Bind(4, _fly.Name(FlyKeys.Slow));
+            _fcRow.Word(4, "SLOW");
+            _fcRow.Draw(KeyRow.BottomPx);
+        }
+
+        // The freecam's key list names FLY's bound keys (T-0776, Data/ZoneEditorLegend.FlyList): rebuilt
+        // when one changes, not per frame.
+        private readonly GUIContent _flyHelp = new GUIContent("");
+        private readonly string[] _flyHelpFrom = new string[FlyKeys.Count];
+
+        private void SyncFlyHelp()
+        {
+            bool changed = _flyHelp.text.Length == 0;
+            for (int i = 0; i < _flyHelpFrom.Length; i++)
+            {
+                string n = _fly.Name(i);
+                if (!ReferenceEquals(n, _flyHelpFrom[i])) { _flyHelpFrom[i] = n; changed = true; }
+            }
+            if (!changed) return;
+            string[] k = _flyHelpFrom;
+            _flyHelp.text = ZoneEditorLegend.FlyList(k[FlyKeys.Forward], k[FlyKeys.Left], k[FlyKeys.Back], k[FlyKeys.Right],
+                                             k[FlyKeys.Down], k[FlyKeys.Up], k[FlyKeys.Fast], k[FlyKeys.Slow]);
+        }
+
+        // Views on the kit (T-0773; mock docs/mocks/T-0712-views.html WORLD): plain ticks at the
+        // right, a colour square before a view drawn in that colour, BEHIND SCENERY as underlined
+        // words, the distances as slider numbers typed in place; LARGEST DRAWN (each with HIDE)
+        // and HIDDEN (each with its x, + types a name) in the second column, under the first on
+        // a narrow screen. The notes grey at the foot of the first column.
+        private static readonly GUIContent FreecamText = new GUIContent("Freecam");
+        private static readonly GUIContent CollidersText = new GUIContent("Colliders");
+        private static readonly GUIContent TriggersText = new GUIContent("Triggers");
+        private static readonly GUIContent WireText = new GUIContent("Wireframe");
+        private static readonly GUIContent BehindText = new GUIContent("Behind scenery");
+        private static readonly GUIContent[] BehindWords = { new GUIContent("HIDDEN"), new GUIContent("SHOWN") };
+        private static readonly GUIContent DistanceText = new GUIContent("Draw distance (m)");
+        private static readonly GUIContent SkipText = new GUIContent("Skip bigger than (m)");
+        private static readonly GUIContent LargestHead = new GUIContent("LARGEST DRAWN");
+        private static readonly GUIContent HiddenHead = new GUIContent("HIDDEN");
+        private static readonly GUIContent HideWord = new GUIContent("HIDE");
+        private static readonly GUIContent RemoveMark = new GUIContent("\u00d7");
+        private static readonly GUIContent ZonesNote = new GUIContent("NEXT ONLY: during a run, only the next zone; outside a run, all of them.");
+        private static readonly GUIContent BodyNote = new GUIContent("The body is held still while it is on.");
+        private static readonly GUIContent ShapesNote = new GUIContent("Boxes, spheres, capsules and meshes show their real shape (a convex mesh collides as its hull); a mesh that cannot be drawn, or past the draw budget, shows its bounds.");
+        private static readonly Color SolidSwatch = new Color(0.25f, 0.9f, 0.35f, 1f);    // Game/DebugViews' colours
+        private static readonly Color TriggerSwatch = new Color(0.9f, 0.55f, 0.2f, 1f);   // the mock's orange (rgb 230,140,50); Game/DebugViews draws it
+#if DEV
+        private static readonly GUIContent AddHint = new GUIContent("+  Name");
+        private readonly object _addField = new object();
+        private bool _adding;
+        private string _addTyped = "";   // the + field's text as typed (kept on a click elsewhere)
+
+        private void AddTypedName(string typed)
+        {
+            if (typed == null || typed.Trim().Length == 0) return;
+            _excludeText = VolumeFilter.AddToExclude(_excludeText, typed.Trim());
+            FiltersChanged();
+        }
+
+        /// The Developer tab's Esc ladder (T-0782): the + field open is a level of its own.
+        public bool FilterTyping { get { return _adding; } }
+        public void LeaveFilter() { _adding = false; MenuRows.CancelTyping(); }
+#endif
+
+
+        // --- the pages (T-0763; mock T-0712-views.html): WORLD here, RUN LINES and REPLAY are
+        // the practice file's parts, registered by PracticeRunModule (moved from its Runs tab).
+        // Each page's PREVIEW frame sits in the right-hand column (Data/ViewsLayout: the columns
+        // and the frame by the width); the sample scenes are Modules/ViewsPreview.
+        private const float PageRowH = 30f, BodyTop = 55f, PageSize = 16f;
+        private int _page = ViewsPages.World;
+        private readonly GUIContent[] _pageTitles = new GUIContent[ViewsPages.Titles.Length];
+        private readonly float[] _pageW = new float[ViewsPages.Titles.Length];
+        private float _pageWK = -1f;
+
+        /// The page shown (the bridge and tests read it).
+        public int Page { get { return _page; } }
+
+        private PagePart RunLinesPart { get { return Ctx.SettingsParts.GetPage("views.runlines"); } }
+        private PagePart RunLinesPart2 { get { return Ctx.SettingsParts.GetPage("views.runlines.b"); } }
+        private PagePart ReplayPart { get { return Ctx.SettingsParts.GetPage("views.replay"); } }
+        private static readonly GUIContent PreviewHead = new GUIContent("PREVIEW");
+
+        private void DrawPageRow()
+        {
+            if (_pageWK != WinPx.K)
+            {
+                _pageWK = WinPx.K;
+                for (int i = 0; i < _pageTitles.Length; i++)
+                {
+                    if (_pageTitles[i] == null) _pageTitles[i] = new GUIContent(ViewsPages.Titles[i]);
+                    _pageW[i] = MenuRows.Width(_pageTitles[i], (int)PageSize, false) + 2f;
+                }
+            }
+            bool rl = RunLinesPart != null, rp = ReplayPart != null;
+            _page = ViewsPages.Resolve(_page, rl, rp);
+            float x = 0f;
+            for (int i = 0; i < _pageTitles.Length; i++)
+            {
+                if (!ViewsPages.PageOn(i, rl, rp)) continue;
+                Rect r = new Rect(x, 0f, _pageW[i], PageRowH);
+                bool on = i == _page, hot = MenuRows.Hot(r);
+                MenuRows.Text(r, _pageTitles[i], (int)PageSize, TextAnchor.MiddleLeft, hot ? MenuRows.Hover : on ? MenuRows.White : MenuRows.Grey, false);
+                if (on) MenuRows.Fill(new Rect(x, PageRowH - 1f, _pageW[i], 2f), MenuRows.Yellow);
+                if (MenuRows.Click(r) && !on) _page = i;
+                x += _pageW[i] + 26f;
+            }
+        }
 
         public override void DrawTab(Rect area)
         {
-            float w = area.width - 20f;
-            Rect content = new Rect(0, 0, w, _contentHeight);
-            _scroll = WinPx.BeginScrollView(area, _scroll, content);
-
-            float y = 4f;
-
-            // --- views ------------------------------------------------------
-            bool freecam = UiKit.Toggle(new Rect(12, y, w - 24, 22), _freeCamOn, " Freecam");
-            if (freecam != _freeCamOn) ToggleFreeCam();
-            y += Row;
-
-            bool wire = UiKit.Toggle(new Rect(12, y, w - 24, 22), _wireOn, " Wireframe");
-            if (wire != _wireOn) SetWireframe(wire);
-            y += Row;
-
-            bool cols = UiKit.Toggle(new Rect(12, y, w - 24, 22), _draw.ShowColliders, " Colliders (green)");
-            if (cols != _draw.ShowColliders) { _draw.ShowColliders = cols; _draw.RefreshSoon(); }
-            y += Row;
-
-            bool trigs = UiKit.Toggle(new Rect(12, y, w - 24, 22), _draw.ShowTriggers, " Triggers (orange)");
-            if (trigs != _draw.ShowTriggers) { _draw.ShowTriggers = trigs; _draw.RefreshSoon(); }
-            y += Row;
-
-            bool occ = UiKit.Toggle(new Rect(12, y, w - 24, 22), _draw.Occlude, " Hide behind walls");
-            if (occ != _draw.Occlude)
+            DrawPageRow();
+            Rect body = new Rect(area.x, area.y + BodyTop, area.width, Mathf.Max(0f, area.height - BodyTop));
+            float w = _frame.Begin(BarId, body, MenuRows.Black);
+            int wanted = _page == ViewsPages.Replay ? 1 : 2;
+            ViewsLayout.Plan plan = ViewsLayout.Make(w, wanted, MenuRows.ColW);
+            if (_page == ViewsPages.World) { DrawWorld(plan); return; }
+            // the page's parts read the scrolled view: a long list draws only its rows in view
+            SettingsParts parts = Ctx.SettingsParts;
+            parts.PageViewTop = _frame.ViewTop;
+            parts.PageViewH = body.height;
+            float y, end;
+            if (_page == ViewsPages.RunLines)
             {
+                y = RunLinesPart(0f, 0f, plan.Col);
+                PagePart b = RunLinesPart2;
+                if (b != null)
+                {
+                    if (plan.Cols == 2)
+                    {
+                        end = b(plan.Col + MenuRows.ColGap, 0f, plan.Col);
+                        MenuRows.Fill(new Rect(plan.Col + MenuRows.ColGap * 0.5f, 0f, 1f, Mathf.Max(y, end)), MenuRows.Line);
+                        y = Mathf.Max(y, end);
+                    }
+                    else y = b(0f, y + MenuRows.BandGap, plan.Col);
+                }
+            }
+            else y = ReplayPart(0f, 0f, plan.Col);
+            PreviewPart pv = Ctx.SettingsParts.GetPreview(_page == ViewsPages.RunLines ? "views.runlines" : "views.replay");
+            end = y;
+            Rect fr;
+            if (PreviewFrame(plan, out fr, ref end) && pv != null) pv(fr);
+            _frame.End(end + 4f);
+        }
+
+        /// The PREVIEW band and the frame under it in the right-hand column (nothing when the
+        /// width has no room, Data/ViewsLayout). True when the frame is wholly in view: the GL
+        /// scene does not clip to a scrolled view, so it is drawn only then. `end` grows to its bottom.
+        private bool PreviewFrame(ViewsLayout.Plan p, out Rect r, ref float end)
+        {
+            r = new Rect(0f, 0f, 0f, 0f);
+            if (p.Preview <= 0f) return false;
+            // It stays at the top of the view while the page's columns scroll (T-0763
+            // checker): a scrolled page would otherwise blank it.
+            float y = _frame.ViewTop;
+            MenuRows.Band(p.PreviewX, y, p.Preview, PreviewHead, 0f);
+            float h = p.Preview * ViewsLayout.PreviewH / ViewsLayout.PreviewW;
+            r = new Rect(p.PreviewX, y + MenuRows.BandH + 6f, p.Preview, h);
+            if (MenuRows.BandH + 6f + h > end) end = MenuRows.BandH + 6f + h;
+            return r.y >= _frame.ViewTop && r.yMax <= _frame.ViewBottom;
+        }
+
+        private void DrawWorld(ViewsLayout.Plan plan)
+        {
+            bool two = plan.Cols == 2;
+            float cw = plan.Col;
+            RowLook k = MenuRows.PageRow;
+
+            float y = 0f;
+            if (_settings == null) _settings = Host.Find<SettingsModule>();
+
+            // --- the views ---------------------------------------------------
+            // the freecam key as a cap that follows the bind; a click opens Settings > KEYS at it (T-0776)
+            if (_settings != null) _settings.DrawKeyCap(cw - MenuRows.Inset - MenuRows.TickSide - 14f, y + k.H * 0.5f, "debug.freecam");
+            if (MenuRows.TickRow(0f, ref y, cw, k, FreecamText, _freeCamOn)) ToggleFreeCam();
+            if (SwatchTick(ref y, cw, k, SolidSwatch, CollidersText, _draw.ShowColliders)) { _draw.ShowColliders = !_draw.ShowColliders; _draw.RefreshSoon(); }
+            if (SwatchTick(ref y, cw, k, TriggerSwatch, TriggersText, _draw.ShowTriggers)) { _draw.ShowTriggers = !_draw.ShowTriggers; _draw.RefreshSoon(); }
+            if (MenuRows.TickRow(0f, ref y, cw, k, WireText, _wireOn)) SetWireframe(!_wireOn);
+            int behind = MenuRows.Choice(0f, ref y, cw, k, BehindText, BehindWords, _draw.Occlude ? 0 : 1, false);
+            if (behind >= 0 && (behind == 0) != _draw.Occlude)
+            {
+                bool occ = behind == 0;
                 _draw.Occlude = occ;
                 _occludeCfg.Value = occ;
                 Ctx.Log.LogInfo(occ ? "Hide behind walls: on." : "Hide behind walls: off.");   // log: Hide behind walls
             }
-            y += Row + 6f;
+            float set;
+            if (MenuRows.SliderRow(0f, ref y, cw, k, DistanceText, _radius, 5f, 120f, 120f, 1f, 0, false, out set)) _radius = set;
 
-            WinPx.Label(new Rect(12, y, w - 24, 20), _radiusLabel);
-            y += 20f;
-            _radius = WinPx.HorizontalSlider(new Rect(12, y + 4, w - 24, 20), _radius, 5f, 120f);
-            y += Row + 6f;
-
-            // --- filters ----------------------------------------------------
-            bool limit = UiKit.Toggle(new Rect(12, y, w - 24, 22), _limitSize, _sizeLabel);
-            if (limit != _limitSize) { _limitSize = limit; FiltersChanged(); }
-            y += Row;
-
-            if (_limitSize)
+            // skip bigger than: the slider greys in place while its tick is off
             {
-                float size = WinPx.HorizontalSlider(new Rect(12, y + 4, w - 24, 20), _maxSize,
-                                                  MinSizeLimit, MaxSizeLimit);
-                if (!Mathf.Approximately(size, _maxSize)) { _maxSize = size; FiltersChanged(); }
-                y += Row;
-            }
-
-            UiText.Note(12, y, w - 24, FilterHelp);
-            string text = WinPx.TextField(new Rect(12, y, w - 24, 22), _excludeText);
-            if (text != _excludeText) { _excludeText = text; FiltersChanged(); }
-            y += Row + 2f;
-
-            if (_hiddenLabel.Length > 0)
-            {
-                WinPx.Label(new Rect(12, y, w - 24, 20), _hiddenLabel);
-                y += 22f;
-            }
-
-            if (_meshBoxLabel.Length > 0) y += UiText.Draw(12, y, w - 24, _meshBoxLabel) + 2f;
-
-            if (_largestCount > 0)
-            {
-                WinPx.Label(new Rect(12, y, w - 24, 20), "Largest drawn - Hide adds the name to the list:");
-                y += 22f;
-
-                for (int i = 0; i < _largestCount; i++)
+                float ry = y, slot = MenuRows.TickSide + MenuRows.Inset * 2f;
+                if (MenuRows.SliderRow(0f, ref y, cw - slot, k, SkipText, _maxSize, MinSizeLimit, MaxSizeLimit, MaxSizeLimit, 1f, 0, !_limitSize, out set))
                 {
-                    if (WinPx.Button(new Rect(12, y, 56, 20), "Hide"))
-                    {
-                        _excludeText = VolumeFilter.AddToExclude(_excludeText, _largestNames[i]);
-                        FiltersChanged();
-                    }
-                    WinPx.Label(new Rect(74, y, w - 86, 20), _largestLabels[i]);
-                    y += 22f;
+                    _maxSize = set;
+                    FiltersChanged();
                 }
+                MenuRows.RowLine(cw - slot, ry, slot);
+                Rect tr = new Rect(cw - slot, ry, slot, k.H);
+                MenuRows.Tick(cw - MenuRows.Inset, ry + k.H * 0.5f, _limitSize, MenuRows.Hot(tr));
+                if (MenuRows.Click(tr)) { _limitSize = !_limitSize; FiltersChanged(); }
             }
-            y += 8f;
+            if (_meshBoxLabel.Length > 0) y += UiText.Note(0f, y + 4f, cw, _meshBoxLabel) + 4f;
+            // which practice zones are drawn (T-0782: moved here from the Practice tab), apart from
+            // the collider rows and their mesh line, its own note under it
+            if (_practice == null) _practice = Host.Find<PracticeModule>();
+            if (_practice != null)
+            {
+                y += 10f;
+                y = _practice.DrawZoneDisplayRow(0f, y, cw, k);
+                y += UiText.Note(0f, y + 4f, cw, ZonesNote) + 4f;
+            }
 
-            // --- notes ------------------------------------------------------
-            y += UiText.Draw(12, y, w - 24, _status);
-            y += UiText.Draw(12, y, w - 24, "Freecam: WASD move, Q/E down/up, Shift fast, Ctrl slow.");
-            y += UiText.Draw(12, y, w - 24, "The body is held still while it is on.");
-            y += UiText.Draw(12, y, w - 24, "Boxes, spheres, capsules and meshes show their real shape (a convex mesh collides as its hull); a mesh that cannot be drawn, or past the draw budget, shows its bounds.") + 4f;
+            // the notes, grey under the rows
+            y += 10f;
+            if (_status.Length > 0) y += UiText.Note(0f, y, cw, _status) + 2f;
+            SyncFlyHelp();
+            y += UiText.Note(0f, y, cw, _flyHelp) + 2f;
+            y += UiText.Note(0f, y, cw, BodyNote) + 2f;
+            y += UiText.Note(0f, y, cw, ShapesNote) + 4f;
 
-            _contentHeight = y;
-            WinPx.EndScrollView();
+            // --- what is drawn, what is hidden --------------------------------
+            float rx = two ? cw + MenuRows.ColGap : 0f;
+            float ry2 = two ? 0f : y;
+            ry2 = MenuRows.Band(rx, ry2, cw, LargestHead, two ? 0f : MenuRows.BandGap);
+            if (_largestCount == 0)
+                ry2 += UiText.DrawDim(rx + MenuRows.Inset, ry2 + 6f, cw - MenuRows.Inset * 2f, _largestReason) + 10f;
+            for (int i = 0; i < _largestCount; i++)
+            {
+                MenuRows.RowLine(rx, ry2, cw);
+                float aw = MenuRows.ActionWidth(HideWord, k.Value);
+                float nw = Mathf.Min(MenuRows.Width(_largestLabels[i], k.Label, false), cw - aw - 90f);
+                MenuRows.Text(new Rect(rx, ry2, nw, k.H), _largestLabels[i], k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+                MenuRows.Text(new Rect(rx + nw + 12f, ry2, 70f, k.H), _largestSizes[i], k.Value, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+                if (MenuRows.Action(new Rect(rx + cw - MenuRows.Inset - aw, ry2, aw, k.H), HideWord, k.Value, true, TextAnchor.MiddleRight))
+                {
+                    _excludeText = VolumeFilter.AddToExclude(_excludeText, _largestNames[i]);
+                    FiltersChanged();
+                }
+                ry2 += k.H;
+            }
+
+            ry2 = MenuRows.Band(rx, ry2, cw, HiddenHead, MenuRows.BandGap);
+            for (int i = 0; i < _hiddenRows.Length; i++)
+            {
+                MenuRows.RowLine(rx, ry2, cw);
+                MenuRows.Text(new Rect(rx, ry2, cw - 40f, k.H), _hiddenRows[i], k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+                if (MenuRows.Action(new Rect(rx + cw - MenuRows.Inset - 20f, ry2, 20f, k.H), RemoveMark, k.Label, true, TextAnchor.MiddleRight))
+                {
+                    _excludeText = VolumeFilter.RemoveAt(_excludeText, i);
+                    FiltersChanged();
+                    ry2 += k.H;
+                    break;   // the list changed under the loop
+                }
+                ry2 += k.H;
+            }
+            if (_hiddenRows.Length == 0) ry2 += UiText.DrawDim(rx + MenuRows.Inset, ry2 + 6f, cw - MenuRows.Inset * 2f, _hiddenReason) + 10f;
+            // The typed filter (+ a name, a path part, layer:Name, +name to show only what matches) is
+            // the Developer tab's in the Dev build (author, 2026-12-16, T-0782 keep or cut: it needs the
+            // game's internal names). Rules typed before stay in HIDDEN, each with its x.
+            if (_hiddenLabel.Length > 0) ry2 += UiText.Note(rx, ry2 + 6f, cw, _hiddenLabel) + 8f;
+
+            // the thin rule between the columns (mock: one between each)
+            float end = Mathf.Max(y, ry2);
+            if (two) MenuRows.Fill(new Rect(cw + MenuRows.ColGap * 0.5f, 0f, 1f, end), MenuRows.Line);
+            Rect fr;
+            if (PreviewFrame(plan, out fr, ref end))
+                ViewsPreview.World(fr, _draw.ShowColliders, _draw.ShowTriggers, _wireOn, _draw.Occlude, _radius, _limitSize, _maxSize, _draw.Exclude);
+            _frame.End(end + 4f);
         }
 
-        // --- drawn by the Settings tab's Performance fold ---------------------
-        // The behaviour-preserving patches: on by default and for everyone
-        // (author, 2026-10-08: not developer-only). Draws from x 0, width w.
+#if DEV
+        // --- drawn by the Developer tab (T-0782): the typed filter of Views > WORLD ---------------
+        // The kit's typed line: + a name, a path part with /, layer:Name, +name to show only what
+        // matches; it lands in Views > WORLD's HIDDEN list.
+        public float DrawTypedFilter(float x, float y, float w)
+        {
+            float ry2 = y;
+            // + types a name (a path part with /, layer:Name, +name to show only what matches)
+            float fy = ry2, rx = x, cw = w;
+            RowLook k = MenuRows.PageRow;
+            if (!_adding)
+            {
+                MenuRows.RowLine(rx, ry2, cw);
+                Rect add = new Rect(rx, ry2, cw, k.H);
+                MenuRows.Text(add, AddHint, k.Label, TextAnchor.MiddleLeft, MenuRows.Hot(add) ? MenuRows.Hover : MenuRows.Grey, false);
+                UiKit.Hint(add, FilterHelp);
+                if (MenuRows.Click(add)) { _adding = true; _addTyped = ""; }
+                ry2 += k.H;
+            }
+            else
+            {
+                if (MenuRows.Pressed && !new Rect(rx, fy, cw, k.H).Contains(WinPx.Mouse))
+                {
+                    // a click elsewhere keeps the name (the kit's rule); an edit that click began
+                    // on another row (a slider's number) is left alone
+                    _adding = false;
+                    MenuRows.KeepTyping(_addField);
+                    AddTypedName(_addTyped);
+                    ry2 += k.H;
+                }
+                else
+                {
+                    string typed;
+                    CaretEdit.Result r = MenuRows.FieldRow(rx, ref ry2, cw, k, _addField, AddHint, true, out typed);
+                    _addTyped = typed;
+                    if (r == CaretEdit.Result.Cancel) _adding = false;
+                    else if (r == CaretEdit.Result.Commit) { _adding = false; AddTypedName(typed); }
+                }
+                ry2 += UiText.Note(rx, ry2 + 4f, cw, FilterHelp) + 6f;
+            }
+            return ry2;
+        }
+#endif
+
+        // A tick row with the colour its view is drawn in, a square before the label.
+        private static bool SwatchTick(ref float y, float w, RowLook k, Color c, GUIContent label, bool on)
+        {
+            const float Sq = 12f, SqGap = 10f;
+            float ry = y;
+            MenuRows.RowLine(0f, y, Sq + SqGap);
+            bool hit = MenuRows.TickRow(Sq + SqGap, ref y, w - Sq - SqGap, k, label, on);
+            MenuRows.Fill(new Rect(0f, ry + (k.H - Sq) * 0.5f, Sq, Sq), c);
+            return hit;
+        }
+
+        // --- drawn by the Developer tab's Performance fixes fold (Dev build) ---
+        // No Settings page since T-0807 (decisions.md *No Performance page*): a
+        // runner's install keeps each fix's default. Draws from x 0, width w.
         public float DrawPerformance(float y, float w)
         {
-            y += UiText.Note(12, y, w - 24, PerformanceNote) + 4f;
+            y += UiText.Note(0f, y, w, PerformanceNote) + 8f;
             return DrawPerf(y, w);
+        }
+
+        private GUIContent[] _perfLabels;
+        private GUIContent[] _perfTips;
+
+        // A fix's note as its row's hover tip (made once).
+        private GUIContent _perfTip(int i)
+        {
+            if (_perfTips == null || _perfTips.Length != _perf.Count) _perfTips = new GUIContent[_perf.Count];
+            if (_perfTips[i] == null) _perfTips[i] = new GUIContent(_perf.Note(i));
+            return _perfTips[i];
         }
 
 #if DEV
@@ -664,7 +968,7 @@ namespace ForestOverlay.Modules
             y += UiText.Draw(12, y, w - 24, _profiler.LastReport) + 8f;
 
             bool load = UiKit.Toggle(new Rect(12, y, w - 24, 22), FrameTimer.TestLoadMs > 0.0,
-                                   " Frame test: add 1 ms of work every frame (for a minute - it lowers your fps)");
+                                   " Frame test: add 1 ms of work every frame (for a minute - it lowers the fps)");
             if (load != (FrameTimer.TestLoadMs > 0.0)) ToggleFrameTest();
             y += Row;
             y += UiText.Note(12, y, w - 24, FrameTestNote) + 8f;
@@ -714,7 +1018,7 @@ namespace ForestOverlay.Modules
             "each one keeps what the game does. Untick one to get the game's own code back.");
 #if DEV
         private static readonly GUIContent FrameTestNote = new GUIContent(
-            "Tells whether your processor's main game thread or its drawing thread limits your frame " +
+            "Tells whether the processor's main game thread or its drawing thread limits the frame " +
             "rate: the log's Frame lines with and without it. Never kept on between launches.");
 #endif
 
@@ -725,6 +1029,7 @@ namespace ForestOverlay.Modules
             _freeCamOn = false;
             if (_wireframe != null) _wireframe.Enabled = false;
             if (_host != null) Object.Destroy(_host);
+            PreviewScene.Shutdown();   // the live PREVIEW's camera, texture and sample (T-0763 stage 3)
 #if DEV
             if (_profiler != null) _profiler.Uninstall();
             if (_loadTiming != null) _loadTiming.Uninstall();

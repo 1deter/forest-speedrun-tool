@@ -68,6 +68,10 @@ namespace ForestOverlay.Game
         /// (The input overlay reads raw keys now, T-0746, and no longer shows it.)
         public static Func<int, int, bool> ReplayHeld;
 
+        /// With ReplayHeld: did the watched run ever press (action, sign)? The input overlay
+        /// draws only those keys in a replay (T-0783). Null: every key.
+        public static Func<int, int, bool> ReplayPressed;
+
         /// Builds the table once Rewired has its data; tried again every few
         /// seconds until it works. Cheap when done.
         public static void Ensure(ManualLogSource log)

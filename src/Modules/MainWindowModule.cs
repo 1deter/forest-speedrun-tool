@@ -47,13 +47,14 @@ namespace ForestOverlay.Modules
         // at the right; the normal rectangle comes back on Done.
         private static readonly GUIContent EditHudText = new GUIContent("EDIT HUD");
         private static readonly GUIContent EditHudTip = new GUIContent(
-            "Show / hide each HUD value, add your own text around it, drag it out of the column to place it anywhere.");
+            "Show / hide each HUD value, add text around it, drag it out of the column to place it anywhere.");
 
         private readonly List<GUIContent> _tabLabels = new List<GUIContent>();
 
         // The OVERLAY entry in the game's pause list (T-0482): it
         // opens this window over the menu and Esc backs out of it.
         private Game.PauseMenuEntry _pauseEntry;
+        private int _editLookFrame = -100;   // the last frame Edit HUD was drawn (T-0818)
 
         public override void Initialise(ModuleContext ctx)
         {
@@ -66,7 +67,21 @@ namespace ForestOverlay.Modules
             Game.MenuShield.Install(ctx.Log, OverlayPlugin.PluginGuid);
         }
 
-        public override void Tick() { if (_pauseEntry != null) _pauseEntry.Tick(); TickMenu(); }
+        public override void Tick()
+        {
+            if (_pauseEntry != null)
+            {
+                if (Host != null && Host.ToGameOnClose == null) Host.ToGameOnClose = _pauseEntry.ToGameOnClose;   // T-0809
+                if (Host != null)
+                {
+                    if (Game.PauseMenuEntry.ModeOn == null) Game.PauseMenuEntry.ModeOn = Host.AnyModeOn;   // T-0817
+                    Game.PauseMenuEntry.NoteModes(Host.AnyModeOn());
+                }
+                _pauseEntry.Tick();
+            }
+            Game.PauseBlur.Hold(OptionRows.Fresh(_editLookFrame, Time.frameCount, 2), Ctx.Log);
+            TickMenu();
+        }
 
         public override void Shutdown() { if (_pauseEntry != null) _pauseEntry.Shutdown(); }
 
@@ -169,7 +184,10 @@ namespace ForestOverlay.Modules
             _asking = want == WindowMode.Ask;
             _fullscreenNow = want == WindowMode.Normal && Mode == UiMode.Window && !_search;
             if (_fullscreenNow) { DrawFullscreen(windowId); return; }
-            if (_pauseEntry != null && _pauseEntry.OverlayOpen) DrawBacking();
+            // Edit HUD shows the game as it looks in play: no backing (T-0805,
+            // mock T-0712-edithud: the game is not darkened).
+            if (WindowRects.Backing(_pauseEntry != null && _pauseEntry.OverlayOpen, want)) DrawBacking();
+            if (want == WindowMode.Edit) _editLookFrame = Time.frameCount;   // the game's pause blur goes too (T-0818, Tick)
             if (Mode == UiMode.Panels && want == WindowMode.Normal && !_search) { DrawPanelsMode(windowId); return; }
             // The normal window fits the screen on every tab, like the game's
             // own menus (author, 2026-12-11, T-0545 slice 2); the edit-HUD and
@@ -210,7 +228,9 @@ namespace ForestOverlay.Modules
             finally { WinPx.K = 1f; }
             Dropdown.TakeKeys();   // an open list's letters, whatever window has the focus (T-0512)
             if (_asking && Asking) QuestionKeys();   // the first-start box's ENTER, focused or not
-            Rect moved = GUI.Window(windowId, px, _contentsFn, want == WindowMode.Edit ? GUIContent.none : _title, frame);   // Edit HUD's list has no title bar (T-0743)
+            // Edit HUD's list: no title bar (T-0743), a plain translucent panel with no edge (T-0813)
+            Rect moved = GUI.Window(windowId, px, _contentsFn, want == WindowMode.Edit ? GUIContent.none : _title, want == WindowMode.Edit ? EditFrame() : frame);
+            if (want == WindowMode.Edit) DrawEditKeys();
             if (moved.x != px.x || moved.y != px.y)
             {
                 _windowRect.x = moved.x / _f;
@@ -228,12 +248,50 @@ namespace ForestOverlay.Modules
         {
             HudWidgets hudw = Host.Hud.Widgets;
             float w = Mathf.Min(EditListW, sw - 2f * EditMargin);
-            float h = Mathf.Clamp(hudw.EditorContentHeight + EditTop + 14f, 120f, Mathf.Max(120f, sh - EditTopY - 24f));
+            float h = EditHudLayout.ListHeight(hudw.EditorContentHeight + EditTop + 14f, sh, EditTopY, EditKeyRowH(), 24f);
             UiScale ui = Host.Hud.Settings.Scale();
             Rect p = hudw.PickedRect;
             float k = ui.F / _f;   // the HUD's virtual pixels to the window's units
             bool right = EditHudLayout.ListOnRight(EditMargin, EditTopY, w, h, p.x * k, p.y * k, p.width * k, p.height * k, sw);
             _windowRect = new Rect(right ? sw - w - EditMargin : EditMargin, EditTopY, w, h);
+        }
+
+        // Edit HUD's keys (T-0813, mock T-0712-edithud .keys): one row of caps and capitals along
+        // the bottom left, the in-world modes' form (Core/KeyRow), not words in the panel.
+        private KeyRow _editKeys;
+        private GUIStyle _editFrame;
+        private Texture2D _editBg;
+
+        private KeyRow EditKeys()
+        {
+            if (_editKeys == null)
+            {
+                _editKeys = new KeyRow(5);
+                _editKeys.Fixed(0, "DRAG", "MOVE");
+                _editKeys.Fixed(1, "DRAG AN EDGE", "SIZE");
+                _editKeys.Fixed(2, "DRAG THE GRIP", "MOVE THE COLUMN");
+                _editKeys.Fixed(3, "RIGHT-CLICK", "BACK TO THE COLUMN");
+                _editKeys.Fixed(4, "ALT", "NO SNAPPING");
+            }
+            return _editKeys;
+        }
+
+        private float EditKeyRowH() { KeyRow k = EditKeys(); k.Measure(); return (k.Height + KeyRow.BottomPx) / _f; }
+
+        private void DrawEditKeys() { EditKeys().Draw(KeyRow.BottomPx); }
+
+        private GUIStyle EditFrame()
+        {
+            if (_editFrame == null || _editBg == null)
+            {
+                _editBg = new Texture2D(1, 1);
+                _editBg.SetPixel(0, 0, new Color(0f, 0f, 0f, 0.86f));
+                _editBg.Apply();
+                _editFrame = new GUIStyle();
+                _editFrame.normal.background = _editBg;
+                _editFrame.onNormal.background = _editBg;
+            }
+            return _editFrame;
         }
 
         // The window's frame and title in pixels: IMGUI draws them after
@@ -273,7 +331,7 @@ namespace ForestOverlay.Modules
             if (_tabStyle != null) return;
 
             _tabStyle = PlainTab(UiKit.Tab, new Color(1f, 1f, 1f, 0.86f));
-            _activeTabStyle = PlainTab(UiKit.TabActive, new Color(0.89f, 0.765f, 0f, 1f));
+            _activeTabStyle = PlainTab(UiKit.TabActive, MenuRows.Yellow);
         }
 
         // The pause menu's look: no card, capitals, white and yellow (T-0482).
@@ -283,7 +341,7 @@ namespace ForestOverlay.Modules
             s.normal.background = null; s.hover.background = null; s.active.background = null;
             s.onNormal.background = null; s.onHover.background = null; s.onActive.background = null;
             s.normal.textColor = text; s.onNormal.textColor = text;
-            s.hover.textColor = new Color(0.89f, 0.765f, 0f, 1f); s.onHover.textColor = s.hover.textColor;
+            s.hover.textColor = MenuRows.Yellow; s.onHover.textColor = s.hover.textColor;
             s.active.textColor = new Color(0.5f, 0.5f, 0.5f, 1f); s.onActive.textColor = s.active.textColor;
             return s;
         }
@@ -386,7 +444,12 @@ namespace ForestOverlay.Modules
 
             WinPx.BeginGroup(body);
             StallWatch.Tab(tabs[_active].Index);
-            tabs[_active].DrawTab(new Rect(0f, 0f, body.width, body.height));
+            if (FeatureBoxOn)   // modal: the page drawn dimmed under it on a repaint only (T-0786, T-0812)
+            {
+                DrawPageUnderBox(tabs[_active], new Rect(0f, 0f, body.width, body.height), true);
+                DrawFeatureBox(new Rect(0f, 0f, body.width, body.height));
+            }
+            else tabs[_active].DrawTab(new Rect(0f, 0f, body.width, body.height));
             WinPx.EndGroup();
 
             // Before DragWindow, so the click is the button's.
@@ -413,15 +476,15 @@ namespace ForestOverlay.Modules
         // one box, a tick per question still unanswered, all that send something off;
         // the update check as it is (on, it only fetches). ENTER or CONTINUE answers.
         private static readonly GUIContent BoxTitle = new GUIContent("Online");
-        private static readonly GUIContent BoxRuns = new GUIContent("MY RUNS");
-        private static readonly GUIContent BoxRunsNote = new GUIContent("OTHERS SEE YOUR NAME, TIMES, ROUTE");
-        private static readonly GUIContent BoxProblems = new GUIContent("PROBLEM REPORTS");
+        private static readonly GUIContent BoxRuns = new GUIContent("Runs");
+        private static readonly GUIContent BoxRunsNote = new GUIContent("OTHERS SEE NAME, TIMES, ROUTE");
+        private static readonly GUIContent BoxProblems = new GUIContent("Problem reports");
         private static readonly GUIContent BoxProblemsNote = new GUIContent("LOGS, SETTINGS, NAME. NO SAVE FILES");
-        private static readonly GUIContent BoxUpdates = new GUIContent("CHECK FOR UPDATES AT STARTUP");
+        private static readonly GUIContent BoxUpdates = new GUIContent("Check for updates at startup");
         private static readonly GUIContent BoxMore = new GUIContent("MORE IN SETTINGS, GENERAL");
         private static readonly GUIContent BoxEnter = new GUIContent("ENTER");
         private static readonly GUIContent BoxContinue = new GUIContent("CONTINUE");
-        private const float BoxRow = 32f;
+        private const float BoxRow = MenuRows.RowH;   // the kit's 44 px row (T-0773)
         private bool _boxReady, _boxRuns, _boxProblems, _boxUpdates;
         private RunUploadModule _upload;
         private ProblemReportModule _problems;
@@ -496,10 +559,10 @@ namespace ForestOverlay.Modules
             if (!first) MenuRows.RowLine(x, y, right - x);
             bool hot = MenuRows.Hot(r);
             Color tint = hot ? MenuRows.Hover : MenuRows.White;
-            float lw = MenuRows.Width(label, 14, false);
-            MenuRows.Text(new Rect(x, y, lw + 2f, BoxRow), label, 14, TextAnchor.MiddleLeft, tint, false);
+            float lw = MenuRows.Width(label, MenuRows.LabelSize, false);
+            MenuRows.Text(new Rect(x, y, lw + 2f, BoxRow), label, MenuRows.LabelSize, TextAnchor.MiddleLeft, tint, false);
             if (note != null) MenuRows.Text(new Rect(x + lw + 14f, y + 1f, right - x - lw - 40f, BoxRow), note, 10, TextAnchor.MiddleLeft, MenuRows.Grey, false);
-            MenuRows.Tick(right, y + BoxRow * 0.5f, on, hot);
+            MenuRows.Tick(right - MenuRows.Inset, y + BoxRow * 0.5f, on, hot);
             y += BoxRow;
             return MenuRows.Click(r);
         }

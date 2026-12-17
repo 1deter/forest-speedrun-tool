@@ -23,7 +23,7 @@
     <PracticeSources Include="$(RepoRoot)src/Practice/**/*.cs" />
 
     <!-- Practice modules (docs/decisions.md *Module kinds*). -->
-    <PracticeSources Include="$(RepoRoot)src/Modules/PracticeModule.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Modules/PracticeModule*.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/SavestateModule.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/PracticeRunModule*.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/DeathModule.cs" />
@@ -31,6 +31,7 @@
     <PracticeSources Include="$(RepoRoot)src/Modules/MapModule.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/PaintModule.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/DebugViewModule.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Modules/ViewsPreview.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/ZoneEditorModule.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/InventoryToolsModule.cs" />
 
@@ -78,6 +79,8 @@
     <PracticeSources Include="$(RepoRoot)src/Game/WeatherKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WreckClearing.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/DebugViews.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PreviewScene.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Core/PreviewRig.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/DeathTools.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/DeathSequence.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ItemCapPatch.cs" />
@@ -104,6 +107,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/LevelText.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/LineBuffer.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/MapView.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ViewsPages.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/PaintSet.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayLabels.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayMarks.cs" />
@@ -119,6 +123,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/ZoneBuilder.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ZoneDisplay.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ZoneEditorLegend.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ZoneSwitch.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/CheckpointMarks.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/LookupCache.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/DeathProgress.cs" />
@@ -130,6 +135,9 @@
     <PracticeSources Include="$(RepoRoot)src/Data/RideState.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/SpawnMark.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/SpeedRamp.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ViewsPreviewMath.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ViewsLayout.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/PreviewRigMath.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/VolumeFilter.cs" />
   </ItemGroup>
 

@@ -113,6 +113,7 @@ namespace ForestOverlay.Tests
         {
             "ShowUpdate", "ShowSpeed", "ShowSpot", "ShowTotalSpeed", "ShowVelocity", "ShowPosition", "ShowItems",
             "ShowPracticeStatus", "ShowRunDelta", "ShowLoadRemoved", "ShowNextSplit", "ShowLastTime", "ShowPassengers", "ShowLoads",
+            "ShowAttempts",
         };
 
         [Fact]
@@ -186,7 +187,7 @@ namespace ForestOverlay.Tests
             Assert.Equal("1.5, -2.0, 0.3", HudLines.Vector(1.5f, -2f, 0.26f, 1));
             Assert.Equal("up to date (v1.2.3)", HudLines.Update("up to date (v1.2.3)", false));
             Assert.Equal("up to date", HudLines.Update("up to date (v1.2.3)", true));
-            Assert.Equal("v2 available (you have 1)", HudLines.Update("v2 available (you have 1)", true));
+            Assert.Equal("v2 available (installed: 1)", HudLines.Update("v2 available (installed: 1)", true));
             Assert.Equal("Forest Overlay v1", HudLines.Title("1", false));
             Assert.Equal("Forest Overlay v1", HudLines.Title("1", true));
             Assert.Equal("Forest Overlay v1", HudLines.Title("1", false, false));

@@ -91,7 +91,7 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _header = new GUIContent("TAS (experimental) - record the game's inputs frame by frame and replay them");
         private readonly GUIContent _note = new GUIContent(
             "Records every button and axis the game reads (mouse included) from the frame after a Restart places you, " +
-            "and replays them on the same frames after the same Restart - your own input is blocked during a replay " +
+            "and replays them on the same frames after the same Restart - the keyboard and mouse are blocked during a replay " +
             "(Stop: the ] key or the button). Not deterministic: physics and loading can still differ, so the end says " +
             "how far the replay drifted from the recording. Practice only; never in run mode.");
         private readonly GUIContent _statusText = new GUIContent("");
@@ -273,7 +273,7 @@ namespace ForestOverlay.Modules
             catch (Exception ex) { rec = null; err = ex.Message; }
             if (rec == null) return Fail("Could not read " + Path.GetFileName(path) + ": " + err + ".");
             if (rec.Frames == 0) return Fail("That recording is empty.");
-            if (_practice.Library.ById(rec.SegmentId) == null) return Fail("Its spot ('" + rec.SegmentName + "') is not in your Practice list any more.");
+            if (_practice.Library.ById(rec.SegmentId) == null) return Fail("Its spot ('" + rec.SegmentName + "') is not in the Practice list any more.");
             err = InputInject.Install(Ctx.Log, OverlayPlugin.PluginGuid);
             if (err != null) return Fail("TAS unavailable: " + err);
 
@@ -287,7 +287,7 @@ namespace ForestOverlay.Modules
             _pending = Pending.Replay;
             StartLoop();
             Ctx.Practice.Mark("TAS replay");
-            SetStatus("Replaying " + _playFile + " - restarting '" + rec.SegmentName + "' first; your input is blocked (Stop: ]).");
+            SetStatus("Replaying " + _playFile + " - restarting '" + rec.SegmentName + "' first; the keyboard and mouse are blocked (Stop: ]).");
             Ctx.Log.LogInfo("TAS: replay of " + path + " ('" + rec.SegmentId + "', " + rec.Frames + " frames, " +
                             (rec.LockFps > 0 ? "recorded at fixed " + rec.LockFps + " fps" : "recorded at the game's rate") +
                             ", frame lock " + (_lockReplay.Value ? "on" : "off") + ") - restarting the spot.");

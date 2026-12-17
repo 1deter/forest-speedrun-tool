@@ -133,7 +133,7 @@ namespace ForestOverlay.Core
             else
             {
                 State = Status.UpdateAvailable;
-                Message = "v" + LatestVersion + " available (you have " + _currentVersion + ")";
+                Message = "v" + LatestVersion + " available (installed: " + _currentVersion + ")";
             }
 
             _log.LogInfo("Update check: " + Message + (Newest ? " (test versions)" : ""));
