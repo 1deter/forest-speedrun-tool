@@ -835,7 +835,7 @@ namespace ForestOverlay.Modules
             float ry2 = two ? 0f : y;
             ry2 = MenuRows.Band(rx, ry2, cw, LargestHead, two ? 0f : MenuRows.BandGap);
             if (_largestCount == 0)
-                ry2 += UiText.Note(rx, ry2 + 6f, cw, _largestReason) + 10f;
+                ry2 += UiText.DrawDim(rx + MenuRows.Inset, ry2 + 6f, cw - MenuRows.Inset * 2f, _largestReason) + 10f;
             for (int i = 0; i < _largestCount; i++)
             {
                 MenuRows.RowLine(rx, ry2, cw);
@@ -865,7 +865,7 @@ namespace ForestOverlay.Modules
                 }
                 ry2 += k.H;
             }
-            if (_hiddenRows.Length == 0) ry2 += UiText.Note(rx, ry2 + 6f, cw, _hiddenReason) + 10f;
+            if (_hiddenRows.Length == 0) ry2 += UiText.DrawDim(rx + MenuRows.Inset, ry2 + 6f, cw - MenuRows.Inset * 2f, _hiddenReason) + 10f;
             // The typed filter (+ a name, a path part, layer:Name, +name to show only what matches) is
             // the Developer tab's in the Dev build (author, 2026-12-16, T-0782 keep or cut: it needs the
             // game's internal names). Rules typed before stay in HIDDEN, each with its x.
