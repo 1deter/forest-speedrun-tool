@@ -238,12 +238,8 @@ namespace ForestOverlay.Data
             if (IsItemSlot(index)) return false;   // a tracked item has its own rows (Edit HUD > Values)
             if (IsTitle(index)) return false;      // a fixed element: no tick hides it (T-0782)
             string key = All[index].ConfigKey;
-            for (int k = 0; k < NeverListedKeys.Length; k++)
-                if (string.Equals(NeverListedKeys[k], key, StringComparison.Ordinal)) return false;
-            if (devBuild) return true;
-            for (int k = 0; k < DevOnlyKeys.Length; k++)
-                if (string.Equals(DevOnlyKeys[k], key, StringComparison.Ordinal)) return false;
-            return true;
+            if (Has(NeverListedKeys, key)) return false;
+            return devBuild || !Has(DevOnlyKeys, key);
         }
 
         /// Whether line `index` draws, given its saved tick (T-0806): a line with

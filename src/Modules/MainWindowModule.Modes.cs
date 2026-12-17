@@ -488,6 +488,8 @@ namespace ForestOverlay.Modules
                     string desc = e.Description == null ? "" : e.Description.Description;
                     string words = e.Definition.Section + " " + SearchLabels.SplitCamel(e.Definition.Key);
                     int hudLine = e.Definition.Section == "HUD" ? HudLines.IndexOfKey(e.Definition.Key) : -1;
+                    // a line Edit HUD offers no row for is not offered here either (T-0806)
+                    if (hudLine >= 0 && !HudLines.Offered(hudLine) && !HudLines.IsItemSlot(hudLine)) continue;
                     HudSettings hs = Host.Hud != null ? Host.Hud.Settings : null;
                     if (e.SettingType == typeof(bool) && hudLine >= 0 && hs != null && !HudLines.All[hudLine].Locked)
                     {
