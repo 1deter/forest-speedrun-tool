@@ -116,6 +116,7 @@ namespace ForestOverlay.Core
             _perf.Breakdown = this;
             _hotkeys = new HotkeyMap(ctx.Config);
             _hotkeys.FeatureShown = FeatureShown;
+            if (ctx.Features != null) ctx.Features.TurnedOff = FeatureTurnedOff;
             _hotkeys.Log = ctx.Log;
             _hud.Settings = new HudSettings(ctx.Config);
             _hud.Settings.Log = ctx.Log;
@@ -217,6 +218,19 @@ namespace ForestOverlay.Core
         private int _tabsFeatures = -1;
 
         /// An overlay feature shows (T-0786): always in the run file and for spots; else its tick.
+        /// A tick went off: each live module stops what of that feature it has running.
+        private void FeatureTurnedOff(ForestOverlay.Data.Feature f)
+        {
+            if (!PracticePack.Loaded) return;
+            for (int i = 0; i < _modules.Count; i++)
+            {
+                OverlayModule m = _modules[i];
+                if (!IsLive(m)) continue;
+                try { m.FeatureTurnedOff(f); }
+                catch (System.Exception e) { _ctx.Log.LogError("Features: " + m.GetType().Name + " failed to stop for " + f + " off: " + e); }
+            }
+        }
+
         public bool FeatureShown(ForestOverlay.Data.Feature f)
         {
             return OverlayFeatures.Shows(_ctx.Features, f);

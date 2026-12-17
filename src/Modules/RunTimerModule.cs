@@ -413,6 +413,15 @@ namespace ForestOverlay.Modules
         /// T-0536): its clock only starts by the category's rule, so the
         /// timed run is over, however often the key is pressed, and the
         /// next starts with a new game.
+        /// Timing ticked off during an attempt (T-0786): the attempt is dropped as an abort, so
+        /// nothing runs on with no HUD and no keys.
+        public override void FeatureTurnedOff(ForestOverlay.Data.Feature f)
+        {
+            if (f != ForestOverlay.Data.Feature.Timing || Run.Recorder.State != RunRecorder.RunState.Running) return;
+            Ctx.Log.LogInfo("Run: Timing turned off during an attempt - dropped as an abort.");
+            AbortRun();
+        }
+
         public void AbortRun()
         {
             bool wasRunning = Run.Recorder.State == RunRecorder.RunState.Running;

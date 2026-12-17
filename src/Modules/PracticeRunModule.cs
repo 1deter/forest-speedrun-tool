@@ -177,13 +177,23 @@ namespace ForestOverlay.Modules
             return Ctx.PlayerState.Read();
         }
 
+        /// Views ticked off (T-0786): the replay camera and a recording stop, as their bar and keys are gone.
+        public override void FeatureTurnedOff(ForestOverlay.Data.Feature f)
+        {
+            if (f != ForestOverlay.Data.Feature.Views) return;
+            if (_camOn) EndReplayCamera("Views turned off");
+            if (Recording) FinishTake("Views turned off");
+        }
+
         public override void RegisterHotkeys(HotkeyMap map)
         {
+            // The tab's key is there while its tab is: Timing's or Views' (its replays), so it is registered
+            // with no feature and OpenAt ignores a tab that is hidden.
+            map.Add("tab.runs", KeyCode.None, "Open Runs tab", OpenMyTab);
             // Held past the threshold counted from the checkpoint's time (T-0516, author 2026-12-12).
             // Timing's keys, then Views' (replays, recordings): each is gone with its feature off (T-0786).
             map.Registering = ForestOverlay.Data.Feature.Timing;
             map.AddHeld("run.restartCheckpoint", KeyCode.None, "Restart from checkpoint (the last one used, else the latest)", RestartFromCheckpointKey, CheckpointKeyAttemptMs, false);
-            map.Add("tab.runs", KeyCode.None, "Open Runs tab", OpenMyTab);
             map.Registering = ForestOverlay.Data.Feature.Views;
             map.Add("run.replayCamera", KeyCode.None, "Replay camera on / off (watch the comparison run)", ToggleReplayCamera);
             map.Add("rec.toggle", KeyCode.None, "Recordings: record / done (no spot needed)", ToggleRecording);

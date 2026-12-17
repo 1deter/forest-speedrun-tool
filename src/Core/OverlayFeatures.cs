@@ -53,10 +53,16 @@ namespace ForestOverlay.Core
 
         public bool On(Feature f) { return Set.On(f); }
 
+        /// Told when a tick goes from on to off (the host's FeatureTurnedOff): what the feature has
+        /// running stops with it - a timed attempt, the replay camera, a recording.
+        public System.Action<Feature> TurnedOff;
+
         public void Change(Feature f, bool on)
         {
+            bool was = Set.On(f);
             Set.Set(f, on);
             _entries[(int)f].Value = on;
+            if (was && !on && TurnedOff != null) TurnedOff(f);
         }
 
         public bool AllOn { get { return Set.AllOn; } }

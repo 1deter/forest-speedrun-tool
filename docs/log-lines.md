@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-282 prefixes from 1292 log calls.
+283 prefixes from 1294 log calls.
 
 ## `ActionRecorder`
 
@@ -600,6 +600,13 @@ Written by FastBuild.cs; info / warning.
 - warning `FastBuild: <Status>.`
 - info `FastBuild: <_replaced> Creative read(s) in Craft_Structure.Update follow the switch.`
 - warning `FastBuild: <ex>`
+
+## `Features`
+
+Meaning: An overlay feature was ticked off and a module failed to stop what of it was running (T-0786); the feature stays off.
+Written by ModuleHost.cs; error.
+
+- error `Features: <..> failed to stop for <f> off: <e>`
 
 ## `Filtered detail dump`
 
@@ -1981,6 +1988,7 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<gone.Id>': <..> - the spot was deleted.`
 - info `Run '<s.Id>': clock started at control (frame <Time.frameCount>).`
 - info `Run '<s.Id>': timed by run mode (practice mode is off).`
+- info `Run: Timing turned off during an attempt - dropped as an abort.`
 
 ## `Run audit`
 

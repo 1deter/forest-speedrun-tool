@@ -49,6 +49,9 @@ namespace ForestOverlay.Core
         /// (its replays), so it goes only when both are off.
         public virtual ForestOverlay.Data.Feature TabAlsoFeature { get { return ForestOverlay.Data.Feature.None; } }
 
+        /// A feature was ticked off (T-0786): stop what of it is running, as its keys and HUD are gone.
+        public virtual void FeatureTurnedOff(ForestOverlay.Data.Feature f) { }
+
         public virtual string TabTitle { get { return DisplayName; } }
 
         /// Lower sorts first in the tab strip.
