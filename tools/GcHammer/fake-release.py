@@ -65,15 +65,17 @@ def make_handler(base, version, log_path):
                 code, body = 200, arr
             else:
                 code, body = 404, b"Not Found"
+            # Logged before the answer, so a client that has its answer
+            # finds the request in the log (no race with the reader).
+            line = {"t": time.strftime("%Y-%m-%d %H:%M:%S"), "path": path, "code": code,
+                    "ua": self.headers.get("User-Agent", "")}
+            with _lock, open(log_path, "a", encoding="utf-8") as f:
+                f.write(json.dumps(line) + "\n")
             self.send_response(code)
             self.send_header("Content-Type", "application/json" if code == 200 else "text/plain")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
-            line = {"t": time.strftime("%Y-%m-%d %H:%M:%S"), "path": path, "code": code,
-                    "ua": self.headers.get("User-Agent", "")}
-            with _lock, open(log_path, "a", encoding="utf-8") as f:
-                f.write(json.dumps(line) + "\n")
 
         def log_message(self, fmt, *args):
             pass  # the JSON log is the record
