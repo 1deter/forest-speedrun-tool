@@ -126,9 +126,7 @@ namespace ForestOverlay.Core
         private static readonly GUIContent CornerText = new GUIContent("Corner");
         private static readonly GUIContent[] CornerChoices = { new GUIContent("TOP LEFT"), new GUIContent("TOP RIGHT") };
         private static readonly GUIContent TextSizeText = new GUIContent("Text size");
-        private readonly GUIContent _textSizeShown = new GUIContent("");
-        private int _textSizeFor = -2;
-        private static readonly GUIContent DefaultSizeText = new GUIContent("Auto");
+        private static readonly GUIContent[] SizeChoices = { new GUIContent("S"), new GUIContent("M"), new GUIContent("L") };
         private static readonly GUIContent PlaceText = new GUIContent("Place");
         private static readonly GUIContent[] PlaceChoices = { new GUIContent("COLUMN"), new GUIContent("FREE"), new GUIContent("IN THE TIMER") };
         private static readonly GUIContent FreeWord = new GUIContent("FREE"), TimerWord = new GUIContent("TIMER"), NoWord = new GUIContent("");
@@ -364,15 +362,11 @@ namespace ForestOverlay.Core
             if (pick == 0 && corner != 1) settings.CornerRequest = 1;
             if (pick == 1 && corner != 2) settings.CornerRequest = 2;
             int size = settings.TextSize;
-            if (size != _textSizeFor)
+            int lit = HudLines.SizeChoice(size);
+            int sizePick = EditRows.Choice(ref y, w, TextSizeText, SizeChoices, lit);
+            if (sizePick != lit && sizePick >= 0)   // S / M / L, as the mock (T-0846)
             {
-                _textSizeFor = size;
-                _textSizeShown.text = size <= 0 ? DefaultSizeText.text : size.ToString();
-            }
-            int step = EditRows.Stepper(ref y, w, TextSizeText, _textSizeShown, size > 0, size < HudLines.TextSizes[HudLines.TextSizes.Length - 1]);
-            if (step != 0)
-            {
-                settings.TextSize = HudLines.StepTextSize(size, step);
+                settings.TextSize = HudLines.ChoiceSizes[sizePick];
                 if (_log != null) _log.LogInfo("Edit HUD: text size " + (settings.TextSize <= 0 ? "auto" : settings.TextSize + " px") + ".");
             }
             return y;

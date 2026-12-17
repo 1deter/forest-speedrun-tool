@@ -218,15 +218,18 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void TextSizeStepsThroughTheOfferedSizes()
+        public void TextSizeIsSMOrLWithASavedSizeLightingTheNearest()
         {
-            Assert.Equal(10, HudLines.StepTextSize(0, +1));
-            Assert.Equal(0, HudLines.StepTextSize(10, -1));
-            Assert.Equal(0, HudLines.StepTextSize(0, -1));
-            Assert.Equal(24, HudLines.StepTextSize(24, +1));
-            Assert.Equal(16, HudLines.StepTextSize(14, +1));
-            // A hand-typed size snaps to the nearest offered one first.
-            Assert.Equal(16, HudLines.StepTextSize(15, +1));   // 15 -> 14 -> 16
+            // T-0846: S / M / L, M the skin's own
+            Assert.Equal(new[] { 11, 0, 16 }, HudLines.ChoiceSizes);
+            for (int i = 0; i < 3; i++) Assert.Equal(i, HudLines.SizeChoice(HudLines.ChoiceSizes[i]));
+            Assert.Equal(1, HudLines.SizeChoice(0));
+            Assert.Equal(0, HudLines.SizeChoice(10));
+            Assert.Equal(0, HudLines.SizeChoice(12));
+            Assert.Equal(1, HudLines.SizeChoice(14));
+            Assert.Equal(2, HudLines.SizeChoice(18));
+            Assert.Equal(2, HudLines.SizeChoice(24));
+            // a hand-typed size still snaps to the nearest offered one when drawn
             Assert.Equal(1, HudLines.NearestSize(3));
             Assert.Equal(0, HudLines.NearestSize(-5));
             Assert.Equal("default", HudLines.SizeText(0));

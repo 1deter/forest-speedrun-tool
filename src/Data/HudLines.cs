@@ -493,15 +493,16 @@ namespace ForestOverlay.Data
         public const float DefaultWidth = 330f;
         public const float DefaultLineHeight = 18f;
 
-        /// The next offered size up (+1) or down (-1); an unknown saved
-        /// value snaps to the nearest offered one first.
-        public static int StepTextSize(int current, int direction)
+        /// Edit HUD's three words S / M / L for the column (T-0846, mock T-0712-edithud
+        /// VALUES): M is the skin's own size (0, 13 px).
+        public static readonly int[] ChoiceSizes = { 11, 0, 16 };
+
+        /// The word lit for a saved size: 0 S, 1 M, 2 L, the nearest one.
+        public static int SizeChoice(int px)
         {
-            int at = NearestSize(current);
-            int next = at + Math.Sign(direction);
-            if (next < 0) next = 0;
-            if (next >= TextSizes.Length) next = TextSizes.Length - 1;
-            return TextSizes[next];
+            if (px <= 0) return 1;
+            if (px <= 12) return 0;
+            return px <= 14 ? 1 : 2;
         }
 
         public static int NearestSize(int px)
