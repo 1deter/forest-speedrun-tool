@@ -74,7 +74,7 @@ namespace ForestOverlay.Game
             _on = true;
             _madeThisTitle = false;
             _titleSince = -1f;
-            return null;
+            return "";
         }
 
         public static void Remove(Harmony harmony)
