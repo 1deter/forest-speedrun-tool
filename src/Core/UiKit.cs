@@ -723,13 +723,23 @@ namespace ForestOverlay.Core
             Ensure();
             Vector2 local = (_tipAt - Unclip(Vector2.zero)) / WinPx.K;   // window units in the F2 window
             float w = Mathf.Min(TipMaxW, bounds.width - 12f);
-            float h = WinPx.CalcHeight(_tip, tip, w);
+            // The kit's look (T-0814, the closing review's one system): a near-black box with the
+            // 1 px grey edge, the kit's font - not the old rounded grey box.
+            GUIStyle text = MenuRows.Wrap(TipSize);
+            float h = WinPx.CalcHeight(text, tip, w - 2f * TipPadX) + 2f * TipPadY;
             float x = local.x + 14f, y = local.y + 20f;
             if (x + w > bounds.xMax - 4f) x = bounds.xMax - 4f - w;
             if (y + h > bounds.yMax - 4f) y = local.y - h - 6f;
             if (x < bounds.x + 4f) x = bounds.x + 4f;
             if (y < bounds.y + 4f) y = bounds.y + 4f;
-            WinPx.Box(new Rect(x, y, w, h), tip, _tip);
+            Rect box = new Rect(x, y, w, h);
+            MenuRows.Fill(box, MenuRows.BoxBg);
+            MenuRows.Frame(box, MenuRows.BoxEdge);
+            MenuRows.TextWrapped(new Rect(x + TipPadX, y + TipPadY, w - 2f * TipPadX, h - 2f * TipPadY), tip, TipSize, TipText);
         }
+
+        private const int TipSize = 13;
+        private const float TipPadX = 10f, TipPadY = 6f;
+        private static readonly Color TipText = new Color(1f, 1f, 1f, 0.86f);
     }
 }

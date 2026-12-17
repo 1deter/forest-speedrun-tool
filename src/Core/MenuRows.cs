@@ -87,6 +87,15 @@ namespace ForestOverlay.Core
             GUI.color = was;
         }
 
+        /// Wrapped text in the kit's font (Wrap), tinted: a box's sentence, a hint (T-0814).
+        public static void TextWrapped(Rect r, GUIContent c, int size, Color tint)
+        {
+            Color was = GUI.color;
+            GUI.color = new Color(tint.r, tint.g, tint.b, tint.a * was.a);
+            WinPx.Label(r, c, Wrap(size));
+            GUI.color = was;
+        }
+
         public static float Width(GUIContent c, int size, bool bold)
         {
             return WinPx.CalcSize(St(size, TextAnchor.MiddleLeft, bold), c).x;
