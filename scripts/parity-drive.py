@@ -70,8 +70,9 @@ the plane begins on a second that draws one of the --site sites (a comma
 list), using the click-to-plane time of this drive's earlier samples
 (<out>/p12-drive.jsonl; --lead to force it). A miss is still a sample,
 under the site it got. On the tool side --site is the pick (one site): the
-driver writes [RunMode] Category / NewGamePicks (and P12c's [Deaths] keys)
-into the cfg before each launch and refuses unless [Site] SendRuns and
+driver writes [RunMode] Category / NewGamePicks and [Deaths] OnDeath (P12c:
+QuickLoadOnCapture too) into the cfg before each launch (no Hard Survival:
+the run file starts Hard for that pick) and refuses unless [Site] SendRuns and
 SendRunAttempts are off (rule 13). Each P12 sample adds a line to
 <out>/p12-drive.jsonl: the site, the plane's second, whether the formula
 agrees, the lead, the clocks at control; a tool sample is checked against
@@ -372,6 +373,9 @@ def p12_cfg(path, category, difficulty, site):
         raise DriveError("tool P12 needs --category <id> (a `start = newgame` category in the install's categories)")
     if site is None or not 0 <= site < SITES:
         raise DriveError("tool P12 needs --site <one site 0-%d> (the pick)" % (SITES - 1))
+    if difficulty == "HardSurvival":
+        # RunsBoard.StripDifficulty: a stored Hard Survival pick reads as Hard (live 2026-12-16: GameSetup.Difficulty Hard)
+        raise DriveError("the run file starts no Hard Survival game (a Hard Survival pick starts Hard) - no tool side for it")
     values = {("RunMode", "Category"): category,
               ("RunMode", "NewGamePicks"): "%s=%s %s" % (category, difficulty, SITE_MARKERS[site])}
     if path in P12_DEATH_CFG:

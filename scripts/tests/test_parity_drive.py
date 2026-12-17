@@ -425,7 +425,8 @@ class NewGame(unittest.TestCase):
         self.assertEqual(c1[("RunMode", "NewGamePicks")], "x=Hard planecrashPos1")
         self.assertEqual((c1[("Deaths", "OnDeath")], c1[("Deaths", "QuickLoadOnCapture")]), ("ReloadSave", "true"))
         self.assertEqual(D.p12_cfg("P12c2", "x", "Normal", 0)[("Deaths", "QuickLoadOnCapture")], "false")
-        for args in (("P12a", None, "Normal", 4), ("P12a", "x", "Normal", None), ("P12a", "x", "Normal", 12)):
+        for args in (("P12a", None, "Normal", 4), ("P12a", "x", "Normal", None), ("P12a", "x", "Normal", 12),
+                     ("P12a", "x", "HardSurvival", 4)):   # the run file starts Hard for that pick
             with self.assertRaises(D.DriveError):
                 D.p12_cfg(*args)
 
