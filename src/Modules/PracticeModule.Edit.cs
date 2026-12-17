@@ -1,0 +1,538 @@
+using System;
+using System.Collections.Generic;
+using ForestOverlay.Core;
+using ForestOverlay.Data;
+using ForestOverlay.Game;
+using UnityEngine;
+
+namespace ForestOverlay.Modules
+{
+    // ------------------------------------------------------------------
+    // The Practice tab's EDIT frame, stage 2 of T-0762 (mock
+    // docs/mocks/T-0712-practice.html rev 9: edit, runedit, cp, cpitem,
+    // cpevent, cmp, save, new2; docs/ui-pass.md 8.1 and the closing review).
+    // The old editor, restyled on the kit (Core/MenuRows) and moved here:
+    //
+    //   EDIT                                    DUPLICATE  DELETE   (DELETE asks)
+    //   Name, Group (typed, TAB completes), Start (SAVE HERE asks before
+    //   replacing), Compare to, Auto-restart, On the site
+    //   TIMED (tick)  Clock, the checkpoints (ZONE / ITEM / EVENT / KEY, a
+    //   click opens one: its kind, its fields, its split name, order, hide),
+    //   End, + Checkpoint, Checkpoint states, Zones (the world editor)
+    //   MORE  what has no row in the mock yet (spawn, cave, how the start
+    //   loads, keep loaded, autosplit, share, notes) - kept reachable for
+    //   stage 3 to place or cut.
+    //
+    // Behaviour is the old editor's: every config binding and every write is
+    // the one it was (Touch, the autosave, SetSpawnHere, CaptureStartState,
+    // ToggleTimed). New: removals ask in the one confirm box (Core/ConfirmBox),
+    // a spot is made by typing its name in Find and pressing ENTER.
+    // Nothing is built per frame: texts are cached GUIContent.
+    // ------------------------------------------------------------------
+    public sealed partial class PracticeModule
+    {
+        // --- the one confirm box ----------------------------------------------------
+        private readonly ConfirmBox _confirm = new ConfirmBox();
+
+        /// Asks before a removal; `yes` runs on ENTER or a click on the action.
+        private void Ask(string title, string what, string action, Action yes)
+        {
+            MenuRows.CancelTyping();
+            _confirm.Show(title, what, action, yes);
+            Ctx.Log.LogInfo("Practice: asked '" + title + "' (" + what + ").");
+        }
+
+        private void CloseAsk()
+        {
+            string title = _confirm.Title;
+            if (_confirm.Back()) Ctx.Log.LogInfo("Practice: '" + title + "' answered BACK, nothing changed.");
+        }
+
+        // --- typing creation: Find, a name nothing matches, ENTER ------------------------
+        private bool _groupOpenNext;
+        private const string GroupPrompt = "Made here. Type its group; TAB completes an existing one.";
+
+        private void CreateFromFind(string typed)
+        {
+            string name = (typed ?? "").Trim();
+            List<string> names = new List<string>(_library.All.Count);
+            for (int i = 0; i < _library.All.Count; i++) names.Add(_library.All[i].Name);
+            if (!SpotFind.EnterCreates(name, _entryCount, names)) return;
+
+            Segment s = CreateNew(name);
+            if (s == null) { _status = "No player found - load a game and stand where the spot goes, then press ENTER."; return; }
+            _filter = "";
+            _findFrom = "";
+            _finding = false;
+            RebuildVisible();
+            _groupOpenNext = true;   // the group is typed next (EDIT opens its list)
+            _status = GroupPrompt;
+            Ctx.Log.LogInfo("Practice: made '" + s.Id + "' here from the find line ('" + name + "').");
+        }
+
+        // --- the frame ---------------------------------------------------------------------
+        private static readonly GUIContent EditHead = new GUIContent("EDIT");
+        private static readonly GUIContent DuplicateAct = new GUIContent("DUPLICATE"), DeleteAct = new GUIContent("DELETE");
+        private static readonly GUIContent NameText = new GUIContent("Name"), StartText = new GUIContent("Start"), SplitNameText = new GUIContent("Split name"),
+                                           KindText = new GUIContent("Kind"), HiddenText = new GUIContent("Hidden in runs"), OrderText = new GUIContent("Order"),
+                                           ClockText = new GUIContent("Clock"), OnSiteText = new GUIContent("On the site"), ZonesRowText = new GUIContent("Zones"),
+                                           NameEndText = new GUIContent("End"), AddCheckpointText = new GUIContent("+  Checkpoint"),
+                                           EditInWorldWord = new GUIContent("EDIT IN THE WORLD"), SaveHereWord = new GUIContent("SAVE HERE"),
+                                           UpWord = new GUIContent("UP"), DownWord = new GUIContent("DOWN"), MoreHead = new GUIContent("MORE"),
+                                           MoreOpenHead = new GUIContent("MORE  -  OLD SETTINGS KEPT HERE");
+        private static readonly GUIContent KindZone = new GUIContent("ZONE"), KindItem = new GUIContent("ITEM"), KindEvent = new GUIContent("EVENT"),
+                                           KindKey = new GUIContent("KEY"), KindNone = new GUIContent("NOT SET"), TagEnd = new GUIContent("END"),
+                                           ClockFirstInput = new GUIContent("STARTS ON FIRST INPUT"), Cross = new GUIContent("\u00d7"),
+                                           StartOfficial = new GUIContent("OFFICIAL"), StartSaved = new GUIContent("SAVED"),
+                                           StartNone = new GUIContent("TELEPORT ONLY"), StartNewGame = new GUIContent("NEW GAME");
+        private static readonly GUIContent[] KindWords = { KindZone, KindItem, KindEvent, KindKey };
+
+        private int _edOpen = int.MinValue;      // the open row: -2 clock, -3 end, 0.. a checkpoint, MinValue none
+        private Segment _edFor;
+        private bool _edMore;
+        private bool _edFull;                    // the picked spot is a full run (name, group and start are the category's)
+        private float _edFullAt;
+        private readonly List<GUIContent> _edNames = new List<GUIContent>();
+        private readonly GUIContent _edGroupShown = new GUIContent("");
+        private readonly GUIContent _edNameShown = new GUIContent("");
+        private const int NoRow = int.MinValue;
+
+        /// Off the draw: the full-run flag of the picked spot (a file look) twice a second, and the run
+        /// module's checkpoint-state files while EDIT shows.
+        private void TickEdit()
+        {
+            if (_confirm.Open && !TabShowing) CloseAsk();
+            if (!TabShowing || _runs == null) return;
+            if (_confirm.Open == false && _selected != null && Time.unscaledTime >= _edFullAt)
+            {
+                _edFullAt = Time.unscaledTime + 0.5f;
+                _edFull = !SegmentLibrary.IsCommunity(_selected) && !string.IsNullOrEmpty(_selected.RunCategory) && IsRunSpot(_selected);
+            }
+            if (_selected != null && !SegmentLibrary.IsCommunity(_selected)) _runs.TickEdit();
+        }
+
+        private void DrawEditFrame(Rect area, Segment s)
+        {
+            RowLook k = MenuRows.DenseRow;
+            float x = area.x, w = area.width, y = area.y;
+            if (!ReferenceEquals(s, _edFor))
+            {
+                _edFor = s;
+                _edOpen = NoRow;
+                _edFullAt = 0f;
+                _edFull = false;
+                _edNames.Clear();
+            }
+            bool full = _edFull;
+
+            // the heading and DUPLICATE / DELETE at its right (DELETE asks)
+            float dw = MenuRows.ActionWidth(DeleteAct, k.Value), pw = MenuRows.ActionWidth(DuplicateAct, k.Value);
+            MenuRows.Text(new Rect(x, y, w - dw - pw - 40f, k.H), EditHead, 17, TextAnchor.MiddleLeft, MenuRows.White, false);
+            if (MenuRows.Action(new Rect(x + w - dw - MenuRows.Inset, y, dw, k.H), DeleteAct, k.Value, true, TextAnchor.MiddleRight)) AskDelete(s);
+            if (MenuRows.Action(new Rect(x + w - dw - pw - 18f - MenuRows.Inset, y, pw, k.H), DuplicateAct, k.Value, true, TextAnchor.MiddleRight)) Duplicate();
+            y += k.H + 6f;
+
+            float cw = _editFrame.Begin(EditBarId, new Rect(x, y, w, area.yMax - y), MenuRows.Black);
+            Dropdown.BeginFrame();
+            float ey = 0f;
+
+            // --- the spot ---------------------------------------------------------------
+            string set;
+            if (full)
+            {
+                if (!ReferenceEquals(_edNameShown.text, s.Name)) _edNameShown.text = s.Name;
+                MenuRows.ValueRow(0f, ref ey, cw, k, NameText, _edNameShown, false, true, false);
+            }
+            else if (MenuRows.TextRow(0f, ref ey, cw, k, NameText, s.Name, 60, false, out set) && set.Length > 0 && set != s.Name)
+            {
+                Ctx.Log.LogInfo("Practice: '" + s.Id + "' renamed to '" + set + "'.");
+                s.Name = set;
+                _regroupAt = Time.realtimeSinceStartup + 0.6f;
+                Touch();
+            }
+            ey = DrawGroupRow(ey, cw, k, s, full);
+            ey = DrawStartRow(ey, cw, k, s, full);
+
+            bool timingShown = Host.FeatureShown(ForestOverlay.Data.Feature.Timing);
+            if (timingShown && s.IsTimed && _runs != null && _runs.EditRowsShown)
+            {
+                ey = _runs.DrawCompareRow(0f, ey, cw, k);
+                ey = _runs.DrawAutoRestartRow(0f, ey, cw, k);
+            }
+            if (!full && _upload != null) ey = DrawOnSiteRow(ey, cw, k, s);
+
+            // --- TIMED: the clock, the checkpoints, the end ----------------------------------------
+            if (timingShown)
+            {
+                bool timed = s.IsTimed;
+                if (MenuRows.BandTick(0f, ref ey, cw, TimedWord, timed, MenuRows.BandGap)) TickTimed(s, timed);
+                if (timed || s.Start.IsSet || s.End.IsSet) ey = DrawTimedRows(ey, cw, k, s);
+            }
+
+            // --- what the mock has no row for yet (stage 3 places or cuts it) ----------------------
+            ey = DrawMore(ey, cw, k, s);
+
+            _editFrame.End(ey + 40f);
+        }
+
+        // a click on TIMED: off removes the start, the end and the checkpoints, so it asks when there are checkpoints
+        private void TickTimed(Segment s, bool timed)
+        {
+            if (timed && s.Checkpoints.Count > 0)
+            {
+                Segment ask = s;
+                int n = s.Checkpoints.Count;
+                Ask("Stop timing this spot?", "Its start, its end and " + n + (n == 1 ? " checkpoint go." : " checkpoints go.") + " Its times stay.", "Remove", delegate { ToggleTimed(ask, false); });
+                return;
+            }
+            ToggleTimed(s, !timed);
+        }
+
+        private void AskDelete(Segment s)
+        {
+            Segment ask = s;
+            int n = _attempts.CountFiles(s.Id);
+            Ask("Delete this spot?", "Takes '" + s.Name + "' off your list here. Its " + n + (n == 1 ? " saved attempt stays" : " saved attempts stay") +
+                                     " on disk, and so does a copy on the website.", "Delete",
+                delegate { if (ReferenceEquals(_selected, ask)) { Delete(); _edFor = null; } });
+        }
+
+        // --- the group, typed in place ---------------------------------------------------------
+        private float DrawGroupRow(float y, float cw, RowLook k, Segment s, bool locked)
+        {
+            if (locked)
+            {
+                if (!ReferenceEquals(_edGroupShown.text, s.Category)) _edGroupShown.text = s.Category ?? "";
+                MenuRows.ValueRow(0f, ref y, cw, k, GroupText, _edGroupShown, false, true, false);
+                return y;
+            }
+            if (_groupsFor != _library.All.Count || _groupDd.IsOpen == false && _groupsDirty) BuildGroups();
+            _groupDd.Look(k.Value, 24f);
+            _groupDd.FreeText = true;
+            _groupDd.FreeTextHint = "Enter makes a new group";
+            _groupDd.SetItems(_groupItems);
+            _groupDd.MaxWidth = cw * 0.6f;
+            if (_groupOpenNext) { _groupOpenNext = false; _groupDd.Open(); }   // a spot just made by typing: its group next
+            MenuRows.RowLine(0f, y, cw);
+            MenuRows.Text(new Rect(0f, y, cw * 0.4f, k.H), GroupText, k.Label, TextAnchor.MiddleLeft, _groupDd.LabelTint(MenuRows.White), false);
+            int at = -1;
+            for (int i = 0; i < _groupNames.Count; i++) if (SegmentLibrary.SameCategory(_groupNames[i], s.Category)) { at = i; break; }
+            int p = _groupDd.Draw(new Rect(0f, y, cw, k.H), at, s.Category ?? "");
+            string typed = _groupDd.TakeTyped();
+            string to = p >= 0 && p < _groupNames.Count ? _groupNames[p] : typed;
+            bool made = typed != null && typed.Length > 0;
+            // letters that are an existing group's name (any case) keep that group's own spelling
+            if (made)
+                for (int i = 0; i < _groupNames.Count; i++)
+                    if (SegmentLibrary.SameCategory(_groupNames[i], typed)) { to = _groupNames[i]; made = false; break; }
+            // cleared: the group a spot saved with none loads into, never a blank heading
+            if (to != null && to.Length == 0) to = SegmentFormat.DefaultGroup;
+            if (to != null && !SegmentLibrary.SameCategory(to, s.Category))
+            {
+                s.Category = to;
+                _groupsDirty = true;
+                if (_status == GroupPrompt) _status = "";
+                Ctx.Log.LogInfo("Practice: group picked - '" + to + "'" + (made ? " (new)" : "") + " on '" + s.Name + "'.");
+                _regroupAt = Time.realtimeSinceStartup + 0.6f;
+                Touch();
+            }
+            return y + _groupDd.Height;
+        }
+
+        // --- Start: one saved state --------------------------------------------------------------
+        private float DrawStartRow(float y, float cw, RowLook k, Segment s, bool full)
+        {
+            if (_savestates != null && (!ReferenceEquals(_startStateFor, s) || _startStateForId != s.Id))
+            {
+                if (!ReferenceEquals(_startStateFor, s)) StartStatus("");
+                RefreshStartStateLabel(s);
+            }
+            MenuRows.RowLine(0f, y, cw);
+            MenuRows.Text(new Rect(0f, y, cw * 0.4f, k.H), StartText, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+            GUIContent word = full ? StartOfficial : _stripHasState ? StartSaved : s.IsNewGameStart ? StartNewGame : StartNone;
+            float right = cw - MenuRows.Inset;
+            if (!full && _savestates != null)
+            {
+                float aw = MenuRows.ActionWidth(SaveHereWord, k.Value);
+                bool can = !_savestates.Busy && s.Id.Length > 0;
+                if (MenuRows.Action(new Rect(right - aw, y, aw, k.H), SaveHereWord, k.Value, can, TextAnchor.MiddleRight)) CaptureStartState(s);
+                right -= aw + 14f;
+            }
+            MenuRows.Text(new Rect(0f, y, right, k.H), word, k.Value, TextAnchor.MiddleRight, full ? MenuRows.Faint : MenuRows.Grey, true);
+            y += k.H;
+            if (_startStateLabel.text.Length > 0) y += UiText.Note(0f, y + 2f, cw, _startStateLabel) + 2f;
+            if (_startStatusLabel.text.Length > 0) y += UiText.Draw(0f, y + 2f, cw, _startStatusLabel) + 2f;
+            return y;
+        }
+
+        // --- On the site -------------------------------------------------------------------------
+        private float DrawOnSiteRow(float y, float cw, RowLook k, Segment s)
+        {
+            ShareFor(s);
+            bool on = _community != null && _community.WebSpotById(s.Id) != null;
+            if (MenuRows.TickRow(0f, ref y, cw, k, OnSiteText, on))
+            {
+                // on -> off takes it off the website (asks); off -> on sends its saved runs, which puts the spot there
+                if (on) DeleteFromSite(s);
+                else if (SpotUploadStatus.CanUploadSaved(s.Id.Length > 0 && !_unsaved.Contains(s), s.IsTimed, _siteSavedRuns)) UploadSaved(s);
+                else _shareStatus.text = "Nothing to send yet: a timed spot goes up with its first finished run.";
+            }
+            RefreshSiteStatus(s);
+            y += UiText.Note(0f, y + 2f, cw, _siteStatus) + 2f;
+            if (_shareStatus.text.Length > 0) y += UiText.Draw(0f, y + 2f, cw, _shareStatus) + 2f;
+            return y;
+        }
+
+        // --- the timed rows ----------------------------------------------------------------------
+        private float DrawTimedRows(float y, float cw, RowLook k, Segment s)
+        {
+            const float Ind = 12f;
+            bool off = false;
+
+            // the clock: first input (an event start) or a start trigger drawn in the world
+            GUIContent clock = s.Start.Kind == TriggerKind.Event && string.Equals(s.Start.EventName, WorldEvents.FirstInput, StringComparison.OrdinalIgnoreCase)
+                ? ClockFirstInput : KindOf(s.Start.Kind);
+            int click = SubRow(Ind, ref y, cw - Ind, k, ClockText, null, clock, null, _edOpen == -2, false, off);
+            if (click == 1) _edOpen = _edOpen == -2 ? NoRow : -2;
+            if (_edOpen == -2) y = DrawTriggerEditor(y, cw, k, s, ref s.Start, -2, -1);
+
+            // the checkpoints, in order
+            for (int i = 0; i < s.Checkpoints.Count; i++)
+            {
+                while (_edNames.Count <= i) _edNames.Add(new GUIContent(""));
+                string name = s.SplitName(i);
+                if (!ReferenceEquals(_edNames[i].text, name)) _edNames[i].text = name;
+                Trigger t = s.Checkpoints[i];
+                click = SubRow(Ind, ref y, cw - Ind, k, _edNames[i], KindOf(t.Kind), null, Cross, _edOpen == i, true, off);
+                if (click == 2)
+                {
+                    Ctx.Log.LogInfo("Practice: checkpoint " + (i + 1) + " removed from '" + s.Name + "'.");
+                    s.RemoveCheckpoint(i);
+                    _edOpen = NoRow;
+                    Touch();
+                    break;
+                }
+                if (click == 1) _edOpen = _edOpen == i ? NoRow : i;
+                if (_edOpen == i)
+                {
+                    y = DrawTriggerEditor(y, cw, k, s, ref t, i, i);
+                    s.Checkpoints[i] = t;
+                    if (_moveTo != 0)
+                    {
+                        int j = i + _moveTo;
+                        _moveTo = 0;
+                        if (CheckpointOrder.Swap(s.Checkpoints, s.CheckpointNames, s.CheckpointHidden, i, j))
+                        {
+                            Ctx.Log.LogInfo("Practice: checkpoint " + (i + 1) + " moved to " + (j + 1) + " on '" + s.Name + "'.");
+                            _edOpen = j;
+                            Touch();
+                        }
+                        break;
+                    }
+                }
+            }
+
+            // the end, last: its split name, its kind
+            GUIContent endLabel = NameEndText;
+            if (s.EndName.Length > 0)
+            {
+                if (!ReferenceEquals(_edEndName.text, s.EndName)) _edEndName.text = s.EndName;
+                endLabel = _edEndName;
+            }
+            click = SubRow(Ind, ref y, cw - Ind, k, endLabel, KindOf(s.End.Kind), TagEnd, null, _edOpen == -3, false, off);
+            if (click == 1) _edOpen = _edOpen == -3 ? NoRow : -3;
+            if (_edOpen == -3) y = DrawTriggerEditor(y, cw, k, s, ref s.End, -3, -2);
+
+            // + Checkpoint: a zone where you stand, opened to change
+            Rect add = new Rect(Ind, y, cw - Ind, k.H);
+            MenuRows.RowLine(Ind, y, cw - Ind);
+            bool hot = MenuRows.Hot(add);
+            MenuRows.Text(new Rect(Ind + 10f, y, cw - Ind - 10f, k.H), AddCheckpointText, k.Label, TextAnchor.MiddleLeft, hot ? MenuRows.Hover : MenuRows.Grey, false);
+            y += k.H;
+            if (MenuRows.Click(add))
+            {
+                s.Checkpoints.Add(ZoneHere());
+                _edOpen = s.Checkpoints.Count - 1;
+                Ctx.Log.LogInfo("Practice: checkpoint " + s.Checkpoints.Count + " added to '" + s.Name + "'.");
+                Touch();
+            }
+
+            // the checkpoint states and restart from one (the run module's, behaviour as on the Runs tab)
+            if (s.IsTimed && _runs != null && _runs.EditRowsShown)
+            {
+                bool deleteAsked;
+                y = _runs.DrawCheckpointRows(0f, y, cw, k, s, out deleteAsked);
+                if (deleteAsked)
+                {
+                    int n = _runs.CheckpointStateCount;
+                    Ask("Delete the checkpoint states?", n + (n == 1 ? " saved state goes" : " saved states go") + ". The checkpoints stay.", "Delete",
+                        delegate { _runs.DeleteCheckpointStatesNow(); });
+                }
+            }
+
+            // the zones, in the world editor
+            if (ZoneEditorShown && s.IsTimed)
+            {
+                if (_zoneEditor == null) _zoneEditor = Host.Find<ZoneEditorModule>();
+                if (_zoneEditor != null && MenuRows.ActionRow(0f, ref y, cw, k, ZonesRowText, EditInWorldWord, true))
+                {
+                    string why = _zoneEditor.Enter(s);
+                    _zoneEditorNote.text = why ?? "";
+                }
+                if (_zoneEditorNote.text.Length > 0) y += UiText.Draw(0f, y + 2f, cw, _zoneEditorNote) + 4f;
+            }
+
+            // an autosplit list, when the spot has one or a trigger uses it
+            y = DrawAutoSplit(y, cw, s);
+            return y;
+        }
+
+        private readonly GUIContent _edEndName = new GUIContent("");
+        private int _moveTo;
+
+        private static GUIContent KindOf(TriggerKind kind)
+        {
+            switch (kind)
+            {
+                case TriggerKind.Zone: return KindZone;
+                case TriggerKind.Item: return KindItem;
+                case TriggerKind.Event: return KindEvent;
+                case TriggerKind.Manual: return KindKey;
+                default: return KindNone;
+            }
+        }
+
+        private static int KindIndex(TriggerKind kind)
+        {
+            switch (kind)
+            {
+                case TriggerKind.Zone: return 0;
+                case TriggerKind.Item: return 1;
+                case TriggerKind.Event: return 2;
+                case TriggerKind.Manual: return 3;
+                default: return -1;
+            }
+        }
+
+        // One sub row: the name (yellow while open), its kind small after it, a value at the right
+        // (`tag`, grey) or a cross that removes it. Returns 1 for a click on the row, 2 on the cross.
+        private static int SubRow(float x, ref float y, float w, RowLook k, GUIContent name, GUIContent kind, GUIContent tag, GUIContent cross, bool open, bool canCross, bool off)
+        {
+            MenuRows.RowLine(x, y, w);
+            float right = x + w - MenuRows.Inset;
+            int res = 0;
+            if (canCross && cross != null)
+            {
+                Rect xr = new Rect(right - 22f, y, 22f, k.H);
+                bool xh = MenuRows.Hot(xr);
+                MenuRows.Text(xr, cross, k.Label, TextAnchor.MiddleCenter, xh ? MenuRows.Red : MenuRows.Grey, false);
+                if (MenuRows.Click(xr)) res = 2;
+                right -= 26f;
+            }
+            else if (tag != null)
+            {
+                float tw = MenuRows.Width(tag, k.Value, true) + 6f;
+                MenuRows.Text(new Rect(right - tw, y, tw, k.H), tag, k.Value, TextAnchor.MiddleRight, MenuRows.Grey, true);
+                right -= tw + 8f;
+            }
+            Rect row = new Rect(x, y, Mathf.Max(0f, right - x), k.H);
+            bool hot = !off && MenuRows.Hot(row);
+            float nw = MenuRows.Width(name, k.Label, false);
+            MenuRows.Text(new Rect(x + 10f, y, Mathf.Max(0f, row.width - 10f), k.H), name, k.Label, TextAnchor.MiddleLeft,
+                          open ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White, false);
+            if (kind != null)
+                MenuRows.Text(new Rect(x + 10f + nw + 10f, y, Mathf.Max(0f, row.width - nw - 24f), k.H), kind, MenuRows.CapSize, TextAnchor.MiddleLeft, open ? MenuRows.Yellow : MenuRows.Grey, true);
+            if (res == 0 && MenuRows.Click(row)) res = 1;
+            y += k.H;
+            return res;
+        }
+
+        // An open trigger row: its kind, its fields, and for a checkpoint its split name, whether it is
+        // drawn in runs and its order. `index` is the checkpoint's place, -1 the clock, -2 the end.
+        private float DrawTriggerEditor(float y, float cw, RowLook k, Segment s, ref Trigger t, int slot, int index)
+        {
+            const float Ind = 24f;
+            int at = KindIndex(t.Kind);
+            int pick = MenuRows.Choice(Ind, ref y, cw - Ind, k, KindText, KindWords, at, false);
+            if (pick >= 0 && pick != at)
+            {
+                TriggerKind kind = pick == 0 ? TriggerKind.Zone : pick == 1 ? TriggerKind.Item : pick == 2 ? TriggerKind.Event : TriggerKind.Manual;
+                Ctx.Log.LogInfo("Practice: " + (slot == -2 ? "clock" : slot == -3 ? "end" : "checkpoint " + (slot + 1)) + " is " + KindWords[pick].text + " on '" + s.Name + "'.");
+                ChangeKind(ref t, kind, ZoneShape.Box);
+            }
+            y += 4f;
+            y = DrawTriggerBody(y, cw, Ind, ref t, slot);
+
+            string set;
+            if (index >= 0)
+            {
+                string split = index < s.CheckpointNames.Count ? s.CheckpointNames[index] : "";
+                if (MenuRows.TextRow(Ind, ref y, cw - Ind, k, SplitNameText, split, 40, false, out set) && set != split) { s.SetCheckpointName(index, set); Touch(); }
+                bool hidden = s.IsCheckpointHidden(index);
+                if (MenuRows.TickRow(Ind, ref y, cw - Ind, k, HiddenText, hidden))
+                {
+                    s.SetCheckpointHidden(index, !hidden);
+                    Touch();
+                }
+                MenuRows.RowLine(Ind, y, cw - Ind);
+                MenuRows.Text(new Rect(Ind, y, (cw - Ind) * 0.4f, k.H), OrderText, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+                float dw = MenuRows.ActionWidth(DownWord, k.Value), uw = MenuRows.ActionWidth(UpWord, k.Value);
+                if (MenuRows.Action(new Rect(cw - MenuRows.Inset - dw, y, dw, k.H), DownWord, k.Value, index < s.Checkpoints.Count - 1, TextAnchor.MiddleRight)) _moveTo = 1;
+                if (MenuRows.Action(new Rect(cw - MenuRows.Inset - dw - 16f - uw, y, uw, k.H), UpWord, k.Value, index > 0, TextAnchor.MiddleRight)) _moveTo = -1;
+                y += k.H;
+            }
+            else if (index == -2)
+            {
+                if (MenuRows.TextRow(Ind, ref y, cw - Ind, k, SplitNameText, s.EndName, 40, false, out set) && set != s.EndName) { s.EndName = set; Touch(); }
+            }
+            return y + 4f;
+        }
+
+        // --- MORE: what the mock has no row for -------------------------------------------------
+        private float DrawMore(float y, float cw, RowLook k, Segment s)
+        {
+            Rect band = new Rect(0f, y + MenuRows.BandGap, cw, MenuRows.BandH);
+            y = MenuRows.Band(0f, y, cw, _edMore ? MoreOpenHead : MoreHead, MenuRows.BandGap);
+            if (MenuRows.Click(band)) _edMore = !_edMore;
+            if (!_edMore) return y;
+            y += 6f;
+
+            // spawn: where Go and a restart put the player
+            WinPx.Label(new Rect(0, y, 74, 20), "Spawn");
+            Vector3 typed;
+            if (!s.HasSpawn) WinPx.Label(new Rect(80, y, cw - 220, 20), "(none - cannot teleport here)");
+            else if (CoordsField(new Rect(80, y - 1, cw - 220, 20), SpawnSlot, 0, s.SpawnPosition, true, out typed))
+            {
+                s.SpawnPosition = typed;
+                Touch();
+            }
+            if (WinPx.Button(new Rect(cw - 136, y - 2, 56, 22), "Here")) SetSpawnHere(s);
+            GUI.enabled = s.HasSpawn && GUI.enabled;
+            if (WinPx.Button(new Rect(cw - 76, y - 2, 42, 22), "Go")) Teleport(s);
+            GUI.enabled = true;
+            y += 30f;
+
+            if (s.HasSpawn) y = DrawCave(y, cw, s);
+            y = DrawStartStateMore(y, cw, s);
+            if (_upload != null) y = DrawShare(y, cw, s);
+#if DEV
+            y = Field(y, cw, "Notes", ref s.Notes);
+#endif
+            return y;
+        }
+
+        // The share block's per-spot state, made once per spot (and when its id changes).
+        private void ShareFor(Segment s)
+        {
+            if (ReferenceEquals(_shareFor, s) && _shareForId == s.Id) return;
+            if (!ReferenceEquals(_shareFor, s)) _shareStatus.text = "";
+            _shareFor = s;
+            _shareForId = s.Id;
+            int n = _attempts.CountFiles(s.Id);
+            _exportAttemptsLabel.text = " with the attempts (" + n + ")";
+            _siteSavedRuns = n;
+            _siteNext = 0f;
+            _siteCountNext = Time.unscaledTime + 5f;
+        }
+    }
+}

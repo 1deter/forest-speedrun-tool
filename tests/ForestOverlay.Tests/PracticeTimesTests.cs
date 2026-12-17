@@ -30,6 +30,77 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void EnterMakesASpotOnlyWhenNothingMatches()
+        {
+            string[] names = { "Cave 5", "Plane" };
+            Assert.True(SpotFind.EnterCreates("Boat", 0, names));
+            Assert.False(SpotFind.EnterCreates("Boat", 2, names));    // the list shows spots: ENTER only ends the find
+            Assert.False(SpotFind.EnterCreates("plane", 0, names));   // a name a spot has
+            Assert.False(SpotFind.EnterCreates("", 0, names));
+        }
+
+        [Fact]
+        public void ConfirmAskRunsYesOnceAndBackNever()
+        {
+            ConfirmAsk a = new ConfirmAsk();
+            int ran = 0;
+            Assert.False(a.Open);
+            Assert.False(a.Yes());
+            a.Ask("Replace the start?", "It goes.", "replace", () => ran++);
+            Assert.True(a.Open);
+            Assert.Equal("REPLACE", a.Action);
+            Assert.True(a.Back());
+            Assert.False(a.Open);
+            Assert.Equal(0, ran);
+            Assert.False(a.Yes());
+            a.Ask("Delete?", "", "delete", () => ran++);
+            Assert.True(a.Yes());
+            Assert.False(a.Yes());
+            Assert.Equal(1, ran);
+            Assert.False(a.Open);
+        }
+
+        [Fact]
+        public void ConfirmAskVersionMovesWithEveryAsk()
+        {
+            ConfirmAsk a = new ConfirmAsk();
+            int v = a.Version;
+            a.Ask("a", "b", "c", null);
+            Assert.NotEqual(v, a.Version);
+            Assert.True(a.Yes());   // no action: closes, nothing to run
+            Assert.False(a.Open);
+        }
+
+        [Fact]
+        public void YesMayAskAgain()
+        {
+            ConfirmAsk a = new ConfirmAsk();
+            a.Ask("one", "", "ok", () => a.Ask("two", "", "ok", null));
+            Assert.True(a.Yes());
+            Assert.True(a.Open);
+            Assert.Equal("two", a.Title);
+        }
+
+        [Fact]
+        public void SwapMovesTriggerNameAndMarkTogether()
+        {
+            Trigger a = new Trigger { Kind = TriggerKind.Item, ItemId = 7 };
+            Trigger b = new Trigger { Kind = TriggerKind.Manual };
+            List<Trigger> cps = new List<Trigger> { a, b };
+            List<string> names = new List<string> { "Rope" };   // shorter than the checkpoints
+            List<bool> hidden = new List<bool>();
+            Assert.True(CheckpointOrder.Swap(cps, names, hidden, 0, 1));
+            Assert.Equal(TriggerKind.Manual, cps[0].Kind);
+            Assert.Equal(7, cps[1].ItemId);
+            Assert.Equal("", names[0]);
+            Assert.Equal("Rope", names[1]);
+            Assert.Equal(2, hidden.Count);
+            Assert.False(CheckpointOrder.Swap(cps, names, hidden, 1, 2));
+            Assert.False(CheckpointOrder.Swap(cps, names, hidden, -1, 0));
+            Assert.Equal("Rope", names[1]);
+        }
+
+        [Fact]
         public void CanCreateNeedsANewName()
         {
             string[] names = { "Cave 5", "Plane" };

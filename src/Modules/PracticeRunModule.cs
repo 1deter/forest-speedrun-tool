@@ -372,15 +372,6 @@ namespace ForestOverlay.Modules
                 if (OwnRuns.Shown(all[i], route, own)) into.Add(all[i]);
         }
 
-        /// How many saved runs CLEAR TIMES would remove: the ones TIMES shows.
-        public int CountSavedTimes(Segment s)
-        {
-            if (s == null || !s.IsTimed) return 0;
-            List<Attempt> mine = new List<Attempt>();
-            OwnAttempts(s, mine);
-            return mine.Count;
-        }
-
         /// CLEAR TIMES (asked first by the Practice tab): the spot's own runs on its current route
         /// (what TIMES shows) deleted; imported runs, other routes, the started count and the
         /// checkpoint segments stay. The loaded times go with them when it is the armed spot.

@@ -1,0 +1,118 @@
+using System.Collections.Generic;
+using ForestOverlay.Core;
+using ForestOverlay.Data;
+using ForestOverlay.Game;
+using UnityEngine;
+
+namespace ForestOverlay.Modules
+{
+    // ------------------------------------------------------------------
+    // What the Practice tab's EDIT frame takes from the run module (T-0762
+    // stage 2; mock docs/mocks/T-0712-practice.html rev 9, edit / cmp):
+    // Compare to, Auto-restart and the checkpoint states with their
+    // restart-from rows. Moved from the Runs tab, behaviour unchanged: the
+    // same Compare to list (best, last, average, best segments, the site's
+    // runners, typed letters narrow it), the same global Auto-restart and
+    // Capture-at-checkpoints settings, the same Restart-from-checkpoint of
+    // the armed spot. Drawn with the kit (Core/MenuRows) in the caller's frame.
+    // ------------------------------------------------------------------
+    public sealed partial class PracticeRunModule
+    {
+        private static readonly GUIContent AutoRestartText = new GUIContent("Auto-restart");
+        private static readonly GUIContent CheckpointStatesText = new GUIContent("Checkpoint states");
+        private static readonly GUIContent DeleteStatesWord = new GUIContent("DELETE STATES");
+        private static readonly GUIContent RestartWord = new GUIContent("RESTART");
+        private static readonly GUIContent CpArmedNote = new GUIContent("Restart this spot to see its checkpoint states here.");
+
+        /// The Compare to / Auto-restart rows are the timing page's (Overlay features > Timing).
+        public bool EditRowsShown { get { return TimingOn && _timer != null; } }
+
+        /// Compare to, one list under its row (typed letters narrow it, the site's runners among
+        /// the choices): the row's label at the left, the pick at the right. Returns the y under the
+        /// row, the open list included.
+        public float DrawCompareRow(float x, float y, float w, RowLook k)
+        {
+            if (!ReferenceEquals(_cmpItemsFor, _runnerItems)) BuildCompareItems();
+            _cmpDd.Look(k.Value, 24f);
+            _cmpDd.SetItems(_cmpItems);
+            _cmpDd.MaxWidth = w * 0.6f;
+            MenuRows.RowLine(x, y, w);
+            MenuRows.Text(new Rect(x, y, w * 0.4f, k.H), CompareText, k.Label, TextAnchor.MiddleLeft, _cmpDd.LabelTint(MenuRows.White), false);
+            Reference kind = _timer.ReferenceKind;
+            int cmpAt = kind == Reference.Runner ? (_runnerPick >= 0 && _runnerPick < _runnerItems.Length ? 4 + _runnerPick : -1) : (int)kind < 4 ? (int)kind : -1;
+            _cmpDd.DimEmpty = kind == Reference.Runner;   // a runner no longer on the board: the stored name, grey
+            int picked = _cmpDd.Draw(new Rect(x, y, w, k.H), cmpAt,
+                                     kind == Reference.LiveSplit ? "LiveSplit" : kind == Reference.Board ? "The board" : kind == Reference.Runner ? _runnerPickName ?? "" : "");
+            if (picked >= 0) PickCompare(picked);
+            return y + _cmpDd.Height;
+        }
+
+        /// Auto-restart when a run finishes (one setting for every spot, as on the Runs tab).
+        public float DrawAutoRestartRow(float x, float y, float w, RowLook k)
+        {
+            if (MenuRows.TickRow(x, ref y, w, k, AutoRestartText, _autoRestart.Value))
+            {
+                _autoRestart.Value = !_autoRestart.Value;
+                Ctx.Log.LogInfo("Practice: auto-restart " + (_autoRestart.Value ? "on" : "off") + ".");
+            }
+            return y;
+        }
+
+        /// Off the draw (the EDIT frame showing): the checkpoint states' files looked at again when
+        /// something changed or every few seconds - the same refresh the Runs tab did.
+        public void TickEdit()
+        {
+            if (_cpCapture == null || _timer == null) return;
+            if (_cpDirty || Time.unscaledTime >= _cpNextRefresh) RefreshCheckpointRows();
+        }
+
+        /// Checkpoint states: the capture tick (a hitch at each checkpoint, so off by default), then
+        /// one row per checkpoint of the armed spot `s` with its state and RESTART. Returns the y
+        /// under it; `deleteAsked` is true when DELETE STATES was clicked (the caller asks first,
+        /// then calls DeleteCheckpointStatesNow).
+        public float DrawCheckpointRows(float x, float y, float w, RowLook k, Segment s, out bool deleteAsked)
+        {
+            deleteAsked = false;
+            if (_cpCapture == null || s == null) return y;
+            if (MenuRows.TickRow(x, ref y, w, k, CheckpointStatesText, _cpCapture.Value))
+            {
+                _cpCapture.Value = !_cpCapture.Value;
+                _cpDirty = true;
+                Ctx.Log.LogInfo("Practice: capture at checkpoints " + (_cpCapture.Value ? "on" : "off") + ".");
+            }
+            if (s.Checkpoints.Count == 0) return y;
+
+            // the states are the armed spot's (the run module keeps one timer segment)
+            if (_timer.Segment == null || !ReferenceEquals(_timer.Segment, s))
+            {
+                y += UiText.Note(x, y + 2f, w, CpArmedNote) + 4f;
+                return y;
+            }
+
+            int rows = Mathf.Min(_cpRows, Mathf.Min(_cpLines.Count, _cpRowUsable.Length));
+            for (int i = 0; i < rows; i++)
+            {
+                bool can = _cpRowUsable[i] && !_cpRestoring;
+                if (MenuRows.ActionRow(x, ref y, w, k, _cpLines[i], RestartWord, can)) RestartFromCheckpoint(i);
+            }
+            if (_cpUsable.Count > 0 && MenuRows.ActionRow(x, ref y, w, k, _cpHeader, DeleteStatesWord, true)) deleteAsked = true;
+            else if (_cpUsable.Count == 0) y += UiText.Note(x, y + 2f, w, _cpHeader) + 4f;
+            if (_cpStatus.text.Length > 0) y += UiText.Draw(x, y + 2f, w, _cpStatus) + 4f;
+            return y;
+        }
+
+        /// How many checkpoint states of the armed spot are on disk (the ask's count).
+        public int CheckpointStateCount { get { return _cpUsable.Count; } }
+
+        /// DELETE STATES, after the ask.
+        public void DeleteCheckpointStatesNow()
+        {
+            if (_timer.Segment == null || _savestates == null) return;
+            int n = _savestates.DeleteCheckpointStates(_timer.Segment);
+            _cpStatus.text = n + " checkpoint state file(s) deleted.";
+            Ctx.Log.LogInfo("Practice: " + n + " checkpoint state file(s) of '" + _timer.Segment.Id + "' deleted.");
+            _cpLast = -1;
+            _cpDirty = true;
+        }
+    }
+}

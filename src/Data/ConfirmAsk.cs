@@ -1,0 +1,55 @@
+using System;
+
+namespace ForestOverlay.Data
+{
+    // ------------------------------------------------------------------
+    // The state of the one confirm box (T-0762 stage 2; ui-pass.md "one
+    // confirm box for every removal"): the question, what goes, the action
+    // word and what runs on YES. Pure: Core/ConfirmBox draws it, any tab
+    // owns one (Settings and Practice).
+    // ------------------------------------------------------------------
+    public sealed class ConfirmAsk
+    {
+        public bool Open { get; private set; }
+        public string Title { get; private set; }
+        public string What { get; private set; }
+        /// The action's word in capitals (REPLACE, DELETE).
+        public string Action { get; private set; }
+        /// Bumped by every Ask: the drawing side rebuilds its texts when it changes.
+        public int Version { get; private set; }
+        private Action _yes;
+
+        public ConfirmAsk() { Title = ""; What = ""; Action = ""; }
+
+        /// Opens the box: `yes` runs on ENTER or a click on the action; nothing else changes anything.
+        public void Ask(string title, string what, string action, Action yes)
+        {
+            Title = title ?? "";
+            What = what ?? "";
+            Action = (action ?? "").ToUpperInvariant();
+            _yes = yes;
+            Open = true;
+            Version++;
+        }
+
+        /// ESC or BACK: closed, nothing runs. False when it was not open.
+        public bool Back()
+        {
+            if (!Open) return false;
+            Open = false;
+            _yes = null;
+            return true;
+        }
+
+        /// ENTER or the action: closed first, then `yes` runs once. False when it was not open.
+        public bool Yes()
+        {
+            if (!Open) return false;
+            Action yes = _yes;
+            Open = false;
+            _yes = null;
+            if (yes != null) yes();
+            return true;
+        }
+    }
+}

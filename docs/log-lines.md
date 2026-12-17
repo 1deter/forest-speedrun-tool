@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-284 prefixes from 1302 log calls.
+284 prefixes from 1316 log calls.
 
 ## `ActionRecorder`
 
@@ -1678,10 +1678,19 @@ Written by PlayerStateReader.cs; info.
 ## `Practice`
 
 Meaning: Practice spots: imported, renamed for a duplicate id, a file not importable, or edits autosaved to the spot file (T-0217; the names are the entries written).
-Written by PracticeModule.Times.cs, PracticeModule.cs; info / warning.
+Written by PracticeModule.Edit.cs, PracticeModule.Times.cs, PracticeModule.cs, PracticeRunModule.Edit.cs; info / warning.
 
+- info `Practice: '<s.Id>' renamed to '<set>'.`
+- info `Practice: '<title>' answered BACK, nothing changed.`
+- info `Practice: <..> is <..> on '<s.Name>'.`
+- info `Practice: asked '<title>' (<what>).`
+- info `Practice: checkpoint <..> moved to <..> on '<s.Name>'.`
+- info `Practice: checkpoint <..> removed from '<s.Name>'.`
+- info `Practice: checkpoint <s.Checkpoints.Count> added to '<s.Name>'.`
+- info `Practice: group picked - '<to>'<..> on '<s.Name>'.`
+- info `Practice: made '<s.Id>' here from the find line ('<name>').`
 - info `Practice: cleared the times of '<s.Id>' (<n> attempt file(s) removed).`
-- warning `Practice: could not clear the times of '<s.Id>', the times are kept.`
+- warning `Practice: could not clear all the times of '<s.Id>'.`
 - info `Practice: '<s.Id>' keep loaded <..>.`
 - info `Practice: '<s.Name>' had the id '<old>' of another entry - now '<s.Id>'.`
 - info `Practice: <..> '<incoming.Id>' from <..> (<what>).`
@@ -1704,8 +1713,13 @@ Written by PracticeModule.Times.cs, PracticeModule.cs; info / warning.
 - warning `Practice: import of <e.Path> failed: <ex>`
 - info `Practice: item picked - <t.ItemId> (<..>)<..>.`
 - info `Practice: selected '<entry.Id>'<..> (<_unsaved.Count> unsaved).`
+- info `Practice: start state of '<ask.Id>' deleted.`
 - info `Practice: start state of '<s.Id>' named by SHA-256 now (<..>...) - route <oldRoute> -> <..>.`
 - warning `Practice: start state of '<s.Id>' not re-hashed: <ex.Message>`
+- info `Practice: start state of '<s.Id>' saved here.`
+- info `Practice: <n> checkpoint state file(s) of '<_timer.Segment.Id>' deleted.`
+- info `Practice: auto-restart <..>.`
+- info `Practice: capture at checkpoints <..>.`
 
 ## `Practice pack`
 
@@ -2432,10 +2446,10 @@ Written by InventoryToolsModule.cs, MainWindowModule.Features.cs, MainWindowModu
 - warning `Settings: the page under the features box failed (<ex.Message>) - not drawn again.`
 - info `Settings: first-start box answered (<by>)<..>.`
 - info `Settings: killed enemies after a restore <..> (GAME).`
-- info `Settings: '<_askTitle.text>' answered BACK, nothing removed.`
+- info `Settings: '<title>' answered BACK, nothing removed.`
 - info `Settings: KEYS opened at '<id>' from a key cap.`
 - info `Settings: all keys reset to their defaults.`
-- info `Settings: asked '<_askTitle.text>' (<_askWhat.text>).`
+- info `Settings: asked '<title>' (<what>).`
 - info `Settings: check for updates at startup <..>.`
 - info `Settings: delete my runs box closed, nothing deleted.`
 - info `Settings: delete my runs box opened.`

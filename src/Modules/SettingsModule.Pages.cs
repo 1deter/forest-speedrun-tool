@@ -240,7 +240,7 @@ namespace ForestOverlay.Modules
             GUI.enabled = was;
 
             if (_deleteOpen) DrawDeleteBox(fullW, h);
-            else if (_askOpen) DrawAskBox(fullW, h);
+            else if (_askOpen) _ask.Draw(fullW, h, BodyTop);
         }
 
         private static readonly GUIContent ResetAllText = new GUIContent("RESET ALL KEYS");
@@ -861,9 +861,8 @@ namespace ForestOverlay.Modules
         // --- a removal asks first: one box for every page (T-0781; mock T-0712-practice-settings
         // clear: "CLEAR asks in the same box as every other removal") ---
 
-        private bool _askOpen;
-        private readonly GUIContent _askTitle = new GUIContent(""), _askWhat = new GUIContent(""), _askAction = new GUIContent("");
-        private System.Action _askYes;
+        private readonly ConfirmBox _ask = new ConfirmBox();
+        private bool _askOpen { get { return _ask.Open; } }
 
         /// Asks before a removal: the question, what goes (grey), ESC BACK at the left and
         /// ENTER + `action` at the right in yellow; Enter or a click on it calls `yes`.
@@ -871,65 +870,16 @@ namespace ForestOverlay.Modules
         {
             if (_edit != EditNone) CommitEdit();
             MenuRows.CancelTyping();
-            _askTitle.text = title ?? "";
-            _askWhat.text = what ?? "";
-            _askAction.text = (action ?? "").ToUpperInvariant();
-            _askYes = yes;
-            _askOpen = true;
-            Ctx.Log.LogInfo("Settings: asked '" + _askTitle.text + "' (" + _askWhat.text + ").");
+            _ask.Show(title, what, action, yes);
+            Ctx.Log.LogInfo("Settings: asked '" + title + "' (" + what + ").");
         }
 
         private void CloseAsk()
         {
-            _askOpen = false;
-            _askYes = null;
-            Ctx.Log.LogInfo("Settings: '" + _askTitle.text + "' answered BACK, nothing removed.");
+            string title = _ask.Title;
+            if (_ask.Back()) Ctx.Log.LogInfo("Settings: '" + title + "' answered BACK, nothing removed.");
         }
 
-        private void AskNow()
-        {
-            System.Action yes = _askYes;
-            _askOpen = false;
-            _askYes = null;
-            if (yes != null) yes();   // logs itself
-        }
-
-        private void AskKeys()
-        {
-            Event e = Event.current;
-            if (e == null || e.type != EventType.KeyDown) return;
-            if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { e.Use(); AskNow(); }
-        }
-
-        private void DrawAskBox(float w, float h)
-        {
-            MenuRows.Fill(new Rect(0f, 0f, w, h), new Color(0f, 0f, 0f, 0.72f));
-            // the mock's 600 x (26 + 24 + 8 + 17 + 26 + 18 + 26) px box at 1080, x 0.74
-            float bw = Mathf.Min(444f, w - 20f), padX = 22f, padY = 19f, iw = bw - padX * 2f;
-            float whatH = WinPx.CalcHeight(MenuRows.Wrap(13), _askWhat, iw);
-            float bh = padY + 22f + 6f + whatH + 19f + 18f + padY;
-            Rect box = new Rect(Mathf.Floor((w - bw) * 0.5f), Mathf.Floor(Mathf.Max(BodyTop, (h - bh) * 0.4f)), bw, bh);
-            MenuRows.Fill(box, MenuRows.BoxBg);
-            MenuRows.Frame(box, MenuRows.BoxEdge);
-            float x = box.x + padX, y = box.y + padY;
-            MenuRows.Text(new Rect(x, y, iw, 22f), _askTitle, 18, TextAnchor.MiddleLeft, MenuRows.White, false);
-            y += 22f + 6f;
-            Color dim = MenuRows.Grey;
-            Color was = GUI.color;
-            GUI.color = new Color(dim.r, dim.g, dim.b, dim.a * was.a);
-            WinPx.Label(new Rect(x, y, iw, whatH), _askWhat, MenuRows.Wrap(13));
-            GUI.color = was;
-            y += whatH + 19f;
-
-            if (MenuRows.EscWord(x, y + 9f, BackText, 13)) { CloseAsk(); return; }
-            float ew = MenuRows.Width(EnterText, MenuRows.CapSize, false) + 12f, aw = MenuRows.Width(_askAction, 13, false);
-            Rect yes = new Rect(x + iw - ew - 10f - aw - 2f, y, ew + 10f + aw + 2f, 18f);
-            Color t = MenuRows.Hot(yes) ? MenuRows.Hover : MenuRows.Yellow;
-            MenuRows.KeyCap(yes.x, y + 9f, EnterText, t, MenuRows.CapSize);
-            MenuRows.Text(new Rect(yes.x + ew + 10f, y, aw + 2f, 18f), _askAction, 13, TextAnchor.MiddleLeft, t, false);
-            if (MenuRows.Click(yes)) { AskNow(); return; }
-            Event e = Event.current;
-            if (e != null && e.type == EventType.MouseDown && box.Contains(WinPx.Mouse)) e.Use();
-        }
+        private void AskKeys() { _ask.Keys(); }   // ENTER runs `yes`, which logs itself
     }
 }

@@ -28,6 +28,14 @@ namespace ForestOverlay.Data
                 if (string.Equals(names[i], q, StringComparison.OrdinalIgnoreCase)) return false;
             return true;
         }
+
+        /// ENTER in the find line makes a spot here: a typed name no spot has and nothing listed
+        /// matches (`matches` = the spots the letters leave), so ENTER never makes a duplicate or
+        /// one when the list already shows what was meant.
+        public static bool EnterCreates(string query, int matches, IList<string> names)
+        {
+            return matches == 0 && CanCreate(query, names);
+        }
     }
 
     public static class OwnRuns
