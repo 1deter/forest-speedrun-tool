@@ -145,6 +145,7 @@ namespace ForestOverlay.Modules
         private readonly List<GUIContent> _rowLabels = new List<GUIContent>();
         private readonly Dictionary<string, bool> _collapsed = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
         private int _entryCount;
+        private int _pageSpots;   // the spots this page lists before the Find filter (T-0884: NoMatch needs a filter that cut them all)
 
         // The list in display order. The library is sorted only when it
         // loads, so an entry whose category was edited to an existing one
@@ -352,6 +353,7 @@ namespace ForestOverlay.Modules
         {
             _rows.Clear();
             _entryCount = 0;
+            _pageSpots = 0;
 
             bool online = _page == SpotPage.Online;
 
@@ -374,6 +376,7 @@ namespace ForestOverlay.Modules
                 bool full = !online && !string.IsNullOrEmpty(e.RunCategory) && IsRunSpot(e);
                 if (full != (pass == 0)) continue;
                 string group = full ? FullRunsGroup : e.Category;
+                _pageSpots++;
                 // the typed letters in order, in the name or the group (Data/SpotFind)
                 if (!SpotFind.Matches(_filter, e.Name, e.Category)) continue;
 
@@ -1478,7 +1481,7 @@ namespace ForestOverlay.Modules
                 }
             }
 
-            if (_entryCount == 0 && _library.All.Count > 0)
+            if (_entryCount == 0 && _pageSpots > 0)
                 UiText.DrawDim(area.x, area.y + 8f, area.width, NoMatch);   // an empty library says nothing: the mock's empty list is the field alone
         }
 
