@@ -186,3 +186,23 @@ hud/ folder, cfg, categories.txt and Slot1 / Slot3 backed up and restored; uploa
 
 Note (not a fault): with Inputs off the page draws no key rows or on-screen keys (the keys only draw on screen when Inputs is on), so "lists the saved keys" is read as: the page shows no empty-list hint and ADD KEY / DEFAULT KEYS change the saved list. The page after ADD KEY shows the new key's picked row `J` at the left (p63s8-05).
 Faults: none. Clean-up: config, categories, hud/ and slots restored, uploads off, game closed, main-473 Dev pair (7f0d13a4) deployed.
+
+## PR 63 steps 9+ (45bbca66), Dev build v0.24.473, 2026-12-17
+
+Slot1 / Slot3, cfg, categories.txt, hud/, segments/ and runs/ backed up and restored (Slot1 582010 bytes, both slots identical); uploads off (SendRuns false, upload module off); update checks off for the run (cfg `[Network]` both false, restored); the Features were all ticked for the run (they were off in the cfg). Real input via sendinput (clicks, plus a drag helper in the session scratchpad), 1920x1080. Test spots `p63-a` (attempts) and `p63-g` (golds only) in my-segments.txt, removed with the config restore. Shots `tasks/notes/shots/pr61/p63s9-*`.
+
+| Step | Result | Evidence |
+|---|---|---|
+| T-0840 CLEAR TIMES (p63-a: 1 attempt, 1 gold via RestartFromCheckpoint, 1 unfinished): box "Deletes this spot's 1 attempt, their recordings and its golds. The spot, its start and its checkpoints stay."; after Enter: TIMES "No times yet. Restart the spot and run it.", CLEAR TIMES greyed, spot still armed (no gold splits), folder holds only `started.txt` (checkpoint-segments.txt, unfinished.txt, the .run gone) | PASS | p63s9-03, -04, -07 |
+| T-0840 DELETE (new attempt on p63-a): box "Deletes 'p63 attempts' with its 1 attempt and golds from this computer."; after DELETE `runs/p63-a` gone, spot off the list ("Deleted.") | PASS | p63s9-08, -10 |
+| T-0843 / T-0844 (p63-g: golds, no attempts): SPLITS with one GOLD column (Middle 1.51, Finish 0.30), "No attempts" under ATTEMPTS; CLEAR TIMES live, box "Deletes this spot's golds. The spot, its start and its checkpoints stay."; after: checkpoint-segments.txt and unfinished.txt gone, started.txt stays, CLEAR TIMES greyed, TIMES "No times yet. Restart the spot and run it." | PASS | p63s9-11, -12, -13 |
+| T-0845 Edit HUD > Timer PANEL: COLUMNS = Delta, Live delta, Split time, Segment time, ...; LAYOUT has no Live delta. CLOCK: COLUMNS and the tick gone | PASS | p63s9-15, -16 |
+| T-0846 Edit HUD > Values > THE COLUMN: Text size S M L (a saved 11 shows M lit; M writes 0, S 9?, L 16). S shrinks and L grows the column's Speed / Pos lines at once, the title line stays | PASS (fresh-config M default not rebuilt) | p63s9-21..27 |
+| T-0841 Edit HUD > Inputs: every key tile (W A S D Shift Ctrl Space) has a small dark x chip top-right; M1 / M2 / M3 none. Click on the tile body: nothing. Click 5 px outside a chip: nothing; 4 px inside the chip (Size 200): the key is removed at once (`@Inputs.Keys` W,S,A,Space,LeftShift,LeftControl; D gone, mouse tiles close up). Drag from empty block space and from a tile body: block moves (+-100 px). Drag of the right frame edge: Size 100 -> 131 | PASS | p63s9-33..36, -41..44 |
+| T-0841 look: Size 100 the chip is ~8 px and clear of the labels; Size 50 (tile ~24 px) the chip is about a third of the tile and covers the right end of CTRL ("CT"+chip) and leaves W/A/S/D only a few px beside it; Size 200 the chip is ~28 px, clear of the letter (A and D closest) | cosmetic: crowded at Size 50 | p63s9-39 (crop), -33, -42 |
+| e2e `--smoke` | PASS 2/2 | tests/e2e/reports/20261217-123249.smoke.md |
+
+Faults / notes:
+- Both confirm boxes (CLEAR TIMES and DELETE): a mouse click on the right part of the DELETE word does not confirm and goes THROUGH the box to the EDIT page's Compare to row, which opens its dropdown under the shade (p63s9-04, -05; a second click closed it). Enter and a click on the left part of the word work. Likely cause: the Compare to control is not gated by `Live` (`PracticeModule.Edit.cs` `Live`, `ConfirmBox.Draw` is drawn last), so it takes the MouseDown before `MenuRows.Click(yes)`. Not from PR 63 as far as I can tell (the box text is new, the layout is not); worth a task.
+- Edit HUD panel flips side with the pointer (a click at the left puts the panel at the right on the next frame): sendinput clicks need a shot per step; not a fault.
+- Inputs at the default position runs off the bottom edge at Size 100 (CTRL / SPACE row under the key legend), pre-existing.
