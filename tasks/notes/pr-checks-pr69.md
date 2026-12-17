@@ -35,7 +35,7 @@ website token emptied for the run-file part (no upload possible). Shots in the b
 |---|---|---|---|
 | 4a | General signed out: no OPEN row, plain grey DELETE | PASS | p69b-s4-general-signedout |
 | 4b | Reports off, some held: nothing under Problem reports, no scroll bar at 1080 | PASS | p69b-s4-general-held (`problems`: held 11 -> 12 after a problem test) |
-| 4c | Token back: OPEN and DELETE return | NOT CHECKED | token restored with the game closed, then the practice build ran; the General page was not re-shot signed in |
+| 4c | Token back: OPEN and DELETE return | PASS | checked by the main tester session after the restore: General shows Runs on the website OPEN and DELETE in white (p69-4c-general) |
 | 4d | KEYS (run file): RUNS order Start / restart, Abort, Manual split, Next comparison, Hide / show (the finish screen), View the run; OVERLAY: Open, Hide the HUD, Hide / show the values, Search | PASS | mcp-161317-670 (the labels are longer than the step's: "Open Forest Overlay", "Hide / show the HUD"; an extra "Hide / show the values" row sits between HUD and Search) |
 | 5a | Not-valid reasons in sentence case, FROM THE START / AT m:ss in capitals | PARTIAL | The Runs-tab warning before a run shows "Test bridge on" in sentence case with "THE DEV BUILD'S BRIDGE: USE A RELEASE" (p69b-s5-play-spot). In a run the code box shows NOT VALID / GAME SPEED CHANGED (p69b-s5-run-hud). The finish screen's reasons list was not reached: the run only ends at the game's end button (F12 gave "SPLIT KEY NOT USED, the run ends at the end button") |
 | 5b | Abort a new-game run: "F7 STARTS A NEW RUN" under ------ | PASS | p69b-s5-abort-crop |
