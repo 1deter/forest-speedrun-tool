@@ -94,7 +94,7 @@ namespace ForestOverlay.Game
             }
             int cachedFound = targets.Count;
             long start = System.Diagnostics.Stopwatch.GetTimestamp();
-            List<MethodBase> others = OtherReaders();
+            List<MethodBase> others = GameIl.Callers(typeof(Camera).GetProperty("main", BindingFlags.Static | BindingFlags.Public).GetGetMethod());
             for (int i = 0; i < others.Count; i++) Add(targets, others[i], false);
             double scanMs = (System.Diagnostics.Stopwatch.GetTimestamp() - start) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
             _cached = _cachedList.ToArray();
@@ -144,60 +144,6 @@ namespace ForestOverlay.Game
             _labels.Add((m.DeclaringType != null ? m.DeclaringType.Name : "?") + "." + m.Name);
             _cachedList.Add(cached);
             targets.Add(m);
-        }
-
-        /// Every non-generic method body in Assembly-CSharp with a `call`
-        /// whose token resolves to Camera.get_main (the transpiler confirms
-        /// each one; a false byte match is unpatched again).
-        private static List<MethodBase> OtherReaders()
-        {
-            List<MethodBase> found = new List<MethodBase>();
-            MethodInfo getMain = typeof(Camera).GetProperty("main", BindingFlags.Static | BindingFlags.Public).GetGetMethod();
-            const BindingFlags all = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
-            Assembly[] asms = AppDomain.CurrentDomain.GetAssemblies();
-            for (int a = 0; a < asms.Length; a++)
-            {
-                string n;
-                try { n = asms[a].GetName().Name; }
-                catch (Exception) { continue; }
-                if (!n.StartsWith("Assembly-CSharp")) continue;
-                Type[] types;
-                try { types = asms[a].GetTypes(); }
-                catch (ReflectionTypeLoadException e) { types = e.Types; }
-                catch (Exception) { continue; }
-                Dictionary<int, bool> isMain = new Dictionary<int, bool>();
-                for (int ti = 0; ti < types.Length; ti++)
-                {
-                    Type t = types[ti];
-                    if (t == null || t.IsGenericTypeDefinition) continue;
-                    List<MethodBase> ms = new List<MethodBase>();
-                    try { ms.AddRange(t.GetMethods(all)); ms.AddRange(t.GetConstructors(all)); }
-                    catch (Exception) { continue; }
-                    for (int mi = 0; mi < ms.Count; mi++)
-                    {
-                        MethodBase m = ms[mi];
-                        if (m.IsGenericMethodDefinition || m.IsAbstract || (m.IsConstructor && m.IsStatic)) continue;   // a type initializer has run already
-                        byte[] il;
-                        try { MethodBody body = m.GetMethodBody(); il = body == null ? null : body.GetILAsByteArray(); }
-                        catch (Exception) { continue; }
-                        if (il == null) continue;
-                        for (int i = 0; i + 4 < il.Length; i++)
-                        {
-                            if (il[i] != 0x28) continue;
-                            int token = il[i + 1] | (il[i + 2] << 8) | (il[i + 3] << 16) | (il[i + 4] << 24);
-                            bool hit;
-                            if (!isMain.TryGetValue(token, out hit))
-                            {
-                                try { hit = Equals(m.Module.ResolveMethod(token), getMain); }
-                                catch (Exception) { hit = false; }
-                                isMain[token] = hit;
-                            }
-                            if (hit) { found.Add(m); break; }
-                        }
-                    }
-                }
-            }
-            return found;
         }
 
         public static void Remove(Harmony harmony)

@@ -7386,6 +7386,10 @@ callers on the path: `LevelLoader.Load` (several), `LevelSerializer.Resume`,
 `ResourcesHelper.UnloadUnusedAssets`; plus Unity's own sweep on a
 single-mode scene load. Each sweep's managed liveness walk is ~0.4 s at
 this heap size, each forced GC 0.1-0.25 s at 450-620 MB.
+These calls are direct, not through `ResourcesHelper`: a Continue's log
+(tasks/notes/pr60-r7-load3.log) has no `Load timing: ... by` line inside
+the load. Dev switch `SaveLoadCleanupsOnce` (T-0794) names them by caller
+in a `Load clean-ups:` line (`LoadCleanups.Skip` false: counting only).
 
 **Fewer cores do not change a load:** the in-game reload with the process
 held to 4 physical cores (affinity 0x55): 10.18 s, full affinity 9.99 /
