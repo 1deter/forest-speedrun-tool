@@ -2112,3 +2112,6 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   residual)**: accepted as long as it touches no run tech - the author's
   understanding is that it only moves cannibal spawns and the time of
   day; what it touches is to be confirmed from IL. (author, 2026-12-17)
+- **Hard Survival in the parity sampling**: not sampled - Hard Survival is
+  not a category ("we don't do hard survival runs. just hard"); a stored
+  Hard Survival pick starting a Hard game stays as is. (author, 2026-12-17)
