@@ -116,7 +116,7 @@ namespace ForestOverlay.Modules
 
         private float DrawRunLinesA(float x, float y, float w)
         {
-            RowLook k = MenuRows.PageRow;
+            RowLook k = MenuRows.PageRow.WithSlider(MenuRows.SliderMockW);
             float bandY = y;
             if (MenuRows.BandTick(x, ref y, w, RunLinesHead, _showLines, 0f)) ToggleRunLines();
             UiKit.Hint(new Rect(x, bandY, w, MenuRows.BandH), TipLines);
@@ -159,7 +159,7 @@ namespace ForestOverlay.Modules
 
         private float DrawRunLinesB(float x, float y, float w)
         {
-            RowLook k = MenuRows.PageRow, dk = MenuRows.DenseRow;
+            RowLook k = MenuRows.PageRow.WithSlider(MenuRows.SliderMockW), dk = MenuRows.DenseRow;
             bool off = !_showLines;
             float set, ry;
             bool toggled;
@@ -349,7 +349,7 @@ namespace ForestOverlay.Modules
 
         private float DrawReplayPage(float x, float y, float w)
         {
-            RowLook k = MenuRows.PageRow;
+            RowLook k = MenuRows.PageRow.WithSlider(MenuRows.SliderMockW);
             float set, ry;
 
             ReplayView v = _camView;

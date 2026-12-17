@@ -449,7 +449,7 @@ namespace ForestOverlay.Modules
         public float DrawSettings(Rect area)
         {
             RefreshMarks();
-            RowLook k = MenuRows.PageRow;
+            RowLook k = MenuRows.PageRow.WithSlider(MenuRows.SliderMockW);
             float x = area.x, top = area.y, y = top;
             float cw = Mathf.Min(area.width, MenuRows.ColW);
             bool beside = area.width >= cw + MenuRows.ColGap + PreviewW * 0.75f;

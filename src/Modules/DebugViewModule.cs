@@ -775,7 +775,7 @@ namespace ForestOverlay.Modules
         {
             bool two = plan.Cols == 2;
             float cw = plan.Col;
-            RowLook k = MenuRows.PageRow;
+            RowLook k = MenuRows.PageRow.WithSlider(MenuRows.SliderMockW);
 
             float y = 0f;
             if (_settings == null) _settings = Host.Find<SettingsModule>();

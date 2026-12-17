@@ -8,8 +8,14 @@ namespace ForestOverlay.Core
     {
         public readonly float H;
         public readonly int Label, Value;
+        /// A slider row's track length in units; 0 = the kit's SliderW (the Settings mock's 200 px).
+        public readonly float Slider;
 
-        public RowLook(float h, int label, int value) { H = h; Label = label; Value = value; }
+        public RowLook(float h, int label, int value) { H = h; Label = label; Value = value; Slider = 0f; }
+        public RowLook(float h, int label, int value, float slider) { H = h; Label = label; Value = value; Slider = slider; }
+
+        /// The same look with a slider track of `w` units: a page takes the width its mock draws (T-0880).
+        public RowLook WithSlider(float w) { return new RowLook(H, Label, Value, w); }
     }
 
     // ------------------------------------------------------------------
@@ -42,12 +48,14 @@ namespace ForestOverlay.Core
     public static partial class MenuRows
     {
         // 44 px rows, 36 px in lists and KEYS; a band 28 px (8 px of ground over it in a list).
-        public const float RowH = 32.5f, DenseH = 27f, BandH = 21f, BandGap = 16f, DenseGap = 6f, BandPad = 7f;
+        public const float RowH = 32.5f, DenseH = 27f, BandH = 21f, BandGap = 19.3f, DenseGap = 6f, BandPad = 7f;
         /// Values and ticks sit this far off the row's right edge (8 px).
         public const float Inset = 6f;
         /// A column is 640 px, two sit 84 px apart.
         public const float ColW = 474f, ColGap = 62f;
         public const float TickSide = 13f, SliderW = 148f, NumW = 44f;
+        /// The Views / Paint / first-open mocks draw a 120 px track (T-0712 .sl i{width:120px}): 89 units.
+        public const float SliderMockW = 89f;
         public const int LabelSize = 15, DenseLabelSize = 14, ValueSize = 13, BandSize = 10, CapSize = 9, EscSize = 18;
 
         /// A page's rows (Settings), a list's (KEYS, the spot list) and Edit HUD's narrow side list.
