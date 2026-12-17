@@ -1,0 +1,264 @@
+[Message:   BepInEx] BepInEx 5.4.23.5 - TheForest (11/30/2026 5:35:32 PM)
+[Info   :   BepInEx] Running under Unity v5.6.5.1082900
+[Info   :   BepInEx] CLR runtime version: 2.0.50727.1433
+[Info   :   BepInEx] Supports SRE: True
+[Info   :   BepInEx] System platform: Bits64, Windows
+[Message:   BepInEx] Preloader started
+[Info   :   BepInEx] Loaded 1 patcher method from [BepInEx.Preloader 5.4.23.5]
+[Info   :   BepInEx] Loaded 2 patcher methods from [ForestOverlay.Updater 1.0.0.0]
+[Info   :   BepInEx] 3 patcher plugins loaded
+[Info   :ForestOverlay.Updater] No staged update.
+[Info   :   BepInEx] Patching [UnityEngine] with [BepInEx.Chainloader]
+[Message:   BepInEx] Preloader finished
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Message:   BepInEx] Chainloader ready
+[Message:   BepInEx] Chainloader started
+[Info   :   BepInEx] 1 plugin to load
+[Info   :   BepInEx] Loading [ForestOverlay 0.24.473]
+[Info   :ForestOverlay] ForestOverlay v0.24.473 loading (net35 / Unity 5.6).
+[Info   :ForestOverlay] Log copies: this session -> C:\program files (x86)\steam\steamapps\common\The Forest\BepInEx\config\ForestOverlay\logs\LogOutput-2026-12-17_11-26-14.log (keeping 3 previous, 1 old deleted)
+[Info   :ForestOverlay] Unity errors: logged here and to logs/unity.log (repeats counted, at most 30 lines a minute)
+[Info   :ForestOverlay] Shipped data: 0 file(s) written, 9 already current.
+[Info   :ForestOverlay] GameEvents: 10/10 hooks installed.
+[Info   :ForestOverlay] Inventory frame rate: the inventory runs at the runner's own frame rate setting, not the game's 60 fps cap.
+[Info   :ForestOverlay] Network: check at startup off, refresh automatically off, test versions off.
+[Info   :ForestOverlay] DeathHooks: landing hook installed (hitReactions:True animator:True clamp:True look:True jump:True unfreeze:True).
+[Info   :ForestOverlay] UiFont: Montserrat-Regular found
+[Info   :ForestOverlay]   module ready: mainwindow
+[Info   :ForestOverlay] Update check: skipped at startup (Network.CheckAtStartup is off).
+[Info   :ForestOverlay]   module ready: update
+[Info   :ForestOverlay]   module ready: settings
+[Info   :ForestOverlay]   module ready: runinfo
+[Info   :ForestOverlay]   module ready: inventory
+[Info   :ForestOverlay] Collection list: 87 entries / 1 file(s)
+[Info   :ForestOverlay]   module ready: collectibles
+[Info   :ForestOverlay]   module ready: dumps
+[Info   :ForestOverlay] Type explorer scanned 7291 types / 2 game asm
+[Info   :ForestOverlay]   module ready: explorer
+[Info   :ForestOverlay] FastBuild: 2 Creative read(s) in Craft_Structure.Update follow the switch.
+[Info   :ForestOverlay]   module ready: inventorytools
+[Info   :ForestOverlay] Load timing: 4 hook(s).
+[Info   :ForestOverlay]   module ready: debugview
+[Info   :ForestOverlay] Segments: 1 segments / 1 file(s) from C:\program files (x86)\steam\steamapps\common\The Forest\BepInEx\config\ForestOverlay\segments
+[Info   :ForestOverlay]   module ready: practice
+[Info   :ForestOverlay] PickupKeeper: hooked, collect watched, despawn timers watched.
+[Info   :ForestOverlay] PanelKeeper: hooked (look 2/2).
+[Info   :ForestOverlay] BossHold: hooked.
+[Info   :ForestOverlay] SwimTools: hooked.
+[Info   :ForestOverlay] SetupHold: hooked.
+[Info   :ForestOverlay] NatureKeeper: hooked (6/6).
+[Info   :ForestOverlay] FireKeeper: hooked (7/7).
+[Info   :ForestOverlay] GreebleKeeper: hooked.
+[Info   :ForestOverlay] BreakableKeeper: hooked.
+[Info   :ForestOverlay] CutsceneAudio: hooked.
+[Info   :ForestOverlay] PathfindingWatch: watching 4 UpdateGraphs overload(s), Awake, OnDestroy.
+[Info   :ForestOverlay]   module ready: savestates
+[Info   :ForestOverlay] Run item track: 9 inventory methods watched.
+[Info   :ForestOverlay] Load-removed time: the game's load state from FinishGameLoad + LevelLoadingOperation.
+[Info   :ForestOverlay]   module ready: runtimer
+[Info   :ForestOverlay]   module ready: runresults
+[Info   :ForestOverlay] Replay buildings: watching blueprints placed, structures finished.
+[Info   :ForestOverlay]   module ready: practicerun
+[Info   :ForestOverlay] DeathHooks: 2/2 death hooks.
+[Info   :ForestOverlay]   module ready: deaths
+[Info   :ForestOverlay]   module ready: deathtools
+[Info   :ForestOverlay] QA: 7 test list(s), showing 'qa-2026-10-04-v0.24.245' (9 items)
+[Info   :ForestOverlay]   module ready: qa
+[Info   :ForestOverlay]   module ready: bridge
+[Info   :ForestOverlay]   module ready: community
+[Info   :ForestOverlay]   module ready: upload
+[Info   :ForestOverlay] Problems: reports off, 27 known problem(s), install i-adfde5d20794435f8a40.
+[Info   :ForestOverlay]   module ready: problems
+[Info   :ForestOverlay] MoveWatch: watching cave entrances (<doCave>c__Iterator0.MoveNext).
+[Info   :ForestOverlay] MoveWatch: watching landings (FirstPersonCharacter.HandleLanded).
+[Info   :ForestOverlay] ClipWatch: watching physics steps (the player's collision proxies + a FixedUpdate).
+[Info   :ForestOverlay] MoveWatch: watching the explosion knockback (<enableExplodeCamera>c__Iterator0.MoveNext).
+[Info   :ForestOverlay] Run audit: watching the game's events (25/25), the pause menu, rides (13 methods).
+[Info   :ForestOverlay]   module ready: runmode
+[Info   :ForestOverlay]   module ready: runstab
+[Info   :ForestOverlay]   module ready: tas
+[Info   :ForestOverlay]   module ready: map
+[Info   :ForestOverlay]   module ready: paint
+[Info   :ForestOverlay]   module ready: developer
+[Info   :ForestOverlay]   module ready: inputs
+[Info   :ForestOverlay]   module ready: gamecontrols
+[Info   :ForestOverlay]   module ready: zoneeditor
+[Info   :ForestOverlay]   module ready: livelink
+[Info   :ForestOverlay] LeakedThreads: installed (WorkScheduler, FocusLostAudio).
+[Info   :ForestOverlay] PathPoolCleanup: installed.
+[Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+[Info   :ForestOverlay] Performance patch 'OverlayLayoutOnlyForWindows': on.
+[Info   :ForestOverlay] Performance patch 'PostProcessingNoLayout': on.
+[Info   :ForestOverlay] Performance patch 'OceanNoBoxing': on.
+[Info   :ForestOverlay] Performance patch 'AtmosphereReuseArrays': on.
+[Info   :ForestOverlay] Performance patch 'MergeAssetUnloads': on.
+[Info   :ForestOverlay] Performance patch 'VRSwitcherNoLayout': on.
+[Info   :ForestOverlay] Performance patch 'EndgameAsyncForRestores': on.
+[Info   :ForestOverlay] Performance patch 'EndgameAsyncAtVaultDoor': on.
+[Info   :ForestOverlay] Performance patch 'SkipEndgameAnimSweepAtLoad': on.
+[Info   :ForestOverlay] Performance patch 'TerrainGrassCameraOff': on.
+[Info   :ForestOverlay] Performance patch 'EndgameScreenOnDemand': on.
+[Info   :ForestOverlay] Performance patch 'ParticlesInMainCamera': on.
+[Info   :ForestOverlay] Performance patch 'NavRemovalOwnArea': on.
+[Info   :ForestOverlay] Performance patch 'SunPostProcessKeepMaterial': on.
+[Info   :ForestOverlay] Performance patch 'RestoreKeepLastRead': on.
+[Info   :ForestOverlay] Performance patch 'RestoreRemoveWreckCutters': on.
+[Info   :ForestOverlay] Performance patch 'RestoreSkipStreamingSweep': on.
+[Info   :ForestOverlay] Performance patch 'CheckpointCaptureLean': on.
+[Info   :ForestOverlay] Performance patch 'CheckpointCaptureSpread': on.
+[Info   :ForestOverlay] Performance patch 'RestoreSkipSameWreckNav': on.
+[Info   :ForestOverlay] Performance patch 'OceanReuseConditionKey': on.
+[Info   :ForestOverlay] Performance patch 'CaveSpawnSortNoClosure': on.
+[Info   :ForestOverlay] Performance patch 'TerrainTextureCache': on.
+[Info   :ForestOverlay] Performance patch 'FishSpawnNoIdleCoroutine': on.
+[Info   :ForestOverlay]   module ready: gamefixes
+[Info   :ForestOverlay]   module ready: displaymode
+[Info   :ForestOverlay]   module ready: optionmenus
+[Info   :ForestOverlay] HUD scale: 1920x1080 (reference 1920x1200), sizes follow the screen, GUI x0.9.
+[Info   :ForestOverlay] HUD profile: Default (1 in C:\program files (x86)\steam\steamapps\common\The Forest\BepInEx\config\ForestOverlay\hud).
+[Info   :ForestOverlay] Stall: watching the main thread (a line when it stops for 10 s)
+[Info   :ForestOverlay] Modules: 35 registered.
+[Info   :ForestOverlay] Practice pack: loaded (ForestOverlay.Practice.dll v0.24.473, 15 modules).
+[Info   :ForestOverlay] Profile: Practice, 35 modules built, 0 skipped (none), 126 patched methods.
+[Info   :ForestOverlay] Keys: Slash Search every setting, tab and key | F2 Open Forest Overlay | None Open Updates tab | None Open Settings tab | None Open 100% tab | None Show what is missing (hold) | F11 Write dump files | F10 Type explorer panel | None Open Views tab | KeypadMultiply Toggle freecam | W Fly: forward | S Fly: back | A Fly: left | D Fly: right | Q Fly: down | E Fly: up | LeftShift Fly: fast (hold) | LeftControl Fly: slow (hold) | None Toggle trajectory preview | F6 Save spot here | F7 Restart the selected spot (restores its start state) | None Open Practice tab | F12 Manual split / finish | LeftBracket Abort run | None Splits: next comparison | None Show / hide the timer (the splits panel, else the free timer) | None Free timer: start / stop | None Free timer: reset | None Free timer: split | None Free timer: undo split | F3 Hide / show the finish screen | F4 Finish screen: view the run on the website | UpArrow Finish screen: scroll up (hold to keep scrolling) | DownArrow Finish screen: scroll down (hold to keep scrolling) | None Restart from checkpoint (the last one used, else the latest) | None Replay camera on / off (watch the comparison run) | None Recordings: record / done (no spot needed) | Space Replay: play / pause | LeftShift + LeftArrow Replay: back 1 s | LeftShift + RightArrow Replay: forward 1 s | LeftArrow Replay: back 5 s | RightArrow Replay: forward 5 s | Comma Replay: back a frame | Period Replay: forward a frame | DownArrow Replay: slower | UpArrow Replay: faster | V Replay: next view | Alpha1 Replay: show / hide the splits | Alpha2 Replay: show / hide the inputs | Alpha3 Replay: show / hide the actions | Mouse1 Replay: free / lock the cursor | R Replay: from the start | None QA: mark 'something weird happened' in the log | None Open QA tab | RightBracket TAS: stop recording / replay | None TAS: record from a restart of the current spot | None TAS: replay the current spot's newest recording | Mouse3 Paint (hold) | Mouse4 Erase paint (hold) | X Undo the last paint stroke | None Open Developer tab | Mouse0 Zone editor: place a corner, then the height | Mouse1 Zone editor: take back a click | LeftShift + R Zone editor: turn the grid left (the mouse wheel turns it too) | R Zone editor: turn the grid right (the mouse wheel turns it too) | Tab Zone editor: next zone | LeftShift + Tab Zone editor: previous zone | G Zone editor: grid size | Backspace Zone editor: remove the picked checkpoint | Return Zone editor: done (leave) | None Stop the live session with deter | LeftAlt Hold to click the live steps panel (frees the mouse, holds the player still) | None Answer the current live step with its first button (Done) | None Type a reply to deter (frees the mouse, holds the player still; Enter sends, Esc cancels) | F5 Show / hide ALL overlay UI | None Show / hide the HUD values
+[Message:   BepInEx] Chainloader startup complete
+[Info   :ForestOverlay] Load timing: scene 'SteamDedicatedBootstrapScene' loaded
+[Info   :ForestOverlay] Load timing: scene 'SteamDedicatedBootstrapScene' unloaded
+[Info   :   Console] Rewired: Searching for compatible XInput library...
+[Info   :   Console] Rewired: Found Xinput1_4.dll.
+[Info   :ForestOverlay] Load timing: scene 'TitleScene' loaded
+[Info   :ForestOverlay] Player acquired via camRoot:FakeCave
+[Info   :ForestOverlay] WorldEvents: caves, clothing, passengers, starts.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] TickOffSystem bound. type:True animal:True item:True ticked:True tickGo:True
+[Info   :ForestOverlay] PassengerManifest bound: yes, Owns yes.
+[Info   :ForestOverlay] Item catalogue: 231 items
+[Warning:ForestOverlay] Slow tick: 'collectibles' took 5.7 ms (a visible hitch if it repeats).
+[Info   :ForestOverlay] Load timing: hitch 9793 ms - during: scene 'SteamDedicatedBootstrapScene' loaded, scene 'SteamDedicatedBootstrapScene' unloaded, scene 'TitleScene' loaded
+[Info   :ForestOverlay] Bridge: on, watching C:\program files (x86)\steam\steamapps\common\The Forest\BepInEx\config\ForestOverlay\bridge\in.txt
+[Warning:ForestOverlay] Slow tick: 'bridge' took 7.2 ms (a visible hitch if it repeats).
+[Info   :ForestOverlay] TitleLine: beside the game's build number, drawn by the game's menu (title visit 1)
+[Info   :   Console] Rewired: [WARNING] The Action "Mouse ScrollWheel" does not exist. You can create Actions in the editor.
+[Info   :ForestOverlay] Load timing: UnloadUnusedAssets by PreloadSerializerPrefabs.<Start>: 49 ms, 1 frame(s), longest 17 ms
+[Info   :ForestOverlay] Load timing: GC.Collect by PreloadSerializerPrefabs.<Start>: 9 ms
+[Info   :ForestOverlay] Bridge #3: type TitleScreen -> ok, 2 line(s)
+[Warning:ForestOverlay] Slow tick: 'bridge' took 33.9 ms - a garbage collection ran inside it (the whole heap's, charged to whoever allocated last).
+[Info   :ForestOverlay] Bridge #4: call #274354 TitleScreen.OnLoad -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #5: call #274354 TitleScreen.OnSlotSelection 1 -> ok, 1 line(s)
+[Info   :ForestOverlay] Load timing: game timer 'Cleanup': 0 ms
+[Info   :ForestOverlay] Load timing: game timer 'failsafe': 0 ms
+[Info   :ForestOverlay] Load timing: game timer 'LoadAsync Start': 2 ms
+[Info   :ForestOverlay] Player acquired via camRoot:Loading
+[Info   :ForestOverlay] Load timing: game timer 'Query state': 1 ms
+[Info   :ForestOverlay] Load timing: hitch 1793 ms
+[Info   :ForestOverlay] Bridge #6: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Load timing: game timer 'Resume': 1.94 s
+[Info   :ForestOverlay] Bridge #7: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #8: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Load timing: scene 'TitleScene' unloaded
+[Info   :ForestOverlay] Load timing: game timer 'LoadSave Awake': 0 ms
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (1 this session).
+[Info   :ForestOverlay] Pathfinding: AstarPath #755438 awake.
+[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' loaded
+[Info   :ForestOverlay] Load timing: hitch 1000 ms
+[Info   :ForestOverlay] Bridge #9: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Performance: terrain grass camera off (_TerrainEtc_/AFSGrassDisplacementCamera drew into a texture nothing reads; the grass reads the one of 'AFSGrassDisplacementCameraTest').
+[Warning:ForestOverlay] Slow tick: 'gamefixes' took 17.5 ms (a visible hitch if it repeats).
+[Info   :ForestOverlay] Performance: skipped the endgame-animation asset clean-up at load (1 this session).
+[Info   :ForestOverlay] Player acquired via tag:Player
+[Info   :ForestOverlay] FirstPersonCharacter bound. LockView:True(1 arg) UnLockView:True Locked:True MovementLocked:True fall:True
+[Info   :ForestOverlay] SimpleMouseRotator x2 resetOriginalRotation:True camera:True angles:True fixCameraRotation:True
+[Info   :ForestOverlay] PlayerInventory bound. items:True count:True db:True
+[Info   :ForestOverlay] InventoryItem fields. _itemId:True _amount:True
+[Info   :ForestOverlay] Nature guide: 1 entry(ies) with no page left out of the guide.
+[Info   :ForestOverlay] Nature guide: 43 entries on 5 page(s), 43 named as printed in the book.
+[Warning:ForestOverlay] Slow tick: 'collectibles' took 23.5 ms (a visible hitch if it repeats).
+[Info   :ForestOverlay] Load timing: hitch 570 ms
+[Info   :ForestOverlay] Performance: particle camera off, the main camera draws its layers (mask bits 2); mask -134218019 -> -134218017; sun shadows Sun=Soft, Moon=Soft -> Sun=Soft, Moon=Soft.
+[Info   :ForestOverlay] Load timing: hitch 371 ms
+[Info   :ForestOverlay] Bridge #10: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Load timing: hitch 284 ms
+[Info   :ForestOverlay] Load timing: hitch 321 ms
+[Info   :ForestOverlay] Bridge #11: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Bridge #12: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #13: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #14: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #15: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #16: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #17: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #18: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #19: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (-12.5, 59.8, 1243.4) size (10, 8.1, 10.5), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (868.4, 130.7, -845.6) size (8.9, 0.8, 9.3), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (1405.6, 139.1, -1372.8) size (9.5, 3.3, 7.4), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (-1237.5, 112.9, 278.2) size (10, 7, 10.3), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (-483.6, 85.4, 22.6) size (10.2, 3.7, 9.2), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (564.5, 45.4, -244.6) size (2.7, 2.7, 2.7), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (672.1, 62.4, 282.6) size (2.7, 2.7, 2.7), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (791.5, 44.2, 1074.5) size (4.1, 5.3, 2.7), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (354.1, 72.3, 1042.5) size (50.9, 55.2, 69.5), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Load timing: game timer 'Activation': 6.63 s
+[Info   :ForestOverlay] Load timing: activation steps: step 0 263 ms/1f, Astar on 335 ms/1f, lists 346 ms/2f, step 3 72 ms/1f, step 3 frame 12 ms/1f, 0.5 s wait 5.02 s/1f, 0.6 s wait 584 ms/1f
+[Info   :ForestOverlay] WorldEvents: first-input reads 50 input actions (not Esc, Mouse X, Mouse Y).
+[Info   :ForestOverlay] StaleSubscribers: 7 event registries, TreeHealth.OnTreeCutDown.
+[Info   :ForestOverlay] Load 1 finished (from the title screen): Mono heap 270 MB (garbage included).
+[Info   :ForestOverlay] Bridge #20: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Warning:ForestOverlay] Slow tick: 'collectibles' took 19.3 ms (a visible hitch if it repeats).
+[Info   :ForestOverlay] Bridge #21: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Pathfinding: graph updates done 0.9 s after the first of 9 queued.
+[Info   :ForestOverlay] Bridge #22: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #23: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #24: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #25: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #26: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #27: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #28: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #29: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #30: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #31: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #32: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #33: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #34: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #35: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #36: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #37: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #38: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #39: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #40: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #41: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #42: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #43: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #44: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #45: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #46: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #47: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #48: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #49: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #50: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #51: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #52: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #53: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #54: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #55: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #56: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #57: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Perf (30 s): 271.9 fps, worst 570 ms, 12 over 50 ms, GC x9 (GC frames 184 ms avg, 570 max) | overlay tick 0.04 ms avg, 25.93 max | GL 0.00 ms/frame, 0.0 passes (0.0 skipped), 0 verts/frame | heap +19738 KB/s, overlay +153.3 KB/s (most: bridge 145.1, collectibles 3.7, inventory 0.7 KB/s)
+[Info   :ForestOverlay] System: AMD Ryzen 7 7800X3D 8-Core Processor  (16 threads), 63 GB | NVIDIA GeForce RTX 4080 SUPER (16045 MB, Direct3D11, multithreaded) | 1920x1080 windowed, vsync 0, fps cap -1 | quality 'Ultra Low', shadows HardOnly 35 m x1 Low, lod bias 1, pixel lights 0, textures 1/4 | game options: DrawDistance Medium, Preset Custom, MotionBlur None, GrassDistance 50, GrassMode CPU, GrassDensity 0.15, SSAOType UNITY, SSAO Off, SEBloom None, CA Normal, Fg Normal, DofTech None, screenSpaceReflection Off, volumetricClouds Off, SunshineOcclusion Off, VolumetricsType Hx, SkyLighting Off, postEffectSystem DX11, Caustics Off, AntiAliasing None, LightmapResolution 128, LightDistance 30, LightmapUpdateIntervalFrames 2, FarShadowMode Off, TextureQuality QuaterRes, ShadowLevel UltraLow, cascadeCount NoCascades_laptop, ScatterResolution Eighth, ScatterSamplingQuality Low, TerrainQuality SIMPLE, ReflexionMode Off, OceanQuality Flat, MaterialQuality High | main camera DeferredShading, HDR
+[Info   :ForestOverlay] Frame (30 s, 8156 frames): 3.68 ms/frame = waiting 0.04 (GPU / render thread / present) + start to Update 0.35 (0.25 without a physics step, 0.86 with, 17% of frames) + Update to LateUpdate 0.90 + to rendering 0.33 + cameras and OnGUI 2.06
+[Info   :ForestOverlay]   cameras: MainCamNew 0.94, Sunshine Cascade Camera 0 0.43, AFSGrassDisplacementCameraTest 0.16 +0.06 after, Camera_HUD 0.22 (x0.8/f), ActionIconCamera 0.18 (x0.8/f), LoadCam 0.08 (x0.2/f)
+[Info   :ForestOverlay] Bridge #58: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #59: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #60: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #61: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #62: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #63: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #64: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #65: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #66: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #67: call BepInEx_Manager OverlayPlugin._host._nextSlowReport.Clear -> ok, 1 line(s)
+[Info   :ForestOverlay] Perf (30 s): 292.9 fps, worst 9 ms, 0 over 50 ms, GC x0 | overlay tick 0.02 ms avg, 3.24 max | GL 0.00 ms/frame, 0.0 passes (0.0 skipped), 0 verts/frame | heap +98 KB/s, overlay +38.7 KB/s (most: bridge 31.2, collectibles 2.7 KB/s)
+[Info   :ForestOverlay] System: AMD Ryzen 7 7800X3D 8-Core Processor  (16 threads), 63 GB | NVIDIA GeForce RTX 4080 SUPER (16045 MB, Direct3D11, multithreaded) | 1920x1080 windowed, vsync 0, fps cap -1 | quality 'Ultra Low', shadows HardOnly 48 m x1 Low, lod bias 1, pixel lights 0, textures 1/4 | game options: DrawDistance Medium, Preset Custom, MotionBlur None, GrassDistance 50, GrassMode CPU, GrassDensity 0.15, SSAOType UNITY, SSAO Off, SEBloom None, CA Normal, Fg Normal, DofTech None, screenSpaceReflection Off, volumetricClouds Off, SunshineOcclusion Off, VolumetricsType Hx, SkyLighting Off, postEffectSystem DX11, Caustics Off, AntiAliasing None, LightmapResolution 128, LightDistance 30, LightmapUpdateIntervalFrames 2, FarShadowMode Off, TextureQuality QuaterRes, ShadowLevel UltraLow, cascadeCount NoCascades_laptop, ScatterResolution Eighth, ScatterSamplingQuality Low, TerrainQuality SIMPLE, ReflexionMode Off, OceanQuality Flat, MaterialQuality High | main camera DeferredShading, HDR
+[Info   :ForestOverlay] Frame (30 s, 8788 frames): 3.41 ms/frame = waiting 0.01 (GPU / render thread / present) + start to Update 0.22 (0.13 without a physics step, 0.57 with, 20% of frames) + Update to LateUpdate 0.78 + to rendering 0.34 + cameras and OnGUI 2.08
+[Info   :ForestOverlay]   cameras: MainCamNew 0.93, Sunshine Cascade Camera 0 0.44, Camera_HUD 0.27, ActionIconCamera 0.23, AFSGrassDisplacementCameraTest 0.16 +0.05 after

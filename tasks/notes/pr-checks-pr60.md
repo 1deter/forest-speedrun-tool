@@ -237,3 +237,17 @@ Comparison: site 5 vanilla 80 trees / 490 CGR / slots 1198-1242 (round 5: 73-81)
 | PR | 2 | 5.6, 20.6, 21.6 | 42.50 (no module named above 21.6) |
 | PR | 3 | 5.6, 16.1, 38.2, 20.3 | 40.61 |
 The PR build does not bring the load-window tick under 10 ms: the largest collectibles tick is 53.7 / 21.6 / 38.2 ms against main's 51.7-67.3 (the 20 ms ticks after the guide's "Nature guide: 43 entries" line are the same on both). Some starts look 15-25 ms lower but load 1 is the same as main, and the spread of main alone is 52-67. So FindHost's full scan is not (the only) cause: next candidate `Ctx.Inventory.BuildCatalog()`, as the PR text says. Verdict T-0796: not met (collectibles under 10 ms NOT reached). Collectibles tab N/44 after a Continue / death reload: NOT CHECKED (turn budget). MeasureModules put back to false.
+
+## Round 7 (eeb7223c; forest-tester, 2026-12-17, EXPO off, v0.24.473 Dev)
+
+Set-up: Slot1 / Slot3 copied to `*.deter-backup-pr60r7`, BepInEx config folder copied to the scratchpad, SendRuns / SendRunAttempts false, CheckAtStartup / RefreshAutomatically false, MeasureModules true. Full Dev pair from pr60-check (eeb7223c). The cfg (rewritten by the earlier run-file-alone rounds) had no feature choice, so the first start showed the "Overlay features" box and the collectibles tab was off; I picked EVERYTHING (shot `pr60-r7-100pct-after-continue.png`, nature guide 35/43 and to-do 18/21 behind the box) and restarted, so the loads below have 100% on. Driver: scratch `r7load.py` (Continue Slot 1 from the title by `TitleScreen.OnSlotSelection 1`, `_nextSlowReport.Clear` every ~0.4 s for 40 s).
+
+### T-0839 A/B, PR side only (main's numbers = round 6, same machine, EXPO off: 51.7-67.3 ms)
+| PR eeb7223c load | `Slow tick: 'collectibles'` (ms, in order) | Perf (30 s) overlay-tick max | `Collectibles refresh:` lines |
+|---|---|---|---|
+| 1 | 5.6, 16.6, 19.8 | 19.90 | none |
+| 2 | 6.6, 24.0, 20.5 | 24.23 | none |
+| 3 | 5.7, 23.5, 19.3 | 25.93 | none |
+- Load-window max 19.9-25.9 ms against main's 54-67 and the previous PR build's 40-54: a clear drop, but not under 10 ms. The refresh line logs any refresh over 10 ms and never fired, so book + nature + passengers + catalogue (the timed part of the tick) were each under 10 ms in total; the 16-24 ms ticks (the first at scene loaded, the second after "Load 1 finished") are NOT in those four steps. Load 3: the "Nature guide: 43 entries" line is logged just before the 23.5 ms tick, so the guide's parse happens in that tick, but the refresh line did not log; I cannot name the step without code reading (UpdateSeen / DetectPickups / RebuildRows are 1-3 ms warm over the bridge: UpdateSeen 3 ms, DetectPickups 1 ms, Tick 1 ms). Verdict T-0839: the full scans are gone (big drop), under-10 ms NOT met; the remaining ~20 ms cold tick is outside the timed steps (or the log's `t4 - t0` gate misses it).
+- Main's side not re-run (round 6 numbers used; 3 more main loads would have cost the budget).
+- Collectibles tab, nature guide and to-do after a Continue: 35 / 43 and 18 / 21 (`pr60-r7-100pct-after-continue2.png`). After a Full load of savestate pr1test (scene reload, `Nature guide: 43 entries` re-parsed, collectibles tick 12.4 ms): the same 35 / 43, 18 / 21 (`pr60-r7-100pct-after-fullload.png`). Death reload: NOT CHECKED as such: with Deaths OnDeath = ReloadSave `LocalPlayer.Stats.KillPlayer` ran the game's own cave death (player moved, no reload log), so the Full load stands in for a world reload.
