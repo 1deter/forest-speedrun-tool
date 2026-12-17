@@ -171,3 +171,18 @@ Slot1 + config backed up and restored (Slot1 582010 bytes), uploads off, real in
 Notes (not faults): with Inputs off, its page shows a Show tick (mock says no tick inside a page; it is the only way on from the page). Mock HTML not diffed pixel by pixel.
 
 Faults: none. Clean-up: Slot1 and config restored, uploads off throughout, game closed, main-473 Dev pair (7f0d13a4) deployed.
+
+## PR 63 step 8 (bb78f18b), Dev build v0.24.473, 2026-12-17
+
+hud/ folder, cfg, categories.txt and Slot1 / Slot3 backed up and restored; uploads off; real input via sendinput, 1920x1080. The "Overlay features" question appeared on the first Settings open (answered EVERYTHING; restored with the config). Shots `tasks/notes/shots/pr61/p63s8-*`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Timer, Finish screen, Values (list) and a value (Speed) open with their rows under the title, no Show tick | PASS | p63s8-06-timer-page, -07-finish-page, -08-values-page, -09-value-speed-page |
+| List tick still switches an element (Inputs tick on: keys draw at the bottom, log `Inputs: on`) | PASS | p63s8-10-inputs-tick-on (before: p63s8-01-edithud, Inputs unticked) |
+| Inputs off on the list: its page opens with no Show tick, Size / Opacity / colour / ticks and KEYS, no "No keys yet" sentence | PASS | p63s8-02-inputs-page-off |
+| ADD KEY takes a press while off: J pressed, log `Inputs: key J added.`, `@Inputs.Keys` W,S,D,A,Space,LeftShift,LeftControl,J | PASS | p63s8-05-after-addkey-j |
+| DEFAULT KEYS while off: log `Inputs: default keys W,S,D,A,Space,LeftShift,LeftControl with the mouse.`, `@Inputs.Keys` back to the default seven | PASS | p63s8-03-default-keys |
+
+Note (not a fault): with Inputs off the page draws no key rows or on-screen keys (the keys only draw on screen when Inputs is on), so "lists the saved keys" is read as: the page shows no empty-list hint and ADD KEY / DEFAULT KEYS change the saved list. The page after ADD KEY shows the new key's picked row `J` at the left (p63s8-05).
+Faults: none. Clean-up: config, categories, hud/ and slots restored, uploads off, game closed, main-473 Dev pair (7f0d13a4) deployed.
