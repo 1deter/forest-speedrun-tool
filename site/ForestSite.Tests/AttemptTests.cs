@@ -2077,6 +2077,10 @@ public sealed class AttemptTests : IDisposable
             var view = Json(a.View(AId(2)));
             Assert.Equal("red", view!["verdict"]!.GetValue<string>());
             Assert.Contains(Why(view), w => w.StartsWith("The attempt did not start from Cave run's spot"));
+            // T-0872: the page draws the reason from its own field (why mixes in the receipt's lines)
+            Assert.StartsWith("The attempt did not start from Cave run's spot",
+                Assert.Single(view["offRule"]!.AsArray())!.GetValue<string>());
+            Assert.Empty(Json(a.View(AId(1)))!["offRule"]!.AsArray());
             Assert.Equal("green", Verdict(a.View(AId(1))));
             Assert.Equal("red", Verdict(a.View(AId(3))));
             Assert.Equal(1, Json(a.Official())!.AsArray().Single()!["count"]!.GetValue<int>());

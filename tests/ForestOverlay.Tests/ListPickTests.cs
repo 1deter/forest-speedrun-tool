@@ -47,6 +47,27 @@ namespace ForestOverlay.Tests
             Assert.Equal(2, p.Count);   // Marigold, Camcorder
         }
 
+        // PR 69 tester: the Item caps picker listed MODERN BOW FLASHLIGHT before MODERN BOW (the
+        // catalogue's order); a Tight list breaks a tie by the shorter name, then A-Z, as Values does.
+        [Fact]
+        public void ATightListPutsTheShorterNameFirstOnATie()
+        {
+            DropdownItem[] items = Opts("Modern bow flashlight", "Modern axe", "Modern bow");
+            ListPick p = new ListPick();
+            p.Tight = true;
+            p.SetItems(items);
+            p.Open(-1);
+            Type(p, "mod");
+            Assert.Equal(3, p.Count);
+            Assert.Equal(1, p.ItemAt(0));   // Modern axe
+            Assert.Equal(2, p.ItemAt(1));   // Modern bow
+            Assert.Equal(0, p.ItemAt(2));   // Modern bow flashlight
+
+            ListPick loose = Open(items, -1);   // other lists keep their own order on a tie
+            Type(loose, "mod");
+            Assert.Equal(0, loose.ItemAt(0));
+        }
+
         [Fact]
         public void ThePickIsNotOffered()
         {
