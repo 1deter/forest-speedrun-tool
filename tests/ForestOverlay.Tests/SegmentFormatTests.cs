@@ -382,6 +382,10 @@ namespace ForestOverlay.Tests
             SpotStart.MarkCopy(c, src, true);
             Assert.Equal("Any%", c.RunCategory);
             Assert.Equal("", c.CopyOfRun);
+            // a website spot (not counted as a full run by Duplicate) keeps it too
+            Segment w = new Segment { NewGameDifficulty = "Normal", NewGameSpawn = "planecrashPos14" };
+            SpotStart.MarkCopy(w, src, false);
+            Assert.Equal("Any%", w.RunCategory);
         }
 
         [Fact]

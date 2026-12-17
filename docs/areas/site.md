@@ -63,7 +63,8 @@ page goes into its `PAGES` list.
   start / check / end triggers (`Data/Segments.cs`, `TriggerParser`),
   `split = <name>` after a check / end line (v0.24.146), restore,
   startstate hash, `run = <category>`, `newgame = <difficulty> <plane
-  spawn>` (a new-game run spot, T-0595), notes.
+  spawn>` (a new-game run spot, T-0595), `copyof = <category>` (a practice
+  copy of a full run: never offered On the site, T-0762), notes.
 - **`.run` (an attempt)** - `Data/AttemptFormat` (pure, tested): `anchor`,
   `recorded`, `duration`, `route`, `splits|t1|t2...` (checkpoint times,
   cumulative, ms; the end is `duration`), `runner|<id>|<name>`,

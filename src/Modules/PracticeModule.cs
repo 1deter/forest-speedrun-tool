@@ -2202,9 +2202,10 @@ namespace ForestOverlay.Modules
             s.Name = src.Name + " (copy)";
             s.Category = SegmentLibrary.IsCommunity(src) ? SegmentFormat.DefaultGroup : src.Category;
             s.Notes = src.Notes;
-            // A full run's copy restarts the way its source did and is never On the site
-            // (T-0762 stage 3). From a game save it is a practice spot over a copy of the
-            // save (no category, so no run start) marked `copyof`; a new-game start has no
+            // A full run's copy restarts and is never On the site (T-0762 stage 3). From a
+            // game save it is a practice spot over a copy of the save, restored by the
+            // practice restore rather than the game's own load (no category, so no run
+            // start), marked `copyof`; a new-game start has no
             // way to restart without its category (a plain spot only teleports), so that
             // copy keeps the category and stays a full run, which the Edit frame never
             // offers On the site either.
