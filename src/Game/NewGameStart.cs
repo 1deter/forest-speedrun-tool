@@ -76,6 +76,16 @@ namespace ForestOverlay.Game
         /// time).
         public static float ForwardStep = 0.1667f;
 
+        /// T-0790's lever (bridge-tunable, off): hold the opening at timeScale 1
+        /// after the skip until the streamed scenes in HoldScenes are loaded
+        /// (at most HoldMax s of real time), then fast-forward. Vanilla's player
+        /// waits at the pre-plane place while they load; at x10 the tool's is
+        /// at the site before them (T-0533 round 5) - the suspect for fewer
+        /// spawned trees and cannibals at control. Off = the start as shipped.
+        public static bool ForwardAfterScenes;
+        public static float HoldMax = 8f;
+        public static readonly string[] HoldScenes = { "MainSceneGreebles", "MainSceneWorldStorySpots" };
+
         /// Seconds the title screen is left to settle after the hop from in game.
         public static float TitleSettle = 0.5f;
 
@@ -83,7 +93,7 @@ namespace ForestOverlay.Game
         private const BindingFlags Stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-        private enum Phase { Idle, ToTitle, Title, Loading, Plane, Forward }
+        private enum Phase { Idle, ToTitle, Title, Loading, Plane, Held, Forward }
 
         private readonly ManualLogSource _log;
         private readonly string _harmonyId;
@@ -115,6 +125,7 @@ namespace ForestOverlay.Game
         private float _keptMaxDelta = -1f;   // Time.maximumDeltaTime before the fast-forward; < 0 = not changed
         private float _forwardCap;           // what the fast-forward holds it at (as Unity read it back)
         private int _forwardFrames;
+        private float _held = -1f;           // real seconds the lever held the opening at x1; < 0 = no hold
         private string _slotNote = "";
 
         // Read by the patches (static: Harmony calls static methods).
@@ -232,7 +243,7 @@ namespace ForestOverlay.Game
             // under the cover, a scene load): control never comes. Before
             // T-0623 the start then held the fast-forward, the cover and
             // the mute at the title until the timeout (bridge 2026-12-12).
-            if ((_phase == Phase.Plane || _phase == Phase.Forward) && PlayerRef.AtTitleScreen)
+            if ((_phase == Phase.Plane || _phase == Phase.Held || _phase == Phase.Forward) && PlayerRef.AtTitleScreen)
             {
                 Finish("the game went back to the title before control");
                 return;
@@ -264,14 +275,18 @@ namespace ForestOverlay.Game
                     {
                         _injectSkip = false;
                         _skipAt = now;
-                        CutsceneAudio.Begin();
-                        Time.timeScale = FastForward;
-                        CapFrames();
-                        _forwardFrames = 0;
-                        Enter(Phase.Forward);
+                        _held = -1f;
+                        if (ForwardAfterScenes) { Enter(Phase.Held); return; }
+                        StartForward();
                         return;
                     }
                     if (_skipFrames > 600) Finish("the plane's skip was not taken");
+                    return;
+                case Phase.Held:
+                    if (AtControl()) { _held = now - _phaseSince; Control(now); return; }
+                    if (!HoldScenesLoaded() && now - _phaseSince < HoldMax) return;
+                    _held = now - _phaseSince;
+                    StartForward();
                     return;
                 case Phase.Forward:
                     _forwardFrames++;
@@ -280,6 +295,25 @@ namespace ForestOverlay.Game
                     if (AtControl()) Control(now);
                     return;
             }
+        }
+
+        private void StartForward()
+        {
+            CutsceneAudio.Begin();
+            Time.timeScale = FastForward;
+            CapFrames();
+            _forwardFrames = 0;
+            Enter(Phase.Forward);
+        }
+
+        private static bool HoldScenesLoaded()
+        {
+            for (int i = 0; i < HoldScenes.Length; i++)
+            {
+                try { if (!UnityEngine.SceneManagement.SceneManager.GetSceneByName(HoldScenes[i]).isLoaded) return false; }
+                catch (Exception) { return true; }   // cannot tell: do not hold
+            }
+            return true;
         }
 
         // The fast-forward's frame cap: a frame moves the game at most
@@ -335,8 +369,9 @@ namespace ForestOverlay.Game
             _slotNote = SlotToNone();
             float day = TimeOfDay();
             _log.LogInfo("New game start: " + _preset.NewGameDifficulty + ", site " + _preset.NewGameSpawn + " " + _pickNote +
-                         ", control after " + (now - _since).ToString("0.0") + " s (fast-forward " + (now - _skipAt).ToString("0.0") +
-                         " s real time, " + _forwardFrames + " frames); clock " + clock.ToString("0.00") + " s, time of day " +
+                         ", control after " + (now - _since).ToString("0.0") + " s (fast-forward " + (now - _skipAt - Mathf.Max(0f, _held)).ToString("0.0") +
+                         " s real time, " + _forwardFrames + " frames" +
+                         (_held >= 0f ? ", held at x1 " + _held.ToString("0.0") + " s for the streamed scenes" : "") + "); clock " + clock.ToString("0.00") + " s, time of day " +
                          (day >= 0f ? day.ToString("0.00") : "?") +
                          "; Health " + health.ToString("0.#") + ", Energy " + energy.ToString("0.#") +
                          ", at " + at.x.ToString("0.0") + ", " + at.y.ToString("0.0") + ", " + at.z.ToString("0.0") +
