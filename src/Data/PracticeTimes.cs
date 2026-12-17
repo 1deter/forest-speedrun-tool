@@ -345,6 +345,11 @@ namespace ForestOverlay.Data
         /// The pane's foot line shows the run's answer ("finished 00:10.918 NEW BEST") and the "-> spot" breadcrumb.
         public static readonly bool ShowRunAnswer = false;
 
+        /// The ONLINE picked pane (T-0935): the mock's is the name with BY, the rule and two plain tables. Off: the DOWNLOADED
+        /// tag line, the SPLITS / TOP TIMES bands over the tables, and the DUPLICATE / REMOVE actions of a downloaded copy
+        /// (REMOVE stays reachable from nowhere else: the held review is T-0914; the code and the copies stay).
+        public static readonly bool ShowOnlineExtras = false;
+
         /// The LOCAL / ONLINE words: the mock's .sub 22 px is the kit's size 16, the same as Views' page row (T-0929).
         public const int PageWordSize = 16;
 

@@ -118,6 +118,7 @@ namespace ForestOverlay.Modules
             PageH = MenuFrame.Units(34f), TablesDown = MenuFrame.Units(133f), ThH = MenuFrame.Units(25f), TdH = MenuFrame.Units(40f),
             ColGap = MenuFrame.Units(34f), ActGap = MenuFrame.Units(34f), PageGap = MenuFrame.Units(26f), HintH = MenuFrame.Units(38f),
             BandLineH = MenuRows.DenseGap + MenuRows.BandH, DotSide = MenuFrame.Units(11f), BarOut = MenuFrame.Units(18f);
+        private static readonly float OnlineTablesDown = MenuFrame.Units(90f);   // ONLINE's tables (no pages row)
         private const float TableRowH = 24f;   // the ONLINE tables' row (their own look, not the TIMES page's)
         private const int NameSize = 25, ActSize = 18, PageSize = 16, ThSize = 10, TdSize = 14, HintSize = 13;
         private static readonly GUIContent[] ViewWords = { new GUIContent("TIMES"), new GUIContent("EDIT") };

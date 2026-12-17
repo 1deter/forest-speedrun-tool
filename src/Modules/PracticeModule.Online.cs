@@ -256,22 +256,25 @@ namespace ForestOverlay.Modules
 
             // the head: the name and BY, the actions at the right
             float rw = 0f, dw = 0f, cw = 0f;
-            if (copy != null)
+            if (copy != null && PracticeMock.ShowOnlineExtras)
             {
                 rw = MenuRows.ActionWidth(RemoveAct, k.Value);
                 dw = MenuRows.ActionWidth(DuplicateAct, k.Value);
             }
-            else if (!Ctx.Network.Refresh.Value) cw = MenuRows.ActionWidth(CheckNowAct, k.Value);
-            float nameW = MenuRows.Width(_onName, 17, false);
+            else if (copy == null && !Ctx.Network.Refresh.Value) cw = MenuRows.ActionWidth(CheckNowAct, k.Value);
+            // the name at the LOCAL pane's size (the mock's 34 px) with BY after it, the rule under (T-0935)
+            float nameW = MenuRows.Width(_onName, NameSize, false);
             float room = w - rw - dw - cw - 40f;
-            MenuRows.Text(new Rect(x, y, Mathf.Min(nameW + 6f, room), k.H), _onName, MenuRows.FitSize(_onName, 17, Mathf.Min(nameW + 6f, room)), TextAnchor.MiddleLeft, MenuRows.White, false);
+            MenuRows.Text(new Rect(x, y, Mathf.Min(nameW + 6f, room), NameRowH), _onName, MenuRows.FitSize(_onName, NameSize, Mathf.Min(nameW + 6f, room)), TextAnchor.MiddleLeft, MenuRows.White, false);
             float tx = x + Mathf.Min(nameW + 6f, room) + 10f;
             if (_onBy.text.Length > 0 && tx < x + room)
-                MenuRows.Text(new Rect(tx, y, x + room - tx, k.H), _onBy, MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
+                MenuRows.Text(new Rect(tx, y, x + room - tx, NameRowH), _onBy, MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
+            float ruleY = y + RuleDown;
+            MenuRows.Fill(new Rect(x, ruleY, w, MenuRows.Px), MenuRows.Line);
             if (rw > 0f)
             {
-                if (MenuRows.Action(new Rect(x + w - rw - MenuRows.Inset, y, rw, k.H), RemoveAct, k.Value, !_community.WebBusy, TextAnchor.MiddleRight)) AskRemoveCopy(e);
-                if (MenuRows.Action(new Rect(x + w - rw - dw - 18f - MenuRows.Inset, y, dw, k.H), DuplicateAct, k.Value, copy != null && ReferenceEquals(_selected, copy), TextAnchor.MiddleRight))
+                if (MenuRows.Action(new Rect(x + w - rw - MenuRows.Inset, y, rw, NameRowH), RemoveAct, k.Value, !_community.WebBusy, TextAnchor.MiddleRight)) AskRemoveCopy(e);
+                if (MenuRows.Action(new Rect(x + w - rw - dw - 18f - MenuRows.Inset, y, dw, NameRowH), DuplicateAct, k.Value, copy != null && ReferenceEquals(_selected, copy), TextAnchor.MiddleRight))
                 {
                     Duplicate();
                     _page = SpotPage.Local;
@@ -279,12 +282,12 @@ namespace ForestOverlay.Modules
                     RebuildVisible();
                 }
             }
-            else if (cw > 0f && MenuRows.Action(new Rect(x + w - cw - MenuRows.Inset, y, cw, k.H), CheckNowAct, k.Value, d.State != CommunityModule.DetailState.Asking && !_community.WebBusy, TextAnchor.MiddleRight))
+            else if (cw > 0f && MenuRows.Action(new Rect(x + w - cw - MenuRows.Inset, y, cw, NameRowH), CheckNowAct, k.Value, d.State != CommunityModule.DetailState.Asking && !_community.WebBusy, TextAnchor.MiddleRight))
                 _community.CheckDetailNow(e.Spot.Id);
-            y += k.H + 6f;
+            y += OnlineTablesDown;   // the mock's tables start 90 px under the pane's top
 
             // what is being said: the answer to the last click, the downloaded mark, the times' state
-            if (copy != null) { MenuRows.Text(new Rect(x, y, w, 18f), DownloadedTag, MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true); y += 20f; }
+            if (copy != null && PracticeMock.ShowOnlineExtras) { MenuRows.Text(new Rect(x, y, w, 18f), DownloadedTag, MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true); y += 20f; }
             if (e.Message.text.Length > 0) y += UiText.Draw(x, y, w, e.Message) + 4f;
             if (d.State == CommunityModule.DetailState.NotAsked)
             {
@@ -307,7 +310,7 @@ namespace ForestOverlay.Modules
             // two equal frames: the splits, the top times
             Rect left = new Rect(fx, y, fw, right.yMax - y), rt = new Rect(ex, y, fw, right.yMax - y);
             DrawOnlineTable(left, OnSplitsHead, OnHeadBest, null, _onSplits, _onSplitCount, ref _onSplitFirst, OnSplitBarId, false);
-            MenuRows.Fill(new Rect(ex - 7f, y, 1f, right.yMax - y), MenuRows.Line);
+            MenuRows.Fill(new Rect(ex - FrameGap * 0.5f, ruleY + MenuRows.Px, MenuRows.Px, Mathf.Max(0f, right.yMax - ruleY - MenuRows.Px)), MenuRows.Line);
             DrawOnlineTable(rt, OnTopHead, OnHeadTime, OnHeadRank, _onTop, _onTopCount, ref _onTopFirst, OnTopBarId, true);
         }
         private static readonly GUIContent NotAskedNote = new GUIContent("Press CHECK NOW to ask the website for this spot's times (the automatic refresh is off in Settings > Network).");
@@ -319,8 +322,11 @@ namespace ForestOverlay.Modules
         private void DrawOnlineTable(Rect area, GUIContent band, GUIContent timeHead, GUIContent rankHead, List<OnLine> lines, int count, ref int first, int barId, bool rank)
         {
             float x = area.x, w = area.width, y = area.y;
-            MenuRows.PaintBand(new Rect(x, y, w, MenuRows.BandH), band, -1, false);
-            y += MenuRows.BandH;
+            if (PracticeMock.ShowOnlineExtras)
+            {
+                MenuRows.PaintBand(new Rect(x, y, w, MenuRows.BandH), band, -1, false);
+                y += MenuRows.BandH;
+            }
             const float ColW = 76f;
             float tx = x + w - MenuRows.BandPad - ColW;
             MenuRows.Text(new Rect(tx, y, ColW, TableRowH), timeHead, MenuRows.CapSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
