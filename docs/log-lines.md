@@ -1968,6 +1968,7 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<_timer.Segment.Id>': not held after the restart (<why>) - the first-input reader is not available.`
 - info `Run '<_timer.Segment.Id>': auto-restart<..>.`
 - info `Run '<cur.AnchorLabel>': unfinished after <..> (<why>, <u.Splits.Length> split(s) reached) - kept for PB chance and playtime.`
+- info `Run '<..>': Timing turned off - <..>, the spot is plain.`
 - info `Run '<..>': abort key with no run going - nothing aborted; a new game starts the next run.`
 - info `Run '<..>': aborted - <cause>.`
 - info `Run '<..>': aborted by the runner - an official run's clock is not armed again; a new game starts the next run.`
@@ -1988,7 +1989,6 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<gone.Id>': <..> - the spot was deleted.`
 - info `Run '<s.Id>': clock started at control (frame <Time.frameCount>).`
 - info `Run '<s.Id>': timed by run mode (practice mode is off).`
-- info `Run: Timing turned off during an attempt - dropped as an abort.`
 
 ## `Run audit`
 

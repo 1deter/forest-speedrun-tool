@@ -407,21 +407,35 @@ namespace ForestOverlay.Modules
 
         public Action<string> Aborted { get; set; }
 
+        /// Timing ticked off (T-0786): the spot becomes plain, as PlaceAtSpot makes it with Timing
+        /// off - a running attempt kept as unfinished, an armed one disarmed, never armed again - and
+        /// a running free timer stops, so nothing times with no HUD and no keys.
+        public override void FeatureTurnedOff(ForestOverlay.Data.Feature f)
+        {
+            if (f != ForestOverlay.Data.Feature.Timing) return;
+            if (Free.Running) Free.StartStop();
+            if (Segment == null && Run.Recorder.State != RunRecorder.RunState.Running) return;
+            bool wasRunning = Run.Recorder.State == RunRecorder.RunState.Running;
+            float at = Run.Recorder.Elapsed;
+            Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': Timing turned off - " +
+                            (wasRunning ? "the attempt kept as unfinished" : "disarmed") + ", the spot is plain.");
+            _l.Dropping(DropKind.Abort);
+            RecordUnfinished("Timing turned off");
+            Run.Placed(false, ArmSource.None, _l.PracticeOn);
+            Segment = null;
+            Run.Abort();
+            HasDelta = false;
+            MarkAborted(wasRunning, at);
+            _l.Dropped(DropKind.PlainSpot);
+            Status = "Timing is off";
+        }
+
         /// The runner's abort ([): kept as an unfinished attempt, the spot
         /// armed again - but never an official run whose clock has run
         /// (RunTimer.AbortByRunner / CanArm, RunTiming.RearmAfterAbort,
         /// T-0536): its clock only starts by the category's rule, so the
         /// timed run is over, however often the key is pressed, and the
         /// next starts with a new game.
-        /// Timing ticked off during an attempt (T-0786): the attempt is dropped as an abort, so
-        /// nothing runs on with no HUD and no keys.
-        public override void FeatureTurnedOff(ForestOverlay.Data.Feature f)
-        {
-            if (f != ForestOverlay.Data.Feature.Timing || Run.Recorder.State != RunRecorder.RunState.Running) return;
-            Ctx.Log.LogInfo("Run: Timing turned off during an attempt - dropped as an abort.");
-            AbortRun();
-        }
-
         public void AbortRun()
         {
             bool wasRunning = Run.Recorder.State == RunRecorder.RunState.Running;

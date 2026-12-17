@@ -217,8 +217,7 @@ namespace ForestOverlay.Core
 
         private int _tabsFeatures = -1;
 
-        /// An overlay feature shows (T-0786): always in the run file and for spots; else its tick.
-        /// A tick went off: each live module stops what of that feature it has running.
+        /// A tick went off: each live module stops what of that feature it has running (T-0786).
         private void FeatureTurnedOff(ForestOverlay.Data.Feature f)
         {
             if (!PracticePack.Loaded) return;
@@ -231,6 +230,7 @@ namespace ForestOverlay.Core
             }
         }
 
+        /// An overlay feature shows (T-0786): always in the run file and for spots; else its tick.
         public bool FeatureShown(ForestOverlay.Data.Feature f)
         {
             return OverlayFeatures.Shows(_ctx.Features, f);
