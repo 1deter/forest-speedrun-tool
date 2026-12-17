@@ -40,9 +40,16 @@ namespace ForestOverlay.Core
     public sealed class UpdateChecker
     {
         public const string Repo = "1deter/forest-speedrun-tool";
-        private const string LatestUrl = "https://api.github.com/repos/" + Repo + "/releases/latest";
-        // The newest release, pre-releases included (an array of one).
-        private const string NewestUrl = "https://api.github.com/repos/" + Repo + "/releases?per_page=1";
+
+        // Where every update request goes (Data/UpdateUrls, T-0864): null =
+        // GitHub. Only the Dev build can set it (cfg [Network]
+        // DevUpdateBaseUrl, for the T-0612 rig); the Release build has the
+        // constant null, so its addresses are exactly GitHub's as before.
+#if DEV
+        public string BaseOverride { get; set; }
+#else
+        private const string BaseOverride = null;
+#endif
 
         /// Follow the newest pre-release instead of the stable channel; read
         /// at each Check (Settings > Network).
@@ -87,7 +94,7 @@ namespace ForestOverlay.Core
             Message = "checking...";
 
             string json = null;
-            IEnumerator fetch = Fetch(Newest ? NewestUrl : LatestUrl, delegate(string body) { json = body; });
+            IEnumerator fetch = Fetch(Newest ? UpdateUrls.Newest(Repo, BaseOverride) : UpdateUrls.Latest(Repo, BaseOverride), delegate(string body) { json = body; });
             while (fetch.MoveNext()) yield return fetch.Current;
 
             if (json == null)
@@ -296,7 +303,7 @@ namespace ForestOverlay.Core
         /// null when it is in place, else why not.
         public IEnumerator FetchPracticeFile(string pluginDllPath, Action<string> done)
         {
-            string url = UpdateStaging.PracticeAssetUrl(Repo, _currentVersion);
+            string url = UpdateUrls.Asset(Repo, BaseOverride, _currentVersion, UpdateStaging.PracticeFile);
             byte[] data = null;
             Status before = State;
             string message = Message;
@@ -436,7 +443,7 @@ namespace ForestOverlay.Core
         {
             if (_sums != null && _sums.Count > 0 && _sumsVersion == version) { done(_sums); yield break; }
             byte[] body = null;
-            IEnumerator fetch = FetchBytes(ReleaseHashes.Url(Repo, version), delegate(byte[] b) { body = b; });
+            IEnumerator fetch = FetchBytes(UpdateUrls.Asset(Repo, BaseOverride, version, ReleaseHashes.File), delegate(byte[] b) { body = b; });
             while (fetch.MoveNext()) yield return fetch.Current;
             Dictionary<string, string> map = ReleaseHashes.Parse(body == null ? null : System.Text.Encoding.UTF8.GetString(body));
             _sumsVersion = version;

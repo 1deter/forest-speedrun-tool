@@ -64,6 +64,23 @@ namespace ForestOverlay.Modules
             base.Initialise(ctx);
 
             _checker = new UpdateChecker(ctx.Log, OverlayPlugin.PluginVersion);
+#if DEV
+            // The T-0612 rig's arm U (T-0864): every update request to a
+            // local server laid out like GitHub's (Data/UpdateUrls,
+            // tools/GcHammer/fake-release.py). Dev build only; empty = GitHub.
+            ConfigEntry<string> devBase = ctx.Config.Bind(NetworkSwitches.Section, "DevUpdateBaseUrl", "",
+                "Dev build only: send every update request (release, hash list, practice file) to this base " +
+                "instead of GitHub, laid out like GitHub's (<base>/releases/latest). Empty = GitHub. For the T-0612 rig.");
+            string devWhy;
+            string devUrl = UpdateUrls.Normalize(devBase.Value, out devWhy);
+            if (devWhy != null)
+                ctx.Log.LogWarning("Update check: Network.DevUpdateBaseUrl ignored (" + devWhy + ") - GitHub used.");
+            else if (devUrl != null)
+            {
+                _checker.BaseOverride = devUrl;
+                ctx.Log.LogInfo("Update check: Dev override - update requests go to " + devUrl + " (Network.DevUpdateBaseUrl).");
+            }
+#endif
 
             if (!ctx.Network.AtStartup.Value)
             {

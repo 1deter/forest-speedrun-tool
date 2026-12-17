@@ -62,7 +62,7 @@ namespace ForestOverlay.Data
         /// from the release's download address (no API call).
         public static string PracticeAssetUrl(string repo, string version)
         {
-            return "https://github.com/" + repo + "/releases/download/v" + version + "/" + PracticeFile;
+            return UpdateUrls.Asset(repo, null, version, PracticeFile);
         }
 
         /// The name the patcher installs.

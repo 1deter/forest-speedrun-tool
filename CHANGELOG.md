@@ -9,6 +9,15 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.476 - 2026-12-17
+
+- Changed: The finish screen widens with its columns, so split names keep their room; a very long name ends in "...".
+- Changed: Edit HUD > Inputs: the key legend no longer covers the picked element, and the action names are readable at the default size.
+- Changed: The item pickers (Values +, Item caps + Item) show runner names and list whole-word matches first.
+- Changed: Settings > General matches its design: no OPEN row and a plain greyed DELETE before you have a website account; KEYS lists its rows in the design's order.
+- Changed: A NOT VALID run's reasons read in sentence case, and between attempts the code box names the restart key and what it does (F7 STARTS A NEW RUN).
+- Fixed: The Runs tab's CHECK NOW row is no longer cut off by BACK.
+
 ## v0.24.475 - 2026-12-17
 
 - Fixed: Edit HUD's finish-screen sample now matches the real finish screen: the headline keeps at least 2 decimals, and the Load-removed time line shows when ticked.
