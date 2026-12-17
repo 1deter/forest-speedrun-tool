@@ -1,0 +1,175 @@
+# PR 60 in-game checks (forest-tester, 2026-12-17, Dev build of 6636cccc, v0.24.472)
+
+PC with the RAM EXPO profile OFF since 2026-12-16: every timing below is EXPO-off, not like for like with earlier runs.
+Save Slot1 backed up as Slot1.deter-backup-pr60 (582010 bytes). Uploads off for the session.
+Timestamps of log lines come from a 50 ms poller on LogOutput.log; the bridge's OnSlotSelection line to `Load 1 finished` is the Continue wall time (log lines are written in batches, so +-0.1 s).
+
+## T-0793 (SaveLoadWaitAtFullSpeed, Dev switch, Perf fix index 25)
+
+| run | `0.5 s wait` (activation steps) | Continue wall (OnSlotSelection -> Load finished) | full-speed line |
+|---|---|---|---|
+| off 1 | 5.02 s | not timed (poller not yet running) | none |
+| off 2 | 5.02 s | 12.26 s | none |
+| off 3 | 5.02 s | 12.30 s | none |
+| on 1 | 529 ms | 8.43 s | 1 per load |
+| on 2 | 519 ms | 8.24 s | 1 per load |
+| on 3 | 522 ms | 8.28 s | 1 per load |
+
+Death reload (`Stats.Fell`, [Deaths] OnDeath = ReloadSave), death line -> Activation line:
+off 8.08 s and 8.43 s (wait 5.02 s); on 6.26 s and 4.0 s (wait 565 / 556 ms; the 6.26 s one looks like log batching or a slower pre-activation, 4.0 s is the second death in a process). The "runs at full speed (timeScale 0.1 -> 1)" line appears exactly once per load with the switch on, so WaitPointFiveSeconds is NOT a per-call new object: the postfix fires.
+Saving on Continue: about 4.0 s (12.3 -> 8.3), the PR's 4.3 s estimate; the PR's 7.3 / 11.6 s totals are 1 s lower than here (different anchor).
+Left off at the end.
+
+## T-0797 (USE 4 PROCESSOR CORES)
+
+- Default off, note "Can raise the frame rate on processors with many cores." (shot t0797-1)
+- On: note "4 of 8 cores.", log `Performance: the game uses 4 of 8 cores (affinity 0x55, was 0xFFFF).`, process affinity 85 (shot t0797-2)
+- Off: log `the game uses all its cores again (affinity 0xFFFF)`, affinity 65535 (shot t0797-3)
+- On + relaunch: affinity 85 at startup, log line present; cfg `LimitCores = true`
+- Frame line standing on the surface at (428, 78, -4), settings window closed, 30 s windows: off 3.64 / 3.69 / 3.67 ms (272-275 fps); on 2.49 / 2.45 / 2.46 ms (402-408 fps; first window after the switch 2.80 ms / 357 fps incl. the open window). About +49% fps.
+- Turned OFF at the end (affinity 65535, cfg LimitCores = false; shot t0797-4).
+
+## T-0790 / T-0792 / T-0791 (P12a tool side, site 4 = planecrashPos14 Geese Lake; method)
+
+Run file alone (deploy.ps1 -NoPractice, Dev build, bridge in it), a local categories.txt entry `any-newgame-test` (`start = newgame`, the site has none published), cfg Network CheckAtStartup / RefreshAutomatically false so the list stayed; `newrun any-newgame-test Normal <marker>` after a fresh launch per start (the driver cannot set the static, so no parity-drive.py and no sampler: counts by `type <T>` at control + 30-60 s, active objects, as the sampler's cells; GreebleZone is the zone count (1811 every time), NOT the sampler's slot sum - greeble slots not measured). Round-5 vanilla means for comparison: site 4 TreeHealth 127, mutantAI 14.1, CullingGridRenderer ~406 pooled.
+
+| set-up (site 4) | TreeHealth | mutantAI | CullingGridRenderer | GreebleZone | control line |
+|---|---|---|---|---|---|
+| as shipped 1 | 113 | 14 | 398 | 1811 | control after 6.6 s, ff 2.9 s real |
+| as shipped 2 | 113 | 13 | 398 | 1811 | 6.3 s |
+| ForwardAfterScenes 1 | 113 | 12 | 399 | 1811 | control 9.2 s, held at x1 4.1 s (all in) |
+| ForwardAfterScenes 2 | 113 | 12 | 399 | 1811 | 9.2 s, held 4.1 s |
+| FastForward 1 (a) | 127 | 16 | 433 | 1811 | control after 18.9 s, ff 15.2 s real, 4578 frames |
+| FastForward 1 (b) | 127 | 13 | 433 | 1811 | 19.0 s |
+
+- The lever ForwardAfterScenes does NOT close the gap: the scenes were in (held 4.1 s each time) and TreeHealth stays 113. The order of scene load vs the move is not the cause.
+- FastForward 1 gives TreeHealth 127 = vanilla's 127 (and CullingGridRenderer 433), 2 of 2. The x10 fast-forward itself is the cause of the missing trees. mutantAI: shipped 14 / 13, held 12 / 12, x1 16 / 13 (vanilla mean 14.1; 2 a side, too few to judge T-0792; held looks lowest).
+- Cost: x1 control after ~19 s real time instead of ~6.5 s (EXPO off).
+
+### T-0791 (place at control, exact floats from `get player Transform.position.x`)
+| | site 4 x / z | site 6 (planecrashPos3) x / z | prevVelocity |
+|---|---|---|---|
+| vanilla (round 5) | 891.730 / 349.767 | 441.293-441.295 | site 6: 3.15 |
+| as shipped (x10) | 891.7375 / 349.7647 | 441.3259 / 643.1508 | 0.001 / 0.0009 |
+| FastForward 1 | 891.729 / 349.7675 | 441.295 / 643.144 | 0.0119 / 3.1379 |
+FastForward 1 reproduces vanilla's place (within 1 mm) and prevVelocity (3.14 vs 3.15 at site 6) at both sites: the offset is the x10 steps. Not tried: ForwardStep variants.
+
+### More set-ups (1 start each, site 4 unless noted)
+| set-up | TreeHealth | mutantAI | CullingGridRenderer | place x | control |
+|---|---|---|---|---|---|
+| FastForward 3 | 127 | 14 | 433 | 891.7284 | 9.5 s (ff 5.8 s real) |
+| FastForward 6 | 122 | 15 | 420 | 891.7361 | 7.3 s (ff 3.7 s real) |
+| site 5 (planecrashPos2) shipped | 65 | 14 | 412 | - | 6.5 s |
+| site 5 FastForward 1 | 79 | 12 | 489 | - | 18.9 s |
+FastForward 3 already matches vanilla's trees and place at about +3 s to control; 6 is part way. Site 5: x1 gives 79 trees against 65 shipped, same direction as site 4. Site 8 not run.
+
+## Round 2 (x3 fix, 1f0913bb; forest-tester, 2026-12-17, EXPO off, v0.24.472 Dev run file alone)
+
+Set-up: Slot1 and Slot3 backed up (Slot*.deter-backup-pr60r2, sizes 582010 / 436209, put back unchanged), cfg and categories.txt backed up and restored (one stray `ShowAttempts` true set back to false), uploads off (SendRuns / SendRunAttempts false), CheckAtStartup / RefreshAutomatically false for the session. Local category `any-newgame-test` (`start = newgame`) appended to categories.txt. `parity-drive.py P12a --side tool --site N --category any-newgame-test` (the sampler installed with `parity-side.py sampler install`), vanilla = round 5's `parity-r5/r5` samples (`--side vanilla` only; that folder also holds round 5's old tool samples). Control line of every start: `New game start: ... fast-forward x3`. Per-start fields extracted from the control+35 heavy (census TreeHealth, CullingGridRenderer, mutantAI, greebles.slots), player place and prevVelocity from control+5.
+
+### T-0790 / T-0791 / T-0792, x3, tool vs round 5 vanilla (means)
+
+| site | n T / V | TreeHealth T / V | CullingGridRenderer T / V | mutantAI T / V | greeble slots T / V | place x, z T / V | prevVelocity T / V |
+|---|---|---|---|---|---|---|---|
+| 4 | 10 / 10 | 127 (127-127) / 127 (127-127) | 433 / 433 | 13.3 / 14.4 | 636 (635-637) / 559 (643 in 6, 433 in 4) | 891.728, 349.768 / 891.729, 349.767 | 0.0124 / 0.0136 |
+| 5 | 3 / 2 | 73 (all 73) / 80 (79-81) | 460 / 490 | 13.0 / 14.0 | 498 (all) / 1220 (1198-1242) | 239.745, 851.192 / 239.744, 851.192 | 0.0166 / 0.0149 |
+| 6 | 3 / 2 | 86.3 (83-93) / 85.5 | 408.7 / 427 | 13.3 / 13.0 | 1249 / 1248.5 | 441.306, 643.148 / 441.294, 643.144 | 2.99 / 3.15 |
+| 8 | 3 / 2 | 113 (all) / 178 (174-182) | 262 / 416.5 | 13.3 / 12.0 | 412 (all) / 512 (all) | -245.984, 415.016 / -245.974, 414.992 | 1.20 / 2.42 |
+
+(An earlier x10 run of the same PR: site 4 113 trees, site 5 65.) Verdict: site 4 PASS (trees, culling renderers, place within 1 mm, prevVelocity, mutantAI all on vanilla; 10 of 10); site 6 PASS within noise; site 5 PARTLY (73 vs 80, up from 65 shipped, but x1 gave 79 and the greeble slots sit at 498 against 1220); site 8 FAIL (113 trees vs 178, culling 262 vs 416, slots 412 vs 512, prevVelocity 1.2 vs 2.4: the gap is as large as at any site). x3 is enough for site 4 and 6 only. At site 4 the greeble slot sum is 635-637 on the tool side every time; vanilla is bimodal (643 six times, 433 four times). parity-compare (cmp4.txt, P12a site 4 T 10 v V 10): 0 of the TreeHealth / CullingGridRenderer / mutantAI fields in the exact-diff list; `greebles.visible` V 27 / T 26 (n 10), `greebles.kind.Debris_TorchChunk_Large_High` V 36.2 / T 23 (p 0.0015), `LOD_PickUps` 24.8 / 28.7 (p 0.001); header.load_s V 3.43 / T 2.94.
+Time to control: the plugin's line, `control after 9.5-10.2 s (fast-forward 5.8-6.5 s real)` at sites 4 and 5 (x10 was about 6.5 s, +3 s); the sampler's since-plane clock read 6.3-6.6 s on the tool side.
+A start through the driver: about 70 s each (launch to close). The site 8 drive's first launch timed out once ("timed out after 240 s waiting for the P12a load", the game at the title: F7 did not start the run; the retry gave 3 of 3).
+
+### FastForward 4 and 5 (bridge `set static:ForestOverlay.Game.NewGameStart FastForward n`, `newrun any-newgame-test Normal planecrashPos14`, 1 start each, site 4)
+| rate | TreeHealth | CullingGridRenderer | place x | control |
+|---|---|---|---|---|
+| 4 | 127 | 433 | not read | not captured (log overwritten) |
+| 5 | 127 | 433 | 891.7324 | 7.8 s (ff 4.1 s real, 678 frames) |
+Shot r2-ff5-site4.png. At site 4 alone the trees would allow x5; site 8 stays untested at any rate here (x1 not run for site 8).
+
+### T-0793 P1 and P4, tool (SaveLoadWaitAtFullSpeed ON, run file alone, `--tool-start menu`, Slot 3, hold 60 s, n 3) against vanilla (`parity-side.py vanilla`, same slot, n 3)
+- Log: `Performance: the save load's 0.5 s wait runs at full speed (timeScale 0.1 -> 1)` seen; the switch went back to false (cfg checked) after.
+- P1: exact 23,936 / exact diff 77 / equivalent 1,016 / different 0 / undecided 0 / n too small 495 / unseen 42 / tool only 3 (cmpP1.txt). header.load_s V 8.54 / T 3.78 (p 0.09, n 3).
+- P4: exact 24,190 / exact diff 273 / equivalent 721 / different 0 / undecided 0 / n too small 415 / unseen 6 / tool only 242. The exact diffs are the families of round 3 / 4 (tree_cut_down 2/2 vs 2/0, camera lists, +1 counts: LOD_SmallBush 43 / 57, PickUp 93 / 94). load_s V 8.73 / T 3.03.
+- n 3 a side: a numeric field cannot reach p below 0.1 ("n too small" 495 / 415), so the pass is "no field different, none undecided at n 3"; the exact diffs are a short list to read, not a verdict. No vanilla P1 / P4 samples of rounds 3-4 survive on disk, so vanilla was sampled fresh.
+
+### Smoke
+`e2e.py --smoke` with the -NoPractice deploy failed twice at "savestates idle" (the status has no savestates line when the practice file is not loaded: a set-up fault, not the build). With deploy.ps1's full Dev pair: `e2e: PASS - 2/2 journeys passed` (report tests/e2e/reports/20261217-060600.smoke.md).
+
+### Clean-up
+cfg back to the original (ShowAttempts fixed), categories.txt back, sampler removed, full Dev pair left deployed (what deploy.ps1 restores to), game closed, slots verified identical to their backups then the backups removed, lock freed. The test starts left local run attempts in the plugin's run-reports; not uploaded (sends off).
+
+## Round 3 (frame rate, 80ef57d7; forest-tester, 2026-12-17, EXPO off, v0.24.472 Dev run file alone)
+
+Set-up as round 2 (Slot1 / Slot3 backed up as `*.deter-backup-pr60r3`, cfg + categories.txt backed up, SendRuns / SendRunAttempts false, CheckAtStartup / RefreshAutomatically false, local `any-newgame-test`). Driver: a scratch copy of `parity-drive.py` (`parity-drive-r3.py`, untracked) that sends bridge lines at the title (env `R3_SET`) and, for the frame cap, right after the load is seen (`R3_LATE`; the title screen resets `Application.targetFrameRate` to 60 every frame, a set at the title is lost: round 3 first try had the cap NOT applied, 293 fps, 175 / 176 trees, discarded as a cap test). Sampler fields as round 2 (trees / CGR / mutantAI / slots at control+35, place and fpc.prevVelocity at control+5). fps = frames from the planecrash event to the control event / real seconds. Site 8 = planecrashPos5. Vanilla (round 5 / round 2): trees 178 (174-182), CGR 416.5, mutantAI 12.0, slots 512, prevVelocity 2.42.
+
+| step / set-up (site 8) | n | TreeHealth | CGR | mutantAI | slots | place x, z | prevVelocity | fps plane->control | control (sampler tsl) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 FastForward 1, FFR 0 | 2 | 182, 176 | 415, 416 | 14, 12 | 512, 512 | -245.976, 415.000 / -245.971, 414.989 | 2.29, 2.40 | 297 (296 frames / game s) | 16.2 s, 16.1 s; plugin line 18.9 s (ff 15.2 s real) |
+| 2 FastForward 1, cap 83 (set after the load, ~13.5 of 14.5 s capped) | 2 | 176, 176 | 415, 416 | 13, 14 | 512, 512 | -245.984, 415.02 / 415.018 | 1.41, 1.15 | 98 (99 frames / game s) | 16.2 s |
+| 3 FFR 250 | 2 | 113, 113 | 262, 262 | 13, 14 | 412, 412 | -245.976, 414.994 / 414.990 | 2.35, 2.46 | 288 (250 frames / game s; 12.8 s real) | 16.2 s |
+| 3 FFR 120 | 2 | 113, 113 | 262, 262 | 16, 16 | 412, 412 | -245.984, 415.013 | 1.22, 1.22 | 236 (7.5 s real) | 16.2 s |
+| 3 FFR 60 | 2 | 113, 113 | 262, 262 | 13, 13 | 412, 412 | -245.991, 415.038 | 1.18, 1.18 | 197 (4.5 s real) | 16.2 s |
+| extra FFR 330 | 2 | 113, 113 | 262, 262 | 13, 14 | 412, 412 | -245.973, 414.99 | 2.38, 2.41 | 302 (330 frames / game s; 16.0 s real, longer than x1's 14.5 s) | 16.2 s |
+
+Reading (site 8): the frame theory is not supported. (a) Step 1: x1 with no capture gives 182 / 176 trees, CGR 415 / 416, slots 512, prevVelocity 2.3-2.4 = vanilla, at ~297 frames per game second. (b) Step 2: the same x1 with the frame rate held at ~83 for 13.5 of the 14.5 s (99 frames per game second) still gives 176 / 176 (not ~113). (c) Every captureFramerate run gives the x3 / x10 world (113 trees, CGR 262, slots 412) at any N from 60 to 330, including N 330 whose opening takes 16 s real (longer than the x1 run's 14.5 s) and 330 frames per game second (more than x1's 296). So neither frames per game second nor real seconds separate the 113-world from the 176-world at site 8: what separates them is x1 with nothing changed against any forward (x3, x10, any capture rate).
+
+Further site 8 starts, 2 each, same fields (FastForward x1.1 and x2 with ForwardFrameRate 0; fps = frames per real second, plane to control):
+
+| set-up (site 8) | TreeHealth | CGR | mutantAI | slots | prevVelocity | fps | real s plane->control |
+|---|---|---|---|---|---|---|---|
+| FastForward 1.1 | 113, 113 | 262 | 13, 13 | 412 | 2.33, 2.50 | 295 (278 frames / game s) | 13.8 |
+| FastForward 2 | 113, 113 | 262 | 13, 12 | 412 | 2.24, 2.05 | 255 (143 frames / game s) | 8.2 |
+
+Verdict on the frame theory: NOT supported at site 8. Plain x1 (no forward, 296 frames per game second) gives vanilla's world (trees 182 / 176, CGR 415 / 416, slots 512); x1 held at ~99 frames per game second by a frame cap (step 2) gives the same (176 / 176); but FastForward 1.1 already gives the 113-world, and every captureFramerate N from 60 to 330 does too, N 330 included (330 frames per game second and 16 s real, both more than x1's). So the missing trees (and CGR 262, slots 412) follow neither frames per game second nor real seconds to control; they follow "the opening is forwarded at all" (any time scale other than exactly 1, or any capture rate). No N matches vanilla's 178 at site 8: there is no lowest N. Steps 4 and 6 have no N to carry, so FFR 250 was run at sites 5 and 4 (2 each) to see what the capture lever does where x3 was close:
+
+| FFR 250 | TreeHealth | CGR | mutantAI | slots | place x, z | prevVelocity | vanilla / x3 (round 2) |
+|---|---|---|---|---|---|---|---|
+| site 5 (planecrashPos2) | 73, 73 | 434, 434 | 14, 14 | 1198, 1198 | 239.745, 851.193 | 0.014 | vanilla 80 / 490 / 1220 (1198-1242); x3 73 / 460 / 498 |
+| site 4 (planecrashPos14) | 127, 127 | 433, 433 | 13, 14 | 649, 649 | 891.727, 349.768 | 0.013 | vanilla 127 / 433 / 559 (643 or 433); x3 127 / 433 / 636 |
+
+At site 5 the capture lever fixes the greeble slots (1198 against x3's 498, vanilla 1198-1242) but not the trees (73 against 80) or CGR (434 against 490); site 4 stays on vanilla (trees, CGR, place). So a capture rate repairs one field at site 5 and nothing at site 8.
+
+Step 5 (vanilla at a 60 fps cap): NOT CHECKED. The game's own VSync option (registry VSync = 0 here) would follow the display, which reports 60 and 359 Hz adapters (the one in use looks like 359 Hz, so VSync on gives ~359 fps, not 60), a 60 Hz mode is a system setting (not allowed), and vanilla has no plugin to set `targetFrameRate`. Note: the title screen resets `Application.targetFrameRate` to 60 every frame (a set there is lost); in game it is -1 here.
+
+Not tested, what the data leave open: what a forward changes besides the rate (a time scale or capture rate other than the game's own, the muted sound / CutsceneAudio, the maximum delta cap that CapFrames sets for x > 1 but FFR does not set, so that one is not the common cause), or forwarding only part of the opening. A start at x1 costs 18.9 s to control against ~6.5 s at x10.
+
+Clean-up: sampler removed, cfg and categories.txt copied back from the backups (byte-identical; the run file alone had rewritten the cfg without the practice keys), slots 1 and 3 verified identical then the backups removed, the scratch driver `parity-drive-r3.py` removed from the check worktree (its diff, the extractor and the fps script are in tasks/notes/pr60-r3-tools/), uploads off throughout (SendRuns / SendRunAttempts false). No screenshots: every start was driven unattended through the sampler / driver and the numbers come from its files. The full Dev pair from pr61-check is deployed afterwards.
+
+## Round 4 (long frames, a6671a98; forest-tester, 2026-12-17, EXPO off, v0.24.472 Dev run file alone)
+
+Set-up as rounds 2-3 (Slot1 / Slot3 backed up as `*.deter-backup-pr60r4`, cfg + categories.txt backed up, SendRuns / SendRunAttempts false, CheckAtStartup / RefreshAutomatically false, local `any-newgame-test`, sampler installed). Driver: `parity-drive-r4.py`, the r3 diff on `parity-drive.py` (env `R3_SET` sends bridge lines at the title; `set static:ForestOverlay.Game.NewGameStart ...`). `ForwardStep` default 0. Fields from the control+35 heavy (trees, CGR, mutantAI, slots), place and prevVelocity from control+5 (prevVelocity at control+5 is noisy: 0.0-2.5 between starts of one set-up). Vanilla site 8: trees 178 (174-182), CGR 416.5, slots 512, prevVelocity 2.42. Vanilla site 5: 80 / 490 / 1198-1242. Site 4: 127 / 433 / 643 or 433.
+
+### Site 8 (planecrashPos5), 2 starts each
+| set-up | TreeHealth | CGR | mutantAI | slots | place x, z | prevVelocity | control (plugin line) |
+|---|---|---|---|---|---|---|---|
+| 1 x3, default step (0) | 176, 176 | 415, 414 | 14, 15 | 512, 512 | -245.982, 415.014 / -245.980, 415.009 | 0.53, 0.53 | 9.8 s (ff 6.2 s real, 1180 frames) |
+| 2 x1.1 | 179, 179 | 414, 412 | 14, 13 | 512, 512 | -245.972, 414.989 / -245.976, 414.998 | 2.40, 2.32 | 17.6 s (ff 13.9 s real) |
+| 3 x3, ForwardStep 0.1667 (old) | 113, 113 | 262, 262 | 12, 13 | 412, 412 | -245.983, 415.018 / -245.986, 415.022 | 1.07, 1.45 | 10.3 s (ff 6.7 s real) |
+| 4 x0.9 | 113, 113 | 262, 262 | 14, 13 | 412, 412 | -245.972, 414.989 (both) | 2.44, 2.41 | 20.5 s (ff 16.9 s real, 4917 frames) |
+| x4 | 174, 174 | 411, 411 | 15, 14 | 512, 512 | -245.989, 415.031 / -245.989, 415.032 | 0.94, 1.40 | 8.4 s (ff 4.7 s real, 824 frames) |
+| x5 | 172, 172 | 408, 408 | 14, 16 | 512, 512 | -245.981, 415.014 / -245.988, 415.029 | 1.72, 0.96 | 7.9 s (ff 4.3 s real, 645 frames) |
+| x10 | 156, 159 | 371, 382 | 14, 13 | 512, 512 | -245.983, 415.012 / -245.982, 415.005 | 0.74, 0.60 | 6.5 s (ff 2.9 s real, 252 frames) |
+
+Steps 1-3 as the suspect predicted: the default step gives vanilla's world at x3 and x1.1 (176-179 trees, CGR 412-415, slots 512), and the old step at the same x3 gives 113 again. Step 4: x0.9 gives 113. The step 4 stop condition ("any change of rate is the trigger") is not met: steps 1 and 2 show forwards that match; at x0.9 no cap is set but every frame moves the game 0.9 of its real length, so it falls under the long-frame reading too (the frame moves less than vanilla's min(real, 0.3333) in game time). (The first x1.1 try failed in the driver: "the test bridge did not take 'set ...'" right after launch; rerun gave the row above.)
+
+### Site 5 and site 4 at x3 (default), 2 starts each
+| site | TreeHealth | CGR | mutantAI | slots | place x, z | prevVelocity | control |
+|---|---|---|---|---|---|---|---|
+| 5 | 79, 79 | 488, 488 | 12, 14 | 498, 498 | 239.744, 851.191 | 0.015, 0.008 | 9.7 s (ff 6.1 s real) |
+| 4 | 127, 127 | 433, 433 | 14, 12 | 643, 643 | 891.729, 349.767 | 0.015, 0.015 | 9.6 s (ff 5.9 s real) |
+Site 5 trees 79 / CGR 488 are at vanilla's 80 / 490 (round 2: 73 / 460). The greeble slots stay at 498 against vanilla's 1198-1242 (as x1 in round 2), so that one is not a long-frame effect.
+
+### Fastest rate at site 8
+x3 176 (vanilla 174-182, CGR 415), x4 174 (edge of the range, CGR 411 against 416), x5 172 (just under, CGR 408), x10 156-159 (CGR 371-382; 113 at x10 before). The default step lifts every rate but trees keep falling with the rate: x3 is the fastest that sits clearly inside vanilla's range at site 8; x4 sits on its edge; x5 and x10 do not match. (Slots 512 at every rate.) x1.1 179, x1 matched in round 3.
+
+### Sampler, site 4 at x3, 10 starts (P12a, `--site 4`), against round 5 vanilla (parity-r5/r5/vanilla, 10 starts)
+Every one of 10: TreeHealth 127, CGR 433, greeble slots 643 (vanilla's 643 mode; vanilla has 433 in 4 of 10), mutantAI 12-15 (vanilla 14.1 mean; tool mean 13.4), place x 891.728-891.730, z 349.766-349.768 (vanilla 891.729 / 349.767: within 0.002 m), prevVelocity 0.008-0.016 (vanilla 0.014). Time to control 9.6 s (ff 5.9 s real, 1136-1162 frames), clock at control 16.34-16.54 s, time of day 303.42 (the sampler's control+35 time_of_day V 307.9 / T 308.0). parity-compare (tasks/notes/pr60-r4-tools/cmp4-site4-10v10.txt): TreeHealth, CullingGridRenderer, mutantAI, greebles.slots are in none of the exact-diff or different lists. exact_diff 58 (windGust 0 vs a value, camera flags, FocusLostAudio 2 / 1, NGUI statics), different 426 (clocks and counters: header.load_s V 3.43 / T 2.95, cost@control, atmosphere colours at the 4th digit, `WorkScheduler.CurrentTime` V 77.2 / T 57.2 at control+35, `RenderProxy.globalFrame`, `UIPanel.mUpdateFrame`, `AnimalSpawnController.lastUpdate` V 76 / T 56, `TreeWindSfxManager.sTreeInfoListPool.n` V 11 / T 24; none a world count). The greeble set that differed in round 2 (`Debris_TorchChunk_Large_High`, `LOD_PickUps`) is not in the lists any more.
+
+### After a save load (P12b with a slot load first; scratch driver diff in tasks/notes/pr60-r4-tools/parity-drive-r4b.diff)
+First step: Slot 3 loaded by the menu (held 20 s), then the reset to a new game at site 8: tool F7 hold (category `any-newgame-test`), vanilla Esc -> Exit to main menu -> New Game. (The driver stopped after each tool sample on its own "attempt 1 ended - reset" log check, which does not apply with no attempt before; the sample was written, so it was run once per sample.)
+| side (site 8, after Slot 3) | n | TreeHealth | CGR | mutantAI | slots | place x, z | prevVelocity | since plane |
+|---|---|---|---|---|---|---|---|---|
+| tool x3 | 2 | 176, 176 | 415, 415 | 13, 15 | 512, 512 | -245.986, 415.020 / -245.980, 415.009 | 0.27, 1.60 | 6.1 s, 6.1 s (control after 10.7 s, ff 6.0 s real) |
+| vanilla | 2 | 185, 180 | 417, 418 | 15, 13 | 512, 612 | -245.972, 414.989 / -245.976, 414.995 | 2.45, 2.34 | 15.4 s |
+After a save load vanilla keeps 180-185 trees (fresh-process range 174-182); the tool 176 / 176, so 4-9 trees (2-5 %) fewer, CGR 415 against 417-418. That is not the 113 collapse: the long-frame fix works after a load, with a small remaining gap that n 2 cannot size (vanilla's own spread at one site is 174-182). The cap after the load was not read live (assumed 9 per game-notes).

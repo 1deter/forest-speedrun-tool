@@ -509,6 +509,8 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent DeleteRowText = new GUIContent("DELETE MY RUNS FROM THE WEBSITE");
         private static readonly GUIContent DeleteText = new GUIContent("DELETE");
         private static readonly GUIContent UpdatesHead = new GUIContent("UPDATES");
+        private static readonly GUIContent PerfHead = new GUIContent("PERFORMANCE");
+        private static readonly GUIContent CoresText = new GUIContent("USE " + CoreMask.Cores + " PROCESSOR CORES");
         private static readonly GUIContent AtStartupText = new GUIContent("CHECK FOR UPDATES AT STARTUP");
         private static readonly GUIContent RefreshText = new GUIContent("REFRESH LISTS AUTOMATICALLY");
         private static readonly GUIContent TestVersionsText = new GUIContent("TEST VERSIONS");
@@ -579,6 +581,13 @@ namespace ForestOverlay.Modules
             {
                 net.TestVersions.Value = !net.TestVersions.Value;
                 Ctx.Log.LogInfo("Settings: test versions " + (net.TestVersions.Value ? "on" : "off") + ".");
+            }
+            if (_fixes != null)
+            {
+                y += 10f;
+                y = DrawHeading(0f, y, cw, PerfHead);
+                if (TickRow(ref y, cw, CoresText, _fixes.CoresOn)) _fixes.ToggleCores();   // logs itself
+                y = Note(y, cw, _fixes.CoresNote);   // off: what it is for; on: what it did
             }
             return y;
         }

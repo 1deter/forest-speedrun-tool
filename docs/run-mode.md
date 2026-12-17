@@ -213,8 +213,25 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   planecrashPos2). **The game's clocks at control are a vanilla start's**
   (T-0623, mechanism 2): while the fast-forward runs `Time.
   maximumDeltaTime` is `NewGameStart.ForwardStep` / `FastForward` (0.1667
-  / 10, the smallest Unity takes) and goes back to what it was at control
-  and on every way out, so one frame moves the game 0.167 s at most.
+  / 10 then, the smallest Unity takes at x10, so one frame moved the
+  game 0.167 s at most; since T-0790 round 4 the game's own cap, at most
+  Unity's default 0.3333, over 3: in a fresh process a long frame moves
+  the game as far as in vanilla, 0.333 s; after a save load vanilla's
+  moves it its full length and the start's 0.333 s at most) and goes back
+  to what it was at control and on every way out.
+  **The rate is x3 since T-0790** (tester, 2026-12-17, site 4): at x10 a
+  start had 113 spawned trees at control against vanilla's 127 and the
+  player up to 3.5 cm off vanilla's place; x1 matched vanilla, x3 too on
+  one start at site 4 (the sampler rerun owes the rest; x6 part way,
+  122), mechanism 3 in the start hash; site 8 stayed at 113 / 178 at x3
+  and at x1.1, so round 4 also changes the forward's frame cap (mechanism
+  4, the cap paragraph above). Holding x1 until the streamed scenes
+  loaded, then forwarding, changed nothing (113 trees at site 4). Control comes ~3 s later (about 9.5 s from the title, EXPO off).
+  Round 4 confirmed it (tester, 2026-12-17): with the game's cap, x3
+  gives vanilla's trees at sites 4, 5 and 8 (site 4: 10 of 10 starts,
+  place within 2 mm); the old 0.1667 step at x3 gives 113 at site 8
+  again; x4 sits on the edge of vanilla's range and x5 / x10 below it, so
+  x3 is the fastest rate that matches. After a save load: T-0832.
   Before it (mechanism 1) a long frame at x10 was up to 3.33 s of game
   time and control came 7.5-11 s of game clock and 0.9-1.1 degrees of day
   late. Measured (bridge 2026-12-12, 26 starts): clock 16.23-16.55 s and

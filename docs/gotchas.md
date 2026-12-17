@@ -1361,3 +1361,15 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     (v/255)^2.2. Build any texture whose colour matters with
     `new Texture2D(w, h, format, mipmaps, true)`; white-only icons (alpha
     masks tinted by `GUI.color`) are not affected.
+
+133. **A load measured on one game mode says nothing about another, and a
+    scaled wait is not its number.** (2026-12-17, T-0534.) The notes said
+    `LoadSave.Activation`'s `WaitPointFiveSeconds` "is not hit in single
+    player": measured on a Creative save, whose game mode has a prefab. A
+    Standard save takes it, with `Time.timeScale` at 0.1 - `WaitForSeconds`
+    counts scaled time, so the 0.5 s is 5.0 s of every Continue and death
+    reload, half the load. Measure a load on the mode runners play
+    (Standard, a normal save), read `Time.timeScale` during any
+    `WaitForSeconds` you time, and check a branch's condition live before
+    writing "not hit". game-notes.md *Loads and frame time for official
+    runs: the profile*.
