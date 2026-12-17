@@ -28,6 +28,16 @@ namespace ForestOverlay.Tests
             Assert.Equal(640f, TimerLayout.ResultWidth(640f, 0f, 0f, 30f, 1904f));
         }
 
+        // checker on T-0861: sizing a widened panel must not save the widened width
+        [Fact]
+        public void SizingAWidenedFinishScreenKeepsTheSavedWidth()
+        {
+            Assert.Equal(640f, TimerLayout.ResultWidthSaved(640f, 890f, 890f));    // grabbed at the columns' width: 640 stays
+            Assert.Equal(950f, TimerLayout.ResultWidthSaved(640f, 950f, 890f));    // dragged wider: kept
+            Assert.Equal(700f, TimerLayout.ResultWidthSaved(1000f, 700f, 640f));   // narrowed, two columns
+            Assert.Equal(890f, TimerLayout.ResultWidthSaved(1000f, 890f, 890f));   // narrowed to the columns from wider
+        }
+
         [Fact]
         public void SampleNumbersFollowTheDecimalsChoice()
         {

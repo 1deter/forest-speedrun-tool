@@ -150,6 +150,16 @@ namespace ForestOverlay.Data
             return w > maxW ? maxW : w;
         }
 
+        /// The width saved after a side of the finish screen was dragged to
+        /// `live`: as dragged, unless it is no wider than the ticked columns
+        /// need (`columnsMin`, the widened panel): then the saved width stays
+        /// (or narrows to `live`), so unticking columns brings it back (T-0861).
+        public static float ResultWidthSaved(float saved, float live, float columnsMin)
+        {
+            if (live > columnsMin) return live;
+            return live < saved ? live : saved;
+        }
+
         // --- the timer's row window ---------------------------------------
 
         /// How many rows show: all when they fit, else `setting` (at least 2:
