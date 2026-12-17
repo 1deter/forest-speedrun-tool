@@ -609,7 +609,8 @@ on the menu and to gate its starts. So the definition is ours:
 
 **`/attempt/<id>`** (`wwwroot/attempt.js`; the server adds the verdict to
 the link preview, `Pages.AttemptSummary`): the verdict in plain words
-(Checked / Partly checked / Problems found / In progress), the facts
+(Checked / Partly checked / Problems found / In progress; under it, in
+red, the category's rules the attempt broke, the view's `offRule`, T-0872), the facts
 (category, runner, spot, game mode, timer, real length, end, online,
 plugin), a **check a code** box (where a code from the video shows in
 the log, real time and timer), *What the site saw during the run* (the
