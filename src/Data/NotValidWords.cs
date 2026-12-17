@@ -101,6 +101,16 @@ namespace ForestOverlay.Data
             return flagged ? NotValid : "";
         }
 
+        /// The code box's second line between attempts (audit r3 I-0263): what
+        /// the next attempt takes, in capitals with the bound key ("F7 STARTS A
+        /// NEW RUN"; a run spot: "F7 RESTARTS THE RUN"); no key bound: none.
+        public static string NextRun(string keyName, bool newGame)
+        {
+            string words = newGame ? "STARTS A NEW RUN" : "RESTARTS THE RUN";
+            if (string.IsNullOrEmpty(keyName)) return "";
+            return keyName.ToUpperInvariant() + " " + words;
+        }
+
         /// What fixes a reason known before the run ("" when nothing does).
         public static string Fix(string flag)
         {

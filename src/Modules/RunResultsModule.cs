@@ -333,7 +333,7 @@ namespace ForestOverlay.Modules
             if (outcome != null)
                 for (int i = 0; i < outcome.Reasons.Count; i++)
                 {
-                    _resReasons.Add(new GUIContent(outcome.Reasons[i].ToUpperInvariant()));   // the mock's RUN OVER: in capitals
+                    _resReasons.Add(new GUIContent(outcome.Reasons[i]));   // as written, sentence case (timer mock nv; I-0262): a mod's name stays readable
                     _resReasonsWhen.Add(new GUIContent(i < outcome.ReasonsWhen.Count ? outcome.ReasonsWhen[i] : ""));
                 }
 
