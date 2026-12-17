@@ -246,6 +246,26 @@ namespace ForestOverlay.Data
             return true;
         }
 
+        /// Whether line `index` draws, given its saved tick (T-0806): a line with
+        /// no row in this build cannot be unticked, so its saved value is not
+        /// read - a Dev-only line is off in a Release build, a never-listed one
+        /// (the hold warning) is its default. The saved value is kept.
+        public static bool ShownWith(int index, bool saved, bool devBuild)
+        {
+            if (index < 0 || index >= All.Length) return saved;
+            string key = All[index].ConfigKey;
+            if (Has(NeverListedKeys, key)) return All[index].DefaultOn;
+            if (!devBuild && Has(DevOnlyKeys, key)) return false;
+            return saved;
+        }
+
+        private static bool Has(string[] keys, string key)
+        {
+            for (int k = 0; k < keys.Length; k++)
+                if (string.Equals(keys[k], key, StringComparison.Ordinal)) return true;
+            return false;
+        }
+
         /// The title line's [HUD] key. The title is a fixed element (author, 2026-12-16, T-0782
         /// keep or cut): it shows which file is loaded on video, and PRACTICE in yellow is the
         /// practice marker (rule 12) - no tick hides it; a stored ShowTitle = false is kept and

@@ -103,5 +103,20 @@ namespace ForestOverlay.Tests
             Assert.False(HudLines.Offered(-1, true));
             Assert.False(HudLines.Offered(HudLines.All.Length, true));
         }
+
+        // A line with no row reads no saved tick (T-0806): nothing left on the HUD a runner cannot untick.
+        [Fact]
+        public void ALineWithNoRowIgnoresItsSavedTick()
+        {
+            int update = HudLines.IndexOfKey("ShowUpdate");
+            Assert.False(HudLines.ShownWith(update, true, false));
+            Assert.True(HudLines.ShownWith(update, true, true));
+            int hold = HudLines.IndexOfKey("ShowLockWarning");
+            Assert.True(HudLines.ShownWith(hold, false, false));
+            Assert.True(HudLines.ShownWith(hold, false, true));
+            int speed = HudLines.IndexOfKey("ShowSpeed");
+            Assert.True(HudLines.ShownWith(speed, true, false));
+            Assert.False(HudLines.ShownWith(speed, false, false));
+        }
     }
 }
