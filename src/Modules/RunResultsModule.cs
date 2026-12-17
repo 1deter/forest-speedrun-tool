@@ -969,6 +969,7 @@ namespace ForestOverlay.Modules
         private void EndResultsResize()
         {
             int edges = _resResizing;
+            float columnsMin = ResPanelW(300f, 300f);   // with the live rows, as the drag's floor (before the resize ends)
             _resResizing = 0;
             ConfigFile c = Ctx.Config;
             bool saveEach = c.SaveOnConfigSet;
@@ -977,7 +978,7 @@ namespace ForestOverlay.Modules
             _resY.Value = Mathf.Round(HudUi.ToRefY(_resResizeY));
             // the width only when a side moved; at the columns' own width (the panel widened
             // to them, T-0861) the saved width stays, so unticking columns brings it back
-            if ((edges & 5) != 0) _resWidth.Value = TimerLayout.ResultWidthSaved(_resWidth.Value, _resLiveW, ResPanelW(300f, 300f));
+            if ((edges & 5) != 0) _resWidth.Value = TimerLayout.ResultWidthSaved(_resWidth.Value, _resLiveW, columnsMin);
             if ((edges & 10) != 0) _resRowsCfg.Value = _resLiveRows;
             c.SaveOnConfigSet = saveEach;
             c.Save();
