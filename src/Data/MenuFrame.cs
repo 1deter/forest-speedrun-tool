@@ -15,13 +15,18 @@ namespace ForestOverlay.Data
         public const float Height = 800f;
         /// The game's left edge: its Options rows and the pause list sit 72-76 units in.
         public const float Margin = 72f;
-        /// The title row's top (OVERLAY and EDIT HUD share it).
-        public const float TitleTop = 24f;
+        // The rows' heights are the T-0712 mocks' (1920x1080 stage, 1.35 px a unit), measured on the
+        // drawn glyphs against the PC tester's shots (T-0880): the title's capitals centred 41 units
+        // down, the tab row's 84, BACK's 757, the body to 970 px. Were 24 / 80.5 / 730 / 712 (the
+        // T-0622 mock rev 10), 8, 4 and 14 units higher than the mocks.
+        /// The title row's top (OVERLAY and EDIT HUD share it): an 18-unit line.
+        public const float TitleTop = 32.5f;
         /// The tab row is centred on this line, so a smaller tab size keeps the space above and below even.
-        public const float TabCentre = 80.5f;
+        public const float TabCentre = 84.5f;
         public const float ContentTop = 126f;
-        public const float ContentBottom = 712f;
-        public const float BackTop = 730f;
+        public const float ContentBottom = 718.5f;
+        /// BACK's 26-unit line (ESC's cap and the tab's footer share it).
+        public const float BackTop = 744f;
 
         /// Pixels per unit.
         public static float Scale(int screenH) { return screenH < 1 ? 1f : screenH / Height; }
@@ -38,6 +43,23 @@ namespace ForestOverlay.Data
         public const float NarrowBelow = 1100f;
 
         public static bool Narrow(float contentWidth) { return contentWidth < NarrowBelow; }
+    }
+
+    /// A slider row's track: at its place before the number, but never under the row's label -
+    /// a long label pushes the track's left edge right and the track gets shorter (T-0880: Views'
+    /// "Skip bigger than (m)" ran into its track).
+    public static class SliderFit
+    {
+        /// The track's left edge and width, for a track that ends at `trackRight` and is `width`
+        /// long when it fits, a label that ends at `labelRight`, `gap` between them, and a track
+        /// never shorter than `minWidth` (then it may meet the label: a too-narrow row).
+        public static float Left(float trackRight, float width, float labelRight, float gap, float minWidth, out float fitted)
+        {
+            float left = trackRight - width;
+            if (left < labelRight + gap) left = Math.Min(labelRight + gap, trackRight - minWidth);
+            fitted = trackRight - left;
+            return left;
+        }
     }
 
     /// The tab row's size steps: the game's own tab size when the row fits,

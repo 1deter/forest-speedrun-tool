@@ -352,7 +352,9 @@ namespace ForestOverlay.Core
             at = fraction;
             RowLine(x, y, w);
             Rect num = new Rect(x + w - Inset - NumW, y, NumW, k.H);
-            Rect track = new Rect(num.x - 14f - SliderW, y, SliderW, k.H);
+            float tw;
+            float tx = SliderFit.Left(num.x - 14f, SliderW, x + Width(label, k.Label, false), 16f, SliderW * 0.4f, out tw);   // never under the label (T-0880)
+            Rect track = new Rect(tx, y, tw, k.H);
             Text(new Rect(x, y, Mathf.Max(0f, track.x - x - 12f), k.H), label, k.Label, TextAnchor.MiddleLeft, off ? Faint : White, false);
             bool dragging = Dragging(id);
             float f = dragging ? _dragAt : fraction;

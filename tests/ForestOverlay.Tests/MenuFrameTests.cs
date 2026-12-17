@@ -6,6 +6,31 @@ namespace ForestOverlay.Tests
     // The fullscreen menu's pure parts (T-0622; docs/mocks/T-0622.html rev 10).
     public class MenuFrameTests
     {
+        // T-0880: the rows at the T-0712 mocks' heights (1080 stage, 1.35 px a unit: the glyphs'
+        // centres 41 / 84 / 757 units, the body to 970 px)
+        [Fact]
+        public void TheRowsSitAtTheMocksHeights()
+        {
+            Assert.Equal(41.5f, MenuFrame.TitleTop + 9f, 1);      // an 18-unit line, centred
+            Assert.Equal(84.5f, MenuFrame.TabCentre, 1);
+            Assert.Equal(757f, MenuFrame.BackTop + 13f, 1);       // a 26-unit line, centred
+            Assert.InRange(MenuFrame.ContentBottom, 970f / 1.35f - 0.5f, 970f / 1.35f + 0.5f);
+            Assert.True(MenuFrame.BackTop - MenuFrame.ContentBottom >= 24f);   // BACK clear of the body
+        }
+
+        // T-0880: a slider's track never runs under its label
+        [Fact]
+        public void ASliderTrackStopsShortOfItsLabel()
+        {
+            float w;
+            Assert.Equal(152f, SliderFit.Left(300f, 148f, 100f, 16f, 60f, out w), 1);   // fits: in place
+            Assert.Equal(148f, w, 1);
+            Assert.Equal(186f, SliderFit.Left(300f, 148f, 170f, 16f, 60f, out w), 1);   // long label: pushed right
+            Assert.Equal(114f, w, 1);
+            Assert.Equal(240f, SliderFit.Left(300f, 148f, 280f, 16f, 60f, out w), 1);   // no room: the minimum
+            Assert.Equal(60f, w, 1);
+        }
+
         [Fact]
         public void UnitsFollowTheScreenHeight()
         {
