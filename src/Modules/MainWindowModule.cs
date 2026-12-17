@@ -273,6 +273,9 @@ namespace ForestOverlay.Modules
 
         // Edit HUD's keys (T-0813, mock T-0712-edithud .keys): one row of caps and capitals along
         // the bottom left, the in-world modes' form (Core/KeyRow), not words in the panel.
+        // The grip item is not in the mock's row (DRAG, DRAG AN EDGE, RIGHT-CLICK, ALT; T-0932): off here until the
+        // mock gets it (held T-0916 / T-0919); the code stays.
+        private const bool ShowGripKey = false;
         private KeyRow _editKeys;
         private GUIStyle _editFrame;
         private Texture2D _editBg;
@@ -287,6 +290,7 @@ namespace ForestOverlay.Modules
                 _editKeys.Fixed(2, "DRAG THE GRIP", "MOVE THE COLUMN");
                 _editKeys.Fixed(3, "RIGHT-CLICK", "BACK TO THE COLUMN");
                 _editKeys.Fixed(4, "ALT", "NO SNAPPING");
+                _editKeys.Show(2, ShowGripKey);
             }
             return _editKeys;
         }
