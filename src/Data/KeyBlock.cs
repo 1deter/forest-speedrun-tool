@@ -252,6 +252,22 @@ namespace ForestOverlay.Data
             cy = y - lift;
         }
 
+        /// Where a key tile's label (and its action name under it) go: the tile's height below
+        /// `top` (the remove mark's part on the tile while Edit HUD's Inputs page is open, else
+        /// 0), the label in the upper 62 %, the name from 55 % for 40 % (T-0847: the mark never
+        /// sits over the words).
+        public static void LabelBands(float y, float h, float top, bool names,
+                                      out float labelY, out float labelH, out float nameY, out float nameH)
+        {
+            if (top < 0f) top = 0f;
+            if (top > h * 0.5f) top = h * 0.5f;
+            float room = h - top;
+            labelY = y + top;
+            labelH = names ? room * 0.62f : room;
+            nameY = y + top + room * 0.55f;
+            nameH = names ? room * 0.4f : 0f;
+        }
+
         /// The block's pixel size at `pitch` (the last gap is not drawn).
         public float PixelWidth(float pitch, float gap) { return Width * pitch - gap; }
         public float PixelHeight(float pitch, float gap) { return Height * pitch - gap; }

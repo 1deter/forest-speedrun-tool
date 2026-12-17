@@ -566,21 +566,22 @@ namespace ForestOverlay.Modules
                 int colour = Mathf.Clamp(_colourCfg.Value, 0, Colours.Length - 1);
                 bool onlyDown = _onlyPressed.Value && !editing;
                 GUI.color = new Color(before.r, before.g, before.b, before.a * opacity);
+                bool crossesShown = picked && !_dragging && _resizing == 0;
                 for (int i = 0; i < _cells.Count; i++)
                 {
                     Cell c = _cells[i];
                     if (onlyDown && !c.Down) continue;   // vanish: nothing on screen while not pressed
                     if (_replayCells && !editing && c.Unused) continue;   // a replay: only what the run pressed
-                    DrawKey(c, scale, colour);
+                    DrawKey(c, scale, colour, crossesShown);
                 }
                 GUI.color = before;
                 if (picked || _dragging || _resizing != 0) EditRows.DashedFrame(_blockRect);
-                if (picked && !_dragging && _resizing == 0) DrawCrosses(e.mousePosition);   // over the frame: the edge tiles' marks reach past it
+                if (crossesShown) DrawCrosses(e.mousePosition);   // over the frame: the edge tiles' marks reach past it
             }
             finally { GUI.matrix = outer; }
         }
 
-        private void DrawKey(Cell c, float scale, int colour)
+        private void DrawKey(Cell c, float scale, int colour, bool crosses)
         {
             Rect r = c.Rect;
             float bw = Mathf.Max(1f, Mathf.Round(1.5f * scale * Fx())) / Fx();
@@ -594,18 +595,22 @@ namespace ForestOverlay.Modules
                 Flat(new Rect(r.x + bw, r.y + bw, Mathf.Max(0f, r.width - 2f * bw), Mathf.Max(0f, r.height - 2f * bw)), IdleFill);
             }
             GUIStyle txt = c.Down ? _txtLit : _txt, nameTxt = c.Down ? _nameLit : _nameTxt;
-            txt.fontSize = c.FitSize;
-            if (c.Action != null)
+            // with the remove marks showing, the words sit below the mark's part on the tile (T-0847)
+            float top = crosses && !c.Spot.Mouse ? Mathf.Max(0f, CrossOf(c).yMax - r.y) : 0f;
+            bool names = c.Action != null;
+            float ly, lh, ny, nh;
+            KeyBlock.LabelBands(r.y, r.height, top, names, out ly, out lh, out ny, out nh);
+            txt.fontSize = top > 0f ? Mathf.Max(6, Mathf.Min(c.FitSize, Mathf.FloorToInt(lh * 0.8f))) : c.FitSize;
+            CrispText.LabelPlain(new Rect(r.x, ly, r.width, lh), c.Label, txt);
+            if (names)
             {
-                nameTxt.fontSize = c.NameFitSize;
-                CrispText.LabelPlain(new Rect(r.x, r.y, r.width, r.height * 0.62f), c.Label, txt);
-                CrispText.LabelPlain(new Rect(r.x, r.y + r.height * 0.55f, r.width, r.height * 0.4f), c.Action, nameTxt);
+                nameTxt.fontSize = top > 0f ? Mathf.Max(6, Mathf.Min(c.NameFitSize, Mathf.FloorToInt(nh * 0.85f))) : c.NameFitSize;
+                CrispText.LabelPlain(new Rect(r.x, ny, r.width, nh), c.Action, nameTxt);
             }
-            else CrispText.LabelPlain(r, c.Label, txt);
         }
 
         // --- the remove mark: an x on each key tile while the Inputs page is open (T-0841) ----------
-        private const float CrossMin = 10f, CrossLiftMax = 5f;   // the lift stays inside ExpandedBlock's 6 px
+        private const float CrossMin = 8f, CrossLiftMax = 5f;   // 8: small enough to leave a Size 50 tile its words (T-0847)   // the lift stays inside ExpandedBlock's 6 px
         private float _crossLift;   // the gap between tiles at this size, at most CrossLiftMax
         private static readonly GUIContent CrossText = new GUIContent("\u00d7");
         private static readonly Color CrossChip = new Color(0f, 0f, 0f, 0.75f);
