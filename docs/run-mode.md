@@ -247,6 +247,11 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   place within 2 mm); the old 0.1667 step at x3 gives 113 at site 8
   again; x4 sits on the edge of vanilla's range and x5 / x10 below it, so
   x3 is the fastest rate that matches. After a save load: T-0832.
+  Round 4 confirmed it (tester, 2026-12-17): with the game's cap, x3
+  gives vanilla's trees at sites 4, 5 and 8 (site 4: 10 of 10 starts,
+  place within 2 mm); the old 0.1667 step at x3 gives 113 at site 8
+  again; x4 sits on the edge of vanilla's range and x5 / x10 below it, so
+  x3 is the fastest rate that matches. After a save load: T-0832.
   **x1 until the plane is down since T-0831 / T-0832 (mechanism 5).**
   The camera's pass over the forest on the way in spawns greeble zones
   through a background thread that samples in real time: at site 5 x3
