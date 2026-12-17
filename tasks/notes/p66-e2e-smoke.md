@@ -1,0 +1,25 @@
+# e2e 2026-12-17 14:40 - PASS
+
+Plugin expected v0.24.474; game C:\Program Files (x86)\Steam\steamapps\common\The Forest.
+
+## launch - launch, version, no plugin errors, Slot 1 loaded: pass (15 s)
+- ok    plugin loading line in LogOutput.log
+- ok    plugin v0.24.474 (the csproj's)
+- ok    slot 1 loaded in 15 s
+- ok    no exception / error line since the launch
+- ok    savestates idle
+
+## restart - spot restart (F7) with a start state, in place: pass (8 s)
+- ok    start state captured
+- ok    spot listed
+- ok    Restart 'e2e-restart': restoring its start state in place.
+- ok    in-place restore lines logged
+- ok    player at the spawn within 1.5 m (0.00 m)
+
+## Hygiene
+- slot Slot1 backed up (582010 bytes)
+- uploads were False - off for the suite; god mode False, infinite energy False, window open False
+- uploads, god mode, infinite energy and the window put back
+- slot Slot1 unchanged (582010 bytes); backup removed
+- config values unchanged (the file was rewritten)
+- git status unchanged
