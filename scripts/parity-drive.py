@@ -527,9 +527,22 @@ class Game:
         self.log = log
         self.cfg = os.path.join(root, "BepInEx", "config")
         self.sdir = os.path.join(self.cfg, "ParitySampler")
-        self.si = _load("sendinput", "sendinput.py")
-        self.launcher = _load("launch_with_args", "launch-with-args.py")
+        self._si = None
+        self._launcher = None
         self.proc = None
+
+    # loaded on first use: sendinput needs Windows, the cfg helpers (and their tests on CI) do not
+    @property
+    def si(self):
+        if self._si is None:
+            self._si = _load("sendinput", "sendinput.py")
+        return self._si
+
+    @property
+    def launcher(self):
+        if self._launcher is None:
+            self._launcher = _load("launch_with_args", "launch-with-args.py")
+        return self._launcher
 
     # -- files
     def state(self):
