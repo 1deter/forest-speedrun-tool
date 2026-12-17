@@ -73,14 +73,12 @@ namespace ForestOverlay.Core
         /// A bare action word on a page (ADD KEY, REMOVE: the mock's white capitals, no box, T-0835):
         /// its width, and the word drawn ending at `right`, lit under the pointer; true on a click.
         public const int WordSize = 13;
-        public static float WordWidth(GUIContent text) { return MenuRows.Width(text, WordSize, true); }
+        /// The kit's one bare action (MenuRows.Action), dead under an open list.
+        public static float WordWidth(GUIContent text) { return MenuRows.ActionWidth(text, WordSize); }
         public static bool Word(float right, float y, GUIContent text, bool enabled)
         {
             float tw = WordWidth(text);
-            Rect r = new Rect(right - tw, y, tw, Row.H);
-            bool hot = enabled && !Dropdown.AnyOpen && MenuRows.Hot(r);
-            MenuRows.Text(r, text, WordSize, TextAnchor.MiddleRight, !enabled ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.White, true);
-            return enabled && !Dropdown.AnyOpen && MenuRows.Click(r);
+            return MenuRows.Action(new Rect(right - tw, y, tw, Row.H), text, WordSize, enabled && !Dropdown.AnyOpen, TextAnchor.MiddleRight);
         }
 
         /// A plain tick row: the words at the left, the tick at the right; returns the value
