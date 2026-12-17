@@ -1134,6 +1134,7 @@ namespace ForestOverlay.Modules
         {
             // the confirm box (one for every removal here): its ENTER first, the tab dead under it
             _confirm.Keys();
+            _confirm.TakeMouse(area.width, area.height, 0f);   // modal: the box's clicks before any control under it (T-0848)
             bool was = GUI.enabled;
             if (_confirm.Open) GUI.enabled = false;
             DrawTabBody(area);

@@ -201,6 +201,7 @@ namespace ForestOverlay.Modules
             // already open, the page stays where it was
 
             bool box = _deleteOpen || _askOpen;
+            if (_askOpen && !_deleteOpen) _ask.TakeMouse(w, h, BodyTop);   // modal: before any control under it (T-0848)
             bool was = GUI.enabled;
             if (box) GUI.enabled = false;
             DrawPageRow(w, map);
