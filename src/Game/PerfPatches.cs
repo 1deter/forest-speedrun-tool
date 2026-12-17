@@ -346,8 +346,8 @@ namespace ForestOverlay.Game
             // streamed scenes get 0.5 s of real time instead of 5 before the
             // hand-over, so the world there may differ.
             Add(config, "SaveLoadWaitAtFullSpeed", "Loads: run the half-second wait at normal speed",
-                "Every save load of a Standard game waits 0.5 s of game time at a tenth of normal speed - 5 s of real time with " +
-                "nothing loading. Run that wait at normal speed (the game sets normal speed itself right after it): the same game " +
+                "Every save load of a Standard game waits 0.5 s of game time at a tenth of normal speed - 5 s of real time in " +
+                "which the game itself does no load work (only the world's streamed detail keeps arriving). Run that wait at normal speed (the game sets normal speed itself right after it): the same game " +
                 "time and physics steps, ~4.3 s less per Continue, death reload and Full load. Not for runs until the parity check " +
                 "passes: the world's streamed detail has less real time to arrive before you get control. Single player only.",
                 delegate { return LoadWaitSpeed.Apply(_harmony, _log); }, delegate { LoadWaitSpeed.Remove(_harmony); }, false);
