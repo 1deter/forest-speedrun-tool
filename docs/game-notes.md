@@ -7386,6 +7386,13 @@ callers on the path: `LevelLoader.Load` (several), `LevelSerializer.Resume`,
 `ResourcesHelper.UnloadUnusedAssets`; plus Unity's own sweep on a
 single-mode scene load. Each sweep's managed liveness walk is ~0.4 s at
 this heap size, each forced GC 0.1-0.25 s at 450-620 MB.
+A Continue (PR 64 round 10, counted by a transpiler on every caller): 3
+direct `GC.Collect` (230-244 ms) and 1 sweep after the save-load
+operation starts, none through `ResourcesHelper`. Holding the 3 back to
+one at the activation's 0.5 s wait left Activation unchanged (6.55 vs
+6.58 s): that wait (5 s real at timeScale 0.1) absorbs the time. One of 4
+such loads kept 443 MB in play with no GC in 60 s (T-0794, dropped). A
+gain here needs the wait itself shortened first (T-0793).
 
 **Fewer cores do not change a load:** the in-game reload with the process
 held to 4 physical cores (affinity 0x55): 10.18 s, full affinity 9.99 /
@@ -7437,6 +7444,15 @@ measured (per-frame candidates by IL: `LODSwitcher.NearestCameraPositionForLOD`
 `AfsGrassDisplacementController.Update`, `creatureVis.Update`,
 `mutantVis.Update`, `DynamicShadowSettings.Update`, `CopyCam.Update`,
 `TheForest.UI.VirtualCursor.LateUpdate`, `Ceto.Projection3d.UpdateProjection`).
+Counted live (PR 64 round 10, 2026-12-17, a transpiler counter on every
+Assembly-CSharp caller): at the start area, the cannibal family spot and
+cave 6, **no game method reads `Camera.main` every frame** - 0.0 calls a
+frame; `mutantVis.Update` about 0.01 a frame next to active cannibals,
+the others 0. The readers return before the lookup, so live instance
+counts (9 mutantVis, 99 animalController) say nothing about calls. A
+once-a-frame cache gained 0-0.06 ms (noise), so the stack samples'
+`FindMainCamera` time comes from elsewhere (another assembly, the
+plugin or Unity itself: not traced; T-0798, dropped).
 Other threads (surface): the render thread 33% of a core, one managed
 thread 21% (34% in the cave; which one is not known - the game starts
 managed threads in `WorkScheduler.OnEnable`, `AdvancedTerrainGrass.GrassManager.Init`,

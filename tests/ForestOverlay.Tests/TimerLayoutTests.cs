@@ -128,6 +128,17 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheFinishHeadlineKeepsTwoDecimalsAtLeast()
+        {
+            // T-0859: the real headline and the Edit HUD sample agree
+            Assert.Equal(2, TimerLayout.HeadlineDecimals(0));
+            Assert.Equal(2, TimerLayout.HeadlineDecimals(1));
+            Assert.Equal(2, TimerLayout.HeadlineDecimals(2));
+            Assert.Equal(3, TimerLayout.HeadlineDecimals(3));
+            Assert.Equal("11:08.49", TimerLayout.SampleDecimals("11:08.497", TimerLayout.HeadlineDecimals(1)));
+        }
+
+        [Fact]
         public void WhatTheMockHasNoRowForIsCutButKept()
         {
             // T-0849 (author, 2026-12-17: match the mock, review the rest after 1.0)

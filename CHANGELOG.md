@@ -9,6 +9,10 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.475 - 2026-12-17
+
+- Fixed: Edit HUD's finish-screen sample now matches the real finish screen: the headline keeps at least 2 decimals, and the Load-removed time line shows when ticked.
+
 ## v0.24.474 - 2026-12-17
 
 - Changed: A new game runs at normal speed until the plane is down and half a second after, then x3, so the world spawns as in the game's own new game (site 5's ferns, bushes and cliffs, and the trees after a save load). Control comes about 2.5 s later. The new-game start hash changed (start mechanism 6): new-game attempts from v0.24.473 or earlier count as a different start.
