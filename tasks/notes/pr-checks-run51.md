@@ -22,3 +22,9 @@ Real input (SendInput) throughout; uploads were off (runs / attempts off).
 - Harness: two overlapping sendinput processes (Shift held in the background + a key) once wedged Unity's Input.GetKey (Left Shift stuck true, Tab / Esc dead while F2 still worked); bringing the shell to the front and back cleared it.
 - A cannibal reached the surface test spot (428, 78, -4) and (385, 76, 285) twice; god mode on.
 - The clock extra (amountOfLight across TimeOfDay 310): not done.
+
+# Run 51b (finish of the NOT CHECKED / PARTIAL items), forest-tester, 2026-12-17
+Build PR 56 head 905b73e9, Dev, deployed from worktree pr56-check; uploads off; Slot1 and cfg backed up. Shots in tasks/notes/shots/run51b/. EXPO off since 2026-12-16 (no timings compared).
+
+- 4 (gate, part): title screen shows no HUD pieces, only the game's own "FOREST OVERLAY V0.24.472" stamp (shot 01); loading screen shows nothing of the overlay (02). In the world: title + PRACTICE yellow (03). PASS.
+- 7 (box blocks clicks): existing cfg, box open over Settings; a real click (SendInput, 1920 frame) on the QA tab at (650,110) and later the Views tab at (604,110) did not switch (04, 06) while clicks on the Timing / Views ticks worked (05) and the tabs followed (Runs, Views appeared); after Enter the same click on (604,110) opened VIEWS (07). PASS.
