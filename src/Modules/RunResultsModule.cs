@@ -281,7 +281,11 @@ namespace ForestOverlay.Modules
                 string why = _resOutcome == null ? "A practice run has no page on the website."
                     : !_resOutcome.SendOn ? "Sending runs to the website is off (Settings)."
                     : "This run is not on the website yet.";
-                Ctx.Notice.Show(NoticeKind.NotDone, "RUN PAGE NOT OPENED", NoticeRules.Grey(why.Replace(" (Settings)", "")));
+                // sending off: the key opens Settings on GENERAL, the Runs row lit (T-0784)
+                if (_resOutcome != null && !_resOutcome.SendOn)
+                    Ctx.Notice.ShowAt(NoticeKind.NotDone, "RUN PAGE NOT OPENED", NoticeRules.Grey(why.Replace(" (Settings)", "")), SettingsModule.TabId, "Settings",
+                                      SettingRows.PageOf(SettingRows.Runs), SettingRows.Runs);
+                else Ctx.Notice.Show(NoticeKind.NotDone, "RUN PAGE NOT OPENED", NoticeRules.Grey(why.Replace(" (Settings)", "")));
                 Ctx.Log.LogInfo("Results panel: no page to open - " + why);
                 return;
             }

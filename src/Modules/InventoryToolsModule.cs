@@ -93,7 +93,9 @@ namespace ForestOverlay.Modules
             _caps = ItemCaps.Parse(_capsCfg.Value);
             ApplyCaps();
             LogStore.Init(ctx.Log, OverlayPlugin.PluginGuid);
-            LogStore.Full = cap => Ctx.Notice.Show("Logs: the inventory holds " + cap + " - full", 3f);
+            // the cap is GAME's Logs in the inventory: the key opens Settings there, the row lit (T-0784)
+            LogStore.Full = cap => Ctx.Notice.ShowAt(NoticeKind.NotDone, "LOGS FULL", "the inventory holds " + cap, SettingsModule.TabId, "Settings",
+                                                     SettingRows.PageOf(SettingRows.Logs), SettingRows.Logs);
             ctx.InventoryTools = this;   // InventoryModule reads the Logs HUD value
             ctx.SettingsParts.Register("settings.game", DrawGamePage);   // Settings > GAME (T-0781)
             _capAddDd.Adding = true;
@@ -396,6 +398,7 @@ namespace ForestOverlay.Modules
             bool on = LogsOn;
             int cap = LogCap;
             if (cap != _logCapShownFor) { _logCapShownFor = cap; _logCapShown = cap.ToString(); }
+            LitRow.Mark(Ctx.Lit, SettingRows.Logs, new Rect(0f, y, w, k.H));   // LOGS FULL's row (T-0784)
             MenuRows.RowLine(0f, y, w);
             float tickR = w - MenuRows.Inset;
             Rect num = new Rect(tickR - MenuRows.TickSide - NumGap - MenuRows.NumW, y, MenuRows.NumW, k.H);

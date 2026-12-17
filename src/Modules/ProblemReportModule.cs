@@ -810,9 +810,9 @@ namespace ForestOverlay.Modules
             ReadHeld();
             if (_held.Count == 0 || _offered.Value || _heldNoticed || Ctx.Notice == null) return;
             _heldNoticed = true;
-            // One notice (T-0782): the window key opens Settings, which lands on GENERAL's SEND / DELETE row.
-            Ctx.Notice.ShowGo(NoticeKind.Waits, ProblemRules.Plural(_held.Count, "problem report") + " waiting", "",
-                              SettingsModule.TabId, "Settings");
+            // One notice (T-0782): the window key opens Settings on GENERAL, its SEND / DELETE row lit (T-0784).
+            Ctx.Notice.ShowAt(NoticeKind.Waits, ProblemRules.Plural(_held.Count, "problem report") + " waiting", "",
+                              SettingsModule.TabId, "Settings", SettingRows.PageOf(SettingRows.HeldProblems), SettingRows.HeldProblems);
         }
 
         private int HeldZipCount()
@@ -1078,6 +1078,7 @@ namespace ForestOverlay.Modules
             float gap = Mathf.Round(k.Value * 1.2f);
             float dw = MenuRows.ActionWidth(OfferDelete, k.Value), sw = MenuRows.ActionWidth(OfferSend, k.Value);
             float right = w - MenuRows.Inset;
+            LitRow.Mark(Ctx.Lit, SettingRows.HeldProblems, new Rect(0f, y, w, k.H));   // the notice's row (T-0784)
             MenuRows.RowLine(0f, y, w);
             MenuRows.Text(new Rect(0f, y, Mathf.Max(0f, w - dw - sw - gap - 16f), k.H), _offerText, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
             Rect dr = new Rect(right - dw, y, dw, k.H);

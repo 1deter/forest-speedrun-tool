@@ -54,7 +54,10 @@ namespace ForestOverlay.Modules
             OverlayModule go = NoticeTab();
             if (go != null)
             {
-                Ctx.Log.LogInfo("UiMode: opened on the " + go.TabTitle + " tab (the notice's key)");
+                // ...at the setting it names, that row lit a moment (T-0784)
+                string row = Ctx.Notice.GoRow;
+                Ctx.Log.LogInfo("UiMode: opened on the " + go.TabTitle + " tab (the notice's key" + (row.Length > 0 ? ", at " + row : "") + ")");
+                go.ShowTarget(Ctx.Notice.GoPage, row);
                 OpenAt(go);
                 return;
             }

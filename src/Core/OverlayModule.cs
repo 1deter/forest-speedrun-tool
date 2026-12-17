@@ -176,6 +176,10 @@ namespace ForestOverlay.Core
 
         public virtual void OnPanelToggled(bool open) { }
 
+        /// A notice's key is opening this tab at a setting (T-0784): `page` (-1 = none) and the
+        /// row to light (Ctx.Lit). Called before the tab opens; a tab with no pages ignores it.
+        public virtual void ShowTarget(int page, string row) { }
+
         /// The fullscreen menu's footer for this tab, on BACK's line at the right
         /// (the Runs tab's two switches). `area` is the line's rectangle in menu units.
         public virtual void DrawMenuFooter(Rect area) { }

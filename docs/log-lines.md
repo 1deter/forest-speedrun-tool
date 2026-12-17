@@ -2740,7 +2740,7 @@ Written by UiFont.cs; info / warning.
 Meaning: The overlay's UI mode: switched (ONE WINDOW / PANELS / SEARCH MENU), a panel opened or closed in Panels, the search menu opened (n entries) what Enter acted on, and the focus released by an Esc (the control and name that held it).
 Written by MainWindowModule.Menu.cs, MainWindowModule.Modes.cs; info / error.
 
-- info `UiMode: opened on the <go.TabTitle> tab (the notice's key)`
+- info `UiMode: opened on the <go.TabTitle> tab (the notice's key<..>)`
 - info `UiMode: <..>`
 - info `UiMode: Edit HUD from the panels list`
 - info `UiMode: focus released (control <GUIUtility.keyboardControl>, name '<..>')`

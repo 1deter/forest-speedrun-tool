@@ -198,8 +198,9 @@ namespace ForestOverlay.Modules
                 if (!_fullSaid)
                 {
                     _fullSaid = true;
-                    // mock T-0712-modes.html pf: the key opens Settings, where PAINT's MARKS clear it
-                    Ctx.Notice.ShowGo(NoticeKind.NotDone, "PAINT FULL", "clear some first", SettingsModule.TabId, "SETTINGS");
+                    // mock T-0712-modes.html pf: the key opens Settings on PAINT, MARKS' row lit (T-0784)
+                    Ctx.Notice.ShowAt(NoticeKind.NotDone, "PAINT FULL", "clear some first", SettingsModule.TabId, "SETTINGS",
+                                      SettingRows.PageOf(SettingRows.PaintMarks), SettingRows.PaintMarks);
                 }
                 return;
             }
@@ -505,6 +506,7 @@ namespace ForestOverlay.Modules
 
             // MARKS: the picked spot's paint (or this session's, with no spot), its dots, CLEAR
             y = MenuRows.Band(x, y, cw, MarksHead, MenuRows.BandGap);
+            LitRow.Mark(Ctx.Lit, SettingRows.PaintMarks, new Rect(x, y, cw, k.H));   // PAINT FULL's row (T-0784)
             MenuRows.RowLine(x, y, cw);
             float aw = MenuRows.ActionWidth(ClearText, k.Value);
             float room = cw - aw - 24f;

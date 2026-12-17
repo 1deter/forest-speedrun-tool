@@ -175,8 +175,6 @@ namespace ForestOverlay.Modules
 
         // --- the frame: the page row, then the page; a page taller than the area scrolls by the wheel ---
 
-        private int _pagesDrawnFrame = -10;
-
         private void DrawPages(Rect area)
         {
             LookUp();
@@ -199,13 +197,9 @@ namespace ForestOverlay.Modules
             _pageOn[SettingsPages.Deaths] = _deaths != null;
             _pageOn[SettingsPages.Game] = Ctx.SettingsParts.Get("settings.game") != null;
             if (!_pageOn[_page]) _page = SettingsPages.Keys;
-            // the held problem reports' notice sends the runner here: opened by its key (the notice
-            // still up), Settings lands on GENERAL's SEND / DELETE row (T-0782); opened any other
-            // way, or already open, the page stays where it was
-            bool opened = Time.frameCount > _pagesDrawnFrame + 2;
-            _pagesDrawnFrame = Time.frameCount;
-            if (opened && _problems != null && _problems.OfferOpen && Ctx.Notice != null && Ctx.Notice.GoTab == TabId)
-                _page = SettingsPages.General;
+            // a notice's key lands on its setting's page (ShowTarget, T-0784; the held problem
+            // reports' notice on GENERAL's SEND / DELETE row, T-0782); opened any other way, or
+            // already open, the page stays where it was
 
             bool box = _deleteOpen || _askOpen;
             bool was = GUI.enabled;
@@ -249,7 +243,7 @@ namespace ForestOverlay.Modules
                 _blocks.Commit(y + _off, body.height, RowH);
             }
             else _frame.Unwatch(y + _off + 8f);
-            if (_showScroll && _showTop >= 0f) { _showScroll = false; _blocks.Reveal(_showTop, RowH, _showX); }
+            if (_showScroll && _showTop >= 0f) { _showScroll = false; Ctx.Lit.TakeReveal(Ctx.Lit.Row); _blocks.Reveal(_showTop, RowH, _showX); }
             WinPx.EndGroup();
             GUI.enabled = was;
 
@@ -437,7 +431,7 @@ namespace ForestOverlay.Modules
             {
                 if (_kGroup[i] != group) continue;
                 HotkeyMap.Binding b = _kBind[i];
-                if (_showId != null && _showScroll && string.Equals(b.Id, _showId)) { _showTop = y + _off; _showX = x; }
+                if (_showScroll && Ctx.Lit.RevealWaits(b.Id)) { _showTop = y + _off; _showX = x; }
                 if (!KeyRowShown(x, y)) { y += RowH; continue; }
                 MenuRows.RowLine(x, y, w);
                 bool waiting = map.AwaitingRebind == b;
@@ -446,11 +440,10 @@ namespace ForestOverlay.Modules
                 Rect row = new Rect(x, y, w - SlotW, RowH);
                 Rect slot = new Rect(x + w - SlotW, y, SlotW, RowH);
                 bool hot = MenuRows.Hot(row);
-                // A key cap elsewhere opened KEYS at this row (ShowKey): its label lit yellow a
-                // moment (I-0176), scrolled into view.
-                bool shown = false;
-                if (_showId != null && string.Equals(b.Id, _showId)) shown = Time.unscaledTime < _showUntil;
-                Color label = waiting || shown ? MenuRows.Yellow : clash ? MenuRows.Red : hot ? MenuRows.Hover : MenuRows.White;
+                // A key cap elsewhere opened KEYS at this row (ShowKey): scrolled into view, lit a
+                // moment (I-0176) with the menu's one light (Core/LitRow, T-0784).
+                LitRow.Band(new Rect(x, y, w, RowH), Ctx.Lit.Alpha(b.Id, Time.unscaledTime));
+                Color label = waiting ? MenuRows.Yellow : clash ? MenuRows.Red : hot ? MenuRows.Hover : MenuRows.White;
                 Color key = waiting ? MenuRows.Yellow : clash ? MenuRows.Red : changed ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White;
                 MenuRows.Text(new Rect(x, y, w - 140f, RowH), _kLabel[i], MenuRows.DenseLabelSize, TextAnchor.MiddleLeft, label, false);
                 // Right-aligned and wide enough for a pair ("Right Ctrl + Keypad Enter", T-0777).
@@ -486,10 +479,7 @@ namespace ForestOverlay.Modules
         // A key is rebound only here. Another page that names a key (PAINT, Freecam on Views)
         // shows it as a cap that follows the bind; clicking the cap opens KEYS at its row.
 
-        private const float ShowSeconds = 3f;
         private static readonly GUIContent NoKeyCap = new GUIContent("\u2014");
-        private string _showId;
-        private float _showUntil;
         private bool _showScroll;
         private float _showTop = -1f, _showX;
 
@@ -501,11 +491,21 @@ namespace ForestOverlay.Modules
             if (_edit != EditNone) CommitEdit();
             _page = SettingsPages.Keys;
             _showTop = -1f;
-            _showId = id;
-            _showUntil = Time.unscaledTime + ShowSeconds;
+            Ctx.Lit.Light(id, Time.unscaledTime);
             _showScroll = true;
             OpenMyTab();
             Ctx.Log.LogInfo("Settings: KEYS opened at '" + id + "' from a key cap.");
+        }
+
+        /// A notice's key opens Settings at a setting (T-0784): its page, the row lit a moment
+        /// and brought into view by the row's own draw (Core/LitRow.Mark).
+        public override void ShowTarget(int page, string row)
+        {
+            if (page < 0 || page >= _pageOn.Length) return;
+            if (_edit != EditNone) CommitEdit();
+            _page = page;
+            _showScroll = false;
+            if (!string.IsNullOrEmpty(row)) Ctx.Lit.Light(row, Time.unscaledTime);
         }
 
         /// A bind's key as a cap ending at `right`, centred on `cy`: a reference that follows the
@@ -633,6 +633,7 @@ namespace ForestOverlay.Modules
             if (_upload != null)
             {
                 bool on = _upload.SendOn;
+                LitRow.Mark(Ctx.Lit, SettingRows.Runs, new Rect(0f, y, cw, MenuRows.PageRow.H));   // a notice's row (T-0784)
                 if (TickRow(ref y, cw, RunsText, on)) _upload.SetUploads(!on);
                 if (on)
                 {
