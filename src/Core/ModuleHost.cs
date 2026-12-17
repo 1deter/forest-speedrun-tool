@@ -115,6 +115,7 @@ namespace ForestOverlay.Core
             _perf = new PerfMonitor(ctx.Log);
             _perf.Breakdown = this;
             _hotkeys = new HotkeyMap(ctx.Config);
+            _hotkeys.FeatureShown = FeatureShown;
             _hotkeys.Log = ctx.Log;
             _hud.Settings = new HudSettings(ctx.Config);
             _hud.Settings.Log = ctx.Log;
@@ -200,15 +201,25 @@ namespace ForestOverlay.Core
         /// module is disabled. Callers must not modify it.
         public List<OverlayModule> Tabs()
         {
-            if (_tabs != null && _tabsBuiltFailed == _failed.Count) return _tabs;
+            int fv = _ctx.Features != null ? _ctx.Features.Set.Version : 0;
+            if (_tabs != null && _tabsBuiltFailed == _failed.Count && _tabsFeatures == fv) return _tabs;
 
             _tabs = new List<OverlayModule>();
             for (int i = 0; i < _modules.Count; i++)
-                if (_modules[i].HasTab && IsLive(_modules[i])) _tabs.Add(_modules[i]);
+                if (_modules[i].HasTab && IsLive(_modules[i]) && FeatureShown(_modules[i].TabFeature)) _tabs.Add(_modules[i]);
 
             _tabs.Sort(CompareTabs);
             _tabsBuiltFailed = _failed.Count;
+            _tabsFeatures = fv;
             return _tabs;
+        }
+
+        private int _tabsFeatures = -1;
+
+        /// An overlay feature shows (T-0786): always in the run file and for spots; else its tick.
+        public bool FeatureShown(ForestOverlay.Data.Feature f)
+        {
+            return OverlayFeatures.Shows(_ctx.Features, f);
         }
 
         private List<OverlayModule> _tabs;
@@ -244,7 +255,9 @@ namespace ForestOverlay.Core
                 try
                 {
                     m.Initialise(_ctx);
+                    _hotkeys.Registering = m.Feature;
                     m.RegisterHotkeys(_hotkeys);
+                    _hotkeys.Registering = ForestOverlay.Data.Feature.None;
                     _ctx.Log.LogInfo("  module ready: " + m.Id);
                 }
                 catch (Exception ex)
@@ -670,7 +683,7 @@ namespace ForestOverlay.Core
             for (int i = 0; i < _modules.Count; i++)
             {
                 OverlayModule m = _modules[i];
-                if (!IsLive(m)) continue;
+                if (!IsLive(m) || !FeatureShown(m.Feature)) continue;
                 _hud.Source = m.Id;
                 long heap0 = measure ? Heap() : -1;
                 if (measure) StallWatch.At(StallWatch.Hook.Hud, i);
@@ -704,7 +717,7 @@ namespace ForestOverlay.Core
             for (int i = 0; i < _modules.Count; i++)
             {
                 OverlayModule m = _modules[i];
-                if (!IsLive(m) || !_drawsScreen[i] || !Shows(m.ScreenPiece)) continue;
+                if (!IsLive(m) || !_drawsScreen[i] || !FeatureShown(m.Feature) || !Shows(m.ScreenPiece)) continue;
                 long heap0 = measure ? Heap() : -1;
                 if (measure) StallWatch.At(StallWatch.Hook.DrawScreen, i);
                 try { m.DrawScreen(); }
@@ -737,7 +750,7 @@ namespace ForestOverlay.Core
             for (int i = 0; i < _modules.Count; i++)
             {
                 OverlayModule m = _modules[i];
-                if (!IsLive(m) || !_drawsAlways[i]) continue;
+                if (!IsLive(m) || !_drawsAlways[i] || !FeatureShown(m.Feature)) continue;
                 long heap0 = measure ? Heap() : -1;
                 if (measure) StallWatch.At(StallWatch.Hook.DrawScreenAlways, i);
                 try { m.DrawScreenAlways(); }

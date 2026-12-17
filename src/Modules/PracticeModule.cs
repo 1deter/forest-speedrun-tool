@@ -1546,73 +1546,77 @@ namespace ForestOverlay.Modules
             y = DrawStartState(y, cw, s);
             y = DrawShare(y, cw, s);
 
-            // --- timed toggle ----------------------------------------------
-            bool timed = UiKit.Toggle(new Rect(0, y, 150, 20), s.IsTimed, " Timed segment");
-            if (timed != s.IsTimed) ToggleTimed(s, timed);
-
-            WinPx.Label(new Rect(156, y, cw - 166, 20),
-                      timed ? "runs start -> end, splitting at checkpoints"
-                            : "teleport only - tick to add a start and end",
-                      _dimStyle);
-            y += 28f;
-
-            // The zone editor (T-0492): the zones drawn in the world.
-            // ZoneEditorShown hides the button if the editor must be held back again.
-            if (ZoneEditorShown && s.IsTimed)
+            // Overlay features > Timing off (T-0786): no timed toggle, zones, checkpoints or autosplit; they stay as left.
+            if (Host.FeatureShown(ForestOverlay.Data.Feature.Timing))
             {
-                if (_zoneEditor == null) _zoneEditor = Host.Find<ZoneEditorModule>();
-                if (_zoneEditor != null && WinPx.Button(new Rect(0, y, 200, 22), "Edit zones in the world"))
-                {
-                    string why = _zoneEditor.Enter(s);
-                    _zoneEditorNote.text = why ?? "";
-                }
-                y += 26f;
-                if (_zoneEditorNote.text.Length > 0) y += UiText.Draw(0, y, cw - 10, _zoneEditorNote) + 4f;
-            }
+                // --- timed toggle ----------------------------------------------
+                bool timed = UiKit.Toggle(new Rect(0, y, 150, 20), s.IsTimed, " Timed segment");
+                if (timed != s.IsTimed) ToggleTimed(s, timed);
 
-            if (s.IsTimed || s.Start.IsSet || s.End.IsSet)
-            {
-                y = DrawAutoSplit(y, cw, s);
-                y = DrawTrigger(y, cw, "Start", ref s.Start, -2);
-
-                for (int i = 0; i < s.Checkpoints.Count; i++)
-                {
-                    Trigger t = s.Checkpoints[i];
-                    float before = y;
-                    y = DrawTrigger(y, cw, CheckName(i), ref t, i);
-                    s.Checkpoints[i] = t;
-
-                    // The splits table's name for it (v0.24.146).
-                    string split = i < s.CheckpointNames.Count ? s.CheckpointNames[i] : "";
-                    string before2 = split;
-                    y = Field(y, cw - 70f, "  split", ref split);
-                    if (split != before2) s.SetCheckpointName(i, split);
-
-                    // Not drawn during runs (display only: no times retired).
-                    bool hidden = s.IsCheckpointHidden(i);
-                    if (UiKit.Toggle(new Rect(cw - 76f, y - 26f, 72f, 20f), hidden, " hide") != hidden)
-                    {
-                        s.SetCheckpointHidden(i, !hidden);
-                        Touch();
-                    }
-
-                    if (WinPx.Button(new Rect(cw - 26f, before - 2f, 22f, 22f), "x"))
-                    {
-                        s.RemoveCheckpoint(i);
-                        Touch();
-                        break;
-                    }
-                }
-
-                if (WinPx.Button(new Rect(0, y, 160, 22), "Add checkpoint here"))
-                {
-                    s.Checkpoints.Add(ZoneHere());
-                    Touch();
-                }
+                WinPx.Label(new Rect(156, y, cw - 166, 20),
+                          timed ? "runs start -> end, splitting at checkpoints"
+                                : "teleport only - tick to add a start and end",
+                          _dimStyle);
                 y += 28f;
 
-                y = DrawTrigger(y, cw, "End", ref s.End, -3);
-                y = Field(y, cw, "  split", ref s.EndName);
+                // The zone editor (T-0492): the zones drawn in the world.
+                // ZoneEditorShown hides the button if the editor must be held back again.
+                if (ZoneEditorShown && s.IsTimed)
+                {
+                    if (_zoneEditor == null) _zoneEditor = Host.Find<ZoneEditorModule>();
+                    if (_zoneEditor != null && WinPx.Button(new Rect(0, y, 200, 22), "Edit zones in the world"))
+                    {
+                        string why = _zoneEditor.Enter(s);
+                        _zoneEditorNote.text = why ?? "";
+                    }
+                    y += 26f;
+                    if (_zoneEditorNote.text.Length > 0) y += UiText.Draw(0, y, cw - 10, _zoneEditorNote) + 4f;
+                }
+
+                if (s.IsTimed || s.Start.IsSet || s.End.IsSet)
+                {
+                    y = DrawAutoSplit(y, cw, s);
+                    y = DrawTrigger(y, cw, "Start", ref s.Start, -2);
+
+                    for (int i = 0; i < s.Checkpoints.Count; i++)
+                    {
+                        Trigger t = s.Checkpoints[i];
+                        float before = y;
+                        y = DrawTrigger(y, cw, CheckName(i), ref t, i);
+                        s.Checkpoints[i] = t;
+
+                        // The splits table's name for it (v0.24.146).
+                        string split = i < s.CheckpointNames.Count ? s.CheckpointNames[i] : "";
+                        string before2 = split;
+                        y = Field(y, cw - 70f, "  split", ref split);
+                        if (split != before2) s.SetCheckpointName(i, split);
+
+                        // Not drawn during runs (display only: no times retired).
+                        bool hidden = s.IsCheckpointHidden(i);
+                        if (UiKit.Toggle(new Rect(cw - 76f, y - 26f, 72f, 20f), hidden, " hide") != hidden)
+                        {
+                            s.SetCheckpointHidden(i, !hidden);
+                            Touch();
+                        }
+
+                        if (WinPx.Button(new Rect(cw - 26f, before - 2f, 22f, 22f), "x"))
+                        {
+                            s.RemoveCheckpoint(i);
+                            Touch();
+                            break;
+                        }
+                    }
+
+                    if (WinPx.Button(new Rect(0, y, 160, 22), "Add checkpoint here"))
+                    {
+                        s.Checkpoints.Add(ZoneHere());
+                        Touch();
+                    }
+                    y += 28f;
+
+                    y = DrawTrigger(y, cw, "End", ref s.End, -3);
+                    y = Field(y, cw, "  split", ref s.EndName);
+                }
             }
 
             // room for the item search results below a trigger
@@ -3359,7 +3363,7 @@ namespace ForestOverlay.Modules
             if (WinPx.Button(new Rect(100, y + 2, 60, 22), "Close")) _importing = false;
             // Automatic refresh off (Settings > Network, T-0326): the lists
             // below are asked for only on this click; the answer shows under it.
-            if (_community != null && !Ctx.Network.Refresh.Value)
+            if (_community != null && _community.Online && !Ctx.Network.Refresh.Value)
             {
                 GUI.enabled = !_community.WebBusy;
                 Rect checkR = new Rect(164, y + 2, 90, 22);
@@ -3368,7 +3372,7 @@ namespace ForestOverlay.Modules
                 GUI.enabled = true;
             }
             y += 28f;
-            if (_community != null)
+            if (_community != null && _community.Online)
             {
                 // Runners' spots on the website: listed when the view
                 // opens, one click adds one (read-only, "Website").
@@ -3387,7 +3391,7 @@ namespace ForestOverlay.Modules
             Rect list = new Rect(0, y, w, area.height - y);
             Rect content = new Rect(0, 0, _importFrame.Begin(ImportBarId, list, MenuRows.Black), 0f);
             float ry = 2f;
-            if (_community != null)
+            if (_community != null && _community.Online)
             {
                 for (int i = 0; i < _community.WebSpots.Count; i++)
                 {

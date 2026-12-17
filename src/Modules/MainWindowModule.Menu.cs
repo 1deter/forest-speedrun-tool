@@ -113,6 +113,7 @@ namespace ForestOverlay.Modules
             // a menu just opened by F2 has none - the press then reaches this OnGUI alone (T-0633).
             EscLeavesBox();
             EscGoesBack();
+            if (FeatureBoxOn) FeatureKeys();   // ENTER / A, focused or not (T-0786)
             Dropdown.TakeKeys();   // an open list's letters, whatever window has the focus (T-0512)
             if (!_search)   // the open tab's own keys too, whatever window has the focus (T-0696)
             {
@@ -316,6 +317,7 @@ namespace ForestOverlay.Modules
                 StallWatch.Tab(tabs[_active].Index);
                 Dropdown.BeginFrame();
                 tabs[_active].DrawTab(new Rect(0f, 0f, body.width, body.height));
+                DrawFeatureBox(new Rect(0f, 0f, body.width, body.height));   // the first-open box over the page (T-0786)
                 WinPx.EndGroup();
             }
 

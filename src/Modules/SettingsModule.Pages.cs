@@ -193,9 +193,9 @@ namespace ForestOverlay.Modules
             _pageOn[SettingsPages.General] = true;
             _pageOn[SettingsPages.Performance] = Ctx.SettingsParts.Get("settings.perf") != null;
             _pageOn[SettingsPages.Loads] = Ctx.SettingsParts.Get("settings.loads") != null;
-            _pageOn[SettingsPages.Paint] = Ctx.SettingsParts.Get("settings.paint") != null;
+            _pageOn[SettingsPages.Paint] = Ctx.SettingsParts.Get("settings.paint") != null && Host.FeatureShown(Data.Feature.Paint);
             _pageOn[SettingsPages.Deaths] = _deaths != null;
-            _pageOn[SettingsPages.Game] = Ctx.SettingsParts.Get("settings.game") != null;
+            _pageOn[SettingsPages.Game] = Ctx.SettingsParts.Get("settings.game") != null && Host.FeatureShown(Data.Feature.Game);
             if (!_pageOn[_page]) _page = SettingsPages.Keys;
             // a notice's key lands on its setting's page (ShowTarget, T-0784; the held problem
             // reports' notice on GENERAL's SEND / DELETE row, T-0782); opened any other way, or
@@ -323,9 +323,11 @@ namespace ForestOverlay.Modules
         {
             IList<HotkeyMap.Binding> binds = map.Bindings;
             bool practice = map.Find("practice.goToSpot") != null;
-            if (_kBind.Length != binds.Count || practice != _kPractice)
+            int fv = Ctx.Features != null ? Ctx.Features.Set.Version : 0;
+            if (_kBind.Length != binds.Count || practice != _kPractice || fv != _kFeat)
             {
                 _kPractice = practice;
+                _kFeat = fv;
                 _kBind = new HotkeyMap.Binding[binds.Count];
                 _kGroup = new int[binds.Count];
                 _kLabel = new GUIContent[binds.Count];
@@ -335,7 +337,7 @@ namespace ForestOverlay.Modules
                 {
                     _kModes[i] = binds[i].Mode;
                     _kBind[i] = binds[i];
-                    _kGroup[i] = KeyPage.Of(binds[i].Id, practice, binds[i].Key != KeyCode.None);   // a cut key shows only while bound (T-0782)
+                    _kGroup[i] = !map.Shown(binds[i]) ? KeyPage.None : KeyPage.Of(binds[i].Id, practice, binds[i].Key != KeyCode.None);   // a cut key shows only while bound (T-0782)
                     _kLabel[i] = new GUIContent(KeyPage.Label(binds[i].Id, binds[i].Description));   // sentence case
                     _kKeys[i] = -1;
                 }
@@ -351,6 +353,7 @@ namespace ForestOverlay.Modules
             if (changed) _kClash = KeyModes.Flags(_kKeys, _kModes);
         }
 
+        private int _kFeat = -1;   // the overlay features' version the key rows were built for (T-0786)
         private float _colW, _rightX;
 
         private float DrawKeysPage(float y, float w, HotkeyMap map)
@@ -616,6 +619,14 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TestVersionsText = new GUIContent("Test versions");
         // KEY HINTS (T-0783, mock docs/mocks/T-0712-first-open.html general): each in-world
         // mode's keys on screen or not; with the practice file only (the modes are its).
+        private static readonly GUIContent FeaturesHead = new GUIContent("OVERLAY FEATURES");
+        private static readonly GUIContent[] FeatureLabels = MakeFeatureLabels();
+        private static GUIContent[] MakeFeatureLabels()
+        {
+            GUIContent[] a = new GUIContent[FeatureSet.Count];
+            for (int i = 0; i < a.Length; i++) a[i] = new GUIContent(FeatureSet.Name(FeatureSet.At(i)));
+            return a;
+        }
         private static readonly GUIContent KeyHintsHead = new GUIContent("KEY HINTS");
         private static readonly GUIContent HintZoneText = new GUIContent("Zone editor");
         private static readonly GUIContent HintReplayText = new GUIContent("Replay");
@@ -628,7 +639,31 @@ namespace ForestOverlay.Modules
             float cw = Mathf.Min(w, ColW);
             NetworkSwitches net = Ctx.Network;
 
-            y = DrawHeading(0f, y, cw, RunnerHead, true);
+            // OVERLAY FEATURES and KEY HINTS open the page, as in the mock (T-0786, T-0783); with the practice file only.
+            bool top = true;
+            OverlayFeatures feats = Ctx.Features;
+            if (feats != null && PracticePack.Loaded)
+            {
+                y = DrawHeading(0f, y, cw, FeaturesHead, top);
+                top = false;
+                for (int i = 0; i < FeatureSet.Count; i++)
+                {
+                    Feature f = FeatureSet.At(i);
+                    if (!TickRow(ref y, cw, FeatureLabels[i], feats.On(f))) continue;
+                    feats.Change(f, !feats.On(f));
+                    Ctx.Log.LogInfo("Settings: overlay feature " + FeatureSet.Name(f) + " " + (feats.On(f) ? "on" : "off") + ".");
+                }
+                KeyHints hints = Ctx.KeyHints;
+                if (hints != null)
+                {
+                    y = DrawHeading(0f, y, cw, KeyHintsHead, false);
+                    HintRow(ref y, cw, HintZoneText, hints.ZoneEditor, "zone editor");
+                    HintRow(ref y, cw, HintReplayText, hints.Replay, "replay");
+                    HintRow(ref y, cw, HintFreecamText, hints.Freecam, "freecam");
+                }
+            }
+
+            y = DrawHeading(0f, y, cw, RunnerHead, top);
             if (_timer != null) y = DrawNameRow(y, cw);
             if (_upload != null)
             {
@@ -688,14 +723,6 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("Settings: test versions " + (net.TestVersions.Value ? "on" : "off") + ".");
             }
 
-            KeyHints hints = Ctx.KeyHints;
-            if (hints != null && PracticePack.Loaded)
-            {
-                y = DrawHeading(0f, y, cw, KeyHintsHead, false);
-                HintRow(ref y, cw, HintZoneText, hints.ZoneEditor, "zone editor");
-                HintRow(ref y, cw, HintReplayText, hints.Replay, "replay");
-                HintRow(ref y, cw, HintFreecamText, hints.Freecam, "freecam");
-            }
             return y;
         }
 

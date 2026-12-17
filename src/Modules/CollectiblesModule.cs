@@ -62,6 +62,7 @@ namespace ForestOverlay.Modules
         public override string Id { get { return "collectibles"; } }
         public override string DisplayName { get { return "100%"; } }
         public override bool HasTab { get { return true; } }
+        public override ForestOverlay.Data.Feature Feature { get { return ForestOverlay.Data.Feature.Collect; } }
         public override string TabTitle { get { return "100%"; } }
         public override int TabOrder { get { return 47; } }   // after Deaths (45), before Settings (60)
 

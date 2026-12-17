@@ -30,6 +30,7 @@ namespace ForestOverlay.Modules
     {
         public override ModuleKind Kind { get { return ModuleKind.Practice; } }
         public override string Id { get { return "inventorytools"; } }
+        public override ForestOverlay.Data.Feature Feature { get { return ForestOverlay.Data.Feature.Game; } }
         public override string DisplayName { get { return "Inventory tools"; } }
         public override bool IsPracticeOnly { get { return true; } }
 
@@ -183,8 +184,10 @@ namespace ForestOverlay.Modules
         private bool LogsOn { get { return RunSetting("logs", _logsCfg.Value); } }
         private bool FastBuildOn { get { return RunSetting("fastbuild", _fastBuildCfg.Value); } }
 
+        // Overlay features > Game off: none of the three applies (the settings stay, T-0786).
         private bool RunSetting(string feature, bool setting)
         {
+            if (!Host.FeatureShown(ForestOverlay.Data.Feature.Game)) return false;
             return Ctx.Run.Forces(feature) || (setting && !Ctx.Run.Locks(feature));
         }
 

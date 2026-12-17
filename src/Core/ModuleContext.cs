@@ -72,6 +72,8 @@ namespace ForestOverlay.Core
         public NetworkSwitches Network;
         /// KEY HINTS (Settings > GENERAL, T-0783): each in-world mode's keys on screen or not.
         public KeyHints KeyHints;
+        /// OVERLAY FEATURES (T-0786): the ticks that show or hide a feature's tab, page, keys and HUD piece (practice file only).
+        public OverlayFeatures Features;
         /// A replay's SPLITS / INPUTS / ACTIONS (T-0783): set by the replay, read by the timer and the input overlay.
         public ReplayShow Replay = new ReplayShow();
         public string ConfigDirectory;

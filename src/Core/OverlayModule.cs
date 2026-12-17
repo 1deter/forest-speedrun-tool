@@ -37,6 +37,14 @@ namespace ForestOverlay.Core
         /// which is worse than one window they can navigate.
         public virtual bool HasTab { get { return false; } }
 
+        /// The overlay feature this module is (T-0786): with it ticked off, the host drops its tab,
+        /// HUD pieces, screen drawing and keys. None = always there.
+        public virtual ForestOverlay.Data.Feature Feature { get { return ForestOverlay.Data.Feature.None; } }
+
+        /// The feature its tab belongs to when only the tab is the feature's (the Runs tab is Timing;
+        /// its replays are Views). Defaults to Feature.
+        public virtual ForestOverlay.Data.Feature TabFeature { get { return Feature; } }
+
         public virtual string TabTitle { get { return DisplayName; } }
 
         /// Lower sorts first in the tab strip.

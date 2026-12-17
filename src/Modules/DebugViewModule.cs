@@ -49,6 +49,7 @@ namespace ForestOverlay.Modules
         public override string Id { get { return "debugview"; } }
         public override string DisplayName { get { return "Views"; } }
         public override bool HasTab { get { return true; } }
+        public override ForestOverlay.Data.Feature Feature { get { return ForestOverlay.Data.Feature.Views; } }
         public override string TabTitle { get { return "Views"; } }
         public override int TabOrder { get { return 50; } }
 

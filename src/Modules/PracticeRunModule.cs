@@ -32,6 +32,8 @@ namespace ForestOverlay.Modules
         public override string Id { get { return "practicerun"; } }
         public override string DisplayName { get { return "Practice runs"; } }
         public override bool HasTab { get { return true; } }
+        // The tab is Timing's; the replays and recordings it also holds are Views' (T-0786).
+        public override ForestOverlay.Data.Feature TabFeature { get { return ForestOverlay.Data.Feature.Timing; } }
         public override string TabTitle { get { return "Runs"; } }
         public override int TabOrder { get { return 30; } }
 

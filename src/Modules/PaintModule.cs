@@ -30,6 +30,7 @@ namespace ForestOverlay.Modules
         public override ModuleKind Kind { get { return ModuleKind.Practice; } }
 
         public override string Id { get { return "paint"; } }
+        public override ForestOverlay.Data.Feature Feature { get { return ForestOverlay.Data.Feature.Paint; } }
         public override string DisplayName { get { return "Paint"; } }
 
         private const float Range = 300f;
@@ -121,6 +122,7 @@ namespace ForestOverlay.Modules
             {
                 if (_runs == null) _runs = Host.Find<PracticeRunModule>();
                 if (_runs == null || !_runs.Enabled) return false;
+                if (!Host.FeatureShown(ForestOverlay.Data.Feature.Paint)) return false;   // Overlay features (T-0786)
                 if (Ctx.Run != null && Ctx.Run.Active) return false;
                 return Ctx.Player.Found && !PlayerRef.AtTitleScreen;
             }

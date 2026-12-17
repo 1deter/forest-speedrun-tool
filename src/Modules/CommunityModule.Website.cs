@@ -48,8 +48,12 @@ namespace ForestOverlay.Modules
         private float _webAskedAt = -1f;
         private float _webRetryAt;   // nothing asks before this (a failed read)
 
+        /// Overlay features > Online (T-0786): off, nothing asks the website and its list is not shown.
+        public bool Online { get { return Host.FeatureShown(ForestOverlay.Data.Feature.Online); } }
+
         private void WebOpened()
         {
+            if (!Online) return;
             if (WebBusy || Time.unscaledTime < _webRetryAt || (_webAskedAt >= 0f && Time.unscaledTime < _webAskedAt + WebRecheckAfter)) return;
             WebRefresh();
         }

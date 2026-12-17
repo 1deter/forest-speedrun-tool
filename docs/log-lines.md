@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-282 prefixes from 1288 log calls.
+282 prefixes from 1292 log calls.
 
 ## `ActionRecorder`
 
@@ -2404,10 +2404,13 @@ Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 ## `Settings`
 
 Meaning: The runner reset the keys or the HUD values in Settings (after its Sure?), reset or unbound one key, rebound a key (with the key it also clashes with) or cancelled a rebind (T-0260); once, a config still on the old default theme moved to the mockup's look (`theme warm -> mockup`, T-0593).
-Written by InventoryToolsModule.cs, MainWindowModule.cs, SavestateModule.cs, SettingsModule.Pages.cs, SettingsModule.cs; info.
+Written by InventoryToolsModule.cs, MainWindowModule.Features.cs, MainWindowModule.cs, SavestateModule.cs, SettingsModule.Pages.cs, SettingsModule.cs; info.
 
 - info `Settings: <what> <..> (GAME).`
 - info `Settings: logs in the inventory hold <v> (GAME).`
+- info `Settings: overlay feature <..> <..>.`
+- info `Settings: overlay features box - <..> ticked.`
+- info `Settings: overlay features box answered (<by>), timing <..>, views <..>, 100% <..>, paint <..>, game <..>, online <..>.`
 - info `Settings: first-start box answered (<by>)<..>.`
 - info `Settings: killed enemies after a restore <..> (GAME).`
 - info `Settings: '<_askTitle.text>' answered BACK, nothing removed.`
@@ -2420,6 +2423,7 @@ Written by InventoryToolsModule.cs, MainWindowModule.cs, SavestateModule.cs, Set
 - info `Settings: hold to restart <what> set to <..>.`
 - info `Settings: key '<b.Description>' reset to <..>.`
 - info `Settings: key hints in the <what> <..>.`
+- info `Settings: overlay feature <..> <..>.`
 - info `Settings: rebind of '<map.AwaitingRebind.Description>' cancelled.`
 - info `Settings: refresh lists automatically <..>.`
 - info `Settings: runner name typed.`

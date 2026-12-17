@@ -29,6 +29,8 @@ namespace ForestOverlay.Core
             public string Id;
             public string Description;
             public Action Action;
+            /// The overlay feature of the module that registered it (T-0786): off, the key does nothing and is not listed.
+            public Data.Feature Feature;
             /// The mode that reads it (Data/KeyModes, by the id's prefix, T-0776):
             /// Global binds are dispatched; a mode's are read by its module.
             public int Mode;
@@ -194,6 +196,18 @@ namespace ForestOverlay.Core
         private float HoldAfterNow { get { return HoldAfterSeconds != null ? Mathf.Max(0f, HoldAfterSeconds.Value) : DefaultHoldAfterSeconds; } }
         private float HoldNow { get { return HoldSeconds != null ? Mathf.Clamp(HoldSeconds.Value, 0f, 5f) : DefaultHoldSeconds; } }
 
+        /// The feature of the module whose keys are being registered (ModuleHost sets it around RegisterHotkeys).
+        public Data.Feature Registering;
+
+        /// Whether a feature shows (ModuleHost sets it; null: all do).
+        public Func<Data.Feature, bool> FeatureShown;
+
+        /// A bind of a feature that is off does nothing (T-0786).
+        public bool Shown(Binding b)
+        {
+            return b == null || b.Feature == Data.Feature.None || FeatureShown == null || FeatureShown(b.Feature);
+        }
+
         public void Add(string id, KeyCode defaultKey, string description, Action action)
         {
             Add(id, KeyCode.None, defaultKey, description, action);
@@ -209,6 +223,7 @@ namespace ForestOverlay.Core
             b.Default = defaultKey;
             b.DefaultHeld = defaultKey == KeyCode.None ? KeyCode.None : defaultHeld;
             b.Mode = KeyModes.Of(id);
+            b.Feature = Registering;
 
             if (_config != null)
             {
@@ -313,14 +328,14 @@ namespace ForestOverlay.Core
         /// (paint, peek, the live session's click).
         public bool IsHeld(Binding b)
         {
-            if (b == null || b.Key == KeyCode.None || !Input.GetKey(b.Key)) return false;
+            if (b == null || b.Key == KeyCode.None || !Shown(b) || !Input.GetKey(b.Key)) return false;
             return HeldFits(b);
         }
 
         /// The bind was pressed this frame (as IsHeld).
         public bool IsPressed(Binding b)
         {
-            if (b == null || b.Key == KeyCode.None || !Input.GetKeyDown(b.Key)) return false;
+            if (b == null || b.Key == KeyCode.None || !Shown(b) || !Input.GetKeyDown(b.Key)) return false;
             return HeldFits(b);
         }
 
@@ -348,6 +363,7 @@ namespace ForestOverlay.Core
             {
                 Binding b = _bindings[i];
                 if (b.Mode != KeyModes.Global) continue;   // read by its mode's module (T-0776)
+                if (!Shown(b)) { if (b.Hold != null) b.Hold.Cancel(); continue; }
                 KeyCode key = (KeyCode)_keys[i];
                 if (key == KeyCode.None) { if (b.Hold != null) b.Hold.Cancel(); continue; }
                 if (key == _swallowed) { if (b.Hold != null) b.Hold.Cancel(); continue; }
