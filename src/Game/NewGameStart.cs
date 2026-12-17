@@ -79,10 +79,15 @@ namespace ForestOverlay.Game
         /// seconds (bridge-tunable): Time.maximumDeltaTime is this /
         /// FastForward while it runs. The cap before it is read, not assumed
         /// (0.3333 until the first save load, 9 after one; gotcha 131).
-        /// 0 (since T-0790 round 4) = that cap itself: a long frame moves the
-        /// game as far as it does in vanilla (Unity: deltaTime = min(real,
-        /// maximumDeltaTime) x timeScale, so min(real x k, cap) here against
-        /// vanilla's min(real, cap)). WHY (suspected, the tester's round 4
+        /// 0 (since T-0790 round 4) = that cap, at most Unity's default
+        /// 0.3333 (DefaultStep): in a fresh process a long frame moves the
+        /// game as far as in vanilla (Unity: deltaTime = min(real,
+        /// maximumDeltaTime) x timeScale, so min(real x k, 0.3333) here
+        /// against vanilla's min(real, 0.3333)). After a save load the game's
+        /// cap is 9 and vanilla's long frame moves the game its full real
+        /// length (0.7-1.0 s); no cap at x3 gives that for every frame
+        /// length, so the step stays 0.3333 there (the nearer miss: the
+        /// game's 9 / 3 would move it 2.1-3.0 s). WHY (suspected, the tester's round 4
         /// decides): at site 8 every forward that shortened the opening's
         /// long frames in game time - x1.1 and up (a 0.1667 step) and any
         /// capture rate (1/N a frame) - left 113 trees against 178, while
@@ -96,6 +101,7 @@ namespace ForestOverlay.Game
         /// 0.3333 0.2-0.6 s and 0.05-0.09 degrees, for 0.1-0.3 s less real
         /// time).
         public static float ForwardStep = 0f;
+        public const float DefaultStep = 1f / 3f;
 
         /// Seconds the title screen is left to settle after the hop from in game.
         public static float TitleSettle = 0.5f;
@@ -309,7 +315,8 @@ namespace ForestOverlay.Game
         }
 
         // The fast-forward's frame cap: a frame moves the game at most
-        // ForwardStep (Unity caps the real length, then scales). Unity keeps
+        // ForwardStep, or with ForwardStep 0 the game's cap up to
+        // DefaultStep (Unity caps the real length, then scales). Unity keeps
         // the value at or above Time.fixedDeltaTime, so what it took is read
         // back for the guard in Tick. The value before is kept and put back
         // (UncapFrames), never assumed: 0.3333 in a fresh process, 9 once a
@@ -319,7 +326,7 @@ namespace ForestOverlay.Game
         {
             if (FastForward <= 1f) return;
             float was = Time.maximumDeltaTime;
-            float cap = (ForwardStep > 0f ? ForwardStep : was) / FastForward;
+            float cap = (ForwardStep > 0f ? ForwardStep : Mathf.Min(was, DefaultStep)) / FastForward;
             if (cap >= was) return;
             if (_keptMaxDelta < 0f) _keptMaxDelta = was;
             Time.maximumDeltaTime = cap;

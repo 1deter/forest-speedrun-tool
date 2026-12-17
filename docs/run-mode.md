@@ -213,10 +213,12 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   planecrashPos2). **The game's clocks at control are a vanilla start's**
   (T-0623, mechanism 2): while the fast-forward runs `Time.
   maximumDeltaTime` is `NewGameStart.ForwardStep` / `FastForward` (0.1667
-  / 10 then, the smallest Unity takes at x10; since T-0790 round 4 the
-  game's own cap / 3, e.g. 0.3333 / 3, so a long frame moves the game as
-  far as in vanilla) and goes back to what it was at control
-  and on every way out, so one frame moves the game 0.167 s at most.
+  / 10 then, the smallest Unity takes at x10, so one frame moved the
+  game 0.167 s at most; since T-0790 round 4 the game's own cap, at most
+  Unity's default 0.3333, over 3: in a fresh process a long frame moves
+  the game as far as in vanilla, 0.333 s; after a save load vanilla's
+  moves it its full length and the start's 0.333 s at most) and goes back
+  to what it was at control and on every way out.
   **The rate is x3 since T-0790** (tester, 2026-12-17, site 4): at x10 a
   start had 113 spawned trees at control against vanilla's 127 and the
   player up to 3.5 cm off vanilla's place; x1 matched vanilla, x3 too on
