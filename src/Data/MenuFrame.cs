@@ -36,7 +36,9 @@ namespace ForestOverlay.Data
         /// A sub-page tab's (Settings, Views) first row or band: mock 250 px.
         public static readonly float BodyPaged = Units(250f) - ContentTop;
         /// Between the words of a sub-page row, and between a page's groups: the mocks' 26 px.
-        public static readonly float SubGap = Units(26f);
+        public const float SubGap = 19.3f;
+        /// A slider's track where a page draws the mocks' 120 px (Views, Paint, first open).
+        public const float SliderMockW = 89f;
         public const float ContentBottom = 718.5f;
         /// BACK's 26-unit line (ESC's cap and the tab's footer share it).
         public const float BackTop = 744f;

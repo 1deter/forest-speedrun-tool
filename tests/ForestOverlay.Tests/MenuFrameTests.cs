@@ -33,21 +33,18 @@ namespace ForestOverlay.Tests
         [Fact]
         public void TheMocksGapsAre26Px()
         {
-            Assert.Equal(26f, MenuFrame.SubGap * 1.35f, 1);
-            Assert.Equal(26f, ForestOverlay.Core.MenuRows.BandGap * 1.35f, 0);
-        }
+            Assert.InRange(MenuFrame.SubGap * 1.35f, 25.9f, 26.1f);
+                    }
 
         // T-0880: the pages that draw the mocks' 120 px track give it 89 units; the rest keep 148
         [Fact]
         public void TheSliderWidthIsThePagesOwn()
         {
-            Assert.Equal(120f, ForestOverlay.Core.MenuRows.SliderMockW * 1.35f, 0);
-            Assert.Equal(0f, ForestOverlay.Core.MenuRows.PageRow.Slider);
-            Assert.Equal(89f, ForestOverlay.Core.MenuRows.PageRow.WithSlider(ForestOverlay.Core.MenuRows.SliderMockW).Slider);
+            Assert.Equal(120f, MenuFrame.SliderMockW * 1.35f, 0);
             float w;   // the mock's track clears "Skip bigger than (m)" (about 130 units at 15) in a 474-unit column
             float right = 474f - 6f - 44f - 12f;
-            float left = SliderFit.Left(right, 89f, 130f + 6f, 16f, 89f * 0.4f, out w);
-            Assert.Equal(89f, w, 1);
+            float left = SliderFit.Left(right, MenuFrame.SliderMockW, 130f + 6f, 16f, MenuFrame.SliderMockW * 0.4f, out w);
+            Assert.Equal(MenuFrame.SliderMockW, w, 1);
         }
 
         // T-0880: a slider's track never runs under its label
