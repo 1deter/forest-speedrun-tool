@@ -634,6 +634,8 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent DeleteRowText = new GUIContent("Delete the runs from the website");
         private static readonly GUIContent DeleteText = new GUIContent("DELETE");
         private static readonly GUIContent UpdatesHead = new GUIContent("UPDATES");
+        private static readonly GUIContent PerfHead = new GUIContent("PERFORMANCE");
+        private static readonly GUIContent CoresText = new GUIContent("Use " + CoreMask.Cores + " processor cores");
         private static readonly GUIContent AtStartupText = new GUIContent("Check for updates at startup");
         private static readonly GUIContent RefreshText = new GUIContent("Refresh lists automatically");
         private static readonly GUIContent TestVersionsText = new GUIContent("Test versions");
@@ -744,7 +746,14 @@ namespace ForestOverlay.Modules
                 net.TestVersions.Value = !net.TestVersions.Value;
                 Ctx.Log.LogInfo("Settings: test versions " + (net.TestVersions.Value ? "on" : "off") + ".");
             }
-
+            if (_fixes != null)
+            {
+                // T-0797: the runner's opt-in core limit (author 2026-12-17), the one
+                // performance switch runners see (decisions.md *No Performance page*).
+                y = DrawHeading(0f, y, cw, PerfHead, false);
+                if (TickRow(ref y, cw, CoresText, _fixes.CoresOn)) _fixes.ToggleCores();   // logs itself
+                y = Note(y, cw, _fixes.CoresNote);   // off: what it is for; on: what it did
+            }
             return y;
         }
 

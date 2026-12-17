@@ -2106,3 +2106,27 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   key the tool reads is listed there; a key bind may carry a held key;
   in-world modes carry no background blocks (notices and the run code
   keep theirs); the keep-or-cut answers for the 11 unplaced features.
+
+## Answers 2026-12-17 (project chat; parity round 5 answers too)
+
+- **Fewer cores for the game is a runner's own setting, off by default**
+  (author, 2026-12-17, T-0797, on T-0534 row 11's +30-40% fps): "it
+  should stay a setting runners turn on themselves, because i have high
+  end hardware that may skew the results". Once opt-in data from other
+  machines shows whether it helps there, it may be baked in with no
+  setting (T-0800). It is the one runner's switch the *No Performance
+  page* rule (2026-12-14) leaves: that rule is about proven fixes, and
+  this one is proven on one machine only. The load-wait speed-up (T-0793) is not
+  part of this answer: it stays behind the parity sampler.
+- **The new-game start's world counts (T-0790 trees / greebles, T-0791
+  the player's place, T-0792 cannibals at site 4)**: iron them out
+  before 1.0, the version put to the moderators; the exact counts are
+  not critical in themselves ("shouldn't really matter too much").
+  (author, 2026-12-17)
+- **The tool's +0.030 degree time-of-day lead at control (T-0623's
+  residual)**: accepted as long as it touches no run tech - the author's
+  understanding is that it only moves cannibal spawns and the time of
+  day; what it touches is to be confirmed from IL. (author, 2026-12-17)
+- **Hard Survival in the parity sampling**: not sampled - Hard Survival is
+  not a category ("we don't do hard survival runs. just hard"); a stored
+  Hard Survival pick starting a Hard game stays as is. (author, 2026-12-17)

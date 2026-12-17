@@ -204,13 +204,16 @@ namespace ForestOverlay.Tests
         }
 
         // T-0623: the fast-forward changed (the frame step is capped), so
-        // a start made the new way must not report mechanism 1's hash.
+        // a start made the new way must not report mechanism 1's hash;
+        // T-0790: x3 instead of x10, not mechanism 2's either.
         [Fact]
         public void Preset_NewGameHashIsNotMechanism1s()
         {
             RunPreset a = RunPreset.NewGame("Any%", "Normal", "planecrashPos14");
-            Assert.True(RunPreset.NewGameMechanism >= 2);
+            Assert.True(RunPreset.NewGameMechanism >= 4);
             Assert.NotEqual(Segment.StateHash("newgame Normal planecrashPos14 mechanism 1"), a.Hash);
+            Assert.NotEqual(Segment.StateHash("newgame Normal planecrashPos14 mechanism 2"), a.Hash);
+            Assert.NotEqual(Segment.StateHash("newgame Normal planecrashPos14 mechanism 3"), a.Hash);
             Assert.Equal("newgame Normal planecrashPos14 mechanism " + RunPreset.NewGameMechanism,
                          RunPreset.NewGameIdentity("Normal", "planecrashPos14"));
         }

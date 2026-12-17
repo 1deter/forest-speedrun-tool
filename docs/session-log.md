@@ -2,6 +2,19 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-17 (merge thread, batch 15)
+
+- **2026-12-16 (project mode: merge thread, batches 1-13; v0.24.472 and
+  .461-.471 released, pre-release, .442-.472 wait for the promote):** checked
+  cloud PRs merge in batches (one site deploy + one release each; tags
+  pushed from the PC, standing go; post-release smoke by the tester).
+  Batch 12 merged the UI pass's closing review (T-0712: mocks, builders'
+  notes, build tasks T-0773..T-0784, T-0786) and T-0751; batch 13 the
+  panels-mode layout (T-0772), T-0533 round 5 prep (T-0771) and the
+  T-0612 overnight result (no mono.dll crash in 1,095 loads; T-0787).
+  Parked for the author: see docs/tasks.md. Next: the coordinator's next
+  runs; docs/areas/cloud.md for project mode.
+
 ## Moved out 2026-12-16 (merge thread, batch 13)
 
 - **2026-12-16 (project mode: merge thread, batches 1-11; v0.24.471 and

@@ -1,0 +1,6 @@
+841a842,843
+>             for _c in [x for x in os.environ.get("R3_SET", "").split(";") if x.strip()]:
+>                 g.bridge(_c.strip())
+863a866,867
+>             for _c in [x for x in os.environ.get("R3_LATE", "").split(";") if x.strip()]:
+>                 g.bridge(_c.strip())

@@ -151,9 +151,9 @@ namespace ForestOverlay.Tests
             RunPreset c = RunPreset.NewGame("x", "Creative", "planecrashPos3");
             RunPreset p = RunPreset.NewGame("x", "Peaceful", "planecrashPos3");
             Assert.True(c.IsNewGame);
-            Assert.Equal(Segment.StateHash("newgame Creative planecrashPos3 mechanism 2"), c.Hash);
+            Assert.Equal(Segment.StateHash("newgame Creative planecrashPos3 mechanism 4"), c.Hash);
             Assert.NotEqual(p.Hash, c.Hash);
-            Assert.Equal(Segment.StateHash("newgame Normal planecrashPos3 mechanism 2"), RunPreset.NewGame("x", "Normal", "planecrashPos3").Hash);
+            Assert.Equal(Segment.StateHash("newgame Normal planecrashPos3 mechanism 4"), RunPreset.NewGame("x", "Normal", "planecrashPos3").Hash);
             RunReport r = new RunReport { NewGameDifficulty = "Creative", NewGameSpawn = "planecrashPos3", NewGameHash = c.Hash };
             Assert.True(r.NewGameHashOk());
         }
