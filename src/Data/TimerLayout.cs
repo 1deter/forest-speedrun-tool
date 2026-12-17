@@ -130,6 +130,15 @@ namespace ForestOverlay.Data
             return Math.Abs(saved - OldDefaultOpacity) < 0.0005f ? DefaultOpacity : saved;
         }
 
+        /// A profile file's stored backdrop ("0.62"), the same rule: exactly the old default moves to the new one, any other text stays.
+        public static string MoveOldOpacityText(string stored)
+        {
+            float v;
+            if (!float.TryParse(stored, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v)) return stored;
+            float next = MoveOldOpacity(v, false);
+            return next == v ? stored : next.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
         /// The finish screen's columns in RunResultsModule's order (split
         /// time, delta, segment time, best segment, saved / lost): split
         /// time and delta.

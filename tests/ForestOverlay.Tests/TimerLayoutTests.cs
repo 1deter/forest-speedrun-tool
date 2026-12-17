@@ -257,5 +257,22 @@ namespace ForestOverlay.Tests
             Assert.Equal(0.7f, TimerLayout.MoveOldOpacity(0.7f, false));     // a value the runner set stays
             Assert.Equal(0f, TimerLayout.MoveOldOpacity(0f, false));
         }
+
+        [Fact]
+        public void AProfileFileMovesBeforeItIsPutIn()
+        {
+            // T-0893: every profile save wrote 0.62; the files move first, so loading one does not bring 62 back
+            HudProfile old = HudProfile.Parse("@Splits.PanelOpacity = 0.62\n@Splits.Look = Panel\n");
+            Assert.True(old.Rewrite("Splits.PanelOpacity", TimerLayout.MoveOldOpacityText));
+            float loaded = float.Parse(old.Get("Splits.PanelOpacity"), System.Globalization.CultureInfo.InvariantCulture);
+            Assert.Equal(0.86f, loaded);
+            Assert.Equal("Panel", old.Get("Splits.Look"));
+            // a picked value, a missing key and an odd text stay
+            HudProfile mine = HudProfile.Parse("@Splits.PanelOpacity = 0.7\n");
+            Assert.False(mine.Rewrite("Splits.PanelOpacity", TimerLayout.MoveOldOpacityText));
+            Assert.Equal("0.7", mine.Get("Splits.PanelOpacity"));
+            Assert.False(mine.Rewrite("Splits.Nope", TimerLayout.MoveOldOpacityText));
+            Assert.Equal("x", TimerLayout.MoveOldOpacityText("x"));
+        }
     }
 }

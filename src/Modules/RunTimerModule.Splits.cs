@@ -43,6 +43,7 @@ namespace ForestOverlay.Modules
 
         private ConfigEntry<bool> _splitsPanel, _timerInPanel;
         private ConfigEntry<float> _panelX, _panelY, _panelWidth, _panelOpacity;
+        private ConfigEntry<bool> _opacityMoved;
         private ConfigEntry<int> _panelRows;
         // T-0742 (mock T-0712-timer rev 3c): the look, column headings, the three colours.
         private ConfigEntry<string> _lookCfg, _aheadCfg, _behindCfg, _goldCfg;
@@ -229,7 +230,7 @@ namespace ForestOverlay.Modules
             ConfigEntry<bool> opacityMoved = c.Bind("Splits", "PanelOpacityMoved", false,
                 "Set once the panel backdrop's old default (62%) was moved to the new one (86%); leave it.");
             float nextOpacity = TimerLayout.MoveOldOpacity(_panelOpacity.Value, opacityMoved.Value);
-            if (!opacityMoved.Value) opacityMoved.Value = true;
+            _opacityMoved = opacityMoved;   // set by HudWidgets once the profile files moved too (RegisterSplitsProfile)
             if (nextOpacity != _panelOpacity.Value)
             {
                 _panelOpacity.Value = nextOpacity;
@@ -280,6 +281,8 @@ namespace ForestOverlay.Modules
         private void RegisterSplitsProfile()
         {
             HudWidgets profiles = Host.Hud.Widgets;
+            // the profile files hold the backdrop too and put it back on load: they move first, then the flag is set (T-0893)
+            profiles.RegisterProfileMigration("Splits.PanelOpacity", TimerLayout.MoveOldOpacityText, _opacityMoved);
             profiles.RegisterProfileEntry(_splitsPanel, null);
             profiles.RegisterProfileEntry(_timerInPanel, SplitsOptionApplier(_timerInPanel));
             profiles.RegisterProfileEntry(_panelX, null, ProfileUnit.X);
