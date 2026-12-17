@@ -1,0 +1,130 @@
+[Message:   BepInEx] BepInEx 5.4.23.5 - TheForest (11/30/2026 5:35:32 PM)
+[Info   :   BepInEx] Running under Unity v5.6.5.1082900
+[Info   :   BepInEx] CLR runtime version: 2.0.50727.1433
+[Info   :   BepInEx] Supports SRE: True
+[Info   :   BepInEx] System platform: Bits64, Windows
+[Message:   BepInEx] Preloader started
+[Info   :   BepInEx] Loaded 1 patcher method from [BepInEx.Preloader 5.4.23.5]
+[Info   :   BepInEx] Loaded 2 patcher methods from [ForestOverlay.Updater 1.0.0.0]
+[Info   :   BepInEx] 3 patcher plugins loaded
+[Info   :ForestOverlay.Updater] No staged update.
+[Info   :   BepInEx] Patching [UnityEngine] with [BepInEx.Chainloader]
+[Message:   BepInEx] Preloader finished
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Message:   BepInEx] Chainloader ready
+[Message:   BepInEx] Chainloader started
+[Info   :   BepInEx] 1 plugin to load
+[Info   :   BepInEx] Loading [ForestOverlay 0.24.473]
+[Info   :ForestOverlay] ForestOverlay v0.24.473 loading (net35 / Unity 5.6).
+[Info   :ForestOverlay] Log copies: this session -> C:\program files (x86)\steam\steamapps\common\The Forest\BepInEx\config\ForestOverlay\logs\LogOutput-2026-12-17_09-10-33.log (keeping 3 previous, 5 old deleted)
+[Info   :ForestOverlay] Unity errors: logged here and to logs/unity.log (repeats counted, at most 30 lines a minute)
+[Info   :ForestOverlay] Shipped data: 1 file(s) written, 1 already current.
+[Info   :ForestOverlay] Updater: updated -> C:\program files (x86)\steam\steamapps\common\The Forest\BepInEx\patchers\ForestOverlay.Updater.dll
+[Info   :ForestOverlay] GameEvents: 10/10 hooks installed.
+[Info   :ForestOverlay] Inventory frame rate: the inventory runs at the runner's own frame rate setting, not the game's 60 fps cap.
+[Info   :ForestOverlay] Network: check at startup on, refresh automatically on, test versions off.
+[Info   :ForestOverlay] DeathHooks: landing hook installed (hitReactions:True animator:True clamp:True look:True jump:True unfreeze:True).
+[Info   :ForestOverlay] UiFont: Montserrat-Regular found
+[Info   :ForestOverlay]   module ready: mainwindow
+[Info   :ForestOverlay]   module ready: update
+[Info   :ForestOverlay]   module ready: settings
+[Info   :ForestOverlay]   module ready: runinfo
+[Info   :ForestOverlay]   module ready: inventory
+[Info   :ForestOverlay] Collection list: 87 entries / 1 file(s)
+[Info   :ForestOverlay]   module ready: collectibles
+[Info   :ForestOverlay] FastBuild: 2 Creative read(s) in Craft_Structure.Update follow the switch.
+[Info   :ForestOverlay]   module ready: inventorytools
+[Info   :ForestOverlay]   module ready: debugview
+[Info   :ForestOverlay] Segments: 1 segments / 1 file(s) from C:\program files (x86)\steam\steamapps\common\The Forest\BepInEx\config\ForestOverlay\segments
+[Info   :ForestOverlay]   module ready: practice
+[Info   :ForestOverlay] PickupKeeper: hooked, collect watched, despawn timers watched.
+[Info   :ForestOverlay] PanelKeeper: hooked (look 2/2).
+[Info   :ForestOverlay] BossHold: hooked.
+[Info   :ForestOverlay] SwimTools: hooked.
+[Info   :ForestOverlay] SetupHold: hooked.
+[Info   :ForestOverlay] NatureKeeper: hooked (6/6).
+[Info   :ForestOverlay] FireKeeper: hooked (7/7).
+[Info   :ForestOverlay] GreebleKeeper: hooked.
+[Info   :ForestOverlay] BreakableKeeper: hooked.
+[Info   :ForestOverlay] CutsceneAudio: hooked.
+[Info   :ForestOverlay] PathfindingWatch: watching 4 UpdateGraphs overload(s), Awake, OnDestroy.
+[Info   :ForestOverlay]   module ready: savestates
+[Info   :ForestOverlay] Run item track: 9 inventory methods watched.
+[Info   :ForestOverlay] Load-removed time: the game's load state from FinishGameLoad + LevelLoadingOperation.
+[Info   :ForestOverlay]   module ready: runtimer
+[Info   :ForestOverlay]   module ready: runresults
+[Info   :ForestOverlay] Replay buildings: watching blueprints placed, structures finished.
+[Info   :ForestOverlay]   module ready: practicerun
+[Info   :ForestOverlay] DeathHooks: 2/2 death hooks.
+[Info   :ForestOverlay]   module ready: deaths
+[Info   :ForestOverlay]   module ready: deathtools
+[Info   :ForestOverlay]   module ready: community
+[Info   :ForestOverlay]   module ready: upload
+[Info   :ForestOverlay] Problems: reports off, 27 known problem(s), install i-adfde5d20794435f8a40.
+[Info   :ForestOverlay]   module ready: problems
+[Info   :ForestOverlay] MoveWatch: watching cave entrances (<doCave>c__Iterator0.MoveNext).
+[Info   :ForestOverlay] MoveWatch: watching landings (FirstPersonCharacter.HandleLanded).
+[Info   :ForestOverlay] ClipWatch: watching physics steps (the player's collision proxies + a FixedUpdate).
+[Info   :ForestOverlay] MoveWatch: watching the explosion knockback (<enableExplodeCamera>c__Iterator0.MoveNext).
+[Info   :ForestOverlay] Run audit: watching the game's events (25/25), the pause menu, rides (13 methods).
+[Info   :ForestOverlay]   module ready: runmode
+[Info   :ForestOverlay]   module ready: runstab
+[Info   :ForestOverlay]   module ready: map
+[Info   :ForestOverlay]   module ready: paint
+[Info   :ForestOverlay]   module ready: inputs
+[Info   :ForestOverlay]   module ready: gamecontrols
+[Info   :ForestOverlay]   module ready: zoneeditor
+[Info   :ForestOverlay] LeakedThreads: installed (WorkScheduler, FocusLostAudio).
+[Info   :ForestOverlay] PathPoolCleanup: installed.
+[Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+[Info   :ForestOverlay] Performance patch 'OverlayLayoutOnlyForWindows': on.
+[Info   :ForestOverlay] Performance patch 'PostProcessingNoLayout': on.
+[Info   :ForestOverlay] Performance patch 'OceanNoBoxing': on.
+[Info   :ForestOverlay] Performance patch 'AtmosphereReuseArrays': on.
+[Info   :ForestOverlay] Performance patch 'MergeAssetUnloads': on.
+[Info   :ForestOverlay] Performance patch 'VRSwitcherNoLayout': on.
+[Info   :ForestOverlay] Performance patch 'EndgameAsyncForRestores': on.
+[Info   :ForestOverlay] Performance patch 'EndgameAsyncAtVaultDoor': on.
+[Info   :ForestOverlay] Performance patch 'SkipEndgameAnimSweepAtLoad': on.
+[Info   :ForestOverlay] Performance patch 'TerrainGrassCameraOff': on.
+[Info   :ForestOverlay] Performance patch 'EndgameScreenOnDemand': on.
+[Info   :ForestOverlay] Performance patch 'ParticlesInMainCamera': on.
+[Info   :ForestOverlay] Performance patch 'NavRemovalOwnArea': on.
+[Info   :ForestOverlay] Performance patch 'SunPostProcessKeepMaterial': on.
+[Info   :ForestOverlay] Performance patch 'RestoreKeepLastRead': on.
+[Info   :ForestOverlay] Performance patch 'RestoreRemoveWreckCutters': on.
+[Info   :ForestOverlay] Performance patch 'RestoreSkipStreamingSweep': on.
+[Info   :ForestOverlay] Performance patch 'CheckpointCaptureLean': on.
+[Info   :ForestOverlay] Performance patch 'CheckpointCaptureSpread': on.
+[Info   :ForestOverlay] Performance patch 'RestoreSkipSameWreckNav': on.
+[Info   :ForestOverlay] Performance patch 'OceanReuseConditionKey': on.
+[Info   :ForestOverlay] Performance patch 'CaveSpawnSortNoClosure': on.
+[Info   :ForestOverlay] Performance patch 'TerrainTextureCache': on.
+[Info   :ForestOverlay] Performance patch 'FishSpawnNoIdleCoroutine': on.
+[Info   :ForestOverlay]   module ready: gamefixes
+[Info   :ForestOverlay]   module ready: displaymode
+[Info   :ForestOverlay]   module ready: optionmenus
+[Info   :ForestOverlay] HUD scale: 1920x1080 (reference 1920x1200), sizes follow the screen, GUI x0.9.
+[Info   :ForestOverlay] HUD profile: Default (1 in C:\program files (x86)\steam\steamapps\common\The Forest\BepInEx\config\ForestOverlay\hud).
+[Info   :ForestOverlay] Stall: watching the main thread (a line when it stops for 10 s)
+[Info   :ForestOverlay] Modules: 28 registered.
+[Info   :ForestOverlay] Practice pack: loaded (ForestOverlay.Practice.dll v0.24.473, 10 modules).
+[Info   :ForestOverlay] Profile: Practice, 28 modules built, 0 skipped (none), 123 patched methods.
+[Info   :ForestOverlay] Keys: Slash Search every setting, tab and key | F2 Open Forest Overlay | None Open Updates tab | None Open Settings tab | None Open 100% tab | None Show what is missing (hold) | None Open Views tab | KeypadMultiply Toggle freecam | W Fly: forward | S Fly: back | A Fly: left | D Fly: right | Q Fly: down | E Fly: up | LeftShift Fly: fast (hold) | LeftControl Fly: slow (hold) | F6 Save spot here | F7 Restart the selected spot (restores its start state) | None Open Practice tab | F12 Manual split / finish | LeftBracket Abort run | None Splits: next comparison | None Show / hide the timer (the splits panel, else the free timer) | None Free timer: start / stop | None Free timer: reset | None Free timer: split | None Free timer: undo split | F3 Hide / show the finish screen | F4 Finish screen: view the run on the website | UpArrow Finish screen: scroll up (hold to keep scrolling) | DownArrow Finish screen: scroll down (hold to keep scrolling) | None Restart from checkpoint (the last one used, else the latest) | None Replay camera on / off (watch the comparison run) | None Recordings: record / done (no spot needed) | Space Replay: play / pause | LeftShift + LeftArrow Replay: back 1 s | LeftShift + RightArrow Replay: forward 1 s | LeftArrow Replay: back 5 s | RightArrow Replay: forward 5 s | Comma Replay: back a frame | Period Replay: forward a frame | DownArrow Replay: slower | UpArrow Replay: faster | V Replay: next view | Alpha1 Replay: show / hide the splits | Alpha2 Replay: show / hide the inputs | Alpha3 Replay: show / hide the actions | Mouse1 Replay: free / lock the cursor | R Replay: from the start | Mouse3 Paint (hold) | Mouse4 Erase paint (hold) | X Undo the last paint stroke | Mouse0 Zone editor: place a corner, then the height | Mouse1 Zone editor: take back a click | LeftShift + R Zone editor: turn the grid left (the mouse wheel turns it too) | R Zone editor: turn the grid right (the mouse wheel turns it too) | Tab Zone editor: next zone | LeftShift + Tab Zone editor: previous zone | G Zone editor: grid size | Backspace Zone editor: remove the picked checkpoint | Return Zone editor: done (leave) | F5 Show / hide ALL overlay UI | None Show / hide the HUD values
+[Message:   BepInEx] Chainloader startup complete
+[Info   :   Console] Rewired: Searching for compatible XInput library...
+[Info   :   Console] Rewired: Found Xinput1_4.dll.
+[Info   :ForestOverlay] Player acquired via camRoot:FakeCave
+[Info   :ForestOverlay] WorldEvents: caves, clothing, passengers, starts.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] TickOffSystem bound. type:True animal:True item:True ticked:True tickGo:True
+[Info   :ForestOverlay] PassengerManifest bound: yes, Owns yes.
+[Info   :ForestOverlay] Item catalogue: 231 items
+[Info   :ForestOverlay] TitleLine: beside the game's build number, drawn by the game's menu (title visit 1)
+[Info   :ForestOverlay] Update check: up to date (v0.24.473)
+[Info   :   Console] Rewired: [WARNING] The Action "Mouse ScrollWheel" does not exist. You can create Actions in the editor.
+[Info   :ForestOverlay] Run mode: 1 category from the site.
+[Info   :ForestOverlay] Perf (30 s): 60.1 fps, worst 134 ms, 1 over 50 ms, GC x1 (GC frames 45 ms avg, 45 max) | overlay tick 0.02 ms avg, 3.61 max | GL 0.00 ms/frame, 0.0 passes (0.0 skipped), 0 verts/frame | heap +187 KB/s, overlay +30.5 KB/s
+[Info   :ForestOverlay] System: AMD Ryzen 7 7800X3D 8-Core Processor  (16 threads), 63 GB | NVIDIA GeForce RTX 4080 SUPER (16045 MB, Direct3D11, multithreaded) | 1920x1080 windowed, vsync 0, fps cap 60 | quality 'Ultra Low', shadows HardOnly 60 m x1 Low, lod bias 1, pixel lights 0, textures 1/4 | game options: DrawDistance Medium, Preset Custom, MotionBlur None, GrassDistance 50, GrassMode CPU, GrassDensity 0.15, SSAOType UNITY, SSAO Off, SEBloom None, CA Normal, Fg Normal, DofTech None, screenSpaceReflection Off, volumetricClouds Off, SunshineOcclusion Off, VolumetricsType Hx, SkyLighting Off, postEffectSystem DX11, Caustics Off, AntiAliasing None, LightmapResolution 128, LightDistance 30, LightmapUpdateIntervalFrames 2, FarShadowMode Off, TextureQuality QuaterRes, ShadowLevel UltraLow, cascadeCount NoCascades_laptop, ScatterResolution Eighth, ScatterSamplingQuality Low, TerrainQuality SIMPLE, ReflexionMode Off, OceanQuality Flat, MaterialQuality High | main camera DeferredShading, HDR
+[Info   :ForestOverlay] Frame (30 s, 1802 frames): 16.57 ms/frame = waiting 7.11 (GPU / render thread / present) + start to Update 8.42 (0.12 without a physics step, 8.55 with, 99% of frames) + Update to LateUpdate 0.08 + to rendering 0.06 + cameras and OnGUI 0.92
+[Info   :ForestOverlay]   cameras: BG Cam 0.36 +0.08 after, Camera 0.25, CameraGhostTint 0.20 +0.02 after
