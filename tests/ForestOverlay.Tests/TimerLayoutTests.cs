@@ -12,6 +12,23 @@ namespace ForestOverlay.Tests
     public class TimerLayoutTests
     {
         [Fact]
+        public void TheFinishScreenWidensToHoldItsColumnsAndANamesRoom()
+        {
+            // the default two columns at 3 decimals (130 + 110) fit the saved 640
+            Assert.Equal(640f, TimerLayout.ResultWidth(640f, 240f, 0f, 30f, 1904f));
+            // all five (130 + 110 + 130 + 130 + 150): the names keep their 180 (T-0861)
+            Assert.Equal(650f + 180f + 60f, TimerLayout.ResultWidth(640f, 650f, 0f, 30f, 1904f));
+            // the scroll bar's room too
+            Assert.Equal(650f + 14f + 180f + 60f, TimerLayout.ResultWidth(640f, 650f, 14f, 30f, 1904f));
+            // a wider saved width stays
+            Assert.Equal(1000f, TimerLayout.ResultWidth(1000f, 650f, 0f, 30f, 1904f));
+            // never wider than the screen
+            Assert.Equal(800f, TimerLayout.ResultWidth(640f, 650f, 0f, 30f, 800f));
+            // no table (one row, no comparison): the saved width
+            Assert.Equal(640f, TimerLayout.ResultWidth(640f, 0f, 0f, 30f, 1904f));
+        }
+
+        [Fact]
         public void SampleNumbersFollowTheDecimalsChoice()
         {
             // T-0836: the Edit HUD finish-screen sample is written with 3 decimals
