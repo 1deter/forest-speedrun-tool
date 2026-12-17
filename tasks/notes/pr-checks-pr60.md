@@ -173,3 +173,18 @@ First step: Slot 3 loaded by the menu (held 20 s), then the reset to a new game 
 | tool x3 | 2 | 176, 176 | 415, 415 | 13, 15 | 512, 512 | -245.986, 415.020 / -245.980, 415.009 | 0.27, 1.60 | 6.1 s, 6.1 s (control after 10.7 s, ff 6.0 s real) |
 | vanilla | 2 | 185, 180 | 417, 418 | 15, 13 | 512, 612 | -245.972, 414.989 / -245.976, 414.995 | 2.45, 2.34 | 15.4 s |
 After a save load vanilla keeps 180-185 trees (fresh-process range 174-182); the tool 176 / 176, so 4-9 trees (2-5 %) fewer, CGR 415 against 417-418. That is not the 113 collapse: the long-frame fix works after a load, with a small remaining gap that n 2 cannot size (vanilla's own spread at one site is 174-182). The cap after the load was not read live (assumed 9 per game-notes).
+
+## T-0831 / T-0832 (6a4b6c64; forest-tester, 2026-12-17, EXPO off, v0.24.472 Dev run file alone) - STOPPED EARLY on the coordinator's request (release smoke needs the game)
+
+Set-up as rounds 2-4 (slots 1 / 3, cfg, categories.txt backed up and restored byte-identical; SendRuns false; sampler installed and removed). Driver `pr60-r5-tools/parity-drive-r5.py` = parity-drive.py + the r4b diff + a log of the bridge reply to the R3_LATE commands (`bridge-*.log`; its first line holds older out.txt text, read the last value of each reply). P12b at site 8, Slot 3 loaded by the menu (held 20 s), then F7 held (category any-newgame-test), one driver call per start.
+
+### T-0832 (site 8 after a Slot 3 load; control+35 heavy)
+| set-up | n | TreeHealth | CGR | mutantAI | slots | place x, z | maximumDeltaTime after load / at start |
+|---|---|---|---|---|---|---|---|
+| tool x3, default step | 5 | 176 x5 | 415, 415, 415, 414, 415 | 13, 12, 15, 15, 15 | 512 x5 | -245.980..-245.986, 415.012..415.021 | 9 / 0.1111 (0.3333 / 3) |
+| tool x3, ForwardStep 9 (cap 3) | 3 (stopped) | 177 x3 | 416, 418, 417 | 14, 12, 15 | 612 x3 | -245.986..-245.987, 415.023..415.024 | 9 / 3 (9 / 3) |
+| vanilla | 0 (not run) | round 4: 185, 180 (fresh-process 174-182) | 417-418 | | 512, 612 | | |
+The cap is read live: 9 after the load (as game-notes say), then 0.1111 at the start with the default step, 3 with ForwardStep 9. The default step is deterministic at 176 (5 of 5); ForwardStep 9 gives 177 (3 of 3), 1 tree different, and slots 612 (vanilla after a load gave 512 and 612). Neither reaches 180-185; the vanilla n 5 side was NOT run, so the size of the gap (4-9 trees, 2-5 %) stays at round 4's n 2. Verdict: not closed; ForwardStep 9 is no better in a way n 3 can show (177 against 176); gap not sized.
+
+### T-0831
+NOT CHECKED: not started (sampler P12a site 5 at FastForward 1, the greebles.* parity compare and the IL part). The IL part needs tools/ILScan, not tried.
