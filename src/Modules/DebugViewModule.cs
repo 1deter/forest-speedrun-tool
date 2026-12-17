@@ -770,6 +770,7 @@ namespace ForestOverlay.Modules
             float h = ViewsLayout.PictureWidth(p.Preview) * ViewsLayout.PreviewH / ViewsLayout.PreviewW;
             r = new Rect(p.PreviewX, y + MenuRows.BandH + 6f, fw, h);
             if (MenuRows.BandH + 6f + h > end) end = MenuRows.BandH + 6f + h;
+            MenuRows.Fill(new Rect(ViewsLayout.PreviewRuleX(p), 0f, 1f, end), MenuRows.Line);   // the rule before the column, every page (T-0931)
             return r.y >= _frame.ViewTop && r.yMax <= _frame.ViewBottom;
         }
 

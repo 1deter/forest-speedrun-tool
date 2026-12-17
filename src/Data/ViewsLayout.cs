@@ -34,6 +34,10 @@ namespace ForestOverlay.Data
             public float PreviewX, Preview;
         }
 
+        /// Where the 1 px rule before the PREVIEW column sits (the mock has one before every column, the REPLAY page's
+        /// empty middle one too; T-0931): half a gap left of the band. -1 when the page has no preview.
+        public static float PreviewRuleX(Plan p) { return p.Preview > 0f ? p.PreviewX - Gap * 0.5f : -1f; }
+
         /// `wanted` columns (1 or 2) for the page; `plainCol` the menu's column width, used
         /// when the preview is hidden.
         public static Plan Make(float w, int wanted, float plainCol)

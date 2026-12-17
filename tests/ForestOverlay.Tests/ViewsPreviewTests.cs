@@ -163,5 +163,22 @@ namespace ForestOverlay.Tests
             ViewsPreviewMath.ReplayFigure(2, out x, out y, out s, out shown);
             Assert.True(shown); Assert.True(s < 1f);
         }
+
+        [Theory]
+        [InlineData(1278f, 2)]
+        [InlineData(1278f, 1)]   // REPLAY asks for one column: the rule is still drawn before PREVIEW
+        [InlineData(700f, 1)]
+        public void ARuleSitsBeforeThePreviewWhateverTheColumnCount(float w, int wanted)
+        {
+            ViewsLayout.Plan p = ViewsLayout.Make(w, wanted, MenuFrame.ColW);
+            Assert.True(p.Preview > 0f);
+            Assert.Equal(p.PreviewX - ViewsLayout.Gap * 0.5f, ViewsLayout.PreviewRuleX(p));
+        }
+
+        [Fact]
+        public void NoPreviewNoRule()
+        {
+            Assert.Equal(-1f, ViewsLayout.PreviewRuleX(ViewsLayout.Make(300f, 1, MenuFrame.ColW)));
+        }
     }
 }
