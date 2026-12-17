@@ -268,6 +268,7 @@ namespace ForestOverlay.Game
                     _grace.On();
                     if (_grace.ResizedWithin(now, 1f)) _log.LogInfo("PauseEntry: the pause menu stayed off after a resolution change.");
                     _menuWasOn = false;
+                    _optionsBackWaiting = false;   // a BACK check still waiting must not run on the next pause (T-0894)
                     if (_back.TakePausedByUs())
                     {
                         // F2's pause ended some other way (a cutscene, a death): the menu goes with it.
