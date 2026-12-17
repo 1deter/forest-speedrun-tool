@@ -140,5 +140,18 @@ namespace ForestOverlay.Tests
             Assert.Equal("waiting for a moderator", RunsBoard.VerdictWord("amber"));
             Assert.Equal("Hard Survival", RunsBoard.DifficultyName("HardSurvival"));
         }
+
+        // T-0867 (audit r3 I-0260): the rows leave room for the CHECK NOW row under the status line.
+        [Fact]
+        public void TheBoardLeavesRoomForCheckNow()
+        {
+            // 610 tall: 610 - 153 - 22 = 435 -> 14 rows of 30 (15 without the CHECK NOW row)
+            Assert.Equal(14, RunsBoard.MenuRows(610f, 30f, 22f, false));
+            Assert.Equal(15, RunsBoard.MenuRows(610f, 30f, 0f, false));
+            // the list (rows + 1) and everything under it end inside the column
+            int rows = RunsBoard.MenuRows(610f, 30f, 22f, false);
+            Assert.True(62f + (rows + 1) * 30f + 1f + 14f + 28f + 18f + 22f <= 610f);
+            Assert.Equal(4, RunsBoard.MenuRows(100f, 30f, 22f, true));
+        }
     }
 }

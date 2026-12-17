@@ -393,16 +393,31 @@ namespace ForestOverlay.Modules
 
         // --- the code on screen ------------------------------------------------------
 
+        private int _subKey = -1;
+
+        /// "F7 STARTS A NEW RUN" / "F7 RESTARTS THE RUN" with the key bound; unbound: no line.
+        private static string NextRunLine(HotkeyMap.Binding key, bool newGame)
+        {
+            string name = key != null ? HotkeyMap.Name(key.Held, key.Key) : "";
+            return NotValidWords.NextRun(name, newGame);
+        }
+
         // Without allocating unless it changed (called every frame in run mode).
         private void RebuildSub()
         {
             int bits = (_attemptOpen ? 1 : 0) | (_online ? 2 : 0) | (_offline ? 4 : 0) | (_newGameMode ? 16 : 0);
-            if (bits == _subState && Ctx.Run.Attempt == _subAttempt && Ctx.Run.Flags.Count == _subFlags) return;
+            // the key that starts the next attempt: the run file's F7 (a new game or the run spot,
+            // StartNewGameKey) while official runs are allowed, else the practice file's restart
+            HotkeyMap.Binding next = _attemptOpen ? null : Host.Hotkeys.Find(NotValidWords.NextRunKey(OfficialRunsAllowed));
+            int nextKey = next == null ? 0 : KeyChord.ClashCode((int)next.Held, (int)next.Key);
+            if (bits == _subState && Ctx.Run.Attempt == _subAttempt && Ctx.Run.Flags.Count == _subFlags && nextKey == _subKey) return;
             _subState = bits;
+            _subKey = nextKey;
             _subAttempt = Ctx.Run.Attempt;
             _subFlags = Ctx.Run.Flags.Count;
             _codeWhyFull = "";
-            if (!_attemptOpen) { _codeSub.text = _newGameMode ? "RUN MODE - next attempt: F7 (new game)" : "RUN MODE - next attempt: F7 on the run spot"; return; }
+            // between attempts: what the next one takes, in the runner's words and bound key (audit r3 I-0263)
+            if (!_attemptOpen) { _codeSub.text = NextRunLine(next, _newGameMode); return; }
             // A valid run shows the code alone - no run number (author, 2026-12-16,
             // T-0712 round 4, T-0779; online or not is the results' and the
             // receipt's); a flagged one NOT VALID and, under it, the newest

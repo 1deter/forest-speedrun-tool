@@ -245,5 +245,16 @@ namespace ForestOverlay.Tests
             Assert.True(GameNumbers.Bad("150", 1, 99));
             Assert.True(GameNumbers.Bad("x", 1, 99));
         }
+
+        // audit r3 I-0264: a group's rows in the mock's order, the rest after in the order made.
+        [Fact]
+        public void KeyRowsFollowTheMocksOrder()
+        {
+            string[] ids = { "run.resultsUp", "run.manualSplit", "run.resultsToggle", "run.startNewGame", "run.abort", "panel.search", "panel.main", "run.resultsDown" };
+            int[] order = KeyPage.RowsInOrder(ids);
+            string[] got = new string[order.Length];
+            for (int i = 0; i < order.Length; i++) got[i] = ids[order[i]];
+            Assert.Equal(new[] { "run.startNewGame", "run.abort", "run.manualSplit", "run.resultsToggle", "panel.main", "panel.search", "run.resultsUp", "run.resultsDown" }, got);
+        }
     }
 }

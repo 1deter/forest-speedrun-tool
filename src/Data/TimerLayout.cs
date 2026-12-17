@@ -135,6 +135,31 @@ namespace ForestOverlay.Data
         /// Rows the finish screen shows before it scrolls.
         public const int DefaultResultRows = 10;
 
+        /// The room a split name keeps on the finish screen before the panel
+        /// widens (T-0861, mock T-0712-timer cust: 860 wide, its names about 180).
+        public const float ResultNameRoom = 180f;
+
+        /// The finish screen's width: the saved `width`, widened to hold the
+        /// ticked columns (`columnsW`), the scroll bar (`barW`), a name's room
+        /// and the side padding (`padX` each side); never wider than `maxW`
+        /// (the screen), where the columns then share as before.
+        public static float ResultWidth(float width, float columnsW, float barW, float padX, float maxW)
+        {
+            float need = columnsW > 0f ? columnsW + barW + ResultNameRoom + 2f * padX : 0f;
+            float w = width > need ? width : need;
+            return w > maxW ? maxW : w;
+        }
+
+        /// The width saved after a side of the finish screen was dragged to
+        /// `live`: as dragged, unless it is no wider than the ticked columns
+        /// need (`columnsMin`, the widened panel): then the saved width stays
+        /// (or narrows to `live`), so unticking columns brings it back (T-0861).
+        public static float ResultWidthSaved(float saved, float live, float columnsMin)
+        {
+            if (live > columnsMin) return live;
+            return live < saved ? live : saved;
+        }
+
         // --- the timer's row window ---------------------------------------
 
         /// How many rows show: all when they fit, else `setting` (at least 2:

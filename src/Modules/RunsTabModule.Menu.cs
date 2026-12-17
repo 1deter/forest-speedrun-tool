@@ -32,6 +32,7 @@ namespace ForestOverlay.Modules
         private static readonly Color YouBg = new Color(0.09f, 0.078f, 0f, 1f);
         private static readonly Color SelBg = new Color(0.09f, 0.09f, 0.09f, 1f);
         private const float MRow = 30f, MGut = 8f;
+        private const float CheckRowH = 22f;   // DrawBoardStatus's CHECK NOW row
 
         private int _boardFirst, _splitFirst;
         private string _splitFor = "";
@@ -77,8 +78,9 @@ namespace ForestOverlay.Modules
                 {
                     string diff = _runMode.StripNewGame ? RunsBoard.BoardDifficulty(cat, _runMode.Difficulty) : "";
                     BoardState b = Boards.Get(cat.Id, diff, _view);
-                    // the status under the list is one line; the Upload hint may wrap onto a second (4:3), so it keeps room above BACK
-                    int rows = Math.Max(4, (int)Math.Floor((colH - 32f - 30f - 30f - 1f - 34f - 26f - (b.NeedsUploads ? 16f : 0f)) / MRow));
+                    // the status under the list is one line; the Upload hint may wrap onto a second (4:3), so it keeps room above BACK;
+                    // and the CHECK NOW row under it (22, DrawBoardStatus) - it was cut in half by BACK (audit r3 I-0260)
+                    int rows = RunsBoard.MenuRows(colH, MRow, CheckRowH, b.NeedsUploads);
                     _board = b;
                     if (!string.Equals(b.Key, _lastBoardKey)) { _lastBoardKey = b.Key; _boardFirst = 0; }
                     YouOf(b);

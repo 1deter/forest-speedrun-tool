@@ -2004,7 +2004,7 @@ Written by RunResultsModule.cs; info.
 Meaning: The runner dragged the results panel's right edge in Edit HUD mode; its new width.
 Written by RunResultsModule.cs; info.
 
-- info `Results panel resized to <..> px wide, <_resRowsCfg.Value> rows.`
+- info `Results panel resized to <..> px wide (saved <..>), <_resRowsCfg.Value> rows.`
 
 ## `Run`
 

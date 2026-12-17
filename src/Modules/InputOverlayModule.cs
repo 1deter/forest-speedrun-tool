@@ -40,7 +40,7 @@ namespace ForestOverlay.Modules
         private const string SnapId = "inputs";
         private const float EdgeGrab = 6f;       // the frame's grab, as the finish screen's
         private const float DragStartPx = 4f;    // a press that moves less is a click (picks the key)
-        private const int LabelBase = 15, NameBase = 9;
+        private const int LabelBase = 15, NameBase = 10, NameMin = 8;   // the mock's 10 px names (T-0862)
         private const float MinOpacity = 0.1f;
         private const float DefaultOpacity = 0.8f;   // the mock's 80 (T-0835); a saved value stays
         private const float WriteAfter = 0.5f;
@@ -440,7 +440,7 @@ namespace ForestOverlay.Modules
             Color on = DarkText[colour] ? new Color(0.07f, 0.07f, 0.07f, 1f) : Color.white;
             _txtLit.normal.textColor = on;
             _nameLit.normal.textColor = new Color(on.r, on.g, on.b, 0.8f);
-            _nameTxt.normal.textColor = new Color(1f, 1f, 1f, 0.45f);
+            _nameTxt.normal.textColor = new Color(1f, 1f, 1f, 0.57f);   // the key text's .6 at the mock's .95
         }
 
         // Each label sized once per size / key list: the words shrink to stay inside their key.
@@ -450,6 +450,7 @@ namespace ForestOverlay.Modules
             _fitDirty = false;
             _fitPitch = scale;
             int size = Mathf.Max(6, Mathf.RoundToInt(LabelBase * scale)), nameSize = Mathf.Max(6, Mathf.RoundToInt(NameBase * scale));
+            int nameMin = Mathf.Max(6, Mathf.RoundToInt(NameMin * scale));
             for (int i = 0; i < _cells.Count; i++)
             {
                 Cell c = _cells[i];
@@ -460,9 +461,11 @@ namespace ForestOverlay.Modules
                 c.NameFitSize = nameSize;
                 if (c.Action != null)
                 {
+                    // a name has the tile's width less a pixel each side (the mock's nowrap names), 8 px at least
                     _nameTxt.fontSize = nameSize;
-                    float g = Mathf.Min(1f, avail / Mathf.Max(1f, _nameTxt.CalcSize(c.Action).x));
-                    c.NameFitSize = Mathf.Max(6, Mathf.FloorToInt(nameSize * g));
+                    float nameAvail = Mathf.Max(8f, c.Rect.width - 2f * scale);
+                    float g = Mathf.Min(1f, nameAvail / Mathf.Max(1f, _nameTxt.CalcSize(c.Action).x));
+                    c.NameFitSize = Mathf.Max(nameMin, Mathf.FloorToInt(nameSize * g));
                 }
             }
         }
@@ -604,7 +607,7 @@ namespace ForestOverlay.Modules
             CrispText.LabelPlain(new Rect(r.x, ly, r.width, lh), c.Label, txt);
             if (names)
             {
-                nameTxt.fontSize = top > 0f ? Mathf.Max(6, Mathf.Min(c.NameFitSize, Mathf.FloorToInt(nh * 0.85f))) : c.NameFitSize;
+                nameTxt.fontSize = top > 0f ? Mathf.Max(Mathf.Min(c.NameFitSize, Mathf.RoundToInt(NameMin * scale)), Mathf.Min(c.NameFitSize, Mathf.FloorToInt(nh * 0.85f))) : c.NameFitSize;
                 CrispText.LabelPlain(new Rect(r.x, ny, r.width, nh), c.Action, nameTxt);
             }
         }

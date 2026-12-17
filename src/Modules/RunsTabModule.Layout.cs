@@ -936,9 +936,9 @@ namespace ForestOverlay.Modules
                     if (mins != _ageMin) { _ageMin = mins; _ageS = mins <= 0 ? "checked a moment ago" : "checked " + mins + " min ago"; }
                     T(116f, y, w - 116f, 20f, _ageS, 11, TextAnchor.MiddleLeft, CGrey);
                 }
-                y += 22f;
+                y += CheckRowH;
             }
-            else if (d == null) y += 22f;   // the Check now row's place: it comes and goes with the board's state, nothing moves
+            else if (d == null) y += CheckRowH;   // the Check now row's place: it comes and goes with the board's state, nothing moves
             return y;
         }
 

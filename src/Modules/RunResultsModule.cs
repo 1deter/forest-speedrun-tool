@@ -333,7 +333,7 @@ namespace ForestOverlay.Modules
             if (outcome != null)
                 for (int i = 0; i < outcome.Reasons.Count; i++)
                 {
-                    _resReasons.Add(new GUIContent(outcome.Reasons[i].ToUpperInvariant()));   // the mock's RUN OVER: in capitals
+                    _resReasons.Add(new GUIContent(outcome.Reasons[i]));   // as written, sentence case (timer mock nv; I-0262): a mod's name stays readable
                     _resReasonsWhen.Add(new GUIContent(i < outcome.ReasonsWhen.Count ? outcome.ReasonsWhen[i] : ""));
                 }
 
@@ -522,6 +522,28 @@ namespace ForestOverlay.Modules
         private bool ColOn(int c) { return _resColCfg[c].Value && (c != ColDelta || _resHasCompare); }
         private bool TableShown { get { return _resRows > 1 || _resHasCompare; } }
         private float ColWidth(int c) { return _colFit * (c == ColSavedLost ? ResColW + 40f : c == ColDelta ? ResColW : ResColW + 20f); }
+
+        /// The ticked columns' full width and the scroll bar's (0 while the list fits):
+        /// the panel widens to hold them and a name's room (T-0861).
+        private float ResColumnsW(out float barW)
+        {
+            float keep = _colFit, colsW = 0f;
+            _colFit = 1f;
+            bool table = TableShown;
+            for (int c = 0; c < ResCols; c++) if (table && ColOn(c)) colsW += ColWidth(c);
+            _colFit = keep;
+            barW = table && TimerLayout.MaxScroll(_resRows, ResRowsNow) > 0 ? FlatBar.Width + 6f : 0f;
+            return colsW;
+        }
+
+        /// The panel's width this frame: the saved (or live, while sizing) width,
+        /// widened to its columns, within the screen.
+        private float ResPanelW(float set, float min)
+        {
+            float barW, cols = ResColumnsW(out barW);
+            float maxW = Mathf.Max(min, HudUi.VW - 16f);
+            return Mathf.Clamp(TimerLayout.ResultWidth(set, cols, barW, PadX, maxW), min, maxW);
+        }
 
         /// Lays the panel out at (x, y), `w` wide, and returns its height;
         /// draws only when `draw` (the first pass measures for the background).
@@ -769,7 +791,7 @@ namespace ForestOverlay.Modules
             // The time's digits kept in the font's texture at its size (gotcha 107).
             CrispText.Keep(_resHeadStyle, "0123456789:.");
 
-            float w = Mathf.Clamp(_resResizing != 0 ? _resLiveW : _resWidth.Value, 360f, Mathf.Max(360f, HudUi.VW - 16f));
+            float w = ResPanelW(_resResizing != 0 ? _resLiveW : _resWidth.Value, 360f);
             float inner = w - 2f * PadX;
             float h = ResultsBody(0f, 0f, inner, false, false) + 2f * PadY;
             float x, y;
@@ -917,12 +939,13 @@ namespace ForestOverlay.Modules
                 case EventType.MouseDrag:
                     if (_resResizing == 0) return;
                     float dx = m.x - _resResizeStart.x;
+                    float minW = ResPanelW(300f, 300f);   // not under the ticked columns' width (T-0861)
                     if ((_resResizing & 1) != 0)
-                        _resLiveW = Mathf.Clamp(Mathf.Round(_resResizeStartW + dx), 300f, Mathf.Max(300f, HudUi.VW - _resResizeX));
+                        _resLiveW = Mathf.Clamp(Mathf.Round(_resResizeStartW + dx), minW, Mathf.Max(minW, HudUi.VW - _resResizeX));
                     if ((_resResizing & 4) != 0)
                     {
                         float right = _resResizeStartX + _resResizeStartW;   // the right edge stays put
-                        _resLiveW = Mathf.Clamp(Mathf.Round(_resResizeStartW - dx), 300f, Mathf.Max(300f, right));
+                        _resLiveW = Mathf.Clamp(Mathf.Round(_resResizeStartW - dx), minW, Mathf.Max(minW, right));
                         _resResizeX = right - _resLiveW;
                     }
                     int dr = Mathf.RoundToInt((m.y - _resResizeStart.y) / ResRowH);
@@ -946,18 +969,21 @@ namespace ForestOverlay.Modules
         private void EndResultsResize()
         {
             int edges = _resResizing;
+            float columnsMin = ResPanelW(300f, 300f);   // with the live rows, as the drag's floor (before the resize ends)
             _resResizing = 0;
             ConfigFile c = Ctx.Config;
             bool saveEach = c.SaveOnConfigSet;
             c.SaveOnConfigSet = false;
             _resX.Value = Mathf.Round(HudUi.ToRefX(_resResizeX));   // saved in reference pixels (T-0318)
             _resY.Value = Mathf.Round(HudUi.ToRefY(_resResizeY));
-            _resWidth.Value = _resLiveW;
+            // the width only when a side moved; at the columns' own width (the panel widened
+            // to them, T-0861) the saved width stays, so unticking columns brings it back
+            if ((edges & 5) != 0) _resWidth.Value = TimerLayout.ResultWidthSaved(_resWidth.Value, _resLiveW, columnsMin);
             if ((edges & 10) != 0) _resRowsCfg.Value = _resLiveRows;
             c.SaveOnConfigSet = saveEach;
             c.Save();
             _resScroll = TimerLayout.ClampScroll(_resScroll, _resRows, _resRowsCfg.Value);
-            Ctx.Log.LogInfo("Results panel resized to " + Mathf.RoundToInt(_resLiveW) + " px wide, " + _resRowsCfg.Value + " rows.");
+            Ctx.Log.LogInfo("Results panel resized to " + Mathf.RoundToInt(_resLiveW) + " px wide (saved " + Mathf.RoundToInt(_resWidth.Value) + "), " + _resRowsCfg.Value + " rows.");
         }
 
         private void HandleResultsDrag(Rect title, bool overWindow, bool allowed)
@@ -1004,7 +1030,7 @@ namespace ForestOverlay.Modules
         {
             _resDragging = false;
             if (HudEditing) Host.Hud.Widgets.EndSnap();
-            float w = Mathf.Clamp(_resWidth.Value, 300f, Mathf.Max(300f, HudUi.VW - 16f));
+            float w = ResPanelW(_resWidth.Value, 300f);
             _resX.Value = HudUi.ToRefX(Mathf.Clamp(_resDragX, 0f, Mathf.Max(0f, HudUi.VW - w)));
             _resY.Value = HudUi.ToRefY(Mathf.Max(0f, _resDragY));
             Ctx.Log.LogInfo("Results panel moved to (" + Mathf.RoundToInt(_resX.Value) + ", " + Mathf.RoundToInt(_resY.Value) + ").");

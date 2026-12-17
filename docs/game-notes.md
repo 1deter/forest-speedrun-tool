@@ -1786,8 +1786,9 @@ Explained for runners in `knowledge/cards/cannibal-ai.md`; the facts:
   clamp(1 - trees/12, 0.4, 0.8) x offsetFactor (1.05) x (1 - Stealth x
   StealthRatio / 75) x amountOfLight + litWeapon (70 x light) +
   lighterRange (50, 70 dark surface)`, clamped 4-100 -> `unscaledVisRange`.
-  Light: 1 -> 0.5 over TimeOfDay 50-90, 0.5 until 310 (the 270-310 ramp
-  stays under the clamp), caves 0.65. Crouch 40 x (1.5 - light); bush
+  Light: 1 until TimeOfDay 50, linear to 0.5 at 90, 0.5 until 310, then a
+  hard step back to 1 (no ramp); caves 0.65 at any hour (in game, T-0533:
+  tasks/notes/T-0533.md). Crouch 40 x (1.5 - light); bush
   (`SmallTree` trigger) 50 crouched / 20 standing; movement +35 when
   `overallSpeed` > 0.5 (walking reads 0.34). Bridge, day, open: 84 standing,
   67.2 crouched.

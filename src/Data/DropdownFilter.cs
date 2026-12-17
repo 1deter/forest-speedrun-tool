@@ -70,6 +70,29 @@ namespace ForestOverlay.Data
             return char.IsDigit(c) && !char.IsDigit(p);
         }
 
+        /// Whether `letters` (from Letters) sit together in `text`, one after
+        /// another, spaces in the text skipped ("modax" in "MODERN AXE"); case ignored.
+        public static bool Together(string text, string letters)
+        {
+            int m = letters == null ? 0 : letters.Length;
+            if (m == 0) return true;
+            if (string.IsNullOrEmpty(text)) return false;
+            for (int s = 0; s < text.Length; s++)
+            {
+                if (char.IsWhiteSpace(text[s])) continue;
+                int j = s, k = 0;
+                while (j < text.Length && k < m)
+                {
+                    if (char.IsWhiteSpace(text[j])) { j++; continue; }
+                    if (char.ToLowerInvariant(text[j]) != letters[k]) break;
+                    j++;
+                    k++;
+                }
+                if (k == m) return true;
+            }
+            return false;
+        }
+
         // Scratch for Score: the best score ending with letter i on text j, and where letter i-1 sat.
         private static int[] _dp = new int[0], _bk = new int[0];
 

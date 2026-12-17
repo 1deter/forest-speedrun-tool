@@ -2149,7 +2149,7 @@ namespace ForestOverlay.Modules
         private Dropdown ItemDropdown(int slot)
         {
             Dropdown dd;
-            if (!_itemDds.TryGetValue(slot, out dd)) { dd = new Dropdown(); dd.Configure(false); _itemDds[slot] = dd; }
+            if (!_itemDds.TryGetValue(slot, out dd)) { dd = new Dropdown(); dd.Configure(false); dd.Tight = true; _itemDds[slot] = dd; }   // the game's items (T-0863)
             dd.SetItems(_itemChoices.Items);
             return dd;
         }
@@ -2998,7 +2998,7 @@ namespace ForestOverlay.Modules
             string name = Ctx.Inventory.NameForId(itemId);
             bool changed;
             NumLabel l = Num(slot, 5, new Vector3(itemId, name != null ? 1f : 0f, 0f), out changed);
-            if (changed) l.Content.text = "item " + itemId + (name != null ? "  -  " + name : "");
+            if (changed) l.Content.text = "item " + itemId + (name != null ? "  -  " + ItemWords.Say(name) : "");   // runner words (T-0863)
             return l.Content;
         }
 

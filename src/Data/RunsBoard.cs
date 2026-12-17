@@ -308,5 +308,16 @@ namespace ForestOverlay.Data
                 default: return "";
             }
         }
+
+        /// The board rows a category page shows in a column `colH` tall (the list itself
+        /// draws one more): the room left after the band, the headings, the link row, the
+        /// status line (a second line for the Upload hint) and its CHECK NOW row, so BACK
+        /// never cuts CHECK NOW (audit r3 I-0260, T-0867). At least 4.
+        public static int MenuRows(float colH, float rowH, float checkRowH, bool uploadHint)
+        {
+            float room = colH - 32f - 30f - 30f - 1f - 34f - 26f - checkRowH - (uploadHint ? 16f : 0f);
+            int rows = (int)Math.Floor(room / rowH);
+            return rows < 4 ? 4 : rows;
+        }
     }
 }
