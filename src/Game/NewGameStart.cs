@@ -32,7 +32,8 @@ namespace ForestOverlay.Game
     //    TheForest.Utils.Input.GetButtonDown, only "Skip", only until the
     //    cutscene took it) - as a runner pressing Skip at once.
     // 5. The way in runs at Time.timeScale FlightRate (1) until the plane
-    //    is down (Clock.planecrash false): the greeble zones the camera
+    //    is down (Clock.planecrash false), and FlightExtra game seconds
+    //    after (0; T-0838's bisect lever): the greeble zones the camera
     //    passes spawn from a thread that samples in real time (T-0831, IL;
     //    the trees after a save load are the suspect, T-0832). Then the crash and wake-up run at FastForward (game
     //    time: every timer the game runs keeps its place relative to
@@ -171,6 +172,7 @@ namespace ForestOverlay.Game
         private bool _inFlight;              // FlightRate runs: from the skip until Clock.planecrash goes false
         private float _flightReal = -1f;     // real seconds from the skip to the plane down; < 0 = not seen
         private float _downAt = -1f;         // Time.timeSinceLevelLoad at the plane down; < 0 = not yet
+        private float _extraRan = -1f;       // game seconds FlightRate ran past the plane down; < 0 = still running
         private string _slotNote = "";
 
         // Read by the patches (static: Harmony calls static methods).
@@ -335,6 +337,7 @@ namespace ForestOverlay.Game
                     if (_inFlight && _downAt >= 0f && Time.timeSinceLevelLoad - _downAt >= FlightExtra)
                     {
                         _inFlight = false;
+                        _extraRan = Time.timeSinceLevelLoad - _downAt;
                         CapFrames(FastForward);
                     }
                     float rate = Rate();
@@ -358,6 +361,7 @@ namespace ForestOverlay.Game
             _inFlight = FlightRate > 0f && Planecrash();
             _flightReal = -1f;
             _downAt = -1f;
+            _extraRan = -1f;
             Time.timeScale = Rate();
             CapFrames(Rate());
             _forwardFrames = 0;
@@ -427,7 +431,7 @@ namespace ForestOverlay.Game
                          "; Health " + health.ToString("0.#") + ", Energy " + energy.ToString("0.#") +
                          ", at " + at.x.ToString("0.0") + ", " + at.y.ToString("0.0") + ", " + at.z.ToString("0.0") +
                          "; " + (_flightReal >= 0f ? "x" + FlightRate.ToString("0.##") + " until the plane was down (" + _flightReal.ToString("0.0") + " s real)" +
-                                               (FlightExtra > 0f ? " and " + FlightExtra.ToString("0.#") + " s of game time after" : "") + "; " : "") +
+                                               (FlightExtra > 0f ? " and " + (_extraRan >= 0f ? _extraRan : clock - _downAt).ToString("0.0") + " s of game time after" : "") + "; " : "") +
                          (_mutedFrames > 0 ? "muted " + _mutedFrames + " frames" : "NOT muted (FMOD's master group not found)") +
                          "; " + _slotNote +
                          (sounds.Length > 0 ? "; " + ShortSounds(sounds) : "") + ".");
