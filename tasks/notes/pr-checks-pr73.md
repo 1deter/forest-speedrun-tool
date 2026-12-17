@@ -99,3 +99,15 @@ From the shots against the mocks (rendered in the built-in browser; explicit-hei
 - Font weight and size of LOCAL / ONLINE and the tab words against the mock in Montserrat.
 - The game's own Options sliders (s17-controls) look like smeared grey bars with a boxed track: the game's art or an overlay draw? A person should look at it.
 - The yellow notice edge, red NOT edge and hold ring pixels (step 23), the replay-bar keys after a replay, the dim "TURN 0 deg" and "GRID 1 M" values in the zone editor row (low contrast), the speed of the fetch text.
+
+## Re-check on 29da4ca9 (PC tester, 2026-12-17 23:40-23:50, Dev build, 2560x1664, EXPO off)
+
+Steam restarted first (`steam.exe -shutdown`, start -silent): `Apps\242760 Running` read 0 before the launch. It read 1 again after the suite's own `game close` (T-0926 still stands).
+
+| Step | Result | Evidence | Shots (bridge folder) |
+|---|---|---|---|
+| 25 e2e | 6/7 | `python scripts/e2e.py --evidence`: launch, restart, timed, restores, tabs, inventory_fps pass; runmode FAIL "no log line Run mode: attempt started within 120 s (the Normal run spot's Restart)" - the known cause, log line 627 `Run mode: 'e2e run (Normal)' loads as practice - no official run while the practice pack is loaded.` (T-0721; same as runs 20-33). All hygiene lines ok (uploads, god mode, slot unchanged, config, git). Report: tasks/notes/e2e-pr73-29da4ca9-report.md | e2e-tab-* |
+| 13 REPLAY | PASS | No paragraph, no "Replay bar values" block (d1300b99); Camera one row CHASE / FIRST PERSON / TOP / FREE; Ghost, Opacity, Buildings, Events, Comparison run WATCH. WATCH with no timed spot says "No timed segment - Go to one in the Practice tab first." (start / stop with a recording not driven on this head; Part A passed it) | pr73d-s13-replay, pr73d-s13-watch |
+| T-0931 Views rule | PASS | 1 px rule before PREVIEW on WORLD and on REPLAY | mcp-234553-337, pr73d-s13-replay |
+| T-0932 Edit HUD keys | PASS | Key row reads DRAG MOVE, DRAG AN EDGE SIZE, RIGHT-CLICK BACK TO THE COLUMN, ALT NO SNAPPING; no DRAG THE GRIP | pr73d-edithud |
+| T-0894 Options BACK, T-0933 status timeout, T-0910 to-do words | NOT CHECKED | T-0933 is at revise on this head; T-0894 / T-0910 left for the next in-game pass | - |
