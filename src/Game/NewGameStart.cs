@@ -85,6 +85,20 @@ namespace ForestOverlay.Game
         /// time). Kept at x3 (cap 0.0556 s), as the tester's x3 starts ran.
         public static float ForwardStep = 0.1667f;
 
+        /// T-0790 stage 3's lever (bridge-tunable, 0 = off): run the
+        /// fast-forward as a fixed number of frames per game second instead
+        /// of a time scale - Time.captureFramerate N at timeScale 1, so every
+        /// frame moves the game exactly 1/N s however fast the machine draws.
+        /// WHY (suspected, PR 60 round 2; the lever is the test): the world
+        /// at control follows the frames the opening gets per game second
+        /// (the game's WorkScheduler works one area pass per frame, woken in
+        /// LateUpdate - game-notes *Threads*): x10 113 trees at site 4, x3-x5 127 = vanilla's
+        /// at ~250 fps; site 8 x3 113 against vanilla's 178. A time scale
+        /// gives a 250 fps machine and a 60 fps one different worlds; a
+        /// frame rate gives every machine the same one, and the speed-up is
+        /// the machine's fps / N (never above x1 below N fps).
+        public static int ForwardFrameRate;
+
         /// Seconds the title screen is left to settle after the hop from in game.
         public static float TitleSettle = 0.5f;
 
@@ -124,6 +138,7 @@ namespace ForestOverlay.Game
         private float _keptMaxDelta = -1f;   // Time.maximumDeltaTime before the fast-forward; < 0 = not changed
         private float _forwardCap;           // what the fast-forward holds it at (as Unity read it back)
         private int _forwardFrames;
+        private int _keptCapture = -1;       // Time.captureFramerate before a frame-rate forward; < 0 = not changed
         private string _slotNote = "";
 
         // Read by the patches (static: Harmony calls static methods).
@@ -189,7 +204,7 @@ namespace ForestOverlay.Game
             _covering = true;
             _log.LogInfo("New game start: '" + p.Name + "' (" + p.Describe() + ") - " +
                          (_fromGame ? "to the title through the pause menu's exit, then " : "") + "the title's New Game at " +
-                         p.NewGameDifficulty + ", fast-forward x" + FastForward.ToString("0.#") +
+                         p.NewGameDifficulty + ", fast-forward " + (ForwardFrameRate > 0 ? ForwardFrameRate + " frames a game second" : "x" + FastForward.ToString("0.#")) +
                          (cheats.Length > 0 ? "; cheats off first: " + cheats : "") + ".");
             return null;
         }
@@ -280,7 +295,7 @@ namespace ForestOverlay.Game
                     return;
                 case Phase.Forward:
                     _forwardFrames++;
-                    if (Time.timeScale > 0f && Time.timeScale != FastForward) Time.timeScale = FastForward;   // 0 = paused, left so
+                    if (_keptCapture < 0 && Time.timeScale > 0f && Time.timeScale != FastForward) Time.timeScale = FastForward;   // 0 = paused, left so
                     if (_keptMaxDelta >= 0f && Time.maximumDeltaTime != _forwardCap) Time.maximumDeltaTime = _forwardCap;
                     if (AtControl()) Control(now);
                     return;
@@ -290,8 +305,16 @@ namespace ForestOverlay.Game
         private void StartForward()
         {
             CutsceneAudio.Begin();
-            Time.timeScale = FastForward;
-            CapFrames();
+            if (ForwardFrameRate > 0)
+            {
+                if (_keptCapture < 0) _keptCapture = Time.captureFramerate;
+                Time.captureFramerate = ForwardFrameRate;
+            }
+            else
+            {
+                Time.timeScale = FastForward;
+                CapFrames();
+            }
             _forwardFrames = 0;
             Enter(Phase.Forward);
         }
@@ -314,6 +337,15 @@ namespace ForestOverlay.Game
             _forwardCap = Time.maximumDeltaTime;
         }
 
+        // The frame-rate forward's end (Control goes through Finish too):
+        // Time.captureFramerate back to what it was (0 = real time).
+        private void UncapturedFrames()
+        {
+            if (_keptCapture < 0) return;
+            Time.captureFramerate = _keptCapture;
+            _keptCapture = -1;
+        }
+
         private void UncapFrames()
         {
             if (_keptMaxDelta < 0f) return;
@@ -324,6 +356,7 @@ namespace ForestOverlay.Game
         private void Control(float now)
         {
             float clock = Time.timeSinceLevelLoad;
+            string rate = _keptCapture >= 0 ? ForwardFrameRate + " frames a game second" : "x" + FastForward.ToString("0.#");
             Time.timeScale = 1f;
             UncapFrames();
             string sounds = CutsceneAudio.End();
@@ -349,7 +382,7 @@ namespace ForestOverlay.Game
             _slotNote = SlotToNone();
             float day = TimeOfDay();
             _log.LogInfo("New game start: " + _preset.NewGameDifficulty + ", site " + _preset.NewGameSpawn + " " + _pickNote +
-                         ", control after " + (now - _since).ToString("0.0") + " s (fast-forward " + (now - _skipAt).ToString("0.0") +
+                         ", control after " + (now - _since).ToString("0.0") + " s (fast-forward " + rate + ", " + (now - _skipAt).ToString("0.0") +
                          " s real time, " + _forwardFrames + " frames" +
                          "); clock " + clock.ToString("0.00") + " s, time of day " +
                          (day >= 0f ? day.ToString("0.00") : "?") +
@@ -367,6 +400,7 @@ namespace ForestOverlay.Game
             if (_phase != Phase.ToTitle && _phase != Phase.Title) _slotNote = SlotToNone();
             if (_phase == Phase.Forward || _phase == Phase.Plane) Time.timeScale = 1f;
             UncapFrames();
+            UncapturedFrames();
             if (_phase == Phase.Forward) CutsceneAudio.End();
             Action<string> done = _done;
             string name = _preset != null ? _preset.Name : "";
