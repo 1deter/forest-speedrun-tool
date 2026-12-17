@@ -146,3 +146,62 @@ G. Modes: hide the HUD while a mode is on; the pause menu must close when the zo
 H. First open: draw the Practice page behind the box; box edge and size.
 I. Tooltips: the Unity default tooltip style replaced by the plugin's (Views, Values, Runs); reasons moved onto the page.
 J. Frames to drive in a follow-up audit once built or with data: first-open lean / title, Updates states, notices NOT / WAITS, replay, paint, finish panel, ABORTED, run-file-only frames.
+
+## Round 2 (PR 61 build cff017f7): timer and replay
+
+Build: PR 61's Dev pair (v0.24.472, cff017f7) deployed in the game, 1920x1080, Slot 1, practice + run files. Uploads off (`uploads` = runs off, attempts off, never changed). Slot 1 and the BepInEx config folder were backed up first and put back at the end (config diff clean but for the bridge pictures; Slot1 from `Slot1.deter-backup-r2`); the game is closed. Test attempts: three finished runs of the website spot "andromeda bridge" (checkpoints reached with `tp`, so their times are teleport times), now deleted with the config restore. Shots `tasks/notes/shots/mock-audit/r2-*` (`<frame>.jpg` = mock on top, game below; `-mock` / `-game` alone). The mock frames were rendered headless as in round 1; the modes mock has no hash, so a copy with a one-line `show(location.hash)` was rendered (not committed).
+
+Seen on the way (not this group, for the next round): the first-open box now draws the dimmed Practice page behind it (T-0812 fixed; r2-first-open-box-game); the Practice page has LOCAL / ONLINE and F7 RESTART but its list was empty with a spot selected; **Views now has the WORLD / RUN LINES / REPLAY page row and a PREVIEW** (round 1 said no: r2-views-replay-page-game), so round 1's "Views: no page row, no preview" no longer applies on this build. Replay's PREVIEW draws empty for its first frame (a blank grey-headed frame), then fills.
+
+### Timer (T-0712-timer.html)
+
+How a finish was reached: Practice file, timed spot (3 checkpoints + end), F7 on a picked spot, `tp` through the zones. First run has no comparison; runs 2 and 3 do.
+
+**00 IN A RUN** (r2-timer-00-inrun, -zoom, r2-timer-00-inrun-vspb) and **04 LIVE DELTA IN THE PANEL** (r2-timer-04-live-in-panel): seen. The game draws name, rows CHECKPOINT 1-3 / END, the current row on a yellow band, done rows with delta and split time, to-come rows with the comparison's time faded, the clock under them, "VS PB" under the name once a comparison exists. Same structure as the mock. The delta of the current row shows live in the row (mock 04's idea: built). Differences:
+1. ATTEMPTS "360 (0 finished)" line under the clock by default; the mock says no summary lines by default. Sev 1.
+2. Delta cells have a dark tinted chip behind them; mock plain coloured text. Sev 1.
+3. Name and rows have a 1 px outline with colour fringes (round 1 sev 1, unchanged); on a bright forest the 62% grey backdrop leaves the thin rows readable but mid-grey, mock backdrop darker. Sev 1 (round 1 said 2: legible here; the red-on-yellow contrast is T-0753).
+4. Clock "32.59" bold with halo vs mock "7:02.18" regular. Sev 0-1.
+5. Title is the spot name; the mock shows the category (Any%) - a spot has none. Sev 0.
+Count 5 (sev 0-1).
+
+**12 FINISHED: PERSONAL BEST** (r2-timer-12-finish-pb): reached. "VS PREVIOUS PB", the time, PERSONAL BEST tag in yellow, SPLIT TIME / DELTA columns, BEST POSSIBLE TIME, ATTEMPTS, F3 HIDE: all as the mock. Delta for a segment gold is gold also when negative over a minute ("-1:16.440", the colon is thin in the font: read at zoom, not a bug). Differences: 1. All times to three decimals ("14.945", "1:33.571", delta "-18.030"); the mock splits show one decimal and the big clock two. Sev 1. 2. Panel sits in the upper third, 576 px wide; the mock's is vertically centred at 640 px. Sev 1. 3. No SPLIT column header (the mock has SPLIT / SPLIT TIME / DELTA). Sev 0. 4. No F4 VIEW ON THE WEBSITE (a practice spot has no uploaded run): state, fine. Count 4 (sev 0-1).
+
+**13 first run, no comparison** (r2-timer-13-finish-first, -zoom): the same panel without "VS ..." line and without the DELTA column (state): reads clean, and the tag is already PERSONAL BEST. Differences as 12. F3 hides it and shows the live panel stopped at the finish time with ATTEMPTS; F3 again brings it back. With the panel hidden no word says how to bring it back (the mock note says its keys are placeholders). Sev 1.
+
+**14 FINISHED: SLOWER** (r2-timer-14-finish-slower): reached, matches: no tag, red deltas, "VS PB". A segment that is a gold shows its positive cumulative delta gold ("+2.412" on END): by design (best segment), but it reads as "ahead" to a runner who reads colour only. Sev 1 (check 8). Differences 1-3 as 12.
+
+Finish panel with the cursor free (r2-timer-finish-in-pausemenu-game): pressing ESC at the end of a replay opened the game's pause menu and the results panel is drawn on top of it with two bare buttons RESTART and HIDE (the mock has keys only). Sev 1 (not in the mock; the replay had already ended, so which of the two ESC actions opened the menu is not known).
+
+**Not reached (14 frames), why:** 01 loading screen in a run (a practice restart is not an armed run; needs the run file), 02 / 03 long split name (needs a checkpoint renamed; the spot is a read-only website spot, a new spot was not made for lack of turns), 05 live delta placed, 06 two summary lines, 07 timer only, 08 transparent panel, 09 compact list (all are Edit HUD settings: each needs a drive through the Edit HUD timer page and the config is restored afterwards), 10 ABORTED (the abort key was not found in the turns left; the Runs tab Abort button needs a running attempt), 11 many splits (needs a 23-split category), 15 / 16 NOT VALID (run file run), 17 many splits finished, 18 customised finished (Edit HUD). Round 1's Edit HUD notes still say which of these settings exist (Layout IN THE TIMER / ON ITS OWN, Backdrop, columns, UNDER THE CLOCK).
+
+### Replay (T-0712-modes.html: rp, rc, rf; rn, ra only in part)
+
+How it was reached: Views > REPLAY > WATCH (Comparison run), then the window closed. An attempt cannot be replayed from the Runs tab attempts list (rows are plain text, no click); Recordings holds only what the Record button made ("No recordings yet.") - the mock's attempts list with a ring for a kept recording has no counterpart (Practice mock group, sev 4 in round 1).
+
+**rp REPLAY** (r2-modes-rp): key row ESC DONE, SPACE PAUSE, left/right 5 S, SHIFT + left/right 1 S, comma period FRAME, up/down SPEED, RIGHT CLICK CURSOR is the mock's row word for word; the bar (clock "x / duration", SPEED 1x in the centre, 1 SPLITS 2 INPUTS 3 ACTIONS, V CHASE FIRST PERSON TOP FREE with the lit one underlined or white) matches; the title strip "DETER andromeda bridge" matches; the timer panel keeps VS PB with DELTA and SPLIT TIME headers and no big clock; an ended replay shows SPACE -> PLAY and the full split list. Differences:
+1. **Status lines**: "Speed 0.0 m/s Health 100 Stamina 100 ... Slots: 1 Axe ... Keys: none" in three rows bottom-left, over the game's quest line and the key row, with the ghost's wireframe running through them; not in the mock; lean HUD says none. Sev 2 -> **T-0819**.
+2. **INPUTS lit, nothing drawn** (Edit HUD > Inputs > Show is off here; the 2 key toggles the word and nothing appears): the mock has the keyboard tiles with the pressed ones lit. Sev 2 -> **T-0820** (the run had no keys: teleports; the lit tiles with real keys were not checked).
+3. Clock "00:09.170 / 00:17.131" (zero-padded, three decimals) vs mock "0:42.10 / 1:31.86". Sev 1.
+4. The panel: ATTEMPTS line, delta chips, "CHECKPOINT 1" rows, no "Personal best" row under END (mock adds one). Sev 1.
+5. The wireframe zone rings and the recorded figure are drawn large in chase view at the start; the mock has no wireframes. Sev 0-1 (Views zones NEXT ONLY, a setting).
+6. Title keeps PRACTICE and the panel stays in a replay: as the mock's rp (title stays, panel stays). Matches; T-0810 (modes hide the HUD) is consistent with it. Sev 0.
+Count 6 (2 at sev 2).
+
+**rc CURSOR** (r2-modes-rc): right click turns the word CURSOR from grey to white, as the mock. Not checked: the clickable timeline / row hover (the OS cursor is not in the screenshot). Sev 0.
+
+**rf FREE VIEW** (r2-modes-rf): V three times: FREE underlined; the key row gains W A S D FLY, Q E DOWN / UP, SHIFT FAST, as the mock. Matches (the status lines of rp.1 are there too).
+
+**rn KEYS HIDDEN, ra ACTIONS ON:** not driven. rn needs the KEY HINTS tick on Settings > General (turn limit); ra: ACTIONS can be lit (3) but this recording has no actions (teleports), so the action list under the split and the line beside the clock could not be seen. Not reached.
+
+### Not reached in this group (summary)
+Timer 01-03, 05-11, 15-18 (above); modes rn, ra (content), the replay's input tiles with real keys, a kept-recording ring; the F4 website key (no uploaded run).
+
+### Findings of round 1 now fixed or changed on this build (where passed)
+- First-open box: the Practice page is drawn behind it (T-0812). Fixed in that part (box size and edge: box ~918 wide in this shot too: not re-measured).
+- Views page row, PREVIEW, REPLAY page: present (T-0763 built).
+- Practice page: LOCAL / ONLINE exists now; list empty with a picked spot; the editor form below is still the old raw layout (not re-audited here).
+- Modes HUD hide (T-0810): replay keeps title and panel as its mock shows; freecam / zone editor not re-checked here.
+
+### Findings filed this round
+T-0819 (replay status lines, sev 2), T-0820 (INPUTS lit, nothing drawn, sev 2), T-0821 (Timing off: a timed spot gives no sign, sev 2), T-0822 (F7 with no spot picked is silent, sev 2). Sev 1 and below are in the lists above, not filed.
