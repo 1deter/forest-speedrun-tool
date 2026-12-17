@@ -183,7 +183,7 @@ Delta value; docs/areas/plugin-concepts.md *The live delta*).
 | Frame | State | Tasks, mocks |
 |---|---|---|
 | 3.1 The mode itself: dragging values and panels, corner snaps, the key list (`Core/HudWidgets`) | build. The picked element in a dashed accent frame sized from any edge or corner, the others with no frame (mock rev 3b: no resize square); SAMPLE numbers when it has nothing to show | T-0743, `docs/mocks/T-0712-edithud.html` rev 1b; I-0031, T-0581, T-0586 |
-| 3.2 The side list: Timer, Finish screen, Values, Inputs (`Core/HudWidgets.Pages`) | build. A narrow list at the left, to the right while the picked element is under it | T-0743 |
+| 3.2 The side list: Timer, Finish screen, Values, Inputs (`Core/HudWidgets.Pages`) | build. A narrow list at the left, to the right while the picked element is under it; at the mock's pitch at 1080p (T-0890: 400 wide at x 40, y 70, rows 40 / 34 px, foot pinned, T-0895), Values lists the mock's values only (I-0268 / T-0918; dev lines cut, held review T-0919) | T-0743, T-0890, T-0895, T-0918 |
 | 3.3 Profiles (`Core/HudWidgets.Profiles`) | build. The profile row opens in place into the other profiles; NEW / DUPLICATE / RENAME / RESET / DELETE apart under it as bare capitals (T-0774) | T-0743, T-0774 |
 | 3.4 Panel options: splits options, results options, input tiles | build: the Timer and Finish screen pages, a value's page (T-0743); the Inputs page with raw keys is T-0746 (today's tiles editor until then) | T-0743, T-0746; I-0066, I-0062, T-0356 |
 

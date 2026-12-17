@@ -13,6 +13,26 @@ namespace ForestOverlay.Tests
     // ------------------------------------------------------------------
     public class EditHudLayoutTests
     {
+        // The list's pitch and frame in mock px at 1080p (measured on docs/mocks/T-0712-edithud.html, 1920x1080:
+        // side x 40, y 70, 400 wide, padding 22 / 20 / 18, h1 to first row 43, list rows 40, Values rows 34, foot 20 + 20).
+        [Fact]
+        public void TheListsGeometryIsTheMocksAt1080p()
+        {
+            float u = EditHudLayout.Unit1080;
+            Assert.InRange(EditHudLayout.ListRowH * u, 39.6f, 40.4f);
+            Assert.InRange(EditHudLayout.ValueRowH * u, 33.6f, 34.4f);
+            Assert.InRange(EditHudLayout.TitleH * u, 42.6f, 43.4f);
+            Assert.InRange(EditHudLayout.ListW * u, 399.5f, 400.5f);
+            Assert.InRange(EditHudLayout.MarginX * u, 39.6f, 40.4f);
+            Assert.InRange(EditHudLayout.TopY * u, 69.6f, 70.4f);
+            Assert.InRange(EditHudLayout.PadX * u, 21.6f, 22.4f);
+            Assert.InRange(EditHudLayout.PadTop * u, 19.6f, 20.4f);
+            Assert.InRange(EditHudLayout.PadBottom * u, 17.6f, 18.4f);
+            Assert.InRange(EditHudLayout.FootGap * u, 19.6f, 20.4f);
+            Assert.InRange(EditHudLayout.FootH * u, 19.6f, 20.4f);
+            Assert.Equal(1080f / 768f, UiScale.WindowFactor(1080));
+        }
+
         private static readonly string[] Lines = { "Previous", "SumOfBest", "BestPossible", "Attempts" };
 
         [Fact]

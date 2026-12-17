@@ -805,7 +805,7 @@ namespace ForestOverlay.Modules
             // Size: 50 % to 200 % of the keys' pitch.
             float pitch = Pitch;
             int pct = Mathf.RoundToInt(pitch / KeyBlock.Pitch * 100f);
-            if (pct != _sizeShownFor) { _sizeShownFor = pct; _sizeShown.text = pct.ToString(); }   // the number, no unit (T-0773)
+            if (pct != _sizeShownFor) { _sizeShownFor = pct; _sizeShown.text = pct + "%"; }   // the mock reads 100% (T-0895)
             float sv = Mathf.Clamp01((pitch / KeyBlock.Pitch - 0.5f) / 1.5f);
             float nsv = EditRows.Slider(ref y, w, SizeText, sv, _sizeShown, 50f, 200f);
             if (Mathf.Abs(nsv - sv) > 0.004f)
@@ -817,7 +817,7 @@ namespace ForestOverlay.Modules
             // Opacity: 10 % to 100 %.
             float op = Opacity;
             int opPct = Mathf.RoundToInt(op * 100f);
-            if (opPct != _opacityShownFor) { _opacityShownFor = opPct; _opacityShown.text = opPct.ToString(); }
+            if (opPct != _opacityShownFor) { _opacityShownFor = opPct; _opacityShown.text = opPct + "%"; }
             float ov = Mathf.Clamp01((op - MinOpacity) / (1f - MinOpacity));
             float nov = EditRows.Slider(ref y, w, OpacityText, ov, _opacityShown, MinOpacity * 100f, 100f);
             if (Mathf.Abs(nov - ov) > 0.004f)
@@ -870,24 +870,28 @@ namespace ForestOverlay.Modules
         // The pressed colour: a swatch at the right; a click takes the next of the presets.
         private float DrawColourRow(float y, float w)
         {
+            // one row of the kit's height: the label and the colour's name on its centre line, the swatch at the
+            // row's end (the mock's 22 x 14 px), the whole row the click (T-0895: the name used to float off the swatch)
+            RowLook k = MenuRows.SideRow;
             int colour = Mathf.Clamp(_colourCfg.Value, 0, Colours.Length - 1);
             if (!ReferenceEquals(_colourName.text, ColourNames[colour])) _colourName.text = ColourNames[colour];
-            WinPx.Label(new Rect(0f, y, w * 0.5f, EditRows.RowH - 4f), ColourText, EditRows.Label);
-            Rect sw = new Rect(w - 34f, y + 3f, 34f, EditRows.RowH - 10f);
-            Color keep = GUI.color;
-            GUI.color = new Color(1f, 1f, 1f, 0.5f);
-            WinPx.DrawTexture(new Rect(sw.x - 1f, sw.y - 1f, sw.width + 2f, sw.height + 2f), Texture2D.whiteTexture);
-            GUI.color = Colours[colour];
-            WinPx.DrawTexture(sw, Texture2D.whiteTexture);
-            GUI.color = keep;
-            WinPx.Label(new Rect(w * 0.5f, y, w * 0.5f - 42f, EditRows.RowH - 4f), _colourName, UiKit.HintStyle);
-            if (WinPx.Button(new Rect(w * 0.5f, y, w * 0.5f, EditRows.RowH - 4f), GUIContent.none, GUIStyle.none))
+            MenuRows.RowLine(0f, y, w);
+            Rect row = new Rect(0f, y, w, k.H);
+            bool hot = MenuRows.Hot(row);
+            const float SwW = 15.6f, SwH = 10f, SwGap = 8f;
+            float sx = w - MenuRows.Inset - SwW;
+            MenuRows.Text(new Rect(0f, y, sx * 0.5f, k.H), ColourText, k.Label, TextAnchor.MiddleLeft, hot ? MenuRows.Hover : MenuRows.White, false);
+            MenuRows.Text(new Rect(sx * 0.4f, y, sx - SwGap - sx * 0.4f, k.H), _colourName, k.Value, TextAnchor.MiddleRight, MenuRows.Grey, false);
+            Rect sw = new Rect(sx, y + (k.H - SwH) * 0.5f, SwW, SwH);
+            MenuRows.Fill(new Rect(sw.x - 1f, sw.y - 1f, sw.width + 2f, sw.height + 2f), new Color(1f, 1f, 1f, 0.5f));
+            MenuRows.Fill(sw, Colours[colour]);
+            if (MenuRows.Click(row))
             {
                 colour = (colour + 1) % Colours.Length;
                 _colourCfg.Value = colour;
                 Ctx.Log.LogInfo("Inputs: pressed colour " + ColourNames[colour].ToLowerInvariant() + ".");
             }
-            return y + EditRows.RowH;
+            return y + k.H;
         }
     }
 }

@@ -87,7 +87,9 @@ namespace ForestOverlay.Core
         public static readonly RowLook DenseRow = new RowLook(DenseH, DenseLabelSize, ValueSize);
         /// The dense row of a Settings / Views page (KEYS, the hold numbers, the run lines): inside its band's extent.
         public static readonly RowLook PageDense = new RowLook(DenseH, DenseLabelSize, ValueSize, 0f, BandPad, 0f);
-        public static readonly RowLook SideRow = new RowLook(28f, 13, 11);
+        /// Edit HUD's option row: the mock's 34 px at 1080p (the F2 window's unit is 1.40625 px there, 768 p reference), T-0890.
+        public const float SideH = EditHudLayout.ValueRowH, ListH = EditHudLayout.ListRowH;
+        public static readonly RowLook SideRow = new RowLook(SideH, 12, 10);
 
         /// A heading band's fill (#262626) and the slider's hairline (#777).
         public static readonly Color BandFill = new Color(0.149f, 0.149f, 0.149f, 1f);

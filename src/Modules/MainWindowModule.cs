@@ -252,13 +252,16 @@ namespace ForestOverlay.Modules
         // a narrow list at the left, as tall as its page, the game not
         // darkened; it moves to the right while the picked element is under
         // it (Data/EditHudLayout.ListOnRight). Placed every frame, not dragged.
-        private const float EditListW = 330f, EditMargin = 24f, EditTopY = 56f, EditTop = 16f;
+        // The mock's px over the window unit at 1080p (1.40625): the list at x 40, y 70, 400 wide, 22 px of padding
+        // at the sides, 20 at the top, 18 at the bottom (T-0890).
+        private const float EditListW = EditHudLayout.ListW, EditMargin = EditHudLayout.MarginX, EditTopY = EditHudLayout.TopY, EditTop = EditHudLayout.PadTop,
+                            EditPadX = EditHudLayout.PadX, EditBottom = EditHudLayout.PadBottom;
 
         private void PlaceEditList(float sw, float sh)
         {
             HudWidgets hudw = Host.Hud.Widgets;
             float w = Mathf.Min(EditListW, sw - 2f * EditMargin);
-            float h = EditHudLayout.ListHeight(hudw.EditorContentHeight + EditTop + 14f, sh, EditTopY, EditKeyRowH(), 24f);
+            float h = EditHudLayout.ListHeight(hudw.EditorContentHeight + EditTop + EditBottom, sh, EditTopY, EditKeyRowH(), 24f);
             UiScale ui = Host.Hud.Settings.Scale();
             Rect p = hudw.PickedRect;
             float k = ui.F / _f;   // the HUD's virtual pixels to the window's units
@@ -420,7 +423,7 @@ namespace ForestOverlay.Modules
             if (hudw != null && hudw.Editing)
             {
                 // Edit HUD's list (T-0743): its pages draw their own title.
-                Rect editArea = new Rect(Pad + 4f, EditTop, _windowRect.width - Pad * 2f - 8f, _windowRect.height - EditTop - 12f);
+                Rect editArea = new Rect(EditPadX, EditTop, _windowRect.width - EditPadX * 2f, _windowRect.height - EditTop - EditBottom);
                 WinPx.BeginGroup(editArea);
                 bool done = hudw.DrawEditor(new Rect(0f, 0f, editArea.width, editArea.height), Host.Hud.Settings, Host);
                 WinPx.EndGroup();

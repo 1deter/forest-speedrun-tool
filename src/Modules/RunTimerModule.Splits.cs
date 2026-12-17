@@ -714,7 +714,7 @@ namespace ForestOverlay.Modules
             }
             if (!HudEditing) return;
             int op = Mathf.RoundToInt(Opacity * 100f);
-            if (op != _opacityShown) { _opacityShown = op; _opacityText.text = op.ToString(); }   // the number, no unit (T-0773)
+            if (op != _opacityShown) { _opacityShown = op; _opacityText.text = op + "%"; }   // the mock reads 62% (T-0895)
             int pw = Mathf.RoundToInt(PanelWidthNow), pr = PanelRowsNow;
             if (pw != _sizeShownW || pr != _sizeShownRows)
             {
