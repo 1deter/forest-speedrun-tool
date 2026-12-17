@@ -363,8 +363,9 @@ namespace ForestOverlay.Core
             if (pick == 1 && corner != 2) settings.CornerRequest = 2;
             int size = settings.TextSize;
             int lit = HudLines.SizeChoice(size);
-            int sizePick = EditRows.Choice(ref y, w, TextSizeText, SizeChoices, lit);
-            if (sizePick != lit && sizePick >= 0)   // S / M / L, as the mock (T-0846)
+            int sizePick = EditRows.ChoiceClick(ref y, w, TextSizeText, SizeChoices, lit);
+            // S / M / L, as the mock (T-0846); a click on the lit word sets it too when the saved size is another
+            if (sizePick >= 0 && HudLines.ChoiceSizes[sizePick] != size)
             {
                 settings.TextSize = HudLines.ChoiceSizes[sizePick];
                 if (_log != null) _log.LogInfo("Edit HUD: text size " + (settings.TextSize <= 0 ? "auto" : settings.TextSize + " px") + ".");

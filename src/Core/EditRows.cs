@@ -105,6 +105,12 @@ namespace ForestOverlay.Core
             return c >= 0 ? c : picked;
         }
 
+        /// As Choice, but returns the word clicked this frame, the lit one included; -1 with none.
+        public static int ChoiceClick(ref float y, float w, GUIContent label, GUIContent[] choices, int picked)
+        {
+            return MenuRows.Choice(0f, ref y, w, Row, label, choices, picked, false);
+        }
+
         private static readonly GUIContent Minus = new GUIContent("-"), Plus = new GUIContent("+");
 
         /// Words, then - n + at the right as bare marks; returns the step taken (-1, 0, 1).
