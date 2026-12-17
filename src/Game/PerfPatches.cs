@@ -360,7 +360,7 @@ namespace ForestOverlay.Game
             // title while it idles, handed to the loader at Continue.
             Add(config, "TitlePrefabsWhileIdle", "Loads: prepare the title's prefab list while the title idles",
                 "A load from the title screen freezes about 1.8 s while the game asks for its list of saved-object prefabs. Ask " +
-                "for it once the title screen has sat 3 s with no input (the same freeze, before you click) and give the game that answer when " +
+                "for it once the title screen has sat 3 s with no input, before your first click there (the same freeze, before you click) and give the game that answer when " +
                 "you load. Nothing changes in game.",
                 delegate { return TitlePrefabs.Apply(_harmony, _log); }, delegate { TitlePrefabs.Remove(_harmony); }, false);
             _fixes[_fixes.Count - 1].Note = "Dev build, under test (T-0795): ~1.8 s off a load from the title.";

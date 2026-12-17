@@ -20,7 +20,8 @@ namespace ForestOverlay.Game
     // asset takes 53-85 ms, Instantiate 1 ms, InitPrefabList 0. Preloading
     // the asset first did not help.
     //
-    // WHAT: once the title has sat IdleSeconds with no input and no load,
+    // WHAT: once the title has sat IdleSeconds with no input, before any key
+    // or click on it,
     // make that request here (the same freeze, at the title, before the
     // click) and keep it; a prefix on Resources.LoadAsync(string) hands
     // the kept request - a real one Unity made, already done - to the next
@@ -46,7 +47,7 @@ namespace ForestOverlay.Game
         private static ManualLogSource _log;
         private static MethodInfo _one, _two;   // LoadAsync(string), LoadAsync(string, Type)
         private static Vector3 _mouse;
-        private static bool _on, _making, _madeThisTitle;
+        private static bool _on, _making, _madeThisTitle, _touched;
         private static float _titleSince = -1f, _madeAt;
         private static ResourceRequest _ready;
 
@@ -94,17 +95,22 @@ namespace ForestOverlay.Game
             {
                 _titleSince = -1f;
                 _madeThisTitle = false;
+                _touched = false;
                 _ready = null;   // not taken: a fresh one at the next title
                 return;
             }
             float now = Time.realtimeSinceStartup;
             // Idle = no key, no click and no mouse move for IdleSeconds: the
             // freeze never lands mid-click in the menus.
+            // A key or a click on this title (Input.anyKey counts the mouse
+            // buttons) may have started a load - New Game included, which
+            // never takes the request - so none is made after one. Not
+            // GameLoading.Now: it reads true at the idle title (round 8).
             Vector3 mouse = Input.mousePosition;
+            if (Input.anyKey) _touched = true;
             if (_titleSince < 0f || Input.anyKey || mouse != _mouse) _titleSince = now;
             _mouse = mouse;
-            if (_madeThisTitle || _ready != null || now - _titleSince < IdleSeconds) return;
-            if (GameLoading.Now) { _madeThisTitle = true; return; }   // a load from the title is under way
+            if (_touched || _madeThisTitle || _ready != null || now - _titleSince < IdleSeconds) return;
             _madeThisTitle = true;
 
             long start = Stopwatch.GetTimestamp();
