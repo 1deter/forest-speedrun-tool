@@ -44,3 +44,34 @@ GC counts are CollectionCount(0) deltas over 25 s.
 | Exit 3 | +1:126, +2:65, +491:118, +524:113, +558:116, +4456:119 | 4 | scene swap, then GCs every 33-34 frames |
 Perf lines: worst 432/392/394 ms on entries, 182/127/126 on exits; fps 257-301 in the 30 s windows; heap grows 5-22 MB/s in the window (exits 19-22 MB/s, the garbage the swaps leave).
 Reading: entry = one 390-430 ms frame (+19..+37 frames after the jump, the sweeps' longest frame or dragAwayCutScene's sweep) plus 1-2 GCs; exit = 3 frames of 60-180 ms then 3-4 GCs of 113-126 ms spaced 34 frames. GC share of exits: ~450 ms in 4 frames. Hitches 238/245 in entry 2 and the 105-119 ms later GCs not attributed to a named caller (no log line).
+
+# 2026-12-17 afternoon (forest-tester, v0.24.473 Dev pair from main-473, hashes match)
+
+**Hardware: EXPO RAM profile OFF since the 2026-12-16 BIOS reset (every timing below is EXPO off; compare only within this session).** Ryzen 7 7800X3D, pair (practice file loaded), FrameTimer SpikeMs 50, Spikes read before / after, uploads module already off, update check off (cfg restored). Slot 1 Continue from the title (the save came up on the surface at 428, 78, -4, not in the lab).
+
+## T-0799: the endgame scene load (n 2), by the game's own trigger
+How: the surface save has `EndgameEntrance/LoadEndgame` (tag EndgameLoader) inactive; `GameObject.SetActive true` on it, `tp 140 -404 1290` (the plugin's tp enters the caves and loads the cave prop scenes, 6 scenes + hitches 202 / 237 / 358 ms, not counted below), then each step on a clean Spikes: `SceneLoadTrigger.SetCanLoad true` + `ForceLoad` (what the vault door's onDoorOpen does), 25 s; `ForceUnload`, 15 s. Log line from the plugin: "endgame load in play outside a cutscene ... the game's own load, no background load".
+| Step | Frames >= 50 ms (frame offset after the call: ms) | GC (CollectionCount 0 delta) | Named callers |
+|---|---|---|---|
+| Load 1 | +~0.5 s later: 4684 ms, next frame 195, +6025 frames later 99 (a GC) | +1 | none: no UnloadUnusedAssets / GC.Collect line in a load; `endgame_streaming` loaded (additive) in the 4684 ms frame, `endgame_animPrefabs` after |
+| Load 2 | 4617 ms, next 195 | 0 | same |
+| Unload 1 | 79, **364**, 110 (frames +2, +5, +6) | +1 | `UnloadUnusedAssets by SceneLoadTrigger.<UnloadScene>`: 361 ms, 1 frame; `GC.Collect by SceneLoadTrigger.<UnloadScene>` 94 ms |
+| Unload 2 | 73, **357**, 100 | +1 | UnloadUnusedAssets 355 ms; GC.Collect 87 ms |
+So entering the endgame = one 4.6-4.7 s synchronous frame (LoadScene) + a 195 ms frame, no forced GC / sweep inside it (the plugin's endgame async path is not used outside a cutscene / restore); leaving = a 357-364 ms sweep frame + 87-94 ms GC.Collect + 73-79 ms, all by SceneLoadTrigger.UnloadScene. Heap +7.7 MB/s in load 1's 30 s window (+0.17 MB/s in load 2).
+
+## T-0798: live instances of the Camera.main callers (`type X all`, active = not "[inactive]")
+Places: start area (428, 78, -4), cannibal family spot (523, 56.3, 10), cave 6 (1283.92, -70.59, 612.88), 10 s after each tp. **Identical at all three places**: the lists are the whole world's, not distance-culled, so they do not separate "busy" from "quiet".
+| Type | total | active | Camera.main calls / frame |
+|---|---|---|---|
+| mutantVis | 22 | 9 | 9 (one per Update) if the script is enabled |
+| creatureVis | 6 | 0 | 0 (all birds inactive) |
+| animalController | 162 | 99 | up to 99, only if the currentCamera getter is read each frame (not shown by a count) |
+| AfsGrassDisplacementController | 1 | 1 | 1 |
+| VirtualCursor | 1 | 1 | 1 (LateUpdate) |
+| LODSwitcher, PlatformInputController, SSSSS, DynamicShadowSettings, CopyCam, clsactorcontroller, Floor_ReflectionScriptCamera, GrassManager | 0 | 0 | 0 in this save / scene |
+(Ceto Projection3d / 3f: the `type` name did not resolve, not counted.) Fixed floor: ~11 calls / frame (9 + 1 + 1); ceiling ~110 with all animals. The part-1 Frame line already puts the whole cost at ~0.25 ms.
+
+## T-0794: skipped
+`tasks.py show T-0794`: status todo, commits [], release null - the "after half" is not built or released in v0.24.473, so no after measurement; the baseline above stands.
+
+Cleaned: Slot1 / Slot3 were byte-identical to the backups (backups removed), cfg restored (CheckAtStartup true), game closed, main-473 Dev pair installed (md5 equal to its bin/Dev).
