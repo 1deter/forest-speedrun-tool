@@ -60,7 +60,6 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent EnterCap = new GUIContent("ENTER");
         private static readonly GUIContent WordDownload = new GUIContent("DOWNLOAD"), WordUpdate = new GUIContent("UPDATE"),
                                            WordRestart = new GUIContent("RESTART");
-        private static readonly GUIContent PickOnline = new GUIContent("Pick a shared spot on the left to see its top times.");
         private static readonly GUIContent OnlineOff = new GUIContent("Online is off. Switch it on in Settings > GENERAL to see the shared spots.");
         private static readonly GUIContent NoTimesOnline = new GUIContent("No times on the website for this spot yet.");
 
@@ -238,7 +237,7 @@ namespace ForestOverlay.Modules
         {
             if (_community == null || !_community.Online) { UiText.DrawDim(right.x, right.y + 8f, right.width, OnlineOff); return; }
             CommunityModule.WebEntry e = OnlineEntry(_onId);
-            if (e == null) { UiText.DrawDim(right.x, right.y + 8f, right.width, PickOnline); return; }
+            if (e == null) return;   // nothing picked: the mock draws the list and the rule alone (T-0884)
             CommunityModule.WebDetail d = _community.WebDetailFor(e.Spot.Id);
             if (_onBuiltId != e.Spot.Id || _onBuiltVersion != d.Version) BuildOnline(e, d);
 
@@ -416,8 +415,31 @@ namespace ForestOverlay.Modules
                 return;
             }
             Segment s = _selected;
-            if (s != null && FooterAction(ref right, cy, null, "practice.goToSpot", WordRestart, live && s.HasSpawn)) Restart(s, null, RestartFrom.Strip);
+            if (s == null)
+            {
+                // F6 saves a spot in play, the menu closed: the line is said, not pressed (mock first-open, empty / title)
+                FooterSaySpot(ref right, cy);
+                return;
+            }
+            if (FooterAction(ref right, cy, null, "practice.goToSpot", WordRestart, live && s.HasSpawn)) Restart(s, null, RestartFrom.Strip);
         }
+
+        private static readonly GUIContent WordNewSpot = new GUIContent("NEW SPOT HERE");
+
+        /// The bottom line with no spot picked: the save key's cap, grey at the title screen where
+        /// there is no place to save, then NEW SPOT HERE.
+        private void FooterSaySpot(ref float right, float cy)
+        {
+            const int Size = 15;
+            float ww = MenuRows.ActionWidth(WordNewSpot, Size);
+            float cw = _keysPage != null ? _keysPage.KeyCapWidth("practice.saveSpot") : 0f;
+            float gap = cw > 0f ? 10f : 0f;
+            float x = right - ww - gap - cw;
+            bool inGame = Ctx.Player.Found;
+            if (cw > 0f) _keysPage.DrawKeyCap(x + cw, cy, "practice.saveSpot", inGame ? MenuRows.White : TitleCap);
+            MenuRows.Text(new Rect(x + cw + gap, cy - 13f, ww, 26f), WordNewSpot, Size, TextAnchor.MiddleLeft, MenuRows.White, false);
+        }
+        private static readonly Color TitleCap = new Color(1f, 1f, 1f, 0.28f);
 
         /// One key cap and word, laid out from `right` leftwards; true on a click. `cap` is a literal key,
         /// `keyId` a bound one (the cap then follows the runner's binding).

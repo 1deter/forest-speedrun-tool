@@ -558,7 +558,10 @@ namespace ForestOverlay.Modules
             return MenuRows.Width(b.Key == KeyCode.None ? NoKeyCap : KeyLabel(b), 12, false) + 12f;
         }
 
-        public float DrawKeyCap(float right, float cy, string id)
+        public float DrawKeyCap(float right, float cy, string id) { return DrawKeyCap(right, cy, id, MenuRows.White); }
+
+        /// The cap in `rest` colour (the hover still lights it): a cap that only says a key (grey at the title).
+        public float DrawKeyCap(float right, float cy, string id, Color rest)
         {
             HotkeyMap.Binding b = Host.Hotkeys.Find(id);
             if (b == null) return 0f;
@@ -568,7 +571,7 @@ namespace ForestOverlay.Modules
             float w = MenuRows.Width(key, CapSize, false) + 12f;
             Rect r = new Rect(right - w, cy - 9f, w, 18f);
             bool hot = MenuRows.Hot(r);
-            MenuRows.KeyCap(r.x, cy, key, hot ? MenuRows.Hover : MenuRows.White, CapSize);
+            MenuRows.KeyCap(r.x, cy, key, hot ? MenuRows.Hover : rest, CapSize);
             if (MenuRows.Click(r)) ShowKey(id);
             return w;
         }

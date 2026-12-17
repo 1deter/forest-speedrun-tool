@@ -145,14 +145,14 @@ namespace ForestOverlay.Data
 
     public static class PracticeLayout
     {
-        /// The tab's width into the list, a gap, and two equal frames with a gap between
-        /// (the rule between them sits in the middle of that gap).
-        public static void Columns(float width, float listW, float gap, out float framesX, out float frameW, out float editX)
+        /// The picked spot's pane (the T-0712 practice mock, T-0898): it starts at `paneX`, is at most
+        /// `maxW` wide (the mock's 1124 px, clear of the attempts' bar), and holds two equal frames with
+        /// `gap` between them (the rule sits in the middle of that gap).
+        public static void Frames(float width, float paneX, float maxW, float gap, out float paneW, out float frameW, out float editX)
         {
-            framesX = listW + gap;
-            float rest = Math.Max(0f, width - framesX);
-            frameW = Math.Max(0f, (rest - gap) / 2f);
-            editX = framesX + frameW + gap;
+            paneW = Math.Min(Math.Max(0f, width - paneX), maxW);
+            frameW = Math.Max(0f, (paneW - gap) / 2f);
+            editX = paneX + frameW + gap;
         }
     }
 }

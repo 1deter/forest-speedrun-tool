@@ -205,13 +205,27 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void ColumnsSplitTheRestEvenly()
+        public void FramesAreTheMocksFromThePaneX()
         {
-            float fx, fw, ex;
-            PracticeLayout.Columns(1000f, 318f, 14f, out fx, out fw, out ex);
-            Assert.Equal(332f, fx);
-            Assert.Equal(fw, 1000f - ex);
-            Assert.Equal(327f, fw);
+            // 1920x1080 stage: the pane at mock 608 (96 + 512), 1124 wide, the frames 84 apart (T-0898)
+            float paneW, fw, ex;
+            float paneX = MenuFrame.Units(512f);
+            PracticeLayout.Frames(MenuFrame.Units(1728f), paneX, MenuFrame.Units(1124f), MenuFrame.Units(84f), out paneW, out fw, out ex);
+            Assert.Equal(MenuFrame.Units(1124f), paneW, 2);
+            Assert.Equal(MenuFrame.Units(520f), fw, 2);
+            Assert.Equal(paneX + fw + MenuFrame.Units(84f), ex, 2);
+        }
+
+        [Fact]
+        public void FramesShrinkWithANarrowTab()
+        {
+            float paneW, fw, ex;
+            PracticeLayout.Frames(500f, 379f, 832f, 62f, out paneW, out fw, out ex);
+            Assert.Equal(121f, paneW);
+            Assert.Equal(29.5f, fw);
+            PracticeLayout.Frames(300f, 379f, 832f, 62f, out paneW, out fw, out ex);
+            Assert.Equal(0f, paneW);
+            Assert.Equal(0f, fw);
         }
 
         [Fact]
