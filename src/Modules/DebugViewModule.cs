@@ -714,7 +714,7 @@ namespace ForestOverlay.Modules
                 MenuRows.Text(r, _pageTitles[i], (int)PageSize, TextAnchor.MiddleLeft, hot ? MenuRows.Hover : on ? MenuRows.White : MenuRows.Grey, false);
                 if (on) MenuRows.Fill(new Rect(x, PageRowH - 1f, _pageW[i], 2f), MenuRows.Yellow);
                 if (MenuRows.Click(r) && !on) _page = i;
-                x += _pageW[i] + 26f;
+                x += _pageW[i] + MenuFrame.SubGap;
             }
         }
 

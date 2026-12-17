@@ -274,7 +274,7 @@ namespace ForestOverlay.Modules
                     OpenPage(i, map);
                     Ctx.Lit.Clear();   // a light waiting on another page is dropped (I-0221)
                 }
-                x += _pageW[i] + 26f;
+                x += _pageW[i] + MenuFrame.SubGap;
             }
 
             if (_page != SettingsPages.Keys) return;

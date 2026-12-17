@@ -361,7 +361,8 @@ namespace ForestOverlay.Core
             RowLine(x, y, w);
             Rect num = new Rect(x + w - Inset - NumW, y, NumW, k.H);
             float tw;
-            float tx = SliderFit.Left(num.x - 14f, SliderW, x + Width(label, k.Label, false), 16f, SliderW * 0.4f, out tw);   // never under the label (T-0880)
+            float sw = k.Slider > 0f ? k.Slider : SliderW;
+            float tx = SliderFit.Left(num.x - (k.Slider > 0f ? 12f : 14f), sw, x + Width(label, k.Label, false), 16f, sw * 0.4f, out tw);   // the mock's width; only a too-narrow row squeezes it (T-0880)
             Rect track = new Rect(tx, y, tw, k.H);
             Text(new Rect(x, y, Mathf.Max(0f, track.x - x - 12f), k.H), label, k.Label, TextAnchor.MiddleLeft, off ? Faint : White, false);
             bool dragging = Dragging(id);
