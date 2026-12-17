@@ -223,7 +223,17 @@ namespace ForestOverlay.Modules
             if (_on == null) return;
             MigrateIfUnset();
             WritePending();
-            if (!_on.Value && !ReplayAsks) { _capturing = false; return; }
+            if (!_on.Value && !ReplayAsks)
+            {
+                // off, but its Edit HUD page may be open: its KEYS rows need the list and ADD KEY's press (T-0837)
+                if (InputKeyList.PageNeedsKeys(false, false, Host.Hud.Widgets != null && Host.Hud.Widgets.IsPicked(this)))
+                {
+                    EnsureBuilt();
+                    if (_capturing) { Host.Hotkeys.HoldCapture(); CaptureKey(); }
+                }
+                else _capturing = false;
+                return;
+            }
             bool editing = Editing;
             if (!editing)
             {

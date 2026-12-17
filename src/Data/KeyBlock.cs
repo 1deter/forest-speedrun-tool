@@ -389,6 +389,14 @@ namespace ForestOverlay.Data
             return l;
         }
 
+        /// What Tick keeps up while the overlay is off (T-0837): the key list is read and ADD KEY
+        /// listens when its Edit HUD page is open, so an off overlay's KEYS rows can be tuned; the
+        /// keys are sampled only while it is on or a replay asks for it.
+        public static bool PageNeedsKeys(bool on, bool replayAsks, bool pageOpen)
+        {
+            return !on && !replayAsks && pageOpen;
+        }
+
         public static readonly string[] DefaultActions = { "Vertical", "Horizontal", "Jump", "Run", "Crouch" };
         public static readonly string[] Fallback = { "W", "A", "S", "D", "LeftShift", "Space", "LeftControl" };
     }

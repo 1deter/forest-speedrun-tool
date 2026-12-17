@@ -16,6 +16,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AnOffOverlaysPageStillReadsItsKeys()
+        {
+            // T-0837: the Show tick left the page, so an off overlay's page must still list and add keys
+            Assert.True(InputKeyList.PageNeedsKeys(false, false, true));
+            Assert.False(InputKeyList.PageNeedsKeys(false, false, false));   // off, page closed: nothing
+            Assert.False(InputKeyList.PageNeedsKeys(true, false, true));     // on: the normal Tick does it
+            Assert.False(InputKeyList.PageNeedsKeys(false, true, true));     // a replay asks: the normal Tick
+        }
+
+        [Fact]
         public void Grid_RowsStartWhereAKeyboardsDo()
         {
             KeySpot q, a, z, shift, space;
