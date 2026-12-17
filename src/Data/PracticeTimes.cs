@@ -348,6 +348,15 @@ namespace ForestOverlay.Data
         /// A status of this age (seconds since it was set) is still shown.
         public static bool StatusLive(float age) { return age < StatusSeconds; }
 
+        /// The statuses that do not fade (T-0933): the prompt waiting for the runner's typing, and the autosave
+        /// failure while spots are still unsaved. Only a finished action's status fades.
+        public const string AutosaveFailedPrefix = "Autosave failed";
+        public static bool StatusLasts(string status, bool waitingPrompt, int unsaved)
+        {
+            if (waitingPrompt) return true;
+            return unsaved > 0 && status != null && status.StartsWith(AutosaveFailedPrefix);
+        }
+
         /// A status line the pane's foot shows: the "-> name" breadcrumb is the mock's no.
         public static bool ShowsStatus(string status)
         {
