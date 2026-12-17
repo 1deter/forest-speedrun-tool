@@ -63,3 +63,38 @@ Slot1 + config backed up (`Slot1.pr61b3`, `config.pr61b3`), uploads off. Shots `
 | LINES tick greys its rows in place, Ghost tick stays live, preview shows the ghost, caption "Run lines are off" | PASS (preview still draws the lines faintly while the caption says off: cosmetic) | b3-09-lines-off-ghost |
 | REPLAY: camera CHASE to TRAJECTORY + Buildings tick change the preview (boxes appear, view changes) | PASS | b3-10-replay, b3-11-replay-traj |
 | Freecam high / sample does not collide | NOT CHECKED (time) | |
+
+(T-0763 faults filed: T-0823 empty-band reasons never drawn, T-0824 trigger samples missing from the WORLD preview.)
+
+### T-0762 stages 1-2 Practice tab
+| Check | Result | Evidence |
+|---|---|---|
+| LOCAL / ONLINE over the list, Find or create | PASS | b3-12-find-typed |
+| Letters typed in Find in order; ENTER makes a spot here ("Made here. Type its group; TAB completes an existing one."), group row focused, TAB completes | PASS | b3-12, b3-13-enter-made, b3-14 |
+| EDIT frame: Name, Group, Start (SAVE HERE), Compare to, Auto-restart, On the site, TIMED with Clock / End / + Checkpoint, Checkpoint states, Zones, DUPLICATE / DELETE | PASS | b3-15-timed-edit |
+| SAVE HERE over a saved start asks "Replace the start?"; ESC changes nothing | PASS (the first SAVE HERE closes the window to capture, as before) | b3-17-replace-ask, b3-18-after-esc |
+| + Checkpoint (kind ZONE/ITEM/EVENT/KEY, x, rename, hide, order); untick TIMED asks "Stop timing this spot?" | PASS (checkpoint sliders are the old grey IMGUI look, not the kit's: cosmetic) | b3-19, b3-20 |
+| Best time in the row (3.05), TIMES frame: splits BEST/LAST/DELTA, attempts under TODAY band; Checkpoint states RESTART / DELETE STATES | PASS | b3-27-times-frame |
+| One shared confirm box: DELETE ("Delete this spot?"), CLEAR TIMES ("Clear the times?"), modal, row greys behind; CLEAR TIMES Enter clears attempt, row best gone | PASS | b3-21-delete-ask, b3-35, b3-36 |
+| Edit frame scroll after picking another spot | FAULT T-0825 (P4): stays scrolled | b3-27-times-frame |
+| Not checked: Compare to typing a runner, Auto-restart, UP/DOWN, DELETE STATES box, 1024x768 | NOT CHECKED (turn limit) | |
+
+### T-0817 / T-0818 / T-0802
+| Check | Result | Evidence |
+|---|---|---|
+| Zone editor (EDIT IN THE WORLD): Esc leaves it, no pause menu, timeScale 1 | PASS | b3-23-zone-editor, b3-24-after-esc-zone |
+| Freecam (keypad *): Esc leaves it, no pause menu, timeScale 1 | PASS | b3-25-freecam, b3-26-after-esc-freecam |
+| Replay: Esc ends it, no pause menu, timeScale 1 | PASS | b3-30-replay-hud, b3-31-after-esc-replay |
+| (T-0802 is the same fault: PASS with the above) | PASS | |
+| Edit HUD pause blur: paused (timeScale 0), Edit HUD open (F2 > EDIT HUD) = sharp, MainCamNew Blur.enabled False, log `PauseBlur: 2 blur(s) under MainCamNew off while Edit HUD shows.`; Esc out: Blur.enabled True, blurred again | PASS | b3-33-edithud-paused, b3-34-edithud-closed, log line |
+
+Not done: the pause menu's own OVERLAY button route (the game's pause menu items do not show in the shot); F2 over the paused game was used, same state.
+
+### T-0810 replay half
+PASS: Views > REPLAY > WATCH on a finished timed spot (pr61-timed, 3.05) plays: bar with 00:03.052 / 00:03.052, splits panel (MIDDLE 1.52, FINISH 3.05), INPUTS and stats lines, 1/2/3 keys row, camera row. b3-28-watch-click, b3-29-replay-running, b3-30-replay-hud.
+
+### e2e
+`python scripts/e2e.py --evidence tabs timed`: PASS 2/2 (b3-e2e-report.md). No journeys exist for the menu / Views / zone editor.
+
+### Clean-up
+Test spots removed (pr61 from my-segments.txt, segments/pr61b3.txt, runs/pr61-timed, its checkpoint state), Reload, Slot1 and BepInEx config restored from the backup (Slot1 582010 bytes, same as before), uploads were off throughout, game closed, Dev build of 08b8de41 left deployed.
