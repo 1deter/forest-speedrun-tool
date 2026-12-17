@@ -84,7 +84,7 @@ namespace ForestOverlay.Game
 
         public static void Remove(Harmony harmony)
         {
-            if (_moveNext != null) harmony.Unpatch(_moveNext, typeof(LoadWaitSpeed).GetMethod("Postfix", Stat));   // this postfix only: LoadCleanups' flush stays
+            if (_moveNext != null) harmony.Unpatch(_moveNext, HarmonyPatchType.Postfix, harmony.Id);
         }
 
         private static void Postfix(object __instance, bool __result)

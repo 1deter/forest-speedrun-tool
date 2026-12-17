@@ -63,9 +63,6 @@
       src/Game/LoadTiming.cs;
       src/Game/LoadWaitSpeed.cs;
       src/Game/TitlePrefabs.cs;
-      src/Game/MainCameraCache.cs;
-      src/Game/GameIl.cs;
-      src/Game/LoadCleanups.cs;
       src/Game/MemoryCensus.cs;
       src/Game/ObjectProbe.cs;
       src/Game/RenderProbe.cs;

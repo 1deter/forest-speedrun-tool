@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-289 prefixes from 1331 log calls.
+287 prefixes from 1327 log calls.
 
 ## `ActionRecorder`
 
@@ -1167,13 +1167,6 @@ Written by SavestateModule.cs; info.
 
 - info `Load <_loads.Loads> finished<..>: Mono heap <..> MB (garbage included).`
 
-## `Load clean-ups`
-
-Meaning: Dev build only, once at the end of each save load while the switch SaveLoadCleanupsOnce is on (T-0794): the forced GC.Collect and asset sweeps the game ran inside the load and how many were held back (every GC.Collect, every sweep after the first), the one sweep and one collection run in their place at the activation's 0.5 s wait (or at the load's end if no wait came), and each caller with its count and time. 'counting only' = LoadCleanups.Skip is false (the A/B's before).
-Written by LoadCleanups.cs; info.
-
-- info `Load clean-ups: GC.Collect ran <gcRan> (<..> ms), held <gcSkipped>; sweeps ran <swRan> (<..> ms to start), held <swSkipped><_flushNote><..>.`
-
 ## `Load timing`
 
 Meaning: Where a load's time went: asset unloads, GC.Collect calls, scene loads / unloads, hitches, activation steps.
@@ -1239,13 +1232,6 @@ Written by LogStore.cs; info / warning.
 - warning `Logs in the inventory: patch <label>: <ex.Message>`
 - info `Logs in the inventory: stored <what> (<sb>).`
 - warning `Logs in the inventory: unpatch: <ex.Message>`
-
-## `Main camera cache`
-
-Meaning: Dev build only, every 30 s while the switch MainCameraOncePerFrame is on (T-0798): how many times a frame each game method that reads the main camera asked for it, by reader (the five per-frame readers get the once-a-frame camera; the rest, marked not cached, are counted only), and how many real lookups that took.
-Written by MainCameraCache.cs; info.
-
-- info `Main camera cache: <..> calls a frame (<..>), <..> lookups a frame, <frames> frames.`
 
 ## `Map`
 
@@ -1597,7 +1583,7 @@ Written by PerfMonitor.cs; info.
 ## `Performance`
 
 Meaning: Performance trims at work: camera trims, the endgame screen camera, skipped grass updates, merged asset clean-ups, the sun post-process material kept in the endgame (first time a session).
-Written by CameraTrim.cs, EndgameLoader.cs, LoadCleanups.cs, LoadWaitSpeed.cs, MainCameraCache.cs, PerfPatches.cs, TitlePrefabs.cs, WreckNav.cs, GameFixesModule.cs; info / warning.
+Written by CameraTrim.cs, EndgameLoader.cs, LoadWaitSpeed.cs, PerfPatches.cs, TitlePrefabs.cs, WreckNav.cs, GameFixesModule.cs; info / warning.
 
 - warning `Performance: camera trim scan failed: <ex.Message>`
 - info `Performance: endgame screen camera (<..>) renders only when its screen is drawn (<shows.Count> screen(s): <..>).`
@@ -1620,9 +1606,7 @@ Written by CameraTrim.cs, EndgameLoader.cs, LoadCleanups.cs, LoadWaitSpeed.cs, M
 - info `Performance: endgame load in play outside a cutscene (a crossing of the load trigger, not the vault door) - the game's own load, no background load, no hold.`
 - info `Performance: endgame loaded in the background for the restore - <took><gaveUp>.`
 - info `Performance: endgame loaded in the background in play - <took>, <_cutsceneFrames> of the frames in a cutscene, <held><gaveUp>.`
-- info `Performance: a save load's repeated clean-ups - <gcCallers.Count> GC.Collect and <sweepCallers.Count> UnloadUnusedAssets callers, <_patched.Count> methods patched in <..> ms<..>.`
 - info `Performance: the save load's 0.5 s wait runs at full speed (timeScale 0.1 -> 1).`
-- info `Performance: one Camera.main lookup a frame for <cachedPatched> of <Cached.Length> readers<..>; <..> other readers counted, not cached (IL scan <..> ms, scan and patches <..> ms).`
 - warning `Performance: <missing> not found - a scene load still in flight at a restore is not covered by 'RestoreSkipStreamingSweep' (game updated?).`
 - info `Performance: asset clean-up merged into the one running<..>.`
 - info `Performance: building removal - <n> earlier removal area(s) dropped from the game's list (already recalculated); this one covers its own place.`
