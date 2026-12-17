@@ -220,7 +220,9 @@ namespace ForestOverlay.Modules
             finally { WinPx.K = 1f; }
             Dropdown.TakeKeys();   // an open list's letters, whatever window has the focus (T-0512)
             if (_asking && Asking) QuestionKeys();   // the first-start box's ENTER, focused or not
-            Rect moved = GUI.Window(windowId, px, _contentsFn, want == WindowMode.Edit ? GUIContent.none : _title, frame);   // Edit HUD's list has no title bar (T-0743)
+            // Edit HUD's list: no title bar (T-0743), a plain translucent panel with no edge (T-0813)
+            Rect moved = GUI.Window(windowId, px, _contentsFn, want == WindowMode.Edit ? GUIContent.none : _title, want == WindowMode.Edit ? EditFrame() : frame);
+            if (want == WindowMode.Edit) DrawEditKeys();
             if (moved.x != px.x || moved.y != px.y)
             {
                 _windowRect.x = moved.x / _f;
@@ -238,12 +240,50 @@ namespace ForestOverlay.Modules
         {
             HudWidgets hudw = Host.Hud.Widgets;
             float w = Mathf.Min(EditListW, sw - 2f * EditMargin);
-            float h = Mathf.Clamp(hudw.EditorContentHeight + EditTop + 14f, 120f, Mathf.Max(120f, sh - EditTopY - 24f));
+            float h = EditHudLayout.ListHeight(hudw.EditorContentHeight + EditTop + 14f, sh, EditTopY, EditKeyRowH(), 24f);
             UiScale ui = Host.Hud.Settings.Scale();
             Rect p = hudw.PickedRect;
             float k = ui.F / _f;   // the HUD's virtual pixels to the window's units
             bool right = EditHudLayout.ListOnRight(EditMargin, EditTopY, w, h, p.x * k, p.y * k, p.width * k, p.height * k, sw);
             _windowRect = new Rect(right ? sw - w - EditMargin : EditMargin, EditTopY, w, h);
+        }
+
+        // Edit HUD's keys (T-0813, mock T-0712-edithud .keys): one row of caps and capitals along
+        // the bottom left, the in-world modes' form (Core/KeyRow), not words in the panel.
+        private KeyRow _editKeys;
+        private GUIStyle _editFrame;
+        private Texture2D _editBg;
+
+        private KeyRow EditKeys()
+        {
+            if (_editKeys == null)
+            {
+                _editKeys = new KeyRow(5);
+                _editKeys.Fixed(0, "DRAG", "MOVE");
+                _editKeys.Fixed(1, "DRAG AN EDGE", "SIZE");
+                _editKeys.Fixed(2, "DRAG THE GRIP", "MOVE THE COLUMN");
+                _editKeys.Fixed(3, "RIGHT-CLICK", "BACK TO THE COLUMN");
+                _editKeys.Fixed(4, "ALT", "NO SNAPPING");
+            }
+            return _editKeys;
+        }
+
+        private float EditKeyRowH() { KeyRow k = EditKeys(); k.Measure(); return (k.Height + KeyRow.BottomPx) / _f; }
+
+        private void DrawEditKeys() { EditKeys().Draw(KeyRow.BottomPx); }
+
+        private GUIStyle EditFrame()
+        {
+            if (_editFrame == null || _editBg == null)
+            {
+                _editBg = new Texture2D(1, 1);
+                _editBg.SetPixel(0, 0, new Color(0f, 0f, 0f, 0.86f));
+                _editBg.Apply();
+                _editFrame = new GUIStyle();
+                _editFrame.normal.background = _editBg;
+                _editFrame.onNormal.background = _editBg;
+            }
+            return _editFrame;
         }
 
         // The window's frame and title in pixels: IMGUI draws them after

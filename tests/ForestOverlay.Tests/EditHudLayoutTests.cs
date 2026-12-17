@@ -117,5 +117,15 @@ namespace ForestOverlay.Tests
             Assert.True(EditHudLayout.ListOnRight(24, 56, 330, 600, 10, 40, 200, 80, 1920));         // the column at the top left
             Assert.True(EditHudLayout.ListOnRight(24, 56, 330, 600, 300, 150, 640, 400, 1920));      // a finish screen moved left
         }
+
+        // T-0813: the list stops above the key row along the bottom.
+        [Fact]
+        public void TheListStopsAboveTheKeyRow()
+        {
+            Assert.Equal(400f, EditHudLayout.ListHeight(400f, 800f, 56f, 60f, 24f));
+            Assert.Equal(800f - 56f - 60f - 24f, EditHudLayout.ListHeight(2000f, 800f, 56f, 60f, 24f));
+            Assert.Equal(120f, EditHudLayout.ListHeight(50f, 800f, 56f, 60f, 24f));
+            Assert.Equal(120f, EditHudLayout.ListHeight(400f, 200f, 56f, 60f, 24f));   // a tiny screen keeps the minimum
+        }
     }
 }

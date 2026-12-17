@@ -144,10 +144,6 @@ namespace ForestOverlay.Core
         private readonly BlockFrame _frame = new BlockFrame();
         private const int EditBarId = 0x5e80;
 
-        // Edit HUD's mouse and keys (T-0586): a short key list under Done.
-        private static readonly KeyList EditKeys = new KeyList(
-            "Drag", "move", "Drag edge", "size", "Drag grip", "move the column", "Right-click", "back to the column", "Alt", "no snapping");
-
         // --- the list ---------------------------------------------------------------
 
         /// The list in the window's body; true when Done was pressed.
@@ -258,8 +254,7 @@ namespace ForestOverlay.Core
                 if (_profileOpen) LeaveLevel();
                 else done = true;
             }
-            y += 30f;
-            y += EditKeys.Draw(0f, y, w);
+            y += 30f;   // the keys are a row along the screen's bottom (MainWindowModule, T-0813)
             return y;
         }
 
