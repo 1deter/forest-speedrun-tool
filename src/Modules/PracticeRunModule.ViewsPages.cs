@@ -107,7 +107,7 @@ namespace ForestOverlay.Modules
         private bool StripTick(ref float cx, ref float y, float x0, float right, RowLook k, GUIContent word, GUIContent tip, bool on, bool off)
         {
             float iw = StripWidth(k, word);
-            if (cx > x0 && cx + iw > right) { cx = x0; y += k.H; }
+            if (cx > x0 && cx + iw > right + 0.5f) { cx = x0; y += k.H; }   // half a unit of slack: fractional widths must not wrap the right-aligned strip (T-0901)
             Rect r = new Rect(cx, y, iw, k.H);
             bool hot = !off && MenuRows.Hot(r);
             MenuRows.Tick(cx + MenuRows.TickSide, y + k.H * 0.5f, on, hot, off);
@@ -213,7 +213,7 @@ namespace ForestOverlay.Modules
             MarkSpec sp = MarkSettings;
             ry = y;
             int mode = MenuRows.Choice(x, ref y, w, k, TextCheckpointMode, MarkWords, (int)sp.Mode, off);
-            RefreshMarkStatus(sp);
+            RefreshMarkStatus(MarkDrawn);   // the hint speaks of what is drawn, not of cut fields still saved
             UiKit.Hint(RowRect(x, ry, w, k), _markStatus.text.Length > 0 ? _markStatus : TipMarks);   // why nothing (or less) shows: the row's hint (T-0901)
             if (mode >= 0 && mode != (int)sp.Mode) SetMarkMode((MarkSpec.Kind)mode);
             sp = MarkSettings;
