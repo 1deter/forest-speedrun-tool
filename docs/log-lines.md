@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-286 prefixes from 1321 log calls.
+288 prefixes from 1327 log calls.
 
 ## `ActionRecorder`
 
@@ -246,6 +246,13 @@ Written by ClipWatch.cs; info / warning.
 - warning `ClipWatch: playerAnimatorControl.doingGroundChop not found - clips are never reported.`
 - info `ClipWatch: the capsule's centre crossed <what> from (<..>, <..>, <..>) to (<..>, <..>, <..>), <_insideSteps> step(s) inside.`
 
+## `Collectibles refresh`
+
+Meaning: Dev build only. A collectibles refresh that took over 10 ms, split by reader (survival book, nature guide, passengers, item catalogue, the drawings and bag read, pick-up detection), to name the slow one in a load (T-0839).
+Written by CollectiblesModule.cs; info.
+
+- info `Collectibles refresh: <..> ms - book <..>, nature <..>, passengers <..>, catalogue <..>, seen (drawings, bag) <..>, pickups <..>.`
+
 ## `Collection list`
 
 Meaning: The 100% collection checklist: loaded, and names that matched no item.
@@ -289,6 +296,13 @@ Written by GameBridge.cs; warning.
 
 - warning `Component scan failed: <ex.Message>`
 
+## `Could not clear the golds of`
+
+Meaning: CLEAR TIMES could not remove a spot's checkpoint segments or unfinished runs (the files its golds come from); the golds may stay (T-0840).
+Written by AttemptStore.cs; warning.
+
+- warning `Could not clear the golds of <anchorLabel>: <ex.Message>`
+
 ## `Could not count attempts`
 
 Meaning: Counting a spot's stored attempts failed.
@@ -323,7 +337,7 @@ Written by AttemptStore.cs; warning.
 
 ## `Could not delete the saved runs of`
 
-Meaning: The bridge's delspot could not remove a spot's saved-runs folder (the spot itself is gone).
+Meaning: DELETE on the Practice tab (T-0840) or the bridge's delspot could not remove a spot's saved-runs folder (the spot itself is gone).
 Written by AttemptStore.cs; warning.
 
 - warning `Could not delete the saved runs of <anchorLabel>: <ex.Message>`
@@ -535,13 +549,12 @@ Written by DumpModule.cs; error.
 
 ## `Edit HUD`
 
-Meaning: Edit HUD's list (T-0743): an element (Timer, Finish screen, Inputs) or all the values ticked on / off from the list, the column's text size stepped, an element's page that threw and was closed back to the list, or a tracked item value (Values > +) added, removed or set to hide at 0 (T-0752).
+Meaning: Edit HUD's list (T-0743): an element (Timer, Finish screen, Inputs) or all the values ticked on / off from the list, the column's text size picked (S / M / L, T-0846), an element's page that threw and was closed back to the list, or a tracked item value (Values > +) added, removed or set to hide at 0 (T-0752).
 Written by HudWidgets.Items.cs, HudWidgets.Pages.cs; info / warning.
 
 - info `Edit HUD: item value <..> hide at 0 <..>.`
 - info `Edit HUD: item value <name> added.`
 - info `Edit HUD: item value <name> removed.`
-- info `Edit HUD: <_picked.ElementName.text> <..>.`
 - info `Edit HUD: <el.ElementName.text> <..>.`
 - info `Edit HUD: text size <..>.`
 - warning `Edit HUD: the <_picked.ElementName.text> page failed (<ex.Message>) - back to the list.`
@@ -1576,7 +1589,7 @@ Written by PerfMonitor.cs; info.
 ## `Performance`
 
 Meaning: Performance trims at work: camera trims, the endgame screen camera, skipped grass updates, merged asset clean-ups, the sun post-process material kept in the endgame (first time a session).
-Written by CameraTrim.cs, EndgameLoader.cs, LoadWaitSpeed.cs, PerfPatches.cs, WreckNav.cs, GameFixesModule.cs; info / warning.
+Written by CameraTrim.cs, EndgameLoader.cs, LoadWaitSpeed.cs, PerfPatches.cs, TitlePrefabs.cs, WreckNav.cs, GameFixesModule.cs; info / warning.
 
 - warning `Performance: camera trim scan failed: <ex.Message>`
 - info `Performance: endgame screen camera (<..>) renders only when its screen is drawn (<shows.Count> screen(s): <..>).`
@@ -1610,6 +1623,11 @@ Written by CameraTrim.cs, EndgameLoader.cs, LoadWaitSpeed.cs, PerfPatches.cs, Wr
 - info `Performance: the old cave-surface switch (on by default before v0.24.402) is gone - the ground is drawn in caves again; 'Caves: don't draw the ground' is off.`
 - info `Performance: the removed 30 Hz physics switch was on - physics back at 60 Hz (fixed step <..> s).`
 - info `Performance: the sun post-process was switched on again - kept its material instead of making a new one (the game does this every frame in the endgame).`
+- info `Performance: no title prefab request on this title - a key or click came first.`
+- warning `Performance: the title's prefab request failed: <e.Message>`
+- info `Performance: the title's prefab request handed to the game's loader (made <..> s before).`
+- info `Performance: the title's prefab request made while the title idles (<..> ms).`
+- info `Performance: the title's prefab request patches LoadAsync(string)<..>.`
 - warning `Performance: plane wreck - nav cut check failed (<..>); the game's update runs.`
 - info `Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at <..> keeps the same cut.`
 - info `Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at <..> already cut the same place.`

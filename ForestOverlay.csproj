@@ -13,9 +13,9 @@
     <Description>Speedrun information overlay for The Forest (BepInEx plugin)</Description>
     <LangVersion>latest</LangVersion>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
-    <Version>0.24.473</Version>
-    <AssemblyVersion>0.24.473.0</AssemblyVersion>
-    <FileVersion>0.24.473.0</FileVersion>
+    <Version>0.24.474</Version>
+    <AssemblyVersion>0.24.474.0</AssemblyVersion>
+    <FileVersion>0.24.474.0</FileVersion>
   </PropertyGroup>
 
   <!--
@@ -62,6 +62,7 @@
       src/Game/GameProfiler.cs;
       src/Game/LoadTiming.cs;
       src/Game/LoadWaitSpeed.cs;
+      src/Game/TitlePrefabs.cs;
       src/Game/MemoryCensus.cs;
       src/Game/ObjectProbe.cs;
       src/Game/RenderProbe.cs;

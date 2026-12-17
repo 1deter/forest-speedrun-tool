@@ -151,7 +151,7 @@ namespace ForestOverlay.Data
         public static readonly float[] ShapeRect =
         {
             0.13f, 0.48f, 0.26f, 0.29f,    // collider, near
-            0.58f, 0.58f, 0.32f, 0.21f,    // trigger
+            0.46f, 0.56f, 0.30f, 0.21f,    // trigger: left of the right edge, so its label fits (T-0833)
             0.55f, 0.37f, 0.22f, 0.15f,    // collider, far
             0.03f, 0.20f, 0.30f, 0.18f,    // collider, far and big
             0.40f, 0.78f, 0.20f, 0.12f,    // collider, nearest, small

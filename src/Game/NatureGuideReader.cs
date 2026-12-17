@@ -152,6 +152,14 @@ namespace ForestOverlay.Game
             // inventory = no game loaded = nothing to find.
             if (!GameLoaded()) return null;
 
+            // The component sits under the player (player/ControllerObjects/
+            // SpecialItems/TickOff): a walk of the player's own children
+            // costs a fraction of the full scan, which took 18-22 ms in a
+            // loaded game and 50-60 ms in a load (T-0796, tester 2026-12-17).
+            // The scan stays as the fallback.
+            Component own = PlayerParts.Under(_hostType);
+            if (own != null) return own;
+
             UnityEngine.Object[] found;
             try { found = Resources.FindObjectsOfTypeAll(_hostType); }
             catch (Exception) { return null; }

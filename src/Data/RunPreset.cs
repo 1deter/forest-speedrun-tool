@@ -59,7 +59,14 @@ namespace ForestOverlay.Data
         /// 4 (T-0790 round 4): a forwarded frame moves the game at most the
         /// game's own maximumDeltaTime up to 0.3333 s - vanilla's in a fresh
         /// process (was 0.1667 s).
-        public const int NewGameMechanism = 4;
+        /// 5 (T-0831 / T-0832): x1 from the skip until the plane is down,
+        /// then x3 - the camera's pass over the forest on the way in spawns
+        /// what vanilla spawns (the greeble zones; the trees after a save
+        /// load are the suspect, the tester decides).
+        /// 6 (T-0838): x1 also 0.5 s of game time after the plane is down -
+        /// site 5's 21 far greeble zones spawn then (498 slots at 0, 1198 =
+        /// vanilla's at 0.5).
+        public const int NewGameMechanism = 6;
 
         /// A new-game start at Creative (T-0695): the game type, named as a
         /// difficulty in the log, the report and the hash (the save-name form

@@ -169,15 +169,15 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-17 (project mode: merge thread, batch 15; v0.24.473
-  pre-release, .442-.473 wait for the promote):** merged PR 60 (T-0793
-  load wait, Dev only; T-0797 opt-in core limit; T-0790 x3 new-game
-  parity fix) and PR 61 (UI mock fixes T-0805..T-0830, T-0762 Practice,
-  T-0763 Views, with PR 56's T-0523 / T-0773..T-0786), plus the tester and
-  mock-audit notes. Tag and post-release smoke from the PC tester. Open:
-  T-0801..T-0804 (PR 56 faults), T-0831 / T-0832 (parity), T-0833. Parked
-  for the author: see docs/tasks.md. Next: the coordinator's next runs;
-  docs/areas/cloud.md for project mode.
+- **2026-12-17 (project mode: merge thread, batch 16; v0.24.474
+  pre-release, .442-.474 wait for the promote):** merged PR 63 (T-0833
+  ONLINE copy pick; Edit HUD / Practice mock fixes T-0801..T-0849) and
+  PR 64 at its tested 7db31881 (T-0838 new-game start x1 + 0.5 s, start
+  mechanism 6, new hash; T-0839 collectibles tick; T-0795 Dev switch,
+  off), plus the tester notes. PR 64's later T-0798 / T-0794 (Dev
+  switches) wait for their check. Tag and smoke from the PC tester; EXPO
+  off on the test PC since 2026-12-16. Parked: docs/tasks.md. Next: the
+  coordinator's next runs; docs/areas/cloud.md for project mode.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

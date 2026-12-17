@@ -450,8 +450,13 @@ namespace ForestOverlay.Modules
             {
                 _row.Fixed(0, ModeKeyText.EscCap, ModeKeyText.DoneWord);
                 for (int i = 0; i < ZoneEditorLegend.Items; i++) _row.Word(1 + i, ZoneEditorLegend.Words[i]);
-                _row.Cap(1 + ZoneEditorLegend.ItemTurn, ZoneEditorLegend.ScrollCap);
                 _rowWords = true;
+            }
+            string tr = _keys.Name(KTurnRight), tl = _keys.Name(KTurnLeft);
+            if (!ReferenceEquals(tr, _turnR) || !ReferenceEquals(tl, _turnL) || !_turnSet)
+            {
+                _turnR = tr; _turnL = tl; _turnSet = true;
+                _row.Cap(1 + ZoneEditorLegend.ItemTurn, ZoneEditorLegend.TurnCap(tr, tl));
             }
             _row.Bind(1 + ZoneEditorLegend.ItemPlace, _keys.Name(KPlace));
             _row.Bind(1 + ZoneEditorLegend.ItemUndo, _keys.Name(KUndo));
@@ -469,7 +474,8 @@ namespace ForestOverlay.Modules
             _row.Bind(1 + ZoneEditorLegend.ItemFast, _fly.Name(FlyKeys.Fast));
         }
 
-        private bool _rowWords;
+        private bool _rowWords, _turnSet;
+        private string _turnR, _turnL;
         private string _flyF, _flyL, _flyB, _flyR;
 
         // The zone switch, idea D (mock zD): the zone before and after, grey, beside the

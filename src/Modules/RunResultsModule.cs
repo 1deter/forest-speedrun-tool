@@ -64,7 +64,7 @@ namespace ForestOverlay.Modules
         private readonly GUIContent[] _resColShort = new GUIContent[ResCols];
         // Lines: best possible time, attempts, PB chance, total playtime, golds.
         private const int ResLines = 5;
-        private const int LineGolds = 4;
+        private const int LineGolds = TimerLayout.ResultGoldsLine, LinePbChance = 2;
         private static readonly string[] ResLineKeys = { "BestPossible", "Attempts", "PbChance", "Playtime", "Golds" };
         private static readonly string[] ResLineNames = { "Best possible time", "Attempts", "PB chance (next run)", "Total playtime", "Golds" };
 
@@ -205,7 +205,7 @@ namespace ForestOverlay.Modules
                 profiles.RegisterProfileEntry(_resLineCfg[i], null);
                 _resLineLabels[i] = new GUIContent(ResLineNames[i].ToUpperInvariant());
                 _resLineValues[i] = new GUIContent("");
-                _resLineOptionText[i] = new GUIContent(ResLineNames[i]);
+                _resLineOptionText[i] = new GUIContent(i == LinePbChance ? "PB chance" : ResLineNames[i]);   // the mock's row name (T-0849)
             }
             _resRowsCfg = c.Bind("Splits", "ResultsRows", TimerLayout.DefaultResultRows,
                 "Results panel: splits shown at once; a longer run scrolls on the up / down keys.");
@@ -627,9 +627,10 @@ namespace ForestOverlay.Modules
             y += 8f;
 
             // The lines ticked, and the load-removed time after a run with loads.
-            for (int i = 0; i < ResLines; i++)
+            for (int k = 0; k < ResLines; k++)
             {
-                if (!_resLineCfg[i].Value) continue;
+                int i = PageLineOrder[k];   // the Finish page's order, the mock's (T-0849)
+                if (!_resLineCfg[i].Value || !TimerLayout.ResultLineOffered(i)) continue;   // Golds cut to the mock (T-0849)
                 if (i == LineGolds && _resRows <= 1) continue;   // one row: its gold is the PB
                 if (draw) DrawLine(x, y, w, _resLineLabels[i], _resLineValues[i]);
                 y += LineH;
@@ -805,6 +806,7 @@ namespace ForestOverlay.Modules
         // --- sample numbers (Edit HUD with no finished run, T-0743) ----------------------
 
         private bool _resSample;
+        private int _resSampleDecimals = -1;
         private Rect _resDrawn;
         private int _resDrawnFrame = -100;
         private static readonly string[] SampleNames = { "PLANE", "CAVE 2", "KEYCARD", "SINKHOLE", "END" };
@@ -821,10 +823,12 @@ namespace ForestOverlay.Modules
         /// finished run is up (a real finish writes over them: Show).
         private void FillResultSample()
         {
-            if (_resSample) return;
+            int dec = Mathf.Clamp(_resDecimals.Value, 0, 3);
+            if (_resSample && _resSampleDecimals == dec) return;   // refilled when Decimals changes (T-0836)
             _resSample = true;
+            _resSampleDecimals = dec;
             int shown = SampleNames.Length;
-            _result = new RunResult { Headline = SampleSplit[shown - 1], NewPb = true, Golds = 2 };
+            _result = new RunResult { Headline = TimerLayout.SampleDecimals(SampleSplit[shown - 1], dec), NewPb = true, Golds = 2 };
             _resOutcome = null;
             _resReasons.Clear();
             _resReasonsWhen.Clear();
@@ -835,7 +839,8 @@ namespace ForestOverlay.Modules
             _resLoadValue.text = "";
             _resRunMode.text = "";
             _resLink = "";
-            _resShownDecimals = 3;
+            _resShownDecimals = dec;
+            _resHasCompare = true;   // the sample is compared, so a ticked Delta column draws (T-0836)
             _resRows = shown;
             _resScroll = 0;
             while (_resNames.Count < shown) _resNames.Add(new GUIContent(""));
@@ -849,16 +854,16 @@ namespace ForestOverlay.Modules
             for (int r = 0; r < shown; r++)
             {
                 _resNames[r].text = SampleNames[r];
-                _resCells[r * ResCols + ColSplit].text = SampleSplit[r];
-                _resCells[r * ResCols + ColDelta].text = SampleDelta[r];
-                _resCells[r * ResCols + ColSegment].text = SampleSegment[r];
-                _resCells[r * ResCols + ColBest].text = SampleSegment[r];
-                _resCells[r * ResCols + ColSavedLost].text = SampleSavedLost[r];
+                _resCells[r * ResCols + ColSplit].text = TimerLayout.SampleDecimals(SampleSplit[r], dec);
+                _resCells[r * ResCols + ColDelta].text = TimerLayout.SampleDecimals(SampleDelta[r], dec);
+                _resCells[r * ResCols + ColSegment].text = TimerLayout.SampleDecimals(SampleSegment[r], dec);
+                _resCells[r * ResCols + ColBest].text = TimerLayout.SampleDecimals(SampleSegment[r], dec);
+                _resCells[r * ResCols + ColSavedLost].text = TimerLayout.SampleDecimals(SampleSavedLost[r], dec);
                 _resDeltaColour[r] = SampleColour[r];
                 _resSavedLost[r] = r == 1 ? 1 : -1;
                 _resGold[r] = SampleColour[r] == SplitColour.Gold;
             }
-            for (int i = 0; i < ResLines && i < SampleLines.Length; i++) _resLineValues[i].text = SampleLines[i];
+            for (int i = 0; i < ResLines && i < SampleLines.Length; i++) _resLineValues[i].text = TimerLayout.SampleDecimals(SampleLines[i], dec);
         }
 
         private void DrawSampleTag(Rect panel)
@@ -1025,6 +1030,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent ResLoadTip = new GUIContent(
             "After a run with no loads too: a run with loads always shows its time without them.");
         private const int MinResRows = 3, MaxResRows = 40;
+        private static readonly int[] PageLineOrder = { 0, 2, 1, 3, 4 };
 
         public int ElementOrder { get { return 1; } }
         /// Row r's name as drawn: cut with "..." to `room` (the gap before the
@@ -1088,8 +1094,10 @@ namespace ForestOverlay.Modules
                 if (on != _resColCfg[c].Value) _resColCfg[c].Value = on;
             }
             EditRows.Heading(ref y, w, LinesHead);
-            for (int i = 0; i < ResLines; i++)
+            for (int k = 0; k < ResLines; k++)
             {
+                int i = PageLineOrder[k];   // the mock's order: Best possible time, PB chance, Attempts, Total playtime
+                if (!TimerLayout.ResultLineOffered(i)) continue;   // Golds cut to the mock (T-0849)
                 bool on = EditRows.Tick(ref y, w, _resLineCfg[i].Value, _resLineOptionText[i]);
                 if (on != _resLineCfg[i].Value) _resLineCfg[i].Value = on;
             }

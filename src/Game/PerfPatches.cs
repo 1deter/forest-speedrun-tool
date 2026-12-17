@@ -152,6 +152,8 @@ namespace ForestOverlay.Game
     //    check - Game/GarbagePatches.
     // 28. A save load's 0.5 s wait at timeScale 1, not 0.1 (T-0793): Dev
     //    build only, off, until the parity sampler passes - Game/LoadWaitSpeed.
+    // 29. The title's prefab request made while the title idles (T-0795): Dev
+    //    build only, off, until the tester's A/B - Game/TitlePrefabs.
     // ------------------------------------------------------------------
     public sealed class PerfPatches
     {
@@ -352,6 +354,16 @@ namespace ForestOverlay.Game
                 "passes: the world's streamed detail has less real time to arrive before you get control. Single player only.",
                 delegate { return LoadWaitSpeed.Apply(_harmony, _log); }, delegate { LoadWaitSpeed.Remove(_harmony); }, false);
             _fixes[_fixes.Count - 1].Note = "Dev build, under test (T-0793): ~4.3 s off every save load; the parity check decides.";
+
+            // 29 (T-0795): Dev build only, off, until the tester's A/B: the
+            // 1.77 s Resources.LoadAsync of the menu's loader made at the
+            // title while it idles, handed to the loader at Continue.
+            Add(config, "TitlePrefabsWhileIdle", "Loads: prepare the title's prefab list while the title idles",
+                "A load from the title screen freezes about 1.8 s while the game asks for its list of saved-object prefabs. Ask " +
+                "for it once the title screen has sat 3 s with no input, before your first key or click there (the same freeze, at the title) and give the game that answer when " +
+                "you load. Nothing changes in game.",
+                delegate { return TitlePrefabs.Apply(_harmony, _log); }, delegate { TitlePrefabs.Remove(_harmony); }, false);
+            _fixes[_fixes.Count - 1].Note = "Dev build, under test (T-0795): ~1.8 s off a load from the title.";
 #endif
 
             for (int i = 0; i < _fixes.Count; i++)
@@ -419,6 +431,9 @@ namespace ForestOverlay.Game
         {
             EndgameLoader.Tick(player, events);
             _cameras.Tick();
+#if DEV
+            TitlePrefabs.Tick();
+#endif
             if (!_unloadTrailing || _unloadRunning == null) return;
             bool done;
             try { done = _unloadRunning.isDone; }

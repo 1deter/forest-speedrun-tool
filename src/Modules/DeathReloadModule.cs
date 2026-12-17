@@ -445,6 +445,7 @@ namespace ForestOverlay.Modules
             _pendingQuickLoad = false;
             try
             {
+                TitleLoad.NotePress();
                 _onSinglePlayer.Invoke(title, null);
                 _onLoad.Invoke(title, null);
                 _onSlotSelection.Invoke(title, new object[] { _quickLoadSlot });
