@@ -450,6 +450,8 @@ namespace ForestOverlay.Modules
             if (!any) return y;
             int band;
             y = DrawBandHead(x, y, w, _kHeads[group], group, out band);
+            float bandX = x, bandW = w;   // the rows sit BandPad inside the band's extent (T-0882)
+            x += MenuRows.BandPad; w -= MenuRows.BandPad * 2f;
             for (int o = 0; o < _kOrder.Length; o++)
             {
                 int i = _kOrder[o];
@@ -466,7 +468,7 @@ namespace ForestOverlay.Modules
                 bool hot = MenuRows.Hot(row);
                 // A key cap elsewhere opened KEYS at this row (ShowKey): scrolled into view, lit a
                 // moment (I-0176) with the menu's one light (Core/LitRow, T-0784).
-                LitRow.Band(new Rect(x, y, w, RowH), Ctx.Lit.Alpha(b.Id, Time.unscaledTime));
+                LitRow.Band(new Rect(bandX, y, bandW, RowH), Ctx.Lit.Alpha(b.Id, Time.unscaledTime));
                 Color label = waiting ? MenuRows.Yellow : clash ? MenuRows.Red : hot ? MenuRows.Hover : MenuRows.White;
                 Color key = waiting ? MenuRows.Yellow : clash ? MenuRows.Red : changed ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White;
                 // Right-aligned and wide enough for a pair ("Right Ctrl + Keypad Enter", T-0777).
@@ -602,7 +604,7 @@ namespace ForestOverlay.Modules
             else if (_numFor[slotI] != value || _numTyped[slotI] != null) { _numFor[slotI] = value; _numTyped[slotI] = null; numC.text = HoldNumbers.Format(value); }
 
             float ry = y, at;
-            int hit = MenuRows.Number(x, ref ry, w - SlotW, MenuRows.DenseRow, id, label, HoldNumbers.Fraction(value, reach), numC, typing, false, out at);
+            int hit = MenuRows.Number(x, ref ry, w - SlotW, MenuRows.PageDense, id, label, HoldNumbers.Fraction(value, reach), numC, typing, false, out at);
             if (hit == MenuRows.NumClick) BeginEdit(kind, HoldNumbers.Format(entry.Value));   // what is typed replaces the number; Enter on nothing keeps it
             else if (hit == MenuRows.NumDrag && _edit != EditNone) CommitEdit();
             else if (hit == MenuRows.NumDrop) SetHold(entry, HoldNumbers.Snap(at * reach, step), what);   // one write per drag (gotcha 60)
@@ -611,7 +613,7 @@ namespace ForestOverlay.Modules
             float def = entry.DefaultValue is float ? (float)entry.DefaultValue : entry.Value;
             if (entry.Value != def && !dragging && !typing)
             {
-                Rect slot = new Rect(x + w - SlotW, y, SlotW, RowH);
+                Rect slot = new Rect(x + w - MenuRows.BandPad - SlotW, y, SlotW, RowH);
                 Icons.Draw(IconKind.Reset, slot.center.x + 2f, slot.center.y, 12f, MenuRows.Hot(slot) ? MenuRows.Hover : MenuRows.Grey);
                 if (MenuRows.Click(slot)) SetHold(entry, def, what);
             }
@@ -801,7 +803,7 @@ namespace ForestOverlay.Modules
         {
             if (string.IsNullOrEmpty(text)) return y;
             if (_note.text != text) _note.text = text;
-            return y + UiText.DrawDim(0f, y + 2f, w, _note) + 6f;
+            return y + UiText.DrawDim(MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, _note) + 6f;   // under a row: the rows' edges (T-0882)
         }
 
         // --- Delete my runs: a box, the phrase typed before DELETE works ---

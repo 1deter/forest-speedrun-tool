@@ -408,7 +408,7 @@ namespace ForestOverlay.Modules
         private SettingsModule _settings;
 
         // The preview's width at 1080 (472 px) in the menu's units, and its box's height (300 px).
-        private const float PreviewW = 349f, PreviewH = 222f;
+        private const float PreviewW = ViewsLayout.PreviewW, PreviewBandW = ViewsLayout.PreviewBandW, PreviewH = 222f;
         // The mock's stroke (a cubic from (150,250) through (200,200), (260,230) to (300,170) in a
         // 472 x 300 box), as fractions of the box: worked out once.
         private static readonly Vector2[] Stroke = StrokePoints(28);
@@ -451,8 +451,9 @@ namespace ForestOverlay.Modules
             RefreshMarks();
             RowLook k = MenuRows.PageRow.WithSlider(MenuRows.SliderMockW);
             float x = area.x, top = area.y, y = top;
-            float cw = Mathf.Min(area.width, MenuRows.ColW);
-            bool beside = area.width >= cw + MenuRows.ColGap + PreviewW * 0.75f;
+            float cw = Mathf.Min(area.width, MenuRows.ColW);   // the band's extent: its rows sit BandPad in (T-0882)
+            float rx = x + MenuRows.BandPad, rw = cw - 2f * MenuRows.BandPad;
+            bool beside = area.width >= cw + MenuRows.ColGap + PreviewBandW * 0.75f;
 
             if (_settings == null) _settings = Host.Find<SettingsModule>();
             float gap = 0f;
@@ -461,14 +462,14 @@ namespace ForestOverlay.Modules
                 y = MenuRows.Band(x, y, cw, InWorldHead, 0f);
                 for (int i = 0; i < KeyRowIds.Length; i++)
                 {
-                    MenuRows.RowLine(x, y, cw);
-                    MenuRows.Text(new Rect(x, y, cw - 160f, k.H), KeyRowLabels[i], k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+                    MenuRows.RowLine(rx, y, rw);
+                    MenuRows.Text(new Rect(rx, y, rw - 160f, k.H), KeyRowLabels[i], k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
                     if (KeyRowHeld[i])
                     {
                         float lw = MenuRows.Width(KeyRowLabels[i], k.Label, false);
-                        MenuRows.Text(new Rect(x + lw + 10f, y + 1f, 60f, k.H), HoldTag, MenuRows.BandSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
+                        MenuRows.Text(new Rect(rx + lw + 10f, y + 1f, 60f, k.H), HoldTag, MenuRows.BandSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
                     }
-                    _settings.DrawKeyCap(x + cw - MenuRows.Inset, y + k.H * 0.5f, KeyRowIds[i]);
+                    _settings.DrawKeyCap(rx + rw, y + k.H * 0.5f, KeyRowIds[i]);
                     y += k.H;
                 }
                 gap = MenuRows.BandGap;
@@ -476,11 +477,11 @@ namespace ForestOverlay.Modules
 
             y = MenuRows.Band(x, y, cw, BrushHead, gap);
             // Colour: the eight swatches at the right, the picked one framed (no button boxes)
-            MenuRows.RowLine(x, y, cw);
-            MenuRows.Text(new Rect(x, y, 120f, k.H), ColourLabel, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+            MenuRows.RowLine(rx, y, rw);
+            MenuRows.Text(new Rect(rx, y, 120f, k.H), ColourLabel, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
             int chosen = Colour;
             const float sw = 19f, sgap = 7.5f;
-            float sx = x + cw - MenuRows.Inset - Palette.Length * (sw + sgap) + sgap;
+            float sx = rx + rw - Palette.Length * (sw + sgap) + sgap;
             for (int i = 0; i < Palette.Length; i++)
             {
                 Rect r = new Rect(sx, y + (k.H - sw) * 0.5f, sw, sw);
@@ -508,19 +509,19 @@ namespace ForestOverlay.Modules
 
             // MARKS: the picked spot's paint (or this session's, with no spot), its dots, CLEAR
             y = MenuRows.Band(x, y, cw, MarksHead, MenuRows.BandGap);
-            LitRow.Mark(Ctx.Lit, SettingRows.PaintMarks, new Rect(x, y, cw, k.H));   // PAINT FULL's row (T-0784)
-            MenuRows.RowLine(x, y, cw);
+            LitRow.Mark(Ctx.Lit, SettingRows.PaintMarks, new Rect(rx, y, rw, k.H));   // PAINT FULL's row (T-0784)
+            MenuRows.RowLine(rx, y, rw);
             float aw = MenuRows.ActionWidth(ClearText, k.Value);
-            float room = cw - aw - 24f;
+            float room = rw - aw - 24f;
             if (_spotMeasure == null) _spotMeasure = SpotWidth;
             _spotMeasureSize = k.Label;
             if (_spotCut.Update(_spotShown.text, room * 0.6f, k.Label * 1000 + Mathf.RoundToInt(WinPx.K * 100f), _spotMeasure) || _spotCutShown.text != _spotCut.Text)
                 _spotCutShown.text = _spotCut.Text;
             float nw = Mathf.Min(MenuRows.Width(_spotCutShown, k.Label, false), room * 0.6f);
-            MenuRows.Text(new Rect(x, y, nw + 2f, k.H), _spotCutShown, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
-            MenuRows.Text(new Rect(x + nw + 12f, y + 1f, Mathf.Max(0f, room - nw - 12f), k.H), _dotsTag, MenuRows.BandSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
+            MenuRows.Text(new Rect(rx, y, nw + 2f, k.H), _spotCutShown, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+            MenuRows.Text(new Rect(rx + nw + 12f, y + 1f, Mathf.Max(0f, room - nw - 12f), k.H), _dotsTag, MenuRows.BandSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
             bool can = Current.Count > 0 && _settings != null;
-            if (MenuRows.Action(new Rect(x + cw - MenuRows.Inset - aw, y, aw, k.H), ClearText, k.Value, can, TextAnchor.MiddleRight))
+            if (MenuRows.Action(new Rect(rx + rw - aw, y, aw, k.H), ClearText, k.Value, can, TextAnchor.MiddleRight))
             {
                 int n = Current.Count;
                 string what = n + (n == 1 ? " dot" : " dots") + (_spotId != null ? " of " + _spotName : ", until the game closes");
@@ -530,10 +531,10 @@ namespace ForestOverlay.Modules
 
             // PREVIEW: at the right of the rows when it fits, under them otherwise
             float px = beside ? x + cw + MenuRows.ColGap : x;
-            float pw = beside ? Mathf.Min(PreviewW, area.width - cw - MenuRows.ColGap) : cw;
+            float pw = beside ? Mathf.Min(PreviewBandW, area.width - cw - MenuRows.ColGap) : cw;
             float py = beside ? top : y;
             py = MenuRows.Band(px, py, pw, PreviewHead, beside ? 0f : MenuRows.BandGap);
-            DrawPreview(new Rect(px, py, pw, PreviewH));
+            DrawPreview(new Rect(px, py, ViewsLayout.FrameWidth(pw), PreviewH));   // the band hangs past the frame, as the Views mock's
             return Mathf.Max(y, py + PreviewH);
         }
 

@@ -740,8 +740,8 @@ namespace ForestOverlay.Modules
                 {
                     if (plan.Cols == 2)
                     {
-                        end = b(plan.Col + MenuRows.ColGap, 0f, plan.Col);
-                        MenuRows.Fill(new Rect(plan.Col + MenuRows.ColGap * 0.5f, 0f, 1f, Mathf.Max(y, end)), MenuRows.Line);
+                        end = b(plan.Col + ViewsLayout.Gap, 0f, plan.Col);
+                        MenuRows.Fill(new Rect(plan.Col + ViewsLayout.Gap * 0.5f, 0f, 1f, Mathf.Max(y, end)), MenuRows.Line);
                         y = Mathf.Max(y, end);
                     }
                     else y = b(0f, y + MenuRows.BandGap, plan.Col);
@@ -766,8 +766,9 @@ namespace ForestOverlay.Modules
             // checker): a scrolled page would otherwise blank it.
             float y = _frame.ViewTop;
             MenuRows.Band(p.PreviewX, y, p.Preview, PreviewHead, 0f);
-            float h = p.Preview * ViewsLayout.PreviewH / ViewsLayout.PreviewW;
-            r = new Rect(p.PreviewX, y + MenuRows.BandH + 6f, p.Preview, h);
+            float fw = ViewsLayout.FrameWidth(p.Preview);   // the band hangs past the frame (T-0882)
+            float h = fw * ViewsLayout.PreviewH / ViewsLayout.PreviewW;
+            r = new Rect(p.PreviewX, y + MenuRows.BandH + 6f, fw, h);
             if (MenuRows.BandH + 6f + h > end) end = MenuRows.BandH + 6f + h;
             return r.y >= _frame.ViewTop && r.yMax <= _frame.ViewBottom;
         }
@@ -775,15 +776,16 @@ namespace ForestOverlay.Modules
         private void DrawWorld(ViewsLayout.Plan plan)
         {
             bool two = plan.Cols == 2;
-            float cw = plan.Col;
+            float cw = plan.Col;   // the column's band extent; its rows sit `pad` in from both sides (T-0882)
             RowLook k = MenuRows.PageRow.WithSlider(MenuRows.SliderMockW);
+            float pad = k.Pad, rw = cw - pad * 2f;
 
             float y = 0f;
             if (_settings == null) _settings = Host.Find<SettingsModule>();
 
             // --- the views ---------------------------------------------------
             // the freecam key as a cap that follows the bind; a click opens Settings > KEYS at it (T-0776)
-            if (_settings != null) _settings.DrawKeyCap(cw - MenuRows.Inset - MenuRows.TickSide - 14f, y + k.H * 0.5f, "debug.freecam");
+            if (_settings != null) _settings.DrawKeyCap(cw - pad - MenuRows.TickSide - 14f, y + k.H * 0.5f, "debug.freecam");
             if (MenuRows.TickRow(0f, ref y, cw, k, FreecamText, _freeCamOn)) ToggleFreeCam();
             if (SwatchTick(ref y, cw, k, SolidSwatch, CollidersText, _draw.ShowColliders)) { _draw.ShowColliders = !_draw.ShowColliders; _draw.RefreshSoon(); }
             if (SwatchTick(ref y, cw, k, TriggerSwatch, TriggersText, _draw.ShowTriggers)) { _draw.ShowTriggers = !_draw.ShowTriggers; _draw.RefreshSoon(); }
@@ -801,18 +803,18 @@ namespace ForestOverlay.Modules
 
             // skip bigger than: the slider greys in place while its tick is off
             {
-                float ry = y, slot = MenuRows.TickSide + MenuRows.Inset * 2f;
+                float ry = y, slot = MenuRows.TickSide + 12f;   // the tick, and the gap before the number
                 if (MenuRows.SliderRow(0f, ref y, cw - slot, k, SkipText, _maxSize, MinSizeLimit, MaxSizeLimit, MaxSizeLimit, 1f, 0, !_limitSize, out set))
                 {
                     _maxSize = set;
                     FiltersChanged();
                 }
-                MenuRows.RowLine(cw - slot, ry, slot);
-                Rect tr = new Rect(cw - slot, ry, slot, k.H);
-                MenuRows.Tick(cw - MenuRows.Inset, ry + k.H * 0.5f, _limitSize, MenuRows.Hot(tr));
+                MenuRows.RowLine(cw - pad - slot, ry, slot);
+                Rect tr = new Rect(cw - pad - slot, ry, slot, k.H);
+                MenuRows.Tick(cw - pad, ry + k.H * 0.5f, _limitSize, MenuRows.Hot(tr));
                 if (MenuRows.Click(tr)) { _limitSize = !_limitSize; FiltersChanged(); }
             }
-            if (_meshBoxLabel.Length > 0) y += UiText.Note(0f, y + 4f, cw, _meshBoxLabel) + 4f;
+            if (_meshBoxLabel.Length > 0) y += UiText.Note(pad, y + 4f, rw, _meshBoxLabel) + 4f;
             // which practice zones are drawn (T-0782: moved here from the Practice tab), apart from
             // the collider rows and their mesh line, its own note under it
             if (_practice == null) _practice = Host.Find<PracticeModule>();
@@ -820,31 +822,31 @@ namespace ForestOverlay.Modules
             {
                 y += 10f;
                 y = _practice.DrawZoneDisplayRow(0f, y, cw, k);
-                y += UiText.Note(0f, y + 4f, cw, ZonesNote) + 4f;
+                y += UiText.Note(pad, y + 4f, rw, ZonesNote) + 4f;
             }
 
             // the notes, grey under the rows
             y += 10f;
-            if (_status.Length > 0) y += UiText.Note(0f, y, cw, _status) + 2f;
+            if (_status.Length > 0) y += UiText.Note(pad, y, rw, _status) + 2f;
             SyncFlyHelp();
-            y += UiText.Note(0f, y, cw, _flyHelp) + 2f;
-            y += UiText.Note(0f, y, cw, BodyNote) + 2f;
-            y += UiText.Note(0f, y, cw, ShapesNote) + 4f;
+            y += UiText.Note(pad, y, rw, _flyHelp) + 2f;
+            y += UiText.Note(pad, y, rw, BodyNote) + 2f;
+            y += UiText.Note(pad, y, rw, ShapesNote) + 4f;
 
             // --- what is drawn, what is hidden --------------------------------
-            float rx = two ? cw + MenuRows.ColGap : 0f;
+            float bx = two ? cw + ViewsLayout.Gap : 0f, rx = bx + pad;   // the band's left, the rows'
             float ry2 = two ? 0f : y;
-            ry2 = MenuRows.Band(rx, ry2, cw, LargestHead, two ? 0f : MenuRows.BandGap);
+            ry2 = MenuRows.Band(bx, ry2, cw, LargestHead, two ? 0f : MenuRows.BandGap);
             if (_largestCount == 0)
-                ry2 += UiText.DrawDim(rx + MenuRows.Inset, ry2 + 6f, cw - MenuRows.Inset * 2f, _largestReason) + 10f;
+                ry2 += UiText.DrawDim(rx, ry2 + 6f, rw, _largestReason) + 10f;
             for (int i = 0; i < _largestCount; i++)
             {
-                MenuRows.RowLine(rx, ry2, cw);
+                MenuRows.RowLine(rx, ry2, rw);
                 float aw = MenuRows.ActionWidth(HideWord, k.Value);
-                float nw = Mathf.Min(MenuRows.Width(_largestLabels[i], k.Label, false), cw - aw - 90f);
+                float nw = Mathf.Min(MenuRows.Width(_largestLabels[i], k.Label, false), rw - aw - 90f);
                 MenuRows.Text(new Rect(rx, ry2, nw, k.H), _largestLabels[i], k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
                 MenuRows.Text(new Rect(rx + nw + 12f, ry2, 70f, k.H), _largestSizes[i], k.Value, TextAnchor.MiddleLeft, MenuRows.Grey, false);
-                if (MenuRows.Action(new Rect(rx + cw - MenuRows.Inset - aw, ry2, aw, k.H), HideWord, k.Value, true, TextAnchor.MiddleRight))
+                if (MenuRows.Action(new Rect(rx + rw - aw, ry2, aw, k.H), HideWord, k.Value, true, TextAnchor.MiddleRight))
                 {
                     _excludeText = VolumeFilter.AddToExclude(_excludeText, _largestNames[i]);
                     FiltersChanged();
@@ -852,12 +854,12 @@ namespace ForestOverlay.Modules
                 ry2 += k.H;
             }
 
-            ry2 = MenuRows.Band(rx, ry2, cw, HiddenHead, MenuRows.BandGap);
+            ry2 = MenuRows.Band(bx, ry2, cw, HiddenHead, MenuRows.BandGap);
             for (int i = 0; i < _hiddenRows.Length; i++)
             {
-                MenuRows.RowLine(rx, ry2, cw);
-                MenuRows.Text(new Rect(rx, ry2, cw - 40f, k.H), _hiddenRows[i], k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
-                if (MenuRows.Action(new Rect(rx + cw - MenuRows.Inset - 20f, ry2, 20f, k.H), RemoveMark, k.Label, true, TextAnchor.MiddleRight))
+                MenuRows.RowLine(rx, ry2, rw);
+                MenuRows.Text(new Rect(rx, ry2, rw - 40f, k.H), _hiddenRows[i], k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+                if (MenuRows.Action(new Rect(rx + rw - 20f, ry2, 20f, k.H), RemoveMark, k.Label, true, TextAnchor.MiddleRight))
                 {
                     _excludeText = VolumeFilter.RemoveAt(_excludeText, i);
                     FiltersChanged();
@@ -866,15 +868,15 @@ namespace ForestOverlay.Modules
                 }
                 ry2 += k.H;
             }
-            if (_hiddenRows.Length == 0) ry2 += UiText.DrawDim(rx + MenuRows.Inset, ry2 + 6f, cw - MenuRows.Inset * 2f, _hiddenReason) + 10f;
+            if (_hiddenRows.Length == 0) ry2 += UiText.DrawDim(rx, ry2 + 6f, rw, _hiddenReason) + 10f;
             // The typed filter (+ a name, a path part, layer:Name, +name to show only what matches) is
             // the Developer tab's in the Dev build (author, 2026-12-16, T-0782 keep or cut: it needs the
             // game's internal names). Rules typed before stay in HIDDEN, each with its x.
-            if (_hiddenLabel.Length > 0) ry2 += UiText.Note(rx, ry2 + 6f, cw, _hiddenLabel) + 8f;
+            if (_hiddenLabel.Length > 0) ry2 += UiText.Note(rx, ry2 + 6f, rw, _hiddenLabel) + 8f;
 
             // the thin rule between the columns (mock: one between each)
             float end = Mathf.Max(y, ry2);
-            if (two) MenuRows.Fill(new Rect(cw + MenuRows.ColGap * 0.5f, 0f, 1f, end), MenuRows.Line);
+            if (two) MenuRows.Fill(new Rect(cw + ViewsLayout.Gap * 0.5f, 0f, 1f, end), MenuRows.Line);
             Rect fr;
             if (PreviewFrame(plan, out fr, ref end))
                 ViewsPreview.World(fr, _draw.ShowColliders, _draw.ShowTriggers, _wireOn, _draw.Occlude, _radius, _limitSize, _maxSize, _draw.Exclude);
@@ -890,7 +892,7 @@ namespace ForestOverlay.Modules
             float ry2 = y;
             // + types a name (a path part with /, layer:Name, +name to show only what matches)
             float fy = ry2, rx = x, cw = w;
-            RowLook k = MenuRows.PageRow;
+            RowLook k = MenuRows.PageRow.WithPad(0f);   // the Developer tab's list: flush, as laid out here
             if (!_adding)
             {
                 MenuRows.RowLine(rx, ry2, cw);
@@ -930,9 +932,9 @@ namespace ForestOverlay.Modules
         {
             const float Sq = 12f, SqGap = 10f;
             float ry = y;
-            MenuRows.RowLine(0f, y, Sq + SqGap);
-            bool hit = MenuRows.TickRow(Sq + SqGap, ref y, w - Sq - SqGap, k, label, on);
-            MenuRows.Fill(new Rect(0f, ry + (k.H - Sq) * 0.5f, Sq, Sq), c);
+            MenuRows.RowLine(k.Pad, y, Sq + SqGap);
+            bool hit = MenuRows.TickRow(Sq + SqGap, ref y, w - Sq - SqGap, k, label, on);   // the row pads itself (T-0882)
+            MenuRows.Fill(new Rect(k.Pad, ry + (k.H - Sq) * 0.5f, Sq, Sq), c);
             return hit;
         }
 

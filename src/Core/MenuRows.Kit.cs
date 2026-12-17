@@ -10,12 +10,27 @@ namespace ForestOverlay.Core
         public readonly int Label, Value;
         /// A slider row's track length in units; 0 = the kit's SliderW (the Settings mock's 200 px).
         public readonly float Slider;
+        /// How far the row's text sits inside the (x, w) it is given, both sides: a page's rows sit
+        /// BandHang inside the band's extent, as the mocks draw them (T-0882); 0 = flush (Edit HUD's list).
+        public readonly float Pad;
+        /// How far a value, a tick or an action sits off the row's right edge: 8 px in the lists, 0 on a page's rows (the mocks').
+        public readonly float Edge;
 
-        public RowLook(float h, int label, int value) { H = h; Label = label; Value = value; Slider = 0f; }
-        public RowLook(float h, int label, int value, float slider) { H = h; Label = label; Value = value; Slider = slider; }
+        public RowLook(float h, int label, int value) { H = h; Label = label; Value = value; Slider = 0f; Pad = 0f; Edge = MenuRows.Inset; }
+        public RowLook(float h, int label, int value, float slider) { H = h; Label = label; Value = value; Slider = slider; Pad = 0f; Edge = MenuRows.Inset; }
+        public RowLook(float h, int label, int value, float slider, float pad, float edge) { H = h; Label = label; Value = value; Slider = slider; Pad = pad; Edge = edge; }
 
         /// The same look with a slider track of `w` units: a page takes the width its mock draws (T-0880).
-        public RowLook WithSlider(float w) { return new RowLook(H, Label, Value, w); }
+        public RowLook WithSlider(float w) { return new RowLook(H, Label, Value, w, Pad, Edge); }
+
+        /// The same look drawn inside a band's extent: rows `pad` in from both sides (T-0882).
+        public RowLook WithPad(float pad) { return new RowLook(H, Label, Value, Slider, pad, Edge); }
+
+        /// The same look for a page that lays its rows out inside the band already (x and w are the rows'): no pad.
+        public RowLook Inside() { return new RowLook(H, Label, Value, Slider, 0f, Edge); }
+
+        /// The same look with its values `edge` off the row's right.
+        public RowLook WithEdge(float edge) { return new RowLook(H, Label, Value, Slider, Pad, edge); }
     }
 
     // ------------------------------------------------------------------
@@ -48,19 +63,28 @@ namespace ForestOverlay.Core
     public static partial class MenuRows
     {
         // 44 px rows, 36 px in lists and KEYS; a band 28 px (8 px of ground over it in a list).
-        public const float RowH = 32.5f, DenseH = 27f, BandH = 21f, BandGap = MenuFrame.SubGap, DenseGap = 6f, BandPad = 7f;
-        /// Values and ticks sit this far off the row's right edge (8 px).
+        public const float RowH = 32.5f, DenseH = 27f, BandH = 21f, BandGap = MenuFrame.SubGap, DenseGap = 6f;
+        /// A band's text starts this far in, and its rows' text: the mocks' 10 px (T-0882).
+        public const float BandPad = MenuFrame.BandHang;
+        /// A row outside a page's band (Edit HUD's list, the Practice tab) keeps its value this far off its right edge (8 px);
+        /// a padded row's (RowLook.Pad) sits on its edge, as the mocks' do.
         public const float Inset = 6f;
-        /// A column is 640 px, two sit 84 px apart.
-        public const float ColW = 474f, ColGap = 62f;
+        /// A page's column, its band's extent: 660 px, the rows 640 inside it; two sit 724 px apart (T-0882).
+        public const float ColW = MenuFrame.ColW, ColGap = MenuFrame.ColGap;
+        /// The rows inside a column: 640 px, its band less the hang each side.
+        public const float RowsW = ColW - BandPad * 2f;
         public const float TickSide = 13f, SliderW = 148f, NumW = 44f;
+        /// A slider's track ends this far before its number (the Views mock's: 52 px from the row's edge less the number).
+        public const float SliderMockGap = MenuFrame.SliderNumGap;
         /// The Views / Paint / first-open mocks draw a 120 px track (T-0712 .sl i{width:120px}): 89 units.
         public const float SliderMockW = MenuFrame.SliderMockW;
         public const int LabelSize = 15, DenseLabelSize = 14, ValueSize = 13, BandSize = 10, CapSize = 9, EscSize = 18;
 
         /// A page's rows (Settings), a list's (KEYS, the spot list) and Edit HUD's narrow side list.
-        public static readonly RowLook PageRow = new RowLook(RowH, LabelSize, ValueSize);
+        public static readonly RowLook PageRow = new RowLook(RowH, LabelSize, ValueSize, 0f, BandPad, 0f);
         public static readonly RowLook DenseRow = new RowLook(DenseH, DenseLabelSize, ValueSize);
+        /// The dense row of a Settings / Views page (KEYS, the hold numbers, the run lines): inside its band's extent.
+        public static readonly RowLook PageDense = new RowLook(DenseH, DenseLabelSize, ValueSize, 0f, BandPad, 0f);
         public static readonly RowLook SideRow = new RowLook(28f, 13, 11);
 
         /// A heading band's fill (#262626) and the slider's hairline (#777).
@@ -77,6 +101,8 @@ namespace ForestOverlay.Core
 
         /// A frame starts drawing with its first row at `y` (NaN: none is drawing).
         public static void PageTop(float y) { _pageTop = y; }
+
+        private static float Right(RowLook k) { return k.Edge; }
 
         // --- the band -----------------------------------------------------------------
 
@@ -149,13 +175,14 @@ namespace ForestOverlay.Core
         /// wanted. Returns true on a click.
         public static bool TickRow(float x, ref float y, float w, RowLook k, GUIContent label, bool on, bool off, bool waiting)
         {
+            x += k.Pad; w -= k.Pad * 2f;
             Rect r = new Rect(x, y, w, k.H);
             RowLine(x, y, w);
             bool hot = !off && Hot(r);
             float lw = Mathf.Max(0f, w - TickSide - Inset * 3f);
             Text(new Rect(x, y, lw, k.H), label, FitSize(label, k.Label, lw), TextAnchor.MiddleLeft,
                  off ? Faint : waiting ? Yellow : hot ? Hover : White, false);
-            Tick(x + w - Inset, y + k.H * 0.5f, on, hot, off);
+            Tick(x + w - Right(k), y + k.H * 0.5f, on, hot, off);
             y += k.H;
             return !off && Click(r);
         }
@@ -180,6 +207,7 @@ namespace ForestOverlay.Core
         public static bool LeadRow(float x, ref float y, float w, RowLook k, int tick, GUIContent label, GUIContent summary, bool picked, out bool ticked)
         {
             ticked = tick == 1;
+            x += k.Pad; w -= k.Pad * 2f;
             Rect row = new Rect(x, y, w, k.H);
             RowLine(x, y, w);
             if (picked)
@@ -211,6 +239,7 @@ namespace ForestOverlay.Core
         /// right. Returns the tick's value; `grip` is the handle's rect (the caller starts a drag there).
         public static bool GripRow(float x, float y, float w, RowLook k, bool on, GUIContent label, out Rect grip)
         {
+            x += k.Pad; w -= k.Pad * 2f;
             grip = new Rect(x + w - 22f, y, 22f, k.H);
             RowLine(x, y, w);
             Rect tickR = new Rect(x, y, w - 24f, k.H);
@@ -231,15 +260,17 @@ namespace ForestOverlay.Core
         /// under it (still flush right). `off`: grey and dead. Returns the clicked word, else -1.
         public static int Choice(float x, ref float y, float w, RowLook k, GUIContent label, GUIContent[] words, int picked, bool off)
         {
+            x += k.Pad; w -= k.Pad * 2f;
+            float inset = Right(k);
             float gap = Mathf.Round(k.Value * 1.2f);
             float ww = -gap;
             for (int i = 0; i < words.Length; i++) ww += Width(words[i], k.Value, true) + gap;
             bool hasLabel = label != null && label.text.Length > 0;
             float lw = hasLabel ? Width(label, k.Label, false) + 16f : 0f;
             RowLine(x, y, w);
-            if (hasLabel) Text(new Rect(x, y, Mathf.Max(0f, w - (lw + ww <= w - Inset ? ww : 0f)), k.H), label, k.Label, TextAnchor.MiddleLeft, off ? Faint : White, false);
-            if (hasLabel && lw + ww > w - Inset) y += k.H;   // the words take the next line
-            int clicked = Words(x + w - Inset, y, k, words, picked, off, gap);
+            if (hasLabel) Text(new Rect(x, y, Mathf.Max(0f, w - (lw + ww <= w - inset ? ww : 0f)), k.H), label, k.Label, TextAnchor.MiddleLeft, off ? Faint : White, false);
+            if (hasLabel && lw + ww > w - inset) y += k.H;   // the words take the next line
+            int clicked = Words(x + w - inset, y, k, words, picked, off, gap);
             y += k.H;
             return clicked;
         }
@@ -265,7 +296,7 @@ namespace ForestOverlay.Core
         /// A settings row with its answers at the right (T-0759): Choice at a given height and size.
         public static int AnswerRow(float x, float y, float w, float h, GUIContent label, GUIContent[] answers, int picked, bool off, int labelSize, int answerSize)
         {
-            return Choice(x, ref y, w, new RowLook(h, labelSize, answerSize), label, answers, picked, off);
+            return Choice(x, ref y, w, new RowLook(h, labelSize, answerSize, 0f, BandPad, 0f), label, answers, picked, off);
         }
 
         /// A choose-one inside a band (the Runs board's filter): the words at the band's right in
@@ -315,9 +346,10 @@ namespace ForestOverlay.Core
         /// A row with a typed value at its right: the label, the value. Returns true on a click on the value.
         public static bool ValueRow(float x, ref float y, float w, RowLook k, GUIContent label, GUIContent shown, bool typing, bool off, bool capitals)
         {
+            x += k.Pad; w -= k.Pad * 2f;
             RowLine(x, y, w);
             Text(new Rect(x, y, w * 0.45f, k.H), label, k.Label, TextAnchor.MiddleLeft, off ? Faint : typing ? Yellow : White, false);
-            Rect v = new Rect(x + w * 0.45f, y, w * 0.55f - Inset, k.H);
+            Rect v = new Rect(x + w * 0.45f, y, w * 0.55f - Right(k), k.H);
             bool hit = Value(v, shown, capitals ? k.Value : k.Label, typing, off);
             y += k.H;
             return hit;
@@ -363,11 +395,12 @@ namespace ForestOverlay.Core
         public static int Number(float x, ref float y, float w, RowLook k, int id, GUIContent label, float fraction, GUIContent number, bool typing, bool off, bool bad, out float at)
         {
             at = fraction;
+            x += k.Pad; w -= k.Pad * 2f;
             RowLine(x, y, w);
-            Rect num = new Rect(x + w - Inset - NumW, y, NumW, k.H);
+            Rect num = new Rect(x + w - Right(k) - NumW, y, NumW, k.H);
             float tw;
             float sw = k.Slider > 0f ? k.Slider : SliderW;
-            float tx = SliderFit.Left(num.x - (k.Slider > 0f ? 12f : 14f), sw, x + Width(label, k.Label, false), 16f, sw * 0.4f, out tw);   // the mock's width; only a too-narrow row squeezes it (T-0880)
+            float tx = SliderFit.Left(num.x - (k.Slider > 0f ? SliderMockGap : 14f), sw, x + Width(label, k.Label, false), 16f, sw * 0.4f, out tw);   // the mock's width; only a too-narrow row squeezes it (T-0880)
             Rect track = new Rect(tx, y, tw, k.H);
             Text(new Rect(x, y, Mathf.Max(0f, track.x - x - 12f), k.H), label, k.Label, TextAnchor.MiddleLeft, off ? Faint : White, false);
             bool dragging = Dragging(id);
@@ -550,6 +583,7 @@ namespace ForestOverlay.Core
         public static CaretEdit.Result FieldRow(float x, ref float y, float w, RowLook k, object owner, GUIContent hint, bool open, string start, out string text)
         {
             text = start ?? "";
+            x += k.Pad; w -= k.Pad * 2f;
             CaretEdit.Result res = CaretEdit.Result.None;
             if (open && !(_kitEdit.Active && ReferenceEquals(_kitOwner, owner))) KitBegin(owner, start ?? "", false, 40);
             if (_kitEdit.Active && ReferenceEquals(_kitOwner, owner))
@@ -591,10 +625,11 @@ namespace ForestOverlay.Core
         /// A row whose action sits at its right as bare capitals. Returns true on a click on it.
         public static bool ActionRow(float x, ref float y, float w, RowLook k, GUIContent label, GUIContent action, bool can)
         {
+            x += k.Pad; w -= k.Pad * 2f;
             RowLine(x, y, w);
             float aw = ActionWidth(action, k.Value);
             Text(new Rect(x, y, Mathf.Max(0f, w - aw - 16f), k.H), label, k.Label, TextAnchor.MiddleLeft, White, false);
-            bool hit = Action(new Rect(x + w - Inset - aw, y, aw, k.H), action, k.Value, can, TextAnchor.MiddleRight);
+            bool hit = Action(new Rect(x + w - Right(k) - aw, y, aw, k.H), action, k.Value, can, TextAnchor.MiddleRight);
             y += k.H;
             return hit;
         }

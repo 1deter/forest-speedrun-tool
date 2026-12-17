@@ -81,12 +81,12 @@ namespace ForestOverlay.Modules
         private bool SliderTick(float x, ref float y, float w, RowLook k, GUIContent label, GUIContent tip, float value, float min, float max, float step,
                                 bool tickOn, bool off, out float set, out bool toggled)
         {
-            float ry = y, slot = MenuRows.TickSide + MenuRows.Inset * 2f;
+            float ry = y, slot = MenuRows.TickSide + 12f;   // the tick and the gap before the number (the rows' own edge, T-0882)
             bool hit = MenuRows.SliderRow(x, ref y, w - slot, k, label, value, min, max, max, step, 0, off || !tickOn, out set);
             MenuRows.RowLine(x + w - slot, ry, slot);
             Rect tr = new Rect(x + w - slot, ry, slot, k.H);
             bool hot = !off && MenuRows.Hot(tr);
-            MenuRows.Tick(x + w - MenuRows.Inset, ry + k.H * 0.5f, tickOn, hot, off);
+            MenuRows.Tick(x + w, ry + k.H * 0.5f, tickOn, hot, off);
             toggled = !off && MenuRows.Click(tr);
             if (tip != null) UiKit.Hint(new Rect(x, ry, w - slot, k.H), tip);
             return hit;
@@ -114,12 +114,14 @@ namespace ForestOverlay.Modules
 
         // --- RUN LINES: the left column (LINES, THIS RUN) -----------------------------------
 
-        private float DrawRunLinesA(float x, float y, float w)
+        // `bx`, `bw`: the column's band extent; its rows sit BandPad inside it (T-0882): the rows' x and w below.
+        private float DrawRunLinesA(float bx, float y, float bw)
         {
-            RowLook k = MenuRows.PageRow.WithSlider(MenuRows.SliderMockW);
+            RowLook k = MenuRows.PageRow.WithSlider(MenuRows.SliderMockW).Inside();
+            float x = bx + MenuRows.BandPad, w = bw - MenuRows.BandPad * 2f;
             float bandY = y;
-            if (MenuRows.BandTick(x, ref y, w, RunLinesHead, _showLines, 0f)) ToggleRunLines();
-            UiKit.Hint(new Rect(x, bandY, w, MenuRows.BandH), TipLines);
+            if (MenuRows.BandTick(bx, ref y, bw, RunLinesHead, _showLines, 0f)) ToggleRunLines();
+            UiKit.Hint(new Rect(bx, bandY, bw, MenuRows.BandH), TipLines);
             bool off = !_showLines;
             float set, ry;
 
@@ -138,7 +140,7 @@ namespace ForestOverlay.Modules
             UiKit.Hint(RowRect(x, ry, w, k), TipLineBehind);
             if (behind >= 0 && behind != LineBehind) SetLineBehind(behind);
 
-            y = MenuRows.Band(x, y, w, ThisRunHead, MenuRows.BandGap);
+            y = MenuRows.Band(bx, y, bw, ThisRunHead, MenuRows.BandGap);
             bool own = _ownLineLiveCfg.Value;
             if (TipTick(x, ref y, w, k, TextLiveLine, TipOwnLive, own, off))
             {
@@ -157,13 +159,14 @@ namespace ForestOverlay.Modules
 
         // --- RUN LINES: the right column (COMPARED RUN, MORE LINES) -------------------------
 
-        private float DrawRunLinesB(float x, float y, float w)
+        private float DrawRunLinesB(float bx, float y, float bw)
         {
-            RowLook k = MenuRows.PageRow.WithSlider(MenuRows.SliderMockW), dk = MenuRows.DenseRow;
+            RowLook k = MenuRows.PageRow.WithSlider(MenuRows.SliderMockW).Inside(), dk = MenuRows.DenseRow.WithEdge(0f);
+            float x = bx + MenuRows.BandPad, w = bw - MenuRows.BandPad * 2f;
             bool off = !_showLines;
             float set, ry;
             bool toggled;
-            y = MenuRows.Band(x, y, w, ComparedHead, 0f);
+            y = MenuRows.Band(bx, y, bw, ComparedHead, 0f);
 
             ry = y;
             int by = MenuRows.Choice(x, ref y, w, k, TextColour, ColourWords, _lineBySpeedCfg.Value ? 1 : 0, off);
@@ -189,7 +192,7 @@ namespace ForestOverlay.Modules
 
             y = NoteBelowStatus(x, y, w, sp);
 
-            y = MenuRows.Band(x, y, w, MoreHead, MenuRows.BandGap);
+            y = MenuRows.Band(bx, y, bw, MoreHead, MenuRows.BandGap);
             y = DrawMoreLines(x, y, w, k, off);
             return y + 4f;
         }
@@ -202,7 +205,7 @@ namespace ForestOverlay.Modules
             RefreshMarkChannels(sp);
             MenuRows.RowLine(x, y, w);
             MenuRows.Text(new Rect(x, y, w, k.H), TextLabelShows, k.Label, TextAnchor.MiddleLeft, off ? MenuRows.Faint : MenuRows.White, false);
-            float x0 = x + MenuRows.Width(TextLabelShows, k.Label, false) + 22f, right = x + w - MenuRows.Inset, cx = x0;
+            float x0 = x + MenuRows.Width(TextLabelShows, k.Label, false) + 22f, right = x + w, cx = x0;
             MarkSpec edit = null;
             bool v;
             v = StripTick(ref cx, ref y, x0, right, k, WordTime, TipMarkTime, sp.Time, off);
@@ -245,7 +248,7 @@ namespace ForestOverlay.Modules
                     for (int c = 0; c < _markItems.Count; c++)
                     {
                         bool on = sp.HasItem(_markItems[c]);
-                        if (StripTick(ref icx, ref iy, 0f, iw - MenuRows.Inset, k, _markItemLabels[c], TipMarkItem, on, off))
+                        if (StripTick(ref icx, ref iy, 0f, iw, k, _markItemLabels[c], TipMarkItem, on, off))
                         {
                             edit = MarkSpec.Parse(sp.Serialize());
                             edit.SetItem(_markItems[c], !on);
@@ -347,9 +350,10 @@ namespace ForestOverlay.Modules
 
         // --- REPLAY ---------------------------------------------------------------------------
 
-        private float DrawReplayPage(float x, float y, float w)
+        private float DrawReplayPage(float bx, float y, float bw)
         {
-            RowLook k = MenuRows.PageRow.WithSlider(MenuRows.SliderMockW);
+            RowLook k = MenuRows.PageRow.WithSlider(MenuRows.SliderMockW).Inside();
+            float x = bx + MenuRows.BandPad, w = bw - MenuRows.BandPad * 2f;
             float set, ry;
 
             ReplayView v = _camView;
@@ -381,7 +385,7 @@ namespace ForestOverlay.Modules
         // Watching the comparison run: the camera's switch, its clock and the keys that work.
         private float DrawWatch(float x, float y, float w, RowLook k)
         {
-            y = MenuRows.Band(x, y, w, WatchHead, MenuRows.BandGap);
+            y = MenuRows.Band(x - MenuRows.BandPad, y, w + MenuRows.BandPad * 2f, WatchHead, MenuRows.BandGap);   // x, w are the rows'
             if (MenuRows.ActionRow(x, ref y, w, k, TextWatch, _camOn ? WordStop : WordWatch, true)) ToggleReplayCamera();
             y += 4f;
             y += UiText.DrawDim(x, y, w, CameraHeading);
@@ -404,7 +408,7 @@ namespace ForestOverlay.Modules
                 }
                 // the clock's keys as bare capitals on one line
                 MenuRows.RowLine(x, y, w);
-                float right = x + w - MenuRows.Inset;
+                float right = x + w;
                 right = ClockAction(right, y, k, WordFaster, 0);
                 right = ClockAction(right, y, k, WordSlower, 1);
                 right = ClockAction(right, y, k, WordFwd, 2);

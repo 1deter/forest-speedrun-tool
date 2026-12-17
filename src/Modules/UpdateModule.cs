@@ -552,7 +552,7 @@ namespace ForestOverlay.Modules
             if (box) GUI.enabled = false;
 
             // left: the version line and the Tool row; a vertical rule; right: the changelog
-            float colW = Mathf.Min(MenuRows.ColW, Mathf.Floor(w * 0.385f));   // a column is 640 px at most (T-0773)
+            float colW = Mathf.Min(MenuRows.RowsW, Mathf.Floor(w * 0.385f));   // a column's rows are 640 px at most (T-0773)
             float vx = Mathf.Floor(w * 0.407f);
             float rx = Mathf.Floor(w * 0.432f);
             DrawLeft(0f, colW);

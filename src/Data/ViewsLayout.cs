@@ -14,7 +14,12 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class ViewsLayout
     {
-        public const float ColW = 370f, Gap = 62f, PreviewW = 349f, PreviewMin = 250f, PreviewH = 385f;
+        // A column is its band's extent: the 500 px rows (370 units) and the 10 px hang each side
+        // (520 px); the bands sit 64 px apart, the pitch the mocks' 584 px (T-0882). The PREVIEW's
+        // frame is the 472 px, its band 20 px wider.
+        public const float ColW = 385.2f, Gap = 47.4f, PreviewW = 349.6f, PreviewBandW = 364.4f, PreviewMin = 265f, PreviewH = 385f;
+        /// The frame's width under a PREVIEW band of `band` units (the band hangs past it, the mock's 492 over 472 px).
+        public static float FrameWidth(float band) { return band - (PreviewBandW - PreviewW); }
 
         public struct Plan
         {
@@ -22,7 +27,7 @@ namespace ForestOverlay.Data
             public int Cols;
             /// One column's width.
             public float Col;
-            /// The preview frame's left edge and width; Width 0 = no preview.
+            /// The PREVIEW band's left edge and width (its frame is FrameWidth less, at the left edge); Preview 0 = none.
             public float PreviewX, Preview;
         }
 
@@ -36,12 +41,12 @@ namespace ForestOverlay.Data
             for (int c = wanted; c >= 1; c--)
             {
                 float cols = c * ColW + c * Gap;
-                if (w >= cols + PreviewW) { p.Cols = c; p.Col = ColW; p.PreviewX = cols; p.Preview = PreviewW; return p; }
+                if (w >= cols + PreviewBandW) { p.Cols = c; p.Col = ColW; p.PreviewX = cols; p.Preview = PreviewBandW; return p; }
             }
             if (w >= ColW + Gap + PreviewMin)
             {
                 p.Cols = 1; p.Col = ColW; p.PreviewX = ColW + Gap;
-                p.Preview = w - ColW - Gap < PreviewW ? w - ColW - Gap : PreviewW;
+                p.Preview = w - ColW - Gap < PreviewBandW ? w - ColW - Gap : PreviewBandW;
                 return p;
             }
             // no preview: the page as before

@@ -44,6 +44,24 @@ namespace ForestOverlay.Tests
             Assert.InRange(MenuFrame.TotalWordGap * 1.35f, 11.9f, 12.1f);
         }
 
+        // T-0882: a band hangs 10 px past its rows on both sides (660 over 640; Views 520 over 500; PREVIEW 492 over a 472
+        // frame), the columns' pitch stays the mocks' (724 px; Views 584), the slider track ends 52 units before the row's edge
+        [Fact]
+        public void TheBandsHangPastTheirRows()
+        {
+            Assert.InRange(MenuFrame.BandHang * 1.35f, 9.9f, 10.1f);
+            Assert.InRange(MenuFrame.ColW * 1.35f, 659.5f, 660.5f);
+            Assert.InRange((MenuFrame.ColW - 2f * MenuFrame.BandHang) * 1.35f, 639.5f, 640.5f);
+            Assert.InRange((MenuFrame.ColW + MenuFrame.ColGap) * 1.35f, 723.5f, 724.5f);
+            Assert.InRange(ViewsLayout.ColW * 1.35f, 519.5f, 520.5f);
+            Assert.InRange((ViewsLayout.ColW - 2f * MenuFrame.BandHang) * 1.35f, 499.5f, 500.5f);
+            Assert.InRange((ViewsLayout.ColW + ViewsLayout.Gap) * 1.35f, 583.5f, 584.5f);
+            Assert.InRange(ViewsLayout.PreviewBandW * 1.35f, 491.5f, 492.5f);
+            Assert.InRange(ViewsLayout.PreviewW * 1.35f, 471.5f, 472.5f);
+            Assert.Equal(ViewsLayout.PreviewW, ViewsLayout.FrameWidth(ViewsLayout.PreviewBandW), 2);
+            Assert.InRange(44f + MenuFrame.SliderNumGap, 51.5f, 52.5f);   // the number (44) and the gap to the track
+        }
+
         // T-0880: the pages that draw the mocks' 120 px track give it 89 units; the rest keep 148
         [Fact]
         public void TheSliderWidthIsThePagesOwn()

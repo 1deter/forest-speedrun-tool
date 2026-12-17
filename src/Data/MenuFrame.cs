@@ -43,6 +43,17 @@ namespace ForestOverlay.Data
         /// the 12 px (9 units) between it and the number.
         public const int TotalWordSize = 10;
         public static readonly float TotalWordGap = Units(12f);
+        // A page's column in the T-0712 mocks (Settings, Views, Practice settings; T-0882): the rows are 640 px
+        // wide and the band over them hangs 10 px past both sides (660 px, its text on the rows' left edge); two
+        // columns sit 724 px apart. Views' rows are 500 px (band 520), its PREVIEW band 492 over a 472 px frame.
+        /// How far a band hangs past its rows on each side, and the inset of the band's own text: 10 px.
+        public const float BandHang = 7.4f;
+        /// A page column's band: the rows' 640 px and a hang each side (660 px).
+        public const float ColW = 488.9f;
+        /// Between two page columns' bands: 64 px (the pitch stays 724 px).
+        public const float ColGap = 47.4f;
+        /// A slider's track ends this far before its number (the Views mock: 52 px from the rows' edge, the number 44 units).
+        public const float SliderNumGap = 8f;
         /// A slider's track where a page draws the mocks' 120 px (Views, Paint, first open).
         public const float SliderMockW = 89f;
         public const float ContentBottom = 718.5f;
