@@ -87,7 +87,12 @@ namespace ForestOverlay.Core
             if (e == null || (e.type != EventType.MouseDown && e.type != EventType.MouseUp)) return;
             Layout(w, h, minTop);
             Vector2 m = WinPx.Mouse;
-            if (!new Rect(0f, 0f, w, h).Contains(m)) return;   // only over the tab's shade: the window's own row and footer still work
+            if (!new Rect(0f, 0f, w, h).Contains(m))
+            {
+                // only over the tab's shade: the window's own row and footer still work; a release out here ends the press
+                if (e.type == EventType.MouseUp) _pressed = 0;
+                return;
+            }
             if (e.type == EventType.MouseDown)
             {
                 _pressed = e.button != 0 ? 0 : _yes.Contains(m) ? 1 : _back.Contains(m) ? 2 : 0;
