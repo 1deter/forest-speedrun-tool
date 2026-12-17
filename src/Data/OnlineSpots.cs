@@ -33,6 +33,13 @@ namespace ForestOverlay.Data
             return added ? OnlineAction.Update : OnlineAction.Download;
         }
 
+        /// ENTER on the ONLINE page takes the picked spot's action (the bottom line's ENTER cap): only
+        /// when it is the Return / Enter key, no confirm box is open and no field has the keys.
+        public static bool EnterTakesAction(bool onlinePage, bool isEnterKey, bool confirmOpen, bool typing)
+        {
+            return onlinePage && isEnterKey && !confirmOpen && !typing;
+        }
+
         /// The shared spots by name (case ignored), the site's order kept for equal names: indices into `names`.
         public static void ByName(IList<string> names, List<int> into)
         {

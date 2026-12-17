@@ -417,6 +417,13 @@ namespace ForestOverlay.Data
         /// `run = <category>` when set; not part of the route.
         public string RunCategory = "";
 
+        /// A copy of a full run (T-0762 stage 3): the category it was copied
+        /// from, kept as a mark only - the copy is a practice spot, no run
+        /// start, and is never offered On the site (decisions.md, the
+        /// practice tool). Written as `copyof = <category>` when set; not
+        /// part of the route.
+        public string CopyOfRun = "";
+
         /// A run spot that starts as the game's own new game (T-0595,
         /// author 2026-12-09): the difficulty ("Normal", Data/PlaneSites.
         /// Difficulties) and the plane spawn - the crash marker's name

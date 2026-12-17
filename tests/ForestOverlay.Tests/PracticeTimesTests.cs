@@ -8,6 +8,16 @@ namespace ForestOverlay.Tests
     public class PracticeTimesTests
     {
         [Fact]
+        public void EnterTakesTheActionOnlyOnTheOnlinePageWithNothingTyping()
+        {
+            Assert.True(OnlineSpots.EnterTakesAction(true, true, false, false));
+            Assert.False(OnlineSpots.EnterTakesAction(false, true, false, false));   // LOCAL
+            Assert.False(OnlineSpots.EnterTakesAction(true, false, false, false));   // another key
+            Assert.False(OnlineSpots.EnterTakesAction(true, true, true, false));     // a confirm box
+            Assert.False(OnlineSpots.EnterTakesAction(true, true, false, true));     // a field has the keys
+        }
+
+        [Fact]
         public void FindMatchesLettersInOrderInNameOrGroup()
         {
             Assert.True(SpotFind.Matches("clmb", "Climb to the cave", "Elsewhere"));

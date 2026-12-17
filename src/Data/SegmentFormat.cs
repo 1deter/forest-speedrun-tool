@@ -54,6 +54,7 @@ namespace ForestOverlay.Data
 
                 case "startstate": s.StartState = value; return null;
                 case "run": s.RunCategory = value; return null;
+                case "copyof": s.CopyOfRun = value; return null;
                 case "newgame":
                     {
                         string d, m;
@@ -183,6 +184,7 @@ namespace ForestOverlay.Data
             if (s.KeepLoaded) sb.Append("keep     = loaded").Append(nl);
             if (!string.IsNullOrEmpty(s.StartState)) sb.Append("startstate = ").Append(s.StartState).Append(nl);
             if (!string.IsNullOrEmpty(s.RunCategory)) sb.Append("run      = ").Append(s.RunCategory).Append(nl);
+            if (!string.IsNullOrEmpty(s.CopyOfRun)) sb.Append("copyof   = ").Append(s.CopyOfRun).Append(nl);
             if (s.IsNewGameStart) sb.Append("newgame  = ").Append(PlaneSites.FormatNewGame(s.NewGameDifficulty, s.NewGameSpawn)).Append(nl);
             if (s.AutoSplit.Count > 0) sb.Append("autosplit = ").Append(AutoSplitText(s)).Append(nl);
 

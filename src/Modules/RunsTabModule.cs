@@ -10,9 +10,10 @@ namespace ForestOverlay.Modules
     // *Refactor and race build*).
     //
     // Core, in the run file. WITH the practice file the Runs tab is
-    // PracticeRunModule's and draws these two sections through this module
-    // at the same place (it sets Ctx.RunsTabInPractice, and this module
-    // then has no tab). WITHOUT it this is the Runs tab: the sections alone.
+    // PracticeRunModule's (it sets Ctx.RunsTabInPractice, and this module
+    // then has no tab); since T-0762 the practice file has no Runs tab at
+    // all (decisions.md, the practice tool), so these sections are not
+    // drawn there. WITHOUT it this is the Runs tab: the sections alone.
     // The run mode and upload modules stay the owners of their state; this
     // one only lays them out.
     // ------------------------------------------------------------------

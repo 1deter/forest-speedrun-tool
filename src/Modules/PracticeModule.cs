@@ -689,8 +689,10 @@ namespace ForestOverlay.Modules
             string why = NoticeRules.RunNotStartedWhy(cause, out go);
             if (go == NoticeRules.Go.Updates)
                 Ctx.Notice.ShowGo(NoticeKind.NotDone, NoticeRules.RunNotStarted, why, UpdateModule.TabId, "Updates");
-            else if (go == NoticeRules.Go.Runs && Ctx.RunsTabOwner != null && Ctx.RunsTabOwner.HasTab)
-                Ctx.Notice.ShowGo(NoticeKind.NotDone, NoticeRules.RunNotStarted, why, Ctx.RunsTabOwner.Id, "Runs");
+            else if (go == NoticeRules.Go.Runs)
+                // the fix (a category, spawn or difficulty pick) lives on the Runs tab, which the practice
+                // file has not (T-0762): say what a runner can do here instead
+                Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.PracticeStartUnusable);
             else Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, why);
         }
 
@@ -1131,6 +1133,15 @@ namespace ForestOverlay.Modules
             if (_confirm.Open) GUI.enabled = false;
             DrawTabBody(area);
             GUI.enabled = was;
+            // ENTER on the ONLINE page is the bottom line's ENTER cap (T-0762 checker)
+            Event ke = Event.current;
+            if (ke != null && ke.type == EventType.KeyDown
+                && OnlineSpots.EnterTakesAction(_page == SpotPage.Online, ke.keyCode == KeyCode.Return || ke.keyCode == KeyCode.KeypadEnter,
+                                                _confirm.Open, _finding || MenuRows.KitTyping || MenuRows.TypingNow))
+            {
+                ke.Use();
+                OnlineEnter();
+            }
             _confirm.Draw(area.width, area.height, 0f);
         }
 
@@ -2191,7 +2202,14 @@ namespace ForestOverlay.Modules
             s.Name = src.Name + " (copy)";
             s.Category = SegmentLibrary.IsCommunity(src) ? SegmentFormat.DefaultGroup : src.Category;
             s.Notes = src.Notes;
-            // a full run's copy is an ordinary spot: no run category, so it is no run start (T-0762 stage 3)
+            // A full run's copy restarts the way its source did and is never On the site
+            // (T-0762 stage 3). From a game save it is a practice spot over a copy of the
+            // save (no category, so no run start) marked `copyof`; a new-game start has no
+            // way to restart without its category (a plain spot only teleports), so that
+            // copy keeps the category and stays a full run, which the Edit frame never
+            // offers On the site either.
+            bool srcFull = !SegmentLibrary.IsCommunity(src) && !string.IsNullOrEmpty(src.RunCategory) && IsRunSpot(src);
+            SpotStart.MarkCopy(s, src, srcFull);
             s.NewGameDifficulty = src.NewGameDifficulty;
             s.NewGameSpawn = src.NewGameSpawn;
             s.HasSpawn = src.HasSpawn;

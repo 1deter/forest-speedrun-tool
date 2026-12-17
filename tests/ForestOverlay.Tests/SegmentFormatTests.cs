@@ -348,6 +348,43 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void CopyOfRunRoundTripsAndStaysOutOfTheRoute()
+        {
+            Segment s = Sample();
+            Assert.DoesNotContain("copyof", Write(s));
+            string route = s.RouteFingerprint();
+            s.CopyOfRun = "Any%";
+            string text = Write(s);
+            Assert.Contains("copyof   = Any%", text);
+            Assert.Equal("Any%", Parse(text)[0].CopyOfRun);
+            Assert.Equal("", Parse(text)[0].RunCategory);
+            Assert.Equal(route, s.RouteFingerprint());
+        }
+
+        [Fact]
+        public void ACopyOfAGameSaveRunIsAPracticeSpotMarkedCopyOfRun()
+        {
+            Segment src = new Segment { RunCategory = "Any%" };
+            Segment c = new Segment();
+            SpotStart.MarkCopy(c, src, true);
+            Assert.Equal("", c.RunCategory);
+            Assert.Equal("Any%", c.CopyOfRun);
+            Segment c2 = new Segment();
+            SpotStart.MarkCopy(c2, c, false);   // a copy of the copy keeps the mark
+            Assert.Equal("Any%", c2.CopyOfRun);
+        }
+
+        [Fact]
+        public void ACopyOfANewGameRunKeepsItsCategoryToRestart()
+        {
+            Segment src = new Segment { RunCategory = "Any%", NewGameDifficulty = "Normal", NewGameSpawn = "planecrashPos14" };
+            Segment c = new Segment { NewGameDifficulty = "Normal", NewGameSpawn = "planecrashPos14" };
+            SpotStart.MarkCopy(c, src, true);
+            Assert.Equal("Any%", c.RunCategory);
+            Assert.Equal("", c.CopyOfRun);
+        }
+
+        [Fact]
         public void TheSpawnsCaveRoundTripsAndStaysOutOfTheRoute()
         {
             Segment s = new Segment();

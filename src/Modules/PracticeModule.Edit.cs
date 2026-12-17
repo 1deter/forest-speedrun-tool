@@ -171,7 +171,7 @@ namespace ForestOverlay.Modules
                 ey = _runs.DrawCompareRow(0f, ey, cw, k, s);
                 ey = _runs.DrawAutoRestartRow(0f, ey, cw, k);
             }
-            if (!full && _upload != null) ey = DrawOnSiteRow(ey, cw, k, s);
+            if (!full && s.CopyOfRun.Length == 0 && _upload != null) ey = DrawOnSiteRow(ey, cw, k, s);
 
             // --- TIMED: the clock, the checkpoints, the end ----------------------------------------
             if (timingShown)

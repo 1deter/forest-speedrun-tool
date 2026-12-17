@@ -86,6 +86,9 @@ namespace ForestOverlay.Data
         /// A category with no new game and no run spot: nothing here starts it.
         public const string NoNewGameStart = "this category has no start yet, pick another";
 
+        /// The practice file has no Runs tab to pick a category, spawn or difficulty on: what a runner can do there.
+        public const string PracticeStartUnusable = "this spot's start cannot be used, save a new start with SAVE HERE or pick another spot";
+
         /// Where a run start's notice sends the runner, if a key goes there.
         public enum Go { None, Runs, Updates }
 

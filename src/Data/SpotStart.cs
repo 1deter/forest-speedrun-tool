@@ -82,6 +82,17 @@ namespace ForestOverlay.Data
             return s;
         }
 
+        /// A copy of `src` (`full`: it is a full run): a full run from a game
+        /// save copies as a practice spot (no category, `copyof` set); a
+        /// new-game full run keeps its category, since only the category
+        /// starts a new game; any other copy keeps its source's mark.
+        public static void MarkCopy(Segment copy, Segment src, bool full)
+        {
+            if (full && src.IsNewGameStart) copy.RunCategory = src.RunCategory;
+            else if (full) copy.CopyOfRun = src.RunCategory;
+            else copy.CopyOfRun = src.CopyOfRun;
+        }
+
         private static string Short(string h) { return string.IsNullOrEmpty(h) ? "none" : h.Substring(0, Math.Min(12, h.Length)); }
     }
 }

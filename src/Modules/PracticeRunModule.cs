@@ -35,7 +35,7 @@ namespace ForestOverlay.Modules
         // tab (Compare to, Auto-restart and the checkpoint states in EDIT, attempts in TIMES, the
         // run's state on its status line), on Views' pages (run lines, replay) and, in the Dev
         // build, on the Developer tab (the speed graph and the recordings).
-        // It still owns the Runs tab's place for the run mode and upload sections (RunsTabOwner).
+        // It only marks the practice file loaded (RunsTabOwner); the practice file has no Runs tab (T-0762).
 
         private bool TimingOn { get { return Host.FeatureShown(ForestOverlay.Data.Feature.Timing); } }
         private bool ViewsOn { get { return Host.FeatureShown(ForestOverlay.Data.Feature.Views); } }
@@ -120,7 +120,7 @@ namespace ForestOverlay.Modules
             // Finished runs to the website (Modules/RunUploadModule).
             _upload = Host.Find<RunUploadModule>();
             _runsTab = Host.Find<RunsTabModule>();
-            ctx.RunsTabOwner = this;   // this tab draws the run mode and upload sections (RunsTabModule)
+            ctx.RunsTabOwner = this;   // marks the practice file loaded (no Runs tab there since T-0762: RunsTabModule has none either)
 #if DEV
             _tas = Host.Find<TasModule>();
 #endif

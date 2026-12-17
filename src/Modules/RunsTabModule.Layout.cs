@@ -17,8 +17,8 @@ namespace ForestOverlay.Modules
     // Draw path: no LINQ, no per-frame string building - the board's rows
     // and the picked run's breakdown are built into arrays when their
     // inputs change (a new answer, another pick, the delta decimals).
-    // Only the run file's DrawTab comes here; DrawModeSection stays for
-    // the practice file's Runs tab.
+    // Only the run file's DrawTab comes here; DrawModeSection has no
+    // caller now: the practice file has no Runs tab (cut, T-0762).
     // ------------------------------------------------------------------
     public sealed partial class RunsTabModule
     {
