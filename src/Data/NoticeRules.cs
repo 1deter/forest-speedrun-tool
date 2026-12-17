@@ -82,7 +82,8 @@ namespace ForestOverlay.Data
         public const string PickSpotFirst = "pick a spot first";   // the notice's grey line
         public const string PickSpotStatus = "Pick a spot first.";   // the status line: the same sentence (T-0829)
         /// F7 with no spot: the notice shows unless the Practice tab itself is on screen (its status line says it there).
-        public static bool PickSpotNoticeShows(bool practiceTabOnScreen) { return !practiceTabOnScreen; }
+        /// The status line shows only on the Practice tab's LOCAL page (ONLINE draws none, T-0829 checker).
+        public static bool PickSpotNoticeShows(bool practiceTabOnScreen, bool onlinePage) { return !practiceTabOnScreen || onlinePage; }
         public const string RestartTheGame = "restart the game";
         public const string PracticeLoaded = "the practice file is loaded";
         public const string PickCategory = "pick a category";

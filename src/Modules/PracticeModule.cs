@@ -831,7 +831,7 @@ namespace ForestOverlay.Modules
 
         public void ReturnToSpot(string cause)
         {
-            if (_current == null) { _status = "No entry selected."; return; }
+            if (_current == null) { _status = NoticeRules.PickSpotStatus; return; }
             Restart(_current, cause, RestartFrom.Auto);
         }
 
@@ -849,7 +849,7 @@ namespace ForestOverlay.Modules
             if (s == null)
             {
                 _status = NoticeRules.PickSpotStatus;
-                if (NoticeRules.PickSpotNoticeShows(TabShowing)) Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.NotRestarted, NoticeRules.PickSpotFirst);
+                if (NoticeRules.PickSpotNoticeShows(TabShowing, _page == SpotPage.Online)) Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.NotRestarted, NoticeRules.PickSpotFirst);
                 return;
             }
             Restart(s, null, RestartFrom.Key);
@@ -873,7 +873,7 @@ namespace ForestOverlay.Modules
         /// current spot, its start state left alone.
         public void TeleportToCurrent()
         {
-            if (_current == null) { _status = "No entry selected."; return; }
+            if (_current == null) { _status = NoticeRules.PickSpotStatus; return; }
             Teleport(_current);
         }
 

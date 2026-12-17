@@ -22,8 +22,9 @@ namespace ForestOverlay.Tests
             Assert.Equal("NOT RESTARTED", NoticeRules.NotRestarted);
             Assert.Equal("pick a spot first", NoticeRules.PickSpotFirst);
             Assert.Equal("Pick a spot first.", NoticeRules.PickSpotStatus);
-            Assert.True(NoticeRules.PickSpotNoticeShows(false));    // window closed, or open on another tab
-            Assert.False(NoticeRules.PickSpotNoticeShows(true));    // the Practice tab shows the status line
+            Assert.True(NoticeRules.PickSpotNoticeShows(false, false));    // window closed, or open on another tab
+            Assert.False(NoticeRules.PickSpotNoticeShows(true, false));    // Practice > LOCAL shows the status line
+            Assert.True(NoticeRules.PickSpotNoticeShows(true, true));      // Practice > ONLINE draws no status line
             Assert.Equal(NoticeRules.PickSpotFirst, NoticeRules.Grey(NoticeRules.PickSpotFirst));   // already the grey form
         }
 
