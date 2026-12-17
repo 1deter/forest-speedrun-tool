@@ -52,7 +52,7 @@ namespace ForestOverlay.Game
         private float _nextRefresh;
 
         private static readonly Color SolidColour = new Color(0.25f, 0.9f, 0.35f, 0.9f);
-        private static readonly Color TriggerColour = new Color(1f, 0.75f, 0.15f, 0.9f);
+        private static readonly Color TriggerColour = new Color(0.9f, 0.55f, 0.2f, 0.9f);
 
         private void EnsureMaterial()
         {

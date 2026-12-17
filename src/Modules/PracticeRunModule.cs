@@ -97,6 +97,9 @@ namespace ForestOverlay.Modules
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
+            // Views' RUN LINES and REPLAY pages (T-0763; moved from this module's Runs tab)
+            ctx.SettingsParts.Register("views.runlines", DrawRunLinesPage);
+            ctx.SettingsParts.Register("views.replay", DrawReplayPage);
 
             _timer = Host.Find<RunTimerModule>();
             if (_timer == null) throw new System.InvalidOperationException("no RunTimerModule (registered before this module)");
@@ -603,20 +606,7 @@ namespace ForestOverlay.Modules
                 if (WinPx.Button(new Rect(0, y, 120, 24), "Clear times")) ClearTimes();
                 UiKit.Hint(new Rect(0, y, 120, 24), TipClear);
                 y += 30f;
-                // RUN LINES: a heading band with its master tick (the kit, T-0773; mock T-0712-views
-                // LINES); off, the rows it governs grey in place - nothing moves.
-                if (views)   // the run lines are Views' (T-0786)
-                {
-                float bandY = y;
-                if (MenuRows.BandTick(0f, ref y, cw, RunLinesHead, _showLines, 0f))
-                    ToggleRunLines();
-                UiKit.Hint(new Rect(0f, bandY, cw, MenuRows.BandH), TipLines);
-                y += 4f;
-                bool linesWas = GUI.enabled;
-                GUI.enabled = linesWas && _showLines;
-                y = DrawLineOptions(20f, y, cw);
-                GUI.enabled = linesWas;
-                }
+                // the run lines moved to Views > RUN LINES (T-0763)
             }
 
             // Keep or cut (author, 2026-12-16, T-0782): the speed graph is later, free recordings and
@@ -630,15 +620,7 @@ namespace ForestOverlay.Modules
                 y = DrawRecorderSection(y, cw);
 #endif
 
-            if (views && UiKit.Section(0f, ref y, cw, "runs.replay", TextReplay, null, TipReplay, false))
-            {
-                y = DrawGhostOptions(y, cw);
-                y = DrawReplayOptions(y, cw);
-                y = DrawCameraSection(y, cw);
-#if DEV
-                y = DrawValueChooser(y, cw);
-#endif
-            }
+            // the ghost and replay options moved to Views > REPLAY (T-0763)
 
             // The held problem reports are one notice and one row on Settings > GENERAL (T-0782).
 
@@ -698,7 +680,35 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TipCheckpoints = new GUIContent("Save the game at each checkpoint of a practice run, to restart from there.");
         private static readonly GUIContent TipSources = new GUIContent("Another runner's times from the website, or a LiveSplit .lss file, as the comparison.");
         private static readonly GUIContent TipOptions = new GUIContent("Run lines and their look, auto-restart, clear times.");
-        private static readonly GUIContent RunLinesHead = new GUIContent("RUN LINES");
+        private static readonly GUIContent RunLinesHead = new GUIContent("LINES");
+
+        // Views > RUN LINES (T-0763): a heading band with its master tick (the kit, T-0773; mock
+        // T-0712-views LINES); off, the rows it governs grey in place - nothing moves.
+        private float DrawRunLinesPage(float y, float w)
+        {
+            float bandY = y;
+            if (MenuRows.BandTick(0f, ref y, w, RunLinesHead, _showLines, 0f))
+                ToggleRunLines();
+            UiKit.Hint(new Rect(0f, bandY, w, MenuRows.BandH), TipLines);
+            y += 4f;
+            bool was = GUI.enabled;
+            GUI.enabled = was && _showLines;
+            y = DrawLineOptions(20f, y, w);
+            GUI.enabled = was;
+            return y;
+        }
+
+        // Views > REPLAY (T-0763): the ghost, the replay and its cameras.
+        private float DrawReplayPage(float y, float w)
+        {
+            y = DrawGhostOptions(y, w);
+            y = DrawReplayOptions(y, w);
+            y = DrawCameraSection(y, w);
+#if DEV
+            y = DrawValueChooser(y, w);
+#endif
+            return y;
+        }
 
         // RUN LINES' band tick: a click, not per frame.
         private void ToggleRunLines()

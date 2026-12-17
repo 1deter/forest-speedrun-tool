@@ -97,6 +97,8 @@ namespace ForestOverlay.Modules
         private readonly string[] _largestSizes = new string[5];
         private readonly string[] _largestNames = new string[5];
         private int _largestCount;
+        private readonly GUIContent _largestReason = new GUIContent("");
+        private readonly GUIContent _hiddenReason = new GUIContent("");
         private float _nextLabelBuild;
 
 #if DEV
@@ -477,6 +479,7 @@ namespace ForestOverlay.Modules
                 string[] f = VolumeFilter.ParseExclude(_excludeText);
                 _hiddenRows = new GUIContent[f.Length];
                 for (int i = 0; i < f.Length; i++) _hiddenRows[i] = new GUIContent(f[i]);
+                _nextLabelBuild = 0f;   // the reason line follows the list at once
             }
 
             if (Time.unscaledTime < _nextLabelBuild) return;
@@ -490,6 +493,7 @@ namespace ForestOverlay.Modules
                 _hiddenLabel = "";
                 _meshBoxLabel = "";
                 _largestCount = 0;
+                SetReasons();
                 return;
             }
 
@@ -513,6 +517,16 @@ namespace ForestOverlay.Modules
                 _largestLabels[i].text = l.Names[i];
                 _largestSizes[i] = l.Sizes[i].ToString("F0") + " m";
             }
+            SetReasons();
+        }
+
+        // What an empty band says (Data/ViewsPages), set with the labels, not drawn per frame.
+        private void SetReasons()
+        {
+            string a = ViewsPages.LargestReason(_draw.ShowColliders, _draw.ShowTriggers, _largestCount, _draw.HiddenBySize, _draw.HiddenByName);
+            if (_largestReason.text != a) _largestReason.text = a;
+            string b = ViewsPages.HiddenReason(_draw.ShowColliders, _draw.ShowTriggers, _hiddenRows.Length);
+            if (_hiddenReason.text != b) _hiddenReason.text = b;
         }
 
         // ------------------------------------------------------------------
@@ -557,8 +571,6 @@ namespace ForestOverlay.Modules
             }
             return y;
         }
-
-        public override float MenuInset { get { return 12; } }
 
         // --- freecam on screen (T-0783, mock docs/mocks/T-0712-modes.html fc) ---------------
         // FREECAM centred on the tool title's line and the key row (ESC DONE, the fly keys);
@@ -628,18 +640,17 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent WireText = new GUIContent("Wireframe");
         private static readonly GUIContent BehindText = new GUIContent("Behind scenery");
         private static readonly GUIContent[] BehindWords = { new GUIContent("HIDDEN"), new GUIContent("SHOWN") };
-        private static readonly GUIContent DistanceText = new GUIContent("Draw distance");
-        private static readonly GUIContent SkipText = new GUIContent("Skip bigger than");
+        private static readonly GUIContent DistanceText = new GUIContent("Draw distance (m)");
+        private static readonly GUIContent SkipText = new GUIContent("Skip bigger than (m)");
         private static readonly GUIContent LargestHead = new GUIContent("LARGEST DRAWN");
         private static readonly GUIContent HiddenHead = new GUIContent("HIDDEN");
         private static readonly GUIContent HideWord = new GUIContent("HIDE");
         private static readonly GUIContent RemoveMark = new GUIContent("\u00d7");
         private static readonly GUIContent ZonesNote = new GUIContent("NEXT ONLY: during a run, only the next zone; outside a run, all of them.");
-        private static readonly GUIContent NothingDrawn = new GUIContent("Colliders and triggers off: nothing drawn.");
         private static readonly GUIContent BodyNote = new GUIContent("The body is held still while it is on.");
         private static readonly GUIContent ShapesNote = new GUIContent("Boxes, spheres, capsules and meshes show their real shape (a convex mesh collides as its hull); a mesh that cannot be drawn, or past the draw budget, shows its bounds.");
         private static readonly Color SolidSwatch = new Color(0.25f, 0.9f, 0.35f, 1f);    // Game/DebugViews' colours
-        private static readonly Color TriggerSwatch = new Color(1f, 0.75f, 0.15f, 1f);
+        private static readonly Color TriggerSwatch = new Color(0.9f, 0.55f, 0.2f, 1f);   // the mock's orange (rgb 230,140,50); Game/DebugViews draws it
 #if DEV
         private static readonly GUIContent AddHint = new GUIContent("+  Name");
         private readonly object _addField = new object();
@@ -659,9 +670,60 @@ namespace ForestOverlay.Modules
 #endif
 
 
+        // --- the pages (T-0763; mock T-0712-views.html): WORLD here, RUN LINES and REPLAY are
+        // the practice file's parts, registered by PracticeRunModule (moved from its Runs tab).
+        // Stage 2 puts the PREVIEW frame in the third column of each page (the seam: DrawTab's
+        // `body`, which a page's columns are laid in).
+        private const float PageRowH = 30f, BodyTop = 55f, PageSize = 16f;
+        private int _page = ViewsPages.World;
+        private readonly GUIContent[] _pageTitles = new GUIContent[ViewsPages.Titles.Length];
+        private readonly float[] _pageW = new float[ViewsPages.Titles.Length];
+        private float _pageWK = -1f;
+
+        /// The page shown (the bridge and tests read it).
+        public int Page { get { return _page; } }
+
+        private SettingsPart RunLinesPart { get { return Ctx.SettingsParts.Get("views.runlines"); } }
+        private SettingsPart ReplayPart { get { return Ctx.SettingsParts.Get("views.replay"); } }
+
+        private void DrawPageRow()
+        {
+            if (_pageWK != WinPx.K)
+            {
+                _pageWK = WinPx.K;
+                for (int i = 0; i < _pageTitles.Length; i++)
+                {
+                    if (_pageTitles[i] == null) _pageTitles[i] = new GUIContent(ViewsPages.Titles[i]);
+                    _pageW[i] = MenuRows.Width(_pageTitles[i], (int)PageSize, false) + 2f;
+                }
+            }
+            bool rl = RunLinesPart != null, rp = ReplayPart != null;
+            _page = ViewsPages.Resolve(_page, rl, rp);
+            float x = 0f;
+            for (int i = 0; i < _pageTitles.Length; i++)
+            {
+                if (!ViewsPages.PageOn(i, rl, rp)) continue;
+                Rect r = new Rect(x, 0f, _pageW[i], PageRowH);
+                bool on = i == _page, hot = MenuRows.Hot(r);
+                MenuRows.Text(r, _pageTitles[i], (int)PageSize, TextAnchor.MiddleLeft, hot ? MenuRows.Hover : on ? MenuRows.White : MenuRows.Grey, false);
+                if (on) MenuRows.Fill(new Rect(x, PageRowH - 1f, _pageW[i], 2f), MenuRows.Yellow);
+                if (MenuRows.Click(r) && !on) _page = i;
+                x += _pageW[i] + 26f;
+            }
+        }
+
         public override void DrawTab(Rect area)
         {
-            float w = _frame.Begin(BarId, area, MenuRows.Black);
+            DrawPageRow();
+            Rect body = new Rect(area.x, area.y + BodyTop, area.width, Mathf.Max(0f, area.height - BodyTop));
+            float w = _frame.Begin(BarId, body, MenuRows.Black);
+            if (_page == ViewsPages.World) { DrawWorld(w); return; }
+            float y = _page == ViewsPages.RunLines ? RunLinesPart(0f, Mathf.Min(w, 700f)) : ReplayPart(0f, Mathf.Min(w, 700f));
+            _frame.End(y + 4f);
+        }
+
+        private void DrawWorld(float w)
+        {
             bool two = w >= MenuRows.ColW * 2f + MenuRows.ColGap;
             float cw = Mathf.Min(w, MenuRows.ColW);
             RowLook k = MenuRows.PageRow;
@@ -724,7 +786,7 @@ namespace ForestOverlay.Modules
             float ry2 = two ? 0f : y;
             ry2 = MenuRows.Band(rx, ry2, cw, LargestHead, two ? 0f : MenuRows.BandGap);
             if (_largestCount == 0)
-                ry2 += UiText.Note(rx, ry2 + 6f, cw, _draw.ShowColliders || _draw.ShowTriggers ? FilterHelpNone : NothingDrawn) + 10f;
+                ry2 += UiText.Note(rx, ry2 + 6f, cw, _largestReason) + 10f;
             for (int i = 0; i < _largestCount; i++)
             {
                 MenuRows.RowLine(rx, ry2, cw);
@@ -754,15 +816,17 @@ namespace ForestOverlay.Modules
                 }
                 ry2 += k.H;
             }
+            if (_hiddenRows.Length == 0) ry2 += UiText.Note(rx, ry2 + 6f, cw, _hiddenReason) + 10f;
             // The typed filter (+ a name, a path part, layer:Name, +name to show only what matches) is
             // the Developer tab's in the Dev build (author, 2026-12-16, T-0782 keep or cut: it needs the
             // game's internal names). Rules typed before stay in HIDDEN, each with its x.
             if (_hiddenLabel.Length > 0) ry2 += UiText.Note(rx, ry2 + 6f, cw, _hiddenLabel) + 8f;
 
-            _frame.End(Mathf.Max(y, ry2) + 4f);
+            // the thin rule between the columns (mock: one between each)
+            float end = Mathf.Max(y, ry2);
+            if (two) MenuRows.Fill(new Rect(cw + MenuRows.ColGap * 0.5f, 0f, 1f, end), MenuRows.Line);
+            _frame.End(end + 4f);
         }
-
-        private static readonly GUIContent FilterHelpNone = new GUIContent("Nothing drawn near here.");
 
 #if DEV
         // --- drawn by the Developer tab (T-0782): the typed filter of Views > WORLD ---------------
