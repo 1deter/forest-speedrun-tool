@@ -208,6 +208,13 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void A_key_label_stops_before_its_key()
+        {
+            Assert.Equal(640f - 32f - 120f - 16f, KeyPage.LabelRoom(640f, 32f, 120f, 16f));
+            Assert.Equal(0f, KeyPage.LabelRoom(100f, 32f, 120f, 16f));
+        }
+
+        [Fact]
         public void No_performance_or_loads_page()
         {
             Assert.DoesNotContain("PERFORMANCE", SettingsPages.Titles);

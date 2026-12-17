@@ -37,6 +37,15 @@ namespace ForestOverlay.Data
             "ZONE EDITOR", "REPLAY", "FLY",
         };
 
+        /// The width a row's label may take: the row less the reset slot, the
+        /// key's own width and a gap, so a long label never runs under its key
+        /// (T-0808; audit 2026-12-17 settings-09). Never below zero.
+        public static float LabelRoom(float rowW, float slotW, float keyW, float gap)
+        {
+            float r = rowW - slotW - keyW - gap;
+            return r > 0f ? r : 0f;
+        }
+
         /// Top to bottom: the left column, then the right.
         public static readonly int[] LeftRunFile = { Runs, Timer };
         public static readonly int[] RightRunFile = { Overlay, Tabs, Other };

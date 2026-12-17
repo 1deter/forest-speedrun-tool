@@ -300,6 +300,10 @@ namespace ForestOverlay.Modules
         private HotkeyMap.Binding[] _kBind = new HotkeyMap.Binding[0];
         private int[] _kGroup = new int[0];
         private GUIContent[] _kLabel = new GUIContent[0];
+        // Each label cut to the room its key leaves (T-0808), redone only when that room changes.
+        private GUIContent[] _kCut = new GUIContent[0];
+        private float[] _kCutRoom = new float[0];
+        private const float LabelGap = 16f;
         private int[] _kKeys = new int[0];
         private int[] _kModes = new int[0];
         private bool[] _kClash = new bool[0];
@@ -323,6 +327,8 @@ namespace ForestOverlay.Modules
                 _kBind = new HotkeyMap.Binding[binds.Count];
                 _kGroup = new int[binds.Count];
                 _kLabel = new GUIContent[binds.Count];
+                _kCut = new GUIContent[binds.Count];
+                _kCutRoom = new float[binds.Count];
                 _kKeys = new int[binds.Count];
                 _kModes = new int[binds.Count];
                 for (int i = 0; i < binds.Count; i++)
@@ -413,6 +419,24 @@ namespace ForestOverlay.Modules
             return MenuRows.Band(x, y, w, text, first ? 0f : MenuRows.BandGap);
         }
 
+        private GUIContent CutLabel(int i, float room)
+        {
+            if (_kCut[i] != null && Mathf.Abs(_kCutRoom[i] - room) < 0.5f) return _kCut[i];
+            _kCutRoom[i] = room;
+            // TextCut.Ellipsis's walk, without a closure (old Mono)
+            string text = _kLabel[i].text;
+            if (MenuRows.Width(_kLabel[i], MenuRows.DenseLabelSize, false) <= room) return _kCut[i] = _kLabel[i];
+            GUIContent probe = new GUIContent(text);
+            int len = text.Length;
+            while (len > 1)
+            {
+                probe.text = text.Substring(0, len).TrimEnd() + "...";
+                if (MenuRows.Width(probe, MenuRows.DenseLabelSize, false) <= room) break;
+                len--;
+            }
+            return _kCut[i] = probe;
+        }
+
         private float DrawKeyGroup(float x, float y, float w, int group, HotkeyMap map)
         {
             bool any = false;
@@ -438,9 +462,13 @@ namespace ForestOverlay.Modules
                 LitRow.Band(new Rect(x, y, w, RowH), Ctx.Lit.Alpha(b.Id, Time.unscaledTime));
                 Color label = waiting ? MenuRows.Yellow : clash ? MenuRows.Red : hot ? MenuRows.Hover : MenuRows.White;
                 Color key = waiting ? MenuRows.Yellow : clash ? MenuRows.Red : changed ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White;
-                MenuRows.Text(new Rect(x, y, w - 140f, RowH), _kLabel[i], MenuRows.DenseLabelSize, TextAnchor.MiddleLeft, label, false);
                 // Right-aligned and wide enough for a pair ("Right Ctrl + Keypad Enter", T-0777).
                 Rect keyR = new Rect(x + w - SlotW - 260f, y, 252f, RowH);
+                // The label stops before its key (T-0808): cut with "..." to the room the key leaves.
+                float keyW = waiting ? MenuRows.Width(WaitLabel(DotsText), MenuRows.ValueSize, true)
+                           : b.Key == KeyCode.None ? 12f : MenuRows.Width(KeyLabel(b), MenuRows.ValueSize, true);
+                float room = KeyPage.LabelRoom(w, SlotW + 8f, keyW, LabelGap);
+                MenuRows.Text(new Rect(x, y, room, RowH), CutLabel(i, room), MenuRows.DenseLabelSize, TextAnchor.MiddleLeft, label, false);
                 if (waiting) MenuRows.Text(keyR, WaitLabel(DotsText), MenuRows.ValueSize, TextAnchor.MiddleRight, key, true);
                 else if (b.Key == KeyCode.None) MenuRows.Fill(new Rect(keyR.xMax - 12f, y + RowH * 0.5f, 12f, MenuRows.Px), MenuRows.Grey);
                 else MenuRows.Text(keyR, KeyLabel(b), MenuRows.ValueSize, TextAnchor.MiddleRight, key, true);
