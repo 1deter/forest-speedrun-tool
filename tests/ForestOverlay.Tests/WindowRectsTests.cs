@@ -9,6 +9,15 @@ namespace ForestOverlay.Tests
         private static readonly WinRect Dialog = new WinRect(300f, 200f, 440f, 150f);
         private static readonly WinRect EditR = new WinRect(16f, 60f, 430f, 560f);
 
+        [Fact]
+        public void Edit_hud_never_darkens_the_game()
+        {
+            Assert.False(WindowRects.Backing(true, WindowMode.Edit));
+            Assert.True(WindowRects.Backing(true, WindowMode.Normal));
+            Assert.True(WindowRects.Backing(true, WindowMode.Ask));
+            Assert.False(WindowRects.Backing(false, WindowMode.Normal));
+        }
+
         // Walks the way DrawPanel does: switch, then place what has no rect yet.
         private static WinRect Step(WindowRects w, WinRect cur, bool editing, bool asking, WinRect place)
         {

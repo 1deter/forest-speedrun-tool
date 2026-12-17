@@ -171,7 +171,7 @@ namespace ForestOverlay.Modules
             if (_fullscreenNow) { DrawFullscreen(windowId); return; }
             // Edit HUD shows the game as it looks in play: no backing (T-0805,
             // mock T-0712-edithud: the game is not darkened).
-            if (_pauseEntry != null && _pauseEntry.OverlayOpen && want != WindowMode.Edit) DrawBacking();
+            if (WindowRects.Backing(_pauseEntry != null && _pauseEntry.OverlayOpen, want)) DrawBacking();
             if (Mode == UiMode.Panels && want == WindowMode.Normal && !_search) { DrawPanelsMode(windowId); return; }
             // The normal window fits the screen on every tab, like the game's
             // own menus (author, 2026-12-11, T-0545 slice 2); the edit-HUD and
