@@ -540,6 +540,12 @@ namespace ForestOverlay.Core
         /// row's identity (one GUIContent per row).
         public static bool SliderRow(float x, ref float y, float w, RowLook k, GUIContent label, float value, float min, float reach, float max, float step, int decimals, bool off, out float set)
         {
+            return SliderRow(x, ref y, w, k, label, value, min, reach, max, step, decimals, null, off, out set);
+        }
+
+        /// The same with a unit after the number when it is shown, not typed ("60 m", the mock's value; T-0930).
+        public static bool SliderRow(float x, ref float y, float w, RowLook k, GUIContent label, float value, float min, float reach, float max, float step, int decimals, string unit, bool off, out float set)
+        {
             set = value;
             string kept;
             bool typing = KitKeys(label, out kept);
@@ -550,7 +556,7 @@ namespace ForestOverlay.Core
             float shownV = dragging ? SliderNumber.At(DragFraction, min, reach, step) : value;
             Memo m = MemoOf(label);
             if (typing) { if (!ReferenceEquals(m.Text, _kitEdit.Text)) { m.Text = _kitEdit.Text; m.Shown.text = m.Text; m.For = float.NaN; } }
-            else if (m.For != shownV || m.Text != null) { m.For = shownV; m.Text = null; m.Shown.text = SliderNumber.Format(shownV, decimals); }
+            else if (m.For != shownV || m.Text != null) { m.For = shownV; m.Text = null; m.Shown.text = SliderNumber.Format(shownV, decimals) + (unit ?? ""); }
             float at;
             bool bad = typing && SliderNumber.Bad(_kitEdit.Text, min, max);   // red, as GAME's numbers (I-0205)
             int r = Number(x, ref y, w, k, id, label, SliderNumber.Fraction(shownV, min, reach), m.Shown, typing, off, bad, out at);

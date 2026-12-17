@@ -419,6 +419,7 @@ namespace ForestOverlay.Tests
             Assert.False(PracticeMock.ShowsStatus("-> UIsweepA (where its save puts you)"));
             Assert.False(PracticeMock.ShowsStatus(""));
             Assert.True(PracticeMock.ShowsStatus("Times cleared."));
+            Assert.False(ViewsMock.ShowZonesRow);   // T-0930: the mock has no Zones row
             Assert.Equal(16, PracticeMock.PageWordSize);   // T-0929: LOCAL / ONLINE at Views' page-row size
             Assert.True(PracticeMock.StatusLive(0f));
             Assert.True(PracticeMock.StatusLive(PracticeMock.StatusSeconds - 0.1f));

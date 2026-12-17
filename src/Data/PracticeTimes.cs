@@ -329,6 +329,9 @@ namespace ForestOverlay.Data
         /// stats (health, stamina ... armor), the Items fold and the layout rows (one line per group, joins) - the
         /// values stay saved but no longer draw (T-0901; the held review is T-0916; the drawn label is MarkSpec.Limited).
         public static readonly bool ShowLabelExtras = false;
+        /// WORLD's Zones row (ALL / NEXT ONLY / OFF, moved from Practice by T-0782): the mock has no row for it. Off: the row
+        /// is not drawn, the setting stays (T-0930; the held review is T-0916).
+        public static readonly bool ShowZonesRow = false;
     }
 
     /// What the Practice pane leaves out because the T-0712 mock has no row for it (author, 2026-12-17:
