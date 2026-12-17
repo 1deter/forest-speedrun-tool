@@ -151,7 +151,7 @@ namespace ForestOverlay.Modules
             _clicks = 0;
             _helpDirty = true;
             Ctx.Practice.Mark("zone editor");
-            Host.CloseAllPanels();
+            Host.CloseAllToGame();   // over the pause menu: that menu goes too (T-0809)
             Ctx.Log.LogInfo("Zone editor: on for '" + s.Name + "' (" + s.Id + ").");
             return null;
         }

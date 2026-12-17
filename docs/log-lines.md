@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-283 prefixes from 1297 log calls.
+283 prefixes from 1298 log calls.
 
 ## `ActionRecorder`
 
@@ -1532,6 +1532,7 @@ Written by PauseMenuEntry.cs; info / warning.
 - info `PauseEntry: F2 paused the game<..>`
 - warning `PauseEntry: Input.GetButtonDown not found - Esc closes the whole menu.`
 - warning `PauseEntry: Panel - Main not found.`
+- info `PauseEntry: a mode takes the screen - the close goes to the game`
 - info `PauseEntry: added under OPTIONS (<moved> moved)`
 - warning `PauseEntry: an NGUI type is missing - no entry.`
 - info `PauseEntry: back` (x2)

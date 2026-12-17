@@ -66,7 +66,15 @@ namespace ForestOverlay.Modules
             Game.MenuShield.Install(ctx.Log, OverlayPlugin.PluginGuid);
         }
 
-        public override void Tick() { if (_pauseEntry != null) _pauseEntry.Tick(); TickMenu(); }
+        public override void Tick()
+        {
+            if (_pauseEntry != null)
+            {
+                if (Host != null && Host.ToGameOnClose == null) Host.ToGameOnClose = _pauseEntry.ToGameOnClose;   // T-0809
+                _pauseEntry.Tick();
+            }
+            TickMenu();
+        }
 
         public override void Shutdown() { if (_pauseEntry != null) _pauseEntry.Shutdown(); }
 

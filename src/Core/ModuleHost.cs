@@ -636,6 +636,17 @@ namespace ForestOverlay.Core
             return MenuClose.PauseMenuOpen();
         }
 
+        /// Set by the window: its next close also closes the game's pause menu (T-0809).
+        public System.Action ToGameOnClose;
+
+        /// Every open panel closed and, opened over the pause menu, that menu too:
+        /// an in-world mode takes the screen (the zone editor, T-0809).
+        public void CloseAllToGame()
+        {
+            if (ToGameOnClose != null) ToGameOnClose();
+            CloseAllPanels();
+        }
+
         /// Every open panel closed (the zone editor takes the screen, T-0492).
         public void CloseAllPanels()
         {

@@ -76,6 +76,15 @@ namespace ForestOverlay.Game
 
         public bool OverlayOpen { get { return _back.OverlayOpen; } }
 
+        /// The overlay's next close goes to the game: the pause menu closes and the
+        /// game unpauses (an in-world mode took the screen, T-0809).
+        public void ToGameOnClose()
+        {
+            if (!_back.OverlayOpen) return;
+            _back.ToGame();
+            _log.LogInfo("PauseEntry: a mode takes the screen - the close goes to the game");
+        }
+
         /// F2 in a game (T-0622): pauses it the way Esc does (PlayerInventory.TogglePauseMenu),
         /// slides the pause list out as the entry's click does and opens the overlay's menu over
         /// it. BACK / Esc then close the menu AND unpause. With the pause menu already up it acts
