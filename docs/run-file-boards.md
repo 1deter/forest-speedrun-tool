@@ -73,8 +73,8 @@ used, labelled with the game action under **your** key for it, the
 mouse on the right (attack, alt fire). The bar spread across its width:
 clock left; -5 s, play / pause, +5 s and 0.25x - 4x in the middle; the
 runner's speed (two decimals, plain) and a short key list right. Every
-time at the runner's decimals (`[Splits] TimeDecimals` /
-`DeltaDecimals`, 0-3). Drop's default key is G (author).
+time at the runner's decimals (`[Splits] TimeDecimals`; deltas the
+same while Edit HUD has one Decimals, T-0849; 0-3). Drop's default key is G (author).
 
 ### Revision 4 - the author's notes (2026-12-11), applied 2026-12-11
 

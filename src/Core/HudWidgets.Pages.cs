@@ -126,9 +126,7 @@ namespace ForestOverlay.Core
         private static readonly GUIContent CornerText = new GUIContent("Corner");
         private static readonly GUIContent[] CornerChoices = { new GUIContent("TOP LEFT"), new GUIContent("TOP RIGHT") };
         private static readonly GUIContent TextSizeText = new GUIContent("Text size");
-        private readonly GUIContent _textSizeShown = new GUIContent("");
-        private int _textSizeFor = -2;
-        private static readonly GUIContent DefaultSizeText = new GUIContent("Auto");
+        private static readonly GUIContent[] SizeChoices = { new GUIContent("S"), new GUIContent("M"), new GUIContent("L") };
         private static readonly GUIContent PlaceText = new GUIContent("Place");
         private static readonly GUIContent[] PlaceChoices = { new GUIContent("COLUMN"), new GUIContent("FREE"), new GUIContent("IN THE TIMER") };
         private static readonly GUIContent FreeWord = new GUIContent("FREE"), TimerWord = new GUIContent("TIMER"), NoWord = new GUIContent("");
@@ -321,14 +319,8 @@ namespace ForestOverlay.Core
         private float DrawElement(float y, float w)
         {
             if (EditRows.Title(ref y, w, _picked.ElementName, true)) { GoTo(Page.List); _picked = null; return y; }
-            // Its tick again here: an element that is off shows nothing to tune.
-            bool on = _picked.ElementOn;
-            if (EditRows.Tick(ref y, w, on, ShowText) != on)
-            {
-                _picked.SetElementOn(!on);
-                if (_log != null) _log.LogInfo("Edit HUD: " + _picked.ElementName.text + " " + (!on ? "on" : "off") + ".");
-            }
-            if (!_picked.ElementOn) return y;
+            // No Show tick here (mock T-0712-edithud, T-0837): the list row's tick switches it; an
+            // element that is off keeps its rows, so it can be tuned before it is shown.
             try { return _picked.DrawElementPage(y, w); }
             catch (Exception ex)
             {
@@ -370,15 +362,12 @@ namespace ForestOverlay.Core
             if (pick == 0 && corner != 1) settings.CornerRequest = 1;
             if (pick == 1 && corner != 2) settings.CornerRequest = 2;
             int size = settings.TextSize;
-            if (size != _textSizeFor)
+            int lit = HudLines.SizeChoice(size);
+            int sizePick = EditRows.ChoiceClick(ref y, w, TextSizeText, SizeChoices, lit);
+            // S / M / L, as the mock (T-0846); a click on the lit word sets it too when the saved size is another
+            if (sizePick >= 0 && HudLines.ChoiceSizes[sizePick] != size)
             {
-                _textSizeFor = size;
-                _textSizeShown.text = size <= 0 ? DefaultSizeText.text : size.ToString();
-            }
-            int step = EditRows.Stepper(ref y, w, TextSizeText, _textSizeShown, size > 0, size < HudLines.TextSizes[HudLines.TextSizes.Length - 1]);
-            if (step != 0)
-            {
-                settings.TextSize = HudLines.StepTextSize(size, step);
+                settings.TextSize = HudLines.ChoiceSizes[sizePick];
                 if (_log != null) _log.LogInfo("Edit HUD: text size " + (settings.TextSize <= 0 ? "auto" : settings.TextSize + " px") + ".");
             }
             return y;
@@ -393,10 +382,7 @@ namespace ForestOverlay.Core
             if (item && settings.ItemName(i - HudLines.ItemFirst).Length == 0) { GoTo(Page.Values); return y; }   // removed
             if (EditRows.Title(ref y, w, item ? ItemContent(settings, i - HudLines.ItemFirst) : NameOf(i), true)) { GoTo(Page.Values); return y; }
 
-            bool shown = settings.Shows(i);
-            bool now = EditRows.Tick(ref y, w, shown, ShowText);
-            if (now != shown) settings.SetShows(i, now);
-
+            // no Show tick: the Values list's row tick switches it (mock T-0712-edithud value, T-0837)
             if (l.ConfigKey != null)
             {
                 int place = IsFree(i) ? 1 : IsDocked(i) ? 2 : 0;
@@ -430,7 +416,7 @@ namespace ForestOverlay.Core
             }
 
             // Ticked but blank right now: why (T-0322).
-            if (host != null && shown)
+            if (host != null && settings.Shows(i))
             {
                 GUIContent idle = host.HudLineIdle(l.Module, l.Label);
                 if (idle != null) y += UiText.Draw(0f, y + 4f, w, idle, UiKit.HintStyle) + 6f;
@@ -480,7 +466,6 @@ namespace ForestOverlay.Core
             }
         }
 
-        private static readonly GUIContent ShowText = new GUIContent("Show");
         private readonly Dictionary<int, GUIContent> _lineNames = new Dictionary<int, GUIContent>();
 
         private GUIContent NameOf(int line)

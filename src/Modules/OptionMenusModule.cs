@@ -52,7 +52,13 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _probe = new GUIContent();
         private static readonly GUIContent TitleWord = new GUIContent(Watermark.Word);
         private static readonly GUIContent TitleVersion = new GUIContent("V" + OverlayPlugin.PluginVersion);
-        private float _titleW = -1f, _titleK = -1f;
+        private static readonly GUIContent TitlePractice = new GUIContent(Watermark.Practice);
+        private float _titleW = -1f, _titleVerW, _titleK = -1f;
+
+        /// The game's option menu is up in the overlay's form, so this module draws the tool's
+        /// title where the overlay menu has it and the HUD's own title line stands down for the
+        /// frame (T-0801: two titles, one a line lower). Read by Plugin before the HUD draws.
+        public static bool OwnsTitle { get { return OptionRows.MenuOwnsTitle(OptionMenus.MenuOpen, OptionMenus.OverlayWindow); } }
         private static readonly Color ListBack = new Color(0.031f, 0.031f, 0.031f, 1f);
 
         public override void Initialise(ModuleContext ctx)
@@ -144,10 +150,14 @@ namespace ForestOverlay.Modules
             {
                 _titleK = WinPx.K;
                 _titleW = MenuRows.Width(TitleWord, 15, false);
+                _titleVerW = MenuRows.Width(TitleVersion, 13, false);
             }
             float x = MenuFrame.Margin, y = MenuFrame.TitleTop;
             MenuRows.Text(new Rect(x, y, _titleW + 4f, 18f), TitleWord, 15, TextAnchor.MiddleLeft, MenuRows.White, false);
-            MenuRows.Text(new Rect(x + _titleW + 12f, y + 1f, 200f, 18f), TitleVersion, 13, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+            MenuRows.Text(new Rect(x + _titleW + 12f, y + 1f, _titleVerW + 4f, 18f), TitleVersion, 13, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+            // the HUD's title line stands down here, so the practice file's marker is drawn with this one (rule 12)
+            if (PracticePack.Loaded)
+                MenuRows.Text(new Rect(x + _titleW + 12f + _titleVerW + 12f, y, 120f, 18f), TitlePractice, 15, TextAnchor.MiddleLeft, MenuRows.Yellow, false);
         }
 
         // --- the rows: no box, the value at the right ---

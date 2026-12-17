@@ -204,8 +204,10 @@ namespace ForestOverlay.Modules
         {
             Segment ask = s;
             int n = _attempts.CountFiles(s.Id);
-            Ask("Delete this spot?", "Takes '" + s.Name + "' off your list here. Its " + n + (n == 1 ? " saved attempt stays" : " saved attempts stay") +
-                                     " on disk" + (_community != null && _community.WebSpotById(s.Id) != null ? ", and so does a copy on the website." : "."), "Delete",
+            bool web = _community != null && _community.WebSpotById(s.Id) != null;
+            // its attempts go too (author, 2026-12-17, T-0840), unless another spot here has the same id
+            string data = SharesData(s) || n <= 0 ? "" : " with its " + n + (n == 1 ? " attempt" : " attempts") + " and golds";
+            Ask("Delete this spot?", "Deletes '" + s.Name + "'" + data + " from this computer." + (web ? " A copy on the website stays." : ""), "Delete",
                 delegate { if (ReferenceEquals(_selected, ask)) { Delete(); _edFor = null; } });
         }
 

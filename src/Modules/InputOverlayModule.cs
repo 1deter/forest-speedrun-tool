@@ -42,6 +42,7 @@ namespace ForestOverlay.Modules
         private const float DragStartPx = 4f;    // a press that moves less is a click (picks the key)
         private const int LabelBase = 15, NameBase = 9;
         private const float MinOpacity = 0.1f;
+        private const float DefaultOpacity = 0.8f;   // the mock's 80 (T-0835); a saved value stays
         private const float WriteAfter = 0.5f;
 
         private sealed class Cell
@@ -95,10 +96,8 @@ namespace ForestOverlay.Modules
 
         // Edit HUD state.
         private bool _capturing;
-        private string _picked = "";    // the key picked on screen ("" none)
         private readonly GUIContent _status = new GUIContent("");
         private bool _press, _dragging;
-        private int _pressCell = -1;
         private Vector2 _pressPos, _dragOffset;
         private float _dragX, _dragY;
         private int _resizing;          // EditRows.FrameEdges: 1 right, 4 left, 2 bottom, 8 top
@@ -118,7 +117,7 @@ namespace ForestOverlay.Modules
             _mouseCfg = ctx.Config.Bind("Inputs", "MouseButtons", true, "Show the mouse buttons (M1, M3, M2) beside the keys.");
             _namesCfg = ctx.Config.Bind("Inputs", "ActionNames", false, "Write the game's action in small text inside each key (Forward, Jump...).");
             _pitchCfg = ctx.Config.Bind("Inputs", "KeySize", KeyBlock.Pitch, "The pitch of the keys in pixels (48 = 100 %). Size the block by its frame in Edit HUD.");
-            _opacityCfg = ctx.Config.Bind("Inputs", "Opacity", 1f, "How solid the keys are, 0.1 to 1.");
+            _opacityCfg = ctx.Config.Bind("Inputs", "Opacity", DefaultOpacity, "How solid the keys are, 0.1 to 1.");
             _colourCfg = ctx.Config.Bind("Inputs", "PressedColour", 0, "The colour of a held key: 0 White, 1 Yellow, 2 Green, 3 Red, 4 Blue.");
             _xCfg = ctx.Config.Bind("Inputs", "X", -1f, "The block's left edge in pixels (-1 = bottom centre).");
             _yCfg = ctx.Config.Bind("Inputs", "Y", -1f, "The block's top edge in pixels (-1 = bottom centre).");
@@ -203,7 +202,6 @@ namespace ForestOverlay.Modules
                 _cells.Add(c);
             }
             _fitDirty = true;
-            if (_picked.Length > 0 && !_keys.Contains(_picked)) _picked = "";
         }
 
         /// The game's action a key stands for by default, in capitals ("" none or not read).
@@ -222,12 +220,21 @@ namespace ForestOverlay.Modules
             if (_on == null) return;
             MigrateIfUnset();
             WritePending();
-            if (!_on.Value && !ReplayAsks) { _capturing = false; return; }
+            if (!_on.Value && !ReplayAsks)
+            {
+                // off, but its Edit HUD page may be open: its KEYS rows need the list and ADD KEY's press (T-0837)
+                if (InputKeyList.PageNeedsKeys(false, false, Host.Hud.Widgets != null && Host.Hud.Widgets.IsPicked(this)))
+                {
+                    EnsureBuilt();
+                    if (_capturing) { Host.Hotkeys.HoldCapture(); CaptureKey(); }
+                }
+                else _capturing = false;
+                return;
+            }
             bool editing = Editing;
             if (!editing)
             {
                 _capturing = false;
-                _picked = "";
                 if (_status.text.Length > 0) _status.text = "";   // a closed Edit HUD forgets its message
             }
             if (_capturing) Host.Hotkeys.HoldCapture();
@@ -377,22 +384,18 @@ namespace ForestOverlay.Modules
         private void AddKey(string key)
         {
             int r = InputKeyList.Add(_keys, key);
-            if (r == 1) { SetStatus(KeyboardGrid.LabelFor(key) + " is already in the block."); _picked = key; return; }
+            if (r == 1) { SetStatus(KeyboardGrid.LabelFor(key) + " is already in the block."); return; }
             if (r == 2) { SetStatus(key + " has no place on the keyboard, so it is not added."); return; }
             if (r == 3) { SetStatus("No room for another key."); return; }
             CommitKeys();
             EnsureBuilt();
-            _picked = key;
             SetStatus("");
             Ctx.Log.LogInfo("Inputs: key " + key + " added.");
         }
 
-        private void RemovePicked()
+        private void RemoveKey(string key)
         {
-            if (_picked.Length == 0) return;
-            string key = _picked;
-            if (!InputKeyList.Remove(_keys, key)) { _picked = ""; return; }
-            _picked = "";
+            if (!InputKeyList.Remove(_keys, key)) return;
             CommitKeys();
             EnsureBuilt();
             SetStatus("");
@@ -406,7 +409,6 @@ namespace ForestOverlay.Modules
             CommitKeys();
             _mouseCfg.Value = true;
             EnsureBuilt();
-            _picked = "";
             SetStatus("");
             Ctx.Log.LogInfo("Inputs: default keys " + _keysCfg.Value + " with the mouse.");
         }
@@ -542,6 +544,7 @@ namespace ForestOverlay.Modules
                 UiScale ui = Host.Hud.Settings.Scale();
                 float pitch = _resizing != 0 ? _resizePitch : Pitch;
                 float scale = pitch / KeyBlock.Pitch, gap = KeyBlock.Gap * scale;
+                _crossLift = Mathf.Min(gap, CrossLiftMax);
                 _blockRect = BlockRect(ui, pitch);
                 for (int i = 0; i < _cells.Count; i++)
                 {
@@ -563,20 +566,22 @@ namespace ForestOverlay.Modules
                 int colour = Mathf.Clamp(_colourCfg.Value, 0, Colours.Length - 1);
                 bool onlyDown = _onlyPressed.Value && !editing;
                 GUI.color = new Color(before.r, before.g, before.b, before.a * opacity);
+                bool crossesShown = picked && !_dragging && _resizing == 0;
                 for (int i = 0; i < _cells.Count; i++)
                 {
                     Cell c = _cells[i];
                     if (onlyDown && !c.Down) continue;   // vanish: nothing on screen while not pressed
                     if (_replayCells && !editing && c.Unused) continue;   // a replay: only what the run pressed
-                    DrawKey(c, scale, colour);
+                    DrawKey(c, scale, colour, crossesShown);
                 }
                 GUI.color = before;
                 if (picked || _dragging || _resizing != 0) EditRows.DashedFrame(_blockRect);
+                if (crossesShown) DrawCrosses(e.mousePosition);   // over the frame: the edge tiles' marks reach past it
             }
             finally { GUI.matrix = outer; }
         }
 
-        private void DrawKey(Cell c, float scale, int colour)
+        private void DrawKey(Cell c, float scale, int colour, bool crosses)
         {
             Rect r = c.Rect;
             float bw = Mathf.Max(1f, Mathf.Round(1.5f * scale * Fx())) / Fx();
@@ -590,23 +595,62 @@ namespace ForestOverlay.Modules
                 Flat(new Rect(r.x + bw, r.y + bw, Mathf.Max(0f, r.width - 2f * bw), Mathf.Max(0f, r.height - 2f * bw)), IdleFill);
             }
             GUIStyle txt = c.Down ? _txtLit : _txt, nameTxt = c.Down ? _nameLit : _nameTxt;
-            txt.fontSize = c.FitSize;
-            if (c.Action != null)
+            // with the remove marks showing, the words sit below the mark's part on the tile (T-0847)
+            float top = crosses && !c.Spot.Mouse ? Mathf.Max(0f, CrossOf(c).yMax - r.y) : 0f;
+            bool names = c.Action != null;
+            float ly, lh, ny, nh;
+            KeyBlock.LabelBands(r.y, r.height, top, names, out ly, out lh, out ny, out nh);
+            txt.fontSize = top > 0f ? Mathf.Max(6, Mathf.Min(c.FitSize, Mathf.FloorToInt(lh * 0.8f))) : c.FitSize;
+            CrispText.LabelPlain(new Rect(r.x, ly, r.width, lh), c.Label, txt);
+            if (names)
             {
-                nameTxt.fontSize = c.NameFitSize;
-                CrispText.LabelPlain(new Rect(r.x, r.y, r.width, r.height * 0.62f), c.Label, txt);
-                CrispText.LabelPlain(new Rect(r.x, r.y + r.height * 0.55f, r.width, r.height * 0.4f), c.Action, nameTxt);
+                nameTxt.fontSize = top > 0f ? Mathf.Max(6, Mathf.Min(c.NameFitSize, Mathf.FloorToInt(nh * 0.85f))) : c.NameFitSize;
+                CrispText.LabelPlain(new Rect(r.x, ny, r.width, nh), c.Action, nameTxt);
             }
-            else CrispText.LabelPlain(r, c.Label, txt);
-            if (c.Spot.Key == _picked && !c.Spot.Mouse)
+        }
+
+        // --- the remove mark: an x on each key tile while the Inputs page is open (T-0841) ----------
+        // the x's size rule (forest-ux I-0253): a third of the short side, 10 px at least;
+        // the lift stays inside ExpandedBlock's 6 px
+        private const float CrossMin = 10f, CrossLiftMax = 5f;
+        private float _crossLift;   // the gap between tiles at this size, at most CrossLiftMax
+        private static readonly GUIContent CrossText = new GUIContent("\u00d7");
+        private static readonly Color CrossChip = new Color(0f, 0f, 0f, 0.75f);
+        private GUIStyle _crossStyle;
+
+        private Rect CrossOf(Cell c)
+        {
+            float cx, cy, side;
+            KeyBlock.CrossRect(c.Rect.x, c.Rect.y, c.Rect.width, c.Rect.height, CrossMin, _crossLift, out cx, out cy, out side);
+            return new Rect(cx, cy, side, side);
+        }
+
+        private void DrawCrosses(Vector2 mouse)
+        {
+            if (_crossStyle == null)
             {
-                float t = Mathf.Max(2f, 2f * scale), o = 2f * scale;
-                Rect f = new Rect(r.x - o - t, r.y - o - t, r.width + 2f * (o + t), r.height + 2f * (o + t));
-                Flat(new Rect(f.x, f.y, f.width, t), UiKit.Accent);
-                Flat(new Rect(f.x, f.yMax - t, f.width, t), UiKit.Accent);
-                Flat(new Rect(f.x, f.y, t, f.height), UiKit.Accent);
-                Flat(new Rect(f.xMax - t, f.y, t, f.height), UiKit.Accent);
+                _crossStyle = UiKit.Style(_txt);
+                _crossStyle.fontStyle = FontStyle.Bold;
+                _crossStyle.alignment = TextAnchor.MiddleCenter;
             }
+            for (int i = 0; i < _cells.Count; i++)
+            {
+                Cell c = _cells[i];
+                if (c.Spot.Mouse) continue;   // the Mouse buttons tick switches those
+                Rect x = CrossOf(c);
+                Flat(x, CrossChip);
+                _crossStyle.fontSize = Mathf.Max(8, Mathf.RoundToInt(x.height * 0.9f));
+                _crossStyle.normal.textColor = x.Contains(mouse) ? Color.white : MenuRows.Grey;
+                CrispText.LabelPlain(x, CrossText, _crossStyle);
+            }
+        }
+
+        /// The key whose x is under `m`, or null.
+        private string CrossHit(Vector2 m)
+        {
+            for (int i = _cells.Count - 1; i >= 0; i--)
+                if (!_cells[i].Spot.Mouse && CrossOf(_cells[i]).Contains(m)) return _cells[i].Spot.Key;
+            return null;
         }
 
         // --- the mouse in Edit HUD: drag the block, size it from its frame, click a key ---------------
@@ -616,13 +660,6 @@ namespace ForestOverlay.Modules
             if (_dragging) EndDrag();
             if (_resizing != 0) EndResize();
             _press = false;
-        }
-
-        private int HitCell(Vector2 m)
-        {
-            for (int i = _cells.Count - 1; i >= 0; i--)
-                if (_cells[i].Rect.Contains(m)) return i;
-            return -1;
         }
 
         private void EditEvents(UiScale ui, bool picked)
@@ -638,6 +675,10 @@ namespace ForestOverlay.Modules
                     if (e.button != 0 || overWindow || _dragging || _resizing != 0 || _press) return;
                     if (picked)
                     {
+                        // a key's x removes it at once; ADD KEY / DEFAULT KEYS bring it back (T-0841). It sits
+                        // on the tile's corner, over the frame for an edge tile, so it goes before the grab (T-0847)
+                        string hit = CrossHit(m);
+                        if (hit != null) { RemoveKey(hit); e.Use(); return; }
                         int edges = EditRows.FrameEdges(_blockRect, m, EdgeGrab);
                         if (edges != 0)
                         {
@@ -654,7 +695,6 @@ namespace ForestOverlay.Modules
                     if (!_blockRect.Contains(m)) return;
                     _press = true;
                     _pressPos = m;
-                    _pressCell = HitCell(m);
                     _dragOffset = m - new Vector2(_blockRect.x, _blockRect.y);
                     e.Use();
                     break;
@@ -683,19 +723,10 @@ namespace ForestOverlay.Modules
                     if (_resizing != 0) { EndResize(); e.Use(); return; }
                     if (!_press) return;
                     if (_dragging) EndDrag();
-                    else if (picked) PickKey(_pressCell);
                     _press = false;
                     e.Use();
                     break;
             }
-        }
-
-        private void PickKey(int cell)
-        {
-            string key = cell >= 0 && !_cells[cell].Spot.Mouse ? _cells[cell].Spot.Key : "";
-            if (key == _picked) return;
-            _picked = key;
-            SetStatus("");
         }
 
         // Written once, on release (a config write saves the whole file).
@@ -749,13 +780,9 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent DefaultTip = new GUIContent("The keys the game's own bindings use for moving, jumping, sprinting and crouching, and the mouse.");
         private static readonly GUIContent WaitingText = new GUIContent("Press the key to add");
         private static readonly GUIContent CancelText = new GUIContent("ESC CANCELS");
-        private static readonly GUIContent RemoveText = new GUIContent("REMOVE");
         private static readonly GUIContent NoKeysText = new GUIContent("No keys yet: ADD KEY, or DEFAULT KEYS for the moving keys.");
-        private static readonly GUIContent PickHint = new GUIContent("Click a key on screen to pick it.");
         private readonly GUIContent _sizeShown = new GUIContent(""), _opacityShown = new GUIContent(""), _colourName = new GUIContent("");
-        private readonly GUIContent _pickedName = new GUIContent(""), _pickedAction = new GUIContent("");
         private int _sizeShownFor = -1, _opacityShownFor = -1;
-        private string _pickedFor = "";
 
         public int ElementOrder { get { return 3; } }
         public GUIContent ElementName { get { return ElementTitle; } }
@@ -772,8 +799,6 @@ namespace ForestOverlay.Modules
 
         public float DrawElementPage(float y, float w)
         {
-            if (!_on.Value) return y + 8f;
-
             // Size: 50 % to 200 % of the keys' pitch.
             float pitch = Pitch;
             int pct = Mathf.RoundToInt(pitch / KeyBlock.Pitch * 100f);
@@ -820,38 +845,20 @@ namespace ForestOverlay.Modules
             }
             else
             {
-                float bw = (w - 6f) * 0.5f;
-                Rect addR = new Rect(0f, y, bw, EditRows.RowH - 2f), defR = new Rect(bw + 6f, y, bw, EditRows.RowH - 2f);
-                if (WinPx.Button(addR, AddText))
+                // the mock's two bare capitals at the row's right (T-0835): DEFAULT KEYS last
+                float dw = EditRows.WordWidth(DefaultText), aw = EditRows.WordWidth(AddText);
+                Rect defR = new Rect(w - dw, y, dw, EditRows.RowH - 4f), addR = new Rect(w - dw - 18f - aw, y, aw, EditRows.RowH - 4f);
+                if (EditRows.Word(addR.xMax, y, AddText, true))
                 {
                     _capturing = true;
                     Host.Hotkeys.HoldCapture();
                     SetStatus("");
                 }
-                if (WinPx.Button(defR, DefaultText)) DefaultKeys();
+                if (EditRows.Word(defR.xMax, y, DefaultText, true)) DefaultKeys();
                 UiKit.Hint(addR, AddTip);
                 UiKit.Hint(defR, DefaultTip);
-                y += EditRows.RowH + 2f;
-            }
-            if (_picked.Length > 0)
-            {
-                if (_pickedFor != _picked)
-                {
-                    _pickedFor = _picked;
-                    _pickedName.text = KeyboardGrid.LabelFor(_picked);
-                    _pickedAction.text = ActionWord(_picked);
-                }
-                float rw = Mathf.Max(70f, WinPx.CalcSize(GUI.skin.button, RemoveText).x + 12f);
-                WinPx.Label(new Rect(0f, y, w - rw - 6f, EditRows.RowH - 4f), _pickedName, EditRows.Label);
-                if (_pickedAction.text.Length > 0)
-                {
-                    float nw = WinPx.CalcSize(EditRows.Label, _pickedName).x + 12f;
-                    WinPx.Label(new Rect(nw, y, Mathf.Max(0f, w - rw - nw - 6f), EditRows.RowH - 4f), _pickedAction, UiKit.HintStyle);
-                }
-                if (WinPx.Button(new Rect(w - rw, y, rw, EditRows.RowH - 4f), RemoveText)) RemovePicked();
                 y += EditRows.RowH;
             }
-            else if (_cells.Count > 0) { y += UiText.Draw(0f, y, w, PickHint, UiKit.HintStyle) + 2f; }
             if (_keys.Count == 0) y += UiText.Draw(0f, y, w, NoKeysText, UiKit.HintStyle) + 2f;
             if (_status.text.Length > 0) y += UiText.Draw(0f, y, w, _status, UiKit.HintStyle) + 4f;
             return y + 8f;

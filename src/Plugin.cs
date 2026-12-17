@@ -33,7 +33,7 @@ namespace ForestOverlay
     {
         public const string PluginGuid = "com.deter.forestoverlay";
         public const string PluginName = "ForestOverlay";
-        public const string PluginVersion = "0.24.473";
+        public const string PluginVersion = "0.24.474";
 
         private const KeyCode ToggleHudKeyDefault = KeyCode.F5;
 
@@ -519,6 +519,8 @@ namespace ForestOverlay
         {
             Event e = Event.current;
             if (e == null || e.type != EventType.Repaint || _hudTitleStyle == null) return;
+            // the game's option menu draws the title where the overlay menu has it (T-0801); the line's room stays
+            if (OptionMenusModule.OwnsTitle) return;
             // The line's corner in screen pixels, on a whole pixel.
             Matrix4x4 m = GUI.matrix;
             Vector3 at = m.MultiplyPoint3x4(new Vector3(x, y, 0f));

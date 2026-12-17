@@ -689,7 +689,7 @@ namespace ForestOverlay.Modules
         private int _ageMin = -1;
         private string _ageS = "";
 
-        private int Decimals { get { return _timer != null ? _timer.DeltaDecimals.Value : 2; } }
+        private int Decimals { get { return _timer != null ? _timer.DeltaPlaces : 2; } }
 
         private void SyncRows(BoardState b)
         {

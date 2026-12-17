@@ -12,6 +12,20 @@ namespace ForestOverlay.Tests
     public class TimerLayoutTests
     {
         [Fact]
+        public void SampleNumbersFollowTheDecimalsChoice()
+        {
+            // T-0836: the Edit HUD finish-screen sample is written with 3 decimals
+            Assert.Equal("10:52.31", TimerLayout.SampleDecimals("10:52.310", 2));
+            Assert.Equal("10:52.3", TimerLayout.SampleDecimals("10:52.310", 1));
+            Assert.Equal("10:52", TimerLayout.SampleDecimals("10:52.310", 0));
+            Assert.Equal("10:52.310", TimerLayout.SampleDecimals("10:52.310", 3));
+            Assert.Equal("-1.2", TimerLayout.SampleDecimals("-1.200", 1));
+            Assert.Equal("1 SAVED", TimerLayout.SampleDecimals("1.200 SAVED", 0));
+            Assert.Equal("4 (2 FINISHED)", TimerLayout.SampleDecimals("4 (2 FINISHED)", 2));   // no decimals: as written
+            Assert.Equal("38%", TimerLayout.SampleDecimals("38%", 1));
+        }
+
+        [Fact]
         public void AttemptsCountStartedRunsWithTheFinishedInBrackets()
         {
             Assert.Equal("0", TimerLayout.AttemptsText(0, 0));
@@ -103,13 +117,25 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void ThePossibleTimeSaveColumnIsNoLongerOffered()
+        public void OnlyTheMocksColumnsAreOffered()
         {
-            // T-0782: the column goes (the line of the same name stays); every other column stays
+            // T-0782: the possible time save column goes (the line of the same name stays);
+            // T-0849: the mock's Delta, Split time and Segment time only, the rest kept for after 1.0
             Assert.False(TimerLayout.ColumnOffered(TimerLayout.TimeSaveColumn));
             Assert.Equal(5, TimerLayout.TimeSaveColumn);
             for (int c = 0; c < TimerLayout.ColumnDefaults.Length; c++)
-                if (c != TimerLayout.TimeSaveColumn) Assert.True(TimerLayout.ColumnOffered(c));
+                Assert.Equal(c <= 2, TimerLayout.ColumnOffered(c));
+        }
+
+        [Fact]
+        public void WhatTheMockHasNoRowForIsCutButKept()
+        {
+            // T-0849 (author, 2026-12-17: match the mock, review the rest after 1.0)
+            Assert.False(TimerLayout.ClockOnItsOwnOffered);
+            Assert.False(TimerLayout.ClockColouredOffered);
+            Assert.False(TimerLayout.DeltaDecimalsOffered);
+            Assert.False(TimerLayout.ResultLineOffered(TimerLayout.ResultGoldsLine));
+            for (int i = 0; i < 4; i++) Assert.True(TimerLayout.ResultLineOffered(i));
         }
 
         [Fact]

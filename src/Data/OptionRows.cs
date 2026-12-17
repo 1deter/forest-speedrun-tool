@@ -10,6 +10,11 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class OptionRows
     {
+        /// Whether the game's option menu, drawn in the overlay's form, carries the tool's title
+        /// (and the HUD's title line stands down): the menu is up and the overlay's own window is
+        /// not over it (that window has its title). T-0801.
+        public static bool MenuOwnsTitle(bool menuOpen, bool overlayWindow) { return menuOpen && !overlayWindow; }
+
         /// A setting with two choices flips on one click; more open a list.
         public static bool IsFlip(int count) { return count == 2; }
 
