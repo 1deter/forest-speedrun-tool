@@ -37,6 +37,12 @@ namespace ForestOverlay.Game
     // "keep the last", still inside the load, after the deserialization's
     // garbage. A load with no such wait flushes at its end (logged).
     //
+    // NOT SEEN: a GC.Collect in LevelSerializer.Resume / LoadSavedLevel
+    // before LoadSavedLevel sets the operation is neither held nor counted
+    // (IL order not confirmed here); the A/B's line shows only what ran
+    // after the latch. A flush 'at the load's end' lands in play's first
+    // frame: the A/B quotes each load's flush note.
+    //
     // MEASURE: with Skip false (bridge) nothing is held back and the load's
     // line still lists every forced clean-up by caller and its time - the
     // A/B's 'before' on the same build. One line per load: `Load
