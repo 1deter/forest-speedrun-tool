@@ -29,15 +29,23 @@ namespace ForestOverlay.Data
             return true;
         }
 
-        /// ENTER in the find line makes a spot here: a typed name no spot has and nothing listed
-        /// matches (`matches` = the spots the letters leave), so ENTER never makes a duplicate or
-        /// one when the list already shows what was meant.
         /// The bottom line shows ENTER NEW SPOT HERE: the find line is typing, or lost this very press
         /// to the footer's click (the tab draws before the footer), and ENTER would make a spot.
         public static bool FooterMakesSpot(bool finding, bool pressLatched, bool enterCreates)
         {
             return (finding || pressLatched) && enterCreates;
         }
+
+        /// The latch after one event: it lasts from the press that ended the find through the
+        /// release that clicks the footer (a Used MouseDown on the button must not clear it).
+        public static bool LatchAfter(bool latched, bool mouseUp)
+        {
+            return latched && !mouseUp;
+        }
+
+        /// ENTER in the find line makes a spot here: a typed name no spot has and nothing listed
+        /// matches (`matches` = the spots the letters leave), so ENTER never makes a duplicate or
+        /// one when the list already shows what was meant.
 
         public static bool EnterCreates(string query, int matches, IList<string> names)
         {

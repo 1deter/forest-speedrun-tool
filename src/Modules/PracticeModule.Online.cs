@@ -419,11 +419,12 @@ namespace ForestOverlay.Modules
             if (Ctx.Player.Found && FindMakesSpot() && SpotFind.FooterMakesSpot(_finding, _findLatched, _findMakes))
             {
                 bool made = FooterAction(ref right, cy, EnterCap, null, WordNewSpot, true);
-                if (Event.current.type == EventType.MouseUp || Event.current.type == EventType.Used) _findLatched = false;
+                // the button's own MouseDown is Used, so the latch holds until the release (rawType) that clicks it
+                _findLatched = SpotFind.LatchAfter(_findLatched, Event.current.rawType == EventType.MouseUp);
                 if (made) CreateFromFind(_filter);
                 return;
             }
-            if (Event.current.type == EventType.MouseUp) _findLatched = false;
+            _findLatched = SpotFind.LatchAfter(_findLatched, Event.current.rawType == EventType.MouseUp);
             Segment s = _selected;
             if (s == null)
             {
@@ -456,7 +457,7 @@ namespace ForestOverlay.Modules
             if (cw > 0f) _keysPage.DrawKeyCap(x + cw, cy, "practice.saveSpot", tint);
             MenuRows.Text(new Rect(x + cw + gap, cy - 13f, ww, 26f), WordNewSpot, Size, TextAnchor.MiddleLeft, tint, false);
         }
-        private static readonly Color TitleCap = new Color(1f, 1f, 1f, 0.28f);
+        private static readonly Color TitleCap = new Color(1f, 1f, 1f, 0.35f);
 
         /// One key cap and word, laid out from `right` leftwards; true on a click. `cap` is a literal key,
         /// `keyId` a bound one (the cap then follows the runner's binding).

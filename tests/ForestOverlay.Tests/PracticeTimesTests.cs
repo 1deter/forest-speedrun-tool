@@ -59,6 +59,19 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheLatchHoldsFromThePressThroughTheButtonsRelease()
+        {
+            // MouseDown off the find line: the tab latches, the footer's button uses the press
+            bool latched = SpotFind.FooterMakesSpot(true, false, true);
+            latched = SpotFind.LatchAfter(latched, false);               // the Used MouseDown
+            Assert.True(SpotFind.FooterMakesSpot(false, latched, true)); // drags / repaints: button still there
+            latched = SpotFind.LatchAfter(latched, false);
+            Assert.True(SpotFind.FooterMakesSpot(false, latched, true)); // MouseUp: the button draws and clicks
+            latched = SpotFind.LatchAfter(latched, true);
+            Assert.False(SpotFind.FooterMakesSpot(false, latched, true)); // after it, the F6 line again
+        }
+
+        [Fact]
         public void EnterMakesASpotOnlyWhenNothingMatches()
         {
             string[] names = { "Cave 5", "Plane" };
