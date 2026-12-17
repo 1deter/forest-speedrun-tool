@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-294 prefixes from 1343 log calls.
+294 prefixes from 1345 log calls.
 
 ## `ActionRecorder`
 
@@ -916,9 +916,11 @@ Written by HudWidgets.Profiles.cs; info.
 Meaning: The HUD profiles (T-0019, files in config/ForestOverlay/hud): which one loaded at start, Default made from the old settings on the first launch, a switch / new / duplicate / rename / delete in the Edit HUD picker, or a profile file that could not be read or written.
 Written by HudWidgets.Profiles.cs, ModuleHost.cs; info / warning / error.
 
+- warning `HUD profile '<..>': <..> not moved (<ex.Message>)`
 - warning `HUD profile '<name>' not read (<ex.Message>) - the default look.`
 - warning `HUD profile '<name>' not saved: <ex.Message>`
 - warning `HUD profile: '<name>' not found in <_dir> - using <..>.`
+- info `HUD profile: <..> - <..> moved to its new default.`
 - info `HUD profile: <from> duplicated as <name>.`
 - info `HUD profile: <from> renamed to <to>.`
 - info `HUD profile: <name> (<_names.Count> in <_dir>).`
