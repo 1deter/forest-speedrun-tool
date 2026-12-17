@@ -66,6 +66,19 @@ namespace ForestOverlay.Data
         public static bool Narrow(float contentWidth) { return contentWidth < NarrowBelow; }
     }
 
+    /// The hairline above a menu row (T-0900; mocks T-0712-deaths / -views, ui-pass 5.3: "no rule
+    /// above the first row"): a rule over every row but a frame's first and the one right under a band.
+    public static class RowRule
+    {
+        /// True when the row at (`x`, `y`) draws no rule: `y` is the frame's top (`pageTop`, NaN when
+        /// none draws), or the row sits right under the band that ended at (`bandEndX`, `bandEndY`).
+        public static bool None(float y, float x, float pageTop, float bandEndX, float bandEndY)
+        {
+            if (Math.Abs(y - pageTop) < 0.5f) return true;
+            return Math.Abs(y - bandEndY) < 0.5f && Math.Abs(x - bandEndX) < 0.5f;
+        }
+    }
+
     /// A slider row's track: at its place before the number, but never under the row's label -
     /// a long label pushes the track's left edge right and the track gets shorter (T-0880: Views'
     /// "Skip bigger than (m)" ran into its track).

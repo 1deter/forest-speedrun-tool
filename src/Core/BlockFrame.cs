@@ -202,6 +202,7 @@ namespace ForestOverlay.Core
             if (_depth == 0) { _stackFrame = Time.frameCount; _stackEvent = t; }
             if (_depth >= MaxDepth) return;
             _add = add;
+            MenuRows.PageTop(-add);   // the frame's first row draws no rule (T-0900)
             _bands = 0;
             _open = -1;
             S.BeginRecord();
@@ -212,7 +213,7 @@ namespace ForestOverlay.Core
 
         private void Pop()
         {
-            if (_depth > 0 && ReferenceEquals(_stack[_depth - 1], this)) { _depth--; _stack[_depth] = null; }
+            if (_depth > 0 && ReferenceEquals(_stack[_depth - 1], this)) { _depth--; _stack[_depth] = null; MenuRows.PageTop(float.NaN); }
         }
 
         /// A control drawn at `r` (the frame's units): WinPx and CrispText call it. True when

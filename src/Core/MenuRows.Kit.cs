@@ -72,6 +72,11 @@ namespace ForestOverlay.Core
 
         // the last band's bottom: the row right under it draws no rule
         private static float _bandEndX = float.NaN, _bandEndY = float.NaN;
+        // the top of the frame being drawn (BlockFrame): its first row draws no rule either (T-0900)
+        private static float _pageTop = float.NaN;
+
+        /// A frame starts drawing with its first row at `y` (NaN: none is drawing).
+        public static void PageTop(float y) { _pageTop = y; }
 
         // --- the band -----------------------------------------------------------------
 
@@ -120,7 +125,7 @@ namespace ForestOverlay.Core
         /// A row's top rule, one pixel; none right under a band.
         public static void RowLine(float x, float y, float w)
         {
-            if (Mathf.Abs(y - _bandEndY) < 0.5f && Mathf.Abs(x - _bandEndX) < 0.5f) return;
+            if (RowRule.None(y, x, _pageTop, _bandEndX, _bandEndY)) return;
             Fill(new Rect(x, y, w, Px), Line);
         }
 
