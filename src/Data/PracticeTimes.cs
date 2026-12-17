@@ -325,6 +325,10 @@ namespace ForestOverlay.Data
         /// slider and its action row, the key help (the keys are on the replay bar and Settings > KEYS). The one
         /// Comparison run WATCH row stays: the replay's only start for the comparison run.
         public static readonly bool ShowWatchDetails = false;
+        /// RUN LINES' checkpoint label: the mock has TIME, DELTA and SPEED ticks on one line. Off: SEGMENT, the other
+        /// stats (health, stamina ... armor), the Items fold and the layout rows (one line per group, joins) - the
+        /// chosen values still apply (T-0901; the held task is "Review after 1.0: the checkpoint label's extras").
+        public static readonly bool ShowLabelExtras = false;
     }
 
     /// What the Practice pane leaves out because the T-0712 mock has no row for it (author, 2026-12-17:

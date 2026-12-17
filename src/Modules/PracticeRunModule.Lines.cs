@@ -57,7 +57,7 @@ namespace ForestOverlay.Modules
         private float _lineOpacityNow = -1f, _lineAheadNow = -1f, _replayOpacityNow = -1f, _lineWidthNow = -1f;   // < 0 = the config's value
         private float _lineWriteAt;
 
-        private static readonly GUIContent TextGhost = new GUIContent("Ghost during a run");
+        private static readonly GUIContent TextGhost = new GUIContent("Ghost");
         private static readonly GUIContent TipGhost = new GUIContent(
             "Where the comparison run was at this run's time, in pink. The replay camera always shows it.");
         private static readonly GUIContent TipReplayOpacity = new GUIContent(
@@ -208,9 +208,9 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Run lines: comparison colour set to " + (on ? "by speed" : "one colour") + ".");
         }
 
-        /// The ramp's legend: a bar of the buckets, slow to fast, with the
-        /// comparison run's slowest and fastest speed under its ends.
-        private float DrawSpeedLegend(float x, float y, float w)
+        /// The speed gradient as a bar in the Colour row (the mock: a rainbow bar left of ONE / BY SPEED, T-0901):
+        /// the buckets slow to fast; its hover hint holds the comparison run's slowest and fastest speed.
+        private void DrawSpeedBar(Rect r, bool off)
         {
             float min = _speedLo, max = _speedHi;
             if (min != _legendMin || max != _legendMax)
@@ -219,21 +219,18 @@ namespace ForestOverlay.Modules
                 _speedLegend.text = _referenceLine.Count < 2 ? "No comparison run yet."
                     : "slow " + min.ToString("0.0") + " m/s  -  fast " + max.ToString("0.0") + " m/s (the line's 5th to 95th percentile)";
             }
-            if (_referenceLine.Count < 2) return y + UiText.Draw(x + 124f, y, Mathf.Max(60f, w - 124f), _speedLegend) + 4f;
             int n = ForestOverlay.Data.SpeedRamp.Buckets;
-            float barW = Mathf.Clamp(w - 124f, 32f, 256f), cell = barW / n;
+            float cell = r.width / n;
             Color keep = GUI.color;
             for (int i = 0; i < n; i++)
             {
-                float r, g, b;
-                ForestOverlay.Data.SpeedRamp.Colour(i, out r, out g, out b);
-                GUI.color = new Color(r, g, b, keep.a);
-                WinPx.DrawTexture(new Rect(x + 124f + i * cell, y + 2, cell + 0.5f, 10), Texture2D.whiteTexture);
+                float cr, cg, cb;
+                ForestOverlay.Data.SpeedRamp.Colour(i, out cr, out cg, out cb);
+                GUI.color = new Color(cr, cg, cb, keep.a * (off ? 0.35f : 1f));
+                WinPx.DrawTexture(new Rect(r.x + i * cell, r.y, cell + 0.5f, r.height), Texture2D.whiteTexture);
             }
             GUI.color = keep;
-            y += 14f;
-            y += UiText.Draw(x + 124f, y, Mathf.Max(60f, w - 124f), _speedLegend);
-            return y + 4f;
+            UiKit.Hint(r, _speedLegend);
         }
 
         private void FlushLineOptions()

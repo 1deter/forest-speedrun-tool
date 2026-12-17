@@ -275,6 +275,15 @@ namespace ForestOverlay.Core
             return clicked;
         }
 
+        /// Where Choice's words start in a row at `x`, width `w` (something small, the colour bar, can sit left of them).
+        public static float WordsLeft(float x, float w, RowLook k, GUIContent[] words)
+        {
+            float gap = Mathf.Round(k.Value * 1.2f);
+            float ww = -gap;
+            for (int i = 0; i < words.Length; i++) ww += Width(words[i], k.Value, true) + gap;
+            return x + k.Pad + w - k.Pad * 2f - Right(k) - ww;
+        }
+
         // The words right-aligned to `right`; returns the clicked one.
         private static int Words(float right, float y, RowLook k, GUIContent[] words, int picked, bool off, float gap)
         {

@@ -420,6 +420,7 @@ namespace ForestOverlay.Tests
             Assert.False(PracticeMock.ShowsStatus(""));
             Assert.True(PracticeMock.ShowsStatus("Times cleared."));
             Assert.False(PracticeMock.ShowMore);
+            Assert.False(ViewsMock.ShowLabelExtras);
             Assert.False(ViewsMock.ShowWatchDetails);   // Views REPLAY: the mock's rows and one WATCH row (T-0886)
         }
     }
