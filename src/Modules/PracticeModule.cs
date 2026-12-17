@@ -2459,9 +2459,9 @@ namespace ForestOverlay.Modules
             WinPx.Label(new Rect(0, y, 74, 20), "Spawn");
             Vector3 unused;
             if (s.HasSpawn) CoordsField(new Rect(80, y - 1, cw - 140, 20), SpawnSlot, 0, s.SpawnPosition, false, out unused);
-            GUI.enabled = s.HasSpawn;
+            GUI.enabled = Live && s.HasSpawn;
             if (WinPx.Button(new Rect(cw - 56, y - 2, 42, 22), "Go")) Teleport(s);
-            GUI.enabled = true;
+            GUI.enabled = Live;
             y += 30f;
 
             if (_savestates != null)
@@ -2472,9 +2472,9 @@ namespace ForestOverlay.Modules
                     RefreshStartStateLabel(s);
                 }
                 WinPx.Label(new Rect(0, y, 74, 20), "Start state");
-                GUI.enabled = !_savestates.Busy && _savestates.HasStartState(s) && s.HasSpawn;
+                GUI.enabled = Live && !_savestates.Busy && _savestates.HasStartState(s) && s.HasSpawn;
                 if (WinPx.Button(new Rect(80, y - 2, 110, 22), s.StartRestoreWithLoad ? "Restart (Full)" : "Restart (Quick)")) Restart(s);
-                GUI.enabled = true;
+                GUI.enabled = Live;
                 y += 26f;
                 y += UiText.DrawDim(80, y, cw - 90, _startStateLabel);
                 y += UiText.Draw(80, y, cw - 90, _startStatusLabel) + 6f;
@@ -2717,13 +2717,13 @@ namespace ForestOverlay.Modules
         {
             if (_savestates == null) return y;
             WinPx.Label(new Rect(0, y, 74, 20), "Start state");
-            GUI.enabled = !_savestates.Busy && _savestates.HasStartState(s);
+            GUI.enabled = Live && !_savestates.Busy && _savestates.HasStartState(s);
             if (WinPx.Button(new Rect(80, y - 2, 70, 22), "Delete")) DeleteStartState(s);
-            GUI.enabled = !_savestates.Busy && _savestates.HasStartState(s) && s.HasSpawn;
+            GUI.enabled = Live && !_savestates.Busy && _savestates.HasStartState(s) && s.HasSpawn;
             // Says which load it does (maks: the old toggle was unclear).
             if (WinPx.Button(new Rect(156, y - 2, 110, 22),
                            s.StartRestoreWithLoad ? "Restart (Full)" : "Restart (Quick)")) Restart(s);
-            GUI.enabled = true;
+            GUI.enabled = Live;
             y += 26f;
 
             // A two-button switch: the active mode shows pressed at a glance.
@@ -2856,24 +2856,24 @@ namespace ForestOverlay.Modules
             ShareFor(s);
 
             WinPx.Label(new Rect(0, y, 74, 20), "Share");
-            GUI.enabled = s.Id.Length > 0;
+            GUI.enabled = Live && s.Id.Length > 0;
             if (WinPx.Button(new Rect(80, y - 2, 70, 22), "Export")) Export(s);
-            GUI.enabled = true;
+            GUI.enabled = Live;
             _exportAttempts = UiKit.Toggle(new Rect(156, y, 190, 20), _exportAttempts, _exportAttemptsLabel);
             if (WinPx.Button(new Rect(350, y - 2, 96, 22), "Open folder")) OpenSharedFolder();
             y += 26f;
             if (_upload != null)
             {
                 bool saved = s.Id.Length > 0 && !_unsaved.Contains(s);
-                GUI.enabled = SpotUploadStatus.CanUploadSaved(saved, s.IsTimed, _siteSavedRuns);
+                GUI.enabled = Live && SpotUploadStatus.CanUploadSaved(saved, s.IsTimed, _siteSavedRuns);
                 if (WinPx.Button(new Rect(80, y - 2, 210, 22), SpotUploadStatus.UploadSavedLabel(_siteSavedRuns))) UploadSaved(s);
-                GUI.enabled = saved;
+                GUI.enabled = Live && saved;
                 if (WinPx.Button(new Rect(296, y - 2, 150, 22), "Open on the website"))
                 {
                     Ctx.Log.LogInfo("Upload: opened '" + s.Id + "' on the website.");
                     _upload.OpenSpot(s.Id);
                 }
-                GUI.enabled = true;
+                GUI.enabled = Live;
                 y += 26f;
                 if (SegmentLibrary.IsCommunity(s))
                 {
@@ -2882,9 +2882,9 @@ namespace ForestOverlay.Modules
                 }
                 else
                 {
-                    GUI.enabled = s.Id.Length > 0 && !_upload.Deleting;
+                    GUI.enabled = Live && s.Id.Length > 0 && !_upload.Deleting;
                     if (WinPx.Button(new Rect(80, y - 2, 170, 22), "Delete from the website")) DeleteFromSite(s);
-                    GUI.enabled = true;
+                    GUI.enabled = Live;
                     y += 26f;
                 }
                 RefreshSiteStatus(s);
@@ -3024,8 +3024,8 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent NotYourSpotText = new GUIContent("A website spot: only its owner can remove it from the website.");
         private const string DeleteSitePrompt = "Removes this spot and all its runs from the website (not from the game).";
 
-        /// Takes the runner's own spot off the website (its runs too); a
-        /// second click within 3 s confirms. The site refuses another
+        /// Takes the runner's own spot off the website (its runs too), after
+        /// the confirm box. The site refuses another
         /// runner's spot and one other runners have times on.
         private void DeleteFromSite(Segment s)
         {
@@ -3228,11 +3228,11 @@ namespace ForestOverlay.Modules
             // below are asked for only on this click; the answer shows under it.
             if (_community != null && _community.Online && !Ctx.Network.Refresh.Value)
             {
-                GUI.enabled = !_community.WebBusy;
+                GUI.enabled = Live && !_community.WebBusy;
                 Rect checkR = new Rect(164, y + 2, 90, 22);
                 if (WinPx.Button(checkR, CheckNowText)) _community.CheckAllNow();
                 UiKit.Hint(checkR, CheckNowTip);
-                GUI.enabled = true;
+                GUI.enabled = Live;
             }
             y += 28f;
             if (_community != null && _community.Online)
@@ -3259,15 +3259,15 @@ namespace ForestOverlay.Modules
                 for (int i = 0; i < _community.WebSpots.Count; i++)
                 {
                     CommunityModule.WebEntry we = _community.WebSpots[i];
-                    GUI.enabled = !_community.WebBusy;
+                    GUI.enabled = Live && !_community.WebBusy;
                     if (WinPx.Button(new Rect(4f, ry, 70f, 22f), we.Armed ? "Replace?" : we.Added || we.Mine ? "Update" : "Add"))
                     {
                         _community.WebAdd(we);
-                        GUI.enabled = true;
+                        GUI.enabled = Live;
                         break;
                     }
                     if (we.Added && WinPx.Button(new Rect(78f, ry, 66f, 22f), "Remove")) { _community.WebRemove(we); GUI.enabled = true; break; }
-                    GUI.enabled = true;
+                    GUI.enabled = Live;
                     ry += Mathf.Max(24f, UiText.Draw(150f, ry + 2f, content.width - 154f, we.Label) + 4f) + 4f;
                     // The answer to a click on this row, under it.
                     if (we.Message.text.Length > 0) ry += UiText.Draw(4f, ry, content.width - 8f, we.Message) + 4f;

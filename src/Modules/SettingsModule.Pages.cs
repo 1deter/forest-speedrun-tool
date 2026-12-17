@@ -868,8 +868,14 @@ namespace ForestOverlay.Modules
         /// ENTER + `action` at the right in yellow; Enter or a click on it calls `yes`.
         public void Ask(string title, string what, string action, System.Action yes)
         {
+            if (_ask.Open)
+            {
+                Ctx.Log.LogInfo("Settings: asked '" + title + "' while '" + _ask.Title + "' is open, ignored.");
+                return;
+            }
             if (_edit != EditNone) CommitEdit();
             MenuRows.CancelTyping();
+            _ask.OnBack = CloseAsk;
             _ask.Show(title, what, action, yes);
             Ctx.Log.LogInfo("Settings: asked '" + title + "' (" + what + ").");
         }

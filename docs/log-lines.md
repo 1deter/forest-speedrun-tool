@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-284 prefixes from 1316 log calls.
+284 prefixes from 1318 log calls.
 
 ## `ActionRecorder`
 
@@ -1684,6 +1684,7 @@ Written by PracticeModule.Edit.cs, PracticeModule.Times.cs, PracticeModule.cs, P
 - info `Practice: '<title>' answered BACK, nothing changed.`
 - info `Practice: <..> is <..> on '<s.Name>'.`
 - info `Practice: asked '<title>' (<what>).`
+- info `Practice: asked '<title>' while '<_confirm.Title>' is open, ignored.`
 - info `Practice: checkpoint <..> moved to <..> on '<s.Name>'.`
 - info `Practice: checkpoint <..> removed from '<s.Name>'.`
 - info `Practice: checkpoint <s.Checkpoints.Count> added to '<s.Name>'.`
@@ -1717,7 +1718,7 @@ Written by PracticeModule.Edit.cs, PracticeModule.Times.cs, PracticeModule.cs, P
 - info `Practice: start state of '<s.Id>' named by SHA-256 now (<..>...) - route <oldRoute> -> <..>.`
 - warning `Practice: start state of '<s.Id>' not re-hashed: <ex.Message>`
 - info `Practice: start state of '<s.Id>' saved here.`
-- info `Practice: <n> checkpoint state file(s) of '<_timer.Segment.Id>' deleted.`
+- info `Practice: <n> checkpoint state file(s) of '<asked.Id>' deleted.`
 - info `Practice: auto-restart <..>.`
 - info `Practice: capture at checkpoints <..>.`
 
@@ -2450,6 +2451,7 @@ Written by InventoryToolsModule.cs, MainWindowModule.Features.cs, MainWindowModu
 - info `Settings: KEYS opened at '<id>' from a key cap.`
 - info `Settings: all keys reset to their defaults.`
 - info `Settings: asked '<title>' (<what>).`
+- info `Settings: asked '<title>' while '<_ask.Title>' is open, ignored.`
 - info `Settings: check for updates at startup <..>.`
 - info `Settings: delete my runs box closed, nothing deleted.`
 - info `Settings: delete my runs box opened.`

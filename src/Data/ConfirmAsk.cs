@@ -22,14 +22,17 @@ namespace ForestOverlay.Data
         public ConfirmAsk() { Title = ""; What = ""; Action = ""; }
 
         /// Opens the box: `yes` runs on ENTER or a click on the action; nothing else changes anything.
-        public void Ask(string title, string what, string action, Action yes)
+        /// While one is open a second ask is refused (false, the open one stays).
+        public bool Ask(string title, string what, string action, Action yes)
         {
+            if (Open) return false;
             Title = title ?? "";
             What = what ?? "";
             Action = (action ?? "").ToUpperInvariant();
             _yes = yes;
             Open = true;
             Version++;
+            return true;
         }
 
         /// ESC or BACK: closed, nothing runs. False when it was not open.

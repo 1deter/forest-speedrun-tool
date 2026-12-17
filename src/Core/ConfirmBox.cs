@@ -20,12 +20,16 @@ namespace ForestOverlay.Core
         private int _built = -1;
         private static readonly GUIContent EnterText = new GUIContent("ENTER"), BackText = new GUIContent("BACK");
 
+        /// What a click on BACK runs (the owner's close path, the one ESC takes, so it logs); null: just closes.
+        public System.Action OnBack;
+
         public bool Open { get { return _ask.Open; } }
         public string Title { get { return _ask.Title; } }
         public string What { get { return _ask.What; } }
 
         /// Asks: the question, what goes (grey), the action's word; `yes` runs on ENTER or a click on it.
-        public void Show(string title, string what, string action, System.Action yes) { _ask.Ask(title, what, action, yes); }
+        /// False, nothing changed, when a box is already open (a second ask never replaces the first).
+        public bool Show(string title, string what, string action, System.Action yes) { return _ask.Ask(title, what, action, yes); }
 
         /// ESC or BACK: closed, nothing runs. False when it was not open.
         public bool Back() { return _ask.Back(); }
@@ -74,7 +78,7 @@ namespace ForestOverlay.Core
             }
             y += whatH + 19f;
 
-            if (MenuRows.EscWord(x, y + 9f, BackText, 13)) { _ask.Back(); return; }
+            if (MenuRows.EscWord(x, y + 9f, BackText, 13)) { if (OnBack != null) OnBack(); else _ask.Back(); return; }
             float ew = MenuRows.Width(EnterText, MenuRows.CapSize, false) + 12f, aw = MenuRows.Width(_action, 13, false);
             Rect yes = new Rect(x + iw - ew - 10f - aw - 2f, y, ew + 10f + aw + 2f, 18f);
             Color t = MenuRows.Hot(yes) ? MenuRows.Hover : MenuRows.Yellow;

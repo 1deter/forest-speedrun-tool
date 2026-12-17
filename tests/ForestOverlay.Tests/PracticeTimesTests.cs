@@ -72,6 +72,23 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void SecondAskWhileOpenIsRefused()
+        {
+            ConfirmAsk a = new ConfirmAsk();
+            int first = 0, second = 0;
+            Assert.True(a.Ask("First?", "one", "delete", () => first++));
+            int v = a.Version;
+            Assert.False(a.Ask("Second?", "two", "restart", () => second++));
+            Assert.Equal("First?", a.Title);
+            Assert.Equal("DELETE", a.Action);
+            Assert.Equal(v, a.Version);
+            Assert.True(a.Yes());
+            Assert.Equal(1, first);
+            Assert.Equal(0, second);
+            Assert.True(a.Ask("Second?", "two", "restart", () => second++));
+        }
+
+        [Fact]
         public void YesMayAskAgain()
         {
             ConfirmAsk a = new ConfirmAsk();

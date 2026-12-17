@@ -37,10 +37,19 @@ namespace ForestOverlay.Modules
         /// Asks before a removal; `yes` runs on ENTER or a click on the action.
         private void Ask(string title, string what, string action, Action yes)
         {
+            if (_confirm.Open)
+            {
+                Ctx.Log.LogInfo("Practice: asked '" + title + "' while '" + _confirm.Title + "' is open, ignored.");
+                return;
+            }
             MenuRows.CancelTyping();
+            _confirm.OnBack = CloseAsk;
             _confirm.Show(title, what, action, yes);
             Ctx.Log.LogInfo("Practice: asked '" + title + "' (" + what + ").");
         }
+
+        /// False while the confirm box is open: every control in the tab's body is dead under it.
+        private bool Live { get { return !_confirm.Open; } }
 
         private void CloseAsk()
         {
@@ -193,7 +202,7 @@ namespace ForestOverlay.Modules
             Segment ask = s;
             int n = _attempts.CountFiles(s.Id);
             Ask("Delete this spot?", "Takes '" + s.Name + "' off your list here. Its " + n + (n == 1 ? " saved attempt stays" : " saved attempts stay") +
-                                     " on disk, and so does a copy on the website.", "Delete",
+                                     " on disk" + (_community != null && _community.WebSpotById(s.Id) != null ? ", and so does a copy on the website." : "."), "Delete",
                 delegate { if (ReferenceEquals(_selected, ask)) { Delete(); _edFor = null; } });
         }
 
@@ -365,8 +374,9 @@ namespace ForestOverlay.Modules
                 if (deleteAsked)
                 {
                     int n = _runs.CheckpointStateCount;
+                    Segment asked = s;
                     Ask("Delete the checkpoint states?", n + (n == 1 ? " saved state goes" : " saved states go") + ". The checkpoints stay.", "Delete",
-                        delegate { _runs.DeleteCheckpointStatesNow(); });
+                        delegate { _runs.DeleteCheckpointStatesNow(asked); });
                 }
             }
 
@@ -509,7 +519,7 @@ namespace ForestOverlay.Modules
             if (WinPx.Button(new Rect(cw - 136, y - 2, 56, 22), "Here")) SetSpawnHere(s);
             GUI.enabled = s.HasSpawn && GUI.enabled;
             if (WinPx.Button(new Rect(cw - 76, y - 2, 42, 22), "Go")) Teleport(s);
-            GUI.enabled = true;
+            GUI.enabled = Live;
             y += 30f;
 
             if (s.HasSpawn) y = DrawCave(y, cw, s);

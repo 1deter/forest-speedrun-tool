@@ -69,7 +69,7 @@ namespace ForestOverlay.Modules
         /// Checkpoint states: the capture tick (a hitch at each checkpoint, so off by default), then
         /// one row per checkpoint of the armed spot `s` with its state and RESTART. Returns the y
         /// under it; `deleteAsked` is true when DELETE STATES was clicked (the caller asks first,
-        /// then calls DeleteCheckpointStatesNow).
+        /// then calls DeleteCheckpointStatesNow with the asked spot).
         public float DrawCheckpointRows(float x, float y, float w, RowLook k, Segment s, out bool deleteAsked)
         {
             deleteAsked = false;
@@ -105,12 +105,12 @@ namespace ForestOverlay.Modules
         public int CheckpointStateCount { get { return _cpUsable.Count; } }
 
         /// DELETE STATES, after the ask.
-        public void DeleteCheckpointStatesNow()
+        public void DeleteCheckpointStatesNow(Segment asked)
         {
-            if (_timer.Segment == null || _savestates == null) return;
-            int n = _savestates.DeleteCheckpointStates(_timer.Segment);
+            if (asked == null || _savestates == null) return;
+            int n = _savestates.DeleteCheckpointStates(asked);
             _cpStatus.text = n + " checkpoint state file(s) deleted.";
-            Ctx.Log.LogInfo("Practice: " + n + " checkpoint state file(s) of '" + _timer.Segment.Id + "' deleted.");
+            Ctx.Log.LogInfo("Practice: " + n + " checkpoint state file(s) of '" + asked.Id + "' deleted.");
             _cpLast = -1;
             _cpDirty = true;
         }
