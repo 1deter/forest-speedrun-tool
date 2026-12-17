@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-292 prefixes from 1340 log calls.
+293 prefixes from 1342 log calls.
 
 ## `ActionRecorder`
 
@@ -619,6 +619,15 @@ Meaning: The cannibal capture / rebuild members found by reflection (startup).
 Written by EnemyKeeper.cs; info.
 
 - info `EnemyKeeper bound. <Status>`
+
+## `EscTrace`
+
+Meaning: Dev build only, while an in-world mode (a replay, the freecam) is on and the window is open (T-0903): each step an Esc press takes - the game reading it, the window's own OnGUI seeing it (and whether it takes it), the pause entry's Tick closing the window - so a report shows where a press stopped.
+Written by PauseMenuEntry.cs, MainWindowModule.Modes.cs; info.
+
+- info `EscTrace: Tick closes the window (back by <by>, paused by us <_back.PausedByUs>)`
+- info `EscTrace: the game read <button> (frame <Time.frameCount>, overlay in the pause menu <e._back.OverlayOpen>, text focused <..>)`
+- info `EscTrace: the window saw Esc (frame <Time.frameCount>, game read at <Game.PauseMenuEntry.GameReadFrame>, key down <..>, fullscreen <_fullscreenNow>, in the pause menu <..>) -> <..>`
 
 ## `Events`
 
@@ -2845,7 +2854,6 @@ Written by MainWindowModule.Menu.cs, MainWindowModule.Modes.cs; info / warning /
 - info `UiMode: opened on the <go.TabTitle> tab (the notice's key<..>)`
 - info `UiMode: <..>`
 - info `UiMode: Edit HUD from the panels list`
-- info `UiMode: Esc closed the window (a mode is on)`
 - info `UiMode: Esc left Edit HUD`
 - info `UiMode: focus released (control <GUIUtility.keyboardControl>, name '<..>')`
 - info `UiMode: panel <..> opened`

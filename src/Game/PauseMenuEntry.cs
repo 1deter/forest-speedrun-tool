@@ -41,6 +41,8 @@ namespace ForestOverlay.Game
         private static PauseMenuEntry _active;
         private static int _handledFrame = -1;
         private static int _modeOnFrame = -100;
+        /// The frame the game last asked for Esc / Back (before anyone hid it): the window takes an Esc the game never read (T-0903).
+        public static int GameReadFrame { get; private set; }
 
         /// An in-world mode is on (ModuleHost.AnyModeOn), noted every frame: its Esc is
         /// hidden from the game while it is on and just after (Data/ModeEsc, T-0817).
@@ -169,6 +171,14 @@ namespace ForestOverlay.Game
         private static void DownPostfix(string button, ref bool __result)
         {
             PauseMenuEntry e = _active;
+            if (__result && (button == "Esc" || button == "Back"))
+            {
+                GameReadFrame = Time.frameCount;
+#if DEV
+                if (e != null && (e._back.OverlayOpen || e._shown()) && ModeOn != null && ModeOn())
+                    e._log.LogInfo("EscTrace: the game read " + button + " (frame " + Time.frameCount + ", overlay in the pause menu " + e._back.OverlayOpen + ", text focused " + e._textFocused() + ")");
+#endif
+            }
             if (__result && (button == "Esc" || button == "Back") && OptionMenus.EscTaken()) { __result = false; return; }   // an option dropdown closes first (T-0588)
             if (__result && (button == "Esc" || button == "Back"))
             {
@@ -310,6 +320,9 @@ namespace ForestOverlay.Game
                 _pendingBack = false;
                 string by = _closeBy;
                 _closeBy = "Esc";   // a later close the game's own Esc asks for never reads BACK / F2
+#if DEV
+                if (ModeOn != null && ModeOn()) _log.LogInfo("EscTrace: Tick closes the window (back by " + by + ", paused by us " + _back.PausedByUs + ")");
+#endif
                 _close();
                 if (_back.TakePausedByUs()) EndHotkeyPause(by);
                 else

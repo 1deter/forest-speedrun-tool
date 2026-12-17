@@ -12,13 +12,14 @@ namespace ForestOverlay.Data
         /// Frames after the last frame a mode was seen on that its Esc still belongs to it.
         public const int Lapse = 2;
 
-        /// The open window closes itself on a real Esc read in its own OnGUI (T-0903): an in-world mode is on (a replay,
-        /// the freecam: the game's Esc read, which closes the window everywhere else, did not close it - bridge sweep
-        /// 2026-12-17, replay), the window is not the pause menu's overlay (that has its own ladder), and nothing in it
-        /// is left to step out of (a focused box, an open list, a typed value, an Edit HUD page: those go first).
-        public static bool WindowClosesOnEsc(bool modeOn, bool inPauseMenu, bool levelOpen)
+        /// The window takes a real Esc itself when the game never read it (T-0903): an in-world mode is on (a replay's
+        /// pause menu: the game's Esc read did not run - bridge sweep 2026-12-17 - so nothing closed the window), the
+        /// key went down this frame (not a held key's repeat), and the game's Esc read was not seen this frame or
+        /// the one before (a read that happened closes the window itself, once). A level inside the window (a
+        /// focused box, an open list, a typed value, an Edit HUD page) goes first and is not asked here.
+        public static bool WindowTakesEsc(bool modeOn, bool keyWentDown, int gameReadFrame, int nowFrame)
         {
-            return modeOn && !inPauseMenu && !levelOpen;
+            return modeOn && keyWentDown && !OptionRows.Fresh(gameReadFrame, nowFrame, 1);
         }
 
         /// True when the game must not see Esc / Back now. `overlayUp`: the overlay is shown

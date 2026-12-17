@@ -134,7 +134,14 @@ namespace ForestOverlay.Modules
         {
             Event esc = Event.current;
             if (esc == null || esc.type != EventType.KeyDown || esc.keyCode != KeyCode.Escape) return;
-            if (_pauseEntry != null && _pauseEntry.OverlayOpen) return;
+            if (_pauseEntry != null && _pauseEntry.OverlayOpen)
+            {
+                // In the pause menu the game's Esc read closes the window - unless the game never read it (a replay is on, T-0903)
+                if (!TakesEscItself()) return;
+                esc.Use();
+                MenuBack("Esc");
+                return;
+            }
             esc.Use();
             MenuBack("Esc");   // the one log line is PauseEntry's "<key> closed the overlay" when Tick acts on it
         }

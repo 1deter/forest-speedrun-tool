@@ -388,16 +388,26 @@ namespace ForestOverlay.Modules
             bool level = GUIUtility.keyboardControl != 0 || Dropdown.AnyOpen || TabLevelOpen();
             if (!level)
             {
-                // With a mode on (a replay, the freecam) the game's Esc read did not close the window (T-0903): it does here.
-                if (_fullscreenNow || !ModeEsc.WindowClosesOnEsc(Host.AnyModeOn(), _pauseEntry != null && _pauseEntry.OverlayOpen, false) || !PanelOpen) return;
-                Ctx.Log.LogInfo("UiMode: Esc closed the window (a mode is on)");
+                // Panels look with a mode on (a replay, the freecam): the game's Esc read did not close the window (T-0903); it does here.
+                if (_fullscreenNow || !PanelOpen || !TakesEscItself()) return;
                 e.Use();
-                CloseFromPause();
+                MenuBack("Esc");
                 return;
             }
             _leaveAsked = true;
             ReleaseFocusIfAsked();
             e.Use();
+        }
+
+        /// A real Esc the game never read while a mode is on (a replay): the window then takes it itself (T-0903, Data/ModeEsc).
+        private bool TakesEscItself()
+        {
+            bool mode = Host.AnyModeOn();
+            bool takes = ModeEsc.WindowTakesEsc(mode, Input.GetKeyDown(KeyCode.Escape), Game.PauseMenuEntry.GameReadFrame, Time.frameCount);
+#if DEV
+            if (mode) Ctx.Log.LogInfo("EscTrace: the window saw Esc (frame " + Time.frameCount + ", game read at " + Game.PauseMenuEntry.GameReadFrame + ", key down " + Input.GetKeyDown(KeyCode.Escape) + ", fullscreen " + _fullscreenNow + ", in the pause menu " + (_pauseEntry != null && _pauseEntry.OverlayOpen) + ") -> " + (takes ? "takes it" : "leaves it"));
+#endif
+            return takes;
         }
 
         private bool _search;
