@@ -137,8 +137,10 @@ namespace ForestOverlay.Modules
             if (_pauseEntry != null && _pauseEntry.OverlayOpen)
             {
                 // In the pause menu the game's Esc read closes the window - unless the game never read it (a replay is on, T-0903)
-                if (!TakesEscItself()) return;
+                PauseBackStep step = TakesEscStep(TextFocused());
+                if (step == PauseBackStep.Pass) return;
                 esc.Use();
+                if (step == PauseBackStep.LeaveTextBox) { AskLeaveFocus(); ReleaseFocusIfAsked(); return; }   // a level goes first, as the game's ladder does
                 MenuBack("Esc");
                 return;
             }

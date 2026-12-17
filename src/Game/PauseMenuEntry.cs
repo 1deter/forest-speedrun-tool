@@ -41,7 +41,7 @@ namespace ForestOverlay.Game
         private static PauseMenuEntry _active;
         private static int _handledFrame = -1;
         private static int _modeOnFrame = -100;
-        /// The frame the game last asked for Esc / Back (before anyone hid it): the window takes an Esc the game never read (T-0903).
+        /// The frame the game last asked for Esc / Back and nobody before this patch hid it (DownPostfix runs after the others, so an earlier hide counts as no read): the window takes an Esc the game never read (T-0903).
         public static int GameReadFrame { get; private set; }
 
         /// An in-world mode is on (ModuleHost.AnyModeOn), noted every frame: its Esc is

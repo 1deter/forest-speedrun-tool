@@ -400,14 +400,17 @@ namespace ForestOverlay.Modules
         }
 
         /// A real Esc the game never read while a mode is on (a replay): the window then takes it itself (T-0903, Data/ModeEsc).
-        private bool TakesEscItself()
+        private bool TakesEscItself() { return TakesEscStep(false) != PauseBackStep.Pass; }
+
+        private PauseBackStep TakesEscStep(bool levelOpen)
         {
             bool mode = Host.AnyModeOn();
-            bool takes = ModeEsc.WindowTakesEsc(mode, Input.GetKeyDown(KeyCode.Escape), Game.PauseMenuEntry.GameReadFrame, Time.frameCount);
+            PauseBackStep step = ModeEsc.WindowEscInPause(mode, Input.GetKeyDown(KeyCode.Escape), Game.PauseMenuEntry.GameReadFrame, Time.frameCount, levelOpen);
+            bool takes = step != PauseBackStep.Pass;
 #if DEV
-            if (mode) Ctx.Log.LogInfo("EscTrace: the window saw Esc (frame " + Time.frameCount + ", game read at " + Game.PauseMenuEntry.GameReadFrame + ", key down " + Input.GetKeyDown(KeyCode.Escape) + ", fullscreen " + _fullscreenNow + ", in the pause menu " + (_pauseEntry != null && _pauseEntry.OverlayOpen) + ") -> " + (takes ? "takes it" : "leaves it"));
+            if (mode) Ctx.Log.LogInfo("EscTrace: the window saw Esc (frame " + Time.frameCount + ", game read at " + Game.PauseMenuEntry.GameReadFrame + ", key down " + Input.GetKeyDown(KeyCode.Escape) + ", fullscreen " + _fullscreenNow + ", in the pause menu " + (_pauseEntry != null && _pauseEntry.OverlayOpen) + ") -> " + (takes ? (step == PauseBackStep.LeaveTextBox ? "takes it: a level steps out" : "takes it: BACK") : "leaves it"));
 #endif
-            return takes;
+            return step;
         }
 
         private bool _search;

@@ -21,6 +21,18 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void InThePauseAnOpenLevelGoesBeforeTheWindowCloses()
+        {
+            // a replay on, the game never read it, a dropdown / box / page open: it steps out, the window stays
+            Assert.Equal(PauseBackStep.LeaveTextBox, ModeEsc.WindowEscInPause(true, true, -100, 50, true));
+            // no level: BACK closes the window
+            Assert.Equal(PauseBackStep.CloseOverlay, ModeEsc.WindowEscInPause(true, true, -100, 50, false));
+            // the game read it (its own ladder acts) or no mode: nothing here, level or not
+            Assert.Equal(PauseBackStep.Pass, ModeEsc.WindowEscInPause(true, true, 50, 50, true));
+            Assert.Equal(PauseBackStep.Pass, ModeEsc.WindowEscInPause(false, true, -100, 50, false));
+        }
+
+        [Fact]
         public void EscIsTheModesWhileOnAndJustAfterItEnds()
         {
             Assert.True(ModeEsc.Hides(false, true, -100, 50));
