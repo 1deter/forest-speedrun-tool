@@ -258,3 +258,18 @@ Set-up: Slot1 / Slot3 copied to `*.deter-backup-pr60r7`, BepInEx config folder c
 - **Step 4, game (Dev pair, 40a5be9b, TitlePrefabsWhileIdle true in the cfg):** FAILS at Apply: log `Performance patch 'TitlePrefabsWhileIdle': failed: Object reference not set to an instance of an object.` No `made while the title idles` and no `handed over` line (title sat 16 s). Continue: `Load timing: hitch 1765 ms`, `Resume` 1.91 s (switch off, n 1: hitch 1773, Resume 1.92). Only 1 load each (off, on); 3 + 3 not done because the patch never applied. Likely location: `src/Game/TitlePrefabs.cs` `Apply` (the `harmony.Patch(_one, prefix: pre)` / `GetMethod("Prefix")` lines), or the patched overload; not read further.
 - **Step 5 (T-0799 caves):** 1 exit (tp 428 78 -4 from the Cave 6 spot), not 2. `GC.CollectionCount(0)` read 88 at the exit and the frames right after (the bridge's calls ran in one frame, so no per-frame stamps), 92 three seconds later: +4 GCs, and no `Load timing: GC.Collect by` line in the window; the named line is `UnloadUnusedAssets by SceneUnloadInCave.DelayedCleanUp: 751 ms, 43 frame(s), longest 136 ms` (same for GreebleZonesManager.DelayedCleanUp), then `hitch 368 ms`. So the 4 GCs have no named caller. ILScan `refs GC::Collect`: no hit in SceneUnloadInCave / GreebleZonesManager / dragAwayCutScene; `refs UnloadUnusedAssets` (ResourcesHelper.UnloadUnusedAssets) is called from GreebleZonesManager::DelayedCleanUp, PlayerStats/<dragAwayCutScene>.MoveNext and SceneUnloadInCave::DelayedCleanUp. Per-frame correlation with the 113-126 ms frames NOT done.
 - Clean-up: cfg restored from the pre-test copy, categories.txt unchanged, Slot1 / Slot3 identical to `*.deter-backup-pr60r7` (the backup folders are left in SinglePlayer: my rm was blocked by a safety check; delete them by hand), full Dev pair from main-473 deployed, game closed, pr60-check back at eeb7223c, lock freed.
+
+## Round 7, rest / Round 8 (forest-tester, 2026-12-17, EXPO off since 2026-12-16 - every timing below is without the EXPO profile)
+
+### T-0838 step 1 (40a5be9b, Dev run file alone, sampler, P12a site 5 = planecrashPos2, n 1 each; `set static:ForestOverlay.Game.NewGameStart FlightExtra N` at the title via R3_SET; fields at control+35, since = sampler `since_plane` at control)
+| FlightExtra (game s after the plane is down) | trees | CGR | slots | since plane at control |
+|---|---|---|---|---|
+| 0 | 79 | 489 | **498** | 8.08 s |
+| 0.1 | 79 | 489 | **498** | 8.15 s |
+| 0.25 | 82 | 494 | **1192** | 8.17 s |
+| 0.5 | 79 | 489 | **1198** | 8.43 s |
+| 1 | 79 | 489 | 1198 | 8.68 s |
+| 2 | 79 | 489 | 1198 | 9.15 s |
+| 4 | 79 | 489 | 1198 | 10.41 s |
+| 8 | 79 | 489 | 1198 | 13.07 s |
+Slots flip from 498 to ~1198 between 0.1 and 0.25 game s of x1 after the plane is down; 0.5 s gives the full 1198 (vanilla 1198-1242) for +0.35 s to control over FlightExtra 0 (n 1 each, noisy). Trees/CGR unchanged. (Log line at 8: "x1 until the plane was down (4.0 s real) and 8.0 s of game time after".) Zone dump (step 2): see below if run.
