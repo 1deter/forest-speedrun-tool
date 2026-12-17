@@ -50,6 +50,18 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void UntickingTimedAsksWheneverAnythingGoes()
+        {
+            Assert.True(TimedTick.UntickAsks(true, true, 0));    // zones only, no checkpoint
+            Assert.True(TimedTick.UntickAsks(true, false, 0));
+            Assert.True(TimedTick.UntickAsks(false, true, 0));
+            Assert.True(TimedTick.UntickAsks(false, false, 2));
+            Assert.False(TimedTick.UntickAsks(false, false, 0));
+            Assert.Equal("Its start and end zones go. Its times stay.", TimedTick.Goes(true, true, 0));
+            Assert.Equal("Its start, its end and 1 checkpoint go. Its times stay.", TimedTick.Goes(true, true, 1));
+        }
+
+        [Fact]
         public void ConfirmAskRunsYesOnceAndBackNever()
         {
             ConfirmAsk a = new ConfirmAsk();

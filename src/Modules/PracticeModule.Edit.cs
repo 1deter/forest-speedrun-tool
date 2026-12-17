@@ -188,14 +188,13 @@ namespace ForestOverlay.Modules
             _editFrame.End(ey + 40f);
         }
 
-        // a click on TIMED: off removes the start, the end and the checkpoints, so it asks when there are checkpoints
+        // a click on TIMED: off removes the start, the end and the checkpoints, so it asks when any of them is set (T-0828)
         private void TickTimed(Segment s, bool timed)
         {
-            if (timed && s.Checkpoints.Count > 0)
+            if (timed && TimedTick.UntickAsks(s.Start.IsSet, s.End.IsSet, s.Checkpoints.Count))
             {
                 Segment ask = s;
-                int n = s.Checkpoints.Count;
-                Ask("Stop timing this spot?", "Its start, its end and " + n + (n == 1 ? " checkpoint go." : " checkpoints go.") + " Its times stay.", "Remove", delegate { ToggleTimed(ask, false); });
+                Ask("Stop timing this spot?", TimedTick.Goes(s.Start.IsSet, s.End.IsSet, s.Checkpoints.Count), "Remove", delegate { ToggleTimed(ask, false); });
                 return;
             }
             ToggleTimed(s, !timed);

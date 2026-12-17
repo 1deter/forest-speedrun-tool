@@ -55,4 +55,23 @@ namespace ForestOverlay.Data
             return true;
         }
     }
+
+    // ------------------------------------------------------------------
+    // Unticking TIMED on a spot (T-0828): it clears the start, the end and
+    // the checkpoints, so it asks whenever any of them is there. Pure.
+    // ------------------------------------------------------------------
+    public static class TimedTick
+    {
+        public static bool UntickAsks(bool startSet, bool endSet, int checkpoints)
+        {
+            return startSet || endSet || checkpoints > 0;
+        }
+
+        /// The box's second line: what goes (the times always stay).
+        public static string Goes(bool startSet, bool endSet, int checkpoints)
+        {
+            if (checkpoints <= 0) return "Its start and end zones go. Its times stay.";
+            return "Its start, its end and " + checkpoints + (checkpoints == 1 ? " checkpoint go." : " checkpoints go.") + " Its times stay.";
+        }
+    }
 }
