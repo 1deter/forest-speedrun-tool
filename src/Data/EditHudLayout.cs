@@ -162,10 +162,6 @@ namespace ForestOverlay.Data
             return contentH < 120f ? 120f : contentH > room ? room : contentH;
         }
 
-        /// Whether the list moves to the right of the screen: the picked
-        /// element (`ex`..`ex + ew`, `ey`..`ey + eh`) is under it where it
-        /// sits at the left (`lx`, `lw`, `ly`, `lh`), and the right has room.
-        /// Width 0 = nothing picked.
         /// How far above the screen's bottom edge Edit HUD's key row sits
         /// (T-0862): at `bottom` unless the picked element (`ex`..`ex + ew`,
         /// `ey`..`ey + eh`; width 0 = none) reaches into the row's band
@@ -184,6 +180,10 @@ namespace ForestOverlay.Data
             return lifted > bottom ? lifted : bottom;
         }
 
+        /// Whether the list moves to the right of the screen: the picked
+        /// element (`ex`..`ex + ew`, `ey`..`ey + eh`) is under it where it
+        /// sits at the left (`lx`, `lw`, `ly`, `lh`), and the right has room.
+        /// Width 0 = nothing picked.
         public static bool ListOnRight(float lx, float ly, float lw, float lh, float ex, float ey, float ew, float eh, float screenW)
         {
             if (ew <= 0f || eh <= 0f) return false;

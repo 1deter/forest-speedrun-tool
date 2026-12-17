@@ -276,18 +276,24 @@ namespace ForestOverlay.Modules
             return _editKeys;
         }
 
-        private float EditKeyRowH() { KeyRow k = EditKeys(); k.Measure(); return (k.Height + KeyRow.BottomPx) / _f; }
+        // The row's height and its distance from the bottom (lifted over a picked element, T-0862), in window units:
+        // the list stops above it wherever it sits (forest-ux I-0260).
+        private float EditKeyRowH() { KeyRow k = EditKeys(); k.Measure(); return (k.Height + EditKeysBottom(k)) / _f; }
+
+        private float EditKeysBottom(KeyRow k)
+        {
+            Rect p = Host.Hud.Widgets.PickedRect;
+            float f = Host.Hud.Settings.Scale().F;   // the HUD's virtual pixels to screen pixels
+            return EditHudLayout.KeyRowBottom(KeyRow.BottomPx, k.Height, k.Left, k.Right, Screen.height,
+                                              p.x * f, p.y * f, p.width * f, p.height * f, Mathf.Round(8f * ModeHud.S));
+        }
 
         // Above the picked element while it reaches into the row (T-0862, the list's way of moving off it).
         private void DrawEditKeys()
         {
             KeyRow k = EditKeys();
             k.Measure();
-            Rect p = Host.Hud.Widgets.PickedRect;
-            float f = Host.Hud.Settings.Scale().F;   // the HUD's virtual pixels to screen pixels
-            float bottom = EditHudLayout.KeyRowBottom(KeyRow.BottomPx, k.Height, k.Left, k.Right, Screen.height,
-                                                      p.x * f, p.y * f, p.width * f, p.height * f, Mathf.Round(8f * ModeHud.S));
-            k.Draw(bottom);
+            k.Draw(EditKeysBottom(k));
         }
 
         private GUIStyle EditFrame()
