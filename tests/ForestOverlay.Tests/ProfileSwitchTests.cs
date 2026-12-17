@@ -97,5 +97,17 @@ namespace ForestOverlay.Tests
             Assert.Equal(dir, d);
             Assert.Equal(name, n);
         }
+
+        [Fact]
+        public void TheSwitchBoxIsTheMocksWidthAndPlace()
+        {
+            // T-0907: docs/mocks/T-0712-updates.html .box measured at 1920 x 1080: 640 px wide, top 400 px
+            Assert.Equal(640f / MenuFrame.PxPerUnit, SwitchBox.WidthUnits, 3);
+            float bodyTop = MenuFrame.BodyPlain;
+            float top = SwitchBox.Top(560f, 120f, bodyTop);
+            Assert.Equal(400f, (top + MenuFrame.ContentTop + bodyTop) * MenuFrame.PxPerUnit, 2);
+            // an area too short for it: centred instead, never above the area
+            Assert.Equal(0f, SwitchBox.Top(100f, 120f, bodyTop));
+        }
     }
 }

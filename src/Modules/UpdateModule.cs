@@ -704,11 +704,11 @@ namespace ForestOverlay.Modules
         private void DrawSwitchBox(float w, float h)
         {
             MenuRows.Fill(new Rect(0f, 0f, w, h), new Color(0f, 0f, 0f, 0.6f));
-            float bw = Mathf.Min(400f, w - 20f), pad = 22f, iw = bw - pad * 2f;
+            float bw = Mathf.Min(SwitchBox.WidthUnits, w - 20f), pad = 22f, iw = bw - pad * 2f;   // the mock's 640 px (T-0907)
             if (_boxLinesForW != iw) { _boxLinesForW = iw; _boxLinesH = WinPx.CalcHeight(MenuRows.Wrap(NoteSize), _boxLines, iw); }
             bool runEnds = RunGoing;
             float bh = pad + 28f + 12f + _boxLinesH + (runEnds ? 18f : 0f) + 18f + 26f + pad;
-            Rect box = new Rect(Mathf.Floor((w - bw) * 0.5f), Mathf.Floor(Mathf.Max(0f, (h - bh) * 0.4f)), bw, bh);
+            Rect box = new Rect(Mathf.Floor((w - bw) * 0.5f), Mathf.Floor(SwitchBox.Top(h, bh, MenuBodyTop)), bw, bh);
             MenuRows.Fill(box, MenuRows.BoxBg);
             MenuRows.Frame(box, MenuRows.BoxEdge);
             float x = box.x + pad, y = box.y + pad;
