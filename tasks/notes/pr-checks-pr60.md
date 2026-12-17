@@ -135,3 +135,27 @@ Step 5 (vanilla at a 60 fps cap): NOT CHECKED. The game's own VSync option (regi
 Not tested, what the data leave open: what a forward changes besides the rate (a time scale or capture rate other than the game's own, the muted sound / CutsceneAudio, the maximum delta cap that CapFrames sets for x > 1 but FFR does not set, so that one is not the common cause), or forwarding only part of the opening. A start at x1 costs 18.9 s to control against ~6.5 s at x10.
 
 Clean-up: sampler removed, cfg and categories.txt copied back from the backups (byte-identical; the run file alone had rewritten the cfg without the practice keys), slots 1 and 3 verified identical then the backups removed, the scratch driver `parity-drive-r3.py` removed from the check worktree (its diff, the extractor and the fps script are in tasks/notes/pr60-r3-tools/), uploads off throughout (SendRuns / SendRunAttempts false). No screenshots: every start was driven unattended through the sampler / driver and the numbers come from its files. The full Dev pair from pr61-check is deployed afterwards.
+
+## Round 4 (long frames, a6671a98; forest-tester, 2026-12-17, EXPO off, v0.24.472 Dev run file alone)
+
+Set-up as rounds 2-3 (Slot1 / Slot3 backed up as `*.deter-backup-pr60r4`, cfg + categories.txt backed up, SendRuns / SendRunAttempts false, CheckAtStartup / RefreshAutomatically false, local `any-newgame-test`, sampler installed). Driver: `parity-drive-r4.py`, the r3 diff on `parity-drive.py` (env `R3_SET` sends bridge lines at the title; `set static:ForestOverlay.Game.NewGameStart ...`). `ForwardStep` default 0. Fields from the control+35 heavy (trees, CGR, mutantAI, slots), place and prevVelocity from control+5 (prevVelocity at control+5 is noisy: 0.0-2.5 between starts of one set-up). Vanilla site 8: trees 178 (174-182), CGR 416.5, slots 512, prevVelocity 2.42. Vanilla site 5: 80 / 490 / 1198-1242. Site 4: 127 / 433 / 643 or 433.
+
+### Site 8 (planecrashPos5), 2 starts each
+| set-up | TreeHealth | CGR | mutantAI | slots | place x, z | prevVelocity | control (plugin line) |
+|---|---|---|---|---|---|---|---|
+| 1 x3, default step (0) | 176, 176 | 415, 414 | 14, 15 | 512, 512 | -245.982, 415.014 / -245.980, 415.009 | 0.53, 0.53 | 9.8 s (ff 6.2 s real, 1180 frames) |
+| 2 x1.1 | 179, 179 | 414, 412 | 14, 13 | 512, 512 | -245.972, 414.989 / -245.976, 414.998 | 2.40, 2.32 | 17.6 s (ff 13.9 s real) |
+| 3 x3, ForwardStep 0.1667 (old) | 113, 113 | 262, 262 | 12, 13 | 412, 412 | -245.983, 415.018 / -245.986, 415.022 | 1.07, 1.45 | 10.3 s (ff 6.7 s real) |
+| 4 x0.9 | 113, 113 | 262, 262 | 14, 13 | 412, 412 | -245.972, 414.989 (both) | 2.44, 2.41 | 20.5 s (ff 16.9 s real, 4917 frames) |
+| x4 | see below | | | | | | |
+| x5 | 172, 172 | 408, 408 | 14, 16 | 512, 512 | -245.981, 415.014 / -245.988, 415.029 | 1.72, 0.96 | 7.9 s (ff 4.3 s real, 645 frames) |
+| x10 | 156, 159 | 371, 382 | 14, 13 | 512, 512 | -245.983, 415.012 / -245.982, 415.005 | 0.74, 0.60 | 6.5 s (ff 2.9 s real, 252 frames) |
+
+Steps 1-3 as the suspect predicted: the default step gives vanilla's world at x3 and x1.1 (176-179 trees, CGR 412-415, slots 512), and the old step at the same x3 gives 113 again. Step 4: x0.9 gives 113. The step 4 stop condition ("any change of rate is the trigger") is not met: steps 1 and 2 show forwards that match; at x0.9 no cap is set but every frame moves the game 0.9 of its real length, so it falls under the long-frame reading too (the frame moves less than vanilla's min(real, 0.3333) in game time). (The first x1.1 try failed in the driver: "the test bridge did not take 'set ...'" right after launch; rerun gave the row above.)
+
+### Site 5 and site 4 at x3 (default), 2 starts each
+| site | TreeHealth | CGR | mutantAI | slots | place x, z | prevVelocity | control |
+|---|---|---|---|---|---|---|---|
+| 5 | 79, 79 | 488, 488 | 12, 14 | 498, 498 | 239.744, 851.191 | 0.015, 0.008 | 9.7 s (ff 6.1 s real) |
+| 4 | 127, 127 | 433, 433 | 14, 12 | 643, 643 | 891.729, 349.767 | 0.015, 0.015 | 9.6 s (ff 5.9 s real) |
+Site 5 trees 79 / CGR 488 are at vanilla's 80 / 490 (round 2: 73 / 460). The greeble slots stay at 498 against vanilla's 1198-1242 (as x1 in round 2), so that one is not a long-frame effect.
