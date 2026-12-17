@@ -434,5 +434,41 @@ namespace ForestOverlay.Tests
             Assert.Equal(3f, s.StuckGap(st), 2);      // 24 - the band's own 21
             Assert.False(s.Covered(0f, 24f, 27f));
         }
+
+        [Fact]
+        public void AStuckBandOfGapZeroPaintsWhereItDrew()
+        {
+            // a band recorded with no gap (Band, gap 0): StuckGap is 0, so the painted band starts at StuckY
+            BlockScroll s = new BlockScroll();
+            s.BeginRecord();
+            int b = s.Band(0f, 400f, 0f, 32.5f, 0);
+            float y = 32.5f;
+            for (int r = 0; r < 8; r++) { s.Row(y); y += 32.5f; }
+            s.EndBand(b, y);
+            s.Commit(y, 100f, 0f);
+            s.Step(1);
+            int st = s.Stuck(0f);
+            Assert.True(st >= 0);
+            Assert.Equal(0f, s.StuckGap(st), 2);
+            Assert.Equal(32.5f, s.Cover(st), 2);
+        }
+
+        [Fact]
+        public void AStuckBandKeepsItsFullGapOverARowOfItsOwnHeight()
+        {
+            // the Settings KEYS record: gap 6 inside a 32.5 row, the next row at 32.5 -> the gap stays 6 (no jump)
+            BlockScroll s = new BlockScroll();
+            s.BeginRecord();
+            s.Row(0f);
+            int b = s.MarkBand(0f, 400f, 0f, 32.5f, 0, 6f);
+            float y = 32.5f;
+            for (int r = 0; r < 8; r++) { s.Row(y); y += 32.5f; }
+            s.EndBand(b, y);
+            s.Commit(y, 100f, 0f);
+            s.Step(1);
+            int st = s.Stuck(0f);
+            Assert.True(st >= 0);
+            Assert.Equal(6f, s.StuckGap(st), 2);
+        }
     }
 }

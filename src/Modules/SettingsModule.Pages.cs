@@ -391,7 +391,8 @@ namespace ForestOverlay.Modules
         // group is in view (T-0775).
         private float DrawBandHead(float x, float y, float w, GUIContent text, int tag, out int band)
         {
-            band = _blocks.Band(x, w, y + _off, RowH, tag);
+            _blocks.Row(y + _off);
+            band = _blocks.MarkBand(x, w, y + _off, RowH, tag, MenuRows.DenseGap);   // the real gap, so a stuck band paints where it drew (T-0895)
             if (_blocks.Shows(y, RowH)) MenuRows.PaintBand(new Rect(x, y + MenuRows.DenseGap, w, MenuRows.BandH), text, -1, false);
             return y + RowH;
         }
