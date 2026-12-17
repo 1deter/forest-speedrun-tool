@@ -405,6 +405,7 @@ One line each, numbered as in [`docs/gotchas.md`](../gotchas.md) (full story, ve
 105. **A forced collection can be in the right place** - the collector's own trigger may be a couple of restores away; skipping the game's `GC.Collect` moved the pause into play (T-0202). Measure the trigger and where the pause lands; cut garbage instead. [judgement]
 108. **A stopwatch around a call misses the frames it sets off** - `UnloadUnusedAssets` and a queued `Invoke` land frames later; time an action by its frames (`FrameTimer.Spikes`), then split the long ones (T-0072). [judgement]
 111. **D3D11 flips textures under you** - `Graphics.DrawTexture` target to screen drew mirrored (use `Blit`); `Blit` ignores the material's texture scale / offset (draw a GL quad); a GL quad over a depth texture needs v flipped when `graphicsUVStartsAtTop` (T-0296). [judgement]
+133. **A load measured on one game mode says nothing about another** - the Standard game's save load takes `WaitPointFiveSeconds` at `timeScale` 0.1 (5 s real); a Creative save skips it, and the notes had said "not hit". Measure on a Standard save, read `timeScale` during a timed wait (T-0534). [judgement]
 113. **Per-point maths every frame is slow on the game's Mono** - Vector3 operators, lists and per-frame index lists cost 3x floats into arrays with a fixed index pattern (1.02 vs 0.30 ms, 1,491 points); time each phase live (T-0368). [judgement]
 
 ### UI
