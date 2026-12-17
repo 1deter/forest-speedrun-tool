@@ -644,8 +644,9 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent WireText = new GUIContent("Wireframe");
         private static readonly GUIContent BehindText = new GUIContent("Behind scenery");
         private static readonly GUIContent[] BehindWords = { new GUIContent("HIDDEN"), new GUIContent("SHOWN") };
-        private static readonly GUIContent DistanceText = new GUIContent("Draw distance (m)");
-        private static readonly GUIContent SkipText = new GUIContent("Skip bigger than (m)");
+        private static readonly GUIContent DistanceText = new GUIContent("Draw distance");
+        private static readonly GUIContent SkipText = new GUIContent("Skip bigger than");
+        private const string MetersUnit = " m";   // the value carries the unit, not the label (T-0930)
         private static readonly GUIContent LargestHead = new GUIContent("LARGEST DRAWN");
         private static readonly GUIContent HiddenHead = new GUIContent("HIDDEN");
         private static readonly GUIContent HideWord = new GUIContent("HIDE");
@@ -800,12 +801,12 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo(occ ? "Hide behind walls: on." : "Hide behind walls: off.");   // log: Hide behind walls
             }
             float set;
-            if (MenuRows.SliderRow(0f, ref y, cw, k, DistanceText, _radius, 5f, 120f, 120f, 1f, 0, false, out set)) _radius = set;
+            if (MenuRows.SliderRow(0f, ref y, cw, k, DistanceText, _radius, 5f, 120f, 120f, 1f, 0, MetersUnit, false, out set)) _radius = set;
 
             // skip bigger than: the slider greys in place while its tick is off
             {
                 float ry = y, slot = MenuRows.TickSide + 12f;   // the tick, and the gap before the number
-                if (MenuRows.SliderRow(0f, ref y, cw - slot, k, SkipText, _maxSize, MinSizeLimit, MaxSizeLimit, MaxSizeLimit, 1f, 0, !_limitSize, out set))
+                if (MenuRows.SliderRow(0f, ref y, cw - slot, k, SkipText, _maxSize, MinSizeLimit, MaxSizeLimit, MaxSizeLimit, 1f, 0, MetersUnit, !_limitSize, out set))
                 {
                     _maxSize = set;
                     FiltersChanged();
@@ -815,24 +816,24 @@ namespace ForestOverlay.Modules
                 MenuRows.Tick(cw - pad, ry + k.H * 0.5f, _limitSize, MenuRows.Hot(tr));
                 if (MenuRows.Click(tr)) { _limitSize = !_limitSize; FiltersChanged(); }
             }
-            if (_meshBoxLabel.Length > 0) y += UiText.Note(pad, y + 4f, rw, _meshBoxLabel) + 4f;
+            if (_meshBoxLabel.Length > 0) y += UiText.Note(pad, y + 4f, rw, _meshBoxLabel);   // a hover hint: no space reserved
             // which practice zones are drawn (T-0782: moved here from the Practice tab), apart from
             // the collider rows and their mesh line, its own note under it
             if (_practice == null) _practice = Host.Find<PracticeModule>();
-            if (_practice != null)
+            // The mock has no Zones row: off under "match the mock for now" (ViewsMock.ShowZonesRow, held T-0916)
+            if (_practice != null && ViewsMock.ShowZonesRow)
             {
                 y += 10f;
                 y = _practice.DrawZoneDisplayRow(0f, y, cw, k);
-                y += UiText.Note(pad, y + 4f, rw, ZonesNote) + 4f;
+                y += UiText.Note(pad, y + 4f, rw, ZonesNote);
             }
 
-            // the notes, grey under the rows
-            y += 10f;
-            if (_status.Length > 0) y += UiText.Note(pad, y, rw, _status) + 2f;
+            // the notes are hover hints (Note returns no height): they reserve no space under the rows
+            if (_status.Length > 0) y += UiText.Note(pad, y, rw, _status);
             SyncFlyHelp();
-            y += UiText.Note(pad, y, rw, _flyHelp) + 2f;
-            y += UiText.Note(pad, y, rw, BodyNote) + 2f;
-            y += UiText.Note(pad, y, rw, ShapesNote) + 4f;
+            y += UiText.Note(pad, y, rw, _flyHelp);
+            y += UiText.Note(pad, y, rw, BodyNote);
+            y += UiText.Note(pad, y, rw, ShapesNote);
 
             // --- what is drawn, what is hidden --------------------------------
             float bx = two ? cw + ViewsLayout.Gap : 0f, rx = bx + pad;   // the band's left, the rows'

@@ -1267,7 +1267,7 @@ namespace ForestOverlay.Modules
             if (_page == SpotPage.Local && _stripReason && _stripText.text.Length > 0) _msgs[n++] = _stripText;
             if (_page == SpotPage.Local && _stripStatus.text.Length > 0) _msgs[n++] = _stripStatus;
             if (PracticeMock.ShowRunAnswer && _runs != null && _selected != null && ReferenceEquals(_runs.ArmedSegment, _selected) && _runs.RunAnswer.text.Length > 0) _msgs[n++] = _runs.RunAnswer;
-            if (_page == SpotPage.Local && PracticeMock.ShowsStatus(_status) && PracticeMock.StatusLive(Time.unscaledTime - _statusAt))
+            if (_page == SpotPage.Local && PracticeMock.ShowsStatus(_status) && (PracticeMock.StatusLive(Time.unscaledTime - _statusAt) || PracticeMock.StatusLasts(_status, _status == GroupPrompt, _unsaved.Count)))
             {
                 if (!ReferenceEquals(_statusShownFor, _status)) { _statusShownFor = _status; _statusShown.text = _status; }
                 _msgs[n++] = _statusShown;
@@ -1423,8 +1423,10 @@ namespace ForestOverlay.Modules
         private void DrawList(Rect area)
         {
             int total = Mathf.Min(_rows.Count, _rowLabels.Count);
-            float top = area.y;
-            int vis = Mathf.Max(1, (int)(area.height / RowHeight));
+            // the first band's own ground (DenseGap) sits in the find line's 14 px margin: the band's top is at
+            // the mock's 300, not 8 px under it (T-0929)
+            float top = area.y - MenuRows.DenseGap;
+            int vis = Mathf.Max(1, (int)((area.height + MenuRows.DenseGap) / RowHeight));
             bool scrolls = total > vis;
             _listFirst = RowScroll.Clamp(_listFirst, total, vis);
             if (scrolls)
@@ -2468,7 +2470,7 @@ namespace ForestOverlay.Modules
             if (ok) _autosaveFails = 0;
             if (!ok)
             {
-                _status = "Autosave failed - see log (" + _unsaved.Count + " unsaved). Retrying.";
+                _status = PracticeMock.AutosaveFailedPrefix + " - see log (" + _unsaved.Count + " unsaved). Retrying.";
                 if (++_autosaveFails < MaxAutosaveRetries)
                     _autosave.Edit(Time.realtimeSinceStartup);   // tries again after the quiet time
             }

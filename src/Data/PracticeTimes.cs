@@ -329,6 +329,9 @@ namespace ForestOverlay.Data
         /// stats (health, stamina ... armor), the Items fold and the layout rows (one line per group, joins) - the
         /// values stay saved but no longer draw (T-0901; the held review is T-0916; the drawn label is MarkSpec.Limited).
         public static readonly bool ShowLabelExtras = false;
+        /// WORLD's Zones row (ALL / NEXT ONLY / OFF, moved from Practice by T-0782): the mock has no row for it. Off: the row
+        /// is not drawn, the setting stays (T-0930; the held review is T-0916).
+        public static readonly bool ShowZonesRow = false;
     }
 
     /// What the Practice pane leaves out because the T-0712 mock has no row for it (author, 2026-12-17:
@@ -342,11 +345,28 @@ namespace ForestOverlay.Data
         /// The pane's foot line shows the run's answer ("finished 00:10.918 NEW BEST") and the "-> spot" breadcrumb.
         public static readonly bool ShowRunAnswer = false;
 
+        /// The ONLINE picked pane (T-0935): the mock's is the name with BY, the rule and two plain tables. Off: the DOWNLOADED
+        /// tag line, the SPLITS / TOP TIMES bands over the tables, and the DUPLICATE / REMOVE actions of a downloaded copy
+        /// (REMOVE stays reachable from nowhere else: the held review is T-0914; the code and the copies stay).
+        public static readonly bool ShowOnlineExtras = false;
+
+        /// The LOCAL / ONLINE words: the mock's .sub 22 px is the kit's size 16, the same as Views' page row (T-0929).
+        public const int PageWordSize = 16;
+
         /// How long a status stays on the pane's foot (T-0933: a finished "Deleted." stayed for good).
         public const float StatusSeconds = 8f;
 
         /// A status of this age (seconds since it was set) is still shown.
         public static bool StatusLive(float age) { return age < StatusSeconds; }
+
+        /// The statuses that do not fade (T-0933): the prompt waiting for the runner's typing, and the autosave
+        /// failure while spots are still unsaved. Only a finished action's status fades.
+        public const string AutosaveFailedPrefix = "Autosave failed";
+        public static bool StatusLasts(string status, bool waitingPrompt, int unsaved)
+        {
+            if (waitingPrompt) return true;
+            return unsaved > 0 && status != null && status.StartsWith(AutosaveFailedPrefix);
+        }
 
         /// A status line the pane's foot shows: the "-> name" breadcrumb is the mock's no.
         public static bool ShowsStatus(string status)

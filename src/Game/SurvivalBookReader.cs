@@ -192,9 +192,8 @@ namespace ForestOverlay.Game
         }
 
         /// A to-do field's name to the neutral key the wording table takes (Data/BookWords.Todo). Only the names
-        /// game-notes *Survival book* confirms are matched: _son, _camp, _food, _cave1.._cave10, SinkHoleTodoTask,
-        /// PassengersTodoTask. The C# names of the other tasks (defenses, red man, climbing axe, rebreather, Megan,
-        /// sacrifice) are not read from the game yet (T-0921), so they fall to their own name as words, the
+        /// game-notes *Survival book* confirms are matched: _son, _camp, _food, _cave1.._cave10, _megan, _sacrifice, SinkHoleTodoTask,
+        /// PassengersTodoTask. The C# names of the other tasks (defenses, red man, climbing axe, rebreather) are not read from the game yet (T-0921), so they fall to their own name as words, the
         /// "TodoTask" suffix dropped (ordinal), never a guessed match.
         private static string TaskWords(string field)
         {
@@ -205,6 +204,8 @@ namespace ForestOverlay.Game
             if (low == "son") return BookWords.Todo("timmy", 0);
             if (low == "camp") return BookWords.Todo("camp", 0);
             if (low == "food") return BookWords.Todo("food", 0);
+            if (low == "megan") return BookWords.Todo("megan", 0);
+            if (low == "sacrifice") return BookWords.Todo("sacrifice", 0);
             if (field == "SinkHoleTodoTask") return BookWords.Todo("sinkhole", 0);
             if (field == "PassengersTodoTask") return BookWords.Todo("passengers", 0);
             int n;

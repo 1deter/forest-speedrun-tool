@@ -419,9 +419,17 @@ namespace ForestOverlay.Tests
             Assert.False(PracticeMock.ShowsStatus("-> UIsweepA (where its save puts you)"));
             Assert.False(PracticeMock.ShowsStatus(""));
             Assert.True(PracticeMock.ShowsStatus("Times cleared."));
+            Assert.False(PracticeMock.ShowOnlineExtras);   // T-0935: no bands, tag, DUPLICATE / REMOVE on ONLINE
+            Assert.False(ViewsMock.ShowZonesRow);   // T-0930: the mock has no Zones row
+            Assert.Equal(16, PracticeMock.PageWordSize);   // T-0929: LOCAL / ONLINE at Views' page-row size
             Assert.True(PracticeMock.StatusLive(0f));
             Assert.True(PracticeMock.StatusLive(PracticeMock.StatusSeconds - 0.1f));
             Assert.False(PracticeMock.StatusLive(PracticeMock.StatusSeconds));
+            // T-0933: a waiting prompt and an autosave failure with unsaved spots do not fade; a finished action does.
+            Assert.True(PracticeMock.StatusLasts("Made here.", true, 0));
+            Assert.True(PracticeMock.StatusLasts("Autosave failed - see log (2 unsaved). Retrying.", false, 2));
+            Assert.False(PracticeMock.StatusLasts("Autosave failed - see log (0 unsaved). Retrying.", false, 0));
+            Assert.False(PracticeMock.StatusLasts("Deleted.", false, 3));
             Assert.False(PracticeMock.ShowMore);
         }
 
