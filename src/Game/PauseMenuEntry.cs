@@ -30,6 +30,12 @@ namespace ForestOverlay.Game
     // (UIPlayTween.Play(false)). The press is acted on in Tick, not inside
     // the game's input read.
     //
+    // ESC ON THE GAME'S OWN OPTIONS PAGE (T-0894): the game's Esc there closes the whole
+    // menu and the next one reopens on Options (read live, game-notes). With the overlay
+    // closed, Panel - Options up and Panel - Main off, the Esc is hidden and Tick clicks
+    // the page's Icons/Button - Back (SendMessage OnClick, as NGUI's own click does): the
+    // list comes back as the page's BACK does.
+    //
     // All NGUI / game names are read by reflection (hard rule 1).
     // ------------------------------------------------------------------
     public sealed class PauseMenuEntry
@@ -61,6 +67,7 @@ namespace ForestOverlay.Game
         private object _hud;
         private GameObject _pause, _panelMain, _panelOptions, _entry;
         private string _closeBy = "Esc";   // what asked the close: Esc (default, the game's key), BACK, F2
+        private bool _pendingOptionsBack;
         private bool _tried, _menuWasOn, _pendingBack, _pendingLeave, _pendingCloseShown, _pendingLeaveShown, _slidePending;
         // The game's list was already out when the overlay opened (the pause menu was on its
         // OPTIONS page: opened there by F2, or reopened there after an Esc out of it). The
@@ -191,6 +198,13 @@ namespace ForestOverlay.Game
             }
             if (!__result || e == null || (button != "Esc" && button != "Back")) return;
             int f = Time.frameCount;
+            if (button == "Esc" && !e._back.OverlayOpen && !e._shown() && e.OnOptionsPage())
+            {
+                // The game's own Options page: Esc is BACK, not "close the whole menu" (T-0894).
+                if (f != _handledFrame) { _handledFrame = f; e._pendingOptionsBack = true; }
+                __result = false;
+                return;
+            }
             if (f != _handledFrame)
             {
                 if (!e._back.OverlayOpen)
@@ -307,6 +321,13 @@ namespace ForestOverlay.Game
                 return;
             }
 
+            if (_pendingOptionsBack)
+            {
+                _pendingOptionsBack = false;
+                OptionsBack();
+                return;
+            }
+
             if (_pendingLeave)
             {
                 // The first Esc only leaves the box (the focus is let go here: an
@@ -344,10 +365,47 @@ namespace ForestOverlay.Game
             }
         }
 
+        // The game's Options page is up with the list out (Panel - Options on, Panel - Main off, as read live).
+        private bool OnOptionsPage()
+        {
+            return _panelOptions != null && _panelMain != null && _panelOptions.activeInHierarchy && !_panelMain.activeSelf;
+        }
+
+        // Esc on the Options page: a click on its BACK button (the active tab's clone name varies, so it is
+        // found by its path under Panel - Options: Icons/Button - Back). A page without one: the game's own Esc.
+        private void OptionsBack()
+        {
+            try
+            {
+                Transform back = _panelOptions == null ? null : FindBack(_panelOptions.transform);
+                if (back != null)
+                {
+                    back.gameObject.SendMessage("OnClick", SendMessageOptions.DontRequireReceiver);
+                    _log.LogInfo("PauseEntry: Esc on the game's Options page - clicked its BACK (" + back.parent.parent.name + ")");
+                    return;
+                }
+                _log.LogInfo("PauseEntry: Esc on the game's Options page - no BACK button found, the menu closes as the game does");
+                MenuClose.TogglePause();
+            }
+            catch (Exception ex) { _log.LogWarning("PauseEntry: Esc on the Options page failed: " + ex.Message); }
+        }
+
+        private static Transform FindBack(Transform t)
+        {
+            if (!t.gameObject.activeInHierarchy) return null;
+            if (t.name == "Button - Back" && t.parent != null && t.parent.name == "Icons" && t.parent.parent != null) return t;
+            for (int i = 0; i < t.childCount; i++)
+            {
+                Transform r = FindBack(t.GetChild(i));
+                if (r != null) return r;
+            }
+            return null;
+        }
+
         private void Forget()
         {
             _hud = null; _pause = null; _panelMain = null; _panelOptions = null; _entry = null; _tween = null;
-            _tried = false; _listWasOut = false; _pendingBack = false; _pendingLeave = false; _pendingLeaveShown = false; _pendingCloseShown = false;
+            _tried = false; _listWasOut = false; _pendingBack = false; _pendingOptionsBack = false; _pendingLeave = false; _pendingLeaveShown = false; _pendingCloseShown = false;
             _back.Closed();
             _grace.On();
         }

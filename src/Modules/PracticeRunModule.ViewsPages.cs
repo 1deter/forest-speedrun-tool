@@ -422,7 +422,7 @@ namespace ForestOverlay.Modules
 
             y = DrawWatch(x, y, w, k);
 #if DEV
-            y = DrawValueChooser(y, w);
+            if (ViewsMock.ShowWatchDetails) y = DrawValueChooser(y, w);   // the mock has no such block (T-0886; kept choice still drives the bar)
 #endif
             return y + 4f;
         }

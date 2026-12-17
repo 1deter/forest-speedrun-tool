@@ -33,12 +33,13 @@ namespace ForestOverlay.Tests
 
         [Theory]
         [InlineData("timmy", 0, "Find Timmy")]
-        [InlineData("shelter", 0, "Build a shelter")]
-        [InlineData("cave", 3, "Explore cave 3")]
-        [InlineData("cave", 10, "Explore cave 10")]
+        [InlineData("camp", 0, "Set up camp")]
+        [InlineData("cave", 3, "Explore wet cave")]
+        [InlineData("cave", 10, "Explore waterfall cave")]
+        [InlineData("sacrifice", 0, "Find live sacrifice")]
+        [InlineData("FoundBoar", 0, "Found Boar")]
         [InlineData("cave", 0, "Explore a cave")]
-        [InlineData("FindMeganTodoTask", 0, "Find Megan")]
-        [InlineData("megan", 0, "Megan")]
+        [InlineData("megan", 0, "Find a new sacrifice")]
         [InlineData("", 0, "Unknown")]
         [InlineData(null, 0, "Unknown")]
         public void ATodoKeyReadsAsWords(string key, int n, string want)

@@ -902,6 +902,31 @@ rather than by name, so a game update adds objectives for free.
 The older `SurvivalBookTodo` also exists and adds `FindTimmyTodoTask` /
 `FindMeganTodoTask` — check which is live.
 
+### The to-do wording and Timmy's drawings (bridge read, 2026-12-17, T-0921)
+
+The book's own to-do text is a `TextMesh.text` under `Pages/12 0 Todo` (lowercase as
+the game holds it): Son "Find timmy"; Camp "set up camp"; Food "find and cook food";
+Defenses "set up defenses"; Redman "find the red man"; Climbing axe "Find way to
+climb rock walls"; Rebreather "Find way to stay underwater longer"; SinkHole "find a
+way into the sinkhole"; Passengers "find the missing plane passengers"; Megan "find a
+new sacrifice"; Sacrifice "find live sacrifice"; Cave1 "explore dead cave"; Cave2
+"explore hanging cave"; Cave3 "explore wet cave"; Cave4 "keep exploring hanging
+cave"; Cave5 "explore submerged cave"; Cave6 "explore lawyers cave"; Cave7 "explore
+chasm cave"; Cave8 "explore sinkhole cave"; Cave9 "explore ledge cave"; Cave10
+"explore waterfall cave". The handles under `Root_Left` / `Root_Right` "11 Megan" and
+"11 Sacrifice" map to `_megan` / `_sacrifice`. `Data/BookWords.Todo` uses these
+(first letter capitalised, "Timmy" a name). The C# field names of Defenses, Redman,
+Climbing axe, Rebreather, Megan, Sacrifice are not read yet (`SurvivalBookReader.TaskWords`
+matches a part of the name).
+
+`Prefabs.Instance.TimmyDrawingsMats` holds 11 materials `TimmyPaper_00..10`; main
+texture of each: 0 planecrash, 1 cannibalhead, 2 hellcavedoor, 3 happytimmy, 4
+robothero, 5 redmantimmy, 6 sinkhole, 7 sinkholebottom, 8 rebreather, 9 redcorridor,
+10 holdingaxe. Only a pickup's `DrawingPickUp._id` 10 (`TimmyDrawing_10_PickUp`) is
+confirmed to render `TimmyPaper_10`; the plane drawings `TimmyDrawing_04/05/06` are not
+pickups and use materials 03 / 04 / 04, so `_id` -> material is not proven uniform.
+The mock's drawing names (BookWords) are not these; they stay off (`DrawingsNamed`).
+
 ### The open page (IL, v0.24.0)
 
 There is **no page number**. Pages are GameObjects switched on and off by
@@ -3316,6 +3341,14 @@ section.
     is off); after Options' BACK `Panel - Options` is off again and
     `Panel - Main` on. An Esc out of OPTIONS closes the menu, and the next
     pause reopens on the Options page with `Panel - Main` already off.
+  - **Esc on Options, read live** (2026-12-17, T-0894): at the title Esc on
+    Options does nothing (vanilla). In a game Esc on OPTIONS closes the whole pause
+    menu (`Panel - Options` and `Panel - Main` both inactive); the next Esc reopens on
+    Options (`Panel - Options` active, `Panel - Main` inactive). BACK is
+    `HudGui/PauseMenu/LeftScreenAnchor/Panel - Options/Option Panel_Graphics(Clone)/
+    Icons/Button - Back` (the tab's clone name varies; clicking it returns to the
+    list); OPTIONS is `HudGui/PauseMenu/Panel - Main/Button - Options`. The overlay
+    sends `OnClick` to the BACK object (NGUI's own click message) - not yet proved.
   - **Esc and Back**: the injected `Esc` in OPTIONS closed the **whole**
     menu (view World, both panels off; `PlayerInventory.Update`: Esc
     with view Pause -> `TogglePauseMenu`), and the next Esc reopened it

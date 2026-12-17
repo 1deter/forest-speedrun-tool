@@ -192,21 +192,32 @@ namespace ForestOverlay.Game
         }
 
         /// A to-do field's name to the neutral key the wording table takes (Data/BookWords.Todo):
-        /// _son, _camp, _food, _cave1.._cave10, SinkHoleTodoTask, PassengersTodoTask (game-notes);
-        /// any other field is read as words from its own name.
+        /// _son, _camp, _food, _cave1.._cave10, SinkHoleTodoTask, PassengersTodoTask (game-notes); the other tasks
+        /// (defenses, red man, climbing axe, rebreather, Megan, sacrifice) are matched on a part of their name (the
+        /// field names are not read yet, T-0921); any other field is read as words from its own name, the
+        /// "TodoTask" suffix dropped here.
         private static string TaskWords(string field)
         {
             if (string.IsNullOrEmpty(field)) return BookWords.Todo(null, 0);
             string low = field.TrimStart('_').ToLowerInvariant();
-            if (low == "son" || low == "findtimmytodotask") return BookWords.Todo("timmy", 0);
-            if (low == "camp") return BookWords.Todo("shelter", 0);
+            if (low.EndsWith("todotask") && low.Length > 8) low = low.Substring(0, low.Length - 8);
+            if (low == "son" || low == "findtimmy") return BookWords.Todo("timmy", 0);
+            if (low == "camp") return BookWords.Todo("camp", 0);
             if (low == "food") return BookWords.Todo("food", 0);
-            if (low == "sinkholetodotask") return BookWords.Todo("sinkhole", 0);
-            if (low == "passengerstodotask") return BookWords.Todo("passengers", 0);
+            if (low == "sinkhole") return BookWords.Todo("sinkhole", 0);
+            if (low == "passengers") return BookWords.Todo("passengers", 0);
+            if (low.IndexOf("defen") >= 0) return BookWords.Todo("defenses", 0);
+            if (low.IndexOf("redman") >= 0) return BookWords.Todo("redman", 0);
+            if (low.IndexOf("climb") >= 0) return BookWords.Todo("climbingaxe", 0);
+            if (low.IndexOf("rebreath") >= 0) return BookWords.Todo("rebreather", 0);
+            if (low.IndexOf("megan") >= 0) return BookWords.Todo("megan", 0);
+            if (low.IndexOf("sacrific") >= 0) return BookWords.Todo("sacrifice", 0);
             int n;
             if (low.StartsWith("cave") && low.Length > 4 && int.TryParse(low.Substring(4), out n) && n >= 1 && n <= 10)
                 return BookWords.Todo("cave", n);
-            return BookWords.Words(field.TrimStart('_'));
+            string raw = field.TrimStart('_');
+            if (raw.EndsWith("TodoTask") && raw.Length > 8) raw = raw.Substring(0, raw.Length - 8);
+            return BookWords.Words(raw);
         }
     }
 }
