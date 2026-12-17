@@ -290,7 +290,9 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             online = row.Nonce != null, issued = Iso(row.IssuedMs), received = Iso(row.LogMs), checkpoints = cps.Count,
             ended = row.LogMs != null, endReason = row.EndReason, durationMs = row.EndMs, finalTimerMs = row.FinalTimerMs,
             steps = row.Steps, flags = j?.Flags ?? 0, verdict = j?.Verdict ?? "running", why = j?.Why ?? Lines(row.Why),
-            recording = j?.Recording, findings = j?.Findings, checks = j?.Checks, rules = j?.Category, moves = j?.Moves, rundown = j?.Rundown,
+            recording = j?.Recording, findings = j?.Findings,
+            // The category's own rules the attempt broke (spot, start state, start / end; T-0872): red, under the verdict.
+            offRule = j?.OffRule ?? new string[0], checks = j?.Checks, rules = j?.Category, moves = j?.Moves, rundown = j?.Rundown,
             events = j?.Events, eventGroups = j?.EventGroups, report = j?.Report, loads = j?.Loads, path = j?.Path,
             modApi = j?.ModApi ?? false, mods = j?.Mods ?? "",
             approved = row.ApprovedBy != null,
@@ -752,7 +754,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
                                  string Plugin, string Started, string StartedAt, string Mode, int Flags, object Category, object Moves,
                                  List<string> Rundown, object Events, object EventGroups, string Verdict, string[] Why, object Findings,
                                  object Recording, string Report, object Loads, List<double[]> Path, bool ModApi, string Mods,
-                                 ILookup<string, (int N, long RealMs, long TimerMs)> Codes, object Checks, object Start);
+                                 ILookup<string, (int N, long RealMs, long TimerMs)> Codes, object Checks, object Start, string[] OffRule);
 
     /// The logs' size the cache may hold (characters of log text); past it,
     /// it starts again. Settable for the tests.
@@ -840,7 +842,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         }).ToList();
         var eventGroups = EventGroups(notes).Select(g => new { id = g.Id, label = g.Label, count = g.Count }).ToList();
         var implausible = Implausibles(replay);
-        var (verdict, all) = Overall(row.Verdict, why, report, allowed, cat, Texts(implausible), OffRule(replay, cat));
+        var offRule = OffRule(replay, cat);
+        var (verdict, all) = Overall(row.Verdict, why, report, allowed, cat, Texts(implausible), offRule);
         var (_, list) = JudgeReport(report, allowed, null, cat);
         var j = new Judged(row.LogMs.Value, allowedVersion, parsed.Category ?? "", parsed.CategoryVersion, cat != null, text.Length,
             replay.Plugin, replay.Started, parsed.StartedAt, parsed.Started, replay.Flags.Count, Categories.View(cat), moves,
@@ -850,7 +853,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             ModApiSession(replay, parsed), ModsSession(replay, parsed),
             replay.Steps.ToLookup(st => st.Code ?? "", st => (st.N, st.RealMs, st.TimerMs)),
             implausible.Select(x => new { realMs = x.RealMs, text = x.Text }).ToList(),
-            Categories.StartView(parsed));
+            Categories.StartView(parsed), offRule.ToArray());
         lock (_judged)
         {
             _verdicts[id] = new Brief(j.LogMs, j.AllowedVersion, j.CategoryId, j.CategoryVersion, j.CategoryFound, j.Verdict,

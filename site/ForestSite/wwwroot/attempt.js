@@ -244,6 +244,9 @@ async function attemptPage(id) {
     el("section", { class: "verdict v-" + (VERDICTS[a.verdict] ? a.verdict : "running") },
       el("div", { class: "vhead" }, el("span", { class: "mark", "aria-hidden": "true" }, MARKS[a.verdict] || "…"), head),
       el("p", null, says),
+      // The category's rules the attempt broke (wrong spot or start state, where the clock started or
+      // stopped; T-0872): the reason the box is red when the codes and the report are fine.
+      a.offRule && a.offRule.length ? lineList(a.offRule.map(t => ["red", t])) : null,
       // Whatever the colour: the tool does not rule on a run (T-0479).
       el("p", { class: "note" }, "This is not a ruling on the run. For a record, a moderator compares this attempt's path and events with the video.")),
     el("div", { class: "tablewrap" }, el("table", { class: "facts" }, el("tbody", null,
