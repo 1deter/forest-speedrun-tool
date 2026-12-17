@@ -122,7 +122,7 @@ namespace ForestOverlay.Data
         }
 
         /// The scenery block of WORLD (it stands between the viewer and the trigger).
-        public static readonly float[] WorldBlock = { 5.5f, 2.5f, 3.2f, 5f, 5f, 1.4f };   // centre x y z, size x y z
+        public static readonly float[] WorldBlock = { 3.2f, 2.5f, 3.2f, 4f, 5f, 1.4f };   // centre x y z, size x y z: before most of the trigger, clear of the sphere (T-0833)
 
         // RUN LINES / REPLAY: the block the compared line passes behind, and the house.
         public const int BlockPathAt = 19;

@@ -95,7 +95,7 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void WorldTrigger_SitsInsideThePreview_WithRoomForItsLabel()
+        public void WorldTrigger_SitsInsideThePreview_LeftOfThreeQuarters()
         {
             // T-0833: the trigger sample ran out of the preview's right edge. Project its corners
             // through the WORLD view (FOV 50, the frame's aspect) and keep them left of 0.75.
@@ -116,6 +116,20 @@ namespace ForestOverlay.Tests
                     Assert.True(depth > 0);
                     Assert.True(side / depth / half < 0.75, "trigger corner at " + (side / depth / half).ToString("0.00") + " of the half-width");
                 }
+        }
+
+        [Fact]
+        public void WorldBlock_StandsBeforeMostOfTheTrigger_ClearOfTheSphere()
+        {
+            float[] b = PreviewRigMath.WorldBlock;
+            float bl = b[0] - b[3] * 0.5f, br = b[0] + b[3] * 0.5f;
+            float cx, cy, cz, sx, sy, sz;
+            PreviewRigMath.WorldShape(1, out cx, out cy, out cz, out sx, out sy, out sz);
+            float tl = cx - sx * 0.5f, tr = cx + sx * 0.5f;
+            Assert.True(b[2] + b[5] * 0.5f < cz - sz * 0.5f);                                   // between the viewer and the trigger
+            Assert.True(System.Math.Min(br, tr) - System.Math.Max(bl, tl) > (tr - tl) * 0.5f);  // hides over half of it
+            PreviewRigMath.WorldShape(PreviewRigMath.WorldSphere, out cx, out cy, out cz, out sx, out sy, out sz);
+            Assert.True(bl > cx + sx || b[2] + b[5] * 0.5f < cz - sx || b[2] - b[5] * 0.5f > cz + sx);  // not through the sphere
         }
 
         [Fact]

@@ -97,7 +97,8 @@ namespace ForestOverlay.Modules
         {
             string id = _onFollowCopy;
             _onFollowCopy = null;
-            if (!OnlineSpots.FollowsCopy(id, _onId)) return;
+            // the runner left ONLINE meanwhile: a pick made on LOCAL stays
+            if (_page != SpotPage.Online || !OnlineSpots.FollowsCopy(id, _onId)) return;
             Segment copy = OnlineCopy(id);
             if (copy != null && !ReferenceEquals(_selected, copy)) Select(copy);
         }
