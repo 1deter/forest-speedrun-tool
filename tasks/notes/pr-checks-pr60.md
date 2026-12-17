@@ -147,7 +147,7 @@ Set-up as rounds 2-3 (Slot1 / Slot3 backed up as `*.deter-backup-pr60r4`, cfg + 
 | 2 x1.1 | 179, 179 | 414, 412 | 14, 13 | 512, 512 | -245.972, 414.989 / -245.976, 414.998 | 2.40, 2.32 | 17.6 s (ff 13.9 s real) |
 | 3 x3, ForwardStep 0.1667 (old) | 113, 113 | 262, 262 | 12, 13 | 412, 412 | -245.983, 415.018 / -245.986, 415.022 | 1.07, 1.45 | 10.3 s (ff 6.7 s real) |
 | 4 x0.9 | 113, 113 | 262, 262 | 14, 13 | 412, 412 | -245.972, 414.989 (both) | 2.44, 2.41 | 20.5 s (ff 16.9 s real, 4917 frames) |
-| x4 | see below | | | | | | |
+| x4 | 174, 174 | 411, 411 | 15, 14 | 512, 512 | -245.989, 415.031 / -245.989, 415.032 | 0.94, 1.40 | 8.4 s (ff 4.7 s real, 824 frames) |
 | x5 | 172, 172 | 408, 408 | 14, 16 | 512, 512 | -245.981, 415.014 / -245.988, 415.029 | 1.72, 0.96 | 7.9 s (ff 4.3 s real, 645 frames) |
 | x10 | 156, 159 | 371, 382 | 14, 13 | 512, 512 | -245.983, 415.012 / -245.982, 415.005 | 0.74, 0.60 | 6.5 s (ff 2.9 s real, 252 frames) |
 
@@ -159,3 +159,17 @@ Steps 1-3 as the suspect predicted: the default step gives vanilla's world at x3
 | 5 | 79, 79 | 488, 488 | 12, 14 | 498, 498 | 239.744, 851.191 | 0.015, 0.008 | 9.7 s (ff 6.1 s real) |
 | 4 | 127, 127 | 433, 433 | 14, 12 | 643, 643 | 891.729, 349.767 | 0.015, 0.015 | 9.6 s (ff 5.9 s real) |
 Site 5 trees 79 / CGR 488 are at vanilla's 80 / 490 (round 2: 73 / 460). The greeble slots stay at 498 against vanilla's 1198-1242 (as x1 in round 2), so that one is not a long-frame effect.
+
+### Fastest rate at site 8
+x3 176 (vanilla 174-182, CGR 415), x4 174 (edge of the range, CGR 411 against 416), x5 172 (just under, CGR 408), x10 156-159 (CGR 371-382; 113 at x10 before). The default step lifts every rate but trees keep falling with the rate: x3 is the fastest that sits clearly inside vanilla's range at site 8; x4 sits on its edge; x5 and x10 do not match. (Slots 512 at every rate.) x1.1 179, x1 matched in round 3.
+
+### Sampler, site 4 at x3, 10 starts (P12a, `--site 4`), against round 5 vanilla (parity-r5/r5/vanilla, 10 starts)
+Every one of 10: TreeHealth 127, CGR 433, greeble slots 643 (vanilla's 643 mode; vanilla has 433 in 4 of 10), mutantAI 12-15 (vanilla 14.1 mean; tool mean 13.4), place x 891.728-891.730, z 349.766-349.768 (vanilla 891.729 / 349.767: within 0.002 m), prevVelocity 0.008-0.016 (vanilla 0.014). Time to control 9.6 s (ff 5.9 s real, 1136-1162 frames), clock at control 16.34-16.54 s, time of day 303.42 (the sampler's control+35 time_of_day V 307.9 / T 308.0). parity-compare (tasks/notes/pr60-r4-tools/cmp4-site4-10v10.txt): TreeHealth, CullingGridRenderer, mutantAI, greebles.slots are in none of the exact-diff or different lists. exact_diff 58 (windGust 0 vs a value, camera flags, FocusLostAudio 2 / 1, NGUI statics), different 426 (clocks and counters: header.load_s V 3.43 / T 2.95, cost@control, atmosphere colours at the 4th digit, `WorkScheduler.CurrentTime` V 77.2 / T 57.2 at control+35, `RenderProxy.globalFrame`, `UIPanel.mUpdateFrame`, `AnimalSpawnController.lastUpdate` V 76 / T 56, `TreeWindSfxManager.sTreeInfoListPool.n` V 11 / T 24; none a world count). The greeble set that differed in round 2 (`Debris_TorchChunk_Large_High`, `LOD_PickUps`) is not in the lists any more.
+
+### After a save load (P12b with a slot load first; scratch driver diff in tasks/notes/pr60-r4-tools/parity-drive-r4b.diff)
+First step: Slot 3 loaded by the menu (held 20 s), then the reset to a new game at site 8: tool F7 hold (category `any-newgame-test`), vanilla Esc -> Exit to main menu -> New Game. (The driver stopped after each tool sample on its own "attempt 1 ended - reset" log check, which does not apply with no attempt before; the sample was written, so it was run once per sample.)
+| side (site 8, after Slot 3) | n | TreeHealth | CGR | mutantAI | slots | place x, z | prevVelocity | since plane |
+|---|---|---|---|---|---|---|---|---|
+| tool x3 | 2 | 176, 176 | 415, 415 | 13, 15 | 512, 512 | -245.986, 415.020 / -245.980, 415.009 | 0.27, 1.60 | 6.1 s, 6.1 s (control after 10.7 s, ff 6.0 s real) |
+| vanilla | 2 | 185, 180 | 417, 418 | 15, 13 | 512, 612 | -245.972, 414.989 / -245.976, 414.995 | 2.45, 2.34 | 15.4 s |
+After a save load vanilla keeps 180-185 trees (fresh-process range 174-182); the tool 176 / 176, so 4-9 trees (2-5 %) fewer, CGR 415 against 417-418. That is not the 113 collapse: the long-frame fix works after a load, with a small remaining gap that n 2 cannot size (vanilla's own spread at one site is 174-182). The cap after the load was not read live (assumed 9 per game-notes).

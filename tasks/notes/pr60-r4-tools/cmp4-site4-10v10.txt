@@ -1,0 +1,818 @@
+
+== P12a@site0: vanilla A/A over 10 sample(s) ==
+   20261216-211138-P12a-s2-L1.jsonl
+   20261216-212008-P12a-s8-L1.jsonl
+   20261217-000840-P12a-s33-L1.jsonl
+   20261217-001026-P12a-s34-L1.jsonl
+   20261217-001154-P12a-s35-L1.jsonl
+   20261217-001339-P12a-s36-L1.jsonl
+   20261217-001520-P12a-s37-L1.jsonl
+   20261217-001659-P12a-s38-L1.jsonl
+   20261217-001857-P12a-s39-L1.jsonl
+   20261217-002031-P12a-s40-L1.jsonl
+system                       fields  determ.  varying unordered
+1 player                        744      408      336         0
+2 PlayerStats                  8610     8292      318         0
+3 inventory                     186      186        0         0
+4 areas / scenes                301      293        8         0
+5 mode / preset                   7        7        0         0
+6 time                          854      694      160         0
+7 weather                       152      141       11         0
+8 enemies                      1840      247       95      1498
+9 animals / birds                 5        3        2         0
+10 world / greebles             516      482       34         0
+11 statics                     7607     7517       90         0
+12 engine                       160      151        9         0
+13 census                       972      825      147         0
+14 event registries             134      134        0         0
+15 health / cost                575      333      242         0
+meta meta (not judged)        14958    13858     1100         0
+
+== P12a@site1: vanilla A/A over 2 sample(s) ==
+   20261216-214235-P12a-s23-L1.jsonl
+   20261216-214359-P12a-s24-L1.jsonl
+system                       fields  determ.  varying unordered
+1 player                        744      412      332         0
+2 PlayerStats                  8610     8480      130         0
+3 inventory                     186      186        0         0
+4 areas / scenes                301      300        1         0
+5 mode / preset                   7        7        0         0
+6 time                          854      708      146         0
+7 weather                       152      143        9         0
+8 enemies                      1484      264       74      1146
+9 animals / birds                 8        3        5         0
+10 world / greebles             508      488       20         0
+11 statics                     7605     7527       78         0
+12 engine                       160      152        8         0
+13 census                       972      839      133         0
+14 event registries             134      134        0         0
+15 health / cost                575      354      221         0
+meta meta (not judged)        14767    14059      708         0
+
+== P12a@site10: vanilla A/A over 2 sample(s) ==
+   20261216-211302-P12a-s3-L1.jsonl
+   20261216-212714-P12a-s13-L1.jsonl
+system                       fields  determ.  varying unordered
+1 player                        733      451      282         0
+2 PlayerStats                  8419     8292      127         0
+3 inventory                     186      186        0         0
+4 areas / scenes                295      293        2         0
+5 mode / preset                   7        7        0         0
+6 time                          851      699      152         0
+7 weather                       150      141        9         0
+8 enemies                      1486      261       79      1146
+9 animals / birds                 4        2        2         0
+10 world / greebles             526      496       30         0
+11 statics                     7567     7499       68         0
+12 engine                       159      151        8         0
+13 census                       945      831      114         0
+14 event registries             134      134        0         0
+15 health / cost                562      348      214         0
+meta meta (not judged)        14756    14008      748         0
+
+== P12a@site11: vanilla A/A over 2 sample(s) ==
+   20261216-212132-P12a-s9-L1.jsonl
+   20261216-213742-P12a-s20-L1.jsonl
+system                       fields  determ.  varying unordered
+1 player                        733      408      325         0
+2 PlayerStats                  8419     8292      127         0
+3 inventory                     186      186        0         0
+4 areas / scenes                295      293        2         0
+5 mode / preset                   7        7        0         0
+6 time                          851      698      153         0
+7 weather                       150      141        9         0
+8 enemies                      1574      263       77      1234
+9 animals / birds                 5        4        1         0
+10 world / greebles             518      500       18         0
+11 statics                     7607     7527       80         0
+12 engine                       159      151        8         0
+13 census                       978      847      131         0
+14 event registries             134      134        0         0
+15 health / cost                562      344      218         0
+meta meta (not judged)        14833    14066      767         0
+
+== P12a@site2: vanilla A/A over 2 sample(s) ==
+   20261216-213258-P12a-s17-L1.jsonl
+   20261216-213551-P12a-s19-L1.jsonl
+system                       fields  determ.  varying unordered
+1 player                        744      408      336         0
+2 PlayerStats                  8610     8292      318         0
+3 inventory                     186      186        0         0
+4 areas / scenes                301      293        8         0
+5 mode / preset                   7        7        0         0
+6 time                          854      699      155         0
+7 weather                       152      141       11         0
+8 enemies                      1488      261       81      1146
+9 animals / birds                 6        3        3         0
+10 world / greebles             524      498       26         0
+11 statics                     7608     7515       93         0
+12 engine                       160      151        9         0
+13 census                       981      861      120         0
+14 event registries             134      134        0         0
+15 health / cost                575      353      222         0
+meta meta (not judged)        14800    14120      680         0
+
+== P12a@site3: vanilla A/A over 2 sample(s) ==
+   20261216-211714-P12a-s6-L1.jsonl
+   20261216-213002-P12a-s15-L1.jsonl
+system                       fields  determ.  varying unordered
+1 player                        744      408      336         0
+2 PlayerStats                  8610     8292      318         0
+3 inventory                     186      186        0         0
+4 areas / scenes                301      293        8         0
+5 mode / preset                   7        7        0         0
+6 time                          854      697      157         0
+7 weather                       152      141       11         0
+8 enemies                      1576      318       24      1234
+9 animals / birds                 9        3        6         0
+10 world / greebles             538      506       32         0
+11 statics                     7604     7529       75         0
+12 engine                       160      151        9         0
+13 census                       978      922       56         0
+14 event registries             134      134        0         0
+15 health / cost                575      350      225         0
+meta meta (not judged)        14852    14167      685         0
+
+== P12a@site4: vanilla A/A over 10 sample(s) ==
+   20261216-212256-P12a-s10-L1.jsonl
+   20261216-214048-P12a-s22-L1.jsonl
+   20261216-235518-P12a-s25-L1.jsonl
+   20261216-235709-P12a-s26-L1.jsonl
+   20261216-235849-P12a-s27-L1.jsonl
+   20261217-000028-P12a-s28-L1.jsonl
+   20261217-000227-P12a-s29-L1.jsonl
+   20261217-000407-P12a-s30-L1.jsonl
+   20261217-000533-P12a-s31-L1.jsonl
+   20261217-000708-P12a-s32-L1.jsonl
+system                       fields  determ.  varying unordered
+1 player                        744      404      340         0
+2 PlayerStats                  8610     8103      507         0
+3 inventory                     186      186        0         0
+4 areas / scenes                301      287       14         0
+5 mode / preset                   7        7        0         0
+6 time                          854      695      159         0
+7 weather                       152      139       13         0
+8 enemies                      1754      246       98      1410
+9 animals / birds                 6        2        4         0
+10 world / greebles             510      472       38         0
+11 statics                     7605     7513       92         0
+12 engine                       160      150       10         0
+13 census                       974      827      147         0
+14 event registries             134      134        0         0
+15 health / cost                575      319      256         0
+meta meta (not judged)        14910    13901     1009         0
+
+-- P12a@site4: tool (10 sample(s)) vs vanilla (10) --
+   20261217-080204-P12a-s1-L1.jsonl
+   20261217-080315-P12a-s2-L1.jsonl
+   20261217-080425-P12a-s3-L1.jsonl
+   20261217-080536-P12a-s4-L1.jsonl
+   20261217-080646-P12a-s5-L1.jsonl
+   20261217-080756-P12a-s6-L1.jsonl
+   20261217-080907-P12a-s7-L1.jsonl
+   20261217-081017-P12a-s8-L1.jsonl
+   20261217-081127-P12a-s9-L1.jsonl
+   20261217-081237-P12a-s10-L1.jsonl
+system                     exact mat exact dif equivalen different undecided n too sma  in range out of ra      seen    unseen tool only
+1 player                         404         0       218        46        54         0         0         0         8        14         0
+2 PlayerStats                   8103         0        73        50         2         0         0         0       376         6         0
+3 inventory                      186         0         0         0         0         0         0         0         0         0         0
+4 areas / scenes                 287         0         2         0         0         0         0         0        12         0         0
+5 mode / preset                    7         0         0         0         0         0         0         0         0         0         0
+6 time                           690         5         3       132        16         0         2         0         4         2         0
+7 weather                        139         0         0         2         7         0         0         0         4         0         0
+8 enemies                        244         2         6         0        86         0         0         0         5         1         0
+9 animals / birds                  2         0         0         0         4         0         0         0         0         0         1
+10 world / greebles              472         0         4         0        34         0         0         0         0         0         0
+11 statics                      7487        26        32        45         9         0         0         0         6         0         0
+12 engine                        146         4         0         0         8         0         0         0         2         0         0
+13 census                        823         4        32         0       115         0         0         0         0         0         0
+14 event registries              134         0         0         0         0         0         0         0         0         0         0
+15 health / cost                 302        17        27       151        52         0         0         0        16        10         0
+  exact_diff: 58 (first 58)
+    heavy@control+35.ai_summary.dist25.40  V=2  T=3
+    heavy@control+35.census.by_type.FocusLostAudio  V=2  T=1
+    heavy@control+35.census.excluded  V=2  T=3
+    heavy@control+35.clock.atmosphere.windGust  V=0  T=0.31572026
+    heavy@control+35.clock.atmosphere.windGustTarget  V=0  T=0.580334
+    heavy@control+35.engine.cameras[1]  V=AFSGrassDisplacementCamera|True|32|0  T=AFSGrassDisplacementCamera|False|32|0
+    heavy@control+35.engine.cameras[4]  V=MainCamNew|True|-134218019|0  T=MainCamNew|True|-134218017|0
+    heavy@control+5.ai_summary.dist25.40  V=2  T=3
+    heavy@control+5.census.by_type.FocusLostAudio  V=2  T=1
+    heavy@control+5.census.excluded  V=2  T=3
+    heavy@control+5.clock.atmosphere.windGust  V=0  T=0.109670371
+    heavy@control+5.clock.atmosphere.windGustDelta  V=0  T=0.03509222
+    heavy@control+5.clock.atmosphere.windGustTarget  V=0  T=0.370845556
+    heavy@control+5.engine.cameras[1]  V=AFSGrassDisplacementCamera|True|32|0  T=AFSGrassDisplacementCamera|False|32|0
+    heavy@control+5.engine.cameras[4]  V=MainCamNew|True|-134218019|0  T=MainCamNew|True|-134218017|0
+    light@c+0.frames.hist[1]  V=0  T=1
+    light@c+0.frames.hist[7]  V=0  T=1
+    light@c+1.frames.hist[1]  V=0  T=1
+    light@c+1.frames.hist[4]  V=0  T=1
+    light@c+2.frames.hist[1]  V=0  T=1
+    light@c+20.frames.hist[5]  V=0  T=1
+    light@c+21.frames.hist[5]  V=0  T=1
+    light@c+21.frames.hist[7]  V=1  T=0
+    light@c+23.frames.hist[5]  V=0  T=1
+    light@c+30.frames.hist[7]  V=0  T=1
+    light@c+31.frames.hist[7]  V=0  T=1
+    light@c+34.frames.hist[1]  V=0  T=1
+    light@c+35.frames.hist[7]  V=1  T=0
+    light@c+36.frames.hist[7]  V=0  T=1
+    light@c+5.frames.hist[1]  V=0  T=1
+    light@c+5.frames.hist[7]  V=1  T=0
+    light@c+6.frames.hist[7]  V=0  T=1
+    statics@control+35.Assembly-CSharp.values.NGUITools.mLoaded  V=true  T=false
+    statics@control+35.Assembly-CSharp.values.Serialization.UnitySerializer.Assemblies.n  V=44  T=42
+    statics@control+35.Assembly-CSharp.values.UICamera.lastWorldPosition[0]  V=-5.79039764  T=0
+    statics@control+35.Assembly-CSharp.values.UICamera.lastWorldPosition[1]  V=4.899241  T=0
+    statics@control+35.Assembly-CSharp.values.UICamera.lastWorldPosition[2]  V=-40.36  T=0
+    statics@control+35.Assembly-CSharp.values.UICamera.mSelected  V=destroyed:GameObject  T=null
+    statics@control+35.PlayMaker.values.HutongGames.PlayMaker.ActionData.currentActionIndex  V=4  T=2
+    statics@control+5.Assembly-CSharp.values.NGUIText.alignment  V=Center  T=Left
+    statics@control+5.Assembly-CSharp.values.NGUIText.baseline  V=94  T=18
+    statics@control+5.Assembly-CSharp.values.NGUIText.encoding  V=true  T=false
+    statics@control+5.Assembly-CSharp.values.NGUIText.finalLineHeight  V=78  T=15
+    statics@control+5.Assembly-CSharp.values.NGUIText.finalSize  V=117  T=22
+    statics@control+5.Assembly-CSharp.values.NGUIText.fontSize  V=78  T=15
+    statics@control+5.Assembly-CSharp.values.NGUIText.fontStyle  V=Bold  T=Normal
+    statics@control+5.Assembly-CSharp.values.NGUIText.gradient  V=true  T=false
+    statics@control+5.Assembly-CSharp.values.NGUIText.rectHeight  V=1000000  T=16
+    statics@control+5.Assembly-CSharp.values.NGUIText.rectWidth  V=1000000  T=260
+    statics@control+5.Assembly-CSharp.values.NGUIText.regionHeight  V=1000000  T=16
+    statics@control+5.Assembly-CSharp.values.NGUIText.regionWidth  V=1000000  T=260
+    statics@control+5.Assembly-CSharp.values.NGUITools.mLoaded  V=true  T=false
+    statics@control+5.Assembly-CSharp.values.Serialization.UnitySerializer.Assemblies.n  V=44  T=42
+    statics@control+5.Assembly-CSharp.values.UICamera.lastWorldPosition[0]  V=-5.79039764  T=0
+    statics@control+5.Assembly-CSharp.values.UICamera.lastWorldPosition[1]  V=4.899241  T=0
+    statics@control+5.Assembly-CSharp.values.UICamera.lastWorldPosition[2]  V=-40.36  T=0
+    statics@control+5.Assembly-CSharp.values.UICamera.mSelected  V=destroyed:GameObject  T=null
+    statics@control+5.Assembly-CSharp.values.UIDrawCall.mCache.n  V=11  T=10
+  different: 426 (first 426)
+    cost@control+5.main_ms  V mean 308.3  T mean 277.1  p 0.0070  (smallest reachable p 0.000)
+    cost@control+5.total_ms  V mean 364.9  T mean 300.5  p 0.0040  (smallest reachable p 0.000)
+    header.load_s  V mean 3.433  T mean 2.952  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.CurrentFogColor[0]  V mean 0.08123  T mean 0.08129  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.CurrentFogColor[1]  V mean 0.09721  T mean 0.09729  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.CurrentFogColor[2]  V mean 0.1052  T mean 0.1053  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.CurrentFogColor[3]  V mean 0.5503  T mean 0.5507  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.DebugLightForward  V mean -0.6504  T mean -0.6532  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.DelayedTimeOfDay  V mean 303.4  T mean 303.4  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.DeltaTimeOfDay  V mean 1.379e-06  T mean 1.24e-06  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.FogColor[0]  V mean 0.08123  T mean 0.08129  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.FogColor[1]  V mean 0.09721  T mean 0.09729  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.FogColor[2]  V mean 0.1052  T mean 0.1053  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.FogColor[3]  V mean 0.5503  T mean 0.5507  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.L[0]  V mean -0.835  T mean -0.8347  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.L[1]  V mean 0.5503  T mean 0.5507  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.LdotUp  V mean 0.5503  T mean 0.5507  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.PrevCameraForward[0]  V mean -0.9386  T mean -0.9386  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.PrevCameraForward[2]  V mean 0.345  T mean 0.345  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.TimeOfDay  V mean 307.9  T mean 308  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.startShadowCoolDown  V mean 5.024  T mean 5.169  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.sunE  V mean 3399  T mean 3401  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_AmbientIntensity  V mean 0.03235  T mean 0.03235  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_AmbientSunColor[0]  V mean 0.01529  T mean 0.01528  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_AmbientSunColor[1]  V mean 0.01428  T mean 0.01427  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_AmbientSunColor[2]  V mean 0.01158  T mean 0.01158  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_AmbientSunColor[3]  V mean 0.01529  T mean 0.01528  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_BounceColor[0]  V mean 0.06526  T mean 0.06531  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_BounceColor[1]  V mean 0.07668  T mean 0.07674  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_BounceColor[2]  V mean 0.08076  T mean 0.08082  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_BounceColor[3]  V mean 0.3533  T mean 0.3533  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_EquatorColor[0]  V mean 0.003551  T mean 0.003553  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_EquatorColor[1]  V mean 0.003221  T mean 0.003222  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_EquatorColor[2]  V mean 0.002614  T mean 0.002616  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_EquatorColor[3]  V mean 0.03235  T mean 0.03235  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_GroundColor[0]  V mean 0.003638  T mean 0.00364  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_GroundColor[1]  V mean 0.003513  T mean 0.003516  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_GroundColor[2]  V mean 0.00329  T mean 0.003293  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_GroundColor[3]  V mean 0.03235  T mean 0.03235  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_SkyColor[0]  V mean 0.00444  T mean 0.004442  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_SkyColor[1]  V mean 0.004621  T mean 0.004623  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_SkyColor[2]  V mean 0.004749  T mean 0.00475  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_SkyColor[3]  V mean 0.03235  T mean 0.03235  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_SunBounceIntensity  V mean 0.3533  T mean 0.3533  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.atmosphere.temp_SunIntensity  V mean 0.01529  T mean 0.01528  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.clock_fields.ElapsedGameTime  V mean 0.02036  T mean 0.02049  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.clock_fields.ElapsedGameTimePrecise  V mean 0.02036  T mean 0.02049  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.clock.time_of_day  V mean 307.9  T mean 308  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.player.fpc.fauxGroundedTimer  V mean 77.4  T mean 57.42  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.player.fpc.jumpingTimer  V mean 16.48  T mean 16.36  p 0.0015  (smallest reachable p 0.000)
+    heavy@control+35.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.stats.DaySurvived  V mean 0.02035  T mean 0.02049  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.stats.Starvation  V mean 0.00315  T mean 0.003163  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+35.stats.Thirst  V mean 0.3626  T mean 0.3627  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.CurrentFogColor[0]  V mean 0.08123  T mean 0.08129  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.CurrentFogColor[1]  V mean 0.09721  T mean 0.09729  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.CurrentFogColor[2]  V mean 0.1052  T mean 0.1053  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.CurrentFogColor[3]  V mean 0.5503  T mean 0.5507  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.DebugLightForward  V mean -0.6504  T mean -0.6532  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.DelayedTimeOfDay  V mean 303.4  T mean 303.4  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.DeltaTimeOfDay  V mean 1.368e-06  T mean 1.247e-06  p 0.0040  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.FogColor[0]  V mean 0.08123  T mean 0.08129  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.FogColor[1]  V mean 0.09721  T mean 0.09729  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.FogColor[2]  V mean 0.1052  T mean 0.1053  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.FogColor[3]  V mean 0.5503  T mean 0.5507  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.L[0]  V mean -0.835  T mean -0.8347  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.L[1]  V mean 0.5503  T mean 0.5507  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.LdotUp  V mean 0.5503  T mean 0.5507  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.PrevCameraForward[0]  V mean -0.9386  T mean -0.9386  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.PrevCameraForward[2]  V mean 0.345  T mean 0.345  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.TimeOfDay  V mean 304  T mean 304.1  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.smoothTargetCloudAlpha  V mean 0.3066  T mean 0.306  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.startShadowCoolDown  V mean 5.024  T mean 5.169  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.sunE  V mean 3399  T mean 3401  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_AmbientIntensity  V mean 0.03235  T mean 0.03235  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_AmbientSunColor[0]  V mean 0.01529  T mean 0.01528  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_AmbientSunColor[1]  V mean 0.01428  T mean 0.01427  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_AmbientSunColor[2]  V mean 0.01158  T mean 0.01158  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_AmbientSunColor[3]  V mean 0.01529  T mean 0.01528  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_BounceColor[0]  V mean 0.06526  T mean 0.06531  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_BounceColor[1]  V mean 0.07668  T mean 0.07674  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_BounceColor[2]  V mean 0.08076  T mean 0.08082  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_BounceColor[3]  V mean 0.3533  T mean 0.3533  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_EquatorColor[0]  V mean 0.003551  T mean 0.003553  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_EquatorColor[1]  V mean 0.003221  T mean 0.003222  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_EquatorColor[2]  V mean 0.002614  T mean 0.002616  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_EquatorColor[3]  V mean 0.03235  T mean 0.03235  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_GroundColor[0]  V mean 0.003638  T mean 0.00364  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_GroundColor[1]  V mean 0.003513  T mean 0.003516  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_GroundColor[2]  V mean 0.00329  T mean 0.003293  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_GroundColor[3]  V mean 0.03235  T mean 0.03235  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_SkyColor[0]  V mean 0.00444  T mean 0.004442  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_SkyColor[1]  V mean 0.004621  T mean 0.004623  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_SkyColor[2]  V mean 0.004749  T mean 0.00475  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_SkyColor[3]  V mean 0.03235  T mean 0.03235  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_SunBounceIntensity  V mean 0.3533  T mean 0.3533  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.temp_SunIntensity  V mean 0.01529  T mean 0.01528  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.atmosphere.windBaseHoldTimer  V mean 524.9  T mean 575.7  p 0.0035  (smallest reachable p 0.000)
+    heavy@control+5.clock.clock_fields.ElapsedGameTime  V mean 0.009561  T mean 0.009661  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.clock_fields.ElapsedGameTimePrecise  V mean 0.009561  T mean 0.009661  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.clock.time_of_day  V mean 304  T mean 304.1  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.cost_main_ms  V mean 308.3  T mean 277.1  p 0.0070  (smallest reachable p 0.000)
+    heavy@control+5.mem  V mean 3.782e+08  T mean 3.51e+08  p 0.0020  (smallest reachable p 0.000)
+    heavy@control+5.player.fpc.fauxGroundedTimer  V mean 47.5  T mean 27.43  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.player.fpc.jumpingTimer  V mean 16.48  T mean 16.36  p 0.0015  (smallest reachable p 0.000)
+    heavy@control+5.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.sections_ms.census_cells  V mean 302.6  T mean 272.2  p 0.0085  (smallest reachable p 0.000)
+    heavy@control+5.sections_ms.enemies_plane_greebles  V mean 1.3  T mean 0.2  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.stats.DaySurvived  V mean 0.009559  T mean 0.009659  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.stats.Starvation  V mean 0.0004516  T mean 0.0004553  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.stats.Thirst  V mean 0.3518  T mean 0.3518  p 0.0005  (smallest reachable p 0.000)
+    heavy@control+5.weather.fields.CloudAlphaSaturationCurrentValue  V mean 1.714  T mean 1.719  p 0.0045  (smallest reachable p 0.000)
+    heavy@control+5.weather.fields.CloudAlphaSaturationVelocity  V mean -0.0725  T mean -0.07311  p 0.0045  (smallest reachable p 0.000)
+    light@c+0.clock.time_of_day  V mean 303.4  T mean 303.4  p 0.0005  (smallest reachable p 0.000)
+    light@c+0.frames.hist[0]  V mean 196.8  T mean 21.6  p 0.0005  (smallest reachable p 0.000)
+    light@c+0.frames.max_ms  V mean 6.171  T mean 436.8  p 0.0005  (smallest reachable p 0.000)
+    light@c+0.frames.mean_ms  V mean 3.785  T mean 24.26  p 0.0005  (smallest reachable p 0.000)
+    light@c+0.frames.n  V mean 196.8  T mean 23.6  p 0.0005  (smallest reachable p 0.000)
+    light@c+0.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+0.stats.DaySurvived  V mean 0.007753  T mean 0.007838  p 0.0005  (smallest reachable p 0.000)
+    light@c+1.clock.time_of_day  V mean 303.6  T mean 303.6  p 0.0020  (smallest reachable p 0.000)
+    light@c+1.frames.mean_ms  V mean 3.747  T mean 3.556  p 0.0005  (smallest reachable p 0.000)
+    light@c+1.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+1.stats.DaySurvived  V mean 0.008207  T mean 0.008339  p 0.0025  (smallest reachable p 0.000)
+    light@c+10.clock.time_of_day  V mean 304.7  T mean 304.8  p 0.0020  (smallest reachable p 0.000)
+    light@c+10.frames.hist[0]  V mean 268.2  T mean 290.8  p 0.0005  (smallest reachable p 0.000)
+    light@c+10.frames.mean_ms  V mean 3.728  T mean 3.44  p 0.0005  (smallest reachable p 0.000)
+    light@c+10.frames.n  V mean 268.2  T mean 290.8  p 0.0005  (smallest reachable p 0.000)
+    light@c+10.mem  V mean 2.942e+08  T mean 3.761e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+10.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+10.stats.DaySurvived  V mean 0.01144  T mean 0.01159  p 0.0020  (smallest reachable p 0.000)
+    light@c+11.clock.time_of_day  V mean 304.8  T mean 304.9  p 0.0020  (smallest reachable p 0.000)
+    light@c+11.frames.hist[0]  V mean 268.4  T mean 290.6  p 0.0005  (smallest reachable p 0.000)
+    light@c+11.frames.mean_ms  V mean 3.728  T mean 3.443  p 0.0005  (smallest reachable p 0.000)
+    light@c+11.frames.n  V mean 268.4  T mean 290.6  p 0.0005  (smallest reachable p 0.000)
+    light@c+11.mem  V mean 2.964e+08  T mean 3.785e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+11.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+11.stats.DaySurvived  V mean 0.0118  T mean 0.01195  p 0.0020  (smallest reachable p 0.000)
+    light@c+12.clock.time_of_day  V mean 305  T mean 305  p 0.0020  (smallest reachable p 0.000)
+    light@c+12.frames.hist[0]  V mean 268  T mean 291.3  p 0.0005  (smallest reachable p 0.000)
+    light@c+12.frames.mean_ms  V mean 3.729  T mean 3.432  p 0.0005  (smallest reachable p 0.000)
+    light@c+12.frames.n  V mean 268  T mean 291.3  p 0.0005  (smallest reachable p 0.000)
+    light@c+12.mem  V mean 2.987e+08  T mean 3.808e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+12.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+12.stats.DaySurvived  V mean 0.01216  T mean 0.01231  p 0.0020  (smallest reachable p 0.000)
+    light@c+13.clock.time_of_day  V mean 305.1  T mean 305.2  p 0.0020  (smallest reachable p 0.000)
+    light@c+13.frames.hist[0]  V mean 268.9  T mean 287.3  p 0.0005  (smallest reachable p 0.000)
+    light@c+13.frames.mean_ms  V mean 3.722  T mean 3.481  p 0.0005  (smallest reachable p 0.000)
+    light@c+13.frames.n  V mean 268.9  T mean 287.3  p 0.0005  (smallest reachable p 0.000)
+    light@c+13.mem  V mean 3.01e+08  T mean 3.831e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+13.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+13.stats.DaySurvived  V mean 0.01252  T mean 0.01267  p 0.0020  (smallest reachable p 0.000)
+    light@c+15.clock.time_of_day  V mean 305.3  T mean 305.4  p 0.0020  (smallest reachable p 0.000)
+    light@c+15.frames.hist[0]  V mean 242.1  T mean 283.4  p 0.0005  (smallest reachable p 0.000)
+    light@c+15.frames.mean_ms  V mean 66.19  T mean 3.527  p 0.0005  (smallest reachable p 0.000)
+    light@c+15.frames.n  V mean 242.3  T mean 283.4  p 0.0005  (smallest reachable p 0.000)
+    light@c+15.mem  V mean 3.055e+08  T mean 3.878e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+15.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+15.stats.DaySurvived  V mean 0.01317  T mean 0.01339  p 0.0020  (smallest reachable p 0.000)
+    light@c+16.clock.time_of_day  V mean 305.5  T mean 305.5  p 0.0020  (smallest reachable p 0.000)
+    light@c+16.frames.hist[0]  V mean 264.3  T mean 282  p 0.0005  (smallest reachable p 0.000)
+    light@c+16.frames.mean_ms  V mean 3.797  T mean 3.549  p 0.0005  (smallest reachable p 0.000)
+    light@c+16.frames.n  V mean 264.4  T mean 282  p 0.0005  (smallest reachable p 0.000)
+    light@c+16.mem  V mean 3.081e+08  T mean 3.903e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+16.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+16.stats.DaySurvived  V mean 0.01358  T mean 0.01375  p 0.0020  (smallest reachable p 0.000)
+    light@c+17.clock.time_of_day  V mean 305.6  T mean 305.7  p 0.0020  (smallest reachable p 0.000)
+    light@c+17.frames.hist[0]  V mean 270.8  T mean 286.7  p 0.0005  (smallest reachable p 0.000)
+    light@c+17.frames.mean_ms  V mean 3.695  T mean 3.486  p 0.0005  (smallest reachable p 0.000)
+    light@c+17.frames.n  V mean 270.8  T mean 286.7  p 0.0005  (smallest reachable p 0.000)
+    light@c+17.mem  V mean 3.104e+08  T mean 3.927e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+17.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+17.stats.DaySurvived  V mean 0.01395  T mean 0.01411  p 0.0020  (smallest reachable p 0.000)
+    light@c+18.clock.time_of_day  V mean 305.7  T mean 305.8  p 0.0020  (smallest reachable p 0.000)
+    light@c+18.frames.hist[0]  V mean 263.6  T mean 290.8  p 0.0005  (smallest reachable p 0.000)
+    light@c+18.frames.mean_ms  V mean 3.812  T mean 3.44  p 0.0005  (smallest reachable p 0.000)
+    light@c+18.frames.n  V mean 263.8  T mean 290.8  p 0.0005  (smallest reachable p 0.000)
+    light@c+18.mem  V mean 3.128e+08  T mean 3.95e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+18.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+18.stats.DaySurvived  V mean 0.01431  T mean 0.01448  p 0.0020  (smallest reachable p 0.000)
+    light@c+19.clock.time_of_day  V mean 305.9  T mean 305.9  p 0.0020  (smallest reachable p 0.000)
+    light@c+19.frames.hist[0]  V mean 268.4  T mean 289.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+19.frames.mean_ms  V mean 3.727  T mean 3.457  p 0.0005  (smallest reachable p 0.000)
+    light@c+19.frames.n  V mean 268.4  T mean 289.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+19.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+19.stats.DaySurvived  V mean 0.01467  T mean 0.01484  p 0.0020  (smallest reachable p 0.000)
+    light@c+2.clock.time_of_day  V mean 303.7  T mean 303.7  p 0.0020  (smallest reachable p 0.000)
+    light@c+2.frames.hist[0]  V mean 265.8  T mean 284.1  p 0.0005  (smallest reachable p 0.000)
+    light@c+2.frames.mean_ms  V mean 3.761  T mean 3.518  p 0.0005  (smallest reachable p 0.000)
+    light@c+2.frames.n  V mean 265.8  T mean 284.3  p 0.0005  (smallest reachable p 0.000)
+    light@c+2.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+2.stats.DaySurvived  V mean 0.008568  T mean 0.0087  p 0.0025  (smallest reachable p 0.000)
+    light@c+20.clock.time_of_day  V mean 306  T mean 306.1  p 0.0020  (smallest reachable p 0.000)
+    light@c+20.frames.hist[0]  V mean 265.4  T mean 284.9  p 0.0005  (smallest reachable p 0.000)
+    light@c+20.frames.mean_ms  V mean 3.77  T mean 3.518  p 0.0005  (smallest reachable p 0.000)
+    light@c+20.frames.n  V mean 265.4  T mean 285.1  p 0.0005  (smallest reachable p 0.000)
+    light@c+20.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+20.stats.DaySurvived  V mean 0.01503  T mean 0.0152  p 0.0020  (smallest reachable p 0.000)
+    light@c+21.clock.time_of_day  V mean 306.1  T mean 306.2  p 0.0020  (smallest reachable p 0.000)
+    light@c+21.frames.hist[0]  V mean 184.1  T mean 276.5  p 0.0005  (smallest reachable p 0.000)
+    light@c+21.frames.max_ms  V mean 290.6  T mean 46.22  p 0.0005  (smallest reachable p 0.000)
+    light@c+21.frames.mean_ms  V mean 5.397  T mean 3.614  p 0.0005  (smallest reachable p 0.000)
+    light@c+21.frames.n  V mean 185.4  T mean 277  p 0.0005  (smallest reachable p 0.000)
+    light@c+21.mem  V mean 3.694e+08  T mean 3.067e+08  p 0.0010  (smallest reachable p 0.000)
+    light@c+21.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+21.stats.DaySurvived  V mean 0.01539  T mean 0.01556  p 0.0020  (smallest reachable p 0.000)
+    light@c+22.clock.time_of_day  V mean 306.3  T mean 306.3  p 0.0020  (smallest reachable p 0.000)
+    light@c+22.frames.hist[0]  V mean 262.2  T mean 288.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+22.frames.mean_ms  V mean 3.814  T mean 3.471  p 0.0005  (smallest reachable p 0.000)
+    light@c+22.frames.n  V mean 262.2  T mean 288.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+22.mem  V mean 3.717e+08  T mean 2.955e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+22.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+22.stats.DaySurvived  V mean 0.01575  T mean 0.01592  p 0.0020  (smallest reachable p 0.000)
+    light@c+23.clock.time_of_day  V mean 306.4  T mean 306.5  p 0.0020  (smallest reachable p 0.000)
+    light@c+23.frames.hist[0]  V mean 263.6  T mean 285  p 0.0005  (smallest reachable p 0.000)
+    light@c+23.frames.mean_ms  V mean 3.795  T mean 3.511  p 0.0005  (smallest reachable p 0.000)
+    light@c+23.frames.n  V mean 263.6  T mean 285.1  p 0.0005  (smallest reachable p 0.000)
+    light@c+23.mem  V mean 3.74e+08  T mean 2.977e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+23.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+23.stats.DaySurvived  V mean 0.01611  T mean 0.01628  p 0.0020  (smallest reachable p 0.000)
+    light@c+24.clock.time_of_day  V mean 306.5  T mean 306.6  p 0.0020  (smallest reachable p 0.000)
+    light@c+24.frames.hist[0]  V mean 265.2  T mean 287.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+24.frames.max_ms  V mean 5.393  T mean 5.095  p 0.0090  (smallest reachable p 0.000)
+    light@c+24.frames.mean_ms  V mean 3.767  T mean 3.481  p 0.0005  (smallest reachable p 0.000)
+    light@c+24.frames.n  V mean 265.2  T mean 287.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+24.mem  V mean 3.763e+08  T mean 2.999e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+24.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+24.stats.DaySurvived  V mean 0.01647  T mean 0.01664  p 0.0020  (smallest reachable p 0.000)
+    light@c+25.clock.time_of_day  V mean 306.7  T mean 306.7  p 0.0020  (smallest reachable p 0.000)
+    light@c+25.frames.hist[0]  V mean 267.4  T mean 287.9  p 0.0005  (smallest reachable p 0.000)
+    light@c+25.frames.mean_ms  V mean 3.745  T mean 3.474  p 0.0005  (smallest reachable p 0.000)
+    light@c+25.frames.n  V mean 267.4  T mean 287.9  p 0.0005  (smallest reachable p 0.000)
+    light@c+25.mem  V mean 3.787e+08  T mean 3.022e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+25.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+25.stats.DaySurvived  V mean 0.01684  T mean 0.017  p 0.0020  (smallest reachable p 0.000)
+    light@c+26.clock.time_of_day  V mean 306.8  T mean 306.8  p 0.0015  (smallest reachable p 0.000)
+    light@c+26.frames.hist[0]  V mean 267.6  T mean 290.8  p 0.0005  (smallest reachable p 0.000)
+    light@c+26.frames.max_ms  V mean 5.27  T mean 5.053  p 0.0040  (smallest reachable p 0.000)
+    light@c+26.frames.mean_ms  V mean 3.736  T mean 3.437  p 0.0005  (smallest reachable p 0.000)
+    light@c+26.frames.n  V mean 267.6  T mean 290.8  p 0.0005  (smallest reachable p 0.000)
+    light@c+26.mem  V mean 3.811e+08  T mean 3.044e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+26.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+26.stats.DaySurvived  V mean 0.0172  T mean 0.01736  p 0.0020  (smallest reachable p 0.000)
+    light@c+27.clock.time_of_day  V mean 306.9  T mean 307  p 0.0015  (smallest reachable p 0.000)
+    light@c+27.frames.hist[0]  V mean 268.4  T mean 290.9  p 0.0005  (smallest reachable p 0.000)
+    light@c+27.frames.mean_ms  V mean 3.726  T mean 3.438  p 0.0005  (smallest reachable p 0.000)
+    light@c+27.frames.n  V mean 268.4  T mean 290.9  p 0.0005  (smallest reachable p 0.000)
+    light@c+27.mem  V mean 3.834e+08  T mean 3.066e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+27.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+27.stats.DaySurvived  V mean 0.01756  T mean 0.01773  p 0.0020  (smallest reachable p 0.000)
+    light@c+28.clock.time_of_day  V mean 307  T mean 307.1  p 0.0015  (smallest reachable p 0.000)
+    light@c+28.frames.hist[0]  V mean 268.5  T mean 292.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+28.frames.max_ms  V mean 5.373  T mean 5.066  p 0.0065  (smallest reachable p 0.000)
+    light@c+28.frames.mean_ms  V mean 3.728  T mean 3.424  p 0.0005  (smallest reachable p 0.000)
+    light@c+28.frames.n  V mean 268.5  T mean 292.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+28.mem  V mean 3.858e+08  T mean 3.089e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+28.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+28.stats.DaySurvived  V mean 0.01792  T mean 0.01809  p 0.0020  (smallest reachable p 0.000)
+    light@c+29.clock.time_of_day  V mean 307.2  T mean 307.2  p 0.0015  (smallest reachable p 0.000)
+    light@c+29.frames.hist[0]  V mean 267.4  T mean 290.8  p 0.0005  (smallest reachable p 0.000)
+    light@c+29.frames.mean_ms  V mean 3.737  T mean 3.438  p 0.0005  (smallest reachable p 0.000)
+    light@c+29.frames.n  V mean 267.4  T mean 290.8  p 0.0005  (smallest reachable p 0.000)
+    light@c+29.mem  V mean 3.75e+08  T mean 3.112e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+29.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+29.stats.DaySurvived  V mean 0.01828  T mean 0.01845  p 0.0020  (smallest reachable p 0.000)
+    light@c+3.clock.time_of_day  V mean 303.8  T mean 303.9  p 0.0020  (smallest reachable p 0.000)
+    light@c+3.frames.hist[0]  V mean 264.3  T mean 286.1  p 0.0005  (smallest reachable p 0.000)
+    light@c+3.frames.mean_ms  V mean 3.785  T mean 3.496  p 0.0005  (smallest reachable p 0.000)
+    light@c+3.frames.n  V mean 264.3  T mean 286.1  p 0.0005  (smallest reachable p 0.000)
+    light@c+3.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+3.stats.DaySurvived  V mean 0.008929  T mean 0.009061  p 0.0025  (smallest reachable p 0.000)
+    light@c+30.clock.time_of_day  V mean 307.3  T mean 307.4  p 0.0015  (smallest reachable p 0.000)
+    light@c+30.frames.hist[0]  V mean 264.2  T mean 209.4  p 0.0005  (smallest reachable p 0.000)
+    light@c+30.frames.max_ms  V mean 13.41  T mean 260.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+30.frames.mean_ms  V mean 3.786  T mean 4.815  p 0.0005  (smallest reachable p 0.000)
+    light@c+30.frames.n  V mean 264.3  T mean 210.3  p 0.0005  (smallest reachable p 0.000)
+    light@c+30.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+30.stats.DaySurvived  V mean 0.01864  T mean 0.01881  p 0.0020  (smallest reachable p 0.000)
+    light@c+31.clock.time_of_day  V mean 307.4  T mean 307.5  p 0.0015  (smallest reachable p 0.000)
+    light@c+31.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+31.stats.DaySurvived  V mean 0.019  T mean 0.01917  p 0.0020  (smallest reachable p 0.000)
+    light@c+32.clock.time_of_day  V mean 307.6  T mean 307.6  p 0.0015  (smallest reachable p 0.000)
+    light@c+32.frames.hist[0]  V mean 267.5  T mean 284  p 0.0005  (smallest reachable p 0.000)
+    light@c+32.frames.mean_ms  V mean 3.739  T mean 3.521  p 0.0005  (smallest reachable p 0.000)
+    light@c+32.frames.n  V mean 267.5  T mean 284  p 0.0005  (smallest reachable p 0.000)
+    light@c+32.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+32.stats.DaySurvived  V mean 0.01936  T mean 0.01953  p 0.0020  (smallest reachable p 0.000)
+    light@c+33.clock.time_of_day  V mean 307.7  T mean 307.8  p 0.0015  (smallest reachable p 0.000)
+    light@c+33.frames.hist[0]  V mean 266.8  T mean 283.6  p 0.0005  (smallest reachable p 0.000)
+    light@c+33.frames.mean_ms  V mean 3.748  T mean 3.53  p 0.0005  (smallest reachable p 0.000)
+    light@c+33.frames.n  V mean 266.9  T mean 283.6  p 0.0005  (smallest reachable p 0.000)
+    light@c+33.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+33.stats.DaySurvived  V mean 0.01972  T mean 0.01989  p 0.0020  (smallest reachable p 0.000)
+    light@c+34.clock.time_of_day  V mean 307.8  T mean 307.9  p 0.0015  (smallest reachable p 0.000)
+    light@c+34.frames.hist[0]  V mean 267.2  T mean 285.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+34.frames.mean_ms  V mean 3.743  T mean 3.504  p 0.0005  (smallest reachable p 0.000)
+    light@c+34.frames.n  V mean 267.3  T mean 285.3  p 0.0005  (smallest reachable p 0.000)
+    light@c+34.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+34.stats.DaySurvived  V mean 0.02009  T mean 0.02025  p 0.0020  (smallest reachable p 0.000)
+    light@c+35.clock.time_of_day  V mean 307.9  T mean 308  p 0.0005  (smallest reachable p 0.000)
+    light@c+35.frames.mean_ms  V mean 5.382  T mean 4.802  p 0.0020  (smallest reachable p 0.000)
+    light@c+35.mem  V mean 3.159e+08  T mean 3.921e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+35.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+35.stats.DaySurvived  V mean 0.02037  T mean 0.02061  p 0.0005  (smallest reachable p 0.000)
+    light@c+35.stats.Starvation  V mean 0.003154  T mean 0.003194  p 0.0010  (smallest reachable p 0.000)
+    light@c+35.stats.Thirst  V mean 0.3626  T mean 0.3628  p 0.0010  (smallest reachable p 0.000)
+    light@c+36.clock.time_of_day  V mean 308.1  T mean 308.1  p 0.0015  (smallest reachable p 0.000)
+    light@c+36.frames.hist[0]  V mean 240  T mean 277.3  p 0.0040  (smallest reachable p 0.000)
+    light@c+36.frames.n  V mean 240.5  T mean 277.4  p 0.0040  (smallest reachable p 0.000)
+    light@c+36.mem  V mean 3.18e+08  T mean 3.846e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+36.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+36.stats.DaySurvived  V mean 0.0208  T mean 0.02097  p 0.0020  (smallest reachable p 0.000)
+    light@c+37.clock.time_of_day  V mean 308.2  T mean 308.3  p 0.0015  (smallest reachable p 0.000)
+    light@c+37.frames.hist[0]  V mean 263.3  T mean 289.7  p 0.0005  (smallest reachable p 0.000)
+    light@c+37.frames.mean_ms  V mean 3.801  T mean 3.452  p 0.0005  (smallest reachable p 0.000)
+    light@c+37.frames.n  V mean 263.4  T mean 289.7  p 0.0005  (smallest reachable p 0.000)
+    light@c+37.mem  V mean 3.203e+08  T mean 3.869e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+37.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+37.stats.DaySurvived  V mean 0.02116  T mean 0.02133  p 0.0020  (smallest reachable p 0.000)
+    light@c+38.clock.time_of_day  V mean 308.3  T mean 308.4  p 0.0015  (smallest reachable p 0.000)
+    light@c+38.frames.hist[0]  V mean 262.2  T mean 288.7  p 0.0005  (smallest reachable p 0.000)
+    light@c+38.frames.mean_ms  V mean 3.814  T mean 3.464  p 0.0005  (smallest reachable p 0.000)
+    light@c+38.frames.n  V mean 262.2  T mean 288.7  p 0.0005  (smallest reachable p 0.000)
+    light@c+38.mem  V mean 3.225e+08  T mean 3.892e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+38.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+38.stats.DaySurvived  V mean 0.02152  T mean 0.02169  p 0.0020  (smallest reachable p 0.000)
+    light@c+39.clock.time_of_day  V mean 308.5  T mean 308.5  p 0.0015  (smallest reachable p 0.000)
+    light@c+39.frames.hist[0]  V mean 261.5  T mean 286.6  p 0.0005  (smallest reachable p 0.000)
+    light@c+39.frames.mean_ms  V mean 3.823  T mean 3.489  p 0.0005  (smallest reachable p 0.000)
+    light@c+39.frames.n  V mean 261.5  T mean 286.6  p 0.0005  (smallest reachable p 0.000)
+    light@c+39.mem  V mean 3.248e+08  T mean 3.915e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+39.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+39.stats.DaySurvived  V mean 0.02188  T mean 0.02206  p 0.0020  (smallest reachable p 0.000)
+    light@c+4.clock.time_of_day  V mean 303.9  T mean 304  p 0.0020  (smallest reachable p 0.000)
+    light@c+4.frames.hist[0]  V mean 261.7  T mean 284.7  p 0.0005  (smallest reachable p 0.000)
+    light@c+4.frames.mean_ms  V mean 3.821  T mean 3.513  p 0.0005  (smallest reachable p 0.000)
+    light@c+4.frames.n  V mean 261.7  T mean 284.7  p 0.0005  (smallest reachable p 0.000)
+    light@c+4.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+4.stats.DaySurvived  V mean 0.00929  T mean 0.009422  p 0.0025  (smallest reachable p 0.000)
+    light@c+40.clock.time_of_day  V mean 308.6  T mean 308.7  p 0.0015  (smallest reachable p 0.000)
+    light@c+40.frames.hist[0]  V mean 262.6  T mean 285.9  p 0.0005  (smallest reachable p 0.000)
+    light@c+40.frames.mean_ms  V mean 3.808  T mean 3.499  p 0.0005  (smallest reachable p 0.000)
+    light@c+40.frames.n  V mean 262.6  T mean 285.9  p 0.0005  (smallest reachable p 0.000)
+    light@c+40.mem  V mean 3.272e+08  T mean 3.938e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+40.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+40.stats.DaySurvived  V mean 0.02224  T mean 0.02242  p 0.0020  (smallest reachable p 0.000)
+    light@c+5.clock.time_of_day  V mean 304  T mean 304.1  p 0.0005  (smallest reachable p 0.000)
+    light@c+5.frames.max_ms  V mean 371  T mean 269.3  p 0.0015  (smallest reachable p 0.000)
+    light@c+5.frames.mean_ms  V mean 5.695  T mean 4.868  p 0.0005  (smallest reachable p 0.000)
+    light@c+5.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+5.stats.DaySurvived  V mean 0.009561  T mean 0.009782  p 0.0005  (smallest reachable p 0.000)
+    light@c+5.stats.Starvation  V mean 0.0004519  T mean 0.0004861  p 0.0010  (smallest reachable p 0.000)
+    light@c+5.stats.Thirst  V mean 0.3518  T mean 0.3519  p 0.0010  (smallest reachable p 0.000)
+    light@c+6.clock.time_of_day  V mean 304.2  T mean 304.2  p 0.0020  (smallest reachable p 0.000)
+    light@c+6.frames.hist[0]  V mean 229.9  T mean 274.3  p 0.0020  (smallest reachable p 0.000)
+    light@c+6.frames.hist[1]  V mean 0.9  T mean 0  p 0.0005  (smallest reachable p 0.000)
+    light@c+6.frames.n  V mean 230.8  T mean 274.4  p 0.0020  (smallest reachable p 0.000)
+    light@c+6.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+6.stats.DaySurvived  V mean 0.009995  T mean 0.01014  p 0.0020  (smallest reachable p 0.000)
+    light@c+7.clock.time_of_day  V mean 304.3  T mean 304.4  p 0.0020  (smallest reachable p 0.000)
+    light@c+7.frames.hist[0]  V mean 261.6  T mean 288.6  p 0.0005  (smallest reachable p 0.000)
+    light@c+7.frames.max_ms  V mean 21.32  T mean 5.1  p 0.0050  (smallest reachable p 0.000)
+    light@c+7.frames.mean_ms  V mean 3.824  T mean 3.465  p 0.0005  (smallest reachable p 0.000)
+    light@c+7.frames.n  V mean 261.8  T mean 288.6  p 0.0005  (smallest reachable p 0.000)
+    light@c+7.mem  V mean 2.874e+08  T mean 3.692e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+7.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+7.stats.DaySurvived  V mean 0.01036  T mean 0.0105  p 0.0020  (smallest reachable p 0.000)
+    light@c+8.clock.time_of_day  V mean 304.5  T mean 304.5  p 0.0020  (smallest reachable p 0.000)
+    light@c+8.frames.hist[0]  V mean 265.5  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+8.frames.mean_ms  V mean 3.767  T mean 3.446  p 0.0005  (smallest reachable p 0.000)
+    light@c+8.frames.n  V mean 265.7  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+8.mem  V mean 2.896e+08  T mean 3.715e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+8.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+8.stats.DaySurvived  V mean 0.01072  T mean 0.01086  p 0.0020  (smallest reachable p 0.000)
+    light@c+9.clock.time_of_day  V mean 304.6  T mean 304.6  p 0.0020  (smallest reachable p 0.000)
+    light@c+9.frames.hist[0]  V mean 270.7  T mean 292.5  p 0.0005  (smallest reachable p 0.000)
+    light@c+9.frames.mean_ms  V mean 3.695  T mean 3.418  p 0.0005  (smallest reachable p 0.000)
+    light@c+9.frames.n  V mean 270.7  T mean 292.5  p 0.0005  (smallest reachable p 0.000)
+    light@c+9.mem  V mean 2.919e+08  T mean 3.738e+08  p 0.0005  (smallest reachable p 0.000)
+    light@c+9.player.rot[1]  V mean 290.2  T mean 290.2  p 0.0005  (smallest reachable p 0.000)
+    light@c+9.stats.DaySurvived  V mean 0.01108  T mean 0.01123  p 0.0020  (smallest reachable p 0.000)
+    statics@control+35.Assembly-CSharp.values.AnimalSpawnController.lastUpdate  V mean 75.96  T mean 56.18  p 0.0005  (smallest reachable p 0.000)
+    statics@control+35.Assembly-CSharp.values.FMOD_StudioEventEmitter.HoursSinceMidnight  V mean 8.528  T mean 8.531  p 0.0005  (smallest reachable p 0.000)
+    statics@control+35.Assembly-CSharp.values.NGUITools.mLastTimestamp  V mean 16.14  T mean 0  p 0.0005  (smallest reachable p 0.000)
+    statics@control+35.Assembly-CSharp.values.TheForest.Graphics.RenderProxy.globalFrame  V mean 1.295e+04  T mean 1.113e+04  p 0.0005  (smallest reachable p 0.000)
+    statics@control+35.Assembly-CSharp.values.TheForestAtmosphere.AmbientSheen[0]  V mean 0.1406  T mean 0.1406  p 0.0005  (smallest reachable p 0.000)
+    statics@control+35.Assembly-CSharp.values.TheForestAtmosphere.AmbientSheen[1]  V mean 0.1459  T mean 0.146  p 0.0005  (smallest reachable p 0.000)
+    statics@control+35.Assembly-CSharp.values.TheForestAtmosphere.AmbientSheen[2]  V mean 0.1497  T mean 0.1497  p 0.0005  (smallest reachable p 0.000)
+    statics@control+35.Assembly-CSharp.values.TheForestAtmosphere.Ambient[0]  V mean 0.1406  T mean 0.1406  p 0.0005  (smallest reachable p 0.000)
+    statics@control+35.Assembly-CSharp.values.TheForestAtmosphere.Ambient[1]  V mean 0.1459  T mean 0.146  p 0.0005  (smallest reachable p 0.000)
+    statics@control+35.Assembly-CSharp.values.TheForestAtmosphere.Ambient[2]  V mean 0.1497  T mean 0.1497  p 0.0005  (smallest reachable p 0.000)
+    statics@control+35.Assembly-CSharp.values.TheForestAtmosphere.ReflectionAmount  V mean 0.5832  T mean 0.5835  p 0.0005  (smallest reachable p 0.000)
+    statics@control+35.Assembly-CSharp.values.TreeWindSfxManager.sTreeInfoListPool.n  V mean 11.4  T mean 24.2  p 0.0065  (smallest reachable p 0.000)
+    statics@control+35.Assembly-CSharp.values.UIBasicSprite.mTempPos[1][1]  V mean -46.96  T mean -46.96  p 0.0005  (smallest reachable p 0.000)
+    statics@control+35.Assembly-CSharp.values.UIBasicSprite.mTempPos[2][1]  V mean -46.96  T mean -46.96  p 0.0005  (smallest reachable p 0.000)
+    statics@control+35.Assembly-CSharp.values.UIBasicSprite.mTempUVs[1][1]  V mean 0.551  T mean 0.551  p 0.0005  (smallest reachable p 0.000)
+    statics@control+35.Assembly-CSharp.values.UIBasicSprite.mTempUVs[2][1]  V mean 0.551  T mean 0.551  p 0.0005  (smallest reachable p 0.000)
+    statics@control+35.Assembly-CSharp.values.UIPanel.mUpdateFrame  V mean 1.507e+04  T mean 1.206e+04  p 0.0005  (smallest reachable p 0.000)
+    statics@control+35.Assembly-CSharp.values.WorkScheduler.CurrentTime  V mean 77.2  T mean 57.22  p 0.0005  (smallest reachable p 0.000)
+    statics@control+35.Assembly-CSharp.values.uSky.DistanceCloud.sunlightVector[0]  V mean -0.835  T mean -0.8347  p 0.0005  (smallest reachable p 0.000)
+    statics@control+35.Assembly-CSharp.values.uSky.DistanceCloud.sunlightVector[1]  V mean 0.5503  T mean 0.5507  p 0.0005  (smallest reachable p 0.000)
+    statics@control+35.PlayMaker.values.HutongGames.PlayMaker.FsmTime.totalEditorPlayerPausedTime  V mean 35.46  T mean 16.37  p 0.0005  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.AnimalSpawnController.lastUpdate  V mean 45.91  T mean 26.16  p 0.0005  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.FMOD_StudioEventEmitter.HoursSinceMidnight  V mean 8.269  T mean 8.271  p 0.0005  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.NGUITools.mLastTimestamp  V mean 16.14  T mean 0  p 0.0005  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.PlayerCamLocation.PlayerLoc[2]  V mean 349.8  T mean 349.8  p 0.0075  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.SunshineMath._frustumTestPoints[0][2]  V mean 349.8  T mean 349.8  p 0.0070  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.SunshineMath._frustumTestPoints[1][2]  V mean 403  T mean 403  p 0.0025  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.TheForest.Graphics.RenderProxy.globalFrame  V mean 5159  T mean 2684  p 0.0005  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.TheForestAtmosphere.AmbientSheen[0]  V mean 0.1406  T mean 0.1406  p 0.0005  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.TheForestAtmosphere.AmbientSheen[1]  V mean 0.1459  T mean 0.146  p 0.0005  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.TheForestAtmosphere.AmbientSheen[2]  V mean 0.1497  T mean 0.1497  p 0.0005  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.TheForestAtmosphere.Ambient[0]  V mean 0.1406  T mean 0.1406  p 0.0005  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.TheForestAtmosphere.Ambient[1]  V mean 0.1459  T mean 0.146  p 0.0005  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.TheForestAtmosphere.Ambient[2]  V mean 0.1497  T mean 0.1497  p 0.0005  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.TheForestAtmosphere.ReflectionAmount  V mean 0.5832  T mean 0.5835  p 0.0005  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.TreeWindSfxManager.sTreeInfoListPool.n  V mean 11.4  T mean 24.2  p 0.0065  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.UIBasicSprite.mTempPos[1][1]  V mean -47.23  T mean -47.23  p 0.0005  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.UIBasicSprite.mTempPos[2][1]  V mean -47.23  T mean -47.23  p 0.0005  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.UIBasicSprite.mTempUVs[1][1]  V mean 0.5506  T mean 0.5506  p 0.0005  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.UIBasicSprite.mTempUVs[2][1]  V mean 0.5506  T mean 0.5506  p 0.0005  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.UIPanel.mUpdateFrame  V mean 7279  T mean 3616  p 0.0005  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.WorkScheduler.CurrentTime  V mean 47.3  T mean 27.23  p 0.0005  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.uSky.DistanceCloud.sunlightVector[0]  V mean -0.835  T mean -0.8347  p 0.0005  (smallest reachable p 0.000)
+    statics@control+5.Assembly-CSharp.values.uSky.DistanceCloud.sunlightVector[1]  V mean 0.5503  T mean 0.5507  p 0.0005  (smallest reachable p 0.000)
+    statics@control+5.PlayMaker.values.HutongGames.PlayMaker.FsmTime.totalEditorPlayerPausedTime  V mean 35.46  T mean 16.37  p 0.0005  (smallest reachable p 0.000)
+  unseen: 33 (first 33)
+    light@c+14.clock.time_of_day  T=305.300964
+    light@c+14.enemies.cannibals  T=12
+    light@c+14.frames.hist[0]  T=287
+    light@c+14.frames.max_ms  T=5.13739967
+    light@c+14.frames.mean_ms  T=3.4942222947339148
+    light@c+14.frames.n  T=287
+    light@c+14.mem  T=399843328
+    light@c+14.player.pos[0]  T=891.7288
+    light@c+14.player.pos[1]  T=100.118469
+    light@c+14.player.pos[2]  T=349.766479
+    light@c+14.player.rot[1]  T=290.180664
+    light@c+14.player.vel[0]  T=-1.855375e-05
+    light@c+14.player.vel[1]  T=-7.01162662e-07
+    light@c+14.player.vel[2]  T=1.23689924e-05
+    light@c+14.stats.DaySurvived  T=0.0130539089
+    light@c+14.stats.Starvation  T=0.00130979915
+    light@c+14.stats.Thirst  T=0.355239123
+    light@c+41.clock.time_of_day  T=308.680817
+    light@c+41.frames.hist[0]  T=288
+    light@c+41.frames.max_ms  T=4.89229965
+    light@c+41.frames.mean_ms  T=3.4708291649520913
+    light@c+41.frames.n  T=288
+    light@c+41.mem  T=313511936
+    light@c+41.player.pos[0]  T=891.7288
+    light@c+41.player.pos[1]  T=100.118469
+    light@c+41.player.pos[2]  T=349.7667
+    light@c+41.player.rot[1]  T=290.1801
+    light@c+41.player.vel[0]  T=-1.85535755e-05
+    light@c+41.player.vel[1]  T=-7.23732e-07
+    light@c+41.player.vel[2]  T=1.2368715e-05
+    light@c+41.stats.DaySurvived  T=0.0224372391
+    light@c+41.stats.Starvation  T=0.00365652773
+    light@c+41.stats.Thirst  T=0.3646263
+  tool_only: 1 (first 1)
+    heavy@control+35.cells.animalAI.3,2
+
+== P12a@site5: vanilla A/A over 2 sample(s) ==
+   20261216-211840-P12a-s7-L1.jsonl
+   20261216-212838-P12a-s14-L1.jsonl
+system                       fields  determ.  varying unordered
+1 player                        733      408      325         0
+2 PlayerStats                  8419     8292      127         0
+3 inventory                     186      186        0         0
+4 areas / scenes                295      293        2         0
+5 mode / preset                   7        7        0         0
+6 time                          851      706      145         0
+7 weather                       150      141        9         0
+8 enemies                      1658      253       83      1322
+9 animals / birds                 8        4        4         0
+10 world / greebles             518      477       41         0
+11 statics                     7606     7527       79         0
+12 engine                       159      151        8         0
+13 census                       974      829      145         0
+14 event registries             134      134        0         0
+15 health / cost                562      351      211         0
+meta meta (not judged)        14867    14070      797         0
+
+== P12a@site6: vanilla A/A over 2 sample(s) ==
+   20261216-211014-P12a-s1-L1.jsonl
+   20261216-211550-P12a-s5-L1.jsonl
+system                       fields  determ.  varying unordered
+1 player                        744      408      336         0
+2 PlayerStats                  8610     8292      318         0
+3 inventory                     186      186        0         0
+4 areas / scenes                301      295        6         0
+5 mode / preset                   7        7        0         0
+6 time                          854      704      150         0
+7 weather                       152      141       11         0
+8 enemies                      1488      324       18      1146
+9 animals / birds                 5        4        1         0
+10 world / greebles             522      494       28         0
+11 statics                     7606     7535       71         0
+12 engine                       160      151        9         0
+13 census                       972      912       60         0
+14 event registries             134      134        0         0
+15 health / cost                575      348      227         0
+meta meta (not judged)        14784    14200      584         0
+
+== P12a@site7: vanilla A/A over 2 sample(s) ==
+   20261216-213132-P12a-s16-L1.jsonl
+   20261216-213912-P12a-s21-L1.jsonl
+system                       fields  determ.  varying unordered
+1 player                        744      409      335         0
+2 PlayerStats                  8610     8292      318         0
+3 inventory                     186      186        0         0
+4 areas / scenes                301      293        8         0
+5 mode / preset                   7        7        0         0
+6 time                          854      698      156         0
+7 weather                       152      141       11         0
+8 enemies                      1660      253       85      1322
+9 animals / birds                 5        3        2         0
+10 world / greebles             524      494       30         0
+11 statics                     7608     7516       92         0
+12 engine                       160      151        9         0
+13 census                       971      818      153         0
+14 event registries             134      134        0         0
+15 health / cost                575      348      227         0
+meta meta (not judged)        14872    14011      861         0
+
+== P12a@site8: vanilla A/A over 2 sample(s) ==
+   20261216-211426-P12a-s4-L1.jsonl
+   20261216-213422-P12a-s18-L1.jsonl
+system                       fields  determ.  varying unordered
+1 player                        733      408      325         0
+2 PlayerStats                  8419     8292      127         0
+3 inventory                     186      186        0         0
+4 areas / scenes                295      293        2         0
+5 mode / preset                   7        7        0         0
+6 time                          851      698      153         0
+7 weather                       150      141        9         0
+8 enemies                      1398      324       16      1058
+9 animals / birds                 6        4        2         0
+10 world / greebles             516      492       24         0
+11 statics                     7604     7534       70         0
+12 engine                       159      151        8         0
+13 census                       972      930       42         0
+14 event registries             134      134        0         0
+15 health / cost                562      360      202         0
+meta meta (not judged)        14737    14081      656         0
+
+== P12a@site9: vanilla A/A over 2 sample(s) ==
+   20261216-212420-P12a-s11-L1.jsonl
+   20261216-212547-P12a-s12-L1.jsonl
+system                       fields  determ.  varying unordered
+1 player                        733      408      325         0
+2 PlayerStats                  8419     8292      127         0
+3 inventory                     186      186        0         0
+4 areas / scenes                295      293        2         0
+5 mode / preset                   7        7        0         0
+6 time                          851      702      149         0
+7 weather                       150      141        9         0
+8 enemies                      1484      316       22      1146
+9 animals / birds                 7        3        4         0
+10 world / greebles             516      496       20         0
+11 statics                     7606     7531       75         0
+12 engine                       159      151        8         0
+13 census                       970      933       37         0
+14 event registries             134      134        0         0
+15 health / cost                562      360      202         0
+meta meta (not judged)        14779    14159      620         0
