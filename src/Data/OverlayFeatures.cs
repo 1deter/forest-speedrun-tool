@@ -93,12 +93,23 @@
             return i >= 1 && i <= Count && _on[i];
         }
 
-        public void Set(Feature f, bool on)
+        /// Sets a tick; true when it went from on to off (what the feature runs then stops).
+        public bool Set(Feature f, bool on)
         {
             int i = (int)f;
-            if (i < 1 || i > Count || _on[i] == on) return;
+            if (i < 1 || i > Count || _on[i] == on) return false;
             _on[i] = on;
             Version++;
+            return !on;
+        }
+
+        /// A config from before the ticks (I-0229): it holds the practice file's [Practice] section
+        /// but no [Features] section.
+        public static bool FromBeforeTicks(string configText, string section)
+        {
+            if (string.IsNullOrEmpty(configText)) return false;
+            return configText.IndexOf("[Practice]", System.StringComparison.Ordinal) >= 0
+                && configText.IndexOf("[" + section + "]", System.StringComparison.Ordinal) < 0;
         }
 
         public bool AllOn

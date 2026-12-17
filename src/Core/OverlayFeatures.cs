@@ -41,8 +41,7 @@ namespace ForestOverlay.Core
             try
             {
                 if (!System.IO.File.Exists(config.ConfigFilePath)) return false;
-                string text = System.IO.File.ReadAllText(config.ConfigFilePath);
-                return text.IndexOf("[Practice]", System.StringComparison.Ordinal) >= 0 && text.IndexOf("[" + Section + "]", System.StringComparison.Ordinal) < 0;
+                return FeatureSet.FromBeforeTicks(System.IO.File.ReadAllText(config.ConfigFilePath), Section);
             }
             catch { return false; }
         }
@@ -59,10 +58,9 @@ namespace ForestOverlay.Core
 
         public void Change(Feature f, bool on)
         {
-            bool was = Set.On(f);
-            Set.Set(f, on);
+            bool wentOff = Set.Set(f, on);
             _entries[(int)f].Value = on;
-            if (was && !on && TurnedOff != null) TurnedOff(f);
+            if (wentOff && TurnedOff != null) TurnedOff(f);
         }
 
         public bool AllOn { get { return Set.AllOn; } }

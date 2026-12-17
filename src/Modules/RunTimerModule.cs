@@ -418,7 +418,7 @@ namespace ForestOverlay.Modules
             bool wasRunning = Run.Recorder.State == RunRecorder.RunState.Running;
             float at = Run.Recorder.Elapsed;
             Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': Timing turned off - " +
-                            (wasRunning ? "the attempt kept as unfinished" : "disarmed") + ", the spot is plain.");
+                            (wasRunning ? "the attempt dropped" : "disarmed") + ", the spot is plain.");
             _l.Dropping(DropKind.Abort);
             RecordUnfinished("Timing turned off");
             Run.Placed(false, ArmSource.None, _l.PracticeOn);

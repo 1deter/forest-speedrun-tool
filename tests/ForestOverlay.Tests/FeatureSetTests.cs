@@ -142,5 +142,26 @@ namespace ForestOverlay.Tests
             Assert.True(s.On(Feature.Game));
             Assert.False(s.AllOn);
         }
+
+        [Fact]
+        public void SetSaysOnlyWhenATickWentOff()
+        {
+            var s = new FeatureSet();
+            Assert.False(s.Set(Feature.Timing, true));    // off -> on
+            Assert.False(s.Set(Feature.Timing, true));    // no change
+            Assert.True(s.Set(Feature.Timing, false));    // on -> off: what it runs stops
+            Assert.False(s.Set(Feature.Timing, false));
+            Assert.False(s.Set(Feature.None, false));
+        }
+
+        [Fact]
+        public void AConfigFromBeforeTheTicksHasPracticeButNoFeatures()
+        {
+            Assert.True(FeatureSet.FromBeforeTicks("[General]\nA = 1\n[Practice]\nB = 2\n", "Features"));
+            Assert.False(FeatureSet.FromBeforeTicks("[Practice]\n[Features]\nTiming = true\n", "Features"));
+            Assert.False(FeatureSet.FromBeforeTicks("[General]\nA = 1\n", "Features"));   // run file only
+            Assert.False(FeatureSet.FromBeforeTicks("", "Features"));
+            Assert.False(FeatureSet.FromBeforeTicks(null, "Features"));
+        }
     }
 }
