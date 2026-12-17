@@ -26,7 +26,6 @@ namespace ForestOverlay.Game
 
         private static Behaviour[] _blurs = new Behaviour[0];
         private static bool[] _wasOn = new bool[0];
-        private static Camera _forCam;
         private static bool _held, _warned;
 
         public static void Hold(bool off, ManualLogSource log)
@@ -56,13 +55,9 @@ namespace ForestOverlay.Game
         // (Camera.main; by name MainCamNew if that one has none - its tag is not confirmed).
         private static void Find(ManualLogSource log)
         {
+            // Searched again at every open: a game load makes a new camera (and a
+            // null Camera.main would match a stale list).
             Camera cam = Camera.main;
-            if (cam != null && cam == _forCam && _blurs.Length > 0)
-            {
-                for (int i = 0; i < _blurs.Length; i++) _wasOn[i] = _blurs[i] != null && _blurs[i].enabled;
-                return;
-            }
-            _forCam = cam;
             GameObject root = cam != null ? cam.gameObject : null;
             if (root == null || Count(root) == 0) { GameObject byName = GameObject.Find("MainCamNew"); if (byName != null) root = byName; }
             if (root == null) { _blurs = new Behaviour[0]; _wasOn = new bool[0]; if (log != null) log.LogInfo("PauseBlur: no camera found - the blur stays."); return; }
