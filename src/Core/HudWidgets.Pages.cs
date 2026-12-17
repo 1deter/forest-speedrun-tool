@@ -321,14 +321,8 @@ namespace ForestOverlay.Core
         private float DrawElement(float y, float w)
         {
             if (EditRows.Title(ref y, w, _picked.ElementName, true)) { GoTo(Page.List); _picked = null; return y; }
-            // Its tick again here: an element that is off shows nothing to tune.
-            bool on = _picked.ElementOn;
-            if (EditRows.Tick(ref y, w, on, ShowText) != on)
-            {
-                _picked.SetElementOn(!on);
-                if (_log != null) _log.LogInfo("Edit HUD: " + _picked.ElementName.text + " " + (!on ? "on" : "off") + ".");
-            }
-            if (!_picked.ElementOn) return y;
+            // No Show tick here (mock T-0712-edithud, T-0837): the list row's tick switches it; an
+            // element that is off keeps its rows, so it can be tuned before it is shown.
             try { return _picked.DrawElementPage(y, w); }
             catch (Exception ex)
             {
@@ -393,10 +387,7 @@ namespace ForestOverlay.Core
             if (item && settings.ItemName(i - HudLines.ItemFirst).Length == 0) { GoTo(Page.Values); return y; }   // removed
             if (EditRows.Title(ref y, w, item ? ItemContent(settings, i - HudLines.ItemFirst) : NameOf(i), true)) { GoTo(Page.Values); return y; }
 
-            bool shown = settings.Shows(i);
-            bool now = EditRows.Tick(ref y, w, shown, ShowText);
-            if (now != shown) settings.SetShows(i, now);
-
+            // no Show tick: the Values list's row tick switches it (mock T-0712-edithud value, T-0837)
             if (l.ConfigKey != null)
             {
                 int place = IsFree(i) ? 1 : IsDocked(i) ? 2 : 0;
@@ -430,7 +421,7 @@ namespace ForestOverlay.Core
             }
 
             // Ticked but blank right now: why (T-0322).
-            if (host != null && shown)
+            if (host != null && settings.Shows(i))
             {
                 GUIContent idle = host.HudLineIdle(l.Module, l.Label);
                 if (idle != null) y += UiText.Draw(0f, y + 4f, w, idle, UiKit.HintStyle) + 6f;
@@ -480,7 +471,6 @@ namespace ForestOverlay.Core
             }
         }
 
-        private static readonly GUIContent ShowText = new GUIContent("Show");
         private readonly Dictionary<int, GUIContent> _lineNames = new Dictionary<int, GUIContent>();
 
         private GUIContent NameOf(int line)

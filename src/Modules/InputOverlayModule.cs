@@ -772,8 +772,6 @@ namespace ForestOverlay.Modules
 
         public float DrawElementPage(float y, float w)
         {
-            if (!_on.Value) return y + 8f;
-
             // Size: 50 % to 200 % of the keys' pitch.
             float pitch = Pitch;
             int pct = Mathf.RoundToInt(pitch / KeyBlock.Pitch * 100f);
