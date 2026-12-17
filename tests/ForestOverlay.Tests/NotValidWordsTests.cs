@@ -15,6 +15,9 @@ namespace ForestOverlay.Tests
             Assert.Equal("F7 STARTS A NEW RUN", NotValidWords.NextRun("F7", true));
             Assert.Equal("SHIFT + F7 RESTARTS THE RUN", NotValidWords.NextRun("Shift + F7", false));
             Assert.Equal("", NotValidWords.NextRun("", true));
+            // the run file's F7 (new game or run spot) in an official run; the practice file's restart else
+            Assert.Equal("run.startNewGame", NotValidWords.NextRunKey(true));
+            Assert.Equal("practice.goToSpot", NotValidWords.NextRunKey(false));
         }
 
         [Fact]

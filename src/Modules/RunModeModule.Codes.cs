@@ -395,7 +395,7 @@ namespace ForestOverlay.Modules
 
         private int _subKey = -1;
 
-        /// "F7 STARTS A NEW RUN" / "F7 RESTARTS THE RUN" with the key bound; unbound: the words alone.
+        /// "F7 STARTS A NEW RUN" / "F7 RESTARTS THE RUN" with the key bound; unbound: no line.
         private static string NextRunLine(HotkeyMap.Binding key, bool newGame)
         {
             string name = key != null ? HotkeyMap.Name(key.Held, key.Key) : "";
@@ -406,7 +406,9 @@ namespace ForestOverlay.Modules
         private void RebuildSub()
         {
             int bits = (_attemptOpen ? 1 : 0) | (_online ? 2 : 0) | (_offline ? 4 : 0) | (_newGameMode ? 16 : 0);
-            HotkeyMap.Binding next = _attemptOpen ? null : Host.Hotkeys.Find(_newGameMode ? "run.startNewGame" : "practice.goToSpot");
+            // the key that starts the next attempt: the run file's F7 (a new game or the run spot,
+            // StartNewGameKey) while official runs are allowed, else the practice file's restart
+            HotkeyMap.Binding next = _attemptOpen ? null : Host.Hotkeys.Find(NotValidWords.NextRunKey(OfficialRunsAllowed));
             int nextKey = next == null ? 0 : KeyChord.ClashCode((int)next.Held, (int)next.Key);
             if (bits == _subState && Ctx.Run.Attempt == _subAttempt && Ctx.Run.Flags.Count == _subFlags && nextKey == _subKey) return;
             _subState = bits;
