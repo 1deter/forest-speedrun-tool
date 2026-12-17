@@ -17,7 +17,8 @@ namespace ForestOverlay.Game
     // BOXLESS (T-0780): while the module draws a row, the game's own
     // pieces of it are switched off (Behaviour.enabled = false, set again
     // each draw): the BG sprite (its collider stays on), the value label
-    // PopupLABEL_SWITCH and the Bwd / Fwd arrow textures; they come back
+    // PopupLABEL_SWITCH (since T-0879 every label of the row but its name)
+    // and the Bwd / Fwd arrow textures; they come back
     // when the module stops drawing, the menu closes or on Uninstall.
     // The arrows' colliders stay on (no collider member of theirs is
     // confirmed): a press where a switched-off arrow is, is taken and
@@ -60,7 +61,7 @@ namespace ForestOverlay.Game
             public Component Label;      // the row's name label (a UILabel), when the row is renamed
             public string OriginalTitle; // the game's text of that label, put back on Uninstall
             public Component Bwd, Fwd;   // the arrow widgets (UITexture), null when the row has none
-            public Component ValueLabel; // Popup List/PopupLABEL_SWITCH (a UILabel): the game's value text
+            public Component[] ValueLabels; // every UILabel under the row but its name (OptionRows.IsValueText, T-0879): the game's value text
             public Component LabelW;     // the name label as a widget with worldCorners, null when it has none
             public bool FwdPrevious;     // the right arrow's _direction is Previous (right = towards index 0)
             public bool ArrowsLogged;
@@ -253,6 +254,7 @@ namespace ForestOverlay.Game
         {
             if (_menu == null || Rows.Count > 0 || _rowsTried == Time.frameCount) return;
             _rowsTried = Time.frameCount;
+            _valuePaths = "";
             _shut.RemoveAll(IsGone);   // a menu instance that was destroyed took its collider with it
             try
             {
@@ -289,8 +291,7 @@ namespace ForestOverlay.Game
                     Component fwdToggle = ft == null ? null : ft.GetComponent(_toggleType);
                     object dir = fwdToggle == null || _direction == null ? null : _direction.GetValue(fwdToggle);
                     row.FwdPrevious = dir != null && string.Equals(dir.ToString(), "Previous", StringComparison.Ordinal);
-                    Transform vt = popup.transform.Find("PopupLABEL_SWITCH");
-                    row.ValueLabel = vt == null || _labelType == null ? null : vt.GetComponent(_labelType);
+                    row.ValueLabels = ValueTexts(holder);
                     Transform nt = holder.Find("Label");
                     row.LabelW = nt == null || wt == null ? null : nt.GetComponent(wt);
                     // LANGUAGE's own Popup List has its collider on (NGUI's list): ours owns the row, so it is off (T-0701)
@@ -303,7 +304,7 @@ namespace ForestOverlay.Game
                 }
                 int n = Rows.Count;
                 _x = new float[n]; _y = new float[n]; _w = new float[n]; _h = new float[n]; _on = new bool[n];
-                if (n > 0) _log.LogInfo("OptionMenus: " + n + " settings of the game's option menu are dropdowns.");
+                if (n > 0) _log.LogInfo("OptionMenus: " + n + " settings of the game's option menu are dropdowns; their value text, hidden while drawn: " + (_valuePaths.Length > 0 ? _valuePaths : "none found") + ".");
             }
             catch (Exception ex) { _log.LogWarning("OptionMenus: could not read the option menu's rows: " + ex.Message); }
         }
@@ -403,7 +404,8 @@ namespace ForestOverlay.Game
             if (i < 0 || i >= Rows.Count) return;
             Row r = Rows[i];
             Off(r.Box);
-            Off(r.ValueLabel);
+            Component[] v = r.ValueLabels;
+            for (int k = 0; v != null && k < v.Length; k++) Off(v[k]);
             Off(r.Bwd);
             Off(r.Fwd);
         }
@@ -413,7 +415,38 @@ namespace ForestOverlay.Game
             Behaviour b = c as Behaviour;
             if (b == null || !b.enabled) return;
             b.enabled = false;
-            if (!_hidden.Contains(b)) _hidden.Add(b);
+            if (!_hidden.Contains(b)) { _hidden.Add(b); return; }
+            // switched off by us before and on again without ShowGamePieces: the game did it (T-0879's question)
+            if (!_backOnSaid) { _backOnSaid = true; _log.LogInfo("OptionMenus: the game switched " + b.name + " (" + b.GetType().Name + ") back on; off again each draw."); }
+        }
+
+        private static bool _backOnSaid;
+        private static string _valuePaths = "";
+
+        // The row's value text: every UILabel under it but its name (T-0879), named once in the log.
+        private static Component[] ValueTexts(Transform holder)
+        {
+            if (_labelType == null) return new Component[0];
+            Component[] all = holder.GetComponentsInChildren(_labelType, true);
+            List<Component> keep = new List<Component>();
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (all[i] == null) continue;
+                string path = PathUnder(all[i].transform, holder);
+                if (!OptionRows.IsValueText(path)) continue;
+                keep.Add(all[i]);
+                // the kinds of label path, once each, for the one log line of the menu (what the prefab holds)
+                if (("|" + _valuePaths.Replace(", ", "|") + "|").IndexOf("|" + path + "|", StringComparison.Ordinal) < 0)
+                    _valuePaths += (_valuePaths.Length > 0 ? ", " : "") + path;
+            }
+            return keep.ToArray();
+        }
+
+        private static string PathUnder(Transform t, Transform root)
+        {
+            string p = t.name;
+            for (Transform u = t.parent; u != null && u != root; u = u.parent) p = u.name + "/" + p;
+            return p;
         }
 
         /// The game's pieces back on: the module stopped drawing, the menu closed, or Uninstall.

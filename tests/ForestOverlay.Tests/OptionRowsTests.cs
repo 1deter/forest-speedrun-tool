@@ -211,5 +211,25 @@ namespace ForestOverlay.Tests
             // OFF, ON (REGROWING TREES) and HOLD, TOGGLE step right to index + 1: index 0 at the left
             Assert.Equal(0, OptionRows.FirstWord(false));
         }
+
+        // T-0879: every label of a row but its name is the game's value text
+        [Fact]
+        public void EveryLabelButTheNameIsValueText()
+        {
+            Assert.False(OptionRows.IsValueText("Label"));
+            Assert.True(OptionRows.IsValueText("Popup List/PopupLABEL_SWITCH"));
+            Assert.True(OptionRows.IsValueText("Label (1)"));
+            Assert.True(OptionRows.IsValueText("Popup List/Label"));
+            Assert.False(OptionRows.IsValueText(""));
+        }
+
+        // T-0879: a long value takes the row's right half rather than the game's small box
+        [Fact]
+        public void ALongValueTakesTheRowsRightHalf()
+        {
+            Assert.Equal(200f, OptionRows.ValueRoom(120f, 500f, 50f));   // half 250 - 50
+            Assert.Equal(300f, OptionRows.ValueRoom(300f, 500f, 50f));   // the box is wider: kept
+            Assert.Equal(0f, OptionRows.ValueRoom(-5f, 40f, 50f));
+        }
     }
 }
