@@ -621,7 +621,7 @@ namespace ForestOverlay.Modules
                 if (error == null && p.AreaWarning.Length > 0)
                 {
                     Ctx.Log.LogWarning("Savestate captured '" + p.Name + "': " + p.AreaWarning + ".");
-                    Ctx.Notice.Show("Captured - but " + p.AreaWarning + ".", 10f);
+                    Ctx.Notice.Show(NoticeKind.Waits, "CAPTURED", NoticeRules.Grey(p.AreaWarning), 10f);
                 }
                 if (p.After != null) p.After(error);
             }));

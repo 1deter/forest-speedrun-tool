@@ -652,7 +652,7 @@ namespace ForestOverlay.Modules
                     string msg = "Start state not restored - " + error + ". Teleported only.";
                     _status = "";   // said once, under the button clicked
                     RestartStatus(s, from, msg);
-                    if (!Host.AnyPanelOpen()) Ctx.Notice.Show(msg, 7f);
+                    if (!Host.AnyPanelOpen()) Ctx.Notice.Show(NoticeKind.NotDone, "START STATE NOT RESTORED", NoticeRules.Grey(error));
                 });
                 return;
             }
@@ -693,7 +693,7 @@ namespace ForestOverlay.Modules
                 string msg = "Start state unreadable - " + (perr ?? "no file") + ". No run started.";
                 Ctx.Log.LogWarning("Restart '" + s.Id + "': " + msg);
                 RestartStatus(s, from, msg);
-                if (!Host.AnyPanelOpen()) Ctx.Notice.Show(msg, 7f);
+                if (!Host.AnyPanelOpen()) Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.Grey("start state unreadable, " + (perr ?? "no file")));
                 return;
             }
             // The file changed under the cached check (a hand copy): never
@@ -703,7 +703,7 @@ namespace ForestOverlay.Modules
                 string msg = "Run not started - this spot has no game save.";
                 Ctx.Log.LogWarning("Restart '" + s.Id + "': " + msg);
                 RestartStatus(s, from, msg);
-                if (!Host.AnyPanelOpen()) Ctx.Notice.Show(msg, 7f);
+                if (!Host.AnyPanelOpen()) Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, "this spot has no game save");
                 return;
             }
             RunPreset preset = RunPreset.From(f);
@@ -741,7 +741,8 @@ namespace ForestOverlay.Modules
                 string msg = "Run not started - " + error + ".";
                 _status = "";
                 RestartStatus(s, from, msg);
-                if (!Host.AnyPanelOpen()) Ctx.Notice.Show(msg, 7f);
+                NoticeRules.Go go;
+                if (!Host.AnyPanelOpen()) Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.RunNotStartedWhy(error, out go));
             });
         }
 

@@ -181,7 +181,7 @@ namespace ForestOverlay.Modules
             if (Ctx.Run != null && Ctx.Run.Active) return;
             if (Time.unscaledTime - _offNoticeAt < 30f) return;
             _offNoticeAt = Time.unscaledTime;
-            Ctx.Notice.Show("Paint works in practice mode.", 4f);
+            Ctx.Notice.Show(NoticeKind.NotDone, "NO PAINT", "practice mode only");
         }
 
         private void PaintFrame()
@@ -255,7 +255,7 @@ namespace ForestOverlay.Modules
         {
             if (_painting) EndPaint();
             int n = Current.Undo();
-            if (n == 0) { Ctx.Notice.Show("Nothing to undo.", 3f); return; }
+            if (n == 0) { Ctx.Notice.Show(NoticeKind.NotDone, "NOTHING TO UNDO", ""); return; }
             Ctx.Log.LogInfo("Paint: undid a stroke of " + n + " dot(s) - " + WhereText() + " (" + Current.Count + " left)");
             Save();
         }
@@ -343,7 +343,7 @@ namespace ForestOverlay.Modules
             catch (Exception ex)
             {
                 Ctx.Log.LogWarning("Paint: could not save " + path + ": " + ex.Message);
-                Ctx.Notice.Show("Paint could not be saved: " + ex.Message, 6f);
+                Ctx.Notice.Show(NoticeKind.NotDone, "PAINT NOT SAVED", NoticeRules.Grey(ex.Message));
             }
         }
 

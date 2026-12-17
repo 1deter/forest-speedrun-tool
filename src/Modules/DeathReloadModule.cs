@@ -77,7 +77,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent[] KeepSkip = { new GUIContent("KEEP"), new GUIContent("SKIP") };
         private static readonly GUIContent[] KeepReload = { new GUIContent("KEEP"), new GUIContent("RELOAD") };
         private static readonly GUIContent[] InPlaceLoad = { new GUIContent("IN PLACE"), new GUIContent("WITH A LOAD") };
-        private const string ReloadFailedText = "The save did not reload. Load it from the menu.";
+        private const string ReloadFailedWhy = "load it from the menu";
         // the kit's page rows (T-0773; ui-pass round 4: 44 px rows, 20 px text, a 640 px column)
         private const float PageRowH = MenuRows.RowH, PageMaxW = MenuRows.ColW;
         private const int PageRowSize = MenuRows.LabelSize, PageAnswerSize = MenuRows.ValueSize;
@@ -508,7 +508,7 @@ namespace ForestOverlay.Modules
                 // A reload that failed says so on screen (T-0759: no status line on the page).
                 if (DeathRows.IsFailure(_status))
                 {
-                    Ctx.Notice.Show(ReloadFailedText, 8f);
+                    Ctx.Notice.Show(NoticeKind.NotDone, "SAVE NOT RELOADED", ReloadFailedWhy);
                     Ctx.Log.LogWarning("Deaths: reload failure shown in a notice: " + _status);
                 }
             }

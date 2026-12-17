@@ -166,8 +166,7 @@ namespace ForestOverlay.Modules
             int pick = CheckpointFiles.PickForHotkey(_cpUsable, _cpLast);
             if (pick < 0)
             {
-                Ctx.Notice.Show(_timer.Segment == null ? "Restart from checkpoint: go to a timed segment first."
-                                                 : "Restart from checkpoint: no checkpoint state yet - tick Capture at checkpoints in the Runs tab and run it.", 6f);
+                Ctx.Notice.Show(NoticeKind.NotDone, "NOT RESTARTED", NoticeRules.CheckpointWhy(_timer.Segment != null));
                 return;
             }
             RestartFromCheckpoint(pick);

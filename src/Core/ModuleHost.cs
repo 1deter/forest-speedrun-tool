@@ -287,7 +287,7 @@ namespace ForestOverlay.Core
             catch (Exception ex) { _ctx.Log.LogError("HUD profile: not loaded - " + ex); }
         }
 
-        private const string FreshSlateNotice = "New look: the HUD, timer and keys are back to their defaults.";
+        private const string FreshSlateWhy = "HUD, timer and keys back to defaults";
 
         /// The fresh slate on upgrade (T-0756, Data/FreshSlate): once, an
         /// install from before gets the default HUD profile (LoadProfiles
@@ -325,7 +325,7 @@ namespace ForestOverlay.Core
                                  (kept != null ? "; the old HUD profiles are in " + kept : "") + ".");
                 // One toast at a time: one already up (the practice file's
                 // version) keeps its place; the log has this one.
-                if (!_ctx.Notice.Active) _ctx.Notice.Show(FreshSlateNotice, 10f);
+                if (!_ctx.Notice.Active) _ctx.Notice.Show(NoticeKind.Happened, "NEW LOOK", FreshSlateWhy, 10f);
             }
             stamp.Value = FreshSlate.Current;   // saves the file (the keys with it)
         }

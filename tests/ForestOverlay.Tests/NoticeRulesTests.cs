@@ -148,5 +148,15 @@ namespace ForestOverlay.Tests
             Assert.Equal("update", s.GoTab(3f));
             Assert.Equal("", s.GoTab(20f));
         }
+
+        [Fact]
+        public void ACheckpointRestartSaysWhatToDoInTheGreyForm()
+        {
+            Assert.Equal("go to a timed spot first", NoticeRules.CheckpointWhy(false));
+            string why = NoticeRules.CheckpointWhy(true);
+            Assert.Equal(NoticeRules.Grey(why), why);
+            Assert.DoesNotContain("Runs tab", why);
+            Assert.Equal("paint could not be written", NoticeRules.Grey("Paint could not be written."));
+        }
     }
 }

@@ -108,6 +108,16 @@ namespace ForestOverlay.Data
             return Grey(c);
         }
 
+        /// Why the free timer stopped or did not start.
+        public const string RunIsTimed = "a run is timed";
+
+        /// Why the restart-from-checkpoint key did nothing: no timed spot,
+        /// or a timed one with no checkpoint state captured yet.
+        public static string CheckpointWhy(bool inTimedSpot)
+        {
+            return inTimedSpot ? "no checkpoint state yet, tick Capture at checkpoints" : "go to a timed spot first";
+        }
+
         /// The run spot's read found no save: why, short, and what to do
         /// (no address: set it, the key goes to Settings; the site down: try again).
         public static string NoSpotSave(bool noSiteAddress, bool siteFailed)
