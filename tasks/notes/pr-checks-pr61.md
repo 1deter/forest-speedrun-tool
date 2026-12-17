@@ -88,7 +88,7 @@ Slot1 + config backed up (`Slot1.pr61b3`, `config.pr61b3`), uploads off. Shots `
 | (T-0802 is the same fault: PASS with the above) | PASS | |
 | Edit HUD pause blur: paused (timeScale 0), Edit HUD open (F2 > EDIT HUD) = sharp, MainCamNew Blur.enabled False, log `PauseBlur: 2 blur(s) under MainCamNew off while Edit HUD shows.`; Esc out: Blur.enabled True, blurred again | PASS | b3-33-edithud-paused, b3-34-edithud-closed, log line |
 
-Not done: the pause menu's own OVERLAY button route (the game's pause menu items do not show in the shot); F2 over the paused game was used, same state.
+Note: shots b3-28..b3-36 were lost (the config folder restore wiped the bridge folder before they were copied); the results above stand on the log, bridge values and the earlier shots. Not done: the pause menu's own OVERLAY button route (the game's pause menu items do not show in the shot); F2 over the paused game was used, same state.
 
 ### T-0810 replay half
 PASS: Views > REPLAY > WATCH on a finished timed spot (pr61-timed, 3.05) plays: bar with 00:03.052 / 00:03.052, splits panel (MIDDLE 1.52, FINISH 3.05), INPUTS and stats lines, 1/2/3 keys row, camera row. b3-28-watch-click, b3-29-replay-running, b3-30-replay-hud.
