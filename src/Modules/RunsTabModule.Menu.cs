@@ -80,7 +80,7 @@ namespace ForestOverlay.Modules
                     BoardState b = Boards.Get(cat.Id, diff, _view);
                     // the status under the list is one line; the Upload hint may wrap onto a second (4:3), so it keeps room above BACK;
                     // and the CHECK NOW row under it (22, DrawBoardStatus) - it was cut in half by BACK (audit r3 I-0260)
-                    int rows = Math.Max(4, (int)Math.Floor((colH - 32f - 30f - 30f - 1f - 34f - 26f - CheckRowH - (b.NeedsUploads ? 16f : 0f)) / MRow));
+                    int rows = RunsBoard.MenuRows(colH, MRow, CheckRowH, b.NeedsUploads);
                     _board = b;
                     if (!string.Equals(b.Key, _lastBoardKey)) { _lastBoardKey = b.Key; _boardFirst = 0; }
                     YouOf(b);
