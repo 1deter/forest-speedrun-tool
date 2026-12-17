@@ -1,6 +1,6 @@
 # PR 56 in-game check, run51 (forest-tester, 2026-12-17)
 
-Build: PR 56 head 905b73e9 (v0.24.472 Dev, practice file), author's PC, EXPO off since 2026-12-16 (no timing measured). Smoke e2e on the PR build: PASS 2/2. Restore: config, plugins, patchers hash-identical to the recorded state (sha256 diff empty), Slot1 identical; smoke e2e from v0.24.468 on the restored install PASS 2/2; game closed, lock freed. Shots: tasks/notes/shots/run51-p56-*.
+Build: PR 56 head 905b73e9 (v0.24.472 Dev, practice file), author's PC, EXPO off since 2026-12-16 (no timing measured). Smoke e2e on the PR build: PASS 2/2. Restore: config, plugins, patchers hash-identical to the recorded state (sha256 diff empty), Slot1 identical; smoke e2e from v0.24.468 on the restored install PASS 2/2; game closed, lock freed. Shot names run51-p56-NN are cited below; the PNG files were removed from the bridge folder when the config was restored, so they are not kept.
 
 Real input (SendInput) throughout; uploads were off (runs / attempts off).
 
