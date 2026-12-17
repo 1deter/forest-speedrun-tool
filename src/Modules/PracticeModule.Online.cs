@@ -458,8 +458,9 @@ namespace ForestOverlay.Modules
                 {
                     // a top time picked (T-0878): ENTER WATCH, the spot's own action stays as a click
                     bool watching = _runs.WatchingOnline(_onPickRun);
-                    if (FooterAction(ref right, cy, EnterCap, null, watching ? WordStop : WordWatch, CanWatchOnline(watching), true)) WatchOnline();
+                    // drawn first, so it keeps its place at the right end as on the local page (T-0924)
                     if (a != OnlineAction.None && FooterAction(ref right, cy, null, null, word, can)) OnlineDownload();
+                    if (FooterAction(ref right, cy, EnterCap, null, watching ? WordStop : WordWatch, CanWatchOnline(watching), true)) WatchOnline();
                 }
                 else if (a != OnlineAction.None && FooterAction(ref right, cy, EnterCap, null, word, can)) OnlineEnter();
                 Segment copy = OnlineCopy(e.Spot.Id);
