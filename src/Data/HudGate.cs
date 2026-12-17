@@ -65,7 +65,16 @@ namespace ForestOverlay.Data
         /// title screen's menu too). The cover hides every piece, as before.
         public static bool Shows(HudScreen screen, bool inAttempt, bool editingHud, HudPiece piece)
         {
+            return Shows(screen, inAttempt, editingHud, false, piece);
+        }
+
+        /// inMode: an in-world mode that hides the HUD is on (the zone editor,
+        /// freecam; T-0810, mock T-0712-modes): only the title line (with its
+        /// PRACTICE marker, rule 12) and the run code draw.
+        public static bool Shows(HudScreen screen, bool inAttempt, bool editingHud, bool inMode, HudPiece piece)
+        {
             if (editingHud) return true;
+            if (inMode && piece != HudPiece.Title && piece != HudPiece.RunCode) return false;
             switch (screen)
             {
                 case HudScreen.Play: return true;

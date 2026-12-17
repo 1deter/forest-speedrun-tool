@@ -101,6 +101,11 @@ namespace ForestOverlay.Core
         /// mode (author, 2026-12-16); the mode draws its own title and key row.
         public virtual bool ModeOn { get { return false; } }
 
+        /// While ModeOn, the HUD's pieces hide but the title line and the run code
+        /// (the timer panel, placed values; T-0810, mock T-0712-modes). The replay
+        /// says false: it shows the timer and the inputs by its own switches.
+        public virtual bool ModeHidesHud { get { return true; } }
+
         /// The player is held in place (the lock) but the game's input is
         /// left alone: a module that waits for the runner's own first input
         /// (the restart hold, T-0497) reads the game's keys, which the Menu

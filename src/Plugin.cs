@@ -357,7 +357,8 @@ namespace ForestOverlay
                 RunMode run = _host.Context.Run;
                 bool inAttempt = run != null && HudGate.InAttempt(run.Active, run.AttemptOpen);
                 _host.SetHudGate(HudGate.ScreenOf(GameLoading.Now, PlayerRef.AtTitleScreen, cover), inAttempt,
-                                 hudWidgets != null && hudWidgets.Editing);
+                                 hudWidgets != null && hudWidgets.Editing,
+                                 _host.AnyModeHidesHud() && !_host.AnyPanelOpen());   // T-0810
                 bool titleShown = _host.Shows(HudPiece.Title);
                 // Run mode's code stays on screen with the overlay hidden:
                 // a recording needs it (docs/run-mode.md phase 2).

@@ -73,8 +73,9 @@ namespace ForestOverlay.Core
 
         /// Plugin.OnGUI, each pass: the screen under the overlay, an attempt open,
         /// the HUD editor open.
-        public void SetHudGate(HudScreen screen, bool inAttempt, bool editingHud)
+        public void SetHudGate(HudScreen screen, bool inAttempt, bool editingHud, bool inMode)
         {
+            _inMode = inMode;
             _screen = screen;
             _inAttempt = inAttempt;
             _editingHud = editingHud;
@@ -86,7 +87,7 @@ namespace ForestOverlay.Core
         /// timer; the title screen the code and the timer.
         public bool Shows(HudPiece piece)
         {
-            return HudGate.Shows(_screen, _inAttempt, _editingHud, piece);
+            return HudGate.Shows(_screen, _inAttempt, _editingHud, _inMode, piece);
         }
 
         /// Master switch: hides EVERYTHING this plugin draws, including
@@ -652,6 +653,16 @@ namespace ForestOverlay.Core
         {
             for (int i = 0; i < _modules.Count; i++)
                 if (_modules[i].PanelOpen) TogglePanel(_modules[i]);
+        }
+
+        private bool _inMode;
+
+        /// A mode that hides the HUD's pieces is on (OverlayModule.ModeHidesHud, T-0810).
+        public bool AnyModeHidesHud()
+        {
+            for (int i = 0; i < _modules.Count; i++)
+                if (IsLive(_modules[i]) && _modules[i].ModeOn && _modules[i].ModeHidesHud) return true;
+            return false;
         }
 
         /// An in-world mode is on (OverlayModule.ModeOn, T-0783).

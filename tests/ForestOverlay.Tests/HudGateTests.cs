@@ -108,6 +108,20 @@ namespace ForestOverlay.Tests
             }
         }
 
+        // T-0810 (mock T-0712-modes): the zone editor and freecam hide the HUD's
+        // pieces but the title line (its PRACTICE marker, rule 12) and the run code.
+        [Fact]
+        public void AModeHidesAllButTheTitleAndTheCode()
+        {
+            Assert.True(HudGate.Shows(HudScreen.Play, false, false, true, HudPiece.Title));
+            Assert.True(HudGate.Shows(HudScreen.Play, true, false, true, HudPiece.RunCode));
+            Assert.False(HudGate.Shows(HudScreen.Play, true, false, true, HudPiece.Timer));
+            Assert.False(HudGate.Shows(HudScreen.Play, false, false, true, HudPiece.Other));
+            Assert.True(HudGate.Shows(HudScreen.Play, true, false, false, HudPiece.Timer));
+            // the screen's own gate still applies under a mode
+            Assert.False(HudGate.Shows(HudScreen.Cover, true, false, true, HudPiece.Title));
+        }
+
         [Theory]
         [InlineData(HudScreen.Play, false)]
         [InlineData(HudScreen.Load, true)]

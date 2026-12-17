@@ -120,6 +120,7 @@ namespace ForestOverlay.Modules
 
         public override bool HoldsPlayer { get { return _camOn; } }
         public override bool ModeOn { get { return _camOn; } }
+        public override bool ModeHidesHud { get { return false; } }   // SPLITS / INPUTS are the replay's own (T-0810)
 
         /// The replay bar's controls are clicked with the mouse (T-0369).
         /// (T-0783: only once RIGHT CLICK has freed the cursor; locked, the free view looks.)
