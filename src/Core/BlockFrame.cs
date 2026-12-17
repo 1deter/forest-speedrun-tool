@@ -168,7 +168,7 @@ namespace ForestOverlay.Core
                 int st = S.ColumnStuck(c);
                 if (st < 0) continue;
                 float by = S.StuckY(st), bx = S.BandX(st);
-                if (y >= by && y < by + S.BandH(st) && m.x - view.x >= bx && m.x - view.x < bx + S.BandW(st)) hidden = true;
+                if (y >= by && y < by + S.Cover(st) && m.x - view.x >= bx && m.x - view.x < bx + S.BandW(st)) hidden = true;
             }
             if (hidden) { _swallow.Press(true); e.Use(); }
         }
@@ -188,6 +188,9 @@ namespace ForestOverlay.Core
                 // can be see-through); the band itself is the kit's (T-0773)
                 if (g > 0f) MenuRows.Fill(new Rect(bx, by, bw, g), new Color(_bg.r, _bg.g, _bg.b, 1f));
                 MenuRows.PaintBand(new Rect(bx, by + g, bw, S.BandH(st) - g), _bandContent[tag], _bandTick[tag], false);
+                // the ground under it down to the next row, so the row it stands over is not shown cut (T-0887)
+                float below = S.Cover(st) - S.BandH(st);
+                if (below > 0f) MenuRows.Fill(new Rect(bx, by + S.BandH(st), bw, below), new Color(_bg.r, _bg.g, _bg.b, 1f));
             }
         }
 
@@ -213,7 +216,7 @@ namespace ForestOverlay.Core
 
         private void Pop()
         {
-            if (_depth > 0 && ReferenceEquals(_stack[_depth - 1], this)) { _depth--; _stack[_depth] = null; MenuRows.PageTop(float.NaN); }
+            if (_depth > 0 && ReferenceEquals(_stack[_depth - 1], this)) { _depth--; _stack[_depth] = null; MenuRows.PageTop(_depth > 0 ? -_stack[_depth - 1]._add : float.NaN); }   // an outer frame's top comes back (a list in a page)
         }
 
         /// A control drawn at `r` (the frame's units): WinPx and CrispText call it. True when

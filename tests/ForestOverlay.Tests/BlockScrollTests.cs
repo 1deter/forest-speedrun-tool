@@ -77,9 +77,11 @@ namespace ForestOverlay.Tests
             Assert.True(s.Covered(0f, 0f, 28f));      // the row under the band is not drawn
             Assert.False(s.Covered(0f, 28f, 28f));
             Assert.False(s.Covered(400f, 0f, 28f));   // another column has no band stuck
-            s.Step(3);                                // the group's last row at the top
+            s.Step(2);                                // the group's last row under the one at the top
             Assert.Equal(0, s.BandTag(s.Stuck(0f)));
-            s.Step(1);                                // the next group's band in place: the first leaves
+            s.Step(1);                                // its last row at the top: the band left with the group,
+            Assert.Equal(-1, s.Stuck(0f));            // never standing empty over the next band (T-0887)
+            s.Step(1);                                // the next group's band in place
             Assert.Equal(-1, s.Stuck(0f));
             s.Step(1);
             Assert.Equal(1, s.BandTag(s.Stuck(0f)));
@@ -374,6 +376,41 @@ namespace ForestOverlay.Tests
             Assert.True(s.Scrolls);
             s.Step(1);
             Assert.Equal(20f, s.Offset);
+        }
+
+        [Fact]
+        public void AStuckBandCoversTheRowItStandsOverSoNoHalfRowShowsUnderIt()
+        {
+            // a 21 high band over rows of 32.5 (Views RUN LINES): the band covers its row to the row's bottom
+            BlockScroll s = new BlockScroll();
+            s.BeginRecord();
+            int b = s.Band(0f, 400f, 0f, 21f, 0);
+            float y = 21f;
+            for (int r = 0; r < 8; r++) { s.Row(y); y += 32.5f; }
+            s.EndBand(b, y);
+            s.Commit(y, 120f, 0f);
+            s.Step(2);                                // the second row at the top: the band sticks
+            int st = s.Stuck(0f);
+            Assert.Equal(0, s.BandTag(st));
+            Assert.Equal(32.5f, s.Cover(st), 2);
+            Assert.True(s.Covered(0f, 0f, 32.5f));
+            Assert.False(s.Covered(0f, 32.5f, 32.5f));    // the next row is whole, under the band's cover
+            Assert.True(s.Hidden(0f, 100f, 0f, 32.5f));
+        }
+
+        [Fact]
+        public void TheScrolledToTheEndStateLeavesNoEmptyBandStacked()
+        {
+            // two groups, the last scrolled to the end (what a wheel reaches): the first group's band is gone
+            BlockScroll s = Keys(100f);
+            s.Step(99);
+            Assert.Equal(1, s.BandTag(s.Stuck(0f)));
+            for (int i = 0; i < s.Count; i++)
+            {
+                s.First = i;
+                int st = s.Stuck(0f);
+                if (st >= 0) Assert.True(s.TopOf(s.MaxFirst) >= 0f && s.Cover(st) >= s.BandH(st));
+            }
         }
     }
 }

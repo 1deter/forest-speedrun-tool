@@ -1008,7 +1008,7 @@ namespace ForestOverlay.Modules
                     int tag = _rowsScroll.BandTag(s), i = tag & 0xfff;
                     if ((tag >> 20) != b || ((tag >> 12) & 0xff) != c || i >= blk.Cols[c].Count) continue;
                     float y = _rowsScroll.StuckY(s);
-                    Fill(new Rect(cx, y, subW, _rowsScroll.BandH(s)), Color.black);
+                    Fill(new Rect(cx, y, subW, _rowsScroll.Cover(s)), Color.black);   // the band and the ground down to the next row (T-0887)
                     DrawLine(blk.Cols[c][i], blk, cx, y, subW, m, u);
                 }
             }

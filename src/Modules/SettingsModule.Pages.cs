@@ -413,7 +413,7 @@ namespace ForestOverlay.Modules
                 int s = _blocks.Stuck(x);
                 if (s < 0) continue;
                 float by = _blocks.StuckY(s);
-                MenuRows.Fill(new Rect(x, by, _colW, MenuRows.DenseGap), MenuRows.Black);
+                MenuRows.Fill(new Rect(x, by, _colW, Mathf.Max(MenuRows.DenseGap, _blocks.Cover(s))), MenuRows.Black);   // the ground down to the next row too (T-0887)
                 int tag = _blocks.BandTag(s);
                 MenuRows.PaintBand(new Rect(x, by + MenuRows.DenseGap, _colW, MenuRows.BandH), tag < 0 ? HoldHead : _kHeads[tag], -1, false);
             }
