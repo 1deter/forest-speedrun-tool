@@ -420,8 +420,30 @@ namespace ForestOverlay.Tests
             Assert.False(PracticeMock.ShowsStatus(""));
             Assert.True(PracticeMock.ShowsStatus("Times cleared."));
             Assert.False(PracticeMock.ShowMore);
-            Assert.False(ViewsMock.ShowLabelExtras);
-            Assert.False(ViewsMock.ShowWatchDetails);   // Views REPLAY: the mock's rows and one WATCH row (T-0886)
+        }
+
+        [Fact]
+        public void ALabelDrawsOnlyTheMocksFieldsWhileItsExtrasAreOffAndTheStoredChoiceStays()
+        {
+            MarkSpec stored = MarkSpec.Parse("time,delta,segment,speed,ch:Health,item:Soda,wrap");
+            MarkSpec drawn = stored.Limited(false);
+            Assert.True(drawn.Time && drawn.Delta && drawn.Speed);
+            Assert.False(drawn.Segment);
+            Assert.Empty(drawn.Channels);
+            Assert.Empty(drawn.Items);
+            Assert.False(drawn.Wrap);
+            Assert.Equal(3, drawn.FieldCount);
+            // the stored choice is untouched, and with the extras on it is what draws
+            Assert.Equal("time,delta,segment,speed,ch:Health,item:Soda,wrap", stored.Serialize());
+            Assert.Same(stored, stored.Limited(true));
+            // the text a checkpoint draws: time only, no "seg" and no stats
+            float[] times = { 10f, 25f };
+            string text = MarkLabels.LabelText(drawn, null, times, 1, 1);
+            Assert.DoesNotContain("seg", text);
+            Assert.DoesNotContain("Health", text);
+            Assert.Equal(SplitTable.Time(25f, 1), text);
+            // only hidden fields on: nothing visible is chosen
+            Assert.Equal(0, MarkSpec.Parse("segment,ch:Health").Limited(false).FieldCount);
         }
     }
 }

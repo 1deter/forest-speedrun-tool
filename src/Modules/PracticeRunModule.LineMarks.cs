@@ -84,7 +84,7 @@ namespace ForestOverlay.Modules
                 _lines.MarkerCount = _markCount;
             }
 
-            MarkSpec spec = MarkSettings;
+            MarkSpec spec = MarkDrawn;
             if (_markSpecSeen != _markSpecVer)
             {
                 _markSpecSeen = _markSpecVer;
@@ -152,7 +152,7 @@ namespace ForestOverlay.Modules
         private void DrawLineMarkLabels()
         {
             if (_markCount == 0 || _lines == null || !_lines.Show) return;
-            if (!MarkSettings.Labels) return;
+            if (!MarkDrawn.Labels) return;
             if (_lines.ReferenceCount - _lines.ReferenceStart < 2 || _lines.ReferenceOpacity <= 0.01f) return;
             Event e = Event.current;
             if (e == null || e.type != EventType.Repaint) return;

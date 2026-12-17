@@ -73,6 +73,8 @@ namespace ForestOverlay.Core
         public const float ColW = MenuFrame.ColW, ColGap = MenuFrame.ColGap;
         /// The rows inside a column: 640 px, its band less the hang each side.
         public const float RowsW = ColW - BandPad * 2f;
+        /// The colour square before a swatch row's label and its gap: the mock's 12 px square and 12 px gap at 1.35 px a unit (T-0901).
+        public const float SwatchSq = 8.9f, SwatchGap = 8.9f;
         public const float TickSide = 13f, SliderW = 148f, NumW = 44f;
         /// A slider's track ends this far before its number (the Views mock's: 52 px from the row's edge less the number).
         public const float SliderMockGap = MenuFrame.SliderNumGap;

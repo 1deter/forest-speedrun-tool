@@ -318,7 +318,7 @@ namespace ForestOverlay.Data
     }
 
     /// What Views leaves out because the T-0712 mock has no row for it (author, 2026-12-17: "1:1 with the mock"; the
-    /// code and the settings stay, T-0886). One place to switch it back; the held task is "Review after 1.0: Views REPLAY's watch details".
+    /// code and the settings stay, T-0886). One place to switch it back; the held review is T-0916.
     public static class ViewsMock
     {
         /// REPLAY's WATCH band and the paragraphs under it: the camera's description, the arms note, the clock's time
@@ -327,7 +327,7 @@ namespace ForestOverlay.Data
         public static readonly bool ShowWatchDetails = false;
         /// RUN LINES' checkpoint label: the mock has TIME, DELTA and SPEED ticks on one line. Off: SEGMENT, the other
         /// stats (health, stamina ... armor), the Items fold and the layout rows (one line per group, joins) - the
-        /// chosen values still apply (T-0901; the held task is "Review after 1.0: the checkpoint label's extras").
+        /// values stay saved but no longer draw (T-0901; the held review is T-0916; the drawn label is MarkSpec.Limited).
         public static readonly bool ShowLabelExtras = false;
     }
 

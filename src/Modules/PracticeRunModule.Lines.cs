@@ -116,7 +116,7 @@ namespace ForestOverlay.Modules
         // One choice for the comparison line; T-0374 (several lines) adds a
         // per-line override on top of it. Parsed when the config text
         // changes, so reads cost nothing per frame.
-        private MarkSpec _markSpec = new MarkSpec();
+        private MarkSpec _markSpec = new MarkSpec();   // the stored choice; _markDrawn (Limited) is what is drawn
         private string _markSpecRaw;
         private int _markSpecVer;
         private string _markKeepLabels = MarkSpec.Default;   // the fields to come back to from off / dots
@@ -165,6 +165,10 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TipMarkJoinStats = new GUIContent("Put the stats on the line above instead of a line of their own.");
         private static readonly GUIContent TipMarkJoinItems = new GUIContent("Put the item counts on the line above instead of a line of their own.");
 
+        /// What the checkpoint labels draw: the stored spec cut to the mock's fields (T-0901, MarkSpec.Limited).
+        private MarkSpec MarkDrawn { get { MarkSpec s = MarkSettings; return _markDrawn ?? s.Limited(ViewsMock.ShowLabelExtras); } }
+        private MarkSpec _markDrawn;
+
         private MarkSpec MarkSettings
         {
             get
@@ -174,6 +178,7 @@ namespace ForestOverlay.Modules
                 {
                     _markSpecRaw = v;
                     _markSpec = MarkSpec.Parse(v);
+                    _markDrawn = _markSpec.Limited(ViewsMock.ShowLabelExtras);
                     _markSpecVer++;
                     _markNoteText = "";
                 }

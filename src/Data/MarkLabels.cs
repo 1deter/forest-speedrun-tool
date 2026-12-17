@@ -170,6 +170,19 @@ namespace ForestOverlay.Data
             get { return (Time ? 1 : 0) + (Delta ? 1 : 0) + (Segment ? 1 : 0) + (Speed ? 1 : 0) + Channels.Count + Items.Count; }
         }
 
+        /// What a label draws while the Views page offers only the mock's TIME / DELTA / SPEED (T-0901,
+        /// `extras` = ViewsMock.ShowLabelExtras): the same spec when `extras`, else a copy with SEGMENT, the
+        /// stats, the items and the layout left out. The stored spec is never touched (the T-0849 way: the
+        /// cut row's effect goes with it, its saved value stays).
+        public MarkSpec Limited(bool extras)
+        {
+            if (extras || (!Segment && Channels.Count == 0 && Items.Count == 0 && !Wrap && !JoinStats && !JoinItems)) return this;
+            MarkSpec c = new MarkSpec();
+            c.Mode = Mode; c.Time = Time; c.Delta = Delta; c.Speed = Speed; c.Segment = false;
+            c.Channels.Clear();
+            return c;
+        }
+
         /// True when this shows labels and any of them draws text of the
         /// comparison run's own (time, segment, speed, channels, items).
         public bool Labels { get { return Mode == Kind.Labels; } }

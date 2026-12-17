@@ -82,6 +82,7 @@ namespace ForestOverlay.Modules
         private readonly WatchState _runWatch = new WatchState(), _takeWatch = new WatchState();
 
         private readonly GUIContent _replayText = new GUIContent("");
+        private readonly GUIContent _replayBuildText = new GUIContent("");
         private int _replayKeyEvents = -2, _replayKeyBuildings = -2, _replayKeyWatch = -1;
 
         private static GUIContent[] NewContents(int n)
@@ -326,8 +327,8 @@ namespace ForestOverlay.Modules
             else
                 text = "Comparison run: " + ev + (ev == 1 ? " interaction" : " interactions") + ", " +
                        bu + (bu == 1 ? " building" : " buildings") + " - labels show within " + ReplayMarks.LabelRadius.ToString("0") + " m.";
-            if (!watchOk) text += (text.Length > 0 ? " " : "") + "Buildings: " + BuildWatch.Status + ".";
             _replayText.text = text;
+            _replayBuildText.text = watchOk ? "" : "Buildings: " + BuildWatch.Status + ".";   // the Buildings row's hint, not the Events row's
         }
 
     }

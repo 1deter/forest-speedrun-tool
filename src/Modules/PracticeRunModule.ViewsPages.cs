@@ -16,8 +16,8 @@ namespace ForestOverlay.Modules
     // (Modules/ViewsPreview) reads the same settings.
     //
     // Not built (new behaviour, filed as inbox items): "+ Runner", the checkpoint
-    // label's filtered stats / items list, the camera "TOP" (the code's third view is the side-on
-    // trajectory, worded PATH so the four words fit one row, T-0886).
+    // label's filtered stats / items list. What the mock has no row for is cut in one place,
+    // ViewsMock (PracticeTimes.cs); the held review of it is T-0916.
     // ------------------------------------------------------------------
     public sealed partial class PracticeRunModule
     {
@@ -45,8 +45,8 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent MoreHead = new GUIContent("MORE LINES");
 
         private static readonly GUIContent TextCamera = new GUIContent("Camera");
-        private static readonly GUIContent[] CameraWords =
-            { new GUIContent("CHASE"), new GUIContent("FIRST PERSON"), new GUIContent("PATH"), new GUIContent("FREE") };
+        // the replay bar's words (ReplayBar.ViewWords): one view, one name on the page and on the bar (T-0886)
+        private static readonly GUIContent[] CameraWords = Words(ReplayBar.ViewWords);
         private static readonly GUIContent TextGhostLook = new GUIContent("Ghost");
         private static readonly GUIContent[] GhostWords = { new GUIContent("MARKER"), new GUIContent("FIGURE") };
         private static readonly GUIContent TextReplayOpacity = new GUIContent("Opacity");
@@ -61,6 +61,13 @@ namespace ForestOverlay.Modules
             WordBack = new GUIContent("-1 S"), WordFwd = new GUIContent("+1 S"), WordSlower = new GUIContent("SLOWER"), WordFaster = new GUIContent("FASTER");
 
         // --- shared pieces ------------------------------------------------------------------
+
+        private static GUIContent[] Words(string[] words)
+        {
+            GUIContent[] r = new GUIContent[words.Length];
+            for (int i = 0; i < words.Length; i++) r[i] = new GUIContent(words[i]);
+            return r;
+        }
 
         private static Rect RowRect(float x, float y, float w, RowLook k) { return new Rect(x, y, w, k.H); }
 
@@ -91,18 +98,22 @@ namespace ForestOverlay.Modules
             return hit;
         }
 
-        /// One word with its tick in a wrapping strip; true on a click.
+        // The mock's strip (tks): the tick, then its word, 6 units (8 mock px) between, 16 (22 px) between items.
+        private const float StripWordGap = 6f, StripItemGap = 16f;
+
+        private static float StripWidth(RowLook k, GUIContent word) { return MenuRows.TickSide + StripWordGap + MenuRows.Width(word, k.Value, true); }
+
+        /// One tick with its word in a wrapping strip; true on a click.
         private bool StripTick(ref float cx, ref float y, float x0, float right, RowLook k, GUIContent word, GUIContent tip, bool on, bool off)
         {
-            float ww = MenuRows.Width(word, k.Value, true);
-            float iw = ww + 8f + MenuRows.TickSide;
+            float iw = StripWidth(k, word);
             if (cx > x0 && cx + iw > right) { cx = x0; y += k.H; }
             Rect r = new Rect(cx, y, iw, k.H);
             bool hot = !off && MenuRows.Hot(r);
-            MenuRows.Text(new Rect(cx, y, ww, k.H), word, k.Value, TextAnchor.MiddleLeft, off ? MenuRows.Faint : on ? MenuRows.White : hot ? MenuRows.Hover : MenuRows.Grey, true);
-            MenuRows.Tick(cx + iw, y + k.H * 0.5f, on, hot, off);
+            MenuRows.Tick(cx + MenuRows.TickSide, y + k.H * 0.5f, on, hot, off);
+            MenuRows.Text(new Rect(cx + MenuRows.TickSide + StripWordGap, y, iw - MenuRows.TickSide - StripWordGap, k.H), word, k.Value, TextAnchor.MiddleLeft, off ? MenuRows.Faint : on ? MenuRows.White : hot ? MenuRows.Hover : MenuRows.Grey, true);
             if (tip != null) UiKit.Hint(r, tip);
-            cx += iw + 18f;
+            cx += iw + StripItemGap;
             return !off && MenuRows.Click(r);
         }
 
@@ -112,7 +123,7 @@ namespace ForestOverlay.Modules
         /// A tick row with the colour it stands for, a square before the label (the mock's Keep after fail).
         private bool SwatchTick(float x, ref float y, float w, RowLook k, Color c, GUIContent label, GUIContent tip, bool on, bool off)
         {
-            const float Sq = 12f, SqGap = 10f;
+            const float Sq = MenuRows.SwatchSq, SqGap = MenuRows.SwatchGap;
             float ry = y;
             MenuRows.RowLine(x, y, Sq + SqGap);
             bool hit = MenuRows.TickRow(x + Sq + SqGap, ref y, w - Sq - SqGap, k, label, on, off, false);
@@ -224,6 +235,9 @@ namespace ForestOverlay.Modules
             MenuRows.RowLine(x, y, w);
             MenuRows.Text(new Rect(x, y, w, k.H), TextLabelShows, k.Label, TextAnchor.MiddleLeft, off ? MenuRows.Faint : MenuRows.White, false);
             float x0 = x + MenuRows.Width(TextLabelShows, k.Label, false) + 22f, right = x + w, cx = x0;
+            // the mock's three ticks end at the row's end, as its other values do; the extras wrap from the label on
+            if (!ViewsMock.ShowLabelExtras)
+                cx = Mathf.Max(x0, right - StripWidth(k, WordTime) - StripWidth(k, WordDelta) - StripWidth(k, WordSpeed) - StripItemGap * 2f);
             MarkSpec edit = null;
             bool v;
             v = StripTick(ref cx, ref y, x0, right, k, WordTime, TipMarkTime, sp.Time, off);
@@ -297,7 +311,7 @@ namespace ForestOverlay.Modules
             if (edit != null)
             {
                 // At least one field: an empty label is "dots only".
-                if (edit.FieldCount == 0) _markNoteText = "Keep at least one field, or choose dots only.";
+                if (edit.Limited(ViewsMock.ShowLabelExtras).FieldCount == 0) _markNoteText = "Keep at least one field, or choose dots only.";
                 else { _markNoteText = ""; SetMarkSpec(edit); }
             }
             return y;
@@ -402,8 +416,8 @@ namespace ForestOverlay.Modules
             }
             UiKit.Hint(RowRect(x, ry, w, k), TipReplayOpacity);
 
-            if (TipTick(x, ref y, w, k, TextBuildings, TipBuildings, _replayBuildingsCfg.Value, false)) _replayBuildingsCfg.Value = !_replayBuildingsCfg.Value;
-            // what the comparison run holds (or why nothing shows) is the Events row's hover hint, not a paragraph (T-0886)
+            if (TipTick(x, ref y, w, k, TextBuildings, _replayBuildText.text.Length > 0 ? _replayBuildText : TipBuildings, _replayBuildingsCfg.Value, false)) _replayBuildingsCfg.Value = !_replayBuildingsCfg.Value;
+            // what the comparison run holds (or why nothing shows) is no paragraph (T-0886): the Events row's hint holds the run's counts, the Buildings row's the watch status
             if (TipTick(x, ref y, w, k, TextEvents, _replayText.text.Length > 0 ? _replayText : TipEvents, _replayMarkersCfg.Value, false)) _replayMarkersCfg.Value = !_replayMarkersCfg.Value;
 
             y = DrawWatch(x, y, w, k);
@@ -486,7 +500,7 @@ namespace ForestOverlay.Modules
         private void PreviewRunLines(Rect frame)
         {
             RunLinesLook l = _lineLook;
-            MarkSpec sp = MarkSettings;
+            MarkSpec sp = MarkDrawn;
             if (_previewLabelVer != _markSpecVer) { _previewLabelVer = _markSpecVer; ViewsPreviewMath.MarkLines(sp, _previewLabel); }
             RefreshExtraPicks();
             l.Opacity = LineOpacity; l.WidthPx = LineWidth; l.Behind = LineBehind;

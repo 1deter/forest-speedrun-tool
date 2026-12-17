@@ -930,7 +930,7 @@ namespace ForestOverlay.Modules
         // A tick row with the colour its view is drawn in, a square before the label.
         private static bool SwatchTick(ref float y, float w, RowLook k, Color c, GUIContent label, bool on)
         {
-            const float Sq = 12f, SqGap = 10f;
+            const float Sq = MenuRows.SwatchSq, SqGap = MenuRows.SwatchGap;
             float ry = y;
             MenuRows.RowLine(k.Pad, y, Sq + SqGap);
             bool hit = MenuRows.TickRow(Sq + SqGap, ref y, w - Sq - SqGap, k, label, on);   // the row pads itself (T-0882)
