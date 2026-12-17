@@ -387,7 +387,6 @@ namespace ForestOverlay.Modules
                 _tKept[i] = a.Samples.Count >= 2;
                 _tPinned[i] = _tKept[i] && pins.Contains(_runs.FileNameOf(a));
                 _tDur[i] = a.Completed ? a.Duration : float.NaN;
-                if (_tKept[i]) _keptCount++;
                 if (a.Completed) _finishedCount++;
                 if (_pickAt != DateTime.MinValue && a.RecordedUtc == _pickAt) _pick = a;
             }
@@ -457,6 +456,9 @@ namespace ForestOverlay.Modules
                 }
             }
             _hintAll.text = total.ToString("N0", CultureInfo.InvariantCulture) + (total == 1 ? " attempt, " : " attempts, ") + _finishedCount.ToString("N0", CultureInfo.InvariantCulture) + " finished";
+            int listed = 0;
+            for (int k = 0; k < _timesOrder.Count; k++) if (_tGroup[_timesOrder[k]] != KeptPick.None) listed++;   // what KEPT lists
+            _keptCount = listed;
             _hintKept.text = _keptCount.ToString("N0", CultureInfo.InvariantCulture) + (_keptCount == 1 ? " recording" : " recordings");
         }
 
@@ -642,7 +644,7 @@ namespace ForestOverlay.Modules
                 ry += h;
             }
             GUIContent hint = _keptView ? _hintKept : _hintAll;
-            UiText.DrawDim(x, a.yMax - HintH + MenuFrame.Units(16f), a.width, hint);
+            MenuRows.Text(new Rect(x, ry + MenuFrame.Units(16f), a.width, HintSize + 8f), hint, HintSize, TextAnchor.UpperLeft, MenuRows.Grey, false);   // 16 px under the last row (the mock)
         }
 
         // --- picking, pinning and watching an attempt (T-0897) ---------------------------------------

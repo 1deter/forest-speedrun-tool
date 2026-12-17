@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using BepInEx.Configuration;
 using ForestOverlay.Core;
@@ -230,14 +230,21 @@ namespace ForestOverlay.Modules
         public string WatchAttempt(Attempt a)
         {
             if (a == null || a.Samples.Count < 2) return "That attempt has no recording to watch.";
-            if (_camOn && _watchTake && ReferenceEquals(_watchRun, a)) { EndReplayCamera("turned off"); return ""; }
+            if (_camOn && _watchTake && SameAttempt(_watchRun, a)) { EndReplayCamera("turned off"); return ""; }
             if (_camOn) EndReplayCamera("another run picked");
             PlayRecording(a, FileNameOf(a));
             return _camOn ? "" : (_takeStatus.text.Length > 0 ? _takeStatus.text : "The replay camera would not start.");
         }
 
+        /// The same saved attempt: a refresh loads the files again into new objects, so the key is its recorded time and length.
+        private static bool SameAttempt(Attempt x, Attempt y)
+        {
+            if (ReferenceEquals(x, y)) return true;
+            return x != null && y != null && x.RecordedUtc == y.RecordedUtc && x.Duration == y.Duration;
+        }
+
         /// This attempt is the one being watched.
-        public bool Watching(Attempt a) { return _camOn && _watchTake && ReferenceEquals(_watchRun, a); }
+        public bool Watching(Attempt a) { return _camOn && _watchTake && SameAttempt(_watchRun, a); }
 
         /// Watching recording `i` now.
         private bool WatchingFile(int i)

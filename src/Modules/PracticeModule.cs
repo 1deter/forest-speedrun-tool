@@ -1239,7 +1239,7 @@ namespace ForestOverlay.Modules
             Rect right = new Rect(PaneX, 0f, paneW, Mathf.Max(0f, _tabH - msgH - 4f));
             DrawMessages(PaneX, right.yMax + 4f, paneW);
 
-            // Two equal frames with a rule between: TIMES, then EDIT (T-0762); ONLINE's are the splits and the top times.
+            // One pane with the TIMES | EDIT pages (DrawSpotPane, T-0896); ONLINE's are the splits and the top times.
             if (_page == SpotPage.Online) { DrawOnline(right, PaneX, fw, ex); return; }
             if (_selected == null || SegmentLibrary.IsCommunity(_selected)) return;   // the mock draws nothing: the list says it
             DrawSpotPane(right, ex, fw, _selected);
