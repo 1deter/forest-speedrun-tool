@@ -34,6 +34,8 @@ namespace ForestOverlay.Game
         private static PreviewDriver _driver;
 
         // what the page asked for
+        private static float _frameH = 1f;
+        private static string[] _exclude = new string[0];
         private static int _page = -1, _sig, _w = PreviewRigMath.MinPx, _h = PreviewRigMath.MinPx;
         private static float _asked = -100f;
         // what was rendered
@@ -73,10 +75,11 @@ namespace ForestOverlay.Game
 
         public static void SetLog(Action<string> log) { PreviewRig.Log = log; }
 
-        public static void SetWorld(bool colliders, bool triggers, bool wire, bool occlude, float radius, bool limitOn, float maxSize)
+        public static void SetWorld(bool colliders, bool triggers, bool wire, bool occlude, float radius, bool limitOn, float maxSize, string[] exclude)
         {
             _colliders = colliders; _triggers = triggers; _wire = wire; _occlude = occlude;
             _radius = radius; _limitOn = limitOn; _maxSize = maxSize;
+            _exclude = exclude ?? new string[0];
         }
 
         public static void SetRunLook(RunLinesLook run) { _runLook = run; }
@@ -90,7 +93,9 @@ namespace ForestOverlay.Game
             _asked = Time.unscaledTime;
             _page = page; _sig = signature;
             PreviewRigMath.TextureSize(frame.width, frame.height, scale, out _w, out _h);
+            _frameH = frame.height;
             if (!Rig.Ensure()) return false;
+            FrameTimer.IgnoreCamera = Rig.Camera;      // the perf monitor does not count our render
             if (_driver == null)
             {
                 try { _driver = Rig.Root.AddComponent<PreviewDriver>(); }
@@ -146,8 +151,13 @@ namespace ForestOverlay.Game
                     _renderedPage = -1;
                 }
                 if (!_built && !Build()) return;
-                Apply(_page);
-                if (!Rig.Render()) return;
+                // nothing of ours exists for the game between renders: the sample is switched
+                // on for Apply (the colliders are read) and the render, and off again
+                _scene.SetActive(true);
+                bool ok;
+                try { Apply(_page); ok = Rig.Render(); }
+                finally { _scene.SetActive(false); }
+                if (!ok) return;
                 _renderedPage = _page; _renderedSig = _sig; _renderedAt = now;
                 if (!_loggedRender)
                 {
@@ -253,7 +263,6 @@ namespace ForestOverlay.Game
             _draw.Sample = _sample;
             _draw.SampleDistance = ViewsPreviewMath.ShapeDistance;
             _draw.SampleLargest = ViewsPreviewMath.ShapeSize;
-            _draw.Exclude = new string[0];
 
             // the run lines: the sample path, the runner's own line and the failed one, the extras
             _lines = _scene.AddComponent<RunLineBehaviour>();
@@ -297,7 +306,6 @@ namespace ForestOverlay.Game
             }
             _replay.SetSource(a);
 
-            _scene.SetActive(true);
             _built = true;
             return true;
         }
@@ -347,7 +355,7 @@ namespace ForestOverlay.Game
                 _block.transform.localPosition = new Vector3(PreviewRigMath.WorldBlock[0], PreviewRigMath.WorldBlock[1], PreviewRigMath.WorldBlock[2]);
                 _block.transform.localScale = new Vector3(PreviewRigMath.WorldBlock[3], PreviewRigMath.WorldBlock[4], PreviewRigMath.WorldBlock[5]);
                 _draw.ShowColliders = _colliders; _draw.ShowTriggers = _triggers;
-                _draw.Radius = _radius; _draw.MaxSize = _limitOn ? _maxSize : 0f; _draw.Occlude = _occlude;
+                _draw.Exclude = _exclude; _draw.Radius = _radius; _draw.MaxSize = _limitOn ? _maxSize : 0f; _draw.Occlude = _occlude;
                 _draw.RefreshNow();
                 _lines.Show = false;
                 PreviewRigMath.WorldView(out px, out py, out pz, out tx, out ty, out tz);
@@ -384,6 +392,7 @@ namespace ForestOverlay.Game
             float op = l.On ? l.Opacity : 0.15f;
             r.Show = true;
             r.Opacity = op; r.ReferenceOpacity = op; r.ExtraOpacity = op; r.GhostOpacity = 1f;
+            r.ScaleOverride = PreviewRigMath.LineScale(_h, _frameH);
             r.Width = l.WidthPx; r.Behind = l.Behind;
             r.BySpeed = l.BySpeed;
             int first, last;
@@ -402,6 +411,7 @@ namespace ForestOverlay.Game
             float op = l.Opacity;
             r.Show = true;
             r.Opacity = op; r.ReferenceOpacity = op; r.ExtraOpacity = op; r.GhostOpacity = op;
+            r.ScaleOverride = PreviewRigMath.LineScale(_h, _frameH);
             r.Width = 3f; r.Behind = RunLineBehaviour.BehindHidden; r.BySpeed = false;
             r.ReferenceStart = 0; r.ReferenceCount = ViewsPreviewMath.PathPoints;
             r.CurrentCount = 0; r.FailedCount = 0; r.ExtraN = 0; r.PathCount = 0;

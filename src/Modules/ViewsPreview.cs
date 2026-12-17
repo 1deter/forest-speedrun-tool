@@ -216,12 +216,13 @@ namespace ForestOverlay.Modules
         /// Colliders (green) and triggers (orange) as the world drawing colours them, the scenery
         /// hiding what is behind it unless "behind scenery" is SHOWN, the draw distance and the size
         /// limit keeping or dropping the sample shapes, WIREFRAME outlining the scenery.
-        public static void World(Rect frame, bool colliders, bool triggers, bool wire, bool occlude, float radius, bool limitOn, float maxSize)
+        public static void World(Rect frame, bool colliders, bool triggers, bool wire, bool occlude, float radius, bool limitOn, float maxSize, string[] exclude)
         {
             Backdrop(frame);
-            PreviewScene.SetWorld(colliders, triggers, wire, occlude, radius, limitOn, maxSize);
+            PreviewScene.SetWorld(colliders, triggers, wire, occlude, radius, limitOn, maxSize, exclude);
             PreviewRigMath.Signature sg = PreviewRigMath.Signature.Start(PreviewScene.WorldPage);
             sg.Add(colliders); sg.Add(triggers); sg.Add(wire); sg.Add(occlude); sg.Add(radius); sg.Add(limitOn); sg.Add(maxSize);
+            if (exclude != null) for (int i = 0; i < exclude.Length; i++) sg.Add(exclude[i] == null ? 0 : exclude[i].GetHashCode());
             if (Live(PreviewScene.WorldPage, frame, sg.Value))
             {
                 for (int i = 0; i < ViewsPreviewMath.WorldShapes; i++)

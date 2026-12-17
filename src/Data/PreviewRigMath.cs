@@ -27,6 +27,18 @@ namespace ForestOverlay.Data
 
         private static int Clamp(int v) { return v < MinPx ? MinPx : v > MaxPx ? MaxPx : v; }
 
+        // --- the line sizes in the sample ------------------------------------------------------
+
+        /// Texture pixels per setting pixel for the run lines in the preview: the same size the
+        /// 2D sample gave (a setting pixel on a 1080p screen is 800/1080 menu unit, a unit is
+        /// `texH / frameUnitsH` texture pixels), so the width, outline, soft edge and point
+        /// spacing show at the size they have on screen relative to the sample.
+        public static float LineScale(float texH, float frameUnitsH)
+        {
+            if (frameUnitsH <= 0f) frameUnitsH = 1f;
+            return texH / frameUnitsH * 800f / 1080f;
+        }
+
         // --- when to render ---------------------------------------------------------------
 
         /// The low fixed rate: seconds between renders when nothing changed (it keeps the picture

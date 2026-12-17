@@ -954,6 +954,9 @@ namespace ForestOverlay.Game
         /// The ribbons' core width in pixels at 1080p (Runs -> Run lines ->
         /// Width), scaled with the screen's height (T-0368).
         public float Width = 3f;
+        /// The preview's copy: texture pixels per setting pixel (Data/PreviewRigMath.LineScale);
+        /// 0 = the screen's height / 1080 (the live lines).
+        public float ScaleOverride;
 
         /// How the lines meet plants, rocks and ground (T-0370): 0 hidden
         /// (depth-tested), 1 faint (the hidden parts at a third of the
@@ -1064,7 +1067,7 @@ namespace ForestOverlay.Game
             // (plus a margin for the ribbon's own width).
             float h = camera.pixelHeight, w = camera.pixelWidth;
             float k = h / (2f * Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad));
-            float scale = h / 1080f;
+            float scale = ScaleOverride > 0f ? ScaleOverride : h / 1080f;
             float core = Mathf.Max(0.5f, Width * scale) * 0.5f;
             float edge = core + Outline * scale, soft = edge + Soft * scale;
             Transform t = camera.transform;

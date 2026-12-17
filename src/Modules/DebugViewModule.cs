@@ -876,7 +876,7 @@ namespace ForestOverlay.Modules
             if (two) MenuRows.Fill(new Rect(cw + MenuRows.ColGap * 0.5f, 0f, 1f, end), MenuRows.Line);
             Rect fr;
             if (PreviewFrame(plan, out fr, ref end))
-                ViewsPreview.World(fr, _draw.ShowColliders, _draw.ShowTriggers, _wireOn, _draw.Occlude, _radius, _limitSize, _maxSize);
+                ViewsPreview.World(fr, _draw.ShowColliders, _draw.ShowTriggers, _wireOn, _draw.Occlude, _radius, _limitSize, _maxSize, _draw.Exclude);
             _frame.End(end + 4f);
         }
 

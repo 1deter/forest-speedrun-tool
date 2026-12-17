@@ -47,6 +47,9 @@ namespace ForestOverlay.Game
         private Camera.CameraCallback _pre, _post;
         private float _snapshotStart;
 
+        /// A camera of ours the monitor does not count (the practice file's preview camera).
+        public static Camera IgnoreCamera;
+
         public static void Install(GameObject host)
         {
             if (_instance == null && host != null) _instance = host.AddComponent<FrameTimer>();
@@ -145,12 +148,14 @@ namespace ForestOverlay.Game
 
         private static void OnCameraPreCull(Camera cam)
         {
+            if (cam != null && ReferenceEquals(cam, IgnoreCamera)) return;
             long now = Stopwatch.GetTimestamp();
             Timeline.PreCull(Slot(cam), now);
         }
 
         private static void OnCameraPostRender(Camera cam)
         {
+            if (cam != null && ReferenceEquals(cam, IgnoreCamera)) return;
             long now = Stopwatch.GetTimestamp();
             Timeline.PostRender(Slot(cam), now);
         }

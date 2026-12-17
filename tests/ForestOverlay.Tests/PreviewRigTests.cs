@@ -131,5 +131,29 @@ namespace ForestOverlay.Tests
             for (int i = 0; i < ViewsPreviewMath.PathPoints; i++)
                 Assert.Equal(SpeedRamp.Bucket(ViewsPreviewMath.PathSpeed[i], lo, hi), ViewsPreviewMath.PathBucket[i]);
         }
+
+        [Fact]
+        public void LineScale_EachWidthStepShowsAndGrows()
+        {
+            // the Width slider runs 1..8 px in steps of 0.5; at the smallest preview (a 349 x 385 unit
+            // frame at 1 px per unit) each step must draw a visibly different core
+            float scale = PreviewRigMath.LineScale(385f, 385f);
+            float prev = 0f;
+            for (float w = 1f; w <= 8f; w += 0.5f)
+            {
+                float core = System.Math.Max(0.5f, w * scale);
+                Assert.True(core - prev >= 0.3f, "step " + w);
+                prev = core;
+            }
+        }
+
+        [Fact]
+        public void LineScale_FollowsTheTextureAndMatchesTheFlatSample()
+        {
+            Assert.True(PreviewRigMath.LineScale(770f, 385f) > PreviewRigMath.LineScale(385f, 385f));
+            // 3 px: the flat sample's width in menu units, times the texture pixels per unit
+            Assert.Equal(ViewsPreviewMath.WidthUnits(3f) * 2f, 3f * PreviewRigMath.LineScale(770f, 385f), 3);
+            Assert.True(PreviewRigMath.LineScale(100f, 0f) > 0f);
+        }
     }
 }
