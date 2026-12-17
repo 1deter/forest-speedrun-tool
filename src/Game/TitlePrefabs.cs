@@ -20,10 +20,10 @@ namespace ForestOverlay.Game
     // asset takes 53-85 ms, Instantiate 1 ms, InitPrefabList 0. Preloading
     // the asset first did not help.
     //
-    // WHAT: once the title has sat IdleSeconds with no input, before any key
-    // or click on it,
-    // make that request here (the same freeze, at the title, before the
-    // click) and keep it; a prefix on Resources.LoadAsync(string) hands
+    // WHAT: once the title has sat IdleSeconds with no input, and before any
+    // key, click or plugin press of a load button there (TitleLoad.Presses),
+    // make that request here (the same freeze, at the title) and keep it; a
+    // prefix on Resources.LoadAsync(string) hands
     // the kept request - a real one Unity made, already done - to the next
     // call for that path, once. A request not taken is dropped when the
     // title goes; the next title makes a new one. Nothing in game. A load
