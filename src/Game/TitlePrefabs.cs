@@ -1,0 +1,108 @@
+using System;
+using System.Diagnostics;
+using System.Reflection;
+using BepInEx.Logging;
+using HarmonyLib;
+using UnityEngine;
+
+namespace ForestOverlay.Game
+{
+    // ------------------------------------------------------------------
+    // 29. The title's prefab request made while the title idles (T-0795,
+    //     Dev build, off).
+    //
+    // WHY (bridge, tester 2026-12-17, tasks/notes/perf-measure-2026-12-17.md
+    // part 2): the 1.77 s freeze of a Continue from the title (Load timing
+    // 'hitch 1771 ms', timer 'Resume' 1.91 s) is the menu's loader calling
+    // Resources.LoadAsync("PreloadingPrefabs") (game-notes *Loading from the
+    // title screen needs the menu's loader*): that call blocks 1758-1774 ms
+    // every time, the asset resident or not; Resources.Load of the same
+    // asset takes 53-85 ms, Instantiate 1 ms, InitPrefabList 0. Preloading
+    // the asset first did not help.
+    //
+    // WHAT: once the title has idled IdleSeconds, make that request here
+    // (the same freeze, at the title, while the runner looks at it) and keep
+    // it; a prefix on Resources.LoadAsync(string, Type) hands the kept
+    // request - a real one Unity made, already done - to the next call for
+    // that path, once. The next title makes a new one. Nothing in game.
+    //
+    // UNPROVED (the tester decides): which overload the loader calls (both
+    // public ones end in LoadAsync(string, Type)) and that it only yields
+    // the request and reads its asset.
+    // ------------------------------------------------------------------
+    public static class TitlePrefabs
+    {
+        public const string Path = "PreloadingPrefabs";
+
+        /// Seconds the title must have shown before the request is made (bridge-tunable).
+        public static float IdleSeconds = 3f;
+
+        private static ManualLogSource _log;
+        private static MethodInfo _target;
+        private static bool _on, _making, _madeThisTitle;
+        private static float _titleSince = -1f, _madeAt;
+        private static ResourceRequest _ready;
+
+        /// Requests handed to the game this launch (the bridge reads it).
+        public static int Handed { get; private set; }
+
+        public static string Apply(Harmony harmony, ManualLogSource log)
+        {
+            _log = log;
+            _target = typeof(Resources).GetMethod("LoadAsync", BindingFlags.Static | BindingFlags.Public, null,
+                                                   new Type[] { typeof(string), typeof(Type) }, null);
+            if (_target == null) return "Resources.LoadAsync(string, Type) not found";
+            harmony.Patch(_target, prefix: new HarmonyMethod(typeof(TitlePrefabs).GetMethod("Prefix", BindingFlags.Static | BindingFlags.NonPublic)));
+            _on = true;
+            _madeThisTitle = false;
+            _titleSince = -1f;
+            return null;
+        }
+
+        public static void Remove(Harmony harmony)
+        {
+            _on = false;
+            _ready = null;
+            if (_target != null) harmony.Unpatch(_target, typeof(TitlePrefabs).GetMethod("Prefix", BindingFlags.Static | BindingFlags.NonPublic));
+        }
+
+        /// Once a frame (PerfPatches.Tick).
+        public static void Tick()
+        {
+            if (!_on) return;
+            if (!PlayerRef.AtTitleScreen)
+            {
+                _titleSince = -1f;
+                _madeThisTitle = false;
+                return;
+            }
+            float now = Time.realtimeSinceStartup;
+            if (_titleSince < 0f) _titleSince = now;
+            if (_madeThisTitle || _ready != null || now - _titleSince < IdleSeconds) return;
+            _madeThisTitle = true;
+
+            long start = Stopwatch.GetTimestamp();
+            _making = true;
+            try { _ready = Resources.LoadAsync(Path, typeof(UnityEngine.Object)); }
+            catch (Exception e) { _ready = null; _log.LogWarning("Performance: the title's prefab request failed: " + e.Message); }
+            finally { _making = false; }
+            _madeAt = now;
+            if (_ready != null)
+                _log.LogInfo("Performance: the title's prefab request made while the title idles (" +
+                             ((Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency).ToString("0") + " ms).");
+        }
+
+        private static bool Prefix(object[] __args, ref ResourceRequest __result)
+        {
+            if (!_on || _making || _ready == null) return true;
+            string path = __args != null && __args.Length > 0 ? __args[0] as string : null;
+            if (!string.Equals(path, Path, StringComparison.Ordinal)) return true;
+            __result = _ready;
+            _ready = null;
+            Handed++;
+            _log.LogInfo("Performance: the title's prefab request handed to the game's loader (made " +
+                         (Time.realtimeSinceStartup - _madeAt).ToString("0.0") + " s before).");
+            return false;
+        }
+    }
+}
