@@ -219,6 +219,20 @@ namespace ForestOverlay.Data
         /// (T-0806, mock T-0712-edithud VALUES: the runner's values only).
         private static readonly string[] DevOnlyKeys = { "ShowUpdate", "ShowFreecam", "ShowTrajectory", "ShowBoostPreview", "ShowDumps" };
 
+        /// The dev / practice-tool lines (Freecam, Trajectory preview, Bomb boost preview, Dump status, the update
+        /// check) are listed in the Dev build only while this is on. Off (author, 2026-12-17, I-0268: "match the
+        /// mock": Edit HUD's Values are Speed, Live delta, Position, Game time, Run timer, Frame rate, 100% totals,
+        /// Attempts): no build lists them, and with no row to untick them their saved tick is not read, as in a
+        /// Release build. The code and the saved ticks stay; the held review is T-0919.
+        public static readonly bool DevLinesListed = false;
+
+        /// Whether the "Lock: unavailable (...)" line draws (T-0891): only while the window is open, the hold is
+        /// unavailable and a player exists - on the title it told nothing and sat under Edit HUD's title line.
+        public static bool LockLineShown(bool playerFound, bool lockAvailable, bool windowOpen)
+        {
+            return playerFound && !lockAvailable && windowOpen;
+        }
+
         /// Lines drawn but never listed as a value (T-0806): the player hold
         /// warning is a warning that comes and goes, not a value to place.
         private static readonly string[] NeverListedKeys = { "ShowLockWarning" };
@@ -239,7 +253,7 @@ namespace ForestOverlay.Data
             if (IsTitle(index)) return false;      // a fixed element: no tick hides it (T-0782)
             string key = All[index].ConfigKey;
             if (Has(NeverListedKeys, key)) return false;
-            return devBuild || !Has(DevOnlyKeys, key);
+            return (devBuild && DevLinesListed) || !Has(DevOnlyKeys, key);
         }
 
         /// Whether line `index` draws, given its saved tick (T-0806): a line with
@@ -251,7 +265,7 @@ namespace ForestOverlay.Data
             if (index < 0 || index >= All.Length) return saved;
             string key = All[index].ConfigKey;
             if (Has(NeverListedKeys, key)) return All[index].DefaultOn;
-            if (!devBuild && Has(DevOnlyKeys, key)) return false;
+            if (!(devBuild && DevLinesListed) && Has(DevOnlyKeys, key)) return false;
             return saved;
         }
 
