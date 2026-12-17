@@ -416,11 +416,14 @@ namespace ForestOverlay.Modules
             }
             // typing a name no spot has: ENTER makes the spot here (the mock's "new1"); F6 is hidden then, ENTER is the key.
             // At the title screen there is no place to make it, so the plain line below stays.
-            if (_finding && Ctx.Player.Found && FindMakesSpot())
+            if (Ctx.Player.Found && FindMakesSpot() && SpotFind.FooterMakesSpot(_finding, _findLatched, _findMakes))
             {
-                if (FooterAction(ref right, cy, EnterCap, null, WordNewSpot, true)) CreateFromFind(_filter);
+                bool made = FooterAction(ref right, cy, EnterCap, null, WordNewSpot, true);
+                if (Event.current.type == EventType.MouseUp || Event.current.type == EventType.Used) _findLatched = false;
+                if (made) CreateFromFind(_filter);
                 return;
             }
+            if (Event.current.type == EventType.MouseUp) _findLatched = false;
             Segment s = _selected;
             if (s == null)
             {
@@ -434,12 +437,7 @@ namespace ForestOverlay.Modules
         /// ENTER in the find line would make a spot now (Local, a typed name nothing matches).
         private bool FindMakesSpot()
         {
-            if (_page != SpotPage.Local) return false;
-            string name = (_filter ?? "").Trim();
-            if (name.Length == 0) return false;
-            List<string> names = new List<string>(_library.All.Count);
-            for (int i = 0; i < _library.All.Count; i++) names.Add(_library.All[i].Name);
-            return SpotFind.EnterCreates(name, _entryCount, names);
+            return _page == SpotPage.Local && _findMakes;   // worked out in RebuildVisible
         }
 
         private static readonly GUIContent WordNewSpot = new GUIContent("NEW SPOT HERE");
@@ -454,8 +452,9 @@ namespace ForestOverlay.Modules
             float gap = cw > 0f ? 10f : 0f;
             float x = right - ww - gap - cw;
             bool inGame = Ctx.Player.Found;
-            if (cw > 0f) _keysPage.DrawKeyCap(x + cw, cy, "practice.saveSpot", inGame ? MenuRows.White : TitleCap);
-            MenuRows.Text(new Rect(x + cw + gap, cy - 13f, ww, 26f), WordNewSpot, Size, TextAnchor.MiddleLeft, MenuRows.White, false);
+            Color tint = inGame ? MenuRows.White : TitleCap;   // the mock fades the key and the words together (opacity .35)
+            if (cw > 0f) _keysPage.DrawKeyCap(x + cw, cy, "practice.saveSpot", tint);
+            MenuRows.Text(new Rect(x + cw + gap, cy - 13f, ww, 26f), WordNewSpot, Size, TextAnchor.MiddleLeft, tint, false);
         }
         private static readonly Color TitleCap = new Color(1f, 1f, 1f, 0.28f);
 

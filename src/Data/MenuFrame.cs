@@ -29,7 +29,7 @@ namespace ForestOverlay.Data
         public static float Units(float mockPx) { return mockPx / PxPerUnit; }
         // Where a tab's body starts, from the T-0712 mocks (T-0881): the sub-page row is at mock 176 on every
         // tab (ContentTop's own place); the body under it differs per tab. Offsets are from ContentTop.
-        /// A tab with no sub-page row (Updates (Practice once T-0884/T-0898 move it)): the body at mock 200 px.
+        /// A tab with no sub-page row (Updates (Updates, Practice)): the body at mock 200 px.
         public static readonly float BodyPlain = Units(200f) - ContentTop;
         /// The 100% tab's list under its ALL / MISSING row: mock 226 px.
         public static readonly float BodyList = Units(226f) - ContentTop;

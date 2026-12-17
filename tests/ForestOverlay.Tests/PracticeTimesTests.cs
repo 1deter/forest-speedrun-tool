@@ -50,6 +50,15 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void FooterKeepsNewSpotForThePressThatEndedTheFind()
+        {
+            Assert.True(SpotFind.FooterMakesSpot(true, false, true));    // typing
+            Assert.True(SpotFind.FooterMakesSpot(false, true, true));    // the press landed on the footer first
+            Assert.False(SpotFind.FooterMakesSpot(false, false, true));  // find line left: F6 line
+            Assert.False(SpotFind.FooterMakesSpot(true, true, false));   // nothing to make
+        }
+
+        [Fact]
         public void EnterMakesASpotOnlyWhenNothingMatches()
         {
             string[] names = { "Cave 5", "Plane" };

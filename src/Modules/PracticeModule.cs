@@ -399,8 +399,19 @@ namespace ForestOverlay.Modules
                 _rows.Add(row);
             }
 
+            // the bottom line's typed-name answer, once per filter / list change (no per-event allocation)
+            _findMakes = false;
+            if (!online && (_filter ?? "").Trim().Length > 0)
+            {
+                _allNames.Clear();
+                for (int i = 0; i < _library.All.Count; i++) _allNames.Add(_library.All[i].Name);
+                _findMakes = SpotFind.EnterCreates(_filter, _entryCount, _allNames);
+            }
+
             RebuildLabels();
         }
+        private bool _findMakes;
+        private readonly List<string> _allNames = new List<string>();
 
         private void RebuildLabels()
         {
@@ -1192,6 +1203,8 @@ namespace ForestOverlay.Modules
                 {
                     // a click elsewhere keeps the typed filter (the kit's rule, I-0199); an edit
                     // that click began on another row is left alone
+                    // the footer draws after this tab: a press on its NEW SPOT HERE button must still find it
+                    _findLatched = SpotFind.FooterMakesSpot(_finding, false, _findMakes);
                     _finding = false;
                     MenuRows.KeepTyping(_findField);
                 }
@@ -1237,8 +1250,8 @@ namespace ForestOverlay.Modules
         private int Messages()
         {
             int n = 0;
-            if (_stripReason && _stripText.text.Length > 0) _msgs[n++] = _stripText;
-            if (_stripStatus.text.Length > 0) _msgs[n++] = _stripStatus;
+            if (_page == SpotPage.Local && _stripReason && _stripText.text.Length > 0) _msgs[n++] = _stripText;
+            if (_page == SpotPage.Local && _stripStatus.text.Length > 0) _msgs[n++] = _stripStatus;
             if (_runs != null && _selected != null && ReferenceEquals(_runs.ArmedSegment, _selected) && _runs.RunAnswer.text.Length > 0) _msgs[n++] = _runs.RunAnswer;
             if (_page == SpotPage.Local && _status.Length > 0)
             {
@@ -1301,6 +1314,7 @@ namespace ForestOverlay.Modules
         private string _filterShownFor;
         private readonly object _findField = new object();
         private bool _finding;
+        private bool _findLatched;   // the find line lost the press this frame, the footer still owes the click
         private string _findFrom = "";   // the filter when the find line began typing (ESC puts it back)
         private SettingsModule _keysPage;
 
