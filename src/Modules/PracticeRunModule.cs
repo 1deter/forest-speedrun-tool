@@ -510,10 +510,11 @@ namespace ForestOverlay.Modules
             }
 
             float w = _tabW;
-            // Timing off: only the replay section is left (Views); Views off: all but it (T-0786).
-            bool timing = TimingOn, views = ViewsOn;
+            // Timing off: the speed graph and recordings are left (Views'; run lines and
+            // the replay options are on Views' own pages since T-0763).
+            bool timing = TimingOn;
             if (timing) DrawRunsTop(w);
-            DrawRunsPage(w, timing, views);
+            DrawRunsPage(w, timing);
         }
 
         private void DrawRunsTop(float w)
@@ -551,7 +552,7 @@ namespace ForestOverlay.Modules
             if (picked >= 0) PickCompare(picked);
         }
 
-        private void DrawRunsPage(float w, bool timing, bool views)
+        private void DrawRunsPage(float w, bool timing)
         {
             // Flowing, each line as tall as its text (UiText) - these
             // messages vary in length and clipped at fixed heights. The rest
@@ -559,7 +560,7 @@ namespace ForestOverlay.Modules
             // the advanced ones are closed behind a header (docs/ui-redesign.md).
             float top = timing ? 90f + _cmpDd.ListHeight : 0f;   // the open Compare to list moves the page down
             float viewH = _tabH - top - 4f;
-            _tabViewH = viewH;   // the value chooser draws only its rows in view
+            _tabViewH = viewH;   // the recordings list draws only its rows in view
             float cw = _pageFrame.Begin(PageBarId, new Rect(0, top, w, viewH), MenuRows.Black);
             Dropdown.BeginFrame();   // the open list takes the clicks and wheel (T-0512, T-0583)
 
@@ -679,7 +680,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TipCompare = new GUIContent("What the delta, the ghost and the lines compare against.");
         private static readonly GUIContent TipCheckpoints = new GUIContent("Save the game at each checkpoint of a practice run, to restart from there.");
         private static readonly GUIContent TipSources = new GUIContent("Another runner's times from the website, or a LiveSplit .lss file, as the comparison.");
-        private static readonly GUIContent TipOptions = new GUIContent("Run lines and their look, auto-restart, clear times.");
+        private static readonly GUIContent TipOptions = new GUIContent("Auto-restart, clear times.");
         private static readonly GUIContent RunLinesHead = new GUIContent("LINES");
 
         // Views > RUN LINES (T-0763): a heading band with its master tick (the kit, T-0773; mock

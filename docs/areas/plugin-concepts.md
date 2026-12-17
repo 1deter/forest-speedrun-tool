@@ -45,8 +45,8 @@ concept before changing its feature. Where the code lives:
   Settings > GENERAL. The box is modal (shade, no page, dead tabs, no BACK; Enter and A
   only while it shows). A feature off has no tab, page, keys or HUD piece and does
   nothing: Timing = the timer / splits HUD and keys, timed spots time nothing, the
-  editor's timed rows, the Runs tab; Views = colliders, run lines, replays (the Runs
-  tab's replay section, replay keys, HUD and bar); ticked back on, its
+  editor's timed rows, the Runs tab; Views = colliders, run lines, replays (the Views
+  tab's RUN LINES and REPLAY pages, the Runs tab's speed graph and recordings, replay keys, HUD and bar); ticked back on, its
   settings are as left. The run file has no such ticks and hides nothing. No Map tab
   in 1.0 (author: dropped in the UI pass; `MapModule` stays, tab and key not offered).
 - **A restart holds the clock and the player until the first input**

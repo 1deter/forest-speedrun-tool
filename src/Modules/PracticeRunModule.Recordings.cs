@@ -470,17 +470,16 @@ namespace ForestOverlay.Modules
             return y + 6f;
         }
 
-        // Choices from..to-1 in columns; rows out of the tab's view are not drawn.
+        // Choices from..to-1 in columns. Drawn on Views > REPLAY (T-0763), inside
+        // that page's own frame: no culling by the Runs tab's view (a Dev build list).
         private float DrawChoiceGrid(int from, int to, float y, float w)
         {
             int cols = Mathf.Max(1, (int)(w / ChoiceW));
             int n = to - from;
             int rows = (n + cols - 1) / cols;
-            float viewTop = _pageFrame.ViewTop, viewBottom = _pageFrame.ViewTop + _tabViewH;
             for (int k = 0; k < n; k++)
             {
                 float ry = y + (k / cols) * ChoiceH;
-                if (ry + ChoiceH < viewTop || ry > viewBottom) { BlockFrame.Note(new Rect(0f, ry, w, ChoiceH)); continue; }
                 int i = from + k;
                 bool on = UiKit.Toggle(new Rect((k % cols) * ChoiceW, ry, ChoiceW - 4f, ChoiceH), _choiceOn[i], _choiceText[i]);
                 if (on != _choiceOn[i]) ToggleValue(i, on);

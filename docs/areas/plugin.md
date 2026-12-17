@@ -266,10 +266,9 @@ no tab, page, keys or HUD piece (`OverlayModule.Feature` / `TabFeature` / `TabAl
 `HotkeyMap.Registering`; the Runs tab is Timing's and Views'; no Map tab in 1.0, `MapModule.HasTab` false; KEY HINTS list only modes of ticked features); its settings stay as left (`Core/OverlayFeatures`, `Data/OverlayFeatures`, tested).
 The HUD-wide options sit in Edit HUD; Sizes follow the screen and the trend
 colours are config-only until T-0743 places them
-(T-0018: no info box - a column of values, placed values, orange flags); Runs keeps the run lines' options under *Run lines* (shown
+(T-0018: no info box - a column of values, placed values, orange flags); Views > RUN LINES holds the run lines' options (T-0763; shown
 only while on; your own line is hidden while a run is going unless
-`[Runs] RunLineOwnLive` is on, T-0393) and the ghost's switch + an opacity for the ghost and replay
-under *Ghost and replay*; the results panel has its own load-time choice. The QA tab goes at the public release. The type explorer keeps its own window (`F10`) — it needs the
+`[Runs] RunLineOwnLive` is on, T-0393) and Views > REPLAY the ghost's switch + an opacity for the ghost and replay; the results panel has its own load-time choice. The QA tab goes at the public release. The type explorer keeps its own window (`F10`) — it needs the
 space and is a dev tool, not runner-facing.
 
 **The window scales with the screen's height** (T-0324, author 2026-10-15):
