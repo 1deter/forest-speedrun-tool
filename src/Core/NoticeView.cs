@@ -250,7 +250,7 @@ namespace ForestOverlay.Core
 
         private static Texture2D Solid(Color c)
         {
-            Texture2D t = new Texture2D(1, 1, TextureFormat.ARGB32, false);
+            Texture2D t = new Texture2D(1, 1, TextureFormat.ARGB32, false, true);   // linear: as sRGB the display gamma lifted the colour once more (T-0905)
             t.hideFlags = HideFlags.HideAndDontSave;
             t.SetPixel(0, 0, c);
             t.Apply();

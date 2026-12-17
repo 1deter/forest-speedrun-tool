@@ -310,7 +310,7 @@ namespace ForestOverlay.Core
 
         private static Texture2D Solid(Color c)
         {
-            Texture2D t = new Texture2D(1, 1);
+            Texture2D t = new Texture2D(1, 1, TextureFormat.ARGB32, false, true);   // linear, as Tex (T-0905)
             t.hideFlags = HideFlags.HideAndDontSave;
             t.SetPixel(0, 0, c);
             t.Apply();
