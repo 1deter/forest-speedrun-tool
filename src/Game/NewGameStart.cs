@@ -43,8 +43,9 @@ namespace ForestOverlay.Game
     //    game clock at control stood 7.5-11 s ahead of a vanilla start's.
     //    With the cap at ForwardStep / FastForward a frame moves the game
     //    at most ForwardStep (game-notes *The clock at control*); since
-    //    T-0790 round 4 ForwardStep is the game's own cap, so a long frame
-    //    moves the game as far as in vanilla.
+    //    T-0790 round 4 ForwardStep is the game's own cap up to 0.3333, so
+    //    in a fresh process a long frame moves the game as far as in vanilla
+    //    (after a save load less: see ForwardStep).
     // 6. Hidden and silent: a black cover (DrawCover, the plugin's OnGUI)
     //    from the plane's first frame (and over the hop to the title),
     //    FMOD's master channel group muted from the click to control;

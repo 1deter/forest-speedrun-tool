@@ -57,7 +57,8 @@ namespace ForestOverlay.Data
         /// left 113 spawned trees at control at site 4 where vanilla and x3
         /// have 127, so a mechanism-2 start is a different world.
         /// 4 (T-0790 round 4): a forwarded frame moves the game at most the
-        /// game's own maximumDeltaTime, as in vanilla (was 0.1667 s).
+        /// game's own maximumDeltaTime up to 0.3333 s - vanilla's in a fresh
+        /// process (was 0.1667 s).
         public const int NewGameMechanism = 4;
 
         /// A new-game start at Creative (T-0695): the game type, named as a

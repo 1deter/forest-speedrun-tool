@@ -224,8 +224,8 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   player up to 3.5 cm off vanilla's place; x1 matched vanilla, x3 too on
   one start at site 4 (the sampler rerun owes the rest; x6 part way,
   122), mechanism 3 in the start hash; site 8 stayed at 113 / 178 at x3
-  and at x1.1, so round 4 also lets a long frame move the game as far as
-  in vanilla (mechanism 4), and holding x1 until the streamed scenes loaded did
+  and at x1.1, so round 4 also changes the forward's frame cap (mechanism
+  4, the cap paragraph above), and holding x1 until the streamed scenes loaded did
   not. Control comes ~3 s later (about 9.5 s from the title, EXPO off).
   Before it (mechanism 1) a long frame at x10 was up to 3.33 s of game
   time and control came 7.5-11 s of game clock and 0.9-1.1 degrees of day
