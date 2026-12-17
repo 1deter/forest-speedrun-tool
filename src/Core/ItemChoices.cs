@@ -10,6 +10,8 @@ namespace ForestOverlay.Core
     // a new item cap pick from the whole catalogue in the in-place list form
     // (Core/Dropdown), typed letters narrowing it. Built once the catalogue
     // is read (tried at most once a second until then), never per frame.
+    // Choices read in runner words (Data/ItemWords); a list showing them
+    // sets Dropdown.Tight (T-0863).
     // ------------------------------------------------------------------
     public sealed class ItemChoices
     {
@@ -36,7 +38,8 @@ namespace ForestOverlay.Core
             _for = n;
             DropdownItem[] items = new DropdownItem[n];
             int[] ids = new int[n];
-            for (int i = 0; i < n; i++) { items[i] = DropdownItem.Option(c[i].Name ?? ("item " + c[i].Id)); ids[i] = c[i].Id; }
+            // runner words (T-0863: Modern axe, not AxeModern); the id is what is kept
+            for (int i = 0; i < n; i++) { items[i] = DropdownItem.Option(c[i].Name != null ? ItemWords.Say(c[i].Name) : "item " + c[i].Id); ids[i] = c[i].Id; }
             Items = items;
             Ids = ids;
             return true;

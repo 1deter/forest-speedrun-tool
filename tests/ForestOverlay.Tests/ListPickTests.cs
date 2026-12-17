@@ -24,6 +24,29 @@ namespace ForestOverlay.Tests
 
         private static void Type(ListPick p, string s) { foreach (char c in s) p.Key(ListKey.Char, c); }
 
+        // T-0863: a Tight list (the game's items) drops spread matches once one holds the letters together.
+        [Fact]
+        public void ATightListLeavesOutSpreadMatchesWhenOneIsTogether()
+        {
+            DropdownItem[] items = Opts("Marigold", "Modern axe", "Camcorder", "Modern bow");
+            ListPick loose = Open(items, -1);
+            Type(loose, "mod");
+            Assert.Equal(4, loose.Count);   // the decided filter: letters in order anywhere
+
+            ListPick p = new ListPick();
+            p.Tight = true;
+            p.SetItems(items);
+            p.Open(-1);
+            Type(p, "mod");
+            Assert.Equal(2, p.Count);
+            Assert.Equal(1, p.ItemAt(0));
+            Assert.Equal(3, p.ItemAt(1));
+            // nothing together: the spread matches stay
+            p.Key(ListKey.Clear, '\0');
+            Type(p, "mrd");
+            Assert.Equal(2, p.Count);   // Marigold, Camcorder
+        }
+
         [Fact]
         public void ThePickIsNotOffered()
         {

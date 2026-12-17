@@ -56,6 +56,10 @@ namespace ForestOverlay.Data
         /// (TakeTyped; "" once letters were typed and taken back: no value) unless the runner
         /// lit a row with the arrows or the mouse; Tab completes the letters to the lit match.
         public bool FreeText;
+
+        /// A list of the game's items (T-0863): while some choice holds the typed letters
+        /// together, the choices that only hold them spread out are not listed.
+        public bool Tight;
         private string _typedChosen;
         private bool _userLit, _edited;
 
@@ -286,10 +290,16 @@ namespace ForestOverlay.Data
             }
             else
             {
-                // only the choices that match, best first (ties keep the list's order), no headings
+                // only the choices that match, best first (ties keep the list's order), no headings;
+                // a Tight list (the game's items, T-0863) leaves out spread letters once a choice holds them together
+                bool together = false;
+                if (Tight)
+                    for (int i = 0; i < _items.Length && !together; i++)
+                        together = !_items[i].Header && Offered(i) && DropdownFilter.Together(_items[i].Text, letters);
                 for (int i = 0; i < _items.Length; i++)
                 {
                     if (_items[i].Header || !Offered(i)) continue;
+                    if (together && !DropdownFilter.Together(_items[i].Text, letters)) continue;
                     int s = DropdownFilter.Score(_items[i].Text, letters, null);
                     if (s == DropdownFilter.NoMatch) continue;
                     int at = n;
