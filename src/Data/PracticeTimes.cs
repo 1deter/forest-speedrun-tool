@@ -317,6 +317,16 @@ namespace ForestOverlay.Data
         }
     }
 
+    /// What Views leaves out because the T-0712 mock has no row for it (author, 2026-12-17: "1:1 with the mock"; the
+    /// code and the settings stay, T-0886). One place to switch it back; the held task is "Review after 1.0: Views REPLAY's watch details".
+    public static class ViewsMock
+    {
+        /// REPLAY's WATCH band and the paragraphs under it: the camera's description, the arms note, the clock's time
+        /// slider and its action row, the key help (the keys are on the replay bar and Settings > KEYS). The one
+        /// Comparison run WATCH row stays: the replay's only start for the comparison run.
+        public static readonly bool ShowWatchDetails = false;
+    }
+
     /// What the Practice pane leaves out because the T-0712 mock has no row for it (author, 2026-12-17:
     /// "match the mock for now"; the code and the settings stay, T-0896). One place to switch them back.
     public static class PracticeMock

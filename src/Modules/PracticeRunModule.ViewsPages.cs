@@ -16,8 +16,8 @@ namespace ForestOverlay.Modules
     // (Modules/ViewsPreview) reads the same settings.
     //
     // Not built (new behaviour, filed as inbox items): "+ Runner", the checkpoint
-    // label's filtered stats / items list, the camera "TOP" (the code's fourth view
-    // is TRAJECTORY).
+    // label's filtered stats / items list, the camera "TOP" (the code's third view is the side-on
+    // trajectory, worded PATH so the four words fit one row, T-0886).
     // ------------------------------------------------------------------
     public sealed partial class PracticeRunModule
     {
@@ -46,7 +46,7 @@ namespace ForestOverlay.Modules
 
         private static readonly GUIContent TextCamera = new GUIContent("Camera");
         private static readonly GUIContent[] CameraWords =
-            { new GUIContent("CHASE"), new GUIContent("FIRST PERSON"), new GUIContent("TRAJECTORY"), new GUIContent("FREE") };
+            { new GUIContent("CHASE"), new GUIContent("FIRST PERSON"), new GUIContent("PATH"), new GUIContent("FREE") };
         private static readonly GUIContent TextGhostLook = new GUIContent("Ghost");
         private static readonly GUIContent[] GhostWords = { new GUIContent("MARKER"), new GUIContent("FIGURE") };
         private static readonly GUIContent TextReplayOpacity = new GUIContent("Opacity");
@@ -54,7 +54,6 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TextEvents = new GUIContent("Events");
         private static readonly GUIContent TipBuildings = new GUIContent("Show the buildings the comparison run built, as it built them.");
         private static readonly GUIContent TipEvents = new GUIContent("Mark what the comparison run did: items, fights, progress.");
-        private static readonly GUIContent WatchHead = new GUIContent("WATCH");
         private static readonly GUIContent TextWatch = new GUIContent("Comparison run");
         private static readonly GUIContent WordWatch = new GUIContent("WATCH"), WordStop = new GUIContent("STOP");
         private static readonly GUIContent TextTime = new GUIContent("Time");
@@ -372,8 +371,8 @@ namespace ForestOverlay.Modules
             UiKit.Hint(RowRect(x, ry, w, k), TipReplayOpacity);
 
             if (TipTick(x, ref y, w, k, TextBuildings, TipBuildings, _replayBuildingsCfg.Value, false)) _replayBuildingsCfg.Value = !_replayBuildingsCfg.Value;
-            if (TipTick(x, ref y, w, k, TextEvents, TipEvents, _replayMarkersCfg.Value, false)) _replayMarkersCfg.Value = !_replayMarkersCfg.Value;
-            y += NoteBelow(x, y + 4f, w, _replayText) + (_replayText.text.Length > 0 ? 4f : 0f);
+            // what the comparison run holds (or why nothing shows) is the Events row's hover hint, not a paragraph (T-0886)
+            if (TipTick(x, ref y, w, k, TextEvents, _replayText.text.Length > 0 ? _replayText : TipEvents, _replayMarkersCfg.Value, false)) _replayMarkersCfg.Value = !_replayMarkersCfg.Value;
 
             y = DrawWatch(x, y, w, k);
 #if DEV
@@ -385,8 +384,13 @@ namespace ForestOverlay.Modules
         // Watching the comparison run: the camera's switch, its clock and the keys that work.
         private float DrawWatch(float x, float y, float w, RowLook k)
         {
-            y = MenuRows.Band(x - MenuRows.BandPad, y, w + MenuRows.BandPad * 2f, WatchHead, MenuRows.BandGap);   // x, w are the rows'
+            // one action row under the mock's rows (no band): the comparison run's start (T-0886)
             if (MenuRows.ActionRow(x, ref y, w, k, TextWatch, _camOn ? WordStop : WordWatch, true)) ToggleReplayCamera();
+            if (!ViewsMock.ShowWatchDetails)
+            {
+                if (_camStatusText.text.Length > 0) y += UiText.DrawDim(x, y, w, _camStatusText);   // why it did not start
+                return y;
+            }
             y += 4f;
             y += UiText.DrawDim(x, y, w, CameraHeading);
 
