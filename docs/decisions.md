@@ -2108,5 +2108,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   should stay a setting runners turn on themselves, because i have high
   end hardware that may skew the results". Once opt-in data from other
   machines shows whether it helps there, it may be baked in with no
-  setting (the follow-up task). The load-wait speed-up (T-0793) is not
+  setting (T-0800). It is the one runner's switch the *No Performance
+  page* rule (2026-12-14) leaves: that rule is about proven fixes, and
+  this one is proven on one machine only. The load-wait speed-up (T-0793) is not
   part of this answer: it stays behind the parity sampler.

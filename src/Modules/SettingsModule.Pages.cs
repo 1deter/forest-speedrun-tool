@@ -511,8 +511,6 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent UpdatesHead = new GUIContent("UPDATES");
         private static readonly GUIContent PerfHead = new GUIContent("PERFORMANCE");
         private static readonly GUIContent CoresText = new GUIContent("USE " + CoreMask.Cores + " PROCESSOR CORES");
-        // T-0797: what the switch is for, while it is off (on, the note says what it did).
-        private const string CoresOffNote = "Can raise the frame rate on processors with many cores.";
         private static readonly GUIContent AtStartupText = new GUIContent("CHECK FOR UPDATES AT STARTUP");
         private static readonly GUIContent RefreshText = new GUIContent("REFRESH LISTS AUTOMATICALLY");
         private static readonly GUIContent TestVersionsText = new GUIContent("TEST VERSIONS");
@@ -589,7 +587,7 @@ namespace ForestOverlay.Modules
                 y += 10f;
                 y = DrawHeading(0f, y, cw, PerfHead);
                 if (TickRow(ref y, cw, CoresText, _fixes.CoresOn)) _fixes.ToggleCores();   // logs itself
-                y = Note(y, cw, _fixes.CoresOn ? _fixes.CoresNote : CoresOffNote);
+                y = Note(y, cw, _fixes.CoresNote);   // off: what it is for; on: what it did
             }
             return y;
         }

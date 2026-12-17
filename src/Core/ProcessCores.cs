@@ -14,7 +14,8 @@ namespace ForestOverlay.Core
     // cores, faster frames*). Only the OS's scheduling changes - nothing in
     // the game is touched. The mask the process had when it was first
     // limited is kept and put back when the limit goes. A missing kernel32
-    // (not Windows) makes Ok false and nothing else.
+    // (not Windows) or a list that cannot be read leaves the game as it is,
+    // with the reason in the log and a short one in Note.
     // ------------------------------------------------------------------
     public static class ProcessCores
     {
@@ -30,7 +31,11 @@ namespace ForestOverlay.Core
         private static extern bool GetLogicalProcessorInformation(IntPtr buffer, ref uint length);
 
         private static ulong[] _cores;
+        private static string _readWhy;   // set once Read has failed: the same reason every time
         private static ulong _original;   // 0 = not limited by us
+
+        /// The runner's words for the last Limit that did not limit ("" after one that did).
+        public static string Note { get; private set; }
 
         /// The physical cores the process may use (0 = could not read them).
         public static int Usable { get; private set; }
@@ -40,7 +45,9 @@ namespace ForestOverlay.Core
         /// Reads the cores once. "" = read, else why not.
         public static string Read()
         {
+            if (_readWhy != null) return _readWhy;
             if (_cores != null) return "";
+            _readWhy = "the processor list could not be read";
             try
             {
                 uint len = 0;
@@ -63,11 +70,12 @@ namespace ForestOverlay.Core
                 }
                 finally { Marshal.FreeHGlobal(buf); }
                 ulong allowed;
-                if (!Allowed(out allowed)) return "the game's affinity could not be read";
+                if (!Allowed(out allowed)) { _cores = null; return _readWhy = "the game's affinity could not be read"; }
                 Usable = CoreMask.Usable(_cores, allowed);
+                _readWhy = null;
                 return "";
             }
-            catch (Exception e) { _cores = new ulong[0]; return e.GetType().Name; }
+            catch (Exception e) { _cores = null; return _readWhy = e.GetType().Name; }
         }
 
         private static bool Allowed(out ulong mask)
@@ -84,6 +92,7 @@ namespace ForestOverlay.Core
         public static string Limit()
         {
             if (_original != 0) return "";
+            Note = "Not limited: Windows refused.";
             string why = Read();
             if (why.Length > 0) return "not limited: " + why + ".";
             try
@@ -91,10 +100,15 @@ namespace ForestOverlay.Core
                 ulong allowed;
                 if (!Allowed(out allowed)) return "not limited: the game's affinity could not be read.";
                 ulong mask = CoreMask.Pick(_cores, allowed, CoreMask.Cores);
-                if (mask == 0) return "not limited: this processor has " + Usable + " core(s), nothing to take away.";
+                if (mask == 0)
+                {
+                    Note = "Not limited: only " + Usable + " cores.";
+                    return "not limited: this processor has " + Usable + " core(s), nothing to take away.";
+                }
                 if (!SetProcessAffinityMask(GetCurrentProcess(), new UIntPtr(mask)))
                     return "not limited: Windows refused (error " + Marshal.GetLastWin32Error() + ").";
                 _original = allowed;
+                Note = "";
                 return "the game uses " + CoreMask.Cores + " of " + Usable + " cores (affinity 0x" + mask.ToString("X") +
                        ", was 0x" + allowed.ToString("X") + ").";
             }

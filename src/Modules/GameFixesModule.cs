@@ -35,6 +35,7 @@ namespace ForestOverlay.Modules
         private PerfPatches _perf;
         private ConfigEntry<bool> _limitCores;
         private string _coresNote = "";
+        private string _coresOffNote = "Can raise the frame rate on processors with many cores.";
         // Its own watcher, so the prune runs in a profile without
         // SavestateModule (T-0471: Race); once per load, whoever asks first.
         private readonly LoadWatcher _loads = new LoadWatcher();
@@ -82,12 +83,15 @@ namespace ForestOverlay.Modules
                 "thread and waking them all costs frame time; on an 8-core processor this gave 30-40% more frames. Only " +
                 "Windows' scheduling changes, nothing in the game. Does nothing on a processor with " + Data.CoreMask.Cores +
                 " cores or fewer.");
+            ProcessCores.Read();
+            if (ProcessCores.Usable > 0 && ProcessCores.Usable <= Data.CoreMask.Cores)
+                _coresOffNote = "Nothing to limit: only " + ProcessCores.Usable + " cores.";
             ApplyCores();
         }
 
         /// The core limit's switch (Settings > GENERAL) and its note under it.
         public bool CoresOn { get { return _limitCores != null && _limitCores.Value; } }
-        public string CoresNote { get { return _coresNote; } }
+        public string CoresNote { get { return CoresOn ? _coresNote : _coresOffNote; } }
 
         public void ToggleCores()
         {
@@ -102,7 +106,7 @@ namespace ForestOverlay.Modules
             if (line.Length > 0) Ctx.Log.LogInfo("Performance: " + line);
             if (!_limitCores.Value) _coresNote = "";
             else if (ProcessCores.Limited) _coresNote = Data.CoreMask.Cores + " of " + ProcessCores.Usable + " cores.";
-            else _coresNote = line.StartsWith("not limited: ") ? "Not limited: " + line.Substring(13) : line;
+            else _coresNote = ProcessCores.Note;
         }
 
         /// Once per load, the moment it finishes: from this module's own

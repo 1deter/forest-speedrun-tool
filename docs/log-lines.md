@@ -1537,7 +1537,7 @@ Written by PerfMonitor.cs; info.
 
 ## `Performance`
 
-Meaning: Performance trims at work: camera trims, the endgame screen camera, skipped grass updates, merged asset clean-ups, the sun post-process material kept in the endgame (first time a session).
+Meaning: Performance trims at work: camera trims, the endgame screen camera, skipped grass updates, merged asset clean-ups, the sun post-process material kept in the endgame (first time a session). Also the runner's core limit (T-0797: the cores the game uses, or why it is not limited; the cores given back) and the Dev build's save-load wait at full speed (T-0793).
 Written by CameraTrim.cs, EndgameLoader.cs, LoadWaitSpeed.cs, PerfPatches.cs, WreckNav.cs, GameFixesModule.cs; info / warning.
 
 - warning `Performance: camera trim scan failed: <ex.Message>`
