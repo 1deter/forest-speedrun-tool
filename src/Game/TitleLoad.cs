@@ -119,6 +119,14 @@ namespace ForestOverlay.Game
 
         private static bool _runStartLoading;
 
+        /// The plugin's own presses of the title's load buttons this launch
+        /// (Continue / a slot here, New Game in Game/NewGameStart): a load
+        /// with no key or click, which Game/TitlePrefabs must not add its
+        /// request to (T-0795).
+        public static int Presses { get; private set; }
+
+        public static void NotePress() { Presses++; }
+
         /// A run preset can be loaded (the GetString patch is in).
         public static bool SavesAvailable { get { return _harmony != null && _playerName != null; } }
 
@@ -172,6 +180,7 @@ namespace ForestOverlay.Game
             {
                 // OnSinglePlayer: the player mode only (IL); Continue is set
                 // by the caller, as OnLoad would.
+                NotePress();
                 single.Invoke(title, null);
                 slotSel.Invoke(title, new object[] { slot });
                 _log.LogInfo("TitleLoad: the menu's load started (slot " + slot + "), " +

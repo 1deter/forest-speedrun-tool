@@ -48,6 +48,7 @@ namespace ForestOverlay.Game
         private static MethodInfo _one, _two;   // LoadAsync(string), LoadAsync(string, Type)
         private static Vector3 _mouse;
         private static bool _on, _making, _madeThisTitle, _touched;
+        private static int _presses;
         private static float _titleSince = -1f, _madeAt;
         private static ResourceRequest _ready;
 
@@ -73,6 +74,7 @@ namespace ForestOverlay.Game
             _log.LogInfo("Performance: the title's prefab request patches LoadAsync(string)" + (_one != null ? "" : " (missing)") +
                          (_two != null ? " and LoadAsync(string, Type)" : "; LoadAsync(string, Type) is an internal call, left alone") + ".");
             _on = true;
+            _presses = TitleLoad.Presses;
             _madeThisTitle = false;
             _titleSince = -1f;
             return "";
@@ -107,7 +109,13 @@ namespace ForestOverlay.Game
             // never takes the request - so none is made after one. Not
             // GameLoading.Now: it reads true at the idle title (round 8).
             Vector3 mouse = Input.mousePosition;
-            if (Input.anyKey) _touched = true;
+            if (TitleLoad.Presses != _presses) { _presses = TitleLoad.Presses; _touched = true; }   // the plugin pressed a load (a run start, the bridge, e2e)
+            if (Input.anyKey && !_touched)
+            {
+                _touched = true;
+                if (!_madeThisTitle && _ready == null)
+                    _log.LogInfo("Performance: no title prefab request on this title - a key or click came first.");
+            }
             if (_titleSince < 0f || Input.anyKey || mouse != _mouse) _titleSince = now;
             _mouse = mouse;
             if (_touched || _madeThisTitle || _ready != null || now - _titleSince < IdleSeconds) return;

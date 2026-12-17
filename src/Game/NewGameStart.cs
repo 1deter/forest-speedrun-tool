@@ -264,6 +264,7 @@ namespace ForestOverlay.Game
                 bool creative;
                 string load = RunPreset.LoadDifficulty(_preset.NewGameDifficulty, out creative);
                 _setGameType.Invoke(null, new[] { Enum.Parse(_gameTypes, creative ? "Creative" : "Standard") });
+                TitleLoad.NotePress();
                 _onSinglePlayer.Invoke(title, null);
                 _onNewGame.Invoke(title, new[] { Enum.Parse(_difficultyType, load) });
             }
