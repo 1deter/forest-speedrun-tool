@@ -46,11 +46,15 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _onName = new GUIContent(""), _onBy = new GUIContent(""), _onSay = new GUIContent("");
         private string _onOwnId = "";
         private float _onOwnAt;
+        /// The shared spot whose DOWNLOAD / UPDATE is under way: once the fetch ends, its copy
+        /// becomes the pick, so DUPLICATE and RESTART act on it without a second click (T-0833).
+        private string _onFollowCopy;
 
         private static readonly GUIContent FindHintOnline = new GUIContent("Find");
         private static readonly GUIContent OnSplitsHead = new GUIContent("SPLITS"), OnTopHead = new GUIContent("TOP TIMES");
         private static readonly GUIContent OnHeadBest = new GUIContent("BEST"), OnHeadRank = new GUIContent("#"),
-                                           OnHeadRunner = new GUIContent("RUNNER"), OnHeadTime = new GUIContent("TIME");
+                                           OnHeadRunner = new GUIContent("RUNNER"), OnHeadTime = new GUIContent("TIME"),
+                                           OnHeadSplit = new GUIContent("SPLIT");
         private static readonly GUIContent RemoveAct = new GUIContent("REMOVE"), CheckNowAct = new GUIContent("CHECK NOW");
         private static readonly GUIContent DownloadedTag = new GUIContent("DOWNLOADED");
         private static readonly GUIContent EnterCap = new GUIContent("ENTER");
@@ -68,6 +72,7 @@ namespace ForestOverlay.Modules
         /// own row's colour.
         private void TickOnline()
         {
+            if (_onFollowCopy != null && _community != null && !_community.WebBusy) FollowCopy();
             if (_page != SpotPage.Online || _community == null || !TabShowing) return;
             _community.WebEnsureFresh();
             if (Time.unscaledTime >= _onOwnAt)
@@ -84,6 +89,17 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < _community.WebSpots.Count; i++)
                 if (_community.WebSpots[i].Spot.Id == id) return _community.WebSpots[i];
             return null;
+        }
+
+        /// The fetch ended: pick the new (or updated) copy if the runner still has that shared
+        /// spot picked. An update replaces the copy, so the old pick would point at a stale entry.
+        private void FollowCopy()
+        {
+            string id = _onFollowCopy;
+            _onFollowCopy = null;
+            if (!string.Equals(_onId, id, System.StringComparison.OrdinalIgnoreCase)) return;
+            Segment copy = OnlineCopy(id);
+            if (copy != null && !ReferenceEquals(_selected, copy)) Select(copy);
         }
 
         /// The downloaded copy's entry in the library (a read-only "Website" spot), or null.
@@ -304,6 +320,7 @@ namespace ForestOverlay.Modules
                 MenuRows.Text(new Rect(x + 10f, y, 28f, TableRowH), rankHead, MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
                 MenuRows.Text(new Rect(x + 42f, y, 120f, TableRowH), OnHeadRunner, MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
             }
+            else MenuRows.Text(new Rect(x + 10f, y, 120f, TableRowH), OnHeadSplit, MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
             y += TableRowH;
             int vis = Mathf.Max(1, (int)((area.yMax - y) / TableRowH));
             bool scrolls = count > vis;
@@ -352,6 +369,7 @@ namespace ForestOverlay.Modules
             }
             Ctx.Log.LogInfo("Practice: ONLINE - " + OnlineActionFor(e) + " '" + e.Spot.Id + "'.");
             _community.WebAdd(e);
+            if (_community.WebBusy) _onFollowCopy = e.Spot.Id;
         }
 
         /// The website's copy of the runner's own spot differs: ask in the shared box (T-0827).
