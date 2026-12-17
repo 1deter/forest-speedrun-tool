@@ -112,7 +112,7 @@ namespace ForestOverlay.Modules
             // controller had not been bound. Only while the window is open,
             // when holding the player matters (T-0336: on the title screen it
             // was a line of "unavailable (searching...)" that told nothing; T-0891:
-            // still drawn under Edit HUD's title line there, so only with a player).
+            // still drawn under Edit HUD's title line there, so only in game, not at the title).
             if (Ctx.Bridge != null && HudLines.LockLineShown(Ctx.Player.Found, Game.PlayerRef.AtTitleScreen, Ctx.Bridge.PlayerLockAvailable, WindowOpen()))
             {
                 string status = Ctx.Bridge.LockStatus;
