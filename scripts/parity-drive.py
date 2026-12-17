@@ -71,9 +71,10 @@ list), using the click-to-plane time of this drive's earlier samples
 (<out>/p12-drive.jsonl; --lead to force it). A miss is still a sample,
 under the site it got. On the tool side --site is the pick (one site): the
 driver writes [RunMode] Category / NewGamePicks and [Deaths] OnDeath (P12c:
-QuickLoadOnCapture too) into the cfg before each launch (no Hard Survival:
-the run file starts Hard for that pick) and refuses unless [Site] SendRuns and
-SendRunAttempts are off (rule 13). Each P12 sample adds a line to
+QuickLoadOnCapture too) into the cfg once, before the drive's first launch,
+and puts the cfg file back as it was when the drive ends, the game closed
+(no Hard Survival: the run file starts Hard for that pick); it refuses
+unless [Site] SendRuns and SendRunAttempts are off (rule 13). Each P12 sample adds a line to
 <out>/p12-drive.jsonl: the site, the plane's second, whether the formula
 agrees, the lead, the clocks at control; a tool sample is checked against
 the run file's log (`new game start`, `attempt n started`, the reset /
@@ -591,6 +592,22 @@ class Game:
         with open(path, "wb") as f:
             f.write((b"\xef\xbb\xbf" if bom else b"") + text.encode("utf-8"))
 
+    def cfg_raw(self):
+        """The cfg file's bytes (None when there is none) - what restore_cfg puts back."""
+        try:
+            with open(os.path.join(self.cfg, "com.deter.forestoverlay.cfg"), "rb") as f:
+                return f.read()
+        except OSError:
+            return None
+
+    def restore_cfg(self, raw):
+        """Puts the cfg file back byte for byte (the game closed: the plugin rewrites it while it runs)."""
+        if raw is None:
+            return False
+        with open(os.path.join(self.cfg, "com.deter.forestoverlay.cfg"), "wb") as f:
+            f.write(raw)
+        return True
+
     def sample_lines(self, side, name):
         try:
             with open(os.path.join(self.sdir, side, name), encoding="utf-8") as f:
@@ -740,6 +757,12 @@ class Game:
 
 # ---------------------------------------------------------------- one sample
 
+def game_kind(games_done):
+    """The drive log's kind of a launch's next game: "fresh" for its first, "later" for any after it
+    (a reset's, and the one the tool starts by itself after a death)."""
+    return "later" if games_done else "fresh"
+
+
 def aim_and_click(g, args, kind, info):
     """The vanilla New Game start: Single Player -> New Game, the wait for a second that draws a
     wanted site (--site), the difficulty click, the Space taps. Fills info (the click, the aim)."""
@@ -816,10 +839,10 @@ def drive_sample(g, path, side, n, args):
             info = {}
             aim_and_click(g, args, step[1], info)
         elif kind == "key":
-            info = {"kind": "fresh"}
+            info = {"kind": game_kind(len(records))}
             g.key(step[1])
         elif kind == "key_hold":
-            info = {"kind": "later"}
+            info = {"kind": game_kind(len(records))}
             g.key(step[1], 0.8)
         elif kind == "wait_load":
             s = g.wait_for("the %s load" % step[1], lambda st, lab=step[1]: sample_file_for(st, lab, n), 240)
@@ -831,6 +854,7 @@ def drive_sample(g, path, side, n, args):
             control_at[lab] = time.time()
             rec = p12_record(g, path, side, n, lab, labels.get(lab), info, args)
             records.append(rec)
+            info = {"kind": game_kind(len(records))}   # a game with no start step of its own (the tool's, after a death)
             g.log("  %s control: site %s (formula %s), second %s, lead %s, tsl %s, time of day %s%s" % (
                 lab, rec.get("site"), rec.get("formula_site"), rec.get("unix"), rec.get("lead"), rec.get("tsl"),
                 rec.get("time_of_day"), "" if "hit" not in rec else ", aim %s" % ("hit" if rec["hit"] else "MISSED")))
@@ -971,11 +995,13 @@ def main(argv=None):
             print("parity-drive: tool %s needs [Deaths] OnDeath = %s, QuickLoadSkipMenu = %s (the cfg has %s, %s)"
                   % ((args.path,) + want + have))
             return 2
+    cfg_before = None
     if p12 and args.side == "tool":
         sends = [k for k in ("SendRuns", "SendRunAttempts") if cfg_value(g.cfg_text(), "Site", k) != "false"]
         if sends:
             print("parity-drive: tool P12 starts run mode attempts - turn [Site] %s off first (rule 13)" % " and ".join(sends))
             return 2
+        cfg_before = g.cfg_raw()
         g.write_cfg(p12_values)
         print("  cfg: %s" % ", ".join("[%s] %s = %s" % (k[0], k[1], v) for k, v in sorted(p12_values.items())))
     results = []
@@ -1009,6 +1035,11 @@ def main(argv=None):
         if installed:
             g.close()
             g.remove_spot()
+        if cfg_before is not None:
+            if g.running():
+                g.close()
+            g.restore_cfg(cfg_before)
+            print("  cfg: put back as it was")
     print("parity-drive: %d sample(s) done" % len(results))
     return 0
 

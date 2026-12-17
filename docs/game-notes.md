@@ -2590,18 +2590,16 @@ control came 15.3-15.5 s after the plane at `Time.timeSinceLevelLoad`
 16.45-16.57 and TimeOfDay 303.369-303.396 (40 Normal starts; the same
 after a reset, a first death or a game over).
 
-**The first seconds of a new game are not at the site** (the sampler's
-1 s records before control, every vanilla sample). After
-`Scene.FinishGameLoad` the player is at (326.4, 44.8, 1230.5) - whatever
-the site - for about 3.6 s of real time, until the two additive scenes
-(MainSceneGreebles, MainSceneWorldStorySpots) are in, and only then in the
-wreck at the crash site. What is counted spawned afterwards differs with
-how long that phase lasted in real time and frames: at the same site a 1x
-vanilla start has more trees in their spawned form than a start that ran
-those seconds at `timeScale` 10 (TreeHealth 127 against 113 at site 4,
-46 against 40 at site 0, 10 of 10 samples each way; the counts do not
-change between 5 s and 35 s after control). Why - what spawns around the
-first place and stays - is T-0790, not proved here.
+**The first seconds of a vanilla new game are not at the site** (the
+sampler's 1 s records and scene events before control, 40 of 40 vanilla
+P12a samples of round 5; real time on that PC). From the frame the main
+scene is in, the player is at (326.36, 44.67, 1230.52) - whatever the
+site - in every record up to 2.0-3.2 s; the first record in the wreck at
+the crash site is at 3.2-4.0 s. The two additive scenes load at 3.4-3.7 s
+(`scene_loaded MainSceneGreebles`, then `MainSceneWorldStorySpots`): in
+39 samples before the first record at the site, in 1 just after it. The
+`planecrash` event comes about 0.1 s after the scene, so the plane has
+begun while the player is still at that first place.
 
 ## The plane wreck across an in-place restore (bridge + IL, 2026-09-24)
 

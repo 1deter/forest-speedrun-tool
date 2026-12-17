@@ -281,6 +281,27 @@ class CrashSite(unittest.TestCase):
 class NewGame(unittest.TestCase):
     """P12, the new-game start (round 5): plans, the aim, the cfg lines, the log checks."""
 
+    def test_game_kind(self):
+        # the tool's second game after a death has no start step: it is a later game all the same
+        self.assertEqual([D.game_kind(n) for n in (0, 1, 2)], ["fresh", "later", "later"])
+
+    def test_the_cfg_is_put_back_byte_for_byte(self):
+        import tempfile
+        root = tempfile.mkdtemp()
+        os.makedirs(os.path.join(root, "BepInEx", "config"))
+        path = os.path.join(root, "BepInEx", "config", "com.deter.forestoverlay.cfg")
+        raw = b"\xef\xbb\xbf[RunMode]\r\nCategory = mine\r\n\r\n[Deaths]\r\nOnDeath = GameDeath\r\n"
+        with open(path, "wb") as f:
+            f.write(raw)
+        g = D.Game(root)
+        before = g.cfg_raw()
+        g.write_cfg({("RunMode", "Category"): "t0533-p12", ("Deaths", "OnDeath"): "ReloadSave"})
+        self.assertNotEqual(g.cfg_raw(), raw)
+        self.assertIn("Category = t0533-p12", g.cfg_text())
+        self.assertTrue(g.restore_cfg(before))
+        self.assertEqual(g.cfg_raw(), raw)
+        self.assertFalse(D.Game(os.path.join(root, "none")).restore_cfg(None))
+
     def test_p12a_vanilla_is_the_menu_with_the_aim_and_taps(self):
         p = D.plan("P12a", "vanilla")
         self.assertEqual(p, [("label", "P12a"), ("wait_title",), ("new_game", "fresh"), ("wait_load", "P12a"),

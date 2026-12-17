@@ -49,7 +49,12 @@ site by site. Anything else is random: a numeric field gets a permutation
 test with the site as a block (side labels shuffled within a site; the
 statistic is the mean over sites of mean(T) - mean(V)) and a bootstrap CI
 drawn within site and side, verdicts as above; a non-numeric one must show
-a value vanilla showed at that site ("seen" / "unseen"). The clocks at
+a value vanilla showed at that site ("seen" / "unseen"). **Cannibal
+families, pickups and greebles are never pooled** (rule 4; WITHIN_SITE):
+each site is judged alone with the per-site rule and the field takes the
+worst site's verdict - "different" when any site is, with the sites named
+(a blocked mean cancels site effects of opposite sign: round 5's mutantAI,
+lower on the tool side at sites 0 and 4, higher at the rest). The clocks at
 control are judged against vanilla's spread over all sites.
 
 Count maps (ai_summary.<group>.<key>, greebles.kind / saved_state,
@@ -82,6 +87,10 @@ LOAD_ANCHORED = ("heavy@load+", "statics@load+", "cost@load+", "light@")
 COUNT_MAP = re.compile(r"^heavy@[^.]*\.(ai_summary\.[^.]+|greebles\.kind|greebles\.saved_state|census\.by_type|"
                        r"cells\.(?!size_m)(?:TheForest\.Items\.World\.PickUp|[^.]+))(\..+)?$")
 ANIMAL_CELLS = ("animalAI", "lb_Bird", "AnimalSpawnController")
+# Rule 4: cannibal families, pickups and greebles are always judged within a site (--pool-sites never pools them).
+WITHIN_SITE = re.compile(r"^(?:heavy|light)@[^.]*\.(?:enemies|enemy_detail|ai_summary|greebles|greeble_manager)(?:[.\[]|$)|"
+                         r"^heavy@[^.]*\.cells\.(?:mutantAI|TheForest\.Items\.World\.PickUp|GreebleZone)(?:\.|$)|"
+                         r"^heavy@[^.]*\.census\.by_type\..*(?:mutant|PickUp|Greeble)")
 SYSTEMS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "other", "meta"]
 SYSTEM_NAMES = {"1": "player", "2": "PlayerStats", "3": "inventory", "4": "areas / scenes", "5": "mode / preset",
                 "6": "time", "7": "weather", "8": "enemies", "9": "animals / birds", "10": "world / greebles",
@@ -497,6 +506,37 @@ def judge_blocked(v_by_site, t_by_site, margin_frac=0.10, alpha=0.01):
     return out
 
 
+def within_site(key):
+    """Rule 4: is this a field of the cannibal families, the pickups or the greebles (judged site by site)?"""
+    return bool(WITHIN_SITE.match(key))
+
+
+def judge_within_sites(v_by_site, t_by_site, margin_frac=0.10, alpha=0.01):
+    """Verdict on one random numeric field judged at each site alone (rule 4): the worst site's.
+    different (any site; `sites_different` names them, the numbers are the lowest-p site's) >
+    out of range (a one-sample site outside vanilla's) > undecided > n too small > equivalent."""
+    by = {}
+    for s in sorted(v_by_site):
+        j = judge_random(v_by_site[s], t_by_site[s], margin_frac, alpha)
+        if j["verdict"] == "in range":       # one tool sample inside vanilla's spread: not judged yet
+            j["verdict"] = "n too small"
+        by[s] = j
+    allv = [x for s in sorted(v_by_site) for x in v_by_site[s]]
+    allt = [x for s in sorted(t_by_site) for x in t_by_site[s]]
+    out = {"v_mean": mean(allv), "t_mean": mean(allt), "n_v": len(allv), "n_t": len(allt), "sites": len(by),
+           "within_site": True, "by_site": dict((s, j["verdict"]) for s, j in by.items())}
+    for verdict in ("different", "out of range", "undecided", "n too small"):
+        hit = [s for s in sorted(by) if by[s]["verdict"] == verdict]
+        if hit:
+            worst = min(hit, key=lambda s: by[s].get("p", 1.0))
+            out.update({"verdict": verdict, "site": worst, "sites_" + verdict.replace(" ", "_"): hit})
+            if verdict in ("different", "out of range"):
+                out.update({k: by[worst][k] for k in ("v_mean", "t_mean", "n_v", "n_t", "p", "ci90") if k in by[worst]})
+            return out
+    out["verdict"] = "equivalent"
+    return out
+
+
 def compare_pooled(v_sites, t_sites, margin=0.10, alpha=0.01):
     """T vs V of one P12 path over its sites. v_sites / t_sites: {site: [fields, ...]}; only sites with
     2 or more vanilla samples and a tool sample are judged. Returns (rows, findings, sites judged)."""
@@ -546,9 +586,9 @@ def compare_pooled(v_sites, t_sites, margin=0.10, alpha=0.01):
                 r["exact match"] += 1
             continue
         if all(is_num(x) for x in allv + allt):
-            j = judge_blocked(vv, tv, margin, alpha)
+            j = judge_within_sites(vv, tv, margin, alpha) if within_site(k) else judge_blocked(vv, tv, margin, alpha)
             r[j["verdict"]] += 1
-            if j["verdict"] in ("different", "n too small"):
+            if j["verdict"] in ("different", "n too small", "out of range"):
                 findings[j["verdict"]].append((k, j))
             continue
         new = [(s, x) for s in sites for x in tv[s]
@@ -600,8 +640,13 @@ def report_pooled(vanilla, tool, path_filter=None, show=15, margin=0.10, alpha=0
                     log("    %s" % it)
                 else:
                     j = it[1]
-                    log("    %s  V mean %.6g  T mean %.6g  %s" % (it[0], j["v_mean"], j["t_mean"],
-                                                               ("p %.4f" % j["p"]) if "p" in j else "n %d/%d" % (j["n_v"], j["n_t"])))
+                    where = ""
+                    if j.get("within_site"):
+                        hit = j.get("sites_" + name.replace(" ", "_"), [])
+                        where = "  (within a site: site %s; %s at %d of %d site(s): %s)" % (
+                            j.get("site"), name, len(hit), j["sites"], ",".join(str(x) for x in hit))
+                    log("    %s  V mean %.6g  T mean %.6g  %s%s" % (it[0], j["v_mean"], j["t_mean"],
+                                                                 ("p %.4f" % j["p"]) if "p" in j else "n %d/%d" % (j["n_v"], j["n_t"]), where))
         result[p + "@pooled"] = {"sites": sites, "rows": rows, "findings": findings,
                                  "counts": {k: len(v) for k, v in findings.items()}}
     return result

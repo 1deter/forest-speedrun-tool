@@ -323,15 +323,51 @@ class P12Pooled(unittest.TestCase):
         t[9] = [self._sample("tool", 1, 9, 99)]
         self.assertEqual(C.compare_pooled(v, t)[2], [4, 7])
 
+    def test_cannibals_pickups_and_greebles_are_judged_within_a_site(self):
+        # rule 4; live round 5: mutantAI lower on the tool side at two sites and higher at the rest read
+        # "equivalent" in the blocked mean. The same numbers under a pooled key stay pooled.
+        for k in ("heavy@control+5.census.by_type.mutantAI", "heavy@control+35.ai_summary.active.true",
+                  "heavy@control+5.enemies.cannibals", "light@c+3.enemies.cannibals", "heavy@control+5.cells.mutantAI.1,-3",
+                  "heavy@control+5.census.by_type.TheForest.Items.World.PickUp", "heavy@control+5.cells.TheForest.Items.World.PickUp.3,1",
+                  "heavy@control+5.greebles.slots", "heavy@control+5.greebles.kind.Debris_MetalInnerChunk_High",
+                  "heavy@control+5.census.by_type.mutantHitReceiver"):
+            self.assertTrue(C.within_site(k), k)
+        for k in ("heavy@control+5.census.gameobjects", "heavy@control+5.census.by_type.TreeHealth", "heavy@control+5.stats.Thirst",
+                  "heavy@control+5.cells.animalAI.3,1", "heavy@control+5.census.by_type.animalAI", "statics@control+5.x.mutantController.n"):
+            self.assertFalse(C.within_site(k), k)
+        rng = random.Random(7)
+        cann, pooled = "heavy@control+5.census.by_type.mutantAI", "heavy@control+5.census.gameobjects"
+        v, t = {}, {}
+        for site, shift in ((0, -3.0), (4, 3.0)):          # opposite signs: the mean over sites is 0
+            v[site] = [dict((k, 14 + rng.random()) for k in (cann, pooled)) for _ in range(10)]
+            t[site] = [dict((k, 14 + shift + rng.random()) for k in (cann, pooled)) for _ in range(10)]
+        rows, findings, _sites = C.compare_pooled(v, t)
+        diff = dict(findings["different"])
+        self.assertIn(cann, diff)
+        self.assertNotIn(pooled, diff)
+        self.assertEqual(diff[cann]["sites_different"], [0, 4])
+        self.assertTrue(diff[cann]["within_site"])
+        self.assertEqual(rows["13"]["different"], 1)
+
+    def test_a_within_site_field_takes_its_worst_site(self):
+        same = {s: [14.0, 15.0, 13.0, 14.0] for s in (1, 2)}
+        self.assertEqual(C.judge_within_sites(same, same)["verdict"], "equivalent")
+        j = C.judge_within_sites({1: [14.0, 15.0], 2: [14.0, 15.0]}, {1: [14.0, 15.0], 2: [20.0, 21.0]})
+        self.assertEqual(j["verdict"], "n too small")       # 2 v 2 cannot reach p 0.01: owed, not passed
+        j = C.judge_within_sites({1: [14.0, 15.0], 2: [14.0, 15.0]}, {1: [14.0], 2: [20.0]})
+        self.assertEqual((j["verdict"], j["site"]), ("out of range", 2))
+
     def test_a_shift_at_every_site_is_different_with_enough_sites(self):
         rng = random.Random(1)
-        v = {s: [{"heavy@control+5.enemies.cannibals": 14 + rng.random()} for _ in range(3)] for s in range(8)}
-        t = {s: [{"heavy@control+5.enemies.cannibals": 19 + rng.random()} for _ in range(3)] for s in range(8)}
-        j = C.judge_blocked({s: [f["heavy@control+5.enemies.cannibals"] for f in v[s]] for s in v},
-                            {s: [f["heavy@control+5.enemies.cannibals"] for f in t[s]] for s in t})
+        pooled, cann = "heavy@control+5.census.gameobjects", "heavy@control+5.enemies.cannibals"
+        v = {s: [dict((k, 14 + rng.random()) for k in (pooled, cann)) for _ in range(3)] for s in range(8)}
+        t = {s: [dict((k, 19 + rng.random()) for k in (pooled, cann)) for _ in range(3)] for s in range(8)}
+        j = C.judge_blocked({s: [f[pooled] for f in v[s]] for s in v}, {s: [f[pooled] for f in t[s]] for s in t})
         self.assertEqual(j["verdict"], "different")
         _rows, findings, _sites = C.compare_pooled(v, t)
-        self.assertEqual([k for k, _j in findings["different"]], ["heavy@control+5.enemies.cannibals"])
+        self.assertEqual([k for k, _j in findings["different"]], [pooled])
+        # rule 4: the cannibals are judged within a site, and 3 a side cannot reach p 0.01 there - owed, not pooled
+        self.assertEqual([k for k, _j in findings["n too small"]], [cann])
 
     def test_a_site_effect_alone_is_not_a_difference(self):
         # each site has its own level (10 x the site), the sides agree within a site
