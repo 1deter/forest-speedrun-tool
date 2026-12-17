@@ -22,17 +22,19 @@ namespace ForestOverlay.Game
     //
     // WHAT: once the title has sat IdleSeconds with no input and no load,
     // make that request here (the same freeze, at the title, before the
-    // click) and keep it; a prefix on Resources.LoadAsync(string, Type) hands
+    // click) and keep it; a prefix on Resources.LoadAsync(string) hands
     // the kept request - a real one Unity made, already done - to the next
     // call for that path, once. A request not taken is dropped when the
     // title goes; the next title makes a new one. Nothing in game. A load
     // that asked first (a click inside IdleSeconds) stops this title's
     // request, so a quick Continue never pays twice.
     //
-    // UNPROVED (the tester decides): which overload the loader calls (both
-    // public ones end in LoadAsync(string, Type)), that Harmony can prefix
-    // that one (Apply refuses an internal call), and that the loader only
-    // yields the request and reads its asset.
+    // UNPROVED (the tester decides): which overload the loader calls - the
+    // prefix covers LoadAsync(string) (and LoadAsync(string, Type) where it
+    // is not an internal call; Apply logs which), not LoadAsync<T>(string),
+    // and Mono may inline the small LoadAsync(string) into its caller - and
+    // that the loader only yields the request and reads its asset. With no
+    // 'handed over' line the switch only adds the freeze at the title.
     // ------------------------------------------------------------------
     public static class TitlePrefabs
     {
