@@ -225,7 +225,9 @@ namespace ForestOverlay.Modules
 
         /// The website knows this install (it has a token): Settings > Network
         /// can sign the runner's browser in.
-        public bool CanSignIn { get { return _token != null && !string.IsNullOrEmpty(_token.Value) && !_tokenBad; } }
+        /// The website knows this install (a token): it is made on the first upload.
+        public bool HasAccount { get { return _token != null && !string.IsNullOrEmpty(_token.Value); } }
+        public bool CanSignIn { get { return HasAccount && !_tokenBad; } }
         /// What the last sign-in did, for the Settings line; "" = nothing yet.
         public string SignInStatus { get { return _signInStatus; } }
         private string _signInStatus = "";

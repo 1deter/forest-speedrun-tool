@@ -57,6 +57,38 @@ namespace ForestOverlay.Data
         public static readonly int[] LeftPractice = { PracticeRuns, Timer, Overlay, Tabs, Other };
         public static readonly int[] RightPractice = { Paint, ZoneEditor, Replay, Fly };
 
+        // A group's rows in the mock's order (T-0712-settings keys, audit r3 I-0264): a runner's
+        // order of use; a key not named here follows them in the order it was made.
+        private static readonly string[] RowOrder =
+        {
+            "practice.goToSpot", "run.startNewGame", "run.abort", "run.manualSplit", "run.cycleComparison",
+            "run.resultsToggle", "run.resultsWebsite",
+            "run.showTimer", "timer.free.startStop", "timer.free.reset", "timer.free.split", "timer.free.undoSplit",
+            "panel.main", "ui.toggleAll", "ui.toggleInfo", "panel.search",
+        };
+
+        /// Where a key's row sits in its group: its place in the mock's order, else after them.
+        public static int RowRank(string id)
+        {
+            for (int i = 0; i < RowOrder.Length; i++) if (string.Equals(RowOrder[i], id, StringComparison.Ordinal)) return i;
+            return RowOrder.Length;
+        }
+
+        /// The rows' drawing order: by RowRank, ties in the order made (stable). `ids` in the order made.
+        public static int[] RowsInOrder(string[] ids)
+        {
+            int n = ids == null ? 0 : ids.Length;
+            int[] order = new int[n], rank = new int[n];
+            for (int i = 0; i < n; i++)
+            {
+                int r = RowRank(ids[i]), at = i;
+                while (at > 0 && rank[at - 1] > r) { order[at] = order[at - 1]; rank[at] = rank[at - 1]; at--; }
+                order[at] = i;
+                rank[at] = r;
+            }
+            return order;
+        }
+
         /// The group of a key by its hotkey id; None for the developer keys
         /// (the Developer tab's) and a key drawn beside its switch.
         public static int Of(string id, bool practice)

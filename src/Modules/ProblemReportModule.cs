@@ -1027,6 +1027,9 @@ namespace ForestOverlay.Modules
             _nextText = Time.unscaledTime + 0.5f;
             int pending = PendingCount;
             string s;
+            _heldNote = !SendOn && _held.Count > 0
+                ? ProblemRules.Plural(_held.Count, "report") + " held on this PC for " + ProblemRules.HeldDays + " days."
+                : "";
             if (!SendOn)
             {
                 s = "Problem reports are off.";
@@ -1041,6 +1044,11 @@ namespace ForestOverlay.Modules
             }
             if (_stateText.text != s) _stateText.text = s;
         }
+
+        /// Settings' one-line note under an unticked Problem reports with reports held (audit r3
+        /// I-0265: the tick already says off; the page fits without scrolling). "" otherwise.
+        public string HeldNote { get { return _heldNote; } }
+        private string _heldNote = "";
 
         /// The state line (RefreshText keeps it current), for Settings > General.
         public GUIContent StatusContent { get { return _stateText; } }
