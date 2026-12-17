@@ -521,7 +521,7 @@ namespace ForestOverlay.Modules
             ReplayShow r = Ctx.Replay;
             if (r == null || !r.On || r.ClearBottom <= 0f || Editing) return false;
             float f = ui.F > 0f ? ui.F : 1f;
-            x = Mathf.Round(KeyRowLayout.Left * KeyRowLayout.Scale(Screen.height)) / f;
+            x = Mathf.Round(KeyRowLayout.Left * KeyRowLayout.Scale(Screen.height, Screen.width)) / f;
             y = ui.VH - r.ClearBottom / f - h;
             return true;
         }

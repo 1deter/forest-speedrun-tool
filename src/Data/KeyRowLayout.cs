@@ -18,8 +18,20 @@ namespace ForestOverlay.Data
         /// between wrapped rows, the bottom edge's distance.
         public const float Left = 40f, ItemGap = 24f, InnerGap = 10f, RowH = 26f, RowGap = 8f, Bottom = 28f;
 
+        /// The least the gap between items squeezes to before the row wraps (T-0902): the zone
+        /// editor's row is 1880 px at 1080 p, wider than the mock's own margins.
+        public const float MinItemGap = 12f;
+
         /// The screen's scale from the 1080 p reference.
         public static float Scale(float screenH) { return Math.Max(0.5f, screenH / 1080f); }
+
+        /// The same, held to the 1920 p width of the mock's stage (T-0902): a 16:10 screen is
+        /// narrower than 16:9 at the same height, so the row would wrap; scaled by the width it
+        /// is the mock's picture, smaller. 16:9 and wider: the height's scale, unchanged.
+        public static float Scale(float screenH, float screenW)
+        {
+            return Math.Max(0.5f, Math.Min(screenH / 1080f, screenW / 1920f));
+        }
 
         /// One item's width: the cap, the word, the detail (0 when none), the inner gaps between.
         public static float ItemWidth(float cap, float word, float detail, float s)
@@ -36,6 +48,16 @@ namespace ForestOverlay.Data
         public static int Place(float[] widths, bool[] shown, int count, float left, float right, float s, float[] x, int[] row)
         {
             float gap = ItemGap * s;
+            // One row when the items fit with the gap squeezed (T-0902); wider than that, wrap.
+            float sum = 0f;
+            int shownCount = 0;
+            for (int i = 0; i < count; i++)
+                if (shown == null || shown[i]) { sum += widths[i]; shownCount++; }
+            if (shownCount > 1 && sum + (shownCount - 1) * gap > right - left)
+            {
+                float squeezed = (right - left - sum) / (shownCount - 1);
+                if (squeezed >= MinItemGap * s) gap = squeezed;
+            }
             float at = left;
             int r = 0;
             bool any = false, rowHas = false;
@@ -43,7 +65,7 @@ namespace ForestOverlay.Data
             {
                 if (shown != null && !shown[i]) { row[i] = -1; x[i] = 0f; continue; }
                 float w = widths[i];
-                if (rowHas && at + w > right) { r++; at = left; rowHas = false; }
+                if (rowHas && at + w > right + 0.01f) { r++; at = left; rowHas = false; }
                 x[i] = at;
                 row[i] = r;
                 at += w + gap;
