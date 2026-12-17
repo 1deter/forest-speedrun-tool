@@ -916,8 +916,10 @@ chasm cave"; Cave8 "explore sinkhole cave"; Cave9 "explore ledge cave"; Cave10
 "explore waterfall cave". The handles under `Root_Left` / `Root_Right` "11 Megan" and
 "11 Sacrifice" map to `_megan` / `_sacrifice`. `Data/BookWords.Todo` uses these
 (first letter capitalised, "Timmy" a name). The C# field names of Defenses, Redman,
-Climbing axe, Rebreather, Megan, Sacrifice are not read yet (`SurvivalBookReader.TaskWords`
-matches a part of the name).
+Climbing axe, Rebreather, Megan, Sacrifice are not read from the game yet: `BookWords.FieldWords`
+matches the whole name, taken from the tester's held-key list (FindTimmy, BuildAShelter, FindFood,
+Defenses, Redman, ExploreCaveN, FindClimbingAxe, FindRebreather, SinkHole, Passengers, Megan,
+Sacrifice; a name it does not know is shown as words, so a wrong guess shows, never hides).
 
 `Prefabs.Instance.TimmyDrawingsMats` holds 11 materials `TimmyPaper_00..10`; main
 texture of each: 0 planecrash, 1 cannibalhead, 2 hellcavedoor, 3 happytimmy, 4
