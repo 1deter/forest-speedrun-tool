@@ -144,7 +144,7 @@ namespace ForestOverlay.Modules
                 // Time.captureFramerate has no game writer (F2). Not while a
                 // run start runs: a new-game start may forward by it
                 // (NewGameStart.ForwardFrameRate, T-0790) and puts it back.
-                if (!_captureFlagged && !excused)
+                if (!_captureFlagged && !(Ctx.RunStart != null && Ctx.RunStart.Busy))
                 {
                     string cap = SpeedCheck.CaptureRateFlag(Time.captureFramerate);
                     if (cap != null) { _captureFlagged = true; Ctx.Run.Flag(cap); }

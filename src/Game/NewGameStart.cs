@@ -139,6 +139,7 @@ namespace ForestOverlay.Game
         private float _forwardCap;           // what the fast-forward holds it at (as Unity read it back)
         private int _forwardFrames;
         private int _keptCapture = -1;       // Time.captureFramerate before a frame-rate forward; < 0 = not changed
+        private int _appliedRate;            // the frame rate the forward set (the control line names it)
         private string _slotNote = "";
 
         // Read by the patches (static: Harmony calls static methods).
@@ -308,7 +309,8 @@ namespace ForestOverlay.Game
             if (ForwardFrameRate > 0)
             {
                 if (_keptCapture < 0) _keptCapture = Time.captureFramerate;
-                Time.captureFramerate = ForwardFrameRate;
+                _appliedRate = ForwardFrameRate;
+                Time.captureFramerate = _appliedRate;
             }
             else
             {
@@ -356,7 +358,7 @@ namespace ForestOverlay.Game
         private void Control(float now)
         {
             float clock = Time.timeSinceLevelLoad;
-            string rate = _keptCapture >= 0 ? ForwardFrameRate + " frames a game second" : "x" + FastForward.ToString("0.#");
+            string rate = _keptCapture >= 0 ? _appliedRate + " frames a game second" : "x" + FastForward.ToString("0.#");
             Time.timeScale = 1f;
             UncapFrames();
             string sounds = CutsceneAudio.End();
@@ -420,6 +422,7 @@ namespace ForestOverlay.Game
             _covering = false;
             _cutscene = null;
             UncapFrames();   // no path out leaves the fast-forward's frame cap
+            UncapturedFrames();   // nor its capture rate
             Mute(false);
         }
 
