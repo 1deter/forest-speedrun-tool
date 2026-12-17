@@ -252,10 +252,11 @@ def parse_sites(text):
     return tuple(sorted(out))
 
 
-def pick_aim(sites, earliest, horizon=40):
+def pick_aim(sites, earliest, horizon=120):
     """The second to aim the plane at: one in [earliest, earliest + horizon) that draws a wanted
     site, preferring a second whose neighbours draw wanted sites too (a plane half a second early
-    or late is then still wanted), then the earliest. None when no second in the window draws one."""
+    or late is then still wanted), then the earliest. None when no second in the window draws one
+    (one site: 40 s without it happens once in 30 starts - live 2026-12-17 - so the window is 120 s)."""
     wanted = set(sites)
     best = None
     for s in range(int(earliest), int(earliest) + horizon):
@@ -751,7 +752,7 @@ def aim_and_click(g, args, kind, info):
         lead = args.lead if args.lead is not None else lead_from_log(drive_log_lines(args.out), kind)
         target = pick_aim(args.sites, time.time() + lead + 0.6)
         if target is None:
-            raise DriveError("no second in the next 40 s draws a site of %s" % (args.sites,))
+            raise DriveError("no second in the next 120 s draws a site of %s" % (args.sites,))
         info.update({"aim_unix": target, "aim_site": site_for_second(target), "aim_lead": round(lead, 3)})
         while time.time() < target - lead:
             time.sleep(min(0.5, max(0.0, target - lead - time.time())))

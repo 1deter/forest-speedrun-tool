@@ -358,14 +358,18 @@ class NewGame(unittest.TestCase):
         s = D.pick_aim((4,), 1797026400)
         self.assertEqual(D.site_for_second(s), 4)
         self.assertGreaterEqual(s, 1797026400)
-        self.assertLess(s, 1797026440)
+        self.assertLess(s, 1797026520)
         self.assertIsNone(D.pick_aim((), 1797026400))
+        # live 2026-12-17: no second of 1797468530..569 draws site 4 - the window is longer than 40 s
+        gap = [x for x in range(1797460000, 1797470000) if all(D.site_for_second(x + i) != 4 for i in range(40))]
+        self.assertTrue(gap)
+        self.assertEqual(D.site_for_second(D.pick_aim((4,), gap[0])), 4)
 
     def test_pick_aim_prefers_wanted_neighbours(self):
         wanted = (0, 1, 2, 3)
         s = D.pick_aim(wanted, 1797026400)
         score = (D.site_for_second(s - 1) in wanted) + (D.site_for_second(s + 1) in wanted)
-        for x in range(1797026400, 1797026440):
+        for x in range(1797026400, 1797026520):
             if D.site_for_second(x) in wanted:
                 other = (D.site_for_second(x - 1) in wanted) + (D.site_for_second(x + 1) in wanted)
                 self.assertLessEqual(other, score)

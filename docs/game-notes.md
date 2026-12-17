@@ -2572,6 +2572,37 @@ named "Creative" and load back Peaceful), `AllowEnemiesCreative` on,
 multiplayer (`Button - New Game - Creative` exists under `Panel - MP
 NewGame Difficulty` too).
 
+**A vanilla New Game by real input, 68 games** (the parity sampler,
+2026-12-16 / 17, T-0533 round 5; `scripts/parity-drive.py` P12; PC with the
+RAM's EXPO profile off since its boot of 2026-12-16 02:52 UTC - the real
+times below are that setup's). The title's rows in a 1920x1080 frame:
+SINGLE PLAYER (300, 487), then NEW GAME (240, 487) above CONTINUE, then
+the difficulty list NORMAL / HARD / HARD SURVIVAL / PEACEFUL / CREATIVE at
+y 492 / 533 / 574 / 615 / 657 (x 93 up; each checked by its hover
+highlight). From the difficulty click `Clock.planecrash` turns true
+4.6-4.8 s later on a fresh launch and 4.4-4.5 s later in a later game of
+the process (the click's own 0.75 s of hover and press included), steady
+enough to choose the second: all 68 planes began on the aimed second and
+every one drew `site_for_second`'s site (40 fresh starts over the 12
+sites, 28 more on sites 0 and 4, Hard and Hard Survival, and second games
+after a reset or a death). With Space tapped every 50 ms from the click,
+control came 15.3-15.5 s after the plane at `Time.timeSinceLevelLoad`
+16.45-16.57 and TimeOfDay 303.369-303.396 (40 Normal starts; the same
+after a reset, a first death or a game over).
+
+**The first seconds of a new game are not at the site** (the sampler's
+1 s records before control, every vanilla sample). After
+`Scene.FinishGameLoad` the player is at (326.4, 44.8, 1230.5) - whatever
+the site - for about 3.6 s of real time, until the two additive scenes
+(MainSceneGreebles, MainSceneWorldStorySpots) are in, and only then in the
+wreck at the crash site. What is counted spawned afterwards differs with
+how long that phase lasted in real time and frames: at the same site a 1x
+vanilla start has more trees in their spawned form than a start that ran
+those seconds at `timeScale` 10 (TreeHealth 127 against 113 at site 4,
+46 against 40 at site 0, 10 of 10 samples each way; the counts do not
+change between 5 s and 35 s after control). Why - what spawns around the
+first place and stays - is T-0790, not proved here.
+
 ## The plane wreck across an in-place restore (bridge + IL, 2026-09-24)
 
 `PlaneCrashController.OnDeserialized` does `Invoke("setupCrashedPlane",
