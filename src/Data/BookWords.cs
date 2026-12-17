@@ -38,7 +38,7 @@ namespace ForestOverlay.Data
 
         /// A to-do task's words from a neutral key. The wording is the book's own text, read live (T-0921, game-notes
         /// *Survival book*), first letter capitalised ("Timmy" a name). "cave" + n is the nth cave's own line. A key it
-        /// does not know is read as words (Words). The Game side picks the key from the field.
+        /// does not know is read as words (Words). The Game side picks the key from the field (SurvivalBookReader.TaskWords).
         public static string Todo(string key, int n)
         {
             if (string.IsNullOrEmpty(key)) return "Unknown";
@@ -60,42 +60,6 @@ namespace ForestOverlay.Data
                     return "Explore a cave";
             }
             return Words(key);
-        }
-
-        /// A to-do field's name to its words. The name is matched whole (case and a leading "_" ignored, the
-        /// "TodoTask" suffix dropped, ordinal): the held-key list's field names as words (tester, PR 73 step 20:
-        /// FindTimmy, BuildAShelter, FindFood, Defenses, Redman, ExploreCave1..10, FindClimbingAxe, FindRebreather,
-        /// SinkHole, Passengers, Megan, Sacrifice) and the short names game-notes reads (_son, _camp, _food,
-        /// _cave1..10, SinkHoleTodoTask, PassengersTodoTask). Megan is the "11 Megan" handle's field (game-notes);
-        /// that read gives its text, "find a new sacrifice". Any other field is read as words from its own name.
-        public static string FieldWords(string field)
-        {
-            if (string.IsNullOrEmpty(field)) return Todo(null, 0);
-            string raw = field.TrimStart('_');
-            const string Suffix = "TodoTask";
-            if (raw.Length > Suffix.Length && raw.EndsWith(Suffix, System.StringComparison.Ordinal))
-                raw = raw.Substring(0, raw.Length - Suffix.Length);
-            string low = raw.ToLowerInvariant();
-            switch (low)
-            {
-                case "son": case "findtimmy": return Todo("timmy", 0);
-                case "camp": case "buildashelter": return Todo("camp", 0);
-                case "food": case "findfood": return Todo("food", 0);
-                case "defenses": return Todo("defenses", 0);
-                case "redman": return Todo("redman", 0);
-                case "findclimbingaxe": return Todo("climbingaxe", 0);
-                case "findrebreather": return Todo("rebreather", 0);
-                case "sinkhole": return Todo("sinkhole", 0);
-                case "passengers": return Todo("passengers", 0);
-                case "megan": return Todo("megan", 0);
-                case "sacrifice": return Todo("sacrifice", 0);
-            }
-            string num = null;
-            if (low.StartsWith("explorecave", System.StringComparison.Ordinal)) num = low.Substring(11);
-            else if (low.StartsWith("cave", System.StringComparison.Ordinal)) num = low.Substring(4);
-            int n;
-            if (num != null && num.Length > 0 && int.TryParse(num, out n) && n >= 1 && n <= 10) return Todo("cave", n);
-            return Words(raw);
         }
 
         private static readonly string[] CaveWords =

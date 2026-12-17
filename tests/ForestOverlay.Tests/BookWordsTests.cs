@@ -78,42 +78,12 @@ namespace ForestOverlay.Tests
             Assert.Equal(HundredLayout.TimmyDrawingsTotal, g.Items.Count);
         }
 
-        [Theory]
-        [InlineData("FindTimmyTodoTask", "Find Timmy")]
-        [InlineData("_son", "Find Timmy")]
-        [InlineData("BuildAShelterTodoTask", "Set up camp")]
-        [InlineData("_camp", "Set up camp")]
-        [InlineData("FindFood", "Find and cook food")]
-        [InlineData("Defenses", "Set up defenses")]
-        [InlineData("Redman", "Find the red man")]
-        [InlineData("ExploreCave3", "Explore wet cave")]
-        [InlineData("_cave10", "Explore waterfall cave")]
-        [InlineData("FindClimbingAxe", "Find way to climb rock walls")]
-        [InlineData("FindRebreather", "Find way to stay underwater longer")]
-        [InlineData("SinkHoleTodoTask", "Find a way into the sinkhole")]
-        [InlineData("PassengersTodoTask", "Find the missing plane passengers")]
-        [InlineData("Megan", "Find a new sacrifice")]
-        [InlineData("Sacrifice", "Find live sacrifice")]
-        public void ATaskFieldIsMatchedWhole(string field, string words)
-        {
-            Assert.Equal(words, BookWords.FieldWords(field));
-        }
-
         [Fact]
-        public void AFragmentIsNotATaskAndTheSuffixStripIsOrdinal()
+        public void AnUnmatchedTaskNameIsReadAsWords()
         {
-            // a name that only contains a fragment is read as words, not taken for a known task
-            Assert.Equal("Defense Cache", BookWords.FieldWords("DefenseCache"));
-            Assert.Equal("Rebreather Tank", BookWords.FieldWords("RebreatherTank"));
-            // the suffix is dropped by an ordinal compare (a Turkish culture's I does not break "TodoTask")
-            var old = System.Threading.Thread.CurrentThread.CurrentCulture;
-            try
-            {
-                System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("tr-TR");
-                Assert.Equal("Find Timmy", BookWords.FieldWords("FindTimmyTodoTask"));
-                Assert.Equal("Find a way into the sinkhole", BookWords.FieldWords("SinkHoleTodoTask"));
-            }
-            finally { System.Threading.Thread.CurrentThread.CurrentCulture = old; }
+            // the key table is tested above; the field -> key match is Game-side (SurvivalBookReader.TaskWords)
+            Assert.Equal("Defense Cache", BookWords.Words("DefenseCache"));
+            Assert.Equal("Find Climbing Axe", BookWords.Words("FindClimbingAxe"));
         }
     }
 }
