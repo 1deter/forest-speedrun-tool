@@ -154,6 +154,9 @@ namespace ForestOverlay.Game
     //    build only, off, until the parity sampler passes - Game/LoadWaitSpeed.
     // 29. The title's prefab request made while the title idles (T-0795): Dev
     //    build only, off, until the tester's A/B - Game/TitlePrefabs.
+    // 30. One Camera.main lookup a frame for the game's per-frame readers
+    //    (T-0798): Dev build only, off, until the parity sampler passes -
+    //    Game/MainCameraCache.
     // ------------------------------------------------------------------
     public sealed class PerfPatches
     {
@@ -364,6 +367,15 @@ namespace ForestOverlay.Game
                 "you load. Nothing changes in game.",
                 delegate { return TitlePrefabs.Apply(_harmony, _log); }, delegate { TitlePrefabs.Remove(_harmony); }, false);
             _fixes[_fixes.Count - 1].Note = "Dev build, under test (T-0795): ~1.8 s off a load from the title.";
+
+            // 30 (T-0798): Dev build only, off, until T-0533's parity sampler
+            // passes: mutantVis / creatureVis read the camera they are given.
+            Add(config, "MainCameraOncePerFrame", "Frame rate: look the main camera up once a frame",
+                "The game's cannibals, animals, grass and cursor each ask Unity for the main camera every frame, and every ask " +
+                "searches the scene (~0.25 ms a frame). Ask once a frame and give the rest of that frame the same camera while it " +
+                "is still the main one. Not for runs until the parity check passes.",
+                delegate { return MainCameraCache.Apply(_harmony, _log); }, delegate { MainCameraCache.Remove(_harmony); }, false);
+            _fixes[_fixes.Count - 1].Note = "Dev build, under test (T-0798): ~0.25 ms a frame; the parity check decides.";
 #endif
 
             for (int i = 0; i < _fixes.Count; i++)
@@ -433,6 +445,7 @@ namespace ForestOverlay.Game
             _cameras.Tick();
 #if DEV
             TitlePrefabs.Tick();
+            MainCameraCache.Tick();
 #endif
             if (!_unloadTrailing || _unloadRunning == null) return;
             bool done;

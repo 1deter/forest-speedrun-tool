@@ -2307,6 +2307,48 @@ starts. Faster still loses trees: x4 174, x5 172, x10 156-159. After a
 save load (cap 9) the start at x3 gave 176 / 176 against vanilla's 185 /
 180 (n 2; T-0832). Site 5's greeble slot sum stays 498 against vanilla's
 1198-1242 at x3 with either cap, 1198 with a capture rate (T-0831).
+**What it is: how far the opening's long frames move the game** (live,
+PR 60 tester round 4, 2026-12-17). The scene-load frames are long
+(0.7-1.0 s real); vanilla moves the game min(real, 0.3333) on each. A
+forward whose frame cap is 0.1667 / k (the old step) gives 113 trees at
+site 8 at x1.1, x2 and x3 (vanilla 178, 174-182), and so does x0.9 with
+no cap (each frame moves 0.9 of its length) and every
+`Time.captureFramerate` (1/N a frame); plain x1 matches. With the cap at
+the game's own `maximumDeltaTime` (0.3333 in a fresh process) over k, x3
+gives 176 / 176 and x1.1 179 / 179 (CullingGridRenderer 412-415 against
+416, greeble slots 512 = vanilla), site 5 79 / 80, site 4 127 in 10 of 10
+starts. Faster still loses trees: x4 174, x5 172, x10 156-159. After a
+save load (cap 9) the start at x3 gave 176 / 176 against vanilla's 185 /
+180 (n 2; T-0832). Site 5's greeble slot sum stays 498 against vanilla's
+1198-1242 at x3 with either cap, 1198 with a capture rate (T-0831).
+**What it is: how far the opening's long frames move the game** (live,
+PR 60 tester round 4, 2026-12-17). The scene-load frames are long
+(0.7-1.0 s real); vanilla moves the game min(real, 0.3333) on each. A
+forward whose frame cap is 0.1667 / k (the old step) gives 113 trees at
+site 8 at x1.1, x2 and x3 (vanilla 178, 174-182), and so does x0.9 with
+no cap (each frame moves 0.9 of its length) and every
+`Time.captureFramerate` (1/N a frame); plain x1 matches. With the cap at
+the game's own `maximumDeltaTime` (0.3333 in a fresh process) over k, x3
+gives 176 / 176 and x1.1 179 / 179 (CullingGridRenderer 412-415 against
+416, greeble slots 512 = vanilla), site 5 79 / 80, site 4 127 in 10 of 10
+starts. Faster still loses trees: x4 174, x5 172, x10 156-159. After a
+save load (cap 9) the start at x3 gave 176 / 176 against vanilla's 185 /
+180 (n 2; T-0832). Site 5's greeble slot sum stays 498 against vanilla's
+1198-1242 at x3 with either cap, 1198 with a capture rate (T-0831).
+**What it is: how far the opening's long frames move the game** (live,
+PR 60 tester round 4, 2026-12-17). The scene-load frames are long
+(0.7-1.0 s real); vanilla moves the game min(real, 0.3333) on each. A
+forward whose frame cap is 0.1667 / k (the old step) gives 113 trees at
+site 8 at x1.1, x2 and x3 (vanilla 178, 174-182), and so does x0.9 with
+no cap (each frame moves 0.9 of its length) and every
+`Time.captureFramerate` (1/N a frame); plain x1 matches. With the cap at
+the game's own `maximumDeltaTime` (0.3333 in a fresh process) over k, x3
+gives 176 / 176 and x1.1 179 / 179 (CullingGridRenderer 412-415 against
+416, greeble slots 512 = vanilla), site 5 79 / 80, site 4 127 in 10 of 10
+starts. Faster still loses trees: x4 174, x5 172, x10 156-159. After a
+save load (cap 9) the start at x3 gave 176 / 176 against vanilla's 185 /
+180 (n 2; T-0832). Site 5's greeble slot sum stays 498 against vanilla's
+1198-1242 at x3 with either cap, 1198 with a capture rate (T-0831).
 **The way in spawns what the camera passes** (live + IL, PR 60 tester,
 2026-12-17, T-0831). At site 5 FastForward 1 gives vanilla's 1198 slots
 and x3 498: at x3 21 zones (`Greeble_ferns` x11, `Greeble_BushesSmall`
@@ -7437,6 +7479,13 @@ measured (per-frame candidates by IL: `LODSwitcher.NearestCameraPositionForLOD`
 `AfsGrassDisplacementController.Update`, `creatureVis.Update`,
 `mutantVis.Update`, `DynamicShadowSettings.Update`, `CopyCam.Update`,
 `TheForest.UI.VirtualCursor.LateUpdate`, `Ceto.Projection3d.UpdateProjection`).
+Live instances (bridge, 2026-12-17, the same at the start area, the
+cannibal family spot and cave 6): `mutantVis` 9 active of 22,
+`AfsGrassDisplacementController` 1, `VirtualCursor` 1, `creatureVis` 0 of 6,
+`animalController` 99 of 162 (its `currentCamera` getter reads
+`Camera.main`), and none of `LODSwitcher`, `DynamicShadowSettings`, `CopyCam`,
+`GrassManager`: about 11 calls a frame, up to about 110. Dev switch
+`MainCameraOncePerFrame` (T-0798) counts them by reader.
 Other threads (surface): the render thread 33% of a core, one managed
 thread 21% (34% in the cave; which one is not known - the game starts
 managed threads in `WorkScheduler.OnEnable`, `AdvancedTerrainGrass.GrassManager.Init`,
