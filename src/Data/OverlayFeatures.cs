@@ -33,6 +33,19 @@
             if (a && !modifier && !typing) return FeatureBoxKey.Toggle;
             return FeatureBoxKey.None;
         }
+
+        /// The box's width in menu units (T-0812): the mock's 760 px at 1080 p
+        /// (1 unit = 1.35 px), never closer than 20 to either side.
+        public static float Width(float areaW)
+        {
+            float w = 563f;
+            return w < areaW - 40f ? w : areaW - 40f;
+        }
+
+        /// The page under the box is drawn, dimmed, on a repaint only (T-0812, mock
+        /// T-0712-first-open: the runner sees the tool behind it): no click, wheel or
+        /// key event ever reaches it, so the box stays modal.
+        public static bool DrawPageUnder(bool repaint) { return repaint; }
     }
 
     public sealed class FeatureSet

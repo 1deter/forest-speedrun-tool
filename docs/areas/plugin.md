@@ -255,14 +255,14 @@ rows with an x, a + row; the action list is typed to narrow, in place;
 T-0589's key-to-key remaps later), GENERAL (name typed in place; SENDS TO THE WEBSITE: one switch for
 runs and attempts, `SendSwitch` merges the two old keys once; Hold back runs under it; problem
 reports, with the held reports' SEND / DELETE row (T-0782); PBs to Discord; Delete the runs behind the typed phrase `delete runs`, DELETE
-/api/runner/data; UPDATES; 44 px rows), and the practice file's GAME / PAINT (T-0781, mock `docs/mocks/T-0712-practice-settings.html`) and PERFORMANCE / LOADS
-parts (kit rows too; a removal asks in one box, `SettingsModule.Ask`). Typing is in place (no text box, `Data/CaretEdit`: Esc puts the
+/api/runner/data; UPDATES; 44 px rows), and the practice file's GAME / PAINT (T-0781, mock `docs/mocks/T-0712-practice-settings.html`; no PERFORMANCE / LOADS page since T-0807)
+(kit rows too; a removal asks in one box, `SettingsModule.Ask`). Typing is in place (no text box, `Data/CaretEdit`: Esc puts the
 value back, Enter keeps it; the page's). No HUD page and no theme (decisions.md *No themes in 1.0*); a new
 install answers one first-start box (`MainWindowModule.DrawSendQuestion`). With the practice file, GENERAL opens on OVERLAY FEATURES and KEY HINTS: the
 feature ticks Timing, Views, 100%, Paint, Game, Online (Spots always on; T-0786, mock
 `docs/mocks/T-0712-first-open.html`), first offered once in the practice file's first-open
 box (all off, an older install too, author 2026-12-17; A = all / none,
-Enter continues; modal; `MainWindowModule.Features`). A feature off has
+Enter continues; modal, the page under it drawn dimmed on a repaint only, 563 units wide with a 1 px edge, `FeatureBox.Width` / `DrawPageUnder`, T-0812; `MainWindowModule.Features`). A feature off has
 no tab, page, keys or HUD piece (`OverlayModule.Feature` / `TabFeature` / `TabAlsoFeature`, `ModuleHost`,
 `HotkeyMap.Registering`; the Runs tab is Timing's and Views'; no Map tab in 1.0, `MapModule.HasTab` false; KEY HINTS list only modes of ticked features); its settings stay as left (`Core/OverlayFeatures`, `Data/OverlayFeatures`, tested).
 The HUD-wide options sit in Edit HUD; Sizes follow the screen and the trend

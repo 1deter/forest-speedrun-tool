@@ -63,6 +63,21 @@ namespace ForestOverlay.Modules
 
         private void DrawFeatureShade(Rect r) { MenuRows.Fill(r, FeatShade); }
 
+        /// The page under the box (T-0812): drawn on a repaint only and disabled, so it
+        /// is seen dimmed but takes nothing; then the shade over it.
+        private void DrawPageUnderBox(OverlayModule tab, Rect r)
+        {
+            if (FeatureBox.DrawPageUnder(Event.current != null && Event.current.type == EventType.Repaint))
+            {
+                bool was = GUI.enabled;
+                GUI.enabled = false;
+                try { tab.DrawTab(r); }
+                catch (System.Exception ex) { Ctx.Log.LogWarning("Settings: the page under the features box failed (" + ex.Message + ")."); }
+                finally { GUI.enabled = was; }
+            }
+            DrawFeatureShade(r);
+        }
+
         /// One left edge for every note: the widest name and a gap.
         private float FeatNoteX()
         {
@@ -100,11 +115,12 @@ namespace ForestOverlay.Modules
             FeatureKeys();
             if (!FeatureBoxOn) return;   // answered by the key above
             OverlayFeatures feats = Ctx.Features;
-            float bw = Mathf.Min(680f, area.width - 40f);
+            float bw = FeatureBox.Width(area.width);
             float row = MenuRows.RowH, pad = 24f;
             float bh = pad + 36f + row * (1 + FeatureSet.Count) + 14f + 40f + pad * 0.5f;
             Rect box = new Rect((area.width - bw) * 0.5f, Mathf.Max(8f, (area.height - bh) * 0.25f), bw, bh);
             MenuRows.Fill(box, MenuRows.BoxBg);
+            MenuRows.Frame(box, MenuRows.BoxEdge);   // the mock's 1 px grey edge (T-0812)
             float x = box.x + pad, right = box.xMax - pad, y = box.y + pad;
             MenuRows.Text(new Rect(x, y, right - x, 30f), FeatTitle, 18, TextAnchor.MiddleLeft, MenuRows.White, false);
             y += 36f;

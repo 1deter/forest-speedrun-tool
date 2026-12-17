@@ -313,13 +313,16 @@ namespace ForestOverlay.Modules
                 // A tab that insets its own content by the old window's padding is pulled onto the one left edge (T-0628).
                 float inset = tabs[_active].MenuInset;
                 Rect body = new Rect(L - inset, MenuFrame.ContentTop, cw + inset, MenuFrame.ContentHeight);
-                if (FeatureBoxOn) DrawFeatureShade(new Rect(0f, 0f, sw, MenuFrame.Height));
                 WinPx.BeginGroup(body);
                 StallWatch.Tab(tabs[_active].Index);
                 Dropdown.BeginFrame();
-                // The first-open box is modal (T-0786): the page is not drawn under it (no click, wheel or
-                // key reaches it), a shade covers the frame, the tabs are dead and BACK is hidden.
-                if (FeatureBoxOn) DrawFeatureBox(new Rect(0f, 0f, body.width, body.height));
+                // The first-open box is modal (T-0786): the page under it is drawn dimmed on a repaint
+                // only (T-0812: no click, wheel or key reaches it), the tabs are dead and BACK is hidden.
+                if (FeatureBoxOn)
+                {
+                    DrawPageUnderBox(tabs[_active], new Rect(0f, 0f, body.width, body.height));
+                    DrawFeatureBox(new Rect(0f, 0f, body.width, body.height));
+                }
                 else tabs[_active].DrawTab(new Rect(0f, 0f, body.width, body.height));
                 WinPx.EndGroup();
             }

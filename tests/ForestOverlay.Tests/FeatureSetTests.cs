@@ -154,5 +154,15 @@ namespace ForestOverlay.Tests
             Assert.False(s.Set(Feature.None, false));
         }
 
+
+        // T-0812 (mock T-0712-first-open): 760 px wide at 1080 p, the page under it drawn on a repaint only.
+        [Fact]
+        public void TheBoxIsTheMocksWidthAndThePageUnderItTakesNoInput()
+        {
+            Assert.Equal(563f, FeatureBox.Width(1600f));
+            Assert.Equal(460f, FeatureBox.Width(500f));
+            Assert.True(FeatureBox.DrawPageUnder(true));
+            Assert.False(FeatureBox.DrawPageUnder(false));
+        }
     }
 }
