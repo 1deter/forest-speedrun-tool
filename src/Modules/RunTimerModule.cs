@@ -35,6 +35,8 @@ namespace ForestOverlay.Modules
         public override ModuleKind Kind { get { return ModuleKind.Core; } }
         public override string Id { get { return "runtimer"; } }
         public override string DisplayName { get { return "Run timer"; } }
+        // Timing off (practice file only, T-0786): no timer / splits HUD and no timer keys; a timed spot is a plain one.
+        public override ForestOverlay.Data.Feature Feature { get { return ForestOverlay.Data.Feature.Timing; } }
 
         // The practice file's part, behind a try / catch (never null).
         private IRunTimerListener _l = new SafeRunTimerListener(null, null);
@@ -295,7 +297,7 @@ namespace ForestOverlay.Modules
             // Before Segment / the splits move on to the new entry.
             RecordUnfinished("placed at a spot");
 
-            if (s == null || !s.IsTimed)
+            if (s == null || !s.IsTimed || !Host.FeatureShown(ForestOverlay.Data.Feature.Timing))
             {
                 Run.Placed(false, ArmSource.None, _l.PracticeOn);
                 // A plain spot is a teleport, not a run.
@@ -304,7 +306,8 @@ namespace ForestOverlay.Modules
                 _l.Dropped(DropKind.PlainSpot);
                 Status = s == null
                     ? "no entry selected"
-                    : "'" + s.Name + "' is a spot, not a timed segment";
+                    : !s.IsTimed ? "'" + s.Name + "' is a spot, not a timed segment"
+                    : "Timing is off";
                 return false;
             }
 

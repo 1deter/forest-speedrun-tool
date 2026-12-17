@@ -386,8 +386,12 @@ namespace ForestOverlay.Modules
 
             WinPx.BeginGroup(body);
             StallWatch.Tab(tabs[_active].Index);
-            tabs[_active].DrawTab(new Rect(0f, 0f, body.width, body.height));
-            DrawFeatureBox(new Rect(0f, 0f, body.width, body.height));   // the first-open box over the page (T-0786)
+            if (FeatureBoxOn)   // modal: the page is not drawn under it, a shade covers the body (T-0786)
+            {
+                DrawFeatureShade(new Rect(0f, 0f, body.width, body.height));
+                DrawFeatureBox(new Rect(0f, 0f, body.width, body.height));
+            }
+            else tabs[_active].DrawTab(new Rect(0f, 0f, body.width, body.height));
             WinPx.EndGroup();
 
             // Before DragWindow, so the click is the button's.

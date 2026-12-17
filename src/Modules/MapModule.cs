@@ -46,6 +46,8 @@ namespace ForestOverlay.Modules
         public override string Id { get { return "map"; } }
         public override string DisplayName { get { return "Map"; } }
         public override bool HasTab { get { return true; } }
+        // The mock's tab row has no Map and decisions.md drops it for 1.0: with the practice file it follows Views (T-0786).
+        public override ForestOverlay.Data.Feature Feature { get { return ForestOverlay.Data.Feature.Views; } }
         public override string TabTitle { get { return "Map"; } }
         public override int TabOrder { get { return 15; } }
         // A view: its Go is Practice's (which marks practice itself).

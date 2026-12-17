@@ -654,12 +654,14 @@ namespace ForestOverlay.Modules
                     Ctx.Log.LogInfo("Settings: overlay feature " + FeatureSet.Name(f) + " " + (feats.On(f) ? "on" : "off") + ".");
                 }
                 KeyHints hints = Ctx.KeyHints;
-                if (hints != null)
+                // Only the modes of a feature that is on: the zone editor is Timing's, replay and freecam Views' (T-0786).
+                bool zoneH = feats.On(Feature.Timing), viewH = feats.On(Feature.Views);
+                if (hints != null && (zoneH || viewH))
                 {
                     y = DrawHeading(0f, y, cw, KeyHintsHead, false);
-                    HintRow(ref y, cw, HintZoneText, hints.ZoneEditor, "zone editor");
-                    HintRow(ref y, cw, HintReplayText, hints.Replay, "replay");
-                    HintRow(ref y, cw, HintFreecamText, hints.Freecam, "freecam");
+                    if (zoneH) HintRow(ref y, cw, HintZoneText, hints.ZoneEditor, "zone editor");
+                    if (viewH) HintRow(ref y, cw, HintReplayText, hints.Replay, "replay");
+                    if (viewH) HintRow(ref y, cw, HintFreecamText, hints.Freecam, "freecam");
                 }
             }
 

@@ -45,6 +45,10 @@ namespace ForestOverlay.Core
         /// its replays are Views). Defaults to Feature.
         public virtual ForestOverlay.Data.Feature TabFeature { get { return Feature; } }
 
+        /// A second feature that also keeps the tab (None: no other). The Runs tab is Timing's and Views'
+        /// (its replays), so it goes only when both are off.
+        public virtual ForestOverlay.Data.Feature TabAlsoFeature { get { return ForestOverlay.Data.Feature.None; } }
+
         public virtual string TabTitle { get { return DisplayName; } }
 
         /// Lower sorts first in the tab strip.

@@ -34,6 +34,10 @@ namespace ForestOverlay.Modules
         public override bool HasTab { get { return true; } }
         // The tab is Timing's; the replays and recordings it also holds are Views' (T-0786).
         public override ForestOverlay.Data.Feature TabFeature { get { return ForestOverlay.Data.Feature.Timing; } }
+        public override ForestOverlay.Data.Feature TabAlsoFeature { get { return ForestOverlay.Data.Feature.Views; } }
+
+        private bool TimingOn { get { return Host.FeatureShown(ForestOverlay.Data.Feature.Timing); } }
+        private bool ViewsOn { get { return Host.FeatureShown(ForestOverlay.Data.Feature.Views); } }
         public override string TabTitle { get { return "Runs"; } }
         public override int TabOrder { get { return 30; } }
 
@@ -176,12 +180,16 @@ namespace ForestOverlay.Modules
         public override void RegisterHotkeys(HotkeyMap map)
         {
             // Held past the threshold counted from the checkpoint's time (T-0516, author 2026-12-12).
+            // Timing's keys, then Views' (replays, recordings): each is gone with its feature off (T-0786).
+            map.Registering = ForestOverlay.Data.Feature.Timing;
             map.AddHeld("run.restartCheckpoint", KeyCode.None, "Restart from checkpoint (the last one used, else the latest)", RestartFromCheckpointKey, CheckpointKeyAttemptMs, false);
             map.Add("tab.runs", KeyCode.None, "Open Runs tab", OpenMyTab);
+            map.Registering = ForestOverlay.Data.Feature.Views;
             map.Add("run.replayCamera", KeyCode.None, "Replay camera on / off (watch the comparison run)", ToggleReplayCamera);
             map.Add("rec.toggle", KeyCode.None, "Recordings: record / done (no spot needed)", ToggleRecording);
             _replayKeys.Register(map);   // REPLAY and FLY on Settings > KEYS (T-0776)
             _replayFly.Register(map);
+            map.Registering = ForestOverlay.Data.Feature.None;
         }
 
         public override void Shutdown()
@@ -374,8 +382,9 @@ namespace ForestOverlay.Modules
             if (running && _doneLine.Count > 0) _doneLine.Clear();   // before the Show return: a run started with lines hidden
             // A recording being watched (T-0344) is drawn wherever it was made,
             // practice mode or not: its line is the one the camera follows.
-            _lines.Show = _watchTake || ((_showLines || ghostOn) && Enabled &&
-                          (_practice == null || ReferenceEquals(_practice.SelectedSegment, _timer.Segment)));
+            // Views off (T-0786): no run lines, ghost or watched take in the world.
+            _lines.Show = ViewsOn && (_watchTake || ((_showLines || ghostOn) && Enabled &&
+                          (_practice == null || ReferenceEquals(_practice.SelectedSegment, _timer.Segment))));
             if (!_lines.Show) return;
 
             Attempt lineRef = Watched;
@@ -469,6 +478,7 @@ namespace ForestOverlay.Modules
         // ------------------------------------------------------------------
         public override void ContributeHud(HudBuilder hud)
         {
+            if (!ViewsOn) return;
             if (_camOn && _camHud.Length > 0) hud.Pair("Replay", _camHud);
             if (_take.State == RunRecorder.RunState.Running) hud.Pair("Recording", TakeClock());
         }
@@ -487,7 +497,14 @@ namespace ForestOverlay.Modules
             }
 
             float w = _tabW;
+            // Timing off: only the replay section is left (Views); Views off: all but it (T-0786).
+            bool timing = TimingOn, views = ViewsOn;
+            if (timing) DrawRunsTop(w);
+            DrawRunsPage(w, timing, views);
+        }
 
+        private void DrawRunsTop(float w)
+        {
             // --- the essentials, always in view ----------------------------------
             WinPx.Label(new Rect(0, 2, w, 22), _segmentText);
 
@@ -519,24 +536,27 @@ namespace ForestOverlay.Modules
                                      kind == Reference.LiveSplit ? "LiveSplit" : kind == Reference.Board ? "The board" : kind == Reference.Runner ? _runnerPickName ?? "" : "");
             if (!_cmpDd.IsOpen) UiKit.Hint(new Rect(0, 62, Mathf.Min(w, 420f), 20), TipCompare);
             if (picked >= 0) PickCompare(picked);
+        }
 
+        private void DrawRunsPage(float w, bool timing, bool views)
+        {
             // Flowing, each line as tall as its text (UiText) - these
             // messages vary in length and clipped at fixed heights. The rest
             // of the tab scrolls, in sections: what a runner needs is open,
             // the advanced ones are closed behind a header (docs/ui-redesign.md).
-            float top = 90f + _cmpDd.ListHeight;   // the open Compare to list moves the page down
+            float top = timing ? 90f + _cmpDd.ListHeight : 0f;   // the open Compare to list moves the page down
             float viewH = _tabH - top - 4f;
             _tabViewH = viewH;   // the value chooser draws only its rows in view
             float cw = _pageFrame.Begin(PageBarId, new Rect(0, top, w, viewH), MenuRows.Black);
             Dropdown.BeginFrame();   // the open list takes the clicks and wheel (T-0512, T-0583)
 
-            float y = _runsTab != null ? _runsTab.DrawModeSection(cw) : 0f;
+            float y = timing && _runsTab != null ? _runsTab.DrawModeSection(cw) : 0f;
             // No repeated lines (T-0583): the timer's state while a timed
             // segment is current, and the last action's result (a click's
             // answer: Clear times, a finish) - never the idle "go to a timed
             // segment" line. The game events line is a developer fact: Dev builds only.
-            if (_timer.Segment != null) y += UiText.Draw(0, y, cw, _diagnoseText);
-            if (_showStatus) y += UiText.Draw(0, y, cw, _statusText);
+            if (timing && _timer.Segment != null) y += UiText.Draw(0, y, cw, _diagnoseText);
+            if (timing && _showStatus) y += UiText.Draw(0, y, cw, _statusText);
 #if DEV
             y += UiText.Draw(0, y, cw, _eventText);
 #endif
@@ -545,7 +565,7 @@ namespace ForestOverlay.Modules
             // and results panels are overlays, set up in Edit HUD mode.
 
             // Attempts: open, and takes the room the closed sections leave.
-            if (UiKit.Section(0f, ref y, cw, "runs.attempts", TextAttempts, null, null, true))
+            if (timing && UiKit.Section(0f, ref y, cw, "runs.attempts", TextAttempts, null, null, true))
             {
                 y += UiText.Draw(0, y, cw, _whenSetText);
                 // As tall as its rows (no dead space, the page wheel works over it); long lists scroll inside.
@@ -554,18 +574,18 @@ namespace ForestOverlay.Modules
                 y += room + 4f;
             }
 
-            if (_timer.Segment != null && _cpCapture != null &&
+            if (timing && _timer.Segment != null && _cpCapture != null &&
                 UiKit.Section(0f, ref y, cw, "runs.checkpoints", TextCheckpoints, _cpCapture.Value ? SummaryOn : SummaryOff, TipCheckpoints, false))
                 y = DrawCheckpointSection(y, cw);
 
-            if (_timer.Segment != null &&
+            if (timing && _timer.Segment != null &&
                 UiKit.Section(0f, ref y, cw, "runs.sources", TextSources, null, TipSources, false))
             {
                 y = DrawRunnersSection(y, cw);
                 y = DrawLiveSplitSection(y, cw);
             }
 
-            if (UiKit.Section(0f, ref y, cw, "runs.options", TextOptions, null, TipOptions, false))
+            if (timing && UiKit.Section(0f, ref y, cw, "runs.options", TextOptions, null, TipOptions, false))
             {
                 bool auto = UiKit.Toggle(new Rect(0, y, cw, 22), _autoRestart.Value, " Auto-restart when a run finishes");
                 if (auto != _autoRestart.Value) _autoRestart.Value = auto;
@@ -575,6 +595,8 @@ namespace ForestOverlay.Modules
                 y += 30f;
                 // RUN LINES: a heading band with its master tick (the kit, T-0773; mock T-0712-views
                 // LINES); off, the rows it governs grey in place - nothing moves.
+                if (views)   // the run lines are Views' (T-0786)
+                {
                 float bandY = y;
                 if (MenuRows.BandTick(0f, ref y, cw, RunLinesHead, _showLines, 0f))
                     ToggleRunLines();
@@ -584,6 +606,7 @@ namespace ForestOverlay.Modules
                 GUI.enabled = linesWas && _showLines;
                 y = DrawLineOptions(20f, y, cw);
                 GUI.enabled = linesWas;
+                }
             }
 
             // Keep or cut (author, 2026-12-16, T-0782): the speed graph is later, free recordings and
@@ -597,7 +620,7 @@ namespace ForestOverlay.Modules
                 y = DrawRecorderSection(y, cw);
 #endif
 
-            if (UiKit.Section(0f, ref y, cw, "runs.replay", TextReplay, null, TipReplay, false))
+            if (views && UiKit.Section(0f, ref y, cw, "runs.replay", TextReplay, null, TipReplay, false))
             {
                 y = DrawGhostOptions(y, cw);
                 y = DrawReplayOptions(y, cw);
@@ -611,7 +634,7 @@ namespace ForestOverlay.Modules
 
             // the open list (category, runner, LiveSplit) over everything, last (T-0512)
             float vt = _pageFrame.ViewTop, vb = _pageFrame.ViewTop + viewH;
-            if (_runsTab != null) _runsTab.DrawModeMenus(vt, vb);
+            if (timing && _runsTab != null) _runsTab.DrawModeMenus(vt, vb);
             _pageFrame.End(y + 4f);
         }
 

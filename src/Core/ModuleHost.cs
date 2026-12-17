@@ -206,7 +206,7 @@ namespace ForestOverlay.Core
 
             _tabs = new List<OverlayModule>();
             for (int i = 0; i < _modules.Count; i++)
-                if (_modules[i].HasTab && IsLive(_modules[i]) && FeatureShown(_modules[i].TabFeature)) _tabs.Add(_modules[i]);
+                if (_modules[i].HasTab && IsLive(_modules[i]) && OverlayFeatures.ShowsEither(_ctx.Features, _modules[i].TabFeature, _modules[i].TabAlsoFeature)) _tabs.Add(_modules[i]);
 
             _tabs.Sort(CompareTabs);
             _tabsBuiltFailed = _failed.Count;

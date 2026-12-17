@@ -261,9 +261,10 @@ value back, Enter keeps it; the page's). No HUD page and no theme (decisions.md 
 install answers one first-start box (`MainWindowModule.DrawSendQuestion`). With the practice file, GENERAL opens on OVERLAY FEATURES and KEY HINTS: the
 feature ticks Timing, Views, 100%, Paint, Game, Online (Spots always on; T-0786, mock
 `docs/mocks/T-0712-first-open.html`), first offered once in the practice file's first-open
-box (all off, A = all / none, Enter continues; `MainWindowModule.Features`). A feature off has
-no tab, page, keys or HUD piece (`OverlayModule.Feature` / `TabFeature`, `ModuleHost`,
-`HotkeyMap`); its settings stay as left (`Core/OverlayFeatures`, `Data/OverlayFeatures`, tested).
+box (all off, or all on for an install that ran the practice file before; A = all / none,
+Enter continues; modal; `MainWindowModule.Features`). A feature off has
+no tab, page, keys or HUD piece (`OverlayModule.Feature` / `TabFeature` / `TabAlsoFeature`, `ModuleHost`,
+`HotkeyMap.Registering`; the Runs tab is Timing's and Views'; Map follows Views; KEY HINTS list only modes of ticked features); its settings stay as left (`Core/OverlayFeatures`, `Data/OverlayFeatures`, tested).
 The HUD-wide options sit in Edit HUD; Sizes follow the screen and the trend
 colours are config-only until T-0743 places them
 (T-0018: no info box - a column of values, placed values, orange flags); Runs keeps the run lines' options under *Run lines* (shown

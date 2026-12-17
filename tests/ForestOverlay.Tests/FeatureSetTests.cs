@@ -87,5 +87,60 @@ namespace ForestOverlay.Tests
             s.Set(Feature.Game, true);
             Assert.True(s.On(Feature.Game));
         }
+
+        // The run file: the practice file is not loaded, so nothing is hidden and no key is read (rule 12).
+        [Fact]
+        public void TheRunFileHidesNothingWhateverTheTicks()
+        {
+            var s = new FeatureSet();
+            for (int i = 0; i < FeatureSet.Count; i++) Assert.True(s.Shows(FeatureSet.At(i), false));
+            Assert.True(s.ShowsEither(Feature.Timing, Feature.Views, false));
+        }
+
+        [Fact]
+        public void TheBoxReadsNoKeyInTheRunFileOrOnceAnswered()
+        {
+            Assert.Equal(FeatureBoxKey.None, FeatureBox.Decide(false, true, false, false, false));
+            Assert.Equal(FeatureBoxKey.None, FeatureBox.Decide(false, false, true, false, false));
+        }
+
+        [Fact]
+        public void EnterAnswersAndATogglesWhileTheBoxIsOn()
+        {
+            Assert.Equal(FeatureBoxKey.Answer, FeatureBox.Decide(true, true, false, false, false));
+            Assert.Equal(FeatureBoxKey.Toggle, FeatureBox.Decide(true, false, true, false, false));
+            Assert.Equal(FeatureBoxKey.None, FeatureBox.Decide(true, false, false, false, false));
+        }
+
+        [Fact]
+        public void ATypedInATextFieldOrWithAModifierIsNotTheBoxs()
+        {
+            Assert.Equal(FeatureBoxKey.None, FeatureBox.Decide(true, false, true, false, true));
+            Assert.Equal(FeatureBoxKey.None, FeatureBox.Decide(true, false, true, true, false));
+        }
+
+        // Timing off hides what is Timing's only; the Runs tab stays while Views keeps its replays.
+        [Fact]
+        public void TheRunsTabGoesOnlyWhenTimingAndViewsAreBothOff()
+        {
+            var s = new FeatureSet();
+            Assert.False(s.ShowsEither(Feature.Timing, Feature.Views, true));
+            s.Set(Feature.Views, true);
+            Assert.True(s.ShowsEither(Feature.Timing, Feature.Views, true));
+            s.Set(Feature.Views, false);
+            s.Set(Feature.Timing, true);
+            Assert.True(s.ShowsEither(Feature.Timing, Feature.Views, true));
+            Assert.True(s.ShowsEither(Feature.Timing, Feature.None, true));
+        }
+
+        [Fact]
+        public void ATickedOffFeatureKeepsItsOtherTicks()
+        {
+            var s = new FeatureSet();
+            bool all; s.Toggle(out all);
+            s.Set(Feature.Paint, false);
+            Assert.True(s.On(Feature.Game));
+            Assert.False(s.AllOn);
+        }
     }
 }

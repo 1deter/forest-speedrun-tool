@@ -41,13 +41,38 @@ namespace ForestOverlay.Modules
             get { return Ctx != null && Ctx.Features != null && PracticePack.Loaded && !Ctx.Features.Asked && !Asking; }
         }
 
-        /// ENTER continues, A takes everything / nothing - wherever the key event arrives.
+        /// ENTER continues, A takes everything / nothing - wherever the key event arrives, and only
+        /// while the box is on (the practice file loaded, not answered): the run file's keys are
+        /// never read (FeatureBox.Decide, tested).
         private void FeatureKeys()
         {
             Event e = Event.current;
             if (e == null || e.type != EventType.KeyDown) return;
-            if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { e.Use(); AnswerFeatures("Enter"); }
-            else if (e.keyCode == KeyCode.A && !e.control && !e.alt && !e.shift) { e.Use(); FeaturesAll(); }
+            FeatureBoxKey k = FeatureBox.Decide(FeatureBoxOn, e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter,
+                                                e.keyCode == KeyCode.A, e.control || e.alt || e.shift, GUIUtility.keyboardControl != 0);
+            if (k == FeatureBoxKey.Answer) { e.Use(); AnswerFeatures("Enter"); }
+            else if (k == FeatureBoxKey.Toggle) { e.Use(); FeaturesAll(); }
+        }
+
+        // The shade over the page behind the box (the mock's .shade, 72%); the page is not drawn
+        // while the box is up, so no click, wheel or key reaches it (T-0786, I-0223).
+        private static readonly Color FeatShade = new Color(0f, 0f, 0f, 0.72f);
+        private static readonly Color FeatNote = new Color(0.659f, 0.659f, 0.659f, 1f);   // #a8a8a8, as the mock's tag
+        private const int FeatNoteSize = 12;
+        private float _featNameW = -1f;
+
+        private void DrawFeatureShade(Rect r) { MenuRows.Fill(r, FeatShade); }
+
+        /// One left edge for every note: the widest name and a gap.
+        private float FeatNoteX()
+        {
+            if (_featNameW < 0f)
+            {
+                float w = MenuRows.Width(FeatSpots, MenuRows.LabelSize, false);
+                for (int i = 0; i < FeatNames.Length; i++) w = Mathf.Max(w, MenuRows.Width(FeatNames[i], MenuRows.LabelSize, false));
+                _featNameW = w + 14f;
+            }
+            return _featNameW;
         }
 
         private void FeaturesAll()
@@ -71,10 +96,11 @@ namespace ForestOverlay.Modules
         /// The box, centred over `area` (the tab's body, local coordinates).
         private void DrawFeatureBox(Rect area)
         {
+            if (!FeatureBoxOn) return;
             FeatureKeys();
             if (!FeatureBoxOn) return;   // answered by the key above
             OverlayFeatures feats = Ctx.Features;
-            float bw = Mathf.Min(620f, area.width - 40f);
+            float bw = Mathf.Min(680f, area.width - 40f);
             float row = MenuRows.RowH, pad = 24f;
             float bh = pad + 36f + row * (1 + FeatureSet.Count) + 14f + 40f + pad * 0.5f;
             Rect box = new Rect((area.width - bw) * 0.5f, Mathf.Max(8f, (area.height - bh) * 0.25f), bw, bh);
@@ -86,7 +112,8 @@ namespace ForestOverlay.Modules
             // Spots: always there
             float sw = MenuRows.Width(FeatSpots, MenuRows.LabelSize, false);
             MenuRows.Text(new Rect(x, y, sw + 2f, row), FeatSpots, MenuRows.LabelSize, TextAnchor.MiddleLeft, MenuRows.White, false);
-            MenuRows.Text(new Rect(x + sw + 14f, y + 1f, right - x - sw - 100f, row), FeatSpotsNote, 10, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+            float nx = x + FeatNoteX();
+            MenuRows.Text(new Rect(nx, y + 1f, right - nx - 100f, row), FeatSpotsNote, FeatNoteSize, TextAnchor.MiddleLeft, FeatNote, false);
             MenuRows.Text(new Rect(right - 80f - MenuRows.Inset, y, 80f, row), FeatAlways, 10, TextAnchor.MiddleRight, MenuRows.Grey, false);
             y += row;
 
@@ -100,7 +127,7 @@ namespace ForestOverlay.Modules
                 Color tint = hot ? MenuRows.Hover : MenuRows.White;
                 float lw = MenuRows.Width(FeatNames[i], MenuRows.LabelSize, false);
                 MenuRows.Text(new Rect(x, y, lw + 2f, row), FeatNames[i], MenuRows.LabelSize, TextAnchor.MiddleLeft, tint, false);
-                MenuRows.Text(new Rect(x + lw + 14f, y + 1f, right - x - lw - 40f, row), FeatNotes[i], 10, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+                MenuRows.Text(new Rect(nx, y + 1f, right - nx - 40f, row), FeatNotes[i], FeatNoteSize, TextAnchor.MiddleLeft, FeatNote, false);
                 MenuRows.Tick(right - MenuRows.Inset, y + row * 0.5f, on, hot);
                 if (MenuRows.Click(r))
                 {

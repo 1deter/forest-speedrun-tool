@@ -19,6 +19,22 @@
         Online = 6
     }
 
+    /// What a key event means to the first-open box (T-0786): pure, so the run file's path is tested.
+    public enum FeatureBoxKey { None, Answer, Toggle }
+
+    public static class FeatureBox
+    {
+        /// ENTER answers, A takes everything / nothing - only while the box is on (the practice file
+        /// loaded, not answered) and no text field has the keys; never in the run file.
+        public static FeatureBoxKey Decide(bool boxOn, bool enter, bool a, bool modifier, bool typing)
+        {
+            if (!boxOn) return FeatureBoxKey.None;
+            if (enter) return FeatureBoxKey.Answer;
+            if (a && !modifier && !typing) return FeatureBoxKey.Toggle;
+            return FeatureBoxKey.None;
+        }
+    }
+
     public sealed class FeatureSet
     {
         public const int Count = 6;   // the ticks
@@ -106,7 +122,13 @@
         /// Whether `f` shows when the practice file is `loaded` (the run file has no ticks: all shown).
         public bool Shows(Feature f, bool loaded)
         {
-            return !loaded || On(f);
+            return f == Feature.None || !loaded || On(f);
+        }
+
+        /// A tab shown for either of two features (the Runs tab: Timing's, and Views' for the replays).
+        public bool ShowsEither(Feature a, Feature b, bool loaded)
+        {
+            return Shows(a, loaded) || (b != Feature.None && Shows(b, loaded));
         }
     }
 }
