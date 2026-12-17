@@ -127,6 +127,7 @@ namespace ForestOverlay.Game
 
         public static void Remove(Harmony harmony)
         {
+            if (_on && !_defer.Flushed && (_defer.PendingGc || _defer.PendingSweep)) Flush("as the switch went off");   // nothing held is dropped
             _on = false;
             if (_moveNext != null) harmony.Unpatch(_moveNext, typeof(LoadCleanups).GetMethod("FlushPostfix", BindingFlags.Static | BindingFlags.NonPublic));
             for (int i = 0; i < _patched.Count; i++) harmony.Unpatch(_patched[i], _tr);   // this transpiler only
