@@ -347,12 +347,9 @@ namespace ForestOverlay.Modules
             }
             if (picked != _camView) SetView(picked);
 
-#if DEV
-            // The Dev build keeps the values and keys lines (T-0344) over the key row.
-            float vy = Screen.height - keyBottom - (hints ? _replayRow.Height : 0f) - rowH - Mathf.Round(6f * s);
-            if (_barKeys.text.Length > 0) { ModeHud.Outlined(new Rect(left, vy, right - left, rowH), _barKeys, ModeHud.Detail); vy -= rowH; }
-            if (_barStats.text.Length > 0) ModeHud.Outlined(new Rect(left, vy, right - left, rowH), _barStats, ModeHud.Detail);
-#endif
+            // The values and keys lines (T-0344; _barStats / _barKeys, still built each frame) are
+            // not drawn: the mock's replay has no status block, in-world modes carry no lines
+            // bottom-left (T-0819, mock rp, ui-pass *The closing review*).
         }
 
         private static readonly ReplayView[] ViewOrder = { ReplayView.Chase, ReplayView.FirstPerson, ReplayView.Trajectory, ReplayView.Free };
