@@ -183,14 +183,15 @@ namespace ForestOverlay.Core
                 if (st < 0) continue;
                 int tag = S.BandTag(st);
                 if (tag < 0 || tag >= _bands || _bandContent[tag] == null) continue;
-                float by = S.StuckY(st), bx = S.BandX(st), bw = S.BandW(st), g = _bandGap[tag];
+                float by = S.StuckY(st), bx = S.BandX(st), bw = S.BandW(st), g = S.StuckGap(st);
                 // the ground above it opaque, so the row under it never shows through (a frame's bg
                 // can be see-through); the band itself is the kit's (T-0773)
                 if (g > 0f) MenuRows.Fill(new Rect(bx, by, bw, g), new Color(_bg.r, _bg.g, _bg.b, 1f));
-                MenuRows.PaintBand(new Rect(bx, by + g, bw, S.BandH(st) - g), _bandContent[tag], _bandTick[tag], false);
+                float pure = S.BandH(st) - _bandGap[tag];
+                MenuRows.PaintBand(new Rect(bx, by + g, bw, pure), _bandContent[tag], _bandTick[tag], false);
                 // the ground under it down to the next row, so the row it stands over is not shown cut (T-0887)
-                float below = S.Cover(st) - S.BandH(st);
-                if (below > 0f) MenuRows.Fill(new Rect(bx, by + S.BandH(st), bw, below), new Color(_bg.r, _bg.g, _bg.b, 1f));
+                float below = S.Cover(st) - g - pure;
+                if (below > 0f) MenuRows.Fill(new Rect(bx, by + g + pure, bw, below), new Color(_bg.r, _bg.g, _bg.b, 1f));
             }
         }
 
@@ -274,7 +275,7 @@ namespace ForestOverlay.Core
             f._bandTick[tag] = tick;
             f._bands++;
             f.S.Span(top, top + row.height);
-            f._open = f.S.MarkBand(row.x, Mathf.Min(row.width, f._bandW - row.x), top, row.height, tag);
+            f._open = f.S.MarkBand(row.x, Mathf.Min(row.width, f._bandW - row.x), top, row.height, tag, gap);
         }
     }
 }

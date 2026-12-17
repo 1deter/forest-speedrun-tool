@@ -412,5 +412,27 @@ namespace ForestOverlay.Tests
                 if (st >= 0) Assert.True(s.TopOf(s.MaxFirst) >= 0f && s.Cover(st) >= s.BandH(st));
             }
         }
+
+        [Fact]
+        public void AStuckBandsGapGivesWayToARowThatStartsInsideIt()
+        {
+            // a band 6 gap + 21, then a tab row of 24 and rows of 27 (the Timer page's LAYOUT): stuck over the tab row
+            // it covers just that row and the gap shrinks, so the next row (Splits shown) is not hidden (T-0895)
+            BlockScroll s = new BlockScroll();
+            s.BeginRecord();
+            int b = s.MarkBand(0f, 400f, 0f, 27f, 0, 6f);
+            s.Row(0f);
+            float y = 27f;
+            s.Row(y); y += 24f;
+            for (int r = 0; r < 8; r++) { s.Row(y); y += 27f; }
+            s.EndBand(b, y);
+            s.Commit(y, 100f, 0f);
+            s.Step(1);                                // the tab row at the top: the band sticks over it
+            int st = s.Stuck(0f);
+            Assert.True(st >= 0);
+            Assert.Equal(24f, s.Cover(st), 2);        // the tab row only, not the row after it
+            Assert.Equal(3f, s.StuckGap(st), 2);      // 24 - the band's own 21
+            Assert.False(s.Covered(0f, 24f, 27f));
+        }
     }
 }

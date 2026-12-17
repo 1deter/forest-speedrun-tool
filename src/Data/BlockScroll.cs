@@ -17,7 +17,7 @@ namespace ForestOverlay.Data
     {
         private struct BandRec
         {
-            public float X, W, Top, H, End;
+            public float X, W, Top, H, End, Gap;
             public int Tag;
         }
 
@@ -89,8 +89,14 @@ namespace ForestOverlay.Data
         /// A group's band that is not itself a row (its row comes from a Span); returns its index for EndBand.
         public int MarkBand(float x, float w, float top, float h, int tag)
         {
+            return MarkBand(x, w, top, h, tag, 0f);
+        }
+
+        /// As above; `gap` is the ground above the band inside `h` (a stuck band may shrink it, T-0895).
+        public int MarkBand(float x, float w, float top, float h, int tag, float gap)
+        {
             if (_recBandN == _recBands.Length) Array.Resize(ref _recBands, _recBands.Length * 2);
-            _recBands[_recBandN] = new BandRec { X = x, W = w, Top = top, H = h, End = float.MaxValue, Tag = tag };
+            _recBands[_recBandN] = new BandRec { X = x, W = w, Top = top, H = h, End = float.MaxValue, Tag = tag, Gap = gap };
             return _recBandN++;
         }
 
@@ -237,7 +243,7 @@ namespace ForestOverlay.Data
                     if (Math.Abs(b.X - x) > Eps) continue;
                     if (b.Top >= off - Eps) continue;
                     // the band covers its height, on to the next row's top, so no half row shows under it
-                    float cover = CoverAt(off, b.H);
+                    float cover = CoverAt(off, b.H, b.Gap);
                     // it sticks while more than that is left of its group: its last row is not hidden under
                     // it and it never stands over the next band (T-0887)
                     if (b.End > off + cover + Eps) { found = i; _cover[i] = cover; }
@@ -247,17 +253,33 @@ namespace ForestOverlay.Data
         }
 
         // `h` from the view's top `off`, rounded up to the next row's top (h itself when no row follows).
-        private float CoverAt(float off, float h)
+        // The ground above the band (`gap`, inside `h`) is not part of what must be rounded up: a row that
+        // starts inside it stays whole, the gap drawn shorter (the Timer page's Splits shown went under
+        // the LAYOUT band with its row after it, T-0895).
+        private float CoverAt(float off, float h, float gap)
         {
-            float want = off + h - Eps;
+            float pure = h - gap;
+            float want = off + pure - Eps;
             int lo = 0, hi = _n;   // the first top >= want
             while (lo < hi) { int mid = (lo + hi) >> 1; if (_tops[mid] < want) lo = mid + 1; else hi = mid; }
             float cover = lo < _n ? _tops[lo] - off : h;
-            return Math.Max(h, Math.Min(cover, View));
+            return Math.Max(pure, Math.Min(cover, View));
         }
 
         /// What a stuck band covers at the top of the view: its height and the ground down to the next row.
-        public float Cover(int band) { return band < 0 || band >= _bandN ? 0f : Math.Max(_cover[band], _bands[band].H); }
+        public float Cover(int band)
+        {
+            if (band < 0 || band >= _bandN) return 0f;
+            BandRec b = _bands[band];
+            return Math.Max(_cover[band], b.H - b.Gap);
+        }
+
+        /// The ground a stuck band keeps above its words: its gap, cut short when the next row starts inside it.
+        public float StuckGap(int band)
+        {
+            BandRec b = _bands[band];
+            return Math.Max(0f, Math.Min(b.Gap, Cover(band) - (b.H - b.Gap)));
+        }
 
         /// A list's rows by their heights (no bands).
         public void SetRows(float[] heights, int count, float view)
