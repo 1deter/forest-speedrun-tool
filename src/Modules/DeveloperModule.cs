@@ -60,7 +60,7 @@ namespace ForestOverlay.Modules
 
         private static readonly GUIContent TextLive = new GUIContent("Live session");
         private static readonly GUIContent TipLive = new GUIContent(
-            "Let deter see this game: a code to give deter, whose tools then drive this game through forest.deter.cloud (T-0490). Off the Practice tab since T-0885.");
+            "Let deter see this game: a code to give deter, whose tools then drive this game through forest.deter.cloud (T-0490).");
         private static readonly GUIContent TextKeys = new GUIContent("Keys");
         private static readonly GUIContent TipKeys = new GUIContent(
             "The developer tools' keys: dumps, type explorer, TAS and QA (the trajectory preview's is under its switch). " +
@@ -128,7 +128,7 @@ namespace ForestOverlay.Modules
 
             // the live session with deter (T-0490): its button, or its code and Stop (T-0885: off the Practice tab)
             if (_live != null && UiKit.Section(0f, ref y, w, "dev.live", TextLive, null, TipLive, false))
-                y = _live.DrawRow(y, w);
+                y = _live.DrawRow(12f, y, w - 24f);   // the folds' 12-unit indent
 
             if (_views != null && UiKit.Section(0f, ref y, w, "dev.bench", TextBench, null, TipBench, false))
                 y = _views.DrawBenchmarks(y, w);

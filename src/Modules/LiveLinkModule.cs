@@ -10,7 +10,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     // The live connection (T-0490, author 2026-11-28). A runner who wants
     // deter to look at their game presses "Let deter see this game" on the
-    // Developer tab's Live session fold (the Practice tab until T-0885); the site gives a 6-character code, the runner tells it
+    // Developer tab's Live session fold (the Practice tab until T-0885);
+    // the site gives a 6-character code, the runner tells it
     // to deter, and deter's Claude session drives this game over the test
     // bridge (Modules/BridgeModule), relayed through forest.deter.cloud
     // (Data/LiveLink has the contract). The runner never runs a script:
@@ -476,25 +477,25 @@ namespace ForestOverlay.Modules
 
         /// The Developer tab's Live session fold (T-0885; was the Practice
         /// tab's row); returns the y after it.
-        public float DrawRow(float y, float w)
+        public float DrawRow(float x, float y, float w)
         {
             if (_phase == Phase.Open)
             {
-                Rect stop = new Rect(0, y, 80, 24);
+                Rect stop = new Rect(x, y, 80, 24);
                 if (UiKit.PrimaryButton(stop, TextStop)) Stop("Stop pressed");
-                float h = Mathf.Max(26f, UiText.Draw(88, y + 2, w - 88, _rowText));
+                float h = Mathf.Max(26f, UiText.Draw(x + 88, y + 2, w - 88, _rowText));
                 y += h;
             }
             else
             {
-                Rect start = new Rect(0, y, 190, 24);
+                Rect start = new Rect(x, y, 190, 24);
                 GUI.enabled = _phase == Phase.Closed;
                 if (WinPx.Button(start, _phase == Phase.Opening ? TextOpening : TextStart)) OpenSession();
                 GUI.enabled = true;
                 UiKit.Hint(start, TipStart);
                 y += 26f;
             }
-            y += UiText.Draw(0, y, w, _statusText);
+            y += UiText.Draw(x, y, w, _statusText);
             return y + 4f;
         }
 
