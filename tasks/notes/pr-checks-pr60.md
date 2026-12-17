@@ -28,3 +28,28 @@ Left off at the end.
 - On + relaunch: affinity 85 at startup, log line present; cfg `LimitCores = true`
 - Frame line standing on the surface at (428, 78, -4), settings window closed, 30 s windows: off 3.64 / 3.69 / 3.67 ms (272-275 fps); on 2.49 / 2.45 / 2.46 ms (402-408 fps; first window after the switch 2.80 ms / 357 fps incl. the open window). About +49% fps.
 - Turned OFF at the end (affinity 65535, cfg LimitCores = false; shot t0797-4).
+
+## T-0790 / T-0792 / T-0791 (P12a tool side, site 4 = planecrashPos14 Geese Lake; method)
+
+Run file alone (deploy.ps1 -NoPractice, Dev build, bridge in it), a local categories.txt entry `any-newgame-test` (`start = newgame`, the site has none published), cfg Network CheckAtStartup / RefreshAutomatically false so the list stayed; `newrun any-newgame-test Normal <marker>` after a fresh launch per start (the driver cannot set the static, so no parity-drive.py and no sampler: counts by `type <T>` at control + 30-60 s, active objects, as the sampler's cells; GreebleZone is the zone count (1811 every time), NOT the sampler's slot sum - greeble slots not measured). Round-5 vanilla means for comparison: site 4 TreeHealth 127, mutantAI 14.1, CullingGridRenderer ~406 pooled.
+
+| set-up (site 4) | TreeHealth | mutantAI | CullingGridRenderer | GreebleZone | control line |
+|---|---|---|---|---|---|
+| as shipped 1 | 113 | 14 | 398 | 1811 | control after 6.6 s, ff 2.9 s real |
+| as shipped 2 | 113 | 13 | 398 | 1811 | 6.3 s |
+| ForwardAfterScenes 1 | 113 | 12 | 399 | 1811 | control 9.2 s, held at x1 4.1 s (all in) |
+| ForwardAfterScenes 2 | 113 | 12 | 399 | 1811 | 9.2 s, held 4.1 s |
+| FastForward 1 (a) | 127 | 16 | 433 | 1811 | control after 18.9 s, ff 15.2 s real, 4578 frames |
+| FastForward 1 (b) | 127 | 13 | 433 | 1811 | 19.0 s |
+
+- The lever ForwardAfterScenes does NOT close the gap: the scenes were in (held 4.1 s each time) and TreeHealth stays 113. The order of scene load vs the move is not the cause.
+- FastForward 1 gives TreeHealth 127 = vanilla's 127 (and CullingGridRenderer 433), 2 of 2. The x10 fast-forward itself is the cause of the missing trees. mutantAI: shipped 14 / 13, held 12 / 12, x1 16 / 13 (vanilla mean 14.1; 2 a side, too few to judge T-0792; held looks lowest).
+- Cost: x1 control after ~19 s real time instead of ~6.5 s (EXPO off).
+
+### T-0791 (place at control, exact floats from `get player Transform.position.x`)
+| | site 4 x / z | site 6 (planecrashPos3) x / z | prevVelocity |
+|---|---|---|---|
+| vanilla (round 5) | 891.730 / 349.767 | 441.293-441.295 | site 6: 3.15 |
+| as shipped (x10) | 891.7375 / 349.7647 | 441.3259 / 643.1508 | 0.001 / 0.0009 |
+| FastForward 1 | 891.729 / 349.7675 | 441.295 / 643.144 | 0.0119 / 3.1379 |
+FastForward 1 reproduces vanilla's place (within 1 mm) and prevVelocity (3.14 vs 3.15 at site 6) at both sites: the offset is the x10 steps. Not tried: ForwardStep variants.
