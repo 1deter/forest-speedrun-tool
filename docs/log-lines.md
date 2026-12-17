@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-287 prefixes from 1325 log calls.
+287 prefixes from 1326 log calls.
 
 ## `ActionRecorder`
 
@@ -1620,6 +1620,7 @@ Written by CameraTrim.cs, EndgameLoader.cs, LoadWaitSpeed.cs, PerfPatches.cs, Ti
 - warning `Performance: the title's prefab request failed: <e.Message>`
 - info `Performance: the title's prefab request handed to the game's loader (made <..> s before).`
 - info `Performance: the title's prefab request made while the title idles (<..> ms).`
+- info `Performance: the title's prefab request patches LoadAsync(string)<..>.`
 - warning `Performance: plane wreck - nav cut check failed (<..>); the game's update runs.`
 - info `Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at <..> keeps the same cut.`
 - info `Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at <..> already cut the same place.`

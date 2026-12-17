@@ -20,7 +20,7 @@ namespace ForestOverlay.Game
     // asset takes 53-85 ms, Instantiate 1 ms, InitPrefabList 0. Preloading
     // the asset first did not help.
     //
-    // WHAT: once the title has shown IdleSeconds with no load under way,
+    // WHAT: once the title has sat IdleSeconds with no input and no load,
     // make that request here (the same freeze, at the title, before the
     // click) and keep it; a prefix on Resources.LoadAsync(string, Type) hands
     // the kept request - a real one Unity made, already done - to the next
@@ -38,11 +38,12 @@ namespace ForestOverlay.Game
     {
         public const string Path = "PreloadingPrefabs";
 
-        /// Seconds the title must have shown before the request is made (bridge-tunable).
+        /// Seconds the title must have sat with no input before the request is made (bridge-tunable).
         public static float IdleSeconds = 3f;
 
         private static ManualLogSource _log;
-        private static MethodInfo _target;
+        private static MethodInfo _one, _two;   // LoadAsync(string), LoadAsync(string, Type)
+        private static Vector3 _mouse;
         private static bool _on, _making, _madeThisTitle;
         private static float _titleSince = -1f, _madeAt;
         private static ResourceRequest _ready;
@@ -53,12 +54,21 @@ namespace ForestOverlay.Game
         public static string Apply(Harmony harmony, ManualLogSource log)
         {
             _log = log;
-            _target = typeof(Resources).GetMethod("LoadAsync", BindingFlags.Static | BindingFlags.Public, null,
-                                                   new Type[] { typeof(string), typeof(Type) }, null);
-            if (_target == null) return "Resources.LoadAsync(string, Type) not found";
-            if ((_target.GetMethodImplementationFlags() & MethodImplAttributes.InternalCall) != 0)
-                return "Resources.LoadAsync(string, Type) is an internal call here: not patchable";
-            harmony.Patch(_target, prefix: new HarmonyMethod(typeof(TitlePrefabs).GetMethod("Prefix", BindingFlags.Static | BindingFlags.NonPublic)));
+            // LoadAsync(string) has a body (it calls the two-argument one);
+            // LoadAsync(string, Type) is an internal call in Unity 5.6 and is
+            // patched only if this runtime gives it a body. Which one the
+            // menu's loader calls is the tester's ILScan step.
+            _one = typeof(Resources).GetMethod("LoadAsync", BindingFlags.Static | BindingFlags.Public, null,
+                                               new Type[] { typeof(string) }, null);
+            _two = typeof(Resources).GetMethod("LoadAsync", BindingFlags.Static | BindingFlags.Public, null,
+                                               new Type[] { typeof(string), typeof(Type) }, null);
+            if (_two != null && (_two.GetMethodImplementationFlags() & MethodImplAttributes.InternalCall) != 0) _two = null;
+            if (_one == null && _two == null) return "Resources.LoadAsync(string) not found";
+            HarmonyMethod pre = new HarmonyMethod(typeof(TitlePrefabs).GetMethod("Prefix", BindingFlags.Static | BindingFlags.NonPublic));
+            if (_one != null) harmony.Patch(_one, prefix: pre);
+            if (_two != null) harmony.Patch(_two, prefix: pre);
+            _log.LogInfo("Performance: the title's prefab request patches LoadAsync(string)" + (_one != null ? "" : " (missing)") +
+                         (_two != null ? " and LoadAsync(string, Type)" : "; LoadAsync(string, Type) is an internal call, left alone") + ".");
             _on = true;
             _madeThisTitle = false;
             _titleSince = -1f;
@@ -69,7 +79,9 @@ namespace ForestOverlay.Game
         {
             _on = false;
             _ready = null;
-            if (_target != null) harmony.Unpatch(_target, typeof(TitlePrefabs).GetMethod("Prefix", BindingFlags.Static | BindingFlags.NonPublic));
+            MethodInfo pre = typeof(TitlePrefabs).GetMethod("Prefix", BindingFlags.Static | BindingFlags.NonPublic);
+            if (_one != null) harmony.Unpatch(_one, pre);
+            if (_two != null) harmony.Unpatch(_two, pre);
         }
 
         /// Once a frame (PerfPatches.Tick).
@@ -84,7 +96,11 @@ namespace ForestOverlay.Game
                 return;
             }
             float now = Time.realtimeSinceStartup;
-            if (_titleSince < 0f) _titleSince = now;
+            // Idle = no key, no click and no mouse move for IdleSeconds: the
+            // freeze never lands mid-click in the menus.
+            Vector3 mouse = Input.mousePosition;
+            if (_titleSince < 0f || Input.anyKey || mouse != _mouse) _titleSince = now;
+            _mouse = mouse;
             if (_madeThisTitle || _ready != null || now - _titleSince < IdleSeconds) return;
             if (GameLoading.Now) { _madeThisTitle = true; return; }   // a load from the title is under way
             _madeThisTitle = true;
