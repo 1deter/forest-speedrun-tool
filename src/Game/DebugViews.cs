@@ -30,6 +30,13 @@ namespace ForestOverlay.Game
         public float RefreshInterval = 0.5f;
         public Transform Origin;
 
+        /// The PREVIEW's copy (T-0763 stage 3, Game/PreviewScene): drawn for Target alone, from
+        /// the Sample colliders instead of the world's. SampleDistance / SampleLargest stand in for
+        /// "how far" and "how big" (the sample is laid out small), so the real filters run on them.
+        public Camera Target;
+        public Collider[] Sample;
+        public float[] SampleDistance, SampleLargest;
+
         // Filters - see Data/VolumeFilter. MaxSize caps a volume's largest
         // side (0 = no limit); Exclude drops names containing a fragment.
         public float MaxSize;
@@ -189,17 +196,24 @@ namespace ForestOverlay.Game
             _nextRefresh = 0f;
         }
 
+        /// The preview's copy: gather now (the filters changed).
+        public void RefreshNow() { Refresh(); }
+
         private void Refresh()
         {
             _found.Clear();
             Largest.Clear();
             HiddenBySize = 0;
             HiddenByName = 0;
-            if (Origin == null) return;
+            if (Origin == null && Sample == null) return;
 
             Collider[] hits;
-            try { hits = Physics.OverlapSphere(Origin.position, Radius); }
-            catch (Exception) { return; }
+            if (Sample != null) hits = Sample;
+            else
+            {
+                try { hits = Physics.OverlapSphere(Origin.position, Radius); }
+                catch (Exception) { return; }
+            }
 
             bool byName = Exclude != null && Exclude.Length > 0;
             bool byPath = byName && VolumeFilter.NeedsPath(Exclude);
@@ -213,8 +227,17 @@ namespace ForestOverlay.Game
                 if (trig && !ShowTriggers) continue;
                 if (!trig && !ShowColliders) continue;
 
-                Vector3 size = c.bounds.size;
-                float largest = Mathf.Max(size.x, Mathf.Max(size.y, size.z));
+                float largest;
+                if (Sample != null)
+                {
+                    if (SampleDistance[i] > Radius) continue;
+                    largest = SampleLargest[i];
+                }
+                else
+                {
+                    Vector3 size = c.bounds.size;
+                    largest = Mathf.Max(size.x, Mathf.Max(size.y, size.z));
+                }
                 if (MaxSize > 0f && largest > MaxSize) { HiddenBySize++; continue; }
 
                 // Reading a Unity name allocates, so only when it is needed.
@@ -254,6 +277,7 @@ namespace ForestOverlay.Game
         {
             try
             {
+                if (Target != null) return;   // the preview's copy is refreshed by RefreshNow
                 if (!ShowColliders && !ShowTriggers) { _found.Clear(); return; }
                 if (Time.unscaledTime < _nextRefresh) return;
                 _nextRefresh = Time.unscaledTime + RefreshInterval;
@@ -264,9 +288,9 @@ namespace ForestOverlay.Game
 
         // Drawn after the camera's image effects when Game/LatePass can
         // (true colours); OnRenderObject is the fallback.
-        private void OnEnable() { try { LatePass.Register(this); } catch (Exception ex) { Lifecycle.Fail("DebugDrawBehaviour.OnEnable", ex); } }
+        private void OnEnable() { try { if (Target == null) LatePass.Register(this); } catch (Exception ex) { Lifecycle.Fail("DebugDrawBehaviour.OnEnable", ex); } }
         private void OnDisable() { try { LatePass.Unregister(this); } catch (Exception ex) { Lifecycle.Fail("DebugDrawBehaviour.OnDisable", ex); } }
-        private void LateUpdate() { try { LatePass.Sync(DrawTarget.View()); } catch (Exception ex) { Lifecycle.Fail("DebugDrawBehaviour.LateUpdate", ex); } }
+        private void LateUpdate() { try { if (Target == null) LatePass.Sync(DrawTarget.View()); } catch (Exception ex) { Lifecycle.Fail("DebugDrawBehaviour.LateUpdate", ex); } }
         public bool WantsLateDraw { get { return _found.Count > 0; } }
         public void DrawLate(Camera camera) { DrawLines(); }
 
@@ -274,6 +298,11 @@ namespace ForestOverlay.Game
         {
             try
             {
+                if (Target != null)
+                {
+                    if (Camera.current == Target) DrawLines();
+                    return;
+                }
                 if (!WantsLateDraw) return;
                 if (!DrawTarget.ShouldDraw()) return;
                 if (LatePass.Covers(Camera.current)) return;
@@ -302,7 +331,7 @@ namespace ForestOverlay.Game
             Matrix4x4 pull = Matrix4x4.identity;
             if (Occlude)
             {
-                Camera view = DrawTarget.View();
+                Camera view = Target != null ? Target : DrawTarget.View();
                 if (view != null)
                 {
                     Vector3 eye = view.transform.position;
@@ -343,7 +372,7 @@ namespace ForestOverlay.Game
             GL.PopMatrix();
             DrawMeshWires(pull);
             _meshDraws.Clear();
-            DrawTarget.Record(start, _lines * 2 + _meshVerts);
+            if (Target == null) DrawTarget.Record(start, _lines * 2 + _meshVerts);
         }
 
         private const int Segments = 16;
@@ -853,6 +882,10 @@ namespace ForestOverlay.Game
     {
         public bool Show = true;
 
+        /// The PREVIEW's copy (T-0763 stage 3, Game/PreviewScene): drawn for this camera alone,
+        /// not in the late pass, not counted in the perf record.
+        public Camera Target;
+
         public Vector3[] ReferenceLine;
         public int ReferenceCount;
         /// The first reference point drawn (a window of the line, v0.24.191).
@@ -997,9 +1030,9 @@ namespace ForestOverlay.Game
 
         // Drawn after the camera's image effects when Game/LatePass can
         // (true colours); OnRenderObject is the fallback.
-        private void OnEnable() { try { LatePass.Register(this); } catch (Exception ex) { Lifecycle.Fail("RunLineBehaviour.OnEnable", ex); } }
+        private void OnEnable() { try { if (Target == null) LatePass.Register(this); } catch (Exception ex) { Lifecycle.Fail("RunLineBehaviour.OnEnable", ex); } }
         private void OnDisable() { try { LatePass.Unregister(this); } catch (Exception ex) { Lifecycle.Fail("RunLineBehaviour.OnDisable", ex); } }
-        private void LateUpdate() { try { LatePass.Sync(DrawTarget.View()); } catch (Exception ex) { Lifecycle.Fail("RunLineBehaviour.LateUpdate", ex); } }
+        private void LateUpdate() { try { if (Target == null) LatePass.Sync(DrawTarget.View()); } catch (Exception ex) { Lifecycle.Fail("RunLineBehaviour.LateUpdate", ex); } }
         public bool WantsLateDraw { get { return Show && (ReferenceCount >= 2 || CurrentCount >= 2 || FailedCount >= 2 || HasGhost || PathCount >= 2 || ExtraN > 0); } }
         public void DrawLate(Camera camera) { DrawLines(camera); }
 
@@ -1007,6 +1040,11 @@ namespace ForestOverlay.Game
         {
             try
             {
+                if (Target != null)
+                {
+                    if (Show && Camera.current == Target) DrawLines(Target);
+                    return;
+                }
                 if (!WantsLateDraw) return;
                 if (!DrawTarget.ShouldDraw()) return;
                 if (LatePass.Covers(Camera.current)) return;
@@ -1083,7 +1121,7 @@ namespace ForestOverlay.Game
 
             LastVertices = _ribbon.Vertices;
             LastMeshes = _ribbon.Meshes;
-            DrawTarget.Record(start, _ribbon.Vertices);
+            if (Target == null) DrawTarget.Record(start, _ribbon.Vertices);
         }
 
         private static Color Faded(Color c, float opacity)

@@ -452,7 +452,7 @@ namespace ForestOverlay.Modules
             l.Opacity = LineOpacity; l.WidthPx = LineWidth; l.Behind = LineBehind;
             l.LiveLine = _ownLineLiveCfg.Value; l.KeepDone = _keepDoneCfg.Value; l.KeepFailed = _keepFailedCfg.Value;
             l.BySpeed = _lineBySpeedCfg.Value; l.AheadOn = _lineAheadOn.Value; l.AheadSeconds = LineAhead;
-            l.Ghost = _ghostCfg.Value; l.Marks = (int)sp.Mode; l.LabelLines = _previewLabel;
+            l.Ghost = _ghostCfg.Value; l.Figure = FigureLook; l.Marks = (int)sp.Mode; l.LabelLines = _previewLabel;
             l.Extras = _xPicks.Count; l.On = _showLines;
             ViewsPreview.RunLines(frame, l);
         }

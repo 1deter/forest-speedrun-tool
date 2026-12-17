@@ -79,6 +79,8 @@
     <PracticeSources Include="$(RepoRoot)src/Game/WeatherKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WreckClearing.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/DebugViews.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PreviewScene.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Core/PreviewRig.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/DeathTools.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/DeathSequence.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ItemCapPatch.cs" />
@@ -135,6 +137,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/SpeedRamp.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ViewsPreviewMath.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ViewsLayout.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/PreviewRigMath.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/VolumeFilter.cs" />
   </ItemGroup>
 

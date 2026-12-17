@@ -19,6 +19,8 @@ namespace ForestOverlay.Data
         public const int GhostAt = 11, CheckAt = 16;
         public static readonly float[] PathX = new float[PathPoints], PathY = new float[PathPoints];
         public static readonly int[] PathBucket = new int[PathPoints];
+        /// The sample run's speed at each point (m/s), what PathBucket is read from (the real line colours by these).
+        public static readonly float[] PathSpeed = new float[PathPoints];
         /// The scenery block the line passes behind (unit rect: x, y, w, h).
         public static readonly float[] Scenery = { 0.50f, 0.50f, 0.22f, 0.17f };
 
@@ -32,7 +34,7 @@ namespace ForestOverlay.Data
             Cubic(PathX, PathY, 0, PathPoints, 150f, 520f, 170f, 430f, 300f, 400f, 270f, 320f, 255f, 270f, 235f, 240f, 240f, 215f, 472f, 520f);
             Cubic(OwnX, OwnY, 0, OwnPoints, 210f, 520f, 215f, 450f, 250f, 420f, 245f, 380f, 245f, 380f, 245f, 380f, 245f, 380f, 472f, 520f);
             Cubic(FailX, FailY, 0, FailPoints, 90f, 520f, 90f, 470f, 110f, 440f, 130f, 410f, 130f, 410f, 130f, 410f, 130f, 410f, 472f, 520f);
-            float[] speeds = new float[PathPoints];
+            float[] speeds = PathSpeed;
             for (int i = 0; i < PathPoints; i++)
             {
                 float t = i / (float)(PathPoints - 1);

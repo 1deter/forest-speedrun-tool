@@ -11,18 +11,25 @@ namespace ForestOverlay.Modules
     // docs/mocks/T-0712-views.html rev 4: a sample scene that follows each
     // change at once, as Edit HUD's live view does).
     //
-    // What is real and what is approximated. The world drawing (Game/DebugViews)
-    // is GL in the game's scene through its camera: it cannot run inside a menu
-    // frame without the game, so the preview is a flat 2D sample scene drawn here
-    // with the same colours (the very constants the world drawing uses), the same
-    // width setting (1080p pixels -> menu units), the same opacity, the same
-    // faint share behind scenery, the same speed ramp (Data/SpeedRamp) and the
-    // same checkpoint choice (Data/MarkSpec). The geometry (path, shapes, scenery)
-    // is a fixed sample (Data/ViewsPreviewMath), not the player's spot.
-    // The ghost's FIGURE is a stand-in (DrawFigure, the seam): the player's own
-    // model one to one needs forest-researcher's confirmation of the model (rule 7).
+    // Stage 3 (the author's call, 2026-12-17): the preview is the REAL drawing code -
+    // Game/DebugViews' collider and run-line drawing, Game/ReplayDraw's buildings and
+    // markers - rendered by our own camera into a RenderTexture (Core/PreviewRig,
+    // Game/PreviewScene) and drawn in the frame; only the checkpoint dot, the labels
+    // over it and the shape names are drawn here (they are menu-style text in the
+    // game as well, T-0384). Each page tells the scene its settings and a signature of
+    // them (Data/PreviewRigMath) and the scene renders when it changed.
     //
-    // Drawn in two passes: the shapes as one GL triangle batch (PreviewCanvas), then
+    // The 2D sample below is the FALLBACK, drawn when the live preview is off for the
+    // session (a failure, logged once with "Preview:"): a flat sample scene with the
+    // same colours (the very constants the world drawing uses), the same width setting
+    // (1080p pixels -> menu units), the same opacity, the same faint share behind
+    // scenery, the same speed ramp (Data/SpeedRamp) and the same checkpoint choice
+    // (Data/MarkSpec). Its geometry is a fixed sample (Data/ViewsPreviewMath).
+    // The ghost's FIGURE there is a stand-in (DrawFigure, the seam): the player's own
+    // model one to one needs forest-researcher's confirmation of the model (rule 7); in
+    // the live preview the figure is the game's own wire figure (Data/GhostFigure).
+    //
+    // The 2D one is drawn in two passes: the shapes as one GL triangle batch (PreviewCanvas), then
     // the texts over it (a text draw cannot sit inside an open GL batch).
     // ------------------------------------------------------------------
 
@@ -167,27 +174,6 @@ namespace ForestOverlay.Modules
         }
     }
 
-    /// The Run lines page's settings as the preview reads them (the module fills one, reused).
-    public sealed class RunLinesLook
-    {
-        public float Opacity = 0.9f, WidthPx = 3f;
-        public int Behind;
-        public bool LiveLine, KeepDone, KeepFailed, BySpeed, AheadOn, Ghost;
-        public float AheadSeconds = 5f;
-        public int Marks;                       // MarkSpec.Kind as an int: 0 off, 1 dots, 2 labels
-        public List<string> LabelLines;         // the sample label (Data/ViewsPreviewMath.MarkLines)
-        public int Extras;                      // how many more lines are on
-        public bool On = true;                  // the LINES master tick
-    }
-
-    /// The Replay page's settings as the preview reads them.
-    public sealed class ReplayLook
-    {
-        public int View;                        // ReplayView as an int
-        public bool Figure, Buildings, Events;
-        public float Opacity = 0.8f;
-    }
-
     public static class ViewsPreview
     {
         private static readonly Color GroundFill = new Color(0.078f, 0.094f, 0.078f, 1f);
@@ -233,6 +219,38 @@ namespace ForestOverlay.Modules
         public static void World(Rect frame, bool colliders, bool triggers, bool wire, bool occlude, float radius, bool limitOn, float maxSize)
         {
             Backdrop(frame);
+            PreviewScene.SetWorld(colliders, triggers, wire, occlude, radius, limitOn, maxSize);
+            PreviewRigMath.Signature sg = PreviewRigMath.Signature.Start(PreviewScene.WorldPage);
+            sg.Add(colliders); sg.Add(triggers); sg.Add(wire); sg.Add(occlude); sg.Add(radius); sg.Add(limitOn); sg.Add(maxSize);
+            if (Live(PreviewScene.WorldPage, frame, sg.Value))
+            {
+                for (int i = 0; i < ViewsPreviewMath.WorldShapes; i++)
+                {
+                    string name = PreviewScene.LabelName(i);
+                    float lx, ly;
+                    if (name == null || !ViewsPreviewMath.WorldShown(i, colliders, triggers, radius, limitOn, maxSize)) continue;
+                    if (!PreviewScene.Project(PreviewScene.ShapeTop(i), frame, out lx, out ly)) continue;
+                    MenuRows.Text(new Rect(lx, ly - 14f, 150f, 14f), name, TextSize, TextAnchor.MiddleLeft,
+                        ViewsPreviewMath.ShapeTrigger[i] ? DebugDrawBehaviour.TriggerColour : Label, false);
+                }
+                Caption_(frame, "A sample scene, drawn by the real code");
+                return;
+            }
+            World2D(frame, colliders, triggers, wire, occlude, radius, limitOn, maxSize);
+        }
+
+        /// The live image of `page` in `frame` (nothing yet for the first frame or two): false when the
+        /// live preview is off and the page draws its flat sample.
+        private static bool Live(int page, Rect frame, int signature)
+        {
+            if (!PreviewScene.Request(page, frame, WinPx.K, signature)) return false;
+            Texture t = PreviewScene.Image(page);
+            if (t != null && MenuRows.Repaint) WinPx.DrawTexture(frame, t);
+            return true;
+        }
+
+        private static void World2D(Rect frame, bool colliders, bool triggers, bool wire, bool occlude, float radius, bool limitOn, float maxSize)
+        {
             if (!PreviewCanvas.Begin(frame)) return;
             Ground();
             float w = PreviewCanvas.Width, h = PreviewCanvas.Height;
@@ -277,6 +295,43 @@ namespace ForestOverlay.Modules
         public static void RunLines(Rect frame, RunLinesLook look)
         {
             Backdrop(frame);
+            PreviewScene.SetRunLook(look);
+            PreviewRigMath.Signature sg = PreviewRigMath.Signature.Start(PreviewScene.RunLinesPage);
+            sg.Add(look.Opacity); sg.Add(look.WidthPx); sg.Add(look.Behind); sg.Add(look.LiveLine); sg.Add(look.KeepDone);
+            sg.Add(look.KeepFailed); sg.Add(look.BySpeed); sg.Add(look.AheadOn); sg.Add(look.AheadSeconds); sg.Add(look.Ghost);
+            sg.Add(look.Figure); sg.Add(look.Extras); sg.Add(look.On);
+            if (Live(PreviewScene.RunLinesPage, frame, sg.Value))
+            {
+                // the checkpoint dot and its label are menu-style drawing in the game too (T-0384)
+                int first, last;
+                ViewsPreviewMath.AheadRange(ViewsPreviewMath.PathPoints, ViewsPreviewMath.GhostAt, ViewsPreviewMath.PathSeconds, look.AheadSeconds, look.AheadOn, out first, out last);
+                int ck = ViewsPreviewMath.CheckAt;
+                float cx, cy, cz, dx, dy;
+                PreviewRigMath.PathPoint(ck, out cx, out cy, out cz);
+                if (look.Marks > 0 && ck >= first && ck <= last && PreviewScene.Project(new Vector3(cx, cy, cz), frame, out dx, out dy))
+                {
+                    float op = look.On ? look.Opacity : 0.15f;
+                    if (PreviewCanvas.Begin(frame))
+                    {
+                        PreviewCanvas.Disc(dx - frame.x, dy - frame.y, 6.5f, Alpha(Color.black, 0.85f * op));
+                        PreviewCanvas.Disc(dx - frame.x, dy - frame.y, 4.5f, Alpha(Color.white, op));
+                        PreviewCanvas.End();
+                    }
+                    if (look.Marks == 2 && look.LabelLines != null)
+                    {
+                        float lx = dx + 10f, ly = dy - 8f;
+                        for (int i = 0; i < look.LabelLines.Count; i++)
+                            MenuRows.Text(new Rect(lx, ly + i * 13f, frame.xMax - lx - 2f, 13f), look.LabelLines[i], TextSize, TextAnchor.MiddleLeft, Alpha(Label, op + 0.2f), false);
+                    }
+                }
+                Caption_(frame, look.On ? "A sample scene, the line behind a block" : "Run lines are off");
+                return;
+            }
+            RunLines2D(frame, look);
+        }
+
+        private static void RunLines2D(Rect frame, RunLinesLook look)
+        {
             if (!PreviewCanvas.Begin(frame)) return;
             Ground();
             float w = PreviewCanvas.Width, h = PreviewCanvas.Height;
@@ -351,6 +406,19 @@ namespace ForestOverlay.Modules
         public static void Replay(Rect frame, ReplayLook look)
         {
             Backdrop(frame);
+            PreviewScene.SetReplayLook(look);
+            PreviewRigMath.Signature sg = PreviewRigMath.Signature.Start(PreviewScene.ReplayPage);
+            sg.Add(look.View); sg.Add(look.Figure); sg.Add(look.Buildings); sg.Add(look.Events); sg.Add(look.Opacity);
+            if (Live(PreviewScene.ReplayPage, frame, sg.Value))
+            {
+                Caption_(frame, look.View == 1 ? "First person: the camera is the ghost" : "A sample scene, drawn by the real code");
+                return;
+            }
+            Replay2D(frame, look);
+        }
+
+        private static void Replay2D(Rect frame, ReplayLook look)
+        {
             if (!PreviewCanvas.Begin(frame)) return;
             Ground();
             float w = PreviewCanvas.Width, h = PreviewCanvas.Height;

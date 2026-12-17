@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-285 prefixes from 1321 log calls.
+286 prefixes from 1322 log calls.
 
 ## `ActionRecorder`
 
@@ -1746,6 +1746,13 @@ Meaning: Run timing found no PracticeModule; spot runs are off.
 Written by PracticeRunModule.cs; warning.
 
 - warning `PracticeRunModule: no PracticeModule found.`
+
+## `Preview`
+
+Meaning: the live PREVIEW of Views' pages (T-0763 stage 3): its camera made on a layer far from the world, the first live render (size, page), or why it is off for the session (the flat sample is drawn then).
+Written by DebugViewModule.cs; info.
+
+- info `<m>` *(declared)*
 
 ## `Problem test`
 

@@ -168,6 +168,10 @@ namespace ForestOverlay.Modules
 #endif
             _trajectory = _host.AddComponent<TrajectoryView>();
             TrajectoryView.Log = Ctx.Log;
+            PreviewScene.SetLog(delegate(string m)
+            {
+                Ctx.Log.LogInfo(m);   // log: Preview
+            });
 #if DEV
             AerialCapture.Log = Ctx.Log;
             _aerial.SetOverlayUi = on => { if (Host != null) Host.UiVisible = on; };
@@ -1025,6 +1029,7 @@ namespace ForestOverlay.Modules
             _freeCamOn = false;
             if (_wireframe != null) _wireframe.Enabled = false;
             if (_host != null) Object.Destroy(_host);
+            PreviewScene.Shutdown();   // the live PREVIEW's camera, texture and sample (T-0763 stage 3)
 #if DEV
             if (_profiler != null) _profiler.Uninstall();
             if (_loadTiming != null) _loadTiming.Uninstall();
