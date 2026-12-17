@@ -24,6 +24,14 @@ namespace ForestOverlay.Data
         /// The turn's cap: the mouse wheel (not a bind - a wheel is no key).
         public const string ScrollCap = "SCROLL";
 
+        /// TURN's cap: the wheel, then the turn binds that also turn it (T-0803: R / Shift + R
+        /// turned the zone and the row named only SCROLL): "SCROLL / R SHIFT + R"; none bound, SCROLL.
+        public static string TurnCap(string right, string left)
+        {
+            if (string.IsNullOrEmpty(right) && string.IsNullOrEmpty(left)) return ScrollCap;
+            return ScrollCap + " / " + ModeKeyText.Pair(right, left);
+        }
+
         /// The title's word for a target: "CHECKPOINT 2", "START", "END".
         public static string Title(int target, int checkpoints)
         {
