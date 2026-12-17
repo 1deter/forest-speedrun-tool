@@ -122,8 +122,8 @@ namespace ForestOverlay.Modules
         private const int ListBarId = 0x5e79;
         // The editor, a community spot's page and the import list scroll by whole rows
         // with the flat bar (Core/BlockFrame, T-0775).
-        private readonly BlockFrame _editFrame = new BlockFrame();
-        private const int EditBarId = 0x5e7d, ImportBarId = 0x5e7e;
+        private readonly BlockFrame _editFrame = new BlockFrame(), _editFrameB = new BlockFrame();
+        private const int EditBarId = 0x5e7d, ImportBarId = 0x5e7e, EditBarBId = 0x5e8a;
 
         private GUIStyle _rowStyle;
         private GUIStyle _selectedRowStyle;
@@ -1165,6 +1165,12 @@ namespace ForestOverlay.Modules
                 ke.Use();
                 OnlineEnter();
             }
+            // ENTER watches the picked attempt, P pins it (the bottom line's keys; T-0897)
+            if (ke != null && ke.type == EventType.KeyDown && PickShown && !_confirm.Open && !_finding && !MenuRows.KitTyping && !MenuRows.TypingNow)
+            {
+                if (ke.keyCode == KeyCode.Return || ke.keyCode == KeyCode.KeypadEnter) { ke.Use(); WatchPicked(); }
+                else if (ke.keyCode == KeyCode.P) { ke.Use(); PinPicked(); }
+            }
             _confirm.Draw(area.width, area.height, 0f);
         }
 
@@ -1236,9 +1242,7 @@ namespace ForestOverlay.Modules
             // Two equal frames with a rule between: TIMES, then EDIT (T-0762); ONLINE's are the splits and the top times.
             if (_page == SpotPage.Online) { DrawOnline(right, PaneX, fw, ex); return; }
             if (_selected == null || SegmentLibrary.IsCommunity(_selected)) return;   // the mock draws nothing: the list says it
-            DrawTimes(new Rect(PaneX, right.y, fw, right.height), _selected);
-            MenuRows.Fill(new Rect(ex - FrameGap * 0.5f, right.y, 1f, right.height), MenuRows.Line);
-            DrawEditFrame(new Rect(ex, right.y, fw, right.height), _selected);
+            DrawSpotPane(right, ex, fw, _selected);
         }
 
         // --- the reasons line --------------------------------------------------
@@ -1252,8 +1256,8 @@ namespace ForestOverlay.Modules
             int n = 0;
             if (_page == SpotPage.Local && _stripReason && _stripText.text.Length > 0) _msgs[n++] = _stripText;
             if (_page == SpotPage.Local && _stripStatus.text.Length > 0) _msgs[n++] = _stripStatus;
-            if (_runs != null && _selected != null && ReferenceEquals(_runs.ArmedSegment, _selected) && _runs.RunAnswer.text.Length > 0) _msgs[n++] = _runs.RunAnswer;
-            if (_page == SpotPage.Local && _status.Length > 0)
+            if (PracticeMock.ShowRunAnswer && _runs != null && _selected != null && ReferenceEquals(_runs.ArmedSegment, _selected) && _runs.RunAnswer.text.Length > 0) _msgs[n++] = _runs.RunAnswer;
+            if (_page == SpotPage.Local && PracticeMock.ShowsStatus(_status))
             {
                 if (!ReferenceEquals(_statusShownFor, _status)) { _statusShownFor = _status; _statusShown.text = _status; }
                 _msgs[n++] = _statusShown;

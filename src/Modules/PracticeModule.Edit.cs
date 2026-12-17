@@ -123,33 +123,33 @@ namespace ForestOverlay.Modules
             if (_selected != null && !SegmentLibrary.IsCommunity(_selected)) _runs.TickEdit();
         }
 
-        private void DrawEditFrame(Rect area, Segment s)
+        // The EDIT page's rows are the mock's 44 px rows (T-0896): the left column is the spot, the right one
+        // what is timed (its TIMED heading is the pane's, beside the page words).
+        private static readonly RowLook EditLook = new RowLook(MenuRows.RowH, MenuRows.LabelSize, MenuRows.ValueSize);
+        private static readonly RowLook EditSubLook = new RowLook(MenuRows.RowH, MenuRows.ValueSize, MenuRows.ValueSize);
+
+        private void EditSpotChanged(Segment s)
         {
-            RowLook k = MenuRows.DenseRow;
-            float x = area.x, w = area.width, y = area.y;
-            if (!ReferenceEquals(s, _edFor))
-            {
-                _edFor = s;
-                _editFrame.S.First = 0;   // another spot: the frame starts at its top (T-0825)
-                _edOpen = NoRow;
-                _edFullAt = 0f;
-                _edFull = false;
-                _edNames.Clear();
-            }
+            if (ReferenceEquals(s, _edFor)) return;
+            _edFor = s;
+            _editFrame.S.First = 0;   // another spot: the frame starts at its top (T-0825)
+            _editFrameB.S.First = 0;
+            _edOpen = NoRow;
+            _edFullAt = 0f;
+            _edFull = false;
+            _edNames.Clear();
+        }
+
+        /// The left column: Name, Group, Start, Compare to, Auto-restart, On the site.
+        private void DrawEditLeft(Rect area, Segment s)
+        {
+            RowLook k = EditLook;
+            EditSpotChanged(s);
             bool full = _edFull;
-
-            // the heading and DUPLICATE / DELETE at its right (DELETE asks)
-            float dw = MenuRows.ActionWidth(DeleteAct, k.Value), pw = MenuRows.ActionWidth(DuplicateAct, k.Value);
-            MenuRows.Text(new Rect(x, y, w - dw - pw - 40f, k.H), EditHead, 17, TextAnchor.MiddleLeft, MenuRows.White, false);
-            if (MenuRows.Action(new Rect(x + w - dw - MenuRows.Inset, y, dw, k.H), DeleteAct, k.Value, true, TextAnchor.MiddleRight)) AskDelete(s);
-            if (MenuRows.Action(new Rect(x + w - dw - pw - 18f - MenuRows.Inset, y, pw, k.H), DuplicateAct, k.Value, true, TextAnchor.MiddleRight)) Duplicate();
-            y += k.H + 6f;
-
-            float cw = _editFrame.Begin(EditBarId, new Rect(x, y, w, area.yMax - y), MenuRows.Black);
+            float cw = _editFrame.Begin(EditBarId, area, MenuRows.Black);
             Dropdown.BeginFrame();
             float ey = 0f;
 
-            // --- the spot ---------------------------------------------------------------
             string set;
             if (full)
             {
@@ -174,18 +174,22 @@ namespace ForestOverlay.Modules
             }
             if (!full && s.CopyOfRun.Length == 0 && _upload != null) ey = DrawOnSiteRow(ey, cw, k, s);
 
-            // --- TIMED: the clock, the checkpoints, the end ----------------------------------------
-            if (timingShown)
-            {
-                bool timed = s.IsTimed;
-                if (MenuRows.BandTick(0f, ref ey, cw, TimedWord, timed, MenuRows.BandGap)) TickTimed(s, timed);
-                if (timed || s.Start.IsSet || s.End.IsSet) ey = DrawTimedRows(ey, cw, k, s);
-            }
-
-            // --- what the mock has no row for yet (stage 3 places or cuts it) ----------------------
-            ey = DrawMore(ey, cw, k, s);
+            // what the mock has no row for (switched off, T-0896: PracticeMock.ShowMore)
+            if (PracticeMock.ShowMore) ey = DrawMore(ey, cw, k, s);
 
             _editFrame.End(ey + 40f);
+        }
+
+        /// The right column: the clock, the checkpoints, the end, + Checkpoint, Checkpoint states, Zones.
+        private void DrawEditRight(Rect area, Segment s)
+        {
+            RowLook k = EditSubLook;
+            EditSpotChanged(s);
+            float cw = _editFrameB.Begin(EditBarBId, area, MenuRows.Black);
+            Dropdown.BeginFrame();
+            float ey = 0f;
+            if (Host.FeatureShown(ForestOverlay.Data.Feature.Timing) && (s.IsTimed || s.Start.IsSet || s.End.IsSet)) ey = DrawTimedRows(ey, cw, k, s);
+            _editFrameB.End(ey + 40f);
         }
 
         // a click on TIMED: off removes the start, the end and the checkpoints, so it asks when any of them is set (T-0828)
@@ -274,7 +278,7 @@ namespace ForestOverlay.Modules
             }
             MenuRows.Text(new Rect(0f, y, right, k.H), word, k.Value, TextAnchor.MiddleRight, full ? MenuRows.Faint : MenuRows.Grey, true);
             y += k.H;
-            if (_startStateLabel.text.Length > 0) y += UiText.Note(0f, y + 2f, cw, _startStateLabel) + 2f;
+            if (PracticeMock.ShowRowNotes && _startStateLabel.text.Length > 0) y += UiText.Note(0f, y + 2f, cw, _startStateLabel) + 2f;
             if (_startStatusLabel.text.Length > 0) y += UiText.Draw(0f, y + 2f, cw, _startStatusLabel) + 2f;
             return y;
         }
@@ -292,7 +296,7 @@ namespace ForestOverlay.Modules
                 else _shareStatus.text = "Nothing to send yet: a timed spot goes up with its first finished run.";
             }
             RefreshSiteStatus(s);
-            y += UiText.Note(0f, y + 2f, cw, _siteStatus) + 2f;
+            if (PracticeMock.ShowRowNotes) y += UiText.Note(0f, y + 2f, cw, _siteStatus) + 2f;
             if (_shareStatus.text.Length > 0) y += UiText.Draw(0f, y + 2f, cw, _shareStatus) + 2f;
             return y;
         }
@@ -300,7 +304,7 @@ namespace ForestOverlay.Modules
         // --- the timed rows ----------------------------------------------------------------------
         private float DrawTimedRows(float y, float cw, RowLook k, Segment s)
         {
-            const float Ind = 12f;
+            const float Ind = 0f;
             bool off = false;
 
             // the clock: first input (an event start) or a start trigger drawn in the world

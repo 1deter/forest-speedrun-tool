@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-289 prefixes from 1333 log calls.
+292 prefixes from 1337 log calls.
 
 ## `ActionRecorder`
 
@@ -303,6 +303,13 @@ Written by AttemptStore.cs; warning.
 
 - warning `Could not clear the golds of <anchorLabel>: <ex.Message>`
 
+## `Could not clear the pinned attempts of`
+
+Meaning: Deleting a spot's pinned.txt (CLEAR TIMES) failed; the pins stay until the next clear.
+Written by AttemptStore.cs; warning.
+
+- warning `Could not clear the pinned attempts of <anchorLabel>: <ex.Message>`
+
 ## `Could not count attempts`
 
 Meaning: Counting a spot's stored attempts failed.
@@ -395,6 +402,13 @@ Written by BepLog.cs, AttemptStore.cs; info / warning.
 - warning `<message>` *(declared)*
 - warning `Could not read checkpoint practice segments: <ex.Message>`
 
+## `Could not read the pinned attempts`
+
+Meaning: A spot's pinned.txt could not be read; no attempt shows as pinned.
+Written by AttemptStore.cs; warning.
+
+- warning `Could not read the pinned attempts: <ex.Message>`
+
 ## `Could not read types from`
 
 Meaning: The type explorer could not read an assembly's types (dev).
@@ -449,6 +463,13 @@ Meaning: Locking / unlocking the player's view and movement failed.
 Written by GameBridge.cs; warning.
 
 - warning `Could not set player lock: <ex.Message>`
+
+## `Could not write the pinned attempts of`
+
+Meaning: Pinning (P on a picked attempt) could not be saved.
+Written by AttemptStore.cs; warning.
+
+- warning `Could not write the pinned attempts of <anchorLabel>: <ex.Message>`
 
 ## `Cursor`
 
@@ -1723,6 +1744,7 @@ Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Time
 - info `Practice: made '<s.Id>' here from the find line ('<name>').`
 - info `Practice: ONLINE - <..> '<e.Spot.Id>'.`
 - info `Practice: ONLINE - picked '<e.Spot.Id>'<..>.`
+- info `Practice: <..> the attempt of <..> on '<s.Id>'.`
 - info `Practice: cleared the times of '<s.Id>' (<n> attempt file(s) removed).`
 - warning `Practice: could not clear all the times of '<s.Id>'.`
 - info `Practice: '<s.Id>' keep loaded <..>.`
@@ -1904,7 +1926,7 @@ Written by PracticeRunModule.Recordings.cs; info.
 - info `Recording: replay bar values <what> (<_valuesChosen.Count> shown).`
 - info `Recording: started at (<..>, <..>, <..>).`
 - info `Recording: stopped (<why>) - too short, nothing kept.`
-- info `Recording: watching <..>.`
+- info `Recording: watching <name>.`
 
 ## `Releasing the body failed`
 

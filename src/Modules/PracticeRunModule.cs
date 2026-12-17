@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using BepInEx.Configuration;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
@@ -373,6 +373,7 @@ namespace ForestOverlay.Modules
             if (n < 0) return n;   // the times stay, so the golds stay with them
             // the golds go with the times: the checkpoint segments and the unfinished runs (author, 2026-12-17, T-0840)
             int g = _timer.Store.ClearGolds(s.Id);
+            _timer.Store.ClearPins(s.Id);
             if (_timer.Segment != null && _timer.Segment.Id == s.Id)
             {
                 // the armed spot's copies in memory too, or the rebuilt stats would merge them back in
@@ -383,6 +384,14 @@ namespace ForestOverlay.Modules
             }
             return g < 0 ? -1 : n;
         }
+
+        /// The spot's pinned attempts' file names (T-0897), and the pin on one run file.
+        public System.Collections.Generic.HashSet<string> PinsOf(Segment s) { return _timer.Store.LoadPins(s.Id); }
+        public bool SetPinned(Segment s, Attempt a, bool pinned)
+        {
+            return _timer.Store.SetPinned(s.Id, System.IO.Path.GetFileName(_timer.Store.FileFor(a)), pinned);
+        }
+        public string FileNameOf(Attempt a) { return System.IO.Path.GetFileName(_timer.Store.FileFor(a)); }
 
         /// The spot's saved runs folder removed; the files that went, -1 on a failure.
         public int BridgeDeleteSaved(string id) { return _timer.Store.DeleteFolder(id); }

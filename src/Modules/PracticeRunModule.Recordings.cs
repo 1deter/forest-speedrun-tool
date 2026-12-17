@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using BepInEx.Configuration;
 using ForestOverlay.Core;
@@ -212,11 +212,32 @@ namespace ForestOverlay.Modules
                 _recLoaded = a;
                 _recLoadedFile = file;
             }
-            _watchRun = _recLoaded;
+            PlayRecording(_recLoaded, System.IO.Path.GetFileName(file));
+        }
+
+        /// The replay camera plays `a` (the one WATCH action: the recordings' list and the Practice tab's
+        /// attempts). True when it is on after; when it would not start the reason is returned in `why`.
+        private void PlayRecording(Attempt a, string name)
+        {
+            _watchRun = a;
             StartReplayCamera(true);
-            if (_camOn) Ctx.Log.LogInfo("Recording: watching " + System.IO.Path.GetFileName(file) + ".");
+            if (_camOn) Ctx.Log.LogInfo("Recording: watching " + name + ".");
             else _watchRun = null;
         }
+
+        /// WATCH on a saved attempt of the Practice tab (T-0897): its recording plays in the replay camera;
+        /// watching it again stops. Returns the refusal's words ("" when it plays or stopped).
+        public string WatchAttempt(Attempt a)
+        {
+            if (a == null || a.Samples.Count < 2) return "That attempt has no recording to watch.";
+            if (_camOn && _watchTake && ReferenceEquals(_watchRun, a)) { EndReplayCamera("turned off"); return ""; }
+            if (_camOn) EndReplayCamera("another run picked");
+            PlayRecording(a, FileNameOf(a));
+            return _camOn ? "" : (_takeStatus.text.Length > 0 ? _takeStatus.text : "The replay camera would not start.");
+        }
+
+        /// This attempt is the one being watched.
+        public bool Watching(Attempt a) { return _camOn && _watchTake && ReferenceEquals(_watchRun, a); }
 
         /// Watching recording `i` now.
         private bool WatchingFile(int i)

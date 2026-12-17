@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace ForestOverlay.Data
 {
@@ -10,7 +10,7 @@ namespace ForestOverlay.Data
     // WinPx scaling and show seams; a Unicode glyph may not exist in the
     // game's font). The chevrons are Data/ChevronImage's.
     // ------------------------------------------------------------------
-    public enum IconKind { ChevronDown, ChevronUp, ChevronRight, ChevronLeft, Cross, ArrowUpRight, Reset }
+    public enum IconKind { ChevronDown, ChevronUp, ChevronRight, ChevronLeft, Cross, ArrowUpRight, Reset, Ring, Dot }
 
     public static class IconImage
     {
@@ -29,6 +29,15 @@ namespace ForestOverlay.Data
             if (size < 1 || px < 0 || py < 0 || px >= size || py >= size) return 0f;
             float x = (px + 0.5f) / size, y = (py + 0.5f) / size;
             float d, half;
+            if (kind == IconKind.Ring || kind == IconKind.Dot)
+            {
+                // a kept recording's ring and a pinned one's dot (T-0897; the mock's 11 px circle, its ring 2 px)
+                float dist = (float)Math.Sqrt((x - 0.5f) * (x - 0.5f) + (y - 0.5f) * (y - 0.5f));
+                d = kind == IconKind.Dot ? dist : Math.Abs(dist - 0.32f);
+                half = kind == IconKind.Dot ? 0.45f : 0.09f;
+                float cc = 0.5f - (d - half) * size;
+                return cc < 0f ? 0f : cc > 1f ? 1f : cc;
+            }
             if (kind == IconKind.Cross)
             {
                 d = Math.Min(ChevronImage.Segment(x, y, CrossLo, CrossLo, CrossHi, CrossHi),

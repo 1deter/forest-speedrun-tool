@@ -399,6 +399,8 @@ namespace ForestOverlay.Modules
         public override void DrawMenuFooter(Rect area)
         {
             if (_keysPage == null) _keysPage = Host.Find<SettingsModule>();
+            // any release ends the find's press latch, whichever page's line this is (T-0884 checker)
+            if (Event.current != null && Event.current.rawType == EventType.MouseUp) _findLatched = false;
             float cy = area.y + 13f;
             float right = area.xMax;
             bool live = Live && !(_savestates != null && _savestates.Busy);
@@ -435,7 +437,19 @@ namespace ForestOverlay.Modules
                 return;
             }
             if (FooterAction(ref right, cy, null, "practice.goToSpot", WordRestart, live && s.HasSpawn)) Restart(s, null, RestartFrom.Strip);
+            // a picked attempt (the mock's `att`): ENTER WATCH when its recording is kept, P PIN, beside RESTART.
+            // They act on the press: they appear and go with the pick, so no control id is left to shift.
+            if (PickShown)
+            {
+                bool kept = _pick.Samples.Count >= 2;
+                bool watching = _runs != null && _runs.Watching(_pick);
+                if (FooterAction(ref right, cy, EnterCap, null, watching ? WordStop : WordWatch, live && kept, true)) WatchPicked();
+                if (FooterAction(ref right, cy, PinCap, null, PickIsPinned() ? WordUnpin : WordPin, Live && kept, true)) PinPicked();
+            }
         }
+
+        private static readonly GUIContent PinCap = new GUIContent("P"), WordPin = new GUIContent("PIN"), WordUnpin = new GUIContent("UNPIN"),
+                                           WordWatch = new GUIContent("WATCH"), WordStop = new GUIContent("STOP");
 
         /// ENTER in the find line would make a spot now (Local, a typed name nothing matches).
         private bool FindMakesSpot()
@@ -484,7 +498,8 @@ namespace ForestOverlay.Modules
             right = r.x - 28f;
             if (onPress)
             {
-                if (!can || !MenuRows.Pressed || Event.current.button != 0 || !hot) return false;
+                // the press itself, not one a control drawn earlier (a ConfirmBox, a feature box) already used
+                if (!can || Event.current.type != EventType.MouseDown || Event.current.button != 0 || !hot) return false;
                 Event.current.Use();
                 return true;
             }
