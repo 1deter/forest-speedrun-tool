@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-286 prefixes from 1321 log calls.
+286 prefixes from 1320 log calls.
 
 ## `ActionRecorder`
 
@@ -541,7 +541,6 @@ Written by HudWidgets.Items.cs, HudWidgets.Pages.cs; info / warning.
 - info `Edit HUD: item value <..> hide at 0 <..>.`
 - info `Edit HUD: item value <name> added.`
 - info `Edit HUD: item value <name> removed.`
-- info `Edit HUD: <_picked.ElementName.text> <..>.`
 - info `Edit HUD: <el.ElementName.text> <..>.`
 - info `Edit HUD: text size <..>.`
 - warning `Edit HUD: the <_picked.ElementName.text> page failed (<ex.Message>) - back to the list.`
