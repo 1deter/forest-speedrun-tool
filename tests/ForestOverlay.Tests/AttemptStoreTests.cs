@@ -56,5 +56,21 @@ namespace ForestOverlay.Tests
             Assert.False(Directory.Exists(dir));
             Assert.Equal(0, store.DeleteFolder("sinkhole"));
         }
+
+        [Fact]
+        public void GoldsStampChangesWhenAGoldIsAddedAndIsZeroWithNone()
+        {
+            // T-0844: TIMES reads the golds again when the stamp moves
+            string dir = SpotDir("bridge");
+            AttemptStore store = new AttemptStore(new Log(), _root);
+            File.Delete(Path.Combine(dir, "unfinished.txt"));
+            long one = store.GoldsStamp("bridge");
+            Assert.True(store.HasGolds("bridge"));         // one golds' file is enough
+            File.AppendAllText(Path.Combine(dir, "checkpoint-segments.txt"), "more\n");
+            Assert.NotEqual(one, store.GoldsStamp("bridge"));
+            store.ClearGolds("bridge");
+            Assert.Equal(0L, store.GoldsStamp("bridge"));
+            Assert.Equal(0L, store.GoldsStamp("no-such-spot"));
+        }
     }
 }

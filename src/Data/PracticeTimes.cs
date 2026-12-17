@@ -122,6 +122,17 @@ namespace ForestOverlay.Data
             return best;
         }
 
+        /// The spot's gold segments, row by row (checkpoints, then the end; NaN where none),
+        /// from its checkpoint restarts and unfinished runs alone: what TIMES shows for a spot
+        /// with golds and no attempts (T-0844).
+        public static float[] Golds(int checkpoints, IList<PracticeSegment> segments, IList<UnfinishedAttempt> unfinished, string route)
+        {
+            SplitStats st = SplitStats.Build(new Attempt[0], checkpoints);
+            if (segments != null && segments.Count > 0) PracticeGolds.Apply(st, segments, route);
+            PracticeGolds.ApplyUnfinished(st, unfinished, route);
+            return st.BestSegments;
+        }
+
         /// An attempt's time at split row `row` of `rows` (the last row is the end): NaN when it
         /// has none there (recorded before split times were saved, or not reached).
         public static float SplitAt(Attempt a, int row, int rows)

@@ -120,6 +120,8 @@ namespace ForestOverlay.Modules
         private Segment _timesFor;
         private int _timesFiles = -1;
         private bool _timesGolds;
+        private long _timesGoldsStamp = -1;
+        private bool _splitsAreGolds;   // no attempts: the SPLITS table shows the golds (T-0844)
         private string _timesRoute;
         private float _timesCheckAt;
         private DateTime _timesDay;
@@ -141,7 +143,8 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent SplitsHead = new GUIContent("SPLITS");
         private static readonly GUIContent HeadBest = new GUIContent("BEST"), HeadLast = new GUIContent("LAST"), HeadDelta = new GUIContent("DELTA");
         private static readonly GUIContent NoTimes = new GUIContent("No times yet. Restart the spot and run it.");
-        private static readonly GUIContent GoldsOnly = new GUIContent("No attempts yet. Golds from earlier runs stay until CLEAR TIMES.");
+        private static readonly GUIContent NoAttempts = new GUIContent("No attempts");
+        private static readonly GUIContent HeadGold = new GUIContent("GOLD");
         private static readonly GUIContent TimingOff = new GUIContent("Timing is off. Switch it on in Settings > GENERAL to time spots.");
         private static readonly GUIContent NotTimed = new GUIContent("This spot is not timed. Tick TIMED on the right to time it.");
 
@@ -154,10 +157,12 @@ namespace ForestOverlay.Modules
             if (!changed && Time.unscaledTime < _timesCheckAt) return;
             _timesCheckAt = Time.unscaledTime + 1.5f;
             int n = s.IsTimed ? _attempts.CountFiles(s.Id) : 0;
-            _timesGolds = s.IsTimed && _attempts.HasGolds(s.Id);   // read here, off the draw (T-0843)
+            long golds = s.IsTimed ? _attempts.GoldsStamp(s.Id) : 0;   // read here, off the draw (T-0843)
+            _timesGolds = golds > 0;
             string route = s.IsTimed ? s.RouteFingerprint() : "";
-            if (!changed && n == _timesFiles && route == _timesRoute && DateTime.Now.Date == _timesDay) return;
+            if (!changed && n == _timesFiles && golds == _timesGoldsStamp && route == _timesRoute && DateTime.Now.Date == _timesDay) return;
             _timesFiles = n;
+            _timesGoldsStamp = golds;
             _timesRoute = route;
             BuildTimes(s);
         }
@@ -168,8 +173,14 @@ namespace ForestOverlay.Modules
             _timesDay = now.Date;
             _splitCount = 0;
             _attemptCount = 0;
+            _splitsAreGolds = false;
             if (_runs == null || !s.IsTimed) return;
             _runs.OwnAttempts(s, _timesAttempts);
+            if (_timesAttempts.Count == 0)
+            {
+                if (_timesGolds) BuildGolds(s);
+                return;
+            }
             AttemptDays.NewestFirst(_timesAttempts, _timesOrder);
 
             // the splits: BEST = the best attempt's, LAST = the newest finished one's, DELTA = LAST
@@ -229,6 +240,25 @@ namespace ForestOverlay.Modules
             }
         }
 
+        /// No attempts, golds kept: the SPLITS table lists the gold segments alone.
+        private void BuildGolds(Segment s)
+        {
+            string route = s.RouteFingerprint();
+            float[] golds = SpotBest.Golds(s.Checkpoints.Count, _attempts.LoadPracticeSegments(s.Id), _attempts.LoadUnfinished(s.Id), route);
+            for (int r = 0; r < golds.Length; r++)
+            {
+                SplitLine line;
+                if (r < _splitLines.Count) line = _splitLines[r]; else { line = new SplitLine(); _splitLines.Add(line); }
+                line.Name.text = s.SplitName(r);
+                line.Best.text = SplitTable.Time(golds[r], 2);
+                line.Last.text = "";
+                line.Delta.text = "";
+                line.Ahead = 0;
+            }
+            _splitCount = golds.Length;
+            _splitsAreGolds = true;
+        }
+
         private AttemptLine NextAttemptLine()
         {
             AttemptLine l;
@@ -259,16 +289,21 @@ namespace ForestOverlay.Modules
 
             if (!Host.FeatureShown(ForestOverlay.Data.Feature.Timing)) { UiText.DrawDim(x, y + 4f, w, TimingOff); return; }
             if (!s.IsTimed) { UiText.DrawDim(x, y + 4f, w, NotTimed); return; }
-            if (_attemptCount == 0) { UiText.DrawDim(x, y + 4f, w, _timesGolds ? GoldsOnly : NoTimes); return; }   // golds only (T-0844)
+            if (_attemptCount == 0 && !_splitsAreGolds) { UiText.DrawDim(x, y + 4f, w, NoTimes); return; }
 
             // the splits table: name, then BEST LAST DELTA at fixed columns
             MenuRows.PaintBand(new Rect(x, y, w, MenuRows.BandH), SplitsHead, -1, false);
             y += MenuRows.BandH;
             const float ColW = 64f;
             float dx = x + w - MenuRows.BandPad - ColW, lx = dx - ColW, bx = lx - ColW;
-            MenuRows.Text(new Rect(bx, y, ColW, TableRowH), HeadBest, MenuRows.CapSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
-            MenuRows.Text(new Rect(lx, y, ColW, TableRowH), HeadLast, MenuRows.CapSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
-            MenuRows.Text(new Rect(dx, y, ColW, TableRowH), HeadDelta, MenuRows.CapSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
+            if (_splitsAreGolds)   // golds alone: one column, at the right (T-0844)
+                MenuRows.Text(new Rect(dx, y, ColW, TableRowH), HeadGold, MenuRows.CapSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
+            else
+            {
+                MenuRows.Text(new Rect(bx, y, ColW, TableRowH), HeadBest, MenuRows.CapSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
+                MenuRows.Text(new Rect(lx, y, ColW, TableRowH), HeadLast, MenuRows.CapSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
+                MenuRows.Text(new Rect(dx, y, ColW, TableRowH), HeadDelta, MenuRows.CapSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
+            }
             y += TableRowH;
             if (_splitCount > 0)
             {
@@ -285,6 +320,11 @@ namespace ForestOverlay.Modules
                     float ry = y + n * TableRowH;
                     MenuRows.RowLine(x, ry, w - shift);
                     MenuRows.Text(new Rect(x + 10f, ry, bx - x - 18f - shift, TableRowH), line.Name, MenuRows.FitSize(line.Name, 13, bx - x - 18f - shift), TextAnchor.MiddleLeft, MenuRows.White, false);
+                    if (_splitsAreGolds)
+                    {
+                        MenuRows.Text(new Rect(dx - shift, ry, ColW, TableRowH), line.Best, 12, TextAnchor.MiddleRight, MenuRows.White, false);
+                        continue;
+                    }
                     MenuRows.Text(new Rect(bx - shift, ry, ColW, TableRowH), line.Best, 12, TextAnchor.MiddleRight, MenuRows.White, false);
                     MenuRows.Text(new Rect(lx - shift, ry, ColW, TableRowH), line.Last, 12, TextAnchor.MiddleRight, MenuRows.White, false);
                     MenuRows.Text(new Rect(dx - shift, ry, ColW, TableRowH), line.Delta, 12, TextAnchor.MiddleRight,
@@ -296,6 +336,7 @@ namespace ForestOverlay.Modules
             // the attempts under day bands, whole rows, the wheel one row a step
             MenuRows.PaintBand(new Rect(x, y, w, MenuRows.BandH), _attemptsHead, -1, false);
             y += MenuRows.BandH;
+            if (_attemptCount == 0) { UiText.DrawDim(x, y + 4f, w, NoAttempts); return; }   // golds alone (T-0844)
             int avis = Mathf.Max(1, (int)((area.yMax - y) / k.H));
             bool ascroll = _attemptCount > avis;
             _attemptFirst = RowScroll.Clamp(_attemptFirst, _attemptCount, avis);
