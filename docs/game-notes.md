@@ -2323,7 +2323,11 @@ and a forward that moves the camera further per look of that thread
 would skip one (the reading, not seen live: x1 gives vanilla's 1198). At control the visible zones (27) and drawn instances (320)
 were vanilla's. After a save load x3 gave 176 trees at site 8 (5 of 5)
 against vanilla's 179-185 (n 5; T-0832). ForestOverlay runs x1 until the
-plane is down since (`NewGameStart.FlightRate`).
+plane is down since (`NewGameStart.FlightRate`): trees after a load 179-180
+(PR 64 round 6), but site 5's slots stayed 498. Those zones spawn just
+after the plane is down: x1 for 0.1 s more gave 498, 0.25 s 1192, 0.5 s
+and more 1198 (round 8, n 1 each), so x1 runs 0.5 s past it
+(`FlightExtra`, T-0838).
 
 **The in-game loading screen has readers** (IL, 2026-12-09).
 `HudGui.Loading._cam` is `HudGui/HUD_Ngui/LoadCam` (a camera that covers

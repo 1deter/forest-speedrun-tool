@@ -33,7 +33,7 @@ namespace ForestOverlay.Game
     //    cutscene took it) - as a runner pressing Skip at once.
     // 5. The way in runs at Time.timeScale FlightRate (1) until the plane
     //    is down (Clock.planecrash false), and FlightExtra game seconds
-    //    after (0; T-0838's bisect lever): the greeble zones the camera
+    //    after (0.5; T-0838, site 5's far greeble zones): the greeble zones the camera
     //    passes spawn from a thread that samples in real time (T-0831, IL;
     //    the trees after a save load are the suspect, T-0832). Then the crash and wake-up run at FastForward (game
     //    time: every timer the game runs keeps its place relative to
@@ -124,11 +124,13 @@ namespace ForestOverlay.Game
         public static float FlightRate = 1f;
 
         /// Game seconds FlightRate keeps running after the plane is down,
-        /// bridge-tunable, 0 by default (T-0838's bisect lever): at site 5 the
-        /// x1 flight did not bring back the 21 far greeble zones (498 slots
-        /// against 1198, PR 64 round 6) while x1 to control did, so they
-        /// spawn somewhere between the plane down and control.
-        public static float FlightExtra = 0f;
+        /// bridge-tunable (T-0838, mechanism 6): at site 5 the x1 flight did
+        /// not bring back the 21 far greeble zones (498 slots against 1198,
+        /// PR 64 round 6) while x1 to control did. The tester's bisect (round
+        /// 8, n 1 each): 0 and 0.1 s gave 498, 0.25 s 1192, 0.5 s and more
+        /// 1198 (vanilla 1198-1242), trees unchanged; 0.5 s costs ~0.35 s to
+        /// control. 0 = mechanism 5.
+        public static float FlightExtra = 0.5f;
 
         /// Seconds the title screen is left to settle after the hop from in game.
         public static float TitleSettle = 0.5f;

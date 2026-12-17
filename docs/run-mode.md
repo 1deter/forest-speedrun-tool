@@ -243,8 +243,9 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   tester's round 6 decides.
   Round 6: the trees after a load are back (179-180 against 179-185),
   ~2 s more to control; site 5's slots are not (498): those zones spawn
-  after the plane is down, `FlightExtra` (game seconds of x1 past it, 0)
-  is T-0838's lever to find when.
+  after the plane is down, `FlightExtra` (game seconds of x1 past it)
+  is T-0838's lever to find when. Round 8: 0.25 s gave 1192, 0.5 s 1198
+  (vanilla's), so `FlightExtra` is 0.5 (mechanism 6, ~0.35 s more).
   Before it (mechanism 1) a long frame at x10 was up to 3.33 s of game
   time and control came 7.5-11 s of game clock and 0.9-1.1 degrees of day
   late. Measured (bridge 2026-12-12, 26 starts): clock 16.23-16.55 s and
