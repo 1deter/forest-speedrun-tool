@@ -232,6 +232,20 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   place within 2 mm); the old 0.1667 step at x3 gives 113 at site 8
   again; x4 sits on the edge of vanilla's range and x5 / x10 below it, so
   x3 is the fastest rate that matches. After a save load: T-0832.
+  **x1 until the plane is down since T-0831 / T-0832 (mechanism 5).**
+  The camera's pass over the forest on the way in spawns greeble zones
+  through a background thread that samples in real time: at site 5 x3
+  left 21 far fern / bush / cliff zones unspawned (slots 498 against
+  1198, x1 1198), and after a save load x3 gave 176 trees at site 8
+  against vanilla's 179-185. `NewGameStart.FlightRate` (1; 0 = x3 all
+  the way) runs from the skip until `Clock.planecrash` goes false (~4 s
+  of game time), then x3 with the cap. About 2.7 s more to control; the
+  tester's round 6 decides.
+  Round 6: the trees after a load are back (179-180 against 179-185),
+  ~2 s more to control; site 5's slots are not (498): those zones spawn
+  after the plane is down, `FlightExtra` (game seconds of x1 past it)
+  is T-0838's lever to find when. Round 8: 0.25 s gave 1192, 0.5 s 1198
+  (vanilla's), so `FlightExtra` is 0.5 (mechanism 6, ~0.35 s more).
   Before it (mechanism 1) a long frame at x10 was up to 3.33 s of game
   time and control came 7.5-11 s of game clock and 0.9-1.1 degrees of day
   late. Measured (bridge 2026-12-12, 26 starts): clock 16.23-16.55 s and

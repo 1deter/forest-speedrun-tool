@@ -15,8 +15,13 @@ namespace ForestOverlay.Game
     // (11 materials, 0 the blank page; pickups 9 and 10 seen live). The
     // game counts no total, so neither does this - it says which are found.
     //
-    // The view sits under its own root and is inactive: found with
-    // FindObjectsOfTypeAll once per load (gotcha 11), re-found when it goes.
+    // The view sits under its own root and is inactive: found under
+    // PlayerInventory._inventoryGO (the "INVENTORY" scene root, Game/
+    // SavestateBridge) with inactive children, FindObjectsOfTypeAll (gotcha
+    // 11) only when that finds none; re-found when it goes. No search with
+    // no player inventory (the title). The full scan every 10 s through a
+    // load was the collectibles module's last ~20 ms tick (T-0839, PR 64
+    // round 7).
     // ------------------------------------------------------------------
     public static class DrawingsReader
     {
@@ -48,11 +53,17 @@ namespace ForestOverlay.Game
                 {
                     if (Time.unscaledTime < _nextSearch) return new int[0];
                     _nextSearch = Time.unscaledTime + 10f;
-                    UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(_type);
-                    for (int i = 0; i < all.Length; i++)
+                    Component inv = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", "Inventory") as Component;
+                    if (inv == null) return new int[0];   // no game loaded
+                    _view = UnderInventoryRoot(inv);
+                    if (_view == null)
                     {
-                        Component c = all[i] as Component;
-                        if (c != null && c.gameObject.scene.IsValid()) { _view = c; break; }
+                        UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(_type);
+                        for (int i = 0; i < all.Length; i++)
+                        {
+                            Component c = all[i] as Component;
+                            if (c != null && c.gameObject.scene.IsValid()) { _view = c; break; }
+                        }
                     }
                     if (_view == null) return new int[0];
                 }
@@ -63,6 +74,21 @@ namespace ForestOverlay.Game
                 return found.ToArray();
             }
             catch (Exception) { return new int[0]; }
+        }
+
+        private static FieldInfo _inventoryGo;   // PlayerInventory._inventoryGO
+
+        private static Component UnderInventoryRoot(Component inv)
+        {
+            if (_inventoryGo == null)
+                _inventoryGo = inv.GetType().GetField("_inventoryGO", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            if (_inventoryGo == null) return null;
+            GameObject root = _inventoryGo.GetValue(inv) as GameObject;
+            if (root == null) return null;
+            Component[] views = root.GetComponentsInChildren(_type, true);
+            for (int i = 0; i < views.Length; i++)
+                if (views[i] != null) return views[i];
+            return null;
         }
 
         /// After a load (T-0034): the search can run during the load and

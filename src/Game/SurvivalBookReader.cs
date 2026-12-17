@@ -92,8 +92,13 @@ namespace ForestOverlay.Game
 
                 // The serialisable version is the live one in current builds;
                 // the older type is checked too rather than assuming.
-                if (!Bind("TheForest.Player.SerializableSurvivalBookTodo"))
-                    Bind("TheForest.Player.SurvivalBookTodo");
+                // Both types under the player first (TodoList sits there,
+                // game-notes *Survival book*), a full scan only after both
+                // missed (T-0839).
+                if (!Bind("TheForest.Player.SerializableSurvivalBookTodo", false) &&
+                    !Bind("TheForest.Player.SurvivalBookTodo", false) &&
+                    !Bind("TheForest.Player.SerializableSurvivalBookTodo", true))
+                    Bind("TheForest.Player.SurvivalBookTodo", true);
                 if (_host == null) return;
             }
 
@@ -116,22 +121,28 @@ namespace ForestOverlay.Game
             }
         }
 
-        private bool Bind(string typeName)
+        private bool Bind(string typeName, bool scan)
         {
             Type type = GameBridge.FindGameType(typeName);
             if (type == null) return false;
 
-            UnityEngine.Object[] found;
-            try { found = Resources.FindObjectsOfTypeAll(type); }
-            catch (Exception) { return false; }
-            if (found == null) return false;
-
-            // Also returns prefab assets; only a scene instance is live.
-            Component host = null;
-            for (int i = 0; i < found.Length && host == null; i++)
+            // The to-do list is under the player: a walk of its children, or
+            // with scan the full scan (every loaded object; T-0839).
+            Component host = scan ? null : PlayerParts.Under(type);
+            if (host == null)
             {
-                Component c = found[i] as Component;
-                if (c != null && c.gameObject.scene.IsValid()) host = c;
+                if (!scan) return false;
+                UnityEngine.Object[] found;
+                try { found = Resources.FindObjectsOfTypeAll(type); }
+                catch (Exception) { return false; }
+                if (found == null) return false;
+
+                // Also returns prefab assets; only a scene instance is live.
+                for (int i = 0; i < found.Length && host == null; i++)
+                {
+                    Component c = found[i] as Component;
+                    if (c != null && c.gameObject.scene.IsValid()) host = c;
+                }
             }
             if (host == null) return false;
 
