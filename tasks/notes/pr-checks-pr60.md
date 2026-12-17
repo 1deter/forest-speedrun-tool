@@ -258,3 +258,45 @@ Set-up: Slot1 / Slot3 copied to `*.deter-backup-pr60r7`, BepInEx config folder c
 - **Step 4, game (Dev pair, 40a5be9b, TitlePrefabsWhileIdle true in the cfg):** FAILS at Apply: log `Performance patch 'TitlePrefabsWhileIdle': failed: Object reference not set to an instance of an object.` No `made while the title idles` and no `handed over` line (title sat 16 s). Continue: `Load timing: hitch 1765 ms`, `Resume` 1.91 s (switch off, n 1: hitch 1773, Resume 1.92). Only 1 load each (off, on); 3 + 3 not done because the patch never applied. Likely location: `src/Game/TitlePrefabs.cs` `Apply` (the `harmony.Patch(_one, prefix: pre)` / `GetMethod("Prefix")` lines), or the patched overload; not read further.
 - **Step 5 (T-0799 caves):** 1 exit (tp 428 78 -4 from the Cave 6 spot), not 2. `GC.CollectionCount(0)` read 88 at the exit and the frames right after (the bridge's calls ran in one frame, so no per-frame stamps), 92 three seconds later: +4 GCs, and no `Load timing: GC.Collect by` line in the window; the named line is `UnloadUnusedAssets by SceneUnloadInCave.DelayedCleanUp: 751 ms, 43 frame(s), longest 136 ms` (same for GreebleZonesManager.DelayedCleanUp), then `hitch 368 ms`. So the 4 GCs have no named caller. ILScan `refs GC::Collect`: no hit in SceneUnloadInCave / GreebleZonesManager / dragAwayCutScene; `refs UnloadUnusedAssets` (ResourcesHelper.UnloadUnusedAssets) is called from GreebleZonesManager::DelayedCleanUp, PlayerStats/<dragAwayCutScene>.MoveNext and SceneUnloadInCave::DelayedCleanUp. Per-frame correlation with the 113-126 ms frames NOT done.
 - Clean-up: cfg restored from the pre-test copy, categories.txt unchanged, Slot1 / Slot3 identical to `*.deter-backup-pr60r7` (the backup folders are left in SinglePlayer: my rm was blocked by a safety check; delete them by hand), full Dev pair from main-473 deployed, game closed, pr60-check back at eeb7223c, lock freed.
+
+## Round 7, rest / Round 8 (forest-tester, 2026-12-17, EXPO off since 2026-12-16 - every timing below is without the EXPO profile)
+
+### T-0838 step 1 (40a5be9b, Dev run file alone, sampler, P12a site 5 = planecrashPos2, n 1 each; `set static:ForestOverlay.Game.NewGameStart FlightExtra N` at the title via R3_SET; fields at control+35, since = sampler `since_plane` at control)
+| FlightExtra (game s after the plane is down) | trees | CGR | slots | since plane at control |
+|---|---|---|---|---|
+| 0 | 79 | 489 | **498** | 8.08 s |
+| 0.1 | 79 | 489 | **498** | 8.15 s |
+| 0.25 | 82 | 494 | **1192** | 8.17 s |
+| 0.5 | 79 | 489 | **1198** | 8.43 s |
+| 1 | 79 | 489 | 1198 | 8.68 s |
+| 2 | 79 | 489 | 1198 | 9.15 s |
+| 4 | 79 | 489 | 1198 | 10.41 s |
+| 8 | 79 | 489 | 1198 | 13.07 s |
+Slots flip from 498 to ~1198 between 0.1 and 0.25 game s of x1 after the plane is down; 0.5 s gives the full 1198 (vanilla 1198-1242) for +0.35 s to control over FlightExtra 0 (n 1 each, noisy). Trees/CGR unchanged. (Log line at 8: "x1 until the plane was down (4.0 s real) and 8.0 s of game time after".) Zone dump (step 2): see below if run.
+
+Zone dump (T-0838 step 2), FastForward 1 at site 5, bridge poller (the 21 zones of zones-ff1-not-x3.tsv matched by position, `GreebleZone.instances.Length` + camera + Time.time every ~0.2 s wall = 0.2 s game time at x1): INCONCLUSIVE. Three tries: the zones are not visible to `type GreebleZone` until the scene is up (first match at game Time.time ~12.9, wall 13 s after the launch, camera at (154.8, 108.8, 472.5) on the way in, 380 m before the crash site at (240.7, 70.7, 853.1)); at the first successful read the arrays already counted 21/21 on the first poll, then 14/21, 28/21 (my reply-count regex overlapped), 21/21, so I cannot say when each got its array. The poll cannot see the zones before the plane's flight is well under way, so "when the 21 zones get arrays" would need the poller started inside the scene load (or a plugin-side log of the first non-null `instances` per zone). The slots table above (flip between 0.1 and 0.25 s of x1 after the plane is down) is the usable result.
+
+### Main side T-0839 (main-473 7f0d13a4, v0.24.473 Dev pair, MeasureModules on, 100% features on, Continue Slot 1 from the title, a fresh launch each, `_nextSlowReport.Clear` every ~0.2 s for 40 s; EXPO off)
+| load | `Slow tick: 'collectibles'` (ms, in order) | Perf (30 s) overlay-tick max |
+|---|---|---|
+| 1 | 16.4, 53.4, 21.2 | 53.41 |
+| 2 | 19.6, 55.8, 19.2 | 55.88 |
+| 3 | 5.5, 68.6, 19.7 | 68.64 |
+No `Collectibles refresh:` lines on main (the line is the PR's). Round 6 main: 51.7-67.3 - same.
+
+### Round 8 T-0839 (PR head 7152f4f8, Dev pair, same set-up; the tab's "Overlay features" box answered with A + Enter first: EVERYTHING)
+| load | `Slow tick: 'collectibles'` | Perf (30 s) overlay-tick max | `Collectibles refresh:` |
+|---|---|---|---|
+| 1 | 5.0 | 5.07 | none |
+| 2 | none (max <= 5.0) | 5.00 | none |
+| 3 | none | 7.15 | none |
+**PASS: collectibles tick max under 10 ms (5.0, 5.0, 7.15 against main's 53-69 and the 40e... earlier PR 19.9-25.9).** The module ran (`Nature guide: 43 entries` logged in loads 1 and 3). Collectibles tab (shot after load 3, `mcp-120311-906.png`): nature guide 35 / 43, to-do 18 / 21, Megan drawings 4 / 4, Timmy drawings 5 / 8, FOUND 142 / 201 - the same as after the first Continue (`mcp-115800-108.png`, the guide before the first load of the session) and after the death reload.
+
+### Death reload on the PR build (7152f4f8, OnDeath = ReloadSave, QuickLoadSkipMenu true)
+`Stats.KillPlayer` on the SURFACE also gives the game's own scripted death (player moved to (-682, 104, 1101), no reload): it is not the Fell path. `LocalPlayer.Stats.Fell` (the sampler's "die") does: log `Death (Capture, ReloadSave): reloads the save`, `Quick-load: loading slot 1 from in game (no menu)`, `Load 2 finished: Mono heap 584 MB`, `Nature guide: 43 entries` parsed again. Collectibles tab after the reload (`mcp-121044-348.png`): 35 / 43, 18 / 21, drawings 4 / 4 and 5 / 8: **PASS**. A `Slow tick: 'deaths' took 405 ms - a garbage collection ran inside it` during the reload.
+
+### T-0795 (7152f4f8), switch `TitlePrefabsWhileIdle = true`: FAIL, cause found
+Apply now works: `Performance: the title's prefab request patches LoadAsync(string); LoadAsync(string, Type) is an internal call, left alone.` / `Performance patch 'TitlePrefabsWhileIdle': on.` But no `made while the title idles` line in 35 s at the title with no input, no `handed over`; Continue still `hitch 1766 / 1759 ms`, `Resume` 1.91 s (n 2 on; off n 1 in round 7: 1773 / 1.92 s). Probe at the idle title: `TitlePrefabs._madeThisTitle = True`, `_ready = null`, `_madeAt = 0`, `GameLoading.Now = True`, `AtTitleScreen = True`, `Input.anyKey` False, mouse still. So `Tick` returns at `if (GameLoading.Now) { _madeThisTitle = true; return; }` (src/Game/TitlePrefabs.cs, in Tick): GameLoading.Now is already true at the idle title (the title's own scene load / PreloadSerializerPrefabs), so the request is never made. 3 + 3 loads not done (nothing to compare). Die -> title -> Continue not done for this switch.
+
+### Other
+- e2e `--smoke` on the PR pair: 2/2 journeys pass (launch 32 s, restart 8 s); its hygiene check flagged my restored cfg being regenerated by the plugin (new default keys), not a plugin fault. Report tests/e2e/reports/20261217-121051.smoke.md (not committed).
