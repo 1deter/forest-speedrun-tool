@@ -94,7 +94,7 @@ namespace ForestOverlay.Modules
             ApplyCaps();
             LogStore.Init(ctx.Log, OverlayPlugin.PluginGuid);
             // the cap is GAME's Logs in the inventory: the key opens Settings there, the row lit (T-0784)
-            LogStore.Full = cap => Ctx.Notice.ShowAt(NoticeKind.NotDone, "LOGS FULL", "the inventory holds " + cap, SettingsModule.TabId, "Settings",
+            LogStore.Full = cap => Ctx.Notice.ShowAt(NoticeKind.Happened, "LOGS FULL", "the inventory holds " + cap, SettingsModule.TabId, "Settings",
                                                      SettingRows.PageOf(SettingRows.Logs), SettingRows.Logs);
             ctx.InventoryTools = this;   // InventoryModule reads the Logs HUD value
             ctx.SettingsParts.Register("settings.game", DrawGamePage);   // Settings > GAME (T-0781)

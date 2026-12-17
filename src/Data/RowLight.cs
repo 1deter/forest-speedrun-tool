@@ -49,11 +49,13 @@ namespace ForestOverlay.Data
         /// True while `row` is the lit row and not yet settled.
         public bool Lit(string row, float now) { return Alpha(row, now) > 0f; }
 
-        /// True once for the lit row: the first draw of it brings it into view.
-        public bool TakeReveal(string row)
+        /// True once for the lit row: the first draw of it brings it into view, and its clock
+        /// starts at `now` there, so a slow first frame does not eat the lit second (I-0221).
+        public bool TakeReveal(string row, float now)
         {
             if (!_reveal || !string.Equals(row, _row)) return false;
             _reveal = false;
+            _start = now;
             return true;
         }
 

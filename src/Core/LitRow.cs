@@ -22,7 +22,7 @@ namespace ForestOverlay.Core
             if (light == null) return;
             if (light.RevealWaits(row) && MenuRows.Repaint)
             {
-                light.TakeReveal(row);
+                light.TakeReveal(row, Time.unscaledTime);
                 BlockFrame.Show(r);
             }
             Band(r, light.Alpha(row, Time.unscaledTime));
@@ -34,8 +34,11 @@ namespace ForestOverlay.Core
         {
             if (alpha <= 0f) return;
             Color y = MenuRows.Yellow;
-            MenuRows.Fill(new Rect(r.x - Pad, r.y, r.width + Pad * 2f, r.height), new Color(y.r, y.g, y.b, BandAlpha * alpha));
-            MenuRows.Fill(new Rect(r.x - Pad, r.y, Edge, r.height), new Color(y.r, y.g, y.b, alpha));
+            // the mock's 10 px pad to the left, but never past the page's own edge: a row at x 0
+            // in a clipped page keeps its yellow edge in view (I-0220)
+            float left = r.x - Pad < 0f ? 0f : r.x - Pad;
+            MenuRows.Fill(new Rect(left, r.y, r.xMax + Pad - left, r.height), new Color(y.r, y.g, y.b, BandAlpha * alpha));
+            MenuRows.Fill(new Rect(left, r.y, Edge, r.height), new Color(y.r, y.g, y.b, alpha));
         }
     }
 }

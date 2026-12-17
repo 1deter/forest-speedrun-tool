@@ -43,14 +43,25 @@ namespace ForestOverlay.Tests
         {
             RowLight l = new RowLight();
             l.Light(SettingRows.Runs, 0f);
-            Assert.False(l.TakeReveal(SettingRows.HeldProblems));
+            Assert.False(l.TakeReveal(SettingRows.HeldProblems, 0f));
             Assert.True(l.RevealWaits(SettingRows.Runs));
-            Assert.True(l.TakeReveal(SettingRows.Runs));
-            Assert.False(l.TakeReveal(SettingRows.Runs));
+            Assert.True(l.TakeReveal(SettingRows.Runs, 0f));
+            Assert.False(l.TakeReveal(SettingRows.Runs, 0f));
             Assert.False(l.RevealWaits(SettingRows.Runs));
             Assert.True(l.Lit(SettingRows.Runs, 0.2f));                      // still lit after the scroll
             l.Light("", 1f);
             Assert.False(l.RevealWaits(""));
+        }
+
+        [Fact]
+        public void TheClockStartsAtTheFirstDraw()
+        {
+            RowLight l = new RowLight();
+            l.Light(SettingRows.Logs, 0f);
+            Assert.True(l.TakeReveal(SettingRows.Logs, 3f));                // a slow first frame (I-0221)
+            Assert.Equal(1f, l.Alpha(SettingRows.Logs, 3f + RowLight.HoldSeconds * 0.9f));
+            l.Clear();
+            Assert.False(l.RevealWaits(SettingRows.Logs));                  // another page dropped it
         }
 
         [Fact]

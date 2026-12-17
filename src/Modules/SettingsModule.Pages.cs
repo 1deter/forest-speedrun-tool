@@ -243,7 +243,7 @@ namespace ForestOverlay.Modules
                 _blocks.Commit(y + _off, body.height, RowH);
             }
             else _frame.Unwatch(y + _off + 8f);
-            if (_showScroll && _showTop >= 0f) { _showScroll = false; Ctx.Lit.TakeReveal(Ctx.Lit.Row); _blocks.Reveal(_showTop, RowH, _showX); }
+            if (_showScroll && _showTop >= 0f) { _showScroll = false; Ctx.Lit.TakeReveal(Ctx.Lit.Row, Time.unscaledTime); _blocks.Reveal(_showTop, RowH, _showX); }
             WinPx.EndGroup();
             GUI.enabled = was;
 
@@ -278,10 +278,8 @@ namespace ForestOverlay.Modules
                 if (on) MenuRows.Fill(new Rect(x, PageRowH - 1f, _pageW[i], 2f), MenuRows.Yellow);
                 if (MenuRows.Click(r) && !on)
                 {
-                    _page = i;
-                    _blocks.First = 0;
-                    if (map.AwaitingRebind != null && ListOf(map.AwaitingRebind.Id) == 0) map.AwaitingRebind = null;
-                    if (_edit != EditNone) CommitEdit();
+                    OpenPage(i, map);
+                    Ctx.Lit.Clear();   // a light waiting on another page is dropped (I-0221)
                 }
                 x += _pageW[i] + 26f;
             }
@@ -497,13 +495,22 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Settings: KEYS opened at '" + id + "' from a key cap.");
         }
 
+        /// Turns to `page` as a click on its name does: its top, a rebind waiting on another page
+        /// dropped, a typed value committed.
+        private void OpenPage(int page, HotkeyMap map)
+        {
+            _page = page;
+            _blocks.First = 0;
+            if (map != null && map.AwaitingRebind != null && ListOf(map.AwaitingRebind.Id) == 0) map.AwaitingRebind = null;
+            if (_edit != EditNone) CommitEdit();
+        }
+
         /// A notice's key opens Settings at a setting (T-0784): its page, the row lit a moment
         /// and brought into view by the row's own draw (Core/LitRow.Mark).
         public override void ShowTarget(int page, string row)
         {
             if (page < 0 || page >= _pageOn.Length) return;
-            if (_edit != EditNone) CommitEdit();
-            _page = page;
+            OpenPage(page, Host.Hotkeys);   // the page's top, as a click on its name does
             _showScroll = false;
             if (!string.IsNullOrEmpty(row)) Ctx.Lit.Light(row, Time.unscaledTime);
         }

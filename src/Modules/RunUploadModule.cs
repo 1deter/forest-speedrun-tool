@@ -153,7 +153,7 @@ namespace ForestOverlay.Modules
             _mergeNotice = MergeNoticeDone;
             // the switch is GENERAL's Runs row: the key opens Settings there, the row lit (T-0784)
             if (Ctx.Notice != null)
-                Ctx.Notice.ShowAt(NoticeKind.Waits, "SENDING RUNS IS OFF", "runs and attempts are one switch now", SettingsModule.TabId, "Settings",
+                Ctx.Notice.ShowAt(NoticeKind.Happened, "SENDING RUNS IS OFF", "runs and attempts are one switch now", SettingsModule.TabId, "Settings",
                                   SettingRows.PageOf(SettingRows.Runs), SettingRows.Runs, 10f);
             Ctx.Log.LogInfo("Upload: the one-switch notice is on screen.");
         }
