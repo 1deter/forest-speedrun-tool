@@ -623,7 +623,8 @@ namespace ForestOverlay.Modules
             HundredPlan plan = _plan;
             HundredView v = null;
             // The tab's plan keeps each block in its place; used while it fits.
-            if (plan != null && _fitScreen == Screen.width * 10000 + Screen.height && plan.NatExtent <= maxW)
+            // ...and only one made for these blocks (T-0909: a plan of 3 blocks met 6 and threw)
+            if (plan != null && plan.Covers(blocks.Count) && _fitScreen == Screen.width * 10000 + Screen.height && plan.NatExtent <= maxW)
             {
                 v = HundredLayout.Fit(blocks, mode, plan, _peekMeter, true);
                 if (v.Height * HundredLayout.RowPx * v.Scale > maxH) v = null;

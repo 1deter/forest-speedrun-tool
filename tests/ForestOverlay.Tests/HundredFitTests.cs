@@ -128,6 +128,18 @@ namespace ForestOverlay.Tests
             Assert.True(peek.Width <= width + 0.5f);
         }
 
+        // T-0909: a plan made while the list was read in part (3 blocks) is not one for 6
+        [Fact]
+        public void APlanCoversOnlyTheBlocksItWasMadeFor()
+        {
+            List<HundredBlock> blocks = Tab();
+            HundredPlan few = HundredLayout.MakePlan(blocks.GetRange(0, 3), 1728f, 770f, Meter);
+            Assert.True(few.Covers(3));
+            Assert.False(few.Covers(blocks.Count));
+            Assert.True(HundredLayout.MakePlan(blocks, 1728f, 770f, Meter).Covers(blocks.Count));
+            Assert.False(new HundredPlan().Covers(0 + 1));
+        }
+
         [Fact]
         public void MissingBlockWithFewerColumns_GetsOneWiderColumn_NotAHalfWidthOne()
         {

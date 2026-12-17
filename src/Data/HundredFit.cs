@@ -40,6 +40,15 @@ namespace ForestOverlay.Data
         /// whether they fit it (false: the names are cut to fit).
         public float Width, NatTotal, NatExtent;
         public bool Fits;
+
+        /// Whether this plan was made for `blocks` blocks: a plan made while the list was read in
+        /// part has fewer slots, and Fit on more blocks ran off its arrays (T-0909).
+        public bool Covers(int blocks)
+        {
+            return X != null && W != null && NatX != null && NatW != null && Span != null && Spr != null
+                && X.Length == blocks && W.Length == blocks && NatX.Length == blocks && NatW.Length == blocks
+                && Span.Length == blocks && Spr.Length == blocks;
+        }
     }
 
     public static partial class HundredLayout
