@@ -169,14 +169,13 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-17 (project mode: merge thread, batch 18; v0.24.476
-  pre-release, .442-.476 wait for the promote):** merged PR 69 (round-3
-  UI audit fixes T-0861..T-0867) and PR 68 (T-0864 Dev update-check
-  override for T-0612 arm U), plus the tester notes (PR 68, PR 69,
-  v0.24.475 smoke, T-0533 light, T-0534 run file alone, mock audit r3,
-  handover, live look with T-0872). T-0870 closed as T-0871's duplicate.
-  Tag and smoke (T-0873) from the PC tester. Parked: docs/tasks.md.
-  Next: the coordinator's next runs; docs/areas/cloud.md for project mode.
+- **2026-12-17 (project mode: merge thread, batch 19; v0.24.477
+  pre-release, .442-.477 wait for the promote):** merged PR 71 (T-0875
+  Item caps tie order; T-0872 the site attempt page's red reasons; T-0874
+  e2e timed flake filed) at its tested c8eacb83, plus the tester notes
+  (PR 71 checks, v0.24.476 smoke T-0873, handover). Tag and smoke
+  (T-0876) from the PC tester. Parked: docs/tasks.md. Next: the
+  coordinator's next runs; docs/areas/cloud.md for project mode.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

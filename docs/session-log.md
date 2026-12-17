@@ -2,6 +2,17 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-17 (merge thread, batch 19)
+
+- **2026-12-17 (project mode: merge thread, batch 18; v0.24.476
+  pre-release, .442-.476 wait for the promote):** merged PR 69 (round-3
+  UI audit fixes T-0861..T-0867) and PR 68 (T-0864 Dev update-check
+  override for T-0612 arm U), plus the tester notes (PR 68, PR 69,
+  v0.24.475 smoke, T-0533 light, T-0534 run file alone, mock audit r3,
+  handover, live look with T-0872). T-0870 closed as T-0871's duplicate.
+  Tag and smoke (T-0873) from the PC tester. Parked: docs/tasks.md.
+  Next: the coordinator's next runs; docs/areas/cloud.md for project mode.
+
 ## Moved out 2026-12-17 (merge thread, batch 18)
 
 - **2026-12-17 (project mode: merge thread, batch 17; v0.24.475
