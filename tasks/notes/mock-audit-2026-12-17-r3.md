@@ -22,3 +22,24 @@ Note: in the practice file an enemy captured the player while the test spot was 
 
 ## Findings filed (inbox)
 See `python scripts/tasks.py inbox list`: finish panel long-name ellipsis (sev 1), Edit HUD CLOCK layout shows unused controls (sev 1, recheck after PR 63).
+
+---
+# Round 3, second session (v0.24.474 Dev pair from main-474: PR 63 in, PR 66 not; game closed, backups restored, the pair untouched)
+
+Inbox: my first two ids (I-0251, I-0252) clashed with main's; main's inbox taken, my findings re-filed on fresh ids. I-0252 (CLOCK layout shows unused controls) is **fixed in 474** (page now Decimals / Backdrop / Colours): not re-filed. Shots `r3b-*`.
+
+## Reached
+- **Timer 17 MANY SPLITS FINISHED** (r3b-timer-17-many-finished): 10 rows, scroll bar, UP DOWN SCROLL keys, F3 HIDE: as the mock. **11 MANY SPLITS** (r3b-timer-11-many-splits, -11b-...-scrolled): 8 rows following the current split, last split pinned under a line, "11/13" beside the name: as the mock.
+- **Timer 18 CUSTOMISED FINISH** (Edit HUD finish sample with Segment time, Best segment, Saved / lost, PB chance, Total playtime ticked): columns and lines draw, headers SPLIT TIME / SEGMENT TIME / BEST SEGMENT / SAVED / LOST; panel width fixed -> names cut (filed). Mock has a SPLIT column header and "PB CHANCE AT THE LAST SPLIT" (game: "PB CHANCE (NEXT RUN)"), F3 / F4 key caps (game sample: Restart / Hide buttons while the cursor is free). Sev 1, not filed.
+- **Edit HUD Finish page** (r3b-edithud-03-finish): no Show tick now, Rows before it scrolls, Decimals, Backdrop, COLUMNS, LINES: fine. Headline decimals and load-removed line: PR 66, not audited.
+- **Edit HUD Timer page** (r3b-edithud-01-timer): Layout (PANEL / TRANSPARENT / COMPACT / CLOCK, Splits shown, one Decimals row, Backdrop), Columns (Delta, Live delta, Split time, Segment time, Headings), Under the clock. Attempts still ticked by default (round 2 sev 1 stands). CLOCK layout page (r3b-edithud-02-timer-clock): clean.
+- **Edit HUD Inputs** (r3b-edithud-07-inputs, -07b-inputs-on, -08, -09, -10): the Inputs row is the only Show switch (tick in the list); page Size, Opacity, Pressed colour, Action names, Mouse buttons, Only while pressed, KEYS band with ADD KEY / DEFAULT KEYS; 09 "a key picked" is replaced by the x chip on each tile (click on the tile body does nothing); 10 ADD KEY: "Press the key to add - ESC CANCELS" in the Keys band. Two findings (legend overlap, action names).
+- **Edit HUD Values**: flat list, bare "+" row at the bottom opens a typing line with matches (frame 07, r3b-lists-07-add-item); "Items carried" page (r3b-lists-08-one-item) has Place / Text before / Text after. Filed: pickers show internal names.
+- **100% 00 ALL, 01 MISSING** (r3b-lists-01-missing): as the mock; missing rows grey where the mock's are white (sev 0).
+- **Updates**: "NOT CHECKED" state with the startup check off (= mock 'err'): tag, CHECK FOR UPDATES, "Startup check is off", empty right column (no sentence, round 1 sev 2 stands). **Switching the tool** box (r3b-updates-sw-switching): "Switch to the run tool / The game restarts / ESC BACK / ENTER RESTART" as the mock. In an armed practice attempt the extra red line of 'swRun' was not shown (a practice attempt may not count as a run; not reproduced).
+- **Settings > Game** (r3b-settings-game, r3b-settings-game-01-adding-cap): as round 1; adding a cap types in place under the band. **Settings > Paint** (r3b-settings-paint): keys, colours, size, marks row "r3-c 0 DOTS CLEAR" greyed, preview: as round 1.
+
+## Not reached (reason)
+Timer 01 (loading screen: needs an armed run, run file), **10 ABORTED** (abort key "[" held 0.9 s with the finish panel up did nothing visible; no running attempt then), 15 / 16 NOT VALID (run file); HUD 03-08 and Notices 02-06 (events not triggerable from here); Settings NOT SIGNED IN / DELETE / FIRST START (run-file deploy: not done, game wanted by the next smoke); Updates 01-05 (need a GitHub answer: never faked); paint 04 / 05 (needs a painted dot: Mouse 4 is not sendable), 06 (no spot: not driven); Lists 02-05 (key held in a run / pick-ups), Game 02 (the new cap's number).
+
+Findings filed in the inbox: see `python scripts/tasks.py inbox list` (I-0254 finish name clip, then the four above).
