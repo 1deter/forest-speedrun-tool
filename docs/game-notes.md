@@ -2938,6 +2938,110 @@ degrees a real second at 3.90 ms frames (vanilla) vs 0.12990 at 3.36 ms
 while `PlayerStats` drains (DaySurvived 3.6111e-4 / s) match exactly.
 Whether it is the frame rate alone is T-0613's equal-cap pair.
 
+**The clock's rates, thresholds and readers (IL, 2026-12-17, T-0533; not
+read live - the rates and the 310 jump are owed a bridge read).**
+`TheForestAtmosphere.Update` (solo, `Animate` on): `step = Time.deltaTime
+x RotationSpeed x GameTimeScale`; `TimeOfDay += step x 600` while
+`Sleeping`, `+= step x 2` while `Moon.enabled`, else `+= step`; then
+`TimeOfDay %= 360`, `DeltaTimeOfDay` = the added step / 360 (a fraction of
+a day, double) and `FMOD_StudioEventEmitter.HoursSinceMidnight =
+((TimeOfDay + 180) % 360) / 15`. `Moon.enabled` is set where `isDaytime()`
+(`LdotUp > 0` and not `LdotDown > 0`, from the Sun light's forward) turns
+false, and the Sun's rotation is `Euler(Lx, Ly, 0) x Euler(0,
+DelayedTimeOfDay, 0)` - so the night's double rate follows the drawn sun,
+and the `TimeOfDay` at which it starts depends on the scene's `Lx` / `Ly`
+(not in IL). `CatchUpTimeOfDay` is set on every frame with `70 <
+TimeOfDay < 280`.
+
+`Clock.Update`: `GoDark()` while `88 < TimeOfDay < 270`, else `GoLight()`;
+`ChangeDay()` (`Clock.Day + 1`, `UpdatePlaneMoss`) once while `266 <
+TimeOfDay < 270` (`DaySwitch`, cleared above 270); `ElapsedGameTimePrecise
++= DeltaTimeOfDay` (days, from the load; nothing resets it at the plane
+wake-up) and `ElapsedGameTime` is its float. `GoDark` / `GoLight` act only
+on a change: `Clock.Dark`, `Clock.Temp = Random.Range(-20, 1)` /
+`(5, 30)` (read by the pedometer only), the night / day sound objects,
+and `sceneTracker.Invoke("WentDark" / "WentLight", 4)`. `WentDark`:
+`setNightAnimalAmount`, `updateMutantSpawners` (`setMutantSpawnAmounts`,
+`activateNextSpawn`, both skipped while `Clock.planecrash`). `WentLight`:
+`setDayAnimalAmount`, `setMutantSpawnAmounts`, and on the surface
+`switchToSleep` to every `activeCannibals` entry, then
+`activateNextSpawn`. `Clock.IsCave` (from `PlayerStats.InACave`) **flips**
+`Clock.Dark`, so the next `Clock.Update` runs `GoDark` or `GoLight` again
+for the real time of day: every cave entry re-fires the handler 4 s later.
+`GoLight` with `SleepUntilMorning` invokes `ClockWakeUp` 0.15 s later.
+
+Who sets `TimeOfDay`: `TriggerCutScene.beginPlaneCrash` and
+`startPlayerInPlane` (302), `PlayerStats.KillPlayer` (1),
+`WakeFromKnockOut` (302), `PlayerGoodbyeTimmyAction.setTimeAndWeather`
+(320), `Clock.Awake` on a client (302), the debug console, the co-op
+sync. Sleep: `TimeLapse` stamps `NextSleepTime = ElapsedGameTime`, sets
+`Sleeping` and, when `Clock.Dark`, `SleepUntilMorning`; a day sleep ends
+when `ElapsedGameTime - NextSleepTime > 0.3`; `PlayerStats.Wake` then
+sets `NextSleepTime = ElapsedGameTime + 0.95 - slept`.
+`ShelterTrigger.CanSleep` = `ElapsedGameTime > NextSleepTime`, and
+`Clock`'s constructor starts `NextSleepTime` at 0.5: a new game offers no
+sleep for its first half day of clock.
+
+Direct readers of `TimeOfDay` beside the picture: `visRangeSetup.
+updateVisParams` (`InvokeRepeating` 2 s, 0.65 s; *Cannibal AI* has the
+formula) - `amountOfLight` is `1 - (T - 50) / 80` for `50 < T < 270`,
+`(T - 270) / 80` for `270 < T < 310`, else 1, 0.65 in caves, then clamped
+to 0.5-1: **a jump from 0.5 to 1 at 310**. A new game wakes at 302 and has
+control at 303.39, so its first 51 s after control (6.6 degrees at 0.13)
+have the night value. `mutantController.updateSpawns`: on day 0 with `270
+< T < 359` on the surface it yields one `WaitForSeconds(0)` before the
+spawn pass. `torchLightDetector.FixedUpdate`: its ray (every 8th step)
+only with `85 < T < 272` or in caves. `snowDustController.
+spawnLightningBugs`: `74 < T < 220` (no caller in IL). `MoonPhaseSystem.
+Update`: the phase from `Clock.Day`, refreshed outside 88-270.
+`PlayerStats.CaloriesSystemData.Refresh`: `Resolve()` once
+`HoursSinceMidnight` passes its `NextResolutionTime` of 6 (`T` 270). `TheForestAtmosphere.Randomize` (every frame): one
+`Random.value` for `CurrentSunsetLightColor` when the drawn sun reaches
+noon (`LdotUp >= 0.99`).
+
+`Clock.Dark` readers: `mutantDayCycle` (`setDayConditions` by
+`InvokeRepeating` 1 s, 5 s on each cannibal: sleep, `setDayMutant` /
+`setNightMutant`, the brain FSM's `dark`; `initWakeUp`: on day 0 by day
+`sendWakeUp(250)`, else 0), `mutantController.setDayConditions`
+(`maxActiveMutants` day / night: 15 / 16 on days 0-2, 15 / 18 on days
+3-4, 16 / 18 on day 5, 18 from day 10, no branch for days 6-9; 20 in
+caves) and `doStart` (`disableStartDelay` after
+100 s when dark, else 270), `mutantSpawnManager.setAmountDay*`,
+`spawnMutants.updateSpawnConditions` (a sleeping spawn only by day before
+day 7) and `disableDuringDay`, `mutantAiManager.sendDeathReactions` (not a
+female's death: `sendFleeArea` when `Random.value > 0.4` by day, `> 0.7`
+at night, never in caves), `setPlaneCrashBehaviour` and
+`setupPlayerSearchValues`, `mutantSearchFunctions.updateSearchParams`
+(close / long range floors 12 / 30 by day, 8 / 25 at night or for a cave
+type), `findClosePlayerFire` (70 by day, 320 at night),
+`findPointInFrontOfPlayer`, `playerTargetFunctions.sendStealthValues`
+(lighter or flashlight held: 70 at night on the surface, else 50),
+`AnimalSpawnController.SpawnOneAnimalForZoneOfType` (a `nocturnal` config
+only when dark), `lb_BirdController.UpdateBirds` (a third of the birds),
+`PlayerStats.Update` / `Life` / `GotClean` (cold from rain or water at
+night or in caves; warming up by day), `LighterControler`'s two fire
+routines, `WeatherSystem.TryRain` (the rainbow by day), `overheadPlane
+Setup.Start`, `PlayerTuts.Update`, `ImageEffectOptimizer.Update`
+(`GammaCavesAndNight`). `Clock.Day` readers: `mutantDayCycle` (aggression
+1 on days 0-1, then 2, 3, 4), `mutantSpawnManager.setMutantSpawnAmounts`,
+`mutantController.setup*Spawn` / `setupSpawnDays`, `mutantTypeSetup.
+updateSpawnManagers`, `mutantPropManager`, `spawnMutants.checkSpawn`
+(`daysTillSpawn`), `redmanSpawner`, `overheadPlaneController`,
+`sceneTracker.Update`, `GameStats.OnSerializing`. `ElapsedGameTime`
+readers take a difference from a stamp (`GreebleZone` `CreationTime`,
+`GardenDirtPile._plantedTime`, `RainCollector._lastUpdateTime`,
+`WeatherSystem.LastRainTime`, `animalController.FishSpawnBackCounter`,
+`FrostDamageSettings.NextCheckArms`) or compare it with a day count
+(`CanSleep`, `FrostDamageSettings.StartDay`). The other game assemblies
+hold no reference to `TimeOfDay`, `Clock` or `HoursSinceMidnight`.
+
+**From control in a new game** (arithmetic: 303.39 at control, 0.13 a
+second by day): 310 at 51 s, 359 at 7 min 8 s, noon (0) at 7 min 15 s, 50
+at 13 min 40 s, `Clock.Dark` (88) at 18 min 32 s, then at the night rate
+`Clock.Day` 1 and light again (266-270) about 30 min in. What the tool's
++0.030 degrees at control moves in this list: tasks/notes/T-0533.md *The
++0.030 degree clock lead*.
+
 ## The ESC menu and the player lock
 
 **A menu stops a restore (bridge, v0.24.123, runner Tom).** The pause
