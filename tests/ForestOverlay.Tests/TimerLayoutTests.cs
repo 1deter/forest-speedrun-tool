@@ -117,13 +117,25 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void ThePossibleTimeSaveColumnIsNoLongerOffered()
+        public void OnlyTheMocksColumnsAreOffered()
         {
-            // T-0782: the column goes (the line of the same name stays); every other column stays
+            // T-0782: the possible time save column goes (the line of the same name stays);
+            // T-0849: the mock's Delta, Split time and Segment time only, the rest kept for after 1.0
             Assert.False(TimerLayout.ColumnOffered(TimerLayout.TimeSaveColumn));
             Assert.Equal(5, TimerLayout.TimeSaveColumn);
             for (int c = 0; c < TimerLayout.ColumnDefaults.Length; c++)
-                if (c != TimerLayout.TimeSaveColumn) Assert.True(TimerLayout.ColumnOffered(c));
+                Assert.Equal(c <= 2, TimerLayout.ColumnOffered(c));
+        }
+
+        [Fact]
+        public void WhatTheMockHasNoRowForIsCutButKept()
+        {
+            // T-0849 (author, 2026-12-17: match the mock, review the rest after 1.0)
+            Assert.False(TimerLayout.ClockOnItsOwnOffered);
+            Assert.False(TimerLayout.ClockColouredOffered);
+            Assert.False(TimerLayout.DeltaDecimalsOffered);
+            Assert.False(TimerLayout.ResultLineOffered(TimerLayout.ResultGoldsLine));
+            for (int i = 0; i < 4; i++) Assert.True(TimerLayout.ResultLineOffered(i));
         }
 
         [Fact]

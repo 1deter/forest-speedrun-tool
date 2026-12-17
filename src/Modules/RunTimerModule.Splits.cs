@@ -50,6 +50,8 @@ namespace ForestOverlay.Modules
         private ConfigEntry<string> _clockOrderCfg;
         public ConfigEntry<int> TimeDecimals { get; private set; }
         public ConfigEntry<int> DeltaDecimals { get; private set; }
+        /// The deltas' decimal places as drawn: the times' while Delta decimals is cut (T-0849).
+        public int DeltaPlaces { get { return TimerLayout.DeltaDecimalsOffered ? DeltaDecimals.Value : TimeDecimals.Value; } }
         private readonly ConfigEntry<bool>[] _cols = new ConfigEntry<bool>[ColCount];
         private readonly ConfigEntry<bool>[] _lines2 = new ConfigEntry<bool>[LineCount];
         private ConfigEntry<string> _runnerName, _localRunnerId;
@@ -810,7 +812,7 @@ namespace ForestOverlay.Modules
                 _rowReached[r] = reached;
                 // A row not reached shows the comparison's time in its split
                 // and segment columns, as LiveSplit does.
-                int td = TimeDecimals.Value, dd = DeltaDecimals.Value;
+                int td = TimeDecimals.Value, dd = DeltaPlaces;
                 int c0 = r * ColCount;
                 // Off the comparison's path the live cell is a dash, not a
                 // blank: the live delta is on, it has no number here (T-0758).
@@ -838,7 +840,7 @@ namespace ForestOverlay.Modules
                 _countText.text = (_focusRow + 1) + " / " + rows;
             }
 
-            int tdl = TimeDecimals.Value, ddl = DeltaDecimals.Value;
+            int tdl = TimeDecimals.Value, ddl = DeltaPlaces;
             string previous = _lineText.Delta(0, _summary.PreviousSegment, ddl);
             if (!ReferenceEquals(previous, _previousFor) || _summary.PreviousLive != _previousLive)
             {
@@ -982,7 +984,7 @@ namespace ForestOverlay.Modules
         /// The clock is drawn in the splits panel (else the HUD's Run timer shows it).
         public bool TimerInPanel
         {
-            get { return _splitsPanel != null && _splitsPanel.Value && (_timerInPanel.Value || Look == TimerLook.ClockOnly); }
+            get { return _splitsPanel != null && _splitsPanel.Value && (_timerInPanel.Value || !TimerLayout.ClockOnItsOwnOffered || Look == TimerLook.ClockOnly); }
         }
 
         private SplitColour _timerColour;
@@ -1083,7 +1085,7 @@ namespace ForestOverlay.Modules
             bool running = Run.Recorder.State == RunRecorder.RunState.Running;
             // White as in the mock (the deltas carry ahead / behind); grey once aborted.
             GUIStyle st = _aborted && !running ? _timerGrey
-                : _clockColourCfg.Value ? _timerColours[(int)_timerColour] : _timerStyle;
+                : _clockColourCfg.Value && TimerLayout.ClockColouredOffered ? _timerColours[(int)_timerColour] : _timerStyle;
             DrawClock(x, y, w, TimerSeconds(running), st);
         }
 
@@ -1580,7 +1582,7 @@ namespace ForestOverlay.Modules
 
             int cols = 0;
             for (int c = 0; c < ColCount; c++) if (ColShown(c)) cols++;
-            float colW = 76f + 12f * Mathf.Max(TimeDecimals.Value, DeltaDecimals.Value);   // the mock's 100 at 2 decimals
+            float colW = 76f + 12f * Mathf.Max(TimeDecimals.Value, DeltaPlaces);   // the mock's 100 at 2 decimals
             // Many columns on a narrow panel: they share what the names leave (at least 90 px).
             if (cols > 0 && cols * colW > iw - 90f) colW = Mathf.Max(40f, (iw - 90f) / cols);
             float nameW = Mathf.Max(40f, iw - cols * colW);
@@ -1908,6 +1910,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent LiveDeltaNeedsText = new GUIContent("Needs a recording: PB, last run or a runner");
         private static readonly GUIContent TimeDecimalsText = new GUIContent("Time decimals");
         private static readonly GUIContent DeltaDecimalsText = new GUIContent("Delta decimals");
+        private static readonly GUIContent DecimalsText = new GUIContent("Decimals");
         private static readonly GUIContent[] DecimalChoices = { new GUIContent("0"), new GUIContent("1"), new GUIContent("2"), new GUIContent("3") };
         private static readonly GUIContent BackdropText = new GUIContent("Backdrop");
         private static readonly GUIContent ColumnsHead = new GUIContent("COLUMNS");
@@ -1957,15 +1960,25 @@ namespace ForestOverlay.Modules
                     Ctx.Log.LogInfo("Splits panel: " + _panelRows.Value + " splits shown.");
                 }
             }
-            int inPanel = _timerInPanel.Value ? 0 : 1;
-            int clock = EditRows.Choice(ref y, w, ClockRowText, ClockChoices, inPanel);
-            if (clock != inPanel) SetTimerInPanel(clock == 0);
-            bool cc = EditRows.Tick(ref y, w, _clockColourCfg.Value, ClockColourText);
-            if (cc != _clockColourCfg.Value) _clockColourCfg.Value = cc;
-            int td = EditRows.Choice(ref y, w, TimeDecimalsText, DecimalChoices, Mathf.Clamp(TimeDecimals.Value, 0, 3));
+            if (TimerLayout.ClockOnItsOwnOffered)
+            {
+                int inPanel = _timerInPanel.Value ? 0 : 1;
+                int clock = EditRows.Choice(ref y, w, ClockRowText, ClockChoices, inPanel);
+                if (clock != inPanel) SetTimerInPanel(clock == 0);
+            }
+            if (TimerLayout.ClockColouredOffered)
+            {
+                bool cc = EditRows.Tick(ref y, w, _clockColourCfg.Value, ClockColourText);
+                if (cc != _clockColourCfg.Value) _clockColourCfg.Value = cc;
+            }
+            // one Decimals row as the mock while Delta decimals is cut (T-0849)
+            int td = EditRows.Choice(ref y, w, TimerLayout.DeltaDecimalsOffered ? TimeDecimalsText : DecimalsText, DecimalChoices, Mathf.Clamp(TimeDecimals.Value, 0, 3));
             if (td != TimeDecimals.Value) { TimeDecimals.Value = td; _splitsDirty = true; }
-            int dd = EditRows.Choice(ref y, w, DeltaDecimalsText, DecimalChoices, Mathf.Clamp(DeltaDecimals.Value, 0, 3));
-            if (dd != DeltaDecimals.Value) { DeltaDecimals.Value = dd; _splitsDirty = true; }
+            if (TimerLayout.DeltaDecimalsOffered)
+            {
+                int dd = EditRows.Choice(ref y, w, DeltaDecimalsText, DecimalChoices, Mathf.Clamp(DeltaDecimals.Value, 0, 3));
+                if (dd != DeltaDecimals.Value) { DeltaDecimals.Value = dd; _splitsDirty = true; }
+            }
             if (EditHudLayout.Uses(look, TimerOption.Backdrop))
             {
                 // Written half a second after the last move (FlushSplitSettings).

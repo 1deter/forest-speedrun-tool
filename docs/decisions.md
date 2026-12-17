@@ -2130,3 +2130,17 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 - **Hard Survival in the parity sampling**: not sampled - Hard Survival is
   not a category ("we don't do hard survival runs. just hard"); a stored
   Hard Survival pick starting a Hard game stays as is. (author, 2026-12-17)
+- **Match the mock for now; what the mock lacks is cut, kept and filed**
+  (author, 2026-12-17, T-0849): "match the mock for now, any features
+  that don't align, file them for review later" - the new UI is to be
+  modular, built for adding to, so once the foundations are solid
+  "we can then review everything that was previously cut out and decide
+  whether or not it's worth keeping and where to put it". A built feature
+  the accepted mock has no row for is switched off in one place (Edit
+  HUD's in `Data/TimerLayout`: the Clock row, Clock coloured, Delta
+  decimals, the Segment delta / Best segment / load-removed columns, the
+  finish Golds line), its code and stored setting kept, and filed as a
+  *Review after 1.0* task (T-0850..T-0856, held "after 1.0"); a mock row
+  the game lacks is filed the same way. This narrows the 2026-10-14
+  note that the splits panel's Time / Delta decimals stay its own: one
+  Decimals for now.

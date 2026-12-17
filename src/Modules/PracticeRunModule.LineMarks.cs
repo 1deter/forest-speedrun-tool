@@ -94,7 +94,7 @@ namespace ForestOverlay.Modules
             bool running = _timer.Run.Recorder.State == RunRecorder.RunState.Running;
             bool windowed = !_camOn && _showLines && _lineAheadOn.Value;
             float from = running ? _timer.Run.Recorder.Elapsed : 0f;
-            int td = _timer.TimeDecimals.Value, dd = _timer.DeltaDecimals.Value;
+            int td = _timer.TimeDecimals.Value, dd = _timer.DeltaPlaces;
             bool decimalsMoved = td * 10 + dd != _markDecimals;
             _markDecimals = td * 10 + dd;
 
