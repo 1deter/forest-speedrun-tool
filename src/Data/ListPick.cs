@@ -290,7 +290,8 @@ namespace ForestOverlay.Data
             }
             else
             {
-                // only the choices that match, best first (ties keep the list's order), no headings;
+                // only the choices that match, best first (ties keep the list's order; on a Tight list
+                // the shorter name, then A-Z, as the Values picker: MODERN BOW before MODERN BOW FLASHLIGHT), no headings;
                 // a Tight list (the game's items, T-0863) leaves out spread letters once a choice holds them together
                 bool together = false;
                 if (Tight)
@@ -303,7 +304,8 @@ namespace ForestOverlay.Data
                     int s = DropdownFilter.Score(_items[i].Text, letters, null);
                     if (s == DropdownFilter.NoMatch) continue;
                     int at = n;
-                    while (at > 0 && _scores[at - 1] < s) { _rows[at] = _rows[at - 1]; _scores[at] = _scores[at - 1]; at--; }
+                    while (at > 0 && (_scores[at - 1] < s || (Tight && _scores[at - 1] == s && ShorterFirst(i, _rows[at - 1]))))
+                    { _rows[at] = _rows[at - 1]; _scores[at] = _scores[at - 1]; at--; }
                     _rows[at] = i;
                     _scores[at] = s;
                     n++;
@@ -324,6 +326,13 @@ namespace ForestOverlay.Data
             _count = n;
             Window.Clamp(n);
             if (Cursor >= n) Cursor = DropdownFilter.FirstChoice(_items, _rows, n);
+        }
+
+        // A Tight list's tie: item a goes before item b when its name is shorter, then A-Z.
+        private bool ShorterFirst(int a, int b)
+        {
+            if (_upper[a].Length != _upper[b].Length) return _upper[a].Length < _upper[b].Length;
+            return string.CompareOrdinal(_upper[a], _upper[b]) < 0;
         }
     }
 }

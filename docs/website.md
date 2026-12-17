@@ -842,8 +842,9 @@ section**, apart from the runners' spots.
   its official run spot) and is not `start = newgame` judges every
   attempt (finished or not) by `Attempts.SpotRule` (pure, tested; with
   StartEnd into `Overall`'s `offRule` through `Attempts.OffRule`, at the
-  log's arrival and on every view): **red**, with the reason on the page,
-  when the log's `spot|<id>|<state>` line names another spot, no start
+  log's arrival and on every view): **red**, with the reason on the page
+  (the view's `offRule`, every rule broken, drawn in red under the verdict;
+  T-0872), when the log's `spot|<id>|<state>` line names another spot, no start
   state, or a state that is not the category's `starthash` - the SHA-256
   of the official run spot's start state, set by an admin (/admin's
   category form, *Start hash*; `RunCategory.StartHash`, a value that is

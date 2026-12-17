@@ -9,6 +9,10 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.477 - 2026-12-17
+
+- Changed: Settings > Game > Item caps > + Item lists the shorter name first on a tie (MODERN BOW before MODERN BOW FLASHLIGHT), as Values + does.
+
 ## v0.24.476 - 2026-12-17
 
 - Changed: The finish screen widens with its columns, so split names keep their room; a very long name ends in "...".
