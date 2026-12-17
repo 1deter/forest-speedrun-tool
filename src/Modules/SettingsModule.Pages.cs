@@ -300,6 +300,7 @@ namespace ForestOverlay.Modules
 
         private HotkeyMap.Binding[] _kBind = new HotkeyMap.Binding[0];
         private int[] _kGroup = new int[0];
+        private int[] _kOrder = new int[0];   // the rows' drawing order (KeyPage.RowsInOrder)
         private GUIContent[] _kLabel = new GUIContent[0];
         // Each label cut to the room its key leaves (T-0808), redone only when that room changes.
         private GUIContent[] _kCut = new GUIContent[0];
@@ -340,6 +341,9 @@ namespace ForestOverlay.Modules
                     _kLabel[i] = new GUIContent(KeyPage.Label(binds[i].Id, binds[i].Description));   // sentence case
                     _kKeys[i] = -1;
                 }
+                string[] ids = new string[binds.Count];
+                for (int i = 0; i < binds.Count; i++) ids[i] = binds[i].Id;
+                _kOrder = KeyPage.RowsInOrder(ids);   // the mock's order inside a group (I-0264)
                 for (int g = 0; g < _kHeads.Length; g++) if (_kHeads[g] == null) _kHeads[g] = new GUIContent(KeyPage.Headings[g]);
             }
             bool changed = false;
@@ -445,8 +449,9 @@ namespace ForestOverlay.Modules
             if (!any) return y;
             int band;
             y = DrawBandHead(x, y, w, _kHeads[group], group, out band);
-            for (int i = 0; i < _kBind.Length; i++)
+            for (int o = 0; o < _kOrder.Length; o++)
             {
+                int i = _kOrder[o];
                 if (_kGroup[i] != group) continue;
                 HotkeyMap.Binding b = _kBind[i];
                 if (_showScroll && Ctx.Lit.RevealWaits(b.Id)) { _showTop = y + _off; _showX = x; }
@@ -692,8 +697,12 @@ namespace ForestOverlay.Modules
             if (_timer != null) y = DrawNameRow(y, cw);
             if (_upload != null)
             {
-                if (MenuRows.ActionRow(0f, ref y, cw, MenuRows.PageRow, RunsSiteText, OpenText, _upload.CanSignIn)) _upload.SignInOnSite();
-                y = Note(y, cw, _upload.SignInStatus);
+                // no account yet (nothing sent): no OPEN row, as the mock's signed-out page (I-0261)
+                if (_upload.HasAccount)
+                {
+                    if (MenuRows.ActionRow(0f, ref y, cw, MenuRows.PageRow, RunsSiteText, OpenText, _upload.CanSignIn)) _upload.SignInOnSite();
+                    y = Note(y, cw, _upload.SignInStatus);
+                }
             }
 
             y = DrawHeading(0f, y, cw, SendsHead, false);
@@ -720,13 +729,15 @@ namespace ForestOverlay.Modules
                 bool on = _problems.SendOn;
                 if (TickRow(ref y, cw, ProblemsText, on)) _problems.SetSend(!on);
                 string st = _problems.StatusContent.text;
-                if (!string.Equals(st, "Problem reports: on") && !string.Equals(st, "Problem reports are off.")) y = Note(y, cw, st);
+                // off: the mock's bare tick (the held-reports line: T-0871, after 1.0)
+                if (on && !string.Equals(st, "Problem reports: on")) y = Note(y, cw, st);
                 y = _problems.DrawOffer(y, cw);
             }
             if (_upload != null)
             {
                 bool post = _upload.PostPbs;
                 if (TickRow(ref y, cw, PbsText, post)) _upload.PostPbs = !post;   // logs itself
+                // the mock's plain DELETE, greyed with no account (a reason in its place: T-0871, after 1.0)
                 if (MenuRows.ActionRow(0f, ref y, cw, MenuRows.PageRow, DeleteRowText, DeleteText, _upload.CanDelete)) OpenDelete();
                 y = Note(y, cw, _upload.DeleteStatus);
             }

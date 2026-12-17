@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-288 prefixes from 1327 log calls.
+288 prefixes from 1329 log calls.
 
 ## `ActionRecorder`
 
@@ -2004,7 +2004,7 @@ Written by RunResultsModule.cs; info.
 Meaning: The runner dragged the results panel's right edge in Edit HUD mode; its new width.
 Written by RunResultsModule.cs; info.
 
-- info `Results panel resized to <..> px wide, <_resRowsCfg.Value> rows.`
+- info `Results panel resized to <..> px wide (saved <..>), <_resRowsCfg.Value> rows.`
 
 ## `Run`
 
@@ -2869,6 +2869,8 @@ Written by UpdateChecker.cs, UpdateModule.cs; info / warning.
 
 - warning `Update check: <Message>`
 - info `Update check: <Message><..>`
+- info `Update check: Dev override - update requests go to <devUrl> (Network.DevUpdateBaseUrl).`
+- warning `Update check: Network.DevUpdateBaseUrl ignored (<devWhy>) - GitHub used.`
 - info `Update check: skipped at startup (Network.CheckAtStartup is off).`
 
 ## `Update check in preloader failed`

@@ -164,5 +164,17 @@ namespace ForestOverlay.Tests
             Assert.Equal("a", DropdownFilter.Back("ab"));
             Assert.Equal("", DropdownFilter.Back(""));
         }
+
+        // T-0863: the item lists' tight match - letters together, spaces in the text skipped.
+        [Fact]
+        public void TogetherNeedsTheLettersOneAfterAnother()
+        {
+            Assert.True(DropdownFilter.Together("MODERN AXE", "mod"));
+            Assert.True(DropdownFilter.Together("MODERN AXE", "rnax"));
+            Assert.False(DropdownFilter.Together("MARIGOLD", "mod"));
+            Assert.False(DropdownFilter.Together("CAMCORDER", "mod"));
+            Assert.True(DropdownFilter.Together("ANY", ""));
+            Assert.False(DropdownFilter.Together("", "a"));
+        }
     }
 }

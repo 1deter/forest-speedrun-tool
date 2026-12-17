@@ -8,6 +8,18 @@ namespace ForestOverlay.Tests
     // warning box, results panel).
     public class NotValidWordsTests
     {
+        // audit r3 I-0263: between attempts the line says what the key does, not RUN MODE.
+        [Fact]
+        public void BetweenAttemptsTheLineNamesTheKeyAndWhatItDoes()
+        {
+            Assert.Equal("F7 STARTS A NEW RUN", NotValidWords.NextRun("F7", true));
+            Assert.Equal("SHIFT + F7 RESTARTS THE RUN", NotValidWords.NextRun("Shift + F7", false));
+            Assert.Equal("", NotValidWords.NextRun("", true));
+            // the run file's F7 (new game or run spot) in an official run; the practice file's restart else
+            Assert.Equal("run.startNewGame", NotValidWords.NextRunKey(true));
+            Assert.Equal("practice.goToSpot", NotValidWords.NextRunKey(false));
+        }
+
         [Fact]
         public void EveryFlagRunModeRaisesHasShortWords()
         {

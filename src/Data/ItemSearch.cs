@@ -11,6 +11,8 @@ namespace ForestOverlay.Data
     // with the letters, then one with them contiguous at a word start,
     // then contiguous inside a word, then letters spread over the name
     // (fewer jumps first); a shorter name before a longer; then A-Z.
+    // Spread letters are listed only while no name holds them together
+    // (T-0863). The names searched are runner words (Data/ItemWords).
     // Spaces typed are ignored. Pure; nothing allocates once the lists
     // have grown (the search runs when the text changes, not per frame).
     // ------------------------------------------------------------------
@@ -140,7 +142,18 @@ namespace ForestOverlay.Data
                 ranks.Insert(at, r);
                 if (into.Count > MaxResults) { into.RemoveAt(MaxResults); ranks.RemoveAt(MaxResults); }
             }
+            // T-0863: once a name holds the letters together, the names that only hold
+            // them spread out go ('mod': MODERN AXE, not Marigold or Camcorder).
+            if (ranks.Count > 0 && ranks[0] < Spread)
+            {
+                int keep = 0;
+                while (keep < ranks.Count && ranks[keep] < Spread) keep++;
+                into.RemoveRange(keep, into.Count - keep);
+            }
         }
+
+        // Rank's class 3 (letters spread over the name) starts here.
+        private const int Spread = 30000;
 
         private static bool Before(int ra, string a, int rb, string b)
         {

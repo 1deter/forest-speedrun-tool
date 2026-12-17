@@ -2127,6 +2127,17 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   residual)**: accepted as long as it touches no run tech - the author's
   understanding is that it only moves cannibal spawns and the time of
   day; what it touches is to be confirmed from IL. (author, 2026-12-17)
+- **"Gameplay altering" means taking away from a run, and timing
+  patches stay filed** (author, 2026-12-17, project chat, on T-0799's
+  vault-door freeze): "keep the patch filed. i'll bring it up with the
+  admin of the src since if it provides a smoother gameplay experience";
+  ideally every stutter and hitch would go, though perfection is
+  unrealistic. What the author rules out is a change that takes away from
+  a run, e.g. the cave grass performance setting, which made the ground
+  harder to see and altered the outside state, which hurt tech that uses
+  out of bounds glitches. A smoothing change that only moves load timing
+  (the async endgame load) is filed for the speedrun.com moderators
+  (T-0868, `needs moderators`), not closed.
 - **Hard Survival in the parity sampling**: not sampled - Hard Survival is
   not a category ("we don't do hard survival runs. just hard"); a stored
   Hard Survival pick starting a Hard game stays as is. (author, 2026-12-17)

@@ -118,6 +118,20 @@ namespace ForestOverlay.Tests
             Assert.True(EditHudLayout.ListOnRight(24, 56, 330, 600, 300, 150, 640, 400, 1920));      // a finish screen moved left
         }
 
+        // T-0862: the key row lifts above a picked element that reaches into it.
+        [Fact]
+        public void TheKeyRowLiftsAboveAPickedElementInItsBand()
+        {
+            // 1080 screen, the row 28 above the bottom, 24 tall, from x 40 to 800; 8 clear.
+            Assert.Equal(28f, EditHudLayout.KeyRowBottom(28f, 24f, 40f, 800f, 1080f, 0f, 0f, 0f, 0f, 8f));            // nothing picked
+            Assert.Equal(28f, EditHudLayout.KeyRowBottom(28f, 24f, 40f, 800f, 1080f, 1500f, 40f, 400f, 300f, 8f));    // the timer, top right
+            Assert.Equal(28f, EditHudLayout.KeyRowBottom(28f, 24f, 40f, 800f, 1080f, 900f, 880f, 250f, 170f, 8f));    // right of the row's end
+            // the Inputs block at bottom centre (top 880): the row sits 8 above it
+            Assert.Equal(1080f - 880f + 8f, EditHudLayout.KeyRowBottom(28f, 24f, 40f, 800f, 1080f, 700f, 880f, 250f, 170f, 8f));
+            // an element as tall as the screen: the row stays at the bottom
+            Assert.Equal(28f, EditHudLayout.KeyRowBottom(28f, 24f, 40f, 800f, 1080f, 100f, 10f, 300f, 1060f, 8f));
+        }
+
         // T-0813: the list stops above the key row along the bottom.
         [Fact]
         public void TheListStopsAboveTheKeyRow()

@@ -172,9 +172,16 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < _caps.Count; i++)
             {
                 if (i >= _capLabels.Count) _capLabels.Add(new GUIContent(""));
-                _capLabels[i].text = Ctx.Inventory.NameForId(_caps[i].Key) ?? "Item " + _caps[i].Key;
+                _capLabels[i].text = CapName(_caps[i].Key);
                 _capTexts.Add(_caps[i].Value.ToString());
             }
+        }
+
+        // A cap's row reads the item in runner words (T-0863); the id is what is saved.
+        private string CapName(int id)
+        {
+            string n = Ctx.Inventory.NameForId(id);
+            return n != null ? ItemWords.Say(n) : "Item " + id;
         }
 
         private bool _capsApplied;
@@ -243,7 +250,7 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < _runCaps.Count; i++)
             {
                 if (i >= _runCapLabels.Count) { _runCapLabels.Add(new GUIContent("")); _runCapNumbers.Add(new GUIContent("")); }
-                _runCapLabels[i].text = Ctx.Inventory.NameForId(_runCaps[i].Key) ?? "Item " + _runCaps[i].Key;
+                _runCapLabels[i].text = CapName(_runCaps[i].Key);
                 _runCapNumbers[i].text = _runCaps[i].Value.ToString();
             }
             _runCapsComplete = Ctx.Inventory.CatalogReady;   // a name missing then stays missing
@@ -493,6 +500,7 @@ namespace ForestOverlay.Modules
             // the new row: "+ Item" until it opens, then the typing line itself, flush left like the items above
             if (_capChoices.Refresh(Ctx.Inventory)) _capTakenFor = -1;
             if (_capTakenFor != _caps.Count) RefreshCapTaken();
+            _capAddDd.Tight = true;   // the game's items (T-0863)
             _capAddDd.SetItems(_capChoices.Items);
             _capAddDd.SetTaken(_capTaken);
             _capAddDd.Look(k.Value, Mathf.Round(k.H * 36f / 44f));

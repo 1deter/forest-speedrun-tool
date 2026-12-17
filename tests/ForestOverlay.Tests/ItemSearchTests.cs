@@ -88,6 +88,24 @@ namespace ForestOverlay.Tests
             Assert.Equal(ItemSearch.MaxResults, found.Count);
         }
 
+        // T-0863 (audit r3: 'mod' offered Marigold and Camcorder): spread letters only when nothing holds them together.
+        [Fact]
+        public void SpreadMatchesGoWhenANameHoldsTheLettersTogether()
+        {
+            List<string> names = new List<string> { "Marigold", "Modern axe", "Camcorder", "Modern bow flashlight", "Medicine" };
+            List<int> found = new List<int>();
+            ItemSearch.Find("mod", names, null, found);
+            List<string> got = new List<string>();
+            foreach (int i in found) got.Add(names[i]);
+            Assert.Equal(new[] { "Modern axe", "Modern bow flashlight" }, got.ToArray());
+
+            // the mock's 'mda': nothing holds it together, so the spread matches stay
+            ItemSearch.Find("mda", names, null, found);
+            got.Clear();
+            foreach (int i in found) got.Add(names[i]);
+            Assert.Contains("Modern axe", got);
+        }
+
         [Fact]
         public void AnEmptyQueryListsAToZ()
         {

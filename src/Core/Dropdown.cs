@@ -118,6 +118,9 @@ namespace ForestOverlay.Core
         /// The list also takes a new value: Enter with letters that match no choice keeps them;
         /// read with TakeTyped after Draw (a spot's group).
         public bool FreeText { get { return _pick.FreeText; } set { _pick.FreeText = value; } }
+
+        /// A list of the game's items: spread-letter matches go once one holds the letters together (T-0863).
+        public bool Tight { get { return _pick.Tight; } set { _pick.Tight = value; } }
         private string _typedPick;
 
         /// A FreeText list's row while the letters match no choice: what Enter will do (upper

@@ -2,6 +2,17 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-17 (merge thread, batch 18)
+
+- **2026-12-17 (project mode: merge thread, batch 17; v0.24.475
+  pre-release, .442-.475 wait for the promote):** merged PR 66 (T-0859
+  Edit HUD finish-sample headline and Load-removed line; T-0858 its
+  duplicate, wontfix) and PR 64's last docs (T-0798 / T-0794 wontfix, no
+  gain; T-0799 hitches recorded), plus the tester notes (PR 60, PR 61,
+  v0.24.474 smoke). Tag and smoke (T-0860) from the PC tester. Parked:
+  docs/tasks.md. Next: the coordinator's next runs; docs/areas/cloud.md
+  for project mode.
+
 ## Moved out 2026-12-17 (merge thread, batch 17)
 
 - **2026-12-17 (project mode: merge thread, batch 16; v0.24.474

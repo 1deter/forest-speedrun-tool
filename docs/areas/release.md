@@ -122,6 +122,15 @@ tag vX.Y.Z -> CI builds + tests -> GitHub Release with ForestOverlay.dll
   `Data/PracticePackRules.ShouldFetch` and `CatchUpSettled` (tested); the
   notice says to restart.
 
+- **A Dev build can send the update check elsewhere** (T-0864, for the
+  T-0612 rig): `[Network] DevUpdateBaseUrl` (Dev build only; the key and
+  the code are inside `#if DEV`, a Release build asks GitHub as before)
+  moves every update request to `<base>/releases/latest`,
+  `<base>/releases?per_page=1` and `<base>/releases/download/v<v>/<file>`
+  (`Data/UpdateUrls`, tested). `tools/GcHammer/fake-release.py` answers
+  those paths locally, so a rig runs the startup check on every launch
+  with no API call (rule 4). Log: `Update check: Dev override - ...`.
+
 - **CI's two jobs** (`build.yml`, T-0480): `build` runs read-only (build,
   tests, lints, `lint.py --tag` on a tag, both DLLs as an artifact);
   `release` (tags only, `contents: write`) takes that artifact, the
