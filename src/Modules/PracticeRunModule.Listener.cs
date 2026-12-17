@@ -140,7 +140,7 @@ namespace ForestOverlay.Modules
             return _localOthers.Count;
         }
 
-        void IRunTimerListener.AttemptsChanged() { _rowsDirty = true; }
+        void IRunTimerListener.AttemptsChanged() { }
 
         void IRunTimerListener.EventSeen(int at, Vector3 position) { RecordReplayEvent(at, position); }
 

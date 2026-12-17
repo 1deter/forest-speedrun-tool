@@ -44,10 +44,6 @@ namespace ForestOverlay.Modules
         private DropdownItem[] _runnerItems = new DropdownItem[0];
 
         private const string BoardNotAsked = "Other runners: not asked (automatic refresh is off in Settings > Network).";
-        private static readonly GUIContent BoardCheckText = new GUIContent("Check now");
-        private static readonly GUIContent BoardCheckTip = new GUIContent(
-            "Ask the website for other runners' times on this segment now. Settings > Network can refresh them by itself.");
-
         private string SiteUrl { get { return _upload != null ? _upload.SiteUrl : null; } }
 
         /// The Runs tab came into view (T-0254: no Refresh button): the board
@@ -224,29 +220,5 @@ namespace ForestOverlay.Modules
             _boardText.text = _boardState;
         }
 
-        /// The Runs tab's row under "Compare to"; returns the new y.
-        private float DrawRunnersSection(float y, float w)
-        {
-            if (_timer.Segment == null) return y;
-            if (!ReferenceEquals(_boardText.text, _boardState)) _boardText.text = _boardState;
-
-            // the runners are choices of the Compare to list at the top (T-0774)
-            // Never during a run: its comparison must not change under it.
-            if (!Ctx.Network.Refresh.Value && _timer.Run.Recorder.State != RunRecorder.RunState.Running)
-            {
-                GUI.enabled = _boardFetching != _boardKey;
-                Rect checkR = new Rect(0, y, 90, 20);
-                if (WinPx.Button(checkR, BoardCheckText))
-                {
-                    Ctx.Log.LogInfo("Site board '" + _boardKey + "': Check now.");
-                    FetchBoard();
-                }
-                UiKit.Hint(checkR, BoardCheckTip);
-                GUI.enabled = true;
-                y += 24f;
-            }
-            if (_boardState.Length > 0) y += UiText.Draw(0, y, w, _boardText);
-            return y;
-        }
     }
 }

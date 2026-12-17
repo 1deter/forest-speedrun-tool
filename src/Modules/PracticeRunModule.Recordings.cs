@@ -55,6 +55,7 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _takeInfo = new GUIContent("");
         private readonly GUIContent _recorderSummary = new GUIContent("");
         private float _tabViewH = 400f;
+        private float _devViewTop;   // the Developer tab's scroll offset (the rows in view are the ones drawn)
 
         // The bar's lookups, made once (no delegate per refresh).
         private Func<int, string> _itemNameFn;
@@ -410,7 +411,7 @@ namespace ForestOverlay.Modules
             if (_takeInfo.text.Length > 0) y += UiText.Draw(0, y, w, _takeInfo);
 
             // Newest first; rows out of the tab's view are not drawn.
-            float viewTop = _pageFrame.ViewTop, viewBottom = _pageFrame.ViewTop + _tabViewH;
+            float viewTop = _devViewTop, viewBottom = _devViewTop + _tabViewH;
             float bw = 70f, gap = 4f;
             float textW = Mathf.Max(80f, w - 2f * (bw + gap));
             for (int k = 0; k < _recFiles.Count; k++)

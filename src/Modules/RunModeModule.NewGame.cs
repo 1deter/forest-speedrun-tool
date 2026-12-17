@@ -334,7 +334,7 @@ namespace ForestOverlay.Modules
             string why = NoticeRules.RunNotStartedWhy(cause, out go);
             if (go == NoticeRules.Go.Updates)
                 Ctx.Notice.ShowGo(NoticeKind.NotDone, NoticeRules.RunNotStarted, why, UpdateModule.TabId, "Updates");
-            else if (go == NoticeRules.Go.Runs)
+            else if (go == NoticeRules.Go.Runs && (Ctx.RunsTabOwner == null || Ctx.RunsTabOwner.HasTab))   // the practice file has no Runs tab (T-0762)
                 Ctx.Notice.ShowGo(NoticeKind.NotDone, NoticeRules.RunNotStarted, why, Ctx.RunsTabOwner != null ? Ctx.RunsTabOwner.Id : RunsTabModule.TabId, "Runs");
             else Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, why);
         }

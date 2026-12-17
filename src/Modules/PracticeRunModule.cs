@@ -31,19 +31,17 @@ namespace ForestOverlay.Modules
 
         public override string Id { get { return "practicerun"; } }
         public override string DisplayName { get { return "Practice runs"; } }
-        public override bool HasTab { get { return true; } }
-        // The tab is Timing's. Run lines and replay options are on Views' pages (T-0763);
-        // only the Dev build's speed graph and recordings are Views' here, so only there
-        // does Views alone keep the tab (a Release tab with Timing off would be empty).
-        public override ForestOverlay.Data.Feature TabFeature { get { return ForestOverlay.Data.Feature.Timing; } }
-#if DEV
-        public override ForestOverlay.Data.Feature TabAlsoFeature { get { return ForestOverlay.Data.Feature.Views; } }
-#endif
+        // No tab of its own since T-0762 stage 3: what the old Runs tab held lives in the Practice
+        // tab (Compare to, Auto-restart and the checkpoint states in EDIT, attempts in TIMES, the
+        // run's state on its status line), on Views' pages (run lines, replay) and, in the Dev
+        // build, on the Developer tab (the speed graph and the recordings).
+        // It still owns the Runs tab's place for the run mode and upload sections (RunsTabOwner).
 
         private bool TimingOn { get { return Host.FeatureShown(ForestOverlay.Data.Feature.Timing); } }
         private bool ViewsOn { get { return Host.FeatureShown(ForestOverlay.Data.Feature.Views); } }
-        public override string TabTitle { get { return "Runs"; } }
-        public override int TabOrder { get { return 30; } }
+
+        /// The Practice tab is the one tab this module's text is built for.
+        private new bool TabShowing { get { return _practice != null && _practice.TabIsShowing; } }
 
         /// Off until asked for: otherwise every teleport arms a run whether
         /// or not one was wanted.
@@ -73,15 +71,6 @@ namespace ForestOverlay.Modules
         // what fired last.
         private int _eventLineBuiltFor = -1;
         private string _eventLine = "";
-        private float _tabW;
-        private float _tabH;
-        // The attempts scroll by whole rows with the flat bar (T-0775).
-        private int _attemptFirst;
-        private const int AttemptBarId = 0x5e7a;
-        // The page scrolls by whole rows with the flat bar (Core/BlockFrame, T-0775).
-        private readonly BlockFrame _pageFrame = new BlockFrame();
-        private const int PageBarId = 0x5e7f;
-        private GUIStyle _rowStyle;
 
         // Run line rendering.
         private GameObject _lineHost;
@@ -197,9 +186,7 @@ namespace ForestOverlay.Modules
 
         public override void RegisterHotkeys(HotkeyMap map)
         {
-            // The tab's key is there while its tab is: Timing's or Views' (its replays), so it is registered
-            // with no feature and OpenAt ignores a tab that is hidden.
-            map.Add("tab.runs", KeyCode.None, "Open Runs tab", OpenMyTab);
+            // No Runs tab key: the practice file has no Runs tab since T-0762 stage 3.
             // Held past the threshold counted from the checkpoint's time (T-0516, author 2026-12-12).
             // Timing's keys, then Views' (replays, recordings): each is gone with its feature off (T-0786).
             map.Registering = ForestOverlay.Data.Feature.Timing;
@@ -530,142 +517,6 @@ namespace ForestOverlay.Modules
             if (_take.State == RunRecorder.RunState.Running) hud.Pair("Recording", TakeClock());
         }
 
-        // ------------------------------------------------------------------
-        public override void DrawTab(Rect area)
-        {
-            _tabW = area.width;
-            _tabH = area.height;
-            Dropdown.BeginFrame();   // before the strip above the page: an open dropdown takes the click first (T-0512)
-
-            if (_rowStyle == null)
-            {
-                _rowStyle = UiKit.Style(GUI.skin.label);
-                _rowStyle.alignment = TextAnchor.MiddleLeft;
-            }
-
-            float w = _tabW;
-            // Timing off: run lines and the replay options are on Views' own pages since T-0763,
-            // so what is left here (the speed graph and recordings, Views') exists in the Dev
-            // build only; in the Release build a Timing-off runner has no Runs tab.
-            bool timing = TimingOn;
-            if (timing) DrawRunsTop(w);
-            DrawRunsPage(w, timing);
-        }
-
-        private void DrawRunsTop(float w)
-        {
-            // --- the essentials, always in view ----------------------------------
-            WinPx.Label(new Rect(0, 2, w, 22), _segmentText);
-
-            Rect restartR = new Rect(0, 30, 110, 26);
-            if (UiKit.PrimaryButton(restartR, TextRestart)) Restart();
-            UiKit.Hint(restartR, TipRestart);
-            Rect splitR = new Rect(116, 30, 120, 26);
-            if (WinPx.Button(splitR, "Split / finish")) _timer.ManualAdvance();
-            UiKit.Hint(splitR, TipSplit);
-            Rect abortR = new Rect(242, 30, 80, 26);
-            if (WinPx.Button(abortR, "Abort")) AbortRun();
-            UiKit.Hint(abortR, TipAbort);
-
-            // Compare to: one list (T-0774; mock T-0712-practice.html cmp): best, last, average,
-            // best segments, then the site's runners for this segment, opened in place under its row.
-            if (!ReferenceEquals(_cmpItemsFor, _runnerItems)) BuildCompareItems();
-            _cmpDd.Configure(false);
-            _cmpDd.SetItems(_cmpItems);
-            Color labelWas = GUI.color;
-            Color lt = _cmpDd.LabelTint(labelWas);
-            GUI.color = new Color(lt.r, lt.g, lt.b, labelWas.a);
-            WinPx.Label(new Rect(0, 60, 120, 24), CompareText);
-            GUI.color = labelWas;
-            Reference kind = _timer.ReferenceKind;
-            int cmpAt = kind == Reference.Runner ? (_runnerPick >= 0 && _runnerPick < _runnerItems.Length ? 4 + _runnerPick : -1) : (int)kind < 4 ? (int)kind : -1;
-            // a runner no longer on the board: the stored name, grey
-            _cmpDd.DimEmpty = kind == Reference.Runner;
-            int picked = _cmpDd.Draw(new Rect(0, 60, Mathf.Min(w, 420f), 24), cmpAt,
-                                     kind == Reference.LiveSplit ? "LiveSplit" : kind == Reference.Board ? "The board" : kind == Reference.Runner ? _runnerPickName ?? "" : "");
-            if (!_cmpDd.IsOpen) UiKit.Hint(new Rect(0, 62, Mathf.Min(w, 420f), 20), TipCompare);
-            if (picked >= 0) PickCompare(picked);
-        }
-
-        private void DrawRunsPage(float w, bool timing)
-        {
-            // Flowing, each line as tall as its text (UiText) - these
-            // messages vary in length and clipped at fixed heights. The rest
-            // of the tab scrolls, in sections: what a runner needs is open,
-            // the advanced ones are closed behind a header (docs/ui-redesign.md).
-            float top = timing ? 90f + _cmpDd.ListHeight : 0f;   // the open Compare to list moves the page down
-            float viewH = _tabH - top - 4f;
-            _tabViewH = viewH;   // the recordings list draws only its rows in view
-            float cw = _pageFrame.Begin(PageBarId, new Rect(0, top, w, viewH), MenuRows.Black);
-            Dropdown.BeginFrame();   // the open list takes the clicks and wheel (T-0512, T-0583)
-
-            float y = timing && _runsTab != null ? _runsTab.DrawModeSection(cw) : 0f;
-            // No repeated lines (T-0583): the timer's state while a timed
-            // segment is current, and the last action's result (a click's
-            // answer: Clear times, a finish) - never the idle "go to a timed
-            // segment" line. The game events line is a developer fact: Dev builds only.
-            if (timing && _timer.Segment != null) y += UiText.Draw(0, y, cw, _diagnoseText);
-            if (timing && _showStatus) y += UiText.Draw(0, y, cw, _statusText);
-#if DEV
-            y += UiText.Draw(0, y, cw, _eventText);
-#endif
-
-            // No splits table here (author, 2026-10-10, T-0257): the splits
-            // and results panels are overlays, set up in Edit HUD mode.
-
-            // Attempts: open, and takes the room the closed sections leave.
-            if (timing && UiKit.Section(0f, ref y, cw, "runs.attempts", TextAttempts, null, null, true))
-            {
-                y += UiText.Draw(0, y, cw, _whenSetText);
-                // As tall as its rows (no dead space, the page wheel works over it); long lists scroll inside.
-                float room = Mathf.Min(320f, Mathf.Max(24f, _timer.Attempts.Count * 20f + 4f));
-                DrawAttemptList(new Rect(0, y, cw, room));
-                y += room + 4f;
-            }
-
-            if (timing && _timer.Segment != null && _cpCapture != null &&
-                UiKit.Section(0f, ref y, cw, "runs.checkpoints", TextCheckpoints, _cpCapture.Value ? SummaryOn : SummaryOff, TipCheckpoints, false))
-                y = DrawCheckpointSection(y, cw);
-
-            if (timing && _timer.Segment != null &&
-                UiKit.Section(0f, ref y, cw, "runs.sources", TextSources, null, TipSources, false))
-            {
-                y = DrawRunnersSection(y, cw);
-                y = DrawLiveSplitSection(y, cw);
-            }
-
-            if (timing && UiKit.Section(0f, ref y, cw, "runs.options", TextOptions, null, TipOptions, false))
-            {
-                bool auto = UiKit.Toggle(new Rect(0, y, cw, 22), _autoRestart.Value, " Auto-restart when a run finishes");
-                if (auto != _autoRestart.Value) _autoRestart.Value = auto;
-                y += 28f;
-                if (WinPx.Button(new Rect(0, y, 120, 24), "Clear times")) ClearTimes();
-                UiKit.Hint(new Rect(0, y, 120, 24), TipClear);
-                y += 30f;
-                // the run lines moved to Views > RUN LINES (T-0763)
-            }
-
-            // Keep or cut (author, 2026-12-16, T-0782): the speed graph is later, free recordings and
-            // the replay bar's values chooser are cut from the 1.0 UI - the code stays, the Dev
-            // build still shows them; outside it a replay's bar shows Basic (a stored pick is ignored).
-#if DEV
-            if (UiKit.Section(0f, ref y, cw, "runs.graph", TextGraph, null, TipGraph, false))
-                y = DrawGraphSection(y, cw);
-
-            if (UiKit.Section(0f, ref y, cw, "runs.recordings", TextRecordings, RecorderSummary, TipRecordings, false))
-                y = DrawRecorderSection(y, cw);
-#endif
-
-            // the ghost and replay options moved to Views > REPLAY (T-0763)
-
-            // The held problem reports are one notice and one row on Settings > GENERAL (T-0782).
-
-            // the open list (category, runner, LiveSplit) over everything, last (T-0512)
-            float vt = _pageFrame.ViewTop, vb = _pageFrame.ViewTop + viewH;
-            if (timing && _runsTab != null) _runsTab.DrawModeMenus(vt, vb);
-            _pageFrame.End(y + 4f);
-        }
-
         // The Compare to list's choices: the four kinds, then the runners (their items, reused).
         private readonly Dropdown _cmpDd = new Dropdown();
         private DropdownItem[] _cmpItems = new DropdownItem[0];
@@ -699,22 +550,7 @@ namespace ForestOverlay.Modules
             System.Array.Copy(_runnerItems, 0, _cmpItems, KindItems.Length, _runnerItems.Length);
         }
 
-        // Section titles, summaries and hover tips of the Runs tab: made
-        // once (nothing is built in DrawTab).
-        private static readonly GUIContent TextRestart = new GUIContent("Restart");
-        private static readonly GUIContent TextAttempts = new GUIContent("Attempts");
-        private static readonly GUIContent TextCheckpoints = new GUIContent("Checkpoint states");
-        private static readonly GUIContent TextSources = new GUIContent("Compare to another runner or LiveSplit");
-        private static readonly GUIContent TextOptions = new GUIContent("Run options");
-        private static readonly GUIContent SummaryOn = new GUIContent("on");
-        private static readonly GUIContent SummaryOff = new GUIContent("off");
-        private static readonly GUIContent TipRestart = new GUIContent("Back to the spot selected in Practice, with its start state (F7). On a timed segment it arms the run.");
-        private static readonly GUIContent TipSplit = new GUIContent("Split by hand, or finish the run (F12).");
-        private static readonly GUIContent TipAbort = new GUIContent("Throw the run away without saving a time ([).");
         private static readonly GUIContent TipCompare = new GUIContent("What the delta, the ghost and the lines compare against.");
-        private static readonly GUIContent TipCheckpoints = new GUIContent("Save the game at each checkpoint of a practice run, to restart from there.");
-        private static readonly GUIContent TipSources = new GUIContent("Another runner's times from the website, or a LiveSplit .lss file, as the comparison.");
-        private static readonly GUIContent TipOptions = new GUIContent("Auto-restart, clear times.");
         private static readonly GUIContent RunLinesHead = new GUIContent("LINES");
 
         // RUN LINES' band tick: a click, not per frame.
@@ -725,34 +561,34 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Run lines: drawn " + (_showLines ? "on" : "off") + ".");
         }
         private static readonly GUIContent TipLines = new GUIContent("Draw the path of this run (yellow) and the comparison (blue) in the world.");
-        private static readonly GUIContent TipClear = new GUIContent("Clears the attempts from view; the files are kept.");
 
-        // Tab text, rebuilt from Tick a few times a second - never in
-        // DrawTab, which runs several times a frame (module rules).
+        // The Practice tab's status line text (the run's state and the last action's answer), rebuilt
+        // from Tick a few times a second - never in the draw, which runs several times a frame.
         private const float TabTextInterval = 0.25f;
         private float _nextTabText;
         private bool _runsTabWasShowing;
-        private readonly GUIContent _segmentText = new GUIContent("");
-        // The status before any action: not shown on the page (T-0583; Data/RunsTabLines).
+        // The status before any action: not shown (T-0583; Data/RunsTabLines).
         private const string IdleStatus = RunsTabLines.IdleStatus;
         private bool _showStatus;
         private readonly GUIContent _statusText = new GUIContent("");
         private readonly GUIContent _diagnoseText = new GUIContent("");
         private readonly GUIContent _eventText = new GUIContent("");
-        private readonly GUIContent _emptyListText = new GUIContent("");
-        // When the PB and each gold were set (runner request; the .run
-        // files have always carried `recorded|`).
-        private readonly GUIContent _whenSetText = new GUIContent("");
-        private System.DateTime _rowsDay;
-        private readonly List<GUIContent> _attemptRows = new List<GUIContent>();
-        private bool _rowsDirty = true;
+
+        /// The armed spot (the one a Restart armed): the Practice tab shows the run's state only under it.
+        public Segment ArmedSegment { get { return _timer != null ? _timer.Segment : null; } }
+
+        /// Why the run is where it is ("armed - start is ...", "running - next is checkpoint 2/5"):
+        /// empty while idle, so the status line stays quiet.
+        public GUIContent RunState { get { return _diagnoseText; } }
+
+        /// The last action's answer (a finish, an abort), empty when there is none worth showing.
+        public GUIContent RunAnswer { get { return _showStatus ? _statusText : NoAnswer; } }
+        private static readonly GUIContent NoAnswer = new GUIContent("");
 
         private void RefreshTabText()
         {
-            if (_rowsDirty) RebuildAttemptRows();
-            // The rest is drawn by the Runs tab only: not built behind a
-            // closed window (the upload line listed a folder twice a
-            // second), and at once when the tab opens.
+            // Built only while the Practice tab shows (the upload line listed a folder twice a
+            // second), and at once when it opens.
             bool showing = TabShowing;
             if (showing && !_runsTabWasShowing) RunsTabOpened();
             _runsTabWasShowing = showing;
@@ -764,82 +600,29 @@ namespace ForestOverlay.Modules
             if (Time.unscaledTime < _nextTabText) return;
             _nextTabText = Time.unscaledTime + TabTextInterval;
 
-            _segmentText.text = _timer.Segment != null ? "Segment: " + _timer.Segment.Name : "";   // T-0583: no line repeating the status
-            _diagnoseText.text = Diagnose();
+            RunRecorder.RunState rs = _timer.Run.Recorder.State;
+            string d = _timer.Segment != null && (rs == RunRecorder.RunState.Armed || rs == RunRecorder.RunState.Running) ? Diagnose() : "";
+            if (!string.Equals(_diagnoseText.text, d)) _diagnoseText.text = d;
             _eventText.text = _eventLine;
             RefreshReplayText();
-            // "today" / "yesterday" move on at midnight.
-            if (_timer.Attempts.Count > 0 && System.DateTime.Now.Date != _rowsDay) _rowsDirty = true;
-
         }
 
-        private void RebuildAttemptRows()
+#if DEV
+        /// The Dev build's Developer tab: the game-events line, the speed graph and the recordings
+        /// (kept out of the 1.0 UI, T-0782; they lived on the Runs tab). `viewTop` / `viewH` are
+        /// the tab's scroll window, so the recordings list draws only the rows in view.
+        public float DrawDevSections(float y, float w, float viewTop, float viewH)
         {
-            _rowsDirty = false;
-            Attempt best = RunCompare.Best(_timer.Attempts);
-            System.DateTime now = System.DateTime.Now;
-            _rowsDay = now.Date;
-
-            for (int i = 0; i < _timer.Attempts.Count; i++)
-            {
-                Attempt a = _timer.Attempts[i];
-                string when = RunDates.WhenUtc(a.RecordedUtc, now);
-                string row = "#" + (i + 1) + "   " + Format(a.Duration) +
-                             (when.Length > 0 ? "   " + when : "") +
-                             "   max " + a.TopSpeed.ToString("F1") + " u/s" +
-                             (ReferenceEquals(a, best) ? "   BEST" : "") +
-                             (ReferenceEquals(a, _timer.ReferenceAttempt) ? "   [ref]" : "");
-                if (i < _attemptRows.Count) _attemptRows[i].text = row;
-                else _attemptRows.Add(new GUIContent(row));
-            }
-
-            if (_timer.Attempts.Count == 0)
-                _emptyListText.text = _timer.OtherRouteCount > 0
-                    ? "No attempts on this route yet. " + _timer.OtherRouteCount +
-                      " saved time(s) belong to an earlier version of it."
-                    : "No attempts yet for this segment.";
-            else
-                _emptyListText.text = _timer.OtherRouteCount > 0
-                    ? _timer.OtherRouteCount + " older time(s) hidden - recorded before this route changed"
-                    : "";
-
-            _whenSetText.text = WhenSetText(now);
+            _devViewTop = viewTop;
+            _tabViewH = viewH;
+            y += UiText.Draw(0, y, w, _eventText);
+            if (UiKit.Section(0f, ref y, w, "runs.graph", TextGraph, null, TipGraph, false))
+                y = DrawGraphSection(y, w);
+            if (UiKit.Section(0f, ref y, w, "runs.recordings", TextRecordings, RecorderSummary, TipRecordings, false))
+                y = DrawRecorderSection(y, w);
+            return y;
         }
-
-        /// "Personal best 1:23.45, set today 14:32. Golds: Cave 5 30.10
-        /// (3 Oct 14:32); End 12.00 (yesterday 20:01)." - "" with no
-        /// finished attempt.
-        private string WhenSetText(System.DateTime now)
-        {
-            if (_timer.Segment == null || _timer.Segment.Id != _timer.LoadedSegmentId || _timer.Attempts.Count == 0) return "";
-            int cps = _timer.Segment.Checkpoints.Count;
-            SplitStats st = SplitStats.Build(_timer.Attempts, cps);
-            ApplyPracticeGolds(st);
-            if (st.Completed == 0) return "";
-
-            System.Text.StringBuilder sb = new System.Text.StringBuilder();
-            sb.Append("Personal best ").Append(SplitTable.Time(st.Pb, 3));
-            string pbWhen = RunDates.WhenUtc(st.PbSetUtc, now);
-            if (pbWhen.Length > 0) sb.Append(", set ").Append(pbWhen);
-            sb.Append('.');
-
-            // Golds only mean something with more than one row.
-            if (st.Rows > 1)
-            {
-                bool any = false;
-                for (int r = 0; r < st.Rows; r++)
-                {
-                    if (float.IsNaN(st.BestSegments[r])) continue;
-                    sb.Append(any ? "; " : "  Golds: ");
-                    any = true;
-                    sb.Append(_timer.Segment.SplitName(r)).Append(' ').Append(SplitTable.Time(st.BestSegments[r], 3));
-                    string w = RunDates.WhenUtc(st.BestSegmentSetUtc[r], now);
-                    if (w.Length > 0) sb.Append(" (").Append(w).Append(')');
-                }
-                if (any) sb.Append('.');
-            }
-            return sb.ToString();
-        }
+#endif
 
         /// Says WHY a run is not progressing. A silent "nothing
         /// happens" is the hardest thing to report and the hardest to
@@ -881,33 +664,10 @@ namespace ForestOverlay.Modules
         private void ClearTimes()
         {
             _timer.Attempts.Clear();
-            _rowsDirty = true;
             _timer.SelectReference();
             _timer.ResetSplits();
             ClearLines();
             _timer.Status = "times cleared from view (files kept)";
-        }
-
-        private void DrawAttemptList(Rect listRect)
-        {
-            const float rowH = 20f;
-
-            // Whole rows only: one per wheel step, none cut at either edge.
-            int rows = Mathf.Min(_timer.Attempts.Count, _attemptRows.Count);
-            int vis = Mathf.Max(1, (int)(listRect.height / rowH));
-            bool scrolls = rows > vis;
-            _attemptFirst = RowScroll.Clamp(_attemptFirst, rows, vis);
-            if (scrolls)
-                _attemptFirst = FlatBar.Draw(AttemptBarId, new Rect(listRect.xMax - FlatBar.Width, listRect.y, FlatBar.Width, vis * rowH),
-                                             listRect, rows, vis, _attemptFirst);
-            float cw = listRect.width - (scrolls ? FlatBar.Width + 6f : 0f);
-            for (int k = 0; k < vis && _attemptFirst + k < rows; k++)
-                WinPx.Label(new Rect(listRect.x + 4f, listRect.y + k * rowH, cw - 8f, rowH), _attemptRows[_attemptFirst + k], _rowStyle);
-
-            if (_timer.Attempts.Count == 0)
-                UiText.Draw(listRect.x + 4, listRect.y + 4, listRect.width - 8, _emptyListText);
-            else if (_emptyListText.text.Length > 0)
-                UiText.Draw(listRect.x + 4, listRect.yMax - 20f, listRect.width - 8, _emptyListText);
         }
 
     }

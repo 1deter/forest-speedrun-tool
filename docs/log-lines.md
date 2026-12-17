@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-286 prefixes from 1322 log calls.
+286 prefixes from 1318 log calls.
 
 ## `ActionRecorder`
 
@@ -268,8 +268,9 @@ Written by BepLog.cs, CollectionList.cs; info / warning.
 ## `Community`
 
 Meaning: The Import view's website spots: the runner pressed Check now (the community packs this prefix once logged are gone, T-0563).
-Written by CommunityModule.cs; info.
+Written by CommunityModule.Detail.cs, CommunityModule.cs; info.
 
+- info `Community: Check now.`
 - info `Community: Check now.`
 
 ## `Compare`
@@ -1687,7 +1688,7 @@ Written by PlayerStateReader.cs; info.
 ## `Practice`
 
 Meaning: Practice spots: imported, renamed for a duplicate id, a file not importable, or edits autosaved to the spot file (T-0217; the names are the entries written).
-Written by PracticeModule.Edit.cs, PracticeModule.Times.cs, PracticeModule.cs, PracticeRunModule.Edit.cs; info / warning.
+Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Times.cs, PracticeModule.cs, PracticeRunModule.Edit.cs; info / warning.
 
 - info `Practice: '<s.Id>' renamed to '<set>'.`
 - info `Practice: '<title>' answered BACK, nothing changed.`
@@ -1699,28 +1700,21 @@ Written by PracticeModule.Edit.cs, PracticeModule.Times.cs, PracticeModule.cs, P
 - info `Practice: checkpoint <s.Checkpoints.Count> added to '<s.Name>'.`
 - info `Practice: group picked - '<to>'<..> on '<s.Name>'.`
 - info `Practice: made '<s.Id>' here from the find line ('<name>').`
+- info `Practice: ONLINE - <..> '<e.Spot.Id>'.`
+- info `Practice: ONLINE - picked '<e.Spot.Id>'<..>.`
 - info `Practice: cleared the times of '<s.Id>' (<n> attempt file(s) removed).`
 - warning `Practice: could not clear all the times of '<s.Id>'.`
 - info `Practice: '<s.Id>' keep loaded <..>.`
 - info `Practice: '<s.Name>' had the id '<old>' of another entry - now '<s.Id>'.`
-- info `Practice: <..> '<incoming.Id>' from <..> (<what>).`
-- warning `Practice: <..> not importable: <error>` (x2)
 - warning `Practice: <..> not saved after re-hashing start states.`
-- info `Practice: LiveSplit file <file> -> '<s.Id>' (<s.Name>): start <..>, <..> splits, autosplit = <..>.`
-- warning `Practice: LiveSplit import of <e.Path> failed: <ex>`
 - info `Practice: autosave held back <..> - '<invalid.Id>' needs a spawn, or a start and an end.`
 - info `Practice: autosaved <names> to <..>.`
 - info `Practice: cave picked - <..> on '<s.Name>'.`
 - warning `Practice: clearing a deleted spot failed: <ex.Message>`
 - warning `Practice: clearing a replaced spot failed: <ex.Message>`
-- warning `Practice: could not list <_lssDir> - <ex.Message>`
-- warning `Practice: could not read layouts beside <lssPath> - <ex.Message>`
 - info `Practice: deleted '<gone.Id>' here<..>; any website copy stays.`
 - info `Practice: event picked - <t.EventName> (<..>)<..>.`
-- warning `Practice: export of '<s.Id>' failed: <ex>`
-- info `Practice: exported '<s.Id>' to <path> (<what>).`
 - info `Practice: group picked - '<to>'<..> on '<s.Name>'.`
-- warning `Practice: import of <e.Path> failed: <ex>`
 - info `Practice: item picked - <t.ItemId> (<..>)<..>.`
 - info `Practice: selected '<entry.Id>'<..> (<_unsaved.Count> unsaved).`
 - info `Practice: start state of '<ask.Id>' deleted.`
@@ -2521,7 +2515,7 @@ Written by GameBridge.cs; info.
 ## `Site board`
 
 Meaning: A spot's leaderboard from the site: runners to compare with, or why not.
-Written by PracticeRunModule.Site.cs, PracticeRunModule.cs; info / warning.
+Written by PracticeRunModule.Edit.cs, PracticeRunModule.Site.cs, PracticeRunModule.cs; info / warning.
 
 - info `Site board '<_boardKey>': Check now.`
 - info `Site board '<key>': <board.Count> runner(s), <_siteOthers.Count> to compare with.`
@@ -2905,7 +2899,7 @@ Written by UpdaterPatcher.cs, UpdateChecker.cs, UpdaterInstaller.cs; info / warn
 ## `Upload`
 
 Meaning: A run upload to the site: how many new / already there, refused, or retried.
-Written by PracticeModule.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; info / warning.
+Written by PracticeModule.Edit.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; info / warning.
 
 - info `Upload: opened '<s.Id>' on the website.`
 - warning `Upload: held runs not shown - token refused (401).`
@@ -2958,8 +2952,11 @@ Written by WeatherKeeper.cs; warning.
 ## `Website spots`
 
 Meaning: Spots from the website: added / updated, skipped with a reason, or the file not written.
-Written by CommunityModule.Website.cs; info / warning.
+Written by CommunityModule.Detail.cs, CommunityModule.Website.cs; info / warning.
 
+- info `Website spots: '<d.Id>' read - <board.Count> runner(s) on its board.`
+- warning `Website spots: board of '<d.Id>': <why>.`
+- warning `Website spots: detail '<d.Id>': <why>.`
 - warning `Website spots: '<entry.Spot.Id>': <why>.`
 - info `Website spots: <..> '<entry.Spot.Id>'<..>.`
 - warning `Website spots: <SiteSpots.SegmentFile> not written: <ex.Message>`

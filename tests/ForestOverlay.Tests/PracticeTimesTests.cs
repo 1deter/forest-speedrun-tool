@@ -181,5 +181,48 @@ namespace ForestOverlay.Tests
             Assert.Equal(fw, 1000f - ex);
             Assert.Equal(327f, fw);
         }
+
+        [Fact]
+        public void OnlineActionFollowsWhatIsHere()
+        {
+            Assert.Equal(OnlineAction.Download, OnlineSpots.ActionFor(false, false, false, false));
+            Assert.Equal(OnlineAction.Update, OnlineSpots.ActionFor(true, false, false, false));   // a read-only copy is here
+            Assert.Equal(OnlineAction.None, OnlineSpots.ActionFor(false, true, false, false));     // another runner's id in the own list
+            Assert.Equal(OnlineAction.Update, OnlineSpots.ActionFor(false, true, true, false));    // the runner's own spot
+            Assert.Equal(OnlineAction.Replace, OnlineSpots.ActionFor(false, true, true, true));    // fetched, waits for the second ENTER
+        }
+
+        [Fact]
+        public void OnlineListIsByNameIgnoringCase()
+        {
+            List<int> order = new List<int>();
+            OnlineSpots.ByName(new[] { "yacht", "Cave 7", "cave 2", "Cave 2" }, order);
+            Assert.Equal(new[] { 2, 3, 1, 0 }, order.ToArray());   // equal names keep the site's order
+        }
+
+        [Fact]
+        public void OnlineTopSplitsAreTheFastestRunnersAndEndsOnItsTime()
+        {
+            BoardEntry slow = new BoardEntry { Duration = 80f, Splits = new[] { 20f, 50f, 80f } };
+            BoardEntry fast = new BoardEntry { Duration = 70f, Splits = new[] { 17.6f, 43f, 70f } };
+            float[] best = OnlineSpots.TopSplits(new List<BoardEntry> { slow, fast }, 3);
+            Assert.Equal(new[] { 17.6f, 43f, 70f }, best);
+            float[] old = OnlineSpots.TopSplits(new List<BoardEntry> { new BoardEntry { Duration = 65f, Splits = new float[0] } }, 3);
+            Assert.True(float.IsNaN(old[0]));
+            Assert.Equal(65f, old[2]);
+            Assert.Equal(0, OnlineSpots.TopSplits(null, 0).Length);
+        }
+
+        [Fact]
+        public void OnlineRankedPutsTheFastestFirst()
+        {
+            List<BoardEntry> board = new List<BoardEntry>
+            {
+                new BoardEntry { Duration = 72f }, new BoardEntry { Duration = 70f }, new BoardEntry { Duration = 71f },
+            };
+            List<int> rank = new List<int>();
+            OnlineSpots.Ranked(board, rank);
+            Assert.Equal(new[] { 1, 2, 0 }, rank.ToArray());
+        }
     }
 }

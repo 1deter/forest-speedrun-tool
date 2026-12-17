@@ -30,7 +30,7 @@ namespace ForestOverlay.Modules
         /// Compare to, one list under its row (typed letters narrow it, the site's runners among
         /// the choices): the row's label at the left, the pick at the right. Returns the y under the
         /// row, the open list included.
-        public float DrawCompareRow(float x, float y, float w, RowLook k)
+        public float DrawCompareRow(float x, float y, float w, RowLook k, Segment s)
         {
             if (!ReferenceEquals(_cmpItemsFor, _runnerItems)) BuildCompareItems();
             _cmpDd.Look(k.Value, 24f);
@@ -44,7 +44,29 @@ namespace ForestOverlay.Modules
             int picked = _cmpDd.Draw(new Rect(x, y, w, k.H), cmpAt,
                                      kind == Reference.LiveSplit ? "LiveSplit" : kind == Reference.Board ? "The board" : kind == Reference.Runner ? _runnerPickName ?? "" : "");
             if (picked >= 0) PickCompare(picked);
-            return y + _cmpDd.Height;
+            y += _cmpDd.Height;
+            return _cmpDd.IsOpen ? y : DrawBoardState(x, y, w, k, s);
+        }
+
+        private static readonly GUIContent CheckNowWord = new GUIContent("CHECK NOW");
+
+        /// The other runners' answer under Compare to (asking, failed, none yet), and CHECK NOW while the
+        /// automatic refresh is off (Settings > Network). Only the armed spot has a board; never during a
+        /// run, whose comparison must not change under it.
+        private float DrawBoardState(float x, float y, float w, RowLook k, Segment s)
+        {
+            if (s == null || _timer.Segment == null || !ReferenceEquals(_timer.Segment, s)) return y;
+            if (!ReferenceEquals(_boardText.text, _boardState)) _boardText.text = _boardState;
+            bool check = !Ctx.Network.Refresh.Value && _timer.Run.Recorder.State != RunRecorder.RunState.Running;
+            float aw = check ? MenuRows.ActionWidth(CheckNowWord, k.Value) : 0f;
+            float h = 0f;
+            if (_boardState.Length > 0) h = UiText.Note(x, y + 2f, w - aw - 14f, _boardText);
+            if (check && MenuRows.Action(new Rect(x + w - aw - MenuRows.Inset, y, aw, k.H), CheckNowWord, k.Value, _boardFetching != _boardKey, TextAnchor.MiddleRight))
+            {
+                Ctx.Log.LogInfo("Site board '" + _boardKey + "': Check now.");
+                FetchBoard();
+            }
+            return y + Mathf.Max(h + 4f, check ? k.H : 0f);
         }
 
         /// Auto-restart when a run finishes (one setting for every spot, as on the Runs tab).

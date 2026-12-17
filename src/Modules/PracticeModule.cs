@@ -190,53 +190,12 @@ namespace ForestOverlay.Modules
             new GUIContent("Keep loaded: the start state loads once; restarts then teleport and put back the player and the endgame's " +
                            "elevators and doors. It loads again when the world changes (a scene loads, a death, another load).");
 
-        // --- sharing (Data/SegmentBundle): export / import .foseg files ---
-        private sealed class ImportEntry
-        {
-            public string Path;
-            public SegmentBundle Bundle;
-            public GUIContent Label;
-            // A LiveSplit splits file instead (v0.24.186): the run, and the
-            // autosplitter's settings - from the file or a layout beside it.
-            public LssRun Run;
-            public LssAutoSplit Asl;
-            public string AslFrom;
-        }
-
-        private string _lssDir;
-
-        private string _sharedDir;
-        private bool _importing;
-        // The Import view follows its folders and asks the community /
-        // website for their lists when it opens (T-0254: no Refresh,
-        // Check community now or Website spots button).
-        private const float ImportCheckInterval = 2f;
-        private bool _importWasShowing;
-        private FolderStamp _sharedFiles, _lssFiles;
-        private readonly List<ImportEntry> _imports = new List<ImportEntry>();
-        private readonly GUIContent _importStatus = new GUIContent("");
-        private GUIContent _importHeader = new GUIContent("");
-        private readonly BlockFrame _importFrame = new BlockFrame();
-        private string _importArmedPath;
-        private float _importArmedUntil;
-        private bool _exportAttempts;
+        // --- the runner's own spot on the website (On the site) ---
         private Segment _shareFor;
         private string _shareForId;
-        private readonly GUIContent _exportAttemptsLabel = new GUIContent("");
         private readonly GUIContent _shareStatus = new GUIContent("");
-
-        // --- community packs (Modules/CommunityModule): read-only entries ---
-        private Segment _communityFor;
-        private readonly GUIContent _communityInfo = new GUIContent("");
-        private readonly GUIContent _communityNote = new GUIContent(
-            "Website spot (read-only) - it updates from the website. Duplicate makes an editable copy " +
-            "to edit, start state included.");
-        private static readonly GUIContent CheckNowText = new GUIContent("Check now");
-        private static readonly GUIContent CheckNowTip = new GUIContent(
-            "Ask for the website's spots now. Settings > Network can refresh them by itself.");
         private CommunityModule _community;
-        private readonly GUIContent _webStatus = new GUIContent("");
-        private string _webStatusFor;
+
 
         // Only to count what a start-state change would retire.
         private AttemptStore _attempts;
@@ -273,13 +232,6 @@ namespace ForestOverlay.Modules
                 _zoneMode = _showPreviewCfg.Value ? ZoneMode.NextOnly : ZoneMode.Off;
                 _zoneModeCfg.Value = _zoneMode.ToString();
             }
-            _sharedDir = System.IO.Path.Combine(ctx.ConfigDirectory, "shared");
-            _lssDir = System.IO.Path.Combine(ctx.ConfigDirectory, "livesplit");
-            _sharedFiles = new FolderStamp(_sharedDir, ImportCheckInterval, "*" + SegmentBundle.Extension);
-            _lssFiles = new FolderStamp(_lssDir, ImportCheckInterval, "*.lss", "*.lsl");
-            _importHeader = new GUIContent("Import a shared segment (.foseg) from " + _sharedDir +
-                                           ", or a LiveSplit splits file (.lss) from " + _lssDir +
-                                           " - that one makes a timed spot where you stand, split like the autosplitter.");
 
             _previewHost = new GameObject("ForestOverlay_ZonePreview");
             _previewHost.hideFlags = HideFlags.HideAndDontSave;
@@ -370,6 +322,7 @@ namespace ForestOverlay.Modules
             AnimReset.Track();
             UpdatePreview();
             TickEdit();
+            TickOnline();
 
             if (_regroupAt > 0f && Time.realtimeSinceStartup >= _regroupAt)
             {
@@ -378,26 +331,7 @@ namespace ForestOverlay.Modules
             }
 
             if (_autosave.Due(Time.realtimeSinceStartup)) Autosave();
-            TickImportView();
             TickTimes();
-        }
-
-        /// While the Import view shows: a file dropped in (or changed) in
-        /// shared/ or livesplit/ lists itself; opening it asks the community
-        /// and the website again when their last answer is old enough.
-        private void TickImportView()
-        {
-            bool showing = _importing && TabShowing;
-            if (showing && !_importWasShowing)
-            {
-                _sharedFiles.CheckNow();
-                _lssFiles.CheckNow();
-                if (_community != null) _community.ImportViewOpened();
-            }
-            _importWasShowing = showing;
-            if (!showing) return;
-            float now = Time.unscaledTime;
-            if (_sharedFiles.Changed(now) | _lssFiles.Changed(now)) ScanImports();   // | : both keep their stamp
         }
 
         public override void Shutdown()
@@ -755,7 +689,7 @@ namespace ForestOverlay.Modules
             string why = NoticeRules.RunNotStartedWhy(cause, out go);
             if (go == NoticeRules.Go.Updates)
                 Ctx.Notice.ShowGo(NoticeKind.NotDone, NoticeRules.RunNotStarted, why, UpdateModule.TabId, "Updates");
-            else if (go == NoticeRules.Go.Runs && Ctx.RunsTabOwner != null)
+            else if (go == NoticeRules.Go.Runs && Ctx.RunsTabOwner != null && Ctx.RunsTabOwner.HasTab)
                 Ctx.Notice.ShowGo(NoticeKind.NotDone, NoticeRules.RunNotStarted, why, Ctx.RunsTabOwner.Id, "Runs");
             else Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, why);
         }
@@ -1052,7 +986,6 @@ namespace ForestOverlay.Modules
             s.End = ZoneHere();
             _library.Add(s);
             _bridgeMade.Made(s.Id, _selected != null ? _selected.Id : null, _current != null ? _current.Id : null);
-            _importing = false;
             Select(s);
             _current = s;
             RebuildVisible();
@@ -1217,17 +1150,12 @@ namespace ForestOverlay.Modules
             if (_live != null) t = _live.DrawRow(t, w);
 #endif
 
-            // --- IMPORT stays until the stage that removes it (T-0762 stage 3); NEW, DUPLICATE and DELETE
-            // moved into the find line and the EDIT frame (stage 2) ---------------
-            float ax = 0f;
-            if (BarAction(ref ax, t, ImportWord, true, _importing)) ToggleImport();
-
             // --- LOCAL / ONLINE over the list (T-0762) -------------------------------
-            DrawPageRow(t + 24f);
+            DrawPageRow(t);
 
             // --- find or create: a typed line, no box; a click types, ESC puts it back ---
             {
-                float fy = t + 24f + PageRowH;
+                float fy = t + PageRowH;
                 if (!_finding)
                 {
                     Rect fr = new Rect(0f, fy, ListWidth, MenuRows.DenseH);
@@ -1239,7 +1167,7 @@ namespace ForestOverlay.Modules
                         MenuRows.Text(new Rect(0f, fy, ListWidth - 24f, MenuRows.DenseH), _filterShown, MenuRows.DenseLabelSize, TextAnchor.MiddleLeft, fh ? MenuRows.Hover : MenuRows.White, false);
                         if (MenuRows.Action(new Rect(ListWidth - 20f, fy, 20f, MenuRows.DenseH), ClearMark, MenuRows.DenseLabelSize, true, TextAnchor.MiddleRight)) { _filter = ""; RebuildVisible(); }
                     }
-                    else MenuRows.Text(fr, FindHint, MenuRows.DenseLabelSize, TextAnchor.MiddleLeft, fh ? MenuRows.Hover : MenuRows.Grey, false);
+                    else MenuRows.Text(fr, _page == SpotPage.Online ? FindHintOnline : FindHint, MenuRows.DenseLabelSize, TextAnchor.MiddleLeft, fh ? MenuRows.Hover : MenuRows.Grey, false);
                     if (MenuRows.Click(new Rect(0f, fy, ListWidth - 24f, MenuRows.DenseH))) { _finding = true; _findFrom = _filter; }
                 }
                 else if (MenuRows.Pressed && !new Rect(0f, fy, ListWidth, MenuRows.DenseH).Contains(WinPx.Mouse))
@@ -1253,7 +1181,7 @@ namespace ForestOverlay.Modules
                 {
                     string typed;
                     float ry = fy;
-                    CaretEdit.Result r = MenuRows.FieldRow(0f, ref ry, ListWidth, MenuRows.DenseRow, _findField, FindHint, true, _filter, out typed);
+                    CaretEdit.Result r = MenuRows.FieldRow(0f, ref ry, ListWidth, MenuRows.DenseRow, _findField, _page == SpotPage.Online ? FindHintOnline : FindHint, true, _filter, out typed);
                     if (r != CaretEdit.Result.None && r != CaretEdit.Result.Typed) _finding = false;
                     if (!string.Equals(typed, _filter)) { _filter = typed; RebuildVisible(); }
                     // ENTER on a name nothing matches makes a spot here (stage 2); then its group is typed
@@ -1266,20 +1194,22 @@ namespace ForestOverlay.Modules
             // Over the spot panel it is about, wrapped to that panel and as
             // tall as it needs (UiText); the editor starts below it.
             // Start-state messages sit under their own buttons.
-            float listTop = t + 24f + PageRowH + MenuRows.DenseH + 8f;
-            float statusH = Mathf.Max(22f, UiText.Draw(ListWidth + 14, listTop - 2f, w - ListWidth - 14, _status));
+            float listTop = t + PageRowH + MenuRows.DenseH + 8f;
+            float statusH = _page == SpotPage.Online ? 22f : Mathf.Max(22f, UiText.Draw(ListWidth + 14, listTop - 2f, w - ListWidth - 14, _status));
 
-            DrawList(new Rect(0, listTop, ListWidth, _tabH - listTop - 4f));
+            Rect listArea = new Rect(0, listTop, ListWidth, _tabH - listTop - 4f);
+            if (_page == SpotPage.Online) DrawOnlineList(listArea); else DrawList(listArea);
             Rect right = new Rect(ListWidth + 14, listTop + statusH, w - ListWidth - 14, _tabH - listTop - 4f - statusH);
-            if (_page == SpotPage.Online || _importing || _selected == null || SegmentLibrary.IsCommunity(_selected))
-            {
-                DrawEditor(right);   // the shared spot's page, the import list, or nothing picked
-                return;
-            }
 
-            // Two equal frames with a rule between: TIMES, then EDIT (T-0762).
+            // Two equal frames with a rule between: TIMES, then EDIT (T-0762); ONLINE's are the splits and the top times.
             float fx, fw, ex;
             PracticeLayout.Columns(w, ListWidth, 14f, out fx, out fw, out ex);
+            if (_page == SpotPage.Online) { DrawOnline(right, fx, fw, ex); return; }
+            if (_selected == null || SegmentLibrary.IsCommunity(_selected))
+            {
+                UiText.Note(right.x, right.y + 8f, right.width, PickSpotNote);
+                return;
+            }
             DrawTimes(new Rect(fx, right.y, fw, right.height), _selected);
             MenuRows.Fill(new Rect(ex - 7f, right.y, 1f, right.height), MenuRows.Line);
             DrawEditFrame(new Rect(ex, right.y, fw, right.height), _selected);
@@ -1306,7 +1236,6 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TipStripRestart = new GUIContent(
             "Restore the selected spot's start state and go there (F7). On a timed segment it arms the run.");
 
-        private static readonly GUIContent ImportWord = new GUIContent("IMPORT");
         private static readonly GUIContent FindHint = new GUIContent("Find or create");
         private static readonly GUIContent ClearMark = new GUIContent("\u00d7");
         private static readonly GUIContent ZonesText = new GUIContent("Zones");
@@ -1322,7 +1251,7 @@ namespace ForestOverlay.Modules
             if (mode != _zoneMode) { _zoneMode = mode; _zoneModeCfg.Value = mode.ToString(); }   // one write per click
             return y;
         }
-        private static readonly GUIContent GoWord = new GUIContent("GO"), TimedWord = new GUIContent("TIMED");
+        private static readonly GUIContent TimedWord = new GUIContent("TIMED");
         private readonly GUIContent _filterShown = new GUIContent("");
         private string _filterShownFor;
         private readonly object _findField = new object();
@@ -1344,45 +1273,24 @@ namespace ForestOverlay.Modules
             if (!string.Equals(_filter, _findFrom)) { _filter = _findFrom; RebuildVisible(); }   // the kit's Cancel: ESC puts it back
         }
 
-        // One bare-capital action of the row over the list; `on` (IMPORT open) is yellow.
-        private static bool BarAction(ref float x, float y, GUIContent word, bool can, bool on)
-        {
-            const int Size = MenuRows.ValueSize;
-            float aw = MenuRows.ActionWidth(word, Size);
-            Rect r = new Rect(x, y, aw, 22f);
-            x += aw + 18f;
-            if (on) { MenuRows.Text(r, word, Size, TextAnchor.MiddleLeft, MenuRows.Yellow, true); return MenuRows.Click(r); }
-            return MenuRows.Action(r, word, Size, can, TextAnchor.MiddleLeft);
-        }
-
-        /// Draws the strip; returns where the rest of the tab starts. The kit's action (T-0773):
-        /// the restart key's cap and RESTART in yellow, the spot's state beside it.
+        /// Draws the status line over the list and frames - what the selected spot's Restart does, how its
+        /// run stands (the armed spot's state and the last action's answer, from the run module); returns
+        /// where the rest of the tab starts. RESTART itself is the bottom line's action (DrawMenuFooter).
         private float DrawStartStrip(float w)
         {
             RefreshStripText();
             float h = _stripH;
-            if (_keysPage == null) _keysPage = Host.Find<SettingsModule>();
-
-            Segment s = _selected;
-            bool can = s != null && s.HasSpawn && (_savestates == null || !_savestates.Busy);
-            float cy = 13f;
-            float capW = _keysPage != null ? _keysPage.KeyCapWidth("practice.goToSpot") : 0f;
-            if (capW > 0f) _keysPage.DrawKeyCap(capW, cy, "practice.goToSpot");
-            float aw = MenuRows.ActionWidth(RestartWord, 15);
-            Rect r = new Rect(capW > 0f ? capW + 10f : 0f, 0f, aw, 26f);
-            bool hot = can && MenuRows.Hot(r);
-            MenuRows.Text(r, RestartWord, 15, TextAnchor.MiddleLeft, !can ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.Yellow, false);
-            if (can && MenuRows.Click(r)) Restart(s, null, RestartFrom.Strip);
-            UiKit.Hint(r, TipStripRestart);
-
-            float tx = r.xMax + 22f;
-            float y = 4f + UiText.Note(tx, 4f, w - tx, _stripText);
-            if (_stripStatus.text.Length > 0) y += UiText.Draw(tx, y, w - tx, _stripStatus);
+            float y = 4f + UiText.Note(0f, 4f, w, _stripText);
+            if (_stripStatus.text.Length > 0) y += UiText.Draw(0f, y, w, _stripStatus);
+            if (_runs != null && _selected != null && ReferenceEquals(_runs.ArmedSegment, _selected))
+            {
+                if (_runs.RunState.text.Length > 0) y += UiText.Note(0f, y, w, _runs.RunState);
+                if (_runs.RunAnswer.text.Length > 0) y += UiText.Draw(0f, y, w, _runs.RunAnswer);
+            }
             _stripH = Mathf.Max(30f, y + 4f);
             return h + 6f;
         }
 
-        private static readonly GUIContent RestartWord = new GUIContent("RESTART");
 
         /// The strip's line, rebuilt only when what it says changes (no
         /// string per frame); the start-state file is looked at twice a second.
@@ -1467,7 +1375,7 @@ namespace ForestOverlay.Modules
                 for (int h = _listFirst - 1; h >= 0; h--) if (_rows[h].IsHeader) { stuck = h; break; }
 
             RowLook k = MenuRows.DenseRow;
-            float goW = MenuRows.ActionWidth(GoWord, k.Value), tagW = Mathf.Max(60f, MenuRows.ActionWidth(TimedWord, MenuRows.CapSize));
+            float tagW = Mathf.Max(60f, MenuRows.ActionWidth(TimedWord, MenuRows.CapSize));
             for (int n = 0; n < vis; n++)
             {
                 int i = n == 0 && stuck >= 0 ? stuck : _listFirst + n;
@@ -1489,7 +1397,7 @@ namespace ForestOverlay.Modules
 
                 Segment entry = _rows[i].Entry;
                 bool isSelected = ReferenceEquals(entry, _selected);
-                Rect row = new Rect(cx, rowY, cw - goW - 12f, RowHeight);
+                Rect row = new Rect(cx, rowY, cw, RowHeight);
                 MenuRows.RowLine(cx, rowY, cw);
                 if (isSelected)
                 {
@@ -1510,54 +1418,19 @@ namespace ForestOverlay.Modules
                         MenuRows.Text(new Rect(row.xMax - tagW, rowY, tagW, RowHeight), TimedWord, MenuRows.CapSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
                 }
 
-                // A click on the selected row too closes the Import view: an
-                // import selects its spot, so that is the row clicked next
-                // (author, 2026-10-11, T-0307).
-                if (MenuRows.Click(row))
+                // a click picks the spot; Restart (the bottom line, F7) is the one way to go there
+                if (!isSelected && MenuRows.Click(row))
                 {
-                    if (isSelected) _importing = false;
-                    else
-                    {
-                        Select(entry);
-                        break;   // its autosave may have rebuilt _rows underneath us
-                    }
-                }
-
-                if (MenuRows.Action(new Rect(cx + cw - MenuRows.Inset - goW, rowY, goW, RowHeight), GoWord, k.Value, entry.HasSpawn, TextAnchor.MiddleRight))
-                {
-                    // Go selects its row too (author, 2026-10-10, T-0271): the
-                    // strip, F7 and the HUD's Spot then name the same spot.
-                    if (!isSelected) Select(entry);
-                    else _importing = false;
-                    Teleport(entry);
+                    Select(entry);
+                    break;   // its autosave may have rebuilt _rows underneath us
                 }
             }
 
             if (_entryCount == 0)
                 UiText.Note(area.x, area.y + 8f, area.width,
-                            _page == SpotPage.Online ? "No shared spots here yet." :
-                            _library.All.Count == 0 ? "Nothing yet. Stand somewhere and press NEW (or F6)." : "No spot matches.");
+                            _library.All.Count == 0 ? "Nothing yet. Type a name above and press ENTER to make a spot where you stand, or press F6 in play." : "No spot matches.");
         }
 
-        // ------------------------------------------------------------------
-        private void DrawEditor(Rect area)
-        {
-            if (_importing) { DrawImport(area); return; }
-
-            if (_selected == null)
-            {
-                UiText.Note(area.x, area.y + 8f, area.width,
-                            _page == SpotPage.Online ? PickSharedNote : PickSpotNote);
-                return;
-            }
-
-            Segment s = _selected;
-            float w = area.width;
-            if (SegmentLibrary.IsCommunity(s)) { DrawCommunityEntry(area, s); return; }
-
-            // a local spot of the Local page is drawn by DrawTab: its TIMES frame and its EDIT frame (PracticeModule.Edit.cs)
-            UiText.Note(area.x, area.y + 8f, area.width, PickSharedNote);
-        }
         private static readonly GUIContent PickSpotNote = new GUIContent(
             "Pick a spot on the left, or type a name in Find and press ENTER to make one where you stand.");
         private static readonly GUIContent PickSharedNote = new GUIContent("Pick a shared spot on the left.");
@@ -2304,7 +2177,6 @@ namespace ForestOverlay.Modules
 
             _library.Add(s);
             _selected = s;
-            _importing = false;
             RebuildVisible();
             Touch();
             return s;
@@ -2319,7 +2191,7 @@ namespace ForestOverlay.Modules
             s.Name = src.Name + " (copy)";
             s.Category = SegmentLibrary.IsCommunity(src) ? SegmentFormat.DefaultGroup : src.Category;
             s.Notes = src.Notes;
-            s.RunCategory = src.RunCategory;
+            // a full run's copy is an ordinary spot: no run category, so it is no run start (T-0762 stage 3)
             s.NewGameDifficulty = src.NewGameDifficulty;
             s.NewGameSpawn = src.NewGameSpawn;
             s.HasSpawn = src.HasSpawn;
@@ -2356,7 +2228,6 @@ namespace ForestOverlay.Modules
 
             _library.Add(s);
             _selected = s;
-            _importing = false;
             RebuildVisible();
             Touch();
             _status = "Copied" + copied + ".";
@@ -2429,59 +2300,7 @@ namespace ForestOverlay.Modules
             _library.ReloadFile(SiteSpots.SegmentFile);
             if (selectedId != null) _selected = _library.ById(selectedId);
             if (currentId != null) _current = _library.ById(currentId);
-            _communityFor = null;
             RebuildVisible();
-        }
-
-        private void DrawCommunityEntry(Rect area, Segment s)
-        {
-            if (!ReferenceEquals(_communityFor, s))
-            {
-                _communityFor = s;
-                System.Text.StringBuilder sb = new System.Text.StringBuilder();
-                sb.Append(s.Name);
-                if (s.Notes.Length > 0) sb.Append('\n').Append(s.Notes);
-                if (s.IsTimed)
-                {
-                    sb.Append("\nTimed: start ").Append(TriggerParser.Write(s.Start));
-                    for (int i = 0; i < s.Checkpoints.Count; i++)
-                        sb.Append("\n  checkpoint ").Append(i + 1).Append(": ").Append(TriggerParser.Write(s.Checkpoints[i]));
-                    sb.Append("\n  end ").Append(TriggerParser.Write(s.End));
-                }
-                _communityInfo.text = sb.ToString();
-            }
-
-            float cw = _editFrame.Begin(EditBarId, area, MenuRows.Black);
-            float y = 4f;
-            y += UiText.DrawDim(0, y, cw - 10, _communityNote) + 6f;
-            y += UiText.Draw(0, y, cw - 10, _communityInfo) + 8f;
-
-            WinPx.Label(new Rect(0, y, 74, 20), "Spawn");
-            Vector3 unused;
-            if (s.HasSpawn) CoordsField(new Rect(80, y - 1, cw - 140, 20), SpawnSlot, 0, s.SpawnPosition, false, out unused);
-            GUI.enabled = Live && s.HasSpawn;
-            if (WinPx.Button(new Rect(cw - 56, y - 2, 42, 22), "Go")) Teleport(s);
-            GUI.enabled = Live;
-            y += 30f;
-
-            if (_savestates != null)
-            {
-                if (!ReferenceEquals(_startStateFor, s) || _startStateForId != s.Id)
-                {
-                    if (!ReferenceEquals(_startStateFor, s)) StartStatus("");
-                    RefreshStartStateLabel(s);
-                }
-                WinPx.Label(new Rect(0, y, 74, 20), "Start state");
-                GUI.enabled = Live && !_savestates.Busy && _savestates.HasStartState(s) && s.HasSpawn;
-                if (WinPx.Button(new Rect(80, y - 2, 110, 22), s.StartRestoreWithLoad ? "Restart (Full)" : "Restart (Quick)")) Restart(s);
-                GUI.enabled = Live;
-                y += 26f;
-                y += UiText.DrawDim(80, y, cw - 90, _startStateLabel);
-                y += UiText.Draw(80, y, cw - 90, _startStatusLabel) + 6f;
-            }
-
-            y = DrawShare(y, cw, s);
-            _editFrame.End(y + 10f);
         }
 
         private void Delete()
@@ -2679,7 +2498,6 @@ namespace ForestOverlay.Modules
         /// says what was left unsaved, where the click was.
         private void Select(Segment entry)
         {
-            _importing = false;
             Segment left = _selected;
             // The entry left behind is written now, not a second later.
             FlushAutosave();
@@ -2719,10 +2537,6 @@ namespace ForestOverlay.Modules
             WinPx.Label(new Rect(0, y, 74, 20), "Start state");
             GUI.enabled = Live && !_savestates.Busy && _savestates.HasStartState(s);
             if (WinPx.Button(new Rect(80, y - 2, 70, 22), "Delete")) DeleteStartState(s);
-            GUI.enabled = Live && !_savestates.Busy && _savestates.HasStartState(s) && s.HasSpawn;
-            // Says which load it does (maks: the old toggle was unclear).
-            if (WinPx.Button(new Rect(156, y - 2, 110, 22),
-                           s.StartRestoreWithLoad ? "Restart (Full)" : "Restart (Quick)")) Restart(s);
             GUI.enabled = Live;
             y += 26f;
 
@@ -2848,110 +2662,6 @@ namespace ForestOverlay.Modules
             });
         }
 
-        // --- sharing: one .foseg file per segment (Data/SegmentBundle) -----
-        // Unity 5.6's GUI has no file picker, so both directions use one
-        // folder: Export writes there, Import lists it.
-        private float DrawShare(float y, float cw, Segment s)
-        {
-            ShareFor(s);
-
-            WinPx.Label(new Rect(0, y, 74, 20), "Share");
-            GUI.enabled = Live && s.Id.Length > 0;
-            if (WinPx.Button(new Rect(80, y - 2, 70, 22), "Export")) Export(s);
-            GUI.enabled = Live;
-            _exportAttempts = UiKit.Toggle(new Rect(156, y, 190, 20), _exportAttempts, _exportAttemptsLabel);
-            if (WinPx.Button(new Rect(350, y - 2, 96, 22), "Open folder")) OpenSharedFolder();
-            y += 26f;
-            if (_upload != null)
-            {
-                bool saved = s.Id.Length > 0 && !_unsaved.Contains(s);
-                GUI.enabled = Live && SpotUploadStatus.CanUploadSaved(saved, s.IsTimed, _siteSavedRuns);
-                if (WinPx.Button(new Rect(80, y - 2, 210, 22), SpotUploadStatus.UploadSavedLabel(_siteSavedRuns))) UploadSaved(s);
-                GUI.enabled = Live && saved;
-                if (WinPx.Button(new Rect(296, y - 2, 150, 22), "Open on the website"))
-                {
-                    Ctx.Log.LogInfo("Upload: opened '" + s.Id + "' on the website.");
-                    _upload.OpenSpot(s.Id);
-                }
-                GUI.enabled = Live;
-                y += 26f;
-                if (SegmentLibrary.IsCommunity(s))
-                {
-                    // I-0064: a website spot is not the runner's to remove - say so, no greyed button.
-                    y += UiText.DrawDim(80, y, cw - 90, NotYourSpotText) + 4f;
-                }
-                else
-                {
-                    GUI.enabled = Live && s.Id.Length > 0 && !_upload.Deleting;
-                    if (WinPx.Button(new Rect(80, y - 2, 170, 22), "Delete from the website")) DeleteFromSite(s);
-                    GUI.enabled = Live;
-                    y += 26f;
-                }
-                RefreshSiteStatus(s);
-                y += UiText.Draw(80, y, cw - 90, _siteStatus);
-            }
-            y += UiText.Draw(80, y, cw - 90, _shareStatus);
-            y += 6f;
-            return y;
-        }
-
-        private void Export(Segment s)
-        {
-            FlushAutosave();
-            if (_unsaved.Contains(s) || !s.IsValid) { _shareStatus.text = NotSavedWhy(s, "an export"); return; }
-
-            try
-            {
-                SegmentBundle b = new SegmentBundle();
-                b.Exported = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
-                b.PluginVersion = OverlayPlugin.PluginVersion;
-                b.Segment = s;
-                b.StartState = _savestates != null ? _savestates.ReadStartStateText(s) : null;
-                int named = 0;
-                string runnerName = "";
-                if (_exportAttempts)
-                {
-                    // Every attempt goes out naming its runner: the ones
-                    // recorded before v0.24.146 carry no runner line and are
-                    // this runner's own, so they get theirs - otherwise the
-                    // importer would count them as their own times.
-                    // One under the old Steam-id hash goes out under the
-                    // current id (T-0478: the hash maps back to the profile).
-                    string runnerId;
-                    OwnRunner(out runnerId, out runnerName);
-                    string previous = PreviousRunner();
-                    List<string> texts = _attempts.RunTexts(s.Id);
-                    for (int i = 0; i < texts.Count; i++)
-                    {
-                        string had = AttemptOwners.RunnerIdOf(texts[i]);
-                        if (AttemptOwners.IsOwn(had, runnerId, previous)) named++;
-                        b.Attempts.Add(had.Length > 0 ? AttemptOwners.Restamp(texts[i], previous, runnerId)
-                                                      : AttemptFormat.WithRunner(texts[i], runnerId, runnerName));
-                    }
-                }
-
-                if (!System.IO.Directory.Exists(_sharedDir)) System.IO.Directory.CreateDirectory(_sharedDir);
-                string file = ExportFileName(s);
-                string path = System.IO.Path.Combine(_sharedDir, file);
-                bool replaced = System.IO.File.Exists(path);
-                System.IO.File.WriteAllText(path, b.Write(), System.Text.Encoding.UTF8);
-
-                string what = (b.StartState != null ? "start state" : "no start state") + ", " +
-                              b.Attempts.Count + " attempt" + (b.Attempts.Count == 1 ? "" : "s") +
-                              (named == 0 ? "" : runnerName.Length > 0
-                                  ? ", stamped with the name '" + runnerName + "'"
-                                  : ", with no runner name - set one in Settings > General");
-                _shareStatus.text = (replaced ? "Exported again (replaced) " : "Exported ") + "to shared\\" + file + " (" + what +
-                                    "). Send that file; the other player puts it in their shared folder and uses Import.";
-                Ctx.Log.LogInfo("Practice: exported '" + s.Id + "' to " + path + " (" + what + ").");
-            }
-            catch (Exception ex)
-            {
-                _shareStatus.text = "Export failed: " + ex.Message;
-                Ctx.Log.LogWarning("Practice: export of '" + s.Id + "' failed: " + ex);
-            }
-        }
-
         /// The runner exports and uploads name: Runs' identity (the runner
         /// id, the name set there or the Steam name); no id and the Steam
         /// name if that module is missing.
@@ -3038,421 +2748,6 @@ namespace ForestOverlay.Modules
                     if (_shareFor == null || ReferenceEquals(_shareFor, ask)) { _shareFor = ask; _shareForId = null; _shareStatus.text = text; }
                 });
             });
-        }
-
-        /// "<name>.foseg" - what a runner recognises in the folder. A file
-        /// of that name holding another entry gets the id's tail added.
-        private string ExportFileName(Segment s)
-        {
-            string name = Slug(s.Name);
-            string path = System.IO.Path.Combine(_sharedDir, name + SegmentBundle.Extension);
-            if (!System.IO.File.Exists(path)) return name + SegmentBundle.Extension;
-            try
-            {
-                string error;
-                SegmentBundle other = SegmentBundle.Parse(System.IO.File.ReadAllText(path, System.Text.Encoding.UTF8), out error, null);
-                if (other != null && other.Segment.Id == s.Id) return name + SegmentBundle.Extension;
-            }
-            catch (Exception) { }
-            string tail = s.Id.Length > 6 ? s.Id.Substring(s.Id.Length - 6) : s.Id;
-            return name + "-" + SavestateFile.SafeFileName(tail) + SegmentBundle.Extension;
-        }
-
-        private void OpenSharedFolder()
-        {
-            try
-            {
-                if (!System.IO.Directory.Exists(_sharedDir)) System.IO.Directory.CreateDirectory(_sharedDir);
-                Application.OpenURL("file:///" + _sharedDir.Replace('\\', '/'));
-            }
-            catch (Exception ex) { _shareStatus.text = _importStatus.text = "Could not open the folder: " + ex.Message; }
-        }
-
-        private void ToggleImport()
-        {
-            _importing = !_importing;
-            if (_importing) ScanImports();
-        }
-
-        private void ScanImports()
-        {
-            // Taken first: a file written while it is read is seen next time.
-            _sharedFiles.Take(Time.unscaledTime);
-            _lssFiles.Take(Time.unscaledTime);
-            _imports.Clear();
-            _importArmedPath = null;
-            int bad = 0;
-            try
-            {
-                if (!System.IO.Directory.Exists(_sharedDir)) System.IO.Directory.CreateDirectory(_sharedDir);
-                string[] files = System.IO.Directory.GetFiles(_sharedDir, "*" + SegmentBundle.Extension);
-                Array.Sort(files, StringComparer.OrdinalIgnoreCase);
-                for (int i = 0; i < files.Length; i++)
-                {
-                    string error;
-                    SegmentBundle b = SegmentBundle.Parse(System.IO.File.ReadAllText(files[i], System.Text.Encoding.UTF8), out error, null);
-                    if (b == null)
-                    {
-                        bad++;
-                        Ctx.Log.LogWarning("Practice: " + System.IO.Path.GetFileName(files[i]) + " not importable: " + error);
-                        continue;
-                    }
-                    ImportEntry e = new ImportEntry();
-                    e.Path = files[i];
-                    e.Bundle = b;
-                    e.Label = new GUIContent(ImportLabel(b));
-                    _imports.Add(e);
-                }
-            }
-            catch (Exception ex)
-            {
-                _importStatus.text = "Could not read the folder: " + ex.Message;
-                return;
-            }
-            bad += ScanLiveSplitFiles();
-
-            _importStatus.text = _imports.Count == 0
-                ? "No .foseg or .lss files there yet - put a shared file or a LiveSplit splits file in its folder (Open folder)."
-                : _imports.Count + " file" + (_imports.Count == 1 ? "" : "s") + " to import." +
-                  (bad > 0 ? " " + bad + " could not be read - see the log." : "");
-        }
-
-        /// LiveSplit splits files in livesplit/; returns how many could not
-        /// be read.
-        private int ScanLiveSplitFiles()
-        {
-            int bad = 0;
-            try
-            {
-                if (!System.IO.Directory.Exists(_lssDir)) System.IO.Directory.CreateDirectory(_lssDir);
-                string[] files = System.IO.Directory.GetFiles(_lssDir, "*.lss");
-                Array.Sort(files, StringComparer.OrdinalIgnoreCase);
-                for (int i = 0; i < files.Length; i++)
-                {
-                    string text = System.IO.File.ReadAllText(files[i]);
-                    string error;
-                    LssRun run = LssFile.Parse(text, out error);
-                    if (run == null)
-                    {
-                        bad++;
-                        Ctx.Log.LogWarning("Practice: " + System.IO.Path.GetFileName(files[i]) + " not importable: " + error);
-                        continue;
-                    }
-                    ImportEntry e = new ImportEntry();
-                    e.Path = files[i];
-                    e.Run = run;
-                    e.Asl = LssAutoSplit.Read(text, out error);
-                    if (e.Asl == null) e.Asl = LayoutBeside(files[i], out e.AslFrom);
-                    e.Label = new GUIContent(LssImportLabel(e));
-                    _imports.Add(e);
-                }
-            }
-            catch (Exception ex) { Ctx.Log.LogWarning("Practice: could not list " + _lssDir + " - " + ex.Message); }
-            return bad;
-        }
-
-        /// The autosplitter's settings from a layout (.lsl) beside the
-        /// splits file - its own name first, then any - when the
-        /// autosplitter is a layout component (settings live there then).
-        private LssAutoSplit LayoutBeside(string lssPath, out string from)
-        {
-            from = null;
-            try
-            {
-                string dir = System.IO.Path.GetDirectoryName(lssPath);
-                List<string> layouts = new List<string>();
-                string same = System.IO.Path.ChangeExtension(lssPath, ".lsl");
-                if (System.IO.File.Exists(same)) layouts.Add(same);
-                string[] all = System.IO.Directory.GetFiles(dir, "*.lsl");
-                Array.Sort(all, StringComparer.OrdinalIgnoreCase);
-                for (int i = 0; i < all.Length; i++) if (!layouts.Contains(all[i])) layouts.Add(all[i]);
-                for (int i = 0; i < layouts.Count; i++)
-                {
-                    string error;
-                    LssAutoSplit a = LssAutoSplit.Read(System.IO.File.ReadAllText(layouts[i]), out error);
-                    if (a == null) continue;
-                    from = System.IO.Path.GetFileName(layouts[i]);
-                    return a;
-                }
-            }
-            catch (Exception ex) { Ctx.Log.LogWarning("Practice: could not read layouts beside " + lssPath + " - " + ex.Message); }
-            return null;
-        }
-
-        private string LssImportLabel(ImportEntry e)
-        {
-            LssRun run = e.Run;
-            string title = (run.GameName + " " + run.CategoryName).Trim();
-            System.Text.StringBuilder sb = new System.Text.StringBuilder();
-            sb.Append(System.IO.Path.GetFileName(e.Path)).Append("  -  LiveSplit");
-            if (title.Length > 0) sb.Append(": ").Append(title);
-            sb.Append(", ").Append(run.Segments.Count).Append(" split").Append(run.Segments.Count == 1 ? "" : "s").Append(". ");
-            sb.Append(LssPlan(e)).Append(" Import makes a timed spot where you stand.");
-            return sb.ToString();
-        }
-
-        // What the built segment will do, in words.
-        private static string LssPlan(ImportEntry e)
-        {
-            if (e.Asl == null)
-                return "No autosplitter settings in it (or in a layout beside it): start and splits by hand (F12).";
-            string[] starts = e.Asl.StartEvents();
-            string[] splits = e.Asl.SplitEvents();
-            string start = starts.Length == 0 ? "starts by hand (F12)"
-                         : starts.Length == 2 ? "starts on a hold-to-interact or on the first input"
-                         : starts[0] == LssAutoSplit.FirstInput ? "starts on the first input (instead of LiveSplit's velocity start)" : "starts on a hold-to-interact (the plane meal)";
-            string split = splits.Length == 0 ? "splits by hand (F12)"
-                         : "splits on the next of " + splits.Length + " autosplitter setting" + (splits.Length == 1 ? "" : "s");
-            return "Autosplitter" + (e.AslFrom != null ? " (from the layout " + e.AslFrom + ")" : "") + ": " + start + ", " + split + ".";
-        }
-
-        private string ImportLabel(SegmentBundle b)
-        {
-            Segment s = b.Segment;
-            Segment mine = _library.ById(s.Id);
-            return s.Name + "  -  " + (s.IsTimed ? "timed" : "spot") +
-                   (b.StartState != null ? ", start state" : "") +
-                   (b.Attempts.Count > 0 ? ", " + b.Attempts.Count + " attempt" + (b.Attempts.Count == 1 ? "" : "s") : "") +
-                   (mine != null ? "  [already in the list]" : "");
-        }
-
-        private void DrawImport(Rect area)
-        {
-            float w = area.width;
-            WinPx.BeginGroup(area);
-            float y = 2f;
-            y += UiText.Draw(0, y, w - 10, _importHeader);
-            if (WinPx.Button(new Rect(0, y + 2, 96, 22), "Open folder")) OpenSharedFolder();
-            if (WinPx.Button(new Rect(100, y + 2, 60, 22), "Close")) _importing = false;
-            // Automatic refresh off (Settings > Network, T-0326): the lists
-            // below are asked for only on this click; the answer shows under it.
-            if (_community != null && _community.Online && !Ctx.Network.Refresh.Value)
-            {
-                GUI.enabled = Live && !_community.WebBusy;
-                Rect checkR = new Rect(164, y + 2, 90, 22);
-                if (WinPx.Button(checkR, CheckNowText)) _community.CheckAllNow();
-                UiKit.Hint(checkR, CheckNowTip);
-                GUI.enabled = Live;
-            }
-            y += 28f;
-            if (_community != null && _community.Online)
-            {
-                // Runners' spots on the website: listed when the view
-                // opens, one click adds one (read-only, "Website").
-                if (!ReferenceEquals(_webStatusFor, _community.WebStatus))
-                {
-                    _webStatusFor = _community.WebStatus;
-                    _webStatus.text = _community.WebStatus;
-                }
-                if (_community.WebStatus.Length > 0) y += UiText.Draw(0, y, w - 10, _webStatus) + 4f;
-            }
-            y += UiText.Draw(0, y, w - 10, _importStatus) + 4f;
-
-            // Wrapped descriptions (UiText), so entries vary in height: the
-            // scroll height is the last pass's. Fixed rows cut a long name
-            // or id off on the right (bridge sweep, v0.24.71).
-            Rect list = new Rect(0, y, w, area.height - y);
-            Rect content = new Rect(0, 0, _importFrame.Begin(ImportBarId, list, MenuRows.Black), 0f);
-            float ry = 2f;
-            if (_community != null && _community.Online)
-            {
-                for (int i = 0; i < _community.WebSpots.Count; i++)
-                {
-                    CommunityModule.WebEntry we = _community.WebSpots[i];
-                    GUI.enabled = Live && !_community.WebBusy;
-                    if (WinPx.Button(new Rect(4f, ry, 70f, 22f), we.Armed ? "Replace?" : we.Added || we.Mine ? "Update" : "Add"))
-                    {
-                        _community.WebAdd(we);
-                        GUI.enabled = Live;
-                        break;
-                    }
-                    if (we.Added && WinPx.Button(new Rect(78f, ry, 66f, 22f), "Remove")) { _community.WebRemove(we); GUI.enabled = true; break; }
-                    GUI.enabled = Live;
-                    ry += Mathf.Max(24f, UiText.Draw(150f, ry + 2f, content.width - 154f, we.Label) + 4f) + 4f;
-                    // The answer to a click on this row, under it.
-                    if (we.Message.text.Length > 0) ry += UiText.Draw(4f, ry, content.width - 8f, we.Message) + 4f;
-                }
-            }
-            for (int i = 0; i < _imports.Count; i++)
-            {
-                ImportEntry e = _imports[i];
-                bool armed = _importArmedPath == e.Path && Time.unscaledTime <= _importArmedUntil;
-                if (WinPx.Button(new Rect(4f, ry, 80f, 22f), armed ? "Replace?" : "Import"))
-                {
-                    Import(e);
-                    break;   // the list may have been rebuilt
-                }
-                ry += Mathf.Max(24f, UiText.Draw(90f, ry + 2f, content.width - 94f, e.Label) + 4f) + 4f;
-            }
-            _importFrame.End(ry);
-            WinPx.EndGroup();
-        }
-
-        /// Adds the file's segment, its start state and its attempts. An id
-        /// already in the list is never replaced without a second click
-        /// (its recorded attempts are kept either way).
-        private void Import(ImportEntry e)
-        {
-            if (e.Run != null) { ImportLiveSplit(e); return; }
-            SegmentBundle b = e.Bundle;
-            Segment incoming = b.Segment;
-            Segment mine = _library.ById(incoming.Id);
-
-            if (mine != null && !(_importArmedPath == e.Path && Time.unscaledTime <= _importArmedUntil))
-            {
-                _importArmedPath = e.Path;
-                _importArmedUntil = Time.unscaledTime + 3f;
-                _importStatus.text = "'" + mine.Name + "' is already in the list (the same original). Click Replace? within 3 s to " +
-                                     "overwrite it with the file's version (the recorded attempts stay).";
-                return;
-            }
-            _importArmedPath = null;
-
-            try
-            {
-                string file = SegmentLibrary.UserFileName;
-                if (mine != null)
-                {
-                    if (!string.IsNullOrEmpty(mine.SourceFile)) file = mine.SourceFile;
-                    if (ReferenceEquals(_current, mine)) _current = null;
-                    if (ReferenceEquals(_selected, mine)) _selected = null;
-                    _library.Remove(mine);
-                    _unsaved.Remove(mine);
-                    ForgetReplaced(mine);
-                }
-                incoming.SourceFile = file;
-                _library.Add(incoming);
-
-                string state = "no start state";
-                if (_savestates != null)
-                {
-                    if (b.StartState != null)
-                    {
-                        string error = _savestates.WriteStartStateText(incoming, b.StartState);
-                        if (error != null) state = "start state NOT imported (" + error + ")";
-                        else
-                        {
-                            bool matches = SegmentBundle.StateIsTheRoutes(incoming, b.StartState);   // SHA-256 or the old FNV-1a (T-0414)
-                            state = matches ? "start state" : "start state (not the one the segment was timed from)";
-                        }
-                    }
-                    else if (_savestates.HasStartState(incoming))
-                        _savestates.DeleteStartState(incoming);   // a replaced one's old state must not restore
-                }
-
-                int added = 0, had = 0, unreadable = 0, unnamed = 0;
-                // Attempts with no runner line (a file exported before
-                // runners were named) are someone else's all the same: they
-                // get an id of their own per file and compare as "a
-                // runner", never as the importer's own times.
-                string fileRunner = RunnerIdentity.HashId("foseg:" + b.Segment.Id + "|" + b.Exported + "|" + b.PluginVersion);
-                for (int i = 0; i < b.Attempts.Count; i++)
-                {
-                    string text = b.Attempts[i];
-                    string name = SegmentBundle.AttemptFileName(text);
-                    if (name == null) { unreadable++; continue; }
-                    if (AttemptOwners.RunnerIdOf(text).Length == 0)
-                    {
-                        text = AttemptFormat.WithRunner(text, fileRunner, "");
-                        unnamed++;
-                    }
-                    if (_attempts.ImportRun(incoming.Id, name, text)) added++;
-                    else had++;
-                }
-
-                bool saved = WriteFile(file);
-                _selected = incoming;
-                _shareFor = null;
-                RebuildVisible();
-
-                string what = state + (b.Attempts.Count == 0 ? "" : ", " + added + " attempt(s) added" +
-                              (had > 0 ? ", " + had + " already there" : "") + (unreadable > 0 ? ", " + unreadable + " unreadable" : "") +
-                              (unnamed > 0 ? ", " + unnamed + " with no runner name (shown as 'a runner')" : ""));
-                _importStatus.text = (mine != null ? "Replaced '" : "Imported '") + incoming.Name + "' (" + what + ")" +
-                                     (saved ? "." : " - but writing " + file + " failed, see the log.");
-                Ctx.Log.LogInfo("Practice: " + (mine != null ? "replaced" : "imported") + " '" + incoming.Id + "' from " +
-                                System.IO.Path.GetFileName(e.Path) + " (" + what + ").");
-                for (int i = 0; i < _imports.Count; i++)
-                    if (_imports[i].Bundle != null) _imports[i].Label.text = ImportLabel(_imports[i].Bundle);
-                // Done: the view closes on the imported spot, its result
-                // over the spot panel (author, 2026-10-11, T-0307).
-                _importing = false;
-                _status = _importStatus.text;
-            }
-            catch (Exception ex)
-            {
-                _importStatus.text = "Import failed: " + ex.Message;
-                Ctx.Log.LogWarning("Practice: import of " + e.Path + " failed: " + ex);
-            }
-        }
-
-        /// The bridge's way in (a click it cannot make): Import on the
-        /// LiveSplit file of that name in livesplit/.
-        public string ImportLiveSplitFile(string fileName)
-        {
-            ScanImports();
-            for (int i = 0; i < _imports.Count; i++)
-                if (_imports[i].Run != null &&
-                    string.Equals(System.IO.Path.GetFileName(_imports[i].Path), fileName, StringComparison.OrdinalIgnoreCase))
-                {
-                    ImportLiveSplit(_imports[i]);
-                    return _importStatus.text;
-                }
-            return "no LiveSplit file '" + fileName + "' in " + _lssDir;
-        }
-
-        /// A LiveSplit file -> a new timed spot where the player stands, its
-        /// rows named and split as the file's (Data/LssSegmentBuilder), the
-        /// file linked as its comparison, armed at once.
-        private void ImportLiveSplit(ImportEntry e)
-        {
-            if (!Ctx.Player.Found || PlayerRef.AtTitleScreen)
-            {
-                _importStatus.text = "Load a game first - the spot is made where you stand.";
-                return;
-            }
-            try
-            {
-                string file = System.IO.Path.GetFileName(e.Path);
-                Segment s = LssSegmentBuilder.Build(e.Run, e.Asl, System.IO.Path.GetFileNameWithoutExtension(e.Path));
-                Segment here = NewFromHere(s.Name);
-                if (here == null) { _importStatus.text = "No player - load a game first."; return; }
-                s.Id = here.Id;
-                s.SourceFile = here.SourceFile;
-                s.HasSpawn = true;
-                s.SpawnPosition = here.SpawnPosition;
-                s.SpawnYaw = here.SpawnYaw;
-                s.SpawnPitch = here.SpawnPitch;
-                s.Cave = here.Cave;
-
-                _library.Add(s);
-                bool saved = WriteFile(s.SourceFile);
-                _selected = s;
-                _shareFor = null;
-                RebuildVisible();
-
-                PracticeRunModule runs = Host.Find<PracticeRunModule>();
-                if (runs != null) runs.LinkImportedLss(s.Id, file, e.Run.PreferredTiming());
-
-                _current = s;
-                if (OnPlacedAtSpot != null) OnPlacedAtSpot();
-
-                _importStatus.text = "Made '" + s.Name + "' here: " + (s.Checkpoints.Count + 1) + " splits named as in " + file + ". " +
-                                     LssPlan(e) + " Compare to shows the file's PB" + (runs != null ? "" : " once linked in Runs") +
-                                     ". F7 brings you back here." +
-                                     (saved ? "" : " Writing " + s.SourceFile + " failed - see the log.");
-                _importing = false;
-                _status = _importStatus.text;
-                Ctx.Log.LogInfo("Practice: LiveSplit file " + file + " -> '" + s.Id + "' (" + s.Name + "): start " +
-                                TriggerParser.Write(s.Start) + ", " + (s.Checkpoints.Count + 1) + " splits, autosplit = " +
-                                (s.AutoSplit.Count == 0 ? "(none)" : SegmentFormat.AutoSplitText(s)) +
-                                (e.AslFrom != null ? " (settings from " + e.AslFrom + ")" : "") + ".");
-            }
-            catch (Exception ex)
-            {
-                _importStatus.text = "Import failed: " + ex.Message;
-                Ctx.Log.LogWarning("Practice: LiveSplit import of " + e.Path + " failed: " + ex);
-            }
         }
 
         private void SetSpawnHere(Segment s)

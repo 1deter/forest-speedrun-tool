@@ -93,8 +93,11 @@ namespace ForestOverlay.Modules
                 if (!on && MenuRows.Click(r))
                 {
                     _page = (SpotPage)i;
-                    _importing = false;
                     _listFirst = 0;
+                    _onFirst = 0;
+                    // a spot of the other page is not the picked one (LOCAL holds no website copy, ONLINE no own spot)
+                    if (_selected != null && SegmentLibrary.IsCommunity(_selected) != (_page == SpotPage.Online)) _selected = null;
+                    if (_page == SpotPage.Online && _community != null) _community.ImportViewOpened();
                     RebuildVisible();
                 }
                 x += aw + 18f;

@@ -2,7 +2,6 @@
 # kind<TAB>file<TAB>name<TAB>reason - name * = the whole file. A line that matches nothing any more is reported (kind ignore).
 doc-path	README.md	../../releases/latest	GitHub resolves it against the repo page (the Releases tab), not a file
 cs-unused	src/Modules/DebugViewModule.cs	AerialStop	the bridge-driven aerial bake's stop (AerialStart is called by name from scripts/aerial-bake.py) - T-0180
-cs-unused	src/Modules/PracticeModule.cs	ImportLiveSplitFile	the bridge's way in for a LiveSplit import (a click the bridge cannot make) - T-0181
 doc-path	.claude/agents/forest-dev.md	tasks/notes/T-n.md	a pattern (T-n = the task id); tasks/notes/ holds one file per researched task
 doc-path	.claude/agents/forest-researcher.md	tasks/notes/T-n.md	a pattern (T-n = the task id); tasks/notes/ holds one file per researched task
 doc-path	docs/areas/workflow.md	tasks/notes/T-n.md	a pattern (T-n = the task id); tasks/notes/ holds one file per researched task

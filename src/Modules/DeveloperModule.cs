@@ -48,6 +48,9 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TipLoads = new GUIContent(
             "What each load leaves behind: the leaked threads, stale subscribers and path pool switches (T-0807).");
         private static readonly GUIContent TextTas = new GUIContent("TAS (experimental)");
+        private static readonly GUIContent TextRuns = new GUIContent("Practice runs: graph and recordings");
+        private static readonly GUIContent TipRuns = new GUIContent(
+            "The game-events line, the speed graph of a run and the recordings (free, no spot needed): the old Runs tab's developer pages.");
         private static readonly GUIContent TextCensus = new GUIContent("Memory census");
         private static readonly GUIContent TipCensus = new GUIContent(
             "What the game keeps in memory, in the log - after every load or now.");
@@ -68,6 +71,7 @@ namespace ForestOverlay.Modules
         private SavestateModule _savestates;
         private CollectiblesModule _collectibles;
         private GameFixesModule _fixes;
+        private PracticeRunModule _practiceRuns;
         private bool _found;
 
         private Vector2 _scroll;
@@ -95,6 +99,7 @@ namespace ForestOverlay.Modules
                 _settings = Host.Find<SettingsModule>();
                 _deaths = Host.Find<DeathReloadModule>();
                 _fixes = Host.Find<GameFixesModule>();
+                _practiceRuns = Host.Find<PracticeRunModule>();
                 _found = true;
             }
 
@@ -135,6 +140,10 @@ namespace ForestOverlay.Modules
 
             if (_tas != null && UiKit.Section(0f, ref y, w, "dev.tas", TextTas, false))
                 y = _tas.DrawSection(y, w) + 4f;
+
+            // The old Runs tab's Dev-only pages: the speed graph and the recordings (T-0762 stage 3)
+            if (_practiceRuns != null && UiKit.Section(0f, ref y, w, "dev.runs", TextRuns, null, TipRuns, false))
+                y = _practiceRuns.DrawDevSections(y, w, _scroll.y, area.height) + 6f;
 
             if (_savestates != null && UiKit.Section(0f, ref y, w, "dev.census", TextCensus, null, TipCensus, false))
                 y = _savestates.DrawCensus(12f, y, w - 24f) + 6f;

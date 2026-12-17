@@ -30,6 +30,8 @@ namespace ForestOverlay.Modules
             public bool Added;   // a read-only copy in website.txt
             public bool Mine;    // in the runner's own list (same id)
             public readonly GUIContent Label = new GUIContent("");
+            /// The ONLINE list's row: the name and the best time (T-0762 stage 3).
+            public readonly GUIContent Title = new GUIContent(""), BestText = new GUIContent("");
             /// The answer to the last click on this row, shown under it.
             public readonly GUIContent Message = new GUIContent("");
             /// The website's copy fetched by a first click, while Replace? waits.
@@ -212,6 +214,8 @@ namespace ForestOverlay.Modules
         // --- the runner's own spot (T-0265 / T-0218) --------------------------------
 
         /// Who this install uploads as; null when unknown.
+        public string OwnRunnerId() { return RunnerId(); }
+
         private string RunnerId()
         {
             RunUploadModule up = Host.Find<RunUploadModule>();
@@ -365,11 +369,17 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Website spots: removed '" + entry.Spot.Id + "'.");
         }
 
+        /// Counts every change of the list or of a row's labels: the ONLINE page rebuilds its rows when it moves.
+        public int WebVersion { get; private set; }
+
         private void WebRelabel()
         {
+            WebVersion++;
             for (int i = 0; i < WebSpots.Count; i++)
             {
                 SiteSpot s = WebSpots[i].Spot;
+                WebSpots[i].Title.text = s.Name;
+                WebSpots[i].BestText.text = float.IsNaN(s.Best) ? "" : Format(s.Best);
                 StringBuilder sb = new StringBuilder(s.Name);
                 if (s.By.Length > 0) sb.Append("  by ").Append(s.By);
                 sb.Append("  -  ").Append(s.Runs).Append(s.Runs == 1 ? " run" : " runs");

@@ -19,9 +19,12 @@ namespace ForestOverlay.Modules
     //   TIMED (tick)  Clock, the checkpoints (ZONE / ITEM / EVENT / KEY, a
     //   click opens one: its kind, its fields, its split name, order, hide),
     //   End, + Checkpoint, Checkpoint states, Zones (the world editor)
-    //   MORE  what has no row in the mock yet (spawn, cave, how the start
-    //   loads, keep loaded, autosplit, share, notes) - kept reachable for
-    //   stage 3 to place or cut.
+    //   MORE  what the mock has no row for and no decision cuts (stage 3): the spawn
+    //   coordinates, the cave, delete the start, how it loads (quick / full), keep
+    //   loaded, a link to the spot on the website, the notes (Dev build).
+    //   Cut in stage 3: Go and Here (Restart is the one action; SAVE HERE moves the
+    //   spawn), the start's own Restart, the Share block's Export / Open folder /
+    //   upload / delete (the On the site row), file import.
     //
     // Behaviour is the old editor's: every config binding and every write is
     // the one it was (Touch, the autosave, SetSpawnHere, CaptureStartState,
@@ -165,7 +168,7 @@ namespace ForestOverlay.Modules
             bool timingShown = Host.FeatureShown(ForestOverlay.Data.Feature.Timing);
             if (timingShown && s.IsTimed && _runs != null && _runs.EditRowsShown)
             {
-                ey = _runs.DrawCompareRow(0f, ey, cw, k);
+                ey = _runs.DrawCompareRow(0f, ey, cw, k, s);
                 ey = _runs.DrawAutoRestartRow(0f, ey, cw, k);
             }
             if (!full && _upload != null) ey = DrawOnSiteRow(ey, cw, k, s);
@@ -507,28 +510,39 @@ namespace ForestOverlay.Modules
             if (!_edMore) return y;
             y += 6f;
 
-            // spawn: where Go and a restart put the player
+            // spawn: where a restart puts the player (SAVE HERE moves it to where you stand)
             WinPx.Label(new Rect(0, y, 74, 20), "Spawn");
             Vector3 typed;
-            if (!s.HasSpawn) WinPx.Label(new Rect(80, y, cw - 220, 20), "(none - cannot teleport here)");
-            else if (CoordsField(new Rect(80, y - 1, cw - 220, 20), SpawnSlot, 0, s.SpawnPosition, true, out typed))
+            if (!s.HasSpawn) WinPx.Label(new Rect(80, y, cw - 90, 20), "(none - cannot teleport here)");
+            else if (CoordsField(new Rect(80, y - 1, cw - 90, 20), SpawnSlot, 0, s.SpawnPosition, true, out typed))
             {
                 s.SpawnPosition = typed;
                 Touch();
             }
-            if (WinPx.Button(new Rect(cw - 136, y - 2, 56, 22), "Here")) SetSpawnHere(s);
-            GUI.enabled = s.HasSpawn && GUI.enabled;
-            if (WinPx.Button(new Rect(cw - 76, y - 2, 42, 22), "Go")) Teleport(s);
-            GUI.enabled = Live;
             y += 30f;
 
             if (s.HasSpawn) y = DrawCave(y, cw, s);
             y = DrawStartStateMore(y, cw, s);
-            if (_upload != null) y = DrawShare(y, cw, s);
+            if (_upload != null) y = DrawOpenOnSite(y, cw, s);
 #if DEV
             y = Field(y, cw, "Notes", ref s.Notes);
 #endif
             return y;
+        }
+
+        // On the website: the one link the On the site row does not have. Sending and taking off are that row's.
+        private float DrawOpenOnSite(float y, float cw, Segment s)
+        {
+            ShareFor(s);
+            WinPx.Label(new Rect(0, y, 74, 20), "Website");
+            GUI.enabled = Live && s.Id.Length > 0 && !_unsaved.Contains(s);
+            if (WinPx.Button(new Rect(80, y - 2, 150, 22), "Open on the website"))
+            {
+                Ctx.Log.LogInfo("Upload: opened '" + s.Id + "' on the website.");
+                _upload.OpenSpot(s.Id);
+            }
+            GUI.enabled = Live;
+            return y + 30f;
         }
 
         // The share block's per-spot state, made once per spot (and when its id changes).
@@ -539,7 +553,6 @@ namespace ForestOverlay.Modules
             _shareFor = s;
             _shareForId = s.Id;
             int n = _attempts.CountFiles(s.Id);
-            _exportAttemptsLabel.text = " with the attempts (" + n + ")";
             _siteSavedRuns = n;
             _siteNext = 0f;
             _siteCountNext = Time.unscaledTime + 5f;
