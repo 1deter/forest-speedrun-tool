@@ -98,3 +98,12 @@ Shot r2-ff5-site4.png. At site 4 alone the trees would allow x5; site 8 stays un
 
 ### Clean-up
 cfg back to the original (ShowAttempts fixed), categories.txt back, sampler removed, full Dev pair left deployed (what deploy.ps1 restores to), game closed, slots verified identical to their backups then the backups removed, lock freed. The test starts left local run attempts in the plugin's run-reports; not uploaded (sends off).
+
+## Round 3 (frame rate, 80ef57d7; forest-tester, 2026-12-17, EXPO off, v0.24.472 Dev run file alone)
+
+Set-up as round 2 (Slot1 / Slot3 backed up as `*.deter-backup-pr60r3`, cfg + categories.txt backed up, SendRuns / SendRunAttempts false, CheckAtStartup / RefreshAutomatically false, local `any-newgame-test`). Driver: a scratch copy of `parity-drive.py` (`parity-drive-r3.py`, untracked) that sends bridge lines at the title (env `R3_SET`) and, for the frame cap, right after the load is seen (`R3_LATE`; the title screen resets `Application.targetFrameRate` to 60 every frame, a set at the title is lost: round 3 first try had the cap NOT applied, 293 fps, 175 / 176 trees, discarded as a cap test). Sampler fields as round 2 (trees / CGR / mutantAI / slots at control+35, place and fpc.prevVelocity at control+5). fps = frames from the planecrash event to the control event / real seconds. Site 8 = planecrashPos5. Vanilla (round 5 / round 2): trees 178 (174-182), CGR 416.5, mutantAI 12.0, slots 512, prevVelocity 2.42.
+
+| step / set-up (site 8) | n | TreeHealth | CGR | mutantAI | slots | place x, z | prevVelocity | fps plane->control | control (sampler tsl) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 FastForward 1, FFR 0 | 2 | 182, 176 | 415, 416 | 14, 12 | 512, 512 | -245.976, 415.000 / -245.971, 414.989 | 2.29, 2.40 | 297 (296 frames / game s) | 16.2 s, 16.1 s; plugin line 18.9 s (ff 15.2 s real) |
+| 2 FastForward 1, cap 83 (set after the load, ~13.5 of 14.5 s capped) | 2 | 176, 176 | 415, 416 | 13, 14 | 512, 512 | -245.984, 415.02 / 415.018 | 1.41, 1.15 | 98 (99 frames / game s) | 16.2 s |
