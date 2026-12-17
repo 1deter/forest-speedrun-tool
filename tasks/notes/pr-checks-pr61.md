@@ -117,6 +117,24 @@ Slot1 + config backed up (`Slot1.pr61b4`, `config.pr61b4`), uploads off. Shots `
 | ENTER downloads: DOWNLOADED + "Added ... (no start state on the website yet - restarts teleport only)"; REMOVE asks in the shared box ("Remove the downloaded copy?", modal, rows grey behind), ENTER removes ("Removed '1st logboost'.") | PASS | b4-12, b4-13, b4-14 |
 | ENTER again on an unchanged copy: "Updated 'L1' under Website with its start state." | PASS | b4-17-update |
 | DUPLICATE on a downloaded copy lands in LOCAL ("L1 (copy)", "Copied with its start state.", TIMED) | PASS, but see fault below | b4-25-duplicated |
-| DUPLICATE right after DOWNLOAD / UPDATE | FAULT (P4): greyed until another row and the spot are picked again (Online.cs:249 needs `_selected == copy`, and Download does not select the copy); RESTART / F7 stay on the old pick | b4-12 vs b4-24 |
+| DUPLICATE right after DOWNLOAD / UPDATE | FAULT (P4, filed T-0833): greyed until another row and the spot are picked again (Online.cs:249 needs `_selected == copy`, and Download does not select the copy); RESTART / F7 stay on the old pick | b4-12 vs b4-24 |
 | T-0828 untick TIMED on a spot with start / end zones asks "Stop timing this spot? Its start and end zones go. Its times stay." (ESC keeps) (button label reads REMOVE) | PASS | b4-19 |
 | T-0827 ONLINE REPLACE of an own spot ("Replace your spot?") | NOT CHECKED: needs a spot of mine on the website (uploading is off limits); a plain Update of a downloaded copy did not ask, as designed | |
+
+### T-0825 / T-0829 / T-0830 / T-0823 / T-0824 / T-0819 / e2e
+| Check | Result | Evidence |
+|---|---|---|
+| T-0825 EDIT scrolled, pick another spot: back at top | PASS | b4-26-edit-scrolled, b4-27-edit-top-after-pick |
+| T-0829 F7 with no spot, window closed: red NOT RESTARTED "pick a spot first" notice | PASS | b4-30-f7-nospot-closed |
+| T-0829 F7 with no spot on Practice > LOCAL (status line "Pick a spot first.") | NOT CHECKED: F7 sent by SendInput (down 0.1 and 0.8 s) does nothing while the window is open (also not with a spot picked: no restart log); the RESTART button is hidden with no spot, so the status line could not be driven. Possible issue: F7 hint on the bottom line while the key is ignored with the window open; not filed (cause unknown) | b4-29-f7-nospot-local |
+| T-0823 Views WORLD with Colliders and Triggers off: both bands show a grey reason | PASS | b4-31-views-world-off |
+| T-0824 Views WORLD preview, Triggers on: orange trigger sample with label CaveTrigger_07 (the sample is cut at the preview's right edge, label runs out of it: cosmetic) | PASS | b4-32-views-triggers |
+| T-0819 replay (Dev): no Speed / Health / Slots / Keys lines bottom-left; bar, keys row, splits panel | PASS | b4-35-replay-hud |
+| T-0820 INPUTS tiles with the live overlay off | NOT CHECKED (no keys recorded in a teleport-made run; time) | |
+| T-0830 empty frames: LOCAL no pick, not timed, timed no times, empty find, ONLINE pick prompt | PASS | b4-01, b4-02, b4-04, b4-20, b4-10 |
+| e2e `tabs timed restart --evidence` | PASS 3/3 (no journey touched the Runs tab; the tab sweep finds 7 tabs) | pr61-b4-e2e-report.md, b4-e2e-tab-practice, b4-e2e-tab-settings |
+
+Not checked: T-0827 REPLACE box, T-0820, 1024x768 Practice layout, T-0822 ONLINE-page notice, stage-3 full-run copy (needs a game save run), Settings > Network auto refresh off / CHECK NOW, Compare to board note, Dev fold "Practice runs: graph and recordings".
+
+### Clean-up
+Test spots gone (config restored from `config.pr61b4`; my-segments has no pr61 entry), Slot1 restored (582010 bytes, same as before), uploads off throughout, game closed, Dev build of 51318ed9 left deployed. Faults: T-0833.
