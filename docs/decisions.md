@@ -2100,3 +2100,15 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   key the tool reads is listed there; a key bind may carry a held key;
   in-world modes carry no background blocks (notices and the run code
   keep theirs); the keep-or-cut answers for the 11 unplaced features.
+
+## Answers 2026-12-17 (project chat, parity round 5)
+
+- **The new-game start's world counts (T-0790 trees / greebles, T-0791
+  the player's place, T-0792 cannibals at site 4)**: iron them out
+  before 1.0, the version put to the moderators; the exact counts are
+  not critical in themselves ("shouldn't really matter too much").
+  (author, 2026-12-17)
+- **The tool's +0.030 degree time-of-day lead at control (T-0623's
+  residual)**: accepted as long as it touches no run tech - the author's
+  understanding is that it only moves cannibal spawns and the time of
+  day; what it touches is to be confirmed from IL. (author, 2026-12-17)
