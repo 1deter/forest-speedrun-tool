@@ -232,7 +232,7 @@ Hard Survival folds into Hard (author, 2026-12-11): no board of its own.
 | Piece | Run file | Practice file | Site |
 |---|---|---|---|
 | Timer, splits table, delta, results panel (golds, PB chance) | yes (RunTimerModule, RunResultsModule) | uses the run file's | - |
-| Compare to your own best / last / average / best segments | the data and an unbound cycle key only (`CycleComparison`); **no picker on screen** | the Runs tab's *Compare to* row (PracticeRunModule) | - |
+| Compare to your own best / last / average / best segments | the data and an unbound cycle key only (`CycleComparison`); **no picker on screen** | the Practice tab's EDIT *Compare to* row (PracticeRunModule) | - |
 | Other runners' bests as a comparison | no | yes, per **spot** board (PracticeRunModule.Site, `board.txt`) | `/api/spots/<id>/<route>/board.txt` |
 | Ghost in the world, run lines, replay markers | no | yes (Game/ReplayDraw) | - |
 | Replay camera + replay bar, recordings | no | yes (practice-labelled, locked in run mode) | - |
