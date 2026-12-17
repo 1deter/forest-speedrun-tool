@@ -35,6 +35,15 @@ namespace ForestOverlay.Tests
             Assert.InRange(MenuFrame.SubGap * 1.35f, 25.9f, 26.1f);
         }
 
+        // T-0899: the 100% tab's ALL / MISSING / FOUND are the mocks' 22 px and 13 px, as the other pages' sub row
+        [Fact]
+        public void TheHundredPercentRowIsTheSubRowsSize()
+        {
+            Assert.InRange(MenuFrame.SubSize * 1.35f, 21f, 22.5f);
+            Assert.InRange(MenuFrame.TotalWordSize * 1.35f, 12.5f, 14f);
+            Assert.InRange(MenuFrame.TotalWordGap * 1.35f, 11.9f, 12.1f);
+        }
+
         // T-0880: the pages that draw the mocks' 120 px track give it 89 units; the rest keep 148
         [Fact]
         public void TheSliderWidthIsThePagesOwn()

@@ -37,6 +37,12 @@ namespace ForestOverlay.Data
         public static readonly float BodyPaged = Units(250f) - ContentTop;
         /// Between the words of a sub-page row, and between a page's groups: the mocks' 26 px.
         public const float SubGap = 19.3f;
+        /// The sub-page row's type (Settings, Views, Deaths, 100%): the mocks' 22 px, 16 units.
+        public const int SubSize = 16;
+        /// The 100% tab's FOUND / MISSING word beside the total: the mock's 13 px, 10 units, and
+        /// the 12 px (9 units) between it and the number.
+        public const int TotalWordSize = 10;
+        public static readonly float TotalWordGap = Units(12f);
         /// A slider's track where a page draws the mocks' 120 px (Views, Paint, first open).
         public const float SliderMockW = 89f;
         public const float ContentBottom = 718.5f;

@@ -127,6 +127,9 @@ namespace ForestOverlay.Modules
         private HundredPlan _peekPlan;
         private bool _peekDirty;
         private string _totalWord = "FOUND", _totalNum = "";
+        // the sub row's measured words (units): ALL, MISSING and the total, again when the number or the scale changes
+        private readonly GUIContent _allC = new GUIContent("ALL"), _missC = new GUIContent("MISSING"), _totalNumC = new GUIContent("");
+        private float _subWK = -1f, _allW, _missW, _totalNumW;
         private readonly GUIContent _stateText = new GUIContent("");
         private bool _hasState;
 
@@ -569,6 +572,8 @@ namespace ForestOverlay.Modules
             _tabFound = found; _tabTotal = total;
             _totalWord = _missingOnly ? "MISSING" : "FOUND";
             _totalNum = _missingOnly ? (total - found).ToString() : found + " / " + total;
+            _totalNumC.text = _totalNum;
+            _subWK = -1f;   // measured again
 
             // A dim line only when something could not be read.
             System.Text.StringBuilder sb = null;
@@ -675,9 +680,10 @@ namespace ForestOverlay.Modules
             _groupCountStyle = Text(12, FontStyle.Bold, TextAnchor.MiddleRight);
             _blockStyle = Text(16, FontStyle.Bold, TextAnchor.LowerLeft);
             _blockCountStyle = Text(16, FontStyle.Bold, TextAnchor.LowerRight);
-            _subStyle = Text(22, FontStyle.Normal, TextAnchor.MiddleLeft);
-            _totalStyle = Text(22, FontStyle.Normal, TextAnchor.MiddleRight);
-            _totalWordStyle = Text(13, FontStyle.Normal, TextAnchor.MiddleRight);
+            // the mock's 22 px / 13 px in units (T-0899), the same size as the other pages' sub row
+            _subStyle = Text(MenuFrame.SubSize, FontStyle.Normal, TextAnchor.MiddleLeft);
+            _totalStyle = Text(MenuFrame.SubSize, FontStyle.Normal, TextAnchor.MiddleRight);
+            _totalWordStyle = Text(MenuFrame.TotalWordSize, FontStyle.Normal, TextAnchor.MiddleRight);
             _seatStyle = Text(13, FontStyle.Bold, TextAnchor.MiddleLeft);
         }
 
@@ -863,11 +869,19 @@ namespace ForestOverlay.Modules
             // ALL / MISSING, the total at the right. The list's files are read
             // again by Tick when one changes (T-0254).
             float y = 0f;
-            Rect all = new Rect(0f, y, 60f, 34f), miss = new Rect(86f, y, 120f, 34f);
+            if (_subWK != WinPx.K)
+            {
+                _subWK = WinPx.K;
+                _allW = MenuRows.Width(_allC, MenuFrame.SubSize, false) + 2f;
+                _missW = MenuRows.Width(_missC, MenuFrame.SubSize, false) + 2f;
+                _totalNumW = MenuRows.Width(_totalNumC, MenuFrame.SubSize, false) + 2f;
+            }
+            // the words one SubGap apart (the mock's 26 px), the underline the word's width
+            Rect all = new Rect(0f, y, _allW, 34f), miss = new Rect(_allW + MenuFrame.SubGap, y, _missW, 34f);
             if (SubTab(all, "ALL", !_missingOnly) && _missingOnly) { _missingOnly = false; RebuildRows(); }
             if (SubTab(miss, "MISSING", _missingOnly) && !_missingOnly) { _missingOnly = true; RebuildRows(); }
-            Say(new Rect(_tabW - 150f, y, 150f, 34f), _totalNum, _totalStyle, Color.white);
-            Say(new Rect(_tabW - 330f, y, 170f, 34f), _totalWord, _totalWordStyle, Missing);
+            Say(new Rect(_tabW - _totalNumW, y, _totalNumW, 34f), _totalNum, _totalStyle, Color.white);
+            Say(new Rect(_tabW - _totalNumW - MenuFrame.TotalWordGap - 170f, y, 170f, 34f), _totalWord, _totalWordStyle, Missing);
             y += MenuFrame.BodyList;   // the list at the mock's 226 px (T-0881)
 
             if (_hasState) y += UiText.DrawDim(0f, y, _tabW, _stateText) + 4f;
@@ -926,7 +940,7 @@ namespace ForestOverlay.Modules
         private bool SubTab(Rect r, string text, bool selected)
         {
             Say(r, text, _subStyle, selected ? Color.white : Missing);
-            if (selected) Fill(new Rect(r.x, r.yMax - 2f, r.width - 20f, 2f), Yellow);
+            if (selected) Fill(new Rect(r.x, r.yMax - 2f, r.width, 2f), Yellow);
             return WinPx.Button(r, GUIContent.none, _flat);
         }
 
