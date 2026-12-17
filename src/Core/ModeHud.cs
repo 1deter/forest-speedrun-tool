@@ -32,7 +32,8 @@ namespace ForestOverlay.Core
         /// A word that cannot be used now (the replay's ACTIONS with SPLITS off, I-0216).
         public static readonly Color Blocked = new Color(0x80 / 255f, 0x80 / 255f, 0x80 / 255f, 1f);
 
-        /// The smallest text in a mode (I-0217, the author's option b): 11 px.
+        /// The smallest text in a mode: 11 px (I-0217, forest-ux's recommended floor; a design call
+        /// still open with the author).
         public const int MinPx = 11;
 
         private static float _forH = -1f;
@@ -67,7 +68,9 @@ namespace ForestOverlay.Core
             BarDetail = Make(font, 18, TextAnchor.MiddleLeft, Grey);
             BarDetail.fontStyle = FontStyle.Normal;
             Small = Make(font, 12, TextAnchor.MiddleLeft, Color.white);
+            if (_dots != null) Object.Destroy(_dots);
             _dots = null;
+            if (_arrows != null) for (int i = 0; i < _arrows.Length; i++) if (_arrows[i] != null) Object.Destroy(_arrows[i]);
             _arrows = null;
             _capParts.Clear();
         }
