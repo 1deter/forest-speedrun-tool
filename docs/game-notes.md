@@ -2280,6 +2280,18 @@ Energy 10, `crashSite` the override's, the player at the same place to
 `FpCharacter.enabled` is false from the plane until control and
 `Inventory.CurrentView` goes PlaneCrash -> WakingUp (at the skip) -> World
 (at control).
+**The opening's rate changes the world at control (live, PR 60 tester,
+2026-12-17, run file alone, Dev build).** At site 4 (planecrashPos14) a
+start fast-forwarded at x10 has 113 spawned trees (`TreeHealth`) and 398
+`CullingGridRenderer` at control; x1 and x3 have 127 and 433, vanilla's
+New Game 127 (T-0533 round 5); x6 122 / 420. Site 5: x10 65 trees, x1 79.
+Holding x1 after the skip until `MainSceneGreebles` and
+`MainSceneWorldStorySpots` were loaded (4.1 s), then x10, still gave 113:
+the scene order is not the cause, the frames are. The player's place at
+control at x10 is 0.8 cm (site 4) and 3.5 cm (site 6) off vanilla's, with
+`prevVelocity` 0.001 against 3.15 at site 6; at x1 and x3 within 1 mm and
+3.14. So Game/NewGameStart runs x3 since T-0790 (control ~9.5 s from the
+title instead of ~6.5, EXPO off).
 
 **The in-game loading screen has readers** (IL, 2026-12-09).
 `HudGui.Loading._cam` is `HudGui/HUD_Ngui/LoadCam` (a camera that covers

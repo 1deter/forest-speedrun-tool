@@ -36,7 +36,8 @@ namespace ForestOverlay.Game
     //    control) until control: FpCharacter enabled with the inventory in
     //    World view - the end of TriggerCutScene.startPlayerInPlane.
     //    Time.maximumDeltaTime goes down with it (T-0623): Unity caps a
-    //    frame's real length there and scales it after, so at x10 one long
+    //    frame's real length there and scales it after, so at x10 (the rate
+    //    before T-0790; x3 since) one long
     //    frame (the crash's and the wake-up's are 0.7-1.0 s) was up to
     //    3.33 s of game time and every pending wait overshot by it - the
     //    game clock at control stood 7.5-11 s ahead of a vanilla start's.
@@ -60,31 +61,28 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     public sealed class NewGameStart
     {
-        /// Time scale of the crash and wake-up (bridge-tunable).
-        public static float FastForward = 10f;
+        /// Time scale of the crash and wake-up (bridge-tunable). 3, not 10
+        /// (T-0790, tester 2026-12-17, site 4): at x10 a start had 113 spawned
+        /// trees at control against vanilla's 127, CullingGridRenderer 398 / 433,
+        /// and the player 0.8 cm off vanilla's place (3.5 cm at site 6) with a
+        /// different prevVelocity; x1 and x3 matched vanilla on all of those
+        /// (x6 part way: 122 trees). The game's frame-budgeted work in the
+        /// opening needs its frames: x3 gives it a third of x1's, x10 a tenth.
+        /// Cost: control ~3 s later (9.5 s from the title instead of 6.5).
+        public static float FastForward = 3f;
 
         /// The most game time one frame of the fast-forward may advance,
         /// seconds (bridge-tunable): Time.maximumDeltaTime is this /
         /// FastForward while it runs. The cap before it is read, not assumed
         /// (0.3333 until the first save load, 9 after one; gotcha 131).
-        /// 0.1667 at x10 is the smallest Unity takes: it keeps
+        /// 0.1667 was the smallest Unity takes at x10: it keeps
         /// maximumDeltaTime at or above Time.fixedDeltaTime (1/60 here), so
-        /// a smaller step changes nothing (bridge 2026-12-12, T-0623: 26
+        /// a smaller step changed nothing there (bridge 2026-12-12, T-0623: 26
         /// starts at 0.1667 reached control 0.1-0.5 s of game time after a
         /// 1x start with the time of day 0.03-0.04 degrees on, 10 starts at
         /// 0.3333 0.2-0.6 s and 0.05-0.09 degrees, for 0.1-0.3 s less real
-        /// time).
+        /// time). Kept at x3 (cap 0.0556 s), as the tester's x3 starts ran.
         public static float ForwardStep = 0.1667f;
-
-        /// T-0790's lever (bridge-tunable, off): hold the opening at timeScale 1
-        /// after the skip until the streamed scenes in HoldScenes are loaded
-        /// (at most HoldMax s of real time), then fast-forward. Vanilla's player
-        /// waits at the pre-plane place while they load; at x10 the tool's is
-        /// at the site before them (T-0533 round 5) - the suspect for fewer
-        /// spawned trees and cannibals at control. Off = the start as shipped.
-        public static bool ForwardAfterScenes;
-        public static float HoldMax = 8f;
-        public static readonly string[] HoldScenes = { "MainSceneGreebles", "MainSceneWorldStorySpots" };
 
         /// Seconds the title screen is left to settle after the hop from in game.
         public static float TitleSettle = 0.5f;
@@ -93,7 +91,7 @@ namespace ForestOverlay.Game
         private const BindingFlags Stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-        private enum Phase { Idle, ToTitle, Title, Loading, Plane, Held, Forward }
+        private enum Phase { Idle, ToTitle, Title, Loading, Plane, Forward }
 
         private readonly ManualLogSource _log;
         private readonly string _harmonyId;
@@ -125,8 +123,6 @@ namespace ForestOverlay.Game
         private float _keptMaxDelta = -1f;   // Time.maximumDeltaTime before the fast-forward; < 0 = not changed
         private float _forwardCap;           // what the fast-forward holds it at (as Unity read it back)
         private int _forwardFrames;
-        private float _held = -1f;           // real seconds the lever held the opening at x1; < 0 = no hold
-        private bool _heldTimedOut;          // the hold ended at HoldMax, not with the scenes in
         private string _slotNote = "";
 
         // Read by the patches (static: Harmony calls static methods).
@@ -244,7 +240,7 @@ namespace ForestOverlay.Game
             // under the cover, a scene load): control never comes. Before
             // T-0623 the start then held the fast-forward, the cover and
             // the mute at the title until the timeout (bridge 2026-12-12).
-            if ((_phase == Phase.Plane || _phase == Phase.Held || _phase == Phase.Forward) && PlayerRef.AtTitleScreen)
+            if ((_phase == Phase.Plane || _phase == Phase.Forward) && PlayerRef.AtTitleScreen)
             {
                 Finish("the game went back to the title before control");
                 return;
@@ -276,21 +272,10 @@ namespace ForestOverlay.Game
                     {
                         _injectSkip = false;
                         _skipAt = now;
-                        _held = -1f;
-                        _heldTimedOut = false;
-                        if (ForwardAfterScenes) { _forwardFrames = 0; Enter(Phase.Held); return; }
                         StartForward();
                         return;
                     }
                     if (_skipFrames > 600) Finish("the plane's skip was not taken");
-                    return;
-                case Phase.Held:
-                    if (AtControl()) { _held = now - _phaseSince; Control(now); return; }
-                    bool scenesIn = HoldScenesLoaded();
-                    if (!scenesIn && now - _phaseSince < HoldMax) return;
-                    _held = now - _phaseSince;
-                    _heldTimedOut = !scenesIn;
-                    StartForward();
                     return;
                 case Phase.Forward:
                     _forwardFrames++;
@@ -308,16 +293,6 @@ namespace ForestOverlay.Game
             CapFrames();
             _forwardFrames = 0;
             Enter(Phase.Forward);
-        }
-
-        private static bool HoldScenesLoaded()
-        {
-            for (int i = 0; i < HoldScenes.Length; i++)
-            {
-                try { if (!UnityEngine.SceneManagement.SceneManager.GetSceneByName(HoldScenes[i]).isLoaded) return false; }
-                catch (Exception) { return true; }   // cannot tell: do not hold
-            }
-            return true;
         }
 
         // The fast-forward's frame cap: a frame moves the game at most
@@ -373,10 +348,9 @@ namespace ForestOverlay.Game
             _slotNote = SlotToNone();
             float day = TimeOfDay();
             _log.LogInfo("New game start: " + _preset.NewGameDifficulty + ", site " + _preset.NewGameSpawn + " " + _pickNote +
-                         ", control after " + (now - _since).ToString("0.0") + " s (fast-forward " + (now - _skipAt - Mathf.Max(0f, _held)).ToString("0.0") +
+                         ", control after " + (now - _since).ToString("0.0") + " s (fast-forward " + (now - _skipAt).ToString("0.0") +
                          " s real time, " + _forwardFrames + " frames" +
-                         (_held >= 0f ? ", held at x1 " + _held.ToString("0.0") + " s for the streamed scenes" +
-                                        (_heldTimedOut ? " (not all in at the limit)" : "") : "") + "); clock " + clock.ToString("0.00") + " s, time of day " +
+                         "); clock " + clock.ToString("0.00") + " s, time of day " +
                          (day >= 0f ? day.ToString("0.00") : "?") +
                          "; Health " + health.ToString("0.#") + ", Energy " + energy.ToString("0.#") +
                          ", at " + at.x.ToString("0.0") + ", " + at.y.ToString("0.0") + ", " + at.z.ToString("0.0") +

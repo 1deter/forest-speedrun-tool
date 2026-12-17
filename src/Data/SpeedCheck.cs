@@ -167,7 +167,7 @@ namespace ForestOverlay.Data
         public void Reset() { Reset(false); }
 
         /// A new attempt; `afterHeld`: it opens on the frame a run start's
-        /// load handed over (T-0539: a new-game start puts its x10
+        /// load handed over (T-0539: a new-game start puts its x10 (x3 since T-0790)
         /// fast-forward back to 1 on that frame, whose deltaTime still ran
         /// at 10), so that frame is held like any frame after a held one.
         public void Reset(bool afterHeld) { _active = false; _peak = 0f; _seconds = 0f; _heldLast = afterHeld; }

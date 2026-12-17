@@ -215,6 +215,11 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   maximumDeltaTime` is `NewGameStart.ForwardStep` / `FastForward` (0.1667
   / 10, the smallest Unity takes) and goes back to what it was at control
   and on every way out, so one frame moves the game 0.167 s at most.
+  **The rate is x3 since T-0790** (tester, 2026-12-17, site 4): at x10 a
+  start had 113 spawned trees at control against vanilla's 127 and the
+  player up to 3.5 cm off vanilla's place; x1 and x3 matched vanilla
+  (x6 part way, 122), and holding x1 until the streamed scenes loaded did
+  not. Control comes ~3 s later (about 9.5 s from the title, EXPO off).
   Before it (mechanism 1) a long frame at x10 was up to 3.33 s of game
   time and control came 7.5-11 s of game clock and 0.9-1.1 degrees of day
   late. Measured (bridge 2026-12-12, 26 starts): clock 16.23-16.55 s and
