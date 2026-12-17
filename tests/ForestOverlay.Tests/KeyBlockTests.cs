@@ -16,6 +16,23 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheRemoveMarkSitsInTheTilesTopRightCorner()
+        {
+            // T-0841: about a third of the short side, inset, never under the minimum, never past the tile
+            float cx, cy, side;
+            KeyBlock.CrossRect(100f, 50f, 60f, 60f, 10f, 2f, out cx, out cy, out side);
+            Assert.Equal(21f, side, 3);
+            Assert.Equal(100f + 60f - 2f - 21f, cx, 3);
+            Assert.Equal(52f, cy, 3);
+            KeyBlock.CrossRect(0f, 0f, 20f, 20f, 10f, 2f, out cx, out cy, out side);
+            Assert.Equal(10f, side, 3);   // a small tile: the minimum
+            KeyBlock.CrossRect(0f, 0f, 8f, 8f, 10f, 2f, out cx, out cy, out side);
+            Assert.Equal(8f, side, 3);    // never larger than the tile
+            Assert.Equal(0f, cx, 3);
+            Assert.Equal(0f, cy, 3);
+        }
+
+        [Fact]
         public void AnOffOverlaysPageStillReadsItsKeys()
         {
             // T-0837: the Show tick left the page, so an off overlay's page must still list and add keys
