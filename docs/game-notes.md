@@ -5171,9 +5171,12 @@ this build never keeps (`Debug.Log` output does not reach BepInEx at all).
 v0.24.95; the iterator's `$PC` = where it resumes, names in
 `LoadTiming.ActName`). Each early step is one load frame of 230-680 ms
 (step 0, Astar on, the two activation lists, step 3). The
-`WaitPointFiveSeconds` after the game-mode prefab is **not** hit in single
-player (only for a Bolt client or a missing prefab; an earlier note here
-said it was). The one fixed wait is `WaitPointSixSeconds`, after
+`WaitPointFiveSeconds` after the game-mode prefab is hit for a Bolt client
+**or a missing prefab - and the Standard game has none**, so every
+Standard save load takes it, at `timeScale` 0.1: 5.0 s real (T-0534,
+2026-12-17, *Loads and frame time for official runs* below; the note here
+that it "is not hit in single player" came from a Creative save, which
+has a prefab). The other fixed wait is `WaitPointSixSeconds`, after
 `sceneTracker.waitForLoadSequence = true` and before the loop on
 `doingGlobalNavUpdate` - and it runs **slow**: 0.56-1.35 s real, because
 `WaitForSeconds` counts scaled time and each long load frame counts at most
@@ -7247,6 +7250,172 @@ window* above): `Game/MenuShield` already skips it while an overlay
 window is open, which stops mouse, keys, pad and hover alike. In a game
 Esc is not NGUI (`PlayerInventory.Update` -> `TogglePauseMenu`), so the
 pause menu can close under an open list.
+
+## Loads and frame time for official runs: the profile (bridge + IL + stack samples, 2026-12-17, T-0534, v0.24.472)
+
+**Setup, and what these numbers may be compared with.** The author's PC:
+Ryzen 7 7800X3D (16 logical cores), 63 GB, RTX 4080 SUPER, D3D11
+multithreaded, 1920x1080 windowed, vsync 0, frame cap -1 in game (60 on the
+title screen), quality 'Ultra Low', shadows HardOnly, draw distance Medium.
+**Every timing in this section was taken on 2026-12-17, after the BIOS
+reset of 2026-12-16: EXPO (the RAM profile) is OFF. Do not compare them
+with timings from before 2026-12-16 as if the setup were the same.** Slot 1
+(a Standard game, Hard, single player, saved on the surface at (428, 78,
+-4)); the v0.24.472 Dev build, the pair (practice file loaded) unless a
+line says "run file alone". Instruments: the plugin's `Load timing:` /
+`Perf (30 s)` / `Frame (30 s)` lines, `FrameTimer.Spikes`, the game
+profiler, and `scripts/profile-timeline.py` (the main thread's stack every
+10 ms with Unity's PDB names, CPU time per thread).
+
+### A save load: where the time goes
+
+Click (or call) to `Scene.FinishGameLoad`, EXPO off:
+
+| Load | Total | Notes |
+|---|---|---|
+| Continue from the title, first after launch | 12.3-12.5 s | pair 12.5, run file alone 12.3 |
+| Continue from the title, later ones | 11.6-11.7 s | pair 11.7; run file alone 11.61, 11.61 |
+| In-game reload (the death reload's path: `SlotReload` -> `LevelSerializer.Resume`) | 10.0-10.5 s | 9.99, 10.18, 10.18 by bridge poll; 10.5 from the samples |
+| New game from the title (run file alone) | ~4.3 s to play (heavy work 3.1 s) | no save: no prefab frame, a real 0.5 s wait |
+
+The practice file adds nothing measurable to a load (11.7 vs 11.61 s).
+Phases of the second Continue load (samples; the log arrives in 2 s
+flushes, so phases are cut by what the main thread was in):
+
+| Phase | Time | What the main thread does |
+|---|---|---|
+| `LoadAsync` 'Resume' frame | 1.85 s (2.2 s the first time) | one frame, 100% busy in Unity's `Resources.LoadAsync("PreloadingPrefabs")` -> `Instantiate` -> `LevelSerializer.InitPrefabList()` (sampled inside the resource manager's dependency walk). Game timer 'Resume' 2.02-2.16 s. Title path only: the in-game reload's call frame is 0.48 s (`PrefabList.Ensure`, the event registry clear, `Resume`) |
+| Async scene read | 1.0-1.2 s (0.7 s in game) | waits on the loading thread (0.7 s CPU there); frames still render |
+| Scene activation + the save's deserialization | ~3.0 s | five frames: 895-1271, 672-806, 319-373, 344-486, 207-224 ms. 100% main thread, every other thread together 0.59 s CPU. In the in-game reload: mono.dll 48% (the managed liveness walk of two `UnloadUnusedAssets` sweeps ~0.75 s, `GC_mark_from` 0.50 s), Unity 33% (old scene destroy ~0.45 s, `GarbageCollectSharedAssets` ~0.3 s), JIT script code 14% (0.43 s) |
+| **`WaitPointFiveSeconds` at `Time.timeScale` 0.1** | **4.9-5.0 s** | the game renders normal frames (~250 fps), nothing loads on the main thread; see below |
+| 0.6 s wait + the nav update | 0.7-1.2 s | `RecastMeshGatherer` mesh extraction, one or two GCs |
+
+`activation steps:` lines: step 0 204-258 ms, Astar on 244-277, lists
+370-478 ms / 2 frames, step 3 62-70, **0.5 s wait 5.02 s / 1 step**, 0.6 s
+wait 585 ms; `Activation` 6.60-6.73 s. `Perf` over a load: GC x6-11, GC
+frames up to 672-737 ms (a GC landing in a long frame). Heap after: 289 MB
+(load 1), 419, 623, 455 MB (the old world's hold, *The heap across
+restores* above).
+
+**The half-second wait takes five seconds (IL + live).**
+`LoadSave.LevelSerializer_Progress("Done", 1)` sets `Time.timeScale = 0.1f`
+and starts `Activation(true)`. In `Activation`, with no game-mode prefab
+(`Prefabs.Instance.GameModePrefabs[GameSetup.Game]` and
+`GameModeStarter.Prefab` both null: the Standard game) or on a Bolt client,
+it yields `YieldPresets.WaitPointFiveSeconds` (the iterator's state 9) and
+only the step after it (`OnGameStart`) sets `Time.timeScale = 1`.
+`WaitForSeconds` counts scaled time, so the 0.5 s wait lasts 5.0 s real on
+every save load of a Standard game: Continue, the death reload, a Full
+load. Live: a bridge poll during a Continue load read `timeScale` 0.1 for
+4.9 s (`realtimeSinceStartup` 251.3 -> 256.2 while `Time.time` moved
+228.08 -> 228.57), then 1, `FinishGameLoad` 0.7 s later. A new game
+(`LoadSave.Awake`, no save) keeps `timeScale` 1: its wait is a real 0.5 s.
+(The note above that said the wait "is not hit in single player" was
+measured on a Creative save, which has a prefab.)
+**A/B over the bridge (run file alone, Continue from the title, two rounds
+each):** left alone 11.61 / 11.61 s; `set static:UnityEngine.Time timeScale
+1` by the poll that first saw 0.1 (0.2 s into the wait): **7.31 / 7.52 s** -
+4.1-4.3 s less, the game in play as usual after (screenshot: surface, HUD).
+Not checked there: whether the world at hand-over is the same (the streamed
+scenes `MainSceneGreebles` / `MainSceneWorldStorySpots` and the cave prop
+scenes load during those 5 s; ~1250 frames become ~125) - that is the
+parity sampler's job (T-0533) before a build may ship for runs.
+
+**Forced collections and asset sweeps in a load (IL).** `GC.Collect`
+callers on the path: `LevelLoader.Load` (several), `LevelSerializer.Resume`,
+`LevelSerializer.LoadSavedLevel`, `ResourcesHelper.GCCollect`;
+`Resources.UnloadUnusedAssets` directly: `LevelLoader.Load`,
+`ResourcesHelper.UnloadUnusedAssets`; plus Unity's own sweep on a
+single-mode scene load. Each sweep's managed liveness walk is ~0.4 s at
+this heap size, each forced GC 0.1-0.25 s at 450-620 MB.
+
+**Fewer cores do not change a load:** the in-game reload with the process
+held to 4 physical cores (affinity 0x55): 10.18 s, full affinity 9.99 /
+10.18 s. The load's work is one thread's.
+
+### Play: frame time and hitches
+
+EXPO off, frame cap off, the pair:
+
+| Where | fps (ms/frame) | Worst frame | GC | Notes |
+|---|---|---|---|---|
+| Surface, standing at (428, 78, -4) | 252-294 (3.40-3.96) | 13-15 ms | x0 per 30 s | heap +35-60 KB/s |
+| Surface, sprinting 417 m in 50 s from there | 271-276 (3.62-3.69) | 10-13 ms, 0 frames >= 25 ms | x0 | a further 41 s: 3 frames >= 8 ms (9, 10, 10 ms) |
+| Cave 2 (the hanging cave after a capture, about (-682, 104, 1101)), still | 325-329 (3.04-3.08) | 11-14 ms | x0 | the sun-shadow and grass cameras still render there |
+| Run file alone: a new game's opening on the plane (two 30 s windows) | 278-279 | 10-14 ms | x0 | heap +50-55 KB/s. No surface or cave window was taken with the run file alone; the pair's overlay tick is 0.02-0.03 ms a frame |
+
+`Frame (30 s)`, surface: 3.57-3.96 ms = waiting 0.01-0.05 + start to
+Update 0.22-0.43 (a physics step in 18% of frames) + Update to LateUpdate
+0.96 + to rendering 0.34 + cameras and OnGUI 2.15; cameras: MainCamNew
+0.96-0.99, Sunshine Cascade Camera 0 0.44-0.45, AFSGrassDisplacementCameraTest
+0.16-0.17 (+0.06-0.08 after), Camera_HUD 0.22-0.28, ActionIconCamera
+0.19-0.23. Cave 2: 3.06 ms = 0.01 + 0.19 + 0.70 + 0.29 + 1.88; MainCamNew
+0.91, Sunshine 0.51, ActionIconCamera 0.27, the grass camera 0.13 (+0.06).
+The overlay's own tick: 0.02-0.03 ms a frame. Game profiler (272 hooked
+script methods, surface): 0.89 ms/frame hooked, 884 calls a frame;
+`SunshineCamera.OnPreCull` 0.28 ms, the rest each <= 0.05 ms.
+
+**Hitches come from loads and streaming, not from steady play.** Frames of
+25 ms or more seen in this session, all tied to a named cause: the capture
+cutscene into Cave 2 (384 ms: `UnloadUnusedAssets` by
+`PlayerStats.dragAwayCutScene`, 367 ms; 227 ms: `CaveProps_Streaming`
+loading with the sweeps of `GreebleZonesManager.DelayedCleanUp` and
+`SceneUnloadInCave.DelayedCleanUp` merged; 376 ms; GC x2 at 116 ms), a
+teleport out of the cave (135, 76, 115, 113, 116 ms: the surface scenes
+streaming back, GC x4 at ~115 ms), and the loads above. A forced GC costs
+~115 ms at this heap (EXPO off). No stall-watch line (10 s) in any session.
+
+**Where the main thread is in play (stack samples, 55 s surface / 50 s
+Cave 2):** busy 96-97% of wall time (CPU-bound, as before); 51-52% of
+samples in system calls from Unity's job scheduling (`JobQueue::ScheduleGroup`
+/ `JobBatchDispatcher::KickJobs` -> a semaphore signal), Unity's own code
+38-39%, JIT script code 6.9-8.3% (~0.3 ms/frame), mono.dll 1.3-1.5%.
+Kernel time is 27-42% of the main thread's CPU time. **`Camera.main`**
+(`FindMainCamera` -> `FindGameObjectsWithTag`) is 6.7% of samples on the
+surface and 8.7% in the cave: ~0.25-0.29 ms a frame. 65 methods in
+Assembly-CSharp read `Camera.main`; which ones run each frame is not
+measured (per-frame candidates by IL: `LODSwitcher.NearestCameraPositionForLOD`
+/ `ScreenPortion`, `AdvancedTerrainGrass.GrassManager.DrawGrass`,
+`AfsGrassDisplacementController.Update`, `creatureVis.Update`,
+`mutantVis.Update`, `DynamicShadowSettings.Update`, `CopyCam.Update`,
+`TheForest.UI.VirtualCursor.LateUpdate`, `Ceto.Projection3d.UpdateProjection`).
+Other threads (surface): the render thread 33% of a core, one managed
+thread 21% (34% in the cave; which one is not known - the game starts
+managed threads in `WorkScheduler.OnEnable`, `AdvancedTerrainGrass.GrassManager.Init`,
+`Pathfinding.PathProcessor`, `GraphUpdateProcessor`, `RVO.Simulator.Worker`,
+`FocusLostAudio.OnEnable`, `Loom.RunAsync`), the NVIDIA driver thread 16%,
+15 job workers ~7.6% each.
+
+**Fewer cores, faster frames (live A/B, `SetProcessAffinityMask` on the
+running game, 5 s windows, standing; EXPO off).** Unity 5.6 starts 15 job
+workers on this 16-thread CPU, and waking them costs the main thread
+kernel time:
+
+| Affinity mask | Cores | Surface fps | Cave 2 fps |
+|---|---|---|---|
+| 0xFFFF (default) | 8 cores, 16 threads | 264-294 | 321-329 |
+| 0x5555 | 8 cores, no SMT siblings | 298 | - |
+| 0x0555 | 6 cores | 324 | - |
+| 0x0155 | 5 cores | 357 | 422 |
+| 0x0055 | 4 cores | 381-389 | 433 |
+| 0x0015 | 3 cores | 412 | 442 |
+| 0x0005 | 2 cores | 235 | - |
+| 0x00FF | 4 cores with their siblings | 258 | - |
+| 0x00AA / 0x5500 | 4 other logical cores | 370 / 356 | - |
+
+So +30-40% fps at 3-4 physical cores here, and the main thread's kernel
+time drops from 2.1-2.95 s to 1.0-1.3 s per 7 s. Measured standing only, on
+one CPU (an X3D with 16 threads); not measured: sprinting through
+streaming, fights, a 6- or 8-thread CPU, where fewer cores could cost.
+State-neutral by construction (the OS's scheduling, nothing in the game is
+touched), but the job count Unity picked at start stays 15.
+
+**Seen on the way (the game's own exceptions, not ours):** the in-game
+reload logs `KeyNotFoundException: A Pool with the name 'Trees' not found.
+Pools=[]` and `GameObjects can not be made active when they are being
+destroyed` (objects of the old world running during the swap); cave
+streaming logs an `ArgumentOutOfRangeException` from a `List<GameObject>`
+index. The problem reporter files them.
 
 ## How to extend this file
 
