@@ -1235,7 +1235,7 @@ Written by LogStore.cs; info / warning.
 
 ## `Main camera cache`
 
-Meaning: Dev build only, every 30 s while the switch MainCameraOncePerFrame is on (T-0798): how many times a frame the patched game readers asked for the main camera, by reader, and how many real lookups that took (one a frame is the aim).
+Meaning: Dev build only, every 30 s while the switch MainCameraOncePerFrame is on (T-0798): how many times a frame each game method that reads the main camera asked for it, by reader (the five per-frame readers get the once-a-frame camera; the rest, marked not cached, are counted only), and how many real lookups that took.
 Written by MainCameraCache.cs; info.
 
 - info `Main camera cache: <..> calls a frame (<..>), <..> lookups a frame, <frames> frames.`
@@ -1614,7 +1614,7 @@ Written by CameraTrim.cs, EndgameLoader.cs, LoadWaitSpeed.cs, MainCameraCache.cs
 - info `Performance: endgame loaded in the background for the restore - <took><gaveUp>.`
 - info `Performance: endgame loaded in the background in play - <took>, <_cutsceneFrames> of the frames in a cutscene, <held><gaveUp>.`
 - info `Performance: the save load's 0.5 s wait runs at full speed (timeScale 0.1 -> 1).`
-- info `Performance: one Camera.main lookup a frame for <_patched.Count> of <Callers.Length> readers<..>.`
+- info `Performance: one Camera.main lookup a frame for <cachedPatched> of <Cached.Length> readers<..>; <..> other readers counted, not cached (IL scan <..> ms).`
 - warning `Performance: <missing> not found - a scene load still in flight at a restore is not covered by 'RestoreSkipStreamingSweep' (game updated?).`
 - info `Performance: asset clean-up merged into the one running<..>.`
 - info `Performance: building removal - <n> earlier removal area(s) dropped from the game's list (already recalculated); this one covers its own place.`

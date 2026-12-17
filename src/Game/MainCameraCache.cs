@@ -31,8 +31,12 @@ namespace ForestOverlay.Game
     // first stays on (vanilla's pick between two is Unity's own order);
     // from the next frame they agree again. The parity sampler decides.
     //
-    // COUNTS: a Dev log line every LogSeconds while on - calls a frame by
-    // caller and lookups a frame - so the tester reads the real caller set.
+    // COUNTS: Apply also finds every other game method that calls
+    // Camera.main (an IL scan of Assembly-CSharp, the 65 of ILScan's list)
+    // and counts its calls without caching them (Camera.main as vanilla).
+    // A Dev log line every LogSeconds while on gives calls a frame by
+    // reader, cached or not, and lookups a frame: whether the five explain
+    // the 0.25 ms.
     //
     // UNPROVED: Mono may have inlined the small currentCamera getter into
     // callers JIT-compiled before the patch; their calls then miss the
@@ -40,9 +44,9 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     public static class MainCameraCache
     {
-        /// The per-frame readers, from ILScan `refs Camera::get_main`
-        /// (tasks/notes/perf-measure-2026-12-17.md T-0798).
-        private static readonly string[][] Callers =
+        /// The per-frame readers that get the cache, from ILScan `refs
+        /// Camera::get_main` (tasks/notes/perf-measure-2026-12-17.md T-0798).
+        private static readonly string[][] Cached =
         {
             new[] { "mutantVis", "Update" },
             new[] { "creatureVis", "Update" },
@@ -55,9 +59,13 @@ namespace ForestOverlay.Game
         public static float LogSeconds = 30f;
 
         private static ManualLogSource _log;
-        private static readonly List<MethodInfo> _patched = new List<MethodInfo>();
-        private static readonly int[] _calls = new int[Callers.Length];
-        private static int _lookups, _frame = -1, _sinceFrame = -1, _patchIndex, _patchFound;
+        private static readonly List<MethodBase> _patched = new List<MethodBase>();
+        private static readonly Dictionary<MethodBase, int> _index = new Dictionary<MethodBase, int>();
+        private static readonly List<string> _labels = new List<string>();
+        private static readonly List<bool> _cachedList = new List<bool>();
+        private static bool[] _cached = new bool[0];
+        private static int[] _calls = new int[0];
+        private static int _lookups, _frame = -1, _sinceFrame = -1, _patchFound;
         private static float _since = -1f;
         private static Camera _cam;
         private static bool _on;
@@ -70,31 +78,51 @@ namespace ForestOverlay.Game
         {
             _log = log;
             _patched.Clear();
+            _index.Clear();
+            _labels.Clear();
+            _cachedList.Clear();
             List<string> missing = new List<string>();
-            HarmonyMethod tr = new HarmonyMethod(typeof(MainCameraCache).GetMethod("Transpiler", BindingFlags.Static | BindingFlags.NonPublic));
-            for (int i = 0; i < Callers.Length; i++)
+            List<MethodBase> targets = new List<MethodBase>();
+            for (int i = 0; i < Cached.Length; i++)
             {
-                string label = Callers[i][0] + "." + Callers[i][1];
-                Type t = FindType(Callers[i][0]);
+                Type t = FindType(Cached[i][0]);
                 MethodInfo m = t == null ? null :
-                    t.GetMethod(Callers[i][1], BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic,
+                    t.GetMethod(Cached[i][1], BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic,
                                 null, Type.EmptyTypes, null);
-                if (m == null) { missing.Add(label + " not found"); continue; }
-                _patchIndex = i;
+                if (m == null) { missing.Add(Cached[i][0] + "." + Cached[i][1] + " not found"); continue; }
+                Add(targets, m, true);
+            }
+            int cachedFound = targets.Count;
+            long start = System.Diagnostics.Stopwatch.GetTimestamp();
+            List<MethodBase> others = OtherReaders();
+            for (int i = 0; i < others.Count; i++) Add(targets, others[i], false);
+            double scanMs = (System.Diagnostics.Stopwatch.GetTimestamp() - start) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+            _cached = _cachedList.ToArray();
+            _calls = new int[_labels.Count];
+
+            HarmonyMethod tr = new HarmonyMethod(typeof(MainCameraCache).GetMethod("Transpiler", BindingFlags.Static | BindingFlags.NonPublic));
+            int cachedPatched = 0;
+            for (int i = 0; i < targets.Count; i++)
+            {
+                MethodBase m = targets[i];
                 _patchFound = 0;
                 try { harmony.Patch(m, transpiler: tr); }
-                catch (Exception e) { missing.Add(label + ": " + e.Message); continue; }
+                catch (Exception e) { if (_cached[_index[m]]) missing.Add(_labels[_index[m]] + ": " + e.Message); continue; }
                 if (_patchFound == 0)
                 {
                     // Not the code this was written for: the game's own code back.
                     harmony.Unpatch(m, HarmonyPatchType.Transpiler, harmony.Id);
-                    missing.Add(label + " reads no Camera.main (game updated?)");
+                    if (_cached[_index[m]]) missing.Add(_labels[_index[m]] + " reads no Camera.main (game updated?)");
                     continue;
                 }
                 _patched.Add(m);
+                if (_cached[_index[m]]) cachedPatched++;
             }
-            if (_patched.Count == 0) return "no reader patched: " + string.Join("; ", missing.ToArray());
-            for (int i = 0; i < _calls.Length; i++) _calls[i] = 0;
+            if (cachedPatched == 0)
+            {
+                Remove(harmony);
+                return "no reader patched: " + string.Join("; ", missing.ToArray());
+            }
             _lookups = 0;
             Calls = 0;
             Lookups = 0;
@@ -102,9 +130,73 @@ namespace ForestOverlay.Game
             _frame = -1;
             _since = -1f;
             _on = true;
-            _log.LogInfo("Performance: one Camera.main lookup a frame for " + _patched.Count + " of " + Callers.Length + " readers" +
-                         (missing.Count > 0 ? " (" + string.Join("; ", missing.ToArray()) + ")" : "") + ".");
+            _log.LogInfo("Performance: one Camera.main lookup a frame for " + cachedPatched + " of " + Cached.Length + " readers" +
+                         (missing.Count > 0 ? " (" + string.Join("; ", missing.ToArray()) + ")" : "") + "; " +
+                         (_patched.Count - cachedPatched) + " other readers counted, not cached (IL scan " + scanMs.ToString("0") + " ms).");
             return "";
+        }
+
+        private static void Add(List<MethodBase> targets, MethodBase m, bool cached)
+        {
+            if (_index.ContainsKey(m)) return;
+            _index[m] = _labels.Count;
+            _labels.Add((m.DeclaringType != null ? m.DeclaringType.Name : "?") + "." + m.Name);
+            _cachedList.Add(cached);
+            targets.Add(m);
+        }
+
+        /// Every non-generic method body in Assembly-CSharp with a `call`
+        /// whose token resolves to Camera.get_main (the transpiler confirms
+        /// each one; a false byte match is unpatched again).
+        private static List<MethodBase> OtherReaders()
+        {
+            List<MethodBase> found = new List<MethodBase>();
+            MethodInfo getMain = typeof(Camera).GetProperty("main", BindingFlags.Static | BindingFlags.Public).GetGetMethod();
+            const BindingFlags all = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+            Assembly[] asms = AppDomain.CurrentDomain.GetAssemblies();
+            for (int a = 0; a < asms.Length; a++)
+            {
+                string n;
+                try { n = asms[a].GetName().Name; }
+                catch (Exception) { continue; }
+                if (!n.StartsWith("Assembly-CSharp")) continue;
+                Type[] types;
+                try { types = asms[a].GetTypes(); }
+                catch (ReflectionTypeLoadException e) { types = e.Types; }
+                catch (Exception) { continue; }
+                Dictionary<int, bool> isMain = new Dictionary<int, bool>();
+                for (int ti = 0; ti < types.Length; ti++)
+                {
+                    Type t = types[ti];
+                    if (t == null || t.IsGenericTypeDefinition) continue;
+                    List<MethodBase> ms = new List<MethodBase>();
+                    try { ms.AddRange(t.GetMethods(all)); ms.AddRange(t.GetConstructors(all)); }
+                    catch (Exception) { continue; }
+                    for (int mi = 0; mi < ms.Count; mi++)
+                    {
+                        MethodBase m = ms[mi];
+                        if (m.IsGenericMethodDefinition || m.IsAbstract || (m.IsConstructor && m.IsStatic)) continue;   // a type initializer has run already
+                        byte[] il;
+                        try { MethodBody body = m.GetMethodBody(); il = body == null ? null : body.GetILAsByteArray(); }
+                        catch (Exception) { continue; }
+                        if (il == null) continue;
+                        for (int i = 0; i + 4 < il.Length; i++)
+                        {
+                            if (il[i] != 0x28) continue;
+                            int token = il[i + 1] | (il[i + 2] << 8) | (il[i + 3] << 16) | (il[i + 4] << 24);
+                            bool hit;
+                            if (!isMain.TryGetValue(token, out hit))
+                            {
+                                try { hit = Equals(m.Module.ResolveMethod(token), getMain); }
+                                catch (Exception) { hit = false; }
+                                isMain[token] = hit;
+                            }
+                            if (hit) { found.Add(m); break; }
+                        }
+                    }
+                }
+            }
+            return found;
         }
 
         public static void Remove(Harmony harmony)
@@ -113,13 +205,17 @@ namespace ForestOverlay.Game
             _cam = null;
             for (int i = 0; i < _patched.Count; i++) harmony.Unpatch(_patched[i], HarmonyPatchType.Transpiler, harmony.Id);
             _patched.Clear();
+            _index.Clear();
         }
 
         /// What a patched reader calls instead of Camera.main.
         public static Camera Main(int caller)
         {
-            if (caller >= 0 && caller < _calls.Length) _calls[caller]++;
+            int[] calls = _calls;
+            bool cached = caller >= 0 && caller < calls.Length && caller < _cached.Length && _cached[caller];
+            if (caller >= 0 && caller < calls.Length) calls[caller]++;
             Calls++;
+            if (!cached) { _lookups++; Lookups++; return Camera.main; }   // counted only: vanilla's lookup
             int f = Time.frameCount;
             if (f == _frame && Valid(_cam)) return _cam;
             _cam = Camera.main;
@@ -148,7 +244,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < _calls.Length; i++)
             {
                 total += _calls[i];
-                if (_calls[i] > 0) parts.Add(Callers[i][0] + " " + ((float)_calls[i] / frames).ToString("0.0"));
+                if (_calls[i] > 0) parts.Add(_labels[i] + (_cached[i] ? "" : " (not cached)") + " " + ((float)_calls[i] / frames).ToString("0.0"));
                 _calls[i] = 0;
             }
             _log.LogInfo("Main camera cache: " + ((float)total / frames).ToString("0.0") + " calls a frame (" +
@@ -160,16 +256,21 @@ namespace ForestOverlay.Game
         }
 
         /// `call Camera::get_main` -> `ldc.i4 caller; call Main(int)`
-        /// (labels and blocks move to the ldc).
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        /// (labels and blocks move to the ldc). The caller's number comes
+        /// from the method being patched, so a re-run of this transpiler by
+        /// another patch on the same method (CameraTrim's grass switch)
+        /// keeps it.
+        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase original)
         {
+            int caller;
+            if (original == null || !_index.TryGetValue(original, out caller)) caller = -1;
             MethodInfo getMain = typeof(Camera).GetProperty("main", BindingFlags.Static | BindingFlags.Public).GetGetMethod();
             MethodInfo main = typeof(MainCameraCache).GetMethod("Main", BindingFlags.Static | BindingFlags.Public);
             List<CodeInstruction> list = new List<CodeInstruction>(instructions);
             for (int i = 0; i < list.Count; i++)
             {
                 if (list[i].opcode != OpCodes.Call || !Equals(list[i].operand as MethodInfo, getMain)) continue;
-                CodeInstruction ld = new CodeInstruction(OpCodes.Ldc_I4, _patchIndex);
+                CodeInstruction ld = new CodeInstruction(OpCodes.Ldc_I4, caller);
                 ld.labels.AddRange(list[i].labels);
                 list[i].labels.Clear();
                 ld.blocks.AddRange(list[i].blocks);
