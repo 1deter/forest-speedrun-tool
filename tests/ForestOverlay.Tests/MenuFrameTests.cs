@@ -25,7 +25,6 @@ namespace ForestOverlay.Tests
             Assert.Equal(200f, (MenuFrame.ContentTop + MenuFrame.BodyPlain) * 1.35f, 0);   // Updates, Practice
             Assert.Equal(226f, (MenuFrame.ContentTop + MenuFrame.BodyList) * 1.35f, 0);    // 100%
             Assert.Equal(250f, (MenuFrame.ContentTop + MenuFrame.BodyPaged) * 1.35f, 0);   // Settings, Views pages
-            Assert.Equal(176f, 130.4f * 1.35f, 0);   // the sub row: mock 176 px, ContentTop's own place (4.4 u under it)
             Assert.True(MenuFrame.BodyPlain < MenuFrame.BodyList && MenuFrame.BodyList < MenuFrame.BodyPaged);
         }
 
@@ -34,7 +33,7 @@ namespace ForestOverlay.Tests
         public void TheMocksGapsAre26Px()
         {
             Assert.InRange(MenuFrame.SubGap * 1.35f, 25.9f, 26.1f);
-                    }
+        }
 
         // T-0880: the pages that draw the mocks' 120 px track give it 89 units; the rest keep 148
         [Fact]

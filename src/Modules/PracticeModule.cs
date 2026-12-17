@@ -47,7 +47,7 @@ namespace ForestOverlay.Modules
         private const float ListWidth = 318f;   // the mock's 430 px list
 
         public override string Id { get { return "practice"; } }
-        public override float MenuBodyTop { get { return MenuFrame.BodyPlain; } }
+        // (MenuFrame.BodyPlain comes with the tab's own layout to its mock: T-0884 / T-0898, not before.)
         public override string DisplayName { get { return "Practice"; } }
         public override bool HasTab { get { return true; } }
         public override string TabTitle { get { return "Practice"; } }
