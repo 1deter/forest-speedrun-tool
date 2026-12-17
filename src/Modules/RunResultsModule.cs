@@ -805,6 +805,7 @@ namespace ForestOverlay.Modules
         // --- sample numbers (Edit HUD with no finished run, T-0743) ----------------------
 
         private bool _resSample;
+        private int _resSampleDecimals = -1;
         private Rect _resDrawn;
         private int _resDrawnFrame = -100;
         private static readonly string[] SampleNames = { "PLANE", "CAVE 2", "KEYCARD", "SINKHOLE", "END" };
@@ -821,10 +822,12 @@ namespace ForestOverlay.Modules
         /// finished run is up (a real finish writes over them: Show).
         private void FillResultSample()
         {
-            if (_resSample) return;
+            int dec = Mathf.Clamp(_resDecimals.Value, 0, 3);
+            if (_resSample && _resSampleDecimals == dec) return;   // refilled when Decimals changes (T-0836)
             _resSample = true;
+            _resSampleDecimals = dec;
             int shown = SampleNames.Length;
-            _result = new RunResult { Headline = SampleSplit[shown - 1], NewPb = true, Golds = 2 };
+            _result = new RunResult { Headline = TimerLayout.SampleDecimals(SampleSplit[shown - 1], dec), NewPb = true, Golds = 2 };
             _resOutcome = null;
             _resReasons.Clear();
             _resReasonsWhen.Clear();
@@ -835,7 +838,8 @@ namespace ForestOverlay.Modules
             _resLoadValue.text = "";
             _resRunMode.text = "";
             _resLink = "";
-            _resShownDecimals = 3;
+            _resShownDecimals = dec;
+            _resHasCompare = true;   // the sample is compared, so a ticked Delta column draws (T-0836)
             _resRows = shown;
             _resScroll = 0;
             while (_resNames.Count < shown) _resNames.Add(new GUIContent(""));
@@ -849,16 +853,16 @@ namespace ForestOverlay.Modules
             for (int r = 0; r < shown; r++)
             {
                 _resNames[r].text = SampleNames[r];
-                _resCells[r * ResCols + ColSplit].text = SampleSplit[r];
-                _resCells[r * ResCols + ColDelta].text = SampleDelta[r];
-                _resCells[r * ResCols + ColSegment].text = SampleSegment[r];
-                _resCells[r * ResCols + ColBest].text = SampleSegment[r];
-                _resCells[r * ResCols + ColSavedLost].text = SampleSavedLost[r];
+                _resCells[r * ResCols + ColSplit].text = TimerLayout.SampleDecimals(SampleSplit[r], dec);
+                _resCells[r * ResCols + ColDelta].text = TimerLayout.SampleDecimals(SampleDelta[r], dec);
+                _resCells[r * ResCols + ColSegment].text = TimerLayout.SampleDecimals(SampleSegment[r], dec);
+                _resCells[r * ResCols + ColBest].text = TimerLayout.SampleDecimals(SampleSegment[r], dec);
+                _resCells[r * ResCols + ColSavedLost].text = TimerLayout.SampleDecimals(SampleSavedLost[r], dec);
                 _resDeltaColour[r] = SampleColour[r];
                 _resSavedLost[r] = r == 1 ? 1 : -1;
                 _resGold[r] = SampleColour[r] == SplitColour.Gold;
             }
-            for (int i = 0; i < ResLines && i < SampleLines.Length; i++) _resLineValues[i].text = SampleLines[i];
+            for (int i = 0; i < ResLines && i < SampleLines.Length; i++) _resLineValues[i].text = TimerLayout.SampleDecimals(SampleLines[i], dec);
         }
 
         private void DrawSampleTag(Rect panel)

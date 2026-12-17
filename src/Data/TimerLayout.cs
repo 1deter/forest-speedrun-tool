@@ -38,6 +38,22 @@ namespace ForestOverlay.Data
                 : done;
         }
 
+        /// A sample number written with 3 decimals ("10:52.310", "1.200 SAVED") cut to the
+        /// Decimals choice (0-3): "10:52.31", "1 SAVED". Edit HUD's finish-screen sample (T-0836).
+        public static string SampleDecimals(string text, int decimals)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            int dot = text.IndexOf('.');
+            if (dot < 0) return text;
+            int end = dot + 1;
+            while (end < text.Length && char.IsDigit(text[end])) end++;
+            int have = end - dot - 1;
+            if (decimals < 0) decimals = 0;
+            if (decimals >= have) return text;
+            int keep = decimals == 0 ? dot : dot + 1 + decimals;
+            return text.Substring(0, keep) + text.Substring(end);
+        }
+
         /// The line under the category that names the comparison (the mock's
         /// VS YOUR PB): your own comparisons say "your", a board run or a
         /// runner's splits by name. After a finish the PB compared against

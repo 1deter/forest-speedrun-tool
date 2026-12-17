@@ -12,6 +12,20 @@ namespace ForestOverlay.Tests
     public class TimerLayoutTests
     {
         [Fact]
+        public void SampleNumbersFollowTheDecimalsChoice()
+        {
+            // T-0836: the Edit HUD finish-screen sample is written with 3 decimals
+            Assert.Equal("10:52.31", TimerLayout.SampleDecimals("10:52.310", 2));
+            Assert.Equal("10:52.3", TimerLayout.SampleDecimals("10:52.310", 1));
+            Assert.Equal("10:52", TimerLayout.SampleDecimals("10:52.310", 0));
+            Assert.Equal("10:52.310", TimerLayout.SampleDecimals("10:52.310", 3));
+            Assert.Equal("-1.2", TimerLayout.SampleDecimals("-1.200", 1));
+            Assert.Equal("1 SAVED", TimerLayout.SampleDecimals("1.200 SAVED", 0));
+            Assert.Equal("4 (2 FINISHED)", TimerLayout.SampleDecimals("4 (2 FINISHED)", 2));   // no decimals: as written
+            Assert.Equal("38%", TimerLayout.SampleDecimals("38%", 1));
+        }
+
+        [Fact]
         public void AttemptsCountStartedRunsWithTheFinishedInBrackets()
         {
             Assert.Equal("0", TimerLayout.AttemptsText(0, 0));
