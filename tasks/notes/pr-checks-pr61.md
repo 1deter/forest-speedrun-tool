@@ -98,3 +98,25 @@ PASS: Views > REPLAY > WATCH on a finished timed spot (pr61-timed, 3.05) plays: 
 
 ### Clean-up
 Test spots removed (pr61 from my-segments.txt, segments/pr61b3.txt, runs/pr61-timed, its checkpoint state), Reload, Slot1 and BepInEx config restored from the backup (Slot1 582010 bytes, same as before), uploads were off throughout, game closed, Dev build of 08b8de41 left deployed.
+
+## Batch 4 (51318ed9), Dev build v0.24.472, 2026-12-17
+
+Slot1 + config backed up (`Slot1.pr61b4`, `config.pr61b4`), uploads off. Shots `tasks/notes/shots/pr61/b4-*`. Real input via sendinput.
+
+### Practice tab, ONLINE page, Runs tab gone, Go merged
+| Check | Result | Evidence |
+|---|---|---|
+| Tab row: PRACTICE, 100%, VIEWS, SETTINGS, QA, UPDATES, DEVELOPER; no Runs tab | PASS | b4-01-practice-local |
+| LOCAL empty frame: grey line "Pick a spot on the left, or type a name in Find and press ENTER..." (T-0826) | PASS | b4-01 |
+| ENTER in Find makes a spot here, group row focused (TAB completes); EDIT frame beside it | PASS | b4-02-made, b4-03/04 |
+| Not timed spot: grey "This spot is not timed. Tick TIMED..."; timed with no times: "No times yet. Restart the spot and run it." (T-0826) | PASS | b4-02, b4-04-timed-on |
+| LOCAL list: no Go / IMPORT; bottom line F7 RESTART acts on the picked spot (click: closes window, restart log `Restart 's-34f5836ee27e': ... teleport only`) | PASS | b4-09-restart-click |
+| Timing off (Settings > GENERAL): list shows no TIMED tag, TIMES says "Timing is off. Switch it on in Settings > GENERAL to time spots." (T-0821/T-0826), EDIT hides timed rows | PASS | b4-07-timing-off |
+| Empty find: grey "No spot matches." | PASS | b4-20-find-w, b4-21-find-an |
+| ONLINE loads (7 shared spots with best times), "Pick a shared spot..." grey line, pick shows SPLITS and TOP TIMES (BY maks) and ENTER DOWNLOAD; matches mock `online` (mock's SPLIT column head is blank here: trivial) | PASS | b4-10-online, b4-11-online-pick |
+| ENTER downloads: DOWNLOADED + "Added ... (no start state on the website yet - restarts teleport only)"; REMOVE asks in the shared box ("Remove the downloaded copy?", modal, rows grey behind), ENTER removes ("Removed '1st logboost'.") | PASS | b4-12, b4-13, b4-14 |
+| ENTER again on an unchanged copy: "Updated 'L1' under Website with its start state." | PASS | b4-17-update |
+| DUPLICATE on a downloaded copy lands in LOCAL ("L1 (copy)", "Copied with its start state.", TIMED) | PASS, but see fault below | b4-25-duplicated |
+| DUPLICATE right after DOWNLOAD / UPDATE | FAULT (P4): greyed until another row and the spot are picked again (Online.cs:249 needs `_selected == copy`, and Download does not select the copy); RESTART / F7 stay on the old pick | b4-12 vs b4-24 |
+| T-0828 untick TIMED on a spot with start / end zones asks "Stop timing this spot? Its start and end zones go. Its times stay." (ESC keeps) (button label reads REMOVE) | PASS | b4-19 |
+| T-0827 ONLINE REPLACE of an own spot ("Replace your spot?") | NOT CHECKED: needs a spot of mine on the website (uploading is off limits); a plain Update of a downloaded copy did not ask, as designed | |
