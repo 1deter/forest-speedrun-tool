@@ -17,8 +17,13 @@ Install: v0.24.473 Dev pair (built in worktree main-473, notes-only commit over 
   callers via ILScan, T-0799 caves).
 
 ## Queue left (in this order)
-1. PR 64 round 7 (head 40a5be9b, five steps): running when this session hit the cap - its result is in
-   pr-checks-pr60.md "Round 7" on claude/game-tester-pr60 (check how far it got).
+1. PR 64 round 7 (head 40a5be9b), partly done (pr-checks-pr60.md "Round 7"): T-0839 tick down to 17-26 ms
+   (goal < 10 ms, the rest not in the timed steps); T-0795 switch fails ("Performance patch
+   'TitlePrefabsWhileIdle': failed: Object reference...", likely TitlePrefabs.Apply); one cave exit's GCs have
+   no named caller. LEFT: T-0838 steps 1-2 (FlightExtra 2/4/8 + zone dumps), T-0795 3+3 loads once fixed,
+   T-0839 main-side A/B, a real death reload (KillPlayer gave a cave death, no reload).
+   Slot1/3.deter-backup-pr60r7 folders were left in the save folder (identical copies; the agent's delete was
+   blocked) - the author may remove them.
 2. PR 63 steps 9-10 (DELETE removes attempts / recordings / golds; CLEAR TIMES resets golds and is live with
    golds or times, T-0843; x on input key tiles in Edit HUD > Inputs).
 3. Perf leftovers: T-0799 endgame load; T-0798 per-caller Camera.main counts (needs a Harmony counter);
