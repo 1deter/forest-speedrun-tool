@@ -141,10 +141,8 @@ namespace ForestOverlay.Modules
                 string clock = _clockWatch.Frame(Time.deltaTime, Time.unscaledDeltaTime, scale, excused, out clockEnd);
                 if (clock != null) Ctx.Run.Flag(clock);
                 if (clockEnd != null) Ctx.Log.LogInfo("Run mode: attempt " + Ctx.Run.Attempt + " - " + clockEnd);
-                // Time.captureFramerate has no game writer (F2). Not while a
-                // run start runs: a new-game start may forward by it
-                // (NewGameStart.ForwardFrameRate, T-0790) and puts it back.
-                if (!_captureFlagged && !(Ctx.RunStart != null && Ctx.RunStart.Busy))
+                // Time.captureFramerate has no game writer (F2).
+                if (!_captureFlagged)
                 {
                     string cap = SpeedCheck.CaptureRateFlag(Time.captureFramerate);
                     if (cap != null) { _captureFlagged = true; Ctx.Run.Flag(cap); }

@@ -42,7 +42,9 @@ namespace ForestOverlay.Game
     //    3.33 s of game time and every pending wait overshot by it - the
     //    game clock at control stood 7.5-11 s ahead of a vanilla start's.
     //    With the cap at ForwardStep / FastForward a frame moves the game
-    //    at most ForwardStep (game-notes *The clock at control*).
+    //    at most ForwardStep (game-notes *The clock at control*); since
+    //    T-0790 round 4 ForwardStep is the game's own cap, so a long frame
+    //    moves the game as far as in vanilla.
     // 6. Hidden and silent: a black cover (DrawCover, the plugin's OnGUI)
     //    from the plane's first frame (and over the hop to the title),
     //    FMOD's master channel group muted from the click to control;
@@ -67,8 +69,9 @@ namespace ForestOverlay.Game
         /// and the player 0.8 cm off vanilla's place (3.5 cm at site 6) with a
         /// different prevVelocity; x1 matched vanilla on all of those (sites
         /// 4 and 6), x3 on trees, renderers and place (one start, site 4;
-        /// the sampler rerun owes the rest), x6 part way (122 trees). The game's frame-budgeted work in the
-        /// opening needs its frames: x3 gives it a third of x1's, x10 a tenth.
+        /// the sampler rerun owes the rest), x6 part way (122 trees). Site 8
+        /// stayed at 113 / 178 at x3 and at x1.1, x2 and any capture rate,
+        /// while plain x1 matched (PR 60 rounds 2-3): see ForwardStep.
         /// Cost: control ~3 s later (9.5 s from the title instead of 6.5).
         public static float FastForward = 3f;
 
@@ -76,28 +79,23 @@ namespace ForestOverlay.Game
         /// seconds (bridge-tunable): Time.maximumDeltaTime is this /
         /// FastForward while it runs. The cap before it is read, not assumed
         /// (0.3333 until the first save load, 9 after one; gotcha 131).
-        /// 0.1667 was the smallest Unity takes at x10: it keeps
+        /// 0 (since T-0790 round 4) = that cap itself: a long frame moves the
+        /// game as far as it does in vanilla (Unity: deltaTime = min(real,
+        /// maximumDeltaTime) x timeScale, so min(real x k, cap) here against
+        /// vanilla's min(real, cap)). WHY (suspected, the tester's round 4
+        /// decides): at site 8 every forward that shortened the opening's
+        /// long frames in game time - x1.1 and up (a 0.1667 step) and any
+        /// capture rate (1/N a frame) - left 113 trees against 178, while
+        /// x1, which caps nothing, matched; game time against the scene
+        /// loads that those frames are made of decides what is in at control.
+        /// Before: 0.1667, the smallest Unity takes at x10: it keeps
         /// maximumDeltaTime at or above Time.fixedDeltaTime (1/60 here), so
         /// a smaller step changed nothing there (bridge 2026-12-12, T-0623: 26
         /// starts at 0.1667 reached control 0.1-0.5 s of game time after a
         /// 1x start with the time of day 0.03-0.04 degrees on, 10 starts at
         /// 0.3333 0.2-0.6 s and 0.05-0.09 degrees, for 0.1-0.3 s less real
-        /// time). Kept at x3 (cap 0.0556 s), as the tester's x3 starts ran.
-        public static float ForwardStep = 0.1667f;
-
-        /// T-0790 stage 3's lever (bridge-tunable, 0 = off): run the
-        /// fast-forward as a fixed number of frames per game second instead
-        /// of a time scale - Time.captureFramerate N at timeScale 1, so every
-        /// frame moves the game exactly 1/N s however fast the machine draws.
-        /// WHY (suspected, PR 60 round 2; the lever is the test): the world
-        /// at control follows the frames the opening gets per game second
-        /// (the game's WorkScheduler works one area pass per frame, woken in
-        /// LateUpdate - game-notes *Threads*): x10 113 trees at site 4, x3-x5 127 = vanilla's
-        /// at ~250 fps; site 8 x3 113 against vanilla's 178. A time scale
-        /// gives a 250 fps machine and a 60 fps one different worlds; a
-        /// frame rate gives every machine the same one, and the speed-up is
-        /// the machine's fps / N (never above x1 below N fps).
-        public static int ForwardFrameRate;
+        /// time).
+        public static float ForwardStep = 0f;
 
         /// Seconds the title screen is left to settle after the hop from in game.
         public static float TitleSettle = 0.5f;
@@ -138,8 +136,6 @@ namespace ForestOverlay.Game
         private float _keptMaxDelta = -1f;   // Time.maximumDeltaTime before the fast-forward; < 0 = not changed
         private float _forwardCap;           // what the fast-forward holds it at (as Unity read it back)
         private int _forwardFrames;
-        private int _keptCapture = -1;       // Time.captureFramerate before a frame-rate forward; < 0 = not changed
-        private int _appliedRate;            // the frame rate the forward set (the control line names it)
         private string _slotNote = "";
 
         // Read by the patches (static: Harmony calls static methods).
@@ -205,7 +201,7 @@ namespace ForestOverlay.Game
             _covering = true;
             _log.LogInfo("New game start: '" + p.Name + "' (" + p.Describe() + ") - " +
                          (_fromGame ? "to the title through the pause menu's exit, then " : "") + "the title's New Game at " +
-                         p.NewGameDifficulty + ", fast-forward " + (ForwardFrameRate > 0 ? ForwardFrameRate + " frames a game second" : "x" + FastForward.ToString("0.#")) +
+                         p.NewGameDifficulty + ", fast-forward x" + FastForward.ToString("0.#") +
                          (cheats.Length > 0 ? "; cheats off first: " + cheats : "") + ".");
             return null;
         }
@@ -296,7 +292,7 @@ namespace ForestOverlay.Game
                     return;
                 case Phase.Forward:
                     _forwardFrames++;
-                    if (_keptCapture < 0 && Time.timeScale > 0f && Time.timeScale != FastForward) Time.timeScale = FastForward;   // 0 = paused, left so
+                    if (Time.timeScale > 0f && Time.timeScale != FastForward) Time.timeScale = FastForward;   // 0 = paused, left so
                     if (_keptMaxDelta >= 0f && Time.maximumDeltaTime != _forwardCap) Time.maximumDeltaTime = _forwardCap;
                     if (AtControl()) Control(now);
                     return;
@@ -306,17 +302,8 @@ namespace ForestOverlay.Game
         private void StartForward()
         {
             CutsceneAudio.Begin();
-            if (ForwardFrameRate > 0)
-            {
-                if (_keptCapture < 0) _keptCapture = Time.captureFramerate;
-                _appliedRate = ForwardFrameRate;
-                Time.captureFramerate = _appliedRate;
-            }
-            else
-            {
-                Time.timeScale = FastForward;
-                CapFrames();
-            }
+            Time.timeScale = FastForward;
+            CapFrames();
             _forwardFrames = 0;
             Enter(Phase.Forward);
         }
@@ -330,22 +317,13 @@ namespace ForestOverlay.Game
         // control*).
         private void CapFrames()
         {
-            if (FastForward <= 1f || ForwardStep <= 0f) return;
+            if (FastForward <= 1f) return;
             float was = Time.maximumDeltaTime;
-            float cap = ForwardStep / FastForward;
+            float cap = (ForwardStep > 0f ? ForwardStep : was) / FastForward;
             if (cap >= was) return;
             if (_keptMaxDelta < 0f) _keptMaxDelta = was;
             Time.maximumDeltaTime = cap;
             _forwardCap = Time.maximumDeltaTime;
-        }
-
-        // The frame-rate forward's end (Control goes through Finish too):
-        // Time.captureFramerate back to what it was (0 = real time).
-        private void UncapturedFrames()
-        {
-            if (_keptCapture < 0) return;
-            Time.captureFramerate = _keptCapture;
-            _keptCapture = -1;
         }
 
         private void UncapFrames()
@@ -358,7 +336,6 @@ namespace ForestOverlay.Game
         private void Control(float now)
         {
             float clock = Time.timeSinceLevelLoad;
-            string rate = _keptCapture >= 0 ? _appliedRate + " frames a game second" : "x" + FastForward.ToString("0.#");
             Time.timeScale = 1f;
             UncapFrames();
             string sounds = CutsceneAudio.End();
@@ -384,7 +361,7 @@ namespace ForestOverlay.Game
             _slotNote = SlotToNone();
             float day = TimeOfDay();
             _log.LogInfo("New game start: " + _preset.NewGameDifficulty + ", site " + _preset.NewGameSpawn + " " + _pickNote +
-                         ", control after " + (now - _since).ToString("0.0") + " s (fast-forward " + rate + ", " + (now - _skipAt).ToString("0.0") +
+                         ", control after " + (now - _since).ToString("0.0") + " s (fast-forward " + (now - _skipAt).ToString("0.0") +
                          " s real time, " + _forwardFrames + " frames" +
                          "); clock " + clock.ToString("0.00") + " s, time of day " +
                          (day >= 0f ? day.ToString("0.00") : "?") +
@@ -402,7 +379,6 @@ namespace ForestOverlay.Game
             if (_phase != Phase.ToTitle && _phase != Phase.Title) _slotNote = SlotToNone();
             if (_phase == Phase.Forward || _phase == Phase.Plane) Time.timeScale = 1f;
             UncapFrames();
-            UncapturedFrames();
             if (_phase == Phase.Forward) CutsceneAudio.End();
             Action<string> done = _done;
             string name = _preset != null ? _preset.Name : "";
@@ -422,7 +398,6 @@ namespace ForestOverlay.Game
             _covering = false;
             _cutscene = null;
             UncapFrames();   // no path out leaves the fast-forward's frame cap
-            UncapturedFrames();   // nor its capture rate
             Mute(false);
         }
 
