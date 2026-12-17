@@ -610,7 +610,9 @@ namespace ForestOverlay.Modules
         }
 
         // --- the remove mark: an x on each key tile while the Inputs page is open (T-0841) ----------
-        private const float CrossMin = 8f, CrossLiftMax = 5f;   // 8: small enough to leave a Size 50 tile its words (T-0847)   // the lift stays inside ExpandedBlock's 6 px
+        // the x's size rule (forest-ux I-0253): a third of the short side, 10 px at least;
+        // the lift stays inside ExpandedBlock's 6 px
+        private const float CrossMin = 10f, CrossLiftMax = 5f;
         private float _crossLift;   // the gap between tiles at this size, at most CrossLiftMax
         private static readonly GUIContent CrossText = new GUIContent("\u00d7");
         private static readonly Color CrossChip = new Color(0f, 0f, 0f, 0.75f);
