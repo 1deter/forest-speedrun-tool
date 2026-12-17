@@ -156,8 +156,9 @@ namespace ForestOverlay.Data
             0.03f, 0.20f, 0.30f, 0.18f,    // collider, far and big
             0.40f, 0.78f, 0.20f, 0.12f,    // collider, nearest, small
         };
-        public static readonly float[] ShapeDistance = { 22f, 48f, 85f, 110f, 9f };
-        public static readonly float[] ShapeSize = { 11f, 30f, 14f, 140f, 3f };
+        // the trigger sits inside the default draw distance (30 m) and size limit (40 m), so it shows at first (T-0824)
+        public static readonly float[] ShapeDistance = { 22f, 26f, 85f, 110f, 9f };
+        public static readonly float[] ShapeSize = { 11f, 26f, 14f, 140f, 3f };
         public static readonly bool[] ShapeTrigger = { false, true, false, false, false };
 
         /// Whether a sample shape is drawn: its kind is on, it is within the draw distance and

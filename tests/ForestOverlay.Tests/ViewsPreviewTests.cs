@@ -131,6 +131,14 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void WorldShown_TriggerSampleShowsAtTheDefaults()
+        {
+            // draw distance 30 m, skip bigger than 40 m, both kinds on: the orange sample is drawn
+            Assert.True(ViewsPreviewMath.WorldShown(1, true, true, 30f, true, 40f));
+            Assert.True(ViewsPreviewMath.WorldShown(1, false, true, 30f, true, 40f));
+        }
+
+        [Fact]
         public void WorldShown_KindDistanceAndSize()
         {
             // 0 collider 22 m / 11 m, 1 trigger 48 m / 30 m, 3 collider 110 m / 140 m
