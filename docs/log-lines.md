@@ -542,7 +542,7 @@ Written by DumpModule.cs; error.
 
 ## `Edit HUD`
 
-Meaning: Edit HUD's list (T-0743): an element (Timer, Finish screen, Inputs) or all the values ticked on / off from the list, the column's text size stepped, an element's page that threw and was closed back to the list, or a tracked item value (Values > +) added, removed or set to hide at 0 (T-0752).
+Meaning: Edit HUD's list (T-0743): an element (Timer, Finish screen, Inputs) or all the values ticked on / off from the list, the column's text size picked (S / M / L, T-0846), an element's page that threw and was closed back to the list, or a tracked item value (Values > +) added, removed or set to hide at 0 (T-0752).
 Written by HudWidgets.Items.cs, HudWidgets.Pages.cs; info / warning.
 
 - info `Edit HUD: item value <..> hide at 0 <..>.`
