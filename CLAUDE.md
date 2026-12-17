@@ -169,16 +169,15 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-16 (project mode: merge thread, batches 1-13; v0.24.472 and
-  .461-.471 released, pre-release, .442-.472 wait for the promote):** checked
-  cloud PRs merge in batches (one site deploy + one release each; tags
-  pushed from the PC, standing go; post-release smoke by the tester).
-  Batch 12 merged the UI pass's closing review (T-0712: mocks, builders'
-  notes, build tasks T-0773..T-0784, T-0786) and T-0751; batch 13 the
-  panels-mode layout (T-0772), T-0533 round 5 prep (T-0771) and the
-  T-0612 overnight result (no mono.dll crash in 1,095 loads; T-0787).
-  Parked for the author: see docs/tasks.md. Next: the coordinator's next
-  runs; docs/areas/cloud.md for project mode.
+- **2026-12-17 (project mode: merge thread, batch 15; v0.24.473
+  pre-release, .442-.473 wait for the promote):** merged PR 60 (T-0793
+  load wait, Dev only; T-0797 opt-in core limit; T-0790 x3 new-game
+  parity fix) and PR 61 (UI mock fixes T-0805..T-0830, T-0762 Practice,
+  T-0763 Views, with PR 56's T-0523 / T-0773..T-0786), plus the tester and
+  mock-audit notes. Tag and post-release smoke from the PC tester. Open:
+  T-0801..T-0804 (PR 56 faults), T-0831 / T-0832 (parity), T-0833. Parked
+  for the author: see docs/tasks.md. Next: the coordinator's next runs;
+  docs/areas/cloud.md for project mode.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

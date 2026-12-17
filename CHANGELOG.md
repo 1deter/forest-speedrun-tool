@@ -9,6 +9,22 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.473 - 2026-12-17
+
+- New: Settings > General has an opt-in switch to run the game on 4 processor cores, which can raise the frame rate.
+- Changed: A new game starts at x3 fast-forward instead of x10, so its world spawns as in the game's own new game; control comes about 3 s later. New-game attempts from v0.24.472 or earlier no longer count as the game's own new game.
+- Changed: Every overlay page has one look: band headings, plain values, lists that open in place and whole-row scrolling.
+- New: Practice is one tab: a spot list with Find or create, the picked spot's times and an edit frame side by side, and an ONLINE page for the website's shared spots. The Runs tab is gone.
+- New: Views has WORLD, RUN LINES and REPLAY pages, each with a live preview.
+- New: Every key the tool reads can be rebound on Settings > KEYS, including a held key + key.
+- New: First open asks which features you want (Timing, Views, 100%, Paint, Game, Online); the rest stay hidden.
+- Changed: Edit HUD no longer darkens or blurs the game, and lists only your values.
+- Changed: The zone editor, freecam and replay draw no background blocks and hide the HUD; TAB switches zones in the zone editor.
+- Changed: The game's own settings use the overlay's rows and lists.
+- Changed: A notice about a setting has a key that opens the menu on that row.
+- Fixed: Esc that ends the zone editor, freecam or a replay no longer opens the game's pause menu.
+- Fixed: Long key names on Settings > KEYS no longer run under their key.
+
 ## v0.24.472 - 2026-12-16
 
 - Changed: Groundwork for after 1.0: the hidden panels layout keeps its places between sessions. The default overlay is unchanged.
