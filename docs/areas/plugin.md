@@ -258,7 +258,12 @@ reports, with the held reports' SEND / DELETE row (T-0782); PBs to Discord; Dele
 /api/runner/data; UPDATES; 44 px rows), and the practice file's GAME / PAINT (T-0781, mock `docs/mocks/T-0712-practice-settings.html`) and PERFORMANCE / LOADS
 parts (kit rows too; a removal asks in one box, `SettingsModule.Ask`). Typing is in place (no text box, `Data/CaretEdit`: Esc puts the
 value back, Enter keeps it; the page's). No HUD page and no theme (decisions.md *No themes in 1.0*); a new
-install answers one first-start box (`MainWindowModule.DrawSendQuestion`).
+install answers one first-start box (`MainWindowModule.DrawSendQuestion`). With the practice file, GENERAL opens on OVERLAY FEATURES and KEY HINTS: the
+feature ticks Timing, Views, 100%, Paint, Game, Online (Spots always on; T-0786, mock
+`docs/mocks/T-0712-first-open.html`), first offered once in the practice file's first-open
+box (all off, A = all / none, Enter continues; `MainWindowModule.Features`). A feature off has
+no tab, page, keys or HUD piece (`OverlayModule.Feature` / `TabFeature`, `ModuleHost`,
+`HotkeyMap`); its settings stay as left (`Core/OverlayFeatures`, `Data/OverlayFeatures`, tested).
 The HUD-wide options sit in Edit HUD; Sizes follow the screen and the trend
 colours are config-only until T-0743 places them
 (T-0018: no info box - a column of values, placed values, orange flags); Runs keeps the run lines' options under *Run lines* (shown
