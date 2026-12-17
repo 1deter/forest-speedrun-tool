@@ -77,6 +77,9 @@ namespace ForestOverlay.Data
 
         public const string RunNotStarted = "RUN NOT STARTED";
         public const string AnotherStart = "another start is running";
+        /// F7 with no spot picked (T-0822).
+        public const string NotRestarted = "NOT RESTARTED";
+        public const string PickSpotFirst = "pick a spot first";
         public const string RestartTheGame = "restart the game";
         public const string PracticeLoaded = "the practice file is loaded";
         public const string PickCategory = "pick a category";

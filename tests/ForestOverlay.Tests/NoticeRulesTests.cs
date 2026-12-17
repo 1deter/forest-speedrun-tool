@@ -17,6 +17,14 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void F7WithNoSpotSaysWhatDidNotHappenAndWhy()
+        {
+            Assert.Equal("NOT RESTARTED", NoticeRules.NotRestarted);
+            Assert.Equal("pick a spot first", NoticeRules.PickSpotFirst);
+            Assert.Equal(NoticeRules.PickSpotFirst, NoticeRules.Grey(NoticeRules.PickSpotFirst));   // already the grey form
+        }
+
+        [Fact]
         public void WordsAreRunsOfLettersOrDigits()
         {
             Assert.Equal(0, NoticeRules.Words(""));

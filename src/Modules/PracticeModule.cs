@@ -846,7 +846,12 @@ namespace ForestOverlay.Modules
         public void RestartTarget()
         {
             Segment s = TargetSpot;
-            if (s == null) { _status = "No entry selected."; return; }
+            if (s == null)
+            {
+                _status = "No entry selected.";
+                if (!Host.AnyPanelOpen()) Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.NotRestarted, NoticeRules.PickSpotFirst);
+                return;
+            }
             Restart(s, null, RestartFrom.Key);
         }
 
