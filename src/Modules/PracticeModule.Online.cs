@@ -399,9 +399,20 @@ namespace ForestOverlay.Modules
         private void WatchOnline()
         {
             CommunityModule.WebEntry e = OnlineEntry(_onId);
-            if (e == null || _runs == null || _onPickRun <= 0) return;
+            if (e == null || _runs == null || _onPickRun <= 0 || !CanWatchOnline(_runs.WatchingOnline(_onPickRun))) return;
             GUIContent say = e.Message;
-            _runs.WatchOnlineRun(_onPickRun, _onPickName, delegate(string t) { say.text = t; });
+            long run = _onPickRun;
+            string spot = _onId;
+            // the fetch plays only if this run is still the picked row of the same spot on the ONLINE page when it lands
+            _runs.WatchOnlineRun(run, _onPickName, delegate(string t) { say.text = t; },
+                delegate { return _page == SpotPage.Online && _onPickRun == run && _onId == spot; });
+        }
+
+        /// The footer's WATCH / STOP and ENTER share this one check: live, no restore busy, and no fetch under way
+        /// (a run being watched can always be stopped).
+        private bool CanWatchOnline(bool watching)
+        {
+            return Live && !(_savestates != null && _savestates.Busy) && _runs != null && (watching || !_runs.OnlineFetching);
         }
 
         /// The website's copy of the runner's own spot differs: ask in the shared box (T-0827).
@@ -447,7 +458,7 @@ namespace ForestOverlay.Modules
                 {
                     // a top time picked (T-0878): ENTER WATCH, the spot's own action stays as a click
                     bool watching = _runs.WatchingOnline(_onPickRun);
-                    if (FooterAction(ref right, cy, EnterCap, null, watching ? WordStop : WordWatch, live && (watching || !_runs.OnlineFetching), true)) WatchOnline();
+                    if (FooterAction(ref right, cy, EnterCap, null, watching ? WordStop : WordWatch, CanWatchOnline(watching), true)) WatchOnline();
                     if (a != OnlineAction.None && FooterAction(ref right, cy, null, null, word, can)) OnlineDownload();
                 }
                 else if (a != OnlineAction.None && FooterAction(ref right, cy, EnterCap, null, word, can)) OnlineEnter();

@@ -227,12 +227,17 @@ namespace ForestOverlay.Modules
 
         /// WATCH on a saved attempt of the Practice tab (T-0897): its recording plays in the replay camera;
         /// watching it again stops. Returns the refusal's words ("" when it plays or stopped).
-        public string WatchAttempt(Attempt a)
+        public string WatchAttempt(Attempt a) { return WatchAttempt(a, null); }
+
+        /// `logName` names the run in the log when it has no file here (an online top time: its run id and runner).
+        /// SameAttempt matches by recorded time and length, so the website's copy of the runner's own run counts
+        /// as the local attempt: watching one stops the other (T-0897).
+        public string WatchAttempt(Attempt a, string logName)
         {
             if (a == null || a.Samples.Count < 2) return "That attempt has no recording to watch.";
             if (_camOn && _watchTake && SameAttempt(_watchRun, a)) { EndReplayCamera("turned off"); return ""; }
             if (_camOn) EndReplayCamera("another run picked");
-            PlayRecording(a, FileNameOf(a));
+            PlayRecording(a, logName ?? FileNameOf(a));
             return _camOn ? "" : (_takeStatus.text.Length > 0 ? _takeStatus.text : "The replay camera would not start.");
         }
 

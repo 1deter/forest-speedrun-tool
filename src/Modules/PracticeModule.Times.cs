@@ -644,7 +644,7 @@ namespace ForestOverlay.Modules
                 ry += h;
             }
             GUIContent hint = _keptView ? _hintKept : _hintAll;
-            MenuRows.Text(new Rect(x, ry + MenuFrame.Units(16f), a.width, HintSize + 8f), hint, HintSize, TextAnchor.UpperLeft, MenuRows.Grey, false);   // 16 px under the last row (the mock)
+            MenuRows.Text(new Rect(x, ry + MenuFrame.Units(16f), a.width, HintSize * 1.5f), hint, HintSize, TextAnchor.UpperLeft, MenuRows.Grey, false);   // 16 px under the last row (the mock)
         }
 
         // --- picking, pinning and watching an attempt (T-0897) ---------------------------------------

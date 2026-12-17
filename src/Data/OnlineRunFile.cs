@@ -10,7 +10,7 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class OnlineRunFile
     {
-        /// Most run files held for watching again (a run is immutable by its id; the oldest go together).
+        /// Most run files held for watching again (a run is immutable by its id; the oldest goes first).
         public const int CacheCap = 6;
 
         /// The attempt in a fetched run file, or null with the words for the failure.
@@ -22,6 +22,15 @@ namespace ForestOverlay.Data
             string reason = code == 0 ? (error ?? "no answer") : code == 200 ? "not a run file" : "answer " + code;
             why = "Could not fetch " + runner + "'s run (" + reason + ").";
             return null;
+        }
+
+        /// Holds a fetched run; at the cap the oldest one goes first.
+        public static void Remember(System.Collections.Generic.Dictionary<long, Attempt> held, System.Collections.Generic.List<long> order, long id, Attempt a)
+        {
+            if (held.ContainsKey(id)) order.Remove(id);
+            while (order.Count >= CacheCap) { held.Remove(order[0]); order.RemoveAt(0); }
+            held[id] = a;
+            order.Add(id);
         }
 
         /// A click on a top-time row: picks it, a second click on the picked row lets it go. Rows with
