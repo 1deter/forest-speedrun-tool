@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-284 prefixes from 1318 log calls.
+285 prefixes from 1321 log calls.
 
 ## `ActionRecorder`
 
@@ -1526,6 +1526,15 @@ Written by PathPoolCleanup.cs; info / warning.
 - warning `PathPoolCleanup: clear failed: <ex.Message>`
 - warning `PathPoolCleanup: install failed: <ex>`
 - info `PathPoolCleanup: installed.`
+
+## `PauseBlur`
+
+Meaning: Edit HUD switching the game's pause blur off (T-0818): how many Blur components were found under the main camera, once per Edit HUD open; a failure to switch it.
+Written by PauseBlur.cs; info / warning.
+
+- info `PauseBlur: <n> blur(s) under <root.name> off while Edit HUD shows.`
+- warning `PauseBlur: could not switch the pause blur - <ex.Message>`
+- info `PauseBlur: no camera found - the blur stays.`
 
 ## `PauseEntry`
 

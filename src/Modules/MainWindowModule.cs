@@ -54,6 +54,7 @@ namespace ForestOverlay.Modules
         // The OVERLAY entry in the game's pause list (T-0482): it
         // opens this window over the menu and Esc backs out of it.
         private Game.PauseMenuEntry _pauseEntry;
+        private int _editLookFrame = -100;   // the last frame Edit HUD was drawn (T-0818)
 
         public override void Initialise(ModuleContext ctx)
         {
@@ -78,6 +79,7 @@ namespace ForestOverlay.Modules
                 }
                 _pauseEntry.Tick();
             }
+            Game.PauseBlur.Hold(OptionRows.Fresh(_editLookFrame, Time.frameCount, 2), Ctx.Log);
             TickMenu();
         }
 
@@ -185,6 +187,7 @@ namespace ForestOverlay.Modules
             // Edit HUD shows the game as it looks in play: no backing (T-0805,
             // mock T-0712-edithud: the game is not darkened).
             if (WindowRects.Backing(_pauseEntry != null && _pauseEntry.OverlayOpen, want)) DrawBacking();
+            if (want == WindowMode.Edit) _editLookFrame = Time.frameCount;   // the game's pause blur goes too (T-0818, Tick)
             if (Mode == UiMode.Panels && want == WindowMode.Normal && !_search) { DrawPanelsMode(windowId); return; }
             // The normal window fits the screen on every tab, like the game's
             // own menus (author, 2026-12-11, T-0545 slice 2); the edit-HUD and
