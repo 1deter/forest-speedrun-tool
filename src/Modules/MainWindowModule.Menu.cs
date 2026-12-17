@@ -115,7 +115,7 @@ namespace ForestOverlay.Modules
             EscGoesBack();
             FeatureKeys();   // ENTER / A while the box is on, the practice file only (T-0786)
             Dropdown.TakeKeys();   // an open list's letters, whatever window has the focus (T-0512)
-            if (!_search)   // the open tab's own keys too, whatever window has the focus (T-0696)
+            if (!_search && !FeatureBoxOn)   // the open tab's own keys too, whatever window has the focus (T-0696); not under the first-open box, which is modal (T-0786, T-0911)
             {
                 List<OverlayModule> tabs = Host.Tabs();
                 if (_active < tabs.Count) tabs[_active].MenuKeysOutsideWindow();
