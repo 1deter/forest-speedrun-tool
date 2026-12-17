@@ -414,7 +414,7 @@ namespace ForestOverlay.Modules
             MenuRows.RowLine(x0, y, w);
             float tickR = x0 + w;
             Rect num = new Rect(tickR - MenuRows.TickSide - NumGap - MenuRows.NumW, y, MenuRows.NumW, k.H);
-            Rect label = new Rect(x0, y, num.x - 8f, k.H);
+            Rect label = new Rect(x0, y, num.x - 8f - x0, k.H);
             Rect tick = new Rect(num.xMax, y, tickR - num.xMax, k.H);
             bool hot = !off && (MenuRows.Hot(label) || MenuRows.Hot(tick));
             MenuRows.Text(label, LogsText, k.Label, TextAnchor.MiddleLeft, off ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.White, false);
@@ -481,7 +481,7 @@ namespace ForestOverlay.Modules
             {
                 MenuRows.RowLine(x0, y, w);
                 Rect num = new Rect(x0 + w - CrossW - MenuRows.NumW, y, MenuRows.NumW, k.H);
-                MenuRows.Text(new Rect(x0, y, num.x - 8f, k.H), _capLabels[i], k.Label, TextAnchor.MiddleLeft, off ? MenuRows.Faint : MenuRows.White, false);
+                MenuRows.Text(new Rect(x0, y, num.x - 8f - x0, k.H), _capLabels[i], k.Label, TextAnchor.MiddleLeft, off ? MenuRows.Faint : MenuRows.White, false);
                 GUIContent owner = _capLabels[i];
                 bool open = _openCapRow == i && repaint && !off;
                 if (open) _openCapRow = -1;

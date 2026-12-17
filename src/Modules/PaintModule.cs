@@ -509,7 +509,7 @@ namespace ForestOverlay.Modules
 
             // MARKS: the picked spot's paint (or this session's, with no spot), its dots, CLEAR
             y = MenuRows.Band(x, y, cw, MarksHead, MenuRows.BandGap);
-            LitRow.Mark(Ctx.Lit, SettingRows.PaintMarks, new Rect(rx, y, rw, k.H));   // PAINT FULL's row (T-0784)
+            LitRow.Mark(Ctx.Lit, SettingRows.PaintMarks, new Rect(x, y, cw, k.H));   // the band extent, as every row light; PAINT FULL's row (T-0784)
             MenuRows.RowLine(rx, y, rw);
             float aw = MenuRows.ActionWidth(ClearText, k.Value);
             float room = rw - aw - 24f;
@@ -534,7 +534,7 @@ namespace ForestOverlay.Modules
             float pw = beside ? Mathf.Min(PreviewBandW, area.width - cw - MenuRows.ColGap) : cw;
             float py = beside ? top : y;
             py = MenuRows.Band(px, py, pw, PreviewHead, beside ? 0f : MenuRows.BandGap);
-            DrawPreview(new Rect(px, py, ViewsLayout.FrameWidth(pw), PreviewH));   // the band hangs past the frame, as the Views mock's
+            DrawPreview(new Rect(px, py, ViewsLayout.FrameWidth(pw), PreviewH));   // as wide as its band (mock .pvb margin 0 -10px)
             return Mathf.Max(y, py + PreviewH);
         }
 

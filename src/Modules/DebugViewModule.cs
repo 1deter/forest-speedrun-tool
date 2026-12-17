@@ -766,8 +766,8 @@ namespace ForestOverlay.Modules
             // checker): a scrolled page would otherwise blank it.
             float y = _frame.ViewTop;
             MenuRows.Band(p.PreviewX, y, p.Preview, PreviewHead, 0f);
-            float fw = ViewsLayout.FrameWidth(p.Preview);   // the band hangs past the frame (T-0882)
-            float h = fw * ViewsLayout.PreviewH / ViewsLayout.PreviewW;
+            float fw = ViewsLayout.FrameWidth(p.Preview);   // the frame is as wide as its band (mock .pvb 492 px)
+            float h = ViewsLayout.PictureWidth(p.Preview) * ViewsLayout.PreviewH / ViewsLayout.PreviewW;
             r = new Rect(p.PreviewX, y + MenuRows.BandH + 6f, fw, h);
             if (MenuRows.BandH + 6f + h > end) end = MenuRows.BandH + 6f + h;
             return r.y >= _frame.ViewTop && r.yMax <= _frame.ViewBottom;

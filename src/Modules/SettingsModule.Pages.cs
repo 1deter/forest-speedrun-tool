@@ -32,7 +32,7 @@ namespace ForestOverlay.Modules
     public sealed partial class SettingsModule
     {
         // The sub-tabs at the mock's y 176, the body at its 250 (x 0.74: the menu is 800 high).
-        private const float PageRowH = 30f, SlotW = 24f;
+        private const float PageRowH = 30f, SlotW = 24f, KeyEnd = 25.2f;   // KeyEnd: the mock's 34 px slot, in units
         private static readonly float BodyTop = MenuFrame.BodyPaged;   // the mocks' 250 px (T-0881)
         private const float RowH = MenuRows.DenseH, ColGap = MenuRows.ColGap, ColW = MenuRows.ColW;
         private const int PageSize = 16;
@@ -472,11 +472,11 @@ namespace ForestOverlay.Modules
                 Color label = waiting ? MenuRows.Yellow : clash ? MenuRows.Red : hot ? MenuRows.Hover : MenuRows.White;
                 Color key = waiting ? MenuRows.Yellow : clash ? MenuRows.Red : changed ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White;
                 // Right-aligned and wide enough for a pair ("Right Ctrl + Keypad Enter", T-0777).
-                Rect keyR = new Rect(x + w - SlotW - 260f, y, 252f, RowH);
+                Rect keyR = new Rect(x + w - KeyEnd - 252f, y, 252f, RowH);   // ends where the mock's 34 px .slot starts (712)
                 // The label stops before its key (T-0808): cut with "..." to the room the key leaves.
                 float keyW = waiting ? MenuRows.Width(WaitLabel(DotsText), MenuRows.ValueSize, true)
                            : b.Key == KeyCode.None ? 12f : MenuRows.Width(KeyLabel(b), MenuRows.ValueSize, true);
-                float room = KeyPage.LabelRoom(w, SlotW + 8f, keyW, LabelGap);
+                float room = KeyPage.LabelRoom(w, KeyEnd, keyW, LabelGap);
                 MenuRows.Text(new Rect(x, y, room, RowH), CutLabel(i, room), MenuRows.DenseLabelSize, TextAnchor.MiddleLeft, label, false);
                 if (waiting) MenuRows.Text(keyR, WaitLabel(DotsText), MenuRows.ValueSize, TextAnchor.MiddleRight, key, true);
                 else if (b.Key == KeyCode.None) MenuRows.Fill(new Rect(keyR.xMax - 12f, y + RowH * 0.5f, 12f, MenuRows.Px), MenuRows.Grey);

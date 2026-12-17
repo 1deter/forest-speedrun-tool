@@ -16,10 +16,13 @@ namespace ForestOverlay.Data
     {
         // A column is its band's extent: the 500 px rows (370 units) and the 10 px hang each side
         // (520 px); the bands sit 64 px apart, the pitch the mocks' 584 px (T-0882). The PREVIEW's
-        // frame is the 472 px, its band 20 px wider.
+        // frame is as wide as its band (the mock's .pvb, margin 0 -10px: 492 px); the picture in it is
+        // the 472 px. PreviewMin 265 is the old 250 floor for the picture plus the 14.8 hang.
         public const float ColW = 385.2f, Gap = 47.4f, PreviewW = 349.6f, PreviewBandW = 364.4f, PreviewMin = 265f, PreviewH = 385f;
-        /// The frame's width under a PREVIEW band of `band` units (the band hangs past it, the mock's 492 over 472 px).
-        public static float FrameWidth(float band) { return band - (PreviewBandW - PreviewW); }
+        /// The frame is its band's width (mock 492 px); the picture inside is `PictureWidth` of it.
+        public static float FrameWidth(float band) { return band; }
+        /// The picture's width in a frame of `band` units (the mock's 472 px svg in the 492 px frame).
+        public static float PictureWidth(float band) { return band - (PreviewBandW - PreviewW); }
 
         public struct Plan
         {

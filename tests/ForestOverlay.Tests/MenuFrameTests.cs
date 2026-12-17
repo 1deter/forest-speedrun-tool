@@ -58,7 +58,8 @@ namespace ForestOverlay.Tests
             Assert.InRange((ViewsLayout.ColW + ViewsLayout.Gap) * 1.35f, 583.5f, 584.5f);
             Assert.InRange(ViewsLayout.PreviewBandW * 1.35f, 491.5f, 492.5f);
             Assert.InRange(ViewsLayout.PreviewW * 1.35f, 471.5f, 472.5f);
-            Assert.Equal(ViewsLayout.PreviewW, ViewsLayout.FrameWidth(ViewsLayout.PreviewBandW), 2);
+            Assert.Equal(ViewsLayout.PreviewBandW, ViewsLayout.FrameWidth(ViewsLayout.PreviewBandW), 2);   // the mock's .pvb is its band wide (492)
+            Assert.Equal(ViewsLayout.PreviewW, ViewsLayout.PictureWidth(ViewsLayout.PreviewBandW), 2);   // the 472 px svg inside it
             Assert.InRange(44f + MenuFrame.SliderNumGap, 51.5f, 52.5f);   // the number (44) and the gap to the track
         }
 
