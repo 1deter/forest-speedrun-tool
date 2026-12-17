@@ -1169,10 +1169,10 @@ Written by SavestateModule.cs; info.
 
 ## `Load clean-ups`
 
-Meaning: Dev build only, once at the end of each save load while the switch SaveLoadCleanupsOnce is on (T-0794): the forced GC.Collect and asset sweeps the game ran inside the load, how many were skipped (a repeat with no scene change since), and each caller with its count and time. 'counting only' = LoadCleanups.Skip is false (the A/B's before).
+Meaning: Dev build only, once at the end of each save load while the switch SaveLoadCleanupsOnce is on (T-0794): the forced GC.Collect and asset sweeps the game ran inside the load and how many were held back (every GC.Collect, every sweep after the first), the one sweep and one collection run in their place at the activation's 0.5 s wait (or at the load's end if no wait came), and each caller with its count and time. 'counting only' = LoadCleanups.Skip is false (the A/B's before).
 Written by LoadCleanups.cs; info.
 
-- info `Load clean-ups: GC.Collect ran <gcRan> (<..> ms), skipped <gcSkipped>; sweeps ran <swRan> (<..> ms to start), skipped <swSkipped><..>.`
+- info `Load clean-ups: GC.Collect ran <gcRan> (<..> ms), held <gcSkipped>; sweeps ran <swRan> (<..> ms to start), held <swSkipped><_flushNote><..>.`
 
 ## `Load timing`
 

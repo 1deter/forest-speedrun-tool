@@ -157,8 +157,8 @@ namespace ForestOverlay.Game
     // 30. One Camera.main lookup a frame for the game's per-frame readers
     //    (T-0798): Dev build only, off, until the parity sampler passes -
     //    Game/MainCameraCache.
-    // 31. A save load's repeated forced GCs and asset sweeps skipped
-    //    (T-0794): Dev build only, off, until the tester's A/B and the 60 s
+    // 31. A save load's forced GCs and asset sweeps held back to one of each
+    //    at the activation's 0.5 s wait (T-0794): Dev build only, off, until the tester's A/B and the 60 s
     //    in-play GC check - Game/LoadCleanups.
     // ------------------------------------------------------------------
     public sealed class PerfPatches
@@ -383,10 +383,10 @@ namespace ForestOverlay.Game
             // 31 (T-0794): Dev build only, off, until the tester's A/B: no
             // extra collection in the first 60 s of play, T-0612's crash
             // rate not raised.
-            Add(config, "SaveLoadCleanupsOnce", "Loads: skip a save load's repeated clean-ups",
-                "A save load forces several garbage collections and asset clean-ups in a row. Inside a save load, skip one when " +
-                "no scene loaded or unloaded since the last that ran: it would find only the load's own garbage. Every scene " +
-                "change still gets its clean-up. Not for runs until the tester's check passes.",
+            Add(config, "SaveLoadCleanupsOnce", "Loads: one clean-up at the end of a save load",
+                "A save load forces several garbage collections and asset clean-ups along the way. Hold them back and run one of " +
+                "each near the end of the load (at its half-second wait), after all the load's work, so the memory is as clean " +
+                "when you get control. New games and Quick loads are left alone. Not for runs until the tester's check passes.",
                 delegate { return LoadCleanups.Apply(_harmony, _log); }, delegate { LoadCleanups.Remove(_harmony); }, false);
             _fixes[_fixes.Count - 1].Note = "Dev build, under test (T-0794): up to ~0.5-1 s off a save load; the tester's A/B decides.";
 #endif

@@ -75,6 +75,23 @@ namespace ForestOverlay.Game
             return false;
         }
 
+        /// LevelSerializer.LevelLoadingOperation is set and not done: a save
+        /// load's scene load is under way (never a new game; a done one left
+        /// set does not count). Not cached; cheap.
+        public static bool SaveLoadUnderWay
+        {
+            get
+            {
+                if (!_resolved) Resolve();
+                try
+                {
+                    AsyncOperation op = _operation != null ? _operation() as AsyncOperation : null;
+                    return op != null && !op.isDone;
+                }
+                catch (Exception) { return false; }
+            }
+        }
+
         /// Binds the fields now and returns Status (for the startup log line).
         public static string Resolve()
         {

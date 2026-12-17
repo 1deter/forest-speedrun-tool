@@ -11,7 +11,8 @@ using UnityEngine.SceneManagement;
 namespace ForestOverlay.Game
 {
     // ------------------------------------------------------------------
-    // 31. A save load's repeated clean-ups skipped (T-0794, Dev build, off).
+    // 31. A save load's forced clean-ups held back to one of each (T-0794,
+    //     Dev build, off).
     //
     // WHY (T-0534 stack samples, game-notes *Forced collections and asset
     // sweeps in a load*): a save load forces several GC.Collect
@@ -24,18 +25,19 @@ namespace ForestOverlay.Game
     //
     // WHAT: Apply finds every game method that calls GC.Collect() or
     // Resources.UnloadUnusedAssets() (GameIl, an IL scan) and swaps each
-    // call for Collect(caller) / Unload(caller). Outside a save load
-    // (GameLoading.Now, not the title scene) they are the game's own call.
-    // Inside one, a repeat with no scene loaded or unloaded since the last
-    // one that ran is skipped: a GC.Collect returns at once, a sweep gets
-    // the last sweep's AsyncOperation (a real one, so any use of it is
-    // safe). Whatever a scene change leaves behind still gets its sweep and
-    // collection; only work that finds the garbage of the load's own code
-    // is left to Boehm's own trigger (gotcha 105: the contract's 60 s check
-    // decides whether that lands in play). Quick load is not a save load
-    // (GameLoading stays false): untouched.
+    // call for Collect(caller) / Unload(caller). Outside a save load they
+    // are the game's own call. A save load = GameLoading.Now outside the
+    // title scene after LevelSerializer.LevelLoadingOperation was seen
+    // under way (a new game never sets it; Quick load is no GameLoading load). Inside
+    // one, Data/CleanupDefer holds every forced GC.Collect and every sweep
+    // after the first (a held sweep gets the first sweep's AsyncOperation,
+    // a real one, so any use of it is safe) until the flush point: the
+    // activation iterator reaching its 0.5 s wait (state 9, the load's last
+    // stretch), where one sweep and one collection run - the contract's
+    // "keep the last", still inside the load, after the deserialization's
+    // garbage. A load with no such wait flushes at its end (logged).
     //
-    // MEASURE: with Skip false (bridge) nothing is skipped and the load's
+    // MEASURE: with Skip false (bridge) nothing is held back and the load's
     // line still lists every forced clean-up by caller and its time - the
     // A/B's 'before' on the same build. One line per load: `Load
     // clean-ups:`.
@@ -55,12 +57,15 @@ namespace ForestOverlay.Game
         private static bool[] _isGc = new bool[0];
         private static int[] _ran = new int[0], _skipped = new int[0];
         private static double[] _ms = new double[0];
-        private static bool _on, _inLoad, _gcRan, _gcSceneSince;
-        private static AsyncOperation _lastSweep;
-        private static bool _sweepSceneSince;
+        private static bool _on, _inLoad, _saveLoad;
+        private static AsyncOperation _firstSweep;
+        private static readonly Data.CleanupDefer _defer = new Data.CleanupDefer();
+        private static MethodInfo _moveNext;
+        private static FieldInfo _pc;
+        private static string _flushNote = "";
         private static int _patchFound;
 
-        /// Clean-ups skipped this launch (the bridge reads it).
+        /// Clean-ups held back this launch (the bridge reads it).
         public static int Skipped { get; private set; }
 
         public static string Apply(Harmony harmony, ManualLogSource log)
@@ -70,6 +75,10 @@ namespace ForestOverlay.Game
             _sweep = typeof(Resources).GetMethod("UnloadUnusedAssets", BindingFlags.Static | BindingFlags.Public, null, Type.EmptyTypes, null);
             _tr = typeof(LoadCleanups).GetMethod("Transpiler", BindingFlags.Static | BindingFlags.NonPublic);
             if (_gc == null || _sweep == null || _sweep.ReturnType != typeof(AsyncOperation)) return "GC.Collect() / Resources.UnloadUnusedAssets() not found";
+            Type it = LoadTiming.ActivationIterator();
+            _pc = it != null ? it.GetField("$PC", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic) : null;
+            _moveNext = it != null ? it.GetMethod("MoveNext", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, Type.EmptyTypes, null) : null;
+            if (_pc == null || _pc.FieldType != typeof(int) || _moveNext == null) return "LoadSave.Activation's iterator not found (the flush point)";
             _patched.Clear();
             _gcNo.Clear();
             _swNo.Clear();
@@ -99,8 +108,7 @@ namespace ForestOverlay.Game
             }
             if (_patched.Count == 0) return "no game method calls GC.Collect() or Resources.UnloadUnusedAssets()" +
                                            (refused.Count > 0 ? " (" + string.Join("; ", refused.ToArray()) + ")" : "");
-            SceneManager.sceneLoaded += OnSceneLoaded;
-            SceneManager.sceneUnloaded += OnSceneUnloaded;
+            harmony.Patch(_moveNext, postfix: new HarmonyMethod(typeof(LoadCleanups).GetMethod("FlushPostfix", BindingFlags.Static | BindingFlags.NonPublic)));
             Reset();
             _inLoad = false;
             _on = true;
@@ -114,13 +122,12 @@ namespace ForestOverlay.Game
         public static void Remove(Harmony harmony)
         {
             _on = false;
-            SceneManager.sceneLoaded -= OnSceneLoaded;
-            SceneManager.sceneUnloaded -= OnSceneUnloaded;
+            if (_moveNext != null) harmony.Unpatch(_moveNext, typeof(LoadCleanups).GetMethod("FlushPostfix", BindingFlags.Static | BindingFlags.NonPublic));
             for (int i = 0; i < _patched.Count; i++) harmony.Unpatch(_patched[i], _tr);   // this transpiler only
             _patched.Clear();
             _gcNo.Clear();
             _swNo.Clear();
-            _lastSweep = null;
+            _firstSweep = null;
         }
 
         private static void AddLabel(List<MethodBase> targets, MethodBase m, bool gc)
@@ -143,39 +150,62 @@ namespace ForestOverlay.Game
             return (t != null ? t.Name : "?") + "." + m.Name;
         }
 
-        private static void OnSceneLoaded(Scene s, LoadSceneMode mode) { _gcSceneSince = true; _sweepSceneSince = true; }
-        private static void OnSceneUnloaded(Scene s) { _gcSceneSince = true; _sweepSceneSince = true; }
-
         private static bool InLoad()
         {
             return _on && GameLoading.Now && !PlayerRef.AtTitleScreen;
         }
 
+        private static bool InSaveLoad()
+        {
+            if (!_saveLoad && GameLoading.SaveLoadUnderWay) _saveLoad = true;
+            return _saveLoad && InLoad();
+        }
+
         /// What a patched method calls instead of GC.Collect().
         public static void Collect(int caller)
         {
-            bool load = InLoad();
-            if (load && Skip && _gcRan && !_gcSceneSince) { Count(caller, true, 0); return; }
+            bool saveLoad = InSaveLoad();
+            if (Skip && !_defer.OnCall(false, saveLoad, _firstSweep != null)) { Count(caller, true, 0); return; }
             long t0 = Stopwatch.GetTimestamp();
             GC.Collect();
-            if (!load) return;
-            _gcRan = true;
-            _gcSceneSince = false;
-            Count(caller, false, (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency);
+            if (saveLoad) Count(caller, false, (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency);
         }
 
         /// What a patched method calls instead of Resources.UnloadUnusedAssets().
         public static AsyncOperation Unload(int caller)
         {
-            bool load = InLoad();
-            if (load && Skip && _lastSweep != null && !_sweepSceneSince) { Count(caller, true, 0); return _lastSweep; }
+            bool saveLoad = InSaveLoad();
+            if (Skip && !_defer.OnCall(true, saveLoad, _firstSweep != null)) { Count(caller, true, 0); return _firstSweep; }
             long t0 = Stopwatch.GetTimestamp();
             AsyncOperation op = Resources.UnloadUnusedAssets();
-            if (!load) return op;
-            _lastSweep = op;
-            _sweepSceneSince = false;
+            if (!saveLoad) return op;
+            if (_firstSweep == null) _firstSweep = op;
             Count(caller, false, (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency);
             return op;
+        }
+
+        /// LoadSave.Activation's MoveNext: at its 0.5 s wait, the held-back clean-ups run.
+        private static void FlushPostfix(object __instance, bool __result)
+        {
+            try
+            {
+                if (!_on || !__result || _defer.Flushed || (int)_pc.GetValue(__instance) != LoadWaitSpeed.WaitState) return;
+                if (!InSaveLoad()) return;
+                Flush("at the 0.5 s wait");
+            }
+            catch (Exception) { }
+        }
+
+        private static void Flush(string where)
+        {
+            bool gc, sweep;
+            _defer.Flush(out gc, out sweep);
+            if (!gc && !sweep) { _flushNote = ""; return; }
+            long t0 = Stopwatch.GetTimestamp();
+            if (sweep) Resources.UnloadUnusedAssets();
+            if (gc) GC.Collect();
+            _flushNote = "; ran " + (sweep ? "a sweep" : "") + (sweep && gc ? " and " : "") + (gc ? "a GC.Collect" : "") + " " + where + " (" +
+                         ((Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency).ToString("0") + " ms)";
         }
 
         private static void Count(int caller, bool skipped, double ms)
@@ -189,10 +219,13 @@ namespace ForestOverlay.Game
         public static void Tick()
         {
             if (!_on) return;
+            if (!_saveLoad && GameLoading.SaveLoadUnderWay) _saveLoad = true;
             bool load = InLoad();
             if (load == _inLoad) return;
             _inLoad = load;
             if (load) return;
+            if (!_saveLoad) { Reset(); return; }   // a new game: nothing held, no line
+            if (!_defer.Flushed) Flush("at the load's end (no 0.5 s wait seen)");
             List<string> parts = new List<string>();
             int gcRan = 0, gcSkipped = 0, swRan = 0, swSkipped = 0;
             double gcMs = 0, swMs = 0;
@@ -201,10 +234,10 @@ namespace ForestOverlay.Game
                 if (_ran[i] == 0 && _skipped[i] == 0) continue;
                 if (_isGc[i]) { gcRan += _ran[i]; gcSkipped += _skipped[i]; gcMs += _ms[i]; }
                 else { swRan += _ran[i]; swSkipped += _skipped[i]; swMs += _ms[i]; }
-                parts.Add(_labels[i] + " " + _ran[i] + (_skipped[i] > 0 ? " (+" + _skipped[i] + " skipped)" : "") + " " + _ms[i].ToString("0") + " ms");
+                parts.Add(_labels[i] + " " + _ran[i] + (_skipped[i] > 0 ? " (+" + _skipped[i] + " held)" : "") + " " + _ms[i].ToString("0") + " ms");
             }
-            _log.LogInfo("Load clean-ups: GC.Collect ran " + gcRan + " (" + gcMs.ToString("0") + " ms), skipped " + gcSkipped +
-                         "; sweeps ran " + swRan + " (" + swMs.ToString("0") + " ms to start), skipped " + swSkipped +
+            _log.LogInfo("Load clean-ups: GC.Collect ran " + gcRan + " (" + gcMs.ToString("0") + " ms), held " + gcSkipped +
+                         "; sweeps ran " + swRan + " (" + swMs.ToString("0") + " ms to start), held " + swSkipped + _flushNote +
                          (Skip ? "" : " (counting only)") + (parts.Count > 0 ? " - " + string.Join(", ", parts.ToArray()) : "") + ".");
             Reset();
         }
@@ -212,10 +245,10 @@ namespace ForestOverlay.Game
         private static void Reset()
         {
             for (int i = 0; i < _ran.Length; i++) { _ran[i] = 0; _skipped[i] = 0; _ms[i] = 0; }
-            _gcRan = false;
-            _gcSceneSince = false;
-            _lastSweep = null;
-            _sweepSceneSince = false;
+            _defer.Reset();
+            _saveLoad = false;
+            _firstSweep = null;
+            _flushNote = "";
         }
 
         /// `call GC.Collect()` -> `ldc.i4 n; call Collect(int)`;
