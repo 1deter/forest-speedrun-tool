@@ -34,7 +34,6 @@ namespace ForestOverlay.Tests
         {
             Assert.Equal("Mouse1", BindMigration.Apply("Backspace", BindMigration.OldDefault("zone.undo"), "Mouse1", C));
             Assert.Equal("Backspace", BindMigration.Apply("Delete", BindMigration.OldDefault("zone.remove"), "Backspace", C));
-            Assert.Equal("None", BindMigration.Apply("LeftShift + R", BindMigration.OldDefault("zone.turnLeft"), "None", C));
             Assert.Equal("LeftArrow", BindMigration.Apply("LeftShift + LeftArrow", BindMigration.OldDefault("replay.back5"), "LeftArrow", C));
         }
 
@@ -60,6 +59,10 @@ namespace ForestOverlay.Tests
             Assert.Equal("LeftArrow", BindMigration.OldDefault("replay.back"));
             Assert.Null(BindMigration.OldDefault("zone.place"));
             Assert.Null(BindMigration.OldDefault("replay.pause"));
+            // T-0523: the turn binds are back on R / Shift + R, their old default: nothing moves.
+            Assert.Null(BindMigration.OldDefault("zone.turnLeft"));
+            Assert.Null(BindMigration.OldDefault("zone.turnRight"));
+            Assert.Equal("R", BindMigration.Apply("R", BindMigration.OldDefault("zone.turnRight"), "R", C));
         }
 
         [Fact]

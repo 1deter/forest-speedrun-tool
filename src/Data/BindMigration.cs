@@ -14,16 +14,17 @@ namespace ForestOverlay.Data
     public static class BindMigration
     {
         /// The binds whose default changed, with the default they had before (config text).
-        /// T-0783: the zone editor's right click undo, Backspace remove, wheel-only turn;
-        /// the replay's arrows 5 s and Shift + the arrows 1 s.
+        /// T-0783: the zone editor's right click undo, Backspace remove; the replay's arrows
+        /// 5 s and Shift + the arrows 1 s. (T-0523 put the turn binds back on R / Shift + R,
+        /// their old default, so they are not here: nothing to move.)
         private static readonly string[] Ids =
         {
-            "zone.undo", "zone.turnLeft", "zone.turnRight", "zone.remove",
+            "zone.undo", "zone.remove",
             "replay.back", "replay.forward", "replay.back5", "replay.forward5",
         };
         private static readonly string[] Olds =
         {
-            "Backspace", "LeftShift + R", "R", "Delete",
+            "Backspace", "Delete",
             "LeftArrow", "RightArrow", "LeftShift + LeftArrow", "LeftShift + RightArrow",
         };
 

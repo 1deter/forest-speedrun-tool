@@ -70,13 +70,14 @@ namespace ForestOverlay.Modules
         private bool _helpDirty = true;
 
         // The zone editor's binds (Data/KeyModes.Zone), in the order of these constants.
-        // T-0783 defaults (mock z0): right click undoes, Backspace removes, the wheel turns
-        // (the turn binds unbound); a runner's stored binds keep loading.
+        // T-0783 defaults (mock z0): right click undoes, Backspace removes, the wheel turns;
+        // T-0523: R / Shift + R stay the turn binds, the keyboard fallback beside the wheel
+        // (Backspace is REMOVE's, so undo has no keyboard default). Stored binds keep loading.
         private const int KPlace = 0, KUndo = 1, KTurnLeft = 2, KTurnRight = 3, KNext = 4, KPrev = 5, KGrid = 6, KRemove = 7, KDone = 8;
         private readonly ModeKeys _keys = new ModeKeys(
             new[] { "zone.place", "zone.undo", "zone.turnLeft", "zone.turnRight", "zone.next", "zone.prev", "zone.grid", "zone.remove", "zone.done" },
-            new[] { KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.LeftShift, KeyCode.None, KeyCode.None, KeyCode.None },
-            new[] { KeyCode.Mouse0, KeyCode.Mouse1, KeyCode.None, KeyCode.None, KeyCode.Tab, KeyCode.Tab, KeyCode.G, KeyCode.Backspace, KeyCode.Return },
+            new[] { KeyCode.None, KeyCode.None, KeyCode.LeftShift, KeyCode.None, KeyCode.None, KeyCode.LeftShift, KeyCode.None, KeyCode.None, KeyCode.None },
+            new[] { KeyCode.Mouse0, KeyCode.Mouse1, KeyCode.R, KeyCode.R, KeyCode.Tab, KeyCode.Tab, KeyCode.G, KeyCode.Backspace, KeyCode.Return },
             new[]
             {
                 "Zone editor: place a corner, then the height", "Zone editor: take back a click",
