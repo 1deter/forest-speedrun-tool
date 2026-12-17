@@ -342,6 +342,12 @@ namespace ForestOverlay.Data
         /// The pane's foot line shows the run's answer ("finished 00:10.918 NEW BEST") and the "-> spot" breadcrumb.
         public static readonly bool ShowRunAnswer = false;
 
+        /// How long a status stays on the pane's foot (T-0933: a finished "Deleted." stayed for good).
+        public const float StatusSeconds = 8f;
+
+        /// A status of this age (seconds since it was set) is still shown.
+        public static bool StatusLive(float age) { return age < StatusSeconds; }
+
         /// A status line the pane's foot shows: the "-> name" breadcrumb is the mock's no.
         public static bool ShowsStatus(string status)
         {

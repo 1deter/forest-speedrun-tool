@@ -72,7 +72,14 @@ namespace ForestOverlay.Modules
         // (a locked file would warn every second) until the next edit.
         private int _autosaveFails;
         private const int MaxAutosaveRetries = 5;
-        private string _status = "";
+        // A status is said, not kept: the pane's foot shows it for StatusSeconds (T-0933, a finished "Deleted." stayed).
+        private string _statusText = "";
+        private float _statusAt;
+        private string _status
+        {
+            get { return _statusText; }
+            set { _statusText = value ?? ""; _statusAt = Time.unscaledTime; }
+        }
         private string _filter = "";
 
         // --- current entry (what a practice attempt starts from) ----------
@@ -1260,7 +1267,7 @@ namespace ForestOverlay.Modules
             if (_page == SpotPage.Local && _stripReason && _stripText.text.Length > 0) _msgs[n++] = _stripText;
             if (_page == SpotPage.Local && _stripStatus.text.Length > 0) _msgs[n++] = _stripStatus;
             if (PracticeMock.ShowRunAnswer && _runs != null && _selected != null && ReferenceEquals(_runs.ArmedSegment, _selected) && _runs.RunAnswer.text.Length > 0) _msgs[n++] = _runs.RunAnswer;
-            if (_page == SpotPage.Local && PracticeMock.ShowsStatus(_status))
+            if (_page == SpotPage.Local && PracticeMock.ShowsStatus(_status) && PracticeMock.StatusLive(Time.unscaledTime - _statusAt))
             {
                 if (!ReferenceEquals(_statusShownFor, _status)) { _statusShownFor = _status; _statusShown.text = _status; }
                 _msgs[n++] = _statusShown;

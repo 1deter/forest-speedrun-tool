@@ -419,6 +419,9 @@ namespace ForestOverlay.Tests
             Assert.False(PracticeMock.ShowsStatus("-> UIsweepA (where its save puts you)"));
             Assert.False(PracticeMock.ShowsStatus(""));
             Assert.True(PracticeMock.ShowsStatus("Times cleared."));
+            Assert.True(PracticeMock.StatusLive(0f));
+            Assert.True(PracticeMock.StatusLive(PracticeMock.StatusSeconds - 0.1f));
+            Assert.False(PracticeMock.StatusLive(PracticeMock.StatusSeconds));
             Assert.False(PracticeMock.ShowMore);
         }
 
