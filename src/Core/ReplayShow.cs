@@ -18,6 +18,10 @@ namespace ForestOverlay.Core
         public bool Inputs = true;
         /// The actions are listed under their split in the timer (and leave the bar's clock line).
         public bool Actions;
+        /// How far up from the screen's bottom edge the replay's bar and key row reach, with a
+        /// gap (screen pixels; 0 while the bar is hidden): the input overlay sits above it, at
+        /// the left (forest-ux I-0215, mock rp .inp).
+        public float ClearBottom;
 
         public bool HidesSplits { get { return On && !Splits; } }
         public bool HidesInputs { get { return On && !Inputs; } }

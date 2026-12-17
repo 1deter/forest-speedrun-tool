@@ -489,6 +489,7 @@ namespace ForestOverlay.Modules
             float x, y;
             if (_resizing != 0) { x = _resizeX; y = _resizeY; }
             else if (_dragging) { x = _dragX; y = _dragY; }
+            else if (ReplayPlace(ui, h, out x, out y)) { }
             else if (_xCfg.Value < 0f || _yCfg.Value < 0f) KeyBlock.DefaultOrigin(ui.VW, ui.VH, w, h, out x, out y);
             else { x = ui.PosX(_xCfg.Value); y = ui.PosY(_yCfg.Value); }
             // Kept ScreenMargin in from every edge, so the dashed frame (drawn
@@ -497,6 +498,20 @@ namespace ForestOverlay.Modules
             x = Mathf.Clamp(x, ScreenMargin, Mathf.Max(ScreenMargin, ui.VW - w - ScreenMargin));
             y = Mathf.Clamp(y, ScreenMargin, Mathf.Max(ScreenMargin, ui.VH - h - ScreenMargin));
             return new Rect(x, y, w, h);
+        }
+
+        // In a replay with its bar up (T-0783, forest-ux I-0215; mock rp .inp: left 40, bottom 112 at
+        // 1080 p): the block sits at the bottom left, clear above the bar and its key row, whatever
+        // its saved place - which comes back when the replay ends (nothing is saved here).
+        private bool ReplayPlace(UiScale ui, float h, out float x, out float y)
+        {
+            x = y = 0f;
+            ReplayShow r = Ctx.Replay;
+            if (r == null || !r.On || r.ClearBottom <= 0f || Editing) return false;
+            float f = ui.F > 0f ? ui.F : 1f;
+            x = Mathf.Round(KeyRowLayout.Left * KeyRowLayout.Scale(Screen.height)) / f;
+            y = ui.VH - r.ClearBottom / f - h;
+            return true;
         }
 
         public override void DrawScreen()

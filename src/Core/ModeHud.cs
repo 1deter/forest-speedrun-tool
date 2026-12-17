@@ -10,7 +10,10 @@ namespace ForestOverlay.Core
     // tool title's line, and the key row at the bottom (Core/KeyRow). No
     // background blocks: a key cap is dark-filled with a thin light edge, the
     // words white with a 1 px black outline (scaled from 1080 p). The sizes
-    // are the mock's at 1080 p times the screen's height / 1080. Drawn at
+    // are the mock's at 1080 p times the screen's height / 1080, never under
+    // 11 px (forest-ux I-0217: outlined text over snow and sky at 768 p). A
+    // cap's arrows are drawn shapes, not font glyphs (the mock; the game
+    // font's arrows are unconfirmed). Drawn at
     // identity in screen pixels (DrawScreenAlways, or with GUI.matrix set to
     // identity around the call). Styles rebuilt only when the screen's height
     // changes; nothing allocates per frame.
@@ -26,6 +29,11 @@ namespace ForestOverlay.Core
         public static readonly Color Yellow = new Color(227f / 255f, 195f / 255f, 0f, 1f);
         public static readonly Color Green = new Color(70f / 255f, 200f / 255f, 90f / 255f, 1f);
         public static readonly Color Red = new Color(235f / 255f, 80f / 255f, 60f / 255f, 1f);
+        /// A word that cannot be used now (the replay's ACTIONS with SPLITS off, I-0216).
+        public static readonly Color Blocked = new Color(0x80 / 255f, 0x80 / 255f, 0x80 / 255f, 1f);
+
+        /// The smallest text in a mode (I-0217, the author's option b): 11 px.
+        public const int MinPx = 11;
 
         private static float _forH = -1f;
         private static Font _forFont;
@@ -60,13 +68,15 @@ namespace ForestOverlay.Core
             BarDetail.fontStyle = FontStyle.Normal;
             Small = Make(font, 12, TextAnchor.MiddleLeft, Color.white);
             _dots = null;
+            _arrows = null;
+            _capParts.Clear();
         }
 
         private static GUIStyle Make(Font font, int px, TextAnchor a, Color c)
         {
             GUIStyle st = new GUIStyle();
             st.font = font;
-            st.fontSize = Mathf.Max(8, Mathf.RoundToInt(px * S));
+            st.fontSize = Mathf.Max(MinPx, Mathf.RoundToInt(px * S));
             st.fontStyle = FontStyle.Bold;
             st.alignment = a;
             st.wordWrap = false;
@@ -106,7 +116,11 @@ namespace ForestOverlay.Core
         }
 
         /// A cap's width for its text: the text plus 8 px each side (the mock's padding).
-        public static float CapWidth(GUIContent c) { return Width(Cap, c) + Mathf.Round(16f * S); }
+        public static float CapWidth(GUIContent c)
+        {
+            CapParts p = PartsOf(c);
+            return (p != null ? p.Width : Width(Cap, c)) + Mathf.Round(16f * S);
+        }
 
         /// A key cap: dark fill, a 1 px light edge, the key's name in white.
         public static void DrawCap(Rect r, GUIContent c)
@@ -123,7 +137,164 @@ namespace ForestOverlay.Core
             WinPx.DrawTexture(new Rect(r.x, r.y + 1f, 1f, r.height - 2f), white);
             WinPx.DrawTexture(new Rect(r.xMax - 1f, r.y + 1f, 1f, r.height - 2f), white);
             GUI.color = old;
-            WinPx.Label(r, c, Cap);
+            CapParts p = PartsOf(c);
+            if (p == null) { WinPx.Label(r, c, Cap); return; }
+            // the text runs and the arrows from the left, the whole centred in the cap
+            float x = Mathf.Round(r.x + (r.width - p.Width) * 0.5f);
+            for (int i = 0; i < p.Count; i++)
+            {
+                if (p.Arrow[i] >= 0) DrawArrow(new Rect(x, r.y, p.W[i], r.height), p.Arrow[i]);
+                else WinPx.Label(new Rect(x, r.y, p.W[i] + 2f, r.height), p.Run[i], Cap);
+                x += p.W[i];
+            }
+        }
+
+        // --- a cap's arrows, drawn (ModeKeyText writes them as the arrow characters) -----------
+
+        // A cap's text split into text runs and arrows, made once per distinct cap text and
+        // screen size (caps change only when a bind does).
+        private sealed class CapParts
+        {
+            public int Count;
+            public GUIContent[] Run;
+            public int[] Arrow;     // -1 a text run, else 0 left, 1 right, 2 up, 3 down
+            public float[] W;
+            public float Width;
+        }
+
+        private static readonly System.Collections.Generic.Dictionary<string, CapParts> _capParts = new System.Collections.Generic.Dictionary<string, CapParts>();
+        private static readonly CapParts NoArrows = new CapParts();
+
+        private static int ArrowOf(char ch)
+        {
+            switch (ch)
+            {
+                case '\u2190': return 0;
+                case '\u2192': return 1;
+                case '\u2191': return 2;
+                case '\u2193': return 3;
+            }
+            return -1;
+        }
+
+        // Null when the cap has no arrow (then the plain label).
+        private static CapParts PartsOf(GUIContent c)
+        {
+            if (c == null || string.IsNullOrEmpty(c.text)) return null;
+            string t = c.text;
+            CapParts p;
+            if (!_capParts.TryGetValue(t, out p))
+            {
+                p = Split(t);
+                if (_capParts.Count > 256) _capParts.Clear();   // binds change rarely; never grows unbounded
+                _capParts[t] = p;
+            }
+            return ReferenceEquals(p, NoArrows) ? null : p;
+        }
+
+        private static CapParts Split(string t)
+        {
+            bool any = false;
+            for (int i = 0; i < t.Length; i++) if (ArrowOf(t[i]) >= 0) { any = true; break; }
+            if (!any) return NoArrows;
+            var runs = new System.Collections.Generic.List<string>();
+            var arrows = new System.Collections.Generic.List<int>();
+            int start = 0;
+            for (int i = 0; i < t.Length; i++)
+            {
+                int a = ArrowOf(t[i]);
+                if (a < 0) continue;
+                if (i > start) { runs.Add(t.Substring(start, i - start)); arrows.Add(-1); }
+                runs.Add(null);
+                arrows.Add(a);
+                start = i + 1;
+            }
+            if (start < t.Length) { runs.Add(t.Substring(start)); arrows.Add(-1); }
+            CapParts p = new CapParts();
+            p.Count = runs.Count;
+            p.Run = new GUIContent[p.Count];
+            p.Arrow = arrows.ToArray();
+            p.W = new float[p.Count];
+            float arrowW = ArrowPx;
+            for (int i = 0; i < p.Count; i++)
+            {
+                if (p.Arrow[i] >= 0) { p.W[i] = arrowW; continue; }
+                p.Run[i] = new GUIContent(runs[i]);
+                p.W[i] = Mathf.Ceil(Cap.CalcSize(p.Run[i]).x);
+            }
+            for (int i = 0; i < p.Count; i++) p.Width += p.W[i];
+            return p;
+        }
+
+        // An arrow's box: the cap text's height, about a capital's height.
+        private static float ArrowPx { get { return Mathf.Max(9f, Mathf.Round(Cap.fontSize * 0.95f)); } }
+
+        private static Texture2D[] _arrows;
+        private static int _arrowPx;
+
+        private static void DrawArrow(Rect box, int dir)
+        {
+            int px = Mathf.RoundToInt(ArrowPx);
+            Texture2D t = ArrowTexture(dir, px);
+            float y = Mathf.Round(box.y + (box.height - px) * 0.5f);
+            float x = Mathf.Round(box.x + (box.width - px) * 0.5f);
+            Color old = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, old.a);
+            WinPx.DrawTexture(new Rect(x, y, px, px), t);
+            GUI.color = old;
+        }
+
+        // A white arrow (shaft and head, soft edges) in a px-square texture, one per direction,
+        // made once per size (the size changes with the screen only).
+        private static Texture2D ArrowTexture(int dir, int px)
+        {
+            if (_arrows == null || _arrowPx != px)
+            {
+                if (_arrows != null) for (int i = 0; i < 4; i++) if (_arrows[i] != null) Object.Destroy(_arrows[i]);
+                _arrows = new Texture2D[4];
+                _arrowPx = px;
+            }
+            if (_arrows[dir] != null) return _arrows[dir];
+            Texture2D tex = new Texture2D(px, px, TextureFormat.ARGB32, false);
+            tex.hideFlags = HideFlags.HideAndDontSave;
+            tex.filterMode = FilterMode.Bilinear;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            Color[] pix = new Color[px * px];
+            const int Sub = 4;
+            for (int y = 0; y < px; y++)
+                for (int x = 0; x < px; x++)
+                {
+                    int hit = 0;
+                    for (int sy = 0; sy < Sub; sy++)
+                        for (int sx = 0; sx < Sub; sx++)
+                        {
+                            // u along the arrow (0 tail .. 1 tip), v across (-0.5 .. 0.5); y = 0 is the bottom row
+                            float fx = (x + (sx + 0.5f) / Sub) / px, fy = (y + (sy + 0.5f) / Sub) / px;
+                            float u, v;
+                            switch (dir)
+                            {
+                                case 0: u = 1f - fx; v = fy - 0.5f; break;   // left
+                                case 1: u = fx; v = fy - 0.5f; break;        // right
+                                case 2: u = fy; v = fx - 0.5f; break;        // up
+                                default: u = 1f - fy; v = fx - 0.5f; break;  // down
+                            }
+                            if (InArrow(u, v)) hit++;
+                        }
+                    pix[y * px + x] = new Color(1f, 1f, 1f, hit / (float)(Sub * Sub));
+                }
+            tex.SetPixels(pix);
+            tex.Apply(false, false);
+            _arrows[dir] = tex;
+            return tex;
+        }
+
+        // The arrow's shape in its unit box: a shaft from the tail and a head to the tip.
+        private static bool InArrow(float u, float v)
+        {
+            const float Tail = 0.08f, Tip = 0.94f, Neck = 0.52f, Shaft = 0.075f, Head = 0.36f;
+            if (u < Tail || u > Tip) return false;
+            if (u < Neck) return Mathf.Abs(v) <= Shaft;
+            return Mathf.Abs(v) <= Head * (Tip - u) / (Tip - Neck);
         }
 
         /// A filled bar with a 1 px black edge (marks, underlines).
@@ -144,9 +315,40 @@ namespace ForestOverlay.Core
         /// The mode title at the top centre, on the tool title's line: the word
         /// in white capitals, then a grey detail (may be empty). Widths are the
         /// caller's (measured when the text changes).
+        // The tool title's place on screen (Plugin.DrawTitleLine), a frame stamp so it lapses
+        // when the title is not drawn.
+        private static Rect _tool;
+        private static int _toolFrame = -10;
+
+        /// The tool title (FOREST OVERLAY) was drawn here this frame (screen pixels).
+        public static void ToolTitleAt(Rect screen)
+        {
+            _tool = screen;
+            _toolFrame = Time.frameCount;
+        }
+
+        /// The widest centred mode title that stays clear of the tool title on its line and of
+        /// the screen's edges (Data/ModeTitleFit).
+        public static float TitleRoom
+        {
+            get
+            {
+                bool block = Time.frameCount - _toolFrame <= 2 && _tool.yMin < TitleBandH && _tool.width > 0f;
+                return ModeTitleFit.Room(Screen.width, Mathf.Round(40f * S), block, _tool.xMin, _tool.xMax, Mathf.Round(24f * S));
+            }
+        }
+
+        /// The gap between a mode title's word and its detail.
+        public static float TitleGap { get { return Mathf.Round(16f * S); } }
+
+        private static readonly GUIContent MeasureScratch = new GUIContent("");
+        /// The title detail's width of a string (for CutMemo; only when the text or room changes).
+        public static readonly System.Func<string, float> MeasureTitleDetail = MeasureDetailText;
+        private static float MeasureDetailText(string t) { MeasureScratch.text = t; return Width(TitleDetail, MeasureScratch); }
+
         public static void DrawTitle(GUIContent word, float wordW, GUIContent detail, float detailW)
         {
-            float gap = detailW > 0f ? Mathf.Round(16f * S) : 0f;
+            float gap = detailW > 0f ? TitleGap : 0f;
             float total = wordW + gap + detailW;
             float x = Mathf.Round((Screen.width - total) * 0.5f), h = TitleBandH;
             Outlined(new Rect(x, 0f, wordW + 4f, h), word, Title);

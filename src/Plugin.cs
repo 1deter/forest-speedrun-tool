@@ -525,6 +525,8 @@ namespace ForestOverlay
             // One baseline: each piece sits at the line's bottom.
             Rect word = new Rect(px, py + lineH - _titleWordH, _titleWordW + 2f, _titleWordH);
             Rect ver = new Rect(px + _titleWordW + _titleGapPx, py + lineH - _titleVerH, _titleVerW + 2f, _titleVerH);
+            // where it is, so an in-world mode's title keeps clear of it (Core/ModeHud.TitleRoom, T-0783)
+            ModeHud.ToolTitleAt(new Rect(px - _titleRingPx, py - _titleRingPx, ver.xMax - px + (TitlePractice ? _titleGapPx + _titlePracW : 0f) + 2f * _titleRingPx, lineH + 2f * _titleRingPx));
             GUI.matrix = Matrix4x4.identity;
             try
             {

@@ -559,7 +559,17 @@ namespace ForestOverlay.Data
 
         /// The bar's words with their keys (mock rp): SPLITS / INPUTS / ACTIONS, then the views.
         public static readonly string[] ShowWords = { "SPLITS", "INPUTS", "ACTIONS" };
-        public static readonly string[] ViewWords = { "CHASE", "FIRST PERSON", "TRAJECTORY", "FREE" };
+        public static readonly string[] ViewWords = { "CHASE", "FIRST PERSON", "TOP", "FREE" };   // the mock's words (TOP: the trajectory view)
+
+        /// Why ACTIONS cannot list the watched run's actions now (forest-ux I-0216), or null: the list
+        /// sits under the splits in the timer, so it needs SPLITS on and a run with splits (a
+        /// recording has none). Meanwhile ACTIONS greys and the clock line keeps naming the last action.
+        public static string ActionsBlocked(bool splitsShown, bool recording)
+        {
+            if (recording) return "ACTIONS: a recording has no splits to list its actions under - the last one shows beside the clock.";
+            if (!splitsShown) return "ACTIONS lists the actions under the splits: turn SPLITS on first.";
+            return null;
+        }
 
         /// The Runs tab's replay camera help, from the bound keys (`replay` by the constants
         /// above; `fly`: forward, left, back, right, down, up, fast).

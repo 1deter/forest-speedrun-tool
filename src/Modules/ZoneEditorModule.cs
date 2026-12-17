@@ -89,9 +89,10 @@ namespace ForestOverlay.Modules
 
         // On screen (T-0783): the title (the zone, its spot), the crosshair's label, the key row.
         private readonly GUIContent _title = new GUIContent("");
-        private readonly GUIContent _spot = new GUIContent("");
+        private readonly ModeTitleDetail _spot = new ModeTitleDetail();   // the spot, cut to the title's room (I-0219)
+        private string _spotFull = "";
         private readonly GUIContent _clickLabel = new GUIContent("");
-        private float _titleW, _spotW, _measuredFor = -1f;
+        private float _titleW, _measuredFor = -1f;
         private readonly KeyRow _row = new KeyRow(ZoneEditorLegend.Items + 1);   // ESC DONE first
 
         // The zone switch (T-0778, idea D in T-0783): until _switchUntil after a switch the
@@ -413,7 +414,7 @@ namespace ForestOverlay.Modules
             if (_helpDirty)
             {
                 _title.text = ZoneEditorLegend.Title(_target, cps);
-                _spot.text = _segment.Name ?? "";
+                _spotFull = _segment.Name ?? "";
                 _clickLabel.text = ZoneEditorLegend.ClickAction(_clicks);
                 _row.Detail(1 + ZoneEditorLegend.ItemTurn, ModeKeyText.Turn(_gridYaw));
                 _row.Detail(1 + ZoneEditorLegend.ItemGrid, ModeKeyText.Grid(ZoneBuilder.GridSizes[_grid]));
@@ -424,12 +425,12 @@ namespace ForestOverlay.Modules
             {
                 _measuredFor = Screen.height;
                 _titleW = ModeHud.Width(ModeHud.Title, _title);
-                _spotW = ModeHud.Width(ModeHud.TitleDetail, _spot);
             }
+            _spot.Fit(_spotFull, _titleW);
 
             float now = Time.realtimeSinceStartup;
             if (now < _switchUntil) SwitchRow(cps, now);
-            else ModeHud.DrawTitle(_title, _titleW, _spot, _spotW);
+            else ModeHud.DrawTitle(_title, _titleW, _spot.Shown, _spot.W);
 
             ModeHud.Dot(Color.white, 10f);
             ModeHud.CrossLabel(_clickLabel);
@@ -482,14 +483,18 @@ namespace ForestOverlay.Modules
             int pick = ZoneSwitch.Row(_target);
             int before = ZoneSwitch.Neighbour(pick, count, -1), after = ZoneSwitch.Neighbour(pick, count, 1);
             float gap = Mathf.Round(56f * s), inner = Mathf.Round(16f * s);
-            float pickW = _titleW + (_spotW > 0f ? inner + _spotW : 0f);
+            float pickW = _titleW + (_spot.W > 0f ? inner + _spot.W : 0f);
             float slide = ZoneSwitch.SlideAt(_switchStep, 0f, now - _switchStart) * (gap + _zoneW[_switchStep > 0 ? after : before]);
             float x = Mathf.Round((Screen.width - pickW) * 0.5f + slide);
 
-            ModeHud.Outlined(new Rect(x - gap - _zoneW[before], 0f, _zoneW[before] + 4f, band), _zoneNames[before], ModeHud.Word, ModeHud.Grey);
-            ModeHud.Outlined(new Rect(x + pickW + gap, 0f, _zoneW[after] + 4f, band), _zoneNames[after], ModeHud.Word, ModeHud.Grey);
+            // the neighbours only where they stay on screen and clear of the tool title (I-0219)
+            float room = ModeHud.TitleRoom, edge = Mathf.Round((Screen.width - room) * 0.5f);
+            if (x - gap - _zoneW[before] >= edge)
+                ModeHud.Outlined(new Rect(x - gap - _zoneW[before], 0f, _zoneW[before] + 4f, band), _zoneNames[before], ModeHud.Word, ModeHud.Grey);
+            if (x + pickW + gap + _zoneW[after] <= Screen.width - edge)
+                ModeHud.Outlined(new Rect(x + pickW + gap, 0f, _zoneW[after] + 4f, band), _zoneNames[after], ModeHud.Word, ModeHud.Grey);
             ModeHud.Outlined(new Rect(x, 0f, _titleW + 4f, band), _title, ModeHud.Title);
-            if (_spotW > 0f) ModeHud.Outlined(new Rect(x + _titleW + inner, 0f, _spotW + 4f, band), _spot, ModeHud.TitleDetail);
+            if (_spot.W > 0f) ModeHud.Outlined(new Rect(x + _titleW + inner, 0f, _spot.W + 4f, band), _spot.Shown, ModeHud.TitleDetail);
             float uy = Mathf.Round(band * 0.5f + 14f * s);
             ModeHud.EdgedBar(new Rect(x, uy, _titleW, Mathf.Max(2f, Mathf.Round(2f * s))), ModeHud.Yellow);
 
