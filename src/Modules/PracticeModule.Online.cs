@@ -414,6 +414,13 @@ namespace ForestOverlay.Modules
                 if (copy != null && FooterAction(ref right, cy, null, "practice.goToSpot", WordRestart, live && copy.HasSpawn)) Restart(copy, null, RestartFrom.Strip);
                 return;
             }
+            // typing a name no spot has: ENTER makes the spot here (the mock's "new1"); F6 is hidden then, ENTER is the key.
+            // At the title screen there is no place to make it, so the plain line below stays.
+            if (_finding && Ctx.Player.Found && FindMakesSpot())
+            {
+                if (FooterAction(ref right, cy, EnterCap, null, WordNewSpot, true)) CreateFromFind(_filter);
+                return;
+            }
             Segment s = _selected;
             if (s == null)
             {
@@ -422,6 +429,17 @@ namespace ForestOverlay.Modules
                 return;
             }
             if (FooterAction(ref right, cy, null, "practice.goToSpot", WordRestart, live && s.HasSpawn)) Restart(s, null, RestartFrom.Strip);
+        }
+
+        /// ENTER in the find line would make a spot now (Local, a typed name nothing matches).
+        private bool FindMakesSpot()
+        {
+            if (_page != SpotPage.Local) return false;
+            string name = (_filter ?? "").Trim();
+            if (name.Length == 0) return false;
+            List<string> names = new List<string>(_library.All.Count);
+            for (int i = 0; i < _library.All.Count; i++) names.Add(_library.All[i].Name);
+            return SpotFind.EnterCreates(name, _entryCount, names);
         }
 
         private static readonly GUIContent WordNewSpot = new GUIContent("NEW SPOT HERE");
