@@ -235,20 +235,19 @@ namespace ForestOverlay.Data
             h = c.H * pitch - gap;
         }
 
-        /// The remove mark of a key tile in Edit HUD (T-0841, forest-ux I-0253): a square in the
-        /// tile's top-right corner, about a third of its short side and never under `minSide`,
-        /// inset by `inset`; never larger than the tile.
-        public static void CrossRect(float x, float y, float w, float h, float minSide, float inset,
+        /// The remove mark of a key tile in Edit HUD (T-0841, forest-ux I-0253): a square centred
+        /// on the tile's top-right corner, so only its quarter covers the tile and a short tile's
+        /// label stays clear (T-0847); about a third of the short side, never under `minSide`,
+        /// never larger than the tile.
+        public static void CrossRect(float x, float y, float w, float h, float minSide,
                                      out float cx, out float cy, out float side)
         {
             float shortSide = w < h ? w : h;
             side = shortSide * 0.35f;
             if (side < minSide) side = minSide;
             if (side > shortSide) side = shortSide;
-            float room = shortSide - side;
-            if (inset > room) inset = room < 0f ? 0f : room;
-            cx = x + w - inset - side;
-            cy = y + inset;
+            cx = x + w - side * 0.5f;
+            cy = y - side * 0.5f;
         }
 
         /// The block's pixel size at `pitch` (the last gap is not drawn).

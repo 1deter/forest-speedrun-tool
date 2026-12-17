@@ -573,8 +573,8 @@ namespace ForestOverlay.Modules
                     DrawKey(c, scale, colour);
                 }
                 GUI.color = before;
-                if (picked && !_dragging && _resizing == 0) DrawCrosses(e.mousePosition);
                 if (picked || _dragging || _resizing != 0) EditRows.DashedFrame(_blockRect);
+                if (picked && !_dragging && _resizing == 0) DrawCrosses(e.mousePosition);   // over the frame: the edge tiles' marks reach past it
             }
             finally { GUI.matrix = outer; }
         }
@@ -604,7 +604,7 @@ namespace ForestOverlay.Modules
         }
 
         // --- the remove mark: an x on each key tile while the Inputs page is open (T-0841) ----------
-        private const float CrossMin = 10f, CrossInset = 4f;   // clear of the frame grab, which reaches 3 px into the block
+        private const float CrossMin = 10f;
         private static readonly GUIContent CrossText = new GUIContent("\u00d7");
         private static readonly Color CrossChip = new Color(0f, 0f, 0f, 0.75f);
         private GUIStyle _crossStyle;
@@ -612,7 +612,7 @@ namespace ForestOverlay.Modules
         private Rect CrossOf(Cell c)
         {
             float cx, cy, side;
-            KeyBlock.CrossRect(c.Rect.x, c.Rect.y, c.Rect.width, c.Rect.height, CrossMin, CrossInset, out cx, out cy, out side);
+            KeyBlock.CrossRect(c.Rect.x, c.Rect.y, c.Rect.width, c.Rect.height, CrossMin, out cx, out cy, out side);
             return new Rect(cx, cy, side, side);
         }
 
@@ -666,6 +666,10 @@ namespace ForestOverlay.Modules
                     if (e.button != 0 || overWindow || _dragging || _resizing != 0 || _press) return;
                     if (picked)
                     {
+                        // a key's x removes it at once; ADD KEY / DEFAULT KEYS bring it back (T-0841). It sits
+                        // on the tile's corner, over the frame for an edge tile, so it goes before the grab (T-0847)
+                        string hit = CrossHit(m);
+                        if (hit != null) { RemoveKey(hit); e.Use(); return; }
                         int edges = EditRows.FrameEdges(_blockRect, m, EdgeGrab);
                         if (edges != 0)
                         {
@@ -680,12 +684,6 @@ namespace ForestOverlay.Modules
                         }
                     }
                     if (!_blockRect.Contains(m)) return;
-                    if (picked)
-                    {
-                        // a key's x removes it at once; ADD KEY / DEFAULT KEYS bring it back (T-0841)
-                        string hit = CrossHit(m);
-                        if (hit != null) { RemoveKey(hit); e.Use(); return; }
-                    }
                     _press = true;
                     _pressPos = m;
                     _dragOffset = m - new Vector2(_blockRect.x, _blockRect.y);
