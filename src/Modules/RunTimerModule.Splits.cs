@@ -464,6 +464,15 @@ namespace ForestOverlay.Modules
                             u.Splits.Length + " split(s) reached) - kept for PB chance and playtime.");
         }
 
+        /// CLEAR TIMES removed the spot's unfinished runs (T-0840): read them again (none now),
+        /// so PB chance and the golds stop counting them.
+        public void ReloadUnfinished(string id)
+        {
+            Unfinished = Store.LoadUnfinished(id);
+            _pbChanceDirty = true;
+            _splitsDirty = true;
+        }
+
         /// On loading a segment's attempts: its unfinished runs and the
         /// time of this runner's finished ones, every route (time played is
         /// time played, whatever the zones were then).
