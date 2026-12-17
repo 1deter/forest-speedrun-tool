@@ -53,8 +53,10 @@ namespace ForestOverlay.Data
         /// 2 (T-0623): the fast-forward caps the frame step, so the game
         /// clock and the time of day at control are within half a second
         /// of a vanilla start's (1 reached control 7.5-11 s of game time
-        /// later).
-        public const int NewGameMechanism = 2;
+        /// later). 3 (T-0790): the fast-forward runs at x3, not x10 - x10
+        /// left 113 spawned trees at control at site 4 where vanilla and x3
+        /// have 127, so a mechanism-2 start is a different world.
+        public const int NewGameMechanism = 3;
 
         /// A new-game start at Creative (T-0695): the game type, named as a
         /// difficulty in the log, the report and the hash (the save-name form

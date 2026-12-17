@@ -65,8 +65,9 @@ namespace ForestOverlay.Game
         /// (T-0790, tester 2026-12-17, site 4): at x10 a start had 113 spawned
         /// trees at control against vanilla's 127, CullingGridRenderer 398 / 433,
         /// and the player 0.8 cm off vanilla's place (3.5 cm at site 6) with a
-        /// different prevVelocity; x1 and x3 matched vanilla on all of those
-        /// (x6 part way: 122 trees). The game's frame-budgeted work in the
+        /// different prevVelocity; x1 matched vanilla on all of those (sites
+        /// 4 and 6), x3 on trees, renderers and place (one start, site 4;
+        /// the sampler rerun owes the rest), x6 part way (122 trees). The game's frame-budgeted work in the
         /// opening needs its frames: x3 gives it a third of x1's, x10 a tenth.
         /// Cost: control ~3 s later (9.5 s from the title instead of 6.5).
         public static float FastForward = 3f;

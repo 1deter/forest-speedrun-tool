@@ -2289,8 +2289,9 @@ Holding x1 after the skip until `MainSceneGreebles` and
 `MainSceneWorldStorySpots` were loaded (4.1 s), then x10, still gave 113:
 the scene order is not the cause, the frames are. The player's place at
 control at x10 is 0.8 cm (site 4) and 3.5 cm (site 6) off vanilla's, with
-`prevVelocity` 0.001 against 3.15 at site 6; at x1 and x3 within 1 mm and
-3.14. So Game/NewGameStart runs x3 since T-0790 (control ~9.5 s from the
+`prevVelocity` 0.001 against 3.15 at site 6; at x1 within 1 mm and 3.14
+at both sites. x3 (one start, site 4, no `prevVelocity` read): 127 / 433
+and the place within 2 mm (891.7284 against 891.730). So Game/NewGameStart runs x3 since T-0790 (control ~9.5 s from the
 title instead of ~6.5, EXPO off).
 
 **The in-game loading screen has readers** (IL, 2026-12-09).
