@@ -206,3 +206,30 @@ Faults / notes:
 - Both confirm boxes (CLEAR TIMES and DELETE): a mouse click on the right part of the DELETE word does not confirm and goes THROUGH the box to the EDIT page's Compare to row, which opens its dropdown under the shade (p63s9-04, -05; a second click closed it). Enter and a click on the left part of the word work. Likely cause: the Compare to control is not gated by `Live` (`PracticeModule.Edit.cs` `Live`, `ConfirmBox.Draw` is drawn last), so it takes the MouseDown before `MenuRows.Click(yes)`. Not from PR 63 as far as I can tell (the box text is new, the layout is not); worth a task.
 - Edit HUD panel flips side with the pointer (a click at the left puts the panel at the right on the next frame): sendinput clicks need a shot per step; not a fault.
 - Inputs at the default position runs off the bottom edge at Size 100 (CTRL / SPACE row under the key legend), pre-existing.
+
+## PR 63 step 13 (00cf87d1), Dev build v0.24.473, 2026-12-17
+
+Slot1 / Slot3, cfg, categories.txt, hud/, segments/, runs/ backed up and restored (slots identical, backups removed); uploads off (SendRuns false, upload module off), update checks and auto refresh off for the run (cfg restored); features all ticked for the run. Real input via sendinput (clicks, drag helper), 1920x1080. Shots `tasks/notes/shots/pr61/p63s13-*` (zoom crops `p63s13-zoom-*`; the PNG files are full frames, the crops are my own enlargements).
+
+| Check | Result | Evidence |
+|---|---|---|
+| T-0847 x chip, Size 50, Action names off: chips sit top-right, partly above the tile; "CTRL", W, A, S, D, SHIFT labels all clear; no chip reaches the next key | PASS | p63s13-zoom-size50-actionsoff |
+| T-0847 Size 50, Action names ON: the chip covers the right end of CTRL's "L" and the top-right of A / S / D / W letters (label moves up beside the chip) | FAIL (cosmetic) | p63s13-zoom-size50-actionson |
+| Size 100, names on: clear; CTRL's last letter touches the chip edge (not covered) | PASS (marginal) | p63s13-zoom-size100-actionson |
+| Size 200 (198), names on: chips clear of the labels | PASS | p63s13-16-size200-actions |
+| Click on M3's top-left corner (next to D's chip): nothing removed | PASS | p63s13-09 |
+| Click on CTRL's chip (Size 50): only LeftControl removed (`@Inputs.Keys` W,S,D,A,Space,LeftShift); top-row W chip: only W removed (S,D,A,Space,LeftShift). DEFAULT KEYS put them back | PASS | p63s13-10, -11, hud/Default.txt |
+| Frame edge drag still resizes (Size 100 -> 117) | PASS | p63s13-15 |
+| T-0848 DELETE box (new spot p63, TIMED so Compare to shows under the box): press on DELETE, drag off, release -> box stays, nothing deleted | PASS | p63s13-22 |
+| press outside, release over DELETE -> nothing | PASS | p63s13-23 |
+| BACK on a fresh box closes it, Compare to still BEST | PASS (log `answered BACK, nothing changed`) | p63s13-24 |
+| Click on the right end of DELETE (x over the Compare to row's left end) -> confirms, spot deleted ("Deleted."); log `deleted 's-e6cc885ba9b5'`. No dropdown seen, but the spot (and the row) is gone, so a stray open dropdown is not observable | PASS | p63s13-27, -28 |
+| Menu BACK with the box open: window closes | PASS | p63s13-26 |
+| Footer RESTART with the box open: greyed, does nothing (not "works") | observed | p63s13-25 |
+| Window drag strip with a box open | NOT CHECKED (could not find the strip) | |
+| Settings confirm box | NOT CHECKED: Settings > Keys' RESET ALL KEYS is an inline SURE? (no box) and no other Settings box found in the time | p63s13-29 |
+| CLEAR TIMES box | NOT CHECKED: the new spot had no attempts or golds, so CLEAR TIMES was greyed (same box code as DELETE) | p63s13-21 |
+| e2e `--smoke` | PASS 2/2 | tests/e2e/reports/20261217-131523.smoke.md |
+
+Faults: T-0847 Size 50 with Action names on, chip over the end of CTRL (and letter tops).
+Clean-up: config, hud/, segments/, runs/, categories and slots restored, uploads off throughout, game closed, main-473 Dev pair (7f0d13a4) deployed, pr61-check at bb78f18b.
