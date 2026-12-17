@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-283 prefixes from 1300 log calls.
+284 prefixes from 1302 log calls.
 
 ## `ActionRecorder`
 
@@ -312,6 +312,13 @@ Meaning: A recording's file could not be removed (Runs tab, Recordings, Remove):
 Written by AttemptStore.cs; warning.
 
 - warning `Could not delete <..>: <ex.Message>`
+
+## `Could not delete the attempts of`
+
+Meaning: CLEAR TIMES on the Practice tab could not remove one of a spot's own saved runs; the times are kept.
+Written by AttemptStore.cs; warning.
+
+- warning `Could not delete the attempts of <anchorLabel>: <ex.Message>`
 
 ## `Could not delete the saved runs of`
 
@@ -1673,7 +1680,8 @@ Written by PlayerStateReader.cs; info.
 Meaning: Practice spots: imported, renamed for a duplicate id, a file not importable, or edits autosaved to the spot file (T-0217; the names are the entries written).
 Written by PracticeModule.Times.cs, PracticeModule.cs; info / warning.
 
-- info `Practice: cleared the times of '<s.Id>' (<n> file(s) removed).`
+- info `Practice: cleared the times of '<s.Id>' (<n> attempt file(s) removed).`
+- warning `Practice: could not clear the times of '<s.Id>', the times are kept.`
 - info `Practice: '<s.Id>' keep loaded <..>.`
 - info `Practice: '<s.Name>' had the id '<old>' of another entry - now '<s.Id>'.`
 - info `Practice: <..> '<incoming.Id>' from <..> (<what>).`

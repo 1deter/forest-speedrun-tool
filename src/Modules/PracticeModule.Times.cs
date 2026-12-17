@@ -31,32 +31,48 @@ namespace ForestOverlay.Modules
         private sealed class BestEntry
         {
             public int Files = -1;
+            public string Route;
             public float NextCheck;
             public readonly GUIContent Text = new GUIContent("");
         }
         private readonly Dictionary<string, BestEntry> _best = new Dictionary<string, BestEntry>();
         private readonly List<Attempt> _scratch = new List<Attempt>();
-        private bool _bestLoadedThisFrame;
-        private int _bestFrame = -1;
+        private int _bestCursor;
         private const float RecheckSeconds = 3f;
 
-        /// The best finished time of a timed spot ("" with none): the file count is looked at every
-        /// few seconds, the files read only when it changed, one spot per frame.
+        /// The best finished time of a timed spot ("" with none), as TickTimes last read it: the
+        /// draw does no file work.
         private GUIContent BestFor(Segment s)
         {
-            if (Time.frameCount != _bestFrame) { _bestFrame = Time.frameCount; _bestLoadedThisFrame = false; }
+            BestEntry e;
+            return _best.TryGetValue(s.Id, out e) ? e.Text : NoText;
+        }
+        private static readonly GUIContent NoText = new GUIContent("");
+
+        /// Off the draw (Tick, the tab showing): the picked spot's TIMES, and one listed spot's best
+        /// time a frame - its file count and route looked at every few seconds, the files read only
+        /// when either changed.
+        private void TickTimes()
+        {
+            if (!TabShowing || _runs == null || _page != SpotPage.Local) return;
+            if (_selected != null) RefreshTimes(_selected);
+            IList<Segment> all = _library.All;
+            if (all.Count == 0) return;
+            if (_bestCursor >= all.Count) _bestCursor = 0;
+            Segment s = all[_bestCursor++];
+            if (!s.IsTimed) return;
             BestEntry e;
             if (!_best.TryGetValue(s.Id, out e)) { e = new BestEntry(); _best[s.Id] = e; }
-            if (_runs == null || Time.unscaledTime < e.NextCheck || _bestLoadedThisFrame) return e.Text;
+            if (Time.unscaledTime < e.NextCheck) return;
             e.NextCheck = Time.unscaledTime + RecheckSeconds;
             int n = _attempts.CountFiles(s.Id);
-            if (n == e.Files) return e.Text;
-            _bestLoadedThisFrame = true;
+            string route = s.RouteFingerprint();
+            if (n == e.Files && route == e.Route) return;
             e.Files = n;
+            e.Route = route;
             _runs.OwnAttempts(s, _scratch);
             float best = SpotBest.Best(_scratch);
             e.Text.text = float.IsNaN(best) ? "" : SplitTable.Time(best, 2);
-            return e.Text;
         }
 
         // --- the page row --------------------------------------------------------------
@@ -101,6 +117,7 @@ namespace ForestOverlay.Modules
 
         private Segment _timesFor;
         private int _timesFiles = -1;
+        private string _timesRoute;
         private float _timesCheckAt;
         private DateTime _timesDay;
         private readonly List<Attempt> _timesAttempts = new List<Attempt>();
@@ -119,7 +136,7 @@ namespace ForestOverlay.Modules
         private static readonly Color AheadGreen = new Color(0.36f, 0.80f, 0.40f, 1f);
 
         private static readonly GUIContent ClearWord = new GUIContent("CLEAR TIMES"), YesWord = new GUIContent("YES"), NoWord = new GUIContent("NO");
-        private static readonly GUIContent AskClear = new GUIContent("Delete every time of this spot?");
+        private readonly GUIContent _askClear = new GUIContent("");
         private static readonly GUIContent SplitsHead = new GUIContent("SPLITS");
         private static readonly GUIContent HeadBest = new GUIContent("BEST"), HeadLast = new GUIContent("LAST"), HeadDelta = new GUIContent("DELTA");
         private static readonly GUIContent NoTimes = new GUIContent("No times yet. Restart the spot and run it.");
@@ -129,13 +146,15 @@ namespace ForestOverlay.Modules
         private void RefreshTimes(Segment s)
         {
             bool changed = !ReferenceEquals(s, _timesFor);
-            if (changed) { _timesFor = s; _timesFiles = -1; _timesAsk = false; _splitFirst = 0; _attemptFirst = 0; _timesName.text = s.Name; }
+            if (changed) { _timesFor = s; _timesFiles = -1; _timesAsk = false; _splitFirst = 0; _attemptFirst = 0; _splitCount = 0; _attemptCount = 0; _timesName.text = s.Name; }
             else if (!ReferenceEquals(_timesName.text, s.Name)) _timesName.text = s.Name;
             if (!changed && Time.unscaledTime < _timesCheckAt) return;
             _timesCheckAt = Time.unscaledTime + 1.5f;
             int n = s.IsTimed ? _attempts.CountFiles(s.Id) : 0;
-            if (!changed && n == _timesFiles && DateTime.Now.Date == _timesDay) return;
+            string route = s.IsTimed ? s.RouteFingerprint() : "";
+            if (!changed && n == _timesFiles && route == _timesRoute && DateTime.Now.Date == _timesDay) return;
             _timesFiles = n;
+            _timesRoute = route;
             BuildTimes(s);
         }
 
@@ -218,15 +237,20 @@ namespace ForestOverlay.Modules
         /// The frame: the spot's name with CLEAR TIMES, the splits table, the attempts under their days.
         private void DrawTimes(Rect area, Segment s)
         {
-            RefreshTimes(s);
             RowLook k = MenuRows.DenseRow;
             float x = area.x, w = area.width, y = area.y;
+            if (!ReferenceEquals(s, _timesFor))
+            {
+                // just picked: Tick reads its times next frame
+                MenuRows.Text(new Rect(x, y, w, k.H), s.Name, 17, TextAnchor.MiddleLeft, MenuRows.White, false);
+                return;
+            }
 
             // the name, and CLEAR TIMES (it asks first)
             if (_timesAsk)
             {
                 float yw = MenuRows.ActionWidth(YesWord, k.Value), nw = MenuRows.ActionWidth(NoWord, k.Value);
-                MenuRows.Text(new Rect(x, y, w - yw - nw - 30f, k.H), AskClear, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+                MenuRows.Text(new Rect(x, y, w - yw - nw - 30f, k.H), _askClear, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
                 if (MenuRows.Action(new Rect(x + w - yw - nw - 18f, y, yw, k.H), YesWord, k.Value, true, TextAnchor.MiddleRight)) ClearTimesNow(s);
                 if (MenuRows.Action(new Rect(x + w - nw - MenuRows.Inset, y, nw, k.H), NoWord, k.Value, true, TextAnchor.MiddleRight)) _timesAsk = false;
             }
@@ -234,7 +258,12 @@ namespace ForestOverlay.Modules
             {
                 float cw = MenuRows.ActionWidth(ClearWord, k.Value);
                 MenuRows.Text(new Rect(x, y, w - cw - 14f, k.H), _timesName, MenuRows.FitSize(_timesName, 17, w - cw - 14f), TextAnchor.MiddleLeft, MenuRows.White, false);
-                if (MenuRows.Action(new Rect(x + w - cw - MenuRows.Inset, y, cw, k.H), ClearWord, k.Value, s.IsTimed && _attemptCount > 0, TextAnchor.MiddleRight)) _timesAsk = true;
+                if (MenuRows.Action(new Rect(x + w - cw - MenuRows.Inset, y, cw, k.H), ClearWord, k.Value, s.IsTimed && _timesAttempts.Count > 0, TextAnchor.MiddleRight))
+                {
+                    int n = _timesAttempts.Count;
+                    _askClear.text = "Delete this spot's " + n + (n == 1 ? " attempt?" : " attempts?");
+                    _timesAsk = true;
+                }
             }
             y += k.H + 6f;
 
@@ -304,9 +333,16 @@ namespace ForestOverlay.Modules
         {
             _timesAsk = false;
             int n = _runs != null ? _runs.ClearSavedTimes(s) : 0;
+            if (n < 0)
+            {
+                Ctx.Log.LogWarning("Practice: could not clear the times of '" + s.Id + "', the times are kept.");
+                _status = "Could not delete the attempts. The times are kept.";
+                _timesFiles = -1;   // read again: some files may have gone
+                return;
+            }
             _timesFiles = -1;
             _best.Remove(s.Id);
-            Ctx.Log.LogInfo("Practice: cleared the times of '" + s.Id + "' (" + n + " file(s) removed).");
+            Ctx.Log.LogInfo("Practice: cleared the times of '" + s.Id + "' (" + n + " attempt file(s) removed).");
             _status = "Times cleared.";
         }
     }

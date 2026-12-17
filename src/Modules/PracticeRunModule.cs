@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using BepInEx.Configuration;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
@@ -366,21 +366,32 @@ namespace ForestOverlay.Modules
             into.Clear();
             if (s == null || !s.IsTimed) return;
             string route = s.RouteFingerprint();
+            System.Predicate<string> own = _timer.IsOwnRunner;
             List<Attempt> all = _timer.Store.LoadAll(s.Id);
             for (int i = 0; i < all.Count; i++)
-            {
-                if (all[i].Route.Length > 0 && all[i].Route != route) continue;
-                if (_timer.IsOwnRunner(all[i].RunnerId)) into.Add(all[i]);
-            }
+                if (OwnRuns.Shown(all[i], route, own)) into.Add(all[i]);
         }
 
-        /// CLEAR TIMES (asked first by the Practice tab): the spot's saved runs deleted, and its
-        /// loaded times with them when it is the armed one. Returns the files removed.
+        /// How many saved runs CLEAR TIMES would remove: the ones TIMES shows.
+        public int CountSavedTimes(Segment s)
+        {
+            if (s == null || !s.IsTimed) return 0;
+            List<Attempt> mine = new List<Attempt>();
+            OwnAttempts(s, mine);
+            return mine.Count;
+        }
+
+        /// CLEAR TIMES (asked first by the Practice tab): the spot's own runs on its current route
+        /// (what TIMES shows) deleted; imported runs, other routes, the started count and the
+        /// checkpoint segments stay. The loaded times go with them when it is the armed spot.
+        /// Returns the files removed, -1 when one could not be (then nothing else changes).
         public int ClearSavedTimes(Segment s)
         {
             if (s == null) return 0;
-            int n = _timer.Store.DeleteFolder(s.Id);
-            if (_timer.Segment != null && _timer.Segment.Id == s.Id) { ClearTimes(); _timer.Status = "times cleared"; }
+            string route = s.RouteFingerprint();
+            System.Predicate<string> own = _timer.IsOwnRunner;
+            int n = _timer.Store.DeleteWhere(s.Id, delegate(Attempt a) { return OwnRuns.Shown(a, route, own); });
+            if (n >= 0 && _timer.Segment != null && _timer.Segment.Id == s.Id) { ClearTimes(); _timer.Status = "times cleared"; }
             return n;
         }
 

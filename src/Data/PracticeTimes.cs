@@ -30,6 +30,18 @@ namespace ForestOverlay.Data
         }
     }
 
+    public static class OwnRuns
+    {
+        /// An attempt the Practice tab shows for a spot (TIMES, best time, what CLEAR TIMES removes): the
+        /// runner's own, on the spot's current route (a file with no route line counts as current).
+        public static bool Shown(Attempt a, string route, Predicate<string> isOwn)
+        {
+            if (a == null) return false;
+            if (a.Route.Length > 0 && a.Route != route) return false;
+            return isOwn != null && isOwn(a.RunnerId);
+        }
+    }
+
     public static class AttemptDays
     {
         private static readonly string[] Months =

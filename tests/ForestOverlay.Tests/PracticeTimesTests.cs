@@ -10,10 +10,23 @@ namespace ForestOverlay.Tests
         [Fact]
         public void FindMatchesLettersInOrderInNameOrGroup()
         {
-            Assert.True(SpotFind.Matches("clmb", "Climb to the cave", "Caves") || SpotFind.Matches("cav", "x", "Caves"));
+            Assert.True(SpotFind.Matches("clmb", "Climb to the cave", "Elsewhere"));
+            Assert.False(SpotFind.Matches("clmb", "Cabin lamp", "Elsewhere"));
+            Assert.True(SpotFind.Matches("cav", "x", "Caves"));
             Assert.True(SpotFind.Matches("cav", "Hang glider", "Caves"));
             Assert.False(SpotFind.Matches("zq", "Hang glider", "Caves"));
             Assert.True(SpotFind.Matches("", "a", "b"));
+        }
+
+        [Fact]
+        public void ClearTimesRemovesOnlyTheRunsTimesShows()
+        {
+            System.Predicate<string> own = id => id == "me";
+            Assert.True(OwnRuns.Shown(new Attempt { RunnerId = "me", Route = "r1" }, "r1", own));
+            Assert.True(OwnRuns.Shown(new Attempt { RunnerId = "me", Route = "" }, "r1", own));
+            Assert.False(OwnRuns.Shown(new Attempt { RunnerId = "me", Route = "old" }, "r1", own));
+            Assert.False(OwnRuns.Shown(new Attempt { RunnerId = "them", Route = "r1" }, "r1", own));
+            Assert.False(OwnRuns.Shown(null, "r1", own));
         }
 
         [Fact]

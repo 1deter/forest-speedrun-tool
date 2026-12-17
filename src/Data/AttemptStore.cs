@@ -57,6 +57,33 @@ namespace ForestOverlay.Data
             }
         }
 
+        /// Deletes the anchor's saved attempts for which `goes` is true, and nothing else in its folder
+        /// (imported runs, started.txt, checkpoint-segments.txt stay). Returns how many files went;
+        /// -1 when one could not be removed (logged).
+        public int DeleteWhere(string anchorLabel, Predicate<Attempt> goes)
+        {
+            int n = 0;
+            try
+            {
+                string dir = FolderFor(anchorLabel);
+                if (!Directory.Exists(dir)) return 0;
+                string[] files = Directory.GetFiles(dir, "*.run");
+                for (int i = 0; i < files.Length; i++)
+                {
+                    Attempt a = Load(files[i]);
+                    if (a == null || !goes(a)) continue;
+                    File.Delete(files[i]);
+                    n++;
+                }
+                return n;
+            }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Could not delete the attempts of " + anchorLabel + ": " + ex.Message);
+                return -1;
+            }
+        }
+
         public bool Save(Attempt attempt)
         {
             if (attempt == null || attempt.Samples.Count == 0) return false;

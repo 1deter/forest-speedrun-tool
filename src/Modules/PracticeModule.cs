@@ -383,6 +383,7 @@ namespace ForestOverlay.Modules
 
             if (_autosave.Due(Time.realtimeSinceStartup)) Autosave();
             TickImportView();
+            TickTimes();
         }
 
         /// While the Import view shows: a file dropped in (or changed) in
@@ -1300,7 +1301,7 @@ namespace ForestOverlay.Modules
 
         private static readonly GUIContent NewWord = new GUIContent("NEW"), DuplicateWord = new GUIContent("DUPLICATE"),
                                             DeleteWord = new GUIContent("DELETE"), ImportWord = new GUIContent("IMPORT");
-        private static readonly GUIContent FindHint = new GUIContent("Find or create");
+        private static readonly GUIContent FindHint = new GUIContent("Find");
         private static readonly GUIContent ClearMark = new GUIContent("\u00d7");
         private static readonly GUIContent ZonesText = new GUIContent("Zones");
         private static readonly GUIContent[] ZoneWords = { new GUIContent("ALL"), new GUIContent("NEXT ONLY"), new GUIContent("OFF") };
