@@ -297,10 +297,14 @@ namespace ForestOverlay.Modules
             // the name at the LOCAL pane's size (the mock's 34 px) with BY after it, the rule under (T-0935)
             float nameW = MenuRows.Width(_onName, NameSize, false);
             float room = w - rw - dw - cw - 40f;
-            // a long name: shrunk a little, then cut with '...' clear of the actions (T-0944)
-            int nameSize = MenuRows.FitSize(_onName, NameSize, Mathf.Min(nameW + 6f, room));
-            MenuRows.Text(new Rect(x, y, Mathf.Min(nameW + 6f, room), NameRowH), OnCut(_onHeadCut, 0, _onName, Mathf.Max(0f, room - 6f), nameSize, false), nameSize, TextAnchor.MiddleLeft, MenuRows.White, false);
-            float tx = x + Mathf.Min(nameW + 6f, room) + 10f;
+            // a long name: shrunk a little, then cut with '...' to leave BY and the actions room (T-0944, I-0269);
+            // BY keeps its width unless that would leave the name less than half the room
+            float byW = _onBy.text.Length > 0 ? MenuRows.Width(_onBy, MenuRows.CapSize, true) + 10f : 0f;
+            float nameRoom = Mathf.Max(room * 0.5f, room - byW);
+            float fitW = Mathf.Min(nameW + 6f, nameRoom);
+            int nameSize = MenuRows.FitSize(_onName, NameSize, fitW);
+            MenuRows.Text(new Rect(x, y, fitW, NameRowH), OnCut(_onHeadCut, 0, _onName, fitW, nameSize, false), nameSize, TextAnchor.MiddleLeft, MenuRows.White, false);
+            float tx = x + fitW + 10f;
             if (_onBy.text.Length > 0 && tx < x + room)
                 MenuRows.Text(new Rect(tx, y, x + room - tx, NameRowH), _onBy, MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
             float ruleY = y + RuleDown;
