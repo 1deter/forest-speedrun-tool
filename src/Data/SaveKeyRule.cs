@@ -10,10 +10,10 @@ namespace ForestOverlay.Data
     public static class SaveKeyRule
     {
         /// True when the shown tab's KeyDown makes a spot: in play (there is a place to stand),
-        /// the event is the bound key, no text goes into a box and no confirm box is open.
-        public static bool TabReads(bool inPlay, bool keyDown, bool isBoundKey, bool typing, bool modalOpen)
+        /// the KeyDown is the bound key pressed this frame (not an OS key repeat), no text goes into a box and no confirm box is open.
+        public static bool TabReads(bool inPlay, bool isBoundKey, bool typing, bool modalOpen)
         {
-            return inPlay && keyDown && isBoundKey && !typing && !modalOpen;
+            return inPlay && isBoundKey && !typing && !modalOpen;
         }
     }
 }

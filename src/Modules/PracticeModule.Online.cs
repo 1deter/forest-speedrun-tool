@@ -523,7 +523,11 @@ namespace ForestOverlay.Modules
         {
             if (Ctx.Player.Found)
             {
-                if (FooterAction(ref right, cy, null, "practice.saveSpot", WordNewSpot, true, true)) QuickSaveSpot();
+                // typing blocks the key, so its cap is dimmed then; the click still works
+                _capDim = _finding || MenuRows.KitTyping || MenuRows.TypingNow;
+                bool hit = FooterAction(ref right, cy, null, "practice.saveSpot", WordNewSpot, true, true);
+                _capDim = false;
+                if (hit) QuickSaveSpot();
                 return;
             }
             const int Size = 15;
@@ -534,6 +538,7 @@ namespace ForestOverlay.Modules
             if (cw > 0f) _keysPage.DrawKeyCap(x + cw, cy, "practice.saveSpot", TitleCap);
             MenuRows.Text(new Rect(x + cw + gap, cy - 13f, ww, 26f), WordNewSpot, Size, TextAnchor.MiddleLeft, TitleCap, false);
         }
+        private bool _capDim;   // FooterAction draws a bound key cap dim (the key is blocked right now)
         private static readonly Color TitleCap = new Color(1f, 1f, 1f, 0.35f);
 
         /// One key cap and word, laid out from `right` leftwards; true on a click. `cap` is a literal key,
@@ -554,7 +559,7 @@ namespace ForestOverlay.Modules
             bool hot = can && MenuRows.Hot(r);
             Color tint = !can ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.Yellow;
             if (cap != null) MenuRows.KeyCap(r.x, cy, cap, tint, CapSize);
-            else if (cw > 0f && keyId != null && _keysPage != null) _keysPage.DrawKeyCap(r.x + cw, cy, keyId);
+            else if (cw > 0f && keyId != null && _keysPage != null) { if (_capDim) _keysPage.DrawKeyCap(r.x + cw, cy, keyId, TitleCap); else _keysPage.DrawKeyCap(r.x + cw, cy, keyId); }
             MenuRows.Text(new Rect(r.x + cw + gap, r.y, ww, r.height), word, Size, TextAnchor.MiddleLeft, tint, false);
             right = r.x - 28f;
             if (onPress)

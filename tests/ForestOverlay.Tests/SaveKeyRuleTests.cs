@@ -9,27 +9,26 @@ namespace ForestOverlay.Tests
         [Fact]
         public void InPlayTheBoundKeyMakesASpot()
         {
-            Assert.True(SaveKeyRule.TabReads(true, true, true, false, false));
+            Assert.True(SaveKeyRule.TabReads(true, true, false, false));
         }
 
         [Fact]
         public void NotAtTheTitleScreen()
         {
-            Assert.False(SaveKeyRule.TabReads(false, true, true, false, false));
+            Assert.False(SaveKeyRule.TabReads(false, true, false, false));
         }
 
         [Fact]
-        public void NotOnAnotherKeyOrARelease()
+        public void NotOnAnotherKey()
         {
-            Assert.False(SaveKeyRule.TabReads(true, true, false, false, false));
-            Assert.False(SaveKeyRule.TabReads(true, false, true, false, false));
+            Assert.False(SaveKeyRule.TabReads(true, false, false, false));
         }
 
         [Fact]
         public void NotWhileTypingOrUnderAConfirmBox()
         {
-            Assert.False(SaveKeyRule.TabReads(true, true, true, true, false));
-            Assert.False(SaveKeyRule.TabReads(true, true, true, false, true));
+            Assert.False(SaveKeyRule.TabReads(true, true, true, false));
+            Assert.False(SaveKeyRule.TabReads(true, true, false, true));
         }
 
         [Fact]

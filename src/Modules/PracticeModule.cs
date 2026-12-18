@@ -1179,9 +1179,9 @@ namespace ForestOverlay.Modules
             if (ke != null && ke.type == EventType.KeyDown && Host.Hotkeys != null)
             {
                 HotkeyMap.Binding sb = Host.Hotkeys.Find("practice.saveSpot");
-                bool bound = sb != null && sb.Key != KeyCode.None && ke.keyCode == sb.Key
+                bool bound = sb != null && sb.Key != KeyCode.None && ke.keyCode == sb.Key && Input.GetKeyDown(sb.Key)   // once per press: no OS key repeat
                              && (sb.Held == KeyCode.None || Input.GetKey(sb.Held));
-                if (SaveKeyRule.TabReads(Ctx.Player.Found, true, bound,
+                if (SaveKeyRule.TabReads(Ctx.Player.Found, bound,
                                          _finding || MenuRows.KitTyping || MenuRows.TypingNow, _confirm.Open))
                 {
                     ke.Use();
