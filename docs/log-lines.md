@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-294 prefixes from 1349 log calls.
+296 prefixes from 1354 log calls.
 
 ## `ActionRecorder`
 
@@ -348,6 +348,13 @@ Meaning: DELETE on the Practice tab (T-0840) or the bridge's delspot could not r
 Written by AttemptStore.cs; warning.
 
 - warning `Could not delete the saved runs of <anchorLabel>: <ex.Message>`
+
+## `Could not drop the recording of`
+
+Meaning: A practice attempt's file could not be rewritten without its recording (the kept rule, T-0915); the file and its recording stay as they were.
+Written by AttemptStore.cs; warning.
+
+- warning `Could not drop the recording of <..>: <ex.Message>`
 
 ## `Could not keep the checkpoint practice segment`
 
@@ -1792,6 +1799,13 @@ Written by ModuleHost.cs, PracticePack.cs, Plugin.cs; info / warning / error.
 - warning `Practice pack: <ex>`
 - info `<..>` *(declared)*
 
+## `Practice recordings`
+
+Meaning: After a saved practice finish, the spot's attempts outside the kept rule (the best, the last five, pinned, the run Compare to races) had their recordings dropped from disk; their times, splits and loads stay (T-0915).
+Written by PracticeRunModule.Listener.cs; info.
+
+- info `Practice recordings: dropped <n> of <s.Id> (kept: the best, the last five, pinned, the compared run; their times stay).`
+
 ## `PracticeRunModule`
 
 Meaning: Run timing found no PracticeModule; spot runs are off.
@@ -2998,6 +3012,7 @@ Written by PracticeModule.Edit.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; 
 - warning `Upload: could not queue a run of '<segment.Id>': <ex.Message>`
 - warning `Upload: delete of this runner's runs not made: <..>.`
 - info `Upload: deleting this runner's runs and attempts from the website.`
+- info `Upload: no speedrun.com account linked - runs carry the typed name.`
 - info `Upload: one-time question answered - <..>`
 - warning `Upload: register failed: <..>.`
 - info `Upload: registered on <baseUrl> as '<name>' (<id>).`
@@ -3006,6 +3021,8 @@ Written by PracticeModule.Edit.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; 
 - warning `Upload: runner id not moved yet: <..>; retry in <..> s.`
 - info `Upload: runs <..> and attempts <..> are one switch now: <..>.`
 - info `Upload: sending finished runs and run attempts to the website <..> (the Runs tab).`
+- info `Upload: speedrun.com account linked - runs carry its name, <name>.`
+- warning `Upload: speedrun.com link not read: <..>.`
 - warning `Upload: start state not queued: <ex.Message>`
 - info `Upload: the one-switch notice is on screen.`
 - warning `Upload: the random runner id <to> is taken on the website - made a new one.`

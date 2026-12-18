@@ -153,7 +153,8 @@ namespace ForestOverlay.Modules
             string set;
             if (full)
             {
-                if (!ReferenceEquals(_edNameShown.text, s.Name)) _edNameShown.text = s.Name;
+                // read-only: the value's half of the row, cut with '...' (T-0942)
+                CutInto(_edNameCut, _edNameShown, s.Name, Mathf.Max(0f, (cw - k.Pad * 2f) * 0.55f - k.Edge), k.Label, true);
                 MenuRows.ValueRow(0f, ref ey, cw, k, NameText, _edNameShown, false, true, false);
             }
             else if (MenuRows.TextRow(0f, ref ey, cw, k, NameText, s.Name, 60, false, out set) && set.Length > 0 && set != s.Name)
@@ -310,7 +311,7 @@ namespace ForestOverlay.Modules
             // the clock: first input (an event start) or a start trigger drawn in the world
             GUIContent clock = s.Start.Kind == TriggerKind.Event && string.Equals(s.Start.EventName, WorldEvents.FirstInput, StringComparison.OrdinalIgnoreCase)
                 ? ClockFirstInput : KindOf(s.Start.Kind);
-            int click = SubRow(Ind, ref y, cw - Ind, k, ClockText, null, clock, null, _edOpen == -2, false, off);
+            int click = SubRow(0, Ind, ref y, cw - Ind, k, ClockText, null, clock, null, _edOpen == -2, false, off);
             if (click == 1) _edOpen = _edOpen == -2 ? NoRow : -2;
             if (_edOpen == -2) y = DrawTriggerEditor(y, cw, k, s, ref s.Start, -2, -1);
 
@@ -321,7 +322,7 @@ namespace ForestOverlay.Modules
                 string name = s.SplitName(i);
                 if (!ReferenceEquals(_edNames[i].text, name)) _edNames[i].text = name;
                 Trigger t = s.Checkpoints[i];
-                click = SubRow(Ind, ref y, cw - Ind, k, _edNames[i], KindOf(t.Kind), null, Cross, _edOpen == i, true, off);
+                click = SubRow(i + 2, Ind, ref y, cw - Ind, k, _edNames[i], KindOf(t.Kind), null, Cross, _edOpen == i, true, off);
                 if (click == 2)
                 {
                     Ctx.Log.LogInfo("Practice: checkpoint " + (i + 1) + " removed from '" + s.Name + "'.");
@@ -357,7 +358,7 @@ namespace ForestOverlay.Modules
                 if (!ReferenceEquals(_edEndName.text, s.EndName)) _edEndName.text = s.EndName;
                 endLabel = _edEndName;
             }
-            click = SubRow(Ind, ref y, cw - Ind, k, endLabel, KindOf(s.End.Kind), TagEnd, null, _edOpen == -3, false, off);
+            click = SubRow(1, Ind, ref y, cw - Ind, k, endLabel, KindOf(s.End.Kind), TagEnd, null, _edOpen == -3, false, off);
             if (click == 1) _edOpen = _edOpen == -3 ? NoRow : -3;
             if (_edOpen == -3) y = DrawTriggerEditor(y, cw, k, s, ref s.End, -3, -2);
 
@@ -435,7 +436,9 @@ namespace ForestOverlay.Modules
 
         // One sub row: the name (yellow while open), its kind small after it, a value at the right
         // (`tag`, grey) or a cross that removes it. Returns 1 for a click on the row, 2 on the cross.
-        private static int SubRow(float x, ref float y, float w, RowLook k, GUIContent name, GUIContent kind, GUIContent tag, GUIContent cross, bool open, bool canCross, bool off)
+        // A long name ends in '...' clear of its kind word and the right side (T-0927); `slot` keys its cut
+        // (0 the clock, 1 the end, 2 + i checkpoint i).
+        private int SubRow(int slot, float x, ref float y, float w, RowLook k, GUIContent name, GUIContent kind, GUIContent tag, GUIContent cross, bool open, bool canCross, bool off)
         {
             MenuRows.RowLine(x, y, w);
             float right = x + w - MenuRows.Inset;
@@ -456,6 +459,8 @@ namespace ForestOverlay.Modules
             }
             Rect row = new Rect(x, y, Mathf.Max(0f, right - x), k.H);
             bool hot = !off && MenuRows.Hot(row);
+            float kw = kind != null ? MenuRows.Width(kind, MenuRows.CapSize, true) + 10f : 0f;
+            name = CutSubName(slot, name, Mathf.Max(0f, row.width - 10f - kw - 4f), k.Label);
             float nw = MenuRows.Width(name, k.Label, false);
             MenuRows.Text(new Rect(x + 10f, y, Mathf.Max(0f, row.width - 10f), k.H), name, k.Label, TextAnchor.MiddleLeft,
                           open ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White, false);
@@ -464,6 +469,37 @@ namespace ForestOverlay.Modules
             if (res == 0 && MenuRows.Click(row)) res = 1;
             y += k.H;
             return res;
+        }
+
+        private readonly List<CutMemo> _subCut = new List<CutMemo>();
+        private readonly CutMemo _edNameCut = new CutMemo(), _titleCut = new CutMemo();
+        private readonly List<CutMemo> _rowCut = new List<CutMemo>();
+        private readonly List<GUIContent> _rowShown = new List<GUIContent>();
+        private readonly GUIContent _titleShown = new GUIContent("");
+        private readonly List<GUIContent> _subShown = new List<GUIContent>();
+        private readonly GUIContent _subProbe = new GUIContent("");
+        private Func<string, float> _subMeasure;
+        private int _subSize;
+
+        private bool _subBold;
+        private float SubWidth(string t) { _subProbe.text = t; return MenuRows.Width(_subProbe, _subSize, _subBold); }
+
+        // One cut with '...' to `room` (T-0927, T-0942): `shown` follows `m`, nothing allocated while text and room stay.
+        private GUIContent CutInto(CutMemo m, GUIContent shown, string full, float room, int size, bool bold)
+        {
+            if (_subMeasure == null) _subMeasure = SubWidth;
+            _subSize = size;
+            _subBold = bold;
+            m.Update(full, room, size * 2 + (bold ? 1 : 0), _subMeasure);
+            if (!ReferenceEquals(shown.text, m.Text)) shown.text = m.Text;
+            return shown;
+        }
+
+        // The name cut to `room` with '...', remembered per slot (nothing allocated while it stays the same).
+        private GUIContent CutSubName(int slot, GUIContent full, float room, int size)
+        {
+            while (_subCut.Count <= slot) { _subCut.Add(new CutMemo()); _subShown.Add(new GUIContent("")); }
+            return CutInto(_subCut[slot], _subShown[slot], full.text, room, size, false);
         }
 
         // An open trigger row: its kind, its fields, and for a checkpoint its split name, whether it is

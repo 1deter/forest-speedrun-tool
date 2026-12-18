@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
 using UnityEngine;
@@ -172,6 +173,7 @@ namespace ForestOverlay.Modules
         void IRunTimerListener.RunFinished(Attempt done, bool isPb)
         {
             ClearRunPreview();
+            DropUnkeptRecordings();
             if (_autoRestart.Value && _timer.Segment != null)
             {
                 // The results panel shows the time (T-0036); the toast only
@@ -179,6 +181,39 @@ namespace ForestOverlay.Modules
                 if (_results == null || !_results.Open) Ctx.Notice.Show(Format(done.Duration) + (isPb ? "   NEW BEST" : ""), 1.2f);
                 _autoRestartAt = Time.unscaledTime + AutoRestartDelay;
             }
+        }
+
+        private readonly List<bool> _dropPinned = new List<bool>();
+        private readonly List<int> _dropOrder = new List<int>(), _dropIdx = new List<int>();
+        private readonly HashSet<string> _dropped = new HashSet<string>();   // files already rewritten this session
+
+        /// The kept rule on disk (T-0915): after a saved finish, the spot's own attempts on this route that are
+        /// not the best, one of the last five, pinned or the run the comparison races now lose their recording;
+        /// their times stay. The copies in memory keep theirs until the spot loads again.
+        private void DropUnkeptRecordings()
+        {
+            Segment s = _timer.Segment;
+            if (s == null) return;
+            List<Attempt> mine = _timer.Attempts;
+            HashSet<string> pins = PinsOf(s);
+            _dropPinned.Clear();
+            int compared = -1;
+            for (int i = 0; i < mine.Count; i++)
+            {
+                _dropPinned.Add(pins.Contains(FileNameOf(mine[i])));
+                if (ReferenceEquals(mine[i], _timer.ReferenceAttempt)) compared = i;
+            }
+            RecordingDrop.Drops(mine, _dropPinned, compared, _dropOrder, _dropIdx);
+            int n = 0;
+            for (int k = 0; k < _dropIdx.Count; k++)
+            {
+                Attempt a = mine[_dropIdx[k]];
+                string file = _timer.Store.FileFor(a);
+                if (_dropped.Contains(file)) continue;
+                if (_timer.Store.DropRecording(a)) { _dropped.Add(file); n++; }
+            }
+            if (n > 0)
+                Ctx.Log.LogInfo("Practice recordings: dropped " + n + " of " + s.Id + " (kept: the best, the last five, pinned, the compared run; their times stay).");
         }
 
         // The timer's time format, as it always was here (TasModule uses it).

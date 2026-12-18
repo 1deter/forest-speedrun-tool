@@ -19,6 +19,13 @@ this list only points at them. Remove a line once its task is decided.
 | T-0937 | Edit HUD headings and sliders | the Edit HUD mock's 12 px grey headings and 150 px yellow sliders / the dark bands and hairline sliders the closing review gave Settings and Views (now: bands, hairlines, three slider lengths) |
 | T-0938 | First-start box at 16:10 | it covers the last letters of SINGLE PLAYER / MULTIPLAYER: move it right of the title menu / keep it centred as the mock |
 
+Made for you to look over (the coordinator's call, easy to change): T-0915, practice keeps
+recordings for the best, the last five, pinned **and the run Compare to races now** (AVERAGE's
+nearest attempt is often none of the others, and would lose its ghost and replay); every other
+attempt keeps its times only. One line in `RecordingDrop.Drops`. Only the run compared at that
+finish is kept: switching Compare to AVERAGE later, or its nearest moving to an older attempt, can
+land on one with times only (no ghost or replay). KEPT does not list the compared run; ALL rings it.
+
 Settled since: T-0908 (Finish panel width: the author's install sets
 `[HUD] ReferenceHeight = 1200`; the default draws the mock's 640), T-0940
 (F6 NEW SPOT HERE works with the menu open, author 2026-12-18).

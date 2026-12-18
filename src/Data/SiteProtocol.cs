@@ -324,6 +324,21 @@ namespace ForestOverlay.Data
             return TrimUrl(baseUrl) + "/signin#" + code;
         }
 
+        /// The speedrun.com account name in the site's GET /api/runner/src answer (T-0750): "" when the
+        /// install is not linked, null when the answer is not one. Control characters go and the name is
+        /// held to 40 characters (it is drawn in Settings and stamped on runs).
+        public static string LinkedName(string json)
+        {
+            if (string.IsNullOrEmpty(json) || json.IndexOf("\"linked\"", StringComparison.Ordinal) < 0) return null;
+            bool linked = json.IndexOf("\"linked\":true", StringComparison.Ordinal) >= 0 || json.IndexOf("\"linked\": true", StringComparison.Ordinal) >= 0;
+            if (!linked) return "";
+            string name = Field(json, "name");
+            if (name == null) return null;
+            StringBuilder sb = new StringBuilder(name.Length);
+            for (int i = 0; i < name.Length && sb.Length < 40; i++) if (!char.IsControl(name[i])) sb.Append(name[i]);
+            return sb.ToString().Trim();
+        }
+
         /// The site's page for a run mode attempt (the link a runner shares).
         public static string AttemptUrl(string baseUrl, string attemptId)
         {

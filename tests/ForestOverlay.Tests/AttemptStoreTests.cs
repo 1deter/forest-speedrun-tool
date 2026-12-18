@@ -31,6 +31,23 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void DropRecordingRewritesTheSameFileWithItsTimes()
+        {
+            // T-0915: the file keeps its name and times, one sample left
+            AttemptStore store = new AttemptStore(new Log(), _root);
+            Attempt a = new Attempt { AnchorLabel = "cave7", RecordedUtc = new DateTime(2026, 12, 18, 9, 0, 0, DateTimeKind.Utc), Duration = 70.25f, Completed = true };
+            for (int i = 0; i < 30; i++) a.Samples.Add(new RunSample { T = i * 0.1f });
+            Assert.True(store.Save(a));
+            Assert.True(store.DropRecording(a));
+            Assert.Single(store.ListFiles("cave7"));
+            Attempt back = store.LoadFile(store.FileFor(a));
+            Assert.Single(back.Samples);
+            Assert.Equal(70.25f, back.Duration, 3);
+            Assert.Empty(Directory.GetFiles(Path.Combine(_root, "runs", "cave7"), "*.bak"));
+            Assert.False(store.DropRecording(new Attempt { AnchorLabel = "cave7", Duration = 1f }));   // no such file
+        }
+
+        [Fact]
         public void ClearGoldsRemovesTheCheckpointSegmentsAndUnfinishedRunsOnly()
         {
             string dir = SpotDir("cave7");
