@@ -170,6 +170,26 @@ namespace ForestOverlay.Data
             }
         }
 
+        /// Rewrites one attempt's file without its recording (RecordingDrop.Strip, T-0915): the times stay.
+        /// False (logged) when the file is missing or could not be rewritten.
+        public bool DropRecording(Attempt attempt)
+        {
+            string path = FileFor(attempt);
+            try
+            {
+                if (!File.Exists(path)) return false;
+                string text = RecordingDrop.Strip(File.ReadAllLines(path, Encoding.UTF8));
+                if (text == null) return false;
+                SafeFile.WriteAllText(path, text, Encoding.UTF8);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Could not drop the recording of " + Path.GetFileName(path) + ": " + ex.Message);
+                return false;
+            }
+        }
+
         /// CLEAR TIMES takes the pins with the attempts they name.
         public void ClearPins(string anchorLabel)
         {

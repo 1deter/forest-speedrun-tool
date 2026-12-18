@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-294 prefixes from 1349 log calls.
+296 prefixes from 1351 log calls.
 
 ## `ActionRecorder`
 
@@ -348,6 +348,13 @@ Meaning: DELETE on the Practice tab (T-0840) or the bridge's delspot could not r
 Written by AttemptStore.cs; warning.
 
 - warning `Could not delete the saved runs of <anchorLabel>: <ex.Message>`
+
+## `Could not drop the recording of`
+
+Meaning: A practice attempt's file could not be rewritten without its recording (the kept rule, T-0915); the file and its recording stay as they were.
+Written by AttemptStore.cs; warning.
+
+- warning `Could not drop the recording of <..>: <ex.Message>`
 
 ## `Could not keep the checkpoint practice segment`
 
@@ -1791,6 +1798,13 @@ Written by ModuleHost.cs, PracticePack.cs, Plugin.cs; info / warning / error.
 - error `Practice pack: its <slot> modules threw while registering - <ex>`
 - warning `Practice pack: <ex>`
 - info `<..>` *(declared)*
+
+## `Practice recordings`
+
+Meaning: After a saved practice finish, the spot's attempts outside the kept rule (the best, the last five, pinned) had their recordings dropped from disk; their times, splits and loads stay (T-0915).
+Written by PracticeRunModule.Listener.cs; info.
+
+- info `Practice recordings: dropped <n> of <s.Id> (kept: the best, the last five, pinned; their times stay).`
 
 ## `PracticeRunModule`
 
