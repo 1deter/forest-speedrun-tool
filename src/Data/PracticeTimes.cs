@@ -294,6 +294,63 @@ namespace ForestOverlay.Data
         }
     }
 
+    /// The kept rule on disk (T-0915; decisions.md *The practice tool, decided so far*: recordings kept for the
+    /// best, the last five and pinned attempts). An attempt outside KeptPick's groups keeps its times and loses
+    /// its recording: the file is rewritten with its header and one position sample (the last; a run file needs
+    /// one to parse), so it no longer counts as kept (two samples or more) anywhere. The run the comparison races
+    /// now (any Compare to: AVERAGE's nearest attempt is often none of the groups) keeps its recording too, so its
+    /// ghost and replay stay (coordinator's call 2026-12-18, in docs/ui-review-list.md for the author).
+    public static class RecordingDrop
+    {
+        /// The header lines a dropped recording keeps: the times, loads, runner, flags, plane and run marks.
+        private static readonly string[] HeaderKeys = { "anchor", "recorded", "duration", "route", "splits", "loads", "runner", "flags", "plane", "marks" };
+
+        /// Indices into `attempts` whose recording goes: a recording kept (two samples or more) and in none of
+        /// KeptPick's groups and not `compared` (the comparison's index, -1 none). `pinned[i]` = pinned; `order` is
+        /// scratch. `into` is cleared first.
+        public static void Drops(IList<Attempt> attempts, IList<bool> pinned, int compared, List<int> order, List<int> into)
+        {
+            into.Clear();
+            int n = attempts.Count;
+            if (n == 0) return;
+            AttemptDays.NewestFirst(attempts, order);
+            bool[] kept = new bool[n];
+            bool[] pins = new bool[n];
+            float[] dur = new float[n];
+            int[] group = new int[n];
+            for (int i = 0; i < n; i++)
+            {
+                Attempt a = attempts[i];
+                kept[i] = a.Samples.Count >= 2;
+                pins[i] = kept[i] && i < pinned.Count && pinned[i];
+                dur[i] = a.Completed ? a.Duration : float.NaN;
+            }
+            KeptPick.Pick(order, kept, pins, dur, group);
+            for (int i = 0; i < n; i++) if (kept[i] && group[i] == KeptPick.None && i != compared) into.Add(i);
+        }
+
+        /// A run file's text without its recording: the header lines HeaderKeys names and the last position
+        /// sample, nothing else. Null when the text has no position sample (not an attempt).
+        public static string Strip(string[] lines)
+        {
+            System.Text.StringBuilder b = new System.Text.StringBuilder();
+            string lastSample = null;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string line = lines[i].Trim();
+                if (line.Length == 0 || line[0] == '#') continue;
+                int bar = line.IndexOf('|');
+                string key = bar < 0 ? line : line.Substring(0, bar);
+                if (key == "s") { lastSample = line; continue; }
+                for (int k = 0; k < HeaderKeys.Length; k++)
+                    if (key == HeaderKeys[k]) { b.Append(line).Append('\n'); break; }
+            }
+            if (lastSample == null) return null;
+            b.Append(lastSample).Append('\n');
+            return b.ToString();
+        }
+    }
+
     /// The pinned attempts of a spot: one file name a line (runs/<id>/pinned.txt).
     public static class PinFile
     {
