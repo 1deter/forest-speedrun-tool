@@ -2164,3 +2164,13 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   own mock width (120 px on Views / Paint, 200 px on Settings). The Options
   title and the Runs tab's category rows share the frame constants and moved
   with them.
+
+## Answers 2026-12-18 (thread decision card)
+
+- **F6 NEW SPOT HERE works with the menu open** (author, 2026-12-18, T-0940,
+  decision card after the PC tester found the line inert on PR 73): in play,
+  Practice LOCAL's F6 NEW SPOT HERE is an action, yellow like the other footer
+  actions; F6 and a click make a spot where the runner stands. At the title it
+  stays grey and does nothing. This replaces the T-0712 practice mock's note
+  "F6 does the same in play, with the menu closed" for the Practice tab only;
+  other tabs keep the HotkeyGate rule (no game key while the window is open).
