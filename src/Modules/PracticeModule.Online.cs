@@ -489,7 +489,7 @@ namespace ForestOverlay.Modules
             Segment s = _selected;
             if (s == null)
             {
-                // F6 saves a spot in play, the menu closed: the line is said, not pressed (mock first-open, empty / title)
+                // in play the line is the action (F6 or a click, T-0940); at the title it is said, grey
                 FooterSaySpot(ref right, cy);
                 return;
             }
@@ -516,19 +516,23 @@ namespace ForestOverlay.Modules
 
         private static readonly GUIContent WordNewSpot = new GUIContent("NEW SPOT HERE");
 
-        /// The bottom line with no spot picked: the save key's cap, grey at the title screen where
-        /// there is no place to save, then NEW SPOT HERE.
+        /// The bottom line with no spot picked: the save key's cap and NEW SPOT HERE, yellow and a
+        /// click in play (makes a spot where you stand, T-0940), grey and inert at the title screen
+        /// where there is no place to save.
         private void FooterSaySpot(ref float right, float cy)
         {
+            if (Ctx.Player.Found)
+            {
+                if (FooterAction(ref right, cy, null, "practice.saveSpot", WordNewSpot, true, true)) QuickSaveSpot();
+                return;
+            }
             const int Size = 15;
             float ww = MenuRows.ActionWidth(WordNewSpot, Size);
             float cw = _keysPage != null ? _keysPage.KeyCapWidth("practice.saveSpot") : 0f;
             float gap = cw > 0f ? 10f : 0f;
             float x = right - ww - gap - cw;
-            bool inGame = Ctx.Player.Found;
-            Color tint = inGame ? MenuRows.White : TitleCap;   // the mock fades the key and the words together (opacity .35)
-            if (cw > 0f) _keysPage.DrawKeyCap(x + cw, cy, "practice.saveSpot", tint);
-            MenuRows.Text(new Rect(x + cw + gap, cy - 13f, ww, 26f), WordNewSpot, Size, TextAnchor.MiddleLeft, tint, false);
+            if (cw > 0f) _keysPage.DrawKeyCap(x + cw, cy, "practice.saveSpot", TitleCap);
+            MenuRows.Text(new Rect(x + cw + gap, cy - 13f, ww, 26f), WordNewSpot, Size, TextAnchor.MiddleLeft, TitleCap, false);
         }
         private static readonly Color TitleCap = new Color(1f, 1f, 1f, 0.35f);
 

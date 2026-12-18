@@ -1175,6 +1175,19 @@ namespace ForestOverlay.Modules
                 ke.Use();
                 OnlineEnter();
             }
+            // the save key, read here while the tab is shown: HotkeyGate holds it back with the window open (T-0940)
+            if (ke != null && ke.type == EventType.KeyDown && Host.Hotkeys != null)
+            {
+                HotkeyMap.Binding sb = Host.Hotkeys.Find("practice.saveSpot");
+                bool bound = sb != null && sb.Key != KeyCode.None && ke.keyCode == sb.Key
+                             && (sb.Held == KeyCode.None || Input.GetKey(sb.Held));
+                if (SaveKeyRule.TabReads(Ctx.Player.Found, true, bound,
+                                         _finding || MenuRows.KitTyping || MenuRows.TypingNow, _confirm.Open))
+                {
+                    ke.Use();
+                    QuickSaveSpot();
+                }
+            }
             // ENTER watches the picked attempt, P pins it (the bottom line's keys; T-0897)
             if (ke != null && ke.type == EventType.KeyDown && PickShown && !_confirm.Open && !_finding && !MenuRows.KitTyping && !MenuRows.TypingNow)
             {
