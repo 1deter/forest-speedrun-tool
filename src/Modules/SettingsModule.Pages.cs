@@ -637,6 +637,10 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent NameText = new GUIContent("Name");
         private static readonly GUIContent RunsSiteText = new GUIContent("Runs on the website");
         private static readonly GUIContent OpenText = new GUIContent("OPEN");
+        private static readonly GUIContent SrcRowText = new GUIContent("speedrun.com");
+        private static readonly GUIContent SrcSourceText = new GUIContent("SPEEDRUN.COM");
+        private static readonly GUIContent SignInText = new GUIContent("SIGN IN");
+        private readonly GUIContent _linkedShown = new GUIContent("");
         private static readonly GUIContent SendsHead = new GUIContent("SENDS TO THE WEBSITE");
         private static readonly GUIContent RunsText = new GUIContent("Runs");
         private static readonly GUIContent ProblemsText = new GUIContent("Problem reports");
@@ -701,13 +705,25 @@ namespace ForestOverlay.Modules
             }
 
             y = DrawHeading(0f, y, cw, RunnerHead, top);
-            if (_timer != null) y = DrawNameRow(y, cw);
-            if (_upload != null)
+            // The mock's GENERAL (T-0750): linked to speedrun.com, the name is that account's, not typed, and OPEN
+            // signs the browser in; not linked, the name is typed and SIGN IN opens the website, where the link is made.
+            string linked = _upload != null ? _upload.LinkedName : "";
+            if (_upload != null) _upload.WantLink();
+            if (linked.Length > 0)
             {
-                // no account yet (nothing sent): no OPEN row, as the mock's signed-out page (I-0261)
-                if (_upload.HasAccount)
+                if (_edit == EditName) CancelEdit();
+                if (_linkedShown.text != linked) _linkedShown.text = linked;
+                MenuRows.SourcedRow(0f, ref y, cw, MenuRows.PageRow, NameText, SrcSourceText, _linkedShown);
+                if (MenuRows.ActionRow(0f, ref y, cw, MenuRows.PageRow, RunsSiteText, OpenText, _upload.CanSignIn)) _upload.SignInOnSite();
+                y = Note(y, cw, _upload.SignInStatus);
+            }
+            else
+            {
+                if (_timer != null) y = DrawNameRow(y, cw);
+                // no account yet (nothing sent): no row, as before (I-0261; a reason in its place: I-0269)
+                if (_upload != null && _upload.HasAccount)
                 {
-                    if (MenuRows.ActionRow(0f, ref y, cw, MenuRows.PageRow, RunsSiteText, OpenText, _upload.CanSignIn)) _upload.SignInOnSite();
+                    if (MenuRows.ActionRow(0f, ref y, cw, MenuRows.PageRow, SrcRowText, SignInText, _upload.CanSignIn)) _upload.SignInOnSite();
                     y = Note(y, cw, _upload.SignInStatus);
                 }
             }

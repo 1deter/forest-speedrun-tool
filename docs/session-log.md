@@ -2,6 +2,16 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-18 (merge thread, batch 22)
+
+- **2026-12-18 (project mode: merge thread, batch 21; v0.24.479
+  pre-release, .442-.479 wait for the promote):** merged PR 75 (T-0940
+  F6 NEW SPOT HERE with the menu open; ui-review-list.md) at its tested
+  c7945a78, plus the tester notes (PR 75 checks, v0.24.478 smoke T-0939,
+  T-0612 arm U overnight). Tag and smoke (T-0941) from the PC tester.
+  Parked: docs/tasks.md. Next: the coordinator's next runs;
+  docs/areas/cloud.md for project mode.
+
 ## Moved out 2026-12-18 (merge thread, batch 21)
 
 - **2026-12-18 (project mode: merge thread, batch 20; v0.24.478

@@ -389,6 +389,63 @@ namespace ForestOverlay.Tests
             Assert.Equal(KeptPick.None, group[8]);   // no recording
         }
 
+        private static Attempt Rec(int minute, float duration, int samples)
+        {
+            Attempt a = new Attempt { AnchorLabel = "cave7", RecordedUtc = new DateTime(2026, 12, 18, 10, minute, 0, DateTimeKind.Utc),
+                                      Duration = duration, Completed = true, Splits = new[] { duration / 2f } };
+            for (int i = 0; i < samples; i++) a.Samples.Add(new RunSample { T = i, P = new UnityEngine.Vector3(i, 1f, 2f), Speed = 3f });
+            return a;
+        }
+
+        [Fact]
+        public void RecordingsOutsideBestLastFiveAndPinnedAreDropped()
+        {
+            // T-0915: ten recorded attempts, oldest first; the oldest is the best, the second oldest pinned,
+            // the third has no recording any more
+            var all = new List<Attempt>();
+            for (int i = 0; i < 10; i++) all.Add(Rec(i, i == 0 ? 50f : 60f + i, i == 2 ? 1 : 3));
+            var pinned = new List<bool>();
+            for (int i = 0; i < 10; i++) pinned.Add(i == 1);
+            var into = new List<int>();
+            RecordingDrop.Drops(all, pinned, -1, new List<int>(), into);
+            Assert.Equal(new List<int> { 3, 4 }, into);   // 5..9 are the last five; 0 best, 1 pinned, 2 already dropped
+            RecordingDrop.Drops(all, pinned, 4, new List<int>(), into);
+            Assert.Equal(new List<int> { 3 }, into);      // 4 is the run the comparison races (AVERAGE's nearest)
+        }
+
+        [Fact]
+        public void NothingDropsWhileEveryRecordingIsKept()
+        {
+            var all = new List<Attempt> { Rec(0, 60f, 3), Rec(1, 61f, 3), Rec(2, 59f, 3) };
+            var into = new List<int> { 7 };
+            RecordingDrop.Drops(all, new List<bool>(), -1, new List<int>(), into);
+            Assert.Empty(into);
+        }
+
+        [Fact]
+        public void AStrippedRunKeepsItsTimesAndOneSample()
+        {
+            Attempt a = Rec(4, 64.5f, 40);
+            a.Route = "r1"; a.RunnerId = "id"; a.RunnerName = "me"; a.HasLoads = true; a.Loads = 1; a.LoadTime = 2.5f;
+            a.Events.Add(new RunEvent { T = 1f, Kind = "pickup", Detail = "stick" });
+            a.Marks.Add(new RunMark { TimerMs = 1200, N = 1, Name = "cave-enter-cave06" });
+            string text = RecordingDrop.Strip(AttemptFormat.Write(a).Split('\n'));
+            Attempt back = AttemptFormat.Parse(text.Split('\n'));
+            Assert.NotNull(back);
+            Assert.Single(back.Samples);
+            Assert.Equal(39f, back.Samples[0].T);           // the last sample
+            Assert.Empty(back.Events);
+            Assert.Equal(64.5f, back.Duration, 3);
+            Assert.Equal(a.RecordedUtc, back.RecordedUtc);
+            Assert.Equal(a.Splits, back.Splits);
+            Assert.Equal("r1", back.Route);
+            Assert.Equal("id", back.RunnerId);
+            Assert.Equal(1, back.Loads);
+            Assert.Single(back.Marks);
+            Assert.Equal(AttemptFormat.FileName(a), AttemptFormat.FileName(back));   // the same file
+            Assert.Null(RecordingDrop.Strip(new[] { "anchor|x", "duration|1.0" }));
+        }
+
         [Fact]
         public void PinsRoundTripAsOneNameALine()
         {

@@ -322,6 +322,9 @@ namespace ForestOverlay.Modules
 
         public string RunnerNameNow()
         {
+            // linked to speedrun.com: that account's name, the typed one kept for an unlink (T-0750)
+            string linked = _upload != null ? _upload.LinkedName : "";
+            if (linked.Length > 0) return linked;
             string typed = _pendingName ?? (_runnerName.Value != null ? _runnerName.Value.Trim() : "");
             if (typed.Length > 0) return typed;
             string steam = RunnerIdentity.SteamName();
