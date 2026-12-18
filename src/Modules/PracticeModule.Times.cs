@@ -157,7 +157,10 @@ namespace ForestOverlay.Modules
                     AskClearTimes(s);
             }
             float nameW = Mathf.Max(0f, w - actW - 24f);
-            MenuRows.Text(new Rect(x, y0, nameW, NameRowH), _timesName, MenuRows.FitSize(_timesName, NameSize, nameW), TextAnchor.MiddleLeft, MenuRows.White, false);
+            // shrunk a little first, then cut with '...' clear of the page's actions (T-0942)
+            int nameSize = MenuRows.FitSize(_timesName, NameSize, nameW);
+            CutInto(_titleCut, _titleShown, _timesName.text, nameW, nameSize, false);
+            MenuRows.Text(new Rect(x, y0, nameW, NameRowH), _titleShown, nameSize, TextAnchor.MiddleLeft, MenuRows.White, false);
 
             // the rule, the pages, the rule between the two columns
             float ruleY = y0 + RuleDown;

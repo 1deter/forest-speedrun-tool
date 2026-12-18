@@ -496,7 +496,13 @@ namespace ForestOverlay.Core
         private static object _kitOwner;
         private static int _kitSeen = -10;
 
-        private sealed class Memo { public readonly GUIContent Shown = new GUIContent(""); public float For = float.NaN; public string Text; }
+        private sealed class Memo { public readonly GUIContent Shown = new GUIContent(""); public float For = float.NaN; public string Text; public readonly ForestOverlay.Data.CutMemo Cut = new ForestOverlay.Data.CutMemo(); }
+
+        // The resting value's cut (T-0942): measured bold at the row's label size, as Value draws it.
+        private static readonly GUIContent _cutProbe = new GUIContent("");
+        private static int _cutSize;
+        private static System.Func<string, float> _cutMeasure;
+        private static float CutWidth(string t) { _cutProbe.text = t; return Width(_cutProbe, _cutSize, true); }
         private static readonly System.Collections.Generic.Dictionary<object, Memo> _memos = new System.Collections.Generic.Dictionary<object, Memo>();
 
         private static Memo MemoOf(object owner)
@@ -596,6 +602,14 @@ namespace ForestOverlay.Core
             if (kept != null) { set = kept.Trim(); hit = set != (value ?? ""); }
             Memo m = MemoOf(label);
             string want = typing ? _kitEdit.Text : (value ?? "");
+            if (!typing)
+            {
+                // at rest a long value ends in '...' inside its half of the row, clear of the label (T-0942)
+                if (_cutMeasure == null) _cutMeasure = CutWidth;
+                _cutSize = k.Label;
+                m.Cut.Update(want, Mathf.Max(0f, (w - k.Pad * 2f) * 0.55f - Right(k)), k.Label, _cutMeasure);
+                want = m.Cut.Text;
+            }
             if (!ReferenceEquals(m.Text, want)) { m.Text = want; m.Shown.text = want; }
             if (ValueRow(x, ref y, w, k, label, m.Shown, typing, off, false)) KitBegin(label, value ?? "", false, max);
             return hit;

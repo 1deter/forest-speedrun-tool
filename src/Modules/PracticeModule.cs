@@ -1490,7 +1490,11 @@ namespace ForestOverlay.Modules
                 }
                 bool hot = MenuRows.Hot(row);
                 float nw = row.width - 10f - (timingOn && entry.IsTimed ? tagW + 8f : 0f);
-                MenuRows.Text(new Rect(cx + 10f, rowY, nw, RowHeight), _rowLabels[i], MenuRows.FitSize(_rowLabels[i], k.Label, nw), TextAnchor.MiddleLeft,
+                // shrunk a little first, then cut with '...' clear of the time / TIMED tag (T-0942)
+                int rowSize = MenuRows.FitSize(_rowLabels[i], k.Label, nw);
+                while (_rowCut.Count <= i) { _rowCut.Add(new CutMemo()); _rowShown.Add(new GUIContent("")); }
+                GUIContent rowName = CutInto(_rowCut[i], _rowShown[i], _rowLabels[i].text, nw, rowSize, false);
+                MenuRows.Text(new Rect(cx + 10f, rowY, nw, RowHeight), rowName, rowSize, TextAnchor.MiddleLeft,
                               isSelected ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White, false);
                 if (timingOn && entry.IsTimed)
                 {

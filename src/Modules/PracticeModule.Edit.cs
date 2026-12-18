@@ -153,7 +153,8 @@ namespace ForestOverlay.Modules
             string set;
             if (full)
             {
-                if (!ReferenceEquals(_edNameShown.text, s.Name)) _edNameShown.text = s.Name;
+                // read-only: the value's half of the row, cut with '...' (T-0942)
+                CutInto(_edNameCut, _edNameShown, s.Name, Mathf.Max(0f, (cw - k.Pad * 2f) * 0.55f - k.Edge), k.Label, true);
                 MenuRows.ValueRow(0f, ref ey, cw, k, NameText, _edNameShown, false, true, false);
             }
             else if (MenuRows.TextRow(0f, ref ey, cw, k, NameText, s.Name, 60, false, out set) && set.Length > 0 && set != s.Name)
@@ -471,24 +472,34 @@ namespace ForestOverlay.Modules
         }
 
         private readonly List<CutMemo> _subCut = new List<CutMemo>();
+        private readonly CutMemo _edNameCut = new CutMemo(), _titleCut = new CutMemo();
+        private readonly List<CutMemo> _rowCut = new List<CutMemo>();
+        private readonly List<GUIContent> _rowShown = new List<GUIContent>();
+        private readonly GUIContent _titleShown = new GUIContent("");
         private readonly List<GUIContent> _subShown = new List<GUIContent>();
         private readonly GUIContent _subProbe = new GUIContent("");
         private Func<string, float> _subMeasure;
         private int _subSize;
 
-        private float SubWidth(string t) { _subProbe.text = t; return MenuRows.Width(_subProbe, _subSize, false); }
+        private bool _subBold;
+        private float SubWidth(string t) { _subProbe.text = t; return MenuRows.Width(_subProbe, _subSize, _subBold); }
+
+        // One cut with '...' to `room` (T-0927, T-0942): `shown` follows `m`, nothing allocated while text and room stay.
+        private GUIContent CutInto(CutMemo m, GUIContent shown, string full, float room, int size, bool bold)
+        {
+            if (_subMeasure == null) _subMeasure = SubWidth;
+            _subSize = size;
+            _subBold = bold;
+            m.Update(full, room, size * 2 + (bold ? 1 : 0), _subMeasure);
+            if (!ReferenceEquals(shown.text, m.Text)) shown.text = m.Text;
+            return shown;
+        }
 
         // The name cut to `room` with '...', remembered per slot (nothing allocated while it stays the same).
         private GUIContent CutSubName(int slot, GUIContent full, float room, int size)
         {
             while (_subCut.Count <= slot) { _subCut.Add(new CutMemo()); _subShown.Add(new GUIContent("")); }
-            if (_subMeasure == null) _subMeasure = SubWidth;
-            _subSize = size;
-            CutMemo m = _subCut[slot];
-            m.Update(full.text, room, size, _subMeasure);
-            GUIContent shown = _subShown[slot];
-            if (!ReferenceEquals(shown.text, m.Text)) shown.text = m.Text;
-            return shown;
+            return CutInto(_subCut[slot], _subShown[slot], full.text, room, size, false);
         }
 
         // An open trigger row: its kind, its fields, and for a checkpoint its split name, whether it is
