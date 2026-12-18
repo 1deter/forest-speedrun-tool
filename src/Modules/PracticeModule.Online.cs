@@ -475,7 +475,7 @@ namespace ForestOverlay.Modules
             }
             // typing a name no spot has: ENTER makes the spot here (the mock's "new1"); F6 is hidden then, ENTER is the key.
             // At the title screen there is no place to make it, so the plain line below stays.
-            if (Ctx.Player.Found && FindMakesSpot() && SpotFind.FooterMakesSpot(_finding, _findLatched, _findMakes))
+            if (InPlay && FindMakesSpot() && SpotFind.FooterMakesSpot(_finding, _findLatched, _findMakes))
             {
                 // acts on the press itself: the find line's buttons come back on the release and shift
                 // every later control id, so a GUI.Button here would lose its MouseUp (T-0884)
@@ -489,7 +489,7 @@ namespace ForestOverlay.Modules
             Segment s = _selected;
             if (s == null)
             {
-                // F6 saves a spot in play, the menu closed: the line is said, not pressed (mock first-open, empty / title)
+                // in play the line is the action (F6 or a click, T-0940); at the title it is said, grey
                 FooterSaySpot(ref right, cy);
                 return;
             }
@@ -516,20 +516,29 @@ namespace ForestOverlay.Modules
 
         private static readonly GUIContent WordNewSpot = new GUIContent("NEW SPOT HERE");
 
-        /// The bottom line with no spot picked: the save key's cap, grey at the title screen where
-        /// there is no place to save, then NEW SPOT HERE.
+        /// The bottom line with no spot picked: the save key's cap and NEW SPOT HERE, yellow and a
+        /// click in play (makes a spot where you stand, T-0940), grey and inert at the title screen
+        /// where there is no place to save.
         private void FooterSaySpot(ref float right, float cy)
         {
+            if (InPlay)
+            {
+                // typing blocks the key, so its cap is dimmed then; the click still works
+                _capDim = SaveKeyTyping;
+                bool hit = FooterAction(ref right, cy, null, "practice.saveSpot", WordNewSpot, true, true);
+                _capDim = false;
+                if (hit) QuickSaveSpot();
+                return;
+            }
             const int Size = 15;
             float ww = MenuRows.ActionWidth(WordNewSpot, Size);
             float cw = _keysPage != null ? _keysPage.KeyCapWidth("practice.saveSpot") : 0f;
             float gap = cw > 0f ? 10f : 0f;
             float x = right - ww - gap - cw;
-            bool inGame = Ctx.Player.Found;
-            Color tint = inGame ? MenuRows.White : TitleCap;   // the mock fades the key and the words together (opacity .35)
-            if (cw > 0f) _keysPage.DrawKeyCap(x + cw, cy, "practice.saveSpot", tint);
-            MenuRows.Text(new Rect(x + cw + gap, cy - 13f, ww, 26f), WordNewSpot, Size, TextAnchor.MiddleLeft, tint, false);
+            if (cw > 0f) _keysPage.DrawKeyCap(x + cw, cy, "practice.saveSpot", TitleCap);
+            MenuRows.Text(new Rect(x + cw + gap, cy - 13f, ww, 26f), WordNewSpot, Size, TextAnchor.MiddleLeft, TitleCap, false);
         }
+        private bool _capDim;   // FooterAction draws a bound key cap dim (the key is blocked right now)
         private static readonly Color TitleCap = new Color(1f, 1f, 1f, 0.35f);
 
         /// One key cap and word, laid out from `right` leftwards; true on a click. `cap` is a literal key,
@@ -550,7 +559,7 @@ namespace ForestOverlay.Modules
             bool hot = can && MenuRows.Hot(r);
             Color tint = !can ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.Yellow;
             if (cap != null) MenuRows.KeyCap(r.x, cy, cap, tint, CapSize);
-            else if (cw > 0f && keyId != null && _keysPage != null) _keysPage.DrawKeyCap(r.x + cw, cy, keyId);
+            else if (cw > 0f && keyId != null && _keysPage != null) { if (_capDim) _keysPage.DrawKeyCap(r.x + cw, cy, keyId, TitleCap); else _keysPage.DrawKeyCap(r.x + cw, cy, keyId); }
             MenuRows.Text(new Rect(r.x + cw + gap, r.y, ww, r.height), word, Size, TextAnchor.MiddleLeft, tint, false);
             right = r.x - 28f;
             if (onPress)

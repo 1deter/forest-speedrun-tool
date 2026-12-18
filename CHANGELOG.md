@@ -9,6 +9,10 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.479 - 2026-12-18
+
+- Fixed: Practice: with the menu open in play, F6 or a click on NEW SPOT HERE makes a spot where you stand and picks it (grey at the title screen and while typing).
+
 ## v0.24.478 - 2026-12-18
 
 - Changed: Every tab's title, tab row, BACK line and page bodies sit at their design heights; Settings and Views rows sit inside their bands, and scrolled pages no longer stack empty bands.

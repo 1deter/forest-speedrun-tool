@@ -6,6 +6,9 @@ overlay** (the fullscreen menu and the HUD) is reviewed and polished one
 at a time, to a high standard, before the next one starts. The search
 menu and the panels mode wait until after 1.0 (T-0713). Tracker: T-0712.
 
+The author's open design calls and everything cut to match the mocks,
+for the review after 1.0: [`ui-review-list.md`](ui-review-list.md).
+
 This file is the list of frames, what state each is in, and the order.
 It is the one home for the order and each frame's status; the rules a
 frame is judged by are `docs/ux.md`, the style is the fullscreen menu
