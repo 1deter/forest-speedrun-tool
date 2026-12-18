@@ -1,0 +1,2 @@
+{"block": 1, "arm": "U", "network": {"CheckAtStartup": "true", "DevUpdateBaseUrl": "http://127.0.0.1:8765"}, "launches": 50, "loads": 50, "ingame": 50, "crashes": 0, "hangs": 0, "requests_latest": 50, "requests_other": 0, "minutes": 31.6, "steam_running_flag": "0x0", "t": "2026-12-18 00:37:56"}
+{"block": 2, "arm": "DD", "network": {"CheckAtStartup": "false", "DevUpdateBaseUrl": ""}, "launches": 50, "loads": 50, "ingame": 50, "crashes": 0, "hangs": 0, "requests_latest": 0, "requests_other": 0, "minutes": 31.6, "steam_running_flag": "0x0", "t": "2026-12-18 01:09:34"}
