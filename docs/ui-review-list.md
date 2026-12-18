@@ -22,7 +22,9 @@ this list only points at them. Remove a line once its task is decided.
 Made for you to look over (the coordinator's call, easy to change): T-0915, practice keeps
 recordings for the best, the last five, pinned **and the run Compare to races now** (AVERAGE's
 nearest attempt is often none of the others, and would lose its ghost and replay); every other
-attempt keeps its times only. One line in `RecordingDrop.Drops`.
+attempt keeps its times only. One line in `RecordingDrop.Drops`. Only the run compared at that
+finish is kept: switching Compare to AVERAGE later, or its nearest moving to an older attempt, can
+land on one with times only (no ghost or replay). KEPT does not list the compared run; ALL rings it.
 
 Settled since: T-0908 (Finish panel width: the author's install sets
 `[HUD] ReferenceHeight = 1200`; the default draws the mock's 640), T-0940

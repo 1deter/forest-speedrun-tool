@@ -189,8 +189,7 @@ namespace ForestOverlay.Modules
 
         /// The kept rule on disk (T-0915): after a saved finish, the spot's own attempts on this route that are
         /// not the best, one of the last five, pinned or the run the comparison races now lose their recording;
-        /// their times stay. The copies in
-        /// memory keep theirs until the spot loads again (the comparison's path may be one of them).
+        /// their times stay. The copies in memory keep theirs until the spot loads again.
         private void DropUnkeptRecordings()
         {
             Segment s = _timer.Segment;
@@ -214,7 +213,7 @@ namespace ForestOverlay.Modules
                 if (_timer.Store.DropRecording(a)) { _dropped.Add(file); n++; }
             }
             if (n > 0)
-                Ctx.Log.LogInfo("Practice recordings: dropped " + n + " of " + s.Id + " (kept: the best, the last five, pinned; their times stay).");
+                Ctx.Log.LogInfo("Practice recordings: dropped " + n + " of " + s.Id + " (kept: the best, the last five, pinned, the compared run; their times stay).");
         }
 
         // The timer's time format, as it always was here (TasModule uses it).

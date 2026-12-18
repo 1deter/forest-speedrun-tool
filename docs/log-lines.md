@@ -1801,10 +1801,10 @@ Written by ModuleHost.cs, PracticePack.cs, Plugin.cs; info / warning / error.
 
 ## `Practice recordings`
 
-Meaning: After a saved practice finish, the spot's attempts outside the kept rule (the best, the last five, pinned) had their recordings dropped from disk; their times, splits and loads stay (T-0915).
+Meaning: After a saved practice finish, the spot's attempts outside the kept rule (the best, the last five, pinned, the run Compare to races) had their recordings dropped from disk; their times, splits and loads stay (T-0915).
 Written by PracticeRunModule.Listener.cs; info.
 
-- info `Practice recordings: dropped <n> of <s.Id> (kept: the best, the last five, pinned; their times stay).`
+- info `Practice recordings: dropped <n> of <s.Id> (kept: the best, the last five, pinned, the compared run; their times stay).`
 
 ## `PracticeRunModule`
 
