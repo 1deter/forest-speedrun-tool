@@ -9,6 +9,12 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.480 - 2026-12-18
+
+- New: Settings > General: with your speedrun.com account linked on the site, the runner name comes from it (SPEEDRUN.COM before the name, OPEN); not linked, your typed name stays and SIGN IN links it.
+- Changed: Practice keeps the recordings of your best, last five and pinned attempts and drops the rest after a finish; times stay.
+- Fixed: Practice: a long spot, checkpoint or end name is cut with '...' instead of running over the buttons, tags and times beside it, on LOCAL (title, list, EDIT) and ONLINE (list, head, SPLITS, TOP TIMES).
+
 ## v0.24.479 - 2026-12-18
 
 - Fixed: Practice: with the menu open in play, F6 or a click on NEW SPOT HERE makes a spot where you stand and picks it (grey at the title screen and while typing).
