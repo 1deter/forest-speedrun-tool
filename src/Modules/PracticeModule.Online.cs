@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
@@ -169,7 +170,9 @@ namespace ForestOverlay.Modules
                 }
                 bool hot = MenuRows.Hot(row);
                 float nw = cw - 10f - tagW - 8f;
-                MenuRows.Text(new Rect(cx + 10f, rowY, nw, RowHeight), e.Title, MenuRows.FitSize(e.Title, k.Label, nw), TextAnchor.MiddleLeft,
+                // shrunk a little first, then cut with '...' clear of the best time (T-0944)
+                int rowSize = MenuRows.FitSize(e.Title, k.Label, nw);
+                MenuRows.Text(new Rect(cx + 10f, rowY, nw, RowHeight), OnCut(_onRowCut, n, e.Title, nw, rowSize, false), rowSize, TextAnchor.MiddleLeft,
                               sel ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White, false);
                 if (e.BestText.text.Length > 0)
                     MenuRows.Text(new Rect(row.xMax - tagW - MenuRows.Inset, rowY, tagW, RowHeight), e.BestText, 12, TextAnchor.MiddleRight, MenuRows.Grey, false);
@@ -183,6 +186,35 @@ namespace ForestOverlay.Modules
                 if (!ReferenceEquals(_onSay.text, say)) _onSay.text = say;
                 UiText.DrawDim(area.x, area.y + 8f, area.width, _onSay);
             }
+        }
+
+        // --- long names: cut with '...' to their room (T-0944) ------------------------------------
+        // One cut per drawn slot (a list row, the head, a table row), each remembered in a CutMemo:
+        // nothing is cut, measured or allocated again while the text, the room and the size stay.
+        private sealed class OnCuts
+        {
+            public readonly List<CutMemo> Memo = new List<CutMemo>();
+            public readonly List<GUIContent> Shown = new List<GUIContent>();
+        }
+        private readonly OnCuts _onRowCut = new OnCuts(), _onHeadCut = new OnCuts(), _onSplitCut = new OnCuts(), _onTopCut = new OnCuts();
+        private readonly GUIContent _onProbe = new GUIContent("");
+        private Func<string, float> _onMeasure;
+        private int _onMeasureSize;
+        private bool _onMeasureBold;
+
+        private float OnWidth(string t) { _onProbe.text = t; return MenuRows.Width(_onProbe, _onMeasureSize, _onMeasureBold); }
+
+        /// `full` cut with '...' to `room` at `size`, in slot `at` of `cuts`.
+        private GUIContent OnCut(OnCuts cuts, int at, GUIContent full, float room, int size, bool bold)
+        {
+            if (_onMeasure == null) _onMeasure = OnWidth;
+            while (cuts.Memo.Count <= at) { cuts.Memo.Add(new CutMemo()); cuts.Shown.Add(new GUIContent("")); }
+            _onMeasureSize = size;
+            _onMeasureBold = bold;
+            cuts.Memo[at].Update(full.text, room, size * 2 + (bold ? 1 : 0), _onMeasure);
+            GUIContent shown = cuts.Shown[at];
+            if (!ReferenceEquals(shown.text, cuts.Memo[at].Text)) shown.text = cuts.Memo[at].Text;
+            return shown;
         }
 
         private void PickOnlineSpot(CommunityModule.WebEntry e)
@@ -265,7 +297,9 @@ namespace ForestOverlay.Modules
             // the name at the LOCAL pane's size (the mock's 34 px) with BY after it, the rule under (T-0935)
             float nameW = MenuRows.Width(_onName, NameSize, false);
             float room = w - rw - dw - cw - 40f;
-            MenuRows.Text(new Rect(x, y, Mathf.Min(nameW + 6f, room), NameRowH), _onName, MenuRows.FitSize(_onName, NameSize, Mathf.Min(nameW + 6f, room)), TextAnchor.MiddleLeft, MenuRows.White, false);
+            // a long name: shrunk a little, then cut with '...' clear of the actions (T-0944)
+            int nameSize = MenuRows.FitSize(_onName, NameSize, Mathf.Min(nameW + 6f, room));
+            MenuRows.Text(new Rect(x, y, Mathf.Min(nameW + 6f, room), NameRowH), OnCut(_onHeadCut, 0, _onName, Mathf.Max(0f, room - 6f), nameSize, false), nameSize, TextAnchor.MiddleLeft, MenuRows.White, false);
             float tx = x + Mathf.Min(nameW + 6f, room) + 10f;
             if (_onBy.text.Length > 0 && tx < x + room)
                 MenuRows.Text(new Rect(tx, y, x + room - tx, NameRowH), _onBy, MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
@@ -321,6 +355,7 @@ namespace ForestOverlay.Modules
         /// runner's row is yellow.
         private void DrawOnlineTable(Rect area, GUIContent band, GUIContent timeHead, GUIContent rankHead, List<OnLine> lines, int count, ref int first, int barId, bool rank)
         {
+            OnCuts cuts = rank ? _onTopCut : _onSplitCut;
             float x = area.x, w = area.width, y = area.y;
             if (PracticeMock.ShowOnlineExtras)
             {
@@ -360,13 +395,15 @@ namespace ForestOverlay.Modules
                 {
                     MenuRows.Text(new Rect(x + 10f, ry, 28f, TableRowH), l.A, 12, TextAnchor.MiddleLeft, l.Own ? MenuRows.Yellow : MenuRows.Grey, false);
                     float nw = tx - shift - (x + 42f) - 8f;
-                    MenuRows.Text(new Rect(x + 42f, ry, nw, TableRowH), l.B, MenuRows.FitSize(l.B, 13, nw), TextAnchor.MiddleLeft, tint, false);
+                    int bs = MenuRows.FitSize(l.B, 13, nw);
+                    MenuRows.Text(new Rect(x + 42f, ry, nw, TableRowH), OnCut(cuts, n, l.B, nw, bs, false), bs, TextAnchor.MiddleLeft, tint, false);
                     MenuRows.Text(new Rect(tx - shift, ry, ColW, TableRowH), l.C, 12, TextAnchor.MiddleRight, tint, false);
                 }
                 else
                 {
                     float nw = tx - shift - (x + 10f) - 8f;
-                    MenuRows.Text(new Rect(x + 10f, ry, nw, TableRowH), l.A, MenuRows.FitSize(l.A, 13, nw), TextAnchor.MiddleLeft, MenuRows.White, false);
+                    int asz = MenuRows.FitSize(l.A, 13, nw);
+                    MenuRows.Text(new Rect(x + 10f, ry, nw, TableRowH), OnCut(cuts, n, l.A, nw, asz, false), asz, TextAnchor.MiddleLeft, MenuRows.White, false);
                     MenuRows.Text(new Rect(tx - shift, ry, ColW, TableRowH), l.B, 12, TextAnchor.MiddleRight, MenuRows.White, false);
                 }
             }
