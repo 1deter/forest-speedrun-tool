@@ -306,7 +306,7 @@ namespace ForestOverlay.Modules
             MenuRows.Text(new Rect(x, y, fitW, NameRowH), OnCut(_onHeadCut, 0, _onName, fitW, nameSize, false), nameSize, TextAnchor.MiddleLeft, MenuRows.White, false);
             float tx = x + fitW + 10f;
             if (_onBy.text.Length > 0 && tx < x + room)
-                MenuRows.Text(new Rect(tx, y, x + room - tx, NameRowH), _onBy, MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
+                MenuRows.Text(new Rect(tx, y, x + room - tx, NameRowH), OnCut(_onHeadCut, 1, _onBy, x + room - tx, MenuRows.CapSize, true), MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);   // a long author: cut too
             float ruleY = y + RuleDown;
             MenuRows.Fill(new Rect(x, ruleY, w, MenuRows.Px), MenuRows.Line);
             if (rw > 0f)
