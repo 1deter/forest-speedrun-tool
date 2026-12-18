@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-288 prefixes from 1329 log calls.
+294 prefixes from 1349 log calls.
 
 ## `ActionRecorder`
 
@@ -303,6 +303,13 @@ Written by AttemptStore.cs; warning.
 
 - warning `Could not clear the golds of <anchorLabel>: <ex.Message>`
 
+## `Could not clear the pinned attempts of`
+
+Meaning: Deleting a spot's pinned.txt (CLEAR TIMES) failed; the pins stay until the next clear.
+Written by AttemptStore.cs; warning.
+
+- warning `Could not clear the pinned attempts of <anchorLabel>: <ex.Message>`
+
 ## `Could not count attempts`
 
 Meaning: Counting a spot's stored attempts failed.
@@ -395,6 +402,13 @@ Written by BepLog.cs, AttemptStore.cs; info / warning.
 - warning `<message>` *(declared)*
 - warning `Could not read checkpoint practice segments: <ex.Message>`
 
+## `Could not read the pinned attempts`
+
+Meaning: A spot's pinned.txt could not be read; no attempt shows as pinned.
+Written by AttemptStore.cs; warning.
+
+- warning `Could not read the pinned attempts: <ex.Message>`
+
 ## `Could not read types from`
 
 Meaning: The type explorer could not read an assembly's types (dev).
@@ -449,6 +463,13 @@ Meaning: Locking / unlocking the player's view and movement failed.
 Written by GameBridge.cs; warning.
 
 - warning `Could not set player lock: <ex.Message>`
+
+## `Could not write the pinned attempts of`
+
+Meaning: Pinning (P on a picked attempt) could not be saved.
+Written by AttemptStore.cs; warning.
+
+- warning `Could not write the pinned attempts of <anchorLabel>: <ex.Message>`
 
 ## `Cursor`
 
@@ -598,6 +619,15 @@ Meaning: The cannibal capture / rebuild members found by reflection (startup).
 Written by EnemyKeeper.cs; info.
 
 - info `EnemyKeeper bound. <Status>`
+
+## `EscTrace`
+
+Meaning: Dev build only, while an in-world mode (a replay, the freecam) is on and the window is open (T-0903): each step an Esc press takes - the game reading it, the window's own OnGUI seeing it (and whether it takes it), the pause entry's Tick closing the window - so a report shows where a press stopped.
+Written by PauseMenuEntry.cs, MainWindowModule.Modes.cs; info.
+
+- info `EscTrace: Tick closes the window (back by <by>, paused by us <_back.PausedByUs>)`
+- info `EscTrace: the game read <button> (frame <Time.frameCount>, overlay in the pause menu <e._back.OverlayOpen>, text focused <..>)`
+- info `EscTrace: the window saw Esc (frame <Time.frameCount>, game read at <Game.PauseMenuEntry.GameReadFrame>, key down <..>, fullscreen <_fullscreenNow>, in the pause menu <..>) -> <..>`
 
 ## `Events`
 
@@ -886,9 +916,11 @@ Written by HudWidgets.Profiles.cs; info.
 Meaning: The HUD profiles (T-0019, files in config/ForestOverlay/hud): which one loaded at start, Default made from the old settings on the first launch, a switch / new / duplicate / rename / delete in the Edit HUD picker, or a profile file that could not be read or written.
 Written by HudWidgets.Profiles.cs, ModuleHost.cs; info / warning / error.
 
+- warning `HUD profile '<..>': <..> not moved (<ex.Message>)`
 - warning `HUD profile '<name>' not read (<ex.Message>) - the default look.`
 - warning `HUD profile '<name>' not saved: <ex.Message>`
 - warning `HUD profile: '<name>' not found in <_dir> - using <..>.`
+- info `HUD profile: <..> - <..> moved to its new default.`
 - info `HUD profile: <from> duplicated as <name>.`
 - info `HUD profile: <from> renamed to <to>.`
 - info `HUD profile: <name> (<_names.Count> in <_dir>).`
@@ -1461,7 +1493,7 @@ Written by OptionMenus.cs; info / warning.
 
 - info `OptionMenus: <..> -> <..> (<how>)`
 - warning `OptionMenus: <Status>.`
-- info `OptionMenus: <n> settings of the game's option menu are dropdowns.`
+- info `OptionMenus: <n> settings of the game's option menu are dropdowns; their value text, hidden while drawn: <..>.`
 - info `OptionMenus: <r.Name> has no Bwd / Fwd arrow found, its look is left to the game.`
 - warning `OptionMenus: could not open a row: <ex.Message>`
 - warning `OptionMenus: could not patch the game's option menu: <ex.Message>`
@@ -1471,6 +1503,7 @@ Written by OptionMenus.cs; info / warning.
 - info `OptionMenus: ghost tint colours read (<rgb.Length>).`
 - info `OptionMenus: ghost tint swatch raised x<OptionRows.SwatchBoost> (<now> -> <..>).`
 - warning `OptionMenus: reading the ghost tint colours failed: <ex.Message>`
+- info `OptionMenus: the game switched <b.name> (<..>) back on - switched off again at the next draw, so it may still show (T-0879).`
 - info `OptionMenus: the ghost tint colours could not be read yet; the tint list shows TINT 1-4.`
 - info `OptionMenus: the ghost tint swatch has no _TintColor material, left as the game draws it.`
 
@@ -1559,6 +1592,9 @@ Written by PauseMenuEntry.cs; info / warning.
 - info `PauseEntry: <by> - back to the game`
 - warning `PauseEntry: <why> - no entry.`
 - info `PauseEntry: Esc left the text box` (x2)
+- warning `PauseEntry: Esc on the Options page failed: <ex.Message>`
+- warning `PauseEntry: Esc on the game's Options page - <why>, the menu closes as the game does`
+- info `PauseEntry: Esc on the game's Options page - clicked its BACK (<back.parent.parent.name>)`
 - info `PauseEntry: F2 paused the game<..>`
 - warning `PauseEntry: Input.GetButtonDown not found - Esc closes the whole menu.`
 - warning `PauseEntry: Panel - Main not found.`
@@ -1572,6 +1608,7 @@ Written by PauseMenuEntry.cs; info / warning.
 - info `PauseEntry: opened`
 - info `PauseEntry: opened by F2 over the pause menu`
 - info `PauseEntry: reopened in the overlay`
+- info `PauseEntry: the Options page's BACK took effect (<_optionsBackFrames> frames)`
 - warning `PauseEntry: the list did not come back: <ex.Message>`
 - warning `PauseEntry: the list did not slide out: <ex.Message>`
 - info `PauseEntry: the pause ended under the menu - closed it.`
@@ -1722,6 +1759,7 @@ Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Time
 - info `Practice: made '<s.Id>' here from the find line ('<name>').`
 - info `Practice: ONLINE - <..> '<e.Spot.Id>'.`
 - info `Practice: ONLINE - picked '<e.Spot.Id>'<..>.`
+- info `Practice: <..> the attempt of <..> on '<s.Id>'.`
 - info `Practice: cleared the times of '<s.Id>' (<n> attempt file(s) removed).`
 - warning `Practice: could not clear all the times of '<s.Id>'.`
 - info `Practice: '<s.Id>' keep loaded <..>.`
@@ -1903,7 +1941,7 @@ Written by PracticeRunModule.Recordings.cs; info.
 - info `Recording: replay bar values <what> (<_valuesChosen.Count> shown).`
 - info `Recording: started at (<..>, <..>, <..>).`
 - info `Recording: stopped (<why>) - too short, nothing kept.`
-- info `Recording: watching <..>.`
+- info `Recording: watching <name>.`
 
 ## `Releasing the body failed`
 
@@ -2551,6 +2589,8 @@ Written by PracticeRunModule.ExtraLines.cs, PracticeRunModule.Site.cs; info / wa
 - info `Site run <e.RunId> (<e.Name>, <..>): <a.Samples.Count> samples - an extra line for '<key>'.`
 - warning `Site run <e.RunId> (<e.Name>): <why>.`
 - info `Site run <e.RunId> (<e.Name>, <..>): <a.Samples.Count> samples - the reference for '<key>'.`
+- warning `Site run <id> (<runner>): <why>`
+- info `Site run <id> (<runner>, <..>): <a.Samples.Count> samples - to watch.`
 
 ## `SlidingDoorKeeper`
 
@@ -2588,6 +2628,13 @@ Meaning: Dev (bridge `call static:ForestOverlay.Game.FrameTimer Spikes`): every 
 Written by FrameTimer.cs; info.
 
 - info `Spikes: <text>`
+
+## `Splits`
+
+Meaning: The splits panel's saved backdrop was still the old default 62% and moved once to the new default 86% (T-0893); a value the runner set is never moved.
+Written by RunTimerModule.Splits.cs; info.
+
+- info `Splits: the panel backdrop moved from the old default 62% to <..>%.`
 
 ## `Splits panel`
 
@@ -2752,6 +2799,14 @@ Written by TitleLoad.cs; info / warning.
 - info `TitleLoad: the menu's load started (slot <slot>), <..>`
 - warning `TitleLoad: the pending title-screen load timed out - Resume reads the slot again.`
 
+## `TitleMenuHide`
+
+Meaning: The title screen's own menu (its UI camera) switched off while Edit HUD shows at the title, and why it could not be (T-0877).
+Written by TitleMenuHide.cs; info / warning.
+
+- warning `TitleMenuHide: <what>`
+- info `TitleMenuHide: the title's menu is hidden while Edit HUD shows.`
+
 ## `TodoListKeeper`
 
 Meaning: The survival book's to-do list after a Quick load failed.
@@ -2812,6 +2867,7 @@ Written by MainWindowModule.Menu.cs, MainWindowModule.Modes.cs; info / warning /
 - info `UiMode: opened on the <go.TabTitle> tab (the notice's key<..>)`
 - info `UiMode: <..>`
 - info `UiMode: Edit HUD from the panels list`
+- info `UiMode: Esc left Edit HUD`
 - info `UiMode: focus released (control <GUIUtility.keyboardControl>, name '<..>')`
 - info `UiMode: panel <..> opened`
 - info `UiMode: panel <tab.TabTitle> closed`

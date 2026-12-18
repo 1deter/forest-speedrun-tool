@@ -79,7 +79,9 @@ namespace ForestOverlay.Modules
                 }
                 _pauseEntry.Tick();
             }
-            Game.PauseBlur.Hold(OptionRows.Fresh(_editLookFrame, Time.frameCount, 2), Ctx.Log);
+            bool editLook = OptionRows.Fresh(_editLookFrame, Time.frameCount, 2);
+            Game.PauseBlur.Hold(editLook, Ctx.Log);
+            Game.TitleMenuHide.Hold(EditHudLayout.HidesTitleMenu(editLook, Game.PlayerRef.AtTitleScreen), Ctx.Log);   // the title's menu under the list (T-0877)
             TickMenu();
         }
 
@@ -206,12 +208,12 @@ namespace ForestOverlay.Modules
             // the screen or its scale changes, keeping where it was dragged.
             if (_asking && (_rects.NeedsPlacing || _askF != _f || _askSw != sw || _askSh != sh || _askBlocks != QuestionBlocks))
             {
-                float qw = Mathf.Min(QuestionWidth, sw - 40f);
+                float qw = Mathf.Min(AskBoxLayout.Width, sw - 40f);
                 float qh;
                 WinPx.K = _f;
                 try { qh = QuestionHeight(qw); }
                 finally { WinPx.K = 1f; }
-                if (_rects.NeedsPlacing) _windowRect = new Rect((sw - qw) * 0.5f, Mathf.Max(0f, (sh - qh) * 0.4f), qw, qh);
+                if (_rects.NeedsPlacing) _windowRect = new Rect((sw - qw) * 0.5f, AskBoxLayout.Top(sh, qh), qw, qh);
                 else { WinRect z = WindowRects.Resized(new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height), qw, qh); _windowRect = new Rect(z.X, z.Y, z.W, z.H); }
                 _rects.Placed();
                 _askF = _f; _askSw = sw; _askSh = sh; _askBlocks = QuestionBlocks;
@@ -227,9 +229,19 @@ namespace ForestOverlay.Modules
             try { px = WinPx.Px(_windowRect); }
             finally { WinPx.K = 1f; }
             Dropdown.TakeKeys();   // an open list's letters, whatever window has the focus (T-0512)
+            if (want == WindowMode.Edit)
+            {
+                // Esc is read here too, as the fullscreen menu does (T-0633): IMGUI hands a key to the
+                // window's function only while it has the focus, and at the title the game reads no Esc
+                // (T-0877). One level out, the list itself last (ESC DONE: back to the menu).
+                EscLeavesBox();
+                if (!hudw.Editing) return;   // that Esc was DONE: the menu draws from the next event
+            }
             if (_asking && Asking) QuestionKeys();   // the first-start box's ENTER, focused or not
             // Edit HUD's list: no title bar (T-0743), a plain translucent panel with no edge (T-0813)
-            Rect moved = GUI.Window(windowId, px, _contentsFn, want == WindowMode.Edit ? GUIContent.none : _title, want == WindowMode.Edit ? EditFrame() : frame);
+            // Edit HUD and the question draw their own frame: no title bar (mocks edithud, settings FIRST START)
+            bool bare = want == WindowMode.Edit || want == WindowMode.Ask;
+            Rect moved = GUI.Window(windowId, px, _contentsFn, bare ? GUIContent.none : _title, want == WindowMode.Edit ? EditFrame() : want == WindowMode.Ask ? GUIStyle.none : frame);
             if (want == WindowMode.Edit) DrawEditKeys();
             if (moved.x != px.x || moved.y != px.y)
             {
@@ -242,13 +254,16 @@ namespace ForestOverlay.Modules
         // a narrow list at the left, as tall as its page, the game not
         // darkened; it moves to the right while the picked element is under
         // it (Data/EditHudLayout.ListOnRight). Placed every frame, not dragged.
-        private const float EditListW = 330f, EditMargin = 24f, EditTopY = 56f, EditTop = 16f;
+        // The mock's px over the window unit at 1080p (1.40625): the list at x 40, y 70, 400 wide, 22 px of padding
+        // at the sides, 20 at the top, 18 at the bottom (T-0890).
+        private const float EditListW = EditHudLayout.ListW, EditMargin = EditHudLayout.MarginX, EditTopY = EditHudLayout.TopY, EditTop = EditHudLayout.PadTop,
+                            EditPadX = EditHudLayout.PadX, EditBottom = EditHudLayout.PadBottom;
 
         private void PlaceEditList(float sw, float sh)
         {
             HudWidgets hudw = Host.Hud.Widgets;
             float w = Mathf.Min(EditListW, sw - 2f * EditMargin);
-            float h = EditHudLayout.ListHeight(hudw.EditorContentHeight + EditTop + 14f, sh, EditTopY, EditKeyRowH(), 24f);
+            float h = EditHudLayout.ListHeight(hudw.EditorContentHeight + EditTop + EditBottom, sh, EditTopY, EditKeyRowH(), 24f);
             UiScale ui = Host.Hud.Settings.Scale();
             Rect p = hudw.PickedRect;
             float k = ui.F / _f;   // the HUD's virtual pixels to the window's units
@@ -258,6 +273,9 @@ namespace ForestOverlay.Modules
 
         // Edit HUD's keys (T-0813, mock T-0712-edithud .keys): one row of caps and capitals along
         // the bottom left, the in-world modes' form (Core/KeyRow), not words in the panel.
+        // The grip item is not in the mock's row (DRAG, DRAG AN EDGE, RIGHT-CLICK, ALT; T-0932): off here until the
+        // mock gets it (held T-0916 / T-0919); the code stays.
+        private const bool ShowGripKey = false;
         private KeyRow _editKeys;
         private GUIStyle _editFrame;
         private Texture2D _editBg;
@@ -272,6 +290,7 @@ namespace ForestOverlay.Modules
                 _editKeys.Fixed(2, "DRAG THE GRIP", "MOVE THE COLUMN");
                 _editKeys.Fixed(3, "RIGHT-CLICK", "BACK TO THE COLUMN");
                 _editKeys.Fixed(4, "ALT", "NO SNAPPING");
+                _editKeys.Show(2, ShowGripKey);
             }
             return _editKeys;
         }
@@ -410,7 +429,7 @@ namespace ForestOverlay.Modules
             if (hudw != null && hudw.Editing)
             {
                 // Edit HUD's list (T-0743): its pages draw their own title.
-                Rect editArea = new Rect(Pad + 4f, EditTop, _windowRect.width - Pad * 2f - 8f, _windowRect.height - EditTop - 12f);
+                Rect editArea = new Rect(EditPadX, EditTop, _windowRect.width - EditPadX * 2f, _windowRect.height - EditTop - EditBottom);
                 WinPx.BeginGroup(editArea);
                 bool done = hudw.DrawEditor(new Rect(0f, 0f, editArea.width, editArea.height), Host.Hud.Settings, Host);
                 WinPx.EndGroup();
@@ -439,6 +458,7 @@ namespace ForestOverlay.Modules
             }
 
             List<OverlayModule> tabs = Host.Tabs();
+            PracticeUnderBox(tabs);
             if (tabs.Count == 0)
             {
                 WinPx.Label(new Rect(Pad, 30f, _windowRect.width - Pad * 2f, 40f),
@@ -500,7 +520,8 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent BoxMore = new GUIContent("MORE IN SETTINGS, GENERAL");
         private static readonly GUIContent BoxEnter = new GUIContent("ENTER");
         private static readonly GUIContent BoxContinue = new GUIContent("CONTINUE");
-        private const float BoxRow = MenuRows.RowH;   // the kit's 44 px row (T-0773)
+        private const float BoxRow = AskBoxLayout.RowH;   // the mock's 44 px row (T-0904)
+        private static readonly Color AskBg = new Color(0.043f, 0.043f, 0.043f, 1f);   // the mock's #0b0b0b
         private bool _boxReady, _boxRuns, _boxProblems, _boxUpdates;
         private RunUploadModule _upload;
         private ProblemReportModule _problems;
@@ -521,8 +542,6 @@ namespace ForestOverlay.Modules
         /// Which questions the dialog shows (1 = runs, 2 = problems, 3 = both), so it is sized again when one is answered.
         private int QuestionBlocks { get { return (AskRuns ? 1 : 0) + (AskProblems ? 2 : 0); } }
 
-        private const float QuestionWidth = 540f;
-        private const float QuestionButtons = 30f;
         private bool _asking;
         private float _askF, _askSw, _askSh;
         private readonly WindowRects _rects = new WindowRects();
@@ -531,7 +550,7 @@ namespace ForestOverlay.Modules
         private float QuestionHeight(float width)
         {
             int rows = (AskRuns ? 2 : 0) + (AskProblems ? 1 : 0);
-            return 30f + 36f + rows * BoxRow + 18f + 26f + Pad * 2f;
+            return AskBoxLayout.Height(rows);   // the mock's box (T-0904)
         }
 
         // The ticks' first values: before any draw or answer (an Enter can come before the first draw).
@@ -547,23 +566,27 @@ namespace ForestOverlay.Modules
         private void DrawSendQuestion()
         {
             BoxReady();
-            float x = Pad * 2f, w = _windowRect.width - x * 2f, right = x + w;
-            MenuRows.Fill(new Rect(0f, 22f, _windowRect.width, _windowRect.height - 22f), MenuRows.BoxBg);
-            float y = 30f;
-            MenuRows.Text(new Rect(x, y, w, 30f), BoxTitle, 18, TextAnchor.MiddleLeft, MenuRows.White, false);
-            y += 36f;
+            // the mock's box: its own frame (no title bar), the h4 line, the rows, the foot (AskBoxLayout, T-0904)
+            float x = AskBoxLayout.PadX, w = _windowRect.width - x * 2f, right = x + w;
+            Rect all = new Rect(0f, 0f, _windowRect.width, _windowRect.height);
+            MenuRows.Fill(all, AskBg);
+            MenuRows.Frame(all, MenuRows.BoxEdge);
+            float y = AskBoxLayout.TitleTop;
+            MenuRows.Text(new Rect(x, y, w, AskBoxLayout.TitleH), BoxTitle, 18, TextAnchor.MiddleLeft, MenuRows.White, false);
+            y += AskBoxLayout.TitleH + AskBoxLayout.TitleGap;
             bool first = true;
             if (AskRuns) { if (BoxTick(ref y, x, right, BoxRuns, BoxRunsNote, _boxRuns, first)) _boxRuns = !_boxRuns; first = false; }
             if (AskProblems) { if (BoxTick(ref y, x, right, BoxProblems, BoxProblemsNote, _boxProblems, first)) _boxProblems = !_boxProblems; first = false; }
             if (AskRuns && BoxTick(ref y, x, right, BoxUpdates, null, _boxUpdates, first)) _boxUpdates = !_boxUpdates;
-            y += 18f;
-            MenuRows.Text(new Rect(x, y, w, 26f), BoxMore, 11, TextAnchor.MiddleLeft, MenuRows.Grey, false);
-            float cw = MenuRows.Width(BoxContinue, 15, false), kw = MenuRows.Width(BoxEnter, 10, false) + 12f;
-            Rect go = new Rect(right - cw - 12f - kw, y, cw + 12f + kw, 26f);
+            y += AskBoxLayout.FootGap;
+            float fh = AskBoxLayout.FootH;
+            MenuRows.Text(new Rect(x, y, w, fh), BoxMore, 10, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+            float cw = MenuRows.Width(BoxContinue, 13, false), kw = MenuRows.Width(BoxEnter, 10, false) + 12f;
+            Rect go = new Rect(right - cw - 12f - kw, y, cw + 12f + kw, fh);
             bool hot = MenuRows.Hot(go);
             Color tint = hot ? MenuRows.Hover : MenuRows.White;
-            MenuRows.KeyCap(go.x, y + 13f, BoxEnter, tint);
-            MenuRows.Text(new Rect(go.x + kw + 12f, y, cw + 2f, 26f), BoxContinue, 15, TextAnchor.MiddleLeft, tint, false);
+            MenuRows.KeyCap(go.x, y + fh * 0.5f, BoxEnter, tint);
+            MenuRows.Text(new Rect(go.x + kw + 12f, y, cw + 2f, fh), BoxContinue, 13, TextAnchor.MiddleLeft, tint, false);
             if (MenuRows.Click(go)) AnswerBox("CONTINUE");
             QuestionKeys();
         }

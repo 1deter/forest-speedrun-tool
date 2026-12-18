@@ -57,6 +57,42 @@ namespace ForestOverlay.Core
             _units.Add(unit);
         }
 
+        private readonly List<KeyValuePair<string, Converter<string, string>>> _migrations = new List<KeyValuePair<string, Converter<string, string>>>();
+        private readonly List<ConfigEntry<bool>> _migrated = new List<ConfigEntry<bool>>();
+
+        /// A default moved (T-0893): once, `change` is run over the stored `key` of every profile file before the active
+        /// one is put in, so a profile does not bring the old default back; then `done` is set. Call before LoadProfiles.
+        public void RegisterProfileMigration(string key, Converter<string, string> change, ConfigEntry<bool> done)
+        {
+            if (done == null || change == null || done.Value) return;
+            _migrations.Add(new KeyValuePair<string, Converter<string, string>>(key, change));
+            _migrated.Add(done);
+        }
+
+        private void MigrateProfiles()
+        {
+            for (int m = 0; m < _migrations.Count; m++)
+            {
+                for (int i = 0; _dir != null && i < _names.Count; i++)
+                {
+                    try
+                    {
+                        if (!File.Exists(PathOf(_names[i]))) continue;
+                        HudProfile p = HudProfile.Parse(File.ReadAllText(PathOf(_names[i])));
+                        if (p.Rewrite(_migrations[m].Key, _migrations[m].Value) && Write(_names[i], p) && _log != null)
+                            _log.LogInfo("HUD profile: " + _names[i] + " - " + _migrations[m].Key + " moved to its new default.");
+                    }
+                    catch (Exception ex)
+                    {
+                        if (_log != null) _log.LogWarning("HUD profile '" + _names[i] + "': " + _migrations[m].Key + " not moved (" + ex.Message + ")");
+                    }
+                }
+                _migrated[m].Value = true;
+            }
+            _migrations.Clear();
+            _migrated.Clear();
+        }
+
         private static string KeyOf(ConfigEntryBase e)
         {
             return e.Definition.Section + "." + e.Definition.Key;
@@ -87,8 +123,9 @@ namespace ForestOverlay.Core
         /// first time, then puts the active profile in.
         public void LoadProfiles()
         {
-            if (_dir == null) { _loaded = true; return; }
+            if (_dir == null) { MigrateProfiles(); _loaded = true; return; }
             ScanNames();
+            MigrateProfiles();   // before any profile is put in
             if (_names.Count == 0) MigrateToDefault();
             string name = _activeCfg.Value;
             if (!HudProfileNames.Contains(_names, name))

@@ -15,13 +15,50 @@ namespace ForestOverlay.Data
         public const float Height = 800f;
         /// The game's left edge: its Options rows and the pause list sit 72-76 units in.
         public const float Margin = 72f;
-        /// The title row's top (OVERLAY and EDIT HUD share it).
-        public const float TitleTop = 24f;
+        // The rows' heights are the T-0712 mocks' (1920x1080 stage, 1.35 px a unit), measured on the
+        // drawn glyphs against the PC tester's shots (T-0880): the title's capitals centred 41 units
+        // down, the tab row's 84, BACK's 757, the body to 970 px. Were 24 / 80.5 / 730 / 712 (the
+        // T-0622 mock rev 10), 8, 4 and 14 units higher than the mocks.
+        /// The title row's top (OVERLAY and EDIT HUD share it): an 18-unit line.
+        public const float TitleTop = 32.5f;
         /// The tab row is centred on this line, so a smaller tab size keeps the space above and below even.
-        public const float TabCentre = 80.5f;
+        public const float TabCentre = 84.5f;
         public const float ContentTop = 126f;
-        public const float ContentBottom = 712f;
-        public const float BackTop = 730f;
+        /// A mock's pixels (the T-0712 stage, 1920x1080) in units.
+        public const float PxPerUnit = 1.35f;
+        public static float Units(float mockPx) { return mockPx / PxPerUnit; }
+        // Where a tab's body starts, from the T-0712 mocks (T-0881): the sub-page row is at mock 176 on every
+        // tab (ContentTop's own place); the body under it differs per tab. Offsets are from ContentTop.
+        /// A tab with no sub-page row (Updates, Practice): the body at mock 200 px.
+        public static readonly float BodyPlain = Units(200f) - ContentTop;
+        /// The 100% tab's list under its ALL / MISSING row: mock 226 px.
+        public static readonly float BodyList = Units(226f) - ContentTop;
+        /// A sub-page tab's (Settings, Views) first row or band: mock 250 px.
+        public static readonly float BodyPaged = Units(250f) - ContentTop;
+        /// Between the words of a sub-page row, and between a page's groups: the mocks' 26 px.
+        public const float SubGap = 19.3f;
+        /// The sub-page row's type (Settings, Views, Deaths, 100%): the mocks' 22 px, 16 units.
+        public const int SubSize = 16;
+        /// The 100% tab's FOUND / MISSING word beside the total: the mock's 13 px, 10 units, and
+        /// the 12 px (9 units) between it and the number.
+        public const int TotalWordSize = 10;
+        public static readonly float TotalWordGap = Units(12f);
+        // A page's column in the T-0712 mocks (Settings, Views, Practice settings; T-0882): the rows are 640 px
+        // wide and the band over them hangs 10 px past both sides (660 px, its text on the rows' left edge); two
+        // columns sit 724 px apart. Views' rows are 500 px (band 520), its PREVIEW band 492 over a 472 px frame.
+        /// How far a band hangs past its rows on each side, and the inset of the band's own text: 10 px.
+        public const float BandHang = 7.4f;
+        /// A page column's band: the rows' 640 px and a hang each side (660 px).
+        public const float ColW = 488.9f;
+        /// Between two page columns' bands: 64 px (the pitch stays 724 px).
+        public const float ColGap = 47.4f;
+        /// A slider's track ends this far before its number (the Views mock: 52 px from the rows' edge, the number 44 units).
+        public const float SliderNumGap = 8f;
+        /// A slider's track where a page draws the mocks' 120 px (Views, Paint, first open).
+        public const float SliderMockW = 89f;
+        public const float ContentBottom = 718.5f;
+        /// BACK's 26-unit line (ESC's cap and the tab's footer share it).
+        public const float BackTop = 744f;
 
         /// Pixels per unit.
         public static float Scale(int screenH) { return screenH < 1 ? 1f : screenH / Height; }
@@ -38,6 +75,36 @@ namespace ForestOverlay.Data
         public const float NarrowBelow = 1100f;
 
         public static bool Narrow(float contentWidth) { return contentWidth < NarrowBelow; }
+    }
+
+    /// The hairline above a menu row (T-0900; mocks T-0712-deaths / -views, ui-pass 5.3: "no rule
+    /// above the first row"): a rule over every row but a frame's first and the one right under a band.
+    public static class RowRule
+    {
+        /// True when the row at (`x`, `y`) draws no rule: `y` is the frame's top (`pageTop`, NaN when
+        /// none draws), or the row sits right under the band that ended at (`bandEndX`, `bandEndY`).
+        public static bool None(float y, float x, float pageTop, float bandEndX, float bandEndY)
+        {
+            if (Math.Abs(y - pageTop) < 0.5f) return true;
+            return Math.Abs(y - bandEndY) < 0.5f && Math.Abs(x - bandEndX) < 0.5f;
+        }
+    }
+
+    /// A slider row's track: at its place before the number, but never under the row's label -
+    /// a long label pushes the track's left edge right and the track gets shorter (T-0880: Views'
+    /// "Skip bigger than (m)" ran into its track).
+    public static class SliderFit
+    {
+        /// The track's left edge and width, for a track that ends at `trackRight` and is `width`
+        /// long when it fits, a label that ends at `labelRight`, `gap` between them, and a track
+        /// never shorter than `minWidth` (then it may meet the label: a too-narrow row).
+        public static float Left(float trackRight, float width, float labelRight, float gap, float minWidth, out float fitted)
+        {
+            float left = trackRight - width;
+            if (left < labelRight + gap) left = Math.Min(labelRight + gap, trackRight - minWidth);
+            fitted = trackRight - left;
+            return left;
+        }
     }
 
     /// The tab row's size steps: the game's own tab size when the row fits,

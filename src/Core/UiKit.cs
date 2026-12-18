@@ -310,7 +310,7 @@ namespace ForestOverlay.Core
 
         private static Texture2D Solid(Color c)
         {
-            Texture2D t = new Texture2D(1, 1);
+            Texture2D t = new Texture2D(1, 1, TextureFormat.ARGB32, false, true);   // linear, as Tex (T-0905)
             t.hideFlags = HideFlags.HideAndDontSave;
             t.SetPixel(0, 0, c);
             t.Apply();
@@ -671,6 +671,8 @@ namespace ForestOverlay.Core
         private const float TipDelay = 0.35f;
         private const float TipMaxW = 280f;
         private static GUIContent _tipHover;      // hovered this pass
+        private static Vector2 _tipRowTop, _tipRowBottom;   // HintAbove: the hovered row's edges, unclipped
+        private static bool _tipByRow;
         private static Vector2 _tipAt;          // the mouse, unclipped (Unclip)
         private static GUIContent _tipShown;      // what the delay is timing
         private static float _tipSince;
@@ -684,7 +686,23 @@ namespace ForestOverlay.Core
             if (e == null || e.type != EventType.Repaint || tip == null || string.IsNullOrEmpty(tip.text)) return;
             if (!r.Contains(WinPx.Mouse)) return;
             _tipHover = tip;
+            _tipByRow = false;
             _tipAt = Unclip(e.mousePosition);   // GUI space as drawn: pixels in the F2 window (WinPx)
+        }
+
+        /// As Hint, for a list row: the tip sits over the rows ABOVE `r`, not under the pointer, so the row the
+        /// runner moves to next stays readable (the Values rows, T-0890 faults); below `r` only where there is no room above.
+        public static void HintAbove(Rect r, GUIContent tip)
+        {
+            Event e = Event.current;
+            if (e == null || e.type != EventType.Repaint || tip == null || string.IsNullOrEmpty(tip.text)) return;
+            if (!r.Contains(WinPx.Mouse)) return;
+            _tipHover = tip;
+            _tipAt = Unclip(e.mousePosition);
+            // `r` is in window units, Unclip works in pixels as drawn (as e.mousePosition): scale by WinPx.K
+            _tipRowTop = Unclip(new Vector2(r.x * WinPx.K, r.y * WinPx.K));
+            _tipRowBottom = Unclip(new Vector2(r.x * WinPx.K, r.yMax * WinPx.K));
+            _tipByRow = true;
         }
 
         /// A local GUI point as the sum of it and every window / group /
@@ -728,8 +746,15 @@ namespace ForestOverlay.Core
             GUIStyle text = MenuRows.Wrap(TipSize);
             float h = WinPx.CalcHeight(text, tip, w - 2f * TipPadX) + 2f * TipPadY;
             float x = local.x + 14f, y = local.y + 20f;
+            if (_tipByRow)
+            {
+                Vector2 origin = Unclip(Vector2.zero);
+                float top = (_tipRowTop.y - origin.y) / WinPx.K, bottom = (_tipRowBottom.y - origin.y) / WinPx.K;
+                y = top - h - 2f;
+                if (y < bounds.y + 4f) y = bottom + 2f;   // no room above: under the row
+            }
             if (x + w > bounds.xMax - 4f) x = bounds.xMax - 4f - w;
-            if (y + h > bounds.yMax - 4f) y = local.y - h - 6f;
+            if (y + h > bounds.yMax - 4f) y = _tipByRow ? bounds.yMax - 4f - h : local.y - h - 6f;
             if (x < bounds.x + 4f) x = bounds.x + 4f;
             if (y < bounds.y + 4f) y = bounds.y + 4f;
             Rect box = new Rect(x, y, w, h);

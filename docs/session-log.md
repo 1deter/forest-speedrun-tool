@@ -2,6 +2,16 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-18 (merge thread, batch 20)
+
+- **2026-12-17 (project mode: merge thread, batch 19; v0.24.477
+  pre-release, .442-.477 wait for the promote):** merged PR 71 (T-0875
+  Item caps tie order; T-0872 the site attempt page's red reasons; T-0874
+  e2e timed flake filed) at its tested c8eacb83, plus the tester notes
+  (PR 71 checks, v0.24.476 smoke T-0873, handover). Tag and smoke
+  (T-0876) from the PC tester. Parked: docs/tasks.md. Next: the
+  coordinator's next runs; docs/areas/cloud.md for project mode.
+
 ## Moved out 2026-12-17 (merge thread, batch 19)
 
 - **2026-12-17 (project mode: merge thread, batch 18; v0.24.476

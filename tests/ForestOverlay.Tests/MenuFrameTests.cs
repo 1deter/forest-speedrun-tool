@@ -6,6 +6,87 @@ namespace ForestOverlay.Tests
     // The fullscreen menu's pure parts (T-0622; docs/mocks/T-0622.html rev 10).
     public class MenuFrameTests
     {
+        // T-0880: the rows at the T-0712 mocks' heights (1080 stage, 1.35 px a unit: the glyphs'
+        // centres 41 / 84 / 757 units, the body to 970 px)
+        [Fact]
+        public void TheRowsSitAtTheMocksHeights()
+        {
+            Assert.Equal(41.5f, MenuFrame.TitleTop + 9f, 1);      // an 18-unit line, centred
+            Assert.Equal(84.5f, MenuFrame.TabCentre, 1);
+            Assert.Equal(757f, MenuFrame.BackTop + 13f, 1);       // a 26-unit line, centred
+            Assert.InRange(MenuFrame.ContentBottom, 970f / 1.35f - 0.5f, 970f / 1.35f + 0.5f);
+            Assert.True(MenuFrame.BackTop - MenuFrame.ContentBottom >= 24f);   // BACK clear of the body
+        }
+
+        // T-0881: each tab's body top from its mock (px at 1080 / 1.35), as the offset from ContentTop
+        [Fact]
+        public void EachTabsBodyStartsAtItsMocksTop()
+        {
+            Assert.Equal(200f, (MenuFrame.ContentTop + MenuFrame.BodyPlain) * 1.35f, 0);   // Updates (Updates, Practice)
+            Assert.Equal(226f, (MenuFrame.ContentTop + MenuFrame.BodyList) * 1.35f, 0);    // 100%
+            Assert.Equal(250f, (MenuFrame.ContentTop + MenuFrame.BodyPaged) * 1.35f, 0);   // Settings, Views pages
+            Assert.True(MenuFrame.BodyPlain < MenuFrame.BodyList && MenuFrame.BodyList < MenuFrame.BodyPaged);
+        }
+
+        // T-0883: the sub-page words and the page groups are the mocks' 26 px apart (19.3 units)
+        [Fact]
+        public void TheMocksGapsAre26Px()
+        {
+            Assert.InRange(MenuFrame.SubGap * 1.35f, 25.9f, 26.1f);
+        }
+
+        // T-0899: the 100% tab's ALL / MISSING / FOUND are the mocks' 22 px and 13 px, as the other pages' sub row
+        [Fact]
+        public void TheHundredPercentRowIsTheSubRowsSize()
+        {
+            Assert.InRange(MenuFrame.SubSize * 1.35f, 21f, 22.5f);
+            Assert.InRange(MenuFrame.TotalWordSize * 1.35f, 12.5f, 14f);
+            Assert.InRange(MenuFrame.TotalWordGap * 1.35f, 11.9f, 12.1f);
+        }
+
+        // T-0882: a band hangs 10 px past its rows on both sides (660 over 640; Views 520 over 500; PREVIEW 492 over a 472
+        // frame), the columns' pitch stays the mocks' (724 px; Views 584), the slider track ends 52 units before the row's edge
+        [Fact]
+        public void TheBandsHangPastTheirRows()
+        {
+            Assert.InRange(MenuFrame.BandHang * 1.35f, 9.9f, 10.1f);
+            Assert.InRange(MenuFrame.ColW * 1.35f, 659.5f, 660.5f);
+            Assert.InRange((MenuFrame.ColW - 2f * MenuFrame.BandHang) * 1.35f, 639.5f, 640.5f);
+            Assert.InRange((MenuFrame.ColW + MenuFrame.ColGap) * 1.35f, 723.5f, 724.5f);
+            Assert.InRange(ViewsLayout.ColW * 1.35f, 519.5f, 520.5f);
+            Assert.InRange((ViewsLayout.ColW - 2f * MenuFrame.BandHang) * 1.35f, 499.5f, 500.5f);
+            Assert.InRange((ViewsLayout.ColW + ViewsLayout.Gap) * 1.35f, 583.5f, 584.5f);
+            Assert.InRange(ViewsLayout.PreviewBandW * 1.35f, 491.5f, 492.5f);
+            Assert.InRange(ViewsLayout.PreviewW * 1.35f, 471.5f, 472.5f);
+            Assert.Equal(ViewsLayout.PreviewBandW, ViewsLayout.FrameWidth(ViewsLayout.PreviewBandW), 2);   // the mock's .pvb is its band wide (492)
+            Assert.Equal(ViewsLayout.PreviewW, ViewsLayout.PictureWidth(ViewsLayout.PreviewBandW), 2);   // the 472 px svg inside it
+            Assert.InRange(44f + MenuFrame.SliderNumGap, 51.5f, 52.5f);   // the number (44) and the gap to the track
+        }
+
+        // T-0880: the pages that draw the mocks' 120 px track give it 89 units; the rest keep 148
+        [Fact]
+        public void TheSliderWidthIsThePagesOwn()
+        {
+            Assert.Equal(120f, MenuFrame.SliderMockW * 1.35f, 0);
+            float w;   // the mock's track clears "Skip bigger than (m)" (about 130 units at 15) in a 474-unit column
+            float right = 474f - 6f - 44f - 12f;
+            float left = SliderFit.Left(right, MenuFrame.SliderMockW, 130f + 6f, 16f, MenuFrame.SliderMockW * 0.4f, out w);
+            Assert.Equal(MenuFrame.SliderMockW, w, 1);
+        }
+
+        // T-0880: a slider's track never runs under its label
+        [Fact]
+        public void ASliderTrackStopsShortOfItsLabel()
+        {
+            float w;
+            Assert.Equal(152f, SliderFit.Left(300f, 148f, 100f, 16f, 60f, out w), 1);   // fits: in place
+            Assert.Equal(148f, w, 1);
+            Assert.Equal(186f, SliderFit.Left(300f, 148f, 170f, 16f, 60f, out w), 1);   // long label: pushed right
+            Assert.Equal(114f, w, 1);
+            Assert.Equal(240f, SliderFit.Left(300f, 148f, 280f, 16f, 60f, out w), 1);   // no room: the minimum
+            Assert.Equal(60f, w, 1);
+        }
+
         [Fact]
         public void UnitsFollowTheScreenHeight()
         {

@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using BepInEx.Logging;
+using ForestOverlay.Data;
 using UnityEngine;
 
 namespace ForestOverlay.Game
@@ -169,7 +170,7 @@ namespace ForestOverlay.Game
                 _taskFields.Add(fields[i]);
                 _doneFields.Add(doneField);
                 _doneGets.Add(FastField.Instance<bool>(doneField));
-                _taskNames.Add(Tidy(fields[i].Name));
+                _taskNames.Add(TaskWords(fields[i].Name));
             }
 
             if (_taskFields.Count == 0) return false;
@@ -190,40 +191,29 @@ namespace ForestOverlay.Game
             return null;
         }
 
-        /// Turns "_cave1" / "FoundBoar" / "cave_1_tab" into something
-        /// readable, since every name source here is an identifier.
-        private static string Tidy(string raw)
+        /// A to-do field's name to the neutral key the wording table takes (Data/BookWords.Todo). Only the names
+        /// game-notes *Survival book* confirms are matched: _son, _camp, _food, _cave1.._cave10, _megan, _sacrifice, SinkHoleTodoTask,
+        /// PassengersTodoTask. The C# names of the other tasks (defenses, red man, climbing axe, rebreather) are not read from the game yet (T-0921), so they fall to their own name as words, the
+        /// "TodoTask" suffix dropped (ordinal), never a guessed match.
+        private static string TaskWords(string field)
         {
-            if (string.IsNullOrEmpty(raw)) return "unknown";
-
-            System.Text.StringBuilder sb = new System.Text.StringBuilder(raw.Length + 4);
-            bool lastWasSpace = true;
-
-            for (int i = 0; i < raw.Length; i++)
-            {
-                char c = raw[i];
-
-                if (c == '_' || c == '-')
-                {
-                    if (!lastWasSpace) { sb.Append(' '); lastWasSpace = true; }
-                    continue;
-                }
-
-                // Split camelCase into words.
-                if (!lastWasSpace && char.IsUpper(c) && i > 0 && !char.IsUpper(raw[i - 1]))
-                {
-                    sb.Append(' ');
-                    sb.Append(c);
-                    lastWasSpace = false;
-                    continue;
-                }
-
-                sb.Append(sb.Length == 0 ? char.ToUpperInvariant(c) : c);
-                lastWasSpace = false;
-            }
-
-            string text = sb.ToString().Trim();
-            return text.Length == 0 ? "unknown" : text;
+            if (string.IsNullOrEmpty(field)) return BookWords.Todo(null, 0);
+            string raw = field.TrimStart('_');
+            const string Suffix = "TodoTask";
+            string low = raw.ToLowerInvariant();
+            if (low == "son") return BookWords.Todo("timmy", 0);
+            if (low == "camp") return BookWords.Todo("camp", 0);
+            if (low == "food") return BookWords.Todo("food", 0);
+            if (low == "megan") return BookWords.Todo("megan", 0);
+            if (low == "sacrifice") return BookWords.Todo("sacrifice", 0);
+            if (field == "SinkHoleTodoTask") return BookWords.Todo("sinkhole", 0);
+            if (field == "PassengersTodoTask") return BookWords.Todo("passengers", 0);
+            int n;
+            if (low.StartsWith("cave", StringComparison.Ordinal) && low.Length > 4 && int.TryParse(low.Substring(4), out n) && n >= 1 && n <= 10)
+                return BookWords.Todo("cave", n);
+            if (raw.Length > Suffix.Length && raw.EndsWith(Suffix, StringComparison.Ordinal))
+                raw = raw.Substring(0, raw.Length - Suffix.Length);
+            return BookWords.Words(raw);
         }
     }
 }

@@ -379,9 +379,9 @@ namespace ForestOverlay.Modules
                 _fastBuildCfg.Value = !_fastBuildCfg.Value;
                 LogSwitch("fast building", _fastBuildCfg.Value);
             }
-            if (fbHeld && !bandSays) y += UiText.DrawDim(0f, y + 2f, w, fbForced ? RowByCategoryText : RowLockedText) + 6f;
+            if (fbHeld && !bandSays) y += UiText.DrawDim(MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, fbForced ? RowByCategoryText : RowLockedText) + 6f;
             y = DrawLogsRow(y, w, k);
-            if (logsHeld && !bandSays) y += UiText.DrawDim(0f, y + 2f, w, logsForced ? RowByCategoryText : RowLockedText) + 6f;
+            if (logsHeld && !bandSays) y += UiText.DrawDim(MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, logsForced ? RowByCategoryText : RowLockedText) + 6f;
             SettingsPart enemies = Ctx.SettingsParts.Get("settings.enemies");
             if (enemies != null) y = enemies(y, w);
 
@@ -404,16 +404,18 @@ namespace ForestOverlay.Modules
         // Logs in the inventory: the label, how many (typed in place), the tick (mock GAME).
         private float DrawLogsRow(float y, float w, RowLook k)
         {
+            float x0 = MenuRows.BandPad, bw = w;   // `w` is the page's band extent; the row sits inside it (T-0882)
+            w -= x0 * 2f;
             bool off = RunLocked("logs");
             bool on = LogsOn;
             int cap = LogCap;
             if (cap != _logCapShownFor) { _logCapShownFor = cap; _logCapShown = cap.ToString(); }
-            LitRow.Mark(Ctx.Lit, SettingRows.Logs, new Rect(0f, y, w, k.H));   // LOGS FULL's row (T-0784)
-            MenuRows.RowLine(0f, y, w);
-            float tickR = w - MenuRows.Inset;
+            LitRow.Mark(Ctx.Lit, SettingRows.Logs, new Rect(0f, y, bw, k.H));   // LOGS FULL's row (T-0784)
+            MenuRows.RowLine(x0, y, w);
+            float tickR = x0 + w;
             Rect num = new Rect(tickR - MenuRows.TickSide - NumGap - MenuRows.NumW, y, MenuRows.NumW, k.H);
-            Rect label = new Rect(0f, y, num.x - 8f, k.H);
-            Rect tick = new Rect(num.xMax, y, w - num.xMax, k.H);
+            Rect label = new Rect(x0, y, num.x - 8f - x0, k.H);
+            Rect tick = new Rect(num.xMax, y, tickR - num.xMax, k.H);
             bool hot = !off && (MenuRows.Hot(label) || MenuRows.Hot(tick));
             MenuRows.Text(label, LogsText, k.Label, TextAnchor.MiddleLeft, off ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.White, false);
             string typed = MenuRows.TypingText(_logCapOwner);
@@ -436,17 +438,19 @@ namespace ForestOverlay.Modules
                 LogSwitch("logs in the inventory", _logsCfg.Value);
             }
             y += k.H;
-            if (_logsStatus.text.Length > 0) y += UiText.DrawDim(0f, y + 2f, w, _logsStatus) + 6f;
+            if (_logsStatus.text.Length > 0) y += UiText.DrawDim(x0, y + 2f, w, _logsStatus) + 6f;
             return y;
         }
 
         private float DrawCaps(float y, float w, RowLook k)
         {
+            float x0 = MenuRows.BandPad, bw = w;   // `w` is the page's band extent; the rows sit inside it (T-0882)
+            w -= x0 * 2f;
             bool forced = Ctx.Run.Forces("itemcaps");
             bool locked = RunLocked("itemcaps");
             bool was = GUI.enabled;
             GUI.enabled = was && !locked;
-            bool flip = MenuRows.BandTick(0f, ref y, w, ItemCapsHead, CapsOn, MenuRows.BandGap);
+            bool flip = MenuRows.BandTick(0f, ref y, bw, ItemCapsHead, CapsOn, MenuRows.BandGap);
             GUI.enabled = was;
             if (flip)
             {
@@ -454,20 +458,20 @@ namespace ForestOverlay.Modules
                 ApplyCaps();
                 LogSwitch("item caps", _capsOnCfg.Value);
             }
-            if (forced || Ctx.Run.Locks("itemcaps")) BandNote(y, w, forced ? ByCategoryText : LockedText, true);
+            if (forced || Ctx.Run.Locks("itemcaps")) BandNote(y, bw, forced ? ByCategoryText : LockedText, true);
 
             if (forced)
             {
                 // The category's numbers, grey: not the runner's to change.
                 for (int i = 0; i < _runCaps.Count && i < _runCapLabels.Count; i++)
                 {
-                    MenuRows.RowLine(0f, y, w);
-                    MenuRows.Text(new Rect(0f, y, w - CrossW - MenuRows.NumW - 8f, k.H), _runCapLabels[i], k.Label, TextAnchor.MiddleLeft, MenuRows.Faint, false);
-                    MenuRows.Text(new Rect(w - CrossW - MenuRows.NumW, y, MenuRows.NumW, k.H), _runCapNumbers[i], k.Value, TextAnchor.MiddleRight, MenuRows.Faint, true);
+                    MenuRows.RowLine(x0, y, w);
+                    MenuRows.Text(new Rect(x0, y, w - CrossW - MenuRows.NumW - 8f, k.H), _runCapLabels[i], k.Label, TextAnchor.MiddleLeft, MenuRows.Faint, false);
+                    MenuRows.Text(new Rect(x0 + w - CrossW - MenuRows.NumW, y, MenuRows.NumW, k.H), _runCapNumbers[i], k.Value, TextAnchor.MiddleRight, MenuRows.Faint, true);
                     y += k.H;
                 }
-                if (_runCapsStatus.text.Length > 0) y += UiText.DrawDim(0f, y + 2f, w, _runCapsStatus) + 2f;
-                y += UiText.DrawDim(0f, y + 2f, w, RunCapsBack) + 6f;
+                if (_runCapsStatus.text.Length > 0) y += UiText.DrawDim(x0, y + 2f, w, _runCapsStatus) + 2f;
+                y += UiText.DrawDim(x0, y + 2f, w, RunCapsBack) + 6f;
                 return y;
             }
 
@@ -475,9 +479,9 @@ namespace ForestOverlay.Modules
             bool repaint = Event.current != null && Event.current.type == EventType.Repaint;
             for (int i = 0; i < _caps.Count && i < _capLabels.Count && i < _capTexts.Count; i++)
             {
-                MenuRows.RowLine(0f, y, w);
-                Rect num = new Rect(w - CrossW - MenuRows.NumW, y, MenuRows.NumW, k.H);
-                MenuRows.Text(new Rect(0f, y, num.x - 8f, k.H), _capLabels[i], k.Label, TextAnchor.MiddleLeft, off ? MenuRows.Faint : MenuRows.White, false);
+                MenuRows.RowLine(x0, y, w);
+                Rect num = new Rect(x0 + w - CrossW - MenuRows.NumW, y, MenuRows.NumW, k.H);
+                MenuRows.Text(new Rect(x0, y, num.x - 8f - x0, k.H), _capLabels[i], k.Label, TextAnchor.MiddleLeft, off ? MenuRows.Faint : MenuRows.White, false);
                 GUIContent owner = _capLabels[i];
                 bool open = _openCapRow == i && repaint && !off;
                 if (open) _openCapRow = -1;
@@ -489,7 +493,7 @@ namespace ForestOverlay.Modules
                     int v;
                     if (GameNumbers.TryParse(kept, ItemCaps.MinCap, ItemCaps.MaxCap, out v)) SetCap(i, v);   // red: not kept
                 }
-                Rect cross = new Rect(w - CrossW, y, CrossW, k.H);
+                Rect cross = new Rect(x0 + w - CrossW, y, CrossW, k.H);
                 bool ch = !off && MenuRows.Hot(cross);
                 if (MenuRows.Repaint) Icons.Draw(IconKind.Cross, cross.center.x + 2f, cross.center.y, 10f, off ? MenuRows.Faint : ch ? MenuRows.Hover : MenuRows.Grey);
                 if (!off && MenuRows.Click(cross)) { MenuRows.CancelTyping(); RemoveCap(i); break; }
@@ -505,8 +509,8 @@ namespace ForestOverlay.Modules
             _capAddDd.SetTaken(_capTaken);
             _capAddDd.Look(k.Value, Mathf.Round(k.H * 36f / 44f));
             bool any = _capChoices.Items.Length > 0;
-            Rect row = new Rect(0f, y, w, k.H);
-            MenuRows.RowLine(0f, y, w);
+            Rect row = new Rect(x0, y, w, k.H);
+            MenuRows.RowLine(x0, y, w);
             if (off || !any) _capAddDd.Close();
             if (!_capAddDd.IsOpen)
             {
@@ -527,7 +531,7 @@ namespace ForestOverlay.Modules
                 // the catalogue not read yet: said, not an empty list
                 string st = Ctx.Inventory.CatalogStatus;
                 if (!ReferenceEquals(st, _capCatalogFor)) { _capCatalogFor = st; _capCatalogText.text = "The item list is not read yet (" + st + ")."; }
-                y += UiText.DrawDim(0f, y + 2f, w, _capCatalogText) + 6f;
+                y += UiText.DrawDim(x0, y + 2f, w, _capCatalogText) + 6f;
             }
             return y;
         }

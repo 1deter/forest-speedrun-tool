@@ -58,6 +58,9 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TipDumps = new GUIContent(
             "Every item id and name the game knows (and the nature guide in a loaded save), written to files for checklists.");
 
+        private static readonly GUIContent TextLive = new GUIContent("Live session");
+        private static readonly GUIContent TipLive = new GUIContent(
+            "Let deter see this game: a code to give deter, whose tools then drive this game through forest.deter.cloud (T-0490).");
         private static readonly GUIContent TextKeys = new GUIContent("Keys");
         private static readonly GUIContent TipKeys = new GUIContent(
             "The developer tools' keys: dumps, type explorer, TAS and QA (the trajectory preview's is under its switch). " +
@@ -72,6 +75,7 @@ namespace ForestOverlay.Modules
         private CollectiblesModule _collectibles;
         private GameFixesModule _fixes;
         private PracticeRunModule _practiceRuns;
+        private LiveLinkModule _live;
         private bool _found;
 
         private Vector2 _scroll;
@@ -100,6 +104,7 @@ namespace ForestOverlay.Modules
                 _deaths = Host.Find<DeathReloadModule>();
                 _fixes = Host.Find<GameFixesModule>();
                 _practiceRuns = Host.Find<PracticeRunModule>();
+                _live = Host.Find<LiveLinkModule>();
                 _found = true;
             }
 
@@ -120,6 +125,10 @@ namespace ForestOverlay.Modules
                 y += 24f;
                 y += UiText.DrawDim(12, y, w - 24, _bridge.StatusText) + 6f;
             }
+
+            // the live session with deter (T-0490): its button, or its code and Stop (T-0885: off the Practice tab)
+            if (_live != null && UiKit.Section(0f, ref y, w, "dev.live", TextLive, null, TipLive, false))
+                y = _live.DrawRow(12f, y, w - 24f);   // the folds' 12-unit indent
 
             if (_views != null && UiKit.Section(0f, ref y, w, "dev.bench", TextBench, null, TipBench, false))
                 y = _views.DrawBenchmarks(y, w);

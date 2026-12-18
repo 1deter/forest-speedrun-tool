@@ -164,5 +164,13 @@ namespace ForestOverlay.Tests
             Assert.True(FeatureBox.DrawPageUnder(true));
             Assert.False(FeatureBox.DrawPageUnder(false));
         }
+
+        [Fact]
+        public void TheBoxIsTheMocksHeight()
+        {
+            // T-0906: docs/mocks/T-0712-first-open.html .fbox measured at 1920 x 1080: 464 px with Spots and six ticks
+            Assert.Equal(464f, FeatureBox.HeightPx(FeatureSet.Count));
+            Assert.Equal(464f - 44f, FeatureBox.HeightPx(FeatureSet.Count - 1));
+        }
     }
 }

@@ -115,7 +115,7 @@ namespace ForestOverlay.Modules
             EscGoesBack();
             FeatureKeys();   // ENTER / A while the box is on, the practice file only (T-0786)
             Dropdown.TakeKeys();   // an open list's letters, whatever window has the focus (T-0512)
-            if (!_search)   // the open tab's own keys too, whatever window has the focus (T-0696)
+            if (!_search && !FeatureBoxOn)   // the open tab's own keys too, whatever window has the focus (T-0696); not under the first-open box, which is modal (T-0786, T-0911)
             {
                 List<OverlayModule> tabs = Host.Tabs();
                 if (_active < tabs.Count) tabs[_active].MenuKeysOutsideWindow();
@@ -134,7 +134,16 @@ namespace ForestOverlay.Modules
         {
             Event esc = Event.current;
             if (esc == null || esc.type != EventType.KeyDown || esc.keyCode != KeyCode.Escape) return;
-            if (_pauseEntry != null && _pauseEntry.OverlayOpen) return;
+            if (_pauseEntry != null && _pauseEntry.OverlayOpen)
+            {
+                // In the pause menu the game's Esc read closes the window - unless the game never read it (a replay is on, T-0903)
+                PauseBackStep step = TakesEscStep(TextFocused());
+                if (step == PauseBackStep.Pass) return;
+                esc.Use();
+                if (step == PauseBackStep.LeaveTextBox) { AskLeaveFocus(); ReleaseFocusIfAsked(); return; }   // a level goes first, as the game's ladder does
+                MenuBack("Esc");
+                return;
+            }
             esc.Use();
             MenuBack("Esc");   // the one log line is PauseEntry's "<key> closed the overlay" when Tick acts on it
         }
@@ -286,6 +295,7 @@ namespace ForestOverlay.Modules
 
             // --- tabs ---
             List<OverlayModule> tabs = Host.Tabs();
+            PracticeUnderBox(tabs);
             if (tabs.Count == 0)
             {
                 WinPx.Label(new Rect(L, 126f, cw, 40f), "No tabs registered.", MStyle(14, TextAnchor.UpperLeft));
@@ -312,7 +322,8 @@ namespace ForestOverlay.Modules
                 // --- the tab's area; a tab taller than it scrolls inside it (the tabs' own scroll views) ---
                 // A tab that insets its own content by the old window's padding is pulled onto the one left edge (T-0628).
                 float inset = tabs[_active].MenuInset;
-                Rect body = new Rect(L - inset, MenuFrame.ContentTop, cw + inset, MenuFrame.ContentHeight);
+                float bodyTop = tabs[_active].MenuBodyTop;
+                Rect body = new Rect(L - inset, MenuFrame.ContentTop + bodyTop, cw + inset, MenuFrame.ContentHeight - bodyTop);
                 WinPx.BeginGroup(body);
                 StallWatch.Tab(tabs[_active].Index);
                 Dropdown.BeginFrame();

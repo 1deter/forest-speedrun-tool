@@ -9,6 +9,21 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.478 - 2026-12-18
+
+- Changed: Every tab's title, tab row, BACK line and page bodies sit at their design heights; Settings and Views rows sit inside their bands, and scrolled pages no longer stack empty bands.
+- Changed: Edit HUD matches its design: it hides the game's title menu, Esc steps back one page at a time, Values lists only the design's values with a simpler item page, and the key row reads DRAG, DRAG AN EDGE, RIGHT-CLICK, ALT.
+- Changed: Practice matches its design: LOCAL / ONLINE at the design's size, TIMES | EDIT pages, SPLITS beside ATTEMPTS with ALL | KEPT, and a plain empty screen with F6 NEW SPOT HERE.
+- New: Practice: pick an attempt and press ENTER to watch its replay or P to pin it; on ONLINE, pick a top time to WATCH that runner's run.
+- Changed: Practice ONLINE shows a picked spot as its title and the SPLIT / BEST and RUNNER / TIME tables only; DUPLICATE and REMOVE are held for after 1.0.
+- Changed: Views: REPLAY has one camera row and no extra values block, RUN LINES shows the speed colours and three Label ticks, WORLD puts the unit on the value (60 m).
+- Changed: The 100% tab keeps a group's header at the top of every column it runs into; the held-key list names drawings "Drawing N" and to-do items in the book's words.
+- Changed: The timer backdrop is 86% by default (a saved 62% moves to 86% once).
+- Fixed: Esc closes an open dropdown or box first, then the menu; Esc on the game's Options page goes back to the pause menu.
+- Fixed: The game's Controls and Gameplay options no longer draw their values twice.
+- Fixed: The 100% peek key no longer crashes.
+- Fixed: "Deleted." leaves after about 8 s without cutting a waiting group prompt.
+
 ## v0.24.477 - 2026-12-17
 
 - Changed: Settings > Game > Item caps > + Item lists the shorter name first on a tie (MODERN BOW before MODERN BOW FLASHLIGHT), as Values + does.

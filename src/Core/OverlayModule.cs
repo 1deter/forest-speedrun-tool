@@ -209,6 +209,10 @@ namespace ForestOverlay.Core
         /// one 72-unit edge.
         public virtual float MenuInset { get { return 0f; } }
 
+        /// Units the fullscreen menu pushes this tab's area down from the content top (a tab with
+        /// no sub-page row starts its body at the mocks' 200 px, T-0881; MenuFrame.BodyPlain).
+        public virtual float MenuBodyTop { get { return 0f; } }
+
         public virtual void Shutdown() { }
     }
 }

@@ -39,6 +39,18 @@ namespace ForestOverlay.Data
                 : quoted + ": idle - Restart turns practice mode on and arms it.";
         }
 
+        /// True when the strip's line is worth drawing: a reason Restart cannot do its job (no spawn
+        /// point, a savestate action still running, run mode's lock). The ordinary states (idle, armed,
+        /// running, teleport only) are the bottom line's and the HUD's to say, not a note on the page
+        /// (the T-0712 practice mock draws none, T-0884).
+        public static bool IsReason(string name, bool hasSpawn, RunRecorder.RunState state, bool busy, bool restartLocked)
+        {
+            if (name == null) return false;
+            if (!hasSpawn) return true;
+            if (state == RunRecorder.RunState.Running || state == RunRecorder.RunState.Armed) return false;
+            return busy || restartLocked;
+        }
+
         /// What F7 and the Runs tab's Restart act on (author, 2026-10-10):
         /// the selection when it changed since the last placement, else the
         /// current spot (a death's revive and the auto-restart place without selecting).

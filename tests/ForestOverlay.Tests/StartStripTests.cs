@@ -73,5 +73,16 @@ namespace ForestOverlay.Tests
             Assert.False(StartStrip.FollowsSelection(null, false, "A"));
             Assert.False(StartStrip.FollowsSelection("D", false, "A"));
         }
+
+        [Fact]
+        public void OnlyAReasonIsWorthANote()
+        {
+            Assert.False(StartStrip.IsReason(null, false, Idle, false, false));
+            Assert.False(StartStrip.IsReason("a", true, Idle, false, false));
+            Assert.True(StartStrip.IsReason("a", false, Idle, false, false));
+            Assert.True(StartStrip.IsReason("a", true, Idle, true, false));
+            Assert.True(StartStrip.IsReason("a", true, Idle, false, true));
+            Assert.False(StartStrip.IsReason("a", true, RunRecorder.RunState.Armed, true, true));
+        }
     }
 }

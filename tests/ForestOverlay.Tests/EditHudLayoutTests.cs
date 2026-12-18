@@ -13,6 +13,49 @@ namespace ForestOverlay.Tests
     // ------------------------------------------------------------------
     public class EditHudLayoutTests
     {
+        // The list's pitch and frame in mock px at 1080p (measured on docs/mocks/T-0712-edithud.html, 1920x1080:
+        // side x 40, y 70, 400 wide, padding 22 / 20 / 18, h1 to first row 43, list rows 40, Values rows 34, foot 20 + 20).
+        [Fact]
+        public void TheListsGeometryIsTheMocksAt1080p()
+        {
+            float u = EditHudLayout.Unit1080;
+            Assert.InRange(EditHudLayout.ListRowH * u, 39.6f, 40.4f);
+            Assert.InRange(EditHudLayout.ValueRowH * u, 33.6f, 34.4f);
+            Assert.InRange(EditHudLayout.TitleH * u, 42.6f, 43.4f);
+            Assert.InRange(EditHudLayout.ListW * u, 399.5f, 400.5f);
+            Assert.InRange(EditHudLayout.MarginX * u, 39.6f, 40.4f);
+            Assert.InRange(EditHudLayout.TopY * u, 69.6f, 70.4f);
+            Assert.InRange(EditHudLayout.PadX * u, 21.6f, 22.4f);
+            Assert.InRange(EditHudLayout.PadTop * u, 19.6f, 20.4f);
+            Assert.InRange(EditHudLayout.PadBottom * u, 17.6f, 18.4f);
+            Assert.InRange(EditHudLayout.FootGap * u, 19.6f, 20.4f);
+            Assert.InRange(EditHudLayout.FootH * u, 19.6f, 20.4f);
+            Assert.Equal(1080f / 768f, UiScale.WindowFactor(1080));
+        }
+
+        // The title's box is the h1's 29 px line (mock box y 90-119, centre 104.5 at 1080p: 70 + 20 pad + 14.5), and the
+        // row fonts floor to the mock's 18 px (list rows) and 16 px (Values / option rows) at 1080p.
+        [Fact]
+        public void TheTitleAndRowFontsAreTheMocks()
+        {
+            float u = EditHudLayout.Unit1080;
+            Assert.InRange(EditHudLayout.TitleBoxH * u, 28.6f, 29.4f);
+            float centre = EditHudLayout.TopY * u + EditHudLayout.PadTop * u + EditHudLayout.TitleBoxH * u / 2f;
+            Assert.InRange(centre, 104f, 105f);
+            Assert.True(EditHudLayout.TitleBoxH <= EditHudLayout.TitleH);
+            Assert.Equal(18, UiScale.WindowFontPx(EditHudLayout.ListLabelUnits, UiScale.WindowFactor(1080)));
+            Assert.Equal(16, UiScale.WindowFontPx(EditHudLayout.ValueLabelUnits, UiScale.WindowFactor(1080)));
+        }
+
+        // The Timer page's 100% LINES chooser has no row in any T-0712 mock: cut behind one switch; the lines are in the
+        // lists mock under the clock, so the saved choice still parses and draws (T-0920).
+        [Fact]
+        public void TheHundredLinesChooserIsCutToTheMockButItsLinesStay()
+        {
+            Assert.True(HundredTimerLines.ChooserCutToMock);
+            Assert.Equal(new[] { HundredTimerLines.Total }, HundredTimerLines.Parse(HundredTimerLines.Format(new List<string> { HundredTimerLines.Total })));
+        }
+
         private static readonly string[] Lines = { "Previous", "SumOfBest", "BestPossible", "Attempts" };
 
         [Fact]
@@ -140,6 +183,25 @@ namespace ForestOverlay.Tests
             Assert.Equal(800f - 56f - 60f - 24f, EditHudLayout.ListHeight(2000f, 800f, 56f, 60f, 24f));
             Assert.Equal(120f, EditHudLayout.ListHeight(50f, 800f, 56f, 60f, 24f));
             Assert.Equal(120f, EditHudLayout.ListHeight(400f, 200f, 56f, 60f, 24f));   // a tiny screen keeps the minimum
+        }
+
+        // T-0877: Esc steps out one level, and at the list it is DONE (back to the menu)
+        [Fact]
+        public void EscLeavesALevelThenIsDone()
+        {
+            Assert.Equal(EditEsc.LeaveLevel, EditHudLayout.Esc(true, false, true));
+            Assert.Equal(EditEsc.Done, EditHudLayout.Esc(true, false, false));
+            Assert.Equal(EditEsc.None, EditHudLayout.Esc(false, false, false));
+            Assert.Equal(EditEsc.None, EditHudLayout.Esc(true, true, true));   // the search view has its own Esc
+        }
+
+        // T-0877: the title's menu goes only while the edit look shows at the title
+        [Fact]
+        public void TheTitleMenuHidesOnlyUnderEditHudAtTheTitle()
+        {
+            Assert.True(EditHudLayout.HidesTitleMenu(true, true));
+            Assert.False(EditHudLayout.HidesTitleMenu(true, false));
+            Assert.False(EditHudLayout.HidesTitleMenu(false, true));
         }
     }
 }

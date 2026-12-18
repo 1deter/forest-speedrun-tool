@@ -114,6 +114,15 @@ namespace ForestOverlay.Modules
 
         private static string Onoff(OverlayFeatures f, Feature x) { return f.On(x) ? "on" : "off"; }
 
+        /// The page under the first-open box is Practice (the mock and T-0786), whatever tab was last in use: the
+        /// box is modal and shown once, so nothing is lost by it (T-0906).
+        private void PracticeUnderBox(System.Collections.Generic.List<OverlayModule> tabs)
+        {
+            if (!FeatureBoxOn) return;
+            for (int i = 0; i < tabs.Count; i++)
+                if (tabs[i].Id == "practice") { _active = i; return; }
+        }
+
         /// The box, centred over `area` (the tab's body, local coordinates).
         private void DrawFeatureBox(Rect area)
         {
@@ -122,21 +131,23 @@ namespace ForestOverlay.Modules
             if (!FeatureBoxOn) return;   // answered by the key above
             OverlayFeatures feats = Ctx.Features;
             float bw = FeatureBox.Width(area.width);
-            float row = MenuRows.RowH, pad = 24f;
-            float bh = pad + 36f + row * (1 + FeatureSet.Count) + 14f + 40f + pad * 0.5f;
+            // The mock's box (T-0712-first-open .fbox, measured at 1920 x 1080: 760 x 464 px): a 1 px edge and 32 px of
+            // padding (33 to the content), the title line 28 + 14, seven 44 px rows, 26, the 22 px footer line (T-0906).
+            float row = MenuRows.RowH, pad = MenuFrame.Units(33f), titleH = MenuFrame.Units(28f), footH = MenuFrame.Units(22f);
+            float bh = MenuFrame.Units(FeatureBox.HeightPx(FeatureSet.Count));   // 464 px
             Rect box = new Rect((area.width - bw) * 0.5f, Mathf.Max(8f, (area.height - bh) * 0.25f), bw, bh);
             MenuRows.Fill(box, MenuRows.BoxBg);
             MenuRows.Frame(box, MenuRows.BoxEdge);   // the mock's 1 px grey edge (T-0812)
             float x = box.x + pad, right = box.xMax - pad, y = box.y + pad;
-            MenuRows.Text(new Rect(x, y, right - x, 30f), FeatTitle, 18, TextAnchor.MiddleLeft, MenuRows.White, false);
-            y += 36f;
+            MenuRows.Text(new Rect(x, y, right - x, titleH), FeatTitle, 18, TextAnchor.MiddleLeft, MenuRows.White, false);
+            y += MenuFrame.Units(42f);
 
             // Spots: always there
             float sw = MenuRows.Width(FeatSpots, MenuRows.LabelSize, false);
             MenuRows.Text(new Rect(x, y, sw + 2f, row), FeatSpots, MenuRows.LabelSize, TextAnchor.MiddleLeft, MenuRows.White, false);
             float nx = x + FeatNoteX();
             MenuRows.Text(new Rect(nx, y + 1f, right - nx - 100f, row), FeatSpotsNote, FeatNoteSize, TextAnchor.MiddleLeft, FeatNote, false);
-            MenuRows.Text(new Rect(right - 80f - MenuRows.Inset, y, 80f, row), FeatAlways, 10, TextAnchor.MiddleRight, MenuRows.Grey, false);
+            MenuRows.Text(new Rect(right - 80f, y, 80f, row), FeatAlways, 10, TextAnchor.MiddleRight, MenuRows.Grey, false);
             y += row;
 
             for (int i = 0; i < FeatureSet.Count; i++)
@@ -145,12 +156,12 @@ namespace ForestOverlay.Modules
                 bool on = feats.On(f);
                 Rect r = new Rect(x, y, right - x, row);
                 MenuRows.RowLine(x, y, right - x);
-                bool hot = MenuRows.Hot(r);
-                Color tint = hot ? MenuRows.Hover : MenuRows.White;
+                // no hover light: the mock has none on a row (T-0906)
+                Color tint = MenuRows.White;
                 float lw = MenuRows.Width(FeatNames[i], MenuRows.LabelSize, false);
                 MenuRows.Text(new Rect(x, y, lw + 2f, row), FeatNames[i], MenuRows.LabelSize, TextAnchor.MiddleLeft, tint, false);
                 MenuRows.Text(new Rect(nx, y + 1f, right - nx - 40f, row), FeatNotes[i], FeatNoteSize, TextAnchor.MiddleLeft, FeatNote, false);
-                MenuRows.Tick(right - MenuRows.Inset, y + row * 0.5f, on, hot);
+                MenuRows.Tick(right, y + row * 0.5f, on, false);   // its right edge on the content's (the mock's 33 px)
                 if (MenuRows.Click(r))
                 {
                     feats.Change(f, !on);
@@ -160,20 +171,20 @@ namespace ForestOverlay.Modules
             }
 
             // footer: A EVERYTHING / NOTHING at the left, ENTER CONTINUE at the right
-            y += 14f;
+            y += MenuFrame.Units(26f);
             GUIContent all = feats.AllOn ? FeatNothing : FeatEverything;
-            float kw = MenuRows.KeyCap(x, y + 13f, FeatKeyA, MenuRows.White);
-            Rect allR = new Rect(x, y, kw + 12f + MenuRows.Width(all, 15, false) + 4f, 26f);
+            float kw = MenuRows.KeyCap(x, y + footH * 0.5f, FeatKeyA, MenuRows.White);
+            Rect allR = new Rect(x, y, kw + 12f + MenuRows.Width(all, 15, false) + 4f, footH);
             bool aHot = MenuRows.Hot(allR);
-            MenuRows.Text(new Rect(x + kw + 12f, y, allR.width, 26f), all, 15, TextAnchor.MiddleLeft, aHot ? MenuRows.Hover : MenuRows.White, false);
+            MenuRows.Text(new Rect(x + kw + 12f, y, allR.width, footH), all, 15, TextAnchor.MiddleLeft, aHot ? MenuRows.Hover : MenuRows.White, false);
             if (MenuRows.Click(allR)) FeaturesAll();
 
             float cw = MenuRows.Width(BoxContinue, 15, false), ew = MenuRows.Width(BoxEnter, 10, false) + 12f;
-            Rect go = new Rect(right - cw - 12f - ew, y, cw + 12f + ew, 26f);
+            Rect go = new Rect(right - cw - 12f - ew, y, cw + 12f + ew, footH);
             bool hot2 = MenuRows.Hot(go);
             Color tint2 = hot2 ? MenuRows.Hover : MenuRows.White;
-            MenuRows.KeyCap(go.x, y + 13f, BoxEnter, tint2);
-            MenuRows.Text(new Rect(go.x + ew + 12f, y, cw + 2f, 26f), BoxContinue, 15, TextAnchor.MiddleLeft, tint2, false);
+            MenuRows.KeyCap(go.x, y + footH * 0.5f, BoxEnter, tint2);
+            MenuRows.Text(new Rect(go.x + ew + 12f, y, cw + 2f, footH), BoxContinue, 15, TextAnchor.MiddleLeft, tint2, false);
             if (MenuRows.Click(go)) AnswerFeatures("CONTINUE");
         }
     }

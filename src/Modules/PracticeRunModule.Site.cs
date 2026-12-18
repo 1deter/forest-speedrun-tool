@@ -203,6 +203,61 @@ namespace ForestOverlay.Modules
             if (ReferenceEquals(PickedRunner, e) && _timer.ReferenceKind == Reference.Runner) _timer.SelectReference();
         }
 
+        // --- watching an online top time (T-0878): the website's run file, then the local WatchAttempt ---
+        private readonly Dictionary<long, Attempt> _onlineRuns = new Dictionary<long, Attempt>();   // fetched run files, by run id
+        private readonly List<long> _onlineOrder = new List<long>();   // the cache's run ids, oldest first
+        private long _onlineFetching;
+
+        /// Takes the words to show for a watch ("" clears them).
+        public delegate void Say(string text);
+
+        /// A top time's run file is on its way.
+        public bool OnlineFetching { get { return _onlineFetching != 0; } }
+
+        /// The fetched run `id` is the one being watched.
+        public bool WatchingOnline(long id)
+        {
+            Attempt a;
+            return _onlineRuns.TryGetValue(id, out a) && Watching(a);
+        }
+
+        /// WATCH / STOP on an online top time: the run's file is fetched once, then played by the replay
+        /// camera like a saved attempt. `say` takes the words to show ("" clears them); `stillPicked` says whether the
+        /// run is still the one picked when the fetch lands (else it is only cached).
+        public void WatchOnlineRun(long id, string runner, Say say, System.Func<bool> stillPicked)
+        {
+            Attempt a;
+            if (_onlineRuns.TryGetValue(id, out a)) { say(WatchAttempt(a, SiteName(id, runner))); return; }
+            if (_onlineFetching != 0) return;
+            if (string.IsNullOrEmpty(SiteUrl)) { say("No website address set (Settings)."); return; }
+            _onlineFetching = id;
+            say("Fetching " + runner + "'s run...");
+            Ctx.Runner.StartCoroutine(WatchOnlineRoutine(id, runner, say, stillPicked));
+        }
+
+        private IEnumerator WatchOnlineRoutine(long id, string runner, Say say, System.Func<bool> stillPicked)
+        {
+            long code = 0;
+            string body = null, error = null;
+            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("GET", SiteBoard.RunFileUrl(SiteUrl, id), null, null, null, 30f,
+                delegate(long c, string b, string err) { code = c; body = b; error = err; }));
+            _onlineFetching = 0;
+            string why;
+            Attempt a = OnlineRunFile.Parse(code, body, error, runner, out why);
+            if (a == null)
+            {
+                say(why);
+                Ctx.Log.LogWarning("Site run " + id + " (" + runner + "): " + why);
+                yield break;
+            }
+            OnlineRunFile.Remember(_onlineRuns, _onlineOrder, id, a);
+            Ctx.Log.LogInfo("Site run " + id + " (" + runner + ", " + Format(a.Duration) + "): " + a.Samples.Count + " samples - to watch.");
+            if (stillPicked != null && !stillPicked()) { say(""); yield break; }   // let go or another picked meanwhile: cached only
+            say(WatchAttempt(a, SiteName(id, runner)));
+        }
+
+        private static string SiteName(long id, string runner) { return "site run " + id + " (" + runner + ")"; }
+
         private void PickRunner(int index)
         {
             if (_others.Count == 0) return;

@@ -110,6 +110,18 @@ namespace ForestOverlay.Data
             return i < 0 ? null : _values[i];
         }
 
+        /// Rewrites the stored value of `key` through `change` (a profile file from before a default moved, T-0893);
+        /// true when it changed. A file with no such key is left alone.
+        public bool Rewrite(string key, Converter<string, string> change)
+        {
+            int i = IndexOf(key);
+            if (i < 0 || change == null) return false;
+            string now = change(_values[i]);
+            if (now == null || now == _values[i]) return false;
+            _values[i] = OneLine(now);
+            return true;
+        }
+
         public void Set(string key, string value)
         {
             if (string.IsNullOrEmpty(key)) return;

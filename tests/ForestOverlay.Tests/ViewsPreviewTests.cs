@@ -10,10 +10,10 @@ namespace ForestOverlay.Tests
         [Fact]
         public void Layout_TwoColumnsAndPreview_At16x9()
         {
-            ViewsLayout.Plan p = ViewsLayout.Make(1278f, 2, 474f);
+            ViewsLayout.Plan p = ViewsLayout.Make(1278f, 2, MenuFrame.ColW);
             Assert.Equal(2, p.Cols);
             Assert.Equal(ViewsLayout.ColW, p.Col);
-            Assert.Equal(ViewsLayout.PreviewW, p.Preview);
+            Assert.Equal(ViewsLayout.PreviewBandW, p.Preview);
             Assert.Equal(2 * (ViewsLayout.ColW + ViewsLayout.Gap), p.PreviewX);
             Assert.True(p.PreviewX + p.Preview <= 1278f);
         }
@@ -21,31 +21,31 @@ namespace ForestOverlay.Tests
         [Fact]
         public void Layout_StacksTheColumnsAt4x3_PreviewStays()
         {
-            ViewsLayout.Plan p = ViewsLayout.Make(923f, 2, 474f);
+            ViewsLayout.Plan p = ViewsLayout.Make(923f, 2, MenuFrame.ColW);
             Assert.Equal(1, p.Cols);
-            Assert.Equal(ViewsLayout.PreviewW, p.Preview);
+            Assert.Equal(ViewsLayout.PreviewBandW, p.Preview);
             Assert.Equal(ViewsLayout.ColW + ViewsLayout.Gap, p.PreviewX);
         }
 
         [Fact]
         public void Layout_PreviewShrinksThenHides()
         {
-            ViewsLayout.Plan s = ViewsLayout.Make(700f, 1, 474f);
+            ViewsLayout.Plan s = ViewsLayout.Make(700f, 1, MenuFrame.ColW);
             Assert.Equal(1, s.Cols);
             Assert.Equal(700f - ViewsLayout.ColW - ViewsLayout.Gap, s.Preview);
-            ViewsLayout.Plan n = ViewsLayout.Make(600f, 2, 474f);
+            ViewsLayout.Plan n = ViewsLayout.Make(600f, 2, MenuFrame.ColW);
             Assert.Equal(0f, n.Preview);
             Assert.Equal(1, n.Cols);
-            Assert.Equal(474f, n.Col);
-            ViewsLayout.Plan tiny = ViewsLayout.Make(300f, 2, 474f);
+            Assert.Equal(MenuFrame.ColW, n.Col);
+            ViewsLayout.Plan tiny = ViewsLayout.Make(300f, 2, MenuFrame.ColW);
             Assert.Equal(300f, tiny.Col);
         }
 
         [Fact]
         public void Layout_OneColumnPageNeverAsksTwo()
         {
-            Assert.Equal(1, ViewsLayout.Make(1278f, 1, 474f).Cols);
-            Assert.Equal(1, ViewsLayout.Make(3000f, 1, 474f).Cols);
+            Assert.Equal(1, ViewsLayout.Make(1278f, 1, MenuFrame.ColW).Cols);
+            Assert.Equal(1, ViewsLayout.Make(3000f, 1, MenuFrame.ColW).Cols);
         }
 
         [Fact]
@@ -162,6 +162,23 @@ namespace ForestOverlay.Tests
             Assert.False(shown);
             ViewsPreviewMath.ReplayFigure(2, out x, out y, out s, out shown);
             Assert.True(shown); Assert.True(s < 1f);
+        }
+
+        [Theory]
+        [InlineData(1278f, 2)]
+        [InlineData(1278f, 1)]   // REPLAY asks for one column: the rule is still drawn before PREVIEW
+        [InlineData(700f, 1)]
+        public void ARuleSitsBeforeThePreviewWhateverTheColumnCount(float w, int wanted)
+        {
+            ViewsLayout.Plan p = ViewsLayout.Make(w, wanted, MenuFrame.ColW);
+            Assert.True(p.Preview > 0f);
+            Assert.Equal(p.PreviewX - ViewsLayout.Gap * 0.5f, ViewsLayout.PreviewRuleX(p));
+        }
+
+        [Fact]
+        public void NoPreviewNoRule()
+        {
+            Assert.Equal(-1f, ViewsLayout.PreviewRuleX(ViewsLayout.Make(300f, 1, MenuFrame.ColW)));
         }
     }
 }

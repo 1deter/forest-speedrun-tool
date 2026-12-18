@@ -115,12 +115,41 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < rows; i++)
             {
                 bool can = _cpRowUsable[i] && !_cpRestoring;
-                if (MenuRows.ActionRow(x, ref y, w, k, _cpLines[i], RestartWord, can)) RestartFromCheckpoint(i);
+                if (MenuRows.ActionRow(x, ref y, w, k, CutToRow(i, _cpLines[i], w, k, RestartWord), RestartWord, can)) RestartFromCheckpoint(i);
             }
-            if (_cpUsable.Count > 0 && MenuRows.ActionRow(x, ref y, w, k, _cpHeader, DeleteStatesWord, true)) deleteAsked = true;
+            if (_cpUsable.Count > 0 && MenuRows.ActionRow(x, ref y, w, k, CutToRow(-1, _cpHeader, w, k, DeleteStatesWord), DeleteStatesWord, true)) deleteAsked = true;
             else if (_cpUsable.Count == 0) y += UiText.Note(x, y + 2f, w, _cpHeader) + 4f;
             if (_cpStatus.text.Length > 0) y += UiText.Draw(x, y + 2f, w, _cpStatus) + 4f;
             return y;
+        }
+
+        // A row's sentence cut with "..." to the room before its action (T-0896: it ran into RESTART /
+        // DELETE STATES); kept until the text or the room moves. Slot -1 is the header's.
+        private readonly List<ForestOverlay.Data.CutMemo> _cutMemo = new List<ForestOverlay.Data.CutMemo>();
+        private readonly List<GUIContent> _cutShown = new List<GUIContent>();
+        private readonly GUIContent _cutProbe = new GUIContent("");
+        private System.Func<string, float> _cutMeasure;
+        private int _cutSize;
+
+        private float CutWidth(string t)
+        {
+            _cutProbe.text = t;
+            return MenuRows.Width(_cutProbe, _cutSize, false);
+        }
+
+        private GUIContent CutToRow(int slot, GUIContent full, float w, RowLook k, GUIContent action)
+        {
+            int at = slot + 1;
+            while (_cutMemo.Count <= at) { _cutMemo.Add(new ForestOverlay.Data.CutMemo()); _cutShown.Add(new GUIContent("")); }
+            if (_cutMeasure == null) _cutMeasure = CutWidth;
+            _cutSize = k.Label;
+            // ActionRow's label room, less a gap before the action
+            float room = Mathf.Max(0f, w - k.Pad * 2f - MenuRows.ActionWidth(action, k.Value) - 16f - 4f);
+            ForestOverlay.Data.CutMemo m = _cutMemo[at];
+            m.Update(full.text, room, k.Label, _cutMeasure);
+            GUIContent shown = _cutShown[at];
+            if (!ReferenceEquals(shown.text, m.Text)) shown.text = m.Text;
+            return shown;
         }
 
         /// How many checkpoint states of the armed spot are on disk (the ask's count).

@@ -15,8 +15,25 @@ namespace ForestOverlay.Data
     /// The timer page's option groups a layout may not use.
     public enum TimerOption { SplitsShown, Backdrop, Columns, Headings, UnderTheClock, Colours }
 
+    /// What one Esc does in Edit HUD (T-0773, T-0877).
+    public enum EditEsc { None, LeaveLevel, Done }
+
     public static class EditHudLayout
     {
+        /// One Esc in Edit HUD steps out one level: a typed value, an open list or a
+        /// nested page first (ESC BACK), and at the list itself it is DONE - back to
+        /// the menu, as a click on DONE (ESC DONE, T-0877). None while not editing
+        /// (or in the search view, which has its own Esc).
+        public static EditEsc Esc(bool editing, bool search, bool levelOpen)
+        {
+            if (!editing || search) return EditEsc.None;
+            return levelOpen ? EditEsc.LeaveLevel : EditEsc.Done;
+        }
+
+        /// The title's own menu is hidden while the Edit HUD look shows at the title
+        /// (in a game the pause list is slid out already; T-0877).
+        public static bool HidesTitleMenu(bool editLook, bool atTitle) { return editLook && atTitle; }
+
         /// Whether layout `look` uses `option`: a layout hides what it does
         /// not draw and never rewrites it (the setting keeps its value). The
         /// transparent and compact layouts have no backdrop; the clock alone
@@ -152,6 +169,18 @@ namespace ForestOverlay.Data
         }
 
         // --- the list's side ------------------------------------------------
+
+        // --- the list's geometry in window units (T-0890; mock docs/mocks/T-0712-edithud.html at 1080p) ---
+        /// Screen pixels per window unit at 1080p (WindowFactor: 1080 / the 768 reference).
+        public const float Unit1080 = 1080f / 768f;
+        /// The mock's list row (40 px), Values / option row (34), page title step (h1 29 px + 14), list width (400),
+        /// its x (40) and y (70), side padding (22), top (20), bottom (18), the foot's gap above (20) and height (20).
+        public const float ListRowH = 28.44f, ValueRowH = 24.18f, TitleH = 30.6f, ListW = 284.4f, MarginX = 28.4f, TopY = 49.8f,
+                           PadX = 15.6f, PadTop = 14.2f, PadBottom = 12.8f, FootGap = 14.2f, FootH = 14.2f;
+        /// The title's text box: the h1's line, 29 px (centre 104.5 px at 1080p; a taller box centres it lower).
+        public const float TitleBoxH = 20.6f;
+        /// Font sizes in window units: a list row 13 (18 px, the mock's 18), a Values / option row 12 (16 px, the mock's 16).
+        public const int ListLabelUnits = 13, ValueLabelUnits = 12;
 
         /// The list's height (T-0813): its content, at least 120, and never down
         /// into the key row along the bottom (`keysH` px tall, `gap` above it).

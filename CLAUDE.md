@@ -169,12 +169,12 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-17 (project mode: merge thread, batch 19; v0.24.477
-  pre-release, .442-.477 wait for the promote):** merged PR 71 (T-0875
-  Item caps tie order; T-0872 the site attempt page's red reasons; T-0874
-  e2e timed flake filed) at its tested c8eacb83, plus the tester notes
-  (PR 71 checks, v0.24.476 smoke T-0873, handover). Tag and smoke
-  (T-0876) from the PC tester. Parked: docs/tasks.md. Next: the
+- **2026-12-18 (project mode: merge thread, batch 20; v0.24.478
+  pre-release, .442-.478 wait for the promote):** merged PR 73 (UI sweep
+  fixes to the T-0712 mocks, T-0877..T-0935) at its tested b0fefb5a, plus
+  the tester notes (PR 73 checks and re-checks, e2e reports, T-0639 live
+  check, handover 2026-12-17f). Tag and smoke (T-0939) from the PC tester
+  after the overnight crash rig. Parked: docs/tasks.md. Next: the
   coordinator's next runs; docs/areas/cloud.md for project mode.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3

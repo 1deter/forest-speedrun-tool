@@ -189,7 +189,7 @@ task confirmed or back to `needs: none`, then `qa_todo from_tasks`.
 
 The same bridge, driven in a **consenting runner's** game instead of the
 author's, relayed through forest.deter.cloud. The runner presses **Let
-deter see my game** (Practice tab, under the start strip), gets a
+deter see this game** (Dev build: the Developer tab's Live session fold; the Practice tab until T-0885), gets a
 6-character code and tells it to deter; the MCP server's remote mode
 connects with the code. The runner never runs a script: the dev drives,
 with consent, and the runner can stop it at any time.

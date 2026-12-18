@@ -43,6 +43,7 @@ namespace ForestOverlay.Modules
 
         private ConfigEntry<bool> _splitsPanel, _timerInPanel;
         private ConfigEntry<float> _panelX, _panelY, _panelWidth, _panelOpacity;
+        private ConfigEntry<bool> _opacityMoved;
         private ConfigEntry<int> _panelRows;
         // T-0742 (mock T-0712-timer rev 3c): the look, column headings, the three colours.
         private ConfigEntry<string> _lookCfg, _aheadCfg, _behindCfg, _goldCfg;
@@ -225,6 +226,16 @@ namespace ForestOverlay.Modules
             Reference savedCmp;
             if (RunsBoard.ParseOwnKind(_compareCfg.Value, out savedCmp)) { ReferenceKind = savedCmp; _prevOwn = savedCmp; }
             _panelOpacity = c.Bind("Splits", "PanelOpacity", TimerLayout.DefaultOpacity, "Opacity of the panel's background, 0 (none) to 1 (solid). The text stays solid.");
+            // 62% was the default until T-0893 (86%, the author's decision of 2026-12-16): a value still on it moves once.
+            ConfigEntry<bool> opacityMoved = c.Bind("Splits", "PanelOpacityMoved", false,
+                "Set once the panel backdrop's old default (62%) was moved to the new one (86%); leave it.");
+            float nextOpacity = TimerLayout.MoveOldOpacity(_panelOpacity.Value, opacityMoved.Value);
+            _opacityMoved = opacityMoved;   // set by HudWidgets once the profile files moved too (RegisterSplitsProfile)
+            if (nextOpacity != _panelOpacity.Value)
+            {
+                _panelOpacity.Value = nextOpacity;
+                ctx.Log.LogInfo("Splits: the panel backdrop moved from the old default 62% to " + Mathf.RoundToInt(nextOpacity * 100f) + "%.");
+            }
             _timerInPanel = c.Bind("Splits", "TimerInPanel", true,
                 "The run timer inside the splits panel, as in LiveSplit (false: on its own - the HUD's Run timer value). Not read while cut to the mock (T-0849): the clock stays in the panel.");
             bool[] colDefaults = TimerLayout.ColumnDefaults;
@@ -270,6 +281,8 @@ namespace ForestOverlay.Modules
         private void RegisterSplitsProfile()
         {
             HudWidgets profiles = Host.Hud.Widgets;
+            // the profile files hold the backdrop too and put it back on load: they move first, then the flag is set (T-0893)
+            profiles.RegisterProfileMigration("Splits.PanelOpacity", TimerLayout.MoveOldOpacityText, _opacityMoved);
             profiles.RegisterProfileEntry(_splitsPanel, null);
             profiles.RegisterProfileEntry(_timerInPanel, SplitsOptionApplier(_timerInPanel));
             profiles.RegisterProfileEntry(_panelX, null, ProfileUnit.X);
@@ -714,7 +727,7 @@ namespace ForestOverlay.Modules
             }
             if (!HudEditing) return;
             int op = Mathf.RoundToInt(Opacity * 100f);
-            if (op != _opacityShown) { _opacityShown = op; _opacityText.text = op.ToString(); }   // the number, no unit (T-0773)
+            if (op != _opacityShown) { _opacityShown = op; _opacityText.text = op + "%"; }   // the mock reads 62% (T-0895)
             int pw = Mathf.RoundToInt(PanelWidthNow), pr = PanelRowsNow;
             if (pw != _sizeShownW || pr != _sizeShownRows)
             {
@@ -1516,7 +1529,7 @@ namespace ForestOverlay.Modules
             _orderDockVersion = widgets.TextVersion;
             _dockedKeysNow.Clear();
             List<int> docked = widgets.DockedLines;
-            for (int i = 0; i < docked.Count; i++) _dockedKeysNow.Add(HudLines.All[docked[i]].ConfigKey);
+            for (int i = 0; i < docked.Count; i++) if (HudLines.Offered(docked[i])) _dockedKeysNow.Add(HudLines.All[docked[i]].ConfigKey);   // a value with no row (cut to the mock) is not in the order (T-0920)
             _orderEntries = EditHudLayout.ClockOrder(saved, LineKeys, _dockedKeysNow);
             _orderItems.Clear();
             for (int i = 0; i < _orderEntries.Count; i++)
@@ -1786,7 +1799,7 @@ namespace ForestOverlay.Modules
         private float DrawHundredPicks(float y, float w)
         {
             CollectiblesModule hundred = Hundred;
-            if (hundred == null) return y;
+            if (hundred == null || HundredTimerLines.ChooserCutToMock) return y;   // the chooser has no row in any mock; the lines still draw (T-0920)
             EditRows.Heading(ref y, w, HundredHead);
             IList<HundredChoice> choices = hundred.TimerChoices();
             for (int i = 0; i < choices.Count; i++)
