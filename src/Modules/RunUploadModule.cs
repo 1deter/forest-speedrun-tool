@@ -97,6 +97,8 @@ namespace ForestOverlay.Modules
             _url = ctx.Config.Bind("Site", "Url", SiteProtocol.DefaultUrl, "The website's address.");
             _token = ctx.Config.Bind("Site", "Token", "",
                 "Given by the website on the first upload; it proves who sent the runs. Keep it private.");
+            _linked = ctx.Config.Bind("Site", "LinkedName", "",
+                "The linked speedrun.com account's name as the website last said (T-0750); runs carry it in place of the typed name. Empty = not linked.");
             // T-0478: the runner id became random; an install registered
             // under the old Steam-id hash asks the site once to move its
             // runs to the new id. No token yet = nothing to move.
@@ -274,8 +276,9 @@ namespace ForestOverlay.Modules
         // --- the speedrun.com link (T-0750, Settings > General; the site's GET /api/runner/src) ---
 
         /// The linked speedrun.com account's name; "" when not linked or not known yet.
-        public string LinkedName { get { return _linkedName; } }
-        private string _linkedName = "";
+        /// Kept in the config, so a restart and an offline website keep it (T-0750 revise).
+        public string LinkedName { get { return _linked != null && _linked.Value != null ? _linked.Value : ""; } }
+        private ConfigEntry<string> _linked;
         private bool _linkBusy, _linkWanted;
         private float _linkNext;
         private const float LinkRecheck = 60f;
@@ -308,9 +311,10 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogWarning("Upload: speedrun.com link not read: " + (error ?? "HTTP " + code + " " + (SiteProtocol.Field(body, "error") ?? "")).Trim() + ".");
                 yield break;
             }
-            if (name == _linkedName) yield break;
-            _linkedName = name;
-            Ctx.Log.LogInfo(name.Length > 0 ? "Upload: speedrun.com account linked - the name is " + name + "." : "Upload: no speedrun.com account linked.");   // log: Upload
+            if (_linked == null || name == LinkedName) yield break;
+            _linked.Value = name;
+            if (name.Length > 0) Ctx.Log.LogInfo("Upload: speedrun.com account linked - runs carry its name, " + name + ".");
+            else Ctx.Log.LogInfo("Upload: no speedrun.com account linked - runs carry the typed name.");
         }
 
         // --- Delete my runs (T-0748, Settings > General; the site's DELETE /api/runner/data, T-0478) ---

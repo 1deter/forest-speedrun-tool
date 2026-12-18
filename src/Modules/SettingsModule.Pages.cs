@@ -713,8 +713,6 @@ namespace ForestOverlay.Modules
             {
                 if (_edit == EditName) CancelEdit();
                 if (_linkedShown.text != linked) _linkedShown.text = linked;
-                // the runs carry the linked name: kept as the runner name, as a typed one is
-                if (_timer != null && _timer.RunnerNameShown != null && _timer.RunnerNameShown != linked) _timer.SetRunnerName(linked);
                 MenuRows.SourcedRow(0f, ref y, cw, MenuRows.PageRow, NameText, SrcSourceText, _linkedShown);
                 if (MenuRows.ActionRow(0f, ref y, cw, MenuRows.PageRow, RunsSiteText, OpenText, _upload.CanSignIn)) _upload.SignInOnSite();
                 y = Note(y, cw, _upload.SignInStatus);
@@ -722,9 +720,9 @@ namespace ForestOverlay.Modules
             else
             {
                 if (_timer != null) y = DrawNameRow(y, cw);
-                if (_upload != null)
+                // no account yet (nothing sent): no row, as before (I-0261; a reason in its place: I-0269)
+                if (_upload != null && _upload.HasAccount)
                 {
-                    // live once the website knows this install (its first run sent, I-0261)
                     if (MenuRows.ActionRow(0f, ref y, cw, MenuRows.PageRow, SrcRowText, SignInText, _upload.CanSignIn)) _upload.SignInOnSite();
                     y = Note(y, cw, _upload.SignInStatus);
                 }

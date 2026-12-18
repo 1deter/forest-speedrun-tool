@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-296 prefixes from 1353 log calls.
+296 prefixes from 1354 log calls.
 
 ## `ActionRecorder`
 
@@ -3001,7 +3001,6 @@ Written by PracticeModule.Edit.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; 
 - info `Upload: hold back off - nothing was ever uploaded, so nothing to show.`
 - warning `Upload: sent.txt not updated after the release: <ex.Message>`
 - warning `Upload: the held count was not read: <..>.`
-- info `<..><name><..>` *(declared)*
 - info `Upload: <name> -> <added> new, <existing> already on the site<..>.`
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`
@@ -3013,6 +3012,7 @@ Written by PracticeModule.Edit.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; 
 - warning `Upload: could not queue a run of '<segment.Id>': <ex.Message>`
 - warning `Upload: delete of this runner's runs not made: <..>.`
 - info `Upload: deleting this runner's runs and attempts from the website.`
+- info `Upload: no speedrun.com account linked - runs carry the typed name.`
 - info `Upload: one-time question answered - <..>`
 - warning `Upload: register failed: <..>.`
 - info `Upload: registered on <baseUrl> as '<name>' (<id>).`
@@ -3021,6 +3021,7 @@ Written by PracticeModule.Edit.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; 
 - warning `Upload: runner id not moved yet: <..>; retry in <..> s.`
 - info `Upload: runs <..> and attempts <..> are one switch now: <..>.`
 - info `Upload: sending finished runs and run attempts to the website <..> (the Runs tab).`
+- info `Upload: speedrun.com account linked - runs carry its name, <name>.`
 - warning `Upload: speedrun.com link not read: <..>.`
 - warning `Upload: start state not queued: <ex.Message>`
 - info `Upload: the one-switch notice is on screen.`
