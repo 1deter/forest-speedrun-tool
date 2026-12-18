@@ -99,3 +99,34 @@ From the shots against the mocks (rendered in the built-in browser; explicit-hei
 - Font weight and size of LOCAL / ONLINE and the tab words against the mock in Montserrat.
 - The game's own Options sliders (s17-controls) look like smeared grey bars with a boxed track: the game's art or an overlay draw? A person should look at it.
 - The yellow notice edge, red NOT edge and hold ring pixels (step 23), the replay-bar keys after a replay, the dim "TURN 0 deg" and "GRID 1 M" values in the zone editor row (low contrast), the speed of the fetch text.
+
+## Re-check on 29da4ca9 (PC tester, 2026-12-17 23:40-23:50, Dev build, 2560x1664, EXPO off)
+
+Steam restarted first (`steam.exe -shutdown`, start -silent): `Apps\242760 Running` read 0 before the launch. It read 1 again after the suite's own `game close` (T-0926 still stands).
+
+| Step | Result | Evidence | Shots (bridge folder) |
+|---|---|---|---|
+| 25 e2e | 6/7 | `python scripts/e2e.py --evidence`: launch, restart, timed, restores, tabs, inventory_fps pass; runmode FAIL "no log line Run mode: attempt started within 120 s (the Normal run spot's Restart)" - the known cause, log line 627 `Run mode: 'e2e run (Normal)' loads as practice - no official run while the practice pack is loaded.` (T-0721; same as runs 20-33). All hygiene lines ok (uploads, god mode, slot unchanged, config, git). Report: tasks/notes/e2e-pr73-29da4ca9-report.md | e2e-tab-* |
+| 13 REPLAY | PASS | No paragraph, no "Replay bar values" block (d1300b99); Camera one row CHASE / FIRST PERSON / TOP / FREE; Ghost, Opacity, Buildings, Events, Comparison run WATCH. WATCH with no timed spot says "No timed segment - Go to one in the Practice tab first." (start / stop with a recording not driven on this head; Part A passed it) | pr73d-s13-replay, pr73d-s13-watch |
+| T-0931 Views rule | PASS | 1 px rule before PREVIEW on WORLD and on REPLAY | mcp-234553-337, pr73d-s13-replay |
+| T-0932 Edit HUD keys | PASS | Key row reads DRAG MOVE, DRAG AN EDGE SIZE, RIGHT-CLICK BACK TO THE COLUMN, ALT NO SNAPPING; no DRAG THE GRIP | pr73d-edithud |
+| T-0894 Options BACK, T-0933 status timeout, T-0910 to-do words | NOT CHECKED | T-0933 is at revise on this head; T-0894 / T-0910 left for the next in-game pass | - |
+
+## Re-check list on b0fefb5a (PC tester, 2026-12-17/18 23:56-00:10, Dev build, 2560x1664, EXPO off)
+
+Steam restarted before the launch (Running 0). e2e `--evidence`: 6/7 again - launch, restart, timed, restores, tabs, inventory_fps pass; runmode FAIL with the known cause (`'e2e run (Normal)' loads as practice`, T-0721); hygiene all ok. Report: tasks/notes/e2e-pr73-b0fefb5a-report.md. 2560 px game = 1.541 px a mock px.
+
+| # | Task | Result | Evidence | Shots (bridge folder) |
+|---|---|---|---|---|
+| 1 | T-0886 | PASS | REPLAY: Camera, Ghost, Opacity, Buildings, Events, Comparison run WATCH; no paragraph, no "Replay bar values" block | pr73e-1-replay |
+| 2 | T-0894 | PASS | Pause > OPTIONS, Esc: back on the pause menu's main page (OPTIONS highlighted), menu still open. Esc close + Esc open within ~0.6 s, OPTIONS again: the Options page is still open 2 s later | pr73e-2-pause, -options, -options-esc, -options-again |
+| 3 | T-0910 | PASS (tab) | 100% MISSING: to-do rows EXPLORE WET CAVE / LEDGE CAVE / WATERFALL CAVE; ALL lists SET UP CAMP, FIND AND COOK FOOD, KEEP EXPLORING HANGING CAVE, FIND A NEW SACRIFICE, FIND LIVE SACRIFICE; drawings DRAWING N / DRAWING ?. The held-key panel was not opened (peek key unbound); it draws the same names | mcp-000159-493, pr73e-3-missing |
+| 4 | T-0932 | PASS (29da4ca9) | Key row DRAG / DRAG AN EDGE / RIGHT-CLICK / ALT, no grip item; MainWindowModule unchanged since | pr73d-edithud |
+| 5 | T-0933 | PASS (half) | Delete a spot: "Deleted." at the pane foot 1 s after, gone at 9.5 s. Group-prompt half NOT CHECKED: the spot was made over the bridge (`CreateNew`), which skips the prompt; F6 (SendInput) and a click on the foot's F6 NEW SPOT HERE line did nothing with the window open on Practice LOCAL (the line is drawn as text, no button; why F6 did not fire not looked into) | pr73e-5-local, -delete, -deleted-1s, -deleted-9s |
+| 6 | T-0929 | PASS | LOCAL / ONLINE cap height 23 game px, the same as Views' WORLD / RUN LINES (23); first group band (SEGMENTS) top at 462 game px = 299.8 mock px | pr73e-6-localwords, pr73e-5-local |
+| 7 | T-0935 | PASS | ONLINE > Elevator Boost: title large with BY MAKS, a rule, SPLIT / BEST and # / RUNNER / TIME tables; no bands, no DOWNLOADED line, no DUPLICATE / REMOVE. Table header text centre 472 game px (306 mock; header row top about 292) | pr73e-7-online, pr73e-7-picked |
+| 8 | T-0930 | PASS | WORLD reads "Draw distance ... 30 m", "Skip bigger than ... 88 m" (this install's values, not the mock's 60 / 30); no Zones row; LARGEST DRAWN at the row gap. Dragged to 200: "200 m" sits 20 game px clear of the track end | mcp-000126-355, pr73e-8-skip-drag |
+| 9 | T-0931 | PASS | Rule left of PREVIEW on WORLD, RUN LINES and REPLAY | mcp-000126-355, pr73e-9-runlines, pr73e-1-replay |
+| 10 | T-0934 | PASS | ALL: SKETCHES AND SCHEMATICS whole in one column (7 rows); ANIMALS 1 / 2 / 3 each under their own band, no headerless run-on; tab width as before (PASSENGERS at the right edge) | mcp-000159-493 |
+
+Clean-up: the test spot deleted in game; the install put back by restore-t0612u.py before the rig.
