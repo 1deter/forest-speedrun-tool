@@ -179,12 +179,12 @@ namespace ForestOverlay.Tests
         [Fact]
         public void ANewProfileIsLean()
         {
-            // The timer: delta and split time, no summary lines, 8 rows, 62%.
+            // The timer: delta and split time, no summary lines, 8 rows, 86% (62% before T-0893).
             Assert.Equal(new[] { true, true, false, false, false, false, false }, TimerLayout.ColumnDefaults);
             Assert.All(TimerLayout.LineDefaults, on => Assert.False(on));
             Assert.Equal(9, TimerLayout.LineDefaults.Length);
             Assert.Equal(8, TimerLayout.DefaultShown);
-            Assert.Equal(0.62f, TimerLayout.DefaultOpacity);
+            Assert.Equal(0.86f, TimerLayout.DefaultOpacity);
             // The finish screen: split time and delta; best possible time and attempts; 10 rows.
             Assert.Equal(new[] { true, true, false, false, false }, TimerLayout.ResultColumnDefaults);
             Assert.Equal(new[] { true, true, false, false, false }, TimerLayout.ResultLineDefaults);
@@ -246,6 +246,33 @@ namespace ForestOverlay.Tests
             Assert.Null(p.Get("Splits.Look"));
             Assert.Null(p.Get("Splits.ColumnHeadings"));
             Assert.Equal(TimerLook.Panel, TimerLayout.ParseLook(p.Get("Splits.Look")));
+        }
+
+        [Fact]
+        public void TheOldBackdropDefaultMovesOnceAndAPickedOneStays()
+        {
+            // T-0893: 62% was the default, 86% is (author, 2026-12-16)
+            Assert.Equal(0.86f, TimerLayout.MoveOldOpacity(0.62f, false));
+            Assert.Equal(0.62f, TimerLayout.MoveOldOpacity(0.62f, true));    // moved once; a later hand pick of 62 stays
+            Assert.Equal(0.7f, TimerLayout.MoveOldOpacity(0.7f, false));     // a value the runner set stays
+            Assert.Equal(0f, TimerLayout.MoveOldOpacity(0f, false));
+        }
+
+        [Fact]
+        public void AProfileFileMovesBeforeItIsPutIn()
+        {
+            // T-0893: every profile save wrote 0.62; the files move first, so loading one does not bring 62 back
+            HudProfile old = HudProfile.Parse("@Splits.PanelOpacity = 0.62\n@Splits.Look = Panel\n");
+            Assert.True(old.Rewrite("Splits.PanelOpacity", TimerLayout.MoveOldOpacityText));
+            float loaded = float.Parse(old.Get("Splits.PanelOpacity"), System.Globalization.CultureInfo.InvariantCulture);
+            Assert.Equal(0.86f, loaded);
+            Assert.Equal("Panel", old.Get("Splits.Look"));
+            // a picked value, a missing key and an odd text stay
+            HudProfile mine = HudProfile.Parse("@Splits.PanelOpacity = 0.7\n");
+            Assert.False(mine.Rewrite("Splits.PanelOpacity", TimerLayout.MoveOldOpacityText));
+            Assert.Equal("0.7", mine.Get("Splits.PanelOpacity"));
+            Assert.False(mine.Rewrite("Splits.Nope", TimerLayout.MoveOldOpacityText));
+            Assert.Equal("x", TimerLayout.MoveOldOpacityText("x"));
         }
     }
 }

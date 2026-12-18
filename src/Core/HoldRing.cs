@@ -70,7 +70,7 @@ namespace ForestOverlay.Core
             if (_tex == null || size != _size)
             {
                 if (_tex != null) Object.Destroy(_tex);
-                _tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+                _tex = new Texture2D(size, size, TextureFormat.RGBA32, false, true);   // linear: the bytes are the colour as is (T-0905)
                 _tex.hideFlags = HideFlags.HideAndDontSave;
                 _tex.filterMode = FilterMode.Bilinear;
                 _tex.wrapMode = TextureWrapMode.Clamp;

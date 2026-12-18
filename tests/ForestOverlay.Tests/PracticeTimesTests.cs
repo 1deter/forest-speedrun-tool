@@ -50,6 +50,28 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void FooterKeepsNewSpotForThePressThatEndedTheFind()
+        {
+            Assert.True(SpotFind.FooterMakesSpot(true, false, true));    // typing
+            Assert.True(SpotFind.FooterMakesSpot(false, true, true));    // the press landed on the footer first
+            Assert.False(SpotFind.FooterMakesSpot(false, false, true));  // find line left: F6 line
+            Assert.False(SpotFind.FooterMakesSpot(true, true, false));   // nothing to make
+        }
+
+        [Fact]
+        public void TheLatchHoldsFromThePressThroughTheButtonsRelease()
+        {
+            // MouseDown off the find line: the tab latches, the footer's button uses the press
+            bool latched = SpotFind.FooterMakesSpot(true, false, true);
+            latched = SpotFind.LatchAfter(latched, false);               // the Used MouseDown
+            Assert.True(SpotFind.FooterMakesSpot(false, latched, true)); // drags / repaints: button still there
+            latched = SpotFind.LatchAfter(latched, false);
+            Assert.True(SpotFind.FooterMakesSpot(false, latched, true)); // MouseUp: the button draws and clicks
+            latched = SpotFind.LatchAfter(latched, true);
+            Assert.False(SpotFind.FooterMakesSpot(false, latched, true)); // after it, the F6 line again
+        }
+
+        [Fact]
         public void EnterMakesASpotOnlyWhenNothingMatches()
         {
             string[] names = { "Cave 5", "Plane" };
@@ -205,13 +227,36 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void ColumnsSplitTheRestEvenly()
+        public void PracticeFileTabsRunPracticeViewsCollectiblesSettingsUpdates()
         {
-            float fx, fw, ex;
-            PracticeLayout.Columns(1000f, 318f, 14f, out fx, out fw, out ex);
-            Assert.Equal(332f, fx);
-            Assert.Equal(fw, 1000f - ex);
-            Assert.Equal(327f, fw);
+            Assert.True(TabOrders.Practice < TabOrders.Views);
+            Assert.True(TabOrders.Views < TabOrders.Collectibles);
+            Assert.True(TabOrders.Collectibles < TabOrders.Settings);
+            Assert.True(TabOrders.Settings < TabOrders.Updates);
+        }
+
+        [Fact]
+        public void FramesAreTheMocksFromThePaneX()
+        {
+            // 1920x1080 stage: the pane at mock 608 (96 + 512), 1124 wide, the frames 84 apart (T-0898)
+            float paneW, fw, ex;
+            float paneX = MenuFrame.Units(512f);
+            PracticeLayout.Frames(MenuFrame.Units(1728f), paneX, MenuFrame.Units(1124f), MenuFrame.Units(84f), out paneW, out fw, out ex);
+            Assert.Equal(MenuFrame.Units(1124f), paneW, 2);
+            Assert.Equal(MenuFrame.Units(520f), fw, 2);
+            Assert.Equal(paneX + fw + MenuFrame.Units(84f), ex, 2);
+        }
+
+        [Fact]
+        public void FramesShrinkWithANarrowTab()
+        {
+            float paneW, fw, ex;
+            PracticeLayout.Frames(500f, 379f, 832f, 62f, out paneW, out fw, out ex);
+            Assert.Equal(121f, paneW);
+            Assert.Equal(29.5f, fw);
+            PracticeLayout.Frames(300f, 379f, 832f, 62f, out paneW, out fw, out ex);
+            Assert.Equal(0f, paneW);
+            Assert.Equal(0f, fw);
         }
 
         [Fact]
@@ -278,6 +323,138 @@ namespace ForestOverlay.Tests
 
             float[] none = SpotBest.Golds(2, null, new List<UnfinishedAttempt>(), "r");
             Assert.True(float.IsNaN(none[0]) && float.IsNaN(none[2]));
+        }
+
+        // --- the TIMES page, T-0896 / T-0897 -----------------------------------------------------
+
+        [Fact]
+        public void TimesAreTheMocksPrecision()
+        {
+            Assert.Equal("0:19.9", SpotClock.Time(19.94f));
+            Assert.Equal("0:10.9", SpotClock.Time(10.918f));     // the old line said 10.918 and the row 10.92
+            Assert.Equal("1:12.8", SpotClock.Time(72.8f));
+            Assert.Equal("14:32.1", SpotClock.Time(872.1f));
+            Assert.Equal("1:02:03.4", SpotClock.Time(3723.4f));
+            Assert.Equal("-", SpotClock.Time(float.NaN));
+            Assert.Equal("+0.7", SpotClock.Delta(0.7f));
+            Assert.Equal("-1.4", SpotClock.Delta(-1.4f));
+            Assert.Equal("+1:02.3", SpotClock.Delta(62.3f));
+            Assert.Equal("", SpotClock.Delta(float.NaN));
+        }
+
+        [Fact]
+        public void ColumnsEndAtTheInsetAndFollowEachOtherByTheirGaps()
+        {
+            float[] w = { 0f, 30f, 30f, 40f }, g = { 25f, 25f, 25f, 25f }, xs = new float[4];
+            ColumnLayout.Place(w, g, 4, 10f, 300f, 7f, xs);
+            Assert.Equal(10f, xs[0]);
+            Assert.Equal(10f + 300f - 7f - 40f, xs[3]);
+            Assert.Equal(xs[3] - 25f - 30f, xs[2]);
+            Assert.Equal(xs[2] - 25f - 30f, xs[1]);
+            ColumnLayout.Place(w, g, 4, 10f, 60f, 7f, xs);   // too narrow: never left of the table
+            Assert.True(xs[1] >= 10f);
+        }
+
+        [Fact]
+        public void LinesOfDifferentHeightsFitWholeAndScrollToTheEnd()
+        {
+            float[] h = { 27f, 30f, 30f, 27f, 30f, 30f };
+            Assert.Equal(2, LineFit.Visible(h, 6, 0, 60f));     // 27 + 30 fits, the next does not
+            Assert.Equal(1, LineFit.Visible(h, 6, 0, 10f));     // at least one line
+            Assert.Equal(6, LineFit.Visible(h, 6, 0, 500f));
+            Assert.Equal(0, LineFit.MaxFirst(h, 6, 500f));       // all fit
+            Assert.Equal(4, LineFit.MaxFirst(h, 6, 60f));        // the last two fill it
+            Assert.Equal(0, LineFit.Visible(h, 0, 0, 60f));
+        }
+
+        [Fact]
+        public void KeptShowsThePinnedThenTheBestThenTheLastFive()
+        {
+            // newest first: 0..8; all kept; 7 pinned; 3 is the quickest finished; 8 has no recording
+            int n = 9;
+            var order = new List<int>(); for (int i = 0; i < n; i++) order.Add(i);
+            var kept = new List<bool>(); var pinned = new List<bool>(); var dur = new List<float>();
+            for (int i = 0; i < n; i++) { kept.Add(i != 8); pinned.Add(i == 7); dur.Add(i == 3 ? 10f : 12f + i); }
+            dur[1] = float.NaN;   // unfinished: never the best
+            int[] group = new int[n];
+            KeptPick.Pick(order, kept, pinned, dur, group);
+            Assert.Equal(KeptPick.Pinned, group[7]);
+            Assert.Equal(KeptPick.Best, group[3]);
+            Assert.Equal(KeptPick.LastFive, group[0]);
+            Assert.Equal(KeptPick.LastFive, group[1]);
+            Assert.Equal(KeptPick.LastFive, group[2]);
+            Assert.Equal(KeptPick.LastFive, group[4]);
+            Assert.Equal(KeptPick.LastFive, group[5]);
+            Assert.Equal(KeptPick.None, group[6]);   // the sixth newest left out
+            Assert.Equal(KeptPick.None, group[8]);   // no recording
+        }
+
+        [Fact]
+        public void PinsRoundTripAsOneNameALine()
+        {
+            var pins = new HashSet<string> { "a.run", "b.run" };
+            var back = new HashSet<string>();
+            PinFile.Parse(PinFile.Write(pins), back);
+            Assert.Equal(2, back.Count);
+            Assert.Contains("b.run", back);
+            PinFile.Parse("\n  x.run \r\n\n", back);
+            Assert.Single(back);
+            Assert.Contains("x.run", back);
+        }
+
+        [Fact]
+        public void ABestSplitThatIsAlsoTheBestSegmentIsGold()
+        {
+            float[] pb = { 18.2f, 63.1f, 135.9f };
+            float[] best = { 18.2f, 44.9f, 70.0f };
+            Assert.True(SpotBest.IsGold(pb, best, 0));
+            Assert.True(SpotBest.IsGold(pb, best, 1));    // 63.1 - 18.2 = 44.9
+            Assert.False(SpotBest.IsGold(pb, best, 2));   // 72.8 against a best of 70.0
+            Assert.False(SpotBest.IsGold(pb, best, 5));
+        }
+
+        [Fact]
+        public void TheMockLeavesOutTheBreadcrumbAndWhatItHasNoRowFor()
+        {
+            Assert.False(PracticeMock.ShowsStatus("-> UIsweepA (where its save puts you)"));
+            Assert.False(PracticeMock.ShowsStatus(""));
+            Assert.True(PracticeMock.ShowsStatus("Times cleared."));
+            Assert.False(PracticeMock.ShowOnlineExtras);   // T-0935: no bands, tag, DUPLICATE / REMOVE on ONLINE
+            Assert.False(ViewsMock.ShowZonesRow);   // T-0930: the mock has no Zones row
+            Assert.Equal(16, PracticeMock.PageWordSize);   // T-0929: LOCAL / ONLINE at Views' page-row size
+            Assert.True(PracticeMock.StatusLive(0f));
+            Assert.True(PracticeMock.StatusLive(PracticeMock.StatusSeconds - 0.1f));
+            Assert.False(PracticeMock.StatusLive(PracticeMock.StatusSeconds));
+            // T-0933: a waiting prompt and an autosave failure with unsaved spots do not fade; a finished action does.
+            Assert.True(PracticeMock.StatusLasts("Made here.", true, 0));
+            Assert.True(PracticeMock.StatusLasts("Autosave failed - see log (2 unsaved). Retrying.", false, 2));
+            Assert.False(PracticeMock.StatusLasts("Autosave failed - see log (0 unsaved). Retrying.", false, 0));
+            Assert.False(PracticeMock.StatusLasts("Deleted.", false, 3));
+            Assert.False(PracticeMock.ShowMore);
+        }
+
+        [Fact]
+        public void ALabelDrawsOnlyTheMocksFieldsWhileItsExtrasAreOffAndTheStoredChoiceStays()
+        {
+            MarkSpec stored = MarkSpec.Parse("time,delta,segment,speed,ch:Health,item:Soda,wrap");
+            MarkSpec drawn = stored.Limited(false);
+            Assert.True(drawn.Time && drawn.Delta && drawn.Speed);
+            Assert.False(drawn.Segment);
+            Assert.Empty(drawn.Channels);
+            Assert.Empty(drawn.Items);
+            Assert.False(drawn.Wrap);
+            Assert.Equal(3, drawn.FieldCount);
+            // the stored choice is untouched, and with the extras on it is what draws
+            Assert.Equal("time,delta,segment,speed,ch:Health,item:Soda,wrap", stored.Serialize());
+            Assert.Same(stored, stored.Limited(true));
+            // the text a checkpoint draws: time only, no "seg" and no stats
+            float[] times = { 10f, 25f };
+            string text = MarkLabels.LabelText(drawn, null, times, 1, 1);
+            Assert.DoesNotContain("seg", text);
+            Assert.DoesNotContain("Health", text);
+            Assert.Equal(SplitTable.Time(25f, 1), text);
+            // only hidden fields on: nothing visible is chosen
+            Assert.Equal(0, MarkSpec.Parse("segment,ch:Health").Limited(false).FieldCount);
         }
     }
 }

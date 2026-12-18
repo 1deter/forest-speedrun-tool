@@ -173,7 +173,7 @@ namespace ForestOverlay.Tests
             var blocks = HundredLayout.Assemble(l.Entries, new[] { 9, 10 }, null);
             var items = blocks[0].Groups[0].Items;
             Assert.Equal(8, items.Count);
-            Assert.Equal("Drawing 9", items[0].Name);
+            Assert.True(items[0].Found);
             Assert.True(items[1].Found);
             Assert.False(items[2].Found);
             Assert.Equal("Drawing ?", items[2].Name);
@@ -291,6 +291,34 @@ namespace ForestOverlay.Tests
             Assert.Equal("TOTAL", choices[0].Key);
             Assert.Equal(new[] { "TOTAL", "B:A", "G:A/one", "G:A/two", "B:B" }, choices.ConvertAll(c => c.Key).ToArray());
             Assert.True(choices[2].Indented);
+        }
+
+        [Fact]
+        public void Split_AGroupThatFitsAColumnMovesOverWholeNotHeaderless()   // T-0934
+        {
+            var lines = HundredLayout.Lines(Block("X", Group("a", 3, 0), Group("b", 3, 0)), false);
+            var cols = HundredLayout.Split(lines, 80, 2);
+            Assert.Equal(2, cols.Count);
+            Assert.Equal(4, cols[0].Count);   // a and its three items
+            Assert.Equal(HundredLineKind.Group, cols[1][0].Kind);
+            Assert.Equal("B", cols[1][0].Text);
+            Assert.Equal(4, cols[1].Count);
+        }
+
+        [Fact]
+        public void Split_AGroupTallerThanAColumnRepeatsItsHeaderOnTheNext()   // T-0934
+        {
+            var lines = HundredLayout.Lines(Block("X", Group("a", 5, 0)), false);
+            var cols = HundredLayout.Split(lines, 50, 3);
+            Assert.True(cols.Count >= 2);
+            for (int c = 0; c < cols.Count; c++)
+            {
+                Assert.Equal(HundredLineKind.Group, cols[c][0].Kind);
+                Assert.Equal("A", cols[c][0].Text);
+            }
+            int items = 0;
+            foreach (var col in cols) foreach (var l in col) if (l.Kind == HundredLineKind.Item) items++;
+            Assert.Equal(5, items);
         }
     }
 }

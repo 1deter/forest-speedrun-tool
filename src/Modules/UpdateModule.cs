@@ -23,10 +23,11 @@ namespace ForestOverlay.Modules
 
         public const string TabId = "update";
         public override string Id { get { return TabId; } }
+        public override float MenuBodyTop { get { return MenuFrame.BodyPlain; } }
         public override string DisplayName { get { return "Updates"; } }
         public override bool HasTab { get { return true; } }
         public override string TabTitle { get { return "Updates"; } }
-        public override int TabOrder { get { return 70; } }
+        public override int TabOrder { get { return TabOrders.Updates; } }
 
         private UpdateChecker _checker;
         private bool _autoOpened;
@@ -551,7 +552,7 @@ namespace ForestOverlay.Modules
             if (box) GUI.enabled = false;
 
             // left: the version line and the Tool row; a vertical rule; right: the changelog
-            float colW = Mathf.Min(MenuRows.ColW, Mathf.Floor(w * 0.385f));   // a column is 640 px at most (T-0773)
+            float colW = Mathf.Min(MenuRows.RowsW, Mathf.Floor(w * 0.385f));   // a column's rows are 640 px at most (T-0773)
             float vx = Mathf.Floor(w * 0.407f);
             float rx = Mathf.Floor(w * 0.432f);
             DrawLeft(0f, colW);
@@ -703,11 +704,11 @@ namespace ForestOverlay.Modules
         private void DrawSwitchBox(float w, float h)
         {
             MenuRows.Fill(new Rect(0f, 0f, w, h), new Color(0f, 0f, 0f, 0.6f));
-            float bw = Mathf.Min(400f, w - 20f), pad = 22f, iw = bw - pad * 2f;
+            float bw = Mathf.Min(SwitchBox.WidthUnits, w - 20f), pad = 22f, iw = bw - pad * 2f;   // the mock's 640 px (T-0907)
             if (_boxLinesForW != iw) { _boxLinesForW = iw; _boxLinesH = WinPx.CalcHeight(MenuRows.Wrap(NoteSize), _boxLines, iw); }
             bool runEnds = RunGoing;
             float bh = pad + 28f + 12f + _boxLinesH + (runEnds ? 18f : 0f) + 18f + 26f + pad;
-            Rect box = new Rect(Mathf.Floor((w - bw) * 0.5f), Mathf.Floor(Mathf.Max(0f, (h - bh) * 0.4f)), bw, bh);
+            Rect box = new Rect(Mathf.Floor((w - bw) * 0.5f), Mathf.Floor(SwitchBox.Top(h, bh, MenuBodyTop)), bw, bh);
             MenuRows.Fill(box, MenuRows.BoxBg);
             MenuRows.Frame(box, MenuRows.BoxEdge);
             float x = box.x + pad, y = box.y + pad;

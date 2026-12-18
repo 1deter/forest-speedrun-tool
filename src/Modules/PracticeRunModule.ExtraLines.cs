@@ -85,8 +85,8 @@ namespace ForestOverlay.Modules
 
         private static readonly GUIContent TipMoreLines = new GUIContent(
             "Draw more runs as lines beside the comparison, each in its own colour with its name along it. Aim the crosshair at a line to see whose it is and the time there.");
-        private static readonly GUIContent TextXPb = new GUIContent("Personal best");
-        private static readonly GUIContent TextXLast = new GUIContent("Last run");
+        private static readonly GUIContent TextXPb = new GUIContent("Best");
+        private static readonly GUIContent TextXLast = new GUIContent("Last");
         private static readonly GUIContent TextXBest = new GUIContent("Best segments");
         private static readonly GUIContent TipXPb = new GUIContent("The personal best on this spot, as a line.");
         private static readonly GUIContent TipXLast = new GUIContent("The last finished run on this spot, as a line.");

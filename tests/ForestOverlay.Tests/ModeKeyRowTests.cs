@@ -95,6 +95,42 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ARowJustTooWideSqueezesItsGapBeforeItWraps()
+        {
+            // T-0902: the zone editor's eleven items are 1640 px of words and caps plus ten 24 px gaps = 1880,
+            // 40 px over what the 1920 p stage leaves after the left margin
+            float[] w = { 100f, 100f, 100f, 100f, 100f, 100f, 100f, 100f, 100f, 100f, 640f };
+            float[] x = new float[11];
+            int[] row = new int[11];
+            int rows = KeyRowLayout.Place(w, null, 11, 40f, 1880f, 1f, x, row);
+            Assert.Equal(1, rows);
+            float gap = (1840f - 1640f) / 10f;
+            Assert.Equal(40f + 100f + gap, x[1], 3);
+            Assert.True(gap < 24f && gap >= KeyRowLayout.MinItemGap);
+            Assert.Equal(1880f, x[10] + w[10], 2);
+        }
+
+        [Fact]
+        public void AGapThatWouldSqueezeTooFarWrapsAtTheFullGap()
+        {
+            float[] w = { 300f, 300f, 300f };
+            float[] x = new float[3];
+            int[] row = new int[3];
+            // 900 of items in 910: the squeezed gap would be 5, under the 12 floor
+            Assert.Equal(2, KeyRowLayout.Place(w, null, 3, 0f, 910f, 1f, x, row));
+            Assert.Equal(324f, x[1]);
+        }
+
+        [Fact]
+        public void ScaleHoldsToTheStageWidthOnANarrowScreen()
+        {
+            Assert.Equal(1f, KeyRowLayout.Scale(1080f, 1920f));
+            Assert.Equal(1f, KeyRowLayout.Scale(1080f, 2560f));   // wider than 16:9: the height's scale
+            Assert.Equal(2560f / 1920f, KeyRowLayout.Scale(1664f, 2560f), 4);   // 16:10: the width's
+            Assert.Equal(1280f / 1920f, KeyRowLayout.Scale(1024f, 1280f), 4);   // 5:4
+        }
+
+        [Fact]
         public void ItemWidthAndScale()
         {
             Assert.Equal(60f + 10f + 40f + 10f + 20f, KeyRowLayout.ItemWidth(60f, 40f, 20f, 1f));

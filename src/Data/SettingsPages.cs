@@ -65,6 +65,8 @@ namespace ForestOverlay.Data
             "run.resultsToggle", "run.resultsWebsite",
             "run.showTimer", "timer.free.startStop", "timer.free.reset", "timer.free.split", "timer.free.undoSplit",
             "panel.main", "ui.toggleAll", "ui.toggleInfo", "panel.search",
+            // OVERLAY TABS in the tab row's order (Data/TabOrders, T-0888: they ran in reverse)
+            "tab.practice", "tab.debugview", "tab.collectibles", "tab.settings", "tab.update", "tab.qa", "tab.developer",
         };
 
         /// Where a key's row sits in its group: its place in the mock's order, else after them.
@@ -135,6 +137,7 @@ namespace ForestOverlay.Data
             "replay.pause", "replay.back", "replay.forward", "replay.back5", "replay.forward5", "replay.frameBack", "replay.frameForward",
             "replay.slower", "replay.faster", "replay.view", "replay.splits", "replay.inputs", "replay.actions", "replay.cursor", "replay.restart",
             "fly.forward", "fly.back", "fly.left", "fly.right", "fly.down", "fly.up", "fly.fast", "fly.slow",
+            "live.stop", "live.click", "live.done", "live.reply",
         };
         private static readonly string[] LabelTexts =
         {
@@ -148,6 +151,7 @@ namespace ForestOverlay.Data
             "Pause", "Back 1 s", "Forward 1 s", "Back 5 s", "Forward 5 s", "Back a frame", "Forward a frame",
             "Slower", "Faster", "Next view", "Splits", "Inputs", "Actions", "Cursor", "From the start",
             "Forward", "Back", "Left", "Right", "Down", "Up", "Fast", "Slow",
+            "Live: stop", "Live: click steps", "Live: answer", "Live: reply",   // the Dev build's live-session keys (T-0888): short as the rest
         };
 
         /// The row's words: short, a key's description otherwise; an

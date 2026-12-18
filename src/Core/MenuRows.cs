@@ -142,9 +142,11 @@ namespace ForestOverlay.Core
         /// A settings row whose answer is a list (T-0774, one list form): its row line, the
         /// label (the menu's yellow while the list is open, grey when `off`), the value with
         /// its chevron at the right and, open, the choices under it. Adds the row (and the
-        /// open list) to `y`; returns the chosen item on its frame, else -1.
+        /// open list) to `y`; returns the chosen item on its frame, else -1. `x`, `w` are the page's
+        /// column (its band's extent): the row sits BandPad inside it.
         public static int ListRow(float x, ref float y, float w, float h, GUIContent label, Dropdown dd, int picked, bool off, int labelSize, int answerSize)
         {
+            x += BandPad; w -= BandPad * 2f;   // a page's row: inside its band's extent (T-0882)
             RowLine(x, y, w);
             Text(new Rect(x, y, w * 0.4f, h), label, labelSize, TextAnchor.MiddleLeft, off ? Faint : dd.LabelTint(White), false);
             dd.Look(answerSize, Mathf.Round(h * 36f / 44f));

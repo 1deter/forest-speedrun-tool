@@ -10,6 +10,25 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class OptionRows
     {
+        /// The width a list row's value may take, right-aligned before its chevron: the game's old box
+        /// (`boxRoom`), or the row's right half when that is wider - the box was sized for the game's
+        /// small text, and a long value in the overlay's size (QUARTER RESOLUTION) was cut to "..."
+        /// with the row's middle empty (T-0879). `reserve` is the chevron and its gap.
+        public static float ValueRoom(float boxRoom, float rowWidth, float reserve)
+        {
+            float half = rowWidth * 0.5f - reserve;
+            float room = boxRoom > half ? boxRoom : half;
+            return room > 0f ? room : 0f;
+        }
+
+        /// Whether a game text label under an option row is the row's value text, switched off
+        /// while the overlay draws the row (T-0879): every label but the row's own name ("Label",
+        /// a direct child). The value label is not named alike on every page (bridge, T-0879):
+        /// Display / Graphics rows hold Popup List/PopupLABEL_SWITCH, Controls / Gameplay rows
+        /// (Crouch mode, Language, the ON / OFF rows) hold Popup List/PopupLabel instead, which the
+        /// old by-name lookup left on (HOLD drawn under ours). `path` is the label's path under the row.
+        public static bool IsValueText(string path) { return !string.IsNullOrEmpty(path) && path != "Label"; }
+
         /// Whether the game's option menu, drawn in the overlay's form, carries the tool's title
         /// (and the HUD's title line stands down): the menu is up and the overlay's own window is
         /// not over it (that window has its title). T-0801.

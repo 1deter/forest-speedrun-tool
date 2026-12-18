@@ -30,6 +30,12 @@ namespace ForestOverlay.Game
     // (UIPlayTween.Play(false)). The press is acted on in Tick, not inside
     // the game's input read.
     //
+    // ESC ON THE GAME'S OWN OPTIONS PAGE (T-0894): the game's Esc there closes the whole
+    // menu and the next one reopens on Options (read live, game-notes). With the overlay
+    // closed, Panel - Options up and Panel - Main off, the Esc is hidden and Tick clicks
+    // the page's Icons/Button - Back (SendMessage OnClick, as NGUI's own click does): the
+    // list comes back as the page's BACK does.
+    //
     // All NGUI / game names are read by reflection (hard rule 1).
     // ------------------------------------------------------------------
     public sealed class PauseMenuEntry
@@ -41,6 +47,8 @@ namespace ForestOverlay.Game
         private static PauseMenuEntry _active;
         private static int _handledFrame = -1;
         private static int _modeOnFrame = -100;
+        /// The frame the game last asked for Esc / Back and nobody before this patch hid it (DownPostfix runs after the others, so an earlier hide counts as no read): the window takes an Esc the game never read (T-0903).
+        public static int GameReadFrame { get; private set; }
 
         /// An in-world mode is on (ModuleHost.AnyModeOn), noted every frame: its Esc is
         /// hidden from the game while it is on and just after (Data/ModeEsc, T-0817).
@@ -59,6 +67,9 @@ namespace ForestOverlay.Game
         private object _hud;
         private GameObject _pause, _panelMain, _panelOptions, _entry;
         private string _closeBy = "Esc";   // what asked the close: Esc (default, the game's key), BACK, F2
+        private bool _pendingOptionsBack;
+        private bool _optionsBackWaiting;   // the BACK click was sent; its effect is checked each frame
+        private int _optionsBackFrames;
         private bool _tried, _menuWasOn, _pendingBack, _pendingLeave, _pendingCloseShown, _pendingLeaveShown, _slidePending;
         // The game's list was already out when the overlay opened (the pause menu was on its
         // OPTIONS page: opened there by F2, or reopened there after an Esc out of it). The
@@ -169,6 +180,14 @@ namespace ForestOverlay.Game
         private static void DownPostfix(string button, ref bool __result)
         {
             PauseMenuEntry e = _active;
+            if (__result && (button == "Esc" || button == "Back"))
+            {
+                GameReadFrame = Time.frameCount;
+#if DEV
+                if (e != null && (e._back.OverlayOpen || e._shown()) && ModeOn != null && ModeOn())
+                    e._log.LogInfo("EscTrace: the game read " + button + " (frame " + Time.frameCount + ", overlay in the pause menu " + e._back.OverlayOpen + ", text focused " + e._textFocused() + ")");
+#endif
+            }
             if (__result && (button == "Esc" || button == "Back") && OptionMenus.EscTaken()) { __result = false; return; }   // an option dropdown closes first (T-0588)
             if (__result && (button == "Esc" || button == "Back"))
             {
@@ -181,6 +200,13 @@ namespace ForestOverlay.Game
             }
             if (!__result || e == null || (button != "Esc" && button != "Back")) return;
             int f = Time.frameCount;
+            if (button == "Esc" && !e._back.OverlayOpen && !e._shown() && e.OnOptionsPage())
+            {
+                // The game's own Options page: Esc is BACK, not "close the whole menu" (T-0894).
+                if (f != _handledFrame) { _handledFrame = f; e._pendingOptionsBack = true; }
+                __result = false;
+                return;
+            }
             if (f != _handledFrame)
             {
                 if (!e._back.OverlayOpen)
@@ -242,6 +268,7 @@ namespace ForestOverlay.Game
                     _grace.On();
                     if (_grace.ResizedWithin(now, 1f)) _log.LogInfo("PauseEntry: the pause menu stayed off after a resolution change.");
                     _menuWasOn = false;
+                    _optionsBackWaiting = false;   // a BACK check still waiting must not run on the next pause (T-0894)
                     if (_back.TakePausedByUs())
                     {
                         // F2's pause ended some other way (a cutscene, a death): the menu goes with it.
@@ -297,6 +324,23 @@ namespace ForestOverlay.Game
                 return;
             }
 
+            if (_pendingOptionsBack)
+            {
+                _pendingOptionsBack = false;
+                OptionsBack();
+                return;
+            }
+            if (_optionsBackWaiting)
+            {
+                // The build proves its own click: Panel - Main active again, else the game's close (T-0894).
+                OptionsBackStep st = ForestOverlay.Data.OptionsBack.Decide(true, _panelMain != null && _panelMain.activeSelf, _optionsBackFrames++);
+                if (st == OptionsBackStep.Wait) return;
+                _optionsBackWaiting = false;
+                if (st == OptionsBackStep.Done) _log.LogInfo("PauseEntry: the Options page's BACK took effect (" + _optionsBackFrames + " frames)");
+                else CloseFallback("the BACK click had no effect");
+                return;
+            }
+
             if (_pendingLeave)
             {
                 // The first Esc only leaves the box (the focus is let go here: an
@@ -310,6 +354,9 @@ namespace ForestOverlay.Game
                 _pendingBack = false;
                 string by = _closeBy;
                 _closeBy = "Esc";   // a later close the game's own Esc asks for never reads BACK / F2
+#if DEV
+                if (ModeOn != null && ModeOn()) _log.LogInfo("EscTrace: Tick closes the window (back by " + by + ", paused by us " + _back.PausedByUs + ")");
+#endif
                 _close();
                 if (_back.TakePausedByUs()) EndHotkeyPause(by);
                 else
@@ -331,10 +378,53 @@ namespace ForestOverlay.Game
             }
         }
 
+        // The game's Options page is up with the list out (Panel - Options on, Panel - Main off, as read live).
+        private bool OnOptionsPage()
+        {
+            return _panelOptions != null && _panelMain != null && _panelOptions.activeInHierarchy && !_panelMain.activeSelf;
+        }
+
+        // Esc on the Options page: a click on its BACK button (the active tab's clone name varies, so it is
+        // found by its path under Panel - Options: Icons/Button - Back). A page without one: the game's own Esc.
+        private void OptionsBack()
+        {
+            try
+            {
+                Transform back = _panelOptions == null ? null : FindBack(_panelOptions.transform);
+                if (back != null)
+                {
+                    back.gameObject.SendMessage("OnClick", SendMessageOptions.DontRequireReceiver);
+                    _log.LogInfo("PauseEntry: Esc on the game's Options page - clicked its BACK (" + back.parent.parent.name + ")");
+                    _optionsBackWaiting = true; _optionsBackFrames = 0;
+                    return;
+                }
+                CloseFallback("no BACK button found");
+            }
+            catch (Exception ex) { _log.LogWarning("PauseEntry: Esc on the Options page failed: " + ex.Message); }
+        }
+
+        private void CloseFallback(string why)
+        {
+            _log.LogWarning("PauseEntry: Esc on the game's Options page - " + why + ", the menu closes as the game does");
+            MenuClose.TogglePause();
+        }
+
+        private static Transform FindBack(Transform t)
+        {
+            if (!t.gameObject.activeInHierarchy) return null;
+            if (t.name == "Button - Back" && t.parent != null && t.parent.name == "Icons" && t.parent.parent != null) return t;
+            for (int i = 0; i < t.childCount; i++)
+            {
+                Transform r = FindBack(t.GetChild(i));
+                if (r != null) return r;
+            }
+            return null;
+        }
+
         private void Forget()
         {
             _hud = null; _pause = null; _panelMain = null; _panelOptions = null; _entry = null; _tween = null;
-            _tried = false; _listWasOut = false; _pendingBack = false; _pendingLeave = false; _pendingLeaveShown = false; _pendingCloseShown = false;
+            _tried = false; _listWasOut = false; _pendingBack = false; _pendingOptionsBack = false; _optionsBackWaiting = false; _pendingLeave = false; _pendingLeaveShown = false; _pendingCloseShown = false;
             _back.Closed();
             _grace.On();
         }

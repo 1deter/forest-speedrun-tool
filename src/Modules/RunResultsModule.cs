@@ -1109,7 +1109,7 @@ namespace ForestOverlay.Modules
             int rd = EditRows.Choice(ref y, w, ResDecimalsText, DecimalChoices, Mathf.Clamp(_resDecimals.Value, 0, 3));
             if (rd != _resDecimals.Value) _resDecimals.Value = rd;
             int op = Mathf.RoundToInt(ResOpacity * 100f);
-            if (op != _resOpShown) { _resOpShown = op; _resOpText.text = op.ToString(); }   // the number, no unit (T-0773)
+            if (op != _resOpShown) { _resOpShown = op; _resOpText.text = op + "%"; }   // the mock reads 62% (T-0895)
             float v = EditRows.Slider(ref y, w, BackdropText, ResOpacity, _resOpText);
             if (Mathf.Abs(v - ResOpacity) > 0.004f)
             {

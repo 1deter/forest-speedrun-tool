@@ -335,9 +335,10 @@ namespace ForestOverlay.Modules
         // rules panel and category page, T-0594): Esc / B leaves it like a focused box.
         private bool TabLevelOpen()
         {
-            // Edit HUD: a typed value, an open list or a nested page goes before the window does (ESC BACK, T-0773)
+            // Edit HUD: a typed value, an open list or a nested page goes before the window does (ESC BACK, T-0773),
+            // and the list itself is a level too: ESC DONE leaves Edit HUD for the menu, as DONE does (T-0877)
             HudWidgets hudw = Host.Hud.Widgets;
-            if (hudw != null && hudw.Editing && !_search) return hudw.LevelOpen;
+            if (hudw != null && EditHudLayout.Esc(hudw.Editing, _search, hudw.LevelOpen) != EditEsc.None) return true;
             if (!_fullscreenNow || _search) return false;
             List<OverlayModule> tabs = Host.Tabs();
             // the tab's own level first (it ends its typing too), then a typed value of the kit's (T-0773)
@@ -355,7 +356,9 @@ namespace ForestOverlay.Modules
             if (!Dropdown.AnyOpen && GUIUtility.keyboardControl == 0 && TabLevelOpen())
             {
                 HudWidgets hudw = Host.Hud.Widgets;
-                if (hudw != null && hudw.Editing) hudw.LeaveLevel();   // Edit HUD's level (T-0773)
+                EditEsc step = hudw == null ? EditEsc.None : EditHudLayout.Esc(hudw.Editing, _search, hudw.LevelOpen);
+                if (step == EditEsc.LeaveLevel) hudw.LeaveLevel();   // Edit HUD's level (T-0773)
+                else if (step == EditEsc.Done) { hudw.StopEditing(); Ctx.Log.LogInfo("UiMode: Esc left Edit HUD"); }   // at the list, DONE (T-0877)
                 else
                 {
                     List<OverlayModule> tl = Host.Tabs();
@@ -382,10 +385,32 @@ namespace ForestOverlay.Modules
             Event e = Event.current;
             if (e == null || e.type != EventType.KeyDown || e.keyCode != KeyCode.Escape) return;
             if (_search || (_pauseEntry != null && _pauseEntry.OverlayOpen)) return;
-            if (GUIUtility.keyboardControl == 0 && !Dropdown.AnyOpen && !TabLevelOpen()) return;
+            bool level = GUIUtility.keyboardControl != 0 || Dropdown.AnyOpen || TabLevelOpen();
+            if (!level)
+            {
+                // Panels look with a mode on (a replay, the freecam): the game's Esc read did not close the window (T-0903); it does here.
+                if (_fullscreenNow || !PanelOpen || !TakesEscItself()) return;
+                e.Use();
+                MenuBack("Esc");
+                return;
+            }
             _leaveAsked = true;
             ReleaseFocusIfAsked();
             e.Use();
+        }
+
+        /// A real Esc the game never read while a mode is on (a replay): the window then takes it itself (T-0903, Data/ModeEsc).
+        private bool TakesEscItself() { return TakesEscStep(false) != PauseBackStep.Pass; }
+
+        private PauseBackStep TakesEscStep(bool levelOpen)
+        {
+            bool mode = Host.AnyModeOn();
+            PauseBackStep step = ModeEsc.WindowEscInPause(mode, Input.GetKeyDown(KeyCode.Escape), Game.PauseMenuEntry.GameReadFrame, Time.frameCount, levelOpen);
+            bool takes = step != PauseBackStep.Pass;
+#if DEV
+            if (mode) Ctx.Log.LogInfo("EscTrace: the window saw Esc (frame " + Time.frameCount + ", game read at " + Game.PauseMenuEntry.GameReadFrame + ", key down " + Input.GetKeyDown(KeyCode.Escape) + ", fullscreen " + _fullscreenNow + ", in the pause menu " + (_pauseEntry != null && _pauseEntry.OverlayOpen) + ") -> " + (takes ? (step == PauseBackStep.LeaveTextBox ? "takes it: a level steps out" : "takes it: BACK") : "leaves it"));
+#endif
+            return step;
         }
 
         private bool _search;

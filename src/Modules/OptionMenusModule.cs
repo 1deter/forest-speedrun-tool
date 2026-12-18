@@ -220,7 +220,7 @@ namespace ForestOverlay.Modules
             float right = r.xMax - Dropdown.Edge;
             float valueR = right - side - Dropdown.ChevronGap;
             string v = OptionMenus.Value(i);
-            float room = Mathf.Max(0f, boxW - Dropdown.Edge - side - Dropdown.ChevronGap);
+            float room = OptionRows.ValueRoom(Mathf.Max(0f, boxW - Dropdown.Edge - side - Dropdown.ChevronGap), r.width, Dropdown.Edge + side + Dropdown.ChevronGap);   // T-0879
             if (!ReferenceEquals(v, _textFor[i]) || _roomFor[i] != room)
             {
                 // measured once per value change: a long value ends in "..." inside the old box's width

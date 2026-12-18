@@ -895,12 +895,40 @@ clothing id once per run (`equippedClothes`); one split per update.
 
 `TheForest.Player.SerializableSurvivalBookTodo` — one `TodoTask` field per
 objective (`_son`, `_camp`, `_cave1..10`, `SinkHoleTodoTask`,
-`PassengersTodoTask`, …). Each inherits `ACondition`, which carries `_id` and
+`PassengersTodoTask` (these two may be named otherwise live, see below), …). Each inherits `ACondition`, which carries `_id` and
 **`_done`**. Discover them **by shape** (any field whose type has `_done`)
 rather than by name, so a game update adds objectives for free.
 
 The older `SurvivalBookTodo` also exists and adds `FindTimmyTodoTask` /
 `FindMeganTodoTask` — check which is live.
+
+### The to-do wording and Timmy's drawings (bridge read, 2026-12-17, T-0921)
+
+The book's own to-do text is a `TextMesh.text` under `Pages/12 0 Todo` (lowercase as
+the game holds it): Son "Find timmy"; Camp "set up camp"; Food "find and cook food";
+Defenses "set up defenses"; Redman "find the red man"; Climbing axe "Find way to
+climb rock walls"; Rebreather "Find way to stay underwater longer"; SinkHole "find a
+way into the sinkhole"; Passengers "find the missing plane passengers"; Megan "find a
+new sacrifice"; Sacrifice "find live sacrifice"; Cave1 "explore dead cave"; Cave2
+"explore hanging cave"; Cave3 "explore wet cave"; Cave4 "keep exploring hanging
+cave"; Cave5 "explore submerged cave"; Cave6 "explore lawyers cave"; Cave7 "explore
+chasm cave"; Cave8 "explore sinkhole cave"; Cave9 "explore ledge cave"; Cave10
+"explore waterfall cave". The handles under `Root_Left` / `Root_Right` "11 Megan" and
+"11 Sacrifice" map to `_megan` / `_sacrifice`. `Data/BookWords.Todo` uses these
+(first letter capitalised, "Timmy" a name). `_megan` (l.956, IL + bridge) and `_sacrifice` (the handle) are confirmed. The C# field names of Defenses, Redman,
+Climbing axe, Rebreather are **not read from the game yet** (T-0921): the
+names above `_son` .. `_sacrifice` are the only ones confirmed, and the live
+`SinkHoleTodoTask` / `PassengersTodoTask` may be named otherwise (a tester's list read them
+as words). `SurvivalBookReader.TaskWords` matches only the confirmed names; any other field is
+shown as words from its own name.
+
+`Prefabs.Instance.TimmyDrawingsMats` holds 11 materials `TimmyPaper_00..10`; main
+texture of each: 0 planecrash, 1 cannibalhead, 2 hellcavedoor, 3 happytimmy, 4
+robothero, 5 redmantimmy, 6 sinkhole, 7 sinkholebottom, 8 rebreather, 9 redcorridor,
+10 holdingaxe. Only a pickup's `DrawingPickUp._id` 10 (`TimmyDrawing_10_PickUp`) is
+confirmed to render `TimmyPaper_10`; the plane drawings `TimmyDrawing_04/05/06` are not
+pickups and use materials 03 / 04 / 04, so `_id` -> material is not proven uniform.
+The mock's drawing names (BookWords) are not these; they stay off (`DrawingsNamed`).
 
 ### The open page (IL, v0.24.0)
 
@@ -3316,6 +3344,14 @@ section.
     is off); after Options' BACK `Panel - Options` is off again and
     `Panel - Main` on. An Esc out of OPTIONS closes the menu, and the next
     pause reopens on the Options page with `Panel - Main` already off.
+  - **Esc on Options, read live** (2026-12-17, T-0894): at the title Esc on
+    Options does nothing (vanilla). In a game Esc on OPTIONS closes the whole pause
+    menu (`Panel - Options` and `Panel - Main` both inactive); the next Esc reopens on
+    Options (`Panel - Options` active, `Panel - Main` inactive). BACK is
+    `HudGui/PauseMenu/LeftScreenAnchor/Panel - Options/Option Panel_Graphics(Clone)/
+    Icons/Button - Back` (the tab's clone name varies; clicking it returns to the
+    list); OPTIONS is `HudGui/PauseMenu/Panel - Main/Button - Options`. The overlay
+    sends `OnClick` to the BACK object (NGUI's own click message) - not yet proved.
   - **Esc and Back**: the injected `Esc` in OPTIONS closed the **whole**
     menu (view World, both panels off; `PlayerInventory.Update`: Esc
     with view Pause -> `TogglePauseMenu`), and the next Esc reopened it
@@ -7111,7 +7147,7 @@ choice list), and `CoopSteamNGUI.LobbySetupScreen._playerCountInput` (a
 | Child | Components | Role |
 |---|---|---|
 | `Label` | `UILabel`, `UiTranslationLabel` | the setting's name |
-| `Popup List` | `UIPopupList`, `BoxCollider` (**disabled**), `UIButtonColor`, `UIPlaySound`, `UIKeyNavigation`; child `PopupLABEL_SWITCH` (`UILabel`, `UiTranslationPopupLabel`, a disabled `BoxCollider`) | holds the choices and the pick; the label shows it |
+| `Popup List` | `UIPopupList`, `BoxCollider` (**disabled**), `UIButtonColor`, `UIPlaySound`, `UIKeyNavigation`; child `PopupLABEL_SWITCH` (`UILabel`, `UiTranslationPopupLabel`, a disabled `BoxCollider`) on the Display / Graphics rows, `PopupLabel` (`UILabel`, `UiTranslationPopupLabel`) on the Controls / Gameplay rows (bridge 2026-12-17, T-0879: 29 PopupLABEL_SWITCH, all on Display / Graphics; `UILabel.enabled = false` on a PopupLabel hides it and the game does not switch it back on; tasks/notes/T-0879-probe.md) | holds the choices and the pick; the label shows it |
 | `Fwd`, `Bwd` | `UITexture`, `UIButton`, `BoxCollider`, `TheForest.UI.ToggleUIPopupListSelection` (`_target` the popup, `_direction` `Previous` / `Next`, `_active`), `UIKeyNavigation` | the right / left arrow |
 | `BG` | `UISprite` (depth -18), `BoxCollider` (trigger, enabled), `UIButtonColor` | the row's dark box and hover; covers the arrows' span |
 

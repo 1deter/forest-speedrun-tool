@@ -170,14 +170,25 @@ namespace ForestOverlay.Data
             return result;
         }
 
-        /// One row per drawing: found ones by their id (the game's names are
-        /// not confirmed), the rest "Drawing ?", eight in all.
-        public static void FillDrawings(HundredGroup g, int[] found)
+        /// One row per drawing, TimmyDrawingsTotal in all: with BookWords.DrawingsNamed the eight names
+        /// ("3 Cave barricade"), ticked by the found ids (an id outside the eight has no row); else the found
+        /// ids as "Drawing N" (to eight) and the rest "Drawing ?", the names not being confirmed yet (T-0910).
+        public static void FillDrawings(HundredGroup g, int[] found) { FillDrawings(g, found, BookWords.DrawingsNamed); }
+
+        public static void FillDrawings(HundredGroup g, int[] found, bool named)
         {
-            int n = found == null ? 0 : found.Length;
-            for (int i = 0; i < n; i++) g.Items.Add(new HundredItem { Name = "Drawing " + found[i], Found = true });
+            if (named)
+            {
+                for (int i = 0; i < BookWords.DrawingIds.Length; i++)
+                    g.Items.Add(new HundredItem { Name = BookWords.Drawing(BookWords.DrawingIds[i], true), Found = Has(found, BookWords.DrawingIds[i]) });
+                return;
+            }
+            int n = found == null ? 0 : Math.Min(found.Length, TimmyDrawingsTotal);
+            for (int i = 0; i < n; i++) g.Items.Add(new HundredItem { Name = BookWords.Drawing(found[i], false), Found = true });
             for (int i = n; i < TimmyDrawingsTotal; i++) g.Items.Add(new HundredItem { Name = "Drawing ?", Found = false });
         }
+
+        private static bool Has(int[] ids, int id) { return ids != null && Array.IndexOf(ids, id) >= 0; }
 
         private static HundredBlock Find(List<HundredBlock> l, string name)
         {
@@ -379,26 +390,60 @@ namespace ForestOverlay.Data
         }
 
         /// Fills columns one after the other; a group heading never ends a
-        /// column (it moves down with its first row). `maxCols` caps them:
-        /// the last column then runs on past `cap`.
+        /// column (it moves down with its first row). A group never goes on
+        /// into the next column without its heading (T-0934): one that fits a
+        /// column and began lower down moves over whole; one that is taller
+        /// than a column, or already starts its column, repeats its heading
+        /// (the name alone, no count) at the top of the next. `maxCols` caps
+        /// the columns: the last then runs on past `cap`.
         public static List<List<HundredLine>> Split(List<HundredLine> lines, int cap, int maxCols)
         {
             List<List<HundredLine>> cols = new List<List<HundredLine>>();
             List<HundredLine> cur = new List<HundredLine>();
             cols.Add(cur);
             int used = 0;
+            HundredLine head = null;   // the group the lines now belong to
+            int headAt = -1, headCost = 0;   // its place in `cur` (-1: in an earlier column) and its whole cost
             for (int i = 0; i < lines.Count; i++)
             {
                 HundredLine l = lines[i];
                 bool next = used > 0 && used + l.Cost > cap;
                 if (!next && used > 0 && l.Kind == HundredLineKind.Group && i + 1 < lines.Count
                     && used + l.Cost + lines[i + 1].Cost > cap) next = true;
+                if (l.Kind == HundredLineKind.Group)
+                {
+                    head = l;
+                    headAt = -2;   // set below, once it is placed
+                    headCost = l.Cost;
+                    for (int j = i + 1; j < lines.Count && lines[j].Kind != HundredLineKind.Group; j++) headCost += lines[j].Cost;
+                }
                 if (next && cols.Count < maxCols)
                 {
+                    List<HundredLine> carry = null;
+                    if (l.Kind != HundredLineKind.Group && head != null)
+                    {
+                        if (headAt > 0 && headCost <= cap)
+                        {
+                            carry = cur.GetRange(headAt, cur.Count - headAt);
+                            cur.RemoveRange(headAt, cur.Count - headAt);
+                        }
+                        else
+                            carry = new List<HundredLine>
+                            {
+                                new HundredLine { Kind = HundredLineKind.Group, Text = head.Text, Count = "", Complete = head.Complete, Cost = head.Cost },
+                            };
+                    }
                     cur = new List<HundredLine>();
                     cols.Add(cur);
                     used = 0;
+                    if (carry != null)
+                    {
+                        for (int c = 0; c < carry.Count; c++) { cur.Add(carry[c]); used += carry[c].Cost; }
+                        headAt = carry[0] == head ? 0 : -1;
+                    }
+                    else headAt = -1;
                 }
+                if (l.Kind == HundredLineKind.Group) headAt = cur.Count;
                 cur.Add(l);
                 used += l.Cost;
             }

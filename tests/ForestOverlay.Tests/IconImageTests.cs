@@ -12,6 +12,8 @@ namespace ForestOverlay.Tests
         [InlineData(IconKind.ArrowUpRight, 10)]
         [InlineData(IconKind.ArrowUpRight, 16)]
         [InlineData(IconKind.ChevronDown, 12)]
+        [InlineData(IconKind.Ring, 11)]
+        [InlineData(IconKind.Dot, 11)]
         public void EveryShapeHasFullPartialAndEmptyPixels(IconKind kind, int size)
         {
             byte[] a = IconImage.Alpha(kind, size);

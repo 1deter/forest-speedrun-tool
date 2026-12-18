@@ -36,7 +36,7 @@ namespace ForestOverlay.Core
         /// still open with the author).
         public const int MinPx = 11;
 
-        private static float _forH = -1f;
+        private static float _forH = -1f, _forW = -1f;
         private static Font _forFont;
 
         /// The scale from 1080 p, set by Sync.
@@ -51,10 +51,11 @@ namespace ForestOverlay.Core
         public static void Sync()
         {
             Font font = UiFont.Font != null ? UiFont.Font : GUI.skin.font;
-            if (Screen.height == _forH && ReferenceEquals(font, _forFont) && Cap != null) return;
+            if (Screen.height == _forH && Screen.width == _forW && ReferenceEquals(font, _forFont) && Cap != null) return;
             _forH = Screen.height;
+            _forW = Screen.width;
             _forFont = font;
-            S = KeyRowLayout.Scale(Screen.height);
+            S = KeyRowLayout.Scale(Screen.height, Screen.width);
             Ring = Mathf.Max(1f, Mathf.Round(S));
             Cap = Make(font, 14, TextAnchor.MiddleCenter, Color.white);
             Word = Make(font, 15, TextAnchor.MiddleLeft, Color.white);

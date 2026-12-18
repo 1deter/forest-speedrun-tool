@@ -219,6 +219,35 @@ namespace ForestOverlay.Data
         /// (T-0806, mock T-0712-edithud VALUES: the runner's values only).
         private static readonly string[] DevOnlyKeys = { "ShowUpdate", "ShowFreecam", "ShowTrajectory", "ShowBoostPreview", "ShowDumps" };
 
+        /// The dev / practice-tool lines (Freecam, Trajectory preview, Bomb boost preview, Dump status, the update
+        /// check) are listed in the Dev build only while this is on. Off (author, 2026-12-17, I-0268: "match the
+        /// mock": Edit HUD's Values are Speed, Live delta, Position, Game time, Run timer, Frame rate, 100% totals,
+        /// Attempts): no build lists them, and with no row to untick them their saved tick is not read, as in a
+        /// Release build. The code and the saved ticks stay; the held review is T-0919.
+        public static readonly bool DevLinesListed = false;
+
+        /// Values the Edit HUD mock does not list (author, 2026-12-17: "build UI to match the mocks exactly; any
+        /// feature not in a mock is cut and filed for later review", T-0849 way): Total speed, Velocity, Passengers
+        /// found, Loads, Items carried, Logs, Current spot, Practice messages, Load-removed time (the mock has it as a
+        /// Finish / Timer LINES row, not a value). Next split and Last time stay: the HUD mock's "placed values" state
+        /// names them. While `ValuesCutToMock` is on they have no row and are not read (like DevOnlyKeys); the code,
+        /// the saved ticks and the lines' modules stay. The held review is T-0919.
+        public static readonly bool ValuesCutToMock = true;
+        private static readonly string[] CutToMockKeys =
+        {
+            "ShowTotalSpeed", "ShowVelocity", "ShowPassengers", "ShowLoads", "ShowItems", "ShowLogs",
+            "ShowSpot", "ShowPracticeStatus", "ShowLoadRemoved",
+        };
+
+        /// Whether the "Lock: unavailable (...)" line draws (T-0891): only while the window is open, the hold is
+        /// unavailable and a player exists - on the title it told nothing and sat under Edit HUD's title line.
+        /// `atTitle`: the title screen has a stand-in player (its camera rig), so a found player alone
+        /// does not mean in game (T-0891).
+        public static bool LockLineShown(bool playerFound, bool atTitle, bool lockAvailable, bool windowOpen)
+        {
+            return playerFound && !atTitle && !lockAvailable && windowOpen;
+        }
+
         /// Lines drawn but never listed as a value (T-0806): the player hold
         /// warning is a warning that comes and goes, not a value to place.
         private static readonly string[] NeverListedKeys = { "ShowLockWarning" };
@@ -239,7 +268,8 @@ namespace ForestOverlay.Data
             if (IsTitle(index)) return false;      // a fixed element: no tick hides it (T-0782)
             string key = All[index].ConfigKey;
             if (Has(NeverListedKeys, key)) return false;
-            return devBuild || !Has(DevOnlyKeys, key);
+            if (ValuesCutToMock && Has(CutToMockKeys, key)) return false;
+            return (devBuild && DevLinesListed) || !Has(DevOnlyKeys, key);
         }
 
         /// Whether line `index` draws, given its saved tick (T-0806): a line with
@@ -251,7 +281,8 @@ namespace ForestOverlay.Data
             if (index < 0 || index >= All.Length) return saved;
             string key = All[index].ConfigKey;
             if (Has(NeverListedKeys, key)) return All[index].DefaultOn;
-            if (!devBuild && Has(DevOnlyKeys, key)) return false;
+            if (!(devBuild && DevLinesListed) && Has(DevOnlyKeys, key)) return false;
+            if (ValuesCutToMock && Has(CutToMockKeys, key)) return false;
             return saved;
         }
 

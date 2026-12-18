@@ -16,8 +16,8 @@ namespace ForestOverlay.Modules
     // (Modules/ViewsPreview) reads the same settings.
     //
     // Not built (new behaviour, filed as inbox items): "+ Runner", the checkpoint
-    // label's filtered stats / items list, the camera "TOP" (the code's fourth view
-    // is TRAJECTORY).
+    // label's filtered stats / items list. What the mock has no row for is cut in one place,
+    // ViewsMock (PracticeTimes.cs); the held review of it is T-0916.
     // ------------------------------------------------------------------
     public sealed partial class PracticeRunModule
     {
@@ -28,7 +28,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent ThisRunHead = new GUIContent("THIS RUN");
         private static readonly GUIContent TextLiveLine = new GUIContent("Live line");
         private static readonly GUIContent TextKeepDone = new GUIContent("Keep after finish");
-        private static readonly GUIContent TextKeepFail = new GUIContent("Keep after fail, in red");
+        private static readonly GUIContent TextKeepFail = new GUIContent("Keep after fail");
         private static readonly GUIContent ComparedHead = new GUIContent("COMPARED RUN");
         private static readonly GUIContent TextColour = new GUIContent("Colour");
         private static readonly GUIContent[] ColourWords = { new GUIContent("ONE"), new GUIContent("BY SPEED") };
@@ -45,8 +45,8 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent MoreHead = new GUIContent("MORE LINES");
 
         private static readonly GUIContent TextCamera = new GUIContent("Camera");
-        private static readonly GUIContent[] CameraWords =
-            { new GUIContent("CHASE"), new GUIContent("FIRST PERSON"), new GUIContent("TRAJECTORY"), new GUIContent("FREE") };
+        // the replay bar's words (ReplayBar.ViewWords): one view, one name on the page and on the bar (T-0886)
+        private static readonly GUIContent[] CameraWords = Words(ReplayBar.ViewWords);
         private static readonly GUIContent TextGhostLook = new GUIContent("Ghost");
         private static readonly GUIContent[] GhostWords = { new GUIContent("MARKER"), new GUIContent("FIGURE") };
         private static readonly GUIContent TextReplayOpacity = new GUIContent("Opacity");
@@ -54,7 +54,6 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TextEvents = new GUIContent("Events");
         private static readonly GUIContent TipBuildings = new GUIContent("Show the buildings the comparison run built, as it built them.");
         private static readonly GUIContent TipEvents = new GUIContent("Mark what the comparison run did: items, fights, progress.");
-        private static readonly GUIContent WatchHead = new GUIContent("WATCH");
         private static readonly GUIContent TextWatch = new GUIContent("Comparison run");
         private static readonly GUIContent WordWatch = new GUIContent("WATCH"), WordStop = new GUIContent("STOP");
         private static readonly GUIContent TextTime = new GUIContent("Time");
@@ -62,6 +61,13 @@ namespace ForestOverlay.Modules
             WordBack = new GUIContent("-1 S"), WordFwd = new GUIContent("+1 S"), WordSlower = new GUIContent("SLOWER"), WordFaster = new GUIContent("FASTER");
 
         // --- shared pieces ------------------------------------------------------------------
+
+        private static GUIContent[] Words(string[] words)
+        {
+            GUIContent[] r = new GUIContent[words.Length];
+            for (int i = 0; i < words.Length; i++) r[i] = new GUIContent(words[i]);
+            return r;
+        }
 
         private static Rect RowRect(float x, float y, float w, RowLook k) { return new Rect(x, y, w, k.H); }
 
@@ -81,30 +87,50 @@ namespace ForestOverlay.Modules
         private bool SliderTick(float x, ref float y, float w, RowLook k, GUIContent label, GUIContent tip, float value, float min, float max, float step,
                                 bool tickOn, bool off, out float set, out bool toggled)
         {
-            float ry = y, slot = MenuRows.TickSide + MenuRows.Inset * 2f;
+            float ry = y, slot = MenuRows.TickSide + 12f;   // the tick and the gap before the number (the rows' own edge, T-0882)
             bool hit = MenuRows.SliderRow(x, ref y, w - slot, k, label, value, min, max, max, step, 0, off || !tickOn, out set);
             MenuRows.RowLine(x + w - slot, ry, slot);
             Rect tr = new Rect(x + w - slot, ry, slot, k.H);
             bool hot = !off && MenuRows.Hot(tr);
-            MenuRows.Tick(x + w - MenuRows.Inset, ry + k.H * 0.5f, tickOn, hot, off);
+            MenuRows.Tick(x + w, ry + k.H * 0.5f, tickOn, hot, off);
             toggled = !off && MenuRows.Click(tr);
             if (tip != null) UiKit.Hint(new Rect(x, ry, w - slot, k.H), tip);
             return hit;
         }
 
-        /// One word with its tick in a wrapping strip; true on a click.
+        // The mock's strip (tks): the tick, then its word, 6 units (8 mock px) between, 16 (22 px) between items.
+        private const float StripWordGap = 6f, StripItemGap = 16f;
+
+        private static float StripWidth(RowLook k, GUIContent word) { return MenuRows.TickSide + StripWordGap + MenuRows.Width(word, k.Value, true); }
+
+        /// One tick with its word in a wrapping strip; true on a click.
         private bool StripTick(ref float cx, ref float y, float x0, float right, RowLook k, GUIContent word, GUIContent tip, bool on, bool off)
         {
-            float ww = MenuRows.Width(word, k.Value, true);
-            float iw = ww + 8f + MenuRows.TickSide;
-            if (cx > x0 && cx + iw > right) { cx = x0; y += k.H; }
+            float iw = StripWidth(k, word);
+            if (cx > x0 && cx + iw > right + 0.5f) { cx = x0; y += k.H; }   // half a unit of slack: fractional widths must not wrap the right-aligned strip (T-0901)
             Rect r = new Rect(cx, y, iw, k.H);
             bool hot = !off && MenuRows.Hot(r);
-            MenuRows.Text(new Rect(cx, y, ww, k.H), word, k.Value, TextAnchor.MiddleLeft, off ? MenuRows.Faint : on ? MenuRows.White : hot ? MenuRows.Hover : MenuRows.Grey, true);
-            MenuRows.Tick(cx + iw, y + k.H * 0.5f, on, hot, off);
+            MenuRows.Tick(cx + MenuRows.TickSide, y + k.H * 0.5f, on, hot, off);
+            MenuRows.Text(new Rect(cx + MenuRows.TickSide + StripWordGap, y, iw - MenuRows.TickSide - StripWordGap, k.H), word, k.Value, TextAnchor.MiddleLeft, off ? MenuRows.Faint : on ? MenuRows.White : hot ? MenuRows.Hover : MenuRows.Grey, true);
             if (tip != null) UiKit.Hint(r, tip);
-            cx += iw + 18f;
+            cx += iw + StripItemGap;
             return !off && MenuRows.Click(r);
+        }
+
+        private static readonly Color FailRed = new Color(235f / 255f, 80f / 255f, 60f / 255f, 1f);   // the colour a failed run's line is kept in (the mock's red)
+        private static readonly GUIContent TipKeepFail = new GUIContent("Keep a failed run's line, drawn in red.");
+
+        /// A tick row with the colour it stands for, a square before the label (the mock's Keep after fail).
+        private bool SwatchTick(float x, ref float y, float w, RowLook k, Color c, GUIContent label, GUIContent tip, bool on, bool off)
+        {
+            const float Sq = MenuRows.SwatchSq, SqGap = MenuRows.SwatchGap;
+            float ry = y;
+            MenuRows.RowLine(x, y, Sq + SqGap);
+            bool hit = MenuRows.TickRow(x + Sq + SqGap, ref y, w - Sq - SqGap, k, label, on, off, false);
+            c.a = off ? 0.35f : 1f;
+            MenuRows.Fill(new Rect(x, ry + (k.H - Sq) * 0.5f, Sq, Sq), c);
+            if (tip != null) UiKit.Hint(RowRect(x, ry, w, k), tip);
+            return hit;
         }
 
         private float NoteBelow(float x, float y, float w, GUIContent text)
@@ -114,12 +140,14 @@ namespace ForestOverlay.Modules
 
         // --- RUN LINES: the left column (LINES, THIS RUN) -----------------------------------
 
-        private float DrawRunLinesA(float x, float y, float w)
+        // `bx`, `bw`: the column's band extent; its rows sit BandPad inside it (T-0882): the rows' x and w below.
+        private float DrawRunLinesA(float bx, float y, float bw)
         {
-            RowLook k = MenuRows.PageRow;
+            RowLook k = MenuRows.PageRow.WithSlider(MenuRows.SliderMockW).Inside();
+            float x = bx + MenuRows.BandPad, w = bw - MenuRows.BandPad * 2f;
             float bandY = y;
-            if (MenuRows.BandTick(x, ref y, w, RunLinesHead, _showLines, 0f)) ToggleRunLines();
-            UiKit.Hint(new Rect(x, bandY, w, MenuRows.BandH), TipLines);
+            if (MenuRows.BandTick(bx, ref y, bw, RunLinesHead, _showLines, 0f)) ToggleRunLines();
+            UiKit.Hint(new Rect(bx, bandY, bw, MenuRows.BandH), TipLines);
             bool off = !_showLines;
             float set, ry;
 
@@ -138,7 +166,7 @@ namespace ForestOverlay.Modules
             UiKit.Hint(RowRect(x, ry, w, k), TipLineBehind);
             if (behind >= 0 && behind != LineBehind) SetLineBehind(behind);
 
-            y = MenuRows.Band(x, y, w, ThisRunHead, MenuRows.BandGap);
+            y = MenuRows.Band(bx, y, bw, ThisRunHead, MenuRows.BandGap);
             bool own = _ownLineLiveCfg.Value;
             if (TipTick(x, ref y, w, k, TextLiveLine, TipOwnLive, own, off))
             {
@@ -151,26 +179,29 @@ namespace ForestOverlay.Modules
                 _keepDoneCfg.Value = !done;
                 Ctx.Log.LogInfo("Run lines: keep the finished run's line set to " + (!done ? "on" : "off") + ".");
             }
-            if (TipTick(x, ref y, w, k, TextKeepFail, null, _keepFailedCfg.Value, off)) _keepFailedCfg.Value = !_keepFailedCfg.Value;
+            if (SwatchTick(x, ref y, w, k, FailRed, TextKeepFail, TipKeepFail, _keepFailedCfg.Value, off)) _keepFailedCfg.Value = !_keepFailedCfg.Value;
             return y + 4f;
         }
 
         // --- RUN LINES: the right column (COMPARED RUN, MORE LINES) -------------------------
 
-        private float DrawRunLinesB(float x, float y, float w)
+        private float DrawRunLinesB(float bx, float y, float bw)
         {
-            RowLook k = MenuRows.PageRow, dk = MenuRows.DenseRow;
+            RowLook k = MenuRows.PageRow.WithSlider(MenuRows.SliderMockW).Inside(), dk = MenuRows.DenseRow.WithEdge(0f);
+            float x = bx + MenuRows.BandPad, w = bw - MenuRows.BandPad * 2f;
             bool off = !_showLines;
             float set, ry;
             bool toggled;
-            y = MenuRows.Band(x, y, w, ComparedHead, 0f);
+            y = MenuRows.Band(bx, y, bw, ComparedHead, 0f);
 
             ry = y;
             int by = MenuRows.Choice(x, ref y, w, k, TextColour, ColourWords, _lineBySpeedCfg.Value ? 1 : 0, off);
             UiKit.Hint(RowRect(x, ry, w, k), TipLineColour);
             if (by >= 0 && (by == 1) != _lineBySpeedCfg.Value) SetLineBySpeed(by == 1);
-            // DrawSpeedLegend indents by 124 (the old page's label column): -118 starts its ramp 6 in from the row
-            if (_lineBySpeedCfg.Value) y = DrawSpeedLegend(x - 118f, y, w + 118f);
+            // the speed gradient as a bar left of the words, 70 x 8 mock px, 18 px from them (T-0901)
+            float barW = MenuFrame.Units(70f), barH = MenuFrame.Units(8f);
+            if (_lineBySpeedCfg.Value)
+                DrawSpeedBar(new Rect(MenuRows.WordsLeft(x, w, k, ColourWords) - MenuFrame.Units(18f) - barW, ry + (k.H - barH) * 0.5f, barW, barH), off);
 
             if (SliderTick(x, ref y, w, k, TextAhead, TipAhead, LineAhead, 1f, 60f, 1f, _lineAheadOn.Value, off, out set, out toggled)) { _lineAheadNow = set; QueueLineWrite(); }
             if (toggled) _lineAheadOn.Value = !_lineAheadOn.Value;
@@ -182,14 +213,15 @@ namespace ForestOverlay.Modules
             MarkSpec sp = MarkSettings;
             ry = y;
             int mode = MenuRows.Choice(x, ref y, w, k, TextCheckpointMode, MarkWords, (int)sp.Mode, off);
-            UiKit.Hint(RowRect(x, ry, w, k), TipMarks);
+            RefreshMarkStatus(MarkDrawn);   // the hint speaks of what is drawn, not of cut fields still saved
+            UiKit.Hint(RowRect(x, ry, w, k), _markStatus.text.Length > 0 ? _markStatus : TipMarks);   // why nothing (or less) shows: the row's hint (T-0901)
             if (mode >= 0 && mode != (int)sp.Mode) SetMarkMode((MarkSpec.Kind)mode);
             sp = MarkSettings;
             if (sp.Labels) y = DrawLabelOptions(x, y, w, dk, sp, off);
 
-            y = NoteBelowStatus(x, y, w, sp);
+            y = NoteBelowStatus(x, y, w);
 
-            y = MenuRows.Band(x, y, w, MoreHead, MenuRows.BandGap);
+            y = MenuRows.Band(bx, y, bw, MoreHead, MenuRows.BandGap);
             y = DrawMoreLines(x, y, w, k, off);
             return y + 4f;
         }
@@ -202,18 +234,24 @@ namespace ForestOverlay.Modules
             RefreshMarkChannels(sp);
             MenuRows.RowLine(x, y, w);
             MenuRows.Text(new Rect(x, y, w, k.H), TextLabelShows, k.Label, TextAnchor.MiddleLeft, off ? MenuRows.Faint : MenuRows.White, false);
-            float x0 = x + MenuRows.Width(TextLabelShows, k.Label, false) + 22f, right = x + w - MenuRows.Inset, cx = x0;
+            float x0 = x + MenuRows.Width(TextLabelShows, k.Label, false) + 22f, right = x + w, cx = x0;
+            // the mock's three ticks end at the row's end, as its other values do; the extras wrap from the label on
+            if (!ViewsMock.ShowLabelExtras)
+                cx = Mathf.Max(x0, right - StripWidth(k, WordTime) - StripWidth(k, WordDelta) - StripWidth(k, WordSpeed) - StripItemGap * 2f);
             MarkSpec edit = null;
             bool v;
             v = StripTick(ref cx, ref y, x0, right, k, WordTime, TipMarkTime, sp.Time, off);
             if (v) { edit = MarkSpec.Parse(sp.Serialize()); edit.Time = !sp.Time; }
             v = StripTick(ref cx, ref y, x0, right, k, WordDelta, TipMarkDelta, sp.Delta, off);
             if (v) { edit = MarkSpec.Parse(sp.Serialize()); edit.Delta = !sp.Delta; }
-            v = StripTick(ref cx, ref y, x0, right, k, WordSegment, TipMarkSegment, sp.Segment, off);
-            if (v) { edit = MarkSpec.Parse(sp.Serialize()); edit.Segment = !sp.Segment; }
+            if (ViewsMock.ShowLabelExtras)
+            {
+                v = StripTick(ref cx, ref y, x0, right, k, WordSegment, TipMarkSegment, sp.Segment, off);
+                if (v) { edit = MarkSpec.Parse(sp.Serialize()); edit.Segment = !sp.Segment; }
+            }
             v = StripTick(ref cx, ref y, x0, right, k, WordSpeed, TipMarkSpeed, sp.Speed, off);
             if (v) { edit = MarkSpec.Parse(sp.Serialize()); edit.Speed = !sp.Speed; }
-            for (int c = 0; c < _markChans.Count; c++)
+            for (int c = 0; ViewsMock.ShowLabelExtras && c < _markChans.Count; c++)
             {
                 bool on = sp.HasChannel(_markChans[c]);
                 if (StripTick(ref cx, ref y, x0, right, k, _markChanLabels[c], _markChanTips[c], on, off))
@@ -223,6 +261,7 @@ namespace ForestOverlay.Modules
                 }
             }
             y += k.H;
+            if (!ViewsMock.ShowLabelExtras) return ApplyLabelEdit(y, edit);
 
             // Items: folded, a run can hold dozens; none held says so (T-0408). A plain spot's
             // comparison run is another spot's: no Items fold (T-0505).
@@ -245,7 +284,7 @@ namespace ForestOverlay.Modules
                     for (int c = 0; c < _markItems.Count; c++)
                     {
                         bool on = sp.HasItem(_markItems[c]);
-                        if (StripTick(ref icx, ref iy, 0f, iw - MenuRows.Inset, k, _markItemLabels[c], TipMarkItem, on, off))
+                        if (StripTick(ref icx, ref iy, 0f, iw, k, _markItemLabels[c], TipMarkItem, on, off))
                         {
                             edit = MarkSpec.Parse(sp.Serialize());
                             edit.SetItem(_markItems[c], !on);
@@ -264,17 +303,22 @@ namespace ForestOverlay.Modules
             if (sp.Wrap && sp.Items.Count > 0 && TipTick(x, ref y, w, k, TextJoinItems, TipMarkJoinItems, sp.JoinItems, off))
             { edit = MarkSpec.Parse(sp.Serialize()); edit.JoinItems = !sp.JoinItems; }
 
+            return ApplyLabelEdit(y, edit);
+        }
+
+        private float ApplyLabelEdit(float y, MarkSpec edit)
+        {
             if (edit != null)
             {
                 // At least one field: an empty label is "dots only".
-                if (edit.FieldCount == 0) _markNoteText = "Keep at least one field, or choose dots only.";
+                if (edit.Limited(ViewsMock.ShowLabelExtras).FieldCount == 0) _markNoteText = "Keep at least one field, or choose dots only.";
                 else { _markNoteText = ""; SetMarkSpec(edit); }
             }
             return y;
         }
 
-        // Why nothing (or less) shows, in words.
-        private float NoteBelowStatus(float x, float y, float w, MarkSpec sp)
+        // Why nothing (or less) shows, in words: the Checkpoints row's hover hint.
+        private void RefreshMarkStatus(MarkSpec sp)
         {
             Segment cur = _practice != null ? _practice.CurrentSegment : null;
             bool untimed = cur != null && !cur.IsTimed;
@@ -285,8 +329,12 @@ namespace ForestOverlay.Modules
                 _markStatusFor = _timer.ReferenceAttempt; _markStatusVer = _markSpecVer; _markStatusCount = _markCount; _markStatusUntimed = untimed;
                 _markStatus.text = MarkLabels.Status(sp, _timer.ReferenceAttempt, _markCount, splits, untimed);
             }
+        }
+
+        // The answer to a refused edit ("keep at least one field") stays on the page.
+        private float NoteBelowStatus(float x, float y, float w)
+        {
             float h = 0f;
-            if (_markStatus.text.Length > 0) h += UiText.DrawDim(x, y + h + 4f, w, _markStatus) + 6f;
             if (_markNoteText.Length > 0)
             {
                 if (_markNote.text != _markNoteText) _markNote.text = _markNoteText;
@@ -347,9 +395,10 @@ namespace ForestOverlay.Modules
 
         // --- REPLAY ---------------------------------------------------------------------------
 
-        private float DrawReplayPage(float x, float y, float w)
+        private float DrawReplayPage(float bx, float y, float bw)
         {
-            RowLook k = MenuRows.PageRow;
+            RowLook k = MenuRows.PageRow.WithSlider(MenuRows.SliderMockW).Inside();
+            float x = bx + MenuRows.BandPad, w = bw - MenuRows.BandPad * 2f;
             float set, ry;
 
             ReplayView v = _camView;
@@ -367,13 +416,13 @@ namespace ForestOverlay.Modules
             }
             UiKit.Hint(RowRect(x, ry, w, k), TipReplayOpacity);
 
-            if (TipTick(x, ref y, w, k, TextBuildings, TipBuildings, _replayBuildingsCfg.Value, false)) _replayBuildingsCfg.Value = !_replayBuildingsCfg.Value;
-            if (TipTick(x, ref y, w, k, TextEvents, TipEvents, _replayMarkersCfg.Value, false)) _replayMarkersCfg.Value = !_replayMarkersCfg.Value;
-            y += NoteBelow(x, y + 4f, w, _replayText) + (_replayText.text.Length > 0 ? 4f : 0f);
+            if (TipTick(x, ref y, w, k, TextBuildings, _replayBuildText.text.Length > 0 ? _replayBuildText : TipBuildings, _replayBuildingsCfg.Value, false)) _replayBuildingsCfg.Value = !_replayBuildingsCfg.Value;
+            // what the comparison run holds (or why nothing shows) is no paragraph (T-0886): the Events row's hint holds the run's counts, the Buildings row's the watch status
+            if (TipTick(x, ref y, w, k, TextEvents, _replayText.text.Length > 0 ? _replayText : TipEvents, _replayMarkersCfg.Value, false)) _replayMarkersCfg.Value = !_replayMarkersCfg.Value;
 
             y = DrawWatch(x, y, w, k);
 #if DEV
-            y = DrawValueChooser(y, w);
+            if (ViewsMock.ShowWatchDetails) y = DrawValueChooser(y, w);   // the mock has no such block (T-0886; kept choice still drives the bar)
 #endif
             return y + 4f;
         }
@@ -381,8 +430,13 @@ namespace ForestOverlay.Modules
         // Watching the comparison run: the camera's switch, its clock and the keys that work.
         private float DrawWatch(float x, float y, float w, RowLook k)
         {
-            y = MenuRows.Band(x, y, w, WatchHead, MenuRows.BandGap);
+            // one action row under the mock's rows (no band): the comparison run's start (T-0886)
             if (MenuRows.ActionRow(x, ref y, w, k, TextWatch, _camOn ? WordStop : WordWatch, true)) ToggleReplayCamera();
+            if (!ViewsMock.ShowWatchDetails)
+            {
+                if (_camStatusText.text.Length > 0) y += UiText.DrawDim(x, y, w, _camStatusText);   // why it did not start
+                return y;
+            }
             y += 4f;
             y += UiText.DrawDim(x, y, w, CameraHeading);
 
@@ -404,7 +458,7 @@ namespace ForestOverlay.Modules
                 }
                 // the clock's keys as bare capitals on one line
                 MenuRows.RowLine(x, y, w);
-                float right = x + w - MenuRows.Inset;
+                float right = x + w;
                 right = ClockAction(right, y, k, WordFaster, 0);
                 right = ClockAction(right, y, k, WordSlower, 1);
                 right = ClockAction(right, y, k, WordFwd, 2);
@@ -446,7 +500,7 @@ namespace ForestOverlay.Modules
         private void PreviewRunLines(Rect frame)
         {
             RunLinesLook l = _lineLook;
-            MarkSpec sp = MarkSettings;
+            MarkSpec sp = MarkDrawn;
             if (_previewLabelVer != _markSpecVer) { _previewLabelVer = _markSpecVer; ViewsPreviewMath.MarkLines(sp, _previewLabel); }
             RefreshExtraPicks();
             l.Opacity = LineOpacity; l.WidthPx = LineWidth; l.Behind = LineBehind;

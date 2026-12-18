@@ -160,4 +160,21 @@ namespace ForestOverlay.Data
             if (dir.Length == 2 && dir[1] == ':') dir += "\\";
         }
     }
+
+    /// Where the Updates tab's switch box sits (T-0907; mock T-0712-updates .box, measured at 1920 x 1080):
+    /// 640 px wide, its top at 400 px of the screen.
+    public static class SwitchBox
+    {
+        /// 640 mock px in menu units.
+        public static readonly float WidthUnits = MenuFrame.Units(640f);
+
+        /// The box's top in the tab's area: the mock's 400 px from the screen's top, the area starting
+        /// at the frame's ContentTop plus the tab's body offset; on a short area it centres (40 %).
+        public static float Top(float areaH, float boxH, float bodyTop)
+        {
+            float top = MenuFrame.Units(400f) - MenuFrame.ContentTop - bodyTop;
+            if (top < 0f || top + boxH > areaH) top = (areaH - boxH) * 0.4f;
+            return top < 0f ? 0f : top;
+        }
+    }
 }

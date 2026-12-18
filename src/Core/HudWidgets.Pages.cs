@@ -156,7 +156,10 @@ namespace ForestOverlay.Core
             _descriptions = HudLineTips.Get(host != null ? host.Hotkeys : null);
             if (_page == Page.Element && _picked == null) _page = Page.List;
 
-            float cw = _frame.Begin(EditBarId, new Rect(0f, 0f, area.width, area.height), UiKit.PanelBg);
+            // The page scrolls above its foot; ESC DONE / BACK stays at the panel's foot on every page
+            // (the mock's .foot, T-0895), one gap under the rows when the page fits.
+            Rect view = new Rect(0f, 0f, area.width, Mathf.Max(40f, area.height - FootRoom));
+            float cw = _frame.Begin(EditBarId, view, UiKit.PanelBg);
             bool done = false;
             float y = 0f;
             Page was = _page;
@@ -167,21 +170,27 @@ namespace ForestOverlay.Core
                     case Page.Element: y = DrawElement(y, cw); break;
                     case Page.Values: y = DrawValues(y, cw, settings, host); break;
                     case Page.Value: y = DrawValue(y, cw, settings, host); break;
-                    default: y = DrawList(y, cw, settings, out done); break;
-                }
-                // a nested page ends on ESC BACK at the bottom left (the root's ESC DONE is DrawList's)
-                if (was != Page.List && _page == was)
-                {
-                    y += 14f;
-                    if (DrawFoot(y, cw, BackWord)) LeaveLevel();
-                    y += 22f;
+                    default: y = DrawList(y, cw, settings); break;
                 }
             }
             finally
             {
-                _frame.End(y + 4f);
+                _frame.End(y);
             }
-            EditorContentHeight = y + 4f;
+            EditorContentHeight = y + FootRoom;
+            if (_page == was)
+            {
+                float fy = view.height + FootGap;
+                if (was == Page.List)
+                {
+                    if (DrawFoot(fy, area.width, _profileOpen ? BackWord : DoneWord))
+                    {
+                        if (_profileOpen) LeaveLevel();
+                        else done = true;
+                    }
+                }
+                else if (DrawFoot(fy, area.width, was == Page.Values ? DoneWord : BackWord)) LeaveLevel();   // the mock's Values foot is ESC DONE (T-0912)
+            }
             return done;
         }
 
@@ -214,9 +223,11 @@ namespace ForestOverlay.Core
             }
         }
 
-        private float DrawList(float y, float w, HudSettings settings, out bool done)
+        // the mock's foot: 20 px under the last row, the line 20 px high (14.2 window units each; 0.711 unit per mock px)
+        private const float FootGap = EditHudLayout.FootGap, FootH = EditHudLayout.FootH, FootRoom = FootGap + FootH;
+
+        private float DrawList(float y, float w, HudSettings settings)
         {
-            done = false;
             EditRows.Title(ref y, w, EditHudTitle, false);
             bool valuesDrawn = false;
             for (int i = 0; i <= _elements.Count; i++)
@@ -229,7 +240,7 @@ namespace ForestOverlay.Core
                 }
                 if (el == null) break;
                 bool on = el.ElementOn, ticked;
-                if (EditRows.Link(ref y, w, on ? 1 : 0, el.ElementName, el.ElementSummary, false, out ticked)) { _picked = el; GoTo(Page.Element); }
+                if (EditRows.ListLink(ref y, w, on ? 1 : 0, el.ElementName, el.ElementSummary, false, out ticked)) { _picked = el; GoTo(Page.Element); }
                 if (ticked != on)
                 {
                     el.SetElementOn(ticked);
@@ -240,20 +251,13 @@ namespace ForestOverlay.Core
             // ESC DONE at the bottom left, the profile (the practice file's: T-0482, rule 12) at
             // the footer's right; clicked, the profile opens in place above the footer (mock
             // T-0712-edithud.html list / profile).
-            y += 14f;
             if (PracticePack.Loaded)
             {
                 if (!_scannedForEdit) { _scannedForEdit = true; ScanNames(); }
-                if (_profileOpen) y = DrawProfileRow(y, w) + 6f;
+                if (_profileOpen) y = DrawProfileRow(y + FootGap, w) + 6f;
             }
-            else if (Time.unscaledTime <= _resetDoneUntil) y += UiText.Draw(0f, y, w, _resetDoneNote, UiKit.HintStyle) + 2f;
-            if (DrawFoot(y, w, _profileOpen ? BackWord : DoneWord))
-            {
-                if (_profileOpen) LeaveLevel();
-                else done = true;
-            }
-            y += 30f;   // the keys are a row along the screen's bottom (MainWindowModule, T-0813)
-            return y;
+            else if (Time.unscaledTime <= _resetDoneUntil) y += UiText.Draw(0f, y + FootGap, w, _resetDoneNote, UiKit.HintStyle) + 2f + FootGap;
+            return y;   // the foot is DrawEditor's (the keys are a row along the screen's bottom, MainWindowModule, T-0813)
         }
 
         private ConfigEntry<string> _valuesOffCfg;
@@ -281,7 +285,7 @@ namespace ForestOverlay.Core
             // A value on again by hand: the turned-off set is history.
             if (n > 0 && !string.IsNullOrEmpty(_valuesOffCfg.Value)) _valuesOffCfg.Value = "";
             bool ticked;
-            if (EditRows.Link(ref y, w, n > 0 ? 1 : 0, ValuesRowText, _valuesCount, false, out ticked)) GoTo(Page.Values);
+            if (EditRows.ListLink(ref y, w, n > 0 ? 1 : 0, ValuesRowText, _valuesCount, false, out ticked)) GoTo(Page.Values);
             if (ticked != n > 0)
             {
                 // Off keeps the set the runner had (in the profile, so it
@@ -346,7 +350,7 @@ namespace ForestOverlay.Core
                 float rowY = y;
                 GUIContent where = IsFree(i) ? FreeWord : IsDocked(i) ? TimerWord : NoWord;
                 bool open = EditRows.Link(ref y, w, shown ? 1 : 0, _toggleNames[i], where, false, out ticked);
-                UiKit.Hint(new Rect(0f, rowY, w, EditRows.LinkH - 4f), _descriptions[i]);
+                UiKit.HintAbove(new Rect(0f, rowY, w, EditRows.LinkH), _descriptions[i]);
                 if (ticked != shown) settings.SetShows(i, ticked);
                 if (open)
                 {
@@ -401,11 +405,13 @@ namespace ForestOverlay.Core
             // once per edit (CloseText), never per keystroke.
             if (_textLine != i) OpenText(i);
             TextKeys();
-            if (_beforeShown.text != _beforeEdit) _beforeShown.text = _beforeEdit;
-            if (_afterShown.text != _afterEdit) _afterShown.text = _afterEdit;
+            // On the item page the two values rest as dim capitals, as the mock's ROPE (T-0912); typed, they show as typed.
+            // Other value pages keep them as typed and white: a unit such as Speed's "m/s" is drawn as the HUD draws it.
+            if (_beforeShown.text != _beforeEdit) { _beforeShown.text = _beforeEdit; _beforeCaps.text = _beforeEdit.ToUpperInvariant(); }
+            if (_afterShown.text != _afterEdit) { _afterShown.text = _afterEdit; _afterCaps.text = _afterEdit.ToUpperInvariant(); }
             bool tb = _textEdit.Is(TextBefore), ta = _textEdit.Is(TextAfter);
-            if (MenuRows.ValueRow(0f, ref y, w, MenuRows.SideRow, TextBeforeText, _beforeShown, tb, false, false)) BeginText(TextBefore, _beforeEdit);
-            if (MenuRows.ValueRow(0f, ref y, w, MenuRows.SideRow, TextAfterText, _afterShown, ta, false, false)) BeginText(TextAfter, _afterEdit);
+            if (MenuRows.ValueRow(0f, ref y, w, MenuRows.SideRow, TextBeforeText, tb || !item ? _beforeShown : _beforeCaps, tb, false, false, item)) BeginText(TextBefore, _beforeEdit);
+            if (MenuRows.ValueRow(0f, ref y, w, MenuRows.SideRow, TextAfterText, ta || !item ? _afterShown : _afterCaps, ta, false, false, item)) BeginText(TextAfter, _afterEdit);
 
             if (item) return DrawItemExtras(y, w, settings, i);
 
@@ -429,6 +435,7 @@ namespace ForestOverlay.Core
         private const int TextBefore = 1, TextAfter = 2;
         private readonly CaretEdit _textEdit = new CaretEdit { Max = HudLayout.MaxText };
         private readonly GUIContent _beforeShown = new GUIContent(""), _afterShown = new GUIContent("");
+        private readonly GUIContent _beforeCaps = new GUIContent(""), _afterCaps = new GUIContent("");
 
         private void BeginText(int which, string from)
         {
@@ -521,7 +528,7 @@ namespace ForestOverlay.Core
         // ask SURE? first). RENAME types the new name in that row's place.
         private float DrawProfileRow(float y, float w)
         {
-            const float h = EditRows.LinkH - 4f;
+            const float h = EditRows.LinkH;
             if (_renaming)
             {
                 // RENAME types the new name on the row's value: no box, the yellow caret after it;
@@ -583,7 +590,7 @@ namespace ForestOverlay.Core
         // root and opens the profile there. Returns true on a click on ESC's word.
         private bool DrawFoot(float y, float w, GUIContent word)
         {
-            float cy = y + 11f;
+            float cy = y + FootH * 0.5f;
             bool esc = MenuRows.EscWord(0f, cy, word, FootSize);
             if (!PracticePack.Loaded || _profileOpen || _renaming) return esc;
             const float ChevW = 14f;

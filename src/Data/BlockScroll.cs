@@ -17,7 +17,7 @@ namespace ForestOverlay.Data
     {
         private struct BandRec
         {
-            public float X, W, Top, H, End;
+            public float X, W, Top, H, End, Gap;
             public int Tag;
         }
 
@@ -44,6 +44,8 @@ namespace ForestOverlay.Data
         private float _offset, _clipH;
         // each column's first band (its x) and the band stuck at its top (-1 none)
         private int[] _colBand = new int[4], _colStuck = new int[4];
+        // what each stuck band covers at the top of the view: its height, to the next row's top (T-0887)
+        private float[] _cover = new float[8];
         private int _colN;
 
         /// The row at the top of the view (an index into the rows' tops).
@@ -87,8 +89,14 @@ namespace ForestOverlay.Data
         /// A group's band that is not itself a row (its row comes from a Span); returns its index for EndBand.
         public int MarkBand(float x, float w, float top, float h, int tag)
         {
+            return MarkBand(x, w, top, h, tag, 0f);
+        }
+
+        /// As above; `gap` is the ground above the band inside `h` (a stuck band may shrink it, T-0895).
+        public int MarkBand(float x, float w, float top, float h, int tag, float gap)
+        {
             if (_recBandN == _recBands.Length) Array.Resize(ref _recBands, _recBands.Length * 2);
-            _recBands[_recBandN] = new BandRec { X = x, W = w, Top = top, H = h, End = float.MaxValue, Tag = tag };
+            _recBands[_recBandN] = new BandRec { X = x, W = w, Top = top, H = h, End = float.MaxValue, Tag = tag, Gap = gap };
             return _recBandN++;
         }
 
@@ -152,6 +160,7 @@ namespace ForestOverlay.Data
             // a block taller than the view: steps of the row height inside it, so all of it can be reached
             if (total > view + Eps && view > 0f) Split(total, view, pitch > 0f ? pitch : StandardRow);
             if (_bands.Length < _recBandN) Array.Resize(ref _bands, Math.Max(_bands.Length * 2, _recBandN));
+            if (_cover.Length < _bands.Length) Array.Resize(ref _cover, _bands.Length);
             for (int i = 0; i < _recBandN; i++) _bands[i] = _recBands[i];
             _bandN = _recBandN;
             Total = total;
@@ -232,10 +241,44 @@ namespace ForestOverlay.Data
                 {
                     BandRec b = _bands[i];
                     if (Math.Abs(b.X - x) > Eps) continue;
-                    if (b.Top < off - Eps && b.End > off + Eps) found = i;
+                    if (b.Top >= off - Eps) continue;
+                    // the band covers its height, on to the next row's top, so no half row shows under it
+                    float cover = CoverAt(off, b.H, b.Gap);
+                    // it sticks while more than that is left of its group: its last row is not hidden under
+                    // it and it never stands over the next band (T-0887)
+                    if (b.End > off + cover + Eps) { found = i; _cover[i] = cover; }
                 }
                 _colStuck[c] = found;
             }
+        }
+
+        // `h` from the view's top `off`, rounded up to the next row's top (h itself when no row follows).
+        // The ground above the band (`gap`, inside `h`) is not part of what must be rounded up: a row that
+        // starts inside it stays whole, the gap drawn shorter (the Timer page's Splits shown went under
+        // the LAYOUT band with its row after it, T-0895).
+        private float CoverAt(float off, float h, float gap)
+        {
+            float pure = h - gap;
+            float want = off + pure - Eps;
+            int lo = 0, hi = _n;   // the first top >= want
+            while (lo < hi) { int mid = (lo + hi) >> 1; if (_tops[mid] < want) lo = mid + 1; else hi = mid; }
+            float cover = lo < _n ? _tops[lo] - off : h;
+            return Math.Max(pure, Math.Min(cover, View));
+        }
+
+        /// What a stuck band covers at the top of the view: its height and the ground down to the next row.
+        public float Cover(int band)
+        {
+            if (band < 0 || band >= _bandN) return 0f;
+            BandRec b = _bands[band];
+            return Math.Max(_cover[band], b.H - b.Gap);
+        }
+
+        /// The ground a stuck band keeps above its words: its gap, cut short when the next row starts inside it.
+        public float StuckGap(int band)
+        {
+            BandRec b = _bands[band];
+            return Math.Max(0f, Math.Min(b.Gap, Cover(band) - (b.H - b.Gap)));
         }
 
         /// A list's rows by their heights (no bands).
@@ -355,7 +398,7 @@ namespace ForestOverlay.Data
         public int ColumnCount { get { return Scrolls ? _colN : 0; } }
         public int ColumnStuck(int column) { return _colStuck[column]; }
 
-        /// A stuck band's top in the view: 0, or above it as its group's end pushes it out.
+        /// A stuck band's top in the view: 0 (a band sticks only while more than its cover is left of its group).
         public float StuckY(int band)
         {
             BandRec b = _bands[band];
@@ -372,7 +415,7 @@ namespace ForestOverlay.Data
         {
             int s = Stuck(x);
             if (s < 0) return false;
-            float by = StuckY(s), bb = by + _bands[s].H;
+            float by = StuckY(s), bb = by + Cover(s);
             return viewTop < bb - Eps && viewTop + h > by + Eps;
         }
 
@@ -385,7 +428,7 @@ namespace ForestOverlay.Data
                 if (s < 0) continue;
                 BandRec b = _bands[s];
                 float by = StuckY(s);
-                if (x >= b.X - Eps && x + w <= b.X + b.W + Eps && viewTop >= by - Eps && viewTop + h <= by + b.H + Eps) return true;
+                if (x >= b.X - Eps && x + w <= b.X + b.W + Eps && viewTop >= by - Eps && viewTop + h <= by + Cover(s) + Eps) return true;
             }
             return false;
         }

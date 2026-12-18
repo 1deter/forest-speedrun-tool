@@ -134,6 +134,53 @@ namespace ForestOverlay.Data
             return stamp;
         }
 
+        // --- pinned attempts (T-0897): runs/<id>/pinned.txt, one run file name a line ---------------
+
+        /// The file names of the spot's pinned attempts (empty with none).
+        public HashSet<string> LoadPins(string anchorLabel)
+        {
+            HashSet<string> pins = new HashSet<string>();
+            try
+            {
+                string path = Path.Combine(FolderFor(anchorLabel), "pinned.txt");
+                if (File.Exists(path)) PinFile.Parse(File.ReadAllText(path), pins);
+            }
+            catch (Exception ex) { _log.LogWarning("Could not read the pinned attempts: " + ex.Message); }
+            return pins;
+        }
+
+        /// Pins or unpins one run file (by its name); false (logged) when the file could not be written.
+        public bool SetPinned(string anchorLabel, string fileName, bool pinned)
+        {
+            try
+            {
+                string dir = FolderFor(anchorLabel);
+                HashSet<string> pins = LoadPins(anchorLabel);
+                if (pinned) pins.Add(fileName); else pins.Remove(fileName);
+                string path = Path.Combine(dir, "pinned.txt");
+                if (pins.Count == 0) { if (File.Exists(path)) File.Delete(path); return true; }
+                if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+                File.WriteAllText(path, PinFile.Write(pins));
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Could not write the pinned attempts of " + anchorLabel + ": " + ex.Message);
+                return false;
+            }
+        }
+
+        /// CLEAR TIMES takes the pins with the attempts they name.
+        public void ClearPins(string anchorLabel)
+        {
+            try
+            {
+                string path = Path.Combine(FolderFor(anchorLabel), "pinned.txt");
+                if (File.Exists(path)) File.Delete(path);
+            }
+            catch (Exception ex) { _log.LogWarning("Could not clear the pinned attempts of " + anchorLabel + ": " + ex.Message); }
+        }
+
         /// The golds' files ClearGolds removes.
         public static readonly string[] GoldFiles = { "checkpoint-segments.txt", "unfinished.txt" };
 

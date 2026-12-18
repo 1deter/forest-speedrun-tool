@@ -88,6 +88,40 @@ namespace ForestOverlay.Tests
             }
         }
 
+        // The tab's pitch is the mock's (T-0892, T-0712-lists #body rules, measured at 1920 x 1080): an item 19 px,
+        // a group's head 24 px under a 7 px gap, a block's head 28 px.
+        [Fact]
+        public void TheTabDrawsTheMocksPitch()
+        {
+            Assert.Equal(19f, HundredLayout.ItemCost * HundredLayout.TabRowPx, 3);
+            Assert.Equal(19f, HundredLayout.TabItemPx, 3);
+            Assert.InRange(HundredLayout.GroupCost * HundredLayout.TabRowPx, 30f, 31f);   // 24 head + 7 gap (30.4)
+            Assert.InRange(HundredLayout.TabGroupLead, 6f, 7f);
+            // one block, a group of 3 and one of 2: 28 head + (16 + 30 + 16 + 20) units * 1.9
+            HundredBlock b = new HundredBlock { Name = "B" };
+            b.Groups.Add(Group("a", 3, "x", 0)); b.Groups.Add(Group("b", 2, "y", 0));
+            HundredView v = HundredLayout.Build(new List<HundredBlock> { b }, HundredMode.All, 1000);
+            Assert.Single(v.Blocks);
+            // the column starts on a band, which has no gap above it: 6.4 px of the first group's 30.4 are not drawn
+            float want = HundredLayout.TabHeadPx + (16 + 30 + 16 + 20) * HundredLayout.TabRowPx - HundredLayout.TabGroupLead;
+            Assert.Equal(want, HundredLayout.TabNeed(v), 2);
+            // the plan counts a room taller by what the head's units over-count (22 units * 1.9 - 28 = 13.8 px), at the tab's pitch
+            Assert.Equal(13.8f, HundredLayout.TabHeadSave, 2);
+            Assert.Equal(866.3f, HundredLayout.TabRoom(770f), 1);
+        }
+
+        [Fact]
+        public void AStackedBlockSitsTwentyFivePxUnderTheOneAbove()
+        {
+            HundredBlock a = new HundredBlock { Name = "A" }; a.Groups.Add(Group("a", 4, "x", 0));
+            HundredBlock c = new HundredBlock { Name = "C", StackBelow = true }; c.Groups.Add(Group("", 2, "y", 0));
+            HundredView v = HundredLayout.Build(new List<HundredBlock> { a, c }, HundredMode.All, 1000);
+            Assert.Equal(2, v.Blocks.Count);
+            Assert.True(v.Blocks[1].StackBelow);
+            // the 7 px after a group and the 18 px gap, the mock's 25
+            Assert.Equal(25f, HundredLayout.TabBlockTop(v, 1) - HundredLayout.TabBlockHeight(v.Blocks[0]), 2);
+        }
+
         [Theory]
         [MemberData(nameof(Screens))]
         public void Plan_EveryBlockFitsTheBody_AndSlotsDoNotOverlap(float width, float height)
@@ -126,6 +160,18 @@ namespace ForestOverlay.Tests
             }
             foreach (HundredBlockView b in peek.Blocks) Assert.True(b.X + b.W <= width + 0.5f);
             Assert.True(peek.Width <= width + 0.5f);
+        }
+
+        // T-0909: a plan made while the list was read in part (3 blocks) is not one for 6
+        [Fact]
+        public void APlanCoversOnlyTheBlocksItWasMadeFor()
+        {
+            List<HundredBlock> blocks = Tab();
+            HundredPlan few = HundredLayout.MakePlan(blocks.GetRange(0, 3), 1728f, 770f, Meter);
+            Assert.True(few.Covers(3));
+            Assert.False(few.Covers(blocks.Count));
+            Assert.True(HundredLayout.MakePlan(blocks, 1728f, 770f, Meter).Covers(blocks.Count));
+            Assert.False(new HundredPlan().Covers(0 + 1));
         }
 
         [Fact]

@@ -464,6 +464,7 @@ namespace ForestOverlay.Modules
         /// The page's contents at (x, y), width w; returns the y under them.
         public float DrawSettings(float x, float y, float w)
         {
+            x += MenuRows.BandPad; w -= MenuRows.BandPad * 2f;   // `w` is the column's extent; a page with no band keeps its rows in (T-0882)
             _drawnFrame = Time.frameCount;
             if (_waiting.text.Length > 0) y += DrawWaiting(x, y, w) + 8f;
 

@@ -64,7 +64,7 @@ namespace ForestOverlay.Modules
         public override bool HasTab { get { return true; } }
         public override ForestOverlay.Data.Feature Feature { get { return ForestOverlay.Data.Feature.Collect; } }
         public override string TabTitle { get { return "100%"; } }
-        public override int TabOrder { get { return 47; } }   // after Deaths (45), before Settings (60)
+        public override int TabOrder { get { return TabOrders.Collectibles; } }
 
         private SurvivalBookReader _book;
         private NatureGuideReader _nature;
@@ -127,6 +127,9 @@ namespace ForestOverlay.Modules
         private HundredPlan _peekPlan;
         private bool _peekDirty;
         private string _totalWord = "FOUND", _totalNum = "";
+        // the sub row's measured words (units): ALL, MISSING and the total, again when the number or the scale changes
+        private readonly GUIContent _allC = new GUIContent("ALL"), _missC = new GUIContent("MISSING"), _totalNumC = new GUIContent("");
+        private float _subWK = -1f, _allW, _missW, _totalNumW;
         private readonly GUIContent _stateText = new GUIContent("");
         private bool _hasState;
 
@@ -409,7 +412,7 @@ namespace ForestOverlay.Modules
         // ------------------------------------------------------------------
         // The 100% lines under the clock (T-0752): the timer asks for them,
         // Edit HUD for the choices and to tick one.
-        public IList<HundredTimerLine> TimerLines { get { return _timerLines; } }
+        public IList<HundredTimerLine> TimerLines { get { return _timerLines; } }   // in the lists mock under the clock; only their chooser is cut (T-0920)
 
         public bool TimerLineOn(string key) { return _timerKeys.Contains(key); }
 
@@ -569,6 +572,8 @@ namespace ForestOverlay.Modules
             _tabFound = found; _tabTotal = total;
             _totalWord = _missingOnly ? "MISSING" : "FOUND";
             _totalNum = _missingOnly ? (total - found).ToString() : found + " / " + total;
+            _totalNumC.text = _totalNum;
+            _subWK = -1f;   // measured again
 
             // A dim line only when something could not be read.
             System.Text.StringBuilder sb = null;
@@ -599,6 +604,33 @@ namespace ForestOverlay.Modules
             return sb.Append(text);
         }
 
+        // The not-loaded line: one line cut to its room with "...", the whole text in a tip over the line's own room
+        // (a long path no longer wraps into the blocks, and a room too small for any is not silent; T-0910).
+        private readonly GUIContent _stateShown = new GUIContent(""), _stateMeasure = new GUIContent("");
+        private string _stateShownFor;
+        private float _stateShownW = -1f;
+        private System.Func<string, float> _stateWidth;
+
+        private float StateWidth(string s)
+        {
+            _stateMeasure.text = s;
+            return CrispText.CalcSize(UiText.Dim, _stateMeasure).x;
+        }
+
+        private void StateLine(float x, float y, float room, Rect row)
+        {
+            UiKit.Hint(row, _stateText);
+            if (room <= 80f) return;
+            if (!ReferenceEquals(_stateShownFor, _stateText.text) || _stateShownW != room)
+            {
+                _stateShownFor = _stateText.text;
+                _stateShownW = room;
+                if (_stateWidth == null) _stateWidth = StateWidth;
+                _stateShown.text = TextCut.Ellipsis(_stateText.text, room, _stateWidth);
+            }
+            CrispText.Label(new Rect(x, y, room, 20f), _stateShown, UiText.Dim);
+        }
+
         private float _peekClearOf = -1f;
 
         private void BuildPeekView(UiScale ui, float k)
@@ -618,7 +650,8 @@ namespace ForestOverlay.Modules
             HundredPlan plan = _plan;
             HundredView v = null;
             // The tab's plan keeps each block in its place; used while it fits.
-            if (plan != null && _fitScreen == Screen.width * 10000 + Screen.height && plan.NatExtent <= maxW)
+            // ...and only one made for these blocks (T-0909: a plan of 3 blocks met 6 and threw)
+            if (plan != null && plan.Covers(blocks.Count) && _fitScreen == Screen.width * 10000 + Screen.height && plan.NatExtent <= maxW)
             {
                 v = HundredLayout.Fit(blocks, mode, plan, _peekMeter, true);
                 if (v.Height * HundredLayout.RowPx * v.Scale > maxH) v = null;
@@ -675,9 +708,10 @@ namespace ForestOverlay.Modules
             _groupCountStyle = Text(12, FontStyle.Bold, TextAnchor.MiddleRight);
             _blockStyle = Text(16, FontStyle.Bold, TextAnchor.LowerLeft);
             _blockCountStyle = Text(16, FontStyle.Bold, TextAnchor.LowerRight);
-            _subStyle = Text(22, FontStyle.Normal, TextAnchor.MiddleLeft);
-            _totalStyle = Text(22, FontStyle.Normal, TextAnchor.MiddleRight);
-            _totalWordStyle = Text(13, FontStyle.Normal, TextAnchor.MiddleRight);
+            // the mock's 22 px / 13 px in units (T-0899), the same size as the other pages' sub row
+            _subStyle = Text(MenuFrame.SubSize, FontStyle.Normal, TextAnchor.MiddleLeft);
+            _totalStyle = Text(MenuFrame.SubSize, FontStyle.Normal, TextAnchor.MiddleRight);
+            _totalWordStyle = Text(MenuFrame.TotalWordSize, FontStyle.Normal, TextAnchor.MiddleRight);
             _seatStyle = Text(13, FontStyle.Bold, TextAnchor.MiddleLeft);
         }
 
@@ -863,14 +897,29 @@ namespace ForestOverlay.Modules
             // ALL / MISSING, the total at the right. The list's files are read
             // again by Tick when one changes (T-0254).
             float y = 0f;
-            Rect all = new Rect(0f, y, 60f, 34f), miss = new Rect(86f, y, 120f, 34f);
+            if (_subWK != WinPx.K)
+            {
+                _subWK = WinPx.K;
+                _allW = MenuRows.Width(_allC, MenuFrame.SubSize, false) + 2f;
+                _missW = MenuRows.Width(_missC, MenuFrame.SubSize, false) + 2f;
+                _totalNumW = MenuRows.Width(_totalNumC, MenuFrame.SubSize, false) + 2f;
+            }
+            // the words one SubGap apart (the mock's 26 px), the underline the word's width
+            Rect all = new Rect(0f, y, _allW, 34f), miss = new Rect(_allW + MenuFrame.SubGap, y, _missW, 34f);
             if (SubTab(all, "ALL", !_missingOnly) && _missingOnly) { _missingOnly = false; RebuildRows(); }
             if (SubTab(miss, "MISSING", _missingOnly) && !_missingOnly) { _missingOnly = true; RebuildRows(); }
-            Say(new Rect(_tabW - 150f, y, 150f, 34f), _totalNum, _totalStyle, Color.white);
-            Say(new Rect(_tabW - 330f, y, 170f, 34f), _totalWord, _totalWordStyle, Missing);
-            y += 44f;
+            Say(new Rect(_tabW - _totalNumW, y, _totalNumW, 34f), _totalNum, _totalStyle, Color.white);
+            Say(new Rect(_tabW - _totalNumW - MenuFrame.TotalWordGap - 170f, y, 170f, 34f), _totalWord, _totalWordStyle, Missing);
+            // The not-loaded line sits in the sub row between the words and the total, taking no height: the body
+            // stays at the mock's 226 px (the mock draws no such state, T-0892).
+            if (_hasState)
+            {
+                float sx = _allW + MenuFrame.SubGap + _missW + MenuFrame.SubGap * 2f;
+                float sr = _tabW - _totalNumW - MenuFrame.TotalWordGap - 170f - 24f;
+                StateLine(sx, y + 2f, sr - sx, new Rect(sx, y, Mathf.Max(0f, sr - sx), 34f));
+            }
+            y += MenuFrame.BodyList;   // the list at the mock's 226 px (T-0881)
 
-            if (_hasState) y += UiText.DrawDim(0f, y, _tabW, _stateText) + 4f;
 
             Rect body = new Rect(0f, y, _tabW, _tabH - y);
             // The blocks fit the room (width and height): laid out again when
@@ -882,7 +931,7 @@ namespace ForestOverlay.Modules
             Rect fit = _tabScrolls ? new Rect(body.x, body.y, body.width - 20f, body.height) : body;
             if (!LayOutTab(fit, m)) return;
 
-            float need = _view.Height * HundredLayout.RowPx * _view.Scale * m;
+            float need = HundredLayout.TabNeed(_view) * _view.Scale * m;
             bool scroll = need > body.height + 1f;   // a runner's own long list: the fallback
             _tabScrolls = scroll;   // next frame lays out for it
             if (!scroll) { _rowsScroll.First = 0; DrawBlocks(body.x, body.y, m, false); return; }
@@ -913,7 +962,7 @@ namespace ForestOverlay.Modules
             _tabMeter.Reset(m);
             if (room || content || _plan == null)
             {
-                _plan = HundredLayout.MakePlan(blocks, wMock, hMock, _tabMeter);
+                _plan = HundredLayout.MakePlan(blocks, wMock, HundredLayout.TabRoom(hMock), _tabMeter);   // the tab's own pitch (T-0892)
                 _fitScreen = screen; _fitM = m; _fitW = wMock; _fitH = hMock;
                 _fitBlocks = blocks; _fitVersion = _blocksVersion;
                 _peekDirty = _peeking;   // the held panel follows the tab's plan
@@ -926,33 +975,35 @@ namespace ForestOverlay.Modules
         private bool SubTab(Rect r, string text, bool selected)
         {
             Say(r, text, _subStyle, selected ? Color.white : Missing);
-            if (selected) Fill(new Rect(r.x, r.yMax - 2f, r.width - 20f, 2f), Yellow);
+            if (selected) Fill(new Rect(r.x, r.yMax - 2f, r.width, 2f), Yellow);
             return WinPx.Button(r, GUIContent.none, _flat);
         }
 
         private void DrawBlocks(float ox, float oy, float m, bool rows)
         {
             HundredView v = _view;
-            float u = m * v.Scale, py = HundredLayout.RowPx * u;
+            float u = m * v.Scale, py = HundredLayout.TabRowPx * u;   // the tab's pitch: an item row 19 mock px (T-0892)
             SizeBlockFonts(v, m, _blockStyle, _blockCountStyle, _groupStyle, _groupCountStyle, _itemStyle, _seatStyle);
             _countStyle.fontSize = _groupCountStyle.fontSize;
             for (int b = 0; b < v.Blocks.Count; b++)
             {
                 HundredBlockView blk = v.Blocks[b];
-                float bx = ox + blk.X * m, bw = blk.W * m, by = oy + blk.Top * py;
-                float headH = HundredLayout.BlockHeadCost * py;
+                float bx = ox + blk.X * m, bw = blk.W * m, by = oy + HundredLayout.TabBlockTop(v, b) * u;
+                float headH = HundredLayout.TabHeadPx * u;
                 if (rows) _rowsScroll.Row(by - oy);
                 if (!rows || _rowsScroll.Shows(by, headH))
                 {
-                    Say(new Rect(bx, by, bw, 28f * u), blk.Title, _blockStyle, Color.white);
-                    Say(new Rect(bx, by, bw, 28f * u), blk.Count, _blockCountStyle, blk.Complete ? Green : Color.white);
-                    Fill(new Rect(bx, by + 31f * u, bw, Mathf.Max(1f, 2f * u)), Color.white);
+                    Say(new Rect(bx, by, bw, 16f * u), blk.Title, _blockStyle, Color.white);
+                    Say(new Rect(bx, by, bw, 16f * u), blk.Count, _blockCountStyle, blk.Complete ? Green : Color.white);
+                    Fill(new Rect(bx, by + 20f * u, bw, Mathf.Max(1f, 2f * u)), Color.white);
                 }
                 float top = by + headH, subW = blk.SubW * m;
                 for (int c = 0; c < blk.Cols.Count; c++)
                 {
                     float cx = bx + c * (subW + HundredLayout.ColGap * m), ly = top;
                     List<HundredLine> lines = blk.Cols[c];
+                    // a column that starts on a group's band has no gap above it (the mock's first group)
+                    if (lines.Count > 0 && lines[0].Kind == HundredLineKind.Group) ly -= HundredLayout.TabGroupLead * u;
                     int band = -1;
                     for (int i = 0; i < lines.Count; i++)
                     {
@@ -962,12 +1013,14 @@ namespace ForestOverlay.Modules
                             if (lines[i].Kind == HundredLineKind.Group)
                             {
                                 if (band >= 0) _rowsScroll.EndBand(band, ly - oy);
-                                band = _rowsScroll.Band(cx, subW, ly - oy, lh, (b << 20) | (c << 12) | (i & 0xfff));
+                                // the band's own top, under its gap: the place it sticks at is where it is drawn (no jump, T-0910)
+                                float gapAbove = HundredLayout.TabGroupLead * u;
+                                band = _rowsScroll.Band(cx, subW, ly + gapAbove - oy, lh - gapAbove, (b << 20) | (c << 12) | (i & 0xfff));
                             }
                             else _rowsScroll.Row(ly - oy);
                         }
                         if (!rows || (_rowsScroll.Shows(ly, lh) && !_rowsScroll.Covered(cx, ly, lh)))
-                            DrawLine(lines[i], blk, cx, ly, subW, m, u);
+                            DrawLine(lines[i], blk, cx, ly, subW, m, u, HundredLayout.TabGroupLead * u);
                         ly += lh;
                     }
                     if (band >= 0) _rowsScroll.EndBand(band, ly - oy);
@@ -980,7 +1033,7 @@ namespace ForestOverlay.Modules
         private void DrawStuckGroups(float m)
         {
             HundredView v = _view;
-            float u = m * v.Scale, py = HundredLayout.RowPx * u;
+            float u = m * v.Scale;
             for (int b = 0; b < v.Blocks.Count; b++)
             {
                 HundredBlockView blk = v.Blocks[b];
@@ -993,31 +1046,34 @@ namespace ForestOverlay.Modules
                     int tag = _rowsScroll.BandTag(s), i = tag & 0xfff;
                     if ((tag >> 20) != b || ((tag >> 12) & 0xff) != c || i >= blk.Cols[c].Count) continue;
                     float y = _rowsScroll.StuckY(s);
-                    Fill(new Rect(cx, y, subW, _rowsScroll.BandH(s)), Color.black);
-                    DrawLine(blk.Cols[c][i], blk, cx, y, subW, m, u);
+                    Fill(new Rect(cx, y, subW, _rowsScroll.Cover(s)), Color.black);   // the band and the ground down to the next row (T-0887)
+                    DrawLine(blk.Cols[c][i], blk, cx, y, subW, m, u, 0f);
                 }
             }
         }
 
-        private void DrawLine(HundredLine l, HundredBlockView blk, float x, float y, float w, float m, float u)
+        // One line of the tab at its pitch (T-0892): an item or a seat row 19 mock px, a group's band 22 px under
+        // `lead` of gap (the mock's 7 px after the group before it; 0 for a band stuck at the top).
+        private void DrawLine(HundredLine l, HundredBlockView blk, float x, float y, float w, float m, float u, float lead)
         {
             float pad = HundredLayout.LinePad * m;
             switch (l.Kind)
             {
                 case HundredLineKind.Group:
-                    Fill(new Rect(x, y, w, 24f * u), MenuRows.BandFill);   // the kit's band (T-0773)
-                    Say(new Rect(x + pad, y, w - 2f * pad, 24f * u), l.Text, _groupStyle, Color.white);
-                    Say(new Rect(x + pad, y, w - 2f * pad, 24f * u), l.Count, _groupCountStyle, l.Complete ? Green : Color.white);
+                    y += lead;
+                    Fill(new Rect(x, y, w, HundredLayout.TabBandPx * u), MenuRows.BandFill);   // the kit's band (T-0773)
+                    Say(new Rect(x + pad, y, w - 2f * pad, HundredLayout.TabBandPx * u), l.Text, _groupStyle, Color.white);
+                    Say(new Rect(x + pad, y, w - 2f * pad, HundredLayout.TabBandPx * u), l.Count, _groupCountStyle, l.Complete ? Green : Color.white);
                     break;
                 case HundredLineKind.Seats:
                     for (int i = 0; i < l.SeatCount; i++)
-                        Say(new Rect(x + 7f * m + i * blk.SeatStride * m, y, blk.SeatStride * m, 21f * u), l.Seats[i], _seatStyle, l.SeatFound[i] ? Found : Missing);
+                        Say(new Rect(x + 7f * m + i * blk.SeatStride * m, y, blk.SeatStride * m, HundredLayout.TabItemPx * u), l.Seats[i], _seatStyle, l.SeatFound[i] ? Found : Missing);
                     break;
                 default:
                     Fill(new Rect(x, y, w, Mathf.Max(1f, m)), Line);
                     Color tint = l.Found ? Found : Missing;
-                    Say(new Rect(x + pad, y, w - 2f * pad, 21f * u), l.Text, _itemStyle, tint);
-                    if (l.Count != null) Say(new Rect(x + pad, y, w - 2f * pad, 21f * u), l.Count, _countStyle, tint);
+                    Say(new Rect(x + pad, y, w - 2f * pad, HundredLayout.TabItemPx * u), l.Text, _itemStyle, tint);
+                    if (l.Count != null) Say(new Rect(x + pad, y, w - 2f * pad, HundredLayout.TabItemPx * u), l.Count, _countStyle, tint);
                     break;
             }
         }

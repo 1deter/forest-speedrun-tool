@@ -15,12 +15,14 @@ namespace ForestOverlay.Core
     // ------------------------------------------------------------------
     public static class EditRows
     {
-        public const float RowH = 28f, LinkH = 34f, HeadH = 26f, Gap = 4f;
+        // Edit HUD at the mock's pitch (T-0890): 40 px a list row, 34 px a Values / option row, in the window's units
+        // (1 unit = 1.40625 px at 1080p, so a mock px is 0.711 unit).
+        public const float RowH = MenuRows.SideH, LinkH = MenuRows.SideH, ListRowH = MenuRows.ListH, HeadH = 26f, Gap = 4f;
         /// The ground over a band between groups.
         public const float BandGap = 12f;
 
         private static readonly RowLook Row = MenuRows.SideRow;
-        private static readonly RowLook Link_ = new RowLook(LinkH, 14, 11);
+        private static readonly RowLook Link_ = new RowLook(LinkH, EditHudLayout.ValueLabelUnits, 10), ListLink_ = new RowLook(ListRowH, EditHudLayout.ListLabelUnits, 10);
 
         private static GUIStyle _label, _page, _back;
         private static object _for;
@@ -51,15 +53,18 @@ namespace ForestOverlay.Core
             float x = 0f;
             if (back)
             {
-                Rect all = new Rect(0f, y, w, 30f);
-                WinPx.Label(new Rect(0f, y, 18f, 30f), BackMark, _back);
+                Rect all = new Rect(0f, y, w, EditHudLayout.TitleBoxH);
+                WinPx.Label(new Rect(0f, y, 18f, EditHudLayout.TitleBoxH), BackMark, _back);
                 if (WinPx.Button(all, GUIContent.none, GUIStyle.none)) clicked = true;
                 x = 22f;
             }
-            WinPx.Label(new Rect(x, y, w - x, 30f), title, _page);
-            y += 38f;
+            WinPx.Label(new Rect(x, y, w - x, EditHudLayout.TitleBoxH), title, _page);
+            y += TitleH;
             return clicked;
         }
+
+        /// A page title step: the mock h1 line (29 px) and 14 px under it, 43 px.
+        public const float TitleH = EditHudLayout.TitleH;
 
         private static readonly GUIContent BackMark = new GUIContent("\u2039");
 
@@ -95,6 +100,12 @@ namespace ForestOverlay.Core
         public static bool Link(ref float y, float w, int tick, GUIContent name, GUIContent summary, bool picked, out bool ticked)
         {
             return MenuRows.LeadRow(0f, ref y, w, Link_, tick, name, summary, picked, out ticked);
+        }
+
+        /// A row of Edit HUD's first list (the mock's 40 px rows, taller than a Values row's 34).
+        public static bool ListLink(ref float y, float w, int tick, GUIContent name, GUIContent summary, bool picked, out bool ticked)
+        {
+            return MenuRows.LeadRow(0f, ref y, w, ListLink_, tick, name, summary, picked, out ticked);
         }
 
         /// Words at the left, a choose-one as underlined words at the right (on the line under
@@ -161,7 +172,7 @@ namespace ForestOverlay.Core
             float at;
             int id = label != null ? label.GetHashCode() : 1;
             int hit = MenuRows.Number(0f, ref y, w, Row, id, label, value, typing ? _typedShown : shown, typing, false, out at);
-            if (hit == MenuRows.NumClick) { _typedFor = label; _typedValue = -1f; _typed.Begin(1, shown != null ? shown.text : "", true); _typedShown.text = ""; }
+            if (hit == MenuRows.NumClick) { _typedFor = label; _typedValue = -1f; _typed.Begin(1, shown != null ? shown.text.TrimEnd((char)37) : "", true); _typedShown.text = ""; }
             else if (hit == MenuRows.NumDrag || hit == MenuRows.NumDrop) result = at;
             else if (MenuRows.Dragging(id)) result = MenuRows.DragFraction;
             return result;

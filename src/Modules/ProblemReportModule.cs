@@ -1079,17 +1079,18 @@ namespace ForestOverlay.Modules
             if (!OfferOpen)
             {
                 if (_answerText.text.Length == 0 || Time.unscaledTime > _answerUntil) return y;
-                return y + UiText.DrawDim(0f, y + 2f, w, _answerText) + 6f;
+                return y + UiText.DrawDim(MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, _answerText) + 6f;
             }
             RowLook k = MenuRows.PageRow;
+            float x0 = MenuRows.BandPad, rw = w - x0 * 2f;   // `w` is the page column's band extent; the row sits inside it (T-0882)
             float now = Time.unscaledTime;
             bool armed = _deleteArm.Armed(now);
             float gap = Mathf.Round(k.Value * 1.2f);
             float dw = MenuRows.ActionWidth(OfferDelete, k.Value), sw = MenuRows.ActionWidth(OfferSend, k.Value);
-            float right = w - MenuRows.Inset;
+            float right = x0 + rw;
             LitRow.Mark(Ctx.Lit, SettingRows.HeldProblems, new Rect(0f, y, w, k.H));   // the notice's row (T-0784)
-            MenuRows.RowLine(0f, y, w);
-            MenuRows.Text(new Rect(0f, y, Mathf.Max(0f, w - dw - sw - gap - 16f), k.H), _offerText, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+            MenuRows.RowLine(x0, y, rw);
+            MenuRows.Text(new Rect(x0, y, Mathf.Max(0f, rw - dw - sw - gap - 16f), k.H), _offerText, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
             Rect dr = new Rect(right - dw, y, dw, k.H);
             bool del;
             if (armed)

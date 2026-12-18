@@ -145,6 +145,19 @@ namespace ForestOverlay.Tests
             Assert.Equal("Done", KeyPage.Label("zone.done", "Zone editor: done (leave)"));
             Assert.Equal("From the start", KeyPage.Label("replay.restart", "Replay: from the start"));
             Assert.Equal("Slow", KeyPage.Label("fly.slow", "Fly: slow (hold)"));
+            // the Dev build's live-session keys: short names, not their sentences (T-0888)
+            Assert.Equal("Live: click steps", KeyPage.Label("live.click", "Hold to click the live steps panel (frees the mouse, holds the player still)"));
+            Assert.Equal("Live: reply", KeyPage.Label("live.reply", "Type a reply to deter (frees the mouse, holds the player still; Enter sends, Esc cancels)"));
+        }
+
+        [Fact]
+        public void OverlayTabsRunInTheTabRowsOrder()
+        {
+            // made in any order (the reverse here), drawn Practice, Views, 100%, Settings, Updates, Developer (T-0888)
+            string[] ids = { "tab.developer", "tab.update", "tab.settings", "tab.collectibles", "tab.debugview", "tab.practice" };
+            int[] o = KeyPage.RowsInOrder(ids);
+            string[] want = { "tab.practice", "tab.debugview", "tab.collectibles", "tab.settings", "tab.update", "tab.developer" };
+            for (int i = 0; i < want.Length; i++) Assert.Equal(want[i], ids[o[i]]);
         }
 
         [Theory]

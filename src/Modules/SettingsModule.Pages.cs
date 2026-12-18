@@ -32,7 +32,8 @@ namespace ForestOverlay.Modules
     public sealed partial class SettingsModule
     {
         // The sub-tabs at the mock's y 176, the body at its 250 (x 0.74: the menu is 800 high).
-        private const float PageRowH = 30f, BodyTop = 55f, SlotW = 24f;
+        private const float PageRowH = 30f, SlotW = 24f, KeyEnd = 25.2f;   // KeyEnd: the mock's 34 px slot, in units
+        private static readonly float BodyTop = MenuFrame.BodyPaged;   // the mocks' 250 px (T-0881)
         private const float RowH = MenuRows.DenseH, ColGap = MenuRows.ColGap, ColW = MenuRows.ColW;
         private const int PageSize = 16;
         // Two 640 px columns from this content width: 16:10 and wider; 4:3 is one column.
@@ -274,7 +275,7 @@ namespace ForestOverlay.Modules
                     OpenPage(i, map);
                     Ctx.Lit.Clear();   // a light waiting on another page is dropped (I-0221)
                 }
-                x += _pageW[i] + 26f;
+                x += _pageW[i] + MenuFrame.SubGap;
             }
 
             if (_page != SettingsPages.Keys) return;
@@ -390,7 +391,8 @@ namespace ForestOverlay.Modules
         // group is in view (T-0775).
         private float DrawBandHead(float x, float y, float w, GUIContent text, int tag, out int band)
         {
-            band = _blocks.Band(x, w, y + _off, RowH, tag);
+            _blocks.Row(y + _off);
+            band = _blocks.MarkBand(x, w, y + _off, RowH, tag, MenuRows.DenseGap);   // the real gap, so a stuck band paints where it drew (T-0895)
             if (_blocks.Shows(y, RowH)) MenuRows.PaintBand(new Rect(x, y + MenuRows.DenseGap, w, MenuRows.BandH), text, -1, false);
             return y + RowH;
         }
@@ -412,9 +414,9 @@ namespace ForestOverlay.Modules
                 int s = _blocks.Stuck(x);
                 if (s < 0) continue;
                 float by = _blocks.StuckY(s);
-                MenuRows.Fill(new Rect(x, by, _colW, MenuRows.DenseGap), MenuRows.Black);
+                MenuRows.Fill(new Rect(x, by, _colW, Mathf.Max(_blocks.StuckGap(s), _blocks.Cover(s))), MenuRows.Black);   // the ground down to the next row too (T-0887)
                 int tag = _blocks.BandTag(s);
-                MenuRows.PaintBand(new Rect(x, by + MenuRows.DenseGap, _colW, MenuRows.BandH), tag < 0 ? HoldHead : _kHeads[tag], -1, false);
+                MenuRows.PaintBand(new Rect(x, by + _blocks.StuckGap(s), _colW, MenuRows.BandH), tag < 0 ? HoldHead : _kHeads[tag], -1, false);
             }
         }
 
@@ -449,6 +451,8 @@ namespace ForestOverlay.Modules
             if (!any) return y;
             int band;
             y = DrawBandHead(x, y, w, _kHeads[group], group, out band);
+            float bandX = x, bandW = w;   // the rows sit BandPad inside the band's extent (T-0882)
+            x += MenuRows.BandPad; w -= MenuRows.BandPad * 2f;
             for (int o = 0; o < _kOrder.Length; o++)
             {
                 int i = _kOrder[o];
@@ -465,15 +469,15 @@ namespace ForestOverlay.Modules
                 bool hot = MenuRows.Hot(row);
                 // A key cap elsewhere opened KEYS at this row (ShowKey): scrolled into view, lit a
                 // moment (I-0176) with the menu's one light (Core/LitRow, T-0784).
-                LitRow.Band(new Rect(x, y, w, RowH), Ctx.Lit.Alpha(b.Id, Time.unscaledTime));
+                LitRow.Band(new Rect(bandX, y, bandW, RowH), Ctx.Lit.Alpha(b.Id, Time.unscaledTime));
                 Color label = waiting ? MenuRows.Yellow : clash ? MenuRows.Red : hot ? MenuRows.Hover : MenuRows.White;
                 Color key = waiting ? MenuRows.Yellow : clash ? MenuRows.Red : changed ? MenuRows.Yellow : hot ? MenuRows.Hover : MenuRows.White;
                 // Right-aligned and wide enough for a pair ("Right Ctrl + Keypad Enter", T-0777).
-                Rect keyR = new Rect(x + w - SlotW - 260f, y, 252f, RowH);
+                Rect keyR = new Rect(x + w - KeyEnd - 252f, y, 252f, RowH);   // ends where the mock's 34 px .slot starts (712)
                 // The label stops before its key (T-0808): cut with "..." to the room the key leaves.
                 float keyW = waiting ? MenuRows.Width(WaitLabel(DotsText), MenuRows.ValueSize, true)
                            : b.Key == KeyCode.None ? 12f : MenuRows.Width(KeyLabel(b), MenuRows.ValueSize, true);
-                float room = KeyPage.LabelRoom(w, SlotW + 8f, keyW, LabelGap);
+                float room = KeyPage.LabelRoom(w, KeyEnd, keyW, LabelGap);
                 MenuRows.Text(new Rect(x, y, room, RowH), CutLabel(i, room), MenuRows.DenseLabelSize, TextAnchor.MiddleLeft, label, false);
                 if (waiting) MenuRows.Text(keyR, WaitLabel(DotsText), MenuRows.ValueSize, TextAnchor.MiddleRight, key, true);
                 else if (b.Key == KeyCode.None) MenuRows.Fill(new Rect(keyR.xMax - 12f, y + RowH * 0.5f, 12f, MenuRows.Px), MenuRows.Grey);
@@ -555,7 +559,10 @@ namespace ForestOverlay.Modules
             return MenuRows.Width(b.Key == KeyCode.None ? NoKeyCap : KeyLabel(b), 12, false) + 12f;
         }
 
-        public float DrawKeyCap(float right, float cy, string id)
+        public float DrawKeyCap(float right, float cy, string id) { return DrawKeyCap(right, cy, id, MenuRows.White); }
+
+        /// The cap in `rest` colour (the hover still lights it): a cap that only says a key (grey at the title).
+        public float DrawKeyCap(float right, float cy, string id, Color rest)
         {
             HotkeyMap.Binding b = Host.Hotkeys.Find(id);
             if (b == null) return 0f;
@@ -565,7 +572,7 @@ namespace ForestOverlay.Modules
             float w = MenuRows.Width(key, CapSize, false) + 12f;
             Rect r = new Rect(right - w, cy - 9f, w, 18f);
             bool hot = MenuRows.Hot(r);
-            MenuRows.KeyCap(r.x, cy, key, hot ? MenuRows.Hover : MenuRows.White, CapSize);
+            MenuRows.KeyCap(r.x, cy, key, hot ? MenuRows.Hover : rest, CapSize);
             if (MenuRows.Click(r)) ShowKey(id);
             return w;
         }
@@ -601,7 +608,7 @@ namespace ForestOverlay.Modules
             else if (_numFor[slotI] != value || _numTyped[slotI] != null) { _numFor[slotI] = value; _numTyped[slotI] = null; numC.text = HoldNumbers.Format(value); }
 
             float ry = y, at;
-            int hit = MenuRows.Number(x, ref ry, w - SlotW, MenuRows.DenseRow, id, label, HoldNumbers.Fraction(value, reach), numC, typing, false, out at);
+            int hit = MenuRows.Number(x, ref ry, w - SlotW, MenuRows.PageDense, id, label, HoldNumbers.Fraction(value, reach), numC, typing, false, out at);
             if (hit == MenuRows.NumClick) BeginEdit(kind, HoldNumbers.Format(entry.Value));   // what is typed replaces the number; Enter on nothing keeps it
             else if (hit == MenuRows.NumDrag && _edit != EditNone) CommitEdit();
             else if (hit == MenuRows.NumDrop) SetHold(entry, HoldNumbers.Snap(at * reach, step), what);   // one write per drag (gotcha 60)
@@ -610,7 +617,7 @@ namespace ForestOverlay.Modules
             float def = entry.DefaultValue is float ? (float)entry.DefaultValue : entry.Value;
             if (entry.Value != def && !dragging && !typing)
             {
-                Rect slot = new Rect(x + w - SlotW, y, SlotW, RowH);
+                Rect slot = new Rect(x + w - MenuRows.BandPad - SlotW, y, SlotW, RowH);
                 Icons.Draw(IconKind.Reset, slot.center.x + 2f, slot.center.y, 12f, MenuRows.Hot(slot) ? MenuRows.Hover : MenuRows.Grey);
                 if (MenuRows.Click(slot)) SetHold(entry, def, what);
             }
@@ -800,7 +807,7 @@ namespace ForestOverlay.Modules
         {
             if (string.IsNullOrEmpty(text)) return y;
             if (_note.text != text) _note.text = text;
-            return y + UiText.DrawDim(0f, y + 2f, w, _note) + 6f;
+            return y + UiText.DrawDim(MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, _note) + 6f;   // under a row: the rows' edges (T-0882)
         }
 
         // --- Delete my runs: a box, the phrase typed before DELETE works ---

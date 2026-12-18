@@ -45,12 +45,21 @@ namespace ForestOverlay.Modules
         private const float DefaultRadius = 3f;
         private const string FullRunsGroup = "Full runs";
         private const float ListWidth = 318f;   // the mock's 430 px list
+        // The practice mock's page (T-0712-practice, T-0884 / T-0898), in menu units from its 1920x1080 px: the
+        // list column 430 wide, the rule at 470 from the page's left, the picked spot's pane at 512 and at most
+        // 1124 wide, its two frames 84 apart; LOCAL / ONLINE at the body's top, the find line at 46 under it
+        // (40 high) and the first band 14 below that.
+        private static readonly float RuleX = MenuFrame.Units(470f), PaneX = MenuFrame.Units(512f), PaneMaxW = MenuFrame.Units(1124f),
+            FrameGap = MenuFrame.Units(84f), RuleH = MenuFrame.Units(760f), FindTop = MenuFrame.Units(46f),
+            FindH = MenuFrame.Units(40f), ListTop = MenuFrame.Units(46f + 40f + 14f);
+        private static readonly RowLook FindRow = new RowLook(FindH, MenuRows.DenseLabelSize, MenuRows.ValueSize);
 
         public override string Id { get { return "practice"; } }
+        public override float MenuBodyTop { get { return MenuFrame.BodyPlain; } }   // the mock's 200 px, as the list and pane start
         public override string DisplayName { get { return "Practice"; } }
         public override bool HasTab { get { return true; } }
         public override string TabTitle { get { return "Practice"; } }
-        public override int TabOrder { get { return 10; } }
+        public override int TabOrder { get { return TabOrders.Practice; } }
         public override bool IsPracticeOnly { get { return true; } }
 
         private SegmentLibrary _library;
@@ -63,7 +72,14 @@ namespace ForestOverlay.Modules
         // (a locked file would warn every second) until the next edit.
         private int _autosaveFails;
         private const int MaxAutosaveRetries = 5;
-        private string _status = "";
+        // A status is said, not kept: the pane's foot shows it for StatusSeconds (T-0933, a finished "Deleted." stayed).
+        private string _statusText = "";
+        private float _statusAt;
+        private string _status
+        {
+            get { return _statusText; }
+            set { _statusText = value ?? ""; _statusAt = Time.unscaledTime; }
+        }
         private string _filter = "";
 
         // --- current entry (what a practice attempt starts from) ----------
@@ -113,8 +129,8 @@ namespace ForestOverlay.Modules
         private const int ListBarId = 0x5e79;
         // The editor, a community spot's page and the import list scroll by whole rows
         // with the flat bar (Core/BlockFrame, T-0775).
-        private readonly BlockFrame _editFrame = new BlockFrame();
-        private const int EditBarId = 0x5e7d, ImportBarId = 0x5e7e;
+        private readonly BlockFrame _editFrame = new BlockFrame(), _editFrameB = new BlockFrame();
+        private const int EditBarId = 0x5e7d, ImportBarId = 0x5e7e, EditBarBId = 0x5e8a;
 
         private GUIStyle _rowStyle;
         private GUIStyle _selectedRowStyle;
@@ -136,6 +152,7 @@ namespace ForestOverlay.Modules
         private readonly List<GUIContent> _rowLabels = new List<GUIContent>();
         private readonly Dictionary<string, bool> _collapsed = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
         private int _entryCount;
+        private int _pageSpots;   // the spots this page lists before the Find filter (T-0884: NoMatch needs a filter that cut them all)
 
         // The list in display order. The library is sorted only when it
         // loads, so an entry whose category was edited to an existing one
@@ -215,9 +232,6 @@ namespace ForestOverlay.Modules
             _upload = Host.Find<RunUploadModule>();
             _runMode = Host.Find<RunModeModule>();
             _runs = Host.Find<PracticeRunModule>();   // the start strip (T-0256)
-#if DEV
-            _live = Host.Find<LiveLinkModule>();      // the live session row (T-0490; Dev build only, T-0472)
-#endif
             _areas = new AreaKeeper(ctx.Log);
             _attempts = new AttemptStore(new Core.BepLog(ctx.Log), ctx.ConfigDirectory);
             _showPreviewCfg = ctx.Config.Bind("Practice", "ShowZones", true,
@@ -346,6 +360,7 @@ namespace ForestOverlay.Modules
         {
             _rows.Clear();
             _entryCount = 0;
+            _pageSpots = 0;
 
             bool online = _page == SpotPage.Online;
 
@@ -368,6 +383,7 @@ namespace ForestOverlay.Modules
                 bool full = !online && !string.IsNullOrEmpty(e.RunCategory) && IsRunSpot(e);
                 if (full != (pass == 0)) continue;
                 string group = full ? FullRunsGroup : e.Category;
+                _pageSpots++;
                 // the typed letters in order, in the name or the group (Data/SpotFind)
                 if (!SpotFind.Matches(_filter, e.Name, e.Category)) continue;
 
@@ -393,8 +409,19 @@ namespace ForestOverlay.Modules
                 _rows.Add(row);
             }
 
+            // the bottom line's typed-name answer, once per filter / list change (no per-event allocation)
+            _findMakes = false;
+            if (!online && (_filter ?? "").Trim().Length > 0)
+            {
+                _allNames.Clear();
+                for (int i = 0; i < _library.All.Count; i++) _allNames.Add(_library.All[i].Name);
+                _findMakes = SpotFind.EnterCreates(_filter, _entryCount, _allNames);
+            }
+
             RebuildLabels();
         }
+        private bool _findMakes;
+        private readonly List<string> _allNames = new List<string>();
 
         private void RebuildLabels()
         {
@@ -1148,6 +1175,12 @@ namespace ForestOverlay.Modules
                 ke.Use();
                 OnlineEnter();
             }
+            // ENTER watches the picked attempt, P pins it (the bottom line's keys; T-0897)
+            if (ke != null && ke.type == EventType.KeyDown && PickShown && !_confirm.Open && !_finding && !MenuRows.KitTyping && !MenuRows.TypingNow)
+            {
+                if (ke.keyCode == KeyCode.Return || ke.keyCode == KeyCode.KeypadEnter) { ke.Use(); WatchPicked(); }
+                else if (ke.keyCode == KeyCode.P) { ke.Use(); PinPicked(); }
+            }
             _confirm.Draw(area.width, area.height, 0f);
         }
 
@@ -1160,37 +1193,34 @@ namespace ForestOverlay.Modules
 
             float w = _tabW;
 
-            // The front door: start the selected spot from here (T-0256).
-            float t = DrawStartStrip(w);
-            // The live session with deter (T-0490): its button, or its code and Stop.
-#if DEV
-            if (_live != null) t = _live.DrawRow(t, w);
-#endif
+            RefreshStripText();   // the strip is the bottom line's now (RESTART) and a reason line under the pane
 
             // --- LOCAL / ONLINE over the list (T-0762) -------------------------------
-            DrawPageRow(t);
+            DrawPageRow(0f);
 
             // --- find or create: a typed line, no box; a click types, ESC puts it back ---
             {
-                float fy = t + PageRowH;
+                float fy = FindTop;
                 if (!_finding)
                 {
-                    Rect fr = new Rect(0f, fy, ListWidth, MenuRows.DenseH);
+                    Rect fr = new Rect(0f, fy, ListWidth, FindH);
                     bool fh = MenuRows.Hot(fr);
                     MenuRows.RowLine(0f, fy, ListWidth);
                     if (_filter.Length > 0)
                     {
                         if (!ReferenceEquals(_filterShownFor, _filter)) { _filterShownFor = _filter; _filterShown.text = _filter; }
-                        MenuRows.Text(new Rect(0f, fy, ListWidth - 24f, MenuRows.DenseH), _filterShown, MenuRows.DenseLabelSize, TextAnchor.MiddleLeft, fh ? MenuRows.Hover : MenuRows.White, false);
-                        if (MenuRows.Action(new Rect(ListWidth - 20f, fy, 20f, MenuRows.DenseH), ClearMark, MenuRows.DenseLabelSize, true, TextAnchor.MiddleRight)) { _filter = ""; RebuildVisible(); }
+                        MenuRows.Text(new Rect(0f, fy, ListWidth - 24f, FindH), _filterShown, MenuRows.DenseLabelSize, TextAnchor.MiddleLeft, fh ? MenuRows.Hover : MenuRows.White, false);
+                        if (MenuRows.Action(new Rect(ListWidth - 20f, fy, 20f, FindH), ClearMark, MenuRows.DenseLabelSize, true, TextAnchor.MiddleRight)) { _filter = ""; RebuildVisible(); }
                     }
                     else MenuRows.Text(fr, _page == SpotPage.Online ? FindHintOnline : FindHint, MenuRows.DenseLabelSize, TextAnchor.MiddleLeft, fh ? MenuRows.Hover : MenuRows.Grey, false);
-                    if (MenuRows.Click(new Rect(0f, fy, ListWidth - 24f, MenuRows.DenseH))) { _finding = true; _findFrom = _filter; }
+                    if (MenuRows.Click(new Rect(0f, fy, ListWidth - 24f, FindH))) { _finding = true; _findFrom = _filter; }
                 }
-                else if (MenuRows.Pressed && !new Rect(0f, fy, ListWidth, MenuRows.DenseH).Contains(WinPx.Mouse))
+                else if (MenuRows.Pressed && !new Rect(0f, fy, ListWidth, FindH).Contains(WinPx.Mouse))
                 {
                     // a click elsewhere keeps the typed filter (the kit's rule, I-0199); an edit
                     // that click began on another row is left alone
+                    // the footer draws after this tab: a press on its NEW SPOT HERE button must still find it
+                    _findLatched = SpotFind.FooterMakesSpot(_finding, false, _findMakes);
                     _finding = false;
                     MenuRows.KeepTyping(_findField);
                 }
@@ -1198,7 +1228,7 @@ namespace ForestOverlay.Modules
                 {
                     string typed;
                     float ry = fy;
-                    CaretEdit.Result r = MenuRows.FieldRow(0f, ref ry, ListWidth, MenuRows.DenseRow, _findField, _page == SpotPage.Online ? FindHintOnline : FindHint, true, _filter, out typed);
+                    CaretEdit.Result r = MenuRows.FieldRow(0f, ref ry, ListWidth, FindRow, _findField, _page == SpotPage.Online ? FindHintOnline : FindHint, true, _filter, out typed);
                     if (r != CaretEdit.Result.None && r != CaretEdit.Result.Typed) _finding = false;
                     if (!string.Equals(typed, _filter)) { _filter = typed; RebuildVisible(); }
                     // ENTER on a name nothing matches makes a spot here (stage 2); then its group is typed
@@ -1206,30 +1236,58 @@ namespace ForestOverlay.Modules
                 }
             }
 
-            // Which zones are drawn: a row on Views > WORLD (T-0782, DrawZoneDisplayRow).
-
-            // Over the spot panel it is about, wrapped to that panel and as
-            // tall as it needs (UiText); the editor starts below it.
-            // Start-state messages sit under their own buttons.
-            float listTop = t + PageRowH + MenuRows.DenseH + 8f;
-            float statusH = _page == SpotPage.Online ? 22f : Mathf.Max(22f, UiText.Draw(ListWidth + 14, listTop - 2f, w - ListWidth - 14, _status));
-
+            // The list column, the 1 px rule, then the picked spot's pane; the reasons and answers sit at the
+            // pane's foot (T-0884: no note at the top, no sentence in the middle).
+            float listTop = ListTop;
             Rect listArea = new Rect(0, listTop, ListWidth, _tabH - listTop - 4f);
             if (_page == SpotPage.Online) DrawOnlineList(listArea); else DrawList(listArea);
-            Rect right = new Rect(ListWidth + 14, listTop + statusH, w - ListWidth - 14, _tabH - listTop - 4f - statusH);
+            MenuRows.Fill(new Rect(RuleX, 0f, 1f, Mathf.Min(RuleH, _tabH)), MenuRows.Line);
 
-            // Two equal frames with a rule between: TIMES, then EDIT (T-0762); ONLINE's are the splits and the top times.
-            float fx, fw, ex;
-            PracticeLayout.Columns(w, ListWidth, 14f, out fx, out fw, out ex);
-            if (_page == SpotPage.Online) { DrawOnline(right, fx, fw, ex); return; }
-            if (_selected == null || SegmentLibrary.IsCommunity(_selected))
+            float fw, ex, paneW;
+            PracticeLayout.Frames(w, PaneX, PaneMaxW, FrameGap, out paneW, out fw, out ex);
+            float msgH = MessagesHeight(paneW);
+            Rect right = new Rect(PaneX, 0f, paneW, Mathf.Max(0f, _tabH - msgH - 4f));
+            DrawMessages(PaneX, right.yMax + 4f, paneW);
+
+            // One pane with the TIMES | EDIT pages (DrawSpotPane, T-0896); ONLINE's are the splits and the top times.
+            if (_page == SpotPage.Online) { DrawOnline(right, PaneX, fw, ex); return; }
+            if (_selected == null || SegmentLibrary.IsCommunity(_selected)) return;   // the mock draws nothing: the list says it
+            DrawSpotPane(right, ex, fw, _selected);
+        }
+
+        // --- the reasons line --------------------------------------------------
+        // Under the pane, plain text: why Restart cannot go (the strip's line, only for a reason),
+        // the last click's answer, the run's answer and the status. Drawn only when there is one.
+        private readonly GUIContent _statusShown = new GUIContent("");
+        private readonly GUIContent[] _msgs = new GUIContent[4];
+
+        private int Messages()
+        {
+            int n = 0;
+            if (_page == SpotPage.Local && _stripReason && _stripText.text.Length > 0) _msgs[n++] = _stripText;
+            if (_page == SpotPage.Local && _stripStatus.text.Length > 0) _msgs[n++] = _stripStatus;
+            if (PracticeMock.ShowRunAnswer && _runs != null && _selected != null && ReferenceEquals(_runs.ArmedSegment, _selected) && _runs.RunAnswer.text.Length > 0) _msgs[n++] = _runs.RunAnswer;
+            if (_page == SpotPage.Local && PracticeMock.ShowsStatus(_status) && (PracticeMock.StatusLive(Time.unscaledTime - _statusAt) || PracticeMock.StatusLasts(_status, _status == GroupPrompt, _unsaved.Count)))
             {
-                UiText.DrawDim(right.x, right.y + 8f, right.width, PickSpotNote);
-                return;
+                if (!ReferenceEquals(_statusShownFor, _status)) { _statusShownFor = _status; _statusShown.text = _status; }
+                _msgs[n++] = _statusShown;
             }
-            DrawTimes(new Rect(fx, right.y, fw, right.height), _selected);
-            MenuRows.Fill(new Rect(ex - 7f, right.y, 1f, right.height), MenuRows.Line);
-            DrawEditFrame(new Rect(ex, right.y, fw, right.height), _selected);
+            return n;
+        }
+        private string _statusShownFor;
+
+        private float MessagesHeight(float width)
+        {
+            int n = Messages();
+            float h = 0f;
+            for (int i = 0; i < n; i++) h += UiText.Height(width, _msgs[i], UiText.Plain);
+            return h;
+        }
+
+        private void DrawMessages(float x, float y, float width)
+        {
+            int n = Messages();
+            for (int i = 0; i < n; i++) y += UiText.Draw(x, y, width, _msgs[i]);
         }
 
         // --- the start strip (T-0256) --------------------------------------
@@ -1238,12 +1296,9 @@ namespace ForestOverlay.Modules
         // under each") and the spot's run state, so a timed segment starts
         // here in two clicks (select, Restart) with its state in view.
         private PracticeRunModule _runs;
-#if DEV
-        private LiveLinkModule _live;
-#endif
         private readonly GUIContent _stripText = new GUIContent("");
         private readonly GUIContent _stripStatus = new GUIContent("");
-        private float _stripH = 34f;
+        private bool _stripReason;
         private float _stripNextCheck;
         private Segment _stripFor;
         private string _stripName;
@@ -1273,6 +1328,7 @@ namespace ForestOverlay.Modules
         private string _filterShownFor;
         private readonly object _findField = new object();
         private bool _finding;
+        private bool _findLatched;   // the find line lost the press this frame, the footer still owes the click
         private string _findFrom = "";   // the filter when the find line began typing (ESC puts it back)
         private SettingsModule _keysPage;
 
@@ -1289,25 +1345,6 @@ namespace ForestOverlay.Modules
             MenuRows.CancelTyping();
             if (!string.Equals(_filter, _findFrom)) { _filter = _findFrom; RebuildVisible(); }   // the kit's Cancel: ESC puts it back
         }
-
-        /// Draws the status line over the list and frames - what the selected spot's Restart does, how its
-        /// run stands (the armed spot's state and the last action's answer, from the run module); returns
-        /// where the rest of the tab starts. RESTART itself is the bottom line's action (DrawMenuFooter).
-        private float DrawStartStrip(float w)
-        {
-            RefreshStripText();
-            float h = _stripH;
-            float y = 4f + UiText.Note(0f, 4f, w, _stripText);
-            if (_stripStatus.text.Length > 0) y += UiText.Draw(0f, y, w, _stripStatus);
-            if (_runs != null && _selected != null && ReferenceEquals(_runs.ArmedSegment, _selected))
-            {
-                if (_runs.RunState.text.Length > 0) y += UiText.Note(0f, y, w, _runs.RunState);
-                if (_runs.RunAnswer.text.Length > 0) y += UiText.Draw(0f, y, w, _runs.RunAnswer);
-            }
-            _stripH = Mathf.Max(30f, y + 4f);
-            return h + 6f;
-        }
-
 
         /// The strip's line, rebuilt only when what it says changes (no
         /// string per frame); the start-state file is looked at twice a second.
@@ -1348,6 +1385,7 @@ namespace ForestOverlay.Modules
             _stripTimed = TimedShown(s);
             _stripPractice = practice;
             _stripState = state;
+            _stripReason = StartStrip.IsReason(_stripName, _stripSpawn, state, _stripBusy, _stripLocked);
             _stripText.text = StartStrip.Text(_stripName, _stripSpawn, _stripTimed, _stripHasState, practice, state,
                                               _stripBusy, _stripLocked);
         }
@@ -1385,8 +1423,10 @@ namespace ForestOverlay.Modules
         private void DrawList(Rect area)
         {
             int total = Mathf.Min(_rows.Count, _rowLabels.Count);
-            float top = area.y;
-            int vis = Mathf.Max(1, (int)(area.height / RowHeight));
+            // the first band's own ground (DenseGap) sits in the find line's 14 px margin: the band's top is at
+            // the mock's 300, not 8 px under it (T-0929)
+            float top = area.y - MenuRows.DenseGap;
+            int vis = Mathf.Max(1, (int)((area.height + MenuRows.DenseGap) / RowHeight));
             bool scrolls = total > vis;
             _listFirst = RowScroll.Clamp(_listFirst, total, vis);
             if (scrolls)
@@ -1450,16 +1490,12 @@ namespace ForestOverlay.Modules
                 }
             }
 
-            if (_entryCount == 0)
-                UiText.DrawDim(area.x, area.y + 8f, area.width, _library.All.Count == 0 ? NothingYet : NoMatch);
+            if (_entryCount == 0 && _pageSpots > 0)
+                UiText.DrawDim(area.x, area.y + 8f, area.width, NoMatch);   // an empty library says nothing: the mock's empty list is the field alone
         }
 
-        // Empty-list lines, drawn (T-0826: a Note is only a hover hint).
-        private static readonly GUIContent NothingYet = new GUIContent("Nothing yet. Type a name above and press ENTER to make a spot where you stand, or press F6 in play.");
+        // The empty list's line, drawn (T-0826: a Note is only a hover hint).
         private static readonly GUIContent NoMatch = new GUIContent("No spot matches.");
-        private static readonly GUIContent PickSpotNote = new GUIContent(
-            "Pick a spot on the left, or type a name in Find and press ENTER to make one where you stand.");
-        private static readonly GUIContent PickSharedNote = new GUIContent("Pick a shared spot on the left.");
 
         // --- autosplit list (v0.24.186) ---------------------------------------
         private Segment _autoFor;
@@ -2434,7 +2470,7 @@ namespace ForestOverlay.Modules
             if (ok) _autosaveFails = 0;
             if (!ok)
             {
-                _status = "Autosave failed - see log (" + _unsaved.Count + " unsaved). Retrying.";
+                _status = PracticeMock.AutosaveFailedPrefix + " - see log (" + _unsaved.Count + " unsaved). Retrying.";
                 if (++_autosaveFails < MaxAutosaveRetries)
                     _autosave.Edit(Time.realtimeSinceStartup);   // tries again after the quiet time
             }
