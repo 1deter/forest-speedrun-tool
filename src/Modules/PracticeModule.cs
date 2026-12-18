@@ -1111,6 +1111,13 @@ namespace ForestOverlay.Modules
         /// Opens the window on this tab (the Map tab's "Edit in Practice").
         public void ShowTab() { OpenMyTab(); }
 
+        /// A player in a loaded game: the title scene's FakeCave stand-in counts as Found but is no place
+        /// to make a spot (PC tester, PR 75 step 7: a click at the title saved one at the FakeCave).
+        private bool InPlay { get { return Ctx.Player.Found && !PlayerRef.AtTitleScreen; } }
+
+        /// Typing holds the save key back (the host's Dispatch rule plus the tab's own); the footer's cap dims with it.
+        private bool SaveKeyTyping { get { return _finding || MenuRows.KitTyping || MenuRows.TypingNow || GUIUtility.keyboardControl != 0 || Dropdown.AnyOpen; } }
+
         /// Saves where you stand as a new entry and selects it.
         private void QuickSaveSpot()
         {
@@ -1131,7 +1138,7 @@ namespace ForestOverlay.Modules
 
         private Segment NewFromHere(string name)
         {
-            if (!Ctx.Player.Found) { _status = "No player ref."; return null; }
+            if (!InPlay) { _status = "No player ref."; return null; }
 
             Segment s = new Segment();
             s.Name = name;
@@ -1181,8 +1188,8 @@ namespace ForestOverlay.Modules
                 HotkeyMap.Binding sb = Host.Hotkeys.Find("practice.saveSpot");
                 // the map's own check (held key and its right-hand twin, a pair wins over its single key, once per press: no OS key repeat)
                 bool bound = sb != null && ke.keyCode == sb.Key && Host.Hotkeys.IsPressed(sb);
-                if (SaveKeyRule.TabReads(Ctx.Player.Found, bound,   // typing as the host's Dispatch counts it, plus the tab's own
-                                         _finding || MenuRows.KitTyping || MenuRows.TypingNow || GUIUtility.keyboardControl != 0 || Dropdown.AnyOpen, _confirm.Open))
+                if (SaveKeyRule.TabReads(InPlay, bound,   // typing as the host's Dispatch counts it, plus the tab's own
+                                         SaveKeyTyping, _confirm.Open))
                 {
                     ke.Use();
                     QuickSaveSpot();

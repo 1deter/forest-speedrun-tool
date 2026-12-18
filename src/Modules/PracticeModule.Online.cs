@@ -475,7 +475,7 @@ namespace ForestOverlay.Modules
             }
             // typing a name no spot has: ENTER makes the spot here (the mock's "new1"); F6 is hidden then, ENTER is the key.
             // At the title screen there is no place to make it, so the plain line below stays.
-            if (Ctx.Player.Found && FindMakesSpot() && SpotFind.FooterMakesSpot(_finding, _findLatched, _findMakes))
+            if (InPlay && FindMakesSpot() && SpotFind.FooterMakesSpot(_finding, _findLatched, _findMakes))
             {
                 // acts on the press itself: the find line's buttons come back on the release and shift
                 // every later control id, so a GUI.Button here would lose its MouseUp (T-0884)
@@ -521,10 +521,10 @@ namespace ForestOverlay.Modules
         /// where there is no place to save.
         private void FooterSaySpot(ref float right, float cy)
         {
-            if (Ctx.Player.Found)
+            if (InPlay)
             {
                 // typing blocks the key, so its cap is dimmed then; the click still works
-                _capDim = _finding || MenuRows.KitTyping || MenuRows.TypingNow;
+                _capDim = SaveKeyTyping;
                 bool hit = FooterAction(ref right, cy, null, "practice.saveSpot", WordNewSpot, true, true);
                 _capDim = false;
                 if (hit) QuickSaveSpot();
