@@ -20,3 +20,20 @@ Minor (checker note, unchanged): the cap dims for _finding/KitTyping/TypingNow o
 ## e2e on 42e98ffe (game tester, 2026-12-18)
 
 6/7: launch, restart, timed, restores, tabs, inventory_fps pass; runmode FAIL (no 'Run mode: attempt started' within 120 s after the Normal run spot's Restart) - the same failure as on PR 73's b0fefb5a and earlier runs (the practice file loaded), not from this PR. Report: tasks/notes/e2e-pr75-42e98ffe-report.md.
+
+## Re-check on c7945a78 (forest-tester, 2026-12-18)
+
+Dev build c7945a78 (run + practice file), real keys / clicks via scripts/sendinput.py (F6 = scancode 40). Slot 1 backed up and restored (582010 bytes), cfg identical (SendRuns false), spot count 4 before and after (my-segments.txt gone again), Steam restarted before launch (script needed `-ExecutionPolicy Bypass`).
+
+| Step | Verdict | Evidence |
+|---|---|---|
+| 7 title screen, Practice > LOCAL: cap + line grey; click and F6 make no spot | PASS | shots/2026-12-18-pr75b-step7.jpg (taken after a real click on the line and F6: both grey); spots 4 before and after; no spot saved (the title shot before the clicks was grey too) |
+| 1 in play (Slot 1, 428,78.48,-3.99), no spot picked: cap + line yellow; one F6 = one spot, picked | PASS | shots/2026-12-18-pr75b-step1.jpg ('spot 12:53:58' picked, "Saved"); count 4 -> 5 |
+| 6 click into find line: cap dims, F6 no spot, click on words makes one | PASS | shots/2026-12-18-pr75b-step6-find.jpg (cap dim, words yellow); count 4 -> 4 after F6; shots/2026-12-18-pr75b-step6-click.jpg ('spot 12:54:35', count 5) |
+
+Clean-up: both test spots deleted through the DELETE dialog (shots/2026-12-18-pr75b-deleted.jpg), count back to 4.
+Note: the log has no "Saved 'spot" line (the plugin logs "Practice: asked 'Delete this spot?'" etc.); the spot count in segments/*.txt is the proof. No new fault.
+
+## e2e on c7945a78 (game tester, 2026-12-18)
+
+6/7: launch, restart, timed, restores, tabs, inventory_fps pass; runmode FAIL, the same known failure as on 42e98ffe and PR 73's b0fefb5a. Report: tasks/notes/e2e-pr75-c7945a78-report.md. Verdict: PR 75 at c7945a78 is ready for the merge batch.
