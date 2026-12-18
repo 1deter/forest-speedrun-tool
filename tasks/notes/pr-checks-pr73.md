@@ -130,3 +130,22 @@ Steam restarted before the launch (Running 0). e2e `--evidence`: 6/7 again - lau
 | 10 | T-0934 | PASS | ALL: SKETCHES AND SCHEMATICS whole in one column (7 rows); ANIMALS 1 / 2 / 3 each under their own band, no headerless run-on; tab width as before (PASSENGERS at the right edge) | mcp-000159-493 |
 
 Clean-up: the test spot deleted in game; the install put back by restore-t0612u.py before the rig.
+
+## Re-check on v0.24.478 (PC tester, 2026-12-18, Dev build, 2560x1664)
+
+Game was already running on arrival (not relaunched, no Steam restart needed); uploads off (SendRuns = false); Slot 1 backed up and unchanged at the end (diff clean). Shots: tasks/notes/shots/2026-12-18-pr73-f*.jpg (full PNGs in the bridge folder as pr73f-*). Keys and clicks by SendInput.
+
+| # | Task | Result | Evidence |
+|---|---|---|---|
+| 1 | T-0886 | PASS | REPLAY: Camera, Ghost, Opacity, Buildings, Events, Comparison run WATCH; no "Replay bar values" block | f1-replay |
+| 2 | T-0894 | PASS | Pause > OPTIONS, Esc: back on the pause menu main page (OPTIONS highlighted), menu open. Esc twice quickly, OPTIONS again: Options page still open 2.5 s later | f2-pause, f2-options, f2-options-esc, f2-options-again |
+| 3 | T-0910 | PASS (note) | Held panel (peek key bound to J through the bridge, reset to None after): to-do rows EXPLORE WET CAVE / LEDGE CAVE / WATERFALL CAVE; drawings read "DRAWING ?" (the three missing ones have no number; no numbered one is missing in Slot 1) | f3-peek |
+| 4 | T-0932 | PASS | DRAG MOVE, DRAG AN EDGE SIZE, RIGHT-CLICK BACK TO THE COLUMN, ALT NO SNAPPING; no grip item | f4-edithud |
+| 5 | T-0933 | PASS | "Deleted." at the pane foot 0.5 s after, gone at 9 s. Spot made from the Find line (zqx + ENTER): "Made here. Type its group..." still shown at 1 s and 10 s. Test spots deleted | f5-deleted-1s, f5-deleted-9s, f5-prompt-1s, f5-prompt-10s |
+| 6 | T-0929 | PASS | LOCAL / ONLINE the same size as Views words; first group band top at game y 464 = 301 mock px | pr73f-5-list (bridge folder), f5-prompt-1s |
+| 7 | T-0935 | PASS | ONLINE > Elevator Boost: large title + BY MAKS, a rule, SPLIT / BEST and # / RUNNER / TIME tables; no bands, no DOWNLOADED, no DUPLICATE / REMOVE | f7-picked |
+| 8 | T-0930 | PASS | "Draw distance ... 30 m", "Skip bigger than ... 88 m"; no Zones row; LARGEST DRAWN at the row gap. Click at the track end: "198 m" clear of the track end; put back by click: reads 86 m (was 88; a UI-only config value) | f8-skip200, f8-skip-back, mcp-122254-400 |
+| 9 | T-0931 | PASS | Rule left of PREVIEW on WORLD, RUN LINES, REPLAY | f9-runlines, f1-replay, mcp-122254-400 |
+| 10 | T-0934 | PASS (limited) | ALL: SKETCHES AND SCHEMATICS band at the top of its column; ANIMALS 3 band at the top of its column; no group runs on headerless; tab width as before. With this slot's data no group runs into a second column, so the repeated band without a count is not exercised | f10-100 |
+
+New faults: none. Notes: F6 with the window open does nothing, F6 with the window closed made a spot (works as built); the first click on a button after typing in a field is sometimes only a hover (DELETE, ONLINE needed a second click).
