@@ -1063,6 +1063,12 @@ public sealed class AttemptTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, (await SendWithCookie(HttpMethod.Post, "/api/src/link", game, new { key = "goodkey1" })).StatusCode);
         var meGame = await (await GetWithCookie("/api/me", game)).Content.ReadFromJsonAsync<JsonObject>();
         Assert.Equal("Denis", meGame["src"]["name"].GetValue<string>());
+        // The game reads its link with its token (T-0750): the name, nothing for another install.
+        var linked = await GameSrc(token);
+        Assert.True(linked["linked"].GetValue<bool>());
+        Assert.Equal("Denis", linked["name"].GetValue<string>());
+        Assert.False((await GameSrc(stranger))["linked"].GetValue<bool>());
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Bare().GetAsync("/api/runner/src")).StatusCode);
 
         // Another browser, no game: the key signs it in and the runner's private attempt opens.
         Assert.Equal(HttpStatusCode.BadRequest, (await Bare().PostAsJsonAsync("/api/src/signin", new { key = "badkey" })).StatusCode);
@@ -1085,6 +1091,7 @@ public sealed class AttemptTests : IDisposable
 
         // Unlinked: the speedrun.com browser loses the runner, and the key no longer signs in.
         Assert.Equal(HttpStatusCode.OK, (await SendWithCookie(HttpMethod.Delete, "/api/src/link", game, null)).StatusCode);
+        Assert.False((await GameSrc(token))["linked"].GetValue<bool>());
         Assert.Equal(HttpStatusCode.NotFound, (await GetWithCookie("/api/attempts/" + Id, browser)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await Bare().PostAsJsonAsync("/api/src/signin", new { key = "goodkey1" })).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await GetWithCookie("/api/attempts/" + Id, game)).StatusCode);   // the game's own sign-in stays
@@ -1128,6 +1135,16 @@ public sealed class AttemptTests : IDisposable
         req.Headers.Add("Cookie", cookie);
         if (body != null) req.Content = JsonContent.Create(body);
         return Bare().SendAsync(req);
+    }
+
+    /// The game's GET /api/runner/src with its token (T-0750).
+    private async Task<JsonObject> GameSrc(string token)
+    {
+        var req = new HttpRequestMessage(HttpMethod.Get, "/api/runner/src");
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var res = await Bare().SendAsync(req);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        return await res.Content.ReadFromJsonAsync<JsonObject>();
     }
 
     /// The game's sign-in: a code from the token, spent by the page; the session cookie ("name=value").

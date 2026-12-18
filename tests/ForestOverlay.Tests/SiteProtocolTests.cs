@@ -137,6 +137,17 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void LinkedName_ReadsTheSitesAnswer()   // T-0750
+        {
+            Assert.Equal("deter", SiteProtocol.LinkedName("{\"linked\":true,\"id\":\"abc\",\"name\":\"deter\"}"));
+            Assert.Equal("", SiteProtocol.LinkedName("{\"linked\":false,\"id\":\"\",\"name\":\"\"}"));
+            Assert.Null(SiteProtocol.LinkedName("{\"error\":\"unknown token\"}"));
+            Assert.Null(SiteProtocol.LinkedName(null));
+            Assert.Equal("ab", SiteProtocol.LinkedName("{\"linked\": true, \"name\": \"a\\nb \"}"));
+            Assert.Equal(40, SiteProtocol.LinkedName("{\"linked\":true,\"name\":\"" + new string('x', 60) + "\"}").Length);
+        }
+
+        [Fact]
         public void SignInUrl_PutsTheCodeInTheFragment_RefusesAnythingElse()   // T-0652
         {
             Assert.Equal("https://x.test/signin#fs_0123abcd", SiteProtocol.SignInUrl("https://x.test/", "fs_0123abcd"));

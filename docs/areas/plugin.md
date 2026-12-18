@@ -252,7 +252,7 @@ clashing rows red; a key held while the next is pressed binds the pair,
 screen, and the right column holds the modes' keys PAINT, ZONE EDITOR, REPLAY,
 FLY, T-0776; the page scrolls by whole rows, a group's band one row that sticks at the top of its column, T-0775), KEY REMAPS (the extra bindings in the remap look: INPUT -> ACTION
 rows with an x, a + row; the action list is typed to narrow, in place;
-T-0589's key-to-key remaps later), GENERAL (name typed in place; SENDS TO THE WEBSITE: one switch for
+T-0589's key-to-key remaps later), GENERAL (name typed in place, or with speedrun.com linked the account's name, grey SPEEDRUN.COM before it, and Runs on the website OPEN; not linked: speedrun.com SIGN IN; `RunUploadModule.LinkedName` from `GET /api/runner/src` while the page shows, once a minute, `MenuRows.SourcedRow`, T-0750; SENDS TO THE WEBSITE: one switch for
 runs and attempts, `SendSwitch` merges the two old keys once; Hold back runs under it; problem
 reports, with the held reports' SEND / DELETE row (T-0782); PBs to Discord; Delete the runs behind the typed phrase `delete runs`, DELETE
 /api/runner/data; UPDATES; 44 px rows), and the practice file's GAME / PAINT (T-0781, mock `docs/mocks/T-0712-practice-settings.html`; kit rows too; a removal asks in one box, `SettingsModule.Ask`; no PERFORMANCE / LOADS page since T-0807). Typing is in place (no text box, `Data/CaretEdit`: Esc puts the

@@ -271,6 +271,48 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogWarning("Upload: website sign-in not opened - " + ex.Message);
             }
         }
+        // --- the speedrun.com link (T-0750, Settings > General; the site's GET /api/runner/src) ---
+
+        /// The linked speedrun.com account's name; "" when not linked or not known yet.
+        public string LinkedName { get { return _linkedName; } }
+        private string _linkedName = "";
+        private bool _linkBusy, _linkWanted;
+        private float _linkNext;
+        private const float LinkRecheck = 60f;
+
+        /// Settings > General is on screen: the link is asked in the next Tick, at most once a minute
+        /// (the runner links in the browser, so the answer can change while the page is open).
+        public void WantLink() { _linkWanted = true; }
+
+        private void TickLink()
+        {
+            if (!_linkWanted) return;
+            _linkWanted = false;
+            if (_linkBusy || !CanSignIn || Time.unscaledTime < _linkNext) return;
+            _linkBusy = true;
+            _linkNext = Time.unscaledTime + LinkRecheck;
+            Ctx.Runner.StartCoroutine(AskLink());
+        }
+
+        private IEnumerator AskLink()
+        {
+            string baseUrl = SiteProtocol.TrimUrl(_url.Value);
+            long code = 0; string body = null, error = null;
+            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("GET", baseUrl + "/api/runner/src", null, null, _token.Value, RequestTimeout,
+                delegate(long c, string b, string e) { code = c; body = b; error = e; }));
+            _linkBusy = false;
+            string name = code == 200 ? SiteProtocol.LinkedName(body) : null;
+            if (name == null)
+            {
+                if (code == 401) _tokenBad = true;
+                Ctx.Log.LogWarning("Upload: speedrun.com link not read: " + (error ?? "HTTP " + code + " " + (SiteProtocol.Field(body, "error") ?? "")).Trim() + ".");
+                yield break;
+            }
+            if (name == _linkedName) yield break;
+            _linkedName = name;
+            Ctx.Log.LogInfo(name.Length > 0 ? "Upload: speedrun.com account linked - the name is " + name + "." : "Upload: no speedrun.com account linked.");   // log: Upload
+        }
+
         // --- Delete my runs (T-0748, Settings > General; the site's DELETE /api/runner/data, T-0478) ---
 
         /// What the last delete did, for its line under the row; "" = nothing yet.
@@ -367,6 +409,7 @@ namespace ForestOverlay.Modules
             TickAttempts();
             TickHold();
             TickMove();
+            TickLink();
             if (_busy || !_enabled.Value || _tokenBad || Time.unscaledTime < _nextTry) return;
             _nextTry = Time.unscaledTime + 5f;
             string next = Oldest();

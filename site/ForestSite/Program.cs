@@ -457,6 +457,15 @@ api.MapPost("/runner/signin", (HttpRequest req) =>
     if (runner == null) return Problem(401, "unknown token");
     return Results.Json(new { code = store.SignInCode(runner), seconds = (int)Store.SignInCodeLife.TotalSeconds });
 }).RequireRateLimiting("signin");
+// The game's own view of its speedrun.com link (T-0750): Settings > General shows the
+// linked account's name in place of the typed one. Bearer; nothing else about the runner.
+api.MapGet("/runner/src", (HttpRequest req) =>
+{
+    string runner = store.RunnerOf(Bearer(req));
+    if (runner == null) return Problem(401, "unknown token");
+    var src = store.SrcOf(runner);
+    return Results.Json(new { linked = src != null, id = src?.id ?? "", name = src?.name ?? "" });
+}).RequireRateLimiting("read");
 api.MapPost("/signin", async (HttpContext ctx) =>
 {
     SignInRequest body;

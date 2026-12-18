@@ -80,7 +80,8 @@ go to decisions.md; feature detail goes here.
   `POST /api/src/signin` `{key}` (any browser; a session that sees every
   runner id linked to the account; 404 when none is linked, 400 for a
   refused key, 502 when speedrun.com does not answer); `/api/me` adds
-  `src`, `canLink`, `keyPage`;
+  `src`, `canLink`, `keyPage`; `GET /api/runner/src` (Bearer -> `{linked,
+  id, name}`, the game's Settings > General name, T-0750);
   `DELETE /api/runs/{id}`, `DELETE /api/attempts/{id}` (404 for another
   runner's), `DELETE /api/runner/data` (every run and attempt, and each
   spot they own that has no other runner's run; the registration stays)

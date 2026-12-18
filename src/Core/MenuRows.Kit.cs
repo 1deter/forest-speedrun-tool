@@ -381,6 +381,25 @@ namespace ForestOverlay.Core
             return hit;
         }
 
+        /// A row whose value comes from elsewhere, not typed (T-0750: Settings > General's name when speedrun.com
+        /// is linked): the label, then at the right the value as a typed one rests, with its source in grey
+        /// capitals before it (the Settings mock's GENERAL). Not clickable.
+        public static void SourcedRow(float x, ref float y, float w, RowLook k, GUIContent label, GUIContent source, GUIContent shown)
+        {
+            x += k.Pad; w -= k.Pad * 2f;
+            RowLine(x, y, w);
+            Text(new Rect(x, y, w * 0.45f, k.H), label, k.Label, TextAnchor.MiddleLeft, White, false);
+            float right = x + w - Right(k);
+            float vw = Width(shown, k.Value, true);
+            Text(new Rect(right - vw, y, vw, k.H), shown, k.Value, TextAnchor.MiddleRight, White, true);
+            float sw = Width(source, BandSize, false);
+            Text(new Rect(right - vw - SourceGap - sw, y, sw, k.H), source, BandSize, TextAnchor.MiddleRight, Grey, false);
+            y += k.H;
+        }
+
+        /// The mock's 16 px between a sourced value and its source, at 0.74 menu units a pixel.
+        private const float SourceGap = 11.8f;
+
         private static int _typingFrame = -10;
 
         /// A value is typed on screen now (drawn with its caret this frame or the last): no
