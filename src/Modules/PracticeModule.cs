@@ -1181,8 +1181,8 @@ namespace ForestOverlay.Modules
                 HotkeyMap.Binding sb = Host.Hotkeys.Find("practice.saveSpot");
                 // the map's own check (held key and its right-hand twin, a pair wins over its single key, once per press: no OS key repeat)
                 bool bound = sb != null && ke.keyCode == sb.Key && Host.Hotkeys.IsPressed(sb);
-                if (SaveKeyRule.TabReads(Ctx.Player.Found, bound,
-                                         _finding || MenuRows.KitTyping || MenuRows.TypingNow, _confirm.Open))
+                if (SaveKeyRule.TabReads(Ctx.Player.Found, bound,   // typing as the host's Dispatch counts it, plus the tab's own
+                                         _finding || MenuRows.KitTyping || MenuRows.TypingNow || GUIUtility.keyboardControl != 0 || Dropdown.AnyOpen, _confirm.Open))
                 {
                     ke.Use();
                     QuickSaveSpot();
