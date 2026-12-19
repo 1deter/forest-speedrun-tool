@@ -39,7 +39,11 @@
      an error a retry cannot fix (the key) sends to Settings; AWAITING
      VERIFICATION, speedrun.com's own words, yellow while it waits; the
      key row is live from the start and the tick waits for it (A and B);
-     a CHECKING state; the saved key reads SAVED. Its lean: A, since the
+     a CHECKING state; the saved key reads SAVED.
+     Rev 1b (author, 2026-12-19): the after-a-run and Runs tab screens
+     look great; the REJECTED action line wrapped (now three actions, never
+     wrapping); the yellow new-row marks in Settings are gone (they read as
+     stale values). Its lean: A, since the
      key can act for the runner and an account link needs far less. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
@@ -124,7 +128,7 @@
   .body .r.bad,.body .r.bad .why{color:var(--red)}
   .why{font-size:13px;letter-spacing:.06em;font-weight:600;margin-right:30px}
   .nt{font-size:16px;color:#a8a8a8;padding:4px 0 8px}
-  .new{position:relative}.new:before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;background:var(--yellow)}
+  
   /* ---- the Runs tab's category page (T-0639.html), drawn at its 1422 x 800 and scaled ---- */
   #rt{position:absolute;left:0;top:0;width:1422px;height:800px;transform:scale(1.35);transform-origin:0 0;--dim2:rgba(255,255,255,.86);--grey2:rgba(255,255,255,.45);--rule:#1f1f1f}
   #rt .brand{position:absolute;left:72px;top:24px;font-size:15px;font-weight:500;letter-spacing:.02em}
@@ -158,7 +162,7 @@
   #rt .sp>div{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;padding-left:14px;height:30px;font-size:13px;color:var(--dim2);border-top:1px solid var(--rule);font-variant-numeric:tabular-nums}
   #rt .sp>div.h{font-size:11px;color:var(--grey2);letter-spacing:.08em;border-top:none}
   #rt .sp .g{color:var(--green)}#rt .sp .d{color:var(--red)}
-  #rt .pacts{display:flex;gap:30px;font-size:14px;font-weight:500;letter-spacing:.04em;margin-top:14px;height:18px;line-height:18px}
+  #rt .pacts{white-space:nowrap;display:flex;gap:30px;font-size:14px;font-weight:500;letter-spacing:.04em;margin-top:14px;height:18px;line-height:18px}
   #rt .pacts .y{color:var(--yellow)}
   #rt .bk{position:absolute;left:72px;top:730px;display:flex;align-items:center;gap:12px;font-size:18px;font-weight:500}
   #rt .bk span{font-size:11px;font-weight:500;color:var(--dim2);border:1px solid rgba(255,255,255,.28);padding:2px 6px 1px;letter-spacing:.04em}
@@ -209,13 +213,13 @@ var N={
  wait:"A sent run says how it stands on speedrun.com beside its date, in yellow while it waits. Verified, it becomes the plain row with its speedrun.com link that the board mock already has.",
  rej:"Rejected: the word in red and the moderator's reason under the time. SEND AGAIN opens the box with the old link in it.",
  failkey:"An error a retry cannot fix says where to go instead: here the key was removed on speedrun.com, and ENTER opens Settings on the key row.",
- a0:"The yellow marks are the mock's: they show the rows that are new. A, as decided so far: the key is for sending only, and the account link stays a step on the website (the RUNNER row now says so). A new band under SENDS TO THE WEBSITE. GET KEY opens speedrun.com's key page in the browser, PASTE takes the key from the clipboard. The tick is grey until a key is saved.",
+ a0:"A, as decided so far: the key is for sending only, and the account link stays a step on the website (the RUNNER row now says so). A new band under SENDS TO THE WEBSITE. GET KEY opens speedrun.com's key page in the browser, PASTE takes the key from the clipboard. The tick is grey until a key is saved.",
  a1:"A, just pasted: the tool asks speedrun.com whose key it is.",
  a2:"A, key saved: the account's name beside it, so a wrong account is seen here and not on a sent run. The key itself is never drawn; the x removes it. Sending is still off until ticked.",
  a3:"A, a key speedrun.com does not know: the row turns red and says so; PASTE tries another.",
  a4:"A, ticked: the finish panel and the Runs tab now offer the send.",
  b0:"B, one step less: the key also links the account, so the website step and its row go.",
- b2:"B, key pasted: the account is linked, so the name comes from speedrun.com as in the accepted Settings mock. Sending is still off until ticked.",
+ b2:"B, key pasted: the account is linked, so the name comes from speedrun.com as in the accepted Settings mock. Sending is still off until ticked. The x removes the key from this PC and the link stays.",
  b4:"B, ticked."
 };
 function q(i){return document.getElementById(i)}
@@ -253,7 +257,7 @@ function runs(s){var h='<div id="rt"><div class="brand">FOREST OVERLAY<i>V0.24.4
  +'<div class="pwhy">'+(s=='rej'?'the video starts after the plane crash':'')+'</div>'
  +'<div class="sp"><div class="h"><span>SPLIT</span><span>TIME</span><span>DELTA</span></div>';
  for(var j=0;j<SP.length;j++)h+='<div><span>'+SP[j][0].toUpperCase()+'</span><span>'+SP[j][1]+'</span><span class="'+(SP[j][2].charAt(0)=='+'?'d':'g')+'">'+SP[j][2]+'</span></div>';
- h+='</div><div class="pacts"><span>WATCH</span><span>OPEN ON THE WEBSITE &#8599;</span>'+(s=='wait'?'<span>OPEN ON SPEEDRUN.COM &#8599;</span>':s=='rej'?'<span>OPEN ON SPEEDRUN.COM &#8599;</span><span>SEND AGAIN</span>':'<span>SEND TO SPEEDRUN.COM</span>')+'</div>'
+ h+='</div><div class="pacts"><span>WATCH</span><span>OPEN ON THE WEBSITE &#8599;</span>'+(s=='wait'?'<span>OPEN ON SPEEDRUN.COM &#8599;</span>':s=='rej'?'<span>SEND AGAIN</span>':'<span>SEND TO SPEEDRUN.COM</span>')+'</div>'
  +'</div></div></div><div class="bk"><span>ESC</span>BACK</div></div>';return h}
 /* ---- Settings > GENERAL ---- */
 function ck(on){return '<span class="ck'+(on?' on':'')+'"></span>'}
