@@ -39,7 +39,7 @@ namespace ForestOverlay.Modules
         public override void LeaveMenuLevel()
         {
             bool rules = _nav.RulesOpen, warn = _nav.WarnOpen;
-            if (_nav.Back(RowOfPicked()) && Ctx != null)
+            if (_nav.BackOnce(RowOfPicked(), Time.frameCount) && Ctx != null)
                 Ctx.Log.LogInfo("Runs tab: " + (warn ? "not-valid warning closed, no run" : rules ? "rules closed" : "back to the category list") + " (Esc).");
         }
 
@@ -524,6 +524,8 @@ namespace ForestOverlay.Modules
             if (cat == null) { _nav.RulesOpen = false; return; }
             float pw = Math.Min(620f, w - 40f), px = Mathf.Round((w - pw) / 2f), py = 64f;
             float pad = 30f, iw = pw - pad * 2f;
+            // the words sit inside the band's extent, as a page's rows do (T-1014, author QA 2026-12-19 #46)
+            float bx = px + pad + MenuRows.BandPad, bw = iw - MenuRows.BandPad * 2f;
             if (!ReferenceEquals(_rulesFor, cat) || _rulesVer != cat.Version)
             {
                 _rulesFor = cat; _rulesVer = cat.Version; _rulesIw = -1f;
@@ -532,11 +534,11 @@ namespace ForestOverlay.Modules
                 for (int i = 0; i < lines.Count; i++) _rulesC[i] = new GUIContent(lines[i]);
                 _rulesName = (cat.Name ?? "").ToUpperInvariant();
             }
-            if (_rulesIw != iw || _rulesK != WinPx.K)
+            if (_rulesIw != bw || _rulesK != WinPx.K)
             {
-                _rulesIw = iw; _rulesK = WinPx.K;
+                _rulesIw = bw; _rulesK = WinPx.K;
                 _rulesH = new float[_rulesC.Length];
-                for (int i = 0; i < _rulesC.Length; i++) _rulesH[i] = UiText.Height(iw, _rulesC[i], UiText.Dim);
+                for (int i = 0; i < _rulesC.Length; i++) _rulesH[i] = UiText.Height(bw, _rulesC[i], UiText.Dim);
             }
             if (_escK != WinPx.K)
             {
@@ -549,7 +551,7 @@ namespace ForestOverlay.Modules
             ph += 20f + 26f + 24f;
 
             Rect panel = new Rect(px, py, pw, ph);
-            Rect close = new Rect(px + pad, py + ph - 24f - 26f, _escW + 12f + _closeW, 26f);
+            Rect close = new Rect(bx, py + ph - 24f - 26f, _escW + 12f + _closeW, 26f);
             // the first control drawn under the pointer takes the click: CLOSE, then the panel (swallows), then everything else (closes)
             bool wasEnabled = GUI.enabled;
             GUI.enabled = true;
@@ -567,12 +569,12 @@ namespace ForestOverlay.Modules
             float y = py + 26f;
             MenuRows.PaintBand(new Rect(px + pad, y + 3f, iw, MenuRows.BandH), RulesHead, -1, false);   // the heading is a band
             y += 28f;
-            T(px + pad, y + 2f, iw, 16f, _rulesName, 13, TextAnchor.MiddleLeft, CGrey);
+            T(bx, y + 2f, bw, 16f, _rulesName, 13, TextAnchor.MiddleLeft, CGrey);
             y += 20f + 16f;
             for (int i = 0; i < _rulesC.Length; i++)
             {
-                if (i > 0 && Repaint) Fill(new Rect(px + pad, y - 9f, iw, Ln), Rule);
-                UiText.Draw(px + pad, y, iw, _rulesC[i], UiText.Dim);
+                if (i > 0 && Repaint) Fill(new Rect(bx, y - 9f, bw, Ln), Rule);
+                UiText.Draw(bx, y, bw, _rulesC[i], UiText.Dim);
                 y += _rulesH[i] + 18f;
             }
             GUI.enabled = wasEnabled;
