@@ -391,6 +391,7 @@ board (`category.js`), the attempt page (`attempt.js`), compare
 
 | Frame | State | Tasks, mocks |
 |---|---|---|
+| 10.0 The whole site: audit, then a mock per page (author, 2026-12-19) | audit done (`tasks/notes/site-ui-audit-2026-12-19.md`); the shell and the board drawn, waiting for the author | T-0961, `docs/mocks/T-0961-board.html` |
 | 10.1 Category board | Built to the same mock as the game's board | T-0639, T-0223 |
 | 10.2 Attempt page and its replay | todo; the replay shows too many values | I-0012, T-0436, T-0479 |
 | 10.3 Map and spot list | todo; a Community spots group nothing fills | I-0029, T-0061, T-0082 |
