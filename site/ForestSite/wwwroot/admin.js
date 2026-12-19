@@ -62,6 +62,7 @@ async function adminPage(tab) {
     ["spots", "Spots", spots.length],
     ["runners", "Runners", runners.length],
     ["categories", "Categories", 0],
+    ["perf", "Performance", 0],
     ["allowed", "Allowed mods", 0],
     ["activity", "Activity", 0],
   ];
@@ -75,6 +76,7 @@ async function adminPage(tab) {
       : tab === "pbposts" ? pbPostsView(await adminCall("GET", "/pbposts"))
       : tab === "problems" ? problemsView(await adminCall("GET", "/problems"))
       : tab === "admins" ? adminsView(await adminCall("GET", "/admins"))
+      : tab === "perf" ? perfView(await adminCall("GET", "/perf" + perfQuery()))
       : tab === "allowed" ? allowedView(await adminCall("GET", "/allowed"))
       : tab === "categories" ? categoriesView(await adminCall("GET", "/categories"), spots) : submissionsView(subs);
   } catch (e) { return failed(e); }
@@ -1014,4 +1016,45 @@ function runnersView(list) {
   return el("section", null, el("div", { class: "tablewrap" }, el("table", { class: "admin" },
     el("thead", null, el("tr", null, el("th", null, "Runner"), el("th", { class: "r" }, "Runs"), el("th", { class: "r col-date" }, "Last run"), el("th", { class: "r col-date" }, "Joined"))),
     rows)));
+}
+
+// --- performance (T-0953) ------------------------------------------------------------
+// What runners' runs and attempts report about frame times, across runners and
+// machines. Read-only; the plugin version filter reloads the tab.
+
+function perfQuery() {
+  const v = new URLSearchParams(location.search).get("plugin");
+  return v ? "?plugin=" + encodeURIComponent(v) : "";
+}
+
+function perfTable(head, rows, empty) {
+  if (!rows.length) return el("p", { class: "empty" }, empty);
+  return el("div", { class: "tablewrap" }, el("table", { class: "admin perf" },
+    el("thead", null, el("tr", null, head.map(([label, num]) => el("th", { class: num ? "r" : null }, label)))),
+    el("tbody", null, rows.map(r => el("tr", null, r.map((v, i) => el("td", { class: head[i][1] ? "r" : i === 0 ? "name" : null }, String(v))))))));
+}
+
+function perfView(d) {
+  const ms = v => (Math.round(v * 10) / 10) + " ms";
+  const pick = el("select", { class: "search", "aria-label": "Plugin version" },
+    el("option", { value: "" }, "All plugin versions"),
+    d.versions.map(v => el("option", { value: v }, v || "(unknown)")));
+  pick.value = d.plugin || "";
+  pick.addEventListener("change", () => { history.pushState(null, "", "/admin/perf" + (pick.value ? "?plugin=" + encodeURIComponent(pick.value) : "")); adminPage("perf"); });
+  const hitchHead = [["Count", 1], ["Runners", 1], ["Median", 1], ["Worst", 1]];
+  return el("section", null,
+    el("p", { class: "note" }, d.summaries + " summaries from " + d.runners + " runners. A hitch is a frame well over the runner's own recent median. Places are " + d.cellMetres + " m cells (centre shown)."),
+    el("div", { class: "btnrow" }, pick),
+    el("h2", null, "Hitches by cause"),
+    perfTable([["Cause"]].concat(hitchHead), d.hitchesByCause.map(c => [c.cause, c.count, c.runners, ms(c.medianMs), ms(c.worstMs)]), "No hitches yet."),
+    el("h2", null, "Hitches by place"),
+    perfTable([["Area · x, z"]].concat(hitchHead), d.hitchesByPlace.map(c => [c.place.area + " · " + c.place.x + ", " + c.place.z, c.count, c.runners, ms(c.medianMs), ms(c.worstMs)]), "No hitches yet."),
+    el("h2", null, "Loads"),
+    perfTable([["Kind"]].concat(hitchHead), d.loads.map(c => [c.kind, c.count, c.runners, ms(c.medianMs), ms(c.worstMs)]), "No loads yet."),
+    el("h2", null, "Frame rate by area"),
+    perfTable([["Area"], ["Runners", 1], ["Frames", 1], ["fps", 1], ["p50", 1], ["p99", 1], ["Worst", 1], ["Hitches", 1]],
+      d.fpsByArea.map(a => [a.key, a.runners, a.frames, a.fps, ms(a.p50), ms(a.p99), ms(a.worstMs), a.hitches]), "No frame data yet."),
+    el("h2", null, "Frame rate by CPU"),
+    perfTable([["CPU"], ["Runners", 1], ["Frames", 1], ["fps", 1], ["p50", 1], ["p99", 1], ["Worst", 1], ["Hitches", 1]],
+      d.fpsByCpu.map(a => [a.key, a.runners, a.frames, a.fps, ms(a.p50), ms(a.p99), ms(a.worstMs), a.hitches]), "No frame data yet."));
 }

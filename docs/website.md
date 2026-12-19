@@ -88,9 +88,26 @@ go to decisions.md; feature detail goes here.
   -> `{runs, attempts}`; `/api/admin/...` with `X-Admin-Token` (own rate
   limit, 120 / min): `check` (`{name, owner}`), `submissions[/{id}[/{status}]]`,
   `flagged`, `runs/{id}/hide|show|unflag`, `DELETE runs/{id}`, `runners`,
-  `runners/{id}/ban|unban|reset-token`, `DELETE spots/{id}`, `log`, and
+  `runners/{id}/ban|unban|reset-token`, `DELETE spots/{id}`, `log`,
+  `perf[?plugin=]` (the Performance tab's numbers, read-only), and
   the owner's `admins` (GET / POST a name -> `{token}` / `DELETE {id}`).
   Every non-GET admin call is logged (`admin_log`) by the auth filter.
+- **Runner performance sampling** (T-0953; `Perf.cs`, `Store.Perf`): a run's
+  `.run` text (`perf|...` lines, parsed by `AttemptFormat` into `Attempt.Perf`)
+  and a run mode attempt's log (`[perf]` after `[report]`, `Replay.Perf`, not in
+  the hash chain) may carry a summary (`src/Data/PerfSummary.cs`, linked in and
+  on `site.yml`'s `paths:`). Kept on arrival in `perf_summaries` (one per run /
+  attempt: kind `run` | `attempt`, ref, runner, plugin version, PC and settings,
+  GC / heap, lost rows, the hitch rule) with child rows `perf_areas` (+ the
+  histogram text), `perf_splits`, `perf_hitches`, `perf_loads`. No section =
+  nothing kept (old plugins); a bad one is logged and skipped, never a failed
+  upload. Deleting a run / attempt / runner's data / spot, or renaming a runner
+  id, takes or moves its rows. **/admin -> Performance** (`GET
+  /api/admin/perf[?plugin=<version>]`): hitches by cause and by place (area +
+  a 50 m cell; count, runners, median, worst), loads by kind, fps / p50 / p99 by
+  area and by CPU (histograms merged, so a p99 is of all frames). A runner's own
+  page does not show their summary yet (kept off the public attempt page: it
+  names their CPU / GPU).
 - **Bot settings** (T-0028, `BotSettings.cs`; design docs/knowledge-bot.md
   *Bot settings page*): the owner's **Bot** tab on /admin (`GET / PUT
   /api/admin/bot`, owner only, validated, one JSON in `bot_settings`, a
