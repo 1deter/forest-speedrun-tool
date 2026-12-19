@@ -47,7 +47,7 @@ h1{margin:0;font-size:40px;font-weight:500;line-height:1.1;text-transform:upperc
 .words a:hover{color:var(--white)} .words a.sel{color:var(--white);border-bottom-color:var(--yellow)}
 
 /* the board: a band for the column names (it sticks), 40 px rows, the row is the link */
-.board{display:grid;grid-template-columns:max-content 1fr max-content max-content max-content}
+.board{display:grid;grid-template-columns:max-content 1fr max-content max-content}
 .board>*{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;padding:0 12px}
 .board>*>span{padding-right:28px;white-space:nowrap} .board>*>span:last-child{padding-right:0}
 .bhead{position:sticky;top:0;height:28px;background:var(--band);font-size:13px;font-weight:600;letter-spacing:.06em}
@@ -65,7 +65,7 @@ h1{margin:0;font-size:40px;font-weight:500;line-height:1.1;text-transform:upperc
 .nm .n{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .nm .tag{flex:none}
 .brow .tm{text-align:right;color:var(--white)} .brow.first .tm{color:var(--gold)}
-.brow .dt,.brow .ws{text-align:right;font-size:13px;color:var(--grey)}
+.brow .dt{text-align:right;font-size:13px;color:var(--grey)}
 .bhead .r{text-align:right}
 .tag{margin-left:10px;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--grey);text-transform:uppercase}
 .under{display:block;font-size:12px;color:var(--grey);margin:-2px 0 6px}
@@ -84,7 +84,7 @@ footer nav{display:flex;gap:22px} footer .act{font-size:12px;color:var(--dim)}
   main.page{padding:22px 16px 56px} footer .page{padding:16px 16px 22px} h1{font-size:30px}
   .picks{margin:18px 0 12px} .words{gap:6px 18px;font-size:14px}
   .board{grid-template-columns:max-content 1fr max-content}
-  .board .dt,.board .ws{display:none}
+  .board .dt{display:none}
   .board>*>span.tm{padding-right:0} .board>*>span{padding-right:14px}
   .brow{min-height:44px}
 }
@@ -101,4 +101,38 @@ footer nav{display:flex;gap:22px} footer .act{font-size:12px;color:var(--dim)}
 @media (max-width:900px){
   .withrail{display:block} .rail{display:none}
   .chev{display:inline-block;width:.34em;height:.34em;border-right:2px solid var(--grey);border-bottom:2px solid var(--grey);transform:rotate(45deg);margin-left:.4em;vertical-align:.22em}
+}
+
+/* RULES opens in place under the heading */
+.rules{display:none;margin-top:18px;max-width:760px}
+.rules.open{display:block}
+.rules .bhead{display:flex;align-items:center;padding:0 12px;position:static}
+.rules dl{margin:0;display:grid;grid-template-columns:max-content 1fr;font-size:15px}
+.rules dt,.rules dd{margin:0;padding:9px 12px;border-top:1px solid var(--rule)}
+.rules dt:first-of-type,.rules dt:first-of-type+dd{border-top:0}
+.rules dt{color:var(--grey)} .rules dd{color:var(--dim)}
+.act.on{color:var(--yellow)}
+/* the list of boards (RUNS) */
+.cats{display:grid;grid-template-columns:1fr max-content max-content max-content max-content max-content;border-bottom:1px solid var(--rule)}
+.cats>*{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;padding:0 12px}
+.cats>*>span{padding-right:36px;white-space:nowrap} .cats>*>span:last-child{padding-right:0}
+.crow{position:relative;min-height:48px;border-top:1px solid var(--rule);font-variant-numeric:tabular-nums;color:var(--dim);font-size:15px}
+.cats .bhead+.crow{border-top:0}
+.crow:hover{background:var(--lit);box-shadow:inset 3px 0 0 var(--yellow)}
+.crow .cn{font-size:19px;text-transform:uppercase;color:var(--white)}
+.crow .cn a::after{content:"";position:absolute;inset:0}
+.crow .rec{text-align:right;color:var(--white);font-size:16px}
+.crow .g{color:var(--grey);font-size:13px;text-align:right}
+.crow .pb{text-align:right;color:var(--yellow)}
+/* the categories as a row of words on top of the board */
+.catrow{display:flex;flex-wrap:wrap;gap:8px 34px;font-size:26px;font-weight:500;line-height:1.2;text-transform:uppercase}
+.catrow a{color:var(--grey);padding-bottom:4px;border-bottom:2px solid transparent}
+.catrow a:hover{color:var(--white)} .catrow a.sel{color:var(--white);border-bottom-color:var(--yellow)}
+.catrow+.headrow{margin-top:14px}
+@media (max-width:700px){
+  .cats{grid-template-columns:1fr max-content}
+  .cats .by,.cats .g,.cats .pb{display:none}
+  .cats>*>span.rec{padding-right:0}
+  .catrow{font-size:19px;gap:6px 20px}
+  .rules dl{font-size:14px}
 }
