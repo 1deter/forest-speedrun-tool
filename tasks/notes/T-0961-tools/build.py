@@ -59,11 +59,13 @@ document.addEventListener("click", e => {
   }
 });
 </script>"""
-def shell(body, out, tab="runs"):
+MERGED=False
+def shell(body, out, tab="runs", wide=False):
+    if MERGED and tab=="practice": tab="runs"
     def t(k,label,go): return f'<a href="#"{" class=sel aria-current=page" if k==tab else ""}{" data-go=p="+go if go else ""}>{label}</a>'
-    tabs='<nav class="tabs">'+t("runs","RUNS","list")+t("practice","PRACTICE","practice")+t("compare","COMPARE","")+t("install","INSTALL","")+'</nav>' 
+    tabs='<nav class="tabs">'+t("runs","RUNS","list")+("" if MERGED else t("practice","PRACTICE","practice"))+t("compare","COMPARE","")+t("install","INSTALL","")+'</nav>' 
     acct='<a class="act acct" href="#">Sign in</a>' if out else '<a class="act acct name" href="#" title="Signed in">Birchwood</a>'
-    return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+FONT+'<style>'+new_css+'</style></head><body>'
+    return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+FONT+'<style>'+new_css+'</style></head><body'+(' class="wide"' if wide else '')+'>'
       f'<header class="top b"><div class="page"><div class="line"><a class="brand" href="#" data-go="p=list">FOREST OVERLAY</a>{tabs}{acct}</div></div></header>'
       '<main class="page">'+body+'</main>'
       '<footer><div class="page"><span>A community tool, not affiliated with or endorsed by Endnight Games. The Forest is a trademark of Endnight Games Ltd.</span><nav><a class="act" href="#">GitHub</a><a class="act" href="#">Discord</a></nav></div></footer>'+JS+'</body></html>')
@@ -133,18 +135,27 @@ def old_home(s):
 SPOTS=[("Cave 2",[("Rope skip","0:41.208","maks",7,"0:44.015 · #3",""),("Katana room","1:12.660","Kelviner",5,"",""),("Exit climb","0:28.934","Hollow",4,"0:31.402 · #4","")]),
        ("Sinkhole",[("Keycard run","2:05.117","Kelviner",9,"2:11.530 · #2",""),("Vault door","0:52.300","pinecone",3,"",""),("Lab entrance","","",0,"","Teleport")]),
        ("Other",[("Yacht to cave 1","3:40.772","TomTheLogger",2,"",""),("Plane to beach cave","1:58.049","spookyghost",6,"","")])]
-def practice(state):
+def practice(state, merged=False):
     out = state=="out"
     g=""
+    if merged:
+        # one list: the full-game categories are its first band, then the spots by group
+        g+='<div class="bhead"><span>FULL GAME</span><span class="rec">RECORD</span><span class="by">BY</span>'+("" if out else '<span class="pb">PB</span>')+'</div>'
+        for n,rec,by,cnt,last,pb in CATS:
+            norun = state=="empty"
+            g+=(f'<div class="crow"><span class="cn"><a href="#" data-go="p=board">{n}</a></span><span class="rec">{NORUN if norun else rec}</span><span class="by">{"" if norun else by}</span>'
+                +("" if out else f'<span class="pb">{"" if norun else pb}</span>')+'</div>')
     for gi,(name,spots) in enumerate(SPOTS):
+        if merged: gi+=1
         # the column names once, on the first band (each fact once)
-        cols=('<span class="rec">BEST</span><span class="by">BY</span><span class="g">RUNNERS</span>'+("" if out else '<span class="pb">PB</span>')) if gi==0 else ('<span></span><span></span><span></span>'+("" if out else '<span></span>'))
+        cols=('<span class="rec">BEST</span><span class="by">'+("" if merged else "BY")+'</span>'+("" if out else '<span class="pb">'+("" if merged else "PB")+'</span>')) if gi==(1 if merged else 0) else ('<span></span><span></span>'+("" if out else '<span></span>'))
         g+='<div class="bhead"><span>'+name.upper()+'</span>'+cols+'</div>'
         for n,best,by,cnt,pb,tag in spots:
             tg=f'<span class="tag" title="No timer: a place to teleport to">{tag}</span>' if tag else ""
-            g+=(f'<div class="crow"><span class="cn sn"><a href="#" data-go="p=spot">{n}</a>{tg}</span><span class="rec">{best}</span><span class="by">{by}</span><span class="g">{cnt or ""}</span>'
+            g+=(f'<div class="crow"><span class="cn sn"><a class="e" href="#" data-go="p=spot">{n}</a>{tg}</span><span class="rec">{best}</span><span class="by">{by}</span>'
                 +("" if out else f'<span class="pb">{pb}</span>')+'</div>')
-    body=('<div class="headrow"><label class="find"><input type="search" placeholder="Search spots" aria-label="Search spots"></label></div>'
+    ph="Search" if merged else "Search spots"
+    body=(f'<div class="headrow"><label class="find"><input type="search" placeholder="{ph}" aria-label="{ph}"></label></div>'
           '<div class="cats spots'+(" out" if out else "")+'">'+g+'</div>')
     return shell(body,out,"practice")
 
@@ -180,39 +191,56 @@ document.addEventListener("click", e => {
   const r = e.target.closest(".rrow"); if (r) document.querySelectorAll(".rrow").forEach(x => x.classList.toggle("pk", x === r));
 });
 </script>"""
-def spot(state):
-    out = state=="out"
+def runrows(out):
     rr=""
     for i,(n,t,d,col,tag) in enumerate(RUNNERS):
         own = tag=="own" and not out
         dot=f'<a href="#" class="dot{"" if col else " off"}" style="--c:{col or "#777"}" title="Show on the map" aria-label="Show {n} on the map"></a>'
-        rr+=f'<div tabindex="0" class="brow rrow{" pk" if i==0 else ""}{" own" if own else ""}"><span class="rk">{i+1}</span><span class="dc">{dot}</span><span class="nm"><span class="l1"><span class="n">{n}</span>{'<span class="tag" title="Much faster than the best so far: waiting for a look">Review</span>' if tag=="review" else ""}</span></span><span class="tm">{t}</span><span class="dt">{d}</span></div>'
-    runners='<div class="board runs"><div class="bhead"><span class="rk">#</span><span></span><span>RUNNER</span><span class="tm">TIME</span><span class="dt">DATE</span></div>'+rr+'</div>'
+        rr+=f'<div tabindex="0" class="brow rrow{" pk" if i==0 else ""}{" own" if own else ""}"><span class="rk">{i+1}</span><span class="dc">{dot}</span><span class="nm"><span class="l1"><span class="n">{n}</span></span>{'<span class="under">Under review</span>' if tag=="review" else ""}</span><span class="tm">{t}</span><span class="dt">{d}</span></div>'
+    return rr
+BAR=('<div class="scrub"><a class="play" href="#" aria-label="Play"></a><div class="sl"><i></i></div><span class="clock">0:17.250</span>'
+     '<a class="spd" href="#" title="Playback speed" aria-label="Playback speed">1×</a></div>'
+     '<div class="keys"><span><kbd>SPACE</kbd>PLAY</span><span><kbd>←</kbd><kbd>→</kbd>5 S</span><span><kbd>SHIFT</kbd>1 S</span><span><kbd>,</kbd><kbd>.</kbd>FRAME</span><span><kbd>↑</kbd><kbd>↓</kbd>SPEED</span></div>')
+def spot(state):
+    out = state=="out"
+    runners='<div class="board runs"><div class="bhead"><span class="rk">#</span><span></span><span>RUNNER</span><span class="tm">TIME</span><span class="dt">DATE</span></div>'+runrows(out)+'</div>'
     sr="".join(f'<div class="brow"><span class="nm">{n}</span><span class="dl {c}">{d}</span><span class="sg">{s}</span><span class="tm">{t}</span></div>' for n,d,c,s,t in SPLITS)
     splits=('<div class="board splits"><div class="bhead"><span>SPLIT</span><span class="dl"><a class="vs" href="#" data-t="vslist" aria-expanded="false">VS KELVINER<i class="cv"></i></a></span><span class="sg">SEGMENT</span><span class="tm">TIME</span></div>'
             '<div id="vslist" class="inl" hidden><a href="#">VS BEST SEGMENTS</a><a href="#">VS BIRCHWOOD</a></div>'+sr+
-            '<div class="brow sum"><span class="nm">Load-removed</span><span class="dl"></span><span class="sg">1 load</span><span class="tm">0:39.870</span></div><div class="brow sum2"><span class="nm">Sum of best</span><span class="dl"></span><span class="sg"></span><span class="tm">0:40.911</span></div></div>'
-            '<div class="under-acts"><a class="act" href="#">Download .run</a></div>')
-    tools=('<div class="maptools"><div class="words"><a class="sel" href="#">2D</a><a href="#">3D</a></div>'
-           '<div class="openers"><a class="act lite" href="#" data-t="vals" aria-expanded="false">Values<i class="cv"></i></a><a class="act lite" href="#" data-t="mapopts" aria-expanded="false">Map<i class="cv"></i></a></div></div>'
-           '<div id="mapopts" class="mapopts" hidden><div class="words"><a class="sel" href="#">Photo</a><a href="#">Ground</a><a href="#">Relief</a></div>'
-           '<div class="ticks"><a href="#" class="tick on">Water</a><a href="#" class="tick on">Buildings</a><a href="#" class="tick on">Markers</a></div></div>')
-    bar=('<div class="scrub"><a class="play" href="#" aria-label="Play"></a><div class="sl"><i></i></div><span class="clock">0:17.250</span>'
-         '<a class="spd" href="#" title="Playback speed" aria-label="Playback speed">1×</a></div>'
-         '<div class="keys"><span><kbd>SPACE</kbd>PLAY</span><span><kbd>←</kbd><kbd>→</kbd>5 S</span><span><kbd>SHIFT</kbd>1 S</span><span><kbd>,</kbd><kbd>.</kbd>FRAME</span><span><kbd>↑</kbd><kbd>↓</kbd>SPEED</span></div>'
-         '<div id="vals" class="vals" hidden><div class="bhead">VALUES</div><dl><dt>Speed</dt><dd>6.4 m/s</dd><dt>Health</dt><dd>100</dd><dt>Stamina</dt><dd>62</dd><dt>Energy</dt><dd>88</dd><dt>Carrying</dt><dd>Rope, 2 sodas</dd></dl></div>')
-    body=('<div class="headrow"><h1>Rope skip</h1><div class="acts"><a class="act lite" href="#" data-t="routes" aria-expanded="false">Current route<i class="cv"></i></a></div></div>'
-          '<div id="routes" class="inl top" hidden><a href="#">OLDER ROUTE · NOV 2 · 12 RUNS</a></div>'
-          '<div class="spotgrid"><section class="mapcol">'+tools+'<div class="mapbox">'+MAP+'</div>'+bar+'</section>'
-          '<section class="datacol">'+runners+splits+'</section></div>')
-    return shell(body,out,"practice").replace("</body>",SPOTJS+"</body>")
+            '<div class="brow sum"><span class="nm">Load-removed</span><span class="dl"></span><span class="sg">1 load</span><span class="tm">0:39.870</span></div><div class="brow sum2"><span class="nm">Sum of best</span><span class="dl"></span><span class="sg"></span><span class="tm">0:40.911</span></div></div>')
+    # one map for everyone (no background or layer options); its two controls sit on it
+    onmap=('<div class="onmap"><div class="words"><a class="sel" href="#">2D</a><a href="#">3D</a></div>'
+           '<a class="act" href="#" data-go="p=full">Full screen</a></div>')
+    older='<div class="older"><a href="#">Older route · Nov 2 · 12 runs</a></div>'
+    body=('<div class="headrow"><h1>Rope skip</h1></div>'
+          '<div class="spotgrid"><section class="mapcol"><div class="mapbox">'+MAP+onmap+'</div>'+BAR+'</section>'
+          '<section class="datacol">'+runners+splits+older+'</section></div>')
+    return shell(body,out,"practice",wide=True).replace("</body>",SPOTJS+"</body>")
+def full(state):
+    out = state=="out"
+    # the replay over the whole window: the runs shown are a short list on the map, each with its live speed
+    lg=""
+    for i,(n,t,d,col,tag) in enumerate(RUNNERS[:3]):
+        own = tag=="own" and not out
+        dot=f'<a href="#" class="dot{"" if col else " off"}" style="--c:{col or "#777"}" title="Show on the map" aria-label="Show {n} on the map"></a>'
+        sp=["6.4","6.1","5.8"][i]
+        lg+=f'<div class="lrow{" own" if own else ""}"><span class="dc">{dot}</span><span class="n">{n}</span><span class="tm">{t}</span><span class="sp">{sp+" m/s" if sp else ""}</span></div>'
+    return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+FONT+'<style>'+new_css+'</style></head><body class="fs">'
+      '<div class="fsmap">'+MAP+'</div>'
+      '<div class="fstop"><span class="fst">Rope skip</span><div class="words"><a class="sel" href="#">2D</a><a href="#">3D</a></div><a class="act x" href="#" data-go="p=spot"><kbd>ESC</kbd>Exit</a></div>'
+      '<div class="legend">'+lg+'</div>'
+      '<div class="fsbar">'+BAR+'</div>'+JS+SPOTJS+'</body></html>')
 
 docs={}
-for s in ("board","empty","out"):
-    docs["list-"+s]=catlist(s)
-    docs["board-"+s]=board("page",s)
-    docs["practice-"+s]=practice("board" if s=="empty" else s)
-    docs["spot-"+s]=spot("board" if s=="empty" else s)
+for m in (False,True):
+    MERGED=m; pre="m:" if m else ""
+    for s in ("board","empty","out"):
+        s2="board" if s=="empty" else s
+        docs[pre+"list-"+s]=practice(s,True) if m else catlist(s)
+        docs[pre+"board-"+s]=board("page",s)
+        if not m: docs["practice-"+s]=practice(s2)
+        docs[pre+"spot-"+s]=spot(s2)
+        docs[pre+"full-"+s]=full(s2)
 page='''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -273,6 +301,16 @@ page='''<!DOCTYPE html>
      longer looks picked; a runner's flags are grey tags; a long spot name
      is cut; load-removed time keeps a row. Not drawn yet: 3D with
      Follow, the empty states of these two pages.
+     Revision 12 (2026-12-19, author): no file downloads anywhere (runs
+     reach the site by themselves); the spot page has one map for everyone
+     (no background or layer options) and no VALUES panel; its two map
+     controls sit on the map, so a phone goes from the title straight to
+     the map; the map takes the window's height on a desktop; FULL SCREEN
+     is a screen of its own (the runs shown listed on the map with their
+     live speed); an older route is a line under the runners; the review
+     flag reads "Under review" under the name. PRACTICE loses the RUNNERS
+     column. Open, the switch NAV: RUNS and PRACTICE as two tabs, or
+     merged into one RUNS list (full-game categories first).
      Runner names and times are made up. Notes:
      tasks/notes/site-ui-audit-2026-12-19.md. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -291,7 +329,8 @@ page='''<!DOCTYPE html>
 </head>
 <body>
 <div class="bar">
-  <b>SCREEN</b><button data-k="p" data-v="list">RUNS</button><button data-k="p" data-v="board">A BOARD</button><button data-k="p" data-v="practice">PRACTICE</button><button data-k="p" data-v="spot">A SPOT</button>
+  <b>SCREEN</b><button data-k="p" data-v="list">RUNS</button><button data-k="p" data-v="board">A BOARD</button><button data-k="p" data-v="practice">PRACTICE</button><button data-k="p" data-v="spot">A SPOT</button><button data-k="p" data-v="full">FULL SCREEN</button>
+  <b>NAV</b><button data-k="n" data-v="s">TWO TABS</button><button data-k="n" data-v="m">MERGED</button>
   <b>WIDTH</b><button data-k="w" data-v="d">DESKTOP</button><button data-k="w" data-v="m">PHONE</button>
   <b>STATE</b><button data-k="s" data-v="board">RUNS</button><button data-k="s" data-v="empty">NO RUNS</button><button data-k="s" data-v="out">SIGNED OUT</button>
 </div>
@@ -301,21 +340,25 @@ page='''<!DOCTYPE html>
 const DOCS = __DOCS__;
 const NOTES = {
   list: "RUNS: every category with its record. A category opens its board.",
+  mlist: "RUNS, merged: the full-game categories first, then the practice spots by group. One list, one search.",
+  full: "The replay over the whole window, from FULL SCREEN on the map. The runs shown are listed on the map with their live speed.",
   board: "A board. RULES opens in place; on a phone the difficulty is a list and the order stays as words.",
   practice: "PRACTICE: the spots runners made, grouped by their own category. A spot opens its page.",
-  spot: "A spot: the map with its replay bar, the runners (the dot puts a run on the map, a row picks whose splits show), and the picked run's splits. MAP, VALUES, VS and CURRENT ROUTE open in place.",
+  spot: "A spot: the map with its replay bar, the runners (the dot puts a run on the map, a row picks whose splits show), and the picked run's splits.",
 };
-const st = { p: "list", w: "d", s: "board" };
+const st = { p: "list", w: "d", s: "board", n: "s" };
 function draw() {
   document.querySelectorAll(".bar button").forEach(b => b.classList.toggle("on", st[b.dataset.k] === b.dataset.v));
-  document.getElementById("note").textContent = NOTES[st.p] + " The pages are joined: click through them inside the frame.";
+  const mg = st.n === "m"; if (mg && st.p === "practice") st.p = "list";
+  document.querySelector('[data-v="practice"]').hidden = mg;
+  document.getElementById("note").textContent = NOTES[mg && st.p === "list" ? "mlist" : st.p] + " The pages are joined: click through them inside the frame.";
   const key = st.p;
   // The page fills the window under the bar at its true size (no NOW frame: author, 2026-12-19); a phone is 375 wide, centred.
   const f = document.getElementById("fw"), i = document.getElementById("iw");
   const top = f.getBoundingClientRect().top + window.scrollY;
   const h = Math.max(480, window.innerHeight - top - 1);
   f.style.width = st.w === "m" ? "375px" : "100%"; f.style.height = h + "px";
-  const doc = key + "-" + st.s;
+  const doc = (mg ? "m:" : "") + key + "-" + st.s;
   if (i.dataset.doc !== doc) { i.dataset.doc = doc; i.srcdoc = DOCS[doc]; }
 }
 document.querySelector(".bar").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st[b.dataset.k] = b.dataset.v; draw(); } });

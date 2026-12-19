@@ -244,3 +244,47 @@ a.spd{position:relative;min-width:2.6em;text-align:right;color:var(--white)} a.s
 .keys{gap:6px 18px} .keys span{white-space:nowrap}
 @media (max-width:700px){ .keys{display:none} }
 @media (max-width:1040px){ .spotgrid{display:block} .datacol{margin-top:26px} .mapbox{max-height:420px} }
+
+/* ---- rev 12: PRACTICE without RUNNERS; the spot page: one map, its controls on it, the window's height; full screen ---- */
+.cats.spots{grid-template-columns:1fr max-content max-content max-content}
+@media (min-width:901px){.cats.spots.out{grid-template-columns:1fr max-content max-content}}
+@media (max-width:900px){.cats.spots{grid-template-columns:1fr max-content max-content}.cats.spots.out{grid-template-columns:1fr max-content}}
+@media (max-width:700px){.cats.spots,.cats.spots.out{grid-template-columns:1fr max-content}}
+.wide .page{max-width:1560px}
+.mapbox{position:relative;margin-top:0}
+/* on the map nothing has a block behind it: white words with a thin dark edge (the tool's in-world rule) */
+.onmap,.fstop,.legend,.fsbar{text-shadow:0 0 2px #000,0 0 2px #000,0 1px 3px rgba(0,0,0,.9)}
+.onmap{position:absolute;left:14px;right:14px;top:10px;display:flex;justify-content:space-between;align-items:baseline}
+.onmap .words a,.fstop .words a{color:var(--dim)} .onmap .words a.sel,.fstop .words a.sel{color:var(--white)}
+.older{margin-top:16px;font-size:13px;color:var(--grey)} .older a{position:relative} .older a:hover{color:var(--yellow)} .older a::before{content:"";position:absolute;inset:-12px -6px}
+@media (min-width:1041px){
+  .spotgrid{grid-template-columns:minmax(0,1fr) 460px}
+  .mapbox{aspect-ratio:auto;height:calc(100vh - 262px);min-height:340px;max-height:none}
+}
+body.fs{display:block;height:100vh;overflow:hidden;position:relative}
+.fsmap{position:absolute;inset:0;background:#0b1114}
+.fstop{position:absolute;left:24px;right:24px;top:16px;display:flex;align-items:baseline;gap:32px}
+.fst{font-size:22px;font-weight:500;text-transform:uppercase}
+.fstop .x{margin-left:auto} .fstop kbd{margin-right:8px;color:var(--white);background:rgba(0,0,0,.6)}
+.legend{position:absolute;left:24px;top:68px;display:grid;grid-template-columns:max-content max-content max-content max-content;font-variant-numeric:tabular-nums;font-size:15px}
+.lrow{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;height:32px}
+.lrow>span{padding-right:20px} .lrow>.dc{padding-right:12px} .lrow .tm{color:var(--white)} .lrow .sp{color:var(--dim);font-size:13px;padding-right:0}
+.lrow.own .n{color:var(--yellow)}
+.fsbar{position:absolute;left:24px;right:24px;bottom:14px}
+.fsbar .sl{background:#bbb} .fsbar .keys{color:var(--dim)} .fsbar kbd{background:rgba(0,0,0,.6)}
+@media (max-width:700px){ .fstop{left:16px;right:16px;gap:20px} .fst{font-size:18px} .legend{left:16px;top:58px;font-size:14px} .fsbar{left:16px;right:16px;bottom:8px} .fstop kbd{display:none} }
+.board.runs>*>span.dc{align-self:start;padding-top:14px}
+/* rev 12, forest-ux: on a photo map every word and control keeps a hard dark edge (a filter, so the play mark, the bar and the underline get it too) */
+.onmap,.fstop,.legend,.fsbar{text-shadow:none;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+.onmap .words a,.fstop .words a{color:var(--white);opacity:.75} .onmap .words a.sel,.fstop .words a.sel{opacity:1}
+.map text{paint-order:stroke;stroke:#000;stroke-width:3px;stroke-linejoin:round;fill:#fff}
+.fsbar .sl{height:2px;background:#fff} .lrow .sp{color:var(--white)}
+.sl::before{content:"";position:absolute;inset:-20px 0}
+.lrow .n{max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.fs{height:100dvh} .fsbar{bottom:calc(14px + env(safe-area-inset-bottom))}
+.crow .sn{display:flex;align-items:baseline} .crow .sn .e{min-width:0;overflow:hidden;text-overflow:ellipsis} .crow .sn .tag{flex:none}
+.older a{text-decoration:underline;text-underline-offset:3px}
+.onmap .words a{position:relative} .onmap .words a::before{content:"";position:absolute;inset:-12px -10px}
+@media (max-width:1040px){ .mapbox{aspect-ratio:auto;max-height:none;height:min(420px,62vw)} }
+@media (max-width:700px){ .mapbox .map text{display:none} }
+@media (max-width:400px){ .lrow .sp{display:none} }
