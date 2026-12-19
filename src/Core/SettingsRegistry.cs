@@ -728,6 +728,9 @@ namespace ForestOverlay.Core
         /// menu offers only a row it can light, T-0958).
         public bool IsShown(Setting s) { return IsLive(s) && Shows(s); }
 
+        /// True while the row is held (greyed by its Off test): a write waits until it is free.
+        public bool IsHeld(Setting s) { return s != null && s.OffIf != null && s.OffIf(); }
+
         /// True for a kind that holds a value a restore can give back (tick, choice, slider, fraction).
         public bool HoldsValue(Setting s)
         {

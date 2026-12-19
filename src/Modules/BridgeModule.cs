@@ -818,7 +818,12 @@ namespace ForestOverlay.Modules
                         err = reg.SetRaw(s, first);
                     }
                     else err = reg.SetText(s, value);
-                    if (err != null) return id + ": " + err;   // a failed restore keeps its first value for a retry
+                    if (err != null)
+                    {
+                        // a held row keeps its first value for a retry; one that can never take it is forgotten
+                        if (what == SettingText.Restore && !reg.IsHeld(s)) { _settingBefore.Remove(id); _settingOrder.Remove(id); }
+                        return id + ": " + err;
+                    }
                     if (what == SettingText.Restore) { _settingBefore.Remove(id); _settingOrder.Remove(id); }
                     else if (!_settingBefore.ContainsKey(id) && reg.HoldsValue(s))
                     {
@@ -841,9 +846,11 @@ namespace ForestOverlay.Modules
                         Setting s = reg.Find(sid);
                         string before = s != null ? reg.ValueText(s) : "?";
                         string err = reg.IsLive(s) ? reg.SetRaw(s, _settingBefore[sid]) : "dropped";
-                        o.Add(sid + " " + (err == null ? before + " -> " + reg.ValueText(s) : "not restored (kept for a retry): " + err));
-                        if (err != null) continue;   // its first value stays: `setting restore` again once the row is free
-                        Ctx.Log.LogInfo("Bridge: setting " + sid + " " + before + " -> " + reg.ValueText(s) + " (restored).");
+                        // only a held (greyed) row can take its value later; anything else never will
+                        bool retry = err != null && reg.IsLive(s) && reg.IsHeld(s);
+                        o.Add(sid + " " + (err == null ? before + " -> " + reg.ValueText(s) : (retry ? "not restored (kept for a retry): " : "not restored: ") + err));
+                        if (retry) continue;   // its first value stays: `setting restore` again once the row is free
+                        if (err == null) Ctx.Log.LogInfo("Bridge: setting " + sid + " " + before + " -> " + reg.ValueText(s) + " (restored).");
                         _settingBefore.Remove(sid);
                         _settingOrder.RemoveAt(i);
                     }
