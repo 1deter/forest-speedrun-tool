@@ -127,11 +127,14 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void LayerRocksAreRandomClonesZoneGreeblesAreNot()
+        public void OnlyLayerRocksUnderThePickupPoolAreSkipped()
         {
-            Assert.True(PickupMatch.IsRandomLayerClone("Pooling/Pool_PickUps/Rock_Low(Clone)003"));
-            Assert.False(PickupMatch.IsRandomLayerClone("Pooling/Pool_Greebles/Cash(Clone)"));
-            Assert.False(PickupMatch.IsRandomLayerClone(null));
+            Assert.True(ForestOverlay.Game.LayerRocks.IsLayerRock("Pooling/Pool_PickUps/Rock_Low(Clone)003"));
+            Assert.True(ForestOverlay.Game.LayerRocks.IsLayerRock("Pooling/Pool_PickUps/Rock_High(Clone)001"));
+            Assert.False(ForestOverlay.Game.LayerRocks.IsLayerRock("Pooling/Pool_PickUps/Log(Clone)"));
+            Assert.False(ForestOverlay.Game.LayerRocks.IsLayerRock("Pooling/Pool_Greebles/Cash(Clone)"));
+            Assert.False(ForestOverlay.Game.LayerRocks.IsLayerRock("Pooling/Pool_Greebles/Rock(Clone)"));
+            Assert.False(ForestOverlay.Game.LayerRocks.IsLayerRock(null));
         }
 
         [Fact]

@@ -115,15 +115,6 @@ namespace ForestOverlay.Data
             return false;
         }
 
-        /// T-0532: a pooled clone whose hierarchy path runs through
-        /// Pool_PickUps is a rock or log the player's GreebleLayer (or a
-        /// felled tree) spawned: random per spawn, never a taken placed
-        /// pickup coming back. Zone greebles (Pool_Greebles) are seeded.
-        public static bool IsRandomLayerClone(string path)
-        {
-            return path != null && path.IndexOf("Pool_PickUps", StringComparison.Ordinal) >= 0;
-        }
-
         private struct Pair
         {
             public int Cap;
