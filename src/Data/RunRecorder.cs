@@ -140,6 +140,11 @@ namespace ForestOverlay.Data
         /// never a gate (rule 12). Written as a `flags|ModAPI Detected` line.
         public bool ModApi;
 
+        /// The run's performance summary (T-0953, Data/PerfSummary): frame times, hitches, loads,
+        /// the PC. Null for a run without one (older, or the runner turned it off); written as
+        /// `perf` lines at the end of the .run text.
+        public PerfSummary Perf;
+
         /// Other mods seen that session (T-0308; "" none): the names, written
         /// as a `flags|Mods Detected: A, B` entry.
         public string Mods = "";
