@@ -97,7 +97,7 @@ def board(layout,state,mv='b'):
             tg='<span class="tag" title="Verified on speedrun.com">SRC</span>' if k=="src" else ('<span class="tag" title="Approved by a moderator">Approved</span>' if tag=="approved" else "")
             under=f'<span class="under">Best with the tool <a href="#">{tool}</a></span>' if tool else ""
             e=html.escape(n)
-            rows+=f'<div class="{cls}"><span class="rk">{i+1}</span><span class="nm"><span class="l1"><span class="n" title="{e}"><a href="#">{e}</a></span>{tg}</span>{under}</span><span class="tm">{t}</span><span class="dt">{d}</span></div>'
+            rows+=f'<div class="{cls}"><span class="rk">{i+1}</span><span class="nm"><span class="l1"><span class="n" title="{e}"><a href="#" data-go="p=run">{e}</a></span>{tg}</span>{under}</span><span class="tm">{t}</span><span class="dt">{d}</span></div>'
         tbl=('<div class="board"><div class="bhead"><span class="rk">#</span><span>RUNNER</span><span class="tm">TIME</span><span class="dt">DATE</span></div>'+rows+'</div>')
         meta="8 runners · plane spawn Beach"
     rules=('<div class="rules"><div class="bhead">RULES</div><dl><dt>Time starts</dt><dd>First control after the plane crash</dd><dt>Time ends</dt><dd>The final choice at the end of the lab</dd>'
@@ -180,6 +180,23 @@ MAP="""<svg class="map" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid slic
 <text x="150" y="476" text-anchor="middle">START</text><text x="335" y="352" text-anchor="middle">ROPE</text><text x="500" y="282" text-anchor="middle">LEDGE</text><text x="740" y="196" text-anchor="middle">END</text></g>
 <circle cx="392" cy="300" r="6" fill="#5fb3ff" stroke="#000" stroke-width="2"/><circle cx="372" cy="308" r="5" fill="#d58cff" stroke="#000" stroke-width="2"/><circle cx="352" cy="305" r="5" fill="#46d9d0" stroke="#000" stroke-width="2"/>
 </svg>"""
+def map3d():
+    # a drawn stand-in for the 3D view: the ground in perspective, each run above its shadow
+    g="".join(f'<path d="M{450+(x-450)*0.25:.0f} 170L{450+(x-450)*2.2:.0f} 560"/>' for x in range(0,901,75))
+    g+="".join(f'<path d="M0 {y}H900"/>' for y in (190,215,250,300,370,470))
+    def run(d,c,o=1): return f'<path d="{d}" stroke="#000" opacity=".45" transform="translate(0 34)"/><path d="{d}" stroke="{c}" opacity="{o}"/>'
+    return ('<svg class="map" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid slice" role="img" aria-label="3D view of the spot and the runs shown">'
+      '<rect width="900" height="560" fill="#0b1114"/><rect y="170" width="900" height="390" fill="#10170f"/><path d="M0 170H900" stroke="#1d2a30"/>'
+      '<g stroke="rgba(255,255,255,.07)" stroke-width="1">'+g+'</g>'
+      '<path d="M560 330 C640 310 760 330 780 380 S700 450 600 430 S500 360 560 330Z" fill="#0d1a22"/>'
+      '<g fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">'
+      +run("M120 470 C220 420 300 330 380 320 S480 330 540 270 S640 230 720 215","#5fb3ff")
+      +run("M120 470 C200 400 320 360 390 335 S490 300 545 278 S650 240 720 215","#d58cff",.9)
+      +run("M120 470 C240 450 300 350 370 300 S470 330 535 262 S630 220 720 215","#46d9d0",.9)+'</g>'
+      '<g fill="none" stroke-width="2"><ellipse cx="120" cy="500" rx="44" ry="13" stroke="rgb(60,200,90)"/><path d="M76 500V452M164 500V452" stroke="rgb(60,200,90)" opacity=".5"/><ellipse cx="120" cy="452" rx="44" ry="13" stroke="rgb(60,200,90)" opacity=".5"/>'
+      '<ellipse cx="720" cy="240" rx="26" ry="8" stroke="rgb(235,80,60)"/><path d="M694 240V212M746 240V212" stroke="rgb(235,80,60)" opacity=".5"/><ellipse cx="720" cy="212" rx="26" ry="8" stroke="rgb(235,80,60)" opacity=".5"/></g>'
+      '<g font-family="Montserrat,sans-serif" font-size="12" font-weight="600" letter-spacing=".06em"><text x="120" y="536" text-anchor="middle">START</text><text x="720" y="268" text-anchor="middle">END</text></g>'
+      '<circle cx="412" cy="322" r="7" fill="#5fb3ff" stroke="#000" stroke-width="2"/><circle cx="398" cy="332" r="6" fill="#d58cff" stroke="#000" stroke-width="2"/><circle cx="380" cy="296" r="6" fill="#46d9d0" stroke="#000" stroke-width="2"/></svg>')
 RUNNERS=[("maks","0:41.208","Dec 17","#5fb3ff",""),("Kelviner","0:42.870","Dec 12","#d58cff",""),("Birchwood","0:44.015","Dec 9","#46d9d0","own"),("Hollow","0:45.336","Nov 30","",""),("pinecone","0:47.902","Nov 22","",""),("TomTheLogger","0:51.440","Oct 30","","review")]
 SPLITS=[("Rope","+0.412","r","0:14.630","0:14.630"),("Ledge","-0.208","g","0:11.902","0:26.532"),("End","-0.031","gold","0:14.676","0:41.208")]
 SPOTJS="""<script>
@@ -188,8 +205,7 @@ document.addEventListener("click", e => {
   if (t) { const x = document.getElementById(t.dataset.t); x.hidden = !x.hidden; t.classList.toggle("on", !x.hidden); t.setAttribute("aria-expanded", !x.hidden); return; }
   const k = e.target.closest(".tick"); if (k) { k.classList.toggle("on"); return; }
   const sq = e.target.closest(".spd"); if (sq) { const sp = sq.querySelector(".spv"), v = ["1×", "2×", "4×", "0.5×"]; sp.textContent = v[(v.indexOf(sp.textContent) + 1) % v.length]; return; }
-  const dn = e.target.closest(".keys span"); if (dn && dn.textContent === "ESCEXIT FULL SCREEN") { parent.postMessage({ go: "p=spot" }, "*"); return; }
-  if (dn && dn.textContent === "FFULL SCREEN") { parent.postMessage({ go: "p=full" }, "*"); return; }
+  const vw = e.target.closest("[data-view]"); if (vw && document.body.dataset.views) { parent.postMessage({ go: "p=" + (vw.dataset.view === "2D" ? "spot" : "spot3d") }, "*"); return; }
   const d = e.target.closest(".dot"); if (d) { d.classList.toggle("off"); return; }
   const r = e.target.closest(".rrow"); if (r) document.querySelectorAll(".rrow").forEach(x => x.classList.toggle("pk", x === r));
 });
@@ -203,14 +219,14 @@ def runrows(out):
     return rr
 # The replay bar is the tool's own (docs/mocks/T-0712-modes.html bar(), built in T-0783), minus what the site has not:
 # keys above the bar, the timeline with its split marks, then the clock and the run's length left, SPEED centred, the views right.
-def bar(fs):
+def bar(fs, view="2D", total="0:41.208", now="0:17.250"):
     k=lambda caps,word: '<span>'+"".join(f'<kbd>{c}</kbd>' for c in caps)+word+'</span>'
-    keys='<div class="keys">'+(k(["ESC"],"EXIT FULL SCREEN") if fs else "")+k(["SPACE"],"PAUSE")+k(["← →"],"5 S")+k(["SHIFT + ← →"],"1 S")+k([", ."],"FRAME")+k(["↑ ↓"],"SPEED")+'</div>'
+    keys='<div class="keys">'+k(["SPACE"],"PAUSE")+k(["← →"],"5 S")+k(["SHIFT + ← →"],"1 S")+k([", ."],"FRAME")+k(["↑ ↓"],"SPEED")+k(["DRAG"],"TURN" if view!="2D" else "MOVE")+k(["SCROLL"],"ZOOM")+'</div>'
     return ('<div class="tl" role="slider" aria-label="Replay time" tabindex="0"><b style="width:42%"></b><u style="left:35%"></u><u style="left:64%"></u><s style="left:42%"></s></div>'
-      '<div class="rw"><span class="lf"><a class="play" href="#" aria-label="Play or pause"></a>0:17.250 <i>/ 0:41.208</i></span>'
+      '<div class="rw"><span class="lf"><a class="play" href="#" aria-label="Play or pause"></a>'+now+' <i>/ '+total+'</i></span>'
       '<a class="spd" href="#" title="Playback speed" aria-label="Playback speed"><i>SPEED</i> <span class="spv">1×</span></a>'
-      '<span class="vw"><kbd>V</kbd><span class="words"><a class="sel" href="#">2D</a><a href="#">3D</a></span></span></div>'+keys)
-def spot(state):
+      '<span class="vw"><kbd>V</kbd><span class="words">'+"".join(f'<a{" class=sel" if v==view else ""} href="#" data-view="{v}">{v}</a>' for v in ("2D","3D","FOLLOW"))+'</span></span></div>'+keys)
+def spot(state, view="2D"):
     out = state=="out"
     runners='<div class="board runs"><div class="bhead"><span class="rk">#</span><span></span><span>RUNNER</span><span class="tm">TIME</span><span class="dt">DATE</span></div>'+runrows(out)+'</div>'
     sr="".join(f'<div class="brow"><span class="nm">{n}</span><span class="dl {c}">{d}</span><span class="sg">{s}</span><span class="tm">{t}</span></div>' for n,d,c,s,t in SPLITS)
@@ -221,9 +237,34 @@ def spot(state):
     onmap='<div class="onmap"><a class="act" href="#" data-go="p=full">Full screen</a></div>'
     older='<div class="older"><a href="#">Older route · Nov 2 · 12 runs</a></div>'
     body=('<div class="headrow"><h1>Rope skip</h1></div>'
-          '<div class="spotgrid"><section class="mapcol"><div class="mapbox">'+MAP+onmap+'</div><div class="rb">'+bar(False)+'</div></section>'
+          '<div class="spotgrid"><section class="mapcol"><div class="mapbox">'+(MAP if view=="2D" else map3d())+onmap+'</div><div class="rb">'+bar(False,view)+'</div></section>'
           '<section class="datacol">'+runners+splits+older+'</section></div>')
-    return shell(body,out,"practice",wide=True).replace("</body>",SPOTJS+"</body>")
+    return shell(body,out,"practice",wide=True).replace("<body ",'<body data-views="1" ').replace("</body>",SPOTJS+"</body>")
+# ---- a run (was "Run attempt"): the replay first, what a viewer wants beside it, the moderator's material behind one opener ----
+RSPLITS=[("Cave 1 exit","-2.140","g","2:51.300","2:51.300"),("Keycard","+0.904","r","3:20.118","6:11.418"),("Sinkhole","-0.377","g","2:44.092","8:55.510"),("Vault door","-1.050","gold","1:36.700","10:32.210"),("End","+0.213","r","1:10.100","11:42.310")]
+import re
+MAP1=re.sub(r'<path d="[^"]+" stroke="#(?:d58cff|46d9d0)"[^>]*/>|<circle [^>]*fill="#(?:d58cff|46d9d0)"[^>]*/>',"",MAP)
+def run(state):
+    out = state=="out"
+    line=lambda m,t: f'<div class="ln {m}"><i></i><span>{t}</span></div>'
+    facts=('<div class="rules open runfacts"><div class="bhead">RUN</div><dl><dt>Runner</dt><dd><a class="lnk" href="#">Kelviner</a></dd><dt>Time</dt><dd class="w">11:42.310</dd><dt>Load-removed</dt><dd>11:20.118</dd>'
+           '<dt>Place</dt><dd>1</dd><dt>Date</dt><dd>Dec 18</dd><dt>Start</dt><dd>New game, Hard, Beach spawn</dd></dl></div>')
+    check=('<div class="rules open chk"><div class="bhead">CHECK</div><div class="verdict">'+line("ok","Checked")+'<p>The log matches what the site received, on time, and nothing else ran in the game. A moderator still rules on a record, from the video.</p></div></div>')
+    sr="".join(f'<div class="brow"><span class="nm">{n}</span><span class="dl {c}">{d}</span><span class="sg">{sg}</span><span class="tm">{t}</span></div>' for n,d,c,sg,t in RSPLITS)
+    splits=('<div class="board splits"><div class="bhead"><span>SPLIT</span><span class="dl"><a class="vs" href="#" data-t="vslist" aria-expanded="false">VS HOLLOW<i class="cv"></i></a></span><span class="sg">SEGMENT</span><span class="tm">TIME</span></div>'
+            '<div id="vslist" class="inl" hidden><a href="#">VS BEST SEGMENTS</a>'+("" if out else '<a href="#">VS BIRCHWOOD</a>')+'</div>'+sr+'</div>')
+    mod=('<div class="under-acts"><a class="act lite" href="#" data-t="mod" aria-expanded="false">Moderator details<i class="cv"></i></a></div>'
+         '<div id="mod" class="mod" hidden>'
+         '<div class="bhead">CHECK A CODE</div><div class="modb"><label class="find code"><input type="text" placeholder="Code from the video" aria-label="Code from the video"></label><a class="act" href="#">Check</a></div>'
+         '<div class="bhead">THE SITE SAW</div><div class="modb">'+line("ok","702 checkpoints, each on time")+line("ok","The log arrived 4 s after the end")+'</div>'
+         '<div class="bhead">THE LOG</div><div class="modb">'+line("ok","Splits in route order")+line("ok","Final timer matches the log's real time")+'</div>'
+         '<div class="bhead">RAN IN THE GAME</div><div class="modb">'+line("ok","Forest Overlay 1.0.0, run file only")+line("ok","No other mods")+'<a class="act lite sm" href="#">The game\'s report</a></div>'
+         '<div class="bhead">EVENTS</div><div class="modb ev"><div><span>0:00.000</span>Run started</div><div><span>2:51.300</span>Left cave 1</div><div><span>6:11.418</span>Picked up keycard</div><div><span>6:40.2</span>1 load, 22.192 s</div><div><span>11:42.310</span>Run ended</div></div>'
+         '</div>')
+    body=('<div class="headrow"><h1><a href="#" data-go="p=board">Any%</a></h1></div>'
+          '<div class="spotgrid"><section class="mapcol"><div class="mapbox">'+MAP1+'<div class="onmap"><a class="act" href="#">Full screen</a></div></div><div class="rb">'+bar(False,"2D","11:42.310","4:58.250")+'</div></section>'
+          '<section class="datacol">'+facts+check+splits+mod+'</section></div>')
+    return shell(body,out,"runs",wide=True).replace("</body>",SPOTJS+"</body>")
 def full(state):
     out = state=="out"
     # the replay over the whole window: the runs shown are a short list on the map, each with its live speed
@@ -235,22 +276,39 @@ def full(state):
         lg+=f'<div class="lrow{" own" if own else ""}"><span class="dc">{dot}</span><span class="n">{n}</span><span class="tm">{t}</span><span class="sp">{sp+" m/s" if sp else ""}</span></div>'
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+FONT+'<style>'+new_css+'</style></head><body class="fs">'
       '<div class="fsmap">'+MAP+'</div>'
-      '<div class="fstop"><span class="fst">Rope skip</span><a class="act x" href="#" data-go="p=spot">Exit</a></div>'
+      '<div class="fstop"><span class="fst">Rope skip</span><a class="act x" href="#" data-go="p=spot"><kbd>ESC</kbd>Exit full screen</a></div>'
       '<div class="legend">'+lg+'</div>'
       '<div class="fsbar rb">'+bar(True)+'</div>'+JS+SPOTJS+'</body></html>')
 
+def hl(text,q):
+    # letters match in order anywhere (decisions.md *Filter dropdowns*); a run of letters together wins over scattered ones
+    low=text.lower(); i=low.find(q)
+    if i>=0: idx=set(range(i,i+len(q)))
+    else:
+        idx=set(); j=0
+        for ch in q:
+            j=low.find(ch,j)
+            if j<0: return None
+            idx.add(j); j+=1
+    return "".join(f'<mark>{html.escape(c)}</mark>' if k in idx else html.escape(c) for k,c in enumerate(text))
 def search(state):
-    out = state=="out"
+    out = state=="out"; q="ca"
     cols=lambda a,b: '<span class="rec">'+a+'</span><span class="by">'+b+'</span>'+("" if out else '<span class="pb">'+("PB" if b else "")+'</span>')
     g='<div class="bhead"><span>RUNS</span>'+cols("RECORD","BY")+'</div>'
     for n,rec,by,cnt,last,pb in CATS:
-        if "ca" in n.lower(): g+=f'<div class="crow"><span class="cn"><a href="#" data-go="p=board">{n}</a></span><span class="rec">{rec}</span><span class="by">{by}</span>'+("" if out else f'<span class="pb">{pb}</span>')+'</div>'
+        m=hl(n,q)
+        if m: g+=f'<div class="crow"><span class="cn"><a href="#" data-go="p=board">{m}</a></span><span class="rec">{rec}</span><span class="by">{by}</span>'+("" if out else f'<span class="pb">{pb}</span>')+'</div>'
     g+='<div class="bhead"><span>PRACTICE</span>'+cols("BEST","")+'</div>'
+    hits=[]
     for name,spots in SPOTS:
         for n,best,by,cnt,pb,tag in spots:
-            if "ca" in n.lower() or "ca" in name.lower():
-                tg=f'<span class="tag">{name}</span>' if "ca" not in n.lower() else ""
-                g+=f'<div class="crow"><span class="cn sn"><a class="e" href="#" data-go="p=spot">{n}</a>{tg}</span><span class="rec">{best}</span><span class="by">{by}</span>'+("" if out else f'<span class="pb">{pb}</span>')+'</div>'
+            m=hl(n,q); gm=hl(name,q)
+            if not (m or gm): continue
+            # a name with the letters together first, then scattered ones, then spots found by their group
+            rank=0 if q in n.lower() else 1 if m else 2
+            hits.append((rank,m or html.escape(n),f'<span class="tag">{gm if not m else html.escape(name)}</span>',best,by,pb))
+    for rank,m,tg,best,by,pb in sorted(hits,key=lambda h:h[0]):
+        g+=f'<div class="crow"><span class="cn sn"><a class="e" href="#" data-go="p=spot">{m}</a>{tg}</span><span class="rec">{best}</span><span class="by">{by}</span>'+("" if out else f'<span class="pb">{pb}</span>')+'</div>'
     body=('<div class="headrow"><label class="find"><input type="search" value="ca" placeholder="Search" aria-label="Search categories and spots"></label></div>'
           '<div class="cats spots'+(" out" if out else "")+'">'+g+'</div>')
     return shell(body,out,"")
@@ -265,6 +323,8 @@ for m in (False,):
         docs[pre+"spot-"+s]=spot(s2)
         docs[pre+"full-"+s]=full(s2)
         docs["search-"+s]=search(s2)
+        docs["spot3d-"+s]=spot(s2,"3D")
+        docs["run-"+s]=run(s2)
 page='''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -347,6 +407,11 @@ page='''<!DOCTYPE html>
      merged list is gone. The key row is back under the bar in its quiet
      form; ESC reads EXIT FULL SCREEN; outside full screen the one way in
      is FULL SCREEN on the map; V and the view words spaced as the tool's.
+     Revision 15 (2026-12-19, author): in full screen EXIT FULL SCREEN is
+     top right with its ESC cap, clickable like the way in; search matches
+     letters in order as the tool does, matched letters yellow. New: a
+     spot in 3D (views 2D / 3D / FOLLOW as words on the bar; DRAG and
+     SCROLL in the key row) and a run's page (was "Run attempt").
      Runner names and times are made up. Notes:
      tasks/notes/site-ui-audit-2026-12-19.md. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -365,7 +430,7 @@ page='''<!DOCTYPE html>
 </head>
 <body>
 <div class="bar">
-  <b>SCREEN</b><button data-k="p" data-v="list">RUNS</button><button data-k="p" data-v="board">A BOARD</button><button data-k="p" data-v="practice">PRACTICE</button><button data-k="p" data-v="spot">A SPOT</button><button data-k="p" data-v="full">FULL SCREEN</button><button data-k="p" data-v="search">SEARCH</button>
+  <b>SCREEN</b><button data-k="p" data-v="list">RUNS</button><button data-k="p" data-v="board">A BOARD</button><button data-k="p" data-v="practice">PRACTICE</button><button data-k="p" data-v="spot">A SPOT</button><button data-k="p" data-v="spot3d">A SPOT IN 3D</button><button data-k="p" data-v="full">FULL SCREEN</button><button data-k="p" data-v="run">A RUN</button><button data-k="p" data-v="search">SEARCH</button>
   <b>WIDTH</b><button data-k="w" data-v="d">DESKTOP</button><button data-k="w" data-v="m">PHONE</button>
   <b>STATE</b><button data-k="s" data-v="board">RUNS</button><button data-k="s" data-v="empty">NO RUNS</button><button data-k="s" data-v="out">SIGNED OUT</button>
 </div>
@@ -375,6 +440,8 @@ page='''<!DOCTYPE html>
 const DOCS = __DOCS__;
 const NOTES = {
   list: "RUNS: every category with its record. A category opens its board.",
+  spot3d: "A spot in 3D. The views are words on the bar as in the tool: 2D, 3D (turn it freely) and FOLLOW (the camera stays behind the picked run). The picture is a drawn stand-in.",
+  run: "A run, opened from a board row. The replay first, the run's facts, its check and splits beside it; what a moderator needs opens under MODERATOR DETAILS.",
   search: "Search, typed on RUNS or PRACTICE: one box for both, the results under a band per kind. Clearing the box returns to the tab.",
   full: "The replay over the whole window, from FULL SCREEN on the map. The runs shown are listed on the map with their live speed.",
   board: "A board. RULES opens in place; on a phone the difficulty is a list and the order stays as words.",
