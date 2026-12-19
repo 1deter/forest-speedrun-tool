@@ -2186,6 +2186,31 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   named as a note on the moderators' page; no 1x tail, no fast-forward
   removal.
 
+## Answers 2026-12-19 (project thread: performance data, T-0953)
+
+- **Consent** (author, 2026-12-19): performance data rides the existing
+  send-runs yes, shown in the one-time first-start pop-up beside the send
+  question (a "Performance data" tick, on as it is) and as a toggle in
+  Settings > General, declared once through the registry
+  (`Site.SendPerformance`, row id `SettingRows.Perf`, `AskBeside` Runs;
+  the Settings row shows only while sending is on); no separate question.
+  Turning it off strips the summary from what is queued too, at send time.
+  A runner who answered the send question before the row existed never
+  sees the box again (the registry cannot re-ask one row of an answered
+  box), so for them alone the earlier one-time title-screen notice stays
+  (`Site.ToldPerformance`; answering the box sets it), and a send waits
+  for it. Wording: "stutters" everywhere a runner reads (ux review I-0285).
+- **A hitch is relative to the machine** (author, 2026-12-19): a frame over
+  2.5x the rolling ~2 s median and at least 4 ms above it, both adjustable
+  (`Site.PerfHitchRatio`, `Site.PerfHitchMinMs`). A fixed 50 ms misses small
+  stutters; at 300 fps a 12 ms frame is a visible stutter. Past the row cap
+  the longest rows are kept.
+- **One big hitch beats a stream of small ones** (author, 2026-12-19): if a
+  stutter has to happen, it is better as one long hitch than as a continuous
+  run of small ones - worse performance for longer is harder to play
+  through. So the site groups hitch rows into bursts (rows carry run ms and
+  length; no format change).
+
 ## Settings registry (author, 2026-12-19, project thread decision card)
 
 - **A setting is declared once, before 1.0** (author, 2026-12-19; T-0954 to
@@ -2258,7 +2283,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   theirs when T-0955 moves them, a design call parked there.
   **Superseded by the next entry (T-0964): the split is measured, not set.**
 - **The columns split by themselves, by priority and height** (author,
-  2026-12-19, registry thread, answering I-0282): "item caps as you
+  2026-12-19, registry thread, answering I-0288): "item caps as you
   recommend, but really the right hand/left hand split should be automatic
   based on elements, and they should just maybe have some sort of priority
   level depending on how relevant and used something would be? it should
@@ -2287,3 +2312,22 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   boxes". A see-through edge drawn as four full-length lines is twice as
   bright where they cross; `MenuRows.Frame` and the hand-drawn frames stop
   the side lines short of the top and bottom ones.
+- **The new-game start's cover looks like the game's loading screen**
+  (author, 2026-12-19, project thread, T-0949): "we should look like the
+  game's loading screen so it's a clean interface" - not black / loading
+  screen / black. The game's own loading screen object is never held up
+  (its readers, game-notes); the cover is our own copy of it instead,
+  drawn from the game's own logo texture and font, LOADING pulsing,
+  from the click to control, with the logo sweeping in like the game's
+  bar (author, 2026-12-19: "a sweep would be ideal - so it feels true
+  to vanilla's UX ... a progress bar moving along accurately with a
+  load": it follows the game's own load progress while it loads, and
+  real time against the last start's lengths over the hop and the
+  opening) (two rounds of a
+  screen copy failed in game: the title's screen lives under 3 s and its
+  logo follows the load, so a copy looked stuck). Esc is blocked under
+  the cover: it opened the pause menu behind the loading screen and hung
+  the start (vanilla's own loading screen has the same hole).
+- **Mouse look is held under the new-game start's cover** (author's
+  report, 2026-12-19, project thread, T-0947: mouse movement bled through
+  it and turned the camera at control).

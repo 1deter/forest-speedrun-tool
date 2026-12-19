@@ -63,7 +63,7 @@ namespace ForestOverlay.Core
         public bool HudVisible = true;
 
         /// The game's world is not on screen (a load, the new-game start's
-        /// black cover, the title screen; Data/HudGate): Plugin.OnGUI sets it
+        /// cover, the title screen; Data/HudGate): Plugin.OnGUI sets it
         /// each pass and draws none of the HUD's ordinary pieces (T-0604).
         public bool WorldHidden;
 
@@ -541,6 +541,8 @@ namespace ForestOverlay.Core
                 StallWatch.At(StallWatch.Hook.Update, -1);
             }
             _perf.Frame(tickTotal, _ctx.Player.Found);
+            try { _ctx.Perf.Frame(_ctx); }
+            catch (Exception ex) { Lifecycle.Fail("PerfFeed.Frame", ex); }
             _hud.Widgets.FlushProfile();
 
             // During a run a window lives over the pause menu: closing the

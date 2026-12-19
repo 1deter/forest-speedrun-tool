@@ -399,3 +399,6 @@ table.cmptable td.name { min-width: 9em; }
 .note.small { font-size: 12px; margin-top: 16px; }
 .official .recent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 0 8px 12px; }
 .official > section > .chip { margin: 4px 0 8px; }
+
+/* admin Performance tab (T-0953): the first column keeps its words; the table scrolls inside its wrap */
+table.admin.perf td:first-child { white-space: nowrap; }

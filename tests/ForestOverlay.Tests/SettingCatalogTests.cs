@@ -107,6 +107,27 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ThePerformanceRowSitsAfterRunsAndHoldBackAndRidesBesideTheRunsQuestion()
+        {
+            // from the constants RunUploadModule declares the rows with (T-0953): Sends group, asked beside Runs
+            SettingGroup sends = SettingGroups.Sends;
+            SettingDef perf = Def(SettingRows.Perf, sends, SettingRows.PerfOrder);
+            perf.AskBox = AskBoxes.FirstStart; perf.AskOrder = SettingRows.PerfAskOrder; perf.AskWith = SettingRows.Runs;
+            SettingDef runs = Def(SettingRows.Runs, sends, SettingRows.RunsOrder);
+            runs.AskBox = AskBoxes.FirstStart; runs.AskOrder = SettingRows.RunsAskOrder;
+            SettingCatalog c = With(Def("site.postPbs", sends, 40), perf, Def("site.holdBack", sends, 20), runs);
+            Assert.Equal(new[] { SettingRows.Runs, "site.holdBack", SettingRows.Perf, "site.postPbs" }, Ids(c, c.Rows(SettingsPages.General)));
+            Assert.Equal(new[] { SettingRows.Runs, SettingRows.Perf }, Ids(c, c.AskRows(AskBoxes.FirstStart)));
+            // a runner who answered Runs before: nothing needs asking, so the row is not shown by itself
+            int[] rows = c.AskRows(AskBoxes.FirstStart);
+            var needs = new bool[rows.Length];
+            var shown = new bool[rows.Length];
+            Assert.Equal(0, c.AskShown(rows, needs, shown));
+            needs[0] = true;
+            Assert.Equal(2, c.AskShown(rows, needs, shown));
+        }
+
+        [Fact]
         public void ABoxesRowsRunInTheirAskOrderAndOnlyItsOwn()
         {
             SettingDef other = Def("elsewhere", A, 1);

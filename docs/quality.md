@@ -58,7 +58,7 @@ projects (they are each area's evidence) and the root files.
 
 ### Savestates
 
-Paths: `src/Modules/SavestateModule.cs` `src/Game/SavestateBridge.cs` `src/Game/*Keeper.cs` `src/Game/{AnimReset,BookClose,BookPages,BossHold,BuildMode,ColdReset,CutsceneAudio,DeathSequence,ElevatorRides,EndgameLoader,FullCapacityWatch,MenuClose,PathfindingWatch,PlayerHold,PlayerKeep,PrefabList,RideModes,RideTools,RopeClimb,RopeTools,SceneCache,SetupHold,SlotInfoGuard,Stance,SunSync,SwimTools,TitleLoad,TransformPath,WreckClearing,WreckNav}.cs` `src/Data/{BlueprintState,ColdNote,DeathProgress,BookPageState,CapturedAreas,ChoppedTree,CheckpointStates,KeepLoaded,LevelText,LookupCache,StartedSet,WreckSites,WreckCuts,EnemyRecord,VectorText,GreebleRecord,PickupMatch,PositionKey,KeptRead,RideState,SavestateFile,SlotSaveFlags,SpawnMark,DroppedPoses,DespawnTimer,WeatherState,LitFires,KeptBush,AnimalStates,AnimalSpawns,ResetPlan}.cs` `scripts/save-diff.py` `scripts/save-diff-noise.txt` `docs/savestates.md`
+Paths: `src/Modules/SavestateModule.cs` `src/Game/SavestateBridge.cs` `src/Game/*Keeper.cs` `src/Game/{AnimReset,BookClose,LayerRocks,BookPages,BossHold,BuildMode,ColdReset,CutsceneAudio,DeathSequence,ElevatorRides,EndgameLoader,FullCapacityWatch,MenuClose,PathfindingWatch,PlayerHold,PlayerKeep,PrefabList,RideModes,RideTools,RopeClimb,RopeTools,SceneCache,SetupHold,SlotInfoGuard,Stance,SunSync,SwimTools,TitleLoad,TransformPath,WreckClearing,WreckNav}.cs` `src/Data/{BlueprintState,ColdNote,DeathProgress,BookPageState,CapturedAreas,ChoppedTree,CheckpointStates,KeepLoaded,LevelText,LookupCache,StartedSet,WreckSites,WreckCuts,EnemyRecord,VectorText,GreebleRecord,PickupMatch,PositionKey,KeptRead,RideState,SavestateFile,SlotSaveFlags,SpawnMark,DroppedPoses,DespawnTimer,WeatherState,LitFires,KeptBush,AnimalStates,AnimalSpawns,ResetPlan}.cs` `scripts/save-diff.py` `scripts/save-diff-noise.txt` `docs/savestates.md`
 
 - Verification **A**: SavestateFile (33), CheckpointStates (21) and the
   record tests; the e2e `restores` journey (in place, with a load, the
@@ -138,7 +138,7 @@ sharing and website spots, the gameplay mods ("ON NOW").
 
 ### Run mode
 
-Paths: `src/Modules/RunModeModule*.cs` `src/Modules/RunsTabModule*.cs` `src/Modules/RunUploadModule.Attempts.cs` `src/Core/{RunMode,IRunStart}.cs` `src/Game/{AuditWatch,ClipWatch,ExternalModWatch,MoveWatch,RunIntegrity,GameSave,RunReset,RunStartLoad,NewGameStart,SpeedRead}.cs` `src/Data/{SpeedCheck,SpotStart,RunPreset,PlaneSites,CoverInput,NewGamePick,PresetServe,AttemptChain,AttemptOwners,ExternalMods,MoveDetector,PlatformPatches,RunAudit,RunCategory,RunReport,RunStartCheck,SentAttempts,SpawnMap,RunsTabLines,RunMarks,NotValidWords}.cs` `tools/RedTeamProbe/` `tools/ParitySampler/` `scripts/parity-side.py` `scripts/parity-drive.py` `scripts/parity-compare.py` `docs/run-mode.md` `src/Modules/RunUploadModule.Hold.cs`
+Paths: `src/Modules/RunModeModule*.cs` `src/Modules/RunsTabModule*.cs` `src/Modules/RunUploadModule.Attempts.cs` `src/Core/{RunMode,IRunStart}.cs` `src/Game/{AuditWatch,ClipWatch,ExternalModWatch,MoveWatch,RunIntegrity,GameSave,RunReset,RunStartLoad,NewGameStart,LoadingLook,SpeedRead}.cs` `src/Data/{SpeedCheck,SpotStart,RunPreset,PlaneSites,CoverInput,LoadingLayout,LoadingSweep,NewGamePick,PresetServe,AttemptChain,AttemptOwners,ExternalMods,MoveDetector,PlatformPatches,RunAudit,RunCategory,RunReport,RunStartCheck,SentAttempts,SpawnMap,RunsTabLines,RunMarks,NotValidWords}.cs` `tools/RedTeamProbe/` `tools/ParitySampler/` `scripts/parity-side.py` `scripts/parity-drive.py` `scripts/parity-compare.py` `docs/run-mode.md` `src/Modules/RunUploadModule.Hold.cs`
 
 - Verification **A**: MoveDetector (36 + 21 physics), RunAudit,
   RunCategory, RunReport, AttemptChain, SpeedCheck; the e2e `runmode`
@@ -212,7 +212,7 @@ builder, notice, settings, the reflection helpers.
 
 ### Performance and loads
 
-Paths: `src/Modules/GameFixesModule.cs` `src/Game/InventoryFrameRate.cs` `src/Core/{PerfMonitor,ProcessCores,StallWatch}.cs` `src/Game/{AllocationTracker,AllocSeam,CameraTrim,FrameTimer,GameLoading,GarbagePatches,GameProfiler,LeakedThreads,LoadTiming,LoadWaitSpeed,LoadWatcher,MemoryCensus,PathPoolCleanup,PerfPatches,RenderProbe,RestoreGarbage,StaleSubscribers,TitlePrefabs}.cs` `src/Data/{CoreMask,FrameTimeline,LoadWait,MeasurePlan,OceanKeyMemo,OncePerLoad,ProfileTable,StepBytes,SweepWindow,TerrainCells}.cs` `scripts/{launch-with-args,native-callers,profile-timeline,sample-stacks,symbolize-crash}.py` `tools/GcHammer/`
+Paths: `src/Modules/GameFixesModule.cs` `src/Game/InventoryFrameRate.cs` `src/Core/{PerfFeed,PerfMonitor,ProcessCores,StallWatch}.cs` `src/Game/{AllocationTracker,AllocSeam,CameraTrim,FrameTimer,GameLoading,GarbagePatches,GameProfiler,LeakedThreads,LoadTiming,LoadWaitSpeed,LoadWatcher,MemoryCensus,PathPoolCleanup,PerfPatches,PerfReads,RenderProbe,RestoreGarbage,StaleSubscribers,TitlePrefabs}.cs` `src/Data/{CoreMask,FrameTimeline,LoadWait,MeasurePlan,OceanKeyMemo,OncePerLoad,PerfSampler,PerfSummary,ProfileTable,StepBytes,SweepWindow,TerrainCells}.cs` `scripts/{launch-with-args,native-callers,profile-timeline,sample-stacks,symbolize-crash}.py` `tools/GcHammer/`
 
 - Verification **B**: FrameTimeline, ProfileTable, LoadTimes tests; the
   `Perf` / `Frame` / `Load timing` lines read by hand; idle garbage and the

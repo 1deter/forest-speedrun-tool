@@ -64,6 +64,9 @@ namespace ForestOverlay.Core
         /// A few seconds of text on screen, for when no panel is open.
         public Notice Notice;
 
+        /// The performance summary samplers (T-0953): the run timer and run mode each take one; ModuleHost feeds them.
+        public PerfFeed Perf = new PerfFeed();
+
         /// The menu's lit row (T-0784): a notice's key or a key cap lights the row it opens on.
         public ForestOverlay.Data.RowLight Lit = new ForestOverlay.Data.RowLight();
 

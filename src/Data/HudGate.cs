@@ -9,7 +9,7 @@ namespace ForestOverlay.Data
         Load,
         /// The title screen (the game's "loading" is true there too).
         Title,
-        /// The new-game start's black cover (T-0595).
+        /// The new-game start's cover (T-0595).
         Cover,
     }
 
@@ -27,7 +27,7 @@ namespace ForestOverlay.Data
     }
 
     // When the world is not on screen, most of the HUD hides (T-0604, author
-    // 2026-12-09 and 2026-12-12): a load, the new-game start's black cover,
+    // 2026-12-09 and 2026-12-12): a load, the new-game start's cover,
     // the whole title screen. Narrowed by the closing review of the UI pass
     // (author, 2026-12-16, T-0712 rounds 7-9, T-0779): in a run a loading
     // screen keeps the title line, the run code and the timer (a video needs
@@ -41,9 +41,20 @@ namespace ForestOverlay.Data
     // notices ignore this.
     public static class HudGate
     {
+        /// Whether the overlay's OnGUI runs with Unity's layout pass
+        /// (useGUILayout). optimise: PerfPatches' fix 1 is on (no pass
+        /// unless needed); windowShown: one of our windows or a notice shows
+        /// (GUI.Window needs it); coverUp: the new-game start's cover is up or
+        /// about to be - with the pass off our OnGUI draws under the game's
+        /// IMGUI, and the opening's black fade covered it (T-0949, gotcha 134).
+        public static bool NeedsLayout(bool optimise, bool windowShown, bool coverUp)
+        {
+            return !optimise || windowShown || coverUp;
+        }
+
         /// Which screen is up. loading: Game/GameLoading.Now (a loading
         /// screen, the title screen); atTitle: the title scene is the active
-        /// one; startCover: the new-game start's black cover is up.
+        /// one; startCover: the new-game start's cover is up.
         public static HudScreen ScreenOf(bool loading, bool atTitle, bool startCover)
         {
             if (startCover) return HudScreen.Cover;

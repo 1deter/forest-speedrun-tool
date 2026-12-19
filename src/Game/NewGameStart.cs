@@ -50,15 +50,20 @@ namespace ForestOverlay.Game
     //    T-0790 round 4 ForwardStep is the game's own cap up to 0.3333, so
     //    in a fresh process a long frame moves the game as far as in vanilla
     //    (after a save load less: see ForwardStep).
-    // 6. Hidden and silent: a black cover (DrawCover, the plugin's OnGUI)
-    //    from the plane's first frame (and over the hop to the title),
+    // 6. Hidden and silent: a cover (DrawStartCover, the plugin's OnGUI)
+    //    from the click to control - over the hop to the title, the title's
+    //    own loading screen and the plane - drawn as the game's loading
+    //    screen from its own logo texture and font (T-0949, Game/LoadingLook,
+    //    Data/LoadingLayout; black if the logo is not found),
     //    FMOD's master channel group muted from the click to control;
     //    sounds started during the fast-forward go where a 1x run has them
     //    at control (Game/CutsceneAudio). Mouse look is held at 0 while
     //    the cover is up (a postfix on TheForest.Utils.Input.GetAxis, only
     //    "Mouse X" / "Mouse Y", Data/CoverInput; T-0947): the camera's
     //    source, so a mouse moved under the cover no longer turns the
-    //    view the runner gets at control.
+    //    view the runner gets at control. Esc's button-down reads false
+    //    under the cover too (the same GetButtonDown postfix, T-0949): it
+    //    opened the pause menu behind the loading screen and hung the start.
     // 7. At control: timeScale 1, sound back, the cover off, the game's
     //    slot set to none (as a run preset's load does, TitleLoad.Clear: a
     //    New Game keeps the slot the menu last used, and a later save must
@@ -215,6 +220,8 @@ namespace ForestOverlay.Game
             _preset = p;
             _done = done;
             _since = Time.realtimeSinceStartup;
+            _loadSince = -1f;
+            _restSince = -1f;
             _pickNote = "";
             _pickError = null;
             _mutedFrames = 0;
@@ -251,8 +258,42 @@ namespace ForestOverlay.Game
 
         private void Enter(Phase p)
         {
+            float now = Time.realtimeSinceStartup;
+            // The cover's sweep (T-0949): each stage's length, for the next start's bar.
+            if (p == Phase.Loading) { _loadSince = now; if (_fromGame) _lastHop = LoadingSweep.Learn(_lastHop, now - _since, LoadingSweep.DefaultHop); }
+            if (p == Phase.Plane) { _restSince = now; if (_loadSince > 0f) _lastLoad = LoadingSweep.Learn(_lastLoad, now - _loadSince, LoadingSweep.DefaultLoad); }
             _phase = p;
-            _phaseSince = Time.realtimeSinceStartup;
+            _phaseSince = now;
+        }
+
+        // The cover's sweep (T-0949, Data/LoadingSweep): stage starts of this
+        // start, and the last measured length of each stage (this session).
+        private float _loadSince = -1f, _restSince = -1f;
+        private static float _lastHop = -1f, _lastLoad = -1f, _lastRest = -1f;
+
+        /// Where the cover's logo bar should be now (0..1): the game's own
+        /// LoadingProgress.Progress (Game/LoadingLook, read only while the game
+        /// loads) during the load; the hop and the rest go by real time against
+        /// their last measured length.
+        public float SweepTarget()
+        {
+            float now = Time.realtimeSinceStartup;
+            float hop = _fromGame ? (_lastHop > 0f ? _lastHop : LoadingSweep.DefaultHop) : 0f;
+            float load = _lastLoad > 0f ? _lastLoad : LoadingSweep.DefaultLoad;
+            float rest = _lastRest > 0f ? _lastRest : LoadingSweep.DefaultRest;
+            switch (_phase)
+            {
+                case Phase.ToTitle:
+                case Phase.Title:
+                    return LoadingSweep.Target(LoadingSweep.Hop, LoadingSweep.TimeFraction(now - _since, hop), hop, load, rest);
+                case Phase.Loading:
+                    return LoadingSweep.Target(LoadingSweep.Load, LoadingLook.GameProgress(), hop, load, rest);
+                case Phase.Plane:
+                case Phase.Forward:
+                    return LoadingSweep.Target(LoadingSweep.Rest, LoadingSweep.TimeFraction(now - _restSince, rest), hop, load, rest);
+                default:
+                    return 0f;
+            }
         }
 
         private string NewGameAtTitle()
@@ -429,6 +470,7 @@ namespace ForestOverlay.Game
                 error = PickFailed;
             }
             _slotNote = SlotToNone();
+            if (_restSince > 0f) _lastRest = LoadingSweep.Learn(_lastRest, now - _restSince, LoadingSweep.DefaultRest);   // the next start's sweep (T-0949)
             float day = TimeOfDay();
             _log.LogInfo("New game start: " + _preset.NewGameDifficulty + ", site " + _preset.NewGameSpawn + " " + _pickNote +
                          ", control after " + (now - _since).ToString("0.0") + " s (fast-forward " + (now - _skipAt).ToString("0.0") +
@@ -581,7 +623,16 @@ namespace ForestOverlay.Game
 
         private static void SkipPostfix(string button, ref bool __result)
         {
-            if (!_injectSkip || __result) return;
+            // Esc under the cover (T-0949): the pause menu would open behind the
+            // loading screen and hang the start on a still screen (vanilla's
+            // own hole during its loading screen, research 2026-12-19).
+            if (__result)
+            {
+                NewGameStart s = _armed;
+                if (s != null && s._covering && CoverInput.BlocksDown(button)) __result = false;
+                return;
+            }
+            if (!_injectSkip) return;
             if (string.Equals(button, "Skip", StringComparison.Ordinal)) __result = true;
         }
 
@@ -717,9 +768,10 @@ namespace ForestOverlay.Game
         }
 
         // ------------------------------------------------------------------
-        // The black cover over the start (Plugin.OnGUI, before the HUD).
-        // Over the hop to the title and from the plane's first frame to
-        // control; the title's own loading screen shows between.
+        // The cover over the start (Plugin.OnGUI, before the HUD; drawn as
+        // the game's loading screen, T-0949). Over the hop to the title and
+        // from the plane's first frame to control; over the title's own
+        // loading screen between only when Plugin found the game's logo.
 
         public bool CoverNow
         {
@@ -729,6 +781,13 @@ namespace ForestOverlay.Game
                 if (_phase == Phase.Loading && PlayerRef.AtTitleScreen) return false;
                 return true;
             }
+        }
+
+        /// The title's own loading screen is on screen under this start:
+        /// Plugin covers it too when it has the game's logo (T-0949).
+        public bool GameLoadingShown
+        {
+            get { return _covering && _phase == Phase.Loading && PlayerRef.AtTitleScreen; }
         }
 
         // ------------------------------------------------------------------

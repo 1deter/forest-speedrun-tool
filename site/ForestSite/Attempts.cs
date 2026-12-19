@@ -193,6 +193,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
                         verdict = $v, why = $w, log_bytes = $b WHERE id = $id",
             ("$id", id), ("$t", now), ("$e", r.Ended ? Short(r.EndReason, 80) : "no end"), ("$em", r.Ended ? r.EndMs : r.LastMs),
             ("$ft", r.FinalTimerMs), ("$n", r.Steps.Count), ("$v", verdict), ("$w", string.Join("\n", why)), ("$b", bytes));
+        // The performance section (T-0953), outside the chain: kept for the admin page; a bad one is skipped.
+        if (r.Perf.Length > 0) _store.Perf.Ingest("attempt", id, runner, r.Plugin, r.Perf);
         var report = RunReport.Parse(r.Report);
         foreach (var (kind, item) in Items(report))
             _store.Update("INSERT INTO attempt_items (attempt_id, kind, text) VALUES ($id, $k, $t) ON CONFLICT DO NOTHING",
@@ -1225,6 +1227,7 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         if (!AttemptChain.IsAttemptId(id)) return false;
         _store.Update("DELETE FROM checkpoints WHERE attempt_id = $id", ("$id", id));
         _store.Update("DELETE FROM attempt_items WHERE attempt_id = $id", ("$id", id));
+        _store.Perf.Delete("attempt", id);
         bool had = _store.Update("DELETE FROM attempts WHERE id = $id", ("$id", id)) == 1;
         try { File.Delete(Path.Combine(_dir, id + ".log.gz")); } catch (IOException) { }
         Forget(id);

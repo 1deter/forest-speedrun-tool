@@ -1096,6 +1096,7 @@ namespace ForestOverlay.Game
             List<Component> pickups = new List<Component>();
             List<GameObject> targets = new List<GameObject>();
             List<PickupMatch.Entry> live = new List<PickupMatch.Entry>();
+            List<bool> layerRock = new List<bool>();
             HashSet<string> seen = new HashSet<string>();
             UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(pickUp);
             for (int i = 0; i < all.Length; i++)
@@ -1126,8 +1127,11 @@ namespace ForestOverlay.Game
                 pickups.Add(c);
                 targets.Add(target);
                 live.Add(e);
+                layerRock.Add(LayerRocks.IsLayerRock(PathOf(target.transform)));
             }
-            bool[] matched = PickupMatch.Match(captured, live, MatchNear);
+            // T-0532: layer rocks take no part in the matching (they would
+            // claim a zone rock's entry), and are never removed below.
+            bool[] matched = PickupMatch.MatchIgnoring(captured, live, layerRock, MatchNear);
 
             int n = 0;
             for (int i = 0; i < live.Count; i++)
@@ -1144,6 +1148,11 @@ namespace ForestOverlay.Game
                 bool clone = target.name.IndexOf("(Clone)", StringComparison.Ordinal) >= 0 ||
                              c.gameObject.name.IndexOf("(Clone)", StringComparison.Ordinal) >= 0;
                 if (clone && placedOnly) { if (skipped != null) skipped[1]++; continue; }
+                // T-0532: the player's own GreebleLayer rocks (Pooling/
+                // Pool_PickUps/Rock_Low(Clone), game-notes) land anew on every spawn and
+                // re-roll between Rock and Small Rock, so a live count above
+                // the capture's is no sign anything was taken.
+                if (clone && layerRock[i]) { if (skipped != null) skipped[1]++; continue; }
                 if (clone)
                 {
                     bool near = (live[i].Position - capturedAt).sqrMagnitude <= CloneRadius * CloneRadius;

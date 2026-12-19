@@ -472,7 +472,8 @@ also removes the placed pickups that scene load re-created though they
 were taken before the capture, as a Full load does (T-0066,
 `PickupKeeper.RemoveTakenAfterLoad` placed-only: pooled clones such as
 greeble rocks and zone sticks are skipped), before the "not at capture"
-listing. Our capture / Quick load force-unloads streaming, and the reload
+listing. A Full load also skips the player's layer rocks (`Pool_PickUps/Rock_*(Clone)`, T-0532: random per spawn, logged as "clone(s)" kept). Layer rocks also stay out of the matching, and the capture cannot tell its layer rocks from other rocks, so a placed Rock / Small Rock taken before the capture can match a spare captured rock entry and stay in the world after a Full load (accepted, T-0532 review 3).
+Our capture / Quick load force-unloads streaming, and the reload
 of `MainSceneWorldStorySpots` re-creates its taken pickups (tapes); once
 that scene has reloaded, the ones the taken list holds are removed again
 (`removed N story-spot pickup(s)`; only when the capture's areas include

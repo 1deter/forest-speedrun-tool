@@ -125,5 +125,29 @@ namespace ForestOverlay.Tests
             Assert.True(PickupMatch.SpotTaken(cap, new Vector3(818.92f, 6.89f, 846.06f), 0.1f));
             Assert.False(PickupMatch.SpotTaken(cap, new Vector3(814.1f, 11.56f, 835.26f), 0.1f));
         }
+
+        [Fact]
+        public void OnlyLayerRocksUnderThePickupPoolAreSkipped()
+        {
+            Assert.True(ForestOverlay.Game.LayerRocks.IsLayerRock("Pooling/Pool_PickUps/Rock_Low(Clone)003"));
+            Assert.True(ForestOverlay.Game.LayerRocks.IsLayerRock("Pooling/Pool_PickUps/Rock_High(Clone)001"));
+            Assert.False(ForestOverlay.Game.LayerRocks.IsLayerRock("Pooling/Pool_PickUps/Log(Clone)"));
+            Assert.False(ForestOverlay.Game.LayerRocks.IsLayerRock("Pooling/Pool_Greebles/Cash(Clone)"));
+            Assert.False(ForestOverlay.Game.LayerRocks.IsLayerRock("Pooling/Pool_Greebles/Rock(Clone)"));
+            Assert.False(ForestOverlay.Game.LayerRocks.IsLayerRock(null));
+        }
+
+        [Fact]
+        public void ALayerRockCannotStealAZoneRocksEntry()
+        {
+            // T-0532: the capture has one Rock at 100 m; live has a layer Rock
+            // at 3 m from it and the zone Rock 30 m away. Ignoring the layer
+            // rock, the zone rock is the one accounted for.
+            List<PickupMatch.Entry> cap = Keys("10@100,0,0");
+            List<PickupMatch.Entry> live = Keys("10@103,0,0", "10@130,0,0");
+            Assert.Equal(new[] { true, false }, PickupMatch.Match(cap, live, 5f));
+            Assert.Equal(new[] { false, true }, PickupMatch.MatchIgnoring(cap, live, new[] { true, false }, 5f));
+            Assert.Equal(new[] { true, false }, PickupMatch.MatchIgnoring(cap, live, new[] { false, false }, 5f));
+        }
     }
 }

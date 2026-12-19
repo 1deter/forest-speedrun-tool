@@ -22,6 +22,9 @@ public sealed class Store
     private readonly string _dir;
     private readonly string _connection;
 
+    /// The performance summaries (T-0953), their rows deleted with their run.
+    public PerfData Perf { get; }
+
     public Store(string dataDir)
     {
         _dir = dataDir;
@@ -105,6 +108,8 @@ CREATE INDEX IF NOT EXISTS src_links_src ON src_links (src_id);");
         // board, rank or post until they release it (released_ms = when).
         if (!HasColumn(c, "runs", "held"))
             Exec(c, "ALTER TABLE runs ADD COLUMN held INTEGER NOT NULL DEFAULT 0; ALTER TABLE runs ADD COLUMN released_ms INTEGER;");
+        c.Close();
+        Perf = new PerfData(this);   // the performance tables (T-0953)
     }
 
     internal static bool HasColumn(SqliteConnection c, string table, string column)
@@ -337,7 +342,8 @@ UPDATE submissions SET runner_id = $n WHERE runner_id = $o;
 UPDATE attempts SET runner_id = $n WHERE runner_id = $o;
 UPDATE sign_in_codes SET runner_id = $n WHERE runner_id = $o;
 UPDATE runner_sessions SET runner_id = $n WHERE runner_id = $o;
-UPDATE src_links SET runner_id = $n WHERE runner_id = $o;";
+UPDATE src_links SET runner_id = $n WHERE runner_id = $o;
+UPDATE perf_summaries SET runner_id = $n WHERE runner_id = $o;";
                 cmd.Parameters.AddWithValue("$o", oldId);
                 cmd.Parameters.AddWithValue("$n", newId);
                 cmd.ExecuteNonQuery();
@@ -556,6 +562,7 @@ ON CONFLICT DO NOTHING RETURNING id";
         string seg = Scalar("SELECT segment_id FROM runs WHERE id = $id", ("$id", id)) as string;
         if (seg == null) return false;
         Update("DELETE FROM runs WHERE id = $id", ("$id", id));
+        Perf.Delete("run", id.ToString(CultureInfo.InvariantCulture));
         string path = RunPath(seg, id);
         if (File.Exists(path)) File.Delete(path);
         return true;
@@ -594,6 +601,7 @@ ON CONFLICT DO NOTHING RETURNING id";
         int routes = Update("DELETE FROM routes WHERE segment_id = $s", ("$s", segmentId));
         int runs = Update("DELETE FROM runs WHERE segment_id = $s", ("$s", segmentId));
         if (routes == 0 && runs == 0) return (0, "no such spot");
+        Perf.DeleteRuns(ids);
         foreach (long id in ids)
         {
             string path = RunPath(segmentId, id);

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-296 prefixes from 1366 log calls.
+297 prefixes from 1374 log calls.
 
 ## `ActionRecorder`
 
@@ -1241,6 +1241,14 @@ Meaning: A spot's stored attempts loaded for comparison: how many, how many by o
 Written by RunTimerModule.cs; info.
 
 - info `Loaded <Attempts.Count> attempt(s) for <s.Id><..>`
+
+## `Loading look`
+
+Meaning: The new-game start's cover found the game's loading-screen logo and font (T-0949), once a start while either is missing; logo NOT found = the cover is plain black.
+Written by LoadingLook.cs; info / warning.
+
+- info `Loading look: logo <..>, font <..>.`
+- warning `Loading look: lookup failed: <ex.Message>`
 
 ## `Log copies`
 
@@ -3000,9 +3008,13 @@ Written by UpdaterPatcher.cs, UpdateChecker.cs, UpdaterInstaller.cs; info / warn
 ## `Upload`
 
 Meaning: A run upload to the site: how many new / already there, refused, or retried.
-Written by PracticeModule.Edit.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; info / warning.
+Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; info / warning.
 
 - info `Upload: opened '<s.Id>' on the website.`
+- warning `Upload: performance summary not made: <ex.Message>`
+- info `Upload: performance summary of <_attemptId>: <s.Hitches.Count> hitch(es) (over <..>x the median, <..> ms or more above it), <s.Loads.Count> load(s), GC x<s.GcCount>.`
+- warning `Upload: performance summary not made: <ex.Message>`
+- info `Upload: performance summary of '<done.AnchorLabel>': <done.Perf.Hitches.Count> hitch(es) (over <..>x the median, <..> ms or more above it), <done.Perf.Loads.Count> load(s), GC x<done.Perf.GcCount>.`
 - warning `Upload: held runs not shown - token refused (401).`
 - warning `Upload: held runs not shown yet: <..>; retry in 30 s.`
 - info `Upload: held runs shown - <runs> run(s) and <attempts> attempt(s) are on the website's lists now.`
@@ -3023,6 +3035,7 @@ Written by PracticeModule.Edit.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; 
 - info `Upload: deleting this runner's runs and attempts from the website.`
 - info `Upload: no speedrun.com account linked - runs carry the typed name.`
 - info `Upload: one-time question answered - <..>`
+- info `Upload: performance data with sent runs <..>.`
 - warning `Upload: register failed: <..>.`
 - info `Upload: registered on <baseUrl> as '<name>' (<id>).`
 - warning `Upload: runner <id> is registered already (409); uploads paused.`
@@ -3030,6 +3043,7 @@ Written by PracticeModule.Edit.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; 
 - warning `Upload: runner id not moved yet: <..>; retry in <..> s.`
 - info `Upload: runs <..> and attempts <..> are one switch now: <..>.`
 - info `Upload: sending finished runs and run attempts to the website <..> (the Runs tab).`
+- info `Upload: sent runs now carry a performance summary (told once; Settings > General turns it off).`
 - info `Upload: speedrun.com account linked - runs carry its name, <name>.`
 - warning `Upload: speedrun.com link not read: <..>.`
 - warning `Upload: start state not queued: <ex.Message>`

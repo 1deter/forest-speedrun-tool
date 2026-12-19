@@ -441,6 +441,7 @@ namespace ForestOverlay.Modules
             if (_splitReached != null) _splitReached(row, t);
             if (row >= 0 && row < Times.Length) Times[row] = t;
             if (row >= 0 && row < LoadsAt.Length) LoadsAt[row] = Run.Recorder.LoadClock.LoadTime;
+            if (_perfSampler != null) _perfSampler.SetSplit(row + 1);   // the frames from here are the next split's
             AnchorDelta(row);   // the live delta goes on from the comparison's split here
             _splitsDirty = true;
             _pbChanceDirty = true;

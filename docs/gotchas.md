@@ -1373,3 +1373,13 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     `WaitForSeconds` you time, and check a branch's condition live before
     writing "not hit". game-notes.md *Loads and frame time for official
     runs: the profile*.
+
+134. **An OnGUI with `useGUILayout` off draws under another script's IMGUI.**
+    (2026-12-19, T-0949, tasks/notes/T-0949-gap.md.) The new-game start's
+    cover went black for ~5 s on every start: the opening's black fade
+    (PlayMaker `CameraFadeOut`, drawn in `PlayMakerGUI.OnGUI`) drew over it.
+    Our OnGUI ran with `useGUILayout` off (PerfPatches fix 1); live, with
+    the pass on the cover was on top, off it was under, and `GUI.depth`
+    (-10000 to 100) changed nothing (Unity 5.6, native order, not
+    determined). Anything of ours that must cover the game's IMGUI needs
+    the layout pass on while it shows (`HudGate.NeedsLayout`).

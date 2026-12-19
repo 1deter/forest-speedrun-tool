@@ -134,6 +134,11 @@ namespace ForestOverlay.Game
 
         private UnityEngine.Object _areaOwner, _clothingOwner, _manifestOwner;
         private string _lastCave;                         // null = surface / unknown
+        private int _caveAt = -1;
+
+        /// Index in EventNames.Caves of the cave the game says the player is in, -1 for none /
+        /// unknown (as of this frame's poll; read by Core/PerfFeed, T-0953).
+        public int CurrentCaveIndex { get { return Live ? _caveAt : -1; } }
         private readonly List<int> _lastWorn = new List<int>();
         private int _lastFound = -1;
         private bool _lastDelayed;
@@ -285,10 +290,11 @@ namespace ForestOverlay.Game
         {
             if (_areaInfo == null || _cave == null) return;
             UnityEngine.Object owner = _areaInfo.GetValue(null) as UnityEngine.Object;
-            if (owner == null) { _areaOwner = null; return; }
+            if (owner == null) { _areaOwner = null; _caveAt = -1; return; }
 
             int at;
             string now = _caveIndex.TryGetValue(_caveGet(owner), out at) ? CaveIds[at] : null;
+            _caveAt = now != null ? at : -1;
 
             if (!ReferenceEquals(owner, _areaOwner))
             {

@@ -59,7 +59,7 @@ namespace ForestOverlay.Data
         public static readonly SettingGroup Deaths = new SettingGroup("deaths.rows", SettingsPages.Deaths, null, 10);
 
         // Settings > GAME (mock T-0712-practice-settings.html; T-0781): two columns when wide, split
-        // by height (T-0964); today that is ITEM CAPS on the right, the author's pick on I-0282
+        // by height (T-0964); today that is ITEM CAPS on the right, the author's pick on I-0288
         public static readonly SettingGroup Player = new SettingGroup("game.player", SettingsPages.Game, "PLAYER", 10);
         public static readonly SettingGroup World = new SettingGroup("game.world", SettingsPages.Game, "WORLD", 20);
         public static readonly SettingGroup ItemCaps = new SettingGroup("game.itemcaps", SettingsPages.Game, "ITEM CAPS", 30);
