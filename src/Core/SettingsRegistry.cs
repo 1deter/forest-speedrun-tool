@@ -776,7 +776,14 @@ namespace ForestOverlay.Core
 
         /// A live row that its page draws now: its feature on and its own Shown test true (the search
         /// menu offers only a row it can light, T-0958).
-        public bool IsShown(Setting s) { return IsLive(s) && Shows(s); }
+        public bool IsShown(Setting s)
+        {
+            if (!IsLive(s)) return false;
+            // read outside a draw (the search menu, the bridge): a row whose test needs its page's
+            // scope (Edit HUD's picked value) may throw there; it is not shown, and not dropped
+            try { return Shows(s); }
+            catch (Exception) { return false; }
+        }
 
         /// True while the row is held (greyed by its Off test): a write waits until it is free.
         public bool IsHeld(Setting s) { return s != null && s.OffIf != null && s.OffIf(); }
@@ -842,14 +849,10 @@ namespace ForestOverlay.Core
         /// fraction's shown words; "-" for an action or a part (no value of its own).
         public string ValueText(Setting s)
         {
-            // a getter that throws drops its row, as a draw that throws does
+            // read outside its page (the bridge): a getter scoped to its page (Edit HUD's picked
+            // value, a practice-file service) may throw there; the row is not dropped for it
             try { return ValueNow(s); }
-            catch (Exception ex)
-            {
-                s.Dead = true;
-                Logger.LogError("Settings: the row '" + s.Def.Id + "' failed to read and is not drawn again: " + ex);
-                return "(failed: " + ex.GetType().Name + ")";
-            }
+            catch (Exception ex) { return "(cannot read now: " + ex.GetType().Name + ")"; }
         }
 
         private string ValueNow(Setting s)

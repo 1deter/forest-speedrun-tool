@@ -566,12 +566,17 @@ namespace ForestOverlay.Modules
         /// and Practice EDIT rows are not Settings pages: their config entries keep the plain rows.
         public bool OffersSearchRow(Setting st)
         {
-            SettingsRegistry reg = Ctx.Settings;
-            if (!reg.IsShown(st) || string.IsNullOrEmpty(st.Def.Label)) return false;
-            int page = st.Def.Group.Page;
-            if (page < 0 || page >= SettingsPages.Titles.Length || page >= _pageOn.Length) return false;
+            if (!OnSettingsPage(st) || string.IsNullOrEmpty(st.Def.Label)) return false;
             PagesOn();   // the menu is built while Settings may be closed
-            return _pageOn[page];
+            return _pageOn[st.Def.Group.Page] && Ctx.Settings.IsShown(st);
+        }
+
+        /// True when `st` is a row of a Settings page (KEYS..GAME): its config entries have no
+        /// plain search row of their own, shown or not (a hidden row is hidden for a reason).
+        public bool OnSettingsPage(Setting st)
+        {
+            int page = st != null ? st.Def.Group.Page : -1;
+            return page >= 0 && page < SettingsPages.Titles.Length && page < _pageOn.Length;
         }
 
         /// Enter on a setting's row opens its Settings page with the row lit, as a notice's key
@@ -588,7 +593,8 @@ namespace ForestOverlay.Modules
                 string title = SettingsPages.Titles[page];
                 string label = st.Def.Kind == SettingKind.Tick ? st.Def.Label + ": " + reg.ValueText(st) : st.Def.Label;
                 SearchGo go = new SearchGo { M = this, W = win, Page = page, Row = st.Def.Id };
-                index.Add(label, "settings " + title + " " + (st.Def.Group.Heading ?? ""), SearchLabels.KindAction, (System.Action)go.Go,
+                // a SETTING row as the config entries' were; Enter runs `go` (MainWindowModule.Act)
+                index.Add(label, "settings " + title + " " + (st.Def.Group.Heading ?? ""), SearchLabels.KindSetting, (System.Action)go.Go,
                           "Settings > " + title + (st.Def.Group.Heading != null ? " > " + st.Def.Group.Heading : ""));
             }
         }

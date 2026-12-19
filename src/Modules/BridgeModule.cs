@@ -788,7 +788,7 @@ namespace ForestOverlay.Modules
                     {
                         Setting s = reg.SettingAt(i);
                         if (!reg.IsLive(s) || !SettingText.Listed(s.Def.Id, id)) continue;
-                        o.Add(s.Def.Id + " = " + reg.ValueText(s) + "   (" + s.Def.Kind + ", " + reg.TakesText(s) + (s.Def.Label != null && s.Def.Label.Length > 0 ? ", \"" + s.Def.Label + "\"" : "") + ")");
+                        o.Add(s.Def.Id + " = " + reg.ValueText(s) + "   (" + s.Def.Kind + ", " + reg.TakesText(s) + (s.Def.Label != null && s.Def.Label.Length > 0 ? ", \"" + s.Def.Label + "\"" : "") + (reg.IsShown(s) ? "" : ", not shown now") + ")");
                         n++;
                     }
                     o.Add(n + " setting(s)");
@@ -808,8 +808,11 @@ namespace ForestOverlay.Modules
                     if (!reg.IsLive(s)) return "no setting '" + id + "' (setting lists them)";
                     string why;
                     if (SetupRefused("the bridge's setting command", out why)) return why;
+                    // as a click: a row its page does not show now (no picked value, the practice file not
+                    // loaded, its feature off) takes no value
+                    if (what == SettingText.Set && !reg.IsShown(s)) return id + ": not shown now (its page, scope or feature hides it)";
                     string before = reg.ValueText(s);
-                    float raw = reg.HoldsValue(s) ? reg.RawValue(s) : 0f;   // the stored value, not the shown words
+                    float raw = what == SettingText.Set && reg.HoldsValue(s) ? reg.RawValue(s) : 0f;   // the stored value, not the shown words
                     string err;
                     if (what == SettingText.Restore)
                     {

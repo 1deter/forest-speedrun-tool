@@ -2542,7 +2542,6 @@ Written by OverlayFeatures.cs, SettingsRegistry.cs, DeathModule.cs, InventoryToo
 - error `Settings: the band of '<g.Id>' failed; its tick and note are not drawn again: <ex>`
 - error `Settings: the question of '<s.Def.Id>' failed and is not asked again: <ex>`
 - error `Settings: the row '<s.Def.Id>' failed and is not drawn again: <ex>` (x2)
-- error `Settings: the row '<s.Def.Id>' failed to read and is not drawn again: <ex>`
 - info `Settings: <what> <..> (GAME).`
 - info `Settings: <what> <..> (GAME).`
 - info `Settings: logs in the inventory hold <v> (GAME).`
@@ -2910,7 +2909,7 @@ Written by MainWindowModule.Menu.cs, MainWindowModule.Modes.cs; info / warning /
 - info `UiMode: search help closed`
 - info `UiMode: search help opened (<_helpKinds.Count> commands)`
 - info `UiMode: search opened (<_sIndex.Count> entries)`
-- error `UiMode: search row <entry.Label> failed: <ex.Message>`
+- error `UiMode: search row <entry.Label> failed: <ex.Message>` (x2)
 
 ## `Unity`
 
