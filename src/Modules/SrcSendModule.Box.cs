@@ -130,7 +130,6 @@ namespace ForestOverlay.Modules
         private void ToSettings()
         {
             _boxOpen = false;
-            _keyState = KeyState.Bad;
             Ctx.Log.LogInfo("SrcSend: box closed - to Settings for the key.");
             if (_main != null) _main.OpenTabAt(SettingsModule.TabId, Ctx.Settings.PageOf(KeyRowId), KeyRowId);
         }
@@ -192,6 +191,13 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("SrcSend: sent - speedrun.com run " + a.RunId + ", awaiting verification.");
             }
             else Ctx.Log.LogWarning("SrcSend: not sent - " + a.Reason + ".");
+            // a key speedrun.com no longer takes is dropped, so Settings and a restart say so (checker, T-1010)
+            if (a.Kind == SrcSend.Outcome.KeyBad && KeySaved)
+            {
+                _key.Value = "";
+                _keyState = KeyState.Bad;
+                Ctx.Log.LogInfo("SrcSend: the key speedrun.com refused was removed from this PC.");
+            }
         }
 
         // --- drawing, in the menu's units (the mock's px / 1.35) ---

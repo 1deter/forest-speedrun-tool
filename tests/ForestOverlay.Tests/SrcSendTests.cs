@@ -26,6 +26,7 @@ namespace ForestOverlay.Tests
             Assert.Null(JsonLite.Parse("<html>"));
             Assert.Null(JsonLite.Parse("{\"a\":1} trailing"));
             Assert.Null(JsonLite.Parse(""));
+            Assert.Null(JsonLite.Parse("{\"a\":1e999}"));   // past double's range: no answer, not a throw
             Assert.Equal("\"a\\\"b\\\\c\\n\"", JsonLite.Quote("a\"b\\c\n"));
         }
 

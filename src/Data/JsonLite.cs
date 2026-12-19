@@ -28,6 +28,7 @@ namespace ForestOverlay.Data
                 return i == text.Length ? v : null;
             }
             catch (FormatException) { return null; }
+            catch (OverflowException) { return null; }   // a number past double's range (Mono's double.Parse throws)
             catch (ArgumentOutOfRangeException) { return null; }
             catch (IndexOutOfRangeException) { return null; }
         }
@@ -175,7 +176,9 @@ namespace ForestOverlay.Data
             int start = i;
             while (i < t.Length && "+-0123456789.eE".IndexOf(t[i]) >= 0) i++;
             if (i == start) throw new FormatException("value");
-            return double.Parse(t.Substring(start, i - start), NumberStyles.Float, CultureInfo.InvariantCulture);
+            double d = double.Parse(t.Substring(start, i - start), NumberStyles.Float, CultureInfo.InvariantCulture);
+            if (double.IsInfinity(d) || double.IsNaN(d)) throw new FormatException("range");   // .NET reads 1e999 as infinity, Mono throws: one answer
+            return d;
         }
     }
 }

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-298 prefixes from 1396 log calls.
+298 prefixes from 1397 log calls.
 
 ## `ActionRecorder`
 
@@ -2705,6 +2705,7 @@ Written by SrcSendModule.Box.cs, SrcSendModule.cs; info / warning.
 - info `SrcSend: sending <_run.Category> <_run.Time> to speedrun.com.`
 - info `SrcSend: sent - speedrun.com run <a.RunId>, awaiting verification.`
 - info `SrcSend: the box not opened - <..>.`
+- info `SrcSend: the key speedrun.com refused was removed from this PC.`
 - warning `SrcSend: the sent run not opened - <ex.Message>`
 - info `SrcSend: the sent run opened on speedrun.com.`
 - info `SrcSend: GET KEY - speedrun.com's key page opened in the browser.`

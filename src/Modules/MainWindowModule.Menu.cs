@@ -313,7 +313,7 @@ namespace ForestOverlay.Modules
                 ReleaseFocusIfAsked();
                 EscLeavesBox();
                 EscGoesBack();
-                if (Box == null || !MenuBox.BoxOpen) return;
+                if (MenuBox == null || !MenuBox.BoxOpen) return;
                 MenuBox.BoxKeys();
                 MenuBox.DrawBox(_windowRect.width, _windowRect.height);
             }
