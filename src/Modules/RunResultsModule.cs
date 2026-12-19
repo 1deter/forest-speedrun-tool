@@ -102,8 +102,6 @@ namespace ForestOverlay.Modules
         private readonly GUIContent[] _resLineLabels = new GUIContent[ResLines];
         private readonly GUIContent[] _resLineValues = new GUIContent[ResLines];
         private readonly GUIContent[] _resColTitles = new GUIContent[ResCols];
-        private readonly GUIContent[] _resColOptionText = new GUIContent[ResCols];
-        private readonly GUIContent[] _resLineOptionText = new GUIContent[ResLines];
         private readonly List<GUIContent> _resNames = new List<GUIContent>();
         // What each row draws: its name, cut with "..." to its column (T-0779),
         // cut again only when the name, the column or the text size changes.
@@ -196,7 +194,6 @@ namespace ForestOverlay.Modules
                 profiles.RegisterProfileEntry(_resColCfg[i], null);
                 _resColTitles[i] = new GUIContent(ResColNames[i].ToUpperInvariant());
                 _resColShort[i] = new GUIContent(ResColShort[i]);
-                _resColOptionText[i] = new GUIContent(ResColNames[i]);
             }
             for (int i = 0; i < ResLines; i++)
             {
@@ -205,7 +202,6 @@ namespace ForestOverlay.Modules
                 profiles.RegisterProfileEntry(_resLineCfg[i], null);
                 _resLineLabels[i] = new GUIContent(ResLineNames[i].ToUpperInvariant());
                 _resLineValues[i] = new GUIContent("");
-                _resLineOptionText[i] = new GUIContent(i == LinePbChance ? "PB chance" : ResLineNames[i]);   // the mock's row name (T-0849)
             }
             _resRowsCfg = c.Bind("Splits", "ResultsRows", TimerLayout.DefaultResultRows,
                 "Results panel: splits shown at once; a longer run scrolls on the up / down keys.");

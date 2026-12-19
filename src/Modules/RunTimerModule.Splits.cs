@@ -97,7 +97,6 @@ namespace ForestOverlay.Modules
         private readonly GUIContent[] _lineLabels = new GUIContent[LineCount];
         private readonly GUIContent[] _lineValues = new GUIContent[LineCount];
         private readonly GUIContent[] _colTitles = new GUIContent[ColCount];
-        private readonly GUIContent[] _colOptionText = new GUIContent[ColCount];
         private readonly GUIContent[] _lineOptionText = new GUIContent[LineCount];
         // The header (T-0742): the category, the comparison under it, n / total.
         private readonly GUIContent _catTitle = new GUIContent("");
@@ -243,7 +242,6 @@ namespace ForestOverlay.Modules
             {
                 _cols[i] = c.Bind("Splits", "Column" + (Col)i, colDefaults[i], "Splits column: " + ColOptions[i] + ".");
                 _colTitles[i] = new GUIContent(ColTitles[i].ToUpperInvariant());
-                _colOptionText[i] = new GUIContent(ColOptions[i]);
             }
             // The lean default (author, 2026-12-13): no summary line until ticked.
             bool[] lineDefaults = TimerLayout.LineDefaults;
@@ -2013,33 +2011,34 @@ namespace ForestOverlay.Modules
         private void DeclareEditRows(SettingsRegistry s)
         {
             s.PageBands(SettingsPages.EditTimer, EditRows.BandGap, EditRows.BandGap);
-            s.Choice(this, SettingGroups.TimerLayout, 10, "edit.timer.look", "", LookChoices, LookNow, SetLook).Rows(MenuRows.SideRow).TipRect(0f, 4f);
+            // Edit HUD lists the Timer whatever Overlay features says, as before: no feature gate on its rows
+            s.Choice(this, SettingGroups.TimerLayout, 10, "edit.timer.look", "", LookChoices, LookNow, SetLook).Rows(MenuRows.SideRow).OfFeature(ForestOverlay.Data.Feature.None);
             s.Stepper(this, SettingGroups.TimerLayout, 20, "edit.timer.rows", "Splits shown", RowsShownNow, CanFewerRows, CanMoreRows, StepRows)
-                .Rows(MenuRows.SideRow).Shown(UsesSplitsShown);
+                .Rows(MenuRows.SideRow).Shown(UsesSplitsShown).OfFeature(ForestOverlay.Data.Feature.None);
             s.Choice(this, SettingGroups.TimerLayout, 30, "edit.timer.clock", "Clock", ClockChoices, ClockNow, SetClock)
-                .Rows(MenuRows.SideRow).Shown(ClockOnItsOwnShown);
+                .Rows(MenuRows.SideRow).Shown(ClockOnItsOwnShown).OfFeature(ForestOverlay.Data.Feature.None);
             s.Tick(this, SettingGroups.TimerLayout, 40, "edit.timer.clockColour", "Clock coloured ahead / behind", ClockColourNow, SetClockColour)
-                .Rows(MenuRows.SideRow).Shown(ClockColouredShown);
+                .Rows(MenuRows.SideRow).Shown(ClockColouredShown).OfFeature(ForestOverlay.Data.Feature.None);
             // one Decimals row as the mock while Delta decimals is cut (T-0849)
             s.Choice(this, SettingGroups.TimerLayout, 50, "edit.timer.decimals", TimerLayout.DeltaDecimalsOffered ? "Time decimals" : "Decimals", DecimalChoices, TimeDecimalsNow, SetTimeDecimals)
-                .Rows(MenuRows.SideRow).SetOnLit();
+                .Rows(MenuRows.SideRow).SetOnLit().OfFeature(ForestOverlay.Data.Feature.None);
             s.Choice(this, SettingGroups.TimerLayout, 60, "edit.timer.deltaDecimals", "Delta decimals", DecimalChoices, DeltaDecimalsNow, SetDeltaDecimals)
-                .Rows(MenuRows.SideRow).SetOnLit().Shown(DeltaDecimalsShown);
+                .Rows(MenuRows.SideRow).SetOnLit().Shown(DeltaDecimalsShown).OfFeature(ForestOverlay.Data.Feature.None);
             s.Fraction(this, SettingGroups.TimerLayout, 70, "edit.timer.backdrop", "Backdrop", OpacityNow, OpacityShownNow, 0f, 100f, SetOpacity)
-                .Rows(MenuRows.SideRow).Shown(UsesBackdrop);
+                .Rows(MenuRows.SideRow).Shown(UsesBackdrop).OfFeature(ForestOverlay.Data.Feature.None);
 
             for (int c = 0; c < ColCount; c++)
             {
                 ColumnRow row = new ColumnRow { M = this, C = c };
-                s.Tick(this, SettingGroups.TimerColumns, 10 + c * 10, "edit.timer.col" + c, ColOptions[c], row.Get, row.Set).Rows(MenuRows.SideRow).Shown(row.Shown);
+                s.Tick(this, SettingGroups.TimerColumns, 10 + c * 10, "edit.timer.col" + c, ColOptions[c], row.Get, row.Set).Rows(MenuRows.SideRow).Shown(row.Shown).OfFeature(ForestOverlay.Data.Feature.None);
             }
             // the mock's order: Delta, Live delta (T-0845)
-            s.Part(this, SettingGroups.TimerColumns, 15, "edit.timer.liveDelta", DrawLiveDeltaPart).Shown(LiveDeltaShown);
-            s.Tick(this, SettingGroups.TimerColumns, 1000, "edit.timer.headings", "Headings", HeadingsNow, SetHeadings).Rows(MenuRows.SideRow).Shown(UsesColumns);
+            s.Part(this, SettingGroups.TimerColumns, 15, "edit.timer.liveDelta", DrawLiveDeltaPart).Shown(LiveDeltaShown).OfFeature(ForestOverlay.Data.Feature.None);
+            s.Tick(this, SettingGroups.TimerColumns, 1000, "edit.timer.headings", "Headings", HeadingsNow, SetHeadings).Rows(MenuRows.SideRow).Shown(UsesColumns).OfFeature(ForestOverlay.Data.Feature.None);
 
-            s.Part(this, SettingGroups.TimerUnder, 10, "edit.timer.order", DrawClockOrderPart).Shown(UsesUnderClock);
-            s.Part(this, SettingGroups.TimerHundred, 10, "edit.timer.hundred", DrawHundredPart).Shown(HundredShown);
-            s.Part(this, SettingGroups.TimerColours, 10, "edit.timer.colours", DrawColourPart);
+            s.Part(this, SettingGroups.TimerUnder, 10, "edit.timer.order", DrawClockOrderPart).Shown(UsesUnderClock).OfFeature(ForestOverlay.Data.Feature.None);
+            s.Part(this, SettingGroups.TimerHundred, 10, "edit.timer.hundred", DrawHundredPart).Shown(HundredShown).OfFeature(ForestOverlay.Data.Feature.None);
+            s.Part(this, SettingGroups.TimerColours, 10, "edit.timer.colours", DrawColourPart).OfFeature(ForestOverlay.Data.Feature.None);
         }
 
         private float DrawLiveDeltaPart(float x, float y, float w) { return DrawLiveDeltaTick(y, w); }
