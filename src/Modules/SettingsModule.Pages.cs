@@ -640,9 +640,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent NameText = new GUIContent("Name");
         private static readonly GUIContent RunsSiteText = new GUIContent("Runs on the website");
         private static readonly GUIContent OpenText = new GUIContent("OPEN");
-        private static readonly GUIContent SrcRowText = new GUIContent("speedrun.com");
         private static readonly GUIContent SrcSourceText = new GUIContent("SPEEDRUN.COM");
-        private static readonly GUIContent SignInText = new GUIContent("SIGN IN");
         private readonly GUIContent _linkedShown = new GUIContent("");
         private static readonly GUIContent DeleteText = new GUIContent("DELETE");
         private readonly GUIContent _nameShown = new GUIContent("");
@@ -662,7 +660,8 @@ namespace ForestOverlay.Modules
         }
 
         // RUNNER, the mock's GENERAL (T-0750): linked to speedrun.com, the name is that account's, not typed, and OPEN
-        // signs the browser in; not linked, the name is typed and SIGN IN opens the website, where the link is made.
+        // signs the browser in; not linked, the name is typed. The link is made by pasting the speedrun.com key in
+        // the SPEEDRUN.COM band (T-1010, option B: the website step and its SIGN IN row are gone).
         private float DrawRunner(float x, float y, float cw)
         {
             LookUp();
@@ -679,12 +678,6 @@ namespace ForestOverlay.Modules
             else
             {
                 if (_timer != null) y = DrawNameRow(x, y, cw);
-                // no account yet (nothing sent): no row, as before (I-0261; a reason in its place: I-0269)
-                if (_upload != null && _upload.HasAccount)
-                {
-                    if (MenuRows.ActionRow(x, ref y, cw, MenuRows.PageRow, SrcRowText, SignInText, _upload.CanSignIn)) _upload.SignInOnSite();
-                    y = Note(x, y, cw, _upload.SignInStatus);
-                }
             }
             return y;
         }

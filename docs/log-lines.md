@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-297 prefixes from 1366 log calls.
+298 prefixes from 1396 log calls.
 
 ## `ActionRecorder`
 
@@ -2296,6 +2296,8 @@ Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.c
 - warning `Runs tab: website board not opened - <ex.Message>`
 - info `Runs tab: website board opened - <url>.`
 - info `Runs tab: Watch clicked - not available yet.`
+- warning `Runs tab: the sent run not opened - <ex.Message>`
+- info `Runs tab: the sent run opened on speedrun.com - <url>.`
 - info `Runs tab: <..> (Esc).`
 - info `Runs tab: <c.Name> not opened - a run is on.`
 - info `Runs tab: <how> pressed on <_runMode.PickedCategory.Name>.`
@@ -2689,6 +2691,39 @@ Written by RunTimerModule.Splits.cs; info.
 
 - info `Splits panel resized to <..> px, <_liveRows> rows.`
 
+## `SrcSend`
+
+Meaning: the speedrun.com send (T-1010): the key pasted, checked, saved or removed (never the key itself), the send box opened and closed, each send and speedrun.com's answer, a sent run's state read later.
+Written by SrcSendModule.Box.cs, SrcSendModule.cs; info / warning.
+
+- info `SrcSend: CTRL V - <..>.`
+- info `SrcSend: box closed (<by>)<..>`
+- info `SrcSend: box closed - the window could not open here.`
+- info `SrcSend: box closed - to Settings for the key.`
+- info `SrcSend: box opened (<..>) for <run.Category> <run.Time>.`
+- warning `SrcSend: not sent - <a.Reason>.`
+- info `SrcSend: sending <_run.Category> <_run.Time> to speedrun.com.`
+- info `SrcSend: sent - speedrun.com run <a.RunId>, awaiting verification.`
+- info `SrcSend: the box not opened - <..>.`
+- warning `SrcSend: the sent run not opened - <ex.Message>`
+- info `SrcSend: the sent run opened on speedrun.com.`
+- info `SrcSend: GET KEY - speedrun.com's key page opened in the browser.`
+- warning `SrcSend: GET KEY - the browser did not open: <ex.Message>`
+- info `SrcSend: PASTE - checking the key with speedrun.com.`
+- info `SrcSend: PASTE - the clipboard holds no speedrun.com key.`
+- info `SrcSend: a speedrun.com key is saved; sending finished runs <..>.`
+- warning `SrcSend: account not linked on the website - <..>.`
+- info `SrcSend: box closed with the window.`
+- info `SrcSend: finish key - this run was sent already (the Runs tab sends again).`
+- info `SrcSend: key removed from this PC (the account link on the website stays).`
+- info `SrcSend: key saved, speedrun.com account <name>.`
+- info `SrcSend: run <r.SrcRunId> on speedrun.com is now <status><..>.`
+- warning `SrcSend: run <r.SrcRunId>'s state on speedrun.com not read (HTTP <code>).`
+- info `SrcSend: sending finished runs to speedrun.com <..>.`
+- warning `SrcSend: the key was not saved - <..>.`
+- warning `SrcSend: the sent runs file not read - <ex.Message>`
+- warning `SrcSend: the sent runs file not written - <ex.Message>`
+
 ## `Staged update is`
 
 Meaning: The preloader found a downloaded update: its name and version.
@@ -3039,6 +3074,7 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - info `Upload: sending finished runs and run attempts to the website <..> (the Runs tab).`
 - info `Upload: sent runs now carry a performance summary (told once; Settings > General turns it off).`
 - info `Upload: speedrun.com account linked - runs carry its name, <name>.`
+- info `Upload: speedrun.com account linked from the game's key - runs carry its name, <name>.`
 - warning `Upload: speedrun.com link not read: <..>.`
 - warning `Upload: start state not queued: <ex.Message>`
 - info `Upload: the one-switch notice is on screen.`

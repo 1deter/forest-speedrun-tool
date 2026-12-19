@@ -298,10 +298,23 @@ namespace ForestOverlay.Data
         public const string Waiting = "new", Verified = "verified", Rejected = "rejected";
 
         /// Whether the finish panel and the Runs tab offer the send.
+        /// Asked on every draw of the finish panel and the Runs tab, so no string is made.
         public static bool Offered(bool sendOn, bool keySaved, string source, bool valid)
         {
-            string c, v;
-            return sendOn && keySaved && valid && SplitSource(source, out c, out v);
+            return sendOn && keySaved && valid && HasSource(source);
+        }
+
+        /// A source with a category before any '/' (what SplitSource takes), without making a string.
+        public static bool HasSource(string source)
+        {
+            if (source == null) return false;
+            for (int i = 0; i < source.Length; i++)
+            {
+                char c = source[i];
+                if (c == '/') return false;
+                if (!char.IsWhiteSpace(c)) return true;
+            }
+            return false;
         }
     }
 

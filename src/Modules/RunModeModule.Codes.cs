@@ -308,6 +308,10 @@ namespace ForestOverlay.Modules
             o.SendOn = _upload != null && _upload.AttemptsOn;
             o.AntiSplice = Ctx.Run.Category == null || Ctx.Run.Category.AntiSplice;
             o.Report = _report != null ? _report.Summary() : "";
+            RunCategory cat = Ctx.Run.Category;
+            o.Source = cat != null ? cat.Source ?? "" : "";
+            o.Difficulty = cat != null && cat.Difficulty != "any" && cat.Difficulty.Length > 0
+                ? char.ToUpperInvariant(cat.Difficulty[0]) + cat.Difficulty.Substring(1) : "";
             // Every reason and when it came (T-0740): the results panel's NOT VALID list.
             // The report's own findings that are no flag first (the game's code: from the start).
             System.Collections.Generic.List<string> report = NotValidWords.FromReport(NotOkFindings());

@@ -122,6 +122,14 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent HideText = new GUIContent("HIDE");
         private static readonly GUIContent ScrollText = new GUIContent("SCROLL");
         private static readonly GUIContent WebText = new GUIContent("VIEW ON THE WEBSITE");
+        // T-1010 (mock T-1010.html rev 2, FINISHED / FINISHED: SENT): the send key at the right, a grey word once sent
+        private static readonly GUIContent SrcText = new GUIContent("SEND TO SRC"), SrcSentText = new GUIContent("SENT TO SRC");
+        private readonly GUIContent _srcKey = new GUIContent("");
+        private string _srcFor;
+        /// The speedrun.com send (set by SrcSendModule): the finish key's binding and whether this run can go.
+        public SrcSendModule Src;
+        private SrcSendModule.RunToSend _srcRun;
+        private GUIStyle _resSentStyle;
         private string _hideFor, _upFor, _downFor, _webFor;   // the binds' names the caps show (by reference)
         private HotkeyMap.Binding _hideBinding, _upBinding, _downBinding, _webBinding;
 
@@ -328,6 +336,16 @@ namespace ForestOverlay.Modules
                 : RunResults.Build(_timer.Stats, compare, compareIsPb, compareName, _timer.Times, names, p, p);
             _resOutcome = outcome;
             _resSample = false;
+            _srcRun = practice || outcome == null ? null : new SrcSendModule.RunToSend
+            {
+                AttemptId = outcome.AttemptId ?? "",
+                Source = outcome.Source ?? "",
+                Category = outcome.Label ?? "",
+                Difficulty = outcome.Difficulty ?? "",
+                TimerMs = (long)System.Math.Round(_result.Final * 1000.0),
+                Time = _result.Headline ?? "",
+                Day = SrcSend.Day((long)(System.DateTime.UtcNow - new System.DateTime(1970, 1, 1, 0, 0, 0, System.DateTimeKind.Utc)).TotalMilliseconds),
+            };
             _resReasons.Clear();
             _resReasonsWhen.Clear();
             if (outcome != null)
@@ -448,6 +466,22 @@ namespace ForestOverlay.Modules
             Cap(_upBinding, _upKey, ref _upFor);
             Cap(_downBinding, _downKey, ref _downFor);
             Cap(_webBinding, _webKey, ref _webFor);
+            if (Src != null) Cap(Src.FinishBinding, _srcKey, ref _srcFor);
+        }
+
+        /// The run on the panel when it can be sent to speedrun.com (a valid official run of a speedrun.com
+        /// category, the send on, a key saved), else null (T-1010).
+        public SrcSendModule.RunToSend FinishedForSrc()
+        {
+            if (Src == null || !Showing || _resPractice || _resSample || _resOutcome == null || _srcRun == null) return null;
+            return Src.Offers(_srcRun.Source, _resOutcome.Reasons.Count == 0) ? _srcRun : null;
+        }
+
+        // 0: no send words; 1: the key and SEND TO SRC; 2: SENT TO SRC in grey.
+        private int SrcFooter()
+        {
+            if (FinishedForSrc() == null) return 0;
+            return Src.SentOf(_srcRun.AttemptId) != null ? 2 : _srcKey.text.Length > 0 ? 1 : 0;
         }
 
         // A pair is one cap with its plus: "SHIFT + F3" (T-0777).
@@ -716,10 +750,33 @@ namespace ForestOverlay.Modules
                     float fx = x;
                     if (_hideKey.text.Length > 0) fx = KeyHint(fx, y, _hideKey, null, HideText) + 22f;
                     if (barW > 0f && _upKey.text.Length > 0) fx = KeyHint(fx, y, _upKey, _downKey, ScrollText);
+                    // the right-hand keys (mock T-1010 FINISHED: 34 px apart): VIEW ON THE WEBSITE, then the send
+                    float rx = x + w;
+                    int src = SrcFooter();
+                    if (src == 1)
+                    {
+                        float sw = KeyHintWidth(_srcKey, null, SrcText);
+                        rx -= sw;
+                        KeyHint(Mathf.Max(fx + 16f, rx), y, _srcKey, null, SrcText);
+                        rx -= 34f;
+                    }
+                    else if (src == 2)
+                    {
+                        if (_resSentStyle == null || _resSentStyle.fontSize != 13)
+                        {
+                            _resSentStyle = UiKit.Style(_resKeyWords);
+                            _resSentStyle.fontSize = 13;
+                            _resSentStyle.normal.textColor = new Color(1f, 1f, 1f, 0.6f);
+                        }
+                        float sw = CrispText.CalcSize(_resSentStyle, SrcSentText).x + 4f;
+                        rx -= sw;
+                        CrispText.Label(new Rect(Mathf.Max(fx + 16f, rx), y, sw, 24f), SrcSentText, _resSentStyle);
+                        rx -= 34f;
+                    }
                     if (_resLink.Length > 0 && _webKey.text.Length > 0)
                     {
                         float ww = KeyHintWidth(_webKey, null, WebText);
-                        KeyHint(Mathf.Max(fx + 16f, x + w - ww), y, _webKey, null, WebText);
+                        KeyHint(Mathf.Max(fx + 16f, rx - ww), y, _webKey, null, WebText);
                     }
                 }
                 y += 26f;

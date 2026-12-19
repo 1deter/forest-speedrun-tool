@@ -153,6 +153,8 @@ namespace ForestOverlay.Tests
             Assert.False(SrcSend.Offered(true, false, "xk9jypgd/abc", true));   // no key
             Assert.False(SrcSend.Offered(true, true, "", true));                // not a speedrun.com category
             Assert.False(SrcSend.Offered(true, true, "xk9jypgd", false));       // not valid
+            Assert.False(SrcSend.Offered(true, true, " /abc", true));             // no category before the value
+            Assert.False(SrcSend.Offered(true, true, "   ", true));
         }
 
         [Fact]

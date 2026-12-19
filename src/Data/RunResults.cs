@@ -63,6 +63,9 @@ namespace ForestOverlay.Data
         public bool SendOn;              // [Site] SendRunAttempts
         public bool AntiSplice = true;   // the category shows codes on screen
         public string Report = "";       // RunReport.Summary()
+        /// The category's speedrun.com source ("" = none) and its difficulty as words ("" = any): the send (T-1010).
+        public string Source = "";
+        public string Difficulty = "";
         /// Why it is not valid, a few words each, and when (T-0740;
         /// Data/NotValidWords): the panel lists them; empty = valid.
         public readonly List<string> Reasons = new List<string>();

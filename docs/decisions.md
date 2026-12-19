@@ -1828,7 +1828,12 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   saved. **Pasting the key also links the account** (option B, chosen
   over a key that only sends): the website step and RUNNER's SIGN IN row
   go; the x removes the key from the PC and the link stays. The key is
-  never logged or put in a problem report.
+  never logged or put in a problem report. Built (T-1010, Claude's picks
+  where the mock left a placeholder): the finish key is F8 (the mock's F6
+  is the practice file's Save spot); the time goes as real time (*Ranked
+  time stays real time*), on PC, with the category's subcategory value
+  and no comment; a runner who sends nothing to the website yet is
+  linked once its first send makes the account.
 - **The id move goes out even with sending off** (author, 2026-12-12,
   I-0059): a runner who uploaded before T-0478 and has both sends off
   still makes the one rekey request (it carries only the new random id),
