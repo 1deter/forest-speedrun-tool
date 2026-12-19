@@ -37,6 +37,81 @@ namespace ForestOverlay.Tests
                 }
         }
 
+        // The frame as WinPx.Frame draws it: edges and line thickness in whole screen pixels,
+        // counted the way the screen fills them (a pixel is lit when its centre is covered).
+        private static void Cover(int[,] hits, float x, float y, float w, float h, int ox, int oy)
+        {
+            for (int i = 0; i < hits.GetLength(0); i++)
+                for (int j = 0; j < hits.GetLength(1); j++)
+                {
+                    float cx = i - ox + 0.5f, cy = j - oy + 0.5f;
+                    if (cx >= x && cx < x + w && cy >= y && cy < y + h) hits[i, j]++;
+                }
+        }
+
+        [Theory]
+        [InlineData(1f)]         // 768p and outside the window
+        [InlineData(1.25f)]
+        [InlineData(1.40625f)]   // 1080p
+        [InlineData(1.875f)]     // 1440p
+        [InlineData(2.8125f)]    // 2160p
+        public void AtEveryWindowScaleAFrameLightsEachEdgePixelOnceAndLeavesNoHole(float k)
+        {
+            float[] heights = { 18f, 19f, 21f, 22.5f, 27f, 32.5f };
+            float[] lines = { 1f, 1f / k };   // the hand-drawn frames' unit line, the kit's one-pixel line
+            for (int step = 0; step < 120; step++)
+                foreach (float hgt in heights)
+                    foreach (float line in lines)
+                    {
+                        // outside the window (k 1) nothing is rounded: whole units there, as the HUD lays out
+                        bool whole = k == 1f;
+                        if (whole && hgt != (int)hgt) continue;
+                        float ux = step * (whole ? 1f : 1.5f), uy = step * (whole ? 1f : 0.5f), uw = whole ? 40f : 40.5f;
+                        float x0 = BoxLines.Edge(ux, k), y0 = BoxLines.Edge(uy, k);
+                        float x1 = BoxLines.Edge(ux + uw, k), y1 = BoxLines.Edge(uy + hgt, k);
+                        float p = BoxLines.LinePx(line, k);
+                        int ox = 4 - (int)x0, oy = 4 - (int)y0;
+                        int w = (int)(x1 - x0), h = (int)(y1 - y0);
+                        var hits = new int[w + 8, h + 8];
+                        Cover(hits, x0, y0, x1 - x0, p, ox, oy);
+                        Cover(hits, x0, y1 - p, x1 - x0, p, ox, oy);
+                        float top, sides;
+                        Assert.True(BoxLines.Sides(y0, y1 - y0, p, out top, out sides));
+                        Cover(hits, x0, top, p, sides, ox, oy);
+                        Cover(hits, x1 - p, top, p, sides, ox, oy);
+                        int t = (int)p;
+                        for (int i = 0; i < w + 8; i++)
+                            for (int j = 0; j < h + 8; j++)
+                            {
+                                int fx = i - 4, fy = j - 4;
+                                bool inside = fx >= 0 && fy >= 0 && fx < w && fy < h;
+                                bool edge = inside && (fx < t || fy < t || fx >= w - t || fy >= h - t);
+                                Assert.True(hits[i, j] == (edge ? 1 : 0),
+                                    "k " + k + " step " + step + " h " + hgt + " line " + line + ": pixel " + fx + "," + fy + " drawn " + hits[i, j] + " times");
+                            }
+                    }
+        }
+
+        [Theory]
+        [InlineData(1f, 1.40625f, 1f)]      // 1.4 px: one whole pixel
+        [InlineData(1f, 1.875f, 2f)]
+        [InlineData(0.2f, 1.40625f, 1f)]    // never under one pixel
+        [InlineData(1f, 1f, 1f)]
+        [InlineData(0.5f, 1f, 0.5f)]        // outside the window: as given
+        public void AFrameLineIsAWholeNumberOfPixelsInTheWindow(float units, float k, float px)
+        {
+            Assert.Equal(px, BoxLines.LinePx(units, k));
+        }
+
+        [Fact]
+        public void AnEdgeLandsWhereTheNextRectStarts()
+        {
+            const float K = 1.40625f;
+            for (int i = 0; i < 400; i++)
+                Assert.Equal(UiScale.WindowPx(i * 0.5f, K), BoxLines.Edge(i * 0.5f, K));
+            Assert.Equal(10.3f, BoxLines.Edge(10.3f, 1f));
+        }
+
         [Theory]
         [InlineData(2f, 1f)]
         [InlineData(1f, 1f)]

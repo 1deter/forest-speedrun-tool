@@ -210,10 +210,10 @@ namespace ForestOverlay.Modules
 
         private static void MFrameRect(Rect r, Color c)
         {
-            MFill(new Rect(r.x, r.y, r.width, 1f), c);
-            MFill(new Rect(r.x, r.yMax - 1f, r.width, 1f), c);
-            MFill(new Rect(r.x, r.y + 1f, 1f, r.height - 2f), c);   // no corner drawn twice (T-0962)
-            MFill(new Rect(r.xMax - 1f, r.y + 1f, 1f, r.height - 2f), c);
+            Color was = GUI.color;
+            GUI.color = c;
+            WinPx.Frame(r, 1f, Texture2D.whiteTexture);   // no corner drawn twice (T-0962)
+            GUI.color = was;
         }
 
         // --- the tab row: sizes and places, measured when anything they depend on changes ---

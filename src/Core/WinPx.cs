@@ -310,6 +310,32 @@ namespace ForestOverlay.Core
         /// A texture at a rect already in screen pixels (whole numbers: one texel is one screen pixel, T-0593).
         public static void DrawTexturePx(Rect px, Texture t) { GUI.DrawTexture(px, t); }
 
+        /// A frame inside `r` (window units), its lines `line` units thick, in the current
+        /// GUI.color: every edge on a whole screen pixel and the sides between the top and bottom
+        /// lines, so no pixel of it is drawn twice and none is left out (T-0962). The one place a
+        /// frame's four lines are drawn. Repaint only is the caller's check.
+        public static void Frame(Rect r, float line, Texture t)
+        {
+            float x0 = BoxLines.Edge(r.x, K), y0 = BoxLines.Edge(r.y, K);
+            float x1 = BoxLines.Edge(r.xMax, K), y1 = BoxLines.Edge(r.yMax, K);
+            float p = BoxLines.LinePx(line, K);
+            if (x1 - x0 < p || y1 - y0 < p) return;
+            GUI.DrawTexture(new Rect(x0, y0, x1 - x0, p), t);
+            if (y1 - y0 >= p * 2f) GUI.DrawTexture(new Rect(x0, y1 - p, x1 - x0, p), t);
+            float top, sides;
+            if (!BoxLines.Sides(y0, y1 - y0, p, out top, out sides)) return;
+            GUI.DrawTexture(new Rect(x0, top, p, sides), t);
+            if (x1 - x0 >= p * 2f) GUI.DrawTexture(new Rect(x1 - p, top, p, sides), t);
+        }
+
+        /// The fill of a framed box: `r` with both corners on whole screen pixels, so it ends
+        /// exactly under the frame's lines (a size only multiplied can stop a pixel short of them).
+        public static void FillBox(Rect r, Texture t)
+        {
+            float x0 = BoxLines.Edge(r.x, K), y0 = BoxLines.Edge(r.y, K);
+            GUI.DrawTexture(new Rect(x0, y0, BoxLines.Edge(r.xMax, K) - x0, BoxLines.Edge(r.yMax, K) - y0), t);
+        }
+
         /// The screen pixel the window-unit coordinate lands on.
         public static float PxOf(float units) { return UiScale.WindowPx(units, K); }
         public static void DrawTexture(Rect r, Texture t, ScaleMode mode) { GUI.DrawTexture(Px(r), t, mode); }

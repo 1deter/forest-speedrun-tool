@@ -120,13 +120,11 @@ namespace ForestOverlay.Core
         /// corners as brighter dots (author, 2026-12-19, T-0962).
         public static void Frame(Rect r, Color c)
         {
-            float p = Px;
-            Fill(new Rect(r.x, r.y, r.width, p), c);
-            Fill(new Rect(r.x, r.yMax - p, r.width, p), c);
-            float top, sides;
-            if (!ForestOverlay.Data.BoxLines.Sides(r.y, r.height, p, out top, out sides)) return;
-            Fill(new Rect(r.x, top, p, sides), c);
-            Fill(new Rect(r.xMax - p, top, p, sides), c);
+            if (!Repaint) return;
+            Color was = GUI.color;
+            GUI.color = new Color(c.r, c.g, c.b, c.a * was.a);
+            WinPx.Frame(r, Px, Texture2D.whiteTexture);
+            GUI.color = was;
         }
 
         /// The hairline between the two columns of a split frame (author, 2026-12-19, T-0963: on
