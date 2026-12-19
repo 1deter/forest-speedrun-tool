@@ -369,5 +369,36 @@ namespace ForestOverlay.Tests
             Assert.Equal(5f, c.BandGap(9, false, 12f));
             Assert.Equal(0f, c.BandGap(7, true, 12f));   // another page's rule does not leak
         }
+
+        // T-0957: Edit HUD's and the Practice EDIT frame's pages keep the bands the pages drew by hand,
+        // in that order; the pages are none of the Settings pages or the Views' ones.
+        [Fact]
+        public void EditPagesKeepTheirBandsInOrderAndTheirOwnIds()
+        {
+            Assert.Equal(new[] { "LAYOUT", "COLUMNS", "UNDER THE CLOCK", "100% LINES", "COLOURS" },
+                new[] { SettingGroups.TimerLayout.Heading, SettingGroups.TimerColumns.Heading, SettingGroups.TimerUnder.Heading,
+                        SettingGroups.TimerHundred.Heading, SettingGroups.TimerColours.Heading });
+            Assert.True(SettingGroups.TimerLayout.Order < SettingGroups.TimerColumns.Order
+                        && SettingGroups.TimerColumns.Order < SettingGroups.TimerUnder.Order
+                        && SettingGroups.TimerUnder.Order < SettingGroups.TimerHundred.Order
+                        && SettingGroups.TimerHundred.Order < SettingGroups.TimerColours.Order);
+            Assert.Null(SettingGroups.ResultsTop.Heading);   // the Finish screen page opens on its rows, no band
+            Assert.Null(SettingGroups.InputsTop.Heading);
+            Assert.Equal("COLUMNS", SettingGroups.ResultsColumns.Heading);
+            Assert.Equal("LINES", SettingGroups.ResultsLines.Heading);
+            Assert.Equal("KEYS", SettingGroups.InputsKeys.Heading);
+            Assert.Equal("THE COLUMN", SettingGroups.TheColumn.Heading);
+            Assert.Null(SettingGroups.ValueRows.Heading);
+            Assert.Null(SettingGroups.SpotLeft.Heading);
+            Assert.Null(SettingGroups.SpotRight.Heading);
+            int[] ids = { SettingsPages.EditTimer, SettingsPages.EditResults, SettingsPages.EditInputs, SettingsPages.EditColumn,
+                          SettingsPages.EditValue, SettingsPages.PracticeEditLeft, SettingsPages.PracticeEditRight,
+                          SettingsPages.ViewsRunLines, SettingsPages.ViewsRunLinesB, SettingsPages.ViewsReplay };
+            for (int i = 0; i < ids.Length; i++)
+            {
+                Assert.True(ids[i] >= SettingsPages.Titles.Length);   // never a Settings tab
+                for (int j = i + 1; j < ids.Length; j++) Assert.NotEqual(ids[i], ids[j]);
+            }
+        }
     }
 }

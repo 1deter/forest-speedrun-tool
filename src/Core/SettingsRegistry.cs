@@ -34,6 +34,16 @@ namespace ForestOverlay.Core
     // text is set only when it changes, delegates are made once.
     // The layout itself (groups, order, which box rows show) is
     // Data/SettingCatalog, tested.
+    //
+    // Edit HUD's option pages and the Practice EDIT frame draw from it too
+    // (T-0957): a page is a registry page id drawn in the caller's column
+    // (DrawPageAt) and its scope - the picked HUD value, the edited spot - is
+    // read by each row's getter and setter. A page's band rule (PageBands:
+    // Edit HUD puts the same ground over every band, the first included), a
+    // - n + Stepper and a typed-in-place Fraction slider are kinds of their
+    // own; a row's rect for its hover tip (TipRect), a choice that also
+    // answers a click on its lit word (SetOnLit) and a tick written without
+    // a "Settings:" line (Silent: the page's own line, or none, as before).
     // ------------------------------------------------------------------
     public sealed class Setting
     {
