@@ -33,7 +33,14 @@
      The keys drawn (F6) are placeholders; every key is a Settings > KEYS
      row. Names, times, links and the reasons are made up. The Runs tab
      frame is the T-0639 mock's, scaled; the rest is drawn at 1920x1080.
-     Rev 1a, after forest-ux's critique: see the end of this comment. -->
+     Rev 1a, after forest-ux's critique (2026-12-19): the box says there
+     is no draft; NOT A LINK in words; a dim CTRL V stays beside a pasted
+     link; BACK waits while sending; reasons lose their "speedrun.com:";
+     an error a retry cannot fix (the key) sends to Settings; AWAITING
+     VERIFICATION, speedrun.com's own words, yellow while it waits; the
+     key row is live from the start and the tick waits for it (A and B);
+     a CHECKING state; the saved key reads SAVED. Its lean: A, since the
+     key can act for the runner and an account link needs far less. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -81,7 +88,7 @@
   .fbox .r.ed .v{color:#fff;text-transform:none;font-weight:600}
   .fbox .r .a{font-size:17px;font-weight:600;letter-spacing:.04em;color:#fff}
   .fbox .r.bad,.fbox .r.bad .v{color:var(--red)}
-  .fbox .r.done{color:var(--dim)}.fbox .r.done .v{color:var(--dim)}
+  .fbox .r.done{color:var(--dim)}.fbox .r.done .v{color:var(--dim)}.fbox .r.ed .v,.fbox .r.vid .v{text-transform:none}.dimcap{color:#777;border-color:#444;margin-right:14px}.wt{color:var(--yellow)}.fbox .why{color:var(--red);font-size:13px;letter-spacing:.06em;font-weight:600;margin-right:18px}
   .car{color:var(--yellow);font-weight:400}
   .cap{display:inline-block;border:1px solid #666;font-size:12px;padding:3px 7px;margin-right:12px;color:var(--dim);vertical-align:2px;font-weight:500;letter-spacing:.02em}
   .fbox .ans{display:flex;align-items:baseline;gap:16px;margin-top:18px;font-size:18px;font-weight:600;letter-spacing:.04em;color:var(--red)}
@@ -166,6 +173,7 @@
   <button data-s="sending">SENDING</button>
   <button data-s="sent">SENT</button>
   <button data-s="fail">NOT SENT</button>
+  <button data-s="failkey">NOT SENT: KEY</button>
   <button data-s="fin2">FINISHED: SENT</button>
 </div>
 <div class="bar"><b>LATER, RUNS TAB</b>
@@ -175,37 +183,40 @@
   <button data-s="rej">REJECTED</button>
 </div>
 <div class="bar"><b>SETTINGS, PICK A OR B</b>
-  <button data-s="a0">A: OFF</button>
-  <button data-s="a1">A: ON, NO KEY</button>
+  <button data-s="a0">A: NO KEY</button>
+  <button data-s="a1">A: CHECKING</button>
   <button data-s="a2">A: KEY SAVED</button>
   <button data-s="a3">A: KEY NOT ACCEPTED</button>
+  <button data-s="a4">A: SENDING ON</button>
   <button data-s="b0">B: NO KEY</button>
-  <button data-s="b1">B: KEY SAVED</button>
-  <button data-s="b2">B: SENDING ON</button>
+  <button data-s="b2">B: KEY SAVED</button>
+  <button data-s="b4">B: SENDING ON</button>
 </div>
 <div class="note" id="note"></div>
 <div class="wrap" id="wrap"><div class="stage" id="stage"></div></div>
 <script>
 var N={
  fin:"The finish panel as accepted, with one new key at the bottom right. It shows only when the run can be sent: valid, an official category speedrun.com has, sending switched on and a key saved. Nothing opens by itself. F6 is a placeholder; the key is a Settings > KEYS row.",
- box:"The key opens this box and the game pauses, as it does for the menu. It lists what goes. No mouse is needed: CTRL V pastes the link, ENTER sends, ESC leaves. SEND stays grey until there is a link. ESC keeps the run: it can still be sent later from the Runs tab.",
+ box:"The key opens this box and the game pauses, as it does for the menu. It lists what goes, and the grey words beside the title say there is no draft. No mouse is needed: CTRL V pastes the link, ENTER sends, ESC leaves. SEND stays grey until there is a link. ESC keeps the run: it can still be sent later from the Runs tab.",
  link:"A link is in: SEND turns yellow. A link too long for the row is cut at its start, so its end stays readable.",
- bad:"What was pasted is not a link: the row turns red and SEND stays grey. Paste again to replace it.",
- sending:"After ENTER, while speedrun.com answers: the action says so and nothing else moves.",
+ bad:"What was pasted is not a link: the row turns red and says so, SEND stays grey. CTRL V again replaces it.",
+ sending:"After ENTER, while speedrun.com answers: the action says so and BACK waits, so the answer is never lost.",
  sent:"speedrun.com took the run. The box says so where the action was, and ENTER opens the run's page there.",
- fail:"speedrun.com refused or could not be reached: NOT SENT in red with its reason in its own words. The link is kept, so ENTER tries again.",
+ fail:"speedrun.com refused: NOT SENT in red with its reason in its own words (two lines at most; with no connection it reads NOT SENT, no answer). The link is kept, CTRL V replaces it, ENTER tries again.",
  fin2:"Back on the finish panel, the key is gone and one grey word stands in its place.",
  runs:"A video is rarely online the moment a run ends. So the run picked on the Runs tab has the same action, and it stays there for every run not sent yet.",
  runsbox:"The same box over the menu. Here the mouse is free, so PASTE is also a click.",
- wait:"A sent run says how it stands on speedrun.com beside its date, read from speedrun.com. Verified, it becomes the plain row with its speedrun.com link that the board mock already has.",
+ wait:"A sent run says how it stands on speedrun.com beside its date, in yellow while it waits. Verified, it becomes the plain row with its speedrun.com link that the board mock already has.",
  rej:"Rejected: the word in red and the moderator's reason under the time. SEND AGAIN opens the box with the old link in it.",
- a0:"The yellow marks are the mock's: they show the rows that are new. A, as decided so far: the key is for sending only. A new band under SENDS TO THE WEBSITE, off by default, the key row grey until the tick is on. The RUNNER row now names what it is: an account link made on the website.",
- a1:"A, ticked: GET KEY opens speedrun.com's key page in the browser, PASTE takes the key from the clipboard. The key itself is never drawn.",
- a2:"A, key saved: the tool asked speedrun.com whose key it is and shows that name, so a wrong account is seen here and not on a sent run. The x removes the key.",
+ failkey:"An error a retry cannot fix says where to go instead: here the key was removed on speedrun.com, and ENTER opens Settings on the key row.",
+ a0:"The yellow marks are the mock's: they show the rows that are new. A, as decided so far: the key is for sending only, and the account link stays a step on the website (the RUNNER row now says so). A new band under SENDS TO THE WEBSITE. GET KEY opens speedrun.com's key page in the browser, PASTE takes the key from the clipboard. The tick is grey until a key is saved.",
+ a1:"A, just pasted: the tool asks speedrun.com whose key it is.",
+ a2:"A, key saved: the account's name beside it, so a wrong account is seen here and not on a sent run. The key itself is never drawn; the x removes it. Sending is still off until ticked.",
  a3:"A, a key speedrun.com does not know: the row turns red and says so; PASTE tries another.",
- b0:"B, one step less: the key also links the account, so the website step goes. The RUNNER band has only the name; the key row is always there.",
- b1:"B, key pasted: the account is linked (the name comes from speedrun.com, as in the accepted Settings mock) and sending is still off until ticked.",
- b2:"B, sending ticked: the finish panel and the Runs tab now offer the send."
+ a4:"A, ticked: the finish panel and the Runs tab now offer the send.",
+ b0:"B, one step less: the key also links the account, so the website step and its row go.",
+ b2:"B, key pasted: the account is linked, so the name comes from speedrun.com as in the accepted Settings mock. Sending is still off until ticked.",
+ b4:"B, ticked."
 };
 function q(i){return document.getElementById(i)}
 function row(c,l,r){return '<div class="r'+(c?' '+c:'')+'"><span>'+l+'</span><span>'+r+'</span></div>'}
@@ -221,15 +232,15 @@ function panel(sent){var h='<div class="title ol">FOREST OVERLAY<span class="v">
 var LINK='youtu.be/Qw4x9ForestAny';
 function box(s,menu){var done=s=='sent',v;
  if(s=='box')v='<span class="a"><span class="cap">CTRL V</span>PASTE</span>';
- else if(s=='bad')v='<span class="v">any% pb finally!!<span class="car">|</span></span>';
- else v='<span class="v">'+LINK+(done||s=='sending'?'':'<span class="car">|</span>')+'</span>';
+ else if(s=='bad')v='<span class="why">NOT A LINK</span><span class="v">any% pb finally!!<span class="car">|</span></span>';
+ else v=(done||s=='sending'?'':'<span class="cap dimcap">CTRL V</span>')+'<span class="v">'+LINK+(done||s=='sending'?'':'<span class="car">|</span>')+'</span>';
  var c=done?'done':'';
- var h='<div class="shade"></div><div class="fbox"><h4>'+(done?'Sent to speedrun.com<span class="tag2">WAITING FOR VERIFICATION</span>':'Send to speedrun.com')+'</h4>'
+ var h='<div class="shade"></div><div class="fbox"><h4>'+(done?'Sent to speedrun.com<span class="tag2 wt">AWAITING VERIFICATION</span>':'Send to speedrun.com<span class="tag2">NO DRAFT, GOES TO VERIFICATION</span>')+'</h4>'
  +row(c,'Category','<span class="v">Any%</span>')+row(c,'Difficulty','<span class="v">Hard</span>')+row(c,'Time','<span class="v">11:08.50</span>')+row(c,'Date','<span class="v">2026-12-19</span>')
- +row(done?'done':s=='bad'?'ed bad':'ed','Video',v);
- if(s=='fail')h+='<div class="ans">NOT SENT<span>speedrun.com: the video link is already on another run</span></div>';
- var act=s=='sent'?'<span><span class="cap">ENTER</span>OPEN ON SPEEDRUN.COM</span>':s=='sending'?'<span style="color:var(--dim)">SENDING</span>':s=='fail'?'<span class="y"><span class="cap">ENTER</span>TRY AGAIN</span>':(s=='link')?'<span class="y"><span class="cap">ENTER</span>SEND</span>':'<span class="off"><span class="cap">ENTER</span>SEND</span>';
- return h+'<div class="ft"><span><span class="cap">ESC</span>BACK</span>'+act+'</div></div>'}
+ +row(done?'done vid':s=='bad'?'ed bad':'ed','Video',v);
+ if(s=='fail'||s=='failkey')h+='<div class="ans">NOT SENT<span>'+(s=='failkey'?'Key not accepted':'the video link is already on another run')+'</span></div>';
+ var act=s=='sent'?'<span><span class="cap">ENTER</span>OPEN ON SPEEDRUN.COM</span>':s=='sending'?'<span style="color:var(--dim)">SENDING</span>':s=='fail'?'<span class="y"><span class="cap">ENTER</span>TRY AGAIN</span>':s=='failkey'?'<span><span class="cap">ENTER</span>SETTINGS</span>':(s=='link')?'<span class="y"><span class="cap">ENTER</span>SEND</span>':'<span class="off"><span class="cap">ENTER</span>SEND</span>';
+ return h+'<div class="ft"><span'+(s=='sending'?' class="off"':'')+'><span class="cap">ESC</span>BACK</span>'+act+'</div></div>'}
 /* ---- the Runs tab ---- */
 var BD=[["1","BIRCHWOOD","","10:31.20","+0:37.30"],["2","SAPLINGFAN","SRC","10:44.01","+0:24.49"],["3","KELVINER","SRC","10:58.40","+0:10.10"],["4","DETER","","11:08.50",""],["5","TIMMYRUN","","11:12.75","-0:04.25"],["6","LIZARD_TTV","SRC","11:31.90","-0:23.40"],["7","RAFT","","11:49.00","-0:40.50"],["8","YEW_ANY","SRC","12:02.33","-0:53.83"]];
 function runs(s){var h='<div id="rt"><div class="brand">FOREST OVERLAY<i>V0.24.482</i></div><div class="edit">EDIT HUD</div>'
@@ -237,31 +248,26 @@ function runs(s){var h='<div id="rt"><div class="brand">FOREST OVERLAY<i>V0.24.4
  +'<div class="crumb">&lsaquo; CATEGORIES</div><div class="cname"><span>ANY%</span><span style="display:flex;align-items:center"><span class="rules">RULES</span><span class="play">PLAY</span></span></div>'
  +'<div class="two"><div class="l"><div class="sect">BOARD<span class="sel">TOP TIMES</span><span>RECENT</span></div><div class="tb"><div class="h"><span>#</span><span>RUNNER</span><span>TIME</span><span>DELTA</span></div>';
  for(var i=0;i<BD.length;i++)h+='<div'+(i==3?' class="pk"':'')+'><span>'+BD[i][0]+'</span><span>'+BD[i][1]+(BD[i][2]?'<i>SRC</i>':'')+'</span><span>'+BD[i][3]+'</span><span class="'+(BD[i][4].charAt(0)=='+'?'d':'')+'">'+BD[i][4]+'</span></div>';
- var st=s=='wait'?'<u>WAITING FOR VERIFICATION</u>':s=='rej'?'<u class="bad">REJECTED</u>':'';
+ var st=s=='wait'?'<u class="wt">AWAITING VERIFICATION</u>':s=='rej'?'<u class="bad">REJECTED</u>':'';
  h+='</div></div><div class="rr"><div class="ptitle"><b>#4</b>DETER<i>2026-12-19</i>'+st+'</div><div class="ptime">11:08.50</div>'
- +'<div class="pwhy">'+(s=='rej'?'speedrun.com: the video starts after the plane crash':'')+'</div>'
+ +'<div class="pwhy">'+(s=='rej'?'the video starts after the plane crash':'')+'</div>'
  +'<div class="sp"><div class="h"><span>SPLIT</span><span>TIME</span><span>DELTA</span></div>';
  for(var j=0;j<SP.length;j++)h+='<div><span>'+SP[j][0].toUpperCase()+'</span><span>'+SP[j][1]+'</span><span class="'+(SP[j][2].charAt(0)=='+'?'d':'g')+'">'+SP[j][2]+'</span></div>';
- h+='</div><div class="pacts"><span>WATCH</span><span>OPEN ON THE WEBSITE &#8599;</span>'+(s=='wait'?'<span>OPEN ON SPEEDRUN.COM &#8599;</span>':s=='rej'?'<span>SEND AGAIN</span>':'<span>SEND TO SPEEDRUN.COM</span>')+'</div>'
+ h+='</div><div class="pacts"><span>WATCH</span><span>OPEN ON THE WEBSITE &#8599;</span>'+(s=='wait'?'<span>OPEN ON SPEEDRUN.COM &#8599;</span>':s=='rej'?'<span>OPEN ON SPEEDRUN.COM &#8599;</span><span>SEND AGAIN</span>':'<span>SEND TO SPEEDRUN.COM</span>')+'</div>'
  +'</div></div></div><div class="bk"><span>ESC</span>BACK</div></div>';return h}
 /* ---- Settings > GENERAL ---- */
 function ck(on){return '<span class="ck'+(on?' on':'')+'"></span>'}
 function general(s){var B=s.charAt(0)=='b',n=+s.charAt(1);
- var linked=B&&n>=1;
+ var linked=B&&(n==2||n==4);
  var runner='<h3>RUNNER</h3>'+(linked?row('','Name','<span class="src">SPEEDRUN.COM</span><span class="val">deter</span>')+row('','Runs on the website','<span class="lnk">OPEN</span>')
    :row('','Name','<span class="val">deter</span>')+(B?'':row('new','speedrun.com account','<span class="lnk">LINK ON THE WEBSITE</span>')));
  var site='<h3>SENDS TO THE WEBSITE</h3>'+row('','Runs',ck(1))+row('','Problem reports',ck(0))+row('','Personal bests to Discord',ck(0))+row('','Delete the runs from the website','<span class="lnk">DELETE</span>');
  var src='<h3>'+(B?'SPEEDRUN.COM':'SENDS TO SPEEDRUN.COM')+'</h3>',key;
- if(B){
-  key=n==0?row('new','Key','<span class="lnk">GET KEY</span><span class="lnk">PASTE</span>'):row('new','Key','<span class="val">deter</span><span class="x">&times;</span>');
-  src+=key+row('new'+(n==0?' off':''),'Send finished runs',ck(n==2));
- }else{
-  key=n==0?row('new off','Key','<span class="lnk">GET KEY</span><span class="lnk">PASTE</span>')
-     :n==1?row('new','Key','<span class="lnk">GET KEY</span><span class="lnk">PASTE</span>')
-     :n==2?row('new','Key','<span class="val">deter</span><span class="x">&times;</span>')
-     :row('new bad','Key','<span class="why">NOT A SPEEDRUN.COM KEY</span><span class="lnk">PASTE</span>');
-  src+=row('new','Finished runs',ck(n>=1))+key;
- }
+ var paste='<span class="lnk">GET KEY</span><span class="lnk">PASTE</span>';
+ key=n==0?row('new','Key',paste):n==1?row('new','Key','<span class="src" style="margin:0">CHECKING</span>')
+    :n==3?row('new bad','Key','<span class="why">NOT A SPEEDRUN.COM KEY</span><span class="lnk">PASTE</span>')
+    :row('new','Key','<span class="src" style="margin:0">SAVED</span>'+(B?'':'<span class="val" style="margin-left:16px">deter</span>')+'<span class="x">&times;</span>');
+ src+=key+row('new'+((n==2||n==4)?'':' off'),B?'Finished runs':'Runs',ck(n==4));
  var upd='<h3>UPDATES</h3>'+row('','Check for updates at startup',ck(1))+row('','Refresh lists automatically',ck(1))+row('','Test versions',ck(0));
  var perf='<h3>PERFORMANCE</h3>'+row('','Use 4 processor cores',ck(0))+'<div class="nt">Can raise the frame rate on processors with many cores.</div>';
  return '<div class="tt">FOREST OVERLAY<span>V0.24.482</span></div><div class="eh">EDIT HUD</div>'
@@ -273,7 +279,7 @@ function show(s){if(!N[s])s='fin';
  var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
  q('note').textContent=N[s];var st=q('stage'),g=false,h;
  if(s=='fin'||s=='fin2'){g=true;h=panel(s=='fin2')}
- else if(s=='box'||s=='link'||s=='bad'||s=='sending'||s=='sent'||s=='fail'){g=true;h=panel(false)+box(s)}
+ else if(s=='box'||s=='link'||s=='bad'||s=='sending'||s=='sent'||s=='fail'||s=='failkey'){g=true;h=panel(false)+box(s)}
  else if(s=='runs'||s=='wait'||s=='rej')h=runs(s);
  else if(s=='runsbox')h=runs('runs')+box('box',true);
  else h=general(s);
