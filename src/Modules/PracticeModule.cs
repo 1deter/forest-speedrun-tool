@@ -576,9 +576,11 @@ namespace ForestOverlay.Modules
             // runs over game time: F7 in the ESC menu sat half-loaded until
             // the menu closed (runner Tom). Closed first - before the busy
             // check, so a restore already waiting on the menu goes on too.
-            // F7 or RESTART with the overlay open goes to the game, as the zone editor does: the
-            // runner sees the load, not the menu (T-0986, author QA 2026-12-19 #13).
-            if (Host != null && Host.AnyPanelOpen())
+            // F7 or the Practice tab's RESTART with the overlay open goes to the game, as the zone
+            // editor does: the runner sees the load, not the menu (T-0986, author QA 2026-12-19 #13).
+            // Not while a savestate action is still running: that refusal is said under the button.
+            bool busy = !runStart && _savestates != null && _savestates.Busy && _savestates.HasStartState(s);
+            if ((from == RestartFrom.Key || from == RestartFrom.Strip) && !busy && Host != null && Host.AnyPanelOpen())
             {
                 Host.CloseAllToGame();
                 Ctx.Log.LogInfo("Restart '" + s.Id + "': the overlay closed to the game.");

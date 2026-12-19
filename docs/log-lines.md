@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-297 prefixes from 1366 log calls.
+297 prefixes from 1368 log calls.
 
 ## `ActionRecorder`
 
@@ -2013,6 +2013,7 @@ Written by PracticeRunModule.Camera.cs, PracticeRunModule.Listener.cs, PracticeR
 - info `Replay camera: arms replica ready (<src.Anim.LayerKeys.Count> layer keys, <src.Anim.HeldChanges.Count> held changes).`
 - info `Replay camera: off - <why>, at <..> s.`
 - info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
+- info `Replay camera: the overlay closed to the game.`
 - info `Replay camera: view <..>.`
 - info `Replay camera: split row seek to <..> s.`
 - info `Replay camera: <..> <..>.`
@@ -2035,6 +2036,7 @@ Written by PracticeModule.cs, SavestateModule.cs; info / warning.
 - info `Restart '<s.Id>': kept loaded - the next restarts skip the start state while no scene loads.`
 - info `Restart '<s.Id>': no start state - teleport only.`
 - info `Restart '<s.Id>': restoring its start state <..>`
+- info `Restart '<s.Id>': the overlay closed to the game.`
 - info `Restart '<s.Id>' (kept): <held>.`
 
 ## `Results panel`

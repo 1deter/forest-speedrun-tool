@@ -126,7 +126,6 @@ namespace ForestOverlay.Tests
             Assert.False(n.Back(3));         // nothing left: the menu's own back
         }
 
-        // PLAY's warning box (T-0740): Esc steps out of it first, back to the page.
         [Fact]
         public void Nav_OneEscReadTwice_StepsOutOfRulesOnly()
         {
@@ -152,6 +151,7 @@ namespace ForestOverlay.Tests
             Assert.True(n.OnList);
         }
 
+        // PLAY's warning box (T-0740): Esc steps out of it first, back to the page.
         [Fact]
         public void Nav_TheWarningBoxClosesFirst()
         {
