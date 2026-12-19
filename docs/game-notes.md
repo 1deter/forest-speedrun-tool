@@ -1581,7 +1581,10 @@ a new instance right after the capture. The odd `Rock` / `Small Rock` not
 at capture is the player's `GreebleLayer` (`Standard`: `SmallRock`,
 `Rock`, `lb_groundTarget`; spawned as `Pooling/Pool_PickUps/
 Rock_High(Clone)00N`): a 270 m trip and back moved one 4.6 m and dropped
-another - random per spawn, below.
+another - random per spawn, below. Since T-0532 a Full load's pickups step
+skips these `Pool_PickUps/Rock_*(Clone)` rocks: they re-roll between Rock and
+Small Rock, so a live surplus is no sign one was taken (felled-tree
+`Log(Clone)` are not skipped).
 
 ## The weapon across a cutscene (IL, v0.24.28)
 

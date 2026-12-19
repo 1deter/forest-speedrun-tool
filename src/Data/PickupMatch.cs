@@ -94,6 +94,23 @@ namespace ForestOverlay.Data
             return liveUsed;
         }
 
+        /// As Match, but live pickups flagged in `ignore` take no part: they
+        /// claim no captured entry (a layer rock must not use up the capture's
+        /// entry for a zone rock of the same item, T-0532) and come back
+        /// false. Captured entries need no filter: one left unclaimed only
+        /// accounts for more live pickups.
+        public static bool[] MatchIgnoring(IList<Entry> captured, IList<Entry> live, IList<bool> ignore, float near)
+        {
+            List<Entry> kept = new List<Entry>();
+            List<int> at = new List<int>();
+            for (int i = 0; i < live.Count; i++)
+                if (!ignore[i]) { kept.Add(live[i]); at.Add(i); }
+            bool[] m = Match(captured, kept, near, true);
+            bool[] r = new bool[live.Count];
+            for (int k = 0; k < at.Count; k++) r[at[k]] = m[k];
+            return r;
+        }
+
         /// Which live pickups to remove: those no captured one accounts for
         /// (`Match`) AND that `removable` marks. The match pool is every live
         /// pickup, the removal only some: a new sapling stick must not pair
