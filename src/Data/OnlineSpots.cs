@@ -29,6 +29,13 @@ namespace ForestOverlay.Data
             return added ? OnlineAction.Update : OnlineAction.Download;
         }
 
+        /// A downloaded copy follows the website by itself (T-0983): no button for its UPDATE. The runner's
+        /// own spot (`mine`) still asks in the confirm box, so its UPDATE stays a click.
+        public static bool UpdatesItself(OnlineAction action, bool mine)
+        {
+            return action == OnlineAction.Update && !mine;
+        }
+
         /// ENTER on the ONLINE page takes the picked spot's action (the bottom line's ENTER cap): only
         /// when it is the Return / Enter key, no confirm box is open and no field has the keys.
         public static bool EnterTakesAction(bool onlinePage, bool isEnterKey, bool confirmOpen, bool typing)

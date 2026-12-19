@@ -432,6 +432,11 @@ namespace ForestOverlay.Modules
         {
             CommunityModule.WebEntry e = OnlineEntry(_onId);
             if (e == null || _community.WebBusy || !Live) return;
+            if (OnlineSpots.UpdatesItself(OnlineActionFor(e), e.Mine))
+            {
+                e.Message.text = "'" + e.Spot.Name + "' updates by itself when the website's copy changes.";
+                return;
+            }
             if (OnlineActionFor(e) == OnlineAction.None)
             {
                 e.Message.text = "'" + e.Spot.Name + "' is already in the local list.";
@@ -499,17 +504,19 @@ namespace ForestOverlay.Modules
                 CommunityModule.WebEntry e = OnlineEntry(_onId);
                 if (e == null) return;
                 OnlineAction a = OnlineActionFor(e);
-                bool can = Live && !_community.WebBusy && a != OnlineAction.None;
+                // a downloaded copy updates by itself (T-0983): its UPDATE is not a button
+                bool own = a != OnlineAction.None && !OnlineSpots.UpdatesItself(a, e.Mine);
+                bool can = Live && !_community.WebBusy && own;
                 GUIContent word = a == OnlineAction.Update || a == OnlineAction.None ? WordUpdate : WordDownload;
                 if (_onPickRun > 0 && _runs != null)
                 {
                     // a top time picked (T-0878): ENTER WATCH, the spot's own action stays as a click
                     bool watching = _runs.WatchingOnline(_onPickRun);
                     // drawn first, so it keeps its place at the right end as on the local page (T-0924)
-                    if (a != OnlineAction.None && FooterAction(ref right, cy, null, null, word, can)) OnlineDownload();
+                    if (own && FooterAction(ref right, cy, null, null, word, can)) OnlineDownload();
                     if (FooterAction(ref right, cy, EnterCap, null, watching ? WordStop : WordWatch, CanWatchOnline(watching), true)) WatchOnline();
                 }
-                else if (a != OnlineAction.None && FooterAction(ref right, cy, EnterCap, null, word, can)) OnlineEnter();
+                else if (own && FooterAction(ref right, cy, EnterCap, null, word, can)) OnlineEnter();
                 Segment copy = OnlineCopy(e.Spot.Id);
                 if (copy != null && FooterAction(ref right, cy, null, "practice.goToSpot", WordRestart, live && copy.HasSpawn)) Restart(copy, null, RestartFrom.Strip);
                 return;
@@ -599,8 +606,10 @@ namespace ForestOverlay.Modules
             Rect r = new Rect(right - ww - gap - cw, cy - 13f, ww + gap + cw, 26f);
             bool hot = can && MenuRows.Hot(r);
             Color tint = !can ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.Yellow;
-            if (cap != null) MenuRows.KeyCap(r.x, cy, cap, tint, CapSize);
-            else if (cw > 0f && keyId != null && _keysPage != null) { if (_capDim) _keysPage.DrawKeyCap(r.x + cw, cy, keyId, TitleCap); else _keysPage.DrawKeyCap(r.x + cw, cy, keyId); }
+            // the key's cap is plain, not the action's yellow (the mock's dim frame; T-0983)
+            Color capTint = !can ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.Dim;
+            if (cap != null) MenuRows.KeyCap(r.x, cy, cap, capTint, CapSize);
+            else if (cw > 0f && keyId != null && _keysPage != null) { if (_capDim) _keysPage.DrawKeyCap(r.x + cw, cy, keyId, TitleCap); else _keysPage.DrawKeyCap(r.x + cw, cy, keyId, MenuRows.Dim); }
             MenuRows.Text(new Rect(r.x + cw + gap, r.y, ww, r.height), word, Size, TextAnchor.MiddleLeft, tint, false);
             right = r.x - 28f;
             if (onPress)

@@ -138,6 +138,7 @@ namespace ForestOverlay.Modules
             _webRetryAt = 0f;
             WebStatus = list.Count == 0 ? "No runner spots on the website yet." : list.Count + " spot(s) on the website.";
             Ctx.Log.LogInfo("Website spots: " + list.Count + " listed.");
+            Ctx.Runner.StartCoroutine(WebAutoUpdate());
         }
 
         public void WebAdd(WebEntry entry)
@@ -183,20 +184,60 @@ namespace ForestOverlay.Modules
             }
             if (owner) { OwnArrived(entry, bundle); yield break; }
 
-            bool update = entry.Added;
+            WebStore(entry, bundle, entry.Added, false);
+        }
+
+        /// The fetched spot into website.txt (replacing its copy), the row relabelled and the answer said.
+        /// `auto`: the website's copy changed and the downloaded one followed by itself (T-0983).
+        private bool WebStore(WebEntry entry, SegmentBundle bundle, bool update, bool auto)
+        {
             List<Segment> all = WebRead();
             for (int i = all.Count - 1; i >= 0; i--)
                 if (string.Equals(all[i].Id, entry.Spot.Id, StringComparison.OrdinalIgnoreCase)) all.RemoveAt(i);
             all.Add(bundle.Segment);
             string err = WebWrite(all);
-            if (err != null) { Say(entry, "Not saved: " + err); yield break; }
+            if (err != null) { Say(entry, "Not saved: " + err); return false; }
             entry.Added = true;
             WebRelabel();
             string state = WebStartState(bundle);
-            Say(entry, (update ? "Updated '" : "Added '") + entry.Spot.Name + "' under Website" +
-                       (state == "start state" ? " with its start state." : state.Length > 0 ? " (" + state + ")." : "."));
-            Ctx.Log.LogInfo("Website spots: " + (update ? "updated" : "added") + " '" + entry.Spot.Id + "'" +
+            Say(entry, (auto ? "Updated from the website: '" : update ? "Updated '" : "Added '") + entry.Spot.Name + (auto ? "'." : "' under Website") +
+                       (auto ? "" : state == "start state" ? " with its start state." : state.Length > 0 ? " (" + state + ")." : "."));
+            Ctx.Log.LogInfo("Website spots: " + (auto ? "auto-updated" : update ? "updated" : "added") + " '" + entry.Spot.Id + "'" +
                             (state.Length > 0 ? ", " + state : "") + ".");
+            return true;
+        }
+
+        /// After the list is read: each downloaded spot is fetched and, when the website's copy differs from
+        /// the one here, replaced by itself - no button (T-0983). One at a time, behind any click's own fetch.
+        private IEnumerator WebAutoUpdate()
+        {
+            List<WebEntry> todo = new List<WebEntry>();
+            for (int i = 0; i < WebSpots.Count; i++)
+                if (WebSpots[i].Added && !WebSpots[i].Mine) todo.Add(WebSpots[i]);
+            string site = WebBase;
+            if (string.IsNullOrEmpty(site)) yield break;
+            for (int n = 0; n < todo.Count; n++)
+            {
+                WebEntry entry = todo[n];
+                while (WebBusy) yield return null;
+                if (!entry.Added || entry.Mine || !WebSpots.Contains(entry)) continue;
+                WebBusy = true;
+                long code = 0;
+                string body = null, error = null;
+                yield return Ctx.Runner.StartCoroutine(WebRequest.Send("GET", SiteSpots.FileUrl(site, entry.Spot.Id), null, null, null, 30f,
+                    delegate(long c, string b, string e) { code = c; body = b; error = e; }));
+                WebBusy = false;
+                string perr = null;
+                SegmentBundle bundle = code == 200 && body != null ? SegmentBundle.Parse(body, out perr, null) : null;
+                // a failed check is quiet: the copy stays, the next list read tries again
+                if (bundle == null || !string.Equals(bundle.Segment.Id, entry.Spot.Id, StringComparison.OrdinalIgnoreCase)) continue;
+                Segment local = null;
+                List<Segment> all = WebRead();
+                for (int i = 0; i < all.Count; i++)
+                    if (string.Equals(all[i].Id, entry.Spot.Id, StringComparison.OrdinalIgnoreCase)) { local = all[i]; break; }
+                if (local != null && SiteSpots.SameAsCopy(bundle.Segment, local)) continue;
+                WebStore(entry, bundle, true, true);
+            }
         }
 
         // --- the runner's own spot (T-0265 / T-0218) --------------------------------

@@ -130,7 +130,17 @@ namespace ForestOverlay.Data
             return SegmentText(site) == SegmentText(own);
         }
 
-        private static string SegmentText(Segment s)
+        /// A downloaded copy (website.txt, category Website) says the same as the website's spot now
+        /// (T-0983): the same compare as SameAsOwn with the category left out. False = the copy is stale.
+        public static bool SameAsCopy(Segment site, Segment copy)
+        {
+            if (site == null || copy == null) return false;
+            return SegmentText(site, true) == SegmentText(copy, true);
+        }
+
+        private static string SegmentText(Segment s) { return SegmentText(s, false); }
+
+        private static string SegmentText(Segment s, bool noCategory)
         {
             StringBuilder sb = new StringBuilder();
             SegmentFormat.WriteSegment(sb, s, "\n");
@@ -141,7 +151,7 @@ namespace ForestOverlay.Data
                 string l = lines[i];
                 if (l.StartsWith("startstate =")) continue;
                 if (l.StartsWith("name     = ")) l = "name     = " + Clip(s.Name, MaxName);
-                else if (l.StartsWith("category = ")) l = "category = " + Clip(s.Category, MaxCategory);
+                else if (l.StartsWith("category = ")) l = noCategory ? "category = " : "category = " + Clip(s.Category, MaxCategory);
                 o.Append(l).Append('\n');
             }
             return o.ToString();

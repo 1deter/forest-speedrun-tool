@@ -107,6 +107,27 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void SameAsCopy_IgnoresTheCategory_AndSeesAMovedZone()
+        {
+            Segment site = Timed(), copy = Timed();
+            site.Category = "Caves";
+            copy.Category = SiteSpots.Category;
+            Assert.True(SiteSpots.SameAsCopy(site, copy));
+            TriggerParser.Parse("zone 0 0 45 3", out site.End);
+            Assert.False(SiteSpots.SameAsCopy(site, copy));
+            Assert.False(SiteSpots.SameAsCopy(null, copy));
+        }
+
+        [Fact]
+        public void ADownloadedCopyUpdatesItself_AnOwnSpotAsks()
+        {
+            Assert.True(OnlineSpots.UpdatesItself(OnlineAction.Update, false));
+            Assert.False(OnlineSpots.UpdatesItself(OnlineAction.Update, true));
+            Assert.False(OnlineSpots.UpdatesItself(OnlineAction.Download, false));
+            Assert.False(OnlineSpots.UpdatesItself(OnlineAction.None, false));
+        }
+
+        [Fact]
         public void UnknownBest_ReadsAsNaN()
         {
             List<SiteSpot> l = SiteSpots.Parse(SiteSpots.Header + "\nspot|s-1|0|-||n\n");
