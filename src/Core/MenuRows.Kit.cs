@@ -720,8 +720,8 @@ namespace ForestOverlay.Core
             bool hot = Hot(r);
             Color t = hot ? Hover : White;
             KeyCap(x, cy, EscCap, t, capSize, capH, capPad);
-            // the word on the cap's centre line: lifted as the cap's text is (Data/CapText, T-0969)
-            float lift = ForestOverlay.Data.CapText.LiftPx(ForestOverlay.Data.UiScale.WindowFontPx(size, WinPx.K)) * Px;
+            // the word on the cap's text line: lifted by the cap's own amount (Data/CapText, T-0969)
+            float lift = ForestOverlay.Data.CapText.LiftPx(ForestOverlay.Data.UiScale.WindowFontPx(capSize, WinPx.K)) * Px;
             Text(new Rect(x + kw + 10f, r.y - lift, ww, r.height), word, size, TextAnchor.MiddleLeft, t, false);
             return Click(r);
         }
