@@ -56,6 +56,8 @@ needs another's state set first is registered after it.
   another module's rows by hand, and a new group is one line in
   `SettingGroups` (`Data/SettingCatalog.cs`); a band's note or tick is
   `BandNote` / `BandTick`, a column beside the rows a page's `Aside`.
+  `lint.py registry` refuses a kit row (`MenuRows.TickRow` / `Choice` /
+  `SliderRow`) drawn by hand in a moved page's file (T-0958).
   Moved: GENERAL, DEATHS, GAME, PAINT, Views' RUN LINES and REPLAY, Edit
   HUD's element pages, THE COLUMN and a value's page, the Practice EDIT
   frame (T-0957; a per-item scope is a page whose rows read the picked

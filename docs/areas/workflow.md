@@ -35,7 +35,8 @@ Every failure says WHAT / WHY / FIX; follow the FIX line.
   `responseCode`, `MoveTo` callers, config writes per keystroke, the bot's
   globalization, lifecycle wrappers, the run file's sources - `runfile`:
   no Practice module and no practice-file type in it, every
-  `practice/Sources.props` entry matches a file, T-0474) - each gotcha's
+  `practice/Sources.props` entry matches a file, T-0474; `registry`: no
+  hand-drawn kit row on a settings-registry page, T-0958) - each gotcha's
   index line names its check (heuristics:
   the hits that existed on 2026-10-07 / -08 sit in `scripts/lint-baseline.txt`,
   only new ones fail; `--update-baseline` accepts a false positive or drops
