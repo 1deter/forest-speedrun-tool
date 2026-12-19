@@ -352,5 +352,22 @@ namespace ForestOverlay.Tests
                                       SettingGroups.PaintKeys, SettingGroups.Brush, SettingGroups.Marks })
                 Assert.Equal(SettingGroup.Left, g.Column);
         }
+
+        // T-0957: Edit HUD's pages put the same ground over every band, the first too; a page that
+        // says nothing keeps the Settings rule (none over the first, the default after).
+        [Fact]
+        public void APagesBandRuleIsItsOwnAndTheDefaultIsTheSettingsOne()
+        {
+            var c = new SettingCatalog();
+            Assert.Equal(0f, c.BandGap(7, true, 12f));
+            Assert.Equal(12f, c.BandGap(7, false, 12f));
+            c.SetBands(8, 12f, 12f);
+            Assert.Equal(12f, c.BandGap(8, true, 99f));
+            Assert.Equal(12f, c.BandGap(8, false, 99f));
+            c.SetBands(9, 3f, 5f);
+            Assert.Equal(3f, c.BandGap(9, true, 12f));
+            Assert.Equal(5f, c.BandGap(9, false, 12f));
+            Assert.Equal(0f, c.BandGap(7, true, 12f));   // another page's rule does not leak
+        }
     }
 }

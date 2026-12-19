@@ -74,6 +74,13 @@ namespace ForestOverlay.Core
         // a hover tip over the row
         internal GUIContent FixedTip;
         internal Func<GUIContent> TipNow;
+        internal float TipInset = -1f, TipLess;   // the tip's rect: inset (-1: the row's Pad) and height cut
+        internal bool ClickLit;                    // a click on a choice's lit word counts
+        // a stepper (- n +) and a fraction slider typed in place (Edit HUD)
+        internal Func<GUIContent> ValueNow;
+        internal Func<bool> CanDown, CanUp;
+        internal Action<int> OnStep;
+        internal float ShownMin, ShownMax;
         // a page's aside (SettingsRegistry.Aside)
         internal PageAside Aside;
 
@@ -119,6 +126,13 @@ namespace ForestOverlay.Core
 
         /// The same, its words from the module while it gives some (a status), else none.
         public Setting TipWhen(Func<GUIContent> tip) { TipNow = tip; return this; }
+
+        /// The tip's rect when it is not the row's inside: `inset` each side, `less` shorter
+        /// (Edit HUD's rows hint over the whole width, 4 short).
+        public Setting TipRect(float inset, float less) { TipInset = inset; TipLess = less; return this; }
+
+        /// A click on a choice's lit word calls the setter too (the saved value may be another).
+        public Setting SetOnLit() { ClickLit = true; return this; }
 
         /// Asked in a first-open box until answered, by the module's own question: `needs` says it
         /// is still open, `answer` takes the tick the runner left and closes it.
@@ -215,6 +229,30 @@ namespace ForestOverlay.Core
             s.Min = min; s.Reach = reach; s.Max = max; s.Step = step; s.Decimals = decimals; s.Unit = unit;
             return s;
         }
+
+        /// Edit HUD's - n + stepper: `value` gives the number's words, `step` gets -1 or 1.
+        public Setting Stepper(OverlayModule owner, SettingGroup group, int order, string id, string label,
+                               Func<GUIContent> value, Func<bool> canDown, Func<bool> canUp, Action<int> step)
+        {
+            Setting s = Add(owner, group, order, id, SettingKind.Stepper, label);
+            s.ValueNow = value; s.CanDown = canDown; s.CanUp = canUp; s.OnStep = step;
+            return s;
+        }
+
+        /// Edit HUD's slider of a 0..1 fraction with its number typed in place (`shown` gives the
+        /// words, reading `shownMin`..`shownMax` across); `set` gets the fraction after a move,
+        /// and keeps its own write timing.
+        public Setting Fraction(OverlayModule owner, SettingGroup group, int order, string id, string label,
+                                Func<float> get, Func<GUIContent> shown, float shownMin, float shownMax, Action<float> set)
+        {
+            Setting s = Add(owner, group, order, id, SettingKind.Fraction, label);
+            s.GetFloat = get; s.ValueNow = shown; s.ShownMin = shownMin; s.ShownMax = shownMax; s.SetFloat = set;
+            return s;
+        }
+
+        /// A page's band rule: `firstGap` of ground over its first band, `gap` over the rest
+        /// (the default is 0 and MenuRows.BandGap; Edit HUD's pages use EditRows.BandGap for both).
+        public void PageBands(int page, float firstGap, float gap) { _catalog.SetBands(page, firstGap, gap); }
 
         /// A label with an action word at the right (OPEN, DELETE); `can` false greys it.
         public Setting ActionWord(OverlayModule owner, SettingGroup group, int order, string id, string label, string action, Func<bool> can, Action click)
@@ -452,7 +490,7 @@ namespace ForestOverlay.Core
                         open = s.Def.Group;
                         if (open.Heading != null)   // a page of one group may have no heading (DEATHS)
                         {
-                            y = DrawBand(open, x, y, w, first ? 0f : MenuRows.BandGap);
+                            y = DrawBand(open, x, y, w, _catalog.BandGap(open.Page, first, MenuRows.BandGap));
                             first = false;
                         }
                     }
@@ -560,7 +598,7 @@ namespace ForestOverlay.Core
                 {
                     int picked = s.GetInt();
                     int a = MenuRows.Choice(x, ref y, w, k, s.Label, s.Words, picked, off);
-                    if (a >= 0 && a != picked) s.SetInt(a);
+                    if (a >= 0 && (a != picked || s.ClickLit)) s.SetInt(a);
                     break;
                 }
                 case SettingKind.Slider:
@@ -578,12 +616,29 @@ namespace ForestOverlay.Core
                     }
                     break;
                 }
+                case SettingKind.Stepper:
+                {
+                    int step = EditRows.Stepper(x, ref y, w, s.Label, s.ValueNow(), s.CanDown(), s.CanUp());
+                    if (step != 0) s.OnStep(step);
+                    break;
+                }
+                case SettingKind.Fraction:
+                {
+                    float now = s.GetFloat();
+                    float to = EditRows.Slider(x, ref y, w, s.Label, now, s.ValueNow(), s.ShownMin, s.ShownMax);
+                    if (Mathf.Abs(to - now) > 0.004f) s.SetFloat(to);
+                    break;
+                }
                 case SettingKind.Action:
                     if (MenuRows.ActionRow(x, ref y, w, k, s.Label, s.ActionWord, !off && (s.Can == null || s.Can()))) s.Click();
                     break;
             }
             GUIContent tip = s.TipNow != null ? s.TipNow() : s.FixedTip;
-            if (tip != null && tip.text.Length > 0) UiKit.Hint(new Rect(x + k.Pad, top, w - k.Pad * 2f, k.H), tip);
+            if (tip != null && tip.text.Length > 0)
+            {
+                float inset = s.TipInset >= 0f ? s.TipInset : k.Pad;
+                UiKit.Hint(new Rect(x + inset, top, w - inset * 2f, k.H - s.TipLess), tip);
+            }
             if (s.FixedNote != null) y = Note(x, y, w, s.FixedNote);
             if (s.NoteNow != null)
             {

@@ -17,8 +17,9 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
 
     /// How a row is drawn: a tick, underlined words, a slider with its number, a label with an
-    /// action word, or a part its module draws itself at that place in the group.
-    public enum SettingKind { Tick, Choice, Slider, Action, Part }
+    /// action word, or a part its module draws itself at that place in the group. Edit HUD's
+    /// pages add a - n + stepper and a 0..1 fraction slider typed in place (T-0957).
+    public enum SettingKind { Tick, Choice, Slider, Action, Part, Stepper, Fraction }
 
     /// A page's group: its heading band (none for a null heading) and its place on the page.
     public sealed class SettingGroup
@@ -265,6 +266,23 @@ namespace ForestOverlay.Data
                 if (left && right) return true;
             }
             return false;
+        }
+
+        // --- a page's band rule (T-0957) ----------------------------------------------------
+
+        private readonly Dictionary<int, float[]> _bands = new Dictionary<int, float[]>();
+
+        /// The ground above a page's first band and above every later one. A page that says
+        /// nothing keeps the Settings rule (0 for the first, `gap` after); Edit HUD's pages put
+        /// the same ground over every band, the first included.
+        public void SetBands(int page, float firstGap, float gap) { _bands[page] = new[] { firstGap, gap }; }
+
+        /// The ground over a band on `page`: `first` for the page's first band, else the rest.
+        public float BandGap(int page, bool first, float defaultGap)
+        {
+            float[] b;
+            if (_bands.TryGetValue(page, out b)) return first ? b[0] : b[1];
+            return first ? 0f : defaultGap;
         }
 
         /// The shown rows as bits (row k of the box = bit k): the box is sized again when it changes.
