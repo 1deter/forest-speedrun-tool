@@ -341,3 +341,9 @@ h1 a:hover{color:var(--yellow)}
 .rw .vw .words{white-space:nowrap;flex-wrap:nowrap}
 @media (max-width:700px){ .fstop .x{font-size:12px} }
 @media (min-width:1041px){ .mapbox{height:calc(100vh - 306px)} }
+/* rev 15, forest-ux */
+h1 a.hl{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:#555} h1 a.hl:hover{text-decoration-color:var(--yellow)}
+.verdict .ln.why{font-size:15px;font-weight:500;color:var(--dim);padding:6px 0 0}
+.rules+.spotgrid{margin-top:20px} .datacol .empty{margin-top:18px}
+.lnk{position:relative} .lnk::before{content:"";position:absolute;inset:-12px -6px}
+@media (max-width:1199px){ .spotgrid{display:block} .datacol{margin-top:26px} .mapbox{aspect-ratio:auto;max-height:none;min-height:0;height:min(560px,62vw)} }
