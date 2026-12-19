@@ -60,7 +60,7 @@ h1{margin:0;font-size:40px;font-weight:500;line-height:1.1;text-transform:upperc
 .n a::after{content:"";position:absolute;inset:0}
 .under a{position:relative;z-index:1;color:var(--dim);text-decoration:underline;text-underline-offset:3px} .under a:hover{color:var(--yellow)}
 .brow .rk{color:var(--grey);min-width:2ch;text-align:right} .board>*>span.rk{padding-right:20px}
-.brow .nm{min-width:0;color:var(--white)}
+.brow .nm{min-width:0;color:var(--white);padding:9px 0;line-height:1.3}
 .nm .l1{display:flex;align-items:baseline;min-width:0}
 .nm .n{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .nm .tag{flex:none}
@@ -68,7 +68,7 @@ h1{margin:0;font-size:40px;font-weight:500;line-height:1.1;text-transform:upperc
 .brow .dt{font-size:13px;color:var(--grey)}
 .bhead .rk{text-align:right}
 .tag{margin-left:10px;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--grey);text-transform:uppercase}
-.under{display:block;font-size:12px;color:var(--grey);margin:-2px 0 6px}
+.under{display:block;font-size:12px;line-height:1.3;color:var(--grey);margin-top:2px}
 .board{border-bottom:1px solid var(--rule)}
 .empty{padding:28px 0;color:var(--grey);border-bottom:1px solid var(--rule)}
 
