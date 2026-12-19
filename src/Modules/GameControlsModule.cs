@@ -263,6 +263,15 @@ namespace ForestOverlay.Modules
             Event e = Event.current;
             if (e == null) return;
             if (_picking && e.type == EventType.KeyDown) { FilterKey(e); return; }
+            // the wheel over the action list scrolls the list, not the page: the page's bar runs
+            // before the page is drawn and would take every notch (checker, T-1006)
+            if (_picking && e.type == EventType.ScrollWheel && GUI.enabled && _pickScrolls
+                && _pickScreen.Contains(GUIUtility.GUIToScreenPoint(e.mousePosition)))
+            {
+                _pickFirst = RowScroll.Wheel(_pickFirst, e.delta.y, _shown.Count, ListRows);
+                e.Use();
+                return;
+            }
             bool capturing = _armed != null || Time.frameCount == _eatFrame;
             if (capturing && (e.type == EventType.ScrollWheel || e.type == EventType.KeyDown)) e.Use();
             if (_eatClick && (e.type == EventType.MouseDown || e.type == EventType.MouseUp || e.type == EventType.MouseDrag))
@@ -584,6 +593,8 @@ namespace ForestOverlay.Modules
         }
 
         private int _pickFirst;
+        private Rect _pickScreen;   // the list in screen points, for CaptureEvents' wheel
+        private bool _pickScrolls;
         private const int PickBarId = 0x5e9a;
 
         // The game's actions that match the typed letters, ListRows at a time: the wheel scrolls them
@@ -591,6 +602,7 @@ namespace ForestOverlay.Modules
         // bare "+N" he could not reach).
         private float DrawPicker(float x, float y, float w)
         {
+            _pickScrolls = false;   // until the list below is drawn
             if (_picks.Count == 0) return y;   // the waiting line above says why
             if (_filterShown == null) return y + RowH;   // the list is built on the next Tick
             if (_shown.Count == 0)
@@ -602,6 +614,10 @@ namespace ForestOverlay.Modules
             bool scrolls = _shown.Count > ListRows;
             float bw = scrolls ? FlatBar.Width + 8f : 0f;
             Rect list = new Rect(x, y, w, count * RowH);
+            _pickScrolls = scrolls;
+            float px = WinPx.K;
+            Vector2 s0 = GUIUtility.GUIToScreenPoint(new Vector2(x * px, y * px));
+            _pickScreen = new Rect(s0.x, s0.y, w * px, count * RowH * px);
             // the bar every menu list has (FlatBar.Draw: the wheel one row a notch, drag, a click on the track)
             _pickFirst = scrolls
                 ? FlatBar.Draw(PickBarId, new Rect(x + w - FlatBar.Width, y, FlatBar.Width, count * RowH), list, _shown.Count, ListRows, _pickFirst)

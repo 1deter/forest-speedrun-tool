@@ -65,12 +65,12 @@ namespace ForestOverlay.Core
             Rect thumb = new Rect(track.x, track.y + off, track.width, len);
             bool hot = _dragId == id || (!Dropdown.AnyOpen && thumb.Contains(m));
 
-            if (e.type == EventType.ScrollWheel && list.Contains(m) && !Dropdown.AnyOpen)
+            if (e.type == EventType.ScrollWheel && GUI.enabled && list.Contains(m) && !Dropdown.AnyOpen)
             {
                 first = RowScroll.Wheel(first, e.delta.y, total, visible);
                 e.Use();
             }
-            else if (e.type == EventType.MouseDown && e.button == 0 && track.Contains(m))
+            else if (e.type == EventType.MouseDown && e.button == 0 && GUI.enabled && track.Contains(m))
             {
                 _dragId = id;
                 _grab = thumb.Contains(m) ? m.y - thumb.y : len * 0.5f;
