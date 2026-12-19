@@ -341,6 +341,12 @@ namespace ForestOverlay
                 if (_host == null) { EnsureStyles(); DrawNotice(); return; }
 
                 StallWatch.At(StallWatch.Hook.OnGui, -1);
+                // While the start's cover is up this OnGUI goes above every
+                // other script's (lower depth draws on top): in game a black
+                // full-screen fade drew over the cover for ~3 s around the
+                // scene switch, then faded out over it (PR 84 rounds 3 and 5).
+                // Back to 0 otherwise, so other mods' windows keep their order.
+                GUI.depth = _coverWasUp ? CoverGuiDepth : 0;
                 // A new-game run start runs under a cover (T-0595,
                 // Game/NewGameStart): first, so the F2 window and notices stay
                 // on top - with the overlay hidden too. The cover is our own
@@ -587,6 +593,7 @@ namespace ForestOverlay
 
         private bool _lookTried;            // LoadingLook.Resolve ran for this start
         private bool _coverWasUp;           // the cover drew on the last repaint
+        private const int CoverGuiDepth = -10000;   // GUI.depth while the cover is up (T-0949)
         private float _sweep, _sweepAt;     // the logo bar shown (0..1) and when it last moved (T-0949)
         private GUIStyle _coverLabel;
 
