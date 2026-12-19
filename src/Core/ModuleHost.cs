@@ -540,6 +540,8 @@ namespace ForestOverlay.Core
                 StallWatch.At(StallWatch.Hook.Update, -1);
             }
             _perf.Frame(tickTotal, _ctx.Player.Found);
+            try { _ctx.Perf.Frame(_ctx); }
+            catch (Exception ex) { Lifecycle.Fail("PerfFeed.Frame", ex); }
             _hud.Widgets.FlushProfile();
 
             // During a run a window lives over the pause menu: closing the

@@ -255,22 +255,14 @@ namespace ForestOverlay.Core
             try
             {
                 System.Text.StringBuilder sb = new System.Text.StringBuilder(" | game options: ");
-                Type t = ForestOverlay.Game.GameBridge.FindGameType("TheForestQualitySettings");
-                System.Reflection.PropertyInfo p = t != null ? t.GetProperty("UserSettings",
-                    System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic) : null;
-                object s = p != null ? p.GetValue(null, null) : null;
-                if (s == null) sb.Append("unreadable");
+                List<KeyValuePair<string, string>> options = new List<KeyValuePair<string, string>>();
+                if (!ForestOverlay.Game.PerfReads.GameOptions(options)) sb.Append("unreadable");
                 else
-                {
-                    System.Reflection.FieldInfo[] fs = t.GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public |
-                                                                   System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly);
-                    for (int i = 0; i < fs.Length; i++)
+                    for (int i = 0; i < options.Count; i++)
                     {
                         if (i > 0) sb.Append(", ");
-                        object v = fs[i].GetValue(s);
-                        sb.Append(fs[i].Name.TrimStart('_')).Append(' ').Append(v is float ? ((float)v).ToString("0.##") : Convert.ToString(v));
+                        sb.Append(options[i].Key).Append(' ').Append(options[i].Value);
                     }
-                }
                 Camera main = Camera.main;
                 if (main != null) sb.Append(" | main camera ").Append(main.renderingPath).Append(main.allowHDR ? ", HDR" : "");
                 return sb.ToString();

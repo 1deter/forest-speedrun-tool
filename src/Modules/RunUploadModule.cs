@@ -111,6 +111,21 @@ namespace ForestOverlay.Modules
             _postPbs = ctx.Config.Bind("Site", "PostPbsToDiscord", false,
                 "When an uploaded run is a new personal best, the website may post it to its Discord channel. Off = never.");
 
+            // T-0953: the performance summary rides with the send answer above (one switch, on
+            // by default, told once); it is never sent when runs and attempts are not.
+            _perfOn = ctx.Config.Bind("Site", "SendPerformance", true,
+                "With sent runs and attempts, add a performance summary: frame times by area, slow frames with where and why, " +
+                "load lengths, garbage collections, the PC model and graphics settings. No effect while sending is off.");
+            _perfTold = ctx.Config.Bind("Site", "ToldPerformance", false,
+                "The runner has been told sent runs carry a performance summary: by the first-start box's Performance data row, or, for a runner who answered the send question before it existed, by a one-time notice at the title screen.");
+            _perfRatio = ctx.Config.Bind("Site", "PerfHitchRatio", PerfSummary.DefaultHitchRatio,
+                "The performance summary lists a frame as a hitch when it is longer than this many times the median frame of the last " +
+                "two seconds (and at least PerfHitchMinMs above it), with its place and cause. The histograms carry every frame time anyway.");
+            _perfMin = ctx.Config.Bind("Site", "PerfHitchMinMs", PerfSummary.DefaultHitchMinMs,
+                "A hitch is also at least this many ms longer than the median frame (so a 1 ms frame beside a 0.4 ms one is not one).");
+            ctx.Perf.HitchRatio = _perfRatio.Value > 1f ? _perfRatio.Value : PerfSummary.DefaultHitchRatio;
+            ctx.Perf.HitchMinMs = _perfMin.Value >= 0f ? _perfMin.Value : PerfSummary.DefaultHitchMinMs;
+
             InitHold(ctx.Config);
 
             string root = Path.Combine(ctx.ConfigDirectory, "uploads");
@@ -210,6 +225,80 @@ namespace ForestOverlay.Modules
         }
 
         public bool SendOn { get { return _enabled != null && _enabled.Value; } }
+
+        // --- the performance summary's consent (T-0953) -------------------------
+        private ConfigEntry<bool> _perfOn, _perfTold;
+        private ConfigEntry<float> _perfRatio, _perfMin;
+
+        /// Settings > General's "Performance data" switch (its own, but only ever in effect with a send answer yes).
+        public bool PerfSwitch
+        {
+            get { return _perfOn != null && _perfOn.Value; }
+            set
+            {
+                if (_perfOn == null || _perfOn.Value == value) return;
+                _perfOn.Value = value;
+                Ctx.Log.LogInfo("Upload: performance data with sent runs " + (value ? "on" : "off") + ".");
+            }
+        }
+
+        /// A summary is worth keeping now: the switch is on and runs or attempts are sent.
+        public bool PerfCollect { get { return PerfSwitch && (SendOn || (_attemptsOn != null && _attemptsOn.Value)); } }
+
+        /// A saved run's summary may go out with it.
+        public bool PerfWithRuns { get { return PerfSwitch && SendOn; } }
+
+        /// An attempt log may carry its [perf] section.
+        public bool PerfWithAttempts { get { return PerfSwitch && AttemptsOn; } }
+
+        /// A summary is about to be collected (a run or an attempt starts). True when it is collected.
+        /// The runner is NOT told here (the clock is about to run): TickPerfNotice does it between runs.
+        public bool PerfStarting(bool forAttempts)
+        {
+            return forAttempts ? PerfWithAttempts : PerfCollect;
+        }
+
+        private const float PerfNoticeHold = 10f;
+        private float _perfNoticeAt;
+        private bool _perfWaiting;   // a summary is queued and the runner is not told yet
+        private int _perfQueuedUntold;   // summaries queued since, while the runner was not told
+
+        /// A summary was queued: the notice is due as soon as no clock runs.
+        private void PerfQueued() { _perfWaiting = true; if (_perfTold != null && !_perfTold.Value) _perfQueuedUntold++; }
+
+        /// True while a send must wait for the notice (it has a summary, the runner is not told):
+        /// shows it now when no clock is running, otherwise the send tries again at the next pump.
+        /// The hold is bounded: a log is never held past the end of the NEXT attempt or run (back to
+        /// back attempts leave no quiet moment). Then `strip` is true: it goes without its summary,
+        /// nothing is sent that the runner was not told about, and the notice still shows later.
+        private bool HoldForPerfNotice(bool hasSummary, out bool strip)
+        {
+            strip = false;
+            if (_perfTold == null || !hasSummary) return false;
+            // Shown moments ago: the send waits while it is on screen, so the switch can still be used.
+            if (_perfTold.Value) return _perfNoticeAt > 0f && Time.unscaledTime < _perfNoticeAt + PerfNoticeHold;
+            _perfWaiting = true;
+            TickPerfNotice();
+            if (_perfTold.Value) return true;   // shown just now: its grace starts
+            if (_perfQueuedUntold >= 2) { strip = true; return false; }
+            return true;
+        }
+
+        /// Once a frame: the one-time notice (config Site.ToldPerformance), only for a runner who
+        /// answered the send question before the first-start box carried the performance row (a
+        /// new answer sets the flag, Answer); the registry cannot re-ask one row of a box that was
+        /// answered, so these runners are told at the first moment collection is on, the runner is not told and no run clock is running (PerfSummary.NoticeDue).
+        private void TickPerfNotice()
+        {
+            if (_perfTold == null || _perfTold.Value) return;
+            if (!PerfSummary.NoticeDue(PerfCollect, false, Ctx.Perf.AnyActive, PlayerRef.AtTitleScreen, _perfWaiting)) return;
+            _perfTold.Value = true;
+            _perfNoticeAt = Time.unscaledTime;
+            Ctx.Log.LogInfo("Upload: sent runs now carry a performance summary (told once; Settings > General turns it off).");
+            if (Ctx.Notice != null)
+                Ctx.Notice.ShowAt(NoticeKind.Happened, PerfSummary.NoticeWhat, PerfSummary.NoticeWhy, SettingsModule.TabId, "Settings",
+                                  SettingRows.PageOf(SettingRows.Perf), SettingRows.Perf, 10f);
+        }
 
         /// The website may post this runner's new PBs to Discord (T-0479; Settings > Network).
         public bool PostPbs
@@ -391,12 +480,20 @@ namespace ForestOverlay.Modules
                 b.Hold = HoldBackOn;   // stamped when the run finishes: a run queued offline keeps it (T-0292)
                 b.Exported = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
                 b.PluginVersion = OverlayPlugin.PluginVersion;
-                b.Attempts.AddRange(runTexts);
+                bool perf = PerfWithRuns, anyPerf = false;
+                for (int i = 0; i < runTexts.Count; i++)
+                {
+                    // Nothing perf goes out unless the runner's switch and send answer both say so.
+                    string t = perf ? runTexts[i] : PerfSummary.Strip(runTexts[i]);
+                    if (perf && PerfSummary.Has(t)) anyPerf = true;
+                    b.Attempts.Add(t);
+                }
                 Directory.CreateDirectory(_pendingDir);
                 string name = DateTime.UtcNow.ToString("yyyyMMdd_HHmmss") + "_" + (_seq++).ToString("000") + "_" +
                               Safe(segment.Id) + SegmentBundle.Extension;
                 File.WriteAllText(Path.Combine(_pendingDir, name), b.Write(), new UTF8Encoding(false));
                 _nextTry = 0f;
+                if (anyPerf) PerfQueued();
             }
             catch (Exception ex)
             {
@@ -411,6 +508,7 @@ namespace ForestOverlay.Modules
         public override void Tick()
         {
             TickMergeNotice();
+            TickPerfNotice();
             TickAttempts();
             TickHold();
             TickMove();
@@ -445,6 +543,12 @@ namespace ForestOverlay.Modules
             string text;
             try { text = File.ReadAllText(path); }
             catch (Exception ex) { Ctx.Log.LogWarning("Upload: cannot read " + Path.GetFileName(path) + ": " + ex.Message); _busy = false; yield break; }
+            // Queued with its summary, then the runner turned the switch off: it does not go.
+            if (!PerfWithRuns) text = PerfSummary.Strip(text);
+            // Not told yet: the notice first (the runner can switch off before it goes), the send at the next pump.
+            bool stripPerf;
+            if (HoldForPerfNotice(PerfSummary.Has(text), out stripPerf)) { _busy = false; yield break; }
+            if (stripPerf) text = PerfSummary.Strip(text);
 
             string baseUrl = SiteProtocol.TrimUrl(_url.Value);
 
@@ -777,14 +881,21 @@ namespace ForestOverlay.Modules
 
         private void DeclareSettings(SettingsRegistry settings)
         {
-            settings.Tick(this, SettingGroups.Sends, 10, SettingRows.Runs, "Runs", SendNow, SetUploads)
+            settings.Tick(this, SettingGroups.Sends, SettingRows.RunsOrder, SettingRows.Runs, "Runs", SendNow, SetUploads)
                     .NoteWhen(SendNote)   // what is queued or held, only when there is something to say
-                    .Ask(AskBoxes.FirstStart, 10, "Runs", "OTHERS SEE NAME, TIMES, ROUTE", "my runs", StillAsks, Answer);
+                    .Ask(AskBoxes.FirstStart, SettingRows.RunsAskOrder, "Runs", "OTHERS SEE NAME, TIMES, ROUTE", "my runs", StillAsks, Answer);
             // hold back: on at once, off on a second click that says how many runs it shows
             settings.Tick(this, SettingGroups.Sends, 20, "site.holdBack", "Hold back runs", HoldNow, HoldSet)
                     .Shown(HoldRowShown).Waiting(HoldWaits, HoldWords)
                     .Note("Still sent, kept off the lists and Discord.")   // T-0736's note, kept short
                     .NoteWhen(HoldNote);
+            // T-0953: the performance summary rides with the send question (the first-start box
+            // shows it beside Runs, on as it is; Settings keeps the switch while sending is on).
+            // Its id is SettingRows.Perf, so a notice can light it.
+            settings.Tick(this, SettingGroups.Sends, SettingRows.PerfOrder, SettingRows.Perf, "Performance data", PerfSwitchNow, PerfSwitchSet)
+                    .Shown(SendNow)
+                    .Note("Frame times, stutters and PC model, with each run.")
+                    .AskBeside(AskBoxes.FirstStart, SettingRows.PerfAskOrder, SettingRows.Runs, "Performance data", "performance data");
             settings.Tick(this, SettingGroups.Sends, 40, "site.postPbs", "Personal bests to Discord", PbsNow, PbsSet);   // logs itself
             // the mock's plain DELETE, greyed with no account (a reason in its place: T-0871, after 1.0);
             // the typed-phrase box is the Settings tab's (DeleteAsked)
@@ -818,6 +929,8 @@ namespace ForestOverlay.Modules
         private bool HoldWaits() { return HoldConfirming; }
         private GUIContent HoldWords() { return _confirmText; }
         private string HoldNote() { return _holdText.text; }
+        private bool PerfSwitchNow() { return PerfSwitch; }
+        private void PerfSwitchSet(bool on) { PerfSwitch = on; }   // logs itself
         private bool PbsNow() { return PostPbs; }
         private void PbsSet(bool on) { PostPbs = on; }
 
@@ -830,6 +943,9 @@ namespace ForestOverlay.Modules
         public void Answer(bool yes)
         {
             _asked.Value = true;
+            // the box carried the performance row beside this question: that told the runner
+            // (the title-screen notice is only for a runner who answered before the row existed)
+            if (_perfTold != null) _perfTold.Value = true;
             _enabled.Value = yes;
             _attemptsOn.Value = yes;
             _tokenBad = false;

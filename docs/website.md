@@ -88,9 +88,42 @@ go to decisions.md; feature detail goes here.
   -> `{runs, attempts}`; `/api/admin/...` with `X-Admin-Token` (own rate
   limit, 120 / min): `check` (`{name, owner}`), `submissions[/{id}[/{status}]]`,
   `flagged`, `runs/{id}/hide|show|unflag`, `DELETE runs/{id}`, `runners`,
-  `runners/{id}/ban|unban|reset-token`, `DELETE spots/{id}`, `log`, and
+  `runners/{id}/ban|unban|reset-token`, `DELETE spots/{id}`, `log`,
+  `perf[?plugin=]` (the Performance tab's numbers, read-only), and
   the owner's `admins` (GET / POST a name -> `{token}` / `DELETE {id}`).
   Every non-GET admin call is logged (`admin_log`) by the auth filter.
+- **Runner performance sampling** (T-0953; `Perf.cs`, `Store.Perf`): a run's
+  `.run` text (`perf|...` lines, parsed by `AttemptFormat` into `Attempt.Perf`)
+  and a run mode attempt's log (`[perf]` after `[report]`, `Replay.Perf`, not in
+  the hash chain) may carry a summary (`src/Data/PerfSummary.cs`, linked in and
+  on `site.yml`'s `paths:`). Kept on arrival in `perf_summaries` (one per run /
+  attempt: kind `run` | `attempt`, ref, runner, plugin version, PC and settings,
+  GC / heap, lost rows, the hitch rule) with child rows `perf_areas` (+ the
+  histogram text), `perf_splits`, `perf_hitches`, `perf_bursts` (the plugin's
+  aggregates of the hitches past its 500-row cap, `perf.burst` lines), `perf_loads`. No section =
+  nothing kept (old plugins); a bad one is logged and skipped, never a failed
+  upload. Deleting a run / attempt / runner's data / spot, or renaming a runner
+  id, takes or moves its rows. **/admin -> Performance** (`GET
+  /api/admin/perf[?plugin=<version>]`): **stutter bursts** by cause and by
+  place (author 2026-12-19: one big hitch beats a stream of small ones). A
+  burst = one summary's hitches in a row where the gap from the end of one
+  (run ms + length) to the start of the next is under `Perf.BurstGapMs`
+  (1000 ms); a lone hitch is a burst of 1 (`Perf.Bursts`). Each has start,
+  span, count, total hitch ms, worst frame, area / 50 m cell (where it starts)
+  and its causes (it counts under each). Rows: bursts, runners, median hitches
+  per burst, median / worst span, total hitch ms, worst frame, sorted by how
+  long a burst lasts (worst span in the row, then total hitch ms; `Perf.BySpan`)
+  so a long stream of small hitches ranks high. A `perf_bursts` aggregate (hitches
+  past the plugin's row cap, grouped by the same gap rule) counts as a burst of
+  its own, not merged with a row-built one beside it. Past the plugin's 256-aggregate cap a hitch more than 1 s from the last aggregate's end is only tallied (`perf.overflow|count|total ms|worst ms`, columns `overflow_*` on the summary): shown as one line on the page (JSON `overflow`), never ranked or given a span (JSON `burstsByCause`,
+  `burstsByPlace`, `burstGapMs`; the old per-hitch tables stay in the JSON as
+  `hitchesByCause` / `hitchesByPlace`, not shown). **Loads** (new game,
+  restart, save load: the game's load flag down) and **Cave and endgame
+  crossings** (area change until frames settle near the pre-crossing median:
+  streaming, not a load screen) are two tables; `load` = unknown. Then fps / p50 / p99 by
+  area and by CPU (histograms merged, so a p99 is of all frames). A runner's own
+  page does not show their summary yet (kept off the public attempt page: it
+  names their CPU / GPU).
 - **Bot settings** (T-0028, `BotSettings.cs`; design docs/knowledge-bot.md
   *Bot settings page*): the owner's **Bot** tab on /admin (`GET / PUT
   /api/admin/bot`, owner only, validated, one JSON in `bot_settings`, a

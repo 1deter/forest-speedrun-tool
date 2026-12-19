@@ -68,6 +68,11 @@ namespace ForestOverlay.Data
     {
         /// GENERAL > SENDS TO THE WEBSITE: Runs.
         public const string Runs = "row.general.runs";
+        /// GENERAL > SENDS TO THE WEBSITE: Performance data (T-0953).
+        public const string Perf = "row.general.perf";
+        /// Where the Runs and Performance data rows sit (RunUploadModule declares them from these; a test reads them):
+        /// the Sends group's order, and the first-start box's order, the performance row asked beside Runs.
+        public const int RunsOrder = 10, PerfOrder = 30, RunsAskOrder = 10, PerfAskOrder = 20;
         /// GENERAL: the held problem reports' SEND / DELETE row.
         public const string HeldProblems = "row.general.heldproblems";
         /// PAINT > MARKS: the picked spot's paint and CLEAR.
@@ -78,7 +83,7 @@ namespace ForestOverlay.Data
         /// The Settings page a row is on (SettingsPages), -1 for a row it does not know.
         public static int PageOf(string row)
         {
-            if (row == Runs || row == HeldProblems) return SettingsPages.General;
+            if (row == Runs || row == HeldProblems || row == Perf) return SettingsPages.General;
             if (row == PaintMarks) return SettingsPages.Paint;
             if (row == Logs) return SettingsPages.Game;
             return -1;

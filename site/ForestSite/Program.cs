@@ -573,6 +573,7 @@ api.MapDelete("/runner/data", (HttpRequest req) =>
     if (runner == null) return Problem(401, "unknown token");
     int runCount = store.DeleteRunnerRuns(runner);
     int attemptCount = attempts.DeleteRunner(runner);
+    store.Perf.DeleteRunner(runner);
     store.LogAdmin("runner " + runner, "DELETE /api/runner/data (" + runCount + " runs, " + attemptCount + " attempts)", 200);
     return Results.Json(new { runs = runCount, attempts = attemptCount });
 }).RequireRateLimiting("upload");
@@ -797,6 +798,8 @@ api.MapPost("/bot/report", async (HttpContext c) =>
 
 static string Str(JsonObject o, string key) => o[key] is JsonValue v && v.TryGetValue(out string s) ? s : "";
 
+store.Perf.Log = app.Logger;
+
 // --- the author ----------------------------------------------------------------
 
 // Who is asking: "owner" (the env token) or a named admin. Every change
@@ -854,6 +857,8 @@ admin.MapGet("/flagged", () =>
     return Results.Json(list);
 });
 admin.MapGet("/runners", () => Results.Json(store.Runners()));
+// Runner performance sampling (T-0953): hitches by cause / place, loads, fps and p99 by area / CPU, across runners. Read-only.
+admin.MapGet("/perf", (string plugin) => Results.Json(store.Perf.Aggregate(plugin)));
 admin.MapDelete("/spots/{id}", (string id) =>
 {
     var (n, error) = store.DeleteSpot(id);

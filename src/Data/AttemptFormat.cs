@@ -56,6 +56,10 @@ namespace ForestOverlay.Data
     //   keys|<end>|<end>|...                the game's action ends (T-0344, Data/InputTracks):
     //   kc|<t>|<i>=<0|1>|...                the ends that went down (1) / up (0) at t
     //   qs|<t>|<id1>|<id2>|<id3>|<id4>      the backpack's 1-4 hotkey items when they changed
+    //   perf|1|<ms> ...                    the run's performance summary (T-0953; Data/PerfSummary
+    //                                       holds the lines: perf, perf.sys, perf.set, perf.area,
+    //                                       perf.split, perf.hist, perf.hitch, perf.lost, perf.load,
+    //                                       perf.gc). Last in the file; none = none taken.
     //
     // Older readers skip lines they do not know, so e / b / l lines never
     // break an older plugin or the site.
@@ -258,6 +262,7 @@ namespace ForestOverlay.Data
 
             if (attempt.Keys != null) attempt.Keys.Write(sb, NL);
             if (attempt.QuickSlots != null) attempt.QuickSlots.Write(sb, NL);
+            if (attempt.Perf != null) sb.Append(attempt.Perf.Write().Replace("\n", NL.ToString()));
 
             return sb.ToString();
         }
@@ -271,11 +276,18 @@ namespace ForestOverlay.Data
         public static Attempt Parse(string[] lines)
         {
             Attempt a = new Attempt();
+            List<string> perf = null;
 
             for (int i = 0; i < lines.Length; i++)
             {
                 string line = lines[i].Trim();
                 if (line.Length == 0 || line[0] == '#') continue;
+                if (PerfSummary.IsPerfLine(line))
+                {
+                    if (perf == null) perf = new List<string>();
+                    perf.Add(line);
+                    continue;
+                }
 
                 string[] p = line.Split('|');
 
@@ -487,6 +499,7 @@ namespace ForestOverlay.Data
             }
 
             if (a.Samples.Count == 0) return null;
+            if (perf != null) a.Perf = PerfSummary.Parse(perf);
             a.Completed = true;
             return a;
         }
