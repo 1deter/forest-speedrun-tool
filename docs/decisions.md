@@ -2314,3 +2314,15 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 - **Mouse look is held under the new-game start's cover** (author's
   report, 2026-12-19, project thread, T-0947: mouse movement bled through
   it and turned the camera at control).
+- **The author's QA of v0.24.482: three answers** (author, 2026-12-19, cards in
+  the thread *Fix the user's QA findings*; cases in
+  `docs/tests/2026-12-19-author-v0.24.482.md`):
+  WATCH for a comparison run or any replay lives **only in the Practice tab**
+  (the spot's TIMES / ONLINE rows); Views > REPLAY keeps only how a replay
+  looks (T-0981). The run category window puts **ENTER PLAY bottom right**,
+  mirroring ESC BACK bottom left, RULES beside the title in its font
+  (T-1015). **speedrun.com submission from the game, opt-in, before 1.0**
+  (T-1010; replaces the "later idea" under *Runner sign-in on the site*):
+  the runner's speedrun.com key saved in the game, off by default, a
+  finished run sent with its category, variables, time and date, the video
+  link typed in the game (speedrun.com's API has no drafts).
