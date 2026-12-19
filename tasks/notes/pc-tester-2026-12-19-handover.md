@@ -23,3 +23,17 @@ Install at last restore: the v0.24.481 Release pair (ForestOverlay.dll sha 83e34
 3. Hitch probes T-0950 (cave-entry sweep; ties to T-0615's finding), T-0951 (cave-exit GC callers), T-0952 (endgame preload, Dev only) - task file on claude/project-thread-j0825y at 7bc290ec; researcher, measure on foot through a cave mouth; push IL callers + numbers.
 4. PRs to open: T-0721 (after the category question), T-0615 (after checker).
 5. End: restore install, free the game lock (`python scripts/loop.py lock release game --by pc-tester-juwces`), push notes.
+
+## Update ~18:50 UTC (context cap reached; continue in a fresh session)
+
+Done since: PR 84 rounds 3/5/6 fail (notes on claude/t0949-check-r3, claude/t0949-gap); cause found - the cutscene's PlayMaker CameraFadeOut (OnGUI full-screen texture) draws over the cover because Plugin.Update turns useGUILayout off unless a window/notice shows; fix proved live: add `|| _coverWasUp || (_runStart != null && (_runStart.CoverNow || _runStart.GameLoadingShown))` to that line (claude/t0949-gap, tasks/notes/T-0949-gap.md). PR 87 (a22a681f) / PR 88 (65da0cde) pixel-identical where unchanged; window sizes could not be set (claude/t0954-check). T-0615 -> PR 86, I-0278 closed keep-merge (author approved the command). T-0532 -> PR 85.
+
+Game lock still held by `pc-tester-juwces`; install = v0.24.481 Release pair + cfg as found; game closed.
+
+Queue for the next session (in order):
+1. PR 87 new head (b897c6ae, T-0962 corners, T-0963 divider): zoomed corner shots, divider on GENERAL and KEYS; window sizes only if settable.
+2. PR 89 (claude/project-thread-ivssy7, 41444cdb, stacked on PR 87): the PR body's "Needs the game" 1-5. Its item 1 needs two run-mode attempts reaching the site: note the attempt ids and delete them after (rule 13).
+3. T-0534 / T-0816 perf (T-0795, T-0796 built need in-game proof; T-0816 sort switches).
+4. Hitch probes T-0950..T-0952 (task file on claude/project-thread-j0825y at 7bc290ec).
+5. T-0721: needs a published `start = newgame` category on the site (author) before the relaunch path can be proved; no PR yet (branch claude/t0721-e2e-runmode, checker accept).
+6. End: `python scripts/loop.py lock release game --by pc-tester-juwces` (or take it over under the new name first).
