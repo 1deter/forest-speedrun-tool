@@ -158,6 +158,10 @@ namespace ForestOverlay
                 ctx.Network = new NetworkSwitches(Config, Logger);
                 ctx.KeyHints = new KeyHints(Config);
                 ctx.Features = new OverlayFeatures(Config);
+                // each declares its own Settings rows (T-0954)
+                ctx.Features.Declare(ctx.Settings, Logger);
+                ctx.KeyHints.Declare(ctx.Settings, ctx.Features);
+                ctx.Network.Declare(ctx.Settings);
                 ctx.ConfigDirectory = configDir;
                 ctx.Logs = _logs;
                 ctx.Runner = this;

@@ -47,6 +47,7 @@ namespace ForestOverlay.Modules
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
+            DeclareSettings(ctx.Settings);
 
             // Two worker threads the game leaves running every load
             // (game-notes "The load leak"). Memory only - no gameplay
@@ -88,6 +89,18 @@ namespace ForestOverlay.Modules
                 _coresOffNote = "Nothing to limit: only " + ProcessCores.Usable + " cores.";
             ApplyCores();
         }
+
+        // T-0797: the runner's opt-in core limit (author 2026-12-17), the one performance
+        // switch runners see (decisions.md *No Performance page*); declared once (T-0954).
+        private void DeclareSettings(SettingsRegistry settings)
+        {
+            settings.Tick(this, Data.SettingGroups.Performance, 10, "perf.cores", "Use " + Data.CoreMask.Cores + " processor cores", CoresNow, CoresSet)   // logs itself
+                    .NoteWhen(CoresNoteNow);   // off: what it is for; on: what it did
+        }
+
+        private bool CoresNow() { return CoresOn; }
+        private void CoresSet(bool on) { if (CoresOn != on) ToggleCores(); }
+        private string CoresNoteNow() { return CoresNote; }
 
         /// The core limit's switch (Settings > GENERAL) and its note under it.
         public bool CoresOn { get { return _limitCores != null && _limitCores.Value; } }

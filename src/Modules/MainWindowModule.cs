@@ -178,7 +178,6 @@ namespace ForestOverlay.Modules
             // Three looks, each with its own rect (WindowRects): editing the
             // HUD, the one-time question (a small centred dialog), the normal
             // window. Editing wins over the question.
-            LookForQuestions();
             bool asking = Asking;
             WindowMode want = WindowRects.Pick(editing, asking);
             WinRect cur = new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height), next;
@@ -440,7 +439,6 @@ namespace ForestOverlay.Modules
 
             // The one-time question (T-0457): nothing goes to the website
             // until it is answered; the tabs come once it is.
-            LookForQuestions();
             if (_asking && Asking)
             {
                 DrawSendQuestion();
@@ -512,35 +510,19 @@ namespace ForestOverlay.Modules
         // one box, a tick per question still unanswered, all that send something off;
         // the update check as it is (on, it only fetches). ENTER or CONTINUE answers.
         private static readonly GUIContent BoxTitle = new GUIContent("Online");
-        private static readonly GUIContent BoxRuns = new GUIContent("Runs");
-        private static readonly GUIContent BoxRunsNote = new GUIContent("OTHERS SEE NAME, TIMES, ROUTE");
-        private static readonly GUIContent BoxProblems = new GUIContent("Problem reports");
-        private static readonly GUIContent BoxProblemsNote = new GUIContent("LOGS, SETTINGS, NAME. NO SAVE FILES");
-        private static readonly GUIContent BoxUpdates = new GUIContent("Check for updates at startup");
+        // Its rows are the settings declared for it (Core/SettingsRegistry, T-0954): each module
+        // names its own question, label and note; nothing here lists them.
+        private const string Box = AskBoxes.FirstStart;
         private static readonly GUIContent BoxMore = new GUIContent("MORE IN SETTINGS, GENERAL");
         private static readonly GUIContent BoxEnter = new GUIContent("ENTER");
         private static readonly GUIContent BoxContinue = new GUIContent("CONTINUE");
         private const float BoxRow = AskBoxLayout.RowH;   // the mock's 44 px row (T-0904)
         private static readonly Color AskBg = new Color(0.043f, 0.043f, 0.043f, 1f);   // the mock's #0b0b0b
-        private bool _boxReady, _boxRuns, _boxProblems, _boxUpdates;
-        private RunUploadModule _upload;
-        private ProblemReportModule _problems;
-        private bool _uploadLooked;
         private int _askBlocks;
 
-        private void LookForQuestions()
-        {
-            if (_uploadLooked) return;
-            _upload = Host.Find<RunUploadModule>();
-            _problems = Host.Find<ProblemReportModule>();
-            _uploadLooked = true;
-        }
-
-        private bool AskRuns { get { return _upload != null && _upload.NeedsAnswer; } }
-        private bool AskProblems { get { return _problems != null && _problems.NeedsAnswer; } }
-        private bool Asking { get { return AskRuns || AskProblems; } }
-        /// Which questions the dialog shows (1 = runs, 2 = problems, 3 = both), so it is sized again when one is answered.
-        private int QuestionBlocks { get { return (AskRuns ? 1 : 0) + (AskProblems ? 2 : 0); } }
+        private bool Asking { get { return Ctx != null && Ctx.Settings.AskCount(Box) > 0; } }
+        /// Which rows the dialog shows, as bits, so it is sized again when one is answered.
+        private int QuestionBlocks { get { return Ctx.Settings.AskMask(Box); } }
 
         private bool _asking;
         private float _askF, _askSw, _askSh;
@@ -549,23 +531,12 @@ namespace ForestOverlay.Modules
         // The title, a row per tick, the footer.
         private float QuestionHeight(float width)
         {
-            int rows = (AskRuns ? 2 : 0) + (AskProblems ? 1 : 0);
-            return AskBoxLayout.Height(rows);   // the mock's box (T-0904)
-        }
-
-        // The ticks' first values: before any draw or answer (an Enter can come before the first draw).
-        private void BoxReady()
-        {
-            if (_boxReady) return;
-            _boxReady = true;
-            _boxRuns = false;
-            _boxProblems = false;
-            _boxUpdates = Ctx.Network.AtStartup.Value;
+            return AskBoxLayout.Height(Ctx.Settings.AskCount(Box));   // the mock's box (T-0904)
         }
 
         private void DrawSendQuestion()
         {
-            BoxReady();
+            SettingsRegistry asks = Ctx.Settings;
             // the mock's box: its own frame (no title bar), the h4 line, the rows, the foot (AskBoxLayout, T-0904)
             float x = AskBoxLayout.PadX, w = _windowRect.width - x * 2f, right = x + w;
             Rect all = new Rect(0f, 0f, _windowRect.width, _windowRect.height);
@@ -575,9 +546,14 @@ namespace ForestOverlay.Modules
             MenuRows.Text(new Rect(x, y, w, AskBoxLayout.TitleH), BoxTitle, 18, TextAnchor.MiddleLeft, MenuRows.White, false);
             y += AskBoxLayout.TitleH + AskBoxLayout.TitleGap;
             bool first = true;
-            if (AskRuns) { if (BoxTick(ref y, x, right, BoxRuns, BoxRunsNote, _boxRuns, first)) _boxRuns = !_boxRuns; first = false; }
-            if (AskProblems) { if (BoxTick(ref y, x, right, BoxProblems, BoxProblemsNote, _boxProblems, first)) _boxProblems = !_boxProblems; first = false; }
-            if (AskRuns && BoxTick(ref y, x, right, BoxUpdates, null, _boxUpdates, first)) _boxUpdates = !_boxUpdates;
+            int rows = asks.AskRows(Box);
+            asks.AskCount(Box);   // which rows show now
+            for (int k = 0; k < rows; k++)
+            {
+                if (!asks.AskShown(Box, k)) continue;
+                if (BoxTick(ref y, x, right, asks.AskLabel(Box, k), asks.AskNote(Box, k), asks.AskValue(Box, k), first)) asks.AskToggle(Box, k);
+                first = false;
+            }
             y += AskBoxLayout.FootGap;
             float fh = AskBoxLayout.FootH;
             MenuRows.Text(new Rect(x, y, w, fh), BoxMore, 10, TextAnchor.MiddleLeft, MenuRows.Grey, false);
@@ -616,19 +592,10 @@ namespace ForestOverlay.Modules
             AnswerBox("Enter");
         }
 
+        // Each shown row's tick is written by its own setting (the registry); one line says what was answered.
         private void AnswerBox(string by)
         {
-            BoxReady();
-            bool askRuns = AskRuns, askProblems = AskProblems;
-            Ctx.Log.LogInfo("Settings: first-start box answered (" + by + ")" + (askRuns ? ", my runs " + (_boxRuns ? "on" : "off") + ", updates at startup " + (_boxUpdates ? "on" : "off") : "")
-                            + (askProblems ? ", problem reports " + (_boxProblems ? "on" : "off") : "") + ".");
-            if (askRuns)
-            {
-                _upload.Answer(_boxRuns);
-                if (Ctx.Network.AtStartup.Value != _boxUpdates) Ctx.Network.AtStartup.Value = _boxUpdates;
-            }
-            if (askProblems) _problems.Answer(_boxProblems);
-            _boxReady = false;
+            Ctx.Log.LogInfo("Settings: first-start box answered (" + by + ")" + Ctx.Settings.AskAnswer(Box) + ".");
         }
 
         private float DrawTabStrip(List<OverlayModule> tabs)

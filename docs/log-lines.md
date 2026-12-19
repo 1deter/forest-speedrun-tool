@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-296 prefixes from 1354 log calls.
+296 prefixes from 1358 log calls.
 
 ## `ActionRecorder`
 
@@ -2518,9 +2518,17 @@ Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 
 ## `Settings`
 
-Meaning: The runner reset the keys or the HUD values in Settings (after its Sure?), reset or unbound one key, rebound a key (with the key it also clashes with) or cancelled a rebind (T-0260); once, a config still on the old default theme moved to the mockup's look (`theme warm -> mockup`, T-0593).
-Written by InventoryToolsModule.cs, MainWindowModule.Features.cs, MainWindowModule.cs, SavestateModule.cs, SettingsModule.Pages.cs, SettingsModule.cs; info / warning.
+Meaning: The runner reset the keys or the HUD values in Settings (after its Sure?), reset or unbound one key, rebound a key (with the key it also clashes with) or cancelled a rebind (T-0260); once, a config still on the old default theme moved to the mockup's look (`theme warm -> mockup`, T-0593); a tick, slider or first-open box answered on a Settings page (`<name> on.` / `off.` / `set to`, the registry's line for any declared setting, T-0954); a warning when a setting could not be registered or asked (a second declaration of one id), an error when a declared row, its question or its answer threw and was dropped.
+Written by OverlayFeatures.cs, SettingsRegistry.cs, InventoryToolsModule.cs, MainWindowModule.Features.cs, MainWindowModule.cs, SavestateModule.cs, SettingsModule.Pages.cs, SettingsModule.cs; info / warning / error.
 
+- info `Settings: overlay feature <..> <..>.`
+- info `Settings: <..>`
+- info `Settings: <..> set to <..>.`
+- warning `Settings: setting '<id>' not registered (<why>).`
+- warning `Settings: setting '<s.Def.Id>' not asked in a first-open box (<why>).`
+- error `Settings: the answer for '<s.Def.Id>' failed: <ex>`
+- error `Settings: the question of '<s.Def.Id>' failed and is not asked again: <ex>`
+- error `Settings: the row '<s.Def.Id>' failed and is not drawn again: <ex>` (x2)
 - info `Settings: <what> <..> (GAME).`
 - info `Settings: logs in the inventory hold <v> (GAME).`
 - info `Settings: overlay feature <..> <..>.`
@@ -2534,17 +2542,12 @@ Written by InventoryToolsModule.cs, MainWindowModule.Features.cs, MainWindowModu
 - info `Settings: all keys reset to their defaults.`
 - info `Settings: asked '<title>' (<what>).`
 - info `Settings: asked '<title>' while '<_ask.Title>' is open, ignored.`
-- info `Settings: check for updates at startup <..>.`
 - info `Settings: delete my runs box closed, nothing deleted.`
 - info `Settings: delete my runs box opened.`
 - info `Settings: hold to restart <what> set to <..>.`
 - info `Settings: key '<b.Description>' reset to <..>.`
-- info `Settings: key hints in the <what> <..>.`
-- info `Settings: overlay feature <..> <..>.`
 - info `Settings: rebind of '<map.AwaitingRebind.Description>' cancelled.`
-- info `Settings: refresh lists automatically <..>.`
 - info `Settings: runner name typed.`
-- info `Settings: test versions <..>.`
 - info `Settings: key '<b.Description>' reset to <..>.`
 - info `Settings: key '<target.Description>' rebound to <name><..>`
 - info `Settings: key '<target.Description>' unbound.`

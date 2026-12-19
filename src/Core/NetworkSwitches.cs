@@ -29,6 +29,16 @@ namespace ForestOverlay.Core
         /// Follow the newest version instead of the stable one (T-0475).
         public readonly ConfigEntry<bool> TestVersions;
 
+        /// Settings > GENERAL's UPDATES (T-0954); the update check rides in the first-start box
+        /// beside the Runs question, as it is (on, it only fetches).
+        public void Declare(SettingsRegistry settings)
+        {
+            settings.Tick(null, Data.SettingGroups.Updates, 10, "net.atStartup", "Check for updates at startup", AtStartup).Log("check for updates at startup")
+                    .AskBeside(Data.AskBoxes.FirstStart, 30, Data.SettingRows.Runs, "Check for updates at startup", "updates at startup");
+            settings.Tick(null, Data.SettingGroups.Updates, 20, "net.refresh", "Refresh lists automatically", Refresh).Log("refresh lists automatically");
+            settings.Tick(null, Data.SettingGroups.Updates, 30, "net.testVersions", "Test versions", TestVersions).Log("test versions");
+        }
+
         public NetworkSwitches(ConfigFile config, ManualLogSource log)
         {
             AtStartup = config.Bind(Section, "CheckAtStartup", true,

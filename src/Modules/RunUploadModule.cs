@@ -91,6 +91,7 @@ namespace ForestOverlay.Modules
                 "Upload each finished timed run to the website (forest.deter.cloud): its path, split times and the runner name.");
             _asked = ctx.Config.Bind("Site", "AskedToSend", false,
                 "The one-time question in the F2 window (send runs and attempts to the website?) has been answered.");
+            DeclareSettings(ctx.Settings);
             ConfigEntry<bool> oldRuns = ctx.Config.Bind("Site", "UploadRuns", false, "Replaced by Site.SendRuns.");
             ctx.Config.Remove(oldRuns.Definition);
             ctx.Config.Save();
@@ -771,6 +772,54 @@ namespace ForestOverlay.Modules
             if (_stateText.text != s) _stateText.text = s;
             RefreshHoldText();
         }
+
+        // --- Settings > GENERAL's SENDS TO THE WEBSITE rows and the first-start box's Runs (T-0954) ---
+
+        private void DeclareSettings(SettingsRegistry settings)
+        {
+            settings.Tick(this, SettingGroups.Sends, 10, SettingRows.Runs, "Runs", SendNow, SetUploads)
+                    .NoteWhen(SendNote)   // what is queued or held, only when there is something to say
+                    .Ask(AskBoxes.FirstStart, 10, "Runs", "OTHERS SEE NAME, TIMES, ROUTE", "my runs", StillAsks, Answer);
+            // hold back: on at once, off on a second click that says how many runs it shows
+            settings.Tick(this, SettingGroups.Sends, 20, "site.holdBack", "Hold back runs", HoldNow, HoldSet)
+                    .Shown(HoldRowShown).Waiting(HoldWaits, HoldWords)
+                    .Note("Still sent, kept off the lists and Discord.")   // T-0736's note, kept short
+                    .NoteWhen(HoldNote);
+            settings.Tick(this, SettingGroups.Sends, 40, "site.postPbs", "Personal bests to Discord", PbsNow, PbsSet);   // logs itself
+            // the mock's plain DELETE, greyed with no account (a reason in its place: T-0871, after 1.0);
+            // the typed-phrase box is the Settings tab's (DeleteAsked)
+            settings.ActionWord(this, SettingGroups.Sends, 50, "site.delete", "Delete the runs from the website", "DELETE", CanDeleteNow, AskDelete)
+                    .NoteWhen(DeleteNote);
+        }
+
+        /// Set by the Settings tab: opens its box, where the phrase is typed before DeleteMyData runs.
+        public Action DeleteAsked;
+
+        private bool CanDeleteNow() { return CanDelete && DeleteAsked != null; }
+        private void AskDelete() { if (DeleteAsked != null) DeleteAsked(); }
+        private string DeleteNote() { return _deleteStatus; }
+
+        private bool SendNow() { return SendOn; }
+        private bool StillAsks() { return NeedsAnswer; }
+        private string SendNote()
+        {
+            if (!SendOn) return null;
+            string st = _stateText.text;
+            return string.Equals(st, "Website: on") ? null : st;
+        }
+        private bool HoldNow() { return HoldBackOn; }
+        private void HoldSet(bool on) { HoldClicked(); }
+        private bool HoldRowShown()
+        {
+            if (!SendOn) return false;
+            HoldShown();
+            return true;
+        }
+        private bool HoldWaits() { return HoldConfirming; }
+        private GUIContent HoldWords() { return _confirmText; }
+        private string HoldNote() { return _holdText.text; }
+        private bool PbsNow() { return PostPbs; }
+        private void PbsSet(bool on) { PostPbs = on; }
 
         // --- the one-time question (T-0457) ------------------------------------------
 
