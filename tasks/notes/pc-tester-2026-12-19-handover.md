@@ -33,6 +33,7 @@ Game lock still held by `pc-tester-juwces`; install = v0.24.481 Release pair + c
 Queue for the next session (in order):
 1. PR 87 new head (b897c6ae, T-0962 corners, T-0963 divider): zoomed corner shots, divider on GENERAL and KEYS; window sizes only if settable.
 2. PR 89 (claude/project-thread-ivssy7, 41444cdb, stacked on PR 87): the PR body's "Needs the game" 1-5. Its item 1 needs two run-mode attempts reaching the site: note the attempt ids and delete them after (rule 13).
+2b. PR 88 (now T-0955..T-0958, checker-accepted): each rebuilt page vs v0.24.481 per the PR body's screenshot states (DEATHS, GAME, PAINT, Views RUN LINES / REPLAY, Edit HUD options, Practice EDIT, search rows, and the in-run / loaded-world states not done earlier).
 3. T-0534 / T-0816 perf (T-0795, T-0796 built need in-game proof; T-0816 sort switches).
 4. Hitch probes T-0950..T-0952 (task file on claude/project-thread-j0825y at 7bc290ec).
 5. T-0721: needs a published `start = newgame` category on the site (author) before the relaunch path can be proved; no PR yet (branch claude/t0721-e2e-runmode, checker accept).
