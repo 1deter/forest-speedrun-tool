@@ -2394,6 +2394,18 @@ A vanilla new game here: title screen from the first frame (never black,
 mean brightness 2.6-3.5 of 255) to 2.8 s, with one ~1.7 s frame at the
 end; LoadCam 2.8-3.7 s; black to 4.4 s; then the plane fades in.
 
+**The opening's black is an IMGUI fade** (IL + bridge, 2026-12-19, T-0949;
+tasks/notes/T-0949-gap.md). `planecrash_ANIM_crash/CutSceneController` has a
+second PlayMaker FSM, `cameraFadeFSM` (`wait`, `camOn`, `camOff`): `camOff`
+is `CameraFadeOut` (black, alpha 1, time 0) and `camOn` `CameraFadeIn` over
+the FSM's `time` (game time). Their `OnGUI` draws a full-screen texture in
+`GUI.color`, called by the scene's `PlayMakerGUI` (`TriggerCutScene.PMGui`,
+off after the opening; `useGUILayout = enableGUILayout`, False; never sets
+`GUI.depth`). It is black from the plane's first frame for ~4.7 s at the
+start's x3, over everything a camera draws (the game's loading camera too:
+vanilla's black 3.75-4.4 s). It covers another script's IMGUI only while
+that script's `useGUILayout` is off (gotcha 134).
+
 **No input state is held while loading** (IL + bridge, 2026-12-19, T-0949).
 `Input.SetState(Locked, true)` has one caller, the Timmy pickup; the
 loading screens, the plane and the wake-up run with `World` on (the

@@ -26,7 +26,9 @@ namespace ForestOverlay.Game
     //    GUILayoutGroup, its list and a RectOffset - for every OnGUI
     //    behaviour with useGUILayout on, every frame. The overlay uses no
     //    GUILayout; only GUI.Window needs the pass, so it is on only while
-    //    one of our windows is showing (Plugin.Update reads OverlayLayout).
+    //    one of our windows is showing, and while a new-game start's cover
+    //    is up (without the pass our OnGUI draws under the game's IMGUI fade;
+    //    T-0949, gotcha 134; Data/HudGate.NeedsLayout, read by Plugin.Update).
     // 2. Post-processing layout: PostProcessingBehaviour.OnGUI acts on
     //    Repaint only (the Scion eye-adaptation switch, debug textures by
     //    GUI.DrawTexture) - its layout pass is pure waste, per camera.
@@ -198,7 +200,7 @@ namespace ForestOverlay.Game
             _cameras = new CameraTrim(log, _harmony);
 
             Add(config, "OverlayLayoutOnlyForWindows", "Overlay: no GUI layout pass without a window",
-                "Skip Unity's GUI layout pass for the overlay while none of its windows is open (saves ~40 KB/s of garbage).",
+                "Skip Unity's GUI layout pass for the overlay while none of its windows is open and no run start is covering the screen (saves ~40 KB/s of garbage).",
                 delegate { OverlayLayout = true; return ""; }, delegate { OverlayLayout = false; });
             Add(config, "PostProcessingNoLayout", "Post-processing: no GUI layout pass",
                 "Skip Unity's GUI layout pass for the game's post-processing, which never uses it (saves ~80-110 KB/s of garbage).",

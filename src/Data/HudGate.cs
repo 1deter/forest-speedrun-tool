@@ -41,6 +41,17 @@ namespace ForestOverlay.Data
     // notices ignore this.
     public static class HudGate
     {
+        /// Whether the overlay's OnGUI runs with Unity's layout pass
+        /// (useGUILayout). optimise: PerfPatches' fix 1 is on (no pass
+        /// unless needed); windowShown: one of our windows or a notice shows
+        /// (GUI.Window needs it); coverUp: the new-game start's cover is up or
+        /// about to be - with the pass off our OnGUI draws under the game's
+        /// IMGUI, and the opening's black fade covered it (T-0949, gotcha 134).
+        public static bool NeedsLayout(bool optimise, bool windowShown, bool coverUp)
+        {
+            return !optimise || windowShown || coverUp;
+        }
+
         /// Which screen is up. loading: Game/GameLoading.Now (a loading
         /// screen, the title screen); atTitle: the title scene is the active
         /// one; startCover: the new-game start's cover is up.

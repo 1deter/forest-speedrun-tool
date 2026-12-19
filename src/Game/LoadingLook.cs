@@ -9,8 +9,8 @@ namespace ForestOverlay.Game
     // The game's own loading-screen assets for the new-game start's cover
     // (T-0949; research note tasks/notes/T-0949-loading-research.md, live
     // 2026-12-19): the logo is the texture `Loading_Logo_Full white` (369x160,
-    // the logo panel's clip mask; drawn here tinted the bar's yellow = the
-    // logo fully lit) and the LOADING line's font `Montserrat-Medium`. Both
+    // the logo panel's clip mask; drawn here grey with its lit part in the
+    // bar's yellow, Data/LoadingSweep) and the LOADING line's font `Montserrat-Medium`. Both
     // are loaded at the title and in game (the same objects: HudGui's LoadCam
     // holds them). Looked up by name among loaded objects
     // (Resources.FindObjectsOfTypeAll) once a start, never per frame; not
