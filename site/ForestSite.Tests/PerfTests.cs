@@ -70,6 +70,84 @@ public sealed class PerfTests : IDisposable
         return p;
     }
 
+    /// Puts the summary's hitches at these run ms, in order.
+    private static PerfSummary At(PerfSummary p, params int[] runMs)
+    {
+        for (int i = 0; i < runMs.Length; i++) p.Hitches[i].RunMs = runMs[i];
+        return p;
+    }
+
+    private static PerfData.HitchPt Pt(double ms, double len, string cause = "gc", int cx = 0) => new(ms, len, "surface", cx, 0, cause);
+
+    [Fact]
+    public void Bursts_AStreamOfSmallHitchesIsOneBurst()
+    {
+        // 5 hitches of 20 ms every 100 ms: each starts well within the window of the last one's end.
+        var b = Assert.Single(PerfData.Bursts(new[] { Pt(5000, 20), Pt(5100, 20), Pt(5200, 20), Pt(5300, 20), Pt(5400, 20) }));
+        Assert.Equal(5, b.Count);
+        Assert.Equal(5000, b.StartMs);
+        Assert.Equal(420, b.SpanMs);       // first start to last end
+        Assert.Equal(100, b.TotalMs);
+        Assert.Equal(20, b.WorstMs);
+    }
+
+    [Fact]
+    public void Bursts_TwoHitchesThreeSecondsApartAreTwo_AndOneAloneIsOne()
+    {
+        var two = PerfData.Bursts(new[] { Pt(9000, 50), Pt(6000, 40) });   // any order in
+        Assert.Equal(2, two.Count);
+        Assert.Equal(6000, two[0].StartMs); Assert.Equal(40, two[0].SpanMs); Assert.Equal(1, two[0].Count);
+        Assert.Equal(9000, two[1].StartMs);
+        Assert.Empty(PerfData.Bursts(new PerfData.HitchPt[0]));
+    }
+
+    [Fact]
+    public void Bursts_TheGapIsFromTheEndOfOneToTheStartOfTheNext()
+    {
+        // A 2.5 s hitch followed 0.9 s after its end joins it; 1.0 s after its end does not.
+        Assert.Single(PerfData.Bursts(new[] { Pt(1000, 2500), Pt(4400, 30) }));
+        Assert.Equal(2, PerfData.Bursts(new[] { Pt(1000, 2500), Pt(4500, 30) }).Count);
+    }
+
+    [Fact]
+    public void Bursts_TheCausesAreTheUnionAndThePlaceIsTheFirstHitchs()
+    {
+        var b = Assert.Single(PerfData.Bursts(new[] { Pt(1000, 20, "gc", 1), Pt(1100, 30, "", 2), Pt(1200, 25, "scene-load", 3) }));
+        Assert.Equal(new[] { "(none seen)", "gc", "scene-load" }, b.Causes.ToArray());
+        Assert.Equal(1, b.Cx);
+        Assert.Equal(30, b.WorstMs);
+    }
+
+    [Fact]
+    public async Task BurstsAreAggregatedAcrossSummaries()
+    {
+        string a = await Register(A), b = await Register(B);
+        // Runner A: a stream of 5 hitches (gc) in the first cell, then one 3 s later in another area cell.
+        await UploadRun(a, A, 1, At(Summary("CPU X", 5000, (20, 10, 10, "gc"), (20, 10, 10, "gc"), (20, 10, 10, "gc"), (20, 10, 10, "gc"), (20, 10, 10, "gc"), (90, 900, 900, "scene-load")),
+                                    5000, 5100, 5200, 5300, 5400, 8000));
+        // Runner B: one lone hitch in the first cell.
+        await UploadRun(b, B, 2, At(Summary("CPU X", 7000, (60, 20, 30, "gc")), 3000));
+        var p = await Perf();
+        Assert.Equal(1000, (double)p["burstGapMs"]);
+
+        // Sorted by total hitch time: the stream (100 ms + 60) leads the cell, the lone 90 ms one trails.
+        var places = p["burstsByPlace"].AsArray();
+        Assert.Equal(2, places.Count);
+        var first = places[0];
+        Assert.Equal(2, (int)first["bursts"]); Assert.Equal(2, (int)first["runners"]);
+        Assert.Equal(160, (double)first["totalMs"]); Assert.Equal(60, (double)first["worstMs"]);
+        Assert.Equal(3, (double)first["medianCount"]);          // bursts of 5 and 1
+        Assert.Equal(240, (double)first["medianSpanMs"]);       // spans 420 and 60
+        Assert.Equal(420, (double)first["worstSpanMs"]);
+        Assert.Equal(1, (int)places[1]["bursts"]);
+        Assert.Equal(90, (double)places[1]["totalMs"]);
+
+        var causes = p["burstsByCause"].AsArray().ToDictionary(x => (string)x["cause"]);
+        Assert.Equal(2, (int)causes["gc"]["bursts"]);
+        Assert.Equal(1, (int)causes["scene-load"]["bursts"]);
+        Assert.Equal("gc", (string)p["burstsByCause"].AsArray()[0]["cause"]);
+    }
+
     private static string RunText(string runner, int minute, string extra)
     {
         var a = new Attempt

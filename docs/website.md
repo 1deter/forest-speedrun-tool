@@ -103,8 +103,20 @@ go to decisions.md; feature detail goes here.
   nothing kept (old plugins); a bad one is logged and skipped, never a failed
   upload. Deleting a run / attempt / runner's data / spot, or renaming a runner
   id, takes or moves its rows. **/admin -> Performance** (`GET
-  /api/admin/perf[?plugin=<version>]`): hitches by cause and by place (area +
-  a 50 m cell; count, runners, median, worst), loads by kind, fps / p50 / p99 by
+  /api/admin/perf[?plugin=<version>]`): **stutter bursts** by cause and by
+  place (author 2026-12-19: one big hitch beats a stream of small ones). A
+  burst = one summary's hitches in a row where the gap from the end of one
+  (run ms + length) to the start of the next is under `Perf.BurstGapMs`
+  (1000 ms); a lone hitch is a burst of 1 (`Perf.Bursts`). Each has start,
+  span, count, total hitch ms, worst frame, area / 50 m cell (where it starts)
+  and its causes (it counts under each). Rows: bursts, runners, median hitches
+  per burst, median / worst span, total hitch ms, worst frame, sorted by total
+  hitch ms so a long stream of small hitches ranks high (JSON `burstsByCause`,
+  `burstsByPlace`, `burstGapMs`; the old per-hitch tables stay in the JSON as
+  `hitchesByCause` / `hitchesByPlace`, not shown). **Loads** (new game,
+  restart, save load: the game's load flag down) and **Cave and endgame
+  crossings** (area change until frames settle near the pre-crossing median:
+  streaming, not a load screen) are two tables; `load` = unknown. Then fps / p50 / p99 by
   area and by CPU (histograms merged, so a p99 is of all frames). A runner's own
   page does not show their summary yet (kept off the public attempt page: it
   names their CPU / GPU).

@@ -54,6 +54,49 @@ CREATE INDEX IF NOT EXISTS perf_loads_summary ON perf_loads (summary_id);";
     /// Cell size (m) the admin page groups hitch positions by.
     public const float CellMetres = 50f;
 
+    /// Hitches closer than this (ms, from the end of one - run ms + length - to the
+    /// start of the next) are one burst: a stream of small hitches is one stutter
+    /// the runner lives through, not many (author 2026-12-19). A single hitch is a burst of 1.
+    public const double BurstGapMs = 1000;
+
+    /// One kept hitch, placed in its 50 m cell.
+    public readonly record struct HitchPt(double RunMs, double Len, string Area, int Cx, int Cz, string Cause);
+
+    /// Hitches that follow each other: its start, span (first start to last end), the count,
+    /// their total ms, the worst frame, and the area / cell / causes it touched.
+    public sealed class Burst
+    {
+        public double StartMs, SpanMs, TotalMs, WorstMs;
+        public int Count, Cx, Cz;
+        public string Area = "";
+        public readonly SortedSet<string> Causes = new(StringComparer.Ordinal);
+    }
+
+    /// One summary's hitches (any order) grouped into bursts by `BurstGapMs`. The place
+    /// is the first hitch's; the causes are the union.
+    public static List<Burst> Bursts(IEnumerable<HitchPt> hitches)
+    {
+        var res = new List<Burst>();
+        Burst cur = null;
+        double end = 0;
+        foreach (var h in hitches.OrderBy(x => x.RunMs))
+        {
+            if (cur == null || h.RunMs - end >= BurstGapMs)
+            {
+                cur = new Burst { StartMs = h.RunMs, Area = h.Area, Cx = h.Cx, Cz = h.Cz };
+                res.Add(cur);
+                end = h.RunMs;
+            }
+            cur.Count++;
+            cur.TotalMs += h.Len;
+            if (h.Len > cur.WorstMs) cur.WorstMs = h.Len;
+            cur.Causes.Add(h.Cause.Length == 0 ? "(none seen)" : h.Cause);
+            end = Math.Max(end, h.RunMs + h.Len);
+            cur.SpanMs = end - cur.StartMs;
+        }
+        return res;
+    }
+
     // --- ingest ---------------------------------------------------------------
 
     /// Keeps a summary for a run (kind "run", ref = the run id) or an attempt
@@ -246,9 +289,10 @@ ON CONFLICT DO NOTHING RETURNING id";
         // hitches: by cause and by place
         var byCause = new Dictionary<string, Group>();
         var byPlace = new Dictionary<string, Group>();
+        var points = new Dictionary<long, List<HitchPt>>();
         using (var cmd = c.CreateCommand())
         {
-            cmd.CommandText = "SELECT summary_id, length_ms, area, x, z, cause FROM perf_hitches";
+            cmd.CommandText = "SELECT summary_id, length_ms, area, x, z, cause, run_ms FROM perf_hitches";
             using var r = cmd.ExecuteReader();
             while (r.Read())
             {
@@ -259,6 +303,28 @@ ON CONFLICT DO NOTHING RETURNING id";
                 int cx = (int)Math.Floor(r.GetDouble(3) / CellMetres), cz = (int)Math.Floor(r.GetDouble(4) / CellMetres);
                 string area = r.GetString(2);
                 Add(byPlace, area + "|" + cx + "|" + cz, s.Runner, len, new { area, x = (int)((cx + 0.5) * CellMetres), z = (int)((cz + 0.5) * CellMetres) });
+                if (!points.TryGetValue(s.Id, out var list)) points[s.Id] = list = new List<HitchPt>();
+                list.Add(new HitchPt(r.GetDouble(6), len, area, cx, cz, cause));
+            }
+        }
+
+        // bursts: per place (the first hitch's cell) and per cause (a burst counts under each of its causes)
+        var burstPlace = new Dictionary<string, BGroup>();
+        var burstCause = new Dictionary<string, BGroup>();
+        foreach (var kv in points)
+        {
+            string runner = sums[kv.Key].Runner;
+            foreach (var b in Bursts(kv.Value))
+            {
+                string pk = b.Area + "|" + b.Cx + "|" + b.Cz;
+                if (!burstPlace.TryGetValue(pk, out var pg))
+                    burstPlace[pk] = pg = new BGroup { Extra = new { area = b.Area, x = (int)((b.Cx + 0.5) * CellMetres), z = (int)((b.Cz + 0.5) * CellMetres) } };
+                pg.Add(runner, b);
+                foreach (string cause in b.Causes)
+                {
+                    if (!burstCause.TryGetValue(cause, out var cg)) burstCause[cause] = cg = new BGroup();
+                    cg.Add(runner, b);
+                }
             }
         }
 
@@ -303,6 +369,11 @@ ON CONFLICT DO NOTHING RETURNING id";
                 .Select(x => new { cause = x.Key, count = x.Count, runners = x.Runners, medianMs = x.MedianMs, worstMs = x.WorstMs }),
             hitchesByPlace = byPlace.Select(kv => kv.Value.Row(kv.Key)).OrderByDescending(x => x.Count).ThenBy(x => x.Key, StringComparer.Ordinal).Take(50)
                 .Select(x => new { count = x.Count, runners = x.Runners, medianMs = x.MedianMs, worstMs = x.WorstMs, place = x.Extra }),
+            burstGapMs = BurstGapMs,
+            burstsByCause = burstCause.Select(kv => kv.Value.Row(kv.Key)).OrderByDescending(x => x.TotalMs).ThenBy(x => x.Key, StringComparer.Ordinal).Take(50)
+                .Select(x => new { cause = x.Key, x.Bursts, x.Runners, x.MedianSpanMs, x.WorstSpanMs, x.MedianCount, x.TotalMs, x.WorstMs }),
+            burstsByPlace = burstPlace.Select(kv => kv.Value.Row(kv.Key)).OrderByDescending(x => x.TotalMs).ThenBy(x => x.Key, StringComparer.Ordinal).Take(50)
+                .Select(x => new { x.Bursts, x.Runners, x.MedianSpanMs, x.WorstSpanMs, x.MedianCount, x.TotalMs, x.WorstMs, place = x.Extra }),
             loads = byLoad.Select(kv => kv.Value.Row(kv.Key)).OrderBy(x => x.Key, StringComparer.Ordinal)
                 .Select(x => new { kind = x.Key, count = x.Count, runners = x.Runners, medianMs = x.MedianMs, worstMs = x.WorstMs }),
             fpsByArea = areaAcc.OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => kv.Value.Row(kv.Key)),
@@ -338,6 +409,33 @@ ON CONFLICT DO NOTHING RETURNING id";
             double med = n == 0 ? 0 : n % 2 == 1 ? Lengths[n / 2] : (Lengths[n / 2 - 1] + Lengths[n / 2]) / 2;
             return new GRow(key, n, Runners.Count, Math.Round(med, 1), n == 0 ? 0 : Lengths[n - 1], Extra);
         }
+    }
+
+    private sealed record BRow(string Key, int Bursts, int Runners, double MedianSpanMs, double WorstSpanMs, double MedianCount, double TotalMs, double WorstMs, object Extra);
+
+    private sealed class BGroup
+    {
+        private readonly List<double> _spans = new(), _counts = new();
+        private readonly HashSet<string> _runners = new();
+        private double _total, _worst;
+        public object Extra;
+
+        public void Add(string runner, Burst b)
+        {
+            _spans.Add(b.SpanMs); _counts.Add(b.Count); _runners.Add(runner);
+            _total += b.TotalMs;
+            if (b.WorstMs > _worst) _worst = b.WorstMs;
+        }
+
+        private static double Median(List<double> l)
+        {
+            l.Sort();
+            int n = l.Count;
+            return n == 0 ? 0 : Math.Round(n % 2 == 1 ? l[n / 2] : (l[n / 2 - 1] + l[n / 2]) / 2, 1);
+        }
+
+        public BRow Row(string key) =>
+            new(key, _spans.Count, _runners.Count, Median(_spans), _spans.Count == 0 ? 0 : _spans.Max(), Median(_counts), Math.Round(_total, 1), _worst, Extra);
     }
 
     private sealed class Acc

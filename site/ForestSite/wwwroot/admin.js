@@ -1042,15 +1042,23 @@ function perfView(d) {
   pick.value = d.plugin || "";
   pick.addEventListener("change", () => { history.pushState(null, "", "/admin/perf" + (pick.value ? "?plugin=" + encodeURIComponent(pick.value) : "")); adminPage("perf"); });
   const hitchHead = [["Count", 1], ["Runners", 1], ["Median", 1], ["Worst", 1]];
+  const burstHead = [["Bursts", 1], ["Runners", 1], ["Hitches each", 1], ["Span", 1], ["Worst span", 1], ["Hitch time", 1], ["Worst frame", 1]];
+  const burstRow = c => [c.bursts, c.runners, c.medianCount, ms(c.medianSpanMs), ms(c.worstSpanMs), ms(c.totalMs), ms(c.worstMs)];
+  const crossing = k => k === "cave" || k === "endgame";
+  const loadRow = c => [c.kind, c.count, c.runners, ms(c.medianMs), ms(c.worstMs)];
   return el("section", null,
-    el("p", { class: "note" }, d.summaries + " summaries from " + d.runners + " runners. A hitch is a frame well over the runner's own recent median. Places are " + d.cellMetres + " m cells (centre shown)."),
+    el("p", { class: "note" }, d.summaries + " summaries from " + d.runners + " runners. A hitch is a frame well over the runner's own recent median. Hitches less than " + (d.burstGapMs / 1000) + " s apart are one burst; sorted by total hitch time, so a long stream of small hitches ranks high. Places are " + d.cellMetres + " m cells (centre shown, a burst sits where it starts)."),
     el("div", { class: "btnrow" }, pick),
-    el("h2", null, "Hitches by cause"),
-    perfTable([["Cause"]].concat(hitchHead), d.hitchesByCause.map(c => [c.cause, c.count, c.runners, ms(c.medianMs), ms(c.worstMs)]), "No hitches yet."),
-    el("h2", null, "Hitches by place"),
-    perfTable([["Area · x, z"]].concat(hitchHead), d.hitchesByPlace.map(c => [c.place.area + " · " + c.place.x + ", " + c.place.z, c.count, c.runners, ms(c.medianMs), ms(c.worstMs)]), "No hitches yet."),
+    el("h2", null, "Stutter bursts by cause"),
+    perfTable([["Cause"]].concat(burstHead), d.burstsByCause.map(c => [c.cause].concat(burstRow(c))), "No hitches yet."),
+    el("h2", null, "Stutter bursts by place"),
+    perfTable([["Area · x, z"]].concat(burstHead), d.burstsByPlace.map(c => [c.place.area + " · " + c.place.x + ", " + c.place.z].concat(burstRow(c))), "No hitches yet."),
     el("h2", null, "Loads"),
-    perfTable([["Kind"]].concat(hitchHead), d.loads.map(c => [c.kind, c.count, c.runners, ms(c.medianMs), ms(c.worstMs)]), "No loads yet."),
+    el("p", { class: "note" }, "New game, restart and save load: the time the game's load flag was up."),
+    perfTable([["Kind"]].concat(hitchHead), d.loads.filter(c => !crossing(c.kind)).map(loadRow), "No loads yet."),
+    el("h2", null, "Cave and endgame crossings"),
+    el("p", { class: "note" }, "Not a load screen: from the area change until frames settle back near the runner's median (streaming disturbance)."),
+    perfTable([["Kind"]].concat(hitchHead), d.loads.filter(c => crossing(c.kind)).map(loadRow), "No crossings yet."),
     el("h2", null, "Frame rate by area"),
     perfTable([["Area"], ["Runners", 1], ["Frames", 1], ["fps", 1], ["p50", 1], ["p99", 1], ["Worst", 1], ["Hitches", 1]],
       d.fpsByArea.map(a => [a.key, a.runners, a.frames, a.fps, ms(a.p50), ms(a.p99), ms(a.worstMs), a.hitches]), "No frame data yet."),
