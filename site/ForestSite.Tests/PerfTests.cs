@@ -1,0 +1,277 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text;
+using System.Text.Json.Nodes;
+using ForestOverlay.Data;
+using Microsoft.AspNetCore.Mvc.Testing;
+using UnityEngine;
+using Xunit;
+
+namespace ForestSite.Tests;
+
+// ------------------------------------------------------------------
+// Runner performance sampling (T-0953), the site's side: a run's .run text
+// and an attempt log's [perf] section are stored, the admin page's numbers
+// are read across runners, old plugins' uploads (no section) and bad
+// sections never fail, deletes take the rows with them.
+// ------------------------------------------------------------------
+[Collection("site")]
+public sealed class PerfTests : IDisposable
+{
+    private readonly string _data;
+    private readonly WebApplicationFactory<Program> _factory;
+    private readonly HttpClient _http;
+
+    public PerfTests()
+    {
+        _data = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
+        Environment.SetEnvironmentVariable("FOREST_DATA", _data);
+        Environment.SetEnvironmentVariable("FOREST_SRC_SYNC", "off");
+        Environment.SetEnvironmentVariable("FOREST_ADMIN_TOKEN", "admin-secret");
+        _factory = new WebApplicationFactory<Program>();
+        _http = _factory.CreateClient();
+    }
+
+    public void Dispose()
+    {
+        _http.Dispose();
+        _factory.Dispose();
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        try { Directory.Delete(_data, true); } catch { }
+    }
+
+    private const string A = "r-00000000000000aa", B = "r-00000000000000bb", C = "r-00000000000000cc";
+
+    private static Segment Seg()
+    {
+        var s = new Segment { Id = "s-0123456789ab", Name = "Test dash", Category = "Test" };
+        s.Start = new Trigger { Kind = TriggerKind.Zone, Position = new Vector3(0, 0, 0), Radius = 3 };
+        s.Checkpoints.Add(new Trigger { Kind = TriggerKind.Zone, Position = new Vector3(0, 0, 20), Radius = 3 });
+        s.CheckpointNames.Add("Rock");
+        s.End = new Trigger { Kind = TriggerKind.Zone, Position = new Vector3(0, 0, 40), Radius = 3 };
+        return s;
+    }
+
+    /// A summary: one area of `frames` frames at 20 ms (50 fps), hitches (length, x, z, cause) and a cave load.
+    private static PerfSummary Summary(string cpu, double caveLoad, params (float len, float x, float z, string cause)[] hitches)
+    {
+        var p = new PerfSummary { HasSys = true, Cpu = cpu, Threads = 8, RamMb = 16000, Gpu = "GPU", VramMb = 8000, GfxApi = "Direct3D 11",
+                                  Width = 1920, Height = 1080, Fullscreen = true, Vsync = 0, FpsCap = 0, Quality = "High", HasGc = true,
+                                  GcCount = 4, GcPauseMs = 12, HeapStartKb = 100, HeapEndKb = 200 };
+        p.Settings.Add(new KeyValuePair<string, string>("core-limit", "off"));
+        var area = new PerfStat { Name = "surface", Frames = 100, TotalMs = 2000, Worst = 40, Over = hitches.Length, Hist = new int[PerfSummary.HistBuckets] };
+        area.Hist[16] = 100;
+        PerfSummary.Finish(area);
+        p.Areas.Add(area);
+        foreach (var h in hitches)
+            p.Hitches.Add(new PerfHitch { RunMs = 1000, LengthMs = h.len, MedianMs = 16, Area = "surface", X = h.x, Y = 1, Z = h.z, Cause = h.cause });
+        p.Loads.Add(new PerfLoad { Kind = "cave", RunMs = 5000, LengthMs = (float)caveLoad });
+        return p;
+    }
+
+    private static string RunText(string runner, int minute, string extra)
+    {
+        var a = new Attempt
+        {
+            AnchorLabel = "s-0123456789ab", Route = Seg().RouteFingerprint(), Duration = 12.5f + minute,
+            RecordedUtc = new DateTime(2026, 9, 27, 12, minute, 0, DateTimeKind.Utc), Completed = true,
+            Splits = new[] { 6f }, RunnerId = runner, RunnerName = "Runner",
+        };
+        for (int i = 0; i <= 10; i++) a.Samples.Add(new RunSample { T = a.Duration * i / 10, P = new Vector3(0, 0, 4 * i), Speed = 6 });
+        string text = AttemptFormat.Write(a);
+        return extra == null ? text : text.TrimEnd('\n') + "\n" + extra;
+    }
+
+    private static string Bundle(string runText)
+    {
+        var b = new SegmentBundle { Segment = Seg(), Exported = "now", PluginVersion = "0.24.999" };
+        b.Attempts.Add(runText);
+        return b.Write();
+    }
+
+    private async Task<string> Register(string runner)
+    {
+        var r = await _http.PostAsJsonAsync("/api/register", new { runner, name = "Runner" });
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        return (await r.Content.ReadFromJsonAsync<JsonObject>())["token"].GetValue<string>();
+    }
+
+    private async Task<HttpResponseMessage> Post(string token, string path, string body)
+    {
+        var msg = new HttpRequestMessage(HttpMethod.Post, path) { Content = new StringContent(body, Encoding.UTF8, "text/plain") };
+        msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return await _http.SendAsync(msg);
+    }
+
+    private async Task<long> UploadRun(string token, string runner, int minute, PerfSummary perf, string raw = null)
+    {
+        var r = await Post(token, "/api/runs", Bundle(RunText(runner, minute, raw ?? perf?.Write())));
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        return (await r.Content.ReadFromJsonAsync<JsonObject>())["added"][0].GetValue<long>();
+    }
+
+    private static string AId(int n) => "a-" + n.ToString("x16");
+
+    private async Task<HttpResponseMessage> UploadAttempt(string token, string runner, string id, string perf)
+    {
+        var c = new AttemptChain();
+        c.Header(id, runner, "Runner", "0.24.999", "Any%", "s-0123456789ab", "h", "seed", DateTime.UtcNow);
+        c.Step(1000, -1, true, 1, 2, 3);
+        c.End(1100, "reset", -1);
+        return await Post(token, "/api/attempts/" + id + "/log", AttemptChain.WithReport(c.Text, "", perf));
+    }
+
+    private async Task<HttpResponseMessage> Admin(HttpMethod m, string path, bool auth = true)
+    {
+        var msg = new HttpRequestMessage(m, path);
+        if (auth) msg.Headers.Add("X-Admin-Token", "admin-secret");
+        return await _http.SendAsync(msg);
+    }
+
+    private async Task<JsonNode> Perf(string query = "")
+    {
+        var r = await Admin(HttpMethod.Get, "/api/admin/perf" + query);
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        return await r.Content.ReadFromJsonAsync<JsonNode>();
+    }
+
+    private long _bRun;
+
+    private async Task UploadThree()
+    {
+        string a = await Register(A), b = await Register(B), c = await Register(C);
+        await UploadRun(a, A, 1, Summary("CPU X", 5000, (20, 10, 10, "gc"), (40, 12, 8, "gc"), (100, 900, 900, "scene-load")));
+        _bRun = await UploadRun(b, B, 2, Summary("CPU X", 7000, (60, 20, 30, "gc")));
+        var r = await UploadAttempt(c, C, AId(1), Summary("CPU Y", 9000, (30, 30, 40, "")).Write());
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+    }
+
+    [Fact]
+    public async Task UploadWithTheSection_IsStored()
+    {
+        string a = await Register(A);
+        await UploadRun(a, A, 1, Summary("CPU X", 5000, (20, 10, 10, "gc")));
+        var p = await Perf();
+        Assert.Equal(1, (int)p["summaries"]);
+        Assert.Equal(1, (int)p["runners"]);
+        Assert.Equal(new[] { "0.24.999" }, p["versions"].AsArray().Select(v => (string)v).ToArray());
+        var cause = Assert.Single(p["hitchesByCause"].AsArray());
+        Assert.Equal("gc", (string)cause["cause"]);
+        Assert.Equal(20, (double)cause["worstMs"]);
+        var cpu = Assert.Single(p["fpsByCpu"].AsArray());
+        Assert.Equal("CPU X", (string)cpu["key"]);
+        Assert.Equal(50, (double)cpu["fps"]);
+    }
+
+    [Fact]
+    public async Task ThreeUploads_AreAggregatedAcrossRunnersAndMachines()
+    {
+        await UploadThree();
+        var p = await Perf();
+        Assert.Equal(3, (int)p["summaries"]);
+        Assert.Equal(3, (int)p["runners"]);
+
+        var causes = p["hitchesByCause"].AsArray().ToDictionary(x => (string)x["cause"]);
+        var gc = causes["gc"];
+        Assert.Equal(3, (int)gc["count"]); Assert.Equal(2, (int)gc["runners"]);
+        Assert.Equal(40, (double)gc["medianMs"]); Assert.Equal(60, (double)gc["worstMs"]);
+        Assert.Equal(1, (int)causes["scene-load"]["count"]);
+        Assert.Equal(1, (int)causes["(none seen)"]["count"]);
+
+        // (10,10), (12,8), (20,30), (30,40) share the surface's first 50 m cell: 4 hitches, 3 runners; lengths 20 30 40 60.
+        var place = p["hitchesByPlace"].AsArray()[0];
+        Assert.Equal(4, (int)place["count"]); Assert.Equal(3, (int)place["runners"]);
+        Assert.Equal(35, (double)place["medianMs"]); Assert.Equal(60, (double)place["worstMs"]);
+        Assert.Equal("surface", (string)place["place"]["area"]);
+        Assert.Equal(25, (int)place["place"]["x"]);
+        Assert.Equal(2, p["hitchesByPlace"].AsArray().Count);
+
+        var load = Assert.Single(p["loads"].AsArray());
+        Assert.Equal("cave", (string)load["kind"]);
+        Assert.Equal(3, (int)load["count"]); Assert.Equal(7000, (double)load["medianMs"]); Assert.Equal(9000, (double)load["worstMs"]);
+
+        var area = Assert.Single(p["fpsByArea"].AsArray());
+        Assert.Equal(3, (int)area["runners"]); Assert.Equal(300, (int)area["frames"]);
+        Assert.Equal(50, (double)area["fps"]); Assert.Equal(17, (double)area["p99"]);
+        var cpus = p["fpsByCpu"].AsArray().ToDictionary(x => (string)x["key"]);
+        Assert.Equal(2, (int)cpus["CPU X"]["runners"]); Assert.Equal(200, (int)cpus["CPU X"]["frames"]);
+        Assert.Equal(1, (int)cpus["CPU Y"]["runners"]);
+
+        // A plugin filter that matches nothing is empty; the one that matches is the same.
+        Assert.Equal(0, (int)(await Perf("?plugin=0.1"))["summaries"]);
+        Assert.Equal(3, (int)(await Perf("?plugin=0.24.999"))["summaries"]);
+    }
+
+    [Fact]
+    public async Task UploadWithoutTheSection_WorksAsBefore()
+    {
+        string a = await Register(A);
+        await UploadRun(a, A, 1, null);
+        string c = await Register(C);
+        Assert.Equal(HttpStatusCode.OK, (await UploadAttempt(c, C, AId(2), null)).StatusCode);
+        Assert.Equal(0, (int)(await Perf())["summaries"]);
+        Assert.Equal(HttpStatusCode.OK, (await Admin(HttpMethod.Get, "/api/attempts/" + AId(2))).StatusCode);
+    }
+
+    [Fact]
+    public async Task BrokenSection_NeverFailsTheUpload()
+    {
+        string a = await Register(A), c = await Register(C);
+        string broken = "perf|1|x\nperf.area|surface|nope|1\nperf.hitch|1|2\nperf.hist|surface|9,zz,-3\nperf.sys|a|b";
+        await UploadRun(a, A, 1, null, broken);
+        string headerOnly = "perf|1|2.5|4\nperf.area|surface|nope|1\nperf.hitch|1\nperf.hist|surface|9,zz,-3\nperf.load|cave|x";
+        await UploadRun(a, A, 2, null, headerOnly);
+        Assert.Equal(HttpStatusCode.OK, (await UploadAttempt(c, C, AId(3), broken)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await UploadAttempt(c, C, AId(4), headerOnly)).StatusCode);
+        var p = await Perf();   // the answer reads, whatever was kept
+        Assert.True((int)p["summaries"] <= 4);
+    }
+
+    [Fact]
+    public async Task Deletes_TakeThePerfRowsWithThem()
+    {
+        await UploadThree();
+        string a = await Register("r-00000000000000dd");
+        long run = await UploadRun(a, "r-00000000000000dd", 3, Summary("CPU Z", 1000, (10, 1, 1, "gc")));
+        Assert.Equal(4, (int)(await Perf())["summaries"]);
+
+        // The runner's own delete of a run; an admin's delete of an attempt; "delete my data".
+        var del = new HttpRequestMessage(HttpMethod.Delete, "/api/runs/" + run);
+        del.Headers.Authorization = new AuthenticationHeaderValue("Bearer", a);
+        Assert.Equal(HttpStatusCode.OK, (await _http.SendAsync(del)).StatusCode);
+        Assert.Equal(3, (int)(await Perf())["summaries"]);
+
+        Assert.Equal(HttpStatusCode.OK, (await Admin(HttpMethod.Delete, "/api/admin/attempts/" + AId(1))).StatusCode);
+        Assert.Equal(2, (int)(await Perf())["summaries"]);
+
+        var all = new HttpRequestMessage(HttpMethod.Delete, "/api/runner/data");
+        all.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await RegisterAgain(A));
+        Assert.Equal(HttpStatusCode.OK, (await _http.SendAsync(all)).StatusCode);
+        var left = await Perf();
+        Assert.Equal(1, (int)left["summaries"]);
+        Assert.Equal(1, (int)left["runners"]);
+        Assert.Equal(1, left["hitchesByCause"].AsArray().Sum(x => (int)x["count"]));   // runner B's one hitch
+
+        // An admin's delete of a run takes its rows too.
+        Assert.Equal(HttpStatusCode.OK, (await Admin(HttpMethod.Delete, "/api/admin/runs/" + _bRun)).StatusCode);
+        Assert.Equal(0, (int)(await Perf())["summaries"]);
+    }
+
+    private async Task<string> RegisterAgain(string runner)
+    {
+        // The token a first Register gave is not kept: reset it as an admin, register again.
+        Assert.Equal(HttpStatusCode.OK, (await Admin(HttpMethod.Post, "/api/admin/runners/" + runner + "/reset-token")).StatusCode);
+        return await Register(runner);
+    }
+
+    [Fact]
+    public async Task AdminEndpoint_NeedsTheAdminToken()
+    {
+        Assert.Equal(HttpStatusCode.Forbidden, (await Admin(HttpMethod.Get, "/api/admin/perf", auth: false)).StatusCode);
+        var wrong = new HttpRequestMessage(HttpMethod.Get, "/api/admin/perf");
+        wrong.Headers.Add("X-Admin-Token", "nope");
+        Assert.Equal(HttpStatusCode.Forbidden, (await _http.SendAsync(wrong)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Admin(HttpMethod.Get, "/api/admin/perf")).StatusCode);
+    }
+}

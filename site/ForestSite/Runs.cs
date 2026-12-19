@@ -131,6 +131,10 @@ public sealed class Runs
             var (id, added) = _store.AddRun(seg.Id, route, runnerId, name, a.Duration, a.Splits,
                                             a.RecordedUtc, runText, flagged, a.ModApi, Clip(a.Mods ?? "", 200), held);
             (added ? res.Added : res.Existing).Add(id);
+            // The run's performance summary (T-0953), when it carries one: kept
+            // beside the run; a bad one is skipped, never a failed upload.
+            if (added && a.Perf != null)
+                _store.Perf.Ingest("run", id.ToString(CultureInfo.InvariantCulture), runnerId, b.PluginVersion, a.Perf);
             if (added) fresh.Add((a.Duration, flagged, id, name));
         }
 
