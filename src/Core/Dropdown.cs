@@ -284,6 +284,7 @@ namespace ForestOverlay.Core
         {
             KeyCode k = e.keyCode;
             if (k == KeyCode.Escape) return;
+            MenuRows.CaretKey();   // the caret shows solid while keys come, then blinks (T-1013)
             bool ctrl = e.control || e.command;
             ListKey lk = ListKey.None;
             if (k == KeyCode.UpArrow) lk = ListKey.Up;
@@ -306,6 +307,7 @@ namespace ForestOverlay.Core
             if (IsOpen) return;
             _open = this;
             _clickSeen = false;
+            MenuRows.CaretKey();
             _wheel = 0f;
             _pick.Open(Adding ? -1 : _selected);
             _shownSlots = -1;
@@ -487,9 +489,11 @@ namespace ForestOverlay.Core
             float vr = Adding ? Mathf.Min(row.x + vw, right) : right;
             _box = new Rect(vx, row.y, row.xMax - Edge - vx, row.height);
             if (e == null || e.type != EventType.Repaint) { BlockFrame.Note(row); return; }
-            if (c != GUIContent.none) Tinted(new Rect(vx, row.y, vr - vx, row.height), c, _inValue, typed ? MenuRows.White : MenuRows.Grey);
             float ch = _size + 4f;
-            MenuRows.Fill(new Rect(vr + 2f, row.y + (row.height - ch) * 0.5f, Mathf.Max(MenuRows.Px, 1.5f), ch), MenuRows.Yellow);
+            // Ctrl+A selected the typed letters (T-0998): they sit on the selection tint until Backspace or a letter
+            if (typed && _pick.AllSelected) MenuRows.Fill(new Rect(vr - vw - 1f, row.y + (row.height - ch) * 0.5f, vw + 2f, ch), MenuRows.SelectionTint);
+            if (c != GUIContent.none) Tinted(new Rect(vx, row.y, vr - vx, row.height), c, _inValue, typed ? MenuRows.White : MenuRows.Grey);
+            if (MenuRows.CaretOn) MenuRows.Fill(new Rect(vr + 2f, row.y + (row.height - ch) * 0.5f, Mathf.Max(MenuRows.Px, 1.5f), ch), MenuRows.Yellow);
         }
 
         private string _typedFor, _emptyFor, _emptyUpper = "";

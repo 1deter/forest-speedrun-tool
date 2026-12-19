@@ -356,10 +356,15 @@ namespace ForestOverlay.Core
             bool empty = shown == null || shown.text.Length == 0;
             float caret = typing ? 5f : 0f;
             Rect tr = new Rect(r.x, r.y, r.width - caret, r.height);
+            if (typing && !empty && AllSelectedNow)
+            {
+                float sw = Width(shown, size, true);
+                Fill(new Rect(tr.xMax - sw - 1f, r.y + r.height * 0.5f - size * 0.7f, sw + 2f, size * 1.4f), SelectionTint);
+            }
             if (empty && !typing) Text(tr, DashText, size, TextAnchor.MiddleRight, off ? Faint : hot ? Hover : Grey, true);
             else if (!empty && quiet && !typing) Text(tr, shown, size, TextAnchor.MiddleRight, off ? Faint : hot ? Hover : Dim, false);
             else if (!empty) Text(tr, shown, size, TextAnchor.MiddleRight, off ? Faint : bad ? Red : hot ? Hover : White, true);
-            if (typing) Fill(new Rect(r.xMax - 2f, r.y + r.height * 0.5f - size * 0.6f, 2f, size * 1.2f), Yellow);
+            if (typing && CaretOn) Fill(new Rect(r.xMax - 2f, r.y + r.height * 0.5f - size * 0.6f, 2f, size * 1.2f), Yellow);
             return !off && !typing && Click(r);
         }
 
@@ -406,11 +411,31 @@ namespace ForestOverlay.Core
         /// hotkey fires on a typed letter (ModuleHost).
         public static bool TypingNow { get { return Time.frameCount - _typingFrame <= 1; } }
 
-        /// The typing keys of `edit` from this event: Enter, ESC, Backspace and letters, each used.
+        private static float _caretKeyAt;
+        private static CaretEdit _lastEdit;
+
+        /// A key reached a typed field (or typing began): the caret shows solid, then blinks (Data/CaretBlink, T-1013).
+        public static void CaretKey() { _caretKeyAt = Time.unscaledTime; }
+
+        /// The typing caret is drawn this frame (it blinks like a text field's).
+        public static bool CaretOn { get { return CaretBlink.On(Time.unscaledTime, _caretKeyAt); } }
+
+        /// Behind text that Ctrl+A selected (T-1005).
+        public static Color SelectionTint { get { return new Color(Yellow.r, Yellow.g, Yellow.b, 0.35f); } }
+
+        /// The typed value's whole text is selected (Ctrl+A) in the edit that took the last key.
+        private static bool AllSelectedNow { get { return _lastEdit != null && _lastEdit.Active && _lastEdit.AllSelected; } }
+
+        /// The typing keys of `edit` from this event: Enter, ESC, Backspace and letters, each used;
+        /// Ctrl+A selects the whole text (T-1005, author QA 2026-12-19 #17).
         public static CaretEdit.Result TypeKeys(CaretEdit edit)
         {
             Event e = Event.current;
             if (edit == null || !edit.Active || e == null || e.type != EventType.KeyDown) return CaretEdit.Result.None;
+            _lastEdit = edit;
+            CaretKey();
+            if ((e.control || e.command) && e.keyCode == KeyCode.A) { edit.SelectAll(); e.Use(); return CaretEdit.Result.None; }
+            if ((e.control || e.command) && !e.alt && e.character != '\0') { e.Use(); return CaretEdit.Result.None; }   // Ctrl+A's letter event (AltGr = Ctrl+Alt still types)
             bool enter = e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter;
             CaretEdit.Result r = edit.Key(enter, e.keyCode == KeyCode.Escape, e.keyCode == KeyCode.Backspace, e.character);
             if (r != CaretEdit.Result.None || e.keyCode != KeyCode.None) e.Use();   // a typed value takes the keyboard
@@ -556,6 +581,7 @@ namespace ForestOverlay.Core
             _kitEdit.Max = max;
             _kitEdit.Begin(1, from, replace);
             _kitOwner = owner;
+            CaretKey();
             _kitSeen = Time.frameCount;
         }
 
@@ -668,9 +694,10 @@ namespace ForestOverlay.Core
             RowLine(x, y, w);
             bool empty = m.Shown.text.Length == 0;
             float tw = empty ? 0f : Width(m.Shown, k.Label, false);
+            if (typing && !empty && _kitEdit.AllSelected) Fill(new Rect(x - 1f, y + k.H * 0.5f - k.Label * 0.7f, tw + 2f, k.Label * 1.4f), SelectionTint);
             if (empty) Text(new Rect(x, y, w, k.H), hint, k.Label, TextAnchor.MiddleLeft, Grey, false);
             else Text(new Rect(x, y, w, k.H), m.Shown, k.Label, TextAnchor.MiddleLeft, White, false);
-            if (typing) Fill(new Rect(x + tw + 2f, y + k.H * 0.5f - k.Label * 0.6f, 2f, k.Label * 1.2f), Yellow);
+            if (typing && CaretOn) Fill(new Rect(x + tw + 2f, y + k.H * 0.5f - k.Label * 0.6f, 2f, k.Label * 1.2f), Yellow);
             y += k.H;
             return res;
         }

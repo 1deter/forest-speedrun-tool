@@ -127,6 +127,7 @@ namespace ForestOverlay.Data
             _selected = selected;
             _query = "";
             _queryUpper = "";
+            AllSelected = false;
             _chosen = -1;
             _typedChosen = null;
             _userLit = false;
@@ -210,6 +211,7 @@ namespace ForestOverlay.Data
         public bool Key(ListKey k, char c)
         {
             Ensure();
+            if (k != ListKey.Clear && k != ListKey.Back && k != ListKey.Char) AllSelected = false;
             switch (k)
             {
                 case ListKey.Up:
@@ -235,11 +237,19 @@ namespace ForestOverlay.Data
                         _edited = true;
                     }
                     return true;
-                case ListKey.Back: if (_query.Length > 0) _edited = true; SetQuery(DropdownFilter.Back(_query)); return true;
-                case ListKey.Clear: if (_query.Length > 0) _edited = true; SetQuery(""); return true;
+                case ListKey.Back:
+                    if (_query.Length > 0) _edited = true;
+                    SetQuery(AllSelected ? "" : DropdownFilter.Back(_query));
+                    return true;
+                case ListKey.Clear:
+                    // Ctrl+A selects the typed letters, as a text field does; Backspace or a letter then
+                    // takes them (T-0998, author QA 2026-12-19 #42: it cleared them at once)
+                    AllSelected = _query.Length > 0;
+                    return true;
                 case ListKey.Char:
-                    string q = DropdownFilter.Type(_query, c);
-                    if (ReferenceEquals(q, _query)) return c != '\0' && !char.IsControl(c);
+                    string from = AllSelected ? "" : _query;
+                    string q = DropdownFilter.Type(from, c);
+                    if (ReferenceEquals(q, from)) return c != '\0' && !char.IsControl(c);
                     _edited = true;
                     SetQuery(q);
                     return true;
@@ -247,8 +257,12 @@ namespace ForestOverlay.Data
             return false;
         }
 
+        /// Ctrl+A selected the typed letters (Backspace or a letter replaces them).
+        public bool AllSelected { get; private set; }
+
         private void SetQuery(string q)
         {
+            AllSelected = false;
             if (string.Equals(q, _query)) return;
             _query = q ?? "";
             _queryUpper = _query.ToUpperInvariant();

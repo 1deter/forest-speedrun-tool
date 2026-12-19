@@ -43,6 +43,7 @@ namespace ForestOverlay.Tests
             Assert.Equal(3, p.ItemAt(1));
             // nothing together: the spread matches stay
             p.Key(ListKey.Clear, '\0');
+            p.Key(ListKey.Back, '\0');   // Ctrl+A then Backspace clears (T-0998)
             Type(p, "mrd");
             Assert.Equal(2, p.Count);   // Marigold, Camcorder
         }
@@ -191,6 +192,7 @@ namespace ForestOverlay.Tests
             string a = p.LitText(p.ItemAt(0));
             Assert.Same(a, p.LitText(p.ItemAt(0)));   // no rebuild on a plain read
             p.Key(ListKey.Clear, '\0');
+            p.Key(ListKey.Back, '\0');   // Ctrl+A then Backspace clears (T-0998)
             Assert.False(p.Typed);
             Assert.True(p.Plain(0));
         }
@@ -274,6 +276,7 @@ namespace ForestOverlay.Tests
             Assert.Equal(1, p.Slots);                   // what Enter does, not NO MATCH (Core/Dropdown draws it)
             Assert.False(p.TypedIsPick);
             p.Key(ListKey.Clear, '\0');
+            p.Key(ListKey.Back, '\0');   // Ctrl+A then Backspace clears (T-0998)
             Type(p, "CAVES ");
             Assert.True(p.TypedIsPick);                 // any case, trimmed
         }
@@ -325,6 +328,42 @@ namespace ForestOverlay.Tests
             SegmentFormat.ApplyKey(s, "category", "");
             Assert.Equal(SegmentFormat.DefaultGroup, s.Category);
         }
+        [Fact]
+        public void CtrlA_SelectsTheLetters_BackspaceOrALetterTakesThem()
+        {
+            // T-0998 (author QA 2026-12-19 #42): Ctrl+A cleared the letters at once; it selects them
+            DropdownItem[] items = Opts("English", "Deutsch", "Francais");
+            ListPick p = Open(items, 0);
+            Type(p, "deu");
+            p.Key(ListKey.Clear, '\0');
+            Assert.Equal("deu", p.Query);
+            Assert.True(p.AllSelected);
+            p.Key(ListKey.Back, '\0');
+            Assert.Equal("", p.Query);
+            Assert.False(p.AllSelected);
+
+            Type(p, "deu");
+            p.Key(ListKey.Clear, '\0');
+            p.Key(ListKey.Char, 'f');
+            Assert.Equal("f", p.Query);
+            Assert.False(p.AllSelected);
+
+            p.Key(ListKey.Clear, '\0');
+            p.Key(ListKey.Down, '\0');   // any other key lets the selection go
+            Assert.False(p.AllSelected);
+            p.Key(ListKey.Back, '\0');
+            Assert.Equal("", p.Query);
+        }
+
+        [Fact]
+        public void CtrlA_ThenAControlCharacter_KeepsTheLetters()
+        {
+            ListPick p = Open(Opts("English", "Deutsch"), 0);
+            Type(p, "en");
+            p.Key(ListKey.Clear, '\0');
+            p.Key(ListKey.Char, '\u0001');
+            Assert.Equal("en", p.Query);
+        }
     }
 
     // T-0774: the release of a swallowed press is dropped once the frame is not drawn (Data/ReleaseSwallow).
@@ -362,5 +401,6 @@ namespace ForestOverlay.Tests
             s.Press(false);
             Assert.False(s.Release());
         }
+
     }
 }
