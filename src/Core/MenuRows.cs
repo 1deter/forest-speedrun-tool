@@ -123,10 +123,10 @@ namespace ForestOverlay.Core
             float p = Px;
             Fill(new Rect(r.x, r.y, r.width, p), c);
             Fill(new Rect(r.x, r.yMax - p, r.width, p), c);
-            float sides = r.height - p * 2f;
-            if (sides <= 0f) return;
-            Fill(new Rect(r.x, r.y + p, p, sides), c);
-            Fill(new Rect(r.xMax - p, r.y + p, p, sides), c);
+            float top, sides;
+            if (!ForestOverlay.Data.BoxLines.Sides(r.y, r.height, p, out top, out sides)) return;
+            Fill(new Rect(r.x, top, p, sides), c);
+            Fill(new Rect(r.xMax - p, top, p, sides), c);
         }
 
         /// The hairline between the two columns of a split frame (author, 2026-12-19, T-0963: on
@@ -135,8 +135,8 @@ namespace ForestOverlay.Core
         /// is not a scroll row.
         public static void ColumnRule(float leftW, float gap, float top, float bottom)
         {
-            if (bottom <= top) return;
-            Fill(new Rect(leftW + gap * 0.5f, top, Px, bottom - top), Line);
+            if (!ForestOverlay.Data.BoxLines.RuleShows(top, bottom)) return;
+            Fill(new Rect(ForestOverlay.Data.BoxLines.RuleX(leftW, gap), top, Px, bottom - top), Line);
         }
 
         /// A key cap: the key's name in a thin frame. Returns its width.
