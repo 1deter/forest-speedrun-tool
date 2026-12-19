@@ -2326,3 +2326,14 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   the runner's speedrun.com key saved in the game, off by default, a
   finished run sent with its category, variables, time and date, the video
   link typed in the game (speedrun.com's API has no drafts).
+  Same session: **the online lists refresh by themselves, no setting**
+  (author's finding #9: "should work automatically as a baked in feature
+  rather than a settings toggle"; T-0984): the *Refresh lists
+  automatically* row of Settings > General goes, `Network.RefreshAutomatically`
+  is always on.
+  And **#49: a page puts its groups side by side whenever it is wide
+  enough, before any scroll, the run file's GENERAL too** ("prioritise
+  displaying frames side by side to fit horizontally, and to prevent
+  having to vertically scroll"; replaces *A page fills its right-hand
+  side*'s "the run file ... stays one column"; T-1011, built on T-0964's
+  ColumnSplit once PR 88 is merged).
