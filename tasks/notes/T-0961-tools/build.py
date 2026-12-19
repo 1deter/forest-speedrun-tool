@@ -156,9 +156,9 @@ MAP="""<svg class="map" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid slic
 <path d="M520 420 C580 380 690 400 720 460 S640 560 560 540 S480 470 520 420Z" fill="#0d1a22"/>
 <g stroke="rgba(255,255,255,.05)" stroke-width="1">""" + "".join(f'<path d="M{x} 0V560"/>' for x in range(100,900,100)) + "".join(f'<path d="M0 {y}H900"/>' for y in range(80,560,80)) + """</g>
 <g fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
-<path d="M150 430 C220 400 250 330 330 310 S440 300 500 240 S620 170 740 150" stroke="rgb(227,195,0)"/>
-<path d="M150 430 C210 380 280 350 340 322 S450 280 505 248 S640 190 740 150" stroke="#5fb3ff" opacity=".9"/>
-<path d="M150 430 C240 420 270 350 325 300 S420 310 495 232 S600 150 740 150" stroke="#ff7a59" opacity=".9"/>
+<path d="M150 430 C220 400 250 330 330 310 S440 300 500 240 S620 170 740 150" stroke="#5fb3ff"/>
+<path d="M150 430 C210 380 280 350 340 322 S450 280 505 248 S640 190 740 150" stroke="#d58cff" opacity=".9"/>
+<path d="M150 430 C240 420 270 350 325 300 S420 310 495 232 S600 150 740 150" stroke="#46d9d0" opacity=".9"/>
 </g>
 <g fill="none" stroke-width="2">
 <circle cx="150" cy="430" r="26" stroke="rgb(60,200,90)"/><circle cx="335" cy="312" r="22" stroke="#fff" stroke-dasharray="4 5" opacity=".7"/>
@@ -166,15 +166,16 @@ MAP="""<svg class="map" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid slic
 </g>
 <g font-family="Montserrat,sans-serif" font-size="12" font-weight="600" letter-spacing=".06em" fill="#c9c9c9">
 <text x="150" y="476" text-anchor="middle">START</text><text x="335" y="352" text-anchor="middle">ROPE</text><text x="500" y="282" text-anchor="middle">LEDGE</text><text x="740" y="196" text-anchor="middle">END</text></g>
-<circle cx="392" cy="300" r="6" fill="rgb(227,195,0)" stroke="#000" stroke-width="2"/><circle cx="372" cy="308" r="5" fill="#5fb3ff" stroke="#000" stroke-width="2"/><circle cx="352" cy="305" r="5" fill="#ff7a59" stroke="#000" stroke-width="2"/>
+<circle cx="392" cy="300" r="6" fill="#5fb3ff" stroke="#000" stroke-width="2"/><circle cx="372" cy="308" r="5" fill="#d58cff" stroke="#000" stroke-width="2"/><circle cx="352" cy="305" r="5" fill="#46d9d0" stroke="#000" stroke-width="2"/>
 </svg>"""
-RUNNERS=[("maks","0:41.208","Dec 17","rgb(227,195,0)",""),("Kelviner","0:42.870","Dec 12","#5fb3ff",""),("Birchwood","0:44.015","Dec 9","#ff7a59","own"),("Hollow","0:45.336","Nov 30","",""),("pinecone","0:47.902","Nov 22","",""),("TomTheLogger","0:51.440","Oct 30","","")]
+RUNNERS=[("maks","0:41.208","Dec 17","#5fb3ff",""),("Kelviner","0:42.870","Dec 12","#d58cff",""),("Birchwood","0:44.015","Dec 9","#46d9d0","own"),("Hollow","0:45.336","Nov 30","",""),("pinecone","0:47.902","Nov 22","",""),("TomTheLogger","0:51.440","Oct 30","","review")]
 SPLITS=[("Rope","+0.412","r","0:14.630","0:14.630"),("Ledge","-0.208","g","0:11.902","0:26.532"),("End","-0.031","gold","0:14.676","0:41.208")]
 SPOTJS="""<script>
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-t]");
   if (t) { const x = document.getElementById(t.dataset.t); x.hidden = !x.hidden; t.classList.toggle("on", !x.hidden); t.setAttribute("aria-expanded", !x.hidden); return; }
   const k = e.target.closest(".tick"); if (k) { k.classList.toggle("on"); return; }
+  const sp = e.target.closest(".spd"); if (sp) { const v = ["1×", "2×", "4×", "0.5×"]; sp.textContent = v[(v.indexOf(sp.textContent) + 1) % v.length]; return; }
   const d = e.target.closest(".dot"); if (d) { d.classList.toggle("off"); return; }
   const r = e.target.closest(".rrow"); if (r) document.querySelectorAll(".rrow").forEach(x => x.classList.toggle("pk", x === r));
 });
@@ -184,23 +185,22 @@ def spot(state):
     rr=""
     for i,(n,t,d,col,tag) in enumerate(RUNNERS):
         own = tag=="own" and not out
-        dot=f'<a href="#" class="dot{"" if col else " off"}" style="--c:{col or "#555"}" title="Show on the map" aria-label="Show {n} on the map"></a>'
-        rr+=f'<div class="brow rrow{" pk" if i==0 else ""}{" own" if own else ""}"><span class="rk">{i+1}</span><span class="dc">{dot}</span><span class="nm"><span class="l1"><span class="n"><a href="#">{n}</a></span></span></span><span class="tm">{t}</span><span class="dt">{d}</span></div>'
+        dot=f'<a href="#" class="dot{"" if col else " off"}" style="--c:{col or "#777"}" title="Show on the map" aria-label="Show {n} on the map"></a>'
+        rr+=f'<div tabindex="0" class="brow rrow{" pk" if i==0 else ""}{" own" if own else ""}"><span class="rk">{i+1}</span><span class="dc">{dot}</span><span class="nm"><span class="l1"><span class="n">{n}</span>{'<span class="tag" title="Much faster than the best so far: waiting for a look">Review</span>' if tag=="review" else ""}</span></span><span class="tm">{t}</span><span class="dt">{d}</span></div>'
     runners='<div class="board runs"><div class="bhead"><span class="rk">#</span><span></span><span>RUNNER</span><span class="tm">TIME</span><span class="dt">DATE</span></div>'+rr+'</div>'
     sr="".join(f'<div class="brow"><span class="nm">{n}</span><span class="dl {c}">{d}</span><span class="sg">{s}</span><span class="tm">{t}</span></div>' for n,d,c,s,t in SPLITS)
     splits=('<div class="board splits"><div class="bhead"><span>SPLIT</span><span class="dl"><a class="vs" href="#" data-t="vslist" aria-expanded="false">VS KELVINER<i class="cv"></i></a></span><span class="sg">SEGMENT</span><span class="tm">TIME</span></div>'
             '<div id="vslist" class="inl" hidden><a href="#">VS BEST SEGMENTS</a><a href="#">VS BIRCHWOOD</a></div>'+sr+
-            '<div class="brow sum"><span class="nm">Sum of best</span><span class="dl"></span><span class="sg"></span><span class="tm">0:40.911</span></div></div>'
+            '<div class="brow sum"><span class="nm">Load-removed</span><span class="dl"></span><span class="sg">1 load</span><span class="tm">0:39.870</span></div><div class="brow sum2"><span class="nm">Sum of best</span><span class="dl"></span><span class="sg"></span><span class="tm">0:40.911</span></div></div>'
             '<div class="under-acts"><a class="act" href="#">Download .run</a></div>')
     tools=('<div class="maptools"><div class="words"><a class="sel" href="#">2D</a><a href="#">3D</a></div>'
-           '<a class="act lite" href="#" data-t="mapopts" aria-expanded="false">Map<i class="cv"></i></a></div>'
+           '<div class="openers"><a class="act lite" href="#" data-t="vals" aria-expanded="false">Values<i class="cv"></i></a><a class="act lite" href="#" data-t="mapopts" aria-expanded="false">Map<i class="cv"></i></a></div></div>'
            '<div id="mapopts" class="mapopts" hidden><div class="words"><a class="sel" href="#">Photo</a><a href="#">Ground</a><a href="#">Relief</a></div>'
-           '<a href="#" class="tick on">Water</a><a href="#" class="tick on">Buildings</a><a href="#" class="tick on">Markers</a></div>')
+           '<div class="ticks"><a href="#" class="tick on">Water</a><a href="#" class="tick on">Buildings</a><a href="#" class="tick on">Markers</a></div></div>')
     bar=('<div class="scrub"><a class="play" href="#" aria-label="Play"></a><div class="sl"><i></i></div><span class="clock">0:17.250</span>'
-         '<span class="spd" title="Playback speed">1×</span></div>'
-         '<div class="keys"><span><kbd>SPACE</kbd>PLAY</span><span><kbd>←</kbd><kbd>→</kbd>5 S</span><span><kbd>,</kbd><kbd>.</kbd>FRAME</span><span><kbd>↑</kbd><kbd>↓</kbd>SPEED</span>'
-         '<a class="act lite" href="#" data-t="vals" aria-expanded="false">Values<i class="cv"></i></a></div>'
-         '<div id="vals" class="vals" hidden><div class="bhead">MAKS AT 0:17.250</div><dl><dt>Speed</dt><dd>6.4 m/s</dd><dt>Health</dt><dd>100</dd><dt>Stamina</dt><dd>62</dd><dt>Energy</dt><dd>88</dd><dt>Carrying</dt><dd>Rope, 2 sodas</dd></dl></div>')
+         '<a class="spd" href="#" title="Playback speed" aria-label="Playback speed">1×</a></div>'
+         '<div class="keys"><span><kbd>SPACE</kbd>PLAY</span><span><kbd>←</kbd><kbd>→</kbd>5 S</span><span><kbd>SHIFT</kbd>1 S</span><span><kbd>,</kbd><kbd>.</kbd>FRAME</span><span><kbd>↑</kbd><kbd>↓</kbd>SPEED</span></div>'
+         '<div id="vals" class="vals" hidden><div class="bhead">VALUES</div><dl><dt>Speed</dt><dd>6.4 m/s</dd><dt>Health</dt><dd>100</dd><dt>Stamina</dt><dd>62</dd><dt>Energy</dt><dd>88</dd><dt>Carrying</dt><dd>Rope, 2 sodas</dd></dl></div>')
     body=('<div class="headrow"><h1>Rope skip</h1><div class="acts"><a class="act lite" href="#" data-t="routes" aria-expanded="false">Current route<i class="cv"></i></a></div></div>'
           '<div id="routes" class="inl top" hidden><a href="#">OLDER ROUTE · NOV 2 · 12 RUNS</a></div>'
           '<div class="spotgrid"><section class="mapcol">'+tools+'<div class="mapbox">'+MAP+'</div>'+bar+'</section>'
@@ -267,6 +267,12 @@ page='''<!DOCTYPE html>
      joined: added PRACTICE (the spots) and a spot's page. On the spot
      page the map options, the player values, the compare-to list and the
      older routes each open in place; the community group is gone.
+     Revision 11 (2026-12-19), forest-ux's read of the new pages: run
+     colours avoid the accent yellow and red; the playback speed is a
+     control (tap cycles it), SHIFT 1 S on the key row; a hovered row no
+     longer looks picked; a runner's flags are grey tags; a long spot name
+     is cut; load-removed time keeps a row. Not drawn yet: 3D with
+     Follow, the empty states of these two pages.
      Runner names and times are made up. Notes:
      tasks/notes/site-ui-audit-2026-12-19.md. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">

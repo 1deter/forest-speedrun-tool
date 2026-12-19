@@ -227,3 +227,20 @@ kbd{display:inline-block;font:600 11px Montserrat,sans-serif;color:var(--dim);bo
 
 .board.runs>*>span.dc{align-self:center;padding-top:0;padding-bottom:0}
 @media (max-width:700px){ .board.splits{grid-template-columns:1fr max-content max-content} .board.splits .sg{display:none} .cats.spots .bhead>span:not(:first-child):not(.rec){display:none} }
+
+/* rev 11 */
+.crow .cn{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rrow:hover{background:var(--lit);box-shadow:none} .rrow.pk,.rrow.pk:hover{background:rgba(255,255,255,.09);box-shadow:inset 3px 0 0 var(--yellow)}
+.rrow.own,.rrow.own:hover{background:rgba(227,195,0,.09)} .rrow.own.pk{background:rgba(227,195,0,.16)}
+.rrow.own .n{color:var(--yellow)}
+.dot.off{box-shadow:inset 0 0 0 1.5px #777} kbd{border-color:#777}
+a.spd{position:relative;min-width:2.6em;text-align:right;color:var(--white)} a.spd:hover{color:var(--yellow)} a.spd::before{content:"";position:absolute;inset:-12px -8px}
+.vs.on .cv{transform:rotate(225deg);vertical-align:-1px}
+.vs,.tick{position:relative} .vs::before,.tick::after{content:"";position:absolute;inset:-12px -6px}
+.mapopts{display:block} .mapopts .ticks{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:12px}
+.brow.sum2 .nm{color:var(--grey)} .brow.sum .sg{color:var(--grey);font-size:13px}
+@media (max-width:900px){ .mapbox{max-height:420px} }
+.openers{display:flex;gap:26px}
+.keys{gap:6px 18px} .keys span{white-space:nowrap}
+@media (max-width:700px){ .keys{display:none} }
+@media (max-width:1040px){ .spotgrid{display:block} .datacol{margin-top:26px} .mapbox{max-height:420px} }
