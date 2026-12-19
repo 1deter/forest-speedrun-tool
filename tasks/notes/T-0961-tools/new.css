@@ -38,7 +38,7 @@ main.page{flex:1;padding-top:34px;padding-bottom:72px}
 h1{margin:0;font-size:40px;font-weight:500;line-height:1.1;text-transform:uppercase;overflow-wrap:anywhere}
 .meta{margin-top:6px;font-size:13px;color:var(--grey)}
 .headrow{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
-.headrow .acts{display:flex;gap:28px;padding-bottom:4px}
+.headrow .acts{display:flex;gap:28px;padding-bottom:7px}
 
 /* a choose-one: underlined words */
 .picks{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 40px;margin:26px 0 14px}

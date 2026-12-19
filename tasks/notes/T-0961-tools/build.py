@@ -84,14 +84,14 @@ def board(layout,state):
         tbl=('<div class="board"><div class="bhead"><span class="rk">#</span><span>RUNNER</span><span class="tm">TIME</span><span class="dt">DATE</span></div>'+rows+'</div>')
         meta="8 runners · plane spawn Beach"
     rules=('<div class="rules"><div class="bhead">RULES</div><dl><dt>Time starts</dt><dd>First control after the plane crash</dd><dt>Time ends</dt><dd>The final choice at the end of the lab</dd>'
-           '<dt>Difficulty</dt><dd>Any</dd><dt>Not allowed</dt><dd>Console commands, save loading, mods other than the allowed list</dd></dl></div>')
+           '<dt>Difficulty</dt><dd>Any</dd><dt>Plane spawn</dt><dd>Beach suggested</dd><dt>Not allowed</dt><dd>Console commands, save loading, mods other than the allowed list</dd></dl></div>')
     chev='<i class="chev" aria-hidden="true"></i>' if layout=="rail" else ""
     acts='<div class="acts"><a class="act" href="#" data-rules aria-expanded="false">Rules</a><a class="act" href="#">speedrun.com ↗</a></div>'
     if layout=="row":
         head=('<nav class="catrow" aria-label="Categories">'+"".join(f'<a href="#"{" class=sel aria-current=page" if i==0 else ""}>{c[0]}</a>' for i,c in enumerate(CATS))+'</nav>'
               '<div class="headrow"><div class="meta">'+meta+'</div>'+acts+'</div>')
     else:
-        head='<div class="headrow"><div><h1>Any%'+chev+'</h1><div class="meta">'+meta+'</div></div>'+acts+'</div>'
+        head='<div class="headrow"><h1>Any%'+chev+'</h1>'+acts+'</div>'
     body=(head+rules+("" if state=="empty" else
       '<div class="picks"><div class="words" aria-label="Difficulty"><a class="sel" href="#">All</a><a href="#">Peaceful</a><a href="#">Normal</a><a href="#">Hard</a></div>'
       '<div class="words" aria-label="Order"><a class="sel" href="#">Top times</a><a href="#">Recent</a></div></div>')+tbl)
@@ -156,6 +156,9 @@ page='''<!DOCTYPE html>
      below 900 px instead of scrolling sideways, a band's text lines up
      with the page edge, RULES opens at the board's width, empty states
      lose the filters and the zeros.
+     Revision 8 (2026-12-19, author): no line under the category title
+     (the runner count is on the list, the plane spawn moves into RULES);
+     the RULES band runs the board's full width.
      Runner names and times are made up. Notes:
      tasks/notes/site-ui-audit-2026-12-19.md. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
