@@ -29,6 +29,17 @@ namespace ForestOverlay.Data
         /// Per-second ease rate toward the target.
         public const float Ease = 6f;
 
+        /// A stage's length kept for the next start: the measured one, unless
+        /// it is over MaxFactor x the default (a start paused under the cover,
+        /// a timeout): then the last kept one stays (the default before any).
+        public const float MaxFactor = 3f;
+
+        public static float Learn(float kept, float measured, float defaultLength)
+        {
+            if (measured > 0f && measured <= defaultLength * MaxFactor) return measured;
+            return kept;
+        }
+
         /// The bar (0..1) a stage's fraction (0..1) stands for.
         public static float Target(int stage, float fraction, float hop, float load, float rest)
         {

@@ -54,5 +54,14 @@ namespace ForestOverlay.Tests
             Assert.Equal(1f, LoadingSweep.Lit(1f), 4);
             Assert.Equal(1f, LoadingSweep.Lit(3f), 4);
         }
+    
+        [Fact]
+        public void A_far_too_long_stage_is_not_learned()
+        {
+            Assert.Equal(8f, LoadingSweep.Learn(-1f, 8f, 7f), 4);
+            Assert.Equal(8f, LoadingSweep.Learn(8f, 81f, 7f), 4);    // a start paused under the cover
+            Assert.Equal(-1f, LoadingSweep.Learn(-1f, 81f, 7f), 4);  // none kept yet: the default is used
+            Assert.Equal(8f, LoadingSweep.Learn(8f, 0f, 7f), 4);
+        }
     }
 }

@@ -260,8 +260,8 @@ namespace ForestOverlay.Game
         {
             float now = Time.realtimeSinceStartup;
             // The cover's sweep (T-0949): each stage's length, for the next start's bar.
-            if (p == Phase.Loading) { _loadSince = now; if (_fromGame) _lastHop = now - _since; }
-            if (p == Phase.Plane) { _restSince = now; if (_loadSince > 0f) _lastLoad = now - _loadSince; }
+            if (p == Phase.Loading) { _loadSince = now; if (_fromGame) _lastHop = LoadingSweep.Learn(_lastHop, now - _since, LoadingSweep.DefaultHop); }
+            if (p == Phase.Plane) { _restSince = now; if (_loadSince > 0f) _lastLoad = LoadingSweep.Learn(_lastLoad, now - _loadSince, LoadingSweep.DefaultLoad); }
             _phase = p;
             _phaseSince = now;
         }
@@ -470,7 +470,7 @@ namespace ForestOverlay.Game
                 error = PickFailed;
             }
             _slotNote = SlotToNone();
-            if (_restSince > 0f) _lastRest = now - _restSince;   // the next start's sweep (T-0949)
+            if (_restSince > 0f) _lastRest = LoadingSweep.Learn(_lastRest, now - _restSince, LoadingSweep.DefaultRest);   // the next start's sweep (T-0949)
             float day = TimeOfDay();
             _log.LogInfo("New game start: " + _preset.NewGameDifficulty + ", site " + _preset.NewGameSpawn + " " + _pickNote +
                          ", control after " + (now - _since).ToString("0.0") + " s (fast-forward " + (now - _skipAt).ToString("0.0") +
