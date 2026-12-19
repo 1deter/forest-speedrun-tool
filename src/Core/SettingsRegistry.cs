@@ -208,6 +208,16 @@ namespace ForestOverlay.Core
             return s;
         }
 
+        /// The same with words the module keeps (its summary reads them too).
+        public Setting Choice(OverlayModule owner, SettingGroup group, int order, string id, string label, GUIContent[] words, Func<int> get, Action<int> set)
+        {
+            Setting s = Add(owner, group, order, id, SettingKind.Choice, label);
+            s.Words = words;
+            s.GetInt = get;
+            s.SetInt = set;
+            return s;
+        }
+
         /// A slider from `min` to `reach` with its number, typed up to `max`.
         public Setting Slider(OverlayModule owner, SettingGroup group, int order, string id, string label, ConfigEntry<float> entry,
                               float min, float reach, float max, float step, int decimals, string unit)

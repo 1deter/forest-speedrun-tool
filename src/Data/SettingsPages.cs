@@ -27,6 +27,12 @@ namespace ForestOverlay.Data
         /// The Views tab's registry pages (T-0956): not Settings pages, but drawn from the same
         /// declarations. RUN LINES is two columns, each its own page.
         public const int ViewsRunLines = 101, ViewsRunLinesB = 102, ViewsReplay = 103;
+
+        /// Edit HUD's option pages (T-0957): not Settings pages, drawn in the Edit HUD column from
+        /// the same declarations. EditTimer / EditResults / EditInputs are the element pages;
+        /// EditColumn is the Values page's THE COLUMN, EditValue the picked value's page and
+        /// EditItem the extras of a tracked item's; the Practice edit rows follow.
+        public const int EditTimer = 201, EditResults = 202, EditInputs = 203, EditColumn = 204, EditValue = 205, EditItem = 206;
     }
 
     /// Settings > KEYS: the runner's keys in groups, two columns.

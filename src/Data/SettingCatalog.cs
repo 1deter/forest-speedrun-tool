@@ -78,6 +78,13 @@ namespace ForestOverlay.Data
         // Views > REPLAY: one group, no heading (T-0886)
         public static readonly SettingGroup Replay = new SettingGroup("views.replay", SettingsPages.ViewsReplay, null, 10);
 
+        // Edit HUD > Timer (mock T-0712-edithud.html; T-0957): the same bands as the page had
+        public static readonly SettingGroup TimerLayout = new SettingGroup("edit.timer.layout", SettingsPages.EditTimer, "LAYOUT", 10);
+        public static readonly SettingGroup TimerColumns = new SettingGroup("edit.timer.columns", SettingsPages.EditTimer, "COLUMNS", 20);
+        public static readonly SettingGroup TimerUnder = new SettingGroup("edit.timer.under", SettingsPages.EditTimer, "UNDER THE CLOCK", 30);
+        public static readonly SettingGroup TimerHundred = new SettingGroup("edit.timer.hundred", SettingsPages.EditTimer, "100% LINES", 40);
+        public static readonly SettingGroup TimerColours = new SettingGroup("edit.timer.colours", SettingsPages.EditTimer, "COLOURS", 50);
+
         // Settings > PAINT (mock T-0712-practice-settings.html; T-0470); its PREVIEW is the page's aside
         public static readonly SettingGroup PaintKeys = new SettingGroup("paint.keys", SettingsPages.Paint, "IN THE WORLD", 10);
         public static readonly SettingGroup Brush = new SettingGroup("paint.brush", SettingsPages.Paint, "BRUSH", 20);

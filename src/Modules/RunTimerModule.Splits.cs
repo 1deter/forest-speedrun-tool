@@ -270,6 +270,7 @@ namespace ForestOverlay.Modules
                 "The order under the timer's clock: summary lines (L:Name) and HUD values placed in the timer (V:Key), comma-separated. Empty = the lines, then the values.");
             Host.Hud.Widgets.RegisterProfileEntry(_clockOrderCfg, SplitsOptionApplier(_clockOrderCfg));
             Host.Hud.Widgets.AddElement(this);
+            DeclareEditRows(ctx.Settings);
             _runnerName = c.Bind("Runs", "RunnerName", "", "The runner name on recorded attempts. Empty = the Steam name.");
             _localRunnerId = c.Bind("Runs", "LocalRunnerId", "", "The runner id on the website: random, made once, not tied to the Steam account.");
         }
@@ -1795,15 +1796,13 @@ namespace ForestOverlay.Modules
             RollDraw.Draw(new Rect(x, y, w - sw, LineH), line.Roll, st, Time.unscaledTime);
         }
 
-        private static readonly GUIContent HundredHead = new GUIContent("100% LINES");
         private readonly Dictionary<string, GUIContent> _hundredLabels = new Dictionary<string, GUIContent>();
 
         /// Edit HUD: tick the 100% total, a block or a group as a line under the clock.
         private float DrawHundredPicks(float y, float w)
         {
             CollectiblesModule hundred = Hundred;
-            if (hundred == null || HundredTimerLines.ChooserCutToMock) return y;   // the chooser has no row in any mock; the lines still draw (T-0920)
-            EditRows.Heading(ref y, w, HundredHead);
+            if (hundred == null) return y;
             IList<HundredChoice> choices = hundred.TimerChoices();
             for (int i = 0; i < choices.Count; i++)
             {
@@ -1909,30 +1908,18 @@ namespace ForestOverlay.Modules
         // never rewrites them (Data/EditHudLayout.Uses).
 
         private static readonly GUIContent ElementTitle = new GUIContent("Timer");
-        private static readonly GUIContent LayoutHead = new GUIContent("LAYOUT");
         private static readonly GUIContent[] LookChoices =
         {
             new GUIContent("PANEL"), new GUIContent("TRANSPARENT"), new GUIContent("COMPACT"), new GUIContent("CLOCK")
         };
-        private static readonly GUIContent SplitsShownText = new GUIContent("Splits shown");
         private readonly GUIContent _rowsShown = new GUIContent("");
         private int _rowsShownFor = -1;
-        private static readonly GUIContent ClockRowText = new GUIContent("Clock");
         private static readonly GUIContent[] ClockChoices = { new GUIContent("IN THE TIMER"), new GUIContent("ON ITS OWN") };
-        private static readonly GUIContent ClockColourText = new GUIContent("Clock coloured ahead / behind");
         private static readonly GUIContent LiveDeltaText = new GUIContent("Live delta");
         private static readonly GUIContent LiveDeltaTip = new GUIContent(
             "Ahead or behind right now, from the player's place on the comparison's path. A dash off it.");
         private static readonly GUIContent LiveDeltaNeedsText = new GUIContent("Needs a recording: PB, last run or a runner");
-        private static readonly GUIContent TimeDecimalsText = new GUIContent("Time decimals");
-        private static readonly GUIContent DeltaDecimalsText = new GUIContent("Delta decimals");
-        private static readonly GUIContent DecimalsText = new GUIContent("Decimals");
         private static readonly GUIContent[] DecimalChoices = { new GUIContent("0"), new GUIContent("1"), new GUIContent("2"), new GUIContent("3") };
-        private static readonly GUIContent BackdropText = new GUIContent("Backdrop");
-        private static readonly GUIContent ColumnsHead = new GUIContent("COLUMNS");
-        private static readonly GUIContent HeadingsText = new GUIContent("Headings");
-        private static readonly GUIContent UnderClockHead = new GUIContent("UNDER THE CLOCK");
-        private static readonly GUIContent ColoursHead = new GUIContent("COLOURS");
         private static readonly GUIContent[] ColourNames = { new GUIContent("Ahead"), new GUIContent("Behind"), new GUIContent("Best segment") };
         private readonly List<GUIContent> _orderLabels = new List<GUIContent>();
         private readonly List<bool> _orderOn = new List<bool>();
@@ -1954,83 +1941,111 @@ namespace ForestOverlay.Modules
 
         public float DrawElementPage(float y, float w)
         {
-            TimerLook look = Look;
-            EditRows.Heading(ref y, w, LayoutHead);
-            int pick = EditRows.Choice(ref y, w, GUIContent.none, LookChoices, (int)look);
-            if (pick != (int)look)
-            {
-                _lookCfg.Value = TimerLayout.LookNames[pick];
-                _splitsDirty = true;
-                Ctx.Log.LogInfo("Splits panel: look " + TimerLayout.LookNames[pick] + ".");
-                look = (TimerLook)pick;
-            }
-            if (EditHudLayout.Uses(look, TimerOption.SplitsShown))
-            {
-                int rows = _panelRows.Value;
-                if (rows != _rowsShownFor) { _rowsShownFor = rows; _rowsShown.text = rows.ToString(); }
-                int step = EditRows.Stepper(ref y, w, SplitsShownText, _rowsShown, rows > MinPanelRows, rows < MaxPanelRows);
-                if (step != 0)
-                {
-                    _panelRows.Value = Mathf.Clamp(rows + step, MinPanelRows, MaxPanelRows);
-                    _splitsDirty = true;
-                    Ctx.Log.LogInfo("Splits panel: " + _panelRows.Value + " splits shown.");
-                }
-            }
-            if (TimerLayout.ClockOnItsOwnOffered)
-            {
-                int inPanel = _timerInPanel.Value ? 0 : 1;
-                int clock = EditRows.Choice(ref y, w, ClockRowText, ClockChoices, inPanel);
-                if (clock != inPanel) SetTimerInPanel(clock == 0);
-            }
-            if (TimerLayout.ClockColouredOffered)
-            {
-                bool cc = EditRows.Tick(ref y, w, _clockColourCfg.Value, ClockColourText);
-                if (cc != _clockColourCfg.Value) _clockColourCfg.Value = cc;
-            }
-            // one Decimals row as the mock while Delta decimals is cut (T-0849)
-            int td = EditRows.Choice(ref y, w, TimerLayout.DeltaDecimalsOffered ? TimeDecimalsText : DecimalsText, DecimalChoices, Mathf.Clamp(TimeDecimals.Value, 0, 3));
-            if (td != TimeDecimals.Value) { TimeDecimals.Value = td; _splitsDirty = true; }
-            if (TimerLayout.DeltaDecimalsOffered)
-            {
-                int dd = EditRows.Choice(ref y, w, DeltaDecimalsText, DecimalChoices, Mathf.Clamp(DeltaDecimals.Value, 0, 3));
-                if (dd != DeltaDecimals.Value) { DeltaDecimals.Value = dd; _splitsDirty = true; }
-            }
-            if (EditHudLayout.Uses(look, TimerOption.Backdrop))
-            {
-                // Written half a second after the last move (FlushSplitSettings).
-                float op = EditRows.Slider(ref y, w, BackdropText, Opacity, _opacityText);
-                if (Mathf.Abs(op - Opacity) > 0.004f)
-                {
-                    _opacityNow = Mathf.Round(op * 100f) / 100f;
-                    _opacityPending = true;
-                    _writeAt = Time.unscaledTime + 0.5f;
-                }
-            }
-
-            if (EditHudLayout.Uses(look, TimerOption.Columns))
-            {
-                EditRows.Heading(ref y, w, ColumnsHead);
-                for (int c = 0; c < ColCount; c++)
-                {
-                    if (!TimerLayout.ColumnOffered(c)) continue;
-                    bool v = EditRows.Tick(ref y, w, _cols[c].Value, _colOptionText[c]);
-                    if (v != _cols[c].Value) { _cols[c].Value = v; _splitsDirty = true; }
-                    if (c == 0) y = DrawLiveDeltaTick(y, w);   // the mock's order: Delta, Live delta (T-0845)
-                }
-                bool hd = EditRows.Tick(ref y, w, _headingsCfg.Value, HeadingsText);
-                if (hd != _headingsCfg.Value) _headingsCfg.Value = hd;
-            }
-
-            if (EditHudLayout.Uses(look, TimerOption.UnderTheClock))
-            {
-                EditRows.Heading(ref y, w, UnderClockHead);
-                y = DrawClockOrder(y, w);
-                y = DrawHundredPicks(y, w);
-            }
-
-            EditRows.Heading(ref y, w, ColoursHead);
-            return DrawColourChoices(0f, y, w);
+            return Ctx.Settings.DrawPageAt(SettingsPages.EditTimer, 0f, y, w);
         }
+
+        // The Timer page's rows, declared once (T-0957): the registry draws them in Edit HUD's column
+        // with its bands (the same ground over every band, first included). An option a layout does
+        // not use is not shown and never rewritten (Data/EditHudLayout.Uses).
+        private sealed class ColumnRow
+        {
+            public RunTimerModule M;
+            public int C;
+            public bool Get() { return M._cols[C].Value; }
+            public void Set(bool v) { M._cols[C].Value = v; M._splitsDirty = true; }
+            public bool Shown() { return EditHudLayout.Uses(M.Look, TimerOption.Columns) && TimerLayout.ColumnOffered(C); }
+        }
+
+        private bool UsesSplitsShown() { return EditHudLayout.Uses(Look, TimerOption.SplitsShown); }
+        private bool UsesBackdrop() { return EditHudLayout.Uses(Look, TimerOption.Backdrop); }
+        private bool UsesColumns() { return EditHudLayout.Uses(Look, TimerOption.Columns); }
+        private bool UsesUnderClock() { return EditHudLayout.Uses(Look, TimerOption.UnderTheClock); }
+        private bool ClockOnItsOwnShown() { return TimerLayout.ClockOnItsOwnOffered; }
+        private bool ClockColouredShown() { return TimerLayout.ClockColouredOffered; }
+        private bool DeltaDecimalsShown() { return TimerLayout.DeltaDecimalsOffered; }
+        private bool HundredShown() { return UsesUnderClock() && Hundred != null && !HundredTimerLines.ChooserCutToMock; }   // the chooser has no row in any mock; the lines still draw (T-0920)
+        private bool LiveDeltaShown() { return UsesColumns() && TimerLayout.ColumnOffered(0); }
+
+        private int LookNow() { return (int)Look; }
+        private void SetLook(int pick)
+        {
+            if (pick == (int)Look) return;
+            _lookCfg.Value = TimerLayout.LookNames[pick];
+            _splitsDirty = true;
+            Ctx.Log.LogInfo("Splits panel: look " + TimerLayout.LookNames[pick] + ".");
+        }
+
+        private GUIContent RowsShownNow()
+        {
+            int rows = _panelRows.Value;
+            if (rows != _rowsShownFor) { _rowsShownFor = rows; _rowsShown.text = rows.ToString(); }
+            return _rowsShown;
+        }
+        private bool CanFewerRows() { return _panelRows.Value > MinPanelRows; }
+        private bool CanMoreRows() { return _panelRows.Value < MaxPanelRows; }
+        private void StepRows(int step)
+        {
+            _panelRows.Value = Mathf.Clamp(_panelRows.Value + step, MinPanelRows, MaxPanelRows);
+            _splitsDirty = true;
+            Ctx.Log.LogInfo("Splits panel: " + _panelRows.Value + " splits shown.");
+        }
+
+        private int ClockNow() { return _timerInPanel.Value ? 0 : 1; }
+        private void SetClock(int clock) { if (clock != ClockNow()) SetTimerInPanel(clock == 0); }
+        private bool ClockColourNow() { return _clockColourCfg.Value; }
+        private void SetClockColour(bool v) { if (v != _clockColourCfg.Value) _clockColourCfg.Value = v; }
+        private int TimeDecimalsNow() { return Mathf.Clamp(TimeDecimals.Value, 0, 3); }
+        private void SetTimeDecimals(int td) { if (td != TimeDecimals.Value) { TimeDecimals.Value = td; _splitsDirty = true; } }
+        private int DeltaDecimalsNow() { return Mathf.Clamp(DeltaDecimals.Value, 0, 3); }
+        private void SetDeltaDecimals(int dd) { if (dd != DeltaDecimals.Value) { DeltaDecimals.Value = dd; _splitsDirty = true; } }
+        private float OpacityNow() { return Opacity; }
+        private GUIContent OpacityShownNow() { return _opacityText; }
+        private void SetOpacity(float op)
+        {
+            // Written half a second after the last move (FlushSplitSettings).
+            _opacityNow = Mathf.Round(op * 100f) / 100f;
+            _opacityPending = true;
+            _writeAt = Time.unscaledTime + 0.5f;
+        }
+        private bool HeadingsNow() { return _headingsCfg.Value; }
+        private void SetHeadings(bool v) { if (v != _headingsCfg.Value) _headingsCfg.Value = v; }
+
+        private void DeclareEditRows(SettingsRegistry s)
+        {
+            s.PageBands(SettingsPages.EditTimer, EditRows.BandGap, EditRows.BandGap);
+            s.Choice(this, SettingGroups.TimerLayout, 10, "edit.timer.look", "", LookChoices, LookNow, SetLook).Rows(MenuRows.SideRow).TipRect(0f, 4f);
+            s.Stepper(this, SettingGroups.TimerLayout, 20, "edit.timer.rows", "Splits shown", RowsShownNow, CanFewerRows, CanMoreRows, StepRows)
+                .Rows(MenuRows.SideRow).Shown(UsesSplitsShown);
+            s.Choice(this, SettingGroups.TimerLayout, 30, "edit.timer.clock", "Clock", ClockChoices, ClockNow, SetClock)
+                .Rows(MenuRows.SideRow).Shown(ClockOnItsOwnShown);
+            s.Tick(this, SettingGroups.TimerLayout, 40, "edit.timer.clockColour", "Clock coloured ahead / behind", ClockColourNow, SetClockColour)
+                .Rows(MenuRows.SideRow).Shown(ClockColouredShown);
+            // one Decimals row as the mock while Delta decimals is cut (T-0849)
+            s.Choice(this, SettingGroups.TimerLayout, 50, "edit.timer.decimals", TimerLayout.DeltaDecimalsOffered ? "Time decimals" : "Decimals", DecimalChoices, TimeDecimalsNow, SetTimeDecimals)
+                .Rows(MenuRows.SideRow).SetOnLit();
+            s.Choice(this, SettingGroups.TimerLayout, 60, "edit.timer.deltaDecimals", "Delta decimals", DecimalChoices, DeltaDecimalsNow, SetDeltaDecimals)
+                .Rows(MenuRows.SideRow).SetOnLit().Shown(DeltaDecimalsShown);
+            s.Fraction(this, SettingGroups.TimerLayout, 70, "edit.timer.backdrop", "Backdrop", OpacityNow, OpacityShownNow, 0f, 100f, SetOpacity)
+                .Rows(MenuRows.SideRow).Shown(UsesBackdrop);
+
+            for (int c = 0; c < ColCount; c++)
+            {
+                ColumnRow row = new ColumnRow { M = this, C = c };
+                s.Tick(this, SettingGroups.TimerColumns, 10 + c * 10, "edit.timer.col" + c, ColOptions[c], row.Get, row.Set).Rows(MenuRows.SideRow).Shown(row.Shown);
+            }
+            // the mock's order: Delta, Live delta (T-0845)
+            s.Part(this, SettingGroups.TimerColumns, 15, "edit.timer.liveDelta", DrawLiveDeltaPart).Shown(LiveDeltaShown);
+            s.Tick(this, SettingGroups.TimerColumns, 1000, "edit.timer.headings", "Headings", HeadingsNow, SetHeadings).Rows(MenuRows.SideRow).Shown(UsesColumns);
+
+            s.Part(this, SettingGroups.TimerUnder, 10, "edit.timer.order", DrawClockOrderPart).Shown(UsesUnderClock);
+            s.Part(this, SettingGroups.TimerHundred, 10, "edit.timer.hundred", DrawHundredPart).Shown(HundredShown);
+            s.Part(this, SettingGroups.TimerColours, 10, "edit.timer.colours", DrawColourPart);
+        }
+
+        private float DrawLiveDeltaPart(float x, float y, float w) { return DrawLiveDeltaTick(y, w); }
+        private float DrawClockOrderPart(float x, float y, float w) { return DrawClockOrder(y, w); }
+        private float DrawHundredPart(float x, float y, float w) { return DrawHundredPicks(y, w); }
+        private float DrawColourPart(float x, float y, float w) { return DrawColourChoices(x, y, w); }
 
         /// Live delta (T-0745), a column of the current split's cell: a
         /// times-only comparison has no path, so the tick is greyed with what
