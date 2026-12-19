@@ -2,6 +2,17 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-19 (merge thread, batch 24)
+
+- **2026-12-19 (project mode: merge thread, batch 23; v0.24.481
+  pre-release, .442-.481 wait for the promote):** merged PR 81 (T-0946
+  flaky ClockText test, per-thread buffer) and PR 82 (T-0947 mouse look
+  held under the new-game start's cover), plus the tester notes (PR 81 /
+  82 checks, T-0533, T-0614 Round 7, T-0791 / T-0792 closed: the opening's
+  x3 fast-forward stays, author 2026-12-19, a note on the moderators'
+  page via T-0483). Tag and smoke (T-0948) from the PC tester. Parked:
+  docs/tasks.md. Next: the coordinator's next runs; docs/areas/cloud.md.
+
 ## Moved out 2026-12-19 (merge thread, batch 23)
 
 - **2026-12-18 (project mode: merge thread, batch 22; v0.24.480

@@ -9,6 +9,15 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.482 - 2026-12-19
+
+- New: Runs and run-mode attempts you send can carry a small performance summary (frame times by area, hitches with their place and cause, loads, hardware; no serials or machine name), so stutters can be found across runners. One "Performance data" tick in the first-start box and Settings > General, on only while sending runs is on.
+- Changed: Settings > General with the practice file loaded is two columns (overlay features and key hints left, runner, sends, updates and performance right) instead of one list that scrolls.
+- Changed: A thin line separates the two columns in Settings > General and Keys.
+- Changed: A new game's start shows the game's own loading screen under the cover until control, instead of going black.
+- Fixed: A Full load no longer removes loose rocks you never picked up.
+- Fixed: Key caps and framed boxes no longer show brighter dots at their corners.
+
 ## v0.24.481 - 2026-12-19
 
 - Fixed: A new game's start: moving the mouse while the screen is black no longer turns the camera, so you face the usual way when control starts.
