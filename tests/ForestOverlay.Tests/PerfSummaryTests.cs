@@ -275,26 +275,86 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void HitchRowsPastTheCapKeepTheLongestInRunOrder()
+        public void AStreamOfSmallHitchesPastTheCapSurvivesAsOneBurst()
         {
             PerfSampler s = new PerfSampler();
             s.Begin(1, 2.5f, 4f, 0, 0);
             Run(s, 100, 16f, 16f);   // warm up
-            for (int i = 0; i < PerfSummary.HitchCap; i++) Run(s, 10, 16f, 50f);
-            for (int i = 0; i < 3; i++) Run(s, 10, 16f, 45f);    // shorter than every kept row: dropped
-            for (int i = 0; i < 4; i++) Run(s, 10, 16f, 200f);   // longer: each replaces the shortest
+            for (int i = 0; i < 2000; i++) Run(s, 10, 16f, 50f);   // a hitch every 210 ms: one stream
             PerfSummary r = s.Snapshot(0, 0);
             Assert.Equal(PerfSummary.HitchCap, r.Hitches.Count);
-            Assert.Equal(7, r.Lost);
-            Assert.Equal(PerfSummary.HitchCap + 7, r.Areas[0].Over);
-            int longRows = 0;
-            for (int i = 0; i < r.Hitches.Count; i++)
-            {
-                if (r.Hitches[i].LengthMs == 200f) longRows++;
-                Assert.NotEqual(45f, r.Hitches[i].LengthMs);
-                if (i > 0) Assert.True(r.Hitches[i].RunMs >= r.Hitches[i - 1].RunMs);
-            }
-            Assert.Equal(4, longRows);
+            Assert.Equal(0, r.Lost);
+            Assert.Equal(2000, r.Areas[0].Over);
+            Assert.Single(r.Bursts);
+            PerfBurst b = r.Bursts[0];
+            Assert.Equal(1500, b.Count);
+            Assert.Equal(1500 * 50.0, b.TotalMs, 1);
+            Assert.Equal(50f, b.WorstMs);
+            Assert.Equal(1499 * 210.0 + 50.0, b.SpanMs, 0);
+            Assert.Equal(r.Hitches[PerfSummary.HitchCap - 1].RunMs + 210L, b.StartMs);
+            Assert.Equal("surface", b.Area);
+            Assert.Equal(1f, b.X);
+        }
+
+        [Fact]
+        public void HitchesPastTheCapSplitIntoBurstsByTheGapAndKeepTheWorstAndCauses()
+        {
+            PerfSampler s = new PerfSampler();
+            s.Begin(1, 2.5f, 4f, 0, 0);
+            Run(s, 100, 16f, 16f);
+            for (int i = 0; i < PerfSummary.HitchCap; i++) Run(s, 10, 16f, 50f);
+            PerfFrame f;
+            Run(s, 100, 16f, 60f);            // 1.6 s quiet: a new burst, 60 ms
+            f = Fr(200f, PerfSampler.AreaSurface, PerfSampler.CauseGc); s.Frame(ref f);   // right after: same burst
+            Run(s, 100, 16f, 55f);            // 1.6 s quiet: another
+            PerfSummary r = s.Snapshot(0, 0);
+            Assert.Equal(2, r.Bursts.Count);
+            Assert.Equal(2, r.Bursts[0].Count);
+            Assert.Equal(200f, r.Bursts[0].WorstMs);
+            Assert.Equal("gc", r.Bursts[0].Cause);
+            Assert.Equal(1, r.Bursts[1].Count);
+            Assert.Equal(55f, r.Bursts[1].SpanMs);
+            Assert.True(r.Bursts[1].StartMs > r.Bursts[0].StartMs + r.Bursts[0].SpanMs);
+        }
+
+        [Fact]
+        public void BurstsRoundTripAndPastTheBurstCapTheLastTakesTheRest()
+        {
+            PerfSummary s = new PerfSummary();
+            PerfBurst b = new PerfBurst();
+            b.StartMs = 12345; b.SpanMs = 4000.5f; b.Count = 80; b.TotalMs = 1500.2f; b.WorstMs = 90f; b.Area = "cave03";
+            b.X = 1.5f; b.Y = -2f; b.Z = 30f; b.Cause = "gc+load";
+            s.Bursts.Add(b);
+            Assert.Contains("perf.burst|12345|4000.5|80|1500.2|90.0|cave03|1.5|-2.0|30.0|gc+load\n", s.Write());
+            PerfSummary r = PerfSummary.Parse("perf|1|2.5|4\n" + s.Write());
+            Assert.Single(r.Bursts);
+            Assert.Equal(12345L, r.Bursts[0].StartMs); Assert.Equal(80, r.Bursts[0].Count);
+            Assert.Equal(4000.5f, r.Bursts[0].SpanMs); Assert.Equal("gc+load", r.Bursts[0].Cause);
+            Assert.Equal(-2f, r.Bursts[0].Y);
+            Assert.True(PerfSummary.IsPerfLine("perf.burst|1"));
+            Assert.Equal("keep\n", PerfSummary.Strip("keep\nperf|1|2.5|4\n" + s.Write()));
+
+            // 300 bursts a second apart: the cap holds, the last takes the rest, nothing is lost
+            PerfSampler sm = new PerfSampler();
+            sm.Begin(1, 2.5f, 4f, 0, 0);
+            Run(sm, 100, 16f, 16f);
+            for (int i = 0; i < PerfSummary.HitchCap; i++) Run(sm, 10, 16f, 50f);
+            for (int i = 0; i < PerfSampler.MaxBursts + 40; i++) Run(sm, 100, 16f, 50f);
+            PerfSummary o = sm.Snapshot(0, 0);
+            Assert.Equal(PerfSampler.MaxBursts, o.Bursts.Count);
+            int n = 0; foreach (PerfBurst x in o.Bursts) n += x.Count;
+            Assert.Equal(PerfSampler.MaxBursts + 40, n);
+        }
+
+        [Fact]
+        public void TheNoticeIsNeverDueWhileAClockRunsAndWaitsForTheTitleOrAReadySummary()
+        {
+            Assert.False(PerfSummary.NoticeDue(true, false, true, true, true));    // a clock runs
+            Assert.False(PerfSummary.NoticeDue(true, true, false, true, true));    // told already
+            Assert.False(PerfSummary.NoticeDue(false, false, false, true, true));  // not collecting
+            Assert.False(PerfSummary.NoticeDue(true, false, false, false, false)); // in game, nothing to send
+            Assert.True(PerfSummary.NoticeDue(true, false, false, true, false));   // the title screen
+            Assert.True(PerfSummary.NoticeDue(true, false, false, false, true));   // a run ended, its summary waits
         }
 
         [Fact]
