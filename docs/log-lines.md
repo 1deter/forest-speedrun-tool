@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-297 prefixes from 1368 log calls.
+297 prefixes from 1369 log calls.
 
 ## `ActionRecorder`
 
@@ -1449,6 +1449,7 @@ Written by NetworkSwitches.cs; info.
 
 - info `Network: Community.UpdateOnStartup was off - Network.CheckAtStartup is off too.`
 - info `Network: check at startup <..>, refresh automatically <..>, test versions <..>.`
+- info `Network: refresh automatically was off - it is always on now (T-0984).`
 
 ## `New game start`
 

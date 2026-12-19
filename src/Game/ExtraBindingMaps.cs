@@ -42,6 +42,7 @@ namespace ForestOverlay.Game
             public string Label;          // the descriptive name
             public string PositiveLabel;  // an axis's sides
             public string NegativeLabel;
+            public int Category = -1;     // the action category (docs/game-notes.md: 1 menus, 7 chat, ...); -1 unread
 
             public string LabelFor(bool negative)
             {
@@ -338,6 +339,8 @@ namespace ForestOverlay.Game
                 info.Name = Prop(at, "name").GetValue(a, null) as string;
                 if (string.IsNullOrEmpty(info.Name)) continue;
                 info.Axis = Prop(at, "type").GetValue(a, null).ToString() == "Axis";
+                PropertyInfo cat = at.GetProperty("categoryId", Any);   // game-notes *Keys with two actions* (T-1007)
+                if (cat != null) { try { info.Category = (int)cat.GetValue(a, null); } catch (Exception) { info.Category = -1; } }
                 info.Label = Nice(Prop(at, "descriptiveName").GetValue(a, null) as string, info.Name);
                 info.PositiveLabel = Nice(Prop(at, "positiveDescriptiveName").GetValue(a, null) as string, info.Label + " +");
                 info.NegativeLabel = Nice(Prop(at, "negativeDescriptiveName").GetValue(a, null) as string, info.Label + " -");

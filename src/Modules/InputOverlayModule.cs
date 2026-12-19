@@ -19,7 +19,9 @@ namespace ForestOverlay.Modules
     //
     // - It reads the raw keys (Input.GetKey), never the game's actions: what
     //   the fingers did. Action names under the keys are optional text (the
-    //   game's default action for the key, Game/GameActions).
+    //   game's default action for the key, Game/GameActions). One addition
+    //   (T-1008): a key remap's input held (Settings > KEY REMAPS, the wheel
+    //   on Jump) lights the key of the action it performs.
     // - Nothing is drawn while a cursor shows (menus, inventory, the F2
     //   window) - except in Edit HUD, where the block can be placed.
     // - Set up in Edit HUD > Inputs (DrawElementPage); saved in the HUD
@@ -244,10 +246,15 @@ namespace ForestOverlay.Modules
             if (_capturing) CaptureKey();
             TrackEditorClicks(editing);
             if (!editing && ReplayInputs()) return;
+            // a key remap (Settings > KEY REMAPS) lights the key of the action it performs (T-1008)
+            if (_controls == null) _controls = Host.Find<GameControlsModule>();
+            bool extras = live && !editing && _controls != null && _controls.HasBindings;
+            if (extras) { GameActions.Ensure(Ctx.Log); extras = GameActions.Ready; }
             for (int i = 0; i < _cells.Count; i++)
             {
                 Cell c = _cells[i];
                 bool down = live && c.Ok && Input.GetKey(c.Code);
+                if (!down && extras) down = ExtraDown(c);
                 // T-0378: a click that runs the editor is not an input
                 if (down && editing && ((c.Code == KeyCode.Mouse0 && _editorClick0) || (c.Code == KeyCode.Mouse1 && _editorClick1))) down = false;
                 c.Down = down;
@@ -269,13 +276,7 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < _cells.Count; i++)
             {
                 Cell c = _cells[i];
-                if (c.ActN < 0)
-                {
-                    // once per cell (its key does not change while the list does not)
-                    c.Acts = new int[InputActionTable.MaxPerKey];
-                    c.Signs = new int[InputActionTable.MaxPerKey];
-                    c.ActN = Math.Max(0, GameActions.Table.Resolve(c.Spot.Key, c.Acts, c.Signs));
-                }
+                EnsureActs(c);
                 bool down = false, used = false;
                 for (int j = 0; j < c.ActN; j++)
                 {
@@ -290,6 +291,25 @@ namespace ForestOverlay.Modules
         }
 
         private bool _replayCells;
+        private GameControlsModule _controls;
+
+        // The cell's key stands for an action an extra binding holds now.
+        private bool ExtraDown(Cell c)
+        {
+            EnsureActs(c);
+            for (int j = 0; j < c.ActN; j++)
+                if (_controls.ExtraHeld(GameActions.Table.NameOf(c.Acts[j]), c.Signs[j] < 0)) return true;
+            return false;
+        }
+
+        // The game actions the cell's key stands for, once per cell (its key does not change while the list does not).
+        private static void EnsureActs(Cell c)
+        {
+            if (c.ActN >= 0) return;
+            c.Acts = new int[InputActionTable.MaxPerKey];
+            c.Signs = new int[InputActionTable.MaxPerKey];
+            c.ActN = Math.Max(0, GameActions.Table.Resolve(c.Spot.Key, c.Acts, c.Signs));
+        }
 
         // A replay with its INPUTS on draws the overlay though Show is off (the replay's own
         // choice, the saved setting untouched, T-0820): the bar's lit word means drawn.
