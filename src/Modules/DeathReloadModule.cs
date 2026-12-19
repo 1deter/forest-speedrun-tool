@@ -528,7 +528,7 @@ namespace ForestOverlay.Modules
             settings.Choice(this, SettingGroups.Deaths, 11, "deaths.ondeath", "On death", Words(RunAnswers), RunPicked, SetRunAnswer).Shown(RunFile);
             settings.Choice(this, SettingGroups.Deaths, 20, "deaths.capture", "Cave capture", Words(KeepSkip), CapturePicked, SetCapture).Off(ReloadRowsOff);
             settings.Choice(this, SettingGroups.Deaths, 30, "deaths.boss", "Boss fight", Words(KeepReload), BossPicked, SetBoss).Off(ReloadRowsOff).Shown(Practice);
-            settings.Choice(this, SettingGroups.Deaths, 40, "deaths.reload", "Reload", Words(InPlaceLoad), InPlacePicked, SetInPlace).Off(ReloadRowsOff).Shown(Practice);
+            settings.Choice(this, SettingGroups.Deaths, 40, "deaths.reload", "Reload", Words(InPlaceLoad), InPlacePicked, SetInPlace).Off(InPlaceOff).Shown(Practice);
             // The practice toggles (god mode, no blood, no stagger) are Settings > GAME's PLAYER (T-0781).
             settings.Claim("deaths.ondeath", _choiceCfg);   // the search rows (T-0958)
             settings.Claim("deaths.capture", _quickLoadCaptureCfg);
@@ -545,6 +545,8 @@ namespace ForestOverlay.Modules
         private bool Practice() { return Ctx.DeathTools != null; }
         private bool RunFile() { return Ctx.DeathTools == null; }
         private bool ReloadRowsOff() { return !DeathRows.ReloadRowsApply(Choice, Practice()); }
+        // Reload also needs the practice file's death tools: without them a write is refused, not a no-op
+        private bool InPlaceOff() { return Ctx.DeathTools == null || ReloadRowsOff(); }
 
         // The practice file's answers are a list (four of them); the run file's two are words.
         private float DrawOnDeathList(float x, float y, float w)
