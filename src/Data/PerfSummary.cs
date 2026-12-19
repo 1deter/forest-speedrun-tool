@@ -7,7 +7,7 @@ namespace ForestOverlay.Data
 {
     // ------------------------------------------------------------------
     // One timed run's (or run mode attempt's) performance summary (T-0953):
-    // frame time by area and by split, every frame over a threshold with its
+    // frame time by area and by split, every hitch with its
     // place and cause, loads, GCs, the PC and the settings that matter. Pure:
     // the plugin's sampler (Core/PerfSampler) fills it, the .run text
     // (Data/AttemptFormat) and the attempt log's `[perf]` section carry it,
@@ -19,7 +19,9 @@ namespace ForestOverlay.Data
     // know (every line starts with `perf`), so a log with this section never
     // breaks a plugin or a site that predates it. Times are milliseconds.
     //
-    //   perf|1|<hitch threshold ms>
+    //   perf|1|<hitch ratio>|<hitch min ms>
+    //                                a hitch: a frame over <ratio> x the median of the last ~2 s of
+    //                                frames and at least <min ms> above that median (relative to the machine)
     //   perf.sys|<cpu>|<threads>|<ram MB>|<gpu>|<vram MB>|<gfx api>|<w>x<h>|<fullscreen 0/1>|<vsync>|<fps cap>|<quality>
     //                                SystemInfo only: no serial, no device name
     //   perf.set|<key>=<value>|...   settings that matter (the core limit, each
@@ -32,12 +34,12 @@ namespace ForestOverlay.Data
     //                                = 100 ms or more; comma separated, `z<n>` = n zeros,
     //                                trailing zeros left off. Any threshold can be
     //                                counted from these.
-    //   perf.hitch|<run ms>|<length ms>|<area>|<x>|<y>|<z>|<cause>
-    //                                a frame over the threshold, <run ms> from the
-    //                                summary's start; cause: scene-load, scene-unload,
+    //   perf.hitch|<run ms>|<length ms>|<median ms>|<area>|<x>|<y>|<z>|<cause>
+    //                                a hitch, <median ms> the rolling median then, <run ms> from the
+    //                                summary's start; past the cap the longest are kept, in run order; cause: scene-load, scene-unload,
     //                                gc, load, unload-assets, forced-gc (joined by
     //                                `+`), empty = none seen
-    //   perf.lost|<n>                hitches past the cap, not listed
+    //   perf.lost|<n>                hitches past the cap, not listed (the shortest)
     //   perf.load|<kind>|<run ms>|<length ms>   a load of the game's (newgame,
     //                                restart, cave, endgame, load), at its end
     //   perf.gc|<count>|<pause ms total>|<heap start KB>|<heap end KB>
@@ -60,6 +62,8 @@ namespace ForestOverlay.Data
     {
         public long RunMs;
         public float LengthMs;
+        /// The rolling median of the frames before it (ms).
+        public float MedianMs;
         public string Area = "";
         public float X, Y, Z;
         public string Cause = "";
@@ -79,14 +83,14 @@ namespace ForestOverlay.Data
         public const int HistBuckets = 101;
         /// Hitch rows kept; the rest are counted in Lost.
         public const int HitchCap = 500;
-        /// The default threshold (Core's Site.PerfHitchMs; FrameTimer.SpikeMs's value).
-        public const float DefaultHitchMs = 25f;
+        /// The hitch rule's defaults (config Site.PerfHitchRatio / Site.PerfHitchMinMs).
+        public const float DefaultHitchRatio = 2.5f, DefaultHitchMinMs = 4f;
 
         public const string HeaderKey = "perf", SysKey = "perf.sys", SetKey = "perf.set", AreaKey = "perf.area",
                             SplitKey = "perf.split", HistKey = "perf.hist", HitchKey = "perf.hitch",
                             LostKey = "perf.lost", LoadKey = "perf.load", GcKey = "perf.gc";
 
-        public float HitchMs = DefaultHitchMs;
+        public float HitchRatio = DefaultHitchRatio, HitchMinMs = DefaultHitchMinMs;
 
         public bool HasSys;
         public string Cpu = "", Gpu = "", GfxApi = "", Quality = "";
@@ -162,7 +166,7 @@ namespace ForestOverlay.Data
 
         public void Write(StringBuilder sb)
         {
-            sb.Append(HeaderKey).Append('|').Append(Version.ToString(CultureInfo.InvariantCulture)).Append('|').Append(F1(HitchMs)).Append('\n');
+            sb.Append(HeaderKey).Append('|').Append(Version.ToString(CultureInfo.InvariantCulture)).Append('|').Append(F2(HitchRatio)).Append('|').Append(F2(HitchMinMs)).Append('\n');
             if (HasSys)
             {
                 sb.Append(SysKey).Append('|').Append(Clean(Cpu)).Append('|').Append(I(Threads)).Append('|').Append(I(RamMb))
@@ -187,7 +191,7 @@ namespace ForestOverlay.Data
             {
                 PerfHitch h = Hitches[i];
                 sb.Append(HitchKey).Append('|').Append(h.RunMs.ToString(CultureInfo.InvariantCulture)).Append('|').Append(F1(h.LengthMs))
-                  .Append('|').Append(Clean(h.Area)).Append('|').Append(F1(h.X)).Append('|').Append(F1(h.Y)).Append('|').Append(F1(h.Z))
+                  .Append('|').Append(F1(h.MedianMs)).Append('|').Append(Clean(h.Area)).Append('|').Append(F1(h.X)).Append('|').Append(F1(h.Y)).Append('|').Append(F1(h.Z))
                   .Append('|').Append(Clean(h.Cause)).Append('\n');
             }
             int lost = Lost + (Hitches.Count - shown);
@@ -312,9 +316,9 @@ namespace ForestOverlay.Data
                 if (p[0] == HeaderKey)
                 {
                     int v;
-                    if (p.Length < 3 || !int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out v)) continue;
+                    if (p.Length < 4 || !int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out v)) continue;
                     if (s == null) s = new PerfSummary();
-                    s.HitchMs = Fl(p[2]);
+                    s.HitchRatio = Fl(p[2]); s.HitchMinMs = Fl(p[3]);
                     continue;
                 }
                 if (s == null) continue;
@@ -351,10 +355,10 @@ namespace ForestOverlay.Data
                         hists[p[1]] = h;
                         break;
                     case HitchKey:
-                        if (p.Length < 8) break;
+                        if (p.Length < 9) break;
                         PerfHitch ph = new PerfHitch();
-                        ph.RunMs = Lo(p[1]); ph.LengthMs = Fl(p[2]); ph.Area = p[3];
-                        ph.X = Fl(p[4]); ph.Y = Fl(p[5]); ph.Z = Fl(p[6]); ph.Cause = p[7];
+                        ph.RunMs = Lo(p[1]); ph.LengthMs = Fl(p[2]); ph.MedianMs = Fl(p[3]); ph.Area = p[4];
+                        ph.X = Fl(p[5]); ph.Y = Fl(p[6]); ph.Z = Fl(p[7]); ph.Cause = p[8];
                         s.Hitches.Add(ph);
                         break;
                     case LostKey:
@@ -408,6 +412,7 @@ namespace ForestOverlay.Data
         private static string CleanKey(string s) { return Clean(s).Replace('=', ' '); }
 
         private static string I(int v) { return v.ToString(CultureInfo.InvariantCulture); }
+        private static string F2(float v) { return v.ToString("0.0#", CultureInfo.InvariantCulture); }
         private static string F1(float v) { return v.ToString("0.0", CultureInfo.InvariantCulture); }
 
         private static int In(string s)

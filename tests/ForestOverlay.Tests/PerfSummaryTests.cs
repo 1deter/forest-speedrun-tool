@@ -11,7 +11,7 @@ namespace ForestOverlay.Tests
         private static PerfSummary Sample()
         {
             PerfSummary s = new PerfSummary();
-            s.HitchMs = 25f;
+            s.HitchRatio = 2.5f; s.HitchMinMs = 4f;
             s.HasSys = true;
             s.Cpu = "AMD Ryzen|7 7800X3D"; s.Threads = 16; s.RamMb = 32768; s.Gpu = "RTX 4070"; s.VramMb = 12000;
             s.GfxApi = "Direct3D11"; s.Width = 2560; s.Height = 1440; s.Fullscreen = true; s.Vsync = 0; s.FpsCap = 144; s.Quality = "High";
@@ -24,7 +24,7 @@ namespace ForestOverlay.Tests
             s.Areas.Add(a);
             PerfStat sp = new PerfStat(); sp.Name = "0"; sp.Frames = 10; sp.TotalMs = 170; sp.P50 = 17; sp.P99 = 20; sp.Worst = 21; sp.Over = 0;
             s.Splits.Add(sp);
-            PerfHitch h = new PerfHitch(); h.RunMs = 12345; h.LengthMs = 250.2f; h.Area = "surface"; h.X = 1.5f; h.Y = -2f; h.Z = 300f; h.Cause = "gc+scene-load";
+            PerfHitch h = new PerfHitch(); h.RunMs = 12345; h.LengthMs = 250.2f; h.MedianMs = 16.5f; h.Area = "surface"; h.X = 1.5f; h.Y = -2f; h.Z = 300f; h.Cause = "gc+scene-load";
             s.Hitches.Add(h);
             PerfLoad l = new PerfLoad(); l.Kind = "newgame"; l.RunMs = 9000; l.LengthMs = 4100.4f;
             s.Loads.Add(l);
@@ -37,11 +37,12 @@ namespace ForestOverlay.Tests
         {
             PerfSummary s = Sample();
             string text = s.Write();
-            Assert.StartsWith("perf|1|25.0\n", text);
+            Assert.StartsWith("perf|1|2.5|4.0\n", text);
+            Assert.Contains("\nperf.hitch|12345|250.2|16.5|surface|1.5|-2.0|300.0|gc+scene-load\n", text);
             Assert.DoesNotContain("\r", text);
             PerfSummary b = PerfSummary.Parse(text);
             Assert.NotNull(b);
-            Assert.Equal(25f, b.HitchMs);
+            Assert.Equal(2.5f, b.HitchRatio); Assert.Equal(4f, b.HitchMinMs); Assert.Equal(16.5f, b.Hitches[0].MedianMs);
             Assert.True(b.HasSys);
             Assert.Equal("AMD Ryzen 7 7800X3D", b.Cpu);   // the | was cleaned
             Assert.Equal(16, b.Threads); Assert.Equal(2560, b.Width); Assert.Equal(1440, b.Height);
@@ -120,9 +121,9 @@ namespace ForestOverlay.Tests
         [Fact]
         public void ParseSkipsShortLinesAndUnknownPerfLines()
         {
-            PerfSummary b = PerfSummary.Parse("perf|1|50\nperf.area|surface|1\nperf.future|1|2\nperf.hitch|1|2\nperf.load|load|5|6\n");
+            PerfSummary b = PerfSummary.Parse("perf|1|3|5\nperf.area|surface|1\nperf.future|1|2\nperf.hitch|1|2|3\nperf.load|load|5|6\n");
             Assert.NotNull(b);
-            Assert.Equal(50f, b.HitchMs);
+            Assert.Equal(3f, b.HitchRatio); Assert.Equal(5f, b.HitchMinMs);
             Assert.Empty(b.Areas); Assert.Empty(b.Hitches);
             Assert.Single(b.Loads);
         }
@@ -195,12 +196,12 @@ namespace ForestOverlay.Tests
         public void SamplerCountsByAreaAndSplitAndKeepsHitchesWithTheirCause()
         {
             PerfSampler s = new PerfSampler();
-            s.Begin(3, 25f, 1000, 0);
+            s.Begin(3, 2.5f, 4f, 1000, 0);
             PerfFrame f;
             for (int i = 0; i < 98; i++) { f = Fr(16.4f); s.Frame(ref f); }
             s.SetSplit(1);
             f = Fr(80f, PerfSampler.AreaCave + 2, PerfSampler.CauseSceneLoad | PerfSampler.CauseGc, false, 1); s.Frame(ref f);
-            f = Fr(30f, PerfSampler.AreaCave + 2, 0, false, 1); s.Frame(ref f);
+            f = Fr(50f, PerfSampler.AreaCave + 2, 0, false, 1); s.Frame(ref f);
             PerfSummary r = s.Snapshot(2000, 1);
             Assert.Equal(2, r.Areas.Count);
             Assert.Equal("surface", r.Areas[0].Name);
@@ -223,24 +224,84 @@ namespace ForestOverlay.Tests
             Assert.Equal(r.Areas[1].Over, PerfSummary.OverFromHist(r.Areas[1].Hist, 25f));
         }
 
+        // a steady stretch of `n` frames of `ms`, then one frame of `len`
+        private static void Run(PerfSampler s, int n, float ms, float len)
+        {
+            PerfFrame f = Fr(ms);
+            for (int i = 0; i < n; i++) s.Frame(ref f);
+            f = Fr(len); s.Frame(ref f);
+        }
+
         [Fact]
-        public void SamplerHitchRowsStopAtTheCapAndCountTheRest()
+        public void HitchIsRelativeToTheMachinesMedian()
+        {
+            // steady 3 ms, then 12 ms: a hitch (over 7.5 ms and 4 ms above)
+            PerfSampler s = new PerfSampler();
+            s.Begin(1, 2.5f, 4f, 0, 0);
+            Run(s, 400, 3f, 12f);
+            PerfSummary r = s.Snapshot(0, 0);
+            Assert.Single(r.Hitches);
+            Assert.Equal(12f, r.Hitches[0].LengthMs);
+            Assert.Equal(3f, r.Hitches[0].MedianMs, 1);
+            Assert.Equal(1, r.Areas[0].Over);
+            // steady 16 ms, then 30 ms: under 2.5x (40 ms)
+            s.Begin(1, 2.5f, 4f, 0, 0);
+            Run(s, 150, 16f, 30f);
+            Assert.Empty(s.Snapshot(0, 0).Hitches);
+            // a 1 ms median and a 5 ms frame: over 2.5x but not 4 ms above
+            s.Begin(1, 2.5f, 4f, 0, 0);
+            Run(s, 800, 1f, 5f);
+            Assert.Empty(s.Snapshot(0, 0).Hitches);
+            // and a 6 ms one is
+            Run(s, 0, 1f, 6f);
+            Assert.Single(s.Snapshot(0, 0).Hitches);
+            // nothing is called before the window has warmed up
+            s.Begin(1, 2.5f, 4f, 0, 0);
+            Run(s, 10, 3f, 50f);
+            Assert.Empty(s.Snapshot(0, 0).Hitches);
+        }
+
+        [Fact]
+        public void TheMedianFollowsTheWindowNotTheWholeRun()
         {
             PerfSampler s = new PerfSampler();
-            s.Begin(1, 25f, 0, 0);
-            PerfFrame f = Fr(40f);
-            for (int i = 0; i < PerfSummary.HitchCap + 7; i++) s.Frame(ref f);
+            s.Begin(1, 2.5f, 4f, 0, 0);
+            Run(s, 300, 16f, 16f);       // 5 s of 16 ms: the old frames have left the window
+            Run(s, 3000, 3f, 3f);        // 9 s of 3 ms
+            Run(s, 0, 3f, 12f);
+            PerfSummary r = s.Snapshot(0, 0);
+            Assert.Equal(12f, r.Hitches[r.Hitches.Count - 1].LengthMs);
+            Assert.Equal(3f, r.Hitches[r.Hitches.Count - 1].MedianMs, 1);
+        }
+
+        [Fact]
+        public void HitchRowsPastTheCapKeepTheLongestInRunOrder()
+        {
+            PerfSampler s = new PerfSampler();
+            s.Begin(1, 2.5f, 4f, 0, 0);
+            Run(s, 100, 16f, 16f);   // warm up
+            for (int i = 0; i < PerfSummary.HitchCap; i++) Run(s, 10, 16f, 50f);
+            for (int i = 0; i < 3; i++) Run(s, 10, 16f, 45f);    // shorter than every kept row: dropped
+            for (int i = 0; i < 4; i++) Run(s, 10, 16f, 200f);   // longer: each replaces the shortest
             PerfSummary r = s.Snapshot(0, 0);
             Assert.Equal(PerfSummary.HitchCap, r.Hitches.Count);
             Assert.Equal(7, r.Lost);
             Assert.Equal(PerfSummary.HitchCap + 7, r.Areas[0].Over);
+            int longRows = 0;
+            for (int i = 0; i < r.Hitches.Count; i++)
+            {
+                if (r.Hitches[i].LengthMs == 200f) longRows++;
+                Assert.NotEqual(45f, r.Hitches[i].LengthMs);
+                if (i > 0) Assert.True(r.Hitches[i].RunMs >= r.Hitches[i - 1].RunMs);
+            }
+            Assert.Equal(4, longRows);
         }
 
         [Fact]
         public void SamplerTimesLoadsAndNamesTheirKind()
         {
             PerfSampler s = new PerfSampler();
-            s.Begin(1, 25f, 0, 0);
+            s.Begin(1, 2.5f, 4f, 0, 0);
             PerfFrame f = Fr(16f); s.Frame(ref f);
             f = Fr(500f, PerfSampler.AreaSurface, 0, true); s.Frame(ref f);
             f = Fr(500f, PerfSampler.AreaSurface, 0, true); s.Frame(ref f);
@@ -259,7 +320,7 @@ namespace ForestOverlay.Tests
         public void SamplerAllocatesNothingPerFrame()
         {
             PerfSampler s = new PerfSampler();
-            s.Begin(4, 25f, 0, 0);
+            s.Begin(4, 2.5f, 4f, 0, 0);
             PerfFrame f = Fr(16f);
             for (int i = 0; i < 2000; i++) s.Frame(ref f);   // warm up
             long before = GC.GetAllocatedBytesForCurrentThread();
@@ -282,13 +343,13 @@ namespace ForestOverlay.Tests
             PerfSampler s = new PerfSampler();
             PerfFrame f = Fr(99f);
             s.Frame(ref f);
-            s.Begin(1, 25f, 0, 0);
+            s.Begin(1, 2.5f, 4f, 0, 0);
             Assert.Empty(s.Snapshot(0, 0).Areas);
             s.Frame(ref f);
             s.End();
             s.Frame(ref f);
             Assert.Equal(1, s.Snapshot(0, 0).Areas[0].Frames);
-            s.Begin(1, 25f, 0, 0);
+            s.Begin(1, 2.5f, 4f, 0, 0);
             Assert.Empty(s.Snapshot(0, 0).Areas);
         }
 

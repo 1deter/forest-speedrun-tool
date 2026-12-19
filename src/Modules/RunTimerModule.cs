@@ -877,8 +877,8 @@ namespace ForestOverlay.Modules
             try
             {
                 done.Perf = Ctx.Perf.Build(_perfSampler, Ctx.Config);
-                Ctx.Log.LogInfo("Upload: performance summary of '" + done.AnchorLabel + "': " + done.Perf.Hitches.Count + " slow frame(s) of " +
-                                done.Perf.HitchMs.ToString("0") + " ms or more, " + done.Perf.Loads.Count + " load(s), GC x" + done.Perf.GcCount + ".");
+                Ctx.Log.LogInfo("Upload: performance summary of '" + done.AnchorLabel + "': " + done.Perf.Hitches.Count + " hitch(es) " +
+                                "(over " + done.Perf.HitchRatio.ToString("0.0#") + "x the median, " + done.Perf.HitchMinMs.ToString("0.0#") + " ms or more above it), " + done.Perf.Loads.Count + " load(s), GC x" + done.Perf.GcCount + ".");
             }
             catch (System.Exception ex) { Ctx.Log.LogWarning("Upload: performance summary not made: " + ex.Message); }
             _perfSampler.End();

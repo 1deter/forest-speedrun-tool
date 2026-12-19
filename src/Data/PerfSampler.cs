@@ -29,14 +29,27 @@ namespace ForestOverlay.Data
     // frame count, the time, the worst frame, the frames over the threshold
     // and a 1 ms histogram (p50 / p99 come from it, and the area's
     // histogram goes in the summary so any threshold can be counted later).
-    // Every frame over the threshold is a row until the cap; a load is the
-    // stretch the game's load flag is down.
+    // A hitch is relative to the machine: a frame over `ratio` x the median
+    // of the last ~2 s of frames and at least `minMs` above it. The median
+    // comes from a ring of the window's frames and a 0.1 ms histogram of them
+    // (a tracked median bucket, moved a step at a time): no allocation, a few
+    // operations a frame. Every frame enters the window, hitches too, but is
+    // judged against the frames before it. No hitch is called until the window
+    // holds WarmMs of frames and WarmFrames of them (a load's first seconds
+    // are not judged against nothing). Hitch rows: until the cap, then the
+    // longest are kept (the shortest kept is replaced), the rest counted;
+    // written in run-time order. A load is the stretch the game's load flag is down.
     // ------------------------------------------------------------------
     public sealed class PerfSampler
     {
         public const int AreaSurface = 0, AreaEndgame = 1, AreaCave = 2;
         public static readonly int AreaCount = AreaCave + EventNames.Caves.Length;
         public const int MaxSplitRows = 64, MaxLoads = 64;
+        /// The median's window: by time, bounded in frames; no hitch before WarmMs and WarmFrames.
+        public const double WindowMs = 2000.0, WarmMs = 500.0;
+        public const int WindowFrames = 2048, WarmFrames = 30;
+        private const float FineMs = 0.1f;
+        private const int FineBuckets = 1001;   // 0.1 ms steps to 100 ms, the last = 100 ms and more
 
         public const int CauseSceneLoad = 1, CauseSceneUnload = 2, CauseGc = 4, CauseLoad = 8, CauseUnloadAssets = 16, CauseForcedGc = 32;
         public const int LoadPlain = 0, LoadNewGame = 1, LoadCave = 2, LoadEndgame = 3;
@@ -79,12 +92,12 @@ namespace ForestOverlay.Data
             public float Worst;
             public readonly int[] Hist = new int[PerfSummary.HistBuckets];
 
-            public void Add(float dt, float threshold)
+            public void Add(float dt, bool hitch)
             {
                 Frames++;
                 TotalMs += dt;
                 if (dt > Worst) Worst = dt;
-                if (dt >= threshold) Over++;
+                if (hitch) Over++;
                 Hist[PerfSummary.Bucket(dt)]++;
             }
 
@@ -101,6 +114,7 @@ namespace ForestOverlay.Data
 
         private readonly long[] _hitchMs = new long[PerfSummary.HitchCap];
         private readonly float[] _hitchLen = new float[PerfSummary.HitchCap];
+        private readonly float[] _hitchMed = new float[PerfSummary.HitchCap];
         private readonly float[] _hitchX = new float[PerfSummary.HitchCap];
         private readonly float[] _hitchY = new float[PerfSummary.HitchCap];
         private readonly float[] _hitchZ = new float[PerfSummary.HitchCap];
@@ -118,7 +132,13 @@ namespace ForestOverlay.Data
         private int _loadHint, _loadFromArea;
 
         private double _clockMs;
-        private float _hitchThreshold = PerfSummary.DefaultHitchMs;
+        private float _ratio = PerfSummary.DefaultHitchRatio, _minMs = PerfSummary.DefaultHitchMinMs;
+
+        // the rolling window
+        private readonly float[] _winDt = new float[WindowFrames];
+        private readonly int[] _fine = new int[FineBuckets];
+        private int _winHead, _winCount, _medB, _below;
+        private double _winMs;
         private int _gc0, _gcLast;
         private double _gcPauseMs;
         private long _heap0;
@@ -131,8 +151,8 @@ namespace ForestOverlay.Data
         public bool Active { get; private set; }
 
         /// Starts a summary: `splitRows` split rows (the run's checkpoints and its end), the
-        /// frame threshold in ms, the heap now (KB) and the GC count now.
-        public void Begin(int splitRows, float hitchMs, long heapKb, int gcCount)
+        /// hitch rule (ratio x median, at least minMs above it), the heap now (KB) and the GC count now.
+        public void Begin(int splitRows, float ratio, float minMs, long heapKb, int gcCount)
         {
             if (splitRows < 1) splitRows = 1;
             if (splitRows > MaxSplitRows) splitRows = MaxSplitRows;
@@ -146,7 +166,10 @@ namespace ForestOverlay.Data
             _split = 0;
             _hitches = 0; _lost = 0; _loads = 0; _inLoad = false;
             _clockMs = 0.0;
-            _hitchThreshold = hitchMs > 0f ? hitchMs : PerfSummary.DefaultHitchMs;
+            _ratio = ratio > 1f ? ratio : PerfSummary.DefaultHitchRatio;
+            _minMs = minMs >= 0f ? minMs : PerfSummary.DefaultHitchMinMs;
+            Array.Clear(_fine, 0, _fine.Length);
+            _winHead = 0; _winCount = 0; _winMs = 0.0; _medB = 0; _below = 0;
             _gc0 = gcCount; _gcLast = gcCount; _gcPauseMs = 0.0;
             _heap0 = heapKb;
             Active = true;
@@ -171,8 +194,17 @@ namespace ForestOverlay.Data
             long runMs = (long)_clockMs;
             int area = f.Area >= 0 && f.Area < AreaCount ? f.Area : AreaSurface;
 
-            _areas[area].Add(dt, _hitchThreshold);
-            _splits[_split].Add(dt, _hitchThreshold);
+            float median = 0f;
+            bool hitch = false;
+            if (_winMs >= WarmMs && _winCount >= WarmFrames)
+            {
+                median = _medB >= FineBuckets - 1 ? 100f : (_medB + 0.5f) * FineMs;
+                hitch = dt > _ratio * median && dt - median >= _minMs;
+            }
+            Push(dt);
+
+            _areas[area].Add(dt, hitch);
+            _splits[_split].Add(dt, hitch);
 
             if (f.GcCount != _gcLast)
             {
@@ -180,16 +212,24 @@ namespace ForestOverlay.Data
                 _gcPauseMs += dt;   // the frame a collection ran in is about its pause (PerfMonitor's reading)
             }
 
-            if (dt >= _hitchThreshold)
+            if (hitch)
             {
-                if (_hitches < PerfSummary.HitchCap)
+                int i = -1;
+                if (_hitches < PerfSummary.HitchCap) i = _hitches++;
+                else
                 {
-                    int i = _hitches++;
-                    _hitchMs[i] = runMs; _hitchLen[i] = dt; _hitchArea[i] = (short)area;
+                    // full: the shortest kept row goes if this one is longer
+                    int min = 0;
+                    for (int k = 1; k < _hitches; k++) if (_hitchLen[k] < _hitchLen[min]) min = k;
+                    if (dt > _hitchLen[min]) i = min;
+                    _lost++;
+                }
+                if (i >= 0)
+                {
+                    _hitchMs[i] = runMs; _hitchLen[i] = dt; _hitchMed[i] = median; _hitchArea[i] = (short)area;
                     _hitchX[i] = f.X; _hitchY[i] = f.Y; _hitchZ[i] = f.Z;
                     _hitchCause[i] = (byte)(f.Causes & 63);
                 }
-                else _lost++;
             }
 
             // A load is the frames the game's flag was down: its length is their time.
@@ -216,11 +256,46 @@ namespace ForestOverlay.Data
             }
         }
 
+        private static int FineBucket(float ms)
+        {
+            if (!(ms >= 0f)) return 0;
+            if (ms >= 100f) return FineBuckets - 1;
+            return (int)(ms * 10f);
+        }
+
+        // The window gets `dt`; frames leave from the old end while it is over WindowMs
+        // or full. The median bucket (the (n+1)/2'th frame, counting up) is kept by
+        // moving it as far as the counts need.
+        private void Push(float dt)
+        {
+            while (_winCount > 0 && (_winMs + dt > WindowMs || _winCount >= WindowFrames))
+            {
+                int tail = _winHead - _winCount;
+                if (tail < 0) tail += WindowFrames;
+                float old = _winDt[tail];
+                int ob = FineBucket(old);
+                _fine[ob]--;
+                if (ob < _medB) _below--;
+                _winMs -= old;
+                _winCount--;
+            }
+            int b = FineBucket(dt);
+            _winDt[_winHead] = dt;
+            _winHead = _winHead + 1 == WindowFrames ? 0 : _winHead + 1;
+            _fine[b]++;
+            if (b < _medB) _below++;
+            _winMs += dt;
+            _winCount++;
+            int k = (_winCount + 1) / 2;
+            while (_below >= k && _medB > 0) { _medB--; _below -= _fine[_medB]; }
+            while (_below + _fine[_medB] < k && _medB < FineBuckets - 1) { _below += _fine[_medB]; _medB++; }
+        }
+
         /// The summary so far (allocates; once a run). The caller adds the system and settings.
         public PerfSummary Snapshot(long heapKbNow, int gcCountNow)
         {
             PerfSummary s = new PerfSummary();
-            s.HitchMs = _hitchThreshold;
+            s.HitchRatio = _ratio; s.HitchMinMs = _minMs;
             for (int a = 0; a < _areas.Length; a++)
             {
                 Bin b = _areas[a];
@@ -237,9 +312,12 @@ namespace ForestOverlay.Data
             for (int i = 0; i < _hitches; i++)
             {
                 PerfHitch h = new PerfHitch();
-                h.RunMs = _hitchMs[i]; h.LengthMs = _hitchLen[i]; h.Area = AreaNames[_hitchArea[i]];
+                h.RunMs = _hitchMs[i]; h.LengthMs = _hitchLen[i]; h.MedianMs = _hitchMed[i]; h.Area = AreaNames[_hitchArea[i]];
                 h.X = _hitchX[i]; h.Y = _hitchY[i]; h.Z = _hitchZ[i]; h.Cause = CauseNames[_hitchCause[i]];
-                s.Hitches.Add(h);
+                // insertion by run time (a replaced row is out of order; at most 500, once a run)
+                int at = s.Hitches.Count;
+                while (at > 0 && s.Hitches[at - 1].RunMs > h.RunMs) at--;
+                s.Hitches.Insert(at, h);
             }
             s.Lost = _lost;
             for (int i = 0; i < _loads; i++)

@@ -523,7 +523,7 @@ record's path and events with the video (T-0479).
 SendPerformance` on (the default; Settings > General "Performance data"; a
 one-time notice, `ToldPerformance`), an attempt's log ends with
 `[perf]` and its `perf` lines (frame time by area and split, a 1 ms
-histogram per area, every frame over `[Site] PerfHitchMs` (25) with its
+histogram per area, every hitch (a frame over `[Site] PerfHitchRatio` (2.5) x the median of the last ~2 s and `PerfHitchMinMs` (4) above it) with its
 place and cause, loads, GCs, the PC and settings). It follows the report,
 is not folded into the chain and the site's `Replay.Perf` holds it; a log
 without it reads as before. The line format is in the header of

@@ -117,10 +117,13 @@ namespace ForestOverlay.Modules
                 "load lengths, garbage collections, the PC model and graphics settings. No effect while sending is off.");
             _perfTold = ctx.Config.Bind("Site", "ToldPerformance", false,
                 "The one-time notice that sent runs now carry a performance summary has been shown.");
-            _perfMs = ctx.Config.Bind("Site", "PerfHitchMs", PerfSummary.DefaultHitchMs,
-                "The performance summary lists every frame at least this long (ms) with its place and cause. The summary's histograms " +
-                "carry every frame time anyway.");
-            ctx.Perf.HitchMs = _perfMs.Value > 0f ? _perfMs.Value : PerfSummary.DefaultHitchMs;
+            _perfRatio = ctx.Config.Bind("Site", "PerfHitchRatio", PerfSummary.DefaultHitchRatio,
+                "The performance summary lists a frame as a hitch when it is longer than this many times the median frame of the last " +
+                "two seconds (and at least PerfHitchMinMs above it), with its place and cause. The histograms carry every frame time anyway.");
+            _perfMin = ctx.Config.Bind("Site", "PerfHitchMinMs", PerfSummary.DefaultHitchMinMs,
+                "A hitch is also at least this many ms longer than the median frame (so a 1 ms frame beside a 0.4 ms one is not one).");
+            ctx.Perf.HitchRatio = _perfRatio.Value > 1f ? _perfRatio.Value : PerfSummary.DefaultHitchRatio;
+            ctx.Perf.HitchMinMs = _perfMin.Value >= 0f ? _perfMin.Value : PerfSummary.DefaultHitchMinMs;
 
             InitHold(ctx.Config);
 
@@ -224,7 +227,7 @@ namespace ForestOverlay.Modules
 
         // --- the performance summary's consent (T-0953) -------------------------
         private ConfigEntry<bool> _perfOn, _perfTold;
-        private ConfigEntry<float> _perfMs;
+        private ConfigEntry<float> _perfRatio, _perfMin;
 
         /// Settings > General's "Performance data" switch (its own, but only ever in effect with a send answer yes).
         public bool PerfSwitch

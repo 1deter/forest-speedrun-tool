@@ -27,8 +27,8 @@ namespace ForestOverlay.Core
     // ------------------------------------------------------------------
     public sealed class PerfFeed
     {
-        /// The frame threshold in ms a summary uses (config Site.PerfHitchMs, bound by the upload module).
-        public float HitchMs = PerfSummary.DefaultHitchMs;
+        /// The hitch rule a summary uses (config Site.PerfHitchRatio / PerfHitchMinMs, bound by the upload module).
+        public float HitchRatio = PerfSummary.DefaultHitchRatio, HitchMinMs = PerfSummary.DefaultHitchMinMs;
 
         private readonly List<PerfSampler> _samplers = new List<PerfSampler>();
         private bool _installed;
@@ -46,7 +46,7 @@ namespace ForestOverlay.Core
         public void Start(PerfSampler s, int splitRows)
         {
             if (!_installed) Install();
-            s.Begin(splitRows, HitchMs, HeapKb(), SafeGc());
+            s.Begin(splitRows, HitchRatio, HitchMinMs, HeapKb(), SafeGc());
         }
 
         /// The summary so far, with the PC and settings; does not stop `s`.

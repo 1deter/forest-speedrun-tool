@@ -2995,9 +2995,9 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 
 - info `Upload: opened '<s.Id>' on the website.`
 - warning `Upload: performance summary not made: <ex.Message>`
-- info `Upload: performance summary of <_attemptId>: <s.Hitches.Count> slow frame(s) of <..> ms or more, <s.Loads.Count> load(s), GC x<s.GcCount>.`
+- info `Upload: performance summary of <_attemptId>: <s.Hitches.Count> hitch(es) (over <..>x the median, <..> ms or more above it), <s.Loads.Count> load(s), GC x<s.GcCount>.`
 - warning `Upload: performance summary not made: <ex.Message>`
-- info `Upload: performance summary of '<done.AnchorLabel>': <done.Perf.Hitches.Count> slow frame(s) of <..> ms or more, <done.Perf.Loads.Count> load(s), GC x<done.Perf.GcCount>.`
+- info `Upload: performance summary of '<done.AnchorLabel>': <done.Perf.Hitches.Count> hitch(es) (over <..>x the median, <..> ms or more above it), <done.Perf.Loads.Count> load(s), GC x<done.Perf.GcCount>.`
 - warning `Upload: held runs not shown - token refused (401).`
 - warning `Upload: held runs not shown yet: <..>; retry in 30 s.`
 - info `Upload: held runs shown - <runs> run(s) and <attempts> attempt(s) are on the website's lists now.`
