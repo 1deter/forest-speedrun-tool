@@ -696,6 +696,121 @@ namespace ForestOverlay.Core
             if (s.AskedEntry != null && !s.AskedEntry.Value) s.AskedEntry.Value = true;
         }
 
+        // --- by its id, as text (T-0958: the bridge's `setting`) ------------------------------
+        // Read and written by the same paths a click takes (a tick's write and log line, a
+        // choice's setter, a slider's number snapped to its step). Not on a draw path.
+
+        /// How many settings are declared; SettingAt(i) for i below it (dead ones included).
+        public int SettingCount { get { return _settings.Count; } }
+        public Setting SettingAt(int i) { return _settings[i]; }
+        public bool IsLive(Setting s) { return s != null && !s.Dead; }
+
+        /// The setting's value in words: on / off, the picked word, the number, a stepper's or a
+        /// fraction's shown words; "-" for an action or a part (no value of its own).
+        public string ValueText(Setting s)
+        {
+            switch (s.Def.Kind)
+            {
+                case SettingKind.Tick: return Value(s) ? "on" : "off";
+                case SettingKind.Choice:
+                {
+                    int i = s.GetInt();
+                    return i >= 0 && i < s.Words.Length ? s.Words[i].text : "(none)";
+                }
+                case SettingKind.Slider:
+                    return SliderNumber.Format(s.FloatEntry != null ? s.FloatEntry.Value : s.GetFloat(), s.Decimals);
+                case SettingKind.Stepper:
+                case SettingKind.Fraction:
+                {
+                    GUIContent c = s.ValueNow != null ? s.ValueNow() : null;
+                    return c != null ? c.text : "";
+                }
+                default: return "-";
+            }
+        }
+
+        /// What a row takes, for the listing: on|off, the words, the range, up|down, click.
+        public string TakesText(Setting s)
+        {
+            switch (s.Def.Kind)
+            {
+                case SettingKind.Tick: return "on|off";
+                case SettingKind.Choice:
+                {
+                    string[] w = new string[s.Words.Length];
+                    for (int i = 0; i < w.Length; i++) w[i] = s.Words[i].text;
+                    return string.Join("|", w);
+                }
+                case SettingKind.Slider: return SliderNumber.Format(s.Min, s.Decimals) + ".." + SliderNumber.Format(s.Max, s.Decimals);
+                case SettingKind.Fraction: return SliderNumber.Format(s.ShownMin, 0) + ".." + SliderNumber.Format(s.ShownMax, 0);
+                case SettingKind.Stepper: return "up|down";
+                case SettingKind.Action: return "click";
+                default: return "(drawn by its module)";
+            }
+        }
+
+        /// Sets the setting from words (Data/SettingText); null when done, else why not.
+        public string SetText(Setting s, string text)
+        {
+            if (s == null || s.Dead) return "not declared or dropped";
+            switch (s.Def.Kind)
+            {
+                case SettingKind.Tick:
+                {
+                    bool on;
+                    if (!BridgeSetup.TryParseSwitch(text, out on)) return "a tick takes on or off";
+                    if (s.OffIf != null && s.OffIf()) return "the row is held now (greyed)";
+                    if (Value(s) != on) Set(s, on);
+                    return null;
+                }
+                case SettingKind.Choice:
+                {
+                    string[] w = new string[s.Words.Length];
+                    for (int i = 0; i < w.Length; i++) w[i] = s.Words[i].text;
+                    int a;
+                    if (!SettingText.TryWord(text, w, out a)) return "a choice of " + string.Join(" | ", w);
+                    if (s.OffIf != null && s.OffIf()) return "the row is held now (greyed)";
+                    if (a != s.GetInt() || s.ClickLit) s.SetInt(a);
+                    return null;
+                }
+                case SettingKind.Slider:
+                {
+                    float v;
+                    if (!SliderNumber.TryParse(text, s.Min, s.Max, out v)) return "a number from " + TakesText(s);
+                    if (s.OffIf != null && s.OffIf()) return "the row is held now (greyed)";
+                    v = SliderNumber.Snap(v, s.Min, s.Max, s.Step);
+                    if (s.FloatEntry == null) s.SetFloat(v);
+                    else
+                    {
+                        s.FloatEntry.Value = v;
+                        Logger.LogInfo("Settings: " + (s.Def.LogName ?? s.Def.Label) + " set to " + SliderNumber.Format(v, s.Decimals) + ".");
+                    }
+                    return null;
+                }
+                case SettingKind.Fraction:
+                {
+                    float v;
+                    if (!SliderNumber.TryParse(text != null ? text.Trim().TrimEnd((char)37) : null, s.ShownMin, s.ShownMax, out v)) return "a number from " + TakesText(s);
+                    s.SetFloat(SliderNumber.Fraction(v, s.ShownMin, s.ShownMax));
+                    return null;
+                }
+                case SettingKind.Stepper:
+                {
+                    int step;
+                    if (!SettingText.TryStep(text, out step)) return "a stepper takes up or down";
+                    if (step > 0 ? !s.CanUp() : !s.CanDown()) return "at its end";
+                    s.OnStep(step);
+                    return null;
+                }
+                case SettingKind.Action:
+                    if (!SettingText.IsClick(text)) return "an action takes click";
+                    if (s.Can != null && !s.Can()) return "not now (greyed)";
+                    s.Click();
+                    return null;
+                default: return "drawn by its module: no value to set here";
+            }
+        }
+
         // --- a first-open box ------------------------------------------------------------
 
         private sealed class AskState

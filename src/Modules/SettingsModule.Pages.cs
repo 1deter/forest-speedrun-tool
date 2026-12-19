@@ -538,6 +538,41 @@ namespace ForestOverlay.Modules
             if (_edit != EditNone) CommitEdit();
         }
 
+        // --- the search menu (T-0958): one row per declared setting on a Settings page -----------
+
+        private sealed class SearchGo
+        {
+            public SettingsModule M;
+            public MainWindowModule W;
+            public int Page;
+            public string Row;
+            public void Go()
+            {
+                M.ShowTarget(Page, Row);
+                if (W != null) W.OpenAt(M);
+            }
+        }
+
+        /// Enter on a setting's row opens its Settings page with the row lit, as a notice's key
+        /// does (ShowTarget); its words are the label, the page and the group.
+        public override void AddSearchEntries(SearchIndex index)
+        {
+            SettingsRegistry reg = Ctx.Settings;
+            MainWindowModule win = Host.Find<MainWindowModule>();
+            for (int i = 0; i < reg.SettingCount; i++)
+            {
+                Setting st = reg.SettingAt(i);
+                if (!reg.IsLive(st) || string.IsNullOrEmpty(st.Def.Label)) continue;
+                int page = st.Def.Group.Page;
+                if (page < 0 || page >= SettingsPages.Titles.Length || !reg.HasRows(page)) continue;
+                string title = SettingsPages.Titles[page];
+                string label = st.Def.Kind == SettingKind.Tick ? st.Def.Label + ": " + reg.ValueText(st) : st.Def.Label;
+                SearchGo go = new SearchGo { M = this, W = win, Page = page, Row = st.Def.Id };
+                index.Add(label, "settings " + title + " " + (st.Def.Group.Heading ?? ""), SearchLabels.KindAction, (System.Action)go.Go,
+                          "Settings > " + title + (st.Def.Group.Heading != null ? " > " + st.Def.Group.Heading : ""));
+            }
+        }
+
         /// A notice's key opens Settings at a setting (T-0784): its page, the row lit a moment
         /// and brought into view by the row's own draw (Core/LitRow.Mark).
         public override void ShowTarget(int page, string row)

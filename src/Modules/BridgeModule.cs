@@ -555,6 +555,7 @@ namespace ForestOverlay.Modules
                 case "notice": return NoticeCommand(a, o);
                 case "uploads": return UploadsCommand(a, o);
                 case "asked": return AskedCommand(a, o);
+                case "setting": return SettingCommand(a, o);
                 case "problems": case "problemtest": case "problemcounts": case "problemsend": return ProblemsCommand(cmd, a, o);
                 case "tab": return TabCommand(a, o);
                 case "shot":
@@ -623,6 +624,7 @@ namespace ForestOverlay.Modules
             "  values: numbers, true/false, enum names, x,y,z, null, #handle; an IEnumerator method starts as a coroutine",
             "notice [seconds] <text>   - text on the game screen for the player (1-30 s, 8 by default)",
             "uploads [on|off|restore]   - website uploads: read, set both sends, or put back what the first on|off of this session replaced; the answer names both switches before -> after",
+            "setting [prefix.] | setting <id> [value|restore] | setting restore   - any declared setting (T-0958): list them (id = value, what it takes; a prefix such as game. lists those), read one, set it as a click would (on|off, a choice's word or its place, a number, up|down, click), or put back the value before this session's first change of it (restore: one, or every one changed)",
             "asked [on|off|restore]   - the one-time send question (Site.AskedToSend): read, set (off shows the dialog again; answers the old value), or restore the value before the session changed it",
             "problems [on|off|unasked|restore]   - automatic problem reports (T-0549): read the consent (asked, send, pending, held, offer, install id), set it (unasked shows the F2 question again), or restore the values before the session changed them",
             "problemtest <text>   - logs an ERROR line \"Problem test: <text>\" so the problem pipeline picks it up (a report is made after a few seconds, then sent when reports are on); problemcounts <text> answers how often it was seen and how many reports were made",
@@ -766,6 +768,86 @@ namespace ForestOverlay.Modules
             Mark(restore ? "send question restore" : "send question " + BridgeSetup.Word(on));
             o.Add(restore ? u.BridgeRestoreAsked() : u.BridgeSetAsked(on));
             return null;
+        }
+
+        // The first value of each setting this session changed through `setting`, for restore.
+        private readonly Dictionary<string, string> _settingBefore = new Dictionary<string, string>(StringComparer.Ordinal);
+        private readonly List<string> _settingOrder = new List<string>();
+
+        private string SettingCommand(List<string> a, List<string> o)
+        {
+            SettingsRegistry reg = Ctx.Settings;
+            string id, value;
+            int what = SettingText.Parse(a, out id, out value);
+            switch (what)
+            {
+                case SettingText.List:
+                {
+                    int n = 0;
+                    for (int i = 0; i < reg.SettingCount; i++)
+                    {
+                        Setting s = reg.SettingAt(i);
+                        if (!reg.IsLive(s) || !SettingText.Listed(s.Def.Id, id)) continue;
+                        o.Add(s.Def.Id + " = " + reg.ValueText(s) + "   (" + s.Def.Kind + ", " + reg.TakesText(s) + (s.Def.Label != null && s.Def.Label.Length > 0 ? ", \"" + s.Def.Label + "\"" : "") + ")");
+                        n++;
+                    }
+                    o.Add(n + " setting(s)");
+                    return null;
+                }
+                case SettingText.Read:
+                {
+                    Setting s = reg.Find(id);
+                    if (!reg.IsLive(s)) return "no setting '" + id + "' (setting lists them)";
+                    o.Add(id + " = " + reg.ValueText(s) + "   (takes " + reg.TakesText(s) + ")");
+                    return null;
+                }
+                case SettingText.Set:
+                case SettingText.Restore:
+                {
+                    Setting s = reg.Find(id);
+                    if (!reg.IsLive(s)) return "no setting '" + id + "' (setting lists them)";
+                    string why;
+                    if (SetupRefused("the bridge's setting command", out why)) return why;
+                    string before = reg.ValueText(s);
+                    string to = value;
+                    if (what == SettingText.Restore)
+                    {
+                        if (!_settingBefore.TryGetValue(id, out to)) return "nothing to restore for " + id + " (not changed through setting in this game session)";
+                    }
+                    string err = reg.SetText(s, to);
+                    if (err != null) return id + ": " + err;
+                    if (what == SettingText.Restore) { _settingBefore.Remove(id); _settingOrder.Remove(id); }
+                    else if (!_settingBefore.ContainsKey(id) && s.Def.Kind != SettingKind.Action && s.Def.Kind != SettingKind.Stepper)
+                    {
+                        _settingBefore[id] = before;
+                        _settingOrder.Add(id);
+                    }
+                    Mark("setting " + id);
+                    Ctx.Log.LogInfo("Bridge: setting " + id + " " + before + " -> " + reg.ValueText(s) + (what == SettingText.Restore ? " (restored)." : "."));
+                    o.Add(id + " " + before + " -> " + reg.ValueText(s));
+                    return null;
+                }
+                case SettingText.RestoreAll:
+                {
+                    if (_settingOrder.Count == 0) { o.Add("nothing to restore (no setting changed through setting in this game session)"); return null; }
+                    string why;
+                    if (SetupRefused("the bridge's setting command", out why)) return why;
+                    for (int i = _settingOrder.Count - 1; i >= 0; i--)
+                    {
+                        string sid = _settingOrder[i];
+                        Setting s = reg.Find(sid);
+                        string before = s != null ? reg.ValueText(s) : "?";
+                        string err = reg.IsLive(s) ? reg.SetText(s, _settingBefore[sid]) : "dropped";
+                        o.Add(sid + " " + (err == null ? before + " -> " + reg.ValueText(s) : "not restored: " + err));
+                        if (err == null) Ctx.Log.LogInfo("Bridge: setting " + sid + " " + before + " -> " + reg.ValueText(s) + " (restored).");
+                    }
+                    _settingBefore.Clear();
+                    _settingOrder.Clear();
+                    Mark("setting restore");
+                    return null;
+                }
+            }
+            return SettingText.Usage;
         }
 
         private string ProblemsCommand(string cmd, List<string> a, List<string> o)
