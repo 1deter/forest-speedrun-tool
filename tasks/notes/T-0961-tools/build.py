@@ -82,7 +82,8 @@ def catlist(state):
     head=('<div class="bhead"><span>CATEGORY</span><span class="rec">RECORD</span><span class="by">BY</span><span class="g">RUNNERS</span><span class="g lt">LATEST RUN</span>'
           +("" if out else '<span class="pb">PB</span>')+'</div>')
     css='<style>@media (min-width:901px){.cats{grid-template-columns:1fr max-content max-content max-content max-content}}</style>' if out else ""
-    return shell(css+'<div class="cats'+(" out" if out else "")+'">'+head+rows+'</div>', out)
+    find='<div class="headrow"><label class="find"><input type="search" placeholder="Search" aria-label="Search categories and spots"></label></div>'
+    return shell(css+find+'<div class="cats lst'+(" out" if out else "")+'">'+head+rows+'</div>', out)
 def board(layout,state,mv='b'):
     out = state=="out"
     if state=="empty":
@@ -154,7 +155,7 @@ def practice(state, merged=False):
             tg=f'<span class="tag" title="No timer: a place to teleport to">{tag}</span>' if tag else ""
             g+=(f'<div class="crow"><span class="cn sn"><a class="e" href="#" data-go="p=spot">{n}</a>{tg}</span><span class="rec">{best}</span><span class="by">{by}</span>'
                 +("" if out else f'<span class="pb">{pb}</span>')+'</div>')
-    ph="Search" if merged else "Search spots"
+    ph="Search"
     body=(f'<div class="headrow"><label class="find"><input type="search" placeholder="{ph}" aria-label="{ph}"></label></div>'
           '<div class="cats spots'+(" out" if out else "")+'">'+g+'</div>')
     return shell(body,out,"practice")
@@ -186,7 +187,9 @@ document.addEventListener("click", e => {
   const t = e.target.closest("[data-t]");
   if (t) { const x = document.getElementById(t.dataset.t); x.hidden = !x.hidden; t.classList.toggle("on", !x.hidden); t.setAttribute("aria-expanded", !x.hidden); return; }
   const k = e.target.closest(".tick"); if (k) { k.classList.toggle("on"); return; }
-  const sp = e.target.closest(".spd"); if (sp) { const v = ["1×", "2×", "4×", "0.5×"]; sp.textContent = v[(v.indexOf(sp.textContent) + 1) % v.length]; return; }
+  const sq = e.target.closest(".spd"); if (sq) { const sp = sq.querySelector(".spv"), v = ["1×", "2×", "4×", "0.5×"]; sp.textContent = v[(v.indexOf(sp.textContent) + 1) % v.length]; return; }
+  const dn = e.target.closest(".keys span"); if (dn && dn.textContent === "ESCDONE") { parent.postMessage({ go: "p=spot" }, "*"); return; }
+  if (dn && dn.textContent === "FFULL SCREEN") { parent.postMessage({ go: "p=full" }, "*"); return; }
   const d = e.target.closest(".dot"); if (d) { d.classList.toggle("off"); return; }
   const r = e.target.closest(".rrow"); if (r) document.querySelectorAll(".rrow").forEach(x => x.classList.toggle("pk", x === r));
 });
@@ -198,9 +201,15 @@ def runrows(out):
         dot=f'<a href="#" class="dot{"" if col else " off"}" style="--c:{col or "#777"}" title="Show on the map" aria-label="Show {n} on the map"></a>'
         rr+=f'<div tabindex="0" class="brow rrow{" pk" if i==0 else ""}{" own" if own else ""}"><span class="rk">{i+1}</span><span class="dc">{dot}</span><span class="nm"><span class="l1"><span class="n">{n}</span></span>{'<span class="under">Under review</span>' if tag=="review" else ""}</span><span class="tm">{t}</span><span class="dt">{d}</span></div>'
     return rr
-BAR=('<div class="scrub"><a class="play" href="#" aria-label="Play"></a><div class="sl"><i></i></div><span class="clock">0:17.250</span>'
-     '<a class="spd" href="#" title="Playback speed" aria-label="Playback speed">1×</a></div>'
-     '<div class="keys"><span><kbd>SPACE</kbd>PLAY</span><span><kbd>←</kbd><kbd>→</kbd>5 S</span><span><kbd>SHIFT</kbd>1 S</span><span><kbd>,</kbd><kbd>.</kbd>FRAME</span><span><kbd>↑</kbd><kbd>↓</kbd>SPEED</span></div>')
+# The replay bar is the tool's own (docs/mocks/T-0712-modes.html bar(), built in T-0783), minus what the site has not:
+# keys above the bar, the timeline with its split marks, then the clock and the run's length left, SPEED centred, the views right.
+def bar(fs):
+    k=lambda caps,word: '<span>'+"".join(f'<kbd>{c}</kbd>' for c in caps)+word+'</span>'
+    keys='<div class="keys">'+(k(["ESC"],"DONE")+'<span class="gap"></span>' if fs else "")+k(["SPACE"],"PAUSE")+k(["← →"],"5 S")+k(["SHIFT + ← →"],"1 S")+k([", ."],"FRAME")+k(["↑ ↓"],"SPEED")+("" if fs else k(["F"],"FULL SCREEN"))+'</div>'
+    return (keys+'<div class="tl" role="slider" aria-label="Replay time" tabindex="0"><b style="width:42%"></b><u style="left:35%"></u><u style="left:64%"></u><s style="left:42%"></s></div>'
+      '<div class="rw"><span class="lf"><a class="play" href="#" aria-label="Play or pause"></a>0:17.250 <i>/ 0:41.208</i></span>'
+      '<a class="spd" href="#" title="Playback speed" aria-label="Playback speed"><i>SPEED</i> <span class="spv">1×</span></a>'
+      '<span class="vw"><kbd>V</kbd><span class="words"><a class="sel" href="#">2D</a><a href="#">3D</a></span></span></div>')
 def spot(state):
     out = state=="out"
     runners='<div class="board runs"><div class="bhead"><span class="rk">#</span><span></span><span>RUNNER</span><span class="tm">TIME</span><span class="dt">DATE</span></div>'+runrows(out)+'</div>'
@@ -209,11 +218,10 @@ def spot(state):
             '<div id="vslist" class="inl" hidden><a href="#">VS BEST SEGMENTS</a><a href="#">VS BIRCHWOOD</a></div>'+sr+
             '<div class="brow sum"><span class="nm">Load-removed</span><span class="dl"></span><span class="sg">1 load</span><span class="tm">0:39.870</span></div><div class="brow sum2"><span class="nm">Sum of best</span><span class="dl"></span><span class="sg"></span><span class="tm">0:40.911</span></div></div>')
     # one map for everyone (no background or layer options); its two controls sit on it
-    onmap=('<div class="onmap"><div class="words"><a class="sel" href="#">2D</a><a href="#">3D</a></div>'
-           '<a class="act" href="#" data-go="p=full">Full screen</a></div>')
+    onmap='<div class="onmap"><a class="act" href="#" data-go="p=full">Full screen</a></div>'
     older='<div class="older"><a href="#">Older route · Nov 2 · 12 runs</a></div>'
     body=('<div class="headrow"><h1>Rope skip</h1></div>'
-          '<div class="spotgrid"><section class="mapcol"><div class="mapbox">'+MAP+onmap+'</div>'+BAR+'</section>'
+          '<div class="spotgrid"><section class="mapcol"><div class="mapbox">'+MAP+onmap+'</div><div class="rb">'+bar(False)+'</div></section>'
           '<section class="datacol">'+runners+splits+older+'</section></div>')
     return shell(body,out,"practice",wide=True).replace("</body>",SPOTJS+"</body>")
 def full(state):
@@ -227,9 +235,9 @@ def full(state):
         lg+=f'<div class="lrow{" own" if own else ""}"><span class="dc">{dot}</span><span class="n">{n}</span><span class="tm">{t}</span><span class="sp">{sp+" m/s" if sp else ""}</span></div>'
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+FONT+'<style>'+new_css+'</style></head><body class="fs">'
       '<div class="fsmap">'+MAP+'</div>'
-      '<div class="fstop"><span class="fst">Rope skip</span><div class="words"><a class="sel" href="#">2D</a><a href="#">3D</a></div><a class="act x" href="#" data-go="p=spot"><kbd>ESC</kbd>Exit</a></div>'
+      '<div class="fstop"><span class="fst">Rope skip</span><a class="act x" href="#" data-go="p=spot">Done</a></div>'
       '<div class="legend">'+lg+'</div>'
-      '<div class="fsbar">'+BAR+'</div>'+JS+SPOTJS+'</body></html>')
+      '<div class="fsbar rb">'+bar(True)+'</div>'+JS+SPOTJS+'</body></html>')
 
 docs={}
 for m in (False,True):
@@ -311,6 +319,13 @@ page='''<!DOCTYPE html>
      flag reads "Under review" under the name. PRACTICE loses the RUNNERS
      column. Open, the switch NAV: RUNS and PRACTICE as two tabs, or
      merged into one RUNS list (full-game categories first).
+     Revision 13 (2026-12-19, author): the replay bar is the tool's own
+     (T-0712-modes.html bar(), as built in T-0783) minus what the site has
+     not: keys above the bar, the thick timeline with split marks, the
+     clock and the run's length left, SPEED centred, the views (2D / 3D,
+     key V) right; a play mark shows only where there is no keyboard. A
+     band that sticks while its rows scroll is solid and above them. With
+     two tabs, both lists carry the same search (it covers both).
      Runner names and times are made up. Notes:
      tasks/notes/site-ui-audit-2026-12-19.md. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">

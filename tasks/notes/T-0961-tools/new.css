@@ -288,3 +288,29 @@ body.fs{height:100dvh} .fsbar{bottom:calc(14px + env(safe-area-inset-bottom))}
 @media (max-width:1040px){ .mapbox{aspect-ratio:auto;max-height:none;height:min(420px,62vw)} }
 @media (max-width:700px){ .mapbox .map text{display:none} }
 @media (max-width:400px){ .lrow .sp{display:none} }
+/* ---- rev 13: the tool's replay bar; a sticking band is solid and above its rows ---- */
+.bhead{z-index:3}
+.cats.lst{margin-top:22px}
+.rb{margin-top:12px;font-variant-numeric:tabular-nums}
+.rb .keys{display:flex;flex-wrap:wrap;gap:6px 22px;margin-bottom:12px;font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--white)}
+.rb .keys span{cursor:default} .rb .keys .gap{width:6px}
+.rb kbd{background:rgba(0,0,0,.78);border:1px solid #999;color:var(--white);font-size:12px;padding:2px 7px 1px;margin-right:8px}
+.tl{position:relative;height:8px;background:rgba(255,255,255,.08);outline:1px solid rgba(255,255,255,.35);cursor:pointer}
+.tl::before{content:"";position:absolute;inset:-18px 0}
+.tl b{position:absolute;left:0;top:0;height:8px;background:#fff}
+.tl u{position:absolute;top:-6px;width:2px;height:20px;background:var(--yellow)}
+.tl s{position:absolute;top:-8px;width:4px;height:24px;background:#fff}
+.rw{position:relative;display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:16px;font-weight:600;letter-spacing:.03em}
+.rw i{font-style:normal;color:#cfcfcf;font-weight:500}
+.rw .lf{display:flex;align-items:center;gap:8px}
+.rw a.spd{position:absolute;left:50%;transform:translateX(-50%);min-width:0;font-size:16px}
+.rw .vw{display:flex;align-items:center} .rw .vw .words{font-size:15px}
+.rw .play{display:none;margin-right:8px}
+.fsbar .rw .words a{color:var(--white);opacity:.75} .fsbar .rw .words a.sel{opacity:1}
+.fsbar .tl{background:rgba(0,0,0,.55)} .fsbar.rb{margin-top:0}
+.fstop .x{display:none}
+@media (max-width:700px){ .rb .keys,.rw .vw kbd{display:none} .rw{font-size:14px} .rw a.spd{font-size:14px} .rw .spd i{display:none} .fstop .x{display:block} }
+@media (hover:none){ .rw .play{display:block} }
+@media (max-width:700px){ .rw .play{display:block} }
+.onmap{justify-content:flex-end}
+@media (max-width:700px){ .rw .lf i{display:none} .rw a.spd{position:relative;left:auto;transform:none} }
