@@ -767,7 +767,8 @@ namespace ForestOverlay.Core
                 case SettingKind.Choice:
                 {
                     int a = (int)raw;
-                    if (a != s.GetInt()) s.SetInt(a);
+                    if (a < 0 || a >= s.Words.Length) return "no word was picked before; nothing to give back";
+                    if (a != s.GetInt() || s.ClickLit) s.SetInt(a);   // as SetText: a lit word's click counts
                     return null;
                 }
                 case SettingKind.Slider:
