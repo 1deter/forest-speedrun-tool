@@ -395,6 +395,70 @@ class P12Pooled(unittest.TestCase):
             shutil.rmtree(d)
 
 
+def spawn_events(side, n, at, anchor=None, steps=((3.9, 0), (5.2, 3), (5.3, 7), (5.6, 14))):
+    """sample() plus the sampler's `spawn` events (T-0614): `steps` = (tsl, cannibals), the sample's
+    second 0 at tsl `at` (FinishGameLoad, or the anchor when one is given)."""
+    lines = [json.loads(l) for l in sample(side, "P2", n, steps[-1][1])]
+    lines[0]["tsl"] = at
+    if anchor is not None:
+        lines[0]["anchor_tsl"] = anchor
+    zero = anchor if anchor is not None else at
+    for tsl, can in steps:
+        lines.append({"type": "event", "what": "spawn", "detail": "cannibals=%d skinny_spawns=6" % can,
+                      "tsl": tsl, "since_load": tsl - zero, "t": 90 + tsl})
+    return [json.dumps(l) for l in lines]
+
+
+class Anchor(unittest.TestCase):
+    """T-0614: the world's own start is read on the level's clock, whatever the sample's second 0."""
+
+    def test_spawn_events_are_fields_not_event_text(self):
+        _h, f = C.load_sample(spawn_events("vanilla", 1, 1.33))
+        self.assertEqual(f["event[0]"], "scene_loaded ForestMain_v08 Single")
+        self.assertNotIn("event[1]", f)
+        self.assertEqual(f["spawn.steps"], 4)
+        self.assertAlmostEqual(f["spawn.first.tsl"], 5.2)
+        self.assertAlmostEqual(f["spawn.first.since_load"], 3.87)
+        self.assertAlmostEqual(f["spawn.full.tsl"], 5.6)
+        self.assertEqual(f["spawn.cannibals"], 14)
+        self.assertEqual(f["spawn.cannibals@tsl5.2"], 3)
+        self.assertEqual(f["spawn.cannibals@tsl5.3"], 7)
+        self.assertEqual(f["spawn.cannibals@tsl5.5"], 7)
+        self.assertEqual(f["spawn.cannibals@tsl6.0"], 14)
+        self.assertEqual(C.system_of("spawn.first.tsl"), "8")
+        self.assertEqual(C.system_of("header.anchor_tsl"), "meta")
+        self.assertEqual(C.system_of("header.tsl"), "meta")
+
+    def test_a_count_before_the_first_read_is_not_made_up(self):
+        _h, f = C.load_sample(spawn_events("vanilla", 1, 1.33, steps=((5.05, 0), (5.2, 3))))
+        self.assertNotIn("spawn.cannibals@tsl5.0", f)
+        self.assertEqual(f["spawn.cannibals@tsl5.1"], 0)
+
+    def test_the_same_world_read_from_two_load_ends_differs_only_on_the_samples_clock(self):
+        # the tool's load ends 85 ms of game time earlier: the same spawn course on the level's clock
+        v = [C.load_sample(spawn_events("vanilla", n, 1.33))[1] for n in (1, 2, 3)]
+        t = [C.load_sample(spawn_events("tool", n, 1.245))[1] for n in (1, 2, 3)]
+        self.assertEqual({f["spawn.first.tsl"] for f in v + t}, {5.2})
+        self.assertAlmostEqual(v[0]["spawn.first.since_load"], 3.87)
+        self.assertAlmostEqual(t[0]["spawn.first.since_load"], 3.955)
+        self.assertEqual(C.mixed_environment(v + t), [])   # both from FinishGameLoad: one anchor
+
+    def test_samples_of_two_anchors_are_flagged(self):
+        a = C.load_sample(spawn_events("vanilla", 1, 1.33, anchor=1.33))[1]
+        b = C.load_sample(spawn_events("vanilla", 2, 1.33))[1]
+        c = C.load_sample(spawn_events("tool", 1, 1.245, anchor=1.245))[1]
+        self.assertEqual(C.mixed_environment([a, a]), [])
+        self.assertEqual(C.mixed_environment([a, b]), ["anchor"])
+        self.assertEqual(C.mixed_environment([a, c]), ["anchor"])
+
+    def test_tsl_stamps_are_not_judged(self):
+        lines = [json.loads(l) for l in sample("vanilla", "P1", 1, 17)]
+        for l in lines:
+            l["tsl"] = 6.25
+        _h, f = C.load_sample([json.dumps(l) for l in lines])
+        self.assertFalse([k for k in f if k.endswith(".tsl") and not k.startswith("header.")])
+
+
 class Cli(unittest.TestCase):
     def test_folders(self):
         d = tempfile.mkdtemp()

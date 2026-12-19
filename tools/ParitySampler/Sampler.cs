@@ -29,12 +29,23 @@ namespace ParitySampler
     // the next sample; label.txt (any text) asks for a labelled heavy now.
     // state.txt (rewritten every 1 s: scene, loaded, since_load, heavies,
     // file) tells scripts/parity-drive.py where the game is - no bridge.
+    //
+    // The anchor (T-0614). By default a sample's seconds count in real time
+    // from the frame FinishGameLoad is seen true. That frame is not one
+    // place in the world's own time: the load before it takes another
+    // number of game seconds on each side (the tool loads faster), and
+    // everything the level starts on its own clock (the cannibal families)
+    // is then read at another point of its course. anchor.txt (one number,
+    // seconds of Time.timeSinceLevelLoad) moves a sample's second 0 to that
+    // game time since the level load, and its lights and heavies are timed
+    // on that clock. Every record carries tsl either way, and the first 20 s
+    // of a sample log each change of the family / cannibal counts ("spawn").
     // ------------------------------------------------------------------
     [BepInPlugin(Guid, "ParitySampler", Version)]
     public sealed class SamplerPlugin : BaseUnityPlugin
     {
         public const string Guid = "com.deter.paritysampler";
-        public const string Version = "0.2.0";
+        public const string Version = "0.3.0";
         private const int Schema = 1;
         private const string ToolGuid = "com.deter.forestoverlay";
 
@@ -56,6 +67,12 @@ namespace ParitySampler
         private readonly List<string> _heavyWhy = new List<string>();
         private bool? _cave;
         private bool? _dead;
+
+        // T-0614: the sample's clock. _anchor < 0 = real time from FinishGameLoad;
+        // else second 0 is Time.timeSinceLevelLoad == _anchor (anchor.txt).
+        private float _anchor = -1f;
+        private string _spawnLast;
+        private const float SpawnTraceSeconds = 20f;
 
         // P12 (T-0771): the plane and control in a new game. The plane can begin
         // before FinishGameLoad opens the sample, so its edge is kept until then.
@@ -166,26 +183,52 @@ namespace ParitySampler
 
             WatchFlags(now);
             WatchControl(now);
+            WatchSpawns(now);
 
-            if (now >= _nextLight)
+            float clock = Clock(now);
+            if (clock >= _nextLight)
             {
-                _nextLight = Math.Max(_nextLight + 1f, now + 0.5f);
+                _nextLight = Math.Max(_nextLight + 1f, clock + 0.5f);
                 WriteLight(now);
             }
-            if (now >= _nextPeriodic)
+            if (clock >= _nextPeriodic)
             {
                 _nextPeriodic += 60f;
                 WriteHeavy("periodic", now);
             }
             for (int i = 0; i < _heavyAt.Count; i++)
             {
-                if (now < _heavyAt[i]) continue;
+                if (clock < _heavyAt[i]) continue;
                 string why = _heavyWhy[i];
                 _heavyAt.RemoveAt(i);
                 _heavyWhy.RemoveAt(i);
                 WriteHeavy(why, now);
                 break;   // at most one heavy a frame
             }
+        }
+
+        /// The sample's clock for a real time `now`: real time, or with an
+        /// anchor the game time since the level load (this frame's).
+        private float Clock(float now)
+        {
+            return _anchor >= 0f ? UnityEngine.Time.timeSinceLevelLoad : now;
+        }
+
+        // T-0614: each change of the family / cannibal counts in a sample's first
+        // seconds, stamped (tsl): when the world's own start happens, whatever
+        // the sample's second 0 is. Fields of mutantController only.
+        private void WatchSpawns(float now)
+        {
+            if (Clock(now) - _loadAt > SpawnTraceSeconds) return;
+            object mc = GameRefs.Get(GameRefs.MutantControler);
+            if (Snapshots.IsDestroyed(mc)) return;
+            string s = "cannibals=" + Allowed.BclCount(Values.Field(mc, "activeCannibals")) +
+                       " skinny_spawns=" + Allowed.BclCount(Values.Field(mc, "allSkinnySpawns")) +
+                       " world_spawns=" + Allowed.BclCount(Values.Field(mc, "allWorldSpawns")) +
+                       " sleeping_spawns=" + Allowed.BclCount(Values.Field(mc, "allSleepingSpawns"));
+            if (s == _spawnLast) return;
+            _spawnLast = s;
+            Event("spawn", s);
         }
 
         private void WatchFlags(float now)
@@ -199,7 +242,7 @@ namespace ParitySampler
                 {
                     Event("cave", c ? "in" : "out");
                     WriteLight(now);
-                    Schedule(now + 5f, c ? "cave_in+5" : "cave_out+5");
+                    Schedule(Clock(now) + 5f, c ? "cave_in+5" : "cave_out+5");
                 }
                 _cave = c;
             }
@@ -266,8 +309,8 @@ namespace ParitySampler
                              " tsl=" + UnityEngine.Time.timeSinceLevelLoad.ToString("0.000", inv) +
                              " time_of_day=" + (tod == null ? "?" : Convert.ToString(tod, inv)));
             WriteLight(now);
-            Schedule(now + 5f, "control+5");
-            Schedule(now + 35f, "control+35");
+            Schedule(Clock(now) + 5f, "control+5");
+            Schedule(Clock(now) + 35f, "control+35");
         }
 
         private void Schedule(float at, string why)
@@ -313,7 +356,11 @@ namespace ParitySampler
         private void BeginSample(float now)
         {
             _loaded = true;
+            _anchor = ReadAnchor();
+            // with an anchor `now` is the sample's clock from here on: the game time since the level load
+            if (_anchor >= 0f) now = _anchor;
             _loadAt = now;
+            _spawnLast = null;
             _loadIndex++;
             _side = Chainloader.PluginInfos.ContainsKey(ToolGuid) ? "tool" : "vanilla";
             string pathId = "manual";
@@ -340,11 +387,27 @@ namespace ParitySampler
             Schedule(now + 35f, "load+35");
             _nextPeriodic = now + 95f;
             _nextLight = now;
-            float loadS = _loadStart >= 0f ? now - _loadStart : -1f;
+            float loadS = _loadStart >= 0f ? UnityEngine.Time.realtimeSinceStartup - _loadStart : -1f;
             _loadStart = -1f;
 
             _file.Open(Path.Combine(dir, name), Header(pathId, sampleN, loadS));
             Logger.LogInfo("ParitySampler: sample " + name + " (" + _side + ", load " + _loadIndex + ").");
+        }
+
+        /// anchor.txt: seconds of Time.timeSinceLevelLoad that are a sample's second 0
+        /// (-1 = no file, or not a number >= 0: real time from FinishGameLoad).
+        private float ReadAnchor()
+        {
+            try
+            {
+                string f = Path.Combine(_root, "anchor.txt");
+                if (!File.Exists(f)) return -1f;
+                float a;
+                if (float.TryParse(File.ReadAllText(f).Trim(), System.Globalization.NumberStyles.Float,
+                                   System.Globalization.CultureInfo.InvariantCulture, out a) && a >= 0f) return a;
+            }
+            catch (Exception) { }
+            return -1f;
         }
 
         private void EndSample()
@@ -411,8 +474,9 @@ namespace ParitySampler
 
         private void Stamp(Json j, float now)
         {
-            j.KV("t", now).KV("since_load", _loaded ? now - _loadAt : -1f).KV("frame", UnityEngine.Time.frameCount)
-                .KV("game_time", UnityEngine.Time.time).KV("timeScale", UnityEngine.Time.timeScale);
+            j.KV("t", now).KV("since_load", _loaded ? Clock(now) - _loadAt : -1f).KV("frame", UnityEngine.Time.frameCount)
+                .KV("game_time", UnityEngine.Time.time).KV("timeScale", UnityEngine.Time.timeScale)
+                .KV("tsl", UnityEngine.Time.timeSinceLevelLoad);
         }
 
         private void CountFrame(float dt)
@@ -453,7 +517,7 @@ namespace ParitySampler
                     if (report && (!known || old != w))
                     {
                         Event("save", Rel(root, f) + " " + Sha(f) + " " + w.ToString("o"));
-                        if (_loaded) Schedule(UnityEngine.Time.realtimeSinceStartup + 5f, "save+5");
+                        if (_loaded) Schedule(Clock(UnityEngine.Time.realtimeSinceStartup) + 5f, "save+5");
                     }
                 }
             }
@@ -469,7 +533,7 @@ namespace ParitySampler
             {
                 string text = "scene=" + SceneManager.GetActiveScene().name + "\n" +
                               "loaded=" + (_loaded ? "true" : "false") + "\n" +
-                              "since_load=" + (_loaded ? (now - _loadAt).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) : "-1") + "\n" +
+                              "since_load=" + (_loaded ? (Clock(now) - _loadAt).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) : "-1") + "\n" +
                               "heavies=" + _heavies + "\n" +
                               "load_index=" + _loadIndex + "\n" +
                               "file=" + (_file.IsOpen ? Path.GetFileName(_file.Path) : "") + "\n" +
@@ -524,6 +588,7 @@ namespace ParitySampler
             j.Obj().KV("type", "header").KV("schema", Schema).KV("sampler", Version).KV("side", _side)
                 .KV("path", pathId).KV("sample", sampleN).KV("load_index", _loadIndex)
                 .KV("utc", DateTime.UtcNow.ToString("o")).KV("load_s", loadS);
+            if (_anchor >= 0f) j.KV("anchor_tsl", _anchor);   // absent = real time from FinishGameLoad
             Stamp(j, UnityEngine.Time.realtimeSinceStartup);
 
             j.Key("game").Obj().KV("build_id", SteamBuild()).KV("app_version", Application.version)
