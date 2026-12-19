@@ -2237,3 +2237,22 @@ never used a mod loader), so the install becomes one command. Task T-0529.
     (`HotkeyMap.Add`).
   - a new row still needs its place in a mock (ux.md); the registry makes
     placing it one line, it does not decide where it goes.
+- **A page fills its right-hand side before it scrolls** (author,
+  2026-12-19, project chat, T-0960): "settings -> general on the practice
+  tool seems to turn into a vertically scrolling list, where it could
+  instead put some of the extra vertical rows in the right pane (the right
+  side of the UI is unused in this frame)". No mock shows the practice
+  file's whole GENERAL (T-0712-settings has the run file's column,
+  T-0712-first-open the practice groups' column), so the rule is the
+  registry's, one for every page: each group names its column
+  (`SettingGroup.Column`, left unless it says right); a page draws two
+  640 px columns side by side when it is wide enough for both and each has
+  a row to show, else one column in the groups' order
+  (`SettingCatalog.TwoColumns`, tested). Fixed per group, not flowed by
+  height: a note appearing under a row never makes a group jump columns.
+  GENERAL: OVERLAY FEATURES and KEY HINTS left, RUNNER / SENDS / UPDATES /
+  PERFORMANCE right, so each column is its mock's; the run file has only
+  the right-hand groups and stays one column. The split is one line per
+  group in `SettingGroups` if the author wants it otherwise. GAME (its item
+  caps grow) and KEY REMAPS are one mock column too: the same rule is
+  theirs when T-0955 moves them, a design call parked there.

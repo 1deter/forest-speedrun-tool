@@ -1094,21 +1094,21 @@ namespace ForestOverlay.Modules
         /// expire as before (ProblemRules.HeldDays). Returns the new y.
         /// DELETE asks twice: the first click turns it into a yellow SURE? for SecondClick.Seconds.
         /// After either answer, one grey line says what went, where the row was, for a few seconds.
-        public float DrawOffer(float y, float w)
+        public float DrawOffer(float x, float y, float w)
         {
             if (!OfferOpen)
             {
                 if (_answerText.text.Length == 0 || Time.unscaledTime > _answerUntil) return y;
-                return y + UiText.DrawDim(MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, _answerText) + 6f;
+                return y + UiText.DrawDim(x + MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, _answerText) + 6f;
             }
             RowLook k = MenuRows.PageRow;
-            float x0 = MenuRows.BandPad, rw = w - x0 * 2f;   // `w` is the page column's band extent; the row sits inside it (T-0882)
+            float x0 = x + MenuRows.BandPad, rw = w - MenuRows.BandPad * 2f;   // `w` is the page column's band extent; the row sits inside it (T-0882)
             float now = Time.unscaledTime;
             bool armed = _deleteArm.Armed(now);
             float gap = Mathf.Round(k.Value * 1.2f);
             float dw = MenuRows.ActionWidth(OfferDelete, k.Value), sw = MenuRows.ActionWidth(OfferSend, k.Value);
             float right = x0 + rw;
-            LitRow.Mark(Ctx.Lit, SettingRows.HeldProblems, new Rect(0f, y, w, k.H));   // the notice's row (T-0784)
+            LitRow.Mark(Ctx.Lit, SettingRows.HeldProblems, new Rect(x, y, w, k.H));   // the notice's row (T-0784)
             MenuRows.RowLine(x0, y, rw);
             MenuRows.Text(new Rect(x0, y, Mathf.Max(0f, rw - dw - sw - gap - 16f), k.H), _offerText, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
             Rect dr = new Rect(right - dw, y, dw, k.H);

@@ -651,7 +651,7 @@ namespace ForestOverlay.Modules
         // which is its own UI, and opens the box of the upload module's DELETE row (LookUp).
         private float DrawGeneralPage(float y, float w)
         {
-            return Ctx.Settings.DrawPage(SettingsPages.General, y, Mathf.Min(w, ColW));
+            return Ctx.Settings.DrawPage(SettingsPages.General, y, w);
         }
 
         private void DeclareSettings(SettingsRegistry settings)
@@ -661,7 +661,7 @@ namespace ForestOverlay.Modules
 
         // RUNNER, the mock's GENERAL (T-0750): linked to speedrun.com, the name is that account's, not typed, and OPEN
         // signs the browser in; not linked, the name is typed and SIGN IN opens the website, where the link is made.
-        private float DrawRunner(float y, float cw)
+        private float DrawRunner(float x, float y, float cw)
         {
             LookUp();
             string linked = _upload != null ? _upload.LinkedName : "";
@@ -670,40 +670,40 @@ namespace ForestOverlay.Modules
             {
                 if (_edit == EditName) CancelEdit();
                 if (_linkedShown.text != linked) _linkedShown.text = linked;
-                MenuRows.SourcedRow(0f, ref y, cw, MenuRows.PageRow, NameText, SrcSourceText, _linkedShown);
-                if (MenuRows.ActionRow(0f, ref y, cw, MenuRows.PageRow, RunsSiteText, OpenText, _upload.CanSignIn)) _upload.SignInOnSite();
-                y = Note(y, cw, _upload.SignInStatus);
+                MenuRows.SourcedRow(x, ref y, cw, MenuRows.PageRow, NameText, SrcSourceText, _linkedShown);
+                if (MenuRows.ActionRow(x, ref y, cw, MenuRows.PageRow, RunsSiteText, OpenText, _upload.CanSignIn)) _upload.SignInOnSite();
+                y = Note(x, y, cw, _upload.SignInStatus);
             }
             else
             {
-                if (_timer != null) y = DrawNameRow(y, cw);
+                if (_timer != null) y = DrawNameRow(x, y, cw);
                 // no account yet (nothing sent): no row, as before (I-0261; a reason in its place: I-0269)
                 if (_upload != null && _upload.HasAccount)
                 {
-                    if (MenuRows.ActionRow(0f, ref y, cw, MenuRows.PageRow, SrcRowText, SignInText, _upload.CanSignIn)) _upload.SignInOnSite();
-                    y = Note(y, cw, _upload.SignInStatus);
+                    if (MenuRows.ActionRow(x, ref y, cw, MenuRows.PageRow, SrcRowText, SignInText, _upload.CanSignIn)) _upload.SignInOnSite();
+                    y = Note(x, y, cw, _upload.SignInStatus);
                 }
             }
             return y;
         }
 
         // The name at the right with no box, clicked to type in place; the yellow caret follows it.
-        private float DrawNameRow(float y, float w)
+        private float DrawNameRow(float x, float y, float w)
         {
             bool typing = _edit == EditName;
             string name = typing ? _editText : (_timer.RunnerNameShown ?? "");
             if (_nameShown.text != name) _nameShown.text = name;
-            if (MenuRows.ValueRow(0f, ref y, w, MenuRows.PageRow, NameText, _nameShown, typing, false, true) && !typing)
+            if (MenuRows.ValueRow(x, ref y, w, MenuRows.PageRow, NameText, _nameShown, typing, false, true) && !typing)
                 BeginEdit(EditName, _timer.RunnerNameShown ?? "");
             return y;
         }
 
         // A grey line under a row (a result, a queue), only when there is one.
-        private float Note(float y, float w, string text)
+        private float Note(float x, float y, float w, string text)
         {
             if (string.IsNullOrEmpty(text)) return y;
             if (_note.text != text) _note.text = text;
-            return y + UiText.DrawDim(MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, _note) + 6f;   // under a row: the rows' edges (T-0882)
+            return y + UiText.DrawDim(x + MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, _note) + 6f;   // under a row: the rows' edges (T-0882)
         }
 
         // --- Delete my runs: a box, the phrase typed before DELETE works ---

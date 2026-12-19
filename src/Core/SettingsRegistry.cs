@@ -68,7 +68,7 @@ namespace ForestOverlay.Core
         internal Func<bool> Can;
         internal Action Click;
         // a part
-        internal SettingsPart Part;
+        internal PagePart Part;
 
         // a first-open box
         internal GUIContent AskLabel, AskNote;
@@ -197,8 +197,9 @@ namespace ForestOverlay.Core
             return s;
         }
 
-        /// A part the module draws itself at this place in the group: from `y` across `w`, it returns the y below.
-        public Setting Part(OverlayModule owner, SettingGroup group, int order, string id, SettingsPart part)
+        /// A part the module draws itself at this place in the group: at `x` from `y` across `w`
+        /// (its column, wherever the page put it); it returns the y below.
+        public Setting Part(OverlayModule owner, SettingGroup group, int order, string id, PagePart part)
         {
             Setting s = Add(owner, group, order, id, SettingKind.Part, null);
             s.Part = part;
@@ -270,27 +271,60 @@ namespace ForestOverlay.Core
 
         // --- drawing a page ------------------------------------------------------------
 
-        /// Draws `page`: each group's heading band, then its rows, from `y` across `w`. A group
-        /// with no row to show has no band. Returns the y below the page.
+        private bool[] _shown = new bool[16];
+
+        /// Draws `page` from `y` across `w`: each group's heading band, then its rows, in columns
+        /// of at most MenuRows.ColW. Two columns side by side when there is room and each has a
+        /// group to show, else one (Data/SettingCatalog.TwoColumns: the one rule for every page).
+        /// A group with no row to show has no band. Returns the y below the page.
         public float DrawPage(int page, float y, float w)
         {
             int[] rows = _catalog.Rows(page);
+            if (_shown.Length < rows.Length) _shown = new bool[rows.Length];
+            for (int i = 0; i < rows.Length; i++) _shown[i] = Shown(_settings[rows[i]]);
+
+            float colW = Mathf.Min(w, MenuRows.ColW);
+            if (!_catalog.TwoColumns(rows, _shown, w, MenuRows.ColW, MenuRows.ColGap))
+                return DrawColumn(rows, -1, 0f, y, colW);
+            float left = DrawColumn(rows, SettingGroup.Left, 0f, y, colW);
+            BlockFrame.ColumnEnd(left);
+            float right = DrawColumn(rows, SettingGroup.Right, colW + MenuRows.ColGap, y, colW);
+            return Mathf.Max(left, right);
+        }
+
+        // A row is drawn now: alive, its feature on, its own condition true. A condition that
+        // throws drops the row, as a draw that throws does.
+        private bool Shown(Setting s)
+        {
+            if (s.Dead) return false;
+            try { return Shows(s); }
+            catch (Exception ex)
+            {
+                s.Dead = true;
+                Logger.LogError("Settings: the row '" + s.Def.Id + "' failed and is not drawn again: " + ex);
+                return false;
+            }
+        }
+
+        // The shown rows of one column (-1: every group), under their groups' bands.
+        private float DrawColumn(int[] rows, int column, float x, float y, float w)
+        {
             SettingGroup open = null;
             bool first = true;
             for (int i = 0; i < rows.Length; i++)
             {
                 Setting s = _settings[rows[i]];
-                if (s.Dead) continue;
+                if (!_shown[i] || s.Dead) continue;
+                if (column >= 0 && s.Def.Group.Column != column) continue;
                 try
                 {
-                    if (!Shows(s)) continue;
                     if (!ReferenceEquals(s.Def.Group, open))
                     {
                         open = s.Def.Group;
-                        y = MenuRows.Band(0f, y, w, Head(open), first ? 0f : MenuRows.BandGap);
+                        y = MenuRows.Band(x, y, w, Head(open), first ? 0f : MenuRows.BandGap);
                         first = false;
                     }
-                    y = DrawRow(s, y, w);
+                    y = DrawRow(s, x, y, w);
                 }
                 catch (ExitGUIException) { throw; }   // IMGUI's own way out of a draw, not a fault
                 catch (Exception ex)
@@ -315,13 +349,13 @@ namespace ForestOverlay.Core
             return c;
         }
 
-        private float DrawRow(Setting s, float y, float w)
+        private float DrawRow(Setting s, float x, float y, float w)
         {
-            if (s.Def.Kind == SettingKind.Part) return s.Part(y, w);
+            if (s.Def.Kind == SettingKind.Part) return s.Part(x, y, w);
 
             RowLook k = s.Look;
             bool off = s.OffIf != null && s.OffIf();
-            LitRow.Mark(_ctx.Lit, s.Def.Id, new Rect(0f, y, w, k.H));   // a notice's row (T-0784)
+            LitRow.Mark(_ctx.Lit, s.Def.Id, new Rect(x, y, w, k.H));   // a notice's row (T-0784)
             switch (s.Def.Kind)
             {
                 case SettingKind.Tick:
@@ -329,20 +363,20 @@ namespace ForestOverlay.Core
                     bool on = Value(s);
                     bool waiting = s.WaitingIf != null && s.WaitingIf();
                     GUIContent label = waiting && s.LabelNow != null ? s.LabelNow() : s.Label;
-                    if (MenuRows.TickRow(0f, ref y, w, k, label, on, off, waiting)) Set(s, !on);
+                    if (MenuRows.TickRow(x, ref y, w, k, label, on, off, waiting)) Set(s, !on);
                     break;
                 }
                 case SettingKind.Choice:
                 {
                     int picked = s.GetInt();
-                    int a = MenuRows.Choice(0f, ref y, w, k, s.Label, s.Words, picked, off);
+                    int a = MenuRows.Choice(x, ref y, w, k, s.Label, s.Words, picked, off);
                     if (a >= 0 && a != picked) s.SetInt(a);
                     break;
                 }
                 case SettingKind.Slider:
                 {
                     float set;
-                    if (MenuRows.SliderRow(0f, ref y, w, k, s.Label, s.FloatEntry.Value, s.Min, s.Reach, s.Max, s.Step, s.Decimals, s.Unit, off, out set))
+                    if (MenuRows.SliderRow(x, ref y, w, k, s.Label, s.FloatEntry.Value, s.Min, s.Reach, s.Max, s.Step, s.Decimals, s.Unit, off, out set))
                     {
                         s.FloatEntry.Value = set;
                         Logger.LogInfo("Settings: " + (s.Def.LogName ?? s.Def.Label) + " set to " + SliderNumber.Format(set, s.Decimals) + ".");
@@ -350,26 +384,26 @@ namespace ForestOverlay.Core
                     break;
                 }
                 case SettingKind.Action:
-                    if (MenuRows.ActionRow(0f, ref y, w, k, s.Label, s.ActionWord, !off && (s.Can == null || s.Can()))) s.Click();
+                    if (MenuRows.ActionRow(x, ref y, w, k, s.Label, s.ActionWord, !off && (s.Can == null || s.Can()))) s.Click();
                     break;
             }
-            if (s.FixedNote != null) y = Note(y, w, s.FixedNote);
+            if (s.FixedNote != null) y = Note(x, y, w, s.FixedNote);
             if (s.NoteNow != null)
             {
                 string text = s.NoteNow();
                 if (!string.IsNullOrEmpty(text))
                 {
                     if (!ReferenceEquals(s.NoteShown.text, text) && s.NoteShown.text != text) s.NoteShown.text = text;
-                    y = Note(y, w, s.NoteShown);
+                    y = Note(x, y, w, s.NoteShown);
                 }
             }
             return y;
         }
 
         /// A grey line under a row, at the rows' edges (T-0882); returns the y below it.
-        public static float Note(float y, float w, GUIContent text)
+        public static float Note(float x, float y, float w, GUIContent text)
         {
-            return y + UiText.DrawDim(MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, text) + 6f;
+            return y + UiText.DrawDim(x + MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, text) + 6f;
         }
 
         private static bool Value(Setting s) { return s.BoolEntry != null ? s.BoolEntry.Value : s.GetBool(); }

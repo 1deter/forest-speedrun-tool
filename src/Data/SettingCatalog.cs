@@ -23,30 +23,42 @@ namespace ForestOverlay.Data
     /// A page's group: its heading band and its place on the page.
     public sealed class SettingGroup
     {
+        public const int Left = 0, Right = 1;
+
         public readonly string Id;
         public readonly int Page;
         public readonly string Heading;
         public readonly int Order;
+        /// The column it takes when its page is wide enough for two and both have a group to
+        /// show (SettingCatalog.TwoColumns); otherwise the page is one column in Order.
+        public readonly int Column;
 
-        public SettingGroup(string id, int page, string heading, int order)
+        public SettingGroup(string id, int page, string heading, int order) : this(id, page, heading, order, Left) { }
+
+        public SettingGroup(string id, int page, string heading, int order, int column)
         {
             Id = id;
             Page = page;
             Heading = heading;
             Order = order;
+            Column = column == Right ? Right : Left;
         }
     }
 
     /// Every group, in one place: a page's layout is read here top to bottom.
     public static class SettingGroups
     {
-        // Settings > GENERAL (mock docs/mocks/T-0712-settings.html; T-0712-first-open.html general)
-        public static readonly SettingGroup Features = new SettingGroup("general.features", SettingsPages.General, "OVERLAY FEATURES", 10);
-        public static readonly SettingGroup KeyHints = new SettingGroup("general.keyhints", SettingsPages.General, "KEY HINTS", 20);
-        public static readonly SettingGroup Runner = new SettingGroup("general.runner", SettingsPages.General, "RUNNER", 30);
-        public static readonly SettingGroup Sends = new SettingGroup("general.sends", SettingsPages.General, "SENDS TO THE WEBSITE", 40);
-        public static readonly SettingGroup Updates = new SettingGroup("general.updates", SettingsPages.General, "UPDATES", 50);
-        public static readonly SettingGroup Performance = new SettingGroup("general.performance", SettingsPages.General, "PERFORMANCE", 60);
+        // Settings > GENERAL. Left: the practice file's column as mock T-0712-first-open.html
+        // (general); right: the column of mock T-0712-settings.html (general). The run file has
+        // only the right-hand groups, so its page is that one column, as its mock; with the
+        // practice file the two sit side by side instead of one list that scrolls (T-0960,
+        // author 2026-12-19: "put some of the extra vertical rows in the right pane").
+        public static readonly SettingGroup Features = new SettingGroup("general.features", SettingsPages.General, "OVERLAY FEATURES", 10, SettingGroup.Left);
+        public static readonly SettingGroup KeyHints = new SettingGroup("general.keyhints", SettingsPages.General, "KEY HINTS", 20, SettingGroup.Left);
+        public static readonly SettingGroup Runner = new SettingGroup("general.runner", SettingsPages.General, "RUNNER", 30, SettingGroup.Right);
+        public static readonly SettingGroup Sends = new SettingGroup("general.sends", SettingsPages.General, "SENDS TO THE WEBSITE", 40, SettingGroup.Right);
+        public static readonly SettingGroup Updates = new SettingGroup("general.updates", SettingsPages.General, "UPDATES", 50, SettingGroup.Right);
+        public static readonly SettingGroup Performance = new SettingGroup("general.performance", SettingsPages.General, "PERFORMANCE", 60, SettingGroup.Right);
     }
 
     /// The first-open boxes a setting can be asked in.
@@ -212,6 +224,25 @@ namespace ForestOverlay.Data
                 if (on) n++;
             }
             return n;
+        }
+
+        /// The one rule for every registry page's columns (T-0960): two columns side by side
+        /// when the page is wide enough for both (`w` at least two of `colW` and the `gap`) and
+        /// each column has a row to show; else one column, the groups in their Order. So a page
+        /// fills its right-hand side before it scrolls, and a page with one column's worth of
+        /// groups (the run file's GENERAL) stays the single column of its mock. `rows` is
+        /// Rows(page); `shown[i]` says row i is drawn now.
+        public bool TwoColumns(int[] rows, bool[] shown, float w, float colW, float gap)
+        {
+            if (w < colW * 2f + gap) return false;
+            bool left = false, right = false;
+            for (int i = 0; i < rows.Length; i++)
+            {
+                if (!shown[i]) continue;
+                if (_defs[rows[i]].Group.Column == SettingGroup.Right) right = true; else left = true;
+                if (left && right) return true;
+            }
+            return false;
         }
 
         /// The shown rows as bits (row k of the box = bit k): the box is sized again when it changes.
