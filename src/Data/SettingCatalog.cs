@@ -92,6 +92,10 @@ namespace ForestOverlay.Data
         public static readonly SettingGroup InputsTop = new SettingGroup("edit.inputs.top", SettingsPages.EditInputs, null, 10);
         public static readonly SettingGroup InputsKeys = new SettingGroup("edit.inputs.keys", SettingsPages.EditInputs, "KEYS", 20);
 
+        // Edit HUD > Values (THE COLUMN) and a value's page (T-0957): the value's page is one group, no band
+        public static readonly SettingGroup TheColumn = new SettingGroup("edit.column", SettingsPages.EditColumn, "THE COLUMN", 10);
+        public static readonly SettingGroup ValueRows = new SettingGroup("edit.value", SettingsPages.EditValue, null, 10);
+
         // Settings > PAINT (mock T-0712-practice-settings.html; T-0470); its PREVIEW is the page's aside
         public static readonly SettingGroup PaintKeys = new SettingGroup("paint.keys", SettingsPages.Paint, "IN THE WORLD", 10);
         public static readonly SettingGroup Brush = new SettingGroup("paint.brush", SettingsPages.Paint, "BRUSH", 20);

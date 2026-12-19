@@ -122,6 +122,7 @@ namespace ForestOverlay.Core
             _hud.Settings = new HudSettings(ctx.Config);
             _hud.Settings.Log = ctx.Log;
             _hud.Widgets = new HudWidgets(ctx.Config, _hud.Settings, ctx.ConfigDirectory, ctx.Log);
+            _hud.Widgets.Declare(ctx.Settings);
             ProfileEntry = ctx.Config.Bind("General", "Profile", ModuleProfile.Practice,
                 "Which modules load. Practice: every tool (the default). Race: only the run file's modules " +
                 "(run mode, the timer, uploads, the game fixes) - no practice or developer tools and none of their patches. " +

@@ -30,9 +30,9 @@ namespace ForestOverlay.Data
 
         /// Edit HUD's option pages (T-0957): not Settings pages, drawn in the Edit HUD column from
         /// the same declarations. EditTimer / EditResults / EditInputs are the element pages;
-        /// EditColumn is the Values page's THE COLUMN, EditValue the picked value's page and
-        /// EditItem the extras of a tracked item's; the Practice edit rows follow.
-        public const int EditTimer = 201, EditResults = 202, EditInputs = 203, EditColumn = 204, EditValue = 205, EditItem = 206;
+        /// EditColumn is the Values page's THE COLUMN, EditValue the picked value's page (a tracked
+        /// item's extras are rows of it); the Practice edit rows follow.
+        public const int EditTimer = 201, EditResults = 202, EditInputs = 203, EditColumn = 204, EditValue = 205;
     }
 
     /// Settings > KEYS: the runner's keys in groups, two columns.
