@@ -4714,6 +4714,33 @@ load signal: cleared by `LoadSave.Awake` (game scene starting) and by
 `ClearStaticVars.Awake` in the title scene, set when `LoadSave`'s
 activation sequence ends. The plugin's `LoadWatcher` watches it.
 
+**Where `FinishGameLoad` sits on the level's clock, and when the first
+cannibal families come in** (ParitySampler 0.3.0 spawn trace, 96 Continue
+loads of an Any% preset save on Normal, 2026-12-19, v0.24.480 Release run
+file alone against vanilla, EXPO off; T-0614, notes T-0533.md Round 7).
+The flag is a moment of the load, not of the world: it turns true at
+`Time.timeSinceLevelLoad` 1.295 on vanilla's first load of a launch
+(1.289-1.301), 1.335 on its second (after a title trip; 1.252-1.351),
+and 1.242 / 1.250 with the tool, whose load does less work (game time
+runs at `timeScale` 0.1 through most of the load, so a shorter load is a
+smaller number). The families do not wait for the flag:
+`mutantController.Start` is `Invoke("doStart", 2f)`, and `updateSpawns`
+then waits on game time only (`sceneTracker.waitForLoadSequence`, set by
+`LoadSave.Activation`; a global nav update; three
+`YieldPresets.WaitOneSecond`), then starts one spawner every four
+`WaitForFixedUpdate`. On both sides the first spawner starts at 5.10-5.11
+s since the level load, the sixth at 5.42-5.45, the last member is in by
+5.45-5.52 (12-17 cannibals), and `allWorldSpawns` goes 6 -> 7 at 5.49-
+5.52. A sleeping member's hit parts (`mutantHitReceiver`,
+`mutantCollisionDetect`, `mutantSoundDetect`, `mutantTargetSwitching`,
+`headShotObject`, `enemyWeaponMelee`; about 79 GameObjects a member) are
+on when it spawns and go off about a second later (half of them still on
+at 6.25 s, a third at 6.33, none at +35 s). So anything counted "N
+seconds after `FinishGameLoad`" between seconds 3.7 and 5.2 depends on
+where the flag fell: a 0.05-0.10 s earlier flag reads 2-3 fewer cannibals
+at +4 s and 2 more live hit parts (+175 GameObjects) at +5 s, in vanilla
+alone as much as against the tool.
+
 **`ClearStaticVars.Awake`** (IL) - a component in both scenes, told apart
 by its `MainScene` field:
 
