@@ -44,6 +44,19 @@ document.addEventListener("click", e => {
   if (a.dataset.go) { parent.postMessage({ go: a.dataset.go }, "*"); return; }
   if (a.dataset.rules !== undefined) { const r = document.querySelector(".rules"); const on = r.classList.toggle("open"); a.classList.toggle("on", on); a.setAttribute("aria-expanded", on); return; }
   const w = a.closest(".words"); if (w) w.querySelectorAll("a").forEach(x => { x.classList.toggle("sel", x === a); });
+  // a value with a chevron opens its list in place under the row; the pick is not repeated in it
+  const o = document.querySelector(".opts");
+  if (a.dataset.list) {
+    const was = o.dataset.for === a.getAttribute("aria-label") && !o.hidden;
+    document.querySelectorAll(".val").forEach(v => v.classList.remove("open"));
+    if (was) { o.hidden = true; return; }
+    const cur = a.querySelector("span").textContent;
+    o.replaceChildren(...a.dataset.list.split("|").filter(t => t !== cur).map(t => { const x = document.createElement("a"); x.href = "#"; x.textContent = t; x.dataset.pick = "1"; return x; }));
+    o.dataset.for = a.getAttribute("aria-label"); o.className = "opts " + (a.classList.contains("ord") ? "right" : ""); o.hidden = false; a.classList.add("open");
+  } else if (a.dataset.pick) {
+    const v = [...document.querySelectorAll(".val")].find(v => v.getAttribute("aria-label") === o.dataset.for);
+    v.querySelector("span").textContent = a.textContent; v.classList.remove("open"); o.hidden = true;
+  }
 });
 </script>"""
 def shell(body, out):
@@ -67,7 +80,7 @@ def catlist(state):
           +("" if out else '<span class="pb">PB</span>')+'</div>')
     css='<style>@media (min-width:901px){.cats{grid-template-columns:1fr max-content max-content max-content max-content}}</style>' if out else ""
     return shell(css+'<div class="cats'+(" out" if out else "")+'">'+head+rows+'</div>', out)
-def board(layout,state):
+def board(layout,state,mv='a'):
     out = state=="out"
     if state=="empty":
         tbl='<div class="empty">No runs yet. A finished run in run mode sets the first time.</div>'
@@ -86,15 +99,19 @@ def board(layout,state):
     rules=('<div class="rules"><div class="bhead">RULES</div><dl><dt>Time starts</dt><dd>First control after the plane crash</dd><dt>Time ends</dt><dd>The final choice at the end of the lab</dd>'
            '<dt>Difficulty</dt><dd>Any</dd><dt>Plane spawn</dt><dd>Beach suggested</dd><dt>Not allowed</dt><dd>Console commands, save loading, mods other than the allowed list</dd></dl></div>')
     chev='<i class="chev" aria-hidden="true"></i>' if layout=="rail" else ""
-    acts='<div class="acts"><a class="act" href="#" data-rules aria-expanded="false">Rules</a><a class="act" href="#">speedrun.com ↗</a></div>'
+    acts='<div class="acts"><a class="act" href="#" data-rules aria-expanded="false">Rules</a><a class="act src" href="#">speedrun.com ↗</a></div>'
     if layout=="row":
         head=('<nav class="catrow" aria-label="Categories">'+"".join(f'<a href="#"{" class=sel aria-current=page" if i==0 else ""}>{c[0]}</a>' for i,c in enumerate(CATS))+'</nav>'
               '<div class="headrow"><div class="meta">'+meta+'</div>'+acts+'</div>')
     else:
         head='<div class="headrow"><h1>Any%'+chev+'</h1>'+acts+'</div>'
     body=(head+rules+("" if state=="empty" else
-      '<div class="picks"><div class="words" aria-label="Difficulty"><a class="sel" href="#">All</a><a href="#">Peaceful</a><a href="#">Normal</a><a href="#">Hard</a></div>'
-      '<div class="words" aria-label="Order"><a class="sel" href="#">Top times</a><a href="#">Recent</a></div></div>')+tbl)
+      '<div class="picks m'+mv+'">'
+      '<div class="words dif" aria-label="Difficulty"><a class="sel" href="#">All</a><a href="#">Peaceful</a><a href="#">Normal</a><a href="#">Hard</a></div>'
+      '<a class="val dif" href="#" data-list="All|Peaceful|Normal|Hard" aria-label="Difficulty"><span>All</span><i class="cv" aria-hidden="true"></i></a>'
+      '<div class="words ord" aria-label="Order"><a class="sel" href="#">Top times</a><a href="#">Recent</a></div>'
+      '<a class="val ord" href="#" data-list="Top times|Recent" aria-label="Order"><span>Top times</span><i class="cv" aria-hidden="true"></i></a>'
+      '</div><div class="opts" hidden></div>')+tbl+('' if state=="empty" else '<div class="srcfoot"><a class="act" href="#">speedrun.com ↗</a></div>'))
     if layout=="rail":
         r='<nav class="rail" aria-label="Categories"><div class="bhead">CATEGORIES</div>'+"".join(f'<a href="#"{" class=sel aria-current=page" if i==0 else ""}><span>{c[0]}</span><em>{c[1]}</em></a>' for i,c in enumerate(CATS))+'</nav>'
         body='<div class="withrail">'+r+'<div>'+body+'</div></div>'
@@ -114,8 +131,8 @@ def old_home(s):
 docs={}
 for s in ("board","empty","out"):
     docs["list-"+s]=catlist(s)
-    for c in ("page",):
-        docs[f"{c}-{s}"]=board(c,s)
+    for m in "ab":
+        docs[f"page-{m}-{s}"]=board("page",s,m)
 page='''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -159,6 +176,11 @@ page='''<!DOCTYPE html>
      Revision 8 (2026-12-19, author): no line under the category title
      (the runner count is on the list, the plane spawn moves into RULES);
      the RULES band runs the board's full width.
+     Revision 9 (2026-12-19, author: the board's top is cluttered on a
+     phone): on a phone the heading row is the title and RULES, the two
+     choose-ones share one row (switch PHONE TOP: A both as values that
+     open a list in place, B difficulty a list and the order as words),
+     and the speedrun.com link moves under the board.
      Runner names and times are made up. Notes:
      tasks/notes/site-ui-audit-2026-12-19.md. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -178,6 +200,7 @@ page='''<!DOCTYPE html>
 <body>
 <div class="bar">
   <b id="pl">SCREEN</b><button data-k="p" data-v="list">THE LIST</button><button data-k="p" data-v="board">A BOARD</button>
+  <b>PHONE TOP</b><button data-k="m" data-v="a">A: TWO LISTS</button><button data-k="m" data-v="b">B: A LIST AND WORDS</button>
   <b>WIDTH</b><button data-k="w" data-v="d">DESKTOP</button><button data-k="w" data-v="m">PHONE</button>
   <b>STATE</b><button data-k="s" data-v="board">RUNS</button><button data-k="s" data-v="empty">NO RUNS</button><button data-k="s" data-v="out">SIGNED OUT</button>
 </div>
@@ -190,15 +213,15 @@ const NOTES = {
   rail: "B: the categories sit beside the board with their records, as in the game's Runs tab. One screen: RUNS opens the first board. On a phone the heading opens the list in place.",
   row: "C: the categories are a row of words over the board and the open one is the heading. One screen, nothing beside the board; the row wraps as categories are added.",
 };
-const st = { c: "page", p: "list", w: "d", s: "board" };
+const st = { c: "page", p: "list", w: "d", s: "board", m: "a" };
 const W = { d: [1366, 768], m: [375, 740] };
 function draw() {
   document.querySelectorAll(".bar button").forEach(b => b.classList.toggle("on", st[b.dataset.k] === b.dataset.v));
-  document.getElementById("note").textContent = NOTES[st.c] + " Click inside the new page: categories, RUNS, RULES and the underlined words work.";
+  document.getElementById("note").textContent = NOTES[st.c] + " Click inside the page: categories, RUNS, RULES, the underlined words and the lists work. PHONE TOP changes only the phone width: A, difficulty and order are each a value that opens its list in place; B, difficulty is a list and the two orders stay as words. In both the speedrun.com link sits under the board on a phone.";
   const two = st.c === "page";
   document.getElementById("pl").hidden = !two;
   document.querySelectorAll('[data-k="p"]').forEach(x => x.hidden = !two);
-  const key = two && st.p === "list" ? "list" : st.c;
+  const key = two && st.p === "list" ? "list" : "page-" + st.m;
   // The page fills the window under the bar at its true size (no NOW frame: author, 2026-12-19); a phone is 375 wide, centred.
   const f = document.getElementById("fw"), i = document.getElementById("iw");
   const top = f.getBoundingClientRect().top + window.scrollY;
@@ -207,7 +230,7 @@ function draw() {
   const doc = key + "-" + st.s;
   if (i.dataset.doc !== doc) { i.dataset.doc = doc; i.srcdoc = DOCS[doc]; }
 }
-document.querySelector(".bar").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st[b.dataset.k] = b.dataset.v; draw(); } });
+document.querySelector(".bar").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st[b.dataset.k] = b.dataset.v; if (b.dataset.k === "m") { st.w = "m"; st.p = "board"; } draw(); } });
 window.addEventListener("message", e => { const g = e.data && e.data.go; if (typeof g !== "string") return; const [k, v] = g.split("="); if (k in st) { st[k] = v; draw(); } });
 if (location.hash) for (const p of location.hash.slice(1).split(",")) { const [k, v] = p.split("="); if (k in st) st[k] = v; }
 window.addEventListener("resize", draw);

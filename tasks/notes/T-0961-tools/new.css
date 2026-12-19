@@ -148,3 +148,23 @@ footer nav{display:flex;gap:22px} footer .act{font-size:12px;color:var(--dim)}
 .norun{color:var(--grey);font-size:13px}
 @media (max-width:900px){ .cats{grid-template-columns:1fr max-content max-content max-content} .cats .by,.cats .lt{display:none} .cats.out{grid-template-columns:1fr max-content max-content} }
 @media (max-width:700px){ .cats,.cats.out{grid-template-columns:1fr max-content} .cats .g,.cats .pb{display:none} }
+
+/* rev 9: the phone top. A value with a thin chevron opens its list in place (the menu's list form). */
+.val,.srcfoot,.opts{display:none}
+.cv{display:inline-block;width:7px;height:7px;border-right:1.5px solid var(--grey);border-bottom:1.5px solid var(--grey);transform:rotate(45deg);margin-left:10px;vertical-align:3px}
+@media (max-width:700px){
+  .headrow{flex-wrap:nowrap;align-items:baseline} .headrow .acts{padding-bottom:0}
+  .acts .src{display:none}
+  .srcfoot{display:flex;justify-content:flex-end;margin-top:18px}
+  .picks{flex-wrap:nowrap;align-items:baseline;margin:16px 0 12px}
+  .val{display:inline-block;position:relative;font-size:14px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--white)}
+  .val::before{content:"";position:absolute;inset:-12px -8px}
+  .val.open .cv{transform:rotate(225deg);vertical-align:-1px}
+  .picks .words.dif{display:none}
+  .picks.ma .words.ord{display:none}
+  .picks.mb .val.ord{display:none}
+  .opts:not([hidden]){display:block;margin:-4px -12px 10px;border-bottom:1px solid var(--rule)}
+  .opts a{display:block;height:40px;line-height:40px;padding:0 12px;font-size:14px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);border-top:1px solid var(--rule)}
+  .opts.right a{text-align:right}
+  .opts a:hover{background:var(--lit);color:var(--white)}
+}
