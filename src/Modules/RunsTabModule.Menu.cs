@@ -579,7 +579,7 @@ namespace ForestOverlay.Modules
                 if (_raceFor != run.AttemptId) { _raceFor = run.AttemptId; _raceNote = "THE NEXT RUN RACES " + (run.Name ?? "").ToUpperInvariant() + "."; }
                 note = _raceNote;
             }
-            if (note.Length == 0 && state == RejectedWord) note = sent.Reason;   // the moderator's reason (T-1010)
+            if (note.Length == 0 && state == RejectedWord) note = _sendOffNote ? OffNote(sent.Reason) : sent.Reason;   // the moderator's reason (T-1010)
             if (note.Length == 0) note = OwnLoading ? "Reading the saved runs..." : OwnFailed(_board.CategoryId) ? "The saved runs could not be read (see the log)." : "";
             if (note.Length > 0) DimText(0, ay + 30f, rw, note);
             WinPx.EndGroup();
@@ -631,16 +631,19 @@ namespace ForestOverlay.Modules
             Rect band = new Rect(0f, HeadBandY, rw, MenuRows.BandH);
             MenuRows.Fill(band, MenuRows.BandFill);
             float aw = aside.text.Length > 0 ? asideW + 14f : 0f;
+            float right = band.xMax - MenuRows.BandPad;
             if (state != null)
             {
+                // the mock's order: the name, the date, then the state at the end
                 float sw = MenuRows.Width(state, MenuRows.BandSize, true) + 2f;
-                MenuRows.Text(new Rect(band.xMax - MenuRows.BandPad - aw - sw, band.y, sw, band.height), state, MenuRows.BandSize, TextAnchor.MiddleRight, stateColour, true);
+                MenuRows.Text(new Rect(right - sw, band.y, sw, band.height), state, MenuRows.BandSize, TextAnchor.MiddleRight, stateColour, true);
+                right -= sw + 14f;
                 aw += sw + 14f;
             }
             MenuRows.Text(new Rect(band.x + MenuRows.BandPad, band.y, Mathf.Max(0f, band.width - MenuRows.BandPad * 2f - aw), band.height), head,
                           MenuRows.BandSize, TextAnchor.MiddleLeft, MenuRows.White, true);
-            if (aw > 0f)
-                MenuRows.Text(new Rect(band.xMax - MenuRows.BandPad - asideW - 2f, band.y, asideW + 2f, band.height), aside,
+            if (aside.text.Length > 0)
+                MenuRows.Text(new Rect(right - asideW - 2f, band.y, asideW + 2f, band.height), aside,
                               MenuRows.BandSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
         }
 
@@ -650,10 +653,21 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent AwaitingWord = new GUIContent("AWAITING VERIFICATION"), RejectedWord = new GUIContent("REJECTED");
         private const string SendSrcLabel = "SEND TO SPEEDRUN.COM", SendAgainLabel = "SEND AGAIN";
         private SrcSendModule.RunToSend _sendRun;
+        private bool _sendOffNote;
+        private const string SendOffTail = " - SEND AGAIN: Settings > General, speedrun.com.";
+        private string _offNoteFor, _offNote = "";
+
+        // the reason and where the send is switched on, built when the reason changes (no string per draw)
+        private string OffNote(string reason)
+        {
+            if (!ReferenceEquals(reason, _offNoteFor)) { _offNoteFor = reason; _offNote = (reason ?? "") + SendOffTail; }
+            return _offNote;
+        }
 
         // A run not sent yet: SEND TO SPEEDRUN.COM; waiting: its page; rejected: SEND AGAIN (the box with the old link).
         private void SendAction(ref float ax, float ay, CategoryRun run, RunCategory cat, SentRun sent)
         {
+            _sendOffNote = false;
             if (_src == null || cat == null) return;
             bool valid = run.Verdict.Length == 0 || run.Verdict == "green" || run.Verdict == "approved";
             if (sent != null && sent.Status != SrcSend.Rejected)
@@ -667,7 +681,12 @@ namespace ForestOverlay.Modules
                 }
                 return;
             }
-            if (!_src.Offers(cat.Source, valid)) return;
+            if (!_src.Offers(cat.Source, valid))
+            {
+                // a rejected run with the send off: say why SEND AGAIN is missing (ux T-1010 #3)
+                if (sent != null && _pickMsg.Length == 0) _sendOffNote = true;
+                return;
+            }
             string label = sent != null ? SendAgainLabel : SendSrcLabel;
             float lw = WidthOf(label, St(14, TextAnchor.MiddleLeft, CWhite)) + 4f;
             if (Link(ax, ay, lw, 24f, label, 14, TextAnchor.MiddleLeft, CWhite))

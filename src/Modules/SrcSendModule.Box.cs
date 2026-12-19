@@ -218,8 +218,12 @@ namespace ForestOverlay.Modules
         private int _built = -1;
         private float _builtK, _builtW;
 
-        private void Build(float linkRoom)
+        private float _reasonH = AnsH;
+
+        // The texts when the box's state, the scale or the width changes; `iw`: the box's inner width.
+        private void Build(float iw)
         {
+            float linkRoom = iw * 0.6f;
             if (_built == _box.Version && _builtK == WinPx.K && _builtW == linkRoom) return;
             _built = _box.Version; _builtK = WinPx.K; _builtW = linkRoom;
             _cat.text = _run != null ? _run.Category.ToUpperInvariant() : "";
@@ -228,7 +232,18 @@ namespace ForestOverlay.Modules
             _day.text = _run != null ? _run.Day : "";
             string shown = _box.State == SrcBoxState.NotLink ? _box.Pasted : SrcSend.ShownLink(_box.Video);
             _link.text = SrcSend.CutStart(shown, linkRoom, LinkWidth);
-            _reason.text = _box.Reason;
+            // the reason cut to the two lines it may take beside NOT SENT
+            float room = iw - (MenuRows.Width(NotSentW, 13, true) + 2f) - 12f;
+            string reason = _box.Reason ?? "";
+            _reason.text = reason;
+            GUIStyle wrap = MenuRows.Wrap(12);
+            float one = WinPx.CalcHeight(wrap, Caret, room), two = one * 2f + 1f;
+            while (reason.Length > 4 && WinPx.CalcHeight(wrap, _reason, room) > two)
+            {
+                reason = reason.Substring(0, reason.Length - 4).TrimEnd();
+                _reason.text = reason + "...";
+            }
+            _reasonH = Mathf.Max(AnsH, WinPx.CalcHeight(wrap, _reason, room));
         }
 
         private float LinkWidth(string s) { _measure.text = s; return MenuRows.Width(_measure, 13, true); }
@@ -247,7 +262,9 @@ namespace ForestOverlay.Modules
             bool answer = s == SrcBoxState.NotSent || s == SrcBoxState.KeyBad;
             bool diff = _run != null && _run.Difficulty.Length > 0;
             int rows = diff ? 5 : 4;
-            float bw = Mathf.Min(BoxW, w - 20f), bh = BoxHeight(rows, answer);
+            float bw = Mathf.Min(BoxW, w - 20f);
+            Build(bw - Pad * 2f);
+            float bh = BoxHeight(rows, answer) + (answer ? _reasonH - AnsH : 0f);
             float bx = Mathf.Floor((w - bw) * 0.5f), by = Mathf.Floor(Mathf.Min(h * 250f / 1080f, Mathf.Max(0f, h - bh - 8f)));
             Rect box = new Rect(bx, by, bw, bh);
 
@@ -255,7 +272,6 @@ namespace ForestOverlay.Modules
             MenuRows.Fill(box, MenuRows.BoxBg);
             MenuRows.Frame(box, MenuRows.BoxEdge);
             float x = bx + Pad, iw = bw - Pad * 2f, right = x + iw, y = by + Pad;
-            Build(iw * 0.6f);
 
             // the title, and beside it no draft / AWAITING VERIFICATION
             GUIContent title = sent ? SentTitle : SendTitle;
@@ -277,8 +293,9 @@ namespace ForestOverlay.Modules
                 y += AnsGap;
                 float nw = MenuRows.Width(NotSentW, 13, true) + 2f;
                 MenuRows.Text(new Rect(x, y, nw, AnsH), NotSentW, 13, TextAnchor.MiddleLeft, MenuRows.Red, true);
-                MenuRows.Text(new Rect(x + nw + 12f, y, iw - nw - 12f, AnsH), _reason, 12, TextAnchor.MiddleLeft, Dimmed, false);
-                y += AnsH;
+                // speedrun.com's words, two lines at most (mock NOT SENT), wrapped beside NOT SENT
+                MenuRows.TextWrapped(new Rect(x + nw + 12f, y + 2f, iw - nw - 12f, _reasonH), _reason, 12, Dimmed);
+                y += _reasonH;
             }
 
             // the foot: ESC BACK at the left (waits while sending), the action at the right
