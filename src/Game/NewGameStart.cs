@@ -52,7 +52,7 @@ namespace ForestOverlay.Game
     //    (after a save load less: see ForwardStep).
     // 6. Hidden and silent: a cover (DrawStartCover, the plugin's OnGUI)
     //    from the plane's first frame (and over the hop to the title),
-    //    showing the last frame read of the title's own loading screen
+    //    showing the brightest frame read of the title's own loading screen
     //    (black before the first; T-0949, Data/CoverFrame),
     //    FMOD's master channel group muted from the click to control;
     //    sounds started during the fast-forward go where a 1x run has them

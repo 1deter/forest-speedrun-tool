@@ -343,14 +343,19 @@ namespace ForestOverlay
                 StallWatch.At(StallWatch.Hook.OnGui, -1);
                 // The game's own loading screen under a new-game start, read
                 // before this OnGUI draws anything (no overlay text in it), for
-                // the cover to show instead of black (T-0949).
+                // the cover to show instead of black (T-0949). The brightest
+                // read is kept: the logo's reveal at its fullest, never the
+                // black the screen starts from (PR 84 round 1).
                 if (_runStart != null && Event.current.type == EventType.Repaint &&
                     _coverClock.Due(_runStart.GameLoadingShown, Time.realtimeSinceStartup))
                     ReadCoverFrame();
                 // A new-game run start's crash and wake-up run under a black
                 // cover (T-0595, Game/NewGameStart): first, so the F2 window
                 // and notices stay on top - with the overlay hidden too.
-                bool cover = _runStart != null && _runStart.CoverNow;
+                // Once a copy is kept the cover stays up over the game's own
+                // loading screen too (it starts black for seconds): one
+                // continuous screen from the click to control (PR 84 round 1).
+                bool cover = _runStart != null && (_runStart.CoverNow || (_coverFrame != null && _runStart.GameLoadingShown));
                 if (cover) DrawStartCover();
                 // While the world is not on screen (T-0604): a loading
                 // screen, the cover, the whole title screen (GameLoading.Now
@@ -573,8 +578,10 @@ namespace ForestOverlay
         private const float GripW = 10f;
 
         private readonly CoverFrame _coverClock = new CoverFrame();
-        private Texture2D _coverFrame;     // the last read of the game's loading screen; null = none yet
-        private bool _coverFrameDirty;      // read since the last upload
+        private Texture2D _coverFrame;     // the brightest read of the game's loading screen; null = none yet
+        private Texture2D _coverRead;      // the latest read, before it is compared
+        private float _coverFrameMean;      // _coverFrame's mean brightness (CoverFrame.Mean)
+        private bool _coverFrameDirty;      // kept since the last upload
 
         private void DrawStartCover()
         {
@@ -587,19 +594,38 @@ namespace ForestOverlay
             WinPx.DrawTexturePx(new Rect(0f, 0f, Screen.width, Screen.height), _coverFrame);
         }
 
-        // The back buffer into _coverFrame's CPU copy (no upload: DrawStartCover does that once).
+        // The back buffer into _coverRead's CPU copy; kept as _coverFrame when
+        // brighter (no upload here: DrawStartCover does that once).
+        private readonly float[] _coverSamples = new float[CoverFrame.Samples];
+
         private void ReadCoverFrame()
         {
             try
             {
                 int w = Screen.width, h = Screen.height;
-                if (_coverFrame == null || _coverFrame.width != w || _coverFrame.height != h)
+                if (_coverFrame != null && (_coverFrame.width != w || _coverFrame.height != h))
                 {
-                    if (_coverFrame != null) Destroy(_coverFrame);
-                    _coverFrame = new Texture2D(w, h, TextureFormat.RGB24, false);
-                    _coverFrame.hideFlags = HideFlags.HideAndDontSave;
+                    Destroy(_coverFrame);   // another resolution: start over
+                    _coverFrame = null;
                 }
-                _coverFrame.ReadPixels(new Rect(0f, 0f, w, h), 0, 0, false);
+                if (_coverRead == null || _coverRead.width != w || _coverRead.height != h)
+                {
+                    if (_coverRead != null) Destroy(_coverRead);
+                    _coverRead = new Texture2D(w, h, TextureFormat.RGB24, false);
+                    _coverRead.hideFlags = HideFlags.HideAndDontSave;
+                }
+                _coverRead.ReadPixels(new Rect(0f, 0f, w, h), 0, 0, false);
+                for (int i = 0; i < CoverFrame.Samples; i++)
+                {
+                    Color c = _coverRead.GetPixel(CoverFrame.SampleX(i, w), CoverFrame.SampleY(i, h));
+                    _coverSamples[i] = c.r + c.g + c.b;
+                }
+                float mean = CoverFrame.Mean(_coverSamples);
+                if (!CoverFrame.Keeps(mean, _coverFrame != null ? _coverFrameMean : -1f)) return;
+                Texture2D was = _coverFrame;
+                _coverFrame = _coverRead;
+                _coverRead = was;
+                _coverFrameMean = mean;
                 _coverFrameDirty = true;
             }
             catch (Exception ex)
