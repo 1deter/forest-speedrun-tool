@@ -24,13 +24,24 @@ namespace ForestOverlay.Data
             return length > 0f;
         }
 
-        /// A frame's edge on the screen: a window-unit coordinate at `k` pixels a unit lands on a
-        /// whole pixel (the same rounding as every rect's corner, UiScale.WindowPx), so the far
-        /// edge of a frame is where the next thing starts. At k = 1 (outside the window) it
-        /// is left as it is.
+        /// Where a rect's corner lands on the screen: a window-unit coordinate at `k` pixels a
+        /// unit, on a whole pixel (the rounding of every rect's corner, UiScale.WindowPx). At
+        /// k = 1 (outside the window) it is left as it is.
         public static float Edge(float units, float k)
         {
             return k == 1f ? units : UiScale.WindowPx(units, k);
+        }
+
+        /// How many screen pixels a fill `units` long lights from a whole-pixel corner. A rect's
+        /// size is only multiplied (WinPx.Px), and the screen lights a pixel when its centre is
+        /// covered: so a fill of 25.3 px lights 25 and one of 25.6 lights 26. A frame uses this
+        /// length, so its far lines sit on the last pixels the box's own fill lights - never
+        /// one outside it, never one inside (T-0962, the checker's second count).
+        public static float Lit(float units, float k)
+        {
+            if (k == 1f) return units;
+            float n = (float)System.Math.Ceiling(units * k - 0.5f);
+            return n < 0f ? 0f : n;
         }
 
         /// A frame line `units` thick, in whole screen pixels at `k`, never under one. A size
@@ -41,6 +52,33 @@ namespace ForestOverlay.Data
             if (k == 1f) return units;
             float px = (float)System.Math.Floor(units * k + 0.5f);
             return px < 1f ? 1f : px;
+        }
+
+        /// The lines of a frame at (x, y, w, h) in window units, `line` units thick, as screen
+        /// rects into `into` (x, y, w, h each; room for four): the top and bottom lines, then
+        /// the sides between them. Returns how many (0 to 4). Every edge on a whole pixel, no
+        /// pixel in two lines, none of the box's outline left out.
+        public static int Frame(float x, float y, float w, float h, float line, float k, float[] into)
+        {
+            float x0 = Edge(x, k), y0 = Edge(y, k);
+            float bw = Lit(w, k), bh = Lit(h, k);
+            float p = LinePx(line, k);
+            if (bw < p || bh < p) return 0;
+            int n = 0;
+            n = Put(into, n, x0, y0, bw, p);
+            if (bh >= p * 2f) n = Put(into, n, x0, y0 + bh - p, bw, p);
+            float top, sides;
+            if (!Sides(y0, bh, p, out top, out sides)) return n;
+            n = Put(into, n, x0, top, p, sides);
+            if (bw >= p * 2f) n = Put(into, n, x0 + bw - p, top, p, sides);
+            return n;
+        }
+
+        private static int Put(float[] into, int n, float x, float y, float w, float h)
+        {
+            int i = n * 4;
+            into[i] = x; into[i + 1] = y; into[i + 2] = w; into[i + 3] = h;
+            return n + 1;
         }
 
         /// The x of the hairline between two columns: midway in the `gap` after a left column `leftW` wide.

@@ -67,27 +67,28 @@ namespace ForestOverlay.Tests
                         bool whole = k == 1f;
                         if (whole && hgt != (int)hgt) continue;
                         float ux = step * (whole ? 1f : 1.5f), uy = step * (whole ? 1f : 0.5f), uw = whole ? 40f : 40.5f;
+                        // the box's own fill, as WinPx.Px sends it: corner rounded, size only multiplied
                         float x0 = BoxLines.Edge(ux, k), y0 = BoxLines.Edge(uy, k);
-                        float x1 = BoxLines.Edge(ux + uw, k), y1 = BoxLines.Edge(uy + hgt, k);
-                        float p = BoxLines.LinePx(line, k);
                         int ox = 4 - (int)x0, oy = 4 - (int)y0;
-                        int w = (int)(x1 - x0), h = (int)(y1 - y0);
-                        var hits = new int[w + 8, h + 8];
-                        Cover(hits, x0, y0, x1 - x0, p, ox, oy);
-                        Cover(hits, x0, y1 - p, x1 - x0, p, ox, oy);
-                        float top, sides;
-                        Assert.True(BoxLines.Sides(y0, y1 - y0, p, out top, out sides));
-                        Cover(hits, x0, top, p, sides, ox, oy);
-                        Cover(hits, x1 - p, top, p, sides, ox, oy);
-                        int t = (int)p;
-                        for (int i = 0; i < w + 8; i++)
-                            for (int j = 0; j < h + 8; j++)
+                        var fill = new int[(int)(uw * k) + 10, (int)(hgt * k) + 10];
+                        Cover(fill, x0, y0, uw * k, hgt * k, ox, oy);
+                        // the frame, from the code that draws it
+                        var rects = new float[16];
+                        int n = BoxLines.Frame(ux, uy, uw, hgt, line, k, rects);
+                        Assert.Equal(4, n);
+                        var hits = new int[fill.GetLength(0), fill.GetLength(1)];
+                        for (int r = 0; r < n; r++) Cover(hits, rects[r * 4], rects[r * 4 + 1], rects[r * 4 + 2], rects[r * 4 + 3], ox, oy);
+                        int t = (int)BoxLines.LinePx(line, k);
+                        int w = hits.GetLength(0), h = hits.GetLength(1);
+                        for (int a = 0; a < w; a++)
+                            for (int b = 0; b < h; b++)
                             {
-                                int fx = i - 4, fy = j - 4;
-                                bool inside = fx >= 0 && fy >= 0 && fx < w && fy < h;
-                                bool edge = inside && (fx < t || fy < t || fx >= w - t || fy >= h - t);
-                                Assert.True(hits[i, j] == (edge ? 1 : 0),
-                                    "k " + k + " step " + step + " h " + hgt + " line " + line + ": pixel " + fx + "," + fy + " drawn " + hits[i, j] + " times");
+                                // the fill's outline, `t` pixels deep: lit, with an unlit pixel within t of it on some side
+                                bool lit = fill[a, b] == 1;
+                                bool edge = lit && (a < t || b < t || a + t >= w || b + t >= h
+                                    || fill[a - t, b] == 0 || fill[a + t, b] == 0 || fill[a, b - t] == 0 || fill[a, b + t] == 0);
+                                Assert.True(hits[a, b] == (edge ? 1 : 0),
+                                    "k " + k + " step " + step + " h " + hgt + " line " + line + ": pixel " + (a - 4) + "," + (b - 4) + " drawn " + hits[a, b] + " times, fill " + fill[a, b]);
                             }
                     }
         }
@@ -101,6 +102,25 @@ namespace ForestOverlay.Tests
         public void AFrameLineIsAWholeNumberOfPixelsInTheWindow(float units, float k, float px)
         {
             Assert.Equal(px, BoxLines.LinePx(units, k));
+        }
+
+        [Theory]
+        [InlineData(18f, 1.40625f, 25f)]    // 25.3 px
+        [InlineData(40.5f, 1.40625f, 57f)]  // 56.95 px
+        [InlineData(4f, 1.875f, 7f)]        // 7.5 px: the pixel whose centre is the far end is not lit
+        [InlineData(22.5f, 1f, 22.5f)]
+        public void LitIsThePixelsAFillOfThatLengthLights(float units, float k, float px)
+        {
+            Assert.Equal(px, BoxLines.Lit(units, k));
+        }
+
+        [Fact]
+        public void AFrameTooSmallForItsLinesDrawsLess()
+        {
+            var r = new float[16];
+            Assert.Equal(0, BoxLines.Frame(0f, 0f, 10f, 0.2f, 1f, 1.40625f, r));
+            Assert.Equal(1, BoxLines.Frame(0f, 0f, 10f, 1f, 1f, 1.40625f, r));   // one line high
+            Assert.Equal(2, BoxLines.Frame(0f, 0f, 10f, 1.5f, 1f, 1.40625f, r)); // two lines, no sides
         }
 
         [Fact]

@@ -134,9 +134,9 @@ namespace ForestOverlay.Core
             Texture2D white = Texture2D.whiteTexture;
             Color old = GUI.color;
             GUI.color = CapFill;
-            WinPx.FillBox(r, white);
+            WinPx.DrawTexture(r, white);
             GUI.color = CapEdge;
-            WinPx.Frame(r, 1f, white);   // the corners once, the fill ends under the lines (T-0962)
+            WinPx.Frame(r, 1f, white);   // each corner once, on the fill's own outline (T-0962)
             GUI.color = old;
             CapParts p = PartsOf(c);
             if (p == null) { WinPx.Label(r, c, Cap); return; }
