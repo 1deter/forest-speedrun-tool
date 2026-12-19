@@ -381,9 +381,9 @@ namespace ForestOverlay.Modules
             return Ctx.Run.Forces("fastbuild") ? RowByCategoryText.text : RowLockedText.text;
         }
 
-        private void FlipFastBuild(bool ignored)
+        private void FlipFastBuild(bool on)
         {
-            _fastBuildCfg.Value = !_fastBuildCfg.Value;
+            _fastBuildCfg.Value = on;
             LogSwitch("fast building", _fastBuildCfg.Value);
         }
 

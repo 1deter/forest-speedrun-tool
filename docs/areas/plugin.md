@@ -131,7 +131,8 @@ Every module declares a `Kind` (Core / Practice / Dev, decisions.md
 value, T-0474), `Ctx.Settings` (the settings registry: Settings > GENERAL,
 DEATHS, GAME and PAINT are their modules' declarations, T-0954 / T-0955;
 DeathModule declares GAME's PLAYER, SavestateModule its enemies row) and
-`Ctx.SettingsParts` for the Views pages - which the Practice /
+`Ctx.SettingsParts` for the Views pages and the Developer tab's
+`settings.perf` - which the Practice /
 Dev module sets in `Initialise` (null without it: always so in the run
 file alone or the Race profile, where the practice file is not loaded). Run mode reads the run
 timer only through `Core/IRunTimer` (`Ctx.Timer`, provided by

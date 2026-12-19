@@ -94,9 +94,9 @@ namespace ForestOverlay.Modules
         private bool GodModeNow() { return GodMode; }
         private bool NoBloodNow() { return NoBlood; }
         private bool NoStaggerNow() { return NoStagger; }
-        private void SetGodMode(bool ignored) { GodMode = !GodMode; LogSwitch("god mode", GodMode); }
-        private void SetNoBlood(bool ignored) { NoBlood = !NoBlood; LogSwitch("no blood", NoBlood); }
-        private void SetNoStagger(bool ignored) { NoStagger = !NoStagger; LogSwitch("no stagger", NoStagger); }
+        private void SetGodMode(bool on) { GodMode = on; LogSwitch("god mode", GodMode); }
+        private void SetNoBlood(bool on) { NoBlood = on; LogSwitch("no blood", NoBlood); }
+        private void SetNoStagger(bool on) { NoStagger = on; LogSwitch("no stagger", NoStagger); }
 
         private void LogSwitch(string what, bool on)
         {
