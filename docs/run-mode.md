@@ -521,10 +521,13 @@ record's path and events with the video (T-0479).
 **The performance summary** (T-0953, `src/Data/PerfSummary` / `PerfSampler`,
 `Core/PerfFeed`): with the runner's send answer yes and `[Site]
 SendPerformance` on (the default; Settings > General "Performance data"; a
-one-time notice, `ToldPerformance`), an attempt's log ends with
+one-time notice, `ToldPerformance`, shown at the title screen or when a run's
+summary is queued, never while a run clock or attempt is running; a send waits
+for it, `PerfSummary.NoticeDue`), an attempt's log ends with
 `[perf]` and its `perf` lines (frame time by area and split, a 1 ms
 histogram per area, every hitch (a frame over `[Site] PerfHitchRatio` (2.5) x the median of the last ~2 s and `PerfHitchMinMs` (4) above it) with its
-place and cause, loads, GCs, the PC and settings). It follows the report,
+place and cause, loads, GCs, the PC and settings; past 500 hitch rows the
+rest are folded into `perf.burst` aggregates, not dropped). It follows the report,
 is not folded into the chain and the site's `Replay.Perf` holds it; a log
 without it reads as before. The line format is in the header of
 `Data/PerfSummary.cs`; the same lines end a finished run's `.run` text.

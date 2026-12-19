@@ -45,6 +45,10 @@ CREATE TABLE IF NOT EXISTS perf_hitches (
   summary_id INTEGER NOT NULL, run_ms INTEGER, length_ms REAL, median_ms REAL, area TEXT NOT NULL,
   x REAL, y REAL, z REAL, cause TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS perf_hitches_summary ON perf_hitches (summary_id);
+CREATE TABLE IF NOT EXISTS perf_bursts (
+  summary_id INTEGER NOT NULL, start_ms INTEGER, span_ms REAL, count INTEGER, total_ms REAL, worst_ms REAL, area TEXT NOT NULL,
+  x REAL, y REAL, z REAL, cause TEXT NOT NULL DEFAULT '');
+CREATE INDEX IF NOT EXISTS perf_bursts_summary ON perf_bursts (summary_id);
 CREATE TABLE IF NOT EXISTS perf_loads (
   summary_id INTEGER NOT NULL, kind TEXT NOT NULL, run_ms INTEGER, length_ms REAL);
 CREATE INDEX IF NOT EXISTS perf_loads_summary ON perf_loads (summary_id);";
@@ -71,6 +75,21 @@ CREATE INDEX IF NOT EXISTS perf_loads_summary ON perf_loads (summary_id);";
         public string Area = "";
         public readonly SortedSet<string> Causes = new(StringComparer.Ordinal);
     }
+
+    /// The plugin's aggregate (`perf.burst`, the hitches past its row cap, already grouped by the same
+    /// rule) as a burst of its own: it is not merged with a row-built burst next to it (the first
+    /// aggregate may follow on from the last row's burst; counted twice as bursts at worst).
+    public static Burst FromAggregate(double start, double span, int count, double total, double worst, string area, double x, double z, string cause)
+    {
+        var b = new Burst { StartMs = start, SpanMs = span, Count = count, TotalMs = total, WorstMs = worst, Area = area,
+                            Cx = (int)Math.Floor(x / CellMetres), Cz = (int)Math.Floor(z / CellMetres) };
+        b.Causes.Add(cause.Length == 0 ? "(none seen)" : cause);
+        return b;
+    }
+
+    /// Biggest first: how long the burst lasts, then the hitch time in it.
+    public static IEnumerable<T> BySpan<T>(IEnumerable<T> rows, Func<T, double> span, Func<T, double> total, Func<T, string> key) =>
+        rows.OrderByDescending(span).ThenByDescending(total).ThenBy(key, StringComparer.Ordinal);
 
     /// One summary's hitches (any order) grouped into bursts by `BurstGapMs`. The place
     /// is the first hitch's; the causes are the union.
@@ -162,6 +181,15 @@ ON CONFLICT DO NOTHING RETURNING id";
                     cmd.Parameters.AddWithValue("$x", (double)h.X); cmd.Parameters.AddWithValue("$y", (double)h.Y);
                     cmd.Parameters.AddWithValue("$z", (double)h.Z); cmd.Parameters.AddWithValue("$c", Clip(h.Cause, 80));
                 });
+            Many(c, tx, id, "INSERT INTO perf_bursts (summary_id, start_ms, span_ms, count, total_ms, worst_ms, area, x, y, z, cause) VALUES ($i,$s,$p,$n,$t,$w,$a,$x,$y,$z,$c)",
+                s.Bursts.Take(1000), (cmd, b) =>
+                {
+                    cmd.Parameters.AddWithValue("$s", b.StartMs); cmd.Parameters.AddWithValue("$p", (double)b.SpanMs);
+                    cmd.Parameters.AddWithValue("$n", b.Count); cmd.Parameters.AddWithValue("$t", (double)b.TotalMs);
+                    cmd.Parameters.AddWithValue("$w", (double)b.WorstMs); cmd.Parameters.AddWithValue("$a", Clip(b.Area, 40));
+                    cmd.Parameters.AddWithValue("$x", (double)b.X); cmd.Parameters.AddWithValue("$y", (double)b.Y);
+                    cmd.Parameters.AddWithValue("$z", (double)b.Z); cmd.Parameters.AddWithValue("$c", Clip(b.Cause, 80));
+                });
             Many(c, tx, id, "INSERT INTO perf_loads (summary_id, kind, run_ms, length_ms) VALUES ($i,$k,$r,$l)",
                 s.Loads.Take(200), (cmd, l) =>
                 {
@@ -218,7 +246,7 @@ ON CONFLICT DO NOTHING RETURNING id";
     private void Remove(string where, params (string, object)[] args)
     {
         string ids = "(SELECT id FROM perf_summaries WHERE " + where + ")";
-        foreach (string t in new[] { "perf_areas", "perf_splits", "perf_hitches", "perf_loads" })
+        foreach (string t in new[] { "perf_areas", "perf_splits", "perf_hitches", "perf_bursts", "perf_loads" })
             _store.Update("DELETE FROM " + t + " WHERE summary_id IN " + ids, args);
         _store.Update("DELETE FROM perf_summaries WHERE " + where, args);
     }
@@ -254,8 +282,10 @@ ON CONFLICT DO NOTHING RETURNING id";
                 areas.Add(new { area = r.GetString(0), frames = r.GetInt64(1), fps = Fps(r.GetInt64(1), r.GetDouble(2)),
                                 p99 = r.GetDouble(3), worst = r.GetDouble(4), hitches = r.GetInt64(5) });
         }
-        long hitches = Convert.ToInt64(_store.Scalar("SELECT COUNT(*) FROM perf_hitches WHERE summary_id = $i", ("$i", id))) + lost;
-        double worstHitch = Convert.ToDouble(_store.Scalar("SELECT COALESCE(MAX(length_ms), 0) FROM perf_hitches WHERE summary_id = $i", ("$i", id)));
+        long hitches = Convert.ToInt64(_store.Scalar("SELECT COUNT(*) FROM perf_hitches WHERE summary_id = $i", ("$i", id))) + lost
+            + Convert.ToInt64(_store.Scalar("SELECT COALESCE(SUM(count), 0) FROM perf_bursts WHERE summary_id = $i", ("$i", id)));
+        double worstHitch = Math.Max(Convert.ToDouble(_store.Scalar("SELECT COALESCE(MAX(length_ms), 0) FROM perf_hitches WHERE summary_id = $i", ("$i", id))),
+                                     Convert.ToDouble(_store.Scalar("SELECT COALESCE(MAX(worst_ms), 0) FROM perf_bursts WHERE summary_id = $i", ("$i", id))));
         return new { cpu, gpu, threads, ramMb = ram, areas, hitches, worstHitchMs = worstHitch, gcCount = gcn, gcPauseMs = gcp,
                      hitchRatio = ratio, hitchMinMs = min };
     }
@@ -308,13 +338,30 @@ ON CONFLICT DO NOTHING RETURNING id";
             }
         }
 
+        // the plugin's aggregates (hitches past its row cap), each a burst of its own
+        var aggregates = new Dictionary<long, List<Burst>>();
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = "SELECT summary_id, start_ms, span_ms, count, total_ms, worst_ms, area, x, z, cause FROM perf_bursts";
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
+            {
+                if (!sums.TryGetValue(r.GetInt64(0), out var s)) continue;
+                if (!aggregates.TryGetValue(s.Id, out var list)) aggregates[s.Id] = list = new List<Burst>();
+                list.Add(FromAggregate(r.GetInt64(1), r.GetDouble(2), (int)r.GetInt64(3), r.GetDouble(4), r.GetDouble(5), r.GetString(6),
+                                       r.GetDouble(7), r.GetDouble(8), r.GetString(9)));
+            }
+        }
+
         // bursts: per place (the first hitch's cell) and per cause (a burst counts under each of its causes)
         var burstPlace = new Dictionary<string, BGroup>();
         var burstCause = new Dictionary<string, BGroup>();
-        foreach (var kv in points)
+        foreach (var id in points.Keys.Union(aggregates.Keys))
         {
-            string runner = sums[kv.Key].Runner;
-            foreach (var b in Bursts(kv.Value))
+            string runner = sums[id].Runner;
+            var all = points.TryGetValue(id, out var pts) ? Bursts(pts) : new List<Burst>();
+            if (aggregates.TryGetValue(id, out var agg)) all.AddRange(agg);
+            foreach (var b in all)
             {
                 string pk = b.Area + "|" + b.Cx + "|" + b.Cz;
                 if (!burstPlace.TryGetValue(pk, out var pg))
@@ -370,9 +417,9 @@ ON CONFLICT DO NOTHING RETURNING id";
             hitchesByPlace = byPlace.Select(kv => kv.Value.Row(kv.Key)).OrderByDescending(x => x.Count).ThenBy(x => x.Key, StringComparer.Ordinal).Take(50)
                 .Select(x => new { count = x.Count, runners = x.Runners, medianMs = x.MedianMs, worstMs = x.WorstMs, place = x.Extra }),
             burstGapMs = BurstGapMs,
-            burstsByCause = burstCause.Select(kv => kv.Value.Row(kv.Key)).OrderByDescending(x => x.TotalMs).ThenBy(x => x.Key, StringComparer.Ordinal).Take(50)
+            burstsByCause = BySpan(burstCause.Select(kv => kv.Value.Row(kv.Key)), x => x.WorstSpanMs, x => x.TotalMs, x => x.Key).Take(50)
                 .Select(x => new { cause = x.Key, x.Bursts, x.Runners, x.MedianSpanMs, x.WorstSpanMs, x.MedianCount, x.TotalMs, x.WorstMs }),
-            burstsByPlace = burstPlace.Select(kv => kv.Value.Row(kv.Key)).OrderByDescending(x => x.TotalMs).ThenBy(x => x.Key, StringComparer.Ordinal).Take(50)
+            burstsByPlace = BySpan(burstPlace.Select(kv => kv.Value.Row(kv.Key)), x => x.WorstSpanMs, x => x.TotalMs, x => x.Key).Take(50)
                 .Select(x => new { x.Bursts, x.Runners, x.MedianSpanMs, x.WorstSpanMs, x.MedianCount, x.TotalMs, x.WorstMs, place = x.Extra }),
             loads = byLoad.Select(kv => kv.Value.Row(kv.Key)).OrderBy(x => x.Key, StringComparer.Ordinal)
                 .Select(x => new { kind = x.Key, count = x.Count, runners = x.Runners, medianMs = x.MedianMs, worstMs = x.WorstMs }),

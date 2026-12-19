@@ -99,7 +99,8 @@ go to decisions.md; feature detail goes here.
   on `site.yml`'s `paths:`). Kept on arrival in `perf_summaries` (one per run /
   attempt: kind `run` | `attempt`, ref, runner, plugin version, PC and settings,
   GC / heap, lost rows, the hitch rule) with child rows `perf_areas` (+ the
-  histogram text), `perf_splits`, `perf_hitches`, `perf_loads`. No section =
+  histogram text), `perf_splits`, `perf_hitches`, `perf_bursts` (the plugin's
+  aggregates of the hitches past its 500-row cap, `perf.burst` lines), `perf_loads`. No section =
   nothing kept (old plugins); a bad one is logged and skipped, never a failed
   upload. Deleting a run / attempt / runner's data / spot, or renaming a runner
   id, takes or moves its rows. **/admin -> Performance** (`GET
@@ -110,8 +111,11 @@ go to decisions.md; feature detail goes here.
   (1000 ms); a lone hitch is a burst of 1 (`Perf.Bursts`). Each has start,
   span, count, total hitch ms, worst frame, area / 50 m cell (where it starts)
   and its causes (it counts under each). Rows: bursts, runners, median hitches
-  per burst, median / worst span, total hitch ms, worst frame, sorted by total
-  hitch ms so a long stream of small hitches ranks high (JSON `burstsByCause`,
+  per burst, median / worst span, total hitch ms, worst frame, sorted by how
+  long a burst lasts (worst span in the row, then total hitch ms; `Perf.BySpan`)
+  so a long stream of small hitches ranks high. A `perf_bursts` aggregate (hitches
+  past the plugin's row cap, grouped by the same gap rule) counts as a burst of
+  its own, not merged with a row-built one beside it (JSON `burstsByCause`,
   `burstsByPlace`, `burstGapMs`; the old per-hitch tables stay in the JSON as
   `hitchesByCause` / `hitchesByPlace`, not shown). **Loads** (new game,
   restart, save load: the game's load flag down) and **Cave and endgame

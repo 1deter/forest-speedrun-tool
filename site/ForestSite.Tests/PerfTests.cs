@@ -130,7 +130,7 @@ public sealed class PerfTests : IDisposable
         var p = await Perf();
         Assert.Equal(1000, (double)p["burstGapMs"]);
 
-        // Sorted by total hitch time: the stream (100 ms + 60) leads the cell, the lone 90 ms one trails.
+        // Sorted by how long a burst lasts: the stream (span 420) leads, the lone 90 ms one trails.
         var places = p["burstsByPlace"].AsArray();
         Assert.Equal(2, places.Count);
         var first = places[0];
@@ -307,18 +307,53 @@ public sealed class PerfTests : IDisposable
     }
 
     [Fact]
+    public async Task BurstsAreRankedBySpan_AndAggregatesCountAsBurstsOfTheirOwn()
+    {
+        string a = await Register(A), b = await Register(B);
+        // A: one 200 ms hitch in cell (0,0): total 200, span 200.
+        await UploadRun(a, A, 1, At(Summary("CPU X", 5000, (200, 10, 10, "gc")), 1000));
+        // B: an aggregate of the hitches past the row cap, in cell (2,2): 400 hitches of 5 ms (total 2000), lasting 30 s.
+        var s = Summary("CPU X", 7000);
+        s.Bursts.Add(new PerfBurst { StartMs = 90000, SpanMs = 30000, Count = 400, TotalMs = 2000, WorstMs = 9, Area = "surface", X = 120, Y = 1, Z = 130, Cause = "gc+load" });
+        s.Bursts.Add(new PerfBurst { StartMs = 200000, SpanMs = 500, Count = 2, TotalMs = 90, WorstMs = 60, Area = "surface", X = 120, Y = 1, Z = 130, Cause = "gc+load" });
+        await UploadRun(b, B, 2, s);
+        var p = await Perf();
+        var places = p["burstsByPlace"].AsArray();
+        Assert.Equal(2, places.Count);
+        // the aggregate's cell leads by span (30000 ms) though its hitches are small; the single 200 ms one trails
+        Assert.Equal(2, (int)places[0]["bursts"]);
+        Assert.Equal(30000, (double)places[0]["worstSpanMs"]);
+        Assert.Equal(2090, (double)places[0]["totalMs"]);
+        Assert.Equal(60, (double)places[0]["worstMs"]);
+        Assert.Equal(200, (double)places[1]["worstSpanMs"]);
+        Assert.Equal("gc+load", (string)p["burstsByCause"].AsArray()[0]["cause"]);
+    }
+
+    [Fact]
+    public void BySpan_LongestFirst_ThenHitchTime_ThenKey()
+    {
+        var rows = new[] { ("b", 100.0, 5.0), ("a", 100.0, 5.0), ("c", 100.0, 50.0), ("d", 900.0, 1.0) };
+        var order = PerfData.BySpan(rows, r => r.Item2, r => r.Item3, r => r.Item1).Select(r => r.Item1).ToArray();
+        Assert.Equal(new[] { "d", "c", "a", "b" }, order);
+    }
+
+    [Fact]
     public async Task Deletes_TakeThePerfRowsWithThem()
     {
         await UploadThree();
         string a = await Register("r-00000000000000dd");
-        long run = await UploadRun(a, "r-00000000000000dd", 3, Summary("CPU Z", 1000, (10, 1, 1, "gc")));
+        var withBurst = Summary("CPU Z", 1000, (10, 1, 1, "gc"));
+        withBurst.Bursts.Add(new PerfBurst { StartMs = 90000, SpanMs = 7777, Count = 30, TotalMs = 300, WorstMs = 20, Area = "surface", X = 5000, Z = 5000, Cause = "gc" });
+        long run = await UploadRun(a, "r-00000000000000dd", 3, withBurst);
         Assert.Equal(4, (int)(await Perf())["summaries"]);
+        Assert.Contains(7777.0, (await Perf())["burstsByPlace"].AsArray().Select(x => (double)x["worstSpanMs"]));
 
         // The runner's own delete of a run; an admin's delete of an attempt; "delete my data".
         var del = new HttpRequestMessage(HttpMethod.Delete, "/api/runs/" + run);
         del.Headers.Authorization = new AuthenticationHeaderValue("Bearer", a);
         Assert.Equal(HttpStatusCode.OK, (await _http.SendAsync(del)).StatusCode);
         Assert.Equal(3, (int)(await Perf())["summaries"]);
+        Assert.DoesNotContain(7777.0, (await Perf())["burstsByPlace"].AsArray().Select(x => (double)x["worstSpanMs"]));   // its burst rows went too
 
         Assert.Equal(HttpStatusCode.OK, (await Admin(HttpMethod.Delete, "/api/admin/attempts/" + AId(1))).StatusCode);
         Assert.Equal(2, (int)(await Perf())["summaries"]);
