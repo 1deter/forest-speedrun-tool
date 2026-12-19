@@ -472,8 +472,8 @@ namespace ForestOverlay.Core
         private bool[] _shown = new bool[16];
 
         /// Draws `page` from `y` across `w`: each group's heading band, then its rows, in columns
-        /// of at most MenuRows.ColW. Two columns side by side when there is room and each has a
-        /// group to show, else one (Data/SettingCatalog.TwoColumns: the one rule for every page).
+        /// of at most MenuRows.ColW. Two columns side by side, a hairline between them, when there
+        /// is room and each has a group to show, else one (Data/SettingCatalog.TwoColumns: the one rule for every page).
         /// A group with no row to show has no band. Returns the y below the page.
         public float DrawPage(int page, float y, float w)
         {
@@ -487,7 +487,9 @@ namespace ForestOverlay.Core
             float left = DrawColumn(rows, SettingGroup.Left, 0f, y, colW);
             BlockFrame.ColumnEnd(left);
             float right = DrawColumn(rows, SettingGroup.Right, colW + MenuRows.ColGap, y, colW);
-            return Mathf.Max(left, right);
+            float end = Mathf.Max(left, right);
+            MenuRows.ColumnRule(colW, MenuRows.ColGap, y, end);   // every split frame has its hairline (T-0963)
+            return end;
         }
 
         /// One column of `page` from `x` (a Views page's column, placed by its tab): every group in

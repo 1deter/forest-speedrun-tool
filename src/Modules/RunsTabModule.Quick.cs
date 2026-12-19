@@ -559,10 +559,7 @@ namespace ForestOverlay.Modules
                 Fill(panel, new Color(0.031f, 0.031f, 0.031f, 1f));
                 float l = Ln;
                 Color edge = new Color(1f, 1f, 1f, 0.28f);
-                Fill(new Rect(panel.x, panel.y, panel.width, l), edge);
-                Fill(new Rect(panel.x, panel.yMax - l, panel.width, l), edge);
-                Fill(new Rect(panel.x, panel.y, l, panel.height), edge);
-                Fill(new Rect(panel.xMax - l, panel.y, l, panel.height), edge);
+                FrameLines(panel, l, edge);   // no corner drawn twice (T-0962)
             }
             bool closeClick = MenuRows.EscWord(close.x, close.y + 13f, CloseText, 16);   // ESC + CLOSE at the bottom left (the kit)
             Click(panel);   // swallows a click inside the panel
@@ -669,10 +666,7 @@ namespace ForestOverlay.Modules
                 Fill(panel, new Color(0.031f, 0.031f, 0.031f, 1f));
                 float l = Ln;
                 Color edge = new Color(1f, 1f, 1f, 0.28f);
-                Fill(new Rect(panel.x, panel.y, panel.width, l), edge);
-                Fill(new Rect(panel.x, panel.yMax - l, panel.width, l), edge);
-                Fill(new Rect(panel.x, panel.y, l, panel.height), edge);
-                Fill(new Rect(panel.xMax - l, panel.y, l, panel.height), edge);
+                FrameLines(panel, l, edge);   // no corner drawn twice (T-0962)
             }
             bool backClick = MenuRows.EscWord(back.x, back.y + 13f, BackText, 16);   // ESC + BACK at the bottom left (the kit)
             // PLAY ANYWAY as the kit's action (T-0773): the ENTER cap and the bare words, yellow
