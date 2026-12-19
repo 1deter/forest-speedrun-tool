@@ -84,9 +84,6 @@ namespace ForestOverlay.Tests
             Assert.Equal("declared twice", why);
             Assert.Equal(1, c.Count);
             Assert.Same(A, c.At(0).Group);   // the first declaration stands
-            SettingDef rider = Def("rider", A, 2);
-            rider.AskWith = "one";
-            Assert.False(c.Add(rider, out why));
         }
 
         [Fact]
@@ -169,6 +166,83 @@ namespace ForestOverlay.Tests
                 Assert.Equal(SettingsPages.General, g[i].Page);
                 if (i > 0) Assert.True(g[i - 1].Order < g[i].Order);
             }
+        }
+
+        [Fact]
+        public void AskPutsADeclaredSettingInABoxAndRefusesTheRest()
+        {
+            SettingCatalog c = With(Def("runs", A, 1), Def("updates", A, 2));
+            string why;
+            Assert.False(c.Ask("nobody", "box", 1, null, out why));
+            Assert.Equal("not declared", why);
+            Assert.False(c.Ask("runs", null, 1, null, out why));
+            Assert.Equal("names no box", why);
+            Assert.False(c.Ask("runs", "", 1, null, out why));
+            Assert.False(c.Ask("runs", "box", 1, "runs", out why));
+            Assert.Equal("rides with itself", why);
+            Assert.Empty(c.AskRows("box"));
+            Assert.True(c.Ask("updates", "box", 30, "runs", out why));
+            Assert.True(c.Ask("runs", "box", 10, null, out why));
+            Assert.Equal(new[] { "runs", "updates" }, Ids(c, c.AskRows("box")));
+            Assert.Equal("runs", c.At(c.IndexOf("updates")).AskWith);
+        }
+
+        [Fact]
+        public void ASettingAskedAfterTheBoxWasFirstReadStillShows()
+        {
+            SettingCatalog c = With(Def("runs", A, 1), Def("late", A, 2));
+            string why;
+            Assert.True(c.Ask("runs", "box", 10, null, out why));
+            Assert.Single(c.AskRows("box"));   // read once: cached
+            int v = c.Version;
+            Assert.True(c.Ask("late", "box", 5, null, out why));
+            Assert.NotEqual(v, c.Version);
+            Assert.Equal(new[] { "late", "runs" }, Ids(c, c.AskRows("box")));
+        }
+
+        [Fact]
+        public void AQuestionStartsOffAndARowBesideItStartsAtItsOwnValue()
+        {
+            var t = new AskTicks();
+            Assert.False(t.Ready);
+            // rows: a question whose setting happens to be on, a question that is off, a rider on, a rider off
+            t.Start(new[] { false, false, true, true }, new[] { true, false, true, false });
+            Assert.True(t.Ready);
+            Assert.False(t.Value(0));   // never ticked for the runner, whatever the setting holds
+            Assert.False(t.Value(1));
+            Assert.True(t.Value(2));
+            Assert.False(t.Value(3));
+        }
+
+        [Fact]
+        public void TheTicksAreKeptUntilTheAnswerThenStartAgain()
+        {
+            var t = new AskTicks();
+            t.Start(new[] { false, true }, new[] { false, true });
+            t.Toggle(0);
+            t.Toggle(1);
+            // a second Start before the answer (a redraw) keeps what the runner ticked
+            t.Start(new[] { false, true }, new[] { false, true });
+            Assert.True(t.Value(0));
+            Assert.False(t.Value(1));
+            t.Answered();
+            Assert.False(t.Ready);
+            t.Start(new[] { false, true }, new[] { false, true });
+            Assert.False(t.Value(0));
+            Assert.True(t.Value(1));
+        }
+
+        [Fact]
+        public void ATickOutsideTheBoxIsOffAndATogglingItDoesNothing()
+        {
+            var t = new AskTicks();
+            Assert.False(t.Value(0));
+            t.Toggle(3);
+            t.Start(new[] { true }, new[] { true });
+            Assert.False(t.Value(-1));
+            Assert.False(t.Value(1));
+            t.Toggle(-1);
+            Assert.True(t.Value(0));
         }
     }
 }

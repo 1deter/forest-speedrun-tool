@@ -66,6 +66,7 @@ namespace ForestOverlay.Modules
             _controls = Host.Find<GameControlsModule>();
             _timer = Host.Find<RunTimerModule>();
             _upload = Host.Find<RunUploadModule>();
+            if (_upload != null) _upload.DeleteAsked = OpenDelete;   // its DELETE row opens this tab's typed-phrase box
             _problems = Host.Find<ProblemReportModule>();
             _deaths = Host.Find<DeathReloadModule>();
         }
@@ -646,7 +647,8 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _note = new GUIContent("");
 
         // GENERAL is the registry's page (T-0954): every group and row is declared by its module
-        // (Data/SettingGroups for the groups); this module declares the two that are its own UI.
+        // (SettingGroups in Data/SettingCatalog.cs for the groups); this module declares RUNNER,
+        // which is its own UI, and opens the box of the upload module's DELETE row (LookUp).
         private float DrawGeneralPage(float y, float w)
         {
             return Ctx.Settings.DrawPage(SettingsPages.General, y, Mathf.Min(w, ColW));
@@ -655,14 +657,7 @@ namespace ForestOverlay.Modules
         private void DeclareSettings(SettingsRegistry settings)
         {
             settings.Part(this, SettingGroups.Runner, 10, "general.runner", DrawRunner);
-            // the mock's plain DELETE, greyed with no account (a reason in its place: T-0871, after 1.0)
-            settings.ActionWord(this, SettingGroups.Sends, 50, "site.delete", "Delete the runs from the website", "DELETE", CanDelete, OpenDelete)
-                    .Shown(HasUpload).NoteWhen(DeleteNote);
         }
-
-        private bool HasUpload() { LookUp(); return _upload != null; }
-        private bool CanDelete() { return _upload != null && _upload.CanDelete; }
-        private string DeleteNote() { return _upload != null ? _upload.DeleteStatus : null; }
 
         // RUNNER, the mock's GENERAL (T-0750): linked to speedrun.com, the name is that account's, not typed, and OPEN
         // signs the browser in; not linked, the name is typed and SIGN IN opens the website, where the link is made.

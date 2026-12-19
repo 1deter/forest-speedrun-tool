@@ -107,10 +107,29 @@ namespace ForestOverlay.Data
             if (d == null || string.IsNullOrEmpty(d.Id)) { why = "no id"; return false; }
             if (d.Group == null) { why = "no group"; return false; }
             if (_index.ContainsKey(d.Id)) { why = "declared twice"; return false; }
-            if (d.AskWith != null && d.AskBox == null) { why = "rides with a question but names no box"; return false; }
             _index[d.Id] = _defs.Count;
             _defs.Add(d);
             _pageRows.Clear();
+            _askRows.Clear();
+            Version++;
+            return true;
+        }
+
+        /// Puts a declared setting in a first-open box: at `order` there, riding with `with`'s
+        /// question when that is given (null: it has its own). False with `why` for a setting
+        /// nobody declared, no box, or one that would ride with itself. The box's rows are read
+        /// again, whenever this is called.
+        public bool Ask(string id, string box, int order, string with, out string why)
+        {
+            why = null;
+            int i = IndexOf(id);
+            if (i < 0) { why = "not declared"; return false; }
+            if (string.IsNullOrEmpty(box)) { why = "names no box"; return false; }
+            if (with != null && string.Equals(with, id, StringComparison.Ordinal)) { why = "rides with itself"; return false; }
+            SettingDef d = _defs[i];
+            d.AskBox = box;
+            d.AskOrder = order;
+            d.AskWith = with;
             _askRows.Clear();
             Version++;
             return true;
@@ -202,5 +221,33 @@ namespace ForestOverlay.Data
             for (int k = 0; k < count && k < 31; k++) if (shown[k]) m |= 1 << k;
             return m;
         }
+    }
+
+    /// The ticks a first-open box carries until it is answered: nothing is written before
+    /// CONTINUE. A question starts off (nothing is sent or turned on until the runner ticks
+    /// it); a row that rides beside a question starts at its setting's own value.
+    public sealed class AskTicks
+    {
+        private bool[] _value = new bool[0];
+
+        /// The first values have been taken (Start) and no answer has come since.
+        public bool Ready { get; private set; }
+
+        /// Takes the first values once: `rides[k]` says row k rides beside a question,
+        /// `current[k]` is its setting's value now. A second call before Answered changes nothing.
+        public void Start(bool[] rides, bool[] current)
+        {
+            if (Ready) return;
+            Ready = true;
+            if (_value.Length != rides.Length) _value = new bool[rides.Length];
+            for (int k = 0; k < rides.Length; k++) _value[k] = rides[k] && current[k];
+        }
+
+        public bool Value(int k) { return k >= 0 && k < _value.Length && _value[k]; }
+
+        public void Toggle(int k) { if (k >= 0 && k < _value.Length) _value[k] = !_value[k]; }
+
+        /// The box was answered: the next one starts from its settings again.
+        public void Answered() { Ready = false; }
     }
 }

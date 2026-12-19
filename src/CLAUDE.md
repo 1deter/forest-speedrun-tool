@@ -54,7 +54,7 @@ needs another's state set first is registered after it.
   for). The registry draws it in its group, lights it for a notice, writes and
   logs it; `.Ask` / `AskOnce` puts it in a first-open box. No page lists
   another module's rows by hand, and a new group is one line in
-  `Data/SettingGroups`. Pages not moved yet (T-0955 to T-0957) keep their own
+  `SettingGroups` (`Data/SettingCatalog.cs`). Pages not moved yet (T-0955 to T-0957) keep their own
   draw code until their task.
 - **Lay panels out vertically**, not packed across a row at fixed offsets —
   that clips on narrow widths.

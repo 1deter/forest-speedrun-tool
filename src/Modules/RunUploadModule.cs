@@ -786,7 +786,18 @@ namespace ForestOverlay.Modules
                     .Note("Still sent, kept off the lists and Discord.")   // T-0736's note, kept short
                     .NoteWhen(HoldNote);
             settings.Tick(this, SettingGroups.Sends, 40, "site.postPbs", "Personal bests to Discord", PbsNow, PbsSet);   // logs itself
+            // the mock's plain DELETE, greyed with no account (a reason in its place: T-0871, after 1.0);
+            // the typed-phrase box is the Settings tab's (DeleteAsked)
+            settings.ActionWord(this, SettingGroups.Sends, 50, "site.delete", "Delete the runs from the website", "DELETE", CanDeleteNow, AskDelete)
+                    .NoteWhen(DeleteNote);
         }
+
+        /// Set by the Settings tab: opens its box, where the phrase is typed before DeleteMyData runs.
+        public Action DeleteAsked;
+
+        private bool CanDeleteNow() { return CanDelete && DeleteAsked != null; }
+        private void AskDelete() { if (DeleteAsked != null) DeleteAsked(); }
+        private string DeleteNote() { return _deleteStatus; }
 
         private bool SendNow() { return SendOn; }
         private bool StillAsks() { return NeedsAnswer; }

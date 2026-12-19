@@ -39,6 +39,7 @@ namespace ForestOverlay.Core
     {
         public readonly SettingDef Def;
         internal readonly OverlayModule Owner;
+        internal SettingsRegistry Registry;
         internal GUIContent Label;
         internal Func<GUIContent> LabelNow;
         internal RowLook Look = MenuRows.PageRow;
@@ -110,13 +111,12 @@ namespace ForestOverlay.Core
         /// is still open, `answer` takes the tick the runner left and closes it.
         public Setting Ask(string box, int order, string label, string note, string logName, Func<bool> needs, Action<bool> answer)
         {
-            Def.AskBox = box;
-            Def.AskOrder = order;
             AskLabel = new GUIContent(label);
             AskNote = note != null ? new GUIContent(note) : null;
             AskLogName = logName;
             AskNeeds = needs;
             AskApply = answer;
+            if (Registry != null) Registry.PutInBox(this, box, order, null);
             return this;
         }
 
@@ -124,11 +124,9 @@ namespace ForestOverlay.Core
         /// own value; never asked by itself.
         public Setting AskBeside(string box, int order, string with, string label, string logName)
         {
-            Def.AskBox = box;
-            Def.AskOrder = order;
-            Def.AskWith = with;
             AskLabel = new GUIContent(label);
             AskLogName = logName;
+            if (Registry != null) Registry.PutInBox(this, box, order, with);
             return this;
         }
     }
@@ -208,26 +206,37 @@ namespace ForestOverlay.Core
         }
 
         /// Asks a config-entry tick once in a first-open box: the registry keeps the answered flag
-        /// ([Asked] <id>), so the module declares nothing else. The tick starts as the entry is; a
-        /// tick by hand on its Settings page answers it too.
+        /// ([Asked] <id>), so the module declares nothing else. The box's tick starts off, as every
+        /// question's (the entry keeps its value until the box is answered); a tick by hand on its
+        /// Settings page answers it too.
         public Setting AskOnce(Setting s, string box, int order, string note)
         {
             if (s == null || s.BoolEntry == null || s.Dead) return s;
-            s.Def.AskBox = box;
-            s.Def.AskOrder = order;
             s.AskLabel = s.Label;
             s.AskNote = note != null ? new GUIContent(note) : null;
             s.AskLogName = s.Def.LogName ?? s.Def.Label;
             s.AskedEntry = _ctx.Config.Bind(AskedSection, s.Def.Id, false,
                 "The first-open question about '" + s.Def.Label + "' was answered; it never comes back.");
-            _asks.Clear();   // the box's rows are read again
+            PutInBox(s, box, order, null);
             return s;
+        }
+
+        // A setting joins a first-open box: the catalog checks it, and every box is read again
+        // (a module may ask after a box was first looked at).
+        internal void PutInBox(Setting s, string box, int order, string with)
+        {
+            if (s.Dead) return;
+            string why;
+            if (!_catalog.Ask(s.Def.Id, box, order, with, out why))
+                Logger.LogWarning("Settings: setting '" + s.Def.Id + "' not asked in a first-open box (" + why + ").");
+            _asks.Clear();
         }
 
         private Setting Add(OverlayModule owner, SettingGroup group, int order, string id, SettingKind kind, string label)
         {
             SettingDef d = new SettingDef { Id = id, Kind = kind, Group = group, Order = order, Label = label };
             Setting s = new Setting(d, owner);
+            s.Registry = this;
             if (label != null) s.Label = new GUIContent(label);
             string why;
             if (!_catalog.Add(d, out why))
@@ -382,9 +391,9 @@ namespace ForestOverlay.Core
         private sealed class AskState
         {
             public int[] Rows;
-            public bool[] Needs, Shown, Value;
+            public bool[] Needs, Shown, Rides, Current;
             public int Count, Mask;
-            public bool Ready;
+            public readonly AskTicks Ticks = new AskTicks();
         }
 
         private readonly Dictionary<string, AskState> _asks = new Dictionary<string, AskState>();
@@ -397,7 +406,8 @@ namespace ForestOverlay.Core
             a.Rows = _catalog.AskRows(box);
             a.Needs = new bool[a.Rows.Length];
             a.Shown = new bool[a.Rows.Length];
-            a.Value = new bool[a.Rows.Length];
+            a.Rides = new bool[a.Rows.Length];
+            a.Current = new bool[a.Rows.Length];
             _asks[box] = a;
             return a;
         }
@@ -443,50 +453,38 @@ namespace ForestOverlay.Core
         public GUIContent AskNote(string box, int k) { return _settings[StateOf(box).Rows[k]].AskNote; }
 
         /// The tick row k carries until the box is answered (nothing is written before then).
-        public bool AskValue(string box, int k)
-        {
-            AskReady(box);
-            return StateOf(box).Value[k];
-        }
+        public bool AskValue(string box, int k) { return Ready(box).Ticks.Value(k); }
 
-        public void AskToggle(string box, int k)
-        {
-            AskReady(box);
-            AskState a = StateOf(box);
-            a.Value[k] = !a.Value[k];
-        }
+        public void AskToggle(string box, int k) { Ready(box).Ticks.Toggle(k); }
 
-        // The ticks' first values, before any draw or answer (an Enter can come before the first draw):
-        // off for a question (nothing is sent until the runner ticks it), its own value for a row beside one.
-        private void AskReady(string box)
+        // The ticks' first values, before any draw or answer (an Enter can come before the first
+        // draw): Data/AskTicks - off for a question, its own value for a row beside one.
+        private AskState Ready(string box)
         {
             AskState a = StateOf(box);
-            if (a.Ready) return;
-            a.Ready = true;
+            if (a.Ticks.Ready) return a;
             for (int k = 0; k < a.Rows.Length; k++)
             {
                 Setting s = _settings[a.Rows[k]];
-                bool v = false;
-                if (!s.Dead)
-                {
-                    if (s.Def.AskWith != null || s.AskedEntry != null) v = Value(s);
-                }
-                a.Value[k] = v;
+                a.Rides[k] = s.Def.AskWith != null;
+                a.Current[k] = a.Rides[k] && !s.Dead && Value(s);
             }
+            a.Ticks.Start(a.Rides, a.Current);
+            return a;
         }
 
         /// The runner's answer: each shown row's tick is written and its question closed. Returns
         /// the words for the box's log line (", runs on, problem reports off").
         public string AskAnswer(string box)
         {
-            AskReady(box);
+            Ready(box);
             AskState a = Look(box);
             string said = "";
             for (int k = 0; k < a.Rows.Length; k++)
             {
                 if (!a.Shown[k]) continue;
                 Setting s = _settings[a.Rows[k]];
-                bool v = a.Value[k];
+                bool v = a.Ticks.Value(k);
                 try
                 {
                     if (s.AskApply != null) s.AskApply(v);
@@ -503,7 +501,7 @@ namespace ForestOverlay.Core
                     Logger.LogError("Settings: the answer for '" + s.Def.Id + "' failed: " + ex);
                 }
             }
-            a.Ready = false;
+            a.Ticks.Answered();
             return said;
         }
     }

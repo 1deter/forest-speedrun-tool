@@ -2203,7 +2203,8 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   "having a set ruling for all UI frames and their respective groupings ...
   would then (if configured correctly) avoid any UI conflicts and issues".
   So the registry is where a page's rules live, not each page's draw code:
-  the groups and their order in one list (`Data/SettingGroups`), a row's
+  the groups and their order in one list (`SettingGroups` in
+  `Data/SettingCatalog.cs`), a row's
   place by group then order (`Data/SettingCatalog`, tested), one band, one
   gap between groups and one row look per kind (`Core/SettingsRegistry`
   through `MenuRows.Kit`). A page that is moved onto it stops laying rows
