@@ -154,5 +154,21 @@ namespace ForestOverlay.Tests
             Assert.Equal("Mouse 4", ExtraBindings.InputLabel("Mouse3"));
             Assert.Equal("J", ExtraBindings.InputLabel("J"));
         }
+
+        [Fact]
+        public void Holds_LightsTheActionOfAHeldKeyOrATurnedWheel()
+        {
+            // T-1008 (author QA 2026-12-19 #21): a remap to Jump lights Jump on the input overlay
+            List<ExtraBinding> list = P("Jump=WheelUp,Crouch=K,Horizontal-=J");
+            Assert.True(ExtraBindings.Holds(list, i => false, 1f, "Jump", false));
+            Assert.False(ExtraBindings.Holds(list, i => false, -1f, "Jump", false));   // the other way
+            Assert.False(ExtraBindings.Holds(list, i => false, 0f, "Jump", false));
+            Assert.True(ExtraBindings.Holds(list, i => i == 1, 0f, "Crouch", false));
+            Assert.False(ExtraBindings.Holds(list, i => i == 1, 0f, "Jump", false));
+            Assert.True(ExtraBindings.Holds(list, i => i == 2, 0f, "Horizontal", true));
+            Assert.False(ExtraBindings.Holds(list, i => i == 2, 0f, "Horizontal", false));   // its side only
+            Assert.False(ExtraBindings.Holds(list, i => true, 0f, "", false));
+            Assert.False(ExtraBindings.Holds(null, i => true, 0f, "Jump", false));
+        }
     }
 }
