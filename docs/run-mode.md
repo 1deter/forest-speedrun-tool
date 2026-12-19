@@ -190,11 +190,10 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   (a `Skip` button-down through a `TheForest.Utils.Input.GetButtonDown`
   postfix, only until the cutscene took it); the crash and wake-up at
   `timeScale` 10 until control (FpCharacter on, inventory in World
-  view). Hidden: a cover (the plugin's OnGUI, under the HUD; it shows the
-  brightest frame read of the title's own loading screen, read every
-  0.5 s before the overlay draws - the screen starts black and sweeps its
-  logo in; black before the first frame, and once one is kept it stays up
-  over the game's own loading screen too - T-0949) from
+  view). Hidden: a cover (the plugin's OnGUI, under the HUD; drawn as the
+  game's loading screen from its own logo texture and font - the logo
+  fully lit, LOADING pulsing, `Game/LoadingLook` + `Data/LoadingLayout`,
+  T-0949; black if the logo is not found) from
   the click over the hop to the title and over the whole game scene
   until control - the title's own loading screen shows between; the
   game's own loading screen object is never held (birds and three other

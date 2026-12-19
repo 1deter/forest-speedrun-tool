@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-296 prefixes from 1354 log calls.
+297 prefixes from 1356 log calls.
 
 ## `ActionRecorder`
 
@@ -1239,6 +1239,14 @@ Meaning: A spot's stored attempts loaded for comparison: how many, how many by o
 Written by RunTimerModule.cs; info.
 
 - info `Loaded <Attempts.Count> attempt(s) for <s.Id><..>`
+
+## `Loading look`
+
+Meaning: The new-game start's cover found the game's loading-screen logo and font (T-0949), once a start while either is missing; logo NOT found = the cover is plain black.
+Written by LoadingLook.cs; info / warning.
+
+- info `Loading look: logo <..>, font <..>.`
+- warning `Loading look: lookup failed: <ex.Message>`
 
 ## `Log copies`
 

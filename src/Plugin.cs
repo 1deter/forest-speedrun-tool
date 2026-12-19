@@ -341,26 +341,21 @@ namespace ForestOverlay
                 if (_host == null) { EnsureStyles(); DrawNotice(); return; }
 
                 StallWatch.At(StallWatch.Hook.OnGui, -1);
-                // The game's own loading screen under a new-game start, read
-                // before this OnGUI draws anything (no overlay text in it), for
-                // the cover to show instead of black (T-0949). The brightest
-                // read is kept: the logo's reveal at its fullest, never the
-                // black the screen starts from (PR 84 round 1).
-                if (_runStart != null && Event.current.type == EventType.Repaint)
+                // A new-game run start runs under a cover (T-0595,
+                // Game/NewGameStart): first, so the F2 window and notices stay
+                // on top - with the overlay hidden too. The cover is our own
+                // copy of the game's loading screen (T-0949: the logo fully
+                // lit, LOADING pulsing); with the game's logo found it stays
+                // up over the game's own title loading screen too, so a start
+                // is one steady screen from the click to control.
+                bool cover = false;
+                if (_runStart != null)
                 {
-                    bool shown = _runStart.GameLoadingShown;
-                    if (shown && !_coverShown && _coverFrame != null) _coverFrameMean = CoverFrame.NewStart(_coverFrameMean);   // a new start's reads can replace it
-                    if (!shown && _coverShown && _coverRead != null) { Destroy(_coverRead); _coverRead = null; }   // the scratch copy goes with the loading screen
-                    _coverShown = shown;
-                    if (_coverClock.Due(shown, Time.realtimeSinceStartup)) ReadCoverFrame();
+                    bool loading = _runStart.GameLoadingShown;
+                    if ((_runStart.CoverNow || loading) && !_lookTried) { _lookTried = true; LoadingLook.Resolve(Logger); }
+                    if (!_runStart.CoverNow && !loading) _lookTried = false;   // looked up again at the next start if missing
+                    cover = _runStart.CoverNow || (loading && LoadingLook.Logo != null);
                 }
-                // A new-game run start's crash and wake-up run under a
-                // cover (T-0595, Game/NewGameStart): first, so the F2 window
-                // and notices stay on top - with the overlay hidden too.
-                // Once a copy is kept the cover stays up over the game's own
-                // loading screen too (it starts black for seconds): one
-                // continuous screen from the click to control (PR 84 round 1).
-                bool cover = _runStart != null && (_runStart.CoverNow || (_coverFrame != null && _runStart.GameLoadingShown));
                 if (cover) DrawStartCover();
                 // While the world is not on screen (T-0604): a loading
                 // screen, the cover, the whole title screen (GameLoading.Now
@@ -582,67 +577,33 @@ namespace ForestOverlay
         private readonly List<float> _colW = new List<float>();
         private const float GripW = 10f;
 
-        private readonly CoverFrame _coverClock = new CoverFrame();
-        private Texture2D _coverFrame;     // the brightest read of the game's loading screen; null = none yet
-        private Texture2D _coverRead;      // the latest read, before it is compared
-        private float _coverFrameMean;      // _coverFrame's mean brightness (CoverFrame.Mean)
-        private bool _coverFrameDirty;      // kept since the last upload
-        private bool _coverShown;           // GameLoadingShown on the last repaint
-        // _coverFrame stays for the session (one full-screen texture, ~6 MB at
-        // 1080p, ~25 MB at 4K, CPU + GPU): a later start's hop to the title shows
-        // it instead of black. _coverRead is freed when the loading screen goes.
+        private bool _lookTried;            // LoadingLook.Resolve ran for this start
+        private GUIStyle _coverLabel;
 
         private void DrawStartCover()
         {
             Color was = GUI.color;
             GUI.color = Color.black;
-            WinPx.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+            WinPx.DrawTexturePx(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+            Texture2D logo = LoadingLook.Logo;
+            if (logo == null) { GUI.color = was; return; }   // black: the game's logo was not found
+            float x, y, w, h;
+            LoadingLayout.Logo(Screen.width, Screen.height, out x, out y, out w, out h);
+            GUI.color = new Color(LoadingLayout.LogoR, LoadingLayout.LogoG, LoadingLayout.LogoB, 1f);
+            GUI.DrawTexture(new Rect(x, y, w, h), logo, ScaleMode.StretchToFill, true);
+            if (_coverLabel == null)
+            {
+                _coverLabel = new GUIStyle();
+                _coverLabel.alignment = TextAnchor.UpperCenter;
+                _coverLabel.normal.textColor = Color.white;
+                _coverLabel.clipping = TextClipping.Overflow;
+            }
+            if (LoadingLook.Font != null) _coverLabel.font = LoadingLook.Font;
+            _coverLabel.fontSize = LoadingLayout.LabelFontSize(Screen.height);
+            LoadingLayout.Label(Screen.width, Screen.height, out x, out y, out w, out h);
+            GUI.color = new Color(1f, 1f, 1f, LoadingLayout.LabelAlpha(Time.realtimeSinceStartup));
+            GUI.Label(new Rect(x, y, w, h), "LOADING", _coverLabel);
             GUI.color = was;
-            if (_coverFrame == null || _coverFrame.width != Screen.width || _coverFrame.height != Screen.height) return;   // black: none yet, or another resolution
-            if (_coverFrameDirty) { _coverFrame.Apply(false); _coverFrameDirty = false; }   // one upload, when the cover takes over
-            WinPx.DrawTexturePx(new Rect(0f, 0f, Screen.width, Screen.height), _coverFrame);
-        }
-
-        // The back buffer into _coverRead's CPU copy; kept as _coverFrame when
-        // brighter (no upload here: DrawStartCover does that once).
-        private readonly float[] _coverSamples = new float[CoverFrame.Samples];
-
-        private void ReadCoverFrame()
-        {
-            try
-            {
-                int w = Screen.width, h = Screen.height;
-                if (_coverFrame != null && (_coverFrame.width != w || _coverFrame.height != h))
-                {
-                    Destroy(_coverFrame);   // another resolution: start over
-                    _coverFrame = null;
-                }
-                if (_coverRead == null || _coverRead.width != w || _coverRead.height != h)
-                {
-                    if (_coverRead != null) Destroy(_coverRead);
-                    _coverRead = new Texture2D(w, h, TextureFormat.RGB24, false);
-                    _coverRead.hideFlags = HideFlags.HideAndDontSave;
-                }
-                _coverRead.ReadPixels(new Rect(0f, 0f, w, h), 0, 0, false);
-                for (int i = 0; i < CoverFrame.Samples; i++)
-                {
-                    Color c = _coverRead.GetPixel(CoverFrame.SampleX(i, w), CoverFrame.SampleY(i, h));
-                    _coverSamples[i] = c.r + c.g + c.b;
-                }
-                float mean = CoverFrame.Mean(_coverSamples);
-                if (!CoverFrame.Keeps(mean, _coverFrame != null ? _coverFrameMean : -1f)) return;
-                Texture2D was = _coverFrame;
-                _coverFrame = _coverRead;
-                _coverRead = was;
-                _coverFrameMean = mean;
-                _coverFrameDirty = true;
-            }
-            catch (Exception ex)
-            {
-                Lifecycle.Fail("OverlayPlugin.ReadCoverFrame", ex);
-                if (_coverFrame != null) Destroy(_coverFrame);
-                _coverFrame = null;   // black until a read works
-            }
         }
 
         private void DrawHud()

@@ -51,16 +51,19 @@ namespace ForestOverlay.Game
     //    in a fresh process a long frame moves the game as far as in vanilla
     //    (after a save load less: see ForwardStep).
     // 6. Hidden and silent: a cover (DrawStartCover, the plugin's OnGUI)
-    //    from the plane's first frame (and over the hop to the title),
-    //    showing the brightest frame read of the title's own loading screen
-    //    (black before the first; T-0949, Data/CoverFrame),
+    //    from the click to control - over the hop to the title, the title's
+    //    own loading screen and the plane - drawn as the game's loading
+    //    screen from its own logo texture and font (T-0949, Game/LoadingLook,
+    //    Data/LoadingLayout; black if the logo is not found),
     //    FMOD's master channel group muted from the click to control;
     //    sounds started during the fast-forward go where a 1x run has them
     //    at control (Game/CutsceneAudio). Mouse look is held at 0 while
     //    the cover is up (a postfix on TheForest.Utils.Input.GetAxis, only
     //    "Mouse X" / "Mouse Y", Data/CoverInput; T-0947): the camera's
     //    source, so a mouse moved under the cover no longer turns the
-    //    view the runner gets at control.
+    //    view the runner gets at control. Esc's button-down reads false
+    //    under the cover too (the same GetButtonDown postfix, T-0949): it
+    //    opened the pause menu behind the loading screen and hung the start.
     // 7. At control: timeScale 1, sound back, the cover off, the game's
     //    slot set to none (as a run preset's load does, TitleLoad.Clear: a
     //    New Game keeps the slot the menu last used, and a later save must
@@ -583,7 +586,16 @@ namespace ForestOverlay.Game
 
         private static void SkipPostfix(string button, ref bool __result)
         {
-            if (!_injectSkip || __result) return;
+            // Esc under the cover (T-0949): the pause menu would open behind the
+            // loading screen and hang the start on a still screen (vanilla's
+            // own hole during its loading screen, research 2026-12-19).
+            if (__result)
+            {
+                NewGameStart s = _armed;
+                if (s != null && s._covering && CoverInput.BlocksDown(button)) __result = false;
+                return;
+            }
+            if (!_injectSkip) return;
             if (string.Equals(button, "Skip", StringComparison.Ordinal)) __result = true;
         }
 
@@ -719,10 +731,10 @@ namespace ForestOverlay.Game
         }
 
         // ------------------------------------------------------------------
-        // The cover over the start (Plugin.OnGUI, before the HUD; a copy of
+        // The cover over the start (Plugin.OnGUI, before the HUD; drawn as
         // the game's loading screen, T-0949). Over the hop to the title and
         // from the plane's first frame to control; over the title's own
-        // loading screen between only once Plugin holds a copy of it.
+        // loading screen between only when Plugin found the game's logo.
 
         public bool CoverNow
         {
@@ -734,8 +746,8 @@ namespace ForestOverlay.Game
             }
         }
 
-        /// The title's own loading screen is on screen under this start (the
-        /// cover is down for it): Plugin keeps a copy of it for the cover (T-0949).
+        /// The title's own loading screen is on screen under this start:
+        /// Plugin covers it too when it has the game's logo (T-0949).
         public bool GameLoadingShown
         {
             get { return _covering && _phase == Phase.Loading && PlayerRef.AtTitleScreen; }
