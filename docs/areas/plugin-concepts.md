@@ -29,7 +29,10 @@ concept before changing its feature. Where the code lives:
   is **Restart**: F7, the bottom line's RESTART, a death revive, the
   *Restart* button on the editor's Start state row and the Practice tab's
   bottom line (the start strip on top went with T-0884; no Practice mode
-  toggle since T-0574).
+  toggle since T-0574). A Restart with the overlay open closes it and the
+  pause menu under it to the game (T-0986), as WATCH does for a replay
+  (T-0976) and the zone editor for itself (T-0809): the runner sees the
+  load or the replay, and Esc then belongs to the mode.
 - **Practice mode is the practice file being loaded** (author, 2026-12-12,
   T-0574: no switch, no F9, no `[Runs] PracticeMode`). With it loaded every
   placement at a timed spot arms its run - Restart, Go, a death's restart
