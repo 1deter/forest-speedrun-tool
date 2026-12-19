@@ -2185,3 +2185,13 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   speedrun category ("all kind of irrelevant for quick runs"). Kept as is,
   named as a note on the moderators' page; no 1x tail, no fast-forward
   removal.
+
+## Answers 2026-12-19 (thread decision card: performance data)
+
+- **Runner performance data rides with the existing yes to sending runs**
+  (author, 2026-12-19, T-0953): a runner who sends runs also sends each
+  run's performance summary (frame times, hitches, loads, CPU / GPU model;
+  no identifier beyond what a run already sends); a one-time notice tells
+  them, and the send question's text names it. No second question. The
+  author's aim: sample early adopters over full runs and attempts to find
+  where else the game can be made smoother.
