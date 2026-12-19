@@ -59,8 +59,9 @@ document.addEventListener("click", e => {
   }
 });
 </script>"""
-def shell(body, out):
-    tabs='<nav class="tabs"><a class="sel" aria-current="page" href="#" data-go="p=list">RUNS</a><a href="#">PRACTICE</a><a href="#">COMPARE</a><a href="#">INSTALL</a></nav>'
+def shell(body, out, tab="runs"):
+    def t(k,label,go): return f'<a href="#"{" class=sel aria-current=page" if k==tab else ""}{" data-go=p="+go if go else ""}>{label}</a>'
+    tabs='<nav class="tabs">'+t("runs","RUNS","list")+t("practice","PRACTICE","practice")+t("compare","COMPARE","")+t("install","INSTALL","")+'</nav>' 
     acct='<a class="act acct" href="#">Sign in</a>' if out else '<a class="act acct name" href="#" title="Signed in">Birchwood</a>'
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+FONT+'<style>'+new_css+'</style></head><body>'
       f'<header class="top b"><div class="page"><div class="line"><a class="brand" href="#" data-go="p=list">FOREST OVERLAY</a>{tabs}{acct}</div></div></header>'
@@ -80,7 +81,7 @@ def catlist(state):
           +("" if out else '<span class="pb">PB</span>')+'</div>')
     css='<style>@media (min-width:901px){.cats{grid-template-columns:1fr max-content max-content max-content max-content}}</style>' if out else ""
     return shell(css+'<div class="cats'+(" out" if out else "")+'">'+head+rows+'</div>', out)
-def board(layout,state,mv='a'):
+def board(layout,state,mv='b'):
     out = state=="out"
     if state=="empty":
         tbl='<div class="empty">No runs yet. A finished run in run mode sets the first time.</div>'
@@ -107,8 +108,8 @@ def board(layout,state,mv='a'):
         head='<div class="headrow"><h1>Any%'+chev+'</h1>'+acts+'</div>'
     body=(head+rules+("" if state=="empty" else
       '<div class="picks m'+mv+'">'
-      '<div class="words dif" aria-label="Difficulty"><a class="sel" href="#">All</a><a href="#">Peaceful</a><a href="#">Normal</a><a href="#">Hard</a></div>'
-      '<a class="val dif" href="#" data-list="All|Peaceful|Normal|Hard" aria-label="Difficulty"><span>All</span><i class="cv" aria-hidden="true"></i></a>'
+      '<div class="words dif" aria-label="Difficulty"><a href="#">Peaceful</a><a href="#">Normal</a><a class="sel" href="#">Hard</a></div>'
+      '<a class="val dif" href="#" data-list="Peaceful|Normal|Hard" aria-label="Difficulty"><span>Hard</span><i class="cv" aria-hidden="true"></i></a>'
       '<div class="words ord" aria-label="Order"><a class="sel" href="#">Top times</a><a href="#">Recent</a></div>'
       '<a class="val ord" href="#" data-list="Top times|Recent" aria-label="Order"><span>Top times</span><i class="cv" aria-hidden="true"></i></a>'
       '</div><div class="opts" hidden></div>')+tbl+('' if state=="empty" else '<div class="srcfoot"><a class="act" href="#">speedrun.com ↗</a></div>'))
@@ -128,16 +129,95 @@ def old_home(s):
       '<div class="official"><section class="group"><h2 class="fold"><button type="button"><span class="caret">▾</span>Official runs<span class="count">28</span></button></h2>'
       '<p class="note">Each runner\'s best finished run mode run in the published categories, fastest first.</p><button class="chip" type="button">Show recent runs</button>'+groups+'</section></div>')
     return (d[:a]+home+d[z:]).replace("</body>",JS+"</body>")
+# ---- PRACTICE: the spots, grouped by the runner's own category; a group's band carries the column names ----
+SPOTS=[("Cave 2",[("Rope skip","0:41.208","maks",7,"0:44.015 · #3",""),("Katana room","1:12.660","Kelviner",5,"",""),("Exit climb","0:28.934","Hollow",4,"0:31.402 · #4","")]),
+       ("Sinkhole",[("Keycard run","2:05.117","Kelviner",9,"2:11.530 · #2",""),("Vault door","0:52.300","pinecone",3,"",""),("Lab entrance","","",0,"","Teleport")]),
+       ("Other",[("Yacht to cave 1","3:40.772","TomTheLogger",2,"",""),("Plane to beach cave","1:58.049","spookyghost",6,"","")])]
+def practice(state):
+    out = state=="out"
+    g=""
+    for gi,(name,spots) in enumerate(SPOTS):
+        # the column names once, on the first band (each fact once)
+        cols=('<span class="rec">BEST</span><span class="by">BY</span><span class="g">RUNNERS</span>'+("" if out else '<span class="pb">PB</span>')) if gi==0 else ('<span></span><span></span><span></span>'+("" if out else '<span></span>'))
+        g+='<div class="bhead"><span>'+name.upper()+'</span>'+cols+'</div>'
+        for n,best,by,cnt,pb,tag in spots:
+            tg=f'<span class="tag" title="No timer: a place to teleport to">{tag}</span>' if tag else ""
+            g+=(f'<div class="crow"><span class="cn sn"><a href="#" data-go="p=spot">{n}</a>{tg}</span><span class="rec">{best}</span><span class="by">{by}</span><span class="g">{cnt or ""}</span>'
+                +("" if out else f'<span class="pb">{pb}</span>')+'</div>')
+    body=('<div class="headrow"><label class="find"><input type="search" placeholder="Search spots" aria-label="Search spots"></label></div>'
+          '<div class="cats spots'+(" out" if out else "")+'">'+g+'</div>')
+    return shell(body,out,"practice")
+
+# ---- a spot: the map and its replay bar, the runners, the focused run's splits ----
+MAP="""<svg class="map" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map of the spot and the runs shown">
+<rect width="900" height="560" fill="#0b1114"/>
+<path d="M-20 120 C120 60 260 90 380 40 S640 10 920 70 V-20 H-20Z" fill="#0d1a22"/>
+<path d="M-20 330 C90 300 150 380 280 360 S470 250 600 300 S800 420 920 380 V580 H-20Z" fill="#131b12"/>
+<path d="M520 420 C580 380 690 400 720 460 S640 560 560 540 S480 470 520 420Z" fill="#0d1a22"/>
+<g stroke="rgba(255,255,255,.05)" stroke-width="1">""" + "".join(f'<path d="M{x} 0V560"/>' for x in range(100,900,100)) + "".join(f'<path d="M0 {y}H900"/>' for y in range(80,560,80)) + """</g>
+<g fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M150 430 C220 400 250 330 330 310 S440 300 500 240 S620 170 740 150" stroke="rgb(227,195,0)"/>
+<path d="M150 430 C210 380 280 350 340 322 S450 280 505 248 S640 190 740 150" stroke="#5fb3ff" opacity=".9"/>
+<path d="M150 430 C240 420 270 350 325 300 S420 310 495 232 S600 150 740 150" stroke="#ff7a59" opacity=".9"/>
+</g>
+<g fill="none" stroke-width="2">
+<circle cx="150" cy="430" r="26" stroke="rgb(60,200,90)"/><circle cx="335" cy="312" r="22" stroke="#fff" stroke-dasharray="4 5" opacity=".7"/>
+<circle cx="500" cy="242" r="22" stroke="#fff" stroke-dasharray="4 5" opacity=".7"/><circle cx="740" cy="150" r="26" stroke="rgb(235,80,60)"/>
+</g>
+<g font-family="Montserrat,sans-serif" font-size="12" font-weight="600" letter-spacing=".06em" fill="#c9c9c9">
+<text x="150" y="476" text-anchor="middle">START</text><text x="335" y="352" text-anchor="middle">ROPE</text><text x="500" y="282" text-anchor="middle">LEDGE</text><text x="740" y="196" text-anchor="middle">END</text></g>
+<circle cx="392" cy="300" r="6" fill="rgb(227,195,0)" stroke="#000" stroke-width="2"/><circle cx="372" cy="308" r="5" fill="#5fb3ff" stroke="#000" stroke-width="2"/><circle cx="352" cy="305" r="5" fill="#ff7a59" stroke="#000" stroke-width="2"/>
+</svg>"""
+RUNNERS=[("maks","0:41.208","Dec 17","rgb(227,195,0)",""),("Kelviner","0:42.870","Dec 12","#5fb3ff",""),("Birchwood","0:44.015","Dec 9","#ff7a59","own"),("Hollow","0:45.336","Nov 30","",""),("pinecone","0:47.902","Nov 22","",""),("TomTheLogger","0:51.440","Oct 30","","")]
+SPLITS=[("Rope","+0.412","r","0:14.630","0:14.630"),("Ledge","-0.208","g","0:11.902","0:26.532"),("End","-0.031","gold","0:14.676","0:41.208")]
+SPOTJS="""<script>
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-t]");
+  if (t) { const x = document.getElementById(t.dataset.t); x.hidden = !x.hidden; t.classList.toggle("on", !x.hidden); t.setAttribute("aria-expanded", !x.hidden); return; }
+  const k = e.target.closest(".tick"); if (k) { k.classList.toggle("on"); return; }
+  const d = e.target.closest(".dot"); if (d) { d.classList.toggle("off"); return; }
+  const r = e.target.closest(".rrow"); if (r) document.querySelectorAll(".rrow").forEach(x => x.classList.toggle("pk", x === r));
+});
+</script>"""
+def spot(state):
+    out = state=="out"
+    rr=""
+    for i,(n,t,d,col,tag) in enumerate(RUNNERS):
+        own = tag=="own" and not out
+        dot=f'<a href="#" class="dot{"" if col else " off"}" style="--c:{col or "#555"}" title="Show on the map" aria-label="Show {n} on the map"></a>'
+        rr+=f'<div class="brow rrow{" pk" if i==0 else ""}{" own" if own else ""}"><span class="rk">{i+1}</span><span class="dc">{dot}</span><span class="nm"><span class="l1"><span class="n"><a href="#">{n}</a></span></span></span><span class="tm">{t}</span><span class="dt">{d}</span></div>'
+    runners='<div class="board runs"><div class="bhead"><span class="rk">#</span><span></span><span>RUNNER</span><span class="tm">TIME</span><span class="dt">DATE</span></div>'+rr+'</div>'
+    sr="".join(f'<div class="brow"><span class="nm">{n}</span><span class="dl {c}">{d}</span><span class="sg">{s}</span><span class="tm">{t}</span></div>' for n,d,c,s,t in SPLITS)
+    splits=('<div class="board splits"><div class="bhead"><span>SPLIT</span><span class="dl"><a class="vs" href="#" data-t="vslist" aria-expanded="false">VS KELVINER<i class="cv"></i></a></span><span class="sg">SEGMENT</span><span class="tm">TIME</span></div>'
+            '<div id="vslist" class="inl" hidden><a href="#">VS BEST SEGMENTS</a><a href="#">VS BIRCHWOOD</a></div>'+sr+
+            '<div class="brow sum"><span class="nm">Sum of best</span><span class="dl"></span><span class="sg"></span><span class="tm">0:40.911</span></div></div>'
+            '<div class="under-acts"><a class="act" href="#">Download .run</a></div>')
+    tools=('<div class="maptools"><div class="words"><a class="sel" href="#">2D</a><a href="#">3D</a></div>'
+           '<a class="act lite" href="#" data-t="mapopts" aria-expanded="false">Map<i class="cv"></i></a></div>'
+           '<div id="mapopts" class="mapopts" hidden><div class="words"><a class="sel" href="#">Photo</a><a href="#">Ground</a><a href="#">Relief</a></div>'
+           '<a href="#" class="tick on">Water</a><a href="#" class="tick on">Buildings</a><a href="#" class="tick on">Markers</a></div>')
+    bar=('<div class="scrub"><a class="play" href="#" aria-label="Play"></a><div class="sl"><i></i></div><span class="clock">0:17.250</span>'
+         '<span class="spd" title="Playback speed">1×</span></div>'
+         '<div class="keys"><span><kbd>SPACE</kbd>PLAY</span><span><kbd>←</kbd><kbd>→</kbd>5 S</span><span><kbd>,</kbd><kbd>.</kbd>FRAME</span><span><kbd>↑</kbd><kbd>↓</kbd>SPEED</span>'
+         '<a class="act lite" href="#" data-t="vals" aria-expanded="false">Values<i class="cv"></i></a></div>'
+         '<div id="vals" class="vals" hidden><div class="bhead">MAKS AT 0:17.250</div><dl><dt>Speed</dt><dd>6.4 m/s</dd><dt>Health</dt><dd>100</dd><dt>Stamina</dt><dd>62</dd><dt>Energy</dt><dd>88</dd><dt>Carrying</dt><dd>Rope, 2 sodas</dd></dl></div>')
+    body=('<div class="headrow"><h1>Rope skip</h1><div class="acts"><a class="act lite" href="#" data-t="routes" aria-expanded="false">Current route<i class="cv"></i></a></div></div>'
+          '<div id="routes" class="inl top" hidden><a href="#">OLDER ROUTE · NOV 2 · 12 RUNS</a></div>'
+          '<div class="spotgrid"><section class="mapcol">'+tools+'<div class="mapbox">'+MAP+'</div>'+bar+'</section>'
+          '<section class="datacol">'+runners+splits+'</section></div>')
+    return shell(body,out,"practice").replace("</body>",SPOTJS+"</body>")
+
 docs={}
 for s in ("board","empty","out"):
     docs["list-"+s]=catlist(s)
-    for m in "ab":
-        docs[f"page-{m}-{s}"]=board("page",s,m)
+    docs["board-"+s]=board("page",s)
+    docs["practice-"+s]=practice("board" if s=="empty" else s)
+    docs["spot-"+s]=spot("board" if s=="empty" else s)
 page='''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Forest Overlay - the website's shell and a category board, mock (T-0961)</title>
+<title>Forest Overlay - the website, mock (T-0961)</title>
 <!-- T-0961, revision 1 (2026-12-19): the first frame of the website's
      UI pass - the page shell (title, nav, footer) with a category board
      in it. Every other page copies this frame.
@@ -181,6 +261,12 @@ page='''<!DOCTYPE html>
      choose-ones share one row (switch PHONE TOP: A both as values that
      open a list in place, B difficulty a list and the order as words),
      and the speedrun.com link moves under the board.
+     Revision 10 (2026-12-19): the author took phone top B and cut the
+     ALL difficulty; the frame, RUNS and the board are accepted. The file
+     is now the whole site's mock (was T-0961-board.html) with the pages
+     joined: added PRACTICE (the spots) and a spot's page. On the spot
+     page the map options, the player values, the compare-to list and the
+     older routes each open in place; the community group is gone.
      Runner names and times are made up. Notes:
      tasks/notes/site-ui-audit-2026-12-19.md. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -199,8 +285,7 @@ page='''<!DOCTYPE html>
 </head>
 <body>
 <div class="bar">
-  <b id="pl">SCREEN</b><button data-k="p" data-v="list">THE LIST</button><button data-k="p" data-v="board">A BOARD</button>
-  <b>PHONE TOP</b><button data-k="m" data-v="a">A: TWO LISTS</button><button data-k="m" data-v="b">B: A LIST AND WORDS</button>
+  <b>SCREEN</b><button data-k="p" data-v="list">RUNS</button><button data-k="p" data-v="board">A BOARD</button><button data-k="p" data-v="practice">PRACTICE</button><button data-k="p" data-v="spot">A SPOT</button>
   <b>WIDTH</b><button data-k="w" data-v="d">DESKTOP</button><button data-k="w" data-v="m">PHONE</button>
   <b>STATE</b><button data-k="s" data-v="board">RUNS</button><button data-k="s" data-v="empty">NO RUNS</button><button data-k="s" data-v="out">SIGNED OUT</button>
 </div>
@@ -209,19 +294,16 @@ page='''<!DOCTYPE html>
 <script>
 const DOCS = __DOCS__;
 const NOTES = {
-  page: "RUNS opens the list of categories; a category opens its board; RUNS leads back.",
-  rail: "B: the categories sit beside the board with their records, as in the game's Runs tab. One screen: RUNS opens the first board. On a phone the heading opens the list in place.",
-  row: "C: the categories are a row of words over the board and the open one is the heading. One screen, nothing beside the board; the row wraps as categories are added.",
+  list: "RUNS: every category with its record. A category opens its board.",
+  board: "A board. RULES opens in place; on a phone the difficulty is a list and the order stays as words.",
+  practice: "PRACTICE: the spots runners made, grouped by their own category. A spot opens its page.",
+  spot: "A spot: the map with its replay bar, the runners (the dot puts a run on the map, a row picks whose splits show), and the picked run's splits. MAP, VALUES, VS and CURRENT ROUTE open in place.",
 };
-const st = { c: "page", p: "list", w: "d", s: "board", m: "a" };
-const W = { d: [1366, 768], m: [375, 740] };
+const st = { p: "list", w: "d", s: "board" };
 function draw() {
   document.querySelectorAll(".bar button").forEach(b => b.classList.toggle("on", st[b.dataset.k] === b.dataset.v));
-  document.getElementById("note").textContent = NOTES[st.c] + " Click inside the page: categories, RUNS, RULES, the underlined words and the lists work. PHONE TOP changes only the phone width: A, difficulty and order are each a value that opens its list in place; B, difficulty is a list and the two orders stay as words. In both the speedrun.com link sits under the board on a phone.";
-  const two = st.c === "page";
-  document.getElementById("pl").hidden = !two;
-  document.querySelectorAll('[data-k="p"]').forEach(x => x.hidden = !two);
-  const key = two && st.p === "list" ? "list" : "page-" + st.m;
+  document.getElementById("note").textContent = NOTES[st.p] + " The pages are joined: click through them inside the frame.";
+  const key = st.p;
   // The page fills the window under the bar at its true size (no NOW frame: author, 2026-12-19); a phone is 375 wide, centred.
   const f = document.getElementById("fw"), i = document.getElementById("iw");
   const top = f.getBoundingClientRect().top + window.scrollY;
@@ -230,7 +312,7 @@ function draw() {
   const doc = key + "-" + st.s;
   if (i.dataset.doc !== doc) { i.dataset.doc = doc; i.srcdoc = DOCS[doc]; }
 }
-document.querySelector(".bar").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st[b.dataset.k] = b.dataset.v; if (b.dataset.k === "m") { st.w = "m"; st.p = "board"; } draw(); } });
+document.querySelector(".bar").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st[b.dataset.k] = b.dataset.v; draw(); } });
 window.addEventListener("message", e => { const g = e.data && e.data.go; if (typeof g !== "string") return; const [k, v] = g.split("="); if (k in st) { st[k] = v; draw(); } });
 if (location.hash) for (const p of location.hash.slice(1).split(",")) { const [k, v] = p.split("="); if (k in st) st[k] = v; }
 window.addEventListener("resize", draw);
@@ -240,5 +322,5 @@ draw();
 </html>
 '''
 out=page.replace("__DOCS__",json.dumps(docs).replace("</","<\\/"))
-open(ROOT+"docs/mocks/T-0961-board.html","w",encoding="utf-8",newline="\n").write(out)
+open(ROOT+"docs/mocks/T-0961-site.html","w",encoding="utf-8",newline="\n").write(out)
 print(len(out))
