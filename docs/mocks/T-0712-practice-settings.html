@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - the practice tool's Settings pages, mock (T-0712 4.6, 8.7)</title>
-<!-- T-0712 rows 4.6 and 8.7 (docs/ui-pass.md), revision 3 (2026-12-16, after the UX double take). A
+<!-- T-0712 rows 4.6 and 8.7 (docs/ui-pass.md), revision 4 (2026-12-19: the enemies row, three choices - AS SAVED / RE-ROLL / KEEP, was Killed enemies: RESPAWN / STAY DEAD; author, labels by forest-ux; revision 3 2026-12-16, after the UX double take). A
      proposal. The practice file adds two pages to Settings (the run
      file's pages are in T-0712-settings.html and T-0712-deaths.html):
      GAME = the changes to the game itself that only practice may make
@@ -232,7 +232,7 @@ function key(k,w,y){return '<span'+(y?' class="y"':'')+'><span>'+k+'</span>'+w+'
 function sub(on){return '<div class="sub">'+['KEYS','KEY REMAPS','DEATHS','GAME','PAINT','GENERAL'].map(function(p){return '<span'+(p==on?' class="sel"':'')+'>'+p+'</span>'}).join('')+'</div>'}
 var X='<span class="x">&times;</span>';
 function num(n){return '<u style="text-decoration:none;font-size:17px;font-weight:600;color:#fff;min-width:54px;display:inline-block;text-align:right">'+n+'</u>'}
-function gm(extra){return sub('GAME')+'<div class="vp"><div class="vf"><div class="vh">PLAYER</div>'+er('God mode',ck(0))+er('No blood on the screen',ck(0))+er('No stagger after a hard landing',ck(1))+'<div class="vh" style="margin-top:26px">WORLD</div>'+er('Fast building',ck(0))+er('Logs in the inventory','<span style="display:flex;gap:18px;align-items:center">'+num(10)+ck(1)+'</span>')+er('Killed enemies after a restore',seg(['RESPAWN','STAY DEAD'],'RESPAWN'))+'<div class="vh" style="margin-top:26px;display:flex;justify-content:space-between"><span>ITEM CAPS</span>'+ck(1)+'</div>'+er('Sticks',num(50)+X)+er('Rocks',num(30)+X)+er('Molotovs',num(20)+X)+extra+'</div></div>'}
+function gm(extra){return sub('GAME')+'<div class="vp"><div class="vf"><div class="vh">PLAYER</div>'+er('God mode',ck(0))+er('No blood on the screen',ck(0))+er('No stagger after a hard landing',ck(1))+'<div class="vh" style="margin-top:26px">WORLD</div>'+er('Fast building',ck(0))+er('Logs in the inventory','<span style="display:flex;gap:18px;align-items:center">'+num(10)+ck(1)+'</span>')+er('Enemies after a restore',seg(['AS SAVED','RE-ROLL','KEEP'],'AS SAVED'))+'<div class="vh" style="margin-top:26px;display:flex;justify-content:space-between"><span>ITEM CAPS</span>'+ck(1)+'</div>'+er('Sticks',num(50)+X)+er('Rocks',num(30)+X)+er('Molotovs',num(20)+X)+extra+'</div></div>'}
 function box(t,w,a){return '<div class="shade"></div><div class="cbox"><div class="ct">'+t+'</div><div class="cw">'+w+'</div><div class="ck2">'+key('ESC','BACK')+key('ENTER',a,1)+'</div></div>'}
 function pk(){return '<span class="kcap">MOUSE 4</span>'}
 function pt(row,extra){var P=['rgb(240,60,60)','rgb(255,145,30)','rgb(255,225,40)','rgb(60,220,80)','rgb(50,220,240)','rgb(70,120,255)','rgb(180,90,255)','rgb(245,245,245)'];var sw='<span style="display:flex;gap:10px">'+P.map(function(c,i){return '<span style="display:block;width:26px;height:26px;background:'+c+(i==3?';outline:2px solid #fff;outline-offset:3px':'')+'"></span>'}).join('')+'</span>';

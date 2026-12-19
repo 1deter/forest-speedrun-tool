@@ -2191,10 +2191,14 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 - **Enemies after a restore: as captured stays the default** (author,
   2026-12-19, on Claude's recommendation): a restore rebuilds the captured
   families where they stood (*Killed enemies after a restore*: RESPAWN, the
-  default; STAY DEAD leaves the live game's enemies alone). A third choice
-  that re-rolls fresh families as a vanilla load does is not built and is in
-  no mock (the T-0712 practice-settings mock has the two choices only); filed
-  as inbox item I-0278 for the author's review. Run starts keep re-rolling through the
+  default; STAY DEAD leaves the live game's enemies alone). **A third
+  choice that re-rolls is added** (author, same day: "re-roll would
+  probably be a good option, stay dead is a bit ambiguous"): fresh random
+  families, as a vanilla load rolls them. The row becomes *Enemies after a
+  restore*: AS SAVED (default) / RE-ROLL / KEEP (today's STAY DEAD: the
+  restore leaves enemies as they are now); labels by forest-ux (checks 9
+  and 16). Mock docs/mocks/T-0712-practice-settings.html rev 4; the build
+  is T-0959. Run starts keep re-rolling through the
   game's own load (*Answers 2026-12-02*).
 - **TAS is decided after the 1.0 work** (author, 2026-12-19): finish what
   1.0 needs first, then choose whether TAS comes before or after the 1.0
