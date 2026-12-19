@@ -54,8 +54,10 @@ needs another's state set first is registered after it.
   for). The registry draws it in its group, lights it for a notice, writes and
   logs it; `.Ask` / `AskOnce` puts it in a first-open box. No page lists
   another module's rows by hand, and a new group is one line in
-  `SettingGroups` (`Data/SettingCatalog.cs`). Pages not moved yet (T-0955 to T-0957) keep their own
-  draw code until their task.
+  `SettingGroups` (`Data/SettingCatalog.cs`); a band's note or tick is
+  `BandNote` / `BandTick`, a column beside the rows a page's `Aside`.
+  Moved: GENERAL, DEATHS, GAME, PAINT; pages not moved yet (T-0956, T-0957)
+  keep their own draw code until their task.
 - **Lay panels out vertically**, not packed across a row at fixed offsets —
   that clips on narrow widths.
 - **If it can fail invisibly, show why on screen.** A dead toggle, an empty
