@@ -172,7 +172,7 @@ class Spot(unittest.TestCase):
                 return "tool"
 
         class FakeGame:
-            def __init__(self, _root, log=print):
+            def __init__(self, _root, log=print, via="exe"):
                 self.sdir = HERE
 
             def running(self):
@@ -210,6 +210,22 @@ class Spot(unittest.TestCase):
         self.assertEqual(D.cfg_value(cfg, "Deaths", "OnDeath"), "ReloadSave")
         self.assertEqual(D.cfg_value(cfg, "General", "OnDeath"), "no")
         self.assertIsNone(D.cfg_value(cfg, "Deaths", "Missing"))
+
+
+class Via(unittest.TestCase):
+    """--via steam (T-0615): Steam starts the game; a fixture by the menu is refused (the cloud copy loads)."""
+
+    def test_steam_with_a_menu_fixture_is_refused(self):
+        self.assertIn("Steam Cloud", D.via_problem("steam", True, "cave-mouth.fosave"))
+
+    def test_exe_and_steam_without_a_menu_fixture_pass(self):
+        self.assertIsNone(D.via_problem("exe", True, "cave-mouth.fosave"))
+        self.assertIsNone(D.via_problem("steam", True, None))
+        self.assertIsNone(D.via_problem("steam", False, "cave-mouth.fosave"))   # a run spot's own file
+
+    def test_game_keeps_the_way_it_starts(self):
+        self.assertEqual(D.Game("x").via, "exe")
+        self.assertEqual(D.Game("x", via="steam").via, "steam")
 
 
 class Anchor(unittest.TestCase):
@@ -519,7 +535,7 @@ class NewGame(unittest.TestCase):
         class FakeGame:
             cfg = "[Site]\nSendRuns = true\nSendRunAttempts = false\n"
 
-            def __init__(self, _root, log=print):
+            def __init__(self, _root, log=print, via="exe"):
                 self.sdir = HERE
 
             def running(self):

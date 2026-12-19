@@ -11,14 +11,19 @@ namespace ParitySampler
     // the sampler listens where Unity hands every message out:
     // Application.logMessageReceivedThreaded - an engine callback list,
     // not game code (BepInEx and ForestOverlay listen there too).
-    // Warnings and logs are only counted.
+    // Warnings are only counted. Info lines (LogType.Log) are counted and,
+    // since 0.3.1 (T-0615), kept by text and caller (up to three stack
+    // lines) in errors_total.log_lines, at most MaxLogLines different ones
+    // a sample.
     // ------------------------------------------------------------------
     internal sealed class UnityLog
     {
         private readonly object _lock = new object();
         private readonly Dictionary<string, int> _fresh = new Dictionary<string, int>();
         private readonly Dictionary<string, int> _total = new Dictionary<string, int>();
+        private readonly Dictionary<string, int> _logLines = new Dictionary<string, int>();
         private int _warnings, _logs;
+        private const int MaxLogLines = 60;
 
         public void Attach()
         {
@@ -35,7 +40,19 @@ namespace ParitySampler
             try
             {
                 if (type == LogType.Warning) { lock (_lock) _warnings++; return; }
-                if (type == LogType.Log) { lock (_lock) _logs++; return; }
+                if (type == LogType.Log)
+                {
+                    string caller = Lines(stackTrace, 3);
+                    string line = Cut(FirstLine(condition), 200) + (caller.Length > 0 ? " @ " + Cut(caller, 420) : "");
+                    lock (_lock)
+                    {
+                        _logs++;
+                        int seen;
+                        if (_logLines.TryGetValue(line, out seen)) _logLines[line] = seen + 1;
+                        else if (_logLines.Count < MaxLogLines) _logLines[line] = 1;
+                    }
+                    return;
+                }
                 string site = FirstLine(stackTrace);
                 string key = type + ": " + Cut(FirstLine(condition), 160) + (site.Length > 0 ? " @ " + Cut(site, 140) : "");
                 lock (_lock)
@@ -57,6 +74,23 @@ namespace ParitySampler
             return (i < 0 ? s : s.Substring(0, i)).Trim();
         }
 
+        /// The first n non-empty lines of a stack trace, joined with " < " (the caller chain).
+        private static string Lines(string s, int n)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            string[] parts = s.Split('\n');
+            string joined = "";
+            int taken = 0;
+            for (int i = 0; i < parts.Length && taken < n; i++)
+            {
+                string t = parts[i].Trim();
+                if (t.Length == 0) continue;
+                joined += (taken > 0 ? " < " : "") + t;
+                taken++;
+            }
+            return joined;
+        }
+
         private static string Cut(string s, int max)
         {
             return s.Length <= max ? s : s.Substring(0, max);
@@ -65,7 +99,7 @@ namespace ParitySampler
         /// A new sample: its totals start at zero.
         public void NewSample()
         {
-            lock (_lock) { _total.Clear(); _warnings = 0; _logs = 0; }
+            lock (_lock) { _total.Clear(); _logLines.Clear(); _warnings = 0; _logs = 0; }
         }
 
         /// The errors since the last call (then cleared).
@@ -84,6 +118,8 @@ namespace ParitySampler
             {
                 j.Obj().KV("warnings", _warnings).KV("logs", _logs).Key("errors");
                 Write(j, _total);
+                j.Key("log_lines");
+                Write(j, _logLines);
                 j.EndObj();
             }
         }

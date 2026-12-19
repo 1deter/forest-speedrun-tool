@@ -113,6 +113,10 @@ build 20229486; the New Game rows 2026-12-16 in a 1920x1080 frame, each
 checked by a hover), scaled to the window's client size. --out moves each
 finished sample's file out of the install into <out>/<side>/. The game
 must be closed at the start; the side (parity-side.py) must match --side.
+--via steam starts each sample through Steam instead of the exe (T-0615);
+refused with a fixture loaded by the menu: with Steam up the game loads the
+slot's Steam Cloud copy, not the fixture written into the local slot (live,
+2026-12-19: the cave-mouth fixture in Slot 4, the cloud's older save loaded).
 """
 import argparse
 import importlib.util
@@ -134,6 +138,7 @@ DEATH_CFG = {"P4": ("ReloadSave", "true"), "P5": ("ReloadSave", "false")}
 # counts, c2 the capture plays and the second death restarts.
 P12_DEATH_CFG = {"P12c1": ("ReloadSave", "true"), "P12c2": ("ReloadSave", "false")}
 SPOT_ID = "t0533-parity"
+STEAM_APP_ID = "242760"
 SPOT_FILE = "t0533-parity.txt"
 
 # 1920x1200 frame pixels (screenshots 2026-12-02): title -> Single Player
@@ -472,6 +477,16 @@ def plan(path, side, tool_start="spot", label=None):
     return steps + [("wait_load", path), ("hold", "main")]
 
 
+def via_problem(via, by_menu, fixture):
+    """Why this launch cannot load the sample's save, or None. Through Steam the game takes a
+    slot's Steam Cloud copy over the local file (CoopSteamCloud), so a fixture written into the
+    local slot is never the save that loads."""
+    if via == "steam" and by_menu and fixture:
+        return ("--via steam loads the slot's Steam Cloud copy, not the fixture written into the slot - "
+                "use --via exe (SteamAPI down: the local file loads)")
+    return None
+
+
 def fixture_resume(fosave_text):
     """A fixture's `resume` text: the game's own __RESUME__ file, byte for byte (ASCII)."""
     for line in fosave_text.splitlines():
@@ -538,8 +553,9 @@ def run_mode_started(log_text, since_line):
 # ---------------------------------------------------------------- the game
 
 class Game:
-    def __init__(self, root, log=print):
+    def __init__(self, root, log=print, via="exe"):
         self.root = root
+        self.via = via
         self.log = log
         self.cfg = os.path.join(root, "BepInEx", "config")
         self.sdir = os.path.join(self.cfg, "ParitySampler")
@@ -669,11 +685,38 @@ class Game:
         r = subprocess.run(["tasklist", "/FI", "IMAGENAME eq TheForest.exe", "/NH"], capture_output=True, text=True)
         return "TheForest.exe" in r.stdout
 
+    def pid(self):
+        """The running TheForest.exe's process id, or None."""
+        r = subprocess.run(["tasklist", "/FI", "IMAGENAME eq TheForest.exe", "/NH", "/FO", "CSV"],
+                           capture_output=True, text=True)
+        for line in r.stdout.splitlines():
+            parts = [p.strip('"') for p in line.split('","')]
+            if len(parts) > 1 and parts[0].lower() == "theforest.exe" and parts[1].isdigit():
+                return int(parts[1])
+        return None
+
+    def launch_by_steam(self):
+        """--via steam: Steam starts the game (steam://rungameid, as the bridge MCP's `game launch`),
+        so Steam knows it runs and SteamAPI is up; the launcher's Play pressed as for the exe."""
+        self.proc = None   # not our child: the waits cannot see it exit, they time out instead
+        os.startfile("steam://rungameid/" + STEAM_APP_ID)
+        end = time.time() + 120
+        while time.time() < end:
+            time.sleep(0.4)
+            pid = self.pid()
+            if pid is not None and self.launcher.click_play(pid):
+                self.log("  launched by Steam (pid %d), Play pressed" % pid)
+                return
+        raise DriveError("no launcher Play button within 120 s of the Steam launch (a Steam dialog?)")
+
     def launch(self):
         try:
             os.remove(os.path.join(self.sdir, "state.txt"))
         except OSError:
             pass
+        if self.via == "steam":
+            self.launch_by_steam()
+            return
         exe = os.path.join(self.root, "TheForest.exe")
         self.proc = subprocess.Popen([exe], cwd=self.root)
         end = time.time() + 120
@@ -693,6 +736,8 @@ class Game:
         end = time.time() + 30
         while time.time() < end:
             if not self.running():
+                if self.via == "steam":
+                    time.sleep(3)   # Steam notices the exit before the next launch
                 return "closed"
             time.sleep(1)
         subprocess.run(["taskkill", "/F", "/IM", "TheForest.exe"], capture_output=True)
@@ -990,6 +1035,9 @@ def main(argv=None):
     ap.add_argument("--anchor", type=float, help="the sampler's anchor: a sample's second 0 is this game time since "
                                                  "the level load, not FinishGameLoad (T-0614)")
     ap.add_argument("--min-heavies", type=int, default=2, help="heavies a held sample must have written (2: +5 and +35 s)")
+    ap.add_argument("--via", default="exe", choices=("exe", "steam"),
+                    help="how a sample's game starts: TheForest.exe directly (rounds 2-6: SteamAPI stays down) "
+                         "or through Steam (steam://rungameid - Steam knows the game runs; T-0615)")
     ap.add_argument("--out", help="move each sample's files here (<out>/<side>/)")
     ap.add_argument("--game-root", default=os.environ.get("FOREST_ROOT") or DEFAULT_GAME)
     args = ap.parse_args(argv)
@@ -1031,7 +1079,11 @@ def main(argv=None):
     if args.side == "tool" and not by_menu and args.path not in DEATH_CFG and not args.select:
         print("parity-drive: the tool side needs --preset <.fosave> or --select <run spot id> (a run starts on a run spot)")
         return 2
-    g = Game(args.game_root)
+    problem = via_problem(args.via, by_menu, args.fixture)
+    if problem:
+        print("parity-drive: %s" % problem)
+        return 2
+    g = Game(args.game_root, via=args.via)
     if g.running():
         print("parity-drive: The Forest is running - close it first (each sample is a fresh launch)")
         return 2
