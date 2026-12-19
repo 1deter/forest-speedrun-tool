@@ -227,6 +227,14 @@ namespace ForestOverlay.Modules
                             src.Looks.Count + " look sample(s), " + src.Samples.Count + " position(s), view " +
                             ReplayCamera.Label(_camView) + ". " + _replayCam.LastReport + ".");
             _cursorFree = false;   // locked: the key row names RIGHT CLICK CURSOR (T-0783)
+            // WATCH takes the screen as the zone editor does: the window and the pause menu under it close,
+            // so no Esc is needed to see the replay, and that Esc no longer ends it (T-0976 / T-0978,
+            // author QA 2026-12-19 #7 / #12). Esc then belongs to the replay (ESC DONE).
+            if (Host != null && Host.AnyPanelOpen())
+            {
+                Host.CloseAllToGame();
+                Ctx.Log.LogInfo("Replay camera: the overlay closed to the game.");
+            }
             TickReplayCamera();
         }
 
