@@ -52,6 +52,12 @@ namespace ForestOverlay.Core
 
         public bool RunsTabInPractice { get { return RunsTabOwner != null; } }
 
+        /// Every setting, declared once by its module (T-0954): the Settings pages and the
+        /// first-open boxes draw from it.
+        public SettingsRegistry Settings;
+
+        public ModuleContext() { Settings = new SettingsRegistry(this); }
+
         /// Settings folds owned by other modules, by fold id.
         public SettingsParts SettingsParts = new SettingsParts();
 

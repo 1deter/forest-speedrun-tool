@@ -253,6 +253,15 @@ namespace ForestOverlay.Core
         public static void Mute() { if (_depth > 0) _nest[_depth - 1]++; }
         public static void Unmute() { NestOut(); }
 
+        /// A column of groups ends at `bottom` (the frame's units) and the next column starts at
+        /// the top again: the open group ends here, not at the next column's first band (T-0960).
+        public static void ColumnEnd(float bottom)
+        {
+            if (_depth == 0 || _nest[_depth - 1] > 0) return;
+            BlockFrame f = _stack[_depth - 1];
+            if (f._open >= 0) { f.S.EndBand(f._open, bottom + f._add); f._open = -1; }
+        }
+
         /// A group's heading row (`row`, the frame's units: `gap` of ground, then the band; a
         /// `tick` -1 none, 0 off, 1 on - MenuRows.Band records it): the row sticks at the top of
         /// the frame while its group (to the next band in its column, or the frame's end) is in view.
