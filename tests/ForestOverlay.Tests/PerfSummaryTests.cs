@@ -467,10 +467,13 @@ namespace ForestOverlay.Tests
             PerfSampler s = new PerfSampler();
             s.Begin(4, 2.5f, 4f, 0, 0);
             PerfFrame f = Fr(16f);
+            f.HasPhases = true; f.WaitMs = 4f; f.PhysicsMs = 1f; f.ScriptsMs = 5f; f.RenderMs = 6f;
             for (int i = 0; i < 2000; i++) s.Frame(ref f);   // warm up
             long before = GC.GetAllocatedBytesForCurrentThread();
             for (int i = 0; i < 20000; i++)
             {
+                f.PhysicsStep = i % 2 == 0;
+                f.RenderMs = (i % 97 == 0) ? 50f : 6f;
                 f.DtMs = (i % 97 == 0) ? 60f : 16f + (i % 5);
                 f.Causes = (i % 97 == 0) ? PerfSampler.CauseGc | PerfSampler.CauseLoad : 0;
                 f.InLoad = i % 5000 < 20;
@@ -480,6 +483,79 @@ namespace ForestOverlay.Tests
                 s.Frame(ref f);
             }
             Assert.Equal(0L, GC.GetAllocatedBytesForCurrentThread() - before);
+        }
+
+        [Fact]
+        public void SamplerSumsPhasesPerAreaAndSplitAndNamesEachHitchsBiggestPhase()
+        {
+            PerfSampler s = new PerfSampler();
+            s.Begin(2, 2.5f, 4f, 0, 0);
+            PerfFrame f = Fr(16f);
+            f.HasPhases = true; f.WaitMs = 4f; f.PhysicsMs = 0f; f.ScriptsMs = 6f; f.RenderMs = 6f;
+            for (int i = 0; i < 98; i++) { f.PhysicsStep = i % 4 == 0; s.Frame(ref f); }
+            s.SetSplit(1);
+            // a hitch of each kind
+            f.DtMs = 60f; f.WaitMs = 50f; f.RenderMs = 5f; f.ScriptsMs = 5f; s.Frame(ref f);
+            f.DtMs = 16f; f.WaitMs = 4f; f.RenderMs = 6f; f.ScriptsMs = 6f; for (int i = 0; i < 40; i++) s.Frame(ref f);
+            f.DtMs = 60f; f.PhysicsMs = 40f; f.WaitMs = 4f; f.ScriptsMs = 10f; f.RenderMs = 6f; s.Frame(ref f);
+            f.PhysicsMs = 0f; f.DtMs = 16f; f.WaitMs = 4f; f.ScriptsMs = 6f; f.RenderMs = 6f; for (int i = 0; i < 40; i++) s.Frame(ref f);
+            f.DtMs = 60f; f.WaitMs = 4f; f.ScriptsMs = 6f; f.RenderMs = 48f; s.Frame(ref f);
+            f.DtMs = 16f; f.HasPhases = false;   // a frame with no split is a hitch with no phase, and is not summed
+            for (int i = 0; i < 40; i++) s.Frame(ref f);
+            f.DtMs = 60f; s.Frame(ref f);
+            PerfSummary r = s.Snapshot(0, 0);
+            Assert.Equal(4, r.Hitches.Count);
+            Assert.Equal("wait", r.Hitches[0].Phase);
+            Assert.Equal("physics", r.Hitches[1].Phase);
+            Assert.Equal("render", r.Hitches[2].Phase);
+            Assert.Equal("", r.Hitches[3].Phase);
+            Assert.Single(r.AreaPhases);
+            PerfPhase a = r.AreaPhases[0];
+            Assert.Equal("surface", a.Name);
+            Assert.Equal(98 + 1 + 40 + 1 + 40 + 1, a.Frames);
+            Assert.Equal(98 * 4.0 + 50 + 40 * 4.0 + 4 + 40 * 4.0 + 4, a.WaitMs, 3);
+            Assert.Equal(25, a.StepFrames);   // 98 frames, every 4th; the hitch frames repeat the last flag (false)
+            Assert.Equal(2, r.SplitPhases.Count);
+            Assert.Equal("0", r.SplitPhases[0].Name);
+            Assert.Equal(98, r.SplitPhases[0].Frames);
+            Assert.Equal(25, r.SplitPhases[0].StepFrames);
+            // written and read back; a line without the new fields still parses
+            PerfSummary b = PerfSummary.Parse(r.Write());
+            Assert.Equal(2, b.SplitPhases.Count);
+            Assert.Equal(a.Frames, b.AreaPhases[0].Frames);
+            Assert.Equal(a.RenderMs, b.AreaPhases[0].RenderMs, 0);
+            Assert.Equal("physics", b.Hitches[1].Phase);
+            Assert.Equal("", b.Hitches[3].Phase);
+        }
+
+        [Fact]
+        public void PhaseLinesAndTheTrailingPhaseRoundTripAndOldLinesStillParse()
+        {
+            PerfSummary s = Sample();
+            PerfPhase p = new PerfPhase(); p.Name = "surface"; p.Frames = 900; p.WaitMs = 5000.5; p.PhysicsMs = 700; p.ScriptsMs = 4000; p.RenderMs = 5200; p.StepFrames = 300;
+            s.AreaPhases.Add(p);
+            PerfPhase sp = new PerfPhase(); sp.Name = "0"; sp.Frames = 10; sp.WaitMs = 1; sp.PhysicsMs = 2; sp.ScriptsMs = 3; sp.RenderMs = 4; sp.StepFrames = 5;
+            s.SplitPhases.Add(sp);
+            s.Hitches[0].Phase = "scripts";
+            PerfBurst bu = new PerfBurst(); bu.StartMs = 100; bu.SpanMs = 50; bu.Count = 3; bu.TotalMs = 90; bu.WorstMs = 40; bu.Area = "surface"; bu.Cause = ""; bu.Phase = "render";
+            s.Bursts.Add(bu);
+            string text = s.Write();
+            Assert.Contains("\nperf.phase|surface|900|5000.5|700.0|4000.0|5200.0|300\n", text);
+            Assert.Contains("\nperf.splitphase|0|10|1.0|2.0|3.0|4.0|5\n", text);
+            Assert.Contains("|gc+scene-load|scripts\n", text);
+            PerfSummary b = PerfSummary.Parse(text);
+            Assert.Equal(300, b.AreaPhases[0].StepFrames); Assert.Equal(4000.0, b.AreaPhases[0].ScriptsMs, 1);
+            Assert.Equal(900, b.AreaPhases[0].Frames);
+            Assert.Equal(5, b.SplitPhases[0].StepFrames);
+            Assert.Equal("scripts", b.Hitches[0].Phase);
+            Assert.Equal("render", b.Bursts[0].Phase);
+            // before T-0967: no phase lines, no trailing field
+            PerfSummary old = PerfSummary.Parse("perf|1|2.5|4.0\nperf.hitch|1|50.0|16.0|surface|0|0|0|gc\nperf.burst|1|2.0|3|4.0|5.0|surface|0|0|0|\n");
+            Assert.Empty(old.AreaPhases);
+            Assert.Equal("", old.Hitches[0].Phase); Assert.Equal("gc", old.Hitches[0].Cause);
+            Assert.Equal("", old.Bursts[0].Phase);
+            // and a plugin that predates it skips the lines it does not know (IsPerfLine takes them)
+            Assert.True(PerfSummary.IsPerfLine("perf.phase|x"));
         }
 
         [Fact]

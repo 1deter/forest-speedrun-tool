@@ -38,6 +38,14 @@ namespace ForestOverlay.Data
     // callback) is charged to itself, not to the outer one. Frames with a
     // physics step are counted apart so the step's cost shows.
     //
+    // The LAST finished frame's split is kept too (LastWaitTicks .. , set at
+    // its end-of-frame mark, fixed fields): Wait, ToUpdate, Update and
+    // render (ToRender + every camera + after-camera) of that one frame,
+    // and whether it had a physics step. It runs from the end-of-frame mark
+    // before it to its own, so it holds the wait at present that PRECEDES
+    // the frame's work; Core/PerfFeed reads it in the next frame's update,
+    // where the engine's delta time is that same frame's length.
+    //
     // Pure and allocation-free on the hot path (the marks); a camera's
     // name is asked for once per window. Tested.
     // ------------------------------------------------------------------
@@ -51,6 +59,11 @@ namespace ForestOverlay.Data
         // Frame phases (ticks, summed over the window).
         private long _wait, _toUpdate, _toUpdateFixed, _update, _toRender;
         private long _frameTicks;
+
+        // The frame in progress, and the last finished frame (see the header).
+        private long _fWait, _fToUpdate, _fUpdate, _fRender;
+        private long _lWait, _lToUpdate, _lUpdate, _lRender;
+        private bool _lFixed, _lValid;
         private int _frames, _fixedFrames;
 
         // Cameras.
@@ -72,6 +85,32 @@ namespace ForestOverlay.Data
         private int _depth;
 
         public int Frames { get { return _frames; } }
+
+        /// The last finished frame's split in ticks (0 until one finished).
+        public long LastWaitTicks { get { return _lWait; } }
+        public long LastToUpdateTicks { get { return _lToUpdate; } }
+        public long LastUpdateTicks { get { return _lUpdate; } }
+        public long LastRenderTicks { get { return _lRender; } }
+        /// The last finished frame had a physics step (its ToUpdate holds it).
+        public bool LastHadPhysicsStep { get { return _lFixed; } }
+        public bool HasLastFrame { get { return _lValid; } }
+
+        /// The last finished frame in milliseconds, for the performance summary:
+        /// `physics` = start-to-Update on a frame with a physics step, `scripts` =
+        /// Update to LateUpdate plus the start-to-Update of a frame without one,
+        /// `render` = to rendering + cameras + OnGUI. False before any frame finished.
+        public bool LastPhases(long freq, out float waitMs, out float physicsMs, out float scriptsMs, out float renderMs, out bool physicsStep)
+        {
+            waitMs = physicsMs = scriptsMs = renderMs = 0f;
+            physicsStep = _lFixed;
+            if (!_lValid || freq <= 0) return false;
+            double k = 1000.0 / freq;
+            waitMs = (float)(_lWait * k);
+            renderMs = (float)(_lRender * k);
+            if (_lFixed) { physicsMs = (float)(_lToUpdate * k); scriptsMs = (float)(_lUpdate * k); }
+            else scriptsMs = (float)((_lToUpdate + _lUpdate) * k);
+            return true;
+        }
 
         /// The slot of a camera already seen this window, or -1: the
         /// caller then asks for its name once and calls AddCamera.
@@ -105,7 +144,10 @@ namespace ForestOverlay.Data
                 _frames++;
                 if (_fixedThisFrame) _fixedFrames++;
                 _frameTicks += now - _frameStartTicks;
+                _lWait = _fWait; _lToUpdate = _fToUpdate; _lUpdate = _fUpdate; _lRender = _fRender;
+                _lFixed = _fixedThisFrame; _lValid = true;
             }
+            _fWait = _fToUpdate = _fUpdate = _fRender = 0;
             _depth = 0;
             _phase = Phase.Wait;
             _last = now;
@@ -122,6 +164,7 @@ namespace ForestOverlay.Data
             if (frameStart < _last) frameStart = _last;
             if (frameStart > now) frameStart = now;
             _wait += frameStart - _last;
+            _fWait += frameStart - _last;
             _last = frameStart;
             _phase = Phase.ToUpdate;
         }
@@ -184,6 +227,12 @@ namespace ForestOverlay.Data
             long d = now - _last;
             _last = now;
             if (d <= 0) return;
+            switch (_phase)
+            {
+                case Phase.ToUpdate: _fToUpdate += d; break;
+                case Phase.Update: _fUpdate += d; break;
+                default: _fRender += d; break;
+            }
             switch (_phase)
             {
                 case Phase.ToUpdate:

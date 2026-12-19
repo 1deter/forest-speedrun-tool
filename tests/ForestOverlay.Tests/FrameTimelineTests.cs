@@ -43,6 +43,32 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void KeepsTheLastFinishedFramesSplit()
+        {
+            FrameTimeline t = new FrameTimeline();
+            int main = t.AddCamera(10, "Main");
+            int hud = t.AddCamera(20, "HUD");
+            float w, p, s, r; bool step;
+            Assert.False(t.LastPhases(Freq, out w, out p, out s, out r, out step));
+            t.EndOfFrame(0);
+            Assert.False(t.HasLastFrame);   // an end of frame alone finished no frame
+            Frame(t, 0, main, hud, false);
+            Assert.True(t.LastPhases(Freq, out w, out p, out s, out r, out step));
+            Assert.Equal(2f, w); Assert.Equal(0f, p); Assert.Equal(6f, s); Assert.Equal(12f, r); Assert.False(step);
+            Assert.Equal(20f, w + p + s + r);
+            Frame(t, 20, main, hud, true);
+            Assert.True(t.LastPhases(Freq, out w, out p, out s, out r, out step));
+            Assert.Equal(2f, w); Assert.Equal(1f, p); Assert.Equal(5f, s); Assert.Equal(12f, r); Assert.True(step);
+            Assert.Equal(20f, w + p + s + r);
+            // a window reset keeps the last frame; the next one replaces it with only its own time
+            t.Reset();
+            Assert.True(t.HasLastFrame);
+            Frame(t, 40, main, hud, false);
+            Assert.Equal(2, t.LastWaitTicks); Assert.Equal(1, t.LastToUpdateTicks);
+            Assert.Equal(5, t.LastUpdateTicks); Assert.Equal(12, t.LastRenderTicks);
+        }
+
+        [Fact]
         public void ACameraRenderedInsideAnotherIsChargedToItself()
         {
             FrameTimeline t = new FrameTimeline();
