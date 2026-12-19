@@ -289,6 +289,25 @@ public sealed class PerfTests : IDisposable
     }
 
     [Fact]
+    public async Task ACappedSummary_IsNotLabelledGpuBound_AndMovesNoShare()
+    {
+        string a = await Register(A), b = await Register(B), c = await Register(C);
+        await UploadRun(a, A, 1, Phased(Summary("CPU X", 5000, (20, 10, 10, "gc")), 100, 100, 1000, 700, 25, "scripts"));
+        var vs = Phased(Summary("CPU X", 7000, (20, 10, 10, "gc")), 9000, 100, 400, 300, 25, "wait"); vs.Vsync = 1;
+        await UploadRun(b, B, 2, vs);
+        var cap = Phased(Summary("CPU X", 9000, (20, 10, 10, "gc")), 9000, 100, 400, 300, 25, "wait"); cap.FpsCap = 144;
+        await UploadRun(c, C, 3, cap);
+        var ph = (await Perf())["phases"];
+        Assert.Equal(1, (int)ph["summaries"]);
+        Assert.Equal(2, (int)ph["capped"]);
+        var all = ph["all"];
+        Assert.Equal(100, (int)all["frames"]);
+        Assert.Equal(5.3, (double)all["waitPct"], 1);   // 100 of 1900: only the uncapped summary
+        Assert.Equal("CPU: scripts", (string)all["label"]);
+        Assert.Equal("CPU: scripts", (string)ph["byCpu"].AsArray().Single()["label"]);
+    }
+
+    [Fact]
     public async Task PhaseSharesPerAreaCpuAndGpu_OverThreeUploads_AndAnOldSummaryStillShows()
     {
         string a = await Register(A), b = await Register(B), c = await Register(C);

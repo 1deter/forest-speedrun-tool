@@ -192,7 +192,9 @@ namespace ForestOverlay.Modules
             TerrainDump.Log = Ctx.Log;
             WorldDump.Log = Ctx.Log;
 #endif
-            // FrameTimer is installed by the plugin (Plugin.Awake), run file included.
+            // FrameTimer is installed by the plugin (Plugin.Awake), run file included, without the
+            // per-camera marks: the practice file turns them on (the Frame lines' camera breakdown).
+            FrameTimer.CameraHooks = true;
 
             _limitSizeCfg = Ctx.Config.Bind("DebugViews", "LimitVolumeSize", true,
                 "Hide collider/trigger volumes whose largest side exceeds MaxVolumeSize.");

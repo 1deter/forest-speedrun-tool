@@ -172,6 +172,9 @@ namespace ForestOverlay
                 // read-only, in the run file too (decisions.md, FrameTimer ships).
                 ForestOverlay.Game.FrameTimer.Install(gameObject);
                 ForestOverlay.Game.FrameTimer.Log = Logger;
+#if DEV
+                ForestOverlay.Game.FrameTimer.CameraHooks = true;   // the Dev build keeps the per-camera breakdown
+#endif
                 // A notice's key cap is the window key as bound (T-0761).
                 _notice.WindowKey = WindowKey;
                 // The practice file beside this one, if its version is ours (T-0474).

@@ -338,7 +338,7 @@ ON CONFLICT DO NOTHING RETURNING id";
 
     // --- the admin page's numbers -----------------------------------------------
 
-    private sealed class Sum { public long Id; public string Runner = "", Plugin = "", Cpu = "", Gpu = ""; }
+    private sealed class Sum { public long Id; public string Runner = "", Plugin = "", Cpu = "", Gpu = ""; public bool Capped; }
 
     /// Everything across runners and machines (a plugin version filter, "" = all).
     public object Aggregate(string plugin)
@@ -349,14 +349,16 @@ ON CONFLICT DO NOTHING RETURNING id";
         var versions = new SortedSet<string>(StringComparer.Ordinal);
         using (var cmd = c.CreateCommand())
         {
-            cmd.CommandText = "SELECT id, runner_id, plugin, cpu, gpu FROM perf_summaries";
+            cmd.CommandText = "SELECT id, runner_id, plugin, cpu, gpu, vsync, fps_cap FROM perf_summaries";
             using var r = cmd.ExecuteReader();
             while (r.Read())
             {
                 string pl = r.GetString(2);
                 versions.Add(pl);
                 if (plugin.Length > 0 && pl != plugin) continue;
-                sums[r.GetInt64(0)] = new Sum { Id = r.GetInt64(0), Runner = r.GetString(1), Plugin = pl, Cpu = r.GetString(3), Gpu = r.GetString(4) };
+                sums[r.GetInt64(0)] = new Sum { Id = r.GetInt64(0), Runner = r.GetString(1), Plugin = pl, Cpu = r.GetString(3), Gpu = r.GetString(4),
+                    // vsync or an fps cap: the present wait is mostly idle time to the cap, not the GPU
+                    Capped = (!r.IsDBNull(5) && r.GetInt64(5) > 0) || (!r.IsDBNull(6) && r.GetInt64(6) > 0) };
             }
         }
 
@@ -471,6 +473,10 @@ ON CONFLICT DO NOTHING RETURNING id";
         PhaseAcc phaseAll = new();
         int phaseSummaries = 0;
         var phaseSeen = new HashSet<long>();
+        // Capped (vsync on or an fps cap): the wait at present is idle time to the cap, so the label and
+        // the shares would read "GPU wait" on a fast PC. Counted, not labelled.
+        int phaseCapped = 0;
+        var phaseCappedSeen = new HashSet<long>();
         using (var cmd = c.CreateCommand())
         {
             cmd.CommandText = "SELECT summary_id, name, frames, step_frames, wait_ms, physics_ms, scripts_ms, render_ms FROM perf_phases WHERE scope = 'area'";
@@ -478,6 +484,7 @@ ON CONFLICT DO NOTHING RETURNING id";
             while (r.Read())
             {
                 if (!sums.TryGetValue(r.GetInt64(0), out var s)) continue;
+                if (s.Capped) { if (phaseCappedSeen.Add(s.Id)) phaseCapped++; continue; }
                 if (phaseSeen.Add(s.Id)) phaseSummaries++;
                 long fr = r.GetInt64(2), st = r.GetInt64(3);
                 double w = r.GetDouble(4), p = r.GetDouble(5), sc = r.GetDouble(6), rn = r.GetDouble(7);
@@ -493,6 +500,7 @@ ON CONFLICT DO NOTHING RETURNING id";
             phases = new
             {
                 summaries = phaseSummaries,
+                capped = phaseCapped,
                 all = phaseAll.Frames == 0 ? null : phaseAll.Row("all"),
                 byArea = phaseArea.OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => kv.Value.Row(kv.Key)),
                 byCpu = phaseCpu.OrderByDescending(kv => kv.Value.Frames).Take(50).Select(kv => kv.Value.Row(kv.Key)),

@@ -109,7 +109,10 @@ go to decisions.md; feature detail goes here.
   wait; physics (physics + early scripts of a step frame) + scripts are the CPU side, render + wait the graphics side). Unity 5.6 cannot time
   the GPU, so the page says GPU time is inferred from the main thread's wait at present. Burst
   tables get a "Mostly" column (the phase most of the hitch time fell on; JSON `mostly` on the
-  hitch tables too). A summary from before has no phase rows and adds nothing there. No section =
+  hitch tables too). A summary from before has no phase rows and adds nothing there. A summary with vsync on or an fps cap
+  (`vsync > 0` or `fps_cap > 0`) is left out of `phases` (the labels and the shares): its wait at present is
+  mostly idle time to the cap, so a capped fast PC would read "GPU wait"; `phases.capped` counts them and the
+  page note says so. No section =
   nothing kept (old plugins); a bad one is logged and skipped, never a failed
   upload. Deleting a run / attempt / runner's data / spot, or renaming a runner
   id, takes or moves its rows. **/admin -> Performance** (`GET
