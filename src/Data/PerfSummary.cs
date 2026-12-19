@@ -425,7 +425,7 @@ namespace ForestOverlay.Data
         /// The one-time notice's two parts (what, grey why): the first sent run or
         /// attempt that carries a summary. Settings > General has the switch.
         public const string NoticeWhat = "RUNS NOW SEND PERFORMANCE DATA";
-        public const string NoticeWhy = "frame times, hitches and PC model; off in Settings > General";
+        public const string NoticeWhy = "frame times, stutters and PC model; off in Settings > General";
 
         /// When the one-time notice shows: collection is on, the runner is not told yet, and no
         /// run clock or run mode attempt is running (never over a run), at the title screen or

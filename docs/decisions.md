@@ -2189,10 +2189,17 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 ## Answers 2026-12-19 (project thread: performance data, T-0953)
 
 - **Consent** (author, 2026-12-19): performance data rides the existing
-  send-runs yes plus a one-time notice (shown before the first summary is
-  collected, so before the first send). One switch, `Site.SendPerformance`
-  (Settings > General); no separate question. Turning it off strips the
-  summary from what is queued too, at send time.
+  send-runs yes, shown in the one-time first-start pop-up beside the send
+  question (a "Performance data" tick, on as it is) and as a toggle in
+  Settings > General, declared once through the registry
+  (`Site.SendPerformance`, row id `SettingRows.Perf`, `AskBeside` Runs;
+  the Settings row shows only while sending is on); no separate question.
+  Turning it off strips the summary from what is queued too, at send time.
+  A runner who answered the send question before the row existed never
+  sees the box again (the registry cannot re-ask one row of an answered
+  box), so for them alone the earlier one-time title-screen notice stays
+  (`Site.ToldPerformance`; answering the box sets it), and a send waits
+  for it. Wording: "stutters" everywhere a runner reads (ux review I-0278).
 - **A hitch is relative to the machine** (author, 2026-12-19): a frame over
   2.5x the rolling ~2 s median and at least 4 ms above it, both adjustable
   (`Site.PerfHitchRatio`, `Site.PerfHitchMinMs`). A fixed 50 ms misses small

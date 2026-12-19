@@ -520,10 +520,12 @@ record's path and events with the video (T-0479).
 
 **The performance summary** (T-0953, `src/Data/PerfSummary` / `PerfSampler`,
 `Core/PerfFeed`): with the runner's send answer yes and `[Site]
-SendPerformance` on (the default; Settings > General "Performance data"; a
-one-time notice, `ToldPerformance`, shown at the title screen or when a run's
-summary is queued, never while a run clock or attempt is running; a send waits
-for it, `PerfSummary.NoticeDue`), an attempt's log ends with
+SendPerformance` on (the default; the first-start box's "Performance data" row beside the send
+question and Settings > General "Performance data", one declaration; for a
+runner who answered the send question before that row, a one-time notice,
+`ToldPerformance`, shown at the title screen or when a run's summary is
+queued, never while a run clock or attempt is running; a send waits for it,
+`PerfSummary.NoticeDue`; answering the box sets the flag), an attempt's log ends with
 `[perf]` and its `perf` lines (frame time by area and split, a 1 ms
 histogram per area, every hitch (a frame over `[Site] PerfHitchRatio` (2.5) x the median of the last ~2 s and `PerfHitchMinMs` (4) above it) with its
 place and cause, loads, GCs, the PC and settings; past 500 hitch rows the

@@ -117,7 +117,7 @@ namespace ForestOverlay.Modules
                 "With sent runs and attempts, add a performance summary: frame times by area, slow frames with where and why, " +
                 "load lengths, garbage collections, the PC model and graphics settings. No effect while sending is off.");
             _perfTold = ctx.Config.Bind("Site", "ToldPerformance", false,
-                "The one-time notice that sent runs now carry a performance summary has been shown.");
+                "The runner has been told sent runs carry a performance summary: by the first-start box's Performance data row, or, for a runner who answered the send question before it existed, by a one-time notice at the title screen.");
             _perfRatio = ctx.Config.Bind("Site", "PerfHitchRatio", PerfSummary.DefaultHitchRatio,
                 "The performance summary lists a frame as a hitch when it is longer than this many times the median frame of the last " +
                 "two seconds (and at least PerfHitchMinMs above it), with its place and cause. The histograms carry every frame time anyway.");
@@ -277,8 +277,10 @@ namespace ForestOverlay.Modules
             return true;
         }
 
-        /// Once a frame: the one-time notice (config Site.ToldPerformance) at the first moment
-        /// collection is on, the runner is not told and no run clock is running (PerfSummary.NoticeDue).
+        /// Once a frame: the one-time notice (config Site.ToldPerformance), only for a runner who
+        /// answered the send question before the first-start box carried the performance row (a
+        /// new answer sets the flag, Answer); the registry cannot re-ask one row of a box that was
+        /// answered, so these runners are told at the first moment collection is on, the runner is not told and no run clock is running (PerfSummary.NoticeDue).
         private void TickPerfNotice()
         {
             if (_perfTold == null || _perfTold.Value) return;
@@ -878,6 +880,13 @@ namespace ForestOverlay.Modules
                     .Shown(HoldRowShown).Waiting(HoldWaits, HoldWords)
                     .Note("Still sent, kept off the lists and Discord.")   // T-0736's note, kept short
                     .NoteWhen(HoldNote);
+            // T-0953: the performance summary rides with the send question (the first-start box
+            // shows it beside Runs, on as it is; Settings keeps the switch while sending is on).
+            // Its id is SettingRows.Perf, so a notice can light it.
+            settings.Tick(this, SettingGroups.Sends, 30, SettingRows.Perf, "Performance data", PerfSwitchNow, PerfSwitchSet)
+                    .Shown(SendNow)
+                    .Note("Frame times, stutters and PC model, with each run.")
+                    .AskBeside(AskBoxes.FirstStart, 20, SettingRows.Runs, "Performance data", "performance data");
             settings.Tick(this, SettingGroups.Sends, 40, "site.postPbs", "Personal bests to Discord", PbsNow, PbsSet);   // logs itself
             // the mock's plain DELETE, greyed with no account (a reason in its place: T-0871, after 1.0);
             // the typed-phrase box is the Settings tab's (DeleteAsked)
@@ -911,6 +920,8 @@ namespace ForestOverlay.Modules
         private bool HoldWaits() { return HoldConfirming; }
         private GUIContent HoldWords() { return _confirmText; }
         private string HoldNote() { return _holdText.text; }
+        private bool PerfSwitchNow() { return PerfSwitch; }
+        private void PerfSwitchSet(bool on) { PerfSwitch = on; }   // logs itself
         private bool PbsNow() { return PostPbs; }
         private void PbsSet(bool on) { PostPbs = on; }
 
@@ -923,6 +934,9 @@ namespace ForestOverlay.Modules
         public void Answer(bool yes)
         {
             _asked.Value = true;
+            // the box carried the performance row beside this question: that told the runner
+            // (the title-screen notice is only for a runner who answered before the row existed)
+            if (_perfTold != null) _perfTold.Value = true;
             _enabled.Value = yes;
             _attemptsOn.Value = yes;
             _tokenBad = false;
