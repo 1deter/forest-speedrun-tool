@@ -19,3 +19,7 @@ stand-in types). The
 filesystem exceptions are `patcher/PendingSwap.cs` and `Data/SafeFile.cs`,
 tested against real temp folders because they are the code that can break
 an install or a runner's spot file.
+
+xUnit runs test classes in parallel: a reused static buffer in `src/Data`
+races between them and fails at random (T-0946, ClockText). Make it a lazy
+`[ThreadStatic]` (`ItemSearch._scratch`, `ClockText._buffer`), not a test collection.
