@@ -81,7 +81,7 @@ namespace ForestOverlay.Game
 
         public bool Busy { get { return _busy || _newGame.Busy; } }
 
-        /// A new-game start's black cover is up: Plugin.OnGUI draws it first.
+        /// A new-game start's cover is up: Plugin.OnGUI draws it first.
         public bool CoverNow { get { return _newGame.CoverNow; } }
 
         /// The title's loading screen shows under a new-game start (T-0949).

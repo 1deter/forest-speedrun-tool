@@ -346,10 +346,15 @@ namespace ForestOverlay
                 // the cover to show instead of black (T-0949). The brightest
                 // read is kept: the logo's reveal at its fullest, never the
                 // black the screen starts from (PR 84 round 1).
-                if (_runStart != null && Event.current.type == EventType.Repaint &&
-                    _coverClock.Due(_runStart.GameLoadingShown, Time.realtimeSinceStartup))
-                    ReadCoverFrame();
-                // A new-game run start's crash and wake-up run under a black
+                if (_runStart != null && Event.current.type == EventType.Repaint)
+                {
+                    bool shown = _runStart.GameLoadingShown;
+                    if (shown && !_coverShown && _coverFrame != null) _coverFrameMean = CoverFrame.NewStart(_coverFrameMean);   // a new start's reads can replace it
+                    if (!shown && _coverShown && _coverRead != null) { Destroy(_coverRead); _coverRead = null; }   // the scratch copy goes with the loading screen
+                    _coverShown = shown;
+                    if (_coverClock.Due(shown, Time.realtimeSinceStartup)) ReadCoverFrame();
+                }
+                // A new-game run start's crash and wake-up run under a
                 // cover (T-0595, Game/NewGameStart): first, so the F2 window
                 // and notices stay on top - with the overlay hidden too.
                 // Once a copy is kept the cover stays up over the game's own
@@ -582,6 +587,10 @@ namespace ForestOverlay
         private Texture2D _coverRead;      // the latest read, before it is compared
         private float _coverFrameMean;      // _coverFrame's mean brightness (CoverFrame.Mean)
         private bool _coverFrameDirty;      // kept since the last upload
+        private bool _coverShown;           // GameLoadingShown on the last repaint
+        // _coverFrame stays for the session (one full-screen texture, ~6 MB at
+        // 1080p, ~25 MB at 4K, CPU + GPU): a later start's hop to the title shows
+        // it instead of black. _coverRead is freed when the loading screen goes.
 
         private void DrawStartCover()
         {

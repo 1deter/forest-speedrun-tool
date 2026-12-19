@@ -719,9 +719,10 @@ namespace ForestOverlay.Game
         }
 
         // ------------------------------------------------------------------
-        // The black cover over the start (Plugin.OnGUI, before the HUD).
-        // Over the hop to the title and from the plane's first frame to
-        // control; the title's own loading screen shows between.
+        // The cover over the start (Plugin.OnGUI, before the HUD; a copy of
+        // the game's loading screen, T-0949). Over the hop to the title and
+        // from the plane's first frame to control; over the title's own
+        // loading screen between only once Plugin holds a copy of it.
 
         public bool CoverNow
         {

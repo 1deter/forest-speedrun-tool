@@ -11,7 +11,10 @@ namespace ForestOverlay.Data
     /// than MinMean is never kept. Real seconds (realtimeSinceStartup).
     public sealed class CoverFrame
     {
-        public const float Settle = 0.3f;
+        /// Seconds after the loading screen came up before the first read: the
+        /// title menu goes within 2.5 s of the click (ux review), and the
+        /// screen is black for its first ~5 s anyway (PR 84 round 1).
+        public const float Settle = 2.5f;
         public const float Every = 0.5f;
 
         /// Points sampled for a read's brightness: a Cols x Rows grid.
@@ -51,6 +54,15 @@ namespace ForestOverlay.Data
             float sum = 0f;
             for (int i = 0; i < samples.Length; i++) sum += samples[i];
             return sum / samples.Length;
+        }
+
+        /// What a kept read's brightness counts as when a new start's loading
+        /// screen comes up: lowered, so a read of this start that is nearly as
+        /// bright replaces it (a bad bright read never stays for the session),
+        /// while the black and the fade-in of the screen's start never do.
+        public static float NewStart(float kept)
+        {
+            return kept * 0.8f;
         }
 
         /// A read of mean brightness mean replaces the kept one (kept: its

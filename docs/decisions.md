@@ -2190,5 +2190,8 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   game's loading screen so it's a clean interface" - not black / loading
   screen / black. The game's own loading screen object is never held up
   (its readers, game-notes); the cover shows a copy of its last frame
-  instead. Mouse look reads 0 under the cover (T-0947, the author's
-  report that mouse movement bled through it).
+  instead (its brightest read; once kept, over the game's own loading
+  screen too, so the start is one continuous screen).
+- **Mouse look is held under the new-game start's cover** (author's
+  report, 2026-12-19, project thread, T-0947: mouse movement bled through
+  it and turned the camera at control).

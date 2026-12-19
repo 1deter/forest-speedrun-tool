@@ -26,12 +26,13 @@ namespace ForestOverlay.Tests
         {
             CoverFrame f = new CoverFrame();
             f.Due(true, 0f);
-            Assert.True(f.Due(true, 0.3f));
-            Assert.False(f.Due(true, 0.31f));
-            Assert.False(f.Due(true, 0.79f));
-            Assert.True(f.Due(true, 0.85f));
-            Assert.False(f.Due(true, 0.95f));
-            Assert.True(f.Due(true, 1.4f));
+            Assert.True(f.Due(true, CoverFrame.Settle));
+            float t = CoverFrame.Settle;
+            Assert.False(f.Due(true, t + 0.01f));
+            Assert.False(f.Due(true, t + 0.49f));
+            Assert.True(f.Due(true, t + 0.55f));
+            Assert.False(f.Due(true, t + 0.65f));
+            Assert.True(f.Due(true, t + 1.1f));
         }
 
         [Fact]
@@ -39,11 +40,11 @@ namespace ForestOverlay.Tests
         {
             CoverFrame f = new CoverFrame();
             f.Due(true, 0f);
-            Assert.True(f.Due(true, 0.5f));
-            Assert.False(f.Due(false, 1f));
+            Assert.True(f.Due(true, CoverFrame.Settle + 0.05f));
+            Assert.False(f.Due(false, 10f));
             Assert.False(f.Due(true, 20f));
-            Assert.False(f.Due(true, 20.2f));
-            Assert.True(f.Due(true, 20.35f));
+            Assert.False(f.Due(true, 20f + CoverFrame.Settle - 0.1f));
+            Assert.True(f.Due(true, 20f + CoverFrame.Settle + 0.05f));
         }
         [Fact]
         public void The_brightest_read_is_kept_never_a_black_one()
@@ -54,6 +55,15 @@ namespace ForestOverlay.Tests
             Assert.False(CoverFrame.Keeps(0.2f, 0.2f));
             Assert.True(CoverFrame.Keeps(0.35f, 0.2f));              // the logo further revealed
             Assert.False(CoverFrame.Keeps(0f, 0.35f));
+        }
+
+        [Fact]
+        public void A_new_start_lets_a_nearly_as_bright_read_replace_the_kept_one()
+        {
+            float kept = CoverFrame.NewStart(0.5f);
+            Assert.True(CoverFrame.Keeps(0.45f, kept));    // this start's loading screen
+            Assert.False(CoverFrame.Keeps(0.2f, kept));    // its fade-in
+            Assert.False(CoverFrame.Keeps(0f, kept));      // its black start
         }
 
         [Fact]
