@@ -576,6 +576,13 @@ namespace ForestOverlay.Modules
             // runs over game time: F7 in the ESC menu sat half-loaded until
             // the menu closed (runner Tom). Closed first - before the busy
             // check, so a restore already waiting on the menu goes on too.
+            // F7 or RESTART with the overlay open goes to the game, as the zone editor does: the
+            // runner sees the load, not the menu (T-0986, author QA 2026-12-19 #13).
+            if (Host != null && Host.AnyPanelOpen())
+            {
+                Host.CloseAllToGame();
+                Ctx.Log.LogInfo("Restart '" + s.Id + "': the overlay closed to the game.");
+            }
             string menu = MenuClose.IfOpen();
             if (menu.Length > 0) Ctx.Log.LogInfo("Restart '" + s.Id + "': " + menu + ".");
 
