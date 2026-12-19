@@ -384,6 +384,8 @@ namespace ForestOverlay.Modules
             if (!held) ly = DrawHoldGroup(0f, ly, colW, map);
             float rx = two ? colW + ColGap : 0f, ry = two ? y : ly;
             for (int i = 0; i < right.Length; i++) ry = DrawKeyGroup(rx, ry, colW, right[i], map);
+            // the hairline of every split frame (T-0963), from the first band's top (the ground above it is DenseGap)
+            if (two) MenuRows.ColumnRule(colW, ColGap, y + MenuRows.DenseGap, Mathf.Max(ly, ry));
             return Mathf.Max(ly, ry);
         }
 

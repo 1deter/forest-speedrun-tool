@@ -115,13 +115,28 @@ namespace ForestOverlay.Core
         /// One device pixel in window units.
         public static float Px { get { return WinPx.K > 0f ? 1f / WinPx.K : 1f; } }
 
+        /// A one-pixel frame inside `r`. The sides stop short of the top and bottom lines, so no
+        /// corner pixel is drawn twice: a see-through colour (a key cap's edge) would show the
+        /// corners as brighter dots (author, 2026-12-19, T-0962).
         public static void Frame(Rect r, Color c)
         {
             float p = Px;
             Fill(new Rect(r.x, r.y, r.width, p), c);
             Fill(new Rect(r.x, r.yMax - p, r.width, p), c);
-            Fill(new Rect(r.x, r.y, p, r.height), c);
-            Fill(new Rect(r.xMax - p, r.y, p, r.height), c);
+            float sides = r.height - p * 2f;
+            if (sides <= 0f) return;
+            Fill(new Rect(r.x, r.y + p, p, sides), c);
+            Fill(new Rect(r.xMax - p, r.y + p, p, sides), c);
+        }
+
+        /// The hairline between the two columns of a split frame (author, 2026-12-19, T-0963: on
+        /// every frame with a split): one device pixel, midway in the `gap` after the left
+        /// column of `leftW`, from `top` to `bottom`. It is not a control: it takes no click and
+        /// is not a scroll row.
+        public static void ColumnRule(float leftW, float gap, float top, float bottom)
+        {
+            if (bottom <= top) return;
+            Fill(new Rect(leftW + gap * 0.5f, top, Px, bottom - top), Line);
         }
 
         /// A key cap: the key's name in a thin frame. Returns its width.

@@ -2256,3 +2256,17 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   group in `SettingGroups` if the author wants it otherwise. GAME (its item
   caps grow) and KEY REMAPS are one mock column too: the same rule is
   theirs when T-0955 moves them, a design call parked there.
+- **Every split frame keeps its vertical line** (author, 2026-12-19,
+  project chat, T-0963; answers I-0278): "we should retain the vertical
+  line spacer for all frames where there's a split ... a nice minimal
+  design choice that separates the two frames visually". One helper,
+  `MenuRows.ColumnRule` (one device pixel, the row lines' grey, midway in
+  the gap, the longer column's height): the registry draws it on every
+  two-column page, Settings > KEYS has it too (its mock had none; the
+  author's word is later), Views and the Practice panes already did.
+- **No corner pixel of a box is drawn twice** (author, 2026-12-19, project
+  chat with a screenshot of ESC BACK, T-0962): "the lines overlap in the
+  corners creating unintentional dots ... clean this up for all the
+  boxes". A see-through edge drawn as four full-length lines is twice as
+  bright where they cross; `MenuRows.Frame` and the hand-drawn frames stop
+  the side lines short of the top and bottom ones.

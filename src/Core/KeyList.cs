@@ -92,8 +92,8 @@ namespace ForestOverlay.Core
                 GUI.color = Frame;
                 WinPx.DrawTexture(new Rect(cap.x, cap.y, cap.width, 1f), _white);
                 WinPx.DrawTexture(new Rect(cap.x, cap.yMax - 1f, cap.width, 1f), _white);
-                WinPx.DrawTexture(new Rect(cap.x, cap.y, 1f, cap.height), _white);
-                WinPx.DrawTexture(new Rect(cap.xMax - 1f, cap.y, 1f, cap.height), _white);
+                WinPx.DrawTexture(new Rect(cap.x, cap.y + 1f, 1f, cap.height - 2f), _white);   // no corner drawn twice (T-0962)
+                WinPx.DrawTexture(new Rect(cap.xMax - 1f, cap.y + 1f, 1f, cap.height - 2f), _white);
                 GUI.color = c;
                 WinPx.Label(new Rect(cap.x + CapPadX, cap.y, _capW[i], cap.height), _caps[i], _style);
                 WinPx.Label(new Rect(cap.xMax + CapGap, cap.y, _itemW[i] - _capW[i], cap.height), _words[i], _style);

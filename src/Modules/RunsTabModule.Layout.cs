@@ -478,8 +478,8 @@ namespace ForestOverlay.Modules
                 Color c = enabled ? (hot ? UiKit.AccentHover : UiKit.Accent) : Col(CGrey);
                 Fill(new Rect(r.x, r.y, r.width, 1f), c);
                 Fill(new Rect(r.x, r.yMax - 1f, r.width, 1f), c);
-                Fill(new Rect(r.x, r.y, 1f, r.height), c);
-                Fill(new Rect(r.xMax - 1f, r.y, 1f, r.height), c);
+                Fill(new Rect(r.x, r.y + 1f, 1f, r.height - 2f), c);   // no corner drawn twice (T-0962)
+                Fill(new Rect(r.xMax - 1f, r.y + 1f, 1f, r.height - 2f), c);
                 if (hot) Fill(r, new Color(0.89f, 0.76f, 0f, 0.12f));
             }
             T(x, y, w, h, label, 16, TextAnchor.MiddleCenter, enabled ? (hot ? CHover : CAccent) : CGrey);

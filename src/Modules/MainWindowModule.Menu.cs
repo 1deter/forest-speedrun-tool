@@ -212,8 +212,8 @@ namespace ForestOverlay.Modules
         {
             MFill(new Rect(r.x, r.y, r.width, 1f), c);
             MFill(new Rect(r.x, r.yMax - 1f, r.width, 1f), c);
-            MFill(new Rect(r.x, r.y, 1f, r.height), c);
-            MFill(new Rect(r.xMax - 1f, r.y, 1f, r.height), c);
+            MFill(new Rect(r.x, r.y + 1f, 1f, r.height - 2f), c);   // no corner drawn twice (T-0962)
+            MFill(new Rect(r.xMax - 1f, r.y + 1f, 1f, r.height - 2f), c);
         }
 
         // --- the tab row: sizes and places, measured when anything they depend on changes ---
