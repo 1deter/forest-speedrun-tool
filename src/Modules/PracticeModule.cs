@@ -578,9 +578,12 @@ namespace ForestOverlay.Modules
             // check, so a restore already waiting on the menu goes on too.
             // F7 or the Practice tab's RESTART with the overlay open goes to the game, as the zone
             // editor does: the runner sees the load, not the menu (T-0986, author QA 2026-12-19 #13).
-            // Not while a savestate action is still running: that refusal is said under the button.
-            bool busy = !runStart && _savestates != null && _savestates.Busy && _savestates.HasStartState(s);
-            if ((from == RestartFrom.Key || from == RestartFrom.Strip) && !busy && Host != null && Host.AnyPanelOpen())
+            // Not when the restart is about to be refused (a load or savestate action still running, a run
+            // spot with no run start): that refusal is said under the button, so the window stays.
+            bool refused = runStart
+                ? Ctx.RunStart == null || Ctx.RunStart.Busy || _savestates.Busy
+                : _savestates != null && _savestates.Busy && _savestates.HasStartState(s);
+            if ((from == RestartFrom.Key || from == RestartFrom.Strip) && !refused && Host != null && Host.AnyPanelOpen())
             {
                 Host.CloseAllToGame();
                 Ctx.Log.LogInfo("Restart '" + s.Id + "': the overlay closed to the game.");
