@@ -121,6 +121,28 @@ accepted.
 | No themes in 1.0 (2026-12-13) | Dark only; no light mode. |
 | Never repeat what is already shown; he judges from before / now pictures showing only what changed (2026-12-13 / 16) | Each mock: the current page's picture beside the new one. |
 
+## Where the site should not copy the overlay
+
+The author (2026-12-19): the notes fit a game menu; infer what suits a
+website. The overlay is a fixed 1920 x 1080 frame read mid-run and driven
+by keys; a page is any width, read at rest, driven by pointer or thumb.
+So the site takes the overlay's **look** (colour meaning, bands, type,
+tags, terse words) and not its **mechanics**. The designer's proposals:
+
+| The overlay does | The site does instead | Why |
+|---|---|---|
+| Fixed pixel layout, 640 px columns | A fluid page: one column on a phone, two from about 900 px (map beside board), text lines capped near 70 characters, content capped near 1200 px | Screens from 375 px to ultrawide |
+| Block scrolling inside a frame, one row per wheel step | The page scrolls, natively; only the band header of a long table sticks | Scroll-jacking and inner scroll boxes are among the web's most disliked patterns |
+| Keys first, key caps on screen | Pointer and touch first; keys as shortcuts on the replay and compare only, shown as a small cap row on desktop, hidden on a phone | No keyboard on a phone; a page must not steal keys from the browser |
+| Everything picked is a state | Navigation is links with addresses: a board view, a difficulty, a focused run and a replay time can be shared, opened in a new tab and come back with Back | Runs are shared in Discord; the address is the share button |
+| Bare-capital actions, nothing marks them | Same look, plus hover (white to yellow), a drawn focus ring and a pointer cursor; a destructive admin action asks once | A web visitor has no controller hint to say what is clickable |
+| Capitals for most labels | Capitals for nav, bands and actions; sentence case for names, notes and anything longer than three words | Long capitals read slowly; runner and spot names keep their own case |
+| Typing on a value with a caret, lists opening in place | Real inputs and selects underneath (so phone keyboards, autofill, screen readers and password managers work), drawn in the overlay's look | Custom controls on the web lose what the browser gives free |
+| No hover states (a menu has a lit row) | The lit row on hover for every clickable row; the whole row is the link | Bigger target, clearer on a pointer |
+| One density | Roomier on a phone (44 px rows), tighter tables on desktop (36 px) | Thumb against mouse |
+| Text is drawn, not selectable | Times, names, codes and ids can be selected and copied; a COPY action beside a code or a link | Moderators paste these |
+| The game behind it | Black page; the map and the replay are the only pictures, so they get the width | Content first; no hero art, no decoration |
+
 ## Web practice to hold the mocks to
 
 Where a website differs from a game menu. Sources named; the pages were
