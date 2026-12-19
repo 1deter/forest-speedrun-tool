@@ -2185,3 +2185,18 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   speedrun category ("all kind of irrelevant for quick runs"). Kept as is,
   named as a note on the moderators' page; no 1x tail, no fast-forward
   removal.
+
+## Answers 2026-12-19 (project thread, savestate enemies and TAS)
+
+- **Enemies after a restore: as captured stays the default** (author,
+  2026-12-19, on Claude's recommendation): a restore rebuilds the captured
+  families where they stood (*Killed enemies after a restore*: RESPAWN, the
+  default; STAY DEAD leaves the live game's enemies alone). A third choice
+  that re-rolls fresh families as a vanilla load does is not built and is in
+  no mock (the T-0712 practice-settings mock has the two choices only); filed
+  as inbox item I-0278 for the author's review. Run starts keep re-rolling through the
+  game's own load (*Answers 2026-12-02*).
+- **TAS is decided after the 1.0 work** (author, 2026-12-19): finish what
+  1.0 needs first, then choose whether TAS comes before or after the 1.0
+  release (T-0038 stays held). The author's TAS references are the two
+  links in tasks/notes/T-0590.md and no others.
