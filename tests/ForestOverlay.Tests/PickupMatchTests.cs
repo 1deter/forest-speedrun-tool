@@ -138,15 +138,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void ARerolledRockLayerLeavesExtrasUnmatched()
+        public void ALayerRockCannotStealAZoneRocksEntry()
         {
-            // T-0532: the capture had 2 Rock + 1 Small Rock; the layer rolled
-            // 1 Rock + 2 Small Rock. One live Small Rock is unmatched, which
-            // is why the clone path must not trust it as "taken".
-            List<PickupMatch.Entry> cap = Keys("10@0,0,0", "10@5,0,0", "11@9,0,0");
-            List<PickupMatch.Entry> live = Keys("10@30,0,0", "11@9,0,0", "11@40,0,0");
-            bool[] m = PickupMatch.Match(cap, live, 2.5f);
-            Assert.Equal(2, System.Linq.Enumerable.Count(m, x => x));
+            // T-0532: the capture has one Rock at 100 m; live has a layer Rock
+            // at 3 m from it and the zone Rock 30 m away. Ignoring the layer
+            // rock, the zone rock is the one accounted for.
+            List<PickupMatch.Entry> cap = Keys("10@100,0,0");
+            List<PickupMatch.Entry> live = Keys("10@103,0,0", "10@130,0,0");
+            Assert.Equal(new[] { true, false }, PickupMatch.Match(cap, live, 5f));
+            Assert.Equal(new[] { false, true }, PickupMatch.MatchIgnoring(cap, live, new[] { true, false }, 5f));
+            Assert.Equal(new[] { true, false }, PickupMatch.MatchIgnoring(cap, live, new[] { false, false }, 5f));
         }
     }
 }
