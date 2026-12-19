@@ -23,4 +23,8 @@ def run(t):
            if re.search(r"Exception|^\[(Error|Fatal)\s*:", l)]
     t.check(not bad, "no exception / error line since the launch", "\n".join(bad[:8]))
     s = g.status()
-    t.check(s.get("savestates") == "idle", "savestates idle", s["raw"])
+    # The savestate line is the practice file's: the run file alone has none (T-0721).
+    if e2e.practice_loaded(g):
+        t.check(s.get("savestates") == "idle", "savestates idle", s["raw"])
+    else:
+        t.ok("run file alone: no savestates to be idle")

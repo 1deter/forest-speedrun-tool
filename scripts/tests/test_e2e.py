@@ -167,5 +167,27 @@ class CrashFolders(unittest.TestCase):
             E.GAME_ROOT, E.CRASH_BASELINE = old_root, old_base
 
 
+class PracticeAside(unittest.TestCase):
+    """T-0721: the practice file the runmode journey moves aside is put back, also after a killed run."""
+
+    def test_restore(self):
+        with tempfile.TemporaryDirectory() as d:
+            dll, off = Path(d) / "P.dll", Path(d) / "P.dll.e2e-off"
+            old = (E.PRACTICE_DLL, E.PRACTICE_OFF)
+            E.PRACTICE_DLL, E.PRACTICE_OFF = dll, off
+            try:
+                self.assertFalse(E.restore_practice())
+                off.write_bytes(b"x")
+                self.assertTrue(E.restore_practice())
+                self.assertEqual(dll.read_bytes(), b"x")
+                self.assertFalse(off.exists())
+                off.write_bytes(b"y")  # a fresh deploy already put one back: the stale copy goes
+                self.assertTrue(E.restore_practice())
+                self.assertEqual(dll.read_bytes(), b"x")
+                self.assertFalse(off.exists())
+            finally:
+                E.PRACTICE_DLL, E.PRACTICE_OFF = old
+
+
 if __name__ == "__main__":
     unittest.main()

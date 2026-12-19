@@ -37,6 +37,7 @@ Exit code 0 = every journey passed, 1 = a failure, 2 = could not start.
 """
 
 import argparse
+import contextlib
 import datetime
 import hashlib
 import importlib.util
@@ -337,6 +338,54 @@ def load_slot(t, slot=SLOT, timeout=150):
     t.ok("slot %d loaded in %.0f s" % (slot, time.time() - t.started))
 
 
+PLUGINS = GAME_ROOT / "BepInEx" / "plugins"
+PRACTICE_DLL = PLUGINS / "ForestOverlay.Practice.dll"
+PRACTICE_OFF = PLUGINS / "ForestOverlay.Practice.dll.e2e-off"  # BepInEx loads *.dll only
+
+
+def practice_loaded(g):
+    return g.get("static:ForestOverlay.Core.PracticePack", "Loaded").lower() == "true"
+
+
+def restore_practice():
+    """Puts a practice file this suite moved aside back (also after a run that was killed)."""
+    if PRACTICE_OFF.exists():
+        if PRACTICE_DLL.exists():
+            PRACTICE_OFF.unlink()
+        else:
+            PRACTICE_OFF.rename(PRACTICE_DLL)
+        return True
+    return False
+
+
+@contextlib.contextmanager
+def run_file_alone(t):
+    """The run file alone for the block, in one deploy (T-0721): official runs are refused with the
+    practice file loaded, and a Dev deploy loads it. With it loaded: close the game, move the practice
+    file aside, launch; after the block put it back, relaunch and load Slot 1 again. Already alone: nothing."""
+    g = t.game
+    if not practice_loaded(g):
+        yield
+        return
+    if not PRACTICE_DLL.exists():
+        raise Fail("the practice file is loaded but %s is not there - deploy with scripts/deploy.ps1" % PRACTICE_DLL)
+    t.note("practice file loaded: relaunching the game with the run file alone for this journey")
+    g.call("game", {"action": "close"})
+    PRACTICE_DLL.rename(PRACTICE_OFF)
+    try:
+        g.call("game", {"action": "launch"})
+        if practice_loaded(g):
+            raise Fail("the practice file is still loaded after moving it aside")
+        yield
+    finally:
+        try:
+            g.call("game", {"action": "close"})
+        finally:
+            restore_practice()
+        g.call("game", {"action": "launch"})
+        load_slot(t)
+
+
 def to_title(t, timeout=90):
     """Back to the title screen without closing the game (docs/bridge.md: a reset)."""
     g = t.game
@@ -528,6 +577,8 @@ class Hygiene:
         self.slot = self.backup = None
 
     def before(self):
+        if restore_practice():
+            self.lines.append("the practice file an earlier run moved aside was put back")
         self.git = git_status()
         self.cfg_bytes = CFG.read_bytes() if CFG.exists() else b""
         self.cfg = self.cfg_bytes.decode("utf-8-sig")
