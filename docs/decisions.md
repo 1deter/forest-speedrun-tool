@@ -1689,7 +1689,9 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   into a box or a filter line (the live session's reply box too, window
   open or not), no key that types fires at all
   (`Data/HotkeyGate`). QA mark and dump also still fire: the maker's pick
-  (they only write a note or a file), not the author's.
+  (they only write a note or a file), not the author's. Exception (author's
+  QA 2026-12-19 #13, T-0986: "F7 restart doesn't close UI"): F7 restart
+  spot fires with the window open and closes it to the game.
 - **The Runs tab's divider and an empty board** (author, 2026-12-12,
   inbox I-0025; `docs/mocks/empty-board.html` rev 3 okayed): the
   vertical divider between the board and the picked run meets the
