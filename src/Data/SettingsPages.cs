@@ -33,6 +33,9 @@ namespace ForestOverlay.Data
         /// EditColumn is the Values page's THE COLUMN, EditValue the picked value's page (a tracked
         /// item's extras are rows of it); the Practice edit rows follow.
         public const int EditTimer = 201, EditResults = 202, EditInputs = 203, EditColumn = 204, EditValue = 205;
+
+        /// The Practice tab's EDIT frame (T-0957): its left column (the spot) and its right (what is timed).
+        public const int PracticeEditLeft = 207, PracticeEditRight = 208;
     }
 
     /// Settings > KEYS: the runner's keys in groups, two columns.

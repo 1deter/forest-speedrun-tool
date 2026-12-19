@@ -221,6 +221,7 @@ namespace ForestOverlay.Modules
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
+            DeclareEditRows(ctx.Settings);   // the Practice EDIT frame's rows (T-0957)
             _eventItems = ctx.Inventory;
 
             _library = new SegmentLibrary(new Core.BepLog(ctx.Log), ctx.ConfigDirectory);

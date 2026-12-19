@@ -96,6 +96,11 @@ namespace ForestOverlay.Data
         public static readonly SettingGroup TheColumn = new SettingGroup("edit.column", SettingsPages.EditColumn, "THE COLUMN", 10);
         public static readonly SettingGroup ValueRows = new SettingGroup("edit.value", SettingsPages.EditValue, null, 10);
 
+        // Practice > EDIT (mock T-0712-practice.html rev 9; T-0957): one group a column, no band; the
+        // scope is the edited spot, which each row's module reads
+        public static readonly SettingGroup SpotLeft = new SettingGroup("edit.spot.left", SettingsPages.PracticeEditLeft, null, 10);
+        public static readonly SettingGroup SpotRight = new SettingGroup("edit.spot.right", SettingsPages.PracticeEditRight, null, 10);
+
         // Settings > PAINT (mock T-0712-practice-settings.html; T-0470); its PREVIEW is the page's aside
         public static readonly SettingGroup PaintKeys = new SettingGroup("paint.keys", SettingsPages.Paint, "IN THE WORLD", 10);
         public static readonly SettingGroup Brush = new SettingGroup("paint.brush", SettingsPages.Paint, "BRUSH", 20);

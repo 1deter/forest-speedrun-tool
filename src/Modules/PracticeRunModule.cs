@@ -92,6 +92,7 @@ namespace ForestOverlay.Modules
             base.Initialise(ctx);
             // Views' RUN LINES and REPLAY pages (T-0763; moved from this module's Runs tab), declared (T-0956)
             DeclareViews(ctx.Settings);
+            DeclareEditRows(ctx.Settings);   // the Practice EDIT frame's rows that are this module's (T-0957)
 
             _timer = Host.Find<RunTimerModule>();
             if (_timer == null) throw new System.InvalidOperationException("no RunTimerModule (registered before this module)");

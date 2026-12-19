@@ -578,15 +578,15 @@ Written by DumpModule.cs; error.
 ## `Edit HUD`
 
 Meaning: Edit HUD's list (T-0743): an element (Timer, Finish screen, Inputs) or all the values ticked on / off from the list, the column's text size picked (S / M / L, T-0846), an element's page that threw and was closed back to the list, or a tracked item value (Values > +) added, removed or set to hide at 0 (T-0752).
-Written by HudWidgets.Items.cs, HudWidgets.Pages.cs; info / warning.
+Written by HudWidgets.Items.cs, HudWidgets.Pages.cs, HudWidgets.Rows.cs; info / warning.
 
-- info `Edit HUD: item value <..> hide at 0 <..>.`
 - info `Edit HUD: item value <name> added.`
 - info `Edit HUD: item value <name> removed.`
 - info `Edit HUD: <el.ElementName.text> <..>.`
-- info `Edit HUD: text size <..>.`
 - warning `Edit HUD: the <_picked.ElementName.text> page failed (<ex.Message>) - back to the list.`
 - info `Edit HUD: values <..>.`
+- info `Edit HUD: item value <..> hide at 0 <..>.`
+- info `Edit HUD: text size <..>.`
 
 ## `ElevatorKeeper`
 
