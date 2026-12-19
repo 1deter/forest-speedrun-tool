@@ -271,11 +271,11 @@ namespace ForestOverlay.Game
         private float _loadSince = -1f, _restSince = -1f;
         private static float _lastHop = -1f, _lastLoad = -1f, _lastRest = -1f;
 
-        /// Where the cover's logo bar should be now (0..1). gameProgress: the
-        /// game's own LoadingProgress.Progress (Game/LoadingLook), followed
-        /// while the game loads; the hop and the rest go by real time against
+        /// Where the cover's logo bar should be now (0..1): the game's own
+        /// LoadingProgress.Progress (Game/LoadingLook, read only while the game
+        /// loads) during the load; the hop and the rest go by real time against
         /// their last measured length.
-        public float SweepTarget(float gameProgress)
+        public float SweepTarget()
         {
             float now = Time.realtimeSinceStartup;
             float hop = _fromGame ? (_lastHop > 0f ? _lastHop : LoadingSweep.DefaultHop) : 0f;
@@ -287,7 +287,7 @@ namespace ForestOverlay.Game
                 case Phase.Title:
                     return LoadingSweep.Target(LoadingSweep.Hop, LoadingSweep.TimeFraction(now - _since, hop), hop, load, rest);
                 case Phase.Loading:
-                    return LoadingSweep.Target(LoadingSweep.Load, gameProgress, hop, load, rest);
+                    return LoadingSweep.Target(LoadingSweep.Load, LoadingLook.GameProgress(), hop, load, rest);
                 case Phase.Plane:
                 case Phase.Forward:
                     return LoadingSweep.Target(LoadingSweep.Rest, LoadingSweep.TimeFraction(now - _restSince, rest), hop, load, rest);

@@ -88,7 +88,7 @@ namespace ForestOverlay.Game
         public bool GameLoadingShown { get { return _newGame.GameLoadingShown; } }
 
         /// The cover's logo bar target (0..1, T-0949).
-        public float SweepTarget(float gameProgress) { return _newGame.SweepTarget(gameProgress); }
+        public float SweepTarget() { return _newGame.SweepTarget(); }
 
         public void Uninstall() { _newGame.Uninstall(); }
 

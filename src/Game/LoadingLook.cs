@@ -27,7 +27,7 @@ namespace ForestOverlay.Game
 
         // TheForest.UI.LoadingProgress's static Progress (0..1, the game's own
         // bar; IL + live 2026-12-19: 0..0.5 on the title, 0.6..1 in game).
-        private static PropertyInfo _progressProp;
+        private static Func<float> _progress;   // the property's getter, bound once: no boxing per frame
         private static FieldInfo _progressField;
         private static bool _progressBound;
 
@@ -43,12 +43,18 @@ namespace ForestOverlay.Game
                     const BindingFlags st = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
                     if (t != null)
                     {
-                        _progressProp = t.GetProperty("Progress", st);
-                        if (_progressProp == null) _progressField = t.GetField("Progress", st);
+                        PropertyInfo p = t.GetProperty("Progress", st);
+                        MethodInfo get = p != null && p.PropertyType == typeof(float) ? p.GetGetMethod(true) : null;
+                        if (get != null) _progress = (Func<float>)Delegate.CreateDelegate(typeof(Func<float>), get);
+                        else
+                        {
+                            FieldInfo f = t.GetField("Progress", st);
+                            if (f != null && f.FieldType == typeof(float)) _progressField = f;
+                        }
                     }
                 }
-                object v = _progressProp != null ? _progressProp.GetValue(null, null) : (_progressField != null ? _progressField.GetValue(null) : null);
-                return v is float ? (float)v : 0f;
+                if (_progress != null) return _progress();
+                return _progressField != null ? (float)_progressField.GetValue(null) : 0f;   // a field boxes: only while the game loads
             }
             catch (Exception) { return 0f; }
         }

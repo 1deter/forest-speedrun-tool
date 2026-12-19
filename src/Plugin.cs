@@ -344,8 +344,8 @@ namespace ForestOverlay
                 // A new-game run start runs under a cover (T-0595,
                 // Game/NewGameStart): first, so the F2 window and notices stay
                 // on top - with the overlay hidden too. The cover is our own
-                // copy of the game's loading screen (T-0949: the logo fully
-                // lit, LOADING pulsing); with the game's logo found it stays
+                // copy of the game's loading screen (T-0949: the logo sweeping
+                // in with the start, LOADING pulsing); with the game's logo found it stays
                 // up over the game's own title loading screen too, so a start
                 // is one steady screen from the click to control.
                 bool cover = false;
@@ -359,7 +359,7 @@ namespace ForestOverlay
                     {
                         float now = Time.realtimeSinceStartup;
                         if (!_coverWasUp) { _sweep = 0f; _sweepAt = now; }   // a new start: the bar from empty
-                        _sweep = LoadingSweep.Step(_sweep, _runStart.SweepTarget(LoadingLook.GameProgress()), now - _sweepAt);
+                        _sweep = LoadingSweep.Step(_sweep, _runStart.SweepTarget(), now - _sweepAt);
                         _sweepAt = now;
                     }
                     if (Event.current.type == EventType.Repaint) _coverWasUp = cover;
