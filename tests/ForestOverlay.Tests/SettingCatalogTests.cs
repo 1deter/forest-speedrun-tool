@@ -309,39 +309,63 @@ namespace ForestOverlay.Tests
         public void TheSplitLeavesTheTallerColumnShortest()
         {
             // GAME today: PLAYER and WORLD short, ITEM CAPS long -> ITEM CAPS alone on the right
-            Assert.Equal(2, ColumnSplit.Left(new[] { 120f, 150f, 400f }, 3, 0, Hold));
+            Assert.Equal(2, ColumnSplit.Left(new[] { 120f, 150f, 400f }, 3, 0, Hold, 0f));
             // a long first group stands alone on the left
-            Assert.Equal(1, ColumnSplit.Left(new[] { 400f, 100f, 100f, 100f }, 4, 0, Hold));
+            Assert.Equal(1, ColumnSplit.Left(new[] { 400f, 100f, 100f, 100f }, 4, 0, Hold, 0f));
             // evened out: 100+200 | 150+150
-            Assert.Equal(2, ColumnSplit.Left(new[] { 100f, 200f, 150f, 150f }, 4, 0, Hold));
+            Assert.Equal(2, ColumnSplit.Left(new[] { 100f, 200f, 150f, 150f }, 4, 0, Hold, 0f));
         }
 
         [Fact]
         public void OnATieTheLeftTakesMore()
         {
             // 100 | 100+100 and 100+100 | 100 are both 200 tall: the left takes the extra group
-            Assert.Equal(2, ColumnSplit.Left(new[] { 100f, 100f, 100f }, 3, 0, Hold));
-            Assert.Equal(1, ColumnSplit.Left(new[] { 100f, 100f }, 2, 0, Hold));
+            Assert.Equal(2, ColumnSplit.Left(new[] { 100f, 100f, 100f }, 3, 0, Hold, 0f));
+            Assert.Equal(1, ColumnSplit.Left(new[] { 100f, 100f }, 2, 0, Hold, 0f));
         }
 
         [Fact]
         public void ASplitShownHoldsUntilAnotherIsShorterByMoreThanTheHold()
         {
             float[] h = { 100f, 200f, 150f, 150f };   // best k = 2 (300 tall); k = 3 is 450, k = 1 is 500
-            Assert.Equal(2, ColumnSplit.Left(h, 4, 3, Hold));
+            Assert.Equal(2, ColumnSplit.Left(h, 4, 3, Hold, 0f));
             float[] near = { 100f, 120f, 110f, 100f };   // best k = 2 (220 tall); k = 1 is 330, k = 3 is 330
-            Assert.Equal(2, ColumnSplit.Left(near, 4, 2, Hold));
+            Assert.Equal(2, ColumnSplit.Left(near, 4, 2, Hold, 0f));
             float[] grew = { 100f, 120f, 130f, 100f };   // k = 2 is 230, held k = 3 is 350: moves
-            Assert.Equal(2, ColumnSplit.Left(grew, 4, 3, Hold));
+            Assert.Equal(2, ColumnSplit.Left(grew, 4, 3, Hold, 0f));
             float[] small = { 100f, 120f, 105f, 10f };   // best k = 2 (220); held k = 1 is 235: within the hold, stays
-            Assert.Equal(1, ColumnSplit.Left(small, 4, 1, Hold));
+            Assert.Equal(1, ColumnSplit.Left(small, 4, 1, Hold, 0f));
+        }
+
+        [Fact]
+        public void TheGroundBetweenGroupsCounts()
+        {
+            // the ground goes over every band in a column but its first
+            Assert.Equal(140f, ColumnSplit.Tall(new[] { 100f, 60f, 60f }, 3, 1, 20f));
+            Assert.Equal(180f, ColumnSplit.Tall(new[] { 100f, 60f, 60f }, 3, 2, 20f));
+            // four short groups: with no ground 100 | the rest (120) is best; their three gaps make it 180, so 100+30 | the rest
+            float[] h = { 100f, 30f, 30f, 30f, 30f };
+            Assert.Equal(1, ColumnSplit.Left(h, 5, 0, Hold, 0f));
+            Assert.Equal(2, ColumnSplit.Left(h, 5, 0, Hold, 20f));
+        }
+
+        [Fact]
+        public void WhileTheRunnerWorksTheShownSplitHolds()
+        {
+            // a list opened under ITEM CAPS makes it tall: Left would move WORLD, Held keeps it
+            float[] open = { 118f, 118f, 400f };
+            Assert.Equal(2, ColumnSplit.Left(open, 3, 1, Hold, 0f));
+            Assert.Equal(1, ColumnSplit.Held(open, 3, 1, Hold, 0f));
+            // nothing shown yet, or the groups changed: the measured split
+            Assert.Equal(2, ColumnSplit.Held(open, 3, 0, Hold, 0f));
+            Assert.Equal(1, ColumnSplit.Held(new[] { 300f, 100f }, 2, 5, Hold, 0f));
         }
 
         [Fact]
         public void FewerThanTwoGroupsAreOneColumn()
         {
-            Assert.Equal(1, ColumnSplit.Left(new[] { 300f }, 1, 0, Hold));
-            Assert.Equal(0, ColumnSplit.Left(new float[0], 0, 0, Hold));
+            Assert.Equal(1, ColumnSplit.Left(new[] { 300f }, 1, 0, Hold, 0f));
+            Assert.Equal(0, ColumnSplit.Left(new float[0], 0, 0, Hold, 0f));
         }
 
         [Fact]

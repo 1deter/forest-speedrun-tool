@@ -493,7 +493,10 @@ namespace ForestOverlay.Core
                 return DrawColumn(rows, 0, int.MaxValue, 0f, y, colW);
             int held;
             if (!_split.TryGetValue(page, out held)) held = 0;
-            int k = ColumnSplit.Left(_groupH, groups, held, MenuRows.RowH);
+            // a list open or a value being typed: the page holds still under the runner's hand
+            bool working = Dropdown.AnyOpen || GUIUtility.keyboardControl != 0;
+            int k = working ? ColumnSplit.Held(_groupH, groups, held, MenuRows.RowH, MenuRows.BandGap)
+                            : ColumnSplit.Left(_groupH, groups, held, MenuRows.RowH, MenuRows.BandGap);
             _split[page] = k;
             float left = DrawColumn(rows, 0, k, 0f, y, colW);
             BlockFrame.ColumnEnd(left);
