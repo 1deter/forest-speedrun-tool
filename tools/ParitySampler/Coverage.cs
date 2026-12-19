@@ -20,7 +20,7 @@ namespace ParitySampler
             /* 12 */ "engine: heavy engine (Time, Physics, QualitySettings, RenderSettings, Application.targetFrameRate, screen, every camera's enabled / cullingMask / depth); heavy random = Random.state",
             /* 13 */ "object census: heavy census (MonoBehaviours by type on active objects, the tool's / BepInEx's / the sampler's assemblies excluded and counted apart; GameObjects, lights, rigidbodies, audio sources, animators, particle systems)",
             /* 14 */ "event registries: heavy events (each EventRegistry: events, live / dead callbacks, per event by TfEvent name) + tree_cut_down (TreeHealth.OnTreeCutDown live / dead); static delegates' invocation counts in statics",
-            /* 15 */ "health: light errors_new + heavy errors_total (Unity errors / exceptions by message @ first stack line, warnings counted); header load_s, anchor_tsl (T-0614: a sample's second 0 as game time since the level load; absent = real time from FinishGameLoad), tsl on every record; light frames (n, mean, max, histogram) and mem (GC.GetTotalMemory(false)); heavy_cost",
+            /* 15 */ "health: light errors_new + heavy errors_total (Unity errors / exceptions by message @ first stack line, warnings counted, info lines counted and kept by text @ caller in errors_total.log_lines, the first 20 in order in log_first - T-0615); header load_s, anchor_tsl (T-0614: a sample's second 0 as game time since the level load; absent = real time from FinishGameLoad), tsl on every record; light frames (n, mean, max, histogram) and mem (GC.GetTotalMemory(false)); heavy_cost",
         };
 
         public static readonly string[] Gaps =

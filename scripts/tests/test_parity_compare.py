@@ -77,6 +77,35 @@ class Flatten(unittest.TestCase):
         self.assertFalse(C.unordered("heavy@load+35.enemy_detail.controller.x"))
 
 
+class LogLines(unittest.TestCase):
+    """T-0615: the sampler's info lines (errors_total.log_lines / log_first, 0.3.1)."""
+    LINE = "<color=#f0f>UnloadUnusedAssets</color> @ "
+    VANILLA = LINE + "TheForest.Utils.ResourcesHelper.UnloadUnusedAssets() < GreebleZonesManager.DelayedCleanUp()"
+    TOOL = (LINE + "TheForest.Utils.ResourcesHelper.DMD<TheForest.Utils.ResourcesHelper::UnloadUnusedAssets>() < "
+            "GreebleZonesManager.DMD<GreebleZonesManager::DelayedCleanUp>(.GreebleZonesManager )")
+
+    def test_a_patched_frame_reads_as_its_method(self):
+        self.assertEqual(C.plain_caller(self.TOOL), self.VANILLA)
+        self.assertEqual(C.plain_caller(self.VANILLA), self.VANILLA)
+        nested = "x @ TheForest.World.SceneUnloadInCave.DMD<TheForest.World.SceneUnloadInCave::DelayedCleanUp>(TheForest.World.SceneUnloadInCave )"
+        self.assertEqual(C.plain_caller(nested), "x @ TheForest.World.SceneUnloadInCave.DelayedCleanUp()")
+
+    def test_both_sides_share_the_key_and_a_missing_line_counts_zero(self):
+        def heavy(lines, first):
+            rec = {"type": "heavy", "seq": "h9", "reason": "cave_in+5",
+                   "errors_total": {"warnings": 0, "logs": len(first), "errors": {}, "log_lines": lines, "log_first": first}}
+            return sample("vanilla", "P8", 1, 17) + [json.dumps(rec)]
+        other = self.VANILLA.replace("GreebleZonesManager.DelayedCleanUp", "TheForest.World.SceneUnloadInCave.DelayedCleanUp")
+        _, v = C.load_sample(heavy({self.VANILLA: 1, other: 1}, [self.VANILLA, other]))
+        _, t = C.load_sample(heavy({self.TOOL: 1}, [self.TOOL]))
+        key = "heavy@cave_in+5.errors_total.log_lines." + self.VANILLA
+        self.assertEqual((v[key], t[key]), (1, 1))
+        missing = "heavy@cave_in+5.errors_total.log_lines." + other
+        self.assertEqual(C.count_map(missing), (True, False))
+        self.assertEqual((C.value(v, missing), C.value(t, missing)), (1, 0))
+        self.assertEqual(t["heavy@cave_in+5.errors_total.log_first[0]"], self.VANILLA)
+
+
 class AA(unittest.TestCase):
     def test_classification(self):
         vs = [C.load_sample(sample("vanilla", "P1", n, 15 + n % 3))[1] for n in range(1, 4)]

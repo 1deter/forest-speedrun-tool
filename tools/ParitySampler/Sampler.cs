@@ -45,7 +45,7 @@ namespace ParitySampler
     public sealed class SamplerPlugin : BaseUnityPlugin
     {
         public const string Guid = "com.deter.paritysampler";
-        public const string Version = "0.3.0";
+        public const string Version = "0.3.1";
         private const int Schema = 1;
         private const string ToolGuid = "com.deter.forestoverlay";
 
