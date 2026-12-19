@@ -4387,6 +4387,15 @@ overwrites the local one; else the local one is uploaded. So a slot put
 back from a backup after a test save must get a fresh creation time
 (delete, wait past Windows' 15 s file-name tunnelling, copy - or set it),
 or the test save comes back from the cloud on the next launch.
+**Started through Steam, a Continue loads the cloud copy** (live,
+2026-12-19, T-0615): Slot 4's local `__RESUME__` was overwritten in place
+with another save (same length, creation time kept), the game started by
+`steam://rungameid` and the slot continued - the game loaded the older
+save of Steam's `userdata/<id>/242760/remote/SinglePlayer_Slot4___RESUME__`
+(the player stood at that save's place), and neither file changed. The
+same file loads as written when `TheForest.exe` is started directly
+(`SteamAPI` down). So a save put into a slot by hand is tested with the
+exe, or put into the cloud first.
 
 ### Editing a running game and saving it: what the save keeps (IL + bridge, 2026-12-11, T-0546)
 
@@ -5247,6 +5256,34 @@ same frame, before any swap. Unity objects after a Full load with and
 without it: 497431 / 497451 vs 497250 / 497458; time to "in game" 5.4 /
 5.7 vs 5.0 / 5.2 s. The 750-900 ms frame at that point is the scene's
 own start-up either way. Skipped by `SkipEndgameAnimSweepAtLoad` (on).
+**The two cave-entry sweeps, live** (T-0615, 2026-12-19, v0.24.481; the
+parity sampler 0.3.1 reading each info line's caller, real input at
+`Cave5Door`, and a Dev A/B over the bridge at the Cave 6 test spot).
+`ResourcesHelper.UnloadUnusedAssets` is `Debug.Log("<color=#f0f>
+UnloadUnusedAssets</color>")` + `Resources.UnloadUnusedAssets()` and
+nothing else (IL), and both `DelayedCleanUp`s are `call; pop; ret` - the
+operation is thrown away. Vanilla prints the line twice on a cave entry,
+once from each `DelayedCleanUp`, and **which comes first varies** (one
+each way in two vanilla samples; both orders in the tool too) - the two
+`Unload`s run from `WorkScheduler` (`CheckInCave`), each queuing its own
+`Invoke(0.1)`. The tool's `MergeAssetUnloads` (on by default) answers the
+second call with the first one's running operation, so its body does not
+run: one line (the first caller's) and one sweep, log `Performance: asset
+clean-up merged into the one running.`; with the fix off the tool prints
+two like vanilla (A/B, the run file alone). This player gives `Debug.Log`
+no stack text (the log callback's `stackTrace` is empty for
+`LogType.Log`); the managed stack of the callback itself names the caller.
+**What the second sweep costs and frees** (the A/B, 6 merged and 4
+unmerged teleports into Cave 6): unmerged, the second operation takes
+1.03-1.14 s and the entry has two hitch frames (388-403 ms, then 413-435
+ms; 4 of 4); merged, one (383-392 ms; 6 of 6). The second walk leaves
+about 200 fewer Unity objects of ~503,600 (`Resources.
+FindObjectsOfTypeAll`, 12 s after the entry: merged 503,621 / 503,721 /
+503,737 / 503,736, then unmerged 503,524 / 503,534; back on the surface
+458,947-459,010 against 458,753 / 458,809). The ~200 do not add up over
+merged entries in a row (three flat within 16): the next sweep takes
+them. They are unreferenced objects (a sweep frees nothing else), so no
+game code holds them - memory only.
 
 **`PostProcessingBehaviour.OnGUI` is game logic**, not a debug view: on
 Repaint it calls `EnableScionEyeAdaption` / `CheckScionEyeAdaptation`

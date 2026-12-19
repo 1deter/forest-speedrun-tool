@@ -13,7 +13,8 @@ namespace ParitySampler
     // not game code (BepInEx and ForestOverlay listen there too).
     // Warnings are only counted. Info lines (LogType.Log) are counted and,
     // since 0.3.1 (T-0615), kept by text and caller in errors_total.
-    // log_lines, at most MaxLogLines different ones a sample. The caller:
+    // log_lines, at most MaxLogLines different ones a sample, and the first
+    // MaxLogFirst in the order they came in errors_total.log_first. The caller:
     // Unity's stack text when it gives one (up to three lines); this player
     // gives none for LogType.Log, so the sampler reads the managed stack of
     // its own callback (Unity calls it inside Debug.Log, on the logging
@@ -26,8 +27,10 @@ namespace ParitySampler
         private readonly Dictionary<string, int> _fresh = new Dictionary<string, int>();
         private readonly Dictionary<string, int> _total = new Dictionary<string, int>();
         private readonly Dictionary<string, int> _logLines = new Dictionary<string, int>();
+        private readonly List<string> _logFirst = new List<string>();
         private int _warnings, _logs;
         private const int MaxLogLines = 60;
+        private const int MaxLogFirst = 20;
 
         public void Attach()
         {
@@ -52,6 +55,7 @@ namespace ParitySampler
                     lock (_lock)
                     {
                         _logs++;
+                        if (_logFirst.Count < MaxLogFirst) _logFirst.Add(line);
                         int seen;
                         if (_logLines.TryGetValue(line, out seen)) _logLines[line] = seen + 1;
                         else if (_logLines.Count < MaxLogLines) _logLines[line] = 1;
@@ -129,7 +133,7 @@ namespace ParitySampler
         /// A new sample: its totals start at zero.
         public void NewSample()
         {
-            lock (_lock) { _total.Clear(); _logLines.Clear(); _warnings = 0; _logs = 0; }
+            lock (_lock) { _total.Clear(); _logLines.Clear(); _logFirst.Clear(); _warnings = 0; _logs = 0; }
         }
 
         /// The errors since the last call (then cleared).
@@ -150,6 +154,9 @@ namespace ParitySampler
                 Write(j, _total);
                 j.Key("log_lines");
                 Write(j, _logLines);
+                j.Key("log_first").Arr();
+                for (int i = 0; i < _logFirst.Count; i++) j.Val(_logFirst[i]);
+                j.EndArr();
                 j.EndObj();
             }
         }

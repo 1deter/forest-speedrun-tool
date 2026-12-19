@@ -48,7 +48,11 @@ namespace ForestOverlay.Game
     //    frames of 361 / 368 ms). A request while a sweep is still running
     //    gets that sweep's operation (callers only wait on it). A scene
     //    unloaded after the running sweep began earns one sweep after it,
-    //    so nothing is left unswept - only the overlap goes.
+    //    so only the overlap goes. Measured (T-0615, bridge 2026-12-19):
+    //    the game's second walk frees ~200 more Unity objects of ~503,600;
+    //    merged, they stay until the next sweep and do not add up
+    //    (game-notes *Asset clean-ups*). The merged call's Debug.Log line
+    //    is not printed either: Unity's log has one line fewer.
     // 7, 13, 14. REMOVED in T-0473 (author 2026-11-17): the experimental
     //    save-load hand-over, half-rate sun shadows and no grass bending in caves.
     // 8. The endgame load of our restores in the background (on by

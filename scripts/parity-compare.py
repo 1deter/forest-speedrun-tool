@@ -99,7 +99,11 @@ SPAWN_TSL = (4.5, 5.0, 5.1, 5.2, 5.3, 5.4, 5.5, 5.75, 6.0, 7.0)
 LOAD_ANCHORED = ("heavy@load+", "statics@load+", "cost@load+", "light@")
 # heavy@<reason>.<map>.<key>: a count per key, absent = 0. The map's own key ("{}" when empty) is not judged.
 COUNT_MAP = re.compile(r"^heavy@[^.]*\.(ai_summary\.[^.]+|greebles\.kind|greebles\.saved_state|census\.by_type|"
+                       r"errors_total\.log_lines|"
                        r"cells\.(?!size_m)(?:TheForest\.Items\.World\.PickUp|[^.]+))(\..+)?$")
+# T-0615: a method the tool patched shows in a caller chain as Harmony's copy,
+# "Type.DMD<Type::Method>(args)" - read as the method it is, so both sides' info lines compare by name.
+DMD_FRAME = re.compile(r"(?:[\w.]+\.)?DMD<(.+?)::(\w+)>\([^)]*\)")
 ANIMAL_CELLS = ("animalAI", "lb_Bird", "AnimalSpawnController")
 # Rule 4: cannibal families, pickups and greebles are always judged within a site (--pool-sites never pools them).
 WITHIN_SITE = re.compile(r"^(?:heavy|light)@[^.]*\.(?:enemies|enemy_detail|ai_summary|greebles|greeble_manager)(?:[.\[]|$)|"
@@ -131,6 +135,27 @@ def flatten(value, prefix, out):
     return out
 
 
+def plain_caller(text):
+    """An info line's "text @ caller < caller" with Harmony's DMD<Type::Method>(args) frames as Type.Method()."""
+    return DMD_FRAME.sub(lambda m: "%s.%s()" % (m.group(1), m.group(2)), text)
+
+
+def plain_log_lines(body):
+    """errors_total.log_lines / log_first (sampler 0.3.1) with patched frames by name (plain_caller)."""
+    total = body.get("errors_total")
+    if not isinstance(total, dict):
+        return body
+    total = dict(total)
+    if isinstance(total.get("log_lines"), dict):
+        lines = {}
+        for k, n in total["log_lines"].items():
+            lines[plain_caller(k)] = lines.get(plain_caller(k), 0) + n
+        total["log_lines"] = lines
+    if isinstance(total.get("log_first"), list):
+        total["log_first"] = [plain_caller(v) if isinstance(v, str) else v for v in total["log_first"]]
+    return dict(body, errors_total=total)
+
+
 def load_sample(lines):
     """One sample file's records -> (header dict, {field: value})."""
     recs = [json.loads(l) for l in lines if l.strip()]
@@ -157,7 +182,7 @@ def load_sample(lines):
             seen[reason] = seen.get(reason, 0) + 1
             tag = reason if seen[reason] == 1 else "%s#%d" % (reason, seen[reason])   # periodic, periodic#2, ...
             reason_of[r.get("seq")] = tag
-            flatten(body, "heavy@%s" % tag, fields)
+            flatten(plain_log_lines(body), "heavy@%s" % tag, fields)
         elif kind == "statics":
             reason = reason_of.get(r.get("seq"), r.get("seq"))
             flatten(body, "statics@%s.%s" % (reason, r.get("asm")), fields)
