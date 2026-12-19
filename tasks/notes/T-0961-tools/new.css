@@ -314,3 +314,9 @@ body.fs{height:100dvh} .fsbar{bottom:calc(14px + env(safe-area-inset-bottom))}
 @media (max-width:700px){ .rw .play{display:block} }
 .onmap{justify-content:flex-end}
 @media (max-width:700px){ .rw .lf i{display:none} .rw a.spd{position:relative;left:auto;transform:none} }
+/* ---- rev 14: the key row back under the bar, quiet; the bar's spacing ---- */
+.rb .keys{margin:14px 0 0;gap:6px 20px;font-size:12px;letter-spacing:.05em;color:var(--grey)}
+.rb kbd{background:transparent;border-color:#777;color:var(--dim);font-size:11px;padding:2px 6px 1px;margin-right:7px}
+.fsbar .keys{color:var(--dim)} .fsbar kbd{background:rgba(0,0,0,.6);color:var(--white)}
+.rw{margin-top:16px} .rw .vw kbd{margin-right:12px} .rw .vw .words{gap:6px 16px}
+.rb{margin-top:16px}

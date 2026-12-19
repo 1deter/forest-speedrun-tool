@@ -188,7 +188,7 @@ document.addEventListener("click", e => {
   if (t) { const x = document.getElementById(t.dataset.t); x.hidden = !x.hidden; t.classList.toggle("on", !x.hidden); t.setAttribute("aria-expanded", !x.hidden); return; }
   const k = e.target.closest(".tick"); if (k) { k.classList.toggle("on"); return; }
   const sq = e.target.closest(".spd"); if (sq) { const sp = sq.querySelector(".spv"), v = ["1×", "2×", "4×", "0.5×"]; sp.textContent = v[(v.indexOf(sp.textContent) + 1) % v.length]; return; }
-  const dn = e.target.closest(".keys span"); if (dn && dn.textContent === "ESCDONE") { parent.postMessage({ go: "p=spot" }, "*"); return; }
+  const dn = e.target.closest(".keys span"); if (dn && dn.textContent === "ESCEXIT FULL SCREEN") { parent.postMessage({ go: "p=spot" }, "*"); return; }
   if (dn && dn.textContent === "FFULL SCREEN") { parent.postMessage({ go: "p=full" }, "*"); return; }
   const d = e.target.closest(".dot"); if (d) { d.classList.toggle("off"); return; }
   const r = e.target.closest(".rrow"); if (r) document.querySelectorAll(".rrow").forEach(x => x.classList.toggle("pk", x === r));
@@ -205,11 +205,11 @@ def runrows(out):
 # keys above the bar, the timeline with its split marks, then the clock and the run's length left, SPEED centred, the views right.
 def bar(fs):
     k=lambda caps,word: '<span>'+"".join(f'<kbd>{c}</kbd>' for c in caps)+word+'</span>'
-    keys='<div class="keys">'+(k(["ESC"],"DONE")+'<span class="gap"></span>' if fs else "")+k(["SPACE"],"PAUSE")+k(["← →"],"5 S")+k(["SHIFT + ← →"],"1 S")+k([", ."],"FRAME")+k(["↑ ↓"],"SPEED")+("" if fs else k(["F"],"FULL SCREEN"))+'</div>'
-    return (keys+'<div class="tl" role="slider" aria-label="Replay time" tabindex="0"><b style="width:42%"></b><u style="left:35%"></u><u style="left:64%"></u><s style="left:42%"></s></div>'
+    keys='<div class="keys">'+(k(["ESC"],"EXIT FULL SCREEN") if fs else "")+k(["SPACE"],"PAUSE")+k(["← →"],"5 S")+k(["SHIFT + ← →"],"1 S")+k([", ."],"FRAME")+k(["↑ ↓"],"SPEED")+'</div>'
+    return ('<div class="tl" role="slider" aria-label="Replay time" tabindex="0"><b style="width:42%"></b><u style="left:35%"></u><u style="left:64%"></u><s style="left:42%"></s></div>'
       '<div class="rw"><span class="lf"><a class="play" href="#" aria-label="Play or pause"></a>0:17.250 <i>/ 0:41.208</i></span>'
       '<a class="spd" href="#" title="Playback speed" aria-label="Playback speed"><i>SPEED</i> <span class="spv">1×</span></a>'
-      '<span class="vw"><kbd>V</kbd><span class="words"><a class="sel" href="#">2D</a><a href="#">3D</a></span></span></div>')
+      '<span class="vw"><kbd>V</kbd><span class="words"><a class="sel" href="#">2D</a><a href="#">3D</a></span></span></div>'+keys)
 def spot(state):
     out = state=="out"
     runners='<div class="board runs"><div class="bhead"><span class="rk">#</span><span></span><span>RUNNER</span><span class="tm">TIME</span><span class="dt">DATE</span></div>'+runrows(out)+'</div>'
@@ -235,12 +235,27 @@ def full(state):
         lg+=f'<div class="lrow{" own" if own else ""}"><span class="dc">{dot}</span><span class="n">{n}</span><span class="tm">{t}</span><span class="sp">{sp+" m/s" if sp else ""}</span></div>'
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+FONT+'<style>'+new_css+'</style></head><body class="fs">'
       '<div class="fsmap">'+MAP+'</div>'
-      '<div class="fstop"><span class="fst">Rope skip</span><a class="act x" href="#" data-go="p=spot">Done</a></div>'
+      '<div class="fstop"><span class="fst">Rope skip</span><a class="act x" href="#" data-go="p=spot">Exit</a></div>'
       '<div class="legend">'+lg+'</div>'
       '<div class="fsbar rb">'+bar(True)+'</div>'+JS+SPOTJS+'</body></html>')
 
+def search(state):
+    out = state=="out"
+    cols=lambda a,b: '<span class="rec">'+a+'</span><span class="by">'+b+'</span>'+("" if out else '<span class="pb">'+("PB" if b else "")+'</span>')
+    g='<div class="bhead"><span>RUNS</span>'+cols("RECORD","BY")+'</div>'
+    for n,rec,by,cnt,last,pb in CATS:
+        if "ca" in n.lower(): g+=f'<div class="crow"><span class="cn"><a href="#" data-go="p=board">{n}</a></span><span class="rec">{rec}</span><span class="by">{by}</span>'+("" if out else f'<span class="pb">{pb}</span>')+'</div>'
+    g+='<div class="bhead"><span>PRACTICE</span>'+cols("BEST","")+'</div>'
+    for name,spots in SPOTS:
+        for n,best,by,cnt,pb,tag in spots:
+            if "ca" in n.lower() or "ca" in name.lower():
+                tg=f'<span class="tag">{name}</span>' if "ca" not in n.lower() else ""
+                g+=f'<div class="crow"><span class="cn sn"><a class="e" href="#" data-go="p=spot">{n}</a>{tg}</span><span class="rec">{best}</span><span class="by">{by}</span>'+("" if out else f'<span class="pb">{pb}</span>')+'</div>'
+    body=('<div class="headrow"><label class="find"><input type="search" value="ca" placeholder="Search" aria-label="Search categories and spots"></label></div>'
+          '<div class="cats spots'+(" out" if out else "")+'">'+g+'</div>')
+    return shell(body,out,"")
 docs={}
-for m in (False,True):
+for m in (False,):
     MERGED=m; pre="m:" if m else ""
     for s in ("board","empty","out"):
         s2="board" if s=="empty" else s
@@ -249,6 +264,7 @@ for m in (False,True):
         if not m: docs["practice-"+s]=practice(s2)
         docs[pre+"spot-"+s]=spot(s2)
         docs[pre+"full-"+s]=full(s2)
+        docs["search-"+s]=search(s2)
 page='''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -326,6 +342,11 @@ page='''<!DOCTYPE html>
      key V) right; a play mark shows only where there is no keyboard. A
      band that sticks while its rows scroll is solid and above them. With
      two tabs, both lists carry the same search (it covers both).
+     Revision 14 (2026-12-19, author): RUNS and PRACTICE stay two tabs
+     with one search for both (SEARCH: results under a band per kind); the
+     merged list is gone. The key row is back under the bar in its quiet
+     form; ESC reads EXIT FULL SCREEN; outside full screen the one way in
+     is FULL SCREEN on the map; V and the view words spaced as the tool's.
      Runner names and times are made up. Notes:
      tasks/notes/site-ui-audit-2026-12-19.md. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -344,8 +365,7 @@ page='''<!DOCTYPE html>
 </head>
 <body>
 <div class="bar">
-  <b>SCREEN</b><button data-k="p" data-v="list">RUNS</button><button data-k="p" data-v="board">A BOARD</button><button data-k="p" data-v="practice">PRACTICE</button><button data-k="p" data-v="spot">A SPOT</button><button data-k="p" data-v="full">FULL SCREEN</button>
-  <b>NAV</b><button data-k="n" data-v="s">TWO TABS</button><button data-k="n" data-v="m">MERGED</button>
+  <b>SCREEN</b><button data-k="p" data-v="list">RUNS</button><button data-k="p" data-v="board">A BOARD</button><button data-k="p" data-v="practice">PRACTICE</button><button data-k="p" data-v="spot">A SPOT</button><button data-k="p" data-v="full">FULL SCREEN</button><button data-k="p" data-v="search">SEARCH</button>
   <b>WIDTH</b><button data-k="w" data-v="d">DESKTOP</button><button data-k="w" data-v="m">PHONE</button>
   <b>STATE</b><button data-k="s" data-v="board">RUNS</button><button data-k="s" data-v="empty">NO RUNS</button><button data-k="s" data-v="out">SIGNED OUT</button>
 </div>
@@ -355,7 +375,7 @@ page='''<!DOCTYPE html>
 const DOCS = __DOCS__;
 const NOTES = {
   list: "RUNS: every category with its record. A category opens its board.",
-  mlist: "RUNS, merged: the full-game categories first, then the practice spots by group. One list, one search.",
+  search: "Search, typed on RUNS or PRACTICE: one box for both, the results under a band per kind. Clearing the box returns to the tab.",
   full: "The replay over the whole window, from FULL SCREEN on the map. The runs shown are listed on the map with their live speed.",
   board: "A board. RULES opens in place; on a phone the difficulty is a list and the order stays as words.",
   practice: "PRACTICE: the spots runners made, grouped by their own category. A spot opens its page.",
@@ -364,8 +384,7 @@ const NOTES = {
 const st = { p: "list", w: "d", s: "board", n: "s" };
 function draw() {
   document.querySelectorAll(".bar button").forEach(b => b.classList.toggle("on", st[b.dataset.k] === b.dataset.v));
-  const mg = st.n === "m"; if (mg && st.p === "practice") st.p = "list";
-  document.querySelector('[data-v="practice"]').hidden = mg;
+  const mg = false;
   document.getElementById("note").textContent = NOTES[mg && st.p === "list" ? "mlist" : st.p] + " The pages are joined: click through them inside the frame.";
   const key = st.p;
   // The page fills the window under the bar at its true size (no NOW frame: author, 2026-12-19); a phone is 375 wide, centred.
