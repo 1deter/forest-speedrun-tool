@@ -1144,6 +1144,11 @@ namespace ForestOverlay.Game
                 bool clone = target.name.IndexOf("(Clone)", StringComparison.Ordinal) >= 0 ||
                              c.gameObject.name.IndexOf("(Clone)", StringComparison.Ordinal) >= 0;
                 if (clone && placedOnly) { if (skipped != null) skipped[1]++; continue; }
+                // T-0532: the player's own GreebleLayer rocks / logs (Pooling/
+                // Pool_PickUps/Rock_Low(Clone)) land anew on every spawn and
+                // re-roll between Rock and Small Rock, so a live count above
+                // the capture's is no sign anything was taken.
+                if (clone && PickupMatch.IsRandomLayerClone(PathOf(target.transform))) { if (skipped != null) skipped[1]++; continue; }
                 if (clone)
                 {
                     bool near = (live[i].Position - capturedAt).sqrMagnitude <= CloneRadius * CloneRadius;

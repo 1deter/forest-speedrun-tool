@@ -125,5 +125,25 @@ namespace ForestOverlay.Tests
             Assert.True(PickupMatch.SpotTaken(cap, new Vector3(818.92f, 6.89f, 846.06f), 0.1f));
             Assert.False(PickupMatch.SpotTaken(cap, new Vector3(814.1f, 11.56f, 835.26f), 0.1f));
         }
+
+        [Fact]
+        public void LayerRocksAreRandomClonesZoneGreeblesAreNot()
+        {
+            Assert.True(PickupMatch.IsRandomLayerClone("Pooling/Pool_PickUps/Rock_Low(Clone)003"));
+            Assert.False(PickupMatch.IsRandomLayerClone("Pooling/Pool_Greebles/Cash(Clone)"));
+            Assert.False(PickupMatch.IsRandomLayerClone(null));
+        }
+
+        [Fact]
+        public void ARerolledRockLayerLeavesExtrasUnmatched()
+        {
+            // T-0532: the capture had 2 Rock + 1 Small Rock; the layer rolled
+            // 1 Rock + 2 Small Rock. One live Small Rock is unmatched, which
+            // is why the clone path must not trust it as "taken".
+            List<PickupMatch.Entry> cap = Keys("10@0,0,0", "10@5,0,0", "11@9,0,0");
+            List<PickupMatch.Entry> live = Keys("10@30,0,0", "11@9,0,0", "11@40,0,0");
+            bool[] m = PickupMatch.Match(cap, live, 2.5f);
+            Assert.Equal(2, System.Linq.Enumerable.Count(m, x => x));
+        }
     }
 }
