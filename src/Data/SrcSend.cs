@@ -247,7 +247,10 @@ namespace ForestOverlay.Data
                 a.Weblink = JsonLite.Str(v, "data", "weblink") ?? "";
                 if (a.RunId.Length > 0) { a.Kind = Outcome.Sent; return a; }
             }
-            if (code == 401 || code == 403) { a.Kind = Outcome.KeyBad; a.Reason = KeyNotAccepted; return a; }
+            // 401, or a 403 that names the key: the key is not taken. Another 403 (a banned account, sends locked)
+            // is speedrun.com refusing this send with a good key: its own words, the key kept (checker, T-1010).
+            if (code == 401 || (code == 403 && (Problems(v).Length == 0 || Problems(v).IndexOf("key", StringComparison.OrdinalIgnoreCase) >= 0)))
+            { a.Kind = Outcome.KeyBad; a.Reason = KeyNotAccepted; return a; }
             if (code == 0 || (code >= 500 && v == null))
             {
                 a.Kind = Outcome.NoAnswer;

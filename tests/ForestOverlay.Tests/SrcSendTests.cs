@@ -128,6 +128,10 @@ namespace ForestOverlay.Tests
             Assert.True(longOne.Reason.Length <= SrcSend.MaxReason);
 
             Assert.Equal(SrcSend.Outcome.KeyBad, SrcSend.Read(403, "{}", null).Kind);
+            Assert.Equal(SrcSend.Outcome.KeyBad, SrcSend.Read(403, "{\"status\":403,\"message\":\"Invalid API key.\"}", null).Kind);
+            SrcSend.Answer banned = SrcSend.Read(403, "{\"status\":403,\"message\":\"You are banned from submitting runs to this game.\"}", null);
+            Assert.Equal(SrcSend.Outcome.Refused, banned.Kind);   // a good key refused for another reason: kept, the words shown
+            Assert.Equal("You are banned from submitting runs to this game", banned.Reason);
             Assert.Equal(SrcSend.KeyNotAccepted, SrcSend.Read(401, "", null).Reason);
             Assert.Equal(SrcSend.Outcome.NoAnswer, SrcSend.Read(0, null, "timeout").Kind);
             Assert.Equal(SrcSend.Outcome.NoAnswer, SrcSend.Read(502, "<html>", null).Kind);
