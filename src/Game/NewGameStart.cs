@@ -54,7 +54,11 @@ namespace ForestOverlay.Game
     //    from the plane's first frame (and over the hop to the title),
     //    FMOD's master channel group muted from the click to control;
     //    sounds started during the fast-forward go where a 1x run has them
-    //    at control (Game/CutsceneAudio).
+    //    at control (Game/CutsceneAudio). Mouse look is held at 0 while
+    //    the cover is up (a postfix on TheForest.Utils.Input.GetAxis, only
+    //    "Mouse X" / "Mouse Y", Data/CoverInput; T-0947): the camera's
+    //    source, so a mouse moved under the cover no longer turns the
+    //    view the runner gets at control.
     // 7. At control: timeScale 1, sound back, the cover off, the game's
     //    slot set to none (as a run preset's load does, TitleLoad.Clear: a
     //    New Game keeps the slot the menu last used, and a later save must
@@ -485,6 +489,7 @@ namespace ForestOverlay.Game
                 MethodInfo set = height != null ? height.GetMethod("setPlanePosition", Inst, null, Type.EmptyTypes, null) : null;
                 Type input = GameBridge.FindGameType("TheForest.Utils.Input");
                 MethodInfo down = input != null ? input.GetMethod("GetButtonDown", Stat, null, new[] { typeof(string) }, null) : null;
+                MethodInfo axis = input != null ? input.GetMethod("GetAxis", Stat, null, new[] { typeof(string) }, null) : null;
                 if (set == null || down == null || down.ReturnType != typeof(bool))
                     return "the game's plane pick or skip input was not found";
                 CutsceneAudio.Install(_log, _harmonyId);
@@ -492,8 +497,17 @@ namespace ForestOverlay.Game
                 h.Patch(set, prefix: new HarmonyMethod(typeof(NewGameStart).GetMethod("PickPrefix", Stat)),
                         postfix: new HarmonyMethod(typeof(NewGameStart).GetMethod("PickPostfix", Stat)));
                 h.Patch(down, postfix: new HarmonyMethod(typeof(NewGameStart).GetMethod("SkipPostfix", Stat)));
+                // Mouse look under the cover (T-0947): last, so it holds over any other postfix (the bridge's injection).
+                bool look = axis != null && axis.ReturnType == typeof(float);
+                if (look)
+                {
+                    HarmonyMethod post = new HarmonyMethod(typeof(NewGameStart).GetMethod("LookPostfix", Stat));
+                    post.priority = Priority.Last;
+                    h.Patch(axis, postfix: post);
+                }
                 _harmony = h;
-                _log.LogInfo("New game start: the plane pick and the skip input patched.");
+                _log.LogInfo("New game start: the plane pick and the skip input patched" +
+                             (look ? ", mouse look held under the cover." : "; mouse look under the cover NOT held (Input.GetAxis not found)."));
                 return null;
             }
             catch (Exception ex)
@@ -569,6 +583,13 @@ namespace ForestOverlay.Game
         {
             if (!_injectSkip || __result) return;
             if (string.Equals(button, "Skip", StringComparison.Ordinal)) __result = true;
+        }
+
+        private static void LookPostfix(string axis, ref float __result)
+        {
+            NewGameStart s = _armed;
+            if (s == null || !s._covering) return;
+            __result = CoverInput.Read(axis, __result, true);
         }
 
         // ------------------------------------------------------------------

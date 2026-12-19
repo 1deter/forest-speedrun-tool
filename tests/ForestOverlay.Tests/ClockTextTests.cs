@@ -48,6 +48,41 @@ namespace ForestOverlay.Tests
             }
         }
 
+        // T-0946: parallel test classes once shared one static buffer and
+        // read each other's digits (57 s off in a tag build). Each thread
+        // now writes its own; four threads at once must each read back
+        // exactly what one thread alone makes.
+        [Fact]
+        public void ParallelCallersNeverSeeEachOthersDigits()
+        {
+            const int threads = 4, calls = 20000;
+            string[] failure = new string[threads];
+            System.Threading.Thread[] workers = new System.Threading.Thread[threads];
+            using (System.Threading.Barrier start = new System.Threading.Barrier(threads))
+            {
+                for (int k = 0; k < threads; k++)
+                {
+                    int id = k;
+                    workers[k] = new System.Threading.Thread(() =>
+                    {
+                        float v = 100f * (id + 1) + 0.125f;   // a different clock per thread
+                        float d = -(id + 1) - 0.25f;
+                        string clock = Old(v), signed = ClockText.Signed(d);
+                        start.SignalAndWait();
+                        for (int i = 0; i < calls && failure[id] == null; i++)
+                        {
+                            string c = ClockText.Clock(v), s = ClockText.Signed(d);
+                            if (c != clock) failure[id] = c + " for " + clock;
+                            else if (s != signed) failure[id] = s + " for " + signed;
+                        }
+                    });
+                    workers[k].Start();
+                }
+                foreach (System.Threading.Thread w in workers) w.Join();
+            }
+            for (int k = 0; k < threads; k++) Assert.True(failure[k] == null, "thread " + k + ": " + failure[k]);
+        }
+
         [Fact]
         public void DeltaIsSignedWithTwoDecimals()
         {
