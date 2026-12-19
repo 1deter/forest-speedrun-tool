@@ -215,6 +215,7 @@ namespace ForestOverlay.Modules
                 "Results panel: opacity of its background, 0 (none) to 1 (solid). The text stays solid.");
             profiles.RegisterProfileEntry(_resOpacity, delegate (object v) { _resOpPending = false; _resOpNow = -1f; _resOpacity.Value = (float)v; });
             profiles.AddElement(this);
+            DeclareEditRows(Ctx.Settings);
         }
 
         public override void RegisterHotkeys(HotkeyMap map)
@@ -1047,17 +1048,11 @@ namespace ForestOverlay.Modules
         // --- Edit HUD's Finish screen page (T-0743) --------------------------------------
 
         private static readonly GUIContent ResultsPanelText = new GUIContent("Finish screen");
-        private static readonly GUIContent ResRowsText = new GUIContent("Rows before it scrolls");
         private readonly GUIContent _resRowsShown = new GUIContent("");
         private int _resRowsShownFor = -1;
-        private static readonly GUIContent ResDecimalsText = new GUIContent("Decimals");
         private static readonly GUIContent[] DecimalChoices = { new GUIContent("0"), new GUIContent("1"), new GUIContent("2"), new GUIContent("3") };
-        private static readonly GUIContent BackdropText = new GUIContent("Backdrop");
         private readonly GUIContent _resOpText = new GUIContent("");
         private int _resOpShown = -1;
-        private static readonly GUIContent ColumnsHead = new GUIContent("COLUMNS");
-        private static readonly GUIContent LinesHead = new GUIContent("LINES");
-        private static readonly GUIContent ResLoadText = new GUIContent("Load-removed time");
         private static readonly GUIContent ResLoadTip = new GUIContent(
             "After a run with no loads too: a run with loads always shows its time without them.");
         private const int MinResRows = 3, MaxResRows = 40;
@@ -1097,46 +1092,56 @@ namespace ForestOverlay.Modules
 
         public float DrawElementPage(float y, float w)
         {
+            return Ctx.Settings.DrawPageAt(SettingsPages.EditResults, 0f, y, w);
+        }
+
+        // The Finish screen page's rows, declared once (T-0957).
+        private GUIContent ResRowsShownNow()
+        {
             int rows = _resRowsCfg.Value;
             if (rows != _resRowsShownFor) { _resRowsShownFor = rows; _resRowsShown.text = rows.ToString(); }
-            int step = EditRows.Stepper(ref y, w, ResRowsText, _resRowsShown, rows > MinResRows, rows < MaxResRows);
-            if (step != 0)
-            {
-                _resRowsCfg.Value = Mathf.Clamp(rows + step, MinResRows, MaxResRows);
-                _resScroll = TimerLayout.ClampScroll(_resScroll, _resRows, _resRowsCfg.Value);
-                Ctx.Log.LogInfo("Results panel: " + _resRowsCfg.Value + " splits shown.");
-            }
-            int rd = EditRows.Choice(ref y, w, ResDecimalsText, DecimalChoices, Mathf.Clamp(_resDecimals.Value, 0, 3));
-            if (rd != _resDecimals.Value) _resDecimals.Value = rd;
+            return _resRowsShown;
+        }
+        private bool CanFewerResRows() { return _resRowsCfg.Value > MinResRows; }
+        private bool CanMoreResRows() { return _resRowsCfg.Value < MaxResRows; }
+        private void StepResRows(int step)
+        {
+            _resRowsCfg.Value = Mathf.Clamp(_resRowsCfg.Value + step, MinResRows, MaxResRows);
+            _resScroll = TimerLayout.ClampScroll(_resScroll, _resRows, _resRowsCfg.Value);
+            Ctx.Log.LogInfo("Results panel: " + _resRowsCfg.Value + " splits shown.");
+        }
+        private int ResDecimalsNow() { return Mathf.Clamp(_resDecimals.Value, 0, 3); }
+        private void SetResDecimals(int rd) { if (rd != _resDecimals.Value) _resDecimals.Value = rd; }
+        private float ResOpacityNow() { return ResOpacity; }
+        private GUIContent ResOpacityShown()
+        {
             int op = Mathf.RoundToInt(ResOpacity * 100f);
             if (op != _resOpShown) { _resOpShown = op; _resOpText.text = op + "%"; }   // the mock reads 62% (T-0895)
-            float v = EditRows.Slider(ref y, w, BackdropText, ResOpacity, _resOpText);
-            if (Mathf.Abs(v - ResOpacity) > 0.004f)
-            {
-                _resOpNow = Mathf.Round(v * 100f) / 100f;
-                _resOpPending = true;
-                _resOpWriteAt = Time.unscaledTime + 0.5f;
-            }
+            return _resOpText;
+        }
+        private void SetResOpacity(float v)
+        {
+            _resOpNow = Mathf.Round(v * 100f) / 100f;
+            _resOpPending = true;
+            _resOpWriteAt = Time.unscaledTime + 0.5f;
+        }
 
-            EditRows.Heading(ref y, w, ColumnsHead);
+        private void DeclareEditRows(SettingsRegistry s)
+        {
+            s.PageBands(SettingsPages.EditResults, EditRows.BandGap, EditRows.BandGap);
+            s.Stepper(this, SettingGroups.ResultsTop, 10, "edit.results.rows", "Rows before it scrolls", ResRowsShownNow, CanFewerResRows, CanMoreResRows, StepResRows).Rows(MenuRows.SideRow);
+            s.Choice(this, SettingGroups.ResultsTop, 20, "edit.results.decimals", "Decimals", DecimalChoices, ResDecimalsNow, SetResDecimals).Rows(MenuRows.SideRow).SetOnLit();
+            s.Fraction(this, SettingGroups.ResultsTop, 30, "edit.results.backdrop", "Backdrop", ResOpacityNow, ResOpacityShown, 0f, 100f, SetResOpacity).Rows(MenuRows.SideRow);
             for (int c = 0; c < ResCols; c++)
-            {
-                bool on = EditRows.Tick(ref y, w, _resColCfg[c].Value, _resColOptionText[c]);
-                if (on != _resColCfg[c].Value) _resColCfg[c].Value = on;
-            }
-            EditRows.Heading(ref y, w, LinesHead);
+                s.Tick(this, SettingGroups.ResultsColumns, 10 + c, "edit.results.col" + c, ResColNames[c], _resColCfg[c]).Rows(MenuRows.SideRow).Silent();
             for (int k = 0; k < ResLines; k++)
             {
                 int i = PageLineOrder[k];   // the mock's order: Best possible time, PB chance, Attempts, Total playtime
                 if (!TimerLayout.ResultLineOffered(i)) continue;   // Golds cut to the mock (T-0849)
-                bool on = EditRows.Tick(ref y, w, _resLineCfg[i].Value, _resLineOptionText[i]);
-                if (on != _resLineCfg[i].Value) _resLineCfg[i].Value = on;
+                s.Tick(this, SettingGroups.ResultsLines, 10 + k, "edit.results.line" + i, i == LinePbChance ? "PB chance" : ResLineNames[i], _resLineCfg[i]).Rows(MenuRows.SideRow).Silent();
             }
-            float ly = y;
-            bool always = EditRows.Tick(ref y, w, _resLoadAlways.Value, ResLoadText);
-            if (always != _resLoadAlways.Value) _resLoadAlways.Value = always;
-            UiKit.Hint(new Rect(0f, ly, w, EditRows.RowH - 4f), ResLoadTip);
-            return y;
+            s.Tick(this, SettingGroups.ResultsLines, 100, "edit.results.load", "Load-removed time", _resLoadAlways).Rows(MenuRows.SideRow).Silent()
+                .Tip(ResLoadTip).TipRect(0f, 4f);
         }
     }
 }

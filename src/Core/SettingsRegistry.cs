@@ -75,6 +75,7 @@ namespace ForestOverlay.Core
         internal GUIContent FixedTip;
         internal Func<GUIContent> TipNow;
         internal float TipInset = -1f, TipLess;   // the tip's rect: inset (-1: the row's Pad) and height cut
+        internal bool Quiet;                       // a config-entry tick the registry writes without its own log line
         internal bool ClickLit;                    // a click on a choice's lit word counts
         // a stepper (- n +) and a fraction slider typed in place (Edit HUD)
         internal Func<GUIContent> ValueNow;
@@ -130,6 +131,9 @@ namespace ForestOverlay.Core
         /// The tip's rect when it is not the row's inside: `inset` each side, `less` shorter
         /// (Edit HUD's rows hint over the whole width, 4 short).
         public Setting TipRect(float inset, float less) { TipInset = inset; TipLess = less; return this; }
+
+        /// A config-entry tick written with no "Settings:" line (the page's own line says it, or none did before).
+        public Setting Silent() { Quiet = true; return this; }
 
         /// A click on a choice's lit word calls the setter too (the saved value may be another).
         public Setting SetOnLit() { ClickLit = true; return this; }
@@ -676,7 +680,7 @@ namespace ForestOverlay.Core
             if (s.BoolEntry != null)
             {
                 s.BoolEntry.Value = on;
-                Logger.LogInfo("Settings: " + (s.Def.LogName ?? s.Def.Label) + (on ? " on." : " off."));
+                if (!s.Quiet) Logger.LogInfo("Settings: " + (s.Def.LogName ?? s.Def.Label) + (on ? " on." : " off."));
             }
             else s.SetBool(on);
             if (s.AskedEntry != null && !s.AskedEntry.Value) s.AskedEntry.Value = true;

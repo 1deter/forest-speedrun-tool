@@ -85,6 +85,13 @@ namespace ForestOverlay.Data
         public static readonly SettingGroup TimerHundred = new SettingGroup("edit.timer.hundred", SettingsPages.EditTimer, "100% LINES", 40);
         public static readonly SettingGroup TimerColours = new SettingGroup("edit.timer.colours", SettingsPages.EditTimer, "COLOURS", 50);
 
+        // Edit HUD > Finish screen and Inputs (T-0957); the first group of each has no band
+        public static readonly SettingGroup ResultsTop = new SettingGroup("edit.results.top", SettingsPages.EditResults, null, 10);
+        public static readonly SettingGroup ResultsColumns = new SettingGroup("edit.results.columns", SettingsPages.EditResults, "COLUMNS", 20);
+        public static readonly SettingGroup ResultsLines = new SettingGroup("edit.results.lines", SettingsPages.EditResults, "LINES", 30);
+        public static readonly SettingGroup InputsTop = new SettingGroup("edit.inputs.top", SettingsPages.EditInputs, null, 10);
+        public static readonly SettingGroup InputsKeys = new SettingGroup("edit.inputs.keys", SettingsPages.EditInputs, "KEYS", 20);
+
         // Settings > PAINT (mock T-0712-practice-settings.html; T-0470); its PREVIEW is the page's aside
         public static readonly SettingGroup PaintKeys = new SettingGroup("paint.keys", SettingsPages.Paint, "IN THE WORLD", 10);
         public static readonly SettingGroup Brush = new SettingGroup("paint.brush", SettingsPages.Paint, "BRUSH", 20);
