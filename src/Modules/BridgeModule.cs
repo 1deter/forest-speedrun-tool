@@ -771,7 +771,7 @@ namespace ForestOverlay.Modules
         }
 
         // The first value of each setting this session changed through `setting`, for restore.
-        private readonly Dictionary<string, string> _settingBefore = new Dictionary<string, string>(StringComparer.Ordinal);
+        private readonly Dictionary<string, float> _settingBefore = new Dictionary<string, float>(StringComparer.Ordinal);
         private readonly List<string> _settingOrder = new List<string>();
 
         private string SettingCommand(List<string> a, List<string> o)
@@ -809,17 +809,20 @@ namespace ForestOverlay.Modules
                     string why;
                     if (SetupRefused("the bridge's setting command", out why)) return why;
                     string before = reg.ValueText(s);
-                    string to = value;
+                    float raw = reg.HoldsValue(s) ? reg.RawValue(s) : 0f;   // the stored value, not the shown words
+                    string err;
                     if (what == SettingText.Restore)
                     {
-                        if (!_settingBefore.TryGetValue(id, out to)) return "nothing to restore for " + id + " (not changed through setting in this game session)";
+                        float first;
+                        if (!_settingBefore.TryGetValue(id, out first)) return "nothing to restore for " + id + " (not changed through setting in this game session)";
+                        err = reg.SetRaw(s, first);
                     }
-                    string err = reg.SetText(s, to);
-                    if (err != null) return id + ": " + err;
+                    else err = reg.SetText(s, value);
+                    if (err != null) return id + ": " + err;   // a failed restore keeps its first value for a retry
                     if (what == SettingText.Restore) { _settingBefore.Remove(id); _settingOrder.Remove(id); }
-                    else if (!_settingBefore.ContainsKey(id) && s.Def.Kind != SettingKind.Action && s.Def.Kind != SettingKind.Stepper)
+                    else if (!_settingBefore.ContainsKey(id) && reg.HoldsValue(s))
                     {
-                        _settingBefore[id] = before;
+                        _settingBefore[id] = raw;
                         _settingOrder.Add(id);
                     }
                     Mark("setting " + id);
@@ -837,12 +840,13 @@ namespace ForestOverlay.Modules
                         string sid = _settingOrder[i];
                         Setting s = reg.Find(sid);
                         string before = s != null ? reg.ValueText(s) : "?";
-                        string err = reg.IsLive(s) ? reg.SetText(s, _settingBefore[sid]) : "dropped";
-                        o.Add(sid + " " + (err == null ? before + " -> " + reg.ValueText(s) : "not restored: " + err));
-                        if (err == null) Ctx.Log.LogInfo("Bridge: setting " + sid + " " + before + " -> " + reg.ValueText(s) + " (restored).");
+                        string err = reg.IsLive(s) ? reg.SetRaw(s, _settingBefore[sid]) : "dropped";
+                        o.Add(sid + " " + (err == null ? before + " -> " + reg.ValueText(s) : "not restored (kept for a retry): " + err));
+                        if (err != null) continue;   // its first value stays: `setting restore` again once the row is free
+                        Ctx.Log.LogInfo("Bridge: setting " + sid + " " + before + " -> " + reg.ValueText(s) + " (restored).");
+                        _settingBefore.Remove(sid);
+                        _settingOrder.RemoveAt(i);
                     }
-                    _settingBefore.Clear();
-                    _settingOrder.Clear();
                     Mark("setting restore");
                     return null;
                 }

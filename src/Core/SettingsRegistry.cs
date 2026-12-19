@@ -183,6 +183,7 @@ namespace ForestOverlay.Core
 
         private readonly SettingCatalog _catalog = new SettingCatalog();
         private readonly List<Setting> _settings = new List<Setting>();
+        private readonly Dictionary<ConfigEntryBase, string> _claims = new Dictionary<ConfigEntryBase, string>();
         private readonly Dictionary<SettingGroup, GUIContent> _heads = new Dictionary<SettingGroup, GUIContent>();
         private readonly ModuleContext _ctx;
 
@@ -199,6 +200,7 @@ namespace ForestOverlay.Core
         {
             Setting s = Add(owner, group, order, id, SettingKind.Tick, label);
             s.BoolEntry = entry;
+            Claim(id, entry);
             return s;
         }
 
@@ -238,6 +240,7 @@ namespace ForestOverlay.Core
         {
             Setting s = Add(owner, group, order, id, SettingKind.Slider, label);
             s.FloatEntry = entry;
+            Claim(id, entry);
             s.Min = min; s.Reach = reach; s.Max = max; s.Step = step; s.Decimals = decimals; s.Unit = unit;
             return s;
         }
@@ -441,6 +444,22 @@ namespace ForestOverlay.Core
 
         /// The Settings page a row is on (SettingsPages), -1 for an id nobody declared.
         public int PageOf(string id) { return _catalog.PageOf(id); }
+
+        /// Says that the declared setting `id` is the row for config entry `e` (T-0958): the search
+        /// menu then lists the setting's row, not a second plain row for the entry. A config-entry
+        /// tick or slider claims its entry itself; a row on a getter and setter claims the entries
+        /// it reads, whenever they are bound.
+        public void Claim(string id, ConfigEntryBase e)
+        {
+            if (e != null && !string.IsNullOrEmpty(id)) _claims[e] = id;
+        }
+
+        /// The declared setting that claimed `e`, or null.
+        public Setting ClaimOf(ConfigEntryBase e)
+        {
+            string id;
+            return e != null && _claims.TryGetValue(e, out id) ? Find(id) : null;
+        }
 
         public Setting Find(string id)
         {
@@ -704,6 +723,66 @@ namespace ForestOverlay.Core
         public int SettingCount { get { return _settings.Count; } }
         public Setting SettingAt(int i) { return _settings[i]; }
         public bool IsLive(Setting s) { return s != null && !s.Dead; }
+
+        /// A live row that its page draws now: its feature on and its own Shown test true (the search
+        /// menu offers only a row it can light, T-0958).
+        public bool IsShown(Setting s) { return IsLive(s) && Shows(s); }
+
+        /// True for a kind that holds a value a restore can give back (tick, choice, slider, fraction).
+        public bool HoldsValue(Setting s)
+        {
+            SettingKind k = s.Def.Kind;
+            return k == SettingKind.Tick || k == SettingKind.Choice || k == SettingKind.Slider || k == SettingKind.Fraction;
+        }
+
+        /// The value as stored, not as shown (T-0958): a tick 1 or 0, a choice its index (-1 none),
+        /// a slider or a fraction its float. SetRaw gives it back exactly.
+        public float RawValue(Setting s)
+        {
+            switch (s.Def.Kind)
+            {
+                case SettingKind.Tick: return Value(s) ? 1f : 0f;
+                case SettingKind.Choice: return s.GetInt();
+                case SettingKind.Slider: return s.FloatEntry != null ? s.FloatEntry.Value : s.GetFloat();
+                case SettingKind.Fraction: return s.GetFloat();
+                default: return 0f;
+            }
+        }
+
+        /// Writes a value RawValue read, through the same paths as SetText but with no parse or
+        /// snap; null when done, else why not.
+        public string SetRaw(Setting s, float raw)
+        {
+            if (s == null || s.Dead) return "not declared or dropped";
+            if (!HoldsValue(s)) return "no value to restore";
+            if (s.Def.Kind != SettingKind.Fraction && s.OffIf != null && s.OffIf()) return "the row is held now (greyed)";
+            switch (s.Def.Kind)
+            {
+                case SettingKind.Tick:
+                {
+                    bool on = raw != 0f;
+                    if (Value(s) != on) Set(s, on);
+                    return null;
+                }
+                case SettingKind.Choice:
+                {
+                    int a = (int)raw;
+                    if (a != s.GetInt()) s.SetInt(a);
+                    return null;
+                }
+                case SettingKind.Slider:
+                    if (s.FloatEntry == null) s.SetFloat(raw);
+                    else
+                    {
+                        s.FloatEntry.Value = raw;
+                        Logger.LogInfo("Settings: " + (s.Def.LogName ?? s.Def.Label) + " set to " + SliderNumber.Format(raw, s.Decimals) + ".");
+                    }
+                    return null;
+                default:
+                    s.SetFloat(raw);
+                    return null;
+            }
+        }
 
         /// The setting's value in words: on / off, the picked word, the number, a stepper's or a
         /// fraction's shown words; "-" for an action or a part (no value of its own).

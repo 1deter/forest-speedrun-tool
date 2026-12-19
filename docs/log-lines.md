@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-296 prefixes from 1365 log calls.
+296 prefixes from 1366 log calls.
 
 ## `ActionRecorder`
 
@@ -2525,7 +2525,7 @@ Written by OverlayFeatures.cs, SettingsRegistry.cs, DeathModule.cs, InventoryToo
 
 - info `Settings: overlay feature <..> <..>.`
 - info `Settings: <..>`
-- info `Settings: <..> set to <..>.` (x2)
+- info `Settings: <..> set to <..>.` (x3)
 - warning `Settings: setting '<id>' not registered (<why>).`
 - warning `Settings: setting '<s.Def.Id>' not asked in a first-open box (<why>).`
 - error `Settings: the answer for '<s.Def.Id>' failed: <ex>`

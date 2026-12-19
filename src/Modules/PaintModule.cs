@@ -445,6 +445,7 @@ namespace ForestOverlay.Modules
         {
             settings.Part(this, SettingGroups.PaintKeys, 10, "paint.keys", DrawKeyRows).Shown(HasSettings);
             settings.Part(this, SettingGroups.Brush, 10, "paint.colour", DrawColourRow);
+            settings.Claim("paint.size", _sizeCfg);   // its search row (T-0958)
             settings.Slider(this, SettingGroups.Brush, 20, "paint.size", "Size, cm", SizeCm, SetSizeCm,
                             PaintSet.MinSize * 100f, 50f, PaintSet.MaxSize * 100f, 1f, 0, null)
                     .Rows(MenuRows.PageRow.WithSlider(MenuRows.SliderMockW));

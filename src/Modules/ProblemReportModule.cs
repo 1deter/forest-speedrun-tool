@@ -1059,6 +1059,7 @@ namespace ForestOverlay.Modules
         // first-start box's question (T-0954).
         private void DeclareSettings(SettingsRegistry settings)
         {
+            settings.Claim("site.problems", _send);   // its search row (T-0958)
             settings.Tick(this, SettingGroups.Sends, 30, "site.problems", "Problem reports", SendNow, SetSend)
                     .NoteWhen(SendNote)   // off: the mock's bare tick (the held-reports line: T-0871, after 1.0)
                     .Ask(AskBoxes.FirstStart, 20, "Problem reports", "LOGS, SETTINGS, NAME. NO SAVE FILES", "problem reports", StillAsks, Answer);

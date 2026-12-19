@@ -120,6 +120,11 @@ namespace ForestOverlay.Modules
             DropOldDeleteQueue(root);
             _nextTry = Time.unscaledTime + 8f;   // not in the startup rush
             InitAttempts(ctx.Config, root);
+            // the declared rows are these entries' search rows (T-0958)
+            ctx.Settings.Claim(SettingRows.Runs, _enabled);
+            ctx.Settings.Claim(SettingRows.Runs, _attemptsOn);
+            ctx.Settings.Claim("site.holdBack", _hold);
+            ctx.Settings.Claim("site.postPbs", _postPbs);
             // One switch for runs and attempts (T-0748, Settings > General): two that disagree
             // (the practice file's old Upload fold set runs alone) become one, off unless both were on.
             if (SendSwitch.NeedsMerge(_enabled.Value, _attemptsOn.Value))

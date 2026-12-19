@@ -483,6 +483,7 @@ namespace ForestOverlay.Modules
                 string label = SearchLabels.KeyRow(keys[i].Description, keyName);
                 AddItem(label, label, SearchLabels.KindKey, keys[i], SearchLabels.KeyLine(keyName));
             }
+            SettingsModule settingsTab = Host.Find<SettingsModule>();
             if (Ctx.Config != null)
             {
                 List<ConfigEntryBase> entries = new List<ConfigEntryBase>();
@@ -493,6 +494,9 @@ namespace ForestOverlay.Modules
                     ConfigEntryBase e = Ctx.Config[d];
                     string name = null;
                     if (SearchLabels.IsHidden(d.Section, d.Key, e.Description == null ? null : e.Description.Description)) continue;
+                    // a declared setting lists its own row (SettingsModule.AddSearchEntries, T-0958)
+                    Setting claimed = Ctx.Settings != null ? Ctx.Settings.ClaimOf(e) : null;
+                    if (claimed != null && settingsTab != null && settingsTab.OffersSearchRow(claimed)) continue;
                     if (d.Section == "HUD" && ItemValues.IsSlotKey(d.Key)) continue;   // a tracked item's slot: Edit HUD's rows (T-0752)
                     if (d.Section == "HUD")
                     {

@@ -87,6 +87,11 @@ namespace ForestOverlay.Modules
             settings.Tick(this, SettingGroups.Player, 10, "game.godmode", "God mode", GodModeNow, SetGodMode).Off(RunHolds);
             settings.Tick(this, SettingGroups.Player, 20, "game.noblood", "No blood on the screen", NoBloodNow, SetNoBlood).Off(RunHolds);
             settings.Tick(this, SettingGroups.Player, 30, "game.nostagger", "No stagger after a hard landing", NoStaggerNow, SetNoStagger).Off(RunHolds);
+            // the declared rows are these entries' search rows (T-0958); DEATHS' Reload row is DeathReloadModule's
+            settings.Claim("game.godmode", _godModeCfg);
+            settings.Claim("game.noblood", _noBloodCfg);
+            settings.Claim("game.nostagger", _noStaggerCfg);
+            settings.Claim("deaths.reload", _inPlaceCfg);
         }
 
         private bool RunHolds() { return Ctx.Run.Active; }

@@ -189,12 +189,7 @@ namespace ForestOverlay.Modules
             Event ev = Event.current;
             if (ev != null && ev.type == EventType.MouseDown && _edit != EditNone && _edit != EditPhrase) CommitEdit();
 
-            _pageOn[SettingsPages.Keys] = true;
-            _pageOn[SettingsPages.Controls] = _controls != null;
-            _pageOn[SettingsPages.General] = true;
-            _pageOn[SettingsPages.Paint] = Ctx.Settings.HasRows(SettingsPages.Paint) && Host.FeatureShown(Data.Feature.Paint);
-            _pageOn[SettingsPages.Deaths] = Ctx.Settings.HasRows(SettingsPages.Deaths);
-            _pageOn[SettingsPages.Game] = Ctx.Settings.HasRows(SettingsPages.Game) && Host.FeatureShown(Data.Feature.Game);
+            PagesOn();
             if (!_pageOn[_page]) _page = SettingsPages.Keys;
             // a notice's key lands on its setting's page (ShowTarget, T-0784; the held problem
             // reports' notice on GENERAL's SEND / DELETE row, T-0782); opened any other way, or
@@ -553,6 +548,30 @@ namespace ForestOverlay.Modules
             }
         }
 
+        /// Which page names show now (a page with no rows, or its feature off, has none).
+        private void PagesOn()
+        {
+            _pageOn[SettingsPages.Keys] = true;
+            _pageOn[SettingsPages.Controls] = _controls != null;
+            _pageOn[SettingsPages.General] = true;
+            _pageOn[SettingsPages.Paint] = Ctx.Settings.HasRows(SettingsPages.Paint) && Host.FeatureShown(Data.Feature.Paint);
+            _pageOn[SettingsPages.Deaths] = Ctx.Settings.HasRows(SettingsPages.Deaths);
+            _pageOn[SettingsPages.Game] = Ctx.Settings.HasRows(SettingsPages.Game) && Host.FeatureShown(Data.Feature.Game);
+        }
+
+        /// True when the search menu lists `st` as its own row: a labelled row its Settings page
+        /// draws now (feature, Shown test and page all on), so Enter can light it. Views, Edit HUD
+        /// and Practice EDIT rows are not Settings pages: their config entries keep the plain rows.
+        public bool OffersSearchRow(Setting st)
+        {
+            SettingsRegistry reg = Ctx.Settings;
+            if (!reg.IsShown(st) || string.IsNullOrEmpty(st.Def.Label)) return false;
+            int page = st.Def.Group.Page;
+            if (page < 0 || page >= SettingsPages.Titles.Length || page >= _pageOn.Length) return false;
+            PagesOn();   // the menu is built while Settings may be closed
+            return _pageOn[page];
+        }
+
         /// Enter on a setting's row opens its Settings page with the row lit, as a notice's key
         /// does (ShowTarget); its words are the label, the page and the group.
         public override void AddSearchEntries(SearchIndex index)
@@ -562,9 +581,8 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < reg.SettingCount; i++)
             {
                 Setting st = reg.SettingAt(i);
-                if (!reg.IsLive(st) || string.IsNullOrEmpty(st.Def.Label)) continue;
+                if (!OffersSearchRow(st)) continue;
                 int page = st.Def.Group.Page;
-                if (page < 0 || page >= SettingsPages.Titles.Length || !reg.HasRows(page)) continue;
                 string title = SettingsPages.Titles[page];
                 string label = st.Def.Kind == SettingKind.Tick ? st.Def.Label + ": " + reg.ValueText(st) : st.Def.Label;
                 SearchGo go = new SearchGo { M = this, W = win, Page = page, Row = st.Def.Id };
