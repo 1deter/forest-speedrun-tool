@@ -556,7 +556,7 @@ closing; the code box, `[RunMode] CodeX / CodeY / CodeSize`, drawn by
 `DrawScreenAlways` - shown with F5's overlay hidden too, and over a
 loading screen and the title screen while an attempt is open (between
 attempts and after a finish nothing shows there), never under
-the new-game start's black cover: `ModuleHost.Shows(HudPiece.RunCode)`,
+the new-game start's cover: `ModuleHost.Shows(HudPiece.RunCode)`,
 T-0604, T-0779; a valid run shows the code alone, no run number - a
 flagged one NOT VALID and its reason under it),
 `Modules/RunUploadModule.Attempts` (the nonce request, tried ~25 s; the
