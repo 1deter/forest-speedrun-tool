@@ -604,6 +604,16 @@ namespace ForestOverlay.Tests
             Assert.Contains("Url = https://x", r);
         }
 
+        [Fact]
+        public void TheSpeedrunComKeyIsNeverInTheReportConfig()   // T-1010
+        {
+            string cfg = "[Site]\r\nSpeedrunKey = abcdEFGH1234secret\r\nSpeedrunSend = true\r\n";
+            string r = ProblemRules.RedactConfig(cfg);
+            Assert.DoesNotContain("abcdEFGH1234secret", r);
+            Assert.Contains("SpeedrunKey = <removed>", r);
+            Assert.Contains("SpeedrunSend = true", r);
+        }
+
         private static ZipItem Log(string name, int bytes)
         {
             byte[] data = new byte[bytes];

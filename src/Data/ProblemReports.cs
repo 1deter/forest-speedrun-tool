@@ -361,7 +361,10 @@ namespace ForestOverlay.Data
             return groups;
         }
 
-        /// The config text with the site token's value taken out.
+        /// The config's secrets: the site token and the runner's speedrun.com key (T-1010).
+        public static readonly string[] SecretKeys = { "Token", "SpeedrunKey" };
+
+        /// The config text with the secrets' values taken out.
         public static string RedactConfig(string cfg)
         {
             if (string.IsNullOrEmpty(cfg)) return cfg ?? "";
@@ -369,8 +372,10 @@ namespace ForestOverlay.Data
             for (int i = 0; i < lines.Length; i++)
             {
                 string t = lines[i].TrimStart();
-                if (t.StartsWith("Token", StringComparison.Ordinal) && t.IndexOf('=') > 0 && t.Substring(0, t.IndexOf('=')).Trim() == "Token")
-                    lines[i] = "Token = <removed>";
+                int eq = t.IndexOf('=');
+                if (eq <= 0) continue;
+                string name = t.Substring(0, eq).Trim();
+                if (Array.IndexOf(SecretKeys, name) >= 0) lines[i] = name + " = <removed>";
             }
             return string.Join("\n", lines);
         }
