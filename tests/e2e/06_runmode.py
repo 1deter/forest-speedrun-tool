@@ -9,7 +9,7 @@ import e2e
 
 NAME = "run mode integrity: an official new-game run, the run file alone"
 SMOKE = False
-TASKS = ["T-0139", "T-0469"]
+TASKS = []  # the Creative (T-0139) and run-spot (T-0469) checks left with the spot path; none is proved here
 
 LISTS = ["OtherPlugins", "OtherPatchers", "OtherCode", "ForeignPatches", "Cheats", "Flags"]
 
@@ -36,7 +36,6 @@ def attempt_run_file(t, cat):
     rm = g.mod("runmode")
     # a finished or aborted run has ended its attempt (T-0694), so newrun needs no clean-up first
     mark = t.log.mark()
-    cat = newgame_category()
     t.note("category %s" % cat)
     g.run("newrun " + cat, timeout=240)
     started_line = t.log.wait(r"Run mode: attempt \d+ started.*", mark, 240, "the run file's new-game start").group(0)
@@ -62,9 +61,13 @@ def run(t):
     # Official runs are refused with the practice file loaded: the journey arranges the run file alone
     # itself (the game relaunched without it, then back), so the suite runs from one Dev deploy.
     cat = newgame_category()  # the precondition first: before any relaunch
+    # `newrun <category>` picks it, which writes the runner's [RunMode] Category: put the pick back.
+    rm = t.game.mod("runmode")
+    picked = t.game.get(e2e.PLUGIN, rm + "._pickedCfg.Value")
     with e2e.run_file_alone(t):
         try:
             attempt_run_file(t, cat)
         finally:
+            t.game.run('set %s %s._pickedCfg.Value "%s"' % (e2e.PLUGIN, rm, picked), errors_ok=True)
             e2e.to_title(t)
             e2e.load_slot(t)

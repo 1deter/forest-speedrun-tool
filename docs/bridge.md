@@ -367,7 +367,14 @@ The golden journeys as code (docs/harness.md 8a): launch + Slot 1 +
 version + no exception line, F7 with a start state, a timed segment with
 uploads off, the Quick / Full load chain (landing position, a cut bush
 kept), a tab sweep with a long message (shots for eyes), run mode's
-integrity check from a Normal and a Creative start state. One journey per
+integrity check on an official new-game run (the first published
+`start = newgame` category in `categories.txt`, never the runner's pick,
+which is put back; none listed = a PRECONDITION failure before any
+relaunch). Official runs are refused with the practice file loaded, so
+that journey closes the game, moves `ForestOverlay.Practice.dll` aside
+(`.e2e-off`), relaunches, and puts it back and relaunches after: the
+whole suite runs from one Dev deploy (T-0721). Launch checks "savestates
+idle" only with the practice file loaded. One journey per
 file in `tests/e2e/` (`NAME`, `SMOKE`, `TASKS`, `run(t)`; helpers in
 `e2e.py`), driven through the MCP server's own code (`forest-bridge-mcp
 --call <tool> <json>`, built into `tools/BridgeMcp/bin/cli` - a copy no
@@ -386,9 +393,9 @@ from the site (`FOREST_SITE_ADMIN_TOKEN`) and from the Runs tab's
 `uploads/attempts/sent.txt`. A new crash folder beside `TheForest.exe`
 aborts the run, closes the game and names the dump; with the game closed
 the config file is written back as found. The report:
-`tests/e2e/reports/<time>.md` (git-ignored). The run spots' start
-states are `tests/e2e/states/` (Normal: cm-normal-2; Creative: Cave 5's
-start). A new journey: copy one, keep every wait bounded, run it alone
+`tests/e2e/reports/<time>.md` (git-ignored). The
+states in `tests/e2e/states/` (Normal: cm-normal-2; Creative: Cave 5's
+start) are no longer used by a journey; `scripts/parity-drive.py` uses them. A new journey: copy one, keep every wait bounded, run it alone
 first (`python scripts/e2e.py <name>`).
 
 ## Working with the game (bridge recipes)
