@@ -43,7 +43,7 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void KeepsTheLastFinishedFramesSplit()
+        public void KeepsTheLastFinishedFramesWorkAndTheWaitAfterIt()
         {
             FrameTimeline t = new FrameTimeline();
             int main = t.AddCamera(10, "Main");
@@ -52,20 +52,22 @@ namespace ForestOverlay.Tests
             Assert.False(t.LastPhases(Freq, out w, out p, out s, out r, out step));
             t.EndOfFrame(0);
             Assert.False(t.HasLastFrame);   // an end of frame alone finished no frame
-            Frame(t, 0, main, hud, false);
+            Frame(t, 0, main, hud, false);   // frame 0: start 2, end 20
+            Assert.True(t.HasLastFrame);
+            // before the next frame's start is seen there is no wait to pair with it
+            Assert.False(t.LastPhases(Freq, out w, out p, out s, out r, out step));
+            t.FrameStart(25, 26);            // the next frame starts 5 after the end: the wait after frame 0
             Assert.True(t.LastPhases(Freq, out w, out p, out s, out r, out step));
-            Assert.Equal(2f, w); Assert.Equal(0f, p); Assert.Equal(6f, s); Assert.Equal(12f, r); Assert.False(step);
-            Assert.Equal(20f, w + p + s + r);
-            Frame(t, 20, main, hud, true);
+            Assert.Equal(5f, w); Assert.Equal(0f, p); Assert.Equal(6f, s); Assert.Equal(12f, r); Assert.False(step);
+            Assert.Equal(23f, w + p + s + r);   // start 2 to start 25 = the engine's delta for frame 0
+            // the next frame, then the wait after it
+            t.Update(26); t.LateUpdate(31); t.PreCull(main, 32); t.PostRender(main, 38); t.EndOfFrame(40);
+            t.FrameStart(43, 44);
             Assert.True(t.LastPhases(Freq, out w, out p, out s, out r, out step));
-            Assert.Equal(2f, w); Assert.Equal(1f, p); Assert.Equal(5f, s); Assert.Equal(12f, r); Assert.True(step);
-            Assert.Equal(20f, w + p + s + r);
-            // a window reset keeps the last frame; the next one replaces it with only its own time
+            Assert.Equal(3f, w); Assert.False(step);
+            // a window reset keeps the last frame
             t.Reset();
             Assert.True(t.HasLastFrame);
-            Frame(t, 40, main, hud, false);
-            Assert.Equal(2, t.LastWaitTicks); Assert.Equal(1, t.LastToUpdateTicks);
-            Assert.Equal(5, t.LastUpdateTicks); Assert.Equal(12, t.LastRenderTicks);
         }
 
         [Fact]

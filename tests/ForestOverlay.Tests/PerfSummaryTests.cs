@@ -486,6 +486,46 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AFrameSplitPairsWithItsOwnLengthAndALongPresentWaitIsTheHitchsWait()
+        {
+            // The path PerfFeed takes: in a frame's update the engine's delta is start(N-1) -> start(N)
+            // and the split is frame N-1's work plus the wait after it (FrameTimeline.LastPhases).
+            const long Freq = 1000;   // one tick = 1 ms
+            FrameTimeline t = new FrameTimeline();
+            int cam = t.AddCamera(1, "Main");
+            PerfSampler s = new PerfSampler();
+            s.Begin(2, 2.5f, 4f, 0, 0);
+            t.EndOfFrame(0);
+            long start = 2, prevStart = 0;
+            for (int k = 0; k < 80; k++)
+            {
+                t.FrameStart(start, start + 1);   // frame k's first callback
+                if (k > 0)
+                {
+                    float w, p, sc, r; bool step;
+                    Assert.True(t.LastPhases(Freq, out w, out p, out sc, out r, out step));
+                    float dt = start - prevStart;
+                    Assert.Equal(dt, w + p + sc + r, 3);   // the split adds up to the engine's delta
+                    Assert.Equal(5f, sc); Assert.Equal(5f, r);
+                    Assert.Equal(k == 71 ? 60f : 2f, w);   // the wait after frame 70 is the long one
+                    PerfFrame f = Fr(dt);
+                    f.HasPhases = true; f.WaitMs = w; f.PhysicsMs = p; f.ScriptsMs = sc; f.RenderMs = r;
+                    s.Frame(ref f);
+                }
+                t.Update(start + 1);
+                t.LateUpdate(start + 5);
+                t.PreCull(cam, start + 6);
+                t.PostRender(cam, start + 9);
+                t.EndOfFrame(start + 10);
+                prevStart = start;
+                start += 10 + (k == 70 ? 60 : 2);
+            }
+            PerfSummary r2 = s.Snapshot(0, 0);
+            Assert.Single(r2.Hitches);
+            Assert.Equal("wait", r2.Hitches[0].Phase);
+        }
+
+        [Fact]
         public void SamplerSumsPhasesPerAreaAndSplitAndNamesEachHitchsBiggestPhase()
         {
             PerfSampler s = new PerfSampler();

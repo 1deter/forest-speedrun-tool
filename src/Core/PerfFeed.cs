@@ -126,8 +126,9 @@ namespace ForestOverlay.Core
             f.LoadHint = load ? _loadHint : PerfSampler.LoadPlain;
             int cave = ctx.WorldEvents != null ? ctx.WorldEvents.CurrentCaveIndex : -1;
             f.Area = PerfReads.InEndgame() ? PerfSampler.AreaEndgame : cave >= 0 ? PerfSampler.AreaCave + cave : PerfSampler.AreaSurface;
-            // The last finished frame's split (set at its end-of-frame mark, before this update):
-            // the frame DtMs is the length of. Not valid before the first frame finished.
+            // The frame DtMs is the length of: the last finished frame's work plus the present
+            // wait after it (this frame's, so its start is marked first: FrameTimer.MarkFrameStart).
+            FrameTimer.MarkFrameStart();
             float pw, pp, ps, pr; bool pstep;
             if (FrameTimer.Timeline.LastPhases(System.Diagnostics.Stopwatch.Frequency, out pw, out pp, out ps, out pr, out pstep))
             {

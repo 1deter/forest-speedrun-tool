@@ -106,7 +106,7 @@ go to decisions.md; feature detail goes here.
   `HasColumn` migration). **Where the frame time goes** (top of the Performance tab; JSON `phases`:
   `all`, `byArea`, `byCpu`, `byGpu`): the share of the main thread's frame time by phase and a plain
   label of the biggest (`Perf.Label`: CPU: scripts, CPU: physics, Graphics: rendering, Graphics: GPU
-  wait; physics + scripts are the CPU side, render + wait the graphics side). Unity 5.6 cannot time
+  wait; physics (physics + early scripts of a step frame) + scripts are the CPU side, render + wait the graphics side). Unity 5.6 cannot time
   the GPU, so the page says GPU time is inferred from the main thread's wait at present. Burst
   tables get a "Mostly" column (the phase most of the hitch time fell on; JSON `mostly` on the
   hitch tables too). A summary from before has no phase rows and adds nothing there. No section =

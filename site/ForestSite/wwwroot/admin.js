@@ -1043,7 +1043,7 @@ function perfView(d) {
   pick.addEventListener("change", () => { history.pushState(null, "", "/admin/perf" + (pick.value ? "?plugin=" + encodeURIComponent(pick.value) : "")); adminPage("perf"); });
   const hitchHead = [["Count", 1], ["Runners", 1], ["Median", 1], ["Worst", 1]];
   const burstHead = [["Bursts", 1], ["Runners", 1], ["Hitches each", 1], ["Median span", 1], ["Worst span", 1], ["Hitch time", 1], ["Worst frame", 1], ["Mostly"]];
-  const mostly = p => ({ wait: "GPU wait", physics: "physics", scripts: "scripts", render: "rendering" })[p] || "-";
+  const mostly = p => ({ wait: "GPU wait", physics: "physics (and early scripts)", scripts: "scripts", render: "rendering" })[p] || "-";
   const burstRow = c => [c.bursts, c.runners, c.medianCount, ms(c.medianSpanMs), ms(c.worstSpanMs), ms(c.totalMs), ms(c.worstMs), mostly(c.mostly)];
   const pct = v => (Math.round(v * 10) / 10) + "%";
   const phaseHead = what => [[what], ["Runners", 1], ["Frames", 1], ["Scripts", 1], ["Physics", 1], ["Rendering", 1], ["GPU wait", 1], ["Physics-step frames", 1], ["Biggest share"]];
@@ -1056,7 +1056,7 @@ function perfView(d) {
     el("div", { class: "btnrow" }, pick),
     d.overflow && d.overflow.hitches > 0 ? el("p", { class: "note" }, d.overflow.hitches + " hitches past the cap, not placed (" + d.overflow.summaries + " summaries, " + ms(d.overflow.totalMs) + " in all, worst " + ms(d.overflow.worstMs) + "). Not in the tables below.") : null,
     el("h2", null, "Where the frame time goes"),
-    el("p", { class: "note" }, "Share of the main thread's frame time, from " + phases.summaries + " summaries that carry it (older plugins send none). CPU side: scripts, physics. Graphics side: rendering (culling and draw calls) and GPU wait. Unity 5.6 cannot time the GPU directly, so GPU time is inferred from how long the main thread waits at present for the GPU or the render thread."),
+    el("p", { class: "note" }, "Share of the main thread's frame time, from " + phases.summaries + " summaries that carry it (older plugins send none). CPU side: scripts, physics (on a frame with a physics step: physics, FixedUpdates and the game scripts that run before ours). Graphics side: rendering (culling and draw calls) and GPU wait. Unity 5.6 cannot time the GPU directly, so GPU time is inferred from how long the main thread waits at present for the GPU or the render thread."),
     phases.all ? el("p", { class: "note" }, "All together: " + phases.all.label + " (scripts " + pct(phases.all.scriptsPct) + ", physics " + pct(phases.all.physicsPct) + ", rendering " + pct(phases.all.renderPct) + ", GPU wait " + pct(phases.all.waitPct) + "; " + phases.all.msPerFrame + " ms a frame).") : null,
     el("h3", null, "By area"),
     perfTable(phaseHead("Area"), phases.byArea.map(phaseRow), "No phase data yet."),

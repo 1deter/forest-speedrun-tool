@@ -168,6 +168,10 @@ namespace ForestOverlay
                 ctx.PluginPath = System.Reflection.Assembly.GetExecutingAssembly().Location;
 
                 _host = new ModuleHost(ctx);
+                // Where the frame's time goes (the Perf line's Frame lines, the summaries' phases):
+                // read-only, in the run file too (decisions.md, FrameTimer ships).
+                ForestOverlay.Game.FrameTimer.Install(gameObject);
+                ForestOverlay.Game.FrameTimer.Log = Logger;
                 // A notice's key cap is the window key as bound (T-0761).
                 _notice.WindowKey = WindowKey;
                 // The practice file beside this one, if its version is ours (T-0474).

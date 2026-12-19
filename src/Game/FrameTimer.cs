@@ -138,6 +138,15 @@ namespace ForestOverlay.Game
             catch (Exception ex) { Lifecycle.Fail("FrameTimer.LateUpdate", ex); }
         }
 
+        /// The frame's start, if our first callback of it has not marked it yet (the plugin's
+        /// Update may run before FrameTimer's); a second call in a frame does nothing.
+        public static void MarkFrameStart()
+        {
+            if (_instance == null) return;
+            try { MarkStart(Stopwatch.GetTimestamp()); }
+            catch (Exception) { }
+        }
+
         // The frame's start, before our first callback of the frame.
         private static void MarkStart(long now)
         {

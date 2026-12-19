@@ -18,9 +18,8 @@ namespace ForestOverlay.Data
         public int LoadHint;
         public int GcCount;
         /// The frame's split (Data/FrameTimeline.LastPhases, T-0967), ms; HasPhases false = none.
-        /// It is the last FINISHED frame at the time PerfFeed runs (an update of the next frame),
-        /// the frame the engine's delta time DtMs describes (to within the wait at present,
-        /// which the split counts at the head of the frame and the delta at its tail).
+        /// It is the frame DtMs is the length of, read in the next frame's update: that frame's
+        /// work plus the present wait after it, so wait + physics + scripts + render = DtMs.
         public bool HasPhases, PhysicsStep;
         public float WaitMs, PhysicsMs, ScriptsMs, RenderMs;
     }
