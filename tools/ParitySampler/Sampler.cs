@@ -219,10 +219,13 @@ namespace ParitySampler
         // the sample's second 0 is. Fields of mutantController only.
         private void WatchSpawns(float now)
         {
-            if (Clock(now) - _loadAt > SpawnTraceSeconds) return;
+            float since = Clock(now) - _loadAt;
+            if (since > SpawnTraceSeconds || since < -1f) return;   // < -1: the level's clock began again (the next scene)
             object mc = GameRefs.Get(GameRefs.MutantControler);
             if (Snapshots.IsDestroyed(mc)) return;
-            string s = "cannibals=" + Allowed.BclCount(Values.Field(mc, "activeCannibals")) +
+            int cannibals = Allowed.BclCount(Values.Field(mc, "activeCannibals"));
+            if (cannibals < 0) return;   // no controller to read (the scene is going)
+            string s = "cannibals=" + cannibals +
                        " skinny_spawns=" + Allowed.BclCount(Values.Field(mc, "allSkinnySpawns")) +
                        " world_spawns=" + Allowed.BclCount(Values.Field(mc, "allWorldSpawns")) +
                        " sleeping_spawns=" + Allowed.BclCount(Values.Field(mc, "allSleepingSpawns"));

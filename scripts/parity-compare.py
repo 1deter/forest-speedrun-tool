@@ -196,7 +196,7 @@ def spawn_fields(spawns, fields):
     steps = []   # (tsl, since_load, cannibals), in order
     for r in spawns:
         v = event_values(r.get("detail"))
-        if isinstance(v.get("cannibals"), int) and is_num(r.get("tsl")):
+        if isinstance(v.get("cannibals"), int) and v["cannibals"] >= 0 and is_num(r.get("tsl")):
             steps.append((r["tsl"], r.get("since_load"), v["cannibals"]))
     if not steps:
         return
