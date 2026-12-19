@@ -36,9 +36,21 @@ namespace ForestOverlay.Data
     // operations a frame. Every frame enters the window, hitches too, but is
     // judged against the frames before it. No hitch is called until the window
     // holds WarmMs of frames and WarmFrames of them (a load's first seconds
-    // are not judged against nothing). Hitch rows: until the cap, then the
-    // longest are kept (the shortest kept is replaced), the rest counted;
-    // written in run-time order.
+    // are not judged against nothing). Hitch rows: the first HitchCap hitches
+    // get a row each (run order). Past that NOTHING is evicted and nothing is
+    // only counted: every later hitch is folded into a burst aggregate
+    // (`perf.burst`), because the small hitches are exactly what a stream is
+    // made of (author 2026-12-19: one big hitch beats a stream of small ones,
+    // so a stream must stay visible). An aggregate is a run of hitches each
+    // starting under BurstGapMs after the end (run ms + length) of the last:
+    // start, span, count, total, worst, and the first hitch's place and area;
+    // causes are OR-ed. Same rule as the site's, so row bursts and aggregates
+    // read alike. Evicting rows was dropped (a row evicted would be out of run
+    // order and could not join the right aggregate); each aggregate keeps its
+    // worst frame instead. MaxBursts aggregates at most (fixed arrays); past
+    // that, a hitch is merged into the last one whatever the gap, so none is
+    // lost and `perf.lost` stays 0 from here. The first aggregate may follow
+    // straight on from the last row's burst; the site counts it as its own.
     //
     // Loads (`perf.load` rows), by kind and how each is measured:
     //   newgame, restart, saveload: the stretch the game's load flag
@@ -67,7 +79,7 @@ namespace ForestOverlay.Data
     {
         public const int AreaSurface = 0, AreaEndgame = 1, AreaCave = 2;
         public static readonly int AreaCount = AreaCave + EventNames.Caves.Length;
-        public const int MaxSplitRows = 64, MaxLoads = 64;
+        public const int MaxSplitRows = 64, MaxLoads = 64, MaxBursts = 256;
         /// The median's window: by time, bounded in frames; no hitch before WarmMs and WarmFrames.
         public const double WindowMs = 2000.0, WarmMs = 500.0;
         public const int WindowFrames = 2048, WarmFrames = 30;
@@ -146,7 +158,21 @@ namespace ForestOverlay.Data
         private readonly float[] _hitchZ = new float[PerfSummary.HitchCap];
         private readonly short[] _hitchArea = new short[PerfSummary.HitchCap];
         private readonly byte[] _hitchCause = new byte[PerfSummary.HitchCap];
-        private int _hitches, _lost;
+        private int _hitches;
+
+        // burst aggregates of the hitches past the row cap (see the header)
+        private readonly long[] _bStart = new long[MaxBursts];
+        private readonly double[] _bSpan = new double[MaxBursts];
+        private readonly int[] _bCount = new int[MaxBursts];
+        private readonly double[] _bTotal = new double[MaxBursts];
+        private readonly float[] _bWorst = new float[MaxBursts];
+        private readonly float[] _bX = new float[MaxBursts];
+        private readonly float[] _bY = new float[MaxBursts];
+        private readonly float[] _bZ = new float[MaxBursts];
+        private readonly short[] _bArea = new short[MaxBursts];
+        private readonly byte[] _bCause = new byte[MaxBursts];
+        private int _bursts;
+        private double _bEnd;   // run ms + length of the last hitch folded
 
         private readonly long[] _loadMs = new long[MaxLoads];
         private readonly float[] _loadLen = new float[MaxLoads];
@@ -201,7 +227,7 @@ namespace ForestOverlay.Data
             }
             else for (int i = 0; i < _splits.Length; i++) _splits[i].Clear();
             _split = 0;
-            _hitches = 0; _lost = 0; _loads = 0; _inLoad = false;
+            _hitches = 0; _bursts = 0; _bEnd = 0.0; _loads = 0; _inLoad = false;
             _lastArea = -1; _inSwap = false; _gcPending = false;
             _clockMs = 0.0;
             _ratio = ratio > 1f ? ratio : PerfSummary.DefaultHitchRatio;
@@ -259,22 +285,14 @@ namespace ForestOverlay.Data
 
             if (hitch)
             {
-                int i = -1;
-                if (_hitches < PerfSummary.HitchCap) i = _hitches++;
-                else
+                if (_hitches < PerfSummary.HitchCap)
                 {
-                    // full: the shortest kept row goes if this one is longer
-                    int min = 0;
-                    for (int k = 1; k < _hitches; k++) if (_hitchLen[k] < _hitchLen[min]) min = k;
-                    if (dt > _hitchLen[min]) i = min;
-                    _lost++;
-                }
-                if (i >= 0)
-                {
+                    int i = _hitches++;
                     _hitchMs[i] = runMs; _hitchLen[i] = dt; _hitchMed[i] = median; _hitchArea[i] = (short)area;
                     _hitchX[i] = f.X; _hitchY[i] = f.Y; _hitchZ[i] = f.Z;
                     _hitchCause[i] = (byte)(f.Causes & 63);
                 }
+                else Fold(runMs, dt, area, ref f);
             }
 
             // A load is the frames the game's flag was down: its length is their time.
@@ -295,6 +313,28 @@ namespace ForestOverlay.Data
             {
                 Swap(area, dt, runMs, median);
             }
+        }
+
+        // A hitch with no row: joins the current aggregate (gap from the last one's end under
+        // BurstGapMs, or no room for another) or starts the next.
+        private void Fold(long runMs, float dt, int area, ref PerfFrame f)
+        {
+            int b = _bursts - 1;
+            bool join = b >= 0 && ((double)runMs - _bEnd < PerfSummary.BurstGapMs || _bursts >= MaxBursts);
+            if (!join)
+            {
+                b = _bursts++;
+                _bStart[b] = runMs; _bSpan[b] = 0.0; _bCount[b] = 0; _bTotal[b] = 0.0; _bWorst[b] = 0f;
+                _bArea[b] = (short)area; _bX[b] = f.X; _bY[b] = f.Y; _bZ[b] = f.Z; _bCause[b] = 0;
+                _bEnd = runMs;
+            }
+            _bCount[b]++;
+            _bTotal[b] += dt;
+            if (dt > _bWorst[b]) _bWorst[b] = dt;
+            _bCause[b] |= (byte)(f.Causes & 63);
+            double end = runMs + dt;
+            if (end > _bEnd) _bEnd = end;
+            _bSpan[b] = _bEnd - _bStart[b];
         }
 
         private void AddLoad(int kind, long endMs, float len)
@@ -402,7 +442,14 @@ namespace ForestOverlay.Data
                 while (at > 0 && s.Hitches[at - 1].RunMs > h.RunMs) at--;
                 s.Hitches.Insert(at, h);
             }
-            s.Lost = _lost;
+            for (int i = 0; i < _bursts; i++)
+            {
+                PerfBurst b = new PerfBurst();
+                b.StartMs = _bStart[i]; b.SpanMs = (float)_bSpan[i]; b.Count = _bCount[i]; b.TotalMs = (float)_bTotal[i];
+                b.WorstMs = _bWorst[i]; b.Area = AreaNames[_bArea[i]]; b.X = _bX[i]; b.Y = _bY[i]; b.Z = _bZ[i];
+                b.Cause = CauseNames[_bCause[i]];
+                s.Bursts.Add(b);
+            }
             for (int i = 0; i < _loads; i++)
             {
                 PerfLoad l = new PerfLoad();

@@ -36,6 +36,16 @@ namespace ForestOverlay.Core
         private bool _wasLoad;
         private int _causesPrev, _deathsAtLoad, _loadHint;
 
+        /// A run clock or run mode attempt is being sampled now.
+        public bool AnyActive
+        {
+            get
+            {
+                for (int i = 0; i < _samplers.Count; i++) if (_samplers[i].Active) return true;
+                return false;
+            }
+        }
+
         public PerfSampler Create()
         {
             PerfSampler s = new PerfSampler();

@@ -36,10 +36,15 @@ namespace ForestOverlay.Data
     //                                counted from these.
     //   perf.hitch|<run ms>|<length ms>|<median ms>|<area>|<x>|<y>|<z>|<cause>
     //                                a hitch, <median ms> the rolling median then, <run ms> from the
-    //                                summary's start; past the cap the longest are kept, in run order; cause: scene-load, scene-unload,
+    //                                summary's start; the first HitchCap, in run order (the rest are `perf.burst`); cause: scene-load, scene-unload,
     //                                gc, load, unload-assets, forced-gc (joined by
     //                                `+`), empty = none seen
-    //   perf.lost|<n>                hitches past the cap, not listed (the shortest)
+    //   perf.burst|<start run ms>|<span ms>|<count>|<total ms>|<worst ms>|<area>|<x>|<y>|<z>|<cause>
+    //                                the hitches past the row cap, folded into bursts (each starts under
+    //                                1000 ms after the end of the one before): when it began, how long it
+    //                                lasted (first start to last end), how many hitches, their time added,
+    //                                the worst frame, and the first hitch's area / place; causes OR-ed
+    //   perf.lost|<n>                hitches neither listed nor in a burst (older plugins: the shortest past the cap)
     //   perf.load|<kind>|<run ms>|<length ms>   a load of the game's (newgame,
     //                                restart, saveload, cave, endgame, load = unknown), at its end
     //   perf.gc|<count>|<pause ms total>|<heap start KB>|<heap end KB>
@@ -69,6 +74,17 @@ namespace ForestOverlay.Data
         public string Cause = "";
     }
 
+    /// Hitches past the row cap folded into one burst (see perf.burst).
+    public sealed class PerfBurst
+    {
+        public long StartMs;
+        public float SpanMs, TotalMs, WorstMs;
+        public int Count;
+        public string Area = "";
+        public float X, Y, Z;
+        public string Cause = "";
+    }
+
     public sealed class PerfLoad
     {
         public string Kind = "load";
@@ -81,14 +97,16 @@ namespace ForestOverlay.Data
         public const int Version = 1;
         /// 0..99 ms in whole milliseconds, then one bucket for 100 ms and more.
         public const int HistBuckets = 101;
-        /// Hitch rows kept; the rest are counted in Lost.
+        /// Hitch rows kept; later hitches go into burst aggregates (MaxBursts, Data/PerfSampler).
         public const int HitchCap = 500;
+        /// A hitch starting under this long (ms) after the end of the last is in its burst (the site's rule too).
+        public const double BurstGapMs = 1000;
         /// The hitch rule's defaults (config Site.PerfHitchRatio / Site.PerfHitchMinMs).
         public const float DefaultHitchRatio = 2.5f, DefaultHitchMinMs = 4f;
 
         public const string HeaderKey = "perf", SysKey = "perf.sys", SetKey = "perf.set", AreaKey = "perf.area",
                             SplitKey = "perf.split", HistKey = "perf.hist", HitchKey = "perf.hitch",
-                            LostKey = "perf.lost", LoadKey = "perf.load", GcKey = "perf.gc";
+                            BurstKey = "perf.burst", LostKey = "perf.lost", LoadKey = "perf.load", GcKey = "perf.gc";
 
         public float HitchRatio = DefaultHitchRatio, HitchMinMs = DefaultHitchMinMs;
 
@@ -102,6 +120,7 @@ namespace ForestOverlay.Data
         public readonly List<PerfStat> Splits = new List<PerfStat>();
         public readonly List<PerfHitch> Hitches = new List<PerfHitch>();
         public int Lost;
+        public readonly List<PerfBurst> Bursts = new List<PerfBurst>();
         public readonly List<PerfLoad> Loads = new List<PerfLoad>();
 
         public bool HasGc;
@@ -193,6 +212,14 @@ namespace ForestOverlay.Data
                 sb.Append(HitchKey).Append('|').Append(h.RunMs.ToString(CultureInfo.InvariantCulture)).Append('|').Append(F1(h.LengthMs))
                   .Append('|').Append(F1(h.MedianMs)).Append('|').Append(Clean(h.Area)).Append('|').Append(F1(h.X)).Append('|').Append(F1(h.Y)).Append('|').Append(F1(h.Z))
                   .Append('|').Append(Clean(h.Cause)).Append('\n');
+            }
+            int nb = Math.Min(Bursts.Count, 1000);
+            for (int i = 0; i < nb; i++)
+            {
+                PerfBurst b = Bursts[i];
+                sb.Append(BurstKey).Append('|').Append(b.StartMs.ToString(CultureInfo.InvariantCulture)).Append('|').Append(F1(b.SpanMs))
+                  .Append('|').Append(I(b.Count)).Append('|').Append(F1(b.TotalMs)).Append('|').Append(F1(b.WorstMs)).Append('|').Append(Clean(b.Area))
+                  .Append('|').Append(F1(b.X)).Append('|').Append(F1(b.Y)).Append('|').Append(F1(b.Z)).Append('|').Append(Clean(b.Cause)).Append('\n');
             }
             int lost = Lost + (Hitches.Count - shown);
             if (lost > 0) sb.Append(LostKey).Append('|').Append(I(lost)).Append('\n');
@@ -361,6 +388,13 @@ namespace ForestOverlay.Data
                         ph.X = Fl(p[5]); ph.Y = Fl(p[6]); ph.Z = Fl(p[7]); ph.Cause = p[8];
                         s.Hitches.Add(ph);
                         break;
+                    case BurstKey:
+                        if (p.Length < 11) break;
+                        PerfBurst pb = new PerfBurst();
+                        pb.StartMs = Lo(p[1]); pb.SpanMs = Fl(p[2]); pb.Count = In(p[3]); pb.TotalMs = Fl(p[4]); pb.WorstMs = Fl(p[5]);
+                        pb.Area = p[6]; pb.X = Fl(p[7]); pb.Y = Fl(p[8]); pb.Z = Fl(p[9]); pb.Cause = p[10];
+                        s.Bursts.Add(pb);
+                        break;
                     case LostKey:
                         if (p.Length >= 2) s.Lost += In(p[1]);
                         break;
@@ -392,6 +426,14 @@ namespace ForestOverlay.Data
         /// attempt that carries a summary. Settings > General has the switch.
         public const string NoticeWhat = "RUNS NOW SEND PERFORMANCE DATA";
         public const string NoticeWhy = "frame times, hitches and PC model; off in Settings > General";
+
+        /// When the one-time notice shows: collection is on, the runner is not told yet, and no
+        /// run clock or run mode attempt is running (never over a run), at the title screen or
+        /// once a summary is waiting to be sent (a run just ended; a send is held until it is shown).
+        public static bool NoticeDue(bool collecting, bool told, bool clockRunning, bool atTitle, bool summaryWaiting)
+        {
+            return collecting && !told && !clockRunning && (atTitle || summaryWaiting);
+        }
 
         // --- fields -------------------------------------------------------
 

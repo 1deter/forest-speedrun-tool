@@ -250,20 +250,40 @@ namespace ForestOverlay.Modules
         /// An attempt log may carry its [perf] section.
         public bool PerfWithAttempts { get { return PerfSwitch && AttemptsOn; } }
 
-        /// A summary is about to be collected (a run or an attempt starts): the runner is told once,
-        /// before the first one is sent. True when it is collected.
+        /// A summary is about to be collected (a run or an attempt starts). True when it is collected.
+        /// The runner is NOT told here (the clock is about to run): TickPerfNotice does it between runs.
         public bool PerfStarting(bool forAttempts)
         {
-            if (!(forAttempts ? PerfWithAttempts : PerfCollect)) return false;
-            TellPerformance();
+            return forAttempts ? PerfWithAttempts : PerfCollect;
+        }
+
+        private const float PerfNoticeHold = 10f;
+        private float _perfNoticeAt;
+        private bool _perfWaiting;   // a summary is queued and the runner is not told yet
+
+        /// A summary was queued: the notice is due as soon as no clock runs.
+        private void PerfQueued() { _perfWaiting = true; }
+
+        /// True while a send must wait for the notice (a summary in it, runner not told): shows it
+        /// now when no clock is running, otherwise the send tries again at the next pump.
+        private bool HoldForPerfNotice(string text)
+        {
+            if (_perfTold == null || !PerfSummary.Has(text)) return false;
+            // Shown moments ago: the send waits while it is on screen, so the switch can still be used.
+            if (_perfTold.Value) return _perfNoticeAt > 0f && Time.unscaledTime < _perfNoticeAt + PerfNoticeHold;
+            _perfWaiting = true;
+            TickPerfNotice();
             return true;
         }
 
-        /// The first time a summary is collected: a short notice, once (config Site.ToldPerformance).
-        private void TellPerformance()
+        /// Once a frame: the one-time notice (config Site.ToldPerformance) at the first moment
+        /// collection is on, the runner is not told and no run clock is running (PerfSummary.NoticeDue).
+        private void TickPerfNotice()
         {
             if (_perfTold == null || _perfTold.Value) return;
+            if (!PerfSummary.NoticeDue(PerfCollect, false, Ctx.Perf.AnyActive, PlayerRef.AtTitleScreen, _perfWaiting)) return;
             _perfTold.Value = true;
+            _perfNoticeAt = Time.unscaledTime;
             Ctx.Log.LogInfo("Upload: sent runs now carry a performance summary (told once; Settings > General turns it off).");
             if (Ctx.Notice != null)
                 Ctx.Notice.ShowAt(NoticeKind.Happened, PerfSummary.NoticeWhat, PerfSummary.NoticeWhy, SettingsModule.TabId, "Settings",
@@ -463,7 +483,7 @@ namespace ForestOverlay.Modules
                               Safe(segment.Id) + SegmentBundle.Extension;
                 File.WriteAllText(Path.Combine(_pendingDir, name), b.Write(), new UTF8Encoding(false));
                 _nextTry = 0f;
-                if (anyPerf) TellPerformance();
+                if (anyPerf) PerfQueued();
             }
             catch (Exception ex)
             {
@@ -478,6 +498,7 @@ namespace ForestOverlay.Modules
         public override void Tick()
         {
             TickMergeNotice();
+            TickPerfNotice();
             TickAttempts();
             TickHold();
             TickMove();
@@ -514,6 +535,8 @@ namespace ForestOverlay.Modules
             catch (Exception ex) { Ctx.Log.LogWarning("Upload: cannot read " + Path.GetFileName(path) + ": " + ex.Message); _busy = false; yield break; }
             // Queued with its summary, then the runner turned the switch off: it does not go.
             if (!PerfWithRuns) text = PerfSummary.Strip(text);
+            // Not told yet: the notice first (the runner can switch off before it goes), the send at the next pump.
+            if (HoldForPerfNotice(text)) { _busy = false; yield break; }
 
             string baseUrl = SiteProtocol.TrimUrl(_url.Value);
 
