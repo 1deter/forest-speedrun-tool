@@ -63,7 +63,7 @@ namespace ForestOverlay.Core
         public bool HudVisible = true;
 
         /// The game's world is not on screen (a load, the new-game start's
-        /// black cover, the title screen; Data/HudGate): Plugin.OnGUI sets it
+        /// cover, the title screen; Data/HudGate): Plugin.OnGUI sets it
         /// each pass and draws none of the HUD's ordinary pieces (T-0604).
         public bool WorldHidden;
 

@@ -2270,3 +2270,22 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   boxes". A see-through edge drawn as four full-length lines is twice as
   bright where they cross; `MenuRows.Frame` and the hand-drawn frames stop
   the side lines short of the top and bottom ones.
+- **The new-game start's cover looks like the game's loading screen**
+  (author, 2026-12-19, project thread, T-0949): "we should look like the
+  game's loading screen so it's a clean interface" - not black / loading
+  screen / black. The game's own loading screen object is never held up
+  (its readers, game-notes); the cover is our own copy of it instead,
+  drawn from the game's own logo texture and font, LOADING pulsing,
+  from the click to control, with the logo sweeping in like the game's
+  bar (author, 2026-12-19: "a sweep would be ideal - so it feels true
+  to vanilla's UX ... a progress bar moving along accurately with a
+  load": it follows the game's own load progress while it loads, and
+  real time against the last start's lengths over the hop and the
+  opening) (two rounds of a
+  screen copy failed in game: the title's screen lives under 3 s and its
+  logo follows the load, so a copy looked stuck). Esc is blocked under
+  the cover: it opened the pause menu behind the loading screen and hung
+  the start (vanilla's own loading screen has the same hole).
+- **Mouse look is held under the new-game start's cover** (author's
+  report, 2026-12-19, project thread, T-0947: mouse movement bled through
+  it and turned the camera at control).

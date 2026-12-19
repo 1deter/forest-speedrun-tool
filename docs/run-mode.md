@@ -190,14 +190,23 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   (a `Skip` button-down through a `TheForest.Utils.Input.GetButtonDown`
   postfix, only until the cutscene took it); the crash and wake-up at
   `timeScale` 10 until control (FpCharacter on, inventory in World
-  view). Hidden: a black cover (the plugin's OnGUI, under the HUD) from
+  view). Hidden: a cover (the plugin's OnGUI, under the HUD; drawn as the
+  game's loading screen from its own logo texture and font - the logo
+  grey with its lit part sweeping in as the start goes (the game's own
+  load progress while it loads, real time against the last start's
+  lengths for the hop and the opening; `Data/LoadingSweep`), LOADING
+  pulsing, `Game/LoadingLook` + `Data/LoadingLayout`,
+  T-0949; black if the logo is not found) from
   the click over the hop to the title and over the whole game scene
-  until control - the title's own loading screen shows between; the
+  until control, the title's own loading screen included (only shown
+  between when the logo is not found); the
   game's own loading screen object is never held (birds and three other
   readers wait on it). Mouse look reads 0 while the cover is up (a
   `TheForest.Utils.Input.GetAxis` postfix, only `Mouse X` / `Mouse Y`,
   T-0947: a mouse moved under it turned the camera the runner got at
-  control). At control the game's slot is set to none, as a
+  control), and Esc's button-down reads false (T-0949: it opened the
+  pause menu behind the loading screen and hung the start). At control
+  the game's slot is set to none, as a
   preset load does (a New Game keeps the slot the menu last used): a
   save in the run asks for a slot, and picking one that holds a save
   asks before overwriting. Silent: FMOD's master channel group muted from
@@ -554,7 +563,7 @@ closing; the code box, `[RunMode] CodeX / CodeY / CodeSize`, drawn by
 `DrawScreenAlways` - shown with F5's overlay hidden too, and over a
 loading screen and the title screen while an attempt is open (between
 attempts and after a finish nothing shows there), never under
-the new-game start's black cover: `ModuleHost.Shows(HudPiece.RunCode)`,
+the new-game start's cover: `ModuleHost.Shows(HudPiece.RunCode)`,
 T-0604, T-0779; a valid run shows the code alone, no run number - a
 flagged one NOT VALID and its reason under it),
 `Modules/RunUploadModule.Attempts` (the nonce request, tried ~25 s; the
