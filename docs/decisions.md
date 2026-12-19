@@ -2195,3 +2195,13 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   them, and the send question's text names it. No second question. The
   author's aim: sample early adopters over full runs and attempts to find
   where else the game can be made smoother.
+- **If a hitch has to happen, one big hitch beats a stream of small ones**
+  (author, 2026-12-19, project chat): "it's better for it to be one big
+  hitch rather than a continuous stream of multiple hitches since when
+  trying to play the game it's harder to manage with worse performance
+  for longer". So a hitch fix is judged by how long play is disturbed (from
+  the first hitch frame of a burst to the last), not only by its worst
+  frame: merging a cave exit's 3-4 collections into one pause is a gain
+  even if that pause is longer; a fix that trades one freeze for several
+  spread-out stutters is not. Applies to T-0950..T-0952 and to how
+  T-0953's data is ranked.
