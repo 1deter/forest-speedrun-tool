@@ -1456,7 +1456,7 @@ Written by NewGameStart.cs; info / warning.
 - warning `New game start: continuation failed: <ex.Message>`
 - warning `New game start: could not patch: <ex>`
 - info `New game start: the plane after <..> s - <..>; the skip pressed.`
-- info `New game start: the plane pick and the skip input patched.`
+- info `New game start: the plane pick and the skip input patched<..>`
 
 ## `No coroutine runner`
 

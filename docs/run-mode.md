@@ -194,7 +194,10 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   the click over the hop to the title and over the whole game scene
   until control - the title's own loading screen shows between; the
   game's own loading screen object is never held (birds and three other
-  readers wait on it). At control the game's slot is set to none, as a
+  readers wait on it). Mouse look reads 0 while the cover is up (a
+  `TheForest.Utils.Input.GetAxis` postfix, only `Mouse X` / `Mouse Y`,
+  T-0947: a mouse moved under it turned the camera the runner got at
+  control). At control the game's slot is set to none, as a
   preset load does (a New Game keeps the slot the menu last used): a
   save in the run asks for a slot, and picking one that holds a save
   asks before overwriting. Silent: FMOD's master channel group muted from
