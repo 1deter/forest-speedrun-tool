@@ -147,7 +147,7 @@ namespace ForestOverlay.Modules
             _loadSpan.Reset();
             _loadsLogged = 0;
             _perfText = "";
-            if (_upload != null && _upload.PerfWithAttempts) Ctx.Perf.Start(_perfSampler, PerfSampler.MaxSplitRows);
+            if (_upload != null && _upload.PerfStarting(true)) Ctx.Perf.Start(_perfSampler, PerfSampler.MaxSplitRows);
             _loadTimedBefore = TimedLoadMs();
             _clock.Reset();
             _clock.Start();

@@ -38,7 +38,30 @@ namespace ForestOverlay.Data
     // holds WarmMs of frames and WarmFrames of them (a load's first seconds
     // are not judged against nothing). Hitch rows: until the cap, then the
     // longest are kept (the shortest kept is replaced), the rest counted;
-    // written in run-time order. A load is the stretch the game's load flag is down.
+    // written in run-time order.
+    //
+    // Loads (`perf.load` rows), by kind and how each is measured:
+    //   newgame, restart, saveload: the stretch the game's load flag
+    //     (Scene.FinishGameLoad) is down - only LoadSave.Awake and the title
+    //     clear it - so the length is the time of those frames. The kind is
+    //     told by Core/PerfFeed when the flag goes down (a death since the
+    //     last load = restart, a run start busy = newgame, else saveload;
+    //     `load` = unknown, nothing told).
+    //   cave, endgame: the game streams these in without the flag, so they
+    //     are measured here: the frame the area changes (the cave index from
+    //     WorldEvents / LocalPlayer.IsInEndgame, not while a flag-down load
+    //     runs) starts a SWAP; it lasts until SettleFrames frames in a row
+    //     are back near the median from before the crossing (each at most
+    //     2 x it + 2 ms), the settling frames not counted, at most SwapCapMs.
+    //     The length is the time of the frames in it (the crossing frame
+    //     included), the run ms is where it ended. `cave` is a change of cave
+    //     index (in or out), `endgame` a change into or out of the endgame.
+    // Loads and swaps share one list of MaxLoads rows.
+    //
+    // Causes and the GC pause: Core/PerfFeed hands over causes seen in this
+    // frame's update and the one before it (the engine's frame time read in
+    // an update is the previous frame's length); the GC pause sum takes the
+    // longer of the two frames around a collection, as PerfMonitor does.
     // ------------------------------------------------------------------
     public sealed class PerfSampler
     {
@@ -52,11 +75,14 @@ namespace ForestOverlay.Data
         private const int FineBuckets = 1001;   // 0.1 ms steps to 100 ms, the last = 100 ms and more
 
         public const int CauseSceneLoad = 1, CauseSceneUnload = 2, CauseGc = 4, CauseLoad = 8, CauseUnloadAssets = 16, CauseForcedGc = 32;
-        public const int LoadPlain = 0, LoadNewGame = 1, LoadCave = 2, LoadEndgame = 3;
+        public const int LoadPlain = 0, LoadNewGame = 1, LoadCave = 2, LoadEndgame = 3, LoadRestart = 4, LoadSave = 5;
+        /// A swap ends after this many settled frames in a row, or this long after its start.
+        public const int SettleFrames = 10;
+        public const double SwapCapMs = 30000.0;
 
         private static readonly string[] AreaNames = MakeAreaNames();
         private static readonly string[] CauseNames = MakeCauseNames();
-        private static readonly string[] LoadNames = { "load", "newgame", "cave", "endgame" };
+        private static readonly string[] LoadNames = { "load", "newgame", "cave", "endgame", "restart", "saveload" };
 
         private static string[] MakeAreaNames()
         {
@@ -129,7 +155,18 @@ namespace ForestOverlay.Data
         private bool _inLoad;
         private long _loadEndMs;
         private double _loadAccum;
-        private int _loadHint, _loadFromArea;
+        private int _loadHint;
+
+        // an area swap under way (cave / endgame streaming)
+        private int _lastArea;
+        private bool _inSwap;
+        private int _swapKind, _swapSettled;
+        private double _swapAccum, _swapPend, _swapSpan, _swapBase;
+        private long _swapEndMs;
+
+        // a GC seen, its pause not yet added (the longer of its frame and the next)
+        private bool _gcPending;
+        private float _gcPendingDt;
 
         private double _clockMs;
         private float _ratio = PerfSummary.DefaultHitchRatio, _minMs = PerfSummary.DefaultHitchMinMs;
@@ -165,6 +202,7 @@ namespace ForestOverlay.Data
             else for (int i = 0; i < _splits.Length; i++) _splits[i].Clear();
             _split = 0;
             _hitches = 0; _lost = 0; _loads = 0; _inLoad = false;
+            _lastArea = -1; _inSwap = false; _gcPending = false;
             _clockMs = 0.0;
             _ratio = ratio > 1f ? ratio : PerfSummary.DefaultHitchRatio;
             _minMs = minMs >= 0f ? minMs : PerfSummary.DefaultHitchMinMs;
@@ -206,10 +244,17 @@ namespace ForestOverlay.Data
             _areas[area].Add(dt, hitch);
             _splits[_split].Add(dt, hitch);
 
+            // A collection moved the count between two updates; its pause is in the frame measured
+            // now or the next (the engine's dt is the previous frame's): the longer of the two.
+            if (_gcPending)
+            {
+                _gcPauseMs += dt > _gcPendingDt ? dt : _gcPendingDt;
+                _gcPending = false;
+            }
             if (f.GcCount != _gcLast)
             {
                 _gcLast = f.GcCount;
-                _gcPauseMs += dt;   // the frame a collection ran in is about its pause (PerfMonitor's reading)
+                _gcPending = true; _gcPendingDt = dt;
             }
 
             if (hitch)
@@ -235,25 +280,63 @@ namespace ForestOverlay.Data
             // A load is the frames the game's flag was down: its length is their time.
             if (f.InLoad)
             {
-                if (!_inLoad) { _inLoad = true; _loadAccum = 0.0; _loadHint = f.LoadHint; _loadFromArea = area; }
+                if (!_inLoad) { _inLoad = true; _loadAccum = 0.0; _loadHint = f.LoadHint; EndSwap(); }
                 _loadAccum += dt;
                 _loadEndMs = runMs;
+                _lastArea = area;   // an area change inside a load is the load's
             }
             else if (_inLoad)
             {
                 _inLoad = false;
-                if (_loads < MaxLoads)
-                {
-                    int kind = _loadHint;
-                    if (kind == LoadPlain)
-                    {
-                        if (area == AreaEndgame || _loadFromArea == AreaEndgame) kind = LoadEndgame;
-                        else if (area != _loadFromArea) kind = LoadCave;
-                    }
-                    _loadMs[_loads] = _loadEndMs; _loadLen[_loads] = (float)_loadAccum; _loadKind[_loads] = (byte)kind;
-                    _loads++;
-                }
+                AddLoad(_loadHint, _loadEndMs, (float)_loadAccum);
+                _lastArea = area;
             }
+            else
+            {
+                Swap(area, dt, runMs, median);
+            }
+        }
+
+        private void AddLoad(int kind, long endMs, float len)
+        {
+            if (_loads >= MaxLoads) return;
+            _loadMs[_loads] = endMs; _loadLen[_loads] = len; _loadKind[_loads] = (byte)kind;
+            _loads++;
+        }
+
+        // The cave / endgame swap (see the header): the crossing frame starts it, settled frames end it.
+        private void Swap(int area, float dt, long runMs, float median)
+        {
+            if (_lastArea >= 0 && area != _lastArea)
+            {
+                EndSwap();
+                _inSwap = true;
+                _swapKind = area == AreaEndgame || _lastArea == AreaEndgame ? LoadEndgame : LoadCave;
+                _swapBase = median > 0f ? median : (_winCount > 0 ? _winMs / _winCount : dt);
+                _swapAccum = dt; _swapPend = 0.0; _swapSettled = 0; _swapSpan = dt; _swapEndMs = runMs;
+            }
+            else if (_inSwap)
+            {
+                _swapSpan += dt;
+                if (dt <= _swapBase * 2.0 + 2.0)
+                {
+                    _swapPend += dt;
+                    if (++_swapSettled >= SettleFrames) EndSwap();
+                }
+                else
+                {
+                    _swapAccum += _swapPend + dt; _swapPend = 0.0; _swapSettled = 0; _swapEndMs = runMs;
+                }
+                if (_inSwap && _swapSpan >= SwapCapMs) EndSwap();
+            }
+            _lastArea = area;
+        }
+
+        private void EndSwap()
+        {
+            if (!_inSwap) return;
+            _inSwap = false;
+            AddLoad(_swapKind, _swapEndMs, (float)_swapAccum);
         }
 
         private static int FineBucket(float ms)
@@ -328,7 +411,7 @@ namespace ForestOverlay.Data
             }
             s.HasGc = true;
             s.GcCount = gcCountNow - _gc0;
-            s.GcPauseMs = _gcPauseMs;
+            s.GcPauseMs = _gcPauseMs + (_gcPending ? _gcPendingDt : 0.0);
             s.HeapStartKb = _heap0;
             s.HeapEndKb = heapKbNow;
             return s;

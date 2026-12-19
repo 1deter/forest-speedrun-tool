@@ -718,7 +718,7 @@ namespace ForestOverlay.Modules
             }
             _l.Started();
             ResetSplits();   // the last run's times stay up until now
-            if (_upload != null && _upload.PerfCollect && !_l.NotRunnersRun) Ctx.Perf.Start(_perfSampler, SplitRows);
+            if (_upload != null && !_l.NotRunnersRun && _upload.PerfStarting(false)) Ctx.Perf.Start(_perfSampler, SplitRows);
             AnchorDelta(-1);
         }
 

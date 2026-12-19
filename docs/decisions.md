@@ -2185,3 +2185,21 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   speedrun category ("all kind of irrelevant for quick runs"). Kept as is,
   named as a note on the moderators' page; no 1x tail, no fast-forward
   removal.
+
+## Answers 2026-12-19 (project thread: performance data, T-0953)
+
+- **Consent** (author, 2026-12-19): performance data rides the existing
+  send-runs yes plus a one-time notice (shown before the first summary is
+  collected, so before the first send). One switch, `Site.SendPerformance`
+  (Settings > General); no separate question. Turning it off strips the
+  summary from what is queued too, at send time.
+- **A hitch is relative to the machine** (author, 2026-12-19): a frame over
+  2.5x the rolling ~2 s median and at least 4 ms above it, both adjustable
+  (`Site.PerfHitchRatio`, `Site.PerfHitchMinMs`). A fixed 50 ms misses small
+  stutters; at 300 fps a 12 ms frame is a visible stutter. Past the row cap
+  the longest rows are kept.
+- **One big hitch beats a stream of small ones** (author, 2026-12-19): if a
+  stutter has to happen, it is better as one long hitch than as a continuous
+  run of small ones - worse performance for longer is harder to play
+  through. So the site groups hitch rows into bursts (rows carry run ms and
+  length; no format change).

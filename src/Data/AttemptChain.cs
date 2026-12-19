@@ -124,6 +124,16 @@ namespace ForestOverlay.Data
             return ReportMarker + "\n" + (report ?? "");
         }
 
+        /// The log without its [perf] section (it follows the chained lines and the report, so
+        /// the chain is unchanged); the same text when it has none.
+        public static string StripPerf(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            string mark = "\n" + PerfMarker + "\n";
+            int at = text.IndexOf(mark, StringComparison.Ordinal);
+            return at < 0 ? text : text.Substring(0, at + 1);
+        }
+
         /// ... and, when there is a summary, the [perf] marker and its lines after the report.
         public static string ReportTail(string report, string perf)
         {

@@ -281,6 +281,8 @@ namespace ForestOverlay.Modules
             string text;
             try { text = File.ReadAllText(path); }
             catch (Exception ex) { Ctx.Log.LogWarning("Attempts: cannot read " + Path.GetFileName(path) + ": " + ex.Message); _attemptBusy = false; yield break; }
+            // Queued with its summary, then the runner turned the switch off: the [perf] section (past the chain) does not go.
+            if (!PerfWithAttempts) text = AttemptChain.StripPerf(text);
             string id = IdOfFile(path);
             string baseUrl = SiteProtocol.TrimUrl(_url.Value);
             bool held = AttemptHeld(path);

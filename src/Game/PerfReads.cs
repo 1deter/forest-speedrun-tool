@@ -21,6 +21,10 @@ namespace ForestOverlay.Game
         /// the Dev build has (the cause tags unload-assets / forced-gc exist there only).
         public static int AssetUnloads, ForcedGcs;
 
+        /// Deaths the game decided since startup (Game/DeathHooks, which the run file has): a load that
+        /// follows one is a death restart.
+        public static int Deaths { get { return DeathHooks.Deaths; } }
+
         private static bool _installed, _resolved;
         private static Func<bool> _finishLoad, _inEndgame;
 

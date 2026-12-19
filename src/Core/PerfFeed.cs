@@ -34,6 +34,7 @@ namespace ForestOverlay.Core
         private bool _installed;
         private int _gcLast, _sceneLoads, _sceneUnloads, _assetUnloads, _forcedGcs;
         private bool _wasLoad;
+        private int _causesPrev, _deathsAtLoad, _loadHint;
 
         public PerfSampler Create()
         {
@@ -65,6 +66,7 @@ namespace ForestOverlay.Core
             _gcLast = SafeGc();
             _sceneLoads = PerfReads.SceneLoads; _sceneUnloads = PerfReads.SceneUnloads;
             _assetUnloads = PerfReads.AssetUnloads; _forcedGcs = PerfReads.ForcedGcs;
+            _deathsAtLoad = PerfReads.Deaths;
         }
 
         /// Once a frame, after the modules ticked.
@@ -79,20 +81,39 @@ namespace ForestOverlay.Core
             if (PerfReads.AssetUnloads != _assetUnloads) { causes |= PerfSampler.CauseUnloadAssets; _assetUnloads = PerfReads.AssetUnloads; }
             if (PerfReads.ForcedGcs != _forcedGcs) { causes |= PerfSampler.CauseForcedGc; _forcedGcs = PerfReads.ForcedGcs; }
 
+            // The engine's frame time read in an update is the previous frame's length: what
+            // happened in that frame's tail was seen in this update, its head in the last one,
+            // so a frame gets both sets of causes.
+            int own = causes;
+            causes |= _causesPrev;
+            _causesPrev = own;
+
+            // Which kind of load a flag-down stretch is, told where it starts (also while no
+            // sampler runs: a sampler that starts inside the load takes the same answer).
+            bool load = PerfReads.InLoad();
+            if (load && !_wasLoad)
+            {
+                int deaths = PerfReads.Deaths;
+                if (deaths != _deathsAtLoad) _loadHint = PerfSampler.LoadRestart;
+                else if (ctx.RunStart != null && ctx.RunStart.Busy) _loadHint = PerfSampler.LoadNewGame;
+                else _loadHint = PerfSampler.LoadSave;
+                _deathsAtLoad = deaths;
+            }
+            bool prevLoad = _wasLoad;
+            _wasLoad = load;
+
             bool any = false;
             for (int i = 0; i < _samplers.Count; i++) if (_samplers[i].Active) { any = true; break; }
             if (!any) return;
 
-            bool load = PerfReads.InLoad();
-            if (load || _wasLoad) causes |= PerfSampler.CauseLoad;
-            _wasLoad = load;
+            if (load || prevLoad) causes |= PerfSampler.CauseLoad;
 
             PerfFrame f = new PerfFrame();
             f.DtMs = Time.unscaledDeltaTime * 1000f;
             f.Causes = causes;
             f.InLoad = load;
             f.GcCount = gc;
-            f.LoadHint = ctx.RunStart != null && ctx.RunStart.Busy ? PerfSampler.LoadNewGame : PerfSampler.LoadPlain;
+            f.LoadHint = load ? _loadHint : PerfSampler.LoadPlain;
             int cave = ctx.WorldEvents != null ? ctx.WorldEvents.CurrentCaveIndex : -1;
             f.Area = PerfReads.InEndgame() ? PerfSampler.AreaEndgame : cave >= 0 ? PerfSampler.AreaCave + cave : PerfSampler.AreaSurface;
             Transform t = ctx.Player != null ? ctx.Player.Transform : null;

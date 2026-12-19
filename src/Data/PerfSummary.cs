@@ -41,7 +41,7 @@ namespace ForestOverlay.Data
     //                                `+`), empty = none seen
     //   perf.lost|<n>                hitches past the cap, not listed (the shortest)
     //   perf.load|<kind>|<run ms>|<length ms>   a load of the game's (newgame,
-    //                                restart, cave, endgame, load), at its end
+    //                                restart, saveload, cave, endgame, load = unknown), at its end
     //   perf.gc|<count>|<pause ms total>|<heap start KB>|<heap end KB>
     //
     // p50 / p99 come from the histogram (a bucket's upper edge, never past the

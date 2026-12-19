@@ -250,7 +250,16 @@ namespace ForestOverlay.Modules
         /// An attempt log may carry its [perf] section.
         public bool PerfWithAttempts { get { return PerfSwitch && AttemptsOn; } }
 
-        /// The first time a summary is queued to be sent: a short notice, once (config Site.ToldPerformance).
+        /// A summary is about to be collected (a run or an attempt starts): the runner is told once,
+        /// before the first one is sent. True when it is collected.
+        public bool PerfStarting(bool forAttempts)
+        {
+            if (!(forAttempts ? PerfWithAttempts : PerfCollect)) return false;
+            TellPerformance();
+            return true;
+        }
+
+        /// The first time a summary is collected: a short notice, once (config Site.ToldPerformance).
         private void TellPerformance()
         {
             if (_perfTold == null || _perfTold.Value) return;
@@ -503,6 +512,8 @@ namespace ForestOverlay.Modules
             string text;
             try { text = File.ReadAllText(path); }
             catch (Exception ex) { Ctx.Log.LogWarning("Upload: cannot read " + Path.GetFileName(path) + ": " + ex.Message); _busy = false; yield break; }
+            // Queued with its summary, then the runner turned the switch off: it does not go.
+            if (!PerfWithRuns) text = PerfSummary.Strip(text);
 
             string baseUrl = SiteProtocol.TrimUrl(_url.Value);
 

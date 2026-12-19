@@ -298,22 +298,77 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void SamplerTimesLoadsAndNamesTheirKind()
+        public void SamplerTimesLoadsByTheKindTheFeedTold()
         {
             PerfSampler s = new PerfSampler();
             s.Begin(1, 2.5f, 4f, 0, 0);
             PerfFrame f = Fr(16f); s.Frame(ref f);
-            f = Fr(500f, PerfSampler.AreaSurface, 0, true); s.Frame(ref f);
-            f = Fr(500f, PerfSampler.AreaSurface, 0, true); s.Frame(ref f);
-            f = Fr(16f, PerfSampler.AreaCave); s.Frame(ref f);   // out of the load, in a cave
+            f = Fr(500f, PerfSampler.AreaSurface, 0, true); f.LoadHint = PerfSampler.LoadRestart; s.Frame(ref f);
+            f = Fr(500f, PerfSampler.AreaSurface, 0, true); f.LoadHint = PerfSampler.LoadRestart; s.Frame(ref f);
+            f = Fr(16f, PerfSampler.AreaCave); s.Frame(ref f);   // out of the load, in a cave: still the load's
             f = Fr(300f, PerfSampler.AreaCave, 0, true); f.LoadHint = PerfSampler.LoadNewGame; s.Frame(ref f);
             f = Fr(16f, PerfSampler.AreaCave); s.Frame(ref f);
+            f = Fr(200f, PerfSampler.AreaCave, 0, true); f.LoadHint = PerfSampler.LoadSave; s.Frame(ref f);
+            f = Fr(16f, PerfSampler.AreaCave); s.Frame(ref f);
+            f = Fr(100f, PerfSampler.AreaCave, 0, true); s.Frame(ref f);   // nothing told
+            f = Fr(16f, PerfSampler.AreaCave); s.Frame(ref f);
             PerfSummary r = s.Snapshot(0, 0);
-            Assert.Equal(2, r.Loads.Count);
-            Assert.Equal("cave", r.Loads[0].Kind);
+            Assert.Equal(4, r.Loads.Count);
+            Assert.Equal("restart", r.Loads[0].Kind);
             Assert.Equal(1000f, r.Loads[0].LengthMs);
             Assert.Equal("newgame", r.Loads[1].Kind);
             Assert.Equal(300f, r.Loads[1].LengthMs);
+            Assert.Equal("saveload", r.Loads[2].Kind);
+            Assert.Equal("load", r.Loads[3].Kind);
+        }
+
+        [Fact]
+        public void SamplerTimesACaveSwapUntilFramesSettleAndCallsTheEndgameOwnKind()
+        {
+            PerfSampler s = new PerfSampler();
+            s.Begin(1, 2.5f, 4f, 0, 0);
+            PerfFrame f;
+            for (int i = 0; i < 100; i++) { f = Fr(16f); s.Frame(ref f); }
+            // the crossing frame, two slow frames, a settled frame, a slow one again, then settled
+            f = Fr(40f, PerfSampler.AreaCave); s.Frame(ref f);
+            f = Fr(300f, PerfSampler.AreaCave); s.Frame(ref f);
+            f = Fr(16f, PerfSampler.AreaCave); s.Frame(ref f);
+            f = Fr(100f, PerfSampler.AreaCave); s.Frame(ref f);
+            for (int i = 0; i < PerfSampler.SettleFrames; i++) { f = Fr(16f, PerfSampler.AreaCave); s.Frame(ref f); }
+            for (int i = 0; i < 100; i++) { f = Fr(16f, PerfSampler.AreaEndgame); if (i == 0) f.DtMs = 50f; s.Frame(ref f); }
+            PerfSummary r = s.Snapshot(0, 0);
+            Assert.Equal(2, r.Loads.Count);
+            Assert.Equal("cave", r.Loads[0].Kind);
+            Assert.Equal(40f + 300f + 16f + 100f, r.Loads[0].LengthMs);   // the settling frames are not counted
+            Assert.Equal("endgame", r.Loads[1].Kind);
+            Assert.Equal(50f, r.Loads[1].LengthMs);
+        }
+
+        [Fact]
+        public void AnAreaChangeInsideALoadIsNotASwap()
+        {
+            PerfSampler s = new PerfSampler();
+            s.Begin(1, 2.5f, 4f, 0, 0);
+            PerfFrame f;
+            for (int i = 0; i < 60; i++) { f = Fr(16f); s.Frame(ref f); }
+            f = Fr(400f, PerfSampler.AreaCave, 0, true); f.LoadHint = PerfSampler.LoadSave; s.Frame(ref f);
+            for (int i = 0; i < 60; i++) { f = Fr(16f, PerfSampler.AreaCave); s.Frame(ref f); }
+            PerfSummary r = s.Snapshot(0, 0);
+            Assert.Single(r.Loads);
+            Assert.Equal("saveload", r.Loads[0].Kind);
+        }
+
+        [Fact]
+        public void GcPauseTakesTheLongerOfTheFramesAroundACollection()
+        {
+            PerfSampler s = new PerfSampler();
+            s.Begin(1, 2.5f, 4f, 0, 0);
+            PerfFrame f;
+            for (int i = 0; i < 50; i++) { f = Fr(16f); s.Frame(ref f); }
+            f = Fr(16f, PerfSampler.AreaSurface, 0, false, 1); s.Frame(ref f);   // the count moved: short frame
+            f = Fr(90f, PerfSampler.AreaSurface, 0, false, 1); s.Frame(ref f);   // the long one follows
+            f = Fr(16f, PerfSampler.AreaSurface, 0, false, 1); s.Frame(ref f);
+            Assert.Equal(90.0, s.Snapshot(0, 1).GcPauseMs, 3);
         }
 
         [Fact]
