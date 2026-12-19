@@ -735,19 +735,19 @@ namespace ForestOverlay.Modules
             SettingsRegistry reg = Ctx.Settings;
             if (_page == ViewsPages.RunLines)
             {
-                y = reg.DrawPage(SettingsPages.ViewsRunLines, 0f, 0f, plan.Col) + 4f;
+                y = reg.DrawPageAt(SettingsPages.ViewsRunLines, 0f, 0f, plan.Col) + 4f;
                 if (reg.HasRows(SettingsPages.ViewsRunLinesB))
                 {
                     if (plan.Cols == 2)
                     {
-                        end = reg.DrawPage(SettingsPages.ViewsRunLinesB, plan.Col + ViewsLayout.Gap, 0f, plan.Col) + 4f;
+                        end = reg.DrawPageAt(SettingsPages.ViewsRunLinesB, plan.Col + ViewsLayout.Gap, 0f, plan.Col) + 4f;
                         MenuRows.Fill(new Rect(plan.Col + ViewsLayout.Gap * 0.5f, 0f, 1f, Mathf.Max(y, end)), MenuRows.Line);
                         y = Mathf.Max(y, end);
                     }
-                    else y = reg.DrawPage(SettingsPages.ViewsRunLinesB, 0f, y + MenuRows.BandGap, plan.Col) + 4f;
+                    else y = reg.DrawPageAt(SettingsPages.ViewsRunLinesB, 0f, y + MenuRows.BandGap, plan.Col) + 4f;
                 }
             }
-            else y = reg.DrawPage(SettingsPages.ViewsReplay, 0f, 0f, plan.Col) + 4f;
+            else y = reg.DrawPageAt(SettingsPages.ViewsReplay, 0f, 0f, plan.Col) + 4f;
             PreviewPart pv = reg.PreviewFor(_page == ViewsPages.RunLines ? SettingsPages.ViewsRunLines : SettingsPages.ViewsReplay);
             end = y;
             Rect fr;

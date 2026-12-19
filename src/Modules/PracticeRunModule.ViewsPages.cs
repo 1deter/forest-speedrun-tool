@@ -47,13 +47,6 @@ namespace ForestOverlay.Modules
 
         // --- shared pieces ------------------------------------------------------------------
 
-        private static GUIContent[] Words(string[] words)
-        {
-            GUIContent[] r = new GUIContent[words.Length];
-            for (int i = 0; i < words.Length; i++) r[i] = new GUIContent(words[i]);
-            return r;
-        }
-
         private static Rect RowRect(float x, float y, float w, RowLook k) { return new Rect(x, y, w, k.H); }
 
         private void QueueLineWrite() { _lineWriteAt = Time.unscaledTime + 0.5f; }

@@ -398,10 +398,10 @@ namespace ForestOverlay.Core
 
         /// Draws `page`: each group's heading band, then its rows, from `y` across `w`. A group
         /// with no row to show has no band. Returns the y below the page.
-        public float DrawPage(int page, float y, float w) { return DrawPage(page, 0f, y, w); }
+        public float DrawPage(int page, float y, float w) { return DrawPageAt(page, 0f, y, w); }
 
         /// DrawPage in a column from `x` (a Views page's second column).
-        public float DrawPage(int page, float x, float y, float w)
+        public float DrawPageAt(int page, float x, float y, float w)
         {
             int[] rows = _catalog.Rows(page);
             SettingGroup open = null;
