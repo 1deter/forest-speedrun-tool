@@ -356,9 +356,8 @@ namespace ForestOverlay.Modules
             GUI.color = new Color(keyTint.r, keyTint.g, keyTint.b, hot ? 0.86f : 0.28f);
             MFrameRect(key, GUI.color);
             GUI.color = was;
-            float lift = MenuRows.CapLift(11);   // ESC and BACK on the cap's centre line (Data/CapText, T-0969, I-0288)
-            MLabel(new Rect(key.x, key.y - lift, key.width, key.height), MEsc, 11, TextAnchor.MiddleCenter, keyTint);
-            MLabel(new Rect(key.xMax + 12f, by - lift, _mBackW + 4f, 26f), MBack, 18, TextAnchor.MiddleLeft, hot ? MHover : Color.white);
+            MLabel(key, MEsc, 11, TextAnchor.MiddleCenter, keyTint);
+            MLabel(new Rect(key.xMax + 12f, by, _mBackW + 4f, 26f), MBack, 18, TextAnchor.MiddleLeft, hot ? MHover : Color.white);
             if (WinPx.Button(back, GUIContent.none, _mFlat)) MenuBack("BACK");
             if (tabs.Count > 0) tabs[_active].DrawMenuFooter(new Rect(L, by, cw, 26f));
             }

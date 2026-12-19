@@ -176,7 +176,7 @@ namespace ForestOverlay.Modules
             float kw = MenuRows.KeyCap(x, y + footH * 0.5f, FeatKeyA, MenuRows.White);
             Rect allR = new Rect(x, y, kw + 12f + MenuRows.Width(all, 15, false) + 4f, footH);
             bool aHot = MenuRows.Hot(allR);
-            MenuRows.Text(new Rect(x + kw + 12f, y - MenuRows.CapLift(10), allR.width, footH), all, 15, TextAnchor.MiddleLeft, aHot ? MenuRows.Hover : MenuRows.White, false);
+            MenuRows.Text(new Rect(x + kw + 12f, y, allR.width, footH), all, 15, TextAnchor.MiddleLeft, aHot ? MenuRows.Hover : MenuRows.White, false);
             if (MenuRows.Click(allR)) FeaturesAll();
 
             float cw = MenuRows.Width(BoxContinue, 15, false), ew = MenuRows.Width(BoxEnter, 10, false) + 12f;
@@ -184,7 +184,7 @@ namespace ForestOverlay.Modules
             bool hot2 = MenuRows.Hot(go);
             Color tint2 = hot2 ? MenuRows.Hover : MenuRows.White;
             MenuRows.KeyCap(go.x, y + footH * 0.5f, BoxEnter, tint2);
-            MenuRows.Text(new Rect(go.x + ew + 12f, y - MenuRows.CapLift(10), cw + 2f, footH), BoxContinue, 15, TextAnchor.MiddleLeft, tint2, false);
+            MenuRows.Text(new Rect(go.x + ew + 12f, y, cw + 2f, footH), BoxContinue, 15, TextAnchor.MiddleLeft, tint2, false);
             if (MenuRows.Click(go)) AnswerFeatures("CONTINUE");
         }
     }

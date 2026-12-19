@@ -777,7 +777,7 @@ namespace ForestOverlay.Modules
             bool dh = ready && MenuRows.Hot(del);
             Color dt = !ready ? new Color(1f, 1f, 1f, 0.3f) : dh ? MenuRows.Hover : MenuRows.Red;
             MenuRows.KeyCap(del.x, y + 13f, EnterText, dt, MenuRows.CapSize);
-            MenuRows.Text(new Rect(del.x + ew + 12f, y - MenuRows.CapLift(MenuRows.CapSize), dw + 2f, 26f), DeleteText, 15, TextAnchor.MiddleLeft, dt, false);
+            MenuRows.Text(new Rect(del.x + ew + 12f, y, dw + 2f, 26f), DeleteText, 15, TextAnchor.MiddleLeft, dt, false);
             if (ready && MenuRows.Click(del)) { DeleteNow(); return; }
             // a click in the box that hits nothing is the box's
             Event e = Event.current;

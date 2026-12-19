@@ -376,14 +376,12 @@ namespace ForestOverlay.Modules
             }
             if (e.type != EventType.Repaint) return false;
             bool hover = _cursorFree && r.Contains(e.mousePosition);
-            // the word on its caps' text line: lifted by the caps' amount (Data/CapText, T-0969)
-            float ty = r.y - CapText.LiftPx(ModeHud.Cap.fontSize);
             if (blocked)
             {
-                ModeHud.Outlined(new Rect(r.x, ty, r.width + 4f, r.height), c, ModeHud.Bar, ModeHud.Blocked);
+                ModeHud.Outlined(new Rect(r.x, r.y, r.width + 4f, r.height), c, ModeHud.Bar, ModeHud.Blocked);
                 return false;
             }
-            ModeHud.Outlined(new Rect(r.x, ty, r.width + 4f, r.height), c, ModeHud.Bar, on || hover ? Color.white : ModeHud.Grey);
+            ModeHud.Outlined(new Rect(r.x, r.y, r.width + 4f, r.height), c, ModeHud.Bar, on || hover ? Color.white : ModeHud.Grey);
             if (on)
             {
                 float uy = Mathf.Round(r.y + r.height * 0.5f + 12f * ModeHud.S);

@@ -162,15 +162,12 @@ namespace ForestOverlay.Core
                 if (_dim[i]) GUI.color = new Color(1f, 1f, 1f, 0.7f);
                 ModeHud.DrawCap(new Rect(x, y + Mathf.Round((rowH - capH) * 0.5f), _cw[i], capH), _cap[i]);
                 x += _cw[i] + inner;
-                // the words on the cap's text line: lifted by the cap's own amount, so a rounding
-                // step between the two sizes never splits them (Data/CapText, T-0969)
-                float wy = y - CapText.LiftPx(ModeHud.Cap.fontSize);
                 if (_ww[i] > 0f)
                 {
-                    ModeHud.Outlined(new Rect(x, wy, _ww[i] + 4f, rowH), _word[i], ModeHud.Word, _dim[i] ? ModeHud.Grey : Color.white);
+                    ModeHud.Outlined(new Rect(x, y, _ww[i] + 4f, rowH), _word[i], ModeHud.Word, _dim[i] ? ModeHud.Grey : Color.white);
                     x += _ww[i] + inner;
                 }
-                if (_dw[i] > 0f) ModeHud.Outlined(new Rect(x, wy, _dw[i] + 4f, rowH), _detail[i], ModeHud.Detail);
+                if (_dw[i] > 0f) ModeHud.Outlined(new Rect(x, y, _dw[i] + 4f, rowH), _detail[i], ModeHud.Detail);
                 GUI.color = old;
             }
             return top;

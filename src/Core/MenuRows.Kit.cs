@@ -720,8 +720,7 @@ namespace ForestOverlay.Core
             bool hot = Hot(r);
             Color t = hot ? Hover : White;
             KeyCap(x, cy, EscCap, t, capSize, capH, capPad);
-            // the word on the cap's text line: lifted by the cap's own amount (Data/CapText, T-0969)
-            Text(new Rect(x + kw + 10f, r.y - CapLift(capSize), ww, r.height), word, size, TextAnchor.MiddleLeft, t, false);
+            Text(new Rect(x + kw + 10f, r.y, ww, r.height), word, size, TextAnchor.MiddleLeft, t, false);
             return Click(r);
         }
     }

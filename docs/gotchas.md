@@ -1384,13 +1384,13 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     determined). Anything of ours that must cover the game's IMGUI needs
     the layout pass on while it shows (`HudGate.NeedsLayout`).
 
-135. **IMGUI's middle anchor draws Montserrat about 0.1 em low.**
-    (2026-12-19, T-0969.) The author's small-window screenshots showed
-    key-cap text 1 px below the cap's centre at 11-12 px, in both cap kinds
-    (`MenuRows.KeyCap`, `ModeHud.DrawCap`); the mocks' browser centres the
-    same font. Unseen in plain rows, it shows inside a frame. Caps and every
-    word on their line are lifted by the cap's `Data/CapText.LiftPx` (whole
-    pixels; a word beside a menu cap subtracts `MenuRows.CapLift`).
-    The same screenshots showed Edit HUD's ESC cap without its bottom line:
-    an 18-unit cap in a 14.2-unit foot, cut by the list's group. A frame
-    drawn at a group's edge needs the group to run past it.
+135. **Measure pixels on a 1:1 game capture, never on a pasted screenshot.**
+    (2026-12-19, T-0969.) The author's screenshots (a display-scaled
+    desktop capture of a small window) seemed to show key-cap text 1 px
+    below centre, so cap text was lifted 0.1 em; the tester's 1:1 bridge
+    captures at 1080p and 1024x768 showed it was already centred within
+    1 px and the lift put it 1-2 px high (tasks/notes/PR92-check.md). The
+    lift was taken out. The same screenshots did show a real fault: Edit
+    HUD's ESC cap without its bottom line, an 18-unit cap in a 14.2-unit
+    foot cut by the list's group. A frame drawn at a group's edge needs the
+    group to run past it.

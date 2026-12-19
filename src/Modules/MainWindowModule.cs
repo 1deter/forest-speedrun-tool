@@ -564,7 +564,7 @@ namespace ForestOverlay.Modules
             bool hot = MenuRows.Hot(go);
             Color tint = hot ? MenuRows.Hover : MenuRows.White;
             MenuRows.KeyCap(go.x, y + fh * 0.5f, BoxEnter, tint);
-            MenuRows.Text(new Rect(go.x + kw + 12f, y - MenuRows.CapLift(10), cw + 2f, fh), BoxContinue, 13, TextAnchor.MiddleLeft, tint, false);
+            MenuRows.Text(new Rect(go.x + kw + 12f, y, cw + 2f, fh), BoxContinue, 13, TextAnchor.MiddleLeft, tint, false);
             if (MenuRows.Click(go)) AnswerBox("CONTINUE");
             QuestionKeys();
         }

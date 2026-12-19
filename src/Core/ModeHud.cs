@@ -139,15 +139,13 @@ namespace ForestOverlay.Core
             WinPx.Frame(r, 1f, white);   // each corner once, on the fill's own outline (T-0962)
             GUI.color = old;
             CapParts p = PartsOf(c);
-            // the text lifted to the frame's centre (IMGUI draws it low, Data/CapText); the drawn arrows are centred already
-            Rect tr = new Rect(r.x, r.y - CapText.LiftPx(Cap.fontSize), r.width, r.height);
-            if (p == null) { WinPx.Label(tr, c, Cap); return; }
+            if (p == null) { WinPx.Label(r, c, Cap); return; }
             // the text runs and the arrows from the left, the whole centred in the cap
             float x = Mathf.Round(r.x + (r.width - p.Width) * 0.5f);
             for (int i = 0; i < p.Count; i++)
             {
                 if (p.Arrow[i] >= 0) DrawArrow(new Rect(x, r.y, p.W[i], r.height), p.Arrow[i]);
-                else WinPx.Label(new Rect(x, tr.y, p.W[i] + 2f, r.height), p.Run[i], Cap);
+                else WinPx.Label(new Rect(x, r.y, p.W[i] + 2f, r.height), p.Run[i], Cap);
                 x += p.W[i];
             }
         }

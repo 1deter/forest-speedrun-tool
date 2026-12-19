@@ -144,22 +144,14 @@ namespace ForestOverlay.Core
         }
 
         /// A key cap `h` high with `padX` of room beside its text in all (Edit HUD's foot is
-        /// the mock's smaller cap, T-0969). The text is lifted to the frame's centre (Data/CapText).
+        /// the mock's smaller cap, T-0969).
         public static float KeyCap(float x, float cy, GUIContent key, Color tint, int size, float h, float padX)
         {
             float w = Width(key, size, false) + padX;
             Rect r = new Rect(x, cy - h * 0.5f, w, h);
             Frame(r, new Color(tint.r, tint.g, tint.b, tint.a * 0.4f));
-            Text(new Rect(r.x, r.y - CapLift(size), r.width, r.height), key, size, TextAnchor.MiddleCenter, tint, false);
+            Text(r, key, size, TextAnchor.MiddleCenter, tint, false);
             return w;
-        }
-
-        /// How far up (window units) the text of a cap at `capSize` is drawn, and every word on that
-        /// cap's line with it, so they share one line (Data/CapText, T-0969). A word beside a cap
-        /// subtracts this from its rect's y.
-        public static float CapLift(int capSize)
-        {
-            return ForestOverlay.Data.CapText.LiftPx(ForestOverlay.Data.UiScale.WindowFontPx(capSize, WinPx.K)) * Px;
         }
 
         /// The mouse is over `r` (no dropdown list open over it).
