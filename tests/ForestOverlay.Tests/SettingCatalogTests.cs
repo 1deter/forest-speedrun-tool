@@ -343,5 +343,14 @@ namespace ForestOverlay.Tests
             Assert.Equal(SettingGroup.Right, SettingGroups.Updates.Column);
             Assert.Equal(SettingGroup.Right, SettingGroups.Performance.Column);
         }
+
+        // T-0955 / I-0282: DEATHS, GAME and PAINT stay the one column of their mocks until the author picks.
+        [Fact]
+        public void DeathsGameAndPaintAreOneColumn()
+        {
+            foreach (var g in new[] { SettingGroups.Deaths, SettingGroups.Player, SettingGroups.World, SettingGroups.ItemCaps,
+                                      SettingGroups.PaintKeys, SettingGroups.Brush, SettingGroups.Marks })
+                Assert.Equal(SettingGroup.Left, g.Column);
+        }
     }
 }

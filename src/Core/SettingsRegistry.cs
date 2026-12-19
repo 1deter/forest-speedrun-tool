@@ -415,6 +415,8 @@ namespace ForestOverlay.Core
         {
             int[] rows = _catalog.Rows(page);
             if (_shown.Length < rows.Length) _shown = new bool[rows.Length];
+            // every row's condition is read before any row draws (as DrawPage does): a row that
+            // hangs on a tick above it follows a click one event later, by the next repaint
             for (int i = 0; i < rows.Length; i++) _shown[i] = Shown(_settings[rows[i]]);
             return DrawColumn(rows, -1, x, y, w);
         }
