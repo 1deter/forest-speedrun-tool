@@ -260,7 +260,7 @@ concept before changing its feature. Where the code lives:
   it the savestate way. **A new-game run spot** (T-0595, `newgame =
   <difficulty> <plane spawn>`, no start state) starts as the game's own
   New Game instead - the spawn pinned, the opening fast-forwarded under a
-  black cover (docs/run-mode.md *What starts a run*); it keeps a spawn
+  cover showing the game's loading screen (docs/run-mode.md *What starts a run*); it keeps a spawn
   like any spot (its wreck: Go, the map).
   **Keep loaded** (*Start state* row toggle, `keep = loaded`, not part of
   the route; T-0212, author 2026-10-10 - lab skip needs the endgame loaded
@@ -393,7 +393,7 @@ concept before changing its feature. Where the code lives:
   pick | SEGMENT); a board run's splits show even with no runs of your own.
 - **The HUD hides while the world is not on screen** (T-0604, author
   2026-12-09 and 2026-12-12): during a load, under the new-game start's
-  black cover and **on the whole title screen** - `Game/GameLoading.Now`
+  cover and **on the whole title screen** - `Game/GameLoading.Now`
   is true on the title and from launch to the first load
   (`Scene.FinishGameLoad` is false there), and the author wants the title
   clean. `Plugin.OnGUI` tells `ModuleHost` the screen (`HudGate.ScreenOf`:

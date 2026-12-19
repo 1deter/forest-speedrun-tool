@@ -2185,3 +2185,132 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   speedrun category ("all kind of irrelevant for quick runs"). Kept as is,
   named as a note on the moderators' page; no 1x tail, no fast-forward
   removal.
+
+## Answers 2026-12-19 (project thread: performance data, T-0953)
+
+- **Consent** (author, 2026-12-19): performance data rides the existing
+  send-runs yes, shown in the one-time first-start pop-up beside the send
+  question (a "Performance data" tick, on as it is) and as a toggle in
+  Settings > General, declared once through the registry
+  (`Site.SendPerformance`, row id `SettingRows.Perf`, `AskBeside` Runs;
+  the Settings row shows only while sending is on); no separate question.
+  Turning it off strips the summary from what is queued too, at send time.
+  A runner who answered the send question before the row existed never
+  sees the box again (the registry cannot re-ask one row of an answered
+  box), so for them alone the earlier one-time title-screen notice stays
+  (`Site.ToldPerformance`; answering the box sets it), and a send waits
+  for it. Wording: "stutters" everywhere a runner reads (ux review I-0285).
+- **A hitch is relative to the machine** (author, 2026-12-19): a frame over
+  2.5x the rolling ~2 s median and at least 4 ms above it, both adjustable
+  (`Site.PerfHitchRatio`, `Site.PerfHitchMinMs`). A fixed 50 ms misses small
+  stutters; at 300 fps a 12 ms frame is a visible stutter. Past the row cap
+  the longest rows are kept.
+- **One big hitch beats a stream of small ones** (author, 2026-12-19): if a
+  stutter has to happen, it is better as one long hitch than as a continuous
+  run of small ones - worse performance for longer is harder to play
+  through. So the site groups hitch rows into bursts (rows carry run ms and
+  length; no format change).
+
+## Settings registry (author, 2026-12-19, project thread decision card)
+
+- **A setting is declared once, before 1.0** (author, 2026-12-19; T-0954 to
+  T-0958). Asked how far the code was from "feature additions easily being
+  grouped visually and logically into their respective compartments ... a
+  new switch ... easily implemented visually into the one-time pop-up + a
+  settings toggle, without having to manually adjust a bunch of things
+  separately", the answer was: features are modular (one class, one
+  registration line), single settings are not (a consent switch took about
+  eight hand edits in four files). Offered a narrow slice now and the rest
+  after 1.0, the full registry after 1.0, or the full registry now, the
+  author picked **the full registry now**, "ideal as well for
+  maintainability and scalability".
+- **One set of rules for every frame and its groups** (author, same day):
+  "having a set ruling for all UI frames and their respective groupings ...
+  would then (if configured correctly) avoid any UI conflicts and issues".
+  So the registry is where a page's rules live, not each page's draw code:
+  the groups and their order in one list (`SettingGroups` in
+  `Data/SettingCatalog.cs`), a row's
+  place by group then order (`Data/SettingCatalog`, tested), one band, one
+  gap between groups and one row look per kind (`Core/SettingsRegistry`
+  through `MenuRows.Kit`). A page that is moved onto it stops laying rows
+  out by hand; T-0958's lint refuses a kit row drawn outside the registry
+  in a moved page.
+- **How it is built** (project thread, on the advisor's read, rule 16):
+  - the module that owns a value declares its row in `Initialise`
+    (`ctx.Settings.Tick / Choice / Slider / ActionWord`); a row the kit has
+    no shape for is a `Part` its module draws at its place in the group, so
+    every row has a declared place even when its drawing is its own;
+  - config keys do not move: a declaration wraps the entry the module
+    already binds;
+  - a first-open box's rows are the settings flagged for it (`.Ask` with
+    the module's own asked flag for the existing two, `AskBeside` for a row
+    that rides with another's question, `AskOnce` for a new one: the
+    registry keeps `[Asked] <id>`); a tick by hand still counts as the
+    answer; the box is sized by the rows that show;
+  - the Overlay features box stays as built (it overlays the page, applies
+    at once, and is already driven by `FeatureSet`); it is not merged with
+    the first-start box;
+  - isolation as the host's: a row that throws is dropped and logged, a
+    disabled module's rows go with it;
+  - a moved page is pixel-for-pixel what it was (the accepted mocks still
+    rule, *Match the mock for now*); each moved page is matched in game
+    against its mock and against the release before it;
+  - order: GENERAL and the first-start box (T-0954), then DEATHS / GAME /
+    PAINT (T-0955), Views (T-0956), Edit HUD's option rows, the splits
+    options and the Practice edit rows (T-0957), then the bridge command,
+    search rows and the lint (T-0958). KEYS is already declared
+    (`HotkeyMap.Add`).
+  - a new row still needs its place in a mock (ux.md); the registry makes
+    placing it one line, it does not decide where it goes.
+- **A page fills its right-hand side before it scrolls** (author,
+  2026-12-19, project chat, T-0960): "settings -> general on the practice
+  tool seems to turn into a vertically scrolling list, where it could
+  instead put some of the extra vertical rows in the right pane (the right
+  side of the UI is unused in this frame)". No mock shows the practice
+  file's whole GENERAL (T-0712-settings has the run file's column,
+  T-0712-first-open the practice groups' column), so the rule is the
+  registry's, one for every page: each group names its column
+  (`SettingGroup.Column`, left unless it says right); a page draws two
+  640 px columns side by side when it is wide enough for both and each has
+  a row to show, else one column in the groups' order
+  (`SettingCatalog.TwoColumns`, tested). Fixed per group, not flowed by
+  height: a note appearing under a row never makes a group jump columns.
+  GENERAL: OVERLAY FEATURES and KEY HINTS left, RUNNER / SENDS / UPDATES /
+  PERFORMANCE right, so each column is its mock's; the run file has only
+  the right-hand groups and stays one column. The split is one line per
+  group in `SettingGroups` if the author wants it otherwise. GAME (its item
+  caps grow) and KEY REMAPS are one mock column too: the same rule is
+  theirs when T-0955 moves them, a design call parked there.
+- **Every split frame keeps its vertical line** (author, 2026-12-19,
+  project chat, T-0963; answers I-0278): "we should retain the vertical
+  line spacer for all frames where there's a split ... a nice minimal
+  design choice that separates the two frames visually". One helper,
+  `MenuRows.ColumnRule` (one device pixel, the row lines' grey, midway in
+  the gap, the longer column's height): the registry draws it on every
+  two-column page, Settings > KEYS has it too (its mock had none; the
+  author's word is later), Views and the Practice panes already did.
+- **No corner pixel of a box is drawn twice** (author, 2026-12-19, project
+  chat with a screenshot of ESC BACK, T-0962): "the lines overlap in the
+  corners creating unintentional dots ... clean this up for all the
+  boxes". A see-through edge drawn as four full-length lines is twice as
+  bright where they cross; `MenuRows.Frame` and the hand-drawn frames stop
+  the side lines short of the top and bottom ones.
+- **The new-game start's cover looks like the game's loading screen**
+  (author, 2026-12-19, project thread, T-0949): "we should look like the
+  game's loading screen so it's a clean interface" - not black / loading
+  screen / black. The game's own loading screen object is never held up
+  (its readers, game-notes); the cover is our own copy of it instead,
+  drawn from the game's own logo texture and font, LOADING pulsing,
+  from the click to control, with the logo sweeping in like the game's
+  bar (author, 2026-12-19: "a sweep would be ideal - so it feels true
+  to vanilla's UX ... a progress bar moving along accurately with a
+  load": it follows the game's own load progress while it loads, and
+  real time against the last start's lengths over the hop and the
+  opening) (two rounds of a
+  screen copy failed in game: the title's screen lives under 3 s and its
+  logo follows the load, so a copy looked stuck). Esc is blocked under
+  the cover: it opened the pause menu behind the loading screen and hung
+  the start (vanilla's own loading screen has the same hole).
+- **Mouse look is held under the new-game start's cover** (author's
+  report, 2026-12-19, project thread, T-0947: mouse movement bled through
+  it and turned the camera at control).

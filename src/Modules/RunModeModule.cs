@@ -75,6 +75,7 @@ namespace ForestOverlay.Modules
         {
             base.Initialise(ctx);
             _upload = Host.Find<RunUploadModule>();
+            _perfSampler = ctx.Perf.Create();
             InitCodes(ctx);
             InitCategories(ctx);
             InitNewGame(ctx);

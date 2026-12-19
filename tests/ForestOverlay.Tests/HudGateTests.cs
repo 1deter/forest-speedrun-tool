@@ -142,5 +142,14 @@ namespace ForestOverlay.Tests
             Assert.False(HudGate.TitleLine(false, true));    // the world, or the HUD editor: the HUD's own title line
             Assert.False(HudGate.TitleLine(true, false));    // the overlay is switched off
         }
+    
+        [Fact]
+        public void The_layout_pass_runs_for_a_window_or_the_cover_only()
+        {
+            Assert.False(HudGate.NeedsLayout(true, false, false));   // nothing of ours up: the perf fix holds
+            Assert.True(HudGate.NeedsLayout(true, true, false));     // a window or a notice
+            Assert.True(HudGate.NeedsLayout(true, false, true));     // the start's cover (T-0949: else drawn under the game's fade)
+            Assert.True(HudGate.NeedsLayout(false, false, false));   // the perf fix off
+        }
     }
 }

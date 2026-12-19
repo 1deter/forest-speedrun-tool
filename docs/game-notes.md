@@ -1581,7 +1581,10 @@ a new instance right after the capture. The odd `Rock` / `Small Rock` not
 at capture is the player's `GreebleLayer` (`Standard`: `SmallRock`,
 `Rock`, `lb_groundTarget`; spawned as `Pooling/Pool_PickUps/
 Rock_High(Clone)00N`): a 270 m trip and back moved one 4.6 m and dropped
-another - random per spawn, below.
+another - random per spawn, below. Since T-0532 a Full load's pickups step
+skips these `Pool_PickUps/Rock_*(Clone)` rocks: they re-roll between Rock and
+Small Rock, so a live surplus is no sign one was taken (felled-tree
+`Log(Clone)` are not skipped).
 
 ## The weapon across a cutscene (IL, v0.24.28)
 
@@ -2367,6 +2370,60 @@ off). `lb_BirdController.Update` returns while it is active, and
 `CaveTriggers.CaveDoorRoutine` read it too: holding it up past a load
 changes the game. The title's own loading screen is
 `TitleSceneMain/Loading` (LoadAsync).
+
+**The two loading screens of a new game** (IL + bridge, 2026-12-19, T-0949;
+trees, rects and shots: tasks/notes/T-0949-loading-research.md). Title:
+`TitleSceneMain/Loading` (`LoadAsync`, inactive until New Game; its `Start`
+destroys the title menu and it lives on through the scene load). In game:
+`HudGui/HUD_Ngui/LoadCam`. Both hold the same logo block under
+`LoadingProgress`: a black `Hud` / `FlatWhite` sprite as backdrop, and a
+`UIPanel` "Panel - Mask" with `Clipping.TextureMask`, clip texture
+`Loading_Logo_Full white` (369x160), holding a grey backing sprite and the
+UITexture "Sprite - Progress" (`Loading_Progress`, 409x169, yellow). The
+logo is 386 x 163 px in the middle of a 1920x1080 screen. The reveal is
+`TheForest.UI.LoadingProgress.Update` sliding that texture's local x from
+-520 to 0 by the static `LoadingProgress.Progress`, eased over ~17 Updates:
+no fill amount, shader value or animation. `Progress` is `async.progress x
+0.5` on the title screen (it stops at 0.45: "FOR" lit) and 0.6 + step / 5
+x 0.4 in `LoadSave.Activation` (0.68, 0.92, 1). At Progress 0 only the F's
+stem is lit. The title screen adds LOADING (Montserrat-Medium, pulsing
+`TweenAlpha`) and a hint (`HintText`: one of the first 10 of 11 texts, on
+the `Hint_Splash` texture); LoadCam's `LoadingHolder` (LOADING) is off in a
+new game, so it shows the logo alone. Both cameras are perspective (fov
+60) on UI roots that fit the height. `Loading_Progress` and
+`Loading_Logo_Full white` stay loaded in game (the same objects, found by
+`Resources.FindObjectsOfTypeAll`); `Hint_Splash` unloads with the title.
+A vanilla new game here: title screen from the first frame (never black,
+mean brightness 2.6-3.5 of 255) to 2.8 s, with one ~1.7 s frame at the
+end; LoadCam 2.8-3.7 s; black to 4.4 s; then the plane fades in.
+
+**The opening's black is an IMGUI fade** (IL + bridge, 2026-12-19, T-0949;
+tasks/notes/T-0949-gap.md). `planecrash_ANIM_crash/CutSceneController` has a
+second PlayMaker FSM, `cameraFadeFSM` (`wait`, `camOn`, `camOff`): `camOff`
+is `CameraFadeOut` (black, alpha 1, time 0) and `camOn` `CameraFadeIn` over
+the FSM's `time` (game time). Their `OnGUI` draws a full-screen texture in
+`GUI.color`, called by the scene's `PlayMakerGUI` (`TriggerCutScene.PMGui`,
+off after the opening; `useGUILayout = enableGUILayout`, False; never sets
+`GUI.depth`). It is black from the plane's first frame for ~4.7 s at the
+start's x3, over everything a camera draws (the game's loading camera too:
+vanilla's black 3.75-4.4 s). It covers another script's IMGUI only while
+that script's `useGUILayout` is off (gotcha 134).
+
+**No input state is held while loading** (IL + bridge, 2026-12-19, T-0949).
+`Input.SetState(Locked, true)` has one caller, the Timmy pickup; the
+loading screens, the plane and the wake-up run with `World` on (the
+Default Rewired map). Input is stopped by components: in the plane and the
+wake-up `LocalPlayer.Inventory.enabled` and `FpCharacter.enabled` are
+false (Esc, the inventory key, W, crouch, run do nothing; Jump / Skip
+skips the plane, `TriggerCutScene.Update`). During the in-game loading
+screen the inventory component is enabled (`CurrentView` Loading), so
+**Esc opens the pause menu behind the loading screen and the load hangs at
+timeScale 0** - in vanilla too, where more Esc presses did not close it
+(`HudGui.TogglePauseMenu(false)` does). `Locked` makes `ForceRefreshState`
+turn every Rewired map category off: live it blocks W, Run, Esc, the
+inventory key, Jump and Crouch, and it outranks Menu and World.
+`Input.GetKeyDown(KeyCode)` and `GetMouseButtonDown` read `UnityEngine.Input`
+and are outside it.
 
 **FMOD's master channel group is free** (live members, 2026-12-09).
 `FMOD_StudioSystem.instance.LowLevelSystem.getMasterChannelGroup` ->

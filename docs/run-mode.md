@@ -190,14 +190,23 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   (a `Skip` button-down through a `TheForest.Utils.Input.GetButtonDown`
   postfix, only until the cutscene took it); the crash and wake-up at
   `timeScale` 10 until control (FpCharacter on, inventory in World
-  view). Hidden: a black cover (the plugin's OnGUI, under the HUD) from
+  view). Hidden: a cover (the plugin's OnGUI, under the HUD; drawn as the
+  game's loading screen from its own logo texture and font - the logo
+  grey with its lit part sweeping in as the start goes (the game's own
+  load progress while it loads, real time against the last start's
+  lengths for the hop and the opening; `Data/LoadingSweep`), LOADING
+  pulsing, `Game/LoadingLook` + `Data/LoadingLayout`,
+  T-0949; black if the logo is not found) from
   the click over the hop to the title and over the whole game scene
-  until control - the title's own loading screen shows between; the
+  until control, the title's own loading screen included (only shown
+  between when the logo is not found); the
   game's own loading screen object is never held (birds and three other
   readers wait on it). Mouse look reads 0 while the cover is up (a
   `TheForest.Utils.Input.GetAxis` postfix, only `Mouse X` / `Mouse Y`,
   T-0947: a mouse moved under it turned the camera the runner got at
-  control). At control the game's slot is set to none, as a
+  control), and Esc's button-down reads false (T-0949: it opened the
+  pause menu behind the loading screen and hung the start). At control
+  the game's slot is set to none, as a
   preset load does (a New Game keeps the slot the menu last used): a
   save in the run asks for a slot, and picking one that holds a save
   asks before overwriting. Silent: FMOD's master channel group muted from
@@ -518,6 +527,22 @@ still read and are checked with their four; new logs start
 what the site received, on time" and that a moderator compares a
 record's path and events with the video (T-0479).
 
+**The performance summary** (T-0953, `src/Data/PerfSummary` / `PerfSampler`,
+`Core/PerfFeed`): with the runner's send answer yes and `[Site]
+SendPerformance` on (the default; the first-start box's "Performance data" row beside the send
+question and Settings > General "Performance data", one declaration; for a
+runner who answered the send question before that row, a one-time notice,
+`ToldPerformance`, shown at the title screen or when a run's summary is
+queued, never while a run clock or attempt is running; a send waits for it,
+`PerfSummary.NoticeDue`; answering the box sets the flag), an attempt's log ends with
+`[perf]` and its `perf` lines (frame time by area and split, a 1 ms
+histogram per area, every hitch (a frame over `[Site] PerfHitchRatio` (2.5) x the median of the last ~2 s and `PerfHitchMinMs` (4) above it) with its
+place and cause, loads, GCs, the PC and settings; past 500 hitch rows the
+rest are folded into `perf.burst` aggregates (256 at most; past that only a `perf.overflow` tally, no span), not dropped). It follows the report,
+is not folded into the chain and the site's `Replay.Perf` holds it; a log
+without it reads as before. The line format is in the header of
+`Data/PerfSummary.cs`; the same lines end a finished run's `.run` text.
+
 **What the site knows that a cheater cannot make up**: the nonce (random,
 given when the attempt starts, so no code can be computed before then)
 and its own clock for every checkpoint (the head after a step, about once
@@ -554,7 +579,7 @@ closing; the code box, `[RunMode] CodeX / CodeY / CodeSize`, drawn by
 `DrawScreenAlways` - shown with F5's overlay hidden too, and over a
 loading screen and the title screen while an attempt is open (between
 attempts and after a finish nothing shows there), never under
-the new-game start's black cover: `ModuleHost.Shows(HudPiece.RunCode)`,
+the new-game start's cover: `ModuleHost.Shows(HudPiece.RunCode)`,
 T-0604, T-0779; a valid run shows the code alone, no run number - a
 flagged one NOT VALID and its reason under it),
 `Modules/RunUploadModule.Attempts` (the nonce request, tried ~25 s; the

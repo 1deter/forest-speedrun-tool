@@ -61,6 +61,11 @@ namespace ForestOverlay.Data
     //                               its frame. Logs from before have none.
     //   end|<real ms>|<reason>|<final timer ms or ->
     //   [report]                    the run report, not folded (a claim)
+    //   [perf]                      the performance summary (T-0953, Data/PerfSummary):
+    //                               `perf` lines after the report, not folded; only when
+    //                               the runner sends performance data. Replay.Perf holds
+    //                               them; a reader that does not know the section sees it
+    //                               as the end of the report text.
     // ------------------------------------------------------------------
     public sealed class AttemptChain
     {
@@ -69,6 +74,7 @@ namespace ForestOverlay.Data
         public const string FormatLineV1 = "forest-attempt 1";
         public const int CodeLength = 6, CodeLengthV1 = 4;
         public const string ReportMarker = "[report]";
+        public const string PerfMarker = "[perf]";
         public const string Alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
         public const string NoCode = "------";
 
@@ -106,10 +112,35 @@ namespace ForestOverlay.Data
             return chainText + ReportTail(report);
         }
 
+        /// The same with a performance section after the report (perf = PerfSummary.Write(), "" = none).
+        public static string WithReport(string chainText, string report, string perf)
+        {
+            return chainText + ReportTail(report, perf);
+        }
+
         /// What follows the chain lines in the whole log: the marker, then the report.
         public static string ReportTail(string report)
         {
             return ReportMarker + "\n" + (report ?? "");
+        }
+
+        /// The log without its [perf] section (it follows the chained lines and the report, so
+        /// the chain is unchanged); the same text when it has none.
+        public static string StripPerf(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            string mark = "\n" + PerfMarker + "\n";
+            int at = text.IndexOf(mark, StringComparison.Ordinal);
+            return at < 0 ? text : text.Substring(0, at + 1);
+        }
+
+        /// ... and, when there is a summary, the [perf] marker and its lines after the report.
+        public static string ReportTail(string report, string perf)
+        {
+            string tail = ReportTail(report);
+            if (string.IsNullOrEmpty(perf)) return tail;
+            if (!tail.EndsWith("\n")) tail += "\n";
+            return tail + PerfMarker + "\n" + perf;
         }
 
         /// An open log left by a game that closed mid-attempt, as it is sent.
@@ -382,6 +413,8 @@ namespace ForestOverlay.Data
             public string EndReason = "";
             public long EndMs = -1, FinalTimerMs = -1;
             public string Report = "";
+            /// The `[perf]` section after the report: PerfSummary lines, "" = none.
+            public string Perf = "";
             public string FinalHead = "";
 
             /// The step with number n, or null.
@@ -439,7 +472,11 @@ namespace ForestOverlay.Data
                     string line = lines[i];
                     if (line == ReportMarker)
                     {
-                        r.Report = string.Join("\n", lines, i + 1, lines.Length - i - 1).TrimEnd('\n');
+                        int end = lines.Length;
+                        for (int k = i + 1; k < lines.Length; k++)
+                            if (lines[k] == PerfMarker) { end = k; break; }
+                        r.Report = string.Join("\n", lines, i + 1, end - i - 1).TrimEnd('\n');
+                        if (end < lines.Length) r.Perf = string.Join("\n", lines, end + 1, lines.Length - end - 1).TrimEnd('\n');
                         break;
                     }
                     if (line.Length == 0)
@@ -657,10 +694,16 @@ namespace ForestOverlay.Data
         /// text as AttemptChain.WithReport), and the stream is closed.
         public void Finish(AttemptChain chain, string report)
         {
+            Finish(chain, report, "");
+        }
+
+        /// ... with the performance section after the report ("" = none).
+        public void Finish(AttemptChain chain, string report, string perf)
+        {
             try
             {
                 Sync(chain);
-                Write(AttemptChain.ReportTail(report));
+                Write(AttemptChain.ReportTail(report, perf));
             }
             finally { Close(); }
         }

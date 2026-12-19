@@ -310,6 +310,23 @@ namespace ForestOverlay.Core
         /// A texture at a rect already in screen pixels (whole numbers: one texel is one screen pixel, T-0593).
         public static void DrawTexturePx(Rect px, Texture t) { GUI.DrawTexture(px, t); }
 
+        private static readonly float[] FrameRects = new float[16];
+
+        /// A frame inside `r` (window units), its lines `line` units thick, in the current
+        /// GUI.color: every line on whole screen pixels, the sides between the top and bottom
+        /// lines, the far lines on the last pixels a fill of `r` lights (Data/BoxLines). So no
+        /// pixel of it is drawn twice, none is left out and it sits exactly on the box's fill
+        /// (T-0962). The one place a frame's four lines are drawn. Repaint only is the caller's check.
+        public static void Frame(Rect r, float line, Texture t)
+        {
+            int n = BoxLines.Frame(r.x, r.y, r.width, r.height, line, K, FrameRects);
+            for (int i = 0; i < n; i++)
+            {
+                int o = i * 4;
+                GUI.DrawTexture(new Rect(FrameRects[o], FrameRects[o + 1], FrameRects[o + 2], FrameRects[o + 3]), t);
+            }
+        }
+
         /// The screen pixel the window-unit coordinate lands on.
         public static float PxOf(float units) { return UiScale.WindowPx(units, K); }
         public static void DrawTexture(Rect r, Texture t, ScaleMode mode) { GUI.DrawTexture(Px(r), t, mode); }

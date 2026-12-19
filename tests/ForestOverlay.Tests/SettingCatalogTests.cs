@@ -1,0 +1,320 @@
+using ForestOverlay.Data;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // T-0954: the settings registry's pure half - a page's rows by group then order, the
+    // first-start box's rows and which of them show.
+    public class SettingCatalogTests
+    {
+        private static readonly SettingGroup A = new SettingGroup("t.a", 7, "A", 10);
+        private static readonly SettingGroup B = new SettingGroup("t.b", 7, "B", 20);
+        private static readonly SettingGroup Other = new SettingGroup("t.other", 8, "OTHER", 5);
+
+        private static SettingDef Def(string id, SettingGroup g, int order)
+        {
+            return new SettingDef { Id = id, Kind = SettingKind.Tick, Group = g, Order = order, Label = id };
+        }
+
+        private static SettingCatalog With(params SettingDef[] defs)
+        {
+            var c = new SettingCatalog();
+            string why;
+            foreach (SettingDef d in defs) Assert.True(c.Add(d, out why), why);
+            return c;
+        }
+
+        private static string[] Ids(SettingCatalog c, int[] rows)
+        {
+            var a = new string[rows.Length];
+            for (int i = 0; i < rows.Length; i++) a[i] = c.At(rows[i]).Id;
+            return a;
+        }
+
+        [Fact]
+        public void APagesRowsRunByGroupThenOrderWhateverOrderTheyWereDeclaredIn()
+        {
+            SettingCatalog c = With(Def("b2", B, 20), Def("a2", A, 20), Def("x", Other, 1), Def("b1", B, 10), Def("a1", A, 10));
+            Assert.Equal(new[] { "a1", "a2", "b1", "b2" }, Ids(c, c.Rows(7)));
+            Assert.Equal(new[] { "x" }, Ids(c, c.Rows(8)));
+            Assert.Empty(c.Rows(99));
+        }
+
+        [Fact]
+        public void RowsOnOnePlaceKeepTheOrderTheyWereDeclaredIn()
+        {
+            SettingCatalog c = With(Def("first", A, 10), Def("second", A, 10), Def("third", A, 10), Def("zero", A, 5));
+            Assert.Equal(new[] { "zero", "first", "second", "third" }, Ids(c, c.Rows(7)));
+        }
+
+        [Fact]
+        public void TwoGroupsOnOnePlaceStayApart()
+        {
+            var g1 = new SettingGroup("t.g1", 7, "ONE", 10);
+            var g2 = new SettingGroup("t.g2", 7, "TWO", 10);
+            SettingCatalog c = With(Def("p", g2, 1), Def("q", g1, 1), Def("r", g2, 2), Def("s", g1, 2));
+            Assert.Equal(new[] { "q", "s", "p", "r" }, Ids(c, c.Rows(7)));
+        }
+
+        [Fact]
+        public void ASettingAddedLaterTakesItsPlaceAndTheVersionMoves()
+        {
+            SettingCatalog c = With(Def("a1", A, 10), Def("a3", A, 30));
+            int[] before = c.Rows(7);
+            int v = c.Version;
+            string why;
+            Assert.True(c.Add(Def("a2", A, 20), out why));
+            Assert.NotEqual(v, c.Version);
+            Assert.Equal(2, before.Length);   // the old layout is not changed under its reader
+            Assert.Equal(new[] { "a1", "a2", "a3" }, Ids(c, c.Rows(7)));
+        }
+
+        [Fact]
+        public void ASettingWithNoIdNoGroupOrATakenIdIsRefused()
+        {
+            var c = new SettingCatalog();
+            string why;
+            Assert.False(c.Add(null, out why));
+            Assert.False(c.Add(Def("", A, 1), out why));
+            Assert.Equal("no id", why);
+            Assert.False(c.Add(new SettingDef { Id = "g" }, out why));
+            Assert.Equal("no group", why);
+            Assert.True(c.Add(Def("one", A, 1), out why));
+            Assert.False(c.Add(Def("one", B, 1), out why));
+            Assert.Equal("declared twice", why);
+            Assert.Equal(1, c.Count);
+            Assert.Same(A, c.At(0).Group);   // the first declaration stands
+        }
+
+        [Fact]
+        public void PageOfFindsTheSettingsPage()
+        {
+            SettingCatalog c = With(Def("a1", A, 10), Def("x", Other, 1));
+            Assert.Equal(7, c.PageOf("a1"));
+            Assert.Equal(8, c.PageOf("x"));
+            Assert.Equal(-1, c.PageOf("nobody"));
+            Assert.Equal(-1, c.PageOf(null));
+            Assert.Equal(-1, c.IndexOf("nobody"));
+        }
+
+        private static SettingDef Asked(string id, int askOrder, string with)
+        {
+            SettingDef d = Def(id, A, 1);
+            d.AskBox = "box";
+            d.AskOrder = askOrder;
+            d.AskWith = with;
+            return d;
+        }
+
+        [Fact]
+        public void ThePerformanceRowSitsAfterRunsAndHoldBackAndRidesBesideTheRunsQuestion()
+        {
+            // from the constants RunUploadModule declares the rows with (T-0953): Sends group, asked beside Runs
+            SettingGroup sends = SettingGroups.Sends;
+            SettingDef perf = Def(SettingRows.Perf, sends, SettingRows.PerfOrder);
+            perf.AskBox = AskBoxes.FirstStart; perf.AskOrder = SettingRows.PerfAskOrder; perf.AskWith = SettingRows.Runs;
+            SettingDef runs = Def(SettingRows.Runs, sends, SettingRows.RunsOrder);
+            runs.AskBox = AskBoxes.FirstStart; runs.AskOrder = SettingRows.RunsAskOrder;
+            SettingCatalog c = With(Def("site.postPbs", sends, 40), perf, Def("site.holdBack", sends, 20), runs);
+            Assert.Equal(new[] { SettingRows.Runs, "site.holdBack", SettingRows.Perf, "site.postPbs" }, Ids(c, c.Rows(SettingsPages.General)));
+            Assert.Equal(new[] { SettingRows.Runs, SettingRows.Perf }, Ids(c, c.AskRows(AskBoxes.FirstStart)));
+            // a runner who answered Runs before: nothing needs asking, so the row is not shown by itself
+            int[] rows = c.AskRows(AskBoxes.FirstStart);
+            var needs = new bool[rows.Length];
+            var shown = new bool[rows.Length];
+            Assert.Equal(0, c.AskShown(rows, needs, shown));
+            needs[0] = true;
+            Assert.Equal(2, c.AskShown(rows, needs, shown));
+        }
+
+        [Fact]
+        public void ABoxesRowsRunInTheirAskOrderAndOnlyItsOwn()
+        {
+            SettingDef other = Def("elsewhere", A, 1);
+            other.AskBox = "another";
+            SettingCatalog c = With(Asked("updates", 30, "runs"), other, Def("plain", A, 2), Asked("runs", 10, null), Asked("problems", 20, null));
+            Assert.Equal(new[] { "runs", "problems", "updates" }, Ids(c, c.AskRows("box")));
+            Assert.Equal(new[] { "elsewhere" }, Ids(c, c.AskRows("another")));
+            Assert.Empty(c.AskRows("none"));
+            Assert.Empty(c.AskRows(null));
+        }
+
+        [Theory]
+        // runs asked, problems asked -> shown: runs, problems, updates
+        [InlineData(true, true, true, true, true, 3)]
+        // only problems left: its row alone (the update check rides with runs)
+        [InlineData(false, true, false, true, false, 1)]
+        // only runs left: runs and the update check
+        [InlineData(true, false, true, false, true, 2)]
+        // everything answered: no box
+        [InlineData(false, false, false, false, false, 0)]
+        public void ARowShowsWhileItsQuestionIsOpenOrTheOneItRidesWithIs(bool runs, bool problems, bool showRuns, bool showProblems, bool showUpdates, int count)
+        {
+            SettingCatalog c = With(Asked("runs", 10, null), Asked("problems", 20, null), Asked("updates", 30, "runs"));
+            int[] rows = c.AskRows("box");
+            var shown = new bool[rows.Length];
+            int n = c.AskShown(rows, new[] { runs, problems, false }, shown);
+            Assert.Equal(count, n);
+            Assert.Equal(new[] { showRuns, showProblems, showUpdates }, shown);
+        }
+
+        [Fact]
+        public void ARiderNeverShowsByItselfNorBehindAnotherRider()
+        {
+            SettingCatalog c = With(Asked("runs", 10, null), Asked("updates", 20, "runs"), Asked("chained", 30, "updates"), Asked("lost", 40, "nobody"));
+            int[] rows = c.AskRows("box");
+            var shown = new bool[rows.Length];
+            // a rider's own `needs` is ignored
+            Assert.Equal(0, c.AskShown(rows, new[] { false, true, true, true }, shown));
+            Assert.Equal(2, c.AskShown(rows, new[] { true, false, false, false }, shown));
+            Assert.Equal(new[] { true, true, false, false }, shown);
+        }
+
+        [Fact]
+        public void TheMaskChangesWhenARowComesOrGoes()
+        {
+            Assert.Equal(0, SettingCatalog.AskMask(new[] { false, false, false }, 3));
+            Assert.Equal(5, SettingCatalog.AskMask(new[] { true, false, true }, 3));
+            Assert.Equal(1, SettingCatalog.AskMask(new[] { true, true, true }, 1));
+        }
+
+        [Fact]
+        public void GeneralsGroupsRunInTheMocksOrderOnOnePage()
+        {
+            SettingGroup[] g = { SettingGroups.Features, SettingGroups.KeyHints, SettingGroups.Runner, SettingGroups.Sends, SettingGroups.Updates, SettingGroups.Performance };
+            for (int i = 0; i < g.Length; i++)
+            {
+                Assert.Equal(SettingsPages.General, g[i].Page);
+                if (i > 0) Assert.True(g[i - 1].Order < g[i].Order);
+            }
+        }
+
+        [Fact]
+        public void AskPutsADeclaredSettingInABoxAndRefusesTheRest()
+        {
+            SettingCatalog c = With(Def("runs", A, 1), Def("updates", A, 2));
+            string why;
+            Assert.False(c.Ask("nobody", "box", 1, null, out why));
+            Assert.Equal("not declared", why);
+            Assert.False(c.Ask("runs", null, 1, null, out why));
+            Assert.Equal("names no box", why);
+            Assert.False(c.Ask("runs", "", 1, null, out why));
+            Assert.False(c.Ask("runs", "box", 1, "runs", out why));
+            Assert.Equal("rides with itself", why);
+            Assert.Empty(c.AskRows("box"));
+            Assert.True(c.Ask("updates", "box", 30, "runs", out why));
+            Assert.True(c.Ask("runs", "box", 10, null, out why));
+            Assert.Equal(new[] { "runs", "updates" }, Ids(c, c.AskRows("box")));
+            Assert.Equal("runs", c.At(c.IndexOf("updates")).AskWith);
+        }
+
+        [Fact]
+        public void ASettingAskedAfterTheBoxWasFirstReadStillShows()
+        {
+            SettingCatalog c = With(Def("runs", A, 1), Def("late", A, 2));
+            string why;
+            Assert.True(c.Ask("runs", "box", 10, null, out why));
+            Assert.Single(c.AskRows("box"));   // read once: cached
+            int v = c.Version;
+            Assert.True(c.Ask("late", "box", 5, null, out why));
+            Assert.NotEqual(v, c.Version);
+            Assert.Equal(new[] { "late", "runs" }, Ids(c, c.AskRows("box")));
+        }
+
+        [Fact]
+        public void AQuestionStartsOffAndARowBesideItStartsAtItsOwnValue()
+        {
+            var t = new AskTicks();
+            Assert.False(t.Ready);
+            // rows: a question whose setting happens to be on, a question that is off, a rider on, a rider off
+            t.Start(new[] { false, false, true, true }, new[] { true, false, true, false });
+            Assert.True(t.Ready);
+            Assert.False(t.Value(0));   // never ticked for the runner, whatever the setting holds
+            Assert.False(t.Value(1));
+            Assert.True(t.Value(2));
+            Assert.False(t.Value(3));
+        }
+
+        [Fact]
+        public void TheTicksAreKeptUntilTheAnswerThenStartAgain()
+        {
+            var t = new AskTicks();
+            t.Start(new[] { false, true }, new[] { false, true });
+            t.Toggle(0);
+            t.Toggle(1);
+            // a second Start before the answer (a redraw) keeps what the runner ticked
+            t.Start(new[] { false, true }, new[] { false, true });
+            Assert.True(t.Value(0));
+            Assert.False(t.Value(1));
+            t.Answered();
+            Assert.False(t.Ready);
+            t.Start(new[] { false, true }, new[] { false, true });
+            Assert.False(t.Value(0));
+            Assert.True(t.Value(1));
+        }
+
+        [Fact]
+        public void ATickOutsideTheBoxIsOffAndATogglingItDoesNothing()
+        {
+            var t = new AskTicks();
+            Assert.False(t.Value(0));
+            t.Toggle(3);
+            t.Start(new[] { true }, new[] { true });
+            Assert.False(t.Value(-1));
+            Assert.False(t.Value(1));
+            t.Toggle(-1);
+            Assert.True(t.Value(0));
+        }
+
+        // T-0960: the one rule for a page's columns.
+        private static readonly SettingGroup L = new SettingGroup("t.l", 9, "L", 10, SettingGroup.Left);
+        private static readonly SettingGroup R = new SettingGroup("t.r", 9, "R", 20, SettingGroup.Right);
+        private const float Col = 100f, Gap = 10f;
+
+        [Fact]
+        public void AGroupIsOnTheLeftUnlessItSaysRight()
+        {
+            Assert.Equal(SettingGroup.Left, A.Column);
+            Assert.Equal(SettingGroup.Right, R.Column);
+            Assert.Equal(SettingGroup.Left, new SettingGroup("t.x", 1, "X", 1, 7).Column);
+        }
+
+        [Fact]
+        public void TwoColumnsWhenThereIsRoomAndEachHasARowToShow()
+        {
+            SettingCatalog c = With(Def("l1", L, 1), Def("r1", R, 1), Def("r2", R, 2));
+            int[] rows = c.Rows(9);
+            Assert.True(c.TwoColumns(rows, new[] { true, true, true }, 210f, Col, Gap));
+            Assert.True(c.TwoColumns(rows, new[] { true, false, true }, 500f, Col, Gap));
+        }
+
+        [Fact]
+        public void OneColumnWhenThePageIsTooNarrowForTwo()
+        {
+            SettingCatalog c = With(Def("l1", L, 1), Def("r1", R, 1));
+            Assert.False(c.TwoColumns(c.Rows(9), new[] { true, true }, 209.9f, Col, Gap));
+        }
+
+        [Fact]
+        public void OneColumnWhenOnlyOneSideHasARowToShow()
+        {
+            // the run file's GENERAL: the left-hand groups are the practice file's, so the page is its mock's one column
+            SettingCatalog c = With(Def("l1", L, 1), Def("r1", R, 1), Def("r2", R, 2));
+            int[] rows = c.Rows(9);
+            Assert.False(c.TwoColumns(rows, new[] { false, true, true }, 500f, Col, Gap));
+            Assert.False(c.TwoColumns(rows, new[] { true, false, false }, 500f, Col, Gap));
+            Assert.False(c.TwoColumns(rows, new[] { false, false, false }, 500f, Col, Gap));
+        }
+
+        [Fact]
+        public void GeneralPutsThePracticeGroupsLeftAndTheRunFilesColumnRight()
+        {
+            Assert.Equal(SettingGroup.Left, SettingGroups.Features.Column);
+            Assert.Equal(SettingGroup.Left, SettingGroups.KeyHints.Column);
+            Assert.Equal(SettingGroup.Right, SettingGroups.Runner.Column);
+            Assert.Equal(SettingGroup.Right, SettingGroups.Sends.Column);
+            Assert.Equal(SettingGroup.Right, SettingGroups.Updates.Column);
+            Assert.Equal(SettingGroup.Right, SettingGroups.Performance.Column);
+        }
+    }
+}

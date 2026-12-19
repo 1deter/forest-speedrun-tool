@@ -29,6 +29,37 @@ namespace ForestOverlay.Core
             _asked = config.Bind(Section, "Asked", false, "The first-open box 'Overlay features' was answered; it never comes back.");
         }
 
+        /// Settings > GENERAL's OVERLAY FEATURES (T-0954): a tick each, with the practice file only.
+        public void Declare(SettingsRegistry settings, BepInEx.Logging.ManualLogSource log)
+        {
+            for (int i = 0; i < FeatureSet.Count; i++) new Row(this, FeatureSet.At(i), log).Declare(settings, i);
+        }
+
+        // One feature's tick: its own object, so each row reads and writes its own feature.
+        private sealed class Row
+        {
+            private readonly OverlayFeatures _all;
+            private readonly Feature _f;
+            private readonly BepInEx.Logging.ManualLogSource _log;
+
+            public Row(OverlayFeatures all, Feature f, BepInEx.Logging.ManualLogSource log) { _all = all; _f = f; _log = log; }
+
+            public void Declare(SettingsRegistry settings, int i)
+            {
+                settings.Tick(null, SettingGroups.Features, 10 + i, "features." + FeatureSet.Key(_f), FeatureSet.Name(_f), On, Set).Shown(PackLoaded);
+            }
+
+            private bool On() { return _all.On(_f); }
+
+            private void Set(bool on)
+            {
+                _all.Change(_f, on);
+                _log.LogInfo("Settings: overlay feature " + FeatureSet.Name(_f) + " " + (_all.On(_f) ? "on" : "off") + ".");
+            }
+        }
+
+        private static bool PackLoaded() { return PracticePack.Loaded; }
+
         public bool Asked { get { return _asked.Value; } }
 
         public void Answered() { _asked.Value = true; }

@@ -73,12 +73,10 @@ namespace ForestOverlay.Modules
         private string _message = "";
         private float _messageUntil;
 
-        // T-0797: the core limit on GENERAL (the fixes module owns it).
-        private GameFixesModule _fixes;
-
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
+            DeclareSettings(ctx.Settings);
             // No themes in 1.0 (author, 2026-12-13; decisions.md *No themes in 1.0*): the plain look
             // only. A config on another theme moves to it once, and the two old entries go.
             ConfigEntry<string> theme = ctx.Config.Bind("Window", "Theme", UiPalette.Default.Id, "Replaced: the plain look only (T-0748).");
@@ -115,7 +113,6 @@ namespace ForestOverlay.Modules
 
         public override void DrawTab(Rect area)
         {
-            if (_fixes == null) _fixes = Host.Find<GameFixesModule>();
             EnsureStyles();
             DrawPages(area);
         }

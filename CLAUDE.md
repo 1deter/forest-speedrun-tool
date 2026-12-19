@@ -169,14 +169,16 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-19 (project mode: merge thread, batch 23; v0.24.481
-  pre-release, .442-.481 wait for the promote):** merged PR 81 (T-0946
-  flaky ClockText test, per-thread buffer) and PR 82 (T-0947 mouse look
-  held under the new-game start's cover), plus the tester notes (PR 81 /
-  82 checks, T-0533, T-0614 Round 7, T-0791 / T-0792 closed: the opening's
-  x3 fast-forward stays, author 2026-12-19, a note on the moderators'
-  page via T-0483). Tag and smoke (T-0948) from the PC tester. Parked:
-  docs/tasks.md. Next: the coordinator's next runs; docs/areas/cloud.md.
+- **2026-12-19 (project mode: merge thread, batch 24; v0.24.482
+  pre-release, .442-.482 wait for the promote):** merged PR 87 (T-0954
+  settings registry foundation, T-0960 GENERAL two columns, T-0962 /
+  T-0963), PR 84 (T-0949 cover shows the loading screen), PR 85 (T-0532
+  Full load keeps layer rocks) and PR 89 (T-0953 runner performance
+  sampling, site admin Performance tab). Inbox clashes renumbered (PR 84's
+  to I-0281..0284, PR 89's to I-0285..0287). PR 88 (stacked on 87) still in
+  its game check. Site deploys. Tag and smoke from the PC tester (PR 89's
+  untested load rows in the smoke). Parked: docs/tasks.md. Next: the
+  coordinator's next runs; docs/areas/cloud.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

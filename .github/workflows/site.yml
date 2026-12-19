@@ -15,6 +15,7 @@ on:
       - 'src/Data/InputTracks.cs'
       - 'src/Data/LoadTimes.cs'
       - 'src/Data/AttemptFormat.cs'
+      - 'src/Data/PerfSummary.cs'
       - 'src/Data/SplitTable.cs'
       - 'src/Data/Segments.cs'
       - 'src/Data/SegmentFormat.cs'

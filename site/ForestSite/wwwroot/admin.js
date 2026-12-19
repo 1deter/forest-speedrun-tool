@@ -62,6 +62,7 @@ async function adminPage(tab) {
     ["spots", "Spots", spots.length],
     ["runners", "Runners", runners.length],
     ["categories", "Categories", 0],
+    ["perf", "Performance", 0],
     ["allowed", "Allowed mods", 0],
     ["activity", "Activity", 0],
   ];
@@ -75,6 +76,7 @@ async function adminPage(tab) {
       : tab === "pbposts" ? pbPostsView(await adminCall("GET", "/pbposts"))
       : tab === "problems" ? problemsView(await adminCall("GET", "/problems"))
       : tab === "admins" ? adminsView(await adminCall("GET", "/admins"))
+      : tab === "perf" ? perfView(await adminCall("GET", "/perf" + perfQuery()))
       : tab === "allowed" ? allowedView(await adminCall("GET", "/allowed"))
       : tab === "categories" ? categoriesView(await adminCall("GET", "/categories"), spots) : submissionsView(subs);
   } catch (e) { return failed(e); }
@@ -1014,4 +1016,54 @@ function runnersView(list) {
   return el("section", null, el("div", { class: "tablewrap" }, el("table", { class: "admin" },
     el("thead", null, el("tr", null, el("th", null, "Runner"), el("th", { class: "r" }, "Runs"), el("th", { class: "r col-date" }, "Last run"), el("th", { class: "r col-date" }, "Joined"))),
     rows)));
+}
+
+// --- performance (T-0953) ------------------------------------------------------------
+// What runners' runs and attempts report about frame times, across runners and
+// machines. Read-only; the plugin version filter reloads the tab.
+
+function perfQuery() {
+  const v = new URLSearchParams(location.search).get("plugin");
+  return v ? "?plugin=" + encodeURIComponent(v) : "";
+}
+
+function perfTable(head, rows, empty) {
+  if (!rows.length) return el("p", { class: "empty" }, empty);
+  return el("div", { class: "tablewrap" }, el("table", { class: "admin perf" },
+    el("thead", null, el("tr", null, head.map(([label, num]) => el("th", { class: num ? "r" : null }, label)))),
+    el("tbody", null, rows.map(r => el("tr", null, r.map((v, i) => el("td", { class: head[i][1] ? "r" : i === 0 ? "name" : null }, String(v))))))));
+}
+
+function perfView(d) {
+  const ms = v => (Math.round(v * 10) / 10) + " ms";
+  const pick = el("select", { class: "search", "aria-label": "Plugin version" },
+    el("option", { value: "" }, "All plugin versions"),
+    d.versions.map(v => el("option", { value: v }, v || "(unknown)")));
+  pick.value = d.plugin || "";
+  pick.addEventListener("change", () => { history.pushState(null, "", "/admin/perf" + (pick.value ? "?plugin=" + encodeURIComponent(pick.value) : "")); adminPage("perf"); });
+  const hitchHead = [["Count", 1], ["Runners", 1], ["Median", 1], ["Worst", 1]];
+  const burstHead = [["Bursts", 1], ["Runners", 1], ["Hitches each", 1], ["Median span", 1], ["Worst span", 1], ["Hitch time", 1], ["Worst frame", 1]];
+  const burstRow = c => [c.bursts, c.runners, c.medianCount, ms(c.medianSpanMs), ms(c.worstSpanMs), ms(c.totalMs), ms(c.worstMs)];
+  const crossing = k => k === "cave" || k === "endgame";
+  const loadRow = c => [c.kind, c.count, c.runners, ms(c.medianMs), ms(c.worstMs)];
+  return el("section", null,
+    el("p", { class: "note" }, d.summaries + " summaries from " + d.runners + " runners. A hitch is a frame well over the runner's own recent median. Hitches less than " + (d.burstGapMs / 1000) + " s apart are one burst; sorted by how long it lasts (the longest burst in the row), hitch time breaking a tie, so a long stream of small hitches ranks high. A stream past the plugin's row limit comes as one pre-grouped burst. Places are " + d.cellMetres + " m cells (centre shown, a burst sits where it starts)."),
+    el("div", { class: "btnrow" }, pick),
+    d.overflow && d.overflow.hitches > 0 ? el("p", { class: "note" }, d.overflow.hitches + " hitches past the cap, not placed (" + d.overflow.summaries + " summaries, " + ms(d.overflow.totalMs) + " in all, worst " + ms(d.overflow.worstMs) + "). Not in the tables below.") : null,
+    el("h2", null, "Stutter bursts by cause"),
+    perfTable([["Cause"]].concat(burstHead), d.burstsByCause.map(c => [c.cause].concat(burstRow(c))), "No hitches yet."),
+    el("h2", null, "Stutter bursts by place"),
+    perfTable([["Area · x, z"]].concat(burstHead), d.burstsByPlace.map(c => [c.place.area + " · " + c.place.x + ", " + c.place.z].concat(burstRow(c))), "No hitches yet."),
+    el("h2", null, "Loads"),
+    el("p", { class: "note" }, "New game, restart and save load: the time the game's load flag was up."),
+    perfTable([["Kind"]].concat(hitchHead), d.loads.filter(c => !crossing(c.kind)).map(loadRow), "No loads yet."),
+    el("h2", null, "Cave and endgame crossings"),
+    el("p", { class: "note" }, "Not a load screen: from the area change until frames settle back near the runner's median (streaming disturbance)."),
+    perfTable([["Kind"]].concat(hitchHead), d.loads.filter(c => crossing(c.kind)).map(loadRow), "No crossings yet."),
+    el("h2", null, "Frame rate by area"),
+    perfTable([["Area"], ["Runners", 1], ["Frames", 1], ["fps", 1], ["p50", 1], ["p99", 1], ["Worst", 1], ["Hitches", 1]],
+      d.fpsByArea.map(a => [a.key, a.runners, a.frames, a.fps, ms(a.p50), ms(a.p99), ms(a.worstMs), a.hitches]), "No frame data yet."),
+    el("h2", null, "Frame rate by CPU"),
+    perfTable([["CPU"], ["Runners", 1], ["Frames", 1], ["fps", 1], ["p50", 1], ["p99", 1], ["Worst", 1], ["Hitches", 1]],
+      d.fpsByCpu.map(a => [a.key, a.runners, a.frames, a.fps, ms(a.p50), ms(a.p99), ms(a.worstMs), a.hitches]), "No frame data yet."));
 }
