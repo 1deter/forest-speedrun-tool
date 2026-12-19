@@ -51,7 +51,11 @@ CREATE TABLE IF NOT EXISTS perf_bursts (
 CREATE INDEX IF NOT EXISTS perf_bursts_summary ON perf_bursts (summary_id);
 CREATE TABLE IF NOT EXISTS perf_loads (
   summary_id INTEGER NOT NULL, kind TEXT NOT NULL, run_ms INTEGER, length_ms REAL);
-CREATE INDEX IF NOT EXISTS perf_loads_summary ON perf_loads (summary_id);";
+CREATE INDEX IF NOT EXISTS perf_loads_summary ON perf_loads (summary_id);
+CREATE TABLE IF NOT EXISTS perf_phases (
+  summary_id INTEGER NOT NULL, scope TEXT NOT NULL, name TEXT NOT NULL, frames INTEGER, step_frames INTEGER,
+  wait_ms REAL, physics_ms REAL, scripts_ms REAL, render_ms REAL);
+CREATE INDEX IF NOT EXISTS perf_phases_summary ON perf_phases (summary_id);";
         cmd.ExecuteNonQuery();
         // Hitches past the plugin's burst cap, only tallied (perf.overflow): never ranked by span.
         if (!Store.HasColumn(c, "perf_summaries", "overflow_count"))
@@ -60,6 +64,27 @@ CREATE INDEX IF NOT EXISTS perf_loads_summary ON perf_loads (summary_id);";
             alter.CommandText = "ALTER TABLE perf_summaries ADD COLUMN overflow_count INTEGER NOT NULL DEFAULT 0; ALTER TABLE perf_summaries ADD COLUMN overflow_total_ms REAL NOT NULL DEFAULT 0; ALTER TABLE perf_summaries ADD COLUMN overflow_worst_ms REAL NOT NULL DEFAULT 0;";
             alter.ExecuteNonQuery();
         }
+        // The biggest part of a hitch's frame (T-0967): wait / physics / scripts / render, '' = not known.
+        foreach (string t in new[] { "perf_hitches", "perf_bursts" })
+            if (!Store.HasColumn(c, t, "phase"))
+            {
+                using var alter = c.CreateCommand();
+                alter.CommandText = "ALTER TABLE " + t + " ADD COLUMN phase TEXT NOT NULL DEFAULT ''";
+                alter.ExecuteNonQuery();
+            }
+    }
+
+    /// The biggest share of the main thread's time as a plain label, "" when there is none.
+    /// Physics and scripts are the CPU side; the wait at present (the GPU or the render thread behind)
+    /// and the render submission are the graphics side. Unity 5.6 cannot time the GPU, so it is inferred.
+    public static string Label(double wait, double physics, double scripts, double render)
+    {
+        double best = Math.Max(Math.Max(wait, physics), Math.Max(scripts, render));
+        if (!(best > 0)) return "";
+        if (best == scripts) return "CPU: scripts";
+        if (best == physics) return "CPU: physics";
+        if (best == render) return "Graphics: rendering";
+        return "Graphics: GPU wait";
     }
 
     /// Cell size (m) the admin page groups hitch positions by.
@@ -71,7 +96,7 @@ CREATE INDEX IF NOT EXISTS perf_loads_summary ON perf_loads (summary_id);";
     public const double BurstGapMs = 1000;
 
     /// One kept hitch, placed in its 50 m cell.
-    public readonly record struct HitchPt(double RunMs, double Len, string Area, int Cx, int Cz, string Cause);
+    public readonly record struct HitchPt(double RunMs, double Len, string Area, int Cx, int Cz, string Cause, string Phase = "");
 
     /// Hitches that follow each other: its start, span (first start to last end), the count,
     /// their total ms, the worst frame, and the area / cell / causes it touched.
@@ -79,16 +104,16 @@ CREATE INDEX IF NOT EXISTS perf_loads_summary ON perf_loads (summary_id);";
     {
         public double StartMs, SpanMs, TotalMs, WorstMs;
         public int Count, Cx, Cz;
-        public string Area = "";
+        public string Area = "", Phase = "";   // Phase: of the worst hitch's frame
         public readonly SortedSet<string> Causes = new(StringComparer.Ordinal);
     }
 
     /// The plugin's aggregate (`perf.burst`, the hitches past its row cap, already grouped by the same
     /// rule) as a burst of its own: it is not merged with a row-built burst next to it (the first
     /// aggregate may follow on from the last row's burst; counted twice as bursts at worst).
-    public static Burst FromAggregate(double start, double span, int count, double total, double worst, string area, double x, double z, string cause)
+    public static Burst FromAggregate(double start, double span, int count, double total, double worst, string area, double x, double z, string cause, string phase = "")
     {
-        var b = new Burst { StartMs = start, SpanMs = span, Count = count, TotalMs = total, WorstMs = worst, Area = area,
+        var b = new Burst { StartMs = start, SpanMs = span, Count = count, TotalMs = total, WorstMs = worst, Area = area, Phase = phase ?? "",
                             Cx = (int)Math.Floor(x / CellMetres), Cz = (int)Math.Floor(z / CellMetres) };
         b.Causes.Add(cause.Length == 0 ? "(none seen)" : cause);
         return b;
@@ -115,7 +140,7 @@ CREATE INDEX IF NOT EXISTS perf_loads_summary ON perf_loads (summary_id);";
             }
             cur.Count++;
             cur.TotalMs += h.Len;
-            if (h.Len > cur.WorstMs) cur.WorstMs = h.Len;
+            if (h.Len > cur.WorstMs) { cur.WorstMs = h.Len; cur.Phase = h.Phase ?? ""; }
             cur.Causes.Add(h.Cause.Length == 0 ? "(none seen)" : h.Cause);
             end = Math.Max(end, h.RunMs + h.Len);
             cur.SpanMs = end - cur.StartMs;
@@ -181,15 +206,25 @@ ON CONFLICT DO NOTHING RETURNING id";
                     cmd.Parameters.AddWithValue("$p9", (double)a.P99); cmd.Parameters.AddWithValue("$w", (double)a.Worst);
                     cmd.Parameters.AddWithValue("$o", a.Over);
                 });
-            Many(c, tx, id, "INSERT INTO perf_hitches (summary_id, run_ms, length_ms, median_ms, area, x, y, z, cause) VALUES ($i,$r,$l,$m,$a,$x,$y,$z,$c)",
+            Many(c, tx, id, "INSERT INTO perf_phases (summary_id, scope, name, frames, step_frames, wait_ms, physics_ms, scripts_ms, render_ms) VALUES ($i,$s,$n,$f,$t,$w,$p,$c,$r)",
+                s.AreaPhases.Take(64).Select(p => ("area", p)).Concat(s.SplitPhases.Take(200).Select(p => ("split", p))), (cmd, sp) =>
+                {
+                    var p = sp.Item2;
+                    cmd.Parameters.AddWithValue("$s", sp.Item1); cmd.Parameters.AddWithValue("$n", Clip(p.Name, 60));
+                    cmd.Parameters.AddWithValue("$f", p.Frames); cmd.Parameters.AddWithValue("$t", p.StepFrames);
+                    cmd.Parameters.AddWithValue("$w", p.WaitMs); cmd.Parameters.AddWithValue("$p", p.PhysicsMs);
+                    cmd.Parameters.AddWithValue("$c", p.ScriptsMs); cmd.Parameters.AddWithValue("$r", p.RenderMs);
+                });
+            Many(c, tx, id, "INSERT INTO perf_hitches (summary_id, run_ms, length_ms, median_ms, area, x, y, z, cause, phase) VALUES ($i,$r,$l,$m,$a,$x,$y,$z,$c,$ph)",
                 s.Hitches.Take(PerfSummary.HitchCap), (cmd, h) =>
                 {
                     cmd.Parameters.AddWithValue("$r", h.RunMs); cmd.Parameters.AddWithValue("$l", (double)h.LengthMs);
                     cmd.Parameters.AddWithValue("$m", (double)h.MedianMs); cmd.Parameters.AddWithValue("$a", Clip(h.Area, 40));
                     cmd.Parameters.AddWithValue("$x", (double)h.X); cmd.Parameters.AddWithValue("$y", (double)h.Y);
                     cmd.Parameters.AddWithValue("$z", (double)h.Z); cmd.Parameters.AddWithValue("$c", Clip(h.Cause, 80));
+                    cmd.Parameters.AddWithValue("$ph", Clip(h.Phase, 12));
                 });
-            Many(c, tx, id, "INSERT INTO perf_bursts (summary_id, start_ms, span_ms, count, total_ms, worst_ms, area, x, y, z, cause) VALUES ($i,$s,$p,$n,$t,$w,$a,$x,$y,$z,$c)",
+            Many(c, tx, id, "INSERT INTO perf_bursts (summary_id, start_ms, span_ms, count, total_ms, worst_ms, area, x, y, z, cause, phase) VALUES ($i,$s,$p,$n,$t,$w,$a,$x,$y,$z,$c,$ph)",
                 s.Bursts.Take(1000), (cmd, b) =>
                 {
                     cmd.Parameters.AddWithValue("$s", b.StartMs); cmd.Parameters.AddWithValue("$p", (double)b.SpanMs);
@@ -197,6 +232,7 @@ ON CONFLICT DO NOTHING RETURNING id";
                     cmd.Parameters.AddWithValue("$w", (double)b.WorstMs); cmd.Parameters.AddWithValue("$a", Clip(b.Area, 40));
                     cmd.Parameters.AddWithValue("$x", (double)b.X); cmd.Parameters.AddWithValue("$y", (double)b.Y);
                     cmd.Parameters.AddWithValue("$z", (double)b.Z); cmd.Parameters.AddWithValue("$c", Clip(b.Cause, 80));
+                    cmd.Parameters.AddWithValue("$ph", Clip(b.Phase, 12));
                 });
             Many(c, tx, id, "INSERT INTO perf_loads (summary_id, kind, run_ms, length_ms) VALUES ($i,$k,$r,$l)",
                 s.Loads.Take(200), (cmd, l) =>
@@ -254,7 +290,7 @@ ON CONFLICT DO NOTHING RETURNING id";
     private void Remove(string where, params (string, object)[] args)
     {
         string ids = "(SELECT id FROM perf_summaries WHERE " + where + ")";
-        foreach (string t in new[] { "perf_areas", "perf_splits", "perf_hitches", "perf_bursts", "perf_loads" })
+        foreach (string t in new[] { "perf_areas", "perf_splits", "perf_hitches", "perf_bursts", "perf_loads", "perf_phases" })
             _store.Update("DELETE FROM " + t + " WHERE summary_id IN " + ids, args);
         _store.Update("DELETE FROM perf_summaries WHERE " + where, args);
     }
@@ -302,7 +338,7 @@ ON CONFLICT DO NOTHING RETURNING id";
 
     // --- the admin page's numbers -----------------------------------------------
 
-    private sealed class Sum { public long Id; public string Runner = "", Plugin = "", Cpu = ""; }
+    private sealed class Sum { public long Id; public string Runner = "", Plugin = "", Cpu = "", Gpu = ""; }
 
     /// Everything across runners and machines (a plugin version filter, "" = all).
     public object Aggregate(string plugin)
@@ -313,14 +349,14 @@ ON CONFLICT DO NOTHING RETURNING id";
         var versions = new SortedSet<string>(StringComparer.Ordinal);
         using (var cmd = c.CreateCommand())
         {
-            cmd.CommandText = "SELECT id, runner_id, plugin, cpu FROM perf_summaries";
+            cmd.CommandText = "SELECT id, runner_id, plugin, cpu, gpu FROM perf_summaries";
             using var r = cmd.ExecuteReader();
             while (r.Read())
             {
                 string pl = r.GetString(2);
                 versions.Add(pl);
                 if (plugin.Length > 0 && pl != plugin) continue;
-                sums[r.GetInt64(0)] = new Sum { Id = r.GetInt64(0), Runner = r.GetString(1), Plugin = pl, Cpu = r.GetString(3) };
+                sums[r.GetInt64(0)] = new Sum { Id = r.GetInt64(0), Runner = r.GetString(1), Plugin = pl, Cpu = r.GetString(3), Gpu = r.GetString(4) };
             }
         }
 
@@ -343,19 +379,20 @@ ON CONFLICT DO NOTHING RETURNING id";
         var points = new Dictionary<long, List<HitchPt>>();
         using (var cmd = c.CreateCommand())
         {
-            cmd.CommandText = "SELECT summary_id, length_ms, area, x, z, cause, run_ms FROM perf_hitches";
+            cmd.CommandText = "SELECT summary_id, length_ms, area, x, z, cause, run_ms, phase FROM perf_hitches";
             using var r = cmd.ExecuteReader();
             while (r.Read())
             {
                 if (!sums.TryGetValue(r.GetInt64(0), out var s)) continue;
                 double len = r.GetDouble(1);
                 string cause = r.GetString(5);
-                Add(byCause, cause.Length == 0 ? "(none seen)" : cause, s.Runner, len, null);
+                string phase = r.GetString(7);
+                Add(byCause, cause.Length == 0 ? "(none seen)" : cause, s.Runner, len, null, phase);
                 int cx = (int)Math.Floor(r.GetDouble(3) / CellMetres), cz = (int)Math.Floor(r.GetDouble(4) / CellMetres);
                 string area = r.GetString(2);
-                Add(byPlace, area + "|" + cx + "|" + cz, s.Runner, len, new { area, x = (int)((cx + 0.5) * CellMetres), z = (int)((cz + 0.5) * CellMetres) });
+                Add(byPlace, area + "|" + cx + "|" + cz, s.Runner, len, new { area, x = (int)((cx + 0.5) * CellMetres), z = (int)((cz + 0.5) * CellMetres) }, phase);
                 if (!points.TryGetValue(s.Id, out var list)) points[s.Id] = list = new List<HitchPt>();
-                list.Add(new HitchPt(r.GetDouble(6), len, area, cx, cz, cause));
+                list.Add(new HitchPt(r.GetDouble(6), len, area, cx, cz, cause, phase));
             }
         }
 
@@ -363,14 +400,14 @@ ON CONFLICT DO NOTHING RETURNING id";
         var aggregates = new Dictionary<long, List<Burst>>();
         using (var cmd = c.CreateCommand())
         {
-            cmd.CommandText = "SELECT summary_id, start_ms, span_ms, count, total_ms, worst_ms, area, x, z, cause FROM perf_bursts";
+            cmd.CommandText = "SELECT summary_id, start_ms, span_ms, count, total_ms, worst_ms, area, x, z, cause, phase FROM perf_bursts";
             using var r = cmd.ExecuteReader();
             while (r.Read())
             {
                 if (!sums.TryGetValue(r.GetInt64(0), out var s)) continue;
                 if (!aggregates.TryGetValue(s.Id, out var list)) aggregates[s.Id] = list = new List<Burst>();
                 list.Add(FromAggregate(r.GetInt64(1), r.GetDouble(2), (int)r.GetInt64(3), r.GetDouble(4), r.GetDouble(5), r.GetString(6),
-                                       r.GetDouble(7), r.GetDouble(8), r.GetString(9)));
+                                       r.GetDouble(7), r.GetDouble(8), r.GetString(9), r.GetString(10)));
             }
         }
 
@@ -426,23 +463,56 @@ ON CONFLICT DO NOTHING RETURNING id";
             }
         }
 
+        // main-thread time by phase, per area / CPU / GPU (summed ms of the frames that had a split;
+        // a summary from before T-0967 has none and adds nothing)
+        var phaseArea = new Dictionary<string, PhaseAcc>();
+        var phaseCpu = new Dictionary<string, PhaseAcc>();
+        var phaseGpu = new Dictionary<string, PhaseAcc>();
+        PhaseAcc phaseAll = new();
+        int phaseSummaries = 0;
+        var phaseSeen = new HashSet<long>();
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = "SELECT summary_id, name, frames, step_frames, wait_ms, physics_ms, scripts_ms, render_ms FROM perf_phases WHERE scope = 'area'";
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
+            {
+                if (!sums.TryGetValue(r.GetInt64(0), out var s)) continue;
+                if (phaseSeen.Add(s.Id)) phaseSummaries++;
+                long fr = r.GetInt64(2), st = r.GetInt64(3);
+                double w = r.GetDouble(4), p = r.GetDouble(5), sc = r.GetDouble(6), rn = r.GetDouble(7);
+                PhaseOf(phaseArea, r.GetString(1)).Add(s.Runner, fr, st, w, p, sc, rn);
+                PhaseOf(phaseCpu, s.Cpu.Length == 0 ? "(unknown)" : s.Cpu).Add(s.Runner, fr, st, w, p, sc, rn);
+                PhaseOf(phaseGpu, s.Gpu.Length == 0 ? "(unknown)" : s.Gpu).Add(s.Runner, fr, st, w, p, sc, rn);
+                phaseAll.Add(s.Runner, fr, st, w, p, sc, rn);
+            }
+        }
+
         return new
         {
+            phases = new
+            {
+                summaries = phaseSummaries,
+                all = phaseAll.Frames == 0 ? null : phaseAll.Row("all"),
+                byArea = phaseArea.OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => kv.Value.Row(kv.Key)),
+                byCpu = phaseCpu.OrderByDescending(kv => kv.Value.Frames).Take(50).Select(kv => kv.Value.Row(kv.Key)),
+                byGpu = phaseGpu.OrderByDescending(kv => kv.Value.Frames).Take(50).Select(kv => kv.Value.Row(kv.Key)),
+            },
             summaries = sums.Count,
             runners = sums.Values.Select(s => s.Runner).Distinct().Count(),
             plugin,
             versions,
             cellMetres = CellMetres,
             hitchesByCause = byCause.Select(kv => kv.Value.Row(kv.Key)).OrderByDescending(x => x.Count).ThenBy(x => x.Key, StringComparer.Ordinal).Take(50)
-                .Select(x => new { cause = x.Key, count = x.Count, runners = x.Runners, medianMs = x.MedianMs, worstMs = x.WorstMs }),
+                .Select(x => new { cause = x.Key, count = x.Count, runners = x.Runners, medianMs = x.MedianMs, worstMs = x.WorstMs, mostly = x.Mostly }),
             hitchesByPlace = byPlace.Select(kv => kv.Value.Row(kv.Key)).OrderByDescending(x => x.Count).ThenBy(x => x.Key, StringComparer.Ordinal).Take(50)
-                .Select(x => new { count = x.Count, runners = x.Runners, medianMs = x.MedianMs, worstMs = x.WorstMs, place = x.Extra }),
+                .Select(x => new { count = x.Count, runners = x.Runners, medianMs = x.MedianMs, worstMs = x.WorstMs, mostly = x.Mostly, place = x.Extra }),
             burstGapMs = BurstGapMs,
             overflow = new { summaries = ovSummaries, hitches = ovCount, totalMs = ovTotal, worstMs = ovWorst },
             burstsByCause = BySpan(burstCause.Select(kv => kv.Value.Row(kv.Key)), x => x.WorstSpanMs, x => x.TotalMs, x => x.Key).Take(50)
-                .Select(x => new { cause = x.Key, x.Bursts, x.Runners, x.MedianSpanMs, x.WorstSpanMs, x.MedianCount, x.TotalMs, x.WorstMs }),
+                .Select(x => new { cause = x.Key, x.Bursts, x.Runners, x.MedianSpanMs, x.WorstSpanMs, x.MedianCount, x.TotalMs, x.WorstMs, x.Mostly }),
             burstsByPlace = BySpan(burstPlace.Select(kv => kv.Value.Row(kv.Key)), x => x.WorstSpanMs, x => x.TotalMs, x => x.Key).Take(50)
-                .Select(x => new { x.Bursts, x.Runners, x.MedianSpanMs, x.WorstSpanMs, x.MedianCount, x.TotalMs, x.WorstMs, place = x.Extra }),
+                .Select(x => new { x.Bursts, x.Runners, x.MedianSpanMs, x.WorstSpanMs, x.MedianCount, x.TotalMs, x.WorstMs, x.Mostly, place = x.Extra }),
             loads = byLoad.Select(kv => kv.Value.Row(kv.Key)).OrderBy(x => x.Key, StringComparer.Ordinal)
                 .Select(x => new { kind = x.Key, count = x.Count, runners = x.Runners, medianMs = x.MedianMs, worstMs = x.WorstMs }),
             fpsByArea = areaAcc.OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => kv.Value.Row(kv.Key)),
@@ -456,19 +526,68 @@ ON CONFLICT DO NOTHING RETURNING id";
         return a;
     }
 
-    private static void Add(Dictionary<string, Group> d, string key, string runner, double len, object extra)
+    private static void Add(Dictionary<string, Group> d, string key, string runner, double len, object extra, string phase = "")
     {
         if (!d.TryGetValue(key, out var g)) d[key] = g = new Group { Extra = extra };
         g.Lengths.Add(len);
         g.Runners.Add(runner);
+        g.Phases.Add(len, phase);
     }
 
-    private sealed record GRow(string Key, int Count, int Runners, double MedianMs, double WorstMs, object Extra);
+    private static PhaseAcc PhaseOf(Dictionary<string, PhaseAcc> d, string key)
+    {
+        if (!d.TryGetValue(key, out var a)) d[key] = a = new PhaseAcc();
+        return a;
+    }
+
+    /// The phase that most hitch time (or most bursts) fell on: "wait", "physics", "scripts", "render"; "" when none was told.
+    private sealed class PhaseTally
+    {
+        private readonly Dictionary<string, double> _w = new(StringComparer.Ordinal);
+        public void Add(double weight, string phase)
+        {
+            if (string.IsNullOrEmpty(phase)) return;
+            _w[phase] = (_w.TryGetValue(phase, out var v) ? v : 0) + weight;
+        }
+        public string Top => _w.Count == 0 ? "" : _w.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).First().Key;
+    }
+
+    /// Time by phase over many summaries: shares of the main thread's frame time and a plain label.
+    private sealed class PhaseAcc
+    {
+        public long Frames, StepFrames;
+        public double Wait, Physics, Scripts, Render;
+        public readonly HashSet<string> Runners = new();
+
+        public void Add(string runner, long frames, long step, double w, double p, double s, double r)
+        {
+            Runners.Add(runner);
+            Frames += frames; StepFrames += step; Wait += w; Physics += p; Scripts += s; Render += r;
+        }
+
+        public object Row(string key)
+        {
+            double t = Wait + Physics + Scripts + Render;
+            double Pct(double v) => t > 0 ? Math.Round(v * 100 / t, 1) : 0;
+            return new
+            {
+                key, runners = Runners.Count, frames = Frames,
+                stepPct = Frames > 0 ? Math.Round(StepFrames * 100.0 / Frames, 1) : 0,
+                waitPct = Pct(Wait), physicsPct = Pct(Physics), scriptsPct = Pct(Scripts), renderPct = Pct(Render),
+                cpuPct = Pct(Physics + Scripts), graphicsPct = Pct(Wait + Render),
+                msPerFrame = Frames > 0 ? Math.Round(t / Frames, 2) : 0,
+                label = Label(Wait, Physics, Scripts, Render),
+            };
+        }
+    }
+
+    private sealed record GRow(string Key, int Count, int Runners, double MedianMs, double WorstMs, object Extra, string Mostly);
 
     private sealed class Group
     {
         public readonly List<double> Lengths = new();
         public readonly HashSet<string> Runners = new();
+        public readonly PhaseTally Phases = new();
         public object Extra;
 
         public GRow Row(string key)
@@ -476,14 +595,15 @@ ON CONFLICT DO NOTHING RETURNING id";
             Lengths.Sort();
             int n = Lengths.Count;
             double med = n == 0 ? 0 : n % 2 == 1 ? Lengths[n / 2] : (Lengths[n / 2 - 1] + Lengths[n / 2]) / 2;
-            return new GRow(key, n, Runners.Count, Math.Round(med, 1), n == 0 ? 0 : Lengths[n - 1], Extra);
+            return new GRow(key, n, Runners.Count, Math.Round(med, 1), n == 0 ? 0 : Lengths[n - 1], Extra, Phases.Top);
         }
     }
 
-    private sealed record BRow(string Key, int Bursts, int Runners, double MedianSpanMs, double WorstSpanMs, double MedianCount, double TotalMs, double WorstMs, object Extra);
+    private sealed record BRow(string Key, int Bursts, int Runners, double MedianSpanMs, double WorstSpanMs, double MedianCount, double TotalMs, double WorstMs, object Extra, string Mostly);
 
     private sealed class BGroup
     {
+        private readonly PhaseTally _phases = new();
         private readonly List<double> _spans = new(), _counts = new();
         private readonly HashSet<string> _runners = new();
         private double _total, _worst;
@@ -492,6 +612,7 @@ ON CONFLICT DO NOTHING RETURNING id";
         public void Add(string runner, Burst b)
         {
             _spans.Add(b.SpanMs); _counts.Add(b.Count); _runners.Add(runner);
+            _phases.Add(b.TotalMs, b.Phase);
             _total += b.TotalMs;
             if (b.WorstMs > _worst) _worst = b.WorstMs;
         }
@@ -504,7 +625,7 @@ ON CONFLICT DO NOTHING RETURNING id";
         }
 
         public BRow Row(string key) =>
-            new(key, _spans.Count, _runners.Count, Median(_spans), _spans.Count == 0 ? 0 : _spans.Max(), Median(_counts), Math.Round(_total, 1), _worst, Extra);
+            new(key, _spans.Count, _runners.Count, Median(_spans), _spans.Count == 0 ? 0 : _spans.Max(), Median(_counts), Math.Round(_total, 1), _worst, Extra, _phases.Top);
     }
 
     private sealed class Acc

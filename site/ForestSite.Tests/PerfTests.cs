@@ -281,6 +281,54 @@ public sealed class PerfTests : IDisposable
         Assert.Equal(3, (int)(await Perf("?plugin=0.24.999"))["summaries"]);
     }
 
+    private static PerfSummary Phased(PerfSummary p, double wait, double physics, double scripts, double render, int step, string hitchPhase)
+    {
+        p.AreaPhases.Add(new PerfPhase { Name = "surface", Frames = 100, StepFrames = step, WaitMs = wait, PhysicsMs = physics, ScriptsMs = scripts, RenderMs = render });
+        foreach (var h in p.Hitches) h.Phase = hitchPhase;
+        return p;
+    }
+
+    [Fact]
+    public async Task PhaseSharesPerAreaCpuAndGpu_OverThreeUploads_AndAnOldSummaryStillShows()
+    {
+        string a = await Register(A), b = await Register(B), c = await Register(C);
+        await UploadRun(a, A, 1, Phased(Summary("CPU X", 5000, (20, 10, 10, "gc"), (40, 12, 8, "gc")), 200, 100, 1000, 700, 25, "scripts"));
+        await UploadRun(b, B, 2, Phased(Summary("CPU X", 7000, (80, 20, 30, "gc")), 1700, 100, 400, 300, 50, "wait"));
+        Assert.Equal(HttpStatusCode.OK, (await UploadAttempt(c, C, AId(1), Summary("CPU Y", 9000, (30, 30, 40, "")).Write())).StatusCode);   // before T-0967: no phase lines
+        var p = await Perf();
+        Assert.Equal(3, (int)p["summaries"]);
+        var ph = p["phases"];
+        Assert.Equal(2, (int)ph["summaries"]);
+        var area = Assert.Single(ph["byArea"].AsArray());
+        Assert.Equal("surface", (string)area["key"]);
+        Assert.Equal(200, (int)area["frames"]);
+        // wait 1900, physics 200, scripts 1400, render 1000 of 4500
+        Assert.Equal(42.2, (double)area["waitPct"], 1); Assert.Equal(4.4, (double)area["physicsPct"], 1);
+        Assert.Equal(31.1, (double)area["scriptsPct"], 1); Assert.Equal(22.2, (double)area["renderPct"], 1);
+        Assert.Equal(35.6, (double)area["cpuPct"], 1); Assert.Equal(37.5, (double)area["stepPct"], 1);
+        Assert.Equal("Graphics: GPU wait", (string)area["label"]);
+        var cpus = ph["byCpu"].AsArray().ToDictionary(x => (string)x["key"]);
+        Assert.Equal("Graphics: GPU wait", (string)cpus["CPU X"]["label"]);
+        Assert.False(cpus.ContainsKey("CPU Y"));   // the old summary adds no phase row
+        Assert.Equal("GPU", (string)Assert.Single(ph["byGpu"].AsArray())["key"]);
+        // the summary of the old plugin still counts everywhere else
+        Assert.Equal(300, (int)Assert.Single(p["fpsByArea"].AsArray())["frames"]);
+        // hitches by cause: the old summary's hitch has no phase; "gc" hitches are 20 + 40 (scripts) and 80 (wait): mostly wait by time
+        var causes = p["hitchesByCause"].AsArray().ToDictionary(x => (string)x["cause"]);
+        Assert.Equal("wait", (string)causes["gc"]["mostly"]);
+        Assert.Equal("", (string)causes["(none seen)"]["mostly"]);
+    }
+
+    [Fact]
+    public void Label_NamesTheBiggestShareOnTheCpuOrTheGraphicsSide()
+    {
+        Assert.Equal("CPU: scripts", PerfData.Label(1, 2, 9, 3));
+        Assert.Equal("CPU: physics", PerfData.Label(1, 9, 2, 3));
+        Assert.Equal("Graphics: rendering", PerfData.Label(1, 2, 3, 9));
+        Assert.Equal("Graphics: GPU wait", PerfData.Label(9, 2, 3, 1));
+        Assert.Equal("", PerfData.Label(0, 0, 0, 0));
+    }
+
     [Fact]
     public async Task UploadWithoutTheSection_WorksAsBefore()
     {
