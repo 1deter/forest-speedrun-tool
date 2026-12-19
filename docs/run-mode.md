@@ -192,7 +192,10 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   `timeScale` 10 until control (FpCharacter on, inventory in World
   view). Hidden: a cover (the plugin's OnGUI, under the HUD; drawn as the
   game's loading screen from its own logo texture and font - the logo
-  fully lit, LOADING pulsing, `Game/LoadingLook` + `Data/LoadingLayout`,
+  grey with its lit part sweeping in as the start goes (the game's own
+  load progress while it loads, real time against the last start's
+  lengths for the hop and the opening; `Data/LoadingSweep`), LOADING
+  pulsing, `Game/LoadingLook` + `Data/LoadingLayout`,
   T-0949; black if the logo is not found) from
   the click over the hop to the title and over the whole game scene
   until control, the title's own loading screen included (only shown

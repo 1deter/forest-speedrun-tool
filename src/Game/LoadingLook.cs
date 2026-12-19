@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using BepInEx.Logging;
 using UnityEngine;
 
@@ -23,6 +24,34 @@ namespace ForestOverlay.Game
 
         public static Texture2D Logo { get; private set; }
         public static Font Font { get; private set; }
+
+        // TheForest.UI.LoadingProgress's static Progress (0..1, the game's own
+        // bar; IL + live 2026-12-19: 0..0.5 on the title, 0.6..1 in game).
+        private static PropertyInfo _progressProp;
+        private static FieldInfo _progressField;
+        private static bool _progressBound;
+
+        /// The game's loading bar (0..1); 0 when it cannot be read.
+        public static float GameProgress()
+        {
+            try
+            {
+                if (!_progressBound)
+                {
+                    _progressBound = true;
+                    Type t = GameBridge.FindGameType("TheForest.UI.LoadingProgress");
+                    const BindingFlags st = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+                    if (t != null)
+                    {
+                        _progressProp = t.GetProperty("Progress", st);
+                        if (_progressProp == null) _progressField = t.GetField("Progress", st);
+                    }
+                }
+                object v = _progressProp != null ? _progressProp.GetValue(null, null) : (_progressField != null ? _progressField.GetValue(null) : null);
+                return v is float ? (float)v : 0f;
+            }
+            catch (Exception) { return 0f; }
+        }
 
         /// Looks the assets up again if either is missing; once per start.
         public static void Resolve(ManualLogSource log)

@@ -6,8 +6,8 @@ namespace ForestOverlay.Data
     /// tasks/notes/T-0949-loading-research.md, game-notes *The game's two
     /// loading screens*): both of the game's UI roots fit the screen's height
     /// only, so every size scales with height / 1080 and sits about the
-    /// screen's centre across. The logo is drawn fully lit (the game's bar at
-    /// 1), the LOADING line pulses as the game's does (alpha 1 -> 0.078 over
+    /// screen's centre across. The logo is grey with its lit part sweeping in
+    /// from the left in yellow (Data/LoadingSweep), the LOADING line pulses as the game's does (alpha 1 -> 0.078 over
     /// 1 s, looped); the hint and its brush stroke are left out (their
     /// texture is not loaded in game).
     public static class LoadingLayout
@@ -24,6 +24,9 @@ namespace ForestOverlay.Data
 
         /// The logo's lit colour (Sprite - Progress's widget colour).
         public const float LogoR = 0.898f, LogoG = 0.773f, LogoB = 0.004f;
+
+        /// The unlit logo's grey (Sprite - Backing's colour).
+        public const float Unlit = 0.133f;
 
         public const float PulseLow = 0.078f, PulseSeconds = 1f;
 

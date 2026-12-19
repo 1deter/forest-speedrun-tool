@@ -2190,8 +2190,13 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   game's loading screen so it's a clean interface" - not black / loading
   screen / black. The game's own loading screen object is never held up
   (its readers, game-notes); the cover is our own copy of it instead,
-  drawn from the game's own logo texture and font, the logo fully
-  lit and LOADING pulsing, from the click to control (two rounds of a
+  drawn from the game's own logo texture and font, LOADING pulsing,
+  from the click to control, with the logo sweeping in like the game's
+  bar (author, 2026-12-19: "a sweep would be ideal - so it feels true
+  to vanilla's UX ... a progress bar moving along accurately with a
+  load": it follows the game's own load progress while it loads, and
+  real time against the last start's lengths over the hop and the
+  opening) (two rounds of a
   screen copy failed in game: the title's screen lives under 3 s and its
   logo follows the load, so a copy looked stuck). Esc is blocked under
   the cover: it opened the pause menu behind the loading screen and hung

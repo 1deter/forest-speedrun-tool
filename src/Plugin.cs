@@ -355,6 +355,14 @@ namespace ForestOverlay
                     if ((_runStart.CoverNow || loading) && !_lookTried) { _lookTried = true; LoadingLook.Resolve(Logger); }
                     if (!_runStart.CoverNow && !loading) _lookTried = false;   // looked up again at the next start if missing
                     cover = _runStart.CoverNow || (loading && LoadingLook.Logo != null);
+                    if (cover && Event.current.type == EventType.Repaint)
+                    {
+                        float now = Time.realtimeSinceStartup;
+                        if (!_coverWasUp) { _sweep = 0f; _sweepAt = now; }   // a new start: the bar from empty
+                        _sweep = LoadingSweep.Step(_sweep, _runStart.SweepTarget(LoadingLook.GameProgress()), now - _sweepAt);
+                        _sweepAt = now;
+                    }
+                    if (Event.current.type == EventType.Repaint) _coverWasUp = cover;
                 }
                 if (cover) DrawStartCover();
                 // While the world is not on screen (T-0604): a loading
@@ -578,6 +586,8 @@ namespace ForestOverlay
         private const float GripW = 10f;
 
         private bool _lookTried;            // LoadingLook.Resolve ran for this start
+        private bool _coverWasUp;           // the cover drew on the last repaint
+        private float _sweep, _sweepAt;     // the logo bar shown (0..1) and when it last moved (T-0949)
         private GUIStyle _coverLabel;
 
         private void DrawStartCover()
@@ -589,8 +599,13 @@ namespace ForestOverlay
             if (logo == null) { GUI.color = was; return; }   // black: the game's logo was not found
             float x, y, w, h;
             LoadingLayout.Logo(Screen.width, Screen.height, out x, out y, out w, out h);
-            GUI.color = new Color(LoadingLayout.LogoR, LoadingLayout.LogoG, LoadingLayout.LogoB, 1f);
+            // The game's look: the unlit logo grey, the lit part from the left
+            // in the bar's yellow, following the start (Data/LoadingSweep).
+            GUI.color = new Color(LoadingLayout.Unlit, LoadingLayout.Unlit, LoadingLayout.Unlit, 1f);
             GUI.DrawTexture(new Rect(x, y, w, h), logo, ScaleMode.StretchToFill, true);
+            float lit = LoadingSweep.Lit(_sweep);
+            GUI.color = new Color(LoadingLayout.LogoR, LoadingLayout.LogoG, LoadingLayout.LogoB, 1f);
+            GUI.DrawTextureWithTexCoords(new Rect(x, y, w * lit, h), logo, new Rect(0f, 0f, lit, 1f), true);
             if (_coverLabel == null)
             {
                 _coverLabel = new GUIStyle();

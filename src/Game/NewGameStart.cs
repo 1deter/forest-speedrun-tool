@@ -220,6 +220,8 @@ namespace ForestOverlay.Game
             _preset = p;
             _done = done;
             _since = Time.realtimeSinceStartup;
+            _loadSince = -1f;
+            _restSince = -1f;
             _pickNote = "";
             _pickError = null;
             _mutedFrames = 0;
@@ -256,8 +258,42 @@ namespace ForestOverlay.Game
 
         private void Enter(Phase p)
         {
+            float now = Time.realtimeSinceStartup;
+            // The cover's sweep (T-0949): each stage's length, for the next start's bar.
+            if (p == Phase.Loading) { _loadSince = now; if (_fromGame) _lastHop = now - _since; }
+            if (p == Phase.Plane) { _restSince = now; if (_loadSince > 0f) _lastLoad = now - _loadSince; }
             _phase = p;
-            _phaseSince = Time.realtimeSinceStartup;
+            _phaseSince = now;
+        }
+
+        // The cover's sweep (T-0949, Data/LoadingSweep): stage starts of this
+        // start, and the last measured length of each stage (this session).
+        private float _loadSince = -1f, _restSince = -1f;
+        private static float _lastHop = -1f, _lastLoad = -1f, _lastRest = -1f;
+
+        /// Where the cover's logo bar should be now (0..1). gameProgress: the
+        /// game's own LoadingProgress.Progress (Game/LoadingLook), followed
+        /// while the game loads; the hop and the rest go by real time against
+        /// their last measured length.
+        public float SweepTarget(float gameProgress)
+        {
+            float now = Time.realtimeSinceStartup;
+            float hop = _fromGame ? (_lastHop > 0f ? _lastHop : LoadingSweep.DefaultHop) : 0f;
+            float load = _lastLoad > 0f ? _lastLoad : LoadingSweep.DefaultLoad;
+            float rest = _lastRest > 0f ? _lastRest : LoadingSweep.DefaultRest;
+            switch (_phase)
+            {
+                case Phase.ToTitle:
+                case Phase.Title:
+                    return LoadingSweep.Target(LoadingSweep.Hop, LoadingSweep.TimeFraction(now - _since, hop), hop, load, rest);
+                case Phase.Loading:
+                    return LoadingSweep.Target(LoadingSweep.Load, gameProgress, hop, load, rest);
+                case Phase.Plane:
+                case Phase.Forward:
+                    return LoadingSweep.Target(LoadingSweep.Rest, LoadingSweep.TimeFraction(now - _restSince, rest), hop, load, rest);
+                default:
+                    return 0f;
+            }
         }
 
         private string NewGameAtTitle()
@@ -434,6 +470,7 @@ namespace ForestOverlay.Game
                 error = PickFailed;
             }
             _slotNote = SlotToNone();
+            if (_restSince > 0f) _lastRest = now - _restSince;   // the next start's sweep (T-0949)
             float day = TimeOfDay();
             _log.LogInfo("New game start: " + _preset.NewGameDifficulty + ", site " + _preset.NewGameSpawn + " " + _pickNote +
                          ", control after " + (now - _since).ToString("0.0") + " s (fast-forward " + (now - _skipAt).ToString("0.0") +
