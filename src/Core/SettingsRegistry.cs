@@ -470,10 +470,16 @@ namespace ForestOverlay.Core
         // --- drawing a page ------------------------------------------------------------
 
         private bool[] _shown = new bool[16];
+        private float[] _groupH = new float[8];
+        // each group's height (band and rows, no ground above) from its last draw; the split's input
+        private readonly Dictionary<SettingGroup, float> _measured = new Dictionary<SettingGroup, float>();
+        // the split each page showed last (ColumnSplit's hold)
+        private readonly Dictionary<int, int> _split = new Dictionary<int, int>();
 
         /// Draws `page` from `y` across `w`: each group's heading band, then its rows, in columns
-        /// of at most MenuRows.ColW. Two columns side by side, a hairline between them, when there
-        /// is room and each has a group to show, else one (Data/SettingCatalog.TwoColumns: the one rule for every page).
+        /// of at most MenuRows.ColW. When there is room for two and two or more groups show, the
+        /// groups in Order fill the left column then the right, split where the taller column is
+        /// shortest, a hairline between them (Data/ColumnSplit, T-0964: the one rule for every page).
         /// A group with no row to show has no band. Returns the y below the page.
         public float DrawPage(int page, float y, float w)
         {
@@ -482,14 +488,42 @@ namespace ForestOverlay.Core
             for (int i = 0; i < rows.Length; i++) _shown[i] = Shown(_settings[rows[i]]);
 
             float colW = Mathf.Min(w, MenuRows.ColW);
-            if (!_catalog.TwoColumns(rows, _shown, w, MenuRows.ColW, MenuRows.ColGap))
-                return DrawColumn(rows, -1, 0f, y, colW);
-            float left = DrawColumn(rows, SettingGroup.Left, 0f, y, colW);
+            int groups = GroupHeights(rows);
+            if (!ColumnSplit.Fits(w, MenuRows.ColW, MenuRows.ColGap, groups))
+                return DrawColumn(rows, 0, int.MaxValue, 0f, y, colW);
+            int held;
+            if (!_split.TryGetValue(page, out held)) held = 0;
+            int k = ColumnSplit.Left(_groupH, groups, held, MenuRows.RowH);
+            _split[page] = k;
+            float left = DrawColumn(rows, 0, k, 0f, y, colW);
             BlockFrame.ColumnEnd(left);
-            float right = DrawColumn(rows, SettingGroup.Right, colW + MenuRows.ColGap, y, colW);
+            float right = DrawColumn(rows, k, int.MaxValue, colW + MenuRows.ColGap, y, colW);
             float end = Mathf.Max(left, right);
             MenuRows.ColumnRule(colW, MenuRows.ColGap, y, end);   // every split frame has its hairline (T-0963)
             return end;
+        }
+
+        // The shown groups' heights into _groupH, in Order: the measured one, or before a group's
+        // first draw its band and a row's height per row. Returns how many groups show.
+        private int GroupHeights(int[] rows)
+        {
+            int n = 0;
+            SettingGroup open = null;
+            for (int i = 0; i < rows.Length; i++)
+            {
+                Setting s = _settings[rows[i]];
+                if (!_shown[i] || s.Dead) continue;
+                if (!ReferenceEquals(s.Def.Group, open))
+                {
+                    open = s.Def.Group;
+                    if (n == _groupH.Length) Array.Resize(ref _groupH, n * 2);
+                    float h;
+                    _groupH[n++] = _measured.TryGetValue(open, out h) ? h : (open.Heading != null ? MenuRows.BandH : 0f);
+                    if (_measured.ContainsKey(open)) continue;
+                }
+                if (!_measured.ContainsKey(open)) _groupH[n - 1] += MenuRows.RowH;
+            }
+            return n;
         }
 
         /// One column of `page` from `x` (a Views page's column, placed by its tab): every group in
@@ -501,7 +535,7 @@ namespace ForestOverlay.Core
             // every row's condition is read before any row draws (as DrawPage does): a row that
             // hangs on a tick above it follows a click one event later, by the next repaint
             for (int i = 0; i < rows.Length; i++) _shown[i] = Shown(_settings[rows[i]]);
-            return DrawColumn(rows, -1, x, y, w);
+            return DrawColumn(rows, 0, int.MaxValue, x, y, w);
         }
 
         // A row is drawn now: alive, its feature on, its own condition true. A condition that
@@ -518,27 +552,37 @@ namespace ForestOverlay.Core
             }
         }
 
-        // The shown rows of one column (-1: every group), under their groups' bands.
-        private float DrawColumn(int[] rows, int column, float x, float y, float w)
+        // The shown rows of the shown groups from..to-1 (counted in Order), under their groups'
+        // bands; each group's height is measured for the split.
+        private float DrawColumn(int[] rows, int from, int to, float x, float y, float w)
         {
             SettingGroup open = null;
             bool first = true;
+            int g = -1;
+            float groupTop = y;
             for (int i = 0; i < rows.Length; i++)
             {
                 Setting s = _settings[rows[i]];
                 if (!_shown[i] || s.Dead) continue;
-                if (column >= 0 && s.Def.Group.Column != column) continue;
+                if (!ReferenceEquals(s.Def.Group, open))
+                {
+                    if (open != null && g >= from && g < to) _measured[open] = y - groupTop;
+                    open = s.Def.Group;
+                    g++;
+                    if (g >= to) break;
+                    if (g < from) continue;
+                    groupTop = y;
+                    if (open.Heading != null)   // a page of one group may have no heading (DEATHS)
+                    {
+                        float gap = _catalog.BandGap(open.Page, first, MenuRows.BandGap);
+                        y = DrawBand(open, x, y, w, gap);   // a band that throws keeps its plain band (DrawBand)
+                        groupTop += gap;   // the ground above a band is the column's, not the group's
+                        first = false;
+                    }
+                }
+                else if (g < from) continue;
                 try
                 {
-                    if (!ReferenceEquals(s.Def.Group, open))
-                    {
-                        open = s.Def.Group;
-                        if (open.Heading != null)   // a page of one group may have no heading (DEATHS)
-                        {
-                            y = DrawBand(open, x, y, w, _catalog.BandGap(open.Page, first, MenuRows.BandGap));
-                            first = false;
-                        }
-                    }
                     y = DrawRow(s, x, y, w);
                 }
                 catch (ExitGUIException) { throw; }   // IMGUI's own way out of a draw, not a fault
@@ -548,6 +592,7 @@ namespace ForestOverlay.Core
                     Logger.LogError("Settings: the row '" + s.Def.Id + "' failed and is not drawn again: " + ex);
                 }
             }
+            if (open != null && g >= from && g < to) _measured[open] = y - groupTop;
             return y;
         }
 

@@ -221,7 +221,7 @@ namespace ForestOverlay.Modules
                 case SettingsPages.Controls: y = _controls.DrawSettings(0f, y, Mathf.Min(w, ColW)) + 6f; break;
                 // GAME, PAINT and DEATHS are their modules' declarations (T-0955); PAINT's PREVIEW, its
                 // aside, takes the page's width: a column at the right when there is room
-                case SettingsPages.Game:
+                case SettingsPages.Game: y = Ctx.Settings.DrawPage(_page, y, w) + 6f; break;   // two columns when wide (T-0964)
                 case SettingsPages.Paint:
                 case SettingsPages.Deaths: y = Ctx.Settings.DrawPageWithAside(_page, y, Mathf.Min(w, ColW), w) + 6f; break;
             }

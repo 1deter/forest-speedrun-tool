@@ -293,64 +293,68 @@ namespace ForestOverlay.Tests
             Assert.Empty(c.Rows(SettingsPages.Game));
         }
 
-        // T-0960: the one rule for a page's columns.
-        private static readonly SettingGroup L = new SettingGroup("t.l", 9, "L", 10, SettingGroup.Left);
-        private static readonly SettingGroup R = new SettingGroup("t.r", 9, "R", 20, SettingGroup.Right);
-        private const float Col = 100f, Gap = 10f;
+        // T-0964 (was T-0960's fixed sides): a page's groups split by height, in Order.
+        private const float Col = 100f, Gap = 10f, Hold = 32.5f;
 
         [Fact]
-        public void AGroupIsOnTheLeftUnlessItSaysRight()
+        public void TwoColumnsNeedRoomAndTwoGroups()
         {
-            Assert.Equal(SettingGroup.Left, A.Column);
-            Assert.Equal(SettingGroup.Right, R.Column);
-            Assert.Equal(SettingGroup.Left, new SettingGroup("t.x", 1, "X", 1, 7).Column);
+            Assert.True(ColumnSplit.Fits(210f, Col, Gap, 2));
+            Assert.False(ColumnSplit.Fits(209.9f, Col, Gap, 2));
+            Assert.False(ColumnSplit.Fits(500f, Col, Gap, 1));
+            Assert.False(ColumnSplit.Fits(500f, Col, Gap, 0));
         }
 
         [Fact]
-        public void TwoColumnsWhenThereIsRoomAndEachHasARowToShow()
+        public void TheSplitLeavesTheTallerColumnShortest()
         {
-            SettingCatalog c = With(Def("l1", L, 1), Def("r1", R, 1), Def("r2", R, 2));
-            int[] rows = c.Rows(9);
-            Assert.True(c.TwoColumns(rows, new[] { true, true, true }, 210f, Col, Gap));
-            Assert.True(c.TwoColumns(rows, new[] { true, false, true }, 500f, Col, Gap));
+            // GAME today: PLAYER and WORLD short, ITEM CAPS long -> ITEM CAPS alone on the right
+            Assert.Equal(2, ColumnSplit.Left(new[] { 120f, 150f, 400f }, 3, 0, Hold));
+            // a long first group stands alone on the left
+            Assert.Equal(1, ColumnSplit.Left(new[] { 400f, 100f, 100f, 100f }, 4, 0, Hold));
+            // evened out: 100+200 | 150+150
+            Assert.Equal(2, ColumnSplit.Left(new[] { 100f, 200f, 150f, 150f }, 4, 0, Hold));
         }
 
         [Fact]
-        public void OneColumnWhenThePageIsTooNarrowForTwo()
+        public void OnATieTheLeftTakesMore()
         {
-            SettingCatalog c = With(Def("l1", L, 1), Def("r1", R, 1));
-            Assert.False(c.TwoColumns(c.Rows(9), new[] { true, true }, 209.9f, Col, Gap));
+            // 100 | 100+100 and 100+100 | 100 are both 200 tall: the left takes the extra group
+            Assert.Equal(2, ColumnSplit.Left(new[] { 100f, 100f, 100f }, 3, 0, Hold));
+            Assert.Equal(1, ColumnSplit.Left(new[] { 100f, 100f }, 2, 0, Hold));
         }
 
         [Fact]
-        public void OneColumnWhenOnlyOneSideHasARowToShow()
+        public void ASplitShownHoldsUntilAnotherIsShorterByMoreThanTheHold()
         {
-            // the run file's GENERAL: the left-hand groups are the practice file's, so the page is its mock's one column
-            SettingCatalog c = With(Def("l1", L, 1), Def("r1", R, 1), Def("r2", R, 2));
-            int[] rows = c.Rows(9);
-            Assert.False(c.TwoColumns(rows, new[] { false, true, true }, 500f, Col, Gap));
-            Assert.False(c.TwoColumns(rows, new[] { true, false, false }, 500f, Col, Gap));
-            Assert.False(c.TwoColumns(rows, new[] { false, false, false }, 500f, Col, Gap));
+            float[] h = { 100f, 200f, 150f, 150f };   // best k = 2 (300 tall); k = 3 is 450, k = 1 is 500
+            Assert.Equal(2, ColumnSplit.Left(h, 4, 3, Hold));
+            float[] near = { 100f, 120f, 110f, 100f };   // best k = 2 (220 tall); k = 1 is 330, k = 3 is 330
+            Assert.Equal(2, ColumnSplit.Left(near, 4, 2, Hold));
+            float[] grew = { 100f, 120f, 130f, 100f };   // k = 2 is 230, held k = 3 is 350: moves
+            Assert.Equal(2, ColumnSplit.Left(grew, 4, 3, Hold));
+            float[] small = { 100f, 120f, 105f, 10f };   // best k = 2 (220); held k = 1 is 235: within the hold, stays
+            Assert.Equal(1, ColumnSplit.Left(small, 4, 1, Hold));
         }
 
         [Fact]
-        public void GeneralPutsThePracticeGroupsLeftAndTheRunFilesColumnRight()
+        public void FewerThanTwoGroupsAreOneColumn()
         {
-            Assert.Equal(SettingGroup.Left, SettingGroups.Features.Column);
-            Assert.Equal(SettingGroup.Left, SettingGroups.KeyHints.Column);
-            Assert.Equal(SettingGroup.Right, SettingGroups.Runner.Column);
-            Assert.Equal(SettingGroup.Right, SettingGroups.Sends.Column);
-            Assert.Equal(SettingGroup.Right, SettingGroups.Updates.Column);
-            Assert.Equal(SettingGroup.Right, SettingGroups.Performance.Column);
+            Assert.Equal(1, ColumnSplit.Left(new[] { 300f }, 1, 0, Hold));
+            Assert.Equal(0, ColumnSplit.Left(new float[0], 0, 0, Hold));
         }
 
-        // T-0955 / I-0282: DEATHS, GAME and PAINT stay the one column of their mocks until the author picks.
         [Fact]
-        public void DeathsGameAndPaintAreOneColumn()
+        public void GroupsReadInOrderOnEverySettingsPage()
         {
-            foreach (var g in new[] { SettingGroups.Deaths, SettingGroups.Player, SettingGroups.World, SettingGroups.ItemCaps,
-                                      SettingGroups.PaintKeys, SettingGroups.Brush, SettingGroups.Marks })
-                Assert.Equal(SettingGroup.Left, g.Column);
+            // the split keeps Order (the priority): GENERAL's practice groups first, then the run file's
+            Assert.True(SettingGroups.Features.Order < SettingGroups.KeyHints.Order);
+            Assert.True(SettingGroups.KeyHints.Order < SettingGroups.Runner.Order);
+            Assert.True(SettingGroups.Runner.Order < SettingGroups.Sends.Order);
+            Assert.True(SettingGroups.Sends.Order < SettingGroups.Updates.Order);
+            Assert.True(SettingGroups.Updates.Order < SettingGroups.Performance.Order);
+            Assert.True(SettingGroups.Player.Order < SettingGroups.World.Order);
+            Assert.True(SettingGroups.World.Order < SettingGroups.ItemCaps.Order);
         }
 
         // T-0957: Edit HUD's pages put the same ground over every band, the first too; a page that
