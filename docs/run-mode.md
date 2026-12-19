@@ -538,7 +538,13 @@ queued, never while a run clock or attempt is running; a send waits for it,
 `[perf]` and its `perf` lines (frame time by area and split, a 1 ms
 histogram per area, every hitch (a frame over `[Site] PerfHitchRatio` (2.5) x the median of the last ~2 s and `PerfHitchMinMs` (4) above it) with its
 place and cause, loads, GCs, the PC and settings; past 500 hitch rows the
-rest are folded into `perf.burst` aggregates (256 at most; past that only a `perf.overflow` tally, no span), not dropped). It follows the report,
+rest are folded into `perf.burst` aggregates (256 at most; past that only a `perf.overflow` tally, no span), not dropped).
+T-0967 adds where the main thread's time went: `perf.phase|<area>|<frames>|<wait ms>|<physics ms>|<scripts ms>|<render ms>|<physics-step frames>`
+(and `perf.splitphase|<row>|...`) summed over each area / split row's frames, and a trailing `|<phase>` (wait / physics / scripts / render,
+left off when unknown) on `perf.hitch` rows and on `perf.burst` aggregates (the biggest part of the burst's worst frame). The split of a
+frame is `Data/FrameTimeline`'s last finished frame (wait at present, start-to-Update with the physics step, Update to LateUpdate, render
+submission and OnGUI), read by `Core/PerfFeed` in the next frame's update, where the engine's delta time is that frame's length (the wait
+at present counts at the head of the split's frame and the tail of the delta's: the same frame to within that offset). Older readers skip the lines and the extra field; version stays 1. It follows the report,
 is not folded into the chain and the site's `Replay.Perf` holds it; a log
 without it reads as before. The line format is in the header of
 `Data/PerfSummary.cs`; the same lines end a finished run's `.run` text.
