@@ -842,6 +842,18 @@ namespace ForestOverlay.Core
         /// fraction's shown words; "-" for an action or a part (no value of its own).
         public string ValueText(Setting s)
         {
+            // a getter that throws drops its row, as a draw that throws does
+            try { return ValueNow(s); }
+            catch (Exception ex)
+            {
+                s.Dead = true;
+                Logger.LogError("Settings: the row '" + s.Def.Id + "' failed to read and is not drawn again: " + ex);
+                return "(failed: " + ex.GetType().Name + ")";
+            }
+        }
+
+        private string ValueNow(Setting s)
+        {
             switch (s.Def.Kind)
             {
                 case SettingKind.Tick: return Value(s) ? "on" : "off";

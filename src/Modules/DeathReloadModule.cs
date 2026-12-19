@@ -579,9 +579,12 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Deaths: boss fight " + (a == 1 ? "reloads" : "kept") + " (Settings).");
         }
 
-        private int InPlacePicked() { return Ctx.DeathTools.InPlace ? 0 : 1; }
+        // the death tools are the practice file's: with the run file alone the row is hidden and reads
+        // as a load (the bridge's `setting` lists it all the same)
+        private int InPlacePicked() { return InPlace ? 0 : 1; }
         private void SetInPlace(int a)
         {
+            if (Ctx.DeathTools == null) return;
             Ctx.DeathTools.InPlace = a == 0;
             Ctx.Log.LogInfo("Deaths: reload " + (a == 0 ? "in place" : "with a load") + " (Settings).");
         }
