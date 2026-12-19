@@ -282,7 +282,8 @@ above that (x1.41 at 1080p, `Data/UiScale.WindowFactor`), so body text is
 While the window is open the player is held (`LockView`) and the game's key
 map is switched to `Menu` (`Game/GameInput`), so clicks never reach the game.
 The overlay's own hotkeys are held too (`Data/HotkeyGate`, T-0512): only the
-window's keys (`panel.*`, `tab.*`, `ui.*`) and QA mark / dump fire, and while
+window's keys (`panel.*`, `tab.*`, `ui.*`), QA mark / dump and F7 restart
+spot (it closes the window, T-0986) fire, and while
 text goes into a box or a filter line no key that types fires at all; the
 live session's reply box holds them the same way with the window closed
 (`HotkeyMap.HoldTyping`).
