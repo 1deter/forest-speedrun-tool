@@ -18,30 +18,36 @@ namespace ForestOverlay.Data
     // at an exact rounding boundary - a display of a running clock, never
     // a saved time (Format still makes those).
     //
-    // Main thread only (one shared buffer). Pure: linked into the tests.
+    // One buffer per thread (T-0946): the game calls it from the main
+    // thread only, so it keeps one buffer there as before; the tests call
+    // it from parallel test classes, which once overwrote each other's
+    // digits in a shared static buffer. Pure: linked into the tests.
     // ------------------------------------------------------------------
     public static class ClockText
     {
-        private static readonly char[] Buffer = new char[48];
+        [ThreadStatic] private static char[] _buffer;
+        private static char[] Buffer { get { return _buffer ?? (_buffer = new char[48]); } }
 
         /// "01:05.250" for 65.25 s.
         public static string Clock(float seconds)
         {
-            int n = WriteClock(0, seconds);
-            return n < 0 ? Fallback(seconds) : new string(Buffer, 0, n);
+            char[] buf = Buffer;
+            int n = WriteClock(buf, 0, seconds);
+            return n < 0 ? Fallback(seconds) : new string(buf, 0, n);
         }
 
         /// "+1.23" / "-0.45": the HUD's Delta value, its own value since the
         /// clock carries nothing appended (author, 2026-10-14, T-0336).
         public static string Signed(float d)
         {
-            int n = WriteSigned(0, "", d);
-            return n < 0 ? (d >= 0f ? "+" : "-") + Math.Abs(d).ToString("0.00") : new string(Buffer, 0, n);
+            char[] buf = Buffer;
+            int n = WriteSigned(buf, 0, "", d);
+            return n < 0 ? (d >= 0f ? "+" : "-") + Math.Abs(d).ToString("0.00") : new string(buf, 0, n);
         }
 
         // Digits at `at`; the end index, or -1 when the value is not a plain
         // finite non-negative number (the caller falls back to the formatter).
-        private static int WriteClock(int at, float seconds)
+        private static int WriteClock(char[] buf, int at, float seconds)
         {
             if (float.IsNaN(seconds) || float.IsInfinity(seconds) || seconds < 0f || seconds > 3.0e6f) return -1;
             int m = (int)(seconds / 60f);
@@ -49,42 +55,42 @@ namespace ForestOverlay.Data
             long ms = (long)Math.Round(s * 1000.0, MidpointRounding.AwayFromZero);
             long whole = ms / 1000, frac = ms % 1000;
 
-            at = Int(at, m, 2);
-            Buffer[at++] = ':';
-            at = Int(at, whole, 2);
-            at = Separator(at);
-            return Int(at, frac, 3);
+            at = Int(buf, at, m, 2);
+            buf[at++] = ':';
+            at = Int(buf, at, whole, 2);
+            at = Separator(buf, at);
+            return Int(buf, at, frac, 3);
         }
 
-        private static int WriteSigned(int at, string prefix, float d)
+        private static int WriteSigned(char[] buf, int at, string prefix, float d)
         {
             float a = Math.Abs(d);
             if (float.IsNaN(a) || float.IsInfinity(a) || a > 1.0e6f) return -1;
-            for (int i = 0; i < prefix.Length; i++) Buffer[at++] = prefix[i];
-            Buffer[at++] = d >= 0f ? '+' : '-';
+            for (int i = 0; i < prefix.Length; i++) buf[at++] = prefix[i];
+            buf[at++] = d >= 0f ? '+' : '-';
             long h = (long)Math.Round(a * 100.0, MidpointRounding.AwayFromZero);
-            at = Int(at, h / 100, 1);
-            at = Separator(at);
-            return Int(at, h % 100, 2);
+            at = Int(buf, at, h / 100, 1);
+            at = Separator(buf, at);
+            return Int(buf, at, h % 100, 2);
         }
 
-        private static int Separator(int at)
+        private static int Separator(char[] buf, int at)
         {
             string sep = NumberFormatInfo.CurrentInfo.NumberDecimalSeparator;
             if (sep == null || sep.Length == 0) sep = ".";
-            for (int i = 0; i < sep.Length && at < Buffer.Length - 8; i++) Buffer[at++] = sep[i];
+            for (int i = 0; i < sep.Length && at < buf.Length - 8; i++) buf[at++] = sep[i];
             return at;
         }
 
         // `v` (>= 0) in at least `width` digits, zero padded.
-        private static int Int(int at, long v, int width)
+        private static int Int(char[] buf, int at, long v, int width)
         {
             int digits = 1;
             for (long t = v / 10; t > 0; t /= 10) digits++;
             int len = Math.Max(digits, width);
             for (int i = len - 1; i >= 0; i--)
             {
-                Buffer[at + i] = (char)('0' + (int)(v % 10));
+                buf[at + i] = (char)('0' + (int)(v % 10));
                 v /= 10;
             }
             return at + len;
