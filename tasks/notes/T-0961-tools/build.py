@@ -112,8 +112,6 @@ def old_home(s):
     return (d[:a]+home+d[z:]).replace("</body>",JS+"</body>")
 docs={}
 for s in ("board","empty","out"):
-    docs["now-board-"+s]=old_out(s)
-    docs["now-list-"+s]=old_home(s)
     docs["list-"+s]=catlist(s)
     for c in ("page","rail","row"):
         docs[f"{c}-{s}"]=board(c,s)
@@ -142,22 +140,23 @@ page='''<!DOCTYPE html>
      links now work in place. Open, the switch CATEGORIES, each drawn as
      real screens: A a list of the boards and a board per page, B the
      categories beside the board, C a row of words on top.
+     Revision 4 (2026-12-19): the NOW frame is gone (author: dated, and
+     it kept the new page from a full-screen view); the page fills the
+     window at its true size.
      Runner names and times are made up. Notes:
      tasks/notes/site-ui-audit-2026-12-19.md. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   html,body{margin:0;background:#111;color:#ddd;font-family:Montserrat,"Segoe UI",Arial,sans-serif}
-  .bar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 4px;align-items:center}
+  .bar{display:flex;flex-wrap:wrap;gap:4px;padding:6px 12px 2px;align-items:center}
   .bar b{font-size:12px;letter-spacing:.08em;color:#888;margin:0 6px 0 14px} .bar b:first-child{margin-left:0}
-  .bar button{background:#1c1c1c;color:#ccc;border:1px solid #333;padding:7px 11px;font:600 12px Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.06em;cursor:pointer}
+  .bar button{background:#1c1c1c;color:#ccc;border:1px solid #333;padding:4px 9px;font:600 11px Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.06em;cursor:pointer}
   .bar [hidden]{display:none}
   .bar button.on{background:rgb(227,195,0);color:#000;border-color:rgb(227,195,0)}
-  .note{padding:4px 12px 10px;font-size:13px;color:#aaa;max-width:1100px;line-height:1.45;min-height:38px}
-  .pair{display:flex;gap:12px;padding:0 12px 24px;align-items:flex-start;justify-content:center}
-  .side{flex:0 0 auto} .side h2{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.08em;color:#888}
-  .fit{position:relative;overflow:hidden;border:1px solid #333;background:#000}
-  .fit iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#000}
+  .note{padding:2px 12px 8px;font-size:12px;color:#aaa;line-height:1.4}
+  .fit{margin:0 auto;border-top:1px solid #333;background:#000}
+  .fit iframe{display:block;width:100%;height:100%;border:0;background:#000}
 </style>
 </head>
 <body>
@@ -168,10 +167,7 @@ page='''<!DOCTYPE html>
   <b>STATE</b><button data-k="s" data-v="board">RUNS</button><button data-k="s" data-v="empty">NO RUNS</button><button data-k="s" data-v="out">SIGNED OUT</button>
 </div>
 <div class="note" id="note"></div>
-<div class="pair">
-  <div class="side"><h2>NOW</h2><div class="fit" id="fn"><iframe id="in" title="The site now"></iframe></div></div>
-  <div class="side"><h2>NEW</h2><div class="fit" id="fw"><iframe id="iw" title="The proposal"></iframe></div></div>
-</div>
+<div class="fit" id="fw"><iframe id="iw" title="The proposal"></iframe></div>
 <script>
 const DOCS = __DOCS__;
 const NOTES = {
@@ -188,15 +184,13 @@ function draw() {
   document.getElementById("pl").hidden = !two;
   document.querySelectorAll('[data-k="p"]').forEach(x => x.hidden = !two);
   const key = two && st.p === "list" ? "list" : st.c;
-  const [w, h] = W[st.w];
-  const room = (document.documentElement.clientWidth - 24 - 12 - 4) / 2;
-  const k = Math.min(1, room / w);
-  for (const [fit, frame, doc] of [["fn", "in", "now-" + (key === "list" ? "list" : "board") + "-" + st.s], ["fw", "iw", key + "-" + st.s]]) {
-    const f = document.getElementById(fit), i = document.getElementById(frame);
-    f.style.width = Math.round(w * k) + "px"; f.style.height = Math.round(h * k) + "px";
-    i.style.width = w + "px"; i.style.height = h + "px"; i.style.transform = "scale(" + k + ")";
-    if (i.dataset.doc !== doc) { i.dataset.doc = doc; i.srcdoc = DOCS[doc]; }
-  }
+  // The page fills the window under the bar at its true size (no NOW frame: author, 2026-12-19); a phone is 375 wide, centred.
+  const f = document.getElementById("fw"), i = document.getElementById("iw");
+  const top = f.getBoundingClientRect().top + window.scrollY;
+  const h = Math.max(480, window.innerHeight - top - 1);
+  f.style.width = st.w === "m" ? "375px" : "100%"; f.style.height = h + "px";
+  const doc = key + "-" + st.s;
+  if (i.dataset.doc !== doc) { i.dataset.doc = doc; i.srcdoc = DOCS[doc]; }
 }
 document.querySelector(".bar").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st[b.dataset.k] = b.dataset.v; draw(); } });
 window.addEventListener("message", e => { const g = e.data && e.data.go; if (typeof g !== "string") return; const [k, v] = g.split("="); if (k in st) { st[k] = v; draw(); } });
