@@ -56,7 +56,6 @@ namespace ForestOverlay.Modules
         private RunTimerModule _timer;
         private RunUploadModule _upload;
         private ProblemReportModule _problems;
-        private DeathReloadModule _deaths;
         private bool _looked;
 
         private void LookUp()
@@ -68,7 +67,6 @@ namespace ForestOverlay.Modules
             _upload = Host.Find<RunUploadModule>();
             if (_upload != null) _upload.DeleteAsked = OpenDelete;   // its DELETE row opens this tab's typed-phrase box
             _problems = Host.Find<ProblemReportModule>();
-            _deaths = Host.Find<DeathReloadModule>();
         }
 
         // --- in-place typing (the name, a hold number, the delete phrase): no text box, so no focus to leave ---
@@ -194,9 +192,9 @@ namespace ForestOverlay.Modules
             _pageOn[SettingsPages.Keys] = true;
             _pageOn[SettingsPages.Controls] = _controls != null;
             _pageOn[SettingsPages.General] = true;
-            _pageOn[SettingsPages.Paint] = Ctx.SettingsParts.Get("settings.paint") != null && Host.FeatureShown(Data.Feature.Paint);
-            _pageOn[SettingsPages.Deaths] = _deaths != null;
-            _pageOn[SettingsPages.Game] = Ctx.SettingsParts.Get("settings.game") != null && Host.FeatureShown(Data.Feature.Game);
+            _pageOn[SettingsPages.Paint] = Ctx.Settings.HasRows(SettingsPages.Paint) && Host.FeatureShown(Data.Feature.Paint);
+            _pageOn[SettingsPages.Deaths] = Ctx.Settings.HasRows(SettingsPages.Deaths);
+            _pageOn[SettingsPages.Game] = Ctx.Settings.HasRows(SettingsPages.Game) && Host.FeatureShown(Data.Feature.Game);
             if (!_pageOn[_page]) _page = SettingsPages.Keys;
             // a notice's key lands on its setting's page (ShowTarget, T-0784; the held problem
             // reports' notice on GENERAL's SEND / DELETE row, T-0782); opened any other way, or
@@ -226,10 +224,11 @@ namespace ForestOverlay.Modules
                 case SettingsPages.Keys: y = DrawKeysPage(y, w, map); break;
                 case SettingsPages.General: y = DrawGeneralPage(y, w); break;
                 case SettingsPages.Controls: y = _controls.DrawSettings(0f, y, Mathf.Min(w, ColW)) + 6f; break;
-                case SettingsPages.Game: y = Ctx.SettingsParts.Get("settings.game")(y, Mathf.Min(w, ColW)) + 6f; break;
-                // PAINT takes the page's width: its PREVIEW is a column at the right when there is room
-                case SettingsPages.Paint: y = Ctx.SettingsParts.Get("settings.paint")(y, w) + 6f; break;
-                case SettingsPages.Deaths: y = _deaths.DrawSettingsPage(y, Mathf.Min(w, ColW)) + 6f; break;
+                // GAME, PAINT and DEATHS are their modules' declarations (T-0955); PAINT's PREVIEW, its
+                // aside, takes the page's width: a column at the right when there is room
+                case SettingsPages.Game:
+                case SettingsPages.Paint:
+                case SettingsPages.Deaths: y = Ctx.Settings.DrawPage(_page, y, Mathf.Min(w, ColW), w) + 6f; break;
             }
             // KEYS ends on a whole row; another page keeps its 8 below
             if (keys)

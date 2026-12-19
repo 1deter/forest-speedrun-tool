@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-296 prefixes from 1357 log calls.
+296 prefixes from 1361 log calls.
 
 ## `ActionRecorder`
 
@@ -2519,7 +2519,7 @@ Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 ## `Settings`
 
 Meaning: The runner reset the keys or the HUD values in Settings (after its Sure?), reset or unbound one key, rebound a key (with the key it also clashes with) or cancelled a rebind (T-0260); once, a config still on the old default theme moved to the mockup's look (`theme warm -> mockup`, T-0593); a tick, slider or first-open box answered on a Settings page (`<name> on.` / `off.` / `set to`, the registry's line for any declared setting, T-0954); a warning when a setting could not be registered or asked (a second declaration of one id), an error when a declared row, its question or its answer threw and was dropped.
-Written by OverlayFeatures.cs, SettingsRegistry.cs, InventoryToolsModule.cs, MainWindowModule.Features.cs, MainWindowModule.cs, SavestateModule.cs, SettingsModule.Pages.cs, SettingsModule.cs; info / warning / error.
+Written by OverlayFeatures.cs, SettingsRegistry.cs, DeathModule.cs, InventoryToolsModule.cs, MainWindowModule.Features.cs, MainWindowModule.cs, SavestateModule.cs, SettingsModule.Pages.cs, SettingsModule.cs; info / warning / error.
 
 - info `Settings: overlay feature <..> <..>.`
 - info `Settings: <..>`
@@ -2527,8 +2527,12 @@ Written by OverlayFeatures.cs, SettingsRegistry.cs, InventoryToolsModule.cs, Mai
 - warning `Settings: setting '<id>' not registered (<why>).`
 - warning `Settings: setting '<s.Def.Id>' not asked in a first-open box (<why>).`
 - error `Settings: the answer for '<s.Def.Id>' failed: <ex>`
+- error `Settings: the aside '<a.Def.Id>' failed and is not drawn again: <ex>`
+- warning `Settings: the aside '<id>' not registered (the page has one).`
+- error `Settings: the band of '<g.Id>' failed; its tick and note are not drawn again: <ex>`
 - error `Settings: the question of '<s.Def.Id>' failed and is not asked again: <ex>`
 - error `Settings: the row '<s.Def.Id>' failed and is not drawn again: <ex>`
+- info `Settings: <what> <..> (GAME).`
 - info `Settings: <what> <..> (GAME).`
 - info `Settings: logs in the inventory hold <v> (GAME).`
 - info `Settings: overlay feature <..> <..>.`

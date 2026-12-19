@@ -20,7 +20,7 @@ namespace ForestOverlay.Data
     /// action word, or a part its module draws itself at that place in the group.
     public enum SettingKind { Tick, Choice, Slider, Action, Part }
 
-    /// A page's group: its heading band and its place on the page.
+    /// A page's group: its heading band (none for a null heading) and its place on the page.
     public sealed class SettingGroup
     {
         public readonly string Id;
@@ -47,6 +47,19 @@ namespace ForestOverlay.Data
         public static readonly SettingGroup Sends = new SettingGroup("general.sends", SettingsPages.General, "SENDS TO THE WEBSITE", 40);
         public static readonly SettingGroup Updates = new SettingGroup("general.updates", SettingsPages.General, "UPDATES", 50);
         public static readonly SettingGroup Performance = new SettingGroup("general.performance", SettingsPages.General, "PERFORMANCE", 60);
+
+        // Settings > DEATHS (mock docs/mocks/T-0712-settings.html deaths; T-0759): one group, no heading
+        public static readonly SettingGroup Deaths = new SettingGroup("deaths.rows", SettingsPages.Deaths, null, 10);
+
+        // Settings > GAME (mock T-0712-practice-settings.html; T-0781)
+        public static readonly SettingGroup Player = new SettingGroup("game.player", SettingsPages.Game, "PLAYER", 10);
+        public static readonly SettingGroup World = new SettingGroup("game.world", SettingsPages.Game, "WORLD", 20);
+        public static readonly SettingGroup ItemCaps = new SettingGroup("game.itemcaps", SettingsPages.Game, "ITEM CAPS", 30);
+
+        // Settings > PAINT (mock T-0712-practice-settings.html; T-0470); its PREVIEW is the page's aside
+        public static readonly SettingGroup PaintKeys = new SettingGroup("paint.keys", SettingsPages.Paint, "IN THE WORLD", 10);
+        public static readonly SettingGroup Brush = new SettingGroup("paint.brush", SettingsPages.Paint, "BRUSH", 20);
+        public static readonly SettingGroup Marks = new SettingGroup("paint.marks", SettingsPages.Paint, "MARKS", 30);
     }
 
     /// The first-open boxes a setting can be asked in.

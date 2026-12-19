@@ -244,5 +244,40 @@ namespace ForestOverlay.Tests
             t.Toggle(-1);
             Assert.True(t.Value(0));
         }
+
+        // T-0955: the shipped groups - one id each, no two at one place on a page, so a page's
+        // bands always come in the order SettingGroups gives them.
+        [Fact]
+        public void ShippedGroupsHaveOneIdAndOnePlaceEach()
+        {
+            var ids = new System.Collections.Generic.HashSet<string>();
+            var places = new System.Collections.Generic.HashSet<string>();
+            int n = 0;
+            foreach (var f in typeof(SettingGroups).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static))
+            {
+                var g = (SettingGroup)f.GetValue(null);
+                Assert.True(ids.Add(g.Id), "group id twice: " + g.Id);
+                Assert.True(places.Add(g.Page + ":" + g.Order), "two groups at one place: " + g.Id);
+                n++;
+            }
+            Assert.True(n >= 13);
+        }
+
+        [Fact]
+        public void GamePageBandsRunPlayerWorldItemCaps()
+        {
+            var c = With(Def("caps", SettingGroups.ItemCaps, 10), Def("enemies", SettingGroups.World, 30),
+                         Def("god", SettingGroups.Player, 10), Def("fast", SettingGroups.World, 10), Def("logs", SettingGroups.World, 20));
+            Assert.Equal(new[] { "god", "fast", "logs", "enemies", "caps" }, Ids(c, c.Rows(SettingsPages.Game)));
+        }
+
+        [Fact]
+        public void DeathsPageIsOneGroupWithNoHeading()
+        {
+            Assert.Null(SettingGroups.Deaths.Heading);
+            var c = With(Def("reload", SettingGroups.Deaths, 40), Def("ondeath", SettingGroups.Deaths, 11),
+                         Def("capture", SettingGroups.Deaths, 20), Def("ondeath.list", SettingGroups.Deaths, 10));
+            Assert.Equal(new[] { "ondeath.list", "ondeath", "capture", "reload" }, Ids(c, c.Rows(SettingsPages.Deaths)));
+        }
     }
 }

@@ -60,6 +60,8 @@ namespace ForestOverlay.Core
         internal Action<int> SetInt;
         // a slider and its number
         internal ConfigEntry<float> FloatEntry;
+        internal Func<float> GetFloat;
+        internal Action<float> SetFloat;
         internal float Min, Reach, Max, Step;
         internal int Decimals;
         internal string Unit;
@@ -69,6 +71,8 @@ namespace ForestOverlay.Core
         internal Action Click;
         // a part
         internal SettingsPart Part;
+        // a page's aside (SettingsRegistry.Aside)
+        internal PageAside Aside;
 
         // a first-open box
         internal GUIContent AskLabel, AskNote;
@@ -131,6 +135,10 @@ namespace ForestOverlay.Core
         }
     }
 
+    /// A page's aside (PAINT's PREVIEW): from the page's `top` with its rows ending at `rowsEnd`,
+    /// in a column `w` of a page `wide` across; returns the page's bottom.
+    public delegate float PageAside(float top, float rowsEnd, float w, float wide);
+
     public sealed class SettingsRegistry
     {
         /// The config section of the answered flags the registry keeps itself (AskOnce).
@@ -183,6 +191,18 @@ namespace ForestOverlay.Core
         {
             Setting s = Add(owner, group, order, id, SettingKind.Slider, label);
             s.FloatEntry = entry;
+            s.Min = min; s.Reach = reach; s.Max = max; s.Step = step; s.Decimals = decimals; s.Unit = unit;
+            return s;
+        }
+
+        /// A slider the module reads and writes itself (a value shown in other units than it is kept
+        /// in: paint's size in cm, kept in metres); its setter writes once and logs.
+        public Setting Slider(OverlayModule owner, SettingGroup group, int order, string id, string label, Func<float> get, Action<float> set,
+                              float min, float reach, float max, float step, int decimals, string unit)
+        {
+            Setting s = Add(owner, group, order, id, SettingKind.Slider, label);
+            s.GetFloat = get;
+            s.SetFloat = set;
             s.Min = min; s.Reach = reach; s.Max = max; s.Step = step; s.Decimals = decimals; s.Unit = unit;
             return s;
         }
@@ -251,12 +271,78 @@ namespace ForestOverlay.Core
             return s;
         }
 
+        // --- a group's band and a page's aside (T-0955) -------------------------------------
+
+        // What a group's band carries beyond its heading: grey capitals at its right (the run's
+        // category holds the rows) and a tick that governs the group's rows.
+        private sealed class BandParts
+        {
+            public OverlayModule Owner;
+            public Func<GUIContent> Note;
+            public Func<bool> On, Locked;
+            public Action Flip;
+            public bool Dead;
+        }
+
+        private readonly Dictionary<SettingGroup, BandParts> _bandParts = new Dictionary<SettingGroup, BandParts>();
+
+        private BandParts BandOf(OverlayModule owner, SettingGroup g)
+        {
+            BandParts b;
+            if (!_bandParts.TryGetValue(g, out b)) { b = new BandParts(); _bandParts[g] = b; }
+            b.Owner = owner;
+            return b;
+        }
+
+        /// Grey capitals at the right of `group`'s band while `note` gives them (null: none);
+        /// left of the band's tick when it has one.
+        public void BandNote(OverlayModule owner, SettingGroup group, Func<GUIContent> note) { BandOf(owner, group).Note = note; }
+
+        /// A tick in `group`'s band (the band is the click; dead while `locked`); off, the module
+        /// greys the group's rows in place (their Off), so nothing moves.
+        public void BandTick(OverlayModule owner, SettingGroup group, Func<bool> on, Func<bool> locked, Action flip)
+        {
+            BandParts b = BandOf(owner, group);
+            b.On = on;
+            b.Locked = locked;
+            b.Flip = flip;
+        }
+
+        private readonly Dictionary<int, Setting> _asides = new Dictionary<int, Setting>();
+
+        /// A page's aside: drawn after its rows, beside them when the page is wide enough (PAINT's
+        /// PREVIEW), by its module. It gets the page's top, the rows' bottom, the column and the
+        /// whole width, and returns the page's bottom. One a page.
+        public void Aside(OverlayModule owner, int page, string id, PageAside aside)
+        {
+            if (_asides.ContainsKey(page)) { Logger.LogWarning("Settings: the aside '" + id + "' not registered (the page has one)."); return; }
+            Setting s = new Setting(new SettingDef { Id = id, Kind = SettingKind.Part }, owner);
+            s.Aside = aside;
+            _asides[page] = s;
+        }
+
         /// A module was disabled after throwing: its rows go with it.
         public void OwnerFailed(OverlayModule owner)
         {
             if (owner == null) return;
             for (int i = 0; i < _settings.Count; i++)
                 if (ReferenceEquals(_settings[i].Owner, owner)) _settings[i].Dead = true;
+            foreach (KeyValuePair<SettingGroup, BandParts> b in _bandParts)
+                if (ReferenceEquals(b.Value.Owner, owner)) b.Value.Dead = true;
+            foreach (KeyValuePair<int, Setting> a in _asides)
+                if (ReferenceEquals(a.Value.Owner, owner)) a.Value.Dead = true;
+        }
+
+        /// The page has a row to draw now (a page with none is not offered).
+        public bool HasRows(int page)
+        {
+            int[] rows = _catalog.Rows(page);
+            for (int i = 0; i < rows.Length; i++)
+            {
+                Setting s = _settings[rows[i]];
+                if (!s.Dead && (s.Gate == Data.Feature.None || OverlayFeatures.Shows(_ctx.Features, s.Gate))) return true;
+            }
+            return false;
         }
 
         /// The Settings page a row is on (SettingsPages), -1 for an id nobody declared.
@@ -287,8 +373,11 @@ namespace ForestOverlay.Core
                     if (!ReferenceEquals(s.Def.Group, open))
                     {
                         open = s.Def.Group;
-                        y = MenuRows.Band(0f, y, w, Head(open), first ? 0f : MenuRows.BandGap);
-                        first = false;
+                        if (open.Heading != null)   // a page of one group may have no heading (DEATHS)
+                        {
+                            y = DrawBand(open, y, w, first ? 0f : MenuRows.BandGap);
+                            first = false;
+                        }
                     }
                     y = DrawRow(s, y, w);
                 }
@@ -300,6 +389,61 @@ namespace ForestOverlay.Core
                 }
             }
             return y;
+        }
+
+        /// DrawPage, then the page's aside: `w` is the rows' column, `wide` the whole width the
+        /// aside may take. Returns the y below both.
+        public float DrawPage(int page, float y, float w, float wide)
+        {
+            float top = y;
+            y = DrawPage(page, y, w);
+            Setting a;
+            if (!_asides.TryGetValue(page, out a) || a.Dead) return y;
+            if (a.Owner != null && a.Owner.Feature != Data.Feature.None && !OverlayFeatures.Shows(_ctx.Features, a.Owner.Feature)) return y;
+            try { return a.Aside(top, y, w, wide); }
+            catch (ExitGUIException) { throw; }
+            catch (Exception ex)
+            {
+                a.Dead = true;
+                Logger.LogError("Settings: the aside '" + a.Def.Id + "' failed and is not drawn again: " + ex);
+                return y;
+            }
+        }
+
+        // A group's band: its heading, and its tick and note when it has them. A band part that
+        // throws is dropped (the plain band stays).
+        private float DrawBand(SettingGroup g, float y, float w, float gap)
+        {
+            BandParts b;
+            if (!_bandParts.TryGetValue(g, out b) || b.Dead) return MenuRows.Band(0f, y, w, Head(g), gap);
+            float at = y;
+            try
+            {
+                bool tick = b.On != null;
+                if (tick)
+                {
+                    bool was = GUI.enabled;
+                    GUI.enabled = was && (b.Locked == null || !b.Locked());
+                    bool flip = MenuRows.BandTick(0f, ref y, w, Head(g), b.On(), gap);
+                    GUI.enabled = was;
+                    if (flip) b.Flip();
+                }
+                else y = MenuRows.Band(0f, y, w, Head(g), gap);
+                GUIContent note = b.Note != null ? b.Note() : null;
+                if (note != null)
+                {
+                    float right = w - MenuRows.BandPad - (tick ? MenuRows.TickSide + MenuRows.BandPad : 0f);
+                    MenuRows.Text(new Rect(0f, y - MenuRows.BandH, Mathf.Max(0f, right), MenuRows.BandH), note, MenuRows.BandSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
+                }
+                return y;
+            }
+            catch (ExitGUIException) { throw; }
+            catch (Exception ex)
+            {
+                b.Dead = true;
+                Logger.LogError("Settings: the band of '" + g.Id + "' failed; its tick and note are not drawn again: " + ex);
+                return at + gap + MenuRows.BandH;
+            }
         }
 
         private bool Shows(Setting s)
@@ -342,10 +486,15 @@ namespace ForestOverlay.Core
                 case SettingKind.Slider:
                 {
                     float set;
-                    if (MenuRows.SliderRow(0f, ref y, w, k, s.Label, s.FloatEntry.Value, s.Min, s.Reach, s.Max, s.Step, s.Decimals, s.Unit, off, out set))
+                    float now = s.FloatEntry != null ? s.FloatEntry.Value : s.GetFloat();
+                    if (MenuRows.SliderRow(0f, ref y, w, k, s.Label, now, s.Min, s.Reach, s.Max, s.Step, s.Decimals, s.Unit, off, out set))
                     {
-                        s.FloatEntry.Value = set;
-                        Logger.LogInfo("Settings: " + (s.Def.LogName ?? s.Def.Label) + " set to " + SliderNumber.Format(set, s.Decimals) + ".");
+                        if (s.FloatEntry == null) s.SetFloat(set);   // the module's setter writes and logs
+                        else
+                        {
+                            s.FloatEntry.Value = set;
+                            Logger.LogInfo("Settings: " + (s.Def.LogName ?? s.Def.Label) + " set to " + SliderNumber.Format(set, s.Decimals) + ".");
+                        }
                     }
                     break;
                 }
