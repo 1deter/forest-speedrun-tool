@@ -2189,8 +2189,8 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   (author, 2026-12-19, project thread, T-0949): "we should look like the
   game's loading screen so it's a clean interface" - not black / loading
   screen / black. The game's own loading screen object is never held up
-  (its readers, game-notes); the cover shows a copy of its last frame
-  instead: drawn from the game's own logo texture and font, the logo fully
+  (its readers, game-notes); the cover is our own copy of it instead,
+  drawn from the game's own logo texture and font, the logo fully
   lit and LOADING pulsing, from the click to control (two rounds of a
   screen copy failed in game: the title's screen lives under 3 s and its
   logo follows the load, so a copy looked stuck). Esc is blocked under
