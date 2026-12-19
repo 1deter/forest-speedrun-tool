@@ -461,10 +461,10 @@ namespace ForestOverlay.Modules
         }
 
         // IN THE WORLD: the three keys as caps that open KEYS (T-0776)
-        private float DrawKeyRows(float y, float w)
+        private float DrawKeyRows(float x, float y, float w)
         {
             RowLook k = PageLook;
-            float rx = MenuRows.BandPad, rw = w - 2f * MenuRows.BandPad;
+            float rx = x + MenuRows.BandPad, rw = w - 2f * MenuRows.BandPad;
             for (int i = 0; i < KeyRowIds.Length; i++)
             {
                 MenuRows.RowLine(rx, y, rw);
@@ -481,10 +481,10 @@ namespace ForestOverlay.Modules
         }
 
         // Colour: the eight swatches at the right, the picked one framed (no button boxes)
-        private float DrawColourRow(float y, float w)
+        private float DrawColourRow(float x, float y, float w)
         {
             RowLook k = PageLook;
-            float rx = MenuRows.BandPad, rw = w - 2f * MenuRows.BandPad;
+            float rx = x + MenuRows.BandPad, rw = w - 2f * MenuRows.BandPad;
             MenuRows.RowLine(rx, y, rw);
             MenuRows.Text(new Rect(rx, y, 120f, k.H), ColourLabel, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
             int chosen = Colour;
@@ -518,13 +518,13 @@ namespace ForestOverlay.Modules
         }
 
         // MARKS: the picked spot's paint (or this session's, with no spot), its dots, CLEAR
-        private float DrawMarksRow(float y, float w)
+        private float DrawMarksRow(float x, float y, float w)
         {
             RefreshMarks();
             RowLook k = PageLook;
-            float rx = MenuRows.BandPad, rw = w - 2f * MenuRows.BandPad;
+            float rx = x + MenuRows.BandPad, rw = w - 2f * MenuRows.BandPad;
             if (_settings == null) _settings = Host.Find<SettingsModule>();
-            LitRow.Mark(Ctx.Lit, SettingRows.PaintMarks, new Rect(0f, y, w, k.H));   // the band extent, as every row light; PAINT FULL's row (T-0784)
+            LitRow.Mark(Ctx.Lit, SettingRows.PaintMarks, new Rect(x, y, w, k.H));   // the band extent, as every row light; PAINT FULL's row (T-0784)
             MenuRows.RowLine(rx, y, rw);
             float aw = MenuRows.ActionWidth(ClearText, k.Value);
             float room = rw - aw - 24f;

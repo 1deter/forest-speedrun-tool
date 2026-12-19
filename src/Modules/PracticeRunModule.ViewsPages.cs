@@ -133,16 +133,16 @@ namespace ForestOverlay.Modules
                     .Rows(PageLook).Off(LinesOff).Tip(TipOwnLive);
             settings.Tick(this, SettingGroups.ThisRun, 20, "views.thisrun.keepdone", "Keep after finish", KeepDoneNow, SetKeepDone)
                     .Rows(PageLook).Off(LinesOff).Tip(TipKeepDone);
-            settings.PartAt(this, SettingGroups.ThisRun, 30, "views.thisrun.keepfail", DrawKeepFailRow);
+            settings.Part(this, SettingGroups.ThisRun, 30, "views.thisrun.keepfail", DrawKeepFailRow);
 
             // RUN LINES, the right column: COMPARED RUN, MORE LINES
-            settings.PartAt(this, SettingGroups.ComparedRun, 10, "views.compared.colour", DrawColourRow);
-            settings.PartAt(this, SettingGroups.ComparedRun, 20, "views.compared.ahead", DrawAheadRow);
+            settings.Part(this, SettingGroups.ComparedRun, 10, "views.compared.colour", DrawColourRow);
+            settings.Part(this, SettingGroups.ComparedRun, 20, "views.compared.ahead", DrawAheadRow);
             // never greyed by LINES: the ghost draws without the lines, so it must stay switchable
             settings.Tick(this, SettingGroups.ComparedRun, 30, "views.compared.ghost", "Ghost", GhostNow, SetGhost)
                     .Rows(PageLook).Tip(TipGhost);
-            settings.PartAt(this, SettingGroups.ComparedRun, 40, "views.compared.checkpoints", DrawCheckpointRows);
-            settings.PartAt(this, SettingGroups.MoreLines, 10, "views.morelines.rows", DrawMoreLinesPart);
+            settings.Part(this, SettingGroups.ComparedRun, 40, "views.compared.checkpoints", DrawCheckpointRows);
+            settings.Part(this, SettingGroups.MoreLines, 10, "views.morelines.rows", DrawMoreLinesPart);
 
             // REPLAY: no heading (T-0886)
             // the replay bar's words (ReplayBar.ViewWords): one view, one name on the page and on the bar (T-0886)
@@ -155,7 +155,7 @@ namespace ForestOverlay.Modules
                     .Rows(PageLook).TipWhen(BuildingsTip);
             settings.Tick(this, SettingGroups.Replay, 50, "views.replay.events", "Events", EventsNow, SetEvents)
                     .Rows(PageLook).TipWhen(EventsTip);
-            settings.PartAt(this, SettingGroups.Replay, 60, "views.replay.watch", DrawWatchPart);
+            settings.Part(this, SettingGroups.Replay, 60, "views.replay.watch", DrawWatchPart);
 
             settings.Preview(this, SettingsPages.ViewsRunLines, PreviewRunLines);
             settings.Preview(this, SettingsPages.ViewsReplay, PreviewReplay);

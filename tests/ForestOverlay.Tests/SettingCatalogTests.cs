@@ -292,5 +292,56 @@ namespace ForestOverlay.Tests
             Assert.Null(SettingGroups.Replay.Heading);
             Assert.Empty(c.Rows(SettingsPages.Game));
         }
+
+        // T-0960: the one rule for a page's columns.
+        private static readonly SettingGroup L = new SettingGroup("t.l", 9, "L", 10, SettingGroup.Left);
+        private static readonly SettingGroup R = new SettingGroup("t.r", 9, "R", 20, SettingGroup.Right);
+        private const float Col = 100f, Gap = 10f;
+
+        [Fact]
+        public void AGroupIsOnTheLeftUnlessItSaysRight()
+        {
+            Assert.Equal(SettingGroup.Left, A.Column);
+            Assert.Equal(SettingGroup.Right, R.Column);
+            Assert.Equal(SettingGroup.Left, new SettingGroup("t.x", 1, "X", 1, 7).Column);
+        }
+
+        [Fact]
+        public void TwoColumnsWhenThereIsRoomAndEachHasARowToShow()
+        {
+            SettingCatalog c = With(Def("l1", L, 1), Def("r1", R, 1), Def("r2", R, 2));
+            int[] rows = c.Rows(9);
+            Assert.True(c.TwoColumns(rows, new[] { true, true, true }, 210f, Col, Gap));
+            Assert.True(c.TwoColumns(rows, new[] { true, false, true }, 500f, Col, Gap));
+        }
+
+        [Fact]
+        public void OneColumnWhenThePageIsTooNarrowForTwo()
+        {
+            SettingCatalog c = With(Def("l1", L, 1), Def("r1", R, 1));
+            Assert.False(c.TwoColumns(c.Rows(9), new[] { true, true }, 209.9f, Col, Gap));
+        }
+
+        [Fact]
+        public void OneColumnWhenOnlyOneSideHasARowToShow()
+        {
+            // the run file's GENERAL: the left-hand groups are the practice file's, so the page is its mock's one column
+            SettingCatalog c = With(Def("l1", L, 1), Def("r1", R, 1), Def("r2", R, 2));
+            int[] rows = c.Rows(9);
+            Assert.False(c.TwoColumns(rows, new[] { false, true, true }, 500f, Col, Gap));
+            Assert.False(c.TwoColumns(rows, new[] { true, false, false }, 500f, Col, Gap));
+            Assert.False(c.TwoColumns(rows, new[] { false, false, false }, 500f, Col, Gap));
+        }
+
+        [Fact]
+        public void GeneralPutsThePracticeGroupsLeftAndTheRunFilesColumnRight()
+        {
+            Assert.Equal(SettingGroup.Left, SettingGroups.Features.Column);
+            Assert.Equal(SettingGroup.Left, SettingGroups.KeyHints.Column);
+            Assert.Equal(SettingGroup.Right, SettingGroups.Runner.Column);
+            Assert.Equal(SettingGroup.Right, SettingGroups.Sends.Column);
+            Assert.Equal(SettingGroup.Right, SettingGroups.Updates.Column);
+            Assert.Equal(SettingGroup.Right, SettingGroups.Performance.Column);
+        }
     }
 }

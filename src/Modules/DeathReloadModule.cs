@@ -544,11 +544,11 @@ namespace ForestOverlay.Modules
         private bool ReloadRowsOff() { return !DeathRows.ReloadRowsApply(Choice, Practice()); }
 
         // The practice file's answers are a list (four of them); the run file's two are words.
-        private float DrawOnDeathList(float y, float w)
+        private float DrawOnDeathList(float x, float y, float w)
         {
             int picked = DeathRows.AnswerIndex(Choice, true);
             _onDeathDd.SetItems(PracticeAnswers);
-            int a = MenuRows.ListRow(0f, ref y, w, PageRowH, OnDeathText, _onDeathDd, picked, false, PageRowSize, PageAnswerSize);
+            int a = MenuRows.ListRow(x, ref y, w, PageRowH, OnDeathText, _onDeathDd, picked, false, PageRowSize, PageAnswerSize);
             if (a >= 0 && a != picked) SetChoice(DeathRows.ChoiceAt(a, true));
             return y;
         }

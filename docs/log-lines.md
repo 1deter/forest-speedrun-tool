@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-296 prefixes from 1361 log calls.
+296 prefixes from 1362 log calls.
 
 ## `ActionRecorder`
 
@@ -2531,7 +2531,7 @@ Written by OverlayFeatures.cs, SettingsRegistry.cs, DeathModule.cs, InventoryToo
 - warning `Settings: the aside '<id>' not registered (the page has one).`
 - error `Settings: the band of '<g.Id>' failed; its tick and note are not drawn again: <ex>`
 - error `Settings: the question of '<s.Def.Id>' failed and is not asked again: <ex>`
-- error `Settings: the row '<s.Def.Id>' failed and is not drawn again: <ex>`
+- error `Settings: the row '<s.Def.Id>' failed and is not drawn again: <ex>` (x2)
 - info `Settings: <what> <..> (GAME).`
 - info `Settings: <what> <..> (GAME).`
 - info `Settings: logs in the inventory hold <v> (GAME).`

@@ -86,7 +86,7 @@ namespace ForestOverlay.Core
     /// `w` (the part keeps its own margins) and returns the y below it.
     public delegate float SettingsPart(float y, float w);
 
-    /// A part in a page's column from `y`, at `x`, `w` wide (T-0763; SettingsRegistry.PartAt); returns the y below it.
+    /// A part in a page's column from `y`, at `x`, `w` wide (T-0763; SettingsRegistry.Part); returns the y below it.
     public delegate float PagePart(float x, float y, float w);
 
     /// A Views page's PREVIEW: draws its sample scene inside `frame` (window units).

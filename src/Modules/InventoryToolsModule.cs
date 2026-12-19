@@ -401,15 +401,15 @@ namespace ForestOverlay.Modules
         }
 
         // The logs row and, held by the run alone, why under it.
-        private float DrawLogsPart(float y, float w)
+        private float DrawLogsPart(float x, float y, float w)
         {
-            y = DrawLogsRow(y, w, MenuRows.PageRow);
+            y = DrawLogsRow(x, y, w, MenuRows.PageRow);
             if (LogsHeld() && !WorldBandSays())
-                y += UiText.DrawDim(MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, Ctx.Run.Forces("logs") ? RowByCategoryText : RowLockedText) + 6f;
+                y += UiText.DrawDim(x + MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, Ctx.Run.Forces("logs") ? RowByCategoryText : RowLockedText) + 6f;
             return y;
         }
 
-        private float DrawCapRows(float y, float w) { return DrawCaps(y, w, MenuRows.PageRow); }
+        private float DrawCapRows(float x, float y, float w) { return DrawCaps(x, y, w, MenuRows.PageRow); }
 
         private void LogSwitch(string what, bool on)
         {
@@ -417,15 +417,15 @@ namespace ForestOverlay.Modules
         }
 
         // Logs in the inventory: the label, how many (typed in place), the tick (mock GAME).
-        private float DrawLogsRow(float y, float w, RowLook k)
+        private float DrawLogsRow(float x, float y, float w, RowLook k)
         {
-            float x0 = MenuRows.BandPad, bw = w;   // `w` is the page's band extent; the row sits inside it (T-0882)
-            w -= x0 * 2f;
+            float x0 = x + MenuRows.BandPad, bw = w;   // `w` is the page's band extent; the row sits inside it (T-0882)
+            w -= MenuRows.BandPad * 2f;
             bool off = RunLocked("logs");
             bool on = LogsOn;
             int cap = LogCap;
             if (cap != _logCapShownFor) { _logCapShownFor = cap; _logCapShown = cap.ToString(); }
-            LitRow.Mark(Ctx.Lit, SettingRows.Logs, new Rect(0f, y, bw, k.H));   // LOGS FULL's row (T-0784)
+            LitRow.Mark(Ctx.Lit, SettingRows.Logs, new Rect(x, y, bw, k.H));   // LOGS FULL's row (T-0784)
             MenuRows.RowLine(x0, y, w);
             float tickR = x0 + w;
             Rect num = new Rect(tickR - MenuRows.TickSide - NumGap - MenuRows.NumW, y, MenuRows.NumW, k.H);
@@ -457,10 +457,10 @@ namespace ForestOverlay.Modules
             return y;
         }
 
-        private float DrawCaps(float y, float w, RowLook k)
+        private float DrawCaps(float x, float y, float w, RowLook k)
         {
-            float x0 = MenuRows.BandPad;   // `w` is the page's band extent; the rows sit inside it (T-0882)
-            w -= x0 * 2f;
+            float x0 = x + MenuRows.BandPad;   // `w` is the page's band extent; the rows sit inside it (T-0882)
+            w -= MenuRows.BandPad * 2f;
             // the band, its tick and note: the registry's (DeclareSettings)
             bool forced = Ctx.Run.Forces("itemcaps");
             bool locked = RunLocked("itemcaps");

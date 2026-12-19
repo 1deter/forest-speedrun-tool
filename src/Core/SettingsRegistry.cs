@@ -70,8 +70,7 @@ namespace ForestOverlay.Core
         internal Func<bool> Can;
         internal Action Click;
         // a part
-        internal SettingsPart Part;
-        internal PagePart PartAt;
+        internal PagePart Part;
         // a hover tip over the row
         internal GUIContent FixedTip;
         internal Func<GUIContent> TipNow;
@@ -227,19 +226,12 @@ namespace ForestOverlay.Core
             return s;
         }
 
-        /// A part the module draws itself at this place in the group: from `y` across `w`, it returns the y below.
-        public Setting Part(OverlayModule owner, SettingGroup group, int order, string id, SettingsPart part)
+        /// A part the module draws itself at this place in the group: at `x` from `y` across `w`
+        /// (its column, wherever the page put it); it returns the y below.
+        public Setting Part(OverlayModule owner, SettingGroup group, int order, string id, PagePart part)
         {
             Setting s = Add(owner, group, order, id, SettingKind.Part, null);
             s.Part = part;
-            return s;
-        }
-
-        /// A part drawn in a page's column from `x` (a Views page's second column): x, y, w; returns the y below.
-        public Setting PartAt(OverlayModule owner, SettingGroup group, int order, string id, PagePart part)
-        {
-            Setting s = Add(owner, group, order, id, SettingKind.Part, null);
-            s.PartAt = part;
             return s;
         }
 
@@ -396,23 +388,63 @@ namespace ForestOverlay.Core
 
         // --- drawing a page ------------------------------------------------------------
 
-        /// Draws `page`: each group's heading band, then its rows, from `y` across `w`. A group
-        /// with no row to show has no band. Returns the y below the page.
-        public float DrawPage(int page, float y, float w) { return DrawPageAt(page, 0f, y, w); }
+        private bool[] _shown = new bool[16];
 
-        /// DrawPage in a column from `x` (a Views page's second column).
+        /// Draws `page` from `y` across `w`: each group's heading band, then its rows, in columns
+        /// of at most MenuRows.ColW. Two columns side by side when there is room and each has a
+        /// group to show, else one (Data/SettingCatalog.TwoColumns: the one rule for every page).
+        /// A group with no row to show has no band. Returns the y below the page.
+        public float DrawPage(int page, float y, float w)
+        {
+            int[] rows = _catalog.Rows(page);
+            if (_shown.Length < rows.Length) _shown = new bool[rows.Length];
+            for (int i = 0; i < rows.Length; i++) _shown[i] = Shown(_settings[rows[i]]);
+
+            float colW = Mathf.Min(w, MenuRows.ColW);
+            if (!_catalog.TwoColumns(rows, _shown, w, MenuRows.ColW, MenuRows.ColGap))
+                return DrawColumn(rows, -1, 0f, y, colW);
+            float left = DrawColumn(rows, SettingGroup.Left, 0f, y, colW);
+            BlockFrame.ColumnEnd(left);
+            float right = DrawColumn(rows, SettingGroup.Right, colW + MenuRows.ColGap, y, colW);
+            return Mathf.Max(left, right);
+        }
+
+        /// One column of `page` from `x` (a Views page's column, placed by its tab): every group in
+        /// Order, whatever column it names. Returns the y below it.
         public float DrawPageAt(int page, float x, float y, float w)
         {
             int[] rows = _catalog.Rows(page);
+            if (_shown.Length < rows.Length) _shown = new bool[rows.Length];
+            for (int i = 0; i < rows.Length; i++) _shown[i] = Shown(_settings[rows[i]]);
+            return DrawColumn(rows, -1, x, y, w);
+        }
+
+        // A row is drawn now: alive, its feature on, its own condition true. A condition that
+        // throws drops the row, as a draw that throws does.
+        private bool Shown(Setting s)
+        {
+            if (s.Dead) return false;
+            try { return Shows(s); }
+            catch (Exception ex)
+            {
+                s.Dead = true;
+                Logger.LogError("Settings: the row '" + s.Def.Id + "' failed and is not drawn again: " + ex);
+                return false;
+            }
+        }
+
+        // The shown rows of one column (-1: every group), under their groups' bands.
+        private float DrawColumn(int[] rows, int column, float x, float y, float w)
+        {
             SettingGroup open = null;
             bool first = true;
             for (int i = 0; i < rows.Length; i++)
             {
                 Setting s = _settings[rows[i]];
-                if (s.Dead) continue;
+                if (!_shown[i] || s.Dead) continue;
+                if (column >= 0 && s.Def.Group.Column != column) continue;
                 try
                 {
-                    if (!Shows(s)) continue;
                     if (!ReferenceEquals(s.Def.Group, open))
                     {
                         open = s.Def.Group;
@@ -506,7 +538,7 @@ namespace ForestOverlay.Core
 
         private float DrawRow(Setting s, float x, float y, float w)
         {
-            if (s.Def.Kind == SettingKind.Part) return s.PartAt != null ? s.PartAt(x, y, w) : s.Part(y, w);
+            if (s.Def.Kind == SettingKind.Part) return s.Part(x, y, w);
 
             RowLook k = s.Look;
             bool off = s.OffIf != null && s.OffIf();
@@ -564,8 +596,6 @@ namespace ForestOverlay.Core
         }
 
         /// A grey line under a row, at the rows' edges (T-0882); returns the y below it.
-        public static float Note(float y, float w, GUIContent text) { return Note(0f, y, w, text); }
-
         public static float Note(float x, float y, float w, GUIContent text)
         {
             return y + UiText.DrawDim(x + MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, text) + 6f;
