@@ -140,10 +140,18 @@ namespace ForestOverlay.Core
         /// A key cap: the key's name in a thin frame. Returns its width.
         public static float KeyCap(float x, float cy, GUIContent key, Color tint, int size = 10)
         {
-            float w = Width(key, size, false) + 12f;
-            Rect r = new Rect(x, cy - 9f, w, 18f);
+            return KeyCap(x, cy, key, tint, size, 18f, 12f);
+        }
+
+        /// A key cap `h` high with `padX` of room beside its text in all (Edit HUD's foot is
+        /// the mock's smaller cap, T-0969). The text is lifted to the frame's centre (Data/CapText).
+        public static float KeyCap(float x, float cy, GUIContent key, Color tint, int size, float h, float padX)
+        {
+            float w = Width(key, size, false) + padX;
+            Rect r = new Rect(x, cy - h * 0.5f, w, h);
             Frame(r, new Color(tint.r, tint.g, tint.b, tint.a * 0.4f));
-            Text(r, key, size, TextAnchor.MiddleCenter, tint, false);
+            float lift = ForestOverlay.Data.CapText.LiftPx(ForestOverlay.Data.UiScale.WindowFontPx(size, WinPx.K)) * Px;
+            Text(new Rect(r.x, r.y - lift, r.width, r.height), key, size, TextAnchor.MiddleCenter, tint, false);
             return w;
         }
 

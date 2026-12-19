@@ -92,8 +92,10 @@ namespace ForestOverlay.Core
                 GUI.color = Frame;
                 WinPx.Frame(cap, 1f, _white);   // no corner drawn twice (T-0962)
                 GUI.color = c;
-                WinPx.Label(new Rect(cap.x + CapPadX, cap.y, _capW[i], cap.height), _caps[i], _style);
-                WinPx.Label(new Rect(cap.xMax + CapGap, cap.y, _itemW[i] - _capW[i], cap.height), _words[i], _style);
+                // the cap's text and its words lifted to the frame's centre line (Data/CapText, T-0969)
+                float ty = cap.y - CapText.LiftPx(UiScale.WindowFontPx(_style.fontSize, WinPx.K)) * MenuRows.Px;
+                WinPx.Label(new Rect(cap.x + CapPadX, ty, _capW[i], cap.height), _caps[i], _style);
+                WinPx.Label(new Rect(cap.xMax + CapGap, ty, _itemW[i] - _capW[i], cap.height), _words[i], _style);
             }
             return _rowCount * RowH;
         }

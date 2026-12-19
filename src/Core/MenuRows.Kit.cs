@@ -708,12 +708,21 @@ namespace ForestOverlay.Core
         /// ESC and its word (DONE, BACK, CANCEL) on one centre line at the bottom left. Returns true on a click.
         public static bool EscWord(float x, float cy, GUIContent word, int size)
         {
-            float kw = Width(EscCap, CapSize, false) + 12f, ww = Width(word, size, false) + 2f;
-            Rect r = new Rect(x, cy - Mathf.Max(9f, size * 0.7f), kw + 10f + ww, Mathf.Max(18f, size * 1.4f));
+            return EscWord(x, cy, word, size, CapSize, 18f, 12f);
+        }
+
+        /// The same with its own cap: `capSize` text in a cap `capH` high, `capPad` of room beside the
+        /// text (Edit HUD's foot: the mock's 20 px cap, which fits the foot, T-0969).
+        public static bool EscWord(float x, float cy, GUIContent word, int size, int capSize, float capH, float capPad)
+        {
+            float kw = Width(EscCap, capSize, false) + capPad, ww = Width(word, size, false) + 2f;
+            Rect r = new Rect(x, cy - Mathf.Max(capH * 0.5f, size * 0.7f), kw + 10f + ww, Mathf.Max(capH, size * 1.4f));
             bool hot = Hot(r);
             Color t = hot ? Hover : White;
-            KeyCap(x, cy, EscCap, t, CapSize);
-            Text(new Rect(x + kw + 10f, r.y, ww, r.height), word, size, TextAnchor.MiddleLeft, t, false);
+            KeyCap(x, cy, EscCap, t, capSize, capH, capPad);
+            // the word on the cap's centre line: lifted as the cap's text is (Data/CapText, T-0969)
+            float lift = ForestOverlay.Data.CapText.LiftPx(ForestOverlay.Data.UiScale.WindowFontPx(size, WinPx.K)) * Px;
+            Text(new Rect(x + kw + 10f, r.y - lift, ww, r.height), word, size, TextAnchor.MiddleLeft, t, false);
             return Click(r);
         }
     }

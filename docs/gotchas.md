@@ -1383,3 +1383,13 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     (-10000 to 100) changed nothing (Unity 5.6, native order, not
     determined). Anything of ours that must cover the game's IMGUI needs
     the layout pass on while it shows (`HudGate.NeedsLayout`).
+
+135. **IMGUI's middle anchor draws Montserrat about 0.1 em low.**
+    (2026-12-19, T-0969.) The author's small-window screenshots showed
+    key-cap text 1 px below the cap's centre at 11-12 px, in both cap kinds
+    (`MenuRows.KeyCap`, `ModeHud.DrawCap`); the mocks' browser centres the
+    same font. Unseen in plain rows, it shows inside a frame. Caps and the
+    words on their line are lifted by `Data/CapText.LiftPx` (whole pixels).
+    The same screenshots showed Edit HUD's ESC cap without its bottom line:
+    an 18-unit cap in a 14.2-unit foot, cut by the list's group. A frame
+    drawn at a group's edge needs the group to run past it.
