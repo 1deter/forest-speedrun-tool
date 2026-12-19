@@ -1812,6 +1812,23 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   site checks it with speedrun.com once and never stores or logs it.
   Later idea: automatic speedrun.com submission from the game, the key
   kept in the runner's own settings (inbox).
+  **The send's design** (author, 2026-12-19, project thread *Mock the
+  speedrun.com send box*, `docs/mocks/T-1010.html` rev 2, T-1010; the
+  after-a-run and Runs tab screens "look great", the Settings form picked
+  on a decision card): the finish panel gains one key, SEND TO SRC, shown
+  only for a valid official run of a speedrun.com category with the send
+  on and a key saved; it opens a keyboard-only box (CTRL V pastes the
+  video link, ENTER sends, ESC leaves) that lists category, difficulty,
+  time and date and answers in place (AWAITING VERIFICATION, or NOT SENT
+  with speedrun.com's reason). The same box opens later from the run
+  picked on the Runs tab, where a sent run shows AWAITING VERIFICATION or
+  REJECTED with the reason and SEND AGAIN. Settings > GENERAL gets a band
+  SPEEDRUN.COM under SENDS TO THE WEBSITE: a Key row (GET KEY / PASTE,
+  the key never drawn) and a *Finished runs* tick, grey until a key is
+  saved. **Pasting the key also links the account** (option B, chosen
+  over a key that only sends): the website step and RUNNER's SIGN IN row
+  go; the x removes the key from the PC and the link stays. The key is
+  never logged or put in a problem report.
 - **The id move goes out even with sending off** (author, 2026-12-12,
   I-0059): a runner who uploaded before T-0478 and has both sends off
   still makes the one rekey request (it carries only the new random id),

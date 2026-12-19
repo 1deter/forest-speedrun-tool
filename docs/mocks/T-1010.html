@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - send a finished run to speedrun.com, mock (T-1010)</title>
-<!-- T-1010, revision 1 (2026-12-19). A proposal, nothing here is decided
-     but the feature itself (decisions.md, the author's QA answers of
+<!-- T-1010, revision 2 (2026-12-19). The author okayed the after-a-run and
+     Runs tab screens and picked the Settings form; before that, decided
+     was the feature itself (decisions.md, the author's QA answers of
      2026-12-19: speedrun.com submission from the game, opt-in, before
      1.0; the runner's key saved in the game, off by default; category,
      variables, time and date sent; the video link typed in the game;
@@ -26,10 +27,9 @@
        later from the run picked on the Runs tab (the category page,
        docs/mocks/T-0639.html), where a sent run also shows how it
        stands on speedrun.com.
-     4 Settings > GENERAL: a band SENDS TO SPEEDRUN.COM under SENDS TO
-       THE WEBSITE. Two ways drawn for the author to pick: A the key is
-       for sending only and the account link stays on the website; B
-       pasting the key also links the account, with no browser step.
+     4 Settings > GENERAL: a band SPEEDRUN.COM under SENDS TO THE
+       WEBSITE: the key row and the send tick. Pasting the key also
+       links the account, with no browser step (rev 2, decided).
      The keys drawn (F6) are placeholders; every key is a Settings > KEYS
      row. Names, times, links and the reasons are made up. The Runs tab
      frame is the T-0639 mock's, scaled; the rest is drawn at 1920x1080.
@@ -43,7 +43,10 @@
      Rev 1b (author, 2026-12-19): the after-a-run and Runs tab screens
      look great; the REJECTED action line wrapped (now three actions, never
      wrapping); the yellow new-row marks in Settings are gone (they read as
-     stale values). Its lean: A, since the
+     stale values).
+     Rev 2 (author, 2026-12-19, decision card): B. The key also links the
+     account; the A screens are gone. The x removes the key from the PC
+     and the link stays. Its lean: A, since the
      key can act for the runner and an account link needs far less. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
@@ -186,15 +189,12 @@
   <button data-s="wait">WAITING</button>
   <button data-s="rej">REJECTED</button>
 </div>
-<div class="bar"><b>SETTINGS, PICK A OR B</b>
-  <button data-s="a0">A: NO KEY</button>
-  <button data-s="a1">A: CHECKING</button>
-  <button data-s="a2">A: KEY SAVED</button>
-  <button data-s="a3">A: KEY NOT ACCEPTED</button>
-  <button data-s="a4">A: SENDING ON</button>
-  <button data-s="b0">B: NO KEY</button>
-  <button data-s="b2">B: KEY SAVED</button>
-  <button data-s="b4">B: SENDING ON</button>
+<div class="bar"><b>SETTINGS</b>
+  <button data-s="b0">NO KEY</button>
+  <button data-s="b1">CHECKING</button>
+  <button data-s="b2">KEY SAVED</button>
+  <button data-s="b3">KEY NOT ACCEPTED</button>
+  <button data-s="b4">SENDING ON</button>
 </div>
 <div class="note" id="note"></div>
 <div class="wrap" id="wrap"><div class="stage" id="stage"></div></div>
@@ -213,14 +213,11 @@ var N={
  wait:"A sent run says how it stands on speedrun.com beside its date, in yellow while it waits. Verified, it becomes the plain row with its speedrun.com link that the board mock already has.",
  rej:"Rejected: the word in red and the moderator's reason under the time. SEND AGAIN opens the box with the old link in it.",
  failkey:"An error a retry cannot fix says where to go instead: here the key was removed on speedrun.com, and ENTER opens Settings on the key row.",
- a0:"A, as decided so far: the key is for sending only, and the account link stays a step on the website (the RUNNER row now says so). A new band under SENDS TO THE WEBSITE. GET KEY opens speedrun.com's key page in the browser, PASTE takes the key from the clipboard. The tick is grey until a key is saved.",
- a1:"A, just pasted: the tool asks speedrun.com whose key it is.",
- a2:"A, key saved: the account's name beside it, so a wrong account is seen here and not on a sent run. The key itself is never drawn; the x removes it. Sending is still off until ticked.",
- a3:"A, a key speedrun.com does not know: the row turns red and says so; PASTE tries another.",
- a4:"A, ticked: the finish panel and the Runs tab now offer the send.",
- b0:"B, one step less: the key also links the account, so the website step and its row go.",
- b2:"B, key pasted: the account is linked, so the name comes from speedrun.com as in the accepted Settings mock. Sending is still off until ticked. The x removes the key from this PC and the link stays.",
- b4:"B, ticked."
+ b0:"Decided (author, 2026-12-19): the key also links the account, so the website step and its SIGN IN row go. A new band under SENDS TO THE WEBSITE. GET KEY opens speedrun.com's key page in the browser, PASTE takes the key from the clipboard. The tick is grey until a key is saved.",
+ b1:"Just pasted: the tool asks speedrun.com whose key it is.",
+ b2:"Key saved: the account is linked, so the name comes from speedrun.com as in the accepted Settings mock. The key itself is never drawn. Sending is still off until ticked. The x removes the key from this PC and the link stays.",
+ b3:"A key speedrun.com does not know: the row turns red and says so; PASTE tries another.",
+ b4:"Ticked: the finish panel and the Runs tab now offer the send."
 };
 function q(i){return document.getElementById(i)}
 function row(c,l,r){return '<div class="r'+(c?' '+c:'')+'"><span>'+l+'</span><span>'+r+'</span></div>'}
