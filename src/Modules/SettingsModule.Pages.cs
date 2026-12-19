@@ -594,9 +594,7 @@ namespace ForestOverlay.Modules
                 string label = st.Def.Kind == SettingKind.Tick ? st.Def.Label + ": " + reg.ValueText(st) : st.Def.Label;
                 SearchGo go = new SearchGo { M = this, W = win, Page = page, Row = st.Def.Id };
                 // a SETTING row as the config entries' were; Enter runs `go` (MainWindowModule.Act)
-                // the label leads the words: FuzzyFind matches greedily from the left, so "god" must not
-                // meet the g of "settings" first (it then finds no o close by and the row never matches)
-                index.Add(label, st.Def.Label + " settings " + title + " " + (st.Def.Group.Heading ?? ""), SearchLabels.KindSetting, (System.Action)go.Go,
+                index.Add(label, SearchLabels.SettingWords(title, st.Def.Group.Heading), SearchLabels.KindSetting, (System.Action)go.Go,
                           "Settings > " + title + (st.Def.Group.Heading != null ? " > " + st.Def.Group.Heading : ""));
             }
         }
