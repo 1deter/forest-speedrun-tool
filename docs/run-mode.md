@@ -190,7 +190,9 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   (a `Skip` button-down through a `TheForest.Utils.Input.GetButtonDown`
   postfix, only until the cutscene took it); the crash and wake-up at
   `timeScale` 10 until control (FpCharacter on, inventory in World
-  view). Hidden: a black cover (the plugin's OnGUI, under the HUD) from
+  view). Hidden: a cover (the plugin's OnGUI, under the HUD; it shows the
+  last frame read of the title's own loading screen, read every 0.5 s
+  before the overlay draws, black before the first - T-0949) from
   the click over the hop to the title and over the whole game scene
   until control - the title's own loading screen shows between; the
   game's own loading screen object is never held (birds and three other

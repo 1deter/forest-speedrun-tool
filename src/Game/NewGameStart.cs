@@ -50,8 +50,10 @@ namespace ForestOverlay.Game
     //    T-0790 round 4 ForwardStep is the game's own cap up to 0.3333, so
     //    in a fresh process a long frame moves the game as far as in vanilla
     //    (after a save load less: see ForwardStep).
-    // 6. Hidden and silent: a black cover (DrawCover, the plugin's OnGUI)
+    // 6. Hidden and silent: a cover (DrawStartCover, the plugin's OnGUI)
     //    from the plane's first frame (and over the hop to the title),
+    //    showing the last frame read of the title's own loading screen
+    //    (black before the first; T-0949, Data/CoverFrame),
     //    FMOD's master channel group muted from the click to control;
     //    sounds started during the fast-forward go where a 1x run has them
     //    at control (Game/CutsceneAudio). Mouse look is held at 0 while
@@ -729,6 +731,13 @@ namespace ForestOverlay.Game
                 if (_phase == Phase.Loading && PlayerRef.AtTitleScreen) return false;
                 return true;
             }
+        }
+
+        /// The title's own loading screen is on screen under this start (the
+        /// cover is down for it): Plugin keeps a copy of it for the cover (T-0949).
+        public bool GameLoadingShown
+        {
+            get { return _covering && _phase == Phase.Loading && PlayerRef.AtTitleScreen; }
         }
 
         // ------------------------------------------------------------------

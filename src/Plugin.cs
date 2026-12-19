@@ -341,6 +341,12 @@ namespace ForestOverlay
                 if (_host == null) { EnsureStyles(); DrawNotice(); return; }
 
                 StallWatch.At(StallWatch.Hook.OnGui, -1);
+                // The game's own loading screen under a new-game start, read
+                // before this OnGUI draws anything (no overlay text in it), for
+                // the cover to show instead of black (T-0949).
+                if (_runStart != null && Event.current.type == EventType.Repaint &&
+                    _coverClock.Due(_runStart.GameLoadingShown, Time.realtimeSinceStartup))
+                    ReadCoverFrame();
                 // A new-game run start's crash and wake-up run under a black
                 // cover (T-0595, Game/NewGameStart): first, so the F2 window
                 // and notices stay on top - with the overlay hidden too.
@@ -566,12 +572,42 @@ namespace ForestOverlay
         private readonly List<float> _colW = new List<float>();
         private const float GripW = 10f;
 
+        private readonly CoverFrame _coverClock = new CoverFrame();
+        private Texture2D _coverFrame;     // the last read of the game's loading screen; null = none yet
+        private bool _coverFrameDirty;      // read since the last upload
+
         private void DrawStartCover()
         {
             Color was = GUI.color;
             GUI.color = Color.black;
             WinPx.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
             GUI.color = was;
+            if (_coverFrame == null || _coverFrame.width != Screen.width || _coverFrame.height != Screen.height) return;   // black: none yet, or another resolution
+            if (_coverFrameDirty) { _coverFrame.Apply(false); _coverFrameDirty = false; }   // one upload, when the cover takes over
+            WinPx.DrawTexturePx(new Rect(0f, 0f, Screen.width, Screen.height), _coverFrame);
+        }
+
+        // The back buffer into _coverFrame's CPU copy (no upload: DrawStartCover does that once).
+        private void ReadCoverFrame()
+        {
+            try
+            {
+                int w = Screen.width, h = Screen.height;
+                if (_coverFrame == null || _coverFrame.width != w || _coverFrame.height != h)
+                {
+                    if (_coverFrame != null) Destroy(_coverFrame);
+                    _coverFrame = new Texture2D(w, h, TextureFormat.RGB24, false);
+                    _coverFrame.hideFlags = HideFlags.HideAndDontSave;
+                }
+                _coverFrame.ReadPixels(new Rect(0f, 0f, w, h), 0, 0, false);
+                _coverFrameDirty = true;
+            }
+            catch (Exception ex)
+            {
+                Lifecycle.Fail("OverlayPlugin.ReadCoverFrame", ex);
+                if (_coverFrame != null) Destroy(_coverFrame);
+                _coverFrame = null;   // black until a read works
+            }
         }
 
         private void DrawHud()

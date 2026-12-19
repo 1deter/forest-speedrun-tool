@@ -2185,3 +2185,10 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   speedrun category ("all kind of irrelevant for quick runs"). Kept as is,
   named as a note on the moderators' page; no 1x tail, no fast-forward
   removal.
+- **The new-game start's cover looks like the game's loading screen**
+  (author, 2026-12-19, project thread, T-0949): "we should look like the
+  game's loading screen so it's a clean interface" - not black / loading
+  screen / black. The game's own loading screen object is never held up
+  (its readers, game-notes); the cover shows a copy of its last frame
+  instead. Mouse look reads 0 under the cover (T-0947, the author's
+  report that mouse movement bled through it).

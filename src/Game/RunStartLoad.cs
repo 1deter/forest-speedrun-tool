@@ -84,6 +84,9 @@ namespace ForestOverlay.Game
         /// A new-game start's black cover is up: Plugin.OnGUI draws it first.
         public bool CoverNow { get { return _newGame.CoverNow; } }
 
+        /// The title's loading screen shows under a new-game start (T-0949).
+        public bool GameLoadingShown { get { return _newGame.GameLoadingShown; } }
+
         public void Uninstall() { _newGame.Uninstall(); }
 
         // LevelSerializer.Resume / IsDeserializing, GameSetup.SetGameType /
