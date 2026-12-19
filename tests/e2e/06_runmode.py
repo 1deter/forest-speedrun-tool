@@ -64,7 +64,7 @@ def run(t):
     cat = newgame_category()  # the precondition first: before any relaunch
     with e2e.run_file_alone(t):
         try:
-            attempt_run_file(t)
+            attempt_run_file(t, cat)
         finally:
             e2e.to_title(t)
             e2e.load_slot(t)
