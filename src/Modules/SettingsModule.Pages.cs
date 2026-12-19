@@ -542,6 +542,7 @@ namespace ForestOverlay.Modules
         /// and brought into view by the row's own draw (Core/LitRow.Mark).
         public override void ShowTarget(int page, string row)
         {
+            if (page < 0) page = Ctx.Settings.PageOf(row);   // a declared setting knows its own page (T-0954)
             if (page < 0 || page >= _pageOn.Length) return;
             OpenPage(page, Host.Hotkeys);   // the page's top, as a click on its name does
             _showScroll = false;
@@ -633,7 +634,6 @@ namespace ForestOverlay.Modules
 
         // --- GENERAL ---
 
-        private static readonly GUIContent RunnerHead = new GUIContent("RUNNER");
         private static readonly GUIContent NameText = new GUIContent("Name");
         private static readonly GUIContent RunsSiteText = new GUIContent("Runs on the website");
         private static readonly GUIContent OpenText = new GUIContent("OPEN");
@@ -641,72 +641,34 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent SrcSourceText = new GUIContent("SPEEDRUN.COM");
         private static readonly GUIContent SignInText = new GUIContent("SIGN IN");
         private readonly GUIContent _linkedShown = new GUIContent("");
-        private static readonly GUIContent SendsHead = new GUIContent("SENDS TO THE WEBSITE");
-        private static readonly GUIContent RunsText = new GUIContent("Runs");
-        private static readonly GUIContent ProblemsText = new GUIContent("Problem reports");
-        private static readonly GUIContent HoldBackText = new GUIContent("Hold back runs");
-        // T-0736's note, kept short: what holding back does.
-        private const string HoldBackNote = "Still sent, kept off the lists and Discord.";
-        private static readonly GUIContent PbsText = new GUIContent("Personal bests to Discord");
-        private static readonly GUIContent DeleteRowText = new GUIContent("Delete the runs from the website");
         private static readonly GUIContent DeleteText = new GUIContent("DELETE");
-        private static readonly GUIContent UpdatesHead = new GUIContent("UPDATES");
-        private static readonly GUIContent PerfHead = new GUIContent("PERFORMANCE");
-        private static readonly GUIContent CoresText = new GUIContent("Use " + CoreMask.Cores + " processor cores");
-        private static readonly GUIContent AtStartupText = new GUIContent("Check for updates at startup");
-        private static readonly GUIContent RefreshText = new GUIContent("Refresh lists automatically");
-        private static readonly GUIContent TestVersionsText = new GUIContent("Test versions");
-        // KEY HINTS (T-0783, mock docs/mocks/T-0712-first-open.html general): each in-world
-        // mode's keys on screen or not; with the practice file only (the modes are its).
-        private static readonly GUIContent FeaturesHead = new GUIContent("OVERLAY FEATURES");
-        private static readonly GUIContent[] FeatureLabels = MakeFeatureLabels();
-        private static GUIContent[] MakeFeatureLabels()
-        {
-            GUIContent[] a = new GUIContent[FeatureSet.Count];
-            for (int i = 0; i < a.Length; i++) a[i] = new GUIContent(FeatureSet.Name(FeatureSet.At(i)));
-            return a;
-        }
-        private static readonly GUIContent KeyHintsHead = new GUIContent("KEY HINTS");
-        private static readonly GUIContent HintZoneText = new GUIContent("Zone editor");
-        private static readonly GUIContent HintReplayText = new GUIContent("Replay");
-        private static readonly GUIContent HintFreecamText = new GUIContent("Freecam");
         private readonly GUIContent _nameShown = new GUIContent("");
         private readonly GUIContent _note = new GUIContent("");
 
+        // GENERAL is the registry's page (T-0954): every group and row is declared by its module
+        // (Data/SettingGroups for the groups); this module declares the two that are its own UI.
         private float DrawGeneralPage(float y, float w)
         {
-            float cw = Mathf.Min(w, ColW);
-            NetworkSwitches net = Ctx.Network;
+            return Ctx.Settings.DrawPage(SettingsPages.General, y, Mathf.Min(w, ColW));
+        }
 
-            // OVERLAY FEATURES and KEY HINTS open the page, as in the mock (T-0786, T-0783); with the practice file only.
-            bool top = true;
-            OverlayFeatures feats = Ctx.Features;
-            if (feats != null && PracticePack.Loaded)
-            {
-                y = DrawHeading(0f, y, cw, FeaturesHead, top);
-                top = false;
-                for (int i = 0; i < FeatureSet.Count; i++)
-                {
-                    Feature f = FeatureSet.At(i);
-                    if (!TickRow(ref y, cw, FeatureLabels[i], feats.On(f))) continue;
-                    feats.Change(f, !feats.On(f));
-                    Ctx.Log.LogInfo("Settings: overlay feature " + FeatureSet.Name(f) + " " + (feats.On(f) ? "on" : "off") + ".");
-                }
-                KeyHints hints = Ctx.KeyHints;
-                // Only the modes of a feature that is on: the zone editor is Timing's, replay and freecam Views' (T-0786).
-                bool zoneH = feats.On(Feature.Timing), viewH = feats.On(Feature.Views);
-                if (hints != null && (zoneH || viewH))
-                {
-                    y = DrawHeading(0f, y, cw, KeyHintsHead, false);
-                    if (zoneH) HintRow(ref y, cw, HintZoneText, hints.ZoneEditor, "zone editor");
-                    if (viewH) HintRow(ref y, cw, HintReplayText, hints.Replay, "replay");
-                    if (viewH) HintRow(ref y, cw, HintFreecamText, hints.Freecam, "freecam");
-                }
-            }
+        private void DeclareSettings(SettingsRegistry settings)
+        {
+            settings.Part(this, SettingGroups.Runner, 10, "general.runner", DrawRunner);
+            // the mock's plain DELETE, greyed with no account (a reason in its place: T-0871, after 1.0)
+            settings.ActionWord(this, SettingGroups.Sends, 50, "site.delete", "Delete the runs from the website", "DELETE", CanDelete, OpenDelete)
+                    .Shown(HasUpload).NoteWhen(DeleteNote);
+        }
 
-            y = DrawHeading(0f, y, cw, RunnerHead, top);
-            // The mock's GENERAL (T-0750): linked to speedrun.com, the name is that account's, not typed, and OPEN
-            // signs the browser in; not linked, the name is typed and SIGN IN opens the website, where the link is made.
+        private bool HasUpload() { LookUp(); return _upload != null; }
+        private bool CanDelete() { return _upload != null && _upload.CanDelete; }
+        private string DeleteNote() { return _upload != null ? _upload.DeleteStatus : null; }
+
+        // RUNNER, the mock's GENERAL (T-0750): linked to speedrun.com, the name is that account's, not typed, and OPEN
+        // signs the browser in; not linked, the name is typed and SIGN IN opens the website, where the link is made.
+        private float DrawRunner(float y, float cw)
+        {
+            LookUp();
             string linked = _upload != null ? _upload.LinkedName : "";
             if (_upload != null) _upload.WantLink();
             if (linked.Length > 0)
@@ -727,76 +689,7 @@ namespace ForestOverlay.Modules
                     y = Note(y, cw, _upload.SignInStatus);
                 }
             }
-
-            y = DrawHeading(0f, y, cw, SendsHead, false);
-            if (_upload != null)
-            {
-                bool on = _upload.SendOn;
-                LitRow.Mark(Ctx.Lit, SettingRows.Runs, new Rect(0f, y, cw, MenuRows.PageRow.H));   // a notice's row (T-0784)
-                if (TickRow(ref y, cw, RunsText, on)) _upload.SetUploads(!on);
-                if (on)
-                {
-                    // what is queued or held, only when there is something to say
-                    string st = _upload.StatusContent.text;
-                    if (!string.Equals(st, "Website: on")) y = Note(y, cw, st);
-                    // hold back: on at once, off on a second click that says how many runs it shows
-                    _upload.HoldShown();
-                    bool confirming = _upload.HoldConfirming;
-                    if (TickRow(ref y, cw, confirming ? _upload.HoldConfirmText : HoldBackText, _upload.HoldBackOn, confirming)) _upload.HoldClicked();
-                    y = Note(y, cw, HoldBackNote);
-                    y = Note(y, cw, _upload.HoldLine.text);
-                }
-            }
-            if (_problems != null)
-            {
-                bool on = _problems.SendOn;
-                if (TickRow(ref y, cw, ProblemsText, on)) _problems.SetSend(!on);
-                string st = _problems.StatusContent.text;
-                // off: the mock's bare tick (the held-reports line: T-0871, after 1.0)
-                if (on && !string.Equals(st, "Problem reports: on")) y = Note(y, cw, st);
-                y = _problems.DrawOffer(y, cw);
-            }
-            if (_upload != null)
-            {
-                bool post = _upload.PostPbs;
-                if (TickRow(ref y, cw, PbsText, post)) _upload.PostPbs = !post;   // logs itself
-                // the mock's plain DELETE, greyed with no account (a reason in its place: T-0871, after 1.0)
-                if (MenuRows.ActionRow(0f, ref y, cw, MenuRows.PageRow, DeleteRowText, DeleteText, _upload.CanDelete)) OpenDelete();
-                y = Note(y, cw, _upload.DeleteStatus);
-            }
-
-            y = DrawHeading(0f, y, cw, UpdatesHead, false);
-            if (TickRow(ref y, cw, AtStartupText, net.AtStartup.Value))
-            {
-                net.AtStartup.Value = !net.AtStartup.Value;
-                Ctx.Log.LogInfo("Settings: check for updates at startup " + (net.AtStartup.Value ? "on" : "off") + ".");
-            }
-            if (TickRow(ref y, cw, RefreshText, net.Refresh.Value))
-            {
-                net.Refresh.Value = !net.Refresh.Value;
-                Ctx.Log.LogInfo("Settings: refresh lists automatically " + (net.Refresh.Value ? "on" : "off") + ".");
-            }
-            if (TickRow(ref y, cw, TestVersionsText, net.TestVersions.Value))
-            {
-                net.TestVersions.Value = !net.TestVersions.Value;
-                Ctx.Log.LogInfo("Settings: test versions " + (net.TestVersions.Value ? "on" : "off") + ".");
-            }
-            if (_fixes != null)
-            {
-                // T-0797: the runner's opt-in core limit (author 2026-12-17), the one
-                // performance switch runners see (decisions.md *No Performance page*).
-                y = DrawHeading(0f, y, cw, PerfHead, false);
-                if (TickRow(ref y, cw, CoresText, _fixes.CoresOn)) _fixes.ToggleCores();   // logs itself
-                y = Note(y, cw, _fixes.CoresNote);   // off: what it is for; on: what it did
-            }
             return y;
-        }
-
-        private void HintRow(ref float y, float w, GUIContent label, BepInEx.Configuration.ConfigEntry<bool> entry, string what)
-        {
-            if (!TickRow(ref y, w, label, entry.Value)) return;
-            entry.Value = !entry.Value;
-            Ctx.Log.LogInfo("Settings: key hints in the " + what + " " + (entry.Value ? "on" : "off") + ".");
         }
 
         // The name at the right with no box, clicked to type in place; the yellow caret follows it.
@@ -808,14 +701,6 @@ namespace ForestOverlay.Modules
             if (MenuRows.ValueRow(0f, ref y, w, MenuRows.PageRow, NameText, _nameShown, typing, false, true) && !typing)
                 BeginEdit(EditName, _timer.RunnerNameShown ?? "");
             return y;
-        }
-
-        // A plain tick row (the kit's: the label left, the tick right). `waiting`: yellow, a second click is wanted.
-        private bool TickRow(ref float y, float w, GUIContent label, bool on) { return TickRow(ref y, w, label, on, false); }
-
-        private bool TickRow(ref float y, float w, GUIContent label, bool on, bool waiting)
-        {
-            return MenuRows.TickRow(0f, ref y, w, MenuRows.PageRow, label, on, false, waiting);
         }
 
         // A grey line under a row (a result, a queue), only when there is one.

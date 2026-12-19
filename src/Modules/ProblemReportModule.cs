@@ -90,6 +90,7 @@ namespace ForestOverlay.Modules
             // Off until the runner answers (T-0549: a second question beside the send-runs one).
             _send = ctx.Config.Bind("Site", "SendProblems", false,
                 "Send a report (the logs and settings, no save files) to the developer when the tool hits a problem.");
+            DeclareSettings(ctx.Settings);
             _asked = ctx.Config.Bind("Site", "AskedToSendProblems", false,
                 "The one-time question in the F2 window (send problem reports?) has been answered.");
             _offered = ctx.Config.Bind("Site", "HeldProblemsOffered", false,
@@ -1053,6 +1054,25 @@ namespace ForestOverlay.Modules
 
         /// The state line (RefreshText keeps it current), for Settings > General.
         public GUIContent StatusContent { get { return _stateText; } }
+
+        // Settings > GENERAL's Problem reports row, the held reports' offer under it, and the
+        // first-start box's question (T-0954).
+        private void DeclareSettings(SettingsRegistry settings)
+        {
+            settings.Tick(this, SettingGroups.Sends, 30, "site.problems", "Problem reports", SendNow, SetSend)
+                    .NoteWhen(SendNote)   // off: the mock's bare tick (the held-reports line: T-0871, after 1.0)
+                    .Ask(AskBoxes.FirstStart, 20, "Problem reports", "LOGS, SETTINGS, NAME. NO SAVE FILES", "problem reports", StillAsks, Answer);
+            settings.Part(this, SettingGroups.Sends, 35, SettingRows.HeldProblems, DrawOffer);
+        }
+
+        private bool SendNow() { return SendOn; }
+        private bool StillAsks() { return NeedsAnswer; }
+        private string SendNote()
+        {
+            if (!SendOn) return null;
+            string st = StatusContent.text;
+            return string.Equals(st, "Problem reports: on") ? null : st;
+        }
 
         /// The Problem reports switch (Settings > General, T-0748): a switch
         /// used by hand answers the one-time question too.

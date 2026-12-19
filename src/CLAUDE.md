@@ -47,6 +47,15 @@ needs another's state set first is registered after it.
   elsewhere names its prefix in a `// log: Name` comment on the call. Then
   `python scripts/log-catalogue.py` and the prefix's `Meaning:` line in
   `docs/log-lines.md` (the lint fails until both are done).
+- **A setting is declared once** (T-0954; decisions.md *Settings registry*): the
+  module that owns the value declares its row in `Initialise`
+  (`ctx.Settings.Tick(this, SettingGroups.X, order, id, label, entry)`, also
+  `Choice`, `Slider`, `ActionWord`, and `Part` for a row the kit has no shape
+  for). The registry draws it in its group, lights it for a notice, writes and
+  logs it; `.Ask` / `AskOnce` puts it in a first-open box. No page lists
+  another module's rows by hand, and a new group is one line in
+  `Data/SettingGroups`. Pages not moved yet (T-0955 to T-0957) keep their own
+  draw code until their task.
 - **Lay panels out vertically**, not packed across a row at fixed offsets —
   that clips on narrow widths.
 - **If it can fail invisibly, show why on screen.** A dead toggle, an empty

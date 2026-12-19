@@ -2185,3 +2185,54 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   speedrun category ("all kind of irrelevant for quick runs"). Kept as is,
   named as a note on the moderators' page; no 1x tail, no fast-forward
   removal.
+
+## Settings registry (author, 2026-12-19, project thread decision card)
+
+- **A setting is declared once, before 1.0** (author, 2026-12-19; T-0954 to
+  T-0958). Asked how far the code was from "feature additions easily being
+  grouped visually and logically into their respective compartments ... a
+  new switch ... easily implemented visually into the one-time pop-up + a
+  settings toggle, without having to manually adjust a bunch of things
+  separately", the answer was: features are modular (one class, one
+  registration line), single settings are not (a consent switch took about
+  eight hand edits in four files). Offered a narrow slice now and the rest
+  after 1.0, the full registry after 1.0, or the full registry now, the
+  author picked **the full registry now**, "ideal as well for
+  maintainability and scalability".
+- **One set of rules for every frame and its groups** (author, same day):
+  "having a set ruling for all UI frames and their respective groupings ...
+  would then (if configured correctly) avoid any UI conflicts and issues".
+  So the registry is where a page's rules live, not each page's draw code:
+  the groups and their order in one list (`Data/SettingGroups`), a row's
+  place by group then order (`Data/SettingCatalog`, tested), one band, one
+  gap between groups and one row look per kind (`Core/SettingsRegistry`
+  through `MenuRows.Kit`). A page that is moved onto it stops laying rows
+  out by hand; T-0958's lint refuses a kit row drawn outside the registry
+  in a moved page.
+- **How it is built** (project thread, on the advisor's read, rule 16):
+  - the module that owns a value declares its row in `Initialise`
+    (`ctx.Settings.Tick / Choice / Slider / ActionWord`); a row the kit has
+    no shape for is a `Part` its module draws at its place in the group, so
+    every row has a declared place even when its drawing is its own;
+  - config keys do not move: a declaration wraps the entry the module
+    already binds;
+  - a first-open box's rows are the settings flagged for it (`.Ask` with
+    the module's own asked flag for the existing two, `AskBeside` for a row
+    that rides with another's question, `AskOnce` for a new one: the
+    registry keeps `[Asked] <id>`); a tick by hand still counts as the
+    answer; the box is sized by the rows that show;
+  - the Overlay features box stays as built (it overlays the page, applies
+    at once, and is already driven by `FeatureSet`); it is not merged with
+    the first-start box;
+  - isolation as the host's: a row that throws is dropped and logged, a
+    disabled module's rows go with it;
+  - a moved page is pixel-for-pixel what it was (the accepted mocks still
+    rule, *Match the mock for now*); each moved page is matched in game
+    against its mock and against the release before it;
+  - order: GENERAL and the first-start box (T-0954), then DEATHS / GAME /
+    PAINT (T-0955), Views (T-0956), Edit HUD's option rows, the splits
+    options and the Practice edit rows (T-0957), then the bridge command,
+    search rows and the lint (T-0958). KEYS is already declared
+    (`HotkeyMap.Add`).
+  - a new row still needs its place in a mock (ux.md); the registry makes
+    placing it one line, it does not decide where it goes.

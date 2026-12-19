@@ -1,0 +1,206 @@
+using System;
+using System.Collections.Generic;
+
+namespace ForestOverlay.Data
+{
+    // ------------------------------------------------------------------
+    // The settings registry's pure half (T-0954; decisions.md *Settings
+    // registry*): what a setting is, the group it sits in, and the order a
+    // page draws its rows in. A module declares a setting once
+    // (Core/SettingsRegistry); nothing else lists it. The draw code asks
+    // here for a page's rows; the first-start box asks for the rows flagged
+    // for it. No Unity types: tested.
+    //
+    // Adding a setting to an existing group is one declaration in its
+    // module. A new group is one line in SettingGroups. A new page is a
+    // SettingsPages id and its groups.
+    // ------------------------------------------------------------------
+
+    /// How a row is drawn: a tick, underlined words, a slider with its number, a label with an
+    /// action word, or a part its module draws itself at that place in the group.
+    public enum SettingKind { Tick, Choice, Slider, Action, Part }
+
+    /// A page's group: its heading band and its place on the page.
+    public sealed class SettingGroup
+    {
+        public readonly string Id;
+        public readonly int Page;
+        public readonly string Heading;
+        public readonly int Order;
+
+        public SettingGroup(string id, int page, string heading, int order)
+        {
+            Id = id;
+            Page = page;
+            Heading = heading;
+            Order = order;
+        }
+    }
+
+    /// Every group, in one place: a page's layout is read here top to bottom.
+    public static class SettingGroups
+    {
+        // Settings > GENERAL (mock docs/mocks/T-0712-settings.html; T-0712-first-open.html general)
+        public static readonly SettingGroup Features = new SettingGroup("general.features", SettingsPages.General, "OVERLAY FEATURES", 10);
+        public static readonly SettingGroup KeyHints = new SettingGroup("general.keyhints", SettingsPages.General, "KEY HINTS", 20);
+        public static readonly SettingGroup Runner = new SettingGroup("general.runner", SettingsPages.General, "RUNNER", 30);
+        public static readonly SettingGroup Sends = new SettingGroup("general.sends", SettingsPages.General, "SENDS TO THE WEBSITE", 40);
+        public static readonly SettingGroup Updates = new SettingGroup("general.updates", SettingsPages.General, "UPDATES", 50);
+        public static readonly SettingGroup Performance = new SettingGroup("general.performance", SettingsPages.General, "PERFORMANCE", 60);
+    }
+
+    /// The first-open boxes a setting can be asked in.
+    public static class AskBoxes
+    {
+        /// The first-start box "Online" (T-0457, T-0748): everything that sends or fetches.
+        public const string FirstStart = "first-start";
+    }
+
+    /// One declared setting: where it sits and how it is drawn. Its value lives with its module.
+    public sealed class SettingDef
+    {
+        public string Id;
+        public SettingKind Kind;
+        public SettingGroup Group;
+        /// Its place inside the group: lower first; ties in the order declared.
+        public int Order;
+        /// The row's label (sentence case); a part has none.
+        public string Label;
+        /// The words of a log line about it ("Settings: <LogName> on.").
+        public string LogName;
+
+        /// The first-open box it is asked in (AskBoxes), or null.
+        public string AskBox;
+        public int AskOrder;
+        /// Rides in the box with another setting's question (its id): shown while that one is
+        /// asked, never asked by itself (the update check beside Runs).
+        public string AskWith;
+    }
+
+    public sealed class SettingCatalog
+    {
+        private readonly List<SettingDef> _defs = new List<SettingDef>();
+        private readonly Dictionary<string, int> _index = new Dictionary<string, int>(StringComparer.Ordinal);
+        private readonly Dictionary<int, int[]> _pageRows = new Dictionary<int, int[]>();
+        private readonly Dictionary<string, int[]> _askRows = new Dictionary<string, int[]>(StringComparer.Ordinal);
+        private static readonly int[] None = new int[0];
+
+        public int Count { get { return _defs.Count; } }
+
+        /// Goes up with every setting added: a cached layout is redone when it changes.
+        public int Version { get; private set; }
+
+        public SettingDef At(int i) { return _defs[i]; }
+
+        /// The setting's index, -1 for an id nobody declared.
+        public int IndexOf(string id)
+        {
+            int i;
+            return id != null && _index.TryGetValue(id, out i) ? i : -1;
+        }
+
+        /// Adds a setting; false with `why` for one that cannot be placed (no id, no group, an id
+        /// already declared), so a second module never takes over another's row.
+        public bool Add(SettingDef d, out string why)
+        {
+            why = null;
+            if (d == null || string.IsNullOrEmpty(d.Id)) { why = "no id"; return false; }
+            if (d.Group == null) { why = "no group"; return false; }
+            if (_index.ContainsKey(d.Id)) { why = "declared twice"; return false; }
+            if (d.AskWith != null && d.AskBox == null) { why = "rides with a question but names no box"; return false; }
+            _index[d.Id] = _defs.Count;
+            _defs.Add(d);
+            _pageRows.Clear();
+            _askRows.Clear();
+            Version++;
+            return true;
+        }
+
+        /// The page a setting is on (SettingsPages), -1 for an id nobody declared.
+        public int PageOf(string id)
+        {
+            int i = IndexOf(id);
+            return i < 0 ? -1 : _defs[i].Group.Page;
+        }
+
+        /// A page's rows in drawing order: by the group's place, then the row's, ties in the order
+        /// declared. Kept until a setting is added; the caller does not change the array.
+        public int[] Rows(int page)
+        {
+            int[] rows;
+            if (_pageRows.TryGetValue(page, out rows)) return rows;
+            List<int> on = new List<int>();
+            for (int i = 0; i < _defs.Count; i++) if (_defs[i].Group.Page == page) on.Add(i);
+            rows = on.ToArray();
+            // insertion sort: stable, and List.Sort is not
+            for (int i = 1; i < rows.Length; i++)
+            {
+                int r = rows[i], at = i;
+                while (at > 0 && PageBefore(r, rows[at - 1])) { rows[at] = rows[at - 1]; at--; }
+                rows[at] = r;
+            }
+            _pageRows[page] = rows;
+            return rows;
+        }
+
+        private bool PageBefore(int a, int b)
+        {
+            SettingDef x = _defs[a], y = _defs[b];
+            if (x.Group.Order != y.Group.Order) return x.Group.Order < y.Group.Order;
+            int g = string.CompareOrdinal(x.Group.Id, y.Group.Id);   // two groups on one place stay apart
+            if (g != 0) return g < 0;
+            return x.Order < y.Order;
+        }
+
+        /// A first-open box's rows in its order (AskOrder, ties in the order declared).
+        public int[] AskRows(string box)
+        {
+            if (box == null) return None;
+            int[] rows;
+            if (_askRows.TryGetValue(box, out rows)) return rows;
+            List<int> on = new List<int>();
+            for (int i = 0; i < _defs.Count; i++) if (string.Equals(_defs[i].AskBox, box, StringComparison.Ordinal)) on.Add(i);
+            rows = on.ToArray();
+            for (int i = 1; i < rows.Length; i++)
+            {
+                int r = rows[i], at = i;
+                while (at > 0 && _defs[r].AskOrder < _defs[rows[at - 1]].AskOrder) { rows[at] = rows[at - 1]; at--; }
+                rows[at] = r;
+            }
+            _askRows[box] = rows;
+            return rows;
+        }
+
+        /// Which of a box's rows show now. `rows` is AskRows(box); `needs[k]` says row k's own
+        /// question is unanswered (false for a row that rides with another). A row shows while
+        /// its question is unanswered, or while the one it rides with is. Fills `shown` and
+        /// returns how many show; 0 = no box.
+        public int AskShown(int[] rows, bool[] needs, bool[] shown)
+        {
+            int n = 0;
+            for (int k = 0; k < rows.Length; k++)
+            {
+                SettingDef d = _defs[rows[k]];
+                bool on;
+                if (d.AskWith == null) on = needs[k];
+                else
+                {
+                    on = false;
+                    for (int j = 0; j < rows.Length; j++)
+                        if (string.Equals(_defs[rows[j]].Id, d.AskWith, StringComparison.Ordinal)) { on = _defs[rows[j]].AskWith == null && needs[j]; break; }
+                }
+                shown[k] = on;
+                if (on) n++;
+            }
+            return n;
+        }
+
+        /// The shown rows as bits (row k of the box = bit k): the box is sized again when it changes.
+        public static int AskMask(bool[] shown, int count)
+        {
+            int m = 0;
+            for (int k = 0; k < count && k < 31; k++) if (shown[k]) m |= 1 << k;
+            return m;
+        }
+    }
+}

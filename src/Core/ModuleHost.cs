@@ -357,6 +357,7 @@ namespace ForestOverlay.Core
         private void Disable(OverlayModule m, string where, Exception ex)
         {
             if (!_failed.Contains(m)) _failed.Add(m);
+            _ctx.Settings.OwnerFailed(m);   // its Settings rows go with it (T-0954)
             if (ReferenceEquals(_ctx.RunsTabOwner, m)) _ctx.RunsTabOwner = null;   // the run file's Runs tab takes over
             _ctx.Log.LogError("Module '" + m.Id + "' disabled after throwing in " + where + ": " + ex);
         }
