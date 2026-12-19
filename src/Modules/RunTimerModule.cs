@@ -140,6 +140,8 @@ namespace ForestOverlay.Modules
         public float LastFinishSeconds { get; private set; }
 
         private RunUploadModule _upload;
+        // The run's performance summary (T-0953): collected while the clock runs, only with the runner's yes to sending.
+        private PerfSampler _perfSampler;
         private RunModeModule _runMode;
 
         // IRunTimer: run mode's view of the timer (T-0466).
@@ -170,6 +172,7 @@ namespace ForestOverlay.Modules
         {
             base.Initialise(ctx);
             _l = new SafeRunTimerListener(null, ctx.Log);
+            _perfSampler = ctx.Perf.Create();
 
             Store = new AttemptStore(new Core.BepLog(ctx.Log), ctx.ConfigDirectory);
             Live = new LiveItemCounts(ctx.Inventory);
@@ -554,6 +557,8 @@ namespace ForestOverlay.Modules
         {
             RefreshSplits();
             TickFree();
+            // A run that ended without a finish (aborted, left): nothing to keep.
+            if (_perfSampler.Active && Run.Recorder.State != RunRecorder.RunState.Running) _perfSampler.End();
 
             if (Segment != null && SceneManager.GetActiveScene().buildIndex != ArmedScene) LeaveLevel();
             if (ArmSource == ArmSource.RunMode && !Ctx.Run.Active) RunModeEnded();
@@ -713,6 +718,7 @@ namespace ForestOverlay.Modules
             }
             _l.Started();
             ResetSplits();   // the last run's times stay up until now
+            if (_upload != null && _upload.PerfCollect && !_l.NotRunnersRun) Ctx.Perf.Start(_perfSampler, SplitRows);
             AnchorDelta(-1);
         }
 
@@ -843,6 +849,7 @@ namespace ForestOverlay.Modules
             if (Run.ResumedFrom >= 0) { _l.ResumedFinished(done); return; }
 
             StampAttempt(done);
+            AttachPerf(done);
             Attempts.Add(done);
             PlayedFinished += done.Duration;
             Store.Save(done);
@@ -861,6 +868,20 @@ namespace ForestOverlay.Modules
                             " - " + done.Splits.Length + " split time(s) saved, runner '" + done.RunnerName + "' (" + done.RunnerId + ")" +
                             "; load-removed " + Format(LoadClock.LrtOf(done)) + " (" + LoadClock.Describe(done.Loads, done.LoadTime) + ").");
             _l.RunFinished(done, isPb);
+        }
+
+        // The run's performance summary onto the attempt (so its .run text and the upload carry it).
+        private void AttachPerf(Attempt done)
+        {
+            if (!_perfSampler.Active) return;
+            try
+            {
+                done.Perf = Ctx.Perf.Build(_perfSampler, Ctx.Config);
+                Ctx.Log.LogInfo("Upload: performance summary of '" + done.AnchorLabel + "': " + done.Perf.Hitches.Count + " slow frame(s) of " +
+                                done.Perf.HitchMs.ToString("0") + " ms or more, " + done.Perf.Loads.Count + " load(s), GC x" + done.Perf.GcCount + ".");
+            }
+            catch (System.Exception ex) { Ctx.Log.LogWarning("Upload: performance summary not made: " + ex.Message); }
+            _perfSampler.End();
         }
 
         public void LoadAttemptsFor(Segment s)

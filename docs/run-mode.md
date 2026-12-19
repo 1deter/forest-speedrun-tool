@@ -518,6 +518,17 @@ still read and are checked with their four; new logs start
 what the site received, on time" and that a moderator compares a
 record's path and events with the video (T-0479).
 
+**The performance summary** (T-0953, `src/Data/PerfSummary` / `PerfSampler`,
+`Core/PerfFeed`): with the runner's send answer yes and `[Site]
+SendPerformance` on (the default; Settings > General "Performance data"; a
+one-time notice, `ToldPerformance`), an attempt's log ends with
+`[perf]` and its `perf` lines (frame time by area and split, a 1 ms
+histogram per area, every frame over `[Site] PerfHitchMs` (25) with its
+place and cause, loads, GCs, the PC and settings). It follows the report,
+is not folded into the chain and the site's `Replay.Perf` holds it; a log
+without it reads as before. The line format is in the header of
+`Data/PerfSummary.cs`; the same lines end a finished run's `.run` text.
+
 **What the site knows that a cheater cannot make up**: the nonce (random,
 given when the attempt starts, so no code can be computed before then)
 and its own clock for every checkpoint (the head after a step, about once

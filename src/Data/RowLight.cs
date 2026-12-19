@@ -68,6 +68,8 @@ namespace ForestOverlay.Data
     {
         /// GENERAL > SENDS TO THE WEBSITE: Runs.
         public const string Runs = "row.general.runs";
+        /// GENERAL > SENDS TO THE WEBSITE: Performance data (T-0953).
+        public const string Perf = "row.general.perf";
         /// GENERAL: the held problem reports' SEND / DELETE row.
         public const string HeldProblems = "row.general.heldproblems";
         /// PAINT > MARKS: the picked spot's paint and CLEAR.
@@ -78,7 +80,7 @@ namespace ForestOverlay.Data
         /// The Settings page a row is on (SettingsPages), -1 for a row it does not know.
         public static int PageOf(string row)
         {
-            if (row == Runs || row == HeldProblems) return SettingsPages.General;
+            if (row == Runs || row == HeldProblems || row == Perf) return SettingsPages.General;
             if (row == PaintMarks) return SettingsPages.Paint;
             if (row == Logs) return SettingsPages.Game;
             return -1;

@@ -644,6 +644,9 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent SendsHead = new GUIContent("SENDS TO THE WEBSITE");
         private static readonly GUIContent RunsText = new GUIContent("Runs");
         private static readonly GUIContent ProblemsText = new GUIContent("Problem reports");
+        private static readonly GUIContent PerfText = new GUIContent("Performance data");
+        // T-0953: what rides with sent runs; the one-time notice says the same in fewer words.
+        private const string PerfNote = "Frame times, slow frames and PC model, with each run.";
         private static readonly GUIContent HoldBackText = new GUIContent("Hold back runs");
         // T-0736's note, kept short: what holding back does.
         private const string HoldBackNote = "Still sent, kept off the lists and Discord.";
@@ -739,6 +742,11 @@ namespace ForestOverlay.Modules
                     // what is queued or held, only when there is something to say
                     string st = _upload.StatusContent.text;
                     if (!string.Equals(st, "Website: on")) y = Note(y, cw, st);
+                    // performance summary with each run: its own switch, in effect only while sending is on (T-0953)
+                    bool perf = _upload.PerfSwitch;
+                    LitRow.Mark(Ctx.Lit, SettingRows.Perf, new Rect(0f, y, cw, MenuRows.PageRow.H));
+                    if (TickRow(ref y, cw, PerfText, perf)) _upload.PerfSwitch = !perf;   // logs itself
+                    y = Note(y, cw, PerfNote);
                     // hold back: on at once, off on a second click that says how many runs it shows
                     _upload.HoldShown();
                     bool confirming = _upload.HoldConfirming;

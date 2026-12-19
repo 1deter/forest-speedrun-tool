@@ -110,6 +110,18 @@ namespace ForestOverlay.Modules
             _postPbs = ctx.Config.Bind("Site", "PostPbsToDiscord", false,
                 "When an uploaded run is a new personal best, the website may post it to its Discord channel. Off = never.");
 
+            // T-0953: the performance summary rides with the send answer above (one switch, on
+            // by default, told once); it is never sent when runs and attempts are not.
+            _perfOn = ctx.Config.Bind("Site", "SendPerformance", true,
+                "With sent runs and attempts, add a performance summary: frame times by area, slow frames with where and why, " +
+                "load lengths, garbage collections, the PC model and graphics settings. No effect while sending is off.");
+            _perfTold = ctx.Config.Bind("Site", "ToldPerformance", false,
+                "The one-time notice that sent runs now carry a performance summary has been shown.");
+            _perfMs = ctx.Config.Bind("Site", "PerfHitchMs", PerfSummary.DefaultHitchMs,
+                "The performance summary lists every frame at least this long (ms) with its place and cause. The summary's histograms " +
+                "carry every frame time anyway.");
+            ctx.Perf.HitchMs = _perfMs.Value > 0f ? _perfMs.Value : PerfSummary.DefaultHitchMs;
+
             InitHold(ctx.Config);
 
             string root = Path.Combine(ctx.ConfigDirectory, "uploads");
@@ -209,6 +221,42 @@ namespace ForestOverlay.Modules
         }
 
         public bool SendOn { get { return _enabled != null && _enabled.Value; } }
+
+        // --- the performance summary's consent (T-0953) -------------------------
+        private ConfigEntry<bool> _perfOn, _perfTold;
+        private ConfigEntry<float> _perfMs;
+
+        /// Settings > General's "Performance data" switch (its own, but only ever in effect with a send answer yes).
+        public bool PerfSwitch
+        {
+            get { return _perfOn != null && _perfOn.Value; }
+            set
+            {
+                if (_perfOn == null || _perfOn.Value == value) return;
+                _perfOn.Value = value;
+                Ctx.Log.LogInfo("Upload: performance data with sent runs " + (value ? "on" : "off") + ".");
+            }
+        }
+
+        /// A summary is worth keeping now: the switch is on and runs or attempts are sent.
+        public bool PerfCollect { get { return PerfSwitch && (SendOn || (_attemptsOn != null && _attemptsOn.Value)); } }
+
+        /// A saved run's summary may go out with it.
+        public bool PerfWithRuns { get { return PerfSwitch && SendOn; } }
+
+        /// An attempt log may carry its [perf] section.
+        public bool PerfWithAttempts { get { return PerfSwitch && AttemptsOn; } }
+
+        /// The first time a summary is queued to be sent: a short notice, once (config Site.ToldPerformance).
+        private void TellPerformance()
+        {
+            if (_perfTold == null || _perfTold.Value) return;
+            _perfTold.Value = true;
+            Ctx.Log.LogInfo("Upload: sent runs now carry a performance summary (told once; Settings > General turns it off).");
+            if (Ctx.Notice != null)
+                Ctx.Notice.ShowAt(NoticeKind.Happened, PerfSummary.NoticeWhat, PerfSummary.NoticeWhy, SettingsModule.TabId, "Settings",
+                                  SettingRows.PageOf(SettingRows.Perf), SettingRows.Perf, 10f);
+        }
 
         /// The website may post this runner's new PBs to Discord (T-0479; Settings > Network).
         public bool PostPbs
@@ -390,12 +438,20 @@ namespace ForestOverlay.Modules
                 b.Hold = HoldBackOn;   // stamped when the run finishes: a run queued offline keeps it (T-0292)
                 b.Exported = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
                 b.PluginVersion = OverlayPlugin.PluginVersion;
-                b.Attempts.AddRange(runTexts);
+                bool perf = PerfWithRuns, anyPerf = false;
+                for (int i = 0; i < runTexts.Count; i++)
+                {
+                    // Nothing perf goes out unless the runner's switch and send answer both say so.
+                    string t = perf ? runTexts[i] : PerfSummary.Strip(runTexts[i]);
+                    if (perf && PerfSummary.Has(t)) anyPerf = true;
+                    b.Attempts.Add(t);
+                }
                 Directory.CreateDirectory(_pendingDir);
                 string name = DateTime.UtcNow.ToString("yyyyMMdd_HHmmss") + "_" + (_seq++).ToString("000") + "_" +
                               Safe(segment.Id) + SegmentBundle.Extension;
                 File.WriteAllText(Path.Combine(_pendingDir, name), b.Write(), new UTF8Encoding(false));
                 _nextTry = 0f;
+                if (anyPerf) TellPerformance();
             }
             catch (Exception ex)
             {

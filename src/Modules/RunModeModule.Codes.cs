@@ -106,6 +106,32 @@ namespace ForestOverlay.Modules
 
         public string AttemptId { get { return _attemptId; } }
 
+        // The attempt's performance summary (T-0953): collected only with the runner's yes to sending
+        // attempts and performance data; it goes after the report in `[perf]`, outside the hash chain.
+        private PerfSampler _perfSampler;
+        private string _perfText = "";
+
+        private string FinishPerf()
+        {
+            string text = "";
+            if (_perfSampler.Active)
+            {
+                try
+                {
+                    if (_upload != null && _upload.PerfWithAttempts)
+                    {
+                        PerfSummary s = Ctx.Perf.Build(_perfSampler, Ctx.Config);
+                        text = s.Write();
+                        Ctx.Log.LogInfo("Upload: performance summary of " + _attemptId + ": " + s.Hitches.Count + " slow frame(s) of " +
+                                        s.HitchMs.ToString("0") + " ms or more, " + s.Loads.Count + " load(s), GC x" + s.GcCount + ".");
+                    }
+                }
+                catch (Exception ex) { Ctx.Log.LogWarning("Upload: performance summary not made: " + ex.Message); }
+                _perfSampler.End();
+            }
+            return text;
+        }
+
         // --- the chain ----------------------------------------------------------
 
         private void BeginChain(string label)
@@ -120,6 +146,8 @@ namespace ForestOverlay.Modules
             _endAtMs = -1;
             _loadSpan.Reset();
             _loadsLogged = 0;
+            _perfText = "";
+            if (_upload != null && _upload.PerfWithAttempts) Ctx.Perf.Start(_perfSampler, PerfSampler.MaxSplitRows);
             _loadTimedBefore = TimedLoadMs();
             _clock.Reset();
             _clock.Start();
@@ -223,6 +251,7 @@ namespace ForestOverlay.Modules
         {
             if (_chain == null || _chain.Ended || !_attemptOpen) return;
             _chain.Split(_clock.ElapsedMilliseconds, row, (long)Math.Round(seconds * 1000.0));
+            _perfSampler.SetSplit(row + 1);
         }
 
         // The finishing frame, the clock still running: this frame's events go
@@ -312,7 +341,8 @@ namespace ForestOverlay.Modules
 
             try
             {
-                string text = FullLog();   // what goes to the site: unchanged
+                _perfText = FinishPerf();
+                string text = FullLog();   // what goes to the site: the chain, the report, then [perf] when there is one
                 WriteLocalEnd();
                 if (_upload != null)
                 {
@@ -329,7 +359,7 @@ namespace ForestOverlay.Modules
 
         private string FullLog()
         {
-            return AttemptChain.WithReport(_chain.Text, _report != null ? _report.Format() : "");
+            return AttemptChain.WithReport(_chain.Text, _report != null ? _report.Format() : "", _perfText);
         }
 
         // The open log grows by appended lines (the report is its own file,
@@ -365,7 +395,7 @@ namespace ForestOverlay.Modules
         private void WriteLocalEnd()
         {
             if (!LocalLog()) return;
-            try { _localLog.Finish(_chain, _report != null ? _report.Format() : ""); }
+            try { _localLog.Finish(_chain, _report != null ? _report.Format() : "", _perfText); }
             catch (Exception ex) { Ctx.Log.LogWarning("Run mode: attempt log not written: " + ex.Message); }
             _localLog.Dispose();
             _localLog = null;

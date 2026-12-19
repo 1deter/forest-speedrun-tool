@@ -237,6 +237,7 @@ namespace ForestOverlay.Modules
                 string file = Path.Combine(_attemptDir, name);
                 if (HoldBackOn) File.WriteAllText(file + HoldExt, "", new UTF8Encoding(false));   // the mark, before the log is there to send (T-0292)
                 File.WriteAllText(file, text, new UTF8Encoding(false));
+                if (text.IndexOf("\n" + AttemptChain.PerfMarker + "\n", StringComparison.Ordinal) >= 0) TellPerformance();
                 _nextAttemptTry = 0f;
                 _recentDirty = true;
                 SetAttemptWords(attemptId, AttemptUpload.Waiting, null);
