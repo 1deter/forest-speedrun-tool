@@ -388,6 +388,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent ColourLabel = new GUIContent("Colour");
         private static readonly GUIContent SizeLabel = new GUIContent("Size, cm");
         private static readonly GUIContent NoSpotText = new GUIContent("No spot picked");
+        private static readonly GUIContent NoDotsText = new GUIContent("No dots");
         private static readonly GUIContent ClearText = new GUIContent("CLEAR");
         private readonly GUIContent _spotShown = new GUIContent("");
         private readonly GUIContent _dotsTag = new GUIContent("");
@@ -511,23 +512,32 @@ namespace ForestOverlay.Modules
             y = MenuRows.Band(x, y, cw, MarksHead, MenuRows.BandGap);
             LitRow.Mark(Ctx.Lit, SettingRows.PaintMarks, new Rect(x, y, cw, k.H));   // the band extent, as every row light; PAINT FULL's row (T-0784)
             MenuRows.RowLine(rx, y, rw);
-            float aw = MenuRows.ActionWidth(ClearText, k.Value);
-            float room = rw - aw - 24f;
-            if (_spotMeasure == null) _spotMeasure = SpotWidth;
-            _spotMeasureSize = k.Label;
-            if (_spotCut.Update(_spotShown.text, room * 0.6f, k.Label * 1000 + Mathf.RoundToInt(WinPx.K * 100f), _spotMeasure) || _spotCutShown.text != _spotCut.Text)
-                _spotCutShown.text = _spotCut.Text;
-            float nw = Mathf.Min(MenuRows.Width(_spotCutShown, k.Label, false), room * 0.6f);
-            MenuRows.Text(new Rect(rx, y, nw + 2f, k.H), _spotCutShown, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
-            MenuRows.Text(new Rect(rx + nw + 12f, y + 1f, Mathf.Max(0f, room - nw - 12f), k.H), _dotsTag, MenuRows.BandSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
-            bool can = Current.Count > 0 && _settings != null;
-            if (MenuRows.Action(new Rect(rx + rw - aw, y, aw, k.H), ClearText, k.Value, can, TextAnchor.MiddleRight))
+            if (Current.Count == 0)
             {
-                int n = Current.Count;
-                string what = n + (n == 1 ? " dot" : " dots") + (_spotId != null ? " of " + _spotName : ", until the game closes");
-                _settings.Ask("Clear the paint?", what, "CLEAR", Clear);
+                // nothing painted: no spot row with 0 DOTS and a CLEAR that does nothing (T-1009, author QA 2026-12-19 #34)
+                MenuRows.Text(new Rect(rx, y, rw, k.H), NoDotsText, k.Label, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+                y += k.H;
             }
-            y += k.H;
+            else
+            {
+                float aw = MenuRows.ActionWidth(ClearText, k.Value);
+                float room = rw - aw - 24f;
+                if (_spotMeasure == null) _spotMeasure = SpotWidth;
+                _spotMeasureSize = k.Label;
+                if (_spotCut.Update(_spotShown.text, room * 0.6f, k.Label * 1000 + Mathf.RoundToInt(WinPx.K * 100f), _spotMeasure) || _spotCutShown.text != _spotCut.Text)
+                    _spotCutShown.text = _spotCut.Text;
+                float nw = Mathf.Min(MenuRows.Width(_spotCutShown, k.Label, false), room * 0.6f);
+                MenuRows.Text(new Rect(rx, y, nw + 2f, k.H), _spotCutShown, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+                MenuRows.Text(new Rect(rx + nw + 12f, y + 1f, Mathf.Max(0f, room - nw - 12f), k.H), _dotsTag, MenuRows.BandSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
+                bool can = Current.Count > 0 && _settings != null;
+                if (MenuRows.Action(new Rect(rx + rw - aw, y, aw, k.H), ClearText, k.Value, can, TextAnchor.MiddleRight))
+                {
+                    int n = Current.Count;
+                    string what = n + (n == 1 ? " dot" : " dots") + (_spotId != null ? " of " + _spotName : ", until the game closes");
+                    _settings.Ask("Clear the paint?", what, "CLEAR", Clear);
+                }
+                y += k.H;
+            }
 
             // PREVIEW: at the right of the rows when it fits, under them otherwise
             float px = beside ? x + cw + MenuRows.ColGap : x;
