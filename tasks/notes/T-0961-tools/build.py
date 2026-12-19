@@ -62,8 +62,8 @@ def catlist(state):
                f'<span class="rec">{"" if norun else rec}</span><span class="by">{"" if norun else by}</span>'
                f'<span class="g">{0 if norun else cnt}</span><span class="g">{"" if norun else last}</span>'
                +("" if out else f'<span class="pb">{"" if norun else pb}</span>')+'</div>')
-    head=('<div class="bhead"><span>CATEGORY</span><span class="r rec">RECORD</span><span class="by">BY</span><span class="r g">RUNNERS</span><span class="r g">LATEST RUN</span>'
-          +("" if out else '<span class="r pb">PB</span>')+'</div>')
+    head=('<div class="bhead"><span>CATEGORY</span><span class="rec">RECORD</span><span class="by">BY</span><span class="g">RUNNERS</span><span class="g">LATEST RUN</span>'
+          +("" if out else '<span class="pb">PB</span>')+'</div>')
     css='<style>.cats{grid-template-columns:1fr max-content max-content max-content max-content}</style>' if out else ""
     return shell(css+'<div class="cats">'+head+rows+'</div>', out)
 def board(layout,state):
@@ -80,7 +80,7 @@ def board(layout,state):
             under=f'<span class="under">Best with the tool <a href="#">{tool}</a></span>' if tool else ""
             e=html.escape(n)
             rows+=f'<div class="{cls}"><span class="rk">{i+1}</span><span class="nm"><span class="l1"><span class="n" title="{e}"><a href="#">{e}</a></span>{tg}</span>{under}</span><span class="tm">{t}</span><span class="dt">{d}</span></div>'
-        tbl=('<div class="board"><div class="bhead"><span class="r">#</span><span>RUNNER</span><span class="r tm">TIME</span><span class="r dt">DATE</span></div>'+rows+'</div>')
+        tbl=('<div class="board"><div class="bhead"><span class="rk">#</span><span>RUNNER</span><span class="tm">TIME</span><span class="dt">DATE</span></div>'+rows+'</div>')
         meta="8 runners · plane spawn Beach"
     rules=('<div class="rules"><div class="bhead">RULES</div><dl><dt>Time starts</dt><dd>First control after the plane crash</dd><dt>Time ends</dt><dd>The final choice at the end of the lab</dd>'
            '<dt>Difficulty</dt><dd>Any</dd><dt>Not allowed</dt><dd>Console commands, save loading, mods other than the allowed list</dd></dl></div>')
@@ -113,7 +113,7 @@ def old_home(s):
 docs={}
 for s in ("board","empty","out"):
     docs["list-"+s]=catlist(s)
-    for c in ("page","rail","row"):
+    for c in ("page",):
         docs[f"{c}-{s}"]=board(c,s)
 page='''<!DOCTYPE html>
 <html lang="en">
@@ -143,6 +143,12 @@ page='''<!DOCTYPE html>
      Revision 4 (2026-12-19): the NOW frame is gone (author: dated, and
      it kept the new page from a full-screen view); the page fills the
      window at its true size.
+     Revision 5 (2026-12-19): the author picked the list, then a board
+     per page (best on a phone); the other two layouts are gone. Columns
+     follow the menu's rule (decisions.md *One spacing rule for table
+     columns*): data columns as wide as their longest text plus one equal
+     gap, the last too, grouped rightmost and left-aligned; the page is
+     1080 px at most so a name and its time stay close.
      Runner names and times are made up. Notes:
      tasks/notes/site-ui-audit-2026-12-19.md. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -161,7 +167,6 @@ page='''<!DOCTYPE html>
 </head>
 <body>
 <div class="bar">
-  <b>CATEGORIES</b><button data-k="c" data-v="page">A: A LIST, THEN THE BOARD</button><button data-k="c" data-v="rail">B: BESIDE THE BOARD</button><button data-k="c" data-v="row">C: A ROW ON TOP</button>
   <b id="pl">SCREEN</b><button data-k="p" data-v="list">THE LIST</button><button data-k="p" data-v="board">A BOARD</button>
   <b>WIDTH</b><button data-k="w" data-v="d">DESKTOP</button><button data-k="w" data-v="m">PHONE</button>
   <b>STATE</b><button data-k="s" data-v="board">RUNS</button><button data-k="s" data-v="empty">NO RUNS</button><button data-k="s" data-v="out">SIGNED OUT</button>
@@ -171,7 +176,7 @@ page='''<!DOCTYPE html>
 <script>
 const DOCS = __DOCS__;
 const NOTES = {
-  page: "A: RUNS opens a list of every category with its record, who holds it, how many runners and the signed-in runner's PB. A category opens its board; RUNS leads back. Two screens, and the list is where a visitor lands.",
+  page: "RUNS opens the list of categories; a category opens its board; RUNS leads back.",
   rail: "B: the categories sit beside the board with their records, as in the game's Runs tab. One screen: RUNS opens the first board. On a phone the heading opens the list in place.",
   row: "C: the categories are a row of words over the board and the open one is the heading. One screen, nothing beside the board; the row wraps as categories are added.",
 };

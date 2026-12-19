@@ -8,7 +8,7 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#00
 a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:2px solid var(--yellow);outline-offset:4px}
 html{scroll-padding-top:40px}
-.page{width:100%;max-width:1200px;margin:0 auto;padding:0 24px}
+.page{width:100%;max-width:1080px;margin:0 auto;padding:0 24px}
 /* an action: bare capitals */
 .act{font-size:14px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--white);cursor:pointer}
 .act:hover{color:var(--yellow)}
@@ -48,8 +48,8 @@ h1{margin:0;font-size:40px;font-weight:500;line-height:1.1;text-transform:upperc
 
 /* the board: a band for the column names (it sticks), 40 px rows, the row is the link */
 .board{display:grid;grid-template-columns:max-content 1fr max-content max-content}
-.board>*{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;padding:0 12px}
-.board>*>span{padding-right:28px;white-space:nowrap} .board>*>span:last-child{padding-right:0}
+.board>*{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;padding:0 0 0 12px}
+.board>*>span{padding-right:32px;white-space:nowrap}
 .bhead{position:sticky;top:0;height:28px;background:var(--band);font-size:13px;font-weight:600;letter-spacing:.06em}
 .brow{min-height:40px;border-top:1px solid var(--rule);font-size:16px;font-variant-numeric:tabular-nums;color:var(--dim)}
 .bhead+.brow{border-top:0}
@@ -59,14 +59,14 @@ h1{margin:0;font-size:40px;font-weight:500;line-height:1.1;text-transform:upperc
 .brow.own .n a{color:var(--yellow)}
 .n a::after{content:"";position:absolute;inset:0}
 .under a{position:relative;z-index:1;color:var(--dim);text-decoration:underline;text-underline-offset:3px} .under a:hover{color:var(--yellow)}
-.brow .rk{color:var(--grey);min-width:2ch;text-align:right}
+.brow .rk{color:var(--grey);min-width:2ch;text-align:right} .board>*>span.rk{padding-right:20px}
 .brow .nm{min-width:0;color:var(--white)}
 .nm .l1{display:flex;align-items:baseline;min-width:0}
 .nm .n{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .nm .tag{flex:none}
-.brow .tm{text-align:right;color:var(--white)} .brow.first .tm{color:var(--gold)}
-.brow .dt{text-align:right;font-size:13px;color:var(--grey)}
-.bhead .r{text-align:right}
+.brow .tm{color:var(--white)} .brow.first .tm{color:var(--gold)}
+.brow .dt{font-size:13px;color:var(--grey)}
+.bhead .rk{text-align:right}
 .tag{margin-left:10px;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--grey);text-transform:uppercase}
 .under{display:block;font-size:12px;color:var(--grey);margin:-2px 0 6px}
 .board{border-bottom:1px solid var(--rule)}
@@ -85,7 +85,7 @@ footer nav{display:flex;gap:22px} footer .act{font-size:12px;color:var(--dim)}
   .picks{margin:18px 0 12px} .words{gap:6px 18px;font-size:14px}
   .board{grid-template-columns:max-content 1fr max-content}
   .board .dt{display:none}
-  .board>*>span.tm{padding-right:0} .board>*>span{padding-right:14px}
+  .board>*>span,.cats>*>span{padding-right:16px} .board>*>span.rk{padding-right:12px}
   .brow{min-height:44px}
 }
 
@@ -114,16 +114,16 @@ footer nav{display:flex;gap:22px} footer .act{font-size:12px;color:var(--dim)}
 .act.on{color:var(--yellow)}
 /* the list of boards (RUNS) */
 .cats{display:grid;grid-template-columns:1fr max-content max-content max-content max-content max-content;border-bottom:1px solid var(--rule)}
-.cats>*{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;padding:0 12px}
-.cats>*>span{padding-right:36px;white-space:nowrap} .cats>*>span:last-child{padding-right:0}
+.cats>*{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;padding:0 0 0 12px}
+.cats>*>span{padding-right:32px;white-space:nowrap}
 .crow{position:relative;min-height:48px;border-top:1px solid var(--rule);font-variant-numeric:tabular-nums;color:var(--dim);font-size:15px}
 .cats .bhead+.crow{border-top:0}
 .crow:hover{background:var(--lit);box-shadow:inset 3px 0 0 var(--yellow)}
 .crow .cn{font-size:19px;text-transform:uppercase;color:var(--white)}
 .crow .cn a::after{content:"";position:absolute;inset:0}
-.crow .rec{text-align:right;color:var(--white);font-size:16px}
-.crow .g{color:var(--grey);font-size:13px;text-align:right}
-.crow .pb{text-align:right;color:var(--yellow)}
+.crow .rec{color:var(--white);font-size:16px}
+.crow .g{color:var(--grey);font-size:13px}
+.crow .pb{color:var(--yellow)}
 /* the categories as a row of words on top of the board */
 .catrow{display:flex;flex-wrap:wrap;gap:8px 34px;font-size:26px;font-weight:500;line-height:1.2;text-transform:uppercase}
 .catrow a{color:var(--grey);padding-bottom:4px;border-bottom:2px solid transparent}
@@ -132,7 +132,6 @@ footer nav{display:flex;gap:22px} footer .act{font-size:12px;color:var(--dim)}
 @media (max-width:700px){
   .cats{grid-template-columns:1fr max-content}
   .cats .by,.cats .g,.cats .pb{display:none}
-  .cats>*>span.rec{padding-right:0}
   .catrow{font-size:19px;gap:6px 20px}
   .rules dl{font-size:14px}
 }
