@@ -47,6 +47,13 @@ Paths (tasks/notes/T-0533.md, Test plan; round 2: P1 P2, round 3: P3 P4 P5 P6 P8
       --inside s, walk out (S held 1.5 s, E), then held to --hold s.
 P7, P9-P11 are later rounds.
 
+--anchor <seconds> (T-0614): the sampler's anchor.txt for the drive - a
+sample's second 0 is that game time since the level load (Time.
+timeSinceLevelLoad), not the frame FinishGameLoad turned true, and its
+lights and heavies are timed on the game clock; both sides then read the
+world at the same point of its own start. Removed when the drive ends.
+--min-heavies 1 with a short --hold ends a sample after its +5 s heavy.
+
 P12, the new-game start (round 5; tasks/notes/T-0533.md, P12). A sample is
 anchored on the sampler's `control` event and held --control-hold s after it.
   P12a  a run's start, fresh launch. Vanilla: Single Player -> New Game ->
@@ -507,6 +514,15 @@ def cfg_value(cfg_text, section, key):
     return None
 
 
+def anchor_text(seconds):
+    """anchor.txt for the sampler: one number, seconds of game time since the level load."""
+    if seconds is None:
+        return None
+    if not (0 <= seconds < 60):
+        raise DriveError("--anchor is seconds of game time since the level load (0-60), not %r" % seconds)
+    return "%.4f\n" % seconds
+
+
 def sample_file_for(state, label, n):
     """True when the sampler's open file is this label's sample n."""
     f = state.get("file") or ""
@@ -556,6 +572,19 @@ class Game:
         os.makedirs(self.sdir, exist_ok=True)
         with open(os.path.join(self.sdir, "path.txt"), "w", encoding="utf-8") as f:
             f.write("%s\n%d\n" % (label, n))
+
+    def write_anchor(self, text):
+        """The sampler's anchor.txt (None removes it): read at each load."""
+        path = os.path.join(self.sdir, "anchor.txt")
+        if text is None:
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+            return
+        os.makedirs(self.sdir, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
 
     def write_action(self, name):
         os.makedirs(self.sdir, exist_ok=True)
@@ -886,8 +915,9 @@ def drive_sample(g, path, side, n, args):
                        args.control_hold + 120)
         elif kind == "hold":
             hold = {"main": args.hold, "pre": args.pre_hold, "idle": args.idle}[step[1]]
-            g.wait_for("since_load >= %d s and 2 heavies" % hold,
-                       lambda st: st.get("loaded") and st.get("since_load", 0) >= hold and st.get("heavies", 0) >= 2,
+            g.wait_for("since_load >= %d s and %d heavies" % (hold, args.min_heavies),
+                       lambda st: st.get("loaded") and st.get("since_load", 0) >= hold
+                       and st.get("heavies", 0) >= args.min_heavies,
                        hold + 120)
         elif kind == "pause_exit":
             g.key("esc")
@@ -957,6 +987,9 @@ def main(argv=None):
     ap.add_argument("--lead", type=float, help="P12 vanilla: seconds from the difficulty click to the plane "
                                                "(default: this drive's own, from <out>/p12-drive.jsonl)")
     ap.add_argument("--control-hold", type=int, default=40, help="P12: seconds a game is held after control")
+    ap.add_argument("--anchor", type=float, help="the sampler's anchor: a sample's second 0 is this game time since "
+                                                 "the level load, not FinishGameLoad (T-0614)")
+    ap.add_argument("--min-heavies", type=int, default=2, help="heavies a held sample must have written (2: +5 and +35 s)")
     ap.add_argument("--out", help="move each sample's files here (<out>/<side>/)")
     ap.add_argument("--game-root", default=os.environ.get("FOREST_ROOT") or DEFAULT_GAME)
     args = ap.parse_args(argv)
@@ -964,6 +997,7 @@ def main(argv=None):
     p12 = args.path in P12_PATHS
     try:
         args.sites = parse_sites(args.site) if args.site else ()
+        anchor = anchor_text(args.anchor)
         if p12 and args.side == "tool":
             args.tool_start = "menu"   # the run file alone: no run spot, no bridge
             if len(args.sites) != 1:
@@ -1019,6 +1053,9 @@ def main(argv=None):
         print("  cfg: %s" % ", ".join("[%s] %s = %s" % (k[0], k[1], v) for k, v in sorted(p12_values.items())))
     results = []
     installed = []   # the spot this drive installed (a refusal installs nothing - and removes nothing)
+    g.write_anchor(anchor)   # None: an anchor.txt left by an earlier drive goes too
+    if anchor:
+        print("  anchor: second 0 = %s s of game time since the level load" % anchor.strip())
     try:
         if by_menu and args.fixture:
             g.put_fixture(args.fixture, args.slot)
@@ -1040,7 +1077,7 @@ def main(argv=None):
         print("parity-drive: stopped: %s - closing the game (%s)" % (e, g.close()))
         return 1
     finally:
-        for name in ("path.txt", "action.txt"):
+        for name in ("path.txt", "action.txt", "anchor.txt"):
             try:
                 os.remove(os.path.join(g.sdir, name))
             except OSError:

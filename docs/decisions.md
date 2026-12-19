@@ -2174,3 +2174,14 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   stays grey and does nothing. This replaces the T-0712 practice mock's note
   "F6 does the same in play, with the menu closed" for the Practice tab only;
   other tabs keep the HotkeyGate rule (no game key while the window is open).
+
+## Answers 2026-12-19 (project chat, parity round 6)
+
+- **The opening's x3 fast-forward stays** (author, 2026-12-19, T-0792 /
+  T-0791, after the round 6 causes in tasks/notes/T-0533.md): the
+  fast-forward plays the opening like vanilla at a third of the frame rate,
+  which moves the sleeping families' sizes (2 or 3), the player's place at
+  control (up to 3 cm) and the day clock; none of it matters to any
+  speedrun category ("all kind of irrelevant for quick runs"). Kept as is,
+  named as a note on the moderators' page; no 1x tail, no fast-forward
+  removal.

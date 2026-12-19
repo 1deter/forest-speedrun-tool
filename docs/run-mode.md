@@ -249,6 +249,20 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   after the plane is down, `FlightExtra` (game seconds of x1 past it)
   is T-0838's lever to find when. Round 8: 0.25 s gave 1192, 0.5 s 1198
   (vanilla's), so `FlightExtra` is 0.5 (mechanism 6, ~0.35 s more).
+  **What x3 still changes (T-0792 / T-0791, 2026-12-19; the author's
+  call is open).** Two things move once a rendered frame, so x3 gives
+  what vanilla gives at a third of the frame rate: the sizes of the six
+  first cannibal families (12-18 from the same groups; the draws come
+  from the part of a greeble-seeded stream the setup lands on) and the
+  place the get-up leaves the body (0-3 mm at ten sites, 1.3 cm at
+  site 6, 2.7 cm at site 8; vanilla's own place there moves 3.9 and
+  4.1 cm between 60 fps and uncapped). Over ten sites, 5 starts a side,
+  the family counts do not lean either way (13.4 vanilla, 13.2 tool).
+  `FlightExtra` 4.5 puts the family setup on vanilla's part of the
+  stream (+2.7 s to control); only `FastForward` 1 makes both equal at
+  the runner's own frame rate (+6.9 s). Numbers:
+  game-notes *What moves once a rendered frame in the opening*,
+  `tasks/notes/T-0533.md` Round 6.
   Before it (mechanism 1) a long frame at x10 was up to 3.33 s of game
   time and control came 7.5-11 s of game clock and 0.9-1.1 degrees of day
   late. Measured (bridge 2026-12-12, 26 starts): clock 16.23-16.55 s and

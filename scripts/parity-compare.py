@@ -57,6 +57,17 @@ worst site's verdict - "different" when any site is, with the sites named
 lower on the tool side at sites 0 and 4, higher at the rest). The clocks at
 control are judged against vanilla's spread over all sites.
 
+The anchor (T-0614): a sample's second 0 is the frame FinishGameLoad was
+seen true, in real time - or, with the sampler's anchor.txt (header.
+anchor_tsl), a fixed game time since the level load. Samples of two
+anchors are never compared (an environment, like Steam). The sampler's
+`spawn` events (each change of the cannibal / spawner counts in a sample's
+first 20 s) are not event[i] text: they become spawn.first / spawn.full
+(.tsl = game time since the level load, .since_load = the sample's clock)
+for the first cannibal and the last change, spawn.steps, and
+spawn.cannibals@tsl<x> - the count at fixed game times since the level
+load (SPAWN_TSL), whatever the anchor.
+
 Count maps (ai_summary.<group>.<key>, greebles.kind / saved_state,
 census.by_type, cells.<type>.<cell>) hold only the keys seen: a key absent
 from a sample is a count of 0 there, not a category (round 2 checker).
@@ -71,17 +82,20 @@ import sys
 from collections import OrderedDict, defaultdict
 
 ABSENT = "<absent>"
-META_TOP = {"t", "since_load", "frame", "game_time", "utc", "seq", "type"}
+META_TOP = {"t", "since_load", "frame", "game_time", "utc", "seq", "type", "tsl"}
 META_HEADER = ("header.hashes", "header.plugins", "header.patchers", "header.harmony", "header.sampler",
                "header.side", "header.schema", "header.sample", "header.load_index", "header.path",
                "header.read_rules", "header.systems", "header.gaps", "header.cctor_check", "header.t",
-               "header.since_load", "header.frame", "header.game_time", "header.utc", "header.preset.mtime")
+               "header.since_load", "header.frame", "header.game_time", "header.utc", "header.preset.mtime",
+               "header.tsl", "header.anchor_tsl")
 UNORDERED = ("enemy_detail.cannibals", "enemy_detail.families")
 # P12 (T-0771): the clocks at control and their tolerance - one fast-forward
 # frame at x10 (0.33 s of game time, 0.05 degrees of the day; the notes' rule 5).
 CLOCK_TOL = {"p12.control.tsl": 0.33, "p12.control.time_of_day": 0.05}
 P12_META = ("p12.seen", "p12.site", "p12.plane_unix", "p12.control.since_plane", "p12.load.")
 P12_EVENTS = ("planecrash", "control")
+# T-0614: the cannibal count read off the `spawn` events at these game times since the level load.
+SPAWN_TSL = (4.5, 5.0, 5.1, 5.2, 5.3, 5.4, 5.5, 5.75, 6.0, 7.0)
 LOAD_ANCHORED = ("heavy@load+", "statics@load+", "cost@load+", "light@")
 # heavy@<reason>.<map>.<key>: a count per key, absent = 0. The map's own key ("{}" when empty) is not judged.
 COUNT_MAP = re.compile(r"^heavy@[^.]*\.(ai_summary\.[^.]+|greebles\.kind|greebles\.saved_state|census\.by_type|"
@@ -129,6 +143,7 @@ def load_sample(lines):
     lights = set()
     seen = {}
     events = 0
+    spawns = []
     control_at = None   # a P12 sample's control, in seconds since its load (None: no control event, or no stamp)
     for r in recs[1:]:
         if r.get("type") == "event" and r.get("what") == "control" and is_num(r.get("since_load")):
@@ -161,13 +176,42 @@ def load_sample(lines):
             if r.get("what") in P12_EVENTS:
                 p12_fields(r.get("what"), r.get("detail"), fields)   # their own fields, not event[i] text
                 continue
+            if r.get("what") == "spawn":
+                spawns.append(r)   # T-0614: fields of their own (spawn.*), below
+                continue
             fields["event[%d]" % events] = "%s %s" % (r.get("what"), r.get("detail"))
             events += 1
+    spawn_fields(spawns, fields)
     if "p12.seen" in fields:
         # Rule 2: a P12 sample is anchored on control; its load-anchored records are kept, not compared.
         for k in [k for k in fields if k.startswith(LOAD_ANCHORED) and not k.startswith("light@c+")]:
             fields["p12.load." + k] = fields.pop(k)
     return header, fields
+
+
+def spawn_fields(spawns, fields):
+    """The sampler's `spawn` events (T-0614) as fields: when the first cannibal and the last change
+    of the counts came, on the level's clock (tsl) and on the sample's (since_load), and the
+    cannibal count at fixed game times since the level load (SPAWN_TSL)."""
+    steps = []   # (tsl, since_load, cannibals), in order
+    for r in spawns:
+        v = event_values(r.get("detail"))
+        if isinstance(v.get("cannibals"), int) and v["cannibals"] >= 0 and is_num(r.get("tsl")):
+            steps.append((r["tsl"], r.get("since_load"), v["cannibals"]))
+    if not steps:
+        return
+    fields["spawn.steps"] = len(steps)
+    first = next((s for s in steps if s[2] > 0), None)
+    for name, s in (("first", first), ("full", steps[-1])):
+        if s is not None:
+            fields["spawn.%s.tsl" % name] = s[0]
+            if is_num(s[1]):
+                fields["spawn.%s.since_load" % name] = s[1]
+    fields["spawn.cannibals"] = steps[-1][2]
+    for at in SPAWN_TSL:
+        if at < steps[0][0]:
+            continue   # before the first read: not known
+        fields["spawn.cannibals@tsl%s" % at] = [s[2] for s in steps if s[0] <= at][-1]
 
 
 def event_values(detail):
@@ -236,6 +280,8 @@ def system_of(key):
         return "meta"
     if key.startswith("p12.control."):
         return "6"
+    if key.startswith("spawn."):
+        return "8"
     if key.startswith("header."):
         if key.startswith("header.preset") or key.startswith("header.game"):
             return "5"
@@ -662,7 +708,9 @@ def fmt(v):
 # The machine's state outside the game that changes what the game does (round 3, 2026-12-03): with the
 # Steam client up SteamAPI initialises and the achievements / endgame events gain subscribers; without it
 # they stay empty. Samples are compared only within one environment.
-ENVIRONMENT = (("steam", "statics@load+5.Assembly-CSharp-firstpass.values.Steamworks.SteamAPI._initialized"),)
+ENVIRONMENT = (("steam", "statics@load+5.Assembly-CSharp-firstpass.values.Steamworks.SteamAPI._initialized"),
+               # T-0614: a sample's second 0 (absent = FinishGameLoad in real time, else game seconds since the level load)
+               ("anchor", "header.anchor_tsl"))
 
 
 def environment(fields):
