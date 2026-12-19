@@ -592,7 +592,7 @@ namespace ForestOverlay.Modules
                 bool hot = MenuRows.Hot(r);
                 Color tint = hot ? MenuRows.Hover : _line.ActionYellow ? MenuRows.Yellow : MenuRows.White;
                 MenuRows.KeyCap(r.x, cy, EnterText, tint);
-                MenuRows.Text(new Rect(r.x + _capW + 12f, y, _actW + 2f, HeadH), _actionText, ActSize, TextAnchor.MiddleLeft, tint, false);
+                MenuRows.Text(new Rect(r.x + _capW + 12f, y - MenuRows.CapLift(10), _actW + 2f, HeadH), _actionText, ActSize, TextAnchor.MiddleLeft, tint, false);
                 if (MenuRows.Click(r)) DoAction("click");
             }
             y += HeadH;
@@ -743,14 +743,14 @@ namespace ForestOverlay.Modules
             Rect back = new Rect(x, y, kw + 12f + bkw + 2f, 26f);
             Color bt = MenuRows.Hot(back) ? MenuRows.Hover : MenuRows.White;
             MenuRows.KeyCap(x, y + 13f, EscText, bt);
-            MenuRows.Text(new Rect(x + kw + 12f, y, bkw + 2f, 26f), BackText, ActSize, TextAnchor.MiddleLeft, bt, false);
+            MenuRows.Text(new Rect(x + kw + 12f, y - MenuRows.CapLift(10), bkw + 2f, 26f), BackText, ActSize, TextAnchor.MiddleLeft, bt, false);
             if (MenuRows.Click(back)) { CloseSwitch("BACK"); return; }
 
             float gw = MenuRows.Width(_boxGo, ActSize, false);
             Rect go = new Rect(x + iw - _capW - 12f - gw - 2f, y, _capW + 12f + gw + 2f, 26f);
             Color gt = MenuRows.Hot(go) ? MenuRows.Hover : MenuRows.Yellow;
             MenuRows.KeyCap(go.x, y + 13f, EnterText, gt);
-            MenuRows.Text(new Rect(go.x + _capW + 12f, y, gw + 2f, 26f), _boxGo, ActSize, TextAnchor.MiddleLeft, gt, false);
+            MenuRows.Text(new Rect(go.x + _capW + 12f, y - MenuRows.CapLift(10), gw + 2f, 26f), _boxGo, ActSize, TextAnchor.MiddleLeft, gt, false);
             if (MenuRows.Click(go)) { BoxGoes("click"); return; }
             // a click in the box that hits nothing is the box's
             Event e = Event.current;

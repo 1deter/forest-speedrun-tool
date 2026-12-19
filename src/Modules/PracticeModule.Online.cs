@@ -577,7 +577,7 @@ namespace ForestOverlay.Modules
             float gap = cw > 0f ? 10f : 0f;
             float x = right - ww - gap - cw;
             if (cw > 0f) _keysPage.DrawKeyCap(x + cw, cy, "practice.saveSpot", TitleCap);
-            MenuRows.Text(new Rect(x + cw + gap, cy - 13f, ww, 26f), WordNewSpot, Size, TextAnchor.MiddleLeft, TitleCap, false);
+            MenuRows.Text(new Rect(x + cw + gap, cy - 13f - (cw > 0f ? MenuRows.CapLift(12) : 0f), ww, 26f), WordNewSpot, Size, TextAnchor.MiddleLeft, TitleCap, false);
         }
         private bool _capDim;   // FooterAction draws a bound key cap dim (the key is blocked right now)
         private static readonly Color TitleCap = new Color(1f, 1f, 1f, 0.35f);
@@ -601,7 +601,7 @@ namespace ForestOverlay.Modules
             Color tint = !can ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.Yellow;
             if (cap != null) MenuRows.KeyCap(r.x, cy, cap, tint, CapSize);
             else if (cw > 0f && keyId != null && _keysPage != null) { if (_capDim) _keysPage.DrawKeyCap(r.x + cw, cy, keyId, TitleCap); else _keysPage.DrawKeyCap(r.x + cw, cy, keyId); }
-            MenuRows.Text(new Rect(r.x + cw + gap, r.y, ww, r.height), word, Size, TextAnchor.MiddleLeft, tint, false);
+            MenuRows.Text(new Rect(r.x + cw + gap, r.y - (cw > 0f ? MenuRows.CapLift(CapSize) : 0f), ww, r.height), word, Size, TextAnchor.MiddleLeft, tint, false);
             right = r.x - 28f;
             if (onPress)
             {

@@ -287,7 +287,8 @@ namespace ForestOverlay.Modules
         {
             bool hot = enabled && Hover(r);
             float tw = StartWidth(text) - 76f;
-            T(r.xMax - tw - 2f, r.y, tw + 2f, r.height, text, 17, TextAnchor.MiddleRight, enabled ? (hot ? CHover : CAccent) : CGrey);
+            T(r.xMax - tw - 2f, r.y - (enabled && !reasonOnly ? MenuRows.CapLift(MenuRows.CapSize) : 0f), tw + 2f, r.height, text, 17,   // on the cap's text line (T-0969)
+               TextAnchor.MiddleRight, enabled ? (hot ? CHover : CAccent) : CGrey);
             if (enabled && !reasonOnly)
             {
                 if (_playCapK != WinPx.K) { _playCapK = WinPx.K; _playCapW = MenuRows.Width(EnterCap, MenuRows.CapSize, false) + 12f; }
@@ -673,7 +674,7 @@ namespace ForestOverlay.Modules
             bool playHot = Hover(play);
             Color pt = playHot ? MenuRows.Hover : MenuRows.Yellow;
             float pcw = MenuRows.KeyCap(play.x, play.y + 13f, EnterCap, pt, MenuRows.CapSize);
-            MenuRows.Text(new Rect(play.x + pcw + 12f, play.y, play.width - pcw - 12f, 26f), PlayAnywayC, 16, TextAnchor.MiddleLeft, pt, false);
+            MenuRows.Text(new Rect(play.x + pcw + 12f, play.y - MenuRows.CapLift(MenuRows.CapSize), play.width - pcw - 12f, 26f), PlayAnywayC, 16, TextAnchor.MiddleLeft, pt, false);
             bool playClick = Click(play);
             Click(panel);   // swallows a click inside the panel
             bool outside = Click(new Rect(0f, 0f, w, h));

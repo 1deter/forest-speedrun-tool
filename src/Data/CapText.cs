@@ -8,10 +8,12 @@ namespace ForestOverlay.Data
     // (2026-12-19, a small window) show cap text 1 px below the cap's
     // centre at 11-12 px text, in both cap kinds (the menus' MenuRows.KeyCap
     // and the in-world modes' ModeHud.DrawCap). Inside a frame that pixel
-    // shows, so a cap's text is drawn this much higher, and the words on
-    // the cap's line (ESC's BACK, a mode key's word) by the same amount as
-    // the cap's text, so they stay on one line. Other text is left as it
-    // is: no frame there to be off centre against.
+    // shows, so a cap's text is drawn this much higher, and every word on
+    // the cap's line (ESC's BACK, ENTER's action, a mode key's word, the
+    // replay bar's words) by the cap's amount, so they stay on one line:
+    // in the menus a word beside a cap subtracts MenuRows.CapLift from its
+    // y, in the in-world modes LiftPx(ModeHud.Cap.fontSize). Other text is
+    // left as it is: no frame there to be off centre against.
     // ------------------------------------------------------------------
     public static class CapText
     {

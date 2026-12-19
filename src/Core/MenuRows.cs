@@ -150,9 +150,16 @@ namespace ForestOverlay.Core
             float w = Width(key, size, false) + padX;
             Rect r = new Rect(x, cy - h * 0.5f, w, h);
             Frame(r, new Color(tint.r, tint.g, tint.b, tint.a * 0.4f));
-            float lift = ForestOverlay.Data.CapText.LiftPx(ForestOverlay.Data.UiScale.WindowFontPx(size, WinPx.K)) * Px;
-            Text(new Rect(r.x, r.y - lift, r.width, r.height), key, size, TextAnchor.MiddleCenter, tint, false);
+            Text(new Rect(r.x, r.y - CapLift(size), r.width, r.height), key, size, TextAnchor.MiddleCenter, tint, false);
             return w;
+        }
+
+        /// How far up (window units) the text of a cap at `capSize` is drawn, and every word on that
+        /// cap's line with it, so they share one line (Data/CapText, T-0969). A word beside a cap
+        /// subtracts this from its rect's y.
+        public static float CapLift(int capSize)
+        {
+            return ForestOverlay.Data.CapText.LiftPx(ForestOverlay.Data.UiScale.WindowFontPx(capSize, WinPx.K)) * Px;
         }
 
         /// The mouse is over `r` (no dropdown list open over it).
