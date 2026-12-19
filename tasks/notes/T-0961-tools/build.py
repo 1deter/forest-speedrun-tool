@@ -53,23 +53,24 @@ def shell(body, out):
       f'<header class="top b"><div class="page"><div class="line"><a class="brand" href="#" data-go="p=list">FOREST OVERLAY</a>{tabs}{acct}</div></div></header>'
       '<main class="page">'+body+'</main>'
       '<footer><div class="page"><span>A community tool, not affiliated with or endorsed by Endnight Games. The Forest is a trademark of Endnight Games Ltd.</span><nav><a class="act" href="#">GitHub</a><a class="act" href="#">Discord</a></nav></div></footer>'+JS+'</body></html>')
+NORUN='<span class="norun">No runs yet</span>'
 def catlist(state):
     out = state=="out"
     rows=""
     for n,rec,by,cnt,last,pb in CATS:
         norun = state=="empty"
         rows+=(f'<div class="crow"><span class="cn"><a href="#" data-go="p=board">{n}</a></span>'
-               f'<span class="rec">{"" if norun else rec}</span><span class="by">{"" if norun else by}</span>'
-               f'<span class="g">{0 if norun else cnt}</span><span class="g">{"" if norun else last}</span>'
+               f'<span class="rec">{NORUN if norun else rec}</span><span class="by">{"" if norun else by}</span>'
+               f'<span class="g">{"" if norun else cnt}</span><span class="g lt">{"" if norun else last}</span>'
                +("" if out else f'<span class="pb">{"" if norun else pb}</span>')+'</div>')
-    head=('<div class="bhead"><span>CATEGORY</span><span class="rec">RECORD</span><span class="by">BY</span><span class="g">RUNNERS</span><span class="g">LATEST RUN</span>'
+    head=('<div class="bhead"><span>CATEGORY</span><span class="rec">RECORD</span><span class="by">BY</span><span class="g">RUNNERS</span><span class="g lt">LATEST RUN</span>'
           +("" if out else '<span class="pb">PB</span>')+'</div>')
-    css='<style>.cats{grid-template-columns:1fr max-content max-content max-content max-content}</style>' if out else ""
-    return shell(css+'<div class="cats">'+head+rows+'</div>', out)
+    css='<style>@media (min-width:901px){.cats{grid-template-columns:1fr max-content max-content max-content max-content}}</style>' if out else ""
+    return shell(css+'<div class="cats'+(" out" if out else "")+'">'+head+rows+'</div>', out)
 def board(layout,state):
     out = state=="out"
     if state=="empty":
-        tbl='<div class="empty">No runs yet.</div>'
+        tbl='<div class="empty">No runs yet. A finished run in run mode sets the first time.</div>'
         meta="Plane spawn Beach"
     else:
         rows=""
@@ -91,9 +92,9 @@ def board(layout,state):
               '<div class="headrow"><div class="meta">'+meta+'</div>'+acts+'</div>')
     else:
         head='<div class="headrow"><div><h1>Any%'+chev+'</h1><div class="meta">'+meta+'</div></div>'+acts+'</div>'
-    body=(head+rules+
+    body=(head+rules+("" if state=="empty" else
       '<div class="picks"><div class="words" aria-label="Difficulty"><a class="sel" href="#">All</a><a href="#">Peaceful</a><a href="#">Normal</a><a href="#">Hard</a></div>'
-      '<div class="words" aria-label="Order"><a class="sel" href="#">Top times</a><a href="#">Recent</a></div></div>'+tbl)
+      '<div class="words" aria-label="Order"><a class="sel" href="#">Top times</a><a href="#">Recent</a></div></div>')+tbl)
     if layout=="rail":
         r='<nav class="rail" aria-label="Categories"><div class="bhead">CATEGORIES</div>'+"".join(f'<a href="#"{" class=sel aria-current=page" if i==0 else ""}><span>{c[0]}</span><em>{c[1]}</em></a>' for i,c in enumerate(CATS))+'</nav>'
         body='<div class="withrail">'+r+'<div>'+body+'</div></div>'
@@ -149,6 +150,12 @@ page='''<!DOCTYPE html>
      columns*): data columns as wide as their longest text plus one equal
      gap, the last too, grouped rightmost and left-aligned; the page is
      1080 px at most so a name and its time stay close.
+     Revision 6-7 (2026-12-19): a two-line row has equal padding (the
+     author's close-up of row 1) and its rank, time and date sit on the
+     name's line; forest-ux's second read applied: the list drops columns
+     below 900 px instead of scrolling sideways, a band's text lines up
+     with the page edge, RULES opens at the board's width, empty states
+     lose the filters and the zeros.
      Runner names and times are made up. Notes:
      tasks/notes/site-ui-audit-2026-12-19.md. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
