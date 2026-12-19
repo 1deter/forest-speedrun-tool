@@ -56,8 +56,9 @@ needs another's state set first is registered after it.
   another module's rows by hand, and a new group is one line in
   `SettingGroups` (`Data/SettingCatalog.cs`); a band's note or tick is
   `BandNote` / `BandTick`, a column beside the rows a page's `Aside`.
-  Moved: GENERAL, DEATHS, GAME, PAINT; pages not moved yet (T-0956, T-0957)
-  keep their own draw code until their task.
+  Moved: GENERAL, DEATHS, GAME, PAINT, Views' RUN LINES and REPLAY; pages
+  not moved yet (Views' WORLD, T-0957's option rows) keep their own draw
+  code until their task.
 - **Lay panels out vertically**, not packed across a row at fixed offsets —
   that clips on narrow widths.
 - **If it can fail invisibly, show why on screen.** A dead toggle, an empty

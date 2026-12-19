@@ -71,6 +71,10 @@ namespace ForestOverlay.Core
         internal Action Click;
         // a part
         internal SettingsPart Part;
+        internal PagePart PartAt;
+        // a hover tip over the row
+        internal GUIContent FixedTip;
+        internal Func<GUIContent> TipNow;
         // a page's aside (SettingsRegistry.Aside)
         internal PageAside Aside;
 
@@ -110,6 +114,12 @@ namespace ForestOverlay.Core
         public Setting OfFeature(Feature f) { Gate = f; return this; }
 
         public Setting Rows(RowLook look) { Look = look; return this; }
+
+        /// A hover tip over the row (the Views pages' rows say what they do).
+        public Setting Tip(GUIContent tip) { FixedTip = tip; return this; }
+
+        /// The same, its words from the module while it gives some (a status), else none.
+        public Setting TipWhen(Func<GUIContent> tip) { TipNow = tip; return this; }
 
         /// Asked in a first-open box until answered, by the module's own question: `needs` says it
         /// is still open, `answer` takes the tick the runner left and closes it.
@@ -225,6 +235,14 @@ namespace ForestOverlay.Core
             return s;
         }
 
+        /// A part drawn in a page's column from `x` (a Views page's second column): x, y, w; returns the y below.
+        public Setting PartAt(OverlayModule owner, SettingGroup group, int order, string id, PagePart part)
+        {
+            Setting s = Add(owner, group, order, id, SettingKind.Part, null);
+            s.PartAt = part;
+            return s;
+        }
+
         /// Asks a config-entry tick once in a first-open box: the registry keeps the answered flag
         /// ([Asked] <id>), so the module declares nothing else. The box's tick starts off, as every
         /// question's (the entry keeps its value until the box is answered); a tick by hand on its
@@ -281,6 +299,7 @@ namespace ForestOverlay.Core
             public Func<GUIContent> Note;
             public Func<bool> On, Locked;
             public Action Flip;
+            public GUIContent Tip;
             public bool Dead;
         }
 
@@ -308,6 +327,25 @@ namespace ForestOverlay.Core
             b.Flip = flip;
         }
 
+        /// A hover tip over `group`'s band (the LINES band's).
+        public void BandTip(OverlayModule owner, SettingGroup group, GUIContent tip) { BandOf(owner, group).Tip = tip; }
+
+        private readonly Dictionary<int, PreviewOf> _previews = new Dictionary<int, PreviewOf>();
+        private sealed class PreviewOf { public OverlayModule Owner; public PreviewPart Draw; public bool Dead; }
+
+        /// A Views page's PREVIEW sample, drawn by Views in its frame (T-0956). One a page.
+        public void Preview(OverlayModule owner, int page, PreviewPart draw)
+        {
+            _previews[page] = new PreviewOf { Owner = owner, Draw = draw };
+        }
+
+        /// The page's PREVIEW sample, null with none (or its module disabled).
+        public PreviewPart PreviewFor(int page)
+        {
+            PreviewOf p;
+            return _previews.TryGetValue(page, out p) && !p.Dead ? p.Draw : null;
+        }
+
         private readonly Dictionary<int, Setting> _asides = new Dictionary<int, Setting>();
 
         /// A page's aside: drawn after its rows, beside them when the page is wide enough (PAINT's
@@ -331,6 +369,8 @@ namespace ForestOverlay.Core
                 if (ReferenceEquals(b.Value.Owner, owner)) b.Value.Dead = true;
             foreach (KeyValuePair<int, Setting> a in _asides)
                 if (ReferenceEquals(a.Value.Owner, owner)) a.Value.Dead = true;
+            foreach (KeyValuePair<int, PreviewOf> p in _previews)
+                if (ReferenceEquals(p.Value.Owner, owner)) p.Value.Dead = true;
         }
 
         /// The page has a row to draw now (a page with none is not offered).
@@ -358,7 +398,10 @@ namespace ForestOverlay.Core
 
         /// Draws `page`: each group's heading band, then its rows, from `y` across `w`. A group
         /// with no row to show has no band. Returns the y below the page.
-        public float DrawPage(int page, float y, float w)
+        public float DrawPage(int page, float y, float w) { return DrawPage(page, 0f, y, w); }
+
+        /// DrawPage in a column from `x` (a Views page's second column).
+        public float DrawPage(int page, float x, float y, float w)
         {
             int[] rows = _catalog.Rows(page);
             SettingGroup open = null;
@@ -375,11 +418,11 @@ namespace ForestOverlay.Core
                         open = s.Def.Group;
                         if (open.Heading != null)   // a page of one group may have no heading (DEATHS)
                         {
-                            y = DrawBand(open, y, w, first ? 0f : MenuRows.BandGap);
+                            y = DrawBand(open, x, y, w, first ? 0f : MenuRows.BandGap);
                             first = false;
                         }
                     }
-                    y = DrawRow(s, y, w);
+                    y = DrawRow(s, x, y, w);
                 }
                 catch (ExitGUIException) { throw; }   // IMGUI's own way out of a draw, not a fault
                 catch (Exception ex)
@@ -393,7 +436,7 @@ namespace ForestOverlay.Core
 
         /// DrawPage, then the page's aside: `w` is the rows' column, `wide` the whole width the
         /// aside may take. Returns the y below both.
-        public float DrawPage(int page, float y, float w, float wide)
+        public float DrawPageWithAside(int page, float y, float w, float wide)
         {
             float top = y;
             y = DrawPage(page, y, w);
@@ -412,29 +455,31 @@ namespace ForestOverlay.Core
 
         // A group's band: its heading, and its tick and note when it has them. A band part that
         // throws is dropped (the plain band stays).
-        private float DrawBand(SettingGroup g, float y, float w, float gap)
+        private float DrawBand(SettingGroup g, float x, float y, float w, float gap)
         {
             BandParts b;
-            if (!_bandParts.TryGetValue(g, out b) || b.Dead) return MenuRows.Band(0f, y, w, Head(g), gap);
+            if (!_bandParts.TryGetValue(g, out b) || b.Dead) return MenuRows.Band(x, y, w, Head(g), gap);
             float at = y;
             try
             {
+                float bandTop = y + gap;
                 bool tick = b.On != null;
                 if (tick)
                 {
                     bool was = GUI.enabled;
                     GUI.enabled = was && (b.Locked == null || !b.Locked());
-                    bool flip = MenuRows.BandTick(0f, ref y, w, Head(g), b.On(), gap);
+                    bool flip = MenuRows.BandTick(x, ref y, w, Head(g), b.On(), gap);
                     GUI.enabled = was;
                     if (flip) b.Flip();
                 }
-                else y = MenuRows.Band(0f, y, w, Head(g), gap);
+                else y = MenuRows.Band(x, y, w, Head(g), gap);
                 GUIContent note = b.Note != null ? b.Note() : null;
                 if (note != null)
                 {
                     float right = w - MenuRows.BandPad - (tick ? MenuRows.TickSide + MenuRows.BandPad : 0f);
-                    MenuRows.Text(new Rect(0f, y - MenuRows.BandH, Mathf.Max(0f, right), MenuRows.BandH), note, MenuRows.BandSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
+                    MenuRows.Text(new Rect(x, y - MenuRows.BandH, Mathf.Max(0f, right), MenuRows.BandH), note, MenuRows.BandSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
                 }
+                if (b.Tip != null) UiKit.Hint(new Rect(x, bandTop, w, MenuRows.BandH), b.Tip);
                 return y;
             }
             catch (ExitGUIException) { throw; }
@@ -459,13 +504,14 @@ namespace ForestOverlay.Core
             return c;
         }
 
-        private float DrawRow(Setting s, float y, float w)
+        private float DrawRow(Setting s, float x, float y, float w)
         {
-            if (s.Def.Kind == SettingKind.Part) return s.Part(y, w);
+            if (s.Def.Kind == SettingKind.Part) return s.PartAt != null ? s.PartAt(x, y, w) : s.Part(y, w);
 
             RowLook k = s.Look;
             bool off = s.OffIf != null && s.OffIf();
-            LitRow.Mark(_ctx.Lit, s.Def.Id, new Rect(0f, y, w, k.H));   // a notice's row (T-0784)
+            float top = y;
+            LitRow.Mark(_ctx.Lit, s.Def.Id, new Rect(x, y, w, k.H));   // a notice's row (T-0784)
             switch (s.Def.Kind)
             {
                 case SettingKind.Tick:
@@ -473,13 +519,13 @@ namespace ForestOverlay.Core
                     bool on = Value(s);
                     bool waiting = s.WaitingIf != null && s.WaitingIf();
                     GUIContent label = waiting && s.LabelNow != null ? s.LabelNow() : s.Label;
-                    if (MenuRows.TickRow(0f, ref y, w, k, label, on, off, waiting)) Set(s, !on);
+                    if (MenuRows.TickRow(x, ref y, w, k, label, on, off, waiting)) Set(s, !on);
                     break;
                 }
                 case SettingKind.Choice:
                 {
                     int picked = s.GetInt();
-                    int a = MenuRows.Choice(0f, ref y, w, k, s.Label, s.Words, picked, off);
+                    int a = MenuRows.Choice(x, ref y, w, k, s.Label, s.Words, picked, off);
                     if (a >= 0 && a != picked) s.SetInt(a);
                     break;
                 }
@@ -487,7 +533,7 @@ namespace ForestOverlay.Core
                 {
                     float set;
                     float now = s.FloatEntry != null ? s.FloatEntry.Value : s.GetFloat();
-                    if (MenuRows.SliderRow(0f, ref y, w, k, s.Label, now, s.Min, s.Reach, s.Max, s.Step, s.Decimals, s.Unit, off, out set))
+                    if (MenuRows.SliderRow(x, ref y, w, k, s.Label, now, s.Min, s.Reach, s.Max, s.Step, s.Decimals, s.Unit, off, out set))
                     {
                         if (s.FloatEntry == null) s.SetFloat(set);   // the module's setter writes and logs
                         else
@@ -499,26 +545,30 @@ namespace ForestOverlay.Core
                     break;
                 }
                 case SettingKind.Action:
-                    if (MenuRows.ActionRow(0f, ref y, w, k, s.Label, s.ActionWord, !off && (s.Can == null || s.Can()))) s.Click();
+                    if (MenuRows.ActionRow(x, ref y, w, k, s.Label, s.ActionWord, !off && (s.Can == null || s.Can()))) s.Click();
                     break;
             }
-            if (s.FixedNote != null) y = Note(y, w, s.FixedNote);
+            GUIContent tip = s.TipNow != null ? s.TipNow() : s.FixedTip;
+            if (tip != null && tip.text.Length > 0) UiKit.Hint(new Rect(x + k.Pad, top, w - k.Pad * 2f, k.H), tip);
+            if (s.FixedNote != null) y = Note(x, y, w, s.FixedNote);
             if (s.NoteNow != null)
             {
                 string text = s.NoteNow();
                 if (!string.IsNullOrEmpty(text))
                 {
                     if (!ReferenceEquals(s.NoteShown.text, text) && s.NoteShown.text != text) s.NoteShown.text = text;
-                    y = Note(y, w, s.NoteShown);
+                    y = Note(x, y, w, s.NoteShown);
                 }
             }
             return y;
         }
 
         /// A grey line under a row, at the rows' edges (T-0882); returns the y below it.
-        public static float Note(float y, float w, GUIContent text)
+        public static float Note(float y, float w, GUIContent text) { return Note(0f, y, w, text); }
+
+        public static float Note(float x, float y, float w, GUIContent text)
         {
-            return y + UiText.DrawDim(MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, text) + 6f;
+            return y + UiText.DrawDim(x + MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, text) + 6f;
         }
 
         private static bool Value(Setting s) { return s.BoolEntry != null ? s.BoolEntry.Value : s.GetBool(); }

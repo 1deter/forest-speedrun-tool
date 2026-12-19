@@ -23,6 +23,10 @@ namespace ForestOverlay.Data
         /// The page row's order (T-0759, ui-pass 5.3): KEYS, KEY REMAPS, DEATHS, the practice pages
         /// (GAME and PAINT first, as the mock T-0712-practice-settings, T-0781), GENERAL.
         public static readonly int[] Order = { Keys, Controls, Deaths, Game, Paint, General };
+
+        /// The Views tab's registry pages (T-0956): not Settings pages, but drawn from the same
+        /// declarations. RUN LINES is two columns, each its own page.
+        public const int ViewsRunLines = 101, ViewsRunLinesB = 102, ViewsReplay = 103;
     }
 
     /// Settings > KEYS: the runner's keys in groups, two columns.

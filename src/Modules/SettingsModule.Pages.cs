@@ -228,7 +228,7 @@ namespace ForestOverlay.Modules
                 // aside, takes the page's width: a column at the right when there is room
                 case SettingsPages.Game:
                 case SettingsPages.Paint:
-                case SettingsPages.Deaths: y = Ctx.Settings.DrawPage(_page, y, Mathf.Min(w, ColW), w) + 6f; break;
+                case SettingsPages.Deaths: y = Ctx.Settings.DrawPageWithAside(_page, y, Mathf.Min(w, ColW), w) + 6f; break;
             }
             // KEYS ends on a whole row; another page keeps its 8 below
             if (keys)

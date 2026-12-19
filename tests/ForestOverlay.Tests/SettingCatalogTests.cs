@@ -279,5 +279,18 @@ namespace ForestOverlay.Tests
                          Def("capture", SettingGroups.Deaths, 20), Def("ondeath.list", SettingGroups.Deaths, 10));
             Assert.Equal(new[] { "ondeath.list", "ondeath", "capture", "reload" }, Ids(c, c.Rows(SettingsPages.Deaths)));
         }
+
+        // T-0956: Views' pages are registry pages of their own, apart from Settings' and each other.
+        [Fact]
+        public void ViewsColumnsAreTheirOwnPages()
+        {
+            var c = With(Def("more", SettingGroups.MoreLines, 10), Def("live", SettingGroups.ThisRun, 10), Def("width", SettingGroups.Lines, 10),
+                         Def("colour", SettingGroups.ComparedRun, 10), Def("camera", SettingGroups.Replay, 10));
+            Assert.Equal(new[] { "width", "live" }, Ids(c, c.Rows(SettingsPages.ViewsRunLines)));
+            Assert.Equal(new[] { "colour", "more" }, Ids(c, c.Rows(SettingsPages.ViewsRunLinesB)));
+            Assert.Equal(new[] { "camera" }, Ids(c, c.Rows(SettingsPages.ViewsReplay)));
+            Assert.Null(SettingGroups.Replay.Heading);
+            Assert.Empty(c.Rows(SettingsPages.Game));
+        }
     }
 }

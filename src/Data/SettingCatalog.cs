@@ -56,6 +56,14 @@ namespace ForestOverlay.Data
         public static readonly SettingGroup World = new SettingGroup("game.world", SettingsPages.Game, "WORLD", 20);
         public static readonly SettingGroup ItemCaps = new SettingGroup("game.itemcaps", SettingsPages.Game, "ITEM CAPS", 30);
 
+        // Views > RUN LINES (mock T-0712-views.html rev 4; T-0763): the left column, then the right
+        public static readonly SettingGroup Lines = new SettingGroup("views.lines", SettingsPages.ViewsRunLines, "LINES", 10);
+        public static readonly SettingGroup ThisRun = new SettingGroup("views.thisrun", SettingsPages.ViewsRunLines, "THIS RUN", 20);
+        public static readonly SettingGroup ComparedRun = new SettingGroup("views.compared", SettingsPages.ViewsRunLinesB, "COMPARED RUN", 10);
+        public static readonly SettingGroup MoreLines = new SettingGroup("views.morelines", SettingsPages.ViewsRunLinesB, "MORE LINES", 20);
+        // Views > REPLAY: one group, no heading (T-0886)
+        public static readonly SettingGroup Replay = new SettingGroup("views.replay", SettingsPages.ViewsReplay, null, 10);
+
         // Settings > PAINT (mock T-0712-practice-settings.html; T-0470); its PREVIEW is the page's aside
         public static readonly SettingGroup PaintKeys = new SettingGroup("paint.keys", SettingsPages.Paint, "IN THE WORLD", 10);
         public static readonly SettingGroup Brush = new SettingGroup("paint.brush", SettingsPages.Paint, "BRUSH", 20);

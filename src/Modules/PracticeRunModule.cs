@@ -90,12 +90,8 @@ namespace ForestOverlay.Modules
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
-            // Views' RUN LINES and REPLAY pages (T-0763; moved from this module's Runs tab)
-            ctx.SettingsParts.RegisterPage("views.runlines", DrawRunLinesA);
-            ctx.SettingsParts.RegisterPage("views.runlines.b", DrawRunLinesB);
-            ctx.SettingsParts.RegisterPage("views.replay", DrawReplayPage);
-            ctx.SettingsParts.RegisterPreview("views.runlines", PreviewRunLines);
-            ctx.SettingsParts.RegisterPreview("views.replay", PreviewReplay);
+            // Views' RUN LINES and REPLAY pages (T-0763; moved from this module's Runs tab), declared (T-0956)
+            DeclareViews(ctx.Settings);
 
             _timer = Host.Find<RunTimerModule>();
             if (_timer == null) throw new System.InvalidOperationException("no RunTimerModule (registered before this module)");
@@ -571,7 +567,6 @@ namespace ForestOverlay.Modules
         }
 
         private static readonly GUIContent TipCompare = new GUIContent("What the delta, the ghost and the lines compare against.");
-        private static readonly GUIContent RunLinesHead = new GUIContent("LINES");
 
         // RUN LINES' band tick: a click, not per frame.
         private void ToggleRunLines()
