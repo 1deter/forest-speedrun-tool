@@ -1042,7 +1042,7 @@ function perfView(d) {
   pick.value = d.plugin || "";
   pick.addEventListener("change", () => { history.pushState(null, "", "/admin/perf" + (pick.value ? "?plugin=" + encodeURIComponent(pick.value) : "")); adminPage("perf"); });
   const hitchHead = [["Count", 1], ["Runners", 1], ["Median", 1], ["Worst", 1]];
-  const burstHead = [["Bursts", 1], ["Runners", 1], ["Hitches each", 1], ["Span", 1], ["Worst span", 1], ["Hitch time", 1], ["Worst frame", 1]];
+  const burstHead = [["Bursts", 1], ["Runners", 1], ["Hitches each", 1], ["Median span", 1], ["Worst span", 1], ["Hitch time", 1], ["Worst frame", 1]];
   const burstRow = c => [c.bursts, c.runners, c.medianCount, ms(c.medianSpanMs), ms(c.worstSpanMs), ms(c.totalMs), ms(c.worstMs)];
   const crossing = k => k === "cave" || k === "endgame";
   const loadRow = c => [c.kind, c.count, c.runners, ms(c.medianMs), ms(c.worstMs)];
