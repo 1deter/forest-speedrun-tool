@@ -169,15 +169,14 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-18 (project mode: merge thread, batch 22; v0.24.480
-  pre-release, .442-.480 wait for the promote):** merged PR 77 (T-0750
-  runner name from speedrun.com; T-0915 practice recordings kept rule;
-  T-0927 / T-0942 long Practice names cut) at dc01efa4 and PR 78 (T-0944
-  ONLINE long names) at be680acf, plus the v0.24.479 smoke notes and the
-  PR 77 in-game findings (I-0275..I-0277). T-0943 closed as T-0944's
-  duplicate. Site deploys (PR 77's /api/runner/src). Tag and smoke
-  (T-0945) from the PC tester. Parked: docs/tasks.md. Next: the
-  coordinator's next runs; docs/areas/cloud.md for project mode.
+- **2026-12-19 (project mode: merge thread, batch 23; v0.24.481
+  pre-release, .442-.481 wait for the promote):** merged PR 81 (T-0946
+  flaky ClockText test, per-thread buffer) and PR 82 (T-0947 mouse look
+  held under the new-game start's cover), plus the tester notes (PR 81 /
+  82 checks, T-0533, T-0614 Round 7, T-0791 / T-0792 closed: the opening's
+  x3 fast-forward stays, author 2026-12-19, a note on the moderators'
+  page via T-0483). Tag and smoke (T-0948) from the PC tester. Parked:
+  docs/tasks.md. Next: the coordinator's next runs; docs/areas/cloud.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

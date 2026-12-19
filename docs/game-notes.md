@@ -2157,8 +2157,9 @@ babies stay at 7.
 **The game's setup after a load (IL + bridge, v0.24.45).**
 `mutantController.Start` -> `Invoke("doStart", 2)`; `doStart` fills the
 spawn lists and calls `startSetupFamilies` (day > 0, or day 0 with
-`skipInitialDelay`; else `disableStartDelay` 100 / 270 s later; never
-with `Clock.planecrash`). `setupFamilies` (on `Scene.ActiveMB`; in a cave
+`skipInitialDelay`, which is `true` in the scene; else
+`disableStartDelay` 100 / 270 s later; never with `Clock.planecrash`).
+`setupFamilies` (on `Scene.ActiveMB`; in a cave
 it waits 3 s first) returns without doing anything while `setupBreak`
 (cleared 1 s after each run) or `startDelay` / `NoEnemies` holds, else
 despawns, destroys the world spawners and starts `updateSpawns`, which
@@ -2403,13 +2404,16 @@ Fullness 0.19, Thirst 0.35-0.38, Starvation rising from 0,
 **What a loaded save at the same moment does differently** (IL; from
 T-0468 for the second point):
 
-- **Cannibal families.** On day 0, `mutantController.doStart` (`Start`
-  + 2 s, so still in the plane in a new game) runs
-  `Invoke("disableStartDelay", 270)`, or 100 when `Clock.Dark`;
-  `skipInitialDelay` is never written. That call starts
-  `startSetupFamilies`. In a new game this clock starts before control
-  (about 15 s plus the wait before the skip). A save loaded on day 0
-  starts it at its own load.
+- **Cannibal families** (corrected 2026-12-19, T-0792: there is no 270 s
+  wait). `mutantController.skipInitialDelay` is `true` in the scene (no
+  code writes it; read `True` in 80 of 80 parity samples and over the
+  bridge), so `doStart` (`Start` + 2 s) never arms
+  `Invoke("disableStartDelay", 270 / 100)`: on day 0 it calls
+  `startSetupFamilies` unless `Clock.planecrash` is true. A save loaded
+  on day 0 gets its families from that call, 2 s after its load. A new
+  game is still in the plane then, and gets them from
+  `TriggerCutScene.disablePlaneCrash` (the plane down) - *What moves once
+  a rendered frame in the opening* below.
 - **New-game-only code.** `GameSetup.IsNewGame` decides
   `GreebleZonesManager.InitProxy` (fresh instance states, or the saved
   ones through `OnDeserializedProxy`), the survival book's todo list and
@@ -2470,8 +2474,8 @@ five starts, from the title and from in game) reached control at tsl
 24.0-25.8 with TimeOfDay 304.31-304.40; a vanilla game with only
 `Time.timeScale = 10` set over the bridge after the skip: tsl 27.4,
 TimeOfDay 304.47. That is 7.5-11 s more on every clock that runs from the
-level load (`mutantController.doStart`'s 270 s to the families, timers
-stamped with `Time.time`) and 0.9-1.1 degrees of TimeOfDay (7-8.5 s of
+level load (timers stamped with `Time.time`) and 0.9-1.1 degrees of
+TimeOfDay (7-8.5 s of
 day) that no vanilla skip timing gives. With x10 switched on only after
 the reset: tsl 14.3-16.7, TimeOfDay 303.13-303.45 (one x10 frame apart).
 With x10 from the skip and `Time.maximumDeltaTime` 0.03333 (a tenth) for
@@ -2524,6 +2528,56 @@ average). Place, Health 28 and Energy 10 are the same on every start.
 Esc during the fast-forward does not open the pause menu (`timeScale`
 stayed 10, the start went on to control); the pause menu forced open
 (`HudGui.TogglePauseMenu(true)`) sets `timeScale` 0.
+
+**What moves once a rendered frame in the opening** (IL + bridge,
+2026-12-19, T-0792 / T-0791; `tasks/notes/T-0533.md` Round 6). Two
+results of the opening depend on the game time one frame covers, so in
+vanilla on the frame rate and under a fast-forward on the frame rate
+divided by the time scale:
+
+- **The sizes of the first cannibal families.** `disablePlaneCrash`
+  calls `startSetupFamilies`; `updateSpawns` waits 3 x 1 s and makes six
+  skinny spawners (`allSkinnySpawns.Count` 0 -> 6 at tsl 7.9-8.4, the
+  plane down at 4.4-5.0), all asleep at control. Each family's size is
+  `mutantController.setupSkinnySpawn` (day < 6): `amount_female_skinny =
+  Random.Range(0, 2)`; when 0 `amount_male_skinny = 2`, else
+  `Random.Range(1, 3)`; `leader = Random.value > 0.1 && male > 0` - 2
+  members (p 0.75) or 3 (p 0.25), 12-18 over the six. Proved live:
+  `Random.seed` set to 12 seeds, the method called the next frame, the
+  fields read - all 12 what the stream above gives 6 draws in. The
+  global stream at that moment is not clock-random: greeble zones
+  reseed it as they spawn (`GreebleZone.Spawn` / `SpawnIndex`,
+  `GreebleLayer.InstantiateGreeble`: `Random.seed` = the zone's position
+  sum + `RandomSeed`, a small int), the zones around the wake-up place
+  spawn at tsl 5.7-6.6 with a reseed every frame, and nothing reseeds
+  from the last of them to control; the stream then moves 2 draws a
+  rendered frame (87-95 % of frames; 14-46 in a frame that makes a
+  spawner). Site 4, the last seed 1325 in every start; the stream
+  position over the six setups: vanilla at 243 fps 908-1209 and
+  910-1189, capped to 144 fps 433-661, to 60 fps 153-334; ForestOverlay's
+  x3 at 234 fps 277-482 and 285-467; x1 held through the setup, then x3,
+  905-1291 and 902-1224. Counts inside one window still differ start to
+  start (12-16 seen).
+- **The player's place at control.** `startPlayerInPlane` puts the body
+  on the plane's `standUpId`, sets `playerAnimatorControl.useRootMotion`
+  and plays the get-up (layer 2, tag `getup`); control is the frame that
+  state ends. The animation carries the body about 0.7 m in the last 3 s
+  of game time (site 6: x 442.05 -> 441.31, still from 0.4 s before
+  control), and where it stops depends on the frame length. Site 6, x at
+  control, vanilla: 441.2925-441.3004 uncapped (243 fps and up, 5
+  starts), 441.3057 capped to 144 fps, 441.3166 at 85, 441.3325 and
+  441.3340 at 60 - 3.9 cm from frame rate alone. ForestOverlay's x3 at
+  234 fps: 441.3032-441.3134 (5 starts); capped to 60 fps 441.3325 and
+  441.3344. Site 8 the same way: z 414.9890-414.9995 uncapped,
+  415.0083 at 144 fps, 415.0373 and 415.0382 at 60; x3 415.0161-415.0258.
+  These are the two sites where the body is still sliding at control
+  (`FirstPersonCharacter.prevVelocity` 2.4-3.1 there, 0.01 at the other
+  ten); elsewhere the place does not move with the frame rate (site 10:
+  z 1056.321-1056.327 on every start, capped or not; x3 within 0.2-3.3
+  mm of vanilla at the ten other sites).
+  `Application.targetFrameRate` set at the title did not hold through
+  the level load (as many frames from the plane to control as without
+  it); set after the load it holds (-1 as found).
 
 ### A Creative new game (IL + bridge, 2026-12-13, T-0695)
 
@@ -4659,6 +4713,33 @@ predates the tool and hits every load, cave streaming included.
 load signal: cleared by `LoadSave.Awake` (game scene starting) and by
 `ClearStaticVars.Awake` in the title scene, set when `LoadSave`'s
 activation sequence ends. The plugin's `LoadWatcher` watches it.
+
+**Where `FinishGameLoad` sits on the level's clock, and when the first
+cannibal families come in** (ParitySampler 0.3.0 spawn trace, 96 Continue
+loads of an Any% preset save on Normal, 2026-12-19, v0.24.480 Release run
+file alone against vanilla, EXPO off; T-0614, notes T-0533.md Round 7).
+The flag is a moment of the load, not of the world: it turns true at
+`Time.timeSinceLevelLoad` 1.295 on vanilla's first load of a launch
+(1.289-1.301), 1.335 on its second (after a title trip; 1.252-1.351),
+and 1.242 / 1.250 with the tool, whose load does less work (game time
+runs at `timeScale` 0.1 through most of the load, so a shorter load is a
+smaller number). The families do not wait for the flag:
+`mutantController.Start` is `Invoke("doStart", 2f)`, and `updateSpawns`
+then waits on game time only (`sceneTracker.waitForLoadSequence`, set by
+`LoadSave.Activation`; a global nav update; three
+`YieldPresets.WaitOneSecond`), then starts one spawner every four
+`WaitForFixedUpdate`. On both sides the first spawner starts at 5.10-5.11
+s since the level load, the sixth at 5.42-5.45, the last member is in by
+5.45-5.52 (12-17 cannibals), and `allWorldSpawns` goes 6 -> 7 at 5.49-
+5.52. A sleeping member's hit parts (`mutantHitReceiver`,
+`mutantCollisionDetect`, `mutantSoundDetect`, `mutantTargetSwitching`,
+`headShotObject`, `enemyWeaponMelee`; about 79 GameObjects a member) are
+on when it spawns and go off about a second later (half of them still on
+at 6.25 s, a third at 6.33, none at +35 s). So anything counted "N
+seconds after `FinishGameLoad`" between seconds 3.7 and 5.2 depends on
+where the flag fell: a 0.05-0.10 s earlier flag reads 2-3 fewer cannibals
+at +4 s and 2 more live hit parts (+175 GameObjects) at +5 s, in vanilla
+alone as much as against the tool.
 
 **`ClearStaticVars.Awake`** (IL) - a component in both scenes, told apart
 by its `MainScene` field:

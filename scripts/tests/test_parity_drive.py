@@ -181,6 +181,9 @@ class Spot(unittest.TestCase):
             def cfg_text(self):
                 return ""
 
+            def write_anchor(self, text):
+                calls.append("anchor %r" % (text,))
+
             def install_spot(self, _preset):
                 raise D.DriveError("t0533-parity.txt exists already")
 
@@ -207,6 +210,40 @@ class Spot(unittest.TestCase):
         self.assertEqual(D.cfg_value(cfg, "Deaths", "OnDeath"), "ReloadSave")
         self.assertEqual(D.cfg_value(cfg, "General", "OnDeath"), "no")
         self.assertIsNone(D.cfg_value(cfg, "Deaths", "Missing"))
+
+
+class Anchor(unittest.TestCase):
+    """T-0614: --anchor is the sampler's anchor.txt, written for the drive and removed after."""
+
+    def test_text(self):
+        self.assertIsNone(D.anchor_text(None))
+        self.assertEqual(D.anchor_text(1.33), "1.3300\n")
+        self.assertEqual(D.anchor_text(0), "0.0000\n")
+        for bad in (-1, 60, 300):
+            with self.assertRaises(D.DriveError):
+                D.anchor_text(bad)
+
+    def test_written_and_removed(self):
+        import tempfile, shutil
+        d = tempfile.mkdtemp()
+        try:
+            g = D.Game(d, log=lambda *_a: None)
+            g.write_anchor(D.anchor_text(1.245))
+            with open(os.path.join(g.sdir, "anchor.txt"), encoding="utf-8") as f:
+                self.assertEqual(f.read(), "1.2450\n")
+            g.write_anchor(None)
+            self.assertFalse(os.path.exists(os.path.join(g.sdir, "anchor.txt")))
+            g.write_anchor(None)   # none there: nothing to do
+        finally:
+            shutil.rmtree(d)
+
+    def test_a_bad_anchor_refuses_before_anything_is_written(self):
+        import contextlib, io
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            code = D.main(["P1", "--side", "vanilla", "--anchor", "90", "--game-root", HERE])
+        self.assertEqual(code, 2)
+        self.assertIn("--anchor is seconds of game time", out.getvalue())
+        self.assertFalse(os.path.exists(os.path.join(HERE, "BepInEx")))
 
 
 class State(unittest.TestCase):

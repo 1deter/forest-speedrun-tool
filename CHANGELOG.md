@@ -9,6 +9,10 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.481 - 2026-12-19
+
+- Fixed: A new game's start: moving the mouse while the screen is black no longer turns the camera, so you face the usual way when control starts.
+
 ## v0.24.480 - 2026-12-18
 
 - New: Settings > General: with your speedrun.com account linked on the site, the runner name comes from it (SPEEDRUN.COM before the name, OPEN); not linked, your typed name stays and SIGN IN links it.
