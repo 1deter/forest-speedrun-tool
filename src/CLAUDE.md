@@ -56,9 +56,11 @@ needs another's state set first is registered after it.
   another module's rows by hand, and a new group is one line in
   `SettingGroups` (`Data/SettingCatalog.cs`); a band's note or tick is
   `BandNote` / `BandTick`, a column beside the rows a page's `Aside`.
-  Moved: GENERAL, DEATHS, GAME, PAINT, Views' RUN LINES and REPLAY; pages
-  not moved yet (Views' WORLD, T-0957's option rows) keep their own draw
-  code until their task.
+  Moved: GENERAL, DEATHS, GAME, PAINT, Views' RUN LINES and REPLAY, Edit
+  HUD's element pages, THE COLUMN and a value's page, the Practice EDIT
+  frame (T-0957; a per-item scope is a page whose rows read the picked
+  item, `PageBands` sets a page's band gaps). Still their own draw code:
+  Views' WORLD, Edit HUD's Values link rows and profile row.
 - **Lay panels out vertically**, not packed across a row at fixed offsets —
   that clips on narrow widths.
 - **If it can fail invisibly, show why on screen.** A dead toggle, an empty
