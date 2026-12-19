@@ -183,5 +183,125 @@ namespace ForestOverlay.Tests
             // the local file's stream writes the same text
             Assert.Equal(c.Text + "[report]\nr\n[perf]\nP", AttemptChain.WithReport(c.Text, "r\n", "P"));
         }
+    
+        private static PerfFrame Fr(float dt, int area = PerfSampler.AreaSurface, int causes = 0, bool load = false, int gc = 0)
+        {
+            PerfFrame f = new PerfFrame();
+            f.DtMs = dt; f.Area = area; f.Causes = causes; f.InLoad = load; f.GcCount = gc; f.X = 1f; f.Y = 2f; f.Z = 3f;
+            return f;
+        }
+
+        [Fact]
+        public void SamplerCountsByAreaAndSplitAndKeepsHitchesWithTheirCause()
+        {
+            PerfSampler s = new PerfSampler();
+            s.Begin(3, 25f, 1000, 0);
+            PerfFrame f;
+            for (int i = 0; i < 98; i++) { f = Fr(16.4f); s.Frame(ref f); }
+            s.SetSplit(1);
+            f = Fr(80f, PerfSampler.AreaCave + 2, PerfSampler.CauseSceneLoad | PerfSampler.CauseGc, false, 1); s.Frame(ref f);
+            f = Fr(30f, PerfSampler.AreaCave + 2, 0, false, 1); s.Frame(ref f);
+            PerfSummary r = s.Snapshot(2000, 1);
+            Assert.Equal(2, r.Areas.Count);
+            Assert.Equal("surface", r.Areas[0].Name);
+            Assert.Equal(98, r.Areas[0].Frames);
+            Assert.Equal(16.4f, r.Areas[0].P50, 2);   // the bucket edge (17) is capped at the worst frame
+            Assert.Equal("cave03", r.Areas[1].Name);
+            Assert.Equal(2, r.Areas[1].Over);
+            Assert.Equal(80f, r.Areas[1].Worst);
+            Assert.Equal(2, r.Splits.Count);
+            Assert.Equal("1", r.Splits[1].Name);
+            Assert.Equal(2, r.Hitches.Count);
+            Assert.Equal("scene-load+gc", r.Hitches[0].Cause);
+            Assert.Equal("cave03", r.Hitches[0].Area);
+            Assert.InRange(r.Hitches[0].RunMs, 1680L, 1690L);
+            Assert.Equal("", r.Hitches[1].Cause);
+            Assert.Equal(1, r.GcCount);
+            Assert.Equal(80.0, r.GcPauseMs, 3);
+            Assert.Equal(1000, r.HeapStartKb); Assert.Equal(2000, r.HeapEndKb);
+            // the same threshold counted again from the histogram
+            Assert.Equal(r.Areas[1].Over, PerfSummary.OverFromHist(r.Areas[1].Hist, 25f));
+        }
+
+        [Fact]
+        public void SamplerHitchRowsStopAtTheCapAndCountTheRest()
+        {
+            PerfSampler s = new PerfSampler();
+            s.Begin(1, 25f, 0, 0);
+            PerfFrame f = Fr(40f);
+            for (int i = 0; i < PerfSummary.HitchCap + 7; i++) s.Frame(ref f);
+            PerfSummary r = s.Snapshot(0, 0);
+            Assert.Equal(PerfSummary.HitchCap, r.Hitches.Count);
+            Assert.Equal(7, r.Lost);
+            Assert.Equal(PerfSummary.HitchCap + 7, r.Areas[0].Over);
+        }
+
+        [Fact]
+        public void SamplerTimesLoadsAndNamesTheirKind()
+        {
+            PerfSampler s = new PerfSampler();
+            s.Begin(1, 25f, 0, 0);
+            PerfFrame f = Fr(16f); s.Frame(ref f);
+            f = Fr(500f, PerfSampler.AreaSurface, 0, true); s.Frame(ref f);
+            f = Fr(500f, PerfSampler.AreaSurface, 0, true); s.Frame(ref f);
+            f = Fr(16f, PerfSampler.AreaCave); s.Frame(ref f);   // out of the load, in a cave
+            f = Fr(300f, PerfSampler.AreaCave, 0, true); f.LoadHint = PerfSampler.LoadNewGame; s.Frame(ref f);
+            f = Fr(16f, PerfSampler.AreaCave); s.Frame(ref f);
+            PerfSummary r = s.Snapshot(0, 0);
+            Assert.Equal(2, r.Loads.Count);
+            Assert.Equal("cave", r.Loads[0].Kind);
+            Assert.Equal(1000f, r.Loads[0].LengthMs);
+            Assert.Equal("newgame", r.Loads[1].Kind);
+            Assert.Equal(300f, r.Loads[1].LengthMs);
+        }
+
+        [Fact]
+        public void SamplerAllocatesNothingPerFrame()
+        {
+            PerfSampler s = new PerfSampler();
+            s.Begin(4, 25f, 0, 0);
+            PerfFrame f = Fr(16f);
+            for (int i = 0; i < 2000; i++) s.Frame(ref f);   // warm up
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 20000; i++)
+            {
+                f.DtMs = (i % 97 == 0) ? 60f : 16f + (i % 5);
+                f.Causes = (i % 97 == 0) ? PerfSampler.CauseGc | PerfSampler.CauseLoad : 0;
+                f.InLoad = i % 5000 < 20;
+                f.GcCount = i / 300;
+                f.Area = i % 3 == 0 ? PerfSampler.AreaCave + 1 : PerfSampler.AreaSurface;
+                if (i % 1000 == 0) s.SetSplit(i / 1000);
+                s.Frame(ref f);
+            }
+            Assert.Equal(0L, GC.GetAllocatedBytesForCurrentThread() - before);
+        }
+
+        [Fact]
+        public void InactiveSamplerRecordsNothingAndBeginStartsOver()
+        {
+            PerfSampler s = new PerfSampler();
+            PerfFrame f = Fr(99f);
+            s.Frame(ref f);
+            s.Begin(1, 25f, 0, 0);
+            Assert.Empty(s.Snapshot(0, 0).Areas);
+            s.Frame(ref f);
+            s.End();
+            s.Frame(ref f);
+            Assert.Equal(1, s.Snapshot(0, 0).Areas[0].Frames);
+            s.Begin(1, 25f, 0, 0);
+            Assert.Empty(s.Snapshot(0, 0).Areas);
+        }
+
+        [Fact]
+        public void ConsentOffWritesNothingIntoWhatIsSent()
+        {
+            string text = AttemptFormat.Write(AttemptWith(Sample()));
+            Assert.True(PerfSummary.Has(text));
+            string sent = PerfSummary.Strip(text);
+            Assert.False(PerfSummary.Has(sent));
+            Assert.DoesNotContain("perf", sent);
+            string log = AttemptChain.WithReport("forest-attempt 2\n", "report\n", "");
+            Assert.DoesNotContain("[perf]", log);
+        }
     }
 }
