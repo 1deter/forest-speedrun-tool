@@ -53,6 +53,13 @@ CREATE TABLE IF NOT EXISTS perf_loads (
   summary_id INTEGER NOT NULL, kind TEXT NOT NULL, run_ms INTEGER, length_ms REAL);
 CREATE INDEX IF NOT EXISTS perf_loads_summary ON perf_loads (summary_id);";
         cmd.ExecuteNonQuery();
+        // Hitches past the plugin's burst cap, only tallied (perf.overflow): never ranked by span.
+        if (!Store.HasColumn(c, "perf_summaries", "overflow_count"))
+        {
+            using var alter = c.CreateCommand();
+            alter.CommandText = "ALTER TABLE perf_summaries ADD COLUMN overflow_count INTEGER NOT NULL DEFAULT 0; ALTER TABLE perf_summaries ADD COLUMN overflow_total_ms REAL NOT NULL DEFAULT 0; ALTER TABLE perf_summaries ADD COLUMN overflow_worst_ms REAL NOT NULL DEFAULT 0;";
+            alter.ExecuteNonQuery();
+        }
     }
 
     /// Cell size (m) the admin page groups hitch positions by.
@@ -139,8 +146,8 @@ CREATE INDEX IF NOT EXISTS perf_loads_summary ON perf_loads (summary_id);";
                 cmd.Transaction = tx;
                 cmd.CommandText = @"
 INSERT INTO perf_summaries (kind, ref, runner_id, plugin, uploaded, ratio, min_ms, cpu, threads, ram_mb, gpu, vram_mb, gfx,
-  width, height, fullscreen, vsync, fps_cap, quality, settings, gc_count, gc_pause_ms, heap_start_kb, heap_end_kb, lost)
-VALUES ($k, $ref, $r, $pl, $now, $ratio, $min, $cpu, $th, $ram, $gpu, $vram, $gfx, $w, $h, $fs, $vs, $cap, $q, $set, $gcn, $gcp, $hs, $he, $lost)
+  width, height, fullscreen, vsync, fps_cap, quality, settings, gc_count, gc_pause_ms, heap_start_kb, heap_end_kb, lost, overflow_count, overflow_total_ms, overflow_worst_ms)
+VALUES ($k, $ref, $r, $pl, $now, $ratio, $min, $cpu, $th, $ram, $gpu, $vram, $gfx, $w, $h, $fs, $vs, $cap, $q, $set, $gcn, $gcp, $hs, $he, $lost, $oc, $ot, $ow)
 ON CONFLICT DO NOTHING RETURNING id";
                 void P(string n, object v) => cmd.Parameters.AddWithValue(n, v ?? DBNull.Value);
                 P("$k", kind); P("$ref", reference); P("$r", runner); P("$pl", Clip(plugin, 40));
@@ -152,6 +159,7 @@ ON CONFLICT DO NOTHING RETURNING id";
                 P("$set", Clip(string.Join("|", s.Settings.Select(kv => kv.Key + "=" + kv.Value)), 2000));
                 P("$gcn", s.HasGc ? s.GcCount : null); P("$gcp", s.HasGc ? s.GcPauseMs : null);
                 P("$hs", s.HasGc ? s.HeapStartKb : null); P("$he", s.HasGc ? s.HeapEndKb : null); P("$lost", s.Lost);
+                P("$oc", s.OverflowCount); P("$ot", (double)s.OverflowTotalMs); P("$ow", (double)s.OverflowWorstMs);
                 object got = cmd.ExecuteScalar();
                 if (got == null) return false;   // already kept
                 id = (long)got;
@@ -260,17 +268,17 @@ ON CONFLICT DO NOTHING RETURNING id";
     {
         using var c = _store.Open();
         using var cmd = c.CreateCommand();
-        cmd.CommandText = @"SELECT s.id, s.cpu, s.gpu, s.threads, s.ram_mb, s.gc_count, s.gc_pause_ms, s.lost, s.ratio, s.min_ms
+        cmd.CommandText = @"SELECT s.id, s.cpu, s.gpu, s.threads, s.ram_mb, s.gc_count, s.gc_pause_ms, s.lost, s.ratio, s.min_ms, s.overflow_count
                             FROM perf_summaries s WHERE s.kind = $k AND s.ref = $ref";
         cmd.Parameters.AddWithValue("$k", kind);
         cmd.Parameters.AddWithValue("$ref", reference);
-        long id; string cpu, gpu; long threads, ram; long? gcn; double? gcp; long lost; double ratio, min;
+        long id; string cpu, gpu; long threads, ram; long? gcn; double? gcp; long lost, overflow; double ratio, min;
         using (var r = cmd.ExecuteReader())
         {
             if (!r.Read()) return null;
             id = r.GetInt64(0); cpu = r.GetString(1); gpu = r.GetString(2); threads = r.GetInt64(3); ram = r.GetInt64(4);
             gcn = r.IsDBNull(5) ? null : r.GetInt64(5); gcp = r.IsDBNull(6) ? null : r.GetDouble(6); lost = r.GetInt64(7);
-            ratio = r.GetDouble(8); min = r.GetDouble(9);
+            ratio = r.GetDouble(8); min = r.GetDouble(9); overflow = r.GetInt64(10);
         }
         var areas = new List<object>();
         using (var a = c.CreateCommand())
@@ -282,7 +290,7 @@ ON CONFLICT DO NOTHING RETURNING id";
                 areas.Add(new { area = r.GetString(0), frames = r.GetInt64(1), fps = Fps(r.GetInt64(1), r.GetDouble(2)),
                                 p99 = r.GetDouble(3), worst = r.GetDouble(4), hitches = r.GetInt64(5) });
         }
-        long hitches = Convert.ToInt64(_store.Scalar("SELECT COUNT(*) FROM perf_hitches WHERE summary_id = $i", ("$i", id))) + lost
+        long hitches = Convert.ToInt64(_store.Scalar("SELECT COUNT(*) FROM perf_hitches WHERE summary_id = $i", ("$i", id))) + lost + overflow
             + Convert.ToInt64(_store.Scalar("SELECT COALESCE(SUM(count), 0) FROM perf_bursts WHERE summary_id = $i", ("$i", id)));
         double worstHitch = Math.Max(Convert.ToDouble(_store.Scalar("SELECT COALESCE(MAX(length_ms), 0) FROM perf_hitches WHERE summary_id = $i", ("$i", id))),
                                      Convert.ToDouble(_store.Scalar("SELECT COALESCE(MAX(worst_ms), 0) FROM perf_bursts WHERE summary_id = $i", ("$i", id))));
@@ -313,6 +321,19 @@ ON CONFLICT DO NOTHING RETURNING id";
                 versions.Add(pl);
                 if (plugin.Length > 0 && pl != plugin) continue;
                 sums[r.GetInt64(0)] = new Sum { Id = r.GetInt64(0), Runner = r.GetString(1), Plugin = pl, Cpu = r.GetString(3) };
+            }
+        }
+
+        // hitches past the plugin's burst cap: one tally, never placed or ranked
+        long ovCount = 0, ovSummaries = 0; double ovTotal = 0, ovWorst = 0;
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = "SELECT id, overflow_count, overflow_total_ms, overflow_worst_ms FROM perf_summaries WHERE overflow_count > 0";
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
+            {
+                if (!sums.ContainsKey(r.GetInt64(0))) continue;
+                ovSummaries++; ovCount += r.GetInt64(1); ovTotal += r.GetDouble(2); ovWorst = Math.Max(ovWorst, r.GetDouble(3));
             }
         }
 
@@ -417,6 +438,7 @@ ON CONFLICT DO NOTHING RETURNING id";
             hitchesByPlace = byPlace.Select(kv => kv.Value.Row(kv.Key)).OrderByDescending(x => x.Count).ThenBy(x => x.Key, StringComparer.Ordinal).Take(50)
                 .Select(x => new { count = x.Count, runners = x.Runners, medianMs = x.MedianMs, worstMs = x.WorstMs, place = x.Extra }),
             burstGapMs = BurstGapMs,
+            overflow = new { summaries = ovSummaries, hitches = ovCount, totalMs = ovTotal, worstMs = ovWorst },
             burstsByCause = BySpan(burstCause.Select(kv => kv.Value.Row(kv.Key)), x => x.WorstSpanMs, x => x.TotalMs, x => x.Key).Take(50)
                 .Select(x => new { cause = x.Key, x.Bursts, x.Runners, x.MedianSpanMs, x.WorstSpanMs, x.MedianCount, x.TotalMs, x.WorstMs }),
             burstsByPlace = BySpan(burstPlace.Select(kv => kv.Value.Row(kv.Key)), x => x.WorstSpanMs, x => x.TotalMs, x => x.Key).Take(50)

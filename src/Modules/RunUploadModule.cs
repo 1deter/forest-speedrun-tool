@@ -261,19 +261,26 @@ namespace ForestOverlay.Modules
         private const float PerfNoticeHold = 10f;
         private float _perfNoticeAt;
         private bool _perfWaiting;   // a summary is queued and the runner is not told yet
+        private int _perfQueuedUntold;   // summaries queued since, while the runner was not told
 
         /// A summary was queued: the notice is due as soon as no clock runs.
-        private void PerfQueued() { _perfWaiting = true; }
+        private void PerfQueued() { _perfWaiting = true; if (_perfTold != null && !_perfTold.Value) _perfQueuedUntold++; }
 
-        /// True while a send must wait for the notice (a summary in it, runner not told): shows it
-        /// now when no clock is running, otherwise the send tries again at the next pump.
-        private bool HoldForPerfNotice(string text)
+        /// True while a send must wait for the notice (it has a summary, the runner is not told):
+        /// shows it now when no clock is running, otherwise the send tries again at the next pump.
+        /// The hold is bounded: a log is never held past the end of the NEXT attempt or run (back to
+        /// back attempts leave no quiet moment). Then `strip` is true: it goes without its summary,
+        /// nothing is sent that the runner was not told about, and the notice still shows later.
+        private bool HoldForPerfNotice(bool hasSummary, out bool strip)
         {
-            if (_perfTold == null || !PerfSummary.Has(text)) return false;
+            strip = false;
+            if (_perfTold == null || !hasSummary) return false;
             // Shown moments ago: the send waits while it is on screen, so the switch can still be used.
             if (_perfTold.Value) return _perfNoticeAt > 0f && Time.unscaledTime < _perfNoticeAt + PerfNoticeHold;
             _perfWaiting = true;
             TickPerfNotice();
+            if (_perfTold.Value) return true;   // shown just now: its grace starts
+            if (_perfQueuedUntold >= 2) { strip = true; return false; }
             return true;
         }
 
@@ -539,7 +546,9 @@ namespace ForestOverlay.Modules
             // Queued with its summary, then the runner turned the switch off: it does not go.
             if (!PerfWithRuns) text = PerfSummary.Strip(text);
             // Not told yet: the notice first (the runner can switch off before it goes), the send at the next pump.
-            if (HoldForPerfNotice(text)) { _busy = false; yield break; }
+            bool stripPerf;
+            if (HoldForPerfNotice(PerfSummary.Has(text), out stripPerf)) { _busy = false; yield break; }
+            if (stripPerf) text = PerfSummary.Strip(text);
 
             string baseUrl = SiteProtocol.TrimUrl(_url.Value);
 
@@ -872,9 +881,9 @@ namespace ForestOverlay.Modules
 
         private void DeclareSettings(SettingsRegistry settings)
         {
-            settings.Tick(this, SettingGroups.Sends, 10, SettingRows.Runs, "Runs", SendNow, SetUploads)
+            settings.Tick(this, SettingGroups.Sends, SettingRows.RunsOrder, SettingRows.Runs, "Runs", SendNow, SetUploads)
                     .NoteWhen(SendNote)   // what is queued or held, only when there is something to say
-                    .Ask(AskBoxes.FirstStart, 10, "Runs", "OTHERS SEE NAME, TIMES, ROUTE", "my runs", StillAsks, Answer);
+                    .Ask(AskBoxes.FirstStart, SettingRows.RunsAskOrder, "Runs", "OTHERS SEE NAME, TIMES, ROUTE", "my runs", StillAsks, Answer);
             // hold back: on at once, off on a second click that says how many runs it shows
             settings.Tick(this, SettingGroups.Sends, 20, "site.holdBack", "Hold back runs", HoldNow, HoldSet)
                     .Shown(HoldRowShown).Waiting(HoldWaits, HoldWords)
@@ -883,10 +892,10 @@ namespace ForestOverlay.Modules
             // T-0953: the performance summary rides with the send question (the first-start box
             // shows it beside Runs, on as it is; Settings keeps the switch while sending is on).
             // Its id is SettingRows.Perf, so a notice can light it.
-            settings.Tick(this, SettingGroups.Sends, 30, SettingRows.Perf, "Performance data", PerfSwitchNow, PerfSwitchSet)
+            settings.Tick(this, SettingGroups.Sends, SettingRows.PerfOrder, SettingRows.Perf, "Performance data", PerfSwitchNow, PerfSwitchSet)
                     .Shown(SendNow)
                     .Note("Frame times, stutters and PC model, with each run.")
-                    .AskBeside(AskBoxes.FirstStart, 20, SettingRows.Runs, "Performance data", "performance data");
+                    .AskBeside(AskBoxes.FirstStart, SettingRows.PerfAskOrder, SettingRows.Runs, "Performance data", "performance data");
             settings.Tick(this, SettingGroups.Sends, 40, "site.postPbs", "Personal bests to Discord", PbsNow, PbsSet);   // logs itself
             // the mock's plain DELETE, greyed with no account (a reason in its place: T-0871, after 1.0);
             // the typed-phrase box is the Settings tab's (DeleteAsked)

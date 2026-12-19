@@ -330,6 +330,29 @@ public sealed class PerfTests : IDisposable
     }
 
     [Fact]
+    public async Task HitchesPastTheBurstCap_AreStoredAndShownAsOneTally_NeverRanked()
+    {
+        string a = await Register(A), b = await Register(B);
+        var s = Summary("CPU X", 7000);
+        s.Bursts.Add(new PerfBurst { StartMs = 90000, SpanMs = 400, Count = 3, TotalMs = 150, WorstMs = 60, Area = "surface", X = 120, Y = 1, Z = 130, Cause = "gc" });
+        s.OverflowCount = 700; s.OverflowTotalMs = 9000; s.OverflowWorstMs = 75;
+        await UploadRun(a, A, 1, s);
+        var t = Summary("CPU Y", 5000);
+        t.OverflowCount = 20; t.OverflowTotalMs = 400; t.OverflowWorstMs = 90;
+        await UploadRun(b, B, 2, t);
+        var p = await Perf();
+        Assert.Equal(720, (int)p["overflow"]["hitches"]);
+        Assert.Equal(2, (int)p["overflow"]["summaries"]);
+        Assert.Equal(9400, (double)p["overflow"]["totalMs"]);
+        Assert.Equal(90, (double)p["overflow"]["worstMs"]);
+        // not ranked: the only burst is the real one, its span is its own
+        var places = p["burstsByPlace"].AsArray();
+        Assert.Single(places);
+        Assert.Equal(400, (double)places[0]["worstSpanMs"]);
+        Assert.Equal(1, (int)places[0]["bursts"]);
+    }
+
+    [Fact]
     public void BySpan_LongestFirst_ThenHitchTime_ThenKey()
     {
         var rows = new[] { ("b", 100.0, 5.0), ("a", 100.0, 5.0), ("c", 100.0, 50.0), ("d", 900.0, 1.0) };

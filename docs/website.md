@@ -115,7 +115,7 @@ go to decisions.md; feature detail goes here.
   long a burst lasts (worst span in the row, then total hitch ms; `Perf.BySpan`)
   so a long stream of small hitches ranks high. A `perf_bursts` aggregate (hitches
   past the plugin's row cap, grouped by the same gap rule) counts as a burst of
-  its own, not merged with a row-built one beside it (JSON `burstsByCause`,
+  its own, not merged with a row-built one beside it. Past the plugin's 256-aggregate cap a hitch more than 1 s from the last aggregate's end is only tallied (`perf.overflow|count|total ms|worst ms`, columns `overflow_*` on the summary): shown as one line on the page (JSON `overflow`), never ranked or given a span (JSON `burstsByCause`,
   `burstsByPlace`, `burstGapMs`; the old per-hitch tables stay in the JSON as
   `hitchesByCause` / `hitchesByPlace`, not shown). **Loads** (new game,
   restart, save load: the game's load flag down) and **Cave and endgame

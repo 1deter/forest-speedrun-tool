@@ -1049,6 +1049,7 @@ function perfView(d) {
   return el("section", null,
     el("p", { class: "note" }, d.summaries + " summaries from " + d.runners + " runners. A hitch is a frame well over the runner's own recent median. Hitches less than " + (d.burstGapMs / 1000) + " s apart are one burst; sorted by how long it lasts (the longest burst in the row), hitch time breaking a tie, so a long stream of small hitches ranks high. A stream past the plugin's row limit comes as one pre-grouped burst. Places are " + d.cellMetres + " m cells (centre shown, a burst sits where it starts)."),
     el("div", { class: "btnrow" }, pick),
+    d.overflow && d.overflow.hitches > 0 ? el("p", { class: "note" }, d.overflow.hitches + " hitches past the cap, not placed (" + d.overflow.summaries + " summaries, " + ms(d.overflow.totalMs) + " in all, worst " + ms(d.overflow.worstMs) + "). Not in the tables below.") : null,
     el("h2", null, "Stutter bursts by cause"),
     perfTable([["Cause"]].concat(burstHead), d.burstsByCause.map(c => [c.cause].concat(burstRow(c))), "No hitches yet."),
     el("h2", null, "Stutter bursts by place"),

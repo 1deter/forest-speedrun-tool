@@ -44,6 +44,9 @@ namespace ForestOverlay.Data
     //                                1000 ms after the end of the one before): when it began, how long it
     //                                lasted (first start to last end), how many hitches, their time added,
     //                                the worst frame, and the first hitch's area / place; causes OR-ed
+    //   perf.overflow|<count>|<total ms>|<worst ms>
+    //                                hitches past the burst cap (MaxBursts) that start over 1000 ms after the last
+    //                                burst's end: only tallied (no place, no span, never ranked as a burst)
     //   perf.lost|<n>                hitches neither listed nor in a burst (older plugins: the shortest past the cap)
     //   perf.load|<kind>|<run ms>|<length ms>   a load of the game's (newgame,
     //                                restart, saveload, cave, endgame, load = unknown), at its end
@@ -106,7 +109,7 @@ namespace ForestOverlay.Data
 
         public const string HeaderKey = "perf", SysKey = "perf.sys", SetKey = "perf.set", AreaKey = "perf.area",
                             SplitKey = "perf.split", HistKey = "perf.hist", HitchKey = "perf.hitch",
-                            BurstKey = "perf.burst", LostKey = "perf.lost", LoadKey = "perf.load", GcKey = "perf.gc";
+                            BurstKey = "perf.burst", OverflowKey = "perf.overflow", LostKey = "perf.lost", LoadKey = "perf.load", GcKey = "perf.gc";
 
         public float HitchRatio = DefaultHitchRatio, HitchMinMs = DefaultHitchMinMs;
 
@@ -120,6 +123,9 @@ namespace ForestOverlay.Data
         public readonly List<PerfStat> Splits = new List<PerfStat>();
         public readonly List<PerfHitch> Hitches = new List<PerfHitch>();
         public int Lost;
+        /// Hitches past the burst cap, not placed (see perf.overflow).
+        public int OverflowCount;
+        public float OverflowTotalMs, OverflowWorstMs;
         public readonly List<PerfBurst> Bursts = new List<PerfBurst>();
         public readonly List<PerfLoad> Loads = new List<PerfLoad>();
 
@@ -221,6 +227,8 @@ namespace ForestOverlay.Data
                   .Append('|').Append(I(b.Count)).Append('|').Append(F1(b.TotalMs)).Append('|').Append(F1(b.WorstMs)).Append('|').Append(Clean(b.Area))
                   .Append('|').Append(F1(b.X)).Append('|').Append(F1(b.Y)).Append('|').Append(F1(b.Z)).Append('|').Append(Clean(b.Cause)).Append('\n');
             }
+            if (OverflowCount > 0)
+                sb.Append(OverflowKey).Append('|').Append(I(OverflowCount)).Append('|').Append(F1(OverflowTotalMs)).Append('|').Append(F1(OverflowWorstMs)).Append('\n');
             int lost = Lost + (Hitches.Count - shown);
             if (lost > 0) sb.Append(LostKey).Append('|').Append(I(lost)).Append('\n');
             for (int i = 0; i < Loads.Count; i++)
@@ -395,6 +403,9 @@ namespace ForestOverlay.Data
                         pb.Area = p[6]; pb.X = Fl(p[7]); pb.Y = Fl(p[8]); pb.Z = Fl(p[9]); pb.Cause = p[10];
                         s.Bursts.Add(pb);
                         break;
+                    case OverflowKey:
+                        if (p.Length >= 4) { s.OverflowCount += In(p[1]); s.OverflowTotalMs += Fl(p[2]); if (Fl(p[3]) > s.OverflowWorstMs) s.OverflowWorstMs = Fl(p[3]); }
+                        break;
                     case LostKey:
                         if (p.Length >= 2) s.Lost += In(p[1]);
                         break;
@@ -422,8 +433,9 @@ namespace ForestOverlay.Data
 
         // --- the consent notice (Data/NoticeRules style: short, shown once) ---
 
-        /// The one-time notice's two parts (what, grey why): the first sent run or
-        /// attempt that carries a summary. Settings > General has the switch.
+        /// The one-time notice's two parts (what, grey why): only for runners who answered the
+        /// first-start box before it had the performance row (new installs see the row in that box).
+        /// Shown once, before the first send that carries a summary. Settings > General has the switch.
         public const string NoticeWhat = "RUNS NOW SEND PERFORMANCE DATA";
         public const string NoticeWhy = "frame times, stutters and PC model; off in Settings > General";
 

@@ -48,8 +48,11 @@ namespace ForestOverlay.Data
     // read alike. Evicting rows was dropped (a row evicted would be out of run
     // order and could not join the right aggregate); each aggregate keeps its
     // worst frame instead. MaxBursts aggregates at most (fixed arrays); past
-    // that, a hitch is merged into the last one whatever the gap, so none is
-    // lost and `perf.lost` stays 0 from here. The first aggregate may follow
+    // that, a hitch still within BurstGapMs of the last aggregate's end
+    // joins it (one stream, an honest span), and any other is only tallied
+    // (`perf.overflow`: count, total ms, worst ms; no place, no span, so the
+    // site never ranks it as a stutter). No hitch is lost and no span is
+    // faked; `perf.lost` stays 0 from here. The first aggregate may follow
     // straight on from the last row's burst; the site counts it as its own.
     //
     // Loads (`perf.load` rows), by kind and how each is measured:
@@ -172,6 +175,9 @@ namespace ForestOverlay.Data
         private readonly short[] _bArea = new short[MaxBursts];
         private readonly byte[] _bCause = new byte[MaxBursts];
         private int _bursts;
+        private int _ovCount;
+        private double _ovTotal;
+        private float _ovWorst;
         private double _bEnd;   // run ms + length of the last hitch folded
 
         private readonly long[] _loadMs = new long[MaxLoads];
@@ -227,7 +233,7 @@ namespace ForestOverlay.Data
             }
             else for (int i = 0; i < _splits.Length; i++) _splits[i].Clear();
             _split = 0;
-            _hitches = 0; _bursts = 0; _bEnd = 0.0; _loads = 0; _inLoad = false;
+            _hitches = 0; _bursts = 0; _bEnd = 0.0; _ovCount = 0; _ovTotal = 0.0; _ovWorst = 0f; _loads = 0; _inLoad = false;
             _lastArea = -1; _inSwap = false; _gcPending = false;
             _clockMs = 0.0;
             _ratio = ratio > 1f ? ratio : PerfSummary.DefaultHitchRatio;
@@ -316,11 +322,18 @@ namespace ForestOverlay.Data
         }
 
         // A hitch with no row: joins the current aggregate (gap from the last one's end under
-        // BurstGapMs, or no room for another) or starts the next.
+        // BurstGapMs), starts the next, or (past MaxBursts) goes in the overflow tally.
         private void Fold(long runMs, float dt, int area, ref PerfFrame f)
         {
             int b = _bursts - 1;
-            bool join = b >= 0 && ((double)runMs - _bEnd < PerfSummary.BurstGapMs || _bursts >= MaxBursts);
+            bool join = b >= 0 && (double)runMs - _bEnd < PerfSummary.BurstGapMs;
+            if (!join && _bursts >= MaxBursts)
+            {
+                // past the aggregate cap: tallied, never merged into a burst it is not part of
+                _ovCount++; _ovTotal += dt;
+                if (dt > _ovWorst) _ovWorst = dt;
+                return;
+            }
             if (!join)
             {
                 b = _bursts++;
@@ -450,6 +463,7 @@ namespace ForestOverlay.Data
                 b.Cause = CauseNames[_bCause[i]];
                 s.Bursts.Add(b);
             }
+            s.OverflowCount = _ovCount; s.OverflowTotalMs = (float)_ovTotal; s.OverflowWorstMs = _ovWorst;
             for (int i = 0; i < _loads; i++)
             {
                 PerfLoad l = new PerfLoad();

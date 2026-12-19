@@ -334,7 +334,7 @@ namespace ForestOverlay.Tests
             Assert.True(PerfSummary.IsPerfLine("perf.burst|1"));
             Assert.Equal("keep\n", PerfSummary.Strip("keep\nperf|1|2.5|4\n" + s.Write()));
 
-            // 300 bursts a second apart: the cap holds, the last takes the rest, nothing is lost
+            // 296 streams over a second apart: the cap holds, the leftover 40 are only tallied, none is lost
             PerfSampler sm = new PerfSampler();
             sm.Begin(1, 2.5f, 4f, 0, 0);
             Run(sm, 100, 16f, 16f);
@@ -343,7 +343,37 @@ namespace ForestOverlay.Tests
             PerfSummary o = sm.Snapshot(0, 0);
             Assert.Equal(PerfSampler.MaxBursts, o.Bursts.Count);
             int n = 0; foreach (PerfBurst x in o.Bursts) n += x.Count;
-            Assert.Equal(PerfSampler.MaxBursts + 40, n);
+            Assert.Equal(PerfSampler.MaxBursts, n);
+            Assert.Equal(40, o.OverflowCount);
+            Assert.Equal(40 * 50.0, o.OverflowTotalMs, 1);
+            Assert.Equal(50f, o.OverflowWorstMs);
+            Assert.Equal(0, o.Lost);
+        }
+
+        [Fact]
+        public void PastBothCapsTheLastAggregateSpanStaysHonestAndTheRestIsTallied()
+        {
+            PerfSampler s = new PerfSampler();
+            s.Begin(1, 2.5f, 4f, 0, 0);
+            Run(s, 100, 16f, 16f);
+            for (int i = 0; i < PerfSummary.HitchCap; i++) Run(s, 10, 16f, 50f);
+            for (int i = 0; i < PerfSampler.MaxBursts; i++) Run(s, 100, 16f, 50f);   // 256 aggregates
+            for (int i = 0; i < 5; i++) Run(s, 10, 16f, 50f);                             // join the 256th: a short stream
+            for (int i = 0; i < 300; i++) Run(s, 100, 16f, 80f);                          // far apart, past the cap
+            for (int i = 0; i < 10; i++) Run(s, 10, 16f, 50f);                            // a stream right after: still overflow
+            PerfSummary r = s.Snapshot(0, 0);
+            Assert.Equal(PerfSampler.MaxBursts, r.Bursts.Count);
+            PerfBurst last = r.Bursts[PerfSampler.MaxBursts - 1];
+            Assert.Equal(6, last.Count);
+            Assert.True(last.SpanMs < 1500f, "span " + last.SpanMs);   // never stretched over the later hitches
+            Assert.Equal(310, r.OverflowCount);
+            Assert.Equal(300 * 80.0 + 10 * 50.0, r.OverflowTotalMs, 1);
+            Assert.Equal(80f, r.OverflowWorstMs);
+            // and it travels
+            PerfSummary back = PerfSummary.Parse("perf|1|2.5|4\n" + r.Write());
+            Assert.Equal(310, back.OverflowCount);
+            Assert.Equal(80f, back.OverflowWorstMs);
+            Assert.Contains("perf.overflow|310|", r.Write());
         }
 
         [Fact]

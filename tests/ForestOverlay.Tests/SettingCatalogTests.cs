@@ -109,12 +109,12 @@ namespace ForestOverlay.Tests
         [Fact]
         public void ThePerformanceRowSitsAfterRunsAndHoldBackAndRidesBesideTheRunsQuestion()
         {
-            // as RunUploadModule declares it (T-0953): Sends group, order 30, asked beside Runs
+            // from the constants RunUploadModule declares the rows with (T-0953): Sends group, asked beside Runs
             SettingGroup sends = SettingGroups.Sends;
-            SettingDef perf = Def(SettingRows.Perf, sends, 30);
-            perf.AskBox = AskBoxes.FirstStart; perf.AskOrder = 20; perf.AskWith = SettingRows.Runs;
-            SettingDef runs = Def(SettingRows.Runs, sends, 10);
-            runs.AskBox = AskBoxes.FirstStart; runs.AskOrder = 10;
+            SettingDef perf = Def(SettingRows.Perf, sends, SettingRows.PerfOrder);
+            perf.AskBox = AskBoxes.FirstStart; perf.AskOrder = SettingRows.PerfAskOrder; perf.AskWith = SettingRows.Runs;
+            SettingDef runs = Def(SettingRows.Runs, sends, SettingRows.RunsOrder);
+            runs.AskBox = AskBoxes.FirstStart; runs.AskOrder = SettingRows.RunsAskOrder;
             SettingCatalog c = With(Def("site.postPbs", sends, 40), perf, Def("site.holdBack", sends, 20), runs);
             Assert.Equal(new[] { SettingRows.Runs, "site.holdBack", SettingRows.Perf, "site.postPbs" }, Ids(c, c.Rows(SettingsPages.General)));
             Assert.Equal(new[] { SettingRows.Runs, SettingRows.Perf }, Ids(c, c.AskRows(AskBoxes.FirstStart)));
