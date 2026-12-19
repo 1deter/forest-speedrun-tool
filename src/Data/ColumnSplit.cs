@@ -7,9 +7,10 @@ namespace ForestOverlay.Data
     /// reduces as much vertical space as possible"). The groups keep their Order (their priority):
     /// the first k go in the left column, the rest in the right, and k is the one that leaves the
     /// taller column shortest; on a tie the left takes more. A split already shown holds until
-    /// another is shorter by more than `hold`, so a note appearing does not move a group across;
-    /// while the runner works in the page (a list open, a value typed) it holds whatever the
-    /// heights say (Held). Each column has `gap` of ground over every band but its first.
+    /// another is shorter by more than `hold`. The page decides its split when it opens and keeps
+    /// it while the runner is on it (Opened / Decides): a cap added, a list opened, a note shown
+    /// move nothing; the next open splits afresh. Each column has `gap` of ground over every band
+    /// but its first.
     /// No Unity types: tested.
     public static class ColumnSplit
     {
@@ -37,12 +38,22 @@ namespace ForestOverlay.Data
             return best;
         }
 
-        /// The split to draw while the runner works in the page: the one shown, when it still
-        /// fits the groups showing; else Left's.
-        public static int Held(float[] h, int n, int held, float hold, float gap)
+        /// Frames after a page opens in which its split is still decided: its first draw uses
+        /// estimated heights, the next ones measured ones.
+        public const int SettleFrames = 3;
+
+        /// True when a page last drawn at frame `lastDrawn` and drawn now at `frame` has just been
+        /// opened (not drawn in the frame before).
+        public static bool Opened(int lastDrawn, int frame)
         {
-            if (held >= 1 && held < n) return held;
-            return Left(h, n, 0, hold, gap);
+            return lastDrawn == int.MinValue || frame - lastDrawn > 1;
+        }
+
+        /// True when the split is decided now: within SettleFrames of the page opening, or when
+        /// the number of groups showing changed (the split held no longer means the same groups).
+        public static bool Decides(int framesOpen, int heldGroups, int groups)
+        {
+            return framesOpen < SettleFrames || heldGroups != groups;
         }
 
         /// The taller column's height with the first k groups on the left.

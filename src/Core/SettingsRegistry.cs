@@ -473,8 +473,9 @@ namespace ForestOverlay.Core
         private float[] _groupH = new float[8];
         // each group's height (band and rows, no ground above) from its last draw; the split's input
         private readonly Dictionary<SettingGroup, float> _measured = new Dictionary<SettingGroup, float>();
-        // the split each page showed last (ColumnSplit's hold)
-        private readonly Dictionary<int, int> _split = new Dictionary<int, int>();
+        // each page's split, decided when the page opens (ColumnSplit.Decides): the split, its group
+        // count, the frame the page opened and the frame it was last drawn
+        private readonly Dictionary<int, int[]> _split = new Dictionary<int, int[]>();
 
         /// Draws `page` from `y` across `w`: each group's heading band, then its rows, in columns
         /// of at most MenuRows.ColW. When there is room for two and two or more groups show, the
@@ -491,13 +492,19 @@ namespace ForestOverlay.Core
             int groups = GroupHeights(rows);
             if (!ColumnSplit.Fits(w, MenuRows.ColW, MenuRows.ColGap, groups))
                 return DrawColumn(rows, 0, int.MaxValue, 0f, y, colW);
-            int held;
-            if (!_split.TryGetValue(page, out held)) held = 0;
-            // a list open or a value being typed: the page holds still under the runner's hand
-            bool working = Dropdown.AnyOpen || GUIUtility.keyboardControl != 0;
-            int k = working ? ColumnSplit.Held(_groupH, groups, held, MenuRows.RowH, MenuRows.BandGap)
-                            : ColumnSplit.Left(_groupH, groups, held, MenuRows.RowH, MenuRows.BandGap);
-            _split[page] = k;
+            // the split is decided when the page opens and then holds while the runner is on it
+            // (author's rule, T-0964): a cap added, a list opened, a note shown move nothing
+            int[] st;
+            if (!_split.TryGetValue(page, out st)) _split[page] = st = new int[] { 0, 0, int.MinValue, int.MinValue };
+            int frame = Time.frameCount;
+            if (ColumnSplit.Opened(st[3], frame)) st[2] = frame;
+            st[3] = frame;
+            if (ColumnSplit.Decides(frame - st[2], st[1], groups))
+            {
+                st[0] = ColumnSplit.Left(_groupH, groups, 0, MenuRows.RowH, MenuRows.BandGap);
+                st[1] = groups;
+            }
+            int k = st[0];
             float left = DrawColumn(rows, 0, k, 0f, y, colW);
             BlockFrame.ColumnEnd(left);
             float right = DrawColumn(rows, k, int.MaxValue, colW + MenuRows.ColGap, y, colW);

@@ -2292,10 +2292,11 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   its priority (most used first); a page wide enough for two columns with
   two or more groups puts the first k in the left column and the rest in
   the right, k where the taller column is shortest by each group's height
-  from its last draw (`Data/ColumnSplit`, tested). A shown split holds until
-  another is shorter by more than a row, so a note appearing does not move a
-  group across, and holds outright while a list is open or a value is typed
-  (an open + Item list must not move WORLD under the cursor). GAME now splits (ITEM CAPS right); the run file's GENERAL
+  from its last draw (`Data/ColumnSplit`, tested). The split is decided when
+  the page opens and holds while the runner is on it (coordinator's call on
+  the PC ux review, 2026-12-19: adding a 4th cap moved WORLD left and ITEM
+  CAPS jumped ~190 px while typing); the next open splits afresh, and a
+  group appearing or going decides it again. GAME now splits (ITEM CAPS right); the run file's GENERAL
   splits too (it was one column as its mock). PAINT keeps one column for
   its PREVIEW; KEY REMAPS is not a registry page yet.
 - **Every split frame keeps its vertical line** (author, 2026-12-19,

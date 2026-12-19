@@ -371,15 +371,19 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void WhileTheRunnerWorksTheShownSplitHolds()
+        public void TheSplitIsDecidedWhenThePageOpensThenHolds()
         {
-            // a list opened under ITEM CAPS makes it tall: Left would move WORLD, Held keeps it
-            float[] open = { 118f, 118f, 400f };
-            Assert.Equal(2, ColumnSplit.Left(open, 3, 1, Hold, 0f));
-            Assert.Equal(1, ColumnSplit.Held(open, 3, 1, Hold, 0f));
-            // nothing shown yet, or the groups changed: the measured split
-            Assert.Equal(2, ColumnSplit.Held(open, 3, 0, Hold, 0f));
-            Assert.Equal(1, ColumnSplit.Held(new[] { 300f, 100f }, 2, 5, Hold, 0f));
+            // opened: never drawn, or not drawn in the frame before
+            Assert.True(ColumnSplit.Opened(int.MinValue, 10));
+            Assert.True(ColumnSplit.Opened(5, 10));
+            Assert.False(ColumnSplit.Opened(9, 10));
+            // decided in the first frames (estimates, then measured heights), then held
+            Assert.True(ColumnSplit.Decides(0, 0, 3));
+            Assert.True(ColumnSplit.Decides(ColumnSplit.SettleFrames - 1, 3, 3));
+            Assert.False(ColumnSplit.Decides(ColumnSplit.SettleFrames, 3, 3));
+            Assert.False(ColumnSplit.Decides(500, 3, 3));   // a cap added later moves nothing
+            // a group appearing or going: decided again
+            Assert.True(ColumnSplit.Decides(500, 3, 2));
         }
 
         [Fact]
