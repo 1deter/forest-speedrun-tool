@@ -52,7 +52,7 @@ namespace ForestOverlay.Game
                 const BindingFlags any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
                 Type inv = GameBridge.FindGameType("TheForest.Items.Inventory.PlayerInventory");
                 Type local = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
-                MethodInfo open = inv != null ? inv.GetMethod("Open", any, null, Type.EmptyTypes, null) : null;
+                MethodInfo open = inv != null ? FindOpen(inv, any) : null;   // Open(IItemStorage) (PC tester read, 2026-12-20)
                 MethodInfo close = inv != null ? inv.GetMethod("Close", any, null, Type.EmptyTypes, null) : null;
                 _mainCam = local != null ? local.GetField("MainCam", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic) : null;
                 _inventory = local != null ? local.GetField("Inventory", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic) : null;
@@ -75,6 +75,19 @@ namespace ForestOverlay.Game
             {
                 log.LogWarning("Inventory camera: not patched - " + e.Message);
             }
+        }
+
+        // PlayerInventory.Open takes the storage being opened (IItemStorage), so a
+        // lookup with no parameters misses it ("not patched", T-1020 round 4).
+        private static MethodInfo FindOpen(Type inv, BindingFlags any)
+        {
+            foreach (MethodInfo m in inv.GetMethods(any))
+            {
+                if (m.Name != "Open") continue;
+                ParameterInfo[] ps = m.GetParameters();
+                if (ps.Length == 1 && ps[0].ParameterType.Name == "IItemStorage") return m;
+            }
+            return null;
         }
 
         private static void OpenPostfix()
