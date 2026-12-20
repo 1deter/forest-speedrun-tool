@@ -184,6 +184,7 @@ namespace ForestOverlay.Modules
             if (_rects.Switch(want, cur, out next)) _windowRect = new Rect(next.X, next.Y, next.W, next.H);
             _asking = want == WindowMode.Ask;
             _fullscreenNow = want == WindowMode.Normal && Mode == UiMode.Window && !_search;
+            if (want == WindowMode.Normal && BoxAloneNow) { _fullscreenNow = true; DrawBoxAlone(windowId); return; }   // the send box over the game (T-1010)
             if (_fullscreenNow) { DrawFullscreen(windowId); return; }
             // Edit HUD shows the game as it looks in play: no backing (T-0805,
             // mock T-0712-edithud: the game is not darkened).

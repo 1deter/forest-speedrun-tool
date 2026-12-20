@@ -82,6 +82,10 @@ go to decisions.md; feature detail goes here.
   refused key, 502 when speedrun.com does not answer); `/api/me` adds
   `src`, `canLink`, `keyPage`; `GET /api/runner/src` (Bearer -> `{linked,
   id, name}`, the game's Settings > General name, T-0750);
+  `POST /api/runner/src` `{key}` (Bearer; the game links its runner id
+  with the runner's pasted speedrun.com key, no browser step, T-1010:
+  401 for an unknown token, 400 for a refused key, 502 when speedrun.com
+  does not answer; the key is used once and never kept);
   `DELETE /api/runs/{id}`, `DELETE /api/attempts/{id}` (404 for another
   runner's), `DELETE /api/runner/data` (every run and attempt, and each
   spot they own that has no other runner's run; the registration stays)

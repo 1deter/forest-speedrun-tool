@@ -466,6 +466,20 @@ api.MapGet("/runner/src", (HttpRequest req) =>
     var src = store.SrcOf(runner);
     return Results.Json(new { linked = src != null, id = src?.id ?? "", name = src?.name ?? "" });
 }).RequireRateLimiting("read");
+// The game links its runner id to a speedrun.com account with the runner's
+// key, pasted in Settings > GENERAL (T-1010, decisions.md *The send's
+// design*, option B): no browser step. Checked with speedrun.com once, as
+// the browser's link is; only the account id and name are kept, never the key.
+api.MapPost("/runner/src", async (HttpContext ctx) =>
+{
+    string runner = store.RunnerOf(Bearer(ctx.Request));
+    if (runner == null) return Problem(401, "unknown token");
+    var (error, who) = await SrcWho(ctx.Request);
+    if (error != null) return error;
+    store.LinkSrc("", runner, who.id, who.name);
+    store.LogAdmin("runner " + runner, "POST /api/runner/src (" + who.id + ")", 200);
+    return Results.Json(new { linked = true, id = who.id, name = who.name });
+}).RequireRateLimiting("signin");
 api.MapPost("/signin", async (HttpContext ctx) =>
 {
     SignInRequest body;

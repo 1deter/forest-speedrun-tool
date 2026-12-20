@@ -335,6 +335,7 @@ namespace ForestOverlay.Modules
         // rules panel and category page, T-0594): Esc / B leaves it like a focused box.
         private bool TabLevelOpen()
         {
+            if (MenuBox != null && MenuBox.BoxOpen) return true;   // a module's box is the first level ESC leaves (T-1010)
             // Edit HUD: a typed value, an open list or a nested page goes before the window does (ESC BACK, T-0773),
             // and the list itself is a level too: ESC DONE leaves Edit HUD for the menu, as DONE does (T-0877)
             HudWidgets hudw = Host.Hud.Widgets;
@@ -353,6 +354,13 @@ namespace ForestOverlay.Modules
             _leaveAsked = false;
             if (_help) { CloseHelp(); return; }   // the help is the first level Esc leaves
             if (Time.frameCount - _helpClosedFrame <= 1) return;   // that Esc closed the help already
+            if (MenuBox != null && MenuBox.BoxOpen)
+            {
+                // the box first; alone over the game, the window goes with it (and F2's pause)
+                bool alone = MenuBox.BoxAlone;
+                if (MenuBox.LeaveBox("Esc") && alone) MenuBack("Esc");
+                return;
+            }
             if (!Dropdown.AnyOpen && GUIUtility.keyboardControl == 0 && TabLevelOpen())
             {
                 HudWidgets hudw = Host.Hud.Widgets;

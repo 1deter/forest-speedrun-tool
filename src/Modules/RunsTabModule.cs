@@ -43,6 +43,7 @@ namespace ForestOverlay.Modules
             _upload = Host.Find<RunUploadModule>();
             _timer = Host.Find<RunTimerModule>();
             _window = Host.Find<MainWindowModule>();
+            _src = Host.Find<SrcSendModule>();
             // The board data (T-0545 slice 2): the site's board per category + difficulty + view.
             Boards = new CategoryBoardClient(ctx,
                 delegate { return _upload != null ? _upload.SiteUrl : null; },

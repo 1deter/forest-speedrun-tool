@@ -1102,6 +1102,53 @@ public sealed class AttemptTests : IDisposable
         Assert.All(fake.Keys, k => Assert.Matches("^(goodkey1|goodkey2|badkey)$", k));
     }
 
+    [Fact]
+    public async Task GameLinksWithTheKey_NoBrowser_KeyNeverKept()   // T-1010 (decisions.md *The send's design*, option B)
+    {
+        var fake = new FakeSpeedrun();
+        _factory.Services.GetRequiredService<SpeedrunProfile>().Http = new HttpClient(fake);
+        string token = await Register(Runner);
+        Assert.False((await GameSrc(token))["linked"].GetValue<bool>());
+
+        // No token, a stranger's token: refused before speedrun.com is asked.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Bare().PostAsJsonAsync("/api/runner/src", new { key = "goodkey1" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await GameLink("not-a-token", "goodkey1")).StatusCode);
+        Assert.Empty(fake.Keys);
+
+        // A key speedrun.com does not know: 400, nothing linked.
+        Assert.Equal(HttpStatusCode.BadRequest, (await GameLink(token, "badkey")).StatusCode);
+        Assert.False((await GameSrc(token))["linked"].GetValue<bool>());
+
+        // The runner's key: linked, the name speedrun.com's.
+        var ok = await GameLink(token, "goodkey1");
+        Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
+        var body = await ok.Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal("Denis", body["name"].GetValue<string>());
+        var linked = await GameSrc(token);
+        Assert.True(linked["linked"].GetValue<bool>());
+        Assert.Equal("Denis", linked["name"].GetValue<string>());
+        // and the key then signs a browser in, as a browser link would
+        Assert.Equal(HttpStatusCode.OK, (await Bare().PostAsJsonAsync("/api/src/signin", new { key = "goodkey1" })).StatusCode);
+
+        // The key is nowhere in the database.
+        foreach (string f in Directory.GetFiles(_data, "forest.db*"))
+            Assert.DoesNotContain("goodkey1", Encoding.Latin1.GetString(ReadShared(f)));
+
+        // speedrun.com down: 502, the link as it was.
+        fake.Down = true;
+        Assert.Equal(HttpStatusCode.BadGateway, (await GameLink(token, "goodkey2")).StatusCode);
+        Assert.Equal("Denis", (await GameSrc(token))["name"].GetValue<string>());
+    }
+
+    /// The game's POST /api/runner/src with its token and the runner's key (T-1010).
+    private Task<HttpResponseMessage> GameLink(string token, string key)
+    {
+        var req = new HttpRequestMessage(HttpMethod.Post, "/api/runner/src");
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        req.Content = JsonContent.Create(new { key });
+        return Bare().SendAsync(req);
+    }
+
     /// The database file read while the site still holds it open (Windows: File.ReadAllBytes shares read only and throws IOException on a file a connection has open).
     private static byte[] ReadShared(string path)
     {
