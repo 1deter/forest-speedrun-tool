@@ -126,7 +126,7 @@ check 25's 18 px. Critique by forest-ux and forest-advisor the same day.
 
 | Frame | State | Tasks, mocks |
 |---|---|---|
-| 2.1 The splits panel: rows, timer, docked HUD rows (`Modules/RunTimerModule.Splits`) | built to mock rev 3c (T-0742), its in-game check next. Direction (author, 2026-12-13): the replay viewer's panel (`docs/mocks/T-0545-watch.html`); a transparent version is in `docs/mocks/T-0712-hud.html` rev 3a to compare; backdrop opacity, colours and columns are to be the runner's settings | T-0338, I-0054 |
+| 2.1 The splits panel: rows, timer, docked HUD rows (`Modules/RunTimerModule.Panel` / `.Body`) | built to mock rev 3c (T-0742), its in-game check next. Direction (author, 2026-12-13): the replay viewer's panel (`docs/mocks/T-0545-watch.html`); a transparent version is in `docs/mocks/T-0712-hud.html` rev 3a to compare; backdrop opacity, colours and columns are to be the runner's settings | T-0338, I-0054 |
 | 2.2 After an abort or a finish: what stays on screen and when it clears | decided (stays until the next run starts; aborted: ABORTED in red, grey clock), built in T-0742 | I-0056, T-0742 |
 | 2.3 The results panel after a finished run (`Modules/RunResultsModule`) | built to mock rev 3c (T-0742), its in-game check next | T-0526, I-0066, T-0742 |
 | 2.4 The hold-to-restart ring at the screen centre (`Core/HoldRing`) | Built to an okayed mock; a re-look only | T-0516, `docs/mocks/T-0516.html` |
