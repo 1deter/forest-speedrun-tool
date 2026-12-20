@@ -16,8 +16,10 @@ namespace ForestOverlay.Modules
     //
     // Settings > GENERAL, band SPEEDRUN.COM: the Key row (GET KEY opens
     // speedrun.com's key page, PASTE takes the key from the clipboard;
-    // CHECKING, SAVED + x, or NOT A SPEEDRUN.COM KEY; the key is never
-    // drawn) and the Finished runs tick (off by default, grey until a key
+    // CHECKING, SAVED + x, NOT A SPEEDRUN.COM KEY for clipboard text that
+    // is no key, KEY NOT ACCEPTED for one speedrun.com refuses, or NO
+    // ANSWER, TRY AGAIN; the key is never drawn) and the Finished runs
+    // tick (off by default, grey until a key
     // is saved). Pasting the key also links the account on the website
     // (POST /api/runner/src, option B), so RUNNER's name comes from
     // speedrun.com; the x removes the key from this PC and the link stays.
@@ -305,7 +307,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent CheckingText = new GUIContent("CHECKING");
         private static readonly GUIContent SavedText = new GUIContent("SAVED");
         private static readonly GUIContent NotKeyText = new GUIContent("NOT A SPEEDRUN.COM KEY");
-        // a key's shape on the clipboard, or one speedrun.com does not take: two words (PC tester, PR 95)
+        // a key speedrun.com refuses (401/403), apart from NotKeyText (PC tester, PR 95)
         private static readonly GUIContent RefusedText = new GUIContent("KEY NOT ACCEPTED");
         private static readonly GUIContent NoAnswerText = new GUIContent("NO ANSWER, TRY AGAIN");
         private static readonly GUIContent CrossText = new GUIContent("\u00d7");

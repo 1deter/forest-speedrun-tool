@@ -266,7 +266,7 @@ function general(s){var B=s.charAt(0)=='b',n=+s.charAt(1);
  var src='<h3>'+(B?'SPEEDRUN.COM':'SENDS TO SPEEDRUN.COM')+'</h3>',key;
  var paste='<span class="lnk">GET KEY</span><span class="lnk">PASTE</span>';
  key=n==0?row('new','Key',paste):n==1?row('new','Key','<span class="src" style="margin:0">CHECKING</span>')
-    :n==3?row('new bad','Key','<span class="why">NOT A SPEEDRUN.COM KEY</span><span class="lnk">PASTE</span>')
+    :n==3?row('new bad','Key','<span class="why">KEY NOT ACCEPTED</span><span class="lnk">PASTE</span>')
     :row('new','Key','<span class="src" style="margin:0">SAVED</span>'+(B?'':'<span class="val" style="margin-left:16px">deter</span>')+'<span class="x">&times;</span>');
  src+=key+row('new'+((n==2||n==4)?'':' off'),B?'Finished runs':'Runs',ck(n==4));
  var upd='<h3>UPDATES</h3>'+row('','Check for updates at startup',ck(1))+row('','Refresh lists automatically',ck(1))+row('','Test versions',ck(0));
