@@ -122,6 +122,10 @@ namespace ForestOverlay.Game
         /// Set by the module: whether its list is open (or about to open).
         public static Func<bool> ListIsOpen;
 
+        /// Set by the module: whether a slider's number is being typed (T-1038: Esc then ends
+        /// the typing, not the Options page).
+        public static Func<bool> NumberTyping;
+
         /// True while a list is open: MenuShield keeps the game's menus shut.
         public static bool ListOpen
         {
@@ -947,10 +951,11 @@ namespace ForestOverlay.Game
         /// (the pause menu's read follows Rewired), and must not take it for its own.
         public static void NoteEscClosed() { _escClosed = Time.frameCount; }
 
-        /// Esc / Back while a list is open belongs to the list: the game's own read says no.
+        /// Esc / Back while a list is open or a number is typed belongs to us: the game's own read says no.
         public static bool EscTaken()
         {
-            if (!ListOpen && _escFrame != Time.frameCount && !OptionRows.Fresh(_escClosed, Time.frameCount, 2)) return false;
+            bool typing = NumberTyping != null && Alive() && NumberTyping();
+            if (!ListOpen && !typing && _escFrame != Time.frameCount && !OptionRows.Fresh(_escClosed, Time.frameCount, 2)) return false;
             _escClosed = -100;
             _escFrame = Time.frameCount;
             _escAsked = true;
