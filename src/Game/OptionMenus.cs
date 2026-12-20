@@ -25,8 +25,13 @@ namespace ForestOverlay.Game
     // does nothing (OnHiddenArrow).
     // NOT YET PROVED LIVE (forest-tester): that a disabled NGUI widget
     // stops drawing and the game re-enables none of them.
-    // The slider rows (UISlider) are left to the game: no member of theirs
-    // is confirmed yet (tasks/notes/T-0780.md, the IL question).
+    // SLIDERS (T-0996): the game's 11 UISlider rows keep the game's slider
+    // as the input (collider, click, drag, keys, pad); its track, fill,
+    // default ticks, number label and box are switched off each draw and
+    // the module draws ours over Foreground's screen rectangle from
+    // UISlider.value. A typed number sets UISlider.value on the shown page
+    // (it stores through MenuOptions.OnChange; a hidden page's set does
+    // not). Facts: docs/game-notes.md *The game's option menus*.
     //
     // WHICH ROWS: every UIPopupList that a TheForest.UI.ToggleUIPopupList-
     // Selection (the arrows) targets, under the MenuOptions instance that
@@ -85,6 +90,21 @@ namespace ForestOverlay.Game
         private static MemberInfo _hovered, _selected;
         private static Component _menu;
         private static readonly List<Row> Rows = new List<Row>();
+
+        private sealed class SliderRow
+        {
+            public Component Slider, Bar, Box;   // the UISlider; Slider/Foreground (the bar's rectangle); BG
+            public Component[] Pieces;           // everything of the game's we switch off
+            public Transform Holder, DefaultMark;
+            public GameSliders.Spec Spec;
+            public float Default = float.NaN;    // the game's default tick across the bar, once read
+            public bool DefaultRead;
+        }
+
+        private static readonly List<SliderRow> Sliders = new List<SliderRow>();
+        private static Type _sliderType;
+        private static PropertyInfo _sliderValue;
+        private static Func<object, float> _getSlider;
         private static float[] _x = new float[0], _y = new float[0], _w = new float[0], _h = new float[0];
         private static bool[] _on = new bool[0];
         private static Component _camHandler;
@@ -123,7 +143,7 @@ namespace ForestOverlay.Game
             {
                 // the module stopped drawing: the game's own row titles show (and its ON / OFF choices); drawing again renames them
                 _titlesOn = alive;
-                if (!alive) { for (int i = 0; i < Rows.Count; i++) { RestoreTitle(Rows[i]); Rows[i].LastSeen = null; } UnboostSwatch(); ShowGamePieces(); }
+                if (!alive) { for (int i = 0; i < Rows.Count; i++) { RestoreTitle(Rows[i]); Rows[i].LastSeen = null; } UnboostSwatch(); FreeTintArt(); ShowGamePieces(); }
             }
             return alive;
         }
@@ -156,6 +176,11 @@ namespace ForestOverlay.Game
                 _spriteType = GameBridge.FindGameType("UISprite");
                 _camType = GameBridge.FindGameType("UICamera");
                 _labelType = GameBridge.FindGameType("UILabel");
+                _sliderType = GameBridge.FindGameType("UISlider");
+                _sliderValue = _sliderType == null ? null : _sliderType.GetProperty("value", Any);
+                if (_sliderValue != null && _sliderValue.CanRead && _sliderValue.CanWrite && _sliderValue.PropertyType == typeof(float))
+                    _getSlider = FastField.InstanceProperty<float>(_sliderValue);
+                else _sliderValue = null;
                 _labelText = _labelType == null ? null : _labelType.GetProperty("text", Any);
                 if (_labelText != null && _labelText.CanRead && _labelText.CanWrite)
                 {
@@ -206,8 +231,10 @@ namespace ForestOverlay.Game
             _menu = null;
             for (int i = 0; i < Rows.Count; i++) RestoreTitle(Rows[i]);
             UnboostSwatch();
+            FreeTintArt();
             ShowGamePieces();
             Rows.Clear();
+            Sliders.Clear();
             OpenShut();
         }
 
@@ -235,6 +262,7 @@ namespace ForestOverlay.Game
             ShowGamePieces();
             _menu = __instance as Component;
             Rows.Clear();
+            Sliders.Clear();
             _rowsTried = -100;
             _pending = -1;
         }
@@ -244,8 +272,10 @@ namespace ForestOverlay.Game
             if (!ReferenceEquals(_menu, __instance)) return;
             _menu = null;
             UnboostSwatch();   // the swatch's colour is the game's again once Options closes
+            FreeTintArt();
             ShowGamePieces();
             Rows.Clear();
+            Sliders.Clear();
             _pending = -1;
         }
 
@@ -302,6 +332,7 @@ namespace ForestOverlay.Game
                     }
                     Rows.Add(row);
                 }
+                FindSliders();
                 int n = Rows.Count;
                 _x = new float[n]; _y = new float[n]; _w = new float[n]; _h = new float[n]; _on = new bool[n];
                 if (n > 0) _log.LogInfo("OptionMenus: " + n + " settings of the game's option menu are dropdowns; their value text, hidden while drawn: " + (_valuePaths.Length > 0 ? _valuePaths : "none found") + ".");
@@ -310,6 +341,138 @@ namespace ForestOverlay.Game
         }
 
         private static bool IsGone(Collider c) { return c == null; }
+
+        // The menu's UISlider rows (T-0996): one per known setting (GameSliders.Find), the game's pieces named once.
+        private static void FindSliders()
+        {
+            Sliders.Clear();
+            if (_sliderType == null || _sliderValue == null || _spriteType == null) return;
+            Component[] all = _menu.GetComponentsInChildren(_sliderType, true);
+            string names = "";
+            for (int a = 0; a < all.Length; a++)
+            {
+                Transform holder = all[a].transform.parent;
+                GameSliders.Spec spec = holder == null ? null : GameSliders.Find(holder.name);
+                if (spec == null) continue;
+                Transform fg = all[a].transform.Find("Foreground"), bg = holder.Find("BG");
+                Component bar = fg == null ? null : fg.GetComponent(_spriteType);
+                if (bar == null) continue;
+                SliderRow s = new SliderRow { Slider = all[a], Bar = bar, Holder = holder, Spec = spec };
+                s.Box = bg == null ? null : bg.GetComponent(_spriteType);
+                List<Component> pieces = new List<Component>();
+                pieces.Add(bar);
+                Transform t = all[a].transform.Find("Background");
+                if (t != null) { Component c = t.GetComponent(_spriteType); if (c != null) pieces.Add(c); }
+                t = all[a].transform.Find("Thumb");   // hidden on the rows read live; CONTROLS' rows were not read, so off here too
+                if (t != null) { Component c = t.GetComponent(_spriteType); if (c != null) pieces.Add(c); }
+                s.DefaultMark = holder.Find("defaultTop");
+                string[] marks = { "defaultTop", "defaultBot" };
+                for (int m = 0; m < marks.Length; m++)
+                {
+                    t = holder.Find(marks[m]);
+                    Component c = t == null ? null : t.GetComponent(_spriteType);
+                    if (c != null) pieces.Add(c);
+                }
+                if (s.Box != null) pieces.Add(s.Box);
+                Component[] v = ValueTexts(holder);
+                for (int k = 0; k < v.Length; k++) pieces.Add(v[k]);
+                s.Pieces = pieces.ToArray();
+                Sliders.Add(s);
+                names += (names.Length > 0 ? ", " : "") + spec.Key;
+            }
+            if (Sliders.Count > 0) _log.LogInfo("OptionMenus: " + Sliders.Count + " slider rows of the game's option menu are drawn in our slider style (the game's slider stays the input): " + names + ".");
+        }
+
+        public static int SliderCount { get { EnsureRows(); return Sliders.Count; } }
+
+        public static GameSliders.Spec SliderSpec(int i) { return i >= 0 && i < Sliders.Count ? Sliders[i].Spec : null; }
+
+        /// Whether slider row i is on screen now (its page is shown).
+        public static bool SliderShown(int i)
+        {
+            if (i < 0 || i >= Sliders.Count) return false;
+            SliderRow s = Sliders[i];
+            return s.Slider != null && s.Bar != null && s.Slider.gameObject.activeInHierarchy && s.Bar.gameObject.activeInHierarchy;
+        }
+
+        /// UISlider.value of row i, 0..1.
+        public static float SliderValue(int i)
+        {
+            try { return i >= 0 && i < Sliders.Count ? _getSlider(Sliders[i].Slider) : 0f; }
+            catch (Exception) { return 0f; }
+        }
+
+        /// The game's bar (Slider/Foreground) of row i on screen, IMGUI pixels (top left).
+        public static bool SliderBar(int i, out Rect bar)
+        {
+            bar = new Rect();
+            if (!SliderShown(i)) return false;
+            Camera cam = Cam();
+            return cam != null && RectOf(cam, Sliders[i].Bar, out bar);
+        }
+
+        /// The row's box (BG) on screen, IMGUI pixels; false when it has none.
+        public static bool SliderBox(int i, out Rect box)
+        {
+            box = new Rect();
+            if (!SliderShown(i) || Sliders[i].Box == null) return false;
+            Camera cam = Cam();
+            return cam != null && RectOf(cam, Sliders[i].Box, out box);
+        }
+
+        /// The game's default tick across the bar (0..1) read from its defaultTop sprite, else the table's; NaN for none.
+        public static float SliderDefault(int i)
+        {
+            if (i < 0 || i >= Sliders.Count) return float.NaN;
+            SliderRow s = Sliders[i];
+            if (!s.Spec.HasDefault) return float.NaN;
+            if (!s.DefaultRead && s.DefaultMark != null && SliderShown(i))
+            {
+                try
+                {
+                    Component mark = s.DefaultMark.GetComponent(_spriteType);
+                    Vector3[] m = mark == null ? null : _getCorners(mark), b = _getCorners(s.Bar);
+                    if (m != null && b != null && m.Length > 3 && b.Length > 3)
+                    {
+                        // along the bar's own left-to-right axis (corner 0 to 3), perspective-free
+                        Vector3 axis = b[3] - b[0], mid = (m[0] + m[2]) * 0.5f - b[0];
+                        float len = Vector3.Dot(axis, axis);
+                        if (len > 1e-8f)
+                        {
+                            float f = Mathf.Clamp01(Vector3.Dot(mid, axis) / len);
+                            s.Default = f;
+                            _log.LogInfo("OptionMenus: " + s.Spec.Key + " default tick read at " + f.ToString("0.00") + " across the bar (the table has " + s.Spec.Default.ToString("0.00") + ").");
+                        }
+                    }
+                }
+                catch (Exception) { }
+                s.DefaultRead = true;
+            }
+            return float.IsNaN(s.Default) ? s.Spec.Default : s.Default;
+        }
+
+        /// Switches off the game's track, fill, ticks, number and box of slider row i (set again each draw).
+        public static void HideSlider(int i)
+        {
+            if (i < 0 || i >= Sliders.Count) return;
+            Component[] p = Sliders[i].Pieces;
+            for (int k = 0; k < p.Length; k++) Off(p[k]);
+        }
+
+        /// Sets slider row i from a typed number's value (0..1): only on its shown page, where the set stores
+        /// through MenuOptions.OnChange (a hidden page's does not). False when nothing was written.
+        public static bool SetSlider(int i, float value, string how)
+        {
+            if (!SliderShown(i)) return false;
+            try
+            {
+                if (Mathf.Abs(_getSlider(Sliders[i].Slider) - value) < 0.0005f) return false;
+                _sliderValue.SetValue(Sliders[i].Slider, value, null);
+                _log.LogInfo("OptionMenus: " + Sliders[i].Spec.Key + " -> " + GameSliders.Text(Sliders[i].Spec, value) + " (" + how + ")");
+                return true;
+            }
+            catch (Exception ex) { _log.LogWarning("OptionMenus: could not set " + Sliders[i].Spec.Key + ": " + ex.Message); return false; }
+        }
 
         /// Whether row i is on screen now.
         public static bool Shown(int i)
@@ -513,21 +676,42 @@ namespace ForestOverlay.Game
             }
         }
 
-        private static object[] _tintArt;      // the tint list's pictures: each tint's Color, boxed once
+        private static Texture2D[] _tintPics;   // the open tint list's pictures (made per open, destroyed at the next / on close)
+        private static string _picWhy;          // the last reason the pictures could not be made (logged once per reason)
+        private static bool _picLogged;
 
-        /// The tint list's pictures: per GhostTint index the tint's colour (Core/CubeIcon draws the game's flat tilted cube
-        /// in it, T-0710); null while the colours are unknown.
-        public static object[] TintArt()
+        /// The tint list's pictures for swatch row `row`: per GhostTint index the game's own cube in that tint,
+        /// rendered by us now (Game/TintPictures, T-1030; the colour follows the world's light, so it is made each
+        /// time the list opens). Null when a piece is missing: the list then shows TINT 1-4 as words.
+        public static object[] TintArt(int row)
         {
-            if (_tintArt != null) return _tintArt;
-            int[] rgb = TintColours();
-            if (rgb == null) return null;
-            object[] art = new object[rgb.Length];
-            for (int i = 0; i < rgb.Length; i++)
-                art[i] = new Color(((rgb[i] >> 16) & 255) / 255f, ((rgb[i] >> 8) & 255) / 255f, (rgb[i] & 255) / 255f, 1f);
-            _tintArt = art;
-            return _tintArt;
+            FreeTintArt();
+            if (row < 0 || row >= Rows.Count || !Rows[row].Swatch || Rows[row].Holder == null) return null;
+            TintColours();
+            if (_tintCol == null) return null;
+            string why;
+            Texture2D[] t = TintPictures.Make(Rows[row].Holder, _tintCol, out why);
+            if (t == null)
+            {
+                if (why != _picWhy) { _picWhy = why; _log.LogInfo("OptionMenus: the tint pictures could not be made (" + why + "); the tint list shows TINT 1-4."); }
+                return null;
+            }
+            _picWhy = null;
+            _tintPics = t;
+            if (!_picLogged) { _picLogged = true; _log.LogInfo("OptionMenus: the tint list's pictures are made from the game's cube (" + t.Length + " tints), again at each open."); }
+            object[] art = new object[t.Length];
+            for (int i = 0; i < t.Length; i++) art[i] = t[i];
+            return art;
         }
+
+        /// The tint pictures destroyed (the list closed, the menu closed, Uninstall).
+        public static void FreeTintArt()
+        {
+            TintPictures.Free(_tintPics);
+            _tintPics = null;
+        }
+
+        private static Color[] _tintCol;      // GhostTints as the game holds them (float channels), once read
 
         private static int[] _tints;          // the four ghost tints as 0xRRGGBB, once read
         private static int _tintTried = -999; // the frame of the last failed read (tried again a second later)
@@ -562,6 +746,7 @@ namespace ForestOverlay.Game
                 int[] rgb = new int[c.Length];
                 for (int i = 0; i < c.Length; i++) rgb[i] = OptionRows.Rgb(c[i].r, c[i].g, c[i].b);
                 _tints = rgb;
+                _tintCol = c;
                 _log.LogInfo("OptionMenus: ghost tint colours read (" + rgb.Length + ").");
                 return _tints;
             }
