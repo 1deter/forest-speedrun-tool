@@ -74,6 +74,7 @@ namespace ForestOverlay.Core
         private readonly GUIContent _freeHint = new GUIContent("");
         private readonly GUIContent _keepHint = new GUIContent("ENTER KEEPS IT");
         private int _shownSlots;         // the slots the page was last scrolled to show (BlockFrame.Show)
+        private Rect _rowScreen;         // the open row in screen points, for TakeKeys's click-out
         private Rect _listScreen;        // the open list in screen points, for BeginFrame's wheel
         private Vector2 _lastScreenMouse;
         private static float _wheel;     // the wheel BeginFrame took over the open list
@@ -273,8 +274,17 @@ namespace ForestOverlay.Core
         public static void TakeKeys()
         {
             Event e = Event.current;
-            if (_open == null || e == null || e.type != EventType.KeyDown) return;
+            if (_open == null || e == null) return;
             if (_open._drawnFrame < Time.frameCount - 1) return;   // its page is gone; BeginFrame closes it
+            if (e.type == EventType.MouseDown)
+            {
+                // a press anywhere that is neither the row nor its list closes it - the window's margin
+                // left of the page included, which no page's own press check reaches (T-1013)
+                Vector2 p = GUIUtility.GUIToScreenPoint(e.mousePosition);
+                if (!_open._listScreen.Contains(p) && !_open._rowScreen.Contains(p)) { CloseAll(); e.Use(); }
+                return;
+            }
+            if (e.type != EventType.KeyDown) return;
             _open.Key(e);
         }
 
@@ -373,13 +383,19 @@ namespace ForestOverlay.Core
             int slots = _pick.Slots;
             bool scrolls = _pick.Scrolls;
             float listTop = ListTop(row);
-            Rect list = new Rect(row.x - BandPad, listTop, row.width + BandPad, slots * h);
+            // the lit band hangs BandPad left of the text; a row at the page's edge has no room for it, so
+            // the text moves in by what is missing and the band starts at the edge (T-1013)
+            float shift = Mathf.Max(0f, BandPad - row.x);
+            float tx = row.x + shift;
+            Rect list = new Rect(row.x - BandPad + shift, listTop, row.width + BandPad - shift, slots * h);
             MenuRect = list;
             float barRoom = scrolls ? FlatBar.Width + 6f : 0f;
             // in screen points for BeginFrame's wheel (it runs in the page's group, maybe not this one)
             float px = WinPx.K;
             Vector2 s0 = GUIUtility.GUIToScreenPoint(new Vector2(list.x * px, list.y * px));
             _listScreen = new Rect(s0.x, s0.y, list.width * px, list.height * px);
+            Vector2 r0 = GUIUtility.GUIToScreenPoint(new Vector2(row.x * px, row.y * px));
+            _rowScreen = new Rect(r0.x, r0.y, row.width * px, row.height * px);
             // opened, or grown as letters are typed: a block-scrolled page shows the row and the whole list (I-0194)
             if (slots > _shownSlots && e != null && e.type == EventType.Repaint)
             {
@@ -446,19 +462,19 @@ namespace ForestOverlay.Core
                 {
                     // a FreeText list says what Enter does with the letters (mock new2: ENTER KEEP)
                     GUIContent none = !FreeText ? _noMatch : _pick.TypedIsPick || _freeHint.text.Length == 0 ? _keepHint : _freeHint;
-                    Tinted(new Rect(row.x, r.y, textR - row.x, h), none, _inRow, MenuRows.Grey);
+                    Tinted(new Rect(tx, r.y, textR - tx, h), none, _inRow, MenuRows.Grey);
                     continue;
                 }
                 if (_items[it].Header)
                 {
-                    Tinted(new Rect(row.x, r.y + 3f, textR - row.x, h - 3f), _text[it], _inHead, MenuRows.Grey);
+                    Tinted(new Rect(tx, r.y + 3f, textR - tx, h - 3f), _text[it], _inHead, MenuRows.Grey);
                     continue;
                 }
                 // On a FreeText list the list's own best match is not banded: Enter keeps the
                 // letters then, so only a row the runner lit looks lit (T-0774 checker).
                 bool on = rowIx == lit && (!FreeText || _pick.UserLit);
                 if (on && e != null && e.type == EventType.Repaint) MenuRows.Fill(r, new Color(1f, 1f, 1f, 0.08f));
-                float cx = Chip(it, row.x, r.y, h);
+                float cx = Chip(it, tx, r.y, h);
                 Rect tr = new Rect(cx, r.y, textR - cx, h);
                 if (typed && !_pick.Plain(it))
                 {
