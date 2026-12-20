@@ -1,0 +1,109 @@
+using System;
+
+namespace ForestOverlay.Data
+{
+    // ------------------------------------------------------------------
+    // The game's own settings-menu sliders (T-0996): which UISlider row is
+    // which setting, the number we show for its 0..1 value, and the default
+    // mark. The game's slider stays the input (its value 0..1); this maps
+    // that value to the number shown (and typed) and back. Facts: tasks/notes/
+    // T-0996.md (IL CopySettingsFromGUI + live, 2026-12-20). Pure, tested.
+    // ------------------------------------------------------------------
+    public static class GameSliders
+    {
+        /// One switch each: drop the small default mark (the two brightness rows and Contrast) or the
+        /// typed number. The design card is not answered yet (T-0996), so both are on.
+        public const bool ShowDefaultMark = true;
+        public const bool ShowNumber = true;
+
+        /// A row's scale: the number shown at value 0 and at value 1, its decimals, and the value of the
+        /// game's default tick (NaN when the row has none).
+        public sealed class Spec
+        {
+            public readonly string Key;
+            public readonly float Min, Max, Default;
+            public readonly int Decimals;
+            public Spec(string key, float min, float max, int decimals, float def)
+            {
+                Key = key; Min = min; Max = max; Decimals = decimals; Default = def;
+            }
+            public bool HasDefault { get { return !float.IsNaN(Default); } }
+        }
+
+        private static readonly Spec[] All = new[]
+        {
+            new Spec("Fov", 60f, 95f, 0, float.NaN),                           // PlayerPreferences.Fov = 60 + 35 v
+            new Spec("Brightness World And Day", 0f, 100f, 0, 0.63f),          // Lerp(1.5, 2.3, v); the tick by eye
+            new Spec("Brightness Caves And Night", 0f, 100f, 0, 0f),           // Lerp(2, 2.5, v)
+            new Spec("Contrast", 0f, 100f, 0, 0.4f),                           // Lerp(0.9, 1.15, v)
+            new Spec("Sound Effects", 0f, 100f, 0, float.NaN),
+            new Spec("VolumeMusic", 0f, 100f, 0, float.NaN),
+            new Spec("VolumeMicrophone", 0f, 100f, 0, float.NaN),              // Lerp(0, 10, v)
+            new Spec("Ghost Opacity", 0f, 100f, 0, float.NaN),                 // Lerp(0.0784, 0.75, v)
+            new Spec("Mouse X Sensitivity", 0f, 100f, 0, float.NaN),
+            new Spec("Mouse Y Sensitivity", 0f, 100f, 0, float.NaN),
+            new Spec("Mouse SMOOTHING", 0f, 100f, 0, float.NaN),
+        };
+
+        public const string RowPrefix = "Option - ";
+
+        /// The scale of the row whose object is named `holderName` ("Option - Fov"); null for a row we do not know.
+        public static Spec Find(string holderName)
+        {
+            if (holderName == null || !holderName.StartsWith(RowPrefix, StringComparison.Ordinal)) return null;
+            string key = holderName.Substring(RowPrefix.Length).Trim();
+            for (int i = 0; i < All.Length; i++)
+                if (string.Equals(All[i].Key, key, StringComparison.OrdinalIgnoreCase)) return All[i];
+            return null;
+        }
+
+        /// The number shown for the slider's value 0..1 (rounded to the row's decimals).
+        public static float Number(Spec s, float value)
+        {
+            float v = value < 0f ? 0f : value > 1f ? 1f : value;
+            return (float)Math.Round(s.Min + v * (s.Max - s.Min), s.Decimals);
+        }
+
+        /// The slider value 0..1 for a number (clamped into the row's range).
+        public static float Value(Spec s, float number)
+        {
+            if (s.Max <= s.Min) return 0f;
+            float v = (number - s.Min) / (s.Max - s.Min);
+            return v < 0f ? 0f : v > 1f ? 1f : v;
+        }
+
+        /// The number as the row shows it, no unit mark.
+        public static string Text(Spec s, float value)
+        {
+            return SliderNumber.Format(Number(s, value), s.Decimals);
+        }
+
+        /// Whether a committed number should be written: not when it is the number already
+        /// shown (a click into the value and out again commits it, and writing the rounded
+        /// number back would turn a stored 0.0784 into 0.08, or FOV 77.5 into 78).
+        public static bool Changed(string shown, string committed)
+        {
+            return (committed ?? "").Trim() != (shown ?? "").Trim();
+        }
+
+        /// A typed number to the slider's value; false for text that is no number.
+        public static bool TryValue(Spec s, string typed, out float value)
+        {
+            float n;
+            value = 0f;
+            if (!SliderNumber.TryParse(typed, s.Min, s.Max, out n)) return false;
+            value = Value(s, n);
+            return true;
+        }
+
+        /// Where the default tick sits across a bar, 0..1, from the tick's centre and the bar's two ends
+        /// along the bar (any common axis): NaN for a degenerate bar.
+        public static float Across(float at, float left, float right)
+        {
+            float w = right - left;
+            if (w > -0.0001f && w < 0.0001f) return float.NaN;
+            float f = (at - left) / w;
+            return f < 0f ? 0f : f > 1f ? 1f : f;
+        }
+    }
+}

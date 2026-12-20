@@ -378,6 +378,14 @@ namespace ForestOverlay.Modules
         private float _linkNext;
         private const float LinkRecheck = 60f;
 
+        /// The website linked this install to a speedrun.com account (the game's key, T-1010): runs carry its name from now.
+        public void SetLinkedName(string name)
+        {
+            if (_linked == null || string.IsNullOrEmpty(name) || name == LinkedName) return;
+            _linked.Value = name;
+            Ctx.Log.LogInfo("Upload: speedrun.com account linked from the game's key - runs carry its name, " + name + ".");
+        }
+
         /// Settings > General is on screen: the link is asked in the next Tick, at most once a minute
         /// (the runner links in the browser, so the answer can change while the page is open).
         public void WantLink() { _linkWanted = true; }

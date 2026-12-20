@@ -52,6 +52,8 @@ namespace ForestOverlay.Data
         public static readonly SettingGroup KeyHints = new SettingGroup("general.keyhints", SettingsPages.General, "KEY HINTS", 20);
         public static readonly SettingGroup Runner = new SettingGroup("general.runner", SettingsPages.General, "RUNNER", 30);
         public static readonly SettingGroup Sends = new SettingGroup("general.sends", SettingsPages.General, "SENDS TO THE WEBSITE", 40);
+        /// The speedrun.com key and send (T-1010, mock T-1010.html rev 2: under SENDS TO THE WEBSITE).
+        public static readonly SettingGroup Speedrun = new SettingGroup("general.speedrun", SettingsPages.General, "SPEEDRUN.COM", 45);
         public static readonly SettingGroup Updates = new SettingGroup("general.updates", SettingsPages.General, "UPDATES", 50);
         public static readonly SettingGroup Performance = new SettingGroup("general.performance", SettingsPages.General, "PERFORMANCE", 60);
 

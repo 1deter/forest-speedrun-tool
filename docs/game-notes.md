@@ -5343,6 +5343,42 @@ and loads the surface pair back ~1.7 s later. The order of the unloads
 against the loads differed between the two vanilla loads - not a tool
 difference.
 
+**The cave entry's sweep, and why an exit has none** (IL + bridge,
+2026-12-20, T-0950; EXPO off): `GreebleZonesManager.Unload` and
+`SceneUnloadInCave.Unload` (both only from `CheckInCave`) each queue
+`Invoke("DelayedCleanUp", 0.1)` -> `ResourcesHelper.UnloadUnusedAssets`,
+result dropped (nobody waits on it). The operation queues behind the cave
+prop scene loads and then walks every asset in **one frame of 376-430 ms**
+(n 12 by tp, n 3 on foot; +27..+42 frames after a tp, +280..+315 after
+Take at a door) - an entry's worst frame. It runs no managed collection
+(`GC.CollectionCount` unchanged across it) and frees ~45 MB of process
+memory (the two surface scenes' assets). Refusing the two calls (the
+restore's `SweepWindow`, opened by hand) leaves an entry with no frame
+over 134 ms by tp and none of 50 ms on foot; the next sweep is no longer
+(413 ms after 5 skipped). **Leaving**: `CaveOptimizer.Update` queues
+`Invoke("CleanUp", 0.1)`, but `CleanUp` is an iterator method - the
+invoke only creates the enumerator, its body (the sweep) never runs: no
+`UnloadUnusedAssets` line in 20+ exits. `PlayerStats.dragAwayCutScene`
+sweeps too (380-400 ms), under the black `SleepCam`.
+
+**The held map redraws itself on every cave change** (IL + bridge,
+2026-12-20, T-0951): `CaveMapDrawer` (`player/ControllerObjects/
+SpecialItems/CaveMapDrawer`, grid 20, mesh `plane20` 441 vertices) checks
+every 2 s (`InvokeRepeating("CheckMaterialToggle", 1, 2)`) whether its
+material matches `LocalPlayer.IsInCaves`; on a change `MaterialToggle`
+-> `Clear()` + `Reload()` starts one `RevealMapRoutine` per visited cell
+(`_visitedAreas` / `_worldVisitedAreas`), and each, every frame for 1 s
+of game time, reads `_mesh.colors` and `_mesh.vertices` just to compare
+their lengths: `Color[441]` + `Vector3[441]` = 12.3 KB a cell a frame.
+Slot 1 (about 310 world cells): 3.8 MB a frame, 383 MB an exit, 226 MB
+an entry -> the heap's own collections, **3-4 of 103-126 ms after an
+exit, 1-3 after an entry**, starting up to 2 s after the change. With
+the check cancelled (`CancelInvoke CheckMaterialToggle`): 0 collections
+in 3 of 3 exits. The component is disabled until the player owns the map
+(item 196, `CheckMapOwnerchip`), so a player without it marks no cell
+(IL only). The collector here runs after roughly 80-110 MB allocated
+since the last one (heap 300-420 MB).
+
 **The endgame** (`EndgameEntrance/LoadEndgame`, the only `SceneLoadTrigger`):
 `StreamSceneRoutine` calls the **synchronous** `SceneManager.LoadScene
 (name, Additive)`, yields one frame and carries on, then
@@ -5389,6 +5425,16 @@ there pinned the player for the whole load; since v0.24.145 a load that
 starts outside a cutscene is the game's own synchronous one (bridge:
 `ForceUnload`, `SetCanLoad true`, tp into the box and out forwards ->
 one 4610 ms frame, no hold).
+**Re-measured at the real door** (bridge, 2026-12-20, T-0952; EXPO off;
+the parity fixture `vault-door.fosave` + keycard 210, `press Take` within
+4.75 m of `doorTrigger`): `vault-door` +355 frames after the press, the
+load ~1615-1665 frames after it. `EndgameAsyncAtVaultDoor` on (n 3): 1.10
+- 1.17 s over 297-300 frames, longest 14-55 ms, all in the cutscene, no
+hold, then **one frame of 130-138 ms** as it ends (the scene's
+activation). Off (`EndgameLoader._inRuns` false = the game's own
+`LoadScene`, n 2): **4551 / 4574 ms** + 174 / 176 ms. The 4.6 s frames of
+2026-12-17 were `ForceLoad` called outside a cutscene - the path left
+synchronous on purpose - not the door.
 
 **A Quick load reloads the streamed scenes** (bridge, 2026-09-26,
 `elevPre` from a cave): `ForcedUnload(true)` on the greeble zones and
@@ -7467,7 +7513,24 @@ Live `GhostTints` (Color[4]): (0.796, 0.796, 0.796), (0, 0.392, 0.784),
 (0.514, 0, 0.784), (0.254, 0.784, 0). The shader draws them about ten
 times darker (Tint 2 at 66%: pixels ~(15,17,25) on a ~(13,13,13) row), the
 same with the plugin uninstalled; `Cube (1)` previews the opacity, not a
-second colour. `LANGUAGE` is the one row whose `Popup List`
+second colour. **The swatch's picture, drawn by a camera of ours (live,
+forest-researcher 2026-12-20, T-1030).** The cubes: layer 1, mesh `Cube`
+(bounds 1 x 1 x 1), localScale 20 (lossyScale 0.05), `sharedMaterial` the
+shared `GhostClearColorMenu` / `GhostClearAlphaMenu` - **never read
+`.material` on them** (it clones the material and the row's cube stops
+following `SetGhostTint`; the "(Instance)" of the first read was that). The
+x3 on `_TintColor` is the plugin's (`OptionMenus.BoostSwatch`). They are drawn
+by the menu's own camera `CameraGhostTint` (title `TitleScreen/`, game
+`HudGui/PauseMenu/`): cullingMask 2, clearFlags Depth, perspective, field
+of view 60, at the UI camera's position, no rotation; title: the cube is
+at camera-local (1.136, 0.596, 2.076), seen about 32 degrees off axis (its
+outline depends on that). The shader writes **no alpha** (renderQueue 2900,
+two passes: the colour added over what is behind, a black rim). Its colour
+follows the world's ambient (the game's own row cube: 185 by day, 134 at
+night; title 138); a render of ours elsewhere gets the same value, so a
+picture is rendered when the list opens. A RenderTexture is sRGB in this
+linear project: drawn as is it shows 255 * (v/255)^2.2 (gotcha 132), so
+ours is read back into a linear Texture2D. `LANGUAGE` is the one row whose `Popup List`
 collider is already on: a click on its value opens NGUI's own dropdown,
 and it has arrows too. Not shown here: `Low Quality Physics`,
 `Reflection Mode` (no arrows), `VolumetricType` (twice), `DOF`, `Grass
@@ -7502,6 +7565,18 @@ window* above): `Game/MenuShield` already skips it while an overlay
 window is open, which stops mouse, keys, pad and hover alike. In a game
 Esc is not NGUI (`PlayerInventory.Update` -> `TogglePauseMenu`), so the
 pause menu can close under an open list.
+
+**The slider rows (live, 2026-12-20, T-0996; tasks/notes/T-0996.md).** 11 `UISlider`
+rows, a row `Option - <name>` holding `Slider` (collider, `UISlider`, input),
+`Slider/Background` (`UISprite` track), `Slider/Foreground` (`UISprite`, Filled,
+the fill and the bar's rectangle), `Slider/Thumb` (not seen), `BG`, `Label (n)`
+(`NumericOptionValueLabel`, the game's number) and, on the two brightness rows and
+Contrast, `defaultTop` / `defaultBot` (the ticks). `UISprite.enabled = false` /
+`UILabel.enabled = false` stops each drawing and the slider's mouse still works.
+`UISlider.value` is 0..1; `set_value` returns when unchanged, else runs `onChange`
+(`MenuOptions.OnChange`, which stores and applies) only while the slider is active:
+a set on a page that is not shown does not store. Stored: Fov = 60 + 35 v, volumes
+and mouse values = v, brightness / contrast / microphone / ghost opacity a Lerp.
 
 ## Loads and frame time for official runs: the profile (bridge + IL + stack samples, 2026-12-17, T-0534, v0.24.472)
 

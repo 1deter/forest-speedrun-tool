@@ -33,7 +33,7 @@ namespace ForestOverlay
     {
         public const string PluginGuid = "com.deter.forestoverlay";
         public const string PluginName = "ForestOverlay";
-        public const string PluginVersion = "0.24.484";
+        public const string PluginVersion = "0.24.485";
 
         private const KeyCode ToggleHudKeyDefault = KeyCode.F5;
 
@@ -240,6 +240,7 @@ namespace ForestOverlay
 #endif
             host.RegisterPack(pack, PackSlot.AfterDeathReload);             // Settings > DEATHS's practice half, QA and bridge (Dev), community
             host.Register(ModuleKind.Core, () => new RunUploadModule());    // finished runs to forest.deter.cloud (drawn in the Runs tab)
+            host.Register(ModuleKind.Core, () => new SrcSendModule());      // a finished run sent to speedrun.com with the runner's key (T-1010; drawn by the main window, Settings, the finish panel, the Runs tab)
             host.Register(ModuleKind.Core, () => new ProblemReportModule()); // automatic problem reports to forest.deter.cloud (T-0549; drawn in the Runs tab's upload section)
             host.Register(ModuleKind.Core, () => new RunModeModule());      // run mode: a new game = a run, practice locked (drawn in the Runs tab)
             host.Register(ModuleKind.Core, () => new RunsTabModule());      // the Runs tab's run mode + upload sections: its own tab in the run file, the practice Runs tab's two sections with it (T-0482)

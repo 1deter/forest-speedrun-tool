@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-298 prefixes from 1386 log calls.
+299 prefixes from 1423 log calls.
 
 ## `ActionRecorder`
 
@@ -1520,21 +1520,25 @@ Written by Plugin.cs; error.
 Meaning: The game's option menus' < > settings as dropdowns (T-0588): how many rows were found, a setting changed by a click, Enter or a pick from the list (`<row> -> <choice> (click / Enter / list)`), or why the menu was left as arrows.
 Written by OptionMenus.cs; info / warning.
 
-- info `OptionMenus: <..> -> <..> (<how>)`
+- info `OptionMenus: <..> -> <..> (<how>)` (x2)
+- info `OptionMenus: <Sliders.Count> slider rows of the game's option menu are drawn in our slider style (the game's slider stays the input): <names>.`
 - warning `OptionMenus: <Status>.`
 - info `OptionMenus: <n> settings of the game's option menu are dropdowns; their value text, hidden while drawn: <..>.`
 - info `OptionMenus: <r.Name> has no Bwd / Fwd arrow found, its look is left to the game.`
+- info `OptionMenus: <s.Spec.Key> default tick read at <..> across the bar (the table has <..>).`
 - warning `OptionMenus: could not open a row: <ex.Message>`
 - warning `OptionMenus: could not patch the game's option menu: <ex.Message>`
 - warning `OptionMenus: could not read the option menu's rows: <ex.Message>`
 - warning `OptionMenus: could not rename <r.Name>: <ex.Message>`
-- warning `OptionMenus: could not set <..>: <ex.Message>`
+- warning `OptionMenus: could not set <..>: <ex.Message>` (x2)
 - info `OptionMenus: ghost tint colours read (<rgb.Length>).`
 - info `OptionMenus: ghost tint swatch raised x<OptionRows.SwatchBoost> (<now> -> <..>).`
 - warning `OptionMenus: reading the ghost tint colours failed: <ex.Message>`
 - info `OptionMenus: the game switched <b.name> (<..>) back on - switched off again at the next draw, so it may still show (T-0879).`
 - info `OptionMenus: the ghost tint colours could not be read yet; the tint list shows TINT 1-4.`
 - info `OptionMenus: the ghost tint swatch has no _TintColor material, left as the game draws it.`
+- info `OptionMenus: the tint list's pictures are made from the game's cube (<t.Length> tints), again at each open.`
+- info `OptionMenus: the tint pictures could not be made (<why>); the tint list shows TINT 1-4.`
 
 ## `Paint`
 
@@ -2312,6 +2316,8 @@ Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.c
 - warning `Runs tab: website board not opened - <ex.Message>`
 - info `Runs tab: website board opened - <url>.`
 - info `Runs tab: Watch clicked - not available yet.`
+- warning `Runs tab: the sent run not opened - <ex.Message>`
+- info `Runs tab: the sent run opened on speedrun.com - <url>.`
 - info `Runs tab: <..> (Esc).`
 - info `Runs tab: <c.Name> not opened - a run is on.`
 - info `Runs tab: <how> pressed on <_runMode.PickedCategory.Name>.`
@@ -2709,6 +2715,40 @@ Written by RunTimerModule.Splits.cs; info.
 
 - info `Splits panel resized to <..> px, <_liveRows> rows.`
 
+## `SrcSend`
+
+Meaning: the speedrun.com send (T-1010): the key pasted, checked, saved or removed (never the key itself), the send box opened and closed, each send and speedrun.com's answer, a sent run's state read later.
+Written by SrcSendModule.Box.cs, SrcSendModule.cs; info / warning.
+
+- info `SrcSend: CTRL V - <..>.`
+- info `SrcSend: box closed (<by>)<..>`
+- info `SrcSend: box closed - the window could not open here.`
+- info `SrcSend: box closed - to Settings for the key.`
+- info `SrcSend: box opened (<..>) for <run.Category> <run.Time>.`
+- warning `SrcSend: not sent - <a.Reason>.`
+- info `SrcSend: sending <_run.Category> <_run.Time> to speedrun.com.`
+- info `SrcSend: sent - speedrun.com run <a.RunId>, awaiting verification.`
+- info `SrcSend: the box not opened - <..>.`
+- info `SrcSend: the key speedrun.com refused was removed from this PC.`
+- warning `SrcSend: the sent run not opened - <ex.Message>`
+- info `SrcSend: the sent run opened on speedrun.com.`
+- info `SrcSend: GET KEY - speedrun.com's key page opened in the browser.`
+- warning `SrcSend: GET KEY - the browser did not open: <ex.Message>`
+- info `SrcSend: PASTE - checking the key with speedrun.com.`
+- info `SrcSend: PASTE - the clipboard holds no speedrun.com key.`
+- info `SrcSend: a speedrun.com key is saved; sending finished runs <..>.`
+- warning `SrcSend: account not linked on the website - <..>.`
+- info `SrcSend: box closed with the window.`
+- info `SrcSend: finish key - this run was sent already (the Runs tab sends again).`
+- info `SrcSend: key removed from this PC (the account link on the website stays).`
+- info `SrcSend: key saved, speedrun.com account <name>.`
+- info `SrcSend: run <r.SrcRunId> on speedrun.com is now <status><..>.`
+- warning `SrcSend: run <r.SrcRunId>'s state on speedrun.com not read (HTTP <code>).`
+- info `SrcSend: sending finished runs to speedrun.com <..>.`
+- warning `SrcSend: the key was not saved - <..>.`
+- warning `SrcSend: the sent runs file not read - <ex.Message>`
+- warning `SrcSend: the sent runs file not written - <ex.Message>`
+
 ## `Staged update is`
 
 Meaning: The preloader found a downloaded update: its name and version.
@@ -3061,6 +3101,7 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - info `Upload: sending finished runs and run attempts to the website <..> (the Runs tab).`
 - info `Upload: sent runs now carry a performance summary (told once; Settings > General turns it off).`
 - info `Upload: speedrun.com account linked - runs carry its name, <name>.`
+- info `Upload: speedrun.com account linked from the game's key - runs carry its name, <name>.`
 - warning `Upload: speedrun.com link not read: <..>.`
 - warning `Upload: start state not queued: <ex.Message>`
 - info `Upload: the one-switch notice is on screen.`
