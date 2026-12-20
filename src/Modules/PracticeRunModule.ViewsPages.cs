@@ -54,11 +54,6 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TextEvents = new GUIContent("Events");
         private static readonly GUIContent TipBuildings = new GUIContent("Show the buildings the comparison run built, as it built them.");
         private static readonly GUIContent TipEvents = new GUIContent("Mark what the comparison run did: items, fights, progress.");
-        private static readonly GUIContent TextWatch = new GUIContent("Comparison run");
-        private static readonly GUIContent WordWatch = new GUIContent("WATCH"), WordStop = new GUIContent("STOP");
-        private static readonly GUIContent TextTime = new GUIContent("Time");
-        private static readonly GUIContent WordPlay = new GUIContent("PLAY"), WordPause = new GUIContent("PAUSE"),
-            WordBack = new GUIContent("-1 S"), WordFwd = new GUIContent("+1 S"), WordSlower = new GUIContent("SLOWER"), WordFaster = new GUIContent("FASTER");
 
         // --- shared pieces ------------------------------------------------------------------
 
@@ -424,74 +419,11 @@ namespace ForestOverlay.Modules
             // what the comparison run holds (or why nothing shows) is no paragraph (T-0886): the Events row's hint holds the run's counts, the Buildings row's the watch status
             if (TipTick(x, ref y, w, k, TextEvents, _replayText.text.Length > 0 ? _replayText : TipEvents, _replayMarkersCfg.Value, false)) _replayMarkersCfg.Value = !_replayMarkersCfg.Value;
 
-            y = DrawWatch(x, y, w, k);
+            // WATCH for a comparison run lives only in the Practice tab (T-0981, decisions.md: the author's QA of v0.24.482)
 #if DEV
             if (ViewsMock.ShowWatchDetails) y = DrawValueChooser(y, w);   // the mock has no such block (T-0886; kept choice still drives the bar)
 #endif
             return y + 4f;
-        }
-
-        // Watching the comparison run: the camera's switch, its clock and the keys that work.
-        private float DrawWatch(float x, float y, float w, RowLook k)
-        {
-            // one action row under the mock's rows (no band): the comparison run's start (T-0886)
-            if (MenuRows.ActionRow(x, ref y, w, k, TextWatch, _camOn ? WordStop : WordWatch, true)) ToggleReplayCamera();
-            if (!ViewsMock.ShowWatchDetails)
-            {
-                if (_camStatusText.text.Length > 0) y += UiText.DrawDim(x, y, w, _camStatusText);   // why it did not start
-                return y;
-            }
-            y += 4f;
-            y += UiText.DrawDim(x, y, w, CameraHeading);
-
-            Attempt src = Watched;
-            if (src != null && src.Samples.Count >= 2)
-            {
-                bool recorded = src.Anim != null && src.Anim.HasPose;
-                y += UiText.DrawDim(x, y, w, !recorded ? ArmsOlderText : (_armsFailed ? _armsFailText : ArmsRecordedText));
-            }
-
-            if (_camOn)
-            {
-                y += UiText.DrawDim(x, y, w, _camTimeText);
-                float set;
-                if (MenuRows.SliderRow(x, ref y, w, k, TextTime, _clock.T, 0f, Mathf.Max(0.01f, _clock.Duration), Mathf.Max(0.01f, _clock.Duration), 0.1f, 1, false, out set))
-                {
-                    _clock.T = set;
-                    _camSnap = true;
-                }
-                // the clock's keys as bare capitals on one line
-                MenuRows.RowLine(x, y, w);
-                float right = x + w;
-                right = ClockAction(right, y, k, WordFaster, 0);
-                right = ClockAction(right, y, k, WordSlower, 1);
-                right = ClockAction(right, y, k, WordFwd, 2);
-                right = ClockAction(right, y, k, WordBack, 3);
-                ClockAction(right, y, k, _clock.Paused ? WordPlay : WordPause, 4);
-                y += k.H;
-            }
-            if (_camStatusText.text.Length > 0) y += UiText.DrawDim(x, y, w, _camStatusText);
-            SyncBarHint();   // reference checks only: rebuilds the help when a bind changed
-            y += UiText.DrawDim(x, y, w, _cameraHelp);
-            return y;
-        }
-
-        // One clock action at `right`; returns the next one's right edge.
-        private float ClockAction(float right, float y, RowLook k, GUIContent word, int which)
-        {
-            float aw = MenuRows.ActionWidth(word, k.Value);
-            if (MenuRows.Action(new Rect(right - aw, y, aw, k.H), word, k.Value, true, TextAnchor.MiddleRight))
-            {
-                switch (which)
-                {
-                    case 0: _clock.Faster(); break;
-                    case 1: _clock.Slower(); break;
-                    case 2: _clock.Seek(1f); _camSnap = true; break;
-                    case 3: _clock.Seek(-1f); _camSnap = true; break;
-                    default: _clock.TogglePause(); break;
-                }
-            }
-            return right - aw - 16f;
         }
 
         // --- the PREVIEW frames (Core/SettingsParts.GetPreview; drawn by Views) -------------------
