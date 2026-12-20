@@ -1012,6 +1012,8 @@ the console's `_selectBlueprint`): ghost instantiated under the placer,
 `RestoreEquipement`, `CanJump`), `CreateMode` off. `Game/BuildMode` puts
 it away on a Quick load and pulls the captured one out after the hands.
 
+**The ghost outlives CreateMode (confirmed live 2026-12-20 by the PC tester, `tasks/notes/pc-2026-12-20d/findings.md`, T-0987).** Opening the overlay / pause puts `Create.CreateMode` down without destroying `Create._currentGhost` (`CreateMode` false, ghost `Ghost_SwapFloor(Clone)` set at andromeda right after F2 opens), so the ghost stays in the hands across a menu restore. `BuildMode.PutAway` therefore also acts on a non-null `_currentGhost` and calls `CancelPlace`.
+
 **The hands around a blueprint (IL + bridge, 2026-12-02, T-0487).**
 - Picking a page (`CreateGui.PollInput`) runs `CreateBuilding` and then
   `CloseTheBook(false)`. With `CreateMode` on, that only sets the view to
