@@ -1,0 +1,79 @@
+using ForestOverlay.Data;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // The game's settings sliders: value <-> number maps and the defaults (T-0996).
+    public class GameSlidersTests
+    {
+        [Fact]
+        public void RowsAreFoundByTheirObjectName()
+        {
+            Assert.NotNull(GameSliders.Find("Option - Fov"));
+            Assert.NotNull(GameSliders.Find("Option - Mouse SMOOTHING"));
+            Assert.NotNull(GameSliders.Find("Option - contrast"));
+            Assert.Null(GameSliders.Find("Option - Something Else"));
+            Assert.Null(GameSliders.Find("Fov"));
+            Assert.Null(GameSliders.Find(null));
+        }
+
+        [Fact]
+        public void FovShowsOnItsOwnScale()
+        {
+            GameSliders.Spec s = GameSliders.Find("Option - Fov");
+            Assert.Equal(60f, GameSliders.Number(s, 0f));
+            Assert.Equal(95f, GameSliders.Number(s, 1f));
+            Assert.Equal(78f, GameSliders.Number(s, 0.5f));      // 77.5 shown rounded, as the game's label did
+            Assert.Equal(0.5f, GameSliders.Value(s, 77.5f), 4);
+            Assert.Equal(1f, GameSliders.Value(s, 120f), 4);
+            Assert.Equal(0f, GameSliders.Value(s, 10f), 4);
+        }
+
+        [Fact]
+        public void TheOthersShowZeroToOneHundred()
+        {
+            string[] names = { "Brightness World And Day", "Brightness Caves And Night", "Contrast", "Sound Effects", "VolumeMusic", "VolumeMicrophone", "Ghost Opacity", "Mouse X Sensitivity", "Mouse Y Sensitivity", "Mouse SMOOTHING" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                GameSliders.Spec s = GameSliders.Find("Option - " + names[i]);
+                Assert.Equal(0f, GameSliders.Number(s, 0f));
+                Assert.Equal(100f, GameSliders.Number(s, 1f));
+                Assert.Equal(50f, GameSliders.Number(s, 0.5f));
+                Assert.Equal(0.25f, GameSliders.Value(s, 25f), 4);
+            }
+        }
+
+        [Fact]
+        public void OnlyTheTwoBrightnessRowsAndContrastHaveADefault()
+        {
+            Assert.Equal(0.63f, GameSliders.Find("Option - Brightness World And Day").Default, 4);
+            Assert.Equal(0f, GameSliders.Find("Option - Brightness Caves And Night").Default, 4);
+            Assert.Equal(0.4f, GameSliders.Find("Option - Contrast").Default, 4);
+            Assert.False(GameSliders.Find("Option - Fov").HasDefault);
+            Assert.False(GameSliders.Find("Option - Sound Effects").HasDefault);
+            Assert.True(GameSliders.Find("Option - Contrast").HasDefault);
+        }
+
+        [Fact]
+        public void ATypedNumberMapsToTheValueAndTextIsPlain()
+        {
+            GameSliders.Spec s = GameSliders.Find("Option - Fov");
+            float v;
+            Assert.True(GameSliders.TryValue(s, "95", out v));
+            Assert.Equal(1f, v, 4);
+            Assert.True(GameSliders.TryValue(s, "200", out v));   // clamped
+            Assert.Equal(1f, v, 4);
+            Assert.False(GameSliders.TryValue(s, "abc", out v));
+            Assert.Equal("78", GameSliders.Text(s, 0.5f));
+            Assert.Equal("40", GameSliders.Text(GameSliders.Find("Option - Contrast"), 0.4f));
+        }
+
+        [Fact]
+        public void TheDefaultTickIsReadAcrossTheBar()
+        {
+            Assert.Equal(0.4f, GameSliders.Across(14f, 10f, 20f), 4);
+            Assert.Equal(0f, GameSliders.Across(5f, 10f, 20f), 4);
+            Assert.True(float.IsNaN(GameSliders.Across(1f, 3f, 3f)));
+        }
+    }
+}

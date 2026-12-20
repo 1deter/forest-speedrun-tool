@@ -7520,6 +7520,18 @@ window is open, which stops mouse, keys, pad and hover alike. In a game
 Esc is not NGUI (`PlayerInventory.Update` -> `TogglePauseMenu`), so the
 pause menu can close under an open list.
 
+**The slider rows (live, 2026-12-20, T-0996; tasks/notes/T-0996.md).** 11 `UISlider`
+rows, a row `Option - <name>` holding `Slider` (collider, `UISlider`, input),
+`Slider/Background` (`UISprite` track), `Slider/Foreground` (`UISprite`, Filled,
+the fill and the bar's rectangle), `Slider/Thumb` (not seen), `BG`, `Label (n)`
+(`NumericOptionValueLabel`, the game's number) and, on the two brightness rows and
+Contrast, `defaultTop` / `defaultBot` (the ticks). `UISprite.enabled = false` /
+`UILabel.enabled = false` stops each drawing and the slider's mouse still works.
+`UISlider.value` is 0..1; `set_value` returns when unchanged, else runs `onChange`
+(`MenuOptions.OnChange`, which stores and applies) only while the slider is active:
+a set on a page that is not shown does not store. Stored: Fov = 60 + 35 v, volumes
+and mouse values = v, brightness / contrast / microphone / ghost opacity a Lerp.
+
 ## Loads and frame time for official runs: the profile (bridge + IL + stack samples, 2026-12-17, T-0534, v0.24.472)
 
 **Setup, and what these numbers may be compared with.** The author's PC:

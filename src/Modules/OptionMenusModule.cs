@@ -26,9 +26,13 @@ namespace ForestOverlay.Modules
     //     bottom opens upward (Dropdown.CoverBottom, I-0207);
     //   - a row lit in the hover yellow under the pointer or the keys / pad
     //     (I-0208); a click anywhere on the lit row acts.
-    // The slider rows stay the game's (no UISlider member is confirmed yet:
-    // tasks/notes/T-0780.md). A pick sets the game's own value, exactly as an
-    // arrow would. Sets nothing the arrows could not: Core, both files.
+    //   - the game's 11 slider rows (T-0996) in our slider style: the game's
+    //     slider stays the input; its track, fill, ticks, number and box are
+    //     off, ours is a hairline track, a yellow fill, a thumb and the typed
+    //     number (no unit) over the game's bar; a small default mark on the
+    //     two brightness rows and Contrast (GameSliders.ShowDefaultMark).
+    // A pick sets the game's own value, exactly as an arrow would. Sets
+    // nothing the arrows could not: Core, both files.
     // ------------------------------------------------------------------
     public sealed class OptionMenusModule : OverlayModule
     {
@@ -53,6 +57,10 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TitleWord = new GUIContent(Watermark.Word);
         private static readonly GUIContent TitleVersion = new GUIContent("V" + OverlayPlugin.PluginVersion);
         private static readonly GUIContent TitlePractice = new GUIContent(Watermark.Practice);
+        private object[] _sOwner = new object[0];     // a slider row's typing identity
+        private string[] _sText = new string[0];
+        private float[] _sFor = new float[0];
+        private static readonly Color BarBack = new Color(0.467f, 0.467f, 0.467f, 1f);
         private float _titleW = -1f, _titleVerW, _titleK = -1f;
 
         /// The game's option menu is up in the overlay's form, so this module draws the tool's
@@ -201,6 +209,7 @@ namespace ForestOverlay.Modules
                 if (OptionRows.IsFlip(count)) DrawWords(i, r, hover);
                 else DrawValue(i, r, boxW, hover, OptionRows.HasCaret(count));
             }
+            DrawSliders(k, e, listOpen);
             if (!listOpen || _row < 0) return;
             Rect op;
             if (!OptionMenus.RowOf(_row, out op)) return;
@@ -213,6 +222,60 @@ namespace ForestOverlay.Modules
             int picked = _dd.Draw(row, OptionMenus.Index(_row), "");
             if (picked >= 0) Picked(picked);
             else if (!_dd.IsOpen) _row = -1;
+        }
+
+        // The game's slider rows: our track, fill, thumb, default mark and typed number over the game's bar.
+        private void DrawSliders(float k, Event e, bool listOpen)
+        {
+            int n = OptionMenus.SliderCount;
+            if (n > _sOwner.Length)
+            {
+                _sOwner = new object[n]; _sText = new string[n]; _sFor = new float[n];
+                for (int j = 0; j < n; j++) _sOwner[j] = new object();
+            }
+            bool repaint = e.type == EventType.Repaint;
+            Vector2 m = WinPx.Mouse;
+            for (int i = 0; i < n; i++)
+            {
+                if (!OptionMenus.SliderShown(i)) continue;
+                bool typingHere = MenuRows.TypingText(_sOwner[i]) != null;
+                if (!repaint && !typingHere && e.type != EventType.MouseDown && e.type != EventType.MouseUp) continue;
+                Rect bar;
+                if (!OptionMenus.SliderBar(i, out bar)) continue;
+                if (repaint) OptionMenus.HideSlider(i);
+                GameSliders.Spec spec = OptionMenus.SliderSpec(i);
+                Rect b = new Rect(bar.x / k, bar.y / k, bar.width / k, bar.height / k);
+                float v = OptionMenus.SliderValue(i);
+                float cy = b.y + b.height * 0.5f;
+                if (repaint)
+                {
+                    bool hot = !listOpen && b.Contains(m);
+                    float px = MenuRows.Px;
+                    MenuRows.Fill(new Rect(b.x, cy, b.width, Mathf.Max(px, 1f)), BarBack);
+                    if (v > 0f) MenuRows.Fill(new Rect(b.x, cy - 0.5f, b.width * v, Mathf.Max(px, 1f) + 1f), MenuRows.Yellow);
+                    MenuRows.Fill(new Rect(b.x + b.width * v - 1f, cy - 5.5f, 2f, 11f), hot ? MenuRows.Hover : MenuRows.White);
+                    if (GameSliders.ShowDefaultMark)
+                    {
+                        float d = OptionMenus.SliderDefault(i);
+                        if (!float.IsNaN(d)) MenuRows.Fill(new Rect(b.x + b.width * d - 0.5f, cy + 7f, 1f, 5f), BarBack);
+                    }
+                }
+                if (!GameSliders.ShowNumber) continue;
+                // the number right of the bar, at the row's right edge (the bar's own end when the box is narrow)
+                Rect box;
+                float right = OptionMenus.SliderBox(i, out box) ? box.xMax / k - Dropdown.Edge : b.xMax + 60f;
+                float left = b.xMax + 8f;
+                if (right < left + 36f) right = left + 36f;
+                Rect nr = new Rect(right - 44f, b.y, 44f, b.height);
+                if (_sFor[i] != v || _sText[i] == null) { _sFor[i] = v; _sText[i] = GameSliders.Text(spec, v); }
+                string kept;
+                bool bad = typingHere && SliderNumber.Bad(MenuRows.TypingText(_sOwner[i]), spec.Min, spec.Max);
+                if (MenuRows.TypedValue(nr, _sOwner[i], _sText[i], ValueSize, listOpen, false, bad, out kept))
+                {
+                    float nv;
+                    if (GameSliders.TryValue(spec, kept, out nv)) OptionMenus.SetSlider(i, nv, "typed");
+                }
+            }
         }
 
         // A list row: the value right-aligned 8 units off the edge, a thin chevron after it.

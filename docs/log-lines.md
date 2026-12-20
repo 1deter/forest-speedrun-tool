@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-298 prefixes from 1388 log calls.
+298 prefixes from 1392 log calls.
 
 ## `ActionRecorder`
 
@@ -1520,15 +1520,17 @@ Written by Plugin.cs; error.
 Meaning: The game's option menus' < > settings as dropdowns (T-0588): how many rows were found, a setting changed by a click, Enter or a pick from the list (`<row> -> <choice> (click / Enter / list)`), or why the menu was left as arrows.
 Written by OptionMenus.cs; info / warning.
 
-- info `OptionMenus: <..> -> <..> (<how>)`
+- info `OptionMenus: <..> -> <..> (<how>)` (x2)
+- info `OptionMenus: <Sliders.Count> slider rows of the game's option menu are drawn in our slider style (the game's slider stays the input): <names>.`
 - warning `OptionMenus: <Status>.`
 - info `OptionMenus: <n> settings of the game's option menu are dropdowns; their value text, hidden while drawn: <..>.`
 - info `OptionMenus: <r.Name> has no Bwd / Fwd arrow found, its look is left to the game.`
+- info `OptionMenus: <s.Spec.Key> default tick read at <..> across the bar (the table has <..>).`
 - warning `OptionMenus: could not open a row: <ex.Message>`
 - warning `OptionMenus: could not patch the game's option menu: <ex.Message>`
 - warning `OptionMenus: could not read the option menu's rows: <ex.Message>`
 - warning `OptionMenus: could not rename <r.Name>: <ex.Message>`
-- warning `OptionMenus: could not set <..>: <ex.Message>`
+- warning `OptionMenus: could not set <..>: <ex.Message>` (x2)
 - info `OptionMenus: ghost tint colours read (<rgb.Length>).`
 - info `OptionMenus: ghost tint swatch raised x<OptionRows.SwatchBoost> (<now> -> <..>).`
 - warning `OptionMenus: reading the ghost tint colours failed: <ex.Message>`
