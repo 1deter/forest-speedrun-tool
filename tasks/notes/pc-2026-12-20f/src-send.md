@@ -24,3 +24,12 @@ Dev pair of c57d3315, 2560x1664 borderless, opacity 0. Pixels are 8x8 medians at
 - Log: no "tint pictures could not be made", no Preview: line, no Exception. One Unity "Setting mipmap mode of already created render texture" during the slot load (line 208, between Load timing lines, before any tint list opened: not T-1042).
 - Not checked: opacity other than 0 (the second cube at a higher opacity).
 - Put back: tint grey (BACK stored it), slot not saved; v0.24.485 Release pair deployed from the tag; game closed; lock released.
+
+# PR 101 T-1038 Esc while typing a slider number: PASS (e9202133 and follow-up head 68532a1e)
+Real keys (sendinput: click the FOV number, '9' '0', Esc) on both heads, title and Slot 1's pause menu.
+- Typed 90: box shows "90" + caret, PlayerPreferences.Fov stays 95 (yry-t1038-title-typed90, yry-t1038b-pause-typed).
+- First Esc: number back to 95, Fov 95, Options page stays open (yry-t1038-title-esc1b, -pause-esc1b, yry-t1038b-title-esc1b, -pause-esc1).
+- Second Esc: pause menu -> back to CONTINUE / OPTIONS / OVERLAY (yry-t1038-pause-esc2, yry-t1038b-pause-esc2). Title: Options stays, but v0.24.485 does the same (Esc at the title's Options does nothing there: yry-t1038-485-title-esc), so "as before" holds; BACK leaves.
+- Not checked: the follow-up's F2-window case (typing left under F2's window ignores its Esc).
+- Put back: Fov 95 (never changed), v0.24.485 Release pair, game closed, lock released. Slot not saved.
+- Note: remote branch claude/project-thread-dcydgl was deleted at 13:22 as merged (author's go), then re-pushed for PR 101; nothing lost.
