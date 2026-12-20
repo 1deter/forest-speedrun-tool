@@ -955,7 +955,7 @@ namespace ForestOverlay.Game
         public static bool EscTaken()
         {
             bool typing = NumberTyping != null && Alive() && NumberTyping();
-            if (!ListOpen && !typing && _escFrame != Time.frameCount && !OptionRows.Fresh(_escClosed, Time.frameCount, 2)) return false;
+            if (!OptionRows.EscOurs(ListOpen, typing, _escFrame == Time.frameCount, _escClosed, Time.frameCount)) return false;
             _escClosed = -100;
             _escFrame = Time.frameCount;
             _escAsked = true;
