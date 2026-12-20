@@ -87,11 +87,13 @@ namespace ForestOverlay.Modules
 
         private bool ListIsOpen() { return _dd.IsOpen || OptionMenus.PendingOpen; }
 
-        // A slider's number is typed now (T-1038).
+        // A slider's number is typed now on a shown row of the open menu (T-1038; a typing left behind
+        // when F2's window covered the menu does not count, so the window's Esc stays its own).
         private bool SliderTyping()
         {
+            if (!OptionMenus.MenuOpen || OptionMenus.OverlayWindow) return false;
             for (int i = 0; i < _sOwner.Length; i++)
-                if (_sOwner[i] != null && MenuRows.TypingText(_sOwner[i]) != null) return true;
+                if (_sOwner[i] != null && OptionMenus.SliderShown(i) && MenuRows.TypingText(_sOwner[i]) != null) return true;
             return false;
         }
 

@@ -947,7 +947,7 @@ namespace ForestOverlay.Game
             catch (Exception) { return false; }
         }
 
-        /// The module closed its list on an Esc key event: the game reads the same Esc a frame later
+        /// The module closed its list, or ended a typed slider number (T-1038), on an Esc key event: the game reads the same Esc a frame later
         /// (the pause menu's read follows Rewired), and must not take it for its own.
         public static void NoteEscClosed() { _escClosed = Time.frameCount; }
 
@@ -962,7 +962,7 @@ namespace ForestOverlay.Game
             return true;
         }
 
-        /// Read once by the module: Esc asked the list to close.
+        /// Read once by the module: Esc asked the list to close (or the typed number to end).
         public static bool TakeEsc()
         {
             bool a = _escAsked;
