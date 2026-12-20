@@ -446,8 +446,9 @@ concept before changing its feature. Where the code lives:
   wherever the runner is (EDIT HUD opens from the title's menu too, and
   it edits what it shows). T-0779 (author, 2026-12-16, the closing review
   of the UI pass).
-- **The title screen keeps one line: the version** (T-0604, author
-  2026-12-12; T-0709): `FOREST OVERLAY V0.24.n` beside the game's own
+- **The title screen keeps one line: the key and the version** (T-0604, author
+  2026-12-12; T-0709; the key since T-1018, author QA #43): `F2 TO OPEN OVERLAY -
+  FOREST OVERLAY V0.24.n` (the bound `panel.main` key; left out when unbound) beside the game's own
   `BUILD ID: n` at the bottom right, three font sizes to its left. **The
   game's own menu draws it**: the line is a copy of the game's
   "BUILD ID:" label with the overlay's text (`Game/TitleBuildLabel`;
