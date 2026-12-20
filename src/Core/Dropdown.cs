@@ -585,7 +585,7 @@ namespace ForestOverlay.Core
         // --- drawing ---------------------------------------------------------------
 
         // An item with a picture (the ghost tint list, T-1030): a Texture the item carries (the game's swatch cube
-        // in the tint's colour, rendered by Game/TintPictures, alpha cleared round it), drawn square.
+        // in the tint's colour, rendered by Game/TintPictures, alpha cleared round it), drawn ChipH tall at its own shape (both of the row's cubes: wide).
         private const float ChipW = 28f, ChipH = 28f, ChipGap = 8f;
 
         private float ChipRoom(int i) { return ArtOf(i) != null ? ChipWidth(ArtOf(i)) + ChipGap : 0f; }

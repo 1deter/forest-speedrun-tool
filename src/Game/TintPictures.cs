@@ -17,8 +17,8 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     internal static class TintPictures
     {
-        /// The row's cubes drawn in a picture, by name: both, as the closed row shows them (author's card, 2026-12-20);
-        /// only the first is tinted, Cube (1) is the opacity preview. { "Cube" } for the colour cube alone.
+        /// The row's cubes drawn in a picture, by name: both, as the closed row shows them (author's card, 2026-12-20).
+        /// Both carry the tint: Cube at full strength, Cube (1) at the ghost opacity. { "Cube" } for the first alone.
         private static readonly string[] Cubes = { "Cube", "Cube (1)" };
 
         private const string CameraName = "CameraGhostTint";
@@ -122,8 +122,10 @@ namespace ForestOverlay.Game
                     {
                         mats[i][c] = new Material(shared[c]);
                         mats[i][c].hideFlags = HideFlags.HideAndDontSave;
-                        if (c == 0)   // the colour cube: the tint raised as the closed row shows it, alpha 1
-                            mats[i][c].SetColor(TintId, new Color(OptionRows.Boost(tints[i].r), OptionRows.Boost(tints[i].g), OptionRows.Boost(tints[i].b), 1f));
+                        // both cubes in choice i's colour, raised as the closed row shows them: Cube at alpha 1, Cube (1)
+                        // keeping the opacity it has now (SetGhostTint gives GhostClearAlphaMenu c with a = opacity)
+                        float a = c == 0 ? 1f : shared[c].GetColor(TintId).a;
+                        mats[i][c].SetColor(TintId, new Color(OptionRows.Boost(tints[i].r), OptionRows.Boost(tints[i].g), OptionRows.Boost(tints[i].b), a));
                     }
                 }
 

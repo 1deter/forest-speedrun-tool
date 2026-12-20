@@ -52,11 +52,24 @@ namespace ForestOverlay.Tests
             float sx, sy, tx, ty;
             Assert.True(TintArtMath.Crop(p, 60f, 1.5f, shape, out sx, out sy, out tx, out ty));
             float t = (float)System.Math.Tan(30.0 * System.Math.PI / 180.0);
+            float lox = 9f, hix = -9f, loy = 9f, hiy = -9f;
             for (int i = 0; i < p.Length; i += 3)
             {
                 float nx = p[i] / p[i + 2] / (t * 1.5f) * sx + tx, ny = p[i + 1] / p[i + 2] / t * sy + ty;
                 Assert.InRange(nx, -1f, 1f); Assert.InRange(ny, -1f, 1f);
+                lox = System.Math.Min(lox, nx); hix = System.Math.Max(hix, nx); loy = System.Math.Min(loy, ny); hiy = System.Math.Max(hiy, ny);
             }
+            // the pair fills the wide picture along one side less the margin (not lost in a crop too wide or too tall)
+            Assert.True(System.Math.Max(hix - lox, hiy - loy) > 1.5f);
+            // and keeps its proportions: width / height in pixels as the view shows it
+            float viewW = 0f, viewH = 0f, vlx = 9f, vhx = -9f, vly = 9f, vhy = -9f;
+            for (int i = 0; i < p.Length; i += 3)
+            {
+                float x = p[i] / p[i + 2] * 1.5f / (t * 1.5f), y = p[i + 1] / p[i + 2] / t;
+                vlx = System.Math.Min(vlx, x); vhx = System.Math.Max(vhx, x); vly = System.Math.Min(vly, y); vhy = System.Math.Max(vhy, y);
+            }
+            viewW = vhx - vlx; viewH = vhy - vly;
+            Assert.InRange((hix - lox) * shape / (hiy - loy), viewW / viewH * 0.98f, viewW / viewH * 1.02f);
         }
 
         [Fact]
