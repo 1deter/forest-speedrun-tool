@@ -7,19 +7,24 @@ using UnityEngine;
 namespace ForestOverlay.Game
 {
     // ------------------------------------------------------------------
-    // Closing the inventory without the 220 ms hitch (T-1020; PC tester,
-    // bridge 2026-12-20, tasks/notes/pc-2026-12-20d/findings.md). Opt-in,
+    // Closing the inventory without the ~128 ms hitch (T-1020; PC tester,
+    // bridge 2026-12-20, tasks/notes/pc-2026-12-20d/findings.md and
+    // pc-2026-12-20e/T-1020.md). Opt-in,
     // off by default: it moves frame timing on a machine, so it is for the
     // speedrun.com moderators to rule on, not forced on runners.
     //
     // WHY (measured live): PlayerInventory.Open sets LocalPlayer.MainCam
     // .enabled = false and Close sets it true again. Re-enabling the camera
-    // alone costs 217-231 ms (10 of 10): Unity rebuilds the terrain's detail
-    // (grass) patches for a camera that was disabled. With the camera
-    // already enabled Close costs 11 ms.
+    // alone cost 217-231 ms in the first read, 127-129 ms in the second: Unity
+    // drops the terrain's detail (grass) patches once no camera has drawn the
+    // terrain for ~100 frames, and rebuilds them on the next draw. A camera
+    // held on with an empty mask only moved that cost; one drawing the
+    // terrain layer closes in 10 ms or less.
     //
-    // WHAT: a postfix on Open turns the camera back on but with an empty
-    // culling mask and no clearing, so it draws nothing; a postfix on Close
+    // WHAT: a postfix on Open turns the camera back on drawing the terrain
+    // layer only (Data/CamHoldRule.HeldMask) and no clearing; the inventory
+    // camera (depth 20, clears with a colour) paints over it, and world
+    // renderers stay invisible as in vanilla; a postfix on Close
     // puts the mask and clear flags back. The game's state after Close is
     // the game's own (enabled = true, original mask and flags); only which
     // camera draws changes while the inventory is open. Any failure leaves
@@ -98,21 +103,21 @@ namespace ForestOverlay.Game
                 if (!Data.CamHoldRule.ShouldHold(Enabled, _held != null, cam != null, cam != null && cam.enabled)) return;
                 _mask = cam.cullingMask;   // whole mask saved and put back; our own writers go through Mask / SetMask
                 _flags = cam.clearFlags;
-                cam.cullingMask = 0;
+                cam.cullingMask = Data.CamHoldRule.HeldMask(_mask);   // terrain only: keeps the grass built (T-1020 round 5)
                 cam.clearFlags = CameraClearFlags.Nothing;
                 cam.enabled = true;
                 _held = cam;
                 if (!_logged)
                 {
                     _logged = true;
-                    _log.LogInfo("Inventory camera: kept on but not drawing while the inventory is open (closing it skips the camera's 220 ms terrain rebuild).");
+                    _log.LogInfo("Inventory camera: kept drawing the terrain only while the inventory is open (closing it skips the ~128 ms grass rebuild).");
                 }
             }
             catch (Exception e) { Fail("hold", e); Release(); }
         }
 
         /// The camera's culling mask as the game and our other code should see it:
-        /// while the hold has it at 0, the mask it will get back on Close.
+        /// while held (terrain only), the mask it will get back on Close.
         public static int Mask(Camera cam)
         {
             return _held != null && cam == _held ? _mask : cam.cullingMask;

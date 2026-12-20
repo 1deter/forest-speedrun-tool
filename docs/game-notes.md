@@ -3529,6 +3529,12 @@ ShowContainer` {`UIWidget`, `TweenAlpha`, `TweenPosition`} > `Name`
   got-item, found-passenger and todo dictionaries: past `_endTime` it
   despawns (or destroys) the GO and sets `Grid.repositionNow`. A GO in
   the grid that is in no dictionary is never expired by the game.
+- **Signatures** (live read 2026-12-20, T-1020): `PlayerInventory.Open(IItemStorage)`
+  (one parameter; a lookup with no parameters misses it), `Close()`. Open turns
+  `LocalPlayer.MainCam` off; Unity drops the grass patches once no camera has
+  drawn the terrain (layer 26) for ~100 frames and rebuilds them on the next
+  draw (~128 ms). The inventory is drawn by `INVENTORY/BackPackVisuals/Camera/Camera`
+  (depth 20, clears with a colour, layer 23 only).
 - **Hidden**: `PlayerInventory.Open` sets the grid inactive, `Close`
   active again; the grid sits under `ToggleableHud`, which
   `HudGui.CheckHudState` sets active = `PlayerPreferences.ShowHud` (the

@@ -1044,11 +1044,11 @@ Written by InventoryReader.cs; warning.
 
 ## `Inventory camera`
 
-Meaning: The opt-in 'No freeze when closing the inventory' setting (T-1020): the first time the world camera was kept on but not drawing for an inventory, or why it could not be (a game member missing, or the camera could not be held / put back).
+Meaning: The opt-in 'No freeze when closing the inventory' setting (T-1020): the first time the world camera was kept on drawing the terrain only for an inventory, or why it could not be (a game member missing, or the camera could not be held / put back).
 Written by InventoryCamHold.cs; info / warning.
 
 - warning `Inventory camera: could not <what> the camera - <e.Message>`
-- info `Inventory camera: kept on but not drawing while the inventory is open (closing it skips the camera's 220 ms terrain rebuild).`
+- info `Inventory camera: kept drawing the terrain only while the inventory is open (closing it skips the ~128 ms grass rebuild).`
 - warning `Inventory camera: not patched - <..> not found.`
 - warning `Inventory camera: not patched - <e.Message>`
 - info `Inventory camera: released without Close (<why>).`
