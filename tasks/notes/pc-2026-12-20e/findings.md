@@ -65,3 +65,46 @@ Own 30.9 s recording with 2 synthetic placements (BuildWatch.Add), and site run
 - Replay hotkey with no comparison run (T-1027, key unbound).
 - Key rebind on Settings > KEYS then back to the title (T-1018).
 - T-0977 compare with the author's screenshot; T-0978 the author's exact path.
+
+## Hitch probes (T-0950..T-0952)
+Notes, drivers and evidence in tasks/notes/T-0950.md, T-0951.md, T-0952.md
+(commit 8288ea7b, merged here). T-0950: the 390-430 ms frame is the sweep;
+skipping it: no frame over 134 ms, +45 MB underground. T-0951: garbage from
+CaveMapDrawer.RevealMapRoutine (map held), CancelInvoke removes all 4 GCs;
+transpiler planned. T-0952: premise stale, the async door load is already on
+(1.1 s load, one 130 ms frame); no build. Author questions: +45-70 MB
+underground OK for the run file? Async door load on in runs or locked off
+until the moderators rule?
+
+## PR 93 at 51afefeb (batches 5 and 6)
+- e2e 6/7 (report tests/e2e/reports/20261220-040018.md in pr93h2), runmode same known case.
+- T-1020 FAIL: row on changes nothing (10 closes ~141 ms each, as row off ~140 ms).
+  Log at startup: "Inventory camera: not patched - PlayerInventory.Open not found."
+  PlayerInventory.Open is Open(IItemStorage); src/Game/InventoryCamHold.cs:55
+  looks it up with Type.EmptyTypes. Fix: look it up with the IItemStorage
+  parameter. Normal timeScale, restore/load/die, particles not checked (patch absent).
+  Hard: timeScale stays 1 with the inventory open.
+- T-0997 PASS: letters filter nothing, no caret (tint-typed, tint-typed2); LANGUAGE "d" -> DEUTSCH (lang-typed).
+  Cosmetic: closed row's "TINT 1" text overlaps the second cube.
+- T-1011 PASS: run file alone at 1920x1080 (t1011-general-1080): two columns, no
+  scroll. 1080p needed WINDOWED mode (SetResolution ignored in borderless); put back BORDERLESS 2560x1664.
+- T-0987 read: blueprint held -> CreateMode True, _currentGhost Ghost_SwapFloor(Clone);
+  after PlaceGhost(false) both cleared (placement itself not proven, Fire1 did not place).
+  Andromeda bridge -> labskip restart: ghost gone (labskip-after). A spot whose start
+  state has a blueprint pulls it out ("blueprint Swap_Floor pulled out").
+- T-1030 read: the tint pictures are two 3D Cube MeshRenderers per row, material
+  "GhostClearColorMenu (Instance)", shader "Custom/Ghost Object", _TintColor =
+  GhostTints[i] x ~3, alpha 1 / GhostTintOpacity. TheForest.Utils.Prefabs.GhostTints
+  Color[4] = (0.796,0.796,0.796), (0,0.392,0.784), (0.514,0,0.784), (0.254,0.784,0).
+  UIPopupList items "0".."3", atlas "SciFi Atlas". SetGhostTint clamps opacity 0.0784-0.75.
+- T-0996 read: 11 UISlider rows, numberOfSteps 0, UIProgressBar.value 0-1; stored by
+  MenuOptions.CopySettingsFromGUI: Fov 60+35v; ghost opacity SetGhostTint(i, Lerp(0.0784,0.75,v));
+  brightness world Lerp(1.5,2.3,v); caves Lerp(2,2.5,v); contrast Lerp(0.9,1.15,v);
+  microphone Lerp(0,10,v); sfx, music, mouse X/Y, smoothing = v.
+- Oddity: one shot after the first andromeda restart (andro-start) showed grass sprites upside down in the sky; not followed up.
+
+## Left
+- T-1017 (skip the Unity launcher) desk research: not started.
+- Real F7 with the window open (T-0986); key rebind then title (T-1018); T-0977 / T-0978 author's paths.
+- Config still Profile = Practice: put Race back (~/com.deter.forestoverlay.cfg.rebg99-orig) when testing ends.
+- Installed: Dev pair of 51afefeb; game at the title.
