@@ -94,7 +94,11 @@ namespace ForestOverlay.Data
         /// 90 s later, or when Steam is not running 10 s after the ask.
         /// Deletes itself. CRLF on every OS; the caller writes it as UTF-8
         /// without a BOM, read after `chcp 65001` (a non-ASCII exe path).
-        public static string RelaunchScript(int pid, string exePath)
+        ///
+        /// `hidden` (T-0990): a .vbs run by wscript started it with no
+        /// window (RelaunchVbs), so the "reopen minimized" line is left out;
+        /// without it (the fallback) the script reopens itself minimized.
+        public static string RelaunchScript(int pid, string exePath, bool hidden = false)
         {
             string exe = exePath ?? "";
             string name, dir;
@@ -103,7 +107,7 @@ namespace ForestOverlay.Data
             {
                 "@echo off",
                 "chcp 65001 >nul",
-                "if not \"%~1\"==\"min\" (start \"\" /min cmd /c \"\"%~f0\" min\" & exit /b)",
+                hidden ? "rem started hidden" : "if not \"%~1\"==\"min\" (start \"\" /min cmd /c \"\"%~f0\" min\" & exit /b)",
                 "set DOORSTOP_DISABLE=",
                 "set DOORSTOP_INITIALIZED=",
                 "set DOORSTOP_INVOKE_DLL_PATH=",
@@ -146,6 +150,39 @@ namespace ForestOverlay.Data
                 ""
             };
             return string.Join("\r\n", lines);
+        }
+
+        /// The tiny script that starts the relaunch .cmd with no console
+        /// window (T-0990): `wscript <file>.vbs` runs it with window style 0
+        /// and deletes itself. The caller hands this file to explorer, and
+        /// writes it with VbsBytes (UTF-16LE with a BOM, which wscript
+        /// reads whatever the path holds). A quote in the path is doubled.
+        public static string RelaunchVbs(string cmdPath)
+        {
+            string p = (cmdPath ?? "").Replace("\"", "\"\"");
+            string[] lines = new string[]
+            {
+                "On Error Resume Next",
+                "CreateObject(\"WScript.Shell\").Run \"\"\"" + p + "\"\"\", 0, False",
+                "CreateObject(\"Scripting.FileSystemObject\").DeleteFile WScript.ScriptFullName",
+                ""
+            };
+            return string.Join("\r\n", lines);
+        }
+
+        /// UTF-16LE with a BOM: the encoding wscript reads for a .vbs with a non-ASCII path.
+        public static byte[] VbsBytes(string text)
+        {
+            byte[] body = new System.Text.UnicodeEncoding(false, false).GetBytes(text ?? "");
+            byte[] all = new byte[body.Length + 2];
+            all[0] = 0xFF; all[1] = 0xFE;
+            System.Array.Copy(body, 0, all, 2, body.Length);
+            return all;
+        }
+
+        public static string RelaunchRouteLine(bool hidden)
+        {
+            return "Update: the relaunch script runs " + (hidden ? "hidden through wscript (no console window)." : "as a .cmd through explorer (the .vbs could not be written).");
         }
 
         /// A Windows path's folder and file name, split at the last \ or /

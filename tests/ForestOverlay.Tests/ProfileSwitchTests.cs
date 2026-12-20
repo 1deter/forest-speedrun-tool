@@ -84,6 +84,40 @@ namespace ForestOverlay.Tests
             Assert.Contains(@"cd /d ""C:\""", a);
         }
 
+        [Fact]
+        public void HiddenScriptDropsTheMinimizedReopen()
+        {
+            string hidden = ProfileSwitch.RelaunchScript(1, @"C:\TheForest.exe", true);
+            string shown = ProfileSwitch.RelaunchScript(1, @"C:\TheForest.exe");
+            Assert.DoesNotContain("/min", hidden);
+            Assert.Contains("/min", shown);
+            Assert.Contains("PID eq 1", hidden);
+        }
+
+        [Fact]
+        public void VbsRunsTheCmdWithWindowStyleZeroAndDeletesItself()
+        {
+            string v = ProfileSwitch.RelaunchVbs(@"C:\Users\Ana Müller\AppData\Local\Temp\ForestOverlay-relaunch.cmd");
+            Assert.Contains("Run \"\"\"C:\\Users\\Ana Müller\\AppData\\Local\\Temp\\ForestOverlay-relaunch.cmd\"\"\", 0, False", v);
+            Assert.Contains("DeleteFile WScript.ScriptFullName", v);
+            Assert.Equal(v.Split('\n').Length, v.Split(new[] { "\r\n" }, System.StringSplitOptions.None).Length);
+        }
+
+        [Fact]
+        public void VbsIsWrittenAsUtf16LittleEndianWithABom()
+        {
+            byte[] b = ProfileSwitch.VbsBytes("Aü");
+            Assert.Equal(new byte[] { 0xFF, 0xFE, 0x41, 0x00, 0xFC, 0x00 }, b);
+            Assert.Equal(new byte[] { 0xFF, 0xFE }, ProfileSwitch.VbsBytes(null));
+        }
+
+        [Fact]
+        public void RouteLineSaysWhichRoute()
+        {
+            Assert.Contains("hidden through wscript", ProfileSwitch.RelaunchRouteLine(true));
+            Assert.Contains(".cmd through explorer", ProfileSwitch.RelaunchRouteLine(false));
+        }
+
         [Theory]
         [InlineData(@"C:\Games\The Forest\TheForest.exe", @"C:\Games\The Forest", "TheForest.exe")]
         [InlineData(@"D:/Steam/The Forest/TheForest.exe", @"D:/Steam/The Forest", "TheForest.exe")]

@@ -7200,6 +7200,14 @@ Why the tool switch's relaunch first came back without ForestOverlay
   through Steam (new `TheForest.exe` a child of `steam.exe`) 4 s after
   Restart now, both directions, with Unity's "TheForest Configuration"
   dialog as on any Steam start.
+- **Hidden console (T-0990, not yet proved live):** explorer is handed a
+  tiny `.vbs` (`CreateObject("WScript.Shell").Run """<cmd>""", 0, False`,
+  UTF-16LE with a BOM) instead of the `.cmd`, so wscript runs the cmd with
+  window style 0 and no console shows; the cmd's parent is then wscript, a
+  child of explorer, not the game. Falls back to the `.cmd` if the `.vbs`
+  cannot be written. The `Update: the relaunch script runs ...` line says
+  which route ran. Still to prove: no console window, the game back with
+  BepInEx, `Running` going `0x0`.
 
 ## The Options display mode row (IL, 2026-12-12, T-0587)
 

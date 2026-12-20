@@ -324,12 +324,24 @@ namespace ForestOverlay.Modules
         // the game lives, and the game's environment turns BepInEx off in a
         // child (ProfileSwitch.RelaunchScript). The patcher installs a staged
         // update on that start.
-        private static void Relaunch()
+        private void Relaunch()
         {
             System.Diagnostics.Process self = System.Diagnostics.Process.GetCurrentProcess();
-            string script = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ForestOverlay-relaunch.cmd");
-            System.IO.File.WriteAllText(script, ProfileSwitch.RelaunchScript(self.Id, self.MainModule.FileName), new System.Text.UTF8Encoding(false));
-            System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo("explorer.exe", "\"" + script + "\"");
+            string tmp = System.IO.Path.GetTempPath();
+            string script = System.IO.Path.Combine(tmp, "ForestOverlay-relaunch.cmd");
+            string vbs = System.IO.Path.Combine(tmp, "ForestOverlay-relaunch.vbs");
+            string handed = script;
+            bool hidden = false;
+            try
+            {
+                System.IO.File.WriteAllBytes(vbs, ProfileSwitch.VbsBytes(ProfileSwitch.RelaunchVbs(script)));
+                hidden = true;
+                handed = vbs;
+            }
+            catch (System.Exception) { }
+            System.IO.File.WriteAllText(script, ProfileSwitch.RelaunchScript(self.Id, self.MainModule.FileName, hidden), new System.Text.UTF8Encoding(false));
+            Ctx.Log.LogInfo(ProfileSwitch.RelaunchRouteLine(hidden));   // log: Update
+            System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo("explorer.exe", "\"" + handed + "\"");
             psi.UseShellExecute = false;
             System.Diagnostics.Process.Start(psi);
             Application.Quit();
