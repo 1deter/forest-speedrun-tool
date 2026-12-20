@@ -663,8 +663,10 @@ namespace ForestOverlay.Modules
             }
             y += 14f;
 
-            // the Tool row, between two rules
-            MenuRows.RowLine(x, y, colW);
+            // the Tool row, between two rules - drawn straight, not by RowLine: RowLine leaves out a rule
+            // where another page's last band happened to end (its band end is never cleared), and the
+            // author found these two missing (QA #38, card 2026-12-20, T-0990)
+            MenuRows.Fill(new Rect(x, y, colW, MenuRows.Px), MenuRows.Line);
             MenuRows.Text(new Rect(x, y, colW * 0.5f, RowH), ToolText, RowSize, TextAnchor.MiddleLeft, MenuRows.White, false);
             bool run = RunToolLoaded;
             bool pracOff = PackNotLoaded() || _switching;
@@ -672,7 +674,7 @@ namespace ForestOverlay.Modules
             Seg(new Rect(rxs, y, _runW + 2f, RowH), RunText, run, _switching);
             Seg(new Rect(px, y, _pracW + 2f, RowH), PracticeText, !run, pracOff && run);
             y += RowH;
-            MenuRows.RowLine(x, y, colW);
+            MenuRows.Fill(new Rect(x, y, colW, MenuRows.Px), MenuRows.Line);
             y += 8f;
 
             if (PackNotLoaded())
