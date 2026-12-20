@@ -2339,3 +2339,5 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   having to vertically scroll"; replaces *A page fills its right-hand
   side*'s "the run file ... stays one column"; T-1011, built on T-0964's
   ColumnSplit once PR 88 is merged).
+
+- **The switch-tool window's lines** (author, 2026-12-20, card on QA #38, T-0990): the lines he missed are the two around the Tool row on Updates (as the mock), not lines inside the switch box; the box stays as the mock.
