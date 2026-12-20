@@ -80,7 +80,7 @@ namespace ForestOverlay.Modules
         private const int MRowSize = MenuRows.LabelSize;
         private static readonly GUIContent ArrowText = new GUIContent("\u2192");
         private static readonly GUIContent PlusText = new GUIContent("+");
-        private static readonly GUIContent DotsText = new GUIContent("...");
+        private static readonly GUIContent DotsText = new GUIContent(RemapWords.WaitingText);
         private static readonly GUIContent NoMatchText = new GUIContent("NO ACTION MATCHES");
         private readonly GUIContent _filterShownText = new GUIContent("");
         private readonly GUIContent _armedText = new GUIContent("");

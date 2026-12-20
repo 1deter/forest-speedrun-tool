@@ -26,6 +26,23 @@ namespace ForestOverlay.Data
             new[] { "Take", "", "Take / use", "interact pick up use e" },
         };
 
+        // Actions the game's Default mouse map binds (docs/game-notes.md *Keys with two actions*: left =
+        // Equip + Fire1, right = Combine + AltFire, X / Y = Mouse X / Mouse Y), by the game's action name: the
+        // words a runner types to find an action that is on the mouse (T-1025). The wheel is bound only in
+        // the Menu map, so no listed action has "wheel" by default. Searched only, the row keeps its words.
+        private static readonly string[][] MouseTable =
+        {
+            new[] { "Fire1", "mouse click left button attack" },
+            new[] { "Equip", "mouse click left button" },
+            new[] { "AltFire", "mouse click right button block" },
+            new[] { "Combine", "mouse click right button" },
+            new[] { "Mouse X", "mouse look turn camera" },
+            new[] { "Mouse Y", "mouse look turn camera" },
+        };
+
+        /// What a runner may press for an action: shown on the waiting line (T-1025).
+        public const string WaitingText = "PRESS A KEY, MOUSE BUTTON OR WHEEL";
+
         /// The action categories a runner never remaps: menus and chat (docs/game-notes.md).
         public static readonly int[] HiddenCategories = { 1, 7 };
 
@@ -51,6 +68,8 @@ namespace ForestOverlay.Data
             string[] r = Find(name, axis, negative);
             string s = Row(name, axis, negative, label) + " " + (name ?? "") + " " + (label ?? "");
             if (r != null) s += " " + r[3];
+            for (int i = 0; name != null && i < MouseTable.Length; i++)
+                if (string.Equals(MouseTable[i][0], name, StringComparison.Ordinal)) s += " " + MouseTable[i][1];
             return s.ToLowerInvariant();
         }
 
