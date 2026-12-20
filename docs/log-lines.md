@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-298 prefixes from 1386 log calls.
+298 prefixes from 1388 log calls.
 
 ## `ActionRecorder`
 
@@ -1535,6 +1535,8 @@ Written by OptionMenus.cs; info / warning.
 - info `OptionMenus: the game switched <b.name> (<..>) back on - switched off again at the next draw, so it may still show (T-0879).`
 - info `OptionMenus: the ghost tint colours could not be read yet; the tint list shows TINT 1-4.`
 - info `OptionMenus: the ghost tint swatch has no _TintColor material, left as the game draws it.`
+- info `OptionMenus: the tint list's pictures are made from the game's cube (<t.Length> tints), again at each open.`
+- info `OptionMenus: the tint pictures could not be made (<why>); the tint list shows TINT 1-4.`
 
 ## `Paint`
 

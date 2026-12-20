@@ -573,18 +573,28 @@ namespace ForestOverlay.Core
 
         // --- drawing ---------------------------------------------------------------
 
-        // An item with a picture (the ghost tint list, T-0710 / T-0722): the game's flat tilted swatch cube in the
-        // tint's colour, drawn by Core/CubeIcon (the ghost shader on a GUI quad followed the world's light).
-        private const float ChipW = 27f, ChipH = 24f, ChipGap = 8f;   // ChipH x CubeImage.Aspect wide
+        // An item with a picture (the ghost tint list, T-1030): a Texture the item carries (the game's swatch cube
+        // in the tint's colour, rendered by Game/TintPictures, alpha cleared round it), drawn square.
+        private const float ChipW = 28f, ChipH = 28f, ChipGap = 8f;
 
-        private float ChipRoom(int i) { return _items[i].Art is Color ? ChipW + ChipGap : 0f; }
+        private float ChipRoom(int i) { return ArtOf(i) != null ? ChipW + ChipGap : 0f; }
+
+        private Texture ArtOf(int i)
+        {
+            Texture t = _items[i].Art as Texture;
+            return t != null ? t : null;   // a destroyed texture reads as none
+        }
 
         // Item i's picture at x, centred in a row of height h; returns where its text starts.
         private float Chip(int i, float x, float y, float h)
         {
-            object art = _items[i].Art;
-            if (!(art is Color)) return x;
-            CubeIcon.Draw(x, y + h * 0.5f, ChipH, (Color)art);
+            Texture art = ArtOf(i);
+            if (art == null) return x;
+            if (Event.current != null && Event.current.type == EventType.Repaint)
+            {
+                float k = WinPx.K, side = Mathf.Round(ChipH * k);
+                WinPx.DrawTexturePx(new Rect(Mathf.Round(WinPx.PxOf(x)), Mathf.Floor((y + h * 0.5f) * k - side * 0.5f + 0.5f), side, side), art);
+            }
             return x + ChipW + ChipGap;
         }
 

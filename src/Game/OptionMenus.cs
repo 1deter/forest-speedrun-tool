@@ -123,7 +123,7 @@ namespace ForestOverlay.Game
             {
                 // the module stopped drawing: the game's own row titles show (and its ON / OFF choices); drawing again renames them
                 _titlesOn = alive;
-                if (!alive) { for (int i = 0; i < Rows.Count; i++) { RestoreTitle(Rows[i]); Rows[i].LastSeen = null; } UnboostSwatch(); ShowGamePieces(); }
+                if (!alive) { for (int i = 0; i < Rows.Count; i++) { RestoreTitle(Rows[i]); Rows[i].LastSeen = null; } UnboostSwatch(); FreeTintArt(); ShowGamePieces(); }
             }
             return alive;
         }
@@ -206,6 +206,7 @@ namespace ForestOverlay.Game
             _menu = null;
             for (int i = 0; i < Rows.Count; i++) RestoreTitle(Rows[i]);
             UnboostSwatch();
+            FreeTintArt();
             ShowGamePieces();
             Rows.Clear();
             OpenShut();
@@ -244,6 +245,7 @@ namespace ForestOverlay.Game
             if (!ReferenceEquals(_menu, __instance)) return;
             _menu = null;
             UnboostSwatch();   // the swatch's colour is the game's again once Options closes
+            FreeTintArt();
             ShowGamePieces();
             Rows.Clear();
             _pending = -1;
@@ -513,21 +515,42 @@ namespace ForestOverlay.Game
             }
         }
 
-        private static object[] _tintArt;      // the tint list's pictures: each tint's Color, boxed once
+        private static Texture2D[] _tintPics;   // the open tint list's pictures (made per open, destroyed at the next / on close)
+        private static string _picWhy;          // the last reason the pictures could not be made (logged once per reason)
+        private static bool _picLogged;
 
-        /// The tint list's pictures: per GhostTint index the tint's colour (Core/CubeIcon draws the game's flat tilted cube
-        /// in it, T-0710); null while the colours are unknown.
-        public static object[] TintArt()
+        /// The tint list's pictures for swatch row `row`: per GhostTint index the game's own cube in that tint,
+        /// rendered by us now (Game/TintPictures, T-1030; the colour follows the world's light, so it is made each
+        /// time the list opens). Null when a piece is missing: the list then shows TINT 1-4 as words.
+        public static object[] TintArt(int row)
         {
-            if (_tintArt != null) return _tintArt;
-            int[] rgb = TintColours();
-            if (rgb == null) return null;
-            object[] art = new object[rgb.Length];
-            for (int i = 0; i < rgb.Length; i++)
-                art[i] = new Color(((rgb[i] >> 16) & 255) / 255f, ((rgb[i] >> 8) & 255) / 255f, (rgb[i] & 255) / 255f, 1f);
-            _tintArt = art;
-            return _tintArt;
+            FreeTintArt();
+            if (row < 0 || row >= Rows.Count || !Rows[row].Swatch || Rows[row].Holder == null) return null;
+            TintColours();
+            if (_tintCol == null) return null;
+            string why;
+            Texture2D[] t = TintPictures.Make(Rows[row].Holder, _tintCol, out why);
+            if (t == null)
+            {
+                if (why != _picWhy) { _picWhy = why; _log.LogInfo("OptionMenus: the tint pictures could not be made (" + why + "); the tint list shows TINT 1-4."); }
+                return null;
+            }
+            _picWhy = null;
+            _tintPics = t;
+            if (!_picLogged) { _picLogged = true; _log.LogInfo("OptionMenus: the tint list's pictures are made from the game's cube (" + t.Length + " tints), again at each open."); }
+            object[] art = new object[t.Length];
+            for (int i = 0; i < t.Length; i++) art[i] = t[i];
+            return art;
         }
+
+        /// The tint pictures destroyed (the list closed, the menu closed, Uninstall).
+        public static void FreeTintArt()
+        {
+            TintPictures.Free(_tintPics);
+            _tintPics = null;
+        }
+
+        private static Color[] _tintCol;      // GhostTints as the game holds them (float channels), once read
 
         private static int[] _tints;          // the four ghost tints as 0xRRGGBB, once read
         private static int _tintTried = -999; // the frame of the last failed read (tried again a second later)
@@ -562,6 +585,7 @@ namespace ForestOverlay.Game
                 int[] rgb = new int[c.Length];
                 for (int i = 0; i < c.Length; i++) rgb[i] = OptionRows.Rgb(c[i].r, c[i].g, c[i].b);
                 _tints = rgb;
+                _tintCol = c;
                 _log.LogInfo("OptionMenus: ghost tint colours read (" + rgb.Length + ").");
                 return _tints;
             }

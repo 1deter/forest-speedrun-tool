@@ -125,9 +125,8 @@ namespace ForestOverlay.Modules
             List<string> choices = OptionMenus.Items(row);
             if (choices == null) return;
             _row = row;
-            // the choices by name until the game's own tint pictures are confirmed (author's card 2026-12-20:
-            // the game's cubes; our drawn ones looked odd, T-0997)
-            _items = OptionRows.Items(OptionMenus.Name(row), choices);
+            // the tint list shows the game's own cube per tint, rendered now (T-1030); the words when that fails
+            _items = OptionRows.Items(OptionMenus.Name(row), choices, OptionMenus.Swatch(row) ? OptionMenus.TintArt(row) : null);
             _dd.NoFilter = OptionMenus.Swatch(row);   // the tint list is a plain pick list, no typing (author QA #41); other lists keep theirs
             _openChoices = new string[choices.Count];
             choices.CopyTo(_openChoices);

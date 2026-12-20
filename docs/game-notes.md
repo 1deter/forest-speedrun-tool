@@ -7467,7 +7467,24 @@ Live `GhostTints` (Color[4]): (0.796, 0.796, 0.796), (0, 0.392, 0.784),
 (0.514, 0, 0.784), (0.254, 0.784, 0). The shader draws them about ten
 times darker (Tint 2 at 66%: pixels ~(15,17,25) on a ~(13,13,13) row), the
 same with the plugin uninstalled; `Cube (1)` previews the opacity, not a
-second colour. `LANGUAGE` is the one row whose `Popup List`
+second colour. **The swatch's picture, drawn by a camera of ours (live,
+forest-researcher 2026-12-20, T-1030).** The cubes: layer 1, mesh `Cube`
+(bounds 1 x 1 x 1), localScale 20 (lossyScale 0.05), `sharedMaterial` the
+shared `GhostClearColorMenu` / `GhostClearAlphaMenu` - **never read
+`.material` on them** (it clones the material and the row's cube stops
+following `SetGhostTint`; the "(Instance)" of the first read was that). The
+x3 on `_TintColor` is the plugin's (`OptionMenus.BoostSwatch`). They are drawn
+by the menu's own camera `CameraGhostTint` (title `TitleScreen/`, game
+`HudGui/PauseMenu/`): cullingMask 2, clearFlags Depth, perspective, field
+of view 60, at the UI camera's position, no rotation; title: the cube is
+at camera-local (1.136, 0.596, 2.076), seen about 32 degrees off axis (its
+outline depends on that). The shader writes **no alpha** (renderQueue 2900,
+two passes: the colour added over what is behind, a black rim). Its colour
+follows the world's ambient (the game's own row cube: 185 by day, 134 at
+night; title 138); a render of ours elsewhere gets the same value, so a
+picture is rendered when the list opens. A RenderTexture is sRGB in this
+linear project: drawn as is it shows 255 * (v/255)^2.2 (gotcha 132), so
+ours is read back into a linear Texture2D. `LANGUAGE` is the one row whose `Popup List`
 collider is already on: a click on its value opens NGUI's own dropdown,
 and it has arrows too. Not shown here: `Low Quality Physics`,
 `Reflection Mode` (no arrows), `VolumetricType` (twice), `DOF`, `Grass
