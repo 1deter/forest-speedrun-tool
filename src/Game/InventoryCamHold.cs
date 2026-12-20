@@ -118,13 +118,14 @@ namespace ForestOverlay.Game
         /// end the inventory without Close, which would leave the world camera drawing nothing.
         public static void Tick()
         {
-            if (_held == null) return;
+            if (ReferenceEquals(_held, null)) return;   // not ==: a camera a load destroyed is still a hold to end
             try
             {
                 string why = null;
                 Camera now = _mainCam != null ? _mainCam.GetValue(null) as Camera : null;
                 if (_held == null || now != _held) why = "the camera changed";   // destroyed (load) or replaced
-                else if (!InventoryOpen()) why = "the inventory is no longer open";
+                // the view read boxes and makes a string: every 15 frames is soon enough
+                else if (Time.frameCount % 15 == 0 && !InventoryOpen()) why = "the inventory is no longer open";
                 if (why == null) return;
                 Release();
                 if (_log != null) _log.LogInfo("Inventory camera: released without Close (" + why + ").");

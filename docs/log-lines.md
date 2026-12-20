@@ -1664,7 +1664,7 @@ Written by CameraTrim.cs, EndgameLoader.cs, LoadWaitSpeed.cs, PerfPatches.cs, Ti
 - info `Performance: grass controller's Update skipped while its camera is Unity's current one (a load) - a texture rebuild there crashes Unity.`
 - info `Performance: particle camera back on (<why>); mask <before> -> <..> (cleared <_pcamAdded>); sun shadows <..>.`
 - info `Performance: particle camera left on - <..>.`
-- info `Performance: particle camera off, the main camera draws its layers (mask bits <_pcamBits>); mask <maskBefore> -> <cam.cullingMask>; sun shadows <shadowsBefore> -> <..>.`
+- info `Performance: particle camera off, the main camera draws its layers (mask bits <_pcamBits>); mask <maskBefore> -> <..>; sun shadows <shadowsBefore> -> <..>.`
 - warning `Performance: particles in the main camera failed: <ex.Message>`
 - info `Performance: surface world back on the main camera (<why>; terrain, <back> tree billboards).`
 - warning `Performance: surface world off in caves failed: <ex.Message>`

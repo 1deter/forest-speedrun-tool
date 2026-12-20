@@ -328,11 +328,12 @@ namespace ForestOverlay.Game
         private void ReleaseParticles(string why)
         {
             if (_pcamCam == null && _pcamComp == null) return;
-            int before = _pcamCam != null ? _pcamCam.cullingMask : 0;
-            if (_pcamCam != null) _pcamCam.cullingMask &= ~_pcamAdded;
+            // through the inventory hold (T-1020): while it is on, the saved mask is the real one
+            int before = _pcamCam != null ? InventoryCamHold.Mask(_pcamCam) : 0;
+            if (_pcamCam != null) InventoryCamHold.SetMask(_pcamCam, InventoryCamHold.Mask(_pcamCam) & ~_pcamAdded);
             if (_pcamComp != null) _pcamComp.enabled = true;
             _log.LogInfo("Performance: particle camera back on (" + why + "); mask " + before + " -> " +
-                         (_pcamCam != null ? _pcamCam.cullingMask : 0) + " (cleared " + _pcamAdded + "); sun shadows " +
+                         (_pcamCam != null ? InventoryCamHold.Mask(_pcamCam) : 0) + " (cleared " + _pcamAdded + "); sun shadows " +
                          ShadowModes(_pcamComp) + ".");
             _pcamCam = null;
             _pcamComp = null;
@@ -374,7 +375,7 @@ namespace ForestOverlay.Game
                 }
                 _pcamBits = ((LayerMask)_pcamLayers.GetValue(comp)).value;
                 string shadowsBefore = ShadowModes(comp);
-                int maskBefore = cam.cullingMask;
+                int maskBefore = InventoryCamHold.Mask(cam);
                 Light[] lights = _pcamLights.GetValue(comp) as Light[];
                 if (lights != null)
                     for (int i = 0; i < lights.Length; i++)
@@ -383,14 +384,14 @@ namespace ForestOverlay.Game
                 _pcamCam = cam;
                 _pcamComp = comp;
                 CutBits = _pcamBits;
-                int missing = _pcamBits & ~cam.cullingMask;
+                int missing = _pcamBits & ~InventoryCamHold.Mask(cam);
                 if (missing != 0)
                 {
-                    cam.cullingMask |= missing;
+                    InventoryCamHold.SetMask(cam, InventoryCamHold.Mask(cam) | missing);
                     _pcamAdded |= missing;
                 }
                 _log.LogInfo("Performance: particle camera off, the main camera draws its layers (mask bits " + _pcamBits + "); mask " +
-                             maskBefore + " -> " + cam.cullingMask + "; sun shadows " + shadowsBefore + " -> " + ShadowModes(comp) + ".");
+                             maskBefore + " -> " + InventoryCamHold.Mask(cam) + "; sun shadows " + shadowsBefore + " -> " + ShadowModes(comp) + ".");
             }
             else if (_pcamComp == null || _pcamComp.enabled)
             {
@@ -399,10 +400,10 @@ namespace ForestOverlay.Game
                 ReleaseParticles("the game switched it on again - left to it");
                 return;
             }
-            int absent = _pcamBits & ~cam.cullingMask;
+            int absent = _pcamBits & ~InventoryCamHold.Mask(cam);
             if (absent != 0)
             {
-                cam.cullingMask |= absent;
+                InventoryCamHold.SetMask(cam, InventoryCamHold.Mask(cam) | absent);
                 _pcamAdded |= absent;
             }
         }
