@@ -1,6 +1,6 @@
 # PC game tester handover, 2026-12-20 ~00:35 UTC (thread jdeg0p)
 
-Locks: game lock held by `pc-tester-jdeg0p` (take over: `loop.py lock release game --by pc-tester-jdeg0p` then take under the new name). Release lock free.
+Locks: both free at handover (take the game lock under your own name).
 Install: shipped v0.24.482 pair (ForestOverlay.dll c39d5a97..., Practice cb6be746...), cfg Profile = Race, uploads off.
 Live site: test category `e2e-new-game` (published, start = newgame, difficulty normal, src = 02q88072/5q84dgkl; author allowed 2026-12-19).
 
@@ -16,8 +16,8 @@ Live site: test category `e2e-new-game` (published, start = newgame, difficulty 
 - PR 91 pass (claude/pr91-check).
 
 ## Running / left (in order)
-1. PR 95 tester (claude/pr95-check) - running at handover; never a real speedrun.com send, never the real key.
-2. Tag v0.24.483 at 2b713820 (batch 25, PR 96; version/changelog checked) - the push was blocked by auto mode, needs the author's approval. Then smoke T-1022 (e2e --smoke on the tag's Dev, Release the runners' way, GAME split + search opens a setting's page, a sent run's perf.phase lines, Edit HUD's whole Esc cap); evidence on T-1022.
+1. Done: PR 95 (claude/pr95-check: 1,3,4,7,8 pass; real-key path, ENTER-does-nothing and Runs-tab send not reached). v0.24.483 tagged at 2b713820, both DLLs attached.
+2. Next: smoke T-1022 (e2e --smoke on the tag's Dev, Release the runners' way, GAME split + search opens a setting's page, a sent run's perf.phase lines, Edit HUD's whole Esc cap); evidence on T-1022.
 3. PR 93: T-0998, T-1006 drag, T-0978 F2 lead.
 4. Author QA items T-0972..0975, 0977, 0979, 0980, 0987, 1016 (live repro), 1017 (Unity launcher skip research), 1020 (hitch on meds / equip / inventory) - regression list docs/tests/2026-12-19-author-v0.24.482.md.
 5. T-0966 periodic hitches A/B (FrameTimer.SpikeMs=8, stack sample), hitch probes T-0950..T-0952, T-0721 e2e runmode with e2e-new-game, perf T-0534/T-0816.
