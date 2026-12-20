@@ -490,10 +490,12 @@ namespace ForestOverlay.Modules
                 if (!underBand) Fill(new Rect(0f, y, tw, Ln), Rule);   // none right under the band
             }
             int nameCol = r.Off ? CGrey : hot || kf ? CWhite : CDim;
-            T(0f, y, nameW, LRow, r.Name, 16, TextAnchor.MiddleLeft, nameCol);
+            // the name starts at the band's left padding, as the group's heading does (T-1012)
+            float nx = MenuRows.BandPad, nw = Math.Max(0f, nameW - nx);
+            T(nx, y, nw, LRow, r.Name, 16, TextAnchor.MiddleLeft, nameCol);
             if (ReferenceEquals(r.Cat, _runOnCat) && Time.unscaledTime < _runOnUntil)
-                T(r.NameW + 12f, y + 1f, Math.Max(0f, nameW - r.NameW - 12f), LRow, RunIsOn, 13, TextAnchor.MiddleLeft, CRed);
-            else if (r.Tag.Length > 0) T(r.NameW + 12f, y + 1f, Math.Max(0f, nameW - r.NameW - 12f), LRow, r.Tag, 11, TextAnchor.MiddleLeft, CGrey);
+                T(nx + r.NameW + 12f, y + 1f, Math.Max(0f, nw - r.NameW - 12f), LRow, RunIsOn, 13, TextAnchor.MiddleLeft, CRed);
+            else if (r.Tag.Length > 0) T(nx + r.NameW + 12f, y + 1f, Math.Max(0f, nw - r.NameW - 12f), LRow, r.Tag, 11, TextAnchor.MiddleLeft, CGrey);
             T(xRec, y, _lwRecord, LRow, r.Record, 13, TextAnchor.MiddleLeft, r.Off ? CGrey : CDim);
             T(xBy, y, _lwBy, LRow, r.By, 13, TextAnchor.MiddleLeft, r.Off ? CGrey : CDim);
             bool none = r.Best == "NO RUN YET";
