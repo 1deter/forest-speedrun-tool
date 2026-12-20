@@ -192,9 +192,9 @@ namespace ForestOverlay.Modules
             TerrainDump.Log = Ctx.Log;
             WorldDump.Log = Ctx.Log;
 #endif
-            // The Perf line's Frame lines (Core/PerfMonitor), in both builds.
-            FrameTimer.Install(_host);
-            FrameTimer.Log = Ctx.Log;
+            // FrameTimer is installed by the plugin (Plugin.Awake), run file included, without the
+            // per-camera marks: the practice file turns them on (the Frame lines' camera breakdown).
+            FrameTimer.CameraHooks = true;
 
             _limitSizeCfg = Ctx.Config.Bind("DebugViews", "LimitVolumeSize", true,
                 "Hide collider/trigger volumes whose largest side exceeds MaxVolumeSize.");

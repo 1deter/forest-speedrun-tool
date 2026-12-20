@@ -126,6 +126,15 @@ namespace ForestOverlay.Core
             f.LoadHint = load ? _loadHint : PerfSampler.LoadPlain;
             int cave = ctx.WorldEvents != null ? ctx.WorldEvents.CurrentCaveIndex : -1;
             f.Area = PerfReads.InEndgame() ? PerfSampler.AreaEndgame : cave >= 0 ? PerfSampler.AreaCave + cave : PerfSampler.AreaSurface;
+            // The frame DtMs is the length of: the last finished frame's work plus the present
+            // wait after it (this frame's, so its start is marked first: FrameTimer.MarkFrameStart).
+            FrameTimer.MarkFrameStart();
+            float pw, pp, ps, pr; bool pstep;
+            if (FrameTimer.Timeline.LastPhases(System.Diagnostics.Stopwatch.Frequency, out pw, out pp, out ps, out pr, out pstep))
+            {
+                f.HasPhases = true; f.PhysicsStep = pstep;
+                f.WaitMs = pw; f.PhysicsMs = pp; f.ScriptsMs = ps; f.RenderMs = pr;
+            }
             Transform t = ctx.Player != null ? ctx.Player.Transform : null;
             if (t != null)
             {
