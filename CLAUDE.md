@@ -173,8 +173,8 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   pre-release, .442-.485 wait for the promote):** merged PR 95 (T-1010
   speedrun.com send; site endpoint deploys) and PR 93 to 59d6c0eb (T-1030
   tint pictures, T-0996 game sliders), tester notes n966il / yry6iq. PR 95's
-  I-0288 renumbered to I-0341. Filed T-1038..T-1040 (pause Esc, slider
-  keys / pad, Runs tab send). Tag and smoke (T-1041) from the PC tester.
+  I-0288 renumbered to I-0341. Filed T-1038 / T-1039 (pause Esc, slider
+  keys / pad); Runs tab send recheck is T-1036. Tag and smoke (T-1041) from the PC tester.
   Parked: docs/tasks.md. Next: the coordinator's next runs.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
