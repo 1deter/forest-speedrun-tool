@@ -41,7 +41,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 | Dev tools | B | B | B | B | B | | 2026-12-20 |
 | Bridge, e2e and QA | B | A | B | B | B | T-0394, T-0555 | 2026-12-20 |
 | Release and updater | A | A | A | A | A | | 2026-12-20 |
-| Site app | B | A | B | A | B | T-0285, T-0304, T-0456, T-0488, T-0639 | 2026-12-20 |
+| Site app | B | A | B | A | B | T-0285, T-0304, T-0456, T-0488 | 2026-12-20 |
 | Site maps and 3D world | C | C | B | C | B | T-0061, T-0062, T-0191 | 2026-12-20 |
 | Bot | B | A | A | A | B | T-0207, T-0209 | 2026-12-20 |
 | Knowledge | C | B | A | B | C | T-0158, T-0163, T-0168 | 2026-12-20 |
