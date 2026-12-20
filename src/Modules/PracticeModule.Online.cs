@@ -301,10 +301,11 @@ namespace ForestOverlay.Modules
             // BY keeps its width unless that would leave the name less than half the room
             float byW = _onBy.text.Length > 0 ? MenuRows.Width(_onBy, MenuRows.CapSize, true) + 10f : 0f;
             float nameRoom = Mathf.Max(room * 0.5f, room - byW);
-            float fitW = Mathf.Min(nameW + 6f, nameRoom);
+            const float namePad = 6f;   // the name box is its text plus this
+            float fitW = Mathf.Min(nameW + namePad, nameRoom);
             int nameSize = MenuRows.FitSize(_onName, NameSize, fitW);
             MenuRows.Text(new Rect(x, y, fitW, NameRowH), OnCut(_onHeadCut, 0, _onName, fitW, nameSize, false), nameSize, TextAnchor.MiddleLeft, MenuRows.White, false);
-            float tx = x + fitW + 12f;   // the mock's small tag: 16 px after the name
+            float tx = x + fitW - namePad + MenuFrame.Units(16f);   // the mock's small tag: 16 px after the name's text (not after its padded box)
             // on the name's baseline, as the mock's `align-items: baseline` (T-0985): both are centred in the row, so the smaller
             // text sits lower by 0.3 of the size difference (a font's baseline is about 0.3 em under the line's middle)
             float byDown = Mathf.Max(0f, (nameSize - MenuRows.CapSize) * 0.3f);
