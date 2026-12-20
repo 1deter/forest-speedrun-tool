@@ -49,5 +49,15 @@ namespace ForestOverlay.Data
             float px = (float)System.Math.Floor(at * scale + offset + 0.5f);
             return (px - offset) / scale;
         }
+
+        /// A rect's extent with both edges on whole pixels (T-0995): right /
+        /// centre aligned text starts at the far edge minus its width, so a
+        /// fractional far edge put it on a sub-pixel even with the corner snapped.
+        /// Returns the size in the drawn units.
+        public static float SnapSize(float at, float size, float scale, float offset)
+        {
+            if (scale <= 0.01f) return size;
+            return SnapUnits(at + size, scale, offset) - SnapUnits(at, scale, offset);
+        }
     }
 }

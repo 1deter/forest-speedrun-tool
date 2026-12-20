@@ -113,8 +113,16 @@ namespace ForestOverlay.Core
         /// matrix scale is read, so the ring keeps the game's width.
         public static void LabelOutlined(Rect r, GUIContent c, GUIStyle s)
         {
+            r = SnapRect(r, GUI.matrix);
             Halo(r, c, s, false);
             GUI.Label(r, c, s);
+        }
+
+        /// The rect with both edges on whole screen pixels (T-0995).
+        private static Rect SnapRect(Rect r, Matrix4x4 m)
+        {
+            float x = TextOutline.SnapUnits(r.x, m.m00, m.m03), y = TextOutline.SnapUnits(r.y, m.m11, m.m13);
+            return new Rect(x, y, TextOutline.SnapSize(r.x, r.width, m.m00, m.m03), TextOutline.SnapSize(r.y, r.height, m.m11, m.m13));
         }
 
         // The game's bottom-left messages are NGUI labels with effectStyle
@@ -148,15 +156,18 @@ namespace ForestOverlay.Core
         {
             float f = Scale();
             int real = RealSize(s, f);
-            if (real == 0) { GUI.Label(r, c, s); return; }
             Matrix4x4 m = GUI.matrix;
+            if (real == 0) { GUI.Label(SnapRect(r, m), c, s); return; }
             Enlarge(s, real, f);
             // The corner on a whole screen pixel (T-0995): a fractional corner put each text, and each
             // copy of its outline, on its own sub-pixel, so the stroke was uneven from text to text.
-            float sx = TextOutline.SnapUnits(r.x, m.m00, m.m03), sy = TextOutline.SnapUnits(r.y, m.m11, m.m13);
+            // Both edges, not only the corner: right / centre aligned text starts at the far edge minus
+            // its width, and r.width * f is fractional at 1.875.
+            Rect sr = SnapRect(r, m);
+            float sx = sr.x, sy = sr.y;
             Vector3 at = new Vector3(sx, sy, 0f);
             GUI.matrix = m * Matrix4x4.TRS(at, Quaternion.identity, new Vector3(1f / f, 1f / f, 1f)) * Matrix4x4.TRS(-at, Quaternion.identity, Vector3.one);
-            GUI.Label(new Rect(sx, sy, r.width * f, r.height * f), c, s);
+            GUI.Label(new Rect(sx, sy, Mathf.Round(sr.width * f), Mathf.Round(sr.height * f)), c, s);
             GUI.matrix = m;
             Restore(s);
         }
