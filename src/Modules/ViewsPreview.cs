@@ -375,9 +375,10 @@ namespace ForestOverlay.Modules
                 int n = PreviewCanvas.Strip(ViewsPreviewMath.FailX, ViewsPreviewMath.FailY, 0, ViewsPreviewMath.FailPoints, 0f, lw);
                 for (int i = 0; i + 1 < n; i++) PreviewCanvas.StripPiece(i, Alpha(RunLineBehaviour.FailedColour, op));
             }
-            if (look.LiveLine || look.KeepDone)
+            int own = ViewsPreviewMath.OwnShown(look.LiveLine, look.KeepDone);
+            if (own > 1)
             {
-                int n = PreviewCanvas.Strip(ViewsPreviewMath.OwnX, ViewsPreviewMath.OwnY, 0, ViewsPreviewMath.OwnPoints, 0f, lw);
+                int n = PreviewCanvas.Strip(ViewsPreviewMath.OwnX, ViewsPreviewMath.OwnY, 0, own, 0f, lw);
                 for (int i = 0; i + 1 < n; i++) PreviewCanvas.StripPiece(i, Alpha(RunLineBehaviour.CurrentColour, op));
             }
 

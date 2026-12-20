@@ -398,7 +398,7 @@ namespace ForestOverlay.Game
             int first, last;
             ViewsPreviewMath.AheadRange(ViewsPreviewMath.PathPoints, ViewsPreviewMath.GhostAt, ViewsPreviewMath.PathSeconds, l.AheadSeconds, l.AheadOn, out first, out last);
             r.ReferenceStart = first; r.ReferenceCount = last + 1;
-            r.CurrentCount = l.LiveLine || l.KeepDone ? ViewsPreviewMath.OwnPoints : 0;
+            r.CurrentCount = ViewsPreviewMath.OwnShown(l.LiveLine, l.KeepDone);
             r.FailedCount = l.KeepFailed ? ViewsPreviewMath.FailPoints : 0;
             r.ExtraN = l.Extras < RunLineBehaviour.ExtraColours.Length ? l.Extras : RunLineBehaviour.ExtraColours.Length;
             r.PathCount = 0;

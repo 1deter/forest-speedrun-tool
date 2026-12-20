@@ -26,6 +26,14 @@ namespace ForestOverlay.Data
 
         public const int OwnPoints = 12, FailPoints = 9;
         public static readonly float[] OwnX = new float[OwnPoints], OwnY = new float[OwnPoints];
+
+        /// Points of the sample run's own line the preview draws (T-1002): the line kept after the
+        /// finish is whole; the live line alone is the run as it goes, cut part way. Neither: none.
+        public const int OwnLivePoints = 7;
+        public static int OwnShown(bool liveLine, bool keepDone)
+        {
+            return keepDone ? OwnPoints : liveLine ? OwnLivePoints : 0;
+        }
         public static readonly float[] FailX = new float[FailPoints], FailY = new float[FailPoints];
 
         static ViewsPreviewMath()
