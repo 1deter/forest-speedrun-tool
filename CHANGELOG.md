@@ -9,6 +9,30 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.484 - 2026-12-20
+
+- New: The title screen names the overlay key once, so a first-time runner knows how to open it.
+- New: An opt-in Settings row keeps the world camera from redrawing while the inventory is open, to cut the hitch on closing it, using meds or equipping.
+- Changed: F7 (restart spot) and the Practice RESTART close the overlay window and go straight to the game.
+- Changed: WATCH closes the overlay to the replay; Esc then closes only the window, never the replay. Watching starts from the Practice tab only.
+- Changed: Online lists refresh, and downloaded online spots update, by themselves; the Refresh lists row and the UPDATE button are gone.
+- Changed: Key remaps use plain action names, leave out actions nobody remaps, scroll like the other lists, and accept mouse buttons and the wheel; a remapped key lights its action on the input overlay.
+- Changed: Ctrl+A selects a typed field's text, and the caret blinks.
+- Changed: The finish screen's saved / lost column shows the amount in its colour only, and its text has one outline weight.
+- Changed: The ghost building tint list is a plain pick list with no typing.
+- Changed: Views run-line previews follow a slider while you drag it, and the Live line tip says what it does.
+- Changed: PAINT marks no longer lists a spot with no dots.
+- Changed: Practice, Runs, RULES, the spawn picker and the switch-to-run window match their mocks: even dividers, padding, one font, PLAY at the bottom right.
+- Fixed: A refused replay key shows a REPLAY NOT STARTED notice with the reason.
+- Fixed: Loading another spot puts away the schematic the previous spot had in hand.
+- Fixed: Esc in RULES closes RULES only, not the category.
+- Fixed: Restarting into the run file opens no console window.
+- Fixed: Edit HUD's finish screen preview scrolls with the wheel.
+- Fixed: After a settings search result, '/' and Esc work at once.
+- Fixed: A pause that ends under the overlay no longer leaves an empty pause menu.
+- Fixed: Replay events sit along the run instead of bunching at the start.
+- Fixed: Input overlay key box edges are all one width.
+
 ## v0.24.483 - 2026-12-20
 
 - Changed: Settings > Game splits its groups into two columns by itself, so the page scrolls less.
