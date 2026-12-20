@@ -363,6 +363,8 @@ namespace ForestOverlay.Game
                 pieces.Add(bar);
                 Transform t = all[a].transform.Find("Background");
                 if (t != null) { Component c = t.GetComponent(_spriteType); if (c != null) pieces.Add(c); }
+                t = all[a].transform.Find("Thumb");   // hidden on the rows read live; CONTROLS' rows were not read, so off here too
+                if (t != null) { Component c = t.GetComponent(_spriteType); if (c != null) pieces.Add(c); }
                 s.DefaultMark = holder.Find("defaultTop");
                 string[] marks = { "defaultTop", "defaultBot" };
                 for (int m = 0; m < marks.Length; m++)

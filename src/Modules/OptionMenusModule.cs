@@ -273,7 +273,7 @@ namespace ForestOverlay.Modules
                 if (MenuRows.TypedValue(nr, _sOwner[i], _sText[i], ValueSize, listOpen, false, bad, out kept))
                 {
                     float nv;
-                    if (GameSliders.TryValue(spec, kept, out nv)) OptionMenus.SetSlider(i, nv, "typed");
+                    if (GameSliders.Changed(_sText[i], kept) && GameSliders.TryValue(spec, kept, out nv)) OptionMenus.SetSlider(i, nv, "typed");
                 }
             }
         }

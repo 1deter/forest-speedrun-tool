@@ -78,6 +78,14 @@ namespace ForestOverlay.Data
             return SliderNumber.Format(Number(s, value), s.Decimals);
         }
 
+        /// Whether a committed number should be written: not when it is the number already
+        /// shown (a click into the value and out again commits it, and writing the rounded
+        /// number back would turn a stored 0.0784 into 0.08, or FOV 77.5 into 78).
+        public static bool Changed(string shown, string committed)
+        {
+            return (committed ?? "").Trim() != (shown ?? "").Trim();
+        }
+
         /// A typed number to the slider's value; false for text that is no number.
         public static bool TryValue(Spec s, string typed, out float value)
         {

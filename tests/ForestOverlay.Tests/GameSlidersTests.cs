@@ -75,5 +75,14 @@ namespace ForestOverlay.Tests
             Assert.Equal(0f, GameSliders.Across(5f, 10f, 20f), 4);
             Assert.True(float.IsNaN(GameSliders.Across(1f, 3f, 3f)));
         }
+
+        [Fact]
+        public void TheShownNumberCommittedAgainWritesNothing()
+        {
+            Assert.False(GameSliders.Changed("8", "8"));
+            Assert.False(GameSliders.Changed("78", " 78 "));
+            Assert.True(GameSliders.Changed("8", "9"));
+            Assert.True(GameSliders.Changed("78", "80"));
+        }
     }
 }
