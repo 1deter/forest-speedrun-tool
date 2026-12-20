@@ -2717,7 +2717,7 @@ Written by RunTimerModule.Splits.cs; info.
 
 ## `SrcSend`
 
-Meaning: 
+Meaning: the speedrun.com send (T-1010): the key pasted, checked, saved or removed (never the key itself), the send box opened and closed, each send and speedrun.com's answer, a sent run's state read later.
 Written by SrcSendModule.Box.cs, SrcSendModule.cs; info / warning.
 
 - info `SrcSend: CTRL V - <..>.`
