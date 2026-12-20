@@ -114,8 +114,8 @@ namespace ForestOverlay.Tests
         [Fact]
         public void RouteLineSaysWhichRoute()
         {
-            Assert.Contains("hidden through wscript", ProfileSwitch.RelaunchRouteLine(true));
-            Assert.Contains(".cmd through explorer", ProfileSwitch.RelaunchRouteLine(false));
+            Assert.Contains("hidden through wscript", ProfileSwitch.RelaunchRouteLine(true, null));
+            Assert.Contains(".cmd through explorer", ProfileSwitch.RelaunchRouteLine(false, null));
         }
 
         [Theory]
@@ -130,6 +130,20 @@ namespace ForestOverlay.Tests
             ProfileSwitch.SplitWindowsPath(path, out d, out n);
             Assert.Equal(dir, d);
             Assert.Equal(name, n);
+        }
+
+        [Fact]
+        public void VbsRoute_OnlyWhenVeryLikelyToRun()
+        {
+            string ok = "\"C:\\Windows\\System32\\WScript.exe\" \"%1\" %*";
+            Assert.Null(ProfileSwitch.VbsRouteSkipReason(true, null, null, ok));
+            Assert.Null(ProfileSwitch.VbsRouteSkipReason(true, 1, 1, "cscript.exe //nologo %1"));
+            Assert.NotNull(ProfileSwitch.VbsRouteSkipReason(false, null, null, ok));
+            Assert.NotNull(ProfileSwitch.VbsRouteSkipReason(true, 0, null, ok));
+            Assert.NotNull(ProfileSwitch.VbsRouteSkipReason(true, null, 0, ok));
+            Assert.NotNull(ProfileSwitch.VbsRouteSkipReason(true, null, null, null));
+            Assert.NotNull(ProfileSwitch.VbsRouteSkipReason(true, null, null, "notepad.exe %1"));
+            Assert.Contains("turned off", ProfileSwitch.RelaunchRouteLine(false, "Windows Script Host is turned off"));
         }
 
         [Fact]

@@ -332,19 +332,59 @@ namespace ForestOverlay.Modules
             string vbs = System.IO.Path.Combine(tmp, "ForestOverlay-relaunch.vbs");
             string handed = script;
             bool hidden = false;
-            try
+            string skip = VbsSkipReason();
+            if (skip == null)
             {
-                System.IO.File.WriteAllBytes(vbs, ProfileSwitch.VbsBytes(ProfileSwitch.RelaunchVbs(script)));
-                hidden = true;
-                handed = vbs;
+                try
+                {
+                    System.IO.File.WriteAllBytes(vbs, ProfileSwitch.VbsBytes(ProfileSwitch.RelaunchVbs(script)));
+                    hidden = true;
+                    handed = vbs;
+                }
+                catch (System.Exception ex) { skip = "the .vbs could not be written (" + ex.Message + ")"; }
             }
-            catch (System.Exception) { }
             System.IO.File.WriteAllText(script, ProfileSwitch.RelaunchScript(self.Id, self.MainModule.FileName, hidden), new System.Text.UTF8Encoding(false));
-            Ctx.Log.LogInfo(ProfileSwitch.RelaunchRouteLine(hidden));   // log: Update
+            Ctx.Log.LogInfo("Update: relaunch route - " + ProfileSwitch.RelaunchRouteLine(hidden, skip));
             System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo("explorer.exe", "\"" + handed + "\"");
             psi.UseShellExecute = false;
             System.Diagnostics.Process.Start(psi);
             Application.Quit();
+        }
+
+        // Reads what decides whether a .vbs will run (Windows only); any failure means the .cmd route.
+        private static string VbsSkipReason()
+        {
+            try
+            {
+                string sys = System.Environment.GetFolderPath(System.Environment.SpecialFolder.System);
+                bool exists = sys.Length > 0 && System.IO.File.Exists(System.IO.Path.Combine(sys, "wscript.exe"));
+                const string wsh = @"Software\Microsoft\Windows Script Host\Settings";
+                int? user = RegInt(Microsoft.Win32.Registry.CurrentUser, wsh, "Enabled");
+                int? machine = RegInt(Microsoft.Win32.Registry.LocalMachine, wsh, "Enabled");
+                string progId = null;
+                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.vbs\UserChoice"))
+                    if (k != null) progId = k.GetValue("ProgId") as string;
+                if (string.IsNullOrEmpty(progId))
+                    using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey(".vbs"))
+                        if (k != null) progId = k.GetValue(null) as string;
+                string cmd = null;
+                if (!string.IsNullOrEmpty(progId))
+                    using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey(progId + @"\shell\open\command"))
+                        if (k != null) cmd = k.GetValue(null) as string;
+                return ProfileSwitch.VbsRouteSkipReason(exists, user, machine, cmd);
+            }
+            catch (System.Exception ex) { return "the system settings could not be read (" + ex.Message + ")"; }
+        }
+
+        private static int? RegInt(Microsoft.Win32.RegistryKey root, string path, string name)
+        {
+            using (Microsoft.Win32.RegistryKey k = root.OpenSubKey(path))
+            {
+                if (k == null) return null;
+                object v = k.GetValue(name);
+                if (v == null) return null;
+                try { return System.Convert.ToInt32(v); } catch (System.Exception) { return null; }
+            }
         }
 
         // ---- The run tool / practice tool switch (T-0562) ----
