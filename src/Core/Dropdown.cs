@@ -500,9 +500,10 @@ namespace ForestOverlay.Core
             GUIContent c = typed ? _typed : Adding ? GUIContent.none : _value;
             float vw = c == GUIContent.none ? 0f : ValueWidth(c);
             float right = row.xMax - Edge - CaretW;
-            float vx = Adding ? row.x : Mathf.Max(row.x, right - vw);
+            float addX = row.x + DropdownMath.TextShift(row.x, BandPad);   // the typed line starts where the list's text does
+            float vx = Adding ? addX : Mathf.Max(row.x, right - vw);
             if (MaxWidth > 0f && !Adding && vw > MaxWidth) vx = right - MaxWidth;
-            float vr = Adding ? Mathf.Min(row.x + vw, right) : right;
+            float vr = Adding ? Mathf.Min(addX + vw, right) : right;
             _box = new Rect(vx, row.y, row.xMax - Edge - vx, row.height);
             if (e == null || e.type != EventType.Repaint) { BlockFrame.Note(row); return; }
             float ch = _size + 4f;
