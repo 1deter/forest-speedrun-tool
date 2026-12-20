@@ -177,6 +177,10 @@ namespace ForestOverlay.Data
         /// its x (40) and y (70), side padding (22), top (20), bottom (18), the foot's gap above (20) and height (20).
         public const float ListRowH = 28.44f, ValueRowH = 24.18f, TitleH = 30.6f, ListW = 284.4f, MarginX = 28.4f, TopY = 49.8f,
                            PadX = 15.6f, PadTop = 14.2f, PadBottom = 12.8f, FootGap = 14.2f, FootH = 14.2f;
+        /// The foot's ESC cap (T-0969): the mock's `.foot i`, 20 px tall (the foot's own height, so it is
+        /// drawn whole inside the list), 11 px text (8 units: 11 px at 1080p), 6 px of room each side.
+        public const float FootCapH = FootH, FootCapPad = 8.5f;
+        public const int FootCapSize = 8;
         /// The title's text box: the h1's line, 29 px (centre 104.5 px at 1080p; a taller box centres it lower).
         public const float TitleBoxH = 20.6f;
         /// Font sizes in window units: a list row 13 (18 px, the mock's 18), a Values / option row 12 (16 px, the mock's 16).

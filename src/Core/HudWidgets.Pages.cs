@@ -526,7 +526,7 @@ namespace ForestOverlay.Core
         private bool DrawFoot(float y, float w, GUIContent word)
         {
             float cy = y + FootH * 0.5f;
-            bool esc = MenuRows.EscWord(0f, cy, word, FootSize);
+            bool esc = MenuRows.EscWord(0f, cy, word, FootSize, EditHudLayout.FootCapSize, EditHudLayout.FootCapH, EditHudLayout.FootCapPad);   // the mock's cap: it fits the foot (T-0969)
             if (!PracticePack.Loaded || _profileOpen || _renaming) return esc;
             const float ChevW = 14f;
             float nw = MenuRows.Width(_activeText, FootSize, false), sw = MenuRows.Width(ProfileSmall, MenuRows.CapSize, false);

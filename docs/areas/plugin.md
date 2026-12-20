@@ -488,6 +488,7 @@ One line each, numbered as in [`docs/gotchas.md`](../gotchas.md) (full story, ve
 132. **A colour texture for IMGUI is created linear** - the game renders in linear space, so a plain (sRGB) `Texture2D` shows its colours squared (180 -> 118): `new Texture2D(w, h, fmt, false, true)` (`UiKit`, `Core/CubeIcon`, T-0735); white alpha masks tinted by `GUI.color` are fine. [check: in game]
 130. **Overlay text never looks like the game's menu text** - NGUI text through the perspective UI camera is soft and heavy, an IMGUI label in the same font, size and colour crisp and thin (bold does not fix it): text that must match is a copy of the game's own label with its text and anchors changed (`Game/TitleBuildLabel`, T-0604). [judgement]
 134. **An OnGUI without its layout pass draws under the game's IMGUI** - with `useGUILayout` off (PerfPatches fix 1) the opening's PlayMaker black fade covered the start's cover; `GUI.depth` changed nothing (Unity 5.6). Keep the pass on while something of ours must cover the game (`HudGate.NeedsLayout`, T-0949). [check: in game]
+135. **Measure pixels on a 1:1 game capture** - a display-scaled screenshot made centred key-cap text look 1 px low; a lift built on it put the text 1-2 px high in game. A frame at a group's edge is cut by the group: let the group run past it (T-0969). [check: in game]
 
 ### Run mode and detectors
 
