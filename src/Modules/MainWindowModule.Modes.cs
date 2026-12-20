@@ -594,6 +594,18 @@ namespace ForestOverlay.Modules
                 if (target == null) target = settings;
                 if (target != null) OpenAt(target);
             }
+            if (!_search) DropSearchFocus();
+        }
+
+        // A result that leaves the search lets go of its box too: the box kept the keyboard,
+        // so '/' and the first Esc did nothing until a click (I-0322, smoke v0.24.483).
+        private void DropSearchFocus()
+        {
+            GUI.FocusControl("");
+            GUIUtility.keyboardControl = 0;
+            _boxFocused = false;
+            _focusSearch = false;
+            Ctx.Log.LogInfo("UiMode: search left, focus released");
         }
 
         private void DrawSearch()

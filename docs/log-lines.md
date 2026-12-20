@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-297 prefixes from 1370 log calls.
+297 prefixes from 1371 log calls.
 
 ## `ActionRecorder`
 
@@ -2905,6 +2905,7 @@ Written by MainWindowModule.Menu.cs, MainWindowModule.Modes.cs; info / warning /
 - info `UiMode: search acts on <entry.Label>`
 - info `UiMode: search help closed`
 - info `UiMode: search help opened (<_helpKinds.Count> commands)`
+- info `UiMode: search left, focus released`
 - info `UiMode: search opened (<_sIndex.Count> entries)`
 - error `UiMode: search row <entry.Label> failed: <ex.Message>`
 
