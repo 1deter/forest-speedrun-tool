@@ -84,6 +84,7 @@ namespace ForestOverlay.Modules
                 "thread and waking them all costs frame time; on an 8-core processor this gave 30-40% more frames. Only " +
                 "Windows' scheduling changes, nothing in the game. Does nothing on a processor with " + Data.CoreMask.Cores +
                 " cores or fewer.");
+            ctx.Settings.Claim("perf.cores", _limitCores);   // its declared row is its search row (T-0958)
             ProcessCores.Read();
             if (ProcessCores.Usable > 0 && ProcessCores.Usable <= Data.CoreMask.Cores)
                 _coresOffNote = "Nothing to limit: only " + ProcessCores.Usable + " cores.";

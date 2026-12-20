@@ -17,6 +17,11 @@ namespace ForestOverlay.Data
         /// A load that starts this frame is of this kind (PerfSampler.Load*), else LoadPlain.
         public int LoadHint;
         public int GcCount;
+        /// The frame's split (Data/FrameTimeline.LastPhases, T-0967), ms; HasPhases false = none.
+        /// It is the frame DtMs is the length of, read in the next frame's update: that frame's
+        /// work plus the present wait after it, so wait + physics + scripts + render = DtMs.
+        public bool HasPhases, PhysicsStep;
+        public float WaitMs, PhysicsMs, ScriptsMs, RenderMs;
     }
 
     // ------------------------------------------------------------------
@@ -95,6 +100,21 @@ namespace ForestOverlay.Data
         public const int SettleFrames = 10;
         public const double SwapCapMs = 30000.0;
 
+        /// A hitch's dominant phase (PerfFrame split): the biggest of wait, physics, scripts, render.
+        public const int PhaseNone = 0, PhaseWait = 1, PhasePhysics = 2, PhaseScripts = 3, PhaseRender = 4;
+        private static readonly string[] PhaseNames = { "", "wait", "physics", "scripts", "render" };
+        public static string PhaseName(int phase) { return phase >= 0 && phase < PhaseNames.Length ? PhaseNames[phase] : ""; }
+
+        public static int Dominant(ref PerfFrame f)
+        {
+            if (!f.HasPhases) return PhaseNone;
+            int best = PhaseWait; float v = f.WaitMs;
+            if (f.PhysicsMs > v) { best = PhasePhysics; v = f.PhysicsMs; }
+            if (f.ScriptsMs > v) { best = PhaseScripts; v = f.ScriptsMs; }
+            if (f.RenderMs > v) { best = PhaseRender; }
+            return best;
+        }
+
         private static readonly string[] AreaNames = MakeAreaNames();
         private static readonly string[] CauseNames = MakeCauseNames();
         private static readonly string[] LoadNames = { "load", "newgame", "cave", "endgame", "restart", "saveload" };
@@ -132,9 +152,17 @@ namespace ForestOverlay.Data
             public double TotalMs;
             public float Worst;
             public readonly int[] Hist = new int[PerfSummary.HistBuckets];
+            public int PhaseFrames, StepFrames;
+            public double Wait, Physics, Scripts, Render;
 
-            public void Add(float dt, bool hitch)
+            public void Add(float dt, bool hitch, ref PerfFrame f)
             {
+                if (f.HasPhases)
+                {
+                    PhaseFrames++;
+                    if (f.PhysicsStep) StepFrames++;
+                    Wait += f.WaitMs; Physics += f.PhysicsMs; Scripts += f.ScriptsMs; Render += f.RenderMs;
+                }
                 Frames++;
                 TotalMs += dt;
                 if (dt > Worst) Worst = dt;
@@ -145,6 +173,7 @@ namespace ForestOverlay.Data
             public void Clear()
             {
                 Frames = 0; Over = 0; TotalMs = 0.0; Worst = 0f;
+                PhaseFrames = 0; StepFrames = 0; Wait = Physics = Scripts = Render = 0.0;
                 Array.Clear(Hist, 0, Hist.Length);
             }
         }
@@ -161,6 +190,7 @@ namespace ForestOverlay.Data
         private readonly float[] _hitchZ = new float[PerfSummary.HitchCap];
         private readonly short[] _hitchArea = new short[PerfSummary.HitchCap];
         private readonly byte[] _hitchCause = new byte[PerfSummary.HitchCap];
+        private readonly byte[] _hitchPhase = new byte[PerfSummary.HitchCap];
         private int _hitches;
 
         // burst aggregates of the hitches past the row cap (see the header)
@@ -174,6 +204,7 @@ namespace ForestOverlay.Data
         private readonly float[] _bZ = new float[MaxBursts];
         private readonly short[] _bArea = new short[MaxBursts];
         private readonly byte[] _bCause = new byte[MaxBursts];
+        private readonly byte[] _bPhase = new byte[MaxBursts];   // of the worst frame
         private int _bursts;
         private int _ovCount;
         private double _ovTotal;
@@ -273,8 +304,8 @@ namespace ForestOverlay.Data
             }
             Push(dt);
 
-            _areas[area].Add(dt, hitch);
-            _splits[_split].Add(dt, hitch);
+            _areas[area].Add(dt, hitch, ref f);
+            _splits[_split].Add(dt, hitch, ref f);
 
             // A collection moved the count between two updates; its pause is in the frame measured
             // now or the next (the engine's dt is the previous frame's): the longer of the two.
@@ -297,6 +328,7 @@ namespace ForestOverlay.Data
                     _hitchMs[i] = runMs; _hitchLen[i] = dt; _hitchMed[i] = median; _hitchArea[i] = (short)area;
                     _hitchX[i] = f.X; _hitchY[i] = f.Y; _hitchZ[i] = f.Z;
                     _hitchCause[i] = (byte)(f.Causes & 63);
+                    _hitchPhase[i] = (byte)Dominant(ref f);
                 }
                 else Fold(runMs, dt, area, ref f);
             }
@@ -338,12 +370,12 @@ namespace ForestOverlay.Data
             {
                 b = _bursts++;
                 _bStart[b] = runMs; _bSpan[b] = 0.0; _bCount[b] = 0; _bTotal[b] = 0.0; _bWorst[b] = 0f;
-                _bArea[b] = (short)area; _bX[b] = f.X; _bY[b] = f.Y; _bZ[b] = f.Z; _bCause[b] = 0;
+                _bArea[b] = (short)area; _bX[b] = f.X; _bY[b] = f.Y; _bZ[b] = f.Z; _bCause[b] = 0; _bPhase[b] = 0;
                 _bEnd = runMs;
             }
             _bCount[b]++;
             _bTotal[b] += dt;
-            if (dt > _bWorst[b]) _bWorst[b] = dt;
+            if (dt > _bWorst[b]) { _bWorst[b] = dt; _bPhase[b] = (byte)Dominant(ref f); }
             _bCause[b] |= (byte)(f.Causes & 63);
             double end = runMs + dt;
             if (end > _bEnd) _bEnd = end;
@@ -439,17 +471,23 @@ namespace ForestOverlay.Data
                 PerfStat st = Stat(AreaNames[a], b);
                 st.Hist = (int[])b.Hist.Clone();
                 s.Areas.Add(st);
+                PerfPhase ap = Phase(AreaNames[a], b);
+                if (ap != null) s.AreaPhases.Add(ap);
             }
             for (int r = 0; r < _splits.Length; r++)
             {
                 if (_splits[r].Frames == 0) continue;
-                s.Splits.Add(Stat(r.ToString(System.Globalization.CultureInfo.InvariantCulture), _splits[r]));
+                string rowName = r.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                s.Splits.Add(Stat(rowName, _splits[r]));
+                PerfPhase sp = Phase(rowName, _splits[r]);
+                if (sp != null) s.SplitPhases.Add(sp);
             }
             for (int i = 0; i < _hitches; i++)
             {
                 PerfHitch h = new PerfHitch();
                 h.RunMs = _hitchMs[i]; h.LengthMs = _hitchLen[i]; h.MedianMs = _hitchMed[i]; h.Area = AreaNames[_hitchArea[i]];
                 h.X = _hitchX[i]; h.Y = _hitchY[i]; h.Z = _hitchZ[i]; h.Cause = CauseNames[_hitchCause[i]];
+                h.Phase = PhaseNames[_hitchPhase[i]];
                 // insertion by run time (a replaced row is out of order; at most 500, once a run)
                 int at = s.Hitches.Count;
                 while (at > 0 && s.Hitches[at - 1].RunMs > h.RunMs) at--;
@@ -460,7 +498,7 @@ namespace ForestOverlay.Data
                 PerfBurst b = new PerfBurst();
                 b.StartMs = _bStart[i]; b.SpanMs = (float)_bSpan[i]; b.Count = _bCount[i]; b.TotalMs = (float)_bTotal[i];
                 b.WorstMs = _bWorst[i]; b.Area = AreaNames[_bArea[i]]; b.X = _bX[i]; b.Y = _bY[i]; b.Z = _bZ[i];
-                b.Cause = CauseNames[_bCause[i]];
+                b.Cause = CauseNames[_bCause[i]]; b.Phase = PhaseNames[_bPhase[i]];
                 s.Bursts.Add(b);
             }
             s.OverflowCount = _ovCount; s.OverflowTotalMs = (float)_ovTotal; s.OverflowWorstMs = _ovWorst;
@@ -476,6 +514,15 @@ namespace ForestOverlay.Data
             s.HeapStartKb = _heap0;
             s.HeapEndKb = heapKbNow;
             return s;
+        }
+
+        private static PerfPhase Phase(string name, Bin b)
+        {
+            if (b.PhaseFrames == 0) return null;
+            PerfPhase p = new PerfPhase();
+            p.Name = name; p.Frames = b.PhaseFrames; p.StepFrames = b.StepFrames;
+            p.WaitMs = b.Wait; p.PhysicsMs = b.Physics; p.ScriptsMs = b.Scripts; p.RenderMs = b.Render;
+            return p;
         }
 
         private PerfStat Stat(string name, Bin b)

@@ -100,7 +100,19 @@ go to decisions.md; feature detail goes here.
   attempt: kind `run` | `attempt`, ref, runner, plugin version, PC and settings,
   GC / heap, lost rows, the hitch rule) with child rows `perf_areas` (+ the
   histogram text), `perf_splits`, `perf_hitches`, `perf_bursts` (the plugin's
-  aggregates of the hitches past its 500-row cap, `perf.burst` lines), `perf_loads`. No section =
+  aggregates of the hitches past its 500-row cap, `perf.burst` lines), `perf_loads`,
+  `perf_phases` (T-0967: per area / split, ms by phase: wait, physics, scripts, render, and the
+  physics-step frames; `perf_hitches` / `perf_bursts` also have a `phase` column, added by the
+  `HasColumn` migration). **Where the frame time goes** (top of the Performance tab; JSON `phases`:
+  `all`, `byArea`, `byCpu`, `byGpu`): the share of the main thread's frame time by phase and a plain
+  label of the biggest (`Perf.Label`: CPU: scripts, CPU: physics, Graphics: rendering, Graphics: GPU
+  wait; physics (physics + early scripts of a step frame) + scripts are the CPU side, render + wait the graphics side). Unity 5.6 cannot time
+  the GPU, so the page says GPU time is inferred from the main thread's wait at present. Burst
+  tables get a "Mostly" column (the phase most of the hitch time fell on; JSON `mostly` on the
+  hitch tables too). A summary from before has no phase rows and adds nothing there. A summary with vsync on or an fps cap
+  (`vsync > 0` or `fps_cap > 0`) is left out of `phases` (the labels and the shares): its wait at present is
+  mostly idle time to the cap, so a capped fast PC would read "GPU wait"; `phases.capped` counts them and the
+  page note says so. No section =
   nothing kept (old plugins); a bad one is logged and skipped, never a failed
   upload. Deleting a run / attempt / runner's data / spot, or renaming a runner
   id, takes or moves its rows. **/admin -> Performance** (`GET

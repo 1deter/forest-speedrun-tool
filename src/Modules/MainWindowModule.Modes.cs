@@ -483,6 +483,7 @@ namespace ForestOverlay.Modules
                 string label = SearchLabels.KeyRow(keys[i].Description, keyName);
                 AddItem(label, label, SearchLabels.KindKey, keys[i], SearchLabels.KeyLine(keyName));
             }
+            SettingsModule settingsTab = Host.Find<SettingsModule>();
             if (Ctx.Config != null)
             {
                 List<ConfigEntryBase> entries = new List<ConfigEntryBase>();
@@ -493,6 +494,9 @@ namespace ForestOverlay.Modules
                     ConfigEntryBase e = Ctx.Config[d];
                     string name = null;
                     if (SearchLabels.IsHidden(d.Section, d.Key, e.Description == null ? null : e.Description.Description)) continue;
+                    // a declared setting lists its own row (SettingsModule.AddSearchEntries, T-0958)
+                    Setting claimed = Ctx.Settings != null ? Ctx.Settings.ClaimOf(e) : null;
+                    if (claimed != null && settingsTab != null && settingsTab.OnSettingsPage(claimed)) continue;
                     if (d.Section == "HUD" && ItemValues.IsSlotKey(d.Key)) continue;   // a tracked item's slot: Edit HUD's rows (T-0752)
                     if (d.Section == "HUD")
                     {
@@ -582,6 +586,13 @@ namespace ForestOverlay.Modules
                 // A value that needs typing, or a switch with side effects: its own
                 // tab is the place (Settings when it has none).
                 _search = false;
+                System.Action go = r as System.Action;   // a declared setting's row: its page, the row lit (T-0958)
+                if (go != null)
+                {
+                    try { go(); }
+                    catch (System.Exception ex) { Ctx.Log.LogError("UiMode: search row " + entry.Label + " failed: " + ex.Message); }
+                    return;
+                }
                 ConfigEntryBase e = r as ConfigEntryBase;
                 string title = e == null ? "Settings" : SearchLabels.TabFor(e.Definition.Section);
                 List<OverlayModule> tabs = Host.Tabs();

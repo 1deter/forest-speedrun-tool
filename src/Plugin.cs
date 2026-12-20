@@ -33,7 +33,7 @@ namespace ForestOverlay
     {
         public const string PluginGuid = "com.deter.forestoverlay";
         public const string PluginName = "ForestOverlay";
-        public const string PluginVersion = "0.24.482";
+        public const string PluginVersion = "0.24.483";
 
         private const KeyCode ToggleHudKeyDefault = KeyCode.F5;
 
@@ -168,6 +168,13 @@ namespace ForestOverlay
                 ctx.PluginPath = System.Reflection.Assembly.GetExecutingAssembly().Location;
 
                 _host = new ModuleHost(ctx);
+                // Where the frame's time goes (the Perf line's Frame lines, the summaries' phases):
+                // read-only, in the run file too (decisions.md, FrameTimer ships).
+                ForestOverlay.Game.FrameTimer.Install(gameObject);
+                ForestOverlay.Game.FrameTimer.Log = Logger;
+#if DEV
+                ForestOverlay.Game.FrameTimer.CameraHooks = true;   // the Dev build keeps the per-camera breakdown
+#endif
                 // A notice's key cap is the window key as bound (T-0761).
                 _notice.WindowKey = WindowKey;
                 // The practice file beside this one, if its version is ours (T-0474).

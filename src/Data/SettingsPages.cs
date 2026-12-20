@@ -23,6 +23,19 @@ namespace ForestOverlay.Data
         /// The page row's order (T-0759, ui-pass 5.3): KEYS, KEY REMAPS, DEATHS, the practice pages
         /// (GAME and PAINT first, as the mock T-0712-practice-settings, T-0781), GENERAL.
         public static readonly int[] Order = { Keys, Controls, Deaths, Game, Paint, General };
+
+        /// The Views tab's registry pages (T-0956): not Settings pages, but drawn from the same
+        /// declarations. RUN LINES is two columns, each its own page.
+        public const int ViewsRunLines = 101, ViewsRunLinesB = 102, ViewsReplay = 103;
+
+        /// Edit HUD's option pages (T-0957): not Settings pages, drawn in the Edit HUD column from
+        /// the same declarations. EditTimer / EditResults / EditInputs are the element pages;
+        /// EditColumn is the Values page's THE COLUMN, EditValue the picked value's page (a tracked
+        /// item's extras are rows of it); the Practice edit rows follow.
+        public const int EditTimer = 201, EditResults = 202, EditInputs = 203, EditColumn = 204, EditValue = 205;
+
+        /// The Practice tab's EDIT frame (T-0957): its left column (the spot) and its right (what is timed).
+        public const int PracticeEditLeft = 207, PracticeEditRight = 208;
     }
 
     /// Settings > KEYS: the runner's keys in groups, two columns.

@@ -30,7 +30,8 @@ bridge: every tool then answers that the installed DLL has no test bridge
 reads the same) until the Dev build is deployed again. Since T-0693 the
 **run file's** Dev build (`ForestOverlay.dll`) carries the bridge itself (the
 generic commands: probe, input, tab, notice, uploads, asked, problems, log,
-shot, fsm, wait), so `deploy.ps1 -NoPractice` (the run file alone) can drive
+shot, fsm, wait, setting - `setting [id|prefix.]`, `setting id value`,
+`setting restore [id]`: any declared setting, restored to its first value), so `deploy.ps1 -NoPractice` (the run file alone) can drive
 an official run - turn it on with `[Diagnostics] TestBridge = true` (the
 Developer tab is the practice file's). With the practice file's Dev build
 loaded too, its `PracticeBridgeModule` is the one bridge that runs (the run

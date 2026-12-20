@@ -1383,3 +1383,14 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     (-10000 to 100) changed nothing (Unity 5.6, native order, not
     determined). Anything of ours that must cover the game's IMGUI needs
     the layout pass on while it shows (`HudGate.NeedsLayout`).
+
+135. **Measure pixels on a 1:1 game capture, never on a pasted screenshot.**
+    (2026-12-19, T-0969.) The author's screenshots (a display-scaled
+    desktop capture of a small window) seemed to show key-cap text 1 px
+    below centre, so cap text was lifted 0.1 em; the tester's 1:1 bridge
+    captures at 1080p and 1024x768 showed it was already centred within
+    1 px and the lift put it 1-2 px high (tasks/notes/PR92-check.md). The
+    lift was taken out. The same screenshots did show a real fault: Edit
+    HUD's ESC cap without its bottom line, an 18-unit cap in a 14.2-unit
+    foot cut by the list's group. A frame drawn at a group's edge needs the
+    group to run past it.

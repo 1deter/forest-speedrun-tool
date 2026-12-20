@@ -74,6 +74,38 @@ namespace ForestOverlay.Modules
             _practice = Host.Find<PracticeModule>();
             _runs = Host.Find<PracticeRunModule>();
             _savestates = Host.Find<SavestateModule>();
+            DeclareSettings(ctx.Settings);
+        }
+
+        // Settings > GAME's PLAYER (T-0781; T-0955: declared here, the toggles' owner). In a run
+        // the category decides them: the rows grey, said once in the band (T-0773's accept).
+        private static readonly GUIContent ByCategoryText = new GUIContent("SET BY THE RUN'S CATEGORY");
+
+        private void DeclareSettings(SettingsRegistry settings)
+        {
+            settings.BandNote(this, SettingGroups.Player, PlayerNote);
+            settings.Tick(this, SettingGroups.Player, 10, "game.godmode", "God mode", GodModeNow, SetGodMode).Off(RunHolds);
+            settings.Tick(this, SettingGroups.Player, 20, "game.noblood", "No blood on the screen", NoBloodNow, SetNoBlood).Off(RunHolds);
+            settings.Tick(this, SettingGroups.Player, 30, "game.nostagger", "No stagger after a hard landing", NoStaggerNow, SetNoStagger).Off(RunHolds);
+            // the declared rows are these entries' search rows (T-0958); DEATHS' Reload row is DeathReloadModule's
+            settings.Claim("game.godmode", _godModeCfg);
+            settings.Claim("game.noblood", _noBloodCfg);
+            settings.Claim("game.nostagger", _noStaggerCfg);
+            settings.Claim("deaths.reload", _inPlaceCfg);
+        }
+
+        private bool RunHolds() { return Ctx.Run.Active; }
+        private GUIContent PlayerNote() { return Ctx.Run.Active ? ByCategoryText : null; }
+        private bool GodModeNow() { return GodMode; }
+        private bool NoBloodNow() { return NoBlood; }
+        private bool NoStaggerNow() { return NoStagger; }
+        private void SetGodMode(bool on) { GodMode = on; LogSwitch("god mode", GodMode); }
+        private void SetNoBlood(bool on) { NoBlood = on; LogSwitch("no blood", NoBlood); }
+        private void SetNoStagger(bool on) { NoStagger = on; LogSwitch("no stagger", NoStagger); }
+
+        private void LogSwitch(string what, bool on)
+        {
+            Ctx.Log.LogInfo("Settings: " + what + " " + (on ? "on" : "off") + " (GAME).");
         }
 
         public override void Shutdown()

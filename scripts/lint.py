@@ -983,9 +983,31 @@ def kind_hits(texts):
     return out
 
 
+# The files that draw a settings-registry page (decisions.md *Settings registry*, T-0958): a plain row there is a
+# declaration the registry draws; a kit row drawn by hand is a page laying itself out again. Parts (the rows the kit
+# has no shape for) and the pages not moved yet sit in the baseline.
+REGISTRY_PAGE_FILES = (
+    "src/Modules/SettingsModule.Pages.cs", "src/Modules/DeathReloadModule.cs", "src/Modules/DeathModule.cs",
+    "src/Modules/InventoryToolsModule.cs", "src/Modules/SavestateModule.cs", "src/Modules/PaintModule.cs",
+    "src/Modules/PracticeRunModule.ViewsPages.cs", "src/Modules/DebugViewModule.cs",
+    "src/Modules/RunTimerModule.Splits.cs", "src/Modules/RunResultsModule.cs", "src/Modules/InputOverlayModule.cs",
+    "src/Core/HudWidgets.Pages.cs", "src/Core/HudWidgets.Rows.cs",
+    "src/Modules/PracticeModule.Edit.cs", "src/Modules/PracticeRunModule.Edit.cs",
+)
+KIT_ROW = re.compile(r"\b(?:MenuRows\.(?:TickRow|Choice|SliderRow|AnswerRow)|EditRows\.(?:Tick|Choice|ChoiceClick|Slider|Stepper))\s*\(")
+
+
+def registry_hits(path, text):
+    """A kit row (a tick, underlined words, a slider, a stepper) drawn by hand in a file that draws a registry page."""
+    if path not in REGISTRY_PAGE_FILES:
+        return []
+    lines = text.splitlines()
+    return [("registry", path, n, lines[n - 1].strip()) for n, code in code_lines(text) if KIT_ROW.search(code)]
+
+
 def source_hits(path, text):
     """The baselined source-text rules for one src/ file."""
-    return findall_hits(path, text) + moveto_hits(path, text) + cfgwrite_hits(path, text)
+    return findall_hits(path, text) + moveto_hits(path, text) + cfgwrite_hits(path, text) + registry_hits(path, text)
 
 
 def ui_hits(root=ROOT):
@@ -1018,6 +1040,12 @@ UI_TEXT = {
                 "it walks every loaded object (22-25 ms in ForestMain); on a refresh it was a visible stutter (gotcha 11)",
                 "find once and keep it (Game/SceneCache), rate-limit the re-search, or use the game's static handle; a one-off "
                 "dump / probe that runs on a command: python scripts/lint.py --update-baseline"),
+    "registry": ("a settings row drawn by hand on a settings-registry page",
+                 "a page's rows, groups and gaps are the registry's (decisions.md *Settings registry*, author 2026-12-19: "
+                 "one set of rules for every frame); a row laid out by hand drifts from them",
+                 "declare it in the owning module's Initialise (ctx.Settings.Tick / Choice / Slider / Stepper / Fraction) "
+                 "at its place in its group; a row the kit has no shape for is a Part: python scripts/lint.py "
+                 "--update-baseline"),
     "moveto": ("a player MoveTo call in a method that does not run AreaKeeper.ForTeleport",
                "a teleport that skips it leaves the endgame flag of the old place set - the bridge's tp once left the "
                "surface lit like a cave (gotcha 34)",

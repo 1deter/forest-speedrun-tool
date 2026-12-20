@@ -122,18 +122,7 @@ namespace ForestOverlay.Core
         private readonly GUIContent _valuesCount = new GUIContent("");
         private int _valuesCountFor = -1;
         private static readonly GUIContent ProfileRowText = new GUIContent("Profile");
-        private static readonly GUIContent TheColumnHead = new GUIContent("THE COLUMN");
-        private static readonly GUIContent CornerText = new GUIContent("Corner");
-        private static readonly GUIContent[] CornerChoices = { new GUIContent("TOP LEFT"), new GUIContent("TOP RIGHT") };
-        private static readonly GUIContent TextSizeText = new GUIContent("Text size");
-        private static readonly GUIContent[] SizeChoices = { new GUIContent("S"), new GUIContent("M"), new GUIContent("L") };
-        private static readonly GUIContent PlaceText = new GUIContent("Place");
-        private static readonly GUIContent[] PlaceChoices = { new GUIContent("COLUMN"), new GUIContent("FREE"), new GUIContent("IN THE TIMER") };
         private static readonly GUIContent FreeWord = new GUIContent("FREE"), TimerWord = new GUIContent("TIMER"), NoWord = new GUIContent("");
-        private static readonly GUIContent TextBeforeText = new GUIContent("Text before");
-        private static readonly GUIContent TextAfterText = new GUIContent("Text after");
-        private static readonly GUIContent SizeText = new GUIContent("Size");
-        private static readonly GUIContent TrendRowText = new GUIContent("Trend colour");
         private static readonly GUIContent ProfilesHead = new GUIContent("PROFILES");
         private GUIContent[] _toggleNames;
         private GUIContent[] _descriptions;
@@ -360,74 +349,20 @@ namespace ForestOverlay.Core
                 }
             }
             y = DrawItemRows(y, w, settings, host);
-            EditRows.Heading(ref y, w, TheColumnHead);
-            int corner = settings.CornerNow;
-            int pick = EditRows.Choice(ref y, w, CornerText, CornerChoices, corner == 2 ? 1 : corner == 1 ? 0 : -1);
-            if (pick == 0 && corner != 1) settings.CornerRequest = 1;
-            if (pick == 1 && corner != 2) settings.CornerRequest = 2;
-            int size = settings.TextSize;
-            int lit = HudLines.SizeChoice(size);
-            int sizePick = EditRows.ChoiceClick(ref y, w, TextSizeText, SizeChoices, lit);
-            // S / M / L, as the mock (T-0846); a click on the lit word sets it too when the saved size is another
-            if (sizePick >= 0 && HudLines.ChoiceSizes[sizePick] != size)
-            {
-                settings.TextSize = HudLines.ChoiceSizes[sizePick];
-                if (_log != null) _log.LogInfo("Edit HUD: text size " + (settings.TextSize <= 0 ? "auto" : settings.TextSize + " px") + ".");
-            }
-            return y;
+            return Registry != null ? Registry.DrawPageAt(SettingsPages.EditColumn, 0f, y, w) : y;
         }
 
         private float DrawValue(float y, float w, HudSettings settings, ModuleHost host)
         {
             int i = _valueLine;
             if (i < 0 || i >= HudLines.All.Length) { GoTo(Page.Values); return y; }
-            HudLine l = HudLines.All[i];
             bool item = HudLines.IsItemSlot(i);
             if (item && settings.ItemName(i - HudLines.ItemFirst).Length == 0) { GoTo(Page.Values); return y; }   // removed
             if (EditRows.Title(ref y, w, item ? ItemContent(settings, i - HudLines.ItemFirst) : NameOf(i), true)) { GoTo(Page.Values); return y; }
 
             // no Show tick: the Values list's row tick switches it (mock T-0712-edithud value, T-0837)
-            if (l.ConfigKey != null)
-            {
-                int place = IsFree(i) ? 1 : IsDocked(i) ? 2 : 0;
-                int want = EditRows.Choice(ref y, w, PlaceText, PlaceChoices, place);
-                if (want != place) SetPlace(i, want);
-                HudWidgetLayout wl = WidgetOf(i);
-                if (wl != null && wl.Free)
-                {
-                    int s = EditRows.Stepper(ref y, w, SizeText, ScaleText(wl.Scale), wl.Scale > HudLayout.MinScale, wl.Scale < HudLayout.MaxScale);
-                    if (s != 0) SetScale(wl, wl.Scale + 0.25f * s);
-                }
-            }
-
-            // The text around it, typed on the value (no box: click it, the yellow caret follows;
-            // ESC puts it back, Enter keeps it; an empty one is a grey dash). Shown live, written
-            // once per edit (CloseText), never per keystroke.
-            if (_textLine != i) OpenText(i);
-            TextKeys();
-            // On the item page the two values rest as dim capitals, as the mock's ROPE (T-0912); typed, they show as typed.
-            // Other value pages keep them as typed and white: a unit such as Speed's "m/s" is drawn as the HUD draws it.
-            if (_beforeShown.text != _beforeEdit) { _beforeShown.text = _beforeEdit; _beforeCaps.text = _beforeEdit.ToUpperInvariant(); }
-            if (_afterShown.text != _afterEdit) { _afterShown.text = _afterEdit; _afterCaps.text = _afterEdit.ToUpperInvariant(); }
-            bool tb = _textEdit.Is(TextBefore), ta = _textEdit.Is(TextAfter);
-            if (MenuRows.ValueRow(0f, ref y, w, MenuRows.SideRow, TextBeforeText, tb || !item ? _beforeShown : _beforeCaps, tb, false, false, item)) BeginText(TextBefore, _beforeEdit);
-            if (MenuRows.ValueRow(0f, ref y, w, MenuRows.SideRow, TextAfterText, ta || !item ? _afterShown : _afterCaps, ta, false, false, item)) BeginText(TextAfter, _afterEdit);
-
-            if (item) return DrawItemExtras(y, w, settings, i);
-
-            if (PracticePack.Loaded && l.Trend)
-            {
-                bool on = _trendOn[i];
-                if (EditRows.Tick(ref y, w, on, TrendRowText) != on) SetTrend(i, !on);
-            }
-
-            // Ticked but blank right now: why (T-0322).
-            if (host != null && settings.Shows(i))
-            {
-                GUIContent idle = host.HudLineIdle(l.Module, l.Label);
-                if (idle != null) y += UiText.Draw(0f, y + 4f, w, idle, UiKit.HintStyle) + 6f;
-            }
-            return y;
+            _editHost = host;
+            return Registry != null ? Registry.DrawPageAt(SettingsPages.EditValue, 0f, y, w) : y;
         }
 
         // --- the typed text before / after a value (Data/CaretEdit) ---
@@ -591,7 +526,7 @@ namespace ForestOverlay.Core
         private bool DrawFoot(float y, float w, GUIContent word)
         {
             float cy = y + FootH * 0.5f;
-            bool esc = MenuRows.EscWord(0f, cy, word, FootSize);
+            bool esc = MenuRows.EscWord(0f, cy, word, FootSize, EditHudLayout.FootCapSize, EditHudLayout.FootCapH, EditHudLayout.FootCapPad);   // the mock's cap: it fits the foot (T-0969)
             if (!PracticePack.Loaded || _profileOpen || _renaming) return esc;
             const float ChevW = 14f;
             float nw = MenuRows.Width(_activeText, FootSize, false), sw = MenuRows.Width(ProfileSmall, MenuRows.CapSize, false);

@@ -43,6 +43,70 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void KeepsTheLastFinishedFramesWorkAndTheWaitAfterIt()
+        {
+            FrameTimeline t = new FrameTimeline();
+            int main = t.AddCamera(10, "Main");
+            int hud = t.AddCamera(20, "HUD");
+            float w, p, s, r; bool step;
+            Assert.False(t.LastPhases(Freq, out w, out p, out s, out r, out step));
+            t.EndOfFrame(0);
+            Assert.False(t.HasLastFrame);   // an end of frame alone finished no frame
+            Frame(t, 0, main, hud, true);    // frame 0 (a physics step): start 2, end 20
+            Assert.True(t.HasLastFrame);
+            // before the next frame's start is seen there is no wait to pair with it
+            Assert.False(t.LastPhases(Freq, out w, out p, out s, out r, out step));
+            t.FrameStart(25, 26);            // the next frame starts 5 after the end: the wait after frame 0
+            Assert.True(t.LastPhases(Freq, out w, out p, out s, out r, out step));
+            Assert.Equal(5f, w); Assert.Equal(1f, p); Assert.Equal(5f, s); Assert.Equal(12f, r); Assert.True(step);
+            Assert.Equal(23f, w + p + s + r);   // start 2 to start 25 = the engine's delta for frame 0
+            // the next frame, then the wait after it
+            t.Update(26); t.LateUpdate(31); t.PreCull(main, 32); t.PostRender(main, 38); t.EndOfFrame(40);
+            t.FrameStart(43, 44);
+            Assert.True(t.LastPhases(Freq, out w, out p, out s, out r, out step));
+            Assert.Equal(3f, w); Assert.False(step);
+            Assert.Equal(0f, p); Assert.Equal(6f, s);   // no step: start to Update (1) joins the scripts (5)
+            // a window reset keeps the last frame
+            t.Reset();
+            Assert.True(t.HasLastFrame);
+        }
+
+        [Fact]
+        public void PhaseTotalsAreTheSameWithOrWithoutCameraMarks()
+        {
+            FrameTimeline withCams = new FrameTimeline();
+            FrameTimeline without = new FrameTimeline();
+            int main = withCams.AddCamera(10, "Main");
+            int hud = withCams.AddCamera(20, "HUD");
+            withCams.EndOfFrame(0); without.EndOfFrame(0);
+            for (int f = 0; f < 3; f++)
+            {
+                long t0 = f * 20;
+                bool fixedStep = f == 1;
+                Frame(withCams, t0, main, hud, fixedStep);
+                // the run file: no PreCull / PostRender
+                without.FrameStart(t0 + 2, t0 + 3);
+                if (fixedStep) without.FixedStep(t0 + 3);
+                without.Update(t0 + 3);
+                without.LateUpdate(t0 + 8);
+                without.EndOfFrame(t0 + 20);
+            }
+            Assert.Equal(withCams.Frames, without.Frames);
+            Assert.Equal(withCams.WaitMs(Freq), without.WaitMs(Freq), 3);
+            Assert.Equal(withCams.FrameMs(Freq), without.FrameMs(Freq), 3);
+            string a = withCams.Report(1f, Freq, 5)[0], b = without.Report(1f, Freq, 5)[0];
+            // same waiting / start to Update / Update; render split differs (to rendering + cameras)
+            Assert.Equal(a.Substring(0, a.IndexOf(" + to rendering")), b.Substring(0, b.IndexOf(" + to rendering")));
+            // LastPhases: the same four numbers
+            withCams.FrameStart(65, 66); without.FrameStart(65, 66);
+            float w1, p1, s1, r1, w2, p2, s2, r2; bool st1, st2;
+            Assert.True(withCams.LastPhases(Freq, out w1, out p1, out s1, out r1, out st1));
+            Assert.True(without.LastPhases(Freq, out w2, out p2, out s2, out r2, out st2));
+            Assert.Equal(w1, w2); Assert.Equal(p1, p2); Assert.Equal(s1, s2); Assert.Equal(r1, r2); Assert.Equal(st1, st2);
+            Assert.Equal(12f, r2);
+        }
+
+        [Fact]
         public void ACameraRenderedInsideAnotherIsChargedToItself()
         {
             FrameTimeline t = new FrameTimeline();

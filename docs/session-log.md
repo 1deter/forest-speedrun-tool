@@ -2,6 +2,16 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-20 (merge thread, batch 25)
+
+- **2026-12-19 (project mode: merge thread, batch 24; v0.24.482
+  pre-release, .442-.482 wait for the promote):** merged PR 87 (T-0954
+  settings registry foundation, T-0960 GENERAL two columns, T-0962 /
+  T-0963), PR 84 (T-0949 cover shows the loading screen), PR 85 (T-0532
+  Full load keeps layer rocks) and PR 89 (T-0953 runner performance
+  sampling, site admin Performance tab). Tag and smoke (T-0968) from the PC
+  tester.
+
 ## Moved out 2026-12-19 (merge thread, batch 24)
 
 - **2026-12-19 (project mode: merge thread, batch 23; v0.24.481

@@ -266,55 +266,192 @@ namespace ForestOverlay.Tests
             Assert.True(t.Value(0));
         }
 
-        // T-0960: the one rule for a page's columns.
-        private static readonly SettingGroup L = new SettingGroup("t.l", 9, "L", 10, SettingGroup.Left);
-        private static readonly SettingGroup R = new SettingGroup("t.r", 9, "R", 20, SettingGroup.Right);
-        private const float Col = 100f, Gap = 10f;
-
+        // T-0955: the shipped groups - one id each, no two at one place on a page, so a page's
+        // bands always come in the order SettingGroups gives them.
         [Fact]
-        public void AGroupIsOnTheLeftUnlessItSaysRight()
+        public void ShippedGroupsHaveOneIdAndOnePlaceEach()
         {
-            Assert.Equal(SettingGroup.Left, A.Column);
-            Assert.Equal(SettingGroup.Right, R.Column);
-            Assert.Equal(SettingGroup.Left, new SettingGroup("t.x", 1, "X", 1, 7).Column);
+            var ids = new System.Collections.Generic.HashSet<string>();
+            var places = new System.Collections.Generic.HashSet<string>();
+            int n = 0;
+            foreach (var f in typeof(SettingGroups).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static))
+            {
+                var g = (SettingGroup)f.GetValue(null);
+                Assert.True(ids.Add(g.Id), "group id twice: " + g.Id);
+                Assert.True(places.Add(g.Page + ":" + g.Order), "two groups at one place: " + g.Id);
+                n++;
+            }
+            Assert.True(n >= 13);
         }
 
         [Fact]
-        public void TwoColumnsWhenThereIsRoomAndEachHasARowToShow()
+        public void GamePageBandsRunPlayerWorldItemCaps()
         {
-            SettingCatalog c = With(Def("l1", L, 1), Def("r1", R, 1), Def("r2", R, 2));
-            int[] rows = c.Rows(9);
-            Assert.True(c.TwoColumns(rows, new[] { true, true, true }, 210f, Col, Gap));
-            Assert.True(c.TwoColumns(rows, new[] { true, false, true }, 500f, Col, Gap));
+            var c = With(Def("caps", SettingGroups.ItemCaps, 10), Def("enemies", SettingGroups.World, 30),
+                         Def("god", SettingGroups.Player, 10), Def("fast", SettingGroups.World, 10), Def("logs", SettingGroups.World, 20));
+            Assert.Equal(new[] { "god", "fast", "logs", "enemies", "caps" }, Ids(c, c.Rows(SettingsPages.Game)));
         }
 
         [Fact]
-        public void OneColumnWhenThePageIsTooNarrowForTwo()
+        public void DeathsPageIsOneGroupWithNoHeading()
         {
-            SettingCatalog c = With(Def("l1", L, 1), Def("r1", R, 1));
-            Assert.False(c.TwoColumns(c.Rows(9), new[] { true, true }, 209.9f, Col, Gap));
+            Assert.Null(SettingGroups.Deaths.Heading);
+            var c = With(Def("reload", SettingGroups.Deaths, 40), Def("ondeath", SettingGroups.Deaths, 11),
+                         Def("capture", SettingGroups.Deaths, 20), Def("ondeath.list", SettingGroups.Deaths, 10));
+            Assert.Equal(new[] { "ondeath.list", "ondeath", "capture", "reload" }, Ids(c, c.Rows(SettingsPages.Deaths)));
+        }
+
+        // T-0956: Views' pages are registry pages of their own, apart from Settings' and each other.
+        [Fact]
+        public void ViewsColumnsAreTheirOwnPages()
+        {
+            var c = With(Def("more", SettingGroups.MoreLines, 10), Def("live", SettingGroups.ThisRun, 10), Def("width", SettingGroups.Lines, 10),
+                         Def("colour", SettingGroups.ComparedRun, 10), Def("camera", SettingGroups.Replay, 10));
+            Assert.Equal(new[] { "width", "live" }, Ids(c, c.Rows(SettingsPages.ViewsRunLines)));
+            Assert.Equal(new[] { "colour", "more" }, Ids(c, c.Rows(SettingsPages.ViewsRunLinesB)));
+            Assert.Equal(new[] { "camera" }, Ids(c, c.Rows(SettingsPages.ViewsReplay)));
+            Assert.Null(SettingGroups.Replay.Heading);
+            Assert.Empty(c.Rows(SettingsPages.Game));
+        }
+
+        // T-0964 (was T-0960's fixed sides): a page's groups split by height, in Order.
+        private const float Col = 100f, Gap = 10f, Hold = 32.5f;
+
+        [Fact]
+        public void TwoColumnsNeedRoomAndTwoGroups()
+        {
+            Assert.True(ColumnSplit.Fits(210f, Col, Gap, 2));
+            Assert.False(ColumnSplit.Fits(209.9f, Col, Gap, 2));
+            Assert.False(ColumnSplit.Fits(500f, Col, Gap, 1));
+            Assert.False(ColumnSplit.Fits(500f, Col, Gap, 0));
         }
 
         [Fact]
-        public void OneColumnWhenOnlyOneSideHasARowToShow()
+        public void TheSplitLeavesTheTallerColumnShortest()
         {
-            // the run file's GENERAL: the left-hand groups are the practice file's, so the page is its mock's one column
-            SettingCatalog c = With(Def("l1", L, 1), Def("r1", R, 1), Def("r2", R, 2));
-            int[] rows = c.Rows(9);
-            Assert.False(c.TwoColumns(rows, new[] { false, true, true }, 500f, Col, Gap));
-            Assert.False(c.TwoColumns(rows, new[] { true, false, false }, 500f, Col, Gap));
-            Assert.False(c.TwoColumns(rows, new[] { false, false, false }, 500f, Col, Gap));
+            // GAME today: PLAYER and WORLD short, ITEM CAPS long -> ITEM CAPS alone on the right
+            Assert.Equal(2, ColumnSplit.Left(new[] { 120f, 150f, 400f }, 3, 0, Hold, 0f));
+            // a long first group stands alone on the left
+            Assert.Equal(1, ColumnSplit.Left(new[] { 400f, 100f, 100f, 100f }, 4, 0, Hold, 0f));
+            // evened out: 100+200 | 150+150
+            Assert.Equal(2, ColumnSplit.Left(new[] { 100f, 200f, 150f, 150f }, 4, 0, Hold, 0f));
         }
 
         [Fact]
-        public void GeneralPutsThePracticeGroupsLeftAndTheRunFilesColumnRight()
+        public void OnATieTheLeftTakesMore()
         {
-            Assert.Equal(SettingGroup.Left, SettingGroups.Features.Column);
-            Assert.Equal(SettingGroup.Left, SettingGroups.KeyHints.Column);
-            Assert.Equal(SettingGroup.Right, SettingGroups.Runner.Column);
-            Assert.Equal(SettingGroup.Right, SettingGroups.Sends.Column);
-            Assert.Equal(SettingGroup.Right, SettingGroups.Updates.Column);
-            Assert.Equal(SettingGroup.Right, SettingGroups.Performance.Column);
+            // 100 | 100+100 and 100+100 | 100 are both 200 tall: the left takes the extra group
+            Assert.Equal(2, ColumnSplit.Left(new[] { 100f, 100f, 100f }, 3, 0, Hold, 0f));
+            Assert.Equal(1, ColumnSplit.Left(new[] { 100f, 100f }, 2, 0, Hold, 0f));
+        }
+
+        [Fact]
+        public void ASplitShownHoldsUntilAnotherIsShorterByMoreThanTheHold()
+        {
+            float[] h = { 100f, 200f, 150f, 150f };   // best k = 2 (300 tall); k = 3 is 450, k = 1 is 500
+            Assert.Equal(2, ColumnSplit.Left(h, 4, 3, Hold, 0f));
+            float[] near = { 100f, 120f, 110f, 100f };   // best k = 2 (220 tall); k = 1 is 330, k = 3 is 330
+            Assert.Equal(2, ColumnSplit.Left(near, 4, 2, Hold, 0f));
+            float[] grew = { 100f, 120f, 130f, 100f };   // k = 2 is 230, held k = 3 is 350: moves
+            Assert.Equal(2, ColumnSplit.Left(grew, 4, 3, Hold, 0f));
+            float[] small = { 100f, 120f, 105f, 10f };   // best k = 2 (220); held k = 1 is 235: within the hold, stays
+            Assert.Equal(1, ColumnSplit.Left(small, 4, 1, Hold, 0f));
+        }
+
+        [Fact]
+        public void TheGroundBetweenGroupsCounts()
+        {
+            // the ground goes over every band in a column but its first
+            Assert.Equal(140f, ColumnSplit.Tall(new[] { 100f, 60f, 60f }, 3, 1, 20f));
+            Assert.Equal(180f, ColumnSplit.Tall(new[] { 100f, 60f, 60f }, 3, 2, 20f));
+            // four short groups: with no ground 100 | the rest (120) is best; their three gaps make it 180, so 100+30 | the rest
+            float[] h = { 100f, 30f, 30f, 30f, 30f };
+            Assert.Equal(1, ColumnSplit.Left(h, 5, 0, Hold, 0f));
+            Assert.Equal(2, ColumnSplit.Left(h, 5, 0, Hold, 20f));
+        }
+
+        [Fact]
+        public void TheSplitIsDecidedWhenThePageOpensThenHolds()
+        {
+            // opened: never drawn, or not drawn in the frame before
+            Assert.True(ColumnSplit.Opened(int.MinValue, 10));
+            Assert.True(ColumnSplit.Opened(5, 10));
+            Assert.False(ColumnSplit.Opened(9, 10));
+            // decided in the first frames (estimates, then measured heights), then held
+            Assert.True(ColumnSplit.Decides(0, 0, 3));
+            Assert.True(ColumnSplit.Decides(ColumnSplit.SettleFrames - 1, 3, 3));
+            Assert.False(ColumnSplit.Decides(ColumnSplit.SettleFrames, 3, 3));
+            Assert.False(ColumnSplit.Decides(500, 3, 3));   // a cap added later moves nothing
+            // a group appearing or going: decided again
+            Assert.True(ColumnSplit.Decides(500, 3, 2));
+        }
+
+        [Fact]
+        public void FewerThanTwoGroupsAreOneColumn()
+        {
+            Assert.Equal(1, ColumnSplit.Left(new[] { 300f }, 1, 0, Hold, 0f));
+            Assert.Equal(0, ColumnSplit.Left(new float[0], 0, 0, Hold, 0f));
+        }
+
+        [Fact]
+        public void GroupsReadInOrderOnEverySettingsPage()
+        {
+            // the split keeps Order (the priority): GENERAL's practice groups first, then the run file's
+            Assert.True(SettingGroups.Features.Order < SettingGroups.KeyHints.Order);
+            Assert.True(SettingGroups.KeyHints.Order < SettingGroups.Runner.Order);
+            Assert.True(SettingGroups.Runner.Order < SettingGroups.Sends.Order);
+            Assert.True(SettingGroups.Sends.Order < SettingGroups.Updates.Order);
+            Assert.True(SettingGroups.Updates.Order < SettingGroups.Performance.Order);
+            Assert.True(SettingGroups.Player.Order < SettingGroups.World.Order);
+            Assert.True(SettingGroups.World.Order < SettingGroups.ItemCaps.Order);
+        }
+
+        // T-0957: Edit HUD's pages put the same ground over every band, the first too; a page that
+        // says nothing keeps the Settings rule (none over the first, the default after).
+        [Fact]
+        public void APagesBandRuleIsItsOwnAndTheDefaultIsTheSettingsOne()
+        {
+            var c = new SettingCatalog();
+            Assert.Equal(0f, c.BandGap(7, true, 12f));
+            Assert.Equal(12f, c.BandGap(7, false, 12f));
+            c.SetBands(8, 12f, 12f);
+            Assert.Equal(12f, c.BandGap(8, true, 99f));
+            Assert.Equal(12f, c.BandGap(8, false, 99f));
+            c.SetBands(9, 3f, 5f);
+            Assert.Equal(3f, c.BandGap(9, true, 12f));
+            Assert.Equal(5f, c.BandGap(9, false, 12f));
+            Assert.Equal(0f, c.BandGap(7, true, 12f));   // another page's rule does not leak
+        }
+
+        // T-0957: Edit HUD's and the Practice EDIT frame's pages keep the bands the pages drew by hand,
+        // in that order; the pages are none of the Settings pages or the Views' ones.
+        [Fact]
+        public void EditPagesKeepTheirBandsInOrderAndTheirOwnIds()
+        {
+            Assert.Equal(new[] { "LAYOUT", "COLUMNS", "UNDER THE CLOCK", "100% LINES", "COLOURS" },
+                new[] { SettingGroups.TimerLayout.Heading, SettingGroups.TimerColumns.Heading, SettingGroups.TimerUnder.Heading,
+                        SettingGroups.TimerHundred.Heading, SettingGroups.TimerColours.Heading });
+            Assert.True(SettingGroups.TimerLayout.Order < SettingGroups.TimerColumns.Order
+                        && SettingGroups.TimerColumns.Order < SettingGroups.TimerUnder.Order
+                        && SettingGroups.TimerUnder.Order < SettingGroups.TimerHundred.Order
+                        && SettingGroups.TimerHundred.Order < SettingGroups.TimerColours.Order);
+            Assert.Null(SettingGroups.ResultsTop.Heading);   // the Finish screen page opens on its rows, no band
+            Assert.Null(SettingGroups.InputsTop.Heading);
+            Assert.Equal("COLUMNS", SettingGroups.ResultsColumns.Heading);
+            Assert.Equal("LINES", SettingGroups.ResultsLines.Heading);
+            Assert.Equal("KEYS", SettingGroups.InputsKeys.Heading);
+            Assert.Equal("THE COLUMN", SettingGroups.TheColumn.Heading);
+            Assert.Null(SettingGroups.ValueRows.Heading);
+            Assert.Null(SettingGroups.SpotLeft.Heading);
+            Assert.Null(SettingGroups.SpotRight.Heading);
+            int[] ids = { SettingsPages.EditTimer, SettingsPages.EditResults, SettingsPages.EditInputs, SettingsPages.EditColumn,
+                          SettingsPages.EditValue, SettingsPages.PracticeEditLeft, SettingsPages.PracticeEditRight,
+                          SettingsPages.ViewsRunLines, SettingsPages.ViewsRunLinesB, SettingsPages.ViewsReplay };
+            for (int i = 0; i < ids.Length; i++)
+            {
+                Assert.True(ids[i] >= SettingsPages.Titles.Length);   // never a Settings tab
+                for (int j = i + 1; j < ids.Length; j++) Assert.NotEqual(ids[i], ids[j]);
+            }
         }
     }
 }

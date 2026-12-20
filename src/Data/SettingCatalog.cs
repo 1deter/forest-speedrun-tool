@@ -17,48 +17,88 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
 
     /// How a row is drawn: a tick, underlined words, a slider with its number, a label with an
-    /// action word, or a part its module draws itself at that place in the group.
-    public enum SettingKind { Tick, Choice, Slider, Action, Part }
+    /// action word, or a part its module draws itself at that place in the group. Edit HUD's
+    /// pages add a - n + stepper and a 0..1 fraction slider typed in place (T-0957).
+    public enum SettingKind { Tick, Choice, Slider, Action, Part, Stepper, Fraction }
 
-    /// A page's group: its heading band and its place on the page.
+    /// A page's group: its heading band (none for a null heading) and its place on the page.
     public sealed class SettingGroup
     {
-        public const int Left = 0, Right = 1;
-
         public readonly string Id;
         public readonly int Page;
         public readonly string Heading;
+        /// Its place on the page and its priority: the groups read in Order, and a page wide
+        /// enough for two columns fills the left one first (ColumnSplit, T-0964). What runners
+        /// use most comes first.
         public readonly int Order;
-        /// The column it takes when its page is wide enough for two and both have a group to
-        /// show (SettingCatalog.TwoColumns); otherwise the page is one column in Order.
-        public readonly int Column;
 
-        public SettingGroup(string id, int page, string heading, int order) : this(id, page, heading, order, Left) { }
-
-        public SettingGroup(string id, int page, string heading, int order, int column)
+        public SettingGroup(string id, int page, string heading, int order)
         {
             Id = id;
             Page = page;
             Heading = heading;
             Order = order;
-            Column = column == Right ? Right : Left;
         }
     }
 
     /// Every group, in one place: a page's layout is read here top to bottom.
     public static class SettingGroups
     {
-        // Settings > GENERAL. Left: the practice file's column as mock T-0712-first-open.html
-        // (general); right: the column of mock T-0712-settings.html (general). The run file has
-        // only the right-hand groups, so its page is that one column, as its mock; with the
-        // practice file the two sit side by side instead of one list that scrolls (T-0960,
-        // author 2026-12-19: "put some of the extra vertical rows in the right pane").
-        public static readonly SettingGroup Features = new SettingGroup("general.features", SettingsPages.General, "OVERLAY FEATURES", 10, SettingGroup.Left);
-        public static readonly SettingGroup KeyHints = new SettingGroup("general.keyhints", SettingsPages.General, "KEY HINTS", 20, SettingGroup.Left);
-        public static readonly SettingGroup Runner = new SettingGroup("general.runner", SettingsPages.General, "RUNNER", 30, SettingGroup.Right);
-        public static readonly SettingGroup Sends = new SettingGroup("general.sends", SettingsPages.General, "SENDS TO THE WEBSITE", 40, SettingGroup.Right);
-        public static readonly SettingGroup Updates = new SettingGroup("general.updates", SettingsPages.General, "UPDATES", 50, SettingGroup.Right);
-        public static readonly SettingGroup Performance = new SettingGroup("general.performance", SettingsPages.General, "PERFORMANCE", 60, SettingGroup.Right);
+        // Settings > GENERAL: the practice file's groups first (mock T-0712-first-open.html), then
+        // the run file's (mock T-0712-settings.html). Which go right is measured, not set
+        // (ColumnSplit, T-0964; author 2026-12-19: "the right hand/left hand split should be
+        // automatic ... distribute left/right evenly so it reduces as much vertical space as possible").
+        public static readonly SettingGroup Features = new SettingGroup("general.features", SettingsPages.General, "OVERLAY FEATURES", 10);
+        public static readonly SettingGroup KeyHints = new SettingGroup("general.keyhints", SettingsPages.General, "KEY HINTS", 20);
+        public static readonly SettingGroup Runner = new SettingGroup("general.runner", SettingsPages.General, "RUNNER", 30);
+        public static readonly SettingGroup Sends = new SettingGroup("general.sends", SettingsPages.General, "SENDS TO THE WEBSITE", 40);
+        public static readonly SettingGroup Updates = new SettingGroup("general.updates", SettingsPages.General, "UPDATES", 50);
+        public static readonly SettingGroup Performance = new SettingGroup("general.performance", SettingsPages.General, "PERFORMANCE", 60);
+
+        // Settings > DEATHS (mock docs/mocks/T-0712-settings.html deaths; T-0759): one group, no heading
+        public static readonly SettingGroup Deaths = new SettingGroup("deaths.rows", SettingsPages.Deaths, null, 10);
+
+        // Settings > GAME (mock T-0712-practice-settings.html; T-0781): two columns when wide, split
+        // by height (T-0964); today that is ITEM CAPS on the right, the author's pick on I-0288
+        public static readonly SettingGroup Player = new SettingGroup("game.player", SettingsPages.Game, "PLAYER", 10);
+        public static readonly SettingGroup World = new SettingGroup("game.world", SettingsPages.Game, "WORLD", 20);
+        public static readonly SettingGroup ItemCaps = new SettingGroup("game.itemcaps", SettingsPages.Game, "ITEM CAPS", 30);
+
+        // Views > RUN LINES (mock T-0712-views.html rev 4; T-0763): the left column, then the right
+        public static readonly SettingGroup Lines = new SettingGroup("views.lines", SettingsPages.ViewsRunLines, "LINES", 10);
+        public static readonly SettingGroup ThisRun = new SettingGroup("views.thisrun", SettingsPages.ViewsRunLines, "THIS RUN", 20);
+        public static readonly SettingGroup ComparedRun = new SettingGroup("views.compared", SettingsPages.ViewsRunLinesB, "COMPARED RUN", 10);
+        public static readonly SettingGroup MoreLines = new SettingGroup("views.morelines", SettingsPages.ViewsRunLinesB, "MORE LINES", 20);
+        // Views > REPLAY: one group, no heading (T-0886)
+        public static readonly SettingGroup Replay = new SettingGroup("views.replay", SettingsPages.ViewsReplay, null, 10);
+
+        // Edit HUD > Timer (mock T-0712-edithud.html; T-0957): the same bands as the page had
+        public static readonly SettingGroup TimerLayout = new SettingGroup("edit.timer.layout", SettingsPages.EditTimer, "LAYOUT", 10);
+        public static readonly SettingGroup TimerColumns = new SettingGroup("edit.timer.columns", SettingsPages.EditTimer, "COLUMNS", 20);
+        public static readonly SettingGroup TimerUnder = new SettingGroup("edit.timer.under", SettingsPages.EditTimer, "UNDER THE CLOCK", 30);
+        public static readonly SettingGroup TimerHundred = new SettingGroup("edit.timer.hundred", SettingsPages.EditTimer, "100% LINES", 40);
+        public static readonly SettingGroup TimerColours = new SettingGroup("edit.timer.colours", SettingsPages.EditTimer, "COLOURS", 50);
+
+        // Edit HUD > Finish screen and Inputs (T-0957); the first group of each has no band
+        public static readonly SettingGroup ResultsTop = new SettingGroup("edit.results.top", SettingsPages.EditResults, null, 10);
+        public static readonly SettingGroup ResultsColumns = new SettingGroup("edit.results.columns", SettingsPages.EditResults, "COLUMNS", 20);
+        public static readonly SettingGroup ResultsLines = new SettingGroup("edit.results.lines", SettingsPages.EditResults, "LINES", 30);
+        public static readonly SettingGroup InputsTop = new SettingGroup("edit.inputs.top", SettingsPages.EditInputs, null, 10);
+        public static readonly SettingGroup InputsKeys = new SettingGroup("edit.inputs.keys", SettingsPages.EditInputs, "KEYS", 20);
+
+        // Edit HUD > Values (THE COLUMN) and a value's page (T-0957): the value's page is one group, no band
+        public static readonly SettingGroup TheColumn = new SettingGroup("edit.column", SettingsPages.EditColumn, "THE COLUMN", 10);
+        public static readonly SettingGroup ValueRows = new SettingGroup("edit.value", SettingsPages.EditValue, null, 10);
+
+        // Practice > EDIT (mock T-0712-practice.html rev 9; T-0957): one group a column, no band; the
+        // scope is the edited spot, which each row's module reads
+        public static readonly SettingGroup SpotLeft = new SettingGroup("edit.spot.left", SettingsPages.PracticeEditLeft, null, 10);
+        public static readonly SettingGroup SpotRight = new SettingGroup("edit.spot.right", SettingsPages.PracticeEditRight, null, 10);
+
+        // Settings > PAINT (mock T-0712-practice-settings.html; T-0470); its PREVIEW is the page's aside
+        public static readonly SettingGroup PaintKeys = new SettingGroup("paint.keys", SettingsPages.Paint, "IN THE WORLD", 10);
+        public static readonly SettingGroup Brush = new SettingGroup("paint.brush", SettingsPages.Paint, "BRUSH", 20);
+        public static readonly SettingGroup Marks = new SettingGroup("paint.marks", SettingsPages.Paint, "MARKS", 30);
     }
 
     /// The first-open boxes a setting can be asked in.
@@ -226,23 +266,21 @@ namespace ForestOverlay.Data
             return n;
         }
 
-        /// The one rule for every registry page's columns (T-0960): two columns side by side
-        /// when the page is wide enough for both (`w` at least two of `colW` and the `gap`) and
-        /// each column has a row to show; else one column, the groups in their Order. So a page
-        /// fills its right-hand side before it scrolls, and a page with one column's worth of
-        /// groups (the run file's GENERAL) stays the single column of its mock. `rows` is
-        /// Rows(page); `shown[i]` says row i is drawn now.
-        public bool TwoColumns(int[] rows, bool[] shown, float w, float colW, float gap)
+        // --- a page's band rule (T-0957) ----------------------------------------------------
+
+        private readonly Dictionary<int, float[]> _bands = new Dictionary<int, float[]>();
+
+        /// The ground above a page's first band and above every later one. A page that says
+        /// nothing keeps the Settings rule (0 for the first, `gap` after); Edit HUD's pages put
+        /// the same ground over every band, the first included.
+        public void SetBands(int page, float firstGap, float gap) { _bands[page] = new[] { firstGap, gap }; }
+
+        /// The ground over a band on `page`: `first` for the page's first band, else the rest.
+        public float BandGap(int page, bool first, float defaultGap)
         {
-            if (w < colW * 2f + gap) return false;
-            bool left = false, right = false;
-            for (int i = 0; i < rows.Length; i++)
-            {
-                if (!shown[i]) continue;
-                if (_defs[rows[i]].Group.Column == SettingGroup.Right) right = true; else left = true;
-                if (left && right) return true;
-            }
-            return false;
+            float[] b;
+            if (_bands.TryGetValue(page, out b)) return first ? b[0] : b[1];
+            return first ? 0f : defaultGap;
         }
 
         /// The shown rows as bits (row k of the box = bit k): the box is sized again when it changes.

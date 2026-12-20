@@ -125,8 +125,8 @@ namespace ForestOverlay.Modules
 
         // The EDIT page's rows are the mock's 44 px rows (T-0896): the left column is the spot, the right one
         // what is timed (its TIMED heading is the pane's, beside the page words).
-        private static readonly RowLook EditLook = new RowLook(MenuRows.RowH, MenuRows.LabelSize, MenuRows.ValueSize);
-        private static readonly RowLook EditSubLook = new RowLook(MenuRows.RowH, MenuRows.ValueSize, MenuRows.ValueSize);
+        internal static readonly RowLook EditLook = new RowLook(MenuRows.RowH, MenuRows.LabelSize, MenuRows.ValueSize);
+        internal static readonly RowLook EditSubLook = new RowLook(MenuRows.RowH, MenuRows.ValueSize, MenuRows.ValueSize);
 
         private void EditSpotChanged(Segment s)
         {
@@ -140,57 +140,106 @@ namespace ForestOverlay.Modules
             _edNames.Clear();
         }
 
-        /// The left column: Name, Group, Start, Compare to, Auto-restart, On the site.
+        /// The left column: Name, Group, Start, Compare to, Auto-restart, On the site. Its rows are
+        /// declared (T-0957): this module's and the run module's, each at its place.
         private void DrawEditLeft(Rect area, Segment s)
         {
-            RowLook k = EditLook;
             EditSpotChanged(s);
-            bool full = _edFull;
+            _edSpot = s;
+            if (_runs != null) _runs.EditSpot = s;
             float cw = _editFrame.Begin(EditBarId, area, MenuRows.Black);
             Dropdown.BeginFrame();
-            float ey = 0f;
-
-            string set;
-            if (full)
-            {
-                // read-only: the value's half of the row, cut with '...' (T-0942)
-                CutInto(_edNameCut, _edNameShown, s.Name, Mathf.Max(0f, (cw - k.Pad * 2f) * 0.55f - k.Edge), k.Label, true);
-                MenuRows.ValueRow(0f, ref ey, cw, k, NameText, _edNameShown, false, true, false);
-            }
-            else if (MenuRows.TextRow(0f, ref ey, cw, k, NameText, s.Name, 60, false, out set) && set.Length > 0 && set != s.Name)
-            {
-                Ctx.Log.LogInfo("Practice: '" + s.Id + "' renamed to '" + set + "'.");
-                s.Name = set;
-                _regroupAt = Time.realtimeSinceStartup + 0.6f;
-                Touch();
-            }
-            ey = DrawGroupRow(ey, cw, k, s, full);
-            ey = DrawStartRow(ey, cw, k, s, full);
-
-            bool timingShown = Host.FeatureShown(ForestOverlay.Data.Feature.Timing);
-            if (timingShown && s.IsTimed && _runs != null && _runs.EditRowsShown)
-            {
-                ey = _runs.DrawCompareRow(0f, ey, cw, k, s);
-                ey = _runs.DrawAutoRestartRow(0f, ey, cw, k);
-            }
-            if (!full && s.CopyOfRun.Length == 0 && _upload != null) ey = DrawOnSiteRow(ey, cw, k, s);
-
-            // what the mock has no row for (switched off, T-0896: PracticeMock.ShowMore)
-            if (PracticeMock.ShowMore) ey = DrawMore(ey, cw, k, s);
-
+            float ey = Ctx.Settings.DrawPageAt(SettingsPages.PracticeEditLeft, 0f, 0f, cw);
             _editFrame.End(ey + 40f);
         }
 
         /// The right column: the clock, the checkpoints, the end, + Checkpoint, Checkpoint states, Zones.
         private void DrawEditRight(Rect area, Segment s)
         {
-            RowLook k = EditSubLook;
             EditSpotChanged(s);
+            _edSpot = s;
+            if (_runs != null) _runs.EditSpot = s;
             float cw = _editFrameB.Begin(EditBarBId, area, MenuRows.Black);
             Dropdown.BeginFrame();
-            float ey = 0f;
-            if (Host.FeatureShown(ForestOverlay.Data.Feature.Timing) && (s.IsTimed || s.Start.IsSet || s.End.IsSet)) ey = DrawTimedRows(ey, cw, k, s);
+            float ey = Ctx.Settings.DrawPageAt(SettingsPages.PracticeEditRight, 0f, 0f, cw);
             _editFrameB.End(ey + 40f);
+            // DELETE STATES was clicked in the run module's row: ask first
+            if (_runs != null && _runs.TakeDeleteStatesAsked())
+            {
+                int n = _runs.CheckpointStateCount;
+                Segment asked = s;
+                Ask("Delete the checkpoint states?", n + (n == 1 ? " saved state goes" : " saved states go") + ". The checkpoints stay.", "Delete",
+                    delegate { _runs.DeleteCheckpointStatesNow(asked); });
+            }
+        }
+
+        private Segment _edSpot;   // the edited spot: the scope of the EDIT page's rows
+
+        private bool EditTimedShown()
+        {
+            Segment s = _edSpot;
+            return s != null && Host.FeatureShown(ForestOverlay.Data.Feature.Timing) && (s.IsTimed || s.Start.IsSet || s.End.IsSet);
+        }
+        private bool EditOnSiteShown() { return _edSpot != null && !_edFull && _edSpot.CopyOfRun.Length == 0 && _upload != null; }
+        private bool EditMoreShown() { return _edSpot != null && PracticeMock.ShowMore; }
+        private bool EditZonesShown() { return EditTimedShown() && ZoneEditorShown && _edSpot.IsTimed; }
+
+        private void DeclareEditRows(SettingsRegistry s)
+        {
+            // Compare to and Auto-restart are the run module's rows, declared there, between Start and On the site
+            s.Part(this, SettingGroups.SpotLeft, 10, "edit.spot.name", DrawNamePart).OfFeature(ForestOverlay.Data.Feature.None);
+            s.Part(this, SettingGroups.SpotLeft, 20, "edit.spot.group", DrawGroupPart).OfFeature(ForestOverlay.Data.Feature.None);
+            s.Part(this, SettingGroups.SpotLeft, 30, "edit.spot.start", DrawStartPart).OfFeature(ForestOverlay.Data.Feature.None);
+            s.Part(this, SettingGroups.SpotLeft, 60, "edit.spot.onsite", DrawOnSitePart).OfFeature(ForestOverlay.Data.Feature.None).Shown(EditOnSiteShown);
+            // what the mock has no row for (switched off, T-0896: PracticeMock.ShowMore)
+            s.Part(this, SettingGroups.SpotLeft, 70, "edit.spot.more", DrawMorePart).OfFeature(ForestOverlay.Data.Feature.None).Shown(EditMoreShown);
+
+            // Checkpoint states are the run module's, between + Checkpoint and Zones
+            s.Part(this, SettingGroups.SpotRight, 10, "edit.spot.timed", DrawTimedPart).OfFeature(ForestOverlay.Data.Feature.None).Shown(EditTimedShown);
+            s.Part(this, SettingGroups.SpotRight, 30, "edit.spot.zones", DrawZonesPart).OfFeature(ForestOverlay.Data.Feature.None).Shown(EditZonesShown);
+            s.Part(this, SettingGroups.SpotRight, 40, "edit.spot.autosplit", DrawAutoSplitPart).OfFeature(ForestOverlay.Data.Feature.None).Shown(EditTimedShown);
+        }
+
+        private float DrawNamePart(float x, float y, float w)
+        {
+            Segment s = _edSpot;
+            RowLook k = EditLook;
+            string set;
+            if (_edFull)
+            {
+                // read-only: the value's half of the row, cut with '...' (T-0942)
+                CutInto(_edNameCut, _edNameShown, s.Name, Mathf.Max(0f, (w - k.Pad * 2f) * 0.55f - k.Edge), k.Label, true);
+                MenuRows.ValueRow(x, ref y, w, k, NameText, _edNameShown, false, true, false);
+            }
+            else if (MenuRows.TextRow(x, ref y, w, k, NameText, s.Name, 60, false, out set) && set.Length > 0 && set != s.Name)
+            {
+                Ctx.Log.LogInfo("Practice: '" + s.Id + "' renamed to '" + set + "'.");
+                s.Name = set;
+                _regroupAt = Time.realtimeSinceStartup + 0.6f;
+                Touch();
+            }
+            return y;
+        }
+
+        private float DrawGroupPart(float x, float y, float w) { return DrawGroupRow(y, w, EditLook, _edSpot, _edFull); }
+        private float DrawStartPart(float x, float y, float w) { return DrawStartRow(y, w, EditLook, _edSpot, _edFull); }
+        private float DrawOnSitePart(float x, float y, float w) { return DrawOnSiteRow(y, w, EditLook, _edSpot); }
+        private float DrawMorePart(float x, float y, float w) { return DrawMore(y, w, EditLook, _edSpot); }
+        private float DrawTimedPart(float x, float y, float w) { return DrawTimedRows(y, w, EditSubLook, _edSpot); }
+        private float DrawAutoSplitPart(float x, float y, float w) { return DrawAutoSplit(y, w, _edSpot); }
+
+        // the zones, in the world editor
+        private float DrawZonesPart(float x, float y, float cw)
+        {
+            RowLook k = EditSubLook;
+            if (_zoneEditor == null) _zoneEditor = Host.Find<ZoneEditorModule>();
+            if (_zoneEditor != null && MenuRows.ActionRow(0f, ref y, cw, k, ZonesRowText, EditInWorldWord, true))
+            {
+                string why = _zoneEditor.Enter(_edSpot);
+                _zoneEditorNote.text = why ?? "";
+            }
+            if (_zoneEditorNote.text.Length > 0) y += UiText.Draw(0f, y + 2f, cw, _zoneEditorNote) + 4f;
+            return y;
         }
 
         // a click on TIMED: off removes the start, the end and the checkpoints, so it asks when any of them is set (T-0828)
@@ -375,35 +424,6 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("Practice: checkpoint " + s.Checkpoints.Count + " added to '" + s.Name + "'.");
                 Touch();
             }
-
-            // the checkpoint states and restart from one (the run module's, behaviour as on the Runs tab)
-            if (s.IsTimed && _runs != null && _runs.EditRowsShown)
-            {
-                bool deleteAsked;
-                y = _runs.DrawCheckpointRows(0f, y, cw, k, s, out deleteAsked);
-                if (deleteAsked)
-                {
-                    int n = _runs.CheckpointStateCount;
-                    Segment asked = s;
-                    Ask("Delete the checkpoint states?", n + (n == 1 ? " saved state goes" : " saved states go") + ". The checkpoints stay.", "Delete",
-                        delegate { _runs.DeleteCheckpointStatesNow(asked); });
-                }
-            }
-
-            // the zones, in the world editor
-            if (ZoneEditorShown && s.IsTimed)
-            {
-                if (_zoneEditor == null) _zoneEditor = Host.Find<ZoneEditorModule>();
-                if (_zoneEditor != null && MenuRows.ActionRow(0f, ref y, cw, k, ZonesRowText, EditInWorldWord, true))
-                {
-                    string why = _zoneEditor.Enter(s);
-                    _zoneEditorNote.text = why ?? "";
-                }
-                if (_zoneEditorNote.text.Length > 0) y += UiText.Draw(0f, y + 2f, cw, _zoneEditorNote) + 4f;
-            }
-
-            // an autosplit list, when the spot has one or a trigger uses it
-            y = DrawAutoSplit(y, cw, s);
             return y;
         }
 

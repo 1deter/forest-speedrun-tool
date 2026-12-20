@@ -12,12 +12,33 @@ namespace ForestOverlay.Data
         /// Letters skipped between two matched letters inside a word, at most.
         public const int MaxGap = 3;
 
-        /// -1 when `query` does not match `label`; an empty query matches everything (0).
+        /// -1 when `query` does not match `label`; an empty query matches everything (0). Every
+        /// place the query's first letter appears is tried and the best score kept (T-0958): taken
+        /// greedily from the first one only, "god" met the g of "settings GAME PLAYER God mode",
+        /// found no o close by and missed the row.
         public static int Score(string query, string label)
         {
             if (string.IsNullOrEmpty(query)) return 0;
             if (string.IsNullOrEmpty(label)) return -1;
-            int li = 0, score = 0, last = -1;
+            int qi0 = 0;
+            while (qi0 < query.Length && query[qi0] == ' ') qi0++;
+            if (qi0 == query.Length) return 0;
+            char first = char.ToLowerInvariant(query[qi0]);
+            int best = -1;
+            for (int start = 0; start < label.Length; start++)
+            {
+                if (char.ToLowerInvariant(label[start]) != first) continue;
+                int s = ScoreFrom(query, label, start);
+                if (s >= 0 && (best < 0 || s < best)) best = s;
+                if (best == 0) break;
+            }
+            return best;
+        }
+
+        // The greedy match with the query's first letter at `start`.
+        private static int ScoreFrom(string query, string label, int start)
+        {
+            int li = start, score = 0, last = -1;
             for (int qi = 0; qi < query.Length; qi++)
             {
                 char q = char.ToLowerInvariant(query[qi]);

@@ -21,15 +21,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     public sealed partial class PracticeRunModule
     {
-        private static readonly GUIContent TextWidth = new GUIContent("Width");
-        private static readonly GUIContent TextLineOpacity = new GUIContent("Opacity");
-        private static readonly GUIContent TextBehind = new GUIContent("Behind scenery");
-        private static readonly GUIContent[] BehindWords = { new GUIContent("HIDDEN"), new GUIContent("FAINT"), new GUIContent("SEE-THROUGH") };
-        private static readonly GUIContent ThisRunHead = new GUIContent("THIS RUN");
-        private static readonly GUIContent TextLiveLine = new GUIContent("Live line");
-        private static readonly GUIContent TextKeepDone = new GUIContent("Keep after finish");
+        private static readonly string[] BehindWords = { "HIDDEN", "FAINT", "SEE-THROUGH" };
         private static readonly GUIContent TextKeepFail = new GUIContent("Keep after fail");
-        private static readonly GUIContent ComparedHead = new GUIContent("COMPARED RUN");
         private static readonly GUIContent TextColour = new GUIContent("Colour");
         private static readonly GUIContent[] ColourWords = { new GUIContent("ONE"), new GUIContent("BY SPEED") };
         private static readonly GUIContent TextAhead = new GUIContent("Next seconds only");
@@ -42,16 +35,8 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TextJoinStats = new GUIContent("Stats join the line above");
         private static readonly GUIContent TextJoinItems = new GUIContent("Items join the line above");
         private static readonly GUIContent WordOpen = new GUIContent("OPEN"), WordClose = new GUIContent("CLOSE");
-        private static readonly GUIContent MoreHead = new GUIContent("MORE LINES");
 
-        private static readonly GUIContent TextCamera = new GUIContent("Camera");
-        // the replay bar's words (ReplayBar.ViewWords): one view, one name on the page and on the bar (T-0886)
-        private static readonly GUIContent[] CameraWords = Words(ReplayBar.ViewWords);
-        private static readonly GUIContent TextGhostLook = new GUIContent("Ghost");
-        private static readonly GUIContent[] GhostWords = { new GUIContent("MARKER"), new GUIContent("FIGURE") };
-        private static readonly GUIContent TextReplayOpacity = new GUIContent("Opacity");
-        private static readonly GUIContent TextBuildings = new GUIContent("Buildings");
-        private static readonly GUIContent TextEvents = new GUIContent("Events");
+        private static readonly string[] GhostWords = { "MARKER", "FIGURE" };
         private static readonly GUIContent TipBuildings = new GUIContent("Show the buildings the comparison run built, as it built them.");
         private static readonly GUIContent TipEvents = new GUIContent("Mark what the comparison run did: items, fights, progress.");
         private static readonly GUIContent TextWatch = new GUIContent("Comparison run");
@@ -61,13 +46,6 @@ namespace ForestOverlay.Modules
             WordBack = new GUIContent("-1 S"), WordFwd = new GUIContent("+1 S"), WordSlower = new GUIContent("SLOWER"), WordFaster = new GUIContent("FASTER");
 
         // --- shared pieces ------------------------------------------------------------------
-
-        private static GUIContent[] Words(string[] words)
-        {
-            GUIContent[] r = new GUIContent[words.Length];
-            for (int i = 0; i < words.Length; i++) r[i] = new GUIContent(words[i]);
-            return r;
-        }
 
         private static Rect RowRect(float x, float y, float w, RowLook k) { return new Rect(x, y, w, k.H); }
 
@@ -138,92 +116,160 @@ namespace ForestOverlay.Modules
             return text.text.Length > 0 ? UiText.DrawDim(x, y, w, text) + 2f : 0f;
         }
 
-        // --- RUN LINES: the left column (LINES, THIS RUN) -----------------------------------
+        // --- the pages' declarations (T-0956; the registry draws them, Views places the columns) ---
 
-        // `bx`, `bw`: the column's band extent; its rows sit BandPad inside it (T-0882): the rows' x and w below.
-        private float DrawRunLinesA(float bx, float y, float bw)
+        private void DeclareViews(SettingsRegistry settings)
         {
-            RowLook k = MenuRows.PageRow.WithSlider(MenuRows.SliderMockW).Inside();
-            float x = bx + MenuRows.BandPad, w = bw - MenuRows.BandPad * 2f;
-            float bandY = y;
-            if (MenuRows.BandTick(bx, ref y, bw, RunLinesHead, _showLines, 0f)) ToggleRunLines();
-            UiKit.Hint(new Rect(bx, bandY, bw, MenuRows.BandH), TipLines);
-            bool off = !_showLines;
-            float set, ry;
+            // RUN LINES, the left column: LINES (its tick greys the page's rows in place), THIS RUN
+            settings.BandTick(this, SettingGroups.Lines, LinesShown, null, ToggleRunLines);
+            settings.BandTip(this, SettingGroups.Lines, TipLines);
+            settings.Slider(this, SettingGroups.Lines, 10, "views.lines.width", "Width", LineWidthNow, SetLineWidth, 1f, 8f, 8f, 0.5f, 1, null)
+                    .Rows(PageLook).Off(LinesOff).Tip(TipLineWidth);
+            settings.Slider(this, SettingGroups.Lines, 20, "views.lines.opacity", "Opacity", LineOpacityNow, SetLineOpacity, 10f, 100f, 100f, 1f, 0, null)
+                    .Rows(PageLook).Off(LinesOff).Tip(TipLineOpacity);
+            settings.Choice(this, SettingGroups.Lines, 30, "views.lines.behind", "Behind scenery", BehindWords, LineBehindNow, SetLineBehind)
+                    .Rows(PageLook).Off(LinesOff).Tip(TipLineBehind);
+            settings.Tick(this, SettingGroups.ThisRun, 10, "views.thisrun.live", "Live line", OwnLiveNow, SetOwnLive)
+                    .Rows(PageLook).Off(LinesOff).Tip(TipOwnLive);
+            settings.Tick(this, SettingGroups.ThisRun, 20, "views.thisrun.keepdone", "Keep after finish", KeepDoneNow, SetKeepDone)
+                    .Rows(PageLook).Off(LinesOff).Tip(TipKeepDone);
+            settings.Part(this, SettingGroups.ThisRun, 30, "views.thisrun.keepfail", DrawKeepFailRow);
 
-            ry = y;
-            if (MenuRows.SliderRow(x, ref y, w, k, TextWidth, LineWidth, 1f, 8f, 8f, 0.5f, 1, off, out set)) { _lineWidthNow = set; QueueLineWrite(); }
-            UiKit.Hint(RowRect(x, ry, w, k), TipLineWidth);
-            ry = y;
-            if (MenuRows.SliderRow(x, ref y, w, k, TextLineOpacity, Mathf.Round(LineOpacity * 100f), 10f, 100f, 100f, 1f, 0, off, out set))
-            {
-                _lineOpacityNow = set / 100f;
-                QueueLineWrite();
-            }
-            UiKit.Hint(RowRect(x, ry, w, k), TipLineOpacity);
-            ry = y;
-            int behind = MenuRows.Choice(x, ref y, w, k, TextBehind, BehindWords, LineBehind, off);
-            UiKit.Hint(RowRect(x, ry, w, k), TipLineBehind);
-            if (behind >= 0 && behind != LineBehind) SetLineBehind(behind);
+            // RUN LINES, the right column: COMPARED RUN, MORE LINES
+            settings.Part(this, SettingGroups.ComparedRun, 10, "views.compared.colour", DrawColourRow);
+            settings.Part(this, SettingGroups.ComparedRun, 20, "views.compared.ahead", DrawAheadRow);
+            // never greyed by LINES: the ghost draws without the lines, so it must stay switchable
+            settings.Tick(this, SettingGroups.ComparedRun, 30, "views.compared.ghost", "Ghost", GhostNow, SetGhost)
+                    .Rows(PageLook).Tip(TipGhost);
+            settings.Part(this, SettingGroups.ComparedRun, 40, "views.compared.checkpoints", DrawCheckpointRows);
+            settings.Part(this, SettingGroups.MoreLines, 10, "views.morelines.rows", DrawMoreLinesPart);
 
-            y = MenuRows.Band(bx, y, bw, ThisRunHead, MenuRows.BandGap);
-            bool own = _ownLineLiveCfg.Value;
-            if (TipTick(x, ref y, w, k, TextLiveLine, TipOwnLive, own, off))
-            {
-                _ownLineLiveCfg.Value = !own;
-                Ctx.Log.LogInfo("Run lines: your own line while running set to " + (!own ? "on" : "off") + ".");
-            }
-            bool done = _keepDoneCfg.Value;
-            if (TipTick(x, ref y, w, k, TextKeepDone, TipKeepDone, done, off))
-            {
-                _keepDoneCfg.Value = !done;
-                Ctx.Log.LogInfo("Run lines: keep the finished run's line set to " + (!done ? "on" : "off") + ".");
-            }
-            if (SwatchTick(x, ref y, w, k, FailRed, TextKeepFail, TipKeepFail, _keepFailedCfg.Value, off)) _keepFailedCfg.Value = !_keepFailedCfg.Value;
-            return y + 4f;
+            // REPLAY: no heading (T-0886)
+            // the replay bar's words (ReplayBar.ViewWords): one view, one name on the page and on the bar (T-0886)
+            settings.Choice(this, SettingGroups.Replay, 10, "views.replay.camera", "Camera", ReplayBar.ViewWords, CameraNow, SetCameraWord).Rows(PageLook);
+            settings.Choice(this, SettingGroups.Replay, 20, "views.replay.ghost", "Ghost", GhostWords, GhostLookNow, SetGhostLook).Rows(PageLook);
+            settings.Slider(this, SettingGroups.Replay, 30, "views.replay.opacity", "Opacity", ReplayOpacityNow, SetReplayOpacity, 10f, 100f, 100f, 1f, 0, null)
+                    .Rows(PageLook).Tip(TipReplayOpacity);
+            // what the comparison run holds (or why nothing shows) is no paragraph (T-0886): the Events row's hint holds the run's counts, the Buildings row's the watch status
+            settings.Tick(this, SettingGroups.Replay, 40, "views.replay.buildings", "Buildings", BuildingsNow, SetBuildings)
+                    .Rows(PageLook).TipWhen(BuildingsTip);
+            settings.Tick(this, SettingGroups.Replay, 50, "views.replay.events", "Events", EventsNow, SetEvents)
+                    .Rows(PageLook).TipWhen(EventsTip);
+            settings.Part(this, SettingGroups.Replay, 60, "views.replay.watch", DrawWatchPart);
+
+            settings.Preview(this, SettingsPages.ViewsRunLines, PreviewRunLines);
+            settings.Preview(this, SettingsPages.ViewsReplay, PreviewReplay);
         }
 
-        // --- RUN LINES: the right column (COMPARED RUN, MORE LINES) -------------------------
+        // The pages' rows: the Views mock's 44 px rows with its 120 px track, inside the band.
+        private static readonly RowLook PageLook = MenuRows.PageRow.WithSlider(MenuRows.SliderMockW);
 
-        private float DrawRunLinesB(float bx, float y, float bw)
+        private bool LinesShown() { return _showLines; }
+        private bool LinesOff() { return !_showLines; }
+        private float LineWidthNow() { return LineWidth; }
+        private void SetLineWidth(float v) { _lineWidthNow = v; QueueLineWrite(); }
+        private float LineOpacityNow() { return Mathf.Round(LineOpacity * 100f); }
+        private void SetLineOpacity(float v) { _lineOpacityNow = v / 100f; QueueLineWrite(); }
+        private int LineBehindNow() { return LineBehind; }
+        private bool OwnLiveNow() { return _ownLineLiveCfg.Value; }
+        private void SetOwnLive(bool on)
         {
-            RowLook k = MenuRows.PageRow.WithSlider(MenuRows.SliderMockW).Inside(), dk = MenuRows.DenseRow.WithEdge(0f);
+            _ownLineLiveCfg.Value = on;
+            Ctx.Log.LogInfo("Run lines: your own line while running set to " + (on ? "on" : "off") + ".");
+        }
+        private bool KeepDoneNow() { return _keepDoneCfg.Value; }
+        private void SetKeepDone(bool on)
+        {
+            _keepDoneCfg.Value = on;
+            Ctx.Log.LogInfo("Run lines: keep the finished run's line set to " + (on ? "on" : "off") + ".");
+        }
+        private bool GhostNow() { return _ghostCfg.Value; }
+        private void SetGhost(bool on) { _ghostCfg.Value = on; }
+
+        private int CameraNow() { return (int)_camView; }
+        private void SetCameraWord(int view) { SetView((ReplayView)view); }
+        private int GhostLookNow() { return FigureLook ? 1 : 0; }
+        private void SetGhostLook(int look) { _ghostLookCfg.Value = look == 1 ? GhostFigureLook : GhostMarker; }
+        private float ReplayOpacityNow() { return Mathf.Round(ReplayOpacity * 100f); }
+        private void SetReplayOpacity(float v) { _replayOpacityNow = v / 100f; QueueLineWrite(); }
+        private bool BuildingsNow() { return _replayBuildingsCfg.Value; }
+        private void SetBuildings(bool on) { _replayBuildingsCfg.Value = on; }
+        private GUIContent BuildingsTip() { return _replayBuildText.text.Length > 0 ? _replayBuildText : TipBuildings; }
+        private bool EventsNow() { return _replayMarkersCfg.Value; }
+        private void SetEvents(bool on) { _replayMarkersCfg.Value = on; }
+        private GUIContent EventsTip() { return _replayText.text.Length > 0 ? _replayText : TipEvents; }
+
+        // `bx`, `bw` below: the column's band extent; its rows sit BandPad inside it (T-0882).
+
+        // Keep after fail: a tick with the red it keeps the line in, a square before the label.
+        private float DrawKeepFailRow(float bx, float y, float bw)
+        {
+            RowLook k = PageLook.Inside();
+            float x = bx + MenuRows.BandPad, w = bw - MenuRows.BandPad * 2f;
+            if (SwatchTick(x, ref y, w, k, FailRed, TextKeepFail, TipKeepFail, _keepFailedCfg.Value, !_showLines)) _keepFailedCfg.Value = !_keepFailedCfg.Value;
+            return y;
+        }
+
+        // Colour: ONE / BY SPEED, the speed gradient as a bar left of the words, 70 x 8 mock px, 18 px from them (T-0901)
+        private float DrawColourRow(float bx, float y, float bw)
+        {
+            RowLook k = PageLook.Inside();
             float x = bx + MenuRows.BandPad, w = bw - MenuRows.BandPad * 2f;
             bool off = !_showLines;
-            float set, ry;
-            bool toggled;
-            y = MenuRows.Band(bx, y, bw, ComparedHead, 0f);
-
-            ry = y;
+            float ry = y;
             int by = MenuRows.Choice(x, ref y, w, k, TextColour, ColourWords, _lineBySpeedCfg.Value ? 1 : 0, off);
             UiKit.Hint(RowRect(x, ry, w, k), TipLineColour);
             if (by >= 0 && (by == 1) != _lineBySpeedCfg.Value) SetLineBySpeed(by == 1);
-            // the speed gradient as a bar left of the words, 70 x 8 mock px, 18 px from them (T-0901)
             float barW = MenuFrame.Units(70f), barH = MenuFrame.Units(8f);
             if (_lineBySpeedCfg.Value)
                 DrawSpeedBar(new Rect(MenuRows.WordsLeft(x, w, k, ColourWords) - MenuFrame.Units(18f) - barW, ry + (k.H - barH) * 0.5f, barW, barH), off);
+            return y;
+        }
 
-            if (SliderTick(x, ref y, w, k, TextAhead, TipAhead, LineAhead, 1f, 60f, 1f, _lineAheadOn.Value, off, out set, out toggled)) { _lineAheadNow = set; QueueLineWrite(); }
+        // Next seconds only: a slider with its own tick
+        private float DrawAheadRow(float bx, float y, float bw)
+        {
+            RowLook k = PageLook.Inside();
+            float x = bx + MenuRows.BandPad, w = bw - MenuRows.BandPad * 2f;
+            float set;
+            bool toggled;
+            if (SliderTick(x, ref y, w, k, TextAhead, TipAhead, LineAhead, 1f, 60f, 1f, _lineAheadOn.Value, !_showLines, out set, out toggled)) { _lineAheadNow = set; QueueLineWrite(); }
             if (toggled) _lineAheadOn.Value = !_lineAheadOn.Value;
+            return y;
+        }
 
-            // never greyed by LINES: the ghost draws without the lines, so it must stay switchable
-            if (TipTick(x, ref y, w, k, TextGhost, TipGhost, _ghostCfg.Value, false)) _ghostCfg.Value = !_ghostCfg.Value;
-
-            // checkpoints: off / dots / dots and labels, then what a label holds
+        // Checkpoints: off / dots / dots and labels, then what a label holds, then a refused edit's answer
+        private float DrawCheckpointRows(float bx, float y, float bw)
+        {
+            RowLook k = PageLook.Inside(), dk = MenuRows.DenseRow.WithEdge(0f);
+            float x = bx + MenuRows.BandPad, w = bw - MenuRows.BandPad * 2f;
+            bool off = !_showLines;
             MarkSpec sp = MarkSettings;
-            ry = y;
+            float ry = y;
             int mode = MenuRows.Choice(x, ref y, w, k, TextCheckpointMode, MarkWords, (int)sp.Mode, off);
             RefreshMarkStatus(MarkDrawn);   // the hint speaks of what is drawn, not of cut fields still saved
             UiKit.Hint(RowRect(x, ry, w, k), _markStatus.text.Length > 0 ? _markStatus : TipMarks);   // why nothing (or less) shows: the row's hint (T-0901)
             if (mode >= 0 && mode != (int)sp.Mode) SetMarkMode((MarkSpec.Kind)mode);
             sp = MarkSettings;
             if (sp.Labels) y = DrawLabelOptions(x, y, w, dk, sp, off);
+            return NoteBelowStatus(x, y, w);
+        }
 
-            y = NoteBelowStatus(x, y, w);
+        private float DrawMoreLinesPart(float bx, float y, float bw)
+        {
+            RowLook k = PageLook.Inside();
+            return DrawMoreLines(bx + MenuRows.BandPad, y, bw - MenuRows.BandPad * 2f, k, !_showLines);
+        }
 
-            y = MenuRows.Band(bx, y, bw, MoreHead, MenuRows.BandGap);
-            y = DrawMoreLines(x, y, w, k, off);
-            return y + 4f;
+        // Watching the comparison run (one action row under the mock's rows, no band; T-0886)
+        private float DrawWatchPart(float bx, float y, float bw)
+        {
+            RowLook k = PageLook.Inside();
+            y = DrawWatch(bx + MenuRows.BandPad, y, bw - MenuRows.BandPad * 2f, k);
+#if DEV
+            if (ViewsMock.ShowWatchDetails) y = DrawValueChooser(y, bw - MenuRows.BandPad * 2f);   // the mock has no such block (T-0886; kept choice still drives the bar)
+#endif
+            return y;
         }
 
         private static readonly GUIContent TipAhead = new GUIContent("Draw only the next few seconds of the comparison line, from where its ghost is.");
@@ -393,40 +439,6 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Run lines: extra line " + token + " " + (!on ? "on" : "off") + " (now '" + value + "').");
         }
 
-        // --- REPLAY ---------------------------------------------------------------------------
-
-        private float DrawReplayPage(float bx, float y, float bw)
-        {
-            RowLook k = MenuRows.PageRow.WithSlider(MenuRows.SliderMockW).Inside();
-            float x = bx + MenuRows.BandPad, w = bw - MenuRows.BandPad * 2f;
-            float set, ry;
-
-            ReplayView v = _camView;
-            int view = MenuRows.Choice(x, ref y, w, k, TextCamera, CameraWords, (int)v, false);
-            if (view >= 0 && view != (int)v) SetView((ReplayView)view);
-
-            int look = MenuRows.Choice(x, ref y, w, k, TextGhostLook, GhostWords, FigureLook ? 1 : 0, false);
-            if (look >= 0 && (look == 1) != FigureLook) _ghostLookCfg.Value = look == 1 ? GhostFigureLook : GhostMarker;
-
-            ry = y;
-            if (MenuRows.SliderRow(x, ref y, w, k, TextReplayOpacity, Mathf.Round(ReplayOpacity * 100f), 10f, 100f, 100f, 1f, 0, false, out set))
-            {
-                _replayOpacityNow = set / 100f;
-                QueueLineWrite();
-            }
-            UiKit.Hint(RowRect(x, ry, w, k), TipReplayOpacity);
-
-            if (TipTick(x, ref y, w, k, TextBuildings, _replayBuildText.text.Length > 0 ? _replayBuildText : TipBuildings, _replayBuildingsCfg.Value, false)) _replayBuildingsCfg.Value = !_replayBuildingsCfg.Value;
-            // what the comparison run holds (or why nothing shows) is no paragraph (T-0886): the Events row's hint holds the run's counts, the Buildings row's the watch status
-            if (TipTick(x, ref y, w, k, TextEvents, _replayText.text.Length > 0 ? _replayText : TipEvents, _replayMarkersCfg.Value, false)) _replayMarkersCfg.Value = !_replayMarkersCfg.Value;
-
-            y = DrawWatch(x, y, w, k);
-#if DEV
-            if (ViewsMock.ShowWatchDetails) y = DrawValueChooser(y, w);   // the mock has no such block (T-0886; kept choice still drives the bar)
-#endif
-            return y + 4f;
-        }
-
         // Watching the comparison run: the camera's switch, its clock and the keys that work.
         private float DrawWatch(float x, float y, float w, RowLook k)
         {
@@ -490,7 +502,7 @@ namespace ForestOverlay.Modules
             return right - aw - 16f;
         }
 
-        // --- the PREVIEW frames (Core/SettingsParts.GetPreview; drawn by Views) -------------------
+        // --- the PREVIEW frames (SettingsRegistry.Preview; drawn by Views) -------------------
 
         private readonly RunLinesLook _lineLook = new RunLinesLook();
         private readonly ReplayLook _replayLook = new ReplayLook();

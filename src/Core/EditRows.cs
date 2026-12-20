@@ -127,10 +127,16 @@ namespace ForestOverlay.Core
         /// Words, then - n + at the right as bare marks; returns the step taken (-1, 0, 1).
         public static int Stepper(ref float y, float w, GUIContent label, GUIContent value, bool canDown, bool canUp)
         {
+            return Stepper(0f, ref y, w, label, value, canDown, canUp);
+        }
+
+        /// The same in a column at `x` (the registry's Stepper).
+        public static int Stepper(float left, ref float y, float w, GUIContent label, GUIContent value, bool canDown, bool canUp)
+        {
             const float sw = 18f, vw = 30f;
-            float x = w - MenuRows.Inset - sw * 2f - vw;
-            MenuRows.RowLine(0f, y, w);
-            MenuRows.Text(new Rect(0f, y, x - 4f, Row.H), label, Row.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+            float x = left + w - MenuRows.Inset - sw * 2f - vw;
+            MenuRows.RowLine(left, y, w);
+            MenuRows.Text(new Rect(left, y, x - left - 4f, Row.H), label, Row.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
             int step = 0;
             if (MenuRows.Action(new Rect(x, y, sw, Row.H), Minus, Row.Label, canDown, TextAnchor.MiddleCenter)) step = -1;
             MenuRows.Text(new Rect(x + sw, y, vw, Row.H), value, Row.Value, TextAnchor.MiddleCenter, MenuRows.White, true);
@@ -149,6 +155,12 @@ namespace ForestOverlay.Core
         /// (0..1). The number is typed in place when clicked (`shownMin`..`shownMax` is what the
         /// number reads at either end of the slider: 0..100 for a percentage).
         public static float Slider(ref float y, float w, GUIContent label, float value, GUIContent shown, float shownMin, float shownMax)
+        {
+            return Slider(0f, ref y, w, label, value, shown, shownMin, shownMax);
+        }
+
+        /// The same in a column at `left` (the registry's Fraction).
+        public static float Slider(float left, ref float y, float w, GUIContent label, float value, GUIContent shown, float shownMin, float shownMax)
         {
             bool typing = _typed.Active && ReferenceEquals(_typedFor, label);
             float result = value;
@@ -171,7 +183,7 @@ namespace ForestOverlay.Core
             if (!typing && _typedValue >= 0f && ReferenceEquals(_typedFor, label)) { result = _typedValue; _typedValue = -1f; _typedFor = null; }
             float at;
             int id = label != null ? label.GetHashCode() : 1;
-            int hit = MenuRows.Number(0f, ref y, w, Row, id, label, value, typing ? _typedShown : shown, typing, false, out at);
+            int hit = MenuRows.Number(left, ref y, w, Row, id, label, value, typing ? _typedShown : shown, typing, false, out at);
             if (hit == MenuRows.NumClick) { _typedFor = label; _typedValue = -1f; _typed.Begin(1, shown != null ? shown.text.TrimEnd((char)37) : "", true); _typedShown.text = ""; }
             else if (hit == MenuRows.NumDrag || hit == MenuRows.NumDrop) result = at;
             else if (MenuRows.Dragging(id)) result = MenuRows.DragFraction;
