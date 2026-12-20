@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-297 prefixes from 1381 log calls.
+298 prefixes from 1385 log calls.
 
 ## `ActionRecorder`
 
@@ -1041,6 +1041,16 @@ Written by InventoryReader.cs; warning.
 
 - warning `Inventory: _quickSelectItemIds not found - runs record no quick slots.`
 - warning `Inventory: equipment slots not found - replays record no held items.`
+
+## `Inventory camera`
+
+Meaning: The opt-in 'No freeze when closing the inventory' setting (T-1020): the first time the world camera was kept on but not drawing for an inventory, or why it could not be (a game member missing, or the camera could not be held / put back).
+Written by InventoryCamHold.cs; info / warning.
+
+- warning `Inventory camera: could not <what> the camera - <e.Message>`
+- info `Inventory camera: kept on but not drawing while the inventory is open (closing it skips the camera's 220 ms terrain rebuild).`
+- warning `Inventory camera: not patched - <..> not found.`
+- warning `Inventory camera: not patched - <e.Message>`
 
 ## `Inventory frame rate`
 
