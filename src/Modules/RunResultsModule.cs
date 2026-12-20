@@ -822,8 +822,9 @@ namespace ForestOverlay.Modules
             if (editing && _resSample) DrawSampleTag(panel);
             // Edit HUD's picked panel (the sample too): the wheel over it scrolls the list one row a step,
             // as the arrows do on the live one (T-0999; the cursor is free there, the arrows are not).
-            if (picked && e != null && e.type == EventType.ScrollWheel && e.delta.y != 0f && panel.Contains(e.mousePosition)
-                && TimerLayout.MaxScroll(_resRows, ResRowsNow) > 0)
+            // (not where the F2 window covers it: its own list takes that wheel; the rows ScrollBy clamps to)
+            if (picked && !overWindow && e != null && e.type == EventType.ScrollWheel && e.delta.y != 0f && panel.Contains(e.mousePosition)
+                && TimerLayout.MaxScroll(_resRows, _resRowsCfg.Value) > 0)
             {
                 ScrollBy(e.delta.y > 0f ? 1 : -1);
                 e.Use();
