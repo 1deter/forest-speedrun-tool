@@ -108,3 +108,15 @@ until the moderators rule?
 - Real F7 with the window open (T-0986); key rebind then title (T-1018); T-0977 / T-0978 author's paths.
 - Config still Profile = Practice: put Race back (~/com.deter.forestoverlay.cfg.rebg99-orig) when testing ends.
 - Installed: Dev pair of 51afefeb; game at the title.
+
+## PR 93 at acb603a1: T-1020 recheck (terrain-layer hold)
+- e2e 6/7 (tests/e2e/reports/20261220-051348.md in pr93h2), runmode the known case.
+- Row ON, SpikeMs 8: 11 closes (10 after ~2 s, 1 after 20 s): 9-11 ms each, none over 11 ms. PASS.
+- Row OFF: 140 ms after a 20 s open, 141 ms after 2 s.
+- FPS while open: ON 225-231, OFF 362-373 (the terrain keeps drawing).
+- timeScale = vanilla: Normal 0 open / 1 after, Hard 1 / 1, row on and off. Hold mask 67108864, clearFlags Nothing.
+- Quick restore, full load (`restore load`) and death with the inventory open, row on: world draws normally (t1020-restore-with-inv, t1020-fullload-with-inv2, t1020-death-1..3). Load from title not driven.
+- Particles PARTIAL: lighter flame identical on vs off (t1020-fire-on-afterclose, t1020-fire-off-afterclose); no world fire could be made over the bridge.
+- No "RenderTexture.Create failed" this session (unity.log's one at 04:45:36 is the earlier rect experiment).
+- Cave (1283.92,-70.59,612.88), row on: close 12 ms, looks normal (t1020-cave-on-afterclose).
+- Left: row off (default), SpikeMs 25, game running in Slot 1, slot unchanged.
