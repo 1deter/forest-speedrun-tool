@@ -5343,6 +5343,42 @@ and loads the surface pair back ~1.7 s later. The order of the unloads
 against the loads differed between the two vanilla loads - not a tool
 difference.
 
+**The cave entry's sweep, and why an exit has none** (IL + bridge,
+2026-12-20, T-0950; EXPO off): `GreebleZonesManager.Unload` and
+`SceneUnloadInCave.Unload` (both only from `CheckInCave`) each queue
+`Invoke("DelayedCleanUp", 0.1)` -> `ResourcesHelper.UnloadUnusedAssets`,
+result dropped (nobody waits on it). The operation queues behind the cave
+prop scene loads and then walks every asset in **one frame of 376-430 ms**
+(n 12 by tp, n 3 on foot; +27..+42 frames after a tp, +280..+315 after
+Take at a door) - an entry's worst frame. It runs no managed collection
+(`GC.CollectionCount` unchanged across it) and frees ~45 MB of process
+memory (the two surface scenes' assets). Refusing the two calls (the
+restore's `SweepWindow`, opened by hand) leaves an entry with no frame
+over 134 ms by tp and none of 50 ms on foot; the next sweep is no longer
+(413 ms after 5 skipped). **Leaving**: `CaveOptimizer.Update` queues
+`Invoke("CleanUp", 0.1)`, but `CleanUp` is an iterator method - the
+invoke only creates the enumerator, its body (the sweep) never runs: no
+`UnloadUnusedAssets` line in 20+ exits. `PlayerStats.dragAwayCutScene`
+sweeps too (380-400 ms), under the black `SleepCam`.
+
+**The held map redraws itself on every cave change** (IL + bridge,
+2026-12-20, T-0951): `CaveMapDrawer` (`player/ControllerObjects/
+SpecialItems/CaveMapDrawer`, grid 20, mesh `plane20` 441 vertices) checks
+every 2 s (`InvokeRepeating("CheckMaterialToggle", 1, 2)`) whether its
+material matches `LocalPlayer.IsInCaves`; on a change `MaterialToggle`
+-> `Clear()` + `Reload()` starts one `RevealMapRoutine` per visited cell
+(`_visitedAreas` / `_worldVisitedAreas`), and each, every frame for 1 s
+of game time, reads `_mesh.colors` and `_mesh.vertices` just to compare
+their lengths: `Color[441]` + `Vector3[441]` = 12.3 KB a cell a frame.
+Slot 1 (about 310 world cells): 3.8 MB a frame, 383 MB an exit, 226 MB
+an entry -> the heap's own collections, **3-4 of 103-126 ms after an
+exit, 1-3 after an entry**, starting up to 2 s after the change. With
+the check cancelled (`CancelInvoke CheckMaterialToggle`): 0 collections
+in 3 of 3 exits. The component is disabled until the player owns the map
+(item 196, `CheckMapOwnerchip`), so a player without it marks no cell
+(IL only). The collector here runs after roughly 80-110 MB allocated
+since the last one (heap 300-420 MB).
+
 **The endgame** (`EndgameEntrance/LoadEndgame`, the only `SceneLoadTrigger`):
 `StreamSceneRoutine` calls the **synchronous** `SceneManager.LoadScene
 (name, Additive)`, yields one frame and carries on, then
@@ -5389,6 +5425,16 @@ there pinned the player for the whole load; since v0.24.145 a load that
 starts outside a cutscene is the game's own synchronous one (bridge:
 `ForceUnload`, `SetCanLoad true`, tp into the box and out forwards ->
 one 4610 ms frame, no hold).
+**Re-measured at the real door** (bridge, 2026-12-20, T-0952; EXPO off;
+the parity fixture `vault-door.fosave` + keycard 210, `press Take` within
+4.75 m of `doorTrigger`): `vault-door` +355 frames after the press, the
+load ~1615-1665 frames after it. `EndgameAsyncAtVaultDoor` on (n 3): 1.10
+- 1.17 s over 297-300 frames, longest 14-55 ms, all in the cutscene, no
+hold, then **one frame of 130-138 ms** as it ends (the scene's
+activation). Off (`EndgameLoader._inRuns` false = the game's own
+`LoadScene`, n 2): **4551 / 4574 ms** + 174 / 176 ms. The 4.6 s frames of
+2026-12-17 were `ForceLoad` called outside a cutscene - the path left
+synchronous on purpose - not the door.
 
 **A Quick load reloads the streamed scenes** (bridge, 2026-09-26,
 `elevPre` from a cave): `ForcedUnload(true)` on the greeble zones and
