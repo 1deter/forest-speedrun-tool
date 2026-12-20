@@ -345,7 +345,7 @@ namespace ForestOverlay.Modules
 
             // --- run mode, the categories' status, the last report's NOT OK ---
             y = DrawRunLines(y, w, rm);
-            if (Repaint) Fill(new Rect(0, y + 2f, w, 1f), Faint);
+            if (Repaint) Fill(new Rect(0, y + 2f, w, MenuRows.Px), Faint);
             return y + 12f;
         }
 
@@ -802,14 +802,14 @@ namespace ForestOverlay.Modules
                 if (contentH < listH) listH = contentH;
                 bool listScrolls = contentH > listH;
                 float rw = listScrolls ? w - 18f : w;
-                if (Repaint) Fill(new Rect(0, y, w, 1f), Faint);
+                if (Repaint) Fill(new Rect(0, y, w, MenuRows.Px), Faint);
                 _listScroll = WinPx.BeginScrollView(new Rect(0, y, w, listH), _listScroll, new Rect(0, 0, rw, contentH));
                 int first = Mathf.Max(0, (int)(_listScroll.y / RowH));
                 int last = Mathf.Min(n - 1, (int)((_listScroll.y + listH) / RowH));
                 for (int i = first; i <= last; i++)
                     DrawRow(0f, i * RowH, rw, i, d.Runs[i], b);
                 WinPx.EndScrollView();
-                if (Repaint) Fill(new Rect(0, y + listH, w, 1f), Faint);
+                if (Repaint) Fill(new Rect(0, y + listH, w, MenuRows.Px), Faint);
                 y += listH;
 
                 CategoryRun youRun = YouOf(b);
@@ -1269,14 +1269,14 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < n; i++)
             {
                 bool tot = i == n - 1;
-                if (tot && Repaint) Fill(new Rect(0, y, w, 1f), Faint);
+                if (tot && Repaint) Fill(new Rect(0, y, w, MenuRows.Px), Faint);
                 T(0, y, nameW, 26f, v.Name[i], 14, TextAnchor.MiddleLeft, CWhite);
                 cx = nameW;
                 for (int c = 0; c < nc; c++) { T(cx, y, cw[c] - 6f, 26f, v.Cell[i][c], 14, TextAnchor.MiddleRight, v.CellCol[i][c]); cx += cw[c]; }
                 float bx = nameW + numTotal + 12f, bw = barW - 16f;
                 if (Repaint && bw > 10f && !(tot && n > 1))
                 {
-                    Fill(new Rect(bx + bw * 0.5f, y + 4f, 1f, 18f), Faint);
+                    Fill(new Rect(bx + bw * 0.5f, y + 4f, MenuRows.Px, 18f), Faint);
                     float s = v.Bar[i];
                     if (s != 0f)
                     {
