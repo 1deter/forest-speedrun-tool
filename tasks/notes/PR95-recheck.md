@@ -1,0 +1,10 @@
+# PR 95 (T-1010) recheck at head 82daef60, 2026-12-20 (pc tester)
+
+Dev run file alone (-NoPractice, Profile switched to Practice for the bridge), version string v0.24.482 (the branch is not on 483). Shots in the install's BepInEx/config/ForestOverlay/bridge/ (pr95r-NN-*.png). cfg restored from the backup after (no key, sends off).
+
+- A PASS: KEY NOT ACCEPTED. A key-shaped fake in the clipboard, PASTE: red "KEY NOT ACCEPTED" on the Key row (pr95r-02), log "SrcSend: the key was not saved - speedrun.com does not know it." Non-key text ("hello world") still reads "NOT A SPEEDRUN.COM KEY" (pr95r-03). The two labels now differ.
+- B PASS (forced verdict): uploads on (SendRuns, SendRunAttempts), fake key + SpeedrunSend in the cfg. newrun e2e-new-game, FinishRun over the bridge: attempt a-e2cf5625e0cc9f39 sent (red: bridge on, no end button), run .foseg uploaded. Finish panel: NOT VALID, F3 HIDE + F4 VIEW ON THE WEBSITE, no SEND TO SRC (right for an invalid run, pr95r-04). Runs tab > DETER lists DETER 12-20 0:08.500 (pr95r-05); with the site's verdict red, no SEND TO SPEEDRUN.COM (right). Verdict set to "" in memory (`_mRun[0].Verdict`): WATCH + SEND TO SPEEDRUN.COM (pr95r-07); click opens the box over the dimmed tab: Category TEST: NEW GAME (E2E), Difficulty NORMAL, Time 0:08.500, Date 2026-12-20, Video CTRL V PASTE, ESC BACK, grey ENTER SEND (pr95r-08), log "SrcSend: box opened (the Runs tab)". ENTER with no link: nothing happens, no log line (pr95r-09). ESC closes it back to the tab (pr95r-10). Nothing was sent to speedrun.com.
+- Startup with a saved key tries the account link: "SrcSend: account not linked on the website - HTTP 404 no such endpoint" (the site endpoint ships with the PR).
+- Clean-up: attempt a-e2cf5625e0cc9f39 DELETE 200; the board's recent list is empty after.
+- Not from this PR (main has it too): the picked own run's band reads "2026-12-20 ·" with nothing after the dot when the run has no rank (RunsTabModule.Menu.cs `best ? " · " + RankWhenSet(...)` with both ranks 0). Inbox.
+- Skipped by the brief: the real-key save-and-name path.
