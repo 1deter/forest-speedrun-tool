@@ -131,3 +131,15 @@ until the moderators rule?
 - Four colours; each pick followed by the row; BACK and reopen remakes them; sharedMaterial GhostClearColorMenu / GhostClearAlphaMenu (no Instance); no `Preview:` failure line.
 - Night pictures visible (nothing under 6 per channel, key path not hit). No one-frame glitch seen (could not sample single frames).
 - Observation: from the second open the list shows 3 rows, leaving out the picked tint (first open showed 4). Design or bug: not checked in code.
+
+## T-0639 site live look, 2026-12-20 05:46 UTC
+watch-deploy: site restarted 05:39:38 after main's last site commit, badge passing.
+/api/categories.txt: two published categories; e2e-new-game has src = 02q88072/5q84dgkl.
+board.txt?speedrun=1: e2e-new-game 200, 44 src lines; testing-category-super-cool-category 200, 0 (no source).
+/category/e2e-new-game: "44 runners", Top times, every row a grey SRC tag with the name linking to its
+speedrun.com run (yirequ 18:49.050 first), no console errors. Still owed (as before): the matched tool
+row's SPEEDRUN.COM link (needs a linked runner with a tool run).
+
+## Not done (blocked, for the morning)
+- Tag v0.24.484 on ed3128ae: the tag push was refused by the permission check; smoke T-1032 waits for it.
+- Deleting the 4 merged branches: not done (deletes need the author's OK in this mode; which 4 was not named).
