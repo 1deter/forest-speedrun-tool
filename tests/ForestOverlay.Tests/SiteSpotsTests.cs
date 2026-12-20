@@ -131,6 +131,18 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void CopyNeedsStore_WhenTheStateArrivedLateOrWentMissing()
+        {
+            Segment site = Timed(), copy = Timed();
+            Assert.False(SiteSpots.CopyNeedsStore(site, copy, null, null));
+            Assert.True(SiteSpots.CopyNeedsStore(site, copy, "S", null));
+            Assert.True(SiteSpots.CopyNeedsStore(site, copy, "S", "old"));
+            Assert.False(SiteSpots.CopyNeedsStore(site, copy, "S", "S"));
+            Assert.False(SiteSpots.CopyNeedsStore(site, copy, null, "kept"));
+            Assert.True(SiteSpots.CopyNeedsStore(site, null, null, null));
+        }
+
+        [Fact]
         public void ADownloadedCopyUpdatesItself_AnOwnSpotAsks()
         {
             Assert.True(OnlineSpots.UpdatesItself(OnlineAction.Update, false));

@@ -132,12 +132,22 @@ namespace ForestOverlay.Data
 
         /// A downloaded copy (website.txt, category Website) says the same as the website's spot now
         /// (T-0983): the same compare as SameAsOwn with the category left out, and the start state's hash
-        /// too (a copy keeps the site's). False = the copy is stale, e.g. a start state came or changed.
+        /// too (a copy keeps the site's). False = the copy is stale. A start state that came late with the
+        /// same hash is CopyNeedsStore's.
         public static bool SameAsCopy(Segment site, Segment copy)
         {
             if (site == null || copy == null) return false;
             return SegmentText(site, true) == SegmentText(copy, true) &&
                    string.Equals(site.StartState ?? "", copy.StartState ?? "", StringComparison.Ordinal);
+        }
+
+        /// The downloaded copy must be written again (T-0983): the segment differs, or the website sent a
+        /// start state (`siteState`, null = none) and the one kept here (`localState`, null = missing) is
+        /// missing or differs - a state can reach the site after the download with the same hash.
+        public static bool CopyNeedsStore(Segment site, Segment copy, string siteState, string localState)
+        {
+            if (copy == null || !SameAsCopy(site, copy)) return true;
+            return siteState != null && !string.Equals(siteState, localState, StringComparison.Ordinal);
         }
 
         private static string SegmentText(Segment s) { return SegmentText(s, false); }

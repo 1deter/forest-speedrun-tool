@@ -218,11 +218,21 @@ namespace ForestOverlay.Modules
         private IEnumerator WebAutoUpdate()
         {
             _autoRunning = true;
+            try
+            {
+                IEnumerator inner = WebAutoUpdateBody();
+                while (inner.MoveNext()) yield return inner.Current;
+            }
+            finally { _autoRunning = false; }
+        }
+
+        private IEnumerator WebAutoUpdateBody()
+        {
             List<WebEntry> todo = new List<WebEntry>();
             for (int i = 0; i < WebSpots.Count; i++)
                 if (WebSpots[i].Added && !WebSpots[i].Mine) todo.Add(WebSpots[i]);
             string site = WebBase;
-            if (string.IsNullOrEmpty(site) || todo.Count == 0) { _autoRunning = false; yield break; }
+            if (string.IsNullOrEmpty(site) || todo.Count == 0) yield break;
             List<Segment> all = WebRead();   // once per pass; read again after a store
             int count = todo.Count < AutoPerPass ? todo.Count : AutoPerPass;
             int start = _autoNext % todo.Count;
@@ -243,10 +253,12 @@ namespace ForestOverlay.Modules
                 Segment local = null;
                 for (int i = 0; i < all.Count; i++)
                     if (string.Equals(all[i].Id, entry.Spot.Id, StringComparison.OrdinalIgnoreCase)) { local = all[i]; break; }
-                if (local != null && SiteSpots.SameAsCopy(bundle.Segment, local)) continue;
+                string have = null;
+                try { SavestateModule sv = Host.Find<SavestateModule>(); if (sv != null) have = sv.ReadStartStateText(bundle.Segment); }
+                catch (Exception) { }
+                if (!SiteSpots.CopyNeedsStore(bundle.Segment, local, bundle.StartState, have)) continue;
                 if (WebStore(entry, bundle, true, true)) all = WebRead();
             }
-            _autoRunning = false;
         }
 
         // --- the runner's own spot (T-0265 / T-0218) --------------------------------
