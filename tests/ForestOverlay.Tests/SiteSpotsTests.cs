@@ -133,13 +133,29 @@ namespace ForestOverlay.Tests
         [Fact]
         public void CopyNeedsStore_WhenTheStateArrivedLateOrWentMissing()
         {
+            SavestateFile f = new SavestateFile(); f.Name = "x"; f.Data = "abc";
+            string good = f.Write();
             Segment site = Timed(), copy = Timed();
-            Assert.False(SiteSpots.CopyNeedsStore(site, copy, null, null));
-            Assert.True(SiteSpots.CopyNeedsStore(site, copy, "S", null));
-            Assert.True(SiteSpots.CopyNeedsStore(site, copy, "S", "old"));
-            Assert.False(SiteSpots.CopyNeedsStore(site, copy, "S", "S"));
-            Assert.False(SiteSpots.CopyNeedsStore(site, copy, null, "kept"));
-            Assert.True(SiteSpots.CopyNeedsStore(site, null, null, null));
+            site.StartState = copy.StartState = f.StateHash();
+            Assert.False(SiteSpots.CopyNeedsStore(site, copy, null, null, true));
+            Assert.True(SiteSpots.CopyNeedsStore(site, copy, good, null, true));
+            Assert.True(SiteSpots.CopyNeedsStore(site, copy, good, "old", true));
+            Assert.False(SiteSpots.CopyNeedsStore(site, copy, good, good, true));
+            Assert.False(SiteSpots.CopyNeedsStore(site, copy, null, "kept", true));
+            Assert.True(SiteSpots.CopyNeedsStore(site, null, null, null, true));
+        }
+
+        [Fact]
+        public void CopyNeedsStore_IgnoresAStateThatCannotBeKeptOrRead()
+        {
+            SavestateFile f = new SavestateFile(); f.Name = "x"; f.Data = "abc";
+            Segment site = Timed(), copy = Timed();
+            site.StartState = copy.StartState = f.StateHash();
+            Assert.False(SiteSpots.CopyNeedsStore(site, copy, "not a savestate", null, true));   // does not parse
+            site.StartState = copy.StartState = "other";
+            Assert.False(SiteSpots.CopyNeedsStore(site, copy, f.Write(), null, true));           // not the route's
+            site.StartState = copy.StartState = f.StateHash();
+            Assert.False(SiteSpots.CopyNeedsStore(site, copy, f.Write(), null, false));          // local state unreadable
         }
 
         [Fact]

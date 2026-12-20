@@ -142,12 +142,18 @@ namespace ForestOverlay.Data
         }
 
         /// The downloaded copy must be written again (T-0983): the segment differs, or the website sent a
-        /// start state (`siteState`, null = none) and the one kept here (`localState`, null = missing) is
-        /// missing or differs - a state can reach the site after the download with the same hash.
-        public static bool CopyNeedsStore(Segment site, Segment copy, string siteState, string localState)
+        /// start state (`siteState`, null = none) that can be kept (it parses and is the route's: the same
+        /// rule the write applies) and the one kept here (`localState`, null = missing) is missing or
+        /// differs - a state can reach the site after the download with the same hash. `canReadLocal` false
+        /// (no savestate module) = no reason to store for the state half.
+        public static bool CopyNeedsStore(Segment site, Segment copy, string siteState, string localState, bool canReadLocal)
         {
             if (copy == null || !SameAsCopy(site, copy)) return true;
-            return siteState != null && !string.Equals(siteState, localState, StringComparison.Ordinal);
+            if (!canReadLocal || siteState == null) return false;
+            string perr;
+            SavestateFile f = SavestateFile.Parse(siteState, out perr);
+            if (f == null || !f.StateMatches(site.StartState)) return false;
+            return !string.Equals(siteState, localState, StringComparison.Ordinal);
         }
 
         private static string SegmentText(Segment s) { return SegmentText(s, false); }

@@ -205,8 +205,10 @@ namespace ForestOverlay.Modules
             entry.Added = true;
             WebRelabel();
             string state = WebStartState(bundle);
-            Say(entry, (auto ? "Updated from the website: '" : update ? "Updated '" : "Added '") + entry.Spot.Name + (auto ? "'." : "' under Website") +
-                       (auto ? "" : state == "start state" ? " with its start state." : state.Length > 0 ? " (" + state + ")." : "."));
+            // a background update says its line on its own spot only: it must not blank the answer to the runner's own click
+            string said = (auto ? "Updated from the website: '" : update ? "Updated '" : "Added '") + entry.Spot.Name + (auto ? "'." : "' under Website") +
+                       (auto ? "" : state == "start state" ? " with its start state." : state.Length > 0 ? " (" + state + ")." : ".");
+            if (auto) entry.Message.text = said; else Say(entry, said);
             Ctx.Log.LogInfo("Website spots: " + (auto ? "auto-updated" : update ? "updated" : "added") + " '" + entry.Spot.Id + "'" +
                             (state.Length > 0 ? ", " + state : "") + ".");
             return true;
@@ -254,9 +256,10 @@ namespace ForestOverlay.Modules
                 for (int i = 0; i < all.Count; i++)
                     if (string.Equals(all[i].Id, entry.Spot.Id, StringComparison.OrdinalIgnoreCase)) { local = all[i]; break; }
                 string have = null;
-                try { SavestateModule sv = Host.Find<SavestateModule>(); if (sv != null) have = sv.ReadStartStateText(bundle.Segment); }
+                bool canRead = false;
+                try { SavestateModule sv = Host.Find<SavestateModule>(); if (sv != null) { have = sv.ReadStartStateText(bundle.Segment); canRead = true; } }
                 catch (Exception) { }
-                if (!SiteSpots.CopyNeedsStore(bundle.Segment, local, bundle.StartState, have)) continue;
+                if (!SiteSpots.CopyNeedsStore(bundle.Segment, local, bundle.StartState, have, canRead)) continue;
                 if (WebStore(entry, bundle, true, true)) all = WebRead();
             }
         }
