@@ -7,8 +7,7 @@ using UnityEngine;
 
 namespace ForestOverlay.Modules
 {
-    // Edit HUD's Timer page and the runner name row in Settings (split from
-    // RunTimerModule.Splits.cs, T-1023).
+    // Edit HUD's Timer page (split from RunTimerModule.Splits.cs, T-1023).
     public sealed partial class RunTimerModule
     {
         // --- Edit HUD's Timer page (T-0743) ---------------------------------------------
@@ -346,43 +345,5 @@ namespace ForestOverlay.Modules
         {
             0, 0x33DD55FF, 0xFF4444FF, 0x3399FFFF, 0xFFDD33FF, 0xFF9933FF, 0x33DDDDFF, 0xDD55DDFF, 0xFFFFFFFF
         };
-
-        // --- the runner name (Settings) ------------------------
-
-        /// The name your attempts and uploads carry (T-0257: it lived in the
-        /// splits options; the site is where it shows). Filled from Tick.
-        private GUIStyle _nameLabel, _nameField;
-        private object _nameStylesFor;
-
-        public float DrawRunnerName(float y, float w)
-        {
-            // the tab's font (UiKit.Style), 14 like the Runs tab's other controls
-            if (!ReferenceEquals(_nameStylesFor, UiKit.Palette) || _nameLabel == null)
-            {
-                _nameStylesFor = UiKit.Palette;
-                _nameLabel = UiKit.Style(GUI.skin.label);
-                _nameLabel.fontSize = 14;
-                _nameField = UiKit.Style(GUI.skin.textField);
-                _nameField.fontSize = 14;
-            }
-            WinPx.Label(new Rect(0, y, 110, 24), "Runner name", _nameLabel);
-            if (_runnerEdit == null) _runnerFill = true;
-            else
-            {
-                string typed = WinPx.TextField(new Rect(114, y - 2, Mathf.Min(260f, Mathf.Max(80f, w - 124f)), 26), _runnerEdit, _nameField);
-                if (typed != _runnerEdit)
-                {
-                    _runnerEdit = typed;
-                    // The Steam name (or nothing) is stored as "", so the
-                    // name follows a Steam rename; anything else is kept.
-                    string t = typed.Trim();
-                    _pendingName = t.Length == 0 || t == _steamName ? "" : t;
-                    _writeAt = Time.unscaledTime + 0.5f;
-                }
-            }
-            y += 26f;
-            if (_steamName == null && _runnerEdit != null && _runnerEdit.Trim().Length == 0) y += UiText.Draw(0, y, w, _noSteamHint);
-            return y + 4f;
-        }
     }
 }

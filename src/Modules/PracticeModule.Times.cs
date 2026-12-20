@@ -292,7 +292,6 @@ namespace ForestOverlay.Modules
         private bool[] _tKept = new bool[0], _tPinned = new bool[0];
         private float[] _tDur = new float[0];
         private int[] _tGroup = new int[0];
-        private readonly HashSet<string> _pinNames = new HashSet<string>();
 
         // the column places, measured in the draw when a build or a width changed
         private bool _colsStale = true;

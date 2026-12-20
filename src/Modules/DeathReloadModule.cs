@@ -65,9 +65,6 @@ namespace ForestOverlay.Modules
 
         // Settings > DEATHS (T-0759, mock docs/mocks/T-0712-deaths.html rev 5): rows with the answer at the right.
         private static readonly GUIContent OnDeathText = new GUIContent("On death");
-        private static readonly GUIContent CaptureText = new GUIContent("Cave capture");
-        private static readonly GUIContent BossText = new GUIContent("Boss fight");
-        private static readonly GUIContent ReloadHowText = new GUIContent("Reload");
         // The game's own behaviour reads DEFAULT (ui-pass round 6). The practice file's four
         // answers are a list (round 6: four long choices crowd the label; T-0774's list form).
         private static readonly GUIContent[] RunAnswers = { new GUIContent("DEFAULT"), new GUIContent("RESTART") };

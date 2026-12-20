@@ -418,10 +418,6 @@ namespace ForestOverlay.Modules
         }
 
         // A page's heading: the kit's band (sticks while its group is in view); `first`: no ground above.
-        private float DrawHeading(float x, float y, float w, GUIContent text, bool first)
-        {
-            return MenuRows.Band(x, y, w, text, first ? 0f : MenuRows.BandGap);
-        }
 
         private GUIContent CutLabel(int i, float room)
         {

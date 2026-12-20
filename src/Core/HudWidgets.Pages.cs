@@ -123,7 +123,6 @@ namespace ForestOverlay.Core
         private int _valuesCountFor = -1;
         private static readonly GUIContent ProfileRowText = new GUIContent("Profile");
         private static readonly GUIContent FreeWord = new GUIContent("FREE"), TimerWord = new GUIContent("TIMER"), NoWord = new GUIContent("");
-        private static readonly GUIContent ProfilesHead = new GUIContent("PROFILES");
         private GUIContent[] _toggleNames;
         private GUIContent[] _descriptions;
         private readonly GUIContent[] _scaleTexts = new GUIContent[(int)(HudLayout.MaxScale * 4f) + 1];

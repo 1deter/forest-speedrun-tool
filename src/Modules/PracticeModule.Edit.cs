@@ -83,7 +83,6 @@ namespace ForestOverlay.Modules
         }
 
         // --- the frame ---------------------------------------------------------------------
-        private static readonly GUIContent EditHead = new GUIContent("EDIT");
         private static readonly GUIContent DuplicateAct = new GUIContent("DUPLICATE"), DeleteAct = new GUIContent("DELETE");
         private static readonly GUIContent NameText = new GUIContent("Name"), StartText = new GUIContent("Start"), SplitNameText = new GUIContent("Split name"),
                                            KindText = new GUIContent("Kind"), HiddenText = new GUIContent("Hidden in runs"), OrderText = new GUIContent("Order"),

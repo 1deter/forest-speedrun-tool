@@ -108,8 +108,6 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _panelSizeText = new GUIContent("");
         private readonly GUIContent _opacityText = new GUIContent("");
         private int _opacityShown = -1, _sizeShownW = -1, _sizeShownRows = -1;
-        private readonly GUIContent _noSteamHint = new GUIContent(
-            "Steam was not found - type the name the times should carry.");
 
         // Dragging the panel: only in Edit HUD, T-0317 (the cursor is
         // free then). The position is kept here while dragging and written

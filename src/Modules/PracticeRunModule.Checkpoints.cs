@@ -50,11 +50,6 @@ namespace ForestOverlay.Modules
         private bool[] _cpRowUsable = new bool[0];
         private int _cpRows;
         private string _cpBuiltFor = "";
-        private readonly GUIContent _cpNote = new GUIContent(
-            "Captures a Quick-load state each time a practice run reaches a checkpoint, for Restart from checkpoint. " +
-            "Each capture is a short hitch in the run that takes it (tens to hundreds of ms; the log line says how long) - " +
-            "leave it off for attempts you care about. Never in run mode. A run restarted from a checkpoint is practice: " +
-            "never a PB, but the segments it runs can be golds.");
         private readonly GUIContent _cpStatus = new GUIContent("");
         private readonly GUIContent _cpHeader = new GUIContent("");
 

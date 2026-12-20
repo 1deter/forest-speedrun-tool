@@ -567,8 +567,6 @@ namespace ForestOverlay.Modules
             System.Array.Copy(_runnerItems, 0, _cmpItems, KindItems.Length, _runnerItems.Length);
         }
 
-        private static readonly GUIContent TipCompare = new GUIContent("What the delta, the ghost and the lines compare against.");
-
         // RUN LINES' band tick: a click, not per frame.
         private void ToggleRunLines()
         {
