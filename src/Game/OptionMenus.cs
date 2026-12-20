@@ -680,7 +680,7 @@ namespace ForestOverlay.Game
         private static string _picWhy;          // the last reason the pictures could not be made (logged once per reason)
         private static bool _picLogged;
 
-        /// The tint list's pictures for swatch row `row`: per GhostTint index the game's own cube in that tint,
+        /// The tint list's pictures for swatch row `row`: per GhostTint index the game's own two cubes in that tint,
         /// rendered by us now (Game/TintPictures, T-1030; the colour follows the world's light, so it is made each
         /// time the list opens). Null when a piece is missing: the list then shows TINT 1-4 as words.
         public static object[] TintArt(int row)

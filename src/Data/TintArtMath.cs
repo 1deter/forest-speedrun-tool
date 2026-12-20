@@ -20,10 +20,30 @@ namespace ForestOverlay.Data
         /// point is not in front of the camera or the input is no use.
         public static bool Crop(float[] pts, float fovDeg, float aspect, out float sx, out float sy, out float tx, out float ty)
         {
-            sx = sy = 1f; tx = ty = 0f;
+            return Crop(pts, fovDeg, aspect, 1f, out sx, out sy, out tx, out ty);
+        }
+
+        /// The widest picture: both cubes of the row side by side (author's card, 2026-12-20) are about three
+        /// times as wide as tall.
+        public const float MaxShape = 4f;
+
+        /// The picture's width / height for the points as the view shows them, with the margin: 1 for one cube,
+        /// wider for both cubes side by side (to a quarter step, at most MaxShape); 1 when the input is no use.
+        public static float Shape(float[] pts, float fovDeg, float aspect)
+        {
+            float minX, minY, maxX, maxY;
+            if (!Bounds(pts, fovDeg, aspect, out minX, out minY, out maxX, out maxY)) return 1f;
+            float w = (maxX - minX) * aspect, h = maxY - minY;
+            if (!(h > 1e-5f)) return 1f;
+            float r = (float)Math.Round((w + 2f * Margin * Math.Max(w, h)) / (h + 2f * Margin * Math.Max(w, h)) * 4f) / 4f;   // Crop fits any shape: the nearest step
+            return r < 1f ? 1f : r > MaxShape ? MaxShape : r;
+        }
+
+        private static bool Bounds(float[] pts, float fovDeg, float aspect, out float minX, out float minY, out float maxX, out float maxY)
+        {
+            minX = minY = float.MaxValue; maxX = maxY = float.MinValue;
             if (pts == null || pts.Length < 3 || pts.Length % 3 != 0 || !(fovDeg > 1f && fovDeg < 170f) || !(aspect > 0.1f)) return false;
             float t = (float)Math.Tan(fovDeg * 0.5f * (float)Math.PI / 180f);
-            float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
             for (int i = 0; i + 2 < pts.Length; i += 3)
             {
                 float z = pts[i + 2];
@@ -34,11 +54,22 @@ namespace ForestOverlay.Data
                 if (ny < minY) minY = ny;
                 if (ny > maxY) maxY = ny;
             }
+            return true;
+        }
+
+        /// As Crop, for a picture `shape` times as wide as tall (Shape).
+        public static bool Crop(float[] pts, float fovDeg, float aspect, float shape, out float sx, out float sy, out float tx, out float ty)
+        {
+            sx = sy = 1f; tx = ty = 0f;
+            if (!(shape >= 1f)) shape = 1f;
+            float minX, minY, maxX, maxY;
+            if (!Bounds(pts, fovDeg, aspect, out minX, out minY, out maxX, out maxY)) return false;
             float cx = (minX + maxX) * 0.5f, cy = (minY + maxY) * 0.5f;
             float wPx = (maxX - minX) * aspect, hPx = maxY - minY;       // in units of the view's height / 2
-            float side = Math.Max(wPx, hPx) * (1f + 2f * Margin);
+            float pad = 2f * Margin * Math.Max(wPx, hPx);
+            float side = Math.Max(hPx + pad, (wPx + pad) / shape);   // the picture's height; its width is shape times it
             if (!(side > 1e-5f)) return false;
-            float halfY = side * 0.5f, halfX = halfY / aspect;
+            float halfY = side * 0.5f, halfX = halfY * shape / aspect;
             sx = 1f / halfX; sy = 1f / halfY;
             tx = -cx / halfX; ty = -cy / halfY;
             return true;
