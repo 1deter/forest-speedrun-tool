@@ -34,8 +34,9 @@ namespace ForestOverlay.Data
     {
         public const string Game = "w6j5341j";   // The Forest on speedrun.com (site Categories.SpeedrunGame)
         public const string Api = "https://www.speedrun.com/api/v1";
-        /// speedrun.com's page where a signed-in user sees their API key (GET KEY).
-        public const string KeyPage = "https://www.speedrun.com/api/auth";
+        /// speedrun.com's page where a signed-in user sees their API key (GET KEY). /api/auth answers 404
+        /// now; settings/api lands on the signed-in user's own key page (the author, 2026-12-20).
+        public const string KeyPage = "https://www.speedrun.com/settings/api";
         public const string KeyHeader = "X-API-Key";
 
         public static string ProfileUrl { get { return Api + "/profile"; } }

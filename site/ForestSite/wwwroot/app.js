@@ -810,7 +810,7 @@ async function signinPage() {
     input.addEventListener("keydown", e => { if (e.key === "Enter") send(); });
     return [
       el("ol", null,
-        el("li", null, el("a", { href: (me && me.keyPage) || "https://www.speedrun.com/api/auth", target: "_blank", rel: "noopener" },
+        el("li", null, el("a", { href: (me && me.keyPage) || "https://www.speedrun.com/settings/api", target: "_blank", rel: "noopener" },
           "Open speedrun.com's key page"), " and log in there if it asks."),
         el("li", null, "Copy the key it shows and paste it here. Don't share it with anyone else: it lets them act as you on speedrun.com.")),
       el("div", { class: "signin" }, input, " ", go),
