@@ -12,7 +12,7 @@ namespace ForestOverlay.Data
     public static class GameSliders
     {
         /// One switch each: drop the small default mark (the two brightness rows and Contrast) or the
-        /// typed number. The design card is not answered yet (T-0996), so both are on.
+        /// typed number. Both on: the author chose number and default tick (card, 2026-12-20; decisions.md).
         public const bool ShowDefaultMark = true;
         public const bool ShowNumber = true;
 
