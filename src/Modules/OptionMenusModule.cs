@@ -142,7 +142,7 @@ namespace ForestOverlay.Modules
             Rect px;
             if (OptionMenus.RowOf(row, out px)) _dd.Look(ValueSize, Mathf.Round(px.height / k * ListRowShare));
             _openFrame = Time.frameCount;
-            _dd.Open();
+            _dd.Open(OptionMenus.Index(row));   // the row's own pick, not the last row drawn
         }
 
         private void Picked(int index)

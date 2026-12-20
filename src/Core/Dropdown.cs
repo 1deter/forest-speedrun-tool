@@ -315,6 +315,17 @@ namespace ForestOverlay.Core
             e.Use();
         }
 
+        /// Opens this list on `selected` (the pick it leaves out): for a list opened before its
+        /// row's Draw has run this frame, whose last Draw may have been another row's (one
+        /// shared list for the game's option rows: the first open listed the pick, a later
+        /// one left out the previous row's pick; PC tester, T-1030).
+        public void Open(int selected)
+        {
+            if (IsOpen) return;
+            _selected = selected;
+            Open();
+        }
+
         /// Opens this list now (what a click on its row does).
         public void Open()
         {
