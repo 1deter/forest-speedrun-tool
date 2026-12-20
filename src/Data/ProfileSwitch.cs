@@ -182,13 +182,15 @@ namespace ForestOverlay.Data
 
         /// Why the hidden .vbs route is NOT safe, or null when it is very
         /// likely to run. Inputs are plain values read by the caller (null =
-        /// not found / not set): a missing wscript.exe, Windows Script Host
+        /// not found / not set): a missing wscript.exe or VBScript engine (vbscript.dll, its COM
+        /// class), Windows Script Host
         /// switched off (Enabled = 0 under HKCU or HKLM), or a .vbs that does
         /// not open with wscript / cscript would leave the game closed and
         /// never reopened, so any of them means the .cmd route.
-        public static string VbsRouteSkipReason(bool wscriptExists, int? hostEnabledUser, int? hostEnabledMachine, string openCommand)
+        public static string VbsRouteSkipReason(bool wscriptExists, bool vbscriptEngine, int? hostEnabledUser, int? hostEnabledMachine, string openCommand)
         {
             if (!wscriptExists) return "wscript.exe was not found";
+            if (!vbscriptEngine) return "the VBScript engine is not installed";
             if (hostEnabledUser == 0 || hostEnabledMachine == 0) return "Windows Script Host is turned off";
             string c = (openCommand ?? "").ToLowerInvariant();
             if (c.Length == 0) return "the .vbs file type has no open command";

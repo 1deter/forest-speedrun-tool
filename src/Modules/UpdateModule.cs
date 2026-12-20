@@ -371,7 +371,11 @@ namespace ForestOverlay.Modules
                 if (!string.IsNullOrEmpty(progId))
                     using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey(progId + @"\shell\open\command"))
                         if (k != null) cmd = k.GetValue(null) as string;
-                return ProfileSwitch.VbsRouteSkipReason(exists, user, machine, cmd);
+                bool engine = sys.Length > 0 && System.IO.File.Exists(System.IO.Path.Combine(sys, "vbscript.dll"));
+                if (engine)
+                    using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey(@"CLSID\{B54F3741-5B07-11cf-A4B0-00AA004A55E8}\InprocServer32"))
+                        engine = k != null;
+                return ProfileSwitch.VbsRouteSkipReason(exists, engine, user, machine, cmd);
             }
             catch (System.Exception ex) { return "the system settings could not be read (" + ex.Message + ")"; }
         }

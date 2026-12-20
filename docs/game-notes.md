@@ -7204,9 +7204,12 @@ Why the tool switch's relaunch first came back without ForestOverlay
   tiny `.vbs` (`CreateObject("WScript.Shell").Run """<cmd>""", 0, False`,
   UTF-16LE with a BOM) instead of the `.cmd`, so wscript runs the cmd with
   window style 0 and no console shows; the cmd's parent is then wscript, a
-  child of explorer, not the game. Falls back to the `.cmd` if the `.vbs`
-  cannot be written. The `Update: the relaunch script runs ...` line says
-  which route ran. Still to prove: no console window, the game back with
+  child of explorer, not the game. Falls back to the `.cmd` (through
+  explorer) when any check fails: wscript.exe and vbscript.dll in System32,
+  the VBScript COM class registered, Windows Script Host not turned off
+  (`Enabled` 0 under HKCU / HKLM), `.vbs` opening with wscript / cscript, or
+  the `.vbs` cannot be written. The `Update: relaunch route - ...` line says
+  which route ran and why not the hidden one. Still to prove: no console window, the game back with
   BepInEx, `Running` going `0x0`.
 
 ## The Options display mode row (IL, 2026-12-12, T-0587)
