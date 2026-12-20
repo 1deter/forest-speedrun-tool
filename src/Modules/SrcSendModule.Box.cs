@@ -195,7 +195,7 @@ namespace ForestOverlay.Modules
             if (a.Kind == SrcSend.Outcome.KeyBad && KeySaved)
             {
                 _key.Value = "";
-                _keyState = KeyState.Bad;
+                _keyState = KeyState.Refused;
                 Ctx.Log.LogInfo("SrcSend: the key speedrun.com refused was removed from this PC.");
             }
         }

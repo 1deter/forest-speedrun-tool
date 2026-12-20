@@ -178,7 +178,7 @@ namespace ForestOverlay.Modules
 
         // --- the key: PASTE checks it with speedrun.com, saves it, links the account on the website ---
 
-        private enum KeyState { None, Checking, Saved, Bad, NoAnswer }
+        private enum KeyState { None, Checking, Saved, Bad, Refused, NoAnswer }
         private KeyState _keyState;
         private bool _linkTried;
 
@@ -186,7 +186,7 @@ namespace ForestOverlay.Modules
         {
             get
             {
-                if (_keyState == KeyState.Checking || _keyState == KeyState.Bad || _keyState == KeyState.NoAnswer) return _keyState;
+                if (_keyState == KeyState.Checking || _keyState == KeyState.Bad || _keyState == KeyState.Refused || _keyState == KeyState.NoAnswer) return _keyState;
                 return KeySaved ? KeyState.Saved : KeyState.None;
             }
         }
@@ -215,7 +215,7 @@ namespace ForestOverlay.Modules
             if (name == null)
             {
                 bool refused = code == 401 || code == 403;
-                _keyState = refused ? KeyState.Bad : KeyState.NoAnswer;
+                _keyState = refused ? KeyState.Refused : KeyState.NoAnswer;
                 Ctx.Log.LogWarning("SrcSend: the key was not saved - " + (refused ? "speedrun.com does not know it" : "no answer from speedrun.com (" + (error ?? "HTTP " + code) + ")") + ".");
                 yield break;
             }
@@ -305,6 +305,8 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent CheckingText = new GUIContent("CHECKING");
         private static readonly GUIContent SavedText = new GUIContent("SAVED");
         private static readonly GUIContent NotKeyText = new GUIContent("NOT A SPEEDRUN.COM KEY");
+        // a key's shape on the clipboard, or one speedrun.com does not take: two words (PC tester, PR 95)
+        private static readonly GUIContent RefusedText = new GUIContent("KEY NOT ACCEPTED");
         private static readonly GUIContent NoAnswerText = new GUIContent("NO ANSWER, TRY AGAIN");
         private static readonly GUIContent CrossText = new GUIContent("\u00d7");
 
@@ -315,7 +317,7 @@ namespace ForestOverlay.Modules
             float rx = x + k.Pad, rw = w - k.Pad * 2f, h = k.H;
             MenuRows.RowLine(rx, y, rw);
             KeyState s = KeyNow;
-            bool bad = s == KeyState.Bad || s == KeyState.NoAnswer;
+            bool bad = s == KeyState.Bad || s == KeyState.Refused || s == KeyState.NoAnswer;
             MenuRows.Text(new Rect(rx, y, rw * 0.4f, h), KeyText, k.Label, TextAnchor.MiddleLeft, bad ? MenuRows.Red : MenuRows.White, false);
             float right = rx + rw;
             switch (s)
@@ -338,7 +340,7 @@ namespace ForestOverlay.Modules
                     float lx = right - pw - 22f;
                     if (bad)
                     {
-                        GUIContent why = s == KeyState.Bad ? NotKeyText : NoAnswerText;
+                        GUIContent why = s == KeyState.Bad ? NotKeyText : s == KeyState.Refused ? RefusedText : NoAnswerText;
                         float ww = MenuRows.Width(why, MenuRows.BandSize, true) + 2f;
                         MenuRows.Text(new Rect(lx - ww, y, ww, h), why, MenuRows.BandSize, TextAnchor.MiddleRight, MenuRows.Red, true);
                     }
