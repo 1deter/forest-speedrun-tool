@@ -20,7 +20,9 @@ namespace ForestOverlay.Modules
     // Only what the site keeps: the segment, no start state, no attempts
     // (Data/SiteSpots). Written to segments/website.txt. The list is asked
     // for when the Import view opens, at most every WebRecheckAfter
-    // (T-0254, no button); a spot is fetched only on its Add / Update.
+    // (T-0254, no button); a spot is fetched on its Add, and a downloaded
+    // copy follows the website by itself (T-0983: a few copies per list read,
+    // round-robin, on their own flag so a click is never held up).
     // ------------------------------------------------------------------
     public sealed partial class CommunityModule
     {
@@ -39,6 +41,9 @@ namespace ForestOverlay.Modules
         public readonly List<WebEntry> WebSpots = new List<WebEntry>();
         public string WebStatus = "";
         public bool WebBusy { get; private set; }
+        private bool _autoRunning;   // a background update pass is going (not WebBusy: a click goes first)
+        private int _autoNext;       // the round-robin cursor over the downloaded copies
+        private const int AutoPerPass = 4;
 
         private const float WebRecheckAfter = 120f;
         private const float WebRetryAfter = 45f;
@@ -138,7 +143,7 @@ namespace ForestOverlay.Modules
             _webRetryAt = 0f;
             WebStatus = list.Count == 0 ? "No runner spots on the website yet." : list.Count + " spot(s) on the website.";
             Ctx.Log.LogInfo("Website spots: " + list.Count + " listed.");
-            Ctx.Runner.StartCoroutine(WebAutoUpdate());
+            if (!_autoRunning) Ctx.Runner.StartCoroutine(WebAutoUpdate());
         }
 
         public void WebAdd(WebEntry entry)
@@ -207,37 +212,41 @@ namespace ForestOverlay.Modules
             return true;
         }
 
-        /// After the list is read: each downloaded spot is fetched and, when the website's copy differs from
-        /// the one here, replaced by itself - no button (T-0983). One at a time, behind any click's own fetch.
+        /// After the list is read: a few downloaded spots (AutoPerPass, round-robin over the list reads) are
+        /// fetched and, when the website's copy differs from the one here (the segment or its start state),
+        /// replaced by itself - no button (T-0983). Own flag, so a click's fetch never waits for this.
         private IEnumerator WebAutoUpdate()
         {
+            _autoRunning = true;
             List<WebEntry> todo = new List<WebEntry>();
             for (int i = 0; i < WebSpots.Count; i++)
                 if (WebSpots[i].Added && !WebSpots[i].Mine) todo.Add(WebSpots[i]);
             string site = WebBase;
-            if (string.IsNullOrEmpty(site)) yield break;
-            for (int n = 0; n < todo.Count; n++)
+            if (string.IsNullOrEmpty(site) || todo.Count == 0) { _autoRunning = false; yield break; }
+            List<Segment> all = WebRead();   // once per pass; read again after a store
+            int count = todo.Count < AutoPerPass ? todo.Count : AutoPerPass;
+            int start = _autoNext % todo.Count;
+            _autoNext = (start + count) % todo.Count;
+            for (int n = 0; n < count; n++)
             {
-                WebEntry entry = todo[n];
-                while (WebBusy) yield return null;
-                if (!entry.Added || entry.Mine || !WebSpots.Contains(entry)) continue;
-                WebBusy = true;
+                WebEntry entry = todo[(start + n) % todo.Count];
                 long code = 0;
                 string body = null, error = null;
                 yield return Ctx.Runner.StartCoroutine(WebRequest.Send("GET", SiteSpots.FileUrl(site, entry.Spot.Id), null, null, null, 30f,
                     delegate(long c, string b, string e) { code = c; body = b; error = e; }));
-                WebBusy = false;
+                // the list may have been read again, or the copy removed, while this waited
+                if (!entry.Added || entry.Mine || !WebSpots.Contains(entry)) continue;
                 string perr = null;
                 SegmentBundle bundle = code == 200 && body != null ? SegmentBundle.Parse(body, out perr, null) : null;
                 // a failed check is quiet: the copy stays, the next list read tries again
                 if (bundle == null || !string.Equals(bundle.Segment.Id, entry.Spot.Id, StringComparison.OrdinalIgnoreCase)) continue;
                 Segment local = null;
-                List<Segment> all = WebRead();
                 for (int i = 0; i < all.Count; i++)
                     if (string.Equals(all[i].Id, entry.Spot.Id, StringComparison.OrdinalIgnoreCase)) { local = all[i]; break; }
                 if (local != null && SiteSpots.SameAsCopy(bundle.Segment, local)) continue;
-                WebStore(entry, bundle, true, true);
+                if (WebStore(entry, bundle, true, true)) all = WebRead();
             }
+            _autoRunning = false;
         }
 
         // --- the runner's own spot (T-0265 / T-0218) --------------------------------

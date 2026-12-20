@@ -434,7 +434,12 @@ namespace ForestOverlay.Modules
         private void OnlineDownload()
         {
             CommunityModule.WebEntry e = OnlineEntry(_onId);
-            if (e == null || _community.WebBusy || !Live) return;
+            if (e == null || !Live) return;
+            if (_community.WebBusy)
+            {
+                e.Message.text = "Still asking the website - try again in a moment.";
+                return;
+            }
             if (OnlineSpots.UpdatesItself(OnlineActionFor(e), e.Mine))
             {
                 e.Message.text = "'" + e.Spot.Name + "' updates by itself when the website's copy changes.";
@@ -612,7 +617,7 @@ namespace ForestOverlay.Modules
             // the key's cap is plain, not the action's yellow (the mock's dim frame; T-0983)
             Color capTint = !can ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.Dim;
             if (cap != null) MenuRows.KeyCap(r.x, cy, cap, capTint, CapSize);
-            else if (cw > 0f && keyId != null && _keysPage != null) { if (_capDim) _keysPage.DrawKeyCap(r.x + cw, cy, keyId, TitleCap); else _keysPage.DrawKeyCap(r.x + cw, cy, keyId, MenuRows.Dim); }
+            else if (cw > 0f && keyId != null && _keysPage != null) { if (_capDim) _keysPage.DrawKeyCap(r.x + cw, cy, keyId, TitleCap); else _keysPage.DrawKeyCap(r.x + cw, cy, keyId, can ? MenuRows.Dim : MenuRows.Faint); }
             MenuRows.Text(new Rect(r.x + cw + gap, r.y, ww, r.height), word, Size, TextAnchor.MiddleLeft, tint, false);
             right = r.x - 28f;
             if (onPress)

@@ -119,6 +119,18 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void SameAsCopy_SeesANewOrChangedStartState()
+        {
+            Segment site = Timed(), copy = Timed();
+            site.StartState = "abc";
+            Assert.False(SiteSpots.SameAsCopy(site, copy));
+            copy.StartState = "abc";
+            Assert.True(SiteSpots.SameAsCopy(site, copy));
+            site.StartState = "def";
+            Assert.False(SiteSpots.SameAsCopy(site, copy));
+        }
+
+        [Fact]
         public void ADownloadedCopyUpdatesItself_AnOwnSpotAsks()
         {
             Assert.True(OnlineSpots.UpdatesItself(OnlineAction.Update, false));
