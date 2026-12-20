@@ -591,7 +591,7 @@ namespace ForestOverlay.Modules
                 Rect r = new Rect(ax, y + 4f, aw, HeadH - 8f);
                 bool hot = MenuRows.Hot(r);
                 Color tint = hot ? MenuRows.Hover : _line.ActionYellow ? MenuRows.Yellow : MenuRows.White;
-                MenuRows.KeyCap(r.x, cy, EnterText, tint);
+                MenuRows.KeyCap(r.x, cy, EnterText, hot ? MenuRows.Hover : MenuRows.Dim);   // a key cap is dim, the word carries the colour (mock .act span, T-0990)
                 MenuRows.Text(new Rect(r.x + _capW + 12f, y, _actW + 2f, HeadH), _actionText, ActSize, TextAnchor.MiddleLeft, tint, false);
                 if (MenuRows.Click(r)) DoAction("click");
             }
@@ -742,14 +742,14 @@ namespace ForestOverlay.Modules
             float kw = MenuRows.Width(EscText, 10, false) + 12f, bkw = MenuRows.Width(BackText, ActSize, false);
             Rect back = new Rect(x, y, kw + 12f + bkw + 2f, 26f);
             Color bt = MenuRows.Hot(back) ? MenuRows.Hover : MenuRows.White;
-            MenuRows.KeyCap(x, y + 13f, EscText, bt);
+            MenuRows.KeyCap(x, y + 13f, EscText, MenuRows.Hot(back) ? MenuRows.Hover : MenuRows.Dim);   // dim caps, as the mock (T-0990)
             MenuRows.Text(new Rect(x + kw + 12f, y, bkw + 2f, 26f), BackText, ActSize, TextAnchor.MiddleLeft, bt, false);
             if (MenuRows.Click(back)) { CloseSwitch("BACK"); return; }
 
             float gw = MenuRows.Width(_boxGo, ActSize, false);
             Rect go = new Rect(x + iw - _capW - 12f - gw - 2f, y, _capW + 12f + gw + 2f, 26f);
             Color gt = MenuRows.Hot(go) ? MenuRows.Hover : MenuRows.Yellow;
-            MenuRows.KeyCap(go.x, y + 13f, EnterText, gt);
+            MenuRows.KeyCap(go.x, y + 13f, EnterText, MenuRows.Hot(go) ? MenuRows.Hover : MenuRows.Dim);
             MenuRows.Text(new Rect(go.x + _capW + 12f, y, gw + 2f, 26f), _boxGo, ActSize, TextAnchor.MiddleLeft, gt, false);
             if (MenuRows.Click(go)) { BoxGoes("click"); return; }
             // a click in the box that hits nothing is the box's
