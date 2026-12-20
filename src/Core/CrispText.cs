@@ -151,9 +151,12 @@ namespace ForestOverlay.Core
             if (real == 0) { GUI.Label(r, c, s); return; }
             Matrix4x4 m = GUI.matrix;
             Enlarge(s, real, f);
-            Vector3 at = new Vector3(r.x, r.y, 0f);
+            // The corner on a whole screen pixel (T-0995): a fractional corner put each text, and each
+            // copy of its outline, on its own sub-pixel, so the stroke was uneven from text to text.
+            float sx = TextOutline.SnapUnits(r.x, m.m00, m.m03), sy = TextOutline.SnapUnits(r.y, m.m11, m.m13);
+            Vector3 at = new Vector3(sx, sy, 0f);
             GUI.matrix = m * Matrix4x4.TRS(at, Quaternion.identity, new Vector3(1f / f, 1f / f, 1f)) * Matrix4x4.TRS(-at, Quaternion.identity, Vector3.one);
-            GUI.Label(new Rect(r.x, r.y, r.width * f, r.height * f), c, s);
+            GUI.Label(new Rect(sx, sy, r.width * f, r.height * f), c, s);
             GUI.matrix = m;
             Restore(s);
         }
