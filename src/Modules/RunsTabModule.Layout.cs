@@ -353,17 +353,28 @@ namespace ForestOverlay.Modules
         private float Field(ref float x, ref float rowY, float w, float fw, GUIContent label, float labelW, Dropdown dd)
         {
             if (x > 0f && x + fw > w) { x = 0f; rowY += StripRowH + _ddExtra; _ddExtra = 0f; }
-            WinPx.Label(new Rect(x, rowY + 7f, labelW, 24f), label, St(11, TextAnchor.MiddleLeft, dd.IsOpen ? CAccent : CGrey));
+            WinPx.Label(new Rect(x, rowY + 7f, labelW, 24f), label, LabelStyle(dd.IsOpen));
             float at = x;
             x += fw + 26f;
             return at;
+        }
+
+        // A field's label is bold like the list it opens (author, 2026-12-20, card on QA #45, T-1013:
+        // the regular-weight PLANE SPAWN over the bold list read as two fonts).
+        private GUIStyle _labBold, _labBoldOn, _labBoldFrom, _labBoldOnFrom;
+        private GUIStyle LabelStyle(bool open)
+        {
+            GUIStyle from = St(11, TextAnchor.MiddleLeft, CGrey), fromOn = St(11, TextAnchor.MiddleLeft, CAccent);
+            if (!ReferenceEquals(from, _labBoldFrom)) { _labBoldFrom = from; _labBold = new GUIStyle(from); _labBold.fontStyle = FontStyle.Bold; }
+            if (!ReferenceEquals(fromOn, _labBoldOnFrom)) { _labBoldOnFrom = fromOn; _labBoldOn = new GUIStyle(fromOn); _labBoldOn.fontStyle = FontStyle.Bold; }
+            return open ? _labBoldOn : _labBold;
         }
 
         private void MeasureLabels()
         {
             if (_labK == WinPx.K && _labDiffW >= 0f) return;
             _labK = WinPx.K;
-            GUIStyle s = St(11, TextAnchor.MiddleLeft, CGrey);
+            GUIStyle s = LabelStyle(false);
             _labDiffW = WinPx.CalcSize(s, LabDiff).x;
             _labSpawnW = WinPx.CalcSize(s, LabSpawn).x;
             _labCmpW = WinPx.CalcSize(s, LabCmp).x;

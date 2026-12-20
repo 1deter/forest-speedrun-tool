@@ -2341,3 +2341,4 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   ColumnSplit once PR 88 is merged).
 
 - **The switch-tool window's lines** (author, 2026-12-20, card on QA #38, T-0990): the lines he missed are the two around the Tool row on Updates (as the mock), not lines inside the switch box; the box stays as the mock.
+- **The run page's field labels are bold** (author, 2026-12-20, card on QA #45, T-1013): the small label over an open list (PLANE SPAWN) takes the list's bold weight; the shared list rows keep theirs.
