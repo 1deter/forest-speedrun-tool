@@ -111,17 +111,6 @@ namespace ForestOverlay.Modules
             return at;
         }
 
-        private string _startW_for; private float _startW_k = -1f, _startW;
-        private float StartWidth(string label)
-        {
-            if (_startW_for != label || _startW_k != WinPx.K)
-            {
-                _startW_for = label; _startW_k = WinPx.K;
-                _startW = WidthOf(label, St(17, TextAnchor.MiddleCenter, CAccent)) + 76f;
-            }
-            return _startW;
-        }
-
         // ------------------------------------------------------------------
         // the board
         // ------------------------------------------------------------------
