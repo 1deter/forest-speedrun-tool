@@ -588,7 +588,10 @@ namespace ForestOverlay.Core
         // in the tint's colour, rendered by Game/TintPictures, alpha cleared round it), drawn square.
         private const float ChipW = 28f, ChipH = 28f, ChipGap = 8f;
 
-        private float ChipRoom(int i) { return ArtOf(i) != null ? ChipW + ChipGap : 0f; }
+        private float ChipRoom(int i) { return ArtOf(i) != null ? ChipWidth(ArtOf(i)) + ChipGap : 0f; }
+
+        // A picture keeps its own shape at ChipH tall (both of the tint row's cubes side by side are wide).
+        private static float ChipWidth(Texture t) { return t.height > 0 ? Mathf.Max(ChipW, ChipH * t.width / t.height) : ChipW; }
 
         private Texture ArtOf(int i)
         {
@@ -603,10 +606,10 @@ namespace ForestOverlay.Core
             if (art == null) return x;
             if (Event.current != null && Event.current.type == EventType.Repaint)
             {
-                float k = WinPx.K, side = Mathf.Round(ChipH * k);
-                WinPx.DrawTexturePx(new Rect(Mathf.Round(WinPx.PxOf(x)), Mathf.Floor((y + h * 0.5f) * k - side * 0.5f + 0.5f), side, side), art);
+                float k = WinPx.K, side = Mathf.Round(ChipH * k), wide = Mathf.Round(ChipWidth(art) * k);
+                WinPx.DrawTexturePx(new Rect(Mathf.Round(WinPx.PxOf(x)), Mathf.Floor((y + h * 0.5f) * k - side * 0.5f + 0.5f), wide, side), art);
             }
-            return x + ChipW + ChipGap;
+            return x + ChipWidth(art) + ChipGap;
         }
 
         private static GUIStyle Label(int size, TextAnchor anchor, Color colour)

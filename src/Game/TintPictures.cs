@@ -17,13 +17,13 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     internal static class TintPictures
     {
-        /// The row's cubes drawn in a picture, by name: the colour cube only (Cube (1) is the opacity preview, the
-        /// same for every choice). Both cubes as the closed row shows: { "Cube", "Cube (1)" } - only the first one is tinted.
-        private static readonly string[] Cubes = { "Cube" };
+        /// The row's cubes drawn in a picture, by name: both, as the closed row shows them (author's card, 2026-12-20);
+        /// only the first is tinted, Cube (1) is the opacity preview. { "Cube" } for the colour cube alone.
+        private static readonly string[] Cubes = { "Cube", "Cube (1)" };
 
         private const string CameraName = "CameraGhostTint";
         private const int Layer = 31;                   // the last of Unity's layers, as the Views preview uses; our camera sees only it
-        private const int Size = 64;                    // a picture's side in pixels
+        private const int Size = 64;                    // a picture's height in pixels; its width is TintArtMath.Shape times it
         private static readonly int TintId = Shader.PropertyToID("_TintColor");
 
         /// One texture per tint (`tints` as the game's GhostTints, raised as the closed row shows them), null with
@@ -69,7 +69,9 @@ namespace ForestOverlay.Game
                 }
                 float fov = game.fieldOfView, aspect = game.aspect > 0.1f ? game.aspect : (float)Screen.width / Mathf.Max(1, Screen.height);
                 float sx, sy, tx, ty;
-                if (!TintArtMath.Crop(pts, fov, aspect, out sx, out sy, out tx, out ty)) { why = "the cube is not in view of " + CameraName; return null; }
+                float shape = TintArtMath.Shape(pts, fov, aspect);
+                int w = Mathf.RoundToInt(Size * shape);
+                if (!TintArtMath.Crop(pts, fov, aspect, shape, out sx, out sy, out tx, out ty)) { why = "the cube is not in view of " + CameraName; return null; }
 
                 root = new GameObject("ForestOverlay_TintPictures");
                 root.hideFlags = HideFlags.HideAndDontSave;
@@ -125,7 +127,7 @@ namespace ForestOverlay.Game
                     }
                 }
 
-                rt = new RenderTexture(Size, Size, 24, RenderTextureFormat.ARGB32);
+                rt = new RenderTexture(w, Size, 24, RenderTextureFormat.ARGB32);
                 rt.hideFlags = HideFlags.HideAndDontSave;
                 rt.antiAliasing = 1;
                 rt.useMipMap = false;
@@ -133,10 +135,10 @@ namespace ForestOverlay.Game
                 cam.targetTexture = rt;
 
                 result = new Texture2D[tints.Length];
-                Texture2D read = new Texture2D(Size, Size, TextureFormat.ARGB32, false, true);
+                Texture2D read = new Texture2D(w, Size, TextureFormat.ARGB32, false, true);
                 read.hideFlags = HideFlags.HideAndDontSave;
-                byte[] keyed = new byte[Size * Size * 4];
-                Color32[] outPx = new Color32[Size * Size];
+                byte[] keyed = new byte[w * Size * 4];
+                Color32[] outPx = new Color32[w * Size];
                 try
                 {
                     for (int i = 0; i < tints.Length; i++)
@@ -145,7 +147,7 @@ namespace ForestOverlay.Game
                         byte[] onBlack = Shoot(cam, rt, read, Color.black);
                         byte[] onWhite = Shoot(cam, rt, read, Color.white);
                         if (TintArtMath.Key(onBlack, onWhite, keyed) <= 0) { why = "tint " + (i + 1) + " rendered empty"; Free(result); return null; }
-                        Texture2D t = new Texture2D(Size, Size, TextureFormat.ARGB32, false, true);   // linear: the bytes are the colour as is
+                        Texture2D t = new Texture2D(w, Size, TextureFormat.ARGB32, false, true);   // linear: the bytes are the colour as is
                         t.hideFlags = HideFlags.HideAndDontSave;
                         t.wrapMode = TextureWrapMode.Clamp;
                         t.filterMode = FilterMode.Bilinear;
@@ -180,7 +182,7 @@ namespace ForestOverlay.Game
             try
             {
                 RenderTexture.active = rt;
-                read.ReadPixels(new Rect(0, 0, Size, Size), 0, 0, false);
+                read.ReadPixels(new Rect(0, 0, read.width, read.height), 0, 0, false);
             }
             finally { RenderTexture.active = prev; }
             Color32[] px = read.GetPixels32();

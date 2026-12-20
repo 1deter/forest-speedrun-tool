@@ -40,6 +40,26 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void BothCubesMakeAWidePictureThatHoldsThem()
+        {
+            // the row's two cubes, Cube (1) 0.1195 to the right of Cube (live read, 2026-12-20)
+            float[] a = Box(1.136f, 0.596f, 2.076f, 0.03f), b = Box(1.2555f, 0.596f, 2.076f, 0.03f);
+            float[] p = new float[a.Length + b.Length];
+            a.CopyTo(p, 0); b.CopyTo(p, a.Length);
+            float shape = TintArtMath.Shape(p, 60f, 1.5f);
+            Assert.InRange(shape, 2f, TintArtMath.MaxShape);
+            Assert.InRange(TintArtMath.Shape(a, 60f, 1.5f), 1f, 1.25f);   // one cube: about square (seen off axis)
+            float sx, sy, tx, ty;
+            Assert.True(TintArtMath.Crop(p, 60f, 1.5f, shape, out sx, out sy, out tx, out ty));
+            float t = (float)System.Math.Tan(30.0 * System.Math.PI / 180.0);
+            for (int i = 0; i < p.Length; i += 3)
+            {
+                float nx = p[i] / p[i + 2] / (t * 1.5f) * sx + tx, ny = p[i + 1] / p[i + 2] / t * sy + ty;
+                Assert.InRange(nx, -1f, 1f); Assert.InRange(ny, -1f, 1f);
+            }
+        }
+
+        [Fact]
         public void ABehindCameraPointOrBadInputGivesNoCrop()
         {
             float sx, sy, tx, ty;
