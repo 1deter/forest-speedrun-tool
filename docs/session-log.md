@@ -2,6 +2,16 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-20 (merge thread, batch 28)
+
+- **2026-12-20 (project mode: merge thread, batch 27; v0.24.485
+  pre-release, .442-.485 wait for the promote):** merged PR 95 (T-1010
+  speedrun.com send; site endpoint deploys) and PR 93 to 59d6c0eb (T-1030
+  tint pictures, T-0996 game sliders), tester notes n966il / yry6iq. PR 95's
+  I-0288 renumbered to I-0341. Filed T-1038 / T-1039 (pause Esc, slider
+  keys / pad); Runs tab send recheck is T-1036. Tag and smoke (T-1041) from the PC tester.
+  Parked: docs/tasks.md. Next: the coordinator's next runs.
+
 ## Moved out 2026-12-20 (merge thread, batch 27)
 
 - **2026-12-20 (project mode: merge thread, batch 26; v0.24.484
