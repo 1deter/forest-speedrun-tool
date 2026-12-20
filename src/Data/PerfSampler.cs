@@ -142,7 +142,6 @@ namespace ForestOverlay.Data
             return all;
         }
 
-
         private sealed class Bin
         {
             public int Frames, Over;

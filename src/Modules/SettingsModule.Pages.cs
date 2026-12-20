@@ -417,8 +417,6 @@ namespace ForestOverlay.Modules
             }
         }
 
-        // A page's heading: the kit's band (sticks while its group is in view); `first`: no ground above.
-
         private GUIContent CutLabel(int i, float room)
         {
             if (_kCut[i] != null && Mathf.Abs(_kCutRoom[i] - room) < 0.5f) return _kCut[i];

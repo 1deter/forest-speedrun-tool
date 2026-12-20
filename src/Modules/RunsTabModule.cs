@@ -110,8 +110,6 @@ namespace ForestOverlay.Modules
         /// Compare to one of your own four. False while an attempt is open.
         public bool CompareToOwn(Reference kind) { return _timer != null && _timer.SelectComparison(kind); }
 
-        /// The Upload switch (finished runs and run attempts together).
-        public bool UploadsOn { get { return _upload != null && _upload.SendOn; } }
         public void SetUploads(bool on) { if (_upload != null) _upload.SetUploads(on); }
 
         /// The Problem reports switch.
@@ -119,8 +117,6 @@ namespace ForestOverlay.Modules
         {
             get { ProblemModule(); return _problems != null && _problems.SendOn; }
         }
-
-        public void SetProblems(bool on) { ProblemModule(); if (_problems != null) _problems.SetSend(on); }
 
         private void ProblemModule()
         {
@@ -149,12 +145,6 @@ namespace ForestOverlay.Modules
         public float DrawModeSection(float w)
         {
             return _runMode != null ? _runMode.DrawSection(0f, w) + 4f : 0f;
-        }
-
-        /// Run mode's open category list, drawn last over the page (T-0512, T-0583).
-        public void DrawModeMenus(float top, float bottom)
-        {
-            if (_runMode != null) _runMode.DrawCategoryMenu(top, bottom);
         }
 
         private ProblemReportModule _problems;
