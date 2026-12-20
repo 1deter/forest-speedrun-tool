@@ -33,7 +33,7 @@ namespace ForestOverlay
     {
         public const string PluginGuid = "com.deter.forestoverlay";
         public const string PluginName = "ForestOverlay";
-        public const string PluginVersion = "0.24.483";
+        public const string PluginVersion = "0.24.484";
 
         private const KeyCode ToggleHudKeyDefault = KeyCode.F5;
 
@@ -282,7 +282,7 @@ namespace ForestOverlay
                 // beside the game's build number, drawn by the game's
                 // menu (author, 2026-12-12). Hidden with the overlay
                 // and while the HUD editor shows the HUD's own.
-                if (_titleLine != null) _titleLine.Tick(HudGate.TitleLine(_host.WorldHidden, _host.UiVisible));
+                if (_titleLine != null) _titleLine.Tick(HudGate.TitleLine(_host.WorldHidden, _host.UiVisible), WindowKey());
                 _practice.Compact = _host.Hud.Compact;
 
                 // Unity's GUI layout pass allocates every frame; only our

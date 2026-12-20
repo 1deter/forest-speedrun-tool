@@ -132,6 +132,11 @@ namespace ForestOverlay.Core
 
         public Setting Rows(RowLook look) { Look = look; return this; }
 
+        /// A slider whose setter is cheap (a field and a queued write): it is called while the
+        /// handle is dragged, so a preview follows the drag (T-1001).
+        public Setting Live() { LiveDrag = true; return this; }
+        internal bool LiveDrag;
+
         /// A hover tip over the row (the Views pages' rows say what they do).
         public Setting Tip(GUIContent tip) { FixedTip = tip; return this; }
 
@@ -714,6 +719,7 @@ namespace ForestOverlay.Core
                             Logger.LogInfo("Settings: " + (s.Def.LogName ?? s.Def.Label) + " set to " + SliderNumber.Format(set, s.Decimals) + ".");
                         }
                     }
+                    else if (s.LiveDrag && s.FloatEntry == null && MenuRows.DragValue(s.Label, s.Min, s.Reach, s.Step, out set)) s.SetFloat(set);   // the preview follows the drag (T-1001)
                     break;
                 }
                 case SettingKind.Stepper:

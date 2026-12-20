@@ -281,7 +281,18 @@ namespace ForestOverlay.Game
                             // (before the list flag is reset: it slides the list back only if it was ours).
                             EndHotkeyPause("the pause menu went with the game still paused");
                         }
-                        else _log.LogInfo("PauseEntry: the pause ended under the menu - closed it.");
+                        else
+                        {
+                            // the list F2 slid out comes back too, or the next Esc shows an empty pause menu
+                            // (Panel - Main left off: F7 / RESTART / WATCH close to the game this way, PR 93 check)
+                            bool ours = !_listWasOut;
+                            ListBackIfOurs();
+                            // the menu is already off, so the tween may only finish on the next pause: the panel is
+                            // switched on here so that pause is never empty
+                            try { if (ours && _panelMain != null) _panelMain.SetActive(true); }
+                            catch (Exception ex) { _log.LogWarning("PauseEntry: the list did not come back: " + ex.Message); }
+                            _log.LogInfo("PauseEntry: the pause ended under the menu - closed it, the list is back.");
+                        }
                         _listWasOut = false;
                     }
                     else if (_back.MenuClosed())

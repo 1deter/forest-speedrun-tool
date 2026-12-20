@@ -39,7 +39,7 @@ namespace ForestOverlay.Modules
         public override void LeaveMenuLevel()
         {
             bool rules = _nav.RulesOpen, warn = _nav.WarnOpen;
-            if (_nav.Back(RowOfPicked()) && Ctx != null)
+            if (_nav.BackOnce(RowOfPicked(), Time.frameCount) && Ctx != null)
                 Ctx.Log.LogInfo("Runs tab: " + (warn ? "not-valid warning closed, no run" : rules ? "rules closed" : "back to the category list") + " (Esc).");
         }
 
@@ -159,7 +159,7 @@ namespace ForestOverlay.Modules
         private static readonly string CrumbText = "< CATEGORIES";
         private float _pgK = -1f, _crumbW, _rulesW;
         private RunCategory _pgNameFor;
-        private float _pgRoom = -1f;
+        private float _pgRoom = -1f, _pgNameW;
         private string _pgName = "";
         private Func<string, float> _w24;
 
@@ -175,7 +175,7 @@ namespace ForestOverlay.Modules
             {
                 _pgK = WinPx.K; _pgNameFor = null;
                 _crumbW = WidthOf(CrumbText, St(13, TextAnchor.MiddleLeft, CWhite)) + 4f;
-                _rulesW = WidthOf("RULES", St(14, TextAnchor.MiddleLeft, CWhite)) + 4f;
+                _rulesW = WidthOf("RULES", St(24, TextAnchor.MiddleLeft, CWhite)) + 4f;
             }
 
             // < CATEGORIES
@@ -183,27 +183,22 @@ namespace ForestOverlay.Modules
             T(cr.x, cr.y, cr.width, cr.height, CrumbText, 13, TextAnchor.MiddleLeft, Hover(cr) ? CHover : CWhite);
             if (Click(cr)) GoToList();
 
-            // the name, RULES, PLAY (or why not)
+            // the name, RULES beside it in the title's font; PLAY is the footer's action, bottom right (T-1015)
             float ny = CrumbH + 13f;
             string reason = CategoryList.NotRunnable(cat);
-            bool busy = rm.StartBusy;
-            string boxText = reason.Length > 0 ? reason : busy ? "STARTING..." : rm.AttemptOpen ? "RESTART RUN" : CategoryList.PlayWord(cat);
-            float bw = StartWidth(boxText);
-            Rect box = new Rect(w - bw, ny, bw, 40f);
-            float rulesX = box.x - 34f - _rulesW;
-            float room = rulesX - 34f;
+            float room = w - _rulesW - 28f;
             if (!ReferenceEquals(_pgNameFor, cat) || _pgRoom != room)
             {
                 _pgNameFor = cat; _pgRoom = room;
                 if (_w24 == null) _w24 = Width24;
                 St(24, TextAnchor.MiddleLeft, CWhite);
-                _pgName = TextCut.Ellipsis((cat.Name ?? "").ToUpperInvariant(), room, _w24);
+                _pgName = TextCut.Ellipsis((cat.Name ?? "").ToUpperInvariant(), Math.Max(0f, room), _w24);
+                _pgNameW = Width24(_pgName) + 4f;
             }
-            T(0f, ny, Math.Max(0f, room), 40f, _pgName, 24, TextAnchor.MiddleLeft, CWhite);
-            Rect rr = new Rect(rulesX, ny, _rulesW, 40f);
-            T(rr.x, rr.y, rr.width, rr.height, "RULES", 14, TextAnchor.MiddleLeft, Hover(rr) ? CHover : CWhite);
+            T(0f, ny, Math.Max(0f, _pgNameW), 40f, _pgName, 24, TextAnchor.MiddleLeft, CWhite);
+            Rect rr = new Rect(_pgNameW + 28f, ny, _rulesW, 40f);
+            T(rr.x, rr.y, rr.width, rr.height, "RULES", 24, TextAnchor.MiddleLeft, Hover(rr) ? CHover : CDim);
             if (Click(rr)) { _nav.RulesOpen = true; Ctx.Log.LogInfo("Runs tab: rules opened - " + cat.Name + "."); }
-            if (DrawPlayBox(box, boxText, reason.Length == 0 && !busy && rm.StartBlockedReason.Length == 0, reason.Length > 0)) PlayNow("PLAY");
 
             // the setup row: difficulty, plane spawn, compare to
             bool guiWas = GUI.enabled;
@@ -216,7 +211,7 @@ namespace ForestOverlay.Modules
             if (_mlabK != WinPx.K)
             {
                 _mlabK = WinPx.K;
-                GUIStyle ls = St(13, TextAnchor.MiddleLeft, CGrey);
+                GUIStyle ls = MLabelStyle(false);
                 _mlabDiffW = WinPx.CalcSize(ls, LabDiff).x;
                 _mlabSpawnW = WinPx.CalcSize(ls, LabSpawn).x;
                 _mlabCmpW = WinPx.CalcSize(ls, LabCmp).x;
@@ -279,21 +274,42 @@ namespace ForestOverlay.Modules
             return bottom;
         }
 
-        // PLAY / HOST / RESTART RUN as the kit's action (T-0773): bare yellow capitals with the
-        // ENTER cap before them, flush right in `r`; the reason in its place (grey, no cap, no click).
-        private float _playCapK = -1f, _playCapW;
+        // PLAY / RESTART RUN as the window's bottom line action (T-1015, decisions.md: ENTER PLAY bottom
+        // right, mirroring ESC BACK bottom left): the ENTER cap dim, the word yellow; the reason in its
+        // place (grey, no cap, no click).
+        private string _footFor; private float _footK = -1f, _footRoom = -1f, _footW;
+        private readonly GUIContent _footC = new GUIContent("");
+        private float _footCapW; private Func<string, float> _footWidth;
 
-        private bool DrawPlayBox(Rect r, string text, bool enabled, bool reasonOnly)
+        public override void DrawMenuFooter(Rect area)
         {
-            bool hot = enabled && Hover(r);
-            float tw = StartWidth(text) - 76f;
-            T(r.xMax - tw - 2f, r.y, tw + 2f, r.height, text, 17, TextAnchor.MiddleRight, enabled ? (hot ? CHover : CAccent) : CGrey);
-            if (enabled && !reasonOnly)
+            RunModeModule rm = _runMode;
+            if (rm == null || _nav.OnList || _nav.RulesOpen || _nav.WarnOpen) return;
+            RunCategory cat = rm.PickedCategory;
+            if (cat == null) return;
+            string reason = CategoryList.NotRunnable(cat);
+            bool busy = rm.StartBusy;
+            string text = reason.Length > 0 ? reason : busy ? "STARTING..." : rm.AttemptOpen ? "RESTART RUN" : CategoryList.PlayWord(cat);
+            bool enabled = reason.Length == 0 && !busy && rm.StartBlockedReason.Length == 0;
+            const int Size = 18;
+            float capRoom = reason.Length == 0 ? MenuRows.Width(EnterCap, MenuRows.CapSize, false) + 12f + 12f : 0f;
+            float room = Mathf.Max(0f, area.width * 0.6f - capRoom);
+            if (_footK != WinPx.K || _footRoom != room || !string.Equals(_footFor, text))
             {
-                if (_playCapK != WinPx.K) { _playCapK = WinPx.K; _playCapW = MenuRows.Width(EnterCap, MenuRows.CapSize, false) + 12f; }
-                MenuRows.KeyCap(r.xMax - tw - 12f - _playCapW, r.y + r.height * 0.5f, EnterCap, hot ? MenuRows.Hover : MenuRows.Yellow, MenuRows.CapSize);
+                _footK = WinPx.K; _footRoom = room; _footFor = text;
+                if (_footWidth == null) _footWidth = delegate(string t) { _footC.text = t; return MenuRows.Width(_footC, Size, false); };
+                _footC.text = TextCut.Ellipsis(text, room, _footWidth);
+                _footW = MenuRows.Width(_footC, Size, false) + 2f;
+                _footCapW = MenuRows.Width(EnterCap, MenuRows.CapSize, false) + 12f;
             }
-            return enabled && Click(r);
+            float cy = area.y + 13f;
+            float tw = _footW, cw = reason.Length == 0 ? _footCapW + 12f : 0f;
+            Rect r = new Rect(area.xMax - tw - cw, cy - 13f, tw + cw, 26f);
+            bool hot = enabled && MenuRows.Hot(r);
+            MenuRows.Text(new Rect(r.xMax - tw, r.y, tw, r.height), _footC, Size, TextAnchor.MiddleLeft, enabled ? (hot ? MenuRows.Hover : MenuRows.Yellow) : MenuRows.Grey, false);
+            if (reason.Length > 0) return;
+            MenuRows.KeyCap(r.x, cy, EnterCap, !enabled ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.Dim, MenuRows.CapSize);
+            if (enabled && MenuRows.Click(r)) PlayNow("PLAY");
         }
 
         // ------------------------------------------------------------------
@@ -490,10 +506,12 @@ namespace ForestOverlay.Modules
                 if (!underBand) Fill(new Rect(0f, y, tw, Ln), Rule);   // none right under the band
             }
             int nameCol = r.Off ? CGrey : hot || kf ? CWhite : CDim;
-            T(0f, y, nameW, LRow, r.Name, 16, TextAnchor.MiddleLeft, nameCol);
+            // the name starts at the band's left padding, as the group's heading does (T-1012)
+            float nx = MenuRows.BandPad, nw = Math.Max(0f, nameW - nx);
+            T(nx, y, nw, LRow, r.Name, 16, TextAnchor.MiddleLeft, nameCol);
             if (ReferenceEquals(r.Cat, _runOnCat) && Time.unscaledTime < _runOnUntil)
-                T(r.NameW + 12f, y + 1f, Math.Max(0f, nameW - r.NameW - 12f), LRow, RunIsOn, 13, TextAnchor.MiddleLeft, CRed);
-            else if (r.Tag.Length > 0) T(r.NameW + 12f, y + 1f, Math.Max(0f, nameW - r.NameW - 12f), LRow, r.Tag, 11, TextAnchor.MiddleLeft, CGrey);
+                T(nx + r.NameW + 12f, y + 1f, Math.Max(0f, nw - r.NameW - 12f), LRow, RunIsOn, 13, TextAnchor.MiddleLeft, CRed);
+            else if (r.Tag.Length > 0) T(nx + r.NameW + 12f, y + 1f, Math.Max(0f, nw - r.NameW - 12f), LRow, r.Tag, 11, TextAnchor.MiddleLeft, CGrey);
             T(xRec, y, _lwRecord, LRow, r.Record, 13, TextAnchor.MiddleLeft, r.Off ? CGrey : CDim);
             T(xBy, y, _lwBy, LRow, r.By, 13, TextAnchor.MiddleLeft, r.Off ? CGrey : CDim);
             bool none = r.Best == "NO RUN YET";
@@ -524,6 +542,8 @@ namespace ForestOverlay.Modules
             if (cat == null) { _nav.RulesOpen = false; return; }
             float pw = Math.Min(620f, w - 40f), px = Mathf.Round((w - pw) / 2f), py = 64f;
             float pad = 30f, iw = pw - pad * 2f;
+            // the words sit inside the band's extent, as a page's rows do (T-1014, author QA 2026-12-19 #46)
+            float bx = px + pad + MenuRows.BandPad, bw = iw - MenuRows.BandPad * 2f;
             if (!ReferenceEquals(_rulesFor, cat) || _rulesVer != cat.Version)
             {
                 _rulesFor = cat; _rulesVer = cat.Version; _rulesIw = -1f;
@@ -532,11 +552,11 @@ namespace ForestOverlay.Modules
                 for (int i = 0; i < lines.Count; i++) _rulesC[i] = new GUIContent(lines[i]);
                 _rulesName = (cat.Name ?? "").ToUpperInvariant();
             }
-            if (_rulesIw != iw || _rulesK != WinPx.K)
+            if (_rulesIw != bw || _rulesK != WinPx.K)
             {
-                _rulesIw = iw; _rulesK = WinPx.K;
+                _rulesIw = bw; _rulesK = WinPx.K;
                 _rulesH = new float[_rulesC.Length];
-                for (int i = 0; i < _rulesC.Length; i++) _rulesH[i] = UiText.Height(iw, _rulesC[i], UiText.Dim);
+                for (int i = 0; i < _rulesC.Length; i++) _rulesH[i] = UiText.Height(bw, _rulesC[i], UiText.Dim);
             }
             if (_escK != WinPx.K)
             {
@@ -549,7 +569,7 @@ namespace ForestOverlay.Modules
             ph += 20f + 26f + 24f;
 
             Rect panel = new Rect(px, py, pw, ph);
-            Rect close = new Rect(px + pad, py + ph - 24f - 26f, _escW + 12f + _closeW, 26f);
+            Rect close = new Rect(bx, py + ph - 24f - 26f, _escW + 12f + _closeW, 26f);
             // the first control drawn under the pointer takes the click: CLOSE, then the panel (swallows), then everything else (closes)
             bool wasEnabled = GUI.enabled;
             GUI.enabled = true;
@@ -567,12 +587,12 @@ namespace ForestOverlay.Modules
             float y = py + 26f;
             MenuRows.PaintBand(new Rect(px + pad, y + 3f, iw, MenuRows.BandH), RulesHead, -1, false);   // the heading is a band
             y += 28f;
-            T(px + pad, y + 2f, iw, 16f, _rulesName, 13, TextAnchor.MiddleLeft, CGrey);
+            T(bx, y + 2f, bw, 16f, _rulesName, 13, TextAnchor.MiddleLeft, CGrey);
             y += 20f + 16f;
             for (int i = 0; i < _rulesC.Length; i++)
             {
-                if (i > 0 && Repaint) Fill(new Rect(px + pad, y - 9f, iw, Ln), Rule);
-                UiText.Draw(px + pad, y, iw, _rulesC[i], UiText.Dim);
+                if (i > 0 && Repaint) Fill(new Rect(bx, y - 9f, bw, Ln), Rule);
+                UiText.Draw(bx, y, bw, _rulesC[i], UiText.Dim);
                 y += _rulesH[i] + 18f;
             }
             GUI.enabled = wasEnabled;

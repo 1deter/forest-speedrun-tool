@@ -39,11 +39,6 @@ namespace ForestOverlay.Modules
         private static readonly string[] GhostWords = { "MARKER", "FIGURE" };
         private static readonly GUIContent TipBuildings = new GUIContent("Show the buildings the comparison run built, as it built them.");
         private static readonly GUIContent TipEvents = new GUIContent("Mark what the comparison run did: items, fights, progress.");
-        private static readonly GUIContent TextWatch = new GUIContent("Comparison run");
-        private static readonly GUIContent WordWatch = new GUIContent("WATCH"), WordStop = new GUIContent("STOP");
-        private static readonly GUIContent TextTime = new GUIContent("Time");
-        private static readonly GUIContent WordPlay = new GUIContent("PLAY"), WordPause = new GUIContent("PAUSE"),
-            WordBack = new GUIContent("-1 S"), WordFwd = new GUIContent("+1 S"), WordSlower = new GUIContent("SLOWER"), WordFaster = new GUIContent("FASTER");
 
         // --- shared pieces ------------------------------------------------------------------
 
@@ -124,9 +119,9 @@ namespace ForestOverlay.Modules
             settings.BandTick(this, SettingGroups.Lines, LinesShown, null, ToggleRunLines);
             settings.BandTip(this, SettingGroups.Lines, TipLines);
             settings.Slider(this, SettingGroups.Lines, 10, "views.lines.width", "Width", LineWidthNow, SetLineWidth, 1f, 8f, 8f, 0.5f, 1, null)
-                    .Rows(PageLook).Off(LinesOff).Tip(TipLineWidth);
+                    .Rows(PageLook).Live().Off(LinesOff).Tip(TipLineWidth);
             settings.Slider(this, SettingGroups.Lines, 20, "views.lines.opacity", "Opacity", LineOpacityNow, SetLineOpacity, 10f, 100f, 100f, 1f, 0, null)
-                    .Rows(PageLook).Off(LinesOff).Tip(TipLineOpacity);
+                    .Rows(PageLook).Live().Off(LinesOff).Tip(TipLineOpacity);
             settings.Choice(this, SettingGroups.Lines, 30, "views.lines.behind", "Behind scenery", BehindWords, LineBehindNow, SetLineBehind)
                     .Rows(PageLook).Off(LinesOff).Tip(TipLineBehind);
             settings.Tick(this, SettingGroups.ThisRun, 10, "views.thisrun.live", "Live line", OwnLiveNow, SetOwnLive)
@@ -149,12 +144,13 @@ namespace ForestOverlay.Modules
             settings.Choice(this, SettingGroups.Replay, 10, "views.replay.camera", "Camera", ReplayBar.ViewWords, CameraNow, SetCameraWord).Rows(PageLook);
             settings.Choice(this, SettingGroups.Replay, 20, "views.replay.ghost", "Ghost", GhostWords, GhostLookNow, SetGhostLook).Rows(PageLook);
             settings.Slider(this, SettingGroups.Replay, 30, "views.replay.opacity", "Opacity", ReplayOpacityNow, SetReplayOpacity, 10f, 100f, 100f, 1f, 0, null)
-                    .Rows(PageLook).Tip(TipReplayOpacity);
+                    .Rows(PageLook).Live().Tip(TipReplayOpacity);
             // what the comparison run holds (or why nothing shows) is no paragraph (T-0886): the Events row's hint holds the run's counts, the Buildings row's the watch status
             settings.Tick(this, SettingGroups.Replay, 40, "views.replay.buildings", "Buildings", BuildingsNow, SetBuildings)
                     .Rows(PageLook).TipWhen(BuildingsTip);
             settings.Tick(this, SettingGroups.Replay, 50, "views.replay.events", "Events", EventsNow, SetEvents)
                     .Rows(PageLook).TipWhen(EventsTip);
+            // WATCH for a comparison run lives only in the Practice tab (T-0981, decisions.md: the author's QA of v0.24.482)
             settings.Part(this, SettingGroups.Replay, 60, "views.replay.watch", DrawWatchPart);
 
             settings.Preview(this, SettingsPages.ViewsRunLines, PreviewRunLines);
@@ -234,6 +230,7 @@ namespace ForestOverlay.Modules
             float set;
             bool toggled;
             if (SliderTick(x, ref y, w, k, TextAhead, TipAhead, LineAhead, 1f, 60f, 1f, _lineAheadOn.Value, !_showLines, out set, out toggled)) { _lineAheadNow = set; QueueLineWrite(); }
+            else if (MenuRows.DragValue(TextAhead, 1f, 60f, 1f, out set)) { _lineAheadNow = set; QueueLineWrite(); }
             if (toggled) _lineAheadOn.Value = !_lineAheadOn.Value;
             return y;
         }
@@ -261,11 +258,9 @@ namespace ForestOverlay.Modules
             return DrawMoreLines(bx + MenuRows.BandPad, y, bw - MenuRows.BandPad * 2f, k, !_showLines);
         }
 
-        // Watching the comparison run (one action row under the mock's rows, no band; T-0886)
+        // The DEV-only value chooser under the mock's rows (T-0886); WATCH itself is in the Practice tab (T-0981)
         private float DrawWatchPart(float bx, float y, float bw)
         {
-            RowLook k = PageLook.Inside();
-            y = DrawWatch(bx + MenuRows.BandPad, y, bw - MenuRows.BandPad * 2f, k);
 #if DEV
             if (ViewsMock.ShowWatchDetails) y = DrawValueChooser(y, bw - MenuRows.BandPad * 2f);   // the mock has no such block (T-0886; kept choice still drives the bar)
 #endif
@@ -437,69 +432,6 @@ namespace ForestOverlay.Modules
             string value = ExtraPicks.Serialize(next);
             _extraCfg.Value = value;
             Ctx.Log.LogInfo("Run lines: extra line " + token + " " + (!on ? "on" : "off") + " (now '" + value + "').");
-        }
-
-        // Watching the comparison run: the camera's switch, its clock and the keys that work.
-        private float DrawWatch(float x, float y, float w, RowLook k)
-        {
-            // one action row under the mock's rows (no band): the comparison run's start (T-0886)
-            if (MenuRows.ActionRow(x, ref y, w, k, TextWatch, _camOn ? WordStop : WordWatch, true)) ToggleReplayCamera();
-            if (!ViewsMock.ShowWatchDetails)
-            {
-                if (_camStatusText.text.Length > 0) y += UiText.DrawDim(x, y, w, _camStatusText);   // why it did not start
-                return y;
-            }
-            y += 4f;
-            y += UiText.DrawDim(x, y, w, CameraHeading);
-
-            Attempt src = Watched;
-            if (src != null && src.Samples.Count >= 2)
-            {
-                bool recorded = src.Anim != null && src.Anim.HasPose;
-                y += UiText.DrawDim(x, y, w, !recorded ? ArmsOlderText : (_armsFailed ? _armsFailText : ArmsRecordedText));
-            }
-
-            if (_camOn)
-            {
-                y += UiText.DrawDim(x, y, w, _camTimeText);
-                float set;
-                if (MenuRows.SliderRow(x, ref y, w, k, TextTime, _clock.T, 0f, Mathf.Max(0.01f, _clock.Duration), Mathf.Max(0.01f, _clock.Duration), 0.1f, 1, false, out set))
-                {
-                    _clock.T = set;
-                    _camSnap = true;
-                }
-                // the clock's keys as bare capitals on one line
-                MenuRows.RowLine(x, y, w);
-                float right = x + w;
-                right = ClockAction(right, y, k, WordFaster, 0);
-                right = ClockAction(right, y, k, WordSlower, 1);
-                right = ClockAction(right, y, k, WordFwd, 2);
-                right = ClockAction(right, y, k, WordBack, 3);
-                ClockAction(right, y, k, _clock.Paused ? WordPlay : WordPause, 4);
-                y += k.H;
-            }
-            if (_camStatusText.text.Length > 0) y += UiText.DrawDim(x, y, w, _camStatusText);
-            SyncBarHint();   // reference checks only: rebuilds the help when a bind changed
-            y += UiText.DrawDim(x, y, w, _cameraHelp);
-            return y;
-        }
-
-        // One clock action at `right`; returns the next one's right edge.
-        private float ClockAction(float right, float y, RowLook k, GUIContent word, int which)
-        {
-            float aw = MenuRows.ActionWidth(word, k.Value);
-            if (MenuRows.Action(new Rect(right - aw, y, aw, k.H), word, k.Value, true, TextAnchor.MiddleRight))
-            {
-                switch (which)
-                {
-                    case 0: _clock.Faster(); break;
-                    case 1: _clock.Slower(); break;
-                    case 2: _clock.Seek(1f); _camSnap = true; break;
-                    case 3: _clock.Seek(-1f); _camSnap = true; break;
-                    default: _clock.TogglePause(); break;
-                }
-            }
-            return right - aw - 16f;
         }
 
         // --- the PREVIEW frames (SettingsRegistry.Preview; drawn by Views) -------------------

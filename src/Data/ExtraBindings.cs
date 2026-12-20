@@ -183,6 +183,22 @@ namespace ForestOverlay.Data
             return true;
         }
 
+        /// True when a binding in `list` on `action` (its side) is held: `held(i)` says whether the
+        /// i-th binding's key or button is down now; a wheel binding counts when `wheel` turned its way
+        /// this frame (up positive). The input overlay lights the action's key for it (T-1008).
+        public static bool Holds(IList<ExtraBinding> list, Func<int, bool> held, float wheel, string action, bool negative)
+        {
+            if (list == null || string.IsNullOrEmpty(action)) return false;
+            for (int i = 0; i < list.Count; i++)
+            {
+                ExtraBinding b = list[i];
+                if (b == null || b.Negative != negative || !string.Equals(b.Action, action, StringComparison.Ordinal)) continue;
+                if (b.Kind == BindInput.Wheel) { if (b.WheelDown ? wheel < 0f : wheel > 0f) return true; }
+                else if (held(i)) return true;
+            }
+            return false;
+        }
+
         /// An input's name for a runner: the mouse buttons as people call
         /// them (Mouse3 is the 4th button, the back side button), as the
         /// overlay's own key list names them.

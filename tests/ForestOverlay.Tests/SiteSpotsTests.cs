@@ -107,6 +107,67 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void SameAsCopy_IgnoresTheCategory_AndSeesAMovedZone()
+        {
+            Segment site = Timed(), copy = Timed();
+            site.Category = "Caves";
+            copy.Category = SiteSpots.Category;
+            Assert.True(SiteSpots.SameAsCopy(site, copy));
+            TriggerParser.Parse("zone 0 0 45 3", out site.End);
+            Assert.False(SiteSpots.SameAsCopy(site, copy));
+            Assert.False(SiteSpots.SameAsCopy(null, copy));
+        }
+
+        [Fact]
+        public void SameAsCopy_SeesANewOrChangedStartState()
+        {
+            Segment site = Timed(), copy = Timed();
+            site.StartState = "abc";
+            Assert.False(SiteSpots.SameAsCopy(site, copy));
+            copy.StartState = "abc";
+            Assert.True(SiteSpots.SameAsCopy(site, copy));
+            site.StartState = "def";
+            Assert.False(SiteSpots.SameAsCopy(site, copy));
+        }
+
+        [Fact]
+        public void CopyNeedsStore_WhenTheStateArrivedLateOrWentMissing()
+        {
+            SavestateFile f = new SavestateFile(); f.Name = "x"; f.Data = "abc";
+            string good = f.Write();
+            Segment site = Timed(), copy = Timed();
+            site.StartState = copy.StartState = f.StateHash();
+            Assert.False(SiteSpots.CopyNeedsStore(site, copy, null, null, true));
+            Assert.True(SiteSpots.CopyNeedsStore(site, copy, good, null, true));
+            Assert.True(SiteSpots.CopyNeedsStore(site, copy, good, "old", true));
+            Assert.False(SiteSpots.CopyNeedsStore(site, copy, good, good, true));
+            Assert.False(SiteSpots.CopyNeedsStore(site, copy, null, "kept", true));
+            Assert.True(SiteSpots.CopyNeedsStore(site, null, null, null, true));
+        }
+
+        [Fact]
+        public void CopyNeedsStore_IgnoresAStateThatCannotBeKeptOrRead()
+        {
+            SavestateFile f = new SavestateFile(); f.Name = "x"; f.Data = "abc";
+            Segment site = Timed(), copy = Timed();
+            site.StartState = copy.StartState = f.StateHash();
+            Assert.False(SiteSpots.CopyNeedsStore(site, copy, "not a savestate", null, true));   // does not parse
+            site.StartState = copy.StartState = "other";
+            Assert.False(SiteSpots.CopyNeedsStore(site, copy, f.Write(), null, true));           // not the route's
+            site.StartState = copy.StartState = f.StateHash();
+            Assert.False(SiteSpots.CopyNeedsStore(site, copy, f.Write(), null, false));          // local state unreadable
+        }
+
+        [Fact]
+        public void ADownloadedCopyUpdatesItself_AnOwnSpotAsks()
+        {
+            Assert.True(OnlineSpots.UpdatesItself(OnlineAction.Update, false));
+            Assert.False(OnlineSpots.UpdatesItself(OnlineAction.Update, true));
+            Assert.False(OnlineSpots.UpdatesItself(OnlineAction.Download, false));
+            Assert.False(OnlineSpots.UpdatesItself(OnlineAction.None, false));
+        }
+
+        [Fact]
         public void UnknownBest_ReadsAsNaN()
         {
             List<SiteSpot> l = SiteSpots.Parse(SiteSpots.Header + "\nspot|s-1|0|-||n\n");

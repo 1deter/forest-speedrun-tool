@@ -62,6 +62,7 @@ namespace ForestOverlay.Game
         private static GameObject _copy;
         private static float _nextFind;
         private static float _placedFor = -1f;
+        private static string _textSet;
 
         /// What was found: "SteamBuildIdLabel + UILabel", or what is missing.
         public static string Status { get; private set; }
@@ -91,6 +92,8 @@ namespace ForestOverlay.Game
             if (_copy.activeSelf != want) _copy.SetActive(want);
             if (want)
             {
+                // the overlay key was rebound while the title shows (T-1018): the text follows
+                if (!string.Equals(text, _textSet)) { _text.SetValue(_copyLabel, text, null); _textSet = text; }
                 float width = _printed(_caption).x;
                 if (width != _placedFor && !Place(width)) return false;
             }
@@ -107,7 +110,7 @@ namespace ForestOverlay.Game
 
         private static void Forget()
         {
-            _copy = null; _copyLabel = null; _caption = null; _placedFor = -1f;
+            _copy = null; _copyLabel = null; _caption = null; _placedFor = -1f; _textSet = null;
         }
 
         // The caption: the label the build number hangs under.
@@ -161,6 +164,7 @@ namespace ForestOverlay.Game
             _copy = copy;
             _copyLabel = label;
             _text.SetValue(label, text, null);
+            _textSet = text;
             return Place(_printed(_caption).x);
         }
 

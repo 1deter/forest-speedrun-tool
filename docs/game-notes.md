@@ -1012,6 +1012,8 @@ the console's `_selectBlueprint`): ghost instantiated under the placer,
 `RestoreEquipement`, `CanJump`), `CreateMode` off. `Game/BuildMode` puts
 it away on a Quick load and pulls the captured one out after the hands.
 
+**The ghost outlives CreateMode (confirmed live 2026-12-20 by the PC tester, `tasks/notes/pc-2026-12-20d/findings.md`, T-0987).** Opening the overlay / pause puts `Create.CreateMode` down without destroying `Create._currentGhost` (`CreateMode` false, ghost `Ghost_SwapFloor(Clone)` set at andromeda right after F2 opens), so the ghost stays in the hands across a menu restore. `BuildMode.PutAway` therefore also acts on a non-null `_currentGhost` and calls `CancelPlace`.
+
 **The hands around a blueprint (IL + bridge, 2026-12-02, T-0487).**
 - Picking a page (`CreateGui.PollInput`) runs `CreateBuilding` and then
   `CloseTheBook(false)`. With `CreateMode` on, that only sets the view to
@@ -3527,6 +3529,12 @@ ShowContainer` {`UIWidget`, `TweenAlpha`, `TweenPosition`} > `Name`
   got-item, found-passenger and todo dictionaries: past `_endTime` it
   despawns (or destroys) the GO and sets `Grid.repositionNow`. A GO in
   the grid that is in no dictionary is never expired by the game.
+- **Signatures** (live read 2026-12-20, T-1020): `PlayerInventory.Open(IItemStorage)`
+  (one parameter; a lookup with no parameters misses it), `Close()`. Open turns
+  `LocalPlayer.MainCam` off; Unity drops the grass patches once no camera has
+  drawn the terrain (layer 26) for ~100 frames and rebuilds them on the next
+  draw (~128 ms). The inventory is drawn by `INVENTORY/BackPackVisuals/Camera/Camera`
+  (depth 20, clears with a colour, layer 23 only).
 - **Hidden**: `PlayerInventory.Open` sets the grid inactive, `Close`
   active again; the grid sits under `ToggleableHud`, which
   `HudGui.CheckHudState` sets active = `PlayerPreferences.ShowHud` (the
@@ -5632,6 +5640,10 @@ withdrew it ten minutes later. Never skip a screen camera mid-frame.
   the drag-away death cutscene (saves, sets its own ~10 s, puts it
   back), the VR pause menu, PlayMaker `SetCameraCullingMask`; our
   CaveSurfaceHide clears bit 26 - change single bits, never assign.
+  Known limit (T-1020): the inventory camera hold sets MainCam's mask to 0 while the
+  inventory is open and puts the saved mask back on Close; our own writers
+  (CameraTrim, DeathSequence) edit the saved mask meanwhile (`InventoryCamHold.Mask` /
+  `SetMask`), but the game's own writers (above) during the hold are lost on Close.
 - **Far shadow** (0.29 ms): re-rendered every main-camera OnPreCull
   (`refresh` 1) along the sun's direction, which moves every frame - a
   skip would change the picture.
@@ -7200,6 +7212,17 @@ Why the tool switch's relaunch first came back without ForestOverlay
   through Steam (new `TheForest.exe` a child of `steam.exe`) 4 s after
   Restart now, both directions, with Unity's "TheForest Configuration"
   dialog as on any Steam start.
+- **Hidden console (T-0990, not yet proved live):** explorer is handed a
+  tiny `.vbs` (`CreateObject("WScript.Shell").Run """<cmd>""", 0, False`,
+  UTF-16LE with a BOM) instead of the `.cmd`, so wscript runs the cmd with
+  window style 0 and no console shows; the cmd's parent is then wscript, a
+  child of explorer, not the game. Falls back to the `.cmd` (through
+  explorer) when any check fails: wscript.exe and vbscript.dll in System32,
+  the VBScript COM class registered, Windows Script Host not turned off
+  (`Enabled` 0 under HKCU / HKLM), `.vbs` opening with wscript / cscript, or
+  the `.vbs` cannot be written. The `Update: relaunch route - ...` line says
+  which route ran and why not the hidden one. Still to prove: no console window, the game back with
+  BepInEx, `Running` going `0x0`.
 
 ## The Options display mode row (IL, 2026-12-12, T-0587)
 

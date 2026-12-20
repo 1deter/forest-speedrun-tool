@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-297 prefixes from 1375 log calls.
+298 prefixes from 1386 log calls.
 
 ## `ActionRecorder`
 
@@ -1042,6 +1042,17 @@ Written by InventoryReader.cs; warning.
 - warning `Inventory: _quickSelectItemIds not found - runs record no quick slots.`
 - warning `Inventory: equipment slots not found - replays record no held items.`
 
+## `Inventory camera`
+
+Meaning: The opt-in 'No freeze when closing the inventory' setting (T-1020): the first time the world camera was kept on drawing the terrain only for an inventory, or why it could not be (a game member missing, or the camera could not be held / put back).
+Written by InventoryCamHold.cs; info / warning.
+
+- warning `Inventory camera: could not <what> the camera - <e.Message>`
+- info `Inventory camera: kept drawing the terrain only while the inventory is open (closing it skips the ~128 ms grass rebuild).`
+- warning `Inventory camera: not patched - <..> not found.`
+- warning `Inventory camera: not patched - <e.Message>`
+- info `Inventory camera: released without Close (<why>).`
+
 ## `Inventory frame rate`
 
 Meaning: The inventory's 60 fps cap lift (T-0517), once at startup: patched (the inventory runs at the runner's own Max FPS), or not patched and which game member was missing; a warning if putting the setting back ever fails.
@@ -1451,6 +1462,7 @@ Written by NetworkSwitches.cs; info.
 
 - info `Network: Community.UpdateOnStartup was off - Network.CheckAtStartup is off too.`
 - info `Network: check at startup <..>, refresh automatically <..>, test versions <..>.`
+- info `Network: refresh automatically was off - it is always on now (T-0984).`
 
 ## `New game start`
 
@@ -1626,9 +1638,9 @@ Written by PauseMenuEntry.cs; info / warning.
 - info `PauseEntry: opened by F2 over the pause menu`
 - info `PauseEntry: reopened in the overlay`
 - info `PauseEntry: the Options page's BACK took effect (<_optionsBackFrames> frames)`
-- warning `PauseEntry: the list did not come back: <ex.Message>`
+- warning `PauseEntry: the list did not come back: <ex.Message>` (x2)
 - warning `PauseEntry: the list did not slide out: <ex.Message>`
-- info `PauseEntry: the pause ended under the menu - closed it.`
+- info `PauseEntry: the pause ended under the menu - closed it, the list is back.`
 - info `PauseEntry: the pause menu came back after a moment - the window stays.`
 - info `PauseEntry: the pause menu stayed off after a resolution change.`
 - info `PauseEntry: the pause menu went with the game still paused - unpaused it.`
@@ -1652,7 +1664,7 @@ Written by CameraTrim.cs, EndgameLoader.cs, LoadWaitSpeed.cs, PerfPatches.cs, Ti
 - info `Performance: grass controller's Update skipped while its camera is Unity's current one (a load) - a texture rebuild there crashes Unity.`
 - info `Performance: particle camera back on (<why>); mask <before> -> <..> (cleared <_pcamAdded>); sun shadows <..>.`
 - info `Performance: particle camera left on - <..>.`
-- info `Performance: particle camera off, the main camera draws its layers (mask bits <_pcamBits>); mask <maskBefore> -> <cam.cullingMask>; sun shadows <shadowsBefore> -> <..>.`
+- info `Performance: particle camera off, the main camera draws its layers (mask bits <_pcamBits>); mask <maskBefore> -> <..>; sun shadows <shadowsBefore> -> <..>.`
 - warning `Performance: particles in the main camera failed: <ex.Message>`
 - info `Performance: surface world back on the main camera (<why>; terrain, <back> tree billboards).`
 - warning `Performance: surface world off in caves failed: <ex.Message>`
@@ -2015,6 +2027,7 @@ Written by PracticeRunModule.Camera.cs, PracticeRunModule.Listener.cs, PracticeR
 - info `Replay camera: arms replica ready (<src.Anim.LayerKeys.Count> layer keys, <src.Anim.HeldChanges.Count> held changes).`
 - info `Replay camera: off - <why>, at <..> s.`
 - info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
+- info `Replay camera: the overlay closed to the game.`
 - info `Replay camera: view <..>.`
 - info `Replay camera: split row seek to <..> s.`
 - info `Replay camera: <..> <..>.`
@@ -2037,6 +2050,7 @@ Written by PracticeModule.cs, SavestateModule.cs; info / warning.
 - info `Restart '<s.Id>': kept loaded - the next restarts skip the start state while no scene loads.`
 - info `Restart '<s.Id>': no start state - teleport only.`
 - info `Restart '<s.Id>': restoring its start state <..>`
+- info `Restart '<s.Id>': the overlay closed to the game.`
 - info `Restart '<s.Id>' (kept): <held>.`
 
 ## `Results panel`
@@ -2908,6 +2922,7 @@ Written by MainWindowModule.Menu.cs, MainWindowModule.Modes.cs; info / warning /
 - info `UiMode: search acts on <entry.Label>`
 - info `UiMode: search help closed`
 - info `UiMode: search help opened (<_helpKinds.Count> commands)`
+- info `UiMode: search left, focus released`
 - info `UiMode: search opened (<_sIndex.Count> entries)`
 - error `UiMode: search row <entry.Label> failed: <ex.Message>` (x2)
 
@@ -2944,6 +2959,7 @@ Written by UpdateChecker.cs, UpdateModule.cs; info / warning.
 - info `Update: <UpdateStaging.PracticeFile> v<OverlayPlugin.PluginVersion> not fetched - <..>; tried again at the next launch.`
 - info `Update: check for updates (<by>).`
 - info `Update: download v<_checker.LatestVersion> (<by><..>).`
+- info `Update: relaunch route - <..>`
 - info `Update: restart box closed (<by>), nothing changed.`
 - info `Update: restart box opened, a run or the timer is going.`
 - warning `Update: restart failed - <ex.Message>`

@@ -13,7 +13,9 @@ namespace ForestOverlay.Data
     //   - window open: only the window's own keys (open / close it, search,
     //     open a tab, hide the overlay) and the two that only write a note
     //     or a file (QA mark, dump) - never a key that acts on the game or
-    //     the run (restart, split, abort, savestates, timer, TAS, freecam);
+    //     the run (restart, split, abort, savestates, timer, TAS, freecam),
+    //     except F7 restart spot, which closes the window to the game
+    //     (author QA 2026-12-19 #13, T-0986: "F7 restart doesn't close UI");
     //   - while text goes into a box or a dropdown's filter line: no key
     //     that types (a letter, digit, punctuation, space, the keypad,
     //     Enter, Backspace, Tab), so a window key bound to a letter does not
@@ -22,7 +24,7 @@ namespace ForestOverlay.Data
     public static class HotkeyGate
     {
         private static readonly string[] OpenPrefixes = { "panel.", "tab.", "ui." };
-        private static readonly string[] OpenIds = { "qa.mark", "dump.write" };
+        private static readonly string[] OpenIds = { "qa.mark", "dump.write", "practice.goToSpot" };
 
         /// True when the binding `id` works while the overlay's window is open.
         public static bool WorksWhileOpen(string id)

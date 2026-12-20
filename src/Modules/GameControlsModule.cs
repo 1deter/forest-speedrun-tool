@@ -80,11 +80,9 @@ namespace ForestOverlay.Modules
         private const int MRowSize = MenuRows.LabelSize;
         private static readonly GUIContent ArrowText = new GUIContent("\u2192");
         private static readonly GUIContent PlusText = new GUIContent("+");
-        private static readonly GUIContent DotsText = new GUIContent("...");
+        private static readonly GUIContent DotsText = new GUIContent(RemapWords.WaitingText);
         private static readonly GUIContent NoMatchText = new GUIContent("NO ACTION MATCHES");
         private readonly GUIContent _filterShownText = new GUIContent("");
-        private readonly GUIContent _moreText = new GUIContent("");
-        private int _moreFor = -1;
         private readonly GUIContent _armedText = new GUIContent("");
 
         public override void Initialise(ModuleContext ctx)
@@ -109,6 +107,7 @@ namespace ForestOverlay.Modules
             List<string> skipped = new List<string>();
             _pruned = false;
             _list = ExtraBindings.Parse(_cfg.Value, KeyName, skipped);
+            _keysCount = -1;
             for (int i = 0; i < skipped.Count; i++)
                 Ctx.Log.LogWarning("Game controls: skipped '" + skipped[i] + "' in [Game controls] Bindings - not Action=Input with a key, Mouse0..Mouse6, WheelUp or WheelDown, or its input is already on another extra binding.");
             ExtraBindingMaps.SetBindings(_list, true, Ctx.Log, OverlayPlugin.PluginGuid);
@@ -142,6 +141,34 @@ namespace ForestOverlay.Modules
             try { return (KeyCode)Enum.Parse(typeof(KeyCode), b.Input); }
             catch (Exception) { return KeyCode.None; }
         }
+
+        private readonly List<KeyCode> _keysOf = new List<KeyCode>();
+        private List<ExtraBinding> _keysFor;
+        private int _keysCount = -1;
+
+        /// There is at least one extra binding.
+        public bool HasBindings { get { return _list.Count > 0; } }
+
+        /// True while an extra binding on `action` (its side for an axis) is held now, or its wheel
+        /// direction turned this frame: the input overlay lights the action's key for it (T-1008,
+        /// author QA 2026-12-19 #21: the wheel on Jump did not light Jump). No allocation per call.
+        public bool ExtraHeld(string action, bool negative)
+        {
+            if (_list.Count == 0 || string.IsNullOrEmpty(action)) return false;
+            // every change to the list sets _keysCount to -1 (a remove and an add in one visit keep the count)
+            if (!ReferenceEquals(_keysFor, _list) || _keysCount != _list.Count)
+            {
+                _keysOf.Clear();
+                for (int i = 0; i < _list.Count; i++) _keysOf.Add(InputKey(_list[i]));
+                _keysFor = _list;
+                _keysCount = _list.Count;
+            }
+            if (_keyHeld == null) _keyHeld = KeyHeld;
+            return ExtraBindings.Holds(_list, _keyHeld, Input.mouseScrollDelta.y, action, negative);
+        }
+
+        private Func<int, bool> _keyHeld;   // cached: no delegate per call
+        private bool KeyHeld(int i) { return i < _keysOf.Count && _keysOf[i] != KeyCode.None && Input.GetKey(_keysOf[i]); }
 
         // --- each frame --------------------------------------------------------------------------
 
@@ -236,6 +263,15 @@ namespace ForestOverlay.Modules
             Event e = Event.current;
             if (e == null) return;
             if (_picking && e.type == EventType.KeyDown) { FilterKey(e); return; }
+            // the wheel over the action list scrolls the list, not the page: the page's bar runs
+            // before the page is drawn and would take every notch (checker, T-1006)
+            if (_picking && e.type == EventType.ScrollWheel && GUI.enabled && _pickScrolls
+                && _pickScreen.Contains(GUIUtility.GUIToScreenPoint(e.mousePosition)))
+            {
+                _pickFirst = RowScroll.Wheel(_pickFirst, e.delta.y, _shown.Count, ListRows);
+                e.Use();
+                return;
+            }
             bool capturing = _armed != null || Time.frameCount == _eatFrame;
             if (capturing && (e.type == EventType.ScrollWheel || e.type == EventType.KeyDown)) e.Use();
             if (_eatClick && (e.type == EventType.MouseDown || e.type == EventType.MouseUp || e.type == EventType.MouseDrag))
@@ -247,6 +283,8 @@ namespace ForestOverlay.Modules
 
         // The filter is typed in place (no text box): letters narrow, Backspace takes one back,
         // Enter picks the first match, Esc leaves.
+        private bool _filterAll;
+
         private void FilterKey(Event e)
         {
             // Esc is Settings' to act on (LeaveMenuLevel -> CancelAdd): in the pause menu the game's Esc
@@ -254,6 +292,12 @@ namespace ForestOverlay.Modules
             // (tester run 44). If nothing took it two frames on, Tick cancels here.
             if (e.keyCode == KeyCode.Escape) { if (_escFrame < 0) _escFrame = Time.frameCount; return; }
             e.Use();
+            MenuRows.CaretKey();
+            // Ctrl+A selects the filter; Backspace or a letter then replaces it (T-1005, author QA 2026-12-19 #17)
+            if ((e.control || e.command) && e.keyCode == KeyCode.A) { _filterAll = _filter.Length > 0; return; }
+            if ((e.control || e.command) && !e.alt) return;   // Ctrl+A's own letter event types nothing (AltGr = Ctrl+Alt still types)
+            bool all = _filterAll;
+            _filterAll = false;
             if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter)
             {
                 if (_filterShown != null && _shown.Count > 0) Arm(_picks[_shown[0]]);
@@ -261,11 +305,13 @@ namespace ForestOverlay.Modules
             }
             if (e.keyCode == KeyCode.Backspace)
             {
-                if (_filter.Length > 0) _filter = _filter.Substring(0, _filter.Length - 1);
+                if (all) _filter = "";
+                else if (_filter.Length > 0) _filter = _filter.Substring(0, _filter.Length - 1);
                 return;
             }
             char c = e.character;
-            if (c >= ' ' && c != '\u007f' && _filter.Length < 30) _filter += c;
+            if (c >= ' ' && c != '\u007f' && (all || _filter.Length < 30)) _filter = all ? c.ToString() : _filter + c;
+            else if (all && c == '\0') _filterAll = true;   // Ctrl or Shift alone keeps the selection
         }
 
         /// Adding a binding is under way (Esc's first level in Settings).
@@ -288,7 +334,7 @@ namespace ForestOverlay.Modules
             _armedFrame = Time.frameCount;
             _picking = false;
             GUIUtility.keyboardControl = 0;   // the filter field gives the keys back
-            _armedText.text = p.A.LabelFor(p.Negative).ToUpperInvariant();
+            _armedText.text = p.Label.text.ToUpperInvariant();   // the picker's words (T-1007)
             _status.text = "";
         }
 
@@ -325,6 +371,7 @@ namespace ForestOverlay.Modules
                 return;
             }
             ExtraBindings.AddUnique(_list, b);
+            _keysCount = -1;   // ExtraHeld reads the keys again
             Save();
             ExtraBindingMaps.SetBindings(_list, false, Ctx.Log, OverlayPlugin.PluginGuid);
             string where = ExtraBindingMaps.Where(b) ?? "applied when the game's controls are ready";
@@ -340,6 +387,7 @@ namespace ForestOverlay.Modules
             ExtraBinding b = _list[i];
             string text = _rows.Count > i ? _rows[i].Text.text : b.Token;
             _list.RemoveAt(i);
+            _keysCount = -1;
             Save();
             ExtraBindingMaps.SetBindings(_list, false, Ctx.Log, OverlayPlugin.PluginGuid);
             Ctx.Log.LogInfo("Game controls: removed " + text + " [" + b.Token + "].");
@@ -352,7 +400,7 @@ namespace ForestOverlay.Modules
         private static string ActionText(ExtraBinding b)
         {
             ExtraBindingMaps.ActionInfo a = ExtraBindingMaps.Find(b.Action);
-            return a != null ? a.LabelFor(b.Negative) : b.Action + (b.Negative ? " -" : "");
+            return a != null ? RemapWords.Row(a.Name, a.Axis, b.Negative, a.LabelFor(b.Negative)) : b.Action + (b.Negative ? " -" : "");
         }
 
         /// Once the game's maps are read: drops a saved binding whose input
@@ -373,6 +421,7 @@ namespace ForestOverlay.Modules
                 if (game.Length == 0) continue;
                 Ctx.Log.LogWarning("Game controls: dropped saved '" + _list[i].Token + "' - the game has " + ExtraBindings.InputLabel(_list[i].Input) + " on " + game + ".");
                 _list.RemoveAt(i);
+                _keysCount = -1;
                 changed = true;
             }
             if (!changed) return;
@@ -404,8 +453,7 @@ namespace ForestOverlay.Modules
                 r.B = b;
                 r.Key = InputKey(b);
                 r.Clash = Host.Hotkeys.Conflict(r.Key, null);
-                ExtraBindingMaps.ActionInfo a = ExtraBindingMaps.Find(b.Action);
-                string action = a != null ? a.LabelFor(b.Negative) : b.Action + (b.Negative ? " -" : "");
+                string action = ActionText(b);   // the picker's words (T-1007)
                 r.Text.text = action + " = " + ExtraBindings.InputLabel(b.Input);
                 r.In.text = ExtraBindings.InputLabel(b.Input).ToUpperInvariant();
                 r.Act.text = action.ToUpperInvariant();
@@ -429,6 +477,7 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < ExtraBindingMaps.Actions.Count; i++)
             {
                 ExtraBindingMaps.ActionInfo a = ExtraBindingMaps.Actions[i];
+                if (RemapWords.Hidden(a.Category, a.Label)) continue;   // menus, chat, the book's chapters (T-1007)
                 AddPick(a, false);
                 if (a.Axis) AddPick(a, true);
             }
@@ -441,18 +490,20 @@ namespace ForestOverlay.Modules
             Pick p = new Pick();
             p.A = a;
             p.Negative = negative;
+            // plain words, no "(HORIZONTAL -)" after them; the search also takes the game's name and
+            // the words a runner types for it ("use", "interact": Take) (T-1007, author QA 2026-12-19 #19)
             string label = a.LabelFor(negative);
-            string shown = string.Equals(label, a.Name, StringComparison.OrdinalIgnoreCase)
-                ? label : label + "  (" + a.Name + (a.Axis ? (negative ? " -" : " +") : "") + ")";
+            string shown = RemapWords.Row(a.Name, a.Axis, negative, label);
             p.Label = new GUIContent(shown);
             p.Upper = new GUIContent(shown.ToUpperInvariant());
-            p.Search = shown.ToLowerInvariant();
+            p.Search = RemapWords.Search(a.Name, a.Axis, negative, label);
             _picks.Add(p);
         }
 
         private void Narrow()
         {
             _filterShown = _filter;
+            _pickFirst = 0;
             _shown.Clear();
             string f = (_filter ?? "").Trim().ToLowerInvariant();
             for (int i = 0; i < _picks.Count; i++)
@@ -495,8 +546,9 @@ namespace ForestOverlay.Modules
             {
                 if (_filterShownText.text != _filter) _filterShownText.text = _filter;
                 float fw = MenuRows.Width(_filterShownText, MRowSize, true);
+                if (_filterAll) MenuRows.Fill(new Rect(x - 1f, y + 6f, fw + 2f, RowH - 12f), MenuRows.SelectionTint);
                 MenuRows.Text(new Rect(x, y, w, RowH), _filterShownText, MRowSize, TextAnchor.MiddleLeft, MenuRows.Yellow, true);
-                MenuRows.Fill(new Rect(x + fw + 2f, y + 6f, 2f, RowH - 12f), MenuRows.Yellow);   // the caret
+                if (MenuRows.CaretOn) MenuRows.Fill(new Rect(x + fw + 2f, y + 6f, 2f, RowH - 12f), MenuRows.Yellow);   // the caret, blinking (T-1013)
             }
             else
             {
@@ -506,6 +558,7 @@ namespace ForestOverlay.Modules
                 {
                     _picking = true;
                     _filter = "";
+                    _filterAll = false;
                     _filterShown = null;
                     _status.text = "";
                     Ctx.Log.LogInfo("Game controls: adding - pick the game action.");
@@ -539,9 +592,17 @@ namespace ForestOverlay.Modules
             return UiText.Draw(x, y, w, _waiting, _failStyle);
         }
 
-        // The game's actions that match the typed letters, a row each; the first ListRows, then how many more.
+        private int _pickFirst;
+        private Rect _pickScreen;   // the list in screen points, for CaptureEvents' wheel
+        private bool _pickScrolls;
+        private const int PickBarId = 0x5e9a;
+
+        // The game's actions that match the typed letters, ListRows at a time: the wheel scrolls them
+        // and a bar at the right shows where (T-1006, author QA 2026-12-19 #18: the rest was a
+        // bare "+N" he could not reach).
         private float DrawPicker(float x, float y, float w)
         {
+            _pickScrolls = false;   // until the list below is drawn
             if (_picks.Count == 0) return y;   // the waiting line above says why
             if (_filterShown == null) return y + RowH;   // the list is built on the next Tick
             if (_shown.Count == 0)
@@ -550,21 +611,26 @@ namespace ForestOverlay.Modules
                 return y + RowH;
             }
             int count = Mathf.Min(_shown.Count, ListRows);
+            bool scrolls = _shown.Count > ListRows;
+            float bw = scrolls ? FlatBar.Width + 8f : 0f;
+            Rect list = new Rect(x, y, w, count * RowH);
+            _pickScrolls = scrolls;
+            float px = WinPx.K;
+            Vector2 s0 = GUIUtility.GUIToScreenPoint(new Vector2(x * px, y * px));
+            _pickScreen = new Rect(s0.x, s0.y, w * px, count * RowH * px);
+            // the bar every menu list has (FlatBar.Draw: the wheel one row a notch, drag, a click on the track)
+            _pickFirst = scrolls
+                ? FlatBar.Draw(PickBarId, new Rect(x + w - FlatBar.Width, y, FlatBar.Width, count * RowH), list, _shown.Count, ListRows, _pickFirst)
+                : 0;
             Pick chosen = null;
             for (int i = 0; i < count; i++)
             {
-                Pick p = _picks[_shown[i]];
-                Rect r = new Rect(x, y, w, RowH);
+                if (_pickFirst + i >= _shown.Count) break;
+                Pick p = _picks[_shown[_pickFirst + i]];
+                Rect r = new Rect(x, y, w - bw, RowH);
                 bool hot = MenuRows.Hot(r);
-                MenuRows.Text(new Rect(x + 16f, y, w - 16f, RowH), p.Upper, MRowSize, TextAnchor.MiddleLeft, hot ? MenuRows.Hover : MenuRows.Dim, false);
+                MenuRows.Text(new Rect(x + 16f, y, w - 16f - bw, RowH), p.Upper, MRowSize, TextAnchor.MiddleLeft, hot ? MenuRows.Hover : MenuRows.Dim, false);
                 if (MenuRows.Click(r)) chosen = p;
-                y += RowH;
-            }
-            int more = _shown.Count - count;
-            if (more > 0)
-            {
-                if (_moreFor != more) { _moreFor = more; _moreText.text = "+" + more; }
-                MenuRows.Text(new Rect(x + 16f, y, w - 16f, RowH), _moreText, MRowSize, TextAnchor.MiddleLeft, MenuRows.Grey, false);
                 y += RowH;
             }
             if (chosen != null) Arm(chosen);

@@ -317,6 +317,18 @@ namespace ForestOverlay.Tests
         // T-0964 (was T-0960's fixed sides): a page's groups split by height, in Order.
         private const float Col = 100f, Gap = 10f, Hold = 32.5f;
 
+        // T-1011 (QA #49): the run file's GENERAL has four groups (RUNNER, SENDS, UPDATES, PERFORMANCE) and draws through
+        // the registry's DrawPage like every page, so a full-HD or wider menu puts them side by side before any scroll.
+        [Fact]
+        public void AFullHdMenuHasRoomForTwoColumnsOfTheRunFilesGeneral()
+        {
+            float w = MenuFrame.ContentWidth(MenuFrame.Width(1920, 1080));
+            Assert.True(ColumnSplit.Fits(w, MenuFrame.ColW, MenuFrame.ColGap, 4));
+            // the four groups' rough heights (band + rows) split so neither column is the whole page
+            int left = ColumnSplit.Left(new[] { 130f, 240f, 190f, 110f }, 4, 0, 0f, 0f);
+            Assert.InRange(left, 1, 3);
+        }
+
         [Fact]
         public void TwoColumnsNeedRoomAndTwoGroups()
         {

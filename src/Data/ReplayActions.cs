@@ -15,7 +15,9 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class ReplayActions
     {
-        /// The same action again within this many seconds of the last joins its mark.
+        /// The same action again within this many seconds of its mark's first joins
+        /// the mark. Measured from the first, not the last: from the last, a steady
+        /// stream (87 walkway pieces 2-85 s) chained into one mark at the start (T-0973).
         public const float MergeSeconds = 10f;
 
         /// One mark: the events from `First`, `Count` of them, at `T` (the first's time).
@@ -39,7 +41,7 @@ namespace ForestOverlay.Data
             for (int i = 0; i < events.Count; i++)
             {
                 RunEvent e = events[i];
-                if (g != null && Same(g, e) && e.T - g.Last <= MergeSeconds)
+                if (g != null && Same(g, e) && e.T - g.T <= MergeSeconds)
                 {
                     g.Count++;
                     g.Last = e.T;

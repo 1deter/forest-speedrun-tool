@@ -1689,7 +1689,9 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   into a box or a filter line (the live session's reply box too, window
   open or not), no key that types fires at all
   (`Data/HotkeyGate`). QA mark and dump also still fire: the maker's pick
-  (they only write a note or a file), not the author's.
+  (they only write a note or a file), not the author's. Exception (author's
+  QA 2026-12-19 #13, T-0986: "F7 restart doesn't close UI"): F7 restart
+  spot fires with the window open and closes it to the game.
 - **The Runs tab's divider and an empty board** (author, 2026-12-12,
   inbox I-0025; `docs/mocks/empty-board.html` rev 3 okayed): the
   vertical divider between the board and the picked run meets the
@@ -2332,3 +2334,30 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 - **Mouse look is held under the new-game start's cover** (author's
   report, 2026-12-19, project thread, T-0947: mouse movement bled through
   it and turned the camera at control).
+- **The author's QA of v0.24.482: three answers** (author, 2026-12-19, cards in
+  the thread *Fix the user's QA findings*; cases in
+  `docs/tests/2026-12-19-author-v0.24.482.md`):
+  WATCH for a comparison run or any replay lives **only in the Practice tab**
+  (the spot's TIMES / ONLINE rows); Views > REPLAY keeps only how a replay
+  looks (T-0981). The run category window puts **ENTER PLAY bottom right**,
+  mirroring ESC BACK bottom left, RULES beside the title in its font
+  (T-1015). **speedrun.com submission from the game, opt-in, before 1.0**
+  (T-1010; replaces the "later idea" under *Runner sign-in on the site*):
+  the runner's speedrun.com key saved in the game, off by default, a
+  finished run sent with its category, variables, time and date, the video
+  link typed in the game (speedrun.com's API has no drafts).
+  Same session: **the online lists refresh by themselves, no setting**
+  (author's finding #9: "should work automatically as a baked in feature
+  rather than a settings toggle"; T-0984): the *Refresh lists
+  automatically* row of Settings > General goes, `Network.RefreshAutomatically`
+  is always on.
+  And **#49: a page puts its groups side by side whenever it is wide
+  enough, before any scroll, the run file's GENERAL too** ("prioritise
+  displaying frames side by side to fit horizontally, and to prevent
+  having to vertically scroll"; replaces *A page fills its right-hand
+  side*'s "the run file ... stays one column"; T-1011, built on T-0964's
+  ColumnSplit once PR 88 is merged).
+
+- **The switch-tool window's lines** (author, 2026-12-20, card on QA #38, T-0990): the lines he missed are the two around the Tool row on Updates (as the mock), not lines inside the switch box; the box stays as the mock.
+- **The run page's field labels are bold** (author, 2026-12-20, card on QA #45, T-1013): the small label over an open list (PLANE SPAWN) takes the list's bold weight; the shared list rows keep theirs.
+- **The game's Ghost building tint list** (author, 2026-12-20, card on QA #41, T-0997): its choices show the game's own tint pictures (not our drawn cubes, not names alone), and the list takes no typing; other lists keep their typing.

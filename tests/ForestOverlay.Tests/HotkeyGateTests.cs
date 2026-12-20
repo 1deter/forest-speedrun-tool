@@ -27,7 +27,8 @@ namespace ForestOverlay.Tests
         public void WithTheWindowOpenOnlyTheWindowsOwnKeysFire()
         {
             Assert.False(HotkeyGate.Allows("run.restartCheckpoint", true, false, true));
-            Assert.False(HotkeyGate.Allows("practice.goToSpot", true, false, false));   // F7: acts on the game
+            Assert.True(HotkeyGate.Allows("practice.goToSpot", true, false, false));    // F7 restarts and closes the window (T-0986)
+            Assert.False(HotkeyGate.Allows("practice.goToSpot", true, true, true));     // not when bound to a letter while typing
             Assert.False(HotkeyGate.Allows("run.manualSplit", true, false, false));
             Assert.False(HotkeyGate.Allows("timer.free.startStop", true, false, false));
             Assert.True(HotkeyGate.Allows("panel.main", true, false, false));         // F2 closes it

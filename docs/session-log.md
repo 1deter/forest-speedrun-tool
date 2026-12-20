@@ -2,6 +2,16 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-20 (merge thread, batch 26)
+
+- **2026-12-20 (project mode: merge thread, batch 25; v0.24.483
+  pre-release, .442-.483 wait for the promote):** merged PR 88 (T-0955..
+  T-0958 settings registry pages, T-0964 two-column split), PR 91 (T-0967
+  CPU / graphics split in perf data, site admin) and PR 92 (T-0969 Edit HUD
+  ESC cap). Inbox clashes renumbered (PR 91's I-0288 to I-0290, PR 92's
+  I-0288 / I-0289 to I-0291 / I-0292). PR 93, PR 95 still in check. Site
+  deploys. Tag and smoke from the PC tester.
+
 ## Moved out 2026-12-20 (merge thread, batch 25)
 
 - **2026-12-19 (project mode: merge thread, batch 24; v0.24.482

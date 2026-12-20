@@ -741,7 +741,7 @@ namespace ForestOverlay.Modules
                     if (plan.Cols == 2)
                     {
                         end = reg.DrawPageAt(SettingsPages.ViewsRunLinesB, plan.Col + ViewsLayout.Gap, 0f, plan.Col) + 4f;
-                        MenuRows.Fill(new Rect(plan.Col + ViewsLayout.Gap * 0.5f, 0f, 1f, Mathf.Max(y, end)), MenuRows.Line);
+                        MenuRows.Fill(new Rect(plan.Col + ViewsLayout.Gap * 0.5f, 0f, MenuRows.Px, Mathf.Max(y, end)), MenuRows.Line);
                         y = Mathf.Max(y, end);
                     }
                     else y = reg.DrawPageAt(SettingsPages.ViewsRunLinesB, 0f, y + MenuRows.BandGap, plan.Col) + 4f;
@@ -770,7 +770,7 @@ namespace ForestOverlay.Modules
             float h = ViewsLayout.PictureWidth(p.Preview) * ViewsLayout.PreviewH / ViewsLayout.PreviewW;
             r = new Rect(p.PreviewX, y + MenuRows.BandH + 6f, fw, h);
             if (MenuRows.BandH + 6f + h > end) end = MenuRows.BandH + 6f + h;
-            MenuRows.Fill(new Rect(ViewsLayout.PreviewRuleX(p), 0f, 1f, end), MenuRows.Line);   // the rule before the column, every page (T-0931)
+            MenuRows.Fill(new Rect(ViewsLayout.PreviewRuleX(p), 0f, MenuRows.Px, end), MenuRows.Line);   // the rule before the column, every page (T-0931)
             return r.y >= _frame.ViewTop && r.yMax <= _frame.ViewBottom;
         }
 
@@ -877,7 +877,7 @@ namespace ForestOverlay.Modules
 
             // the thin rule between the columns (mock: one between each)
             float end = Mathf.Max(y, ry2);
-            if (two) MenuRows.Fill(new Rect(cw + ViewsLayout.Gap * 0.5f, 0f, 1f, end), MenuRows.Line);
+            if (two) MenuRows.Fill(new Rect(cw + ViewsLayout.Gap * 0.5f, 0f, MenuRows.Px, end), MenuRows.Line);
             Rect fr;
             if (PreviewFrame(plan, out fr, ref end))
                 ViewsPreview.World(fr, _draw.ShowColliders, _draw.ShowTriggers, _wireOn, _draw.Occlude, _radius, _limitSize, _maxSize, _draw.Exclude);
