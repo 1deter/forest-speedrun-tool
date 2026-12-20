@@ -17,7 +17,7 @@ spec = importlib.util.spec_from_file_location("symcrash", os.path.join(HERE, "sy
 symcrash = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(symcrash)
 
-GAME = r"G:\SteamLibrary\steamapps\common\The Forest"
+GAME = os.environ.get("FOREST_ROOT") or r"G:\SteamLibrary\steamapps\common\The Forest"
 LOG = os.path.join(GAME, "BepInEx", "LogOutput.log")
 k32 = ctypes.WinDLL("kernel32", use_last_error=True)
 psapi = ctypes.WinDLL("psapi", use_last_error=True)
