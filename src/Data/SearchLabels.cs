@@ -116,6 +116,13 @@ namespace ForestOverlay.Data
             return false;
         }
 
+        /// The words a declared setting's search row is found by, before its label: "settings", its
+        /// page and its group (T-0958).
+        public static string SettingWords(string page, string group)
+        {
+            return "settings " + page + " " + (group ?? "");
+        }
+
         /// The tab a setting of this config section lives in, by tab title:
         /// where Enter takes a runner for a setting the search does not flip
         /// itself (the same side effects as the tab's own control). Settings

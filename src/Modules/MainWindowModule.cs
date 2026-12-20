@@ -429,7 +429,9 @@ namespace ForestOverlay.Modules
             {
                 // Edit HUD's list (T-0743): its pages draw their own title.
                 Rect editArea = new Rect(EditPadX, EditTop, _windowRect.width - EditPadX * 2f, _windowRect.height - EditTop - EditBottom);
-                WinPx.BeginGroup(editArea);
+                // the group runs on over the bottom padding: the foot's ESC cap ends on the list's last
+                // unit, and a rounded pixel there must not cut its bottom line off (T-0969)
+                WinPx.BeginGroup(new Rect(editArea.x, editArea.y, editArea.width, editArea.height + EditBottom));
                 bool done = hudw.DrawEditor(new Rect(0f, 0f, editArea.width, editArea.height), Host.Hud.Settings, Host);
                 WinPx.EndGroup();
                 UiKit.DrawTip(new Rect(0f, 0f, _windowRect.width, _windowRect.height));

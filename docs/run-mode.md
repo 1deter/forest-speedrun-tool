@@ -538,7 +538,15 @@ queued, never while a run clock or attempt is running; a send waits for it,
 `[perf]` and its `perf` lines (frame time by area and split, a 1 ms
 histogram per area, every hitch (a frame over `[Site] PerfHitchRatio` (2.5) x the median of the last ~2 s and `PerfHitchMinMs` (4) above it) with its
 place and cause, loads, GCs, the PC and settings; past 500 hitch rows the
-rest are folded into `perf.burst` aggregates (256 at most; past that only a `perf.overflow` tally, no span), not dropped). It follows the report,
+rest are folded into `perf.burst` aggregates (256 at most; past that only a `perf.overflow` tally, no span), not dropped).
+T-0967 adds where the main thread's time went: `perf.phase|<area>|<frames>|<wait ms>|<physics ms>|<scripts ms>|<render ms>|<physics-step frames>`
+(and `perf.splitphase|<row>|...`) summed over each area / split row's frames, and a trailing `|<phase>` (wait / physics / scripts / render,
+left off when unknown) on `perf.hitch` rows and on `perf.burst` aggregates (the biggest part of the burst's worst frame). The split of a
+frame is `Data/FrameTimeline`'s last finished frame's work (start-to-Update, Update to LateUpdate, render submission and OnGUI) plus the
+wait at present AFTER it, which is the wait of the frame in progress; `Core/PerfFeed` reads it in that frame's update, where the engine's
+delta time is the same stretch (start of frame N to start of N+1), so the four parts add up to it and a hitch caused by the GPU is
+charged `wait` on its own frame. "physics" on a frame with a physics step is the whole start-to-Update stretch: physics, FixedUpdates and
+the game's scripts that run before ours (no mark tells them apart). `FrameTimer` runs from the run file (`Plugin.Awake`), read-only. Older readers skip the lines and the extra field; version stays 1. It follows the report,
 is not folded into the chain and the site's `Replay.Perf` holds it; a log
 without it reads as before. The line format is in the header of
 `Data/PerfSummary.cs`; the same lines end a finished run's `.run` text.

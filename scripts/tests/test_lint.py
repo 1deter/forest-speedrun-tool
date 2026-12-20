@@ -900,5 +900,35 @@ class Parity(unittest.TestCase):
         self.assertIn("tools/ParitySampler/Allowed.cs", L.parity_sources())
 
 
+
+REGISTRY_SRC = """class P {
+    float Page(float y) {
+        if (MenuRows.TickRow(0f, ref y, w, k, A, on)) on = !on;   // a row by hand
+        // MenuRows.Choice(0f, ref y, w, k, B, W, 0, false) in a comment
+        string s = "MenuRows.SliderRow(";
+        int a = EditRows.Choice(ref y, w, C, W, 0);
+        y = MenuRows.Band(0f, y, w, H, 0f);
+        return y;
+    }
+}
+"""
+
+
+class Registry(unittest.TestCase):
+    def test_kit_rows_in_a_page_file_hit(self):
+        hits = L.registry_hits("src/Modules/PaintModule.cs", REGISTRY_SRC)
+        self.assertEqual([(h[0], h[2]) for h in hits], [("registry", 3), ("registry", 6)])
+
+    def test_other_files_are_not_page_files(self):
+        self.assertEqual(L.registry_hits("src/Core/SettingsRegistry.cs", REGISTRY_SRC), [])
+        self.assertEqual(L.registry_hits("src/Modules/MapModule.cs", REGISTRY_SRC), [])
+
+    def test_new_row_fails_with_fix_text(self):
+        hits = L.registry_hits("src/Modules/PaintModule.cs", REGISTRY_SRC)
+        probs, stale = L.check_ui(hits, {})
+        out = text(probs)
+        self.assertIn("ERROR: a settings row drawn by hand on a settings-registry page in src/Modules/PaintModule.cs:3", out)
+        self.assertIn("ctx.Settings.Tick", out)
+
 if __name__ == "__main__":
     unittest.main()

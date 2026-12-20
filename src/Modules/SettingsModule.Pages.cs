@@ -56,7 +56,6 @@ namespace ForestOverlay.Modules
         private RunTimerModule _timer;
         private RunUploadModule _upload;
         private ProblemReportModule _problems;
-        private DeathReloadModule _deaths;
         private bool _looked;
 
         private void LookUp()
@@ -68,7 +67,6 @@ namespace ForestOverlay.Modules
             _upload = Host.Find<RunUploadModule>();
             if (_upload != null) _upload.DeleteAsked = OpenDelete;   // its DELETE row opens this tab's typed-phrase box
             _problems = Host.Find<ProblemReportModule>();
-            _deaths = Host.Find<DeathReloadModule>();
         }
 
         // --- in-place typing (the name, a hold number, the delete phrase): no text box, so no focus to leave ---
@@ -191,12 +189,7 @@ namespace ForestOverlay.Modules
             Event ev = Event.current;
             if (ev != null && ev.type == EventType.MouseDown && _edit != EditNone && _edit != EditPhrase) CommitEdit();
 
-            _pageOn[SettingsPages.Keys] = true;
-            _pageOn[SettingsPages.Controls] = _controls != null;
-            _pageOn[SettingsPages.General] = true;
-            _pageOn[SettingsPages.Paint] = Ctx.SettingsParts.Get("settings.paint") != null && Host.FeatureShown(Data.Feature.Paint);
-            _pageOn[SettingsPages.Deaths] = _deaths != null;
-            _pageOn[SettingsPages.Game] = Ctx.SettingsParts.Get("settings.game") != null && Host.FeatureShown(Data.Feature.Game);
+            PagesOn();
             if (!_pageOn[_page]) _page = SettingsPages.Keys;
             // a notice's key lands on its setting's page (ShowTarget, T-0784; the held problem
             // reports' notice on GENERAL's SEND / DELETE row, T-0782); opened any other way, or
@@ -226,10 +219,11 @@ namespace ForestOverlay.Modules
                 case SettingsPages.Keys: y = DrawKeysPage(y, w, map); break;
                 case SettingsPages.General: y = DrawGeneralPage(y, w); break;
                 case SettingsPages.Controls: y = _controls.DrawSettings(0f, y, Mathf.Min(w, ColW)) + 6f; break;
-                case SettingsPages.Game: y = Ctx.SettingsParts.Get("settings.game")(y, Mathf.Min(w, ColW)) + 6f; break;
-                // PAINT takes the page's width: its PREVIEW is a column at the right when there is room
-                case SettingsPages.Paint: y = Ctx.SettingsParts.Get("settings.paint")(y, w) + 6f; break;
-                case SettingsPages.Deaths: y = _deaths.DrawSettingsPage(y, Mathf.Min(w, ColW)) + 6f; break;
+                // GAME, PAINT and DEATHS are their modules' declarations (T-0955); PAINT's PREVIEW, its
+                // aside, takes the page's width: a column at the right when there is room
+                case SettingsPages.Game: y = Ctx.Settings.DrawPage(_page, y, w) + 6f; break;   // two columns when wide (T-0964)
+                case SettingsPages.Paint:
+                case SettingsPages.Deaths: y = Ctx.Settings.DrawPageWithAside(_page, y, Mathf.Min(w, ColW), w) + 6f; break;
             }
             // KEYS ends on a whole row; another page keeps its 8 below
             if (keys)
@@ -539,6 +533,70 @@ namespace ForestOverlay.Modules
             _blocks.First = 0;
             if (map != null && map.AwaitingRebind != null && ListOf(map.AwaitingRebind.Id) == 0) map.AwaitingRebind = null;
             if (_edit != EditNone) CommitEdit();
+        }
+
+        // --- the search menu (T-0958): one row per declared setting on a Settings page -----------
+
+        private sealed class SearchGo
+        {
+            public SettingsModule M;
+            public MainWindowModule W;
+            public int Page;
+            public string Row;
+            public void Go()
+            {
+                M.ShowTarget(Page, Row);
+                if (W != null) W.OpenAt(M);
+            }
+        }
+
+        /// Which page names show now (a page with no rows, or its feature off, has none).
+        private void PagesOn()
+        {
+            _pageOn[SettingsPages.Keys] = true;
+            _pageOn[SettingsPages.Controls] = _controls != null;
+            _pageOn[SettingsPages.General] = true;
+            _pageOn[SettingsPages.Paint] = Ctx.Settings.HasRows(SettingsPages.Paint) && Host.FeatureShown(Data.Feature.Paint);
+            _pageOn[SettingsPages.Deaths] = Ctx.Settings.HasRows(SettingsPages.Deaths);
+            _pageOn[SettingsPages.Game] = Ctx.Settings.HasRows(SettingsPages.Game) && Host.FeatureShown(Data.Feature.Game);
+        }
+
+        /// True when the search menu lists `st` as its own row: a labelled row its Settings page
+        /// draws now (feature, Shown test and page all on), so Enter can light it. Views, Edit HUD
+        /// and Practice EDIT rows are not Settings pages: their config entries keep the plain rows.
+        public bool OffersSearchRow(Setting st)
+        {
+            if (!OnSettingsPage(st) || string.IsNullOrEmpty(st.Def.Label)) return false;
+            PagesOn();   // the menu is built while Settings may be closed
+            return _pageOn[st.Def.Group.Page] && Ctx.Settings.IsShown(st);
+        }
+
+        /// True when `st` is a row of a Settings page (KEYS..GAME): its config entries have no
+        /// plain search row of their own, shown or not (a hidden row is hidden for a reason).
+        public bool OnSettingsPage(Setting st)
+        {
+            int page = st != null ? st.Def.Group.Page : -1;
+            return page >= 0 && page < SettingsPages.Titles.Length && page < _pageOn.Length;
+        }
+
+        /// Enter on a setting's row opens its Settings page with the row lit, as a notice's key
+        /// does (ShowTarget); its words are the label, the page and the group.
+        public override void AddSearchEntries(SearchIndex index)
+        {
+            SettingsRegistry reg = Ctx.Settings;
+            MainWindowModule win = Host.Find<MainWindowModule>();
+            for (int i = 0; i < reg.SettingCount; i++)
+            {
+                Setting st = reg.SettingAt(i);
+                if (!OffersSearchRow(st)) continue;
+                int page = st.Def.Group.Page;
+                string title = SettingsPages.Titles[page];
+                string label = st.Def.Kind == SettingKind.Tick ? st.Def.Label + ": " + reg.ValueText(st) : st.Def.Label;
+                SearchGo go = new SearchGo { M = this, W = win, Page = page, Row = st.Def.Id };
+                // a SETTING row as the config entries' were; Enter runs `go` (MainWindowModule.Act)
+                index.Add(label, SearchLabels.SettingWords(title, st.Def.Group.Heading), SearchLabels.KindSetting, (System.Action)go.Go,
+                          "Settings > " + title + (st.Def.Group.Heading != null ? " > " + st.Def.Group.Heading : ""));
+            }
         }
 
         /// A notice's key opens Settings at a setting (T-0784): its page, the row lit a moment

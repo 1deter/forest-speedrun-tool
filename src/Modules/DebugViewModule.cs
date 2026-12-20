@@ -192,9 +192,9 @@ namespace ForestOverlay.Modules
             TerrainDump.Log = Ctx.Log;
             WorldDump.Log = Ctx.Log;
 #endif
-            // The Perf line's Frame lines (Core/PerfMonitor), in both builds.
-            FrameTimer.Install(_host);
-            FrameTimer.Log = Ctx.Log;
+            // FrameTimer is installed by the plugin (Plugin.Awake), run file included, without the
+            // per-camera marks: the practice file turns them on (the Frame lines' camera breakdown).
+            FrameTimer.CameraHooks = true;
 
             _limitSizeCfg = Ctx.Config.Bind("DebugViews", "LimitVolumeSize", true,
                 "Hide collider/trigger volumes whose largest side exceeds MaxVolumeSize.");
@@ -689,9 +689,8 @@ namespace ForestOverlay.Modules
         /// The page shown (the bridge and tests read it).
         public int Page { get { return _page; } }
 
-        private PagePart RunLinesPart { get { return Ctx.SettingsParts.GetPage("views.runlines"); } }
-        private PagePart RunLinesPart2 { get { return Ctx.SettingsParts.GetPage("views.runlines.b"); } }
-        private PagePart ReplayPart { get { return Ctx.SettingsParts.GetPage("views.replay"); } }
+        // RUN LINES and REPLAY are the practice file's declarations (PracticeRunModule.ViewsPages,
+        // T-0956): the registry draws each column, this tab places them.
         private static readonly GUIContent PreviewHead = new GUIContent("PREVIEW");
 
         private void DrawPageRow()
@@ -705,7 +704,7 @@ namespace ForestOverlay.Modules
                     _pageW[i] = MenuRows.Width(_pageTitles[i], (int)PageSize, false) + 2f;
                 }
             }
-            bool rl = RunLinesPart != null, rp = ReplayPart != null;
+            bool rl = Ctx.Settings.HasRows(SettingsPages.ViewsRunLines), rp = Ctx.Settings.HasRows(SettingsPages.ViewsReplay);
             _page = ViewsPages.Resolve(_page, rl, rp);
             float x = 0f;
             for (int i = 0; i < _pageTitles.Length; i++)
@@ -733,23 +732,23 @@ namespace ForestOverlay.Modules
             parts.PageViewTop = _frame.ViewTop;
             parts.PageViewH = body.height;
             float y, end;
+            SettingsRegistry reg = Ctx.Settings;
             if (_page == ViewsPages.RunLines)
             {
-                y = RunLinesPart(0f, 0f, plan.Col);
-                PagePart b = RunLinesPart2;
-                if (b != null)
+                y = reg.DrawPageAt(SettingsPages.ViewsRunLines, 0f, 0f, plan.Col) + 4f;
+                if (reg.HasRows(SettingsPages.ViewsRunLinesB))
                 {
                     if (plan.Cols == 2)
                     {
-                        end = b(plan.Col + ViewsLayout.Gap, 0f, plan.Col);
+                        end = reg.DrawPageAt(SettingsPages.ViewsRunLinesB, plan.Col + ViewsLayout.Gap, 0f, plan.Col) + 4f;
                         MenuRows.Fill(new Rect(plan.Col + ViewsLayout.Gap * 0.5f, 0f, MenuRows.Px, Mathf.Max(y, end)), MenuRows.Line);
                         y = Mathf.Max(y, end);
                     }
-                    else y = b(0f, y + MenuRows.BandGap, plan.Col);
+                    else y = reg.DrawPageAt(SettingsPages.ViewsRunLinesB, 0f, y + MenuRows.BandGap, plan.Col) + 4f;
                 }
             }
-            else y = ReplayPart(0f, 0f, plan.Col);
-            PreviewPart pv = Ctx.SettingsParts.GetPreview(_page == ViewsPages.RunLines ? "views.runlines" : "views.replay");
+            else y = reg.DrawPageAt(SettingsPages.ViewsReplay, 0f, 0f, plan.Col) + 4f;
+            PreviewPart pv = reg.PreviewFor(_page == ViewsPages.RunLines ? SettingsPages.ViewsRunLines : SettingsPages.ViewsReplay);
             end = y;
             Rect fr;
             if (PreviewFrame(plan, out fr, ref end) && pv != null) pv(fr);

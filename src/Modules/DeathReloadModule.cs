@@ -79,7 +79,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent[] InPlaceLoad = { new GUIContent("IN PLACE"), new GUIContent("WITH A LOAD") };
         private const string ReloadFailedWhy = "load it from the menu";
         // the kit's page rows (T-0773; ui-pass round 4: 44 px rows, 20 px text, a 640 px column)
-        private const float PageRowH = MenuRows.RowH, PageMaxW = MenuRows.ColW;
+        private const float PageRowH = MenuRows.RowH;
         private const int PageRowSize = MenuRows.LabelSize, PageAnswerSize = MenuRows.ValueSize;
 
         private DeathHooks _hooks;
@@ -171,6 +171,7 @@ namespace ForestOverlay.Modules
                 "Reload the save from in game (LevelSerializer.Resume) instead of through the title screen: " +
                 "the same load, one scene load fewer. Off uses the menu path.");
             _loader = new SlotReload(ctx.Log);
+            DeclareSettings(ctx.Settings);
 
             _hooks = new DeathHooks(ctx.Log);
             DeathHooks.Decide = Decide;
@@ -517,59 +518,77 @@ namespace ForestOverlay.Modules
 
         // ------------------------------------------------------------------
 
-        /// Settings > DEATHS: the rows, the answer at the right; a row that
-        /// does not apply to the picked answer is grey (T-0759). No category
-        /// sets or forbids any of it (author, 2026-12-13). Returns the y below.
-        public float DrawSettingsPage(float y, float w)
+        // Settings > DEATHS (T-0759; T-0955: declared, drawn by the registry): the rows, the
+        // answer at the right; a row that does not apply to the picked answer is grey. No category
+        // sets or forbids any of it (author, 2026-12-13). The run file has no boss or reload row:
+        // the boss fight always reloads there, never in place.
+        private void DeclareSettings(SettingsRegistry settings)
         {
-            IDeathTools tools = Ctx.DeathTools;
-            bool practice = tools != null;
-            w = Mathf.Min(w, PageMaxW);
-            DeathChoice choice = Choice;
-            int picked = DeathRows.AnswerIndex(choice, practice);
-            int a;
-            if (practice)
-            {
-                _onDeathDd.SetItems(PracticeAnswers);
-                a = MenuRows.ListRow(0f, ref y, w, PageRowH, OnDeathText, _onDeathDd, picked, false, PageRowSize, PageAnswerSize);
-            }
-            else a = Row(ref y, w, OnDeathText, RunAnswers, picked, false);
-            if (a >= 0 && a != picked)
-            {
-                DeathChoice c = DeathRows.ChoiceAt(a, practice);
-                _choiceCfg.Value = c.ToString();
-                Ctx.Log.LogInfo("Deaths: on death " + c + " (Settings).");
-            }
-            bool off = !DeathRows.ReloadRowsApply(Choice, practice);
-            a = Row(ref y, w, CaptureText, KeepSkip, _quickLoadCaptureCfg.Value ? 1 : 0, off);
-            if (a >= 0 && (a == 1) != _quickLoadCaptureCfg.Value)
-            {
-                _quickLoadCaptureCfg.Value = a == 1;
-                Ctx.Log.LogInfo("Deaths: cave capture " + (a == 1 ? "skipped" : "kept") + " (Settings).");
-            }
-            if (!practice) return y;   // the run file: the boss fight always reloads, never in place
-
-            a = Row(ref y, w, BossText, KeepReload, _quickLoadBossCfg.Value ? 1 : 0, off);
-            if (a >= 0 && (a == 1) != _quickLoadBossCfg.Value)
-            {
-                _quickLoadBossCfg.Value = a == 1;
-                Ctx.Log.LogInfo("Deaths: boss fight " + (a == 1 ? "reloads" : "kept") + " (Settings).");
-            }
-            a = Row(ref y, w, ReloadHowText, InPlaceLoad, tools.InPlace ? 0 : 1, off);
-            if (a >= 0 && (a == 0) != tools.InPlace)
-            {
-                tools.InPlace = a == 0;
-                Ctx.Log.LogInfo("Deaths: reload " + (a == 0 ? "in place" : "with a load") + " (Settings).");
-            }
+            settings.Part(this, SettingGroups.Deaths, 10, "deaths.ondeath.practice", DrawOnDeathList).Shown(Practice);
+            settings.Choice(this, SettingGroups.Deaths, 11, "deaths.ondeath", "On death", Words(RunAnswers), RunPicked, SetRunAnswer).Shown(RunFile);
+            settings.Choice(this, SettingGroups.Deaths, 20, "deaths.capture", "Cave capture", Words(KeepSkip), CapturePicked, SetCapture).Off(ReloadRowsOff);
+            settings.Choice(this, SettingGroups.Deaths, 30, "deaths.boss", "Boss fight", Words(KeepReload), BossPicked, SetBoss).Off(ReloadRowsOff).Shown(Practice);
+            settings.Choice(this, SettingGroups.Deaths, 40, "deaths.reload", "Reload", Words(InPlaceLoad), InPlacePicked, SetInPlace).Off(InPlaceOff).Shown(Practice);
             // The practice toggles (god mode, no blood, no stagger) are Settings > GAME's PLAYER (T-0781).
+            settings.Claim("deaths.ondeath", _choiceCfg);   // the search rows (T-0958)
+            settings.Claim("deaths.capture", _quickLoadCaptureCfg);
+            settings.Claim("deaths.boss", _quickLoadBossCfg);
+        }
+
+        private static string[] Words(GUIContent[] c)
+        {
+            string[] w = new string[c.Length];
+            for (int i = 0; i < c.Length; i++) w[i] = c[i].text;
+            return w;
+        }
+
+        private bool Practice() { return Ctx.DeathTools != null; }
+        private bool RunFile() { return Ctx.DeathTools == null; }
+        private bool ReloadRowsOff() { return !DeathRows.ReloadRowsApply(Choice, Practice()); }
+        // Reload also needs the practice file's death tools: without them a write is refused, not a no-op
+        private bool InPlaceOff() { return Ctx.DeathTools == null || ReloadRowsOff(); }
+
+        // The practice file's answers are a list (four of them); the run file's two are words.
+        private float DrawOnDeathList(float x, float y, float w)
+        {
+            int picked = DeathRows.AnswerIndex(Choice, true);
+            _onDeathDd.SetItems(PracticeAnswers);
+            int a = MenuRows.ListRow(x, ref y, w, PageRowH, OnDeathText, _onDeathDd, picked, false, PageRowSize, PageAnswerSize);
+            if (a >= 0 && a != picked) SetChoice(DeathRows.ChoiceAt(a, true));
             return y;
         }
 
-        private static int Row(ref float y, float w, GUIContent label, GUIContent[] answers, int picked, bool off)
+        private int RunPicked() { return DeathRows.AnswerIndex(Choice, false); }
+        private void SetRunAnswer(int a) { SetChoice(DeathRows.ChoiceAt(a, false)); }
+
+        private void SetChoice(DeathChoice c)
         {
-            int a = MenuRows.AnswerRow(0f, y, w, PageRowH, label, answers, picked, off, PageRowSize, PageAnswerSize);
-            y += PageRowH;
-            return a;
+            _choiceCfg.Value = c.ToString();
+            Ctx.Log.LogInfo("Deaths: on death " + c + " (Settings).");
+        }
+
+        private int CapturePicked() { return _quickLoadCaptureCfg.Value ? 1 : 0; }
+        private void SetCapture(int a)
+        {
+            _quickLoadCaptureCfg.Value = a == 1;
+            Ctx.Log.LogInfo("Deaths: cave capture " + (a == 1 ? "skipped" : "kept") + " (Settings).");
+        }
+
+        private int BossPicked() { return _quickLoadBossCfg.Value ? 1 : 0; }
+        private void SetBoss(int a)
+        {
+            _quickLoadBossCfg.Value = a == 1;
+            Ctx.Log.LogInfo("Deaths: boss fight " + (a == 1 ? "reloads" : "kept") + " (Settings).");
+        }
+
+        // the death tools are the practice file's: with the run file alone the row is hidden and reads
+        // as a load (the bridge's `setting` lists it all the same)
+        private int InPlacePicked() { return InPlace ? 0 : 1; }
+        private void SetInPlace(int a)
+        {
+            if (Ctx.DeathTools == null) return;
+            Ctx.DeathTools.InPlace = a == 0;
+            Ctx.Log.LogInfo("Deaths: reload " + (a == 0 ? "in place" : "with a load") + " (Settings).");
         }
     }
 }

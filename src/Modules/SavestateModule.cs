@@ -123,7 +123,9 @@ namespace ForestOverlay.Modules
         {
             base.Initialise(ctx);
             ctx.StartStates = this;   // T-0470: the upload's start-state resend
-            ctx.SettingsParts.Register("settings.enemies", EnemiesRow);   // Settings > GAME's WORLD row (T-0781)
+            // Settings > GAME's WORLD row (T-0781; T-0955: declared): killed enemies after a restore
+            ctx.Settings.Choice(this, SettingGroups.World, 30, "game.enemies", "Killed enemies after a restore",
+                                new[] { "RESPAWN", "STAY DEAD" }, EnemiesPicked, SetEnemies);
             _bridge = new SavestateBridge(ctx.Log);
             _gameSave = new GameSave(ctx.Log);
             _keeper = new PickupKeeper(ctx.Log);
@@ -184,6 +186,7 @@ namespace ForestOverlay.Modules
                 "After an in-place restore, enemies as after a load: the game's own family setup respawns enemies " +
                 "killed since the capture (where the game places them, not exactly where they stood), and dead " +
                 "bodies left since the capture are cleared. Nothing is spawned when the game has enemies off.");
+            ctx.Settings.Claim("game.enemies", _respawnEnemies);   // its search row (T-0958)
         }
 
         public override void Shutdown()
@@ -2855,19 +2858,12 @@ namespace ForestOverlay.Modules
         // ------------------------------------------------------------------
         // Settings > GAME, WORLD (T-0781, mock T-0712-practice-settings GAME): what the
         // setting does - killed enemies come back after an in-place restore, or stay dead.
-        private static readonly GUIContent EnemiesText = new GUIContent("Killed enemies after a restore");
-        private static readonly GUIContent[] EnemiesWords = { new GUIContent("RESPAWN"), new GUIContent("STAY DEAD") };
+        private int EnemiesPicked() { return _respawnEnemies.Value ? 0 : 1; }
 
-        private float EnemiesRow(float y, float w)
+        private void SetEnemies(int a)
         {
-            int picked = _respawnEnemies.Value ? 0 : 1;
-            int a = MenuRows.Choice(0f, ref y, w, MenuRows.PageRow, EnemiesText, EnemiesWords, picked, false);
-            if (a >= 0 && a != picked)
-            {
-                _respawnEnemies.Value = a == 0;
-                Ctx.Log.LogInfo("Settings: killed enemies after a restore " + (a == 0 ? "respawn" : "stay dead") + " (GAME).");
-            }
-            return y;
+            _respawnEnemies.Value = a == 0;
+            Ctx.Log.LogInfo("Settings: killed enemies after a restore " + (a == 0 ? "respawn" : "stay dead") + " (GAME).");
         }
 
 #if DEV

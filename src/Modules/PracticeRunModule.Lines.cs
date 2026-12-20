@@ -57,7 +57,6 @@ namespace ForestOverlay.Modules
         private float _lineOpacityNow = -1f, _lineAheadNow = -1f, _replayOpacityNow = -1f, _lineWidthNow = -1f;   // < 0 = the config's value
         private float _lineWriteAt;
 
-        private static readonly GUIContent TextGhost = new GUIContent("Ghost");
         private static readonly GUIContent TipGhost = new GUIContent(
             "Where the comparison run was at this run's time, in pink. The replay camera always shows it.");
         private static readonly GUIContent TipReplayOpacity = new GUIContent(

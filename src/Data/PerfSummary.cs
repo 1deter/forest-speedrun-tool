@@ -34,16 +34,27 @@ namespace ForestOverlay.Data
     //                                = 100 ms or more; comma separated, `z<n>` = n zeros,
     //                                trailing zeros left off. Any threshold can be
     //                                counted from these.
-    //   perf.hitch|<run ms>|<length ms>|<median ms>|<area>|<x>|<y>|<z>|<cause>
+    //   perf.phase|<area>|<frames>|<wait ms>|<physics ms>|<scripts ms>|<render ms>|<physics-step frames>
+    //   perf.splitphase|<row>|...    (T-0967) where the main thread's time went, summed over the frames of an
+    //                                area / split row (the same fields): wait = blocked at present (GPU or render
+    //                                thread behind), physics = input + physics + FixedUpdate of frames with a
+    //                                step, scripts = Update, coroutines, animation, LateUpdate (and the start of
+    //                                a frame without a step), render = cameras' culling and draw submission,
+    //                                image effects, OnGUI. <frames> are the frames that had a split (it is each
+    //                                frame's split from Data/FrameTimeline, the frame the engine's delta time of
+    //                                the next update describes); the four times add up to about their time.
+    //   perf.hitch|<run ms>|<length ms>|<median ms>|<area>|<x>|<y>|<z>|<cause>|<phase>
     //                                a hitch, <median ms> the rolling median then, <run ms> from the
     //                                summary's start; the first HitchCap, in run order (the rest are `perf.burst`); cause: scene-load, scene-unload,
     //                                gc, load, unload-assets, forced-gc (joined by
-    //                                `+`), empty = none seen
-    //   perf.burst|<start run ms>|<span ms>|<count>|<total ms>|<worst ms>|<area>|<x>|<y>|<z>|<cause>
+    //                                `+`), empty = none seen; <phase> (T-0967, may be missing) the biggest part of
+    //                                that frame: wait, physics, scripts, render; left off when unknown
+    //   perf.burst|<start run ms>|<span ms>|<count>|<total ms>|<worst ms>|<area>|<x>|<y>|<z>|<cause>|<phase>
     //                                the hitches past the row cap, folded into bursts (each starts under
     //                                1000 ms after the end of the one before): when it began, how long it
     //                                lasted (first start to last end), how many hitches, their time added,
-    //                                the worst frame, and the first hitch's area / place; causes OR-ed
+    //                                the worst frame, and the first hitch's area / place; causes OR-ed;
+    //                                <phase> (T-0967, may be missing): the biggest part of the worst frame
     //   perf.overflow|<count>|<total ms>|<worst ms>
     //                                hitches past the burst cap (MaxBursts) that start over 1000 ms after the last
     //                                burst's end: only tallied (no place, no span, never ranked as a burst)
@@ -75,6 +86,8 @@ namespace ForestOverlay.Data
         public string Area = "";
         public float X, Y, Z;
         public string Cause = "";
+        /// wait / physics / scripts / render, "" = unknown (a summary from before T-0967).
+        public string Phase = "";
     }
 
     /// Hitches past the row cap folded into one burst (see perf.burst).
@@ -86,6 +99,17 @@ namespace ForestOverlay.Data
         public string Area = "";
         public float X, Y, Z;
         public string Cause = "";
+        /// The biggest part of the worst frame (see PerfHitch.Phase).
+        public string Phase = "";
+    }
+
+    /// Main-thread time by phase over the frames of an area or split row (perf.phase).
+    public sealed class PerfPhase
+    {
+        public string Name = "";
+        public int Frames, StepFrames;
+        public double WaitMs, PhysicsMs, ScriptsMs, RenderMs;
+        public double TotalMs { get { return WaitMs + PhysicsMs + ScriptsMs + RenderMs; } }
     }
 
     public sealed class PerfLoad
@@ -109,7 +133,7 @@ namespace ForestOverlay.Data
 
         public const string HeaderKey = "perf", SysKey = "perf.sys", SetKey = "perf.set", AreaKey = "perf.area",
                             SplitKey = "perf.split", HistKey = "perf.hist", HitchKey = "perf.hitch",
-                            BurstKey = "perf.burst", OverflowKey = "perf.overflow", LostKey = "perf.lost", LoadKey = "perf.load", GcKey = "perf.gc";
+                            BurstKey = "perf.burst", PhaseKey = "perf.phase", SplitPhaseKey = "perf.splitphase", OverflowKey = "perf.overflow", LostKey = "perf.lost", LoadKey = "perf.load", GcKey = "perf.gc";
 
         public float HitchRatio = DefaultHitchRatio, HitchMinMs = DefaultHitchMinMs;
 
@@ -121,6 +145,8 @@ namespace ForestOverlay.Data
         public readonly List<KeyValuePair<string, string>> Settings = new List<KeyValuePair<string, string>>();
         public readonly List<PerfStat> Areas = new List<PerfStat>();
         public readonly List<PerfStat> Splits = new List<PerfStat>();
+        public readonly List<PerfPhase> AreaPhases = new List<PerfPhase>();
+        public readonly List<PerfPhase> SplitPhases = new List<PerfPhase>();
         public readonly List<PerfHitch> Hitches = new List<PerfHitch>();
         public int Lost;
         /// Hitches past the burst cap, not placed (see perf.overflow).
@@ -211,13 +237,17 @@ namespace ForestOverlay.Data
                 if (Areas[i].Hist != null && Areas[i].Frames > 0)
                     sb.Append(HistKey).Append('|').Append(Clean(Areas[i].Name)).Append('|').Append(HistText(Areas[i].Hist)).Append('\n');
             for (int i = 0; i < Splits.Count; i++) Stat(sb, SplitKey, Splits[i].Name, Splits[i]);
+            for (int i = 0; i < AreaPhases.Count; i++) PhaseLine(sb, PhaseKey, AreaPhases[i]);
+            for (int i = 0; i < SplitPhases.Count; i++) PhaseLine(sb, SplitPhaseKey, SplitPhases[i]);
             int shown = Math.Min(Hitches.Count, HitchCap);
             for (int i = 0; i < shown; i++)
             {
                 PerfHitch h = Hitches[i];
                 sb.Append(HitchKey).Append('|').Append(h.RunMs.ToString(CultureInfo.InvariantCulture)).Append('|').Append(F1(h.LengthMs))
                   .Append('|').Append(F1(h.MedianMs)).Append('|').Append(Clean(h.Area)).Append('|').Append(F1(h.X)).Append('|').Append(F1(h.Y)).Append('|').Append(F1(h.Z))
-                  .Append('|').Append(Clean(h.Cause)).Append('\n');
+                  .Append('|').Append(Clean(h.Cause));
+                if (!string.IsNullOrEmpty(h.Phase)) sb.Append('|').Append(Clean(h.Phase));
+                sb.Append('\n');
             }
             int nb = Math.Min(Bursts.Count, 1000);
             for (int i = 0; i < nb; i++)
@@ -225,7 +255,9 @@ namespace ForestOverlay.Data
                 PerfBurst b = Bursts[i];
                 sb.Append(BurstKey).Append('|').Append(b.StartMs.ToString(CultureInfo.InvariantCulture)).Append('|').Append(F1(b.SpanMs))
                   .Append('|').Append(I(b.Count)).Append('|').Append(F1(b.TotalMs)).Append('|').Append(F1(b.WorstMs)).Append('|').Append(Clean(b.Area))
-                  .Append('|').Append(F1(b.X)).Append('|').Append(F1(b.Y)).Append('|').Append(F1(b.Z)).Append('|').Append(Clean(b.Cause)).Append('\n');
+                  .Append('|').Append(F1(b.X)).Append('|').Append(F1(b.Y)).Append('|').Append(F1(b.Z)).Append('|').Append(Clean(b.Cause));
+                if (!string.IsNullOrEmpty(b.Phase)) sb.Append('|').Append(Clean(b.Phase));
+                sb.Append('\n');
             }
             if (OverflowCount > 0)
                 sb.Append(OverflowKey).Append('|').Append(I(OverflowCount)).Append('|').Append(F1(OverflowTotalMs)).Append('|').Append(F1(OverflowWorstMs)).Append('\n');
@@ -244,6 +276,14 @@ namespace ForestOverlay.Data
             if (s.Frames <= 0) return;
             sb.Append(key).Append('|').Append(Clean(name)).Append('|').Append(I(s.Frames)).Append('|').Append(F1((float)s.TotalMs))
               .Append('|').Append(F1(s.P50)).Append('|').Append(F1(s.P99)).Append('|').Append(F1(s.Worst)).Append('|').Append(I(s.Over)).Append('\n');
+        }
+
+        private static void PhaseLine(StringBuilder sb, string key, PerfPhase p)
+        {
+            if (p.Frames <= 0) return;
+            sb.Append(key).Append('|').Append(Clean(p.Name)).Append('|').Append(I(p.Frames)).Append('|').Append(F1((float)p.WaitMs))
+              .Append('|').Append(F1((float)p.PhysicsMs)).Append('|').Append(F1((float)p.ScriptsMs)).Append('|').Append(F1((float)p.RenderMs))
+              .Append('|').Append(I(p.StepFrames)).Append('\n');
         }
 
         /// "0,0,3,z4,12": zeros in runs of two or more as `z<n>`, trailing zeros dropped.
@@ -382,6 +422,14 @@ namespace ForestOverlay.Data
                         st.Worst = Fl(p[6]); st.Over = In(p[7]);
                         (p[0] == AreaKey ? s.Areas : s.Splits).Add(st);
                         break;
+                    case PhaseKey:
+                    case SplitPhaseKey:
+                        if (p.Length < 8) break;
+                        PerfPhase pp = new PerfPhase();
+                        pp.Name = p[1]; pp.Frames = In(p[2]); pp.WaitMs = Fl(p[3]); pp.PhysicsMs = Fl(p[4]);
+                        pp.ScriptsMs = Fl(p[5]); pp.RenderMs = Fl(p[6]); pp.StepFrames = In(p[7]);
+                        (p[0] == PhaseKey ? s.AreaPhases : s.SplitPhases).Add(pp);
+                        break;
                     case HistKey:
                         if (p.Length < 3) break;
                         int[] h = ParseHist(p[2]);
@@ -394,6 +442,7 @@ namespace ForestOverlay.Data
                         PerfHitch ph = new PerfHitch();
                         ph.RunMs = Lo(p[1]); ph.LengthMs = Fl(p[2]); ph.MedianMs = Fl(p[3]); ph.Area = p[4];
                         ph.X = Fl(p[5]); ph.Y = Fl(p[6]); ph.Z = Fl(p[7]); ph.Cause = p[8];
+                        ph.Phase = p.Length > 9 ? p[9] : "";
                         s.Hitches.Add(ph);
                         break;
                     case BurstKey:
@@ -401,6 +450,7 @@ namespace ForestOverlay.Data
                         PerfBurst pb = new PerfBurst();
                         pb.StartMs = Lo(p[1]); pb.SpanMs = Fl(p[2]); pb.Count = In(p[3]); pb.TotalMs = Fl(p[4]); pb.WorstMs = Fl(p[5]);
                         pb.Area = p[6]; pb.X = Fl(p[7]); pb.Y = Fl(p[8]); pb.Z = Fl(p[9]); pb.Cause = p[10];
+                        pb.Phase = p.Length > 11 ? p[11] : "";
                         s.Bursts.Add(pb);
                         break;
                     case OverflowKey:

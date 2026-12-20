@@ -18,10 +18,9 @@ namespace ForestOverlay.Modules
     //
     // No tab (T-0781): the rows are Settings > GAME (the accepted mock
     // docs/mocks/T-0712-practice-settings.html, frames GAME / cap / capnum):
-    // PLAYER (god mode, no blood, no stagger: DeathModule's, through
-    // Ctx.DeathTools), WORLD (fast building, logs in the inventory as a tick
-    // and a number, killed enemies after a restore: SavestateModule's part
-    // "settings.enemies"), ITEM CAPS under a ticked band (off: the rows grey
+    // PLAYER (god mode, no blood, no stagger: DeathModule declares them),
+    // WORLD (fast building, logs in the inventory as a tick and a number,
+    // killed enemies after a restore: SavestateModule's row), ITEM CAPS under a ticked band (off: the rows grey
     // in place), a cap added by typing on its own row (the list form's
     // Adding row; capped items and logs not offered), the new row arriving
     // with its number picked for typing.
@@ -98,7 +97,7 @@ namespace ForestOverlay.Modules
             LogStore.Full = cap => Ctx.Notice.ShowAt(NoticeKind.Happened, "LOGS FULL", "the inventory holds " + cap, SettingsModule.TabId, "Settings",
                                                      SettingRows.PageOf(SettingRows.Logs), SettingRows.Logs);
             ctx.InventoryTools = this;   // InventoryModule reads the Logs HUD value
-            ctx.SettingsParts.Register("settings.game", DrawGamePage);   // Settings > GAME (T-0781)
+            DeclareSettings(ctx.Settings);   // Settings > GAME's WORLD and ITEM CAPS (T-0781, T-0955)
             _capAddDd.Adding = true;
         }
 
@@ -323,14 +322,7 @@ namespace ForestOverlay.Modules
 
         // --- Settings > GAME ---------------------------------------------------
 
-        private static readonly GUIContent PlayerHead = new GUIContent("PLAYER");
-        private static readonly GUIContent GodModeText = new GUIContent("God mode");
-        private static readonly GUIContent NoBloodText = new GUIContent("No blood on the screen");
-        private static readonly GUIContent NoStaggerText = new GUIContent("No stagger after a hard landing");
-        private static readonly GUIContent WorldHead = new GUIContent("WORLD");
-        private static readonly GUIContent FastBuildText = new GUIContent("Fast building");
         private static readonly GUIContent LogsText = new GUIContent("Logs in the inventory");
-        private static readonly GUIContent ItemCapsHead = new GUIContent("ITEM CAPS");
         private static readonly GUIContent AddCapText = new GUIContent("+  Item");
         // In a run the category decides: said once, in the band (T-0773's accept: not twice).
         private static readonly GUIContent ByCategoryText = new GUIContent("SET BY THE RUN'S CATEGORY");
@@ -348,69 +340,93 @@ namespace ForestOverlay.Modules
         private const float CrossW = 24f, NumGap = 14f;
 
         /// Settings > GAME (T-0781): returns the y below the page.
-        private float DrawGamePage(float y, float w)
+        // Settings > GAME (T-0781; T-0955: declared, drawn by the registry). PLAYER is the death
+        // tools' (DeathModule); WORLD's band note only when the run holds both rows the same way,
+        // else the held row says why under itself, so no note describes a live row; ITEM CAPS
+        // under a ticked band (off: the rows grey in place, nothing moves).
+        private void DeclareSettings(SettingsRegistry settings)
         {
-            w = Mathf.Min(w, MenuRows.ColW);
-            RowLook k = MenuRows.PageRow;
-            float gap = 0f;
-
-            // PLAYER: DeathModule's toggles; in a run its category decides them
-            IDeathTools tools = Ctx.DeathTools;
-            if (tools != null)
-            {
-                y = MenuRows.Band(0f, y, w, PlayerHead, 0f);
-                bool run = Ctx.Run.Active;
-                if (run) BandNote(y, w, ByCategoryText, false);
-                if (MenuRows.TickRow(0f, ref y, w, k, GodModeText, tools.GodMode, run, false)) { tools.GodMode = !tools.GodMode; LogSwitch("god mode", tools.GodMode); }
-                if (MenuRows.TickRow(0f, ref y, w, k, NoBloodText, tools.NoBlood, run, false)) { tools.NoBlood = !tools.NoBlood; LogSwitch("no blood", tools.NoBlood); }
-                if (MenuRows.TickRow(0f, ref y, w, k, NoStaggerText, tools.NoStagger, run, false)) { tools.NoStagger = !tools.NoStagger; LogSwitch("no stagger", tools.NoStagger); }
-                gap = MenuRows.BandGap;
-            }
-
-            // WORLD: the band's note only when the run holds both rows the same way; else the
-            // held row says why under itself, so no note describes a live row
-            y = MenuRows.Band(0f, y, w, WorldHead, gap);
-            bool fbForced = Ctx.Run.Forces("fastbuild"), logsForced = Ctx.Run.Forces("logs");
-            bool fbHeld = fbForced || Ctx.Run.Locks("fastbuild"), logsHeld = logsForced || Ctx.Run.Locks("logs");
-            bool bandSays = fbHeld && logsHeld && fbForced == logsForced;
-            if (bandSays) BandNote(y, w, fbForced ? ByCategoryText : LockedText, false);
-            if (MenuRows.TickRow(0f, ref y, w, k, FastBuildText, FastBuildOn, fbHeld, false))
-            {
-                _fastBuildCfg.Value = !_fastBuildCfg.Value;
-                LogSwitch("fast building", _fastBuildCfg.Value);
-            }
-            if (fbHeld && !bandSays) y += UiText.DrawDim(MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, fbForced ? RowByCategoryText : RowLockedText) + 6f;
-            y = DrawLogsRow(y, w, k);
-            if (logsHeld && !bandSays) y += UiText.DrawDim(MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, logsForced ? RowByCategoryText : RowLockedText) + 6f;
-            SettingsPart enemies = Ctx.SettingsParts.Get("settings.enemies");
-            if (enemies != null) y = enemies(y, w);
-
-            // ITEM CAPS: the band's tick; off, the rows grey in place (nothing moves)
-            return DrawCaps(y, w, k);
+            settings.BandNote(this, SettingGroups.World, WorldNote);
+            settings.Claim("game.fastbuild", _fastBuildCfg);   // its search row (T-0958)
+            settings.Tick(this, SettingGroups.World, 10, "game.fastbuild", "Fast building", FastBuildShown, FlipFastBuild)
+                    .Off(FastBuildHeld)
+                    .NoteWhen(FastBuildNote);
+            settings.Part(this, SettingGroups.World, 20, SettingRows.Logs, DrawLogsPart);
+            // 30: the enemies after a restore (SavestateModule)
+            settings.BandTick(this, SettingGroups.ItemCaps, CapsShown, CapsHeld, FlipCaps);
+            settings.BandNote(this, SettingGroups.ItemCaps, CapsNote);
+            settings.Part(this, SettingGroups.ItemCaps, 10, "game.itemcaps.rows", DrawCapRows);
         }
+
+        private bool FastBuildShown() { return FastBuildOn; }
+        private bool FastBuildHeld() { return RunLocked("fastbuild"); }
+        private bool LogsHeld() { return RunLocked("logs"); }
+        private bool CapsShown() { return CapsOn; }
+        private bool CapsHeld() { return RunLocked("itemcaps"); }
+
+        // The band says it when the run holds both WORLD rows the same way.
+        private bool WorldBandSays()
+        {
+            return FastBuildHeld() && LogsHeld() && Ctx.Run.Forces("fastbuild") == Ctx.Run.Forces("logs");
+        }
+
+        private GUIContent WorldNote()
+        {
+            if (!WorldBandSays()) return null;
+            return Ctx.Run.Forces("fastbuild") ? ByCategoryText : LockedText;
+        }
+
+        private string FastBuildNote()
+        {
+            if (!FastBuildHeld() || WorldBandSays()) return null;
+            return Ctx.Run.Forces("fastbuild") ? RowByCategoryText.text : RowLockedText.text;
+        }
+
+        private void FlipFastBuild(bool on)
+        {
+            _fastBuildCfg.Value = on;
+            LogSwitch("fast building", _fastBuildCfg.Value);
+        }
+
+        private GUIContent CapsNote()
+        {
+            bool forced = Ctx.Run.Forces("itemcaps");
+            return forced || Ctx.Run.Locks("itemcaps") ? (forced ? ByCategoryText : LockedText) : null;
+        }
+
+        private void FlipCaps()
+        {
+            _capsOnCfg.Value = !_capsOnCfg.Value;
+            ApplyCaps();
+            LogSwitch("item caps", _capsOnCfg.Value);
+        }
+
+        // The logs row and, held by the run alone, why under it.
+        private float DrawLogsPart(float x, float y, float w)
+        {
+            y = DrawLogsRow(x, y, w, MenuRows.PageRow);
+            if (LogsHeld() && !WorldBandSays())
+                y += UiText.DrawDim(x + MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, Ctx.Run.Forces("logs") ? RowByCategoryText : RowLockedText) + 6f;
+            return y;
+        }
+
+        private float DrawCapRows(float x, float y, float w) { return DrawCaps(x, y, w, MenuRows.PageRow); }
 
         private void LogSwitch(string what, bool on)
         {
             Ctx.Log.LogInfo("Settings: " + what + " " + (on ? "on" : "off") + " (GAME).");
         }
 
-        // Grey capitals at a band's right (left of its tick when it has one).
-        private static void BandNote(float bandBottom, float w, GUIContent text, bool tick)
-        {
-            float right = w - MenuRows.BandPad - (tick ? MenuRows.TickSide + MenuRows.BandPad : 0f);
-            MenuRows.Text(new Rect(0f, bandBottom - MenuRows.BandH, Mathf.Max(0f, right), MenuRows.BandH), text, MenuRows.BandSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
-        }
-
         // Logs in the inventory: the label, how many (typed in place), the tick (mock GAME).
-        private float DrawLogsRow(float y, float w, RowLook k)
+        private float DrawLogsRow(float x, float y, float w, RowLook k)
         {
-            float x0 = MenuRows.BandPad, bw = w;   // `w` is the page's band extent; the row sits inside it (T-0882)
-            w -= x0 * 2f;
+            float x0 = x + MenuRows.BandPad, bw = w;   // `w` is the page's band extent; the row sits inside it (T-0882)
+            w -= MenuRows.BandPad * 2f;
             bool off = RunLocked("logs");
             bool on = LogsOn;
             int cap = LogCap;
             if (cap != _logCapShownFor) { _logCapShownFor = cap; _logCapShown = cap.ToString(); }
-            LitRow.Mark(Ctx.Lit, SettingRows.Logs, new Rect(0f, y, bw, k.H));   // LOGS FULL's row (T-0784)
+            LitRow.Mark(Ctx.Lit, SettingRows.Logs, new Rect(x, y, bw, k.H));   // LOGS FULL's row (T-0784)
             MenuRows.RowLine(x0, y, w);
             float tickR = x0 + w;
             Rect num = new Rect(tickR - MenuRows.TickSide - NumGap - MenuRows.NumW, y, MenuRows.NumW, k.H);
@@ -442,23 +458,13 @@ namespace ForestOverlay.Modules
             return y;
         }
 
-        private float DrawCaps(float y, float w, RowLook k)
+        private float DrawCaps(float x, float y, float w, RowLook k)
         {
-            float x0 = MenuRows.BandPad, bw = w;   // `w` is the page's band extent; the rows sit inside it (T-0882)
-            w -= x0 * 2f;
+            float x0 = x + MenuRows.BandPad;   // `w` is the page's band extent; the rows sit inside it (T-0882)
+            w -= MenuRows.BandPad * 2f;
+            // the band, its tick and note: the registry's (DeclareSettings)
             bool forced = Ctx.Run.Forces("itemcaps");
             bool locked = RunLocked("itemcaps");
-            bool was = GUI.enabled;
-            GUI.enabled = was && !locked;
-            bool flip = MenuRows.BandTick(0f, ref y, bw, ItemCapsHead, CapsOn, MenuRows.BandGap);
-            GUI.enabled = was;
-            if (flip)
-            {
-                _capsOnCfg.Value = !_capsOnCfg.Value;
-                ApplyCaps();
-                LogSwitch("item caps", _capsOnCfg.Value);
-            }
-            if (forced || Ctx.Run.Locks("itemcaps")) BandNote(y, bw, forced ? ByCategoryText : LockedText, true);
 
             if (forced)
             {

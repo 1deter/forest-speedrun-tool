@@ -2283,6 +2283,24 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   group in `SettingGroups` if the author wants it otherwise. GAME (its item
   caps grow) and KEY REMAPS are one mock column too: the same rule is
   theirs when T-0955 moves them, a design call parked there.
+  **Superseded by the next entry (T-0964): the split is measured, not set.**
+- **The columns split by themselves, by priority and height** (author,
+  2026-12-19, registry thread, answering I-0288): "item caps as you
+  recommend, but really the right hand/left hand split should be automatic
+  based on elements, and they should just maybe have some sort of priority
+  level depending on how relevant and used something would be? it should
+  distribute left/right evenly so it reduces as much vertical space as
+  possible since we want to reduce scrolling due to UX". A group's Order is
+  its priority (most used first); a page wide enough for two columns with
+  two or more groups puts the first k in the left column and the rest in
+  the right, k where the taller column is shortest by each group's height
+  from its last draw (`Data/ColumnSplit`, tested). The split is decided when
+  the page opens and holds while the runner is on it (coordinator's call on
+  the PC ux review, 2026-12-19: adding a 4th cap moved WORLD left and ITEM
+  CAPS jumped ~190 px while typing); the next open splits afresh, and a
+  group appearing or going decides it again. GAME now splits (ITEM CAPS right); the run file's GENERAL
+  splits too (it was one column as its mock). PAINT keeps one column for
+  its PREVIEW; KEY REMAPS is not a registry page yet.
 - **Every split frame keeps its vertical line** (author, 2026-12-19,
   project chat, T-0963; answers I-0278): "we should retain the vertical
   line spacer for all frames where there's a split ... a nice minimal

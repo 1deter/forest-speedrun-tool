@@ -26,3 +26,6 @@ doc-path	docs/bridge.md	tools/BridgeMcp/bin/cli	build output of scripts/build-mc
 doc-path	docs/save-editor.md	src/Data/StartDiff.cs	planned file of custom starts 1/5 (inbox I-0034), not built yet
 doc-path	docs/save-editor.md	src/Data/StartSheet.cs	planned file of custom starts 1/5 (inbox I-0034), not built yet
 doc-path	docs/website.md	site/ForestSite/bin/Debug/net10.0/data/world	a build output the doc describes, gitignored (bin/)
+doc-path	docs/ui-review-list.md	tasks/notes/T-n.md	a pattern (T-n = the task id); tasks/notes/ holds one file per task
+cs-unused	tests/ForestOverlay.Tests/UpdateUrlsTests.cs	NormalizeAccepts	an xunit [Theory] the test runner finds by attribute
+cs-unused	tests/ForestOverlay.Tests/UpdateUrlsTests.cs	NormalizeRefuses	an xunit [Theory] the test runner finds by attribute
