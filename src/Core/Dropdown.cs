@@ -385,7 +385,7 @@ namespace ForestOverlay.Core
             float listTop = ListTop(row);
             // the lit band hangs BandPad left of the text; a row at the page's edge has no room for it, so
             // the text moves in by what is missing and the band starts at the edge (T-1013)
-            float shift = Mathf.Max(0f, BandPad - row.x);
+            float shift = DropdownMath.TextShift(row.x, BandPad);
             float tx = row.x + shift;
             Rect list = new Rect(row.x - BandPad + shift, listTop, row.width + BandPad - shift, slots * h);
             MenuRect = list;
