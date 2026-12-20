@@ -50,9 +50,9 @@ namespace ForestOverlay.Modules
             base.Initialise(ctx);
             // The entry first: the declared row below takes it (T-1020).
             _holdCam = ctx.Config.Bind("Performance", "KeepCameraOnInInventory", false,
-                "Keep the world camera switched on, but not drawing, while the inventory is open, so closing the " +
-                "inventory does not make the game rebuild the grass (a ~220 ms freeze on every close). Only which " +
-                "camera draws changes; nothing in the game's state.");
+                "Keep the world camera drawing the ground (hidden behind the inventory) while the inventory is open, so " +
+                "closing it does not make the game rebuild the grass (a ~130 ms freeze on a close after a short wait). " +
+                "Only which camera draws changes; nothing in the game's state.");
             DeclareSettings(ctx.Settings);
 
             // Two worker threads the game leaves running every load
@@ -111,8 +111,8 @@ namespace ForestOverlay.Modules
         }
 
         private static readonly GUIContent HoldCamTip = new GUIContent(
-            "Closing the inventory can freeze the game for about a fifth of a second. On: the world camera stays on " +
-            "(drawing nothing) while the inventory is open, so there is nothing to rebuild.");
+            "Closing the inventory can freeze the game for about an eighth of a second. On: the world camera keeps " +
+            "drawing the ground, hidden behind the inventory, so the grass is not rebuilt.");
 
         private bool CoresNow() { return CoresOn; }
         private void CoresSet(bool on) { if (CoresOn != on) ToggleCores(); }
