@@ -9,6 +9,13 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.483 - 2026-12-20
+
+- Changed: Settings > Game splits its groups into two columns by itself, so the page scrolls less.
+- Changed: Settings search finds every setting by name; Enter opens its page with the row lit.
+- Changed: The performance summary a run carries now says whether each area and each hitch was slowed by the CPU (scripts, physics) or by graphics.
+- Fixed: Edit HUD: the ESC cap at the bottom left is drawn whole at every window size.
+
 ## v0.24.482 - 2026-12-19
 
 - New: Runs and run-mode attempts you send can carry a small performance summary (frame times by area, hitches with their place and cause, loads, hardware; no serials or machine name), so stutters can be found across runners. One "Performance data" tick in the first-start box and Settings > General, on only while sending runs is on.
