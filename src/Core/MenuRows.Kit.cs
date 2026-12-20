@@ -617,6 +617,17 @@ namespace ForestOverlay.Core
             return hit;
         }
 
+        /// While the slider of the row `label` is being dragged: the value under the handle
+        /// (same min / reach / step as its SliderRow), so a preview can follow the drag before the
+        /// release writes it (T-1001). False when it is not dragged. Call after the row.
+        public static bool DragValue(GUIContent label, float min, float reach, float step, out float v)
+        {
+            v = 0f;
+            if (!Dragging(0x6b00 + (label.GetHashCode() & 0xffff))) return false;
+            v = SliderNumber.At(DragFraction, min, reach, step);
+            return true;
+        }
+
         /// A row with a typed text value at its right (no box; a dash when empty). Returns true
         /// when `set` is to be written (Enter or a click elsewhere). `label` is the row's identity.
         public static bool TextRow(float x, ref float y, float w, RowLook k, GUIContent label, string value, int max, bool off, out string set)

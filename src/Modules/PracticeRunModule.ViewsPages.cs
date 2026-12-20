@@ -153,6 +153,7 @@ namespace ForestOverlay.Modules
 
             ry = y;
             if (MenuRows.SliderRow(x, ref y, w, k, TextWidth, LineWidth, 1f, 8f, 8f, 0.5f, 1, off, out set)) { _lineWidthNow = set; QueueLineWrite(); }
+            else if (MenuRows.DragValue(TextWidth, 1f, 8f, 0.5f, out set)) { _lineWidthNow = set; QueueLineWrite(); }   // the preview follows the drag (T-1001)
             UiKit.Hint(RowRect(x, ry, w, k), TipLineWidth);
             ry = y;
             if (MenuRows.SliderRow(x, ref y, w, k, TextLineOpacity, Mathf.Round(LineOpacity * 100f), 10f, 100f, 100f, 1f, 0, off, out set))
@@ -160,6 +161,7 @@ namespace ForestOverlay.Modules
                 _lineOpacityNow = set / 100f;
                 QueueLineWrite();
             }
+            else if (MenuRows.DragValue(TextLineOpacity, 10f, 100f, 1f, out set)) { _lineOpacityNow = set / 100f; QueueLineWrite(); }
             UiKit.Hint(RowRect(x, ry, w, k), TipLineOpacity);
             ry = y;
             int behind = MenuRows.Choice(x, ref y, w, k, TextBehind, BehindWords, LineBehind, off);
@@ -204,6 +206,7 @@ namespace ForestOverlay.Modules
                 DrawSpeedBar(new Rect(MenuRows.WordsLeft(x, w, k, ColourWords) - MenuFrame.Units(18f) - barW, ry + (k.H - barH) * 0.5f, barW, barH), off);
 
             if (SliderTick(x, ref y, w, k, TextAhead, TipAhead, LineAhead, 1f, 60f, 1f, _lineAheadOn.Value, off, out set, out toggled)) { _lineAheadNow = set; QueueLineWrite(); }
+            else if (MenuRows.DragValue(TextAhead, 1f, 60f, 1f, out set)) { _lineAheadNow = set; QueueLineWrite(); }
             if (toggled) _lineAheadOn.Value = !_lineAheadOn.Value;
 
             // never greyed by LINES: the ghost draws without the lines, so it must stay switchable
@@ -414,6 +417,7 @@ namespace ForestOverlay.Modules
                 _replayOpacityNow = set / 100f;
                 QueueLineWrite();
             }
+            else if (MenuRows.DragValue(TextReplayOpacity, 10f, 100f, 1f, out set)) { _replayOpacityNow = set / 100f; QueueLineWrite(); }
             UiKit.Hint(RowRect(x, ry, w, k), TipReplayOpacity);
 
             if (TipTick(x, ref y, w, k, TextBuildings, _replayBuildText.text.Length > 0 ? _replayBuildText : TipBuildings, _replayBuildingsCfg.Value, false)) _replayBuildingsCfg.Value = !_replayBuildingsCfg.Value;
