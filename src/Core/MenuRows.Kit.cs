@@ -673,6 +673,12 @@ namespace ForestOverlay.Core
 
         public static CaretEdit.Result FieldRow(float x, ref float y, float w, RowLook k, object owner, GUIContent hint, bool open, string start, out string text)
         {
+            return FieldRow(x, ref y, w, k, owner, hint, open, start, true, out text);
+        }
+
+        /// `rule`: false leaves the row's top rule out (a field that draws its own edge, T-0989).
+        public static CaretEdit.Result FieldRow(float x, ref float y, float w, RowLook k, object owner, GUIContent hint, bool open, string start, bool rule, out string text)
+        {
             text = start ?? "";
             x += k.Pad; w -= k.Pad * 2f;
             CaretEdit.Result res = CaretEdit.Result.None;
@@ -691,7 +697,7 @@ namespace ForestOverlay.Core
             Memo m = MemoOf(owner);
             string want = typing ? _kitEdit.Text : (start ?? "");
             if (!ReferenceEquals(m.Text, want)) { m.Text = want; m.Shown.text = want; }
-            RowLine(x, y, w);
+            if (rule) RowLine(x, y, w);
             bool empty = m.Shown.text.Length == 0;
             float tw = empty ? 0f : Width(m.Shown, k.Label, false);
             if (typing && !empty && _kitEdit.AllSelected) Fill(new Rect(x - 1f, y + k.H * 0.5f - k.Label * 0.7f, tw + 2f, k.Label * 1.4f), SelectionTint);
