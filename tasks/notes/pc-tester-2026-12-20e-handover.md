@@ -4,10 +4,7 @@ Findings: tasks/notes/pc-2026-12-20e/findings.md (this branch, claude/project-th
 Author's rule: bridge and repo scripts only, no computer-use, nothing that raises a prompt.
 
 ## State
-- Game: a forest-tester was checking T-1030 / T-0996 on PR 93 head 02864d24 and was told to stop,
-  restore options, close the game and release the lock (its report may not have arrived). Check
-  `forest status` and the game lock before driving; check FOV, mouse X, resolution / window mode
-  (2560x1664 BORDERLESS), ghost tint (grey) and TimeOfDay are as before.
+- Game: closed, lock released; FOV 95, tint grey, mouse X 0.0784, 2560x1664 BORDERLESS (checked by the last tester).
 - Installed: Dev pair of 02864d24. Worktrees: pr93t1030 (at 02864d24), pr93h2 (acb603a1), pr93d1 (d1d5886c).
 - Config: Profile still Practice; Race backup `~/com.deter.forestoverlay.cfg.rebg99-orig`
   (put Profile = Race back when testing ends). Uploads off.

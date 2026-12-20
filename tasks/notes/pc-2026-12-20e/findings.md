@@ -143,3 +143,13 @@ row's SPEEDRUN.COM link (needs a linked runner with a tool run).
 ## Not done (blocked, for the morning)
 - Tag v0.24.484 on ed3128ae: the tag push was refused by the permission check; smoke T-1032 waits for it.
 - Deleting the 4 merged branches: not done (deletes need the author's OK in this mode; which 4 was not named).
+
+## T-0996 partial at 02864d24 (stopped when the head moved to 59d6c0eb)
+Title, DISPLAY and GAMEPLAY: no game fill / track / tick / number (t1-options-menu, t0996-display-crop,
+t0996-gameplay-title-0); FOV drag moves PlayerPreferences.Fov 95 -> 76.19 with the number following
+(t0996-fov-dragged); click number = edit (t0996-fov-number-click); Esc discards a typed 80, menu stays
+(t0996-after-esc); 80 + Enter sets Fov 80 (t0996-after-enter-80); page switch shot shows nothing of
+the game's (~0.3 s after, not frame-exact). Not checked: arrows / pad (sendinput sends no extended
+arrows; bridge axis / press left Fov unchanged - no proof of a bug), BACK + reopen, mouse X click in/out,
+1024x768, CONTROLS, pause menu. T-1030 at 02864d24: title first open showed 4 rows (the bug 59d6c0eb fixes).
+Restored Fov 95, GhostTintNum 0, mouse X 0.0784; game closed, Slot 1 unchanged, lock released.
