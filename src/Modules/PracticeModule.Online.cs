@@ -304,9 +304,12 @@ namespace ForestOverlay.Modules
             float fitW = Mathf.Min(nameW + 6f, nameRoom);
             int nameSize = MenuRows.FitSize(_onName, NameSize, fitW);
             MenuRows.Text(new Rect(x, y, fitW, NameRowH), OnCut(_onHeadCut, 0, _onName, fitW, nameSize, false), nameSize, TextAnchor.MiddleLeft, MenuRows.White, false);
-            float tx = x + fitW + 10f;
+            float tx = x + fitW + 12f;   // the mock's small tag: 16 px after the name
+            // on the name's baseline, as the mock's `align-items: baseline` (T-0985): both are centred in the row, so the smaller
+            // text sits lower by 0.3 of the size difference (a font's baseline is about 0.3 em under the line's middle)
+            float byDown = Mathf.Max(0f, (nameSize - MenuRows.CapSize) * 0.3f);
             if (_onBy.text.Length > 0 && tx < x + room)
-                MenuRows.Text(new Rect(tx, y, x + room - tx, NameRowH), OnCut(_onHeadCut, 1, _onBy, x + room - tx, MenuRows.CapSize, true), MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);   // a long author: cut too
+                MenuRows.Text(new Rect(tx, y + byDown, x + room - tx, NameRowH), OnCut(_onHeadCut, 1, _onBy, x + room - tx, MenuRows.CapSize, true), MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);   // a long author: cut too
             float ruleY = y + RuleDown;
             MenuRows.Fill(new Rect(x, ruleY, w, MenuRows.Px), MenuRows.Line);
             if (rw > 0f)
