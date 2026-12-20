@@ -60,6 +60,10 @@ namespace ForestOverlay.Data
         /// A list of the game's items (T-0863): while some choice holds the typed letters
         /// together, the choices that only hold them spread out are not listed.
         public bool Tight;
+
+        /// A plain pick list (T-0997): letters, Backspace and Ctrl+A do nothing, so a short fixed list is not a search
+        /// field; Up / Down / Enter / the wheel and a click work as ever.
+        public bool NoFilter;
         private string _typedChosen;
         private bool _userLit, _edited;
 
@@ -211,6 +215,7 @@ namespace ForestOverlay.Data
         public bool Key(ListKey k, char c)
         {
             Ensure();
+            if (NoFilter && (k == ListKey.Back || k == ListKey.Clear || k == ListKey.Char || k == ListKey.Tab)) return true;
             if (k != ListKey.Clear && k != ListKey.Back && k != ListKey.Char) AllSelected = false;
             switch (k)
             {

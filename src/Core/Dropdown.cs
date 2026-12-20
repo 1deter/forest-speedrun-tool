@@ -124,6 +124,9 @@ namespace ForestOverlay.Core
         public bool Tight { get { return _pick.Tight; } set { _pick.Tight = value; } }
         private string _typedPick;
 
+        /// A plain pick list: typing does not filter it (a short fixed list, T-0997).
+        public bool NoFilter { get { return _pick.NoFilter; } set { _pick.NoFilter = value; } }
+
         /// A FreeText list's row while the letters match no choice: what Enter will do (upper
         /// case, e.g. "ENTER MAKES A NEW GROUP"). Mock T-0712-practice.html new2.
         public string FreeTextHint

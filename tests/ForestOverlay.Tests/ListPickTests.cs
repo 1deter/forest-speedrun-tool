@@ -24,6 +24,22 @@ namespace ForestOverlay.Tests
 
         private static void Type(ListPick p, string s) { foreach (char c in s) p.Key(ListKey.Char, c); }
 
+        // T-0997: a NoFilter list is a plain pick list: letters do not narrow it, Enter still takes the lit row.
+        [Fact]
+        public void ANoFilterListIgnoresTypedLetters()
+        {
+            ListPick p = new ListPick();
+            p.NoFilter = true;
+            p.SetItems(Opts("Tint 1", "Tint 2", "Tint 3", "Tint 4"));
+            p.Open(-1);
+            Type(p, "ssdsa");
+            Assert.False(p.Typed);
+            Assert.Equal(4, p.Count);
+            p.Key(ListKey.Down, '\0');
+            p.Key(ListKey.Enter, '\0');
+            Assert.Equal(1, p.TakeChosen());
+        }
+
         // T-0863: a Tight list (the game's items) drops spread matches once one holds the letters together.
         [Fact]
         public void ATightListLeavesOutSpreadMatchesWhenOneIsTogether()
