@@ -14,3 +14,8 @@
 - A PASS: FOV number click + 9 0 (90 shown, Fov 95), F2 opened the window, Esc closed it and left Options open (row 95), a second Esc went to the pause menu. Shots pgy-typing, pgy-f2open, pgy-f2esc, pgy-esc2. Unsettled: whether the edit ended at F2 or at the Esc.
 - B NOT PROVEN: real clicks / hover on the FOV bar never reached the game slider (hoveredObject HUD_Ngui), arrows moved nothing (even with selectedObject = slider, scheme Controller). Bar follows a bridge-set UISlider.value (0.5 -> Fov 77.5, bar 78, pgy-valhalf). Gamepad: author. Needs a baseline: does the game slider take the mouse without T-0996's hiding (HideSlider leaves the collider)?
 - Slot 1 identical to backup afterwards, uploads module was already off.
+
+# T-1039 baseline on v0.24.484 (before T-0996)
+- Dev build of v0.24.484, title > Options > DISPLAY. Real hover over CONTRAST's bar: UICamera.hoveredObject 'Slider' (on 68532a1e it is HUD_Ngui). Real click selects it (selectedObject 'Slider', scheme Mouse).
+- Real right arrow x3, left arrow x2 (sendinput E04D / E04B, now extended): UISlider.value stays 0.5192. So the arrow keys never moved the game's sliders with the mouse scheme; T-0996 removes nothing there.
+- Open: the hover difference (game slider no longer under the mouse with T-0996) and the gamepad (not drivable here, the author's).
