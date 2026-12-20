@@ -37,7 +37,7 @@ namespace ForestOverlay.Game
 
         private static FieldInfo _mainCam;       // static LocalPlayer.MainCam
         private static FieldInfo _inventory;     // static LocalPlayer.Inventory
-        private static MemberInfo _isOpen;       // PlayerInventory.IsOpen (bool), when the game has one
+        private static PropertyInfo _view;       // PlayerInventory.CurrentView (confirmed: BookClose, DeathSequence)
         private static ManualLogSource _log;
         private static Camera _held;             // the camera we left enabled-but-blind
         private static int _mask;
@@ -58,10 +58,7 @@ namespace ForestOverlay.Game
                 _inventory = local != null ? local.GetField("Inventory", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic) : null;
                 if (inv != null && _inventory != null)
                 {
-                    PropertyInfo pp = inv.GetProperty("IsOpen", any);
-                    FieldInfo ff = inv.GetField("IsOpen", any);
-                    if (pp != null && pp.PropertyType == typeof(bool) && pp.GetIndexParameters().Length == 0) _isOpen = pp;
-                    else if (ff != null && ff.FieldType == typeof(bool)) _isOpen = ff;
+                    _view = inv.GetProperty("CurrentView", any);
                 }
                 if (open == null || close == null || _mainCam == null)
                 {
@@ -137,11 +134,13 @@ namespace ForestOverlay.Game
 
         private static bool InventoryOpen()
         {
-            if (_isOpen == null) return true;   // no flag found: only the camera check applies
+            // the inventory is left once the view is one the game-notes confirm outside it
+            // (World, Death, Loading, PlaneCrash, WakingUp, Book); any other view counts as still open
+            if (_view == null) return true;   // no view: only the camera check applies
             object inv = _inventory != null ? _inventory.GetValue(null) : null;
             if (inv == null) return false;
-            object v = _isOpen is FieldInfo ? ((FieldInfo)_isOpen).GetValue(inv) : ((PropertyInfo)_isOpen).GetValue(inv, null);
-            return !(v is bool) || (bool)v;
+            string v = Convert.ToString(_view.GetValue(inv, null));
+            return !(v == "World" || v == "Death" || v == "Loading" || v == "PlaneCrash" || v == "WakingUp" || v == "Book");
         }
 
         private static void ClosePostfix()
