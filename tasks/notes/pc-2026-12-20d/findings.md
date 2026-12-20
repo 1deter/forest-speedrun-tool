@@ -77,3 +77,27 @@ Script used (bridge `run`):
 
 `scripts/sample-stacks.py` read the game folder from a G: path only; it now
 takes `FOREST_ROOT` (this branch).
+
+## T-0966 - periodic run-mode hitches: not seen on this PC
+
+Practice (test spot one, surface, ~280 fps): after the load settles, 12 s
+with only 2 frames of 8 ms or more (10, 12 ms), no 1 s / 2 s pattern.
+
+Run mode, the run file alone (practice DLL set aside, put back after):
+`newrun e2e-new-game Normal`, uploads and attempt sends off (attempt
+a-a4b627c1e6741dbd, "not sent"), surface at the plane spawn, attempt
+running: two windows of 12 s each, **0 frames of 8 ms or more**
+(`FrameTimer.SpikeMs = 8`). So no ~10 ms every 2 s here.
+
+One lead: that session's second Perf line has `overlay tick ... 85.11 max`
+(and 32.47 max in the first) - one of our ticks took 85 ms once in run
+mode. Worth a look (which module; the stall watch's breadcrumb or a timed
+tick). Log copy: `runmode-session.log` (lines 142-149).
+
+Candidates read in code for a 1 s / 2 s rhythm: RunModeModule.Codes
+StepNow (a chain step a second, `_codeText.text` set each step),
+LogKeeper (copies the log every 2 s, file I/O on the main thread),
+CameraTrim (scan every 2 s), AuditWatch (2 s log throttle).
+
+Left for the next tester: none of the replay tasks (T-0972..0980) were
+started; T-1016 needs the Race profile (no bridge); T-1017 is desk research.
