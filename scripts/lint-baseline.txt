@@ -57,7 +57,6 @@ registry	src/Modules/PracticeRunModule.Edit.cs	if (MenuRows.TickRow(x, ref y, w,
 registry	src/Modules/PracticeRunModule.ViewsPages.cs	bool hit = MenuRows.SliderRow(x, ref y, w - slot, k, label, value, min, max, max, step, 0, off || !tickOn, out set);
 registry	src/Modules/PracticeRunModule.ViewsPages.cs	bool hit = MenuRows.TickRow(x + Sq + SqGap, ref y, w - Sq - SqGap, k, label, on, off, false);
 registry	src/Modules/PracticeRunModule.ViewsPages.cs	bool hit = MenuRows.TickRow(x, ref y, w, k, label, on, off, false);
-registry	src/Modules/PracticeRunModule.ViewsPages.cs	if (MenuRows.SliderRow(x, ref y, w, k, TextTime, _clock.T, 0f, Mathf.Max(0.01f, _clock.Duration), Mathf.Max(0.01f, _clock.Duration), 0.1f, 1, false, out set))
 registry	src/Modules/PracticeRunModule.ViewsPages.cs	int by = MenuRows.Choice(x, ref y, w, k, TextColour, ColourWords, _lineBySpeedCfg.Value ? 1 : 0, off);
 registry	src/Modules/PracticeRunModule.ViewsPages.cs	int mode = MenuRows.Choice(x, ref y, w, k, TextCheckpointMode, MarkWords, (int)sp.Mode, off);
 registry	src/Modules/RunTimerModule.Splits.cs	bool ld = EditRows.Tick(ref y, w, _liveDeltaCfg.Value, LiveDeltaText);
