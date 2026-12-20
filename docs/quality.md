@@ -218,7 +218,7 @@ builder, notice, settings, the reflection helpers.
 
 ### Performance and loads
 
-Paths: `src/Modules/GameFixesModule.cs` `src/Game/{InventoryFrameRate,InventoryCamHold}.cs` `src/Core/{PerfFeed,PerfMonitor,ProcessCores,StallWatch}.cs` `src/Game/{AllocationTracker,AllocSeam,CameraTrim,FrameTimer,GameLoading,GarbagePatches,GameProfiler,LeakedThreads,LoadTiming,LoadWaitSpeed,LoadWatcher,MemoryCensus,PathPoolCleanup,PerfPatches,PerfReads,RenderProbe,RestoreGarbage,StaleSubscribers,TitlePrefabs}.cs` `src/Data/{CoreMask,FrameTimeline,LoadWait,MeasurePlan,OceanKeyMemo,OncePerLoad,PerfSampler,PerfSummary,ProfileTable,StepBytes,SweepWindow,TerrainCells}.cs` `scripts/{launch-with-args,native-callers,profile-timeline,sample-stacks,symbolize-crash}.py` `tools/GcHammer/`
+Paths: `src/Modules/GameFixesModule.cs` `src/Game/{InventoryFrameRate,InventoryCamHold}.cs` `src/Core/{PerfFeed,PerfMonitor,ProcessCores,StallWatch}.cs` `src/Game/{AllocationTracker,AllocSeam,CameraTrim,FrameTimer,GameLoading,GarbagePatches,GameProfiler,LeakedThreads,LoadTiming,LoadWaitSpeed,LoadWatcher,MemoryCensus,PathPoolCleanup,PerfPatches,PerfReads,RenderProbe,RestoreGarbage,StaleSubscribers,TitlePrefabs}.cs` `src/Data/{CamHoldRule,CoreMask,FrameTimeline,LoadWait,MeasurePlan,OceanKeyMemo,OncePerLoad,PerfSampler,PerfSummary,ProfileTable,StepBytes,SweepWindow,TerrainCells}.cs` `scripts/{launch-with-args,native-callers,profile-timeline,sample-stacks,symbolize-crash}.py` `tools/GcHammer/`
 
 - Verification **B**: FrameTimeline, ProfileTable, LoadTimes tests; the
   `Perf` / `Frame` / `Load timing` lines read by hand; idle garbage and the

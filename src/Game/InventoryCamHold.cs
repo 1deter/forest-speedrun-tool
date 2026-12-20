@@ -70,7 +70,7 @@ namespace ForestOverlay.Game
             try
             {
                 Camera cam = _mainCam.GetValue(null) as Camera;
-                if (cam == null || cam.enabled) return;   // the game left it on: nothing to hold
+                if (!Data.CamHoldRule.ShouldHold(Enabled, _held != null, cam != null, cam != null && cam.enabled)) return;
                 _mask = cam.cullingMask;
                 _flags = cam.clearFlags;
                 cam.cullingMask = 0;
