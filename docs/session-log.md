@@ -2,6 +2,16 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-20 (merge thread, batch 27)
+
+- **2026-12-20 (project mode: merge thread, batch 26; v0.24.484
+  pre-release, .442-.484 wait for the promote):** merged PR 93 up to
+  acb603a1 (the author's QA fixes of v0.24.482: T-0973..T-1027, checker
+  and tester passed); PR 93 stays open for T-1030 and later. T-1031 owns
+  the lint-baseline commit. PR 95 still in check. Tag and smoke (T-1032)
+  from the PC tester. Parked: docs/tasks.md. Next: the coordinator's next
+  runs; docs/areas/cloud.md.
+
 ## Moved out 2026-12-20 (merge thread, batch 26)
 
 - **2026-12-20 (project mode: merge thread, batch 25; v0.24.483
