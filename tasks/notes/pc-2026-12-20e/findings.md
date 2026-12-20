@@ -120,3 +120,14 @@ until the moderators rule?
 - No "RenderTexture.Create failed" this session (unity.log's one at 04:45:36 is the earlier rect experiment).
 - Cave (1283.92,-70.59,612.88), row on: close 12 ms, looks normal (t1020-cave-on-afterclose).
 - Left: row off (default), SpikeMs 25, game running in Slot 1, slot unchanged.
+
+## T-0981 / T-0992 finish (acb603a1, 5a04035c)
+- T-0981: Practice > ONLINE WATCH (andromeda bridge, sxczurass 1:39.69) starts the replay, Esc ends it (t981-picked, t981-watch, t981-after-esc). TIMES WATCH not checked (no recorded attempt).
+- T-0992: Practice sticky "SEGMENTS" heading clean at 1:1 (t992-sticky-full). Runs tab (run file alone, 5a04035c): BOARD band clean plain and with its rows scrolled (a-board-band-plain, a-board-band-scrolled), detail band left edge clean; no page-level sticky band exists there, so DrawStuck not exercised on Runs.
+- Note: deploy.ps1 fails from an agent's shell (execution policy); deploy from the main session's PowerShell tool instead. Never bypass.
+
+## T-1030 at 5a04035c: PASS
+- Picture = closed row's first cube pixel for pixel: title grey 74, blue (0,32,73), purple (45,0,73); day blue (0,90,182); night grey 134, blue (0,63,132) (b-title-*, b-game-day-*, b-game-night-*). Six-sided outline with rim.
+- Four colours; each pick followed by the row; BACK and reopen remakes them; sharedMaterial GhostClearColorMenu / GhostClearAlphaMenu (no Instance); no `Preview:` failure line.
+- Night pictures visible (nothing under 6 per channel, key path not hit). No one-frame glitch seen (could not sample single frames).
+- Observation: from the second open the list shows 3 rows, leaving out the picked tint (first open showed 4). Design or bug: not checked in code.
