@@ -192,10 +192,10 @@ namespace ForestOverlay.Modules
             }
             else
             {
-                if (_timer.Segment == null) { SetCamStatus("No timed segment - Go to one in the Practice tab first."); return; }
-                if (_timer.ReferenceAttempt == null || _timer.ReferenceAttempt.Samples.Count < 2) { SetCamStatus("No comparison run to watch - finish a run of this segment first (or pick another Compare to)."); return; }
+                if (_timer.Segment == null) { CamRefused("No timed segment - Go to one in the Practice tab first.", "no timed spot, go to one first"); return; }
+                if (_timer.ReferenceAttempt == null || _timer.ReferenceAttempt.Samples.Count < 2) { CamRefused("No comparison run to watch - finish a run of this segment first (or pick another Compare to).", "no comparison run yet"); return; }
             }
-            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { SetCamStatus("A run is going - finish or abort it first."); return; }
+            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { CamRefused("A run is going - finish or abort it first.", "a run is going, finish or abort it first"); return; }
             if (!Ctx.Player.Found) { SetCamStatus("No player yet."); return; }
             Camera cam = Camera.main;
             if (cam == null) { SetCamStatus("No main camera."); return; }
@@ -258,6 +258,14 @@ namespace ForestOverlay.Modules
             _timer.MarkSplitsDirty();   // the panel and the timer go back to the live run
             SetCamStatus("Replay camera off (" + why + ").");
             Ctx.Log.LogInfo("Replay camera: off - " + why + ", at " + _clock.T.ToString("0.00") + " s.");
+        }
+
+        /// A refused start of the comparison replay: its status line, and a notice too - the replay key
+        /// has no row on screen since WATCH left Views > REPLAY (T-0981), so it said nothing (forest-ux I-0333).
+        private void CamRefused(string status, string grey)
+        {
+            SetCamStatus(status);
+            if (!_camAskedTake) Ctx.Notice.Show(NoticeKind.NotDone, "REPLAY NOT STARTED", grey);
         }
 
         /// Under the button that was clicked: the recorder's Watch, else the camera section's.
