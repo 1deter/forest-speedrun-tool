@@ -836,7 +836,7 @@ namespace ForestOverlay.Modules
         private static readonly string[] SampleSplit = { "0:40.100", "3:05.100", "6:41.000", "8:50.200", "11:08.497" };
         private static readonly string[] SampleDelta = { "-1.200", "+1.900", "-5.600", "-9.200", "-12.403" };
         private static readonly string[] SampleSegment = { "0:40.100", "2:25.000", "3:35.900", "2:09.200", "2:18.297" };
-        private static readonly string[] SampleSavedLost = { "1.200 SAVED", "3.100 LOST", "7.500 SAVED", "3.600 SAVED", "3.203 SAVED" };
+        private static readonly string[] SampleSavedLost = { "1.200", "3.100", "7.500", "3.600", "3.203" };
         private static readonly SplitColour[] SampleColour = { SplitColour.AheadGaining, SplitColour.BehindLosing, SplitColour.Gold, SplitColour.Gold, SplitColour.AheadGaining };
         private static readonly string[] SampleLines = { "10:52.310", "4 (2 FINISHED)", "38%", "2:14:05", "2" };
         private static readonly GUIContent SampleText = new GUIContent("SAMPLE");

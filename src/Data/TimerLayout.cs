@@ -42,8 +42,8 @@ namespace ForestOverlay.Data
         /// Decimals says (a whole-second final time reads as a tie); the sample follows (T-0859).
         public static int HeadlineDecimals(int decimals) { return Math.Max(2, Math.Min(3, decimals)); }
 
-        /// A sample number written with 3 decimals ("10:52.310", "1.200 SAVED") cut to the
-        /// Decimals choice (0-3): "10:52.31", "1 SAVED". Edit HUD's finish-screen sample (T-0836).
+        /// A sample number written with 3 decimals ("10:52.310", "1.200") cut to the
+        /// Decimals choice (0-3): "10:52.31", "1". Edit HUD's finish-screen sample (T-0836).
         public static string SampleDecimals(string text, int decimals)
         {
             if (string.IsNullOrEmpty(text)) return text;
