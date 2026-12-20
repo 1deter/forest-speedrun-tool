@@ -156,5 +156,40 @@ namespace ForestOverlay.Tests
             Assert.False(BoxLines.RuleShows(10f, 10f));
             Assert.False(BoxLines.RuleShows(10f, 4f));
         }
+
+        // T-0993: at 1.875 a key edge at 7.5 px and one at 22.5 px must both go up, and every
+        // border is the same number of pixels on all four sides of every cap.
+        [Theory]
+        [InlineData(4f, 1.875f, 8f)]
+        [InlineData(12f, 1.875f, 23f)]
+        [InlineData(0f, 1f, 0f)]
+        public void TiesGoUp(float units, float f, float px)
+        {
+            Assert.Equal(px, BoxLines.SnapPx(units, f));
+        }
+
+        [Fact]
+        public void EveryCapHasOneBorderWidthOnAllSides()
+        {
+            float[] b = new float[8];
+            for (int col = 0; col < 8; col++)
+                for (int row = 0; row < 4; row++)
+                {
+                    float x = 6f + col * 52f, y = 6f + row * 52f;
+                    float line = BoxLines.Cap(x, y, 48f, 48f, 1.5f, 1.875f, b);
+                    Assert.Equal(3f, line);
+                    Assert.Equal(line, b[4] - b[0]);
+                    Assert.Equal(line, b[5] - b[1]);
+                    Assert.Equal(line, b[2] - b[6]);
+                    Assert.Equal(line, b[3] - b[7]);
+                }
+        }
+
+        [Fact]
+        public void ABorderIsAtLeastOnePixel()
+        {
+            float[] b = new float[8];
+            Assert.Equal(1f, BoxLines.Cap(0f, 0f, 20f, 20f, 0.1f, 1f, b));
+        }
     }
 }

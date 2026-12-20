@@ -510,6 +510,17 @@ namespace ForestOverlay.Modules
             GUI.color = keep;
         }
 
+        private static readonly float[] _cap = new float[8];
+
+        // A rect already on whole screen pixels (BoxLines.Cap).
+        private static void FlatPx(Rect r, Color c)
+        {
+            Color keep = GUI.color;
+            GUI.color = new Color(c.r * keep.r, c.g * keep.g, c.b * keep.b, c.a * keep.a);
+            WinPx.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = keep;
+        }
+
         private const float ScreenMargin = 6f;   // the frame's 3 px out + 2 px line, and a pixel to spare
         private static readonly Color IdleEdge = new Color(1f, 1f, 1f, 0.3f), IdleFill = new Color(0f, 0f, 0f, 0.35f);
 
@@ -607,15 +618,20 @@ namespace ForestOverlay.Modules
         private void DrawKey(Cell c, float scale, int colour, bool crosses)
         {
             Rect r = c.Rect;
-            float bw = Mathf.Max(1f, Mathf.Round(1.5f * scale * Fx())) / Fx();
+            // Every edge on a whole screen pixel and the border the same pixels on all four sides
+            // (Data/BoxLines.Cap, T-0993): each edge snapped by itself had a 2 px side on one key
+            // and a 3 px side on the next.
+            float f = Fx();
+            BoxLines.Cap(r.x, r.y, r.width, r.height, 1.5f * scale, f, _cap);
+            Rect outer = new Rect(_cap[0] / f, _cap[1] / f, (_cap[2] - _cap[0]) / f, (_cap[3] - _cap[1]) / f);
             if (c.Down)
             {
-                Flat(r, Colours[colour]);
+                FlatPx(outer, Colours[colour]);
             }
             else
             {
-                Flat(r, IdleEdge);
-                Flat(new Rect(r.x + bw, r.y + bw, Mathf.Max(0f, r.width - 2f * bw), Mathf.Max(0f, r.height - 2f * bw)), IdleFill);
+                FlatPx(outer, IdleEdge);
+                FlatPx(new Rect(_cap[4] / f, _cap[5] / f, (_cap[6] - _cap[4]) / f, (_cap[7] - _cap[5]) / f), IdleFill);
             }
             GUIStyle txt = c.Down ? _txtLit : _txt, nameTxt = c.Down ? _nameLit : _nameTxt;
             // with the remove marks showing, the words sit below the mark's part on the tile (T-0847)
