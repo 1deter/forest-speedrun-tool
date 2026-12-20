@@ -5634,6 +5634,10 @@ withdrew it ten minutes later. Never skip a screen camera mid-frame.
   the drag-away death cutscene (saves, sets its own ~10 s, puts it
   back), the VR pause menu, PlayMaker `SetCameraCullingMask`; our
   CaveSurfaceHide clears bit 26 - change single bits, never assign.
+  Known limit (T-1020): the inventory camera hold sets MainCam's mask to 0 while the
+  inventory is open and puts the saved mask back on Close; our own writers
+  (CameraTrim, DeathSequence) edit the saved mask meanwhile (`InventoryCamHold.Mask` /
+  `SetMask`), but the game's own writers (above) during the hold are lost on Close.
 - **Far shadow** (0.29 ms): re-rendered every main-camera OnPreCull
   (`refresh` 1) along the sun's direction, which moves every frame - a
   skip would change the picture.

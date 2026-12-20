@@ -153,6 +153,7 @@ namespace ForestOverlay.Modules
             _prune.Observe(_loads.InLoad);
             if (finished) PruneAfterLoad();
             if (_holdCam != null) InventoryCamHold.Enabled = _holdCam.Value;
+            InventoryCamHold.Tick();
             _perf.Tick(Ctx.Player, Ctx.Events);
         }
 

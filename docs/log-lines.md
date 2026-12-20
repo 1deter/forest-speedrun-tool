@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-298 prefixes from 1385 log calls.
+298 prefixes from 1386 log calls.
 
 ## `ActionRecorder`
 
@@ -1051,6 +1051,7 @@ Written by InventoryCamHold.cs; info / warning.
 - info `Inventory camera: kept on but not drawing while the inventory is open (closing it skips the camera's 220 ms terrain rebuild).`
 - warning `Inventory camera: not patched - <..> not found.`
 - warning `Inventory camera: not patched - <e.Message>`
+- info `Inventory camera: released without Close (<why>).`
 
 ## `Inventory frame rate`
 

@@ -241,7 +241,7 @@ namespace ForestOverlay.Game
         {
             if (!_surfaceCut) return;
             _surfaceCut = false;
-            if (_surfaceCam != null) _surfaceCam.cullingMask |= TerrainLayerBit;
+            if (_surfaceCam != null) InventoryCamHold.SetMask(_surfaceCam, InventoryCamHold.Mask(_surfaceCam) | TerrainLayerBit);
             int back = 0;
             for (int i = 0; i < _billboardsOff.Count; i++)
                 if (_billboardsOff[i] != null) { _billboardsOff[i].enabled = true; back++; }
@@ -290,9 +290,9 @@ namespace ForestOverlay.Game
             _surfaceCut = true;
             _cutMain = main;
             _surfaceCam = null;
-            if ((main.cullingMask & TerrainLayerBit) != 0)
+            if ((InventoryCamHold.Mask(main) & TerrainLayerBit) != 0)
             {
-                main.cullingMask &= ~TerrainLayerBit;
+                InventoryCamHold.SetMask(main, InventoryCamHold.Mask(main) & ~TerrainLayerBit);
                 _surfaceCam = main;
             }
             for (int i = 0; i < _billboards.Length; i++)

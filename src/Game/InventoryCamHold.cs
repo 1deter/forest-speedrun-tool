@@ -24,12 +24,20 @@ namespace ForestOverlay.Game
     // the game's own (enabled = true, original mask and flags); only which
     // camera draws changes while the inventory is open. Any failure leaves
     // the camera as the game left it.
+    //
+    // Not touched: Time.timeScale and every pause path (PauseTimeInInventory,
+    // Close) - the game's pause on inventory open is separate from the camera.
+    // A hold ends on Close, or from Tick if the inventory ended without it
+    // (restore, load, death). Mask edits by our own code during the hold go
+    // through Mask / SetMask; the game's own writes cannot be caught.
     // ------------------------------------------------------------------
     public static class InventoryCamHold
     {
         public static bool Enabled;
 
         private static FieldInfo _mainCam;       // static LocalPlayer.MainCam
+        private static FieldInfo _inventory;     // static LocalPlayer.Inventory
+        private static MemberInfo _isOpen;       // PlayerInventory.IsOpen (bool), when the game has one
         private static ManualLogSource _log;
         private static Camera _held;             // the camera we left enabled-but-blind
         private static int _mask;
@@ -47,6 +55,14 @@ namespace ForestOverlay.Game
                 MethodInfo open = inv != null ? inv.GetMethod("Open", any, null, Type.EmptyTypes, null) : null;
                 MethodInfo close = inv != null ? inv.GetMethod("Close", any, null, Type.EmptyTypes, null) : null;
                 _mainCam = local != null ? local.GetField("MainCam", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic) : null;
+                _inventory = local != null ? local.GetField("Inventory", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic) : null;
+                if (inv != null && _inventory != null)
+                {
+                    PropertyInfo pp = inv.GetProperty("IsOpen", any);
+                    FieldInfo ff = inv.GetField("IsOpen", any);
+                    if (pp != null && pp.PropertyType == typeof(bool) && pp.GetIndexParameters().Length == 0) _isOpen = pp;
+                    else if (ff != null && ff.FieldType == typeof(bool)) _isOpen = ff;
+                }
                 if (open == null || close == null || _mainCam == null)
                 {
                     log.LogWarning("Inventory camera: not patched - " +
@@ -66,12 +82,11 @@ namespace ForestOverlay.Game
 
         private static void OpenPostfix()
         {
-            if (!Enabled || _held != null) return;
             try
             {
                 Camera cam = _mainCam.GetValue(null) as Camera;
                 if (!Data.CamHoldRule.ShouldHold(Enabled, _held != null, cam != null, cam != null && cam.enabled)) return;
-                _mask = cam.cullingMask;
+                _mask = cam.cullingMask;   // whole mask saved and put back; our own writers go through Mask / SetMask
                 _flags = cam.clearFlags;
                 cam.cullingMask = 0;
                 cam.clearFlags = CameraClearFlags.Nothing;
@@ -84,6 +99,49 @@ namespace ForestOverlay.Game
                 }
             }
             catch (Exception e) { Fail("hold", e); Release(); }
+        }
+
+        /// The camera's culling mask as the game and our other code should see it:
+        /// while the hold has it at 0, the mask it will get back on Close.
+        public static int Mask(Camera cam)
+        {
+            return _held != null && cam == _held ? _mask : cam.cullingMask;
+        }
+
+        /// Writes a culling mask for our own code (CameraTrim, DeathSequence): while the
+        /// hold is on this camera the change goes to the saved mask, so Close restores it.
+        /// (The game's own code assigning the mask during the hold cannot be caught.)
+        public static void SetMask(Camera cam, int mask)
+        {
+            if (_held != null && cam == _held) _mask = mask;
+            else cam.cullingMask = mask;
+        }
+
+        /// Safety release, once a frame from the module's Tick: a restore, load or death can
+        /// end the inventory without Close, which would leave the world camera drawing nothing.
+        public static void Tick()
+        {
+            if (_held == null) return;
+            try
+            {
+                string why = null;
+                Camera now = _mainCam != null ? _mainCam.GetValue(null) as Camera : null;
+                if (_held == null || now != _held) why = "the camera changed";   // destroyed (load) or replaced
+                else if (!InventoryOpen()) why = "the inventory is no longer open";
+                if (why == null) return;
+                Release();
+                if (_log != null) _log.LogInfo("Inventory camera: released without Close (" + why + ").");
+            }
+            catch (Exception e) { Fail("release", e); _held = null; }
+        }
+
+        private static bool InventoryOpen()
+        {
+            if (_isOpen == null) return true;   // no flag found: only the camera check applies
+            object inv = _inventory != null ? _inventory.GetValue(null) : null;
+            if (inv == null) return false;
+            object v = _isOpen is FieldInfo ? ((FieldInfo)_isOpen).GetValue(inv) : ((PropertyInfo)_isOpen).GetValue(inv, null);
+            return !(v is bool) || (bool)v;
         }
 
         private static void ClosePostfix()
