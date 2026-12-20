@@ -81,6 +81,31 @@ namespace ForestOverlay.Data
             return n + 1;
         }
 
+        /// A coordinate on the whole screen pixel it lands on at scale `f`, in pixels: ties go up
+        /// (never Mathf.Round, whose ties go to the even pixel: at 1.875 a key edge at 7.5 went
+        /// up and one at 22.5 went down, and a border snapped as two edges came out 2 px on one
+        /// key and 3 px on the next, T-0993).
+        public static float SnapPx(float units, float f)
+        {
+            return (float)System.Math.Floor(units * f + 0.5f);
+        }
+
+        /// A key cap at (x, y, w, h) in virtual units under scale `f`, its border `line` units
+        /// (at least one pixel), as whole screen pixels into `into`: the outer box x, y, right,
+        /// bottom (0..3) then the inner box (4..7), the border the same pixel count on all four
+        /// sides because the inner box is the outer one less that count, not snapped by itself.
+        /// Returns the border in pixels.
+        public static float Cap(float x, float y, float w, float h, float line, float f, float[] into)
+        {
+            float x0 = SnapPx(x, f), y0 = SnapPx(y, f), x1 = SnapPx(x + w, f), y1 = SnapPx(y + h, f);
+            float b = (float)System.Math.Floor(line * f + 0.5f);
+            if (b < 1f) b = 1f;
+            into[0] = x0; into[1] = y0; into[2] = x1; into[3] = y1;
+            into[4] = x0 + b; into[5] = y0 + b;
+            into[6] = System.Math.Max(x0 + b, x1 - b); into[7] = System.Math.Max(y0 + b, y1 - b);
+            return b;
+        }
+
         /// The x of the hairline between two columns: midway in the `gap` after a left column `leftW` wide.
         public static float RuleX(float leftW, float gap) { return leftW + gap * 0.5f; }
 

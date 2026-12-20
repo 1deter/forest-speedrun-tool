@@ -29,7 +29,12 @@ concept before changing its feature. Where the code lives:
   is **Restart**: F7, the bottom line's RESTART, a death revive, the
   *Restart* button on the editor's Start state row and the Practice tab's
   bottom line (the start strip on top went with T-0884; no Practice mode
-  toggle since T-0574).
+  toggle since T-0574). F7 or the Practice tab's RESTART with the overlay
+  open closes it and the pause menu under it to the game (T-0986; not when
+  the restart is refused, which is said under the button; the editor's
+  Start state Restart keeps the window), as WATCH does for a replay
+  (T-0976) and the zone editor for itself (T-0809): the runner sees the
+  load or the replay, and Esc then belongs to the mode.
 - **Practice mode is the practice file being loaded** (author, 2026-12-12,
   T-0574: no switch, no F9, no `[Runs] PracticeMode`). With it loaded every
   placement at a timed spot arms its run - Restart, Go, a death's restart
@@ -441,8 +446,9 @@ concept before changing its feature. Where the code lives:
   wherever the runner is (EDIT HUD opens from the title's menu too, and
   it edits what it shows). T-0779 (author, 2026-12-16, the closing review
   of the UI pass).
-- **The title screen keeps one line: the version** (T-0604, author
-  2026-12-12; T-0709): `FOREST OVERLAY V0.24.n` beside the game's own
+- **The title screen keeps one line: the key and the version** (T-0604, author
+  2026-12-12; T-0709; the key since T-1018, author QA #43): `F2 TO OPEN OVERLAY -
+  FOREST OVERLAY V0.24.n` (the bound `panel.main` key; left out when unbound) beside the game's own
   `BUILD ID: n` at the bottom right, three font sizes to its left. **The
   game's own menu draws it**: the line is a copy of the game's
   "BUILD ID:" label with the overlay's text (`Game/TitleBuildLabel`;

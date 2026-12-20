@@ -48,12 +48,12 @@ namespace ForestOverlay.Tests
             Assert.Equal("Cave", r.Rows[0].Name);
             Assert.Equal("11.00", r.Rows[0].Time);
             Assert.Equal("-1.00", r.Rows[0].Delta);        // 11 vs 12
-            Assert.Equal("saved 1.00", r.Rows[0].SavedLost);
+            Assert.Equal("1.00", r.Rows[0].SavedLost);
             Assert.True(r.Rows[0].Saved);
             Assert.True(r.Rows[1].Gold);
             Assert.Equal(SplitColour.Gold, r.Rows[1].Colour);
             Assert.Equal("6.00", r.Rows[1].Segment);
-            Assert.Equal("lost 0.50", r.Rows[2].SavedLost); // 9.5 vs the PB's 9
+            Assert.Equal("0.50", r.Rows[2].SavedLost); // 9.5 vs the PB's 9
             Assert.True(r.Rows[2].Lost);
             Assert.False(r.Rows[2].Gold);
             // Best segment, this run's counted (T-0742): 9, the new gold 6, 9.
@@ -103,7 +103,8 @@ namespace ForestOverlay.Tests
             Assert.Equal("New personal best by 1:05.00! (was 3:00.00)", RunResults.PbVerdict(115f, 180f, 2));
             Assert.Equal("even", RunResults.SavedLost(0f, 2));
             Assert.Equal("", RunResults.SavedLost(N, 2));
-            Assert.Equal("saved 0.4", RunResults.SavedLost(-0.4f, 1));
+            Assert.Equal("0.4", RunResults.SavedLost(-0.4f, 1));
+            Assert.Equal("0.4", RunResults.SavedLost(0.4f, 1));   // lost reads the same: the colour says which (T-0994)
             Assert.Equal("vs Last run: no time to compare yet.", RunResults.CompareText("Last run", 10f, N, 2));
             Assert.True(float.IsNaN(RunResults.SumOfBestAfter(new[] { N, 5f }, new[] { N, 10f })));
             Assert.Equal(7f, RunResults.SumOfBestAfter(new[] { N, 5f }, new[] { 2f, 10f }));

@@ -38,6 +38,7 @@ namespace ForestOverlay.Game
     {
         private static FieldInfo _create;        // static LocalPlayer.Create
         private static FieldInfo _mode;          // Create.CreateMode
+        private static FieldInfo _ghost;         // Create._currentGhost
         private static FieldInfo _blueprint;     // Create._currentBlueprint
         private static FieldInfo _type;          // BuildingBlueprint._type
         private static FieldInfo _lockPlace;     // Create.LockPlace
@@ -67,7 +68,10 @@ namespace ForestOverlay.Game
                 object create;
                 if (!Live(out create)) return "";
                 string was = Current(create);
-                if (!(bool)_mode.GetValue(create)) return "";
+                // T-0987: the overlay / pause puts CreateMode down without destroying the
+                // ghost (bridge, 2026-12-20), so the held ghost counts too.
+                bool ghost = _ghost != null && IsSet(_ghost.GetValue(create));
+                if (!Data.PutAwayGuard.Needed((bool)_mode.GetValue(create), ghost)) return "";
                 _cancel.Invoke(create, null);
                 return "put the blueprint" + (was.Length > 0 ? " (" + was + ")" : "") + " away";
             }
@@ -99,6 +103,13 @@ namespace ForestOverlay.Game
             {
                 return "pulling out blueprint " + type + " failed: " + (ex.InnerException ?? ex).Message;
             }
+        }
+
+        private static bool IsSet(object o)
+        {
+            if (o == null) return false;
+            UnityEngine.Object u = o as UnityEngine.Object;
+            return !(u == null && o is UnityEngine.Object);
         }
 
         private static string Current(object create)
@@ -135,6 +146,7 @@ namespace ForestOverlay.Game
             _mode = create.GetField("CreateMode", inst);
             _blueprint = create.GetField("_currentBlueprint", inst);
             _type = blueprint.GetField("_type", inst);
+            _ghost = create.GetField("_currentGhost", inst);   // null: PutAway falls back to the mode flag
             _lockPlace = create.GetField("LockPlace", inst);
             _cancel = create.GetMethod("CancelPlace", inst, null, Type.EmptyTypes, null);
             MethodInfo build = create.GetMethod("CreateBuilding", inst, null, new[] { _types }, null);

@@ -103,6 +103,10 @@ namespace ForestOverlay.Data
         // One panel: the pick on top where the box was, the other choices under
         // it, the pick not repeated; a group heading with nothing left under it goes.
 
+        /// How far an open list's text moves in so the lit band can hang `hang` left of it: a row at the page's
+        /// edge (x under `hang`) has no room, so the band starts at the edge and the text sits `hang` in (T-1013).
+        public static float TextShift(float rowX, float hang) { return Math.Max(0f, hang - rowX); }
+
         public const float BoxH = 32f;       // the box in the fullscreen menu
         public const float OverRowH = 30f;   // the panel's rows
 

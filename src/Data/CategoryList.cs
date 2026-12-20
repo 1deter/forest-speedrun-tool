@@ -158,5 +158,23 @@ namespace ForestOverlay.Data
             if (!OnList) { OnList = true; Focus = pickedRow; return true; }
             return false;
         }
+
+        private int _backFrame = int.MinValue / 2;
+
+        /// Back for one Esc: a second step asked within EscFrames of the last one is taken for the
+        /// same press reaching LeaveMenuLevel twice (the pause menu's Esc read through
+        /// PauseMenuEntry -> AskLeaveFocus, and the window's own EscLeavesBox / TakesEscStep), and is
+        /// dropped; which two fired is for the in-game check to confirm - Esc
+        /// on RULES left the category too (T-1014, author QA 2026-12-19 #46).
+        public bool BackOnce(int pickedRow, int frame)
+        {
+            if (frame - _backFrame <= EscFrames && frame >= _backFrame) return false;
+            if (!Back(pickedRow)) return false;
+            _backFrame = frame;
+            return true;
+        }
+
+        /// Frames one Esc press can be seen in by the two paths.
+        public const int EscFrames = 2;
     }
 }

@@ -27,6 +27,16 @@ namespace ForestOverlay.Data
             return Watermark.Word + " V" + version;
         }
 
+        /// The version line with the overlay key named once in front of it
+        /// (T-1018, author's QA 2026-12-19: the title had no sign of the
+        /// overlay): "F2 TO OPEN OVERLAY - FOREST OVERLAY V0.24.n". An
+        /// unbound or unknown key is left out.
+        public static string Text(string version, string key)
+        {
+            if (string.IsNullOrEmpty(key) || key == "(unbound)") return Text(version);
+            return key.ToUpperInvariant() + " TO OPEN OVERLAY - " + Text(version);
+        }
+
         /// A label's two side anchors: units from the screen's right edge
         /// (negative = to its left).
         public struct Sides

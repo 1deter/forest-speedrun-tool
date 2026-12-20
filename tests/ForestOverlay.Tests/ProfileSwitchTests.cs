@@ -84,6 +84,40 @@ namespace ForestOverlay.Tests
             Assert.Contains(@"cd /d ""C:\""", a);
         }
 
+        [Fact]
+        public void HiddenScriptDropsTheMinimizedReopen()
+        {
+            string hidden = ProfileSwitch.RelaunchScript(1, @"C:\TheForest.exe", true);
+            string shown = ProfileSwitch.RelaunchScript(1, @"C:\TheForest.exe");
+            Assert.DoesNotContain("/min", hidden);
+            Assert.Contains("/min", shown);
+            Assert.Contains("PID eq 1", hidden);
+        }
+
+        [Fact]
+        public void VbsRunsTheCmdWithWindowStyleZeroAndDeletesItself()
+        {
+            string v = ProfileSwitch.RelaunchVbs(@"C:\Users\Ana Müller\AppData\Local\Temp\ForestOverlay-relaunch.cmd");
+            Assert.Contains("Run \"\"\"C:\\Users\\Ana Müller\\AppData\\Local\\Temp\\ForestOverlay-relaunch.cmd\"\"\", 0, False", v);
+            Assert.Contains("DeleteFile WScript.ScriptFullName", v);
+            Assert.Equal(v.Split('\n').Length, v.Split(new[] { "\r\n" }, System.StringSplitOptions.None).Length);
+        }
+
+        [Fact]
+        public void VbsIsWrittenAsUtf16LittleEndianWithABom()
+        {
+            byte[] b = ProfileSwitch.VbsBytes("Aü");
+            Assert.Equal(new byte[] { 0xFF, 0xFE, 0x41, 0x00, 0xFC, 0x00 }, b);
+            Assert.Equal(new byte[] { 0xFF, 0xFE }, ProfileSwitch.VbsBytes(null));
+        }
+
+        [Fact]
+        public void RouteLineSaysWhichRoute()
+        {
+            Assert.Contains("hidden through wscript", ProfileSwitch.RelaunchRouteLine(true, null));
+            Assert.Contains(".cmd through explorer", ProfileSwitch.RelaunchRouteLine(false, null));
+        }
+
         [Theory]
         [InlineData(@"C:\Games\The Forest\TheForest.exe", @"C:\Games\The Forest", "TheForest.exe")]
         [InlineData(@"D:/Steam/The Forest/TheForest.exe", @"D:/Steam/The Forest", "TheForest.exe")]
@@ -96,6 +130,22 @@ namespace ForestOverlay.Tests
             ProfileSwitch.SplitWindowsPath(path, out d, out n);
             Assert.Equal(dir, d);
             Assert.Equal(name, n);
+        }
+
+        [Fact]
+        public void VbsRoute_OnlyWhenVeryLikelyToRun()
+        {
+            string ok = "\"C:\\Windows\\System32\\WScript.exe\" \"%1\" %*";
+            Assert.Null(ProfileSwitch.VbsRouteSkipReason(true, true, null, null, ok));
+            Assert.Null(ProfileSwitch.VbsRouteSkipReason(true, true, 1, 1, "cscript.exe //nologo %1"));
+            Assert.NotNull(ProfileSwitch.VbsRouteSkipReason(false, true, null, null, ok));
+            Assert.NotNull(ProfileSwitch.VbsRouteSkipReason(true, true, 0, null, ok));
+            Assert.NotNull(ProfileSwitch.VbsRouteSkipReason(true, true, null, 0, ok));
+            Assert.NotNull(ProfileSwitch.VbsRouteSkipReason(true, true, null, null, null));
+            Assert.NotNull(ProfileSwitch.VbsRouteSkipReason(true, true, null, null, "notepad.exe %1"));
+            Assert.NotNull(ProfileSwitch.VbsRouteSkipReason(true, false, null, null, ok));
+            Assert.Contains("VBScript", ProfileSwitch.VbsRouteSkipReason(true, false, null, null, ok));
+            Assert.Contains("turned off", ProfileSwitch.RelaunchRouteLine(false, "Windows Script Host is turned off"));
         }
 
         [Fact]

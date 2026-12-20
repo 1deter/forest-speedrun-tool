@@ -577,6 +577,18 @@ namespace ForestOverlay.Modules
             // runs over game time: F7 in the ESC menu sat half-loaded until
             // the menu closed (runner Tom). Closed first - before the busy
             // check, so a restore already waiting on the menu goes on too.
+            // F7 or the Practice tab's RESTART with the overlay open goes to the game, as the zone
+            // editor does: the runner sees the load, not the menu (T-0986, author QA 2026-12-19 #13).
+            // Not when the restart is about to be refused (a load or savestate action still running, a run
+            // spot with no run start): that refusal is said under the button, so the window stays.
+            bool refused = runStart
+                ? Ctx.RunStart == null || Ctx.RunStart.Busy || _savestates.Busy
+                : _savestates != null && _savestates.Busy && _savestates.HasStartState(s);
+            if ((from == RestartFrom.Key || from == RestartFrom.Strip) && !refused && Host != null && Host.AnyPanelOpen())
+            {
+                Host.CloseAllToGame();
+                Ctx.Log.LogInfo("Restart '" + s.Id + "': the overlay closed to the game.");
+            }
             string menu = MenuClose.IfOpen();
             if (menu.Length > 0) Ctx.Log.LogInfo("Restart '" + s.Id + "': " + menu + ".");
 
@@ -1226,7 +1238,6 @@ namespace ForestOverlay.Modules
                 {
                     Rect fr = new Rect(0f, fy, ListWidth, FindH);
                     bool fh = MenuRows.Hot(fr);
-                    MenuRows.RowLine(0f, fy, ListWidth);
                     if (_filter.Length > 0)
                     {
                         if (!ReferenceEquals(_filterShownFor, _filter)) { _filterShownFor = _filter; _filterShown.text = _filter; }
@@ -1235,6 +1246,7 @@ namespace ForestOverlay.Modules
                     }
                     else MenuRows.Text(fr, _page == SpotPage.Online ? FindHintOnline : FindHint, MenuRows.DenseLabelSize, TextAnchor.MiddleLeft, fh ? MenuRows.Hover : MenuRows.Grey, false);
                     if (MenuRows.Click(new Rect(0f, fy, ListWidth - 24f, FindH))) { _finding = true; _findFrom = _filter; }
+                    FindEdge(fy, false);
                 }
                 else if (MenuRows.Pressed && !new Rect(0f, fy, ListWidth, FindH).Contains(WinPx.Mouse))
                 {
@@ -1249,7 +1261,8 @@ namespace ForestOverlay.Modules
                 {
                     string typed;
                     float ry = fy;
-                    CaretEdit.Result r = MenuRows.FieldRow(0f, ref ry, ListWidth, FindRow, _findField, _page == SpotPage.Online ? FindHintOnline : FindHint, true, _filter, out typed);
+                    CaretEdit.Result r = MenuRows.FieldRow(0f, ref ry, ListWidth, FindRow, _findField, _page == SpotPage.Online ? FindHintOnline : FindHint, true, _filter, false, out typed);
+                    FindEdge(fy, true);
                     if (r != CaretEdit.Result.None && r != CaretEdit.Result.Typed) _finding = false;
                     if (!string.Equals(typed, _filter)) { _filter = typed; RebuildVisible(); }
                     // ENTER on a name nothing matches makes a spot here (stage 2); then its group is typed
@@ -1262,7 +1275,7 @@ namespace ForestOverlay.Modules
             float listTop = ListTop;
             Rect listArea = new Rect(0, listTop, ListWidth, _tabH - listTop - 4f);
             if (_page == SpotPage.Online) DrawOnlineList(listArea); else DrawList(listArea);
-            MenuRows.Fill(new Rect(RuleX, 0f, 1f, Mathf.Min(RuleH, _tabH)), MenuRows.Line);
+            MenuRows.Fill(new Rect(RuleX, 0f, MenuRows.Px, Mathf.Min(RuleH, _tabH)), MenuRows.Line);
 
             float fw, ex, paneW;
             PracticeLayout.Frames(w, PaneX, PaneMaxW, FrameGap, out paneW, out fw, out ex);
@@ -1330,6 +1343,15 @@ namespace ForestOverlay.Modules
             "Restore the selected spot's start state and go there (F7). On a timed segment it arms the run.");
 
         private static readonly GUIContent FindHint = new GUIContent("Find or create");
+        private static readonly GUIContent NoSpotsYet = new GUIContent("No spots yet. Type a name above and press ENTER to make one here.");
+        private static readonly Color FindEdgeGrey = new Color(0.4f, 0.4f, 0.4f, 1f);   // the mock's #666 under the field
+
+        /// The find field's edge: the mock's `.find` has a 1 px line under it (grey, yellow while typing) and none over it,
+        /// so the page row's underline is the only rule above the field (T-0989).
+        private void FindEdge(float fy, bool typing)
+        {
+            MenuRows.Fill(new Rect(0f, fy + FindH - MenuRows.Px, ListWidth, MenuRows.Px), typing ? MenuRows.Yellow : FindEdgeGrey);
+        }
         private static readonly GUIContent ClearMark = new GUIContent("\u00d7");
         private static readonly GUIContent ZonesText = new GUIContent("Zones");
         private static readonly GUIContent[] ZoneWords = { new GUIContent("ALL"), new GUIContent("NEXT ONLY"), new GUIContent("OFF") };
@@ -1444,6 +1466,7 @@ namespace ForestOverlay.Modules
         private void DrawList(Rect area)
         {
             int total = Mathf.Min(_rows.Count, _rowLabels.Count);
+            if (total == 0 && _filter.Length == 0) { UiText.DrawDim(area.x, area.y + 4f, area.width, NoSpotsYet); return; }   // an empty LOCAL says so (T-0989)
             // the first band's own ground (DenseGap) sits in the find line's 14 px margin: the band's top is at
             // the mock's 300, not 8 px under it (T-0929)
             float top = area.y - MenuRows.DenseGap;

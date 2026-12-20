@@ -52,8 +52,7 @@ namespace ForestOverlay.Data
         /// fractional step blended into a smear (T-0522).
         public static int OutlinePx(int screenH)
         {
-            int px = (int)Math.Floor(TextOutline.UnitPx(screenH) + 0.5f);
-            return px < 1 ? 1 : px;
+            return (int)TextOutline.WholePx(screenH);
         }
 
         /// A position in screen pixels on a whole pixel.

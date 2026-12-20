@@ -63,7 +63,7 @@ namespace ForestOverlay.Modules
             "The ghost, the replay's buildings and markers, and the comparison line while you watch it.");
         private static readonly GUIContent TipLineOpacity = new GUIContent("This run's line, the comparison's and the red one.");
         private static readonly GUIContent TipKeepDone = new GUIContent("On: the line of the run just finished stays drawn until the next run starts.");
-        private static readonly GUIContent TipOwnLive = new GUIContent("Off: this run's line is hidden while a run is going. The comparison line is unchanged.");
+        private static readonly GUIContent TipOwnLive = new GUIContent("Draw your own line as you run. Off: it is hidden until the run ends.");
         private static readonly GUIContent TipLineWidth = new GUIContent("How thick the run lines and the ghost are drawn, in pixels on a 1080p screen.");
 
         private float LineOpacity { get { return _lineOpacityNow >= 0f ? _lineOpacityNow : _lineOpacity.Value; } }

@@ -324,15 +324,71 @@ namespace ForestOverlay.Modules
         // the game lives, and the game's environment turns BepInEx off in a
         // child (ProfileSwitch.RelaunchScript). The patcher installs a staged
         // update on that start.
-        private static void Relaunch()
+        private void Relaunch()
         {
             System.Diagnostics.Process self = System.Diagnostics.Process.GetCurrentProcess();
-            string script = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ForestOverlay-relaunch.cmd");
-            System.IO.File.WriteAllText(script, ProfileSwitch.RelaunchScript(self.Id, self.MainModule.FileName), new System.Text.UTF8Encoding(false));
-            System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo("explorer.exe", "\"" + script + "\"");
+            string tmp = System.IO.Path.GetTempPath();
+            string script = System.IO.Path.Combine(tmp, "ForestOverlay-relaunch.cmd");
+            string vbs = System.IO.Path.Combine(tmp, "ForestOverlay-relaunch.vbs");
+            string handed = script;
+            bool hidden = false;
+            string skip = VbsSkipReason();
+            if (skip == null)
+            {
+                try
+                {
+                    System.IO.File.WriteAllBytes(vbs, ProfileSwitch.VbsBytes(ProfileSwitch.RelaunchVbs(script)));
+                    hidden = true;
+                    handed = vbs;
+                }
+                catch (System.Exception ex) { skip = "the .vbs could not be written (" + ex.Message + ")"; }
+            }
+            System.IO.File.WriteAllText(script, ProfileSwitch.RelaunchScript(self.Id, self.MainModule.FileName, hidden), new System.Text.UTF8Encoding(false));
+            Ctx.Log.LogInfo("Update: relaunch route - " + ProfileSwitch.RelaunchRouteLine(hidden, skip));
+            System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo("explorer.exe", "\"" + handed + "\"");
             psi.UseShellExecute = false;
             System.Diagnostics.Process.Start(psi);
             Application.Quit();
+        }
+
+        // Reads what decides whether a .vbs will run (Windows only); any failure means the .cmd route.
+        private static string VbsSkipReason()
+        {
+            try
+            {
+                string sys = System.Environment.GetFolderPath(System.Environment.SpecialFolder.System);
+                bool exists = sys.Length > 0 && System.IO.File.Exists(System.IO.Path.Combine(sys, "wscript.exe"));
+                const string wsh = @"Software\Microsoft\Windows Script Host\Settings";
+                int? user = RegInt(Microsoft.Win32.Registry.CurrentUser, wsh, "Enabled");
+                int? machine = RegInt(Microsoft.Win32.Registry.LocalMachine, wsh, "Enabled");
+                string progId = null;
+                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.vbs\UserChoice"))
+                    if (k != null) progId = k.GetValue("ProgId") as string;
+                if (string.IsNullOrEmpty(progId))
+                    using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey(".vbs"))
+                        if (k != null) progId = k.GetValue(null) as string;
+                string cmd = null;
+                if (!string.IsNullOrEmpty(progId))
+                    using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey(progId + @"\shell\open\command"))
+                        if (k != null) cmd = k.GetValue(null) as string;
+                bool engine = sys.Length > 0 && System.IO.File.Exists(System.IO.Path.Combine(sys, "vbscript.dll"));
+                if (engine)
+                    using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey(@"CLSID\{B54F3741-5B07-11cf-A4B0-00AA004A55E8}\InprocServer32"))
+                        engine = k != null;
+                return ProfileSwitch.VbsRouteSkipReason(exists, engine, user, machine, cmd);
+            }
+            catch (System.Exception ex) { return "the system settings could not be read (" + ex.Message + ")"; }
+        }
+
+        private static int? RegInt(Microsoft.Win32.RegistryKey root, string path, string name)
+        {
+            using (Microsoft.Win32.RegistryKey k = root.OpenSubKey(path))
+            {
+                if (k == null) return null;
+                object v = k.GetValue(name);
+                if (v == null) return null;
+                try { return System.Convert.ToInt32(v); } catch (System.Exception) { return null; }
+            }
         }
 
         // ---- The run tool / practice tool switch (T-0562) ----
@@ -591,7 +647,7 @@ namespace ForestOverlay.Modules
                 Rect r = new Rect(ax, y + 4f, aw, HeadH - 8f);
                 bool hot = MenuRows.Hot(r);
                 Color tint = hot ? MenuRows.Hover : _line.ActionYellow ? MenuRows.Yellow : MenuRows.White;
-                MenuRows.KeyCap(r.x, cy, EnterText, tint);
+                MenuRows.KeyCap(r.x, cy, EnterText, hot ? MenuRows.Hover : MenuRows.Dim);   // a key cap is dim, the word carries the colour (mock .act span, T-0990)
                 MenuRows.Text(new Rect(r.x + _capW + 12f, y, _actW + 2f, HeadH), _actionText, ActSize, TextAnchor.MiddleLeft, tint, false);
                 if (MenuRows.Click(r)) DoAction("click");
             }
@@ -607,8 +663,10 @@ namespace ForestOverlay.Modules
             }
             y += 14f;
 
-            // the Tool row, between two rules
-            MenuRows.RowLine(x, y, colW);
+            // the Tool row, between two rules - drawn straight, not by RowLine: RowLine leaves out a rule
+            // where another page's last band happened to end (its band end is never cleared), and the
+            // author found these two missing (QA #38, card 2026-12-20, T-0990)
+            MenuRows.Fill(new Rect(x, y, colW, MenuRows.Px), MenuRows.Line);
             MenuRows.Text(new Rect(x, y, colW * 0.5f, RowH), ToolText, RowSize, TextAnchor.MiddleLeft, MenuRows.White, false);
             bool run = RunToolLoaded;
             bool pracOff = PackNotLoaded() || _switching;
@@ -616,7 +674,7 @@ namespace ForestOverlay.Modules
             Seg(new Rect(rxs, y, _runW + 2f, RowH), RunText, run, _switching);
             Seg(new Rect(px, y, _pracW + 2f, RowH), PracticeText, !run, pracOff && run);
             y += RowH;
-            MenuRows.RowLine(x, y, colW);
+            MenuRows.Fill(new Rect(x, y, colW, MenuRows.Px), MenuRows.Line);
             y += 8f;
 
             if (PackNotLoaded())
@@ -742,14 +800,14 @@ namespace ForestOverlay.Modules
             float kw = MenuRows.Width(EscText, 10, false) + 12f, bkw = MenuRows.Width(BackText, ActSize, false);
             Rect back = new Rect(x, y, kw + 12f + bkw + 2f, 26f);
             Color bt = MenuRows.Hot(back) ? MenuRows.Hover : MenuRows.White;
-            MenuRows.KeyCap(x, y + 13f, EscText, bt);
+            MenuRows.KeyCap(x, y + 13f, EscText, MenuRows.Hot(back) ? MenuRows.Hover : MenuRows.Dim);   // dim caps, as the mock (T-0990)
             MenuRows.Text(new Rect(x + kw + 12f, y, bkw + 2f, 26f), BackText, ActSize, TextAnchor.MiddleLeft, bt, false);
             if (MenuRows.Click(back)) { CloseSwitch("BACK"); return; }
 
             float gw = MenuRows.Width(_boxGo, ActSize, false);
             Rect go = new Rect(x + iw - _capW - 12f - gw - 2f, y, _capW + 12f + gw + 2f, 26f);
             Color gt = MenuRows.Hot(go) ? MenuRows.Hover : MenuRows.Yellow;
-            MenuRows.KeyCap(go.x, y + 13f, EnterText, gt);
+            MenuRows.KeyCap(go.x, y + 13f, EnterText, MenuRows.Hot(go) ? MenuRows.Hover : MenuRows.Dim);
             MenuRows.Text(new Rect(go.x + _capW + 12f, y, gw + 2f, 26f), _boxGo, ActSize, TextAnchor.MiddleLeft, gt, false);
             if (MenuRows.Click(go)) { BoxGoes("click"); return; }
             // a click in the box that hits nothing is the box's

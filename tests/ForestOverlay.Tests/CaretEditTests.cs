@@ -125,5 +125,63 @@ namespace ForestOverlay.Tests
             Assert.True(SliderNumber.Bad("1x", 2f, 100f));
             Assert.True(SliderNumber.Bad("-", 2f, 100f));
         }
+
+        [Fact]
+        public void CtrlA_SelectsAll_BackspaceClears_LetterReplaces()
+        {
+            // T-1005 (author QA 2026-12-19 #17): Ctrl+A selects, then Backspace or a letter takes it all
+            CaretEdit e = new CaretEdit();
+            e.Begin(1, "Deter", false);
+            e.SelectAll();
+            Assert.True(e.AllSelected);
+            Assert.Equal(CaretEdit.Result.None, e.Key(false, false, false, '\0'));   // Ctrl / Shift alone
+            Assert.True(e.AllSelected);
+            Assert.Equal(CaretEdit.Result.Typed, e.Key(false, false, true, '\0'));
+            Assert.Equal("", e.Text);
+            Assert.False(e.AllSelected);
+
+            e.Begin(1, "Deter", false);
+            e.SelectAll();
+            Assert.Equal(CaretEdit.Result.Typed, e.Key(false, false, false, 'm'));
+            Assert.Equal("m", e.Text);
+            Assert.False(e.AllSelected);
+        }
+
+        [Fact]
+        public void CtrlA_OnEmpty_SelectsNothing_AndBeginForgetsIt()
+        {
+            CaretEdit e = new CaretEdit();
+            e.Begin(1, "", false);
+            e.SelectAll();
+            Assert.False(e.AllSelected);
+            e.Begin(1, "ab", false);
+            e.SelectAll();
+            e.Begin(2, "cd", false);
+            Assert.False(e.AllSelected);
+            Assert.Equal(CaretEdit.Result.Typed, e.Key(false, false, true, '\0'));
+            Assert.Equal("c", e.Text);
+        }
+
+        [Fact]
+        public void CtrlA_ThenEscape_PutsBackWhatWasThere()
+        {
+            CaretEdit e = new CaretEdit();
+            e.Begin(1, "Deter", false);
+            e.SelectAll();
+            Assert.Equal(CaretEdit.Result.Cancel, e.Key(false, true, false, '\0'));
+            Assert.Equal("Deter", e.Cancel());
+            Assert.False(e.AllSelected);
+        }
+
+        [Fact]
+        public void CaretBlink_SolidAfterAKey_ThenOnOff()
+        {
+            // T-1013 (author QA 2026-12-19 #45): the caret blinks like a text field's
+            Assert.True(CaretBlink.On(10f, 10f));
+            Assert.True(CaretBlink.On(10f + CaretBlink.Half * 0.9f, 10f));
+            Assert.False(CaretBlink.On(10f + CaretBlink.Half * 1.5f, 10f));
+            Assert.True(CaretBlink.On(10f + CaretBlink.Half * 2.5f, 10f));
+            Assert.False(CaretBlink.On(10f + CaretBlink.Half * 3.5f, 10f));
+        }
     }
 }

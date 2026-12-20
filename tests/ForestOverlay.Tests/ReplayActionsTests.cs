@@ -40,6 +40,25 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AStreamOfRepeatsDoesNotChainIntoOneMark()
+        {
+            // T-0973: walkway pieces every 2 s from 2 s to 84 s were one "x42" mark at 2 s.
+            var events = new List<RunEvent>();
+            for (float t = 2f; t <= 84f; t += 2f) events.Add(E(t, RunAudit.Crafted, "Walkway"));
+            var g = new List<ReplayActions.Group>();
+            ReplayActions.Merge(events, g);
+            Assert.True(g.Count > 1);
+            int n = 0;
+            foreach (var m in g)
+            {
+                Assert.True(m.Last - m.T <= ReplayActions.MergeSeconds);
+                n += m.Count;
+            }
+            Assert.Equal(events.Count, n);
+            Assert.True(g[g.Count - 1].T > 70f);
+        }
+
+        [Fact]
         public void AnotherActionBetweenEndsTheRun()
         {
             var events = new List<RunEvent> { E(1f, RunAudit.Used, "Soda"), E(2f, RunAudit.Crafted, "Stick"), E(3f, RunAudit.Used, "Soda") };
