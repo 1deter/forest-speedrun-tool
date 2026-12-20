@@ -101,11 +101,21 @@ namespace ForestOverlay.Modules
         }
 
 
+        // The menu field label: bold like the list it opens (author, 2026-12-20, T-1013).
+        private GUIStyle _mlabBold, _mlabBoldOn, _mlabBoldFrom, _mlabBoldOnFrom;
+        private GUIStyle MLabelStyle(bool open)
+        {
+            GUIStyle from = St(13, TextAnchor.MiddleLeft, CGrey), fromOn = St(13, TextAnchor.MiddleLeft, CAccent);
+            if (!ReferenceEquals(from, _mlabBoldFrom)) { _mlabBoldFrom = from; _mlabBold = new GUIStyle(from); _mlabBold.fontStyle = FontStyle.Bold; }
+            if (!ReferenceEquals(fromOn, _mlabBoldOnFrom)) { _mlabBoldOnFrom = fromOn; _mlabBoldOn = new GUIStyle(fromOn); _mlabBoldOn.fontStyle = FontStyle.Bold; }
+            return open ? _mlabBoldOn : _mlabBold;
+        }
+
         // A field's label and place; wraps to a new row when it would overflow (the boxes are 32 high, 12 apart).
         private float MField(ref float x, ref float y, float w, float fw, GUIContent label, float labelW, Dropdown dd)
         {
             if (x > 0f && x + fw > w) { x = 0f; y += DropdownMath.BoxH + 12f + _ddExtra; _ddExtra = 0f; }
-            WinPx.Label(new Rect(x, y, labelW, DropdownMath.BoxH), label, St(13, TextAnchor.MiddleLeft, dd.IsOpen ? CAccent : CGrey));
+            WinPx.Label(new Rect(x, y, labelW, DropdownMath.BoxH), label, MLabelStyle(dd.IsOpen));
             float at = x;
             x += fw + 30f;
             return at;

@@ -211,7 +211,7 @@ namespace ForestOverlay.Modules
             if (_mlabK != WinPx.K)
             {
                 _mlabK = WinPx.K;
-                GUIStyle ls = St(13, TextAnchor.MiddleLeft, CGrey);
+                GUIStyle ls = MLabelStyle(false);
                 _mlabDiffW = WinPx.CalcSize(ls, LabDiff).x;
                 _mlabSpawnW = WinPx.CalcSize(ls, LabSpawn).x;
                 _mlabCmpW = WinPx.CalcSize(ls, LabCmp).x;
