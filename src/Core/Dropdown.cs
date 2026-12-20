@@ -17,7 +17,8 @@ namespace ForestOverlay.Core
     //     the caller's label takes LabelTint (the menu's yellow while open);
     //   - the pick turns grey on the row's value with a yellow caret after it;
     //     typed letters replace it and narrow the list, matched letters yellow
-    //     (every list, short ones too); arrows + Enter or a click choose; the
+    //     (every list but a NoFilter one, the game's tint list: no caret, no letters, T-0997);
+    //     arrows + Enter or a click choose; the
     //     pick and the choices taken elsewhere (SetTaken) are not offered; a
     //     list with nothing to offer shows no chevron and does not open (a
     //     FreeText list still opens: it takes a new value);
@@ -513,7 +514,7 @@ namespace ForestOverlay.Core
             // Ctrl+A selected the typed letters (T-0998): they sit on the selection tint until Backspace or a letter
             if (typed && _pick.AllSelected) MenuRows.Fill(new Rect(vr - vw - 1f, row.y + (row.height - ch) * 0.5f, vw + 2f, ch), MenuRows.SelectionTint);
             if (c != GUIContent.none) Tinted(new Rect(vx, row.y, vr - vx, row.height), c, _inValue, typed ? MenuRows.White : MenuRows.Grey);
-            if (MenuRows.CaretOn) MenuRows.Fill(new Rect(vr + 2f, row.y + (row.height - ch) * 0.5f, Mathf.Max(MenuRows.Px, 1.5f), ch), MenuRows.Yellow);
+            if (MenuRows.CaretOn && !_pick.NoFilter) MenuRows.Fill(new Rect(vr + 2f, row.y + (row.height - ch) * 0.5f, Mathf.Max(MenuRows.Px, 1.5f), ch), MenuRows.Yellow);
         }
 
         private string _typedFor, _emptyFor, _emptyUpper = "";

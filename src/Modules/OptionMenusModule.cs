@@ -20,7 +20,7 @@ namespace ForestOverlay.Modules
     //     flips it); a longer list as its value and one thin chevron; values
     //     and chevrons 8 units off the row's right edge;
     //   - the open list in place under its row (Core/Dropdown.Draw, the one
-    //     list form: 8 rows, typing only on a long list (T-0997), one row per wheel step, the
+    //     list form: 8 rows, typing on the value (not on the tint list, T-0997), one row per wheel step, the
     //     flat bar); the game's rows cannot move down, so the list lies over
     //     them on the menu's black; a list that would run off the screen's
     //     bottom opens upward (Dropdown.CoverBottom, I-0207);
@@ -125,8 +125,10 @@ namespace ForestOverlay.Modules
             List<string> choices = OptionMenus.Items(row);
             if (choices == null) return;
             _row = row;
-            _items = OptionRows.Items(OptionMenus.Name(row), choices);   // the choices by name: the cube pictures drew oddly in a list (T-0997)
-            _dd.NoFilter = choices.Count <= ListWindow.MaxRows;   // a short fixed list is a plain pick list; a long one (language) still takes letters
+            // the choices by name until the game's own tint pictures are confirmed (author's card 2026-12-20:
+            // the game's cubes; our drawn ones looked odd, T-0997)
+            _items = OptionRows.Items(OptionMenus.Name(row), choices);
+            _dd.NoFilter = OptionMenus.Swatch(row);   // the tint list is a plain pick list, no typing (author QA #41); other lists keep theirs
             _openChoices = new string[choices.Count];
             choices.CopyTo(_openChoices);
             _dd.SetItems(_items);
