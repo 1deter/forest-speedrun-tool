@@ -55,7 +55,7 @@ namespace ForestOverlay.Game
                     if (mf == null || rd == null || mf.sharedMesh == null || rd.sharedMaterial == null || !rd.sharedMaterial.HasProperty(TintId))
                     { why = "no " + Cubes[c] + " mesh or material"; return null; }
                     mesh[c] = mf.sharedMesh; shared[c] = rd.sharedMaterial;
-                    pos[c] = game.transform.InverseTransformPoint(t.position);
+                    pos[c] = inv * (t.position - game.transform.position);   // unscaled: the camera sits under the UI root's 0.0025 scale, the cube's size is in world units (as BuildWatch.LocalBox)
                     rot[c] = inv * t.rotation;
                     scale[c] = t.lossyScale;
                     Bounds b = mesh[c].bounds;
@@ -163,7 +163,7 @@ namespace ForestOverlay.Game
             catch (Exception ex) { why = ex.GetType().Name + " " + ex.Message; Free(result); return null; }
             finally
             {
-                if (rt != null) { RenderTexture.active = null; rt.Release(); UnityEngine.Object.Destroy(rt); }
+                if (rt != null) { if (RenderTexture.active == rt) RenderTexture.active = null; rt.Release(); UnityEngine.Object.Destroy(rt); }
                 if (mats != null)
                     for (int i = 0; i < mats.Length; i++)
                         for (int c = 0; mats[i] != null && c < mats[i].Length; c++) if (mats[i][c] != null) UnityEngine.Object.Destroy(mats[i][c]);
