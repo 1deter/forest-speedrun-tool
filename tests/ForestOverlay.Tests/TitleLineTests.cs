@@ -10,6 +10,17 @@ namespace ForestOverlay.Tests
     public class TitleLineTests
     {
         [Fact]
+        public void NamesTheOverlayKeyOnceInCapitals()
+        {
+            // T-1018
+            Assert.Equal("F2 TO OPEN OVERLAY - FOREST OVERLAY V0.24.456", TitleLine.Text("0.24.456", "F2"));
+            Assert.Equal("KEYPAD ENTER TO OPEN OVERLAY - FOREST OVERLAY V0.24.456", TitleLine.Text("0.24.456", "Keypad Enter"));
+            Assert.Equal("FOREST OVERLAY V0.24.456", TitleLine.Text("0.24.456", ""));
+            Assert.Equal("FOREST OVERLAY V0.24.456", TitleLine.Text("0.24.456", "(unbound)"));
+            Assert.Equal("FOREST OVERLAY V0.24.456", TitleLine.Text("0.24.456", null));
+        }
+
+        [Fact]
         public void TextIsTheMenuTitleForm()
         {
             Assert.Equal("FOREST OVERLAY V0.24.456", TitleLine.Text("0.24.456"));

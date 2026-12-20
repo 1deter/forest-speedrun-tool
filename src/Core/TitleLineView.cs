@@ -21,7 +21,8 @@ namespace ForestOverlay.Core
         private const float SayMissingAfter = 5f;
 
         private readonly ManualLogSource _log;
-        private readonly string _text;
+        private readonly string _version;
+        private string _text, _textKey = "";
         private float _missingSince = -1f;
         private bool _saidMissing;
         private bool _off;   // an error turned the line off for this launch
@@ -33,17 +34,20 @@ namespace ForestOverlay.Core
         public TitleLineView(ManualLogSource log, string version)
         {
             _log = log;
-            _text = TitleLine.Text(version);
+            _version = version;
+            _text = TitleLine.Text(version, "");
         }
 
         /// Once a frame; show = Data/HudGate.TitleLine. Never throws: an
         /// error removes the line and turns it off for the launch (one
         /// warning).
-        public void Tick(bool show)
+        public void Tick(bool show, string key)
         {
             if (_off) return;
             try
             {
+                if (key == null) key = "";
+                if (key != _textKey) { _textKey = key; _text = TitleLine.Text(_version, key); }   // a rebound key: built when it changes, never per frame
                 bool made;
                 bool there = TitleBuildLabel.Keep(_text, show, out made);
                 if (made)
