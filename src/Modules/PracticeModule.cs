@@ -1273,7 +1273,7 @@ namespace ForestOverlay.Modules
             float listTop = ListTop;
             Rect listArea = new Rect(0, listTop, ListWidth, _tabH - listTop - 4f);
             if (_page == SpotPage.Online) DrawOnlineList(listArea); else DrawList(listArea);
-            MenuRows.Fill(new Rect(RuleX, 0f, 1f, Mathf.Min(RuleH, _tabH)), MenuRows.Line);
+            MenuRows.Fill(new Rect(RuleX, 0f, MenuRows.Px, Mathf.Min(RuleH, _tabH)), MenuRows.Line);
 
             float fw, ex, paneW;
             PracticeLayout.Frames(w, PaneX, PaneMaxW, FrameGap, out paneW, out fw, out ex);
