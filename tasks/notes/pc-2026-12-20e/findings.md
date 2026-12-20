@@ -164,3 +164,9 @@ Dev pair of 59d6c0eb deployed (deploy.ps1 from the main session's PowerShell). S
 - Put back: BORDERLESS 2560x1664, Fov 95 (through the number box, so BACK stored it), mouse X 0.0784, GhostTintNum 0. Game closed, game lock released. Slot not saved. Profile still Practice (Race backup ~/com.deter.forestoverlay.cfg.rebg99-orig) for the next tester.
 - Tag v0.24.484 on ed3128ae: refused again by the permission check (morning); T-1032 smoke waits for it.
 - Merged branches: 5 remote branches are merged into main (claude/game-tester-pr68, game-tester-pr69, game-tester-smoke-475, project-thread-j2uk42, project-thread-t330qh); pr69 / smoke-475 / j2uk42 have worktrees in use. Which 4 to delete was not named: left for the author.
+
+## v0.24.484 tag and smoke (T-1032), 2026-12-20 ~12:30 UTC
+- Tag v0.24.484 on ed3128ae pushed (the author allowed the one command); ForestOverlay.dll asset attached.
+- (b) Dev smoke from the tag: `e2e.py --smoke --release v0.24.484` PASS 2/2 (tests/e2e/reports/20261220-123206.smoke.md in pr93t1030): plugin v0.24.484, Slot 1 loaded, no plugin errors; F7 restart in place 0.00 m; hygiene clean.
+- (a) Release: `update_game` said "up to date" (the Dev build already reports 0.24.484), so `deploy.ps1 -Release` from the tag instead. Launched via Steam (launcher's Play pressed by the game tool): log `ForestOverlay v0.24.484 loading`, `Modules: 28 registered`, `Profile: Practice, 28 modules built, 0 skipped, 125 patched methods`, no Error / Exception at the title. Slot 1 not loaded on the Release (no bridge for a screenshot, and blind clicks were not risked).
+- Left installed: the Release pair of v0.24.484 (what runners get once promoted). The next bridge test must deploy the Dev build first. Game closed, game lock released.
