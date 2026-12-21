@@ -9,6 +9,10 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.486 - 2026-12-20
+
+- Changed: The ghost building tint list shows both of a choice's cubes, as the closed row does.
+
 ## v0.24.485 - 2026-12-20
 
 - New: Send a finished run to speedrun.com from the game (opt-in): paste your speedrun.com key in Settings > GENERAL, then F8 on the finish screen opens the send box.
