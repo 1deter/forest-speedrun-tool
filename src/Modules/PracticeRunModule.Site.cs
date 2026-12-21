@@ -43,7 +43,7 @@ namespace ForestOverlay.Modules
         // The other runners as one dropdown (T-0512): "#rank NAME", the time (and FILE for an imported one) in grey.
         private DropdownItem[] _runnerItems = new DropdownItem[0];
 
-        private const string BoardNotAsked = "Other runners: not asked yet.";
+        private const string BoardNotAsked = "Other runners: not checked yet.";
         private string SiteUrl { get { return _upload != null ? _upload.SiteUrl : null; } }
 
         /// The Runs tab came into view (T-0254: no Refresh button): the board
@@ -79,7 +79,7 @@ namespace ForestOverlay.Modules
         private void FetchBoard()
         {
             if (_timer.Segment == null || _boardFetching == _boardKey) return;
-            if (string.IsNullOrEmpty(SiteUrl)) { _boardState = "Other runners: no website address."; return; }
+            if (string.IsNullOrEmpty(SiteUrl)) { _boardState = "No website address."; return; }
             _boardFetching = _boardKey;
             _boardFetchedAt = Time.unscaledTime;
             if (_others.Count == 0) _boardState = "";   // the Compare to list fills when it lands; only a failure or none is said (T-1046)
@@ -99,7 +99,7 @@ namespace ForestOverlay.Modules
             if (board == null)
             {
                 string why = code == 0 ? (error ?? "no answer") : "answer " + code;
-                _boardState = "Other runners not read (" + why + ").";
+                _boardState = "Other runners not loaded (" + why + ").";
                 _boardFailed = true;   // the next Runs tab asks again (no Refresh, T-0254); an arm waits BoardMaxAge
                 Ctx.Log.LogWarning("Site board '" + key + "': " + why + ".");
                 yield break;
@@ -110,7 +110,7 @@ namespace ForestOverlay.Modules
             _siteOthers.AddRange(SiteBoard.Others(board, _timer.SiteRunnerIdNow(), rows));
             Ctx.Log.LogInfo("Site board '" + key + "': " + board.Count + " runner(s), " + _siteOthers.Count + " to compare with.");
             // with runners the Compare to list names them (T-1046)
-            _boardState = _siteOthers.Count == 0 ? "No other runners on this version yet." : "";
+            _boardState = "";   // none yet: the list has only the local picks, which says it
             MergeOthers();
         }
 
@@ -189,7 +189,7 @@ namespace ForestOverlay.Modules
             if (a == null || a.Samples.Count == 0)
             {
                 string why = code == 0 ? (error ?? "no answer") : code == 200 ? "not a run file" : "answer " + code;
-                _boardState = e.Name + "'s run not read (" + why + "): splits only, no ghost.";
+                _boardState = e.Name + "'s run not downloaded (" + why + "): splits only, no ghost.";
                 Ctx.Log.LogWarning("Site run " + e.RunId + " (" + e.Name + "): " + why + ".");
                 yield break;
             }
@@ -226,9 +226,9 @@ namespace ForestOverlay.Modules
             Attempt a;
             if (_onlineRuns.TryGetValue(id, out a)) { say(WatchAttempt(a, SiteName(id, runner))); return; }
             if (_onlineFetching != 0) return;
-            if (string.IsNullOrEmpty(SiteUrl)) { say("No website address set (Settings)."); return; }
+            if (string.IsNullOrEmpty(SiteUrl)) { say("No website address."); return; }
             _onlineFetching = id;
-            say("Fetching " + runner + "'s run...");
+            say("Fetching the run...");
             Ctx.Runner.StartCoroutine(WatchOnlineRoutine(id, runner, say, stillPicked));
         }
 

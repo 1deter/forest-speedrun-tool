@@ -777,7 +777,7 @@ namespace ForestOverlay.Modules
             // The cave state is the restore's still (no scene since).
             PlaceAt(s, false);
             Ctx.Log.LogInfo("Restart '" + s.Id + "': kept loaded - no restore, " + note + ".");
-            StartStatus("Restarted (kept loaded).");
+            StartStatus("");   // the restart is on screen (T-1046)
             return true;
         }
 
@@ -2337,17 +2337,17 @@ namespace ForestOverlay.Modules
                 try
                 {
                     string error = _savestates.WriteStartStateText(s, _savestates.ReadStartStateText(src));
-                    if (error == null) { s.StartState = src.StartState; copied = " with its start state"; }
-                    else copied = " - its start state was not copied (" + error + ")";
+                    if (error == null) s.StartState = src.StartState;
+                    else copied = "Start not copied: " + error + ".";
                 }
-                catch (Exception ex) { copied = " - its start state was not copied (" + ex.Message + ")"; }
+                catch (Exception ex) { copied = "Start not copied: " + ex.Message + "."; }
             }
 
             _library.Add(s);
             _selected = s;
             RebuildVisible();
             Touch();
-            _status = copied.Length > 0 ? "Copied" + copied + "." : "";   // the copy is the picked row (T-1046)
+            _status = copied;   // the copy is the picked row; only a start that did not come is said (T-1046)
         }
 
         /// The ids of every entry that is not a community one - a pack
@@ -2440,7 +2440,7 @@ namespace ForestOverlay.Modules
             // its saved data goes with it (author, 2026-12-17, T-0840): attempts, recordings, golds, unfinished runs
             int files = SharesData(gone) ? 0 : _attempts.DeleteFolder(gone.Id);
             // the row is gone; only what did not go is said (T-1046)
-            _status = !written ? "Deleted here, but its file could not be written."
+            _status = !written ? "Delete not saved."
                     : files < 0 ? "Some of its attempts could not be deleted." : "";
             // Here only (author, 2026-10-09, T-0265): the website copy stays
             // until Share -> Delete from the website; the owner can add it
@@ -2462,13 +2462,13 @@ namespace ForestOverlay.Modules
 
         /// Why an entry cannot be exported / submitted: spots autosave, so it
         /// is either held back (invalid) or its write failed.
-        private static string NotSavedWhy(Segment s, string what)
+        private static string NotSavedWhy(Segment s)
         {
             return !s.IsValid ? NeedsZones : SpotNotSaved;
         }
         private const string NeedsZones = "Not saved: needs a spawn, or a start and an end.";
-        private const string StillLoading = "Still loading.";
-        private const string NoSpawn = "This spot has no spawn point.";
+        private const string StillLoading = "Still busy.";
+        private const string NoSpawn = "No spawn point.";
         private const string NoGame = "Load a game first.";
 
         /// The autosave (T-0217): the files of every unsaved entry, once the
@@ -2774,7 +2774,7 @@ namespace ForestOverlay.Modules
         /// Null when the spot's file was written; else the one thing to say.
         private string SaveStartStateChange(Segment s)
         {
-            if (!s.IsValid) return NotSavedWhy(s, null);
+            if (!s.IsValid) return NotSavedWhy(s);
             if (!WriteFile(s.SourceFile)) return SpotNotSaved;
             return null;
         }
@@ -2849,7 +2849,7 @@ namespace ForestOverlay.Modules
         private void UploadSaved(Segment s)
         {
             FlushAutosave();
-            if (_unsaved.Contains(s) || !s.IsValid) { _shareStatus.text = NotSavedWhy(s, "an upload"); return; }
+            if (_unsaved.Contains(s) || !s.IsValid) { _shareStatus.text = !s.IsValid ? "Not sent: needs a spawn, or a start and an end." : SpotNotSaved; return; }
             string id, name;
             OwnRunner(out id, out name);
             string previous = PreviousRunner();
@@ -2880,6 +2880,7 @@ namespace ForestOverlay.Modules
                 _upload.DeleteFromSite(ask, delegate(string text)
                 {
                     if (_shareFor == null || ReferenceEquals(_shareFor, ask)) { _shareFor = ask; _shareForId = null; _shareStatus.text = text; }
+                    if (_community != null) { _community.WebInvalidate(); _siteNext = 0f; }   // the tick follows the website's list at once (T-1046)
                 });
             });
         }

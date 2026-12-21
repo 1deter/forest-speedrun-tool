@@ -97,7 +97,7 @@ namespace ForestOverlay.Modules
         {
             if (WebBusy) return;
             string site = WebBase;
-            if (string.IsNullOrEmpty(site)) { WebStatus = "No website address set (Settings)."; return; }
+            if (string.IsNullOrEmpty(site)) { WebStatus = "No website address."; return; }
             WebBusy = true;
             _webAskedAt = Time.unscaledTime;
             WebStatus = "Asking the website...";
@@ -160,7 +160,7 @@ namespace ForestOverlay.Modules
                 return;
             }
             WebBusy = true;
-            Say(entry, "");   // the row's tag changes when it lands; only a failure is said (T-1046)
+            Say(entry, "");   // the copy lands in the list; only a failure is said (T-1046)
             Ctx.Runner.StartCoroutine(WebAddRoutine(entry, SiteSpots.FileUrl(site, entry.Spot.Id), owner));
         }
 
@@ -326,8 +326,9 @@ namespace ForestOverlay.Modules
             entry.Added = false;
             entry.Mine = true;
             WebRelabel();
+            // an own spot taken changes nothing on this pane, so the answer is said (check 11): what it is now, or the start's problem
             if (err != null) Say(entry, "Not saved: " + err + ".");
-            else Say(entry, StateProblem(state));
+            else { string sp = StateProblem(state); Say(entry, sp.Length > 0 ? sp : mine != null ? "Same as the website's." : "Now in LOCAL."); }
             Ctx.Log.LogInfo("Website spots: own '" + incoming.Id + "' " + (mine != null ? "replaced by the website's" : "added back") +
                             (state.Length > 0 ? ", " + state : "") + (err != null ? " - not saved: " + err : "") + ".");
         }
@@ -353,7 +354,7 @@ namespace ForestOverlay.Modules
                         return err == null ? "start state" : "start state not written: " + err;
                     }
                 }
-                return incoming.StartState.Length > 0 ? "no start here: restarts only teleport" : "";
+                return incoming.StartState.Length > 0 ? "no start saved: restarts only teleport" : "";
             }
             catch (Exception ex) { return "start state failed: " + ex.Message; }
         }
@@ -426,7 +427,7 @@ namespace ForestOverlay.Modules
             if (!own && savestates != null && savestates.HasStartState(gone)) savestates.DeleteStartState(gone);
             entry.Added = false;
             WebRelabel();
-            Say(entry, "");   // the row's tag says it (T-1046)
+            Say(entry, "");   // the copy is gone from LOCAL (T-1046)
             Ctx.Log.LogInfo("Website spots: removed '" + entry.Spot.Id + "'.");
         }
 

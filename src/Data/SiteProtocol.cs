@@ -372,7 +372,8 @@ namespace ForestOverlay.Data
             if (code == 404) return "Not on the website.";
             if (code == 403 || code == 409) return "Not deleted: " + (why ?? "HTTP " + code) + ".";
             if (code == 429) return "Not deleted: too many requests, try again later.";
-            return "Not deleted: the website did not answer (" + (code == 0 ? error ?? "no answer" : "HTTP " + code) + ").";
+            if (code == 0) return "Not deleted: the website did not answer (" + (error ?? "no answer") + ").";
+            return "Not deleted: website error (HTTP " + code + ").";
         }
 
         public static string TrimUrl(string url)

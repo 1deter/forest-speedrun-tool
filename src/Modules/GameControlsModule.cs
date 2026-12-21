@@ -359,14 +359,14 @@ namespace ForestOverlay.Modules
             ExtraBinding other = ExtraBindings.Clashing(_list, b);
             if (other != null)
             {
-                _status.text = ExtraBindings.InputLabel(input) + " is already " + ActionText(other) + ".";
+                _status.text = ExtraBindings.InputLabel(input) + " already does " + ActionText(other) + ".";
                 Ctx.Log.LogInfo("Game controls: refused " + text + " [" + b.Token + "] - " + other.Token + " already on it.");
                 return;
             }
             string game = ExtraBindingMaps.GameUses(b, true);
             if (game.Length > 0)
             {
-                _status.text = ExtraBindings.InputLabel(input) + " is the game's " + game + ".";
+                _status.text = ExtraBindings.InputLabel(input) + " already does " + game + " in the game.";
                 Ctx.Log.LogInfo("Game controls: refused " + text + " [" + b.Token + "] - the game has it on " + game + ".");
                 return;
             }
@@ -464,7 +464,7 @@ namespace ForestOverlay.Modules
             }
             _failed = ExtraBindingMaps.Failed;
             _waiting.text = _failed
-                ? "Key remaps are not working: " + ExtraBindingMaps.Status + ". Please send a report."
+                ? "Key remaps are not working. The game's controls are unchanged."
                 : ExtraBindingMaps.Ready ? "" : "Waiting for the game's controls...";
         }
 

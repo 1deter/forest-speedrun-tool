@@ -130,7 +130,9 @@ A "no" is a finding. The source is in brackets.
     cleared, opened in the browser) gets no line; a failure or a refusal
     gets a few words ("Not saved: <why>."), wrapped inside its frame
     (`UiText.Draw`, never a one-line `MenuRows.Text`, which overflows);
-    a confirm box's second line names only what else goes. [author,
+    a confirm box's second line names only what else goes. "On screen"
+    means it changes at once where the click was: a tick fed by the
+    website's list, not re-read yet, does not count. [author,
     2026-12-21, T-1046: "trying to explain itself all the time"]
 
 ### F. Readable and reachable
@@ -365,3 +367,4 @@ and becomes the task's priority: 4 -> P1, 3 -> P2, 2 -> P3, 1 -> P4.
 - 2026-12-20 - T-0997 / T-1020 / T-1027 review (cloud, code diff only, no game): 2 findings (I-0337 parked design choice, I-0338), note on T-1030.
 - 2026-12-20 - T-1030 (tint list pictures) and T-0996 (game sliders in our style), code and docs only (cloud, no game): 1 inbox item (I-0340, design choice, default mark), PC look-list on both tasks.
 - 2026-12-19 - T-1010 review (cloud, code of 4e95839b / f3c6c6fa against docs/mocks/T-1010.html rev 2; no game, no bridge): Settings > GENERAL SPEEDRUN.COM band, send box, finish footer, Runs tab picked run, RUNNER without SIGN IN; sizes / colours / words match in code (menu units = mock px / 1.35), 4 findings reported to main (1 sev 3: NOT SENT reason is one line, 140 chars, never clipped; 3 sev 1-2). First-run counts (check 32, from code): paste the key 2 (Settings, GENERAL, PASTE) + tick = 3; send from the finish panel 1 key (F8) + paste + ENTER. Screen part pending. Method: units from the mock's px / 1.35 checked against MenuRows.Kit (LabelSize 15 = 20 px, BandSize 10 = 13 px, CapSize 9 = 12 px); a text drawn by MenuRows.Text is never clipped, so a reason a data layer allows up to 140 characters needs a wrap in the box.
+- 2026-12-21 - T-1046 review (after-action text, cloud, code of 3c1e9c85; no game, no bridge; no mock of these lines): wording fixes and missed lines returned to the building thread, 0 inbox items; no click path changed (check 32 not walked). Screen part pending. Method: for a cut success line, check that something on that page really changes (a cached website list, an own spot whose button word stays the same); grep every status field and Say / report call, not only the files in the diff.

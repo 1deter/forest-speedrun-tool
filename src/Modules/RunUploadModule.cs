@@ -435,7 +435,7 @@ namespace ForestOverlay.Modules
         {
             if (!CanDelete) return;
             _deleteBusy = true;
-            _deleteStatus = "Asking the website...";
+            _deleteStatus = "Deleting...";
             Ctx.Log.LogInfo("Upload: deleting this runner's runs and attempts from the website.");
             Ctx.Runner.StartCoroutine(DeleteData());
         }
@@ -450,12 +450,12 @@ namespace ForestOverlay.Modules
             if (code != 200)
             {
                 if (code == 401) _tokenBad = true;
-                _deleteStatus = code == 401 ? "The website does not know this game's token." : "Could not reach the website. Try again later.";
+                _deleteStatus = code == 401 ? "Not deleted: the website does not know this install." : "Not deleted: the website did not answer.";
                 Ctx.Log.LogWarning("Upload: delete of this runner's runs not made: " + (error ?? "HTTP " + code + " " + (SiteProtocol.Field(body, "error") ?? "")).Trim() + ".");
                 yield break;
             }
             long runs = Math.Max(0L, SiteProtocol.Number(body, "runs")), attempts = Math.Max(0L, SiteProtocol.Number(body, "attempts"));
-            _deleteStatus = "Deleted: " + runs + " runs, " + attempts + " attempts.";
+            _deleteStatus = "Deleted: " + runs + (runs == 1 ? " run, " : " runs, ") + attempts + (attempts == 1 ? " attempt." : " attempts.");
             Ctx.Log.LogInfo("Upload: the website deleted " + runs + " runs and " + attempts + " attempts of this runner.");
         }
 

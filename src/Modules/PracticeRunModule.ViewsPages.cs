@@ -352,7 +352,7 @@ namespace ForestOverlay.Modules
             if (edit != null)
             {
                 // At least one field: an empty label is "dots only".
-                if (edit.Limited(ViewsMock.ShowLabelExtras).FieldCount == 0) _markNoteText = "At least one field.";
+                if (edit.Limited(ViewsMock.ShowLabelExtras).FieldCount == 0) _markNoteText = "Keep one ticked.";
                 else { _markNoteText = ""; SetMarkSpec(edit); }
             }
             return y;

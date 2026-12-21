@@ -310,7 +310,7 @@ namespace ForestOverlay.Modules
                     try { Relaunch(); }
                     catch (System.Exception ex)
                     {
-                        _reasonText.text = "Could not restart the game (" + ex.Message + "). Restart it yourself to install";
+                        _reasonText.text = "Not restarted: " + ex.Message + ". Restart the game by hand";
                         _reasonForW = -1f;
                         Ctx.Log.LogWarning("Update: restart failed - " + ex.Message);
                     }
@@ -505,7 +505,7 @@ namespace ForestOverlay.Modules
                     if (error != null)
                     {
                         _switching = false;
-                        SwitchFailed("Could not download the practice file (" + error + "). Nothing changed");
+                        SwitchFailed("Not switched: " + error);
                         return;
                     }
                     // This version's file is in place now: a restart that
@@ -542,7 +542,7 @@ namespace ForestOverlay.Modules
             catch (System.Exception ex)
             {
                 _switching = false;
-                SwitchFailed("Could not restart the game (" + ex.Message + "). Restart it yourself to apply");
+                SwitchFailed("Not restarted: " + ex.Message + ". Restart the game by hand");
                 Ctx.Log.LogWarning("Profile switch: " + ex.Message);
             }
         }

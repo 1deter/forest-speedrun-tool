@@ -181,9 +181,9 @@ namespace ForestOverlay.Modules
         private void RestartFromCheckpoint(int index)
         {
             if (Ctx.Run.Refuse("savestates", "restart from checkpoint")) { CheckpointMessage(Ctx.Run.RefusedText("Restart from checkpoint")); return; }
-            if (_timer.Segment == null) { CheckpointMessage("Go to a timed segment first."); return; }
-            if (_savestates == null) { CheckpointMessage("No savestate module."); return; }
-            if (_cpRestoring || _savestates.Busy) { CheckpointMessage("A savestate action is still running."); return; }
+            if (_timer.Segment == null) { CheckpointMessage("Pick a timed spot first."); return; }
+            if (_savestates == null) { CheckpointMessage("Savestates not available."); return; }
+            if (_cpRestoring || _savestates.Busy) { CheckpointMessage("Still busy."); return; }
 
             string error;
             CheckpointState st = _savestates.ReadCheckpointState(_timer.Segment, index, out error);

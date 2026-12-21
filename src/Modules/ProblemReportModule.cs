@@ -882,9 +882,7 @@ namespace ForestOverlay.Modules
 
         private void ShowAnswer(int n, bool sent)
         {
-            _deleteArm.Disarm();
-            _answerText.text = ProblemRules.HeldAnswerWords(n, sent);
-            _answerUntil = Time.unscaledTime + AnswerSeconds;
+            _deleteArm.Disarm();   // the row going is the answer (T-1046)
         }
 
         private void DeclineOffer()
@@ -1016,9 +1014,6 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent OfferDelete = new GUIContent("DELETE");
         private static readonly GUIContent OfferSure = new GUIContent("SURE?");
         private readonly SecondClick _deleteArm = new SecondClick();   // DELETE asks twice (ux check 15)
-        private readonly GUIContent _answerText = new GUIContent("");   // "2 reports sent" where the row was
-        private float _answerUntil;
-        private const float AnswerSeconds = 4f;
         private readonly GUIContent _stateText = new GUIContent("");
         private float _nextText;
 

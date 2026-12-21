@@ -97,7 +97,8 @@ namespace ForestOverlay.Modules
             bool check = !Ctx.Network.Refresh.Value && _timer.Run.Recorder.State != RunRecorder.RunState.Running;
             float aw = check ? MenuRows.ActionWidth(CheckNowWord, k.Value) : 0f;
             float h = 0f;
-            if (_boardState.Length > 0) h = UiText.Note(x, y + 2f, w - aw - 14f, _boardText);
+            // on the page, not a hover: what is left to say is a failure (T-1046; src/CLAUDE.md "show why on screen")
+            if (_boardState.Length > 0) h = UiText.DrawDim(x, y + 2f, w - aw - 14f, _boardText);
             if (check && MenuRows.Action(new Rect(x + w - aw - MenuRows.Inset, y, aw, k.H), CheckNowWord, k.Value, _boardFetching != _boardKey, TextAnchor.MiddleRight))
             {
                 Ctx.Log.LogInfo("Site board '" + _boardKey + "': Check now.");

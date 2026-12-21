@@ -21,7 +21,7 @@ concept before changing its feature. Where the code lives:
   another entry, Export / Submit and quitting. The file is replaced
   through a `.tmp` (`Data/SafeFile`; a crash mid-write is put right at the
   next load). There is no Save or Reload button. A failed write says
-  "Autosave failed - see log (n unsaved). Retrying." and tries again; an
+  "Autosave failed (n unsaved). Retrying." and tries again; an
   entry that is not valid (no spawn, or no start and end) stays unsaved and
   is reported once (`Data/HeldReport`). Nothing is uploaded by an edit.
 - **One button, one job** (author, v0.22.0: "buttons shouldn't have

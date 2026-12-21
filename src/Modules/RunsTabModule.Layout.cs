@@ -338,7 +338,7 @@ namespace ForestOverlay.Modules
                 {
                     float nx = cmpX, room = (startNote.Length > 0 ? sx - 8f : w) - nx;
                     if (room < 200f) { nx = 0f; room = (startNote.Length > 0 ? sx - 8f : w); }
-                    T(nx, my, Mathf.Max(60f, room), MsgRowH, note, 12, TextAnchor.MiddleLeft, CDim);
+                    lineEnd = Mathf.Max(lineEnd, my + DimText(nx, my, Mathf.Max(60f, room), note));   // wrapped: a board's reason is any length (T-1046)
                 }
             }
             y = lineEnd + 4f;
@@ -698,7 +698,6 @@ namespace ForestOverlay.Modules
             string n = r != null && !string.IsNullOrEmpty(r.Name) ? r.Name.ToUpperInvariant() : _ownNameUpper;
             return n.Length > 0 ? n : "LOCAL";
         }
-        private float _linkMsgUntil;
         private int _ageMin = -1;
         private string _ageS = "";
 
@@ -783,14 +782,10 @@ namespace ForestOverlay.Modules
                 if (lx < filtersEnd) { lx = Mathf.Max(0f, w - total); ly = y + 24f; }
                 Rect lr = new Rect(lx, ly, total, 20f);
                 bool lhot = Hover(lr);
-                if (Time.unscaledTime < _linkMsgUntil)
-                    T(Mathf.Max(0f, w - 260f), ly, 260f, 20f, "Opening it in the browser...", 12, TextAnchor.MiddleRight, CGrey);   // in the link's place: nothing moves
-                else
-                {
-                    T(lx, ly, _linkW, 20f, _linkS, 12, TextAnchor.MiddleRight, lhot ? CHover : CDim);
-                    if (Repaint) ArrowUpRight(lx + _linkW + 5f, ly + 5f, lhot ? Col(CHover) : UiKit.DimColour);
-                    if (Click(lr)) OpenBoardPage(b, cat, diff);
-                }
+                // the link stays: the browser opening is the answer (T-1046)
+                T(lx, ly, _linkW, 20f, _linkS, 12, TextAnchor.MiddleRight, lhot ? CHover : CDim);
+                if (Repaint) ArrowUpRight(lx + _linkW + 5f, ly + 5f, lhot ? Col(CHover) : UiKit.DimColour);
+                if (Click(lr)) OpenBoardPage(b, cat, diff);
                 if (ly > y) y += 24f;
             }
             y += 28f;
@@ -908,7 +903,6 @@ namespace ForestOverlay.Modules
             if (string.IsNullOrEmpty(site)) return;
             string url = CategoryBoard.PageUrl(site, cat.Id, diff);
             Ctx.Log.LogInfo("Runs tab: website board opened - " + url + ".");
-            _linkMsgUntil = Time.unscaledTime + 3f;
             try { Application.OpenURL(url); }
             catch (Exception ex) { Ctx.Log.LogWarning("Runs tab: website board not opened - " + ex.Message); }
         }
@@ -924,7 +918,7 @@ namespace ForestOverlay.Modules
             string msg = null;
             int col = CGrey;
             bool offerCheck = false;
-            if (b.NoSite) msg = "No website address (Settings).";
+            if (b.NoSite) msg = "No website address.";
             else if (b.NeedsUploads) msg = "Needs sending on (Settings > GENERAL).";
             else if (d == null && b.Asking) msg = "Loading the board...";
             else if (d == null && b.Error.Length > 0) { msg = "BOARD NOT LOADED: " + b.Error + "."; col = CRed; offerCheck = true; }
@@ -1295,7 +1289,7 @@ namespace ForestOverlay.Modules
                 y += 28f;
             }
             // its own row, always there: "Reading the saved runs..." / the read failing come and go in it
-            string own = OwnLoading ? "Reading the saved runs..." : OwnFailed(_board.CategoryId) ? "Saved runs not read." : "";
+            string own = OwnLoading ? "Reading the saved runs..." : OwnFailed(_board.CategoryId) ? "Saved runs not loaded." : "";
             if (own.Length > 0) T(0, y, w, MsgRowH, own, 12, TextAnchor.MiddleLeft, OwnLoading ? CDim : CRed);
             return y + MsgRowH;
         }

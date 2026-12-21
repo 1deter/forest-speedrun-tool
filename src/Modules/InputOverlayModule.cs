@@ -383,7 +383,7 @@ namespace ForestOverlay.Modules
                 if (name.StartsWith("Mouse", StringComparison.Ordinal))
                 {
                     // the clicks that run this window: say so, keep waiting (T-0444)
-                    SetStatus("Mouse buttons: the tick above.");
+                    SetStatus("Use the Mouse buttons tick.");
                     continue;
                 }
                 _capturing = false;
@@ -405,7 +405,7 @@ namespace ForestOverlay.Modules
         private void AddKey(string key)
         {
             int r = InputKeyList.Add(_keys, key);
-            if (r == 1) { SetStatus(KeyboardGrid.LabelFor(key) + " is already there."); return; }
+            if (r == 1) { SetStatus(KeyboardGrid.LabelFor(key) + " is already added."); return; }
             if (r == 2) { SetStatus(key + " cannot be added."); return; }
             if (r == 3) { SetStatus("No room for another key."); return; }
             CommitKeys();

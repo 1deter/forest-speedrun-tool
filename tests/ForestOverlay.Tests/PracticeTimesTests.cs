@@ -483,9 +483,9 @@ namespace ForestOverlay.Tests
             Assert.True(PracticeMock.StatusLive(PracticeMock.StatusSeconds - 0.1f));
             Assert.False(PracticeMock.StatusLive(PracticeMock.StatusSeconds));
             // T-0933: a waiting prompt and an autosave failure with unsaved spots do not fade; a finished action does.
-            Assert.True(PracticeMock.StatusLasts("Made here.", true, 0));
-            Assert.True(PracticeMock.StatusLasts("Autosave failed - see log (2 unsaved). Retrying.", false, 2));
-            Assert.False(PracticeMock.StatusLasts("Autosave failed - see log (0 unsaved). Retrying.", false, 0));
+            Assert.True(PracticeMock.StatusLasts("Type a group.", true, 0));
+            Assert.True(PracticeMock.StatusLasts("Autosave failed (2 unsaved). Retrying.", false, 2));
+            Assert.False(PracticeMock.StatusLasts("Autosave failed (0 unsaved). Retrying.", false, 0));
             Assert.False(PracticeMock.StatusLasts("Deleted.", false, 3));
             Assert.False(PracticeMock.ShowMore);
         }
