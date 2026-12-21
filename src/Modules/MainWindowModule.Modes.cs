@@ -305,7 +305,7 @@ namespace ForestOverlay.Modules
                     Rect body = new Rect(Pad, 28f, r.width - Pad * 2f, r.height - 36f);
                     WinPx.BeginGroup(body);
                     StallWatch.Tab(tabs[i].Index);
-                    tabs[i].DrawTab(new Rect(0f, 0f, body.width, body.height));
+                    DrawTabPage(tabs[i], new Rect(0f, 0f, body.width, body.height));
                     WinPx.EndGroup();
                     // Its glyph at every UI scale (T-0579): no padding to clip the X away.
                     Rect close = new Rect(r.width - 26f, 3f, 22f, 19f);

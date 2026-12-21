@@ -663,8 +663,8 @@ namespace ForestOverlay.Modules
             }
             y += 14f;
 
-            // the Tool row, between two rules - drawn straight, not by RowLine: RowLine leaves out a rule
-            // where another page's last band happened to end (its band end is never cleared), and the
+            // the Tool row, between two rules - drawn straight, not by RowLine: RowLine left out a rule
+            // where another page's last band happened to end (cleared per tab since T-1049), and the
             // author found these two missing (QA #38, card 2026-12-20, T-0990)
             MenuRows.Fill(new Rect(x, y, colW, MenuRows.Px), MenuRows.Line);
             MenuRows.Text(new Rect(x, y, colW * 0.5f, RowH), ToolText, RowSize, TextAnchor.MiddleLeft, MenuRows.White, false);

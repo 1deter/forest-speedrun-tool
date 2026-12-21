@@ -490,7 +490,7 @@ namespace ForestOverlay.Modules
                 DrawPageUnderBox(tabs[_active], new Rect(0f, 0f, body.width, body.height), true);
                 DrawFeatureBox(new Rect(0f, 0f, body.width, body.height));
             }
-            else tabs[_active].DrawTab(new Rect(0f, 0f, body.width, body.height));
+            else DrawTabPage(tabs[_active], new Rect(0f, 0f, body.width, body.height));
             WinPx.EndGroup();
 
             // Before DragWindow, so the click is the button's.
@@ -603,6 +603,13 @@ namespace ForestOverlay.Modules
         private void AnswerBox(string by)
         {
             Ctx.Log.LogInfo("Settings: first-start box answered (" + by + ")" + Ctx.Settings.AskAnswer(Box) + ".");
+        }
+
+        /// Every tab is drawn through here, whatever the window's look: it starts clean of the last one.
+        private static void DrawTabPage(OverlayModule tab, Rect r)
+        {
+            MenuRows.NewPage();
+            tab.DrawTab(r);
         }
 
         private float DrawTabStrip(List<OverlayModule> tabs)

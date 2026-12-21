@@ -177,6 +177,12 @@ namespace ForestOverlay.Core
         private void DrawStuck()
         {
             if (!S.Scrolls) return;
+            DrawStuckBands();
+            MenuRows.ForgetBand();   // a stuck band is in the frame's units, not those of what draws next (T-1049)
+        }
+
+        private void DrawStuckBands()
+        {
             for (int c = 0; c < S.ColumnCount; c++)
             {
                 int st = S.ColumnStuck(c);

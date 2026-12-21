@@ -73,7 +73,7 @@ namespace ForestOverlay.Modules
             {
                 bool was = GUI.enabled;
                 GUI.enabled = false;
-                try { if (!_pageUnderFailed) tab.DrawTab(r); }
+                try { if (!_pageUnderFailed) DrawTabPage(tab, r); }
                 catch (System.Exception ex)
                 {
                     _pageUnderFailed = true;   // once: the box goes on over a plain shade
