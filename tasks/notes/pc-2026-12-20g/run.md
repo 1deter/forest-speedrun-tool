@@ -19,3 +19,22 @@
 - Dev build of v0.24.484, title > Options > DISPLAY. Real hover over CONTRAST's bar: UICamera.hoveredObject 'Slider' (on 68532a1e it is HUD_Ngui). Real click selects it (selectedObject 'Slider', scheme Mouse).
 - Real right arrow x3, left arrow x2 (sendinput E04D / E04B, now extended): UISlider.value stays 0.5192. So the arrow keys never moved the game's sliders with the mouse scheme; T-0996 removes nothing there.
 - Open: the hover difference (game slider no longer under the mouse with T-0996) and the gamepad (not drivable here, the author's).
+
+# Handover (2026-12-21 ~23:10 UTC, stopped at the context cap)
+Done since the reset: T-1046 IL dump + baseline steps 2-4 (tasks/notes/t1046-baseline/README.md); partial
+T-0979 / T-0980 research notes (the researcher hit the usage limit mid-pass) pushed as they were.
+State left: game closed; v0.24.486 **Release** pair deployed from the tag; the author's config put back as
+found (TestBridge false, SendRuns true); Slot 1 equal to Slot1.deter-backup (never saved); test spot
+pgy-surface deleted; game lock freed.
+Still to do, in the coordinator's order:
+1. T-1046 steps 5 (streaming = kept copy of a surface .fosave, restore x3, what it deletes, Spikes) and 6
+   (CoopTreeId count, streamed vs cave). Note: pgy-surface was deleted; capture a new surface state.
+2. T-0451 forest-researcher pass: noclip / fullbright members (notes + mock on claude/project-thread-p82na9 3b17dca).
+3. PR 103 smoke vs v0.24.485 (splits panel, Edit HUD Timer page, Settings, Practice look the same).
+4. On claude/project-thread-dcydgl: T-1038 Esc check (title + pause; F2 case already passed), T-1045 finish
+   caps / F7 RESTART (steps in the coordinator's note), T-1048 practice PB late-save repro.
+5. Finish T-0979 / T-0980 (notes so far in tasks/notes/T-0979.md, T-0980.md).
+6. T-1036 speedrun.com send recheck, no live submission.
+7. T-1043 (a): the v0.24.486 Release build run the runners' way (log check) - deployed, not launched.
+T-1039: arrows never moved the game's sliders even on v0.24.484; gamepad is the author's; the hover over a
+restyled slider reads HUD_Ngui, not the game Slider (worth a look by the build thread).
