@@ -1,5 +1,6 @@
 """A timed segment run across its zones: start, a checkpoint, the end - and nothing uploaded."""
 import re
+import time
 
 import e2e
 
@@ -37,14 +38,32 @@ split    = Finish
     timed(t, g, run)
 
 
+def step(g, p):
+    g.run("tp %.2f %.2f %.2f 90" % p, "wait 1.5")
+
+
 def timed(t, g, run):
     mark = t.log.mark()
     g.run("go e2e-timed", "wait 2")
     t.near(g.pos(), SPAWN, 1.5, "player at the spawn after Go")
-    for what, p in (("start", START), ("checkpoint", CHECK), ("end", END)):
-        g.run("tp %.2f %.2f %.2f 90" % p, "wait 1.5")
-    t.log.wait(r"Run 'e2e-timed': checkpoint 1/1 at", mark, 10, "the checkpoint")
+    # Each step is seen before the next teleport, so a miss names its own step (T-0874).
+    t.log.wait(r"Run 'e2e-timed': armed after", mark, 10, "the arming after Go")
+    step(g, START)
+    timer = run + "._timer.Status"
+    end = time.time() + 10
+    while g.get(e2e.PLUGIN, timer) != "running":
+        if time.time() > end:
+            raise e2e.Fail("the clock did not start in the start zone within 10 s: status '%s', player at %s"
+                           % (g.get(e2e.PLUGIN, timer), e2e.fmt(g.pos())))
+        time.sleep(0.5)
+    t.ok("clock started in the start zone")
+    step(g, CHECK)
+    try:
+        t.log.wait(r"Run 'e2e-timed': checkpoint 1/1 at", mark, 10, "the checkpoint")
+    except e2e.Fail as e:
+        raise e2e.Fail("%s: status '%s', player at %s" % (e, g.get(e2e.PLUGIN, timer), e2e.fmt(g.pos())))
     t.ok("checkpoint 1/1 split")
+    step(g, END)
     m = t.log.wait(r"Run 'e2e-timed': finished in (\S+)", mark, 10, "the finish")
     t.ok("finished in %s" % m.group(1))
     uploads = [l for l in t.log.since(mark).splitlines() if re.search(r"Upload:.*e2e", l)]
