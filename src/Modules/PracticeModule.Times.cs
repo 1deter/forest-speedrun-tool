@@ -241,6 +241,8 @@ namespace ForestOverlay.Modules
             public readonly GUIContent Name = new GUIContent(""), Best = new GUIContent(""), Last = new GUIContent(""), Delta = new GUIContent("");
             public int Ahead;   // delta: -1 faster, 1 slower, 0 none
             public bool Gold;   // BEST is the best segment too
+            public readonly CutMemo Cut = new CutMemo();   // the name cut with '...' before BEST (T-1049)
+            public readonly GUIContent Shown = new GUIContent("");
         }
         private const int LineBand = 0, LineRow = 1, LineFold = 2;
         private sealed class AttemptLine
@@ -578,7 +580,8 @@ namespace ForestOverlay.Modules
                 SplitLine line = _splitLines[_splitFirst + n];
                 float ry = y + n * TdH;
                 MenuRows.Fill(new Rect(x, ry, a.width, MenuRows.Px), MenuRows.Line);
-                MenuRows.Text(new Rect(x, ry, nameW, TdH), line.Name, MenuRows.FitSize(line.Name, TdSize, nameW), TextAnchor.MiddleLeft, MenuRows.White, false);
+                int nameSize = MenuRows.FitSize(line.Name, TdSize, nameW);
+                MenuRows.Text(new Rect(x, ry, nameW, TdH), CutInto(line.Cut, line.Shown, line.Name.text, nameW, nameSize, false), nameSize, TextAnchor.MiddleLeft, MenuRows.White, false);
                 MenuRows.Text(new Rect(x + _spX[1], ry, _spW[1] + 4f, TdH), line.Best, TdSize, TextAnchor.MiddleLeft, line.Gold ? MenuRows.Yellow : MenuRows.White, false);
                 if (cols == 2) continue;
                 MenuRows.Text(new Rect(x + _spX[2], ry, _spW[2] + 4f, TdH), line.Last, TdSize, TextAnchor.MiddleLeft, MenuRows.White, false);
