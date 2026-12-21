@@ -330,57 +330,61 @@ def band(title, rows):
 def signin(state):
     if state=="out":
         body=('<div class="headrow"><h1>Sign in</h1></div><div class="narrow">'
-          +band("FROM THE GAME",[("Open","Settings, Network, Sign in on the website"),("Then","This page opens signed in. Nothing to type.")])
-          +band("WITH SPEEDRUN.COM",[("1",'Open <a class="lnk" href="#">speedrun.com\'s key page ↗</a>'),("2",'<span class="inrow"><label class="find code"><input type="password" placeholder="Paste the key" aria-label="speedrun.com key"></label><a class="act" href="#">Sign in</a></span>'),("","Checked once, never kept. For a game already linked to speedrun.com.")])
+          +band("FROM THE GAME",[("Open","Settings, General: SIGN IN beside speedrun.com"),("Then","This page opens signed in. Nothing to type.")])
+          +band("WITH SPEEDRUN.COM",[("1",'Open <a class="lnk" href="#">speedrun.com\'s key page ↗</a>'),("2",'<span class="inrow"><label class="find code"><input type="password" placeholder="Paste the key" aria-label="speedrun.com key"></label><a class="act" href="#">Sign in</a></span>'),("","Checked once, never kept. The key acts as its owner: share it with nobody. For a game already linked to speedrun.com.")])
           +'<p class="quiet">Signed in, reset and unfinished runs open: they are private to their runner.</p></div>')
     else:
         body=('<div class="headrow"><h1>Birchwood</h1><div class="acts"><a class="act" href="#">Sign out</a></div></div><div class="narrow">'
-          +band("ACCOUNT",[("speedrun.com","Linked"),("Signed in","From the game, Dec 19")])
-          +'<div class="cats lst pb3"><div class="bhead"><span>BEST RUNS</span><span class="rec">TIME</span><span class="g">PLACE</span></div>'
-          +"".join(f'<div class="crow"><span class="cn{c}"><a href="#" data-go="p={g}">{n}</a></span><span class="rec">{t}</span><span class="g">{pl}</span></div>' for n,t,pl,g,c in [("Any%","12:07.551","3","run",""),("100%","1:20:02.440","2","run",""),("Rope skip","0:44.015","3","spot"," sn"),("Exit climb","0:31.402","4","spot"," sn"),("Keycard run","2:11.530","2","spot"," sn")])+'</div></div>')
+          +band("ACCOUNT",[("speedrun.com",'<span class="inrow sp"><span>Linked</span><a class="act lite" href="#">Unlink</a></span>')])
+          +'<div class="cats lst pb3"><div class="bhead"><span>BEST RUNS</span><span class="rec">TIME</span><span class="pl">PLACE</span></div>'
+          +"".join(f'<div class="crow"><span class="cn{c}"><a href="#" data-go="p={g}">{n}</a></span><span class="rec">{t}</span><span class="pl">{pl}</span></div>' for n,t,pl,g,c in [("Any%","12:07.551","3","run",""),("100%","1:20:02.440","2","run",""),("Rope skip","0:44.015","3","spot"," sn"),("Exit climb","0:31.402","4","spot"," sn"),("Keycard run","2:11.530","2","spot"," sn")])+'</div></div>')
     return shell(body,state=="out","")
 def install(state):
     line=lambda m,t: f'<div class="ln {m}"><i></i><span>{t}</span></div>'
     body=('<div class="headrow"><h1>Install</h1><div class="acts"><a class="act" href="#">GitHub ↗</a></div></div><div class="narrow">'
-      +band("INSTALL",[("1","Close the game"),("2",'Open PowerShell and paste<span class="cmd"><code>irm https://forest.deter.cloud/install.ps1 | iex</code><a class="act" href="#" data-copy>Copy</a></span>'),("3","Start the game and press <kbd>F2</kbd>")])
+      +band("INSTALL",[("1","Close the game"),("2",'Open PowerShell and paste<span class="cmd"><code>irm https://forest.deter.cloud/install.ps1 | iex</code><a class="act" href="#" data-copy>Copy</a></span>'),("3","Start the game and press <kbd>F2</kbd>. With ModAPI, restart the game once.")])
       +'<p class="quiet">The script finds the game in the Steam library, adds the BepInEx mod loader if it is missing and asks about the practice tool. <a class="lnk" href="#">What it runs</a></p>'
-      +band("TWO TOOLS",[("Run tool","Timer, splits, boards. Runs count."),("Practice tool","Adds spots, savestates, teleports, map, freecam. No official run while it is loaded.")])
-      +band("RUNS ON THE SITE",[("Upload","By themselves, once the game has asked and the answer was yes"),("Name","The Steam name, changeable in the game")])
-      +'<div class="rules open pg"><div class="bhead">HOW A RUN IS CHECKED</div><div class="modb">'+line("ok","Checked: the log matches what the site received, on time, and nothing else ran")+line("warn","Needs a look: the log disagrees with itself")+line("bad","Problems found: something contradicts the run, or something ran that a run does not allow")+line("","A moderator rules on a record, from the video")+'</div></div></div>')
+      +band("TWO TOOLS",[("Run tool","Timer, splits, boards. Runs count."),("Practice tool","Adds spots, savestates, teleports, map, freecam. No official run while it is loaded."),("Switch","Updates tab. The game restarts.")])
+      +band("RUNS ON THE SITE",[("Upload","By themselves, once the game has asked and the answer was yes"),("Name","The Steam name, or the speedrun.com name once linked")])
+      +'<div class="rules open pg"><div class="bhead">HOW A RUN IS CHECKED</div><div class="modb">'+line("ok","Checked: the log matches what the site received, on time, and nothing else ran")+line("warn","Partly checked: nothing contradicts it, but some of it can only be checked against the codes in the video")+line("warn","Needs a look: the log disagrees with itself")+line("bad","Problems found: something contradicts the run, or something ran that a run does not allow")+line("","In progress: still running, or its log has not arrived")+'<p class="quiet">A moderator rules on a record, from the video.</p>'+'</div></div></div>')
     return shell(body,state=="out","install")
 def notfound(state):
-    if state=="out":
-        body='<div class="headrow"><h1>Private run</h1></div><p class="lead">A reset or unfinished run opens only for its runner.</p><div class="acts big"><a class="act" href="#" data-go="p=signin">Sign in</a><a class="act" href="#" data-go="p=list">Runs</a></div>'
-    else:
-        body='<div class="headrow"><h1>Not found</h1></div><p class="lead">Nothing at this address.</p><div class="acts big"><a class="act" href="#" data-go="p=list">Runs</a><a class="act" href="#" data-go="p=practice">Practice</a></div>'
+    # the site answers the same for a missing and a private run, so one page says both
+    body=('<div class="headrow"><h1>Not found</h1></div><p class="lead">Nothing at this address, or a run that is private to its runner.</p><div class="acts big">'
+          +('<a class="act" href="#" data-go="p=signin">Sign in</a>' if state=="out" else "")+'<a class="act" href="#" data-go="p=list">Runs</a><a class="act" href="#" data-go="p=practice">Practice</a></div>')
     return shell(body,state=="out","")
 def compare(state):
     empty = state=="empty"
-    def side(k,name,frame,st,en,tot):
+    def side(k,name,frame,st,en,tot,clk):
         vid='<div class="vid"><span>Paste a YouTube link</span></div>' if empty else '<div class="vid on"><i></i></div>'
         steps='<span class="words steps">'+"".join(f'<a href="#">{x}</a>' for x in ("−10","−1","+1","+10"))+'</span>'
-        return ('<section class="cside"><div class="bhead cb"><span>RUN '+k+'</span></div>'
+        top=('<section class="cside"><div class="bhead cb"><span>RUN '+k+'</span></div>'
           '<div class="cin"><label class="find"><input type="text" placeholder="Runner" aria-label="Runner '+k+'" value="'+("" if empty else name)+'"></label>'
-          '<label class="find"><input type="url" placeholder="YouTube link" aria-label="YouTube link '+k+'" value="'+("" if empty else "youtu.be/"+("dQx7Forest1" if k=="A" else "h0LLowAny02"))+'"></label></div>'+vid+
-          '<dl class="cfacts"><dt>Frame</dt><dd><b>'+("" if empty else frame)+'</b>'+steps+'</dd>'
+          '<label class="find"><input type="url" placeholder="YouTube link" aria-label="YouTube link '+k+'" value="'+("" if empty else "youtu.be/"+("dQx7Forest1" if k=="A" else "h0LLowAny02"))+'"></label></div>'+vid+'</section>')
+        facts=('<section class="cside"><dl class="cfacts"><dt>Frame</dt><dd><b>'+("" if empty else frame+'<em>'+clk+'</em>')+'</b>'+steps+'</dd>'
           '<dt>Start</dt><dd><b>'+("" if empty else st)+'</b><span class="cacts"><a class="act" href="#">Set</a><a class="act lite" href="#">Go</a></span></dd>'
           '<dt>End</dt><dd><b>'+("" if empty else en)+'</b><span class="cacts"><a class="act" href="#">Set</a><a class="act lite" href="#">Go</a></span></dd>'
+          '<dt>Split</dt><dd><b></b><span class="cacts"><a class="act" href="#">Split here</a></span></dd>'
           '<dt>Time</dt><dd><b class="w">'+("" if empty else tot)+'</b><span class="cacts"><a class="act lite" href="#" data-t="fps'+k+'" aria-expanded="false">60 fps<i class="cv"></i></a></span></dd></dl>'
-          '<div id="fps'+k+'" class="inl" hidden><a href="#">30 FPS</a></div></section>')
+          '<div id="fps'+k+'" class="inl" hidden><a href="#">50 FPS</a><a href="#">30 FPS</a><a href="#">25 FPS</a><a href="#">24 FPS</a></div></section>')
+        return top,facts
     k=lambda caps,word: '<span>'+"".join(f'<kbd>{c}</kbd>' for c in caps)+word+'</span>'
-    keys='<div class="keys">'+k(["SPACE"],"PAUSE BOTH")+k(["← →"],"1 S")+k(["SHIFT + ← →"],"10 S")+k([", ."],"FRAME")+k(["SHIFT + , ."],"10 FRAMES")+'</div>'
+    keys='<div class="keys">'+k(["SPACE"],"PLAY BOTH")+k(["← →"],"1 S")+k(["SHIFT + ← →"],"10 S")+k([", ."],"FRAME")+k(["SHIFT + , ."],"10 FRAMES")+'</div>'
     barc=('<div class="rb cbar"><div class="tl" role="slider" aria-label="Run time of both" tabindex="0"><b style="width:'+("0" if empty else "42")+'%"></b>'+("" if empty else '<u style="left:24%"></u><u style="left:53%"></u><u style="left:76%"></u>')+'<s style="left:'+("0" if empty else "42")+'%"></s></div>'
           '<div class="rw"><span class="lf"><a class="play" href="#" aria-label="Play or pause both"></a>'+("0:00.000" if empty else "4:58.250 <i>/ 11:42.310</i>")+'</span>'
           '<a class="spd" href="#" title="Playback speed" aria-label="Playback speed"><i>SPEED</i> <span class="spv">1×</span></a>'
           '<span class="vw"><a class="act lite" href="#" data-t="from" aria-expanded="false">From start<i class="cv"></i></a></span></div>'
-          '<div id="from" class="inl" hidden><a href="#">FROM CAVE 1 EXIT</a><a href="#">FROM KEYCARD</a><a href="#">FROM SINKHOLE</a></div>'+keys+'</div>')
-    rows=[("Cave 1 exit","2:51.300","2:53.440","+2.140","r"),("Keycard","6:11.418","6:12.654","+1.236","r"),("Sinkhole","8:55.510","8:57.123","+1.613","r"),("End","11:42.310","11:44.983","+2.673","r")]
-    if empty: rows=[("End","","","","")]
-    tbl=('<div class="board csplits"><div class="bhead"><span>SPLIT</span><span class="tm">'+("RUN A" if empty else "KELVINER")+'</span><span class="tm">'+("RUN B" if empty else "HOLLOW")+'</span><span class="dl">'+("B − A" if empty else "DELTA")+'</span></div>'
-         +"".join(f'<div class="brow"><span class="nm">{n}</span><span class="tm">{a or "<a class=\"act lite sm2\" href=\"#\">Set</a>"}</span><span class="tm">{b or "<a class=\"act lite sm2\" href=\"#\">Set</a>"}</span><span class="dl {c}">{d}</span></div>' for n,a,b,d,c in rows)+'</div>'
+          '<div id="from" class="inl" hidden><a href="#">FROM CAVE 1 EXIT</a><a href="#">FROM KEYCARD</a><a href="#">FROM SINKHOLE</a></div>'
+          '<div class="words steps both">'+"".join(f'<a href="#">{x}</a>' for x in ("−1 S","−1 F","+1 F","+1 S"))+'</div>'+keys+'</div>')
+    rows=[("Cave 1 exit","2:51.300","2:51.300","2:53.440","2:53.440","+2.140","+2.140","r"),("Keycard","6:11.418","3:20.118","6:12.654","3:19.214","+1.236","-0.904","g"),("Sinkhole","8:55.510","2:44.092","8:57.123","2:44.469","+1.613","+0.377","r"),("End","11:42.310","2:46.800","11:44.983","2:47.860","+2.673","+1.060","r")]
+    cell=lambda t,sg: f'<a class="seek" href="#" title="Go to this moment">{t}</a><small>{sg}</small>' if t else '<a class="act lite sm2" href="#">Set</a>'
+    if empty: rows=[("End","","","","","","","")]
+    tbl=('<div class="board csplits"><div class="bhead"><span>SPLIT</span><span class="tm">'+("RUN A" if empty else "KELVINER")+'</span><span class="tm">'+("RUN B" if empty else "HOLLOW")+'</span><span class="dl">'+("B − A" if empty else "DELTA")+'</span><span></span></div>'
+         +"".join(f'<div class="brow"><span class="nm"><input class="sname" value="{n}" aria-label="Split name"></span><span class="tm">{cell(a,sa)}</span><span class="tm">{cell(b,sb)}</span><span class="dl"><b class="{"r" if d[:1]=="+" else "g"}">{d}</b><small class="{c}">{sd}</small></span><span class="rm">{"" if n=="End" else "<a class=\"act lite sm2\" href=\"#\">Remove</a>"}</span></div>' for n,a,sa,b,sb,d,sd,c in rows)+'</div>'
          '<div class="under-acts"><a class="act" href="#">Add split</a></div>')
+    (ta,fa),(tb,fb)=side("A","Kelviner","17 895","1 204","43 342","11:42.310","4:58.250"),side("B","Hollow","18 010","988","43 286","11:44.983","4:58.250")
     body=('<div class="headrow"><h1>Compare</h1><div class="acts"><a class="act" href="#" data-copy>Copy link</a></div></div>'
-          '<div class="cgrid">'+side("A","Kelviner","17 895","1 204","43 342","11:42.310")+side("B","Hollow","18 010","988","43 286","11:44.983")+'</div>'+barc+tbl)
+          '<div class="cgrid">'+ta+tb+'</div>'+barc+'<div class="cgrid f">'+fa+fb+'</div>'+tbl)
     return shell(body,state=="out","compare",wide=True).replace("</body>",SPOTJS+"</body>")
 docs={}
 for m in (False,):
