@@ -423,5 +423,6 @@ still gates who submits). All answered.
    practice tool). Accept that for admins, or keep the editor in the
    practice file and let the run file only submit and show?
 8. **Today's premade saves give the plane axe** at the load, a new game
-   does not (*What the game's own load changes*). Nothing to build -
-   for the moderators to know when they compare the two.
+   does not (*What the game's own load changes*). Answered 2026-12-21
+   (author with the speedrun.com admin, T-1046): the plugin's new-game
+   start gives it at control, as the saves do.

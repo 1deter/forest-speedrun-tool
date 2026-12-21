@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-299 prefixes from 1423 log calls.
+299 prefixes from 1426 log calls.
 
 ## `ActionRecorder`
 
@@ -1473,11 +1473,14 @@ Written by NewGameStart.cs; info / warning.
 - info `New game start: '<p.Name>' (<..>) - <..>the title's New Game at <p.NewGameDifficulty>, fast-forward x<..>.`
 - warning `New game start: <_bindError>`
 - warning `New game start: <_bindError> - new-game run spots cannot start.`
-- info `New game start: <_preset.NewGameDifficulty>, site <_preset.NewGameSpawn> <_pickNote>, control after <..> s (fast-forward <..> s real time, <_forwardFrames> frames); clock <..> s, time of day <..>; Health <..>, Energy <..>, at <..>, <..>, <..>; <..>; <_slotNote><..>.`
+- info `New game start: <_preset.NewGameDifficulty>, site <_preset.NewGameSpawn> <_pickNote>, control after <..> s (fast-forward <..> s real time, <_forwardFrames> frames); clock <..> s, time of day <..>; Health <..>, Energy <..>, at <..>, <..>, <..>; <..>; <_slotNote>; <axe><..>.`
 - warning `New game start: FMOD_StudioSystem.instance / LowLevelSystem not found - the start is not muted.`
 - warning `New game start: continuation failed: <ex.Message>`
 - warning `New game start: could not patch: <ex>`
+- warning `New game start: the game refused the plane axe (item <id>) - take it in the plane.`
 - info `New game start: the plane after <..> s - <..>; the skip pressed.`
+- warning `New game start: the plane axe was not given - the game's inventory calls were not found (take it in the plane).`
+- warning `New game start: the plane axe was not given: <..>`
 - info `New game start: the plane pick and the skip input patched<..>`
 
 ## `No coroutine runner`
