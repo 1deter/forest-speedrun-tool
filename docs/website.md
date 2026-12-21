@@ -47,7 +47,18 @@ go to decisions.md; feature detail goes here.
   random id: runners row, runs, owned routes, submissions and attempts
   take the new id, stored `.run` texts get their `runner|` line
   rewritten; attempt logs keep theirs - it is inside the hash chain;
-  409 = the id is someone's; the old id is never logged),
+  409 = the id is someone's; the old id is never logged);
+  **one runner across installs** (T-1059): runner ids linked to the same
+  speedrun.com account count as one runner everywhere a time is ranked or
+  counted (`Store.Persons`, the latest link stands for them; banned ones
+  apart) - spot boards, runner counts, PB posts, category boards, the
+  official list; `board.txt?runner=<id>` (spots, categories) answers the
+  asker's row under the id they asked with. A runner with no link who lost
+  their token (a reinstall before the game kept a copy) is joined by an
+  admin: `POST /api/admin/runners/{from}/merge/{to}` (the Runners tab
+  offers it between entries of one name) moves every row, keeps a run both
+  hold once, drops `from` and its token, cannot be undone; 404 unless both
+  exist, 409 when one is banned,
   `GET /api/attempts/{id}` (and `/log`, `/code/{c}`) of a reset or
   unfinished attempt: only with its runner's Bearer token, their browser
   session or an `X-Admin-Token`, else 404 "no such attempt" (T-0650);

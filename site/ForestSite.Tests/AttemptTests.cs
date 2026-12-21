@@ -1692,6 +1692,28 @@ public sealed class AttemptTests : IDisposable
             CategoryBoardData Board(string difficulty = null, string view = null, string runner = null) =>
                 CategoryBoard.Parse(a.CategoryBoardText("any", difficulty, view, runner));
 
+            // One runner across installs (T-1059): linked to one account, two ids are one row.
+            {
+                foreach (string r in new[] { Runner, Runner2 }) store.Register(r, "One");
+                store.LinkSrc("", Runner, "uAAA", "One");
+                Assert.Equal(2, Board().Runners);
+                store.LinkSrc("", Runner2, "uAAA", "One");
+                foreach (string me in new[] { Runner, Runner2 })
+                {
+                    var one = Board(null, null, me);
+                    Assert.Equal((1, AId(4), me), (one.Runners, one.Runs.Single().AttemptId, one.Runs.Single().RunnerId));
+                    Assert.Equal((AId(4), me), (one.You.AttemptId, one.You.RunnerId));
+                    Assert.Equal(5, Board(null, "mine", me).Runs.Count);
+                    var view = System.Text.Json.Nodes.JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(a.CategoryBoardView("any", null, null, me)))!;
+                    Assert.Equal(me, (string)view["you"]!["runner"]!);
+                    // speedrun.com's rows ranked in: still one row, still the asker's.
+                    var speedrun = new SpeedrunRuns(store, store.RunnerOfSrc);
+                    Assert.Equal(me, CategoryBoard.Parse(a.CategoryBoardText("any", null, null, me, speedrun)).You.RunnerId);
+                }
+                store.UnlinkSrc(Runner); store.UnlinkSrc(Runner2);
+                store.Update("DELETE FROM runners");
+            }
+
             // Every difficulty: each runner's best, the red run nowhere.
             var all = Board();
             Assert.Equal(("any", "", "top", 2, "planecrashPos14"), (all.CategoryId, all.Difficulty, all.View, all.Runners, all.SuggestedSpawn));
