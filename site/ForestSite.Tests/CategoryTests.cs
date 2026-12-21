@@ -384,6 +384,16 @@ public sealed class CategoryTests : IDisposable
         Assert.Equal("red", v);
         Assert.Contains(f, x => x.Level == "bad" && x.Text.Contains("does not match its difficulty and spawn"));
 
+        // T-1046: a run from a tool version before the plane axe at control (mechanism 6) keeps its green and says so;
+        // an older world's start (mechanism 5) stays red.
+        string old = Segment.StateHash(RunPreset.NewGameIdentity("Normal", "planecrashPos14", 6));
+        (v, f) = Attempts.JudgeReport(NewGameReport(hash: old), allowed, null, cat);
+        Assert.Equal("green", v);
+        Assert.Contains(f, x => x.Level == "ok" && x.Text.Contains("own new game") && x.Text.Contains("plane axe was taken by hand"));
+        (v, f) = Attempts.JudgeReport(NewGameReport(), allowed, null, cat);
+        Assert.DoesNotContain(f, x => x.Text.Contains("plane axe"));
+        Assert.Equal("red", Attempts.JudgeReport(NewGameReport(hash: Segment.StateHash(RunPreset.NewGameIdentity("Normal", "planecrashPos14", 5))), allowed, null, cat).verdict);
+
         // A spawn that is not one of the twelve has no hash to match.
         (v, f) = Attempts.JudgeReport(NewGameReport(spawn: "planecrashPos99", hash: "deadbeef"), allowed, null, cat);
         Assert.Equal("red", v);

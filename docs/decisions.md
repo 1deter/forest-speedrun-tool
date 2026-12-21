@@ -2407,5 +2407,9 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   add-item calls"** (*Custom starts* above, router rule 12): one fixed
   call with the game's own item id, nothing a runner or a category can
   steer. The start's hash changes with it (`RunPreset.NewGameMechanism`
-  7): a start with the axe is not the start without it. Replaces
+  7): a start with the axe is not the start without it. The site still
+  accepts mechanism 6 (the coordinator's ask, 2026-12-21: an honest run
+  from a runner who has not updated is judged by the start it had), and
+  says so on the run's page; whether those runs stop counting one day is
+  the author's call. Replaces
   save-editor.md question 8's "nothing to build".

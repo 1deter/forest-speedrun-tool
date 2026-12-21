@@ -73,6 +73,15 @@ namespace ForestOverlay.Data
         /// different start.
         public const int NewGameMechanism = 7;
 
+        /// The mechanisms whose starts a report may still name (T-1046): the
+        /// current one first, then the earlier ones that made the same world.
+        /// 6 differs from 7 only in the axe - the runner took it in the plane,
+        /// as in the unmodded game - so a run from a tool version before the
+        /// axe is judged by the start it had, not flagged. 1-5 made another
+        /// world (the notes above) and stay out. Drop 6 when no run from
+        /// v0.24.486 or older should count any more (the author's call).
+        public static readonly int[] AcceptedMechanisms = { NewGameMechanism, 6 };
+
         /// A new-game start at Creative (T-0695): the game type, named as a
         /// difficulty in the log, the report and the hash (the save-name form
         /// LoadDifficulty reads). The game starts it as Peaceful under the
@@ -104,7 +113,13 @@ namespace ForestOverlay.Data
         /// What the hash of a new-game start covers.
         public static string NewGameIdentity(string difficulty, string spawn)
         {
-            return "newgame " + difficulty + " " + spawn + " mechanism " + NewGameMechanism;
+            return NewGameIdentity(difficulty, spawn, NewGameMechanism);
+        }
+
+        /// The same under mechanism `mechanism` (an earlier tool version's start).
+        public static string NewGameIdentity(string difficulty, string spawn, int mechanism)
+        {
+            return "newgame " + difficulty + " " + spawn + " mechanism " + mechanism;
         }
 
         /// A new-game start (T-0595): `name` the spot's, for the log.

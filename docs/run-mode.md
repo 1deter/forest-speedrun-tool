@@ -221,7 +221,12 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   where a 1x run has them (`Game/CutsceneAudio`). The hash (the report's
   start state) is SHA-256 of `newgame <D> <spawn> mechanism <n>`
   (`RunPreset.NewGameMechanism`, raised when the skip, the fast-forward
-  or what the start gives changes; 7 since the plane axe, T-1046). Log `New game start: ...` (the pick `index n of 12,
+  or what the start gives changes; 7 since the plane axe, T-1046). The
+  site judges a report's hash at every view against
+  `RunPreset.AcceptedMechanisms`: 7, and 6 too - the same world, the axe
+  taken by hand - so a run from v0.24.486 or older keeps its green line
+  with "An earlier tool version: the plane axe was taken by hand."
+  Mechanisms 1-5 read red, as they did before. Log `New game start: ...` (the pick `index n of 12,
   crashSite n, the skipped draw made`; `control after N s (fast-forward
   N s real time, N frames); clock <s since the level load> s, time of day
   <degrees>; Health 28, Energy 10, at x, y, z; muted N frames; slot <was>

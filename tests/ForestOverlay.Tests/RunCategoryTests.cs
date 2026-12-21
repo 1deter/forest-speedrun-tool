@@ -284,6 +284,17 @@ namespace ForestOverlay.Tests
             Assert.Equal(("Normal", "planecrashPos14", hash), (b.NewGameDifficulty, b.NewGameSpawn, b.NewGameHash));
             Assert.True(b.NewGameHashOk());
 
+            Assert.Equal(RunPreset.NewGameMechanism, b.NewGameMechanismUsed());
+
+            // T-1046: a start from before the plane axe (mechanism 6) is still accepted, an older world's is not.
+            b.NewGameHash = Segment.StateHash(RunPreset.NewGameIdentity("Normal", "planecrashPos14", 6));
+            Assert.True(b.NewGameHashOk());
+            Assert.Equal(6, b.NewGameMechanismUsed());
+            b.NewGameHash = Segment.StateHash(RunPreset.NewGameIdentity("Normal", "planecrashPos14", 5));
+            Assert.False(b.NewGameHashOk());
+            Assert.Equal(0, b.NewGameMechanismUsed());
+            b.NewGameHash = hash;
+
             b.NewGameSpawn = "planecrashPos2";              // another spawn: another start
             Assert.False(b.NewGameHashOk());
             b.NewGameSpawn = "planecrashPos99";             // not a spawn at all

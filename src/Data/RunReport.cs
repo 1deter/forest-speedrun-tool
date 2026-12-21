@@ -96,13 +96,26 @@ namespace ForestOverlay.Data
             return Segment.StateHash(RunPreset.NewGameIdentity(NewGameDifficulty, NewGameSpawn));
         }
 
-        /// The new-game start is the one its difficulty and spawn make
-        /// (true when the attempt was not a new game).
+        /// The new-game start is one its difficulty and spawn make, under
+        /// the current mechanism or an earlier accepted one (true when the
+        /// attempt was not a new game).
         public bool NewGameHashOk()
         {
-            if (!IsNewGame) return true;
-            string want = ExpectedNewGameHash();
-            return want != null && want == NewGameHash;
+            return !IsNewGame || NewGameMechanismUsed() > 0;
+        }
+
+        /// Which of RunPreset.AcceptedMechanisms made the reported hash
+        /// (T-1046: a run from before the plane axe at control is judged by
+        /// the start it had); 0 when none did or the attempt was not a new game.
+        public int NewGameMechanismUsed()
+        {
+            if (!IsNewGame || ExpectedNewGameHash() == null) return 0;
+            for (int i = 0; i < RunPreset.AcceptedMechanisms.Length; i++)
+            {
+                int m = RunPreset.AcceptedMechanisms[i];
+                if (Segment.StateHash(RunPreset.NewGameIdentity(NewGameDifficulty, NewGameSpawn, m)) == NewGameHash) return m;
+            }
+            return 0;
         }
 
         /// SHA-256 of Assembly-CSharp.dll; "" while not read, "error: ..." when unreadable.

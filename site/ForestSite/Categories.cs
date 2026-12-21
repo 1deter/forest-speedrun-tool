@@ -476,7 +476,9 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         // must be the one its difficulty and spawn make (T-0539).
         if (r.IsNewGame)
         {
-            if (r.NewGameHashOk()) f.Add(new("ok", "The attempt started as the game's own new game (" + r.NewGameDifficulty + ", " + SpawnName(r.NewGameSpawn) + ")."));
+            // An earlier tool version's start (T-1046: before the plane axe was given at control) is still that new game.
+            if (r.NewGameHashOk()) f.Add(new("ok", "The attempt started as the game's own new game (" + r.NewGameDifficulty + ", " + SpawnName(r.NewGameSpawn) + ")." +
+                                             (r.NewGameMechanismUsed() == 6 ? " An earlier tool version: the plane axe was taken by hand." : "")));
             else f.Add(new("bad", "The start does not match its difficulty and spawn (" + r.NewGameDifficulty + ", " + SpawnName(r.NewGameSpawn) +
                                   "): it is not the new game the report says it was."));
         }
