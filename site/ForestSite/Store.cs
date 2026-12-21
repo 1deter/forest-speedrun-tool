@@ -399,6 +399,10 @@ UPDATE perf_summaries SET runner_id = $n WHERE runner_id = $o;";
         return (200, "moved with " + runIds.Count + (runIds.Count == 1 ? " run" : " runs"));
     }
 
+    private int _merges;
+    /// Joins made since the start: a cached board that names a runner is old after one.
+    public int Merges => Volatile.Read(ref _merges);
+
     /// Joins runner `from` into runner `to` (T-1059, an admin's): the way
     /// back for a runner who lost their token (a reinstall) and registered
     /// again. Every row that names `from` takes `to`, as Rekey does; `to`
@@ -453,6 +457,7 @@ DELETE FROM runners WHERE id = $o;"))
                 move.ExecuteNonQuery();
             tx.Commit();
         }
+        Interlocked.Increment(ref _merges);
         foreach (long id in twice) DeleteRun(id);
         // After the commit, as Rekey: only the text's runner line.
         foreach (var (id, segment) in runs)

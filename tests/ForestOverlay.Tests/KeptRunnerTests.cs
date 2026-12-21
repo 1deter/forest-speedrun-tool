@@ -50,6 +50,8 @@ namespace ForestOverlay.Tests
             // Url on a local site with the live token: nothing kept there, its refusal drops nothing.
             Assert.Same(t, KeptRunner.Next(t, Local, Live, "ft_a", A, "", false));
             Assert.Same(t, KeptRunner.Next(t, Local, Live, "ft_a", A, "", true));
+            // Back on live: that refusal was the local site's, so the module passes none and the line stays.
+            Assert.Same(t, KeptRunner.Next(t, Live, Live, "ft_a", A, "", false));
             // Registered locally, then Url back to live: the live runner's line stays.
             string both = KeptRunner.Next(t, Local, Local, "ft_b", B, "", false);
             Assert.Same(both, KeptRunner.Next(both, Live, Local, "ft_b", B, "", false));

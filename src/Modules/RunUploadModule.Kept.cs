@@ -17,6 +17,8 @@ namespace ForestOverlay.Modules
         // What the file holds for this site, as last written or read.
         private string _keptId, _keptToken, _keptLinked, _keptUrl;
         private bool _keptRefused;
+        // The site a 401 came from: _tokenBad outlives a change of Url.
+        private string _refusedBy;
         // The site that gave the token: the config's Url can point elsewhere (a local test).
         private ConfigEntry<string> _tokenSite;
         private bool _keptFailed;
@@ -55,7 +57,7 @@ namespace ForestOverlay.Modules
                 TakeToken(k.Token);
                 if (LinkedName.Length == 0) _linked.Value = k.LinkedName;
                 _moved.Value = true;   // only a runner under their random id is kept
-                Remember(k.RunnerId);
+                Remember(k.RunnerId, false);
                 Ctx.Log.LogInfo("Upload: this PC's runner " + k.RunnerId + " is back - the config had none, the copy outside the game folder did.");
             }
             catch (Exception ex) { Ctx.Log.LogWarning("Upload: the kept runner could not be read: " + ex.Message); }
@@ -68,9 +70,9 @@ namespace ForestOverlay.Modules
             _tokenSite.Value = _url.Value;
         }
 
-        private void Remember(string id)
+        private void Remember(string id, bool refused)
         {
-            _keptRefused = _tokenBad;
+            _keptRefused = refused;
             _keptId = id;
             _keptToken = _token.Value;
             _keptLinked = _linked.Value;
@@ -82,20 +84,23 @@ namespace ForestOverlay.Modules
         /// after the runner cleared it to register again.
         private void TickKept()
         {
+            if (!_tokenBad) _refusedBy = null;
+            else if (_refusedBy == null) _refusedBy = _url.Value;
             if (_keptFailed || string.IsNullOrEmpty(_token.Value) || HoldsLegacyId || RunnerIdNow == null) return;
             string id = RunnerIdNow();
-            if (_keptRefused == _tokenBad && _keptId == id && _keptToken == _token.Value && _keptLinked == _linked.Value && _keptUrl == _url.Value) return;
+            bool refused = _tokenBad && _refusedBy == _url.Value;
+            if (_keptRefused == refused && _keptId == id && _keptToken == _token.Value && _keptLinked == _linked.Value && _keptUrl == _url.Value) return;
             try
             {
                 string path = KeptPath();
                 if (path == null) { _keptFailed = true; return; }
                 string text = ReadKept(path);
-                string now = KeptRunner.Next(text, _url.Value, _tokenSite.Value, _token.Value, id, _linked.Value, _tokenBad);
-                Remember(id);
+                string now = KeptRunner.Next(text, _url.Value, _tokenSite.Value, _token.Value, id, _linked.Value, refused);
+                Remember(id, refused);
                 if (now == text) return;
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 SafeFile.WriteAllText(path, now, new UTF8Encoding(false));
-                if (_tokenBad) Ctx.Log.LogInfo("Upload: the kept copy of the refused token is removed.");
+                if (refused) Ctx.Log.LogInfo("Upload: the kept copy of the refused token is removed.");
                 else Ctx.Log.LogInfo("Upload: runner " + id + " kept outside the game folder, so a reinstall stays the same runner.");
             }
             catch (Exception ex)

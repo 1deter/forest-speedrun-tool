@@ -514,7 +514,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         using var r = s.ExecuteReader();
         r.Read();
         string persons = string.Join(",", _store.Persons().Select(p => p.Key + ">" + p.Value));
-        return Volatile.Read(ref _allowedVersion) + "|" + persons + "|" + r.GetInt64(0) + "|" + r.GetInt64(1) + "|" + r.GetInt64(2) + "|" + r.GetInt64(3) + "|" + r.GetInt64(4) + "|" +
+        return Volatile.Read(ref _allowedVersion) + "|" + _store.Merges + "|" + persons + "|" + r.GetInt64(0) + "|" + r.GetInt64(1) + "|" + r.GetInt64(2) + "|" + r.GetInt64(3) + "|" + r.GetInt64(4) + "|" +
                string.Join(",", published.Select(p => p.Id + "=" + p.Name + "=" + p.Version));
     }
 

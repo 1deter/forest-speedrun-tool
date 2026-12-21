@@ -1712,6 +1712,15 @@ public sealed class AttemptTests : IDisposable
                 }
                 store.UnlinkSrc(Runner); store.UnlinkSrc(Runner2);
                 store.Update("DELETE FROM runners");
+                // An admin's join shows at once, not when the kept list runs out.
+                foreach (string r in new[] { "r-00000000000000d1", "r-00000000000000d2" }) store.Register(r, "Two");
+                Up(8, "r-00000000000000d1", 2_900, "Normal");
+                Up(9, "r-00000000000000d2", 2_950, "Normal");
+                Assert.Equal(4, Board().Runners);
+                Assert.Equal(200, store.Merge("r-00000000000000d2", "r-00000000000000d1").status);
+                Assert.Equal(3, Board().Runners);
+                Assert.True(a.Delete(AId(8)) && a.Delete(AId(9)));
+                store.Update("DELETE FROM runners");
             }
 
             // Every difficulty: each runner's best, the red run nowhere.
