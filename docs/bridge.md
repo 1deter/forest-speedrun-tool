@@ -387,9 +387,12 @@ from the site (`FOREST_SITE_ADMIN_TOKEN`) and from the Runs tab's
 `uploads/attempts/sent.txt`. A new crash folder beside `TheForest.exe`
 aborts the run, closes the game and names the dump; with the game closed
 the config file is written back as found. The report:
-`tests/e2e/reports/<time>.md` (git-ignored). The run spots' start
-states are `tests/e2e/states/` (Normal: cm-normal-2; Creative: Cave 5's
-start). A new journey: copy one, keep every wait bounded, run it alone
+`tests/e2e/reports/<time>.md` (git-ignored). `runmode` checks
+what this deploy allows (T-0721): with the practice file, that Start and a
+run spot's Restart (`tests/e2e/states/normal.fosave`) begin no official
+run; with the run file alone (`deploy.ps1 -NoPractice`, then `python
+scripts/e2e.py launch runmode`), a real new-game run and its integrity,
+on the first new-game category of the site it points at. A new journey: copy one, keep every wait bounded, run it alone
 first (`python scripts/e2e.py <name>`).
 
 ## Working with the game (bridge recipes)

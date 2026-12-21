@@ -5,9 +5,12 @@ sent.txt and the local attempt reports. The journeys themselves need the game (p
 """
 import importlib.util
 import os
+import re
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location("e2e_under_test", os.path.join(HERE, "..", "e2e.py"))
@@ -45,6 +48,57 @@ class Transcript(unittest.TestCase):
         b = E.parse_run(RUN)
         self.assertEqual(E.parse_vec(b[0].lines[1]), (451.92, 78.48, -3.14))
         self.assertEqual(E.parse_items(b[1].lines), ["the test bridge is on"])
+
+
+class RunModeJourney(unittest.TestCase):
+    """T-0721: the runmode journey passes on the deploy it finds, and fails when an attempt starts."""
+
+    def journey(self, log, refused="refused: the practice file is loaded (no official run)", attempt_open="False"):
+        sys.modules["e2e"] = E
+        self.addCleanup(sys.modules.pop, "e2e", None)
+        spec = importlib.util.spec_from_file_location("runmode_under_test", os.path.join(HERE, "..", "..", "tests", "e2e", "06_runmode.py"))
+        j = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(j)
+        j.time = mock.Mock(time=lambda: 0, sleep=lambda s: None)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        (Path(tmp.name) / "savestates" / "segments").mkdir(parents=True)
+        for name, value in (("CONFIG", Path(tmp.name)), ("segments", lambda t, text: None)):
+            patch = mock.patch.object(E, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+        game = mock.Mock()
+        game.run.side_effect = lambda *lines, **k: [mock.Mock(error=refused if lines[0] == "newrun" else None, lines=[])]
+        game.get.side_effect = lambda target, path: attempt_open
+        fake = mock.Mock(since=lambda mark: log, mark=lambda: 0)
+        fake.wait.side_effect = lambda pattern, mark, timeout, what=None: re.search(pattern, log) or self.fail("waited for " + pattern)
+        return j, E.Context(game, fake, mock.Mock(ID="runmode")), game
+
+    LOADED = ("Run mode: 'e2e run (Normal)' loads as practice - no official run while the practice pack is loaded.\n"
+              "Load 3 finished")
+
+    def test_the_practice_file_starts_no_run(self):
+        j, t, g = self.journey(self.LOADED)
+        j.practice_file(t, g, "rm")
+        self.assertEqual(t.attempts, [])
+
+    def test_a_started_attempt_or_an_accepted_start_fails(self):
+        j, t, g = self.journey(self.LOADED + "\nRun mode: attempt 4 started (Any%)")
+        with self.assertRaises(E.Fail):
+            j.practice_file(t, g, "rm")
+        j, t, g = self.journey(self.LOADED, refused=None)
+        with self.assertRaises(E.Fail):
+            j.practice_file(t, g, "rm")
+
+    def test_the_run_file_takes_a_new_game_category_not_the_picked_one(self):
+        j, t, g = self.journey("")
+        values = {"rm._categories.Count": "2", "rm._categories[0].StartsAsNewGame": "False",
+                  "rm._categories[1].StartsAsNewGame": "True", "rm._categories[1].Id": "any-new"}
+        g.get.side_effect = lambda target, path: values[path]
+        self.assertEqual(j.new_game_category(g, "rm"), "any-new")
+        values["rm._categories[1].StartsAsNewGame"] = "False"
+        with self.assertRaises(E.Fail):
+            j.new_game_category(g, "rm")
 
 
 class Update(unittest.TestCase):
