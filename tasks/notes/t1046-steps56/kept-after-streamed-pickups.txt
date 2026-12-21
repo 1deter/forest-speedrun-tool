@@ -1,0 +1,87 @@
+> #180 get WorldStorySpots/OldBoats/RopePickUp GameObject.activeInHierarchy
+GameObject.activeInHierarchy = True  (Boolean)
+< #180 ok (2 ms)
+> #181 call static:TheForest.Utils.LocalPlayer Inventory.AmountOf 54 false
+AmountOf(Int32 itemId, Boolean allowFallback) returned 0
+< #181 ok (0 ms)
+> #182 call WorldStorySpots/OldBoats/RopePickUp/Trigger PickUp.Collect
+Collect(): done
+< #182 ok (3 ms)
+> #183 call WorldStorySpots/CrossLocation/Cassette5PickUp/Trigger PickUp.Collect
+Collect(): done
+< #183 ok (1 ms)
+> #184 wait 1
+< #184 ok (1.00 s)
+> #185 call static:TheForest.Utils.LocalPlayer Inventory.AmountOf 54 false
+AmountOf(Int32 itemId, Boolean allowFallback) returned 1
+< #185 ok (0 ms)
+> #186 find RopePickUp all max=8
+#956494  WorldStorySpots/OldBoats/RopePickUp  (1147.49, 41.35, 516.83)  889.0 m  [inactive]
+#-191780  Pooling/Pool_Greebles/RopePickUp(Clone)004  (1257.28, -64.24, 578.32)  1023.3 m  [inactive]
+#-188104  Pooling/Pool_Greebles/RopePickUp(Clone)003  (1297.61, -68.95, 576.69)  1056.0 m  [inactive]
+#-185810  Pooling/Pool_Greebles/RopePickUp(Clone)001  (1284.69, -72.69, 633.06)  1078.2 m  [inactive]
+#-188050  Pooling/Pool_Greebles/RopePickUp(Clone)002  (1317.24, -69.63, 613.01)  1092.4 m  [inactive]
+#955614  WorldStorySpots/OldBoats/RopePickUp (2)  (155.48, 54.92, 1087.32)  1125.1 m
+#955392  WorldStorySpots/OldBoats/RopePickUp (4)  (164.04, 58.04, 1101.15)  1136.4 m
+#955160  WorldStorySpots/OldBoats/RopePickUp (3)  (160.03, 57.7, 1100.26)  1136.5 m
+(4 more - max=N, a radius or a narrower name)
+12 object(s), nearest first
+< #186 ok (55 ms)
+> #187 find Cassette5PickUp all max=8
+#955120  WorldStorySpots/CrossLocation/Cassette5PickUp  (275.8, 44.5, 1218.5)  1232.4 m  [inactive]
+1 object(s), nearest first
+< #187 ok (51 ms)
+> #188 restore psj-kept
+< #188 ok (0.23 s)
+> #189 wait 3
+< #189 ok (3.00 s)
+> #190 call static:TheForest.Utils.LocalPlayer Inventory.AmountOf 54 false
+AmountOf(Int32 itemId, Boolean allowFallback) returned 0
+< #190 ok (0 ms)
+> #191 find RopePickUp all max=8
+#956494  WorldStorySpots/OldBoats/RopePickUp  (1147.49, 41.35, 516.83)  889.0 m
+#-191780  Pooling/Pool_Greebles/RopePickUp(Clone)004  (1257.28, -64.24, 578.32)  1023.3 m  [inactive]
+#-188104  Pooling/Pool_Greebles/RopePickUp(Clone)003  (1297.61, -68.95, 576.69)  1056.0 m  [inactive]
+#-185810  Pooling/Pool_Greebles/RopePickUp(Clone)001  (1284.69, -72.69, 633.06)  1078.2 m  [inactive]
+#-188050  Pooling/Pool_Greebles/RopePickUp(Clone)002  (1317.24, -69.63, 613.01)  1092.4 m  [inactive]
+#955614  WorldStorySpots/OldBoats/RopePickUp (2)  (155.48, 54.92, 1087.32)  1125.1 m
+#955392  WorldStorySpots/OldBoats/RopePickUp (4)  (164.04, 58.04, 1101.15)  1136.4 m
+#955160  WorldStorySpots/OldBoats/RopePickUp (3)  (160.03, 57.7, 1100.26)  1136.5 m
+(4 more - max=N, a radius or a narrower name)
+12 object(s), nearest first
+< #191 ok (52 ms)
+> #192 find Cassette5PickUp all max=8
+#955120  WorldStorySpots/CrossLocation/Cassette5PickUp  (275.8, 44.5, 1218.5)  1232.4 m
+1 object(s), nearest first
+< #192 ok (47 ms)
+> #193 restore psj-surface
+< #193 ok (0.56 s)
+> #194 wait 3
+< #194 ok (3.00 s)
+> #195 find RopePickUp all max=8
+#981028  WorldStorySpots/OldBoats/RopePickUp  (1147.49, 41.35, 516.83)  889.0 m
+#-191780  Pooling/Pool_Greebles/RopePickUp(Clone)004  (1257.28, -64.24, 578.32)  1023.3 m  [inactive]
+#-188104  Pooling/Pool_Greebles/RopePickUp(Clone)003  (1297.61, -68.95, 576.69)  1056.0 m  [inactive]
+#-185810  Pooling/Pool_Greebles/RopePickUp(Clone)001  (1284.69, -72.69, 633.06)  1078.2 m  [inactive]
+#-188050  Pooling/Pool_Greebles/RopePickUp(Clone)002  (1317.24, -69.63, 613.01)  1092.4 m  [inactive]
+#980148  WorldStorySpots/OldBoats/RopePickUp (2)  (155.48, 54.92, 1087.32)  1125.1 m
+#979926  WorldStorySpots/OldBoats/RopePickUp (4)  (164.04, 58.04, 1101.15)  1136.4 m
+#979694  WorldStorySpots/OldBoats/RopePickUp (3)  (160.03, 57.7, 1100.26)  1136.5 m
+(4 more - max=N, a radius or a narrower name)
+12 object(s), nearest first
+< #195 ok (52 ms)
+> #196 find Cassette5PickUp all max=8
+#979654  WorldStorySpots/CrossLocation/Cassette5PickUp  (275.8, 44.5, 1218.5)  1232.4 m
+1 object(s), nearest first
+< #196 ok (44 ms)
+> #197 log 6 estore
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Savestate restore 'psj-surface': held at capture: Axe Plane (held), Lighter (held), SnowShoes (held), Warmsuit (held).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place.
+[Info   :ForestOverlay] Savestate restore 'psj-surface': sun: 348.1 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Savestate restore 'psj-surface': body candidates after the restore: _mutantSetup x1, DeadSpots x1, cannibalVillages x1, mutant_male(Clone)001000000 x1, mutant_male(Clone)00222 x1, mutant_male(Clone)00300 x1, mutant_male(Clone)00422222200 x1, mutant_male(Clone)00500000011 x1, mutant_male(Clone)00600000000 x1, mutant_male(Clone)007111111 x1, mutant_male(Clone)008000000 x1, mutant_female(Clone)0031111 x1, mutant_female(Clone)004 x1, mutant_creepy_fat(Clone)00111111111 x1, mutantWorldPosition (3) x2, mutantWorldPosition (4) x2, mutant_creepy_fat(Clone)00222222222 x1, mutant_baby(Clone)0013 x1, mutant_baby(Clone)002 x1, mutant_baby(Clone)003 x1, mutant_baby(Clone)004 x1, mutantWorldPosition (2) x2, mutantWorldPosition x11, mutantWorldPosition (1) x4, mutant_male(Clone)009 x1, mutant_male(Clone)01000 x1, mutant_male(Clone)011 x1, mutantSpawner(Clone) x7
+6 line(s) containing 'estore' from the last 512 KB of LogOutput.log
+< #197 ok (1 ms)
+__done_9572_120011313
+

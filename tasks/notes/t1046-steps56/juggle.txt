@@ -1,0 +1,132 @@
+
+## stick,restart
++0.00 - [waitForInput] | +1.25 80,48 [waitForInput]
+  restart: 1.21 s
+  restart: 1.08 s
+  log: hands put away in 441 ms
+  log: re start state of 'psj juggle': held at capture: Axe Plane (re-equipped by the game)
+  log: Lighter (re-equipped by the game)
+  log: SnowShoes (held), Warmsuit (re-equipped by the game).
+  log: hands put away in 445 ms
+  log: erlay] Inventory full message hidden: item 299 - the game's re-equip after a restore fell back to adding it
+
+## stick,restart x2 1.0s
++0.00 80,48 [waitForInput] | +1.23 48 [waitForInput] | +1.72 - [waitForInput]
+  restart: 1.08 s
+  restart: 1.09 s
+  restart: 0.75 s
+  log: hands put away in 447 ms
+  log: erlay] Inventory full message hidden: item 299 - the game's re-equip after a restore fell back to adding it
+  log: re start state of 'psj juggle': held at capture: Axe Plane (re-equipped by the game)
+  log: Lighter (re-equipped by the game)
+  log: verlay] Inventory full message hidden: item 80 - the game's re-equip after a restore fell back to adding it
+  log: e Plane (held), Lighter (held), SnowShoes (held), Warmsuit (re-equipped by the game).
+
+## restart, stick at 0.3s
++0.00 57 [waitForInput] | +0.96 80,48 [waitForInput]
+  restart: 0.58 s
+  restart: 1.11 s
+  log: re start state of 'psj juggle': held at capture: Axe Plane (re-equipped by the game)
+  log: Lighter (re-equipped by the game)
+  log: hands put away in 449 ms
+  log: re start state of 'psj juggle': held at capture: Axe Plane (re-equipped by the game)
+  log: Lighter (re-equipped by the game)
+  log: SnowShoes (held), Warmsuit (re-equipped by the game).
+
+## stick, restart, stick at 0.3s
++0.00 57 [waitForInput] | +0.90 80,48 [waitForInput]
+  restart: 0.55 s
+  restart: 1.13 s
+  log: et clean-up skipped, 2), hands kept as captured (the game's re-equip skipped)
+  log: hands put away in 445 ms
+  log: erlay] Inventory full message hidden: item 299 - the game's re-equip after a restore fell back to adding it
+  log: re start state of 'psj juggle': held at capture: Axe Plane (re-equipped by the game)
+  log: Lighter (re-equipped by the game)
+
+## stick,restart x2 1.5s
++0.00 - [waitForInput] | +1.28 80,48 [waitForInput]
+  restart: 1.13 s
+  restart: 1.12 s
+  restart: 1.07 s
+  log: hands put away in 446 ms
+  log: erlay] Inventory full message hidden: item 299 - the game's re-equip after a restore fell back to adding it
+  log: hands put away in 446 ms
+  log: re start state of 'psj juggle': held at capture: Axe Plane (re-equipped by the game)
+  log: Lighter (re-equipped by the game)
+  log: SnowShoes (held), Warmsuit (re-equipped by the game).
+
+## stick,restart x2 0.3s
++0.00 - [waitForInput] | +0.20 80,48 [waitForInput] | +1.10 48 [waitForInput] | +1.20 80,48 [waitForInput] | +1.64 80 [waitForInput]
+  restart: 0.55 s
+  restart: 1.06 s
+  restart: 0.66 s
+  log: hands put away in 446 ms
+  log: erlay] Inventory full message hidden: item 299 - the game's re-equip after a restore fell back to adding it
+  log: verlay] Inventory full message hidden: item 80 - the game's re-equip after a restore fell back to adding it
+  log: erlay] Inventory full message hidden: item 299 - the game's re-equip after a restore fell back to adding it
+  log: re start state of 'psj juggle': held at capture: Axe Plane (re-equipped)
+  log: Lighter (re-equipped by the game)
+
+## mid swing
++0.00 - [waitForInput] | +1.13 80,48 [waitForInput]
+  restart: 0.59 s
+  restart: 1.14 s
+  log: re start state of 'psj juggle': held at capture: Axe Plane (re-equipped by the game)
+  log: Lighter (re-equipped by the game)
+  log: hands put away in 441 ms
+  log: re start state of 'psj juggle': held at capture: Axe Plane (re-equipped by the game)
+  log: Lighter (re-equipped by the game)
+  log: SnowShoes (held), Warmsuit (re-equipped by the game).
+
+## mid equip stick
++0.00 57,48 [waitForInput] | +3.09 80,48 [waitForInput]
+  restart: 0.60 s
+  restart: 0.60 s
+  log: et clean-up skipped, 2), hands kept as captured (the game's re-equip skipped)
+  log: et clean-up skipped, 2), hands kept as captured (the game's re-equip skipped)
+  log: re start state of 'psj juggle': held at capture: Axe Plane (re-equipped)
+
+## stick x4 0.4s
++0.00 - [waitForInput] | +0.10 80,48 [waitForInput] | +1.20 48 [waitForInput] | +1.74 - [waitForInput]
+  restart: 0.60 s
+  restart: 1.11 s
+  restart: 0.74 s
+  restart: 1.10 s
+  restart: 0.73 s
+  log: hands put away in 450 ms
+  log: re start state of 'psj juggle': held at capture: Axe Plane (re-equipped by the game)
+  log: Lighter (re-equipped by the game)
+  log: SnowShoes (held), Warmsuit (re-equipped by the game).
+  log: verlay] Inventory full message hidden: item 80 - the game's re-equip after a restore fell back to adding it
+  log: erlay] Inventory full message hidden: item 299 - the game's re-equip after a restore fell back to adding it
+
+## book open 1.5s
++0.00 48 [waitForInput] | +1.32 80,48 [waitForInput] | +1.81 80 [waitForInput]
+  restart: 0.58 s
+  restart: 0.66 s
+  log: et clean-up skipped, 2), hands kept as captured (the game's re-equip skipped)
+  log: erlay] Inventory full message hidden: item 299 - the game's re-equip after a restore fell back to adding it
+  log: re start state of 'psj juggle': held at capture: Axe Plane (re-equipped by the game)
+
+## book open 0.2s
++0.00 80 [waitForInput] | +1.27 48 [waitForInput]
+  restart: 0.58 s
+  restart: 0.94 s
+  log: Lighter (re-equipped by the game)
+  log: SnowShoes (held), Warmsuit (re-equipped by the game).
+  log: hands put away in 235 ms
+  log: verlay] Inventory full message hidden: item 80 - the game's re-equip after a restore fell back to adding it
+  log: erlay] Inventory full message hidden: item 299 - the game's re-equip after a restore fell back to adding it
+  log: f 'psj juggle': held at capture: Axe Plane (held), Lighter (re-equipped by the game)
+
+## book open, x2 1.0s
++0.00 80 [waitForInput] | +1.32 48 [waitForInput]
+  restart: 1.16 s
+  restart: 0.67 s
+  restart: 1.10 s
+  log: erlay] Inventory full message hidden: item 299 - the game's re-equip after a restore fell back to adding it
+  log: hands put away in 448 ms
+  log: re start state of 'psj juggle': held at capture: Axe Plane (re-equipped by the game)
+  log: verlay] Inventory full message hidden: item 80 - the game's re-equip after a restore fell back to adding it
+  log: f 'psj juggle': held at capture: Axe Plane (held), Lighter (re-equipped by the game)
+  log: SnowShoes (held), Warmsuit (re-equipped by the game).

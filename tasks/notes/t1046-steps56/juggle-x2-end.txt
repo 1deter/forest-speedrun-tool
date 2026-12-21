@@ -1,0 +1,33 @@
+> #1683 restart s-5e4fa6c2f1ee
+< #1683 ok (0.55 s)
+> #1684 wait 3
+< #1684 ok (3.00 s)
+> #1685 call static:TheForest.Utils.LocalPlayer Inventory.Equip 57 false
+Equip(Int32 itemId, Boolean pickedUpFromWorld) returned True
+< #1685 ok (0 ms)
+> #1686 wait 2
+< #1686 ok (2.00 s)
+> #1687 restart s-5e4fa6c2f1ee
+< #1687 ok (1.13 s)
+> #1688 wait 1
+< #1688 ok (1.00 s)
+> #1689 restart s-5e4fa6c2f1ee
+< #1689 ok (0.70 s)
+> #1690 wait 4
+< #1690 ok (4.00 s)
+> #1691 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 199
+  [1] 299
+< #1691 ok (2 ms)
+> #1692 call static:TheForest.Utils.LocalPlayer Inventory.AmountOf 80 false
+AmountOf(Int32 itemId, Boolean allowFallback) returned 1
+< #1692 ok (0 ms)
+> #1693 call static:TheForest.Utils.LocalPlayer Inventory.AmountOf 48 false
+AmountOf(Int32 itemId, Boolean allowFallback) returned 1
+< #1693 ok (0 ms)
+> #1694 shot psj-juggle-empty
+screenshot -> C:\Program Files (x86)\Steam\steamapps\common\The Forest\BepInEx\config\ForestOverlay\bridge\psj-juggle-empty.png (2560x1664)
+< #1694 ok (1.00 s)
+__done_6924_284909602
+

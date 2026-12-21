@@ -1,0 +1,512 @@
+
+===== psj-kept
+--- before
+> #34 get static:UnityEngine.SceneManagement.SceneManager sceneCount
+sceneCount = 3  (Int32)
+< #34 ok (0 ms)
+> #35 type CoopTreeId max=1
+#347442  Nature_Spawned/PineTreeThin_414  (423.59, 76.88, -7.86)  6.1 m
+(8627 more - max=N, a radius or a narrower name)
+8628 object(s), nearest first
+< #35 ok (38 ms)
+> #36 type PickUp max=1 all
+#-104982  Pooling/Pool_Greebles/Stick_High(Clone)002/Trigger  (428.51, 76.13, -4.26)  2.4 m
+(582 more - max=N, a radius or a narrower name)
+583 object(s), nearest first
+< #36 ok (24 ms)
+> #37 type GreebleZone max=1 all
+#-100212  Pooling/Pool_Trees/PineTree_High(Clone)001/Greeb  (425.99, 81.06, -1.51)  4.1 m
+(1838 more - max=N, a radius or a narrower name)
+1839 object(s), nearest first
+< #37 ok (21 ms)
+> #38 type PlaneCrashController max=3 all
+#364220  PlaneOpeningController  (316.92, 44.72, 1192.28)  1201.9 m
+1 object(s), nearest first
+< #38 ok (18 ms)
+__done_13440_612567791
+
+--- bridge
+> #40 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "42 frame(s) of 10 ms or more: 11171 ms (frame 0), 158 ms (frame 1), 51 ms (frame 2), 63 ms (frame 3), 27 ms (frame 104), 1777 ms (frame 169), 69 ms (frame 177),...(886 chars)"
+< #40 ok (0 ms)
+> #41 get static:UnityEngine.Time frameCount
+frameCount = 21047  (Int32)
+< #41 ok (1 ms)
+> #42 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 68.9562  (Single)
+< #42 ok (0 ms)
+> #43 restore psj-kept
+< #43 ok (0.23 s)
+> #44 wait 10.0
+< #44 ok (10.00 s)
+> #45 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "19 frame(s) of 10 ms or more: 210 ms (frame 21049), 216 ms (frame 21050), 11 ms (frame 21051), 36 ms (frame 21063), 31 ms (frame 21108), 100 ms (frame 21137), 7...(430 chars)"
+< #45 ok (0 ms)
+__done_13440_499736461
+
+--- after
+> #47 get static:UnityEngine.SceneManagement.SceneManager sceneCount
+sceneCount = 3  (Int32)
+< #47 ok (0 ms)
+> #48 type CoopTreeId max=1
+#347442  Nature_Spawned/PineTreeThin_414  (423.59, 76.88, -7.86)  6.1 m
+(8627 more - max=N, a radius or a narrower name)
+8628 object(s), nearest first
+< #48 ok (39 ms)
+> #49 type PickUp max=1 all
+#-104982  Pooling/Pool_Greebles/Stick_High(Clone)002/Trigger  (428.51, 76.13, -4.26)  2.4 m
+(582 more - max=N, a radius or a narrower name)
+583 object(s), nearest first
+< #49 ok (19 ms)
+> #50 type GreebleZone max=1 all
+#-100212  Pooling/Pool_Trees/PineTree_High(Clone)001/Greeb  (425.99, 81.06, -1.51)  4.1 m
+(1838 more - max=N, a radius or a narrower name)
+1839 object(s), nearest first
+< #50 ok (21 ms)
+> #51 type PlaneCrashController max=3 all
+#364220  PlaneOpeningController  (316.92, 44.72, 1192.28)  1201.9 m
+1 object(s), nearest first
+< #51 ok (17 ms)
+__done_13440_836572164
+
+--- log
+[Info   :ForestOverlay] Bridge #32: set static:ForestOverlay.Game.FrameTimer SpikeMs 10 -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #34: get static:UnityEngine.SceneManagement.SceneManager sceneCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #35: type CoopTreeId max=1 -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #36: type PickUp max=1 all -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #37: type GreebleZone max=1 all -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #38: type PlaneCrashController max=3 all -> ok, 2 line(s)
+[Info   :ForestOverlay] Spikes: 42 frame(s) of 10 ms or more: 11171 ms (frame 0), 158 ms (frame 1), 51 ms (frame 2), 63 ms (frame 3), 27 ms (frame 104), 1777 ms (frame 169), 69 ms (frame 177), 77 ms (frame 179), 48 ms (frame 1733), 1049 ms (frame 1742), 615 ms (frame 1743), 349 ms (frame 1744), 74 ms (frame 1745), 280 ms (frame 1746), 326 ms (frame 1748), 70 ms (frame 1749), 45 ms (frame 1805), 33 ms (frame 1920), 155 ms (frame 2777), 34 ms (frame 3376), 89 ms (frame 3526), 89 ms (frame 3548), 89 ms (frame 3573), 139 ms (frame 3598), 90 ms (frame 3622), 28 ms (frame 5073), 49 ms (frame 5184), 34 ms (frame 11115), 235 ms (frame 15070), 352 ms (frame 15072), 100 ms (frame 15073), 388 ms (frame 15075), 375 ms (frame 15076), 35 ms (frame 15141), 28 ms (frame 15578), 29 ms (frame 15887), 51 ms (frame 18194), 45 ms (frame 18195), 43 ms (frame 21010), 29 ms (frame 21011), 25 ms (frame 21012), 21 ms (frame 21013)
+[Info   :ForestOverlay] Bridge #40: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #41: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #42: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Savestate restore 'psj-surface' in place: starting.
+[Info   :ForestOverlay] Load timing: hitch 210 ms
+[Info   :ForestOverlay] Cave switch: GotoCave:True IsInCaves:True
+[Info   :ForestOverlay] Cave mouths: tracker:True list:True black on/off:True/True
+[Info   :ForestOverlay] Savestate restore 'psj-surface' in place: done in 153 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming kept, hands kept as captured (the game's re-equip skipped), pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 3 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: families restarted (the game's setup) | bodies: 0 removed | after the load: 178 ms, 3 scene search(es), 4 kept
+[Info   :ForestOverlay] Load timing: hitch 216 ms
+[Info   :ForestOverlay] Bridge #43: restore psj-kept -> done in 0.23 s
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place.
+[Info   :ForestOverlay] Savestate restore 'psj-surface': held at capture: Axe Plane (held), Lighter (held), SnowShoes (held), Warmsuit (held).
+[Info   :ForestOverlay] Savestate restore 'psj-surface': body candidates after the restore: _mutantSetup x1, DeadSpots x1, cannibalVillages x1, mutant_male(Clone)0010 x1, mutant_male(Clone)002 x1, mutant_male(Clone)003 x1, mutant_male(Clone)0042 x1, mutant_male(Clone)0050 x1, mutant_male(Clone)0060 x1, mutant_male(Clone)0071 x1, mutant_male(Clone)0080 x1, mutant_female(Clone)0011 x1, mutant_female(Clone)002 x1, mutantSpawner(Clone) x7, mutant_creepy_fat(Clone)0011 x1, mutantWorldPosition (3) x2, mutantWorldPosition (4) x2, mutant_creepy_fat(Clone)0022 x1, mutant_baby(Clone)0013 x1, mutant_baby(Clone)002 x1, mutant_baby(Clone)003 x1, mutant_baby(Clone)004 x1, mutantWorldPosition (2) x2, mutantWorldPosition x11, mutantWorldPosition (1) x2, mutant_male(Clone)009 x1, mutant_male(Clone)010 x1, mutant_male(Clone)011 x1
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (356, 66, 1055) keeps the same cut.
+[Info   :ForestOverlay] Savestate restore 'psj-surface': every world pickup matches the capture.
+[Info   :ForestOverlay] Savestate after restoring 'psj-surface' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 7 rebuilt | positions: 19 of 19 placed (11 captured in the air, put on the ground: family 3 0.9 m, family 3 1.0 m, family 3 1.0 m, family 3 0.9 m, family 3 0.9 m, family 3 0.8 m, family 4 0.5 m, family 5 0.5 m, family 6 6.9 m, family 6 11.0 m, family 6 12.5 m), 7 sleep blocker(s) cleared, 0 sleeping families, 4 extra despawned, members spawned in 0.07 s.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+
+
+===== psj-kept
+--- before
+> #53 get static:UnityEngine.SceneManagement.SceneManager sceneCount
+sceneCount = 3  (Int32)
+< #53 ok (0 ms)
+> #54 type CoopTreeId max=1
+#347442  Nature_Spawned/PineTreeThin_414  (423.59, 76.88, -7.86)  6.1 m
+(8627 more - max=N, a radius or a narrower name)
+8628 object(s), nearest first
+< #54 ok (40 ms)
+> #55 type PickUp max=1 all
+#-104982  Pooling/Pool_Greebles/Stick_High(Clone)002/Trigger  (428.51, 76.13, -4.26)  2.4 m
+(582 more - max=N, a radius or a narrower name)
+583 object(s), nearest first
+< #55 ok (21 ms)
+> #56 type GreebleZone max=1 all
+#-100212  Pooling/Pool_Trees/PineTree_High(Clone)001/Greeb  (425.99, 81.06, -1.51)  4.1 m
+(1838 more - max=N, a radius or a narrower name)
+1839 object(s), nearest first
+< #56 ok (21 ms)
+> #57 type PlaneCrashController max=3 all
+#364220  PlaneOpeningController  (316.92, 44.72, 1192.28)  1201.9 m
+1 object(s), nearest first
+< #57 ok (17 ms)
+__done_13440_647521261
+
+--- bridge
+> #59 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "8 frame(s) of 10 ms or more: 43 ms (frame 24902), 25 ms (frame 24903), 26 ms (frame 24904), 22 ms (frame 24905), 45 ms (frame 24941), 26 ms (frame 24942), 26 ms...(195 chars)"
+< #59 ok (0 ms)
+> #60 get static:UnityEngine.Time frameCount
+frameCount = 24977  (Int32)
+< #60 ok (0 ms)
+> #61 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 80.0229  (Single)
+< #61 ok (0 ms)
+> #62 restore psj-kept
+< #62 ok (0.17 s)
+> #63 wait 10.0
+< #63 ok (10.00 s)
+> #64 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "17 frame(s) of 10 ms or more: 158 ms (frame 24979), 158 ms (frame 24980), 10 ms (frame 24981), 104 ms (frame 25017), 47 ms (frame 25018), 182 ms (frame 25045), ...(391 chars)"
+< #64 ok (0 ms)
+__done_13440_495812254
+
+--- after
+> #66 get static:UnityEngine.SceneManagement.SceneManager sceneCount
+sceneCount = 3  (Int32)
+< #66 ok (0 ms)
+> #67 type CoopTreeId max=1
+#347442  Nature_Spawned/PineTreeThin_414  (423.59, 76.88, -7.86)  6.1 m
+(8627 more - max=N, a radius or a narrower name)
+8628 object(s), nearest first
+< #67 ok (39 ms)
+> #68 type PickUp max=1 all
+#-104982  Pooling/Pool_Greebles/Stick_High(Clone)002/Trigger  (428.51, 76.13, -4.26)  2.4 m
+(582 more - max=N, a radius or a narrower name)
+583 object(s), nearest first
+< #68 ok (20 ms)
+> #69 type GreebleZone max=1 all
+#-100212  Pooling/Pool_Trees/PineTree_High(Clone)001/Greeb  (425.99, 81.06, -1.51)  4.1 m
+(1838 more - max=N, a radius or a narrower name)
+1839 object(s), nearest first
+< #69 ok (20 ms)
+> #70 type PlaneCrashController max=3 all
+#364220  PlaneOpeningController  (316.92, 44.72, 1192.28)  1201.9 m
+1 object(s), nearest first
+< #70 ok (18 ms)
+__done_13440_523892115
+
+--- log
+[Info   :ForestOverlay] Bridge #48: type CoopTreeId max=1 -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #49: type PickUp max=1 all -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #50: type GreebleZone max=1 all -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #51: type PlaneCrashController max=3 all -> ok, 2 line(s)
+[Info   :ForestOverlay] Bridge #53: get static:UnityEngine.SceneManagement.SceneManager sceneCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #54: type CoopTreeId max=1 -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #55: type PickUp max=1 all -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #56: type GreebleZone max=1 all -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #57: type PlaneCrashController max=3 all -> ok, 2 line(s)
+[Info   :ForestOverlay] Spikes: 8 frame(s) of 10 ms or more: 43 ms (frame 24902), 25 ms (frame 24903), 26 ms (frame 24904), 22 ms (frame 24905), 45 ms (frame 24941), 26 ms (frame 24942), 26 ms (frame 24943), 22 ms (frame 24944)
+[Info   :ForestOverlay] Bridge #59: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #60: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #61: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Savestate restore 'psj-surface' in place: starting.
+[Info   :ForestOverlay] Savestate restore 'psj-surface' in place: done in 160 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming kept, hands kept as captured (the game's re-equip skipped), pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 3 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: families restarted (the game's setup) | bodies: 0 removed | after the load: 125 ms, 0 scene search(es), 7 kept
+[Info   :ForestOverlay] Bridge #62: restore psj-kept -> done in 0.17 s
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Savestate restore 'psj-surface': held at capture: Axe Plane (held), Lighter (held), SnowShoes (held), Warmsuit (held).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place.
+[Info   :ForestOverlay] Savestate restore 'psj-surface': sun: 0.0 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Savestate restore 'psj-surface': body candidates after the restore: _mutantSetup x1, DeadSpots x1, cannibalVillages x1, mutant_male(Clone)00100 x1, mutant_male(Clone)002 x1, mutant_male(Clone)003 x1, mutant_male(Clone)00422 x1, mutant_male(Clone)00500 x1, mutant_male(Clone)00600 x1, mutant_male(Clone)00711 x1, mutant_male(Clone)00800 x1, mutant_female(Clone)0031 x1, mutant_female(Clone)004 x1, mutant_creepy_fat(Clone)00111 x1, mutantWorldPosition (3) x2, mutantWorldPosition (4) x2, mutant_creepy_fat(Clone)00222 x1, mutant_baby(Clone)0013 x1, mutant_baby(Clone)002 x1, mutant_baby(Clone)003 x1, mutant_baby(Clone)004 x1, mutantWorldPosition (2) x2, mutantWorldPosition x11, mutantWorldPosition (1) x4, mutant_male(Clone)009 x1, mutant_male(Clone)010 x1, mutant_male(Clone)011 x1, mutantSpawner(Clone) x7
+[Info   :ForestOverlay] Game event: kill-enemy (mutant_male_BASE) frame 25046
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (356, 66, 1055) keeps the same cut.
+[Info   :ForestOverlay] Savestate restore 'psj-surface': every world pickup matches the capture.
+[Info   :ForestOverlay] Savestate after restoring 'psj-surface' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 7 rebuilt | positions: 19 of 19 placed (11 captured in the air, put on the ground: family 3 0.9 m, family 3 1.0 m, family 3 1.0 m, family 3 0.9 m, family 3 0.9 m, family 3 0.8 m, family 4 0.5 m, family 5 0.5 m, family 6 6.9 m, family 6 11.0 m, family 6 12.5 m), 9 sleep blocker(s) cleared, 0 sleeping families, 4 extra despawned, members spawned in 0.06 s.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+
+
+===== psj-kept
+--- before
+> #72 get static:UnityEngine.SceneManagement.SceneManager sceneCount
+sceneCount = 3  (Int32)
+< #72 ok (0 ms)
+> #73 type CoopTreeId max=1
+#347442  Nature_Spawned/PineTreeThin_414  (423.59, 76.88, -7.86)  6.1 m
+(8627 more - max=N, a radius or a narrower name)
+8628 object(s), nearest first
+< #73 ok (39 ms)
+> #74 type PickUp max=1 all
+#-104982  Pooling/Pool_Greebles/Stick_High(Clone)002/Trigger  (428.51, 76.13, -4.26)  2.4 m
+(582 more - max=N, a radius or a narrower name)
+583 object(s), nearest first
+< #74 ok (20 ms)
+> #75 type GreebleZone max=1 all
+#-100212  Pooling/Pool_Trees/PineTree_High(Clone)001/Greeb  (425.99, 81.06, -1.51)  4.1 m
+(1838 more - max=N, a radius or a narrower name)
+1839 object(s), nearest first
+< #75 ok (20 ms)
+> #76 type PlaneCrashController max=3 all
+#364220  PlaneOpeningController  (316.92, 44.72, 1192.28)  1201.9 m
+1 object(s), nearest first
+< #76 ok (17 ms)
+__done_13440_202735283
+
+--- bridge
+> #78 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "8 frame(s) of 10 ms or more: 43 ms (frame 28953), 24 ms (frame 28954), 25 ms (frame 28955), 22 ms (frame 28956), 43 ms (frame 29078), 26 ms (frame 29079), 25 ms...(195 chars)"
+< #78 ok (0 ms)
+> #79 get static:UnityEngine.Time frameCount
+frameCount = 29200  (Int32)
+< #79 ok (0 ms)
+> #80 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 91.3746  (Single)
+< #80 ok (0 ms)
+> #81 restore psj-kept
+< #81 ok (0.14 s)
+> #82 wait 10.0
+< #82 ok (10.00 s)
+> #83 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "16 frame(s) of 10 ms or more: 149 ms (frame 29202), 136 ms (frame 29203), 36 ms (frame 29277), 72 ms (frame 29395), 108 ms (frame 29480), 18 ms (frame 29481), 1...(370 chars)"
+< #83 ok (0 ms)
+__done_13440_334941016
+
+--- after
+> #85 get static:UnityEngine.SceneManagement.SceneManager sceneCount
+sceneCount = 3  (Int32)
+< #85 ok (0 ms)
+> #86 type CoopTreeId max=1
+#347442  Nature_Spawned/PineTreeThin_414  (423.59, 76.88, -7.86)  6.1 m
+(8627 more - max=N, a radius or a narrower name)
+8628 object(s), nearest first
+< #86 ok (39 ms)
+> #87 type PickUp max=1 all
+#-104982  Pooling/Pool_Greebles/Stick_High(Clone)002/Trigger  (428.51, 76.13, -4.26)  2.4 m
+(582 more - max=N, a radius or a narrower name)
+583 object(s), nearest first
+< #87 ok (19 ms)
+> #88 type GreebleZone max=1 all
+#-100212  Pooling/Pool_Trees/PineTree_High(Clone)001/Greeb  (425.99, 81.06, -1.51)  4.1 m
+(1838 more - max=N, a radius or a narrower name)
+1839 object(s), nearest first
+< #88 ok (20 ms)
+> #89 type PlaneCrashController max=3 all
+#364220  PlaneOpeningController  (316.92, 44.72, 1192.28)  1201.9 m
+1 object(s), nearest first
+< #89 ok (17 ms)
+__done_13440_345765456
+
+--- log
+[Info   :ForestOverlay] Bridge #63: wait 10.0 -> done in 10.00 s
+[Info   :ForestOverlay] Spikes: 17 frame(s) of 10 ms or more: 158 ms (frame 24979), 158 ms (frame 24980), 10 ms (frame 24981), 104 ms (frame 25017), 47 ms (frame 25018), 182 ms (frame 25045), 14 ms (frame 25046), 102 ms (frame 25073), 13 ms (frame 25083), 100 ms (frame 25102), 12 ms (frame 25103), 11 ms (frame 25104), 11 ms (frame 25105), 58 ms (frame 25295), 11 ms (frame 25296), 14 ms (frame 25561), 14 ms (frame 26394)
+[Info   :ForestOverlay] Bridge #64: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #66: get static:UnityEngine.SceneManagement.SceneManager sceneCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #67: type CoopTreeId max=1 -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #68: type PickUp max=1 all -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #69: type GreebleZone max=1 all -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #70: type PlaneCrashController max=3 all -> ok, 2 line(s)
+[Info   :ForestOverlay] Bridge #72: get static:UnityEngine.SceneManagement.SceneManager sceneCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #73: type CoopTreeId max=1 -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #74: type PickUp max=1 all -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #75: type GreebleZone max=1 all -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #76: type PlaneCrashController max=3 all -> ok, 2 line(s)
+[Info   :ForestOverlay] Spikes: 8 frame(s) of 10 ms or more: 43 ms (frame 28953), 24 ms (frame 28954), 25 ms (frame 28955), 22 ms (frame 28956), 43 ms (frame 29078), 26 ms (frame 29079), 25 ms (frame 29080), 22 ms (frame 29081)
+[Info   :ForestOverlay] Bridge #78: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #79: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #80: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Savestate restore 'psj-surface' in place: starting.
+[Info   :ForestOverlay] Savestate restore 'psj-surface' in place: done in 154 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming kept, hands kept as captured (the game's re-equip skipped), pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 4 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: families restarted (the game's setup) | bodies: 0 removed | after the load: 104 ms, 0 scene search(es), 7 kept
+[Info   :ForestOverlay] Bridge #81: restore psj-kept -> done in 0.14 s
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place.
+[Info   :ForestOverlay] Savestate restore 'psj-surface': held at capture: Axe Plane (held), Lighter (held), SnowShoes (held), Warmsuit (held).
+[Info   :ForestOverlay] Savestate restore 'psj-surface': sun: 342.4 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Savestate restore 'psj-surface': body candidates after the restore: _mutantSetup x1, DeadSpots x1, cannibalVillages x1, mutant_male(Clone)001000 x1, mutant_male(Clone)002 x1, mutant_male(Clone)003 x1, mutant_male(Clone)004222 x1, mutant_male(Clone)005000 x1, mutant_male(Clone)006000 x1, mutant_male(Clone)007111 x1, mutant_male(Clone)008000 x1, mutant_female(Clone)00111 x1, mutant_female(Clone)002 x1, mutant_creepy_fat(Clone)001111 x1, mutantWorldPosition (3) x2, mutantWorldPosition (4) x2, mutant_creepy_fat(Clone)002222 x1, mutant_baby(Clone)0013 x1, mutant_baby(Clone)002 x1, mutant_baby(Clone)003 x1, mutant_baby(Clone)004 x1, mutantWorldPosition (2) x2, mutantWorldPosition x11, mutantWorldPosition (1) x4, mutant_male(Clone)009 x1, mutant_male(Clone)010 x1, mutant_male(Clone)011 x1, mutantSpawner(Clone) x7
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (356, 66, 1055) keeps the same cut.
+[Info   :ForestOverlay] Savestate restore 'psj-surface': every world pickup matches the capture.
+[Info   :ForestOverlay] Savestate after restoring 'psj-surface' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 7 rebuilt | positions: 19 of 19 placed (11 captured in the air, put on the ground: family 3 0.9 m, family 3 1.0 m, family 3 1.0 m, family 3 0.9 m, family 3 0.9 m, family 3 0.8 m, family 4 0.5 m, family 5 0.5 m, family 6 6.9 m, family 6 11.0 m, family 6 12.5 m), 9 sleep blocker(s) cleared, 0 sleeping families, 4 extra despawned, members spawned in 0.17 s.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+
+
+===== psj-surface
+--- before
+> #91 get static:UnityEngine.SceneManagement.SceneManager sceneCount
+sceneCount = 3  (Int32)
+< #91 ok (0 ms)
+> #92 type CoopTreeId max=1
+#347442  Nature_Spawned/PineTreeThin_414  (423.59, 76.88, -7.86)  6.1 m
+(8627 more - max=N, a radius or a narrower name)
+8628 object(s), nearest first
+< #92 ok (38 ms)
+> #93 type PickUp max=1 all
+#-104982  Pooling/Pool_Greebles/Stick_High(Clone)002/Trigger  (428.51, 76.13, -4.26)  2.4 m
+(582 more - max=N, a radius or a narrower name)
+583 object(s), nearest first
+< #93 ok (19 ms)
+> #94 type GreebleZone max=1 all
+#-100212  Pooling/Pool_Trees/PineTree_High(Clone)001/Greeb  (425.99, 81.06, -1.51)  4.1 m
+(1838 more - max=N, a radius or a narrower name)
+1839 object(s), nearest first
+< #94 ok (20 ms)
+> #95 type PlaneCrashController max=3 all
+#364220  PlaneOpeningController  (316.92, 44.72, 1192.28)  1201.9 m
+1 object(s), nearest first
+< #95 ok (18 ms)
+__done_13440_604765410
+
+--- bridge
+> #97 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "8 frame(s) of 10 ms or more: 42 ms (frame 33202), 24 ms (frame 33203), 28 ms (frame 33204), 22 ms (frame 33205), 43 ms (frame 33327), 24 ms (frame 33328), 25 ms...(195 chars)"
+< #97 ok (0 ms)
+> #98 get static:UnityEngine.Time frameCount
+frameCount = 33452  (Int32)
+< #98 ok (0 ms)
+> #99 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 102.6992  (Single)
+< #99 ok (0 ms)
+> #100 restore psj-surface
+< #100 ok (0.55 s)
+> #101 wait 10.0
+< #101 ok (10.00 s)
+> #102 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "23 frame(s) of 10 ms or more: 39 ms (frame 33454), 131 ms (frame 33547), 31 ms (frame 33548), 168 ms (frame 33549), 11 ms (frame 33550), 36 ms (frame 33554), 36...(517 chars)"
+< #102 ok (0 ms)
+__done_13440_317049122
+
+--- after
+> #104 get static:UnityEngine.SceneManagement.SceneManager sceneCount
+sceneCount = 3  (Int32)
+< #104 ok (0 ms)
+> #105 type CoopTreeId max=1
+#347442  Nature_Spawned/PineTreeThin_414  (423.59, 76.88, -7.86)  6.1 m
+(8627 more - max=N, a radius or a narrower name)
+8628 object(s), nearest first
+< #105 ok (38 ms)
+> #106 type PickUp max=1 all
+#-104982  Pooling/Pool_Greebles/Stick_High(Clone)002/Trigger  (428.51, 76.13, -4.26)  2.4 m
+(582 more - max=N, a radius or a narrower name)
+583 object(s), nearest first
+< #106 ok (19 ms)
+> #107 type GreebleZone max=1 all
+#-100212  Pooling/Pool_Trees/PineTree_High(Clone)001/Greeb  (425.99, 81.06, -1.51)  4.1 m
+(1838 more - max=N, a radius or a narrower name)
+1839 object(s), nearest first
+< #107 ok (20 ms)
+> #108 type PlaneCrashController max=3 all
+#364220  PlaneOpeningController  (316.92, 44.72, 1192.28)  1201.9 m
+1 object(s), nearest first
+< #108 ok (17 ms)
+__done_13440_122429138
+
+--- log
+[Info   :ForestOverlay] Bridge #82: wait 10.0 -> done in 10.00 s
+[Info   :ForestOverlay] Spikes: 16 frame(s) of 10 ms or more: 149 ms (frame 29202), 136 ms (frame 29203), 36 ms (frame 29277), 72 ms (frame 29395), 108 ms (frame 29480), 18 ms (frame 29481), 11 ms (frame 29489), 111 ms (frame 29508), 112 ms (frame 29536), 63 ms (frame 29564), 115 ms (frame 29565), 11 ms (frame 29566), 11 ms (frame 29567), 12 ms (frame 29568), 14 ms (frame 30061), 14 ms (frame 30930)
+[Info   :ForestOverlay] Bridge #83: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #85: get static:UnityEngine.SceneManagement.SceneManager sceneCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #86: type CoopTreeId max=1 -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #87: type PickUp max=1 all -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #88: type GreebleZone max=1 all -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #89: type PlaneCrashController max=3 all -> ok, 2 line(s)
+[Info   :ForestOverlay] Bridge #91: get static:UnityEngine.SceneManagement.SceneManager sceneCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #92: type CoopTreeId max=1 -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #93: type PickUp max=1 all -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #94: type GreebleZone max=1 all -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #95: type PlaneCrashController max=3 all -> ok, 2 line(s)
+[Info   :ForestOverlay] Spikes: 8 frame(s) of 10 ms or more: 42 ms (frame 33202), 24 ms (frame 33203), 28 ms (frame 33204), 22 ms (frame 33205), 43 ms (frame 33327), 24 ms (frame 33328), 25 ms (frame 33329), 24 ms (frame 33330)
+[Info   :ForestOverlay] Bridge #97: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #98: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #99: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Savestate restore 'psj-surface' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Savestate restore 'psj-surface' in place: done in 155 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured (the game's re-equip skipped), pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 4 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: families restarted (the game's setup) | bodies: 0 removed | after the load: 161 ms, 4 scene search(es), 3 kept
+[Info   :ForestOverlay] Bridge #100: restore psj-surface -> done in 0.55 s
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Savestate restore 'psj-surface': held at capture: Axe Plane (held), Lighter (held), SnowShoes (held), Warmsuit (held).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place.
+[Info   :ForestOverlay] Savestate restore 'psj-surface': sun: 348.7 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Savestate restore 'psj-surface': body candidates after the restore: _mutantSetup x1, DeadSpots x1, cannibalVillages x1, mutant_male(Clone)0010000 x1, mutant_male(Clone)002 x1, mutant_male(Clone)003 x1, mutant_male(Clone)0042222 x1, mutant_male(Clone)0050000 x1, mutant_male(Clone)0060000 x1, mutant_male(Clone)0071111 x1, mutant_male(Clone)0080000 x1, mutant_female(Clone)00311 x1, mutant_female(Clone)004 x1, mutant_creepy_fat(Clone)0011111 x1, mutantWorldPosition (3) x2, mutantWorldPosition (4) x2, mutant_creepy_fat(Clone)0022222 x1, mutant_baby(Clone)0013 x1, mutant_baby(Clone)002 x1, mutant_baby(Clone)003 x1, mutant_baby(Clone)004 x1, mutantWorldPosition (2) x2, mutantWorldPosition x11, mutantWorldPosition (1) x4, mutant_male(Clone)009 x1, mutant_male(Clone)010 x1, mutant_male(Clone)011 x1, mutantSpawner(Clone) x7
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (356, 66, 1055) keeps the same cut.
+[Info   :ForestOverlay] Savestate restore 'psj-surface': every world pickup matches the capture.
+[Info   :ForestOverlay] Savestate after restoring 'psj-surface' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 7 rebuilt | positions: 19 of 19 placed (11 captured in the air, put on the ground: family 3 0.9 m, family 3 1.0 m, family 3 1.0 m, family 3 0.9 m, family 3 0.9 m, family 3 0.8 m, family 4 0.5 m, family 5 0.5 m, family 6 6.9 m, family 6 11.0 m, family 6 12.5 m), 9 sleep blocker(s) cleared, 0 sleeping families, 4 extra despawned, members spawned in 0.07 s.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+[Info   :ForestOverlay] Perf (30 s): 363.1 fps, worst 182 ms, 22 over 50 ms, GC x15 (GC frames 124 ms avg, 182 max) | overlay tick 0.11 ms avg, 153.24 max | GL 0.00 ms/frame, 0.0 passes (0.0 skipped), 0 verts/frame | heap +57711 KB/s, overlay +535.3 KB/s
+[Info   :ForestOverlay] Frame (30 s, 10893 frames): 2.75 ms/frame = waiting 0.01 (GPU / render thread / present) + start to Update 0.30 (0.19 without a physics step, 0.92 with, 15% of frames) + Update to LateUpdate 0.84 + to rendering 0.52 + cameras and OnGUI 1.09
+[Info   :ForestOverlay]   cameras: MainCamNew 0.49, Sunshine Cascade Camera 0 0.27, AFSGrassDisplacementCameraTest 0.11 +0.07 after, Camera_HUD 0.09, ActionIconCamera 0.06
+
+
+===== psj-surface
+--- before
+> #110 get static:UnityEngine.SceneManagement.SceneManager sceneCount
+sceneCount = 3  (Int32)
+< #110 ok (0 ms)
+> #111 type CoopTreeId max=1
+#347442  Nature_Spawned/PineTreeThin_414  (423.59, 76.88, -7.86)  6.1 m
+(8627 more - max=N, a radius or a narrower name)
+8628 object(s), nearest first
+< #111 ok (39 ms)
+> #112 type PickUp max=1 all
+#-104982  Pooling/Pool_Greebles/Stick_High(Clone)002/Trigger  (428.51, 76.13, -4.26)  2.4 m
+(582 more - max=N, a radius or a narrower name)
+583 object(s), nearest first
+< #112 ok (20 ms)
+> #113 type GreebleZone max=1 all
+#-100212  Pooling/Pool_Trees/PineTree_High(Clone)001/Greeb  (425.99, 81.06, -1.51)  4.1 m
+(1838 more - max=N, a radius or a narrower name)
+1839 object(s), nearest first
+< #113 ok (20 ms)
+> #114 type PlaneCrashController max=3 all
+#364220  PlaneOpeningController  (316.92, 44.72, 1192.28)  1201.9 m
+1 object(s), nearest first
+< #114 ok (17 ms)
+__done_13440_279754151
+
+--- bridge
+> #116 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "8 frame(s) of 10 ms or more: 43 ms (frame 37475), 25 ms (frame 37476), 25 ms (frame 37477), 21 ms (frame 37478), 43 ms (frame 37598), 25 ms (frame 37599), 24 ms...(195 chars)"
+< #116 ok (0 ms)
+> #117 get static:UnityEngine.Time frameCount
+frameCount = 37723  (Int32)
+< #117 ok (0 ms)
+> #118 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 114.3205  (Single)
+< #118 ok (0 ms)
+> #119 restore psj-surface
+< #119 ok (0.58 s)
+> #120 wait 10.0
+< #120 ok (10.00 s)
+> #121 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "22 frame(s) of 10 ms or more: 70 ms (frame 37725), 132 ms (frame 37803), 38 ms (frame 37804), 216 ms (frame 37805), 12 ms (frame 37806), 38 ms (frame 37811), 37...(496 chars)"
+< #121 ok (0 ms)
+__done_13440_288764262
+
+--- after
+> #123 get static:UnityEngine.SceneManagement.SceneManager sceneCount
+sceneCount = 3  (Int32)
+< #123 ok (0 ms)
+> #124 type CoopTreeId max=1
+#347442  Nature_Spawned/PineTreeThin_414  (423.59, 76.88, -7.86)  6.1 m
+(8627 more - max=N, a radius or a narrower name)
+8628 object(s), nearest first
+< #124 ok (40 ms)
+> #125 type PickUp max=1 all
+#-104982  Pooling/Pool_Greebles/Stick_High(Clone)002/Trigger  (428.51, 76.13, -4.26)  2.4 m
+(582 more - max=N, a radius or a narrower name)
+583 object(s), nearest first
+< #125 ok (22 ms)
+> #126 type GreebleZone max=1 all
+#-100212  Pooling/Pool_Trees/PineTree_High(Clone)001/Greeb  (425.99, 81.06, -1.51)  4.1 m
+(1838 more - max=N, a radius or a narrower name)
+1839 object(s), nearest first
+< #126 ok (23 ms)
+> #127 type PlaneCrashController max=3 all
+#364220  PlaneOpeningController  (316.92, 44.72, 1192.28)  1201.9 m
+1 object(s), nearest first
+< #127 ok (19 ms)
+__done_13440_822525233
+
+--- log
+[Info   :ForestOverlay] Bridge #110: get static:UnityEngine.SceneManagement.SceneManager sceneCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #111: type CoopTreeId max=1 -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #112: type PickUp max=1 all -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #113: type GreebleZone max=1 all -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #114: type PlaneCrashController max=3 all -> ok, 2 line(s)
+[Info   :ForestOverlay] Spikes: 8 frame(s) of 10 ms or more: 43 ms (frame 37475), 25 ms (frame 37476), 25 ms (frame 37477), 21 ms (frame 37478), 43 ms (frame 37598), 25 ms (frame 37599), 24 ms (frame 37600), 21 ms (frame 37601)
+[Info   :ForestOverlay] Bridge #116: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #117: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #118: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Savestate restore 'psj-surface' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Savestate restore 'psj-surface' in place: done in 163 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured (the game's re-equip skipped), pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 2 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: families restarted (the game's setup) | bodies: 0 removed | after the load: 208 ms, 4 scene search(es), 3 kept
+[Info   :ForestOverlay] Load timing: hitch 216 ms
+[Info   :ForestOverlay] Bridge #119: restore psj-surface -> done in 0.58 s
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place.
+[Info   :ForestOverlay] Savestate restore 'psj-surface': held at capture: Axe Plane (held), Lighter (held), SnowShoes (held), Warmsuit (held).
+[Info   :ForestOverlay] Savestate restore 'psj-surface': sun: 343.9 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Savestate restore 'psj-surface': body candidates after the restore: _mutantSetup x1, DeadSpots x1, cannibalVillages x1, mutant_male(Clone)00100000 x1, mutant_male(Clone)002 x1, mutant_male(Clone)003 x1, mutant_male(Clone)00422222 x1, mutant_male(Clone)00500000 x1, mutant_male(Clone)00600000 x1, mutant_male(Clone)00711111 x1, mutant_male(Clone)00800000 x1, mutant_female(Clone)001111 x1, mutant_female(Clone)002 x1, mutant_creepy_fat(Clone)00111111 x1, mutantWorldPosition (3) x2, mutantWorldPosition (4) x2, mutant_creepy_fat(Clone)00222222 x1, mutant_baby(Clone)0013 x1, mutant_baby(Clone)002 x1, mutant_baby(Clone)003 x1, mutant_baby(Clone)004 x1, mutantWorldPosition (2) x2, mutantWorldPosition x11, mutantWorldPosition (1) x4, mutant_male(Clone)009 x1, mutant_male(Clone)010 x1, mutant_male(Clone)011 x1, mutantSpawner(Clone) x7
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (356, 66, 1055) keeps the same cut.
+[Info   :ForestOverlay] Savestate restore 'psj-surface': every world pickup matches the capture.
+[Info   :ForestOverlay] Savestate after restoring 'psj-surface' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 7 rebuilt | positions: 19 of 19 placed (11 captured in the air, put on the ground: family 3 0.9 m, family 3 1.0 m, family 3 1.0 m, family 3 0.9 m, family 3 0.9 m, family 3 0.8 m, family 4 0.5 m, family 5 0.5 m, family 6 6.9 m, family 6 11.0 m, family 6 12.5 m), 9 sleep blocker(s) cleared, 0 sleeping families, 4 extra despawned, members spawned in 0.06 s.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+
