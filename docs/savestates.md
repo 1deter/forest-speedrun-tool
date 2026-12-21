@@ -642,7 +642,9 @@ Not covered: a hitch of ~30 ms every ~1.1 s measured in a cave (baseline in
   coroutine of a load before it is ended (`Game/LoadStep`). First it
   drops the game's delayed "equip previous" (0.45 s), waits up to 1 s for
   an equip still on its way to land, and puts away what neither the save
-  nor the capture has (a lighter's put-away: up to 2 s). Captures inside
+  nor the capture has (a lighter's put-away: up to 2 s). If a part of the
+  game's step is not found (a warning says which), the old way stands:
+  matching hands are kept, others emptied, the game equips 1.5 s on. Captures inside
   a cutscene keep the game's timing; a Full load is unchanged, but its
   re-equip stops when a Quick load starts.
 

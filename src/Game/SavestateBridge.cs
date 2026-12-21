@@ -814,7 +814,14 @@ namespace ForestOverlay.Game
             // A hand that already holds what the capture held keeps it (the
             // lighter stays lit - author, QA 2026-09-27); only the other is
             // emptied. EquipCaptured equips what is missing after the load.
-            string handsNote = StashChanged(KeepHandsIfHeld);
+            // Not possible (a game update renamed a part): the game's step
+            // comes 1.5 s on and hides both hands first, so both are emptied
+            // here, and hands that match keep only by skipping that step.
+            object bag = _inventory != null ? _inventory.GetValue(null) : null;
+            if (bag != null) BindEquip(bag.GetType());
+            bool skipStep = !EquipReady && HandsMatch(KeepHandsIfHeld);
+            string handsNote = EquipReady ? StashChanged(KeepHandsIfHeld) : "";
+            if (!EquipReady && !skipStep) StashHands();
             KeepHandsIfHeld = null;
 
             // Putting the lighter away is an animated routine
@@ -939,6 +946,7 @@ namespace ForestOverlay.Game
             }
 
             // The build HUD's tally from the blueprints now standing.
+            if (skipStep && _loadDone) handsNote = SkipGameReEquip();
             string missions = _loadDone ? BlueprintKeeper.RecountMissions() : "";
             RestoreGarbage.Mark("streaming back + hands");
 
@@ -1646,6 +1654,25 @@ namespace ForestOverlay.Game
                  : wanted.Count > 0 ? "hands kept as captured" : "";
         }
 
+        private bool HandsMatch(List<int> wanted)
+        {
+            if (wanted == null || wanted.Count == 0 || HandsBusy()) return false;
+            List<int> now = HeldIds();
+            return now.Count == wanted.Count && HoldsAll(now, wanted);
+        }
+
+        private string SkipGameReEquip()
+        {
+            try
+            {
+                object inv = _inventory != null ? _inventory.GetValue(null) : null;
+                if (inv == null || _slotIds == null) return "hands kept, but the game's re-equip could not be skipped (no _equipmentSlotsIds)";
+                _slotIds.SetValue(inv, null);
+                return "hands kept as captured (the game's re-equip skipped)";
+            }
+            catch (Exception ex) { return "hands kept, skipping the game's re-equip failed: " + (ex.InnerException ?? ex).Message; }
+        }
+
         /// The item id in one equipment slot now (0 right hand, 1 left); 0 = none.
         private int IdInSlot(int slot)
         {
@@ -1879,14 +1906,24 @@ namespace ForestOverlay.Game
         {
             if (_equipBound) return;
             _equipBound = true;
+            string failed = "";
+            try { BindEquipMembers(inv); }
+            catch (Exception ex) { failed = ", " + ex.GetType().Name + ": " + ex.Message; }
+            if (!EquipReady)
+                _log.LogWarning("Savestate: the game's equip step is only partly found (slots " + (_slotIds != null) + ", unlock " + (_unlockSlot != null) +
+                                ", view " + (_equipView != null) + ", effects " + (_applyEffects != null && _viewItem != null && _equipedEffect != null) +
+                                ")" + failed + " - held items come back as the game brings them.");
+            else if (failed.Length > 0) _log.LogWarning("Savestate: the game's equip step is found, but not all of its extras" + failed + ".");
+        }
+
+        private static void BindEquipMembers(Type inv)
+        {
             const BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             const BindingFlags stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
             _slotIds = inv.GetField("_equipmentSlotsIds", inst);
-            _unlockSlot = inv.GetMethod("UnlockEquipmentSlot", inst);
+            _unlockSlot = MethodPick.Find(inv, inst, "UnlockEquipmentSlot", "EquipmentSlot");
             _amountOf = inv.GetMethod("AmountOf", inst, null, new[] { typeof(int), typeof(bool) }, null);
-            MethodInfo[] methods = inv.GetMethods(inst);
-            for (int i = 0; i < methods.Length; i++)
-                if (methods[i].Name == "AddItem" && methods[i].GetParameters().Length == 5) _addItem = methods[i];
+            _addItem = MethodPick.Find(inv, inst, "AddItem", "Int32", "Int32", "Boolean", "Boolean", "ItemProperties");
             Type view = GameBridge.FindGameType("TheForest.Items.Inventory.InventoryItemView");
             if (view != null)
             {
@@ -1897,13 +1934,14 @@ namespace ForestOverlay.Game
             if (item != null)
             {
                 _equipedEffect = item.GetField("_equipedStatEffect", inst);
-                _matchType = item.GetMethod("MatchType", inst);
+                _matchType = MethodPick.Find(item, inst, "MatchType", "Types");
             }
             _specialItems = inv.GetField("_specialItems", inst);
             Type items = GameBridge.FindGameType("TheForest.Items.ItemDatabase");
             if (items != null) _itemById = items.GetMethod("ItemById", stat, null, new[] { typeof(int) }, null);
             Type utils = GameBridge.FindGameType("TheForest.Items.Utils.ItemUtils");
-            if (utils != null) _applyEffects = utils.GetMethod("ApplyEffectsToStats", stat);
+            // Two overloads: one effect, and the array the load step passes.
+            _applyEffects = MethodPick.Find(utils, stat, "ApplyEffectsToStats", "StatEffect[]", "Boolean", "Int32");
             Type player = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
             if (player != null) _animControl = player.GetField("AnimControl", stat);
             if (_animControl != null)
@@ -1911,10 +1949,6 @@ namespace ForestOverlay.Game
                 _carry = _animControl.FieldType.GetField("carry", inst);
                 _dropBody = _animControl.FieldType.GetMethod("DropBody", inst, null, Type.EmptyTypes, null);
             }
-            if (!EquipReady)
-                _log.LogWarning("Savestate: the game's equip step is only partly found (slots " + (_slotIds != null) + ", unlock " + (_unlockSlot != null) +
-                                ", view " + (_equipView != null) + ", effects " + (_applyEffects != null && _viewItem != null && _equipedEffect != null) +
-                                ") - held items come back as the game brings them.");
         }
 
         /// Right after an in-place restore's load: equips what the save has

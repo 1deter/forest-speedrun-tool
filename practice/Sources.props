@@ -109,6 +109,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/LevelText.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/LineBuffer.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/MapView.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/MethodPick.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ViewsPages.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/PaintSet.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayLabels.cs" />

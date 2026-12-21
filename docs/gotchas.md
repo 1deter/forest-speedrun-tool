@@ -1394,3 +1394,12 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     HUD's ESC cap without its bottom line, an 18-unit cap in a 14.2-unit
     foot cut by the list's group. A frame drawn at a group's edge needs the
     group to run past it.
+
+136. **`GetMethod(name)` throws once a game method has two overloads, and a
+    one-time bind that threw stays half bound.** (2026-12-21, T-1047.)
+    `ItemUtils.ApplyEffectsToStats` has two; the bind threw
+    `AmbiguousMatchException` inside a coroutine on the first Quick load,
+    its "bound" flag was already set, and every later one took the fallback
+    without a word. Bind a method with `Data/MethodPick.Find` (name and
+    parameter type names) or typed `GetMethod`, and catch and log a throw in
+    the bind.
