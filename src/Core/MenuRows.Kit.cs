@@ -720,11 +720,12 @@ namespace ForestOverlay.Core
         }
 
         /// How a CoordsRow's typing went this event.
-        public enum LineEnd { None, Enter, Away, Cancel }
+        public enum LineEnd { None, Enter, Away }
 
         /// Views > WORLD's Go to (T-0451): the label, `hint` in grey at the right until the row is
         /// clicked, then typed or pasted (Ctrl+V) coordinates (Data/GoToText); only a number's
-        /// letters are taken. `text` is the text now, kept on a click elsewhere, given back on ESC.
+        /// letters are taken. `text` is the kept text, written on a click elsewhere (ESC leaves it; while
+        /// it types the text now is TypingText(label)).
         /// Enter leaves it typing: the caller ends it (KeepTyping) once the text could be used.
         /// `bad` draws it red. `label` is the row's identity.
         public static LineEnd CoordsRow(float x, ref float y, float w, RowLook k, GUIContent label, GUIContent hint, ref string text, bool bad, bool off, out bool typing)
@@ -747,16 +748,16 @@ namespace ForestOverlay.Core
                     }
                     else if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { end = LineEnd.Enter; e.Use(); }
                     else if (!ctrl && e.character >= ' ' && !GoToText.Takes(e.character)) e.Use();
-                    else if (TypeKeys(_kitEdit) == CaretEdit.Result.Cancel) { text = _kitEdit.Cancel(); _kitOwner = null; typing = false; end = LineEnd.Cancel; }
+                    else if (TypeKeys(_kitEdit) == CaretEdit.Result.Cancel) { CancelTyping(); typing = false; }
                 }
-                if (typing) text = _kitEdit.Text;
             }
+            string now = typing ? _kitEdit.Text : text;
             x += k.Pad; w -= k.Pad * 2f;
             Rect row = new Rect(x, y, w, k.H);
             RowLine(x, y, w);
             Memo m = MemoOf(label);
-            if (!ReferenceEquals(m.Text, text)) { m.Text = text; m.Shown.text = text; }
-            bool empty = text.Length == 0, hot = !off && !typing && Hot(row);
+            if (!ReferenceEquals(m.Text, now)) { m.Text = now; m.Shown.text = now; }
+            bool empty = now.Length == 0, hot = !off && !typing && Hot(row);
             float lw = Width(label, k.Label, false);
             Text(new Rect(x, y, lw, k.H), label, k.Label, TextAnchor.MiddleLeft, off ? Faint : typing ? Yellow : White, false);
             Rect v = new Rect(x + lw + 16f, y, Mathf.Max(0f, w - lw - 16f - Right(k)), k.H);

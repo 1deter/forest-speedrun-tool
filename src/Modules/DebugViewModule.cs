@@ -778,7 +778,8 @@ namespace ForestOverlay.Modules
         }
 
         // --- Go to (T-0451): typed or pasted coordinates, ENTER (the bottom line's GO) goes there -----
-        private string _goText = "", _goSeen;
+        private string _goText = "", _goSeen;   // kept (a click elsewhere); the text last read
+        private bool _goTyped;              // it was read while typing
         private bool _goReady, _goBad;      // of the text now: a place; red
         private Vector3 _goTo;
         private bool _goFooter;             // GO shows this event: the row types, or this press ended its typing
@@ -787,21 +788,22 @@ namespace ForestOverlay.Modules
         {
             bool typing;
             MenuRows.LineEnd end = MenuRows.CoordsRow(0f, ref y, w, k, GoToLabel, GoToHint, ref _goText, _goBad, !_practice.CanGoTo, out typing);
-            if (!ReferenceEquals(_goText, _goSeen))
+            string now = MenuRows.TypingText(GoToLabel) ?? _goText;
+            if (!ReferenceEquals(now, _goSeen) || typing != _goTyped)
             {
-                _goSeen = _goText;
-                _goReady = GoToText.TryRead(_goText, out _goTo);
-                _goBad = GoToText.Broken(_goText);
+                _goSeen = now;
+                _goTyped = typing;
+                _goReady = GoToText.TryRead(now, out _goTo);
+                _goBad = typing ? GoToText.Broken(now) : now.Length > 0 && !_goReady;   // half typed is no fault yet
             }
             _goFooter = typing || end == MenuRows.LineEnd.Away;
             if (end == MenuRows.LineEnd.Enter) GoToTyped();
-            else if (end == MenuRows.LineEnd.Away && !_goReady) _goBad = _goText.Length > 0;
         }
 
         /// ENTER or GO: there with the overlay closed; text that is no place turns red and nothing moves.
         private void GoToTyped()
         {
-            if (!_goReady) { _goBad = _goText.Length > 0; return; }
+            if (!_goReady) { _goBad = _goSeen.Length > 0; return; }
             if (!_practice.CanGoTo || Ctx.Run.Refuse("go", "Go to")) return;
             MenuRows.KeepTyping(GoToLabel);
             _goText = "";

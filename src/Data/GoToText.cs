@@ -50,27 +50,49 @@ namespace ForestOverlay.Data
             return false;
         }
 
+        /// What of `raw` is numbers: a word goes with the digits in it ("Vector3(1, 2, 3)", "x1=10"),
+        /// a space in its place, so nothing outside the numbers ever joins one.
+        private static string Numbers(string raw)
+        {
+            var sb = new System.Text.StringBuilder(raw.Length);
+            int i = 0;
+            while (i < raw.Length)
+            {
+                char c = raw[i];
+                if (char.IsLetter(c) || c == '_')
+                {
+                    while (i < raw.Length && (char.IsLetterOrDigit(raw[i]) || raw[i] == '_')) i++;
+                    c = ' ';
+                }
+                else i++;
+                if (!Takes(c)) c = ' ';
+                if (c != ' ' || (sb.Length > 0 && sb[sb.Length - 1] != ' ')) sb.Append(c);
+            }
+            return sb.ToString().Trim(' ', ',');
+        }
+
         /// The row's text after pasting `clip` into `had`: a clip that is a whole place replaces
-        /// what was there, anything else is added to it. Never cut short, which would change a
+        /// what was there, anything else is added to it as numbers of its own. Never cut short, which would change a
         /// number unseen: a place too long for the row is written with two decimals, other text
         /// too long leaves the row as it was.
         public static string Paste(string had, string clip)
         {
             had = had ?? "";
             if (string.IsNullOrEmpty(clip)) return had;
-            // line breaks part numbers as spaces do; the typographic minus signs are a minus
-            string raw = clip.Replace('\r', ' ').Replace('\n', ' ').Replace('\t', ' ').Replace('\u2212', '-').Replace('\u2013', '-').Trim();
+            // the typographic minus signs are a minus
+            string raw = clip.Replace('\u2212', '-').Replace('\u2013', '-').Trim();
             Vector3 v;
-            // read before the letters go: "1.2e-05" is a number, "1.2-05" is not
-            if (TryRead(raw, out v))
+            string kept = Numbers(raw);
+            // the clip as it is first: "1.2e-05" is a number, not a 1.2 and a -05
+            if (TryRead(raw, out v) || TryRead(kept, out v))
             {
-                string kept = TriggerParser.TidyCoords(TriggerParser.FilterCoords(raw));
                 Vector3 same;
                 if (kept.Length <= Max && TriggerParser.ParseCoords(kept, out same) && same.x == v.x && same.y == v.y && same.z == v.z) return kept;
                 return TriggerParser.Num(v.x) + " " + TriggerParser.Num(v.y) + " " + TriggerParser.Num(v.z);
             }
-            string text = TriggerParser.TidyCoords(TriggerParser.FilterCoords(raw));
-            if (!TryRead(text, out v)) text = had + text;
+            if (kept.Length == 0) return had;
+            char last = had.Length > 0 ? had[had.Length - 1] : ' ';
+            string text = had + (last == '.' || (last >= '0' && last <= '9') ? " " : "") + kept;
             return text.Length <= Max ? text : had;
         }
     }
