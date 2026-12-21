@@ -639,7 +639,10 @@ Not covered: a hitch of ~30 ms every ~1.1 s measured in a cave (baseline in
   step used to put them down 1.5 s on). After it `SavestateBridge.EquipCaptured` does the
   game's own step at once for what is missing and takes
   `_equipmentSlotsIds`, so the game skips its hide-and-equip block. The
-  coroutine of a load before it is ended (`Game/LoadStep`). Captures inside
+  coroutine of a load before it is ended (`Game/LoadStep`). First it
+  drops the game's delayed "equip previous" (0.45 s), waits up to 1 s for
+  an equip still on its way to land, and puts away what neither the save
+  nor the capture has (a lighter's put-away: up to 2 s). Captures inside
   a cutscene keep the game's timing; a Full load is unchanged, but its
   re-equip stops when a Quick load starts.
 

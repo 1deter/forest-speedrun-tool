@@ -1959,7 +1959,8 @@ namespace ForestOverlay.Game
             // way (the book's close, a key press): its slot reads empty
             // until it lands. The hands are judged once both are settled.
             DropDelayedEquip();
-            float settle = Time.realtimeSinceStartup;
+            float loaded = Time.realtimeSinceStartup;
+            float settle = loaded;
             while ((SlotLocked(0) || HandsBusy()) && Time.realtimeSinceStartup - settle < 1f)
             {
                 yield return null;
@@ -2040,7 +2041,7 @@ namespace ForestOverlay.Game
                 any = true;
             }
             if (!any) sb.Append(" nothing");
-            sb.Append(", ").Append((int)((Time.realtimeSinceStartup - start) * 1000f)).Append(" ms after the load");
+            sb.Append(", ").Append((int)((Time.realtimeSinceStartup - loaded) * 1000f)).Append(" ms after the load");
             if (body.Length > 0) sb.Append(", ").Append(body);
             if (error != null) sb.Append(" | failed: ").Append(error);
             done(sb.ToString());
@@ -2079,10 +2080,13 @@ namespace ForestOverlay.Game
             bool left = _stashLeftHand != null && HandPlan.PutAway(IdInSlot(1), ours);
             try
             {
+                // The loaded bag may be full already: no "can't carry more".
+                FullCapacityWatch.Equipping = true;
                 if (right) _stashWeapon.Invoke(inv, new object[] { false });
                 if (left) _stashLeftHand.Invoke(inv, null);
             }
             catch (Exception ex) { _log.LogWarning("Savestate: stashing held items failed: " + (ex.InnerException ?? ex).Message); }
+            finally { FullCapacityWatch.Equipping = false; }
             return right || left;
         }
 
