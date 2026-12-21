@@ -1,0 +1,28 @@
+clean restart
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.4001
+   log: held at capture: Axe Plane (held), Lighter (held), SnowShoes (held), Warmsuit (held).
+   log: held at capture: Axe Plane (held), Lighter (held), SnowShoes (held), Warmsuit (held).
+axe+lighter out, stick pressed 0.10 s into the restore
+   hands: +0.00 80,48 | +0.81 57,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 21.0 100.0 0.0 1.0 90.5001
+   log: held at capture: Axe Plane (held), Lighter (held), SnowShoes (held), Warmsuit (held).
+   log: held at capture: Axe Plane (held), Lighter (held), SnowShoes (held), Warmsuit (held).
+axe+lighter out, stick pressed 0.30 s into the restore
+   hands: +0.00 57,48 | +0.19 57 | +2.10 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.4001
+   log: o   :ForestOverlay] Inventory full: the game said "can't carry any more" of item 57 - from HudGui.DMD<HudGui::ToggleFullCapacityHud> <- PlayerInventory.DMD<TheForest.Items.Inventory.PlayerInventory::AddItemNF> <- PlayerInventory.AddItem <- PlayerInventory.UnequipItemAtSlot <- PlayerInventory.StashEq
+   log: hands put away in 441 ms, pickups put back 0 
+   log: o   :ForestOverlay] Inventory full message hidden: item 299 - the game's re-equip after a restore fell back to adding it, and it was already held or in the bag (nothing changed).
+   log: held at capture: Axe Plane (re-equipped by the game), Lighter (re-equipped by the game), SnowShoes (held), Warmsuit (held).
+   log: hands put away in 444 ms, pickups put back 0 
+   log: o   :ForestOverlay] Inventory full message hidden: item 57 - the game's re-equip after a restore fell back to adding it, and it was already held or in the bag (nothing changed).
+   log: held at capture: Axe Plane (re-equipped by the game), Lighter (re-equipped by the game), SnowShoes (held), Warmsuit (re-equipped by the game).
+book open at capture, restart #1
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 2.0 2.0 20.0 100.0 0.0 1.0 90.2001
+   log: held at capture: Axe Plane (held), Lighter (held), SnowShoes (held), Warmsuit (held).
+book open at capture, restart #2
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 2.0 2.0 20.0 100.0 0.0 1.0 90.2001
+   log: held at capture: Axe Plane (held), Lighter (held), SnowShoes (held), Warmsuit (held).

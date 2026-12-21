@@ -1,0 +1,39 @@
+e2e: launching the game
+  process up after 1 s
+  pressed 'Play!' in 'TheForest Configuration' in the launcher
+  bridge answering after 15 s, ForestOverlay v0.24.486
+hygiene: slot Slot1 backed up (582010 bytes)
+hygiene: uploads were False - off for the suite; god mode False, infinite energy False, window open False
+launch - launch, version, no plugin errors, Slot 1 loaded
+  ok    plugin loading line in LogOutput.log
+  ok    plugin v0.24.486 (the csproj's)
+  ok    slot 1 loaded in 15 s
+  ok    no exception / error line since the launch
+  ok    savestates idle
+  pass (15 s)
+restart - spot restart (F7) with a start state, in place
+  ok    start state captured
+  ok    spot listed
+  ok    Restart 'e2e-restart': restoring its start state in place.
+  ok    in-place restore lines logged
+  ok    player at the spawn within 1.5 m (0.00 m)
+  pass (8 s)
+restores - restores: landing position, cut bush kept through the chain
+  ok    bush GreenBush_40 standing before the cut
+  ok    bush GreenBush_40 cut
+  ok    e2e-a lists GreenBush_40 as cut
+  ok    Full load of e2e-a: player at the header's position within 1.0 m (0.00 m)
+  ok    after the Full load: GreenBush_40 still cut
+  ok    Quick load of e2e-a: player at the header's position within 1.0 m (0.00 m)
+  ok    after the Quick load: GreenBush_40 still cut
+  ok    e2e-b (captured after the chain) lists GreenBush_40 as cut
+  ok    Full load of e2e-b: player at the header's position within 1.0 m (0.00 m)
+  ok    after the last Full load: GreenBush_40 still cut
+  pass (47 s)
+hygiene: uploads, god mode, infinite energy and the window put back
+hygiene: slot Slot1 unchanged (582010 bytes); backup removed
+hygiene: config values unchanged (the file was rewritten)
+hygiene: git status unchanged
+e2e: PASS - 3/3 journeys passed
+e2e: report tests\e2e\reports\20261221-234812.md
+exit 0

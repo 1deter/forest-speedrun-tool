@@ -1,6 +1,6 @@
 import sys,re,os; sys.path.insert(0,os.path.dirname(os.path.abspath(sys.argv[0])))
 import quick as q
-SP="s-5e4fa6c2f1ee"; LP="static:TheForest.Utils.LocalPlayer"
+SP="s-ccc913b05e0d"; LP="static:TheForest.Utils.LocalPlayer"
 R="restart "+SP
 def eq(i): return "call %s Inventory.Equip %d false"%(LP,i)
 AWAY="call %s Inventory.StashEquipedWeapon false"%LP

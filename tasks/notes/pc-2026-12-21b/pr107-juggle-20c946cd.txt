@@ -1,0 +1,99 @@
+
+## stick,restart
++0.00 80,48 [waitForInput]
+  restart: 0.55 s
+  restart: 0.54 s
+
+## stick,restart x2 1.0s
++0.00 80,48 [waitForInput]
+  restart: 0.55 s
+  restart: 0.56 s
+  restart: 0.59 s
+  log: hands kept as captured
+  log: hands kept as captured
+
+## stick,restart x2 1.5s
++0.00 80,48 [waitForInput]
+  restart: 0.56 s
+  restart: 0.56 s
+  restart: 0.58 s
+  log: hands kept as captured
+  log: hands kept as captured
+
+## stick,restart x2 0.3s
++0.00 80,48 [waitForInput]
+  restart: 0.56 s
+  restart: 0.59 s
+  restart: 0.60 s
+  log: hands kept as captured
+  log: hands kept as captured
+
+## restart, stick at 0.3s
++0.00 80,48 [waitForInput] | +0.81 57,48 [waitForInput]
+  restart: 0.56 s
+  restart: 0.57 s
+  log: hands kept as captured
+  log: hands kept as captured
+
+## stick, restart, stick at 0.3s
++0.00 80,48 [waitForInput] | +0.78 57,48 [waitForInput]
+  restart: 0.56 s
+  restart: 0.54 s
+
+## stick, restart, stick at 1.1s
++0.00 80,48 [waitForInput] | +0.78 57,48 [waitForInput]
+  restart: 0.56 s
+  restart: 0.55 s
+
+## mid swing
++0.00 80,48 [waitForInput]
+  restart: 0.53 s
+  restart: 0.56 s
+  log: hands kept as captured
+
+## mid equip stick
++0.00 80,48 [waitForInput]
+  restart: 0.66 s
+  restart: 1.20 s
+  log: hands kept as captured
+  log: verlay] Inventory full message hidden: item 57 - the game's re-equip after a restore fell back to adding it
+  log: hands kept as captured
+
+## stick x4 0.4s
++0.00 80,48 [waitForInput]
+  restart: 0.65 s
+  restart: 0.55 s
+  restart: 0.59 s
+  restart: 0.62 s
+  restart: 0.64 s
+  log: hands kept as captured
+  log: hands kept as captured
+  log: hands kept as captured
+  log: hands kept as captured
+
+## book open 1.5s
++0.00 80,48 [waitForInput]
+  restart: 0.58 s
+  restart: 0.62 s
+  log: hands kept as captured
+
+## book open 0.2s
++0.00 80,48 [waitForInput]
+  restart: 0.54 s
+  restart: 0.98 s
+  log: hands kept as captured
+  log: hands put away in 297 ms
+
+## book open, x2 1.0s
++0.00 80,48 [waitForInput]
+  restart: 0.54 s
+  restart: 0.59 s
+  restart: 0.56 s
+  log: hands kept as captured
+  log: hands kept as captured
+
+## stick, book open
++0.00 80,48 [waitForInput]
+  restart: 0.56 s
+  restart: 0.57 s
+  log: hands kept as captured

@@ -1,0 +1,119 @@
+clean restart
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.4001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+stick out, axe pressed 0.10 s into the restore #1
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.4001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: the right hand emptied for the capture's
+stick out, axe pressed 0.30 s into the restore #2
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.3001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Axe Plane (equipped), 0 ms after the load.
+   log: the right hand emptied for the capture's
+stick out, axe pressed 0.45 s into the restore #3
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.4001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Axe Plane (equipped), 0 ms after the load.
+   log: the right hand emptied for the capture's
+axe+lighter out, stick pressed 0.10 s into the restore
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 2.0 1.0 20.0 100.0 0.0 1.0 90.4001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: o   :ForestOverlay] Inventory full message hidden: item 57 - the game's re-equip after a restore fell back to adding it, and it was already held or in the bag (nothing changed).
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Axe Plane (equipped past its cap), 496 ms after the load.
+axe+lighter out, stick pressed 0.30 s into the restore
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 2.0 1.0 20.0 100.0 0.0 1.0 90.4001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Axe Plane (equipped past its cap), 614 ms after the load.
+axe+lighter out, stick pressed 0.45 s into the restore
+   hands: +0.00 80,48 | +0.77 57,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.4001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+axe put away before restart #1
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.4001
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Axe Plane (equipped), 0 ms after the load.
+   log: the right hand emptied for the capture's
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Axe Plane (equipped), 0 ms after the load.
+axe put away before restart #2
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.4001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Axe Plane (equipped), 0 ms after the load.
+axe put away before restart #3
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.4001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Axe Plane (equipped), 0 ms after the load.
+twice 0.8 s apart #1
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.3001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+twice 0.8 s apart #2
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.4001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+twice 0.8 s apart #3
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.4001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+LoadStep.Ended Ended = 6 -> Ended = 9
+empty at capture: restart from empty
+   hands: +0.00 -
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 89.9001
+   log: held at capture: SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+empty at capture: restart with axe out
+   hands: +0.00 -
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.0001
+   log: held at capture: SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: held at capture: SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: the right hand emptied for the capture's
+empty at capture: axe pulled out 0.5 s after the end of the restore
+   hands: +0.00 80
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 89.9001
+   log: held at capture: SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+book open at capture, restart #1
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 2.0 20.0 100.0 0.0 1.0 90.1001
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Axe Plane (equipped from the bag), 0 ms after the load.
+book open at capture, restart #2
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 2.0 2.0 20.0 100.0 0.0 1.0 90.1001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+book open at capture, restart #3
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 2.0 2.0 20.0 100.0 0.0 1.0 90.1001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+book open at capture, restart from closed book
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 2.0 2.0 20.0 100.0 0.0 1.0 90.1001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+mid-blueprint capture, restart #1
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.1001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+mid-blueprint capture, restart #2
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.1001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+logs carried at capture, restart
+   hands: +0.00 48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 89.6501
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+logs carried at capture, restart from axe spot
+   hands: +0.00 48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 89.6501
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Axe Plane (equipped), 0 ms after the load.
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: the right hand emptied for the capture's

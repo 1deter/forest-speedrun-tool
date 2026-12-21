@@ -1,0 +1,12 @@
+"""load.py <slot>: title -> slot, waits until playable"""
+import sys,re,time,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import quick as q
+t=q.bridge(["type TitleScreen"]); h=re.search(r"(#-?\d+)  TitleSceneMain",t).group(1)
+q.bridge(["call %s TitleScreen.OnLoad"%h,"wait 1","call %s TitleScreen.OnSlotSelection %s"%(h,sys.argv[1])])
+time.sleep(12)
+for _ in range(60):
+    try: t=q.bridge(["get static:TheForest.Utils.LocalPlayer ScriptSetup.pmControl.ActiveStateName"],60)
+    except SystemExit: t=""
+    if '"' in t: break
+    time.sleep(1)
+print(t[-200:]); time.sleep(3)

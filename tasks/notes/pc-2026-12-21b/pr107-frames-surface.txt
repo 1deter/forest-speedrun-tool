@@ -1,0 +1,240 @@
+
+===== frames s-ccc913b05e0d #1
+--- bridge
+> #4923 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "1376 frame(s) of 10 ms or more: 11257 ms (frame 0), 166 ms (frame 1), 39 ms (frame 2), 55 ms (frame 3), 26 ms (frame 52), 1842 ms (frame 128), 64 ms (frame 146)...(1341 chars)"
+< #4923 ok (0 ms)
+> #4924 get static:UnityEngine.Time frameCount
+frameCount = 97810  (Int32)
+< #4924 ok (0 ms)
+> #4925 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 449.7626  (Single)
+< #4925 ok (0 ms)
+> #4926 restart s-ccc913b05e0d
+< #4926 ok (0.72 s)
+> #4927 wait 10.0
+< #4927 ok (10.00 s)
+> #4928 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "29 frame(s) of 10 ms or more: 10 ms (frame 97809), 29 ms (frame 97812), 37 ms (frame 97822), 202 ms (frame 97857), 57 ms (frame 97858), 115 ms (frame 97859), 19...(642 chars)"
+< #4928 ok (0 ms)
+__done_5584_51618604
+
+--- log
+[Info   :ForestOverlay] Bridge #4921: set static:ForestOverlay.Game.FrameTimer SpikeMs 10 -> ok, 1 line(s)
+[Info   :ForestOverlay] Spikes: 1376 frame(s) of 10 ms or more: 11257 ms (frame 0), 166 ms (frame 1), 39 ms (frame 2), 55 ms (frame 3), 26 ms (frame 52), 1842 ms (frame 128), 64 ms (frame 146), 76 ms (frame 148), 49 ms (frame 1680), 1042 ms (frame 1689), 592 ms (frame 1690), 340 ms (frame 1691), 77 ms (frame 1692), 287 ms (frame 1693), 327 ms (frame 1695), 67 ms (frame 1696), 34 ms (frame 1748), 156 ms (frame 2781), 32 ms (frame 3368), 88 ms (frame 3514), 89 ms (frame 3538), 86 ms (frame 3564), 136 ms (frame 3590), 88 ms (frame 3614), 95 ms (frame 5112), 118 ms (frame 5160), 32 ms (frame 5161), 164 ms (frame 5162), 54 ms (frame 5164), 27 ms (frame 5165), 249 ms (frame 5292), 131 ms (frame 5293), 37 ms (frame 5294), 107 ms (frame 5304), 41 ms (frame 5305), 107 ms (frame 5336), 105 ms (frame 5367), 105 ms (frame 5399), 31 ms (frame 5400), 27 ms (frame 5763), 26 ms (frame 6158), 27 ms (frame 6548), 133 ms (frame 6717), 31 ms (frame 6718), 71 ms (frame 6719), 50 ms (frame 6721), 26 ms (frame 6807), 116 ms (frame 6865), 28 ms (frame 6866), 31 ms (frame 6951), 120 ms (frame 6972), 28 ms (frame 6992), 118 ms (frame 7004), 116 ms (frame 7037), 26 ms (frame 7070), 26 ms (frame 7200), 27 ms (frame 7414), 26 ms (frame 7551), 26 ms (frame 7774), 26 ms (frame 7911), 145 ms (frame 7924), 31 ms (frame 7925), 70 ms (frame 7926), 57 ms (frame 7928), 1312 more not kept
+[Info   :ForestOverlay] Bridge #4923: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #4924: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #4925: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 's-ccc913b05e0d': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'yv-surf' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Load timing: hitch 202 ms
+[Info   :ForestOverlay] Savestate restore start state of 'yv-surf': held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+[Info   :ForestOverlay] Savestate restore start state of 'yv-surf' in place: done in 246 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: the captured families next (the game's own setup held) | bodies: 0 removed | plane: new wreck made with the restore | after the load: 58 ms, 0 scene search(es), 7 kept
+[Info   :ForestOverlay] Run 's-ccc913b05e0d': armed after start-state restore (start: box (428, 78, -4)).
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Bridge #4926: restart s-ccc913b05e0d -> done in 0.72 s
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Savestate restore start state of 'yv-surf': sun: 351.2 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (356, 66, 1055) keeps the same cut.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+[Info   :ForestOverlay] Savestate after restoring start state of 'yv-surf' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 8 rebuilt | positions: 21 of 21 placed (10 captured in the air, put on the ground: family 4 2.9 m, family 4 0.7 m, family 4 4.3 m, family 4 3.5 m, family 5 5.9 m, family 5 8.2 m, family 6 3.1 m, family 6 5.2 m, family 6 2.6 m, family 6 1.4 m), 7 sleep blocker(s) cleared, 0 sleeping families, 3 extra despawned, members spawned in 0.05 s.
+
+
+===== frames s-ccc913b05e0d #2
+--- bridge
+> #4930 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "0 frame(s) of 10 ms or more"
+< #4930 ok (0 ms)
+> #4931 get static:UnityEngine.Time frameCount
+frameCount = 100133  (Int32)
+< #4931 ok (0 ms)
+> #4932 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 460.7947  (Single)
+< #4932 ok (0 ms)
+> #4933 restart s-ccc913b05e0d
+< #4933 ok (0.61 s)
+> #4934 wait 10.0
+< #4934 ok (10.00 s)
+> #4935 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "31 frame(s) of 10 ms or more: 10 ms (frame 100132), 28 ms (frame 100135), 182 ms (frame 100191), 47 ms (frame 100192), 100 ms (frame 100193), 17 ms (frame 10019...(714 chars)"
+< #4935 ok (0 ms)
+__done_5584_528837047
+
+--- log
+[Info   :ForestOverlay] Bridge #4927: wait 10.0 -> done in 10.00 s
+[Info   :ForestOverlay] Spikes: 29 frame(s) of 10 ms or more: 10 ms (frame 97809), 29 ms (frame 97812), 37 ms (frame 97822), 202 ms (frame 97857), 57 ms (frame 97858), 115 ms (frame 97859), 19 ms (frame 97860), 86 ms (frame 97861), 57 ms (frame 97862), 13 ms (frame 97863), 13 ms (frame 97864), 198 ms (frame 97896), 26 ms (frame 97897), 11 ms (frame 97898), 156 ms (frame 97932), 55 ms (frame 97933), 32 ms (frame 97934), 12 ms (frame 98114), 40 ms (frame 98150), 37 ms (frame 98388), 12 ms (frame 98585), 46 ms (frame 98620), 11 ms (frame 98621), 36 ms (frame 98849), 36 ms (frame 99083), 37 ms (frame 99327), 37 ms (frame 99563), 37 ms (frame 99805), 42 ms (frame 100051)
+[Info   :ForestOverlay] Bridge #4928: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Bridge #4930: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #4931: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #4932: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 's-ccc913b05e0d': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'yv-surf' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Savestate restore start state of 'yv-surf': held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+[Info   :ForestOverlay] Savestate restore start state of 'yv-surf' in place: done in 216 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: the captured families next (the game's own setup held) | bodies: 0 removed | plane: new wreck made with the restore | after the load: 56 ms, 0 scene search(es), 7 kept
+[Info   :ForestOverlay] Run 's-ccc913b05e0d': armed after start-state restore (start: box (428, 78, -4)).
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place.
+[Info   :ForestOverlay] Bridge #4933: restart s-ccc913b05e0d -> done in 0.61 s
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Savestate restore start state of 'yv-surf': sun: 352.9 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (356, 66, 1055) keeps the same cut.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+[Info   :ForestOverlay] Savestate after restoring start state of 'yv-surf' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 8 rebuilt | positions: 21 of 21 placed (10 captured in the air, put on the ground: family 4 2.9 m, family 4 0.7 m, family 4 4.3 m, family 4 3.5 m, family 5 5.9 m, family 5 8.2 m, family 6 3.1 m, family 6 5.2 m, family 6 2.6 m, family 6 1.4 m), 7 sleep blocker(s) cleared, 0 sleeping families, 3 extra despawned, members spawned in 0.04 s.
+[Info   :ForestOverlay] Perf (30 s): 210.2 fps, worst 202 ms, 19 over 50 ms, GC x9 (GC frames 173 ms avg, 202 max) | overlay tick 0.04 ms avg, 34.92 max | GL 0.00 ms/frame, 1.0 passes (3.0 skipped), 0 verts/frame | heap +39094 KB/s, overlay +355.4 KB/s
+[Info   :ForestOverlay] Frame (30 s, 6307 frames): 4.76 ms/frame = waiting 0.01 (GPU / render thread / present) + start to Update 0.41 (0.15 without a physics step, 1.15 with, 26% of frames) + Update to LateUpdate 1.61 + to rendering 1.34 + cameras and OnGUI 1.39
+[Info   :ForestOverlay]   cameras: Sunshine Cascade Camera 0 0.51, MainCamNew 0.49, AFSGrassDisplacementCameraTest 0.14 +0.09 after, Camera_HUD 0.09, ActionIconCamera 0.07
+
+
+===== frames s-ccc913b05e0d #3
+--- bridge
+> #4937 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "0 frame(s) of 10 ms or more"
+< #4937 ok (0 ms)
+> #4938 get static:UnityEngine.Time frameCount
+frameCount = 102454  (Int32)
+< #4938 ok (0 ms)
+> #4939 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 471.7064  (Single)
+< #4939 ok (0 ms)
+> #4940 restart s-ccc913b05e0d
+< #4940 ok (0.61 s)
+> #4941 wait 10.0
+< #4941 ok (10.00 s)
+> #4942 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "30 frame(s) of 10 ms or more: 28 ms (frame 102456), 184 ms (frame 102511), 46 ms (frame 102512), 98 ms (frame 102513), 16 ms (frame 102514), 38 ms (frame 102515...(691 chars)"
+< #4942 ok (0 ms)
+__done_5584_988382960
+
+--- log
+[Info   :ForestOverlay] Bridge #4934: wait 10.0 -> done in 10.00 s
+[Info   :ForestOverlay] Spikes: 31 frame(s) of 10 ms or more: 10 ms (frame 100132), 28 ms (frame 100135), 182 ms (frame 100191), 47 ms (frame 100192), 100 ms (frame 100193), 17 ms (frame 100194), 37 ms (frame 100195), 38 ms (frame 100196), 14 ms (frame 100197), 48 ms (frame 100198), 11 ms (frame 100199), 152 ms (frame 100230), 42 ms (frame 100231), 16 ms (frame 100232), 155 ms (frame 100267), 54 ms (frame 100268), 12 ms (frame 100269), 30 ms (frame 100270), 37 ms (frame 100469), 37 ms (frame 100700), 14 ms (frame 100701), 36 ms (frame 100934), 38 ms (frame 101174), 10 ms (frame 101175), 38 ms (frame 101412), 37 ms (frame 101658), 14 ms (frame 101659), 37 ms (frame 101903), 37 ms (frame 102141), 15 ms (frame 102142), 37 ms (frame 102377)
+[Info   :ForestOverlay] Bridge #4935: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Bridge #4937: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #4938: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #4939: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 's-ccc913b05e0d': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'yv-surf' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Savestate restore start state of 'yv-surf': held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+[Info   :ForestOverlay] Savestate restore start state of 'yv-surf' in place: done in 217 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: the captured families next (the game's own setup held) | bodies: 0 removed | plane: new wreck made with the restore | after the load: 55 ms, 0 scene search(es), 7 kept
+[Info   :ForestOverlay] Run 's-ccc913b05e0d': armed after start-state restore (start: box (428, 78, -4)).
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place.
+[Info   :ForestOverlay] Bridge #4940: restart s-ccc913b05e0d -> done in 0.61 s
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Savestate restore start state of 'yv-surf': sun: 353.1 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (356, 66, 1055) keeps the same cut.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+[Info   :ForestOverlay] Savestate after restoring start state of 'yv-surf' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 8 rebuilt | positions: 21 of 21 placed (10 captured in the air, put on the ground: family 4 2.9 m, family 4 0.7 m, family 4 4.3 m, family 4 3.5 m, family 5 5.9 m, family 5 8.2 m, family 6 3.1 m, family 6 5.2 m, family 6 2.6 m, family 6 1.4 m), 7 sleep blocker(s) cleared, 0 sleeping families, 3 extra despawned, members spawned in 0.04 s.
+
+
+===== frames s-ccc913b05e0d #4
+--- bridge
+> #4944 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "0 frame(s) of 10 ms or more"
+< #4944 ok (0 ms)
+> #4945 get static:UnityEngine.Time frameCount
+frameCount = 104778  (Int32)
+< #4945 ok (0 ms)
+> #4946 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 482.6207  (Single)
+< #4946 ok (0 ms)
+> #4947 restart s-ccc913b05e0d
+< #4947 ok (0.65 s)
+> #4948 wait 10.0
+< #4948 ok (10.00 s)
+> #4949 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "26 frame(s) of 10 ms or more: 27 ms (frame 104780), 180 ms (frame 104836), 47 ms (frame 104837), 101 ms (frame 104838), 16 ms (frame 104839), 74 ms (frame 10484...(604 chars)"
+< #4949 ok (0 ms)
+__done_5584_465681243
+
+--- log
+[Info   :ForestOverlay] Bridge #4941: wait 10.0 -> done in 10.00 s
+[Info   :ForestOverlay] Spikes: 30 frame(s) of 10 ms or more: 28 ms (frame 102456), 184 ms (frame 102511), 46 ms (frame 102512), 98 ms (frame 102513), 16 ms (frame 102514), 38 ms (frame 102515), 35 ms (frame 102516), 19 ms (frame 102517), 46 ms (frame 102518), 154 ms (frame 102550), 15 ms (frame 102551), 34 ms (frame 102552), 16 ms (frame 102553), 155 ms (frame 102587), 49 ms (frame 102588), 13 ms (frame 102589), 26 ms (frame 102590), 10 ms (frame 102591), 37 ms (frame 102800), 12 ms (frame 102824), 37 ms (frame 103033), 36 ms (frame 103270), 11 ms (frame 103295), 37 ms (frame 103514), 37 ms (frame 103755), 11 ms (frame 103779), 38 ms (frame 103992), 37 ms (frame 104227), 40 ms (frame 104462), 37 ms (frame 104700)
+[Info   :ForestOverlay] Bridge #4942: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Bridge #4944: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #4945: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #4946: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 's-ccc913b05e0d': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'yv-surf' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Savestate restore start state of 'yv-surf': held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+[Info   :ForestOverlay] Savestate restore start state of 'yv-surf' in place: done in 215 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: the captured families next (the game's own setup held) | bodies: 0 removed | plane: new wreck made with the restore | after the load: 56 ms, 0 scene search(es), 7 kept
+[Info   :ForestOverlay] Run 's-ccc913b05e0d': armed after start-state restore (start: box (428, 78, -4)).
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Bridge #4947: restart s-ccc913b05e0d -> done in 0.65 s
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Savestate restore start state of 'yv-surf': sun: 352.7 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (356, 66, 1055) keeps the same cut.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+[Info   :ForestOverlay] Savestate after restoring start state of 'yv-surf' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 8 rebuilt | positions: 21 of 21 placed (10 captured in the air, put on the ground: family 4 2.9 m, family 4 0.7 m, family 4 4.3 m, family 4 3.5 m, family 5 5.9 m, family 5 8.2 m, family 6 3.1 m, family 6 5.2 m, family 6 2.6 m, family 6 1.4 m), 7 sleep blocker(s) cleared, 0 sleeping families, 3 extra despawned, members spawned in 0.06 s.
+
+
+===== frames s-ccc913b05e0d #5
+--- bridge
+> #4951 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "0 frame(s) of 10 ms or more"
+< #4951 ok (0 ms)
+> #4952 get static:UnityEngine.Time frameCount
+frameCount = 107093  (Int32)
+< #4952 ok (0 ms)
+> #4953 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 493.5793  (Single)
+< #4953 ok (0 ms)
+> #4954 restart s-ccc913b05e0d
+< #4954 ok (0.65 s)
+> #4955 wait 10.0
+< #4955 ok (10.00 s)
+> #4956 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "31 frame(s) of 10 ms or more: 10 ms (frame 107092), 28 ms (frame 107095), 182 ms (frame 107152), 45 ms (frame 107153), 100 ms (frame 107154), 16 ms (frame 10715...(714 chars)"
+< #4956 ok (0 ms)
+__done_5584_438367783
+
+--- log
+[Info   :ForestOverlay] Bridge #4948: wait 10.0 -> done in 10.00 s
+[Info   :ForestOverlay] Spikes: 26 frame(s) of 10 ms or more: 27 ms (frame 104780), 180 ms (frame 104836), 47 ms (frame 104837), 101 ms (frame 104838), 16 ms (frame 104839), 74 ms (frame 104840), 48 ms (frame 104841), 18 ms (frame 104842), 153 ms (frame 104875), 53 ms (frame 104876), 20 ms (frame 104877), 157 ms (frame 104911), 48 ms (frame 104912), 32 ms (frame 104913), 13 ms (frame 104914), 12 ms (frame 104942), 37 ms (frame 105121), 37 ms (frame 105365), 38 ms (frame 105601), 36 ms (frame 105833), 36 ms (frame 106063), 36 ms (frame 106295), 12 ms (frame 106341), 38 ms (frame 106534), 37 ms (frame 106770), 36 ms (frame 107008)
+[Info   :ForestOverlay] Bridge #4949: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Bridge #4951: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #4952: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #4953: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 's-ccc913b05e0d': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'yv-surf' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Savestate restore start state of 'yv-surf': held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+[Info   :ForestOverlay] Savestate restore start state of 'yv-surf' in place: done in 216 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: the captured families next (the game's own setup held) | bodies: 0 removed | plane: new wreck made with the restore | after the load: 56 ms, 0 scene search(es), 7 kept
+[Info   :ForestOverlay] Run 's-ccc913b05e0d': armed after start-state restore (start: box (428, 78, -4)).
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Bridge #4954: restart s-ccc913b05e0d -> done in 0.65 s
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Savestate restore start state of 'yv-surf': sun: 352.9 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (356, 66, 1055) keeps the same cut.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+[Info   :ForestOverlay] Perf (30 s): 209.7 fps, worst 184 ms, 15 over 50 ms, GC x9 (GC frames 163 ms avg, 184 max) | overlay tick 0.04 ms avg, 20.97 max | GL 0.00 ms/frame, 1.0 passes (3.0 skipped), 0 verts/frame | heap +39435 KB/s, overlay +54.1 KB/s
+[Info   :ForestOverlay] Frame (30 s, 6291 frames): 4.77 ms/frame = waiting 0.01 (GPU / render thread / present) + start to Update 0.40 (0.15 without a physics step, 1.13 with, 26% of frames) + Update to LateUpdate 1.61 + to rendering 1.35 + cameras and OnGUI 1.39
+[Info   :ForestOverlay]   cameras: Sunshine Cascade Camera 0 0.51, MainCamNew 0.49, AFSGrassDisplacementCameraTest 0.14 +0.08 after, Camera_HUD 0.10, ActionIconCamera 0.07
+[Info   :ForestOverlay] Savestate after restoring start state of 'yv-surf' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 8 rebuilt | positions: 21 of 21 placed (10 captured in the air, put on the ground: family 4 2.9 m, family 4 0.7 m, family 4 4.3 m, family 4 3.5 m, family 5 5.9 m, family 5 8.2 m, family 6 3.1 m, family 6 5.2 m, family 6 2.6 m, family 6 1.4 m), 7 sleep blocker(s) cleared, 0 sleeping families, 3 extra despawned, members spawned in 0.04 s.
+
