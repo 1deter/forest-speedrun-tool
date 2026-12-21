@@ -127,7 +127,9 @@ ask for it in chat. REST only (no gateway): `qa_read` (oldest first;
 `new_only` = since the last read, remembered in
 `%LOCALAPPDATA%\ForestOverlay\qa-discord-last-read.txt`, per channel;
 `channel: knowledge-testing` (`1555989862652313620`, where runners try
-the knowledge bot) or an id reads another channel; `save_to` + `all`
+the knowledge bot), `problem-reports` (`1580827849517174894`, where the
+site posts the tool's automatic problem reports, T-0549) or an id reads
+another channel; `save_to` + `all`
 writes a whole history to a file; reactions shown), `qa_post`
 (split at 2000 chars with ``` blocks reopened, optional file / reply;
 **pings the people it names** - write `@username` / `@displayname` and it
@@ -135,7 +137,8 @@ becomes a real mention for anyone `qa_read` has seen, kept in
 `%LOCALAPPDATA%\ForestOverlay\qa-discord-users.txt`; @everyone / roles
 never - author, 2026-10-01: "ping the members you are mentioning"), `qa_download` (a message's attachments to
 `Downloads\qa-reports\<user>\`, lists a zip, `extract`; read a report
-zip with `python scripts/read-report.py <zip>` before opening its logs). A message
+zip with `python scripts/read-report.py <zip>` before opening its logs;
+`channel` as for `qa_read`). A message
 the author **forwards** (how maks's feedback arrived) has no content of
 its own - its text and files are under `message_snapshots` (read since
 2026-09-25; before, it showed as an empty line). A direct API call from
