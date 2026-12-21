@@ -616,6 +616,7 @@ frame or the two after it:
 | +1 | the wreck's own `Start`s; the captured surface families set up (`SetupHold` keeps the game's roll out until 1.5 s) |
 | +2 | one search of the world's pickups for every removal: spears, limbs, logs, sapling sticks |
 | 1.5 s | the old wreck goes (its twin's nav cut and grass must be in first, WreckNav / WreckClearing); wreck pickups taken before the capture go, from the same search |
+| 3.5 s | only when saplings were cut again from another world: their sticks, once they lie (one search) |
 | ~1 s after the story scene is back | its taken pickups go, from the same search plus that scene's own |
 
 Gone from play: the "not at capture" listing, the body candidates and the
@@ -634,7 +635,8 @@ Not covered: a hitch of ~30 ms every ~1.1 s measured in a cave (baseline in
 - **Equipped at the end of the load, not 1.5 s on (T-1047).** Before the
   load only a hand holding something else than the capture is emptied
   (`Data/HandPlan`), so a lighter that stays lit no longer costs its
-  ~0.45 s put-away. After it `SavestateBridge.EquipCaptured` does the
+  ~0.45 s put-away. Logs captured in the arms stay there (the game's
+  step used to put them down 1.5 s on). After it `SavestateBridge.EquipCaptured` does the
   game's own step at once for what is missing and takes
   `_equipmentSlotsIds`, so the game skips its hide-and-equip block. The
   coroutine of a load before it is ended (`Game/LoadStep`). Captures inside

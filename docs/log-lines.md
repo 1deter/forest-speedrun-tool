@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-300 prefixes from 1428 log calls.
+300 prefixes from 1429 log calls.
 
 ## `ActionRecorder`
 
@@ -2350,6 +2350,7 @@ Written by SavestateBridge.cs, SavestateModule.cs; info / warning.
 - warning `Savestate: <..> failed: <..>`
 - warning `Savestate: ForcedUnload(<unload>) failed: <..>`
 - warning `Savestate: could not clear the build mission for <go.name>: <..>`
+- warning `Savestate: enabling the held special items failed: <..>`
 - warning `Savestate: reading held items failed: <ex.Message>`
 - warning `Savestate: reading the previously equipped items failed: <ex.Message>`
 - warning `Savestate: refused - no saved object matches this game's player ('<top.gameObject.name>' <topBefore>).`

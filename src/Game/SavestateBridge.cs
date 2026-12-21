@@ -787,7 +787,6 @@ namespace ForestOverlay.Game
             if (!Resolve() || _loadNow == null) { r.Message = "LevelSerializer.LoadNow not found"; done(r); yield break; }
             if (IsDeserializing) { r.Message = "the game is already loading"; done(r); yield break; }
             SlotReload.CountRestore();
-            LoadStep.RestoreStarting();
             EnsurePrefabs("Savestate restore (in place)");
 
             string diffError;
@@ -799,6 +798,14 @@ namespace ForestOverlay.Game
             string foreign = stored != null ? AdoptPlayer(stored, saved, keepRoot, out adoptNote) : null;
             if (foreign != null) { r.Message = foreign; done(r); yield break; }
             RestoreGarbage.Mark("adopt");
+
+            // From here the restore goes through: the load before it is over.
+            LoadStep.RestoreStarting();
+            // An item on its way into the right hand is not in its slot yet
+            // (Equip locks the slot until its coroutine ends): let it land,
+            // or the hand reads empty and is not put away.
+            float landing = Time.realtimeSinceStartup;
+            while (SlotLocked(0) && Time.realtimeSinceStartup - landing < 0.5f) yield return null;
 
             // A hand that already holds what the capture held keeps it (the
             // lighter stays lit - author, QA 2026-09-27); only the other is
@@ -1679,6 +1686,17 @@ namespace ForestOverlay.Game
             catch (Exception ex) { return "unknown (" + ex.Message + ")"; }
         }
 
+        private bool SlotLocked(int slot)
+        {
+            try
+            {
+                object inv = _inventory != null ? _inventory.GetValue(null) : null;
+                if (inv == null || _isSlotLocked == null) return false;
+                return (bool)_isSlotLocked.Invoke(inv, new[] { Enum.ToObject(_isSlotLocked.GetParameters()[0].ParameterType, slot) });
+            }
+            catch (Exception) { return false; }
+        }
+
         private bool HandsBusy()
         {
             try
@@ -1782,7 +1800,7 @@ namespace ForestOverlay.Game
         /// v0.24.1-0.24.9 called Equip meanwhile and logged "Equip refused"
         /// for items that came back anyway (author's log). `done` gets one
         /// line for the log.
-        public IEnumerator ReEquip(List<int> wanted, Func<int, string> nameOf, Action<string> done)
+        public IEnumerator ReEquip(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
         {
             yield return new WaitForSecondsRealtime(0.3f);
 
@@ -1797,6 +1815,7 @@ namespace ForestOverlay.Game
                 yield return new WaitForSecondsRealtime(0.1f);
                 now = HeldIds();
             }
+            if (stale()) yield break;
 
             StringBuilder sb = new StringBuilder("held at capture:");
             try
@@ -1832,6 +1851,10 @@ namespace ForestOverlay.Game
         private static MethodInfo _applyEffects;         // ItemUtils.ApplyEffectsToStats(StatEffect[], bool, int)
         private static PropertyInfo _viewItem;           // InventoryItemView.ItemCache
         private static FieldInfo _equipedEffect;         // Item._equipedStatEffect
+        private const int SpecialItemType = 128;         // Item.Types the step tests for (IL)
+        private static FieldInfo _specialItems;          // PlayerInventory._specialItems
+        private static MethodInfo _itemById;             // ItemDatabase.ItemById(int)
+        private static MethodInfo _matchType;            // Item.MatchType(Types)
         private static FieldInfo _animControl, _carry;   // LocalPlayer.AnimControl, playerAnimatorControl.carry
         private static MethodInfo _dropBody;             // playerAnimatorControl.DropBody()
 
@@ -1863,7 +1886,14 @@ namespace ForestOverlay.Game
                 _viewItem = view.GetProperty("ItemCache", inst);
             }
             Type item = GameBridge.FindGameType("TheForest.Items.Item");
-            if (item != null) _equipedEffect = item.GetField("_equipedStatEffect", inst);
+            if (item != null)
+            {
+                _equipedEffect = item.GetField("_equipedStatEffect", inst);
+                _matchType = item.GetMethod("MatchType", inst);
+            }
+            _specialItems = inv.GetField("_specialItems", inst);
+            Type items = GameBridge.FindGameType("TheForest.Items.ItemDatabase");
+            if (items != null) _itemById = items.GetMethod("ItemById", stat, null, new[] { typeof(int) }, null);
             Type utils = GameBridge.FindGameType("TheForest.Items.Utils.ItemUtils");
             if (utils != null) _applyEffects = utils.GetMethod("ApplyEffectsToStats", stat);
             Type player = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
@@ -1904,12 +1934,8 @@ namespace ForestOverlay.Game
             if (!EquipReady)
             {
                 // The game's own step still comes: wait for it, as before.
-                IEnumerator later = ReEquip(wanted ?? new List<int>(), nameOf, done);
-                while (later.MoveNext())
-                {
-                    yield return later.Current;
-                    if (stale()) yield break;
-                }
+                IEnumerator later = ReEquip(wanted ?? new List<int>(), nameOf, stale, done);
+                while (later.MoveNext()) yield return later.Current;
                 yield break;
             }
 
@@ -1919,6 +1945,8 @@ namespace ForestOverlay.Game
             {
                 _slotIds.SetValue(inv, null);
                 body = DropCarriedBody();
+                EnableSpecialItems(inv, saved);
+                PutAwayForeign(inv, saved, wanted);
             }
             List<HandPlan.Step> steps = HandPlan.Build(saved, wanted, HeldIds());
             string[] how = new string[steps.Count];
@@ -1988,6 +2016,36 @@ namespace ForestOverlay.Game
             if (body.Length > 0) sb.Append(", ").Append(body);
             if (error != null) sb.Append(" | failed: ").Append(error);
             done(sb.ToString());
+        }
+
+        // With the saved ids taken, the game's step no longer tells the
+        // special items (lighter, compass) in the hands that they are
+        // owned; it does before it equips (IL).
+        private void EnableSpecialItems(object inv, int[] saved)
+        {
+            try
+            {
+                GameObject special = _specialItems != null ? _specialItems.GetValue(inv) as GameObject : null;
+                if (special == null || _itemById == null || _matchType == null) return;
+                object kind = Enum.ToObject(_matchType.GetParameters()[0].ParameterType, SpecialItemType);
+                for (int i = 0; i < saved.Length; i++)
+                {
+                    if (saved[i] <= 0) continue;
+                    object item = _itemById.Invoke(null, new object[] { saved[i] });
+                    if (item != null && (bool)_matchType.Invoke(item, new[] { kind })) special.SendMessage("PickedUpSpecialItem", saved[i]);
+                }
+            }
+            catch (Exception ex) { _log.LogWarning("Savestate: enabling the held special items failed: " + (ex.InnerException ?? ex).Message); }
+        }
+
+        // Something pulled out while the load ran (HideAllEquiped's part):
+        // a hand holding what neither the save nor the capture has.
+        private void PutAwayForeign(object inv, int[] saved, List<int> wanted)
+        {
+            List<int> ours = new List<int>(saved);
+            if (wanted != null) ours.AddRange(wanted);
+            if (HandPlan.PutAway(IdInSlot(0), ours) && _stashWeapon != null) _stashWeapon.Invoke(inv, new object[] { false });
+            if (HandPlan.PutAway(IdInSlot(1), ours) && _stashLeftHand != null) _stashLeftHand.Invoke(inv, null);
         }
 
         // The game's step for a saved slot: the item's equipped effects off

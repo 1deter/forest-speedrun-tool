@@ -641,7 +641,7 @@ namespace ForestOverlay.Modules
                 string error = OnCaptured(r, p);
                 // The streaming reload brought back story-spot pickups taken before (T-0066).
                 if (error == null && r.StreamingUnloaded)
-                    Ctx.Runner.StartCoroutine(StoryPickupsAfterReload(p.Pickups, p.Areas, "capture '" + p.Name + "'", OlderThanNewest(), false));
+                    Ctx.Runner.StartCoroutine(StoryPickupsAfterReload(p.Pickups, p.Areas, "capture '" + p.Name + "'", delegate { return false; }, false));
                 // Written on a worker thread: `after` runs once the file is
                 // on disk (DrainWrites, main thread).
                 if (error == null && opts != null && opts.Queued) { opts.After = p.After; return; }
@@ -1221,7 +1221,7 @@ namespace ForestOverlay.Modules
                 if (r.Ok && !cutscene)
                     Ctx.Runner.StartCoroutine(_bridge.EquipCaptured(captured, NameOfItem, OlderThanNewest(), handsBack));
                 else if (r.Ok && captured != null && captured.Count > 0)
-                    Ctx.Runner.StartCoroutine(_bridge.ReEquip(captured, NameOfItem, handsBack));
+                    Ctx.Runner.StartCoroutine(_bridge.ReEquip(captured, NameOfItem, OlderThanNewest(), handsBack));
                 else handsBack("");
                 // The new plane wreck in this frame, not half a second on.
                 string planeNote = PerfPatches.RestoreLessLateWork && r.Ok ? _bridge.MakePlaneNow() : "";
@@ -1275,7 +1275,7 @@ namespace ForestOverlay.Modules
                 // once the new ones have settled.
                 int droppedSticks = _nature.TakeDropped();   // read on every restore, so it never carries over
                 if (r.Ok && presentPickups != null && droppedSticks > 0)
-                    Ctx.Runner.StartCoroutine(StickPassLater(presentPickups, "restore " + what));
+                    Ctx.Runner.StartCoroutine(StickPassLater(presentPickups, "restore " + what, OlderThanNewest()));
                 SetStatus(line);
 
                 if (after != null)
@@ -1831,9 +1831,10 @@ namespace ForestOverlay.Modules
         // The sticks a re-cut sapling dropped fall 3.3 m first; once they lie,
         // the ones taken before the capture are removed (T-0067). `prefix`:
         // "restore <what>" or "after the load" (log: Savestate restore, Savestate after the load).
-        private IEnumerator StickPassLater(HashSet<string> present, string prefix)
+        private IEnumerator StickPassLater(HashSet<string> present, string prefix, Func<bool> stale)
         {
             yield return new WaitForSecondsRealtime(3.5f);
+            if (stale()) yield break;
             int sticks = 0;
             try { sticks = _keeper.RemoveExtra(present, IsStickItem, NatureKeeper.UnderACut, false); }
             catch (Exception ex) { Ctx.Log.LogWarning("Savestate: removing sapling sticks failed: " + ex.Message); }
@@ -2109,7 +2110,7 @@ namespace ForestOverlay.Modules
             if (again.Length > 0) Ctx.Log.LogInfo("Savestate after the load: " + again + ".");
             int droppedSticks = _nature.TakeDropped();
             if (f != null && f.Pickups != null && droppedSticks > 0)
-                Ctx.Runner.StartCoroutine(StickPassLater(new HashSet<string>(f.Pickups), "after the load"));
+                Ctx.Runner.StartCoroutine(StickPassLater(new HashSet<string>(f.Pickups), "after the load", OlderThanNewest()));
             // Trees half-chopped at capture are chopped again once their view is up.
             try
             {
@@ -2851,7 +2852,7 @@ namespace ForestOverlay.Modules
             string player = _player.Restore();
             LogStore.Apply(f.Logs, "Restart '" + s.Id + "' (kept)");
             if (f.Held != null && f.Held.Count > 0)
-                Ctx.Runner.StartCoroutine(_bridge.ReEquip(f.Held, NameOfItem, delegate(string held)
+                Ctx.Runner.StartCoroutine(_bridge.ReEquip(f.Held, NameOfItem, OlderThanNewest(), delegate(string held)
                 {
                     Ctx.Log.LogInfo("Restart '" + s.Id + "' (kept): " + held + ".");
                 }));
