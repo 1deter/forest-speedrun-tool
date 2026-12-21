@@ -552,11 +552,16 @@ namespace ForestOverlay.Game
                     h.Patch(axis, postfix: post);
                 }
                 // The game's "<item> collected" line for the axe given at control (T-1046): see GiveAxe.
-                Type hud = GameBridge.FindGameType("HudGui");
-                MethodInfo[] hudAll = hud != null ? hud.GetMethods(Inst) : new MethodInfo[0];
-                HarmonyMethod got = new HarmonyMethod(typeof(NewGameStart).GetMethod("GotItemPrefix", Stat));
-                for (int i = 0; i < hudAll.Length; i++)
-                    if (hudAll[i].Name == "ToggleGotItemHud" && hudAll[i].DeclaringType == hud) { h.Patch(hudAll[i], prefix: got); _gotItemPatched = true; }
+                // Its own try: a line on screen never stops a start.
+                try
+                {
+                    Type hud = GameBridge.FindGameType("HudGui");
+                    MethodInfo[] hudAll = hud != null ? hud.GetMethods(Inst) : new MethodInfo[0];
+                    HarmonyMethod got = new HarmonyMethod(typeof(NewGameStart).GetMethod("GotItemPrefix", Stat));
+                    for (int i = 0; i < hudAll.Length; i++)
+                        if (hudAll[i].Name == "ToggleGotItemHud" && hudAll[i].DeclaringType == hud) { h.Patch(hudAll[i], prefix: got); _gotItemPatched = true; }
+                }
+                catch (Exception ex) { _log.LogWarning("New game start: the game's collected line could not be patched: " + ex.Message); }
                 _harmony = h;
                 _log.LogInfo("New game start: the plane pick and the skip input patched" +
                              (look ? ", mouse look held under the cover" : "; mouse look under the cover NOT held (Input.GetAxis not found)") +
@@ -748,7 +753,8 @@ namespace ForestOverlay.Game
         // collected" line is skipped for this one call (GotItemPrefix), and
         // the 100% list's pick-up notice takes the axe as its baseline, as
         // after a restore (RestoreClock: the inventory changed with no
-        // pick-up).
+        // pick-up). That quiet lasts PickupGate.RestoreQuiet (5 s): a real
+        // find in a start's first 5 s counts but shows no notice.
         //
         // This is the one item call in the run file (router rule 12): no id
         // or amount comes from outside - only the game's default weapon,

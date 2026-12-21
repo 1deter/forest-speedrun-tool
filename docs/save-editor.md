@@ -92,7 +92,8 @@ every one of them. The sheet states what it did (*Shown with the run*).
   hold it (IL). Live: a save made without the axe loaded with it, in
   quick-select slot 2. The preset runners use today ("Normal Any%",
   Slot 3) loads with the axe too. A new game at control has none - the
-  runner takes it in the plane.
+  runner takes it in the plane (the plugin's new-game start gives it at
+  control since T-1046).
 - **The lighter** is given the same way (IL).
 - **An item that was held and removed stays away.** Removing an item
   leaves its entry in the list at amount 0, and the load counts that as
