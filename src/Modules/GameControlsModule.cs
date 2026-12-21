@@ -282,7 +282,7 @@ namespace ForestOverlay.Modules
         }
 
         // The filter is typed in place (no text box): letters narrow, Backspace takes one back,
-        // Enter picks the first match, Esc leaves.
+        // Enter picks the tinted row, the first on screen (T-1050), Esc leaves.
         private bool _filterAll;
 
         private void FilterKey(Event e)
@@ -300,7 +300,7 @@ namespace ForestOverlay.Modules
             _filterAll = false;
             if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter)
             {
-                if (_filterShown != null && _shown.Count > 0) Arm(_picks[_shown[0]]);
+                if (_filterShown != null && _shown.Count > 0) Arm(_picks[_shown[RowScroll.Clamp(_pickFirst, _shown.Count, ListRows)]]);
                 return;
             }
             if (e.keyCode == KeyCode.Backspace)
@@ -593,6 +593,7 @@ namespace ForestOverlay.Modules
         }
 
         private int _pickFirst;
+        private static readonly Color EnterBand = new Color(1f, 1f, 1f, 0.08f);
         private Rect _pickScreen;   // the list in screen points, for CaptureEvents' wheel
         private bool _pickScrolls;
         private const int PickBarId = 0x5e9a;
@@ -629,7 +630,8 @@ namespace ForestOverlay.Modules
                 Pick p = _picks[_shown[_pickFirst + i]];
                 Rect r = new Rect(x, y, w - bw, RowH);
                 bool hot = MenuRows.Hot(r);
-                MenuRows.Text(new Rect(x + 16f, y, w - 16f - bw, RowH), p.Upper, MRowSize, TextAnchor.MiddleLeft, hot ? MenuRows.Hover : MenuRows.Dim, false);
+                if (i == 0) MenuRows.Fill(r, EnterBand);   // the row Enter takes, tinted as the dropdowns' (T-1050)
+                MenuRows.Text(new Rect(x + 16f, y, w - 16f - bw, RowH), p.Upper, MRowSize, TextAnchor.MiddleLeft, hot ? MenuRows.Hover : i == 0 ? MenuRows.White : MenuRows.Dim, false);
                 if (MenuRows.Click(r)) chosen = p;
                 y += RowH;
             }

@@ -276,7 +276,8 @@ namespace ForestOverlay.Modules
 
         // PLAY / RESTART RUN as the window's bottom line action (T-1015, decisions.md: ENTER PLAY bottom
         // right, mirroring ESC BACK bottom left): the ENTER cap dim, the word yellow; the reason in its
-        // place (grey, no cap, no click).
+        // place (grey, no cap, no click). RESTART RUN is a click only (MenuKeys: Enter never ends an
+        // open attempt), so it has no cap (T-1050).
         private string _footFor; private float _footK = -1f, _footRoom = -1f, _footW;
         private readonly GUIContent _footC = new GUIContent("");
         private float _footCapW; private Func<string, float> _footWidth;
@@ -291,8 +292,9 @@ namespace ForestOverlay.Modules
             bool busy = rm.StartBusy;
             string text = reason.Length > 0 ? reason : busy ? "STARTING..." : rm.AttemptOpen ? "RESTART RUN" : CategoryList.PlayWord(cat);
             bool enabled = reason.Length == 0 && !busy && rm.StartBlockedReason.Length == 0;
+            bool cap = reason.Length == 0 && !rm.AttemptOpen;
             const int Size = 18;
-            float capRoom = reason.Length == 0 ? MenuRows.Width(EnterCap, MenuRows.CapSize, false) + 12f + 12f : 0f;
+            float capRoom = cap ? MenuRows.Width(EnterCap, MenuRows.CapSize, false) + 12f + 12f : 0f;
             float room = Mathf.Max(0f, area.width * 0.6f - capRoom);
             if (_footK != WinPx.K || _footRoom != room || !string.Equals(_footFor, text))
             {
@@ -303,12 +305,12 @@ namespace ForestOverlay.Modules
                 _footCapW = MenuRows.Width(EnterCap, MenuRows.CapSize, false) + 12f;
             }
             float cy = area.y + 13f;
-            float tw = _footW, cw = reason.Length == 0 ? _footCapW + 12f : 0f;
+            float tw = _footW, cw = cap ? _footCapW + 12f : 0f;
             Rect r = new Rect(area.xMax - tw - cw, cy - 13f, tw + cw, 26f);
             bool hot = enabled && MenuRows.Hot(r);
             MenuRows.Text(new Rect(r.xMax - tw, r.y, tw, r.height), _footC, Size, TextAnchor.MiddleLeft, enabled ? (hot ? MenuRows.Hover : MenuRows.Yellow) : MenuRows.Grey, false);
             if (reason.Length > 0) return;
-            MenuRows.KeyCap(r.x, cy, EnterCap, !enabled ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.Dim, MenuRows.CapSize);
+            if (cap) MenuRows.KeyCap(r.x, cy, EnterCap, !enabled ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.Dim, MenuRows.CapSize);
             if (enabled && MenuRows.Click(r)) PlayNow("PLAY");
         }
 
