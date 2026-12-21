@@ -71,9 +71,12 @@ namespace ForestOverlay.Game
         /// An in-place restore begins: the loads before it are over.
         public static void RestoreStarting()
         {
-            Over.Clear();
+            // Kept from restart to restart: a third within 1.5 s must still
+            // end the first one's. One that had finished never asks again,
+            // so the oldest go.
             Over.AddRange(Running);
             Running.Clear();
+            while (Over.Count > 16) Over.RemoveAt(0);
         }
 
         // false = the coroutine ends here. Never throws into the game.

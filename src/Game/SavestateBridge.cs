@@ -801,6 +801,10 @@ namespace ForestOverlay.Game
 
             // From here the restore goes through: the load before it is over.
             LoadStep.RestoreStarting();
+            Action going = GoingThrough;
+            GoingThrough = null;
+            if (going != null) going();
+            DropDelayedEquip();
             // An item on its way into the right hand is not in its slot yet
             // (Equip locks the slot until its coroutine ends): let it land,
             // or the hand reads empty and is not put away.
@@ -1610,6 +1614,10 @@ namespace ForestOverlay.Game
         /// hands hold exactly those, they are kept through the restore.
         public List<int> KeepHandsIfHeld;
 
+        /// Set before RestoreInPlace: called once it can no longer be
+        /// refused, before it changes anything.
+        public Action GoingThrough;
+
         /// Set before RestoreInPlace: the file's `blueprints` header (null
         /// for an older file - nothing is rebuilt then).
         public string BlueprintsAtCapture;
@@ -1946,7 +1954,27 @@ namespace ForestOverlay.Game
                 _slotIds.SetValue(inv, null);
                 body = DropCarriedBody();
                 EnableSpecialItems(inv, saved);
-                PutAwayForeign(inv, saved, wanted);
+            }
+            // An equip begun before or during the load may still be on its
+            // way (the book's close, a key press): its slot reads empty
+            // until it lands. The hands are judged once both are settled.
+            DropDelayedEquip();
+            float settle = Time.realtimeSinceStartup;
+            while ((SlotLocked(0) || HandsBusy()) && Time.realtimeSinceStartup - settle < 1f)
+            {
+                yield return null;
+                if (stale()) yield break;
+            }
+            if (PutAwayForeign(inv, saved, wanted))
+            {
+                // The lighter's put-away is animated and empties the slot at
+                // its end, whatever is in it by then.
+                float away = Time.realtimeSinceStartup;
+                while (HandsBusy() && Time.realtimeSinceStartup - away < 2f)
+                {
+                    yield return null;
+                    if (stale()) yield break;
+                }
             }
             List<HandPlan.Step> steps = HandPlan.Build(saved, wanted, HeldIds());
             string[] how = new string[steps.Count];
@@ -2040,12 +2068,38 @@ namespace ForestOverlay.Game
 
         // Something pulled out while the load ran (HideAllEquiped's part):
         // a hand holding what neither the save nor the capture has.
-        private void PutAwayForeign(object inv, int[] saved, List<int> wanted)
+        // True when one was put away.
+        private bool PutAwayForeign(object inv, int[] saved, List<int> wanted)
         {
-            List<int> ours = new List<int>(saved);
+            if (saved == null && wanted == null) return false;
+            List<int> ours = new List<int>();
+            if (saved != null) ours.AddRange(saved);
             if (wanted != null) ours.AddRange(wanted);
-            if (HandPlan.PutAway(IdInSlot(0), ours) && _stashWeapon != null) _stashWeapon.Invoke(inv, new object[] { false });
-            if (HandPlan.PutAway(IdInSlot(1), ours) && _stashLeftHand != null) _stashLeftHand.Invoke(inv, null);
+            bool right = _stashWeapon != null && HandPlan.PutAway(IdInSlot(0), ours);
+            bool left = _stashLeftHand != null && HandPlan.PutAway(IdInSlot(1), ours);
+            try
+            {
+                if (right) _stashWeapon.Invoke(inv, new object[] { false });
+                if (left) _stashLeftHand.Invoke(inv, null);
+            }
+            catch (Exception ex) { _log.LogWarning("Savestate: stashing held items failed: " + (ex.InnerException ?? ex).Message); }
+            return right || left;
+        }
+
+        // PlayerInventory.EquipPreviousWeaponDelayed only sets a time 0.45 s
+        // ahead, at which the game equips the previous weapon; Equip itself
+        // clears it with this value (IL). One set before the restore would
+        // land in the restored hands.
+        private void DropDelayedEquip()
+        {
+            try
+            {
+                object inv = Resolve() && _inventory != null ? _inventory.GetValue(null) : null;
+                if (inv == null) return;
+                FieldInfo at = inv.GetType().GetField("_equipPreviousTime", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                if (at != null && at.FieldType == typeof(float)) at.SetValue(inv, float.MaxValue);
+            }
+            catch (Exception) { }
         }
 
         // The game's step for a saved slot: the item's equipped effects off

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-300 prefixes from 1429 log calls.
+300 prefixes from 1430 log calls.
 
 ## `ActionRecorder`
 
@@ -2354,7 +2354,7 @@ Written by SavestateBridge.cs, SavestateModule.cs; info / warning.
 - warning `Savestate: reading held items failed: <ex.Message>`
 - warning `Savestate: reading the previously equipped items failed: <ex.Message>`
 - warning `Savestate: refused - no saved object matches this game's player ('<top.gameObject.name>' <topBefore>).`
-- warning `Savestate: stashing held items failed: <..>` (x2)
+- warning `Savestate: stashing held items failed: <..>` (x3)
 - warning `Savestate: the game's equip step is only partly found (slots <..>, unlock <..>, view <..>, effects <..>) - held items come back as the game brings them.`
 - warning `Savestate: writing the previously equipped items failed: <ex.Message>`
 - warning `Savestate <..>: <error>`

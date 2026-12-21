@@ -929,9 +929,6 @@ namespace ForestOverlay.Modules
             }
             _busy = true;
             _busySince = Time.realtimeSinceStartup;
-            _inPlaceSeq++;
-            SetupHold.Release();
-            _keeper.ForgetSearch();
             int cutsceneStarts = Ctx.Events != null ? Ctx.Events.CutsceneStarts : 0;
             bool transformRunning = Ctx.Events != null && Ctx.Events.CutsceneRunning == MeganKeeper.TransformEvent;
             bool meganSeated = file != null && _megan.LiveSeated();
@@ -993,6 +990,13 @@ namespace ForestOverlay.Modules
             _bridge.BlueprintsAtCapture = file != null ? file.Blueprints : null;
             _bridge.SpawnedThreshold = file != null ? SpawnMark.Threshold(file.Spawned, NatureKeeper.WorldKey()) : SpawnMark.Unknown;
             _bridge.DroppedAtCapture = file != null ? file.Dropped : "";
+            // Not before: a refused restore must leave the last one's work alone.
+            _bridge.GoingThrough = delegate
+            {
+                _inPlaceSeq++;
+                SetupHold.Release();
+                _keeper.ForgetSearch();
+            };
             RestoreGarbage.Mark("before the restore");
             Ctx.Runner.StartCoroutine(_bridge.RestoreInPlace(data, unloadStreaming, keep, delegate(SavestateBridge.Result r)
             {
