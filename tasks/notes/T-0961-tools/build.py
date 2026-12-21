@@ -63,8 +63,8 @@ MERGED=False
 def shell(body, out, tab="runs", wide=False):
     if MERGED and tab=="practice": tab="runs"
     def t(k,label,go): return f'<a href="#"{" class=sel aria-current=page" if k==tab else ""}{" data-go=p="+go if go else ""}>{label}</a>'
-    tabs='<nav class="tabs">'+t("runs","RUNS","list")+("" if MERGED else t("practice","PRACTICE","practice"))+t("compare","COMPARE","")+t("install","INSTALL","")+'</nav>' 
-    acct='<a class="act acct" href="#">Sign in</a>' if out else '<a class="act acct name" href="#" title="Signed in">Birchwood</a>'
+    tabs='<nav class="tabs">'+t("runs","RUNS","list")+("" if MERGED else t("practice","PRACTICE","practice"))+t("compare","COMPARE","compare")+t("install","INSTALL","install")+'</nav>' 
+    acct='<a class="act acct" href="#" data-go="p=signin">Sign in</a>' if out else '<a class="act acct name" href="#" title="Account" data-go="p=signin">Birchwood</a>'
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+FONT+'<style>'+new_css+'</style></head><body'+(' class="wide"' if wide else '')+'>'
       f'<header class="top b"><div class="page"><div class="line"><a class="brand" href="#" data-go="p=list">FOREST OVERLAY</a>{tabs}{acct}</div></div></header>'
       '<main class="page">'+body+'</main>'
@@ -203,6 +203,7 @@ SPOTJS="""<script>
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-t]");
   if (t) { const x = document.getElementById(t.dataset.t); x.hidden = !x.hidden; t.classList.toggle("on", !x.hidden); t.setAttribute("aria-expanded", !x.hidden); return; }
+  const cp = e.target.closest("[data-copy]"); if (cp) { cp.textContent = "Copied"; cp.classList.add("on"); setTimeout(() => { cp.textContent = cp.closest(".cmd") ? "Copy" : "Copy link"; cp.classList.remove("on"); }, 1400); return; }
   const k = e.target.closest(".tick"); if (k) { k.classList.toggle("on"); return; }
   const sq = e.target.closest(".spd"); if (sq) { const sp = sq.querySelector(".spv"), v = ["1×", "2×", "4×", "0.5×"]; sp.textContent = v[(v.indexOf(sp.textContent) + 1) % v.length]; return; }
   const vw = e.target.closest("[data-view]"); if (vw && document.body.dataset.views) { parent.postMessage({ go: "p=" + (vw.dataset.view === "2D" ? "spot" : "spot3d") }, "*"); return; }
@@ -323,6 +324,64 @@ def search(state):
     body=('<div class="headrow"><label class="find"><input type="search" value="ca" placeholder="Search" aria-label="Search categories and spots"></label></div>'
           '<div class="cats spots'+(" out" if out else "")+'">'+g+'</div>')
     return shell(body,out,"")
+# ---- the small pages: sign in / account, install, not found, and COMPARE ----
+def band(title, rows):
+    return '<div class="rules open pg"><div class="bhead">'+title+'</div><dl>'+"".join(f'<dt>{a}</dt><dd>{b}</dd>' for a,b in rows)+'</dl></div>'
+def signin(state):
+    if state=="out":
+        body=('<div class="headrow"><h1>Sign in</h1></div><div class="narrow">'
+          +band("FROM THE GAME",[("Open","Settings, Network, Sign in on the website"),("Then","This page opens signed in. Nothing to type.")])
+          +band("WITH SPEEDRUN.COM",[("1",'Open <a class="lnk" href="#">speedrun.com\'s key page ↗</a>'),("2",'<span class="inrow"><label class="find code"><input type="password" placeholder="Paste the key" aria-label="speedrun.com key"></label><a class="act" href="#">Sign in</a></span>'),("","Checked once, never kept. For a game already linked to speedrun.com.")])
+          +'<p class="quiet">Signed in, reset and unfinished runs open: they are private to their runner.</p></div>')
+    else:
+        body=('<div class="headrow"><h1>Birchwood</h1><div class="acts"><a class="act" href="#">Sign out</a></div></div><div class="narrow">'
+          +band("ACCOUNT",[("speedrun.com","Linked"),("Signed in","From the game, Dec 19")])
+          +'<div class="cats lst pb3"><div class="bhead"><span>BEST RUNS</span><span class="rec">TIME</span><span class="g">PLACE</span></div>'
+          +"".join(f'<div class="crow"><span class="cn{c}"><a href="#" data-go="p={g}">{n}</a></span><span class="rec">{t}</span><span class="g">{pl}</span></div>' for n,t,pl,g,c in [("Any%","12:07.551","3","run",""),("100%","1:20:02.440","2","run",""),("Rope skip","0:44.015","3","spot"," sn"),("Exit climb","0:31.402","4","spot"," sn"),("Keycard run","2:11.530","2","spot"," sn")])+'</div></div>')
+    return shell(body,state=="out","")
+def install(state):
+    line=lambda m,t: f'<div class="ln {m}"><i></i><span>{t}</span></div>'
+    body=('<div class="headrow"><h1>Install</h1><div class="acts"><a class="act" href="#">GitHub ↗</a></div></div><div class="narrow">'
+      +band("INSTALL",[("1","Close the game"),("2",'Open PowerShell and paste<span class="cmd"><code>irm https://forest.deter.cloud/install.ps1 | iex</code><a class="act" href="#" data-copy>Copy</a></span>'),("3","Start the game and press <kbd>F2</kbd>")])
+      +'<p class="quiet">The script finds the game in the Steam library, adds the BepInEx mod loader if it is missing and asks about the practice tool. <a class="lnk" href="#">What it runs</a></p>'
+      +band("TWO TOOLS",[("Run tool","Timer, splits, boards. Runs count."),("Practice tool","Adds spots, savestates, teleports, map, freecam. No official run while it is loaded.")])
+      +band("RUNS ON THE SITE",[("Upload","By themselves, once the game has asked and the answer was yes"),("Name","The Steam name, changeable in the game")])
+      +'<div class="rules open pg"><div class="bhead">HOW A RUN IS CHECKED</div><div class="modb">'+line("ok","Checked: the log matches what the site received, on time, and nothing else ran")+line("warn","Needs a look: the log disagrees with itself")+line("bad","Problems found: something contradicts the run, or something ran that a run does not allow")+line("","A moderator rules on a record, from the video")+'</div></div></div>')
+    return shell(body,state=="out","install")
+def notfound(state):
+    if state=="out":
+        body='<div class="headrow"><h1>Private run</h1></div><p class="lead">A reset or unfinished run opens only for its runner.</p><div class="acts big"><a class="act" href="#" data-go="p=signin">Sign in</a><a class="act" href="#" data-go="p=list">Runs</a></div>'
+    else:
+        body='<div class="headrow"><h1>Not found</h1></div><p class="lead">Nothing at this address.</p><div class="acts big"><a class="act" href="#" data-go="p=list">Runs</a><a class="act" href="#" data-go="p=practice">Practice</a></div>'
+    return shell(body,state=="out","")
+def compare(state):
+    empty = state=="empty"
+    def side(k,name,frame,st,en,tot):
+        vid='<div class="vid"><span>Paste a YouTube link</span></div>' if empty else '<div class="vid on"><i></i></div>'
+        steps='<span class="words steps">'+"".join(f'<a href="#">{x}</a>' for x in ("−10","−1","+1","+10"))+'</span>'
+        return ('<section class="cside"><div class="bhead cb"><span>RUN '+k+'</span></div>'
+          '<div class="cin"><label class="find"><input type="text" placeholder="Runner" aria-label="Runner '+k+'" value="'+("" if empty else name)+'"></label>'
+          '<label class="find"><input type="url" placeholder="YouTube link" aria-label="YouTube link '+k+'" value="'+("" if empty else "youtu.be/"+("dQx7Forest1" if k=="A" else "h0LLowAny02"))+'"></label></div>'+vid+
+          '<dl class="cfacts"><dt>Frame</dt><dd><b>'+("" if empty else frame)+'</b>'+steps+'</dd>'
+          '<dt>Start</dt><dd><b>'+("" if empty else st)+'</b><span class="cacts"><a class="act" href="#">Set</a><a class="act lite" href="#">Go</a></span></dd>'
+          '<dt>End</dt><dd><b>'+("" if empty else en)+'</b><span class="cacts"><a class="act" href="#">Set</a><a class="act lite" href="#">Go</a></span></dd>'
+          '<dt>Time</dt><dd><b class="w">'+("" if empty else tot)+'</b><span class="cacts"><a class="act lite" href="#" data-t="fps'+k+'" aria-expanded="false">60 fps<i class="cv"></i></a></span></dd></dl>'
+          '<div id="fps'+k+'" class="inl" hidden><a href="#">30 FPS</a></div></section>')
+    k=lambda caps,word: '<span>'+"".join(f'<kbd>{c}</kbd>' for c in caps)+word+'</span>'
+    keys='<div class="keys">'+k(["SPACE"],"PAUSE BOTH")+k(["← →"],"1 S")+k(["SHIFT + ← →"],"10 S")+k([", ."],"FRAME")+k(["SHIFT + , ."],"10 FRAMES")+'</div>'
+    barc=('<div class="rb cbar"><div class="tl" role="slider" aria-label="Run time of both" tabindex="0"><b style="width:'+("0" if empty else "42")+'%"></b>'+("" if empty else '<u style="left:24%"></u><u style="left:53%"></u><u style="left:76%"></u>')+'<s style="left:'+("0" if empty else "42")+'%"></s></div>'
+          '<div class="rw"><span class="lf"><a class="play" href="#" aria-label="Play or pause both"></a>'+("0:00.000" if empty else "4:58.250 <i>/ 11:42.310</i>")+'</span>'
+          '<a class="spd" href="#" title="Playback speed" aria-label="Playback speed"><i>SPEED</i> <span class="spv">1×</span></a>'
+          '<span class="vw"><a class="act lite" href="#" data-t="from" aria-expanded="false">From start<i class="cv"></i></a></span></div>'
+          '<div id="from" class="inl" hidden><a href="#">FROM CAVE 1 EXIT</a><a href="#">FROM KEYCARD</a><a href="#">FROM SINKHOLE</a></div>'+keys+'</div>')
+    rows=[("Cave 1 exit","2:51.300","2:53.440","+2.140","r"),("Keycard","6:11.418","6:12.654","+1.236","r"),("Sinkhole","8:55.510","8:57.123","+1.613","r"),("End","11:42.310","11:44.983","+2.673","r")]
+    if empty: rows=[("End","","","","")]
+    tbl=('<div class="board csplits"><div class="bhead"><span>SPLIT</span><span class="tm">'+("RUN A" if empty else "KELVINER")+'</span><span class="tm">'+("RUN B" if empty else "HOLLOW")+'</span><span class="dl">'+("B − A" if empty else "DELTA")+'</span></div>'
+         +"".join(f'<div class="brow"><span class="nm">{n}</span><span class="tm">{a or "<a class=\"act lite sm2\" href=\"#\">Set</a>"}</span><span class="tm">{b or "<a class=\"act lite sm2\" href=\"#\">Set</a>"}</span><span class="dl {c}">{d}</span></div>' for n,a,b,d,c in rows)+'</div>'
+         '<div class="under-acts"><a class="act" href="#">Add split</a></div>')
+    body=('<div class="headrow"><h1>Compare</h1><div class="acts"><a class="act" href="#" data-copy>Copy link</a></div></div>'
+          '<div class="cgrid">'+side("A","Kelviner","17 895","1 204","43 342","11:42.310")+side("B","Hollow","18 010","988","43 286","11:44.983")+'</div>'+barc+tbl)
+    return shell(body,state=="out","compare",wide=True).replace("</body>",SPOTJS+"</body>")
 docs={}
 for m in (False,):
     MERGED=m; pre="m:" if m else ""
@@ -336,6 +395,7 @@ for m in (False,):
         docs["search-"+s]=search(s2)
         docs["spot3d-"+s]=spot(s2,"3D")
         docs["run-"+s]=run(s2)
+        docs["signin-"+s]=signin(s2); docs["install-"+s]=install(s2); docs["notfound-"+s]=notfound(s2); docs["compare-"+s]=compare(s)
         for v in ("amber","red","running"): docs["run-"+s+":"+v]=run(s2,v)
 page='''<!DOCTYPE html>
 <html lang="en">
@@ -424,6 +484,10 @@ page='''<!DOCTYPE html>
      letters in order as the tool does, matched letters yellow. New: a
      spot in 3D (views 2D / 3D / FOLLOW as words on the bar; DRAG and
      SCROLL in the key row) and a run's page (was "Run attempt").
+     Revision 16 (2026-12-21; the author keeps COMPARE for 1.0): the
+     last pages - COMPARE (one bar for both videos in the replay bar's
+     form, four frame steps a side, the rest on keys), INSTALL (was
+     About), sign in and the account page, not found / private run.
      Runner names and times are made up. Notes:
      tasks/notes/site-ui-audit-2026-12-19.md. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -442,7 +506,7 @@ page='''<!DOCTYPE html>
 </head>
 <body>
 <div class="bar">
-  <b>SCREEN</b><button data-k="p" data-v="list">RUNS</button><button data-k="p" data-v="board">A BOARD</button><button data-k="p" data-v="practice">PRACTICE</button><button data-k="p" data-v="spot">A SPOT</button><button data-k="p" data-v="spot3d">A SPOT IN 3D</button><button data-k="p" data-v="full">FULL SCREEN</button><button data-k="p" data-v="run">A RUN</button><button data-k="p" data-v="search">SEARCH</button>
+  <b>SCREEN</b><button data-k="p" data-v="list">RUNS</button><button data-k="p" data-v="board">A BOARD</button><button data-k="p" data-v="practice">PRACTICE</button><button data-k="p" data-v="spot">A SPOT</button><button data-k="p" data-v="spot3d">A SPOT IN 3D</button><button data-k="p" data-v="full">FULL SCREEN</button><button data-k="p" data-v="run">A RUN</button><button data-k="p" data-v="search">SEARCH</button><button data-k="p" data-v="compare">COMPARE</button><button data-k="p" data-v="install">INSTALL</button><button data-k="p" data-v="signin">SIGN IN / ACCOUNT</button><button data-k="p" data-v="notfound">NOT FOUND</button>
   <b>WIDTH</b><button data-k="w" data-v="d">DESKTOP</button><button data-k="w" data-v="m">PHONE</button>
   <b>STATE</b><button data-k="s" data-v="board">RUNS</button><button data-k="s" data-v="empty">NO RUNS</button><button data-k="s" data-v="out">SIGNED OUT</button>
   <b class="rv">CHECK</b><button class="rv" data-k="v" data-v="ok">CHECKED</button><button class="rv" data-k="v" data-v="amber">NEEDS A LOOK</button><button class="rv" data-k="v" data-v="red">PROBLEMS</button><button class="rv" data-k="v" data-v="running">IN PROGRESS</button>
@@ -455,6 +519,10 @@ const NOTES = {
   list: "RUNS: every category with its record. A category opens its board.",
   spot3d: "A spot in 3D. The views are words on the bar as in the tool: 2D, 3D (turn it freely) and FOLLOW (the camera stays behind the picked run). The picture is a drawn stand-in.",
   run: "A run, opened from a board row. The replay first, the run's facts, its check and splits beside it; what a moderator needs opens under MODERATOR DETAILS.",
+  compare: "COMPARE: two YouTube videos side by side, timed by frame. One bar plays both; the splits table times each segment. NO RUNS shows it before any link is pasted.",
+  install: "INSTALL (was About): the one command, the two tools, how runs reach the site and how a run is checked.",
+  signin: "Sign in (state SIGNED OUT) and the account page a signed-in name opens (other states).",
+  notfound: "Not found. In the state SIGNED OUT: a private run's page.",
   search: "Search, typed on RUNS or PRACTICE: one box for both, the results under a band per kind. Clearing the box returns to the tab.",
   full: "The replay over the whole window, from FULL SCREEN on the map. The runs shown are listed on the map with their live speed.",
   board: "A board. RULES opens in place; on a phone the difficulty is a list and the order stays as words.",
