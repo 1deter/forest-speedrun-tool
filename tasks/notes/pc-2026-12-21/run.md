@@ -42,3 +42,10 @@
 Also open from the run before: T-1043 (a), the v0.24.486 Release build run the runners' way (log check).
 
 "T-1046" is three different tasks (quick load, PR 104, PR 106): name the PR or branch.
+
+## State left (23:20 UTC)
+Game closed, v0.24.486 Release pair deployed (hashes as found), the author's config put back byte for byte, spots, runs and start
+states as found, Slot 1 and Slot 3 unchanged, game lock freed. Worktree rel486 is at v0.24.486; build PRs there.
+- After a `-NoPractice` launch the config file loses the practice file's settings: keep a copy first and put it back.
+- Test sessions leave zips in `ForestOverlay/problems/held`, which would be sent once the author's SendProblems is on
+  again: this run's were deleted (also its run-reports). Do the same.
