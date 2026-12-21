@@ -639,6 +639,9 @@ namespace ForestOverlay.Modules
         // and HIDDEN (each with its x, + types a name) in the second column, under the first on
         // a narrow screen. The notes grey at the foot of the first column.
         private static readonly GUIContent FreecamText = new GUIContent("Freecam");
+        private static readonly GUIContent MoveHead = new GUIContent("MOVE"), ShowHead = new GUIContent("SHOW");
+        private static readonly GUIContent GoToLabel = new GUIContent("Go to"), GoToHint = new GUIContent("X Y Z");
+        private static readonly GUIContent EnterCap = new GUIContent("ENTER"), GoWord = new GUIContent("GO");
         private static readonly GUIContent CollidersText = new GUIContent("Colliders");
         private static readonly GUIContent TriggersText = new GUIContent("Triggers");
         private static readonly GUIContent WireText = new GUIContent("Wireframe");
@@ -774,6 +777,47 @@ namespace ForestOverlay.Modules
             return r.y >= _frame.ViewTop && r.yMax <= _frame.ViewBottom;
         }
 
+        // --- Go to (T-0451): typed or pasted coordinates, ENTER (the bottom line's GO) goes there -----
+        private string _goText = "", _goSeen;
+        private bool _goReady, _goBad;      // of the text now: a place; red
+        private Vector3 _goTo;
+        private bool _goFooter;             // GO shows this event: the row types, or this press ended its typing
+
+        private void DrawGoToRow(ref float y, float w, RowLook k)
+        {
+            bool typing;
+            MenuRows.LineEnd end = MenuRows.CoordsRow(0f, ref y, w, k, GoToLabel, GoToHint, ref _goText, _goBad, !_practice.CanGoTo, out typing);
+            if (!ReferenceEquals(_goText, _goSeen))
+            {
+                _goSeen = _goText;
+                _goReady = GoToText.TryRead(_goText, out _goTo);
+                _goBad = GoToText.Broken(_goText);
+            }
+            _goFooter = typing || end == MenuRows.LineEnd.Away;
+            if (end == MenuRows.LineEnd.Enter) GoToTyped();
+            else if (end == MenuRows.LineEnd.Away && !_goReady) _goBad = _goText.Length > 0;
+        }
+
+        /// ENTER or GO: there with the overlay closed; text that is no place turns red and nothing moves.
+        private void GoToTyped()
+        {
+            if (!_goReady) { _goBad = _goText.Length > 0; return; }
+            if (!_practice.CanGoTo || Ctx.Run.Refuse("go", "Go to")) return;
+            MenuRows.KeepTyping(GoToLabel);
+            _goText = "";
+            _goFooter = false;
+            if (_freeCamOn) { ToggleFreeCam(); Ctx.Log.LogInfo("Freecam: off (Go to)."); }   // the view goes with the player
+            _practice.GoTo(_goTo);
+        }
+
+        public override void DrawMenuFooter(Rect area)
+        {
+            if (!_goFooter || _page != ViewsPages.World || _practice == null) return;
+            float right = area.xMax;
+            // on the press: it has ended the row's typing already, and the line goes with it
+            if (_practice.FooterAction(ref right, area.y + 13f, EnterCap, null, GoWord, _goReady, true)) GoToTyped();
+        }
+
         private void DrawWorld(ViewsLayout.Plan plan)
         {
             bool two = plan.Cols == 2;
@@ -783,11 +827,17 @@ namespace ForestOverlay.Modules
 
             float y = 0f;
             if (_settings == null) _settings = Host.Find<SettingsModule>();
+            if (_practice == null) _practice = Host.Find<PracticeModule>();
 
-            // --- the views ---------------------------------------------------
+            // --- moving: the freecam, typed coordinates (mock T-0451) ----------
+            y = MenuRows.Band(0f, y, cw, MoveHead, 0f);
             // the freecam key as a cap that follows the bind; a click opens Settings > KEYS at it (T-0776)
             if (_settings != null) _settings.DrawKeyCap(cw - pad - MenuRows.TickSide - 14f, y + k.H * 0.5f, "debug.freecam");
             if (MenuRows.TickRow(0f, ref y, cw, k, FreecamText, _freeCamOn)) ToggleFreeCam();
+            if (_practice != null) DrawGoToRow(ref y, cw, k);
+
+            // --- the views ---------------------------------------------------
+            y = MenuRows.Band(0f, y, cw, ShowHead, MenuRows.BandGap);
             if (SwatchTick(ref y, cw, k, SolidSwatch, CollidersText, _draw.ShowColliders)) { _draw.ShowColliders = !_draw.ShowColliders; _draw.RefreshSoon(); }
             if (SwatchTick(ref y, cw, k, TriggerSwatch, TriggersText, _draw.ShowTriggers)) { _draw.ShowTriggers = !_draw.ShowTriggers; _draw.RefreshSoon(); }
             if (MenuRows.TickRow(0f, ref y, cw, k, WireText, _wireOn)) SetWireframe(!_wireOn);
@@ -818,7 +868,6 @@ namespace ForestOverlay.Modules
             if (_meshBoxLabel.Length > 0) y += UiText.Note(pad, y + 4f, rw, _meshBoxLabel);   // a hover hint: no space reserved
             // which practice zones are drawn (T-0782: moved here from the Practice tab), apart from
             // the collider rows and their mesh line, its own note under it
-            if (_practice == null) _practice = Host.Find<PracticeModule>();
             // The mock has no Zones row: off under "match the mock for now" (ViewsMock.ShowZonesRow, held T-0916)
             if (_practice != null && ViewsMock.ShowZonesRow)
             {

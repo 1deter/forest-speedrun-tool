@@ -105,6 +105,7 @@ namespace ForestOverlay.Modules
             {
                 _practice.OnPlacedAtSpot += OnPlacedAtSpot;
                 _practice.OnRestartStarting += _timer.Restarting;
+                _practice.OnLeavingSpot += OnLeavingSpot;
                 _practice.OnSpotDeleted += _timer.SpotDeleted;
             }
             else ctx.Log.LogWarning("PracticeRunModule: no PracticeModule found.");
@@ -220,6 +221,16 @@ namespace ForestOverlay.Modules
             // A restart holds when the clock starts on the first input
             // (T-0570); a Go (a plain teleport) never does.
             if (RestartHold.IsRestartCause(cause)) BeginRestartHold("start", false);
+        }
+
+        /// Go to (T-0451): the timer as after a Go to a plain spot - a running attempt kept as
+        /// unfinished, nothing armed (a clock waiting for the first input would start far from
+        /// its spot) - and no replay flies the view.
+        private void OnLeavingSpot()
+        {
+            if (_camOn) EndReplayCamera("Go to");
+            _timer.PlaceAtSpot(null, ArmSource.None, "Go to");
+            _timer.Status = IdleStatus;
         }
 
         private Vector3 PlayerPosition()

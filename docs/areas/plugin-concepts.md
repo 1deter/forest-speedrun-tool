@@ -35,6 +35,12 @@ concept before changing its feature. Where the code lives:
   Start state Restart keeps the window), as WATCH does for a replay
   (T-0976) and the zone editor for itself (T-0809): the runner sees the
   load or the replay, and Esc then belongs to the mode.
+- **Go to** (Views > WORLD, T-0451; author, 2026-12-21): typed or pasted
+  `x y z`, ENTER. The same move as Go (cave, area, rope, ride, fall), the
+  view's direction kept; the overlay closes to the game. A timed attempt
+  under way ends as unfinished and nothing is armed - a clock that starts
+  on the first input would start far from its spot - and the current spot
+  stays, so F7 goes back and arms it.
 - **Practice mode is the practice file being loaded** (author, 2026-12-12,
   T-0574: no switch, no F9, no `[Runs] PracticeMode`). With it loaded every
   placement at a timed spot arms its run - Restart, Go, a death's restart

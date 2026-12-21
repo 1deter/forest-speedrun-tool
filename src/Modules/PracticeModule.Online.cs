@@ -606,7 +606,7 @@ namespace ForestOverlay.Modules
         }
 
         /// `onPress`: true on the press inside it (no button control, so no control id to lose).
-        private bool FooterAction(ref float right, float cy, GUIContent cap, string keyId, GUIContent word, bool can, bool onPress)
+        public bool FooterAction(ref float right, float cy, GUIContent cap, string keyId, GUIContent word, bool can, bool onPress)
         {
             const int Size = 15, CapSize = 12;
             float ww = MenuRows.ActionWidth(word, Size);

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-299 prefixes from 1423 log calls.
+299 prefixes from 1425 log calls.
 
 ## `ActionRecorder`
 
@@ -745,6 +745,7 @@ Written by DebugViewModule.cs; info.
 
 - info `<_freeCam.LastReport>` *(declared)*
 - info `Freecam: off (Esc).`
+- info `Freecam: off (Go to).`
 
 ## `Fresh slate`
 
@@ -2829,6 +2830,7 @@ Meaning: A teleport to a spot or location: where, cave state, fall handling.
 Written by PracticeModule.cs; info.
 
 - info `Teleport to '<s.Name>': <cave><..><fall>.`
+- info `Teleport to <..> (Go to): <cave><..><fall>.`
 
 ## `Terrain dump`
 
