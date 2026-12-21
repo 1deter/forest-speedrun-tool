@@ -1,4 +1,4 @@
-# PC tester run yvdg3l, 2026-12-21 (23:20 - 23:59 UTC) - handover
+# PC tester run yvdg3l, 2026-12-21 (23:20 - 23:53 UTC) - handover
 
 Stopped at the PC session's 250k context cap (T-0319), during PR 107. Results: `pr107.md`.
 
@@ -37,7 +37,7 @@ Stopped at the PC session's 250k context cap (T-0319), during PR 107. Results: `
 - deploy.ps1 runs from the PowerShell tool, not from Bash (`powershell -File` is refused by the PC's policy).
 - `Spikes` read over the bridge comes back cut; read the log line, which lands up to a few seconds late.
 
-## State left (23:59 UTC)
+## State left (23:53 UTC)
 Game closed, v0.24.486 Release pair back (hashes as found), config byte for byte as found, spots, runs and start states as
 found, Slot 1 and 3 unchanged, game lock free. This run's two held problem zips deleted. Worktree rel486 at v0.24.486, clean.
 `problems/pending` holds one zip from 22:53 (before this run; "GameObjects can not be made active when they are being
