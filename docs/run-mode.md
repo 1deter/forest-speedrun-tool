@@ -210,7 +210,10 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   category save's load gives it (T-1046, decisions.md *Answers
   2026-12-21*; the log's `plane axe given (item 80, ...)`, or `plane axe
   NOT given (<why>)` with a warning - the start goes on and the axe is
-  still in the plane), and the game's slot is set to none, as a
+  still in the plane; quiet as the load is: the game's "plane axe
+  collected" line is skipped for that one call, a prefix on
+  `HudGui.ToggleGotItemHud`, and the 100% list's pick-up notice takes
+  the axe as its baseline through `RestoreClock`), and the game's slot is set to none, as a
   preset load does (a New Game keeps the slot the menu last used): a
   save in the run asks for a slot, and picking one that holds a save
   asks before overwriting. Silent: FMOD's master channel group muted from

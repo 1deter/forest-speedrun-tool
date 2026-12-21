@@ -551,9 +551,16 @@ namespace ForestOverlay.Game
                     post.priority = Priority.Last;
                     h.Patch(axis, postfix: post);
                 }
+                // The game's "<item> collected" line for the axe given at control (T-1046): see GiveAxe.
+                Type hud = GameBridge.FindGameType("HudGui");
+                MethodInfo[] hudAll = hud != null ? hud.GetMethods(Inst) : new MethodInfo[0];
+                HarmonyMethod got = new HarmonyMethod(typeof(NewGameStart).GetMethod("GotItemPrefix", Stat));
+                for (int i = 0; i < hudAll.Length; i++)
+                    if (hudAll[i].Name == "ToggleGotItemHud" && hudAll[i].DeclaringType == hud) { h.Patch(hudAll[i], prefix: got); _gotItemPatched = true; }
                 _harmony = h;
                 _log.LogInfo("New game start: the plane pick and the skip input patched" +
-                             (look ? ", mouse look held under the cover." : "; mouse look under the cover NOT held (Input.GetAxis not found)."));
+                             (look ? ", mouse look held under the cover" : "; mouse look under the cover NOT held (Input.GetAxis not found)") +
+                             (_gotItemPatched ? "." : "; the game's collected line for the given axe is NOT hidden (HudGui.ToggleGotItemHud not found)."));
                 return null;
             }
             catch (Exception ex)
@@ -568,6 +575,7 @@ namespace ForestOverlay.Game
             try { if (_harmony != null) _harmony.UnpatchSelf(); }
             catch (Exception) { }
             _harmony = null;
+            _gotItemPatched = false;
         }
 
         // What the prefix changed, for the postfix to put back.
@@ -638,6 +646,19 @@ namespace ForestOverlay.Game
             }
             if (!_injectSkip) return;
             if (string.Equals(button, "Skip", StringComparison.Ordinal)) __result = true;
+        }
+
+        // The game's pickup line, only while GiveAxe's one call runs: a
+        // category save's load gives the axe with no "plane axe collected"
+        // line (tester, PR 104, 2026-12-21), so the start shows none either.
+        private static bool _givingAxe, _gotItemPatched;
+        private static int _gotItemHidden;
+
+        private static bool GotItemPrefix()
+        {
+            if (!_givingAxe) return true;
+            _gotItemHidden++;
+            return false;
         }
 
         private static void LookPostfix(string axis, ref float __result)
@@ -723,6 +744,12 @@ namespace ForestOverlay.Game
         // The axe in the plane stays where it is, as after a save load
         // (world pickups come back on every load).
         //
+        // Quiet, as the load is (tester, PR 104): the game's own "plane axe
+        // collected" line is skipped for this one call (GotItemPrefix), and
+        // the 100% list's pick-up notice takes the axe as its baseline, as
+        // after a restore (RestoreClock: the inventory changed with no
+        // pick-up).
+        //
         // This is the one item call in the run file (router rule 12): no id
         // or amount comes from outside - only the game's default weapon,
         // only when not owned, only here.
@@ -758,14 +785,24 @@ namespace ForestOverlay.Game
                     return "plane axe NOT given (inventory calls not found)";
                 }
                 object inv = _inventory.GetValue(null);
-                if (inv == null) return "plane axe NOT given (no inventory)";
-                int id = (int)_defaultWeapon.GetValue(inv);
-                if (id <= 0) return "plane axe NOT given (the game names no default weapon)";
+                int id = inv != null ? (int)_defaultWeapon.GetValue(inv) : 0;
+                if (inv == null || id <= 0)
+                {
+                    _log.LogWarning("New game start: the plane axe was not given - " + (inv == null ? "no inventory" : "the game names no default weapon") + " (take it in the plane).");
+                    return inv == null ? "plane axe NOT given (no inventory)" : "plane axe NOT given (the game names no default weapon)";
+                }
                 if ((bool)_owns.Invoke(inv, new object[] { id, true })) return "plane axe already owned (item " + id + ")";
-                object added = _addItem.Invoke(inv, new object[] { id, 1, true, false, null });
+                object added;
+                _gotItemHidden = 0;
+                _givingAxe = true;
+                try { added = _addItem.Invoke(inv, new object[] { id, 1, true, false, null }); }
+                finally { _givingAxe = false; }
+                RestoreClock.Ended();   // the 100% notice: a baseline, not a find
                 bool ok = !(added is bool) || (bool)added;
                 if (!ok) _log.LogWarning("New game start: the game refused the plane axe (item " + id + ") - take it in the plane.");
-                return ok ? "plane axe given (item " + id + ", as a save's load gives it)" : "plane axe NOT given (the game refused item " + id + ")";
+                return ok ? "plane axe given (item " + id + ", as a save's load gives it; the game's collected line " +
+                            (_gotItemHidden > 0 ? "hidden" : _gotItemPatched ? "not raised in the call" : "NOT hidden") + ")"
+                          : "plane axe NOT given (the game refused item " + id + ")";
             }
             catch (Exception ex)
             {
