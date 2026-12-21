@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ForestOverlay - after a send to speedrun.com: change, delete, alerts, moderators, mock (T-1033, T-1034, T-1035, T-1037)</title>
+<!-- T-1033 (delete a sent run), T-1037 (edit a sent run), T-1034 (verified /
+     rejected alerts), T-1035 (moderators verify / reject on the website).
+     Revision %%REV%%. A proposal; nothing here is decided except what the
+     lines below name as the author's.
+     Built by tasks/notes/T-1033-tools/build.py from mock.src.html, the
+     accepted send mock (docs/mocks/T-1010.html rev 2: its styles, finish
+     panel, box and Runs tab) and the site's run page of the T-0961 mock
+     rev 15 (site-run.html there).
+     Decided before this mock:
+     - the send itself and its screens (decisions.md *The send's design*);
+     - the author, 2026-12-20, on changing a sent run: "the cleanest
+       solution is to delete the submission and re-upload it".
+     What speedrun.com's API allows (github.com/speedruncom/api version1,
+     read 2026-12-21): DELETE /runs/{id} (a runner: own runs only), no edit
+     for a runner, PUT /runs/{id}/status (verified, or rejected with a
+     reason; game moderators only), PUT /runs/{id}/players (moderators,
+     replaces the list), GET /runs/{id} carries the status and the reason.
+     Proposed:
+     1 One new word on the picked run of the Runs tab while a run waits:
+       EDIT. It opens the box the send ended in (the sent box). A rejected
+       run keeps SEND AGAIN, which opens the same box.
+     2 The sent box does both jobs. DEL deletes the run from speedrun.com
+       after one ENTER to confirm (the run stays in the game and can be
+       sent again). CTRL V puts a new link in, and then ENTER sends again:
+       the old run is deleted and a new one sent, so its wait for
+       verification starts again. Only the video link changes: category,
+       difficulty, time and date are what the game recorded.
+     3 A verified run is not changed from the game (it would lose its
+       place on the board); speedrun.com's own page does that.
+     4 Alerts: the status the game already reads for a sent run (GET
+       /runs/{id}) is also read once at the game's start for runs still
+       waiting. VERIFIED shows once as a plain notice; REJECTED has the red
+       edge and a key to the run, and comes back at each start until the
+       run was opened. Never during a run. No new setting: it comes with
+       the key. The notifications endpoint is not needed.
+     5 Website: a run that was sent has a SPEEDRUN.COM band on its page
+       (status, video, link). A signed-in moderator of the game also gets
+       VERIFY and REJECT there, right under the tool's own CHECK. Their key
+       stays in the browser and is passed through with each action, never
+       kept on the server. Waits for the moderators' word (T-1035).
+     Names, times, links and reasons are made up. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+%%CSS%%
+  /* ---- this mock ---- */
+  .bar b{min-width:190px}
+  .fbox .ft{white-space:nowrap}
+  .fbox .ft .red{color:var(--red)}
+  .fbox .ans.q{color:#fff}
+  .fbox .ans.q.g{color:var(--dim)}
+  .fbox .r.done2{color:var(--dim)}.fbox .r.done2 .v{color:var(--dim)}
+  .tag2.bad{color:var(--red)}
+  .ns{position:absolute;left:0;right:0;top:34px;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .nx{display:flex;align-items:center;gap:16px;background:rgba(0,0,0,.78);height:44px;padding:0 20px;font-size:20px;font-weight:500;white-space:nowrap;border-left:6px solid transparent;max-width:1150px}
+  .nx.r{border-left-color:var(--red)}
+  .nx b{font-weight:600;letter-spacing:.04em}
+  .nx i{font-style:normal;color:#b4b4b4;font-size:18px}
+  .nx .k{border:1px solid #888;font-size:14px;padding:3px 8px;color:var(--dim);letter-spacing:.06em;margin-right:-6px}
+  #site{display:block;width:100%;height:1000px;border:0;background:#000}
+</style>
+</head>
+<body>
+<div class="bar"><b>A SENT RUN, RUNS TAB</b>
+  <button data-s="wait">WAITING</button>
+  <button data-s="edit">EDIT: THE SENT BOX</button>
+  <button data-s="new">NEW LINK PASTED</button>
+  <button data-s="refail">SEND AGAIN FAILED</button>
+  <button data-s="rej">REJECTED</button>
+  <button data-s="rejbox">REJECTED: SEND AGAIN</button>
+  <button data-s="ver">VERIFIED</button>
+</div>
+<div class="bar"><b>DELETE</b>
+  <button data-s="del1">ASKING</button>
+  <button data-s="del2">DELETED</button>
+  <button data-s="delfail">NOT DELETED</button>
+  <button data-s="sent">RIGHT AFTER A SEND</button>
+</div>
+<div class="bar"><b>ALERTS</b>
+  <button data-s="nver">VERIFIED</button>
+  <button data-s="nrej">REJECTED</button>
+</div>
+<div class="bar"><b>MODERATORS, WEBSITE</b>
+  <button data-s="m0">ANYONE</button>
+  <button data-s="m1">MODERATOR: NO KEY</button>
+  <button data-s="m2">KEY SAVED</button>
+  <button data-s="m3">REJECT: REASON</button>
+  <button data-s="m4">VERIFIED</button>
+  <button data-s="m5">REJECTED</button>
+  <button data-s="m6">KEY NOT ACCEPTED</button>
+</div>
+<div class="note" id="note"></div>
+<div class="wrap" id="wrap"><div class="stage" id="stage"></div></div>
+<iframe id="site" class="hide" title="The website's run page"></iframe>
+<script>
+var N={
+ wait:"One new word on a run that waits for verification: EDIT. Everything else is the accepted screen.",
+ edit:"EDIT opens the box the send ended in. The link can be replaced with CTRL V, DEL deletes the run from speedrun.com, ENTER opens it there. Category, difficulty, time and date are what the game recorded and do not change.",
+ "new":"A different link is in, so ENTER becomes SEND AGAIN. speedrun.com has no edit for a runner: the sent run is deleted and a new one sent, and the line above the keys says what that costs.",
+ refail:"The old run was deleted and speedrun.com refused the new one. The box is the plain send box again, with the reason; the link is kept and ENTER tries again.",
+ rej:"The accepted screen, unchanged. SEND AGAIN opens the same box.",
+ rejbox:"The box for a rejected run. SEND AGAIN is ready at once (the same link can be right when the reason was something else); the rejected run is deleted first, so no leftover stays on speedrun.com. DEL only deletes it.",
+ ver:"A verified run has no EDIT: sending it again would take it off the board until a moderator verifies it again. That is done on speedrun.com.",
+ del1:"DEL asks once, where the keys are. ENTER deletes, ESC goes back to the box.",
+ del2:"Deleted. The run stays in the game, and the Runs tab offers SEND TO SPEEDRUN.COM for it again.",
+ delfail:"speedrun.com did not delete it: the reason in its own words, ENTER tries again.",
+ sent:"The same box right after a send from the finish panel, so a mistaken send is undone on the spot: DEL, then ENTER. The only change to the accepted screen is DEL in the middle and the link staying editable.",
+ nver:"When the game starts it reads how the waiting runs stand. Verified: one plain notice, once. Never during a run.",
+ nrej:"Rejected: the red edge and a key that opens the Runs tab on that run, where the reason and SEND AGAIN are. It comes back at each start of the game until the run was opened.",
+ m0:"The website's run page (the new design's mock). A run that was sent to speedrun.com gets one band, for everyone: how it stands there, its video and the link.",
+ m1:"Signed in as a moderator of the game on speedrun.com: the same band asks for the key once. It stays in this browser and is never kept on the site.",
+ m2:"With the key: VERIFY and REJECT, right under the tool's own check of the run. VERIFY is one click.",
+ m3:"REJECT asks for the reason in place (speedrun.com requires one). The runner sees it in the game.",
+ m4:"Verified. REJECT stays, in case it was a mistake.",
+ m5:"Rejected, with the reason. VERIFY stays.",
+ m6:"A key speedrun.com refuses, or one that may not verify this game's runs: the row says so in red."
+};
+function q(i){return document.getElementById(i)}
+function row(c,l,r){return '<div class="r'+(c?' '+c:'')+'"><span>'+l+'</span><span>'+r+'</span></div>'}
+/* ---- the finish panel (T-1010) ---- */
+var SP=[["Plane","0:40.1","-1.2","ahead"],["Cave 2","3:05.1","+1.9","behind"],["Keycard","6:41.0","-5.6","gold"],["Sinkhole","8:50.2","-9.2","gold"],["End","11:08.50","-12.40","ahead"]];
+function panel(sent){var h='<div class="title ol">FOREST OVERLAY<span class="v">V0.24.486</span></div><div class="res"><div class="k"><b>Any%</b>VS PREVIOUS PB</div><div class="big">11:08.50</div><div class="tag">PERSONAL BEST</div>'
+ +'<div class="hd"><span>SPLIT</span><span class="r">SPLIT TIME</span><span class="r">DELTA</span></div>';
+ for(var i=0;i<SP.length;i++)h+='<div class="rw"><span>'+SP[i][0]+'</span><span class="r">'+SP[i][1]+'</span><span class="r '+SP[i][3]+'">'+SP[i][2]+'</span></div>';
+ h+='<div class="lns"><div class="ln">BEST POSSIBLE TIME<span>10:52.31</span></div><div class="ln">ATTEMPTS<span>4 (2 FINISHED)</span></div></div>'
+ +'<div class="act"><div><span class="key">F3</span>HIDE</div><div class="rt"><div><span class="key">F4</span>VIEW ON THE WEBSITE</div>'
+ +(sent?'<div class="st">SENT TO SRC</div>':'<div><span class="key">F8</span>SEND TO SRC</div>')+'</div></div></div>';return h}
+/* ---- the sent box ---- */
+var LINK='youtu.be/Qw4x9ForestAny',LINK2='youtu.be/k2ForestAnyFull';
+function cap(k,dim){return '<span class="cap'+(dim?' dimcap':'')+'">'+k+'</span>'}
+function sbox(s){
+ var live=!(s=='del1'||s=='del2'),rej=s=='rejbox',plain=s=='refail',c=s=='del2'?'done':'done2';
+ var t=s=='del2'?'Deleted from speedrun.com'
+   :plain?'Send to speedrun.com<span class="tag2">NO DRAFT, GOES TO VERIFICATION</span>'
+   :'Sent to speedrun.com<span class="tag2 '+(rej?'bad">REJECTED':'wt">AWAITING VERIFICATION')+'</span>';
+ var h='<div class="shade"></div><div class="fbox"><h4>'+t+'</h4>'
+ +row(plain?'':c,'Category','<span class="v">Any%</span>')+row(plain?'':c,'Difficulty','<span class="v">Hard</span>')+row(plain?'':c,'Time','<span class="v">11:08.50</span>')+row(plain?'':c,'Date','<span class="v">2026-12-19</span>')
+ +(live?row('ed','Video',cap('CTRL V',1)+'<span class="v">'+(s=='new'||plain?LINK2:LINK)+'<span class="car">|</span></span>')
+       :row(c+' vid','Video','<span class="v">'+LINK+'</span>'));
+ if(s=='new')h+='<div class="ans q g">REPLACES THE SENT RUN<span>verification starts again</span></div>';
+ if(rej)h+='<div class="ans q g">REPLACES THE REJECTED RUN</div>';
+ if(s=='del1')h+='<div class="ans q">DELETE FROM SPEEDRUN.COM?<span>the run stays in the game</span></div>';
+ if(s=='delfail')h+='<div class="ans">NOT DELETED<span>no answer from speedrun.com</span></div>';
+ if(plain)h+='<div class="ans">NOT SENT<span>the old run is deleted; no answer from speedrun.com</span></div>';
+ var back='<span>'+cap('ESC')+'BACK</span>',del='<span>'+cap('DEL')+'DELETE</span>',f;
+ if(s=='del1')f='<div class="ft">'+back+'<span class="red">'+cap('ENTER')+'DELETE</span></div>';
+ else if(s=='del2')f='<div class="ft">'+back+'</div>';
+ else if(s=='delfail')f='<div class="ft">'+back+'<span>'+cap('ENTER')+'TRY AGAIN</span></div>';
+ else if(plain)f='<div class="ft">'+back+'<span class="y">'+cap('ENTER')+'TRY AGAIN</span></div>';
+ else f='<div class="ft three">'+back+del+(s=='new'||rej?'<span class="y">'+cap('ENTER')+'SEND AGAIN</span>':'<span>'+cap('ENTER')+'OPEN ON SPEEDRUN.COM</span>')+'</div>';
+ return h+f+'</div>'}
+/* ---- the Runs tab (T-1010) ---- */
+var BD=[["1","BIRCHWOOD","","10:31.20","+0:37.30"],["2","SAPLINGFAN","SRC","10:44.01","+0:24.49"],["3","KELVINER","SRC","10:58.40","+0:10.10"],["4","DETER","","11:08.50",""],["5","TIMMYRUN","","11:12.75","-0:04.25"],["6","LIZARD_TTV","SRC","11:31.90","-0:23.40"],["7","RAFT","","11:49.00","-0:40.50"],["8","YEW_ANY","SRC","12:02.33","-0:53.83"]];
+function runs(s){var h='<div id="rt"><div class="brand">FOREST OVERLAY<i>V0.24.486</i></div><div class="edit">EDIT HUD</div>'
+ +'<div class="tabs2"><span class="sel">RUNS</span><span>100%</span><span>SETTINGS</span><span>UPDATES</span></div><div class="content">'
+ +'<div class="crumb">&lsaquo; CATEGORIES</div><div class="cname"><span>ANY%</span><span style="display:flex;align-items:center"><span class="rules">RULES</span><span class="play">PLAY</span></span></div>'
+ +'<div class="two"><div class="l"><div class="sect">BOARD<span class="sel">TOP TIMES</span><span>RECENT</span></div><div class="tb"><div class="h"><span>#</span><span>RUNNER</span><span>TIME</span><span>DELTA</span></div>';
+ for(var i=0;i<BD.length;i++)h+='<div'+(i==3?' class="pk"':'')+'><span>'+BD[i][0]+'</span><span>'+BD[i][1]+(BD[i][2]||(i==3&&s=='ver')?'<i>SRC</i>':'')+'</span><span>'+BD[i][3]+'</span><span class="'+(BD[i][4].charAt(0)=='+'?'d':'')+'">'+BD[i][4]+'</span></div>';
+ var st=s=='wait'?'<u class="wt">AWAITING VERIFICATION</u>':s=='rej'?'<u class="bad">REJECTED</u>':'';
+ h+='</div></div><div class="rr"><div class="ptitle"><b>#4</b>DETER<i>2026-12-19</i>'+st+'</div><div class="ptime">11:08.50</div>'
+ +'<div class="pwhy">'+(s=='rej'?'the video starts after the plane crash':'')+'</div>'
+ +'<div class="sp"><div class="h"><span>SPLIT</span><span>TIME</span><span>DELTA</span></div>';
+ for(var j=0;j<SP.length;j++)h+='<div><span>'+SP[j][0].toUpperCase()+'</span><span>'+SP[j][1]+'</span><span class="'+(SP[j][2].charAt(0)=='+'?'d':'g')+'">'+SP[j][2]+'</span></div>';
+ h+='</div><div class="pacts"><span>WATCH</span><span>OPEN ON THE WEBSITE &#8599;</span>'+(s=='rej'?'<span>SEND AGAIN</span>':s=='none'?'<span>SEND TO SPEEDRUN.COM</span>':'<span>OPEN ON SPEEDRUN.COM &#8599;</span>'+(s=='wait'?'<span>EDIT</span>':''))+'</div>'
+ +'</div></div></div><div class="bk"><span>ESC</span>BACK</div></div>';return h}
+/* ---- the notices (T-0712-notices) ---- */
+function nt(kind,what,why,key){return '<div class="ns"><div class="nx '+(kind||'')+'"><b>'+what+'</b>'+(why?'<i>'+why+'</i>':'')+(key?'<span class="k">'+key[0]+'</span><b>'+key[1]+'</b>':'')+'</div></div>'}
+/* ---- the website's run page (T-0961 rev 15) with the band ---- */
+var SITE=%%SITE%%;
+var SCSS='<style>.srcb{margin-top:22px}.srcb dd.wt{color:var(--yellow)}.srcb dd.bad{color:var(--red)}.srcb dd.w{color:var(--white)}.srcb dd u{text-decoration:underline;text-underline-offset:3px}'
+ +'.srcb dd small{display:block;font-size:14px;color:var(--dim);margin-top:2px}.srcb .g{color:var(--grey);font-size:13px;letter-spacing:.05em;text-transform:uppercase;font-weight:600}'
+ +'.srcb .x{color:var(--grey);font-size:20px;line-height:1;margin-left:14px;cursor:pointer}.srcb .kr{display:flex;align-items:baseline;gap:22px;flex-wrap:wrap}'
+ +'.srcb input{flex:1;min-width:140px;background:transparent;border:0;border-bottom:1px solid #444;padding:2px 0 6px;font:500 15px Montserrat,sans-serif;color:var(--white);outline:none}.srcb input::placeholder{color:var(--grey)}.srcb input:focus{border-bottom-color:var(--yellow)}'
+ +'.srcb .acts2{display:flex;gap:30px;align-items:baseline;padding:14px 12px 0;flex-wrap:wrap}.srcb .acts2 .y{color:var(--yellow)}.srcb .acts2 .red{color:var(--red)}.srcb .acts2 .off{color:#555;cursor:default}'
+ +'.srcb .why{color:var(--red);font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}.srcb .rs{display:flex;padding:12px 12px 0}</style>';
+function band(s){var n=+s.charAt(1),mod=n>0,key=n>=2&&n<6;
+ var st=n==4?'<dd class="w">Verified<small>by Birchwood, Dec 21</small></dd>':n==5?'<dd class="bad">Rejected<small>The video starts after the plane crash.</small></dd>':'<dd class="wt">Awaiting verification</dd>';
+ var h='<div class="rules open srcb"><div class="bhead">SPEEDRUN.COM</div><dl><dt>Status</dt>'+st
+ +'<dt>Video</dt><dd><u>youtu.be/Qw4x9ForestAny</u> &#8599;</dd>';
+ if(mod)h+='<dt>Key</dt><dd>'+(key?'<span class="g">In this browser only</span><span class="x" title="Remove the key from this browser">&times;</span>'
+   :'<span class="kr">'+(n==6?'<span class="why">Key not accepted</span>':'')+'<a class="act" href="#">Get key &#8599;</a><input type="password" placeholder="Paste the key" aria-label="speedrun.com key"></span>')+'</dd>';
+ h+='</dl>';
+ if(n==3)h+='<div class="rs"><input type="text" value="The video starts after the plane crash." aria-label="Reason"></div>';
+ var open='<a class="act lite" href="#" style="margin-left:auto">Open on speedrun.com &#8599;</a>';
+ var a=!mod?'':!key?'<a class="act off">Verify</a><a class="act off">Reject</a>'
+   :n==2?'<a class="act y" href="#">Verify</a><a class="act" href="#">Reject</a>'
+   :n==3?'<a class="act red" href="#">Reject</a><a class="act" href="#">Cancel</a>'
+   :n==4?'<a class="act" href="#">Reject</a>':'<a class="act y" href="#">Verify</a>';
+ return h+'<div class="acts2">'+a+open+'</div></div>'}
+function site(s){return SITE.replace('</head>',SCSS+'</head>').replace('<!--SRC-->',band(s)).replace('</body>','<script>document.addEventListener("click",function(e){if(e.target.closest("a"))e.preventDefault()})<\/script></body>')}
+function show(s){if(!N[s])s='wait';
+ var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
+ q('note').textContent=N[s];var st=q('stage'),g=false,h='',web=s.charAt(0)=='m';
+ q('wrap').className='wrap'+(web?' hide':'');q('site').className=web?'':'hide';
+ if(web){q('site').srcdoc=site(s);return}
+ if(s=='wait'||s=='rej'||s=='ver')h=runs(s);
+ else if(s=='sent'){g=true;h=panel(true)+sbox('edit')}
+ else if(s=='nver'){g=true;h=panel0()+nt('','RUN VERIFIED','Any% 11:08.50')}
+ else if(s=='nrej'){g=true;h=panel0()+nt('r','RUN REJECTED','Any% 11:08.50',['F2','RUNS'])}
+ else if(s=='rejbox')h=runs('rej')+sbox(s);
+ else h=runs(s=='del2'||s=='refail'?'none':'wait')+sbox(s);
+ st.className='stage'+(g?' game':'');st.innerHTML=h;fit()}
+function panel0(){return '<div class="title ol">FOREST OVERLAY<span class="v">V0.24.486</span></div>'}
+function fit(){var w=q('wrap'),k=w.clientWidth/1920;q('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
+var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'));history.replaceState(null,'','#'+this.getAttribute('data-s'))};
+window.onhashchange=function(){show(location.hash.slice(1))};window.onresize=fit;fit();show(location.hash?location.hash.slice(1):'wait');
+</script>
+</body>
+</html>
