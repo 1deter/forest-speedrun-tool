@@ -238,8 +238,8 @@ namespace ForestOverlay.Data
         public const string KeyNotAccepted = "Key not accepted";
         public const string NoAnswerWords = "no answer";
 
-        // "Invalid API key", "X-API-Key", "apikey"; not "keyboard" or "monkey"
-        private static readonly Regex NamesKey = new Regex(@"\b(api)?keys?\b", RegexOptions.IgnoreCase);
+        // "Invalid API key", "X-API-Key", "apikey", "api_key"; not "keyboard" or "monkey"
+        private static readonly Regex NamesKey = new Regex(@"(?<![a-z])(api)?keys?(?![a-z])", RegexOptions.IgnoreCase);
 
         /// speedrun.com itself answered 401, or 403 in its own JSON: the key may be the reason.
         public static bool KeyRefused(long code, string body)

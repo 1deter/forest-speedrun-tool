@@ -137,6 +137,7 @@ namespace ForestOverlay.Tests
             Assert.Equal(SrcSend.Outcome.NoAnswer, SrcSend.Read(403, "<html>Attention Required! | Cloudflare</html>", null).Kind);
             Assert.Equal(SrcSend.Outcome.NoAnswer, SrcSend.Read(403, "", null).Kind);
             Assert.Equal(SrcSend.Outcome.KeyBad, SrcSend.Read(403, "{\"message\":\"Missing X-API-Key header\"}", null).Kind);
+            Assert.Equal(SrcSend.Outcome.KeyBad, SrcSend.Read(403, "{\"message\":\"bad api_key\"}", null).Kind);
             Assert.Equal(SrcSend.Outcome.Refused, SrcSend.Read(403, "{\"message\":\"The keyboard variable is locked.\"}", null).Kind);
             Assert.True(SrcSend.KeyRefused(401, null));
             Assert.True(SrcSend.KeyRefused(403, "{\"status\":403}"));
