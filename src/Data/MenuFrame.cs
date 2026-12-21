@@ -149,6 +149,9 @@ namespace ForestOverlay.Data
             return first < 0 ? 0 : first > max ? max : first;
         }
 
+        /// The row Enter takes from a list that scrolls: the first on screen, -1 when it is empty (T-1050).
+        public static int EnterRow(int first, int total, int visible) { return total <= 0 ? -1 : Clamp(first, total, visible); }
+
         /// The wheel's rows: IMGUI reports about 3 per notch and sums notches
         /// in one frame; down (positive) is further down the list. One notch = one row.
         public static int WheelRows(float deltaY)

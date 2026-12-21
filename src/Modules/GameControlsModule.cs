@@ -300,7 +300,8 @@ namespace ForestOverlay.Modules
             _filterAll = false;
             if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter)
             {
-                if (_filterShown != null && _shown.Count > 0) Arm(_picks[_shown[RowScroll.Clamp(_pickFirst, _shown.Count, ListRows)]]);
+                int at = _filterShown != null ? RowScroll.EnterRow(_pickFirst, _shown.Count, ListRows) : -1;
+                if (at >= 0) Arm(_picks[_shown[at]]);
                 return;
             }
             if (e.keyCode == KeyCode.Backspace)

@@ -144,7 +144,7 @@ namespace ForestOverlay.Modules
                 else if (enter && _nav.Focus >= 0 && _nav.Focus < _lrows.Length) { OpenCategory(_lrows[_nav.Focus].Cat); e.Use(); }
                 return;
             }
-            if (enter) { if (!_runMode.AttemptOpen && CanPlay()) PlayNow("Enter"); e.Use(); }
+            if (enter) { if (CategoryList.EnterPlays("", _runMode.AttemptOpen) && CanPlay()) PlayNow("Enter"); e.Use(); }
             else if (k == KeyCode.Backspace) { GoToList(); e.Use(); }
         }
 
@@ -292,7 +292,7 @@ namespace ForestOverlay.Modules
             bool busy = rm.StartBusy;
             string text = reason.Length > 0 ? reason : busy ? "STARTING..." : rm.AttemptOpen ? "RESTART RUN" : CategoryList.PlayWord(cat);
             bool enabled = reason.Length == 0 && !busy && rm.StartBlockedReason.Length == 0;
-            bool cap = reason.Length == 0 && !rm.AttemptOpen;
+            bool cap = CategoryList.EnterPlays(reason, rm.AttemptOpen);
             const int Size = 18;
             float capRoom = cap ? MenuRows.Width(EnterCap, MenuRows.CapSize, false) + 12f + 12f : 0f;
             float room = Mathf.Max(0f, area.width * 0.6f - capRoom);
