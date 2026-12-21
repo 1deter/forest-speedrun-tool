@@ -1,0 +1,1584 @@
+=== pre 1: axe stashed
+
+===== hands pgy-surface #1
+--- bridge
+> #463 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "1 frame(s) of 10 ms or more: 177 ms (frame 95699)"
+< #463 ok (0 ms)
+> #464 get static:UnityEngine.Time frameCount
+frameCount = 95913  (Int32)
+< #464 ok (0 ms)
+> #465 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 256.8571  (Single)
+< #465 ok (0 ms)
+> #466 restart pgy-surface
+< #466 ok (1.07 s)
+> #467 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 258.0566  (Single)
+< #467 ok (0 ms)
+> #468 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #468 ok (2 ms)
+> #469 wait 0.1
+< #469 ok (0.10 s)
+> #470 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 258.168  (Single)
+< #470 ok (0 ms)
+> #471 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #471 ok (2 ms)
+> #472 wait 0.1
+< #472 ok (0.10 s)
+> #473 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 258.2799  (Single)
+< #473 ok (0 ms)
+> #474 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #474 ok (2 ms)
+> #475 wait 0.1
+< #475 ok (0.10 s)
+> #476 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 258.3895  (Single)
+< #476 ok (0 ms)
+> #477 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #477 ok (2 ms)
+> #478 wait 0.1
+< #478 ok (0.10 s)
+> #479 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 258.5024  (Single)
+< #479 ok (0 ms)
+> #480 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #480 ok (2 ms)
+> #481 wait 0.1
+< #481 ok (0.10 s)
+> #482 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 258.6129  (Single)
+< #482 ok (0 ms)
+> #483 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #483 ok (2 ms)
+> #484 wait 0.1
+< #484 ok (0.10 s)
+> #485 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 258.7233  (Single)
+< #485 ok (0 ms)
+> #486 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #486 ok (1 ms)
+> #487 wait 0.1
+< #487 ok (0.10 s)
+> #488 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 258.9088  (Single)
+< #488 ok (0 ms)
+> #489 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #489 ok (2 ms)
+> #490 wait 0.1
+< #490 ok (0.10 s)
+> #491 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 259.0194  (Single)
+< #491 ok (0 ms)
+> #492 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #492 ok (2 ms)
+> #493 wait 0.1
+< #493 ok (0.10 s)
+> #494 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 259.1296  (Single)
+< #494 ok (0 ms)
+> #495 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #495 ok (2 ms)
+> #496 wait 0.1
+< #496 ok (0.10 s)
+> #497 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 259.2392  (Single)
+< #497 ok (0 ms)
+> #498 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #498 ok (2 ms)
+> #499 wait 0.1
+< #499 ok (0.10 s)
+> #500 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 259.3501  (Single)
+< #500 ok (0 ms)
+> #501 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #501 ok (2 ms)
+> #502 wait 0.1
+< #502 ok (0.11 s)
+> #503 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 259.4716  (Single)
+< #503 ok (0 ms)
+> #504 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #504 ok (2 ms)
+> #505 wait 0.1
+< #505 ok (0.10 s)
+> #506 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 259.5827  (Single)
+< #506 ok (0 ms)
+> #507 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #507 ok (2 ms)
+> #508 wait 0.1
+< #508 ok (0.10 s)
+> #509 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 259.6941  (Single)
+< #509 ok (0 ms)
+> #510 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #510 ok (2 ms)
+> #511 wait 0.1
+< #511 ok (0.10 s)
+> #512 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 259.8061  (Single)
+< #512 ok (0 ms)
+> #513 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #513 ok (2 ms)
+> #514 wait 0.1
+< #514 ok (0.10 s)
+> #515 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 259.9171  (Single)
+< #515 ok (0 ms)
+> #516 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #516 ok (2 ms)
+> #517 wait 0.1
+< #517 ok (0.10 s)
+> #518 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 260.0263  (Single)
+< #518 ok (0 ms)
+> #519 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #519 ok (2 ms)
+> #520 wait 0.1
+< #520 ok (0.10 s)
+> #521 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 260.1364  (Single)
+< #521 ok (0 ms)
+> #522 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #522 ok (2 ms)
+> #523 wait 0.1
+< #523 ok (0.10 s)
+> #524 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 260.2477  (Single)
+< #524 ok (0 ms)
+> #525 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #525 ok (2 ms)
+> #526 wait 0.1
+< #526 ok (0.10 s)
+> #527 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 260.3584  (Single)
+< #527 ok (0 ms)
+> #528 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #528 ok (2 ms)
+> #529 wait 0.1
+< #529 ok (0.10 s)
+> #530 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 260.4695  (Single)
+< #530 ok (0 ms)
+> #531 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #531 ok (2 ms)
+> #532 wait 0.1
+< #532 ok (0.10 s)
+> #533 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 260.5802  (Single)
+< #533 ok (0 ms)
+> #534 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #534 ok (1 ms)
+> #535 wait 0.1
+< #535 ok (0.10 s)
+> #536 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 260.6903  (Single)
+< #536 ok (0 ms)
+> #537 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #537 ok (2 ms)
+> #538 wait 0.1
+< #538 ok (0.10 s)
+> #539 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 260.8005  (Single)
+< #539 ok (0 ms)
+> #540 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #540 ok (1 ms)
+> #541 wait 0.1
+< #541 ok (0.10 s)
+> #542 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 260.9106  (Single)
+< #542 ok (0 ms)
+> #543 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #543 ok (2 ms)
+> #544 wait 0.1
+< #544 ok (0.10 s)
+> #545 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 261.0216  (Single)
+< #545 ok (0 ms)
+> #546 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #546 ok (1 ms)
+> #547 wait 0.1
+< #547 ok (0.10 s)
+> #548 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 261.1318  (Single)
+< #548 ok (0 ms)
+> #549 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #549 ok (2 ms)
+> #550 wait 0.1
+< #550 ok (0.10 s)
+> #551 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 261.2411  (Single)
+< #551 ok (0 ms)
+> #552 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #552 ok (2 ms)
+> #553 wait 0.1
+< #553 ok (0.10 s)
+> #554 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 261.3512  (Single)
+< #554 ok (0 ms)
+> #555 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #555 ok (2 ms)
+> #556 wait 0.1
+< #556 ok (0.10 s)
+> #557 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 261.4621  (Single)
+< #557 ok (0 ms)
+> #558 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #558 ok (1 ms)
+> #559 wait 0.1
+< #559 ok (0.10 s)
+> #560 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 261.5724  (Single)
+< #560 ok (0 ms)
+> #561 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #561 ok (1 ms)
+> #562 wait 0.1
+< #562 ok (0.10 s)
+> #563 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 261.6836  (Single)
+< #563 ok (0 ms)
+> #564 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #564 ok (2 ms)
+> #565 wait 0.1
+< #565 ok (0.10 s)
+> #566 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 261.7944  (Single)
+< #566 ok (0 ms)
+> #567 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #567 ok (1 ms)
+> #568 wait 0.1
+< #568 ok (0.10 s)
+> #569 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 261.9044  (Single)
+< #569 ok (0 ms)
+> #570 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #570 ok (2 ms)
+> #571 wait 0.1
+< #571 ok (0.10 s)
+> #572 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 262.015  (Single)
+< #572 ok (0 ms)
+> #573 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #573 ok (1 ms)
+> #574 wait 0.1
+< #574 ok (0.10 s)
+> #575 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 262.1261  (Single)
+< #575 ok (0 ms)
+> #576 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #576 ok (2 ms)
+> #577 wait 0.1
+< #577 ok (0.10 s)
+> #578 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 262.2357  (Single)
+< #578 ok (0 ms)
+> #579 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #579 ok (2 ms)
+> #580 wait 0.1
+< #580 ok (0.10 s)
+> #581 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 262.3456  (Single)
+< #581 ok (0 ms)
+> #582 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #582 ok (2 ms)
+> #583 wait 0.1
+< #583 ok (0.10 s)
+> #584 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 262.4562  (Single)
+< #584 ok (0 ms)
+> #585 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #585 ok (2 ms)
+> #586 wait 0.1
+< #586 ok (0.10 s)
+> #587 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "14 frame(s) of 10 ms or more: 59 ms (frame 95915), 11 ms (frame 96128), 118 ms (frame 96246), 28 ms (frame 96247), 162 ms (frame 96248), 24 ms (frame 96249), 33...(324 chars)"
+< #587 ok (0 ms)
+__done_5372_868607304
+
+--- log
+[Info   :ForestOverlay] Bridge #458: wait 2 -> done in 2.00 s
+[Info   :ForestOverlay] Bridge #459: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 2 line(s)
+[Info   :ForestOverlay] Bridge #461: set static:ForestOverlay.Game.FrameTimer SpikeMs 10 -> ok, 1 line(s)
+[Info   :ForestOverlay] Spikes: 1 frame(s) of 10 ms or more: 177 ms (frame 95699)
+[Info   :ForestOverlay] Bridge #463: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #464: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #465: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 'pgy-surface': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface' in place: done in 142 ms, identifiers 179 -> 179, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands put away in 449 ms, pickups put back 0 | cave: surface state set, 22 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch 9) | book: showing '5 0 Build_Custom1', '16 012 Info_NotesPage exceeding' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 5 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | after the load: 157 ms, 4 scene search(es), 3 kept
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Bridge #466: restart pgy-surface -> done in 1.07 s
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Bridge #467: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #468: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (869, 104, 358) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Bridge #469: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #470: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #471: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (894, 97, 349) already cut the same place.
+[Info   :ForestOverlay] Bridge #472: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #473: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #474: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #475: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #476: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #477: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': sun: 346.4 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': body candidates after the restore: _mutantSetup x1, DeadSpots x1, cannibalVillages x1
+[Info   :ForestOverlay] Bridge #478: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #479: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #480: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #481: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #482: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #483: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #484: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #485: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #486: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #487: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #488: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #489: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #490: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #491: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #492: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #493: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #494: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #495: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #496: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #497: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #498: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': held at capture: Axe Plane (re-equipped by the game), Lighter (re-equipped by the game).
+[Info   :ForestOverlay] Bridge #499: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #500: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #501: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (894, 97, 349) keeps the same cut.
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': every world pickup matches the capture.
+[Info   :ForestOverlay] Bridge #502: wait 0.1 -> done in 0.11 s
+[Info   :ForestOverlay] Bridge #503: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #504: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #505: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #506: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #507: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #508: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #509: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #510: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #511: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #512: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #513: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #514: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #515: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #516: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+[Info   :ForestOverlay] Bridge #517: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #518: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #519: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #520: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #521: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #522: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #523: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #524: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #525: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #526: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #527: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #528: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #529: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #530: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #531: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #532: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #533: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #534: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #535: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #536: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #537: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #538: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #539: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #540: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #541: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #542: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #543: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #544: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #545: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #546: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #547: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #548: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #549: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #550: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #551: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #552: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #553: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #554: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #555: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #556: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #557: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #558: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #559: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #560: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #561: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #562: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #563: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #564: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #565: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #566: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #567: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #568: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #569: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #570: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+
+=== pre 2: axe stashed
+
+===== hands pgy-surface #1
+--- bridge
+> #597 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "1 frame(s) of 10 ms or more: 34 ms (frame 98867)"
+< #597 ok (0 ms)
+> #598 get static:UnityEngine.Time frameCount
+frameCount = 99556  (Int32)
+< #598 ok (0 ms)
+> #599 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 265.608  (Single)
+< #599 ok (0 ms)
+> #600 restart pgy-surface
+< #600 ok (1.06 s)
+> #601 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 266.7322  (Single)
+< #601 ok (0 ms)
+> #602 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #602 ok (2 ms)
+> #603 wait 0.1
+< #603 ok (0.13 s)
+> #604 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 266.8711  (Single)
+< #604 ok (0 ms)
+> #605 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #605 ok (2 ms)
+> #606 wait 0.1
+< #606 ok (0.10 s)
+> #607 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 266.9819  (Single)
+< #607 ok (0 ms)
+> #608 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #608 ok (2 ms)
+> #609 wait 0.1
+< #609 ok (0.10 s)
+> #610 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 267.0929  (Single)
+< #610 ok (0 ms)
+> #611 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #611 ok (2 ms)
+> #612 wait 0.1
+< #612 ok (0.14 s)
+> #613 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 267.2446  (Single)
+< #613 ok (0 ms)
+> #614 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #614 ok (2 ms)
+> #615 wait 0.1
+< #615 ok (0.10 s)
+> #616 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 267.3553  (Single)
+< #616 ok (0 ms)
+> #617 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #617 ok (2 ms)
+> #618 wait 0.1
+< #618 ok (0.10 s)
+> #619 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 267.4665  (Single)
+< #619 ok (0 ms)
+> #620 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #620 ok (2 ms)
+> #621 wait 0.1
+< #621 ok (0.10 s)
+> #622 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 267.5772  (Single)
+< #622 ok (0 ms)
+> #623 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #623 ok (1 ms)
+> #624 wait 0.1
+< #624 ok (0.10 s)
+> #625 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 267.6888  (Single)
+< #625 ok (0 ms)
+> #626 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #626 ok (1 ms)
+> #627 wait 0.1
+< #627 ok (0.10 s)
+> #628 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 267.7997  (Single)
+< #628 ok (0 ms)
+> #629 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #629 ok (2 ms)
+> #630 wait 0.1
+< #630 ok (0.10 s)
+> #631 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 267.9104  (Single)
+< #631 ok (0 ms)
+> #632 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #632 ok (2 ms)
+> #633 wait 0.1
+< #633 ok (0.10 s)
+> #634 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 268.0216  (Single)
+< #634 ok (0 ms)
+> #635 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #635 ok (1 ms)
+> #636 wait 0.1
+< #636 ok (0.10 s)
+> #637 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 268.1328  (Single)
+< #637 ok (0 ms)
+> #638 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #638 ok (2 ms)
+> #639 wait 0.1
+< #639 ok (0.10 s)
+> #640 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 268.2437  (Single)
+< #640 ok (0 ms)
+> #641 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #641 ok (2 ms)
+> #642 wait 0.1
+< #642 ok (0.10 s)
+> #643 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 268.3563  (Single)
+< #643 ok (0 ms)
+> #644 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #644 ok (2 ms)
+> #645 wait 0.1
+< #645 ok (0.10 s)
+> #646 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 268.4684  (Single)
+< #646 ok (0 ms)
+> #647 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #647 ok (2 ms)
+> #648 wait 0.1
+< #648 ok (0.10 s)
+> #649 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 268.5779  (Single)
+< #649 ok (0 ms)
+> #650 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #650 ok (2 ms)
+> #651 wait 0.1
+< #651 ok (0.10 s)
+> #652 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 268.6906  (Single)
+< #652 ok (0 ms)
+> #653 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #653 ok (2 ms)
+> #654 wait 0.1
+< #654 ok (0.10 s)
+> #655 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 268.8013  (Single)
+< #655 ok (0 ms)
+> #656 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #656 ok (2 ms)
+> #657 wait 0.1
+< #657 ok (0.10 s)
+> #658 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 268.9125  (Single)
+< #658 ok (0 ms)
+> #659 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #659 ok (2 ms)
+> #660 wait 0.1
+< #660 ok (0.10 s)
+> #661 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 269.0216  (Single)
+< #661 ok (0 ms)
+> #662 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #662 ok (1 ms)
+> #663 wait 0.1
+< #663 ok (0.10 s)
+> #664 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 269.1314  (Single)
+< #664 ok (0 ms)
+> #665 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #665 ok (2 ms)
+> #666 wait 0.1
+< #666 ok (0.10 s)
+> #667 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 269.2415  (Single)
+< #667 ok (0 ms)
+> #668 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #668 ok (2 ms)
+> #669 wait 0.1
+< #669 ok (0.10 s)
+> #670 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 269.3524  (Single)
+< #670 ok (0 ms)
+> #671 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #671 ok (2 ms)
+> #672 wait 0.1
+< #672 ok (0.10 s)
+> #673 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 269.4626  (Single)
+< #673 ok (0 ms)
+> #674 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #674 ok (1 ms)
+> #675 wait 0.1
+< #675 ok (0.10 s)
+> #676 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 269.5735  (Single)
+< #676 ok (0 ms)
+> #677 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #677 ok (2 ms)
+> #678 wait 0.1
+< #678 ok (0.10 s)
+> #679 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 269.6842  (Single)
+< #679 ok (0 ms)
+> #680 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #680 ok (1 ms)
+> #681 wait 0.1
+< #681 ok (0.10 s)
+> #682 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 269.7941  (Single)
+< #682 ok (0 ms)
+> #683 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #683 ok (2 ms)
+> #684 wait 0.1
+< #684 ok (0.10 s)
+> #685 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 269.9044  (Single)
+< #685 ok (0 ms)
+> #686 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #686 ok (1 ms)
+> #687 wait 0.1
+< #687 ok (0.10 s)
+> #688 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 270.0149  (Single)
+< #688 ok (0 ms)
+> #689 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #689 ok (1 ms)
+> #690 wait 0.1
+< #690 ok (0.10 s)
+> #691 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 270.1254  (Single)
+< #691 ok (0 ms)
+> #692 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #692 ok (1 ms)
+> #693 wait 0.1
+< #693 ok (0.10 s)
+> #694 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 270.2361  (Single)
+< #694 ok (0 ms)
+> #695 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #695 ok (2 ms)
+> #696 wait 0.1
+< #696 ok (0.10 s)
+> #697 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 270.3479  (Single)
+< #697 ok (0 ms)
+> #698 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #698 ok (2 ms)
+> #699 wait 0.1
+< #699 ok (0.10 s)
+> #700 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 270.4581  (Single)
+< #700 ok (0 ms)
+> #701 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #701 ok (2 ms)
+> #702 wait 0.1
+< #702 ok (0.10 s)
+> #703 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 270.5693  (Single)
+< #703 ok (0 ms)
+> #704 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #704 ok (2 ms)
+> #705 wait 0.1
+< #705 ok (0.10 s)
+> #706 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 270.6794  (Single)
+< #706 ok (0 ms)
+> #707 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #707 ok (1 ms)
+> #708 wait 0.1
+< #708 ok (0.10 s)
+> #709 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 270.7901  (Single)
+< #709 ok (0 ms)
+> #710 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #710 ok (1 ms)
+> #711 wait 0.1
+< #711 ok (0.10 s)
+> #712 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 270.8997  (Single)
+< #712 ok (0 ms)
+> #713 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #713 ok (1 ms)
+> #714 wait 0.1
+< #714 ok (0.10 s)
+> #715 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 271.0086  (Single)
+< #715 ok (0 ms)
+> #716 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #716 ok (1 ms)
+> #717 wait 0.1
+< #717 ok (0.10 s)
+> #718 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 271.1194  (Single)
+< #718 ok (0 ms)
+> #719 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #719 ok (1 ms)
+> #720 wait 0.1
+< #720 ok (0.10 s)
+> #721 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "13 frame(s) of 10 ms or more: 60 ms (frame 99558), 11 ms (frame 99770), 112 ms (frame 99886), 28 ms (frame 99887), 165 ms (frame 99888), 23 ms (frame 99889), 32...(308 chars)"
+< #721 ok (0 ms)
+__done_3716_589529325
+
+--- log
+[Info   :ForestOverlay] Bridge #592: wait 2 -> done in 2.00 s
+[Info   :ForestOverlay] Bridge #593: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 2 line(s)
+[Info   :ForestOverlay] Bridge #595: set static:ForestOverlay.Game.FrameTimer SpikeMs 10 -> ok, 1 line(s)
+[Info   :ForestOverlay] Spikes: 1 frame(s) of 10 ms or more: 34 ms (frame 98867)
+[Info   :ForestOverlay] Bridge #597: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #598: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #599: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 'pgy-surface': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface' in place: done in 135 ms, identifiers 179 -> 179, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands put away in 447 ms, pickups put back 0 | cave: surface state set, 22 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch 9) | book: showing '5 0 Build_Custom1', '16 012 Info_NotesPage exceeding' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 4 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | after the load: 158 ms, 4 scene search(es), 3 kept
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Bridge #600: restart pgy-surface -> done in 1.06 s
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Bridge #601: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #602: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (869, 104, 358) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Bridge #603: wait 0.1 -> done in 0.13 s
+[Info   :ForestOverlay] Bridge #604: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #605: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (894, 97, 349) already cut the same place.
+[Info   :ForestOverlay] Bridge #606: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #607: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #608: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #609: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #610: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #611: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': sun: 346.3 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': body candidates after the restore: _mutantSetup x1, DeadSpots x1, cannibalVillages x1
+[Info   :ForestOverlay] Bridge #612: wait 0.1 -> done in 0.14 s
+[Info   :ForestOverlay] Bridge #613: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #614: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #615: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #616: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #617: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #618: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #619: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #620: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #621: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #622: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #623: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #624: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #625: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #626: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #627: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #628: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #629: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #630: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #631: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #632: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #633: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #634: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #635: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': held at capture: Axe Plane (re-equipped by the game), Lighter (re-equipped by the game).
+[Info   :ForestOverlay] Bridge #636: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #637: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #638: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (894, 97, 349) keeps the same cut.
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': every world pickup matches the capture.
+[Info   :ForestOverlay] Bridge #639: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #640: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #641: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #642: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #643: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #644: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #645: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #646: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #647: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #648: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #649: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #650: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+[Info   :ForestOverlay] Bridge #651: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #652: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #653: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #654: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #655: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #656: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #657: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #658: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #659: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #660: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #661: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #662: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #663: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #664: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #665: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #666: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #667: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #668: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #669: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #670: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #671: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #672: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #673: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #674: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #675: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #676: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #677: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #678: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #679: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #680: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #681: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #682: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #683: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #684: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #685: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #686: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+
+=== pre 3: axe stashed
+
+===== hands pgy-surface #1
+--- bridge
+> #731 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "0 frame(s) of 10 ms or more"
+< #731 ok (0 ms)
+> #732 get static:UnityEngine.Time frameCount
+frameCount = 103255  (Int32)
+< #732 ok (0 ms)
+> #733 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 274.2687  (Single)
+< #733 ok (0 ms)
+> #734 restart pgy-surface
+< #734 ok (1.07 s)
+> #735 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 275.3985  (Single)
+< #735 ok (0 ms)
+> #736 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #736 ok (1 ms)
+> #737 wait 0.1
+< #737 ok (0.11 s)
+> #738 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 275.5201  (Single)
+< #738 ok (0 ms)
+> #739 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #739 ok (2 ms)
+> #740 wait 0.1
+< #740 ok (0.10 s)
+> #741 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 275.6313  (Single)
+< #741 ok (0 ms)
+> #742 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #742 ok (2 ms)
+> #743 wait 0.1
+< #743 ok (0.10 s)
+> #744 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 275.7411  (Single)
+< #744 ok (0 ms)
+> #745 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #745 ok (1 ms)
+> #746 wait 0.1
+< #746 ok (0.16 s)
+> #747 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 275.9131  (Single)
+< #747 ok (0 ms)
+> #748 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #748 ok (2 ms)
+> #749 wait 0.1
+< #749 ok (0.10 s)
+> #750 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 276.0243  (Single)
+< #750 ok (0 ms)
+> #751 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #751 ok (2 ms)
+> #752 wait 0.1
+< #752 ok (0.10 s)
+> #753 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 276.1336  (Single)
+< #753 ok (0 ms)
+> #754 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #754 ok (1 ms)
+> #755 wait 0.1
+< #755 ok (0.10 s)
+> #756 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 276.2431  (Single)
+< #756 ok (0 ms)
+> #757 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #757 ok (2 ms)
+> #758 wait 0.1
+< #758 ok (0.10 s)
+> #759 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 276.3545  (Single)
+< #759 ok (0 ms)
+> #760 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #760 ok (2 ms)
+> #761 wait 0.1
+< #761 ok (0.10 s)
+> #762 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 276.4657  (Single)
+< #762 ok (0 ms)
+> #763 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #763 ok (2 ms)
+> #764 wait 0.1
+< #764 ok (0.10 s)
+> #765 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 276.5762  (Single)
+< #765 ok (0 ms)
+> #766 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (0)
+< #766 ok (2 ms)
+> #767 wait 0.1
+< #767 ok (0.10 s)
+> #768 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 276.6888  (Single)
+< #768 ok (0 ms)
+> #769 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #769 ok (2 ms)
+> #770 wait 0.1
+< #770 ok (0.10 s)
+> #771 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 276.7997  (Single)
+< #771 ok (0 ms)
+> #772 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #772 ok (2 ms)
+> #773 wait 0.1
+< #773 ok (0.10 s)
+> #774 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 276.9091  (Single)
+< #774 ok (0 ms)
+> #775 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #775 ok (2 ms)
+> #776 wait 0.1
+< #776 ok (0.10 s)
+> #777 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 277.0208  (Single)
+< #777 ok (0 ms)
+> #778 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #778 ok (2 ms)
+> #779 wait 0.1
+< #779 ok (0.10 s)
+> #780 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 277.1323  (Single)
+< #780 ok (0 ms)
+> #781 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #781 ok (2 ms)
+> #782 wait 0.1
+< #782 ok (0.10 s)
+> #783 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 277.2417  (Single)
+< #783 ok (0 ms)
+> #784 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #784 ok (2 ms)
+> #785 wait 0.1
+< #785 ok (0.10 s)
+> #786 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 277.3528  (Single)
+< #786 ok (0 ms)
+> #787 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #787 ok (1 ms)
+> #788 wait 0.1
+< #788 ok (0.10 s)
+> #789 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 277.4633  (Single)
+< #789 ok (0 ms)
+> #790 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #790 ok (2 ms)
+> #791 wait 0.1
+< #791 ok (0.10 s)
+> #792 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 277.5738  (Single)
+< #792 ok (0 ms)
+> #793 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #793 ok (1 ms)
+> #794 wait 0.1
+< #794 ok (0.10 s)
+> #795 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 277.6843  (Single)
+< #795 ok (0 ms)
+> #796 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #796 ok (2 ms)
+> #797 wait 0.1
+< #797 ok (0.10 s)
+> #798 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 277.7941  (Single)
+< #798 ok (0 ms)
+> #799 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #799 ok (1 ms)
+> #800 wait 0.1
+< #800 ok (0.10 s)
+> #801 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 277.9035  (Single)
+< #801 ok (0 ms)
+> #802 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #802 ok (1 ms)
+> #803 wait 0.1
+< #803 ok (0.10 s)
+> #804 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 278.0212  (Single)
+< #804 ok (0 ms)
+> #805 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #805 ok (1 ms)
+> #806 wait 0.1
+< #806 ok (0.10 s)
+> #807 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 278.131  (Single)
+< #807 ok (0 ms)
+> #808 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #808 ok (1 ms)
+> #809 wait 0.1
+< #809 ok (0.10 s)
+> #810 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 278.2405  (Single)
+< #810 ok (0 ms)
+> #811 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #811 ok (2 ms)
+> #812 wait 0.1
+< #812 ok (0.10 s)
+> #813 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 278.3518  (Single)
+< #813 ok (0 ms)
+> #814 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #814 ok (2 ms)
+> #815 wait 0.1
+< #815 ok (0.10 s)
+> #816 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 278.4614  (Single)
+< #816 ok (0 ms)
+> #817 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #817 ok (2 ms)
+> #818 wait 0.1
+< #818 ok (0.10 s)
+> #819 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 278.5733  (Single)
+< #819 ok (0 ms)
+> #820 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #820 ok (1 ms)
+> #821 wait 0.1
+< #821 ok (0.10 s)
+> #822 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 278.6831  (Single)
+< #822 ok (0 ms)
+> #823 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #823 ok (1 ms)
+> #824 wait 0.1
+< #824 ok (0.10 s)
+> #825 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 278.794  (Single)
+< #825 ok (0 ms)
+> #826 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #826 ok (1 ms)
+> #827 wait 0.1
+< #827 ok (0.10 s)
+> #828 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 278.9049  (Single)
+< #828 ok (0 ms)
+> #829 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #829 ok (2 ms)
+> #830 wait 0.1
+< #830 ok (0.10 s)
+> #831 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 279.0146  (Single)
+< #831 ok (0 ms)
+> #832 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #832 ok (1 ms)
+> #833 wait 0.1
+< #833 ok (0.10 s)
+> #834 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 279.1251  (Single)
+< #834 ok (0 ms)
+> #835 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #835 ok (1 ms)
+> #836 wait 0.1
+< #836 ok (0.10 s)
+> #837 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 279.2361  (Single)
+< #837 ok (0 ms)
+> #838 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #838 ok (1 ms)
+> #839 wait 0.1
+< #839 ok (0.10 s)
+> #840 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 279.3447  (Single)
+< #840 ok (0 ms)
+> #841 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #841 ok (2 ms)
+> #842 wait 0.1
+< #842 ok (0.10 s)
+> #843 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 279.4548  (Single)
+< #843 ok (0 ms)
+> #844 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #844 ok (2 ms)
+> #845 wait 0.1
+< #845 ok (0.10 s)
+> #846 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 279.5648  (Single)
+< #846 ok (0 ms)
+> #847 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #847 ok (1 ms)
+> #848 wait 0.1
+< #848 ok (0.10 s)
+> #849 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 279.6755  (Single)
+< #849 ok (0 ms)
+> #850 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #850 ok (1 ms)
+> #851 wait 0.1
+< #851 ok (0.10 s)
+> #852 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 279.7856  (Single)
+< #852 ok (0 ms)
+> #853 call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds
+HeldIds() returned List<Int32> (2)
+  [0] 80
+  [1] 48
+< #853 ok (1 ms)
+> #854 wait 0.1
+< #854 ok (0.10 s)
+> #855 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "13 frame(s) of 10 ms or more: 58 ms (frame 103257), 11 ms (frame 103470), 115 ms (frame 103588), 29 ms (frame 103589), 169 ms (frame 103590), 21 ms (frame 10359...(316 chars)"
+< #855 ok (0 ms)
+__done_14532_645798415
+
+--- log
+[Info   :ForestOverlay] Bridge #729: set static:ForestOverlay.Game.FrameTimer SpikeMs 10 -> ok, 1 line(s)
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Bridge #731: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #732: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #733: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 'pgy-surface': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface' in place: done in 139 ms, identifiers 179 -> 179, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands put away in 449 ms, pickups put back 0 | cave: surface state set, 22 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch 9) | book: showing '5 0 Build_Custom1', '16 012 Info_NotesPage exceeding' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 4 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | after the load: 163 ms, 4 scene search(es), 3 kept
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Bridge #734: restart pgy-surface -> done in 1.07 s
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Bridge #735: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #736: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (869, 104, 358) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Bridge #737: wait 0.1 -> done in 0.11 s
+[Info   :ForestOverlay] Bridge #738: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #739: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (894, 97, 349) already cut the same place.
+[Info   :ForestOverlay] Bridge #740: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #741: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #742: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #743: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #744: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #745: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': sun: 346.1 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': body candidates after the restore: _mutantSetup x1, DeadSpots x1, cannibalVillages x1
+[Info   :ForestOverlay] Bridge #746: wait 0.1 -> done in 0.16 s
+[Info   :ForestOverlay] Bridge #747: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #748: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #749: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #750: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #751: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #752: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #753: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #754: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #755: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #756: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #757: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #758: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #759: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #760: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #761: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #762: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #763: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #764: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #765: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #766: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #767: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #768: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #769: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': held at capture: Axe Plane (re-equipped by the game), Lighter (re-equipped by the game).
+[Info   :ForestOverlay] Bridge #770: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #771: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #772: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (894, 97, 349) keeps the same cut.
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': every world pickup matches the capture.
+[Info   :ForestOverlay] Bridge #773: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #774: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #775: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #776: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #777: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #778: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #779: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #780: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #781: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #782: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #783: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #784: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+[Info   :ForestOverlay] Bridge #785: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #786: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #787: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #788: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #789: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #790: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #791: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #792: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #793: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #794: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #795: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #796: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #797: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #798: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #799: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #800: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #801: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #802: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #803: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #804: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #805: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #806: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #807: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #808: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #809: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #810: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #811: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #812: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #813: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #814: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #815: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #816: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #817: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #818: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #819: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #820: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #821: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #822: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #823: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #824: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #825: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #826: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #827: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #828: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #829: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #830: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #831: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #832: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #833: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #834: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #835: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #836: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #837: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #838: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #839: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #840: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #841: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #842: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #843: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #844: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #845: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #846: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #847: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #848: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #849: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #850: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #851: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Bridge #852: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #853: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #854: wait 0.1 -> done in 0.10 s
+[Info   :ForestOverlay] Spikes: 13 frame(s) of 10 ms or more: 58 ms (frame 103257), 11 ms (frame 103470), 115 ms (frame 103588), 29 ms (frame 103589), 169 ms (frame 103590), 21 ms (frame 103591), 33 ms (frame 103592), 35 ms (frame 103631), 72 ms (frame 103778), 25 ms (frame 103999), 44 ms (frame 104184), 11 ms (frame 104656), 13 ms (frame 104796)
+[Info   :ForestOverlay] Bridge #855: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+

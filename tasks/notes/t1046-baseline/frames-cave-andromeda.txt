@@ -1,0 +1,255 @@
+
+===== frames s-f2b06927450b #1
+--- bridge
+> #1718 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "0 frame(s) of 10 ms or more"
+< #1718 ok (0 ms)
+> #1719 get static:UnityEngine.Time frameCount
+frameCount = 172806  (Int32)
+< #1719 ok (0 ms)
+> #1720 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 434.8041  (Single)
+< #1720 ok (0 ms)
+> #1721 restart s-f2b06927450b
+< #1721 ok (1.12 s)
+> #1722 wait 10.0
+< #1722 ok (10.00 s)
+> #1723 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "35 frame(s) of 10 ms or more: 74 ms (frame 172808), 13 ms (frame 173012), 116 ms (frame 173127), 153 ms (frame 173128), 129 ms (frame 173129), 24 ms (frame 1731...(801 chars)"
+< #1723 ok (0 ms)
+__done_7328_852967214
+
+--- log
+[Info   :ForestOverlay] Bridge #1714: set static:ForestOverlay.Game.FrameTimer SpikeMs 25 -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #1716: set static:ForestOverlay.Game.FrameTimer SpikeMs 10 -> ok, 1 line(s)
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Bridge #1718: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #1719: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #1720: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 's-f2b06927450b': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge' in place: done in 144 ms, identifiers 179 -> 179, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands put away in 434 ms, pickups put back 0 | cave: cave state set (in a cave), 22 cave mouth(s) opened as walking in does | book: showing '5 0 Build_Custom1', '16 012 Info_NotesPage exceeding' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | after the load: 102 ms, 4 scene search(es), 3 kept
+[Info   :ForestOverlay] Run 's-f2b06927450b': armed after start-state restore (start: zone (1260, 47, 424)).
+[Info   :ForestOverlay] Load timing: scene 'CaveProps_Streaming' loaded (additive)
+[Info   :ForestOverlay] Bridge #1721: restart s-f2b06927450b -> done in 1.12 s
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (869, 104, 358) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Load timing: scene 'Cave_01_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Site board 's-f2b06927450b|131b0131': 1 runner(s), 1 to compare with.
+[Info   :ForestOverlay] Load timing: scene 'Cave_02_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (894, 97, 349) already cut the same place.
+[Info   :ForestOverlay] Load timing: scene 'Cave_03_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_04_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_05_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_06_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_07_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_08_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_09_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_10_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_HC_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_Snow_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_Junk_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_IE_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_IW_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': sun: 340.8 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': pickups - removed 6 the scene load since the capture brought back (taken before the capture: bone x6). Not at capture but kept: 19 with an identifier, 0 clone(s), 0 in scenes not loaded at capture.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': body candidates after the restore: _mutantSetup x1, DeadSpots x1, cannibalVillages x1, Lawyer_Body_main(Clone) x1
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': held at capture: Lighter (re-equipped by the game).
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (894, 97, 349) keeps the same cut.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': 1 world pickup(s) not at capture (AxeModern x1) - moved, or new since the capture.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': blueprint Swap_Floor pulled out, held before it: 2 of 2 slot(s) set back for its end.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves yes, endgame no, overlook no | scenes: CaveProps_Streaming, Cave_01_Props_Streaming, Cave_02_Props_Streaming, Cave_03_Props_Streaming, Cave_04_Props_Streaming, Cave_05_Props_Streaming, Cave_06_Props_Streaming, Cave_07_Props_Streaming, Cave_08_Props_Streaming, Cave_09_Props_Streaming, Cave_10_Props_Streaming, Cave_HC_Props_Streaming, Cave_IE_Props_Streaming, Cave_IW_Props_Streaming, Cave_Junk_Props_Streaming, Cave_Snow_Props_Streaming, ForestMain_v08 | streamed: MainSceneWorldStorySpots unloaded)
+[Info   :ForestOverlay] Savestate after restoring start state of 'andromeda bridge' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | enemies: off in this game | positions: none captured.
+[Info   :ForestOverlay] Perf (30 s): 403.0 fps, worst 162 ms, 15 over 50 ms, GC x3 (GC frames 126 ms avg, 153 max) | overlay tick 0.04 ms avg, 69.24 max | GL 0.00 ms/frame, 0.0 passes (0.0 skipped), 0 verts/frame | heap +690 KB/s, overlay +247.7 KB/s
+[Info   :ForestOverlay] Frame (30 s, 12091 frames): 2.48 ms/frame = waiting 0.02 (GPU / render thread / present) + start to Update 0.26 (0.17 without a physics step, 0.83 with, 14% of frames) + Update to LateUpdate 0.63 + to rendering 0.47 + cameras and OnGUI 1.10
+[Info   :ForestOverlay]   cameras: MainCamNew 0.51, Sunshine Cascade Camera 0 0.30, AFSGrassDisplacementCameraTest 0.08 +0.06 after, Camera_HUD 0.09, ActionIconCamera 0.06
+[Info   :ForestOverlay] Bridge #1722: wait 10.0 -> done in 10.00 s
+[Info   :ForestOverlay] Spikes: 35 frame(s) of 10 ms or more: 74 ms (frame 172808), 13 ms (frame 173012), 116 ms (frame 173127), 153 ms (frame 173128), 129 ms (frame 173129), 24 ms (frame 173130), 36 ms (frame 173140), 15 ms (frame 173148), 52 ms (frame 173149), 22 ms (frame 173150), 12 ms (frame 173154), 15 ms (frame 173156), 26 ms (frame 173158), 15 ms (frame 173160), 12 ms (frame 173162), 20 ms (frame 173163), 18 ms (frame 173165), 10 ms (frame 173167), 16 ms (frame 173173), 32 ms (frame 173190), 84 ms (frame 173191), 20 ms (frame 173192), 33 ms (frame 173265), 52 ms (frame 173434), 32 ms (frame 173528), 18 ms (frame 173729), 32 ms (frame 173801), 31 ms (frame 174117), 30 ms (frame 174459), 30 ms (frame 174808), 17 ms (frame 175060), 30 ms (frame 175152), 31 ms (frame 175502), 31 ms (frame 175850), 31 ms (frame 176204)
+[Info   :ForestOverlay] Bridge #1723: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+
+
+===== frames s-f2b06927450b #2
+--- bridge
+> #1725 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "0 frame(s) of 10 ms or more"
+< #1725 ok (0 ms)
+> #1726 get static:UnityEngine.Time frameCount
+frameCount = 176323  (Int32)
+< #1726 ok (0 ms)
+> #1727 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 446.2195  (Single)
+< #1727 ok (0 ms)
+> #1728 restart s-f2b06927450b
+< #1728 ok (0.46 s)
+> #1729 wait 10.0
+< #1729 ok (10.00 s)
+> #1730 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "22 frame(s) of 10 ms or more: 65 ms (frame 176325), 115 ms (frame 176395), 33 ms (frame 176396), 97 ms (frame 176397), 20 ms (frame 176398), 37 ms (frame 176469...(513 chars)"
+< #1730 ok (0 ms)
+__done_7328_641450506
+
+--- log
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Bridge #1725: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #1726: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #1727: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 's-f2b06927450b': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge' in place: starting.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge' in place: done in 142 ms, identifiers 183 -> 179, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded, hands kept as captured (the game's re-equip skipped), pickups put back 0 | cave: cave state set (in a cave), 22 cave mouth(s) opened as walking in does | put the blueprint (Swap_Floor) away | book: showing '5 0 Build_Custom1', '16 012 Info_NotesPage exceeding' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | after the load: 90 ms, 3 scene search(es), 4 kept
+[Info   :ForestOverlay] Run 's-f2b06927450b': armed after start-state restore (start: zone (1260, 47, 424)).
+[Info   :ForestOverlay] Bridge #1728: restart s-f2b06927450b -> done in 0.46 s
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (869, 104, 358) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': held at capture: Lighter (held).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (894, 97, 349) already cut the same place.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': sun: 348.7 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': body candidates after the restore: _mutantSetup x1, DeadSpots x1, cannibalVillages x1, Lawyer_Body_main(Clone) x1
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': blueprint Swap_Floor pulled out, held before it: 2 of 2 slot(s) set back for its end.
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (894, 97, 349) keeps the same cut.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': 1 world pickup(s) not at capture (AxeModern x1) - moved, or new since the capture.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves yes, endgame no, overlook no | scenes: CaveProps_Streaming, Cave_01_Props_Streaming, Cave_02_Props_Streaming, Cave_03_Props_Streaming, Cave_04_Props_Streaming, Cave_05_Props_Streaming, Cave_06_Props_Streaming, Cave_07_Props_Streaming, Cave_08_Props_Streaming, Cave_09_Props_Streaming, Cave_10_Props_Streaming, Cave_HC_Props_Streaming, Cave_IE_Props_Streaming, Cave_IW_Props_Streaming, Cave_Junk_Props_Streaming, Cave_Snow_Props_Streaming, ForestMain_v08 | streamed: MainSceneWorldStorySpots unloaded)
+[Info   :ForestOverlay] Savestate after restoring start state of 'andromeda bridge' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | enemies: off in this game | positions: none captured.
+
+
+===== frames s-f2b06927450b #3
+--- bridge
+> #1732 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "0 frame(s) of 10 ms or more"
+< #1732 ok (0 ms)
+> #1733 get static:UnityEngine.Time frameCount
+frameCount = 179918  (Int32)
+< #1733 ok (0 ms)
+> #1734 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 456.9698  (Single)
+< #1734 ok (0 ms)
+> #1735 restart s-f2b06927450b
+< #1735 ok (0.44 s)
+> #1736 wait 10.0
+< #1736 ok (10.00 s)
+> #1737 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "22 frame(s) of 10 ms or more: 30 ms (frame 179920), 115 ms (frame 180004), 31 ms (frame 180005), 46 ms (frame 180006), 23 ms (frame 180007), 37 ms (frame 180097...(513 chars)"
+< #1737 ok (0 ms)
+__done_7328_786246916
+
+--- log
+[Info   :ForestOverlay] Bridge #1729: wait 10.0 -> done in 10.00 s
+[Info   :ForestOverlay] Spikes: 22 frame(s) of 10 ms or more: 65 ms (frame 176325), 115 ms (frame 176395), 33 ms (frame 176396), 97 ms (frame 176397), 20 ms (frame 176398), 37 ms (frame 176469), 30 ms (frame 176564), 81 ms (frame 176565), 30 ms (frame 176669), 50 ms (frame 176871), 18 ms (frame 176989), 30 ms (frame 176994), 30 ms (frame 177347), 17 ms (frame 177688), 30 ms (frame 177693), 31 ms (frame 178048), 31 ms (frame 178403), 30 ms (frame 178754), 18 ms (frame 179099), 30 ms (frame 179105), 30 ms (frame 179458), 30 ms (frame 179810)
+[Info   :ForestOverlay] Bridge #1730: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Bridge #1732: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #1733: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #1734: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 's-f2b06927450b': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge' in place: starting.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge' in place: done in 141 ms, identifiers 183 -> 179, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded, hands kept as captured (the game's re-equip skipped), pickups put back 0 | cave: cave state set (in a cave), 22 cave mouth(s) opened as walking in does | put the blueprint (Swap_Floor) away | book: showing '5 0 Build_Custom1', '16 012 Info_NotesPage exceeding' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | after the load: 40 ms, 0 scene search(es), 7 kept
+[Info   :ForestOverlay] Run 's-f2b06927450b': armed after start-state restore (start: zone (1260, 47, 424)).
+[Info   :ForestOverlay] Bridge #1735: restart s-f2b06927450b -> done in 0.44 s
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (869, 104, 358) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': held at capture: Lighter (held).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (894, 97, 349) already cut the same place.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': sun: 350.5 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': body candidates after the restore: _mutantSetup x1, DeadSpots x1, cannibalVillages x1, Lawyer_Body_main(Clone) x1
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': blueprint Swap_Floor pulled out, held before it: 2 of 2 slot(s) set back for its end.
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (894, 97, 349) keeps the same cut.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': 1 world pickup(s) not at capture (AxeModern x1) - moved, or new since the capture.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves yes, endgame no, overlook no | scenes: CaveProps_Streaming, Cave_01_Props_Streaming, Cave_02_Props_Streaming, Cave_03_Props_Streaming, Cave_04_Props_Streaming, Cave_05_Props_Streaming, Cave_06_Props_Streaming, Cave_07_Props_Streaming, Cave_08_Props_Streaming, Cave_09_Props_Streaming, Cave_10_Props_Streaming, Cave_HC_Props_Streaming, Cave_IE_Props_Streaming, Cave_IW_Props_Streaming, Cave_Junk_Props_Streaming, Cave_Snow_Props_Streaming, ForestMain_v08 | streamed: MainSceneWorldStorySpots unloaded)
+[Info   :ForestOverlay] Savestate after restoring start state of 'andromeda bridge' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | enemies: off in this game | positions: none captured.
+
+
+===== frames s-f2b06927450b #4
+--- bridge
+> #1739 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "0 frame(s) of 10 ms or more"
+< #1739 ok (0 ms)
+> #1740 get static:UnityEngine.Time frameCount
+frameCount = 183505  (Int32)
+< #1740 ok (0 ms)
+> #1741 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 467.6679  (Single)
+< #1741 ok (0 ms)
+> #1742 restart s-f2b06927450b
+< #1742 ok (0.44 s)
+> #1743 wait 10.0
+< #1743 ok (10.00 s)
+> #1744 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "22 frame(s) of 10 ms or more: 30 ms (frame 183507), 115 ms (frame 183592), 32 ms (frame 183593), 46 ms (frame 183594), 22 ms (frame 183595), 37 ms (frame 183686...(513 chars)"
+< #1744 ok (0 ms)
+__done_7328_697799461
+
+--- log
+[Info   :ForestOverlay] Bridge #1736: wait 10.0 -> done in 10.00 s
+[Info   :ForestOverlay] Spikes: 22 frame(s) of 10 ms or more: 30 ms (frame 179920), 115 ms (frame 180004), 31 ms (frame 180005), 46 ms (frame 180006), 23 ms (frame 180007), 37 ms (frame 180097), 31 ms (frame 180171), 78 ms (frame 180172), 32 ms (frame 180292), 17 ms (frame 180365), 51 ms (frame 180472), 31 ms (frame 180616), 31 ms (frame 180968), 18 ms (frame 181040), 30 ms (frame 181312), 30 ms (frame 181657), 32 ms (frame 182008), 30 ms (frame 182359), 17 ms (frame 182431), 30 ms (frame 182709), 31 ms (frame 183063), 31 ms (frame 183415)
+[Info   :ForestOverlay] Bridge #1737: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Bridge #1739: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #1740: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #1741: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 's-f2b06927450b': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge' in place: starting.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge' in place: done in 142 ms, identifiers 183 -> 179, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded, hands kept as captured (the game's re-equip skipped), pickups put back 0 | cave: cave state set (in a cave), 22 cave mouth(s) opened as walking in does | put the blueprint (Swap_Floor) away | book: showing '5 0 Build_Custom1', '16 012 Info_NotesPage exceeding' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | after the load: 40 ms, 0 scene search(es), 7 kept
+[Info   :ForestOverlay] Run 's-f2b06927450b': armed after start-state restore (start: zone (1260, 47, 424)).
+[Info   :ForestOverlay] Bridge #1742: restart s-f2b06927450b -> done in 0.44 s
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (869, 104, 358) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': held at capture: Lighter (held).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (894, 97, 349) already cut the same place.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': sun: 350.5 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': body candidates after the restore: _mutantSetup x1, DeadSpots x1, cannibalVillages x1, Lawyer_Body_main(Clone) x1
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': blueprint Swap_Floor pulled out, held before it: 2 of 2 slot(s) set back for its end.
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (894, 97, 349) keeps the same cut.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': 1 world pickup(s) not at capture (AxeModern x1) - moved, or new since the capture.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves yes, endgame no, overlook no | scenes: CaveProps_Streaming, Cave_01_Props_Streaming, Cave_02_Props_Streaming, Cave_03_Props_Streaming, Cave_04_Props_Streaming, Cave_05_Props_Streaming, Cave_06_Props_Streaming, Cave_07_Props_Streaming, Cave_08_Props_Streaming, Cave_09_Props_Streaming, Cave_10_Props_Streaming, Cave_HC_Props_Streaming, Cave_IE_Props_Streaming, Cave_IW_Props_Streaming, Cave_Junk_Props_Streaming, Cave_Snow_Props_Streaming, ForestMain_v08 | streamed: MainSceneWorldStorySpots unloaded)
+[Info   :ForestOverlay] Perf (30 s): 334.2 fps, worst 115 ms, 11 over 50 ms, GC x3 (GC frames 115 ms avg, 115 max) | overlay tick 0.03 ms avg, 58.90 max | GL 0.00 ms/frame, 0.0 passes (0.0 skipped), 0 verts/frame | heap +1209 KB/s, overlay +59.1 KB/s
+[Info   :ForestOverlay] Frame (30 s, 10028 frames): 2.99 ms/frame = waiting 0.01 (GPU / render thread / present) + start to Update 0.29 (0.22 without a physics step, 0.66 with, 17% of frames) + Update to LateUpdate 0.74 + to rendering 0.57 + cameras and OnGUI 1.37
+[Info   :ForestOverlay]   cameras: Sunshine Cascade Camera 0 0.62, MainCamNew 0.41, AFSGrassDisplacementCameraTest 0.11 +0.04 after, Camera_HUD 0.11, ActionIconCamera 0.08
+[Info   :ForestOverlay] Savestate after restoring start state of 'andromeda bridge' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | enemies: off in this game | positions: none captured.
+
+
+===== frames s-f2b06927450b #5
+--- bridge
+> #1746 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "0 frame(s) of 10 ms or more"
+< #1746 ok (0 ms)
+> #1747 get static:UnityEngine.Time frameCount
+frameCount = 187102  (Int32)
+< #1747 ok (0 ms)
+> #1748 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 478.368  (Single)
+< #1748 ok (0 ms)
+> #1749 restart s-f2b06927450b
+< #1749 ok (0.44 s)
+> #1750 wait 10.0
+< #1750 ok (10.00 s)
+> #1751 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "24 frame(s) of 10 ms or more: 30 ms (frame 187104), 115 ms (frame 187188), 32 ms (frame 187189), 47 ms (frame 187190), 21 ms (frame 187191), 39 ms (frame 187282...(557 chars)"
+< #1751 ok (0 ms)
+__done_7328_731355972
+
+--- log
+[Info   :ForestOverlay] Bridge #1743: wait 10.0 -> done in 10.00 s
+[Info   :ForestOverlay] Spikes: 22 frame(s) of 10 ms or more: 30 ms (frame 183507), 115 ms (frame 183592), 32 ms (frame 183593), 46 ms (frame 183594), 22 ms (frame 183595), 37 ms (frame 183686), 37 ms (frame 183759), 78 ms (frame 183760), 31 ms (frame 183884), 52 ms (frame 184069), 30 ms (frame 184214), 17 ms (frame 184396), 30 ms (frame 184558), 30 ms (frame 184909), 17 ms (frame 185092), 30 ms (frame 185255), 30 ms (frame 185608), 30 ms (frame 185959), 31 ms (frame 186312), 20 ms (frame 186493), 31 ms (frame 186658), 30 ms (frame 187013)
+[Info   :ForestOverlay] Bridge #1744: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Bridge #1746: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #1747: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #1748: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 's-f2b06927450b': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge' in place: starting.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge' in place: done in 142 ms, identifiers 183 -> 179, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded, hands kept as captured (the game's re-equip skipped), pickups put back 0 | cave: cave state set (in a cave), 22 cave mouth(s) opened as walking in does | put the blueprint (Swap_Floor) away | book: showing '5 0 Build_Custom1', '16 012 Info_NotesPage exceeding' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | after the load: 40 ms, 0 scene search(es), 7 kept
+[Info   :ForestOverlay] Run 's-f2b06927450b': armed after start-state restore (start: zone (1260, 47, 424)).
+[Info   :ForestOverlay] Bridge #1749: restart s-f2b06927450b -> done in 0.44 s
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (869, 104, 358) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': held at capture: Lighter (held).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (894, 97, 349) already cut the same place.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': sun: 350.4 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': body candidates after the restore: _mutantSetup x1, DeadSpots x1, cannibalVillages x1, Lawyer_Body_main(Clone) x1
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': blueprint Swap_Floor pulled out, held before it: 2 of 2 slot(s) set back for its end.
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (894, 97, 349) keeps the same cut.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': 1 world pickup(s) not at capture (AxeModern x1) - moved, or new since the capture.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves yes, endgame no, overlook no | scenes: CaveProps_Streaming, Cave_01_Props_Streaming, Cave_02_Props_Streaming, Cave_03_Props_Streaming, Cave_04_Props_Streaming, Cave_05_Props_Streaming, Cave_06_Props_Streaming, Cave_07_Props_Streaming, Cave_08_Props_Streaming, Cave_09_Props_Streaming, Cave_10_Props_Streaming, Cave_HC_Props_Streaming, Cave_IE_Props_Streaming, Cave_IW_Props_Streaming, Cave_Junk_Props_Streaming, Cave_Snow_Props_Streaming, ForestMain_v08 | streamed: MainSceneWorldStorySpots unloaded)
+[Info   :ForestOverlay] Savestate after restoring start state of 'andromeda bridge' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | enemies: off in this game | positions: none captured.
+

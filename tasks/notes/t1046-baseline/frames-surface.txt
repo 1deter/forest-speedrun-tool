@@ -1,0 +1,247 @@
+
+===== frames pgy-surface #1
+--- bridge
+> #1679 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "9 frame(s) of 10 ms or more: 59 ms (frame 138678), 115 ms (frame 139005), 29 ms (frame 139006), 170 ms (frame 139007), 33 ms (frame 139009), 35 ms (frame 139043...(227 chars)"
+< #1679 ok (0 ms)
+> #1680 get static:UnityEngine.Time frameCount
+frameCount = 148809  (Int32)
+< #1680 ok (0 ms)
+> #1681 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 379.9932  (Single)
+< #1681 ok (0 ms)
+> #1682 restart pgy-surface
+< #1682 ok (0.54 s)
+> #1683 wait 10.0
+< #1683 ok (10.00 s)
+> #1684 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "17 frame(s) of 10 ms or more: 68 ms (frame 148811), 113 ms (frame 148896), 28 ms (frame 148897), 182 ms (frame 148898), 25 ms (frame 148899), 34 ms (frame 14890...(404 chars)"
+< #1684 ok (0 ms)
+__done_5568_1073373258
+
+--- log
+[Info   :ForestOverlay] Bridge #1677: set static:ForestOverlay.Game.FrameTimer SpikeMs 10 -> ok, 1 line(s)
+[Info   :ForestOverlay] Spikes: 9 frame(s) of 10 ms or more: 59 ms (frame 138678), 115 ms (frame 139005), 29 ms (frame 139006), 170 ms (frame 139007), 33 ms (frame 139009), 35 ms (frame 139043), 73 ms (frame 139194), 26 ms (frame 139421), 52 ms (frame 139611)
+[Info   :ForestOverlay] Bridge #1679: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #1680: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #1681: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 'pgy-surface': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface' in place: done in 136 ms, identifiers 179 -> 179, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured (the game's re-equip skipped), pickups put back 0 | cave: surface state set, 22 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch 9) | book: showing '5 0 Build_Custom1', '16 012 Info_NotesPage exceeding' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 5 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | after the load: 162 ms, 4 scene search(es), 3 kept
+[Info   :ForestOverlay] Bridge #1682: restart pgy-surface -> done in 0.54 s
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (869, 104, 358) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (894, 97, 349) already cut the same place.
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': held at capture: Axe Plane (held), Lighter (held).
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': sun: 345.6 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': body candidates after the restore: _mutantSetup x1, DeadSpots x1, cannibalVillages x1
+[Info   :ForestOverlay] Perf (30 s): 447.3 fps, worst 182 ms, 9 over 50 ms, GC x2 (GC frames 114 ms avg, 115 max) | overlay tick 0.03 ms avg, 61.44 max | GL 0.00 ms/frame, 0.0 passes (0.0 skipped), 0 verts/frame | heap +187 KB/s, overlay +61.6 KB/s
+[Info   :ForestOverlay] Frame (30 s, 13421 frames): 2.24 ms/frame = waiting 0.01 (GPU / render thread / present) + start to Update 0.20 (0.13 without a physics step, 0.65 with, 13% of frames) + Update to LateUpdate 0.56 + to rendering 0.44 + cameras and OnGUI 1.03
+[Info   :ForestOverlay]   cameras: MainCamNew 0.51, Sunshine Cascade Camera 0 0.24, AFSGrassDisplacementCameraTest 0.08 +0.06 after, Camera_HUD 0.09, ActionIconCamera 0.05
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (894, 97, 349) keeps the same cut.
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': every world pickup matches the capture.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+[Info   :ForestOverlay] Savestate after restoring start state of 'pgy surface' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | enemies: off in this game | positions: none captured.
+
+
+===== frames pgy-surface #2
+--- bridge
+> #1686 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "0 frame(s) of 10 ms or more"
+< #1686 ok (0 ms)
+> #1687 get static:UnityEngine.Time frameCount
+frameCount = 153516  (Int32)
+< #1687 ok (0 ms)
+> #1688 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 390.8246  (Single)
+< #1688 ok (0 ms)
+> #1689 restart pgy-surface
+< #1689 ok (0.55 s)
+> #1690 wait 10.0
+< #1690 ok (10.00 s)
+> #1691 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "18 frame(s) of 10 ms or more: 70 ms (frame 153518), 112 ms (frame 153600), 28 ms (frame 153601), 166 ms (frame 153602), 25 ms (frame 153603), 34 ms (frame 15360...(426 chars)"
+< #1691 ok (0 ms)
+__done_5568_779851282
+
+--- log
+[Info   :ForestOverlay] Bridge #1683: wait 10.0 -> done in 10.00 s
+[Info   :ForestOverlay] Spikes: 17 frame(s) of 10 ms or more: 68 ms (frame 148811), 113 ms (frame 148896), 28 ms (frame 148897), 182 ms (frame 148898), 25 ms (frame 148899), 34 ms (frame 148903), 36 ms (frame 148936), 73 ms (frame 149076), 12 ms (frame 149077), 12 ms (frame 149078), 12 ms (frame 149079), 34 ms (frame 149109), 26 ms (frame 149260), 44 ms (frame 149463), 16 ms (frame 149591), 17 ms (frame 150512), 17 ms (frame 152383)
+[Info   :ForestOverlay] Bridge #1684: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Bridge #1686: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #1687: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #1688: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 'pgy-surface': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface' in place: done in 136 ms, identifiers 179 -> 179, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured (the game's re-equip skipped), pickups put back 0 | cave: surface state set, 22 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch 9) | book: showing '5 0 Build_Custom1', '16 012 Info_NotesPage exceeding' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m put back (was GrowingClouds, overcast 0.0228, fog 1294 m) | animals: 5 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | after the load: 159 ms, 4 scene search(es), 3 kept
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Bridge #1689: restart pgy-surface -> done in 0.55 s
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (869, 104, 358) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (894, 97, 349) already cut the same place.
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': held at capture: Axe Plane (held), Lighter (held).
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': sun: 346.3 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': body candidates after the restore: _mutantSetup x1, DeadSpots x1, cannibalVillages x1
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (894, 97, 349) keeps the same cut.
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': every world pickup matches the capture.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+[Info   :ForestOverlay] Savestate after restoring start state of 'pgy surface' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | enemies: off in this game | positions: none captured.
+
+
+===== frames pgy-surface #3
+--- bridge
+> #1693 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "0 frame(s) of 10 ms or more"
+< #1693 ok (0 ms)
+> #1694 get static:UnityEngine.Time frameCount
+frameCount = 158238  (Int32)
+< #1694 ok (0 ms)
+> #1695 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 401.6711  (Single)
+< #1695 ok (0 ms)
+> #1696 restart pgy-surface
+< #1696 ok (0.56 s)
+> #1697 wait 10.0
+< #1697 ok (10.00 s)
+> #1698 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "18 frame(s) of 10 ms or more: 67 ms (frame 158240), 12 ms (frame 158241), 12 ms (frame 158242), 12 ms (frame 158243), 10 ms (frame 158244), 112 ms (frame 158309...(426 chars)"
+< #1698 ok (0 ms)
+__done_5568_821079368
+
+--- log
+[Info   :ForestOverlay] Bridge #1690: wait 10.0 -> done in 10.00 s
+[Info   :ForestOverlay] Spikes: 18 frame(s) of 10 ms or more: 70 ms (frame 153518), 112 ms (frame 153600), 28 ms (frame 153601), 166 ms (frame 153602), 25 ms (frame 153603), 34 ms (frame 153604), 35 ms (frame 153641), 75 ms (frame 153784), 12 ms (frame 153785), 12 ms (frame 153786), 11 ms (frame 153787), 11 ms (frame 153788), 25 ms (frame 153971), 27 ms (frame 153987), 44 ms (frame 154174), 16 ms (frame 154861), 36 ms (frame 156704), 16 ms (frame 156711)
+[Info   :ForestOverlay] Bridge #1691: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Bridge #1693: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #1694: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #1695: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 'pgy-surface': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface' in place: done in 136 ms, identifiers 179 -> 179, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured (the game's re-equip skipped), pickups put back 0 | cave: surface state set, 22 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch 9) | book: showing '5 0 Build_Custom1', '16 012 Info_NotesPage exceeding' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 4 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | after the load: 161 ms, 4 scene search(es), 3 kept
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Bridge #1696: restart pgy-surface -> done in 0.56 s
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (869, 104, 358) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (894, 97, 349) already cut the same place.
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': held at capture: Axe Plane (held), Lighter (held).
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': sun: 346.2 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': body candidates after the restore: _mutantSetup x1, DeadSpots x1, cannibalVillages x1
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (894, 97, 349) keeps the same cut.
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': every world pickup matches the capture.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+[Info   :ForestOverlay] Savestate after restoring start state of 'pgy surface' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | enemies: off in this game | positions: none captured.
+[Info   :ForestOverlay] Perf (30 s): 444.3 fps, worst 167 ms, 8 over 50 ms, GC x2 (GC frames 112 ms avg, 112 max) | overlay tick 0.03 ms avg, 62.89 max | GL 0.00 ms/frame, 0.0 passes (0.0 skipped), 0 verts/frame | heap +158 KB/s, overlay +28.9 KB/s
+[Info   :ForestOverlay] Frame (30 s, 13330 frames): 2.25 ms/frame = waiting 0.01 (GPU / render thread / present) + start to Update 0.20 (0.14 without a physics step, 0.61 with, 13% of frames) + Update to LateUpdate 0.56 + to rendering 0.45 + cameras and OnGUI 1.03
+[Info   :ForestOverlay]   cameras: MainCamNew 0.51, Sunshine Cascade Camera 0 0.24, AFSGrassDisplacementCameraTest 0.08 +0.06 after, Camera_HUD 0.09, ActionIconCamera 0.05
+
+
+===== frames pgy-surface #4
+--- bridge
+> #1700 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "1 frame(s) of 10 ms or more: 16 ms (frame 162960)"
+< #1700 ok (0 ms)
+> #1701 get static:UnityEngine.Time frameCount
+frameCount = 162998  (Int32)
+< #1701 ok (0 ms)
+> #1702 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 412.5245  (Single)
+< #1702 ok (0 ms)
+> #1703 restart pgy-surface
+< #1703 ok (0.55 s)
+> #1704 wait 10.0
+< #1704 ok (10.00 s)
+> #1705 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "16 frame(s) of 10 ms or more: 66 ms (frame 163000), 113 ms (frame 163086), 28 ms (frame 163087), 162 ms (frame 163088), 25 ms (frame 163089), 31 ms (frame 16309...(382 chars)"
+< #1705 ok (0 ms)
+__done_5568_177071587
+
+--- log
+[Info   :ForestOverlay] Bridge #1697: wait 10.0 -> done in 10.00 s
+[Info   :ForestOverlay] Spikes: 18 frame(s) of 10 ms or more: 67 ms (frame 158240), 12 ms (frame 158241), 12 ms (frame 158242), 12 ms (frame 158243), 10 ms (frame 158244), 112 ms (frame 158309), 28 ms (frame 158310), 167 ms (frame 158311), 25 ms (frame 158312), 42 ms (frame 158313), 35 ms (frame 158348), 18 ms (frame 158349), 70 ms (frame 158484), 25 ms (frame 158721), 44 ms (frame 158908), 17 ms (frame 159210), 16 ms (frame 160142), 17 ms (frame 162020)
+[Info   :ForestOverlay] Bridge #1698: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Spikes: 1 frame(s) of 10 ms or more: 16 ms (frame 162960)
+[Info   :ForestOverlay] Bridge #1700: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #1701: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #1702: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 'pgy-surface': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface' in place: done in 136 ms, identifiers 179 -> 179, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured (the game's re-equip skipped), pickups put back 0 | cave: surface state set, 22 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch 9) | book: showing '5 0 Build_Custom1', '16 012 Info_NotesPage exceeding' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 4 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | after the load: 156 ms, 4 scene search(es), 3 kept
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Bridge #1703: restart pgy-surface -> done in 0.55 s
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (869, 104, 358) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (894, 97, 349) already cut the same place.
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': held at capture: Axe Plane (held), Lighter (held).
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': sun: 346.4 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': body candidates after the restore: _mutantSetup x1, DeadSpots x1, cannibalVillages x1
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (894, 97, 349) keeps the same cut.
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': every world pickup matches the capture.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+[Info   :ForestOverlay] Savestate after restoring start state of 'pgy surface' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | enemies: off in this game | positions: none captured.
+
+
+===== frames pgy-surface #5
+--- bridge
+> #1707 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "0 frame(s) of 10 ms or more"
+< #1707 ok (0 ms)
+> #1708 get static:UnityEngine.Time frameCount
+frameCount = 167758  (Int32)
+< #1708 ok (0 ms)
+> #1709 get static:UnityEngine.Time realtimeSinceStartup
+realtimeSinceStartup = 423.3633  (Single)
+< #1709 ok (0 ms)
+> #1710 restart pgy-surface
+< #1710 ok (0.55 s)
+> #1711 wait 10.0
+< #1711 ok (10.00 s)
+> #1712 call static:ForestOverlay.Game.FrameTimer Spikes
+Spikes() returned "13 frame(s) of 10 ms or more: 67 ms (frame 167760), 112 ms (frame 167846), 28 ms (frame 167847), 161 ms (frame 167848), 25 ms (frame 167849), 32 ms (frame 16785...(316 chars)"
+< #1712 ok (0 ms)
+__done_5568_252350890
+
+--- log
+[Info   :ForestOverlay] Bridge #1704: wait 10.0 -> done in 10.00 s
+[Info   :ForestOverlay] Spikes: 16 frame(s) of 10 ms or more: 66 ms (frame 163000), 113 ms (frame 163086), 28 ms (frame 163087), 162 ms (frame 163088), 25 ms (frame 163089), 31 ms (frame 163090), 35 ms (frame 163130), 70 ms (frame 163275), 12 ms (frame 163276), 11 ms (frame 163277), 12 ms (frame 163278), 26 ms (frame 163496), 17 ms (frame 163613), 44 ms (frame 163680), 20 ms (frame 164517), 18 ms (frame 166385)
+[Info   :ForestOverlay] Bridge #1705: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Bridge #1707: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #1708: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #1709: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 'pgy-surface': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface' in place: done in 135 ms, identifiers 179 -> 179, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured (the game's re-equip skipped), pickups put back 0 | cave: surface state set, 22 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch 9) | book: showing '5 0 Build_Custom1', '16 012 Info_NotesPage exceeding' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 5 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | after the load: 155 ms, 4 scene search(es), 3 kept
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Bridge #1710: restart pgy-surface -> done in 0.55 s
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (869, 104, 358) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (894, 97, 349) already cut the same place.
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': held at capture: Axe Plane (held), Lighter (held).
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': sun: 346.4 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': body candidates after the restore: _mutantSetup x1, DeadSpots x1, cannibalVillages x1
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (894, 97, 349) keeps the same cut.
+[Info   :ForestOverlay] Savestate restore start state of 'pgy surface': every world pickup matches the capture.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+[Info   :ForestOverlay] Savestate after restoring start state of 'pgy surface' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | enemies: off in this game | positions: none captured.
+[Info   :ForestOverlay] Bridge #1711: wait 10.0 -> done in 10.00 s
+[Info   :ForestOverlay] Spikes: 13 frame(s) of 10 ms or more: 67 ms (frame 167760), 112 ms (frame 167846), 28 ms (frame 167847), 161 ms (frame 167848), 25 ms (frame 167849), 32 ms (frame 167850), 35 ms (frame 167895), 71 ms (frame 168032), 20 ms (frame 168033), 26 ms (frame 168253), 43 ms (frame 168438), 25 ms (frame 168918), 17 ms (frame 170799)
+[Info   :ForestOverlay] Bridge #1712: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+
