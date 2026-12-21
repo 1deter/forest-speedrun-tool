@@ -322,7 +322,7 @@ namespace ForestOverlay.Modules
 
             // --- messages, each under its control ---
             // The row is always there (one line tall): a message appearing, changing or
-            // going moves nothing. The Compare to note is one clipped line in that row;
+            // going moves nothing. The Compare to note wraps in that row (a second line grows it);
             // the start note (a state, not a flash) may be taller and then the row is.
             float my = dropBottom;
             float lineEnd = my + MsgRowH;
@@ -338,7 +338,9 @@ namespace ForestOverlay.Modules
                 {
                     float nx = cmpX, room = (startNote.Length > 0 ? sx - 8f : w) - nx;
                     if (room < 200f) { nx = 0f; room = (startNote.Length > 0 ? sx - 8f : w); }
-                    lineEnd = Mathf.Max(lineEnd, my + DimText(nx, my, Mathf.Max(60f, room), note));   // wrapped: a board's reason is any length (T-1046)
+                    // wrapped: a board's reason is any length (T-1046); one line stays inside the reserved row
+                    float nh = DimText(nx, my, Mathf.Max(60f, room), note);
+                    if (nh > MsgRowH + 4f) lineEnd = Mathf.Max(lineEnd, my + nh);
                 }
             }
             y = lineEnd + 4f;

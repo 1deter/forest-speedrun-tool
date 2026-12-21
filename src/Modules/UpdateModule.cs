@@ -494,7 +494,7 @@ namespace ForestOverlay.Modules
             _switchDownloaded = false;
             if (toPractice && download)
             {
-                if (Ctx.Runner == null) { SwitchFailed("Could not download the practice file: no coroutine runner"); return; }
+                if (Ctx.Runner == null) { SwitchFailed("Not switched: no coroutine runner"); return; }
                 _switching = true;
                 _downloading = true;
                 _percentShown = -1;

@@ -87,7 +87,7 @@ namespace ForestOverlay.Modules
 
         private static readonly GUIContent CheckNowWord = new GUIContent("CHECK NOW");
 
-        /// The other runners' answer under Compare to (asking, failed, none yet), and CHECK NOW while the
+        /// The other runners' answer under Compare to (only a failure, or not checked yet: T-1046), and CHECK NOW while the
         /// automatic refresh is off (Settings > Network). Only the armed spot has a board; never during a
         /// run, whose comparison must not change under it.
         private float DrawBoardState(float x, float y, float w, RowLook k, Segment s)

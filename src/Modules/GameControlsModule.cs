@@ -464,7 +464,7 @@ namespace ForestOverlay.Modules
             }
             _failed = ExtraBindingMaps.Failed;
             _waiting.text = _failed
-                ? "Key remaps are not working. The game's controls are unchanged."
+                ? "Key remaps are not working: " + ExtraBindingMaps.Status + ". The game's controls are unchanged."
                 : ExtraBindingMaps.Ready ? "" : "Waiting for the game's controls...";
         }
 
