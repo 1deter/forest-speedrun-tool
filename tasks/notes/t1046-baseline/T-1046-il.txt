@@ -1,0 +1,2930 @@
+######## PlayerInventory::OnDeserialized
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : PlayerInventory::OnDeserialized
+
+=== TheForest.Items.Inventory.PlayerInventory::OnDeserialized ===
+    IL_0000: newobj System.Void TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ldarg.0
+    IL_0008: stfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_000d: ldloc.0
+    IL_000e: ret
+
+
+# 1 match(es)
+######## PlayerInventory/<OnDeserialized>c__Iterator0::MoveNext
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : PlayerInventory/<OnDeserialized>c__Iterator0::MoveNext
+
+=== TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::MoveNext ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$PC
+    IL_0006: stloc.0
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$PC
+    IL_000e: ldc.i4.0
+    IL_000f: stloc.1
+    IL_0010: ldloc.0
+    IL_0011: switch IL_0027,IL_00d4,IL_00d7
+    IL_0022: br IL_095c
+    IL_0027: ldsfld System.Boolean CoopPeerStarter::DedicatedHost
+    IL_002c: brfalse IL_0046
+    IL_0031: ldarg.0
+    IL_0032: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0037: call UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_003c: call System.Void UnityEngine.Object::Destroy(UnityEngine.Object)
+    IL_0041: br IL_095c
+    IL_0046: ldarg.0
+    IL_0047: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_004c: ldfld System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItem> TheForest.Items.Inventory.PlayerInventory::_possessedItems
+    IL_0051: ldarg.0
+    IL_0052: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0057: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory::_possessedItemsCount
+    IL_005c: ldarg.0
+    IL_005d: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0062: ldfld System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItem> TheForest.Items.Inventory.PlayerInventory::_possessedItems
+    IL_0067: callvirt System.Int32 System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItem>::get_Count()
+    IL_006c: ldarg.0
+    IL_006d: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0072: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory::_possessedItemsCount
+    IL_0077: sub
+    IL_0078: callvirt System.Void System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItem>::RemoveRange(System.Int32,System.Int32)
+    IL_007d: ldarg.0
+    IL_007e: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0083: ldarg.0
+    IL_0084: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0089: ldfld System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItem> TheForest.Items.Inventory.PlayerInventory::_possessedItems
+    IL_008e: ldsfld System.Func`2<TheForest.Items.Inventory.InventoryItem,System.Int32> TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::<>f__am$cache0
+    IL_0093: brtrue.s IL_00a6
+    IL_0095: ldnull
+    IL_0096: ldftn System.Int32 TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::<>m__0(TheForest.Items.Inventory.InventoryItem)
+    IL_009c: newobj System.Void System.Func`2<TheForest.Items.Inventory.InventoryItem,System.Int32>::.ctor(System.Object,System.IntPtr)
+    IL_00a1: stsfld System.Func`2<TheForest.Items.Inventory.InventoryItem,System.Int32> TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::<>f__am$cache0
+    IL_00a6: ldsfld System.Func`2<TheForest.Items.Inventory.InventoryItem,System.Int32> TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::<>f__am$cache0
+    IL_00ab: call System.Collections.Generic.Dictionary`2<TKey,TSource> UniLinq.Enumerable::ToDictionary<TheForest.Items.Inventory.InventoryItem,System.Int32>(System.Collections.Generic.IEnumerable`1<TSource>,System.Func`2<TSource,TKey>)
+    IL_00b0: stfld System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Inventory.InventoryItem> TheForest.Items.Inventory.PlayerInventory::_possessedItemCache
+    IL_00b5: ldarg.0
+    IL_00b6: ldsfld UnityEngine.WaitForSeconds YieldPresets::WaitOnePointFiveSeconds
+    IL_00bb: stfld System.Object TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$current
+    IL_00c0: ldarg.0
+    IL_00c1: ldfld System.Boolean TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$disposing
+    IL_00c6: brtrue.s IL_00cf
+    IL_00c8: ldarg.0
+    IL_00c9: ldc.i4.1
+    IL_00ca: stfld System.Int32 TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$PC
+    IL_00cf: br IL_095e
+    IL_00d4: ldc.i4.s -3
+    IL_00d6: stloc.0
+    IL_00d7: ldloc.0
+    IL_00d8: ldc.i4.2
+    IL_00d9: sub
+    IL_00da: switch IL_065f
+    IL_00e3: ldarg.0
+    IL_00e4: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_00e9: ldfld System.Collections.Generic.Dictionary`2<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>> TheForest.Items.Inventory.PlayerInventory::_inventoryItemViewsCache
+    IL_00ee: callvirt System.Collections.Generic.Dictionary`2/Enumerator<!0,!1> System.Collections.Generic.Dictionary`2<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>>::GetEnumerator()
+    IL_00f3: stloc.3
+    IL_00f4: br IL_014a
+    IL_00f9: ldloca.s V_3
+    IL_00fb: call System.Collections.Generic.KeyValuePair`2<!0,!1> System.Collections.Generic.Dictionary`2/Enumerator<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>>::get_Current()
+    IL_0100: stloc.2
+    IL_0101: ldloca.s V_2
+    IL_0103: call !1 System.Collections.Generic.KeyValuePair`2<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>>::get_Value()
+    IL_0108: call System.Int32 UniLinq.Enumerable::Count<TheForest.Items.Inventory.InventoryItemView>(System.Collections.Generic.IEnumerable`1<TSource>)
+    IL_010d: ldc.i4.1
+    IL_010e: sub
+    IL_010f: stloc.s V_4
+    IL_0111: br IL_0142
+    IL_0116: ldloca.s V_2
+    IL_0118: call !1 System.Collections.Generic.KeyValuePair`2<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>>::get_Value()
+    IL_011d: ldloc.s V_4
+    IL_011f: callvirt !0 System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>::get_Item(System.Int32)
+    IL_0124: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0129: brtrue IL_013c
+    IL_012e: ldloca.s V_2
+    IL_0130: call !1 System.Collections.Generic.KeyValuePair`2<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>>::get_Value()
+    IL_0135: ldloc.s V_4
+    IL_0137: callvirt System.Void System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>::RemoveAt(System.Int32)
+    IL_013c: ldloc.s V_4
+    IL_013e: ldc.i4.1
+    IL_013f: sub
+    IL_0140: stloc.s V_4
+    IL_0142: ldloc.s V_4
+    IL_0144: ldc.i4.0
+    IL_0145: bge IL_0116
+    IL_014a: ldloca.s V_3
+    IL_014c: call System.Boolean System.Collections.Generic.Dictionary`2/Enumerator<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>>::MoveNext()
+    IL_0151: brtrue IL_00f9
+    IL_0156: leave IL_0169
+    IL_015b: ldloca.s V_3
+    IL_015d: constrained. System.Collections.Generic.Dictionary`2/Enumerator<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>>
+    IL_0163: callvirt System.Void System.IDisposable::Dispose()
+    IL_0168: endfinally
+    IL_0169: leave IL_017c
+    IL_016e: stloc.s V_5
+    IL_0170: ldloc.s V_5
+    IL_0172: call System.Void UnityEngine.Debug::LogException(System.Exception)
+    IL_0177: leave IL_017c
+    IL_017c: ldarg.0
+    IL_017d: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0182: call System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Special.SpecialItemControlerBase> TheForest.Items.Inventory.PlayerInventory::get_SpecialItemsControlers()
+    IL_0187: ldstr "Compass"
+    IL_018c: call TheForest.Items.Item TheForest.Items.ItemDatabase::ItemByName(System.String)
+    IL_0191: ldfld System.Int32 TheForest.Items.Item::_id
+    IL_0196: callvirt System.Boolean System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Special.SpecialItemControlerBase>::ContainsKey(!0)
+    IL_019b: brtrue IL_01da
+    IL_01a0: ldstr "Adding compass controller"
+    IL_01a5: call System.Void UnityEngine.Debug::LogError(System.Object)
+    IL_01aa: ldarg.0
+    IL_01ab: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_01b0: ldfld UnityEngine.GameObject TheForest.Items.Inventory.PlayerInventory::_specialItems
+    IL_01b5: callvirt !!0 UnityEngine.GameObject::AddComponent<TheForest.Items.Special.CompassControler>()
+    IL_01ba: stloc.s V_6
+    IL_01bc: ldloc.s V_6
+    IL_01be: ldstr "Compass"
+    IL_01c3: call TheForest.Items.Item TheForest.Items.ItemDatabase::ItemByName(System.String)
+    IL_01c8: ldfld System.Int32 TheForest.Items.Item::_id
+    IL_01cd: stfld System.Int32 TheForest.Items.Special.SpecialItemControlerBase::_itemId
+    IL_01d2: ldloc.s V_6
+    IL_01d4: ldc.i4.2
+    IL_01d5: stfld TheForest.Items.Special.SpecialItemControlerBase/Buttons TheForest.Items.Special.SpecialItemControlerBase::_button
+    IL_01da: ldarg.0
+    IL_01db: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_01e0: call System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Special.SpecialItemControlerBase> TheForest.Items.Inventory.PlayerInventory::get_SpecialItemsControlers()
+    IL_01e5: ldstr "MetalTinTray"
+    IL_01ea: call TheForest.Items.Item TheForest.Items.ItemDatabase::ItemByName(System.String)
+    IL_01ef: ldfld System.Int32 TheForest.Items.Item::_id
+    IL_01f4: callvirt System.Boolean System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Special.SpecialItemControlerBase>::ContainsKey(!0)
+    IL_01f9: brtrue IL_0256
+    IL_01fe: ldstr "Adding metal tin tray controller"
+    IL_0203: call System.Void UnityEngine.Debug::LogError(System.Object)
+    IL_0208: ldarg.0
+    IL_0209: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_020e: ldfld UnityEngine.GameObject TheForest.Items.Inventory.PlayerInventory::_specialItems
+    IL_0213: callvirt !!0 UnityEngine.GameObject::AddComponent<TheForest.Items.Special.MetalTinTrayControler>()
+    IL_0218: stloc.s V_7
+    IL_021a: ldloc.s V_7
+    IL_021c: ldstr "MetalTinTray"
+    IL_0221: call TheForest.Items.Item TheForest.Items.ItemDatabase::ItemByName(System.String)
+    IL_0226: ldfld System.Int32 TheForest.Items.Item::_id
+    IL_022b: stfld System.Int32 TheForest.Items.Special.SpecialItemControlerBase::_itemId
+    IL_0230: ldloc.s V_7
+    IL_0232: ldarg.0
+    IL_0233: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0238: ldfld UnityEngine.GameObject TheForest.Items.Inventory.PlayerInventory::_specialItems
+    IL_023d: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_0242: ldstr "MetalTinTrayStorage"
+    IL_0247: callvirt UnityEngine.Transform UnityEngine.Transform::Find(System.String)
+    IL_024c: callvirt !!0 UnityEngine.Component::GetComponent<TheForest.Items.Core.ItemStorage>()
+    IL_0251: stfld TheForest.Items.Core.ItemStorage TheForest.Items.Special.MetalTinTrayControler::_storage
+    IL_0256: leave IL_0269
+    IL_025b: stloc.s V_8
+    IL_025d: ldloc.s V_8
+    IL_025f: call System.Void UnityEngine.Debug::LogException(System.Exception)
+    IL_0264: leave IL_0269
+    IL_0269: ldarg.0
+    IL_026a: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_026f: call System.Void TheForest.Items.Inventory.PlayerInventory::FixMaxAmountBonuses()
+    IL_0274: ldarg.0
+    IL_0275: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_027a: ldfld System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Inventory.InventoryItem> TheForest.Items.Inventory.PlayerInventory::_possessedItemCache
+    IL_027f: ldarg.0
+    IL_0280: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0285: call TheForest.Items.Special.LighterControler TheForest.Items.Inventory.PlayerInventory::get_DefaultLight()
+    IL_028a: ldfld System.Int32 TheForest.Items.Special.SpecialItemControlerBase::_itemId
+    IL_028f: callvirt System.Boolean System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Inventory.InventoryItem>::ContainsKey(!0)
+    IL_0294: brtrue IL_02de
+    IL_0299: ldarg.0
+    IL_029a: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_029f: ldfld System.Int32[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsIds
+    IL_02a4: ldarg.0
+    IL_02a5: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_02aa: call TheForest.Items.Special.LighterControler TheForest.Items.Inventory.PlayerInventory::get_DefaultLight()
+    IL_02af: ldfld System.Int32 TheForest.Items.Special.SpecialItemControlerBase::_itemId
+    IL_02b4: call System.Boolean UniLinq.Enumerable::Contains<System.Int32>(System.Collections.Generic.IEnumerable`1<TSource>,TSource)
+    IL_02b9: brtrue IL_02de
+    IL_02be: ldarg.0
+    IL_02bf: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_02c4: ldarg.0
+    IL_02c5: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_02ca: call TheForest.Items.Special.LighterControler TheForest.Items.Inventory.PlayerInventory::get_DefaultLight()
+    IL_02cf: ldfld System.Int32 TheForest.Items.Special.SpecialItemControlerBase::_itemId
+    IL_02d4: ldc.i4.1
+    IL_02d5: ldc.i4.1
+    IL_02d6: ldc.i4.0
+    IL_02d7: ldnull
+    IL_02d8: call System.Boolean TheForest.Items.Inventory.PlayerInventory::AddItem(System.Int32,System.Int32,System.Boolean,System.Boolean,TheForest.Items.Inventory.ItemProperties)
+    IL_02dd: pop
+    IL_02de: leave IL_02f1
+    IL_02e3: stloc.s V_9
+    IL_02e5: ldloc.s V_9
+    IL_02e7: call System.Void UnityEngine.Debug::LogException(System.Exception)
+    IL_02ec: leave IL_02f1
+    IL_02f1: ldarg.0
+    IL_02f2: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_02f7: ldfld System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Inventory.InventoryItem> TheForest.Items.Inventory.PlayerInventory::_possessedItemCache
+    IL_02fc: ldarg.0
+    IL_02fd: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0302: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory::_defaultWeaponItemId
+    IL_0307: callvirt System.Boolean System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Inventory.InventoryItem>::ContainsKey(!0)
+    IL_030c: brtrue IL_034c
+    IL_0311: ldarg.0
+    IL_0312: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0317: ldfld System.Int32[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsIds
+    IL_031c: ldarg.0
+    IL_031d: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0322: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory::_defaultWeaponItemId
+    IL_0327: call System.Boolean UniLinq.Enumerable::Contains<System.Int32>(System.Collections.Generic.IEnumerable`1<TSource>,TSource)
+    IL_032c: brtrue IL_034c
+    IL_0331: ldarg.0
+    IL_0332: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0337: ldarg.0
+    IL_0338: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_033d: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory::_defaultWeaponItemId
+    IL_0342: ldc.i4.1
+    IL_0343: ldc.i4.1
+    IL_0344: ldc.i4.0
+    IL_0345: ldnull
+    IL_0346: call System.Boolean TheForest.Items.Inventory.PlayerInventory::AddItem(System.Int32,System.Int32,System.Boolean,System.Boolean,TheForest.Items.Inventory.ItemProperties)
+    IL_034b: pop
+    IL_034c: leave IL_035f
+    IL_0351: stloc.s V_10
+    IL_0353: ldloc.s V_10
+    IL_0355: call System.Void UnityEngine.Debug::LogException(System.Exception)
+    IL_035a: leave IL_035f
+    IL_035f: ldsfld TheForest.Utils.LocalPlayer/SavedDataFields TheForest.Utils.LocalPlayer::SavedData
+    IL_0364: ldfld TheForest.Player.Data.BoolData TheForest.Utils.LocalPlayer/SavedDataFields::ExitedEndgame
+    IL_0369: call System.Boolean TheForest.Player.Data.BoolData::op_Implicit(TheForest.Player.Data.BoolData)
+    IL_036e: brtrue IL_03f7
+    IL_0373: newobj System.Void TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0/<OnDeserialized>c__AnonStorey3::.ctor()
+    IL_0378: stloc.s V_11
+    IL_037a: ldloc.s V_11
+    IL_037c: ldarg.0
+    IL_037d: stfld TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0 TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0/<OnDeserialized>c__AnonStorey3::<>f__ref$0
+    IL_0382: ldloc.s V_11
+    IL_0384: ldstr "PhotoTimmy"
+    IL_0389: call TheForest.Items.Item TheForest.Items.ItemDatabase::ItemByName(System.String)
+    IL_038e: ldfld System.Int32 TheForest.Items.Item::_id
+    IL_0393: stfld System.Int32 TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0/<OnDeserialized>c__AnonStorey3::timmyPhotoItemId
+    IL_0398: ldarg.0
+    IL_0399: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_039e: ldfld System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItem> TheForest.Items.Inventory.PlayerInventory::_possessedItems
+    IL_03a3: ldloc.s V_11
+    IL_03a5: ldftn System.Boolean TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0/<OnDeserialized>c__AnonStorey3::<>m__0(TheForest.Items.Inventory.InventoryItem)
+    IL_03ab: newobj System.Void System.Func`2<TheForest.Items.Inventory.InventoryItem,System.Boolean>::.ctor(System.Object,System.IntPtr)
+    IL_03b0: call System.Boolean UniLinq.Enumerable::Any<TheForest.Items.Inventory.InventoryItem>(System.Collections.Generic.IEnumerable`1<TSource>,System.Func`2<TSource,System.Boolean>)
+    IL_03b5: brtrue IL_03f7
+    IL_03ba: ldarg.0
+    IL_03bb: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_03c0: ldfld System.Int32[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsIds
+    IL_03c5: ldloc.s V_11
+    IL_03c7: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0/<OnDeserialized>c__AnonStorey3::timmyPhotoItemId
+    IL_03cc: call System.Boolean UniLinq.Enumerable::Contains<System.Int32>(System.Collections.Generic.IEnumerable`1<TSource>,TSource)
+    IL_03d1: brtrue IL_03f7
+    IL_03d6: ldstr "Adding timmy photo failsafe"
+    IL_03db: call System.Void UnityEngine.Debug::LogError(System.Object)
+    IL_03e0: ldarg.0
+    IL_03e1: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_03e6: ldloc.s V_11
+    IL_03e8: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0/<OnDeserialized>c__AnonStorey3::timmyPhotoItemId
+    IL_03ed: ldc.i4.1
+    IL_03ee: ldc.i4.1
+    IL_03ef: ldc.i4.1
+    IL_03f0: ldnull
+    IL_03f1: call System.Boolean TheForest.Items.Inventory.PlayerInventory::AddItem(System.Int32,System.Int32,System.Boolean,System.Boolean,TheForest.Items.Inventory.ItemProperties)
+    IL_03f6: pop
+    IL_03f7: leave IL_040a
+    IL_03fc: stloc.s V_12
+    IL_03fe: ldloc.s V_12
+    IL_0400: call System.Void UnityEngine.Debug::LogException(System.Exception)
+    IL_0405: leave IL_040a
+    IL_040a: ldarg.0
+    IL_040b: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0410: ldfld TheForest.Items.Craft.CraftingCog TheForest.Items.Inventory.PlayerInventory::_craftingCog
+    IL_0415: callvirt System.Void TheForest.Items.Craft.CraftingCog::OnDeserialized()
+    IL_041a: ldarg.0
+    IL_041b: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0420: ldfld TheForest.Items.Craft.CraftingCog TheForest.Items.Inventory.PlayerInventory::_craftingCog
+    IL_0425: callvirt !!0 UnityEngine.Component::GetComponent<TheForest.Items.Craft.UpgradeCog>()
+    IL_042a: callvirt System.Void TheForest.Items.Craft.UpgradeCog::Awake()
+    IL_042f: leave IL_0442
+    IL_0434: stloc.s V_13
+    IL_0436: ldloc.s V_13
+    IL_0438: call System.Void UnityEngine.Debug::LogException(System.Exception)
+    IL_043d: leave IL_0442
+    IL_0442: ldc.i4.0
+    IL_0443: stloc.s V_14
+    IL_0445: br IL_0621
+    IL_044a: call TheForest.Items.Item[] TheForest.Items.ItemDatabase::get_Items()
+    IL_044f: ldloc.s V_14
+    IL_0451: ldelem.ref
+    IL_0452: stloc.s V_15
+    IL_0454: ldarg.0
+    IL_0455: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_045a: ldloc.s V_15
+    IL_045c: ldfld System.Int32 TheForest.Items.Item::_id
+    IL_0461: ldc.i4.1
+    IL_0462: call TheForest.Items.Inventory.ItemProperties TheForest.Items.Inventory.ItemProperties::get_Any()
+    IL_0467: call System.Void TheForest.Items.Inventory.PlayerInventory::ToggleInventoryItemView(System.Int32,System.Boolean,TheForest.Items.Inventory.ItemProperties)
+    IL_046c: ldarg.0
+    IL_046d: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0472: ldfld System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Inventory.InventoryItem> TheForest.Items.Inventory.PlayerInventory::_possessedItemCache
+    IL_0477: ldloc.s V_15
+    IL_0479: ldfld System.Int32 TheForest.Items.Item::_id
+    IL_047e: callvirt System.Boolean System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Inventory.InventoryItem>::ContainsKey(!0)
+    IL_0483: stloc.s V_16
+    IL_0485: ldloc.s V_15
+    IL_0487: ldc.i4 128
+    IL_048c: callvirt System.Boolean TheForest.Items.Item::MatchType(TheForest.Items.Item/Types)
+    IL_0491: brfalse IL_04da
+    IL_0496: ldloc.s V_16
+    IL_0498: brtrue IL_04b9
+    IL_049d: ldarg.0
+    IL_049e: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_04a3: ldfld System.Int32[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsIds
+    IL_04a8: ldloc.s V_15
+    IL_04aa: ldfld System.Int32 TheForest.Items.Item::_id
+    IL_04af: call System.Boolean UniLinq.Enumerable::Contains<System.Int32>(System.Collections.Generic.IEnumerable`1<TSource>,TSource)
+    IL_04b4: brfalse IL_04da
+    IL_04b9: ldarg.0
+    IL_04ba: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_04bf: ldfld UnityEngine.GameObject TheForest.Items.Inventory.PlayerInventory::_specialItems
+    IL_04c4: ldstr "PickedUpSpecialItem"
+    IL_04c9: ldloc.s V_15
+    IL_04cb: ldfld System.Int32 TheForest.Items.Item::_id
+    IL_04d0: box System.Int32
+    IL_04d5: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,System.Object)
+    IL_04da: ldloc.s V_16
+    IL_04dc: brfalse IL_0610
+    IL_04e1: ldarg.0
+    IL_04e2: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_04e7: ldfld System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Inventory.InventoryItem> TheForest.Items.Inventory.PlayerInventory::_possessedItemCache
+    IL_04ec: ldloc.s V_15
+    IL_04ee: ldfld System.Int32 TheForest.Items.Item::_id
+    IL_04f3: callvirt !1 System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Inventory.InventoryItem>::get_Item(!0)
+    IL_04f8: ldloc.s V_15
+    IL_04fa: ldfld System.Int32 TheForest.Items.Item::_maxAmount
+    IL_04ff: brtrue IL_050e
+    IL_0504: ldc.i4 2147483647
+    IL_0509: br IL_0515
+    IL_050e: ldloc.s V_15
+    IL_0510: ldfld System.Int32 TheForest.Items.Item::_maxAmount
+    IL_0515: stfld System.Int32 TheForest.Items.Inventory.InventoryItem::_maxAmount
+    IL_051a: ldarg.0
+    IL_051b: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0520: ldfld System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Inventory.InventoryItem> TheForest.Items.Inventory.PlayerInventory::_possessedItemCache
+    IL_0525: ldloc.s V_15
+    IL_0527: ldfld System.Int32 TheForest.Items.Item::_id
+    IL_052c: callvirt !1 System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Inventory.InventoryItem>::get_Item(!0)
+    IL_0531: ldfld System.Int32 TheForest.Items.Inventory.InventoryItem::_amount
+    IL_0536: ldarg.0
+    IL_0537: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_053c: ldfld System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Inventory.InventoryItem> TheForest.Items.Inventory.PlayerInventory::_possessedItemCache
+    IL_0541: ldloc.s V_15
+    IL_0543: ldfld System.Int32 TheForest.Items.Item::_id
+    IL_0548: callvirt !1 System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Inventory.InventoryItem>::get_Item(!0)
+    IL_054d: callvirt System.Int32 TheForest.Items.Inventory.InventoryItem::get_MaxAmount()
+    IL_0552: ble IL_058f
+    IL_0557: ldarg.0
+    IL_0558: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_055d: ldfld System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Inventory.InventoryItem> TheForest.Items.Inventory.PlayerInventory::_possessedItemCache
+    IL_0562: ldloc.s V_15
+    IL_0564: ldfld System.Int32 TheForest.Items.Item::_id
+    IL_0569: callvirt !1 System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Inventory.InventoryItem>::get_Item(!0)
+    IL_056e: ldarg.0
+    IL_056f: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0574: ldfld System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Inventory.InventoryItem> TheForest.Items.Inventory.PlayerInventory::_possessedItemCache
+    IL_0579: ldloc.s V_15
+    IL_057b: ldfld System.Int32 TheForest.Items.Item::_id
+    IL_0580: callvirt !1 System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Inventory.InventoryItem>::get_Item(!0)
+    IL_0585: callvirt System.Int32 TheForest.Items.Inventory.InventoryItem::get_MaxAmount()
+    IL_058a: stfld System.Int32 TheForest.Items.Inventory.InventoryItem::_amount
+    IL_058f: ldc.i4.0
+    IL_0590: stloc.s V_17
+    IL_0592: br IL_05ed
+    IL_0597: ldarg.0
+    IL_0598: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_059d: ldfld System.Collections.Generic.Dictionary`2<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>> TheForest.Items.Inventory.PlayerInventory::_inventoryItemViewsCache
+    IL_05a2: ldloc.s V_15
+    IL_05a4: ldfld System.Int32 TheForest.Items.Item::_id
+    IL_05a9: callvirt !1 System.Collections.Generic.Dictionary`2<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>>::get_Item(!0)
+    IL_05ae: ldloc.s V_17
+    IL_05b0: callvirt !0 System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>::get_Item(System.Int32)
+    IL_05b5: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_05ba: callvirt System.Boolean UnityEngine.GameObject::get_activeSelf()
+    IL_05bf: brfalse IL_05e7
+    IL_05c4: ldarg.0
+    IL_05c5: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_05ca: ldfld System.Collections.Generic.Dictionary`2<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>> TheForest.Items.Inventory.PlayerInventory::_inventoryItemViewsCache
+    IL_05cf: ldloc.s V_15
+    IL_05d1: ldfld System.Int32 TheForest.Items.Item::_id
+    IL_05d6: callvirt !1 System.Collections.Generic.Dictionary`2<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>>::get_Item(!0)
+    IL_05db: ldloc.s V_17
+    IL_05dd: callvirt !0 System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>::get_Item(System.Int32)
+    IL_05e2: callvirt System.Void TheForest.Items.Inventory.InventoryItemView::OnDeserialized()
+    IL_05e7: ldloc.s V_17
+    IL_05e9: ldc.i4.1
+    IL_05ea: add
+    IL_05eb: stloc.s V_17
+    IL_05ed: ldloc.s V_17
+    IL_05ef: ldarg.0
+    IL_05f0: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_05f5: ldfld System.Collections.Generic.Dictionary`2<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>> TheForest.Items.Inventory.PlayerInventory::_inventoryItemViewsCache
+    IL_05fa: ldloc.s V_15
+    IL_05fc: ldfld System.Int32 TheForest.Items.Item::_id
+    IL_0601: callvirt !1 System.Collections.Generic.Dictionary`2<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>>::get_Item(!0)
+    IL_0606: callvirt System.Int32 System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>::get_Count()
+    IL_060b: blt IL_0597
+    IL_0610: leave IL_061b
+    IL_0615: pop
+    IL_0616: leave IL_061b
+    IL_061b: ldloc.s V_14
+    IL_061d: ldc.i4.1
+    IL_061e: add
+    IL_061f: stloc.s V_14
+    IL_0621: ldloc.s V_14
+    IL_0623: call TheForest.Items.Item[] TheForest.Items.ItemDatabase::get_Items()
+    IL_0628: ldlen
+    IL_0629: conv.i4
+    IL_062a: blt IL_044a
+    IL_062f: leave IL_0642
+    IL_0634: stloc.s V_18
+    IL_0636: ldloc.s V_18
+    IL_0638: call System.Void UnityEngine.Debug::LogException(System.Exception)
+    IL_063d: leave IL_0642
+    IL_0642: ldarg.0
+    IL_0643: ldnull
+    IL_0644: stfld System.Object TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$current
+    IL_0649: ldarg.0
+    IL_064a: ldfld System.Boolean TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$disposing
+    IL_064f: brtrue.s IL_0658
+    IL_0651: ldarg.0
+    IL_0652: ldc.i4.2
+    IL_0653: stfld System.Int32 TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$PC
+    IL_0658: ldc.i4.1
+    IL_0659: stloc.1
+    IL_065a: leave IL_095e
+    IL_065f: ldarg.0
+    IL_0660: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0665: ldfld System.Int32[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsIds
+    IL_066a: brfalse IL_0770
+    IL_066f: ldarg.0
+    IL_0670: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0675: ldc.i4.0
+    IL_0676: ldc.i4.0
+    IL_0677: call System.Void TheForest.Items.Inventory.PlayerInventory::HideAllEquiped(System.Boolean,System.Boolean)
+    IL_067c: ldc.i4.0
+    IL_067d: stloc.s V_19
+    IL_067f: br IL_06ab
+    IL_0684: ldarg.0
+    IL_0685: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_068a: ldfld System.Int32[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsIds
+    IL_068f: ldloc.s V_19
+    IL_0691: ldelem.i4
+    IL_0692: ldc.i4.0
+    IL_0693: ble IL_06a5
+    IL_0698: ldarg.0
+    IL_0699: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_069e: ldloc.s V_19
+    IL_06a0: call System.Void TheForest.Items.Inventory.PlayerInventory::LockEquipmentSlot(TheForest.Items.Item/EquipmentSlot)
+    IL_06a5: ldloc.s V_19
+    IL_06a7: ldc.i4.1
+    IL_06a8: add
+    IL_06a9: stloc.s V_19
+    IL_06ab: ldloc.s V_19
+    IL_06ad: ldarg.0
+    IL_06ae: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_06b3: ldfld System.Int32[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsIds
+    IL_06b8: ldlen
+    IL_06b9: conv.i4
+    IL_06ba: blt IL_0684
+    IL_06bf: ldc.i4.0
+    IL_06c0: stloc.s V_20
+    IL_06c2: br IL_075c
+    IL_06c7: ldarg.0
+    IL_06c8: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_06cd: ldfld System.Int32[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsIds
+    IL_06d2: ldloc.s V_20
+    IL_06d4: ldelem.i4
+    IL_06d5: ldc.i4.0
+    IL_06d6: ble IL_0756
+    IL_06db: ldarg.0
+    IL_06dc: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_06e1: ldfld System.Int32[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsIds
+    IL_06e6: ldloc.s V_20
+    IL_06e8: ldelem.i4
+    IL_06e9: stloc.s V_21
+    IL_06eb: ldarg.0
+    IL_06ec: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_06f1: ldfld System.Collections.Generic.Dictionary`2<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>> TheForest.Items.Inventory.PlayerInventory::_inventoryItemViewsCache
+    IL_06f6: ldloc.s V_21
+    IL_06f8: callvirt !1 System.Collections.Generic.Dictionary`2<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>>::get_Item(!0)
+    IL_06fd: ldc.i4.0
+    IL_06fe: callvirt !0 System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>::get_Item(System.Int32)
+    IL_0703: callvirt TheForest.Items.Item TheForest.Items.Inventory.InventoryItemView::get_ItemCache()
+    IL_0708: ldfld TheForest.Items.StatEffect[] TheForest.Items.Item::_equipedStatEffect
+    IL_070d: ldc.i4.0
+    IL_070e: ldc.i4.1
+    IL_070f: call System.Boolean TheForest.Items.Utils.ItemUtils::ApplyEffectsToStats(TheForest.Items.StatEffect[],System.Boolean,System.Int32)
+    IL_0714: pop
+    IL_0715: ldarg.0
+    IL_0716: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_071b: ldfld TheForest.Items.Inventory.InventoryItemView[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlots
+    IL_0720: ldloc.s V_20
+    IL_0722: ldnull
+    IL_0723: stelem.ref
+    IL_0724: ldarg.0
+    IL_0725: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_072a: ldloc.s V_20
+    IL_072c: call System.Void TheForest.Items.Inventory.PlayerInventory::UnlockEquipmentSlot(TheForest.Items.Item/EquipmentSlot)
+    IL_0731: ldarg.0
+    IL_0732: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0737: ldloc.s V_21
+    IL_0739: ldc.i4.1
+    IL_073a: call System.Boolean TheForest.Items.Inventory.PlayerInventory::Equip(System.Int32,System.Boolean)
+    IL_073f: brtrue IL_0756
+    IL_0744: ldarg.0
+    IL_0745: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_074a: ldloc.s V_21
+    IL_074c: ldc.i4.1
+    IL_074d: ldc.i4.1
+    IL_074e: ldc.i4.1
+    IL_074f: ldnull
+    IL_0750: call System.Boolean TheForest.Items.Inventory.PlayerInventory::AddItem(System.Int32,System.Int32,System.Boolean,System.Boolean,TheForest.Items.Inventory.ItemProperties)
+    IL_0755: pop
+    IL_0756: ldloc.s V_20
+    IL_0758: ldc.i4.1
+    IL_0759: add
+    IL_075a: stloc.s V_20
+    IL_075c: ldloc.s V_20
+    IL_075e: ldarg.0
+    IL_075f: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0764: ldfld System.Int32[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsIds
+    IL_0769: ldlen
+    IL_076a: conv.i4
+    IL_076b: blt IL_06c7
+    IL_0770: leave IL_0783
+    IL_0775: stloc.s V_22
+    IL_0777: ldloc.s V_22
+    IL_0779: call System.Void UnityEngine.Debug::LogException(System.Exception)
+    IL_077e: leave IL_0783
+    IL_0783: ldarg.0
+    IL_0784: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0789: ldfld TheForest.Items.Inventory.PlayerInventory/SerializableItemUpgradeCounters[] TheForest.Items.Inventory.PlayerInventory::_upgradeCounters
+    IL_078e: brfalse IL_089b
+    IL_0793: ldc.i4.0
+    IL_0794: stloc.s V_23
+    IL_0796: br IL_0889
+    IL_079b: ldarg.0
+    IL_079c: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_07a1: ldfld TheForest.Items.Inventory.PlayerInventory/SerializableItemUpgradeCounters[] TheForest.Items.Inventory.PlayerInventory::_upgradeCounters
+    IL_07a6: ldloc.s V_23
+    IL_07a8: ldelem.ref
+    IL_07a9: stloc.s V_24
+    IL_07ab: ldarg.0
+    IL_07ac: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_07b1: call TheForest.Items.Inventory.PlayerInventory/ItemsUpgradeCountersDict TheForest.Items.Inventory.PlayerInventory::get_ItemsUpgradeCounters()
+    IL_07b6: ldloc.s V_24
+    IL_07b8: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory/SerializableItemUpgradeCounters::_itemId
+    IL_07bd: callvirt System.Boolean System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Inventory.PlayerInventory/UpgradeCounterDict>::ContainsKey(!0)
+    IL_07c2: brtrue IL_07e3
+    IL_07c7: ldarg.0
+    IL_07c8: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_07cd: call TheForest.Items.Inventory.PlayerInventory/ItemsUpgradeCountersDict TheForest.Items.Inventory.PlayerInventory::get_ItemsUpgradeCounters()
+    IL_07d2: ldloc.s V_24
+    IL_07d4: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory/SerializableItemUpgradeCounters::_itemId
+    IL_07d9: newobj System.Void TheForest.Items.Inventory.PlayerInventory/UpgradeCounterDict::.ctor()
+    IL_07de: callvirt System.Void System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Inventory.PlayerInventory/UpgradeCounterDict>::set_Item(!0,!1)
+    IL_07e3: ldc.i4.0
+    IL_07e4: stloc.s V_25
+    IL_07e6: br IL_0875
+    IL_07eb: ldloc.s V_24
+    IL_07ed: ldfld TheForest.Items.Inventory.PlayerInventory/SerializableUpgradeCounter[] TheForest.Items.Inventory.PlayerInventory/SerializableItemUpgradeCounters::_counters
+    IL_07f2: ldloc.s V_25
+    IL_07f4: ldelem.ref
+    IL_07f5: stloc.s V_26
+    IL_07f7: ldarg.0
+    IL_07f8: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_07fd: ldfld TheForest.Items.Craft.CraftingCog TheForest.Items.Inventory.PlayerInventory::_craftingCog
+    IL_0802: ldloc.s V_24
+    IL_0804: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory/SerializableItemUpgradeCounters::_itemId
+    IL_0809: ldloc.s V_26
+    IL_080b: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory/SerializableUpgradeCounter::_upgradeItemId
+    IL_0810: ldarg.0
+    IL_0811: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0816: ldfld TheForest.Items.Craft.CraftingCog TheForest.Items.Inventory.PlayerInventory::_craftingCog
+    IL_081b: ldfld TheForest.Items.Craft.UpgradeCog TheForest.Items.Craft.CraftingCog::_upgradeCog
+    IL_0820: callvirt System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Craft.UpgradeCogItems> TheForest.Items.Craft.UpgradeCog::get_SupportedItemsCache()
+    IL_0825: ldloc.s V_26
+    IL_0827: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory/SerializableUpgradeCounter::_upgradeItemId
+    IL_082c: callvirt !1 System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Craft.UpgradeCogItems>::get_Item(!0)
+    IL_0831: ldfld TheForest.Items.Craft.WeaponStatUpgrade[] TheForest.Items.Craft.UpgradeCogItems::_weaponStatUpgrades
+    IL_0836: ldc.i4.0
+    IL_0837: ldloc.s V_26
+    IL_0839: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory/SerializableUpgradeCounter::_amount
+    IL_083e: ldnull
+    IL_083f: callvirt System.Boolean TheForest.Items.Craft.CraftingCog::ApplyWeaponStatsUpgrades(System.Int32,System.Int32,TheForest.Items.Craft.WeaponStatUpgrade[],System.Boolean,System.Int32,TheForest.Items.Inventory.ItemProperties)
+    IL_0844: pop
+    IL_0845: ldarg.0
+    IL_0846: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_084b: call TheForest.Items.Inventory.PlayerInventory/ItemsUpgradeCountersDict TheForest.Items.Inventory.PlayerInventory::get_ItemsUpgradeCounters()
+    IL_0850: ldloc.s V_24
+    IL_0852: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory/SerializableItemUpgradeCounters::_itemId
+    IL_0857: callvirt !1 System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Inventory.PlayerInventory/UpgradeCounterDict>::get_Item(!0)
+    IL_085c: ldloc.s V_26
+    IL_085e: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory/SerializableUpgradeCounter::_upgradeItemId
+    IL_0863: ldloc.s V_26
+    IL_0865: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory/SerializableUpgradeCounter::_amount
+    IL_086a: callvirt System.Void System.Collections.Generic.Dictionary`2<System.Int32,System.Int32>::set_Item(!0,!1)
+    IL_086f: ldloc.s V_25
+    IL_0871: ldc.i4.1
+    IL_0872: add
+    IL_0873: stloc.s V_25
+    IL_0875: ldloc.s V_25
+    IL_0877: ldloc.s V_24
+    IL_0879: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory/SerializableItemUpgradeCounters::_count
+    IL_087e: blt IL_07eb
+    IL_0883: ldloc.s V_23
+    IL_0885: ldc.i4.1
+    IL_0886: add
+    IL_0887: stloc.s V_23
+    IL_0889: ldloc.s V_23
+    IL_088b: ldarg.0
+    IL_088c: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_0891: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory::_upgradeCountersCount
+    IL_0896: blt IL_079b
+    IL_089b: leave IL_08ae
+    IL_08a0: stloc.s V_27
+    IL_08a2: ldloc.s V_27
+    IL_08a4: call System.Void UnityEngine.Debug::LogException(System.Exception)
+    IL_08a9: leave IL_08ae
+    IL_08ae: ldc.i4.0
+    IL_08af: stloc.s V_28
+    IL_08b1: br IL_08d3
+    IL_08b6: ldarg.0
+    IL_08b7: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_08bc: ldfld System.Collections.Generic.List`1<TheForest.Items.Craft.UpgradeViewReceiver> TheForest.Items.Inventory.PlayerInventory::_upgradeViewReceivers
+    IL_08c1: ldloc.s V_28
+    IL_08c3: callvirt !0 System.Collections.Generic.List`1<TheForest.Items.Craft.UpgradeViewReceiver>::get_Item(System.Int32)
+    IL_08c8: callvirt System.Void TheForest.Items.Craft.UpgradeViewReceiver::OnDeserialized()
+    IL_08cd: ldloc.s V_28
+    IL_08cf: ldc.i4.1
+    IL_08d0: add
+    IL_08d1: stloc.s V_28
+    IL_08d3: ldloc.s V_28
+    IL_08d5: ldarg.0
+    IL_08d6: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$this
+    IL_08db: ldfld System.Collections.Generic.List`1<TheForest.Items.Craft.UpgradeViewReceiver> TheForest.Items.Inventory.PlayerInventory::_upgradeViewReceivers
+    IL_08e0: callvirt System.Int32 System.Collections.Generic.List`1<TheForest.Items.Craft.UpgradeViewReceiver>::get_Count()
+    IL_08e5: blt IL_08b6
+    IL_08ea: leave IL_08fd
+    IL_08ef: stloc.s V_29
+    IL_08f1: ldloc.s V_29
+    IL_08f3: call System.Void UnityEngine.Debug::LogException(System.Exception)
+    IL_08f8: leave IL_08fd
+    IL_08fd: ldsfld TheForest.Items.World.QuickSelectViews[] TheForest.Utils.LocalPlayer::QuickSelectViews
+    IL_0902: stloc.s V_31
+    IL_0904: ldc.i4.0
+    IL_0905: stloc.s V_32
+    IL_0907: br IL_0927
+    IL_090c: ldloc.s V_31
+    IL_090e: ldloc.s V_32
+    IL_0910: ldelem.ref
+    IL_0911: stloc.s V_30
+    IL_0913: ldloc.s V_30
+    IL_0915: callvirt System.Void TheForest.Items.World.QuickSelectViews::Awake()
+    IL_091a: ldloc.s V_30
+    IL_091c: callvirt System.Void TheForest.Items.World.QuickSelectViews::ShowLocalPlayerViews()
+    IL_0921: ldloc.s V_32
+    IL_0923: ldc.i4.1
+    IL_0924: add
+    IL_0925: stloc.s V_32
+    IL_0927: ldloc.s V_32
+    IL_0929: ldloc.s V_31
+    IL_092b: ldlen
+    IL_092c: conv.i4
+    IL_092d: blt IL_090c
+    IL_0932: leave IL_0945
+    IL_0937: stloc.s V_33
+    IL_0939: ldloc.s V_33
+    IL_093b: call System.Void UnityEngine.Debug::LogException(System.Exception)
+    IL_0940: leave IL_0945
+    IL_0945: leave IL_0955
+    IL_094a: ldloc.1
+    IL_094b: brfalse.s IL_094e
+    IL_094d: endfinally
+    IL_094e: ldarg.0
+    IL_094f: call System.Void TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::<>__Finally0()
+    IL_0954: endfinally
+    IL_0955: ldarg.0
+    IL_0956: ldc.i4.m1
+    IL_0957: stfld System.Int32 TheForest.Items.Inventory.PlayerInventory/<OnDeserialized>c__Iterator0::$PC
+    IL_095c: ldc.i4.0
+    IL_095d: ret
+    IL_095e: ldc.i4.1
+    IL_095f: ret
+
+
+# 1 match(es)
+######## PlayerInventory::Equip
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : PlayerInventory::Equip
+
+=== TheForest.Items.Inventory.PlayerInventory::Equip ===
+    IL_0000: ldarg.1
+    IL_0001: ldarg.0
+    IL_0002: call TheForest.Items.Special.LogControler TheForest.Items.Inventory.PlayerInventory::get_Logs()
+    IL_0007: ldfld System.Int32 TheForest.Items.Special.LogControler::_logItemId
+    IL_000c: bne.un IL_003a
+    IL_0011: ldarg.0
+    IL_0012: call TheForest.Items.Special.LogControler TheForest.Items.Inventory.PlayerInventory::get_Logs()
+    IL_0017: callvirt System.Boolean TheForest.Items.Special.LogControler::Lift()
+    IL_001c: brfalse IL_0038
+    IL_0021: ldsfld TheForest.Tools.EventRegistry TheForest.Tools.EventRegistry::Player
+    IL_0026: ldsfld System.Object TheForest.Tools.TfEvent::EquippedItem
+    IL_002b: ldarg.1
+    IL_002c: box System.Int32
+    IL_0031: callvirt System.Void TheForest.Tools.EventRegistry::Publish(System.Object,System.Object)
+    IL_0036: ldc.i4.1
+    IL_0037: ret
+    IL_0038: ldc.i4.0
+    IL_0039: ret
+    IL_003a: ldarg.0
+    IL_003b: ldarg.1
+    IL_003c: ldc.i4.0
+    IL_003d: call System.Int32 TheForest.Items.Inventory.PlayerInventory::AmountOf(System.Int32,System.Boolean)
+    IL_0042: stloc.0
+    IL_0043: ldarg.2
+    IL_0044: brfalse IL_006d
+    IL_0049: ldloc.0
+    IL_004a: ldc.i4.1
+    IL_004b: add
+    IL_004c: stloc.0
+    IL_004d: ldarg.1
+    IL_004e: call TheForest.Items.Item TheForest.Items.ItemDatabase::ItemById(System.Int32)
+    IL_0053: ldfld System.Int32 TheForest.Items.Item::_maxAmount
+    IL_0058: ldc.i4.0
+    IL_0059: ble IL_006d
+    IL_005e: ldloc.0
+    IL_005f: ldarg.0
+    IL_0060: ldarg.1
+    IL_0061: call System.Int32 TheForest.Items.Inventory.PlayerInventory::GetMaxAmountOf(System.Int32)
+    IL_0066: ble IL_006d
+    IL_006b: ldc.i4.0
+    IL_006c: ret
+    IL_006d: ldloc.0
+    IL_006e: ldc.i4.0
+    IL_006f: ble IL_00c1
+    IL_0074: ldarg.0
+    IL_0075: ldarg.0
+    IL_0076: ldfld System.Collections.Generic.Dictionary`2<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>> TheForest.Items.Inventory.PlayerInventory::_inventoryItemViewsCache
+    IL_007b: ldarg.1
+    IL_007c: callvirt !1 System.Collections.Generic.Dictionary`2<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>>::get_Item(!0)
+    IL_0081: ldloc.0
+    IL_0082: ldarg.0
+    IL_0083: ldfld System.Collections.Generic.Dictionary`2<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>> TheForest.Items.Inventory.PlayerInventory::_inventoryItemViewsCache
+    IL_0088: ldarg.1
+    IL_0089: callvirt !1 System.Collections.Generic.Dictionary`2<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>>::get_Item(!0)
+    IL_008e: callvirt System.Int32 System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>::get_Count()
+    IL_0093: call System.Int32 UnityEngine.Mathf::Min(System.Int32,System.Int32)
+    IL_0098: ldc.i4.1
+    IL_0099: sub
+    IL_009a: callvirt !0 System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>::get_Item(System.Int32)
+    IL_009f: ldarg.2
+    IL_00a0: call System.Boolean TheForest.Items.Inventory.PlayerInventory::Equip(TheForest.Items.Inventory.InventoryItemView,System.Boolean)
+    IL_00a5: brfalse IL_00c1
+    IL_00aa: ldsfld TheForest.Tools.EventRegistry TheForest.Tools.EventRegistry::Player
+    IL_00af: ldsfld System.Object TheForest.Tools.TfEvent::EquippedItem
+    IL_00b4: ldarg.1
+    IL_00b5: box System.Int32
+    IL_00ba: callvirt System.Void TheForest.Tools.EventRegistry::Publish(System.Object,System.Object)
+    IL_00bf: ldc.i4.1
+    IL_00c0: ret
+    IL_00c1: ldc.i4.0
+    IL_00c2: ret
+
+=== TheForest.Items.Inventory.PlayerInventory::Equip ===
+    IL_0000: ldarg.1
+    IL_0001: ldnull
+    IL_0002: call System.Boolean UnityEngine.Object::op_Inequality(UnityEngine.Object,UnityEngine.Object)
+    IL_0007: brfalse IL_0108
+    IL_000c: ldarg.0
+    IL_000d: ldc.r4 3.4028235E+38
+    IL_0012: stfld System.Single TheForest.Items.Inventory.PlayerInventory::_equipPreviousTime
+    IL_0017: ldarg.1
+    IL_0018: callvirt TheForest.Items.Item TheForest.Items.Inventory.InventoryItemView::get_ItemCache()
+    IL_001d: ldfld TheForest.Items.Item/EquipmentSlot TheForest.Items.Item::_equipmentSlot
+    IL_0022: stloc.0
+    IL_0023: ldarg.0
+    IL_0024: call TheForest.Items.Special.LogControler TheForest.Items.Inventory.PlayerInventory::get_Logs()
+    IL_0029: callvirt System.Boolean TheForest.Items.Special.LogControler::get_HasLogs()
+    IL_002e: brfalse IL_003a
+    IL_0033: ldloc.0
+    IL_0034: ldc.i4.1
+    IL_0035: bne.un IL_0101
+    IL_003a: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_003f: ldfld System.Boolean playerAnimatorControl::carry
+    IL_0044: brfalse IL_0050
+    IL_0049: ldloc.0
+    IL_004a: ldc.i4.1
+    IL_004b: bne.un IL_0101
+    IL_0050: ldsfld TheForest.Buildings.Creation.Create TheForest.Utils.LocalPlayer::Create
+    IL_0055: ldfld System.Boolean TheForest.Buildings.Creation.Create::CreateMode
+    IL_005a: brfalse IL_0074
+    IL_005f: ldarg.1
+    IL_0060: callvirt TheForest.Items.Item TheForest.Items.Inventory.InventoryItemView::get_ItemCache()
+    IL_0065: ldc.i4 4672
+    IL_006a: callvirt System.Boolean TheForest.Items.Item::MatchType(TheForest.Items.Item/Types)
+    IL_006f: brtrue IL_0101
+    IL_0074: ldarg.1
+    IL_0075: ldarg.0
+    IL_0076: ldfld TheForest.Items.Inventory.InventoryItemView[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlots
+    IL_007b: ldloc.0
+    IL_007c: ldelem.ref
+    IL_007d: call System.Boolean UnityEngine.Object::op_Inequality(UnityEngine.Object,UnityEngine.Object)
+    IL_0082: brtrue IL_008d
+    IL_0087: ldarg.2
+    IL_0088: brfalse IL_0101
+    IL_008d: ldarg.0
+    IL_008e: ldloc.0
+    IL_008f: call System.Boolean TheForest.Items.Inventory.PlayerInventory::IsSlotLocked(TheForest.Items.Item/EquipmentSlot)
+    IL_0094: brtrue IL_0101
+    IL_0099: ldarg.1
+    IL_009a: callvirt TheForest.Items.Item TheForest.Items.Inventory.InventoryItemView::get_ItemCache()
+    IL_009f: ldc.i4 128
+    IL_00a4: callvirt System.Boolean TheForest.Items.Item::MatchType(TheForest.Items.Item/Types)
+    IL_00a9: brfalse IL_00ca
+    IL_00ae: ldarg.0
+    IL_00af: call System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Special.SpecialItemControlerBase> TheForest.Items.Inventory.PlayerInventory::get_SpecialItemsControlers()
+    IL_00b4: ldarg.1
+    IL_00b5: ldfld System.Int32 TheForest.Items.Inventory.InventoryItemView::_itemId
+    IL_00ba: callvirt !1 System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Special.SpecialItemControlerBase>::get_Item(!0)
+    IL_00bf: ldc.i4.1
+    IL_00c0: callvirt System.Boolean TheForest.Items.Special.SpecialItemControlerBase::ToggleSpecial(System.Boolean)
+    IL_00c5: brfalse IL_0101
+    IL_00ca: ldarg.2
+    IL_00cb: brtrue IL_00e4
+    IL_00d0: ldarg.0
+    IL_00d1: ldarg.1
+    IL_00d2: ldfld System.Int32 TheForest.Items.Inventory.InventoryItemView::_itemId
+    IL_00d7: ldc.i4.1
+    IL_00d8: ldc.i4.0
+    IL_00d9: ldc.i4.0
+    IL_00da: call System.Boolean TheForest.Items.Inventory.PlayerInventory::RemoveItem(System.Int32,System.Int32,System.Boolean,System.Boolean)
+    IL_00df: brfalse IL_00fc
+    IL_00e4: ldarg.0
+    IL_00e5: ldloc.0
+    IL_00e6: call System.Void TheForest.Items.Inventory.PlayerInventory::LockEquipmentSlot(TheForest.Items.Item/EquipmentSlot)
+    IL_00eb: ldarg.0
+    IL_00ec: ldarg.0
+    IL_00ed: ldloc.0
+    IL_00ee: ldarg.1
+    IL_00ef: call System.Collections.IEnumerator TheForest.Items.Inventory.PlayerInventory::EquipSequence(TheForest.Items.Item/EquipmentSlot,TheForest.Items.Inventory.InventoryItemView)
+    IL_00f4: call UnityEngine.Coroutine UnityEngine.MonoBehaviour::StartCoroutine(System.Collections.IEnumerator)
+    IL_00f9: pop
+    IL_00fa: ldc.i4.1
+    IL_00fb: ret
+    IL_00fc: br IL_0103
+    IL_0101: ldc.i4.0
+    IL_0102: ret
+    IL_0103: br IL_011d
+    IL_0108: ldarg.0
+    IL_0109: call System.String UnityEngine.Object::get_name()
+    IL_010e: ldstr " is trying to equip a null object"
+    IL_0113: call System.String System.String::Concat(System.String,System.String)
+    IL_0118: call System.Void UnityEngine.Debug::LogWarning(System.Object)
+    IL_011d: ldc.i4.0
+    IL_011e: ret
+
+=== TheForest.Items.Inventory.PlayerInventory::EquipSequence ===
+    IL_0000: newobj System.Void TheForest.Items.Inventory.PlayerInventory/<EquipSequence>c__Iterator1::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ldarg.1
+    IL_0008: stfld TheForest.Items.Item/EquipmentSlot TheForest.Items.Inventory.PlayerInventory/<EquipSequence>c__Iterator1::slot
+    IL_000d: ldloc.0
+    IL_000e: ldarg.2
+    IL_000f: stfld TheForest.Items.Inventory.InventoryItemView TheForest.Items.Inventory.PlayerInventory/<EquipSequence>c__Iterator1::itemView
+    IL_0014: ldloc.0
+    IL_0015: ldarg.0
+    IL_0016: stfld TheForest.Items.Inventory.PlayerInventory TheForest.Items.Inventory.PlayerInventory/<EquipSequence>c__Iterator1::$this
+    IL_001b: ldloc.0
+    IL_001c: ret
+
+=== TheForest.Items.Inventory.PlayerInventory::EquipPreviousUtility ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld TheForest.Items.Inventory.InventoryItemView[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsPrevious
+    IL_0006: ldc.i4.1
+    IL_0007: ldelem.ref
+    IL_0008: ldnull
+    IL_0009: call System.Boolean UnityEngine.Object::op_Inequality(UnityEngine.Object,UnityEngine.Object)
+    IL_000e: brfalse IL_004f
+    IL_0013: ldarg.0
+    IL_0014: ldfld TheForest.Items.Inventory.InventoryItemView[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsPrevious
+    IL_0019: ldc.i4.1
+    IL_001a: ldelem.ref
+    IL_001b: ldarg.0
+    IL_001c: ldfld TheForest.Items.Inventory.InventoryItemView TheForest.Items.Inventory.PlayerInventory::_noEquipedItem
+    IL_0021: call System.Boolean UnityEngine.Object::op_Inequality(UnityEngine.Object,UnityEngine.Object)
+    IL_0026: brfalse IL_004f
+    IL_002b: ldarg.0
+    IL_002c: ldarg.0
+    IL_002d: ldfld TheForest.Items.Inventory.InventoryItemView[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsPrevious
+    IL_0032: ldc.i4.1
+    IL_0033: ldelem.ref
+    IL_0034: ldfld System.Int32 TheForest.Items.Inventory.InventoryItemView::_itemId
+    IL_0039: ldc.i4.0
+    IL_003a: call System.Boolean TheForest.Items.Inventory.PlayerInventory::Equip(System.Int32,System.Boolean)
+    IL_003f: pop
+    IL_0040: ldarg.1
+    IL_0041: brtrue IL_004f
+    IL_0046: ldarg.0
+    IL_0047: ldfld TheForest.Items.Inventory.InventoryItemView[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsPrevious
+    IL_004c: ldc.i4.1
+    IL_004d: ldnull
+    IL_004e: stelem.ref
+    IL_004f: ret
+
+=== TheForest.Items.Inventory.PlayerInventory::EquipPreviousWeaponDelayed ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Single UnityEngine.Time::get_time()
+    IL_0006: ldc.r4 0.45
+    IL_000b: add
+    IL_000c: stfld System.Single TheForest.Items.Inventory.PlayerInventory::_equipPreviousTime
+    IL_0011: ret
+
+=== TheForest.Items.Inventory.PlayerInventory::EquipPreviousWeapon ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Boolean TheForest.Items.Inventory.PlayerInventory::EquipPreviousOverride()
+    IL_0006: brtrue IL_00cd
+    IL_000b: ldarg.0
+    IL_000c: ldfld TheForest.Items.Inventory.InventoryItemView[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsPrevious
+    IL_0011: ldc.i4.0
+    IL_0012: ldelem.ref
+    IL_0013: ldarg.0
+    IL_0014: ldfld TheForest.Items.Inventory.InventoryItemView TheForest.Items.Inventory.PlayerInventory::_noEquipedItem
+    IL_0019: call System.Boolean UnityEngine.Object::op_Inequality(UnityEngine.Object,UnityEngine.Object)
+    IL_001e: brfalse IL_00cd
+    IL_0023: ldarg.0
+    IL_0024: ldc.r4 3.4028235E+38
+    IL_0029: stfld System.Single TheForest.Items.Inventory.PlayerInventory::_equipPreviousTime
+    IL_002e: ldarg.0
+    IL_002f: ldfld TheForest.Items.Inventory.InventoryItemView[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsPrevious
+    IL_0034: ldc.i4.0
+    IL_0035: ldelem.ref
+    IL_0036: ldnull
+    IL_0037: call System.Boolean UnityEngine.Object::op_Inequality(UnityEngine.Object,UnityEngine.Object)
+    IL_003c: brfalse IL_009a
+    IL_0041: ldarg.0
+    IL_0042: ldarg.0
+    IL_0043: ldfld TheForest.Items.Inventory.InventoryItemView[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsPrevious
+    IL_0048: ldc.i4.0
+    IL_0049: ldelem.ref
+    IL_004a: ldfld System.Int32 TheForest.Items.Inventory.InventoryItemView::_itemId
+    IL_004f: ldc.i4.0
+    IL_0050: call System.Boolean TheForest.Items.Inventory.PlayerInventory::Equip(System.Int32,System.Boolean)
+    IL_0055: brfalse IL_0068
+    IL_005a: ldarg.0
+    IL_005b: ldfld TheForest.Items.Inventory.InventoryItemView[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsPrevious
+    IL_0060: ldc.i4.0
+    IL_0061: ldnull
+    IL_0062: stelem.ref
+    IL_0063: br IL_0095
+    IL_0068: ldarg.0
+    IL_0069: ldarg.0
+    IL_006a: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory::_defaultWeaponItemId
+    IL_006f: ldc.i4.0
+    IL_0070: call System.Boolean TheForest.Items.Inventory.PlayerInventory::Equip(System.Int32,System.Boolean)
+    IL_0075: pop
+    IL_0076: ldarg.0
+    IL_0077: ldfld TheForest.Items.Inventory.InventoryItemView[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsPrevious
+    IL_007c: ldc.i4.0
+    IL_007d: ldarg.0
+    IL_007e: ldfld System.Collections.Generic.Dictionary`2<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>> TheForest.Items.Inventory.PlayerInventory::_inventoryItemViewsCache
+    IL_0083: ldarg.0
+    IL_0084: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory::_defaultWeaponItemId
+    IL_0089: callvirt !1 System.Collections.Generic.Dictionary`2<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>>::get_Item(!0)
+    IL_008e: ldc.i4.0
+    IL_008f: callvirt !0 System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>::get_Item(System.Int32)
+    IL_0094: stelem.ref
+    IL_0095: br IL_00cd
+    IL_009a: ldarg.1
+    IL_009b: brfalse IL_00cd
+    IL_00a0: ldarg.0
+    IL_00a1: ldarg.0
+    IL_00a2: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory::_defaultWeaponItemId
+    IL_00a7: ldc.i4.0
+    IL_00a8: call System.Boolean TheForest.Items.Inventory.PlayerInventory::Equip(System.Int32,System.Boolean)
+    IL_00ad: pop
+    IL_00ae: ldarg.0
+    IL_00af: ldfld TheForest.Items.Inventory.InventoryItemView[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsPrevious
+    IL_00b4: ldc.i4.0
+    IL_00b5: ldarg.0
+    IL_00b6: ldfld System.Collections.Generic.Dictionary`2<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>> TheForest.Items.Inventory.PlayerInventory::_inventoryItemViewsCache
+    IL_00bb: ldarg.0
+    IL_00bc: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory::_defaultWeaponItemId
+    IL_00c1: callvirt !1 System.Collections.Generic.Dictionary`2<System.Int32,System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>>::get_Item(!0)
+    IL_00c6: ldc.i4.0
+    IL_00c7: callvirt !0 System.Collections.Generic.List`1<TheForest.Items.Inventory.InventoryItemView>::get_Item(System.Int32)
+    IL_00cc: stelem.ref
+    IL_00cd: ret
+
+=== TheForest.Items.Inventory.PlayerInventory::EquipPreviousOverride ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld TheForest.Items.Inventory.InventoryItemView[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsPreviousOverride
+    IL_0006: ldc.i4.0
+    IL_0007: ldelem.ref
+    IL_0008: ldarg.0
+    IL_0009: ldfld TheForest.Items.Inventory.InventoryItemView TheForest.Items.Inventory.PlayerInventory::_noEquipedItem
+    IL_000e: call System.Boolean UnityEngine.Object::op_Inequality(UnityEngine.Object,UnityEngine.Object)
+    IL_0013: brfalse IL_006c
+    IL_0018: ldarg.0
+    IL_0019: ldfld TheForest.Items.Inventory.InventoryItemView[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsPreviousOverride
+    IL_001e: ldc.i4.0
+    IL_001f: ldelem.ref
+    IL_0020: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0025: brfalse IL_006c
+    IL_002a: ldarg.0
+    IL_002b: ldarg.0
+    IL_002c: ldfld TheForest.Items.Inventory.InventoryItemView[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsPreviousOverride
+    IL_0031: ldc.i4.0
+    IL_0032: ldelem.ref
+    IL_0033: ldfld System.Int32 TheForest.Items.Inventory.InventoryItemView::_itemId
+    IL_0038: ldc.i4.0
+    IL_0039: call System.Boolean TheForest.Items.Inventory.PlayerInventory::Equip(System.Int32,System.Boolean)
+    IL_003e: brfalse IL_005e
+    IL_0043: ldarg.0
+    IL_0044: ldc.r4 3.4028235E+38
+    IL_0049: stfld System.Single TheForest.Items.Inventory.PlayerInventory::_equipPreviousTime
+    IL_004e: ldarg.0
+    IL_004f: ldfld TheForest.Items.Inventory.InventoryItemView[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsPreviousOverride
+    IL_0054: ldc.i4.0
+    IL_0055: ldarg.0
+    IL_0056: ldfld TheForest.Items.Inventory.InventoryItemView TheForest.Items.Inventory.PlayerInventory::_noEquipedItem
+    IL_005b: stelem.ref
+    IL_005c: ldc.i4.1
+    IL_005d: ret
+    IL_005e: ldarg.0
+    IL_005f: ldfld TheForest.Items.Inventory.InventoryItemView[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlotsPreviousOverride
+    IL_0064: ldc.i4.0
+    IL_0065: ldarg.0
+    IL_0066: ldfld TheForest.Items.Inventory.InventoryItemView TheForest.Items.Inventory.PlayerInventory::_noEquipedItem
+    IL_006b: stelem.ref
+    IL_006c: ldc.i4.0
+    IL_006d: ret
+
+
+# 7 match(es)
+######## PlayerInventory::HideAllEquiped
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : PlayerInventory::HideAllEquiped
+
+=== TheForest.Items.Inventory.PlayerInventory::HideAllEquiped ===
+    IL_0000: ldarg.1
+    IL_0001: brtrue IL_0059
+    IL_0006: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_000b: ldfld System.Boolean playerAnimatorControl::carry
+    IL_0010: brfalse IL_0025
+    IL_0015: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_001a: callvirt UnityEngine.GameObject playerAnimatorControl::DropBody()
+    IL_001f: pop
+    IL_0020: br IL_0059
+    IL_0025: ldarg.0
+    IL_0026: call TheForest.Items.Special.LogControler TheForest.Items.Inventory.PlayerInventory::get_Logs()
+    IL_002b: callvirt System.Boolean TheForest.Items.Special.LogControler::get_HasLogs()
+    IL_0030: brfalse IL_0059
+    IL_0035: ldarg.0
+    IL_0036: call TheForest.Items.Special.LogControler TheForest.Items.Inventory.PlayerInventory::get_Logs()
+    IL_003b: ldc.i4.0
+    IL_003c: ldc.i4.1
+    IL_003d: ldc.i4.0
+    IL_003e: ldnull
+    IL_003f: callvirt System.Boolean TheForest.Items.Special.LogControler::PutDown(System.Boolean,System.Boolean,System.Boolean,UnityEngine.GameObject)
+    IL_0044: brfalse IL_0059
+    IL_0049: ldarg.0
+    IL_004a: call TheForest.Items.Special.LogControler TheForest.Items.Inventory.PlayerInventory::get_Logs()
+    IL_004f: ldc.i4.0
+    IL_0050: ldc.i4.1
+    IL_0051: ldc.i4.0
+    IL_0052: ldnull
+    IL_0053: callvirt System.Boolean TheForest.Items.Special.LogControler::PutDown(System.Boolean,System.Boolean,System.Boolean,UnityEngine.GameObject)
+    IL_0058: pop
+    IL_0059: ldarg.0
+    IL_005a: ldc.i4.1
+    IL_005b: call System.Boolean TheForest.Items.Inventory.PlayerInventory::IsSlotEmpty(TheForest.Items.Item/EquipmentSlot)
+    IL_0060: brtrue IL_006c
+    IL_0065: ldarg.0
+    IL_0066: ldc.i4.1
+    IL_0067: call System.Void TheForest.Items.Inventory.PlayerInventory::MemorizeItem(TheForest.Items.Item/EquipmentSlot)
+    IL_006c: ldarg.0
+    IL_006d: ldc.i4.0
+    IL_006e: call System.Boolean TheForest.Items.Inventory.PlayerInventory::IsSlotEmpty(TheForest.Items.Item/EquipmentSlot)
+    IL_0073: brtrue IL_0085
+    IL_0078: ldarg.2
+    IL_0079: brtrue IL_0085
+    IL_007e: ldarg.0
+    IL_007f: ldc.i4.0
+    IL_0080: call System.Void TheForest.Items.Inventory.PlayerInventory::MemorizeItem(TheForest.Items.Item/EquipmentSlot)
+    IL_0085: ldarg.0
+    IL_0086: call System.Void TheForest.Items.Inventory.PlayerInventory::StashLeftHand()
+    IL_008b: ldarg.0
+    IL_008c: ldc.i4.0
+    IL_008d: call System.Void TheForest.Items.Inventory.PlayerInventory::StashEquipedWeapon(System.Boolean)
+    IL_0092: ret
+
+
+# 1 match(es)
+######## PlaneCrashController::
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : PlaneCrashController::
+
+=== PlaneCrashController::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_0006: stfld UnityEngine.Vector3 PlaneCrashController::planePosition
+    IL_000b: ldarg.0
+    IL_000c: call System.Void UnityEngine.MonoBehaviour::.ctor()
+    IL_0011: ret
+
+=== PlaneCrashController::Start ===
+    IL_0000: ldarg.0
+    IL_0001: stsfld PlaneCrashController TheForest.Utils.Scene::PlaneCrash
+    IL_0006: ret
+
+=== PlaneCrashController::DisablePlaneCrash ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.0
+    IL_0002: stfld System.Boolean PlaneCrashController::ShowCrash
+    IL_0007: ldsfld TriggerCutScene TheForest.Utils.Scene::TriggerCutScene
+    IL_000c: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0011: brfalse IL_0020
+    IL_0016: ldsfld TriggerCutScene TheForest.Utils.Scene::TriggerCutScene
+    IL_001b: callvirt System.Void TriggerCutScene::StopSounds()
+    IL_0020: ldsfld TriggerCutScene TheForest.Utils.Scene::TriggerCutScene
+    IL_0025: callvirt UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_002a: callvirt UnityEngine.Transform UnityEngine.Transform::get_parent()
+    IL_002f: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0034: call System.Void UnityEngine.Object::Destroy(UnityEngine.Object)
+    IL_0039: ret
+
+=== PlaneCrashController::InitPlaneCrashSequence ===
+    IL_0000: newobj System.Void PlaneCrashController/<InitPlaneCrashSequence>c__Iterator0::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ldarg.0
+    IL_0008: stfld PlaneCrashController PlaneCrashController/<InitPlaneCrashSequence>c__Iterator0::$this
+    IL_000d: ldloc.0
+    IL_000e: ret
+
+=== PlaneCrashController::OnDeserialized ===
+    IL_0000: ldsfld System.Boolean SteamDSConfig::isDedicatedServer
+    IL_0005: brfalse IL_0015
+    IL_000a: ldarg.0
+    IL_000b: call System.Void PlaneCrashController::setupCrashedPlane()
+    IL_0010: br IL_0025
+    IL_0015: ldarg.0
+    IL_0016: ldstr "setupCrashedPlane"
+    IL_001b: ldc.r4 0.3
+    IL_0020: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_0025: ret
+
+=== PlaneCrashController::OnSerializing ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld UnityEngine.GameObject PlaneCrashController::spawnedHullPrefab
+    IL_0006: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_000b: brtrue IL_0020
+    IL_0010: ldarg.0
+    IL_0011: ldstr "planeCrash"
+    IL_0016: call UnityEngine.GameObject UnityEngine.GameObject::FindGameObjectWithTag(System.String)
+    IL_001b: stfld UnityEngine.GameObject PlaneCrashController::spawnedHullPrefab
+    IL_0020: ldarg.0
+    IL_0021: ldfld UnityEngine.Vector3 PlaneCrashController::planePosition
+    IL_0026: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_002b: call System.Single UnityEngine.Vector3::Distance(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_0030: ldc.r4 1
+    IL_0035: bge.un IL_00e1
+    IL_003a: ldarg.0
+    IL_003b: ldfld UnityEngine.Transform PlaneCrashController::savePos
+    IL_0040: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0045: brtrue IL_005f
+    IL_004a: ldarg.0
+    IL_004b: ldstr "savePlanePos"
+    IL_0050: call UnityEngine.GameObject UnityEngine.GameObject::FindGameObjectWithTag(System.String)
+    IL_0055: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_005a: stfld UnityEngine.Transform PlaneCrashController::savePos
+    IL_005f: ldarg.0
+    IL_0060: ldfld UnityEngine.Transform PlaneCrashController::savePos
+    IL_0065: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_006a: ldarg.0
+    IL_006b: ldfld UnityEngine.GameObject PlaneCrashController::spawnedHullPrefab
+    IL_0070: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_0075: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_007a: call System.Single UnityEngine.Vector3::Distance(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_007f: ldc.r4 0.1
+    IL_0084: ble.un IL_00bf
+    IL_0089: ldarg.0
+    IL_008a: ldfld UnityEngine.Transform PlaneCrashController::savePos
+    IL_008f: ldarg.0
+    IL_0090: ldfld UnityEngine.GameObject PlaneCrashController::spawnedHullPrefab
+    IL_0095: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_009a: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_009f: callvirt System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)
+    IL_00a4: ldarg.0
+    IL_00a5: ldfld UnityEngine.Transform PlaneCrashController::savePos
+    IL_00aa: ldarg.0
+    IL_00ab: ldfld UnityEngine.GameObject PlaneCrashController::spawnedHullPrefab
+    IL_00b0: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_00b5: callvirt UnityEngine.Quaternion UnityEngine.Transform::get_rotation()
+    IL_00ba: callvirt System.Void UnityEngine.Transform::set_rotation(UnityEngine.Quaternion)
+    IL_00bf: ldarg.0
+    IL_00c0: ldarg.0
+    IL_00c1: ldfld UnityEngine.Transform PlaneCrashController::savePos
+    IL_00c6: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_00cb: stfld UnityEngine.Vector3 PlaneCrashController::planePosition
+    IL_00d0: ldarg.0
+    IL_00d1: ldarg.0
+    IL_00d2: ldfld UnityEngine.Transform PlaneCrashController::savePos
+    IL_00d7: callvirt UnityEngine.Quaternion UnityEngine.Transform::get_rotation()
+    IL_00dc: stfld UnityEngine.Quaternion PlaneCrashController::planeRotation
+    IL_00e1: ret
+
+=== PlaneCrashController::setupCrashedPlane ===
+    IL_0000: ldstr "savePlanePos"
+    IL_0005: call UnityEngine.GameObject UnityEngine.GameObject::FindGameObjectWithTag(System.String)
+    IL_000a: stloc.0
+    IL_000b: ldarg.0
+    IL_000c: ldfld UnityEngine.Vector3 PlaneCrashController::planePosition
+    IL_0011: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_0016: call System.Single UnityEngine.Vector3::Distance(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_001b: ldc.r4 1
+    IL_0020: ble.un IL_0094
+    IL_0025: ldloc.0
+    IL_0026: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_002b: brtrue IL_0062
+    IL_0030: ldstr "PlanePos"
+    IL_0035: newobj System.Void UnityEngine.GameObject::.ctor(System.String)
+    IL_003a: stloc.0
+    IL_003b: ldloc.0
+    IL_003c: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_0041: ldarg.0
+    IL_0042: ldfld UnityEngine.Vector3 PlaneCrashController::planePosition
+    IL_0047: callvirt System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)
+    IL_004c: ldloc.0
+    IL_004d: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_0052: ldarg.0
+    IL_0053: ldfld UnityEngine.Quaternion PlaneCrashController::planeRotation
+    IL_0058: callvirt System.Void UnityEngine.Transform::set_rotation(UnityEngine.Quaternion)
+    IL_005d: br IL_0094
+    IL_0062: ldloc.0
+    IL_0063: callvirt !!0 UnityEngine.GameObject::GetComponent<EmptyObjectIdentifier>()
+    IL_0068: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_006d: brfalse IL_0094
+    IL_0072: ldloc.0
+    IL_0073: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_0078: ldarg.0
+    IL_0079: ldfld UnityEngine.Vector3 PlaneCrashController::planePosition
+    IL_007e: callvirt System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)
+    IL_0083: ldloc.0
+    IL_0084: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_0089: ldarg.0
+    IL_008a: ldfld UnityEngine.Quaternion PlaneCrashController::planeRotation
+    IL_008f: callvirt System.Void UnityEngine.Transform::set_rotation(UnityEngine.Quaternion)
+    IL_0094: ldloc.0
+    IL_0095: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_009a: brfalse IL_00ab
+    IL_009f: ldarg.0
+    IL_00a0: ldloc.0
+    IL_00a1: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_00a6: call System.Void PlaneCrashController::setupCrashedPlane(UnityEngine.Transform)
+    IL_00ab: ret
+
+=== PlaneCrashController::SetupCrashedPlane_MP ===
+    IL_0000: ldstr "MPHostPlanePos"
+    IL_0005: newobj System.Void UnityEngine.GameObject::.ctor(System.String)
+    IL_000a: call UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_000f: stloc.0
+    IL_0010: ldloc.0
+    IL_0011: ldsfld CoopServerInfo CoopServerInfo::Instance
+    IL_0016: callvirt !0 Bolt.EntityBehaviour`1<ICoopServerInfo>::get_state()
+    IL_001b: callvirt UnityEngine.Vector3 ICoopServerInfo::get_PlanePosition()
+    IL_0020: callvirt System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)
+    IL_0025: ldloc.0
+    IL_0026: ldsfld CoopServerInfo CoopServerInfo::Instance
+    IL_002b: callvirt !0 Bolt.EntityBehaviour`1<ICoopServerInfo>::get_state()
+    IL_0030: callvirt UnityEngine.Quaternion ICoopServerInfo::get_PlaneRotation()
+    IL_0035: callvirt System.Void UnityEngine.Transform::set_rotation(UnityEngine.Quaternion)
+    IL_003a: ldarg.0
+    IL_003b: ldloc.0
+    IL_003c: call System.Void PlaneCrashController::setupCrashedPlane(UnityEngine.Transform)
+    IL_0041: ret
+
+=== PlaneCrashController::setupCrashedPlane ===
+    IL_0000: ldsfld UnityEngine.GameObject TheForest.Utils.Scene::PlaneCrashAnimGO
+    IL_0005: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_000a: brfalse IL_0019
+    IL_000f: ldsfld UnityEngine.GameObject TheForest.Utils.Scene::PlaneCrashAnimGO
+    IL_0014: call System.Void UnityEngine.Object::Destroy(UnityEngine.Object)
+    IL_0019: ldarg.0
+    IL_001a: ldarg.1
+    IL_001b: stfld UnityEngine.Transform PlaneCrashController::savePos
+    IL_0020: ldarg.0
+    IL_0021: ldfld UnityEngine.Transform PlaneCrashController::savePos
+    IL_0026: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_002b: brfalse IL_004a
+    IL_0030: ldarg.0
+    IL_0031: ldstr "loadCrashPlane"
+    IL_0036: ldc.r4 0.15
+    IL_003b: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_0040: ldstr "fake plane loaded"
+    IL_0045: call System.Void UnityEngine.Debug::Log(System.Object)
+    IL_004a: ret
+
+=== PlaneCrashController::loadCrashPlane ===
+    IL_0000: ldarg.0
+    IL_0001: ldarg.0
+    IL_0002: ldfld UnityEngine.GameObject PlaneCrashController::savedHullPrefab
+    IL_0007: ldarg.0
+    IL_0008: ldfld UnityEngine.Transform PlaneCrashController::savePos
+    IL_000d: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0012: ldarg.0
+    IL_0013: ldfld UnityEngine.Transform PlaneCrashController::savePos
+    IL_0018: callvirt UnityEngine.Quaternion UnityEngine.Transform::get_rotation()
+    IL_001d: call !!0 UnityEngine.Object::Instantiate<UnityEngine.GameObject>(!!0,UnityEngine.Vector3,UnityEngine.Quaternion)
+    IL_0022: stfld UnityEngine.GameObject PlaneCrashController::spawnedHullPrefab
+    IL_0027: ldsfld System.Boolean CoopPeerStarter::DedicatedHost
+    IL_002c: brtrue IL_004c
+    IL_0031: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0036: callvirt TheForest.Items.Inventory.PlayerInventory/PlayerViews TheForest.Items.Inventory.PlayerInventory::get_CurrentView()
+    IL_003b: ldc.i4.m1
+    IL_003c: bne.un IL_004c
+    IL_0041: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0046: ldc.i4.0
+    IL_0047: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::set_CurrentView(TheForest.Items.Inventory.PlayerInventory/PlayerViews)
+    IL_004c: ldarg.0
+    IL_004d: ldc.i4.1
+    IL_004e: stfld System.Boolean PlaneCrashController::fakePlaneActive
+    IL_0053: ldsfld UnityEngine.GameObject TheForest.Utils.Scene::PlaneGreebles
+    IL_0058: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_005d: ldarg.0
+    IL_005e: ldfld UnityEngine.Transform PlaneCrashController::savePos
+    IL_0063: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0068: callvirt System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)
+    IL_006d: ldsfld UnityEngine.GameObject TheForest.Utils.Scene::PlaneGreebles
+    IL_0072: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_0077: ldarg.0
+    IL_0078: ldfld UnityEngine.Transform PlaneCrashController::savePos
+    IL_007d: callvirt UnityEngine.Quaternion UnityEngine.Transform::get_rotation()
+    IL_0082: callvirt System.Void UnityEngine.Transform::set_rotation(UnityEngine.Quaternion)
+    IL_0087: ldsfld UnityEngine.GameObject TheForest.Utils.Scene::PlaneGreebles
+    IL_008c: ldc.i4.1
+    IL_008d: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_0092: call System.Boolean BoltNetwork::get_isRunning()
+    IL_0097: brfalse IL_00a6
+    IL_009c: call System.Boolean BoltNetwork::get_isClient()
+    IL_00a1: brfalse IL_00a6
+    IL_00a6: ret
+
+
+# 10 match(es)
+######## GreebleZonesManager::
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : GreebleZonesManager::
+
+=== GreebleZonesManager::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void UnityEngine.MonoBehaviour::.ctor()
+    IL_0006: ret
+
+=== GreebleZonesManager::Awake ===
+    IL_0000: ldsfld System.Boolean LevelSerializer::IsDeserializing
+    IL_0005: brtrue IL_0010
+    IL_000a: ldarg.0
+    IL_000b: call System.Void GreebleZonesManager::InitNonProxied()
+    IL_0010: ldarg.0
+    IL_0011: ldftn System.Void GreebleZonesManager::CheckInCave()
+    IL_0017: newobj System.Void TheForest.Commons.Delegates.WsTask::.ctor(System.Object,System.IntPtr)
+    IL_001c: ldc.i4.0
+    IL_001d: call System.Void WorkScheduler::RegisterGlobal(TheForest.Commons.Delegates.WsTask,System.Boolean)
+    IL_0022: ret
+
+=== GreebleZonesManager::OnDestroy ===
+    IL_0000: ldarg.0
+    IL_0001: ldftn System.Void GreebleZonesManager::CheckInCave()
+    IL_0007: newobj System.Void TheForest.Commons.Delegates.WsTask::.ctor(System.Object,System.IntPtr)
+    IL_000c: call System.Void WorkScheduler::UnregisterGlobal(TheForest.Commons.Delegates.WsTask)
+    IL_0011: ret
+
+=== GreebleZonesManager::CheckInCave ===
+    IL_0000: call System.Boolean BoltNetwork::get_isRunning()
+    IL_0005: brtrue IL_0014
+    IL_000a: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_000f: brtrue IL_002d
+    IL_0014: call System.Boolean BoltNetwork::get_isRunning()
+    IL_0019: brfalse IL_002a
+    IL_001e: ldsfld sceneTracker TheForest.Utils.Scene::SceneTracker
+    IL_0023: callvirt System.Boolean sceneTracker::AreAllPlayersInCave()
+    IL_0028: br.s IL_002b
+    IL_002a: ldc.i4.0
+    IL_002b: br.s IL_002e
+    IL_002d: ldc.i4.1
+    IL_002e: stloc.0
+    IL_002f: ldloc.0
+    IL_0030: brtrue IL_0040
+    IL_0035: ldarg.0
+    IL_0036: ldfld System.Boolean GreebleZonesManager::_forcedUnload
+    IL_003b: brfalse IL_004b
+    IL_0040: ldarg.0
+    IL_0041: call System.Void GreebleZonesManager::Unload()
+    IL_0046: br IL_0051
+    IL_004b: ldarg.0
+    IL_004c: call System.Void GreebleZonesManager::Load()
+    IL_0051: ret
+
+=== GreebleZonesManager::ForcedUnload ===
+    IL_0000: ldarg.0
+    IL_0001: ldarg.1
+    IL_0002: stfld System.Boolean GreebleZonesManager::_forcedUnload
+    IL_0007: ret
+
+=== GreebleZonesManager::Load ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_0006: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_000b: brtrue IL_0028
+    IL_0010: ldarg.0
+    IL_0011: ldfld UnityEngine.AsyncOperation GreebleZonesManager::_loader
+    IL_0016: brtrue IL_0028
+    IL_001b: ldarg.0
+    IL_001c: ldarg.0
+    IL_001d: call System.Collections.IEnumerator GreebleZonesManager::LoadRoutine()
+    IL_0022: call UnityEngine.Coroutine UnityEngine.MonoBehaviour::StartCoroutine(System.Collections.IEnumerator)
+    IL_0027: pop
+    IL_0028: ret
+
+=== GreebleZonesManager::LoadRoutine ===
+    IL_0000: newobj System.Void GreebleZonesManager/<LoadRoutine>c__Iterator0::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ldarg.0
+    IL_0008: stfld GreebleZonesManager GreebleZonesManager/<LoadRoutine>c__Iterator0::$this
+    IL_000d: ldloc.0
+    IL_000e: ret
+
+=== GreebleZonesManager::Unload ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_0006: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_000b: brfalse IL_0048
+    IL_0010: ldarg.0
+    IL_0011: call System.Void GreebleZonesManager::OnSerializing()
+    IL_0016: ldarg.0
+    IL_0017: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_001c: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0021: call System.Void UnityEngine.Object::Destroy(UnityEngine.Object)
+    IL_0026: ldarg.0
+    IL_0027: ldnull
+    IL_0028: stfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_002d: ldarg.0
+    IL_002e: ldstr "DelayedCleanUp"
+    IL_0033: ldc.r4 0.1
+    IL_0038: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_003d: ldstr "MainSceneGreebles"
+    IL_0042: call UnityEngine.AsyncOperation UnityEngine.SceneManagement.SceneManager::UnloadSceneAsync(System.String)
+    IL_0047: pop
+    IL_0048: ret
+
+=== GreebleZonesManager::DelayedCleanUp ===
+    IL_0000: call UnityEngine.AsyncOperation TheForest.Utils.ResourcesHelper::UnloadUnusedAssets()
+    IL_0005: pop
+    IL_0006: ret
+
+=== GreebleZonesManager::ProxyLoaded ===
+    IL_0000: ldarg.0
+    IL_0001: ldarg.1
+    IL_0002: stfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_0007: call System.Boolean UnityEngine.Application::get_isPlaying()
+    IL_000c: brfalse IL_0017
+    IL_0011: ldarg.0
+    IL_0012: call System.Void GreebleZonesManager::InitProxy()
+    IL_0017: ret
+
+=== GreebleZonesManager::ProxyUnloaded ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_0006: ldarg.1
+    IL_0007: call System.Boolean UnityEngine.Object::op_Equality(UnityEngine.Object,UnityEngine.Object)
+    IL_000c: brfalse IL_0018
+    IL_0011: ldarg.0
+    IL_0012: ldnull
+    IL_0013: stfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_0018: ret
+
+=== GreebleZonesManager::InitProxy ===
+    IL_0000: call System.Boolean TheForest.Utils.GameSetup::get_IsNewGame()
+    IL_0005: brfalse IL_0103
+    IL_000a: ldarg.0
+    IL_000b: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_0010: ldfld GreebleZone[] GreebleZonesSceneProxy::_greebleZones
+    IL_0015: ldlen
+    IL_0016: conv.i4
+    IL_0017: ldarg.0
+    IL_0018: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_001d: ldlen
+    IL_001e: conv.i4
+    IL_001f: call System.Int32 UnityEngine.Mathf::Min(System.Int32,System.Int32)
+    IL_0024: stloc.0
+    IL_0025: ldc.i4.0
+    IL_0026: stloc.1
+    IL_0027: br IL_00f7
+    IL_002c: ldarg.0
+    IL_002d: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_0032: ldfld GreebleZone[] GreebleZonesSceneProxy::_greebleZones
+    IL_0037: ldloc.1
+    IL_0038: ldelem.ref
+    IL_0039: stloc.2
+    IL_003a: ldloc.2
+    IL_003b: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0040: brfalse IL_00f3
+    IL_0045: ldarg.0
+    IL_0046: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_004b: ldloc.1
+    IL_004c: ldelem.ref
+    IL_004d: stloc.3
+    IL_004e: ldloc.3
+    IL_004f: brtrue IL_0067
+    IL_0054: ldarg.0
+    IL_0055: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_005a: ldloc.1
+    IL_005b: newobj System.Void GreebleZonesManager/GZData::.ctor()
+    IL_0060: dup
+    IL_0061: stloc.s V_4
+    IL_0063: stelem.ref
+    IL_0064: ldloc.s V_4
+    IL_0066: stloc.3
+    IL_0067: ldarg.0
+    IL_0068: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_006d: ldfld GreebleZone[] GreebleZonesSceneProxy::_greebleZones
+    IL_0072: ldloc.1
+    IL_0073: ldelem.ref
+    IL_0074: callvirt System.Int32 GreebleZone::get_MaxInstancesModified()
+    IL_0079: stloc.s V_5
+    IL_007b: ldloc.3
+    IL_007c: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0081: brfalse IL_0095
+    IL_0086: ldloc.3
+    IL_0087: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_008c: ldlen
+    IL_008d: conv.i4
+    IL_008e: ldloc.s V_5
+    IL_0090: beq IL_00cd
+    IL_0095: ldloc.3
+    IL_0096: ldloc.s V_5
+    IL_0098: newarr System.Byte
+    IL_009d: stfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_00a2: ldc.i4.0
+    IL_00a3: stloc.s V_6
+    IL_00a5: br IL_00be
+    IL_00aa: ldloc.3
+    IL_00ab: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_00b0: ldloc.s V_6
+    IL_00b2: ldc.i4 254
+    IL_00b7: stelem.i1
+    IL_00b8: ldloc.s V_6
+    IL_00ba: ldc.i4.1
+    IL_00bb: add
+    IL_00bc: stloc.s V_6
+    IL_00be: ldloc.s V_6
+    IL_00c0: ldloc.3
+    IL_00c1: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_00c6: ldlen
+    IL_00c7: conv.i4
+    IL_00c8: blt IL_00aa
+    IL_00cd: ldloc.2
+    IL_00ce: ldarg.0
+    IL_00cf: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_00d4: ldloc.1
+    IL_00d5: ldelem.ref
+    IL_00d6: callvirt System.Void GreebleZone::set_Data(GreebleZonesManager/GZData)
+    IL_00db: ldloc.2
+    IL_00dc: callvirt GreebleZonesManager/GZData GreebleZone::get_Data()
+    IL_00e1: ldloc.2
+    IL_00e2: callvirt System.Void GreebleZonesManager/GZData::set_GZ(GreebleZone)
+    IL_00e7: ldloc.2
+    IL_00e8: callvirt GreebleZonesManager/GZData GreebleZone::get_Data()
+    IL_00ed: ldloc.1
+    IL_00ee: callvirt System.Void GreebleZonesManager/GZData::set_GZMid(System.Int32)
+    IL_00f3: ldloc.1
+    IL_00f4: ldc.i4.1
+    IL_00f5: add
+    IL_00f6: stloc.1
+    IL_00f7: ldloc.1
+    IL_00f8: ldloc.0
+    IL_00f9: blt IL_002c
+    IL_00fe: br IL_0109
+    IL_0103: ldarg.0
+    IL_0104: call System.Void GreebleZonesManager::OnDeserializedProxy()
+    IL_0109: ret
+
+=== GreebleZonesManager::InitNonProxied ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 GreebleZonesManager::_zoneCount
+    IL_0006: ldarg.0
+    IL_0007: ldfld GreebleZone[] GreebleZonesManager::_nonProxiedZones
+    IL_000c: ldlen
+    IL_000d: conv.i4
+    IL_000e: sub
+    IL_000f: stloc.0
+    IL_0010: ldc.i4.0
+    IL_0011: stloc.1
+    IL_0012: br IL_00c0
+    IL_0017: ldarg.0
+    IL_0018: ldfld GreebleZone[] GreebleZonesManager::_nonProxiedZones
+    IL_001d: ldloc.1
+    IL_001e: ldelem.ref
+    IL_001f: stloc.2
+    IL_0020: ldloc.2
+    IL_0021: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0026: brfalse IL_00bc
+    IL_002b: ldarg.0
+    IL_002c: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_0031: ldloc.1
+    IL_0032: ldloc.0
+    IL_0033: add
+    IL_0034: ldelem.ref
+    IL_0035: stloc.3
+    IL_0036: ldloc.3
+    IL_0037: brtrue IL_0094
+    IL_003c: ldarg.0
+    IL_003d: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_0042: ldloc.1
+    IL_0043: ldloc.0
+    IL_0044: add
+    IL_0045: newobj System.Void GreebleZonesManager/GZData::.ctor()
+    IL_004a: dup
+    IL_004b: stloc.s V_4
+    IL_004d: stelem.ref
+    IL_004e: ldloc.s V_4
+    IL_0050: stloc.3
+    IL_0051: ldloc.3
+    IL_0052: ldarg.0
+    IL_0053: ldfld GreebleZone[] GreebleZonesManager::_nonProxiedZones
+    IL_0058: ldloc.1
+    IL_0059: ldelem.ref
+    IL_005a: callvirt System.Int32 GreebleZone::get_MaxInstancesModified()
+    IL_005f: newarr System.Byte
+    IL_0064: stfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0069: ldc.i4.0
+    IL_006a: stloc.s V_5
+    IL_006c: br IL_0085
+    IL_0071: ldloc.3
+    IL_0072: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0077: ldloc.s V_5
+    IL_0079: ldc.i4 254
+    IL_007e: stelem.i1
+    IL_007f: ldloc.s V_5
+    IL_0081: ldc.i4.1
+    IL_0082: add
+    IL_0083: stloc.s V_5
+    IL_0085: ldloc.s V_5
+    IL_0087: ldloc.3
+    IL_0088: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_008d: ldlen
+    IL_008e: conv.i4
+    IL_008f: blt IL_0071
+    IL_0094: ldloc.2
+    IL_0095: ldarg.0
+    IL_0096: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_009b: ldloc.1
+    IL_009c: ldloc.0
+    IL_009d: add
+    IL_009e: ldelem.ref
+    IL_009f: callvirt System.Void GreebleZone::set_Data(GreebleZonesManager/GZData)
+    IL_00a4: ldloc.2
+    IL_00a5: callvirt GreebleZonesManager/GZData GreebleZone::get_Data()
+    IL_00aa: ldloc.2
+    IL_00ab: callvirt System.Void GreebleZonesManager/GZData::set_GZ(GreebleZone)
+    IL_00b0: ldloc.2
+    IL_00b1: callvirt GreebleZonesManager/GZData GreebleZone::get_Data()
+    IL_00b6: ldloc.1
+    IL_00b7: callvirt System.Void GreebleZonesManager/GZData::set_GZMid(System.Int32)
+    IL_00bc: ldloc.1
+    IL_00bd: ldc.i4.1
+    IL_00be: add
+    IL_00bf: stloc.1
+    IL_00c0: ldloc.1
+    IL_00c1: ldarg.0
+    IL_00c2: ldfld GreebleZone[] GreebleZonesManager::_nonProxiedZones
+    IL_00c7: ldlen
+    IL_00c8: conv.i4
+    IL_00c9: blt IL_0017
+    IL_00ce: ret
+
+=== GreebleZonesManager::OnSerializing ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_0006: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_000b: brfalse IL_03b9
+    IL_0010: ldc.i4.3
+    IL_0011: newarr System.Int32
+    IL_0016: dup
+    IL_0017: ldc.i4.0
+    IL_0018: ldarg.0
+    IL_0019: ldfld System.Int32 GreebleZonesManager::_zoneCount
+    IL_001e: stelem.i4
+    IL_001f: dup
+    IL_0020: ldc.i4.1
+    IL_0021: ldarg.0
+    IL_0022: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_0027: ldfld GreebleZone[] GreebleZonesSceneProxy::_greebleZones
+    IL_002c: ldlen
+    IL_002d: conv.i4
+    IL_002e: stelem.i4
+    IL_002f: dup
+    IL_0030: ldc.i4.2
+    IL_0031: ldarg.0
+    IL_0032: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_0037: ldlen
+    IL_0038: conv.i4
+    IL_0039: stelem.i4
+    IL_003a: call System.Int32 UnityEngine.Mathf::Min(System.Int32[])
+    IL_003f: stloc.0
+    IL_0040: ldc.i4.0
+    IL_0041: stloc.1
+    IL_0042: br IL_01d8
+    IL_0047: ldarg.0
+    IL_0048: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_004d: ldfld GreebleZone[] GreebleZonesSceneProxy::_greebleZones
+    IL_0052: ldloc.1
+    IL_0053: ldelem.ref
+    IL_0054: stloc.2
+    IL_0055: ldarg.0
+    IL_0056: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_005b: ldloc.1
+    IL_005c: ldelem.ref
+    IL_005d: stloc.3
+    IL_005e: ldloc.2
+    IL_005f: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0064: brfalse IL_0174
+    IL_0069: ldloc.2
+    IL_006a: callvirt System.Boolean GreebleZone::get_CurrentlyVisible()
+    IL_006f: brfalse IL_0174
+    IL_0074: ldloc.3
+    IL_0075: brfalse IL_0174
+    IL_007a: ldloc.3
+    IL_007b: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0080: brfalse IL_0174
+    IL_0085: ldloc.3
+    IL_0086: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_008b: ldlen
+    IL_008c: conv.i4
+    IL_008d: ldloc.2
+    IL_008e: callvirt UnityEngine.GameObject[] GreebleZone::get_Instances()
+    IL_0093: ldlen
+    IL_0094: conv.i4
+    IL_0095: bne.un IL_0174
+    IL_009a: ldc.i4.0
+    IL_009b: stloc.s V_4
+    IL_009d: br IL_012a
+    IL_00a2: ldloc.2
+    IL_00a3: callvirt UnityEngine.GameObject[] GreebleZone::get_Instances()
+    IL_00a8: ldloc.s V_4
+    IL_00aa: ldelem.ref
+    IL_00ab: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_00b0: brfalse IL_0116
+    IL_00b5: ldloc.3
+    IL_00b6: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_00bb: ldloc.s V_4
+    IL_00bd: ldelem.u1
+    IL_00be: ldc.i4 252
+    IL_00c3: ble IL_00db
+    IL_00c8: ldloc.3
+    IL_00c9: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_00ce: ldloc.s V_4
+    IL_00d0: ldc.i4 253
+    IL_00d5: stelem.i1
+    IL_00d6: br IL_0111
+    IL_00db: ldloc.3
+    IL_00dc: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_00e1: ldloc.s V_4
+    IL_00e3: ldelem.u1
+    IL_00e4: ldc.i4 252
+    IL_00e9: bne.un IL_0111
+    IL_00ee: ldloc.2
+    IL_00ef: callvirt UnityEngine.GameObject[] GreebleZone::get_Instances()
+    IL_00f4: ldloc.s V_4
+    IL_00f6: ldelem.ref
+    IL_00f7: callvirt !!0 UnityEngine.GameObject::GetComponent<CustomActiveValueGreeble>()
+    IL_00fc: stloc.s V_5
+    IL_00fe: ldloc.s V_5
+    IL_0100: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0105: brfalse IL_0111
+    IL_010a: ldloc.s V_5
+    IL_010c: callvirt System.Void CustomActiveValueGreeble::UpdateGreebleData()
+    IL_0111: br IL_0124
+    IL_0116: ldloc.3
+    IL_0117: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_011c: ldloc.s V_4
+    IL_011e: ldc.i4 255
+    IL_0123: stelem.i1
+    IL_0124: ldloc.s V_4
+    IL_0126: ldc.i4.1
+    IL_0127: add
+    IL_0128: stloc.s V_4
+    IL_012a: ldloc.s V_4
+    IL_012c: ldloc.2
+    IL_012d: callvirt UnityEngine.GameObject[] GreebleZone::get_Instances()
+    IL_0132: ldlen
+    IL_0133: conv.i4
+    IL_0134: blt IL_00a2
+    IL_0139: ldarg.0
+    IL_013a: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_013f: ldfld GreebleZone[] GreebleZonesSceneProxy::_greebleZones
+    IL_0144: ldloc.1
+    IL_0145: ldelem.ref
+    IL_0146: callvirt System.Int32 GreebleZone::get_MaxInstancesModified()
+    IL_014b: stloc.s V_6
+    IL_014d: br IL_0166
+    IL_0152: ldloc.3
+    IL_0153: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0158: ldloc.s V_4
+    IL_015a: ldc.i4 254
+    IL_015f: stelem.i1
+    IL_0160: ldloc.s V_4
+    IL_0162: ldc.i4.1
+    IL_0163: add
+    IL_0164: stloc.s V_4
+    IL_0166: ldloc.s V_4
+    IL_0168: ldloc.s V_6
+    IL_016a: blt IL_0152
+    IL_016f: br IL_01d4
+    IL_0174: ldloc.2
+    IL_0175: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_017a: brfalse IL_01d4
+    IL_017f: ldloc.3
+    IL_0180: brtrue IL_01d4
+    IL_0185: ldarg.0
+    IL_0186: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_018b: ldloc.1
+    IL_018c: newobj System.Void GreebleZonesManager/GZData::.ctor()
+    IL_0191: dup
+    IL_0192: stloc.s V_7
+    IL_0194: stelem.ref
+    IL_0195: ldloc.s V_7
+    IL_0197: stloc.3
+    IL_0198: ldloc.3
+    IL_0199: ldloc.2
+    IL_019a: callvirt System.Int32 GreebleZone::get_MaxInstancesModified()
+    IL_019f: newarr System.Byte
+    IL_01a4: stfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_01a9: ldc.i4.0
+    IL_01aa: stloc.s V_8
+    IL_01ac: br IL_01c5
+    IL_01b1: ldloc.3
+    IL_01b2: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_01b7: ldloc.s V_8
+    IL_01b9: ldc.i4 254
+    IL_01be: stelem.i1
+    IL_01bf: ldloc.s V_8
+    IL_01c1: ldc.i4.1
+    IL_01c2: add
+    IL_01c3: stloc.s V_8
+    IL_01c5: ldloc.s V_8
+    IL_01c7: ldloc.3
+    IL_01c8: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_01cd: ldlen
+    IL_01ce: conv.i4
+    IL_01cf: blt IL_01b1
+    IL_01d4: ldloc.1
+    IL_01d5: ldc.i4.1
+    IL_01d6: add
+    IL_01d7: stloc.1
+    IL_01d8: ldloc.1
+    IL_01d9: ldloc.0
+    IL_01da: blt IL_0047
+    IL_01df: ldc.i4.0
+    IL_01e0: stloc.s V_9
+    IL_01e2: br IL_0399
+    IL_01e7: ldarg.0
+    IL_01e8: ldfld GreebleZone[] GreebleZonesManager::_nonProxiedZones
+    IL_01ed: ldloc.s V_9
+    IL_01ef: ldelem.ref
+    IL_01f0: stloc.s V_10
+    IL_01f2: ldarg.0
+    IL_01f3: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_01f8: ldloc.1
+    IL_01f9: ldelem.ref
+    IL_01fa: stloc.s V_11
+    IL_01fc: ldloc.s V_10
+    IL_01fe: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0203: brfalse IL_0328
+    IL_0208: ldloc.s V_10
+    IL_020a: callvirt System.Boolean GreebleZone::get_CurrentlyVisible()
+    IL_020f: brfalse IL_0328
+    IL_0214: ldloc.s V_11
+    IL_0216: brfalse IL_0328
+    IL_021b: ldloc.s V_11
+    IL_021d: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0222: brfalse IL_0328
+    IL_0227: ldloc.s V_11
+    IL_0229: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_022e: ldlen
+    IL_022f: conv.i4
+    IL_0230: ldloc.s V_10
+    IL_0232: callvirt UnityEngine.GameObject[] GreebleZone::get_Instances()
+    IL_0237: ldlen
+    IL_0238: conv.i4
+    IL_0239: bne.un IL_0328
+    IL_023e: ldc.i4.0
+    IL_023f: stloc.s V_12
+    IL_0241: br IL_02e0
+    IL_0246: ldloc.s V_10
+    IL_0248: callvirt UnityEngine.GameObject[] GreebleZone::get_Instances()
+    IL_024d: ldloc.s V_12
+    IL_024f: ldelem.ref
+    IL_0250: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0255: brfalse IL_02bf
+    IL_025a: ldloc.s V_11
+    IL_025c: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0261: ldloc.s V_12
+    IL_0263: ldelem.u1
+    IL_0264: ldc.i4 252
+    IL_0269: ble IL_0282
+    IL_026e: ldloc.s V_11
+    IL_0270: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0275: ldloc.s V_12
+    IL_0277: ldc.i4 253
+    IL_027c: stelem.i1
+    IL_027d: br IL_02ba
+    IL_0282: ldloc.s V_11
+    IL_0284: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0289: ldloc.s V_12
+    IL_028b: ldelem.u1
+    IL_028c: ldc.i4 252
+    IL_0291: bne.un IL_02ba
+    IL_0296: ldloc.s V_10
+    IL_0298: callvirt UnityEngine.GameObject[] GreebleZone::get_Instances()
+    IL_029d: ldloc.s V_12
+    IL_029f: ldelem.ref
+    IL_02a0: callvirt !!0 UnityEngine.GameObject::GetComponent<CustomActiveValueGreeble>()
+    IL_02a5: stloc.s V_13
+    IL_02a7: ldloc.s V_13
+    IL_02a9: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_02ae: brfalse IL_02ba
+    IL_02b3: ldloc.s V_13
+    IL_02b5: callvirt System.Void CustomActiveValueGreeble::UpdateGreebleData()
+    IL_02ba: br IL_02da
+    IL_02bf: ldloc.s V_10
+    IL_02c1: callvirt System.Boolean GreebleZone::get_CurrentlyVisible()
+    IL_02c6: brfalse IL_02da
+    IL_02cb: ldloc.s V_11
+    IL_02cd: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_02d2: ldloc.s V_12
+    IL_02d4: ldc.i4 255
+    IL_02d9: stelem.i1
+    IL_02da: ldloc.s V_12
+    IL_02dc: ldc.i4.1
+    IL_02dd: add
+    IL_02de: stloc.s V_12
+    IL_02e0: ldloc.s V_12
+    IL_02e2: ldloc.s V_10
+    IL_02e4: callvirt UnityEngine.GameObject[] GreebleZone::get_Instances()
+    IL_02e9: ldlen
+    IL_02ea: conv.i4
+    IL_02eb: blt IL_0246
+    IL_02f0: ldarg.0
+    IL_02f1: ldfld GreebleZone[] GreebleZonesManager::_nonProxiedZones
+    IL_02f6: ldloc.s V_9
+    IL_02f8: ldelem.ref
+    IL_02f9: callvirt System.Int32 GreebleZone::get_MaxInstancesModified()
+    IL_02fe: stloc.s V_14
+    IL_0300: br IL_031a
+    IL_0305: ldloc.s V_11
+    IL_0307: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_030c: ldloc.s V_12
+    IL_030e: ldc.i4 254
+    IL_0313: stelem.i1
+    IL_0314: ldloc.s V_12
+    IL_0316: ldc.i4.1
+    IL_0317: add
+    IL_0318: stloc.s V_12
+    IL_031a: ldloc.s V_12
+    IL_031c: ldloc.s V_14
+    IL_031e: blt IL_0305
+    IL_0323: br IL_038f
+    IL_0328: ldloc.s V_10
+    IL_032a: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_032f: brfalse IL_038f
+    IL_0334: ldloc.s V_11
+    IL_0336: brtrue IL_038f
+    IL_033b: ldarg.0
+    IL_033c: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_0341: ldloc.1
+    IL_0342: newobj System.Void GreebleZonesManager/GZData::.ctor()
+    IL_0347: dup
+    IL_0348: stloc.s V_7
+    IL_034a: stelem.ref
+    IL_034b: ldloc.s V_7
+    IL_034d: stloc.s V_11
+    IL_034f: ldloc.s V_11
+    IL_0351: ldloc.s V_10
+    IL_0353: callvirt System.Int32 GreebleZone::get_MaxInstancesModified()
+    IL_0358: newarr System.Byte
+    IL_035d: stfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0362: ldc.i4.0
+    IL_0363: stloc.s V_15
+    IL_0365: br IL_037f
+    IL_036a: ldloc.s V_11
+    IL_036c: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0371: ldloc.s V_15
+    IL_0373: ldc.i4 254
+    IL_0378: stelem.i1
+    IL_0379: ldloc.s V_15
+    IL_037b: ldc.i4.1
+    IL_037c: add
+    IL_037d: stloc.s V_15
+    IL_037f: ldloc.s V_15
+    IL_0381: ldloc.s V_11
+    IL_0383: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0388: ldlen
+    IL_0389: conv.i4
+    IL_038a: blt IL_036a
+    IL_038f: ldloc.1
+    IL_0390: ldc.i4.1
+    IL_0391: add
+    IL_0392: stloc.1
+    IL_0393: ldloc.s V_9
+    IL_0395: ldc.i4.1
+    IL_0396: add
+    IL_0397: stloc.s V_9
+    IL_0399: ldloc.s V_9
+    IL_039b: ldarg.0
+    IL_039c: ldfld GreebleZone[] GreebleZonesManager::_nonProxiedZones
+    IL_03a1: ldlen
+    IL_03a2: conv.i4
+    IL_03a3: blt IL_01e7
+    IL_03a8: ldarg.0
+    IL_03a9: ldarg.0
+    IL_03aa: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_03af: ldfld System.Int32 GreebleZonesSceneProxy::_currentVersion
+    IL_03b4: stfld System.Int32 GreebleZonesManager::_savedVersion
+    IL_03b9: ret
+
+=== GreebleZonesManager::OnDeserialized ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void GreebleZonesManager::OnDeserializedNonProxied()
+    IL_0006: ret
+
+=== GreebleZonesManager::OnDeserializedProxy ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 GreebleZonesManager::_savedVersion
+    IL_0006: ldarg.0
+    IL_0007: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_000c: ldfld System.Int32 GreebleZonesSceneProxy::_currentVersion
+    IL_0011: bne.un IL_01c7
+    IL_0016: ldarg.0
+    IL_0017: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_001c: ldlen
+    IL_001d: conv.i4
+    IL_001e: ldarg.0
+    IL_001f: ldfld System.Int32 GreebleZonesManager::_zoneCount
+    IL_0024: beq IL_007b
+    IL_0029: ldarg.0
+    IL_002a: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_002f: ldlen
+    IL_0030: conv.i4
+    IL_0031: ldarg.0
+    IL_0032: ldfld System.Int32 GreebleZonesManager::_zoneCount
+    IL_0037: ble IL_0074
+    IL_003c: ldarg.0
+    IL_003d: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_0042: call System.Collections.Generic.List`1<TSource> UniLinq.Enumerable::ToList<GreebleZonesManager/GZData>(System.Collections.Generic.IEnumerable`1<TSource>)
+    IL_0047: stloc.0
+    IL_0048: ldloc.0
+    IL_0049: ldarg.0
+    IL_004a: ldfld System.Int32 GreebleZonesManager::_zoneCount
+    IL_004f: ldarg.0
+    IL_0050: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_0055: ldlen
+    IL_0056: conv.i4
+    IL_0057: ldarg.0
+    IL_0058: ldfld System.Int32 GreebleZonesManager::_zoneCount
+    IL_005d: sub
+    IL_005e: callvirt System.Void System.Collections.Generic.List`1<GreebleZonesManager/GZData>::RemoveRange(System.Int32,System.Int32)
+    IL_0063: ldarg.0
+    IL_0064: ldloc.0
+    IL_0065: callvirt !0[] System.Collections.Generic.List`1<GreebleZonesManager/GZData>::ToArray()
+    IL_006a: stfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_006f: br IL_007b
+    IL_0074: ldarg.0
+    IL_0075: call System.Void GreebleZonesManager::RefreshGreebleZones()
+    IL_007a: ret
+    IL_007b: ldc.i4.3
+    IL_007c: newarr System.Int32
+    IL_0081: dup
+    IL_0082: ldc.i4.0
+    IL_0083: ldarg.0
+    IL_0084: ldfld System.Int32 GreebleZonesManager::_zoneCount
+    IL_0089: stelem.i4
+    IL_008a: dup
+    IL_008b: ldc.i4.1
+    IL_008c: ldarg.0
+    IL_008d: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_0092: ldfld GreebleZone[] GreebleZonesSceneProxy::_greebleZones
+    IL_0097: ldlen
+    IL_0098: conv.i4
+    IL_0099: stelem.i4
+    IL_009a: dup
+    IL_009b: ldc.i4.2
+    IL_009c: ldarg.0
+    IL_009d: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_00a2: ldlen
+    IL_00a3: conv.i4
+    IL_00a4: stelem.i4
+    IL_00a5: call System.Int32 UnityEngine.Mathf::Min(System.Int32[])
+    IL_00aa: stloc.1
+    IL_00ab: ldc.i4.0
+    IL_00ac: stloc.2
+    IL_00ad: br IL_01bb
+    IL_00b2: ldarg.0
+    IL_00b3: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_00b8: ldloc.2
+    IL_00b9: ldelem.ref
+    IL_00ba: stloc.3
+    IL_00bb: ldloc.3
+    IL_00bc: brtrue IL_0121
+    IL_00c1: ldarg.0
+    IL_00c2: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_00c7: ldloc.2
+    IL_00c8: newobj System.Void GreebleZonesManager/GZData::.ctor()
+    IL_00cd: dup
+    IL_00ce: stloc.s V_4
+    IL_00d0: stelem.ref
+    IL_00d1: ldloc.s V_4
+    IL_00d3: stloc.3
+    IL_00d4: ldloc.3
+    IL_00d5: ldarg.0
+    IL_00d6: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_00db: ldfld GreebleZone[] GreebleZonesSceneProxy::_greebleZones
+    IL_00e0: ldloc.2
+    IL_00e1: ldelem.ref
+    IL_00e2: callvirt System.Int32 GreebleZone::get_MaxInstancesModified()
+    IL_00e7: newarr System.Byte
+    IL_00ec: stfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_00f1: ldc.i4.0
+    IL_00f2: stloc.s V_5
+    IL_00f4: br IL_010d
+    IL_00f9: ldloc.3
+    IL_00fa: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_00ff: ldloc.s V_5
+    IL_0101: ldc.i4 254
+    IL_0106: stelem.i1
+    IL_0107: ldloc.s V_5
+    IL_0109: ldc.i4.1
+    IL_010a: add
+    IL_010b: stloc.s V_5
+    IL_010d: ldloc.s V_5
+    IL_010f: ldloc.3
+    IL_0110: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0115: ldlen
+    IL_0116: conv.i4
+    IL_0117: blt IL_00f9
+    IL_011c: br IL_01b7
+    IL_0121: ldarg.0
+    IL_0122: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_0127: ldfld GreebleZone[] GreebleZonesSceneProxy::_greebleZones
+    IL_012c: ldloc.2
+    IL_012d: ldelem.ref
+    IL_012e: stloc.s V_6
+    IL_0130: ldloc.s V_6
+    IL_0132: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0137: brfalse IL_01b7
+    IL_013c: ldloc.3
+    IL_013d: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0142: ldlen
+    IL_0143: conv.i4
+    IL_0144: ldloc.s V_6
+    IL_0146: callvirt System.Int32 GreebleZone::get_MaxInstancesModified()
+    IL_014b: beq IL_018d
+    IL_0150: ldloc.3
+    IL_0151: ldloc.s V_6
+    IL_0153: callvirt System.Int32 GreebleZone::get_MaxInstancesModified()
+    IL_0158: newarr System.Byte
+    IL_015d: stfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0162: ldc.i4.0
+    IL_0163: stloc.s V_7
+    IL_0165: br IL_017e
+    IL_016a: ldloc.3
+    IL_016b: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0170: ldloc.s V_7
+    IL_0172: ldc.i4 254
+    IL_0177: stelem.i1
+    IL_0178: ldloc.s V_7
+    IL_017a: ldc.i4.1
+    IL_017b: add
+    IL_017c: stloc.s V_7
+    IL_017e: ldloc.s V_7
+    IL_0180: ldloc.3
+    IL_0181: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0186: ldlen
+    IL_0187: conv.i4
+    IL_0188: blt IL_016a
+    IL_018d: ldloc.s V_6
+    IL_018f: ldloc.3
+    IL_0190: callvirt System.Void GreebleZone::set_Data(GreebleZonesManager/GZData)
+    IL_0195: ldloc.3
+    IL_0196: ldloc.s V_6
+    IL_0198: callvirt System.Void GreebleZonesManager/GZData::set_GZ(GreebleZone)
+    IL_019d: ldloc.3
+    IL_019e: ldloc.2
+    IL_019f: callvirt System.Void GreebleZonesManager/GZData::set_GZMid(System.Int32)
+    IL_01a4: ldloc.s V_6
+    IL_01a6: ldfld System.Int32 GreebleZone::RandomSeed
+    IL_01ab: brfalse IL_01b7
+    IL_01b0: ldloc.3
+    IL_01b1: ldc.i4.m1
+    IL_01b2: stfld System.Int32 GreebleZonesManager/GZData::_seed
+    IL_01b7: ldloc.2
+    IL_01b8: ldc.i4.1
+    IL_01b9: add
+    IL_01ba: stloc.2
+    IL_01bb: ldloc.2
+    IL_01bc: ldloc.1
+    IL_01bd: blt IL_00b2
+    IL_01c2: br IL_01f0
+    IL_01c7: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_01cc: brtrue IL_01e6
+    IL_01d1: ldstr "Clearing up deprecated saved greeble data"
+    IL_01d6: call System.Void UnityEngine.Debug::Log(System.Object)
+    IL_01db: ldarg.0
+    IL_01dc: call System.Void GreebleZonesManager::RefreshGreebleZones()
+    IL_01e1: br IL_01f0
+    IL_01e6: ldstr "Greeble data out of sync. Restoring not handled in caves."
+    IL_01eb: call System.Void UnityEngine.Debug::Log(System.Object)
+    IL_01f0: ret
+
+=== GreebleZonesManager::OnDeserializedNonProxied ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_0006: ldlen
+    IL_0007: conv.i4
+    IL_0008: ldarg.0
+    IL_0009: ldfld System.Int32 GreebleZonesManager::_zoneCount
+    IL_000e: bne.un IL_0139
+    IL_0013: ldarg.0
+    IL_0014: ldfld System.Int32 GreebleZonesManager::_zoneCount
+    IL_0019: ldarg.0
+    IL_001a: ldfld GreebleZone[] GreebleZonesManager::_nonProxiedZones
+    IL_001f: ldlen
+    IL_0020: conv.i4
+    IL_0021: sub
+    IL_0022: stloc.0
+    IL_0023: ldc.i4.0
+    IL_0024: stloc.1
+    IL_0025: br IL_012b
+    IL_002a: ldarg.0
+    IL_002b: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_0030: ldloc.1
+    IL_0031: ldloc.0
+    IL_0032: add
+    IL_0033: ldelem.ref
+    IL_0034: stloc.2
+    IL_0035: ldloc.2
+    IL_0036: brtrue IL_0096
+    IL_003b: ldarg.0
+    IL_003c: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_0041: ldloc.1
+    IL_0042: ldloc.0
+    IL_0043: add
+    IL_0044: newobj System.Void GreebleZonesManager/GZData::.ctor()
+    IL_0049: dup
+    IL_004a: stloc.3
+    IL_004b: stelem.ref
+    IL_004c: ldloc.3
+    IL_004d: stloc.2
+    IL_004e: ldloc.2
+    IL_004f: ldarg.0
+    IL_0050: ldfld GreebleZone[] GreebleZonesManager::_nonProxiedZones
+    IL_0055: ldloc.1
+    IL_0056: ldelem.ref
+    IL_0057: callvirt System.Int32 GreebleZone::get_MaxInstancesModified()
+    IL_005c: newarr System.Byte
+    IL_0061: stfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0066: ldc.i4.0
+    IL_0067: stloc.s V_4
+    IL_0069: br IL_0082
+    IL_006e: ldloc.2
+    IL_006f: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0074: ldloc.s V_4
+    IL_0076: ldc.i4 254
+    IL_007b: stelem.i1
+    IL_007c: ldloc.s V_4
+    IL_007e: ldc.i4.1
+    IL_007f: add
+    IL_0080: stloc.s V_4
+    IL_0082: ldloc.s V_4
+    IL_0084: ldloc.2
+    IL_0085: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_008a: ldlen
+    IL_008b: conv.i4
+    IL_008c: blt IL_006e
+    IL_0091: br IL_0127
+    IL_0096: ldarg.0
+    IL_0097: ldfld GreebleZone[] GreebleZonesManager::_nonProxiedZones
+    IL_009c: ldloc.1
+    IL_009d: ldelem.ref
+    IL_009e: stloc.s V_5
+    IL_00a0: ldloc.s V_5
+    IL_00a2: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_00a7: brfalse IL_0127
+    IL_00ac: ldloc.2
+    IL_00ad: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_00b2: ldlen
+    IL_00b3: conv.i4
+    IL_00b4: ldloc.s V_5
+    IL_00b6: callvirt System.Int32 GreebleZone::get_MaxInstancesModified()
+    IL_00bb: beq IL_00fd
+    IL_00c0: ldloc.2
+    IL_00c1: ldloc.s V_5
+    IL_00c3: callvirt System.Int32 GreebleZone::get_MaxInstancesModified()
+    IL_00c8: newarr System.Byte
+    IL_00cd: stfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_00d2: ldc.i4.0
+    IL_00d3: stloc.s V_6
+    IL_00d5: br IL_00ee
+    IL_00da: ldloc.2
+    IL_00db: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_00e0: ldloc.s V_6
+    IL_00e2: ldc.i4 254
+    IL_00e7: stelem.i1
+    IL_00e8: ldloc.s V_6
+    IL_00ea: ldc.i4.1
+    IL_00eb: add
+    IL_00ec: stloc.s V_6
+    IL_00ee: ldloc.s V_6
+    IL_00f0: ldloc.2
+    IL_00f1: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_00f6: ldlen
+    IL_00f7: conv.i4
+    IL_00f8: blt IL_00da
+    IL_00fd: ldloc.s V_5
+    IL_00ff: ldloc.2
+    IL_0100: callvirt System.Void GreebleZone::set_Data(GreebleZonesManager/GZData)
+    IL_0105: ldloc.2
+    IL_0106: ldloc.s V_5
+    IL_0108: callvirt System.Void GreebleZonesManager/GZData::set_GZ(GreebleZone)
+    IL_010d: ldloc.2
+    IL_010e: ldloc.1
+    IL_010f: callvirt System.Void GreebleZonesManager/GZData::set_GZMid(System.Int32)
+    IL_0114: ldloc.s V_5
+    IL_0116: ldfld System.Int32 GreebleZone::RandomSeed
+    IL_011b: brfalse IL_0127
+    IL_0120: ldloc.2
+    IL_0121: ldc.i4.m1
+    IL_0122: stfld System.Int32 GreebleZonesManager/GZData::_seed
+    IL_0127: ldloc.1
+    IL_0128: ldc.i4.1
+    IL_0129: add
+    IL_012a: stloc.1
+    IL_012b: ldloc.1
+    IL_012c: ldarg.0
+    IL_012d: ldfld GreebleZone[] GreebleZonesManager::_nonProxiedZones
+    IL_0132: ldlen
+    IL_0133: conv.i4
+    IL_0134: blt IL_002a
+    IL_0139: ret
+
+=== GreebleZonesManager::RefreshGreebleZones ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_0006: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_000b: brfalse IL_01d6
+    IL_0010: ldarg.0
+    IL_0011: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_0016: callvirt System.Void GreebleZonesSceneProxy::RefreshGreebleZones()
+    IL_001b: ldarg.0
+    IL_001c: ldarg.0
+    IL_001d: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_0022: ldfld GreebleZone[] GreebleZonesSceneProxy::_greebleZones
+    IL_0027: ldlen
+    IL_0028: conv.i4
+    IL_0029: ldarg.0
+    IL_002a: ldfld GreebleZone[] GreebleZonesManager::_nonProxiedZones
+    IL_002f: ldlen
+    IL_0030: conv.i4
+    IL_0031: add
+    IL_0032: stfld System.Int32 GreebleZonesManager::_zoneCount
+    IL_0037: ldarg.0
+    IL_0038: ldarg.0
+    IL_0039: ldfld System.Int32 GreebleZonesManager::_zoneCount
+    IL_003e: newarr GreebleZonesManager/GZData
+    IL_0043: stfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_0048: ldc.i4.0
+    IL_0049: stloc.0
+    IL_004a: br IL_00fc
+    IL_004f: ldarg.0
+    IL_0050: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_0055: ldfld GreebleZone[] GreebleZonesSceneProxy::_greebleZones
+    IL_005a: ldloc.0
+    IL_005b: ldelem.ref
+    IL_005c: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0061: brfalse IL_00f8
+    IL_0066: ldarg.0
+    IL_0067: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_006c: ldloc.0
+    IL_006d: newobj System.Void GreebleZonesManager/GZData::.ctor()
+    IL_0072: dup
+    IL_0073: stloc.2
+    IL_0074: stelem.ref
+    IL_0075: ldloc.2
+    IL_0076: stloc.1
+    IL_0077: ldloc.1
+    IL_0078: ldarg.0
+    IL_0079: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_007e: ldfld GreebleZone[] GreebleZonesSceneProxy::_greebleZones
+    IL_0083: ldloc.0
+    IL_0084: ldelem.ref
+    IL_0085: callvirt System.Int32 GreebleZone::get_MaxInstancesModified()
+    IL_008a: newarr System.Byte
+    IL_008f: stfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0094: ldc.i4.0
+    IL_0095: stloc.3
+    IL_0096: br IL_00ac
+    IL_009b: ldloc.1
+    IL_009c: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_00a1: ldloc.3
+    IL_00a2: ldc.i4 254
+    IL_00a7: stelem.i1
+    IL_00a8: ldloc.3
+    IL_00a9: ldc.i4.1
+    IL_00aa: add
+    IL_00ab: stloc.3
+    IL_00ac: ldloc.3
+    IL_00ad: ldloc.1
+    IL_00ae: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_00b3: ldlen
+    IL_00b4: conv.i4
+    IL_00b5: blt IL_009b
+    IL_00ba: ldloc.1
+    IL_00bb: ldc.i4.m1
+    IL_00bc: stfld System.Int32 GreebleZonesManager/GZData::_seed
+    IL_00c1: call System.Boolean UnityEngine.Application::get_isPlaying()
+    IL_00c6: brfalse IL_00f8
+    IL_00cb: ldarg.0
+    IL_00cc: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_00d1: ldfld GreebleZone[] GreebleZonesSceneProxy::_greebleZones
+    IL_00d6: ldloc.0
+    IL_00d7: ldelem.ref
+    IL_00d8: ldloc.1
+    IL_00d9: callvirt System.Void GreebleZone::set_Data(GreebleZonesManager/GZData)
+    IL_00de: ldloc.1
+    IL_00df: ldarg.0
+    IL_00e0: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_00e5: ldfld GreebleZone[] GreebleZonesSceneProxy::_greebleZones
+    IL_00ea: ldloc.0
+    IL_00eb: ldelem.ref
+    IL_00ec: callvirt System.Void GreebleZonesManager/GZData::set_GZ(GreebleZone)
+    IL_00f1: ldloc.1
+    IL_00f2: ldloc.0
+    IL_00f3: callvirt System.Void GreebleZonesManager/GZData::set_GZMid(System.Int32)
+    IL_00f8: ldloc.0
+    IL_00f9: ldc.i4.1
+    IL_00fa: add
+    IL_00fb: stloc.0
+    IL_00fc: ldloc.0
+    IL_00fd: ldarg.0
+    IL_00fe: ldfld GreebleZonesSceneProxy GreebleZonesManager::_proxy
+    IL_0103: ldfld GreebleZone[] GreebleZonesSceneProxy::_greebleZones
+    IL_0108: ldlen
+    IL_0109: conv.i4
+    IL_010a: blt IL_004f
+    IL_010f: ldc.i4.0
+    IL_0110: stloc.s V_4
+    IL_0112: br IL_01c7
+    IL_0117: ldarg.0
+    IL_0118: ldfld GreebleZone[] GreebleZonesManager::_nonProxiedZones
+    IL_011d: ldloc.s V_4
+    IL_011f: ldelem.ref
+    IL_0120: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0125: brfalse IL_01bd
+    IL_012a: ldarg.0
+    IL_012b: ldfld GreebleZonesManager/GZData[] GreebleZonesManager::_greebleZonesData
+    IL_0130: ldloc.0
+    IL_0131: newobj System.Void GreebleZonesManager/GZData::.ctor()
+    IL_0136: dup
+    IL_0137: stloc.2
+    IL_0138: stelem.ref
+    IL_0139: ldloc.2
+    IL_013a: stloc.s V_5
+    IL_013c: ldloc.s V_5
+    IL_013e: ldarg.0
+    IL_013f: ldfld GreebleZone[] GreebleZonesManager::_nonProxiedZones
+    IL_0144: ldloc.s V_4
+    IL_0146: ldelem.ref
+    IL_0147: callvirt System.Int32 GreebleZone::get_MaxInstancesModified()
+    IL_014c: newarr System.Byte
+    IL_0151: stfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0156: ldc.i4.0
+    IL_0157: stloc.s V_6
+    IL_0159: br IL_0173
+    IL_015e: ldloc.s V_5
+    IL_0160: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0165: ldloc.s V_6
+    IL_0167: ldc.i4 254
+    IL_016c: stelem.i1
+    IL_016d: ldloc.s V_6
+    IL_016f: ldc.i4.1
+    IL_0170: add
+    IL_0171: stloc.s V_6
+    IL_0173: ldloc.s V_6
+    IL_0175: ldloc.s V_5
+    IL_0177: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_017c: ldlen
+    IL_017d: conv.i4
+    IL_017e: blt IL_015e
+    IL_0183: ldloc.s V_5
+    IL_0185: ldc.i4.m1
+    IL_0186: stfld System.Int32 GreebleZonesManager/GZData::_seed
+    IL_018b: call System.Boolean UnityEngine.Application::get_isPlaying()
+    IL_0190: brfalse IL_01bd
+    IL_0195: ldarg.0
+    IL_0196: ldfld GreebleZone[] GreebleZonesManager::_nonProxiedZones
+    IL_019b: ldloc.s V_4
+    IL_019d: ldelem.ref
+    IL_019e: ldloc.s V_5
+    IL_01a0: callvirt System.Void GreebleZone::set_Data(GreebleZonesManager/GZData)
+    IL_01a5: ldloc.s V_5
+    IL_01a7: ldarg.0
+    IL_01a8: ldfld GreebleZone[] GreebleZonesManager::_nonProxiedZones
+    IL_01ad: ldloc.s V_4
+    IL_01af: ldelem.ref
+    IL_01b0: callvirt System.Void GreebleZonesManager/GZData::set_GZ(GreebleZone)
+    IL_01b5: ldloc.s V_5
+    IL_01b7: ldloc.0
+    IL_01b8: callvirt System.Void GreebleZonesManager/GZData::set_GZMid(System.Int32)
+    IL_01bd: ldloc.0
+    IL_01be: ldc.i4.1
+    IL_01bf: add
+    IL_01c0: stloc.0
+    IL_01c1: ldloc.s V_4
+    IL_01c3: ldc.i4.1
+    IL_01c4: add
+    IL_01c5: stloc.s V_4
+    IL_01c7: ldloc.s V_4
+    IL_01c9: ldarg.0
+    IL_01ca: ldfld GreebleZone[] GreebleZonesManager::_nonProxiedZones
+    IL_01cf: ldlen
+    IL_01d0: conv.i4
+    IL_01d1: blt IL_0117
+    IL_01d6: ret
+
+
+# 18 match(es)
+######## SceneUnloadInCave::
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : SceneUnloadInCave::
+
+=== TheForest.World.SceneUnloadInCave::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void UnityEngine.MonoBehaviour::.ctor()
+    IL_0006: ret
+
+=== TheForest.World.SceneUnloadInCave::Awake ===
+    IL_0000: ldarg.0
+    IL_0001: ldftn System.Void TheForest.World.SceneUnloadInCave::CheckInCave()
+    IL_0007: newobj System.Void TheForest.Commons.Delegates.WsTask::.ctor(System.Object,System.IntPtr)
+    IL_000c: ldc.i4.0
+    IL_000d: call System.Void WorkScheduler::RegisterGlobal(TheForest.Commons.Delegates.WsTask,System.Boolean)
+    IL_0012: ret
+
+=== TheForest.World.SceneUnloadInCave::OnDestroy ===
+    IL_0000: ldarg.0
+    IL_0001: ldftn System.Void TheForest.World.SceneUnloadInCave::CheckInCave()
+    IL_0007: newobj System.Void TheForest.Commons.Delegates.WsTask::.ctor(System.Object,System.IntPtr)
+    IL_000c: call System.Void WorkScheduler::UnregisterGlobal(TheForest.Commons.Delegates.WsTask)
+    IL_0011: ret
+
+=== TheForest.World.SceneUnloadInCave::CheckInCave ===
+    IL_0000: call System.Boolean BoltNetwork::get_isRunning()
+    IL_0005: brtrue IL_0014
+    IL_000a: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_000f: brtrue IL_002d
+    IL_0014: call System.Boolean BoltNetwork::get_isRunning()
+    IL_0019: brfalse IL_002a
+    IL_001e: ldsfld sceneTracker TheForest.Utils.Scene::SceneTracker
+    IL_0023: callvirt System.Boolean sceneTracker::AreAllPlayersInCave()
+    IL_0028: br.s IL_002b
+    IL_002a: ldc.i4.0
+    IL_002b: br.s IL_002e
+    IL_002d: ldc.i4.1
+    IL_002e: stloc.0
+    IL_002f: ldloc.0
+    IL_0030: brtrue IL_0040
+    IL_0035: ldarg.0
+    IL_0036: ldfld System.Boolean TheForest.World.SceneUnloadInCave::_forcedUnload
+    IL_003b: brfalse IL_004b
+    IL_0040: ldarg.0
+    IL_0041: call System.Void TheForest.World.SceneUnloadInCave::Unload()
+    IL_0046: br IL_0051
+    IL_004b: ldarg.0
+    IL_004c: call System.Void TheForest.World.SceneUnloadInCave::Load()
+    IL_0051: ret
+
+=== TheForest.World.SceneUnloadInCave::ForcedUnload ===
+    IL_0000: ldarg.0
+    IL_0001: ldarg.1
+    IL_0002: stfld System.Boolean TheForest.World.SceneUnloadInCave::_forcedUnload
+    IL_0007: ret
+
+=== TheForest.World.SceneUnloadInCave::Load ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld UnityEngine.GameObject TheForest.World.SceneUnloadInCave::_loadedSceneRoot
+    IL_0006: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_000b: brtrue IL_0028
+    IL_0010: ldarg.0
+    IL_0011: ldfld UnityEngine.AsyncOperation TheForest.World.SceneUnloadInCave::_loader
+    IL_0016: brtrue IL_0028
+    IL_001b: ldarg.0
+    IL_001c: ldarg.0
+    IL_001d: call System.Collections.IEnumerator TheForest.World.SceneUnloadInCave::LoadRoutine()
+    IL_0022: call UnityEngine.Coroutine UnityEngine.MonoBehaviour::StartCoroutine(System.Collections.IEnumerator)
+    IL_0027: pop
+    IL_0028: ret
+
+=== TheForest.World.SceneUnloadInCave::LoadRoutine ===
+    IL_0000: newobj System.Void TheForest.World.SceneUnloadInCave/<LoadRoutine>c__Iterator0::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ldarg.0
+    IL_0008: stfld TheForest.World.SceneUnloadInCave TheForest.World.SceneUnloadInCave/<LoadRoutine>c__Iterator0::$this
+    IL_000d: ldloc.0
+    IL_000e: ret
+
+=== TheForest.World.SceneUnloadInCave::Unload ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld UnityEngine.GameObject TheForest.World.SceneUnloadInCave::_loadedSceneRoot
+    IL_0006: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_000b: brfalse IL_0043
+    IL_0010: ldarg.0
+    IL_0011: ldfld UnityEngine.GameObject TheForest.World.SceneUnloadInCave::_loadedSceneRoot
+    IL_0016: callvirt UnityEngine.GameObject UnityEngine.GameObject::get_gameObject()
+    IL_001b: call System.Void UnityEngine.Object::Destroy(UnityEngine.Object)
+    IL_0020: ldarg.0
+    IL_0021: ldnull
+    IL_0022: stfld UnityEngine.GameObject TheForest.World.SceneUnloadInCave::_loadedSceneRoot
+    IL_0027: ldarg.0
+    IL_0028: ldstr "DelayedCleanUp"
+    IL_002d: ldc.r4 0.1
+    IL_0032: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_0037: ldarg.0
+    IL_0038: ldfld System.String TheForest.World.SceneUnloadInCave::_sceneName
+    IL_003d: call UnityEngine.AsyncOperation UnityEngine.SceneManagement.SceneManager::UnloadSceneAsync(System.String)
+    IL_0042: pop
+    IL_0043: ret
+
+=== TheForest.World.SceneUnloadInCave::DelayedCleanUp ===
+    IL_0000: call UnityEngine.AsyncOperation TheForest.Utils.ResourcesHelper::UnloadUnusedAssets()
+    IL_0005: pop
+    IL_0006: ret
+
+=== TheForest.World.SceneUnloadInCave::GetLoadedSceneRoot ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld UnityEngine.GameObject TheForest.World.SceneUnloadInCave::_loadedSceneRoot
+    IL_0006: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_000b: brtrue IL_003d
+    IL_0010: ldarg.0
+    IL_0011: ldfld System.String TheForest.World.SceneUnloadInCave::_rootTag
+    IL_0016: call UnityEngine.GameObject UnityEngine.GameObject::FindWithTag(System.String)
+    IL_001b: stloc.0
+    IL_001c: ldloc.0
+    IL_001d: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0022: brfalse IL_003d
+    IL_0027: ldarg.0
+    IL_0028: ldloc.0
+    IL_0029: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_002e: callvirt UnityEngine.Transform UnityEngine.Transform::get_root()
+    IL_0033: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0038: stfld UnityEngine.GameObject TheForest.World.SceneUnloadInCave::_loadedSceneRoot
+    IL_003d: ldarg.0
+    IL_003e: ldfld UnityEngine.GameObject TheForest.World.SceneUnloadInCave::_loadedSceneRoot
+    IL_0043: ret
+
+
+# 10 match(es)
+######## GreebleZone::OnEnable
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : GreebleZone::OnEnable
+
+=== GreebleZone::OnEnable ===
+    IL_0000: ldarg.0
+    IL_0001: call GreebleZonesManager/GZData GreebleZone::get_Data()
+    IL_0006: brtrue IL_0022
+    IL_000b: ldarg.0
+    IL_000c: newobj System.Void GreebleZonesManager/GZData::.ctor()
+    IL_0011: call System.Void GreebleZone::set_Data(GreebleZonesManager/GZData)
+    IL_0016: ldarg.0
+    IL_0017: call GreebleZonesManager/GZData GreebleZone::get_Data()
+    IL_001c: ldc.i4.m1
+    IL_001d: stfld System.Int32 GreebleZonesManager/GZData::_seed
+    IL_0022: ldarg.0
+    IL_0023: call System.Int32 GreebleZone::get_MaxInstancesModified()
+    IL_0028: stloc.0
+    IL_0029: ldarg.0
+    IL_002a: call GreebleZonesManager/GZData GreebleZone::get_Data()
+    IL_002f: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0034: brfalse IL_004c
+    IL_0039: ldarg.0
+    IL_003a: call GreebleZonesManager/GZData GreebleZone::get_Data()
+    IL_003f: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0044: ldlen
+    IL_0045: conv.i4
+    IL_0046: ldloc.0
+    IL_0047: bge IL_008d
+    IL_004c: ldarg.0
+    IL_004d: call GreebleZonesManager/GZData GreebleZone::get_Data()
+    IL_0052: ldloc.0
+    IL_0053: newarr System.Byte
+    IL_0058: stfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_005d: ldc.i4.0
+    IL_005e: stloc.1
+    IL_005f: br IL_007a
+    IL_0064: ldarg.0
+    IL_0065: call GreebleZonesManager/GZData GreebleZone::get_Data()
+    IL_006a: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_006f: ldloc.1
+    IL_0070: ldc.i4 254
+    IL_0075: stelem.i1
+    IL_0076: ldloc.1
+    IL_0077: ldc.i4.1
+    IL_0078: add
+    IL_0079: stloc.1
+    IL_007a: ldloc.1
+    IL_007b: ldarg.0
+    IL_007c: call GreebleZonesManager/GZData GreebleZone::get_Data()
+    IL_0081: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_0086: ldlen
+    IL_0087: conv.i4
+    IL_0088: blt IL_0064
+    IL_008d: ldarg.0
+    IL_008e: call GreebleZonesManager/GZData GreebleZone::get_Data()
+    IL_0093: ldarg.0
+    IL_0094: callvirt System.Void GreebleZonesManager/GZData::set_GZ(GreebleZone)
+    IL_0099: ldarg.0
+    IL_009a: ldarg.0
+    IL_009b: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_00a0: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_00a5: stfld UnityEngine.Vector3 GreebleZone::position
+    IL_00aa: ldarg.0
+    IL_00ab: ldfld System.Int32 GreebleZone::wsToken
+    IL_00b0: ldc.i4.m1
+    IL_00b1: bne.un IL_00ce
+    IL_00b6: ldarg.0
+    IL_00b7: ldarg.0
+    IL_00b8: ldarg.0
+    IL_00b9: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_00be: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_00c3: ldc.i4.0
+    IL_00c4: call System.Int32 WorkScheduler::Register(TheForest.Utils.WorkSchedulerInterfaces.IThreadSafeTask,UnityEngine.Vector3,System.Boolean)
+    IL_00c9: stfld System.Int32 GreebleZone::wsToken
+    IL_00ce: ret
+
+
+# 1 match(es)
+######## GreebleZone::Despawn
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : GreebleZone::Despawn
+
+=== GreebleZone::Despawn ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld UnityEngine.GameObject[] GreebleZone::instances
+    IL_0006: brfalse IL_0016
+    IL_000b: ldarg.0
+    IL_000c: ldfld GreebleZone/GreebleInstanceData[] GreebleZone::InstanceData
+    IL_0011: brtrue IL_0017
+    IL_0016: ret
+    IL_0017: ldc.i4.0
+    IL_0018: stloc.0
+    IL_0019: br IL_015a
+    IL_001e: ldarg.0
+    IL_001f: ldfld System.Boolean GreebleZone::currentlyVisible
+    IL_0024: brfalse IL_00de
+    IL_0029: ldloc.0
+    IL_002a: ldarg.0
+    IL_002b: ldfld System.Int32 GreebleZone::scheduledSpawnIndex
+    IL_0030: bge IL_00de
+    IL_0035: ldarg.0
+    IL_0036: ldfld UnityEngine.GameObject[] GreebleZone::instances
+    IL_003b: ldloc.0
+    IL_003c: ldelem.ref
+    IL_003d: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0042: brfalse IL_0059
+    IL_0047: ldarg.0
+    IL_0048: ldfld UnityEngine.GameObject[] GreebleZone::instances
+    IL_004d: ldloc.0
+    IL_004e: ldelem.ref
+    IL_004f: callvirt System.Boolean UnityEngine.GameObject::get_activeSelf()
+    IL_0054: brtrue IL_00de
+    IL_0059: ldarg.0
+    IL_005a: ldfld GreebleZone/GreebleInstanceData[] GreebleZone::InstanceData
+    IL_005f: brfalse IL_00de
+    IL_0064: ldarg.0
+    IL_0065: ldfld GreebleZone/GreebleInstanceData[] GreebleZone::InstanceData
+    IL_006a: ldloc.0
+    IL_006b: ldelema GreebleZone/GreebleInstanceData
+    IL_0070: ldfld System.Boolean GreebleZone/GreebleInstanceData::Spawned
+    IL_0075: brfalse IL_00de
+    IL_007a: ldarg.0
+    IL_007b: ldfld System.Boolean GreebleZone::AllowRegrowth
+    IL_0080: brfalse IL_00af
+    IL_0085: ldsfld Clock TheForest.Utils.Scene::Clock
+    IL_008a: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_008f: brfalse IL_00af
+    IL_0094: ldarg.0
+    IL_0095: ldfld GreebleZone/GreebleInstanceData[] GreebleZone::InstanceData
+    IL_009a: ldloc.0
+    IL_009b: ldelema GreebleZone/GreebleInstanceData
+    IL_00a0: ldsfld Clock TheForest.Utils.Scene::Clock
+    IL_00a5: ldfld System.Single Clock::ElapsedGameTime
+    IL_00aa: stfld System.Single GreebleZone/GreebleInstanceData::CreationTime
+    IL_00af: ldarg.0
+    IL_00b0: ldfld GreebleZone/GreebleInstanceData[] GreebleZone::InstanceData
+    IL_00b5: ldloc.0
+    IL_00b6: ldelema GreebleZone/GreebleInstanceData
+    IL_00bb: ldc.i4.1
+    IL_00bc: stfld System.Boolean GreebleZone/GreebleInstanceData::Destroyed
+    IL_00c1: ldarg.0
+    IL_00c2: call GreebleZonesManager/GZData GreebleZone::get_Data()
+    IL_00c7: brfalse IL_00de
+    IL_00cc: ldarg.0
+    IL_00cd: call GreebleZonesManager/GZData GreebleZone::get_Data()
+    IL_00d2: ldfld System.Byte[] GreebleZonesManager/GZData::_instancesState
+    IL_00d7: ldloc.0
+    IL_00d8: ldc.i4 255
+    IL_00dd: stelem.i1
+    IL_00de: call System.Boolean UnityEngine.Application::get_isPlaying()
+    IL_00e3: brfalse IL_012e
+    IL_00e8: ldarg.0
+    IL_00e9: ldfld System.Boolean GreebleZone::MpSync
+    IL_00ee: brfalse IL_011c
+    IL_00f3: call System.Boolean BoltNetwork::get_isServer()
+    IL_00f8: brfalse IL_011c
+    IL_00fd: ldarg.0
+    IL_00fe: ldfld UnityEngine.GameObject[] GreebleZone::instances
+    IL_0103: ldloc.0
+    IL_0104: ldelem.ref
+    IL_0105: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_010a: brfalse IL_011c
+    IL_010f: ldarg.0
+    IL_0110: ldfld UnityEngine.GameObject[] GreebleZone::instances
+    IL_0115: ldloc.0
+    IL_0116: ldelem.ref
+    IL_0117: call System.Void BoltNetwork::Detach(UnityEngine.GameObject)
+    IL_011c: ldarg.0
+    IL_011d: ldfld UnityEngine.GameObject[] GreebleZone::instances
+    IL_0122: ldloc.0
+    IL_0123: ldelem.ref
+    IL_0124: call System.Void GreeblePlugin::Destroy(UnityEngine.GameObject)
+    IL_0129: br IL_013b
+    IL_012e: ldarg.0
+    IL_012f: ldfld UnityEngine.GameObject[] GreebleZone::instances
+    IL_0134: ldloc.0
+    IL_0135: ldelem.ref
+    IL_0136: call System.Void UnityEngine.Object::DestroyImmediate(UnityEngine.Object)
+    IL_013b: ldarg.0
+    IL_013c: ldfld GreebleZone/GreebleInstanceData[] GreebleZone::InstanceData
+    IL_0141: ldloc.0
+    IL_0142: ldelema GreebleZone/GreebleInstanceData
+    IL_0147: ldc.i4.0
+    IL_0148: stfld System.Boolean GreebleZone/GreebleInstanceData::Spawned
+    IL_014d: ldarg.0
+    IL_014e: ldfld UnityEngine.GameObject[] GreebleZone::instances
+    IL_0153: ldloc.0
+    IL_0154: ldnull
+    IL_0155: stelem.ref
+    IL_0156: ldloc.0
+    IL_0157: ldc.i4.1
+    IL_0158: add
+    IL_0159: stloc.0
+    IL_015a: ldloc.0
+    IL_015b: ldarg.0
+    IL_015c: ldfld UnityEngine.GameObject[] GreebleZone::instances
+    IL_0161: ldlen
+    IL_0162: conv.i4
+    IL_0163: blt IL_001e
+    IL_0168: ldarg.0
+    IL_0169: ldc.i4.0
+    IL_016a: stfld System.Boolean GreebleZone::currentlyVisible
+    IL_016f: ret
+
+
+# 1 match(es)
