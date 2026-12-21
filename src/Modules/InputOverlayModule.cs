@@ -71,7 +71,6 @@ namespace ForestOverlay.Modules
             new Color(1f, 1f, 1f, 0.92f), MenuRows.Yellow, new Color(60f / 255f, 200f / 255f, 90f / 255f, 1f),
             new Color(235f / 255f, 80f / 255f, 60f / 255f, 1f), new Color(90f / 255f, 160f / 255f, 1f, 1f)
         };
-        private static readonly bool[] DarkText = { true, true, true, false, false };
 
         private ConfigEntry<bool> _on, _onlyPressed, _mouseCfg, _namesCfg;
         private ConfigEntry<string> _keysCfg, _layoutCfg;
@@ -458,7 +457,8 @@ namespace ForestOverlay.Modules
                 _nameLit = UiKit.Style(_nameTxt);
             }
             _stylesColour = colour;
-            Color on = DarkText[colour] ? new Color(0.07f, 0.07f, 0.07f, 1f) : Color.white;
+            Color fill = Colours[colour];
+            Color on = TextContrast.DarkOn(fill.r, fill.g, fill.b) ? new Color(TextContrast.Dark, TextContrast.Dark, TextContrast.Dark, 1f) : Color.white;
             _txtLit.normal.textColor = on;
             _nameLit.normal.textColor = new Color(on.r, on.g, on.b, 0.8f);
             _nameTxt.normal.textColor = new Color(1f, 1f, 1f, 0.57f);   // the key text's .6 at the mock's .95

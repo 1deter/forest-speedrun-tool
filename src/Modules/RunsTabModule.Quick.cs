@@ -649,7 +649,8 @@ namespace ForestOverlay.Modules
         {
             if (_runMode.PickedCategory == null) { _nav.WarnOpen = false; return; }
             float pw = Math.Min(620f, w - 40f), px = Mathf.Round((w - pw) / 2f), py = 64f;
-            float pad = 30f, iw = pw - pad * 2f, half = Mathf.Round(iw * 0.5f);
+            // the words sit BandPad inside, on RULES' own edges (T-1052)
+            float pad = 30f + MenuRows.BandPad, iw = pw - pad * 2f, half = Mathf.Round(iw * 0.5f);
             if (_warnFixStyle == null)
             {
                 _warnFixStyle = UiKit.Style(UiText.Dim);

@@ -47,7 +47,7 @@ namespace ForestOverlay.Data
     {
         /// Why nothing goes up, with where to change it (the run file's and
         /// the practice file's upload lines).
-        public const string SendingOff = "sending to the website is off (switch it on in the Runs tab)";
+        public const string SendingOff = "sending to the website is off (switch it on in Settings > General)";
 
         /// The answer to "Upload this spot's saved runs" once `count` runs
         /// are queued (I-0063: with sending off they wait, and it says so).
