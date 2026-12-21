@@ -206,17 +206,19 @@ namespace ForestOverlay.Tests
         // T-0623: the fast-forward changed (the frame step is capped), so
         // a start made the new way must not report mechanism 1's hash;
         // T-0790: x3 instead of x10, not mechanism 2's either; T-0831 / T-0832:
-        // x1 until the plane is down, not mechanism 4's.
+        // x1 until the plane is down, not mechanism 4's; T-1046: the plane axe
+        // at control, not mechanism 6's.
         [Fact]
         public void Preset_NewGameHashIsNotMechanism1s()
         {
             RunPreset a = RunPreset.NewGame("Any%", "Normal", "planecrashPos14");
-            Assert.True(RunPreset.NewGameMechanism >= 6);
+            Assert.True(RunPreset.NewGameMechanism >= 7);
             Assert.NotEqual(Segment.StateHash("newgame Normal planecrashPos14 mechanism 1"), a.Hash);
             Assert.NotEqual(Segment.StateHash("newgame Normal planecrashPos14 mechanism 2"), a.Hash);
             Assert.NotEqual(Segment.StateHash("newgame Normal planecrashPos14 mechanism 3"), a.Hash);
             Assert.NotEqual(Segment.StateHash("newgame Normal planecrashPos14 mechanism 4"), a.Hash);
             Assert.NotEqual(Segment.StateHash("newgame Normal planecrashPos14 mechanism 5"), a.Hash);
+            Assert.NotEqual(Segment.StateHash("newgame Normal planecrashPos14 mechanism 6"), a.Hash);   // T-1046: no plane axe at control
             Assert.Equal("newgame Normal planecrashPos14 mechanism " + RunPreset.NewGameMechanism,
                          RunPreset.NewGameIdentity("Normal", "planecrashPos14"));
         }

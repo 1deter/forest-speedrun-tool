@@ -1731,7 +1731,9 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   loaded is never official, so event runs could not use it otherwise).
   The editor lives in the practice file, not behind an admin mode in
   the run file: the run file never carries the add-item / set-value
-  calls at all, so nothing in it can give items, whoever unlocks what -
+  calls at all, so nothing in it can give items, whoever unlocks what
+  (one exception since 2026-12-21: the plane axe at a new-game start,
+  *Answers 2026-12-21* below) -
   the admin link-code sign-in (T-0598) still decides who may submit a
   start, the site checks that token either way. The run file only
   downloads a start, checks its hash, loads it and shows its sheet.
@@ -2404,4 +2406,6 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   **This is the one exception to "the run file never carries the
   add-item calls"** (*Custom starts* above, router rule 12): one fixed
   call with the game's own item id, nothing a runner or a category can
-  steer. Replaces save-editor.md question 8's "nothing to build".
+  steer. The start's hash changes with it (`RunPreset.NewGameMechanism`
+  7): a start with the axe is not the start without it. Replaces
+  save-editor.md question 8's "nothing to build".
