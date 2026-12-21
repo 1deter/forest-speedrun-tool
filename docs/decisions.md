@@ -2384,3 +2384,31 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 - **The run page's field labels are bold** (author, 2026-12-20, card on QA #45, T-1013): the small label over an open list (PLANE SPAWN) takes the list's bold weight; the shared list rows keep theirs.
 - **The game's Ghost building tint list** (author, 2026-12-20, card on QA #41, T-0997): its choices show the game's own tint pictures (not our drawn cubes, not names alone), and the list takes no typing; other lists keep their typing. Each choice shows both of the row's cubes, as the closed row does (author, 2026-12-20, card; T-1030).
 - **The game's settings sliders in our style** (author, 2026-12-20, card on QA #40, T-0996): the brightness and contrast rows show the typed number and keep a small mark at the game's default.
+
+## Replay world restore (author, 2026-12-21, project thread decision cards)
+
+The PC tester's replay research (T-0974 / T-0975 / T-0979 / T-0980) left open
+questions; the author answered them on cards on 2026-12-21:
+
+- **WATCH in a game reloads the spot's start** first, like RESTART, always.
+- **When a replay ends** the runner is put back where they stood before it
+  started (not at the spot's start).
+- **Cave light:** the spectator chooses. The replay shows the run as the
+  runner saw it, and the spectator can add a light while watching. The
+  author asked for both; "as recorded" being the default is the
+  coordinator's reading, not the author's words.
+- **An online run whose spot is not on this PC:** WATCH fetches the spot's
+  start state from the site, then loads and plays.
+- **How the world follows the ghost:** the hidden player rides along with
+  the ghost, so the game streams caves and areas and plays the surrounding
+  sounds itself (QA notes 5 and 6, 2026-12-21). This was the coordinator's
+  call as a build choice, since it is the only way proven live. If the
+  triggers it passes cause visible side effects, tell the coordinator.
+- Defaults taken (no card): a replay never starts an official run; at the
+  title, a replay with no spot asks the runner to load a game first; a
+  new-game run's replay loads a fresh game under the cover.
+
+## Timed spot sounds (author, 2026-12-21, project thread decision card)
+
+QA note 4: one Settings row, off by default, plays a short sound on a
+checkpoint and on a finish, and a different one on a new best.
