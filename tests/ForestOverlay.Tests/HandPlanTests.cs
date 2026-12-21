@@ -1,0 +1,106 @@
+using System.Collections.Generic;
+using ForestOverlay.Data;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // T-1047: which hand an in-place restore empties, and what it equips
+    // the moment the load ends.
+    public class HandPlanTests
+    {
+        private const int Axe = 80, Lighter = 48, Bow = 79, Boots = 200;
+
+        private static List<int> L(params int[] ids) { return new List<int>(ids); }
+
+        [Theory]
+        [InlineData(Axe, false)]      // captured: stays
+        [InlineData(Lighter, false)]
+        [InlineData(Bow, true)]       // another weapon out
+        [InlineData(0, false)]        // empty
+        public void OnlyAHandWithSomethingElseIsEmptied(int live, bool away)
+        {
+            Assert.Equal(away, HandPlan.PutAway(live, L(Axe, Lighter)));
+        }
+
+        [Fact]
+        public void EmptyCaptureOrUnknownEmptiesTheHand()
+        {
+            Assert.True(HandPlan.PutAway(Axe, L()));
+            Assert.True(HandPlan.PutAway(Axe, null));
+            Assert.False(HandPlan.PutAway(0, null));
+        }
+
+        [Fact]
+        public void SameHandsNeedNothing()
+        {
+            Assert.Empty(HandPlan.Build(new[] { Axe, Lighter, -1 }, L(Axe, Lighter), L(Axe, Lighter)));
+        }
+
+        [Fact]
+        public void MissingItemComesFromTheSavesSlot()
+        {
+            List<HandPlan.Step> s = HandPlan.Build(new[] { Axe, Lighter, Boots }, L(Axe, Lighter, Boots), L(Lighter, Boots));
+            Assert.Single(s);
+            Assert.Equal(0, s[0].Slot);
+            Assert.Equal(Axe, s[0].Id);
+            Assert.False(s[0].FromBag);
+        }
+
+        [Fact]
+        public void BookCaptureEquipsFromTheBag()
+        {
+            // T-0487: the save's hand slots are empty, the items in the bag.
+            List<HandPlan.Step> s = HandPlan.Build(null, L(Axe, Lighter), L());
+            Assert.Equal(2, s.Count);
+            Assert.True(s[0].FromBag);
+            Assert.True(s[1].FromBag);
+        }
+
+        [Fact]
+        public void SlotSaveWithoutACaptureUsesItsSlots()
+        {
+            List<HandPlan.Step> s = HandPlan.Build(new[] { Bow, 0 }, null, L());
+            Assert.Single(s);
+            Assert.Equal(Bow, s[0].Id);
+        }
+
+        [Fact]
+        public void AnItemInBothIsEquippedOnce()
+        {
+            List<HandPlan.Step> s = HandPlan.Build(new[] { Axe }, L(Axe), null);
+            Assert.Single(s);
+            Assert.False(s[0].FromBag);
+        }
+
+        [Fact]
+        public void EmptyCaptureEquipsNothing()
+        {
+            Assert.Empty(HandPlan.Build(new[] { -1, 0 }, L(), L()));
+        }
+    }
+
+    public class StreamedScenesTests
+    {
+        [Theory]
+        [InlineData("MainSceneGreebles", true)]
+        [InlineData("MainSceneWorldStorySpots", true)]
+        [InlineData("ForestMain_v08", false)]
+        [InlineData("endgame_streaming", false)]
+        [InlineData("", false)]
+        [InlineData(null, false)]
+        public void OnlyTheRestoresOwnScenesKeepLookups(string scene, bool keeps)
+        {
+            Assert.Equal(keeps, StreamedScenes.KeepsLookups(scene));
+        }
+
+        [Theory]
+        [InlineData("endgame_streaming", true)]
+        [InlineData("endgame_animPrefabs", true)]
+        [InlineData("ForestMain_v08", false)]
+        [InlineData(null, false)]
+        public void EndgameScenes(string scene, bool endgame)
+        {
+            Assert.Equal(endgame, StreamedScenes.IsEndgame(scene));
+        }
+    }
+}

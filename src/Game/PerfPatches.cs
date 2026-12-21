@@ -156,6 +156,11 @@ namespace ForestOverlay.Game
     //    build only, off, until the parity sampler passes - Game/LoadWaitSpeed.
     // 29. The title's prefab request made while the title idles (T-0795): Dev
     //    build only, off, until the tester's A/B - Game/TitlePrefabs.
+    // 30. An in-place restore's work in the seconds after it (T-1046): the
+    //    lookups kept through its own streaming reload (SceneCache), the
+    //    captured families set up once and at once instead of the game's
+    //    roll first and ours 1.5 s on (SetupHold), the leftover pickups
+    //    found in one search right after the restore, not four 0.5 s on.
     // ------------------------------------------------------------------
     public sealed class PerfPatches
     {
@@ -168,6 +173,8 @@ namespace ForestOverlay.Game
         public static bool RestoreRemoveWreckCutters;
         /// Fix 19, read by the savestate restore (T-0279).
         public static bool RestoreSkipStreamingSweep;
+        /// Fix 30, read by the savestate restore (T-1046).
+        public static bool RestoreLessLateWork;
         /// Fix 19's window (T-0504): sweeps refused while a restore / lean
         /// capture holds the streaming unloaded. Opened by SavestateBridge.
         public static readonly ForestOverlay.Data.SweepWindow SweepWindow = new ForestOverlay.Data.SweepWindow();
@@ -308,6 +315,10 @@ namespace ForestOverlay.Game
                 "freeing memory the scenes take back a moment later. Skip that walk for the restore's own unload; the game's " +
                 "clean-ups on entering a cave are unchanged.",
                 ApplyStreamingSweep, RemoveStreamingSweep);
+            Add(config, "RestoreLessLateWork", "Savestates: finish a restore at once",
+                "After a savestate restore the tool went on for seconds: it searched the whole world again and again and set the " +
+                "cannibals up twice, each a small stutter while you already play. Do it once, as part of the restore itself.",
+                delegate { RestoreLessLateWork = true; return ""; }, delegate { RestoreLessLateWork = false; });
             Add(config, "CheckpointCaptureLean", "Checkpoint states: capture without the save's memory clean-up",
                 "Capture at checkpoints took each state through the game's save text, which first walks every loaded asset to " +
                 "free unused ones (a ~0.35 s frame) and runs two or three full garbage collections (~0.08 s each), and its " +

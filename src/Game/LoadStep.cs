@@ -1,0 +1,93 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using BepInEx.Logging;
+using HarmonyLib;
+
+namespace ForestOverlay.Game
+{
+    // ------------------------------------------------------------------
+    // Ends the previous load's inventory step when an in-place restore
+    // starts (T-1047).
+    //
+    // WHY (IL): PlayerInventory.OnDeserialized is a coroutine that waits
+    // 1.5 s after a load, then sets the bag up, hides both hands and equips
+    // the saved slots (HideAllEquiped, Equip). An in-place restore does not
+    // destroy the player, so a second restart inside those 1.5 s left the
+    // first one's coroutine running: it hid and equipped the hands in the
+    // middle of the second. The second load starts its own coroutine, which
+    // does the same work from the newer save.
+    //
+    // WHAT: a prefix on the coroutine's MoveNext remembers each one at its
+    // start; RestoreStarting marks those as over, and a marked one ends at
+    // its next step. Nothing is ended without an in-place restore.
+    // ------------------------------------------------------------------
+    public static class LoadStep
+    {
+        private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
+        private static ManualLogSource _log;
+        private static Harmony _harmony;
+        private static FieldInfo _pc;
+        private static readonly List<object> Running = new List<object>();
+        private static readonly List<object> Over = new List<object>();
+
+        /// Steps of an older load ended this launch (the bridge reads it).
+        public static int Ended { get; private set; }
+
+        public static void Install(ManualLogSource log, string harmonyId)
+        {
+            _log = log;
+            try
+            {
+                Type inv = GameBridge.FindGameType("TheForest.Items.Inventory.PlayerInventory");
+                Type[] nested = inv != null ? inv.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic) : Type.EmptyTypes;
+                MethodInfo step = null;
+                for (int i = 0; i < nested.Length && step == null; i++)
+                {
+                    if (!nested[i].Name.StartsWith("<OnDeserialized>", StringComparison.Ordinal)) continue;
+                    _pc = nested[i].GetField("$PC", Inst);
+                    step = _pc != null ? nested[i].GetMethod("MoveNext", Inst) : null;
+                }
+                if (step == null)
+                {
+                    _log.LogWarning("LoadStep: PlayerInventory.OnDeserialized's coroutine not found - a restart soon after another can hide and re-equip the hands.");
+                    return;
+                }
+                _harmony = new Harmony(harmonyId + ".loadstep");
+                _harmony.Patch(step, prefix: new HarmonyMethod(typeof(LoadStep).GetMethod("Prefix", BindingFlags.Static | BindingFlags.NonPublic)));
+            }
+            catch (Exception ex) { _log.LogWarning("LoadStep: " + ex.Message); }
+        }
+
+        public static void Uninstall()
+        {
+            try { if (_harmony != null) _harmony.UnpatchSelf(); }
+            catch (Exception) { }
+            Running.Clear();
+            Over.Clear();
+        }
+
+        /// An in-place restore begins: the loads before it are over.
+        public static void RestoreStarting()
+        {
+            Over.Clear();
+            Over.AddRange(Running);
+            Running.Clear();
+        }
+
+        // false = the coroutine ends here. Never throws into the game.
+        private static bool Prefix(object __instance, ref bool __result)
+        {
+            try
+            {
+                if ((int)_pc.GetValue(__instance) == 0) { Running.Add(__instance); return true; }
+                if (!Over.Remove(__instance)) return true;
+                Ended++;
+                __result = false;
+                return false;
+            }
+            catch (Exception) { return true; }
+        }
+    }
+}

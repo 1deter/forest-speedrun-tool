@@ -400,6 +400,62 @@ namespace ForestOverlay.Game
             }
         }
 
+        // ---- T-1046: one search for all of a restore's removals -----------
+
+        // Every loaded PickUp as one search found them, plus what
+        // AddToSearch put in; null = none made for this restore.
+        private List<UnityEngine.Object> _search;
+        private HashSet<UnityEngine.Object> _searched;
+        private bool _useSearch;
+
+        /// Walks the world's pickups once; Shared's calls read that list.
+        public void Search()
+        {
+            Type pickUp = GameBridge.FindGameType("TheForest.Items.World.PickUp");
+            UnityEngine.Object[] all = pickUp != null ? UnityEngine.Object.FindObjectsOfType(pickUp) : new UnityEngine.Object[0];
+            _search = new List<UnityEngine.Object>(all);
+            _searched = new HashSet<UnityEngine.Object>(all);
+        }
+
+        public bool HasSearch { get { return _search != null; } }
+
+        public void ForgetSearch()
+        {
+            _search = null;
+            _searched = null;
+        }
+
+        /// The active pickups under `root` that the search has not seen (a
+        /// scene that loaded again, the plane wreck): added to it. How many.
+        public int AddToSearch(GameObject root)
+        {
+            Type pickUp = GameBridge.FindGameType("TheForest.Items.World.PickUp");
+            if (_search == null || pickUp == null || root == null) return 0;
+            int n = 0;
+            Component[] under = root.GetComponentsInChildren(pickUp, false);
+            for (int i = 0; i < under.Length; i++)
+            {
+                if (!_searched.Add(under[i])) continue;
+                _search.Add(under[i]);
+                n++;
+            }
+            return n;
+        }
+
+        /// Runs one of the removals below on the search made before, not a
+        /// new one.
+        public int Shared(Func<int> removal)
+        {
+            _useSearch = _search != null;
+            try { return removal(); }
+            finally { _useSearch = false; }
+        }
+
+        private UnityEngine.Object[] Loaded(Type pickUp)
+        {
+            return _useSearch ? _search.ToArray() : UnityEngine.Object.FindObjectsOfType(pickUp);
+        }
+
         /// Destroys loaded world pickups (no identifier) that the capture
         /// did not list and whose item `remove` accepts - severed limbs and
         /// heads left by kills since the capture (author's v0.24.11 log:
@@ -411,7 +467,7 @@ namespace ForestOverlay.Game
             if (pickUp == null) return 0;
 
             int n = 0;
-            UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(pickUp);
+            UnityEngine.Object[] all = Loaded(pickUp);
             for (int i = 0; i < all.Length; i++)
             {
                 Component c = all[i] as Component;
@@ -1016,7 +1072,7 @@ namespace ForestOverlay.Game
             List<PickupMatch.Entry> live = new List<PickupMatch.Entry>();
             List<bool> removable = new List<bool>();
             HashSet<string> seen = new HashSet<string>();
-            UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(pickUp);
+            UnityEngine.Object[] all = Loaded(pickUp);
             for (int i = 0; i < all.Length; i++)
             {
                 Component c = all[i] as Component;
@@ -1098,7 +1154,7 @@ namespace ForestOverlay.Game
             List<PickupMatch.Entry> live = new List<PickupMatch.Entry>();
             List<bool> layerRock = new List<bool>();
             HashSet<string> seen = new HashSet<string>();
-            UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(pickUp);
+            UnityEngine.Object[] all = Loaded(pickUp);
             for (int i = 0; i < all.Length; i++)
             {
                 Component c = all[i] as Component;

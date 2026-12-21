@@ -41,7 +41,10 @@ namespace ForestOverlay.Game
     //   endgame searched them every time: 24 ms of its frame.
     // - Everything is forgotten when a scene loads or unloads (a Full load,
     //   the caves' and the endgame's streaming); nothing found is never
-    //   kept.
+    //   kept. Except the two surface scenes every in-place restore itself
+    //   unloads and loads again (Data/StreamedScenes, T-1046): they hold
+    //   none of these objects, and forgetting on them meant that on the
+    //   surface every restore searched the world six times again.
     // ------------------------------------------------------------------
     public static class SceneCache
     {
@@ -75,8 +78,14 @@ namespace ForestOverlay.Game
         /// restart only while none has since the restore, T-0212).
         public static int SceneEvents { get; private set; }
 
-        private static void OnSceneLoaded(UnityEngine.SceneManagement.Scene s, LoadSceneMode m) { SceneEvents++; Cache.Clear(); }
-        private static void OnSceneUnloaded(UnityEngine.SceneManagement.Scene s) { SceneEvents++; Cache.Clear(); }
+        private static void OnSceneLoaded(UnityEngine.SceneManagement.Scene s, LoadSceneMode m) { OnSceneEvent(s); }
+        private static void OnSceneUnloaded(UnityEngine.SceneManagement.Scene s) { OnSceneEvent(s); }
+
+        private static void OnSceneEvent(UnityEngine.SceneManagement.Scene s)
+        {
+            SceneEvents++;
+            if (!(PerfPatches.RestoreLessLateWork && StreamedScenes.KeepsLookups(s.name))) Cache.Clear();
+        }
 
         /// UnityEngine.Object.FindObjectOfType(t), kept: null when none.
         public static Component One(Type t)

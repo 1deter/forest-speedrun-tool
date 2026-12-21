@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
 using BepInEx.Logging;
+using ForestOverlay.Data;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -100,8 +101,17 @@ namespace ForestOverlay.Game
         private static Component FindSetup()
         {
             Type t = T("setupGirlMutant");
-            if (t == null) return null;
+            // Only in the endgame's scenes: with none loaded the search walked
+            // the world for nothing, twice a restore (T-1046).
+            if (t == null || !EndgameSceneLoaded()) return null;
             return SceneCache.One(t);   // twice a restore (T-0148)
+        }
+
+        private static bool EndgameSceneLoaded()
+        {
+            for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
+                if (StreamedScenes.IsEndgame(UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).name)) return true;
+            return false;
         }
 
         private static string Pose(Transform t)

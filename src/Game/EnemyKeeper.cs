@@ -86,6 +86,8 @@ namespace ForestOverlay.Game
         private FieldInfo _babies;          // mutantController.activeBabies
         private FieldInfo _spawnGo;         // mutantController.spawnGo
         private FieldInfo _horde;           // mutantController.hordeModeActive
+        private FieldInfo _setupBreak;      // mutantController.setupBreak (1 s after each setup)
+        private FieldInfo _worldSpawns;     // mutantController.allWorldSpawns
         private MethodInfo _startSetup;     // mutantController.startSetupFamilies()
         private MethodInfo _despawnGo;      // mutantController.despawnGo(GameObject)
         private PropertyInfo _noEnemies;    // static Cheats.NoEnemies
@@ -112,6 +114,33 @@ namespace ForestOverlay.Game
         /// realtimeSinceStartup when the last Rebuild placed its members
         /// (before its sleep check, which runs ~4.5 s longer).
         public float PlacedAt { get; private set; }
+
+        /// realtimeSinceStartup when the last Rebuild ran the game's setup.
+        public float SetupAt { get; private set; }
+
+        private bool SetupLocked(MonoBehaviour ctrl)
+        {
+            try { return _setupBreak != null && _setupBreak.FieldType == typeof(bool) && (bool)_setupBreak.GetValue(ctrl); }
+            catch (Exception) { return false; }
+        }
+
+        /// Whether the game's spawn loop (updateSpawns) started after a
+        /// Rebuild: its first step, 3 s after the setup, takes the destroyed
+        /// families off allWorldSpawns, so ones still listed 5 s on mean it
+        /// died with the restore (game-notes *Enemies across an in-place
+        /// restore*). "" when it runs or cannot be told.
+        public string SpawnLoopNote()
+        {
+            try
+            {
+                MonoBehaviour ctrl = Controller();
+                IList list = ctrl != null && _worldSpawns != null ? _worldSpawns.GetValue(ctrl) as IList : null;
+                int dead = 0;
+                for (int i = 0; list != null && i < list.Count; i++) if ((list[i] as UnityEngine.Object) == null) dead++;
+                return dead == 0 ? "" : "the game's spawn loop is NOT running (" + dead + " removed famil" + (dead == 1 ? "y" : "ies") + " still listed)";
+            }
+            catch (Exception) { return ""; }
+        }
 
         public EnemyKeeper(ManualLogSource log)
         {
@@ -144,6 +173,8 @@ namespace ForestOverlay.Game
                 _babies = _ctrlType.GetField("activeBabies", inst);
                 _spawnGo = _ctrlType.GetField("spawnGo", inst);
                 _horde = _ctrlType.GetField("hordeModeActive", inst);
+                _setupBreak = _ctrlType.GetField("setupBreak", inst);
+                _worldSpawns = _ctrlType.GetField("allWorldSpawns", inst);
                 _startSetup = _ctrlType.GetMethod("startSetupFamilies", inst, null, Type.EmptyTypes, null);
                 _despawnGo = _ctrlType.GetMethod("despawnGo", inst, null, new[] { typeof(GameObject) }, null);
             }
@@ -377,8 +408,9 @@ namespace ForestOverlay.Game
         /// clear (~1.5 s): runs the game's family setup (so its spawn loop
         /// is alive - the restore's own run dies partway), replaces the
         /// families it would roll with the captured ones, and puts every
-        /// captured cannibal back. `done` gets the log note.
-        public IEnumerator Rebuild(List<string> familyEntries, List<string> memberEntries, Action<string> done)
+        /// captured cannibal back. `done` gets the log note; once `stale`
+        /// says a newer restore began, it stops without one.
+        public IEnumerator Rebuild(List<string> familyEntries, List<string> memberEntries, Action<string> done, Func<bool> stale = null)
         {
             string why = CannotRebuild();
             if (why != null) { done(why); yield break; }
@@ -398,6 +430,16 @@ namespace ForestOverlay.Game
 
             MonoBehaviour ctrl = Controller();
             string setupNote;
+            // A setup within 1 s of the last one does nothing, and the
+            // families built below would stand beside the last ones (a
+            // restart soon after another, T-1046).
+            float lockFrom = Time.realtimeSinceStartup;
+            while (SetupLocked(ctrl) && Time.realtimeSinceStartup - lockFrom < 1.5f)
+            {
+                yield return null;
+                if (stale != null && stale()) yield break;
+            }
+            float locked = Time.realtimeSinceStartup - lockFrom;
             int aliveBefore = AliveCount(ctrl);
             try
             {
@@ -406,13 +448,15 @@ namespace ForestOverlay.Game
                 // Full load the game's own call is held (SetupHold); this
                 // one passes.
                 SetupHold.RunOwn(delegate { _startSetup.Invoke(ctrl, null); });
-                setupNote = "setup run";
+                setupNote = "setup run" + (locked > 0.05f ? " (after its " + locked.ToString("0.0", CultureInfo.InvariantCulture) + " s lock)" : "");
+                SetupAt = Time.realtimeSinceStartup;
             }
             catch (Exception ex) { done("positions: the game's setup failed (" + (ex.InnerException ?? ex).Message + ")"); yield break; }
             // The despawns are coroutines; with nothing alive (a Full load
             // with the game's setup held) there is nothing to wait for.
             if (aliveBefore != 0) yield return new WaitForSecondsRealtime(0.5f);
             else yield return null;
+            if (stale != null && stale()) yield break;
 
             // Build every captured world family; cave families are scene
             // objects that stay - found again by position.
@@ -447,7 +491,11 @@ namespace ForestOverlay.Game
                               (failed > 0 ? ", " + failed + " not found / failed" : "");
             string positions = null;
             IEnumerator place = PlaceBuilt(built, members, 1.5f, delegate(string n) { positions = n; });
-            while (place.MoveNext()) yield return place.Current;
+            while (place.MoveNext())
+            {
+                yield return place.Current;
+                if (stale != null && stale()) yield break;
+            }
             done(familyNote + " | " + positions);
         }
 
@@ -459,7 +507,8 @@ namespace ForestOverlay.Game
         /// Surface families are left to the game, which removes them 30 s
         /// into a cave (PlayerStats.InACave -> doRemoveWorldMutants).
         /// `done` gets the log note.
-        public IEnumerator RestoreCave(List<string> familyEntries, List<string> memberEntries, float maxWait, Action<string> done)
+        public IEnumerator RestoreCave(List<string> familyEntries, List<string> memberEntries, float maxWait, Action<string> done,
+                                       Func<bool> stale = null)
         {
             string why = CannotRebuild();
             if (why != null) { done(why); yield break; }
@@ -508,7 +557,11 @@ namespace ForestOverlay.Game
             if (built.Count == 0) { done(note); yield break; }
             string positions = null;
             IEnumerator place = PlaceBuilt(built, members, maxWait, delegate(string n) { positions = n; });
-            while (place.MoveNext()) yield return place.Current;
+            while (place.MoveNext())
+            {
+                yield return place.Current;
+                if (stale != null && stale()) yield break;
+            }
             done(note + " | " + positions);
         }
 

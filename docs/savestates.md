@@ -604,7 +604,42 @@ the rest, but one spawned since is never despawned and one gone since
 since" on every restore; T-0429); the game's kill events of a kill since
 were published.
 
+## What still runs after a Quick load (T-1046, `[Performance] RestoreLessLateWork`)
+
+The author, 2026-12-21: the small hitches after a restart are worse on a
+short spot than one big one. Everything that can runs in the restore's own
+frame or the two after it:
+
+| Frame | What |
+|---|---|
+| 0 | every keeper; the held items equipped (T-1047); the new plane wreck made (`MakePlaneNow`: the game's 0.3 s + 0.15 s waits cancelled) |
+| +1 | the wreck's own `Start`s; the captured surface families set up (`SetupHold` keeps the game's roll out until 1.5 s) |
+| +2 | one search of the world's pickups for every removal: spears, limbs, logs, sapling sticks |
+| 1.5 s | the old wreck goes (its twin's nav cut and grass must be in first, WreckNav / WreckClearing); wreck pickups taken before the capture go, from the same search |
+| ~1 s after the story scene is back | its taken pickups go, from the same search plus that scene's own |
+
+Gone from play: the "not at capture" listing, the body candidates and the
+nearest cave panel, each a world search for a log line. To study a restore:
+`set static:ForestOverlay.Modules.SavestateModule ListLeftovers true`.
+`SceneCache` keeps its lookups through `MainSceneGreebles` and
+`MainSceneWorldStorySpots`, which every restore reloads itself. A newer
+restore stops what an older one still had to do (`_inPlaceSeq`). If the
+game's spawn loop died with the restore, the enemies line says "the game's
+spawn loop is NOT running"; `FamiliesAfter` (seconds) delays the setup.
+Not covered: a hitch of ~30 ms every ~1.1 s measured in a cave (baseline in
+`tasks/notes/T-1046.md`), cause not known.
+
 ## Hands after a restore (T-0487)
+
+- **Equipped at the end of the load, not 1.5 s on (T-1047).** Before the
+  load only a hand holding something else than the capture is emptied
+  (`Data/HandPlan`), so a lighter that stays lit no longer costs its
+  ~0.45 s put-away. After it `SavestateBridge.EquipCaptured` does the
+  game's own step at once for what is missing and takes
+  `_equipmentSlotsIds`, so the game skips its hide-and-equip block. The
+  coroutine of a load before it is ended (`Game/LoadStep`). Captures inside
+  a cutscene keep the game's timing; a Full load is unchanged, but its
+  re-equip stops when a Quick load starts.
 
 - **The animation reset must not lower what the hands hold.**
   `Game/AnimReset` learns its rest (arms state and every bool) whenever the

@@ -1323,6 +1323,17 @@ True). `AddItem` is then refused as well, and the hands end empty about
 1.5 s after the restore. The log shows `Inventory full message hidden:
 item 80` / `item 48`.
 
+**The step in full (IL, 2026-12-21, T-1047).** Per saved slot, before
+`UnlockEquipmentSlot`: `ItemUtils.ApplyEffectsToStats(item
+._equipedStatEffect, false, 1)` - the loaded stats already hold the
+equipped item's effect, and `Equip` adds it again. `Equip(int, bool)`
+checks the cap (`GetMaxAmountOf`; the caps of loaded entries are only set
+earlier in this same step), `Equip(InventoryItemView, bool)` does not.
+With `_equipmentSlotsIds` null the failsafes' `Contains` throws inside
+their own try blocks: nothing is added. Measured on v0.24.486: hands that
+differ from the capture were empty for 1.2-1.3 s after the restart
+returned.
+
 **The fallback's message after restores (IL + bridge, v0.24.129).** The
 step runs 1.5 s (scaled) + one frame after the load: `HideAllEquiped`,
 then per saved slot `_equipmentSlots[i] = null`, `UnlockEquipmentSlot`,
