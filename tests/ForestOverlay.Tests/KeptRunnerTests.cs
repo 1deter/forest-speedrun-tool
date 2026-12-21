@@ -38,6 +38,32 @@ namespace ForestOverlay.Tests
             Assert.Equal(t, KeptRunner.With(t, KeptRunner.Find(t, Live)));
         }
 
+        [Fact]
+        public void Next_FollowsTheConfig_OnlyForTheSiteThatGaveTheToken()
+        {
+            const string A = "r-00000000000000aa", B = "r-00000000000000bb";
+            string t = KeptRunner.Next(null, Live, Live + "/", "ft_a", A, "", false);
+            Assert.Equal((A, "ft_a"), (KeptRunner.Find(t, Live).RunnerId, KeptRunner.Find(t, Live).Token));
+            Assert.Same(t, KeptRunner.Next(t, Live, Live, "ft_a", A, "", false));
+            Assert.Equal("deter", KeptRunner.Find(KeptRunner.Next(t, Live, Live, "ft_a", A, "deter", false), Live).LinkedName);
+
+            // Url on a local site with the live token: nothing kept there, its refusal drops nothing.
+            Assert.Same(t, KeptRunner.Next(t, Local, Live, "ft_a", A, "", false));
+            Assert.Same(t, KeptRunner.Next(t, Local, Live, "ft_a", A, "", true));
+            // Registered locally, then Url back to live: the live runner's line stays.
+            string both = KeptRunner.Next(t, Local, Local, "ft_b", B, "", false);
+            Assert.Same(both, KeptRunner.Next(both, Live, Local, "ft_b", B, "", false));
+            Assert.Same(both, KeptRunner.Next(both, Live, Local, "ft_b", B, "", true));
+            Assert.Equal("ft_a", KeptRunner.Find(both, Live).Token);
+
+            // Its own site refused it: gone, but never a newer token's line.
+            Assert.Null(KeptRunner.Find(KeptRunner.Next(both, Live, Live, "ft_a", A, "", true), Live));
+            Assert.Same(both, KeptRunner.Next(both, Live, Live, "ft_old", A, "", true));
+            // No token, no usable id: nothing.
+            Assert.Same(both, KeptRunner.Next(both, Live, Live, "", A, "", false));
+            Assert.Same(both, KeptRunner.Next(both, Live, Live, "ft_a", null, "", false));
+        }
+
         [Theory]
         [InlineData(null)]
         [InlineData("")]

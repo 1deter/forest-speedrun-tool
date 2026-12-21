@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-299 prefixes from 1427 log calls.
+299 prefixes from 1428 log calls.
 
 ## `ActionRecorder`
 
@@ -3078,6 +3078,8 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - info `Upload: hold back off - nothing was ever uploaded, so nothing to show.`
 - warning `Upload: sent.txt not updated after the release: <ex.Message>`
 - warning `Upload: the held count was not read: <..>.`
+- info `Upload: runner <id> kept outside the game folder, so a reinstall stays the same runner.`
+- info `Upload: the kept copy of the refused token is removed.`
 - warning `Upload: the kept runner could not be read: <ex.Message>`
 - warning `Upload: the runner could not be kept outside the game folder: <ex.Message>`
 - info `Upload: this PC's runner <k.RunnerId> is back - the config had none, the copy outside the game folder did.`
@@ -3226,9 +3228,3 @@ Written by ZoneEditorModule.cs; info.
 - info `Zone editor: picked <name> (not a drawn zone, the view stays).`
 - info `Zone editor: picked <name>, the view faces it from <..> m.`
 - info `Zone editor: removed checkpoint <..> of '<_segment.Name>'.`
-
-## No prefix
-
-These calls fail `--check`: give each a literal prefix.
-
-- src/Modules/RunUploadModule.Kept.cs `<..><id> kept outside the game folder, so a reinstall stays the same runner.`

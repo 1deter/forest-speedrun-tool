@@ -685,7 +685,7 @@ namespace ForestOverlay.Modules
             string token = code == 200 ? SiteProtocol.Field(body, "token") : null;
             if (!string.IsNullOrEmpty(token))
             {
-                _token.Value = token;
+                TakeToken(token);
                 _moved.Value = true;   // registered under the random id: nothing to move (T-0478)
                 Ctx.Log.LogInfo("Upload: registered on " + baseUrl + " as '" + name + "' (" + id + ").");
                 done(true);

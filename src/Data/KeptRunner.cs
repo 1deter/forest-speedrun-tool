@@ -44,6 +44,24 @@ namespace ForestOverlay.Data
         /// The text without the site's runner.
         public static string Without(string text, string url) { return Write(Others(text, url)); }
 
+        /// The file's next text for an install holding `token`, which `issuer`
+        /// (a site address) gave it. The same text back = nothing to write.
+        /// While the config points at another site than the issuer (a test
+        /// on a local one) nothing changes: that site's refusal says nothing
+        /// about the token, and its line is not this token's.
+        public static string Next(string text, string url, string issuer, string token, string runnerId, string linkedName, bool refused)
+        {
+            text = text ?? "";
+            if (string.IsNullOrEmpty(token) || Key(url) != Key(issuer)) return text;
+            KeptRunner had = Find(text, url);
+            if (refused) return had != null && had.Token == token ? Without(text, url) : text;
+            if (!IsRunnerId(runnerId)) return text;
+            if (had != null && had.Token == token && had.RunnerId == runnerId && had.LinkedName == Clean(linkedName)) return text;
+            KeptRunner k = new KeptRunner();
+            k.Url = url; k.RunnerId = runnerId; k.Token = token; k.LinkedName = linkedName;
+            return With(text, k);
+        }
+
         private static List<KeptRunner> Others(string text, string url)
         {
             List<KeptRunner> all = Parse(text);

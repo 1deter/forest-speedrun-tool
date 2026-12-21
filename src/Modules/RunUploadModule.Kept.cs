@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Text;
+using BepInEx.Configuration;
 using ForestOverlay.Data;
 
 namespace ForestOverlay.Modules
@@ -15,6 +16,9 @@ namespace ForestOverlay.Modules
 
         // What the file holds for this site, as last written or read.
         private string _keptId, _keptToken, _keptLinked, _keptUrl;
+        private bool _keptRefused;
+        // The site that gave the token: the config's Url can point elsewhere (a local test).
+        private ConfigEntry<string> _tokenSite;
         private bool _keptFailed;
 
         private static string KeptPath()
@@ -34,7 +38,13 @@ namespace ForestOverlay.Modules
         /// finished run registering a second one.
         private void BringBackRunner()
         {
-            if (!string.IsNullOrEmpty(_token.Value) || SetRunnerId == null) return;
+            _tokenSite = Ctx.Config.Bind("Site", "TokenSite", "", "The website that gave the Token (set by itself).");
+            if (!string.IsNullOrEmpty(_token.Value))
+            {
+                if (string.IsNullOrEmpty(_tokenSite.Value)) _tokenSite.Value = _url.Value;   // a token from before T-1059
+                return;
+            }
+            if (SetRunnerId == null) return;
             try
             {
                 string path = KeptPath();
@@ -42,7 +52,7 @@ namespace ForestOverlay.Modules
                 KeptRunner k = KeptRunner.Find(ReadKept(path), _url.Value);
                 if (k == null) return;
                 SetRunnerId(k.RunnerId);
-                _token.Value = k.Token;
+                TakeToken(k.Token);
                 if (LinkedName.Length == 0) _linked.Value = k.LinkedName;
                 _moved.Value = true;   // only a runner under their random id is kept
                 Remember(k.RunnerId);
@@ -51,47 +61,42 @@ namespace ForestOverlay.Modules
             catch (Exception ex) { Ctx.Log.LogWarning("Upload: the kept runner could not be read: " + ex.Message); }
         }
 
+        /// A token given by the current site (a registration, the kept copy).
+        private void TakeToken(string token)
+        {
+            _token.Value = token;
+            _tokenSite.Value = _url.Value;
+        }
+
         private void Remember(string id)
         {
+            _keptRefused = _tokenBad;
             _keptId = id;
             _keptToken = _token.Value;
             _keptLinked = _linked.Value;
             _keptUrl = _url.Value;
         }
 
-        /// Every frame, four compares: the copy follows the config. A token
-        /// the website refused is dropped, or it would come back for good
+        /// Every frame, a few compares: the copy follows the config. A token
+        /// its own website refused is dropped, or it would come back for good
         /// after the runner cleared it to register again.
         private void TickKept()
         {
             if (_keptFailed || string.IsNullOrEmpty(_token.Value) || HoldsLegacyId || RunnerIdNow == null) return;
-            bool drop = _tokenBad;
-            string id = drop ? null : RunnerIdNow();
-            if (_keptId == id && _keptToken == _token.Value && _keptLinked == _linked.Value && _keptUrl == _url.Value) return;
+            string id = RunnerIdNow();
+            if (_keptRefused == _tokenBad && _keptId == id && _keptToken == _token.Value && _keptLinked == _linked.Value && _keptUrl == _url.Value) return;
             try
             {
                 string path = KeptPath();
                 if (path == null) { _keptFailed = true; return; }
-                string text = ReadKept(path), now;
-                if (drop)
-                {
-                    KeptRunner had = KeptRunner.Find(text, _url.Value);
-                    now = had != null && had.Token == _token.Value ? KeptRunner.Without(text, _url.Value) : text;
-                }
-                else
-                {
-                    KeptRunner k = new KeptRunner();
-                    k.Url = _url.Value; k.RunnerId = id; k.Token = _token.Value; k.LinkedName = LinkedName;
-                    now = KeptRunner.With(text, k);
-                }
-                if (now != text)
-                {
-                    Directory.CreateDirectory(Path.GetDirectoryName(path));
-                    SafeFile.WriteAllText(path, now, new UTF8Encoding(false));
-                    Ctx.Log.LogInfo(drop ? "Upload: the kept copy of the refused token is removed."
-                                         : "Upload: runner " + id + " kept outside the game folder, so a reinstall stays the same runner.");
-                }
+                string text = ReadKept(path);
+                string now = KeptRunner.Next(text, _url.Value, _tokenSite.Value, _token.Value, id, _linked.Value, _tokenBad);
                 Remember(id);
+                if (now == text) return;
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                SafeFile.WriteAllText(path, now, new UTF8Encoding(false));
+                if (_tokenBad) Ctx.Log.LogInfo("Upload: the kept copy of the refused token is removed.");
+                else Ctx.Log.LogInfo("Upload: runner " + id + " kept outside the game folder, so a reinstall stays the same runner.");
             }
             catch (Exception ex)
             {
