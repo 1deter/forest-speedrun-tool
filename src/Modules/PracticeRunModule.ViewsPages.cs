@@ -352,7 +352,7 @@ namespace ForestOverlay.Modules
             if (edit != null)
             {
                 // At least one field: an empty label is "dots only".
-                if (edit.Limited(ViewsMock.ShowLabelExtras).FieldCount == 0) _markNoteText = "Keep at least one field, or choose dots only.";
+                if (edit.Limited(ViewsMock.ShowLabelExtras).FieldCount == 0) _markNoteText = "At least one field.";
                 else { _markNoteText = ""; SetMarkSpec(edit); }
             }
             return y;
@@ -425,7 +425,7 @@ namespace ForestOverlay.Modules
             System.Collections.Generic.List<string> next = ExtraPicks.Parse(_extraCfg.Value);
             if (!ExtraPicks.Set(next, token, !on))
             {
-                _xNote = "Six extra lines at most - switch one off first.";
+                _xNote = "Six lines at most.";
                 return;
             }
             _xNote = "";

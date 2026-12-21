@@ -396,7 +396,7 @@ namespace ForestOverlay.Core
             FlushProfile();
             ScanNames();   // a file dropped in since Edit HUD opened is not overwritten
             string name = HudProfileNames.Unique("New profile", _names);
-            if (!Write(name, HudProfile.DefaultLook())) { ProfileStatus("Could not write the file - see the log."); return; }
+            if (!Write(name, HudProfile.DefaultLook())) { ProfileStatus(NotSavedText); return; }
             _names.Add(name);
             HudProfileNames.Sort(_names);
             BuildNameTexts();
@@ -412,7 +412,7 @@ namespace ForestOverlay.Core
             string from = _activeCfg.Value;
             ScanNames();   // a file dropped in since Edit HUD opened is not overwritten
             string name = HudProfileNames.Unique(from + " copy", _names);
-            if (!Write(name, Capture())) { ProfileStatus("Could not write the file - see the log."); return; }
+            if (!Write(name, Capture())) { ProfileStatus(NotSavedText); return; }
             _names.Add(name);
             HudProfileNames.Sort(_names);
             BuildNameTexts();
@@ -425,13 +425,10 @@ namespace ForestOverlay.Core
         private float _resetArmedUntil = -1f;
         // The armed click's time: a second click this soon is a double-click, not a yes (T-0321).
         private float _resetArmedAt = -1f;
-        private const float ResetArmSeconds = 3f, ResetMinGap = 0.4f, ResetDoneSeconds = 4f;
-        // The one line under Reset profile (T-0321): what a second click wipes
-        // while armed, then that it was done for a few seconds.
-        private static readonly GUIContent ResetArmedNote = new GUIContent(
-            "Click again: values, labels, panels, Compact and Text size reset. No undo.");
-        private readonly GUIContent _resetDoneNote = new GUIContent("");
-        private float _resetDoneUntil = -1f;
+        private const float ResetArmSeconds = 3f, ResetMinGap = 0.4f;
+        // No line under the actions for a reset or a delete (T-1046): the word turns to SURE?, its hover says what goes,
+        // and the HUD behind and the profile row show the result. Only a failure is said.
+        private const string NotSavedText = "Profile not saved.";
 
         /// Reset profile (T-0303): the active profile back to the default look -
         /// every setting it holds (values shown, the column's place, Compact,
@@ -446,7 +443,6 @@ namespace ForestOverlay.Core
             {
                 _resetArmedAt = now;
                 _resetArmedUntil = now + ResetArmSeconds;
-                _resetDoneUntil = -1f;
                 return;
             }
             if (now - _resetArmedAt < ResetMinGap) return;
@@ -458,8 +454,6 @@ namespace ForestOverlay.Core
             _dirty = false;
             SaveProfile();
             ProfileStatus("");
-            _resetDoneNote.text = "Profile " + name + " reset to the default HUD.";
-            _resetDoneUntil = now + ResetDoneSeconds;
             if (_log != null) _log.LogInfo("HUD layout reset: profile " + name + " back to the default look (values, labels, column, panels, Compact, Text size).");
         }
 
@@ -478,7 +472,7 @@ namespace ForestOverlay.Core
             try { File.Delete(PathOf(name)); }
             catch (Exception ex)
             {
-                ProfileStatus("Could not delete the file: " + ex.Message);
+                ProfileStatus("Not deleted: " + ex.Message);
                 return;
             }
             _dirty = false;
@@ -486,7 +480,7 @@ namespace ForestOverlay.Core
                 if (string.Equals(_names[i], name, StringComparison.OrdinalIgnoreCase)) { _names.RemoveAt(i); break; }
             BuildNameTexts();
             ApplyFile(_names[0]);
-            ProfileStatus("Deleted " + name + ".");
+            ProfileStatus("");
             if (_log != null) _log.LogInfo("HUD profile: " + name + " deleted - now " + _names[0] + ".");
         }
 
@@ -532,7 +526,7 @@ namespace ForestOverlay.Core
             }
             catch (Exception ex)
             {
-                _renameProblem = "Could not rename the file: " + ex.Message;
+                _renameProblem = "Not renamed: " + ex.Message;
                 _renameProblemText.text = _renameProblem;
                 return;
             }

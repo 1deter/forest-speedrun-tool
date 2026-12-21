@@ -89,8 +89,8 @@ namespace ForestOverlay.Tests
             Assert.True(TimedTick.UntickAsks(false, true, 0));
             Assert.True(TimedTick.UntickAsks(false, false, 2));
             Assert.False(TimedTick.UntickAsks(false, false, 0));
-            Assert.Equal("Its start and end zones go. Its times stay.", TimedTick.Goes(true, true, 0));
-            Assert.Equal("Its start, its end and 1 checkpoint go. Its times stay.", TimedTick.Goes(true, true, 1));
+            Assert.Equal("The start and end zones go.", TimedTick.Goes(true, true, 0));
+            Assert.Equal("The start, the end and 1 checkpoint go.", TimedTick.Goes(true, true, 1));
         }
 
         [Fact]

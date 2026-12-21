@@ -204,7 +204,7 @@ namespace ForestOverlay.Modules
             Segment seg = _timer.Segment;
             _cpRestoring = true;
             _cpLast = index;
-            _cpStatus.text = "Restoring checkpoint " + (index + 1) + "...";
+            _cpStatus.text = "";   // the load is on screen; only a failure is said (T-1046)
             Ctx.Log.LogInfo("Run '" + seg.Id + "': restoring checkpoint " + (index + 1) + "/" + seg.Checkpoints.Count + "'s state (captured " +
                             st.CapturedUtc.ToString("yyyy-MM-dd HH:mm:ss") + " UTC, clock " + Format(st.ResumeAt) + ").");
             _savestates.RestoreCheckpointState(seg, index, delegate(string err)
@@ -238,7 +238,7 @@ namespace ForestOverlay.Modules
 
             BeginRestartHold("checkpoint " + (st.Index + 1), true);
             if (!_restartHold.Holding) _timer.Status = "running from checkpoint " + (st.Index + 1) + "/" + _timer.Segment.Checkpoints.Count + " at " + Format(st.ResumeAt);
-            _cpStatus.text = "Running from checkpoint " + (st.Index + 1) + " (clock " + Format(st.ResumeAt) + ") - practice, never a PB.";
+            _cpStatus.text = "";
             Ctx.Log.LogInfo("Run '" + _timer.Segment.Id + "': resumed from checkpoint " + (st.Index + 1) + "/" + _timer.Segment.Checkpoints.Count +
                             " at " + Format(st.ResumeAt) + " - practice: not saved as a run, its live segments can be golds.");
         }
@@ -310,11 +310,10 @@ namespace ForestOverlay.Modules
                 _cpRowUsable[i] = true;
                 _cpUsable.Add(i);
                 string when = RunDates.WhenUtc(st.CapturedUtc, now);
-                _cpLines[i].text = name + ": clock " + Format(st.ResumeAt) + (when.Length > 0 ? ", captured " + when : "") +
+                _cpLines[i].text = name + ": " + Format(st.ResumeAt) + (when.Length > 0 ? ", " + when : "") +
                                    (i == _cpLast ? "  (the hotkey's)" : "");
             }
-            _cpHeader.text = "Checkpoint states: " + _cpUsable.Count + " of " + cps + " captured" +
-                             (_cpUsable.Count == 0 && !_cpCapture.Value ? " - tick Capture at checkpoints and run the segment." : ".");
+            _cpHeader.text = _cpUsable.Count == 0 ? "No states yet." : _cpUsable.Count + " of " + cps + " states";
         }
 
     }

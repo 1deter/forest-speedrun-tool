@@ -245,7 +245,6 @@ namespace ForestOverlay.Core
                 if (!_scannedForEdit) { _scannedForEdit = true; ScanNames(); }
                 if (_profileOpen) y = DrawProfileRow(y + FootGap, w) + 6f;
             }
-            else if (Time.unscaledTime <= _resetDoneUntil) y += UiText.Draw(0f, y + FootGap, w, _resetDoneNote, UiKit.HintStyle) + 2f + FootGap;
             return y;   // the foot is DrawEditor's (the keys are a row along the screen's bottom, MainWindowModule, T-0813)
         }
 
@@ -511,8 +510,6 @@ namespace ForestOverlay.Core
             if (Act(ref x, ref y, w, resetArmed ? ResetSureText : ResetWord, ResetTip, true)) ResetProfile();
             if (Act(ref x, ref y, w, delArmed ? DeleteSureText : DeleteText, DeleteTip, _names.Count > 1)) DeleteProfile();
             y += ActH + 4f;
-            if (resetArmed) y += UiText.Draw(0f, y, w, ResetArmedNote, UiKit.HintStyle) + 2f;
-            else if (Time.unscaledTime <= _resetDoneUntil) y += UiText.Draw(0f, y, w, _resetDoneNote, UiKit.HintStyle) + 2f;
             if (_profileStatus.Length > 0) y += UiText.Draw(0f, y, w, _profileStatusText, UiKit.HintStyle) + 4f;
             return y;
         }

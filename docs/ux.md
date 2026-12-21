@@ -124,6 +124,15 @@ A "no" is a finding. The source is in brackets.
     where two or three words would do: on a screen full of data runners
     stop reading. [author, 2026-12-13]
 
+23c. Does a line appear only after a click or a confirm? It is a finding
+    unless it says something the screen does not already show: a
+    success whose result is on screen (saved, deleted, added, reset,
+    cleared, opened in the browser) gets no line; a failure or a refusal
+    gets a few words ("Not saved: <why>."), wrapped inside its frame
+    (`UiText.Draw`, never a one-line `MenuRows.Text`, which overflows);
+    a confirm box's second line names only what else goes. [author,
+    2026-12-21, T-1046: "trying to explain itself all the time"]
+
 ### F. Readable and reachable
 
 24. No clipped text at the smallest supported window (1366 x 768) and

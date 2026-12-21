@@ -683,7 +683,7 @@ namespace ForestOverlay.Modules
             Segment s = _selected;
             if (_runs.SetPinned(s, _pick, !pinned))
                 Ctx.Log.LogInfo("Practice: " + (pinned ? "unpinned" : "pinned") + " the attempt of " + _pick.RecordedUtc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " on '" + s.Id + "'.");
-            else _status = "The pin could not be saved - see the log.";
+            else _status = "Pin not saved.";
             _timesFiles = -1;   // read again: the pin shows
             _timesCheckAt = 0f;
         }
@@ -698,8 +698,7 @@ namespace ForestOverlay.Modules
         {
             int n = _timesAttempts.Count;
             Segment ask = s;
-            Ask("Clear the times?", (n > 0 ? "Deletes this spot's " + n + (n == 1 ? " attempt" : " attempts") + ", their recordings and its golds."
-                                           : "Deletes this spot's golds.") + " The spot, its start and its checkpoints stay.", "Delete",
+            Ask("Clear the times?", n > 0 ? n + (n == 1 ? " attempt, its recording" : " attempts, their recordings") + " and the golds." : "The golds.", "Delete",
                 delegate { ClearTimesNow(ask); });
         }
 
@@ -712,11 +711,11 @@ namespace ForestOverlay.Modules
             if (n < 0)
             {
                 Ctx.Log.LogWarning("Practice: could not clear all the times of '" + s.Id + "'.");
-                _status = "Some attempts or golds could not be deleted. TIMES shows what is left.";
+                _status = "Some times could not be deleted.";
                 return;
             }
             Ctx.Log.LogInfo("Practice: cleared the times of '" + s.Id + "' (" + n + " attempt file(s) removed).");
-            _status = "Times cleared.";
+            _status = "";   // the empty list says it (T-1046)
         }
     }
 }

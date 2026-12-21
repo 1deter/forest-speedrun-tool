@@ -1094,14 +1094,10 @@ namespace ForestOverlay.Modules
         /// Settings > GENERAL, the count at the left, SEND and DELETE at the right; ignored, they
         /// expire as before (ProblemRules.HeldDays). Returns the new y.
         /// DELETE asks twice: the first click turns it into a yellow SURE? for SecondClick.Seconds.
-        /// After either answer, one grey line says what went, where the row was, for a few seconds.
+        /// After either answer the row goes, and that is the answer: no line says what went (T-1046).
         public float DrawOffer(float x, float y, float w)
         {
-            if (!OfferOpen)
-            {
-                if (_answerText.text.Length == 0 || Time.unscaledTime > _answerUntil) return y;
-                return y + UiText.DrawDim(x + MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, _answerText) + 6f;
-            }
+            if (!OfferOpen) return y;
             RowLook k = MenuRows.PageRow;
             float x0 = x + MenuRows.BandPad, rw = w - MenuRows.BandPad * 2f;   // `w` is the page column's band extent; the row sits inside it (T-0882)
             float now = Time.unscaledTime;

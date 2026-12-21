@@ -156,11 +156,11 @@ namespace ForestOverlay.Modules
             bool owner = practice != null && SiteSpots.IsOwner(entry.Spot, RunnerId());
             if (mine != null && !owner)
             {
-                Say(entry, "'" + entry.Spot.Name + "' is already in the local list.");
+                Say(entry, AlreadyLocal);
                 return;
             }
             WebBusy = true;
-            Say(entry, "Fetching '" + entry.Spot.Name + "'...");
+            Say(entry, "");   // the row's tag changes when it lands; only a failure is said (T-1046)
             Ctx.Runner.StartCoroutine(WebAddRoutine(entry, SiteSpots.FileUrl(site, entry.Spot.Id), owner));
         }
 
@@ -177,13 +177,13 @@ namespace ForestOverlay.Modules
             if (bundle == null)
             {
                 string why = code == 0 ? (error ?? "no answer") : code == 200 ? (perr ?? "not a spot file") : "answer " + code;
-                Say(entry, "Could not fetch '" + entry.Spot.Name + "' (" + why + ").");
+                Say(entry, "Not downloaded: " + why + ".");
                 Ctx.Log.LogWarning("Website spots: '" + entry.Spot.Id + "': " + why + ".");
                 yield break;
             }
             if (!string.Equals(bundle.Segment.Id, entry.Spot.Id, StringComparison.OrdinalIgnoreCase))
             {
-                Say(entry, "The website sent another spot than asked for - not added.");
+                Say(entry, "Not downloaded: the website sent another spot.");
                 Ctx.Log.LogWarning("Website spots: asked for '" + entry.Spot.Id + "', got '" + bundle.Segment.Id + "'.");
                 yield break;
             }
@@ -205,10 +205,9 @@ namespace ForestOverlay.Modules
             entry.Added = true;
             WebRelabel();
             string state = WebStartState(bundle);
-            // a background update says its line on its own spot only: it must not blank the answer to the runner's own click
-            string said = (auto ? "Updated from the website: '" : update ? "Updated '" : "Added '") + entry.Spot.Name + (auto ? "'." : "' under Website") +
-                       (auto ? "" : state == "start state" ? " with its start state." : state.Length > 0 ? " (" + state + ")." : ".");
-            if (auto) entry.Message.text = said; else Say(entry, said);
+            // The list shows the copy (T-1046): only a start that did not come with it is said. A background update says
+            // nothing, so it never blanks the answer to the runner's own click.
+            if (!auto) Say(entry, StateProblem(state));
             Ctx.Log.LogInfo("Website spots: " + (auto ? "auto-updated" : update ? "updated" : "added") + " '" + entry.Spot.Id + "'" +
                             (state.Length > 0 ? ", " + state : "") + ".");
             return true;
@@ -288,11 +287,11 @@ namespace ForestOverlay.Modules
             WebRelabel();
             if (SiteSpots.SameAsOwn(bundle.Segment, mine))
             {
-                Say(entry, "The local '" + mine.Name + "' is the same as the website's - nothing to take.");
+                Say(entry, "Same as the website's.");
                 Ctx.Log.LogInfo("Website spots: own '" + entry.Spot.Id + "' is the same as the website's.");
                 return;
             }
-            Say(entry, "Your '" + mine.Name + "' differs from the website's.");
+            Say(entry, "");   // the box asks
             Ctx.Log.LogInfo("Website spots: own '" + entry.Spot.Id + "' differs from the website's - Replace? asked.");
             SegmentBundle fetched = bundle;
             WebEntry ask = entry;
@@ -327,13 +326,8 @@ namespace ForestOverlay.Modules
             entry.Added = false;
             entry.Mine = true;
             WebRelabel();
-            string stateText = state.Length > 0 ? " (" + state + ")" : "";
             if (err != null) Say(entry, "Not saved: " + err + ".");
-            else if (mine != null)
-                Say(entry, "Replaced the local '" + incoming.Name + "' with the website's" + stateText + ".");
-            else
-                Say(entry, "Added '" + incoming.Name + "' back to the local list" + stateText + ". It can be edited: " +
-                           "the next finished run on it brings the changes to the website.");
+            else Say(entry, StateProblem(state));
             Ctx.Log.LogInfo("Website spots: own '" + incoming.Id + "' " + (mine != null ? "replaced by the website's" : "added back") +
                             (state.Length > 0 ? ", " + state : "") + (err != null ? " - not saved: " + err : "") + ".");
         }
@@ -359,9 +353,18 @@ namespace ForestOverlay.Modules
                         return err == null ? "start state" : "start state not written: " + err;
                     }
                 }
-                return incoming.StartState.Length > 0 ? "no start state here - restarts teleport only" : "";
+                return incoming.StartState.Length > 0 ? "no start here: restarts only teleport" : "";
             }
             catch (Exception ex) { return "start state failed: " + ex.Message; }
+        }
+
+        public const string AlreadyLocal = "Already in LOCAL.";
+
+        /// What to say about a taken spot's start state: nothing when it came or was kept, else the reason as a sentence.
+        private static string StateProblem(string state)
+        {
+            if (string.IsNullOrEmpty(state) || state == "start state" || state == "the start state kept") return "";
+            return char.ToUpperInvariant(state[0]) + state.Substring(1) + ".";
         }
 
         private void Say(WebEntry entry, string text)
@@ -394,7 +397,7 @@ namespace ForestOverlay.Modules
                         if (hashed && f != null && f.StateMatches(s.StartState)) return "start state";
                         savestates.DeleteStartState(s);
                     }
-                    return hashed ? "no start state on the website yet - restarts teleport only" : "";
+                    return hashed ? "no start on the website yet: restarts only teleport" : "";
                 }
                 if (savestates.ReadStartStateText(s) == bundle.StartState) return "start state";
                 string err = savestates.WriteStartStateText(s, bundle.StartState);
@@ -423,7 +426,7 @@ namespace ForestOverlay.Modules
             if (!own && savestates != null && savestates.HasStartState(gone)) savestates.DeleteStartState(gone);
             entry.Added = false;
             WebRelabel();
-            Say(entry, "Removed '" + entry.Spot.Name + "'.");
+            Say(entry, "");   // the row's tag says it (T-1046)
             Ctx.Log.LogInfo("Website spots: removed '" + entry.Spot.Id + "'.");
         }
 

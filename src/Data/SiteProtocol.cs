@@ -47,14 +47,14 @@ namespace ForestOverlay.Data
     {
         /// Why nothing goes up, with where to change it (the run file's and
         /// the practice file's upload lines).
-        public const string SendingOff = "sending to the website is off (switch it on in the Runs tab)";
+        public const string SendingOff = "sending is off (Settings > GENERAL)";
 
         /// The answer to "Upload this spot's saved runs" once `count` runs
         /// are queued (I-0063: with sending off they wait, and it says so).
         public static string SavedRunsQueued(int count, string spotName, bool sendOn)
         {
-            string s = count.ToString(CultureInfo.InvariantCulture) + " saved run" + (count == 1 ? "" : "s") + " of '" + spotName + "' queued";
-            return sendOn ? s : s + ", but " + SendingOff;
+            string s = count.ToString(CultureInfo.InvariantCulture) + (count == 1 ? " run" : " runs");
+            return sendOn ? "sending " + s : s + (count == 1 ? " waits: " : " wait: ") + SendingOff;
         }
 
         public const string DefaultUrl = "https://forest.deter.cloud";
@@ -365,14 +365,14 @@ namespace ForestOverlay.Data
             if (code >= 200 && code < 300)
             {
                 long runs = Number(body, "runs");
-                return "Deleted from the website" + (runs >= 0 ? " with " + runs + (runs == 1 ? " run" : " runs") : "") +
-                       ". It comes back with the next upload on it - finished runs upload by themselves while uploads are on (Runs tab).";
+                // short (T-1046): the tick follows the website's list a moment later, so the answer is said once
+                return "Off the website" + (runs >= 0 ? ", " + runs + (runs == 1 ? " run" : " runs") : "") + ".";
             }
-            if (code == 401) return "The site does not know this install's token - nothing deleted.";
-            if (code == 404) return "Not on the website - nothing to delete.";
+            if (code == 401) return "Not deleted: the website does not know this install.";
+            if (code == 404) return "Not on the website.";
             if (code == 403 || code == 409) return "Not deleted: " + (why ?? "HTTP " + code) + ".";
-            if (code == 429) return "Not deleted - too many requests just now. Try again in a while.";
-            return "Not deleted - the site is not reachable (" + (code == 0 ? error ?? "no answer" : "HTTP " + code) + "). Try again later.";
+            if (code == 429) return "Not deleted: too many requests, try again later.";
+            return "Not deleted: the website did not answer (" + (code == 0 ? error ?? "no answer" : "HTTP " + code) + ").";
         }
 
         public static string TrimUrl(string url)

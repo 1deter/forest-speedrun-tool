@@ -463,15 +463,12 @@ namespace ForestOverlay.Modules
             if (_timer == null) return;
             if (p == 5)
             {
-                // the board run is the current pick (the item is only listed while it is): say so
-                BoardComparison now = _timer.BoardComparisonNow;
-                if (now != null) SayCompare("Compare to: " + now.Name.ToUpperInvariant() + ".");
-                return;
+                return;   // the board run is the current pick already; the list shows it (T-1046)
             }
             if (p < 0 || p > 3) return;
             Reference kind = p == 1 ? Reference.Last : p == 2 ? Reference.Average : p == 3 ? Reference.BestSegments : Reference.Best;
-            if (CompareToOwn(kind)) SayCompare("Compare to: " + RunsBoard.CompareName(kind, null) + ".");
-            else SayCompare("Compare and Watch: after this run.");
+            // the list shows the new pick; only a refusal is said (T-1046)
+            if (!CompareToOwn(kind)) SayCompare("Compare and Watch: after this run.");
         }
 
         // The comparison's name as the tab words it: "last", or the board runner as the board shows it.
@@ -927,14 +924,14 @@ namespace ForestOverlay.Modules
             string msg = null;
             int col = CGrey;
             bool offerCheck = false;
-            if (b.NoSite) msg = "No website address is set (Settings), so the board cannot load.";
-            else if (b.NeedsUploads) msg = "This list needs Upload on (Settings > General): it shows the runs sent to the website.";
+            if (b.NoSite) msg = "No website address (Settings).";
+            else if (b.NeedsUploads) msg = "Needs sending on (Settings > GENERAL).";
             else if (d == null && b.Asking) msg = "Loading the board...";
             else if (d == null && b.Error.Length > 0) { msg = "BOARD NOT LOADED: " + b.Error + "."; col = CRed; offerCheck = true; }
             else if (d == null && b.NotAsked) { msg = "The board has not been checked yet."; offerCheck = true; }
             else if (d == null) msg = "Loading the board...";
             else if (d.Runs.Count == 0) { msg = emptyShown ? null : "NO RUNS YET."; offerCheck = !_ctxRefresh(); }
-            else if (b.Error.Length > 0) { msg = "BOARD NOT LOADED: " + b.Error + ". Showing the last answer."; col = CRed; offerCheck = true; }
+            else if (b.Error.Length > 0) { msg = "BOARD NOT LOADED: " + b.Error + "."; col = CRed; offerCheck = true; }
             else if (!_ctxRefresh()) offerCheck = true;
             if (msg != null)
             {
@@ -1115,8 +1112,7 @@ namespace ForestOverlay.Modules
             if (comparing)
             {
                 Reference back = _timer.PreviousOwnKind;
-                if (CompareToOwn(back)) SayCompare("Compare to: " + RunsBoard.CompareName(back, null) + ".");
-                else _pickMsg = "Compare and Watch: after this run.";
+                if (!CompareToOwn(back)) _pickMsg = "Compare and Watch: after this run.";
                 return;
             }
             _pickMsg = "";
@@ -1299,7 +1295,7 @@ namespace ForestOverlay.Modules
                 y += 28f;
             }
             // its own row, always there: "Reading the saved runs..." / the read failing come and go in it
-            string own = OwnLoading ? "Reading the saved runs..." : OwnFailed(_board.CategoryId) ? "The saved runs could not be read (see the log)." : "";
+            string own = OwnLoading ? "Reading the saved runs..." : OwnFailed(_board.CategoryId) ? "Saved runs not read." : "";
             if (own.Length > 0) T(0, y, w, MsgRowH, own, 12, TextAnchor.MiddleLeft, OwnLoading ? CDim : CRed);
             return y + MsgRowH;
         }
@@ -1394,7 +1390,7 @@ namespace ForestOverlay.Modules
                 return;
             }
             Ctx.Log.LogInfo("Runs tab: speedrun.com run opened - " + url + ".");
-            _pickMsg = "Opening it in the browser...";
+            _pickMsg = "";   // the browser opening is the answer (T-1046)
             try { Application.OpenURL(url); }
             catch (Exception ex) { Ctx.Log.LogWarning("Runs tab: speedrun.com run not opened - " + ex.Message); }
         }

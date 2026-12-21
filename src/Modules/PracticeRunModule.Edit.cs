@@ -186,7 +186,7 @@ namespace ForestOverlay.Modules
         {
             if (asked == null || _savestates == null) return;
             int n = _savestates.DeleteCheckpointStates(asked);
-            _cpStatus.text = n + " checkpoint state file(s) deleted.";
+            _cpStatus.text = "";   // the rows say it (T-1046)
             Ctx.Log.LogInfo("Practice: " + n + " checkpoint state file(s) of '" + asked.Id + "' deleted.");
             _cpLast = -1;
             _cpDirty = true;
