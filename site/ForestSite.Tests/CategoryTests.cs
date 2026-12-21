@@ -389,7 +389,7 @@ public sealed class CategoryTests : IDisposable
         string old = Segment.StateHash(RunPreset.NewGameIdentity("Normal", "planecrashPos14", 6));
         (v, f) = Attempts.JudgeReport(NewGameReport(hash: old), allowed, null, cat);
         Assert.Equal("green", v);
-        Assert.Contains(f, x => x.Level == "ok" && x.Text.Contains("own new game") && x.Text.Contains("plane axe was taken by hand"));
+        Assert.Contains(f, x => x.Level == "ok" && x.Text.Contains("own new game") && x.Text.Contains("the start did not give the plane axe"));
         (v, f) = Attempts.JudgeReport(NewGameReport(), allowed, null, cat);
         Assert.DoesNotContain(f, x => x.Text.Contains("plane axe"));
         Assert.Equal("red", Attempts.JudgeReport(NewGameReport(hash: Segment.StateHash(RunPreset.NewGameIdentity("Normal", "planecrashPos14", 5))), allowed, null, cat).verdict);

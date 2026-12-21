@@ -225,7 +225,7 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   site judges a report's hash at every view against
   `RunPreset.AcceptedMechanisms`: 7, and 6 too - the same world, the axe
   taken by hand - so a run from v0.24.486 or older keeps its green line
-  with "An earlier tool version: the plane axe was taken by hand."
+  with "Earlier tool version: the start did not give the plane axe."
   Mechanisms 1-5 read red, as they did before. Log `New game start: ...` (the pick `index n of 12,
   crashSite n, the skipped draw made`; `control after N s (fast-forward
   N s real time, N frames); clock <s since the level load> s, time of day
