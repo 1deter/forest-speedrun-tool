@@ -39,7 +39,7 @@ namespace ForestOverlay.Game
         private static bool _on;
         private static int _heldFrame;
         private static float _wrote = 1f;
-        private static float _fixedStep;
+        private static float _fixedStep, _wroteStep;   // the game's own step, and what we wrote over it
         private static float _settleUntil;
         private static ManualLogSource _log;
 
@@ -55,12 +55,14 @@ namespace ForestOverlay.Game
         /// jobs is still at work.
         public static void Hold(bool standing, float speed, bool busy, ManualLogSource log)
         {
+            // Co-op: the game's own pause leaves time alone there, and so does a replay.
+            if (!_on && MenuClose.Multiplayer()) return;
             if (!_on)
             {
                 _on = true;
                 _log = log;
                 _wrote = Time.timeScale;
-                _fixedStep = Time.fixedDeltaTime;
+                _fixedStep = _wroteStep = Time.fixedDeltaTime;
                 Camera.onPreCull += Watchdog;
                 log.LogInfo("Replay world: the game's time follows the replay (was x" + _wrote.ToString("0.##") + ").");
             }
@@ -70,8 +72,11 @@ namespace ForestOverlay.Game
             float want = ReplayPace.Scale(standing, speed, settling, menu, Time.timeScale);
             PauseSound(want == 0f);
             if (want == ReplayPace.Leave && menu) return;
-            float step = ReplayPace.FixedStep(_fixedStep, want);
-            if (Time.fixedDeltaTime != step) Time.fixedDeltaTime = step;
+            // Another step than ours: the options' "Low quality physics" was switched meanwhile.
+            if (Time.fixedDeltaTime != _wroteStep) _fixedStep = Time.fixedDeltaTime;
+            _wroteStep = ReplayPace.FixedStep(_fixedStep, want);
+            if (Time.fixedDeltaTime != _wroteStep) Time.fixedDeltaTime = _wroteStep;
+            _wroteStep = Time.fixedDeltaTime;   // as Unity keeps it
             if (want == ReplayPace.Leave) return;
             _wrote = want;
             if (Time.timeScale != want) Time.timeScale = want;
@@ -85,7 +90,7 @@ namespace ForestOverlay.Game
             _settleUntil = 0f;
             Camera.onPreCull -= Watchdog;
             PauseSound(false);
-            Time.fixedDeltaTime = _fixedStep;
+            if (Time.fixedDeltaTime == _wroteStep) Time.fixedDeltaTime = _fixedStep;
             if (Time.timeScale == _wrote && !MenuClose.PauseMenuOpen()) Time.timeScale = 1f;
             if (_log != null) _log.LogInfo("Replay world: the game's time is its own again (x" + Time.timeScale.ToString("0.##") + ").");
         }
