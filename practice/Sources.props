@@ -78,6 +78,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayBuildings.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayButtons.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WorldPace.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SkyStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayDraw.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SampleHouses.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SavestateBridge.cs" />

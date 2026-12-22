@@ -264,6 +264,7 @@ namespace ForestOverlay.Data
             if (attempt.QuickSlots != null) attempt.QuickSlots.Write(sb, NL);
             if (attempt.Actors != null && !attempt.Actors.Empty) attempt.Actors.Write(sb, NL);
             if (attempt.Props != null && !attempt.Props.Empty) attempt.Props.Write(sb, NL);
+            if (attempt.Sky != null && !attempt.Sky.Empty) attempt.Sky.Write(sb, NL);
             if (attempt.Perf != null) sb.Append(attempt.Perf.Write().Replace("\n", NL.ToString()));
 
             return sb.ToString();
@@ -539,6 +540,11 @@ namespace ForestOverlay.Data
                 {
                     if (a.Props == null) a.Props = new PropSet();
                     a.Props.Parse(p);
+                }
+                else if (SkyTrack.IsLine(p[0]))
+                {
+                    if (a.Sky == null) a.Sky = new SkyTrack();
+                    a.Sky.Parse(p);
                 }
                 else if (p[0] == "s" && p.Length >= 6)
                 {

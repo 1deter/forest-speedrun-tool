@@ -47,6 +47,9 @@ namespace ForestOverlay.Game
         private static PropertyInfo _fmodInstance;
         private static FieldInfo _fmodLowLevel;
 
+        /// Told at every way out, the watchdog's too: what else the replay holds in the game's world.
+        public static Action Released;
+
         /// The replay has just begun, or the caves or the lab are being switched: the game gets a moment of
         /// its own time for it, also in a replay that stands.
         public static void Settle() { _settleUntil = Time.realtimeSinceStartup + SettleFor; }
@@ -89,6 +92,7 @@ namespace ForestOverlay.Game
             if (!_on) return;
             _on = false;
             _settleUntil = 0f;
+            if (Released != null) Released();
             Camera.onPreCull -= Watchdog;
             PauseSound(false);
             Core.RanClock.Rate = 1f;

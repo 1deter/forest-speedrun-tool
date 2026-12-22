@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-309 prefixes from 1538 log calls.
+310 prefixes from 1545 log calls.
 
 ## `ActionRecorder`
 
@@ -2164,16 +2164,29 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
 - info `Replay camera: hands put back - <note>.`
 
+## `Replay sky`
+
+Meaning: The time of day, weather and wind of a replay (T-1212): what is held as it starts, that all is the game's again at its end, or what was not found, failed or could not be put back; for a run, why its recording left something out.
+Written by SkyReader.cs, SkyStage.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
+
+- warning `Replay sky: not found, left out:<missing>.`
+- info `Replay sky: <..> (clock <..>, weather <..>, wind <..>, sway <..>).`
+- warning `Replay sky: not all put back:<failed>`
+- info `Replay sky: the clock, the weather and the wind are the game's again.`
+- warning `Replay sky: stopped, a frame failed: <..>: <e.Message>`
+- warning `Replay sky: recording stopped, a reading failed: <..>: <e.Message>`
+
 ## `Replay world`
 
 Meaning: The game's own time under a replay (T-1216): it stands and runs with the replay from here, is let go at the end, or why the sounds or the time could not follow.
-Written by WorldPace.cs; info / warning.
+Written by WorldPace.cs, RunTimerModule.World.cs; info / warning.
 
 - warning `Replay world: FMOD's setPaused not found - the sounds go on while a replay stands.`
 - info `Replay world: the game's time follows the replay (was x<..>).`
 - info `Replay world: the game's time is its own again (x<..>).`
 - warning `Replay world: the replay stopped answering - the game's time runs again.`
 - warning `Replay world: the sounds could not be <..>: <..>`
+- info `Replay world: recording is off ([Runs] RecordWorld = false in the config file).`
 
 ## `ReplayButtons`
 

@@ -198,6 +198,10 @@ namespace ForestOverlay.Data
         /// runs recorded before it and for a run with neither.
         public PropSet Props;
 
+        /// Time of day, weather and wind (T-1212; see SkyTrack). Null for
+        /// runs recorded before it or with the recording off.
+        public SkyTrack Sky;
+
         /// The game's actions held, as changes (T-0344; see KeyTrack). Null
         /// for runs recorded before it (or when the actions were not readable).
         public KeyTrack Keys;
@@ -464,6 +468,14 @@ namespace ForestOverlay.Data
             if (State != RunState.Running || Current == null) return null;
             if (Current.Props == null) Current.Props = new PropSet();
             return Current.Props;
+        }
+
+        /// The running run's sky, made at the first use; null when no run is going. T-1212.
+        public SkyTrack Sky()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Sky == null) Current.Sky = new SkyTrack();
+            return Current.Sky;
         }
 
         /// The input ends' names (KeyTrack.Names), asked when a run begins and
@@ -799,6 +811,7 @@ namespace ForestOverlay.Data
             Current.HasLoads = true;
             if (Current.Actors != null) Current.Actors.End();
             if (Current.Props != null) Current.Props.End();
+            if (Current.Sky != null) Current.Sky.End();
             Current.Loads = LoadClock.Loads;
             Current.LoadTime = LoadClock.LoadTime;
 

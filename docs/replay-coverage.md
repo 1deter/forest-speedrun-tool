@@ -107,8 +107,8 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Garden, drying rack, water collector, storage shelves | no | ? | yes | **nobody** |
 | Log sled, raft, houseboat, glider, zipline | partly | partly | partly | the runner moves, the thing they ride does not; a raft is not put back by a load either (**nobody**) |
 | Ropes | ? | yes | yes | **nobody** |
-| Time of day, sun and moon | partly | yes | yes | right at the start; then the watcher's own clock, which stands and runs with the replay (T-1216) but does not follow a jump on the bar (T-1212) |
-| Rain, snow, clouds, fog, thunder | partly | yes | yes | right at the start, then rolls its own, standing when the replay stands (T-1216); as recorded: T-1212 |
+| Time of day, sun and moon | yes | yes | yes | as recorded, jumps on the bar too (T-1212, not yet seen in game); past nightfall the moon and the night's sounds stay behind |
+| Rain, snow, clouds, fog, thunder | mostly | yes | yes | as recorded (T-1212, not yet seen in game); no lightning flash, no rainbow |
 | Sleeping: the black screen, the hours gone | no | n/a | n/a | **nobody** |
 | Cutscenes: opening, waking, keycard walk, endings | partly | replayed | replayed | the body plays it; props, cuts and black screens do not (**nobody**) |
 

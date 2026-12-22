@@ -3182,6 +3182,21 @@ finish counts as a new best.
   enemies and streams areas on its own time. The pause menu keeps its own 0
   and 1, and the sounds are on under it so its buttons click. In co-op the
   time scale is not touched, as the game's own pause doesn't.
+- **Clock, weather and wind as recorded** (T-1212; thread's choices). A run
+  keeps them twice a second as straight stretches (`wc`, `ww` lines): an even
+  clock costs one line a minute. The author's idea (2026-12-22) of saving a
+  clock or seed instead of an animation is used where the game has one: the
+  sway of trees and bushes is three counters (IL), recorded and set. Terrain
+  grass and clouds have no such value that can be set for sure; the game's
+  two clocks are recorded so that they can come later.
+- **The replay never makes the game's day turn.** The game acts on the time
+  it finds (a new day, night's spawns, cannibals sent to sleep), so its clock
+  stays in the part of the day the replay began in and only the light goes
+  on. Hunger, thirst and days survived stand still meanwhile.
+- **Rain is the game's own**, by `TurnOn` / `AllOff`, for its caves, snow and
+  sounds; the rolls for new weather are stopped until the end, when the next
+  one is 60 s away. No lightning flash and no rainbow yet.
+- A run from before T-1212 gets the clock alone, at the game's pace.
 - **Never left behind:** `Game/WorldPace` lets go by itself when the replay
   has not answered for five frames.
 
