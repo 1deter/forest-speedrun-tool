@@ -335,7 +335,11 @@ namespace ForestOverlay.Modules
             float dt = Time.unscaledDeltaTime;
             if (!BarShowing) _barScrub = false;   // hidden mid-drag: never leave the clock held
             if (!_barScrub) _clock.Advance(dt);   // held still while the playhead is dragged
-            if (src.Keys != null) _keysCache.Seek(src.Keys, _clock.T);   // every frame: the input overlay reads it
+            if (src.Keys != null)
+            {
+                if (GameActions.ReplayHeld == null) StartReplayKeys(src);   // the actions were not read yet
+                _keysCache.Seek(src.Keys, _clock.T);   // every frame: the input overlay reads it
+            }
 
             GhostPose g;
             if (!ReplayCamera.PoseAt(src, _clock.T, _ghostYaw, out g)) return;
