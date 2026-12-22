@@ -29,8 +29,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--yellow); outlin
 
 header.top { padding: 20px 0 16px; border-bottom: 1px solid var(--rule); }
 .line { display: flex; align-items: baseline; gap: 40px; }
-.brand { font-size: 18px; font-weight: 500; letter-spacing: .02em; }
-.tabs { display: flex; gap: 30px; font-size: 15px; font-weight: 600; letter-spacing: .05em; }
+.brand { flex: none; white-space: nowrap; font-size: 18px; font-weight: 500; letter-spacing: .02em; }
+.tabs { flex: none; display: flex; gap: 30px; font-size: 15px; font-weight: 600; letter-spacing: .05em; }
 .tabs a, .words :is(a, button) { color: var(--grey); border-bottom: 2px solid transparent; }
 .tabs a { padding-bottom: 4px; }
 .tabs a:hover, .words :is(a, button):hover { color: var(--white); }
@@ -346,7 +346,7 @@ body.fs > :not(.fsview) { display: none; }
 .lead.l2 { margin-top: 6px; color: var(--grey); }
 .rules.pg dd kbd { margin: 0 0 0 4px; }
 .rules.pg .mid { align-self: stretch; display: flex; align-items: center; }   /* a row with a field in it */
-.rules.pg dd.mid .find.code { width: 280px; }
+.rules.pg dd.mid .find.code { width: min(280px, 100vw - 80px); }
 .rules.pg dd.mid .find input { padding: 4px 0 6px; }
 .inrow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px 20px; }
 .inrow .find.code { margin-right: 0; }
@@ -407,14 +407,18 @@ body.fs > :not(.fsview) { display: none; }
 }
 
 /* a phone */
+@media (max-width: 780px) {   /* one line still, closer together */
+  .line { gap: 20px; }
+  .tabs { gap: 18px; }
+}
 @media (max-width: 700px) {
   .page { padding: 0 16px; }
   main.page { padding: 22px 16px 56px; }
   footer .page { padding: 16px 16px 22px; }
   header.top { padding-bottom: 10px; }
-  .acct { max-width: calc(100% - 200px); padding: 12px 0; margin-top: -12px; margin-bottom: -12px; }   /* a long name is cut beside the title, never under it */
+  .acct { max-width: calc(100% - 192px); padding: 12px 0; margin-top: -12px; margin-bottom: -12px; }   /* a long name is cut beside the title, never under it */
   .line { flex-wrap: wrap; gap: 10px 20px; }
-  .tabs { order: 3; width: 100%; gap: 20px; font-size: 14px; }
+  .tabs { order: 3; width: 100%; gap: min(20px, 5.34vw); font-size: min(14px, 3.75vw); }   /* four words fit from 320 px */
   h1 { font-size: 30px; }
   .headrow { align-items: baseline; }
   .headrow .acts { padding-bottom: 0; }
