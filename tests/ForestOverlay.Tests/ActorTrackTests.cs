@@ -564,12 +564,12 @@ namespace ForestOverlay.Tests
         [Fact]
         public void ASlowFrameDoesNotBendARunningCopy()
         {
-            // A cannibal running 13 m/s. The recorder reads it in Update, before the game
-            // moves it this frame: what it reads is where the frame before showed it. Three
-            // 8 ms frames and a 26 ms one, over and over (PC 2026-12-22).
+            // A cannibal running 13 m/s, read at the end of each frame (in Update it was a
+            // frame behind its time, and the copy hopped): three 8 ms frames and a 26 ms
+            // one, then a 48 ms one, over and over (PC 2026-12-22).
             RunRecorder rec = new RunRecorder();
+            rec.ActorsAtFrameEnd = true;
             ActorSample cannibal = Sample(3, "mutant_male", Vector3.zero, 0f, 111, 0f, 100);
-            cannibal.MovesAfter = true;
             ActorSample[] buf = { cannibal };
             rec.ActorSource = delegate(bool f, out ActorSample[] samples) { samples = buf; return 1; };
             rec.Arm(Vector3.zero, "spot");
@@ -577,12 +577,13 @@ namespace ForestOverlay.Tests
             float shown = 0f, now = 0f;   // the time of the frame last drawn, and of this one
             for (int i = 0; i < 400; i++)
             {
-                float dt = i % 4 == 3 ? 0.026f : 0.008f;
-                cannibal.P = new Vector3(13f * shown, 0f, 0f);
-                cannibal.Anim.Time[0] = shown;
-                rec.Tick(Vector3.zero, 0f, dt);
+                float dt = i % 8 == 7 ? 0.048f : i % 4 == 3 ? 0.026f : 0.008f;
+                rec.Tick(Vector3.zero, 0f, dt);   // Update
                 now += dt;
                 shown = now;
+                cannibal.P = new Vector3(13f * shown, 0f, 0f);   // the game moves it
+                cannibal.Anim.Time[0] = shown;
+                rec.ActorsNow();                  // the end of the frame
             }
             ActorTrack a = rec.Finish().Actors.Actors[0];
             for (int k = 1; k < a.Pos.Count; k++)
@@ -596,23 +597,28 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void AnAnimalIsKeyedAtTheFrameItIsReadIn()
+        public void AtTheFramesEndNothingIsReadInTick()
         {
-            // A deer at 18 m/s is already in this frame's place when read (PC 2026-12-22):
-            // shifted like a cannibal it hopped 0.43 to 0.54 m at an even run.
+            // A deer at 18 m/s: read once a frame, at its end, at that frame's time.
             RunRecorder rec = new RunRecorder();
+            rec.ActorsAtFrameEnd = true;
+            int reads = 0;
             ActorSample deer = Sample(4, "deer", Vector3.zero, 0f, 111, 0f, 100);
             ActorSample[] buf = { deer };
-            rec.ActorSource = delegate(bool f, out ActorSample[] samples) { samples = buf; return 1; };
+            rec.ActorSource = delegate(bool f, out ActorSample[] samples) { reads++; samples = buf; return 1; };
             rec.Arm(Vector3.zero, "spot");
             rec.ForceStart(Vector3.zero);
             float now = 0f;
             for (int i = 0; i < 400; i++)
             {
-                float dt = i % 4 == 3 ? 0.026f : 0.008f;
+                float dt = i % 8 == 7 ? 0.048f : i % 4 == 3 ? 0.026f : 0.008f;
+                rec.Tick(Vector3.zero, 0f, dt);
+                Assert.Equal(i, reads);
                 now += dt;
                 deer.P = new Vector3(18f * now, 0f, 0f);
-                rec.Tick(Vector3.zero, 0f, dt);
+                rec.ActorsNow();
+                rec.ActorsNow();   // twice in a frame reads once
+                Assert.Equal(i + 1, reads);
             }
             ActorTrack a = rec.Finish().Actors.Actors[0];
             for (float t = 0.2f; t < now - 0.1f; t += 0.004f)
@@ -628,8 +634,8 @@ namespace ForestOverlay.Tests
         {
             // Runs 13 m/s, stops dead for half a second, runs again, with a 45 ms frame at the stop.
             RunRecorder rec = new RunRecorder();
+            rec.ActorsAtFrameEnd = true;
             ActorSample c = Sample(3, "mutant_male", Vector3.zero, 0f, 111, 0f, 100);
-            c.MovesAfter = true;
             ActorSample[] buf = { c };
             rec.ActorSource = delegate(bool f, out ActorSample[] samples) { samples = buf; return 1; };
             rec.Arm(Vector3.zero, "spot");
@@ -638,10 +644,11 @@ namespace ForestOverlay.Tests
             for (int i = 0; i < 300; i++)
             {
                 float dt = i == 125 ? 0.045f : 0.008f;
-                c.P = new Vector3(x, 0f, 0f);
                 rec.Tick(Vector3.zero, 0f, dt);
                 if (now < 1f || now >= 1.5f) x += 13f * dt;
                 now += dt;
+                c.P = new Vector3(x, 0f, 0f);
+                rec.ActorsNow();
             }
             ActorTrack a = rec.Finish().Actors.Actors[0];
             Vector3 was;

@@ -69,12 +69,6 @@ namespace ForestOverlay.Data
         /// Animator.speed (a cannibal's was 1.2, PC 2026-12-22): the
         /// playback needs it to replay a crossfade at the right length.
         public float Speed = 1f;
-        /// The game moves it after this read (its Animator does, after every
-        /// Update): what was read is the frame before's, and is keyed at that
-        /// frame's time. False for what is already in this frame's place when
-        /// read: an animal (PC 2026-12-22: deer and rabbits hopped 0.35 to
-        /// 0.54 m at an even run when shifted), a body physics moves.
-        public bool MovesAfter;
         public readonly AnimSnapshot Anim = new AnimSnapshot();
     }
 
@@ -381,18 +375,13 @@ namespace ForestOverlay.Data
         /// of those already followed. On the 30 Hz tick (`full`): new actors
         /// start, floats / yaw / position / health are keyed where they
         /// changed, and one that is no longer read is marked gone.
-        public void Add(float t, ActorSample[] samples, int n, bool full) { Add(t, 0f, samples, n, full); }
-
-        /// `lag` = this frame's length: a sample the game moves after the read
-        /// (ActorSample.MovesAfter) is keyed that much earlier.
-        public void Add(float now, float lag, ActorSample[] samples, int n, bool full)
+        public void Add(float t, ActorSample[] samples, int n, bool full)
         {
             if (full) _tick++;
             for (int i = 0; i < n && samples != null; i++)
             {
                 ActorSample s = samples[i];
                 if (s == null) continue;
-                float t = s.MovesAfter ? Math.Max(0f, now - lag) : now;
                 ActorTrack a;
                 if (!_live.TryGetValue(s.Key, out a))
                 {
@@ -438,14 +427,14 @@ namespace ForestOverlay.Data
             if (full)
             {
                 for (int i = _open.Count - 1; i >= 0; i--)
-                    if (_open[i].Seen != _tick) Close(i, now);
+                    if (_open[i].Seen != _tick) Close(i, t);
             }
             // The cap: whoever may keep no more keys leaves now, so the
             // replay does not hold a figure frozen to the run's end.
             if (FullAt >= 0f || _animalsFull)
             {
                 for (int i = _open.Count - 1; i >= 0; i--)
-                    if (!Room(_open[i])) Close(i, now);
+                    if (!Room(_open[i])) Close(i, t);
             }
         }
 

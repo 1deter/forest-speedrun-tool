@@ -225,7 +225,6 @@ namespace ForestOverlay.Game
                                 for (int f = 0; f < s.Floats.Length; f++) s.S.Anim.Floats[f] = s.An.GetFloat(s.Floats[f]);
                             s.S.Anim.Yaw = s.At.eulerAngles.y;
                             s.S.P = s.Root.position;
-                            s.S.MovesAfter = MovedAfterTheRead(s);
                             if (s.An != null) s.S.Speed = s.An.speed;
                         }
                         _out[n++] = s.S;
@@ -537,7 +536,6 @@ namespace ForestOverlay.Game
             s.S.Health = ActorSample.NoHealth;
             s.S.Speed = s.An != null ? s.An.speed : 1f;
             s.S.P = s.Root.position;
-            s.S.MovesAfter = MovedAfterTheRead(s);
             s.S.Anim.Yaw = s.At.eulerAngles.y;
             ReadHealth(s);
         }
@@ -691,17 +689,6 @@ namespace ForestOverlay.Game
                 if (!Same(_sb, s.S.Look)) s.S.Look = _sb.ToString();
             }
             catch (Exception) { }
-        }
-
-        /// A cannibal with its Animator on is moved by it, after every Update
-        /// (PC 2026-12-22: an awake cannibal's place read here was the frame
-        /// before's). The boss is taken as the same; not seen on the PC yet.
-        /// An animal is not (the same day: already in this
-        /// frame's place), and with the Animator off (a ragdoll, a thrown body)
-        /// physics moves it, before Update.
-        private static bool MovedAfterTheRead(Slot s)
-        {
-            return !s.Animal && s.An != null && s.An.enabled;
         }
 
         private static void Hex2(StringBuilder sb, float v)

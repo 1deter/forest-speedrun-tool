@@ -2604,6 +2604,19 @@ parser knows.
   a jump. (c) The replay began 0.1 to 0.2 s in, ten of ten: making the
   copies is a long frame and the next frame reports its length. The
   replay's clock now stands still for those two frames.
+  **PC at c8de7b84 (tester-2):** the first frame PASSES (0.000 for two
+  frames), no cannibal jump in one fight (only a creepy and one female
+  moved), animals better but still 0.8 to 1.03 m off at a 48 ms frame
+  and 0.22 to 0.28 m with no slow frame: a deer's key held the place
+  of the frame before, so an animal is read early too, on some frames.
+  **So the guessing about who moves when ends (the coordinator's
+  proposal): every actor is read at the end of the frame**
+  (`RunRecorder.ActorsAtFrameEnd`, `ActorsNow` from a
+  `WaitForEndOfFrame` loop in `RunTimerModule.Actors`), when the game
+  has moved everyone, and keyed at that frame's own time.
+  `MovesAfter` and the frame-early key are gone. The recorder's cost
+  moves from Update to the frame's end, unchanged. The player's own
+  track is still read in Update (not this task). Not seen in game yet.
   The boss is followed only within 150 m (out at 200): her object
   exists while the runner is on the surface, and a surface run followed
   her ("Not shown - boss:girl_base").

@@ -33,13 +33,39 @@ namespace ForestOverlay.Modules
             if (!_recordActors.Value) return;
             _actors = new ActorReader(ctx.Log);
             Run.Recorder.ActorSource = ReadActors;
+            // Read at the end of each frame, when the game has moved everyone (RunRecorder.
+            // ActorsAtFrameEnd): in Update a cannibal was a frame behind, an animal sometimes.
+            Run.Recorder.ActorsAtFrameEnd = true;
+            _actorsLoop = true;
+            ctx.Runner.StartCoroutine(ActorsAtFrameEnd());
             BreakWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
             _breakWatch = true;
             ctx.Log.LogInfo("Replay actors: recording is on ([Runs] RecordActors).");
         }
 
+        private bool _actorsLoop;
+
+        private System.Collections.IEnumerator ActorsAtFrameEnd()
+        {
+            WaitForEndOfFrame end = new WaitForEndOfFrame();
+            while (_actorsLoop)
+            {
+                yield return end;
+                try { Run.Recorder.ActorsNow(); }
+                catch (System.Exception e)
+                {
+                    // Never out of the loop: the run goes on, the actors of this frame are missed.
+                    if (!_actorsLoopSaid) Ctx.Log.LogWarning("Replay actors: a frame's reading failed: " + e.GetType().Name + ": " + e.Message);
+                    _actorsLoopSaid = true;
+                }
+            }
+        }
+
+        private bool _actorsLoopSaid;
+
         private void ShutdownActors()
         {
+            _actorsLoop = false;
             if (_breakWatch) BreakWatch.Uninstall();
             _breakWatch = false;
         }
