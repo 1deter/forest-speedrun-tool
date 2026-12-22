@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-310 prefixes from 1535 log calls.
+310 prefixes from 1536 log calls.
 
 ## `ActionRecorder`
 
@@ -401,7 +401,7 @@ Written by BepLog.cs, AttemptStore.cs; info / warning.
 Meaning: A saved run's packed copy (T-1231) could not be made or did not read back; its text file stays and is used.
 Written by AttemptStore.cs; warning.
 
-- warning `Could not pack <..> (it stays as text): <ex.Message>`
+- warning `Could not pack <..> (it stays as text): <ex.Message>` (x2)
 
 ## `Could not read`
 
