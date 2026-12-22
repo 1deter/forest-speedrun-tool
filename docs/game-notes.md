@@ -3511,6 +3511,46 @@ on `Cut1.SetActive` before its `Destroy` - a panel that stayed up and
 panel once per instance and never rebuilds a copy without its pieces.
 A smash does ~50 (one break), a swing ~10.
 
+## The dial at the lower right (IL, 2026-12-22, not proved live)
+
+Read for T-1219 (used by `Game/DialReader`, `Game/DialShow`). The full notes:
+tasks/notes/pc-2026-12-22-il/health-dial.md.
+
+- `PlayerStats.Update` writes every piece itself, each frame, also at
+  timeScale 0: public `HudGui` fields, `UISprite.fillAmount`, or `SetActive`
+  on the low marks (`...Outline`) and the timers. Only the armour marks
+  (`ArmorNibbles`) are written on change, by `UpdateArmorNibbles`.
+- Fills: health, stamina, energy and the armour rings are the private
+  `...Result` fields (0.5 empty, 1 full); `Stomach` 0.21 to 0.81 as `Fullness`
+  goes 0.2 to 1, `StomachStarvation` the same for `Starvation`; `Hydration`
+  1 - `Thirst`.
+- Mark `i` of N shows `CurrentArmorTypes[(N - 1 - i + ArmorVis) mod N]`; with
+  the warm suit (16 in slot 0) all are on. Colour: `GetArmorSetColor(kind)`.
+- **Two are read back.** `AirReserve` found on out of water plays the gasp and
+  refills the lungs, each frame; `StomachStarvation` found on or off resets
+  the hunger's timers. So never switch the game's own.
+- `Cold` on `PlayerStats` is dead: nothing reads or writes it. `IsCold` is real.
+- The dial is off while `HudGui.GuiCamC` is (`CheckHudState`, only when called:
+  pause menu, book, sleep, cutscenes, death) or `ToggleableHud` (SHOW HUD).
+
+## What a night's picture goes by (2026-12-22)
+
+IL; read live by tester-3 on a88d7165 at clock 153.456, replay (`TimeOfDay`
+held at 87.5, only the light override at the run's time) against live.
+
+- **The moon's direction** follows `TimeOfDay`, not the light override
+  (`TheForestAtmosphere.Update`): live (0.447, -0.895, 0), in the replay flat,
+  (0.999, 0.044, 0). Grass 38.9 against 16.2. That the moon does it is not
+  proved by a switch.
+- **Exposure:** `ImageEffectOptimizer.Update` eases `postExposure` (3 s) to
+  `PlayerPreferences.GammaCavesAndNight` when `Clock.Dark` or in a cave, else
+  to `GammaWorldAndDay`: 2.5 and 2.3 on that PC.
+- **The moon's strength:** every 10 s `ChangeMoonLight` rolls the private
+  `MoonBrightness` (0.65 to 1), and `MoonLightIntensity` goes there by 0.01 a
+  second. Small: 38.9 against 36.9.
+- `Clock.GoDark` / `GoLight` switch `NightTimeSfx` / `DayTimeSfx`; a cave
+  entered sets `Clock.Dark`, and the next `Clock.Update` goes by the time again.
+
 ## What moves, burns and breaks (IL, 2026-12-22, not proved live)
 
 Read for the replays (T-1211 to T-1215; used by `Game/PartTable`). The full

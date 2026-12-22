@@ -3113,10 +3113,11 @@ savings will be huge").
   size. The tracks that came with the replays of 2026-12-22 are written live
   too (`Data/ReplayLines`, T-1282; `Data/SceneLines`, T-1292), a thing's end
   once everything before it is. Dense made-up data with a line of every kind,
-  Mono 6.8: the finish takes 1.3 ms after 2 minutes, 1.6 after 30, 3.0 after
+  Mono 6.8: the finish takes 1.4 ms after 2 minutes, 1.3 after 30, 2.3 after
   two hours (written at the finish, on .NET 8: 32 ms, 530 ms, 2.4 s), 0.006
-  ms a frame at 60 a second. Their numbers keep the zeros at the end (always
-  three decimals): the text is longer, the packed file smaller (thrown
+  ms a frame at 60 a second. Their numbers keep the zeros at the end (each
+  field a fixed count of decimals, `RunText.Fixed`; only a weapon upgrade's
+  place and a prompt's bar size drop them): the text is longer, the packed file smaller (thrown
   things by half, bodies' poses and screen by a third or more). A new
   list must stay as it is too, or be held back so (`Data/AttemptLines`,
   which writes every run, live or at once).
@@ -3419,7 +3420,11 @@ finish counts as a new best.
 - **The replay never makes the game's day turn.** The game acts on the time
   it finds (a new day, night's spawns, cannibals sent to sleep), so its clock
   stays in the part of the day the replay began in and only the light goes
-  on. Hunger, thirst and days survived stand still meanwhile.
+  on. Hunger, thirst and days survived stand still meanwhile. The moon and the
+  night's brightness go by that clock too, so those two scripts alone are
+  shown the run's time while they work (`Game/NightSwap`, T-1221), and the
+  night's or day's background sounds are switched. How bright the moon is, is
+  a roll of the game, recorded since T-1221.
 - **Rain is the game's own**, by `TurnOn` / `AllOff`, for its caves, snow and
   sounds; the rolls for new weather are stopped until the end, when the next
   one is 60 s away. The lightning is its lights alone, by the replay's clock;
@@ -3454,6 +3459,18 @@ finish counts as a new best.
   is hidden meanwhile): the live one's scripts would carry the watcher.
 - **A quick load puts rafts and sleds back** where they stood at capture
   (`Game/DriftKeeper`), at rest.
+- **What is taken with no call to hear** (mushrooms, berries, mud, T-1220)
+  is gone in the replay when it went alone, within 5 m of the runner and 1.5 s
+  of the Take key: else the game may only have unloaded it.
+- **The game's health dial shows the runner's values** in every view (author,
+  2026-12-22; T-1219; how: thread's choice). A stripped copy of each piece
+  hangs beside the game's own, which stays as the game writes it but at no
+  size: the game reads two pieces back into the watcher's stats. Bars come
+  from the values a run records anyway; what is on, air, eye, fuel and the
+  armour kinds are read off the dial five times a second (`Dial...` channels).
+  Where the runner had no dial (book, cutscene) there is none. A run from
+  before has the bars without marks. The `Cold` value is now the game's
+  `IsCold`; before, it never changed.
 - **The black screen** (asleep, knocked out, dead) is shown in first person
   only: from outside there is something to see.
 - **Never left behind:** `Game/WorldPace` lets go by itself when the replay

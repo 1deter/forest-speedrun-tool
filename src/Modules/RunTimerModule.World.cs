@@ -65,6 +65,7 @@ namespace ForestOverlay.Modules
             PartWatch.Recording = running;
             if (!running) return;
             WorldWatch.Tick();
+            PartWatch.Tick();
             for (int i = 0; i < WorldWatch.Pending.Count; i++)
             {
                 WorldWatch.Change c = WorldWatch.Pending[i];

@@ -35,6 +35,7 @@ namespace ForestOverlay.Game
         private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private const float PickupReach = 0.6f, BushReach = 0.5f;   // metres from the recorded place
         private const float Near = 80f;          // looked for again this near the camera
+        private const int MostNamed = 8;         // of what is not found, in the log
         private const int ChecksAFrame = 40;     // hidden things looked at again
 
         /// One recorded thing and what stands for it in the scene.
@@ -88,7 +89,7 @@ namespace ForestOverlay.Game
             if (_bound) return;
             _bound = true;
             _pickUp = GameBridge.FindGameType("TheForest.Items.World.PickUp");
-            _clothing = GameBridge.FindGameType("TheForest.Items.World.ClothingPickup") ?? GameBridge.FindGameType("ClothingPickup");
+            _clothing = GameBridge.FindGameType(WorldWatch.ClothingType);
             _lodBase = GameBridge.FindGameType("LOD_Base");
             _treeIdType = GameBridge.FindGameType("CoopTreeId");
             _treeHealth = GameBridge.FindGameType("TreeHealth");
@@ -147,8 +148,15 @@ namespace ForestOverlay.Game
                 _trunks.Add(props.Props[i]);
                 _trunkOf.Add(at);
             }
+            string missing = "";
+            for (int i = 0; i < _missing.Count && i < MostNamed; i++)
+            {
+                WorldThing m = _play.Things[_missing[i]];
+                missing += (i == 0 ? " Not here yet: " : ", ") + m.Kind + " " + m.Name + " at " + m.P.ToString("0.0");
+            }
+            if (_missing.Count > MostNamed) missing += " and " + (_missing.Count - MostNamed) + " more";
             _log.LogInfo("Replay world: the run changed " + pickups + " pickup(s), " + bushes + " bush(es), " + trees + " tree(s); " + found +
-                         " found here now, " + _trunks.Count + " trunk(s) fall.");
+                         " found here now, " + _trunks.Count + " trunk(s) fall." + missing);
         }
 
         private int TreeAt(string id)

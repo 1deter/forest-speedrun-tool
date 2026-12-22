@@ -56,6 +56,9 @@ namespace ForestOverlay.Game
             public int Frame;
         }
 
+        /// IL; Game/WorldStage too.
+        public const string ClothingType = "TheForest.Player.Clothing.ClothingPickup";
+
         /// Set while a timed run records. Off, every prefix returns at once.
         public static bool Recording;
 
@@ -78,6 +81,7 @@ namespace ForestOverlay.Game
         private static readonly HashSet<int> Felled = new HashSet<int>();   // the last hit's own note comes after the fall's
         private static readonly Dictionary<Type, FieldInfo> LodFields = new Dictionary<Type, FieldInfo>();
 
+        private static string _missing = "";
         private static Harmony _harmony;
         private static FieldInfo _itemId, _destroyTarget, _lodTree, _treeId, _damage;
         private static Type _treeHealth, _treeIdType, _chunk;
@@ -87,6 +91,7 @@ namespace ForestOverlay.Game
         public static void Install(ManualLogSource log, string harmonyId)
         {
             int hooks = 0;
+            _missing = "";
             try
             {
                 Type pickUp = GameBridge.FindGameType("TheForest.Items.World.PickUp");
@@ -97,33 +102,26 @@ namespace ForestOverlay.Game
                     _destroyTarget = pickUp.GetField("_destroyTarget", Inst);
                 }
                 _harmony = new Harmony(harmonyId + ".worldwatch");
-                if (clearOut != null && _itemId != null) hooks += Patch(clearOut, "ClearOutPrefix");
+                hooks += Patch("PickUp.ClearOut", _itemId != null ? clearOut : null, "ClearOutPrefix", null);
                 Type bush = GameBridge.FindGameType("BushDamage"), cutBush = GameBridge.FindGameType("CutBush2");
-                hooks += Patch(Plain(bush, "CutDownReal"), "CutPrefix");
-                hooks += Patch(Plain(bush, "DespawnBush"), "CutPrefix");
-                hooks += Patch(Plain(cutBush, "CutDown"), "CutPrefix");
-                hooks += Patch(Plain(cutBush, "DespawnBush"), "CutPrefix");
-                if (_itemId != null)
-                {
-                    MethodInfo tryPool = Named(pickUp, "TryPool");
-                    if (tryPool != null) hooks += Patch(tryPool, "ClearOutPrefix");
-                }
-                hooks += Patch(Plain(GameBridge.FindGameType("TheForest.Items.World.ClothingPickup") ?? GameBridge.FindGameType("ClothingPickup"), "DoDestroy"), "ClothingPrefix");
+                hooks += Patch("BushDamage.CutDownReal", Plain(bush, "CutDownReal"), "CutPrefix", null);
+                hooks += Patch("BushDamage.DespawnBush", Plain(bush, "DespawnBush"), "CutPrefix", null);
+                hooks += Patch("CutBush2.CutDown", Plain(cutBush, "CutDown"), "CutPrefix", null);
+                hooks += Patch("CutBush2.DespawnBush", Plain(cutBush, "DespawnBush"), "CutPrefix", null);
+                hooks += Patch("PickUp.TryPool", _itemId != null ? Named(pickUp, "TryPool") : null, "ClearOutPrefix", null);
+                hooks += Patch("ClothingPickup.DoDestroy", Plain(GameBridge.FindGameType(ClothingType), "DoDestroy"), "ClothingPrefix", null);
                 _treeHealth = GameBridge.FindGameType("TreeHealth");
                 _treeIdType = GameBridge.FindGameType("CoopTreeId");
                 _chunk = GameBridge.FindGameType("TreeCutChunk");
                 _lodTree = _treeHealth != null ? _treeHealth.GetField("LodTree", Inst) : null;
                 _treeId = _treeIdType != null ? _treeIdType.GetField("Id", Inst) : null;
                 _damage = _chunk != null ? _chunk.GetField("damage", Inst) : null;
-                if (_lodTree != null && _treeId != null && _damage != null)
-                {
-                    MethodInfo hit = Named(_chunk, "Hit");
-                    if (hit != null) hooks += Patch(hit, null, "ChunkPostfix");
-                    hooks += Patch(Plain(_treeHealth, "DoSpawnCutTree"), null, "FirstHitPostfix");
-                    hooks += Patch(Plain(_treeHealth, "DoFallTree"), null, "FallPostfix");
-                    hooks += Patch(Plain(_treeHealth, "DoFallTreeExplosion"), null, "FallPostfix");
-                }
-                Status = "watching (" + hooks + "/11)";
+                bool trees = _lodTree != null && _treeId != null && _damage != null;
+                hooks += Patch("TreeCutChunk.Hit", trees ? Named(_chunk, "Hit") : null, null, "ChunkPostfix");
+                hooks += Patch("TreeHealth.DoSpawnCutTree", trees ? Plain(_treeHealth, "DoSpawnCutTree") : null, null, "FirstHitPostfix");
+                hooks += Patch("TreeHealth.DoFallTree", trees ? Plain(_treeHealth, "DoFallTree") : null, null, "FallPostfix");
+                hooks += Patch("TreeHealth.DoFallTreeExplosion", trees ? Plain(_treeHealth, "DoFallTreeExplosion") : null, null, "FallPostfix");
+                Status = "watching (" + hooks + "/11)" + (_missing.Length > 0 ? ", not found:" + _missing : "");
             }
             catch (Exception e) { Status = "error after " + hooks + " of 11: " + e.Message; }
             if (log != null) log.LogInfo("Replay world: " + Status + ".");
@@ -148,11 +146,9 @@ namespace ForestOverlay.Game
             return found;
         }
 
-        private static int Patch(MethodInfo m, string prefix) { return Patch(m, prefix, null); }
-
-        private static int Patch(MethodInfo m, string prefix, string postfix)
+        private static int Patch(string what, MethodInfo m, string prefix, string postfix)
         {
-            if (m == null) return 0;
+            if (m == null) { _missing += " " + what; return 0; }
             _harmony.Patch(m, Mine(prefix), Mine(postfix));
             return 1;
         }
