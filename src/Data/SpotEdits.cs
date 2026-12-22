@@ -78,8 +78,9 @@ namespace ForestOverlay.Data
         }
 
         /// What to do now with an edited spot.
-        /// `here`: it is still in the runner's list, timed. `settled`: saved, not being edited, nothing of
-        /// it waiting in the upload queue. `canSend`: sending is on and the website knows this install.
+        /// `here`: it is still in the runner's list, timed. `settled`: saved and not being edited.
+        /// `editedAt`: its last edit, or the last upload if later (a list asked for before that may miss the
+        /// spot). `canSend`: sending is on and the website knows this install.
         /// `listAt`: when the website's list was last asked for, NaN for never; `site`: its entry there.
         public static SpotEditStep Step(bool here, bool settled, bool canSend, float now, float editedAt,
                                         float listAt, SiteSpot site, string runnerId)

@@ -117,8 +117,13 @@ public sealed class Runs
             seg.Category = holder.Value.category;
             seg.Notes = ParseBlock(holder.Value.block).Notes;
         }
-        _store.SeeRoute(seg.Id, route, Clip(seg.Name, SiteSpots.MaxName), Clip(seg.Category, SiteSpots.MaxCategory), BlockOf(seg), false, owner, copy);
-        if (!copy) _store.SentRoute(seg.Id, route, false);
+        // Once a spot's edits are sent by themselves (T-1287), a run of its owner on a route the site
+        // has brings no edit: from their other PC's older copy it would undo the newer ones.
+        if (copy || !_store.HasSentRoute(seg.Id, route))
+        {
+            _store.SeeRoute(seg.Id, route, Clip(seg.Name, SiteSpots.MaxName), Clip(seg.Category, SiteSpots.MaxCategory), BlockOf(seg), false, owner, copy);
+            if (!copy) _store.SentRoute(seg.Id, route, false);
+        }
         KeepStartState(b, seg, route, owner, copy, res);
         string registered = _store.Scalar("SELECT name FROM runners WHERE id = $id", ("$id", runnerId)) as string ?? "";
         float previousBest = RunnerBest(seg.Id, route, runnerId);

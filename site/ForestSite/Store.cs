@@ -570,8 +570,13 @@ DELETE FROM runners WHERE id = $o;"))
         cmd.ExecuteNonQuery();
     }
 
+    /// The site has the route, of a spot whose owner sent it (T-1287: its edits come by themselves).
+    public bool HasSentRoute(string segmentId, string route) =>
+        Exists("SELECT 1 FROM routes r WHERE r.segment_id = $s AND r.route = $r AND EXISTS " +
+               "(SELECT 1 FROM routes x WHERE x.segment_id = $s AND x.sent <> '')", ("$s", segmentId), ("$r", route));
+
     /// The owner sent the spot as it is now (T-1287): `route` is its current one from here on
-    /// (Runs.Newer). `always` false: a run of theirs, which moves it only on a spot sent before.
+    /// (Runs.Newer). `always` false: a run of theirs on a new route, which moves it only on a spot sent before.
     public void SentRoute(string segmentId, string route, bool always)
     {
         Update("UPDATE routes SET sent = $now WHERE segment_id = $s AND route = $r AND community = 0" +

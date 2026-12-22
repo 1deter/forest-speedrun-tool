@@ -556,7 +556,15 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, (await Upload(tb, Bundle(old, RunText(old, B, 9f, 4f, 2)))).StatusCode);
         Assert.Equal(moved.RouteFingerprint(), (await SpotNow(old.Id)).RouteFingerprint());
 
-        // The owner's run on a route of theirs moves it, as before.
+        // Nor does the owner's own run with the older copy (their other PC): not its zones, not its name.
+        await Upload(ta, Bundle(Moved(45, "Newest name")));
+        Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(old, RunText(old, A, 8f, 4f, 4)))).StatusCode);
+        Assert.Equal(moved.RouteFingerprint(), (await SpotNow(old.Id)).RouteFingerprint());
+        Assert.Equal("Newest name", (await Listed(old.Id)).Name);
+        await Upload(ta, Bundle(moved, RunText(moved, A, 8f, 4f, 5)));
+        Assert.Equal("Newest name", (await SpotNow(old.Id)).Name);
+
+        // The owner's run on zones the site has not seen moves it: the run came before the edit did.
         Segment again = Moved(50);
         Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(again, RunText(again, A, 12f, 4f, 3)))).StatusCode);
         Assert.Equal(again.RouteFingerprint(), (await SpotNow(old.Id)).RouteFingerprint());

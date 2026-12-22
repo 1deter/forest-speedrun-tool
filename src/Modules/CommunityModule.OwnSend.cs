@@ -21,6 +21,7 @@ namespace ForestOverlay.Modules
         private readonly SpotEdits _edits = new SpotEdits();
         private float _sendNext;
         private int _uploadsSeen;
+        private float _sentAt = float.NegativeInfinity;   // a list asked for before this may miss the spot
 
         private string EditsPath { get { return Path.Combine(Path.Combine(Ctx.ConfigDirectory, "uploads"), "changed-spots.txt"); } }
 
@@ -52,7 +53,7 @@ namespace ForestOverlay.Modules
         {
             RunUploadModule up = _upload;
             if (up == null) return;
-            if (up.SentCount != _uploadsSeen) { _uploadsSeen = up.SentCount; WebChanged(); }
+            if (up.SentCount != _uploadsSeen) { _uploadsSeen = up.SentCount; _sentAt = Time.unscaledTime; WebChanged(); }
             if (_edits.Count == 0 || Time.unscaledTime < _sendNext) return;
             _sendNext = Time.unscaledTime + SendLook;
             if (Ctx.Perf.AnyActive) return;   // a clock runs: no file work now
@@ -62,11 +63,12 @@ namespace ForestOverlay.Modules
             {
                 string id = _edits.IdAt(i);
                 Segment own = practice.OwnById(id);
-                bool settled = own == null || (!practice.IsBeingEdited(own) && up.PendingFor(id) == 0);
-                SpotEditStep step = SpotEdits.Step(own != null && own.IsTimed, settled, up.SendOn && up.CanSignIn, Time.unscaledTime,
-                                                   _edits.EditedAt(i), _webLoaded ? _webReadAt : float.NaN, WebSpotById(id), RunnerId());
+                SpotEditStep step = SpotEdits.Step(own != null && own.IsTimed, own == null || !practice.IsBeingEdited(own),
+                                                   up.SendOn && up.CanSignIn, Time.unscaledTime,
+                                                   Mathf.Max(_edits.EditedAt(i), _sentAt), _webLoaded ? _webReadAt : float.NaN, WebSpotById(id), RunnerId());
                 if (step == SpotEditStep.Wait) continue;
                 if (step == SpotEditStep.AskList) { WebEnsureFresh(); continue; }
+                if (own != null && up.PendingFor(id) > 0) continue;   // its runs first: one may be what puts it there (a folder listing, so last)
                 if (step == SpotEditStep.Send && !up.EnqueueSpot(own)) { _sendNext = Time.unscaledTime + 60f; return; }
                 _edits.Remove(id);
                 SaveEdits();
