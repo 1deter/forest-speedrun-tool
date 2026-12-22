@@ -2696,6 +2696,17 @@ parser knows.
   hand. Off, the log says so at start ("Replay actors: recording is
   off"). Still no menu row: one needs a mock.
 
+- **After a freeze the key stands still** (the enemies thread, 2026-12-22,
+  after T-1178's PC pass): 12 of 14 freezes in the recorded boss fight no
+  longer jump; the one ending at 18.45 s jumped 0.89 m two frames AFTER
+  it, because the boss turned back in the freeze and the key's speed is
+  the travel over the freeze, an average the old way. The recorder now
+  writes the first key after no reading for 0.15 s (`ActorTrack.LongGap`)
+  with speed 0 and takes the next speed from readings after the freeze
+  alone: the copy waits one tick and then goes the new way (at most a
+  tick's travel off). Chosen over a marker in the file (I-0384, a format
+  change) because it needs none; new recordings only.
+
 **Copies without AI, damage or sound** (T-1075; each step is proved on the
 PC before the build, rule 7):
 - The source is the pool's prefab (`PoolManager.Pools["enemies"]`,

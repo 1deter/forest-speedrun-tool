@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-308 prefixes from 1539 log calls.
+308 prefixes from 1540 log calls.
 
 ## `ActionRecorder`
 
@@ -2747,6 +2747,7 @@ Written by SetupHold.cs; info / warning.
 
 - warning `SetupHold: <Status>`
 - info `SetupHold: <Status>.`
+- info `SetupHold: the game ran its own family setup<..>.`
 
 ## `Shipped data`
 
