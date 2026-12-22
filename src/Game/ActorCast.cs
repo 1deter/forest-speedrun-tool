@@ -451,10 +451,16 @@ namespace ForestOverlay.Game
                 // And while a restore places enemies, whatever the "enemies" pool has out: in
                 // the frame a family spawns, its members are in no list yet and were drawn
                 // once (PC 2026-12-22, 765a07b4: one frame 0.2 s into the replay).
-                if (EnemyKeeper.Restoring) failed += SweepList(PoolSpawned());
+                if (EnemyKeeper.Restoring || AnyWaiting()) failed += SweepList(PoolSpawned());   // waiting: one found only here is frozen too
             }
             catch (Exception) { failed++; }
             return failed;
+        }
+
+        private static bool AnyWaiting()
+        {
+            for (int i = 0; i < _hidden.Count; i++) if (!_hidden[i].Frozen) return true;
+            return false;
         }
 
         private static bool _poolBound;
@@ -463,7 +469,8 @@ namespace ForestOverlay.Game
         private static object _pool;
 
         // PathologicalGames.PoolManager.Pools["enemies"]._spawned: the Transforms the pool has
-        // out, added in the spawn call itself (as Game/ActorReader reads "creatures").
+        // out (as Game/ActorReader reads "creatures"). That a member is in it in the frame it
+        // spawns is not read from IL: the PC's surface run is its proof.
         private static IList PoolSpawned()
         {
             const BindingFlags any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
