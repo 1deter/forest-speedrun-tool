@@ -1868,9 +1868,11 @@ the live player wears, unless the run holds the runner's own look (T-1184).
     (`PlayerSfx.LighterSparkEvent`), then 1 in 2 lights it, the 10th always
     (`_sparks` counts). `TurnLighterOff` 10 to 34 s later, and 1 hit in 4;
     it strikes again by itself. No rule for rain or water in the class.
-  - A timed bomb's red `Point light`: `FlickerRedLight` (Assembly-UnityScript; on the live bomb,
-    2026-12-22): `range = Random.Range(LightMinRange, LightMaxRange)` every `FlickerSpeed` s
-    (read 0 to 9), intensity 0.8 all the time.
+  - A timed bomb's red `Point light` carries `FlickerRedLight` (`Assembly-UnityScript.dll`, no
+    namespace; IL): `Start` = `InvokeRepeating("Flicker", 0, FlickerSpeed)`; `Flicker` writes only
+    `Light.range = Random.Range(LightMinRange, LightMaxRange)`, the int one. Constructor: 0.1 s,
+    0, 10. Live 2026-12-22: range 0 to 9, intensity 0.8 all the time. `enabled = false` does not
+    stop it.
   - `LightFlicker` (which light has it is prefab data): intensity =
     `Lerp(_minIntensity, _maxIntensity, PerlinNoise(seed, time * _flickerSpeed))`.
   - Flashlight: `BatteryBasedLight._mainLight.enabled` and `.intensity`,
