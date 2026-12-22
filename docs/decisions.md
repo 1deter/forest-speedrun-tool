@@ -3448,6 +3448,21 @@ depth-writing pass as walls).
   TIMES and ONLINE. The build thread's reading of "I wanted to showcase
   replays, but I had views disabled", easy to turn round.
 
+## Answers 2026-12-19 / 22 (project thread: the website's UI pass, T-0961)
+
+Mock `docs/mocks/T-0961-site.html`; the build follows it once each page is accepted.
+
+- **The site's frame:** one header line (title, tabs RUNS / PRACTICE / COMPARE / INSTALL, account); RUNS is a list of categories and each board its own page; no subtext under a page title; a band always reaches the page's edge; no ALL difficulty; no "place when set" column (author, 2026-12-19).
+- **RUNS and PRACTICE stay two tabs with one search for both** (letters match in order, matched letters yellow, results under a band per kind), not one merged list (author, 2026-12-19).
+- **No file downloads on the site**: runs reach it by themselves, a runner handles no file (author, 2026-12-19).
+- **A spot's page:** one map for everyone, no background or layer options, no values panel; the replay bar is the tool's own minus what the site has not, its key row small under the bar; FULL SCREEN top right on the map, EXIT FULL SCREEN with its ESC cap in the same place; underground, the map follows the runner's layer and dims the rest (T-0965) (author, 2026-12-19).
+- **COMPARE stays for 1.0, as a retiming tool first** (replacing the moderators' retimers) and a comparison of videos second; frame rate, start, end and splits read automatically as far as that proves reliable - a server-side experiment the author judges afterwards (T-1279) (author, 2026-12-21 / 22).
+- **Directions on the site are paths and lists, not sentences:** where something is in the game reads as key, tab, row; features are bullets; no text that assumes the runner already knows (author, 2026-12-22: the sentence form "reads AI coded").
+- **INSTALL** has no ModAPI restart step: the installer is to place the patcher (T-1280). No big heading over a band of the same name, no link the footer already has (author, 2026-12-22).
+- **A runner's name** is the Steam name, or the speedrun.com name once linked; a changed name is fine as long as it stays tied to the same runner id (author, 2026-12-22).
+- **The site's tables, one standard** (author, 2026-12-22: "we should have a standardized ruling on tabulated data ... apply it everywhere"; the pass's reading of it, on top of *One spacing rule for table columns*): columns as that rule says (32 px gap, 16 on a phone); every column name in the band white at one size; every cell on the first line's baseline with the same space above and below; the name white, numbers (times, places, counts) white, words about the row (who, when) light grey, all data at one size; colour only with a meaning (yellow own, gold the best, green / red a delta, grey a rank number or a tag). In `tasks/notes/T-0961-tools/new.css` under *ONE TABLE STANDARD*.
+- **The site mock is accepted for the build** (author, 2026-12-22: "the frames are more or less fine ... we could go through a redesign again later"); not drawn: admin, COMPARE's detection (waits for T-1279).
+
 ## Online spots update by themselves (author, 2026-12-22, project chat)
 
 "I thought we discussed automatic updating so that spots wouldn't need to
