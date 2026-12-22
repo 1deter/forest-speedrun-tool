@@ -652,7 +652,8 @@ finishes or is left, `Run memory: N s, heap A to B of M MB, GC xN at T s ...`: w
 the run each collection came. With the tracker counting before the run starts
 also the main thread's KB/s and the MB of each part of the recording (sounds,
 bodies, enemies, packing ...), the MB before each collection, and `the game and
-the rest` (the recording's hooks inside the game's calls too, but for the sounds'). For true sums start the game with `AllocationTrackerAtStartup`.
+the rest` (the recording's hooks inside the game's calls too, but for the sounds').
+Use an ordinary practice spot: a spot with a game save reads its state before the left run's line ends. For true sums start the game with `AllocationTrackerAtStartup`.
 Set the scene (enemies spawned and awake) before the restart: a spawn during
 the run asks for 5 to 18 MB in one frame (T-1237's logs, PC 2026-12-22).
 **Garbage by scenario** (T-0033): `ToggleAllocations` is a toggle that
