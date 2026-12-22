@@ -178,17 +178,15 @@ namespace ForestOverlay.Modules
 
         private IEnumerator FetchRunRoutine(string key, BoardEntry e)
         {
-            long code = 0;
-            string body = null, error = null;
-            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("GET", SiteBoard.RunFileUrl(SiteUrl, e.RunId), null, null, null, 30f,
-                delegate(long c, string b, string err) { code = c; body = b; error = err; }));
+            Attempt a = null;
+            string why = null;
+            yield return Ctx.Runner.StartCoroutine(WebRequest.GetRun(SiteBoard.RunFileUrl(SiteUrl, e.RunId), 30f,
+                delegate(long c, Attempt run, string err) { a = run; why = err; }));
             if (_runnerRunFetching == e.RunId) _runnerRunFetching = -1;
             if (key != _boardKey) yield break;
 
-            Attempt a = code == 200 && body != null ? AttemptFormat.Parse(body.Replace("\r\n", "\n").Split('\n')) : null;
-            if (a == null || a.Samples.Count == 0)
+            if (a == null)
             {
-                string why = code == 0 ? (error ?? "no answer") : code == 200 ? "not a run file" : "answer " + code;
                 _boardState = e.Name + "'s run not downloaded (" + why + "): splits only, no ghost.";
                 Ctx.Log.LogWarning("Site run " + e.RunId + " (" + e.Name + "): " + why + ".");
                 yield break;
@@ -234,13 +232,12 @@ namespace ForestOverlay.Modules
 
         private IEnumerator WatchOnlineRoutine(long id, string runner, Segment spot, Say say, System.Func<bool> stillPicked)
         {
-            long code = 0;
-            string body = null, error = null;
-            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("GET", SiteBoard.RunFileUrl(SiteUrl, id), null, null, null, 30f,
-                delegate(long c, string b, string err) { code = c; body = b; error = err; }));
+            Attempt a = null;
+            string error = null, why;
+            yield return Ctx.Runner.StartCoroutine(WebRequest.GetRun(SiteBoard.RunFileUrl(SiteUrl, id), 30f,
+                delegate(long c, Attempt run, string err) { a = run; error = err; }));
             _onlineFetching = 0;
-            string why;
-            Attempt a = OnlineRunFile.Parse(code, body, error, runner, out why);
+            a = OnlineRunFile.Watchable(a, error, runner, out why);
             if (a == null)
             {
                 say(why);

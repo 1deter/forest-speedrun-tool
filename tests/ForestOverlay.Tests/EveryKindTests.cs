@@ -43,6 +43,7 @@ namespace ForestOverlay.Tests
             Assert.Equal(text, back);
             string a = AttemptFormat.Write(AttemptFormat.Parse(Encoding.UTF8.GetString(text).Split('\n')));
             Assert.Equal(a, AttemptFormat.Write(AttemptFormat.Parse(Encoding.UTF8.GetString(back).Split('\n'))));
+            Assert.Equal(a, AttemptFormat.Write(AttemptReader.Read(packed, int.MaxValue)));   // the plugin's own way of reading a run
         }
     }
 }
