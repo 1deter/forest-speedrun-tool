@@ -76,7 +76,7 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _viewCap = new GUIContent("");
         private readonly string[] _showCapFrom = new string[3];
         private string _viewCapFrom;
-        private readonly float[] _showW = new float[3], _viewW = new float[4], _showCapW = new float[3];
+        private readonly float[] _showW = new float[3], _viewW = new float[ReplayBar.ViewWords.Length], _showCapW = new float[3];
         private float _viewCapW;
         private bool _capsDirty = true;
 
@@ -344,10 +344,10 @@ namespace ForestOverlay.Modules
                 x += _viewCapW + capGap;
             }
             ReplayView picked = _camView;
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < _viewWords.Length; i++)
             {
                 if (i > 0) x += wordGap;
-                if (BarWord(new Rect(x, rowY, _viewW[i], rowH), _viewWords[i], ViewOrder[i] == _camView, false, e)) picked = ViewOrder[i];
+                if (BarWord(new Rect(x, rowY, _viewW[i], rowH), _viewWords[i], (int)_camView == i, false, e)) picked = (ReplayView)i;
                 x += _viewW[i];
             }
             if (picked != _camView) SetView(picked);
@@ -356,8 +356,6 @@ namespace ForestOverlay.Modules
             // not drawn: the mock's replay has no status block, in-world modes carry no lines
             // bottom-left (T-0819, mock rp, ui-pass *The closing review*).
         }
-
-        private static readonly ReplayView[] ViewOrder = { ReplayView.Chase, ReplayView.FirstPerson, ReplayView.Trajectory, ReplayView.Free };
 
         // A cap on the bar, centred on its row.
         private static void BarCap(float x, float rowY, float rowH, float w, GUIContent c, bool blocked)
@@ -405,7 +403,7 @@ namespace ForestOverlay.Modules
                 _barFor = Screen.height;
                 _speedWordW = ModeHud.Width(ModeHud.BarDetail, SpeedWord);
                 for (int i = 0; i < 3; i++) _showW[i] = ModeHud.Width(ModeHud.Bar, _showWords[i]);
-                for (int i = 0; i < 4; i++) _viewW[i] = ModeHud.Width(ModeHud.Bar, _viewWords[i]);
+                for (int i = 0; i < _viewW.Length; i++) _viewW[i] = ModeHud.Width(ModeHud.Bar, _viewWords[i]);
                 _capsDirty = true;
                 _clockFrom = _totalFrom = _actionFrom = null;
                 _speedFromW = null;
@@ -440,6 +438,7 @@ namespace ForestOverlay.Modules
             {
                 k.Fixed(0, ModeKeyText.EscCap, ModeKeyText.DoneWord);
                 for (int i = 0; i < ReplayBar.Items; i++) k.Word(1 + i, ReplayBar.Words[i]);
+                k.Fixed(1 + ReplayBar.ItemZoom, ZoneEditorLegend.ScrollCap, ReplayBar.Words[ReplayBar.ItemZoom]);
                 _replayRowWords = true;
             }
             k.Word(1 + ReplayBar.ItemPause, _clock.Paused ? ReplayBar.PlayWord : ReplayBar.Words[ReplayBar.ItemPause]);
@@ -454,6 +453,7 @@ namespace ForestOverlay.Modules
             k.Show(1 + ReplayBar.ItemFly, free);
             k.Show(1 + ReplayBar.ItemUpDown, free);
             k.Show(1 + ReplayBar.ItemFast, free);
+            k.Show(1 + ReplayBar.ItemZoom, _camView == ReplayView.ThirdPerson);
             if (!free) return;
             string f = _replayFly.Name(FlyKeys.Forward), l = _replayFly.Name(FlyKeys.Left), b = _replayFly.Name(FlyKeys.Back), r = _replayFly.Name(FlyKeys.Right);
             if (!ReferenceEquals(f, _rFlyF) || !ReferenceEquals(l, _rFlyL) || !ReferenceEquals(b, _rFlyB) || !ReferenceEquals(r, _rFlyR))

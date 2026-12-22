@@ -680,7 +680,10 @@ instance sphere, then triangles in groups of 32 with a box each (made once
 per mesh): ~0.2 ms a test (all triangles: ~13 ms). The cut plane alone
 left the 4 m in front of the ghost. Checked headless on 1st logboost's runs
 (live API proxied to a local site): a clear passage instead of sliced
-rock; seen by the author 2026-10-03 ("works great now"). Caves not drawn on the 2D map:
+rock; seen by the author 2026-10-03 ("works great now"). **Since T-1182
+(2026-12-22) Follow never moves by itself**: it keeps the viewer's angle and
+zoom, centred on the ghost, and the same wall test cuts the world away in front of
+the wall (`setCut`'s `wall`) instead of pulling the camera in. Caves not drawn on the 2D map:
 **fixed 2026-10-02** (*Caves on the 2D map* below); the photo map's
 "overlook's shadow" with no overlook: **fixed and recaptured
 (v0.24.221-222)** (*The photo map*, step 1); the south
@@ -1376,7 +1379,7 @@ Tests: `site/ForestSite.Tests/ProblemReportTests.cs` (fake Discord).
    a coarse island mesh + a full-resolution patch around the runs, the
    relief or aerial tiles (level <= 5) on it, run lines bright up to the
    scrub time, ghosts, zones (spheres, turned boxes); orbit, or *Follow*
-   behind the focused run's ghost; the terrain fades when the ghost is
+   centred on the focused run's ghost (only the viewer turns or zooms it); the terrain fades when the ghost is
    underground. Checked in headless Chromium (desktop, phone touch, fake
    aerial tiles); not yet on a real GPU / phone. Left:
    caves / endgame sections / overlook (not in the terrain - a mesh dump),

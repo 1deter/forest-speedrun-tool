@@ -21,8 +21,8 @@ namespace ForestOverlay.Modules
     // Saved by AttemptStore under `runs/recordings/` (never uploaded, never
     // a run mode attempt), listed in the Runs tab by file - the date and
     // length come from the file name, a file is read only when it is
-    // watched (one kept in memory) - to watch (the replay camera: chase /
-    // first person / trajectory / free, the bar) or remove. Refused while a
+    // watched (one kept in memory) - to watch (the replay camera: first
+    // person / third person / free cam, the bar) or remove. Refused while a
     // timed run is running. Practice labelled and locked in run mode as the
     // replay camera is (its feature `replaycam`, mark "replay camera:
     // recording"; rule 12: no other gate).
@@ -82,7 +82,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TextRecord = new GUIContent("Record");
         private static readonly GUIContent RecordingsHelp = new GUIContent(
             "Record anything you play - no spot or timed segment needed: Record, play, Done. Watch a recording back with the replay camera " +
-            "(chase, first person, trajectory or free - fly around it). The bar under it shows the keys you pressed and the values " +
+            "(first person, third person or free cam - fly around it). The bar under it shows the keys you pressed and the values " +
             "picked in Ghost and replay.");
         private static readonly GUIContent ValuesHeading = new GUIContent(
             "Replay bar values - what the bar under any replay shows at each moment (Basic = the website's list, the speed and the 1-4 hotkey items):");

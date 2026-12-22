@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-308 prefixes from 1531 log calls.
+308 prefixes from 1535 log calls.
 
 ## `ActionRecorder`
 
@@ -538,6 +538,7 @@ Written by DeathHooks.cs, DeathTools.cs; info / warning.
 - warning `DeathHooks: PlayerStats.<method> not found.`
 - warning `DeathHooks: could not hook <method>: <ex.Message>`
 - warning `DeathHooks: FirstPersonCharacter.HandleLanded not found.`
+- warning `DeathHooks: PlayerStats.HealthChange(float) not found - noclip and replays use god mode, which refills health.`
 - warning `DeathHooks: PlayerStats.HitShark not found - a shark can still kill a player in noclip.`
 - warning `DeathHooks: could not hook HandleLanded: <ex.Message>`
 - info `DeathHooks: landing hook installed (hitReactions:<..> animator:<..> clamp:<..> look:<..> jump:<..> unfreeze:<..>).`
@@ -549,6 +550,7 @@ Written by DeathHooks.cs, DeathTools.cs; info / warning.
 Meaning: Death practice toggles: god mode on / off and the practice toggles in force.
 Written by DeathModule.cs, DeathReloadModule.cs; info / warning.
 
+- info `Deaths: <..> (noclip or a replay), health <..>.`
 - info `Deaths: god mode off.`
 - info `Deaths: god mode on (Cheats.GodMode<..>).`
 - info `Deaths: practice toggles on -<..>.`
@@ -2161,6 +2163,8 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: restoring the start state of '<spot.Id>' before playing, from <..>.`
 - info `Replay camera: start restored, <..>.`
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
+- info `Replay camera: stats as before - <..>.`
+- warning `Replay camera: stats not kept - <lost>.`
 - info `Replay camera: hands put back - <note>.`
 
 ## `ReplayButtons`

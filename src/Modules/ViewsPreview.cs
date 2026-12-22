@@ -412,7 +412,7 @@ namespace ForestOverlay.Modules
             sg.Add(look.View); sg.Add(look.Figure); sg.Add(look.Buildings); sg.Add(look.Events); sg.Add(look.Opacity);
             if (Live(PreviewScene.ReplayPage, frame, sg.Value))
             {
-                Caption_(frame, look.View == 1 ? "First person: the camera is the ghost"
+                Caption_(frame, look.View == ReplayLook.FirstPerson ? "First person: the camera is the ghost"
                               : look.Figure && !PreviewScene.FigureReal ? "A sample scene (the figure is a stand-in)"
                               : "A sample scene, drawn by the real code");
                 return;

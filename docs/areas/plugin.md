@@ -339,7 +339,7 @@ editor's (`zone.*`: click place, right click undo click, the turn binds R / Shif
 size, Backspace remove), the
 replay's (`replay.*`: Space, Left / Right 5 s and Shift + Left / Right 1 s, `,` / `.` a
 frame (pausing), Down / Up speed, V the next view, 1 / 2 / 3 SPLITS / INPUTS /
-ACTIONS, right click the cursor, R from the start; the per-view keys went) and
+ACTIONS, right click the cursor (T-1180: no start-over key, SPACE at the end plays it again; the restart keys do nothing in a replay); the per-view keys went) and
 flying's (`fly.*`: W A S D, Q / E, Shift fast, Ctrl slow;
 freecam, noclip, the zone editor and the replay's free view; `fly.look` went in T-0783);
 Esc is the one fixed key (Enter leaving the zone editor is ZONE EDITOR Done). **A mode owns its

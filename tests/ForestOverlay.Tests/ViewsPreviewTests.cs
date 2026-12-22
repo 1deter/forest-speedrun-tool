@@ -167,11 +167,11 @@ namespace ForestOverlay.Tests
         public void ReplayFigure_FirstPersonHasNone()
         {
             float x, y, s; bool shown;
-            ViewsPreviewMath.ReplayFigure(0, out x, out y, out s, out shown);
+            ViewsPreviewMath.ReplayFigure(ReplayLook.ThirdPerson, out x, out y, out s, out shown);
             Assert.True(shown); Assert.True(s > 1f);
-            ViewsPreviewMath.ReplayFigure(1, out x, out y, out s, out shown);
+            ViewsPreviewMath.ReplayFigure(ReplayLook.FirstPerson, out x, out y, out s, out shown);
             Assert.False(shown);
-            ViewsPreviewMath.ReplayFigure(2, out x, out y, out s, out shown);
+            ViewsPreviewMath.ReplayFigure(ReplayLook.Free, out x, out y, out s, out shown);
             Assert.True(shown); Assert.True(s < 1f);
         }
 

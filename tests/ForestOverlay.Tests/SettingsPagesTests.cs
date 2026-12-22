@@ -112,7 +112,7 @@ namespace ForestOverlay.Tests
         [InlineData("live.stop", false, KeyPage.Other)]        // a new key is never hidden
         [InlineData("zone.place", true, KeyPage.ZoneEditor)]   // the modes' groups (T-0776)
         [InlineData("zone.done", true, KeyPage.ZoneEditor)]    // Enter leaves: a bind too (T-0776 review)
-        [InlineData("replay.restart", true, KeyPage.Replay)]
+        [InlineData("replay.cursor", true, KeyPage.Replay)]
         [InlineData("fly.slow", true, KeyPage.Fly)]
         public void EveryKeyHasItsGroup(string id, bool practice, int group)
         {
@@ -145,7 +145,6 @@ namespace ForestOverlay.Tests
             Assert.Equal("Something new", KeyPage.Label("x.y", "Something new"));
             Assert.Equal("Remove zone", KeyPage.Label("zone.remove", "Zone editor: remove the picked checkpoint"));
             Assert.Equal("Done", KeyPage.Label("zone.done", "Zone editor: done (leave)"));
-            Assert.Equal("From the start", KeyPage.Label("replay.restart", "Replay: from the start"));
             Assert.Equal("Slow", KeyPage.Label("fly.slow", "Fly: slow (hold)"));
             // the Dev build's live-session keys: short names, not their sentences (T-0888)
             Assert.Equal("Live: click steps", KeyPage.Label("live.click", "Hold to click the live steps panel (frees the mouse, holds the player still)"));
