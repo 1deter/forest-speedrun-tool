@@ -97,6 +97,8 @@ namespace ForestOverlay.Modules
 
         /// The held items, read before a replay closes a view or restores (I-0353).
         public List<int> HandsNow() { return _savestates == null ? null : _savestates.HandsNow(); }
+        public List<string> RememberedHands() { return _savestates == null ? null : _savestates.RememberedHands(); }
+        public int RememberHands(List<string> entries) { return _savestates == null ? 0 : _savestates.RememberHands(entries); }
 
         /// Where the runner stands. In noclip they are landed first: a restore drops noclip
         /// where it is, and the place kept would be in the air or inside a rock. High up, the

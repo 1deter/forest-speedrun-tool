@@ -1779,8 +1779,8 @@ namespace ForestOverlay.Game
         /// added. `done` gets the log note; never called once `stale`.
         /// `beforeEquip` (may be null): run once the hands are emptied, before they are filled - the
         /// replay sets the watcher's item counts back there (T-1343); its note goes into `done`'s.
-        /// `afterEquip` (may be null): run once the hands are filled (the carried logs, T-1346: the
-        /// game's Lift puts the weapon just equipped away and remembers it, as a pickup does).
+        /// `afterEquip` (may be null): run once the hands are filled and free (the watcher's carried
+        /// logs are lifted there, T-1346); not run when the put-away failed, as `beforeEquip`.
         public IEnumerator HandsBack(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done, Func<string> beforeEquip = null, Func<string> afterEquip = null)
         {
             yield return new WaitForSecondsRealtime(0.3f);
@@ -1841,8 +1841,11 @@ namespace ForestOverlay.Game
             if (worn.Length > 0) sb.Append(", ").Append(worn);
             if (bag.Length > 0) sb.Append(", ").Append(bag);
             for (int i = 0; i < steps.Count; i++) sb.Append(", ").Append(nameOf(steps[i].Id)).Append(equipped[i] ? " (equipped)" : " (Equip refused)");
-            if (afterEquip != null && !stale())
+            if (afterEquip != null && error == null)
             {
+                start = Time.realtimeSinceStartup;
+                while (HandsBusy() && Time.realtimeSinceStartup - start < 3f) yield return null;
+                if (stale()) yield break;
                 string after = afterEquip();
                 if (after.Length > 0) sb.Append(", ").Append(after);
             }

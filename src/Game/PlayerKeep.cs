@@ -192,16 +192,20 @@ namespace ForestOverlay.Game
             catch (Exception ex) { return "items: putting back failed (" + (ex.InnerException ?? ex).Message + ")"; }
         }
 
-        /// The carried logs back to the taken count (a replay's put-back, once the hands are filled:
-        /// Lift puts the weapon in hand away and remembers it, as picking a log up does). "" when
-        /// there is nothing to do.
-        public string RestoreLogs()
+        /// Logs carried beyond the taken count put down (a replay's put-back, before the hands are
+        /// filled: Equip reads HasLogs). "" when there is nothing to do.
+        public string LogsDown() { return Logs(false); }
+
+        /// Logs up to the taken count lifted (once the hands are filled). "" when nothing to do.
+        public string LogsUp() { return Logs(true); }
+
+        private string Logs(bool up)
         {
             if (_logsKept < 0) return "";
             if (!Resolve()) return "logs: PlayerInventory members not found";
             object inv = Inventory();
             if (inv == null) return "logs: no live player";
-            return SetLogs(inv);
+            return SetLogs(inv, up);
         }
 
         private object LogsController(object inv)
@@ -216,9 +220,9 @@ namespace ForestOverlay.Game
             return c != null ? (int)_logsCount.GetValue(c) : -1;
         }
 
-        /// The carried logs back to the taken count, one Lift or PutDown at a time (the game's own
+        /// The carried logs toward the taken count (`up`: Lifts only; else PutDowns only), one at a time (the game's own
         /// steps: the model, the weapon put away, the animator). "" when there is nothing to do.
-        private string SetLogs(object inv)
+        private string SetLogs(object inv, bool up)
         {
             if (_logsKept < 0) return "";
             object c = LogsController(inv);
@@ -230,14 +234,15 @@ namespace ForestOverlay.Game
                 for (int guard = 0; guard < 256; guard++)
                 {
                     int have = (int)_logsCount.GetValue(c);
-                    if (have == _logsKept) break;
-                    if (have < _logsKept) _lift.Invoke(c, null);
+                    if (have == _logsKept || (have < _logsKept) != up) break;
+                    if (up) _lift.Invoke(c, null);
                     else _putDown.Invoke(c, new object[] { false, false, false, false });
                     if ((int)_logsCount.GetValue(c) == have) break;   // refused (swimming, a sled...): no retries
                 }
                 int now = (int)_logsCount.GetValue(c);
-                if (was == now && now == _logsKept) return "";
-                return "logs " + was + " -> " + now + (now != _logsKept ? " (wanted " + _logsKept + ", the game refused)" : "");
+                bool missing = up ? now < _logsKept : now > _logsKept;
+                if (was == now && !missing) return "";
+                return "logs " + was + " -> " + now + (missing ? " (wanted " + _logsKept + ", the game refused)" : "");
             }
             catch (Exception ex) { return "logs not set back (" + (ex.InnerException ?? ex).Message + ")"; }
         }

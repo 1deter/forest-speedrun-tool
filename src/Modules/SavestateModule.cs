@@ -120,6 +120,13 @@ namespace ForestOverlay.Modules
             return hands;
         }
 
+        /// The inventory's memory of what the hands held before a put-away (PreviousHeld entries,
+        /// `_equipmentSlotsPrevious`): the weapon carrying logs put away; null when unknown.
+        public List<string> RememberedHands() { return _bridge.Resolve() ? _bridge.PreviousHeld() : null; }
+
+        /// Writes RememberedHands() entries back; how many slots were set.
+        public int RememberHands(List<string> entries) { return _bridge.Resolve() ? _bridge.SetPreviousHeld(entries) : 0; }
+
         /// Puts `hands` (HandsNow) back in the hands, what else they hold away.
         /// `beforeEquip`: see SavestateBridge.HandsBack.
         public void PutHandsBack(List<int> hands, Func<string> beforeEquip = null, Func<string> afterEquip = null)
