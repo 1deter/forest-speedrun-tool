@@ -126,6 +126,15 @@ namespace ForestOverlay.Data
 
         public static string Write(Attempt attempt)
         {
+            RunText t = new RunText(64 + attempt.Samples.Count * 256);
+            t.Append(Header(attempt));
+            new AttemptLines(attempt).All(t);
+            return t.Append(Tail(attempt)).ToString();
+        }
+
+        /// The lines in front of the recording. Only a finished run has them.
+        public static string Header(Attempt attempt)
+        {
             StringBuilder sb = new StringBuilder();
             sb.Append("anchor|").Append(attempt.AnchorLabel).Append(NL);
             sb.Append("recorded|").Append(attempt.RecordedUtc.ToString("o")).Append(NL);
@@ -179,35 +188,6 @@ namespace ForestOverlay.Data
                 sb.Append(NL);
             }
 
-            for (int i = 0; i < attempt.Samples.Count; i++)
-            {
-                RunSample s = attempt.Samples[i];
-                sb.Append("s|").Append(F(s.T)).Append('|')
-                  .Append(F(s.P.x)).Append('|').Append(F(s.P.y)).Append('|').Append(F(s.P.z))
-                  .Append('|').Append(F(s.Speed)).Append(NL);
-            }
-
-            for (int i = 0; i < attempt.States.Count; i++)
-            {
-                StateSample v = attempt.States[i];
-                sb.Append("v|").Append(F(v.T));
-                if (v.Values != null)
-                    for (int c = 0; c < v.Values.Length; c++)
-                        sb.Append('|').Append(F(v.Values[c]));
-                sb.Append(NL);
-            }
-
-            // Changes at the same time share a line.
-            for (int i = 0; i < attempt.Items.Count; )
-            {
-                float t = attempt.Items[i].T;
-                sb.Append("i|").Append(F(t));
-                for (; i < attempt.Items.Count && attempt.Items[i].T == t; i++)
-                    sb.Append('|').Append(Clean(attempt.Items[i].Name)).Append(':')
-                      .Append(attempt.Items[i].Count.ToString(CultureInfo.InvariantCulture));
-                sb.Append(NL);
-            }
-
             if (attempt.Marks.Count > 0)
             {
                 sb.Append("marks");
@@ -216,107 +196,16 @@ namespace ForestOverlay.Data
                       .Append(attempt.Marks[i].N.ToString(CultureInfo.InvariantCulture)).Append(':').Append(Clean(attempt.Marks[i].Name));
                 sb.Append(NL);
             }
-
-            for (int i = 0; i < attempt.Events.Count; i++)
-            {
-                RunEvent e = attempt.Events[i];
-                sb.Append("e|").Append(F(e.T)).Append('|').Append(Clean(e.Kind)).Append('|')
-                  .Append(F(e.P.x)).Append('|').Append(F(e.P.y)).Append('|').Append(F(e.P.z)).Append('|')
-                  .Append(Clean(e.Detail)).Append(NL);
-            }
-
-            for (int i = 0; i < attempt.Buildings.Count; i++)
-            {
-                RunBuilding b = attempt.Buildings[i];
-                sb.Append("b|").Append(F(b.T)).Append('|').Append(Clean(b.State)).Append('|').Append(Clean(b.Kind));
-                V(sb, b.P); V(sb, b.Euler); V(sb, b.Center); V(sb, b.Size);
-                sb.Append(NL);
-                if (b.Pieces != null) b.Pieces.Write(sb, NL.ToString(), Clean);
-            }
-
-            // Two decimals: a hundredth of a degree / centimetre is plenty,
-            // and this is a line per position sample.
-            for (int i = 0; i < attempt.Looks.Count; i++)
-            {
-                LookSample l = attempt.Looks[i];
-                sb.Append("l|").Append(F(l.T)).Append('|').Append(F2(l.Yaw)).Append('|')
-                  .Append(F2(l.Pitch)).Append('|').Append(F2(l.Eye)).Append(NL);
-            }
-
-            if (attempt.Screen != null) attempt.Screen.Write(sb, NL.ToString());
-
-            AnimTrack an = attempt.Anim;
-            if (an != null && an.HasPose)
-            {
-                sb.Append("anim|").Append(an.Layers.ToString(CultureInfo.InvariantCulture));
-                for (int i = 0; i < an.Floats.Length; i++) sb.Append('|').Append(Clean(an.Floats[i]));
-                sb.Append(NL);
-                for (int i = 0; i < an.LayerKeys.Count; i++)
-                {
-                    AnimLayerKey k = an.LayerKeys[i];
-                    AnimLayerState st = k.S;
-                    sb.Append("ak|").Append(F(k.T)).Append('|').Append(k.Layer.ToString(CultureInfo.InvariantCulture)).Append('|');
-                    AppendLayerState(sb, st);
-                    sb.Append(NL);
-                }
-                for (int i = 0; i < an.FloatKeys.Count; )
-                {
-                    float t = an.FloatKeys[i].T;
-                    sb.Append("af|").Append(F(t));
-                    for (; i < an.FloatKeys.Count && an.FloatKeys[i].T == t; i++) AppendFloatKey(sb, an.FloatKeys[i]);
-                    sb.Append(NL);
-                }
-                for (int i = 0; i < an.YawKeys.Count; i++)
-                    sb.Append("ay|").Append(F(an.YawKeys[i].T)).Append('|').Append(F1(an.YawKeys[i].Yaw))
-                      .Append('|').Append(F1(an.YawKeys[i].Rate)).Append(NL);
-                for (int i = 0; i < an.HeldChanges.Count; i++)
-                {
-                    sb.Append("ah|").Append(F(an.HeldChanges[i].T));
-                    for (int j = 0; j < an.HeldChanges[i].Ids.Length; j++)
-                        sb.Append('|').Append(an.HeldChanges[i].Ids[j].ToString(CultureInfo.InvariantCulture));
-                    sb.Append(NL);
-                }
-                if (an.Fx != null) an.Fx.Write(sb, NL.ToString());
-                if (an.Look != null) an.Look.Write(sb, NL.ToString());
-            }
-
-            if (attempt.Keys != null) attempt.Keys.Write(sb, NL);
-            if (attempt.QuickSlots != null) attempt.QuickSlots.Write(sb, NL);
-            if (attempt.Actors != null && !attempt.Actors.Empty) attempt.Actors.Write(sb, NL);
-            if (attempt.Props != null && !attempt.Props.Empty) attempt.Props.Write(sb, NL);
-            if (attempt.Sky != null && !attempt.Sky.Empty) attempt.Sky.Write(sb, NL);
-            if (attempt.World != null && !attempt.World.Empty) attempt.World.Write(sb, NL);
-            if (attempt.Parts != null && !attempt.Parts.Empty) attempt.Parts.Write(sb, NL);
-            if (attempt.Sounds != null && !attempt.Sounds.Empty) attempt.Sounds.Write(sb, NL);
-            if (attempt.Bodies != null && !attempt.Bodies.Empty) attempt.Bodies.Write(sb, NL);
-            if (attempt.Prompts != null && !attempt.Prompts.Empty) attempt.Prompts.Write(sb, NL);
-            if (attempt.Menus != null && !attempt.Menus.Empty) attempt.Menus.Write(sb, NL);
-            if (attempt.Perf != null) sb.Append(attempt.Perf.Write().Replace("\n", NL.ToString()));
-
             return sb.ToString();
         }
 
-        /// A layer's state as the fields after `ak|<t>|<layer>|` (the
-        /// actors' `xk` lines carry the same): "-" = off, else hash, time,
-        /// rate, weight, weight rate and, in a crossfade, the next state's five.
-        internal static void AppendLayerState(StringBuilder sb, AnimLayerState st)
+        /// The lines after the recording, "" for none. Only a finished run has them.
+        public static string Tail(Attempt attempt)
         {
-            if (st.Hash == 0) { sb.Append('-'); return; }
-            sb.Append(st.Hash.ToString(CultureInfo.InvariantCulture)).Append('|').Append(F(st.Time)).Append('|')
-              .Append(F4(st.Rate)).Append('|').Append(F(st.Weight)).Append('|').Append(F(st.WeightRate));
-            if (st.Next != 0)
-                sb.Append('|').Append(st.Next.ToString(CultureInfo.InvariantCulture)).Append('|').Append(F(st.NextTime))
-                  .Append('|').Append(F4(st.NextRate)).Append('|').Append(F(st.P)).Append('|').Append(F(st.PRate));
+            return attempt.Perf != null ? attempt.Perf.Write().Replace("\r\n", "\n") : "";
         }
 
-        /// One float key as `|<index>=<value>:<rate>`.
-        internal static void AppendFloatKey(StringBuilder sb, AnimFloatKey k)
-        {
-            sb.Append('|').Append(k.Index.ToString(CultureInfo.InvariantCulture))
-              .Append('=').Append(F(k.Value)).Append(':').Append(F(k.Rate));
-        }
-
-        /// The layer state whose fields start at p[at] (AppendLayerState's).
+        /// The layer state whose fields start at p[at] (AttemptLines writes them).
         /// Off ("-") or too few fields = the off state.
         internal static AnimLayerState ParseLayerState(string[] p, int at)
         {
@@ -334,7 +223,7 @@ namespace ForestOverlay.Data
             return s;
         }
 
-        /// The float keys from p[from] on (AppendFloatKey's), all at time t.
+        /// The float keys from p[from] on (`<index>=<value>:<rate>`), all at time t.
         internal static void ParseFloatKeys(string[] p, int from, float t, AnimTrack into)
         {
             for (int c = from; c < p.Length; c++)
@@ -351,11 +240,6 @@ namespace ForestOverlay.Data
                 fk.Rate = colon < 0 ? 0f : P(v.Substring(colon + 1));
                 into.AddFloatKey(fk);
             }
-        }
-
-        private static void V(StringBuilder sb, Vector3 v)
-        {
-            sb.Append('|').Append(F(v.x)).Append('|').Append(F(v.y)).Append('|').Append(F(v.z));
         }
 
         /// Null when the text has no position samples (not an attempt).
@@ -704,21 +588,6 @@ namespace ForestOverlay.Data
         private static string F(float v)
         {
             return v.ToString("F3", CultureInfo.InvariantCulture);
-        }
-
-        private static string F4(float v)
-        {
-            return v.ToString("F4", CultureInfo.InvariantCulture);
-        }
-
-        private static string F1(float v)
-        {
-            return v.ToString("F1", CultureInfo.InvariantCulture);
-        }
-
-        private static string F2(float v)
-        {
-            return v.ToString("F2", CultureInfo.InvariantCulture);
         }
 
         /// A number of a line, as float.TryParse reads it (0 for none). The plain "-12.345" the files are

@@ -29,6 +29,11 @@ namespace ForestOverlay.Data
     // what the native crash of a scene load needs (T-0612), so none is used.
     //
     //   "FORUNPK" 1 | text length (4 bytes) | CRC-32 of the text (4) | code
+    //   "FORUNPK" 2 | text length (4) | parts (4) | for each: its bytes (4), a "FORUNPK" 1
+    //
+    // The second is several texts packed one by one and read as one, each
+    // whole lines: a run packed while it is played has its header packed
+    // last, and an upload changes the header without the rest (T-1234).
     //
     // ANY change to the model makes older files unreadable: it needs a new
     // version byte and the old model kept. RunPackTests holds a packed
@@ -37,20 +42,71 @@ namespace ForestOverlay.Data
     public sealed class RunPack
     {
         public const int HeaderBytes = 16;
+        private const int PageBytes = 1 << 16;
         /// The body type of a packed upload or download.
         public const string ContentType = "application/x-forest-pack";
         /// The longest text a packed one may unfold to, on the site and here: a small
         /// body must not be able to fill the memory of whoever reads it.
         public const int MaxText = 32 * 1024 * 1024;
+        /// The same for one run that is read straight into numbers and never stands as text (Data/AttemptReader,
+        /// Data/RunParts): two hours are about 55 MB without a fight, one of six cannibals adds 75 an hour.
+        public const int MaxRun = 128 * 1024 * 1024;
 
         private const string Damaged = "a damaged packed run", WrongSum = "a damaged packed run (its checksum is wrong)";
         private static readonly byte[] Magic = { (byte)'F', (byte)'O', (byte)'R', (byte)'U', (byte)'N', (byte)'P', (byte)'K', 1 };
+        private const byte InParts = 2;
+        private const int MostParts = 16;
 
         public static bool Is(byte[] data)
         {
             if (data == null || data.Length < HeaderBytes) return false;
-            for (int i = 0; i < Magic.Length; i++) if (data[i] != Magic[i]) return false;
-            return true;
+            for (int i = 0; i < Magic.Length - 1; i++) if (data[i] != Magic[i]) return false;
+            return data[7] == 1 || data[7] == InParts;
+        }
+
+        /// Texts already packed (whole lines each), as the one text they make together.
+        public static byte[] Joined(params byte[][] parts)
+        {
+            int n = HeaderBytes;
+            long text = 0;
+            for (int i = 0; i < parts.Length; i++) { n += 4 + parts[i].Length; text += TextLength(parts[i]); }
+            if (text > int.MaxValue) throw new FormatException("a run of " + text + " bytes is too long to pack");
+            byte[] r = new byte[n];
+            Buffer.BlockCopy(Magic, 0, r, 0, Magic.Length);
+            r[7] = InParts;
+            Put(r, 8, (uint)text);
+            Put(r, 12, (uint)parts.Length);
+            int at = HeaderBytes;
+            for (int i = 0; i < parts.Length; i++)
+            {
+                Put(r, at, (uint)parts[i].Length);
+                Buffer.BlockCopy(parts[i], 0, r, at + 4, parts[i].Length);
+                at += 4 + parts[i].Length;
+            }
+            return r;
+        }
+
+        /// The packed texts one is joined of (itself alone when it is not); null for a damaged one.
+        public static List<byte[]> Parts(byte[] packed)
+        {
+            if (!Is(packed)) return null;
+            List<byte[]> parts = new List<byte[]>();
+            if (packed[7] != InParts) { parts.Add(packed); return parts; }
+            uint count = Get(packed, 12);
+            long at = HeaderBytes, text = 0;
+            for (uint i = 0; i < count; i++)
+            {
+                if (count > MostParts || at + 4 > packed.Length) return null;
+                uint n = Get(packed, (int)at);
+                if (at + 4 + n > packed.Length) return null;
+                byte[] part = new byte[n];
+                Buffer.BlockCopy(packed, (int)at + 4, part, 0, (int)n);
+                if (!Is(part) || part[7] == InParts) return null;
+                parts.Add(part);
+                text += TextLength(part);
+                at += 4 + n;
+            }
+            return at == packed.Length && text == TextLength(packed) ? parts : null;
         }
 
         /// How long the text in it says it is (Is() asked first).
@@ -58,6 +114,46 @@ namespace ForestOverlay.Data
 
         /// The work of packing `text`: call Go until it says so, then read Result.
         public static RunPack Packing(byte[] text) { return new RunPack(text, text.Length, null); }
+
+        /// The work of packing a text that is still being written: Feed it, Go while it is not Hungry, and
+        /// say NoMore before the last Go.
+        public static RunPack PackingAsItComes()
+        {
+            RunPack p = new RunPack(new byte[1 << 16], 0, null);
+            p._comes = true;
+            return p;
+        }
+
+        /// Whole lines, the next of the text.
+        public void Feed(byte[] lines, int count)
+        {
+            if (_length - _gone + count > _text.Length)
+            {
+                // What is packed makes room.
+                Sum();
+                int left = _length - _gone - _at;
+                byte[] to = left + count > _text.Length ? new byte[Math.Max(left + count, _text.Length * 2)] : _text;
+                Buffer.BlockCopy(_text, _at, to, 0, left);
+                _text = to;
+                _gone += _at;
+                _at = _crcAt = 0;
+            }
+            Buffer.BlockCopy(lines, 0, _text, _length - _gone, count);
+            _length = checked(_length + count);
+        }
+
+        public void NoMore() { _comes = false; }
+
+        /// Everything fed is packed.
+        public bool Hungry { get { return _comes && _at >= _length - _gone; } }
+
+        /// Not wanted any more: what it remembers goes to the next one.
+        public void Drop()
+        {
+            if (_m != null) _m.GiveBack();
+            _m = null;
+            _done = true;
+        }
 
         /// The work of unpacking: Error is set when it is not a whole packed text, or is longer than `max`.
         public static RunPack Unpacking(byte[] packed, int max) { return Unpacking(packed, max, null); }
@@ -68,8 +164,11 @@ namespace ForestOverlay.Data
         {
             string bad = !Is(packed) ? "not a packed run"
                        : TextLength(packed) > max ? "a packed run of " + TextLength(packed) + " bytes, over the limit of " + max : null;
+            List<byte[]> parts = bad == null && packed[7] == InParts ? Parts(packed) : null;
+            if (bad == null && packed[7] == InParts && parts == null) bad = Damaged;
             RunPack p = bad == null ? new RunPack(null, (int)TextLength(packed), packed) : new RunPack(new byte[0], 0, null);
             p.Error = bad;
+            p._parts = parts;
             if (bad == null && into != null && into.Length == p._length) p._text = into;
             p._done = bad != null;
             return p;
@@ -110,6 +209,7 @@ namespace ForestOverlay.Data
             long until = ms > 0 ? Stopwatch.GetTimestamp() + (long)(ms * Stopwatch.Frequency / 1000d) : long.MaxValue;
             try
             {
+                if (_parts != null) { if (!GoParts(ms, until)) return false; _done = true; return true; }
                 if (_m == null) Begin();
                 if (!Run(until)) return false;
                 if (_writing) Flush();
@@ -120,15 +220,38 @@ namespace ForestOverlay.Data
             _done = true;
             Memory m = _m;
             _m = null;
-            if (_writing) m.Code = _code;
-            m.GiveBack();
+            if (m != null) m.GiveBack();
+            return true;
+        }
+
+        /// Reads one part after the other.
+        private bool GoParts(double ms, long until)
+        {
+            for (; _part < _parts.Count; _part++)
+            {
+                if (_reading == null)
+                {
+                    if (until != long.MaxValue && Stopwatch.GetTimestamp() >= until) return false;
+                    _reading = Unpacking(_parts[_part], int.MaxValue);
+                    _reading._lines = _lines;
+                    _reading._enough = _enough - _at;
+                }
+                if (!_reading.Go(ms)) return false;
+                if (_reading.Error != null) throw new FormatException(_reading.Error);
+                if (_lines == null) Emit(_reading.Result);
+                _reading = null;
+                if (_at >= _enough) break;
+            }
+            if (_lines != null) return true;
+            if (_text.Length != _at) Array.Resize(ref _text, _at);
+            Result = _text;
             return true;
         }
 
         private void Begin()
         {
             _m = Memory.Take();
-            if (_writing) _code = _m.Code;
+            if (_writing) _code = _m.Page(0);
             else for (int i = 0; i < 5; i++) _read = (_read << 8) | Next();
         }
 
@@ -143,11 +266,12 @@ namespace ForestOverlay.Data
             }
             if (_writing)
             {
-                byte[] r = new byte[HeaderBytes + _codeLength];
+                byte[] r = new byte[HeaderBytes + _pages * PageBytes + _codeLength];
                 Buffer.BlockCopy(Magic, 0, r, 0, Magic.Length);
                 Put(r, 8, (uint)_length);
                 Put(r, 12, _crc);
-                Buffer.BlockCopy(_code, 0, r, HeaderBytes, _codeLength);
+                for (int i = 0; i < _pages; i++) Buffer.BlockCopy(_m.Page(i), 0, r, HeaderBytes + i * PageBytes, PageBytes);
+                Buffer.BlockCopy(_code, 0, r, HeaderBytes + _pages * PageBytes, _codeLength);
                 Result = r;
                 return;
             }
@@ -245,23 +369,31 @@ namespace ForestOverlay.Data
             public readonly List<long> Ticks = new List<long>();   // the times seen so far that were later than any before
             public readonly uint[] Chars = new uint[CharTables << 8];
             public readonly bool[] CharsUsed = new bool[CharTables];
-            public byte[] Code = new byte[1 << 16];
+            private readonly List<byte[]> _pages = new List<byte[]>();   // the packed bytes: never moved, so no step waits for a copy
             public int Follows;     // entries in all columns' lists of that name
 
             private readonly List<Slot> _slots = new List<Slot>();
             private readonly List<Column> _columns = new List<Column>();
             private int _slotsUsed, _columnsUsed;
 
-            private static Memory _spare;
+            // Two: a run being played is packed over all of it, and the one before may still be read back meanwhile.
+            private static Memory _spare, _spare2;
 
-            public static Memory Take() { return Interlocked.Exchange(ref _spare, null) ?? new Memory(); }
+            public static Memory Take() { return Interlocked.Exchange(ref _spare, null) ?? Interlocked.Exchange(ref _spare2, null) ?? new Memory(); }
+
+            public byte[] Page(int i)
+            {
+                while (_pages.Count <= i) _pages.Add(new byte[PageBytes]);
+                return _pages[i];
+            }
 
             public void GiveBack()
             {
                 Slots.Clear(); Columns.Clear(); Words.Clear(); Ids.Clear(); Ticks.Clear();
                 Array.Clear(CharsUsed, 0, CharsUsed.Length);
                 _slotsUsed = _columnsUsed = Follows = 0;
-                Interlocked.Exchange(ref _spare, this);
+                Memory had = Interlocked.Exchange(ref _spare, this);
+                if (had != null) Interlocked.Exchange(ref _spare2, had);
             }
 
             /// A new slot, starting as `like`.
@@ -287,8 +419,12 @@ namespace ForestOverlay.Data
         private Memory _m;
         private byte[] _text;
         private int _at;
-        private readonly int _length;
+        private int _length;                    // of the text (so far, with _comes)
         private readonly bool _writing;
+        private bool _comes;                     // PackingAsItComes': the text goes on
+        private List<byte[]> _parts;            // reading a joined one: they, the one being read and its work
+        private int _part;
+        private RunPack _reading;
         private bool _done;
         private uint _crc;
         private int _crcAt;
@@ -357,9 +493,10 @@ namespace ForestOverlay.Data
         /// True at the end of the text, false when the time was up first.
         private bool Run(long until)
         {
-            if (_length == 0) return true;
+            if (_length == 0 && !_comes) return true;
             for (int n = 1; ; n++)
             {
+                if (_comes && _at >= _length - _gone) { Sum(); return false; }
                 if ((n & 31) == 0 || _at - _crcAt >= 2048)
                 {
                     Sum();
@@ -406,7 +543,7 @@ namespace ForestOverlay.Data
                 if (_sep == SepMore) { if (_at + _gone - from != Cut) throw new FormatException(Damaged); continue; }   // else a damaged file could stand still
                 if (_writing) _at++; else Emit(_sep == SepBar ? (byte)'|' : _sep == SepEquals ? (byte)'=' : _sep == SepColon ? (byte)':' : (byte)'\n');
 
-                if (_at >= _enough) return true;
+                if (_at >= _enough) { Sum(); return true; }
                 if (_sep == SepLine) { _place = 0; _inField = 0; _key = 0; }
                 else
                 {
@@ -432,7 +569,7 @@ namespace ForestOverlay.Data
 
         private int SepAt()
         {
-            if (_at >= _length) return SepEnd;
+            if (_at >= _length - _gone) return SepEnd;
             byte b = _text[_at];
             return b == '|' ? SepBar : b == '=' ? SepEquals : b == ':' ? SepColon : b == '\n' ? SepLine : SepMore;
         }
@@ -446,7 +583,7 @@ namespace ForestOverlay.Data
             int dec = 0;
             if (_writing)
             {
-                while (end < _length && end - _at < Cut)
+                while (end < _length - _gone && end - _at < Cut)
                 {
                     byte b = _text[end];
                     if (b == '|' || b == '=' || b == ':' || b == '\n') break;
@@ -802,6 +939,7 @@ namespace ForestOverlay.Data
 
         private byte[] _code;
         private int _codeLength, _codeAt;
+        private int _pages;                     // the code's full ones, before _code
         private uint _range = 0xFFFFFFFF, _read;
         private ulong _low;
         private byte _cache;
@@ -871,7 +1009,7 @@ namespace ForestOverlay.Data
                 byte b = _cache;
                 do
                 {
-                    if (_codeLength == _code.Length) Array.Resize(ref _code, _code.Length * 2);
+                    if (_codeLength == PageBytes) { _code = _m.Page(++_pages); _codeLength = 0; }
                     _code[_codeLength++] = (byte)(b + carry);
                     b = 0xFF;
                 } while (--_cacheSize != 0);

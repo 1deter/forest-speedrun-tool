@@ -407,6 +407,10 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     // Drives one attempt.
     //
+    // What it has put in the attempt's lists stays: a long run is written
+    // out and packed while it is recorded, so a sample or key changed later
+    // would be saved as it was. The exceptions are Data/AttemptLines' to know.
+    //
     // The state machine is the Momentum/KSF shape: being placed at the
     // anchor ARMS a run, and the clock starts when you actually move,
     // not when you teleport. That way lining yourself up at the start

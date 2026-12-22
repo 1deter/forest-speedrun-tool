@@ -34,7 +34,8 @@ go to decisions.md; feature detail goes here.
   back into their own list, T-0265; `/api/spots` has `owner` too);
   `POST /api/register` `{runner, name}` -> `{token}`, `POST /api/runs`
   (a `.foseg` with `[attempt]`s, as text up to 16 MB or packed by
-  `Data/RunPack` up to 32 MB of text, Bearer token; answers `startstate:
+  `Data/RunPack` up to 32 MB of text, or one run in parts (`Data/RunParts`,
+  T-1235) up to 128 MB, kept on disk as `<id>.run.fpk`; Bearer token; answers `startstate:
   "wanted"` when the route has a `startstate` hash and the site no data -
   the plugin re-sends the bundle with its `[startstate]`, kept per route
   in `<data>/startstates/` only from the route's owner and when its data

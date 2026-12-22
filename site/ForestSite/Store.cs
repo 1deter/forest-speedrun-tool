@@ -8,12 +8,13 @@ namespace ForestSite;
 
 // ------------------------------------------------------------------
 // Everything the site keeps: a SQLite file for the index (runners, the
-// routes seen, runs, spot submissions) and the uploaded texts as gzip
-// files beside it. The .run text is kept verbatim - the site's parsed
+// routes seen, runs, spot submissions) and the uploaded texts, gzipped or
+// packed, beside it. The .run text is kept verbatim - the site's parsed
 // view is rebuilt from it, so a format change never needs a migration.
 //
 //   <data>/forest.db
-//   <data>/runs/<segment id>/<run id>.run.gz
+//   <data>/runs/<segment id>/<run id>.run.gz    (uploaded as text)
+//   <data>/runs/<segment id>/<run id>.run.fpk   (uploaded in parts, kept as it came: src/Data/RunParts, T-1235)
 //   <data>/submissions/<id>.foseg.gz
 //   <data>/startstates/<sha of segment id + route>.fosave.gz
 // ------------------------------------------------------------------
@@ -390,11 +391,7 @@ UPDATE perf_summaries SET runner_id = $n WHERE runner_id = $o;";
         // rare, and only the text's runner line, never what the site shows.
         foreach (var (id, segment) in runIds)
         {
-            string path = RunPath(segment, id);
-            if (!File.Exists(path)) continue;
-            string text = ReadGz(path);
-            string moved = ForestOverlay.Data.AttemptOwners.Restamp(text, oldId, newId);
-            if (!ReferenceEquals(moved, text)) WriteGz(path, moved);
+            RestampRun(segment, id, oldId, newId);
         }
         return (200, "moved with " + runIds.Count + (runIds.Count == 1 ? " run" : " runs"));
     }
@@ -462,11 +459,7 @@ DELETE FROM runners WHERE id = $o;"))
         // After the commit, as Rekey: only the text's runner line.
         foreach (var (id, segment) in runs)
         {
-            string path = RunPath(segment, id);
-            if (!File.Exists(path)) continue;
-            string text = ReadGz(path);
-            string moved = ForestOverlay.Data.AttemptOwners.Restamp(text, from, to);
-            if (!ReferenceEquals(moved, text)) WriteGz(path, moved);
+            RestampRun(segment, id, from, to);
         }
         return (200, "joined with " + runs.Count + (runs.Count == 1 ? " run" : " runs"));
     }
@@ -602,7 +595,7 @@ DELETE FROM runners WHERE id = $o;"))
     /// re-upload of the same attempt), and whether it was new.
     public (long id, bool added) AddRun(string segmentId, string route, string runnerId, string runnerName,
                                         float duration, float[] splits, DateTime recorded, string text, bool flagged, bool modApi = false, string mods = "",
-                                        bool held = false)
+                                        bool held = false, byte[] packed = null)
     {
         using var c = Open();
         using var tx = c.BeginTransaction();
@@ -639,7 +632,12 @@ ON CONFLICT DO NOTHING RETURNING id";
         }
 
         long newId = (long)id;
-        WriteGz(RunPath(segmentId, newId), text);
+        if (packed == null) WriteGz(RunPath(segmentId, newId), text);
+        else
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(PackedPath(segmentId, newId)));
+            File.WriteAllBytes(PackedPath(segmentId, newId), packed);
+        }
         tx.Commit();
 
         // The newest name is the one shown.
@@ -647,10 +645,39 @@ ON CONFLICT DO NOTHING RETURNING id";
         return (newId, true);
     }
 
-    public string RunText(string segmentId, long id)
+    /// The run's file: its text, or that packed as it was uploaded (RunPack.Is); null for none.
+    public byte[] RunBytes(string segmentId, long id)
+    {
+        string path = PackedPath(segmentId, id);
+        if (File.Exists(path)) return File.ReadAllBytes(path);
+        path = RunPath(segmentId, id);
+        return File.Exists(path) ? Encoding.UTF8.GetBytes(ReadGz(path)) : null;
+    }
+
+    /// The runner's new id in the run's file.
+    private void RestampRun(string segmentId, long id, string from, string to)
     {
         string path = RunPath(segmentId, id);
-        return File.Exists(path) ? ReadGz(path) : null;
+        if (File.Exists(path))
+        {
+            string text = ReadGz(path);
+            string moved = ForestOverlay.Data.AttemptOwners.Restamp(text, from, to);
+            if (!ReferenceEquals(moved, text)) WriteGz(path, moved);
+            return;
+        }
+        path = PackedPath(segmentId, id);
+        var run = File.Exists(path) ? ForestOverlay.Data.RunParts.Read(File.ReadAllBytes(path)) : null;
+        if (run == null) return;
+        string head = ForestOverlay.Data.AttemptOwners.Restamp(run.Head, from, to);
+        if (ReferenceEquals(head, run.Head)) return;
+        run.Head = head;
+        File.WriteAllBytes(path, run.Packed());
+    }
+
+    private void DeleteRunFile(string segmentId, long id)
+    {
+        foreach (string path in new[] { RunPath(segmentId, id), PackedPath(segmentId, id) })
+            if (File.Exists(path)) File.Delete(path);
     }
 
     public bool HideRun(long id, bool hidden) =>
@@ -662,8 +689,7 @@ ON CONFLICT DO NOTHING RETURNING id";
         if (seg == null) return false;
         Update("DELETE FROM runs WHERE id = $id", ("$id", id));
         Perf.Delete("run", id.ToString(CultureInfo.InvariantCulture));
-        string path = RunPath(seg, id);
-        if (File.Exists(path)) File.Delete(path);
+        DeleteRunFile(seg, id);
         return true;
     }
 
@@ -701,11 +727,7 @@ ON CONFLICT DO NOTHING RETURNING id";
         int runs = Update("DELETE FROM runs WHERE segment_id = $s", ("$s", segmentId));
         if (routes == 0 && runs == 0) return (0, "no such spot");
         Perf.DeleteRuns(ids);
-        foreach (long id in ids)
-        {
-            string path = RunPath(segmentId, id);
-            if (File.Exists(path)) File.Delete(path);
-        }
+        foreach (long id in ids) DeleteRunFile(segmentId, id);
         string dir = Path.Combine(_dir, "runs", SafeName(segmentId));
         try { if (Directory.Exists(dir) && !Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir); }
         catch (IOException) { }
@@ -845,6 +867,9 @@ ON CONFLICT DO NOTHING RETURNING id";
 
     private string RunPath(string segmentId, long id) =>
         Path.Combine(_dir, "runs", SafeName(segmentId), id + ".run.gz");
+
+    private string PackedPath(string segmentId, long id) =>
+        Path.Combine(_dir, "runs", SafeName(segmentId), id + ".run.fpk");
 
     /// A segment id as a folder name (ids are `s-` + hex, older ones have
     /// dots and slashes).

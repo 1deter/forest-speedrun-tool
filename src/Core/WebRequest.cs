@@ -55,7 +55,7 @@ namespace ForestOverlay.Core
                                        delegate(long c, byte[] d, string e, string h) { code = c; data = d; error = e; });
             while (send.MoveNext()) yield return send.Current;
             if (code != 200 || data == null) { done(code, null, code == 0 ? (error ?? "no answer") : "answer " + code); yield break; }
-            AttemptReader read = new AttemptReader(data, RunPack.MaxText);
+            AttemptReader read = new AttemptReader(data, RunPack.MaxRun);
             while (!read.Go(ReadMs)) yield return null;
             done(code, read.Result, read.Error);
         }

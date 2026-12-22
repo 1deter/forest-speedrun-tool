@@ -745,67 +745,6 @@ namespace ForestOverlay.Data
             return sb != null ? sb.ToString() : text;
         }
 
-        public void Write(StringBuilder sb, char nl)
-        {
-            CultureInfo inv = CultureInfo.InvariantCulture;
-            for (int i = 0; i < Shapes.Count; i++)
-            {
-                sb.Append("xs|").Append(i.ToString(inv)).Append('|').Append(Shapes[i].Layers.ToString(inv));
-                for (int f = 0; f < Shapes[i].Floats.Length; f++) sb.Append('|').Append(AttemptFormat.Clean(Shapes[i].Floats[f]));
-                sb.Append(nl);
-            }
-            for (int i = 0; i < Actors.Count; i++)
-            {
-                ActorTrack a = Actors[i];
-                string id = a.Id.ToString(inv);
-                sb.Append("x|").Append(id).Append('|').Append(F(a.From)).Append('|').Append(AttemptFormat.Clean(a.Kind)).Append('|')
-                  .Append(a.Shape.ToString(inv)).Append('|').Append(AttemptFormat.Clean(a.Look)).Append(nl);
-                for (int k = 0; k < a.Pos.Count; k++)
-                {
-                    ActorPosKey p = a.Pos[k];
-                    sb.Append("xp|").Append(id).Append('|').Append(F(p.T)).Append('|').Append(F(p.P.x)).Append('|').Append(F(p.P.y)).Append('|')
-                      .Append(F(p.P.z)).Append('|').Append(F2(p.V.x)).Append('|').Append(F2(p.V.y)).Append('|').Append(F2(p.V.z)).Append(nl);
-                }
-                for (int k = 0; k < a.Anim.LayerKeys.Count; k++)
-                {
-                    AnimLayerKey lk = a.Anim.LayerKeys[k];
-                    sb.Append("xk|").Append(id).Append('|').Append(F(lk.T)).Append('|').Append(lk.Layer.ToString(inv)).Append('|');
-                    AttemptFormat.AppendLayerState(sb, lk.S);
-                    sb.Append(nl);
-                }
-                float[] size = new float[a.Anim.Floats.Length];
-                for (int k = 0; k < a.Anim.FloatKeys.Count; )
-                {
-                    float t = a.Anim.FloatKeys[k].T;
-                    sb.Append("xf|").Append(id).Append('|').Append(F(t));
-                    for (; k < a.Anim.FloatKeys.Count && a.Anim.FloatKeys[k].T == t; k++)
-                        AppendMix(sb, a.Anim.FloatKeys[k], size);
-                    sb.Append(nl);
-                }
-                for (int k = 0; k < a.Anim.YawKeys.Count; k++)
-                    sb.Append("xy|").Append(id).Append('|').Append(F(a.Anim.YawKeys[k].T)).Append('|').Append(F1(a.Anim.YawKeys[k].Yaw))
-                      .Append('|').Append(F1(a.Anim.YawKeys[k].Rate)).Append(nl);
-                for (int k = 0; k < a.Marks.Count; k++)
-                {
-                    sb.Append("xe|").Append(id).Append('|').Append(F(a.Marks[k].T)).Append('|').Append(a.Marks[k].What);
-                    if (a.Marks[k].What == ActorMark.Health || a.Marks[k].What == ActorMark.Speed) sb.Append('|').Append(a.Marks[k].Value.ToString(inv));
-                    sb.Append(nl);
-                }
-            }
-            for (int i = 0; i < Actors.Count; i++)
-                for (int k = 0; k < Actors[i].Looks.Count; k++)
-                    sb.Append("xl|").Append(Actors[i].Id.ToString(inv)).Append('|').Append(F(Actors[i].Looks[k].T)).Append('|')
-                      .Append(AttemptFormat.Clean(Actors[i].Looks[k].Look)).Append(nl);
-            if (FullAt >= 0f) sb.Append("xfull|").Append(F(FullAt)).Append(nl);
-            for (int i = 0; i < Breaks.Count; i++)
-            {
-                WorldBreak b = Breaks[i];
-                sb.Append("w|").Append(F(b.T)).Append('|').Append(AttemptFormat.Clean(b.Kind)).Append('|').Append(F(b.P.x)).Append('|')
-                  .Append(F(b.P.y)).Append('|').Append(F(b.P.z)).Append('|').Append(b.Index.ToString(inv)).Append('|')
-                  .Append(b.By == WorldBreak.ByPlayer ? "p" : b.By == WorldBreak.ByUnknown ? "-" : b.By.ToString(inv)).Append(nl);
-            }
-        }
-
         /// One of this class's lines, split at '|' (IsLine(p[0]) was true).
         /// A line that does not fit (an unknown id, too few fields) is skipped.
         public void Parse(string[] p)
@@ -884,6 +823,7 @@ namespace ForestOverlay.Data
                 if (t.Looks.Count >= MaxLooks) return;
                 ActorLook l;
                 l.T = P(p[2]); l.Look = p[3];
+                if (t.Look.Length == 0 && l.T <= t.From) { t.Look = l.Look; return; }   // it came late in a run written while it was played
                 t.Looks.Add(l);
             }
             else if (p[0] == "xe" && p.Length >= 4)
@@ -894,31 +834,6 @@ namespace ForestOverlay.Data
                 t.Marks.Add(m);
             }
         }
-
-        /// One float of an actor's animator (how much of each movement is mixed in) as `|<index>=<value>:<rate>`:
-        /// two decimals, one once the float has been past CoarseFrom (an angle), where the player's own arms keep
-        /// three (AttemptFormat.AppendFloatKey). At most 0.7 % of a float's size off, a third of FloatTol, and a
-        /// packed fight is an eighth smaller. Nothing else of an actor is rounded (author, 2026-12-22, T-1230).
-        private static void AppendMix(StringBuilder sb, AnimFloatKey k, float[] size)
-        {
-            bool known = k.Index >= 0 && k.Index < size.Length;
-            if (known) size[k.Index] = Math.Max(size[k.Index], Math.Abs(k.Value));
-            bool coarse = known && size[k.Index] > CoarseFrom;
-            sb.Append('|').Append(k.Index.ToString(CultureInfo.InvariantCulture))
-              .Append('=').Append(Mix(k.Value, coarse)).Append(':').Append(Mix(k.Rate, coarse));
-        }
-
-        private const float CoarseFrom = 20f;
-
-        private static string Mix(float v, bool coarse)
-        {
-            float r = (float)(Math.Round(v * (coarse ? 10d : 100d)) / (coarse ? 10d : 100d)) + 0f;   // + 0: never "-0.00"
-            return r.ToString(coarse ? "F1" : "F2", CultureInfo.InvariantCulture);
-        }
-
-        private static string F(float v) { return v.ToString("F3", CultureInfo.InvariantCulture); }
-        private static string F2(float v) { return v.ToString("F2", CultureInfo.InvariantCulture); }
-        private static string F1(float v) { return v.ToString("F1", CultureInfo.InvariantCulture); }
 
         private static float P(string s) { return AttemptFormat.P(s); }
     }

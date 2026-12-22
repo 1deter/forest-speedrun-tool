@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-324 prefixes from 1631 log calls.
+326 prefixes from 1636 log calls.
 
 ## `ActionRecorder`
 
@@ -461,6 +461,13 @@ Written by BepLog.cs, AttemptStore.cs; info / warning.
 - info `<message>` *(declared)*
 - warning `<message>` *(declared)*
 - warning `Could not read unfinished attempts: <ex.Message>`
+
+## `Could not save`
+
+Meaning: a finished run could not be written packed (the reason follows): it is written as text in the same moment, so the time is kept (T-1234).
+Written by AttemptStore.cs; warning.
+
+- warning `Could not save <..> packed, writing its text: <ex.Message>`
 
 ## `Could not save attempt`
 
@@ -2438,6 +2445,7 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<done.AnchorLabel>': finished in <..> - <done.Splits.Length> split time(s) saved, runner '<done.RunnerName>' (<done.RunnerId>); load-removed <..> (<..>).`
 - info `Run '<done.AnchorLabel>': finished in <..> by a TAS replay (not saved).`
 - info `Run '<gone.Id>': <..> - the spot was deleted.`
+- warning `Run '<now.AnchorLabel>': packing it while it is played failed: <e.Message>`
 - info `Run '<s.Id>': clock started at control (frame <Time.frameCount>).`
 - info `Run '<s.Id>': timed by run mode (practice mode is off).`
 
@@ -3185,6 +3193,13 @@ Written by TerrainDump.cs; info / warning.
 - info `Terrain dump: <summary>`
 - warning `Terrain dump: average of <tex.name> failed: <e.Message>`
 
+## `The packed copy of`
+
+Meaning: a run saved packed at its finish did not read back when it was checked afterwards: the run, still in memory, was written as text instead (T-1234).
+Written by AttemptStore.cs; warning.
+
+- warning `The packed copy of <..> does not read back (<p.Work.Error>): written as text.`
+
 ## `TheForest.Utils.Input not found`
 
 Meaning: The game's mouse-lock class was not found; direct Cursor writes are used.
@@ -3440,7 +3455,7 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - info `Upload: bridge <how> the one-time send question: <answer>.`
 - info `Upload: bridge <how> website uploads: <answer>.`
 - warning `Upload: cannot read <..>: <ex.Message>`
-- warning `Upload: could not queue a run of '<segment.Id>': <ex.Message>`
+- warning `Upload: could not queue a run of '<segment.Id>': <ex.Message>` (x2)
 - warning `Upload: delete of this runner's runs not made: <..>.`
 - info `Upload: deleting this runner's runs and attempts from the website.`
 - info `Upload: no speedrun.com account linked - runs carry the typed name.`
@@ -3457,11 +3472,11 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - info `Upload: speedrun.com account linked - runs carry its name, <name>.`
 - info `Upload: speedrun.com account linked from the game's key - runs carry its name, <name>.`
 - warning `Upload: speedrun.com link not read: <..>.`
-- warning `Upload: start state not queued: <ex.Message>`
+- warning `Upload: start state not queued: <ex.Message>` (x2)
 - info `Upload: the one-switch notice is on screen.`
 - warning `Upload: the random runner id <to> is taken on the website - made a new one.`
-- info `Upload: the site has no start state for '<b.Segment.Id>' - not sent: <why>.`
-- info `Upload: the site has no start state for '<b.Segment.Id>' - queued it.`
+- info `Upload: the site has no start state for '<segmentId>' - not sent: <why>.`
+- info `Upload: the site has no start state for '<segmentId>' - queued it.`
 - info `Upload: the website deleted <runs> runs and <attempts> attempts of this runner.`
 - info `Upload: the website moved this install's runs to its random runner id <to> (no longer Steam-based).`
 - info `Upload: this website takes no packed runs yet - sent as text until the game restarts.`

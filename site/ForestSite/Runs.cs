@@ -72,6 +72,40 @@ public sealed class Runs
         var res = new UploadResult();
         SegmentBundle b = SegmentBundle.Parse(text, out string error, null);
         if (b == null) { res.Error = error; return res; }
+        return Upload(runnerId, b, b.Attempts.Select(t => (AttemptFormat.Parse(t.Split('\n')), t, (byte[])null)));
+    }
+
+    /// The same of one run in parts (src/Data/RunParts, T-1235): the bundle's lines and the run's header
+    /// are read as text, the recording straight into numbers. Two hours of it as text would take all the
+    /// memory there is. It is kept packed, as it came. FormatException for one that is damaged.
+    public UploadResult Upload(string runnerId, RunParts up)
+    {
+        var res = new UploadResult();
+        SegmentBundle b = SegmentBundle.Parse(up.Head, out string error, null);
+        if (b == null) { res.Error = error; return res; }
+        if (b.Attempts.Count != 1) { res.Error = "a run in parts is one [attempt]"; return res; }
+        byte[] run = new RunParts { Head = b.Attempts[0], Recording = up.Recording, Tail = up.Tail }.Packed();
+        return Upload(runnerId, b, new[] { (Read(run), "", run) });
+    }
+
+    /// A packed run or its text in numbers.
+    private static Attempt Read(byte[] run)
+    {
+        var r = new AttemptReader(run, RunPack.MaxRun) { MaxMemory = MaxRunMemory };
+        r.Go(0);
+        if (r.Error != null) throw new FormatException(r.Error);
+        return r.Result;
+    }
+
+    private const long MaxRunMemory = 512L * 1024 * 1024;   // of the container's 1 GB (deploy/compose.yaml)
+
+    /// Held by whoever reads a run longer than this: a few at once would fill the memory.
+    public const int BigRunText = 4 * 1024 * 1024;
+    public readonly SemaphoreSlim Big = new(1);
+
+    private UploadResult Upload(string runnerId, SegmentBundle b, IEnumerable<(Attempt a, string text, byte[] packed)> attempts)
+    {
+        var res = new UploadResult();
         Segment seg = b.Segment;
         if (string.IsNullOrEmpty(seg.Id) || seg.Id.Length > MaxSegmentId)
         {
@@ -84,14 +118,14 @@ public sealed class Runs
         string route = seg.RouteFingerprint();
         // Every attempt is checked before anything is written: an upload
         // with none that passes leaves no route behind (an empty spot).
-        var good = new List<(Attempt a, string text)>();
-        for (int i = 0; i < b.Attempts.Count; i++)
+        var good = new List<(Attempt a, string text, byte[] packed)>();
+        int n = 0;
+        foreach (var one in attempts)
         {
-            string runText = b.Attempts[i];
-            Attempt a = AttemptFormat.Parse(runText.Split('\n'));
-            string why = Check(a, seg, route, runnerId);
-            if (why != null) res.Skipped.Add("attempt " + (i + 1) + ": " + why);
-            else good.Add((a, runText));
+            n++;
+            string why = Check(one.a, seg, route, runnerId);
+            if (why != null) res.Skipped.Add("attempt " + n + ": " + why);
+            else good.Add(one);
         }
         if (good.Count == 0) return res;
 
@@ -121,7 +155,7 @@ public sealed class Runs
         // and posted nowhere until Release.
         bool held = b.Hold;
 
-        foreach (var (a, runText) in good)
+        foreach (var (a, runText, packed) in good)
         {
             string name = Clip(AttemptFormat.Clean(a.RunnerName), 40);
             if (name.Length == 0) name = registered;
@@ -129,7 +163,7 @@ public sealed class Runs
             bool flagged = count >= 3 && a.Duration < best * FlagRatio;
 
             var (id, added) = _store.AddRun(seg.Id, route, runnerId, name, a.Duration, a.Splits,
-                                            a.RecordedUtc, runText, flagged, a.ModApi, Clip(a.Mods ?? "", 200), held);
+                                            a.RecordedUtc, runText, flagged, a.ModApi, Clip(a.Mods ?? "", 200), held, packed);
             (added ? res.Added : res.Existing).Add(id);
             // The run's performance summary (T-0953), when it carries one: kept
             // beside the run; a bad one is skipped, never a failed upload.
@@ -537,17 +571,36 @@ public sealed class Runs
     {
         RunRow r = RunById(id);
         if (r == null) return null;
-        string text = _store.RunText(r.SegmentId, id);
-        Attempt a = text != null ? AttemptFormat.Parse(text.Split('\n')) : null;
+        byte[] file = _store.RunBytes(r.SegmentId, id);
+        bool big = file != null && (RunPack.Is(file) ? RunPack.TextLength(file) : file.Length) > BigRunText;
+        if (big) Big.Wait();
+        try { return RunJson(r, file, allChannels); }
+        finally { if (big) Big.Release(); }
+    }
+
+    /// The most position samples a page gets (and the last one): 20 minutes of them. Of a longer run it gets every second,
+    /// third, ..., and its state as thin; the file has them all.
+    public const int MostSamples = 36000;
+
+    private static JsonObject RunJson(RunRow r, byte[] file, bool allChannels)
+    {
+        Attempt a = null;
+        if (file != null)
+            try { a = Read(file); }
+            catch (FormatException) { }   // no path, as for a run without its file
+        int every = a == null ? 1 : (a.Samples.Count + MostSamples - 1) / MostSamples;
         var path = new JsonArray();
         if (a != null)
-            foreach (RunSample s in a.Samples)
+            for (int i = 0; i < a.Samples.Count; i = i + every < a.Samples.Count || i == a.Samples.Count - 1 ? i + every : a.Samples.Count - 1)
+            {
+                RunSample s = a.Samples[i];
                 path.Add(new JsonArray(R(s.T), R(s.P.x), R(s.P.y), R(s.P.z), R(s.Speed)));
+            }
         JsonObject o = RunJson(r, r.Splits.Length + 1, r.Name, 0);
         o["segment"] = r.SegmentId;
         o["route"] = r.Route;
         o["path"] = path;
-        o["state"] = StateJson(a, allChannels);
+        o["state"] = StateJson(a, allChannels, every);
         // Item count changes (plugin v0.24.161+): [t, name, count], time order.
         var items = new JsonArray();
         if (a != null)
@@ -591,7 +644,7 @@ public sealed class Runs
     /// the shown channels the run has (the preset runners read), or all of
     /// them (the page's "Show all", ~80 - fetched only when asked for).
     /// Null when there are none.
-    private static JsonObject StateJson(Attempt a, bool all)
+    private static JsonObject StateJson(Attempt a, bool all, int every)
     {
         if (a == null || a.States.Count == 0) return null;
         var names = new JsonArray();
@@ -605,8 +658,9 @@ public sealed class Runs
         }
         if (index.Count == 0) return null;
         var samples = new JsonArray();
-        foreach (StateSample s in a.States)
+        for (int n = 0; n < a.States.Count; n += every)
         {
+            StateSample s = a.States[n];
             var row = new JsonArray(R(s.T));
             foreach (int i in index) row.Add(s.Values != null && i < s.Values.Length ? Num(s.Values[i]) : null);
             samples.Add(row);
@@ -614,10 +668,16 @@ public sealed class Runs
         return new JsonObject { ["channels"] = names, ["samples"] = samples };
     }
 
-    public (string segment, string text) RunFile(long id)
+    /// The run's file, packed (for the plugin) or as text; null for no such run.
+    public byte[] RunFile(long id, bool packed)
     {
         RunRow r = RunById(id);
-        return r == null ? (null, null) : (r.SegmentId, _store.RunText(r.SegmentId, id));
+        byte[] file = r != null ? _store.RunBytes(r.SegmentId, id) : null;
+        if (file == null || RunPack.Is(file) == packed) return file;
+        bool big = (packed ? file.Length : RunPack.TextLength(file)) > BigRunText;
+        if (big) Big.Wait();
+        try { return packed ? RunPack.Packed(file) : RunPack.Unpack(file, RunPack.MaxRun); }
+        finally { if (big) Big.Release(); }
     }
 
     // --- rows -----------------------------------------------------------------

@@ -2563,9 +2563,8 @@ parser knows.
   cannibals, so the cap lasts about 10 minutes of that fight without a
   pause (8.5 with ten), and such a 10-minute run costs about 3.7 MB of
   enemy lines on top of 2.9 to 4.1 MB for the rest: 7 to 8 MB of the
-  16 MB an upload may be, sent as it is (uploads are not compressed;
-  these files pack to about a quarter with gzip: idea I-0373). A full
-  cap is about 4.4 MB. Not measured in game yet: the new numbers on a
+  16 MB an upload could be then, sent as it was (no cap and no such limit
+  since T-1233 / T-1234: *Saved runs are packed*). Not measured in game yet: the new numbers on a
   live fight, and how the looser copies look.
   **A running copy hopped (PC at 1a02f6b7, 0.4 to 1.2 m, about once a
   second and on slow frames; two causes, both fixed, T-1171).** (1) The
@@ -2684,15 +2683,11 @@ parser knows.
   own code on the three fights; the PC saw 12 to 25 on top of the
   timer's 19; I-0377), and 0.37 MB a minute of fight with six
   cannibals in the file and the upload (0.5 with ten; the PC's long
-  fight with 5 to 14 gave 0.62), up to about 4.4 MB at the cap. The
-  upload limit is 16 MB, uncompressed (I-0373), and a run over it was
-  refused whole: about 60 minutes without enemies, as little as 43
-  with a full cap. So an upload over the limit now goes without its
-  enemies', bodies', bombs' and sounds' lines (`ActorSet.StripActors`; the panel breaks stay, the
-  saved run keeps everything, the log says so) and is refused only
-  if it is still too big. The cap ends the enemy
-  lines after about 10 minutes of non-stop fighting; the run itself
-  goes on. An install whose config file already says `RecordActors =
+  fight with 5 to 14 gave 0.62), with no cap to reach (T-1233). An
+  upload as text over the limit still goes without its enemies', bodies',
+  bombs' and sounds' lines (`ActorSet.StripActors`; the panel breaks stay, the saved run keeps
+  everything, the log says so); a run packed while it was played has
+  four times the room and keeps them (T-1234). An install whose config file already says `RecordActors =
   false` stays off: BepInEx writes the default into the file when the
   key is first bound, so a written `false` cannot be told from a
   runner's choice, and it is honoured. No release has shipped the key
@@ -3094,8 +3089,9 @@ savings will be huge").
   needs no change here. Packs best: ids and words first, then the time,
   then numbers with a fixed count of decimals; a value and its rate as
   `name=value:rate`; a line per change, not per tick.
-- **On the main thread, in steps** (`Core/PackPace`: 0.05 ms of every third
-  frame, 3 ms in a pause or load), not on a thread of its own: another
+- **On the main thread, in steps** (`Core/PackPace`: 0.45 % of the frames'
+  time, saved up for steps of 0.05 to 0.1 ms, so about every third frame at
+  250 a second; 3 ms a frame in a pause or load), not on a thread of its own: another
   thread's memory use during a scene load is what the native crash needs
   (T-0612). Its memory is kept for the next run, so it leaves next to no
   garbage. The one use of pool threads, reading a spot's saved runs, has
@@ -3106,6 +3102,30 @@ savings will be huge").
   112 ms straight; the same run as plain text took 66 ms before and 18 ms
   now. So on disk a packed run opens a little slower than text did and is a
   fourteenth to read; from the website the download is what shrinks.
+- **A run is packed while it is played** (`Data/LiveRunPack`, T-1234), from
+  20 s on: writing and packing two hours at the finish froze the game for
+  seconds. At the finish only the last six seconds or so and the header are left. This
+  works because what a recorder has put in a run's lists stays as it is. Two
+  things do not and are written at the finish: buildings (their logs come and
+  go later; at most 500 with 6,000 logs) and an actor's last look at the cap
+  of looks. A new list must stay too, or be held back so (`Data/AttemptLines`,
+  which writes every run, live or at once).
+  Under Mono 6.8, a made-up two hours with twelve fights: 64 MB of text is
+  2.63 MB (2.55 in one go: lines of one kind stand in shorter rows), 0.003 ms
+  a frame at 250 a second, 8 ms at the finish against 750 for writing the
+  text alone. Buildings add to the finish: 3 ms with 200 logs, 15 with 1,500,
+  about 60 at the cap. A run under 20 s is saved as text first, as before.
+- **In parts** (`Data/RunParts`, "FORUNPK" 2): header, recording, performance
+  summary, each packed by itself. So the upload changes the runner's id or
+  leaves the summary out without unpacking the rest, and is queued as
+  `<name>.foseg.fpk` in the frame of the finish.
+- **Two limits** (T-1235): 32 MB for what is unpacked as text, 128 MB for a
+  run in parts, which goes straight into numbers on the site too; there also
+  512 MB of memory by an estimate made while reading, as a hostile text can take
+  twenty times its length. The two hours: 3.4 s to take, 2.5 s to open a
+  page, 250 MB at the most, of 1 GB. Runs over 4 MB of text take turns.
+- **A page gets about 36,000 samples at the most** (20 minutes of them): of two hours
+  every sixth, five a second. The game's download is the whole run.
 - **A changed model is a new version byte with the old one kept**: a packed
   file must read for good (`RunPackTests` holds a sample).
 - **An older plugin does not see packed files** (a downgrade shows fewer

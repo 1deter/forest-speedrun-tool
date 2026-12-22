@@ -142,6 +142,74 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync("/api/runs/" + id)).StatusCode);
     }
 
+    /// A run as the game sends one it packed while it was played.
+    private static byte[] InParts(Segment seg, string runText, int samples = 0)
+    {
+        Attempt a = AttemptFormat.Parse(runText.Split('\n'));
+        for (int i = 0; i < samples; i++) a.Samples.Add(new RunSample { T = 100 + i / 30f, P = new Vector3(i / 10f, 1, 2), Speed = 3 });
+        var lines = new RunText(4096);
+        new AttemptLines(a).All(lines);
+        var run = new RunParts { Head = AttemptFormat.Header(a), Recording = RunPack.Packed(Encoding.UTF8.GetBytes(lines.ToString())), Tail = "perf|1|2\n" };
+        return run.In(new SegmentBundle { Segment = seg, Exported = "now", PluginVersion = "test" }).Packed();
+    }
+
+    // T-1235: a run in parts is kept as it came, shows like any, and moves with its runner.
+    [Fact]
+    public async Task RunsInPartsAreTakenShownMovedAndDeleted()
+    {
+        const string New = "r-00000000000000cc";
+        string token = await Register(A);
+        var seg = TestSegment();
+        var first = await UploadPacked(token, InParts(seg, RunText(seg, A, 12f, 5f, 0), 80000));
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        long id = (await first.Content.ReadFromJsonAsync<JsonObject>())["added"].AsArray()[0].GetValue<long>();
+        // The same run as text is the same run.
+        var again = await (await Upload(token, Bundle(seg, RunText(seg, A, 12f, 5f, 0)))).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(id, again["existing"].AsArray()[0].GetValue<long>());
+
+        // The page: thinned, its first and last sample kept, the rest as of a run sent as text.
+        var page = await _http.GetFromJsonAsync<JsonObject>("/api/runs/" + id);
+        var path = page["path"].AsArray();
+        Assert.InRange(path.Count, 26000, 36001);
+        Assert.Equal(0, path[0][0].GetValue<double>());
+        Assert.Equal(100 + 79999 / 30.0, path[path.Count - 1][0].GetValue<double>(), 1);
+        Assert.Equal(2, page["buildings"].AsArray().Count);
+
+        string text = await _http.GetStringAsync("/api/runs/" + id + "/file");
+        Assert.StartsWith("anchor|", text);
+        Assert.DoesNotContain("[attempt]", text);
+        byte[] packed = await _http.GetByteArrayAsync("/api/runs/" + id + "/file?packed=1");
+        Assert.Equal(text, Encoding.UTF8.GetString(RunPack.Unpack(packed, RunPack.MaxRun)));
+        Assert.True(AttemptReader.Read(packed, RunPack.MaxRun).Samples.Count > 80000);
+
+        Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Post, "/api/runner/rekey", token, new { runner = New })).StatusCode);
+        text = await _http.GetStringAsync("/api/runs/" + id + "/file");
+        Assert.Contains("runner|" + New + "|", text);
+        Assert.DoesNotContain(A, text);
+
+        Assert.Equal(HttpStatusCode.OK, (await DeleteSpot(token, seg.Id)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/runs/" + id + "/file")).StatusCode);
+    }
+
+    [Fact]
+    public async Task RunsInParts_BadOnesAreRefused()
+    {
+        string token = await Register(A);
+        var seg = TestSegment();
+        // Someone else's, damaged, no recording, two attempts in the header, one that would fill the memory.
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await UploadPacked(token, InParts(seg, RunText(seg, B, 12f, 5f)))).StatusCode);
+        byte[] bad = InParts(seg, RunText(seg, A, 12f, 5f));
+        bad[bad.Length / 2] ^= 4;
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await UploadPacked(token, bad)).StatusCode);
+        byte[] P(string text) => RunPack.Packed(Encoding.UTF8.GetBytes(text));
+        string head = Bundle(seg, "anchor|x\n");
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await UploadPacked(token, RunPack.Joined(P(head), P("e|1\n")))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await UploadPacked(token, RunPack.Joined(P(Bundle(seg, "anchor|x\n", "anchor|y\n")), P("s|0|0|0|0|0\n")))).StatusCode);
+        var greedy = await UploadPacked(token, RunPack.Joined(P(head), P(string.Concat(Enumerable.Repeat("i|1|a:1\n", 4_000_000)))));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, greedy.StatusCode);
+        Assert.Contains("too large", await greedy.Content.ReadAsStringAsync());
+    }
+
     [Fact]
     public async Task PackedRuns_DamagedOrTooLongAreRefused()
     {
@@ -257,8 +325,8 @@ public sealed class ApiTests : IDisposable
         cannibal.Anim.Held = new int[0];
         actors.Add(1f, new[] { cannibal }, 1, true);
         actors.AddBreak(2f, WorldBreak.Panel, new Vector3(1, 0, 9), 17, new Vector3(0, 0, 8));
-        var sb = new System.Text.StringBuilder(plain);
-        actors.Write(sb, '\n');
+        var sb = new RunText(256).Append(plain);
+        new AttemptLines(new Attempt { Actors = actors }).All(sb);
         string with = sb.ToString();
         Assert.Contains("\nx|0|", with);
         Assert.Contains("\nw|", with);

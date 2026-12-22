@@ -31,6 +31,10 @@ namespace ForestOverlay.Data
         public Attempt Result { get; private set; }
         public string Error { get; private set; }
 
+        /// What the run may take in memory, about. A text made for it could take twenty times its length.
+        public long MaxMemory = long.MaxValue;
+        private long _memory;
+
         /// `data`: a run's text, or that text packed, up to `max` bytes of it.
         public AttemptReader(byte[] data, int max)
         {
@@ -56,7 +60,11 @@ namespace ForestOverlay.Data
                 if (!_packed.Go(ms)) return false;
                 Error = _packed.Error;
             }
-            else if (!ReadText(ms)) return false;
+            else
+            {
+                try { if (!ReadText(ms)) return false; }
+                catch (FormatException ex) { Error = ex.Message; }
+            }
             _done = true;
             if (Error == null) Result = AttemptFormat.Finish(_a, _perf);
             if (Error == null && Result == null) Error = "not a run file";
@@ -94,7 +102,11 @@ namespace ForestOverlay.Data
             while (to > from && Blank(b[to - 1])) to--;
             if (from == to || b[from] == '#') return;
             _b = b;
-            if (!Numbers(from, to)) AttemptFormat.ParseLine(_a, Encoding.UTF8.GetString(b, from, to - from), ref _perf);
+            bool numbers = Numbers(from, to);
+            // At the most: a number is 4 bytes for 2 of text or more, lists have room to spare; a line read as a string has fields of its own.
+            _memory += numbers ? 40 + 3L * (to - from) : 100 + 16L * (to - from);
+            if (_memory > MaxMemory) throw new FormatException("a run too large to read");
+            if (!numbers) AttemptFormat.ParseLine(_a, Encoding.UTF8.GetString(b, from, to - from), ref _perf);
         }
 
         private static bool Blank(byte c) { return c == ' ' || (c >= 9 && c <= 13); }
