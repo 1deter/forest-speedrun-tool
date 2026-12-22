@@ -46,6 +46,9 @@ packs).
 - `replay.js`: `ReplayBar`, the one replay bar of a spot's and a run's page
   (its use is in the file's head). It has the clock, keys, speed and view
   words; the page draws the map from `onTime` / `onView`.
+- RUNS and a board (T-1300): `home.js` (`runRows()` = the list's rows as
+  text, for the search too) and `category.js` (`rulesBand()` = a category's
+  rules as the band a run's page also shows); docs/website.md *A category's board*.
 - `GET /api/me/best`: the signed-in runner's best run per board and spot,
   with its place (the account page). `DELETE /api/src/link` works from the
   site's sign-in too (UNLINK).

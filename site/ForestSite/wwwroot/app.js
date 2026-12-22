@@ -77,9 +77,10 @@ function runTime(t) {
 
 function num(x) { return x === null || x === undefined ? NaN : x; }
 function segAt(cum, i) { return num(cum[i]) - (i === 0 ? 0 : num(cum[i - 1])); }
-/// "27 Sep" this year, "27 Sep 2025" before.
+/// "27 Sep" this year, "27 Sep 2025" before. A day with no time
+/// (speedrun.com's) is that day wherever the reader is.
 function date(iso) {
-  const d = new Date(iso);
+  const d = new Date(/^\d{4}-\d\d-\d\d$/.test(iso) ? iso + "T00:00" : iso);
   if (isNaN(d)) return "";
   const opts = { month: "short", day: "numeric" };
   if (d.getFullYear() !== new Date().getFullYear()) opts.year = "numeric";

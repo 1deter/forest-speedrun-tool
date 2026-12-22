@@ -99,6 +99,7 @@ kbd { display: inline-block; font: 600 11px Montserrat, sans-serif; color: var(-
 /* a small line under a row's name */
 .under { display: block; font-size: 12px; line-height: 1.3; color: var(--grey); margin-top: 2px; }
 .under a { position: relative; z-index: 1; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; }
+.under a::before { content: ""; position: absolute; inset: -8px -4px; }
 .under a:hover { color: var(--yellow); }
 .empty { margin-top: 26px; padding: 0 0 28px; color: var(--grey); border-bottom: 1px solid var(--rule); }
 
@@ -135,6 +136,7 @@ kbd { display: inline-block; font: 600 11px Montserrat, sans-serif; color: var(-
 .crow:has(a:focus-visible) { outline: 2px solid var(--yellow); outline-offset: -2px; }
 .cats > .crow > span { padding-top: 11px; padding-bottom: 11px; }
 .crow .cn { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 18px; text-transform: uppercase; color: var(--white); }
+.cats > .crow > .cn:not(.sn) { white-space: normal; }   /* a category's name wraps: speedrun.com's differ only at their end */
 .crow .sn { display: flex; align-items: baseline; font-size: 17px; text-transform: none; }   /* a spot: its own spelling */
 .pb3 .cn { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }   /* no room beside the name: its tag goes under it */
 .crow .sn .e, .pb3 .cn .e { min-width: 0; overflow: hidden; text-overflow: ellipsis; }   /* a long name is cut, never its tag */

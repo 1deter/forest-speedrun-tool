@@ -41,7 +41,8 @@ public sealed class SpeedrunRuns
 CREATE TABLE IF NOT EXISTS speedrun_runs (
   src_run_id TEXT PRIMARY KEY, category_id TEXT NOT NULL, players TEXT NOT NULL,
   time_ms INTEGER NOT NULL, date TEXT NOT NULL, weblink TEXT NOT NULL, synced INTEGER NOT NULL);
-CREATE INDEX IF NOT EXISTS speedrun_runs_category ON speedrun_runs (category_id);";
+CREATE INDEX IF NOT EXISTS speedrun_runs_category ON speedrun_runs (category_id);
+CREATE TABLE IF NOT EXISTS speedrun_boards (src TEXT PRIMARY KEY, weblink TEXT NOT NULL);";
         cmd.ExecuteNonQuery();
     }
 
@@ -169,6 +170,13 @@ CREATE INDEX IF NOT EXISTS speedrun_runs_category ON speedrun_runs (category_id)
         return list;
     }
 
+    /// The page of a category's board on speedrun.com: the address the last
+    /// poll was given for it, before that its category's page (every
+    /// subcategory's). "" when it follows none.
+    public string BoardUrl(RunCategory cat) => cat.Source.Length == 0 ? ""
+        : _store.Scalar("SELECT weblink FROM speedrun_boards WHERE src = $s", ("$s", cat.Source)) as string
+          ?? "https://www.speedrun.com/the_forest?x=" + Uri.EscapeDataString(cat.Source.Split('/')[0]);
+
     // --- the poll -----------------------------------------------------------------
 
     /// Reads every published category that follows speedrun.com and stores
@@ -197,8 +205,12 @@ CREATE INDEX IF NOT EXISTS speedrun_runs_category ON speedrun_runs (category_id)
                 if (pause is { } p && done.Count > 0) await Task.Delay(p);
                 string url = "https://www.speedrun.com/api/v1/leaderboards/" + Categories.SpeedrunGame + "/category/" + Uri.EscapeDataString(t.Category) +
                              "?embed=players&top=" + TopRanks + (t.Variable != null ? "&var-" + Uri.EscapeDataString(t.Variable) + "=" + Uri.EscapeDataString(t.Value) : "");
-                var runs = Parse(await Get(http, url), cat.Id);
+                var board = await Get(http, url);
+                var runs = Parse(board, cat.Id);
                 Store(cat.Id, runs);
+                if ((string)board?["data"]?["weblink"] is { Length: > 0 } weblink)
+                    _store.Update("INSERT INTO speedrun_boards (src, weblink) VALUES ($s, $w) ON CONFLICT (src) DO UPDATE SET weblink = $w",
+                        ("$s", cat.Source), ("$w", weblink));
                 done.Add(cat.Id + ": " + runs.Count + " run(s)");
             }
             catch (Exception ex) { first ??= ex; }

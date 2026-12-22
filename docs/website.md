@@ -753,9 +753,6 @@ plugin change (Practice's Share row).
   and a PRACTICE band, the text in the address (`?q=`). Letters together
   first, then the tool's matching (`src/Data/FuzzyFind.cs`, copied in
   `findLetters`: change both), then spots found by their group's name.
-- **Folding groups** (`home.js`; the folds in `oldparts.js`): only the old
-  RUNS page still has them, kept in localStorage `forest.folded`
-  (`official`, `official/<category id>`); they go with its redesign.
 - **A runner deleting their own spot**: the site has no browser login -
   a runner is their upload token (`/api/register`, kept by the plugin), so
   the delete goes through the game. `DELETE /api/spots/<id>` with
@@ -1008,11 +1005,14 @@ section**, apart from the runners' spots.
   offline): 404. The parser refuses a line it does not know, so this site
   deploys before the plugin version that writes `mark` lines. Tested:
   `AttemptTests.MarksTxt_...`.
-- **The home page** (`home.js`): *Official runs* above the
-  spots' search (author: placement stays above the spots), one fold per
-  category, each row the runner, the date and the best timer, linking to
-  the attempt; the button **Show recent runs** (per viewer, kept with the
-  folds) adds under each row the latest runs as links and their average.
+- **The home page, RUNS** (`home.js`, T-1300; mock
+  docs/mocks/T-0961-site.html): a table of the published categories -
+  record, by, runners, latest run, the signed-in runner's PB with its place
+  - each row its board. `GET /api/categories` (`Attempts.CategoryList`)
+  gives the lines, each read off the board the category opens on with
+  speedrun.com's runs ranked in, so the two never disagree; the latest run
+  is any accepted one on that board, not only a best. The page no longer
+  reads `/api/official`.
 - **The attempt page's route replay** (`attempt.js`): `GET
   /api/attempts/<id>` carries `path` - `[seconds, x, y, z, speed]` per
   second from the log's `step` lines (`Attempts.PathOf`; "-" = a load,
@@ -1053,12 +1053,27 @@ board page shows all of it.
 - **`GET /api/categories/<id>/board`**: the same as JSON for the page,
   every runner (up to 2000 runs read), with the category's name, its
   difficulties (empty for one) and the suggested spawn's name.
-- **`/category/<id>`** (`category.js`): the full board - difficulty and
-  Top times / Recent chips (links: `?difficulty=`, `?view=`, `?runner=`
-  for one runner's runs), runners and the suggested plane spawn, the
-  table (#, runner linking to the attempt, time at 3 decimals, date, rank
-  when set; the podium in medal colours; a phone drops date and rank when
-  set). The page's title names the category only when it is published.
+  It differs from `board.txt` in the difficulties (`Attempts.SiteBoard`,
+  T-1300): a category that follows a speedrun.com one has one board for all
+  it allows, as in game (`RunsBoard.BoardDifficulty`, T-0738), so none is
+  offered and a `difficulty=` is dropped; any other keeps a board for each,
+  and `difficulty=default` is the one it opens on: the one most runners are
+  on, none ahead the category's own default, else Normal (`Creative` too: it has none). Also there:
+  `category` (`Categories.View`: the rules), `endName`, `srcUrl` (its board
+  on speedrun.com: the address the poll was answered with, kept in
+  `speedrun_boards`; before a poll its category page), and with
+  `speedrun=1` the recent view ranks speedrun.com's runs in too.
+- **`/category/<id>`** (`category.js`, T-1300): RULES opened in place,
+  speedrun.com, difficulty (a value with a list on a phone; none for one
+  board) and Top times / Recent as words (`?difficulty=`, `?view=recent`),
+  the table (#, runner, time, date; own row marked, the record gold; tags
+  SRC and Approved; a phone drops the date). RULES (`rulesBand`, for the
+  run's page too) sorts the moderators' lines into *Time starts*, *Time
+  ends*, *Not allowed* and *Also* in their own words; the category's fields
+  fill what no line says. A category's name wraps in the list:
+  speedrun.com's differ only at their end. Cut, as the mock has no place
+  for them (T-1301): one runner's runs, a tool run's speedrun.com link.
+  The page's title names the category only when it is published.
 - **The suggested plane spawn**: `spawn = <marker>` on a category
   (`RunCategory.Spawn`, a `PlaneSites` marker; unknown ones dropped),
   edited on /admin's Categories form (*Suggested plane spawn*, the sites
@@ -1102,8 +1117,7 @@ board page shows all of it.
   an older one does not and would skip the lines). Without it nothing
   changes. **/category/<id>** asks for them: a speedrun.com row's name
   links to its speedrun.com page with a grey SRC tag and a "Best with the
-  tool <time>" line linking the attempt; a tool row also on speedrun.com
-  has a "speedrun.com" link under the name. Only `https://(www.)speedrun.com/`
+  tool <time>" line linking the attempt. Only `https://(www.)speedrun.com/`
   links are followed (site and game).
 - Tested: `CategoryBoardTests` (format), `AttemptTests.CategoryBoard_*`
   (board rules, HTTP, 304, drafts); the smoke publishes a category after
