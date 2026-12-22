@@ -211,6 +211,7 @@ namespace ForestOverlay.Modules
         private Segment _shareFor;
         private string _shareForId;
         private readonly GUIContent _shareStatus = new GUIContent("");
+        private string _shareSending;   // the "Sending N runs." line: goes once the row's tick is on
         private CommunityModule _community;
 
 
@@ -2861,6 +2862,7 @@ namespace ForestOverlay.Modules
             _shareFor = s; _shareForId = s.Id;
             string said = _upload.EnqueueSavedFor(s, mine);
             _shareStatus.text = char.ToUpper(said[0]) + said.Substring(1) + ".";
+            _shareSending = said.StartsWith("sending ", StringComparison.Ordinal) ? _shareStatus.text : null;
             _siteNext = 0f;
             _siteCountNext = 0f;
         }
