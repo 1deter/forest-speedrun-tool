@@ -201,7 +201,7 @@ namespace ForestOverlay.Game
                 SkinnedMeshRenderer s = p.R as SkinnedMeshRenderer;
                 Mesh mesh = s != null ? s.sharedMesh : p.Filter != null ? p.Filter.sharedMesh : null;
                 if (mesh == null) { p.Shown = false; return; }
-                if (!ReferenceEquals(mesh, p.Mesh)) { p.Mesh = mesh; p.MeshName = BodyLook.NameOf(mesh); }
+                if (!ReferenceEquals(mesh, p.Mesh)) { p.Mesh = mesh; p.MeshName = BodyLook.NameOf(mesh); p.First = null; }   // its materials again
             }
             Material first = p.R.sharedMaterial;
             if (!ReferenceEquals(first, p.First)) { p.First = first; p.Materials = BodyLook.NamesOf(p.R.sharedMaterials); }

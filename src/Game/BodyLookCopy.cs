@@ -42,6 +42,8 @@ namespace ForestOverlay.Game
         private Material[] _materials;
         private Transform[][] _bones;    // a top's, by the track's names; null = as they are
         private Transform _body;
+        private Renderer _top;           // the copy's CoopPlayerVariations.Top: the one whose bones change
+        private readonly List<GameObject> _switchedOn = new List<GameObject>();   // off on the watcher
 
         public BodyLookCopy(FigureLook look, ManualLogSource log) { _look = look; _log = log; }
 
@@ -181,7 +183,7 @@ namespace ForestOverlay.Game
             }
         }
 
-        // A garment's bones, by its mesh.
+        // A top's bones, by its mesh; hats and trousers keep theirs (IL).
         private void FindBones(BodyLookTrack track, bool[] isMesh)
         {
             _bones = new Transform[track.Names.Count][];
@@ -190,7 +192,11 @@ namespace ForestOverlay.Game
             Component variations = live == null || type == null || live.parent == null ? null : live.parent.GetComponent(type);
             System.Collections.IList groups = HeldFx.Field<System.Collections.IList>(variations, "BoneGroups");
             Array items = WorldEvents.ClothingItems();
-            if (groups == null || items == null) { if (_log != null) _log.LogWarning("Body look: the clothes' bones were not found; another top may sit wrong."); return; }
+            Renderer top = HeldFx.Field<Renderer>(variations, "Top");
+            string topPath = top == null ? null : HeldFx.Path(live, top.transform);
+            Transform twin = string.IsNullOrEmpty(topPath) ? null : _body.Find(topPath);
+            _top = twin != null ? twin.GetComponent<Renderer>() : null;
+            if (groups == null || items == null || _top == null) { if (_log != null) _log.LogWarning("Body look: the clothes' bones were not found; another top may sit wrong."); return; }
             for (int i = 0; i < items.Length; i++)
             {
                 object item = items.GetValue(i);
@@ -249,7 +255,7 @@ namespace ForestOverlay.Game
                 if (mesh != null && s != null && s.sharedMesh != mesh)
                 {
                     s.sharedMesh = mesh;
-                    if (_bones[k.Mesh] != null) s.bones = _bones[k.Mesh];
+                    if (ReferenceEquals(p.R, _top)) s.bones = _bones[k.Mesh] ?? p.WasBones;
                 }
                 else if (mesh != null && s == null)
                 {
@@ -258,7 +264,11 @@ namespace ForestOverlay.Game
                 }
                 // Its object may be one the watcher has switched off (an armour piece).
                 for (Transform t = p.R.transform; t != null && t != _body; t = t.parent)
-                    if (!t.gameObject.activeSelf) t.gameObject.SetActive(true);
+                {
+                    if (t.gameObject.activeSelf) continue;
+                    t.gameObject.SetActive(true);
+                    if (!_switchedOn.Contains(t.gameObject)) _switchedOn.Add(t.gameObject);
+                }
                 p.R.enabled = true;
             }
             Material[] ms = new Material[k.Materials.Length];
@@ -280,6 +290,12 @@ namespace ForestOverlay.Game
             p.R.GetPropertyBlock(block);
             for (int i = 0; i < BodyLook.Damage.Length; i++) block.SetFloat(BodyLook.Damage[i], skin != null ? skin[i] : 0f);
             if (skin != null && skin[4] + skin[5] + skin[6] > 0f) block.SetVector(BodyLook.Colour, new Vector4(skin[4], skin[5], skin[6], 1f));
+            else
+            {
+                // None in the run: the material's own, not the watcher's cold skin. A block cannot forget one.
+                Vector4 own = block.GetVector(BodyLook.Colour);
+                if (own.x + own.y + own.z > 0f && FigureLook.MaterialColour(p.R, out own)) block.SetVector(BodyLook.Colour, own);
+            }
             return block;
         }
 
@@ -293,16 +309,21 @@ namespace ForestOverlay.Game
                 SkinnedMeshRenderer s = p.R as SkinnedMeshRenderer;
                 if (!p.Held)
                 {
-                    if (s != null) { s.sharedMesh = p.WasMesh; if (p.WasBones != null) s.bones = p.WasBones; }
+                    MeshFilter f = s == null ? p.R.GetComponent<MeshFilter>() : null;
+                    if (f != null) f.sharedMesh = p.WasMesh;
+                    if (s != null) { s.sharedMesh = p.WasMesh; if (ReferenceEquals(p.R, _top)) s.bones = p.WasBones; }
                     p.R.enabled = p.WasShown;
                 }
                 p.R.sharedMaterials = p.WasMaterials;
                 _look.Restyle(p.R, p.WasBlock);
             }
             for (int i = 0; i < _others.Count; i++) if (_others[i] != null) _others[i].enabled = _othersWere[i];
+            for (int i = 0; i < _switchedOn.Count; i++) if (_switchedOn[i] != null) _switchedOn[i].SetActive(false);
             _parts.Clear();
             _others.Clear();
             _othersWere.Clear();
+            _switchedOn.Clear();
+            _top = null;
             _cursor = null;
             _track = null;
         }
@@ -312,6 +333,8 @@ namespace ForestOverlay.Game
             _parts.Clear();
             _others.Clear();
             _othersWere.Clear();
+            _switchedOn.Clear();
+            _top = null;
             _cursor = null;
             _track = null;
         }

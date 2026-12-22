@@ -172,6 +172,15 @@ namespace ForestOverlay.Game
             return true;
         }
 
+        /// The colour of the renderer's first material as its shader reads it. False when it takes none.
+        public static bool MaterialColour(Renderer r, out Vector4 colour)
+        {
+            Material own = r.sharedMaterial;
+            bool has = own != null && own.HasProperty(ColourId);
+            colour = has ? (Vector4)Linear(own.GetColor(ColourId)) : Vector4.one;
+            return has;
+        }
+
         /// `colour` tinted for `opacity` in the renderer's block, the rest of `own` (null = none) kept.
         public static void Tint(Renderer r, MaterialPropertyBlock own, Vector4 colour, float opacity)
         {
