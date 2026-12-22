@@ -214,7 +214,7 @@ namespace ForestOverlay.Modules
 
         private void PollCapture()
         {
-            bool enterBinds = _pickingEnter.Binds(Time.frameCount, Input.GetKey(KeyCode.Return) || Input.GetKey(KeyCode.KeypadEnter));
+            bool enterBinds = _pickingEnter.Binds(Time.frameCount, EnterDown(KeyCode.Return) || EnterDown(KeyCode.KeypadEnter));
             float wheel = Input.mouseScrollDelta.y;   // up is positive
             if (wheel != 0f)
             {
@@ -250,6 +250,9 @@ namespace ForestOverlay.Modules
                 return;
             }
         }
+
+        // Held, or pressed this frame: a press let go within one slow frame shows only the second.
+        private static bool EnterDown(KeyCode k) { return Input.GetKey(k) || Input.GetKeyDown(k); }
 
         private static KeyCode[] KeyboardKeys()
         {
