@@ -46,6 +46,7 @@ namespace ForestOverlay.Data
     {
         private IList<Trigger> _checkpoints;
         private Trigger _end;
+        private Trigger _start;
         private TriggerState[] _states = new TriggerState[0];
         private TriggerState _endState;
         private TriggerState _endWatch;
@@ -86,9 +87,11 @@ namespace ForestOverlay.Data
             else MakeCurrent(_checkpoints[Next], ref _states[Next], false);
         }
 
-        /// Call when the clock starts.
-        public void Begin(IList<Trigger> checkpoints, Trigger end)
+        /// Call when the clock starts. `start`: the start trigger - the same
+        /// zone as the first one to watch (a loop route) must be left first.
+        public void Begin(IList<Trigger> checkpoints, Trigger end, Trigger start = default(Trigger))
         {
+            _start = start;
             _checkpoints = checkpoints;
             _end = end;
             Next = 0;
@@ -97,6 +100,7 @@ namespace ForestOverlay.Data
             for (int i = 0; i < _states.Length; i++) TriggerEvaluator.Reset(ref _states[i]);
             TriggerEvaluator.Reset(ref _endState);
             TriggerEvaluator.Reset(ref _endWatch);
+            _endWatch.MustLeave = SameZone(ref _end, ref _start);
 
             if (Count > 0) MakeCurrent(_checkpoints[0], ref _states[0], true);
             else MakeCurrent(_end, ref _endState, true);
@@ -169,9 +173,14 @@ namespace ForestOverlay.Data
             else MakeCurrent(_checkpoints[Next], ref _states[Next], false);
         }
 
-        private static void MakeCurrent(Trigger t, ref TriggerState state, bool atRunStart)
+        private static bool SameZone(ref Trigger a, ref Trigger b)
         {
-            if (atRunStart && t.Kind == TriggerKind.Zone) TriggerEvaluator.Reset(ref state);
+            return a.Kind == TriggerKind.Zone && b.Kind == TriggerKind.Zone && TriggerParser.Write(a) == TriggerParser.Write(b);
+        }
+
+        private void MakeCurrent(Trigger t, ref TriggerState state, bool atRunStart)
+        {
+            if (atRunStart && t.Kind == TriggerKind.Zone) { TriggerEvaluator.Reset(ref state); state.MustLeave = SameZone(ref t, ref _start); }
             else TriggerEvaluator.ArmAsNext(ref state);
         }
     }

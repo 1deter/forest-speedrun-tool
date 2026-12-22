@@ -1,4 +1,4 @@
-# Decisions
+﻿# Decisions
 
 The author's decisions in one place: what, who, when, and the why where it
 was given. A decision made with the author is written here in the same
@@ -3466,9 +3466,13 @@ finish counts as a new best.
   zone spot's times for less than 0.2 s would cost more. Official
   runs start and end on game events and do not change. Recorded paths and
   run files do not change.
-- **To know:** a spawn that stood just outside its start zone, by less than
-  0.66 m, now touches it: that spot starts on leaving the zone, not
-  on entering it. Move the spawn or the zone.
+- **A zone he already touches from outside** (the spawn just beside the start
+  zone, the end zone a step past the start or right under it) fires as before
+  the change: when the middle of the body goes in, or at the next touch once
+  he has let go of it. Firing at that first touch would start or finish the
+  run standing still; waiting for him to leave first would never fire (the
+  checker found that one). The exception is a loop whose end is its start
+  zone, walked into: he must leave it first, as always.
 
 ## Run lines at the feet (author, 2026-12-22, project chat)
 

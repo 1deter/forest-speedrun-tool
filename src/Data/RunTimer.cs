@@ -358,7 +358,7 @@ namespace ForestOverlay.Data
         {
             Auto.Begin(live);
             Recorder.ForceStart(pos);
-            Sequence.Begin(Segment.Checkpoints, Segment.End);
+            Sequence.Begin(Segment.Checkpoints, Segment.End, Segment.Start);
             if (Recorder.State == RunRecorder.RunState.Running) _clockRan = true;
         }
 

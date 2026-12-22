@@ -119,6 +119,14 @@ namespace ForestOverlay.Data
         public bool Satisfied;
         public bool Primed;      // false until the first evaluation
         public bool InitialValue; // what it read when primed
+
+        /// Primed touching the zone with the middle of the body outside it
+        /// (T-1288): fires when the middle goes in, and is an ordinary zone
+        /// he is outside of once he lets go of it.
+        public bool Beside;
+        /// Never Beside: he must leave the zone first (a loop's end, which
+        /// is the start zone he has just walked into).
+        public bool MustLeave;
     }
 
     // ------------------------------------------------------------------
@@ -184,10 +192,14 @@ namespace ForestOverlay.Data
                 state.Primed = true;
                 state.Satisfied = now;
                 state.InitialValue = now;
+                state.Beside = IsBeside(ref t, ref state, body, now);
                 return false;
             }
 
-            bool rising = now && !state.Satisfied;
+            bool rising;
+            if (StillBeside(ref t, ref state, body, now, out rising)) return rising;
+
+            rising = now && !state.Satisfied;
             state.Satisfied = now;
             return rising;
         }
@@ -214,12 +226,36 @@ namespace ForestOverlay.Data
                 state.Primed = true;
                 state.Satisfied = now;
                 state.InitialValue = now;
+                state.Beside = IsBeside(ref t, ref state, body, now);
                 return false;
             }
+
+            bool entered;
+            if (StillBeside(ref t, ref state, body, now, out entered)) return entered;
 
             bool changed = now != state.InitialValue;
             state.Satisfied = now;
             return changed;
+        }
+
+        private static bool IsBeside(ref Trigger t, ref TriggerState state, PlayerBody body, bool now)
+        {
+            return now && t.Kind == TriggerKind.Zone && !state.MustLeave && !new PlayerBody { At = body.At }.Touches(ref t);
+        }
+
+        // True while the Beside rule decides this evaluation; `fires`: the
+        // middle of the body went in. Letting go ends it: not satisfied, and
+        // primed as outside.
+        private static bool StillBeside(ref Trigger t, ref TriggerState state, PlayerBody body, bool now, out bool fires)
+        {
+            fires = false;
+            if (!state.Beside) return false;
+            if (now && IsBeside(ref t, ref state, body, true)) return true;
+            state.Beside = false;
+            state.InitialValue = false;
+            state.Satisfied = now;
+            fires = now;
+            return true;
         }
 
         /// An event trigger's name is one event or several separated by '|'
@@ -261,9 +297,7 @@ namespace ForestOverlay.Data
 
         public static void Reset(ref TriggerState state)
         {
-            state.Satisfied = false;
-            state.Primed = false;
-            state.InitialValue = false;
+            state = new TriggerState();
         }
 
         /// Primed as "not satisfied", so the next Fired() fires if the
@@ -271,9 +305,8 @@ namespace ForestOverlay.Data
         /// watch because an earlier one fired (SplitSequence).
         public static void ArmAsNext(ref TriggerState state)
         {
-            state.Satisfied = false;
+            state = new TriggerState();
             state.Primed = true;
-            state.InitialValue = false;
         }
     }
 
