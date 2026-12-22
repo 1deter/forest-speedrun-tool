@@ -105,6 +105,7 @@ namespace ForestOverlay.Modules
             // runs to the new id. No token yet = nothing to move.
             _moved = ctx.Config.Bind("Site", "RunnerIdMoved", false,
                 "The website has moved this install's runs from the old Steam-based runner id to its random one (done once, by itself).");
+            BringBackRunner();   // before a missing token reads as a new install (T-1059)
             if (!_moved.Value && string.IsNullOrEmpty(_token.Value)) _moved.Value = true;
             // T-0479: the website's Discord posts of a new PB are the runner's
             // choice (off by default); each run upload says it (SiteProtocol.RunsUrl).
@@ -526,6 +527,7 @@ namespace ForestOverlay.Modules
             TickHold();
             TickMove();
             TickLink();
+            TickKept();
             if (_busy || !_enabled.Value || _tokenBad || Time.unscaledTime < _nextTry) return;
             _nextTry = Time.unscaledTime + 5f;
             string next = Oldest();
@@ -683,7 +685,7 @@ namespace ForestOverlay.Modules
             string token = code == 200 ? SiteProtocol.Field(body, "token") : null;
             if (!string.IsNullOrEmpty(token))
             {
-                _token.Value = token;
+                TakeToken(token);
                 _moved.Value = true;   // registered under the random id: nothing to move (T-0478)
                 Ctx.Log.LogInfo("Upload: registered on " + baseUrl + " as '" + name + "' (" + id + ").");
                 done(true);

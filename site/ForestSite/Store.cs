@@ -292,6 +292,33 @@ ON CONFLICT(id) DO UPDATE SET token_hash = $hash, name = $name WHERE runners.tok
         string.IsNullOrEmpty(srcId) ? null : Scalar(@"SELECT l.runner_id FROM src_links l JOIN runners r ON r.id = l.runner_id
             WHERE l.src_id = $s AND r.banned = 0 ORDER BY l.linked DESC, l.runner_id LIMIT 1", ("$s", srcId)) as string;
 
+    /// One runner across installs (T-1059; decisions.md *Identity*: "one row
+    /// across installs"): every runner id whose speedrun.com account is linked
+    /// to more than one id -> the id that stands for them all, RunnerOfSrc's
+    /// (the latest link). Ids not in it stand for themselves (PersonOf).
+    /// Banned runners stay apart.
+    public Dictionary<string, string> Persons()
+    {
+        var map = new Dictionary<string, string>();
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = @"SELECT l.src_id, l.runner_id FROM src_links l JOIN runners r ON r.id = l.runner_id
+            WHERE r.banned = 0 ORDER BY l.src_id, l.linked DESC, l.runner_id";
+        using var rd = cmd.ExecuteReader();
+        string src = null, first = null;
+        while (rd.Read())
+        {
+            string id = rd.GetString(1);
+            if (rd.GetString(0) != src) { src = rd.GetString(0); first = id; continue; }
+            map[first] = first;
+            map[id] = first;
+        }
+        return map;
+    }
+
+    public static string PersonOf(Dictionary<string, string> persons, string runner) =>
+        runner != null && persons.TryGetValue(runner, out string p) ? p : runner;
+
     /// Whether any runner id is linked to the account.
     public bool SrcLinked(string srcId) => Exists("SELECT 1 FROM src_links WHERE src_id = $s", ("$s", srcId));
 
@@ -370,6 +397,78 @@ UPDATE perf_summaries SET runner_id = $n WHERE runner_id = $o;";
             if (!ReferenceEquals(moved, text)) WriteGz(path, moved);
         }
         return (200, "moved with " + runIds.Count + (runIds.Count == 1 ? " run" : " runs"));
+    }
+
+    private int _merges;
+    /// Joins made since the start: a cached board that names a runner is old after one.
+    public int Merges => Volatile.Read(ref _merges);
+
+    /// Joins runner `from` into runner `to` (T-1059, an admin's): the way
+    /// back for a runner who lost their token (a reinstall) and registered
+    /// again. Every row that names `from` takes `to`, as Rekey does; `to`
+    /// keeps its name and token, `from`'s registration goes, so its token
+    /// stops working. A run both hold (the same attempt sent twice) is kept
+    /// once. Attempt logs keep the id inside their hash chain (Rekey).
+    /// 200 = joined, 404 = not both runners, 409 = one is banned.
+    public (int status, string message) Merge(string from, string to)
+    {
+        if (from == to) return (400, "the same runner");
+        var runs = new List<(long id, string segment)>();
+        var twice = new List<long>();
+        using (var c = Open())
+        using (var tx = c.BeginTransaction())
+        {
+            SqliteCommand Cmd(string sql)
+            {
+                var cmd = c.CreateCommand();
+                cmd.Transaction = tx;
+                cmd.CommandText = sql;
+                cmd.Parameters.AddWithValue("$o", from);
+                cmd.Parameters.AddWithValue("$n", to);
+                return cmd;
+            }
+            using (var both = Cmd("SELECT COUNT(*), COALESCE(SUM(banned), 0) FROM runners WHERE id IN ($o, $n)"))
+            using (var r = both.ExecuteReader())
+            {
+                r.Read();
+                if (r.GetInt64(0) != 2) return (404, "no such runner");
+                if (r.GetInt64(1) > 0) return (409, "a banned runner is not joined");
+            }
+            using (var dup = Cmd(@"SELECT o.id FROM runs o JOIN runs n ON n.runner_id = $n AND n.segment_id = o.segment_id
+                                       AND n.recorded = o.recorded AND n.duration = o.duration WHERE o.runner_id = $o"))
+            using (var r = dup.ExecuteReader())
+                while (r.Read()) twice.Add(r.GetInt64(0));
+            using (var own = Cmd("SELECT id, segment_id FROM runs WHERE runner_id = $o"))
+            using (var r = own.ExecuteReader())
+                while (r.Read())
+                    if (!twice.Contains(r.GetInt64(0))) runs.Add((r.GetInt64(0), r.GetString(1)));
+            // The copies stay behind under `from` (the unique index) and are deleted below.
+            using (var move = Cmd(@"
+UPDATE OR IGNORE runs SET runner_id = $n WHERE runner_id = $o;
+UPDATE routes SET owner = $n WHERE owner = $o;
+UPDATE submissions SET runner_id = $n WHERE runner_id = $o;
+UPDATE attempts SET runner_id = $n WHERE runner_id = $o;
+UPDATE perf_summaries SET runner_id = $n WHERE runner_id = $o;
+UPDATE OR IGNORE src_links SET runner_id = $n WHERE runner_id = $o;
+DELETE FROM src_links WHERE runner_id = $o;
+DELETE FROM sign_in_codes WHERE runner_id = $o;
+DELETE FROM runner_sessions WHERE runner_id = $o;
+DELETE FROM runners WHERE id = $o;"))
+                move.ExecuteNonQuery();
+            tx.Commit();
+        }
+        Interlocked.Increment(ref _merges);
+        foreach (long id in twice) DeleteRun(id);
+        // After the commit, as Rekey: only the text's runner line.
+        foreach (var (id, segment) in runs)
+        {
+            string path = RunPath(segment, id);
+            if (!File.Exists(path)) continue;
+            string text = ReadGz(path);
+            string moved = ForestOverlay.Data.AttemptOwners.Restamp(text, from, to);
+            if (!ReferenceEquals(moved, text)) WriteGz(path, moved);
+        }
+        return (200, "joined with " + runs.Count + (runs.Count == 1 ? " run" : " runs"));
     }
 
     /// A runner's own run (T-0478): deleted like an admin's delete, but only

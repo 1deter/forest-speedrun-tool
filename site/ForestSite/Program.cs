@@ -369,8 +369,9 @@ api.MapGet("/spots/{id}/{route}/runner/{runner}", (string id, string route, stri
 
 // The plugin's comparisons: each runner's best on a route, as text
 // (src/Data/SiteBoard). An unknown spot or route is an empty board.
-api.MapGet("/spots/{id}/{route}/board.txt", (string id, string route) =>
-    Results.Text(runs.BoardText(id, route), "text/plain; charset=utf-8")).RequireRateLimiting("read");
+// `runner` = the game's own id, so its row carries it (T-1059).
+api.MapGet("/spots/{id}/{route}/board.txt", (string id, string route, string runner) =>
+    Results.Text(runs.BoardText(id, route, RunnerIds.Valid(runner) ? runner : null), "text/plain; charset=utf-8")).RequireRateLimiting("read");
 
 api.MapGet("/runs/{id:long}", (long id, int? all) =>
     runs.Run(id, all == 1) is { } r ? Results.Json(r) : Problem(404, "no such run")).RequireRateLimiting("read");
@@ -1032,6 +1033,12 @@ admin.MapPost("/categories/sync", async () =>
     catch (Exception ex) { return Problem(502, "speedrun.com did not answer: " + ex.Message); }
 });
 admin.MapPost("/runners/{id}/reset-token", (string id) => store.ResetToken(id) ? Results.Ok() : Problem(404, "no such runner"));
+// A runner who lost their token and registered again (T-1059): {id} joins {to}, for good.
+admin.MapPost("/runners/{id}/merge/{to}", (string id, string to) =>
+{
+    var (status, message) = store.Merge(id, to);
+    return status == 200 ? Results.Json(new { message }) : Problem(status, message);
+});
 admin.MapPost("/runners/{id}/ban", (string id) => store.Ban(id, true) ? Results.Ok() : Problem(404, "no such runner"));
 admin.MapPost("/runners/{id}/unban", (string id) => store.Ban(id, false) ? Results.Ok() : Problem(404, "no such runner"));
 
