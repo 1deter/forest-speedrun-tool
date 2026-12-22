@@ -302,6 +302,22 @@ def in_game(g):
     return s.get("player") is not None and s.get("scene", "").startswith("ForestMain")
 
 
+def check_save_read(lines, slot):
+    """The bridge's answer to GetLocalSlotPath: the folder the game reads the slot from must hold a save.
+    Without one the game starts a new game and says nothing (Steam not running: it reads another folder, T-1239)."""
+    m = re.search(r' returned "?([^"]*)"?$', lines[-1] if lines else "")
+    if not m or not m.group(1):
+        raise Fail("the game did not say where it reads slot %d from: %s" % (slot, lines))
+    folder = Path(m.group(1))
+    if not any(folder.glob("*__RESUME__")):
+        raise Fail("no save in slot %d where the game reads it (%s): it starts a new game instead. "
+                   "Without Steam running the game reads the saves in the folder 0, not your account's: start Steam, "
+                   "then the game again" % (slot, folder))
+    known = slot_dir(slot)
+    if known and folder.resolve() != known.resolve():
+        raise Fail("the game reads slot %d from %s, but the suite looks after %s: is Steam running?" % (slot, folder, known))
+
+
 def load_slot(t, slot=SLOT, timeout=150):
     """Title screen -> the slot's save (docs/bridge.md *Loading a save*)."""
     g = t.game
@@ -313,7 +329,9 @@ def load_slot(t, slot=SLOT, timeout=150):
     if not m:
         raise Fail("no TitleScreen on screen: %s" % lines)
     h = "#" + m.group(1)
-    g.run("call %s TitleScreen.OnLoad" % h, "wait 1", "call %s TitleScreen.OnSlotSelection %d" % (h, slot))
+    asked = g.run("call %s TitleScreen.OnLoad" % h, "wait 1", "call %s TitleScreen.OnSlotSelection %d" % (h, slot),
+                  "call static:TheForest.Utils.SaveSlotUtils GetLocalSlotPath")[-1]
+    check_save_read(asked.lines, slot)
     # With the practice file loaded its SavestateModule logs "Load n finished"; the run file alone
     # never does, so there only the scene and the player count (T-0694).
     if g.get("static:ForestOverlay.Core.PracticePack", "Loaded").lower() == "true":
@@ -449,9 +467,9 @@ def changed_files(before, after):
     return sorted(k for k in set(a) | set(b) if k not in a or k not in b or a[k].read_bytes() != b[k].read_bytes())
 
 
-def slot_dir():
+def slot_dir(slot=SLOT):
     for profile in sorted(SAVES.glob("*")):
-        d = profile / "SinglePlayer" / ("Slot%d" % SLOT)
+        d = profile / "SinglePlayer" / ("Slot%d" % slot)
         if d.is_dir():
             return d
     return None
@@ -509,6 +527,30 @@ def remove(paths):
                 p.unlink()
             except OSError:
                 pass
+
+
+def config_values(text):
+    """The `key = value` lines of a config file."""
+    return set(l.strip() for l in text.splitlines() if "=" in l and not l.lstrip().startswith("#"))
+
+
+# Config values that act for the runner: never shown, not even in part (T-1239).
+SECRET = re.compile(r"(token|speedrunkey|api_?key|secret|password)$", re.I)
+
+
+def config_changes(before, after):
+    """What differs between two config texts, "-" was and "+" is; of a secret only empty, set or changed."""
+    was, now = config_values(before), config_values(after)
+    out = []
+    for sign, lines, others in (("-", was - now, now - was), ("+", now - was, was - now)):
+        for line in sorted(lines):
+            key, value = [x.strip() for x in line.split("=", 1)]
+            if SECRET.search(key):
+                other = [o.split("=", 1)[1].strip() for o in others if o.split("=", 1)[0].strip() == key]
+                word = "empty" if not value else "changed" if sign == "+" and any(other) else "set"
+                line = "%s = (%s)" % (key, word)
+            out.append(sign + line)
+    return out
 
 
 class Hygiene:
@@ -588,11 +630,9 @@ class Hygiene:
 
         cfg = CFG.read_text(encoding="utf-8-sig") if CFG.exists() else ""
         # The values, not the text: BepInEx rewrites the file (order, comments) when it saves.
-        a = set(l.strip() for l in self.cfg.splitlines() if "=" in l and not l.lstrip().startswith("#"))
-        b = set(l.strip() for l in cfg.splitlines() if "=" in l and not l.lstrip().startswith("#"))
-        if a != b:
-            self.problems.append("the plugin's config changed: %s" % "; ".join(
-                ["-" + x for x in sorted(a - b)] + ["+" + x for x in sorted(b - a)]))
+        changes = config_changes(self.cfg, cfg)
+        if changes:
+            self.problems.append("the plugin's config changed: %s" % "; ".join(changes))
         else:
             self.lines.append("config values unchanged" + (" (the file was rewritten)" if cfg != self.cfg else ""))
 

@@ -458,9 +458,12 @@ passed journeys' `TASKS` `--by e2e`. `--update` (install the release,
 then drive it) is refused: a release has no bridge.
 **Hygiene is code** (10b, 10c): Slot 1 copied to `Slot1.e2e-backup` and
 compared after, uploads off and back, god mode / infinite energy / the
-window as found, the config's values and `git status` compared, its own
+window as found, the config's values and `git status` compared (of a changed
+token or key only empty, set or changed is said, T-1239), its own
 files removed (`segments/e2e.txt`, `e2e-*` savestates, `runs/e2e-*`,
-run-mode reports naming an `e2e-` spot), its run mode attempts deleted
+run-mode reports naming an `e2e-` spot), a load refused when the folder the
+game reads the slot from holds no save (Steam not running: it reads
+`TheForest\0\SinglePlayer` and starts a new game), its run mode attempts deleted
 from the site (`FOREST_SITE_ADMIN_TOKEN`) and from the Runs tab's
 `uploads/attempts/sent.txt`. A new crash folder beside `TheForest.exe`
 aborts the run, closes the game and names the dump; with the game closed

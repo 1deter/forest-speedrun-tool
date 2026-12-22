@@ -204,6 +204,86 @@ class Cleanup(unittest.TestCase):
         self.assertEqual(names, ["attempt-1.log", "attempt-1.txt", "e2e.txt"])
 
 
+class ConfigChanges(unittest.TestCase):
+    """T-1239: a changed secret is never shown."""
+
+    def test_a_secret_is_named_not_shown(self):
+        was = "[Site]\n# a = comment\nToken = \nSpeedrunKey = old-key=1\nUrl = a\nTokenSite = x\n"
+        now = "[Site]\nToken = fresh-1\nSpeedrunKey = new-key=2\nUrl = b\nTokenSite = x\n"
+        self.assertEqual(E.config_changes(was, now), ["-SpeedrunKey = (set)", "-Token = (empty)", "-Url = a",
+                                                      "+SpeedrunKey = (changed)", "+Token = (set)", "+Url = b"])
+        self.assertEqual(E.config_changes(now, was)[-3:], ["+SpeedrunKey = (changed)", "+Token = (empty)", "+Url = a"])
+
+    def test_a_secret_that_came_or_went(self):
+        self.assertEqual(E.config_changes("", "Token = t1"), ["+Token = (set)"])
+        self.assertEqual(E.config_changes("Token = t1", ""), ["-Token = (set)"])
+        self.assertEqual(E.config_changes("Token = t1", "Token = t1\n"), [])
+
+    def test_every_private_setting_of_the_plugin_is_a_secret(self):
+        found = set()
+        for p in (Path(HERE).parent.parent / "src").rglob("*.cs"):
+            for key, text in re.findall(r'Bind\("[^"]+", "([^"]+)", "",\s*((?:"[^"]*"[\s+]*)+)', p.read_text(encoding="utf-8-sig")):
+                if "Keep it private" in text:
+                    found.add(key)
+        self.assertEqual(found, {"Token", "SpeedrunKey"})
+        self.assertTrue(all(E.SECRET.search(k) for k in found))
+
+
+class SaveRead(unittest.TestCase):
+    """T-1239: the game starts a new game when the slot is empty where it looks (Steam not running)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.saves = Path(self.tmp.name)
+        p = mock.patch.object(E, "SAVES", self.saves)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def slot(self, profile, saved=True):
+        d = self.saves / profile / "SinglePlayer" / "Slot1"
+        d.mkdir(parents=True)
+        if saved:
+            (d / "__RESUME__").write_text("x")
+        return d
+
+    def check(self, folder):
+        E.check_save_read(['GetLocalSlotPath() returned "%s/"' % folder], 1)
+
+    def test_a_save_there_is_fine(self):
+        self.check(self.slot("7656"))
+
+    def test_no_save_where_the_game_reads_it(self):
+        self.slot("7656")
+        with self.assertRaisesRegex(E.Fail, "starts a new game.*start Steam"):
+            self.check(self.saves / "0" / "SinglePlayer" / "Slot1")
+
+    def test_a_save_kept_from_before_is_not_a_save(self):
+        d = self.slot("0", saved=False)
+        (d / "__RESUME__prev").write_text("x")
+        with self.assertRaises(E.Fail):
+            self.check(d)
+
+    def test_another_slot_folder_than_the_one_backed_up(self):
+        self.slot("0")
+        with self.assertRaisesRegex(E.Fail, "looks after"):
+            self.check(self.slot("7656"))
+
+    def test_no_answer(self):
+        with self.assertRaisesRegex(E.Fail, "did not say"):
+            E.check_save_read([], 1)
+
+    def test_loading_stops_there(self):
+        g = mock.Mock()
+        g.status.return_value = {"scene": "TitleScene", "player": None}
+        g.run.return_value = [mock.Mock(lines=["TitleScreen #-12"])]
+        t = mock.Mock(game=g)
+        with mock.patch.object(E, "check_save_read", side_effect=E.Fail("no save")):
+            with self.assertRaises(E.Fail):
+                E.load_slot(t)
+        t.ok.assert_not_called()
+
+
 class CrashFolders(unittest.TestCase):
     """T-0189: a Unity crash folder made during a run is found, named and fails the run."""
 
