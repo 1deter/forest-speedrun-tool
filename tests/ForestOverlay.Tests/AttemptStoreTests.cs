@@ -99,12 +99,31 @@ namespace ForestOverlay.Tests
             string packed = store.FileFor(a) + ".fpk";
             while (store.PackSome(0.05, false)) { }
             Assert.False(File.Exists(packed));
-            Assert.True(store.PackingWaits);
+            Assert.True(store.PackingWaits(true));
+            Assert.False(store.PackingWaits(false));              // or uploads would never get their turn
             Assert.Equal(900, store.LoadFile(store.FileFor(a)).Samples.Count);
             Assert.True(store.Save(Long(2, 3)));                  // the next save takes it along
             Assert.True(File.Exists(packed));
             Assert.False(File.Exists(store.FileFor(a)));
-            Assert.False(store.PackingWaits);
+            Assert.False(store.PackingWaits(true));
+        }
+
+        [Fact]
+        public void ARunStillTextIsPackedOnceItsSpotIsOpened()
+        {
+            Attempt a = Long(1, 900);
+            Assert.True(new AttemptStore(new Log(), _root).Save(a));   // the game ended before it was packed
+            AttemptStore store = new AttemptStore(new Log(), _root);
+            string path = store.FileFor(a);
+            Assert.False(store.PackingWaits(true));
+            Assert.Single(store.LoadAll("cave7", true));
+            Assert.Single(store.LoadAll("cave7", true));
+            Assert.False(store.PackingWaits(false));
+            Assert.True(File.Exists(path));
+            PackAll(store);
+            Assert.False(File.Exists(path));
+            Assert.Equal(900, Assert.Single(store.LoadAll("cave7", true)).Samples.Count);
+            Assert.False(store.PackingWaits(true));
         }
 
         [Fact]

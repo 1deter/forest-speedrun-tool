@@ -166,6 +166,9 @@ namespace ForestOverlay.Data
         private const int ByLast = 0, ByStep = 1, ByColumn = 2, ByPair = 3, ByNeighbour = 4, ByTick = 5;
         private const int HeaderTimes = 16;
         private const int CharTables = 1024;    // a spelled word's next letter, by a hash of the two before it
+        // How much is remembered. A run comes nowhere near; a text made to use up the site's memory stops here,
+        // and what comes after only packs less well. Part of the model: the same for packing and unpacking.
+        private const int MostColumns = 2048, SharedColumns = 64, MostSlots = 100000, MostWords = 100000, MostFollows = 200000, MostKinds = 1000;
         private const int IdAtoms = 4;          // whole numbers and words this early in a line say what it is about
         private const int MaxDecimals = 6;
         private const long MaxWhole = 9999999;  // a longer whole number is an animation's hash: a word, not an amount
@@ -224,22 +227,21 @@ namespace ForestOverlay.Data
             public readonly uint[] Chars = new uint[CharTables << 8];
             public readonly bool[] CharsUsed = new bool[CharTables];
             public byte[] Code = new byte[1 << 16];
+            public int Follows;     // entries in all columns' lists of that name
 
             private readonly List<Slot> _slots = new List<Slot>();
             private readonly List<Column> _columns = new List<Column>();
             private int _slotsUsed, _columnsUsed;
 
-            private const int MostKept = 100000;   // slots; a run past that is rare, and its memory better given back
             private static Memory _spare;
 
             public static Memory Take() { return Interlocked.Exchange(ref _spare, null) ?? new Memory(); }
 
             public void GiveBack()
             {
-                if (_slots.Count > MostKept) return;
                 Slots.Clear(); Columns.Clear(); Words.Clear(); Ids.Clear(); Ticks.Clear();
                 Array.Clear(CharsUsed, 0, CharsUsed.Length);
-                _slotsUsed = _columnsUsed = 0;
+                _slotsUsed = _columnsUsed = Follows = 0;
                 Interlocked.Exchange(ref _spare, this);
             }
 
@@ -277,7 +279,8 @@ namespace ForestOverlay.Data
         // and a kind missing here only packs less well.
         private static readonly string[] Pairs = { "xp 3 6 4 7 5 8", "xy 3 4", "ay 2 3", "xk 5 6 7 8 10 11 12 13", "ak 4 5 6 7 9 10 11 12" };
         private readonly Dictionary<ulong, byte[]> _valueOf = new Dictionary<ulong, byte[]>();   // by kind: [a rate's place] = its value's
-        private byte[] _pairs = new byte[Places];
+        private static readonly byte[] NoPairs = new byte[Places];
+        private byte[] _pairs = NoPairs;
 
         /// One number of the line being coded, for the rate that comes after it.
         private struct Paired { public Slot Slot; public long Change, Gap; public int Decimals; }
@@ -345,11 +348,20 @@ namespace ForestOverlay.Data
                 ulong where = _key != 0 ? Mix(_key, 1000UL + (ulong)_inField) : _inField > 0 || _sep != SepBar ? Mix(7UL, (ulong)_inField) : (ulong)_place;
                 ulong col = first ? 1UL : Mix(_kind, where);
                 Column c;
-                if (!_m.Columns.TryGetValue(col, out c)) _m.Columns[col] = c = _m.NewColumn();
+                if (!_m.Columns.TryGetValue(col, out c))
+                {
+                    if (_m.Columns.Count >= MostColumns) col %= SharedColumns;
+                    if (!_m.Columns.TryGetValue(col, out c)) _m.Columns[col] = c = _m.NewColumn();
+                }
                 ulong slotKey = Mix(Mix(col, first ? _before : _about), 3UL);
                 Slot s;
-                if (!_m.Slots.TryGetValue(slotKey, out s)) _m.Slots[slotKey] = s = _m.NewSlot(c.Any);
+                if (!_m.Slots.TryGetValue(slotKey, out s))
+                {
+                    if (_m.Slots.Count < MostSlots) _m.Slots[slotKey] = s = _m.NewSlot(c.Any);
+                    else s = c.Any;
+                }
 
+                int from = _at;
                 Atom(c, s);
                 Copy(s, c.Any);
 
@@ -360,12 +372,16 @@ namespace ForestOverlay.Data
                 {
                     _before = _kind; _kind = Mix(11UL, said); _before = Mix(_before, _kind); _about = 0;
                     _timeDecimals = 0; _neighbourDecimals = _neighbourRateDecimals = -1;
-                    if (!_valueOf.TryGetValue(_kind, out _pairs)) _valueOf[_kind] = _pairs = PairsOf(_isWord && _word >= 0 ? _m.Words[_word] : null);
+                    if (!_valueOf.TryGetValue(_kind, out _pairs))
+                    {
+                        if (_valueOf.Count < MostKinds) _valueOf[_kind] = _pairs = PairsOf(_isWord && _word >= 0 ? _m.Words[_word] : null);
+                        else _pairs = NoPairs;
+                    }
                 }
                 else if (_sep == SepBar && _inField == 0 && (_isWord || (_dec == 0 && _place <= IdAtoms))) _about = Mix(_about, Mix((ulong)_place, said));
 
                 if (_sep == SepEnd) { if (_at != _length) throw new FormatException(Damaged); Sum(); return true; }
-                if (_sep == SepMore) { if (!_writing && _at >= _length) throw new FormatException(Damaged); continue; }
+                if (_sep == SepMore) { if (_at - from != Cut) throw new FormatException(Damaged); continue; }   // else a damaged file could stand still
                 if (_writing) _at++; else Emit(_sep == SepBar ? (byte)'|' : _sep == SepEquals ? (byte)'=' : _sep == SepColon ? (byte)':' : (byte)'\n');
 
                 if (_at >= _enough) return true;
@@ -567,6 +583,7 @@ namespace ForestOverlay.Data
             }
             for (int i = 1; Bit(ref _more, known != null && i < known.Length ? 1 : 0) == 1; i += 2)
             {
+                if (i > 2 * Places) throw new FormatException(Damaged);
                 int value = Tree(_place5, 0, 5, known != null ? int.Parse(known[i]) : 0);
                 int rate = Tree(_place5, 0, 5, known != null ? int.Parse(known[i + 1]) : 0);
                 of[rate] = (byte)value;
@@ -604,7 +621,7 @@ namespace ForestOverlay.Data
                     word[i] = (byte)ch;
                     a = b; b = ch;
                 }
-                if (n == Cut)
+                if (n == Cut || _m.Words.Count >= MostWords)
                 {
                     // A part of something long (a savestate's data): not worth remembering.
                     if (!_writing) Emit(word);
@@ -615,7 +632,8 @@ namespace ForestOverlay.Data
                 if (_writing) _m.Ids[HashOf(word, 0, n)] = known;
                 _m.Words.Add(word);
             }
-            c.Follows[was] = known;
+            if (has) c.Follows[was] = known;
+            else if (_m.Follows < MostFollows) { c.Follows[was] = known; _m.Follows++; }
             return known;
         }
 

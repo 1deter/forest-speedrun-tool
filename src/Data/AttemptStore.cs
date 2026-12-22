@@ -265,16 +265,26 @@ namespace ForestOverlay.Data
         private readonly Queue<Packing> _toPack = new Queue<Packing>();
         private readonly List<Packing> _ready = new List<Packing>();   // packed, their files not swapped yet
 
-        public bool PackingWaits { get { return _toPack.Count > 0 || _ready.Count > 0; } }
+        private readonly Queue<string> _texts = new Queue<string>();   // saved earlier and still text (LoadAll met them)
+
+        /// Whether PackSome has something to do in a frame that is (not) `free`.
+        public bool PackingWaits(bool free) { return _toPack.Count > 0 || (free && (_ready.Count > 0 || _texts.Count > 0)); }
 
         /// Works on the saved runs waiting to be packed for about `ms`; false when there is nothing (more)
         /// to do now. Called every frame. `free`: nobody plays this frame (paused, a load), so files may be
         /// written; without it the packed ones wait for such a frame, the next save or the game's end. A run
-        /// still waiting when the game is killed stays text.
+        /// still waiting when the game ends stays text until its spot is opened again.
         public bool PackSome(double ms, bool free)
         {
             if (free && _ready.Count > 0) { SwapReady(); return true; }
-            if (_toPack.Count == 0) return false;
+            if (_toPack.Count == 0)
+            {
+                if (!free || _texts.Count == 0) return false;
+                string path = _texts.Dequeue();
+                try { if (File.Exists(path)) _toPack.Enqueue(new Packing { Path = path, Text = File.ReadAllBytes(path) }); }
+                catch (Exception ex) { _log.LogWarning("Could not pack " + Path.GetFileName(path) + " (it stays as text): " + ex.Message); }
+                return true;
+            }
             Packing p = _toPack.Peek();
             try
             {
@@ -297,6 +307,23 @@ namespace ForestOverlay.Data
                 _log.LogWarning("Could not pack " + Path.GetFileName(p.Path) + " (it stays as text): " + ex.Message);
             }
             return true;
+        }
+
+        /// Notes the runs that still stand as text (saved before T-1231, or the game ended first).
+        private void PackLater(List<string> files)
+        {
+            for (int i = 0; i < files.Count; i++)
+            {
+                FileInfo f = new FileInfo(files[i]);
+                if (f.Exists && f.Length >= PackFrom && !Waiting(files[i])) _texts.Enqueue(files[i]);
+            }
+        }
+
+        private bool Waiting(string path)
+        {
+            foreach (Packing p in _toPack) if (p.Path == path) return true;
+            for (int i = 0; i < _ready.Count; i++) if (_ready[i].Path == path) return true;
+            return _texts.Contains(path);
         }
 
         /// Puts the packed runs that are done in their texts' place.
@@ -501,7 +528,9 @@ namespace ForestOverlay.Data
                 string dir = FolderFor(anchorLabel);
                 if (!Directory.Exists(dir)) return result;
 
-                Attempt[] read = LoadMany(RunFiles(dir), helpers);
+                List<string> files = RunFiles(dir);
+                Attempt[] read = LoadMany(files, helpers);
+                if (helpers) PackLater(files);
                 for (int i = 0; i < read.Length; i++) if (read[i] != null) result.Add(read[i]);
 
                 result.Sort(CompareByTime);

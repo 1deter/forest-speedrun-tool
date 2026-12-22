@@ -91,6 +91,42 @@ namespace ForestOverlay.Tests
             Assert.Throws<FormatException>(delegate { RunPack.Unpack(B("s|0.000|1|2|3|4\n"), 100); });
         }
 
+        /// Texts that would have the model remember without end: it stops, and they still come back.
+        [Fact]
+        public void ATextMadeToUseUpMemoryDoesNot()
+        {
+            StringBuilder kinds = new StringBuilder(), names = new StringBuilder(), words = new StringBuilder();
+            for (int i = 0; i < 60000; i++) kinds.Append('k').Append(i.ToString("x")).Append('\n');
+            for (int i = 0; i < 60000; i++) names.Append("n|q").Append(i.ToString("x")).Append("=1\n");
+            for (int i = 0; i < 150000; i++) words.Append("w|a|b|z").Append(i.ToString("x")).Append('\n');
+            foreach (StringBuilder sb in new[] { kinds, names, words })
+            {
+                byte[] text = B(sb.ToString()), packed = RunPack.Packed(text);
+                long before = GC.GetAllocatedBytesForCurrentThread();
+                Assert.Equal(text, RunPack.Unpack(packed, text.Length));
+                Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 80L << 20);
+            }
+        }
+
+        /// Codes that are no packed text end in an error, soon: none may stand still or run on for its length's sake.
+        [Fact]
+        public void MadeUpCodeEndsSoon()
+        {
+            Random r = new Random(21);
+            System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew();
+            for (int n = 0; n < 300; n++)
+            {
+                byte[] bad = RunPack.Packed(new byte[1]);
+                Array.Resize(ref bad, 3000);
+                r.NextBytes(bad);
+                if (n % 3 == 0) for (int i = 16; i < bad.Length; i++) bad[i] = (byte)(n % 2 == 0 ? 0xFF : 0);
+                Buffer.BlockCopy(RunPack.Packed(new byte[1]), 0, bad, 0, 8);
+                bad[8] = bad[9] = 0xFF; bad[10] = 7; bad[11] = 0;   // says half a MB
+                Assert.Throws<FormatException>(delegate { RunPack.Unpack(bad, RunPack.MaxText); });
+            }
+            Assert.InRange(w.Elapsed.TotalSeconds, 0, 20);
+        }
+
         [Fact]
         public void ALongerTextThanAllowedIsRefusedUnread()
         {

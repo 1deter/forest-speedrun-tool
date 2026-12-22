@@ -562,7 +562,7 @@ namespace ForestOverlay.Modules
             RefreshSplits();
             TickFree();
             TickActors();
-            if (Store.PackingWaits)   // the last saved runs, made small on disk (T-1231)
+            if (Store.PackingWaits(PackPace.Free))   // the last saved runs, made small on disk (T-1231)
             {
                 double packMs = PackPace.Take();
                 if (packMs > 0) Store.PackSome(packMs, PackPace.Free);

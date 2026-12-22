@@ -429,8 +429,11 @@ api.MapPost("/runs", async (HttpRequest req) =>
     {
         if (length >= RunPack.HeaderBytes && RunPack.Is(bytes))
         {
-            big = RunPack.TextLength(bytes) > BigRunText;
-            if (big) await bigRuns.WaitAsync(req.HttpContext.RequestAborted);
+            if (RunPack.TextLength(bytes) > BigRunText)
+            {
+                await bigRuns.WaitAsync(req.HttpContext.RequestAborted);
+                big = true;   // only once it has its turn: a client that hangs up while waiting has none to give back
+            }
             try
             {
                 Array.Resize(ref bytes, length);
