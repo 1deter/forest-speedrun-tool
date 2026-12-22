@@ -2634,11 +2634,16 @@ parser knows.
   profit): over a freeze of 160 ms or more while recording, the copy
   ran straight on for the whole gap and snapped back (the boss 0.8 to
   4.6 m, a female 0.81 m at 199 ms), because the step was bigger than
-  0.15 s of its speed and so counted as a jump. An actor that was
-  moving at the first key may now have gone as far as that speed takes
-  it over the gap itself (up to 0.5 s, 30 m/s), and a step bigger than
-  36 cm is then taken straight between the two keys, not in the last
-  quarter second. One that stood and is metres away still jumps.
+  0.15 s of its speed and so counted as a jump. Now a step is also
+  eased when the second key comes within 0.5 s and lies where the actor
+  could have got to at the first key's speed (up to 30 m/s) in that
+  time, whichever way it turned; eased over the last quarter second as
+  every other step, which is the whole gap for a freeze right after a
+  key. One that stood, or a runner placed 5 m aside, still jumps. (A
+  first draft measured from the run-on place and eased over the whole
+  gap: the check found a turn of over 60 degrees still snapped, gaps
+  over 0.5 s were opened, and the copy left its recorded place long
+  before the freeze.)
   The boss is followed only within 150 m (out at 200): her object
   exists while the runner is on the surface, and a surface run followed
   her ("Not shown - boss:girl_base").

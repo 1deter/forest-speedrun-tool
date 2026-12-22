@@ -266,22 +266,24 @@ namespace ForestOverlay.Data
                 // A step no bigger than its own speed explains is a change of speed
                 // between two readings (a stop, a start, a turn back, a slow frame): taken
                 // up evenly too, or the copy ran on at the old speed and made the whole
-                // difference up in one frame (PC 2026-12-22: 0.3 to 0.95 m). One that was
-                // moving at the first key may also have gone as far as that speed takes it
-                // over the gap between the keys (a freeze of the game while recording: no
-                // reading in between). A bigger one is a real jump (placed somewhere
-                // else; one that stood and is 4 m away): it stays a jump.
+                // difference up in one frame (PC 2026-12-22: 0.3 to 0.95 m).
                 float fast = Math.Min(JumpSpeedCap, Math.Max(Pos[at].V.magnitude, Pos[at + 1].V.magnitude));
-                float was = Math.Min(FreezeSpeedCap, Pos[at].V.magnitude);
-                float most = Math.Max(small, Math.Max(fast * JumpWindow, was * Math.Min(span, FreezeMost)));
-                if (step.sqrMagnitude <= most * most)
+                float most = Math.Max(small, fast * JumpWindow);
+                bool eased = step.sqrMagnitude <= most * most;
+                // And over a freeze of the game while recording (no reading for 160 ms or
+                // more) the copy ran straight on and snapped back, the boss 0.8 to 4.6 m
+                // (the same day). So also when the second key, up to FreezeMost later, is
+                // somewhere the actor could have got to at the first key's speed, whichever
+                // way it turned. Anything else is a real jump (placed somewhere else; one
+                // that stood and is metres away): it stays a jump.
+                if (!eased && span <= FreezeMost)
                 {
-                    // A step this big says the advance from the first key was wrong for the
-                    // whole gap, not just its end: straight between the two keys then (PC
-                    // 2026-12-22: over a 168 ms freeze the boss's copy ran 3 m ahead and
-                    // came back). A small one is taken up over the last SmoothOver seconds.
-                    bool wholeGap = span <= FreezeMost && step.sqrMagnitude > small * small;
-                    float over = wholeGap ? span : Math.Min(span, SmoothOver);
+                    float reach = Math.Min(FreezeSpeedCap, Pos[at].V.magnitude) * span + small;
+                    eased = (Pos[at + 1].P - Pos[at].P).sqrMagnitude <= reach * reach;
+                }
+                if (eased)
+                {
+                    float over = Math.Min(span, SmoothOver);
                     float into = t - (Pos[at + 1].T - over);
                     if (over > 0f && into > 0f) p += step * (into / over);
                 }

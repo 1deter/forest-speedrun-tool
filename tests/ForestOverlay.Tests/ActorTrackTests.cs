@@ -724,6 +724,67 @@ namespace ForestOverlay.Tests
             }
         }
 
+        // The biggest move of the copy in one 4 ms step between two keys.
+        private static float BiggestStep(ActorTrack a, float from, float to)
+        {
+            Vector3 was;
+            a.PositionAt(from, out was);
+            float worst = 0f;
+            for (float t = from + 0.004f; t <= to + 0.01f; t += 0.004f)   // past the second key
+            {
+                Vector3 p;
+                a.PositionAt(t, out p);
+                worst = Math.Max(worst, (p - was).magnitude);
+                was = p;
+            }
+            return worst;
+        }
+
+        private static ActorTrack Two(float t0, Vector3 p0, Vector3 v0, float t1, Vector3 p1, Vector3 v1)
+        {
+            ActorTrack a = new ActorTrack();
+            ActorPosKey k;
+            k.T = t0; k.P = p0; k.V = v0; a.Pos.Add(k);
+            k.T = t1; k.P = p1; k.V = v1; a.Pos.Add(k);
+            return a;
+        }
+
+        [Fact]
+        public void ATurnDuringAFreezeDoesNotSnap()
+        {
+            // 21.9 m/s, a 168 ms freeze, and she comes out of it having turned 90 degrees,
+            // or right back: wherever she could have got to, the copy goes there evenly.
+            Vector3 v = new Vector3(21.9f, 0f, 0f);
+            ActorTrack side = Two(1f, Vector3.zero, v, 1.168f, new Vector3(1.8f, 0f, 1.8f), new Vector3(0f, 0f, 21.9f));
+            ActorTrack back = Two(1f, Vector3.zero, v, 1.168f, new Vector3(-0.2f, 0f, 0f), new Vector3(-21.9f, 0f, 0f));
+            Assert.True(BiggestStep(side, 1f, 1.168f) < 0.2f, "a step of " + BiggestStep(side, 1f, 1.168f));
+            Assert.True(BiggestStep(back, 1f, 1.168f) < 0.2f, "a step of " + BiggestStep(back, 1f, 1.168f));
+        }
+
+        [Fact]
+        public void ARunnerPlacedSomewhereElseStillJumps()
+        {
+            // 13 m/s and then 5 m to the side of where it would be: not somewhere it ran to,
+            // 0.3 s after the last key or 0.8 s.
+            Vector3 v = new Vector3(13f, 0f, 0f);
+            ActorTrack soon = Two(1f, Vector3.zero, v, 1.3f, new Vector3(3.9f, 0f, 5f), v);
+            ActorTrack late = Two(1f, Vector3.zero, v, 1.8f, new Vector3(10.4f, 0f, 5f), v);
+            Assert.True(BiggestStep(soon, 1f, 1.3f) > 4.5f, "slid: " + BiggestStep(soon, 1f, 1.3f));
+            Assert.True(BiggestStep(late, 1f, 1.8f) > 4.5f, "slid: " + BiggestStep(late, 1f, 1.8f));
+        }
+
+        [Fact]
+        public void BeforeTheFreezeTheCopyKeepsItsPlace()
+        {
+            // The key is 0.45 s old when the game freezes for 170 ms: until a quarter second
+            // before the next key the copy is where the key's speed puts it, as recorded.
+            Vector3 v = new Vector3(13f, 0f, 0f);
+            ActorTrack a = Two(1f, Vector3.zero, v, 1.62f, new Vector3(6.2f, 0f, 0f), new Vector3(2f, 0f, 0f));
+            Vector3 p;
+            Assert.True(a.PositionAt(1.36f, out p));
+            Assert.True(Math.Abs(p.x - 13f * 0.36f) < 0.01f, "off by " + (p.x - 13f * 0.36f));
+        }
+
         [Fact]
         public void AnActorPlacedSomewhereElseStillJumps()
         {
