@@ -1,0 +1,456 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : PlaceGhostRoutine
+
+=== TheForest.Buildings.Creation.Create::PlaceGhostRoutine ===
+    IL_0000: newobj System.Void TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ldarg.1
+    IL_0008: stfld System.Boolean TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::chain
+    IL_000d: ldloc.0
+    IL_000e: ldarg.0
+    IL_000f: stfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_0014: ldloc.0
+    IL_0015: ret
+
+=== TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void System.Object::.ctor()
+    IL_0006: ret
+
+=== TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::MoveNext ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$PC
+    IL_0006: stloc.0
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$PC
+    IL_000e: ldloc.0
+    IL_000f: switch IL_0025,IL_0056,IL_05b9
+    IL_0020: br IL_05dc
+    IL_0025: ldarg.0
+    IL_0026: ldarg.0
+    IL_0027: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_002c: call TheForest.Buildings.Creation.BuildingBlueprint TheForest.Buildings.Creation.Create::get_CurrentBlueprint()
+    IL_0031: ldfld TheForest.Buildings.Creation.BuildingTypes TheForest.Buildings.Creation.BuildingBlueprint::_type
+    IL_0036: stfld TheForest.Buildings.Creation.BuildingTypes TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::<bType>__0
+    IL_003b: ldarg.0
+    IL_003c: ldnull
+    IL_003d: stfld System.Object TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$current
+    IL_0042: ldarg.0
+    IL_0043: ldfld System.Boolean TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$disposing
+    IL_0048: brtrue.s IL_0051
+    IL_004a: ldarg.0
+    IL_004b: ldc.i4.1
+    IL_004c: stfld System.Int32 TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$PC
+    IL_0051: br IL_05de
+    IL_0056: ldarg.0
+    IL_0057: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_005c: ldfld System.Boolean TheForest.Buildings.Creation.Create::CreateMode
+    IL_0061: brfalse IL_05d5
+    IL_0066: ldarg.0
+    IL_0067: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_006c: ldc.i4.0
+    IL_006d: stfld System.Boolean TheForest.Buildings.Creation.Create::ShownPlace
+    IL_0072: ldarg.0
+    IL_0073: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_0078: ldc.i4.0
+    IL_0079: stfld System.Boolean TheForest.Buildings.Creation.Create::CreateMode
+    IL_007e: ldarg.0
+    IL_007f: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_0084: ldfld System.Boolean TheForest.Buildings.Creation.Create::ToolsShown
+    IL_0089: brtrue IL_00aa
+    IL_008e: ldarg.0
+    IL_008f: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_0094: ldstr "BuildToolsTut"
+    IL_0099: call System.Void UnityEngine.Component::SendMessage(System.String)
+    IL_009e: ldarg.0
+    IL_009f: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_00a4: ldc.i4.1
+    IL_00a5: stfld System.Boolean TheForest.Buildings.Creation.Create::ToolsShown
+    IL_00aa: ldarg.0
+    IL_00ab: ldarg.0
+    IL_00ac: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_00b1: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_00b6: callvirt !!0 UnityEngine.GameObject::GetComponentInChildren<TheForest.Buildings.World.TreeStructure>()
+    IL_00bb: stfld TheForest.Buildings.World.TreeStructure TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::<ts>__1
+    IL_00c0: ldarg.0
+    IL_00c1: ldfld TheForest.Buildings.World.TreeStructure TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::<ts>__1
+    IL_00c6: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_00cb: brfalse IL_0189
+    IL_00d0: ldarg.0
+    IL_00d1: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_00d6: ldfld UnityEngine.Transform TheForest.Buildings.Creation.Create::TargetTree
+    IL_00db: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_00e0: brfalse IL_0189
+    IL_00e5: ldarg.0
+    IL_00e6: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_00eb: ldfld UnityEngine.Transform TheForest.Buildings.Creation.Create::TargetTree
+    IL_00f0: ldstr "conTree"
+    IL_00f5: callvirt System.Boolean UnityEngine.Component::CompareTag(System.String)
+    IL_00fa: brfalse IL_0133
+    IL_00ff: ldarg.0
+    IL_0100: ldfld TheForest.Buildings.World.TreeStructure TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::<ts>__1
+    IL_0105: ldarg.0
+    IL_0106: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_010b: ldfld UnityEngine.Transform TheForest.Buildings.Creation.Create::TargetTree
+    IL_0110: callvirt UnityEngine.Transform UnityEngine.Transform::get_parent()
+    IL_0115: callvirt !!0 UnityEngine.Component::GetComponent<TreeHealth>()
+    IL_011a: ldfld LOD_Trees TreeHealth::LodTree
+    IL_011f: callvirt !!0 UnityEngine.Component::GetComponentInChildren<CoopTreeId>()
+    IL_0124: ldfld System.Int32 CoopTreeId::Id
+    IL_0129: callvirt System.Void TheForest.Buildings.World.TreeStructure::set_TreeId(System.Int32)
+    IL_012e: br IL_015d
+    IL_0133: ldarg.0
+    IL_0134: ldfld TheForest.Buildings.World.TreeStructure TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::<ts>__1
+    IL_0139: ldarg.0
+    IL_013a: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_013f: ldfld UnityEngine.Transform TheForest.Buildings.Creation.Create::TargetTree
+    IL_0144: callvirt !!0 UnityEngine.Component::GetComponent<TreeHealth>()
+    IL_0149: ldfld LOD_Trees TreeHealth::LodTree
+    IL_014e: callvirt !!0 UnityEngine.Component::GetComponentInChildren<CoopTreeId>()
+    IL_0153: ldfld System.Int32 CoopTreeId::Id
+    IL_0158: callvirt System.Void TheForest.Buildings.World.TreeStructure::set_TreeId(System.Int32)
+    IL_015d: ldarg.0
+    IL_015e: ldfld TheForest.Buildings.World.TreeStructure TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::<ts>__1
+    IL_0163: ldc.i4.1
+    IL_0164: callvirt System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_0169: call System.Boolean BoltNetwork::get_isRunning()
+    IL_016e: brtrue IL_0189
+    IL_0173: ldsfld UnityEngine.MonoBehaviour TheForest.Utils.Scene::ActiveMB
+    IL_0178: ldarg.0
+    IL_0179: ldfld TheForest.Buildings.World.TreeStructure TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::<ts>__1
+    IL_017e: callvirt System.Collections.IEnumerator TheForest.Buildings.World.TreeStructure::OnDeserialized()
+    IL_0183: callvirt UnityEngine.Coroutine UnityEngine.MonoBehaviour::StartCoroutine(System.Collections.IEnumerator)
+    IL_0188: pop
+    IL_0189: ldarg.0
+    IL_018a: ldarg.0
+    IL_018b: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_0190: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_0195: callvirt !!0 UnityEngine.GameObject::GetComponent<CoopConstructionEx>()
+    IL_019a: stfld CoopConstructionEx TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::<coopEx>__1
+    IL_019f: ldarg.0
+    IL_01a0: ldarg.0
+    IL_01a1: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_01a6: call UnityEngine.GameObject TheForest.Buildings.Creation.Create::get_CurrentGhost()
+    IL_01ab: callvirt !!0 UnityEngine.GameObject::GetComponent<TheForest.Buildings.Creation.WallArchitect>()
+    IL_01b0: stfld TheForest.Buildings.Creation.WallArchitect TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::<wallArch>__1
+    IL_01b5: ldarg.0
+    IL_01b6: ldarg.0
+    IL_01b7: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_01bc: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_01c1: callvirt !!0 UnityEngine.GameObject::GetComponent<ICoopTokenConstruction>()
+    IL_01c6: stfld ICoopTokenConstruction TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::<tokenConstruction>__1
+    IL_01cb: ldarg.0
+    IL_01cc: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_01d1: ldarg.0
+    IL_01d2: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_01d7: ldarg.0
+    IL_01d8: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_01dd: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_01e2: call BoltEntity TheForest.Buildings.Creation.Create::GetParentEntity(UnityEngine.GameObject)
+    IL_01e7: call System.Void TheForest.Buildings.Creation.Create::set_ParentEntity(BoltEntity)
+    IL_01ec: call System.Boolean BoltNetwork::get_isRunning()
+    IL_01f1: brfalse IL_0486
+    IL_01f6: ldarg.0
+    IL_01f7: ldfld TheForest.Buildings.Creation.WallArchitect TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::<wallArch>__1
+    IL_01fc: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0201: brtrue IL_0486
+    IL_0206: ldarg.0
+    IL_0207: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_020c: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_0211: callvirt !!0 UnityEngine.GameObject::GetComponent<BoltEntity>()
+    IL_0216: stloc.1
+    IL_0217: ldarg.0
+    IL_0218: ldfld ICoopTokenConstruction TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::<tokenConstruction>__1
+    IL_021d: brfalse IL_02a8
+    IL_0222: ldc.i4.6
+    IL_0223: call PlaceFoundationEx PlaceFoundationEx::Create(Bolt.GlobalTargets)
+    IL_0228: stloc.2
+    IL_0229: ldloc.2
+    IL_022a: ldarg.0
+    IL_022b: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_0230: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_0235: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_023a: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_023f: callvirt System.Void PlaceFoundationEx::set_Position(UnityEngine.Vector3)
+    IL_0244: ldloc.2
+    IL_0245: ldarg.0
+    IL_0246: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_024b: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_0250: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_0255: callvirt UnityEngine.Quaternion UnityEngine.Transform::get_rotation()
+    IL_025a: callvirt System.Void PlaceFoundationEx::set_Rotation(UnityEngine.Quaternion)
+    IL_025f: ldloc.2
+    IL_0260: ldloc.1
+    IL_0261: callvirt Bolt.PrefabId BoltEntity::get_prefabId()
+    IL_0266: callvirt System.Void PlaceFoundationEx::set_Prefab(Bolt.PrefabId)
+    IL_026b: ldloc.2
+    IL_026c: ldarg.0
+    IL_026d: ldfld ICoopTokenConstruction TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::<tokenConstruction>__1
+    IL_0272: callvirt Bolt.IProtocolToken ICoopTokenConstruction::get_CustomToken()
+    IL_0277: callvirt System.Void PlaceFoundationEx::set_Token(Bolt.IProtocolToken)
+    IL_027c: ldloc.2
+    IL_027d: ldarg.0
+    IL_027e: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_0283: call BoltEntity TheForest.Buildings.Creation.Create::get_ParentEntity()
+    IL_0288: callvirt System.Void PlaceFoundationEx::set_Parent(BoltEntity)
+    IL_028d: ldloc.2
+    IL_028e: callvirt System.Void Bolt.Event::Send()
+    IL_0293: ldarg.0
+    IL_0294: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_0299: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_029e: call System.Void UnityEngine.Object::Destroy(UnityEngine.Object)
+    IL_02a3: br IL_0481
+    IL_02a8: ldarg.0
+    IL_02a9: ldfld CoopConstructionEx TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::<coopEx>__1
+    IL_02ae: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_02b3: brfalse IL_0368
+    IL_02b8: ldarg.0
+    IL_02b9: ldfld CoopConstructionEx TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::<coopEx>__1
+    IL_02be: ldstr "OnSerializing"
+    IL_02c3: callvirt System.Void UnityEngine.Component::SendMessage(System.String)
+    IL_02c8: ldarg.0
+    IL_02c9: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_02ce: ldarg.0
+    IL_02cf: ldfld CoopConstructionEx TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::<coopEx>__1
+    IL_02d4: ldarg.0
+    IL_02d5: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_02da: call BoltEntity TheForest.Buildings.Creation.Create::get_ParentEntity()
+    IL_02df: call CoopConstructionExToken TheForest.Buildings.Creation.Create::GetCoopConstructionExToken(CoopConstructionEx,BoltEntity)
+    IL_02e4: stloc.3
+    IL_02e5: ldc.i4.6
+    IL_02e6: call PlaceFoundationEx PlaceFoundationEx::Create(Bolt.GlobalTargets)
+    IL_02eb: stloc.s V_4
+    IL_02ed: ldloc.s V_4
+    IL_02ef: ldarg.0
+    IL_02f0: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_02f5: call BoltEntity TheForest.Buildings.Creation.Create::get_ParentEntity()
+    IL_02fa: callvirt System.Void PlaceFoundationEx::set_Parent(BoltEntity)
+    IL_02ff: ldloc.s V_4
+    IL_0301: ldarg.0
+    IL_0302: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_0307: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_030c: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_0311: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0316: callvirt System.Void PlaceFoundationEx::set_Position(UnityEngine.Vector3)
+    IL_031b: ldloc.s V_4
+    IL_031d: ldarg.0
+    IL_031e: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_0323: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_0328: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_032d: callvirt UnityEngine.Quaternion UnityEngine.Transform::get_rotation()
+    IL_0332: callvirt System.Void PlaceFoundationEx::set_Rotation(UnityEngine.Quaternion)
+    IL_0337: ldloc.s V_4
+    IL_0339: ldloc.1
+    IL_033a: callvirt Bolt.PrefabId BoltEntity::get_prefabId()
+    IL_033f: callvirt System.Void PlaceFoundationEx::set_Prefab(Bolt.PrefabId)
+    IL_0344: ldloc.s V_4
+    IL_0346: ldloc.3
+    IL_0347: callvirt System.Void PlaceFoundationEx::set_Token(Bolt.IProtocolToken)
+    IL_034c: ldloc.s V_4
+    IL_034e: callvirt System.Void Bolt.Event::Send()
+    IL_0353: ldarg.0
+    IL_0354: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_0359: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_035e: call System.Void UnityEngine.Object::Destroy(UnityEngine.Object)
+    IL_0363: br IL_0481
+    IL_0368: ldarg.0
+    IL_0369: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_036e: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_0373: ldtoken TheForest.Buildings.Interfaces.IAnchorableStructure
+    IL_0378: call System.Type System.Type::GetTypeFromHandle(System.RuntimeTypeHandle)
+    IL_037d: callvirt UnityEngine.Component UnityEngine.GameObject::GetComponent(System.Type)
+    IL_0382: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0387: brtrue IL_0465
+    IL_038c: ldloc.1
+    IL_038d: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0392: brfalse IL_0465
+    IL_0397: ldarg.0
+    IL_0398: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_039d: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_03a2: callvirt !!0 UnityEngine.GameObject::AddComponent<CoopDestroyPredictedGhost>()
+    IL_03a7: pop
+    IL_03a8: ldarg.0
+    IL_03a9: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_03ae: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_03b3: callvirt !!0 UnityEngine.GameObject::AddComponent<destroyAfter>()
+    IL_03b8: ldc.r4 2
+    IL_03bd: stfld System.Single destroyAfter::destroyTime
+    IL_03c2: ldc.i4.6
+    IL_03c3: call PlaceConstruction PlaceConstruction::Create(Bolt.GlobalTargets)
+    IL_03c8: stloc.s V_5
+    IL_03ca: ldloc.s V_5
+    IL_03cc: ldarg.0
+    IL_03cd: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_03d2: call BoltEntity TheForest.Buildings.Creation.Create::get_ParentEntity()
+    IL_03d7: callvirt System.Void PlaceConstruction::set_Parent(BoltEntity)
+    IL_03dc: ldloc.s V_5
+    IL_03de: ldloc.1
+    IL_03df: callvirt Bolt.PrefabId BoltEntity::get_prefabId()
+    IL_03e4: callvirt System.Void PlaceConstruction::set_PrefabId(Bolt.PrefabId)
+    IL_03e9: ldloc.s V_5
+    IL_03eb: ldarg.0
+    IL_03ec: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_03f1: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_03f6: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_03fb: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0400: callvirt System.Void PlaceConstruction::set_Position(UnityEngine.Vector3)
+    IL_0405: ldloc.s V_5
+    IL_0407: ldarg.0
+    IL_0408: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_040d: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_0412: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_0417: callvirt UnityEngine.Quaternion UnityEngine.Transform::get_rotation()
+    IL_041c: callvirt System.Void PlaceConstruction::set_Rotation(UnityEngine.Quaternion)
+    IL_0421: ldarg.0
+    IL_0422: ldfld TheForest.Buildings.World.TreeStructure TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::<ts>__1
+    IL_0427: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_042c: brfalse IL_0443
+    IL_0431: ldloc.s V_5
+    IL_0433: ldarg.0
+    IL_0434: ldfld TheForest.Buildings.World.TreeStructure TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::<ts>__1
+    IL_0439: callvirt System.Int32 TheForest.Buildings.World.TreeStructure::get_TreeId()
+    IL_043e: callvirt System.Void PlaceConstruction::set_TreeIndex(System.Int32)
+    IL_0443: ldloc.s V_5
+    IL_0445: callvirt System.Void Bolt.Event::Send()
+    IL_044a: ldarg.0
+    IL_044b: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_0450: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_0455: ldstr "OnPlacingRemotely"
+    IL_045a: ldc.i4.1
+    IL_045b: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,UnityEngine.SendMessageOptions)
+    IL_0460: br IL_0481
+    IL_0465: ldarg.0
+    IL_0466: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_046b: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_0470: ldstr "OnPlaced"
+    IL_0475: ldc.i4.0
+    IL_0476: box System.Boolean
+    IL_047b: ldc.i4.1
+    IL_047c: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,System.Object,UnityEngine.SendMessageOptions)
+    IL_0481: br IL_0571
+    IL_0486: ldarg.0
+    IL_0487: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_048c: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_0491: ldstr "OnPlaced"
+    IL_0496: ldc.i4.0
+    IL_0497: box System.Boolean
+    IL_049c: ldc.i4.1
+    IL_049d: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,System.Object,UnityEngine.SendMessageOptions)
+    IL_04a2: ldarg.0
+    IL_04a3: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_04a8: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_04ad: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_04b2: ldstr "Trigger"
+    IL_04b7: callvirt UnityEngine.Transform UnityEngine.Transform::Find(System.String)
+    IL_04bc: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_04c1: ldc.i4.1
+    IL_04c2: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_04c7: ldarg.0
+    IL_04c8: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_04cd: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_04d2: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_04d7: ldstr "LastBuiltLocation"
+    IL_04dc: callvirt UnityEngine.Transform UnityEngine.Transform::Find(System.String)
+    IL_04e1: stloc.s V_6
+    IL_04e3: ldloc.s V_6
+    IL_04e5: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_04ea: brfalse IL_04fc
+    IL_04ef: ldloc.s V_6
+    IL_04f1: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_04f6: ldc.i4.1
+    IL_04f7: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_04fc: ldarg.0
+    IL_04fd: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_0502: call BoltEntity TheForest.Buildings.Creation.Create::get_ParentEntity()
+    IL_0507: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_050c: brfalse IL_0571
+    IL_0511: ldarg.0
+    IL_0512: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_0517: call BoltEntity TheForest.Buildings.Creation.Create::get_ParentEntity()
+    IL_051c: callvirt !!0 UnityEngine.Component::GetComponent<TheForest.Buildings.Creation.DynamicBuilding>()
+    IL_0521: stloc.s V_7
+    IL_0523: ldarg.0
+    IL_0524: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_0529: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_052e: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_0533: ldloc.s V_7
+    IL_0535: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_053a: brfalse IL_055c
+    IL_053f: ldloc.s V_7
+    IL_0541: ldfld UnityEngine.Transform TheForest.Buildings.Creation.DynamicBuilding::_parentOverride
+    IL_0546: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_054b: brfalse IL_055c
+    IL_0550: ldloc.s V_7
+    IL_0552: ldfld UnityEngine.Transform TheForest.Buildings.Creation.DynamicBuilding::_parentOverride
+    IL_0557: br IL_056c
+    IL_055c: ldarg.0
+    IL_055d: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_0562: call BoltEntity TheForest.Buildings.Creation.Create::get_ParentEntity()
+    IL_0567: callvirt UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_056c: callvirt System.Void UnityEngine.Transform::set_parent(UnityEngine.Transform)
+    IL_0571: ldarg.0
+    IL_0572: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_0577: ldarg.0
+    IL_0578: ldfld System.Boolean TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::chain
+    IL_057d: ldc.i4.0
+    IL_057e: ceq
+    IL_0580: call System.Void TheForest.Buildings.Creation.Create::ClearReferences(System.Boolean)
+    IL_0585: ldsfld PlayerSfx TheForest.Utils.LocalPlayer::Sfx
+    IL_058a: callvirt System.Void PlayerSfx::PlayPlaceGhost()
+    IL_058f: ldarg.0
+    IL_0590: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_0595: call System.Void TheForest.Buildings.Creation.Create::RefreshGrabber()
+    IL_059a: ldarg.0
+    IL_059b: ldsfld UnityEngine.WaitForSeconds YieldPresets::WaitPointFiveSeconds
+    IL_05a0: stfld System.Object TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$current
+    IL_05a5: ldarg.0
+    IL_05a6: ldfld System.Boolean TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$disposing
+    IL_05ab: brtrue.s IL_05b4
+    IL_05ad: ldarg.0
+    IL_05ae: ldc.i4.2
+    IL_05af: stfld System.Int32 TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$PC
+    IL_05b4: br IL_05de
+    IL_05b9: ldarg.0
+    IL_05ba: ldfld System.Boolean TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::chain
+    IL_05bf: brfalse IL_05d5
+    IL_05c4: ldarg.0
+    IL_05c5: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$this
+    IL_05ca: ldarg.0
+    IL_05cb: ldfld TheForest.Buildings.Creation.BuildingTypes TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::<bType>__0
+    IL_05d0: call System.Void TheForest.Buildings.Creation.Create::MultiPlaceAction(TheForest.Buildings.Creation.BuildingTypes)
+    IL_05d5: ldarg.0
+    IL_05d6: ldc.i4.m1
+    IL_05d7: stfld System.Int32 TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$PC
+    IL_05dc: ldc.i4.0
+    IL_05dd: ret
+    IL_05de: ldc.i4.1
+    IL_05df: ret
+
+=== TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::System.Collections.Generic.IEnumerator<object>.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$current
+    IL_0006: ret
+
+=== TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::System.Collections.IEnumerator.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$current
+    IL_0006: ret
+
+=== TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::Dispose ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.1
+    IL_0002: stfld System.Boolean TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$disposing
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::$PC
+    IL_000e: ret
+
+=== TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::Reset ===
+    IL_0000: newobj System.Void System.NotSupportedException::.ctor()
+    IL_0005: throw
+
+
+# 7 match(es)

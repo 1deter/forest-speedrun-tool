@@ -29,3 +29,15 @@ wait stays** (opened flare crates and the pilot's suitcase stay open without it)
 Game closed, game lock free, tester-2 untouched. Config folder and the v0.24.487 Release DLL pair equal to the starting copies (compared
 file by file). Slots 1 and 2 equal `C:\ForestCopies\saves-backup-2026-12-22c`. `%APPDATA%\ForestOverlay\runner.txt` (dead address only, written by my
 launch, absent before) removed. Nothing was sent to the live site or speedrun.com.
+
+## Added by the coordinator after the stop: the missing E / R prompts (after the T-1063 steps, before T-1036)
+IL is done, `il/`. Correction to the names: `ShownPlace` is a field of `Create`, not of the grabber (read `LocalPlayer Create.ShownPlace`), and
+`Create.Grabber` is a `WallClick`. `Create.Update` calls `Grabber.ShowPlace()` only while `LockPlace` is false, `CreateMode` true and
+`ShownPlace` false, then sets `ShownPlace` true. It is written in three places only: `Create.Update`, `PlaceGhostRoutine`,
+`OpenBookSequence`. That fits the theory (a restart leaves it true, so the icons are not shown again); **not proved live**.
+Live, left to do:
+1. Blueprint spot (`tools/ghost.py` makes one): `Create.ShownPlace`, `Create.LockPlace`, `Scene HudGui.PlaceIcon` / `RotateIcon` `.activeSelf`
+   before the restart and 1 s after; then `set static:TheForest.Utils.LocalPlayer Create.ShownPlace false`, the same reads 0.2 s later + a shot.
+2. The same with a captured custom wall blueprint: the generic icons must not appear over the wall's own.
+3. Are the prompts there after a Full load of the blueprint spot?
+When PR 112 is in main (the coordinator says when): `build-mcp.py`, reconnect `forest`, report how a plain `game launch` goes beside the copy.

@@ -1,0 +1,227 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : OpenBookSequence
+
+=== TheForest.Buildings.Creation.Create::OpenBookSequence ===
+    IL_0000: newobj System.Void TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ldarg.0
+    IL_0008: stfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$this
+    IL_000d: ldloc.0
+    IL_000e: ret
+
+=== TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void System.Object::.ctor()
+    IL_0006: ret
+
+=== TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::MoveNext ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$PC
+    IL_0006: stloc.0
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$PC
+    IL_000e: ldloc.0
+    IL_000f: switch IL_0025,IL_0070,IL_008b
+    IL_0020: br IL_02a2
+    IL_0025: ldarg.0
+    IL_0026: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$this
+    IL_002b: call System.Single UnityEngine.Time::get_time()
+    IL_0030: ldc.r4 0.25
+    IL_0035: add
+    IL_0036: stfld System.Single TheForest.Buildings.Creation.Create::enterCreateModeCoolDown
+    IL_003b: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0040: ldc.i4.0
+    IL_0041: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::IsSlotLocked(TheForest.Items.Item/EquipmentSlot)
+    IL_0046: brfalse IL_008b
+    IL_004b: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0050: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::StopPendingEquip()
+    IL_0055: ldarg.0
+    IL_0056: ldnull
+    IL_0057: stfld System.Object TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$current
+    IL_005c: ldarg.0
+    IL_005d: ldfld System.Boolean TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$disposing
+    IL_0062: brtrue.s IL_006b
+    IL_0064: ldarg.0
+    IL_0065: ldc.i4.1
+    IL_0066: stfld System.Int32 TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$PC
+    IL_006b: br IL_02a4
+    IL_0070: ldarg.0
+    IL_0071: ldnull
+    IL_0072: stfld System.Object TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$current
+    IL_0077: ldarg.0
+    IL_0078: ldfld System.Boolean TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$disposing
+    IL_007d: brtrue.s IL_0086
+    IL_007f: ldarg.0
+    IL_0080: ldc.i4.2
+    IL_0081: stfld System.Int32 TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$PC
+    IL_0086: br IL_02a4
+    IL_008b: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0090: callvirt TheForest.Items.Inventory.PlayerInventory/PlayerViews TheForest.Items.Inventory.PlayerInventory::get_CurrentView()
+    IL_0095: ldc.i4.5
+    IL_0096: bne.un IL_00a0
+    IL_009b: br IL_02a2
+    IL_00a0: ldsfld PlayerTuts TheForest.Utils.LocalPlayer::Tuts
+    IL_00a5: callvirt System.Void PlayerTuts::CloseCraftingTut()
+    IL_00aa: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_00af: ldc.i4.1
+    IL_00b0: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::set_BlockTogglingInventory(System.Boolean)
+    IL_00b5: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_00ba: ldfld System.Boolean playerAnimatorControl::USE_NEW_BOOK
+    IL_00bf: brfalse IL_029b
+    IL_00c4: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_00c9: ldfld UnityEngine.GameObject playerAnimatorControl::bookHeldGo
+    IL_00ce: callvirt !!0 UnityEngine.GameObject::GetComponent<survivalBookController>()
+    IL_00d3: ldfld System.Boolean survivalBookController::realBookOpen
+    IL_00d8: brfalse IL_0114
+    IL_00dd: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_00e2: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_00e7: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_00ec: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_00f1: ldfld System.Int32 playerAnimatorControl::bookIdleToIdleHash
+    IL_00f6: bne.un IL_029b
+    IL_00fb: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0100: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_0105: call System.Single UnityEngine.AnimatorStateInfo::get_normalizedTime()
+    IL_010a: ldc.r4 0.5
+    IL_010f: ble.un IL_029b
+    IL_0114: ldarg.0
+    IL_0115: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$this
+    IL_011a: ldstr "showEquipped"
+    IL_011f: call System.Void UnityEngine.MonoBehaviour::CancelInvoke(System.String)
+    IL_0124: ldarg.0
+    IL_0125: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$this
+    IL_012a: ldc.i4.0
+    IL_012b: stfld System.Boolean TheForest.Buildings.Creation.Create::ShouldOpenBook
+    IL_0130: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_0135: ldc.i4.0
+    IL_0136: callvirt System.Void HudGui::ShowHud(System.Boolean)
+    IL_013b: ldarg.0
+    IL_013c: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$this
+    IL_0141: ldc.i4.0
+    IL_0142: stfld System.Boolean TheForest.Buildings.Creation.Create::CreateMode
+    IL_0147: ldarg.0
+    IL_0148: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$this
+    IL_014d: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_0152: ldnull
+    IL_0153: call System.Boolean UnityEngine.Object::op_Inequality(UnityEngine.Object,UnityEngine.Object)
+    IL_0158: brfalse IL_0179
+    IL_015d: ldarg.0
+    IL_015e: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$this
+    IL_0163: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_0168: call System.Void UnityEngine.Object::Destroy(UnityEngine.Object)
+    IL_016d: ldarg.0
+    IL_016e: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$this
+    IL_0173: ldc.i4.0
+    IL_0174: call System.Void TheForest.Buildings.Creation.Create::ClearReferences(System.Boolean)
+    IL_0179: ldarg.0
+    IL_017a: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$this
+    IL_017f: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0184: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::IsLeftHandEmpty()
+    IL_0189: ldc.i4.0
+    IL_018a: ceq
+    IL_018c: stfld System.Boolean TheForest.Buildings.Creation.Create::ShouldEquipLeftHandAfter
+    IL_0191: ldarg.0
+    IL_0192: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$this
+    IL_0197: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_019c: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::IsRightHandEmpty()
+    IL_01a1: ldc.i4.0
+    IL_01a2: ceq
+    IL_01a4: stfld System.Boolean TheForest.Buildings.Creation.Create::ShouldEquipRightHandAfter
+    IL_01a9: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_01ae: ldstr "lookAtPhoto"
+    IL_01b3: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_01b8: brtrue IL_01e5
+    IL_01bd: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_01c2: ldstr "lookAtItemRight"
+    IL_01c7: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_01cc: brtrue IL_01e5
+    IL_01d1: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_01d6: ldstr "lookAtItem"
+    IL_01db: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_01e0: brfalse IL_0206
+    IL_01e5: ldarg.0
+    IL_01e6: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$this
+    IL_01eb: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Buildings.Creation.Create::Inventory
+    IL_01f0: ldc.i4.1
+    IL_01f1: ldc.i4.1
+    IL_01f2: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::HideAllEquiped(System.Boolean,System.Boolean)
+    IL_01f7: ldsfld PlayerStats TheForest.Utils.LocalPlayer::Stats
+    IL_01fc: callvirt System.Void PlayerStats::cancelCheckItem()
+    IL_0201: br IL_0218
+    IL_0206: ldarg.0
+    IL_0207: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$this
+    IL_020c: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Buildings.Creation.Create::Inventory
+    IL_0211: ldc.i4.1
+    IL_0212: ldc.i4.0
+    IL_0213: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::HideAllEquiped(System.Boolean,System.Boolean)
+    IL_0218: ldarg.0
+    IL_0219: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$this
+    IL_021e: ldc.i4.0
+    IL_021f: stfld System.Boolean TheForest.Buildings.Creation.Create::ShownPlace
+    IL_0224: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0229: callvirt System.Void playerAnimatorControl::cancelAnimatorActions()
+    IL_022e: ldarg.0
+    IL_022f: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$this
+    IL_0234: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Buildings.Creation.Create::Inventory
+    IL_0239: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::Close()
+    IL_023e: ldarg.0
+    IL_023f: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$this
+    IL_0244: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Buildings.Creation.Create::Inventory
+    IL_0249: ldc.i4.5
+    IL_024a: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::set_CurrentView(TheForest.Items.Inventory.PlayerInventory/PlayerViews)
+    IL_024f: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_0254: ldstr "bookHeld"
+    IL_0259: ldc.i4.1
+    IL_025a: call System.Void BoltSetReflectedShim::SetBoolReflected(UnityEngine.Animator,System.String,System.Boolean)
+    IL_025f: ldsfld PlayerTuts TheForest.Utils.LocalPlayer::Tuts
+    IL_0264: callvirt System.Void PlayerTuts::HideStoryClueTut()
+    IL_0269: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_026e: ldc.i4.0
+    IL_026f: stfld System.Boolean FirstPersonCharacter::CanJump
+    IL_0274: ldarg.0
+    IL_0275: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$this
+    IL_027a: ldc.i4.0
+    IL_027b: stfld System.Boolean TheForest.Buildings.Creation.Create::IsClosing
+    IL_0280: ldc.i4.1
+    IL_0281: call System.Void PlayerPreferences::set_CanUpdateFov(System.Boolean)
+    IL_0286: ldarg.0
+    IL_0287: ldfld TheForest.Buildings.Creation.Create TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$this
+    IL_028c: ldstr "LockFoV"
+    IL_0291: ldc.r4 0.45
+    IL_0296: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_029b: ldarg.0
+    IL_029c: ldc.i4.m1
+    IL_029d: stfld System.Int32 TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$PC
+    IL_02a2: ldc.i4.0
+    IL_02a3: ret
+    IL_02a4: ldc.i4.1
+    IL_02a5: ret
+
+=== TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::System.Collections.Generic.IEnumerator<object>.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$current
+    IL_0006: ret
+
+=== TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::System.Collections.IEnumerator.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$current
+    IL_0006: ret
+
+=== TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::Dispose ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.1
+    IL_0002: stfld System.Boolean TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$disposing
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::$PC
+    IL_000e: ret
+
+=== TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::Reset ===
+    IL_0000: newobj System.Void System.NotSupportedException::.ctor()
+    IL_0005: throw
+
+
+# 7 match(es)

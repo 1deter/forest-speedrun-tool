@@ -1,0 +1,24 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : Creation.Create::CancelPlace
+
+=== TheForest.Buildings.Creation.Create::CancelPlace ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_0006: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_000b: brfalse IL_0025
+    IL_0010: ldsfld PlayerSfx TheForest.Utils.LocalPlayer::Sfx
+    IL_0015: callvirt System.Void PlayerSfx::PlayWhoosh()
+    IL_001a: ldarg.0
+    IL_001b: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_0020: call System.Void UnityEngine.Object::Destroy(UnityEngine.Object)
+    IL_0025: ldarg.0
+    IL_0026: ldc.i4.1
+    IL_0027: call System.Void TheForest.Buildings.Creation.Create::ClearReferences(System.Boolean)
+    IL_002c: ldarg.0
+    IL_002d: ldc.i4.0
+    IL_002e: stfld System.Boolean TheForest.Buildings.Creation.Create::CreateMode
+    IL_0033: ret
+
+
+# 1 match(es)

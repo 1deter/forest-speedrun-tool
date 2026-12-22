@@ -1,0 +1,89 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : Creation.Create::ClearReferences
+
+=== TheForest.Buildings.Creation.Create::ClearReferences ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_0006: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_000b: brfalse IL_004d
+    IL_0010: ldarg.0
+    IL_0011: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_0016: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_001b: callvirt UnityEngine.Transform UnityEngine.Transform::get_parent()
+    IL_0020: ldarg.0
+    IL_0021: ldfld KeepAboveTerrain TheForest.Buildings.Creation.Create::_buildingPlacer
+    IL_0026: callvirt UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_002b: call System.Boolean UnityEngine.Object::op_Equality(UnityEngine.Object,UnityEngine.Object)
+    IL_0030: brfalse IL_0046
+    IL_0035: ldarg.0
+    IL_0036: ldfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_003b: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_0040: ldnull
+    IL_0041: callvirt System.Void UnityEngine.Transform::set_parent(UnityEngine.Transform)
+    IL_0046: ldarg.0
+    IL_0047: ldnull
+    IL_0048: stfld UnityEngine.GameObject TheForest.Buildings.Creation.Create::_currentGhost
+    IL_004d: ldarg.0
+    IL_004e: ldnull
+    IL_004f: stfld TheForest.Buildings.Creation.BuildingBlueprint TheForest.Buildings.Creation.Create::_currentBlueprint
+    IL_0054: ldarg.0
+    IL_0055: call System.Collections.Generic.List`1<TheForest.Buildings.Creation.Craft_Structure> TheForest.Buildings.Creation.Create::get_CraftStructures()
+    IL_005a: callvirt System.Void System.Collections.Generic.List`1<TheForest.Buildings.Creation.Craft_Structure>::Clear()
+    IL_005f: ldarg.0
+    IL_0060: ldfld KeepAboveTerrain TheForest.Buildings.Creation.Create::_buildingPlacer
+    IL_0065: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_006a: brfalse IL_0098
+    IL_006f: ldarg.0
+    IL_0070: ldfld KeepAboveTerrain TheForest.Buildings.Creation.Create::_buildingPlacer
+    IL_0075: ldnull
+    IL_0076: callvirt System.Void KeepAboveTerrain::set_ValidateAnchor(System.Func`2<UnityEngine.Transform,System.Boolean>)
+    IL_007b: ldarg.0
+    IL_007c: ldfld KeepAboveTerrain TheForest.Buildings.Creation.Create::_buildingPlacer
+    IL_0081: ldnull
+    IL_0082: callvirt System.Void KeepAboveTerrain::SetRenderer(UnityEngine.Renderer)
+    IL_0087: ldarg.0
+    IL_0088: ldfld KeepAboveTerrain TheForest.Buildings.Creation.Create::_buildingPlacer
+    IL_008d: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0092: ldc.i4.0
+    IL_0093: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_0098: ldarg.0
+    IL_0099: ldfld TheForest.Buildings.Creation.WallClick TheForest.Buildings.Creation.Create::Grabber
+    IL_009e: callvirt System.Void TheForest.Buildings.Creation.WallClick::ClosePlace()
+    IL_00a3: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_00a8: ldfld TheForest.UI.ConstructionIcons HudGui::WallConstructionIcons
+    IL_00ad: callvirt System.Void TheForest.UI.ConstructionIcons::Shutdown()
+    IL_00b2: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_00b7: ldfld TheForest.UI.ConstructionIcons HudGui::DefensiveWallConstructionIcons
+    IL_00bc: callvirt System.Void TheForest.UI.ConstructionIcons::Shutdown()
+    IL_00c1: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_00c6: ldfld TheForest.UI.ConstructionIcons HudGui::RoofConstructionIcons
+    IL_00cb: callvirt System.Void TheForest.UI.ConstructionIcons::Shutdown()
+    IL_00d0: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_00d5: ldfld TheForest.UI.ConstructionIcons HudGui::FoundationConstructionIcons
+    IL_00da: callvirt System.Void TheForest.UI.ConstructionIcons::Shutdown()
+    IL_00df: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_00e4: ldfld UnityEngine.GameObject HudGui::CantPlaceIcon
+    IL_00e9: ldc.i4.0
+    IL_00ea: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_00ef: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_00f4: ldfld UnityEngine.GameObject HudGui::BatchPlaceIcon
+    IL_00f9: ldc.i4.0
+    IL_00fa: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_00ff: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_0104: ldfld TheForest.Buildings.Creation.SupportPlacementGizmo HudGui::SupportPlacementGizmo
+    IL_0109: callvirt System.Void TheForest.Buildings.Creation.SupportPlacementGizmo::Hide()
+    IL_010e: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_0113: ldfld TheForest.Buildings.Creation.MultipointShapeGizmo HudGui::MultipointShapeGizmo
+    IL_0118: callvirt System.Void TheForest.Buildings.Creation.MultipointShapeGizmo::Shutdown()
+    IL_011d: ldarg.1
+    IL_011e: brfalse IL_0129
+    IL_0123: ldarg.0
+    IL_0124: call System.Void TheForest.Buildings.Creation.Create::RestoreEquipement()
+    IL_0129: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_012e: ldc.i4.1
+    IL_012f: stfld System.Boolean FirstPersonCharacter::CanJump
+    IL_0134: ret
+
+
+# 1 match(es)

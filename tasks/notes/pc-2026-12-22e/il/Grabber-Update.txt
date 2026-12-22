@@ -1,0 +1,94 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : Grabber::Update
+
+=== Grabber::Update ===
+    IL_0000: ldsfld System.Boolean Grabber::wasFocused
+    IL_0005: brfalse IL_0030
+    IL_000a: call System.Boolean Grabber::get_IsFocused()
+    IL_000f: brtrue IL_0030
+    IL_0014: ldarg.0
+    IL_0015: ldfld System.Action Grabber::OnExit
+    IL_001a: callvirt System.Void System.Action::Invoke()
+    IL_001f: ldarg.0
+    IL_0020: call System.Void Grabber::Clear()
+    IL_0025: ldarg.0
+    IL_0026: call System.Void Grabber::RefreshCollider()
+    IL_002b: br IL_00b6
+    IL_0030: ldsfld System.Boolean Grabber::wasFocused
+    IL_0035: brfalse IL_009e
+    IL_003a: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_003f: callvirt TheForest.Items.Inventory.PlayerInventory/PlayerViews TheForest.Items.Inventory.PlayerInventory::get_CurrentView()
+    IL_0044: ldc.i4.2
+    IL_0045: beq IL_006c
+    IL_004a: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_004f: callvirt TheForest.Items.Inventory.PlayerInventory/PlayerViews TheForest.Items.Inventory.PlayerInventory::get_CurrentView()
+    IL_0054: ldc.i4.s 9
+    IL_0056: blt IL_007b
+    IL_005b: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0060: callvirt TheForest.Items.Inventory.PlayerInventory/PlayerViews TheForest.Items.Inventory.PlayerInventory::get_CurrentView()
+    IL_0065: ldc.i4.s 11
+    IL_0067: beq IL_007b
+    IL_006c: ldsfld TheForest.Buildings.Creation.Create TheForest.Utils.LocalPlayer::Create
+    IL_0071: ldfld System.Boolean TheForest.Buildings.Creation.Create::CreateMode
+    IL_0076: brfalse IL_009e
+    IL_007b: ldarg.0
+    IL_007c: ldfld System.Action Grabber::OnExit
+    IL_0081: callvirt System.Void System.Action::Invoke()
+    IL_0086: ldarg.0
+    IL_0087: call System.Void Grabber::Clear()
+    IL_008c: ldarg.0
+    IL_008d: call System.Void Grabber::RefreshCollider()
+    IL_0092: ldarg.0
+    IL_0093: ldc.i4.1
+    IL_0094: stfld System.Boolean Grabber::busyLock
+    IL_0099: br IL_00b6
+    IL_009e: ldarg.0
+    IL_009f: ldfld System.Boolean Grabber::busyLock
+    IL_00a4: brfalse IL_00b6
+    IL_00a9: ldarg.0
+    IL_00aa: call System.Void Grabber::RefreshCollider()
+    IL_00af: ldarg.0
+    IL_00b0: ldc.i4.0
+    IL_00b1: stfld System.Boolean Grabber::busyLock
+    IL_00b6: ldarg.0
+    IL_00b7: ldfld System.Boolean Grabber::physicsUpdate
+    IL_00bc: brfalse IL_00fb
+    IL_00c1: ldarg.0
+    IL_00c2: ldfld System.Boolean Grabber::triggerStayUpdate
+    IL_00c7: brtrue IL_00ed
+    IL_00cc: call System.Boolean Grabber::get_IsFocused()
+    IL_00d1: brfalse IL_00ed
+    IL_00d6: ldarg.0
+    IL_00d7: ldfld System.Action Grabber::OnExit
+    IL_00dc: callvirt System.Void System.Action::Invoke()
+    IL_00e1: ldarg.0
+    IL_00e2: call System.Void Grabber::Clear()
+    IL_00e7: ldarg.0
+    IL_00e8: call System.Void Grabber::RefreshCollider()
+    IL_00ed: ldarg.0
+    IL_00ee: ldc.i4.0
+    IL_00ef: stfld System.Boolean Grabber::physicsUpdate
+    IL_00f4: ldarg.0
+    IL_00f5: ldc.i4.0
+    IL_00f6: stfld System.Boolean Grabber::triggerStayUpdate
+    IL_00fb: ldarg.0
+    IL_00fc: ldfld System.Boolean Grabber::colliderWasRefreshed
+    IL_0101: brfalse IL_012b
+    IL_0106: ldarg.0
+    IL_0107: ldfld System.Boolean Grabber::readyToResetColliderWasRefreshed
+    IL_010c: brtrue IL_011d
+    IL_0111: ldarg.0
+    IL_0112: ldc.i4.1
+    IL_0113: stfld System.Boolean Grabber::readyToResetColliderWasRefreshed
+    IL_0118: br IL_012b
+    IL_011d: ldarg.0
+    IL_011e: ldc.i4.0
+    IL_011f: stfld System.Boolean Grabber::colliderWasRefreshed
+    IL_0124: ldarg.0
+    IL_0125: ldc.i4.0
+    IL_0126: stfld System.Boolean Grabber::readyToResetColliderWasRefreshed
+    IL_012b: ret
+
+
+# 1 match(es)

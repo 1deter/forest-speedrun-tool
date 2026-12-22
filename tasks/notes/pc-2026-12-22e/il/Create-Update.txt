@@ -1,0 +1,160 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : Creation.Create::Update
+
+=== TheForest.Buildings.Creation.Create::Update ===
+    IL_0000: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0005: ldfld System.Boolean playerAnimatorControl::onRope
+    IL_000a: brtrue IL_004b
+    IL_000f: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0014: ldfld System.Boolean playerAnimatorControl::useRootMotion
+    IL_0019: brtrue IL_004b
+    IL_001e: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0023: ldfld System.Boolean playerAnimatorControl::onRockThrower
+    IL_0028: brtrue IL_004b
+    IL_002d: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_0032: ldfld System.Boolean FirstPersonCharacter::drinking
+    IL_0037: brtrue IL_004b
+    IL_003c: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0041: ldfld System.Boolean playerAnimatorControl::holdingGirl
+    IL_0046: brfalse IL_006b
+    IL_004b: ldarg.0
+    IL_004c: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Buildings.Creation.Create::Inventory
+    IL_0051: callvirt TheForest.Items.Inventory.PlayerInventory/PlayerViews TheForest.Items.Inventory.PlayerInventory::get_CurrentView()
+    IL_0056: ldc.i4.5
+    IL_0057: bne.un IL_006b
+    IL_005c: ldarg.0
+    IL_005d: ldc.i4.0
+    IL_005e: stfld System.Boolean TheForest.Buildings.Creation.Create::ShouldOpenBook
+    IL_0063: ldarg.0
+    IL_0064: ldc.i4.0
+    IL_0065: call System.Void TheForest.Buildings.Creation.Create::CloseTheBook(System.Boolean)
+    IL_006a: ret
+    IL_006b: ldarg.0
+    IL_006c: ldfld System.Boolean TheForest.Buildings.Creation.Create::IsClosing
+    IL_0071: brfalse IL_00de
+    IL_0076: call System.Boolean PlayerPreferences::get_CanUpdateFov()
+    IL_007b: brtrue IL_00d9
+    IL_0080: call System.Boolean ForestVR::get_Enabled()
+    IL_0085: brtrue IL_00b3
+    IL_008a: ldsfld UnityEngine.Camera TheForest.Utils.LocalPlayer::MainCam
+    IL_008f: ldsfld UnityEngine.Camera TheForest.Utils.LocalPlayer::MainCam
+    IL_0094: callvirt System.Single UnityEngine.Camera::get_fieldOfView()
+    IL_0099: ldsfld System.Single PlayerPreferences::Fov
+    IL_009e: ldarg.0
+    IL_009f: ldflda System.Single TheForest.Buildings.Creation.Create::_fovChangeSpeed
+    IL_00a4: ldc.r4 0.15
+    IL_00a9: call System.Single UnityEngine.Mathf::SmoothDamp(System.Single,System.Single,System.Single&,System.Single)
+    IL_00ae: callvirt System.Void UnityEngine.Camera::set_fieldOfView(System.Single)
+    IL_00b3: ldsfld UnityEngine.Camera TheForest.Utils.LocalPlayer::MainCam
+    IL_00b8: callvirt System.Single UnityEngine.Camera::get_fieldOfView()
+    IL_00bd: ldsfld System.Single PlayerPreferences::Fov
+    IL_00c2: call System.Boolean UnityEngine.Mathf::Approximately(System.Single,System.Single)
+    IL_00c7: brfalse IL_00d9
+    IL_00cc: ldarg.0
+    IL_00cd: ldc.i4.0
+    IL_00ce: stfld System.Boolean TheForest.Buildings.Creation.Create::IsClosing
+    IL_00d3: ldc.i4.1
+    IL_00d4: call System.Void PlayerPreferences::set_CanUpdateFov(System.Boolean)
+    IL_00d9: br IL_018f
+    IL_00de: ldarg.0
+    IL_00df: ldfld TheForest.Items.Inventory.PlayerInventory TheForest.Buildings.Creation.Create::Inventory
+    IL_00e4: callvirt TheForest.Items.Inventory.PlayerInventory/PlayerViews TheForest.Items.Inventory.PlayerInventory::get_CurrentView()
+    IL_00e9: ldc.i4.5
+    IL_00ea: bne.un IL_018f
+    IL_00ef: call System.Boolean TheForest.Utils.Input::get_IsGamePad()
+    IL_00f4: brfalse IL_0108
+    IL_00f9: ldstr "Back"
+    IL_00fe: call System.Boolean TheForest.Utils.Input::GetButtonDown(System.String)
+    IL_0103: br IL_0112
+    IL_0108: ldstr "Esc"
+    IL_010d: call System.Boolean TheForest.Utils.Input::GetButtonDown(System.String)
+    IL_0112: brfalse IL_011e
+    IL_0117: ldarg.0
+    IL_0118: ldc.i4.0
+    IL_0119: call System.Void TheForest.Buildings.Creation.Create::CloseTheBook(System.Boolean)
+    IL_011e: call System.Boolean PlayerPreferences::get_CanUpdateFov()
+    IL_0123: brtrue IL_0174
+    IL_0128: ldsfld UnityEngine.Camera TheForest.Utils.LocalPlayer::MainCam
+    IL_012d: callvirt System.Single UnityEngine.Camera::get_fieldOfView()
+    IL_0132: ldc.r4 65
+    IL_0137: call System.Boolean UnityEngine.Mathf::Approximately(System.Single,System.Single)
+    IL_013c: brtrue IL_0174
+    IL_0141: call System.Boolean ForestVR::get_Enabled()
+    IL_0146: brtrue IL_0174
+    IL_014b: ldsfld UnityEngine.Camera TheForest.Utils.LocalPlayer::MainCam
+    IL_0150: ldsfld UnityEngine.Camera TheForest.Utils.LocalPlayer::MainCam
+    IL_0155: callvirt System.Single UnityEngine.Camera::get_fieldOfView()
+    IL_015a: ldc.r4 70
+    IL_015f: ldarg.0
+    IL_0160: ldflda System.Single TheForest.Buildings.Creation.Create::_fovChangeSpeed
+    IL_0165: ldc.r4 0.15
+    IL_016a: call System.Single UnityEngine.Mathf::SmoothDamp(System.Single,System.Single,System.Single&,System.Single)
+    IL_016f: callvirt System.Void UnityEngine.Camera::set_fieldOfView(System.Single)
+    IL_0174: ldsfld TheForest.UI.VirtualCursor TheForest.UI.VirtualCursor::Instance
+    IL_0179: call System.Boolean TheForest.Utils.Input::get_IsGamePad()
+    IL_017e: brfalse IL_0189
+    IL_0183: ldc.i4.0
+    IL_0184: br IL_018a
+    IL_0189: ldc.i4.4
+    IL_018a: callvirt System.Void TheForest.UI.VirtualCursor::SetCursorType(TheForest.UI.VirtualCursor/CursorTypes)
+    IL_018f: ldarg.0
+    IL_0190: ldfld System.Boolean TheForest.Buildings.Creation.Create::ShouldOpenBook
+    IL_0195: brfalse IL_01a0
+    IL_019a: ldarg.0
+    IL_019b: call System.Void TheForest.Buildings.Creation.Create::OpenBook()
+    IL_01a0: ldarg.0
+    IL_01a1: ldfld System.Boolean TheForest.Buildings.Creation.Create::LockPlace
+    IL_01a6: brfalse IL_01b7
+    IL_01ab: ldarg.0
+    IL_01ac: ldc.i4.0
+    IL_01ad: stfld System.Boolean TheForest.Buildings.Creation.Create::LockPlace
+    IL_01b2: br IL_0263
+    IL_01b7: ldarg.0
+    IL_01b8: ldfld System.Boolean TheForest.Buildings.Creation.Create::CreateMode
+    IL_01bd: brfalse IL_0263
+    IL_01c2: ldarg.0
+    IL_01c3: ldfld System.Boolean TheForest.Buildings.Creation.Create::ShownPlace
+    IL_01c8: brtrue IL_01df
+    IL_01cd: ldarg.0
+    IL_01ce: ldfld TheForest.Buildings.Creation.WallClick TheForest.Buildings.Creation.Create::Grabber
+    IL_01d3: callvirt System.Void TheForest.Buildings.Creation.WallClick::ShowPlace()
+    IL_01d8: ldarg.0
+    IL_01d9: ldc.i4.1
+    IL_01da: stfld System.Boolean TheForest.Buildings.Creation.Create::ShownPlace
+    IL_01df: ldstr "Batch"
+    IL_01e4: call System.Boolean TheForest.Utils.Input::GetButton(System.String)
+    IL_01e9: stloc.0
+    IL_01ea: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_01ef: ldfld UnityEngine.GameObject HudGui::BatchPlaceIcon
+    IL_01f4: callvirt System.Boolean UnityEngine.GameObject::get_activeSelf()
+    IL_01f9: ldloc.0
+    IL_01fa: beq IL_020f
+    IL_01ff: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_0204: ldfld UnityEngine.GameObject HudGui::BatchPlaceIcon
+    IL_0209: ldloc.0
+    IL_020a: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_020f: call System.Boolean TheForest.Utils.Input::get_IsGamePad()
+    IL_0214: brfalse IL_0223
+    IL_0219: call System.Boolean FirstPersonCharacter::GetDropInput()
+    IL_021e: br IL_022d
+    IL_0223: ldstr "Esc"
+    IL_0228: call System.Boolean TheForest.Utils.Input::GetButtonDown(System.String)
+    IL_022d: brfalse IL_023d
+    IL_0232: ldarg.0
+    IL_0233: call System.Void TheForest.Buildings.Creation.Create::CancelPlace()
+    IL_0238: br IL_0263
+    IL_023d: ldarg.0
+    IL_023e: ldfld KeepAboveTerrain TheForest.Buildings.Creation.Create::_buildingPlacer
+    IL_0243: callvirt System.Boolean KeepAboveTerrain::get_Clear()
+    IL_0248: brfalse IL_0263
+    IL_024d: ldstr "Build"
+    IL_0252: call System.Boolean TheForest.Utils.Input::GetButtonDown(System.String)
+    IL_0257: brfalse IL_0263
+    IL_025c: ldarg.0
+    IL_025d: ldloc.0
+    IL_025e: call System.Void TheForest.Buildings.Creation.Create::PlaceGhost(System.Boolean)
+    IL_0263: ret
+
+
+# 1 match(es)

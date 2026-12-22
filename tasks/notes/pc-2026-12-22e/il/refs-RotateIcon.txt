@@ -1,0 +1,46 @@
+# assembly : Assembly-CSharp.dll
+# mode     : refs
+# needle   : HudGui::RotateIcon
+
+TheForest.Buildings.Creation.CeilingSnap::OnPlaced
+    ldfld HudGui::RotateIcon
+TheForest.Buildings.Creation.CeilingSnap/<Start>c__Iterator0::MoveNext
+    ldfld HudGui::RotateIcon
+TheForest.Buildings.Creation.CoasterArchitect::CheckLockPoint
+    ldfld HudGui::RotateIcon
+TheForest.Buildings.Creation.CoasterArchitect/<OnPlaced>c__Iterator1::MoveNext
+    ldfld HudGui::RotateIcon
+TheForest.Buildings.Creation.CraneArchitect::LateUpdate
+    ldfld HudGui::RotateIcon
+TheForest.Buildings.Creation.DockArchitect::Update
+    ldfld HudGui::RotateIcon
+TheForest.Buildings.Creation.DockArchitect::CheckLockPoint
+    ldfld HudGui::RotateIcon
+TheForest.Buildings.Creation.GardenArchitect::LateUpdate
+    ldfld HudGui::RotateIcon
+TheForest.Buildings.Creation.SingleAnchorStructure::Update
+    ldfld HudGui::RotateIcon
+TheForest.Buildings.Creation.StairsArchitect2::CheckLockPoint
+    ldfld HudGui::RotateIcon
+TheForest.Buildings.Creation.StairsArchitect2/<OnPlaced>c__Iterator1::MoveNext
+    ldfld HudGui::RotateIcon
+TheForest.Buildings.Creation.VerticalSnap::Update
+    ldfld HudGui::RotateIcon
+TheForest.Buildings.Creation.VerticalSnap::OnDestroy
+    ldfld HudGui::RotateIcon
+TheForest.Buildings.Creation.VerticalSnap::OnPlaced
+    ldfld HudGui::RotateIcon
+TheForest.Buildings.Creation.WallClick::ShowPlace
+    ldfld HudGui::RotateIcon
+TheForest.Buildings.Creation.WallClick::ClosePlace
+    ldfld HudGui::RotateIcon
+TheForest.Buildings.Creation.WallDefensiveChunkReinforcement::Update
+    ldfld HudGui::RotateIcon
+TheForest.Buildings.Creation.ZiplineArchitect::Update
+    ldfld HudGui::RotateIcon
+TheForest.Buildings.World.EffigyArchitect::GrabExit
+    ldfld HudGui::RotateIcon
+TheForest.Buildings.World.EffigyArchitect::CheckRotate
+    ldfld HudGui::RotateIcon
+
+# 20 match(es)

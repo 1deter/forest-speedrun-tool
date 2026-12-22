@@ -1,0 +1,12 @@
+# assembly : Assembly-CSharp.dll
+# mode     : writes
+# needle   : ShownPlace
+
+TheForest.Buildings.Creation.Create::Update
+    STORE stfld TheForest.Buildings.Creation.Create::ShownPlace
+TheForest.Buildings.Creation.Create/<PlaceGhostRoutine>c__Iterator0::MoveNext
+    STORE stfld TheForest.Buildings.Creation.Create::ShownPlace
+TheForest.Buildings.Creation.Create/<OpenBookSequence>c__Iterator2::MoveNext
+    STORE stfld TheForest.Buildings.Creation.Create::ShownPlace
+
+# 3 match(es)

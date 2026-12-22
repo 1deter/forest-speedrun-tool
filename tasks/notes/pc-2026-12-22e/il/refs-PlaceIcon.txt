@@ -1,0 +1,26 @@
+# assembly : Assembly-CSharp.dll
+# mode     : refs
+# needle   : HudGui::PlaceIcon
+
+TheForest.Buildings.Creation.CeilingSnap::Update
+    ldfld HudGui::PlaceIcon
+TheForest.Buildings.Creation.CeilingSnap::OnPlaced
+    ldfld HudGui::PlaceIcon
+TheForest.Buildings.Creation.SingleAnchorStructure::Update
+    ldfld HudGui::PlaceIcon
+TheForest.Buildings.Creation.VerticalSnap::Update
+    ldfld HudGui::PlaceIcon
+TheForest.Buildings.Creation.VerticalSnap::OnDestroy
+    ldfld HudGui::PlaceIcon
+TheForest.Buildings.Creation.VerticalSnap::OnPlaced
+    ldfld HudGui::PlaceIcon
+TheForest.Buildings.Creation.WallClick::Update
+    ldfld HudGui::PlaceIcon
+TheForest.Buildings.Creation.WallClick::ShowPlace
+    ldfld HudGui::PlaceIcon
+TheForest.Buildings.Creation.WallClick::ClosePlace
+    ldfld HudGui::PlaceIcon
+TheForest.Buildings.Creation.WallDefensiveChunkReinforcement::Update
+    ldfld HudGui::PlaceIcon
+
+# 10 match(es)
