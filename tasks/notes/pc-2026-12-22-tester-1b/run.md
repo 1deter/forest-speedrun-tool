@@ -3,8 +3,8 @@
 Checkout `.claude/worktrees/tester1-105` (fd675e45, local merge). Real mouse and keys, 2560x1664. Goes on from `pc-2026-12-22-tester-1/run.md`.
 
 ## Faults
-1. **ESC with the overlay open over a flight closes the overlay and ends noclip with the same press** (3 of 3: ticked in Views then ESC; F2 in
-   flight then ESC, twice). Log: `PauseEntry: Esc closed the overlay`, `Esc - back to the game`, `Noclip: off (Esc)`. Closing with F2 keeps the flight.
+1. **ESC with the overlay open over a flight closes the overlay and ends noclip with the same press** (2 of 2: ticked in Views then ESC; F2 in
+   flight then ESC). Log: `PauseEntry: Esc closed the overlay`, `Esc - back to the game`, `Noclip: off (Esc)`. Closing with F2 keeps the flight.
    Expected (forest-ux, qa 11): the window closes, noclip stays on. Likely (from code, not proved): TickNoclip reads GetKeyDown(Escape) in the
    frame the menu is gone. Freecam does the same (1 of 1); not compared with main.
 2. **ESC while typing in the Go to row closes the whole overlay** (5 of 5, key held 0.03-0.1 s, also after ENTER on "1 2"); expected: the row gets its
