@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-305 prefixes from 1493 log calls.
+305 prefixes from 1496 log calls.
 
 ## `ActionRecorder`
 
@@ -2087,7 +2087,7 @@ Written by BuildWatch.cs; info.
 ## `Replay camera`
 
 Meaning: The replay camera: on (which run, how many samples), off and why, or a view change.
-Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs; info / warning.
+Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs, SavestateModule.cs; info / warning.
 
 - info `Replay camera: <menu>.`
 - info `Replay camera: off - <why>, at <..> s.`
@@ -2103,6 +2103,8 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: bar seek to <..> s.`
 - info `Replay camera: cursor <..>.`
 - info `Replay camera: inputs not shown (none recorded).`
+- info `Replay camera: <book>.`
+- info `Replay camera: <menu>.`
 - info `Replay camera: at the start of '<s.Id>' - loaded from the title screen, no place to go back to.`
 - info `Replay camera: cave switch at <..> s to <..> - <..>.`
 - warning `Replay camera: did not start after the restore.`
@@ -2116,6 +2118,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: restoring the start state of '<spot.Id>' before playing, from <..>.`
 - info `Replay camera: start restored, <..>.`
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
+- info `Replay camera: hands put back - <note>.`
 
 ## `ReplayButtons`
 

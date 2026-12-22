@@ -96,6 +96,42 @@ namespace ForestOverlay.Modules
             return delegate { return mine != _inPlaceSeq; };
         }
 
+        private int _handsSeq;   // a newer put-back, or a restart that equips its own
+
+        /// What the hands hold, before a replay restores a start over them.
+        /// Null when that cannot be told, and the hands are then left alone.
+        /// The book puts the hands away into the inventory's memory
+        /// (`_equipmentSlotsPrevious`), read back as the capture does (step 0:
+        /// BookClose.IsOpen + AddPutAway). The inventory view also puts them
+        /// away, but that it writes the same memory is not confirmed (rule 7),
+        /// and a stale entry (a cutscene, a log lift) would be equipped: so
+        /// with the inventory open the hands are not known. Empty hands with
+        /// nothing open are an answer (put back empty); empty with the book
+        /// open too. The rule: Data/ResetPlan.HandsKnown.
+        public List<int> HandsNow()
+        {
+            if (!_bridge.Resolve()) return null;
+            List<int> hands = _bridge.HandsHeld();
+            if (hands == null) return null;
+            bool book = BookClose.IsOpen();
+            if (!ResetPlan.HandsKnown(MenuClose.InventoryOrBookOpen(), book)) return null;
+            if (book) ResetPlan.AddPutAway(hands, _bridge.PreviousHeld());
+            return hands;
+        }
+
+        /// Puts `hands` (HandsNow) back in the hands, what else they hold away.
+        public void PutHandsBack(List<int> hands)
+        {
+            if (hands == null) return;
+            Func<bool> older = OlderThanNewest();
+            int seq = ++_handsSeq;
+            Func<bool> stale = delegate { return older() || seq != _handsSeq || _busy || Ctx.Run.Active; };
+            Ctx.Runner.StartCoroutine(_bridge.HandsBack(hands, NameOfItem, stale, delegate(string note)
+            {
+                Ctx.Log.LogInfo("Replay camera: hands put back - " + note + ".");
+            }));
+        }
+
         /// List what an in-place restore leaves beside the capture: world
         /// pickups not at capture, body candidates, the nearest cave panel.
         /// Log lines only, each a search of the whole world while the runner
@@ -548,16 +584,9 @@ namespace ForestOverlay.Modules
                     // 2026-10-01) - so those are the held items.
                     List<int> held = p.Held;
                     List<string> heldBefore = p.HeldBefore;
-                    if (heldBefore.Count > 0 && BookClose.IsOpen())
-                    {
-                        // Hand slots only, whatever the clothing slots hold (T-0487).
-                        List<int> hands = ResetPlan.HandIds(heldBefore);
-                        int at = 0, added = 0;
-                        for (int k = 0; k < hands.Count; k++)
-                            if (!held.Contains(hands[k])) { held.Insert(at++, hands[k]); added++; }
-                        if (added > 0)
-                            Ctx.Log.LogInfo("Savestate capture: the book is open - held items taken from what it put away (" + HeldNames(held) + ").");
-                    }
+                    // Hand slots only, whatever the clothing slots hold (T-0487).
+                    if (heldBefore.Count > 0 && BookClose.IsOpen() && ResetPlan.AddPutAway(held, heldBefore) > 0)
+                        Ctx.Log.LogInfo("Savestate capture: the book is open - held items taken from what it put away (" + HeldNames(held) + ").");
                     break;
                 }
                 case 1:
@@ -2889,6 +2918,7 @@ namespace ForestOverlay.Modules
             if (f.CutsceneAt >= 0f) return "its start state was captured in a cutscene";
             if (!_player.Has) return "the player's state was not taken";
 
+            _handsSeq++;
             Ctx.Practice.Mark("keep loaded restart");
             string fall = Ctx.Bridge.EndFall();
             string stagger = StaggerReset.End(Ctx.Bridge.Fpc);

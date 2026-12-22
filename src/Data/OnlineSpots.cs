@@ -22,7 +22,8 @@ namespace ForestOverlay.Data
     public static class OnlineSpots
     {
         /// What ENTER does on a shared spot. `added`: a read-only copy is in website.txt; `mine`: the id is
-        /// in the runner's own list; `owner`: the site's spot is the runner's own.
+        /// in the runner's own list now (not as it was when the site's list was read); `owner`: the site's
+        /// spot is the runner's own. With no local copy of either kind it is DOWNLOAD, the owner's too.
         public static OnlineAction ActionFor(bool added, bool mine, bool owner)
         {
             if (mine) return owner ? OnlineAction.Update : OnlineAction.None;

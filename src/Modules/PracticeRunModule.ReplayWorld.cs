@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
 using ForestOverlay.Game;
@@ -82,13 +83,15 @@ namespace ForestOverlay.Modules
                 return _camOn;
             }
 
+            // Before anything closes the inventory or the book: its close equips late.
+            List<int> hands = _placeKept || atTitle ? null : _practice.HandsNow();
             if (!CanRestoreFor(take)) { PutRunnerBack(); return false; }
             if (!_placeKept)
             {
                 // At the title the player is the menu's own stand-in: no place to keep.
                 _fromTitle = atTitle;
                 _titleSpot = null;
-                if (!atTitle) _before = _practice.HerePlace("a replay");
+                if (!atTitle) { _before = _practice.HerePlace("a replay"); _before.Hands = hands; }
                 _armedBefore = !atTitle && _timer.Run.Recorder.State == RunRecorder.RunState.Armed ? _timer.Segment : null;
                 _armSourceBefore = _timer.ArmSource;
                 _placeKept = true;
@@ -126,11 +129,26 @@ namespace ForestOverlay.Modules
                 if (_timer.Segment == null) { CamRefused("No timed segment - Go to one in the Practice tab first.", "no timed spot, go to one first"); return false; }
                 if (_timer.ReferenceAttempt == null || _timer.ReferenceAttempt.Samples.Count < 2) { CamRefused("No comparison run to watch - finish a run of this segment first (or pick another Compare to).", "no comparison run yet"); return false; }
             }
-            // At the title both are the menu's and say nothing; the load brings the real ones.
-            if (!PlayerRef.AtTitleScreen && (!Ctx.Player.Found || Camera.main == null)) { SetCamStatus("No player yet."); return false; }
             if (DrawTarget.FreeCam != null) { SetCamStatus("Switch the freecam off first."); return false; }
             if (_practice.ReplayStartBusy) { SetCamStatus("A savestate action is still running."); return false; }
+            // Before the camera is asked for: the inventory switches the game's off (I-0349).
+            CloseGameViews();
+            // At the title both are the menu's and say nothing; the load brings the real ones.
+            if (!PlayerRef.AtTitleScreen && (!Ctx.Player.Found || Camera.main == null)) { SetCamStatus("No player yet."); return false; }
             return true;
+        }
+
+        /// Every WATCH path, before the camera is asked for: the inventory (or a
+        /// storage's view) and the book closed the game's own way, as a restart
+        /// closes them (I-0349, I-0350).
+        private void CloseGameViews()
+        {
+            if (!MenuClose.InventoryOrBookOpen() && !(MenuClose.AnyOpen() && !MenuClose.PauseMenuOpen())) return;
+            if (Host != null && Host.AnyPanelOpen()) Host.CloseAllToGame();
+            string menu = MenuClose.IfOpen();
+            if (menu.Length > 0) Ctx.Log.LogInfo("Replay camera: " + menu + ".");
+            string book = BookClose.IfOpen();
+            if (book.Length > 0) Ctx.Log.LogInfo("Replay camera: " + book + ".");
         }
 
         private void StartAfterRestore(int seq, bool take, Attempt compared, Segment spot, string logName, string error)

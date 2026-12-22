@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using ForestOverlay.Data;
 using ForestOverlay.Game;
 using UnityEngine;
@@ -20,6 +21,7 @@ namespace ForestOverlay.Modules
             public float Yaw, Pitch;
             public CaveState Cave;
             public bool Lab;   // the endgame lab was loaded
+            public List<int> Hands;   // held items; null = leave the hands alone
         }
 
         public Segment SpotById(string id) { return _library.ById(id); }
@@ -77,6 +79,9 @@ namespace ForestOverlay.Modules
 
         private int _labHold;   // raised when something else moves the runner: HoldForLab lets go
 
+        /// The held items, read before a replay closes a view or restores (I-0353).
+        public List<int> HandsNow() { return _savestates == null ? null : _savestates.HandsNow(); }
+
         /// Where the runner stands. In noclip they are landed first: a restore drops noclip
         /// where it is, and the place kept would be in the air or inside a rock. High up, the
         /// place is where noclip began.
@@ -112,6 +117,7 @@ namespace ForestOverlay.Modules
             if (!Ctx.Player.MoveTo(p.Position, Quaternion.Euler(0f, p.Yaw, 0f))) return "no player ref";
             Ctx.Bridge.EndFall();
             Ctx.Bridge.ApplyLook(Ctx.Player.Transform, p.Yaw, p.Pitch);
+            if (_savestates != null) _savestates.PutHandsBack(p.Hands);
             return "at (" + p.Position.x.ToString("0.0") + ", " + p.Position.y.ToString("0.0") + ", " + p.Position.z.ToString("0.0") +
                    "), " + p.Cave.Describe() + (note.Length > 0 ? " - " + note : "");
         }
