@@ -92,7 +92,7 @@ namespace ForestOverlay.Modules
         /// (the decision: RestartHold.WorldStep, tested).
         private void HoldWorldStill()
         {
-            bool restoring = EnemyKeeper.Restoring || (_savestates != null && _savestates.Busy);
+            bool restoring = EnemyKeeper.Restoring || (_savestates != null && (_savestates.Busy || _savestates.Settling));
             RestartHold.World step = RestartHold.WorldStep(HoldFreezesWorld, restoring, MenuClose.PauseMenuOpen(), _worldStill, Time.timeScale);
             if (step == RestartHold.World.Release) { ReleaseWorld(); return; }
             if (step != RestartHold.World.Stop) return;

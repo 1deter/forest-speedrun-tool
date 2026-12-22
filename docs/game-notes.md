@@ -425,7 +425,9 @@ Written from 22 places. The one that beats an external write every frame is
 **`InventoryItemView.Update`**. Also `HudGui.TogglePauseMenu` (ESC menu),
 `PlayerInventory.PauseTimeInInventory` / `.Close`, `MenuMain`, `LoadSave`.
 
-Do not try to freeze the game with `timeScale`.
+Do not try to freeze the game with `timeScale` (written before the
+correction below; the first-move hold does hold it at 0 since T-1179,
+not yet seen in game).
 
 **Correction (IL, v0.24.3):** `InventoryItemView.Update` writes
 `timeScale = 1` only when an item is **equipped from the open inventory**

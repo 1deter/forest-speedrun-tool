@@ -199,6 +199,12 @@ namespace ForestOverlay.Modules
             map.Registering = ForestOverlay.Data.Feature.None;
         }
 
+        public override void Failed()
+        {
+            if (_bodyHeld) { _bodyHeld = false; Ctx.Bridge.ReleaseBody(); }
+            ReleaseWorld();
+        }
+
         public override void Shutdown()
         {
             if (_camOn) EndReplayCamera("shutdown", ReplayEnd.Stay);

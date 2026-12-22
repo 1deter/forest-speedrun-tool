@@ -1479,6 +1479,21 @@ namespace ForestOverlay.Modules
 
         private IEnumerator FastForwardCutscene(SavestateFile f, int startsBefore, string what)
         {
+            _settling++;
+            IEnumerator body = FastForwardCutsceneBody(f, startsBefore, what);
+            while (true)
+            {
+                bool more;
+                try { more = body.MoveNext(); }
+                catch { _settling--; throw; }
+                if (!more) break;
+                yield return body.Current;
+            }
+            _settling--;
+        }
+
+        private IEnumerator FastForwardCutsceneBody(SavestateFile f, int startsBefore, string what)
+        {
             GameEvents ev = Ctx.Events;
             if (ev == null) yield break;
 
@@ -2312,8 +2327,10 @@ namespace ForestOverlay.Modules
         private void HoldRopeHeight(SavestateFile f, string prefix)
         {
             if (string.IsNullOrEmpty(f.Rope) || (f.X == 0f && f.Y == 0f && f.Z == 0f)) return;
+            _settling++;
             Ctx.Runner.StartCoroutine(RopeTools.HoldHeight(f.Rope, new Vector3(f.X, f.Y, f.Z), delegate(string note)
             {
+                _settling--;
                 if (note.Length > 0) Ctx.Log.LogInfo(prefix + ": " + note + ".");   // log: Savestate restore, Savestate after the load
             }));
         }
@@ -2349,9 +2366,12 @@ namespace ForestOverlay.Modules
         private IEnumerator RemoveLatePickups(SavestateFile f, Func<bool> stale)
         {
             if (f == null || f.Pickups == null || f.Pickups.Count == 0 || f.Areas.Length == 0) yield break;
-            float from = Time.realtimeSinceStartup;
+            // Game time (T-1179): its waits and the pickups' switching on are game
+            // time, so the window must not run out while time stands (the
+            // first-move hold, the pause menu).
+            float from = Time.time;
             float seen = -1f;
-            while (Time.realtimeSinceStartup - from < 10f)
+            while (Time.time - from < 10f)
             {
                 yield return new WaitForSeconds(0.5f);
                 if (stale()) yield break;
@@ -2429,6 +2449,12 @@ namespace ForestOverlay.Modules
 
         // ------------------------------------------------------------------
         // Segment start states - called by the Practice module.
+
+        /// A restore's work that goes on after Busy and needs game time to
+        /// pass (the rope grab, a cutscene's fast-forward): who stops time
+        /// (the first-move hold, T-1179) waits for it.
+        public bool Settling { get { return _settling > 0; } }
+        private int _settling;
 
         public bool Busy { get { return _busy || _timingLoad || (_gameSave != null && _gameSave.Busy); } }
 

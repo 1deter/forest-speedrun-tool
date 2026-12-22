@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-307 prefixes from 1527 log calls.
+307 prefixes from 1528 log calls.
 
 ## `ActionRecorder`
 
@@ -1424,9 +1424,10 @@ Written by ExternalModWatch.cs; warning.
 ## `Module`
 
 Meaning: A module threw and was disabled for the session; where and why.
-Written by ModuleHost.cs; error.
+Written by ModuleHost.cs; warning / error.
 
 - error `Module '<m.Id>' disabled after throwing in <where>: <ex>`
+- warning `Module '<m.Id>': letting go after the failure threw: <ex2.Message>`
 
 ## `Modules`
 
