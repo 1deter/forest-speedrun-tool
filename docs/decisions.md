@@ -2784,8 +2784,10 @@ his to overturn.
   the key; the freeze holds at 0.00 m, all 11 switched back on, still
   males within 0.01 m of a plain RESTART). The surface failed: the
   restore rebuilds its families as new objects, and those showed in 719
-  of 1799 frames, from 0.56 s to 5.14 s, until the freeze. Fixed without
-  knowing which of two causes it was: the rebuilt families' members are
+  of 1799 frames, from 0.56 s to 5.14 s, until the freeze. The tester's
+  frames (listed and hidden in one frame, shown in the next) point to a
+  script switching them on after Update; both that and being listed
+  late are covered: the rebuilt families' members are
   read straight from their spawners, and the waiting enemies are veiled
   once more just before the cameras cull. Open from that run: the cave
   creepy did not move for 14 s after the STAY DEAD replay (stuck, or its

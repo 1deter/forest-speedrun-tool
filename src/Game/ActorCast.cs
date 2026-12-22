@@ -271,8 +271,9 @@ namespace ForestOverlay.Game
     // with the lists and the members of the families the restore has
     // just rebuilt (EnemyKeeper.RebuiltMembers): on the surface the new
     // enemies showed in 719 of 1799 frames of the restore's 5 s (PC
-    // 2026-12-22, c1dbc961; whether they were listed late or switched
-    // on after Update is not proved - both are covered). (A rebuilt sleeper's
+    // 2026-12-22, c1dbc961; the tester's frames - listed, hidden in one
+    // frame and shown in the next - point to a script switching them on
+    // after Update; being listed late is covered too). (A rebuilt sleeper's
     // own 5 s timer runs on in a switched-off script; what it finds when
     // it fires during the freeze is not probed.)
     //
@@ -546,10 +547,10 @@ namespace ForestOverlay.Game
             // waiting would leave both models on at the end.
             MonoBehaviour[] ms = h.Root.GetComponentsInChildren<MonoBehaviour>(true);
             for (int i = 0; i < ms.Length; i++)
-                if (ms[i] != null && ms[i].enabled && ms[i].GetType().Name == "mutantMeshSwitcher") { ms[i].enabled = false; h.Scripts.Add(ms[i]); }
+                if (ms[i] != null && ms[i].enabled && ms[i].GetType().Name == "mutantMeshSwitcher") { ms[i].enabled = false; if (!h.Scripts.Contains(ms[i])) h.Scripts.Add(ms[i]); }
             Renderer[] rs = h.Root.GetComponentsInChildren<Renderer>(true);
             for (int i = 0; i < rs.Length; i++)
-                if (rs[i] != null && rs[i].enabled) { rs[i].enabled = false; h.Renderers.Add(rs[i]); }
+                if (rs[i] != null && rs[i].enabled) { rs[i].enabled = false; if (!h.Renderers.Contains(rs[i])) h.Renderers.Add(rs[i]); }
         }
 
         // A part that was off at the freeze and that the game has switched on since goes off
@@ -558,16 +559,16 @@ namespace ForestOverlay.Game
         {
             Renderer[] rs = h.Root.GetComponentsInChildren<Renderer>(true);
             for (int i = 0; i < rs.Length; i++)
-                if (rs[i] != null && rs[i].enabled) { rs[i].enabled = false; h.Renderers.Add(rs[i]); }
+                if (rs[i] != null && rs[i].enabled) { rs[i].enabled = false; if (!h.Renderers.Contains(rs[i])) h.Renderers.Add(rs[i]); }
             Collider[] cs = h.Root.GetComponentsInChildren<Collider>(true);
             for (int i = 0; i < cs.Length; i++)
-                if (cs[i] != null && cs[i].enabled) { cs[i].enabled = false; h.Colliders.Add(cs[i]); }
+                if (cs[i] != null && cs[i].enabled) { cs[i].enabled = false; if (!h.Colliders.Contains(cs[i])) h.Colliders.Add(cs[i]); }
             Animator[] ans = h.Root.GetComponentsInChildren<Animator>(true);
             for (int i = 0; i < ans.Length; i++)
-                if (ans[i] != null && ans[i].enabled) { ans[i].enabled = false; h.Animators.Add(ans[i]); }
+                if (ans[i] != null && ans[i].enabled) { ans[i].enabled = false; if (!h.Animators.Contains(ans[i])) h.Animators.Add(ans[i]); }
             MonoBehaviour[] ms = h.Root.GetComponentsInChildren<MonoBehaviour>(true);
             for (int i = 0; i < ms.Length; i++)
-                if (ms[i] != null && ms[i].enabled) { ms[i].enabled = false; h.Scripts.Add(ms[i]); }
+                if (ms[i] != null && ms[i].enabled) { ms[i].enabled = false; if (!h.Scripts.Contains(ms[i])) h.Scripts.Add(ms[i]); }
         }
 
         private static void Freeze(Hidden h)
