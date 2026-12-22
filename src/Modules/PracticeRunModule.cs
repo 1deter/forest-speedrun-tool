@@ -244,7 +244,6 @@ namespace ForestOverlay.Modules
             if (source == ArmSource.None) return;
 
             if (!_timer.PlaceAtSpot(_practice.CurrentSegment, source, cause)) return;
-            AwaitFirstInput();   // a Go too: nothing holds him there, a held key walks him off
             // A restart holds when the clock starts on the first input
             // (T-0570); a Go (a plain teleport) never does.
             if (RestartHold.IsRestartCause(cause)) BeginRestartHold("start", false);
