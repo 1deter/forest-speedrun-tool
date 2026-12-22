@@ -60,6 +60,7 @@ namespace ForestOverlay.Modules
         private bool _picking;
         private string _filter = "", _filterShown;
         private Pick _armed;
+        private readonly PickingEnter _pickingEnter = new PickingEnter();
         private int _armedFrame, _eatFrame = -10, _drawnFrame = -10;
         private bool _eatClick;
         private int _escFrame = -1;   // an Esc seen while adding (Settings acts on it; a fallback cancel two frames on)
@@ -213,6 +214,7 @@ namespace ForestOverlay.Modules
 
         private void PollCapture()
         {
+            bool enterBinds = _pickingEnter.Binds(Time.frameCount, Input.GetKey(KeyCode.Return) || Input.GetKey(KeyCode.KeypadEnter));
             float wheel = Input.mouseScrollDelta.y;   // up is positive
             if (wheel != 0f)
             {
@@ -242,6 +244,7 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < _keys.Length; i++)
             {
                 if (_keys[i] == KeyCode.Escape || !Input.GetKeyDown(_keys[i])) continue;
+                if (!enterBinds && (_keys[i] == KeyCode.Return || _keys[i] == KeyCode.KeypadEnter)) continue;   // the press that picked the action
                 Host.Hotkeys.Swallow(_keys[i]);
                 Bind(_keys[i].ToString());
                 return;
@@ -301,7 +304,7 @@ namespace ForestOverlay.Modules
             if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter)
             {
                 int at = _filterShown != null ? RowScroll.EnterRow(_pickFirst, _shown.Count, ListRows) : -1;
-                if (at >= 0) Arm(_picks[_shown[at]]);
+                if (at >= 0) Arm(_picks[_shown[at]], true);
                 return;
             }
             if (e.keyCode == KeyCode.Backspace)
@@ -329,10 +332,11 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Game controls: adding cancelled.");
         }
 
-        private void Arm(Pick p)
+        private void Arm(Pick p, bool byEnter)
         {
             _armed = p;
             _armedFrame = Time.frameCount;
+            _pickingEnter.Picked(_armedFrame, byEnter);
             _picking = false;
             GUIUtility.keyboardControl = 0;   // the filter field gives the keys back
             _armedText.text = p.Label.text.ToUpperInvariant();   // the picker's words (T-1007)
@@ -634,7 +638,7 @@ namespace ForestOverlay.Modules
                 if (MenuRows.Click(r)) chosen = p;
                 y += RowH;
             }
-            if (chosen != null) Arm(chosen);
+            if (chosen != null) Arm(chosen, false);
             return y;
         }
     }
