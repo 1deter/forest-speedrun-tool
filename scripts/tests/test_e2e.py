@@ -90,6 +90,39 @@ class RunModeJourney(unittest.TestCase):
         with self.assertRaises(E.Fail):
             j.practice_file(t, g, "rm")
 
+    def test_the_run_file_run_puts_the_runners_picks_back(self):
+        line = "Run mode: attempt 4 started (Any%)\nRun mode: attempt 4 is a-1 (sent)"
+        for fails in (False, True):
+            j, t, g = self.journey("" if fails else line)
+            hash_ = "abc"
+            values = {"Loaded": "False", "rm._categories.Count": "1", "rm._categories[0].StartsAsNewGame": "True",
+                      "rm._categories[0].Id": "any-new", "rm._pickedCfg.Value": "mine", "rm._lastPlayedCfg.Value": "",
+                      "rm._report.NewGameHash": hash_, "rm._report.GameHash": hash_}
+            g.mod.side_effect = lambda name: "rm"
+            g.get.side_effect = lambda target, path: values[path]
+
+            def bridge(*lines, **k):
+                out = []
+                if lines[0].startswith("newrun"):
+                    values["rm._pickedCfg.Value"] = values["rm._lastPlayedCfg.Value"] = lines[0].split()[1]
+                    if fails:
+                        raise E.Fail("the start failed")
+                m = re.match(r'set \S+ (\S+) "(.*)"$', lines[0])
+                if m:
+                    values[m.group(1)] = m.group(2)
+                if "KnownGameHashes" in lines[0]:
+                    out = ["list", "  [0] " + hash_]
+                return [mock.Mock(error=None, lines=out)]
+            g.run.side_effect = bridge
+            with mock.patch.object(E, "to_title"), mock.patch.object(E, "load_slot"):
+                if fails:
+                    with self.assertRaises(E.Fail):
+                        j.run(t)
+                else:
+                    j.run(t)
+                    self.assertEqual(t.attempts, ["a-1"])
+            self.assertEqual((values["rm._pickedCfg.Value"], values["rm._lastPlayedCfg.Value"]), ("mine", ""))
+
     def test_the_run_file_takes_a_new_game_category_not_the_picked_one(self):
         j, t, g = self.journey("")
         values = {"rm._categories.Count": "2", "rm._categories[0].StartsAsNewGame": "False",

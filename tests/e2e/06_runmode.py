@@ -18,6 +18,8 @@ LISTS = ["OtherPlugins", "OtherPatchers", "OtherCode", "ForeignPatches", "Cheats
 # (Normal), unchanged, 2026-12-02. The spot carries no `startstate` line.
 STATE = Path(__file__).parent / "states" / "normal.fosave"
 SPOT = "e2e-run-normal"
+# What `newrun` writes to the runner's config: the category picked, and the LAST PLAYED tag.
+KEPT = ("_pickedCfg", "_lastPlayedCfg")
 
 
 def new_game_category(g, rm):
@@ -89,7 +91,7 @@ run      = Any%%
 def run(t):
     g = t.game
     rm = g.mod("runmode")
-    picked = g.get(e2e.PLUGIN, rm + "._pickedCfg.Value")
+    found = dict((name, g.get(e2e.PLUGIN, "%s.%s.Value" % (rm, name))) for name in KEPT)
     try:
         if g.get("static:ForestOverlay.Core.PracticePack", "Loaded").lower() == "true":
             practice_file(t, g, rm)
@@ -97,6 +99,8 @@ def run(t):
             run_file(t, g, rm)
     finally:
         e2e.to_title(t)
-        if g.get(e2e.PLUGIN, rm + "._pickedCfg.Value") != picked:   # newrun picked its own category
-            g.run('set %s %s._pickedCfg.Value "%s"' % (e2e.PLUGIN, rm, picked))
+        for name in KEPT:
+            path = "%s.%s.Value" % (rm, name)
+            if g.get(e2e.PLUGIN, path) != found[name]:
+                g.run('set %s %s "%s"' % (e2e.PLUGIN, path, found[name]))
         e2e.load_slot(t)  # leave the game in Slot 1's world, as the suite found it
