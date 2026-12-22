@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
@@ -46,7 +47,7 @@ namespace ForestOverlay.Modules
 
         private PracticeModule.Place _before;
         private bool _placeKept;
-        private readonly PlayerKeep _statsBefore = new PlayerKeep();   // ... and the stats they had
+        private readonly PlayerKeep _statsBefore = new PlayerKeep();   // ... and the stats and inventory they had
         private bool _fromTitle;          // WATCH was pressed at the title: _placeKept has no place in _before
         private Segment _titleSpot;       // ... the spot whose start the runner ends at
         private CaveState _titleCave;     // ... and the cave state its restore left
@@ -141,7 +142,9 @@ namespace ForestOverlay.Modules
             {
                 _before = _practice.HerePlace("a replay");
                 _before.Hands = hands;
-                string lost = _statsBefore.TakeStats();
+                // The inventory too: the restored start's is not theirs (author, 2026-12-22: "of course
+                // you'd get your own inventory back"); the held items come back by Place.Hands.
+                string lost = _statsBefore.Take();
                 if (lost.Length > 0) Ctx.Log.LogWarning("Replay camera: stats not kept - " + lost + ".");
             }
             else _statsBefore.Forget();
@@ -441,8 +444,12 @@ namespace ForestOverlay.Modules
             // off: the timer drops events a little longer.
             _quietUntil = Time.frameCount + 2;
             if (_fromTitle) { StayAtStart(); return; }
-            Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(_before) + ".");
-            if (_statsBefore.Has) Ctx.Log.LogInfo("Replay camera: stats as before - " + _statsBefore.Restore() + ".");
+            // The watcher's item counts go back between the start's hands put away and theirs filled
+            // (an item in the hand reads 0 in the bag's list; T-1343).
+            PlayerKeep items = _statsBefore.ItemsOnly();
+            Func<string> bag = items == null ? null : (Func<string>)delegate { return items.RestoreItems(); };
+            Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(_before, bag) + ".");
+            if (_statsBefore.Has) Ctx.Log.LogInfo("Replay camera: stats as before - " + _statsBefore.RestoreStats() + ".");
             _statsBefore.Forget();
             ArmAgain();
             ShowSpotAgain();
