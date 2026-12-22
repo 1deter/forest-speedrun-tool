@@ -42,13 +42,21 @@ packs).
   the mock has something the file does not.
 - `old: true` puts a page in `#view.old`, where `old.css` (the look before the
   redesign) applies and `style.css` does not. A redesigned page drops the
-  flag. When the last page has (admin: T-0607), `old.css` and `oldparts.js` go.
+  flag. When the last page has (admin: T-0607), `old.css` goes.
 - `practice.js`: also the one search of RUNS and PRACTICE: a list page draws
   itself as `show(listSearch(<its own table>))` (docs/website.md *Spot
   categories*).
 - `replay.js`: `ReplayBar`, the one replay bar of a spot's and a run's page
   (its use is in the file's head). It has the clock, keys, speed and view
   words; the page draws the map from `onTime` / `onView`.
+- `replaymap.js`: `ReplayMap`, the map of those two pages with FULL SCREEN,
+  the views and the bar in one (its use is in the file's head). It draws with
+  `map.js` (2D) and `map3d.js` (3D and FOLLOW, loaded when first opened).
+  One map for everyone: no options on it (author, 2026-12-19).
+- `spot.js`: a runner's dot puts the run on the map, the row picks whose
+  splits show. VS is by default the record (for the record: the next run on
+  the map); its list is best segments, the record, the reader's own best and
+  the runs on the map. Gold = nobody did the segment faster.
 - RUNS and a board (T-1300): `home.js` (`runRows()` = the list's rows as
   text, for the search too) and `category.js` (`rulesBand()` = a category's
   rules as the band a run's page also shows); docs/website.md *A category's board*.

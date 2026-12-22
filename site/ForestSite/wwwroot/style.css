@@ -173,7 +173,7 @@ kbd { display: inline-block; font: 600 11px Montserrat, sans-serif; color: var(-
 .cats.spots.out, .cats.pb3 { grid-template-columns: 1fr repeat(2, max-content); }   /* .pb3 = BEST RUNS */
 .board { grid-template-columns: max-content 1fr repeat(2, max-content); }                       /* rank, runner, time, date */
 .board.runs { grid-template-columns: repeat(2, max-content) 1fr repeat(2, max-content); }       /* + the dot */
-.board.splits { grid-template-columns: 1fr repeat(3, max-content); margin-top: 26px; }          /* split, delta, segment, time */
+.board.splits { grid-template-columns: minmax(0, 1fr) repeat(3, max-content); margin-top: 26px; }   /* split, delta, segment, time */
 .board.csplits { grid-template-columns: 1fr repeat(4, max-content); }
 .cats.lst, .cats.spots { margin-top: 22px; }
 .cats.spots .bhead:not(:first-child) { margin-top: 22px; }   /* a band per group */
@@ -196,9 +196,11 @@ kbd { display: inline-block; font: 600 11px Montserrat, sans-serif; color: var(-
 .rrow.own .n { color: var(--yellow); }
 .rrow .n a::after { content: none; }
 
-/* splits */
+/* splits; .vs .who = the name compared to, cut when it is long */
+.board.splits .brow > .nm { white-space: normal; overflow-wrap: anywhere; }   /* a long split name takes two lines */
 .board.splits .inl { display: block; grid-column: 1 / -1; padding: 0; margin: 0; border-bottom: 0; }
 .vs { position: relative; }
+.vs .who { display: inline-block; max-width: 13em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
 .vs:hover { color: var(--yellow); }
 .vs::before { content: ""; position: absolute; inset: -12px -6px; }
 .dl.g { color: var(--green); } .dl.r { color: var(--red); } .dl.gold { color: var(--gold); }
@@ -223,7 +225,14 @@ kbd { display: inline-block; font: 600 11px Montserrat, sans-serif; color: var(-
 .spotgrid { margin-top: 20px; }
 .datacol { margin-top: 26px; }
 .mapbox { position: relative; background: #0b1114; overflow: hidden; height: min(560px, 62vw); }
-.map { display: block; width: 100%; height: 100%; }
+.map { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.map.drag { cursor: grabbing; }
+.stage { position: absolute; inset: 0; }   /* replaymap.js: the maps, here or in full screen */
+/* the name of the marker or structure under the pointer; a few words over the map when it shows no run */
+.maptip { position: absolute; z-index: 1; max-width: min(320px, calc(100% - 8px)); padding: 3px 8px; background: rgba(0,0,0,.84); color: var(--white); font-size: 13px; line-height: 1.35; pointer-events: none; }
+canvas[hidden] + .maptip { display: none; }
+.mapnote { position: absolute; left: 0; right: 0; bottom: 14px; padding: 0 24px; text-align: center; font-size: 15px; pointer-events: none; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px rgba(0,0,0,.8)); }
+.mapnote:empty { display: none; }
 .map text { paint-order: stroke; stroke: #000; stroke-width: 3px; stroke-linejoin: round; fill: #fff; }
 @media (min-width: 1200px) {
   .spotgrid { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 0 44px; align-items: start; }
@@ -266,6 +275,8 @@ kbd { display: inline-block; font: 600 11px Montserrat, sans-serif; color: var(-
 .rb .keys span kbd:last-of-type { margin-right: 8px; }
 .rb .vw kbd { margin-right: 12px; }
 
+.rb.still :is(.tl, .lf, .spd), .rb.still .keys span:nth-child(-n+5) { display: none; }   /* nothing to play: only the views are left */
+.rb.still .vw { margin-left: auto; }
 .older { margin-top: 16px; font-size: 13px; color: var(--grey); }
 .older a { position: relative; text-decoration: underline; text-underline-offset: 3px; }
 .older a:hover { color: var(--yellow); }
@@ -273,6 +284,9 @@ kbd { display: inline-block; font: 600 11px Montserrat, sans-serif; color: var(-
 /* --- full screen: the replay over the whole window (body.fs) ----------------- */
 
 body.fs { display: block; height: 100vh; height: 100dvh; overflow: hidden; position: relative; }
+body.fs > :not(.fsview) { display: none; }
+.fsview:focus { outline: none; }
+.fsmap .mapnote { bottom: 130px; }   /* over the bar and its keys */
 .fsmap { position: absolute; inset: 0; background: #0b1114; }
 .fstop { position: absolute; left: 24px; right: 24px; top: 16px; display: flex; align-items: baseline; gap: 32px; }
 .fst { font-size: 22px; font-weight: 500; text-transform: uppercase; }
@@ -286,6 +300,7 @@ body.fs { display: block; height: 100vh; height: 100dvh; overflow: hidden; posit
 .lrow .n { max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lrow.own .n { color: var(--yellow); }
 .lrow .sp { font-size: 13px; padding-right: 0; }
+.lrow.off > :is(.n, .tm) { color: #999; }
 .fsbar { position: absolute; left: 24px; right: 24px; bottom: calc(14px + env(safe-area-inset-bottom)); }
 .fsbar.rb { margin-top: 0; }
 .fsbar .tl { background: rgba(0,0,0,.55); }
@@ -317,6 +332,8 @@ body.fs { display: block; height: 100vh; height: 100dvh; overflow: hidden; posit
 .modb .quiet { margin: 8px 0 0 19px; }
 .modb.ev div { display: flex; gap: 16px; font-size: 14px; color: var(--dim); padding: 5px 0; font-variant-numeric: tabular-nums; }
 .modb.ev span { color: var(--grey); min-width: 9ch; }
+.modb.ev b { font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
+.modb .report { margin: 10px 0 0; padding: 10px; max-height: 340px; overflow: auto; background: #141414; font: 500 12px/1.5 ui-monospace, Consolas, monospace; color: var(--dim); white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* --- the small pages: INSTALL, sign in, account, not found -------------------- */
 
@@ -427,8 +444,9 @@ body.fs { display: block; height: 100vh; height: 100dvh; overflow: hidden; posit
   .cats, .cats.out, .cats.spots, .cats.spots.out { grid-template-columns: 1fr max-content; }
   .cats .g, .cats .pb, .cats.spots .bhead > span:not(:first-child):not(.rec) { display: none; }
   .board { grid-template-columns: max-content 1fr max-content; }
-  .board.splits { grid-template-columns: 1fr repeat(2, max-content); }
-  .board .dt, .board.splits .sg { display: none; }
+  .board.splits { grid-template-columns: minmax(0, 1fr) repeat(2, max-content); }
+  .board .dt, .board.splits .sg, .vs .seg { display: none; }
+  .vs .who { max-width: 8em; }
   .rules dl { font-size: 14px; }
 
   .mapbox .map text, .rb .keys, .rw .vw kbd, .rw .lf i, .rw .spd i { display: none; }

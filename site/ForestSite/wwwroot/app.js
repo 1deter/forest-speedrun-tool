@@ -155,7 +155,7 @@ window.addEventListener("beforeunload", e => { if (unsaved && unsaved.dirty()) {
 // address and gone to as soon as the page is long enough.
 history.scrollRestoration = "manual";
 let backTo = 0, keepAt = 0;
-function keepPlace() { history.replaceState({ ...history.state, y: Math.round(scrollY) }, ""); }
+function keepPlace() { if (!document.body.classList.contains("fs")) history.replaceState({ ...history.state, y: Math.round(scrollY) }, ""); }
 window.addEventListener("scroll", () => {
   if (backTo) return;
   clearTimeout(keepAt);

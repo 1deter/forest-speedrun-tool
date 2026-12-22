@@ -12,10 +12,9 @@ go to decisions.md; feature detail goes here.
 - `site/ForestSite`: `Store` (SQLite + gzip run files), `Runs` (upload
   rules, the
   JSON), `Program` (endpoints, rate limits, admin). Pages in `wwwroot`:
-  spot list with search, a spot (map: zones, lines, ghost dots, play /
-  scrub / speed; runners board with map toggles; splits vs #1 or best
-  segments, LiveSplit colours; .run download; older route versions as
-  chips), about. Phone width checked.
+  spot list with search, a spot (map: zones, lines, ghost dots, the replay
+  bar, full screen; runners board with map toggles; splits against a chosen
+  run or the best segments; older route versions as links), about. Phone width checked.
 - `site/ForestSite.Tests`: 16 end-to-end tests (register, upload, board,
   golds, duplicates, refusals, moved zone = new route, flag, community,
   submissions + replace + refusals, page routes, admin tokens / log, spot
@@ -299,8 +298,10 @@ with a Water switch.
 ## The 3D world (2026-09-28)
 
 The game's own models and collision in the spot page's 3D view
-(`wwwroot/world3d.js`, switches per kind - Trees / Rocks / Props / Pickups,
-`kindOf`: layer + mesh / material names, 2026-10-01 - and Collision), streamed in 250 m
+(`wwwroot/world3d.js`; every kind of model - trees, rocks, props, pickups,
+`kindOf`: layer + mesh / material names - and no collision; the switches went
+with the redesign, T-1289: one look for everyone, `forest3d.world.show(kind,
+on)` for a check), streamed in 250 m
 chunks within 700 m of the camera's target, one InstancedMesh per model.
 
 1. **Pooled objects** (game, bridge, <1 s): `call
@@ -350,7 +351,7 @@ chunks within 700 m of the camera's target, one InstancedMesh per model.
   in 22 s; uploaded as 168 files, 60.4 MB): the live Labskip view measured
   **60 world requests (59 `b/` + world.json), 42.0 MB, 4 s** on a desktop
   (`SITE=https://forest.deter.cloud site-measure.py view live desktop`), the
-  same picture; Collision loads on its click. Versions 1 (one file per
+  same picture; Collision loaded on its click (the switch went with T-1289). Versions 1 (one file per
   mesh) and 2 (`p/` mesh packs + `q/` texture packs) are still read; a page older than
   version 3 shows no world for its json (no errors) - deploy the site
   before uploading one.
@@ -450,7 +451,8 @@ chunks within 700 m of the camera's target, one InstancedMesh per model.
   committed. Before (same day): 60
   phone-only copies within 2 cm (70.6M -> 67.9M; a quarter everywhere had
   holed the trees and sunk Cave 6's floor).
-- **Collision is fetched when switched on** (2026-10-02): every collider's
+- **Collision is fetched when shown** (2026-10-02; since T-1289 only
+  `world.show("collision", true)` from the console or a script asks for it): every collider's
   mesh was fetched and built, hidden; now a rebuild that finds a collision
   mesh missing fetches it ("loading...") and builds the model when it is here.
 - `python scripts/world_pack.py test` checks a synthetic world round-trips
@@ -585,8 +587,8 @@ What the export decides (details: gotchas 64-67):
   sheet over the cave view; now clipped and faded with the surface. The
   sinkhole's pool stays with its floor (not faded). Checked headless
   (`site-look.py eval`, KEEPRUNS=1, under BigLake) before / after.
-- **Water button**: a `-dry` layer hides the sea plane, the lakes and
-  their `LakeFake` planes (`World.setWater`).
+- The Water button (a `-dry` layer hid the sea and the lakes) went with the
+  redesign (T-1289): the water is always drawn.
 - **South at the top** (author, 2026-10-01): 2D draws turned 180 degrees
   (`map.js` `UP`, `toScreen` / `fromScreen` / `blit`), the 3D fit looks
   from the north (`yaw` pi).
@@ -678,8 +680,7 @@ cave, *Follow*'s camera sat inside the rock and a wall covered part of the
 view - **fixed 2026-10-02**: `World3D.firstHit` finds the first solid rock /
 prop face (no cut-outs, front faces only) on the line ghost -> camera, and
 Follow pulls the camera 0.4 m in front of it at once (eases back out;
-closer than 4 m it aims lower so the ghost stays on screen). Not the
-collision meshes (fetched only with Collision on) but the drawn ones, by
+closer than 4 m it aims lower so the ghost stays on screen). Not the collision meshes (never fetched) but the drawn ones, by
 instance sphere, then triangles in groups of 32 with a box each (made once
 per mesh): ~0.2 ms a test (all triangles: ~13 ms). The cut plane alone
 left the 4 m in front of the ghost. Checked headless on 1st logboost's runs
@@ -702,13 +703,8 @@ Standard textures keep smoothness (0); colour and alpha now shrink apart
 
 Open: the web replay as fast
 as possible (author, 2026-10-02) - **started**: the 3D view draws at one
-pixel per CSS pixel with no antialiasing by default; its **Detail** button
-(beside Collision, `forest.map3d.detail` in localStorage, `Map3D.sharp`;
-it was `this.detail` at first - the terrain patch's own name, so with Detail
-on the patch was a boolean: the two console errors in `buildDetail` /
-`detailTexture`, and no patch; renamed 2026-10-02) draws at the
-screen's density (max 2) and antialiases after a reload (a WebGL context
-attribute) - more fast-by-default switches can join it (texture size, draw
+pixel per CSS pixel with no antialiasing (the *Detail* button that drew
+sharper went with the redesign, T-1289) - more can join it (texture size, draw
 distance); pickups spawned at run time and the player's random sticks / rocks are missing. The photo map's `aerial.json` is still read once per page
 (map.js): a tab open across an aerial upload gets 404 tiles (holes) until
 a reload.
@@ -1222,9 +1218,8 @@ older readers' indices hold (`ApiTests` *Upload_ThenBoardShowsEachRunnersBest*).
   one `THREE.Points` (a diamond shader, fixed pixel size, not depth
   tested - as the ghosts), hover / tap as in 2D (the label placed by
   projecting the marker each render).
-- **Buildings / Markers** switches beside the map's other buttons
-  (`markSwitches` in oldparts.js), shown only when the focused run has some,
-  kept per browser (`forest.mapBuildings` / `forest.mapMarkers`).
+- Always shown (the Buildings / Markers switches went with the redesign,
+  T-1289: one map for everyone).
 - Checked on a local copy with a test run (`b|` / `e|` lines): desktop and
   375 px, 2D and 3D, hover, tap, switches, hiding the run's line; no
   console error or CSP report. Not seen with a real run from the game yet.
@@ -1359,7 +1354,9 @@ Tests: `site/ForestSite.Tests/ProblemReportTests.cs` (fake Discord).
 2. ~~A spot submission button in Practice; an admin page~~ done
    (v0.24.158-159; the author submitted and rejected one live).
 3. ~~The player's state at a point of a run~~ done (2026-09-27, site
-   only): the spot page's *State* panel shows the selected run at the
+   only), cut with the redesign (author, 2026-12-19: the tool's own replay
+   shows it; T-1289) - the API still serves it. It was: the spot page's
+   *State* panel shows the selected run at the
    scrub time; a click on a line jumps there (that run, that moment).
    `/api/runs/{id}` serves `state: {channels, samples: [[t, v...]]}` -
    a preset (`Runs.ShownChannels`: health, stamina, energy, fullness,
@@ -1387,8 +1384,7 @@ Tests: `site/ForestSite.Tests/ProblemReportTests.cs` (fake Discord).
    `wwwroot/terrain/` (map.jpg 2048 px relief, heights.u16 1025^2,
    terrain.json; sea level 41.5 = Ceto `Ocean.level`); map.js draws it
    under the grid, fades it with "UNDERGROUND" while every ghost is 3 m+
-   below the ground (caves, endgame), and draws the 12 plane crash sites
-   (`PlaneCrashLocations.finalPositions`, HullRef). Heights checked
+   below the ground (caves, endgame). Heights checked
    against `Terrain.SampleHeight` at 4 points. **Aerial photo layer**
    (2026-09-27, site only): map.js draws the tiles of `/aerial/` (bake:
    `scripts/aerial-bake.py`, upload: `FOREST_SITE_ADMIN_TOKEN=... python

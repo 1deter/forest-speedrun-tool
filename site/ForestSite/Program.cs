@@ -780,7 +780,7 @@ bool MaySeeAttempt(HttpRequest r, string id)
 }
 
 api.MapGet("/attempts/{id}", (HttpRequest r, string id) =>
-    MaySeeAttempt(r, id) && attempts.View(id) is { } a ? Results.Json(a) : Problem(404, "no such attempt")).RequireRateLimiting("read");
+    MaySeeAttempt(r, id) && attempts.View(id, store.SessionRunner(r.Cookies[SessionCookie]), speedrunRuns) is { } a ? Results.Json(a) : Problem(404, "no such attempt")).RequireRateLimiting("read");
 
 api.MapGet("/attempts/{id}/log", (HttpRequest r, string id) =>
     ForestOverlay.Data.AttemptChain.IsAttemptId(id) && MaySeeAttempt(r, id) && attempts.LogText(id) is { } t
