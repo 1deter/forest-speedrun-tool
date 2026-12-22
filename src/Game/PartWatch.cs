@@ -71,6 +71,12 @@ namespace ForestOverlay.Game
             public readonly List<int> Inside = new List<int>();   // what lay under InsidePos before, and what is followed
         }
 
+        private struct Pose
+        {
+            public Vector3 P;
+            public Quaternion R;
+        }
+
         private struct Beside
         {
             public Component Owner;
@@ -93,6 +99,9 @@ namespace ForestOverlay.Game
         private static readonly List<Transform> Bodies = new List<Transform>();
         private static readonly Collider[] Hits = new Collider[128];
         private static readonly Dictionary<int, Beside> OwnerOf = new Dictionary<int, Beside>();
+        // How each log stood when it first moved in this run: its name in the
+        // recording, also once a gate stands open.
+        private static readonly Dictionary<int, Pose> First = new Dictionary<int, Pose>();
         private static readonly List<PartKind> NearKinds = new List<PartKind>();
         private static ManualLogSource _log;
         private static Harmony _harmony;
@@ -153,6 +162,7 @@ namespace ForestOverlay.Game
         {
             Now.Clear();
             OwnerOf.Clear();
+            First.Clear();
             _nearNext = 0f;
             _camsNext = 0f;
             _said = false;
@@ -351,10 +361,19 @@ namespace ForestOverlay.Game
             if (s.Track != null) return s.Track;
             string sort = s.Sort == "gone" ? PartTrack.Switch : s.Sort == "held" ? PartTrack.Piece : s.Sort;
             bool own = (f.Kind.OnPlayer || f.Kind.Each) && s.At != null;
-            Vector3 p = own ? s.P : f.P;
+            Pose at;
+            at.P = own ? s.P : f.P;
+            at.R = own ? s.R : f.R;
+            if (own && f.Kind.Each)
+            {
+                Pose first;
+                int id = s.At.GetInstanceID();
+                if (First.TryGetValue(id, out first)) at = first; else First[id] = at;
+            }
+            Vector3 p = at.P;
             PartTrack found = set.Find(f.Kind.Owner, s.Key, p);
             if (found != null && found.Sort != sort) found = null;
-            s.Track = found ?? set.Begin(s.LastT, sort, f.Kind.Owner, s.Key, f.Kind.OnPlayer && own ? TransformPath.Of(s.At) : f.Path, p, Of(own ? s.R : f.R));
+            s.Track = found ?? set.Begin(s.LastT, sort, f.Kind.Owner, s.Key, f.Kind.OnPlayer && own ? TransformPath.Of(s.At) : f.Path, p, Of(at.R));
             if (s.Track == null) s.Done = true;
             return s.Track;
         }

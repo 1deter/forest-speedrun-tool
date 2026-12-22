@@ -35,7 +35,7 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     internal sealed class PartStage
     {
-        private const float Reach = 1f;          // from where the owner stood, metres
+        private const float Reach = 0.3f;        // from where the owner stood, metres
         private const float Near = 80f;          // looked for again this near the camera
         private const float LookEvery = 0.5f;
         private const int ChecksAFrame = 40;
@@ -174,7 +174,8 @@ namespace ForestOverlay.Game
                 a.Skins = PartTable.Materials(t.Owner, a.Member);
             }
             for (int i = 0; i < _actors.Count; i++)
-                if (_actors[i].Owner == null && _actors[i].Kind.Built) _actors[i].Logs = LogsOf(_actors[i]);
+                if (_actors[i].Kind.Built) _actors[i].Logs = LogsOf(_actors[i]);
+            for (int i = 0; i < _actors.Count; i++) if (_actors[i].Logs >= 0 && _actors[i].Owner != null) Cover(_actors[i]);
             for (int i = 0; i < _actors.Count; i++)
             {
                 Actor a = _actors[i];
@@ -371,6 +372,27 @@ namespace ForestOverlay.Game
             return all;
         }
 
+        // The run built it and it still stands here, as the run left it: the
+        // run's own model shows it, so the live one is not drawn meanwhile.
+        private void Cover(Actor a)
+        {
+            GameObject live = a.Owner.gameObject;
+            if (a.Kind.Ridden)
+            {
+                PartTable.Objects(a.Owner, "_rb", _objects);
+                if (_objects.Count > 0 && _objects[0] != null) live = _objects[0];
+            }
+            StandIn s = null;
+            for (int i = 0; i < _standIns.Count && s == null; i++) if (_standIns[i].Holder == null && ReferenceEquals(_standIns[i].Live, live)) s = _standIns[i];
+            if (s == null)
+            {
+                s = new StandIn();
+                s.Live = live;
+                _standIns.Add(s);
+            }
+            s.For.Add(a);
+        }
+
         /// The prefab a recorded building came from: the owner's scene path ends
         /// in the prefab's own.
         private Component PrefabOf(Actor a)
@@ -477,7 +499,12 @@ namespace ForestOverlay.Game
             // The holder at the origin until here: now so that the owner stands as recorded.
             s.Holder.transform.rotation = turn;
             s.Holder.transform.position = first.Track.P - turn * place;
-            if (!live && Draws(g)) s.Building = BuildingOf(first, root, g.transform.position);
+            if (live)
+            {
+                Component from = PrefabOf(first);
+                root = from != null ? from.transform.root.gameObject : null;
+            }
+            if (Draws(g)) s.Building = BuildingOf(first, root, g.transform.position, live ? 5f : 30f);
             _standIns.Add(s);
         }
 
@@ -492,7 +519,7 @@ namespace ForestOverlay.Game
 
         // Which of the run's buildings a stand-in is. A raft drifts between its
         // last log and the first oar: the nearest of its kind then.
-        private int BuildingOf(Actor a, GameObject prefab, Vector3 place)
+        private int BuildingOf(Actor a, GameObject prefab, Vector3 place, float drift)
         {
             string why;
             Dictionary<string, GameObject> prefabs = BuildingPrefabs.Read(out why);
@@ -505,7 +532,7 @@ namespace ForestOverlay.Game
                 if (b.State != state || b.T > a.Track.From + 1f || Taken(i)) continue;
                 GameObject g;
                 bool kind = prefabs != null && b.Kind != null && prefabs.TryGetValue(b.Kind, out g) && ReferenceEquals(g, prefab);
-                float d = (b.P - place).sqrMagnitude, reach = kind && a.Kind.Ridden ? 30f : 0.3f;
+                float d = (b.P - place).sqrMagnitude, reach = kind && a.Kind.Ridden ? drift : 0.3f;
                 if (d < at && d < reach * reach) { at = d; best = i; }
             }
             return best;
@@ -614,32 +641,46 @@ namespace ForestOverlay.Game
                 up &= !gone;
                 if (s.Holder != null && s.Holder.activeSelf != up) s.Holder.SetActive(up);
                 if (s.Live == null) continue;
-                if (!up) Draw(s.Off, s.Dark);
+                if (s.Holder == null)
+                {
+                    // Only while the run's own model is there to see (the setting, a box).
+                    bool seen = false;
+                    for (int k = 0; k < s.For.Count && !seen; k++) seen = s.For[k].Model != null && s.For[k].Target != null;
+                    up &= seen;
+                }
+                if (!up && !s.Gone) Draw(s.Off, s.Dark);
                 else if (s.Off.Count == 0) Hide(s.Live, s.Off, s.Dark);
                 else for (int k = 0; k < s.Off.Count; k++) if (s.Off[k] != null && s.Off[k].enabled) s.Off[k].enabled = false;
             }
-            for (int i = 0; i < _actors.Count; i++)
-            {
-                Actor a = _actors[i];
-                if (a.Failed) continue;
-                try
-                {
-                    if (!a.Track.Shown(t)) { if (a.On) Release(a); continue; }
-                    if (a.Target == null && a.Logs >= 0) Bind(a);
-                    // A piece flies on when what it was copied from has gone.
-                    if (a.Target == null && !(a.Track.Sort == PartTrack.Piece && a.Copy != null)) { if (a.On) Forget(a); continue; }
-                    if (!a.On) { Hold(a); a.On = true; }
-                    Pose(a, t);
-                }
-                catch (Exception e)
-                {
-                    a.Failed = true;
-                    try { Release(a); }
-                    catch (Exception) { }
-                    Say("'" + a.Kind.Owner + " " + a.Track.Key + "' is not shown, " + e.GetType().Name + ": " + (e.InnerException ?? e).Message);
-                }
-            }
+            // The newest first, as in Clear: two can hold one log.
+            for (int i = _actors.Count - 1; i >= 0; i--) if (_actors[i].On && !_actors[i].Track.Shown(t)) Guard(_actors[i], t, true);
+            for (int i = 0; i < _actors.Count; i++) if (!_actors[i].Failed && _actors[i].Track.Shown(t)) Guard(_actors[i], t, false);
             HideAgain();
+        }
+
+        private void Guard(Actor a, float t, bool over)
+        {
+            try
+            {
+                if (over) { Release(a); return; }
+                if (a.Target == null && a.Logs >= 0)
+                {
+                    // Its model was made anew: found again as it is now.
+                    if (a.On) Forget(a);
+                    Bind(a);
+                }
+                // A piece flies on when what it was copied from has gone.
+                if (a.Target == null && !(a.Track.Sort == PartTrack.Piece && a.Copy != null)) { if (a.On) Forget(a); return; }
+                if (!a.On) { Hold(a); a.On = true; }
+                Pose(a, t);
+            }
+            catch (Exception e)
+            {
+                a.Failed = true;
+                try { Release(a); }
+                catch (Exception) { }
+                Say("'" + a.Kind.Owner + " " + a.Track.Key + "' is not shown, " + e.GetType().Name + ": " + (e.InnerException ?? e).Message);
+            }
         }
 
         // The live thing went (its scene did): nothing to put back.
