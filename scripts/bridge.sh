@@ -10,7 +10,8 @@
 # running with Settings -> "Test bridge" ticked (or TestBridge = true
 # under [Diagnostics] in the plugin's .cfg).
 #
-# The bridge folder: $FOREST_BRIDGE, else <FOREST_ROOT>/BepInEx/config/
+# The bridge folder: the test copy a .forest-root names (scripts/game-copy.py),
+# else $FOREST_BRIDGE, else <FOREST_ROOT>/BepInEx/config/
 # ForestOverlay/bridge (FOREST_ROOT is User-scope on the author's machine
 # and not inherited by tool shells, so it is read from the registry).
 set -euo pipefail

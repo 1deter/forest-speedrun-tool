@@ -2,6 +2,7 @@
 
     python scripts/game-copy.py make C:\\ForestCopies\\2 --number 2 --slot 4   # copy the game, aim this checkout at it
     python scripts/game-copy.py status                                       # what this checkout drives
+    python scripts/game-copy.py use C:\\ForestCopies\\2 --slot 5               # aim this checkout at a copy made before
     python scripts/game-copy.py off                                          # aim this checkout at the install again
 
 Run `make` from a second worktree, never the main checkout: it writes .forest-root there, and from then on
@@ -68,9 +69,11 @@ def size_of(source):
 
 
 def worktrees(checkout):
-    """Every checkout of this repo, from git; none outside a repo."""
-    out = subprocess.run(["git", "worktree", "list", "--porcelain"], cwd=checkout, capture_output=True, text=True).stdout
-    return [l[len("worktree "):] for l in out.splitlines() if l.startswith("worktree ")]
+    """Every checkout of this repo, from git."""
+    r = subprocess.run(["git", "worktree", "list", "--porcelain"], cwd=checkout, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise CopyError("git cannot list the worktrees, so another copy could have this number or slot: %s" % r.stderr.strip())
+    return [l[len("worktree "):] for l in r.stdout.splitlines() if l.startswith("worktree ")]
 
 
 def taken_by(checkouts, number, slot):
@@ -95,18 +98,11 @@ def make(source, dest, number, slot, checkout=G.ROOT, free=None, checkouts=None)
         raise CopyError("%s is a test copy itself - run `off` first" % source)
     if number < 2:
         raise CopyError("the author's install is game 1: a copy's number starts at 2")
-    if slot == 1:
-        raise CopyError("slot 1 is the author's install's: its e2e suite loads and restores it")
-    other = taken_by(worktrees(checkout) if checkouts is None else checkouts, number, slot)
-    if other:
-        raise CopyError("%s already drives a copy with number %d or save slot %d - pick others" % (other, number, slot))
+    check_free(number, slot, checkout, checkouts)
     if inside(dest, source) or inside(source, dest):
         raise CopyError("the copy must be outside the game folder %s" % source)
     if os.path.exists(dest):
         raise CopyError("%s exists already - pick another folder; nothing was changed" % dest)
-    if os.path.isdir(os.path.join(checkout, ".git")):
-        raise CopyError("this is the main checkout, which drives the author's install: run it from a second "
-                        "worktree (git worktree add ../forest-game-%d <branch>)" % number)
     need = size_of(source)
     parent = os.path.dirname(os.path.abspath(dest))
     os.makedirs(parent, exist_ok=True)
@@ -131,8 +127,36 @@ def make(source, dest, number, slot, checkout=G.ROOT, free=None, checkouts=None)
     # Started outside its Steam library folder, the game learns its app id from this file.
     write(os.path.join(dest, "steam_appid.txt"), STEAM_APP_ID)
     write(os.path.join(dest, G.COPY_MARKER), "%d\nA test copy made by scripts/game-copy.py; safe to delete.\n" % number)
-    write(os.path.join(checkout, G.FILE), "%s\nslot=%d\n" % (os.path.abspath(dest), slot))
+    aim(dest, slot, checkout)
     return need
+
+
+def check_free(number, slot, checkout, checkouts=None):
+    """Refuses the main checkout, slot 1, and a number or slot another checkout's copy has."""
+    if os.path.isdir(os.path.join(checkout, ".git")):
+        raise CopyError("this is the main checkout, which drives the author's install: run it from a second "
+                        "worktree (git worktree add ../forest-game-%d <branch>)" % number)
+    if slot == 1:
+        raise CopyError("slot 1 is the author's install's: its e2e suite loads and restores it")
+    here = os.path.realpath(checkout)
+    others = [c for c in (worktrees(checkout) if checkouts is None else checkouts) if os.path.realpath(c) != here]
+    other = taken_by(others, number, slot)
+    if other:
+        raise CopyError("%s already drives a copy with number %d or save slot %d - pick others, or run "
+                        "`game-copy.py off` there when nobody works in it" % (other, number, slot))
+
+
+def aim(dest, slot, checkout):
+    write(os.path.join(checkout, G.FILE), "%s\nslot=%d\n" % (os.path.abspath(dest), slot))
+
+
+def use(dest, slot, checkout=G.ROOT, checkouts=None):
+    """Aims `checkout` at a copy made before."""
+    number = G.copy_number(dest)
+    if not number:
+        raise CopyError("%s is no test copy (no %s in it)" % (dest, G.COPY_MARKER))
+    check_free(number, slot, checkout, checkouts)
+    aim(dest, slot, checkout)
 
 
 def write(path, text):
@@ -155,6 +179,9 @@ def main(argv=None):
     m.add_argument("--number", type=int, default=2, choices=(2, 3), help="2 or 3: its lock is game-<number>")
     m.add_argument("--slot", type=int, required=True, choices=range(2, 6),
                    help="the save slot its tests load; not one another game uses (1 is the install's)")
+    u = sub.add_parser("use")
+    u.add_argument("dest")
+    u.add_argument("--slot", type=int, required=True, choices=range(2, 6))
     sub.add_parser("status")
     sub.add_parser("off")
     a = ap.parse_args(argv)
@@ -163,6 +190,9 @@ def main(argv=None):
             size = make(G.game_root(), a.dest, a.number, a.slot)
             print("copied %.1f GB" % (size / 1e9))
             print("a `forest` MCP server already running for this checkout still drives the old game: reconnect it")
+        elif a.cmd == "use":
+            use(a.dest, a.slot)
+            print("reconnect a running `forest` MCP server of this checkout")
         elif a.cmd == "off":
             path = os.path.join(G.ROOT, G.FILE)
             if os.path.exists(path):

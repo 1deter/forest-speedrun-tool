@@ -697,7 +697,7 @@ def main(argv=None):
     L = shared_locks()
     lock = G.lock_name(str(GAME_ROOT))
     try:
-        took = L.take_lock(lock, a.by, wait=a.wait, pid=os.getpid(), say=lambda m: print("e2e: " + m, flush=True))
+        took = L.take(lock, a.by, wait=a.wait, pid=os.getpid(), say=lambda m: print("e2e: " + m, flush=True))
     except L.LoopError as e:
         print("e2e: cannot start - %s" % str(e).replace("\n", " / "))
         return 2

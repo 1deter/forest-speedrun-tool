@@ -364,8 +364,9 @@ open / closed, `X-Live-Trimmed: 1` when older output was dropped;
 
 ## Two games at once (T-0641, the tools T-1060)
 
-**Not proved on the PC yet**: whether a second copy of the game runs beside
-the first is the trial in `tasks/notes/T-0641.md`. The tools are ready for it.
+Proved on the author's PC 2026-12-22 (`tasks/notes/T-0641.md`): the install
+through Steam and a 6 GB copy from its exe ran side by side, each with its own
+bridge, and the e2e smoke passed in the copy.
 
 One checkout drives one game. The main checkout drives the author's install;
 a second worktree drives a **test copy** of the game folder:
@@ -373,6 +374,7 @@ a second worktree drives a **test copy** of the game folder:
 ```bash
 git worktree add ../forest-game-2 <branch>          # then, in it:
 python scripts/game-copy.py make C:\ForestCopies\2 --number 2 --slot 4
+python scripts/game-copy.py use C:\ForestCopies\2 --slot 5    # or: a copy made before
 python scripts/game-copy.py status                  # what this checkout drives
 ```
 
@@ -394,10 +396,45 @@ and `deploy.ps1` of that checkout. Then:
 - In the copy's worktree run `deploy.ps1` with no `-GameRoot` (one given,
   `$env:FOREST_ROOT` too, wins and deploys into the author's install), and
   reconnect `forest` after `make` / `off`: a server reads the file once.
-- **Runs alone, with every game lock taken:** anything that measures time
+- **Runs alone, under the `alone` lock:** anything that measures time
   (hitches, FPS, load times, parity: `parity-drive.py` and
   `tools/GcHammer/rig.py` also close *every* TheForest.exe), crash-rate runs,
-  and `sendinput.py` sessions (one window has the focus).
+  and `sendinput.py` sessions (one window has the focus). Two uncapped games
+  fill the GPU (97 %), so a number read beside another game means nothing.
+
+### Two testers side by side
+
+Tester 1 has the main install, tester 2 the copy; `--by tester-1` /
+`--by tester-2` in every lock and e2e call, their agents' too.
+
+- **A held lock means that game is running.** Take it before `game launch`;
+  close the game before freeing it. Tester 2 repeats `loop.py lock take game
+  --by tester-2` between checks: `STOP SOON` = finish the step, close the
+  game, free the lock, then take it again with `--wait 7200`, which waits for
+  the timed check to end.
+- **Tester 1's timed check:** `loop.py lock take alone --by tester-1 --wait
+  3600`, the check, `lock release alone --by tester-1` at once after it.
+- **Testing a branch:** in the tester's checkout, `git checkout --detach
+  origin/<branch>` then `git merge --no-edit origin/main`, never pushed. A
+  branch without the tools of T-1060 drives, and closes, whichever game it
+  finds first, so **both** testers merge main in. Conflicts in `tasks/` or
+  `docs/` take the branch's side (`git checkout --ours`); one anywhere else:
+  `git merge --abort`, skip that branch and report it. Then `game-copy.py
+  status` (it must name the right game), game closed, `scripts/deploy.ps1`
+  with no `-GameRoot`, `game launch`.
+- **The `forest` MCP tools** of a session drive the game its server read at
+  start. Tester 2 uses them only when `status` says `game folder:` with the
+  copy's folder; else `dotnet tools/BridgeMcp/bin/Release/net8.0/
+  forest-bridge-mcp.dll --call <tool> <json>` from its checkout, and `e2e.py`.
+- **Never:** the other's game, folder, checkout, slot or lock; `taskkill /IM
+  TheForest.exe`; the game's options or key bindings (shared registry);
+  `%APPDATA%\ForestOverlay\runner.txt` or a fresh-install check (tester 1's);
+  tags, releases and the live site (tester 1's).
+- **Saves:** programs the Claude app starts, a game from its exe too, seem to
+  see the app's own layer over `LocalLow` and the registry; a game started by
+  Steam sees the real ones. A slot moved aside in the layer can let an older
+  one show through. So tester 2 uses one agreed slot, backs it up first,
+  fills it by copying Slot 1, and checks what loads by a screenshot.
 
 ## The e2e suite (`scripts/e2e.py`, T-0010)
 

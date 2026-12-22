@@ -135,6 +135,28 @@ class Make(Base):
         self.assertIsNone(C.taken_by([other], 3, 4))
         self.assertEqual(C.taken_by([other], 3, 5), other)
 
+    def test_use_aims_another_checkout_at_a_copy_nobody_drives(self):
+        self.make()
+        second = os.path.join(self.tmp, "second")
+        put(second, ".git", "gitdir: elsewhere")
+        with self.assertRaisesRegex(C.CopyError, "already drives"):
+            C.use(self.dest, 5, checkout=second, checkouts=[self.checkout, second])
+        os.remove(os.path.join(self.checkout, G.FILE))
+        C.use(self.dest, 5, checkout=second, checkouts=[self.checkout, second])
+        self.assertEqual(G.read_file(second), (os.path.abspath(self.dest), 5))
+        C.use(self.dest, 4, checkout=second, checkouts=[self.checkout, second])  # its own file never blocks it
+        self.assertEqual(G.slot(second), 4)
+        with self.assertRaisesRegex(C.CopyError, "no test copy"):
+            C.use(self.game, 4, checkout=second, checkouts=[])
+
+    def test_worktrees_come_from_git_and_a_failing_git_is_said(self):
+        repo = os.path.join(self.tmp, "repo")
+        os.makedirs(repo)
+        with self.assertRaisesRegex(C.CopyError, "cannot list"):
+            C.worktrees(repo)
+        C.subprocess.run(["git", "init", "-q", repo], check=True)
+        self.assertEqual([os.path.realpath(p) for p in C.worktrees(repo)], [os.path.realpath(repo)])
+
     def test_a_copy_is_not_copied(self):
         self.make()
         with self.assertRaisesRegex(C.CopyError, "test copy itself"):
