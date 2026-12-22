@@ -2488,6 +2488,43 @@ and ends when `allWorldSpawns` reaches the wanted count: it is no permanent
 loop, so destroyed families still listed prove nothing about it. Cost (profiler,
 18 cannibals): the spawns 16-19 ms in one frame.
 
+**A setup in the frame the lock ends can take the next family with it
+(PC probe, 2026-12-22, tester-1o; T-1175).** `setupBreak` ends and the
+cannibals of that setup despawn in the same second-old moment, in no
+fixed order. A second setup run right as the lock clears still found
+the old cannibals in `activeCannibals` and started a second `despawnGo`
+for each; the first one put them in the pool a moment later, the new
+families took those same pool objects, and a second after the second
+setup the pending despawns took them: active 36 to 1, the pool's spawned
+44 to 9, in the frame `setupBreak` went false (a good case: 36 to 18,
+52 to 34). Seen with a RESTART 0.8 to 0.95 s after a restore, 3 of 3 on
+66e82cc4 and never on main in 6: the order is the launch's luck, not
+the replay's doing (lost with `ReplayActors` off too). `EnemyKeeper.
+Rebuild` now waits, after the lock, until the cannibals its last setup
+sent away are out of the list (`StillLeaving`), and logs when it had
+to. The same race in part (tester-2, c8de7b84, before the fix): a quick
+load 0.07 to 0.36 s after a restore kept 13 of 18 and 7 of 8, with and
+without a replay (a restart, then a quick load 0.3 s on: 17 of 18, 7 of
+8); only the new members the pool made from the old cannibals' objects
+go. Two restarts 0.1 s apart kept 18: the first rebuild had not run its
+setup yet. The fix is not seen in game yet.
+
+**A rebuilt family's babies (PC, 2026-12-22, tester-1p; T-1177).** A
+family built by `EnemyKeeper.Rebuild` spawns its babies too
+(`activeBabies`, in the spawner's `allMembers`). A capture lists
+`activeCannibals` only, so the placing step despawns them as members the
+capture did not have, and the game's setup never despawns babies. A
+rebuild cut short by the next restore (a RESTART 0.6 s into a replay)
+would therefore leave its babies alive at their family's place. That is
+the reading of what the PC counted (inferred from the code and the IL,
+the babies' spawner was not read on the PC): 4 more near (1050, 60,
+430), 1.5 km from the spot, each time: `activeBabies` 20 after five such restarts, while plain
+restarts added none. The next rebuild now despawns the live members of
+the rebuild before it that are not in `activeCannibals`, before its own
+setup. The T-1175 wait itself PASSED on the PC at 6124d84a (18 of 18 in
+every early restart and quick load, waits of 15 to 91 ms, no wait on a
+plain restart). The babies' fix is not seen in game yet.
+
 **The game's setup after a load (IL + bridge, v0.24.45).**
 `mutantController.Start` -> `Invoke("doStart", 2)`; `doStart` fills the
 spawn lists and calls `startSetupFamilies` (day > 0, or day 0 with

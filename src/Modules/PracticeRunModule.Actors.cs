@@ -39,7 +39,6 @@ namespace ForestOverlay.Modules
         private List<string> _panelsBefore;
         private int _breaksDone;
         private bool _breaksMade;
-        private int _restoresAtStart;
 
         private void InitReplayActors(ModuleContext ctx)
         {
@@ -72,7 +71,6 @@ namespace ForestOverlay.Modules
             // Hidden only for a run that recorded enemies: its copies take their place. A run with
             // panel breaks or animals alone plays among the live enemies, as every replay did before.
             string enemies = !ActorPlay.HasEnemies(src.Actors.Actors) ? "not touched (the run recorded none)" : ReplayEnemies.Hide();
-            _restoresAtStart = ReplayEnemies.Restores;
 
             int breaks = src.Actors.Breaks.Count;
             string panels = "none recorded";
@@ -104,18 +102,8 @@ namespace ForestOverlay.Modules
 
         private void ShowReplayActors(Attempt src, float t)
         {
-            if (ReplayEnemies.Restores != _restoresAtStart)
-            {
-                // A state was restored under the replay (a quick load, a restart): that world is the
-                // runner's, with its own enemies and panels. Nothing of the replay's is put over it.
-                _breaksMade = false;
-                _breaksDone = 0;
-                _panelsBefore = null;
-                _actorsFor = null;
-                _cast.Clear();
-                Ctx.Log.LogInfo("Replay actors: a state was restored during the replay - its enemies and breaks stop, the restored world is left as it is.");
-                return;
-            }
+            // A state restored under the replay ends the whole replay as the restore begins
+            // (OnRestoreDuringReplay), so no frame of it comes here.
             ReplayEnemies.Hold();
             string notFrozen = ReplayEnemies.TakeFailure();
             if (notFrozen != null)
@@ -141,6 +129,13 @@ namespace ForestOverlay.Modules
                 WorldBreak b = breaks[_breaksDone];
                 if (b.Kind != WorldBreak.Panel) continue;
                 Component panel = PanelKeeper.CanPutBack ? PanelKeeper.Current.Nearest(b.P, BreakReach) : null;
+                if (panel != null)
+                {
+                    // A panel that came with a cave loaded since the replay's start is not in
+                    // the list taken then, and what is not listed is not put back (I-0376).
+                    string was = PanelKeeper.Current.Entry(panel);
+                    if (was != null && !_panelsBefore.Contains(was)) _panelsBefore.Add(was);
+                }
                 if (panel != null && PanelKeeper.Current.Break(panel)) { broke++; _breaksMade = true; }
                 else missing++;
             }
@@ -165,7 +160,9 @@ namespace ForestOverlay.Modules
             if (_actorsFor == null) return;
             _actorsFor = null;
             _cast.Clear();
-            if (ReplayEnemies.Restores != _restoresAtStart) _breaksMade = false;   // restored since: its panels stand
+            // Also when a restore ends the replay: this runs as the restore begins, so the panels
+            // the replay broke are whole before the state sets its own (one the state does not
+            // list would stay broken otherwise).
             PutPanelsBack("the replay ended");
             _panelsBefore = null;
             _breaksDone = 0;

@@ -511,12 +511,12 @@ namespace ForestOverlay.Data
             if (State != RunState.Running) return;
 
             Elapsed += dt;
-            _frameDt = dt;
             LoadClock.Tick(dt, LoadingNow);
 
             bool due = Elapsed >= _nextSampleTime;
             SampleAnim(due);
-            SampleActors(due);
+            if (ActorsAtFrameEnd) { _actorsDue = true; _actorsFull |= due; }
+            else SampleActors(due);
             SampleInput();
             if (!due) return;
             _nextSampleTime = Elapsed + SampleInterval;
@@ -556,15 +556,29 @@ namespace ForestOverlay.Data
                 if (n <= 0) return;
                 Current.Actors = new ActorSet();
             }
-            // At the frame before's time: this runs in Update, before the game moves anyone
-            // this frame (root motion and the animator come after every Update), so what is
-            // read here is what the last frame showed. Keyed at this frame's time, a slow
-            // frame put a place a frame's travel behind its time and the copy hopped (PC
-            // 2026-12-22: on a 26 ms frame among 8 ms ones the key said 8 m/s for 13).
-            Current.Actors.Add(Math.Max(0f, Elapsed - _frameDt), samples, n, full);
+            Current.Actors.Add(Elapsed, samples, n, full);
         }
 
-        private float _frameDt;
+        /// The actors are read at the end of the frame, by ActorsNow, not in
+        /// Tick. Tick runs in Update, and what the game moves after it (a
+        /// cannibal's Animator; an animal on some frames) was read a frame
+        /// behind its time there: the copy hopped on every uneven frame (PC
+        /// 2026-12-22, three heads of guessing who moves when). At the end
+        /// of the frame every actor is where that frame showed it.
+        public bool ActorsAtFrameEnd;
+        private bool _actorsDue, _actorsFull;
+
+        /// The end of a frame Tick ran in (ActorsAtFrameEnd): reads the actors
+        /// at that frame's time.
+        public void ActorsNow()
+        {
+            if (!_actorsDue) return;
+            bool full = _actorsFull;
+            _actorsDue = false;
+            _actorsFull = false;
+            if (State != RunState.Running) return;
+            SampleActors(full);
+        }
 
         /// A breakable broke now at `position` (see WorldBreak; `index` is
         /// its place in the game's list, -1 unknown). Only while running;
