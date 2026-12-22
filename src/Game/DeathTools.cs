@@ -64,7 +64,7 @@ namespace ForestOverlay.Game
             _harmony.Patch(bite, new HarmonyMethod(typeof(DeathTools).GetMethod("SharkPrefix", BindingFlags.Static | BindingFlags.NonPublic)));
         }
 
-        private static bool SharkPrefix() { return !DeathHooks.Unharmed; }
+        private static bool SharkPrefix() { return !DeathHooks.Unharmed && !DeathHooks.Held(); }
 
         // The practice revive: full health and a clean screen; the module
         // then teleports to the practice spot.

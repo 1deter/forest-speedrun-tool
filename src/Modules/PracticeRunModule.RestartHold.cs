@@ -95,8 +95,6 @@ namespace ForestOverlay.Modules
             }
         }
 
-        /// Each frame of the hold: the world stands once the restore is through
-        /// (the decision: RestartHold.WorldStep, tested).
         private float _keptHealth = -1f, _keptTarget = -1f;
         private int _hitsBack;
 
@@ -111,16 +109,23 @@ namespace ForestOverlay.Modules
         {
             if (!HoldFreezesWorld || Ctx.Run.Active) return;
             DeathHooks.HeldFrame = Time.frameCount;
-            bool restoring = Time.frameCount - _holdFrom < 2 || (_savestates != null && _savestates.Busy);
+            // The restore has set his health before the hold begins, on every path: taken
+            // from the hold's first frame; only a restore still running starts it over.
+            bool restoring = _savestates != null && _savestates.Busy;
             float health, target;
             if (!DeathHooks.ReadHealth(out health, out target)) return;
             _keptHealth = RestartHold.KeptHealth(_keptHealth, health, restoring);
             _keptTarget = RestartHold.KeptHealth(_keptTarget, target, restoring);
+            // Never read above 0 (a killing hit before the first reading): alive at 1, as the
+            // game's own last stand leaves him.
+            if (_keptHealth < 0f && !restoring && health <= 0f) _keptHealth = 1f;
             if (_keptHealth < 0f || !DeathHooks.RaiseHealth(_keptHealth, _keptTarget)) return;
             if (_hitsBack++ == 0)
                 Ctx.Log.LogInfo("Run '" + _holdId + "': hit while held, health back to " + _keptHealth.ToString("0") + " (was " + health.ToString("0") + ").");
         }
 
+        /// Each frame of the hold: the world stands once the restore is through
+        /// (the decision: RestartHold.WorldStep, tested).
         private void HoldWorldStill()
         {
             HoldHealth();
@@ -187,6 +192,9 @@ namespace ForestOverlay.Modules
                 if (!Ctx.Notice.Showing(HoldLine)) Ctx.Notice.Pin(HoldLine);
                 return;
             }
+            // The ending frame: what a hit took since the last tick goes back, then deaths count again at once.
+            HoldHealth();
+            DeathHooks.HeldFrame = -1000;
             if (_bodyHeld) { _bodyHeld = false; Ctx.Bridge.ReleaseBody(); }
             ReleaseWorld();
             Ctx.Notice.Clear(HoldLine);

@@ -182,6 +182,8 @@ namespace ForestOverlay.Tests
             Assert.Equal(40f, kept);
             kept = RestartHold.KeptHealth(kept, 41f, false);    // the game's own slow regain stays
             Assert.Equal(41f, kept);
+            Assert.Equal(41f, RestartHold.KeptHealth(kept, -15f, false));   // a hit that would have killed
+            Assert.Equal(-1f, RestartHold.KeptHealth(-1f, 0f, false));      // never his own health
             Assert.Equal(-1f, RestartHold.KeptHealth(kept, 41f, true));   // a second restore starts over
         }
     }
