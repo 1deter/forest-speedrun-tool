@@ -26,7 +26,7 @@ namespace ForestOverlay.Data
         public static RunParts Read(byte[] packed)
         {
             List<byte[]> parts = RunPack.Parts(packed);
-            if (parts == null || parts.Count < 2) return null;
+            if (parts == null || parts.Count < 2 || parts.Count > 3) return null;
             RunParts r = new RunParts();
             r.Recording = parts[1];
             for (int i = 0; i < parts.Count; i++)

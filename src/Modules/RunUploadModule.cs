@@ -642,7 +642,8 @@ namespace ForestOverlay.Modules
                 }
             }
             long size = parts != null ? parts.TextLength : text.Length;
-            if (size > MaxBundleBytes) { Refuse(path, "larger than " + (MaxBundleBytes >> 20) + " MB"); _busy = false; yield break; }
+            int most = parts != null ? RunPack.MaxRun : MaxBundleBytes;
+            if (size > most) { Refuse(path, "larger than " + (most >> 20) + " MB"); _busy = false; yield break; }
             // The site moves the runner to the random id first; runs queued
             // under the old Steam-id hash go under it (T-0478) - a .run text
             // is not chained, so the line can change.
@@ -680,7 +681,7 @@ namespace ForestOverlay.Modules
             }
             if (!packed)
             {
-                if (text == null) text = Encoding.UTF8.GetString(RunPack.Unpack(small ?? parts.Packed(), MaxBundleBytes));
+                if (text == null) text = Encoding.UTF8.GetString(RunPack.Unpack(small ?? parts.Packed(), RunPack.MaxRun));
                 yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", SiteProtocol.RunsUrl(baseUrl, _postPbs.Value), Encoding.UTF8.GetBytes(text),
                     "text/plain; charset=utf-8", _token.Value, BundleTimeout(text.Length),
                     delegate(long c, string b, string e) { code = c; body = b; error = e; }));

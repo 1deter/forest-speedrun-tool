@@ -33,9 +33,7 @@ using Microsoft.AspNetCore.RateLimiting;
 //                       Host header.
 // ------------------------------------------------------------------
 const int MaxBody = 4 * 1024 * 1024;
-const long MaxRunBody = 20L * 1024 * 1024;   // only /api/runs: a bundle sent as text is up to 16 MB (plugins before T-1230); packed it unfolds to RunPack.MaxText at most
-const int BigRunText = 4 * 1024 * 1024;      // packed bundles longer than this are read one at a time: a few at once would fill the container's memory
-var bigRuns = new SemaphoreSlim(1);
+const long MaxRunBody = 20L * 1024 * 1024;   // only /api/runs: a bundle sent as text is up to 16 MB (plugins before T-1230); packed it unfolds to RunPack.MaxText at most, a run in parts to RunPack.MaxRun
 
 var builder = WebApplication.CreateBuilder(args);
 // No `Server: Kestrel` header: nothing to gain from naming the server
@@ -391,10 +389,10 @@ api.MapGet("/runs/{id:long}", (long id, int? all) =>
 // ?packed=1: the same text made small (src/Data/RunPack, T-1230), for the plugin.
 api.MapGet("/runs/{id:long}/file", (long id, int? packed) =>
 {
-    var (_, text) = runs.RunFile(id);
-    return text == null ? Problem(404, "no such run")
-        : packed == 1 ? Results.File(RunPack.Packed(Encoding.UTF8.GetBytes(text)), RunPack.ContentType, id + ".run.fpk")
-        : Results.File(Encoding.UTF8.GetBytes(text), "text/plain; charset=utf-8", id + ".run");
+    byte[] file = runs.RunFile(id, packed == 1);
+    return file == null ? Problem(404, "no such run")
+        : packed == 1 ? Results.File(file, RunPack.ContentType, id + ".run.fpk")
+        : Results.File(file, "text/plain; charset=utf-8", id + ".run");
 }).RequireRateLimiting("read");
 
 // --- the plugin --------------------------------------------------------------
@@ -424,27 +422,29 @@ api.MapPost("/runs", async (HttpRequest req) =>
     if (size != null && !size.IsReadOnly) size.MaxRequestBodySize = MaxRunBody;
     var (bytes, length) = await RawBody(req, MaxRunBody);
     bool big = false;
-    Runs.UploadResult res;
+    Runs.UploadResult res = null;
     try
     {
         if (length >= RunPack.HeaderBytes && RunPack.Is(bytes))
         {
-            if (RunPack.TextLength(bytes) > BigRunText)
+            if (RunPack.TextLength(bytes) > Runs.BigRunText)
             {
-                await bigRuns.WaitAsync(req.HttpContext.RequestAborted);
+                await runs.Big.WaitAsync(req.HttpContext.RequestAborted);
                 big = true;   // only once it has its turn: a client that hangs up while waiting has none to give back
             }
             try
             {
                 Array.Resize(ref bytes, length);
-                bytes = RunPack.Unpack(bytes, RunPack.MaxText);
+                RunParts parts = RunParts.Read(bytes);
+                if (parts != null) res = runs.Upload(runner, parts);
+                else bytes = RunPack.Unpack(bytes, RunPack.MaxText);
                 length = bytes.Length;
             }
             catch (FormatException ex) { return Problem(422, ex.Message); }
         }
-        res = runs.Upload(runner, BodyText(bytes, length));
+        res ??= runs.Upload(runner, BodyText(bytes, length));
     }
-    finally { if (big) bigRuns.Release(); }
+    finally { if (big) runs.Big.Release(); }
     if (res.Error != null) return Problem(400, res.Error);
     if (res.Added.Count == 0 && res.Existing.Count == 0) return Problem(422, string.Join("; ", res.Skipped));
     // Only queued: the webhook never fails or slows an upload. Only for a

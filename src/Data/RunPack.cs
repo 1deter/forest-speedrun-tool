@@ -48,6 +48,9 @@ namespace ForestOverlay.Data
         /// The longest text a packed one may unfold to, on the site and here: a small
         /// body must not be able to fill the memory of whoever reads it.
         public const int MaxText = 32 * 1024 * 1024;
+        /// The same for one run that is read straight into numbers and never stands as text (Data/AttemptReader,
+        /// Data/RunParts): two hours are about 55 MB without a fight, one of six cannibals adds 75 an hour.
+        public const int MaxRun = 128 * 1024 * 1024;
 
         private const string Damaged = "a damaged packed run", WrongSum = "a damaged packed run (its checksum is wrong)";
         private static readonly byte[] Magic = { (byte)'F', (byte)'O', (byte)'R', (byte)'U', (byte)'N', (byte)'P', (byte)'K', 1 };
