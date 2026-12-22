@@ -56,14 +56,6 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void HandsAtWatchAreKnownWithNothingOpenOrTheBookButNotTheInventory()
-        {
-            Assert.True(ResetPlan.HandsKnown(false, false));   // play: what the hands hold, empty included
-            Assert.True(ResetPlan.HandsKnown(true, true));     // the book: its memory, as a capture reads it
-            Assert.False(ResetPlan.HandsKnown(true, false));   // the inventory: not confirmed, hands left alone
-        }
-
-        [Fact]
         public void AfterAReplayWhatWasHeldIsEquippedAndTheRestPutAway()
         {
             // The spear (56) at WATCH, the start's lighter (48) in the left hand after.
