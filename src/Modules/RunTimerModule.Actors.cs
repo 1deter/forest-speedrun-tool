@@ -103,6 +103,8 @@ namespace ForestOverlay.Modules
                 _actors.Reset();
                 BreakWatch.Reset();
                 PropWatch.Reset();
+                if (SoundWatch.Failed > 0)
+                    Ctx.Log.LogWarning("Replay sounds: " + SoundWatch.Failed + " sound(s) of the run could not be read (the first: " + SoundWatch.FirstFailure + ").");
                 SoundWatch.Reset();
             }
             BreakWatch.Recording = running;
@@ -128,7 +130,7 @@ namespace ForestOverlay.Modules
                                 " key(s) and " + done.Props.Blasts.Count + " explosion(s).");
             if (done.Sounds != null && !done.Sounds.Empty)
                 Ctx.Log.LogInfo("Replay sounds: the run recorded " + done.Sounds.Sounds.Count + " sound(s) of " + done.Sounds.Names.Count +
-                                " kinds" + (SoundWatch.Failed > 0 ? ", " + SoundWatch.Failed + " could not be read" : "") + ".");
+                                " kinds.");
             if (done.Actors == null || done.Actors.Empty) return;
             Ctx.Log.LogInfo("Replay actors: the run recorded " + done.Actors.Actors.Count + " actor(s) in " + done.Actors.Keys +
                             " key(s) and " + done.Actors.Breaks.Count + " break(s)" +

@@ -54,6 +54,7 @@ namespace ForestOverlay.Game
         public static string Status = "not installed";
         /// Sounds of this run that could not be read.
         public static int Failed;
+        public static string FirstFailure;
 
         private const int MaxPending = 256;
         private const int MaxRunning = 64;
@@ -62,9 +63,8 @@ namespace ForestOverlay.Game
         private static readonly List<Started> Pending = new List<Started>();
         private static readonly List<Running> Live = new List<Running>();
         private static readonly Dictionary<string, Known> ByPath = new Dictionary<string, Known>();
-        private static readonly object[] Out = new object[1];
         private static Harmony _harmony;
-        private static MethodInfo _description, _path, _oneShot, _place, _state;
+        private static OutCall _description, _path, _oneShot, _place, _state;
         private static FieldInfo _position, _x, _y, _z;
         private static float _askAt;
 
@@ -78,14 +78,14 @@ namespace ForestOverlay.Game
                 MethodInfo start = ev != null ? ev.GetMethod("start", inst, null, Type.EmptyTypes, null) : null;
                 if (ev != null)
                 {
-                    _description = ev.GetMethod("getDescription", inst);
-                    _place = ev.GetMethod("get3DAttributes", inst);
-                    _state = ev.GetMethod("getPlaybackState", inst);
+                    _description = Call(ev, "getDescription");
+                    _place = Call(ev, "get3DAttributes");
+                    _state = Call(ev, "getPlaybackState");
                 }
                 if (desc != null)
                 {
-                    _path = desc.GetMethod("getPath", inst);
-                    _oneShot = desc.GetMethod("isOneshot", inst);
+                    _path = Call(desc, "getPath");
+                    _oneShot = Call(desc, "isOneshot");
                 }
                 if (start == null || _description == null || _place == null || _state == null || _path == null || _oneShot == null)
                     Status = "off, the game's FMOD is not as expected (start " + (start != null) + ", getDescription " + (_description != null) +
@@ -100,6 +100,13 @@ namespace ForestOverlay.Game
             }
             catch (Exception e) { Status = "error: " + e.Message; }
             if (log != null) log.LogInfo("Replay sounds: " + Status + ".");
+        }
+
+        private static OutCall Call(Type t, string name)
+        {
+            foreach (MethodInfo m in t.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+                if (m.Name == name && m.GetParameters().Length == 1 && m.GetParameters()[0].IsOut) return new OutCall(m);
+            return null;
         }
 
         public static void Uninstall()
@@ -117,6 +124,7 @@ namespace ForestOverlay.Game
             Pending.Clear();
             Live.Clear();
             Failed = 0;
+            FirstFailure = null;
             _askAt = 0f;
         }
 
@@ -148,7 +156,7 @@ namespace ForestOverlay.Game
                 bool on;
                 Vector3 p;
                 try { on = Plays(r.Instance); p = on ? Place(r.Instance) : Vector3.zero; }
-                catch (Exception) { on = false; p = Vector3.zero; Failed++; }
+                catch (Exception e) { on = false; p = Vector3.zero; Fail(e); }
                 if (on) { set.Move(r.Sound, t, p); continue; }
                 set.Stop(r.Sound, t);
                 Live.RemoveAt(i);
@@ -165,14 +173,13 @@ namespace ForestOverlay.Game
         /// answer OK (the instance was let go), is an end.
         private static bool Plays(object instance)
         {
-            object result = _state.Invoke(instance, Out);
-            return Convert.ToInt32(result) == 0 && Out[0] != null && Out[0].ToString() != "STOPPED";
+            object state = _state.On(instance);
+            return Convert.ToInt32(_state.Result) == 0 && state != null && state.ToString() != "STOPPED";
         }
 
         private static Vector3 Place(object instance)
         {
-            _place.Invoke(instance, Out);
-            object a = Out[0];
+            object a = _place.On(instance);
             if (_position == null)
             {
                 _position = a.GetType().GetField("position");
@@ -191,10 +198,8 @@ namespace ForestOverlay.Game
             if (!Recording || Own || Pending.Count >= MaxPending) return;
             try
             {
-                _description.Invoke(__instance, Out);
-                object d = Out[0];
-                _path.Invoke(d, Out);
-                string path = Out[0] as string;
+                object d = _description.On(__instance);
+                string path = _path.On(d) as string;
                 if (string.IsNullOrEmpty(path)) return;
                 Known k;
                 if (!ByPath.TryGetValue(path, out k))
@@ -204,8 +209,8 @@ namespace ForestOverlay.Game
                     k.Wanted = SoundSet.Wanted(path);
                     if (k.Wanted)
                     {
-                        _oneShot.Invoke(d, Out);
-                        k.Runs = !(Out[0] is bool) || !(bool)Out[0];
+                        object once = _oneShot.On(d);
+                        k.Runs = !(once is bool) || !(bool)once;
                     }
                     ByPath[path] = k;
                 }
@@ -217,7 +222,13 @@ namespace ForestOverlay.Game
                 s.Instance = k.Runs ? __instance : null;
                 Pending.Add(s);
             }
-            catch (Exception) { Failed++; }
+            catch (Exception e) { Fail(e); }
+        }
+
+        private static void Fail(Exception e)
+        {
+            Failed++;
+            if (FirstFailure == null) FirstFailure = (e.InnerException ?? e).GetType().Name + ": " + (e.InnerException ?? e).Message;
         }
     }
 }

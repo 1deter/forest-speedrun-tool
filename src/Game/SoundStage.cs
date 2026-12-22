@@ -68,7 +68,7 @@ namespace ForestOverlay.Game
                     RunSound s = _set.Sounds[i];
                     if (s.Runs || Elsewhere(s)) continue;
                     left--;
-                    if (UiSound.Play(_set.Names[s.Name], s.P, null)) _played++;
+                    if (UiSound.Play(_set.Names[s.Name], s.P, _log)) _played++;
                     else _notPlayed++;
                 }
             }

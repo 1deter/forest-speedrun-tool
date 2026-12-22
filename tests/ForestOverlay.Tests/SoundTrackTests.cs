@@ -35,6 +35,7 @@ namespace ForestOverlay.Tests
         [InlineData("event:/ambient/wind/wind_trees", false)]
         [InlineData("event:/ambient/fauna/birds/bird_large_flap", false)]
         [InlineData("event:/music/caves", false)]
+        [InlineData("event:/endgame/music_endgame/boss", false)]
         [InlineData("event:/ui/menu/click", false)]
         [InlineData("snapshot:/Inventory Pause", false)]
         [InlineData("", false)]
@@ -117,6 +118,33 @@ namespace ForestOverlay.Tests
                 set.Parse(line.Split('|'));
             Assert.Equal(2, set.Sounds.Count);
             Assert.Equal(float.MaxValue, set.Sounds[1].Until);
+        }
+
+        // Stand-ins for FMOD's: an event that puts out its description, which puts out its name.
+        private sealed class Description
+        {
+            public int GetPath(out string path) { path = Step; return 0; }
+        }
+
+        private sealed class Instance
+        {
+            public int GetDescription(out Description d) { d = new Description(); return 0; }
+            public int GetState(out DayOfWeek state) { state = DayOfWeek.Friday; return 7; }
+        }
+
+        [Fact]
+        public void OutCallsOfDifferentTypesFollowEachOther()
+        {
+            OutCall description = new OutCall(typeof(Instance).GetMethod("GetDescription"));
+            OutCall path = new OutCall(typeof(Description).GetMethod("GetPath"));
+            OutCall state = new OutCall(typeof(Instance).GetMethod("GetState"));
+            Instance one = new Instance();
+            for (int i = 0; i < 3; i++)
+            {
+                Assert.Equal(Step, path.On(description.On(one)));
+                Assert.Equal(DayOfWeek.Friday, state.On(one));
+                Assert.Equal(7, state.Result);
+            }
         }
     }
 }

@@ -84,7 +84,7 @@ namespace ForestOverlay.Data
         public static bool Wanted(string path)
         {
             if (string.IsNullOrEmpty(path) || !path.StartsWith("event:/", StringComparison.Ordinal)) return false;
-            if (Under(path, "event:/music/")) return false;
+            if (path.IndexOf("/music", StringComparison.OrdinalIgnoreCase) >= 0) return false;   // the endgame's too
             if (Under(path, "event:/ambient/")) return Under(path, "event:/ambient/fauna/ambient_creatures/");
             if (Under(path, "event:/ui/")) return Under(path, "event:/ui/ingame/");
             return true;
