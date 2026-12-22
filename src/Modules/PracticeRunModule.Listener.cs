@@ -41,7 +41,6 @@ namespace ForestOverlay.Modules
         }
         bool IRunTimerListener.ReplayCameraOn { get { return _camOn; } }
         bool IRunTimerListener.CanRestartSpot { get { return true; } }
-        void IRunTimerListener.RestartSpot() { Restart(); }
         bool IRunTimerListener.TabShowing { get { return TabShowing; } }
 
         /// The clock stands until the first input after a restart (T-0497):
