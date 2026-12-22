@@ -513,13 +513,13 @@ namespace ForestOverlay.Modules
             _splitsAreGolds = true;
         }
 
-        /// The columns' places for the tables at width `w`: each content's widest text (heading or cell), the
-        /// mock's gaps (34 px, the last column's content ends 10 px inside the edge).
         private readonly GUIContent _cutScratch = new GUIContent("");
         private int _cutSize;
         private Func<string, float> _cutWidth;
         private float CutWidth(string s) { _cutScratch.text = s; return MenuRows.Width(_cutScratch, _cutSize, false); }
 
+        /// The columns' places for the tables at width `w`: each content's widest text (heading or cell), the
+        /// mock's gaps (34 px, the last column's content ends 10 px inside the edge).
         private void MeasureColumns(float w)
         {
             _colsStale = false;
