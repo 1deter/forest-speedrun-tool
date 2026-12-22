@@ -244,6 +244,7 @@ namespace ForestOverlay.Modules
             if (source == ArmSource.None) return;
 
             if (!_timer.PlaceAtSpot(_practice.CurrentSegment, source, cause)) return;
+            AwaitFirstInput();   // a Go too: nothing holds him there, a held key walks him off
             // A restart holds when the clock starts on the first input
             // (T-0570); a Go (a plain teleport) never does.
             if (RestartHold.IsRestartCause(cause)) BeginRestartHold("start", false);
@@ -694,8 +695,7 @@ namespace ForestOverlay.Modules
                 if (_timer.Segment.Start.Kind == TriggerKind.Event)
                     return "armed - waiting for game event '" + _timer.Segment.Start.EventName + "'";
 
-                Vector3 p = Ctx.Player.Transform.position;
-                bool inside = TriggerEvaluator.IsSatisfied(_timer.Segment.Start, p, _timer.Live, null, _timer.Run.Baseline);
+                bool inside = TriggerEvaluator.IsSatisfied(_timer.Segment.Start, Ctx.Player.Body, _timer.Live, null, _timer.Run.Baseline);
 
                 return "armed - start is " + _timer.Segment.Start.Describe() +
                        (inside ? ", you are INSIDE it (leave to start)"

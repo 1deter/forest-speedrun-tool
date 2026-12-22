@@ -18,6 +18,14 @@ namespace ForestOverlay.Data
         public const float Height = 4.7f;
         public const float FeetBelow = Height * 0.5f;
 
+        /// The body's top over the recorded position crouched (the 3 m
+        /// capsule, centre -0.85); standing it is FeetBelow.
+        public const float CrouchedTop = 0.65f;
+
+        /// Half the visible body's width: what touches a zone (T-1288,
+        /// Data/PlayerBody).
+        public const float TouchRadius = 0.9f;
+
         /// The run lines are drawn at the feet, LineAbove over them (the
         /// author, 2026-12-22: at the capsule's centre they sat by the
         /// camera and got in the way). Crouched the feet stay at FeetBelow

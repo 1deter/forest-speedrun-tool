@@ -341,7 +341,7 @@ namespace ForestOverlay.Modules
         public bool ArmRunStart(Segment s, string cause, bool startNow)
         {
             if (!PlaceAtSpot(s, ArmSource.RunMode, cause)) return false;
-            Run.ArmedAtControl(PlayerPosition(), Live, Time.frameCount, startNow);
+            Run.ArmedAtControl(Ctx.Player.Body, Live, Time.frameCount, startNow);
             if (startNow && Run.Recorder.State == RunRecorder.RunState.Running)
             {
                 ClockStarted();
@@ -621,7 +621,7 @@ namespace ForestOverlay.Modules
             // The triggers, then the clock (Data/RunTimer.Frame); what a start,
             // a split or the end does comes back through the ITimerSink members
             // below. Load-removed time reads the game's load state this frame.
-            Run.Frame(pos, Ctx.Player.HorizontalSpeed, Time.unscaledDeltaTime, GameLoading.Now, Live,
+            Run.Frame(Ctx.Player.Body, Ctx.Player.HorizontalSpeed, Time.unscaledDeltaTime, GameLoading.Now, Live,
                       Ctx.Events, Time.frameCount, this);
 
             // Only against the run the splits compare to (a times-only

@@ -1,0 +1,120 @@
+using ForestOverlay.Data;
+using UnityEngine;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // ------------------------------------------------------------------
+    // The body against the zones (T-1288): any touch triggers, for every
+    // shape, and a plain position is still the old point.
+    // ------------------------------------------------------------------
+    public class PlayerBodyTests
+    {
+        private const float R = GhostBody.TouchRadius;
+        private const float H = GhostBody.FeetBelow;
+
+        private static PlayerBody Standing(float x, float y, float z)
+        {
+            return PlayerBody.Of(new Vector3(x, y, z), float.NaN);
+        }
+
+        private static Trigger Zone(string text)
+        {
+            Trigger t;
+            Assert.True(TriggerParser.Parse(text, out t));
+            return t;
+        }
+
+        private static bool In(string zone, PlayerBody body)
+        {
+            return TriggerEvaluator.IsSatisfied(Zone(zone), body, null, null);
+        }
+
+        [Fact]
+        public void ABoxIsTouchedByTheBodysSideOnEveryFace()
+        {
+            const string box = "box 0 0 0 5 3 2";
+            Assert.True(In(box, Standing(5f + R - 0.01f, 0f, 0f)));
+            Assert.False(In(box, Standing(5f + R + 0.01f, 0f, 0f)));
+            Assert.True(In(box, Standing(0f, 0f, -2f - R + 0.01f)));
+            Assert.False(In(box, Standing(0f, 0f, -2f - R - 0.01f)));
+            Assert.False(In(box, new Vector3(5.01f, 0f, 0f)));   // a point: the old rule
+            Assert.True(In(box, new Vector3(4.99f, 0f, 0f)));
+        }
+
+        [Fact]
+        public void ABoxsCornerIsRoundedNotSquare()
+        {
+            const string box = "box 0 0 0 5 3 2";
+            float d = R * 0.8f;   // R * 1.13 away diagonally
+            Assert.False(In(box, Standing(5f + d, 0f, 2f + d)));
+            d = R * 0.7f;         // R * 0.99
+            Assert.True(In(box, Standing(5f + d, 0f, 2f + d)));
+        }
+
+        [Fact]
+        public void ATurnedBoxIsMeasuredInItsOwnFrame()
+        {
+            const string box = "box 0 0 0 1 3 10 90";   // its depth runs along +x
+            Assert.True(In(box, Standing(10f + R - 0.02f, 0f, 0f)));
+            Assert.False(In(box, Standing(10f + R + 0.02f, 0f, 0f)));
+            Assert.False(In(box, Standing(0f, 0f, 1f + R + 0.02f)));
+        }
+
+        [Fact]
+        public void FeetAndHeadTouch()
+        {
+            const string box = "box 0 0 0 5 1 5";
+            Assert.True(In(box, Standing(0f, 1f + H - 0.01f, 0f)));    // the feet drop into its top
+            Assert.False(In(box, Standing(0f, 1f + H + 0.01f, 0f)));
+            Assert.True(In(box, Standing(0f, -1f - H + 0.01f, 0f)));   // the head reaches its underside
+            Assert.False(In(box, Standing(0f, -1f - H - 0.01f, 0f)));
+        }
+
+        [Fact]
+        public void CrouchedTheHeadIsLowerAndTheFeetStay()
+        {
+            PlayerBody b = PlayerBody.Of(new Vector3(0f, 0f, 0f), 0.65f);
+            Assert.Equal(H, b.Below);
+            const string over = "box 0 3 0 5 2 5";   // its underside at y 1
+            Assert.True(In(over, Standing(0f, 0f, 0f)));
+            Assert.False(In(over, b));
+            // A capsule read mid-change or odd never makes him taller or smaller than he can be.
+            Assert.Equal(H, PlayerBody.Of(Vector3.zero, 9f).Above);
+            Assert.Equal(GhostBody.CrouchedTop, PlayerBody.Of(Vector3.zero, -3f).Above);
+        }
+
+        [Fact]
+        public void ASphereIsTouchedByTheNearestPartOfTheBody()
+        {
+            const string ball = "zone 0 0 0 3";
+            Assert.True(In(ball, Standing(3f + R - 0.01f, 0f, 0f)));
+            Assert.False(In(ball, Standing(3f + R + 0.01f, 0f, 0f)));
+            Assert.True(In(ball, Standing(3f + R - 0.01f, 2f, 0f)));   // the ball's middle is still beside him
+            Assert.True(In(ball, Standing(0f, 3f + H - 0.01f, 0f)));   // the feet on its top
+            Assert.False(In(ball, Standing(0f, 3f + H + 0.01f, 0f)));
+        }
+
+        [Fact]
+        public void APolygonIsTouchedAtItsEdgeAndHoldsInside()
+        {
+            const string poly = "poly 0 3 0 0 10 0 10 10 0 10";
+            Assert.True(In(poly, Standing(5f, 0f, 5f)));
+            Assert.True(In(poly, Standing(5f, 0f, -R + 0.01f)));
+            Assert.False(In(poly, Standing(5f, 0f, -R - 0.01f)));
+            Assert.False(In(poly, Standing(10f + R * 0.8f, 0f, 10f + R * 0.8f)));
+            Assert.False(In(poly, Standing(5f, 3f + H + 0.01f, 5f)));
+            Assert.False(In(poly, new Vector3(5f, 0f, -0.01f)));       // a point: the old rule
+        }
+
+        [Fact]
+        public void AZoneYouStartInFiresOnceNoPartOfYouIsInIt()
+        {
+            Trigger start = Zone("box 0 0 0 5 3 5");
+            TriggerState s = new TriggerState();
+            Assert.False(TriggerEvaluator.Crossed(start, ref s, Standing(0f, 0f, 0f), null, null, null));
+            Assert.False(TriggerEvaluator.Crossed(start, ref s, Standing(5f + R * 0.5f, 0f, 0f), null, null, null));
+            Assert.True(TriggerEvaluator.Crossed(start, ref s, Standing(5f + R + 0.01f, 0f, 0f), null, null, null));
+        }
+    }
+}

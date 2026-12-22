@@ -134,14 +134,14 @@ namespace ForestOverlay.Data
 
         /// One evaluation pass; at most one thing happens per pass, so two
         /// splits due in the same frame land a frame apart.
-        public SplitEvent Evaluate(Vector3 position, IItemCounts items, string firedEvent, IItemCounts baseline)
+        public SplitEvent Evaluate(PlayerBody body, IItemCounts items, string firedEvent, IItemCounts baseline)
         {
             if (_checkpoints == null) return SplitEvent.None;
             Sync();
 
             if (!OnlyEndLeft)
             {
-                if (TriggerEvaluator.Fired(_checkpoints[Next], ref _states[Next], position, items, firedEvent, baseline))
+                if (TriggerEvaluator.Fired(_checkpoints[Next], ref _states[Next], body, items, firedEvent, baseline))
                 {
                     Next++;
                     if (OnlyEndLeft) MakeCurrent(_end, ref _endState, false);
@@ -150,12 +150,12 @@ namespace ForestOverlay.Data
                 }
 
                 // Watched only to say why the run did not finish.
-                if (TriggerEvaluator.Fired(_end, ref _endWatch, position, items, firedEvent, baseline))
+                if (TriggerEvaluator.Fired(_end, ref _endWatch, body, items, firedEvent, baseline))
                     return SplitEvent.EndBlocked;
                 return SplitEvent.None;
             }
 
-            return TriggerEvaluator.Fired(_end, ref _endState, position, items, firedEvent, baseline)
+            return TriggerEvaluator.Fired(_end, ref _endState, body, items, firedEvent, baseline)
                 ? SplitEvent.Finished
                 : SplitEvent.None;
         }

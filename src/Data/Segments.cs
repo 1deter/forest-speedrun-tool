@@ -128,38 +128,20 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class TriggerEvaluator
     {
-        /// True while the condition holds (level, not edge).
+        /// True while the condition holds (level, not edge). A zone holds while
+        /// any part of the body touches it (T-1288, Data/PlayerBody; a plain
+        /// position is a body of no size).
         ///
         /// `baseline` supplies the counts held when the run started, for
         /// relative item triggers. Null means no baseline is known, in
         /// which case a relative trigger treats the baseline as zero.
-        public static bool IsSatisfied(Trigger t, Vector3 position, IItemCounts items,
+        public static bool IsSatisfied(Trigger t, PlayerBody body, IItemCounts items,
                                        string firedEvent, IItemCounts baseline)
         {
             switch (t.Kind)
             {
                 case TriggerKind.Zone:
-                    if (t.Shape == ZoneShape.Polygon)
-                        return Mathf.Abs(position.y - t.Position.y) <= t.Extents.y &&
-                               ZonePolygon.Contains(t.Points, position.x, position.z);
-                    if (t.Shape == ZoneShape.Box)
-                    {
-                        Vector3 d = position - t.Position;
-                        float lx = d.x, lz = d.z;
-                        if (t.Yaw != 0f)
-                        {
-                            // Into the box's frame: the inverse of a turn
-                            // by Yaw about +Y (Unity's Euler(0, yaw, 0)).
-                            double a = t.Yaw * Math.PI / 180.0;
-                            float c = (float)Math.Cos(a), s = (float)Math.Sin(a);
-                            lx = d.x * c - d.z * s;
-                            lz = d.x * s + d.z * c;
-                        }
-                        return Mathf.Abs(lx) <= t.Extents.x &&
-                               Mathf.Abs(d.y) <= t.Extents.y &&
-                               Mathf.Abs(lz) <= t.Extents.z;
-                    }
-                    return (position - t.Position).sqrMagnitude <= t.Radius * t.Radius;
+                    return body.Touches(ref t);
 
                 case TriggerKind.Item:
                     {
@@ -192,10 +174,10 @@ namespace ForestOverlay.Data
         /// The first evaluation primes the state instead of firing. That
         /// matters: teleporting INTO a start zone would otherwise fire the
         /// start trigger immediately, before you have moved.
-        public static bool Fired(Trigger t, ref TriggerState state, Vector3 position,
+        public static bool Fired(Trigger t, ref TriggerState state, PlayerBody body,
                                  IItemCounts items, string firedEvent, IItemCounts baseline)
         {
-            bool now = IsSatisfied(t, position, items, firedEvent, baseline);
+            bool now = IsSatisfied(t, body, items, firedEvent, baseline);
 
             if (!state.Primed)
             {
@@ -222,10 +204,10 @@ namespace ForestOverlay.Data
         /// Crossing handles both authoring styles without a setting:
         /// spawn inside the zone and it fires when you leave; approach
         /// from outside and it fires when you enter.
-        public static bool Crossed(Trigger t, ref TriggerState state, Vector3 position,
+        public static bool Crossed(Trigger t, ref TriggerState state, PlayerBody body,
                                    IItemCounts items, string firedEvent, IItemCounts baseline)
         {
-            bool now = IsSatisfied(t, position, items, firedEvent, baseline);
+            bool now = IsSatisfied(t, body, items, firedEvent, baseline);
 
             if (!state.Primed)
             {
@@ -265,16 +247,16 @@ namespace ForestOverlay.Data
         }
 
         /// Convenience overloads for callers with no relative triggers.
-        public static bool IsSatisfied(Trigger t, Vector3 position, IItemCounts items,
+        public static bool IsSatisfied(Trigger t, PlayerBody body, IItemCounts items,
                                        string firedEvent)
         {
-            return IsSatisfied(t, position, items, firedEvent, null);
+            return IsSatisfied(t, body, items, firedEvent, null);
         }
 
-        public static bool Fired(Trigger t, ref TriggerState state, Vector3 position,
+        public static bool Fired(Trigger t, ref TriggerState state, PlayerBody body,
                                  IItemCounts items, string firedEvent)
         {
-            return Fired(t, ref state, position, items, firedEvent, null);
+            return Fired(t, ref state, body, items, firedEvent, null);
         }
 
         public static void Reset(ref TriggerState state)

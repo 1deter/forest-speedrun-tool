@@ -230,12 +230,12 @@ namespace ForestOverlay.Data
         ///  - this frame's dt is not the run's: it is the length of the
         ///    frame before control. A clock started in this frame reads 0
         ///    at its end.
-        public void ArmedAtControl(Vector3 pos, IItemCounts live, int frameCount, bool startNow)
+        public void ArmedAtControl(PlayerBody body, IItemCounts live, int frameCount, bool startNow)
         {
             if (Recorder.State != RunRecorder.RunState.Armed || Segment == null) return;
             _controlFrame = frameCount;
-            if (startNow) StartNow(pos, live);
-            else TriggerEvaluator.Crossed(Segment.Start, ref _startState, pos, live, null, Baseline);
+            if (startNow) StartNow(body.At, live);
+            else TriggerEvaluator.Crossed(Segment.Start, ref _startState, body, live, null, Baseline);
         }
 
         /// The feed was reset or nothing is armed: events up to now are not
@@ -273,13 +273,13 @@ namespace ForestOverlay.Data
         /// last frame - so two cutscenes starting in one frame both count.
         /// Events are instants: satisfied only in the pass that carries
         /// them, which gives the rising edge by itself.
-        public void Frame(Vector3 pos, float speed, float dt, bool loading, IItemCounts live,
+        public void Frame(PlayerBody body, float speed, float dt, bool loading, IItemCounts live,
                           ITimerEvents events, int frameCount, ITimerSink sink)
         {
             int count = events.Count;
             if (_eventsSeen > count) _eventsSeen = count;
 
-            if (_eventsSeen == count) Evaluate(pos, null, live, sink);
+            if (_eventsSeen == count) Evaluate(body, null, live, sink);
             while (_eventsSeen < count)
             {
                 // One occurrence under several names (cave-enter-cave06 +
@@ -287,17 +287,17 @@ namespace ForestOverlay.Data
                 // on once (OccurrenceGate).
                 int at = _eventsSeen++;
                 string fired = events.NameAt(at);
-                sink.EventSeen(at, pos);   // before the gate: the companion carries the detail
+                sink.EventSeen(at, body.At);   // before the gate: the companion carries the detail
                 if (!_occurrence.Evaluate(events.CompanionAt(at))) continue;
                 RunRecorder.RunState stateBefore = Recorder.State;
                 int splitsBefore = Splits.Count;
-                Evaluate(pos, fired, live, sink);
+                Evaluate(body, fired, live, sink);
                 if (Auto.Any && Recorder.State == RunRecorder.RunState.Running && Auto.OnEvent(fired))
-                    AutoSplit(pos, fired, live, frameCount, sink);
+                    AutoSplit(body, fired, live, frameCount, sink);
                 if (Recorder.State != stateBefore || Splits.Count != splitsBefore) _occurrence.Moved();
             }
             if (Auto.ItemIds.Count > 0 && Recorder.State == RunRecorder.RunState.Running && Auto.OnItems(live))
-                AutoSplit(pos, "an item", live, frameCount, sink);
+                AutoSplit(body, "an item", live, frameCount, sink);
 
             // The first frame after a checkpoint resume holds the restore.
             // Nor does the frame control arrived in count (ArmedAtControl).
@@ -306,24 +306,24 @@ namespace ForestOverlay.Data
             d = sink.ClockDt(d);
             // Load-removed time: the game's load state this frame.
             Recorder.LoadingNow = loading;
-            Recorder.Tick(pos, speed, d, null);
+            Recorder.Tick(body.At, speed, d, null);
         }
 
-        private void Evaluate(Vector3 pos, string firedEvent, IItemCounts live, ITimerSink sink)
+        private void Evaluate(PlayerBody body, string firedEvent, IItemCounts live, ITimerSink sink)
         {
             if (Recorder.State == RunRecorder.RunState.Armed)
             {
                 // Crossing, not entering: the spawn usually sits inside
                 // the start zone, so the run begins when you leave it.
-                if (TriggerEvaluator.Crossed(Segment.Start, ref _startState, pos, live, firedEvent, Baseline))
+                if (TriggerEvaluator.Crossed(Segment.Start, ref _startState, body, live, firedEvent, Baseline))
                 {
-                    StartNow(pos, live);
+                    StartNow(body.At, live);
                     sink.Started();
                 }
             }
             else if (Recorder.State == RunRecorder.RunState.Running)
             {
-                switch (Sequence.Evaluate(pos, live, firedEvent, Baseline))
+                switch (Sequence.Evaluate(body, live, firedEvent, Baseline))
                 {
                     case SplitEvent.Split:
                         Splits.Add(Recorder.Elapsed);
@@ -342,12 +342,12 @@ namespace ForestOverlay.Data
         }
 
         /// The ASL splits once per update, whatever else also matched.
-        private void AutoSplit(Vector3 pos, string why, IItemCounts live, int frameCount, ITimerSink sink)
+        private void AutoSplit(PlayerBody body, string why, IItemCounts live, int frameCount, ITimerSink sink)
         {
             if (frameCount == _autoFrame) return;
             _autoFrame = frameCount;
             sink.AutoSplit(why);
-            Evaluate(pos, Segment.AutoSplitEvent, live, sink);
+            Evaluate(body, Segment.AutoSplitEvent, live, sink);
         }
 
         // --- starting, advancing, ending ------------------------------------------

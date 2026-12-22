@@ -1,4 +1,4 @@
-﻿# Decisions
+# Decisions
 
 The author's decisions in one place: what, who, when, and the why where it
 was given. A decision made with the author is written here in the same
@@ -3407,6 +3407,62 @@ finish counts as a new best.
   reader works at time scale 0; enemies and animals stand in their pose and
   go on in the clock's first frame; a RESTART pressed during the wait
   still places everything; ESC during the wait.
+
+## The first input and the wait (author, 2026-12-22, project chat; T-1286, T-1287)
+
+- **The author:** "if you hold a movement input through the restart, you can
+  move freely without triggering the clock, and only trigger it once all
+  movement keys are released together and then a movement key is pressed
+  again". The wait ended on any key that was down, the start event wanted a
+  new press after 0.25 s without one. Now the start is primed by the
+  placement and the first reading with an input down fires it, held or new.
+- The thread's choices: what is down from the restart itself is not a first
+  input (Restart bound to a key of the game's, the click on GO, Enter in the
+  search), until it is released; movement counts even then, because it moves
+  him. A Go is primed the same way, as nothing holds him there. Looking
+  around and Esc stay out, as before. Run mode's own start is unchanged.
+- **The author:** the wait "puts the player incorrectly into a free-fall
+  state, which raises the viewmodel and plays a ground hitting noise when the
+  spot was not captured that way". Cause (IL, tasks/notes of 2026-12-22): one
+  physics step without ground contact after the placement starts the game's
+  fall, and a held body never lands. With ground within 0.15 m under him the
+  hold ends that fall by the game's own soft landing and lets him go standing;
+  with none (captured in the air) his fall stays as it was. The wait counts
+  as no air time for the landing sound in either case.
+
+## Zones and the body (author, 2026-12-22, project chat; T-1288)
+
+- **The author:** "any touch of the character's playermodel or hitbox should
+  be enough to trigger it (probably the playermodel, because the collision
+  hitbox seems to trail ahead a little?)". Until now one point fired it: the
+  middle of the body.
+- **What touches: a fixed upright cylinder at the model's root**, feet to
+  head (4.7 m, 3 m crouched), radius 0.9 m (`GhostBody.TouchRadius`: torso and
+  backpack are about 1.8 m deep in his picture, against the body's height). Not the hitbox:
+  the game moves it 0.4 m forward when the runner looks down (game-notes), so
+  a time would depend on the view; that also fits what he noticed. Not the model's bones: hands
+  and feet swing with the step and the held item, so the same crossing would
+  split at different moments, and the run file does not read them. Cost: one
+  position, two collider numbers and a few multiplications a frame, nothing
+  allocated.
+- **Leaving is the mirror:** a start zone he spawns in starts the clock when
+  no part of him is in it any more.
+- **What it does to times.** Each edge moves by the radius: at a sprint
+  (13.5 m/s) 0.07 s, at a walk (6.5 m/s) 0.14 s. An end or a checkpoint comes
+  that much earlier. A start by leaving a zone comes that much later, so such
+  a segment gets about 0.13 s shorter at a sprint; a start by walking into a
+  zone comes earlier too, and the total stays about the same. A zone entered
+  from above or below fires up to 2.35 m sooner. Start on first input: only
+  the end moves.
+- **Old times are kept** (the thread's choice, his to overturn): the route
+  fingerprint does not change, so old and new times share a board and the new
+  rule is slightly favoured. Nothing is published yet, and retiring every
+  zone spot's times for less than 0.2 s would cost more. Official
+  runs start and end on game events and do not change. Recorded paths and
+  run files do not change.
+- **To know:** a spawn that stood just outside its start zone, by less than
+  the body's width, now touches it: that spot starts on leaving the zone, not
+  on entering it. Move the spawn or the zone.
 
 ## Run lines at the feet (author, 2026-12-22, project chat)
 
