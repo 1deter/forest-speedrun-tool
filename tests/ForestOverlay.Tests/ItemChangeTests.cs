@@ -575,6 +575,73 @@ namespace ForestOverlay.Tests
             Assert.Single(r.Sink.Rows);
         }
 
+        // The owner reads the flag in Update; the last equip lands in a coroutine after it and
+        // can end the restore in the same step: the count moves a frame after the flag went off.
+        [Fact]
+        public void TheHandsLandingAFrameAfterTheRestoreSaidDoneAreNoChange()
+        {
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Change(80));
+            r.Start();
+            r.Timer.ItemsSettling = true;
+            r.Step(Far);
+            r.Timer.ItemsSettling = false;        // done, said before this frame's read
+            r.Items.Set(80, 1);                   // the equip of that same step
+            r.Step(Far);
+            for (int i = 0; i < 5; i++) r.Step(Far);
+            Assert.Empty(r.Sink.Rows);
+
+            r.Items.Set(80, 0);                   // later: the runner's
+            r.Step(Far);
+            Assert.Single(r.Sink.Rows);
+        }
+
+        [Fact]
+        public void AResumedRunsHandsLandingAFrameLateAreNoChange()
+        {
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Zone(50f, 2f), Change(80));
+            r.Timer.Arm(r.Seg, "route", Origin, r.Items, 0, r.Sink);
+            List<KeyValuePair<int, int>> marks = new List<KeyValuePair<int, int>> { new KeyValuePair<int, int>(80, 1) };
+            r.Timer.Resume(0, 5f, new[] { 5f }, null, marks, null, Origin, r.Items);
+            r.Timer.ItemsSettling = true;
+            r.Step(Far);
+            r.Timer.ItemsSettling = false;
+            r.Items.Set(80, 1);
+            r.Step(Far);
+            for (int i = 0; i < 5; i++) r.Step(Far);
+            Assert.Empty(r.Sink.Rows);
+        }
+
+        [Fact]
+        public void TheAutosplitListsHandsLandingAFrameLateSplitNothing()
+        {
+            Trigger auto;
+            TriggerParser.Parse("event " + Segment.AutoSplitEvent, out auto);
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), auto);
+            SegmentFormat.SetAutoSplit(r.Seg, LssAutoSplit.ItemFirst + "80");
+            r.Start();
+            r.Timer.ItemsSettling = true;
+            r.Step(Far);
+            r.Timer.ItemsSettling = false;
+            r.Items.Set(80, 1);
+            r.Step(Far);
+            for (int i = 0; i < 5; i++) r.Step(Far);
+            Assert.Empty(r.Sink.Rows);
+        }
+
+        [Fact]
+        public void TheSettlingEndsAfterItsTail()
+        {
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Change(80));
+            r.Start();
+            r.Timer.ItemsSettling = true;
+            r.Step(Far);
+            r.Timer.ItemsSettling = false;
+            for (int i = 0; i < RunTimer.SettleTail; i++) r.Step(Far);
+            r.Items.Set(80, 1);                   // past the tail: the runner's pickup
+            r.Step(Far);
+            Assert.Single(r.Sink.Rows);
+        }
+
         [Fact]
         public void RemovingAStartZonePutsTheClockOnTheFirstInput()
         {

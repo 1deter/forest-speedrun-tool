@@ -1841,8 +1841,9 @@ namespace ForestOverlay.Modules
                             // the editor's target: -1 the start, a checkpoint's place, count + 1 the end
                             string why = _zoneEditor.Enter(s, slot == -2 ? -1 : slot == -3 ? s.Checkpoints.Count + 1 : slot);
                             _zoneRowNote.text = why ?? "";   // said under this row, where the click was
+                            _zoneRowNoteSlot = slot;
                         }
-                        if (_zoneRowNote.text.Length > 0) y += UiText.Draw(x0, y + 2f, w - x0 - 6f, _zoneRowNote) + 4f;
+                        if (_zoneRowNoteSlot == slot && _zoneRowNote.text.Length > 0) y += UiText.Draw(x0, y + 2f, w - x0 - 6f, _zoneRowNote) + 4f;
                         return y;
                     }
 
@@ -1888,6 +1889,7 @@ namespace ForestOverlay.Modules
         }
 
         private readonly GUIContent _zoneRowNote = new GUIContent("");
+        private int _zoneRowNoteSlot = int.MinValue;   // the row it was said under: another row shows none
         private static readonly GUIContent AnyChangeOf = new GUIContent("Any change of"), AnyChangeWord = new GUIContent("USE ANY CHANGE");
         private static readonly GUIContent KeyStartNote = new GUIContent("Starts on the split key."),
                                            KeySplitNote = new GUIContent("Fires on the split key."),

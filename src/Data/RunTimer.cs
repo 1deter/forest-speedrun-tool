@@ -202,6 +202,7 @@ namespace ForestOverlay.Data
         public void Arm(Segment s, string route, Vector3 anchor, IItemCounts live, int eventCount, ITimerSink sink)
         {
             Segment = s;
+            _settleTail = 0;
             TriggerEvaluator.Reset(ref _startState);
             _resumedFrom = -1;   // a full run unless Resume says otherwise
             _skipDt = false;
@@ -273,6 +274,14 @@ namespace ForestOverlay.Data
         /// no change of the runner's (ItemSnapshot.Track; T-1285).
         public bool ItemsSettling;
 
+        /// Frames the settling goes on after the owner last said so. The owner
+        /// reads it in Update, and the equips land in coroutines after Update: the
+        /// last one can end its restore in the same step, so the count it moved is
+        /// first seen a frame after the flag went off. Two frames cover it.
+        public const int SettleTail = 2;
+        private int _settleTail;
+        private bool Settling { get { return ItemsSettling || _settleTail > 0; } }
+
         /// One frame of an armed or running segment: the triggers, then the
         /// clock. Once with no event, or once per event that fired since the
         /// last frame - so two cutscenes starting in one frame both count.
@@ -283,7 +292,9 @@ namespace ForestOverlay.Data
         {
             int count = events.Count;
             if (_eventsSeen > count) _eventsSeen = count;
-            if (ReferencedItemIds.Count > 0) Baseline.Track(live, ReferencedItemIds, ItemsSettling);
+            if (ItemsSettling) _settleTail = SettleTail + 1;
+            if (_settleTail > 0) _settleTail--;
+            if (ReferencedItemIds.Count > 0) Baseline.Track(live, ReferencedItemIds, Settling);
 
             if (_eventsSeen == count) Evaluate(pos, null, live, sink);
             while (_eventsSeen < count)
@@ -304,7 +315,7 @@ namespace ForestOverlay.Data
             }
             if (Auto.ItemIds.Count > 0 && Recorder.State == RunRecorder.RunState.Running)
             {
-                if (ItemsSettling) Auto.Absorb(live);   // the restore's hands coming back split nothing
+                if (Settling) Auto.Absorb(live);   // the restore's hands coming back split nothing
                 else if (Auto.OnItems(live)) AutoSplit(pos, "an item", live, frameCount, sink);
             }
 
