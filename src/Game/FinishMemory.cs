@@ -109,9 +109,14 @@ namespace ForestOverlay.Game
         private static void Heap(string before)
         {
             Line.Append(before).Append(StepBytes.Mb(GC.GetTotalMemory(false))).Append(" of ");
-            try { Line.Append(StepBytes.Mb(mono_gc_get_heap_size())); }
-            catch (Exception) { Line.Append('?'); }   // this mono.dll does not give it
-            Line.Append(" MB");
+            Line.Append(HeapSize()).Append(" MB");
+        }
+
+        /// The heap's size in MB, used or not; "?" when this mono.dll does not give it.
+        public static string HeapSize()
+        {
+            try { return StepBytes.Mb(mono_gc_get_heap_size()); }
+            catch (Exception) { return "?"; }
         }
     }
 }

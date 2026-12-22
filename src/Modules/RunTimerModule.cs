@@ -586,15 +586,20 @@ namespace ForestOverlay.Modules
 #endif
             RefreshSplits();
             TickFree();
+#if DEV
+            RunMemory.Tick(Run.Recorder.State == RunRecorder.RunState.Running ? Run.Recorder.Current : null, Run.Recorder.Elapsed, Ctx.Log);
+#endif
             TickActors();
             TickSounds();
             TickWorld();
+            Asked("what happened");
             PackLive();
             if (Store.PackingWaits(PackPace.Free))   // the last saved runs, made small on disk (T-1231)
             {
                 double packMs = PackPace.Take();
                 if (packMs > 0) Store.PackSome(packMs, PackPace.Free);
             }
+            Asked("packing");
             // A run that ended without a finish (aborted, left): nothing to keep.
             if (_perfSampler.Active && Run.Recorder.State != RunRecorder.RunState.Running) _perfSampler.End();
 
@@ -649,8 +654,10 @@ namespace ForestOverlay.Modules
             // below. Load-removed time reads the game's load state this frame.
             Run.BagReturning = BagReturning != null && Run.ReferencedItemIds.Count > 0 && BagReturning();
             Run.ItemsSettling = Run.BagReturning || (HandsSettling != null && Run.ReferencedItemIds.Count > 0 && HandsSettling());
+            Asked(AskedByTheRest);
             Run.Frame(Ctx.Player.Body, Ctx.Player.HorizontalSpeed, Time.unscaledDeltaTime, GameLoading.Now, Live,
                       Ctx.Events, Time.frameCount, this);
+            Asked("the runner");
 
             // Only against the run the splits compare to (a times-only
             // comparison has no recording of its own: no live delta).
@@ -880,8 +887,43 @@ namespace ForestOverlay.Modules
         private void FinishStep(string step)
         {
 #if DEV
-            if (step == null) FinishMemory.Begin();
+            if (step == null) { RunMemory.End(Ctx.Log); FinishMemory.Begin(); }
             else FinishMemory.Mark(step);
+#endif
+        }
+
+        // The same for the run itself (Game/RunMemory, T-1238): what was asked for since the last mark was this part's.
+        private const string AskedByTheRest = "the game and the rest";
+
+        [System.Diagnostics.Conditional("DEV")]
+        private static void Asked(string part)
+        {
+#if DEV
+            RunMemory.Mark(part);
+#endif
+        }
+
+        /// The reader itself; in the Dev build what it asks for is counted as `part`'s.
+        private static PropSource Counted(string part, PropSource read)
+        {
+#if DEV
+            return delegate(RunRecorder run, float t, bool full)
+            {
+                RunMemory.Mark("the runner");
+                read(run, t, full);
+                RunMemory.Mark(part);
+            };
+#else
+            return read;
+#endif
+        }
+
+        // The run was left: what follows (a restore) is not its own.
+        [System.Diagnostics.Conditional("DEV")]
+        private void AskedEnds()
+        {
+#if DEV
+            RunMemory.End(Ctx.Log);
 #endif
         }
 

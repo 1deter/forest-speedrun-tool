@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-335 prefixes from 1718 log calls.
+336 prefixes from 1719 log calls.
 
 ## `ActionRecorder`
 
@@ -2586,6 +2586,13 @@ Written by PracticeRunModule.Lines.cs, PracticeRunModule.ViewsPages.cs, Practice
 - info `Run lines: keep the finished run's line set to <..>.`
 - info `Run lines: your own line while running set to <..>.`
 - info `Run lines: drawn <..>.`
+
+## `Run memory`
+
+Meaning: Dev build only (T-1238). A run of a second or more, finished or left: when in it each garbage collection came, the heap in use at both ends. With the allocation tracker counting from before the run also the main thread's KB/s, the MB before each collection, and the MB of each part of the recording, biggest first; `the game and the rest` is everything else, the recording's hooks in the game's calls too but for the sounds'.
+Written by RunMemory.cs; info.
+
+- info `Run memory: <..> s, heap <..> to <..> of <..> MB, GC x<_count><Collections><..>.`
 
 ## `Run mode`
 

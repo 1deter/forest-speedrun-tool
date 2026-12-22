@@ -45,20 +45,20 @@ namespace ForestOverlay.Modules
             ctx.Runner.StartCoroutine(ActorsAtFrameEnd());
             BreakWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
             PropWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
-            Run.Recorder.PropSource += PropWatch.Read;
+            Run.Recorder.PropSource += Counted("thrown things", PropWatch.Read);
             SoundWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
-            Run.Recorder.PropSource += SoundWatch.Read;
+            Run.Recorder.PropSource += Counted("sounds", SoundWatch.Read);
             BodyWatch.Install(ctx.Log, OverlayPlugin.PluginGuid, _actors, ctx.Player);
-            Run.Recorder.PropSource += BodyWatch.Read;
+            Run.Recorder.PropSource += Counted("bodies", BodyWatch.Read);
             ThrowWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
             PromptWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
-            Run.Recorder.PropSource += PromptWatch.Read;
+            Run.Recorder.PropSource += Counted("prompts", PromptWatch.Read);
             MenuWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
-            Run.Recorder.PropSource += MenuWatch.Read;
+            Run.Recorder.PropSource += Counted("menus", MenuWatch.Read);
             BagWatch.Install(ctx.Log);
-            Run.Recorder.PropSource += BagWatch.Read;   // after MenuWatch: it says whether it is open
+            Run.Recorder.PropSource += Counted("inventory", BagWatch.Read);   // after MenuWatch: it says whether it is open
             UiWatch.Install(ctx.Log);
-            Run.Recorder.PropSource += UiWatch.Read;
+            Run.Recorder.PropSource += Counted("item cards", UiWatch.Read);
             _breakWatch = true;
             ctx.Log.LogInfo("Replay actors: recording is on ([Runs] RecordActors).");
         }
@@ -71,6 +71,7 @@ namespace ForestOverlay.Modules
             while (_actorsLoop)
             {
                 yield return end;
+                Asked(AskedByTheRest);
                 try { Run.Recorder.ActorsNow(); }
                 catch (System.Exception e)
                 {
@@ -78,6 +79,7 @@ namespace ForestOverlay.Modules
                     if (!_actorsLoopSaid) Ctx.Log.LogWarning("Replay actors: a frame's reading failed: " + e.GetType().Name + ": " + e.Message);
                     _actorsLoopSaid = true;
                 }
+                Asked("enemies, kept");
             }
         }
 
@@ -104,7 +106,9 @@ namespace ForestOverlay.Modules
         private int ReadActors(bool full, out ActorSample[] samples)
         {
             if (!Ctx.Player.Found) { samples = null; return 0; }
-            return _actors.Read(Ctx.Player.Transform.position, full, out samples);
+            int n = _actors.Read(Ctx.Player.Transform.position, full, out samples);
+            Asked("enemies, read");
+            return n;
         }
 
         /// Each frame, before the recorder's own tick: the panels that broke
