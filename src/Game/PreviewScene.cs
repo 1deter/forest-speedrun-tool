@@ -59,6 +59,7 @@ namespace ForestOverlay.Game
         private static readonly FigureModel _figure = new FigureModel(PreviewRig.Layer);
         private static readonly SampleHouses _houses = new SampleHouses(PreviewRig.Layer);
         private static ReplayBehaviour _replay;
+        private static Transform _sun, _side;
         private static Collider[] _sample;
         private static Vector3[] _refLine, _ownLine, _failLine;
         private static Vector3[][] _extra;
@@ -225,6 +226,21 @@ namespace ForestOverlay.Game
             return v;
         }
 
+        private static Transform SampleLight(float intensity)
+        {
+            GameObject g = new GameObject("SampleLight");
+            g.hideFlags = HideFlags.HideAndDontSave;
+            g.transform.SetParent(_scene.transform, false);
+            Light l = g.AddComponent<Light>();
+            l.type = LightType.Directional;
+            l.renderMode = LightRenderMode.ForcePixel;
+            l.intensity = intensity;
+            l.color = Color.white;
+            l.shadows = LightShadows.None;
+            l.cullingMask = 1 << PreviewRig.Layer;
+            return g.transform;
+        }
+
         private static bool Build()
         {
             _groundMat = MakeMaterial(GroundFill);
@@ -290,18 +306,11 @@ namespace ForestOverlay.Game
             _lines.FailedLine = _failLine;
             for (int e = 0; e < _extra.Length; e++) { _lines.ExtraLine[e] = _extra[e]; _lines.ExtraCount[e] = ViewsPreviewMath.PathPoints; }
 
-            // over the viewer's shoulder, for the figure and the houses (all else here is unlit),
-            // soft enough that a texture reads
-            GameObject sun = new GameObject("SampleLight");
-            sun.hideFlags = HideFlags.HideAndDontSave;
-            sun.transform.SetParent(_scene.transform, false);
-            sun.transform.localRotation = Quaternion.Euler(35f, 30f + PreviewRigMath.GhostYaw(), 0f);
-            Light light = sun.AddComponent<Light>();
-            light.type = LightType.Directional;
-            light.intensity = 1f;
-            light.color = Color.white;
-            light.shadows = LightShadows.None;
-            light.cullingMask = 1 << PreviewRig.Layer;
+            // for the figure and the houses (all else here is unlit): from the viewer, so what
+            // is looked at is lit in every view, and one from the side for its shape. The
+            // game's textures are dark (T-0979: a figure at 1 was hardly seen from the TOP view).
+            _sun = SampleLight(4f);
+            _side = SampleLight(2f);
 
             // the replay's sample: a built house and a blueprint beside the path, three event markers
             _replay = _scene.AddComponent<ReplayBehaviour>();
@@ -408,6 +417,9 @@ namespace ForestOverlay.Game
                 t.position = V(px, py, pz);
                 t.rotation = Quaternion.Euler(pitch, yaw, 0f);
             }
+            Quaternion view = Rig.Camera.transform.rotation;
+            _sun.rotation = view * Quaternion.Euler(15f, 20f, 0f);
+            _side.rotation = view * Quaternion.Euler(35f, -70f, 0f);
         }
 
         private static void ApplyRunLines(RunLinesLook l)

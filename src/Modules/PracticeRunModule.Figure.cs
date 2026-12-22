@@ -29,6 +29,7 @@ namespace ForestOverlay.Modules
         private Attempt _armsFor;
         private bool _armsFailed;      // no copy until the next placement or replay
         private bool _armsBare;        // set up in the middle of a run: hands empty until it ends
+        private bool _figureNear = true;   // a live run's ghost is too near the camera to be drawn
         private bool _figureShown;     // this frame's ghost is the copy
         private float _figureT = -1f;  // the run time the walk stands at
         private int[] _armsHashes = new int[0];
@@ -155,9 +156,9 @@ namespace ForestOverlay.Modules
             if (!_camOn)
             {
                 Camera cam = DrawTarget.View();
-                if (cam != null) opacity *= GhostBody.NearFade(cam.transform.position - position);
+                _figureNear = cam != null && !GhostBody.NearShown(!_figureNear, cam.transform.position - position);
             }
-            if (opacity < GhostBody.GoneBelow) { _arms.Show(false); _figureT = -1f; return true; }
+            if (opacity < GhostBody.GoneBelow || (!_camOn && _figureNear)) { _arms.Show(false); _figureT = -1f; return true; }
 
             _arms.Show(true);
             if (!PoseArms(src, t, position))

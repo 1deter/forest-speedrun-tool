@@ -763,8 +763,7 @@ FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.ro
     /// [t, state, kind, x, y, z, yaw, sx, sy, sz, cx, cy, cz, rx, rz, until].
     /// yaw / rx / rz: Unity's Euler angles (degrees); s: the box's size and
     /// c its centre in the structure's own frame; until: when a placed
-    /// blueprint stops showing - the time the same kind is finished at the
-    /// same place after it (as the in-game replay, ReplayMarks.Until) - or
+    /// blueprint stops showing (ReplayMarks.Until, as the in-game replay) - or
     /// null (finished ones, blueprints never finished).
     public static JsonArray BuildingsJson(IList<RunBuilding> list)
     {

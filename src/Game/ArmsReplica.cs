@@ -76,6 +76,10 @@ namespace ForestOverlay.Game
             ArmsReplica r = new ArmsReplica();
             r.Holder = holder;
             r.Body = body;
+            // Where player_BASE hangs under the player (game-notes). Not the live
+            // one's place now: a hit, a climb or a knock-out tilts that.
+            body.transform.localPosition = new Vector3(0f, -ForestOverlay.Data.GhostBody.FeetBelow, 0f);
+            body.transform.localRotation = Quaternion.identity;
             r.Stripped = Strip(body);
             r.Left = Remaining(body);
             if (r.Left > 0)
@@ -89,6 +93,7 @@ namespace ForestOverlay.Game
             CopyPropertyBlocks(src, body);
             PlayerBodyHide.ShowOnCopy(src, body);
             r.MapHeld(src.transform, body.transform);
+            r.FindLeftHand(src.transform, body.transform, log);
             r.Look.Add(body);
             r.Anim = body.GetComponent<Animator>();
             r.Renderers = body.GetComponentsInChildren<Renderer>(true).Length;
@@ -181,6 +186,44 @@ namespace ForestOverlay.Game
                 }
             Anim.Update(Step);
             Anim.speed = 0f;
+            LeftHand(layers);
+        }
+
+        // What the left hand holds hangs under one object (leftHandHeld) the
+        // game itself switches: off while the left arm's layer idles or fades
+        // to idling, on otherwise (playerAnimatorControl.Update, IL). Copied
+        // once, it kept whatever it was at that moment: every run with a
+        // lighter showed a raised empty fist (T-0977, live 2026-12-22).
+        private const int LeftArmLayer = 3;
+        private Transform _leftHeld;
+        private int _idleTag;
+
+        private void LeftHand(ForestOverlay.Data.AnimLayerState[] layers)
+        {
+            if (_leftHeld == null || Anim.layerCount <= LeftArmLayer) return;
+            // A layer that was off in the recording has no state to go by: the slots decide (SetHeld).
+            bool on = layers.Length <= LeftArmLayer || layers[LeftArmLayer].Hash == 0 ||
+                      !(Anim.GetCurrentAnimatorStateInfo(LeftArmLayer).tagHash == _idleTag ||
+                        (Anim.IsInTransition(LeftArmLayer) && Anim.GetNextAnimatorStateInfo(LeftArmLayer).tagHash == _idleTag));
+            if (_leftHeld.gameObject.activeSelf != on) _leftHeld.gameObject.SetActive(on);
+        }
+
+        private void FindLeftHand(Transform srcRoot, Transform copyRoot, ManualLogSource log)
+        {
+            try
+            {
+                const BindingFlags f = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+                Type local = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
+                object setup = local == null ? null : local.GetField("ScriptSetup").GetValue(null);
+                object control = local == null ? null : local.GetField("AnimControl").GetValue(null);
+                Transform held = setup == null ? null : setup.GetType().GetField("leftHandHeld", f).GetValue(setup) as Transform;
+                string rel = held == null || control == null ? null : RelativePath(srcRoot, held);
+                if (string.IsNullOrEmpty(rel)) { if (log != null) log.LogWarning("Arms replica: the left hand's holder was not found; what it holds may not show."); return; }
+                _idleTag = (int)control.GetType().GetField("idleHash", f).GetValue(control);
+                _leftHeld = copyRoot.Find(rel);
+                if (_leftHeld != null) _leftHeld.gameObject.SetActive(true);
+            }
+            catch (Exception ex) { if (log != null) log.LogWarning("Arms replica: the left hand's holder could not be read (" + ex.GetType().Name + " " + ex.Message + ")."); }
         }
 
         private static readonly int OverallSpeedId = Animator.StringToHash("overallSpeed");

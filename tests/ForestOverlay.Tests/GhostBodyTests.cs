@@ -64,12 +64,27 @@ namespace ForestOverlay.Tests
         [Fact]
         public void TheGhostIsGoneFromInsideItAndWholeFromAfar()
         {
-            Assert.Equal(0f, GhostBody.NearFade(Vector3.zero));
-            Assert.Equal(0f, GhostBody.NearFade(new Vector3(0f, 1.96f, 0f)));   // a run's start: the runner's eye in the ghost
-            Assert.Equal(1f, GhostBody.NearFade(new Vector3(GhostBody.NearWhole, 0f, 0f)));
-            Assert.Equal(1f, GhostBody.NearFade(new Vector3(0f, 30f, 0f)));     // far below
-            float mid = GhostBody.NearFade(new Vector3(0f, 0f, (GhostBody.NearGone + GhostBody.NearWhole) * 0.5f));
-            Assert.InRange(mid, 0.49f, 0.51f);
+            foreach (bool was in new[] { true, false })
+            {
+                Assert.False(GhostBody.NearShown(was, Vector3.zero));
+                Assert.False(GhostBody.NearShown(was, new Vector3(0f, 1.96f, 0f)));   // a run's start: the runner's eye in the ghost
+                Assert.True(GhostBody.NearShown(was, new Vector3(GhostBody.NearWhole + 0.1f, 0f, 0f)));
+                Assert.True(GhostBody.NearShown(was, new Vector3(0f, 30f, 0f)));      // far below
+            }
+            // Between the two it stays as it was: no flicker.
+            Vector3 mid = new Vector3(0f, 0f, (GhostBody.NearGone + GhostBody.NearWhole) * 0.5f);
+            Assert.True(GhostBody.NearShown(true, mid));
+            Assert.False(GhostBody.NearShown(false, mid));
+        }
+
+        [Fact]
+        public void LowerOpacityIsAStrongerTint()
+        {
+            Vector3 whole = GhostBody.Tint(1f), slider = GhostBody.Tint(0.999f), half = GhostBody.Tint(0.5f), least = GhostBody.Tint(0f);
+            Assert.Equal(1f, whole.x); Assert.Equal(1f, whole.y); Assert.Equal(1f, whole.z);
+            Assert.Equal(1f, slider.x);
+            Assert.True(half.x < 0.7f && half.z > 1.3f);
+            Assert.True(least.x < half.x && least.x > 0f && least.z > half.z);
         }
     }
 }

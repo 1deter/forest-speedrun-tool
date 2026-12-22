@@ -1804,6 +1804,19 @@ the live player wears (a run file holds no clothes or face).
   (`PlayerStats.MyBody`, `_Damage1-4`) a copy does not take: the copy's
   arms came out bloody until each renderer's block was copied over (same
   order in both hierarchies).
+- **What the left hand holds** hangs under `playerScriptSetup.leftHandHeld`,
+  which `playerAnimatorControl.Update` (IL 0000-00c2) switches off while
+  layer 3's state, or the one it fades to, has the tag `idleHash` (not while
+  skinning or in an endgame scene), else on. A copy must do it itself
+  (T-0977: live, the copy kept it off, so a run with a lighter showed an
+  empty raised fist).
+- **See-through copies fail** (live 2026-12-22): against the day sky and
+  water nothing of them is drawn, and `Transparent/Diffuse` multiplies a
+  cutout's alpha (hair: `Lux/Human/Hair Deferred`, `_Cutoff` 0.239, mean
+  alpha 0.26). A tint through the renderer's property block (`_Color`) keeps
+  the game's own materials.
+- **The body tilts**: `player_BASE`'s rotation under the player is 0 standing
+  and swimming, but was (37.8, 16.8, 328.9) just after a cannibal's hit.
 - **Finished buildings as copies** (live, forest-tester 2026-12-22, T-0980;
   the list per kind: tasks/notes/pc-2026-12-22i-tester2/blueprints.txt):
   `Prefabs.Instance.Constructions._blueprints` has 129 `BuildingBlueprint`s

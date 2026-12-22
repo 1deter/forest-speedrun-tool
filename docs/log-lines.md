@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-301 prefixes from 1464 log calls.
+301 prefixes from 1466 log calls.
 
 ## `ActionRecorder`
 
@@ -81,6 +81,8 @@ Written by ArmsReplica.cs; info / warning.
 
 - info `Arms replica: built in <..> ms, <r.Stripped> components stripped (<r.Left> left), <r.Renderers> renderers, <r.HeldCount> held models, head <..>.`
 - warning `Arms replica: not built, <why>.`
+- warning `Arms replica: the left hand's holder could not be read (<..> <ex.Message>).`
+- warning `Arms replica: the left hand's holder was not found; what it holds may not show.`
 
 ## `Attempts`
 

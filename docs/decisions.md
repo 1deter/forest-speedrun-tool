@@ -2426,14 +2426,18 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 FIGURE is "the player's own model, one to one" (mock `T-0712-views`). What
 the mock does not say was chosen while building, all open to change:
 
-- **Untinted.** At opacity 100 the game's own materials; lower, see-through.
+- **Solid at every opacity.** At 100 the game's own materials, untinted;
+  lower, tinted towards a cold blue, stronger the lower, never see-through:
+  the game draws its sky and water over anything see-through, so by day a
+  ghost lost its head and its hair (PC tester, 2026-12-22; two materials
+  tried). The same for a replay's finished buildings.
   A new install's Replay opacity starts at 100 (it took the run lines' 90),
   so the first look is the real one; a stored value stays.
 - **Dark where the runner is dark.** No glow or light of its own in a cave.
   A light for the spectator is theirs to choose (*Replay world restore*) and
   has no place in the mock: filed.
-- **Beside the runner in a live run** it fades out within 6 m and is gone
-  within 2.5 m: every run starts inside its ghost, which is solid now. Its
+- **Beside the runner in a live run** it goes away within 4.5 m and is back
+  from 6 m: every run starts inside its ghost, which is solid now. Its
   torch lights the world in a replay only.
 - **Behind scenery** is the run lines' setting: a body is hidden by a wall.
   MARKER still shows through with it.

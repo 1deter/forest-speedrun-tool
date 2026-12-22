@@ -46,26 +46,34 @@ namespace ForestOverlay.Data
             side = d.x * r.x + d.z * r.z;
         }
 
-        // Beside the runner in a live run the body is solid enough to block
-        // the view (every run starts inside its ghost): gone up to NearGone
-        // metres from the camera, whole again from NearWhole.
-        public const float NearGone = 2.5f;
+        // Beside the runner in a live run the body blocks the view (every run
+        // starts inside its ghost), so it is not drawn near the camera. Two
+        // distances (m), or it would flicker at one.
+        public const float NearGone = 4.5f;
         public const float NearWhole = 6f;
 
-        /// The ghost's share of its opacity for a camera `from` its recorded
-        /// position (camera minus ghost): measured to the body, not to its centre.
-        public static float NearFade(Vector3 from)
+        /// The ghost is drawn for a camera `from` its recorded position (camera
+        /// minus ghost); `shown`: it was the last time. Measured to the body,
+        /// not to its centre.
+        public static bool NearShown(bool shown, Vector3 from)
         {
             float up = Math.Max(0f, Math.Abs(from.y) - FeetBelow);
             float d = (float)Math.Sqrt(from.x * from.x + from.z * from.z + up * up);
-            float f = (d - NearGone) / (NearWhole - NearGone);
-            return f < 0f ? 0f : (f > 1f ? 1f : f);
+            return d > (shown ? NearGone : NearWhole);
         }
 
-        /// From here up the figure is drawn with the game's own materials;
-        /// below, see-through ones.
+        /// From here up the figure has the game's own look; below, a tint.
         public const float SolidFrom = 0.995f;
         /// Below this it is not drawn at all.
         public const float GoneBelow = 0.01f;
+
+        /// What the ghost's colours are multiplied by at an opacity (linear
+        /// light): nothing changed at 1, a cold blue towards 0. It stays solid:
+        /// see-through cannot be drawn against the game's sky.
+        public static Vector3 Tint(float opacity)
+        {
+            float k = opacity >= SolidFrom ? 0f : 1f - Math.Max(0f, opacity);
+            return new Vector3(1f - 0.8f * k, 1f - 0.25f * k, 1f + 0.8f * k);
+        }
     }
 }

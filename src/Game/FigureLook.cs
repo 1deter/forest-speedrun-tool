@@ -15,13 +15,13 @@ namespace ForestOverlay.Game
     // sits 5 cm from the head joint). So every renderer keeps what it had
     // and Set switches between the two.
     //
-    // Opacity: whole = the game's own materials, one to one. Below, each
-    // renderer gets a see-through material (Transparent/Diffuse with its
-    // texture and colour) and, where it has one submesh, a depth-only pass
-    // before it, so the far arm does not show through the chest. Made on
-    // first use, for the renderers that are on. Late in the queue: a see-
-    // through material at its usual place lost the head against the sky and
-    // what stood in water (live, Sprites/Default at 3000).
+    // Opacity: 100 = the game's own materials, one to one. Below, they are
+    // tinted towards a ghostly blue (Data/GhostBody.Tint) and stay solid. WHY
+    // not see-through: the game draws its sky and water over whatever is not
+    // in the depth buffer, so a see-through ghost lost its head against the
+    // sky and its hair everywhere (live, two materials tried, 2026-12-22).
+    // The tint goes in the renderer's property block, on top of what the game
+    // has there (the skin's colour, blood).
     // ------------------------------------------------------------------
     public sealed class FigureLook
     {
@@ -30,7 +30,8 @@ namespace ForestOverlay.Game
         /// In the camera's mask; where the hidden parts go for the outside view.
         private const int ShownLayer = 18;
 
-        private const int DepthQueue = 3899, FadeQueue = 3900;
+        // The preview's materials (Plain, DepthOnly).
+        private const int DepthQueue = 3899, PlainQueue = 3900;
 
         private sealed class Part
         {
@@ -38,17 +39,17 @@ namespace ForestOverlay.Game
             public int Layer;
             public ShadowCastingMode Shadows;
             public bool Hair;
-            public bool Mesh;              // a mesh, not particles or a trail
-            public Material[] Own;
+            public bool HasColour;         // a mesh whose material takes a tint
+            public Vector4 Colour;         // its colour as the shader reads it
             public MaterialPropertyBlock Block;   // null = it had none
-            public Material[] Faded;       // null until needed
-            public bool FadedOn;
+            public bool Tinted;
         }
 
         private readonly List<Part> _parts = new List<Part>();
         private readonly List<Light> _lights = new List<Light>();
         private readonly List<bool> _lightOn = new List<bool>();
-        private static Shader _fadeShader;
+        private static Shader _plainShader;
+        private static MaterialPropertyBlock _scratch;
         private static Material _depth;
         private static readonly int ColourId = Shader.PropertyToID("_Color");
 
@@ -67,7 +68,10 @@ namespace ForestOverlay.Game
                 p.Layer = rs[i].gameObject.layer;
                 p.Shadows = rs[i].shadowCastingMode;
                 p.Hair = rs[i].name.StartsWith("char_Hair", StringComparison.Ordinal) || rs[i].name.StartsWith("char_Beard", StringComparison.Ordinal);
-                p.Mesh = rs[i] is SkinnedMeshRenderer || rs[i] is MeshRenderer;
+                p.HasColour = (rs[i] is SkinnedMeshRenderer || rs[i] is MeshRenderer) && ColourOf(rs[i], out p.Colour);
+                MaterialPropertyBlock block = new MaterialPropertyBlock();
+                rs[i].GetPropertyBlock(block);
+                p.Block = block.isEmpty ? null : block;
                 _parts.Add(p);
             }
             Light[] ls = root.GetComponentsInChildren<Light>(true);
@@ -84,7 +88,6 @@ namespace ForestOverlay.Game
         {
             if (!outside || opacity >= GhostBody.SolidFrom) opacity = 1f;
             if (_outside == outside && _lit == lit && _opacity == opacity && !_dirty) return;
-            bool whole = _dirty || _outside != outside || (_opacity >= 1f) != (opacity >= 1f);
             if (_dirty || _lit != lit)
                 for (int i = 0; i < _lights.Count; i++) if (_lights[i] != null) _lights[i].enabled = lit && _lightOn[i];
             _outside = outside; _lit = lit; _opacity = opacity; _dirty = false;
@@ -92,8 +95,7 @@ namespace ForestOverlay.Game
             {
                 Part p = _parts[i];
                 if (p.R == null) continue;
-                if (whole) Apply(p);
-                if (p.FadedOn) Alpha(p);
+                Apply(p);
             }
         }
 
@@ -102,71 +104,71 @@ namespace ForestOverlay.Game
             GameObject g = p.R.gameObject;
             g.layer = _outside && ((1 << p.Layer) & HiddenLayers) != 0 ? ShownLayer : p.Layer;
             if (p.Hair) p.R.shadowCastingMode = _outside ? ShadowCastingMode.On : p.Shadows;
-            bool faded = _outside && _opacity < 1f && p.Mesh;
-            // Only what is on now gets materials made (334 renderers, about ten on).
-            if (faded && p.Faded == null && (!p.R.enabled || !g.activeInHierarchy || !MakeFaded(p))) faded = false;
-            if (faded == p.FadedOn) return;
-            p.FadedOn = faded;
-            if (faded)
-            {
-                p.R.SetPropertyBlock(null);   // its colour would win over the material's
-                p.R.sharedMaterials = p.Faded;
-            }
-            else
-            {
-                p.R.sharedMaterials = p.Own;
-                if (p.Block != null) p.R.SetPropertyBlock(p.Block);
-            }
+            bool tinted = p.HasColour && _outside && _opacity < 1f;
+            if (tinted) Tint(p.R, p.Block, p.Colour, _opacity);
+            else if (p.Tinted) p.R.SetPropertyBlock(p.Block);
+            p.Tinted = tinted;
         }
 
-        private void Alpha(Part p)
+        /// The colour a renderer's shader reads: its property block's, else its
+        /// first material's. False when it takes none.
+        public static bool ColourOf(Renderer r, out Vector4 colour)
         {
-            for (int i = 0; i < p.Own.Length; i++)
-            {
-                Material m = p.Faded[i];
-                if (m == null) continue;
-                Color c = m.color;
-                c.a = _opacity;
-                m.color = c;
-            }
-        }
-
-        private static bool MakeFaded(Part p)
-        {
-            Material depth = DepthOnly();
-            Material[] own = p.R.sharedMaterials;
-            if (own.Length == 0) return false;
-            MaterialPropertyBlock block = new MaterialPropertyBlock();
-            p.R.GetPropertyBlock(block);
-            bool pre = depth != null && own.Length == 1 && !p.Hair && SubMeshes(p.R) == 1;
-            Material[] faded = new Material[own.Length + (pre ? 1 : 0)];
-            for (int i = 0; i < own.Length; i++)
-            {
-                faded[i] = Faded(own[i], block);
-                if (own[i] != null && faded[i] == null)
-                {
-                    for (int k = 0; k < i; k++) if (faded[k] != null) UnityEngine.Object.Destroy(faded[k]);
-                    return false;
-                }
-            }
-            if (pre) faded[own.Length] = depth;
-            p.Own = own;
-            p.Block = block.isEmpty ? null : block;
-            p.Faded = faded;
+            colour = Vector4.one;
+            Material own = r.sharedMaterial;
+            if (own == null || !own.HasProperty(ColourId)) return false;
+            if (_scratch == null) _scratch = new MaterialPropertyBlock();
+            _scratch.Clear();
+            r.GetPropertyBlock(_scratch);
+            Vector4 v = _scratch.isEmpty ? Vector4.zero : _scratch.GetVector(ColourId);
+            colour = v.x + v.y + v.z > 0f ? v : (Vector4)Linear(own.GetColor(ColourId));
             return true;
         }
 
-        /// A see-through material with this one's texture and colour (a
+        /// `colour` tinted for `opacity` in the renderer's block, the rest of `own` (null = none) kept.
+        public static void Tint(Renderer r, MaterialPropertyBlock own, Vector4 colour, float opacity)
+        {
+            if (own != null) r.SetPropertyBlock(own);
+            if (_scratch == null) _scratch = new MaterialPropertyBlock();
+            _scratch.Clear();
+            if (own != null) r.GetPropertyBlock(_scratch);
+            _scratch.SetVector(ColourId, Tinted(colour, opacity));
+            r.SetPropertyBlock(_scratch);
+        }
+
+        private static Vector4 Tinted(Vector4 c, float opacity)
+        {
+            Vector3 t = GhostBody.Tint(opacity);
+            return new Vector4(c.x * t.x, c.y * t.y, c.z * t.z, c.w);
+        }
+
+        /// The same for a material's own colour (the preview's).
+        public static Color Tinted(Color c, float opacity)
+        {
+            Vector4 v = Tinted((Vector4)Linear(c), opacity);
+            Color t = new Color(v.x, v.y, v.z, 1f);
+            if (QualitySettings.activeColorSpace == ColorSpace.Linear) t = t.gamma;
+            t.a = c.a;
+            return t;
+        }
+
+        private static Color Linear(Color c)
+        {
+            return QualitySettings.activeColorSpace == ColorSpace.Linear ? c.linear : c;
+        }
+
+        /// For the Views preview, whose camera cannot draw the game's own
+        /// materials: a plain one with this one's texture and colour (a
         /// property block's colour, if it has one: the skin's is there).
         /// Null without the shader or the source.
-        public static Material Faded(Material own, MaterialPropertyBlock block)
+        public static Material Plain(Material own, MaterialPropertyBlock block)
         {
             if (own == null) return null;
-            if (_fadeShader == null) _fadeShader = Shader.Find("Transparent/Diffuse");
-            if (_fadeShader == null) return null;
-            Material m = new Material(_fadeShader);
+            if (_plainShader == null) _plainShader = Shader.Find("Transparent/Diffuse");
+            if (_plainShader == null) return null;
+            Material m = new Material(_plainShader);
             m.hideFlags = HideFlags.HideAndDontSave;
-            m.renderQueue = FadeQueue;
+            m.renderQueue = PlainQueue;
             if (own.HasProperty("_MainTex"))
             {
                 m.mainTexture = own.mainTexture;
@@ -181,12 +183,14 @@ namespace ForestOverlay.Game
                 c = new Color(v.x, v.y, v.z, 1f);
                 if (QualitySettings.activeColorSpace == ColorSpace.Linear) c = c.gamma;
             }
-            c.a = 1f;
+            // A cutout (hair) is whole where its texture passes the cutoff.
+            float cutoff = own.renderQueue >= (int)RenderQueue.AlphaTest && own.HasProperty("_Cutoff") ? own.GetFloat("_Cutoff") : 1f;
+            c.a = 1f / Mathf.Clamp(cutoff, 0.2f, 1f);
             m.color = c;
             return m;
         }
 
-        /// Writes depth and no colour, just before the see-through pass.
+        /// Writes depth and no colour, just before Plain.
         public static Material DepthOnly()
         {
             if (_depth != null) return _depth;
@@ -212,16 +216,8 @@ namespace ForestOverlay.Game
             return f != null && f.sharedMesh != null ? f.sharedMesh.subMeshCount : 0;
         }
 
-        /// The materials made here (the renderers go with the copy).
         public void Destroy()
         {
-            for (int i = 0; i < _parts.Count; i++)
-            {
-                Material[] f = _parts[i].Faded;
-                if (f == null) continue;
-                for (int k = 0; k < f.Length; k++)
-                    if (f[k] != null && !ReferenceEquals(f[k], _depth)) UnityEngine.Object.Destroy(f[k]);
-            }
             _parts.Clear();
             _lights.Clear();
             _lightOn.Clear();

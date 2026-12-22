@@ -14,7 +14,7 @@ namespace ForestOverlay.Game
     // title screen) or a failed copy, a plain grey body of simple shapes
     // stands in: the mock's.
     //
-    // Drawn with the see-through materials of Game/FigureLook on the
+    // Drawn with the plain materials of Game/FigureLook on the
     // preview's layer under the preview's own light (Game/PreviewScene): the
     // sample stands 4 km up, in whatever light the game has there.
     // ------------------------------------------------------------------
@@ -23,6 +23,7 @@ namespace ForestOverlay.Game
         private readonly int _layer;
         private readonly List<Mesh> _meshes = new List<Mesh>();
         private readonly List<Material> _mats = new List<Material>();
+        private readonly List<Color> _colours = new List<Color>();   // each one's, untinted
         private Animator _madeFrom;    // the player the still is of
         private Animator _failedFor;   // the player a copy could not be made of
         private float _alpha = -1f;
@@ -55,9 +56,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < _mats.Count; i++)
             {
                 if (_mats[i] == null) continue;
-                Color c = _mats[i].color;
-                c.a = a;
-                _mats[i].color = c;
+                _mats[i].color = FigureLook.Tinted(_colours[i], a);
             }
         }
 
@@ -108,8 +107,8 @@ namespace ForestOverlay.Game
                     bool ok = own.Length > 0;
                     for (int m = 0; m < own.Length; m++)
                     {
-                        mats[m] = FigureLook.Faded(own[m], block);
-                        if (mats[m] != null) _mats.Add(mats[m]);
+                        mats[m] = FigureLook.Plain(own[m], block);
+                        if (mats[m] != null) { _mats.Add(mats[m]); _colours.Add(mats[m].color); }
                         else ok = false;
                     }
                     if (!ok) continue;
@@ -194,6 +193,7 @@ namespace ForestOverlay.Game
             grey.SetInt("_ZWrite", 0);
             grey.color = new Color(0.91f, 0.91f, 0.91f, 1f);
             _mats.Add(grey);
+            _colours.Add(grey.color);
             Material[] mats = { grey, depth };
             for (int i = 0; i + 5 < Shapes.Length; i += 6)
             {
@@ -214,6 +214,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < _mats.Count; i++) if (_mats[i] != null) UnityEngine.Object.Destroy(_mats[i]);
             _meshes.Clear();
             _mats.Clear();
+            _colours.Clear();
             _madeFrom = null;
             _alpha = -1f;
         }

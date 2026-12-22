@@ -284,13 +284,16 @@ namespace ForestOverlay.Game
                 Component c = __instance as Component;
                 if (c == null) return;
                 Transform t = c.transform;
+                Vector3 at = t.position;
                 // The finished building Build recorded here a frame ago.
                 for (int i = 0; i < _built.Count; i++)
                 {
                     Waiting w = _built[i];
-                    if (Time.frameCount == w.Frame || (t.position - w.P).sqrMagnitude > 0.0025f) continue;
+                    if (Time.frameCount == w.Frame || (at - w.P).sqrMagnitude > 0.0025f) continue;
                     if (!IsBuilt(c)) break;
                     _built.RemoveAt(i);
+                    // The script may sit on a child of the building (a cabin's foundation).
+                    while (t.parent != null && (t.parent.position - w.P).sqrMagnitude <= 0.0025f) t = t.parent;
                     if (!ReadPieces(t, w)) return;
                     // One model shows both, and the finished one is right for it.
                     // Its own blueprint stood in the very same place; a neighbour's logs stay.

@@ -28,7 +28,8 @@ namespace ForestOverlay.Game
     // live run (Modules/PracticeRunModule.Replay decides when).
     //
     // HOW THEY LOOK: a watched replay shows a finished one in its own
-    // materials and a placed one in the game's blueprint material. In the
+    // materials (tinted below opacity 100, as the ghost: Game/FigureLook) and
+    // a placed one in the game's blueprint material. In the
     // live world all of them are blueprints, so none passes for a real one.
     // ------------------------------------------------------------------
     public static class BuildingPrefabs
@@ -132,15 +133,16 @@ namespace ForestOverlay.Game
         }
     }
 
-    public enum BuildingLook { None, Own, Faded, Blueprint }
+    public enum BuildingLook { None, Own, Tinted, Blueprint, Plain }
 
-    /// The materials shared by a set of building copies: the see-through one of
-    /// each of the game's materials, and the blueprint's.
+    /// The materials shared by a set of building copies: the blueprint's, and
+    /// for the Views preview a plain one of each of the game's.
     public sealed class BuildingMaterials
     {
         private static readonly int TintId = Shader.PropertyToID("_TintColor");
 
-        private readonly Dictionary<Material, Material> _faded = new Dictionary<Material, Material>();
+        private readonly Dictionary<Material, Material> _plain = new Dictionary<Material, Material>();
+        private readonly Dictionary<Material, Color> _colours = new Dictionary<Material, Color>();   // each plain one's, untinted
         private Material _blueprint;
         private Material[][] _blueprints = new Material[0][];   // [n]: n of them, for a renderer with n materials
         private bool _gameBlueprint;
@@ -172,7 +174,7 @@ namespace ForestOverlay.Game
                 if (s == null) return;
                 _blueprint = new Material(s);
                 _blueprint.hideFlags = HideFlags.HideAndDontSave;
-                _blueprint.renderQueue = 3900;   // as FigureLook.Faded
+                _blueprint.renderQueue = 3900;   // as FigureLook.Plain
                 _blueprint.color = ReplayBehaviour.PlacedColour;
                 _blueprintAlpha = ReplayBehaviour.PlacedColour.a;
             }
@@ -183,7 +185,7 @@ namespace ForestOverlay.Game
         {
             if (a == _opacity) return;
             _opacity = a;
-            foreach (KeyValuePair<Material, Material> kv in _faded) Alpha(kv.Value);
+            foreach (KeyValuePair<Material, Color> kv in _colours) kv.Key.color = FigureLook.Tinted(kv.Value, a);
             TintBlueprint();
         }
 
@@ -195,13 +197,8 @@ namespace ForestOverlay.Game
             if (_gameBlueprint) _blueprint.SetColor(TintId, c); else _blueprint.color = c;
         }
 
-        private void Alpha(Material m)
-        {
-            if (m == null) return;
-            Color c = m.color;
-            c.a = _opacity;
-            m.color = c;
-        }
+        /// How strongly BuildingLook.Tinted tints: the opacity.
+        public float Tint { get { return _opacity; } }
 
         /// `n` times the blueprint material; null without one.
         public Material[] Blueprints(int n)
@@ -217,9 +214,10 @@ namespace ForestOverlay.Game
             return _blueprints[n];
         }
 
-        /// See-through versions of `own`; `solid`: one piece with no holes in
-        /// its texture, so a depth pass before it hides its own far side.
-        public Material[] Faded(Material[] own, bool solid)
+        /// Plain versions of `own` for the preview's camera; `solid`: one piece
+        /// with no holes in its texture, so a depth pass before it hides its
+        /// own far side.
+        public Material[] Plain(Material[] own, bool solid)
         {
             Material depth = solid ? FigureLook.DepthOnly() : null;
             Material[] f = new Material[own.Length + (depth != null ? 1 : 0)];
@@ -227,11 +225,11 @@ namespace ForestOverlay.Game
             {
                 if (own[i] == null) continue;
                 Material m;
-                if (!_faded.TryGetValue(own[i], out m))
+                if (!_plain.TryGetValue(own[i], out m))
                 {
-                    m = FigureLook.Faded(own[i], null);
-                    Alpha(m);
-                    _faded[own[i]] = m;
+                    m = FigureLook.Plain(own[i], null);
+                    _plain[own[i]] = m;
+                    if (m != null) { _colours[m] = m.color; m.color = FigureLook.Tinted(m.color, _opacity); }
                 }
                 f[i] = m != null ? m : own[i];
             }
@@ -241,8 +239,9 @@ namespace ForestOverlay.Game
 
         public void Destroy()
         {
-            foreach (KeyValuePair<Material, Material> kv in _faded) if (kv.Value != null) UnityEngine.Object.Destroy(kv.Value);
-            _faded.Clear();
+            foreach (KeyValuePair<Material, Color> kv in _colours) if (kv.Key != null) UnityEngine.Object.Destroy(kv.Key);
+            _plain.Clear();
+            _colours.Clear();
             if (_blueprint != null) UnityEngine.Object.Destroy(_blueprint);
             _blueprint = null;
             _blueprints = new Material[0][];
@@ -255,7 +254,9 @@ namespace ForestOverlay.Game
         private sealed class Part
         {
             public Renderer R;
-            public Material[] Own, Faded;
+            public Material[] Own, Plain;
+            public bool HasColour;
+            public Vector4 Colour;
             public bool Solid;
             public ShadowCastingMode Shadows;
             public bool Receives;
@@ -265,6 +266,7 @@ namespace ForestOverlay.Game
         public GameObject Holder;      // the recorded place and rotation
         private Part[] _parts;
         private BuildingLook _look;
+        private float _tint = 1f;
 
         public int Parts { get { return _parts.Length; } }
 
@@ -323,6 +325,7 @@ namespace ForestOverlay.Game
             p.R = r;
             p.Own = r.sharedMaterials;
             p.Solid = p.Own.Length == 1 && p.Own[0] != null && p.Own[0].renderQueue < (int)RenderQueue.AlphaTest && FigureLook.SubMeshes(r) == 1;
+            p.HasColour = FigureLook.ColourOf(r, out p.Colour);
             p.Shadows = r.shadowCastingMode;
             p.Receives = r.receiveShadows;
             return p;
@@ -373,19 +376,24 @@ namespace ForestOverlay.Game
         {
             if (Holder == null) return;
             bool on = look != BuildingLook.None;
-            if (on && look != _look)
+            float tint = look == BuildingLook.Tinted ? mats.Tint : 1f;
+            if (on && (look != _look || tint != _tint))
             {
                 _look = look;
+                _tint = tint;
+                bool real = look == BuildingLook.Own || look == BuildingLook.Tinted;
                 for (int i = 0; i < _parts.Length; i++)
                 {
                     Part p = _parts[i];
                     if (p.R == null) continue;
                     Material[] m = p.Own;
-                    if (look == BuildingLook.Faded) m = p.Faded ?? (p.Faded = mats.Faded(p.Own, p.Solid));
+                    if (look == BuildingLook.Plain) m = p.Plain ?? (p.Plain = mats.Plain(p.Own, p.Solid));
                     else if (look == BuildingLook.Blueprint) m = mats.Blueprints(p.Own.Length) ?? p.Own;
                     p.R.sharedMaterials = m;
-                    p.R.shadowCastingMode = look == BuildingLook.Own ? p.Shadows : ShadowCastingMode.Off;
-                    p.R.receiveShadows = look == BuildingLook.Own && p.Receives;
+                    if (tint < 1f && p.HasColour) FigureLook.Tint(p.R, null, p.Colour, tint);
+                    else p.R.SetPropertyBlock(null);
+                    p.R.shadowCastingMode = real ? p.Shadows : ShadowCastingMode.Off;
+                    p.R.receiveShadows = real && p.Receives;
                 }
             }
             if (Holder.activeSelf != on) Holder.SetActive(on);
@@ -395,7 +403,7 @@ namespace ForestOverlay.Game
         public void Renew()
         {
             _look = BuildingLook.None;
-            for (int i = 0; i < _parts.Length; i++) _parts[i].Faded = null;
+            for (int i = 0; i < _parts.Length; i++) _parts[i].Plain = null;
         }
 
         public void SetLayer(int layer)
@@ -600,7 +608,7 @@ namespace ForestOverlay.Game
             for (int m = 0; m < _now.Length; m++) _now[m] = -1;
             for (int i = 0; i < _modelOf.Length; i++)
                 if (_modelOf[i] >= 0 && ReplayMarks.Shows(_source.Buildings[i], _until[i], t)) _now[_modelOf[i]] = i;
-            BuildingLook own = opacity >= GhostBody.SolidFrom ? BuildingLook.Own : BuildingLook.Faded;
+            BuildingLook own = opacity >= GhostBody.SolidFrom ? BuildingLook.Own : BuildingLook.Tinted;
             for (int m = 0; m < _now.Length; m++)
             {
                 int i = _now[m];

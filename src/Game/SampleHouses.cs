@@ -50,13 +50,13 @@ namespace ForestOverlay.Game
                 drawn[k] = true;
                 if (_models[k] != null && _models[k].Holder != null)
                 {
-                    _models[k].Show(k == 0 ? BuildingLook.Faded : BuildingLook.Blueprint, _mats);
+                    _models[k].Show(k == 0 ? BuildingLook.Plain : BuildingLook.Blueprint, _mats);
                     continue;
                 }
                 if (_plain[k] == null) MakePlain(k, parent);
                 if (_plain[k] == null) { drawn[k] = false; continue; }
                 Color c = k == 0 ? Grey : ReplayBehaviour.PlacedColour;
-                c.a *= opacity;
+                if (k == 0) c = FigureLook.Tinted(c, opacity); else c.a *= opacity;
                 _plainMats[k].color = c;
                 _plain[k].SetActive(true);
             }
@@ -88,7 +88,7 @@ namespace ForestOverlay.Game
                 t.localRotation = Quaternion.Euler(0f, Yaw[k], 0f);
                 t.localPosition = Vector3.zero;
                 // Its middle over the sample's place, its lowest point on the ground.
-                m.Show(k == 0 ? BuildingLook.Faded : BuildingLook.Blueprint, _mats);
+                m.Show(k == 0 ? BuildingLook.Plain : BuildingLook.Blueprint, _mats);
                 Bounds b = m.Bounds();
                 Vector3 at = parent.position;
                 t.localPosition = new Vector3(cx - (b.center.x - at.x), -(b.min.y - at.y), cz - (b.center.z - at.z));
