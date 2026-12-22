@@ -699,6 +699,7 @@ namespace ForestOverlay.Modules
             if (OnRestartStarting != null) OnRestartStarting();
             _runMode.SpotRunStarting(s);
             _keep.Drop("a run started");
+            ReplayEnemies.StateRestored();   // a replay's hold on the enemies ends before this load spawns anything
             RestartStatus(s, from, (official ? "Starting a run..." : preset.IsNewGame ? "Starting a new game..." : "Loading its game save..."));
             Ctx.Log.LogInfo("Restart '" + s.Id + "': a " + s.RunCategory + " run - " +
                             (preset.IsNewGame ? "the game's own new game (" + preset.Describe() + ")."

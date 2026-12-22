@@ -2657,10 +2657,20 @@ his to overturn.
   property block (a tint) is not recorded.
 - *No fade.* The ghost's opacity setting does not apply to enemies (the
   game's own opaque materials).
-- *Live enemies.* Taken out when the replay starts, only if the run
+- *Live enemies.* **Left in by default** (fifth check, 2026-12-22): they
+  share the replay, as they did before this task. Taking them out is
+  built but behind `[Runs] ReplayClearsEnemies` (config file only, off),
+  because the code shows they would not always come back: a cave start
+  state keeps the live enemies instead of rebuilding them
+  (`SavestateModule`, "cave capture - the live ones kept"), and "Killed
+  enemies after a restore" on STAY DEAD rebuilds none. The glitchless
+  panel case is in a cave, so the PC has to show where removed enemies
+  return (a cave spot's restart, `alreadySpawned` after
+  `removeAllEnemies`) before the default can change. What follows is the
+  behaviour with the flag on. Taken out when the replay starts, only if the run
   recorded actors and the game has enemies on. The switch goes back at the
-  end, but **the enemies return only with the next restart or quick
-  load** (PC: none came back by themselves). With the replay world restore
+  end, but **the enemies return only with a later restart or load that
+  rebuilds enemies** (PC: none came back by themselves). With the replay world restore
   (T-0975) the spot is reloaded before the replay; after it the runner is
   put back in a world without enemies until they restart. Better than
   enemies walking through the replay; whether to bring them back at once

@@ -2034,7 +2034,7 @@ Written by BuildWatch.cs; info.
 
 ## `Replay actors`
 
-Meaning: Recording the cannibals near the runner and the boss for replays (T-1074, only with [Runs] RecordActors on): that it is on, what the reader could bind, and per finished run how many actors, keys and breaks it kept (and when the cap stopped it). In WATCH (T-1075): how many copies were made for the run's actors and which kinds could not be shown, whether the live enemies were taken out, and that they are allowed again when it ends.
+Meaning: Recording the cannibals near the runner and the boss for replays (T-1074, only with [Runs] RecordActors on): that it is on, what the reader could bind, and per finished run how many actors, keys and breaks it kept (and when the cap stopped it). In WATCH (T-1075): how many copies were made for the run's actors and which kinds could not be shown, whether the live enemies were taken out or left in (and why), and that they are allowed again when it ends.
 Written by ActorCast.cs, ActorReader.cs, PracticeRunModule.Actors.cs, RunTimerModule.Actors.cs; info / warning.
 
 - info `Replay actors: <_copies.Count> copy(ies) for <n> recorded actor(s) of <kinds.Count> kind(s), <..> ms<..>.`
@@ -2047,7 +2047,7 @@ Written by ActorCast.cs, ActorReader.cs, PracticeRunModule.Actors.cs, RunTimerMo
 - info `Replay actors: live enemies <enemies>; panel breaks <panels>.`
 - warning `Replay actors: not shown, setting them up failed: <..>: <e.Message>`
 - warning `Replay actors: stopped, a frame failed: <..>: <e.Message>`
-- info `Replay actors: the replay ended - enemies are allowed again and return with the next restart or quick load.`
+- info `Replay actors: the replay ended - enemies are allowed again; the ones taken out return only with a restart or load that rebuilds enemies.`
 - info `Replay actors: recording is on ([Runs] RecordActors).`
 - info `Replay actors: the run recorded <done.Actors.Actors.Count> actor(s) in <done.Actors.Keys> key(s) and <done.Actors.Breaks.Count> break(s)<..>.`
 
