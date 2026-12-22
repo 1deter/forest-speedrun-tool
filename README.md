@@ -57,7 +57,7 @@ One install, one running at a time. **Updates** switches; the game restarts.
 | Timer, splits, ghost deltas | Yes | Yes |
 | Fix for loads slowing down | Yes | Yes |
 | Spots, savestates, teleports | | Yes |
-| Map, freecam, collider views | | Yes |
+| Map, freecam, noclip, fullbright, collider views | | Yes |
 
 The practice tool shows **PRACTICE** beside the title.
 
@@ -82,6 +82,7 @@ Rebind them in **Settings**.
 | `F6` | Save a spot here | Practice |
 | `F7` | Restart the spot | Practice |
 | `Keypad *` | Freecam | Practice |
+| `Keypad -` | Noclip | Practice |
 
 Past 30 s into a run, `F7` and `[` need a 0.5 s hold.
 

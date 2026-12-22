@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using System;
 using ForestOverlay.Data;
 using UnityEngine;
 using Xunit;
@@ -26,6 +27,42 @@ namespace ForestOverlay.Tests
         {
             int sign;
             return InputActionTable.Label(KeyTrack.ActionOf(end, out sign), sign);
+        }
+
+        [Fact]
+        public void Replay_lights_only_what_the_run_held()
+        {
+            var table = new InputActionTable();
+            int jump = table.AddAction("Jump", 6), vert = table.AddAction("Vertical", 6);
+            var keys = new KeyTrack(new[] { "Jump", "Vertical-" });
+            keys.Add(1f, 0, true);
+            keys.Add(2f, 0, false);
+            var map = new ReplayKeyMap();
+            map.Build(table, keys);
+            var cache = new KeyTrack.Cache();
+            cache.Seek(keys, 1.5f);
+            Func<int, int, bool> held = (a, s) => cache.Held(map.EndOf(a, s));
+            bool down, used;
+
+            ReplayKeyMap.Light(held, map.Pressed, new[] { jump }, new[] { 1 }, 1, out down, out used);
+            Assert.True(down);
+            Assert.True(used);
+            // recorded but never pressed: not drawn
+            ReplayKeyMap.Light(held, map.Pressed, new[] { vert }, new[] { -1 }, 1, out down, out used);
+            Assert.False(down);
+            Assert.False(used);
+            Assert.Equal(-1, map.EndOf(vert, 1));
+        }
+
+        [Fact]
+        public void Replay_without_recorded_inputs_lights_nothing()
+        {
+            bool down, used;
+            ReplayKeyMap.Light(null, null, null, null, 0, out down, out used);
+            Assert.False(down);
+            Assert.False(used);
+            Assert.NotNull(ReplayBar.InputsBlocked(false));
+            Assert.Null(ReplayBar.InputsBlocked(true));
         }
 
         [Fact]

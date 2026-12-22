@@ -2394,6 +2394,9 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 - **The run page's field labels are bold** (author, 2026-12-20, card on QA #45, T-1013): the small label over an open list (PLANE SPAWN) takes the list's bold weight; the shared list rows keep theirs.
 - **The game's Ghost building tint list** (author, 2026-12-20, card on QA #41, T-0997): its choices show the game's own tint pictures (not our drawn cubes, not names alone), and the list takes no typing; other lists keep their typing. Each choice shows both of the row's cubes, as the closed row does (author, 2026-12-20, card; T-1030).
 - **The game's settings sliders in our style** (author, 2026-12-20, card on QA #40, T-0996): the brightness and contrast rows show the typed number and keep a small mark at the game's default.
+- **Noclip, fullbright and Go to on Views > WORLD, before 1.0** (author, 2026-12-21, project thread decision card, T-0451; mock `docs/mocks/T-0451.html` rev 2, accepted as the design to build): the left column gets the bands MOVE (Freecam, Noclip with its own key, Go to = typed or pasted `x y z`, commas allowed, ENTER) and SHOW (the rows it had, Fullbright last as slider + tick, no key by default). Noclip flies the real player and is drawn in the world as freecam is; the flying speed is SCROLL in flight, shown in the key list, freecam too, no speed row. Freecam and Noclip end each other; leaving noclip lands without fall damage. Noclip and Go to end a timed attempt as Go does; practice file only. Typed coordinates are kept here on the author's word although *A tool that grows with the runner* (2026-11-30) moved them out of first views (forest-ux and forest-advisor named the clash; the author chose "Build all three as mocked"). T-0451's "after v1" hold is lifted.
+- **Nothing can hurt the player in noclip** (the project's coordinator, 2026-12-22, T-0451; not the author's word, easy to change: `DebugViewModule`'s `HoldGodMode` call): the game's god mode is on for the flight, which also fills his health, and his own setting is back when it ends.
+- **Noclip holds the player's air under water** (the project's coordinator, 2026-12-22, T-0451; not the author's word, easy to change: `Noclip.HoldsAir`): a flight through a lake would drown him after about 25 s.
 
 ## Answers 2026-12-21 (project chat, after the meeting with the speedrun.com admin)
 
@@ -2420,6 +2423,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   says so on the run's page; whether those runs stop counting one day is
   the author's call. Replaces
   save-editor.md question 8's "nothing to build".
+- **No line for what the screen already shows** (author, 2026-12-21, QA note 12, T-1068): text that appears only after a click or a confirm was "poorly formatted and honestly is sometimes completely redundant - sometimes clipping out of the UI frames ... ruining the minimalism of the UI because it's trying to explain itself all the time". A success whose result is on screen says nothing; a failure or refusal stays, short and wrapped in its frame; a confirm box's second line names only what else goes. The check: docs/ux.md 23c. Replaces the held-reports "one grey line says what went" (T-0782) and T-0321's reset line.
 
 ## Replay world restore (author, 2026-12-21, project thread decision cards)
 
@@ -2443,8 +2447,28 @@ questions; the author answered them on cards on 2026-12-21:
 - Defaults taken (no card): a replay never starts an official run; at the
   title, a replay with no spot asks the runner to load a game first; a
   new-game run's replay loads a fresh game under the cover.
+- Built (T-0975): the cave state follows the recorded cave events; riding
+  the hidden player through the doors does not switch caves (live,
+  2026-12-22).
 
 ## Timed spot sounds (author, 2026-12-21, project thread decision card)
 
 QA note 4: one Settings row, off by default, plays a short sound on a
 checkpoint and on a finish, and a different one on a new best.
+
+## Answers 2026-12-22 (project thread: the timer's backdrop, T-1073)
+
+- **Only the Backdrop slider darkens the timer** (author): the small
+  black box behind each delta is gone ("nasty black backdrop ... doesn't
+  respect the transparency of the backdrop ... definitely wasn't in the
+  mocks"). A build thread had added it on 2026-12-13 for red over sunlit
+  leaves; a contrast fix that draws something new is the author's call.
+  Every layout has the slider (author, same day: "backdrop should be
+  customisable for all modes"). As built: COMPACT keeps a value of its
+  own, 0% until moved, so nobody's changes by itself; its current
+  split's band is the yellow tint too, not dark.
+- **No TRANSPARENT timer** (author: "redundant if that functionality is
+  also achieved by just dragging the opacity slider to 0"): a saved one
+  becomes the panel at 0%. The one difference: the current split's band
+  is the panel's yellow, not dark. Replaces the first of the two
+  transparent layouts of 2026-12-13; COMPACT stays.
