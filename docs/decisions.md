@@ -2420,3 +2420,181 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   says so on the run's page; whether those runs stop counting one day is
   the author's call. Replaces
   save-editor.md question 8's "nothing to build".
+
+## Replays: enemies, animals, the boss and breakables (project thread, 2026-12-22, T-1074 / T-1075)
+
+The author's question (2026-12-22): "curious as to how you will get replays
+working with cannibals (and other animals/instances other than the player)
+that are used in tech like glitchless to attack the player and break panels
+for them, or the endgame boss. reckon you can handle those too if you aren't
+already?" He was asleep when the plan was made: **every choice below is the
+thread's, with its reason, and his to overturn.** Nothing here adds a screen
+or a setting a runner sees.
+
+**What the code said against the first plan** (read 2026-12-22):
+- Nothing but the player is recorded today: `Data/RunRecorder` keeps the
+  path, look, state, items, events, buildings and the player's animator.
+  A kill or a hit taken is only an `e|` marker.
+- `Data/EnemyRecord` and `Game/EnemyKeeper` are no base for this: they hold
+  one pose per cannibal for a savestate and rebuild **live** families with
+  AI. A replay needs the opposite, a figure with no AI. What carries over
+  is the confirmed way in: `Scene.MutantControler.activeCannibals`,
+  `mutantTypeSetup.health` -> `EnemyHealth.Health`.
+- `Data/AnimTrack` is not tied to the player: layers, floats and a yaw by
+  dead reckoning. It is used as it is, one per recorded actor.
+- `Game/ArmsReplica`'s way of copying (instantiate under an inactive
+  holder, strip every script before anything wakes) is the model for an
+  enemy copy; its code is the player's and is not reused line for line.
+- `Game/PanelKeeper` already copies a panel before the game breaks it and
+  can put it back. The replay's break uses that; the recording needs only
+  the moment of `BreakWoodSimple.CutDown`.
+- **The look and the animator are recorded by the practice file**
+  (`PracticeRunModule.InitCamera` sets `LookSource` / `AnimSource`), so a
+  run made with the run file alone, which every official run is, has
+  neither. Glitchless runs are official runs, so this recorder is wired in
+  `RunTimerModule` (run file). Reading is not a practice tool (rule 12).
+  Moving the look and the player's animator the same way is the player
+  model thread's call (T-0979); it was told.
+- The site reads a run with the same `AttemptFormat.Parse` (a project
+  reference to `src/Data`): an else-if chain on the line's first field, no
+  error for an unknown one. So new line kinds cost old readers nothing,
+  and the site ignores them until its replay wants them.
+
+**What is recorded.**
+- **Who:** cannibals and mutants (`activeCannibals`), then babies, animals
+  and the boss as each list is confirmed on the PC. The first build reads
+  cannibals and `SceneTracker.EndgameBoss`, the two already confirmed.
+- **Within what distance:** in at 60 m from the player, out at 75 m (so one
+  standing at the edge is not started and stopped), the 16 nearest at
+  most; the boss always, whatever the distance (a dodge carries her 28-55 m,
+  game-notes *Megan's boss AI*). Why 60: the tech is at arm's length, a
+  watcher wants the fight around the runner, and sight (up to 100 m) is
+  not what a replay shows. Who is in is decided 5 times a second.
+- **Per actor, as changes only** (the player's method, same thresholds):
+  - position with its velocity, keyed when the playback's own advance
+    would be more than 5 cm off (30 Hz reading);
+  - yaw with its rate, keyed at 0.5 degrees off;
+  - every animator layer, read every frame, keyed on a state or crossfade
+    change or 0.02 drift; the float parameters at 30 Hz, keyed at 0.003;
+  - health when it changes (5 Hz), `dead` at 0, `gone` when it leaves the
+    list or the distance.
+  An attack is not its own record: it is the animator state the cannibal
+  is in, and the hit on the player is already an `e|` marker.
+- **How it looks:** the prefab's name, its scale and which of its
+  renderers are shown, once when it appears (a skinny, a pale or a leader
+  is the same prefab dressed by messages). Whether materials differ too is
+  a PC read.
+- **Breaks:** one line at `BreakWoodSimple.CutDown` (once per panel: it
+  runs twice, game-notes *Cave wooden panels*): time, place, the panel's
+  index in `CoopWoodPlanks.Planks`, and who was within 4 m (the nearest
+  recorded actor, else the player, else unknown). "Doors": no breakable
+  door is confirmed; which other breakables a run uses is a PC read, and
+  each gets the same line with its own kind.
+
+**The lines** (`Data/ActorTrack`, written by `AttemptFormat`; ids count
+from 0 per run):
+
+    xs|<shape>|<layers>|<float name>|...   an animator's shape, once per kind of animator
+    x|<id>|<t>|<kind>|<shape>|<look>       an actor from t on
+    xp|<id>|<t>|<x>|<y>|<z>|<vx>|<vy>|<vz> position from t on
+    xk|<id>|<t>|<layer>|...                a layer, as ak
+    xf|<id>|<t>|<i>=<v>:<r>|...            floats, as af
+    xy|<id>|<t>|<yaw>|<rate>               yaw, as ay
+    xe|<id>|<t>|<what>[|<value>]           hp / dead / gone
+    xfull|<t>                              the track's cap was reached
+    w|<t>|<kind>|<x>|<y>|<z>|<index>|<by>  a breakable broke (kind: panel)
+
+**Old and new files.** A file without these lines reads as before (no
+actors). A file with them, read by any older plugin or by the site, loses
+nothing else: the test takes a written file, removes the new lines and
+gets the old writer's text byte for byte, and no new prefix is one the old
+parser knows.
+
+**The limits a live run sets.**
+- **Frame cost:** at most 0.05 ms a frame on average with 16 actors, no
+  frame above 0.3 ms from it, and no allocation on a frame where nobody
+  appears. The player's 6 layers and 35 floats cost 2.4 us a read
+  (game-notes *A copy of the player's body*), so 16 actors should be near
+  0.04 ms; that is an estimate. Membership is a distance pass over one
+  list 5 times a second.
+- **File size:** a run file is 300-380 KB a minute today and a bundle is
+  capped at 16 MB. Estimate per moving actor: about 40 KB a minute
+  (position 16, yaw 4, layers 4, floats 18 if a cannibal has about 10); a
+  sleeping or standing one writes next to nothing. Three attackers (the
+  game's `maxAttackers`) add about 120 KB for each minute the fight lasts.
+  Hard cap: 40,000 keys a run (about 1.5 MB), of which the boss fight at
+  the end is kept 10,000 that the forest cannot use up; then one `xfull`
+  line and no more.
+- **Both are measured on the PC before the recording is switched on.**
+  Until then it sits behind `[Runs] RecordActors`, off, with no row in
+  any menu (the author's "groundwork behind flags", 2026-12-16). On for
+  everyone only after the measurement meets the two limits; a row to turn
+  it off, if one is wanted, is a mock first.
+
+**Copies without AI, damage or sound** (T-1075; each step is proved on the
+PC before the build, rule 7):
+- The source is the pool's prefab (`PoolManager.Pools["enemies"]`,
+  `["creatures"]` for animals), so a copy needs no live cannibal nearby;
+  for the boss, the live `EndgameBoss` object of the watcher's own world.
+- `Instantiate` under an inactive holder, then destroy everything but
+  Transform, Animator, Renderer and MeshFilter: no PlayMaker FSM (no AI),
+  no collider or weapon trigger (no damage, no push), no audio source or
+  event script (no sound), no rigidbody. Only then is it switched on.
+  Unlike the arms copy, lights and particle systems go too.
+- Posed like the arms: `speed = 0`, per layer `Play(hash, layer, time)`,
+  a crossfade replayed as one, the floats set, root motion off, the place
+  and yaw from the track. The game's head-look and other bone tweaks done
+  by script are missing on a copy; accepted.
+- Dressed from the recorded look (renderers shown, scale).
+- A dead one: the death state plays and it stays down until its `gone`.
+  If the game swaps the body for a ragdoll object, the copy lies where
+  the animation left it; a ragdoll is not recorded.
+- **The watcher's own live enemies** would walk into the replay and at the
+  held player. The plan is to keep them out for the length of the replay
+  and let the replay's end, which already reloads the spot's start, bring
+  them back; how (the game's own no-enemies switch, or renderers and FSMs
+  off) is a PC read. A live run is never touched: all of this is inside
+  WATCH, a practice feature.
+
+**How a break is replayed.** At the recorded time the replay finds the
+panel by its place (`Data/PositionKey`, as `PanelKeeper`) and calls the
+game's own `CutDown` with `PanelKeeper` armed, so the pieces fly and the
+sound plays as they did for the runner, and the keeper holds a whole copy.
+A seek back over the break and the replay's end put the copy back. Chosen
+over hiding the panel (no pieces, no sound: it would not read as a break)
+and over faking the pieces (the game's own are already right). The pieces'
+push is random, so they do not land where the runner's did. A panel that
+is not loaded in the watcher's world (T-0975: the replay has to switch the
+caves on itself) is skipped with one log line.
+
+**The order.** 1. A glitchless panel broken by a cannibal (cannibals +
+panels). 2. Animals. 3. The boss, whose doubt is tested first on the PC:
+she is three objects over the fight (the seated girl, the transformation,
+the mutant) and her cutscene clips are swapped into the controller at run
+time, so a copy may not hold the clips a recorded state names. **Runs
+recorded before this have no enemies and cannot get them.** The site's
+replay shows none of this until its own task.
+
+**What the PC has to read or try** (sent to the coordinator 2026-12-22;
+answers go to game-notes, then T-1075 is built):
+1. Flag on, a fight with 3 cannibals for 2 minutes: the recorder's ms a
+   frame (mean, worst), allocations, and the file's KB a minute with and
+   without.
+2. A cannibal: where its Animator sits, layers, float count; does the
+   root or the animator's object carry the position and yaw.
+3. Kinds: what differs between regular, skinny, pale, painted, leader
+   (renderers, materials, scale, blend shapes).
+4. A stripped copy from the pool's prefab with nobody alive: components
+   left, errors, ms; posed from a live cannibal 0.5 s late: does it match;
+   any AnimationEvent or Mecanim event error or sound.
+5. A death: does the body stay the same object or become a ragdoll or
+   another object; what leaves `activeCannibals` and when.
+6. The lists for babies, worms and instant-spawned cannibals; for
+   animals, the live list and the animator (`animalAI.animatorTr`).
+7. The boss: the objects at each phase, whether a stripped copy of each
+   plays the recorded states, whether the swapped cutscene clips are in a
+   copy made after the fight started.
+8. Keeping live enemies out of a replay and back after it: which way
+   leaves no trace after the spot's reload.
+9. `CutDown` called on a panel from outside, with `PanelKeeper` armed:
+   breaks, sound, put back; and which other breakables runs use.
