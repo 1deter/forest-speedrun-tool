@@ -1,0 +1,14 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : playerAnimatorControl::runWaitForInputScripts
+
+=== playerAnimatorControl::runWaitForInputScripts ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void playerAnimatorControl::setBlockParams()
+    IL_0006: ldarg.0
+    IL_0007: ldfld animEventsManager playerAnimatorControl::animEvents
+    IL_000c: callvirt System.Void animEventsManager::disableWeapon()
+    IL_0011: ret
+
+
+# 1 match(es)
