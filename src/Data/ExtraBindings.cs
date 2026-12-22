@@ -220,4 +220,28 @@ namespace ForestOverlay.Data
             }
         }
     }
+
+    /// The Enter press that picked the action in KEY REMAPS + is not the action's new key: Enter
+    /// binds only once that press was let go. A click that picked is the frame rule's
+    /// (GameControlsModule.PollCapture).
+    public sealed class PickingEnter
+    {
+        private bool _down;
+        private int _frame;
+
+        /// The wait for the new key begins at `frame`; `byEnter`: Enter picked the action.
+        public void Picked(int frame, bool byEnter)
+        {
+            _down = byEnter;
+            _frame = frame;
+        }
+
+        /// Asked once a frame while waiting: true when an Enter seen now may bind.
+        /// The pick's own frame never counts as let go (the key's state can trail its event).
+        public bool Binds(int frame, bool enterHeld)
+        {
+            if (_down && frame > _frame && !enterHeld) _down = false;
+            return !_down;
+        }
+    }
 }

@@ -170,5 +170,35 @@ namespace ForestOverlay.Tests
             Assert.False(ExtraBindings.Holds(list, i => true, 0f, "", false));
             Assert.False(ExtraBindings.Holds(null, i => true, 0f, "Jump", false));
         }
+
+        [Fact]
+        public void TheEnterThatPickedTheActionIsNotItsKey()
+        {
+            PickingEnter p = new PickingEnter();
+            p.Picked(100, true);
+            Assert.False(p.Binds(100, true));    // the same press, the same frame
+            Assert.False(p.Binds(101, true));    // still down
+            Assert.True(p.Binds(110, false));    // let go
+            Assert.True(p.Binds(120, true));     // pressed again: a key like any other
+        }
+
+        [Fact]
+        public void AnEnterWhoseStateTrailsItsEventStillWaitsForTheRelease()
+        {
+            PickingEnter p = new PickingEnter();
+            p.Picked(100, true);
+            Assert.False(p.Binds(100, false));
+            Assert.False(p.Binds(101, true));
+            Assert.True(p.Binds(102, false));
+        }
+
+        [Fact]
+        public void AfterAClickEnterBindsAtOnce()
+        {
+            PickingEnter p = new PickingEnter();
+            p.Picked(100, true);
+            p.Picked(200, false);
+            Assert.True(p.Binds(200, true));
+        }
     }
 }
