@@ -485,6 +485,7 @@ One line each, numbered as in [`docs/gotchas.md`](../gotchas.md) (full story, ve
 111. **D3D11 flips textures under you** - `Graphics.DrawTexture` target to screen drew mirrored (use `Blit`); `Blit` ignores the material's texture scale / offset (draw a GL quad); a GL quad over a depth texture needs v flipped when `graphicsUVStartsAtTop` (T-0296). [judgement]
 133. **A load measured on one game mode says nothing about another** - the Standard game's save load takes `WaitPointFiveSeconds` at `timeScale` 0.1 (5 s real); a Creative save skips it, and the notes had said "not hit". Measure on a Standard save, read `timeScale` during a timed wait (T-0534). [judgement]
 137. **`GetMethod(name)` throws once a game method has two overloads** - and a one-time bind that threw stays half bound without a word: pick by parameter types (`Data/MethodPick`), catch and log the throw. [check: MethodPickTests]
+140. **A camera's `ViewportToWorldPoint` is some pixels off far from the origin** - 4 to 8 px at y -2400: stand copies near 0 (`GameHud.StandCopy`) and work the place out in the camera's own frame (`GameHud.Before`). [check: none]
 113. **Per-point maths every frame is slow on the game's Mono** - Vector3 operators, lists and per-frame index lists cost 3x floats into arrays with a fixed index pattern (1.02 vs 0.30 ms, 1,491 points); time each phase live (T-0368). [judgement]
 
 ### UI
