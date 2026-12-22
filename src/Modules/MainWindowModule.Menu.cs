@@ -219,7 +219,6 @@ namespace ForestOverlay.Modules
 
         // --- the tab row: sizes and places, measured when anything they depend on changes ---
 
-        private readonly List<string> _tabRaw = new List<string>();
         private float[][] _tabW = new float[MenuTabs.Sizes.Length][];
         private float[] _tabX = new float[0];
         private int _tabStep, _tabCount = -1;
@@ -370,13 +369,7 @@ namespace ForestOverlay.Modules
             else
             {
                 if (_active >= tabs.Count) _active = 0;
-                // The upper-case titles are rebuilt only when a tab's title changes (no string per OnGUI event).
-                for (int i = 0; i < tabs.Count; i++)
-                {
-                    string raw = tabs[i].TabTitle;
-                    if (i >= _tabLabels.Count) { _tabLabels.Add(new GUIContent(raw.ToUpperInvariant())); _tabRaw.Add(raw); }
-                    else if (!string.Equals(_tabRaw[i], raw)) { _tabRaw[i] = raw; _tabLabels[i].text = raw.ToUpperInvariant(); }
-                }
+                SyncTabLabels(tabs);
                 MeasureTabs(tabs.Count, cw);
                 int size = MenuTabs.Sizes[_tabStep];
                 float top = MenuFrame.TabCentre - 24.5f;

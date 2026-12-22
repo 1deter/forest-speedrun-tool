@@ -49,7 +49,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent EditHudTip = new GUIContent(
             "Show / hide each HUD value, add text around it, drag it out of the column to place it anywhere.");
 
-        private readonly List<GUIContent> _tabLabels = new List<GUIContent>();
+        private readonly TabLabels<GUIContent> _tabLabels = new TabLabels<GUIContent>();
 
         // The OVERLAY entry in the game's pause list (T-0482): it
         // opens this window over the menu and Esc backs out of it.
@@ -421,11 +421,15 @@ namespace ForestOverlay.Modules
         private void DrawContents(int id)
         {
             if (_fullscreenNow) { DrawMenuContents(); return; }
+            HudWidgets hudw = Host.Hud.Widgets;
+            bool editing = hudw != null && hudw.Editing;
             ReleaseFocusIfAsked();
             EscLeavesBox();
+            // Esc left Edit HUD in this very call: the window is still Edit HUD's, so nothing else
+            // is drawn in it; the next OnGUI draws the menu (T-1000).
+            if (editing && !hudw.Editing) return;
             EnsureStyles();
 
-            HudWidgets hudw = Host.Hud.Widgets;
             if (hudw != null && hudw.Editing)
             {
                 // Edit HUD's list (T-0743): its pages draw their own title.
@@ -601,15 +605,21 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Settings: first-start box answered (" + by + ")" + Ctx.Settings.AskAnswer(Box) + ".");
         }
 
-        private float DrawTabStrip(List<OverlayModule> tabs)
+        // The upper-case titles, for both tab rows. Cached: OnGUI runs several times a frame, so a
+        // string is built only when a tab's title changes.
+        private void SyncTabLabels(List<OverlayModule> tabs)
         {
-            // Labels are cached: this runs on every OnGUI pass and OnGUI
-            // runs several times a frame.
             for (int i = 0; i < tabs.Count; i++)
             {
-                if (i < _tabLabels.Count) _tabLabels[i].text = tabs[i].TabTitle.ToUpperInvariant();
-                else _tabLabels.Add(new GUIContent(tabs[i].TabTitle.ToUpperInvariant()));
+                string raw = tabs[i].TabTitle;
+                GUIContent label;
+                if (_tabLabels.Changed(i, raw, out label)) label.text = raw.ToUpperInvariant();
             }
+        }
+
+        private float DrawTabStrip(List<OverlayModule> tabs)
+        {
+            SyncTabLabels(tabs);
 
             // The tabs wrap onto further rows instead of scrolling (T-0482:
             // capitals are wider; every tab stays visible and clickable).
