@@ -188,8 +188,10 @@ namespace ForestOverlay.Data
 
         /// One position reading (the 30 Hz tick): a key when the playback's
         /// own advance from the last key would be off by more than
-        /// ActorSet.PosThreshold. Values are kept at file precision, so the
-        /// recorder predicts with exactly what a reader gets.
+        /// ActorSet.PosThreshold, or when a moving actor's last key is about
+        /// to stop advancing (AnimTrack.MaxExtrapolate). Values are kept at
+        /// file precision, so the recorder predicts with exactly what a
+        /// reader gets.
         public void AddPosition(float t, Vector3 p)
         {
             // The speed over the last two readings (about 67 ms), not one: a reading whose
@@ -227,9 +229,10 @@ namespace ForestOverlay.Data
             return k.P + k.V * Math.Min(d, AnimTrack.MaxExtrapolate);
         }
 
+        private const float SmoothOver = 0.25f;
+
         /// Where it was at t (before its first key: that key). False when
         /// no position was recorded.
-        private const float SmoothOver = 0.25f;
 
         public bool PositionAt(float t, out Vector3 p)
         {

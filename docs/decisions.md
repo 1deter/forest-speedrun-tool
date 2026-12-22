@@ -2577,7 +2577,13 @@ parser knows.
   36 cm easing: a moving actor now gets a new key just before the last
   one runs out. This one is as old as T-1074. With both, the three
   fights re-key to 12,370, 11,706 and 6,718 keys (2 to 3 % more than
-  the figures above). Not seen in game yet.
+  the figures above). Not seen in game yet. "Before the game moves
+  anyone" is confirmed for awake cannibals only (game-notes.md): an
+  actor the game moves in Update or FixedUpdate (an animal, a thrown or
+  ragdolled body) would now be keyed a frame early instead, up to 36 cm
+  at 8 m/s in the checker's simulation, so the PC looks at a running
+  deer and a thrown cannibal on uneven frames before this is called
+  done.
   The boss is followed only within 150 m (out at 200): her object
   exists while the runner is on the surface, and a surface run followed
   her ("Not shown - boss:girl_base").
