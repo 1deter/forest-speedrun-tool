@@ -147,7 +147,7 @@ namespace ForestOverlay.Data
             }
         }
 
-        private static string C(float v) { return (v / CursorScale).ToString("0.####", CultureInfo.InvariantCulture); }
+        private static string C(float v) { return (v / CursorScale).ToString("F4", CultureInfo.InvariantCulture); }
 
         private struct Spot
         {
@@ -292,7 +292,7 @@ namespace ForestOverlay.Data
             return true;
         }
 
-        private static string N(float v) { return ActorSet.Q(v, 1000f).ToString("0.###", CultureInfo.InvariantCulture); }
+        private static string N(float v) { return ActorSet.Q(v, 1000f).ToString("F3", CultureInfo.InvariantCulture); }
 
         // --- the lines -----------------------------------------------------------------
 
@@ -306,7 +306,7 @@ namespace ForestOverlay.Data
             if (at >= _order.Count) return false;
             int what = _order[at++];
             Change c = _of[what][next[what]++];
-            to.Append("m|").Short(c.T, 3).Append('|').Append(Known[what]).Append('|').Append(AttemptFormat.Clean(c.Value)).End();
+            to.Append("m|").Fixed(c.T, 3).Append('|').Append(Known[what]).Append('|').Append(AttemptFormat.Clean(c.Value)).End();
             return true;
         }
 

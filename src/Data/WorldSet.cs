@@ -105,16 +105,6 @@ namespace ForestOverlay.Data
 
         public static bool IsLine(string first) { return first == "wm"; }
 
-        public void Write(StringBuilder sb, char nl)
-        {
-            for (int i = 0; i < Marks.Count; i++)
-            {
-                WorldMark m = Marks[i];
-                sb.Append("wm|").Append(m.Kind).Append('|').Append(m.Name).Append('|').Append(m.Value).Append('|').Append(F(m.T))
-                  .Append('|').Append(F(m.P.x)).Append('|').Append(F(m.P.y)).Append('|').Append(F(m.P.z)).Append(nl);
-            }
-        }
-
         /// One line of a file; a broken one, one out of order or one past the cap is skipped.
         public void Parse(string[] p)
         {
@@ -127,8 +117,6 @@ namespace ForestOverlay.Data
             m.Value = p[3];
             Marks.Add(m);
         }
-
-        private static string F(float v) { return v.ToString("F3", CultureInfo.InvariantCulture); }
 
         private static bool N(string s, out float v)
         {

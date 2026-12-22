@@ -3109,13 +3109,17 @@ savings will be huge").
   works because what a recorder has put in a run's lists stays as it is. What
   does not is written at the finish: buildings (their logs come and
   go later; at most 500 with 6,000 logs), an actor's last look at the cap
-  of looks and its last position key (T-1278), and for now seven tracks of
-  the replays of 2026-12-22 (`AttemptLines.Whole`, T-1292: held lights,
-  clothes, weapon upgrades, screen, sky, world, parts). **Those make the
-  finish of a long run slow again** (with props, sounds, bodies, prompts,
-  menus and the bag, since written live by `Data/ReplayLines`, T-1282: 32 ms
-  for 2 minutes of dense made-up data, 530 ms for 30, 2.4 s for two hours, on
-  .NET 8); they are to be written live like the rest. A new list must stay too, or be held back so (`Data/AttemptLines`,
+  of looks, its last position key (T-1278) and a standing prompt's bar and
+  size. The tracks that came with the replays of 2026-12-22 are written live
+  too (`Data/ReplayLines`, T-1282; `Data/SceneLines`, T-1292), a thing's end
+  once everything before it is. Dense made-up data with a line of every kind,
+  Mono 6.8: the finish takes 1.4 ms after 2 minutes, 1.3 after 30, 2.3 after
+  two hours (written at the finish, on .NET 8: 32 ms, 530 ms, 2.4 s), 0.006
+  ms a frame at 60 a second. Their numbers keep the zeros at the end (each
+  field a fixed count of decimals, `RunText.Fixed`; only a weapon upgrade's
+  place and a prompt's bar size drop them): the text is longer, the packed file smaller (thrown
+  things by half, bodies' poses and screen by a third or more). A new
+  list must stay as it is too, or be held back so (`Data/AttemptLines`,
   which writes every run, live or at once).
   Under Mono 6.8, a made-up two hours with twelve fights: 64 MB of text is
   2.63 MB (2.55 in one go: lines of one kind stand in shorter rows), 0.003 ms

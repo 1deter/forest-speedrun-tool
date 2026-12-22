@@ -1,0 +1,233 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ForestOverlay.Data
+{
+    // ------------------------------------------------------------------
+    // The part of Data/AttemptLines that writes how the runner and the world
+    // looked (T-1292): what the held things did, clothes and wounds, weapon
+    // upgrades, the screen's effects, clock and weather, what changed in the
+    // world and its moving parts. One line a call with a cursor per list,
+    // while the run is still recorded, as Data/ReplayLines does; the formats
+    // stand at the top of HeldFxTrack, BodyLookTrack, HeldUpgradeTrack,
+    // ScreenFxTrack, SkyTrack, WorldSet, PartSet.
+    //
+    // All of these lists only grow, and a key in them stays as it is (a
+    // SkyLine's and a MovePath's open readings are not in the list yet).
+    // A part's end (we) is written once everything before it is: nothing is
+    // added to a part that has one (Game/PartWatch: a thing that is there
+    // again is a new part).
+    // ------------------------------------------------------------------
+    internal sealed class SceneLines
+    {
+        internal const int Sections = 7;
+
+        private readonly Attempt _a;
+        private readonly ReplayLines.Kind _parts = new ReplayLines.Kind();
+        private readonly List<int> _sky = new List<int>();   // per value of the sky, its keys written
+        private int _fxParts, _fxKeys, _names, _lookParts, _looks, _skin, _upgrades, _screen, _skyLine, _weather, _marks, _partKeys;
+
+        internal SceneLines(Attempt attempt) { _a = attempt; }
+
+        /// One line (or one part's turn) of the section; false when it has nothing new.
+        /// `an`: the arms, null while their header line is not written.
+        internal bool More(RunText to, int section, AnimTrack an, ref int idle)
+        {
+            switch (section)
+            {
+                case 0: return an != null && an.Fx != null && Held(to, an.Fx);
+                case 1: return an != null && an.Look != null && Look(to, an.Look);
+                case 2: return an != null && an.Upgrades != null && Upgrade(to, an.Upgrades);
+                case 3: return _a.Screen != null && Screen(to, _a.Screen);
+                case 4: return _a.Sky != null && Sky(to, _a.Sky);
+                case 5: return _a.World != null && Mark(to, _a.World);
+                default: return _a.Parts != null && Part(to, _a.Parts, ref idle);
+            }
+        }
+
+        // --- the runner -------------------------------------------------------------
+
+        private bool Held(RunText to, HeldFxTrack fx)
+        {
+            if (_fxParts < fx.Parts.Count)   // before every state: one may have come in the middle of a pass
+            {
+                to.Append(HeldFxTrack.PartPrefix).Append('|').Whole(_fxParts).Append('|').Append(Name(fx.Parts[_fxParts])).End();
+                _fxParts++;
+                return true;
+            }
+            if (_fxKeys >= fx.Keys.Count) return false;
+            float t = fx.Keys[_fxKeys].T;
+            F(to.Append(HeldFxTrack.StatePrefix), t);
+            for (; _fxKeys < fx.Keys.Count && fx.Keys[_fxKeys].T == t; _fxKeys++)
+            {
+                HeldFxKey k = fx.Keys[_fxKeys];
+                to.Append('|').Whole(k.Part).Append('=').Whole(k.State);
+                if (k.Level >= 0f) to.Append(':').Fixed(k.Level, 2);
+            }
+            to.End();
+            return true;
+        }
+
+        private bool Look(RunText to, BodyLookTrack look)
+        {
+            // The names before every look, as above.
+            if (_names < look.Names.Count)
+            {
+                to.Append("la|").Whole(_names).Append('|').Append(BodyLookTrack.CleanName(look.Names[_names])).End();
+                _names++;
+            }
+            else if (_lookParts < look.Parts.Count)
+            {
+                to.Append("lp|").Whole(_lookParts).Append('|').Append(Name(look.Parts[_lookParts])).End();
+                _lookParts++;
+            }
+            else if (_looks < look.Keys.Count)
+            {
+                float t = look.Keys[_looks].T;
+                F(to.Append("lk"), t);
+                for (; _looks < look.Keys.Count && look.Keys[_looks].T == t; _looks++)
+                {
+                    BodyLookKey k = look.Keys[_looks];
+                    to.Append('|').Whole(k.Part).Append('=');
+                    if (k.Mesh < 0) { to.Append('-'); continue; }
+                    to.Whole(k.Mesh);
+                    for (int m = 0; k.Materials != null && m < k.Materials.Length; m++) to.Append(',').Whole(k.Materials[m]);
+                }
+                to.End();
+            }
+            else if (_skin < look.Skin.Count)
+            {
+                SkinKey k = look.Skin[_skin++];
+                F(to.Append("ls"), k.T).Append('|').Whole(k.Part);
+                for (int v = 0; v < BodyLookTrack.SkinValues; v++) to.Append('|').Fixed(k.Values[v], 2);
+                to.End();
+            }
+            else return false;
+            return true;
+        }
+
+        private bool Upgrade(RunText to, HeldUpgradeTrack track)
+        {
+            List<HeldUpgradeTrack.Entry> all = track.Entries;
+            if (_upgrades >= all.Count) return false;
+            HeldUpgradeTrack.Entry e = all[_upgrades];
+            F(to.Append(e.Piece == null ? "hc" : "hu"), e.T).Append('|').Append(Name(e.Holder));
+            if (e.Piece == null) _upgrades++;
+            else
+            {
+                to.Append('|').Append(Name(e.Piece.Name));
+                // One kind that came at once shares a line.
+                for (; _upgrades < all.Count && Together(all[_upgrades], e); _upgrades++)
+                    for (int v = 0; v < UpgradePiece.PoseValues; v++)
+                        to.Append(v == 0 ? '|' : ',').Short(all[_upgrades].Piece.Pose[v], 5);
+            }
+            to.End();
+            return true;
+        }
+
+        private static bool Together(HeldUpgradeTrack.Entry a, HeldUpgradeTrack.Entry b)
+        {
+            return a.T == b.T && a.Piece != null && string.Equals(a.Holder, b.Holder) && string.Equals(a.Piece.Name, b.Piece.Name);
+        }
+
+        private bool Screen(RunText to, ScreenFxTrack track)
+        {
+            if (_screen >= track.Keys.Count) return false;
+            ScreenFxKey k = track.Keys[_screen++];
+            F(to.Append(ScreenFxTrack.Prefix), k.T).Append('|').Whole((k.S.Grey ? 1 : 0) + (k.S.InWater ? 2 : 0));
+            int end = to.Length;   // after the last value that is not nothing: the rest is left out
+            Value(to, k.S.Blood, ref end);
+            Value(to, k.S.Frost, ref end);
+            Value(to, k.S.WaterLevel, ref end);
+            Value(to, k.S.Roll, ref end);
+            Value(to, k.S.Shake.x, ref end);
+            Value(to, k.S.Shake.y, ref end);
+            Value(to, k.S.Shake.z, ref end);
+            to.Length = end;
+            to.End();
+            return true;
+        }
+
+        private static void Value(RunText to, float v, ref int end)
+        {
+            F(to, v);
+            if (v >= 0.0005f || v <= -0.0005f) end = to.Length;
+        }
+
+        // --- the world --------------------------------------------------------------
+
+        private bool Sky(RunText to, SkyTrack sky)
+        {
+            while (_sky.Count < sky.Lines.Count) _sky.Add(0);
+            for (; _skyLine < sky.Lines.Count; _skyLine++)
+            {
+                SkyLine l = sky.Lines[_skyLine];
+                if (_sky[_skyLine] >= l.Keys.Count) continue;
+                SkyKey k = l.Keys[_sky[_skyLine]++];
+                F(F(to.Append("wc|").Append(l.Name), k.T), k.V).End();
+                return true;
+            }
+            if (_weather >= sky.Changes.Count) { _skyLine = 0; return false; }
+            SkyChange c = sky.Changes[_weather++];
+            F(to.Append("ww|").Append(AttemptFormat.Clean(c.State)).Append('|').Append(AttemptFormat.Clean(c.Type)), c.T).End();
+            return true;
+        }
+
+        private bool Mark(RunText to, WorldSet world)
+        {
+            if (_marks >= world.Marks.Count) return false;
+            WorldMark m = world.Marks[_marks++];
+            V(F(to.Append("wm|").Append(m.Kind).Append('|').Append(m.Name).Append('|').Append(m.Value), m.T), m.P).End();
+            return true;
+        }
+
+        private bool Part(RunText to, PartSet set, ref int idle)
+        {
+            if (!_parts.Next(set.Parts.Count)) return false;
+            PartTrack n = set.Parts[_parts.At];
+            ReplayLines.Item w = _parts.Items[_parts.At];
+            if (!w.Opened)
+            {
+                w.Opened = true;
+                to.Append("wp|").Whole(n.Id).Append('|').Append(n.Sort).Append('|').Append(n.Owner).Append('|').Append(n.Key).Append('|').Append(n.Path);
+                R(V(F(to, n.From), n.P), n.R).End();
+            }
+            else if (w.A < n.Keys && _partKeys < PartSet.MaxKeys)
+            {
+                int k = w.A++;
+                _partKeys++;
+                to.Append("wk|").Whole(n.Id);
+                if (n.Way != null)
+                {
+                    PathKey p = n.Way.Keys[k];
+                    R(V(F(to, p.T), p.P), p.R).End();
+                }
+                else if (n.Clips != null)
+                {
+                    ClipKey c = n.Clips[k];
+                    F(F(to, c.T).Append('|').Append(AttemptFormat.Clean(c.State)), c.At).Append('|').Fixed(c.Rate, 5).End();
+                }
+                else
+                {
+                    SkyKey s = n.Line != null ? n.Line.Keys[k] : n.Steps[k];
+                    F(F(to, s.T), s.V).End();
+                }
+            }
+            else if (n.Until < float.MaxValue)
+            {
+                w.Done = true;
+                F(to.Append("we|").Whole(n.Id), n.Until).End();
+            }
+            else { idle++; _parts.At++; return true; }
+            _parts.Items[_parts.At] = w;
+            return true;
+        }
+
+        /// A name of the game's as it can stand in a line, its spaces kept: it is looked up again by it.
+        private static string Name(string s) { return s.Replace('|', ' ').Replace('\n', ' ').Replace('\r', ' '); }
+
+        private static RunText F(RunText to, float v) { return to.Append('|').Fixed(v, 3); }
+        private static RunText V(RunText to, Vector3 v) { return F(F(F(to, v.x), v.y), v.z); }
+        private static RunText R(RunText to, Turn r) { return F(F(F(F(to, r.X), r.Y), r.Z), r.W); }
+    }
+}

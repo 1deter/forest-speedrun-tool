@@ -223,15 +223,6 @@ namespace ForestOverlay.Data
 
         public static bool IsLine(string first) { return first == "wc" || first == "ww"; }
 
-        public void Write(StringBuilder sb, char nl)
-        {
-            for (int i = 0; i < Lines.Count; i++)
-                for (int k = 0; k < Lines[i].Keys.Count; k++)
-                    sb.Append("wc|").Append(Lines[i].Name).Append('|').Append(F(Lines[i].Keys[k].T)).Append('|').Append(F(Lines[i].Keys[k].V)).Append(nl);
-            for (int i = 0; i < Changes.Count; i++)
-                sb.Append("ww|").Append(AttemptFormat.Clean(Changes[i].State)).Append('|').Append(AttemptFormat.Clean(Changes[i].Type)).Append('|').Append(F(Changes[i].T)).Append(nl);
-        }
-
         /// One line of a file; a broken one, one out of order or of an unknown name is skipped.
         public void Parse(string[] p)
         {
@@ -252,8 +243,6 @@ namespace ForestOverlay.Data
             if (l == null || (l.Keys.Count > 0 && k.T < l.Keys[l.Keys.Count - 1].T) || l.Keys.Count >= MaxKeys) return;
             l.Keys.Add(k);
         }
-
-        private static string F(float v) { return v.ToString("F3", CultureInfo.InvariantCulture); }
 
         private static bool N(string s, out float v)
         {

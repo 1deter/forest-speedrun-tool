@@ -13,13 +13,14 @@ namespace ForestOverlay.Data
     // This works because what is in an attempt's list stays as it is. What
     // does not is held back for the last pass: a building's logs (they come
     // some frames after it, and a blueprint's go once it is finished;
-    // Game/BuildWatch) and the look an actor at its cap of looks keeps
+    // Game/BuildWatch), the look an actor at its cap of looks keeps
     // replacing (ActorSet), an actor's last position key (a second long frame
-    // gives it a new speed, ActorTrack), and for now the tracks of Whole below
-    // (T-1292). A new list or field of a run must stay too, or be
+    // gives it a new speed, ActorTrack), and a prompt's bar and size
+    // (Data/ReplayLines). A new list or field of a run must stay too, or be
     // held back, or be written in Header or Tail, which are made when the
     // run is over. (An actor's first look may come late: it then follows as
-    // a change of look at the actor's first moment.)
+    // a change of look at the actor's first moment.) What a replay shows
+    // beside the runner's own moves is in Data/ReplayLines and SceneLines.
     //
     // The order of the lines of different kinds means nothing to a reader,
     // but for a header line (anim, keys, xs, x) that stands before its own.
@@ -34,21 +35,23 @@ namespace ForestOverlay.Data
             public int Keys { get { return Pos + Layers + Floats + Yaws + Marks + Looks; } }
         }
 
-        private const int Sections = 13 + ReplayLines.Sections;
+        private const int ReplaySection = 12;
+        private const int Sections = ReplaySection + ReplayLines.Sections + SceneLines.Sections;
         /// What looking at an actor with nothing new counts for, in bytes: ten thousand of them are work too.
         private const int IdleCost = 2;
         private const float CoarseFrom = 20f;
 
         private readonly Attempt _a;
         private readonly ReplayLines _replay;
+        private readonly SceneLines _scene;
         private int _section;
         private int _samples, _states, _items, _events, _buildings, _looks;
         private bool _anim, _keysHead, _full;
         private int _layers, _floats, _yaws, _held, _keys, _slots;
-        private int _shapes, _actor, _breaks, _whole;
+        private int _shapes, _actor, _breaks;
         private Written[] _actors = new Written[0];
 
-        public AttemptLines(Attempt attempt) { _a = attempt; _replay = new ReplayLines(attempt); }
+        public AttemptLines(Attempt attempt) { _a = attempt; _replay = new ReplayLines(attempt); _scene = new SceneLines(attempt); }
 
         /// The position samples no pass has written yet.
         public int NewSamples { get { return _a.Samples.Count - _samples; } }
@@ -85,10 +88,12 @@ namespace ForestOverlay.Data
                 case 7: return an != null && PlayerFloats(to, an);
                 case 8: return an != null && PlayerRest(to, an);
                 case 9: return Input(to);
-                case 10: return last && Whole(to, an);
-                case 11: return _a.Actors != null && Actor(to, _a.Actors, last, ref idle);
-                case 12: return _a.Actors != null && World(to, _a.Actors);
-                default: return _replay.More(to, _section - 13, last, ref idle);
+                case 10: return _a.Actors != null && Actor(to, _a.Actors, last, ref idle);
+                case 11: return _a.Actors != null && World(to, _a.Actors);
+                default:
+                    int s = _section - ReplaySection;
+                    return s < ReplayLines.Sections ? _replay.More(to, s, last, ref idle)
+                         : _scene.More(to, s - ReplayLines.Sections, _anim ? an : null, ref idle);   // the arms' header line stands before theirs
             }
         }
 
@@ -145,27 +150,6 @@ namespace ForestOverlay.Data
                 b.Pieces.Write(sb, "\n", AttemptFormat.Clean);
                 to.Append(sb.ToString());
             }
-            return true;
-        }
-
-        /// The tracks that write themselves, one a call, once the run is over.
-        private bool Whole(RunText to, AnimTrack an)
-        {
-            if (an != null && !_anim) return false;   // their header line first: in the next pass
-            StringBuilder sb = new StringBuilder();
-            while (sb.Length == 0)
-                switch (_whole++)
-                {
-                    case 0: if (an != null && an.Fx != null) an.Fx.Write(sb, "\n"); break;
-                    case 1: if (an != null && an.Look != null) an.Look.Write(sb, "\n"); break;
-                    case 2: if (_a.Screen != null) _a.Screen.Write(sb, "\n"); break;
-                    case 3: if (_a.Sky != null) _a.Sky.Write(sb, '\n'); break;
-                    case 4: if (_a.World != null) _a.World.Write(sb, '\n'); break;
-                    case 5: if (_a.Parts != null) _a.Parts.Write(sb, '\n'); break;
-                    case 6: if (an != null && an.Upgrades != null) an.Upgrades.Write(sb, "\n"); break;
-                    default: _whole--; return false;
-                }
-            to.Append(sb.ToString());
             return true;
         }
 

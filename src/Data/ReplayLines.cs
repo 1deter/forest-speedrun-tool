@@ -22,7 +22,7 @@ namespace ForestOverlay.Data
         internal const int Sections = 8;
 
         // How far one thing is written.
-        private struct Item
+        internal struct Item
         {
             public bool Opened, Bones, Done;
             public int A, B, C;
@@ -32,7 +32,7 @@ namespace ForestOverlay.Data
         }
 
         // The things of one kind: those before First are all written.
-        private sealed class Kind
+        internal sealed class Kind
         {
             public Item[] Items = new Item[0];
             public int First, At;
@@ -124,7 +124,7 @@ namespace ForestOverlay.Data
             if (_sounds < set.Sounds.Count)
             {
                 RunSound s = set.Sounds[_sounds];
-                V(F(to.Append('y'), s.T).Append('|').Whole(s.Name), s.P).End();
+                Tenths(F(to.Append('y'), s.T).Append('|').Whole(s.Name), s.P).End();
                 if (s.Runs) { _running.Add(_sounds); _way.Add(0); }
                 _sounds++;
                 return true;
@@ -135,7 +135,7 @@ namespace ForestOverlay.Data
             if (on.Way != null && _way[_run] < on.Way.Count)
             {
                 PathKey k = on.Way[_way[_run]++];
-                V(F(to.Append("yp|").Whole(n), k.T), k.P).End();
+                Tenths(F(to.Append("yp|").Whole(n), k.T), k.P).End();
             }
             else if (on.Until < float.MaxValue)
             {
@@ -201,9 +201,9 @@ namespace ForestOverlay.Data
             {
                 int bone = moved[m];
                 PathKey key = b.KeyAt(bone, t);
-                to.Append('|').Whole(bone).Append('=').Short(key.R.X, 3).Append(':').Short(key.R.Y, 3).Append(':').Short(key.R.Z, 3).Append(':').Short(key.R.W, 3);
+                to.Append('|').Whole(bone).Append('=').Fixed(key.R.X, 3).Append(':').Fixed(key.R.Y, 3).Append(':').Fixed(key.R.Z, 3).Append(':').Fixed(key.R.W, 3);
                 if (!w.Seen[bone] || (w.Placed[bone] - key.P).sqrMagnitude > 0f)
-                    to.Append(':').Short(key.P.x, 3).Append(':').Short(key.P.y, 3).Append(':').Short(key.P.z, 3);
+                    to.Append(':').Fixed(key.P.x, 3).Append(':').Fixed(key.P.y, 3).Append(':').Fixed(key.P.z, 3);
                 w.Seen[bone] = true;
                 w.Placed[bone] = key.P;
             }
@@ -305,14 +305,16 @@ namespace ForestOverlay.Data
             else if (_moves < set.Moves.Count)
             {
                 UiTrack.Change c = set.Moves[_moves++];
-                F(to.Append("up"), c.T).Append('|').Whole(c.Of).Append('|').Short(c.P.x, 4).Append('|').Short(c.P.y, 4).Append('|').Short(c.P.z, 3).End();
+                F(to.Append("up"), c.T).Append('|').Whole(c.Of).Append('|').Fixed(c.P.x, 4).Append('|').Fixed(c.P.y, 4).Append('|').Fixed(c.P.z, 3).End();
             }
             else return false;
             return true;
         }
 
-        private static RunText F(RunText to, float v) { return to.Append('|').Short(v, 3); }
+        // Three decimals, zeros too: a packed column of one shape is a third smaller than one without them.
+        private static RunText F(RunText to, float v) { return to.Append('|').Fixed(v, 3); }
         private static RunText V(RunText to, Vector3 v) { return F(F(F(to, v.x), v.y), v.z); }
+        private static RunText Tenths(RunText to, Vector3 v) { return to.Append('|').Fixed(v.x, 1).Append('|').Fixed(v.y, 1).Append('|').Fixed(v.z, 1); }
         private static RunText R(RunText to, Turn r) { return F(F(F(F(to, r.X), r.Y), r.Z), r.W); }
 
         private static RunText Hex(RunText to, ulong v)

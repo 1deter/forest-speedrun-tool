@@ -191,34 +191,6 @@ namespace ForestOverlay.Data
 
         // --- the file ----------------------------------------------------------
 
-        public void Write(StringBuilder sb, string nl)
-        {
-            CultureInfo inv = CultureInfo.InvariantCulture;
-            for (int i = 0; i < Names.Count; i++) sb.Append("la|").Append(i.ToString(inv)).Append('|').Append(CleanName(Names[i])).Append(nl);
-            for (int i = 0; i < Parts.Count; i++)
-                sb.Append("lp|").Append(i.ToString(inv)).Append('|').Append(Parts[i].Replace('|', ' ').Replace('\n', ' ').Replace('\r', ' ')).Append(nl);
-            for (int i = 0; i < Keys.Count; )
-            {
-                float t = Keys[i].T;
-                sb.Append("lk|").Append(t.ToString("0.###", inv));
-                for (; i < Keys.Count && Keys[i].T == t; i++)
-                {
-                    BodyLookKey k = Keys[i];
-                    sb.Append('|').Append(k.Part.ToString(inv)).Append('=');
-                    if (k.Mesh < 0) { sb.Append('-'); continue; }
-                    sb.Append(k.Mesh.ToString(inv));
-                    for (int m = 0; k.Materials != null && m < k.Materials.Length; m++) sb.Append(',').Append(k.Materials[m].ToString(inv));
-                }
-                sb.Append(nl);
-            }
-            for (int i = 0; i < Skin.Count; i++)
-            {
-                sb.Append("ls|").Append(Skin[i].T.ToString("0.###", inv)).Append('|').Append(Skin[i].Part.ToString(inv));
-                for (int v = 0; v < SkinValues; v++) sb.Append('|').Append(Skin[i].Values[v].ToString("0.##", inv));
-                sb.Append(nl);
-            }
-        }
-
         public static bool IsLine(string first) { return first == "la" || first == "lp" || first == "lk" || first == "ls"; }
 
         /// One of its lines, split at '|'. A broken one is skipped.
