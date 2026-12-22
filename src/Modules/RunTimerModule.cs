@@ -581,6 +581,9 @@ namespace ForestOverlay.Modules
         // ------------------------------------------------------------------
         public override void Tick()
         {
+#if DEV
+            FinishMemory.Tick(Ctx.Log);
+#endif
             RefreshSplits();
             TickFree();
             TickActors();
@@ -862,8 +865,27 @@ namespace ForestOverlay.Modules
             return button ? "The run ends at the end button." : "The run ends by itself.";
         }
 
+        // The Dev build logs what a finish asks of the memory (Game/FinishMemory, T-1237); a release build has no calls.
+        [System.Diagnostics.Conditional("DEV")]
+        private void FinishStep(string step)
+        {
+#if DEV
+            if (step == null) FinishMemory.Begin();
+            else FinishMemory.Mark(step);
+#endif
+        }
+
+        [System.Diagnostics.Conditional("DEV")]
+        private void FinishStepsEnd()
+        {
+#if DEV
+            FinishMemory.End(Ctx.Log);
+#endif
+        }
+
         private void FinishRun()
         {
+            FinishStep(null);
             if (_beforeFinish != null && Run.Recorder.State == RunRecorder.RunState.Running)
             {
                 try { _beforeFinish(); }
@@ -885,10 +907,12 @@ namespace ForestOverlay.Modules
             // From a checkpoint state: practice, never a saved run.
             if (Run.ResumedFrom >= 0) { FinishSound(UiSound.Finish); _l.ResumedFinished(done); return; }
 
+            FinishStep("end the recording");
             StampAttempt(done);
             AttachPerf(done);
             LogActors(done);
             LogWorld(done);
+            FinishStep("header and performance");
             Attempts.Add(done);
             PlayedFinished += done.Duration;
             string text = null;
@@ -896,11 +920,14 @@ namespace ForestOverlay.Modules
             LiveRunPack live = _livePack;
             _livePack = null;
             if (live == null || !ReferenceEquals(live.Run, done) || !live.Begun || !Store.Save(live, out parts)) Store.Save(done, out text);
+            FinishStep("save");
             if (_upload != null && Segment != null && (text != null || parts != null))
                 _upload.Enqueue(Segment, text, parts, done.RunnerId, done.RunnerName);
+            FinishStep("queue the upload");
             FinishSplits(done);
             RunModeOutcome outcome = _finished != null ? _finished(Segment, done.Duration) : null;
             ShowResults(done, outcome);
+            FinishStep("results");
 
             Attempt best = RunCompare.Best(Attempts);
             // the stats are the ones from before this run, the runner's best on the website among them (T-1320)
@@ -913,7 +940,9 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Run '" + done.AnchorLabel + "': finished in " + Format(done.Duration) + (isPb ? " (best)" : "") +
                             " - " + done.Splits.Length + " split time(s) saved, runner '" + done.RunnerName + "' (" + done.RunnerId + ")" +
                             "; load-removed " + Format(LoadClock.LrtOf(done)) + " (" + LoadClock.Describe(done.Loads, done.LoadTime) + ").");
+            FinishStep("compare and log");
             _l.RunFinished(done, isPb);
+            FinishStepsEnd();
         }
 
         // The run's performance summary onto the attempt (so its .run text and the upload carry it).
