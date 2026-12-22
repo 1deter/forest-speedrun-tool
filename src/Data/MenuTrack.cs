@@ -24,6 +24,9 @@ namespace ForestOverlay.Data
     //      renderers in hierarchy order, on when it is drawn
     //   o  the open book from the runner's eyes: x,y,z,qx,qy,qz,qw
     //   x  a text in the book: <its number>=<text>, its line breaks as \n
+    //   p  the cursor: x,y from the middle of the screen, up and right, in
+    //      screen heights; between two of them it goes evenly; "" = none
+    //   k  the mouse buttons held: 1 left, 2 right, 3 both
     //
     // s, h, c and r count only while the view is Inventory, b and o only
     // while it is Book.
@@ -36,8 +39,8 @@ namespace ForestOverlay.Data
             public string Value;
         }
 
-        public const char View = 'v', Storage = 's', Hover = 'h', Mat = 'c', Recipe = 'r', Book = 'b', Place = 'o', Words = 'x';
-        private const string Known = "vshcrbox";
+        public const char View = 'v', Storage = 's', Hover = 'h', Mat = 'c', Recipe = 'r', Book = 'b', Place = 'o', Words = 'x', Cursor = 'p', Buttons = 'k';
+        private const string Known = "vshcrboxpk";
         // A safety stop, far above two hours of play.
         public const int MaxChanges = 200000;
 
@@ -99,6 +102,87 @@ namespace ForestOverlay.Data
         {
             int at = At(what, t);
             return at < 0 ? "" : Of(what)[at].Value;
+        }
+
+        // The cursor's way as few straight stretches, the way a thrown thing's is
+        // kept: a screen height is CursorScale long there, so MovePath's 3 cm are
+        // 0.15 % of it, 1.6 px at 1080p.
+        private const float CursorScale = 20f;
+        private MovePath _way;
+        private int _wayKept;
+
+        /// Where the cursor is now, in screen heights from the middle.
+        public void Point(float t, float x, float y)
+        {
+            if (_way == null) { _way = new MovePath(); _wayKept = 0; }
+            _way.Add(t, new Vector3(x * CursorScale, y * CursorScale, 0f), Turn.None);
+            KeepWay();
+        }
+
+        /// It is gone (the menu closed, the run ended).
+        public void PointOff(float t)
+        {
+            if (_way == null) return;
+            _way.End();
+            KeepWay();
+            _way = null;
+            Set(t, Cursor, "");
+        }
+
+        /// The run ended: the cursor's last stretch with it.
+        public void End()
+        {
+            if (_way == null) return;
+            _way.End();
+            KeepWay();
+            _way = null;
+        }
+
+        private void KeepWay()
+        {
+            for (; _wayKept < _way.Keys.Count; _wayKept++)
+            {
+                PathKey k = _way.Keys[_wayKept];
+                Add(k.T, Cursor, C(k.P.x) + "," + C(k.P.y));
+            }
+        }
+
+        private static string C(float v) { return (v / CursorScale).ToString("0.####", CultureInfo.InvariantCulture); }
+
+        private struct Spot
+        {
+            public bool Ok;
+            public float X, Y;
+        }
+        private readonly List<Spot> _spots = new List<Spot>();
+
+        /// Where the cursor was at t. False when there was none.
+        public bool CursorAt(float t, out float x, out float y)
+        {
+            List<Change> c = Of(Cursor);
+            for (int i = _spots.Count; i < c.Count; i++)
+            {
+                Spot s = new Spot();
+                string v = c[i].Value;
+                int comma = v.IndexOf(',');
+                s.Ok = comma > 0 && Coordinate(v.Substring(0, comma), out s.X) && Coordinate(v.Substring(comma + 1), out s.Y);
+                _spots.Add(s);
+            }
+            x = y = 0f;
+            int at = At(Cursor, t);
+            if (at < 0 || !_spots[at].Ok) return false;
+            x = _spots[at].X;
+            y = _spots[at].Y;
+            if (at + 1 >= c.Count || !_spots[at + 1].Ok || c[at + 1].T <= c[at].T) return true;
+            float f = (t - c[at].T) / (c[at + 1].T - c[at].T);
+            x += (_spots[at + 1].X - x) * f;
+            y += (_spots[at + 1].Y - y) * f;
+            return true;
+        }
+
+        private static bool Coordinate(string s, out float v)
+        {
+            return float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v) && v > -10f && v < 10f;
         }
 
         // The places read once, not each frame of a replay.

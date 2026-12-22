@@ -12,7 +12,8 @@ namespace ForestOverlay.Game
     // (T-1193; Data/MenuTrack): a copy of the game's open book with nothing
     // but its renderers, texts and lights, held where the runner held it.
     // Which of its parts are drawn (page, ticks, what the cursor was on) and
-    // the texts are the run's, not the watcher's. The watcher's own book is
+    // the texts are the run's, not the watcher's, and so is the cursor
+    // (Game/CursorStage). The watcher's own book is
     // not touched.
     //
     // Not in it: the book while it opens and closes (the animated one in the
@@ -29,6 +30,7 @@ namespace ForestOverlay.Game
         private int _bits, _said;       // the changes shown now, -1 = none
         private bool _wrong;
         private ManualLogSource _log;
+        private readonly CursorStage _cursor = new CursorStage();
 
         public void Set(MenuTrack set, ManualLogSource log)
         {
@@ -62,6 +64,8 @@ namespace ForestOverlay.Game
             _bits = _said = -1;
             _wrong = false;
             _set = set;
+            string none = set.Of(MenuTrack.Cursor).Count > 0 ? _cursor.Set() : null;   // a run from before it was kept has none
+            if (none != null) log.LogWarning("Replay book: the runner's cursor is not shown, " + none + ".");
             log.LogInfo("Replay book: copy made, " + _parts.Length + " renderer(s), " + _words.Length + " text(s), " + set.Of(MenuTrack.Book).Count + " change(s) recorded.");
         }
 
@@ -112,6 +116,7 @@ namespace ForestOverlay.Game
             if (_book.transform.localPosition != Vector3.zero) _book.transform.localPosition = Vector3.zero;
             if (_book.transform.localRotation != Quaternion.identity) _book.transform.localRotation = Quaternion.identity;
             if (!_root.activeSelf) _root.SetActive(true);
+            _cursor.Show(_set, t, true);
         }
 
         // The texts as they were at t: on from what is shown, from the start again after a jump back.
@@ -132,12 +137,14 @@ namespace ForestOverlay.Game
         private void Off()
         {
             if (_root.activeSelf) _root.SetActive(false);
+            _cursor.Show(_set, 0f, false);
         }
 
         public void Clear()
         {
             if (_root != null) UnityEngine.Object.Destroy(_root);
             _root = _book = null;
+            _cursor.Clear();
             _set = null;
         }
     }

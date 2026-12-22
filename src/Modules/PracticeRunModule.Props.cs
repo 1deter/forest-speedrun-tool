@@ -22,7 +22,7 @@ namespace ForestOverlay.Modules
     // PromptStage); the live body's own are hidden in every view, whatever
     // the run recorded. And the survival book as they read it (T-1193;
     // Game/BookStage). What they did in the inventory is recorded too
-    // (T-1194); its panel waits for the author's look at the mock.
+    // (T-1194), with the cursor; showing the game's own bag is T-1277.
     //
     // No setting on screen: `[Runs] ReplayProps`, `ReplaySounds`, `ReplayPrompts` and `ReplayBook` in the
     // config file turn them off (a row would need a mock first).

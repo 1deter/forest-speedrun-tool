@@ -4778,6 +4778,8 @@ v0.22.0). A load restore is the reference for what should.
 - The mat is `PlayerInventory._craftingCog.Ingredients` (a set of
   `ReceipeIngredient` `_itemID`, `_amount`); a made item becomes one of them.
   A stash or tray opens as view `Inventory` too: `CurrentStorage` tells.
+- The cursor of any menu: `TheForest.Utils.Input.mousePosition`; in the bag and
+  the book what is drawn is the sprite `HudGui.MouseSprite`.
 - `Time.timeScale` is 0 in the bag except on Hard, Hard Survival and online; a
   run's clock is unscaled and goes on.
 

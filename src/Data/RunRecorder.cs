@@ -848,6 +848,7 @@ namespace ForestOverlay.Data
             Current.HasLoads = true;
             if (Current.Actors != null) Current.Actors.End();
             if (Current.Props != null) Current.Props.End();
+            if (Current.Menus != null) Current.Menus.End();
             Current.Loads = LoadClock.Loads;
             Current.LoadTime = LoadClock.LoadTime;
 

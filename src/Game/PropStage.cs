@@ -119,7 +119,12 @@ namespace ForestOverlay.Game
                 EffectMove move = o.Path.At(t, out p, out q) ? PropPlay.Effect(o.From, o.Until - o.From, r.On, prev, t, played, out by) : Off(out by);
                 if (move != EffectMove.Off) r.Place(p, new Quaternion(q.X, q.Y, q.Z, q.W), true);
                 ulong seen;
-                if (move != EffectMove.Off && r.Parts == o.Parts && o.SeenAt(t, out seen)) r.See(seen);   // before Show: it sets each part's age
+                // Before Show: it sets each part's age.
+                if (move != EffectMove.Off)
+                {
+                    if (r.Parts == o.Parts && o.SeenAt(t, out seen)) r.See(seen);
+                    else r.SeePlain();
+                }
                 r.Show(move, by, o.From, false, o, t);
                 // A fuse is silent while the replay stands still or jumps.
                 r.Sound(move == EffectMove.Advance);

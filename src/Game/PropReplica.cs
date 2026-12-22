@@ -59,6 +59,7 @@ namespace ForestOverlay.Game
         private readonly List<string> _paths = new List<string>();
         private bool _sounding;
         private Component[] _parts;
+        private bool[] _plain;       // on in the prefab
         private bool _seeing;
         private ulong _seen;
 
@@ -163,7 +164,14 @@ namespace ForestOverlay.Game
                     if (react != null && react.transform.IsChildOf(whole.transform) && react != whole) UnityEngine.Object.DestroyImmediate(react);
                 }
                 r._body = whole.transform;
-                if (!blast) r._parts = parts;
+                if (!blast)
+                {
+                    r._parts = parts;
+                    r._plain = new bool[parts.Length];
+                    for (int i = 0; i < parts.Length; i++)
+                        if (parts[i] != null)   // null: went with the bomb's explosion
+                            r._plain[i] = parts[i] is Renderer ? ((Renderer)parts[i]).enabled : ((Light)parts[i]).enabled;
+                }
 
                 List<Transform> at = new List<Transform>();
                 List<string> paths = new List<string>();
@@ -222,6 +230,20 @@ namespace ForestOverlay.Game
 
         /// How many parts a recording must speak of to fit this copy.
         public int Parts { get { return _parts != null ? _parts.Length : 0; } }
+
+        /// The prefab's own look again, for a recording that says nothing of its parts.
+        public void SeePlain()
+        {
+            if (!_seeing) return;
+            _seeing = false;
+            for (int i = 0; i < _parts.Length; i++)
+            {
+                Renderer r = _parts[i] as Renderer;
+                Light l = _parts[i] as Light;
+                if (r != null) r.enabled = _plain[i];
+                if (l != null) l.enabled = _plain[i];
+            }
+        }
 
         /// Shows these parts and no other.
         public void See(ulong seen)

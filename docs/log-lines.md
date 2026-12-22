@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-315 prefixes from 1575 log calls.
+315 prefixes from 1576 log calls.
 
 ## `ActionRecorder`
 
@@ -2129,6 +2129,7 @@ Written by BookStage.cs, PracticeRunModule.Props.cs; info / warning.
 - warning `Replay book: not shown, <left> component(s) could not be removed.`
 - warning `Replay book: not shown, <why>.`
 - warning `Replay book: not shown, the run's book has other parts (<..>) than this one (<_on.Length>).`
+- warning `Replay book: the runner's cursor is not shown, <none>.`
 - warning `Replay book: not shown, <what>: <..>: <e.Message>`
 
 ## `Replay breaks`

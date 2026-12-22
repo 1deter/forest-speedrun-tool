@@ -22,6 +22,55 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheCursorGoesWhereItWentInFewLines()
+        {
+            MenuTrack m = new MenuTrack();
+            // Still, a straight sweep, still, gone; 60 readings a second.
+            for (int i = 0; i <= 600; i++)
+            {
+                float t = 5f + i / 60f;
+                float x = t < 7f ? -0.5f : t < 8f ? -0.5f + (t - 7f) : 0.5f;
+                m.Point(t, x, 0.25f);
+            }
+            m.PointOff(15.1f);
+            m.PointOff(15.2f);   // gone already
+            Assert.InRange(m.Of(MenuTrack.Cursor).Count, 4, 8);
+
+            MenuTrack b = AttemptFormat.Parse(AttemptFormat.Write(Run(m)).Split('\n')).Menus;
+            float px, py;
+            Assert.False(b.CursorAt(4.9f, out px, out py));
+            for (int i = 0; i <= 600; i++)
+            {
+                float t = 5f + i / 60f;
+                float x = t < 7f ? -0.5f : t < 8f ? -0.5f + (t - 7f) : 0.5f;
+                Assert.True(b.CursorAt(t, out px, out py));
+                Assert.InRange(px, x - 0.002f, x + 0.002f);
+                Assert.InRange(py, 0.2499f, 0.2501f);
+            }
+            Assert.False(b.CursorAt(15.1f, out px, out py));
+        }
+
+        [Fact]
+        public void ACursorStillThereAtTheRunsEndKeepsItsLastWay()
+        {
+            MenuTrack m = new MenuTrack();
+            for (int i = 0; i <= 30; i++) m.Point(1f + i / 60f, i * 0.01f, 0f);
+            m.End();
+            float x, y;
+            Assert.True(m.CursorAt(1.5f, out x, out y));
+            Assert.InRange(x, 0.298f, 0.302f);
+        }
+
+        [Fact]
+        public void ABrokenCursorLineIsNoCursor()
+        {
+            MenuTrack m = new MenuTrack();
+            foreach (string l in new[] { "m|1|p|0.1", "m|2|p|a,b", "m|3|p|99,0" }) m.Parse(l.Split('|'));
+            float x, y;
+            for (int i = 1; i < 5; i++) Assert.False(m.CursorAt(i, out x, out y));
+        }
+
+        [Fact]
         public void TheLinesComeBackAndOlderReadersLoseNothing()
         {
             MenuTrack m = new MenuTrack();

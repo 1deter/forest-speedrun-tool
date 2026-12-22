@@ -66,9 +66,9 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
 | Interaction prompts and the hold bar | in first person, not seen in game yet | n/a | n/a | those inside the game's HUD (build, repair) are not recorded (**nobody**); *Bombs* (T-1192) |
-| The survival book: open, page | in first person, not seen in game yet; opening and closing it shows no book | closed, page kept | closed, page kept | *Bombs* (T-1193) |
+| The survival book: open, page | in first person with the runner's cursor, not seen in game yet; opening and closing it shows no book | closed, page kept | closed, page kept | *Bombs* (T-1193) |
 | Found entries, ticks and numbers in the book | in first person, not seen in game yet | yes | yes | the bars and the map's cells are the watcher's (**nobody**) |
-| Inventory: open, the mat, the item under the cursor | recorded, not shown: the panel waits for its mock | closed | closed | *Bombs* (T-1194) |
+| Inventory: open, the mat, the item under the cursor | recorded with the cursor and clicks, not shown: the game's own inventory is to be shown (author, 2026-12-22) | closed | closed | *Bombs* (T-1194) |
 | Notes, pictures, tapes looked at | no | ? | ? | *World*; a 100% run is full of them |
 | Pause menu | a marker | closed | closed | |
 | The game's messages (item taken, "can't carry any more", GATHER ...) | hidden | partly | yes | **nobody** |
