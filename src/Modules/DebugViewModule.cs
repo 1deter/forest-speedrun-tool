@@ -415,7 +415,7 @@ namespace ForestOverlay.Modules
                 _freeCam.End();
                 _freeCamOn = false;
                 _statusOn = OnFreecam;
-                _status = "freecam off";
+                _status = "";
             }
             else
             {
