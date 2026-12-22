@@ -479,7 +479,10 @@ concept before changing its feature. Where the code lives:
   put back where they stood at WATCH, and a spot that was armed is armed
   again (not after a load, a restart, a Go, practice off or run mode). Only
   the place goes back: the inventory, stats and time of day of the restored
-  start stay. A recording with no spot, a spot with no start state and a run
+  start stay. For the whole replay the game's bottom-left lines go off screen
+  (`Game/GameHudLines`, T-1130), and there is no harm while watching: the
+  runner is held in god mode, as in noclip (T-1100). A recording with no
+  spot, a spot with no start state and a run
   spot (its start loads the game's save; T-1099) play in the world as it is.
   At the title screen there is no world (T-0974): WATCH of a spot with a start
   state loads the game through it, as a restart from the title does, and the
