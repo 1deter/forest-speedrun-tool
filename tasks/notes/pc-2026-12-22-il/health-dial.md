@@ -159,3 +159,47 @@ next `Update`. These do not, always:
 - `EnergyFlash`: nothing turns it off outside its two coroutines.
 
 Keeping the watcher's values from before and writing them back covers all of it.
+
+## Q4. What switches the dial on and off
+
+**Read.** Two switches, both set in `HudGui.CheckHudState()`:
+
+1. **The camera** `HudGui.GuiCamC` (`Camera.enabled`, set through
+   `SetGUICamEnabled`). On only when the player exists, `CurrentView` is not
+   `Pause`, `Scene.Atmosphere.Sleeping` is false, and the private counter
+   `_hudCameraOffCounter` is 0.
+2. **The object** `HudGui.ToggleableHud`: active = `PlayerPreferences.ShowHud`, the
+   game's SHOW HUD option.
+
+`CheckHudState` runs **only when called**, not every frame: from `ShowHud`,
+`Start`, `TogglePauseMenu`, `PlayerInventory.Open` and `Close`,
+`PlayerPreferences.ApplyValues`, a cave door and the end of loading.
+
+`HudGui.ShowHud(bool)` moves the counter: false adds one, true takes one off (not
+below 0). Each hide needs its own show. Who calls it:
+
+| When | Hides | Shows again |
+|---|---|---|
+| Pause menu | `TogglePauseMenu(true)` | `TogglePauseMenu(false)` |
+| Survival book | `Create.OpenBookSequence` | `Create.CloseTheBook` |
+| Sleep | `GoToSleep`, `GoToSleepFake` (by `ToggleAllHud`) | `TurnOffSleepCam`, `WakeFake` |
+| Black screen | `forceBlackScreen` (by `ToggleAllHud`), `BlackScreen` | `forceBlackScreen`; for `BlackScreen` the waking routine |
+| Cutscenes that lock the player | `playerAnimatorControl.lockPlayerParams` | `unlockPlayerParams` |
+| Death | `KillPlayer`, `KillMeFast` | `WakeFromKnockOut`, unless `doneDragScene` |
+| Waking in the cave | object `HudGui.GuiCam` off in `hangingInCaveCutScene` | on in `releaseFromHanging`, with `ShowHud(true)` |
+| Plane opening | `TriggerCutScene.beginPlaneCrash` | `CleanUp`, `disablePlaneCrash` |
+| Taking Timmy | `PlayerPickupTimmyAction` | the same routine |
+
+- **The bag does not hide it**: `PlayerInventory.Open` only turns off
+  `HudGui.Grid` (the messages). Inferred: the dial stays up there.
+- That camera draws the lower-left messages as well, so switching it off for a
+  replay takes those along.
+- `HudGui.HealthHudWidget` (`UIWidget`) looks by its name like the dial's own
+  parent. The code touches it once, to disable it in VR.
+- **Data:** whether the dial hangs under `ToggleableHud` and under
+  `HealthHudWidget`. One look at the parents of `HealthBar` settles it.
+
+**For the replay (inferred):** none of these is recorded, so the runner's dial
+going away in the book or a cutscene has to come from what the replay knows of
+those moments. Don't use `ShowHud` for it: a missed pair leaves the watcher
+without a HUD.
