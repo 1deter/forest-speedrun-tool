@@ -1669,7 +1669,10 @@ namespace ForestOverlay.Game
         // What is worn, not held (the rebreather, on the chest). A Quick load keeps the player, and the
         // game's own step empties the hands alone (HideAllEquiped: slots 0 and 1, IL), so it stayed on at a
         // spot saved without it (T-1081). Put in the bag, no previous item equipped. "" when nothing came off.
-        private string TakeOffWorn(List<int> ours)
+        private string TakeOffWorn(List<int> ours) { return TakeOffWorn(ours, "taken off, not worn at the capture: "); }
+
+        // `said` starts the note ("" when nothing came off).
+        private string TakeOffWorn(List<int> ours, string said)
         {
             if (_unequipSlot == null) return "";
             try
@@ -1695,7 +1698,7 @@ namespace ForestOverlay.Game
                     }
                 }
                 finally { FullCapacityWatch.Equipping = was; }
-                return "taken off, not worn at the capture: " + which;
+                return said + which;
             }
             catch (Exception ex)
             {
@@ -1802,7 +1805,7 @@ namespace ForestOverlay.Game
             catch (Exception ex) { error = (ex.InnerException ?? ex).Message; }
             finally { FullCapacityWatch.Equipping = false; }
             // what is worn beside `wanted` goes too: the start's suit or rebreather, not on at WATCH (T-1141)
-            string worn = error == null ? TakeOffWorn(wanted) : "";
+            string worn = error == null ? TakeOffWorn(wanted, "taken off, not worn at WATCH: ") : "";
 
             // The lighter's put-away is animated and locks the left hand.
             start = Time.realtimeSinceStartup;
@@ -1830,7 +1833,7 @@ namespace ForestOverlay.Game
             }
 
             StringBuilder sb = new StringBuilder(right || left ? (right && left ? "both hands emptied" : right ? "the right hand emptied" : "the left hand emptied") : "nothing put away");
-            if (worn.Length > 0) sb.Append(", taken off: ").Append(worn);
+            if (worn.Length > 0) sb.Append(", ").Append(worn);
             for (int i = 0; i < steps.Count; i++) sb.Append(", ").Append(nameOf(steps[i].Id)).Append(equipped[i] ? " (equipped)" : " (Equip refused)");
             if (error != null) sb.Append(" | failed: ").Append(error);
             done(sb.ToString());
