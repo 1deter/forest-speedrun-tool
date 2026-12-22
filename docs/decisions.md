@@ -2809,7 +2809,13 @@ his to overturn.
   sets its own. A state from the endgame loaded while the lab is not
   ends the replay before the lab loads, not after. Known and left: if
   the game then refuses the restore, the replay has ended anyway and
-  the runner stands where the replay left the world. How it got
+  the runner stands where the replay left the world. **A RESTART within
+  a second of WATCH lost the live enemies (PC, 18 to 1; T-1175):** not
+  the replay's doing (lost with `ReplayActors` off too) but a race
+  between two setups of the game's a second apart, which a replay's
+  start makes easy to hit; the rebuild now waits for the last setup's
+  cannibals to be gone (game-notes.md *A setup in the frame the lock
+  ends*). How it got
   here, oldest first:
   *First* **left in by default** (fifth check, 2026-12-22): they
   share the replay, as they did before this task. Taking them out was

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-307 prefixes from 1520 log calls.
+307 prefixes from 1522 log calls.
 
 ## `ActionRecorder`
 
@@ -637,10 +637,12 @@ Written by PlayerTeleport.cs; warning.
 ## `EnemyKeeper`
 
 Meaning: Cannibal families after an in-place restore: a family not rebuilt, or the orphan clean-up failed.
-Written by EnemyKeeper.cs; warning.
+Written by EnemyKeeper.cs; info / warning.
 
+- warning `EnemyKeeper: <leaving> cannibal(s) of the setup before are still there after <waited> ms - this setup runs anyway, and its new cannibals may be despawned with them a second later.`
 - warning `EnemyKeeper: family <f.Index> not built: <..>`
 - warning `EnemyKeeper: orphan cleanup failed: <..>`
+- info `EnemyKeeper: waited <waited> ms for <leavingAtFirst> cannibal(s) of the setup before to despawn - this setup runs after them.`
 
 ## `EnemyKeeper bound`
 
