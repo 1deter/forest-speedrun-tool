@@ -44,6 +44,7 @@ namespace ForestOverlay.Modules
         private string _recLoadedFile;
         private Attempt _watchRun;      // the recording the replay camera plays
         private bool _watchTake;        // the replay camera plays _watchRun (only while _camOn)
+        private Segment _watchSpot;     // the spot _watchRun was WATCHed from (null: a recording of no spot)
         private bool _camAskedTake;     // the camera's messages go under the recordings' buttons
         private int _takeEventsSeen;
         private int _takeShownState = -1;
@@ -92,8 +93,20 @@ namespace ForestOverlay.Modules
         /// The run the replay camera plays: a recording while one is watched, else the comparison run.
         private Attempt Watched { get { return _watchTake ? _watchRun : _timer.ReferenceAttempt; } }
 
-        /// The replay camera plays the comparison run (its splits drive the panel).
-        private bool WatchingComparison { get { return _camOn && !_watchTake && _timer.ReferenceAttempt != null; } }
+        /// The run whose splits drive the panel while the camera plays: the
+        /// comparison, or a run WATCHed from the timer's own spot (its time
+        /// and splits, not the last finished run's); null otherwise (a
+        /// recording of no spot or of another spot leaves the panel alone).
+        private Attempt WatchedRun
+        {
+            get
+            {
+                if (!_camOn) return null;
+                if (!_watchTake) return _timer.ReferenceAttempt;
+                Segment s = _timer.Segment;
+                return _watchRun != null && _watchSpot != null && s != null && s.Id == _watchSpot.Id ? _watchRun : null;
+            }
+        }
 
         /// A recording is being made (the bridge reads this).
         public bool Recording { get { return _take.State == RunRecorder.RunState.Running; } }
@@ -221,8 +234,9 @@ namespace ForestOverlay.Modules
         {
             if (WatchLoading) { SetCamStatus("Still loading the spot's start."); return true; }   // the one on its way stays picked
             _watchRun = a;
+            _watchSpot = spot;
             bool going = RequestReplay(true, spot, name);
-            if (!going) _watchRun = null;
+            if (!going) { _watchRun = null; _watchSpot = null; }
             return going;
         }
 

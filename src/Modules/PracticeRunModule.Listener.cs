@@ -29,7 +29,7 @@ namespace ForestOverlay.Modules
             _camTickFrame = Time.frameCount;
             TickReplayCamera();
         }
-        bool IRunTimerListener.WatchingComparison { get { return WatchingComparison; } }
+        Attempt IRunTimerListener.WatchedRun { get { return WatchedRun; } }
         float IRunTimerListener.WatchClock { get { return _clock.T; } }
 
         void IRunTimerListener.SeekWatch(float t)
