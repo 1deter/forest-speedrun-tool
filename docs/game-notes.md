@@ -1676,6 +1676,19 @@ copies each held item into `_equipmentSlotsPrevious` and unequips - and
 savestate records it (`heldbefore`, "slot:itemId") and writes it back
 during the replayed cutscene (confirmed: the spear comes back).
 
+## The hands while the inventory is open (bridge + IL, 2026-12-22, T-1140)
+
+Opening the inventory (`PlayerInventory.Open`, the game's `ToggleInventory`)
+calls no `MemorizeItem` / `HideAllEquiped`: what the hands held stays in
+`_equipmentSlots` the whole time it is open and is back in the hands after
+it closes, and `_equipmentSlotsPrevious` keeps naming an older item (live:
+`_equipmentSlots` [spear, lighter], `_equipmentSlotsPrevious` [axe, none]
+before, open 1.5 s, closed and 2 s after; `_equipmentSlotsPreviousOverride`
+empty). The book does memorize (`Create.OpenBookSequence` ->
+`HideAllEquiped`), and so does a click on an item in the bag
+(`InventoryItemView.Update`). Notes: `tasks/notes/pc-2026-12-22za-tester2/run.md`
+(tester notes branch `claude/project-thread-6nehcn`).
+
 ## The player's animator (bridge `anim watch`, 2026-09-24)
 
 `LocalPlayer.Animator`, 6 layers: `Base Layer`, `upperBody` (arms),
