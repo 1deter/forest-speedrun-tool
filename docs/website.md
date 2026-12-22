@@ -748,8 +748,8 @@ plugin change (Practice's Share row).
   none of them has a run (mostly teleports today; a community teleport
   says "teleport", `/api/spots` has `timed`). Every section and category
   folds; the viewer's choice is kept in localStorage `forest.folded`
-  (`{key: true|false}`, keys `runners`, `community`, `runners/<category>`,
-  `official`, `official/<category id>`; read / written in try/catch). A search opens every group it finds.
+  (`{key: true|false}`, keys `runners`, `community`, `runners/<category>`;
+  read / written in try/catch). A search opens every group it finds.
 - **A runner deleting their own spot**: the site has no browser login -
   a runner is their upload token (`/api/register`, kept by the plugin), so
   the delete goes through the game. `DELETE /api/spots/<id>` with
