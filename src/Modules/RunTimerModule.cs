@@ -203,11 +203,13 @@ namespace ForestOverlay.Modules
             }
 
             InitSplits(ctx);
+            InitActors(ctx);
         }
 
         public override void Shutdown()
         {
             ItemCounter.Uninstall();
+            ShutdownActors();
         }
 
         private float[] ReadState()
@@ -558,6 +560,7 @@ namespace ForestOverlay.Modules
         {
             RefreshSplits();
             TickFree();
+            TickActors();
             // A run that ended without a finish (aborted, left): nothing to keep.
             if (_perfSampler.Active && Run.Recorder.State != RunRecorder.RunState.Running) _perfSampler.End();
 
@@ -851,6 +854,7 @@ namespace ForestOverlay.Modules
 
             StampAttempt(done);
             AttachPerf(done);
+            LogActors(done);
             Attempts.Add(done);
             PlayedFinished += done.Duration;
             Store.Save(done);

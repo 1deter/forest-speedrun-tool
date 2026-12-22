@@ -184,6 +184,11 @@ namespace ForestOverlay.Data
         /// recorded before it.
         public AnimTrack Anim;
 
+        /// Everyone but the player: the cannibals near the runner, the boss
+        /// and what broke (T-1074; see ActorSet). Null for runs recorded
+        /// before it or with the recording off.
+        public ActorSet Actors;
+
         /// The game's actions held, as changes (T-0344; see KeyTrack). Null
         /// for runs recorded before it (or when the actions were not readable).
         public KeyTrack Keys;
@@ -435,6 +440,10 @@ namespace ForestOverlay.Data
         public Func<AnimSnapshot, bool, bool> AnimSource;
         private readonly AnimSnapshot _animSnap = new AnimSnapshot();
 
+        /// Asked every frame of a running run for the actors near the player
+        /// (see ActorSource); null = none recorded. T-1074.
+        public ActorSource ActorSource;
+
         /// The input ends' names (KeyTrack.Names), asked when a run begins and
         /// every frame after until it answers (the actions bind late); null or
         /// empty = not yet. T-0344.
@@ -504,6 +513,7 @@ namespace ForestOverlay.Data
 
             bool due = Elapsed >= _nextSampleTime;
             SampleAnim(due);
+            SampleActors(due);
             SampleInput();
             if (!due) return;
             _nextSampleTime = Elapsed + SampleInterval;
@@ -528,6 +538,33 @@ namespace ForestOverlay.Data
             else if (!Current.Anim.Fits(_animSnap)) return;   // a different animator (a load): skip
             Current.Anim.AddLayers(Elapsed, _animSnap);
             if (floats) Current.Anim.AddFloats(Elapsed, _animSnap);
+        }
+
+        /// The actors' layers every frame, the rest on the position tick
+        /// (`full`): ActorSet keeps the changes. Nothing is made until the
+        /// first actor is read.
+        private void SampleActors(bool full)
+        {
+            if (ActorSource == null || Current == null) return;
+            ActorSample[] samples;
+            int n = ActorSource(full, out samples);
+            if (Current.Actors == null)
+            {
+                if (n <= 0) return;
+                Current.Actors = new ActorSet();
+            }
+            Current.Actors.Add(Elapsed, samples, n, full);
+        }
+
+        /// A breakable broke now at `position` (see WorldBreak; `index` is
+        /// its place in the game's list, -1 unknown). Only while running;
+        /// false when not recorded.
+        public bool RecordBreak(string kind, Vector3 position, int index)
+        {
+            if (State != RunState.Running || Current == null) return false;
+            if (Current.Actors == null) Current.Actors = new ActorSet();
+            Vector3 player = Current.Samples.Count > 0 ? Current.Samples[Current.Samples.Count - 1].P : position;
+            return Current.Actors.AddBreak(Elapsed, kind, position, index, player);
         }
 
         private void SampleInput()
@@ -715,6 +752,7 @@ namespace ForestOverlay.Data
             Current.Duration = Elapsed;
             Current.Completed = true;
             Current.HasLoads = true;
+            if (Current.Actors != null) Current.Actors.End();
             Current.Loads = LoadClock.Loads;
             Current.LoadTime = LoadClock.LoadTime;
 

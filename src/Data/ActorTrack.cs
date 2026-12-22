@@ -1,0 +1,595 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using UnityEngine;
+
+namespace ForestOverlay.Data
+{
+    /// An actor's position from T on: P + V per second (dead reckoning,
+    /// as the player's animator floats).
+    public struct ActorPosKey
+    {
+        public float T;
+        public Vector3 P, V;
+    }
+
+    /// Something about an actor at T: its health (Value), dead, gone.
+    public struct ActorMark
+    {
+        public const string Health = "hp";
+        public const string Dead = "dead";
+        public const string Gone = "gone";
+
+        public float T;
+        public string What;
+        public int Value;
+    }
+
+    /// A breakable that broke during the run (a cave panel). Index is its
+    /// place in the game's own list (-1 unknown); By is who stood within
+    /// reach: a recorded actor's id, ByPlayer or ByUnknown.
+    public struct WorldBreak
+    {
+        public const string Panel = "panel";
+        public const int ByUnknown = -1;
+        public const int ByPlayer = -2;
+
+        public float T;
+        public string Kind;
+        public Vector3 P;
+        public int Index;
+        public int By;
+    }
+
+    /// One live actor as the game side read it this frame (Game/ActorReader
+    /// owns and reuses these: nothing allocates per reading). Key is its
+    /// identity while it lives (an instance id); Kind and Look are set when
+    /// it is first seen. Anim holds the layers every frame and, on the
+    /// 30 Hz tick, the floats and the yaw; P and Health are read on that
+    /// tick too (Health NoHealth = not readable).
+    public sealed class ActorSample
+    {
+        public const int NoHealth = int.MinValue;
+
+        public int Key;
+        public string Kind = "";
+        public string Look = "";
+        public Vector3 P;
+        public int Health = NoHealth;
+        public readonly AnimSnapshot Anim = new AnimSnapshot();
+    }
+
+    /// Asked every frame of a running run: the actors near the player now.
+    /// `full` = the 30 Hz position tick (floats, yaw, position, health are
+    /// fresh); otherwise only the animator layers are. Returns how many of
+    /// `samples` are filled; the array is the reader's own.
+    public delegate int ActorSource(bool full, out ActorSample[] samples);
+
+    /// One recorded actor: who it was and its tracks from From on.
+    public sealed class ActorTrack
+    {
+        /// A kind starting with this is the endgame boss (never dropped for
+        /// distance, and the cap keeps room for it).
+        public const string BossPrefix = "boss:";
+
+        public int Id;
+        public string Kind = "";
+        /// How it looked when it appeared (its scale and which of the
+        /// prefab's renderers were shown); the playback dresses a copy from it.
+        public string Look = "";
+        public float From;
+        /// The animator's shape (ActorSet.Shapes); -1 = none recorded.
+        public int Shape = -1;
+        /// Layers, floats and the yaw (held items unused). Never null.
+        public AnimTrack Anim = new AnimTrack(0, null);
+        public readonly List<ActorPosKey> Pos = new List<ActorPosKey>();
+        public readonly List<ActorMark> Marks = new List<ActorMark>();
+
+        // Recording.
+        internal Vector3 PrevP;
+        internal float PrevT = -1f;
+        internal int LastHealth = ActorSample.NoHealth;
+        internal bool Dead;
+        internal int Seen;
+        internal int Counted;
+
+        public bool Boss { get { return Kind.StartsWith(BossPrefix, StringComparison.Ordinal); } }
+        internal bool IsBoss;   // Boss, read once when the recording opens the track
+
+        public int KeyCount
+        {
+            get { return Pos.Count + Marks.Count + Anim.LayerKeys.Count + Anim.FloatKeys.Count + Anim.YawKeys.Count; }
+        }
+
+        /// When it left (its gone mark); float.MaxValue while it never did.
+        public float GoneAt
+        {
+            get
+            {
+                for (int i = Marks.Count - 1; i >= 0; i--)
+                    if (Marks[i].What == ActorMark.Gone) return Marks[i].T;
+                return float.MaxValue;
+            }
+        }
+
+        /// When it died; float.MaxValue = it did not.
+        public float DeadAt
+        {
+            get
+            {
+                for (int i = 0; i < Marks.Count; i++)
+                    if (Marks[i].What == ActorMark.Dead) return Marks[i].T;
+                return float.MaxValue;
+            }
+        }
+
+        /// In the replay at t: from its first reading until it left.
+        public bool ShownAt(float t)
+        {
+            return t >= From && t < GoneAt;
+        }
+
+        /// Its health at t (the last reading at or before); false = none read.
+        public bool HealthAt(float t, out int health)
+        {
+            health = 0;
+            bool any = false;
+            for (int i = 0; i < Marks.Count && Marks[i].T <= t; i++)
+            {
+                if (Marks[i].What != ActorMark.Health) continue;
+                health = Marks[i].Value;
+                any = true;
+            }
+            return any;
+        }
+
+        /// One position reading (the 30 Hz tick): a key when the playback's
+        /// own advance from the last key would be off by more than
+        /// ActorSet.PosThreshold. Values are kept at file precision, so the
+        /// recorder predicts with exactly what a reader gets.
+        public void AddPosition(float t, Vector3 p)
+        {
+            float dt = PrevT >= 0f ? t - PrevT : 0f;
+            Vector3 v = dt > 0f ? (p - PrevP) * (1f / dt) : Vector3.zero;
+            PrevP = p;
+            PrevT = t;
+            if (Pos.Count > 0)
+            {
+                Vector3 off = At(Pos[Pos.Count - 1], t) - p;
+                if (off.sqrMagnitude <= ActorSet.PosThreshold * ActorSet.PosThreshold) return;
+            }
+            ActorPosKey k;
+            k.T = ActorSet.KeyTime(t);
+            k.P = new Vector3(ActorSet.Q(p.x, 1000f), ActorSet.Q(p.y, 1000f), ActorSet.Q(p.z, 1000f));
+            k.V = new Vector3(ActorSet.Q(v.x, 100f), ActorSet.Q(v.y, 100f), ActorSet.Q(v.z, 100f));
+            Pos.Add(k);
+        }
+
+        private static Vector3 At(ActorPosKey k, float t)
+        {
+            float d = t - k.T;
+            if (d <= 0f) return k.P;
+            return k.P + k.V * Math.Min(d, AnimTrack.MaxExtrapolate);
+        }
+
+        /// Where it was at t (before its first key: that key). False when
+        /// no position was recorded.
+        public bool PositionAt(float t, out Vector3 p)
+        {
+            p = Vector3.zero;
+            if (Pos.Count == 0) return false;
+            int lo = 0, hi = Pos.Count;
+            while (lo < hi)
+            {
+                int mid = (lo + hi) >> 1;
+                if (Pos[mid].T <= t) lo = mid + 1; else hi = mid;
+            }
+            p = At(Pos[lo > 0 ? lo - 1 : 0], t);
+            return true;
+        }
+    }
+
+    /// An animator's layer count and float parameter names, shared by every
+    /// actor with that animator (a line once, not per actor).
+    public sealed class ActorShape
+    {
+        public int Layers;
+        public string[] Floats = new string[0];
+
+        public bool Is(int layers, string[] floats)
+        {
+            if (layers != Layers || floats == null || floats.Length != Floats.Length) return false;
+            if (ReferenceEquals(floats, Floats)) return true;
+            for (int i = 0; i < floats.Length; i++) if (floats[i] != Floats[i]) return false;
+            return true;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Everyone but the player in a run (T-1074; docs/decisions.md *Replays:
+    // enemies, animals, the boss and breakables*): the cannibals near the
+    // runner and the endgame boss as tracks of changes - position, yaw and
+    // animator state by dead reckoning, as the player's arms (AnimTrack) -
+    // and the moment each breakable broke. The replay poses copies without
+    // AI from it (T-1075).
+    //
+    // Own lines in the .run, which older readers and the site skip:
+    //
+    //   xs|<shape>|<layers>|<float name>|...   an animator's shape
+    //   x|<id>|<t>|<kind>|<shape>|<look>       an actor from t on (shape -1: no animator)
+    //   xp|<id>|<t>|<x>|<y>|<z>|<vx>|<vy>|<vz> its position from t on
+    //   xk|<id>|<t>|<layer>|...                a layer from t on (as ak)
+    //   xf|<id>|<t>|<i>=<v>:<r>|...            floats from t on (as af)
+    //   xy|<id>|<t>|<yaw>|<rate>               its yaw from t on (as ay)
+    //   xe|<id>|<t>|<what>[|<value>]           hp (value) / dead / gone
+    //   xfull|<t>                              the cap was reached at t
+    //   w|<t>|<kind>|<x>|<y>|<z>|<index>|<by>  a breakable broke
+    //
+    // The cap: MaxKeys keys a run, of which BossReserve are the boss's
+    // alone (her fight is the run's end; the forest must not use them up).
+    // ------------------------------------------------------------------
+    public sealed class ActorSet
+    {
+        public const float PosThreshold = 0.05f;
+        public const int MaxKeys = 40000;
+        public const int BossReserve = 10000;
+        public const int MaxActors = 600;
+        public const int MaxBreaks = 300;
+        /// A break is "by" whoever stood within this of it.
+        public const float BreakReach = 4f;
+
+        public readonly List<ActorShape> Shapes = new List<ActorShape>();
+        public readonly List<ActorTrack> Actors = new List<ActorTrack>();
+        public readonly List<WorldBreak> Breaks = new List<WorldBreak>();
+
+        /// When the cap stopped the recording (-1 = it did not).
+        public float FullAt = -1f;
+
+        // Recording: the actors being followed, by their live key.
+        private readonly Dictionary<int, ActorTrack> _live = new Dictionary<int, ActorTrack>();
+        private readonly List<ActorTrack> _open = new List<ActorTrack>();
+        private readonly List<int> _openKeys = new List<int>();
+        private int _tick;
+        private int _keys, _otherKeys;
+
+        public bool Empty { get { return Actors.Count == 0 && Breaks.Count == 0; } }
+
+        /// Keys kept so far (every actor's).
+        public int Keys { get { return _keys; } }
+
+        // --- recording -------------------------------------------------------
+
+        /// One reading of the live actors. Every frame: the animator layers
+        /// of those already followed. On the 30 Hz tick (`full`): new actors
+        /// start, floats / yaw / position / health are keyed where they
+        /// changed, and one that is no longer read is marked gone.
+        public void Add(float t, ActorSample[] samples, int n, bool full)
+        {
+            if (full) _tick++;
+            for (int i = 0; i < n && samples != null; i++)
+            {
+                ActorSample s = samples[i];
+                if (s == null) continue;
+                ActorTrack a;
+                if (!_live.TryGetValue(s.Key, out a))
+                {
+                    if (!full) continue;
+                    a = Open(t, s);
+                    if (a == null) continue;
+                }
+                if (full) a.Seen = _tick;
+                if (!Room(a)) continue;
+
+                if (s.Anim.Layers > 0 && a.Anim.Fits(s.Anim)) a.Anim.AddLayers(t, s.Anim);
+                if (full)
+                {
+                    if (a.Anim.Floats.Length == s.Anim.Floats.Length) a.Anim.AddFloats(t, s.Anim);
+                    a.AddPosition(t, s.P);
+                    if (s.Health != ActorSample.NoHealth && s.Health != a.LastHealth)
+                    {
+                        a.LastHealth = s.Health;
+                        Mark(a, t, ActorMark.Health, s.Health);
+                        if (s.Health <= 0 && !a.Dead) { a.Dead = true; Mark(a, t, ActorMark.Dead, 0); }
+                    }
+                }
+                Count(a);
+            }
+            if (full)
+            {
+                for (int i = _open.Count - 1; i >= 0; i--)
+                    if (_open[i].Seen != _tick) Close(i, t);
+            }
+            // The cap: whoever may keep no more keys leaves now, so the
+            // replay does not hold a figure frozen to the run's end.
+            if (FullAt >= 0f)
+            {
+                for (int i = _open.Count - 1; i >= 0; i--)
+                    if (!Room(_open[i])) Close(i, t);
+            }
+        }
+
+        /// The run ended at t: nobody is followed any more (no gone marks -
+        /// an actor there at the end stays to the end).
+        public void End()
+        {
+            _live.Clear();
+            _open.Clear();
+            _openKeys.Clear();
+        }
+
+        private ActorTrack Open(float t, ActorSample s)
+        {
+            if (Actors.Count >= MaxActors) return null;
+            string kind = s.Kind ?? "";
+            bool boss = kind.StartsWith(ActorTrack.BossPrefix, StringComparison.Ordinal);
+            if (!Room(boss)) { Full(t); return null; }
+            ActorTrack a = new ActorTrack();
+            a.Id = Actors.Count;
+            a.Kind = kind;
+            a.Look = s.Look ?? "";
+            a.From = KeyTime(t);
+            a.IsBoss = boss;
+            a.Shape = ShapeFor(s.Anim);
+            a.Anim = new AnimTrack(s.Anim.Layers, a.Shape >= 0 ? Shapes[a.Shape].Floats : s.Anim.FloatNames);
+            Actors.Add(a);
+            _live[s.Key] = a;
+            _open.Add(a);
+            _openKeys.Add(s.Key);
+            return a;
+        }
+
+        private void Close(int open, float t)
+        {
+            ActorTrack a = _open[open];
+            Mark(a, t, ActorMark.Gone, 0);
+            Count(a);
+            _live.Remove(_openKeys[open]);
+            _open.RemoveAt(open);
+            _openKeys.RemoveAt(open);
+        }
+
+        private int ShapeFor(AnimSnapshot s)
+        {
+            if (s.Layers <= 0) return -1;
+            for (int i = 0; i < Shapes.Count; i++)
+                if (Shapes[i].Is(s.Layers, s.FloatNames)) return i;
+            ActorShape sh = new ActorShape();
+            sh.Layers = s.Layers;
+            sh.Floats = s.FloatNames ?? new string[0];
+            Shapes.Add(sh);
+            return Shapes.Count - 1;
+        }
+
+        /// False once this actor may keep no more keys: the whole cap, or
+        /// for anyone but the boss the part that is not hers.
+        private bool Room(ActorTrack a) { return Room(a.IsBoss); }
+
+        private bool Room(bool boss)
+        {
+            if (_keys >= MaxKeys) return false;
+            return boss || _otherKeys < MaxKeys - BossReserve;
+        }
+
+        private void Count(ActorTrack a)
+        {
+            int now = a.KeyCount;
+            int d = now - a.Counted;
+            if (d == 0) return;
+            a.Counted = now;
+            _keys += d;
+            if (!a.IsBoss) _otherKeys += d;
+            if (!Room(a)) Full(a.PrevT >= 0f ? a.PrevT : a.From);
+        }
+
+        private void Full(float t)
+        {
+            if (FullAt < 0f) FullAt = KeyTime(t);
+        }
+
+        private static void Mark(ActorTrack a, float t, string what, int value)
+        {
+            ActorMark m;
+            m.T = KeyTime(t); m.What = what; m.Value = value;
+            a.Marks.Add(m);
+        }
+
+        /// A breakable broke now. `player` is where the runner stood; By is
+        /// the nearest followed actor within BreakReach, else the player
+        /// within it, else unknown. False when the list is full.
+        public bool AddBreak(float t, string kind, Vector3 p, int index, Vector3 player)
+        {
+            if (Breaks.Count >= MaxBreaks) return false;
+            WorldBreak b;
+            b.T = KeyTime(t);
+            b.Kind = string.IsNullOrEmpty(kind) ? WorldBreak.Panel : kind;
+            b.P = p;
+            b.Index = index;
+            b.By = WorldBreak.ByUnknown;
+            float best = BreakReach * BreakReach;
+            for (int i = 0; i < _open.Count; i++)
+            {
+                if (_open[i].PrevT < 0f || _open[i].Dead) continue;
+                float d = (_open[i].PrevP - p).sqrMagnitude;
+                if (d > best) continue;
+                best = d;
+                b.By = _open[i].Id;
+            }
+            if (b.By == WorldBreak.ByUnknown && (player - p).sqrMagnitude <= BreakReach * BreakReach) b.By = WorldBreak.ByPlayer;
+            Breaks.Add(b);
+            return true;
+        }
+
+        /// A key's time in the file's milliseconds, rounded down (AnimTrack's rule).
+        internal static float KeyTime(float t)
+        {
+            return (float)(Math.Floor(t * 1000.0 + 1e-4) / 1000.0);
+        }
+
+        internal static float Q(float v, float scale)
+        {
+            return (float)(Math.Round(v * scale) / scale);
+        }
+
+        // --- the lines ---------------------------------------------------------
+
+        /// True for a line this class reads (its first field).
+        public static bool IsLine(string first)
+        {
+            switch (first)
+            {
+                case "xs": case "x": case "xp": case "xk": case "xf": case "xy": case "xe": case "xfull": case "w":
+                    return true;
+            }
+            return false;
+        }
+
+        public void Write(StringBuilder sb, char nl)
+        {
+            CultureInfo inv = CultureInfo.InvariantCulture;
+            for (int i = 0; i < Shapes.Count; i++)
+            {
+                sb.Append("xs|").Append(i.ToString(inv)).Append('|').Append(Shapes[i].Layers.ToString(inv));
+                for (int f = 0; f < Shapes[i].Floats.Length; f++) sb.Append('|').Append(AttemptFormat.Clean(Shapes[i].Floats[f]));
+                sb.Append(nl);
+            }
+            for (int i = 0; i < Actors.Count; i++)
+            {
+                ActorTrack a = Actors[i];
+                string id = a.Id.ToString(inv);
+                sb.Append("x|").Append(id).Append('|').Append(F(a.From)).Append('|').Append(AttemptFormat.Clean(a.Kind)).Append('|')
+                  .Append(a.Shape.ToString(inv)).Append('|').Append(AttemptFormat.Clean(a.Look)).Append(nl);
+                for (int k = 0; k < a.Pos.Count; k++)
+                {
+                    ActorPosKey p = a.Pos[k];
+                    sb.Append("xp|").Append(id).Append('|').Append(F(p.T)).Append('|').Append(F(p.P.x)).Append('|').Append(F(p.P.y)).Append('|')
+                      .Append(F(p.P.z)).Append('|').Append(F2(p.V.x)).Append('|').Append(F2(p.V.y)).Append('|').Append(F2(p.V.z)).Append(nl);
+                }
+                for (int k = 0; k < a.Anim.LayerKeys.Count; k++)
+                {
+                    AnimLayerKey lk = a.Anim.LayerKeys[k];
+                    sb.Append("xk|").Append(id).Append('|').Append(F(lk.T)).Append('|').Append(lk.Layer.ToString(inv)).Append('|');
+                    AttemptFormat.AppendLayerState(sb, lk.S);
+                    sb.Append(nl);
+                }
+                for (int k = 0; k < a.Anim.FloatKeys.Count; )
+                {
+                    float t = a.Anim.FloatKeys[k].T;
+                    sb.Append("xf|").Append(id).Append('|').Append(F(t));
+                    for (; k < a.Anim.FloatKeys.Count && a.Anim.FloatKeys[k].T == t; k++)
+                        AttemptFormat.AppendFloatKey(sb, a.Anim.FloatKeys[k]);
+                    sb.Append(nl);
+                }
+                for (int k = 0; k < a.Anim.YawKeys.Count; k++)
+                    sb.Append("xy|").Append(id).Append('|').Append(F(a.Anim.YawKeys[k].T)).Append('|').Append(F1(a.Anim.YawKeys[k].Yaw))
+                      .Append('|').Append(F1(a.Anim.YawKeys[k].Rate)).Append(nl);
+                for (int k = 0; k < a.Marks.Count; k++)
+                {
+                    sb.Append("xe|").Append(id).Append('|').Append(F(a.Marks[k].T)).Append('|').Append(a.Marks[k].What);
+                    if (a.Marks[k].What == ActorMark.Health) sb.Append('|').Append(a.Marks[k].Value.ToString(inv));
+                    sb.Append(nl);
+                }
+            }
+            if (FullAt >= 0f) sb.Append("xfull|").Append(F(FullAt)).Append(nl);
+            for (int i = 0; i < Breaks.Count; i++)
+            {
+                WorldBreak b = Breaks[i];
+                sb.Append("w|").Append(F(b.T)).Append('|').Append(AttemptFormat.Clean(b.Kind)).Append('|').Append(F(b.P.x)).Append('|')
+                  .Append(F(b.P.y)).Append('|').Append(F(b.P.z)).Append('|').Append(b.Index.ToString(inv)).Append('|')
+                  .Append(b.By == WorldBreak.ByPlayer ? "p" : b.By == WorldBreak.ByUnknown ? "-" : b.By.ToString(inv)).Append(nl);
+            }
+        }
+
+        /// One of this class's lines, split at '|' (IsLine(p[0]) was true).
+        /// A line that does not fit (an unknown id, too few fields) is skipped.
+        public void Parse(string[] p)
+        {
+            CultureInfo inv = CultureInfo.InvariantCulture;
+            if (p[0] == "xfull") { if (p.Length >= 2) FullAt = P(p[1]); return; }
+            if (p[0] == "w")
+            {
+                if (p.Length < 8) return;
+                WorldBreak b;
+                b.T = P(p[1]); b.Kind = p[2];
+                b.P = new Vector3(P(p[3]), P(p[4]), P(p[5]));
+                if (!int.TryParse(p[6], NumberStyles.Integer, inv, out b.Index)) b.Index = -1;
+                if (p[7] == "p") b.By = WorldBreak.ByPlayer;
+                else if (!int.TryParse(p[7], NumberStyles.Integer, inv, out b.By)) b.By = WorldBreak.ByUnknown;
+                Breaks.Add(b);
+                return;
+            }
+            int id;
+            if (p.Length < 3 || !int.TryParse(p[1], NumberStyles.Integer, inv, out id) || id < 0) return;
+            if (p[0] == "xs")
+            {
+                int layers;
+                if (id != Shapes.Count || !int.TryParse(p[2], NumberStyles.Integer, inv, out layers) || layers < 0 || layers > 64) return;
+                ActorShape sh = new ActorShape();
+                sh.Layers = layers;
+                sh.Floats = new string[p.Length - 3];
+                for (int c = 3; c < p.Length; c++) sh.Floats[c - 3] = p[c];
+                Shapes.Add(sh);
+                return;
+            }
+            if (p[0] == "x")
+            {
+                if (id != Actors.Count || id >= MaxActors || p.Length < 5) return;
+                ActorTrack a = new ActorTrack();
+                a.Id = id;
+                a.From = P(p[2]);
+                a.Kind = p[3];
+                if (!int.TryParse(p[4], NumberStyles.Integer, inv, out a.Shape) || a.Shape >= Shapes.Count) a.Shape = -1;
+                if (a.Shape < -1) a.Shape = -1;
+                a.Look = p.Length > 5 ? p[5] : "";
+                if (a.Shape >= 0) a.Anim = new AnimTrack(Shapes[a.Shape].Layers, Shapes[a.Shape].Floats);
+                Actors.Add(a);
+                return;
+            }
+            if (id >= Actors.Count) return;
+            ActorTrack t = Actors[id];
+            if (p[0] == "xp" && p.Length >= 9)
+            {
+                ActorPosKey k;
+                k.T = P(p[2]);
+                k.P = new Vector3(P(p[3]), P(p[4]), P(p[5]));
+                k.V = new Vector3(P(p[6]), P(p[7]), P(p[8]));
+                t.Pos.Add(k);
+            }
+            else if (p[0] == "xk" && p.Length >= 5)
+            {
+                int layer;
+                if (!int.TryParse(p[3], NumberStyles.Integer, inv, out layer) || layer < 0 || layer >= t.Anim.Layers) return;
+                AnimLayerKey k = new AnimLayerKey();
+                k.T = P(p[2]);
+                k.Layer = layer;
+                k.S = AttemptFormat.ParseLayerState(p, 4);
+                t.Anim.AddLayerKey(k);
+            }
+            else if (p[0] == "xf") AttemptFormat.ParseFloatKeys(p, 3, P(p[2]), t.Anim);
+            else if (p[0] == "xy" && p.Length >= 4)
+            {
+                AnimYawKey y;
+                y.T = P(p[2]); y.Yaw = P(p[3]); y.Rate = p.Length > 4 ? P(p[4]) : 0f;
+                t.Anim.AddYawKey(y);
+            }
+            else if (p[0] == "xe" && p.Length >= 4)
+            {
+                ActorMark m;
+                m.T = P(p[2]); m.What = p[3]; m.Value = 0;
+                if (p.Length > 4) int.TryParse(p[4], NumberStyles.Integer, inv, out m.Value);
+                t.Marks.Add(m);
+            }
+        }
+
+        private static string F(float v) { return v.ToString("F3", CultureInfo.InvariantCulture); }
+        private static string F2(float v) { return v.ToString("F2", CultureInfo.InvariantCulture); }
+        private static string F1(float v) { return v.ToString("F1", CultureInfo.InvariantCulture); }
+
+        private static float P(string s)
+        {
+            float v;
+            float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v);
+            return v;
+        }
+    }
+}

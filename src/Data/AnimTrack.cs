@@ -349,6 +349,22 @@ namespace ForestOverlay.Data
             return true;
         }
 
+        /// The yaw at t alone (an actor with no animator layers has only
+        /// this). False when no yaw was recorded.
+        public bool YawAtTime(float t, out float yaw)
+        {
+            yaw = 0f;
+            if (YawKeys.Count == 0) return false;
+            int lo = 0, hi = YawKeys.Count;
+            while (lo < hi)
+            {
+                int mid = (lo + hi) >> 1;
+                if (YawKeys[mid].T <= t) lo = mid + 1; else hi = mid;
+            }
+            yaw = YawAt(YawKeys[lo > 0 ? lo - 1 : 0], t);
+            return true;
+        }
+
         private int LastAtOrBefore(List<int> ix, float t, bool layerKeys)
         {
             int lo = 0, hi = ix.Count;

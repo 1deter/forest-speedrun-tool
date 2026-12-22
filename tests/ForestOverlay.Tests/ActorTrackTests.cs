@@ -1,0 +1,354 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using ForestOverlay.Data;
+using UnityEngine;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // ------------------------------------------------------------------
+    // Everyone but the player in a run (Data/ActorTrack, T-1074): actors
+    // as tracks of changes, the breaks, the x / w lines, and that a reader
+    // from before them loses nothing.
+    // ------------------------------------------------------------------
+    public class ActorTrackTests
+    {
+        private static readonly string[] Names = { "Speed", "Turn" };
+
+        private static ActorSample Sample(int key, string kind, Vector3 p, float yaw, int hash, float time, int health)
+        {
+            ActorSample s = new ActorSample();
+            s.Key = key;
+            s.Kind = kind;
+            s.Look = "1.00;3f";
+            s.P = p;
+            s.Health = health;
+            s.Anim.Size(1, Names);
+            s.Anim.Hash[0] = hash; s.Anim.Time[0] = time; s.Anim.Rate[0] = 1f; s.Anim.Weight[0] = 1f;
+            s.Anim.Floats[0] = 0.5f; s.Anim.Floats[1] = 0f;
+            s.Anim.Yaw = yaw;
+            s.Anim.Held = new int[0];
+            return s;
+        }
+
+        /// A cannibal walking a quarter circle of 10 m for 3 s at 30 Hz.
+        private static ActorSet Walk(out List<Vector3> truth, out List<float> times)
+        {
+            ActorSet set = new ActorSet();
+            truth = new List<Vector3>();
+            times = new List<float>();
+            for (int i = 0; i <= 90; i++)
+            {
+                float t = i / 30f;
+                float a = t / 3f * (float)Math.PI / 2f;
+                Vector3 p = new Vector3(10f * (float)Math.Cos(a), 50f, 10f * (float)Math.Sin(a));
+                truth.Add(p);
+                times.Add(t);
+                set.Add(t, new[] { Sample(7, "mutant_male", p, a * 57.3f, 111, t, 100) }, 1, true);
+            }
+            return set;
+        }
+
+        [Fact]
+        public void AStraightWalkIsKeyedOnceAndACurveStaysWithinTheThreshold()
+        {
+            ActorSet line = new ActorSet();
+            for (int i = 0; i <= 27; i++)
+            {
+                float t = i / 30f;
+                line.Add(t, new[] { Sample(1, "mutant_male", new Vector3(3f * t, 0f, 0f), 90f, 111, t, 100) }, 1, true);
+            }
+            // The first reading has no velocity yet: one key there, one with it.
+            Assert.Equal(2, line.Actors[0].Pos.Count);
+            // A key is never run on for more than AnimTrack.MaxExtrapolate: one more each second.
+            for (int i = 28; i <= 60; i++)
+            {
+                float t = i / 30f;
+                line.Add(t, new[] { Sample(1, "mutant_male", new Vector3(3f * t, 0f, 0f), 90f, 111, t, 100) }, 1, true);
+            }
+            Assert.Equal(3, line.Actors[0].Pos.Count);
+
+            List<Vector3> truth;
+            List<float> times;
+            ActorSet set = Walk(out truth, out times);
+            ActorTrack a = set.Actors[0];
+            Assert.True(a.Pos.Count < truth.Count / 2, "a curve is keyed as changes, not per sample: " + a.Pos.Count);
+            for (int i = 0; i < truth.Count; i++)
+            {
+                Vector3 p;
+                Assert.True(a.PositionAt(times[i], out p));
+                // The threshold, plus the file's rounding of the time (1 ms at 5.2 m/s).
+                Assert.True((p - truth[i]).magnitude <= ActorSet.PosThreshold + 0.012f, "off by " + (p - truth[i]).magnitude + " at " + times[i]);
+            }
+        }
+
+        [Fact]
+        public void HealthDeathAndLeavingAreMarked()
+        {
+            ActorSet set = new ActorSet();
+            Vector3 p = new Vector3(1f, 2f, 3f);
+            set.Add(0f, new[] { Sample(5, "mutant_male", p, 0f, 111, 0f, 100) }, 1, true);
+            set.Add(0.1f, new[] { Sample(5, "mutant_male", p, 0f, 111, 0.1f, 100) }, 1, true);   // unchanged: nothing
+            set.Add(0.2f, new[] { Sample(5, "mutant_male", p, 0f, 111, 0.2f, 40) }, 1, true);
+            set.Add(0.3f, new[] { Sample(5, "mutant_male", p, 0f, 222, 0f, 0) }, 1, true);
+            set.Add(0.35f, new ActorSample[0], 0, false);                                           // a layers-only frame closes nobody
+            Assert.Equal(float.MaxValue, set.Actors[0].GoneAt);
+            set.Add(0.4f, new ActorSample[0], 0, true);
+
+            ActorTrack a = set.Actors[0];
+            Assert.Equal(0.3f, a.DeadAt, 3);
+            Assert.Equal(0.4f, a.GoneAt, 3);
+            Assert.True(a.ShownAt(0.39f));
+            Assert.False(a.ShownAt(0.4f));
+            int hp;
+            Assert.True(a.HealthAt(0.25f, out hp));
+            Assert.Equal(40, hp);
+            // hp 100, hp 40, hp 0, dead, gone.
+            Assert.Equal(5, a.Marks.Count);
+
+            // The same live key again is a new actor.
+            set.Add(0.5f, new[] { Sample(5, "mutant_male", p, 0f, 111, 0f, 100) }, 1, true);
+            Assert.Equal(2, set.Actors.Count);
+            Assert.Equal(1, set.Actors[1].Id);
+        }
+
+        [Fact]
+        public void ANewActorStartsOnlyOnThePositionTick()
+        {
+            ActorSet set = new ActorSet();
+            set.Add(0f, new[] { Sample(5, "mutant_male", Vector3.zero, 0f, 111, 0f, 100) }, 1, false);
+            Assert.Empty(set.Actors);
+            Assert.True(set.Empty);
+        }
+
+        [Fact]
+        public void ActorsWithTheSameAnimatorShareOneShape()
+        {
+            ActorSet set = new ActorSet();
+            ActorSample a = Sample(1, "mutant_male", Vector3.zero, 0f, 111, 0f, 100);
+            ActorSample b = Sample(2, "mutant_female", new Vector3(1f, 1f, 1f), 0f, 111, 0f, 100);
+            b.Anim.Size(1, new[] { "Speed", "Turn" });   // another array, the same names
+            ActorSample c = Sample(3, "boss:girl", new Vector3(1f, 1f, 1f), 0f, 111, 0f, 100);
+            c.Anim.Size(2, Names);
+            set.Add(0f, new[] { a, b, c }, 3, true);
+            Assert.Equal(2, set.Shapes.Count);
+            Assert.Equal(0, set.Actors[0].Shape);
+            Assert.Equal(0, set.Actors[1].Shape);
+            Assert.Equal(1, set.Actors[2].Shape);
+            Assert.True(set.Actors[2].Boss);
+            Assert.False(set.Actors[0].Boss);
+        }
+
+        [Fact]
+        public void ABreakIsByTheNearestActorElseThePlayerElseUnknown()
+        {
+            ActorSet set = new ActorSet();
+            set.Add(0f, new[] { Sample(1, "mutant_male", new Vector3(10f, 0f, 0f), 0f, 111, 0f, 100),
+                                Sample(2, "mutant_male", new Vector3(12f, 0f, 0f), 0f, 111, 0f, 100) }, 2, true);
+            Vector3 player = new Vector3(0f, 0f, 0f);
+            Assert.True(set.AddBreak(1f, WorldBreak.Panel, new Vector3(12.5f, 0f, 0f), 41, player));
+            Assert.True(set.AddBreak(2f, WorldBreak.Panel, new Vector3(1f, 0f, 0f), 42, player));
+            Assert.True(set.AddBreak(3f, null, new Vector3(100f, 0f, 0f), -1, player));
+            Assert.Equal(1, set.Breaks[0].By);
+            Assert.Equal(WorldBreak.ByPlayer, set.Breaks[1].By);
+            Assert.Equal(WorldBreak.ByUnknown, set.Breaks[2].By);
+            Assert.Equal(WorldBreak.Panel, set.Breaks[2].Kind);
+        }
+
+        [Fact]
+        public void TheCapStopsTheForestAndKeepsRoomForTheBoss()
+        {
+            ActorSet set = new ActorSet();
+            System.Random rng = new System.Random(3);
+            float t = 0f;
+            // A cannibal that jumps about every tick: a key (or more) each time.
+            while (set.FullAt < 0f && t < 2000f)
+            {
+                Vector3 p = new Vector3((float)rng.NextDouble() * 50f, 0f, (float)rng.NextDouble() * 50f);
+                set.Add(t, new[] { Sample(1, "mutant_male", p, (float)rng.NextDouble() * 360f, rng.Next(1, 1000), 0f, 100) }, 1, true);
+                t += 1f / 30f;
+            }
+            Assert.True(set.FullAt >= 0f, "the cap is reached");
+            Assert.True(set.Keys <= ActorSet.MaxKeys - ActorSet.BossReserve + 8, "the forest stops at its part: " + set.Keys);
+            // It left at the cap, and does not come back.
+            Assert.True(set.Actors[0].GoneAt < float.MaxValue);
+            int actors = set.Actors.Count;
+            set.Add(t, new[] { Sample(1, "mutant_male", Vector3.zero, 0f, 111, 0f, 100) }, 1, true);
+            Assert.Equal(actors, set.Actors.Count);
+
+            // The boss still records.
+            int before = set.Keys;
+            set.Add(t + 1f, new[] { Sample(9, ActorTrack.BossPrefix + "girl", new Vector3(1f, 1f, 1f), 0f, 111, 0f, 370) }, 1, true);
+            Assert.Equal(actors + 1, set.Actors.Count);
+            Assert.True(set.Keys > before);
+        }
+
+        // --- the lines -----------------------------------------------------------
+
+        private static Attempt RunWithActors()
+        {
+            Attempt a = new Attempt();
+            a.AnchorLabel = "test";
+            a.RecordedUtc = new DateTime(2026, 12, 22, 3, 0, 0, DateTimeKind.Utc);
+            a.Duration = 3f;
+            for (int i = 0; i <= 90; i++)
+            {
+                RunSample s;
+                s.T = i / 30f; s.P = new Vector3(i * 0.1f, 50f, 0f); s.Speed = 3f;
+                a.Samples.Add(s);
+            }
+            RunEvent e;
+            e.T = 1f; e.P = Vector3.zero; e.Kind = "hit"; e.Detail = "";
+            a.Events.Add(e);
+            return a;
+        }
+
+        [Fact]
+        public void TheLinesRoundTrip()
+        {
+            List<Vector3> truth;
+            List<float> times;
+            Attempt a = RunWithActors();
+            a.Actors = Walk(out truth, out times);
+            a.Actors.AddBreak(3f, WorldBreak.Panel, new Vector3(0.5f, 50f, 10f), 17, Vector3.zero);
+            a.Actors.AddBreak(3.05f, WorldBreak.Panel, new Vector3(0.5f, 0f, 0f), -1, Vector3.zero);
+            // The walker is not read on this tick: it is gone from here on.
+            a.Actors.Add(3.1f, new[] { Sample(8, ActorTrack.BossPrefix + "girl", new Vector3(1f, 2f, 3f), 10f, 222, 0f, 370) }, 1, true);
+            a.Actors.FullAt = 3.2f;
+
+            string text = AttemptFormat.Write(a);
+            Attempt b = AttemptFormat.Parse(text.Split('\n'));
+            Assert.NotNull(b.Actors);
+            Assert.Equal(text, AttemptFormat.Write(b));
+
+            Assert.Equal(2, b.Actors.Actors.Count);
+            ActorTrack w = b.Actors.Actors[0];
+            Assert.Equal("mutant_male", w.Kind);
+            Assert.Equal("1.00;3f", w.Look);
+            Assert.Equal(a.Actors.Actors[0].Pos.Count, w.Pos.Count);
+            Assert.Equal(a.Actors.Actors[0].Anim.LayerKeys.Count, w.Anim.LayerKeys.Count);
+            Assert.Equal(a.Actors.Actors[0].Anim.YawKeys.Count, w.Anim.YawKeys.Count);
+            Assert.Equal(3.1f, w.GoneAt, 3);
+            for (int i = 0; i < truth.Count; i++)
+            {
+                Vector3 p, q;
+                a.Actors.Actors[0].PositionAt(times[i], out p);
+                w.PositionAt(times[i], out q);
+                Assert.Equal(p, q);   // file precision: read back, it plays exactly as recorded
+            }
+            float yaw;
+            Assert.True(w.Anim.YawAtTime(1.5f, out yaw));
+            Assert.True(b.Actors.Actors[1].Boss);
+            Assert.Equal(2, b.Actors.Breaks.Count);
+            Assert.Equal(17, b.Actors.Breaks[0].Index);
+            Assert.Equal(0, b.Actors.Breaks[0].By);
+            Assert.Equal(WorldBreak.ByPlayer, b.Actors.Breaks[1].By);
+            Assert.Equal(3.2f, b.Actors.FullAt, 3);
+        }
+
+        [Fact]
+        public void AReaderFromBeforeTheLinesLosesNothingElse()
+        {
+            List<Vector3> truth;
+            List<float> times;
+            Attempt with = RunWithActors();
+            with.Actors = Walk(out truth, out times);
+            with.Actors.AddBreak(2f, WorldBreak.Panel, new Vector3(10f, 50f, 1f), 17, Vector3.zero);
+            with.Actors.FullAt = 2.9f;
+            string text = AttemptFormat.Write(with);
+            string old = AttemptFormat.Write(RunWithActors());
+            Assert.DoesNotContain("\nx|", old);
+            Assert.Contains("\nx|", text);
+
+            // An older reader skips a line whose first field it does not
+            // know. Without the new lines, the text is the old writer's,
+            // byte for byte: nothing else moved or changed.
+            StringBuilder kept = new StringBuilder();
+            int skipped = 0;
+            foreach (string line in text.Split('\n'))
+            {
+                if (line.Length == 0) continue;
+                string first = line.Split('|')[0];
+                if (ActorSet.IsLine(first)) { skipped++; continue; }
+                kept.Append(line).Append('\n');
+            }
+            Assert.True(skipped > 10);
+            Assert.Equal(old, kept.ToString());
+
+            // And none of the new first fields is one a reader before them
+            // acted on (the list is the format's, as of v0.24.487).
+            string[] known = { "anchor", "recorded", "duration", "splits", "route", "loads", "runner", "plane", "flags", "channels",
+                               "s", "v", "i", "marks", "e", "b", "l", "anim", "ak", "af", "ay", "ah", "keys", "kc", "qs" };
+            foreach (string k in known) Assert.False(ActorSet.IsLine(k), k);
+            foreach (string n in new[] { "xs", "x", "xp", "xk", "xf", "xy", "xe", "xfull", "w" })
+            {
+                Assert.True(ActorSet.IsLine(n));
+                Assert.False(PerfSummary.IsPerfLine(n + "|1|2"));
+            }
+        }
+
+        [Fact]
+        public void AFileWithoutTheLinesHasNoActorsAndBrokenLinesAreSkipped()
+        {
+            Attempt plain = AttemptFormat.Parse(AttemptFormat.Write(RunWithActors()).Split('\n'));
+            Assert.Null(plain.Actors);
+
+            string text = AttemptFormat.Write(RunWithActors()) +
+                          "xp|4|1.000|1|2|3|0|0|0\n" +        // no such actor
+                          "x|0|0.500|mutant_male|9|\n" +      // a shape that is not there: no animator
+                          "xk|0|0.500|0|111|0|1|1|0\n" +      // so no layer to key
+                          "xp|0|0.500|1|2|3\n" +              // too short
+                          "xe|0\n" +
+                          "w|1.000|panel\n" +
+                          "x|5|0.500|mutant_male|-1|\n";      // ids count up from 0: skipped
+            Attempt a = AttemptFormat.Parse(text.Split('\n'));
+            Assert.NotNull(a.Actors);
+            Assert.Single(a.Actors.Actors);
+            Assert.Equal(-1, a.Actors.Actors[0].Shape);
+            Assert.Empty(a.Actors.Actors[0].Pos);
+            Assert.Empty(a.Actors.Actors[0].Anim.LayerKeys);
+            Assert.Empty(a.Actors.Breaks);
+            Assert.Equal(91, a.Samples.Count);
+        }
+
+        [Fact]
+        public void TheRecorderAsksEveryFrameAndRecordsBreaksOnlyWhileRunning()
+        {
+            RunRecorder rec = new RunRecorder();
+            ActorSample cannibal = Sample(3, "mutant_male", new Vector3(2f, 0f, 0f), 0f, 111, 0f, 100);
+            ActorSample[] buf = { cannibal };
+            int asked = 0, full = 0;
+            rec.ActorSource = delegate(bool f, out ActorSample[] samples)
+            {
+                asked++;
+                if (f) full++;
+                samples = buf;
+                return 1;
+            };
+            Assert.False(rec.RecordBreak(WorldBreak.Panel, Vector3.zero, 1));
+            rec.Arm(Vector3.zero, "spot");
+            rec.ForceStart(Vector3.zero);
+            for (int i = 0; i < 120; i++)
+            {
+                cannibal.P = new Vector3(2f + i * 0.01f, 0f, 0f);
+                rec.Tick(Vector3.zero, 0f, 1f / 120f);
+            }
+            Assert.Equal(120, asked);
+            Assert.InRange(full, 24, 32);   // 30 Hz of 120 frames, give or take the float sum
+            Assert.True(rec.RecordBreak(WorldBreak.Panel, new Vector3(3f, 0f, 0f), 12));
+            Attempt done = rec.Finish();
+            Assert.Single(done.Actors.Actors);
+            Assert.Single(done.Actors.Breaks);
+            Assert.Equal(0, done.Actors.Breaks[0].By);
+            Assert.Equal(float.MaxValue, done.Actors.Actors[0].GoneAt);
+
+            // With no source and no break, a run has no actor set at all.
+            RunRecorder plain = new RunRecorder();
+            plain.Arm(Vector3.zero, "spot");
+            plain.ForceStart(Vector3.zero);
+            plain.Tick(Vector3.zero, 0f, 0.1f);
+            Assert.Null(plain.Finish().Actors);
+        }
+    }
+}

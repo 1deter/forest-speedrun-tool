@@ -227,6 +227,21 @@ motion follow of a boost, a zipline aim helper - *Order* 4); blueprints
 destroyed / cancelled after placing (the box stays until the end); the
 walls' chain placement checked live.
 
+**Built (2026-12-22, T-1074, off by default, not yet run in game):
+everyone but the player in the recording.** With `[Runs] RecordActors`
+on, a timed run also keeps the cannibals within 60 m of the runner (the
+16 nearest; out at 75 m) and the endgame boss as tracks of changes -
+position with velocity (5 cm), yaw, every animator layer and float, as
+the player's arms - plus health, `dead` and `gone`, and one `w|` line per
+cave panel that broke with who stood within 4 m of it (`Data/ActorTrack`,
+`Game/ActorReader`, `Game/BreakWatch`, `Modules/RunTimerModule.Actors`,
+in the run file so official runs carry it). At most 40,000 keys a run,
+10,000 of them the boss's alone. Older readers and the site skip the `x*`
+and `w` lines. Nothing plays them back yet (T-1075), animals are not read
+yet, and the flag stays off until the PC has measured the frame cost and
+the file's growth. The plan, the limits and the PC's steps: decisions.md
+*Replays: enemies, animals, the boss and breakables*.
+
 **Decided (author, 2026-10-03):**
 1. The audit log is for verifiers and runners alike; its point is a
    **rundown** - a short summary of a run's interactions a verifier can

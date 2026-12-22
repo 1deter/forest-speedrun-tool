@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-300 prefixes from 1445 log calls.
+302 prefixes from 1451 log calls.
 
 ## `ActionRecorder`
 
@@ -2028,6 +2028,24 @@ Meaning: A building placed or finished during a timed run, for the replay's sche
 Written by BuildWatch.cs; info.
 
 - info `Replay: <kind> <state> at <..>, yaw <..>, box <..>.`
+
+## `Replay actors`
+
+Meaning: Recording the cannibals near the runner and the boss for replays (T-1074, only with [Runs] RecordActors on): that it is on, what the reader could bind, and per finished run how many actors, keys and breaks it kept (and when the cap stopped it).
+Written by ActorReader.cs, RunTimerModule.Actors.cs; info / warning.
+
+- warning `Replay actors: <Status>.`
+- info `Replay actors: reading <Status>.`
+- info `Replay actors: recording is on ([Runs] RecordActors).`
+- info `Replay actors: the run recorded <done.Actors.Actors.Count> actor(s) in <done.Actors.Keys> key(s) and <done.Actors.Breaks.Count> break(s)<..>.`
+
+## `Replay breaks`
+
+Meaning: Cave panels breaking during a timed run, recorded for replays (T-1074, only with [Runs] RecordActors on): what the watcher hooked, then one line per panel with its place, its index in the game's list and the run time.
+Written by BreakWatch.cs, RunTimerModule.Actors.cs; info.
+
+- info `Replay breaks: <Status>.`
+- info `Replay breaks: a panel broke at <..> (index <b.Index>) <..> into the run.`
 
 ## `Replay buildings`
 

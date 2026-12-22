@@ -1,0 +1,87 @@
+using ForestOverlay.Data;
+using ForestOverlay.Game;
+using UnityEngine;
+
+namespace ForestOverlay.Modules
+{
+    // ------------------------------------------------------------------
+    // Everyone but the player in a run's recording (T-1074; Data/ActorTrack,
+    // docs/decisions.md *Replays: enemies, animals, the boss and
+    // breakables*): the cannibals near the runner, the boss, and each cave
+    // panel that broke, for the replay to show (T-1075).
+    //
+    // In the run file, not the practice file: the runs it is for
+    // (glitchless: a cannibal breaks the panel) are official runs, made
+    // with the run file alone. It only reads.
+    //
+    // Off unless [Runs] RecordActors is true, and no menu has a row for
+    // it: its frame cost and the file's growth are measured on the PC
+    // first. Off, nothing is bound, patched or read.
+    // ------------------------------------------------------------------
+    public sealed partial class RunTimerModule
+    {
+        private BepInEx.Configuration.ConfigEntry<bool> _recordActors;
+        private ActorReader _actors;
+        private bool _breakWatch;
+        private bool _actorsWere;
+
+        private void InitActors(Core.ModuleContext ctx)
+        {
+            _recordActors = ctx.Config.Bind("Runs", "RecordActors", false,
+                "Experimental, off by default: a run also records the cannibals near you, the boss and each cave panel that broke, " +
+                "so a replay can show them. Only reads the game. Leave off unless asked to test it.");
+            if (!_recordActors.Value) return;
+            _actors = new ActorReader(ctx.Log);
+            Run.Recorder.ActorSource = ReadActors;
+            BreakWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            _breakWatch = true;
+            ctx.Log.LogInfo("Replay actors: recording is on ([Runs] RecordActors).");
+        }
+
+        private void ShutdownActors()
+        {
+            if (_breakWatch) BreakWatch.Uninstall();
+            _breakWatch = false;
+        }
+
+        private int ReadActors(bool full, out ActorSample[] samples)
+        {
+            if (!Ctx.Player.Found) { samples = null; return 0; }
+            return _actors.Read(Ctx.Player.Transform.position, full, out samples);
+        }
+
+        /// Each frame, before the recorder's own tick: the panels that broke
+        /// since the last one go into the run; a run that began or ended
+        /// starts both readers clean.
+        private void TickActors()
+        {
+            if (_actors == null) return;
+            bool running = Run.Recorder.State == RunRecorder.RunState.Running;
+            if (running != _actorsWere)
+            {
+                _actorsWere = running;
+                _actors.Reset();
+                BreakWatch.Reset();
+            }
+            BreakWatch.Recording = running;
+            if (!running || BreakWatch.Pending.Count == 0) return;
+            for (int i = 0; i < BreakWatch.Pending.Count; i++)
+            {
+                BreakWatch.Broke b = BreakWatch.Pending[i];
+                if (Run.Recorder.RecordBreak(WorldBreak.Panel, b.P, b.Index))
+                    Ctx.Log.LogInfo("Replay breaks: a panel broke at " + b.P.ToString("F1") + " (index " + b.Index + ") " +
+                                    Format(Run.Recorder.Elapsed) + " into the run.");
+            }
+            BreakWatch.Pending.Clear();
+        }
+
+        /// One line for a finished run that recorded any.
+        private void LogActors(Attempt done)
+        {
+            if (_actors == null || done == null || done.Actors == null || done.Actors.Empty) return;
+            Ctx.Log.LogInfo("Replay actors: the run recorded " + done.Actors.Actors.Count + " actor(s) in " + done.Actors.Keys +
+                            " key(s) and " + done.Actors.Breaks.Count + " break(s)" +
+                            (done.Actors.FullAt >= 0f ? ", full at " + Format(done.Actors.FullAt) : "") + ".");
+        }
+    }
+}

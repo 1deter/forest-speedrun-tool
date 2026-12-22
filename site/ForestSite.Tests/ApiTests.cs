@@ -180,6 +180,38 @@ public sealed class ApiTests : IDisposable
         Assert.False(RunnerIds.Valid("r-0123456789ABCDEF"));
     }
 
+    /// A run with the enemies' and breaks' lines (T-1074) uploads like any
+    /// other: the site reads past them, keeps the file whole and serves
+    /// it back with them, for a plugin that can play them.
+    [Fact]
+    public async Task ARunWithActorLines_IsAcceptedAndServedWhole()
+    {
+        Segment seg = TestSegment();
+        string ta = await Register(A);
+        string plain = RunText(seg, A, 9f, 4.5f, 2);
+        var actors = new ActorSet();
+        var cannibal = new ActorSample { Key = 7, Kind = "mutant_male", Look = "1.00;3f", P = new Vector3(1, 0, 8), Health = 100 };
+        cannibal.Anim.Size(1, new[] { "Speed" });
+        cannibal.Anim.Hash[0] = 111; cannibal.Anim.Rate[0] = 1f; cannibal.Anim.Weight[0] = 1f;
+        cannibal.Anim.Held = new int[0];
+        actors.Add(1f, new[] { cannibal }, 1, true);
+        actors.AddBreak(2f, WorldBreak.Panel, new Vector3(1, 0, 9), 17, new Vector3(0, 0, 8));
+        var sb = new System.Text.StringBuilder(plain);
+        actors.Write(sb, '\n');
+        string with = sb.ToString();
+        Assert.Contains("\nx|0|", with);
+        Assert.Contains("\nw|", with);
+        await Upload(ta, Bundle(seg, with));
+
+        List<BoardEntry> board = SiteBoard.Parse(await _http.GetStringAsync(SiteBoard.Url("", seg.Id, seg.RouteFingerprint())));
+        Assert.Single(board);
+        string run = await _http.GetStringAsync(SiteBoard.RunFileUrl("", board[0].RunId));
+        Attempt back = AttemptFormat.Parse(run.Split('\n'));
+        Assert.Equal(9f, back.Duration, 3);
+        Assert.Single(back.Actors.Actors);
+        Assert.Equal(0, back.Actors.Breaks[0].By);
+    }
+
     [Fact]
     public async Task BoardText_EachRunnersBest_ForThePlugin()
     {
