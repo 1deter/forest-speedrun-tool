@@ -549,7 +549,6 @@ namespace ForestOverlay.Modules
         public override void ContributeHud(HudBuilder hud)
         {
             if (!ViewsOn) return;
-            if (_camOn && _camHud.Length > 0) hud.Pair("Replay", _camHud);
             if (_take.State == RunRecorder.RunState.Running) hud.Pair("Recording", TakeClock());
         }
 
