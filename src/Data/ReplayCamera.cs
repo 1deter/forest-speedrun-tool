@@ -485,7 +485,7 @@ namespace ForestOverlay.Data
                    K(replay[View]) + " the next view, " + K(replay[Splits]) + " / " + K(replay[Inputs]) + " / " + K(replay[Actions]) +
                    " the splits, inputs and actions, " + K(replay[Cursor]) + " frees the cursor for the bar, Esc stops. " +
                    "At the end " + K(replay[Pause]) + " plays it from the start; the restart key does nothing in a replay. " +
-                   "Third person: the mouse turns the view around the runner, the wheel zooms. Free cam: " + K(fly[0]) + " " + K(fly[1]) + " " + K(fly[2]) + " " + K(fly[3]) + " fly, " +
+                   "Third person: the mouse turns the view around the runner, the wheel zooms. Free view: " + K(fly[0]) + " " + K(fly[1]) + " " + K(fly[2]) + " " + K(fly[3]) + " fly, " +
                    K(fly[4]) + " / " + K(fly[5]) + " down / up, " + K(fly[6]) + " faster. " +
                    "First person shows where the runner looked, with their arms and held item, for runs recorded from this version on; older runs face where they moved.";
         }

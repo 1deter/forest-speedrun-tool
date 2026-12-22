@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-308 prefixes from 1534 log calls.
+308 prefixes from 1535 log calls.
 
 ## `ActionRecorder`
 
@@ -2164,6 +2164,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: start restored, <..>.`
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
 - info `Replay camera: stats as before - <..>.`
+- warning `Replay camera: stats not kept - <lost>.`
 - info `Replay camera: hands put back - <note>.`
 
 ## `ReplayButtons`

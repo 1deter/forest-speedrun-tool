@@ -408,7 +408,11 @@ namespace ForestOverlay.Modules
         {
             // A pair (Shift + Left: 1 s) wins over the single key on it (Data/KeyChord).
             ModeKeys k = _replayKeys;
-            if (k.Pressed(ReplayBar.Pause)) _clock.TogglePause();
+            if (k.Pressed(ReplayBar.Pause))
+            {
+                if (_clock.AtEnd) _camSnap = true;   // from the start: cut there, no glide back
+                _clock.TogglePause();
+            }
             if (k.Pressed(ReplayBar.Back)) BarStep(-SeekStep);
             if (k.Pressed(ReplayBar.Forward)) BarStep(SeekStep);
             if (k.Pressed(ReplayBar.Back5)) BarStep(-SeekStepShift);

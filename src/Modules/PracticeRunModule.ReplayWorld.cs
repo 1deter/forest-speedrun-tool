@@ -96,7 +96,13 @@ namespace ForestOverlay.Modules
                 // At the title the player is the menu's own stand-in: no place to keep.
                 _fromTitle = atTitle;
                 _titleSpot = null;
-                if (!atTitle) { _before = _practice.HerePlace("a replay"); _before.Hands = hands; _statsBefore.TakeStats(); }
+                if (!atTitle)
+                {
+                    _before = _practice.HerePlace("a replay");
+                    _before.Hands = hands;
+                    string lost = _statsBefore.TakeStats();
+                    if (lost.Length > 0) Ctx.Log.LogWarning("Replay camera: stats not kept - " + lost + ".");
+                }
                 else _statsBefore.Forget();
                 _armedBefore = !atTitle && _timer.Run.Recorder.State == RunRecorder.RunState.Armed ? _timer.Segment : null;
                 _armSourceBefore = _timer.ArmSource;
@@ -170,6 +176,8 @@ namespace ForestOverlay.Modules
         /// before the window's own Esc, so an Esc that closes the overlay is not taken here.
         private void TickWatchPending()
         {
+            // The restart keys are off from the click on, as in the replay itself.
+            if (WatchOnItsWay && !_watchCancelled && Host != null) Host.Hotkeys.HoldRestarts();
             if (!WatchOnItsWay || _watchCancelled || Host == null || Host.AnyPanelOpen() || MenuClose.PauseMenuOpen()) return;
             if (!Input.GetKeyDown(KeyCode.Escape)) return;
             _watchCancelled = true;

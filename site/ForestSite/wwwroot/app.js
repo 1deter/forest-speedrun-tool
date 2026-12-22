@@ -338,6 +338,7 @@ function mapViews(canvas, map, hint, empty, hooks) {
   const canvas3d = el("canvas", { class: "map3d", hidden: true, "aria-label": "3D view of the spot's zones and the runs shown" });
   const HINT2 = hint.textContent;
   const HINT3 = "click a line · drag to turn · right-drag to move · scroll to zoom · double-click to fit";
+  const HINT_FOLLOW = "click a line · drag to turn · scroll to zoom · double-click to reset the zoom";
   let view = null, loading = null, on = false, gone = false;
   const b2 = el("button", { type: "button", onclick: () => show(false) }, "2D");
   const b3 = el("button", { type: "button", onclick: () => show(true) }, "3D");
@@ -346,11 +347,12 @@ function mapViews(canvas, map, hint, empty, hooks) {
   function mark() {
     for (const [b, v] of [[b2, !on], [b3, on]]) { b.classList.toggle("on", v); b.setAttribute("aria-pressed", v); }
     follow.hidden = !on;
-    hint.textContent = on ? HINT3 : HINT2;
+    hint.textContent = !on ? HINT2 : follow.classList.contains("on") ? HINT_FOLLOW : HINT3;
   }
   function setFollow(v) {
     follow.classList.toggle("on", v); follow.setAttribute("aria-pressed", v);
     if (view) view.setMode(v ? "follow" : "orbit");
+    mark();
   }
   async function show(want) {
     if (want === on) return;

@@ -91,7 +91,7 @@ namespace ForestOverlay.Tests
             Assert.Contains("P play / pause, J / L 5 s back / on (Shift + J / Shift + L 1 s)", help);
             Assert.Contains("V the next view, 1 / 2 / 3 the splits, inputs and actions, Right mouse frees the cursor", help);
             Assert.Contains("Esc stops. At the end P plays it from the start; the restart key does nothing in a replay.", help);
-            Assert.Contains("Free cam: W A S D fly, Q / E down / up, Left Shift faster.", help);
+            Assert.Contains("Free view: W A S D fly, Q / E down / up, Left Shift faster.", help);
             Assert.DoesNotContain("Space", help);
         }
 

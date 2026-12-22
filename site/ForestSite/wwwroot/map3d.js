@@ -501,7 +501,7 @@ class Map3D {
     if (mode === "follow") { f.target = null; f.cut = Infinity; f.hitKey = ""; }
     else if (f.target) {
       // Orbit from where the follow camera was: no jump.
-      this.orbit.target.copy(f.target); this.orbit.dist = Math.max(8, f.dist);
+      this.orbit.target.copy(f.target); this.orbit.dist = f.dist;
       f.target = null;
     }
     this.dirty = true;
