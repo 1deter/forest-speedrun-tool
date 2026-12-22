@@ -323,6 +323,9 @@ namespace ForestOverlay.Core
             if (m.m00 <= 0.01f || m.m11 <= 0.01f) return false;
             float pw = r.width * m.m00, ph = r.height * m.m11;
             if (pw <= 0f || ph <= 0f || (pw >= 2f && ph >= 2f)) return false;
+            // GUI.DrawTexture draws on Repaint only: other events skip the matrix sets. The HUD draws in
+            // no group or window, so the pixels found here are the screen's.
+            if (Event.current != null && Event.current.type != EventType.Repaint) return true;
             float w, h;
             float x = BoxLines.SpanPx(r.x * m.m00 + m.m03, r.xMax * m.m00 + m.m03, out w);
             float y = BoxLines.SpanPx(r.y * m.m11 + m.m13, r.yMax * m.m11 + m.m13, out h);
