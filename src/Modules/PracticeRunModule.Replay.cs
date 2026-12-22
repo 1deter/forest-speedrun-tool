@@ -113,6 +113,7 @@ namespace ForestOverlay.Modules
             BuildWatch.Uninstall();
             EndReplayActors();
             EndReplayProps();
+            ActorReplica.Forget();   // materials can unload with a scene, also after a run with bodies alone
             _buildings.Clear();
         }
 

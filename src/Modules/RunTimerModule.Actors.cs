@@ -109,7 +109,6 @@ namespace ForestOverlay.Modules
                 if (SoundWatch.Failed > 0)
                     Ctx.Log.LogWarning("Replay sounds: " + SoundWatch.Failed + " sound(s) of the run could not be read (the first: " + SoundWatch.FirstFailure + ").");
                 SoundWatch.Reset();
-                BodyWatch.Reset();
             }
             BreakWatch.Recording = running;
             PropWatch.Recording = running;

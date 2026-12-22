@@ -249,6 +249,7 @@ namespace ForestOverlay.Modules
             HideFigure();   // kept for the next run while it is wanted (WarmFigure)
             EndReplayActors();
             EndReplayProps();
+            ActorReplica.Forget();   // materials can unload with a scene, also after a run with bodies alone
             _camSource = null;
             if (_lines != null) _lines.PathCount = 0;
             _timer.MarkSplitsDirty();   // the panel and the timer go back to the live run

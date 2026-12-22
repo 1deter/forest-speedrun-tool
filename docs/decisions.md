@@ -2648,7 +2648,7 @@ parser knows.
   upload limit is 16 MB, uncompressed (I-0373), and a run over it was
   refused whole: about 60 minutes without enemies, as little as 43
   with a full cap. So an upload over the limit now goes without its
-  enemies' lines (`ActorSet.StripActors`; the panel breaks stay, the
+  enemies', bodies', bombs' and sounds' lines (`ActorSet.StripActors`; the panel breaks stay, the
   saved run keeps everything, the log says so) and is refused only
   if it is still too big. The cap ends the enemy
   lines after about 10 minutes of non-stop fighting; the run itself

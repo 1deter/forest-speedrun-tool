@@ -46,6 +46,7 @@ namespace ForestOverlay.Game
         private readonly List<string> _kinds = new List<string>();
         private float _shareAt;
         private float _lastT;
+        private float _nextChange;                // when the next body comes
         private static readonly MaterialPropertyBlock Block = new MaterialPropertyBlock();
         private static readonly int[] Damage = { Shader.PropertyToID("_Damage1"), Shader.PropertyToID("_Damage2"), Shader.PropertyToID("_Damage3"), Shader.PropertyToID("_Damage4") };
 
@@ -135,7 +136,7 @@ namespace ForestOverlay.Game
         public void Show(float t, Vector3 viewer)
         {
             if (_set == null || _copies.Count == 0) return;
-            if (t < _lastT || t - _lastT > 0.5f || Time.unscaledTime >= _shareAt) Share(t, viewer);
+            if (t < _lastT || t - _lastT > 0.5f || t >= _nextChange || Time.unscaledTime >= _shareAt) Share(t, viewer);
             _lastT = t;
             for (int i = 0; i < _copies.Count; i++)
             {
@@ -199,6 +200,13 @@ namespace ForestOverlay.Game
         {
             _shareAt = Time.unscaledTime + ShareEvery;
             int n = _set.Bodies.Count;
+            // A new body gets its copy in the frame it comes, as the living one goes.
+            _nextChange = float.MaxValue;
+            for (int i = 0; i < n; i++)
+            {
+                float from = _set.Bodies[i].From;
+                if (from > t && from < _nextChange) _nextChange = from;
+            }
             for (int k = 0; k < _kinds.Count; k++)
             {
                 int have = 0;

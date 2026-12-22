@@ -64,7 +64,8 @@ namespace ForestOverlay.Game
         private static Harmony _harmony;
         private static ActorReader _looks;
         private static PlayerRef _player;
-        private static bool _failed;
+        private static bool _failed, _fullSaid;
+        private static BodySet _set;       // the run the tracks are in
 
         public static void Install(ManualLogSource log, string harmonyId, ActorReader looks, PlayerRef player)
         {
@@ -115,11 +116,17 @@ namespace ForestOverlay.Game
             try { if (_harmony != null) _harmony.UnpatchSelf(); }
             catch (Exception) { }
             Bodies.Clear();
+            _set = null;
         }
 
-        /// A run began or ended: the bodies stay, their tracks do not.
-        public static void Reset()
+        // Another run than the last reading's: the bodies stay, their tracks
+        // do not. Told by the run itself, not by the frame it began in: that
+        // frame is read before anyone hears of the start, and a body tracked
+        // twice would leave a copy that never goes.
+        private static void Into(BodySet set)
         {
+            if (ReferenceEquals(set, _set)) return;
+            _set = set;
             for (int i = 0; i < Bodies.Count; i++)
             {
                 Body b = Bodies[i];
@@ -128,7 +135,7 @@ namespace ForestOverlay.Game
                 b.Look = null;
                 b.NextPose = b.NextLook = b.MovedAt = 0f;
             }
-            _failed = false;
+            _failed = _fullSaid = false;
         }
 
         // --- the patches: read-only, never throw into the game ---------------------
@@ -157,7 +164,12 @@ namespace ForestOverlay.Game
                 if (Bodies[i].Root == root) return;
                 if (!Recording && Bodies[i].Root == null) Bodies.RemoveAt(i);
             }
-            if (Bodies.Count >= MaxBodies) return;
+            if (Bodies.Count >= MaxBodies)
+            {
+                if (Recording && !_fullSaid && _log != null) _log.LogWarning("Replay bodies: " + MaxBodies + " lie here already, a new one ('" + PropSet.KindOf(root.name) + "') is not in the replay.");
+                if (Recording) _fullSaid = true;
+                return;
+            }
             Body b = new Body();
             b.Root = root;
             b.Kind = PropSet.KindOf(root.name);
@@ -170,22 +182,22 @@ namespace ForestOverlay.Game
         public static void Read(RunRecorder run, float t, bool full)
         {
             if (Bodies.Count == 0 || _player == null || !_player.Found) return;
-            BodySet set = null;
+            BodySet set = run.Bodies();
+            if (set == null) return;
+            Into(set);
             Vector3 player = _player.Transform.position;
             for (int i = Bodies.Count - 1; i >= 0; i--)
             {
                 Body b = Bodies[i];
                 if (b.Root == null || !b.Root.gameObject.activeInHierarchy)
                 {
-                    if (b.Track != null) run.Bodies().Gone(b.Track, t);
+                    if (b.Track != null) set.Gone(b.Track, t);
                     Bodies.RemoveAt(i);
                     continue;
                 }
                 if (b.Refused || t < b.NextPose) continue;
                 float far = (b.Root.position - player).sqrMagnitude;
                 if (far > Far * Far || (b.Track == null && far > Near * Near)) { b.NextPose = t + 0.5f; continue; }
-                if (set == null) set = run.Bodies();
-                if (set == null) return;
                 try { ReadOne(set, b, t, far); }
                 catch (Exception e)
                 {
