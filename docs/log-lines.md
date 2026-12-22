@@ -10,8 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-334 prefixes from 1711 log calls.
-312 prefixes from 1554 log calls.
+334 prefixes from 1714 log calls.
 
 ## `ActionRecorder`
 
@@ -2183,6 +2182,7 @@ Written by ActorCast.cs, ActorReader.cs, PracticeRunModule.Actors.cs, RunTimerMo
 - info `Replay actors: reading birds:<..> geese:<..>.`
 - warning `Replay actors: the animals' list could not be read, none is recorded: <e.Message>`
 - info `Replay actors: the boss is followed (<go.name>, health <..>).`
+- info `Replay actors: <ActorReplica.TintsRewritten> copy tint(s) read back off after SetVector and were written as a colour (T-1342's guard acted).`
 - warning `Replay actors: a live enemy could not be frozen and is left in (the first: <notFrozen>).`
 - info `Replay actors: live enemies <enemies>; panel breaks <panels>.`
 - warning `Replay actors: not shown, setting them up failed: <..>: <e.Message>`
@@ -2278,14 +2278,12 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: restoring the start state of '<spot.Id>' before playing, from <..>.`
 - info `Replay camera: start restored, <..>.`
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
-- info `Replay camera: stats as before - <..>.`
-- warning `Replay camera: stats not kept - <lost>.`
+- info `Replay camera: stats as before - <..>.` (x2)
+- warning `Replay camera: stats not kept - <lost>.` (x2)
 - info `Replay camera: the run began <..>, the runner is <..> - held at its start <..>.`
 - info `Replay camera: the run of '<id>' <..>.`
 - info `Replay camera: the timer shows '<s.Id>' again (a Full load had let it go).`
 - info `Replay camera: waiting for the cave's walls (<n> piece(s) near the runner).`
-- info `Replay camera: stats as before - <..>.` (x2)
-- warning `Replay camera: stats not kept - <lost>.` (x2)
 - info `Replay camera: hands put back - <note>.`
 
 ## `Replay cards`
