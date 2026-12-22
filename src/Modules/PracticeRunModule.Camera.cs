@@ -104,14 +104,6 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent ArmsOlderText = new GUIContent("First person: arms not recorded (an older run) - the view shows where the runner looked, no arms.");
 
         private readonly GUIContent _camStatusText = new GUIContent("");
-        private readonly GUIContent _camTimeText = new GUIContent("");
-        private string _camHud = "";
-        // What follows the replay time in the HUD: " / duration  x1 paused" -
-        // rebuilt when the duration, speed or play state moves, not every refresh.
-        private string _camTail = "";
-        private float _camTailDuration = -1f;
-        private int _camTailSpeed = -1;
-        private bool _camTailPaused, _camTailAtEnd;
 
         private static readonly GUIContent CameraHeading = new GUIContent(
             "Replay camera - Experimental, a practice view (it holds you still while it plays):");
@@ -254,7 +246,6 @@ namespace ForestOverlay.Modules
             DestroyArms();
             _camSource = null;
             if (_lines != null) _lines.PathCount = 0;
-            _camHud = "";
             _timer.MarkSplitsDirty();   // the panel and the timer go back to the live run
             SetCamStatus("Replay camera off (" + why + ").");
             Ctx.Log.LogInfo("Replay camera: off - " + why + ", at " + _clock.T.ToString("0.00") + " s.");
@@ -480,23 +471,12 @@ namespace ForestOverlay.Modules
             if (k.Pressed(ReplayBar.Restart)) { _clock.Seek(-_clock.Duration); _clock.Paused = false; _camSnap = true; }
         }
 
-        // Throttled text for the HUD and the tab (never built in OnGUI).
+        // Throttled text for the replay bar (never built in OnGUI). No HUD line: the bar shows
+        // the view, the time and the speed (T-0970, docs/ux.md 23b: each fact on screen once).
         private void RefreshCameraText()
         {
             if (Time.unscaledTime < _nextCameraText) return;
             _nextCameraText = Time.unscaledTime + CameraTextEvery;
-            if (_clock.Duration != _camTailDuration || _clock.SpeedIndex != _camTailSpeed ||
-                _clock.Paused != _camTailPaused || _clock.AtEnd != _camTailAtEnd)
-            {
-                _camTailDuration = _clock.Duration;
-                _camTailSpeed = _clock.SpeedIndex;
-                _camTailPaused = _clock.Paused;
-                _camTailAtEnd = _clock.AtEnd;
-                string pause = _replayKeys.Name(ReplayBar.Pause);
-                _camTail = " / " + Format(_clock.Duration) + "  x" + _clock.Speed.ToString("0.##") +
-                           (_clock.Paused ? (_clock.AtEnd ? "  (end - " + (pause.Length == 0 ? "-" : pause) + " plays again)" : "  paused") : "");
-            }
-            _camHud = ReplayCamera.Label(_camView) + "  " + ClockText.Clock(_clock.T) + _camTail;
             Attempt src = Watched;
             RefreshBarText(src);
             if (src != null)
@@ -504,11 +484,6 @@ namespace ForestOverlay.Modules
                 _barStats.text = _valuesCache.Get(src, _clock.T, _valuesChosen, _valuesVersion, NamesVersion(), _itemNameFn);
                 _barKeys.text = src.Keys != null ? _keysCache.Text(src.Keys, _clock.T, _keyLabelFn) : "";
             }
-            // The tab's line: only built while the tab shows it.
-            if (!TabShowing) return;
-            _camTimeText.text = "Watching: " + _camHud +
-                                (src != null && src.Looks.Count == 0 && _camView == ReplayView.FirstPerson
-                                    ? " - this run has no recorded look: the view faces where it moved." : "");
         }
 
         // --- the ghost's figure (UpdateLines) --------------------------------------------
