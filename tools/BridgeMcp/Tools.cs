@@ -282,7 +282,7 @@ namespace ForestOverlay.BridgeMcp
                 "Closes, launches or restarts The Forest and waits until the bridge answers again (the title screen is " +
                 "enough). Unsaved progress is lost - fine while testing (author). Launch goes through Steam by default.",
                 Schema(P("action", "string", "close, launch or restart.", true, "close", "launch", "restart"),
-                       P("via", "string", "steam (default) or exe (TheForest.exe directly).", false, "steam", "exe")),
+                       P("via", "string", "steam (default) or exe (TheForest.exe directly; always so for a test copy).", false, "steam", "exe")),
                 Game);
 
             Add("update_game",
@@ -1013,7 +1013,7 @@ namespace ForestOverlay.BridgeMcp
         {
             string action = a.Need("action");
             if (Remote) return ToolResult.Fail(RemoteRefusal("`game " + action + "`"));
-            bool exe = a.Str("via", "steam") == "exe";
+            bool exe = StartsFromExe(a);
             StringBuilder sb = new StringBuilder();
             switch (action)
             {
@@ -1029,6 +1029,9 @@ namespace ForestOverlay.BridgeMcp
             }
             return ToolResult.Fail("action is close, launch or restart");
         }
+
+        /// Steam starts its own install only: a test copy (T-0641) starts from its exe.
+        private bool StartsFromExe(Args a) { return a.Str("via", "steam") == "exe" || GameInstall.IsCopy(_paths.Root); }
 
         private async Task<string> Close(CancellationToken ct)
         {
@@ -1179,7 +1182,7 @@ namespace ForestOverlay.BridgeMcp
                 return ToolResult.Text(sb.Append("staged - restart the game to install").ToString());
 
             sb.Append(await Close(ct)).Append('\n');
-            ToolResult launched = await Launch(a.Str("via", "steam") == "exe", sb, ct);
+            ToolResult launched = await Launch(StartsFromExe(a), sb, ct);
             if (launched.IsError) return launched;
 
             string after = Bridge.PluginVersionFromBanner();
