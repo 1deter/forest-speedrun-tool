@@ -319,8 +319,9 @@ namespace ForestOverlay.Tests
             Assert.Equal("Checkpoint 1", TextCut.NumberedEllipsis("Checkpoint 1", 120f, w));
             Assert.Equal("Chec... 1", TextCut.NumberedEllipsis("Checkpoint 1", 90f, w));
             Assert.Equal("C... 12", TextCut.NumberedEllipsis("Checkpoint 12", 70f, w));
-            Assert.Equal("Ch...", TextCut.NumberedEllipsis("Checkpoint 12", 50f, w));   // no room for the number: the plain cut
-            Assert.Equal("", TextCut.NumberedEllipsis("Checkpoint 12", 30f, w));       // not even one letter and the dots
+            Assert.Equal("... 12", TextCut.NumberedEllipsis("Checkpoint 12", 60f, w));  // no letter fits: the number wins (T-1136)
+            Assert.Equal("12", TextCut.NumberedEllipsis("Checkpoint 12", 50f, w));
+            Assert.Equal("", TextCut.NumberedEllipsis("Checkpoint 12", 10f, w));       // not even the number
             Assert.Equal("Lak...", TextCut.NumberedEllipsis("Lake skip", 60f, w));
             for (float room = 0f; room <= 140f; room += 10f)
                 Assert.True(w(TextCut.NumberedEllipsis("Checkpoint 12", room, w)) <= room);

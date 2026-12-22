@@ -28,6 +28,15 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TooNarrowForALetterTheNumberStillShows()
+        {
+            // 10 px a letter: "C... 2" is 60, "... 2" 50, "2" 10.
+            Assert.Equal("... 2", TextCut.NumberedEllipsis("CHECKPOINT 2", 55f, Width));
+            Assert.Equal("13", TextCut.NumberedEllipsis("CHECKPOINT 13", 25f, Width));
+            Assert.Equal("C... 1", TextCut.NumberedEllipsis("CHECKPOINT 1", 60f, Width));
+        }
+
+        [Fact]
         public void AShortNameIsDrawnWhole()
         {
             CutMemo m = new CutMemo();
