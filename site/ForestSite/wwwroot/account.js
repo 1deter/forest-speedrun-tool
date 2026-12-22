@@ -63,8 +63,9 @@ async function accountPage() {
     const b = el("button", { class: cls, type: "button", onclick: async () => {
       if (!armed) { armed = true; b.textContent = sure; setTimeout(() => { armed = false; b.textContent = label; }, 4000); return; }
       b.disabled = true;
+      const asked = visit;
       try { await send(method, to); } catch (e) { said.textContent = e.message; said.hidden = false; b.disabled = false; return; }
-      signinPage();
+      if (asked === visit) signinPage(); else loadMe();   // the reader may have gone on to another page
     } }, label);
     return b;
   };

@@ -134,8 +134,10 @@ kbd { display: inline-block; font: 600 11px Montserrat, sans-serif; color: var(-
 .cats > .crow > span { padding-top: 11px; padding-bottom: 11px; }
 .crow .cn { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 18px; text-transform: uppercase; color: var(--white); }
 .crow .sn { display: flex; align-items: baseline; font-size: 17px; text-transform: none; }   /* a spot: its own spelling */
-.crow .sn .e { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pb3 .cn { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }   /* no room beside the name: its tag goes under it */
+.crow .sn .e, .pb3 .cn .e { min-width: 0; overflow: hidden; text-overflow: ellipsis; }   /* a long name is cut, never its tag */
 .crow .sn .tag { flex: none; }
+.pb3 .cn .tag { flex: none; margin-left: 0; }
 .crow .rec, .crow .g, .crow .pl { color: var(--white); }
 .crow .g.lt { color: var(--dim); }
 .crow .pb { color: var(--yellow); }
