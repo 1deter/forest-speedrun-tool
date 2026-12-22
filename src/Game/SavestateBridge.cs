@@ -1696,6 +1696,80 @@ namespace ForestOverlay.Game
             catch (Exception) { return 0; }
         }
 
+        /// The items in the two hand slots; null when they cannot be read.
+        public List<int> HandsHeld()
+        {
+            if (!Resolve() || _equipmentSlots == null || _viewItemId == null || _inventory == null || _inventory.GetValue(null) == null) return null;
+            List<int> hands = new List<int>();
+            for (int slot = 0; slot < 2; slot++)
+            {
+                int id = IdInSlot(slot);
+                if (id > 0 && !hands.Contains(id)) hands.Add(id);
+            }
+            return hands;
+        }
+
+        /// After a replay: the hands as they were at WATCH (the replay's
+        /// restore left the start's). What they hold beside `wanted` is put
+        /// away, then `wanted` is equipped from the bag (Equip(id, false), as
+        /// ReEquip); an item the start's inventory lacks is refused and not
+        /// added. `done` gets the log note; never called once `stale`.
+        public IEnumerator HandsBack(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
+        {
+            yield return new WaitForSecondsRealtime(0.3f);
+            float start = Time.realtimeSinceStartup;
+            while (HandsBusy() && Time.realtimeSinceStartup - start < 2f) yield return null;
+            if (stale()) yield break;
+
+            object inv = Resolve() && _inventory != null ? _inventory.GetValue(null) : null;
+            if (inv == null || _equipById == null || _stashWeapon == null || _stashLeftHand == null)
+            {
+                done("not bound");
+                yield break;
+            }
+            bool right = HandPlan.PutAway(IdInSlot(0), wanted), left = HandPlan.PutAway(IdInSlot(1), wanted);
+            string error = null;
+            DropDelayedEquip();
+            try
+            {
+                FullCapacityWatch.Equipping = true;
+                if (right) _stashWeapon.Invoke(inv, new object[] { false });
+                if (left) _stashLeftHand.Invoke(inv, null);
+            }
+            catch (Exception ex) { error = (ex.InnerException ?? ex).Message; }
+            finally { FullCapacityWatch.Equipping = false; }
+
+            // The lighter's put-away is animated and locks the left hand.
+            start = Time.realtimeSinceStartup;
+            while (HandsBusy() && Time.realtimeSinceStartup - start < 3f) yield return null;
+            if (stale()) yield break;
+
+            List<HandPlan.Step> steps = HandPlan.Build(null, wanted, HeldIds());
+            bool[] equipped = new bool[steps.Count];
+            start = Time.realtimeSinceStartup;
+            while (error == null)
+            {
+                bool all = true;
+                try
+                {
+                    for (int i = 0; i < steps.Count; i++)
+                    {
+                        if (!equipped[i]) equipped[i] = (bool)_equipById.Invoke(inv, new object[] { steps[i].Id, false });
+                        all &= equipped[i];
+                    }
+                }
+                catch (Exception ex) { error = (ex.InnerException ?? ex).Message; }
+                if (all || Time.realtimeSinceStartup - start >= 2f) break;
+                yield return new WaitForSecondsRealtime(0.1f);
+                if (stale()) yield break;
+            }
+
+            StringBuilder sb = new StringBuilder(right || left ? (right && left ? "both hands emptied" : right ? "the right hand emptied" : "the left hand emptied") : "nothing put away");
+            for (int i = 0; i < steps.Count; i++) sb.Append(", ").Append(nameOf(steps[i].Id)).Append(equipped[i] ? " (equipped)" : " (Equip refused)");
+            if (error != null) sb.Append(" | failed: ").Append(error);
+            done(sb.ToString());
+        }
+
         // The inventory restore rewrites the bag but not the hands: a stick
         // held during the restore survived it (author, v0.20.0).
         private void StashHands()

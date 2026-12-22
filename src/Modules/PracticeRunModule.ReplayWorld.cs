@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
 using ForestOverlay.Game;
@@ -82,13 +83,15 @@ namespace ForestOverlay.Modules
                 return _camOn;
             }
 
+            // Before anything closes the inventory or the book: its close equips late.
+            List<int> hands = _placeKept || atTitle ? null : _practice.HandsNow();
             if (!CanRestoreFor(take)) { PutRunnerBack(); return false; }
             if (!_placeKept)
             {
                 // At the title the player is the menu's own stand-in: no place to keep.
                 _fromTitle = atTitle;
                 _titleSpot = null;
-                if (!atTitle) _before = _practice.HerePlace("a replay");
+                if (!atTitle) { _before = _practice.HerePlace("a replay"); _before.Hands = hands; }
                 _armedBefore = !atTitle && _timer.Run.Recorder.State == RunRecorder.RunState.Armed ? _timer.Segment : null;
                 _armSourceBefore = _timer.ArmSource;
                 _placeKept = true;
