@@ -2704,7 +2704,23 @@ his to overturn.
   enemies after a restore" on STAY DEAD rebuilds none. The glitchless
   panel case is in a cave, so the PC has to show where removed enemies
   return (a cave spot's restart, `alreadySpawned` after
-  `removeAllEnemies`) before the default can change. What follows is the
+  `removeAllEnemies`) before the default can change.
+  **PC, 2026-12-22 (7d0d739f, flag on, by a probe):** on the surface it
+  works (5 instant-spawned ones gone within 1.5 s, all 5 back at their
+  places after a RESPAWN restart, twice). In a cave it does not: of the
+  L1 cave's own 11 (7 babies, 4 big ones) only 3 go, the same 8 stay in
+  all 4 replays (why is not known: `despawnGo` branches on distance over
+  70 m and on being off camera). A RESPAWN restart of the cave spot does
+  bring the 3 back (the comment above expected it would not); a STAY DEAD
+  restart does not, though without a replay it keeps all 11. And WATCH
+  from a TIMES row never takes them out at all (it plays the run as a
+  recording, which the set-up excludes; only the replay key does).
+  `Cheats.NoEnemies` was back to off after every replay. So removal
+  stays off, and the next try is **hiding and freezing the live ones for
+  the replay and putting them back at its end** (the coordinator's idea;
+  T-1152): nothing has to respawn, so it could be the default and the
+  parked question falls away. It waits for a PC probe of what switching
+  a live enemy off and on does to it (rule 7). What follows is the
   behaviour with the flag on. Taken out when the replay starts, only if the run
   recorded actors and the game has enemies on. The switch goes back at the
   end, but **the enemies return only with a later restart or load that
