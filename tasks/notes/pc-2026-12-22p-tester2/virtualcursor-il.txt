@@ -1,0 +1,357 @@
+TheForest.UI.VirtualCursor::LateUpdate, ILScan body, game copy 2
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : TheForest.UI.VirtualCursor::LateUpdate
+
+=== TheForest.UI.VirtualCursor::LateUpdate ===
+    IL_0000: ldarg.0
+    IL_0001: ldarg.0
+    IL_0002: call System.Single TheForest.UI.VirtualCursor::GetAdjustedGamepadSensitivity()
+    IL_0007: call System.Void TheForest.UI.VirtualCursor::set_GamepadSensitivityMult(System.Single)
+    IL_000c: call System.Boolean TheForest.Utils.Input::get_IsMouseLocked()
+    IL_0011: brfalse IL_007d
+    IL_0016: call UnityEngine.CursorLockMode UnityEngine.Cursor::get_lockState()
+    IL_001b: ldc.i4.1
+    IL_001c: beq IL_0027
+    IL_0021: ldc.i4.1
+    IL_0022: call System.Void UnityEngine.Cursor::set_lockState(UnityEngine.CursorLockMode)
+    IL_0027: call System.Boolean UnityEngine.Cursor::get_visible()
+    IL_002c: brfalse IL_0037
+    IL_0031: ldc.i4.0
+    IL_0032: call System.Void UnityEngine.Cursor::set_visible(System.Boolean)
+    IL_0037: ldarg.0
+    IL_0038: ldfld System.Boolean TheForest.UI.VirtualCursor::_active
+    IL_003d: brtrue IL_004d
+    IL_0042: ldarg.0
+    IL_0043: call System.Boolean TheForest.UI.VirtualCursor::get_IsVisibleSoftwareCursorActive()
+    IL_0048: brfalse IL_0078
+    IL_004d: ldarg.0
+    IL_004e: ldc.i4.0
+    IL_004f: stfld System.Boolean TheForest.UI.VirtualCursor::_active
+    IL_0054: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_0059: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_005e: brfalse IL_0078
+    IL_0063: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_0068: ldfld UnityEngine.Transform HudGui::MouseSprite
+    IL_006d: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0072: ldc.i4.0
+    IL_0073: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_0078: br IL_04f6
+    IL_007d: ldarg.0
+    IL_007e: call System.Boolean TheForest.Utils.Input::get_IsGamePad()
+    IL_0083: brtrue IL_00b7
+    IL_0088: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_008d: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0092: brfalse IL_00c3
+    IL_0097: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_009c: callvirt TheForest.Items.Inventory.PlayerInventory/PlayerViews TheForest.Items.Inventory.PlayerInventory::get_CurrentView()
+    IL_00a1: ldc.i4.3
+    IL_00a2: beq IL_00b7
+    IL_00a7: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_00ac: callvirt TheForest.Items.Inventory.PlayerInventory/PlayerViews TheForest.Items.Inventory.PlayerInventory::get_CurrentView()
+    IL_00b1: ldc.i4.5
+    IL_00b2: bne.un IL_00c3
+    IL_00b7: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_00bc: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_00c1: br.s IL_00c4
+    IL_00c3: ldc.i4.0
+    IL_00c4: call System.Void TheForest.UI.VirtualCursor::set_UseVirtualPosition(System.Boolean)
+    IL_00c9: ldarg.0
+    IL_00ca: call System.Boolean TheForest.UI.VirtualCursor::get_UseVirtualPosition()
+    IL_00cf: brfalse IL_0436
+    IL_00d4: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_00d9: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_00de: brfalse IL_0436
+    IL_00e3: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_00e8: callvirt System.Boolean UnityEngine.Behaviour::get_enabled()
+    IL_00ed: brfalse IL_0436
+    IL_00f2: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_00f7: callvirt TheForest.Items.Inventory.PlayerInventory/PlayerViews TheForest.Items.Inventory.PlayerInventory::get_CurrentView()
+    IL_00fc: ldc.i4.3
+    IL_00fd: beq IL_0112
+    IL_0102: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0107: callvirt TheForest.Items.Inventory.PlayerInventory/PlayerViews TheForest.Items.Inventory.PlayerInventory::get_CurrentView()
+    IL_010c: ldc.i4.5
+    IL_010d: bne.un IL_0436
+    IL_0112: ldarg.0
+    IL_0113: ldarg.0
+    IL_0114: ldfld TheForest.UI.VirtualCursor/CursorTypes TheForest.UI.VirtualCursor::_cursorType
+    IL_0119: call System.Void TheForest.UI.VirtualCursor::SetCursorType(TheForest.UI.VirtualCursor/CursorTypes)
+    IL_011e: ldarg.0
+    IL_011f: ldarg.0
+    IL_0120: ldfld System.Single TheForest.UI.VirtualCursor::_mouseSpeed
+    IL_0125: call System.Int32 UnityEngine.Screen::get_height()
+    IL_012a: conv.r4
+    IL_012b: mul
+    IL_012c: ldc.r4 600
+    IL_0131: div
+    IL_0132: stfld System.Single TheForest.UI.VirtualCursor::_mouseSpeedScaledX
+    IL_0137: ldarg.0
+    IL_0138: ldarg.0
+    IL_0139: ldfld System.Single TheForest.UI.VirtualCursor::_mouseSpeedScaledX
+    IL_013e: stfld System.Single TheForest.UI.VirtualCursor::_mouseSpeedScaledY
+    IL_0143: call System.Boolean TheForest.Utils.Input::get_IsGamePad()
+    IL_0148: brtrue IL_0171
+    IL_014d: ldarg.0
+    IL_014e: dup
+    IL_014f: ldfld System.Single TheForest.UI.VirtualCursor::_mouseSpeedScaledX
+    IL_0154: ldc.r4 1.5
+    IL_0159: mul
+    IL_015a: stfld System.Single TheForest.UI.VirtualCursor::_mouseSpeedScaledX
+    IL_015f: ldarg.0
+    IL_0160: dup
+    IL_0161: ldfld System.Single TheForest.UI.VirtualCursor::_mouseSpeedScaledY
+    IL_0166: ldc.r4 1.5
+    IL_016b: mul
+    IL_016c: stfld System.Single TheForest.UI.VirtualCursor::_mouseSpeedScaledY
+    IL_0171: ldarg.0
+    IL_0172: ldfld System.Boolean TheForest.UI.VirtualCursor::_active
+    IL_0177: brfalse IL_0186
+    IL_017c: call System.Boolean UnityEngine.Cursor::get_visible()
+    IL_0181: brfalse IL_0236
+    IL_0186: ldc.i4.1
+    IL_0187: call System.Void UnityEngine.Cursor::set_lockState(UnityEngine.CursorLockMode)
+    IL_018c: ldc.i4.0
+    IL_018d: call System.Void UnityEngine.Cursor::set_visible(System.Boolean)
+    IL_0192: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_0197: ldfld UnityEngine.Transform HudGui::MouseSprite
+    IL_019c: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_01a1: ldc.i4.1
+    IL_01a2: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_01a7: ldarg.0
+    IL_01a8: ldc.i4.1
+    IL_01a9: stfld System.Boolean TheForest.UI.VirtualCursor::_active
+    IL_01ae: ldsfld Rewired.Player TheForest.Utils.Input::player
+    IL_01b3: ldfld Rewired.Player/ControllerHelper Rewired.Player::controllers
+    IL_01b8: callvirt Rewired.Mouse Rewired.Player/ControllerHelper::get_Mouse()
+    IL_01bd: brfalse IL_0200
+    IL_01c2: call System.Boolean TheForest.Utils.Input::get_WasGamePad()
+    IL_01c7: brtrue IL_0200
+    IL_01cc: ldarg.0
+    IL_01cd: call UnityEngine.GameObject TheForest.UI.VirtualCursor::get_OverridingPosition()
+    IL_01d2: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_01d7: brtrue IL_01fb
+    IL_01dc: ldarg.0
+    IL_01dd: ldsfld Rewired.Player TheForest.Utils.Input::player
+    IL_01e2: ldfld Rewired.Player/ControllerHelper Rewired.Player::controllers
+    IL_01e7: callvirt Rewired.Mouse Rewired.Player/ControllerHelper::get_Mouse()
+    IL_01ec: callvirt UnityEngine.Vector2 Rewired.Mouse::get_screenPosition()
+    IL_01f1: call UnityEngine.Vector3 UnityEngine.Vector2::op_Implicit(UnityEngine.Vector2)
+    IL_01f6: stfld UnityEngine.Vector3 TheForest.UI.VirtualCursor::_position
+    IL_01fb: br IL_0236
+    IL_0200: ldarg.0
+    IL_0201: call UnityEngine.GameObject TheForest.UI.VirtualCursor::get_OverridingPosition()
+    IL_0206: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_020b: brtrue IL_0236
+    IL_0210: ldarg.0
+    IL_0211: ldflda UnityEngine.Vector3 TheForest.UI.VirtualCursor::_position
+    IL_0216: call System.Int32 UnityEngine.Screen::get_width()
+    IL_021b: ldc.i4.2
+    IL_021c: div
+    IL_021d: conv.r4
+    IL_021e: stfld System.Single UnityEngine.Vector3::x
+    IL_0223: ldarg.0
+    IL_0224: ldflda UnityEngine.Vector3 TheForest.UI.VirtualCursor::_position
+    IL_0229: call System.Int32 UnityEngine.Screen::get_height()
+    IL_022e: ldc.i4.2
+    IL_022f: div
+    IL_0230: conv.r4
+    IL_0231: stfld System.Single UnityEngine.Vector3::y
+    IL_0236: ldarg.0
+    IL_0237: call UnityEngine.GameObject TheForest.UI.VirtualCursor::get_OverridingPosition()
+    IL_023c: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0241: brtrue IL_035d
+    IL_0246: call System.Single UnityEngine.Time::get_unscaledDeltaTime()
+    IL_024b: ldc.r4 0.016666668
+    IL_0250: div
+    IL_0251: stloc.0
+    IL_0252: call System.Boolean TheForest.Utils.Input::get_IsGamePad()
+    IL_0257: brfalse IL_02ea
+    IL_025c: ldstr "Horizontal"
+    IL_0261: call System.Single TheForest.Utils.Input::GetAxis(System.String)
+    IL_0266: stloc.1
+    IL_0267: ldstr "Vertical"
+    IL_026c: call System.Single TheForest.Utils.Input::GetAxis(System.String)
+    IL_0271: stloc.2
+    IL_0272: ldarg.0
+    IL_0273: ldflda UnityEngine.Vector3 TheForest.UI.VirtualCursor::_position
+    IL_0278: ldarg.0
+    IL_0279: ldflda UnityEngine.Vector3 TheForest.UI.VirtualCursor::_position
+    IL_027e: ldfld System.Single UnityEngine.Vector3::x
+    IL_0283: ldloc.1
+    IL_0284: ldarg.0
+    IL_0285: ldfld System.Single TheForest.UI.VirtualCursor::_mouseSpeedScaledX
+    IL_028a: mul
+    IL_028b: ldarg.0
+    IL_028c: call System.Single TheForest.UI.VirtualCursor::get_GamepadSensitivityMult()
+    IL_0291: mul
+    IL_0292: ldloc.0
+    IL_0293: mul
+    IL_0294: add
+    IL_0295: ldc.r4 0
+    IL_029a: call System.Int32 UnityEngine.Screen::get_width()
+    IL_029f: ldc.i4.s 20
+    IL_02a1: sub
+    IL_02a2: conv.r4
+    IL_02a3: call System.Single UnityEngine.Mathf::Clamp(System.Single,System.Single,System.Single)
+    IL_02a8: stfld System.Single UnityEngine.Vector3::x
+    IL_02ad: ldarg.0
+    IL_02ae: ldflda UnityEngine.Vector3 TheForest.UI.VirtualCursor::_position
+    IL_02b3: ldarg.0
+    IL_02b4: ldflda UnityEngine.Vector3 TheForest.UI.VirtualCursor::_position
+    IL_02b9: ldfld System.Single UnityEngine.Vector3::y
+    IL_02be: ldloc.2
+    IL_02bf: ldarg.0
+    IL_02c0: ldfld System.Single TheForest.UI.VirtualCursor::_mouseSpeedScaledY
+    IL_02c5: mul
+    IL_02c6: ldarg.0
+    IL_02c7: call System.Single TheForest.UI.VirtualCursor::get_GamepadSensitivityMult()
+    IL_02cc: mul
+    IL_02cd: ldloc.0
+    IL_02ce: mul
+    IL_02cf: add
+    IL_02d0: ldc.r4 20
+    IL_02d5: call System.Int32 UnityEngine.Screen::get_height()
+    IL_02da: conv.r4
+    IL_02db: call System.Single UnityEngine.Mathf::Clamp(System.Single,System.Single,System.Single)
+    IL_02e0: stfld System.Single UnityEngine.Vector3::y
+    IL_02e5: br IL_035d
+    IL_02ea: ldarg.0
+    IL_02eb: ldflda UnityEngine.Vector3 TheForest.UI.VirtualCursor::_position
+    IL_02f0: ldarg.0
+    IL_02f1: ldflda UnityEngine.Vector3 TheForest.UI.VirtualCursor::_position
+    IL_02f6: ldfld System.Single UnityEngine.Vector3::x
+    IL_02fb: ldstr "Mouse X"
+    IL_0300: call System.Single TheForest.Utils.Input::GetAxis(System.String)
+    IL_0305: ldarg.0
+    IL_0306: ldfld System.Single TheForest.UI.VirtualCursor::_mouseSpeedScaledX
+    IL_030b: mul
+    IL_030c: add
+    IL_030d: ldc.r4 0
+    IL_0312: call System.Int32 UnityEngine.Screen::get_width()
+    IL_0317: ldc.i4.s 20
+    IL_0319: sub
+    IL_031a: conv.r4
+    IL_031b: call System.Single UnityEngine.Mathf::Clamp(System.Single,System.Single,System.Single)
+    IL_0320: stfld System.Single UnityEngine.Vector3::x
+    IL_0325: ldarg.0
+    IL_0326: ldflda UnityEngine.Vector3 TheForest.UI.VirtualCursor::_position
+    IL_032b: ldarg.0
+    IL_032c: ldflda UnityEngine.Vector3 TheForest.UI.VirtualCursor::_position
+    IL_0331: ldfld System.Single UnityEngine.Vector3::y
+    IL_0336: ldstr "Mouse Y"
+    IL_033b: call System.Single TheForest.Utils.Input::GetAxis(System.String)
+    IL_0340: ldarg.0
+    IL_0341: ldfld System.Single TheForest.UI.VirtualCursor::_mouseSpeedScaledY
+    IL_0346: mul
+    IL_0347: add
+    IL_0348: ldc.r4 20
+    IL_034d: call System.Int32 UnityEngine.Screen::get_height()
+    IL_0352: conv.r4
+    IL_0353: call System.Single UnityEngine.Mathf::Clamp(System.Single,System.Single,System.Single)
+    IL_0358: stfld System.Single UnityEngine.Vector3::y
+    IL_035d: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0362: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0367: brfalse IL_03b5
+    IL_036c: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0371: callvirt TheForest.Items.Inventory.PlayerInventory/PlayerViews TheForest.Items.Inventory.PlayerInventory::get_CurrentView()
+    IL_0376: ldc.i4.5
+    IL_0377: bne.un IL_03b5
+    IL_037c: ldarg.0
+    IL_037d: ldflda UnityEngine.Vector3 TheForest.UI.VirtualCursor::_position
+    IL_0382: ldc.r4 3
+    IL_0387: stfld System.Single UnityEngine.Vector3::z
+    IL_038c: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_0391: ldfld UnityEngine.Transform HudGui::MouseSprite
+    IL_0396: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_039b: ldfld UnityEngine.Camera HudGui::BookCam
+    IL_03a0: ldarg.0
+    IL_03a1: ldfld UnityEngine.Vector3 TheForest.UI.VirtualCursor::_position
+    IL_03a6: callvirt UnityEngine.Vector3 UnityEngine.Camera::ScreenToWorldPoint(UnityEngine.Vector3)
+    IL_03ab: callvirt System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)
+    IL_03b0: br IL_0431
+    IL_03b5: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_03ba: ldfld UnityEngine.Camera HudGui::GuiCamC
+    IL_03bf: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_03c4: brfalse IL_0402
+    IL_03c9: ldarg.0
+    IL_03ca: ldflda UnityEngine.Vector3 TheForest.UI.VirtualCursor::_position
+    IL_03cf: ldc.r4 1
+    IL_03d4: stfld System.Single UnityEngine.Vector3::z
+    IL_03d9: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_03de: ldfld UnityEngine.Transform HudGui::MouseSprite
+    IL_03e3: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_03e8: ldfld UnityEngine.Camera HudGui::GuiCamC
+    IL_03ed: ldarg.0
+    IL_03ee: ldfld UnityEngine.Vector3 TheForest.UI.VirtualCursor::_position
+    IL_03f3: callvirt UnityEngine.Vector3 UnityEngine.Camera::ScreenToWorldPoint(UnityEngine.Vector3)
+    IL_03f8: callvirt System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)
+    IL_03fd: br IL_0431
+    IL_0402: ldarg.0
+    IL_0403: ldflda UnityEngine.Vector3 TheForest.UI.VirtualCursor::_position
+    IL_0408: ldc.r4 3
+    IL_040d: stfld System.Single UnityEngine.Vector3::z
+    IL_0412: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_0417: ldfld UnityEngine.Transform HudGui::MouseSprite
+    IL_041c: call UnityEngine.Camera UnityEngine.Camera::get_main()
+    IL_0421: ldarg.0
+    IL_0422: ldfld UnityEngine.Vector3 TheForest.UI.VirtualCursor::_position
+    IL_0427: callvirt UnityEngine.Vector3 UnityEngine.Camera::ScreenToWorldPoint(UnityEngine.Vector3)
+    IL_042c: callvirt System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)
+    IL_0431: br IL_04f6
+    IL_0436: call System.Boolean TheForest.Utils.Input::get_IsGamePad()
+    IL_043b: brfalse IL_0487
+    IL_0440: ldc.i4.0
+    IL_0441: call System.Void UnityEngine.Cursor::set_lockState(UnityEngine.CursorLockMode)
+    IL_0446: ldc.i4.0
+    IL_0447: call System.Void UnityEngine.Cursor::set_visible(System.Boolean)
+    IL_044c: ldarg.0
+    IL_044d: ldc.i4.1
+    IL_044e: stfld System.Boolean TheForest.UI.VirtualCursor::_active
+    IL_0453: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_0458: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_045d: brfalse IL_0482
+    IL_0462: ldarg.0
+    IL_0463: call System.Boolean TheForest.UI.VirtualCursor::get_IsVisibleSoftwareCursorActive()
+    IL_0468: brtrue IL_0482
+    IL_046d: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_0472: ldfld UnityEngine.Transform HudGui::MouseSprite
+    IL_0477: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_047c: ldc.i4.1
+    IL_047d: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_0482: br IL_04f6
+    IL_0487: ldarg.0
+    IL_0488: ldfld System.Boolean TheForest.UI.VirtualCursor::_active
+    IL_048d: brfalse IL_04ca
+    IL_0492: ldc.i4.0
+    IL_0493: call System.Void UnityEngine.Cursor::set_lockState(UnityEngine.CursorLockMode)
+    IL_0498: ldc.i4.1
+    IL_0499: call System.Void UnityEngine.Cursor::set_visible(System.Boolean)
+    IL_049e: ldarg.0
+    IL_049f: ldc.i4.0
+    IL_04a0: stfld System.Boolean TheForest.UI.VirtualCursor::_active
+    IL_04a5: ldarg.0
+    IL_04a6: call System.Boolean TheForest.UI.VirtualCursor::get_IsVisibleSoftwareCursorActive()
+    IL_04ab: brfalse IL_04c5
+    IL_04b0: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_04b5: ldfld UnityEngine.Transform HudGui::MouseSprite
+    IL_04ba: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_04bf: ldc.i4.0
+    IL_04c0: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_04c5: br IL_04f6
+    IL_04ca: ldc.i4.0
+    IL_04cb: call System.Void UnityEngine.Cursor::set_lockState(UnityEngine.CursorLockMode)
+    IL_04d0: ldc.i4.1
+    IL_04d1: call System.Void UnityEngine.Cursor::set_visible(System.Boolean)
+    IL_04d6: ldarg.0
+    IL_04d7: call System.Boolean TheForest.UI.VirtualCursor::get_IsVisibleSoftwareCursorActive()
+    IL_04dc: brfalse IL_04f6
+    IL_04e1: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_04e6: ldfld UnityEngine.Transform HudGui::MouseSprite
+    IL_04eb: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_04f0: ldc.i4.0
+    IL_04f1: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_04f6: ret
+
+
+# 1 match(es)
