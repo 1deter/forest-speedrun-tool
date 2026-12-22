@@ -1,0 +1,39 @@
+#0 mutant_male(Clone)0010 type skinnyMale setup storeSkinnyBool canStoreDefaultParams 
+
+#1 mutant_male(Clone)002 type skinnyMale setup storeSkinnyBool canStoreDefaultParams 
+
+#2 mutant_female(Clone)0011 type skinnyFemale setup storeSkinnyBool canStoreDefaultParams 
+
+#3 mutant_male(Clone)0030 type regularMale setup storeSkinnyBool canStoreDefaultParams 
+
+#4 mutant_female(Clone)0021 type regularFemale setup storeSkinnyBool canStoreDefaultParams 
+
+#5 mutant_male(Clone)0040 type regularMale setup storeSkinnyBool canStoreDefaultParams 
+  mutant_male_BASE/char_male_mutant_mesh1 [SkinnedMeshRenderer] mats EnemySkin_MaleSkinny, BLOCK scale (1.03, 1.03, 1.03) mesh char_male_mutant_mesh1 shapes 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 1 60 1 63 0 0 0 6 7 100
+  AFS Grass Displacement Renderer Prefab 4 [TrailRenderer] mats Displacement Trail (Instance), scale (2.00, 2.00, 2.00)
+  AFS Grass Displacement Renderer Prefab 4 [MeshRenderer] mats Displacement Idle (Instance), scale (2.00, 2.00, 2.00)
+
+#6 mutant_male(Clone)005 type regularMale setup storeSkinnyBool canStoreDefaultParams 
+  mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_LeftArm/char_LeftForeArm/char_LeftHand/char_LeftHandWeapon/regularStick [MeshRenderer] mats StickHeldBloody, scale (1.03, 1.03, 1.03)
+  mutant_male_BASE/char_male_mutant_mesh1 [SkinnedMeshRenderer] mats EnemySkin_MaleSkinny, BLOCK scale (1.03, 1.03, 1.03) mesh char_male_mutant_mesh1 shapes 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 100 5 100 8 60 1 72 0 0 0 49 31 100
+  AFS Grass Displacement Renderer Prefab 4 [TrailRenderer] mats Displacement Trail (Instance), scale (2.00, 2.00, 2.00)
+  AFS Grass Displacement Renderer Prefab 4 [MeshRenderer] mats Displacement Idle (Instance), scale (2.00, 2.00, 2.00)
+
+#7 mutant_female(Clone)0031 type regularFemale setup storeSkinnyBool canStoreDefaultParams 
+  mutant_female_BASE/char_female_mutant_mesh [SkinnedMeshRenderer] mats EnemySkin_FemaleSkinny, BLOCK scale (1.05, 1.05, 1.05) mesh char_female_mutant_mesh shapes 0 100
+  mutant_female_BASE/char_Female_Mutant_hair [SkinnedMeshRenderer] mats FemaleHair, scale (1.00, 1.00, 1.00) mesh char_Female_Mutant_hair
+  AFS Grass Displacement Renderer Prefab 5 [TrailRenderer] mats Displacement Trail (Instance), scale (2.00, 2.00, 2.00)
+  AFS Grass Displacement Renderer Prefab 5 [MeshRenderer] mats Displacement Idle (Instance), scale (2.00, 2.00, 2.00)
+
+#8 mutant_male(Clone)0060 type regularMale setup storeSkinnyBool canStoreDefaultParams 
+
+#9 mutant_female(Clone)0041 type regularFemale setup storeSkinnyBool canStoreDefaultParams 
+
+#10 mutant_male(Clone)0070 type regularMale setup storeSkinnyBool canStoreDefaultParams 
+
+#11 mutant_male(Clone)008 type regularMale setup storeSkinnyBool canStoreDefaultParams 
+
+#12 mutant_male(Clone)0090 type skinnyMale setup storeSkinnyBool canStoreDefaultParams 
+
+#13 mutant_male(Clone)010 type skinnyMale setup storeSkinnyBool canStoreDefaultParams 
+

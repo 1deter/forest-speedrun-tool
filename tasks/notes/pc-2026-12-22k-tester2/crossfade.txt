@@ -1,0 +1,19 @@
+err none
+state frames fading | mean cm per mode (0 base, 1 root motion, 2 bools, 3 both, 4 play only + root motion) | hip cm per mode | max cm | fading mean cm
+-1625736337 645 103 | 0.1 0.0 0.0 0.0 0.0 | 0.0 0.0 0.0 0.0 0.0 | 1 0 10 24 7 | 0.3 0.0 6.6 11.2 4.9 | idleAttack2Hit len 1.61 loop False
+1087174470 5 139 | 0.0 0.0 0.0 0.0 0.0 | 0.0 0.0 0.0 0.0 0.0 | 12 1 13 31 15 | 3.6 0.2 6.8 13.1 6.5 | skinnyIdle1 skinnyIdle2 len 1.69 loop True
+-404959001 137 29 | 0.1 0.0 0.0 0.0 0.0 | 0.0 0.0 0.0 0.0 0.0 | 11 0 7 15 2 | 4.5 0.1 4.2 7.7 1.5 | idleSwingClubForward len 1.72 loop True
+1958122763 286 94 | 0.1 0.0 0.0 0.0 0.0 | 0.0 0.0 0.0 0.0 0.0 | 3 0 12 30 15 | 0.9 0.0 7.6 15.7 8.8 | swingClubtoAttack1 len 2.20 loop False
+441602731 119 34 | 0.1 0.0 0.0 0.0 0.0 | 0.0 0.0 0.0 0.0 0.0 | 6 0 4 8 1 | 2.9 0.1 2.3 4.2 0.6 | idleAttackClaws len 1.54 loop False
+1804584442 103 15 | 0.0 0.0 0.0 0.0 0.0 | 0.0 0.0 0.0 0.0 0.0 | 12 1 15 37 10 | 4.5 0.3 9.9 18.5 5.7 | clawsToAttack1 len 1.87 loop False
+-937926329 116 40 | 0.0 0.0 0.0 0.0 0.0 | 0.0 0.0 0.0 0.0 0.0 | 1 0 7 15 6 | 0.3 0.0 4.2 7.9 3.8 | hitUpperCutRight len 1.13 loop False
+1984225453 86 44 | 0.2 0.0 0.0 0.0 0.0 | 0.0 0.0 0.0 0.0 0.0 | 58 1 12 29 5 | 22.6 0.5 8.6 14.2 2.4 | skinnyIdleToRun90Left len 1.24 loop False
+895674085 191 17 | 0.2 0.0 0.0 0.0 0.0 | 0.0 0.0 0.0 0.0 0.0 | 54 1 16 40 10 | 29.0 0.4 10.8 19.3 5.6 | skinnyRunLeft skinnyRunForward len 0.40 loop True
+888445889 82 30 | 0.1 0.0 0.0 0.0 0.0 | 0.0 0.0 0.0 0.0 0.0 | 76 1 13 24 6 | 42.9 0.5 8.6 15.3 4.3 | runToTreeIdleRight len 1.64 loop False
+72434127 32 48 | 0.1 0.0 0.0 0.0 0.0 | 0.0 0.0 0.0 0.0 0.0 | 0 0 4 9 1 | 0.2 0.0 2.5 4.5 0.4 | runToTreeIdleLeft len 1.64 loop False
+-2008239112 41 21 | 0.0 0.0 0.0 0.0 0.0 | 0.0 0.0 0.0 0.0 0.0 | 10 1 7 15 1 | 3.3 0.2 3.9 7.3 0.7 | treeIdle len 2.78 loop True
+-1757471041 27 6 | 0.1 0.0 0.0 0.0 0.0 | 0.0 0.0 0.0 0.0 0.0 | 2 0 1 4 0 | 0.9 0.2 1.1 2.2 0.1 | treeIdleToClimb len 0.28 loop False
+-2092523063 328 9 | 0.1 0.0 0.0 0.0 0.0 | 0.0 0.0 0.0 0.0 0.0 | 3 0 1 3 0 | 1.0 0.2 0.8 1.7 0.0 | treeClimb len 0.56 loop True
+396259017 115 29 | 0.1 0.0 0.0 0.0 0.0 | 0.0 0.0 0.0 0.0 0.0 | 0 0 3 7 1 | 0.1 0.0 2.0 3.7 0.4 | ClimbToTreeIdle len 0.83 loop False
+ALL 2313 0.08 0.00 0.00 0.00 0.00
+bones (mode 3, not fading):
