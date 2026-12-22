@@ -74,9 +74,9 @@ namespace ForestOverlay.Game
             Dictionary<string, Renderer> byPath = new Dictionary<string, Renderer>();
             for (int i = 0; i < meshes.Count; i++)
             {
-                string path = HeldFx.Path(live, meshes[i].transform);
+                string path = BodyLook.Path(live, meshes[i].transform);
                 if (path == null || byPath.ContainsKey(path)) continue;
-                Transform twin = body.Find(path);
+                Transform twin = BodyLook.Find(body, path);
                 Renderer r = twin != null ? twin.GetComponent<Renderer>() : null;
                 if (r != null) byPath[path] = r;
             }
@@ -96,7 +96,7 @@ namespace ForestOverlay.Game
                     else
                     {
                         Transform item;
-                        Transform at = items.TryGetValue(id, out item) ? (path.Length == 0 ? item : item.Find(path)) : null;
+                        Transform at = items.TryGetValue(id, out item) ? BodyLook.Find(item, path) : null;
                         r = at != null ? at.GetComponent<Renderer>() : null;
                     }
                 }
@@ -193,8 +193,8 @@ namespace ForestOverlay.Game
             System.Collections.IList groups = HeldFx.Field<System.Collections.IList>(variations, "BoneGroups");
             Array items = WorldEvents.ClothingItems();
             Renderer top = HeldFx.Field<Renderer>(variations, "Top");
-            string topPath = top == null ? null : HeldFx.Path(live, top.transform);
-            Transform twin = string.IsNullOrEmpty(topPath) ? null : _body.Find(topPath);
+            string topPath = top == null ? null : BodyLook.Path(live, top.transform);
+            Transform twin = string.IsNullOrEmpty(topPath) ? null : BodyLook.Find(_body, topPath);
             _top = twin != null ? twin.GetComponent<Renderer>() : null;
             if (groups == null || items == null || _top == null) { if (_log != null) _log.LogWarning("Body look: the clothes' bones were not found; another top may sit wrong."); return; }
             for (int i = 0; i < items.Length; i++)
@@ -270,6 +270,7 @@ namespace ForestOverlay.Game
                     if (!_switchedOn.Contains(t.gameObject)) _switchedOn.Add(t.gameObject);
                 }
                 p.R.enabled = true;
+                if (mesh == null) return;   // not in this game: what it has stays, its own materials too
             }
             Material[] ms = new Material[k.Materials.Length];
             for (int i = 0; i < ms.Length; i++)

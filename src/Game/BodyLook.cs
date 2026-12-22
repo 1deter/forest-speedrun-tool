@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using BepInEx.Logging;
 using ForestOverlay.Data;
@@ -58,6 +59,47 @@ namespace ForestOverlay.Game
             if (s != null) return s.sharedMesh;
             MeshFilter f = r.GetComponent<MeshFilter>();
             return f != null ? f.sharedMesh : null;
+        }
+
+        /// `t`'s place under `root` (null: not under it). Of several siblings with one name the
+        /// second is "name#2", and so on: Transform.Find would only ever give the first.
+        internal static string Path(Transform root, Transform t)
+        {
+            string path = "";
+            for (; t != null && t != root; t = t.parent)
+            {
+                int nth = 1;
+                Transform parent = t.parent;
+                for (int i = 0; parent != null && i < parent.childCount && parent.GetChild(i) != t; i++) if (parent.GetChild(i).name == t.name) nth++;
+                string name = nth == 1 ? t.name : t.name + "#" + nth.ToString(CultureInfo.InvariantCulture);
+                path = path.Length == 0 ? name : name + "/" + path;
+            }
+            return t == root ? path : null;
+        }
+
+        /// The transform at a Path; null = none.
+        internal static Transform Find(Transform root, string path)
+        {
+            if (path.Length == 0) return root;
+            Transform at = root;
+            string[] steps = path.Split('/');
+            for (int s = 0; s < steps.Length && at != null; s++) at = Child(at, steps[s]);
+            return at;
+        }
+
+        private static Transform Child(Transform parent, string step)
+        {
+            string name = step;
+            int nth = 1, mark = step.LastIndexOf('#');
+            if (mark > 0 && int.TryParse(step.Substring(mark + 1), NumberStyles.None, CultureInfo.InvariantCulture, out nth)) name = step.Substring(0, mark);
+            else nth = 1;
+            for (int i = 0; i < parent.childCount; i++)
+            {
+                Transform c = parent.GetChild(i);
+                if (c.name == step) return c;
+                if (c.name == name && --nth == 0) return c;
+            }
+            return null;
         }
 
         internal static string NameOf(UnityEngine.Object o) { return o != null ? BodyLookTrack.CleanName(o.name) : ""; }
@@ -152,7 +194,7 @@ namespace ForestOverlay.Game
             HashSet<string> seen = new HashSet<string>();
             for (int i = 0; i < meshes.Count; i++)
             {
-                string path = HeldFx.Path(body, meshes[i].transform);
+                string path = BodyLook.Path(body, meshes[i].transform);
                 if (path != null && seen.Add(path)) _body.Add(Make(meshes[i], BodyLookTrack.BodyId, path, false));
             }
         }
@@ -171,7 +213,7 @@ namespace ForestOverlay.Game
                 for (int i = 0; i < all.Length; i++)
                 {
                     if (!(all[i] is SkinnedMeshRenderer || all[i] is MeshRenderer) || BodyLook.Burns(all[i])) continue;
-                    string path = HeldFx.Path(root.transform, all[i].transform);
+                    string path = BodyLook.Path(root.transform, all[i].transform);
                     if (path != null && seen.Add(path)) parts.Add(Make(all[i], id, path, true));
                 }
             }
