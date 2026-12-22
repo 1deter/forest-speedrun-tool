@@ -35,7 +35,7 @@ concept before changing its feature. Where the code lives:
   Start state Restart keeps the window), as WATCH does for a replay
   (T-0976) and the zone editor for itself (T-0809): the runner sees the
   load or the replay, and Esc then belongs to the mode. While the game's
-  own loading screen is up (a slot loading; not the title) a restart is
+  own loading screen is up (a slot loading, from the title too) a restart is
   refused, "Still busy." (T-1139).
 - **Noclip** (Views > WORLD, `Keypad -`, T-0451; author, 2026-12-21): the
   real player flies through everything with the FLY keys, the mouse turns
