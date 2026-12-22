@@ -3166,6 +3166,35 @@ finish counts as a new best.
   is the panel's yellow, not dark. Replaces the first of the two
   transparent layouts of 2026-12-13; COMPACT stays.
 
+## Every kind in replays and spot states (project thread, 2026-12-22)
+
+- **The author (2026-12-22 11:41 UTC):** "we want to preserve all of the
+  relevant sound, visual and animation effects - so that replays (and
+  hence quickloads) are as accurate as possible. i'm also looking towards
+  100% - and i agree on your proximity capture, that makes sense, but i
+  still think it's a miss not capturing fish, sharks and whatever else
+  you mentioned." And 12:15 UTC: enemy recording is never clipped (the
+  caps on keys go; the thread "Shrink saved replay data" changes them).
+- Who builds what: live kinds, a cannibal's state and silencing hidden
+  live enemies are this thread's; bodies, ragdolls and cut limbs of
+  animals and cannibals and the one sound recorder are the thread "Show
+  bombs, prompts and menus in replays"; the world's pace in a replay is
+  "Show world changes in replays".
+- Each kind is built only from its live read (rule 7): the questions,
+  split into IL and live, are tasks/notes/enemies-missing-kinds/questions.md.
+- **Fish and sharks in replays (T-1255, built from tester-2's reads;
+  nothing of it seen in game):** recorded as animals (`animal:fish_large`,
+  `animal:shark_base`) in **8 slots of their own**, so a pond's ten fish
+  never take a land animal's slot; same reach (40 m in, 50 m out) and the
+  animals' share of keys. Nothing new in the file format: a fish's random
+  type is its material in the look, and the copy takes the mesh that
+  belongs to that material from the prefab's own `fishTypeMesh` /
+  `fishTypeMat`. The copy has `Fish` stripped like every script, so a
+  shark's copy cannot bite. Left out, said plainly: pitch and roll (a
+  track holds a yaw: the shark's 6 to 13 degrees of tilt and a dead
+  fish's roll are not shown; a dead fish sinks upright), the shark's
+  ragdoll (bodies thread), fish in a spot's start state (next).
+
 ## A spot that waits for the first move: the world waits too (project thread, 2026-12-22, T-1179)
 
 - **The author (2026-12-22 11:32 UTC):** "if a spot with cannibals/animals

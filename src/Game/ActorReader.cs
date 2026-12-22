@@ -64,6 +64,10 @@ namespace ForestOverlay.Game
         public const float AnimalIn = 40f;
         public const float AnimalOut = 50f;
         private const int FirstAnimal = MaxLive + 1;
+        /// Fish and sharks have slots of their own again (T-1255): a pond
+        /// holds ten fish, which would take every land animal's slot.
+        public const int MaxWater = 8;
+        private const int FirstWater = FirstAnimal + MaxAnimals;
         private const int MembershipEvery = 6;   // full (30 Hz) ticks: 5 Hz
         private const int MaxRenderers = 400;
 
@@ -91,8 +95,8 @@ namespace ForestOverlay.Game
         }
 
         private readonly ManualLogSource _log;
-        private readonly Slot[] _slots = new Slot[MaxLive + 1 + MaxAnimals];   // cannibals, the boss's, the animals'
-        private readonly ActorSample[] _out = new ActorSample[MaxLive + 1 + MaxAnimals];
+        private readonly Slot[] _slots = new Slot[MaxLive + 1 + MaxAnimals + MaxWater];   // cannibals, the boss's, the animals'
+        private readonly ActorSample[] _out = new ActorSample[MaxLive + 1 + MaxAnimals + MaxWater];
         private readonly GameObject[] _cand = new GameObject[64];
         private readonly float[] _candD = new float[64];
         // An animator's float parameters, by its controller: read once.
@@ -357,17 +361,25 @@ namespace ForestOverlay.Game
         private static readonly string[] AnimalKinds =
             { "deerGo", "boarGo", "rabbitGo", "raccoonGo", "squirrelGo", "lizardGo", "tortoiseGo", "turtleGo", "crocodileGo" };
 
-        private static bool IsAnimalKind(string prefab)
+        // Fish and sharks (PC tester-2 2026-12-22, game-notes *Fish and sharks as
+        // a replay sees them*): in the same pool, the root moves and holds the
+        // Animator. A live one reads "fish_large(Clone)005".
+        private static readonly string[] WaterKinds = { "fish_small", "fish_medium", "fish_large", "shark_base" };
+
+        // 1 a land animal, 2 a fish or shark, 0 neither.
+        private static int CreatureKind(string prefab)
         {
-            for (int i = 0; i < AnimalKinds.Length; i++) if (AnimalKinds[i] == prefab) return true;
-            return false;
+            for (int i = 0; i < AnimalKinds.Length; i++) if (AnimalKinds[i] == prefab) return 1;
+            for (int i = 0; i < WaterKinds.Length; i++)
+                if (string.Equals(WaterKinds[i], prefab, StringComparison.OrdinalIgnoreCase)) return 2;
+            return 0;
         }
 
         private FieldInfo _poolsField, _poolsDict, _spawnedField;
         private PropertyInfo _poolsProp;
         private bool _poolsBound;
         private object _creatures;
-        private readonly HashSet<int> _notAnimal = new HashSet<int>();
+        private readonly Dictionary<int, int> _kindOf = new Dictionary<int, int>();   // instance id -> CreatureKind
 
         private IList Creatures()
         {
@@ -387,7 +399,7 @@ namespace ForestOverlay.Game
             if ((_creatures as UnityEngine.Object) == null)
             {
                 _creatures = null;
-                _notAnimal.Clear();
+                _kindOf.Clear();
                 object all = _poolsField != null ? _poolsField.GetValue(null) : _poolsProp.GetValue(null, null);
                 IDictionary pools = all != null ? _poolsDict.GetValue(all) as IDictionary : null;
                 if (pools == null || !pools.Contains("creatures")) return null;
@@ -400,9 +412,16 @@ namespace ForestOverlay.Game
 
         private void Animals(Vector3 player)
         {
+            Creatures(player, FirstAnimal, FirstWater, 1);
+            Creatures(player, FirstWater, _slots.Length, 2);
+        }
+
+        // One class of creature (CreatureKind) into its own slots [first, end).
+        private void Creatures(Vector3 player, int first, int end, int wanted)
+        {
             float outSq = AnimalOut * AnimalOut, inSq = AnimalIn * AnimalIn;
             int free = 0;
-            for (int i = FirstAnimal; i < _slots.Length; i++)
+            for (int i = first; i < end; i++)
             {
                 Slot s = _slots[i];
                 if (!s.Used) { free++; continue; }
@@ -428,21 +447,24 @@ namespace ForestOverlay.Game
                 if (t == null) continue;
                 GameObject go = t.gameObject;
                 int id = go.GetInstanceID();
-                if (!go.activeInHierarchy || _notAnimal.Contains(id) || _bad.Contains(id) || Followed(go)) continue;
+                int kind;
+                bool known = _kindOf.TryGetValue(id, out kind);
+                if (!go.activeInHierarchy || (known && kind != wanted) || _bad.Contains(id) || Followed(go)) continue;
                 float d = (t.position - player).sqrMagnitude;
                 if (d > inSq) continue;
                 // A name read allocates: once per creature near the runner.
-                if (!IsAnimalKind(PrefabName(go.name)))
+                if (!known)
                 {
-                    if (_notAnimal.Count > 4000) _notAnimal.Clear();
-                    _notAnimal.Add(id);
-                    continue;
+                    kind = CreatureKind(PrefabName(go.name));
+                    if (_kindOf.Count > 4000) _kindOf.Clear();
+                    _kindOf[id] = kind;
+                    if (kind != wanted) continue;
                 }
                 if (!Ready(go)) continue;
                 _cand[cands] = go;
                 _candD[cands++] = d;
             }
-            for (int slot = FirstAnimal; slot < _slots.Length && cands > 0; slot++)
+            for (int slot = first; slot < end && cands > 0; slot++)
             {
                 if (_slots[slot].Used) continue;
                 int best = 0;

@@ -55,6 +55,14 @@ namespace ForestOverlay.Game
         private bool[] _ownOn;
         private float[][] _ownWeights;      // a skinned one's blend shapes as the prefab has them
         private readonly List<GameObject> _switchedOn = new List<GameObject>();   // by the look it wears
+        // A fish (T-1255): `Fish.setupFishType` picks one of fishTypeMesh / fishTypeMat by
+        // the same index on every enable (IL; read live 2026-12-22: carp `temp_carp_normal`
+        // + `Carp`, `temp_carp_big` + `CarpAlt`). The look records the material, so the
+        // mesh follows it here. Read before the strip takes `Fish` away.
+        private Mesh[] _fishMesh;
+        private Material[] _fishMat;
+        private int _fishSkin = -1;         // the renderer they go on
+        private Mesh _fishOwn;
         private int _shaped = -1;           // the renderer whose blend shapes the look set
         private readonly Dictionary<string, int> _byKey = new Dictionary<string, int>();   // a look's renderer name -> _renderers
         private readonly List<int> _tinted = new List<int>();   // renderers whose block the look wears
@@ -141,7 +149,7 @@ namespace ForestOverlay.Game
                 foreach (object pp in each)
                 {
                     Transform t = (Member(pp, "prefab") ?? Member(Member(pp, "Value"), "prefab")) as Transform;
-                    if (t != null && t.name == name) return t.gameObject;
+                    if (t != null && string.Equals(t.name, name, StringComparison.OrdinalIgnoreCase)) return t.gameObject;
                 }
             }
             return null;
@@ -183,6 +191,7 @@ namespace ForestOverlay.Game
                 for (int i = 0; i < names.Length; i++) names[i] = r._renderers[i].name;
                 string[] keys = ActorSet.RendererKeys(names);
 
+                r.ReadFishTypes(body);
                 ArmsReplica.Strip(body);
                 StripEffects(body);
                 r.Left = ArmsReplica.Remaining(body);
@@ -315,6 +324,41 @@ namespace ForestOverlay.Game
             }
         }
 
+        private void ReadFishTypes(GameObject body)
+        {
+            try
+            {
+                Component fish = body.GetComponent("Fish");
+                if (fish == null) return;
+                Mesh[] meshes = Member(fish, "fishTypeMesh") as Mesh[];
+                Material[] mats = Member(fish, "fishTypeMat") as Material[];
+                if (meshes == null || mats == null || meshes.Length == 0 || meshes.Length != mats.Length) return;
+                for (int i = 0; i < _renderers.Length; i++)
+                {
+                    SkinnedMeshRenderer sk = _renderers[i] as SkinnedMeshRenderer;
+                    if (sk == null) continue;
+                    _fishSkin = i;
+                    _fishOwn = sk.sharedMesh;
+                    _fishMesh = meshes;
+                    _fishMat = mats;
+                    return;
+                }
+            }
+            catch (Exception) { _fishSkin = -1; }   // the copy keeps the prefab's own mesh
+        }
+
+        // The mesh that goes with the material the look put on.
+        private void FishMesh(Material now)
+        {
+            if (_fishSkin < 0) return;
+            SkinnedMeshRenderer sk = _renderers[_fishSkin] as SkinnedMeshRenderer;
+            if (sk == null) return;
+            Mesh want = _fishOwn;
+            for (int k = 0; k < _fishMat.Length; k++)
+                if (_fishMat[k] != null && _fishMesh[k] != null && (ReferenceEquals(_fishMat[k], now) || (now != null && _fishMat[k].name == now.name))) { want = _fishMesh[k]; break; }
+            if (sk.sharedMesh != want) sk.sharedMesh = want;
+        }
+
         /// How the actor looked (an ActorTrack look, taken apart once by the
         /// caller); `key` is the look's own string, so the same look is not
         /// put on twice. A null look = as the prefab is.
@@ -349,6 +393,7 @@ namespace ForestOverlay.Game
                     if (r == null) continue;
                     r.enabled = _ownOn[i];
                     if (r.sharedMaterial != _own[i]) r.sharedMaterial = _own[i];
+                    if (i == _fishSkin) FishMesh(_own[i]);
                 }
                 _plain = true;
                 return;
@@ -374,6 +419,7 @@ namespace ForestOverlay.Game
                 Material other;
                 if (name.Length > 0 && name != _ownNames[i] && Materials.TryGetValue(name, out other) && other != null) want = other;
                 if (r.sharedMaterial != want) r.sharedMaterial = want;
+                if (i == _fishSkin) FishMesh(want);
 
                 if (look.Tinted[e])
                 {
