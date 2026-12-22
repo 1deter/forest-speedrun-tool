@@ -1323,6 +1323,17 @@ True). `AddItem` is then refused as well, and the hands end empty about
 1.5 s after the restore. The log shows `Inventory full message hidden:
 item 80` / `item 48`.
 
+**The step in full (IL, 2026-12-21, T-1047).** Per saved slot, before
+`UnlockEquipmentSlot`: `ItemUtils.ApplyEffectsToStats(item
+._equipedStatEffect, false, 1)` - the loaded stats already hold the
+equipped item's effect, and `Equip` adds it again. `Equip(int, bool)`
+checks the cap (`GetMaxAmountOf`; the caps of loaded entries are only set
+earlier in this same step), `Equip(InventoryItemView, bool)` does not.
+With `_equipmentSlotsIds` null the failsafes' `Contains` throws inside
+their own try blocks: nothing is added. Measured on v0.24.486: hands that
+differ from the capture were empty for 1.2-1.3 s after the restart
+returned.
+
 **The fallback's message after restores (IL + bridge, v0.24.129).** The
 step runs 1.5 s (scaled) + one frame after the load: `HideAllEquiped`,
 then per saved slot `_equipmentSlots[i] = null`, `UnlockEquipmentSlot`,
@@ -2158,6 +2169,18 @@ spawns the family anew when some are missing, and despawns orphans; a
 Full load runs it 6 s after in game (the game's setup ~5 s in despawns
 everything first). Confirmed in cave 6: 3 of 3 placed after both, the
 babies stay at 7.
+
+**The setup waits for an empty list (IL, 2026-12-22, T-1046).**
+`setupFamilies` starts `despawnGo` for each active cannibal and then yields
+every frame while `activeCannibals.Count > 0`; only after that does it
+destroy `allWorldSpawns`, zero the counters and start `updateSpawns`.
+`despawnGo` waits 1 s first, then despawns at once (its `test` flag is always
+true, so the 70 m and off-camera branches never run). A cannibal spawned
+within that second keeps the setup waiting until every one is gone.
+`updateSpawns` removes destroyed entries from the lists once, at its start,
+and ends when `allWorldSpawns` reaches the wanted count: it is no permanent
+loop, so destroyed families still listed prove nothing about it. Cost (profiler,
+18 cannibals): the spawns 16-19 ms in one frame.
 
 **The game's setup after a load (IL + bridge, v0.24.45).**
 `mutantController.Start` -> `Invoke("doStart", 2)`; `doStart` fills the
@@ -5413,7 +5436,9 @@ the check cancelled (`CancelInvoke CheckMaterialToggle`): 0 collections
 in 3 of 3 exits. The component is disabled until the player owns the map
 (item 196, `CheckMapOwnerchip`), so a player without it marks no cell
 (IL only). The collector here runs after roughly 80-110 MB allocated
-since the last one (heap 300-420 MB).
+since the last one (heap 300-420 MB). A savestate restore's reload of the
+player does the same redraw: two collections of 176-182 ms, ~50 frames apart
+(profiler, 2026-12-22); `Game/CaveMapRedraw` draws it at once there (T-1046).
 
 **The endgame** (`EndgameEntrance/LoadEndgame`, the only `SceneLoadTrigger`):
 `StreamSceneRoutine` calls the **synchronous** `SceneManager.LoadScene

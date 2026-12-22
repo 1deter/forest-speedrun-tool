@@ -251,7 +251,7 @@ namespace ForestOverlay.Game
 
         private Array ZonesNow()
         {
-            UnityEngine.Object c = UnityEngine.Object.FindObjectOfType(_ctrlType);
+            UnityEngine.Object c = CtrlOf();
             return c != null ? _ctrlZones.GetValue(c) as Array : null;
         }
 
@@ -369,17 +369,23 @@ namespace ForestOverlay.Game
             for (int i = 0; i < gone.Count; i++) { StandObj.Remove(gone[i]); StandIn.Remove(gone[i]); }
         }
 
+        // One restore's search of the world, ~15 ms: its four reads used to
+        // search each (T-1046). LiveMap leaves out what went off since; an
+        // animal brought back (or a later restore) needs a new search.
+        private UnityEngine.Object[] _found;
+
         /// Live animal roots now, by id as the capture knew it (a stand-in
         /// root under the id it stands for).
         private Dictionary<int, Component> LiveMap(out List<Component> raw)
         {
-            UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(_type);
+            if (_found == null) _found = UnityEngine.Object.FindObjectsOfType(_type);
+            UnityEngine.Object[] all = _found;
             Dictionary<int, Component> live = new Dictionary<int, Component>();
             raw = new List<Component>();
             for (int i = 0; i < all.Length; i++)
             {
                 Component ah = all[i] as Component;
-                if (ah == null || ah.gameObject == null) continue;
+                if (ah == null || !ah.gameObject.activeInHierarchy) continue;
                 raw.Add(ah);
                 live[Mapped(ah.gameObject.GetInstanceID())] = ah;
             }
@@ -443,11 +449,9 @@ namespace ForestOverlay.Game
             return false;
         }
 
-        private UnityEngine.Object _ctrlCache;
         private UnityEngine.Object CtrlOf()
         {
-            if (_ctrlCache == null) _ctrlCache = UnityEngine.Object.FindObjectOfType(_ctrlType);
-            return _ctrlCache;
+            return SceneCache.One(_ctrlType);
         }
 
         // Zone animals only (they have an AnimalDespawner); a zone-less one
@@ -552,6 +556,7 @@ namespace ForestOverlay.Game
         public string Restore(string line, string posesLine, string zonesLine, string countsLine, bool sameWorld)
         {
             if (!sameWorld || !Resolve()) return "";
+            _found = null;
             try
             {
                 int brought = 0, removed = 0, moved = 0, zonesReset = 0;
@@ -570,6 +575,7 @@ namespace ForestOverlay.Game
                 _log.LogWarning("AnimalKeeper: restore failed: " + ex.Message);
                 return "animals: failed (" + ex.Message + ")";
             }
+            finally { _found = null; }
         }
 
         private void SpawnSteps(string posesLine, string zonesLine, string countsLine,
@@ -577,7 +583,6 @@ namespace ForestOverlay.Game
         {
             brought = removed = moved = zonesReset = 0;
             PruneStandIns();
-            _ctrlCache = null;
             List<AnimalSpawns.Pose> poses = AnimalSpawns.ParsePoses(posesLine);
             Dictionary<int, AnimalSpawns.Pose> byId = new Dictionary<int, AnimalSpawns.Pose>();
             List<int> captured = new List<int>();
@@ -604,6 +609,7 @@ namespace ForestOverlay.Game
                 List<object> pools = ReadPools();
                 for (int i = 0; i < plan.Respawn.Count; i++)
                 {
+                    _found = null;
                     try { if (BringBack(pools, byId[plan.Respawn[i]], zoneArr)) brought++; }
                     catch (Exception ex) { _log.LogWarning("AnimalKeeper: bring back failed: " + ex.Message); }
                 }

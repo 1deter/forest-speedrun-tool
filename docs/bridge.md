@@ -374,7 +374,7 @@ a second worktree drives a **test copy** of the game folder:
 ```bash
 git worktree add ../forest-game-2 <branch>          # then, in it:
 python scripts/game-copy.py make C:\ForestCopies\2 --number 2 --slot 4
-python scripts/game-copy.py use C:\ForestCopies\2 --slot 5    # or: a copy made before
+python scripts/game-copy.py use C:\ForestCopies\2 --slot 4    # or: a copy made before
 python scripts/game-copy.py status                  # what this checkout drives
 ```
 
@@ -392,7 +392,10 @@ and `deploy.ps1` of that checkout. Then:
 - **Shared:** the save folder (so each game keeps to its own slot), the
   game's options in the registry, `%APPDATA%` and `%LOCALAPPDATA%\ForestOverlay`, the mouse and
   keyboard focus, the CPU and GPU.
-- The copy starts from its exe: Steam only starts its own install.
+- The copy starts from its exe: Steam only starts its own install. While the
+  copy runs, Steam counts it as The Forest and does not start the install
+  either, so `game launch` uses the exe there too (T-1065); by hand, start the
+  install first or start its exe.
 - In the copy's worktree run `deploy.ps1` with no `-GameRoot` (one given,
   `$env:FOREST_ROOT` too, wins and deploys into the author's install), and
   reconnect `forest` after `make` / `off`: a server reads the file once.
@@ -432,11 +435,10 @@ Tester 1 has the main install, tester 2 the copy; `--by tester-1` /
   TheForest.exe`; the game's options or key bindings (shared registry);
   `%APPDATA%\ForestOverlay\runner.txt` or a fresh-install check (tester 1's);
   tags, releases and the live site (tester 1's).
-- **Saves:** programs the Claude app starts, a game from its exe too, seem to
-  see the app's own layer over `LocalLow` and the registry; a game started by
-  Steam sees the real ones. A slot moved aside in the layer can let an older
-  one show through. So tester 2 uses one agreed slot, backs it up first,
-  fills it by copying Slot 1, and checks what loads by a screenshot.
+- **Saves:** tester 1 uses Slot 1, tester 2 Slot 4 (`game-copy.py use ...
+  --slot 4`). One backup of the saves folder at the start is enough: the
+  author does not mind what happens to the slots (2026-12-22, decisions.md
+  *Saves*).
 
 ## The e2e suite (`scripts/e2e.py`, T-0010)
 
@@ -646,6 +648,9 @@ second). Take by-type figures **before** any profiler session - its hooks
 leave boxed enumerators until a restart (gotcha 42); use the profiler
 (`GameProfilerExtra` "Type::*") only to find which method makes a type,
 then restart.
+**One hitch by name** (T-1046): with the profiler on (`GameProfilerExtra`
+`*::MoveNext, overlay::MoveNext`, ours too), `FrameTimer Spikes` names the
+calls of 2 ms and more in each frame it lists.
 
 **Resolution checks and a failing screenshot** (T-0382, 2026-10-16):
 a windowed size is `call static:UnityEngine.Screen SetResolution <w> <h>

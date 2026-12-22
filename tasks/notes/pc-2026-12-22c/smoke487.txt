@@ -1,0 +1,27 @@
+e2e: building tools/BridgeMcp into bin/cli ...
+e2e: launching the game
+  process up after 1 s
+  pressed 'Play!' in 'TheForest Configuration' in the launcher
+  bridge answering after 16 s, ForestOverlay v0.24.487
+hygiene: slot Slot1 backed up (582010 bytes)
+hygiene: uploads were False - off for the suite; god mode False, infinite energy False, window open False
+launch - launch, version, no plugin errors, Slot 1 loaded
+  ok    plugin loading line in LogOutput.log
+  ok    plugin v0.24.487 (the csproj's)
+  ok    slot 1 loaded in 15 s
+  ok    no exception / error line since the launch
+  ok    savestates idle
+  pass (15 s)
+restart - spot restart (F7) with a start state, in place
+  ok    start state captured
+  ok    spot listed
+  ok    Restart 'e2e-restart': restoring its start state in place.
+  ok    in-place restore lines logged
+  ok    player at the spawn within 1.5 m (0.00 m)
+  pass (8 s)
+hygiene: uploads, god mode, infinite energy and the window put back
+hygiene: slot Slot1 unchanged (582010 bytes); backup removed
+hygiene: config values unchanged (the file was rewritten)
+hygiene: git status unchanged
+e2e: PASS - 2/2 journeys passed
+e2e: report tests\e2e\reports\20261222-005912.smoke.md

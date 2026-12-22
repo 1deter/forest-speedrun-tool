@@ -1,0 +1,208 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : PlayerStats::Explosion
+
+=== PlayerStats::Explosion ===
+    IL_0000: ldarg.0
+    IL_0001: ldarg.1
+    IL_0002: ldc.i4.0
+    IL_0003: call System.Void PlayerStats::Explosion(System.Single,System.Boolean)
+    IL_0008: ret
+
+=== PlayerStats::ExplosionPlayer ===
+    IL_0000: ldarg.0
+    IL_0001: ldarg.1
+    IL_0002: ldc.i4.1
+    IL_0003: call System.Void PlayerStats::Explosion(System.Single,System.Boolean)
+    IL_0008: ret
+
+=== PlayerStats::Explosion ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Boolean PlayerStats::isExplode
+    IL_0006: brtrue IL_001a
+    IL_000b: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0010: ldfld System.Boolean playerAnimatorControl::endGameCutScene
+    IL_0015: brfalse IL_001b
+    IL_001a: ret
+    IL_001b: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_0020: ldc.i4.0
+    IL_0021: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_0026: stloc.0
+    IL_0027: ldloca.s V_0
+    IL_0029: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_002e: ldarg.0
+    IL_002f: ldfld System.Int32 PlayerStats::enterCaveHash
+    IL_0034: bne.un IL_003a
+    IL_0039: ret
+    IL_003a: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_003f: ldc.i4.2
+    IL_0040: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_0045: stloc.1
+    IL_0046: ldloca.s V_1
+    IL_0048: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_004d: ldarg.0
+    IL_004e: ldfld System.Int32 PlayerStats::explodeHash
+    IL_0053: bne.un IL_0059
+    IL_0058: ret
+    IL_0059: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_005e: callvirt TheForest.Items.Inventory.PlayerInventory/PlayerViews TheForest.Items.Inventory.PlayerInventory::get_CurrentView()
+    IL_0063: ldc.i4.2
+    IL_0064: bge IL_006a
+    IL_0069: ret
+    IL_006a: ldarg.1
+    IL_006b: ldc.r4 15
+    IL_0070: bge.un IL_01c0
+    IL_0075: ldarg.0
+    IL_0076: ldc.i4.1
+    IL_0077: stfld System.Boolean PlayerStats::isExplode
+    IL_007c: ldarg.0
+    IL_007d: ldstr "resetExplosion"
+    IL_0082: ldc.r4 2.2
+    IL_0087: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_008c: ldc.i4.1
+    IL_008d: stloc.2
+    IL_008e: ldarg.2
+    IL_008f: brfalse IL_00a0
+    IL_0094: call System.Boolean PlayerPreferences::get_RealisticPlayerDamage()
+    IL_0099: brfalse IL_00a0
+    IL_009e: ldc.i4.3
+    IL_009f: stloc.2
+    IL_00a0: ldarg.0
+    IL_00a1: ldc.i4.s 25
+    IL_00a3: ldloc.2
+    IL_00a4: mul
+    IL_00a5: call System.Int32 PlayerStats::HitArmor(System.Int32)
+    IL_00aa: stloc.3
+    IL_00ab: ldsfld System.Single BleedBehavior::BloodAmount
+    IL_00b0: ldc.r4 3
+    IL_00b5: ldloc.3
+    IL_00b6: conv.r4
+    IL_00b7: mul
+    IL_00b8: ldarg.0
+    IL_00b9: ldfld System.Single PlayerStats::Health
+    IL_00be: div
+    IL_00bf: call System.Single UnityEngine.Mathf::Clamp01(System.Single)
+    IL_00c4: ldc.r4 0.9
+    IL_00c9: mul
+    IL_00ca: add
+    IL_00cb: stsfld System.Single BleedBehavior::BloodAmount
+    IL_00d0: ldarg.0
+    IL_00d1: ldloc.3
+    IL_00d2: neg
+    IL_00d3: conv.r4
+    IL_00d4: call System.Void PlayerStats::HealthChange(System.Single)
+    IL_00d9: ldarg.0
+    IL_00da: ldfld System.Single PlayerStats::Health
+    IL_00df: ldc.r4 100
+    IL_00e4: div
+    IL_00e5: call System.Single UnityEngine.Mathf::Clamp01(System.Single)
+    IL_00ea: ldc.r4 0.1
+    IL_00ef: add
+    IL_00f0: ldarg.0
+    IL_00f1: call System.Boolean PlayerStats::get_IsHealthInGreyZone()
+    IL_00f6: brfalse IL_0105
+    IL_00fb: ldc.r4 0.75
+    IL_0100: br IL_010a
+    IL_0105: ldc.r4 1
+    IL_010a: mul
+    IL_010b: stsfld System.Single BleedBehavior::BloodReductionRatio
+    IL_0110: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0115: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::Close()
+    IL_011a: ldarg.0
+    IL_011b: call System.Void PlayerStats::CheckDeath()
+    IL_0120: ldarg.0
+    IL_0121: ldfld System.Single PlayerStats::Health
+    IL_0126: ldc.r4 1
+    IL_012b: bge.un IL_0131
+    IL_0130: ret
+    IL_0131: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0136: ldfld System.Boolean playerAnimatorControl::swimming
+    IL_013b: brfalse IL_014f
+    IL_0140: ldsfld playerHitReactions TheForest.Utils.LocalPlayer::HitReactions
+    IL_0145: callvirt System.Void playerHitReactions::enableHitState()
+    IL_014a: br IL_01aa
+    IL_014f: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0154: callvirt System.Void playerAnimatorControl::disconnectFromObject()
+    IL_0159: ldarg.0
+    IL_015a: ldfld PlayMakerFSM PlayerStats::pmDamage
+    IL_015f: ldstr "toHitFall"
+    IL_0164: callvirt System.Void PlayMakerFSM::SendEvent(System.String)
+    IL_0169: ldarg.0
+    IL_016a: ldfld PlayMakerFSM PlayerStats::pm
+    IL_016f: ldstr "toHit"
+    IL_0174: callvirt System.Void PlayMakerFSM::SendEvent(System.String)
+    IL_0179: ldarg.0
+    IL_017a: ldfld UnityEngine.Animator PlayerStats::animator
+    IL_017f: ldstr "knockBackInt"
+    IL_0184: ldc.i4.1
+    IL_0185: call System.Void BoltSetReflectedShim::SetIntegerReflected(UnityEngine.Animator,System.String,System.Int32)
+    IL_018a: ldarg.0
+    IL_018b: ldfld UnityEngine.Animator PlayerStats::animator
+    IL_0190: ldstr "knockBackTrigger"
+    IL_0195: call System.Void BoltSetReflectedShim::SetTriggerReflected(UnityEngine.Animator,System.String)
+    IL_019a: ldarg.0
+    IL_019b: ldstr "ResetHit"
+    IL_01a0: ldc.r4 1
+    IL_01a5: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_01aa: ldarg.0
+    IL_01ab: ldfld PlayerSfx PlayerStats::Sfx
+    IL_01b0: callvirt System.Void PlayerSfx::PlayHurtSound()
+    IL_01b5: ldarg.0
+    IL_01b6: call System.Void PlayerStats::CheckDeath()
+    IL_01bb: br IL_0284
+    IL_01c0: ldarg.1
+    IL_01c1: ldc.r4 15
+    IL_01c6: ble.un IL_0284
+    IL_01cb: ldarg.0
+    IL_01cc: ldc.i4.1
+    IL_01cd: stfld System.Boolean PlayerStats::isExplode
+    IL_01d2: ldarg.0
+    IL_01d3: ldstr "resetExplosion"
+    IL_01d8: ldc.r4 2.2
+    IL_01dd: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_01e2: ldarg.0
+    IL_01e3: ldc.r4 -10
+    IL_01e8: call System.Void PlayerStats::HealthChange(System.Single)
+    IL_01ed: ldarg.0
+    IL_01ee: call System.Void PlayerStats::CheckDeath()
+    IL_01f3: ldarg.0
+    IL_01f4: ldfld System.Single PlayerStats::Health
+    IL_01f9: ldc.r4 1
+    IL_01fe: bge.un IL_0204
+    IL_0203: ret
+    IL_0204: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0209: ldfld System.Boolean playerAnimatorControl::swimming
+    IL_020e: brfalse IL_0222
+    IL_0213: ldsfld playerHitReactions TheForest.Utils.LocalPlayer::HitReactions
+    IL_0218: callvirt System.Void playerHitReactions::enableHitState()
+    IL_021d: br IL_0273
+    IL_0222: ldarg.0
+    IL_0223: ldfld PlayMakerFSM PlayerStats::pmDamage
+    IL_0228: ldstr "toHit"
+    IL_022d: callvirt System.Void PlayMakerFSM::SendEvent(System.String)
+    IL_0232: ldarg.0
+    IL_0233: ldfld PlayMakerFSM PlayerStats::pm
+    IL_0238: ldstr "toHit"
+    IL_023d: callvirt System.Void PlayMakerFSM::SendEvent(System.String)
+    IL_0242: ldarg.0
+    IL_0243: ldfld UnityEngine.Animator PlayerStats::animator
+    IL_0248: ldstr "knockBackInt"
+    IL_024d: ldc.i4.0
+    IL_024e: call System.Void BoltSetReflectedShim::SetIntegerReflected(UnityEngine.Animator,System.String,System.Int32)
+    IL_0253: ldarg.0
+    IL_0254: ldfld UnityEngine.Animator PlayerStats::animator
+    IL_0259: ldstr "knockBackTrigger"
+    IL_025e: call System.Void BoltSetReflectedShim::SetTriggerReflected(UnityEngine.Animator,System.String)
+    IL_0263: ldarg.0
+    IL_0264: ldstr "ResetHit"
+    IL_0269: ldc.r4 1
+    IL_026e: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_0273: ldarg.0
+    IL_0274: ldfld PlayerSfx PlayerStats::Sfx
+    IL_0279: callvirt System.Void PlayerSfx::PlayHurtSound()
+    IL_027e: ldarg.0
+    IL_027f: call System.Void PlayerStats::CheckDeath()
+    IL_0284: ret
+
+
+# 3 match(es)

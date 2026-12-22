@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-300 prefixes from 1436 log calls.
+301 prefixes from 1448 log calls.
 
 ## `ActionRecorder`
 
@@ -1270,6 +1270,15 @@ Written by LoadingLook.cs; info / warning.
 - info `Loading look: logo <..>, font <..>.`
 - warning `Loading look: lookup failed: <ex.Message>`
 
+## `LoadStep`
+
+Meaning: Ending an older load's inventory step when a Quick load starts (T-1047): only written when it could not be hooked.
+Written by LoadStep.cs; warning.
+
+- warning `LoadStep: <ex.Message>`
+- warning `LoadStep: PlayerInventory.OnDeserialized's coroutine not found - a restart soon after another can hide and re-equip the hands.`
+- warning `LoadStep: reading the loaded bag failed: <ex.Message>`
+
 ## `Log copies`
 
 Meaning: Keeping the last sessions' LogOutput.log: where this one goes, old copies deleted; at startup a Unity crash folder beside TheForest.exe gets its session's copy + logs/unity.log (ForestOverlay-LogOutput.log / ForestOverlay-unity.log, T-0276).
@@ -2350,16 +2359,21 @@ Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.c
 ## `Savestate`
 
 Meaning: A savestate's general lines: a failure, a forced unload, ids adopted from another save.
-Written by SavestateBridge.cs, SavestateModule.cs; info / warning.
+Written by CaveMapRedraw.cs, SavestateBridge.cs, SavestateModule.cs; info / warning.
 
+- warning `Savestate: the held map could not be drawn at once: <ex.Message>`
+- info `Savestate: the held map drawn at once (<_cells> cells).`
 - info `<..>` *(declared)*
 - warning `Savestate: <..> failed: <..>`
 - warning `Savestate: ForcedUnload(<unload>) failed: <..>`
 - warning `Savestate: could not clear the build mission for <go.name>: <..>`
+- warning `Savestate: enabling the held special items failed: <..>`
 - warning `Savestate: reading held items failed: <ex.Message>`
 - warning `Savestate: reading the previously equipped items failed: <ex.Message>`
 - warning `Savestate: refused - no saved object matches this game's player ('<top.gameObject.name>' <topBefore>).`
-- warning `Savestate: stashing held items failed: <..>`
+- warning `Savestate: stashing held items failed: <..>` (x3)
+- warning `Savestate: the game's equip step is found, but not all of its extras<failed>.`
+- warning `Savestate: the game's equip step is only partly found (slots <..>, unlock <..>, view <..>, effects <..>)<failed> - held items come back as the game brings them.`
 - warning `Savestate: writing the previously equipped items failed: <ex.Message>`
 - warning `Savestate <..>: <error>`
 - warning `Savestate <_loadWhat>: <why>.`
@@ -2390,10 +2404,12 @@ Written by SavestateBridge.cs, SavestateModule.cs; info / warning.
 - warning `Savestate: removing story-spot pickups failed: <ex.Message>`
 - warning `Savestate: removing thrown spears failed: <ex.Message>`
 - warning `Savestate: removing wreck pickups failed: <ex.Message>`
+- warning `Savestate: searching the world's pickups failed: <ex.Message>`
 - info `Savestate: start state of '<s.Id>' deleted.`
 - info `Savestate: start state of '<s.Id>' is now <s.StartState> - route <..>.`
 - info `Savestate: start state of '<s.Id>' is now the slot's own save (a run preset, <name>, <..>) - <s.StartState>.`
 - warning `Savestate: the start state file of '<s.Id>' is not the one the segment expects (<s.StartState>) - recapture it to make it so.`
+- warning `Savestate: watching for late pickups failed: <ex.Message>`
 
 ## `Savestate after restoring`
 
