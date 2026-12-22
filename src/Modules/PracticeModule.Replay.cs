@@ -58,6 +58,7 @@ namespace ForestOverlay.Modules
             string menu = MenuClose.IfOpen();
             if (menu.Length > 0) Ctx.Log.LogInfo("Replay camera: " + menu + ".");
             if (OnRestartStarting != null) OnRestartStarting();
+            _labHold++;
             _keep.Drop("a replay restored a start state");
             Ctx.Practice.Mark("replay camera: start restore");
             _savestates.RestoreStartState(s, done);
@@ -74,8 +75,14 @@ namespace ForestOverlay.Modules
             return which.Length > 0 ? which + ", " + state : state;
         }
 
-        public Place HerePlace()
+        private int _labHold;   // raised when something else moves the runner: HoldForLab lets go
+
+        /// Where the runner stands. In noclip they are landed first: a restore drops noclip
+        /// where it is, and the place kept would be in the air or inside a rock. High up, the
+        /// place is where noclip began.
+        public Place HerePlace(string why)
         {
+            if (OnKeepingPlace != null) OnKeepingPlace(why);
             Place p = new Place();
             p.Position = Ctx.Player.Transform.position;
             p.Yaw = Ctx.Player.Transform.eulerAngles.y;
@@ -89,6 +96,7 @@ namespace ForestOverlay.Modules
         /// then position and look. Says what was done, for the log line.
         public string PutBack(Place p)
         {
+            _labHold++;
             string note = CaveNow().Same(p.Cave) ? "" : SwitchCave(p.Cave);
             string area = _areas.ForTeleport(p.Position);
             if (area.Length > 0) note += (note.Length > 0 ? ", " : "") + area;
@@ -109,18 +117,22 @@ namespace ForestOverlay.Modules
         }
 
         /// The lab's floor is not there until its scene is in: held where
-        /// they stood till then (as a restore's EndgameFirst does).
+        /// they stood till then (as a restore's EndgameFirst does), or till a
+        /// teleport, noclip, a restore or a run start has them.
         private IEnumerator HoldForLab(Vector3 at)
         {
             float start = Time.realtimeSinceStartup;
+            int hold = _labHold;
             // The trigger starts its load 0.5 s after ForceLoad.
             while (Time.realtimeSinceStartup - start < 30f &&
                    (Time.realtimeSinceStartup - start < 1f || !EndgameLoader.Settled()))
             {
+                // A save or a capture only reads him: he is held through it, or he falls.
+                if (hold != _labHold || Ctx.Run.Active || (ReplayStartBusy && !_savestates.Capturing)) yield break;
                 if (Ctx.Player.Found) Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation);
                 yield return null;
             }
-            Ctx.Bridge.EndFall();
+            if (hold == _labHold) Ctx.Bridge.EndFall();
         }
     }
 }

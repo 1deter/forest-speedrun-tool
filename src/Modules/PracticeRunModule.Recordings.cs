@@ -65,7 +65,6 @@ namespace ForestOverlay.Modules
         private int _namesVersion;      // moves when a name the bar could not give may be there now
         private bool _namesMissing;
         private float _namesRetryAt;
-        private int[] _replayEndOf = new int[0];   // (action * 2 + negative) -> the watched run's end, -1 none
 
         // The value chooser.
         private ConfigEntry<string> _valuesCfg;
@@ -393,46 +392,24 @@ namespace ForestOverlay.Modules
         {
             GameActions.ReplayHeld = null;
             GameActions.ReplayPressed = null;
+            if (run == null || run.Keys == null) return;
+            // The table is built on first use: after a restart nothing may have asked for it yet
+            // (T-0971). Still not built: TickReplayCamera asks again.
+            GameActions.Ensure(Ctx.Log);
             InputActionTable table = GameActions.Table;
-            if (run == null || run.Keys == null || table == null) return;
-            int n = table.ActionCount * 2;
-            if (_replayEndOf.Length != n) _replayEndOf = new int[n];
-            for (int i = 0; i < n; i++) _replayEndOf[i] = -1;
-            // which recorded inputs the run ever pressed (T-0783: the input overlay shows only those)
-            if (_replayPressedIdx.Length < run.Keys.Names.Length) _replayPressedIdx = new bool[run.Keys.Names.Length];
-            for (int i = 0; i < _replayPressedIdx.Length; i++) _replayPressedIdx[i] = false;
-            for (int i = 0; i < run.Keys.Changes.Count; i++)
-            {
-                KeyChange ch = run.Keys.Changes[i];
-                if (ch.Down && ch.Index >= 0 && ch.Index < _replayPressedIdx.Length) _replayPressedIdx[ch.Index] = true;
-            }
-            for (int e = 0; e < run.Keys.Names.Length; e++)
-            {
-                int sign;
-                int a = table.IndexOf(KeyTrack.ActionOf(run.Keys.Names[e], out sign));
-                if (a >= 0) _replayEndOf[a * 2 + (sign < 0 ? 1 : 0)] = e;
-            }
+            if (table == null) return;
+            _replayKeyMap.Build(table, run.Keys);
             _keysCache.Seek(run.Keys, _clock.T);
             GameActions.ReplayHeld = _replayHeldFn;
             GameActions.ReplayPressed = _replayPressedFn;
         }
 
-        private bool[] _replayPressedIdx = new bool[0];
+        private readonly ReplayKeyMap _replayKeyMap = new ReplayKeyMap();
         private Func<int, int, bool> _replayPressedFn;
 
-        private bool ReplayPressedAt(int action, int sign)
-        {
-            int k = action * 2 + (sign < 0 ? 1 : 0);
-            if (k < 0 || k >= _replayEndOf.Length) return false;
-            int e = _replayEndOf[k];
-            return e >= 0 && e < _replayPressedIdx.Length && _replayPressedIdx[e];
-        }
+        private bool ReplayPressedAt(int action, int sign) { return _replayKeyMap.Pressed(action, sign); }
 
-        private bool ReplayHeld(int action, int sign)
-        {
-            int k = action * 2 + (sign < 0 ? 1 : 0);
-            return k >= 0 && k < _replayEndOf.Length && _keysCache.Held(_replayEndOf[k]);
-        }
+        private bool ReplayHeld(int action, int sign) { return _keysCache.Held(_replayKeyMap.EndOf(action, sign)); }
 
         // --- the Runs tab: recordings -------------------------------------------------
 

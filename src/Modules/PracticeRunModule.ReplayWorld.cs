@@ -88,7 +88,7 @@ namespace ForestOverlay.Modules
                 // At the title the player is the menu's own stand-in: no place to keep.
                 _fromTitle = atTitle;
                 _titleSpot = null;
-                if (!atTitle) _before = _practice.HerePlace();
+                if (!atTitle) _before = _practice.HerePlace("a replay");
                 _armedBefore = !atTitle && _timer.Run.Recorder.State == RunRecorder.RunState.Armed ? _timer.Segment : null;
                 _armSourceBefore = _timer.ArmSource;
                 _placeKept = true;

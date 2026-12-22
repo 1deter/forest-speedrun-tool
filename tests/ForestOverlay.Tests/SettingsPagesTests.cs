@@ -96,6 +96,8 @@ namespace ForestOverlay.Tests
         [InlineData("run.abort", true, KeyPage.PracticeRuns)]
         [InlineData("practice.goToSpot", true, KeyPage.PracticeRuns)]
         [InlineData("debug.freecam", true, KeyPage.PracticeRuns)]
+        [InlineData("debug.noclip", true, KeyPage.PracticeRuns)]
+        [InlineData("debug.fullbright", true, KeyPage.PracticeRuns)]
         [InlineData("paint.undo", true, KeyPage.Paint)]
         [InlineData("timer.free.startStop", false, KeyPage.Timer)]
         [InlineData("timer.free.undoSplit", true, KeyPage.Timer)]

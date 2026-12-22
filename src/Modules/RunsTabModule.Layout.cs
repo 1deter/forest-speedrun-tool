@@ -322,7 +322,7 @@ namespace ForestOverlay.Modules
 
             // --- messages, each under its control ---
             // The row is always there (one line tall): a message appearing, changing or
-            // going moves nothing. The Compare to note is one clipped line in that row;
+            // going moves nothing. The Compare to note wraps in that row (a second line grows it);
             // the start note (a state, not a flash) may be taller and then the row is.
             float my = dropBottom;
             float lineEnd = my + MsgRowH;
@@ -338,7 +338,9 @@ namespace ForestOverlay.Modules
                 {
                     float nx = cmpX, room = (startNote.Length > 0 ? sx - 8f : w) - nx;
                     if (room < 200f) { nx = 0f; room = (startNote.Length > 0 ? sx - 8f : w); }
-                    T(nx, my, Mathf.Max(60f, room), MsgRowH, note, 12, TextAnchor.MiddleLeft, CDim);
+                    // wrapped: a board's reason is any length (T-1068); one line stays inside the reserved row
+                    float nh = DimText(nx, my, Mathf.Max(60f, room), note);
+                    if (nh > MsgRowH + 4f) lineEnd = Mathf.Max(lineEnd, my + nh);
                 }
             }
             y = lineEnd + 4f;
@@ -463,15 +465,12 @@ namespace ForestOverlay.Modules
             if (_timer == null) return;
             if (p == 5)
             {
-                // the board run is the current pick (the item is only listed while it is): say so
-                BoardComparison now = _timer.BoardComparisonNow;
-                if (now != null) SayCompare("Compare to: " + now.Name.ToUpperInvariant() + ".");
-                return;
+                return;   // the board run is the current pick already; the list shows it (T-1068)
             }
             if (p < 0 || p > 3) return;
             Reference kind = p == 1 ? Reference.Last : p == 2 ? Reference.Average : p == 3 ? Reference.BestSegments : Reference.Best;
-            if (CompareToOwn(kind)) SayCompare("Compare to: " + RunsBoard.CompareName(kind, null) + ".");
-            else SayCompare("Compare and Watch: after this run.");
+            // the list shows the new pick; only a refusal is said (T-1068)
+            if (!CompareToOwn(kind)) SayCompare("Compare and Watch: after this run.");
         }
 
         // The comparison's name as the tab words it: "last", or the board runner as the board shows it.
@@ -701,7 +700,6 @@ namespace ForestOverlay.Modules
             string n = r != null && !string.IsNullOrEmpty(r.Name) ? r.Name.ToUpperInvariant() : _ownNameUpper;
             return n.Length > 0 ? n : "LOCAL";
         }
-        private float _linkMsgUntil;
         private int _ageMin = -1;
         private string _ageS = "";
 
@@ -786,14 +784,10 @@ namespace ForestOverlay.Modules
                 if (lx < filtersEnd) { lx = Mathf.Max(0f, w - total); ly = y + 24f; }
                 Rect lr = new Rect(lx, ly, total, 20f);
                 bool lhot = Hover(lr);
-                if (Time.unscaledTime < _linkMsgUntil)
-                    T(Mathf.Max(0f, w - 260f), ly, 260f, 20f, "Opening it in the browser...", 12, TextAnchor.MiddleRight, CGrey);   // in the link's place: nothing moves
-                else
-                {
-                    T(lx, ly, _linkW, 20f, _linkS, 12, TextAnchor.MiddleRight, lhot ? CHover : CDim);
-                    if (Repaint) ArrowUpRight(lx + _linkW + 5f, ly + 5f, lhot ? Col(CHover) : UiKit.DimColour);
-                    if (Click(lr)) OpenBoardPage(b, cat, diff);
-                }
+                // the link stays: the browser opening is the answer (T-1068)
+                T(lx, ly, _linkW, 20f, _linkS, 12, TextAnchor.MiddleRight, lhot ? CHover : CDim);
+                if (Repaint) ArrowUpRight(lx + _linkW + 5f, ly + 5f, lhot ? Col(CHover) : UiKit.DimColour);
+                if (Click(lr)) OpenBoardPage(b, cat, diff);
                 if (ly > y) y += 24f;
             }
             y += 28f;
@@ -911,7 +905,6 @@ namespace ForestOverlay.Modules
             if (string.IsNullOrEmpty(site)) return;
             string url = CategoryBoard.PageUrl(site, cat.Id, diff);
             Ctx.Log.LogInfo("Runs tab: website board opened - " + url + ".");
-            _linkMsgUntil = Time.unscaledTime + 3f;
             try { Application.OpenURL(url); }
             catch (Exception ex) { Ctx.Log.LogWarning("Runs tab: website board not opened - " + ex.Message); }
         }
@@ -927,14 +920,14 @@ namespace ForestOverlay.Modules
             string msg = null;
             int col = CGrey;
             bool offerCheck = false;
-            if (b.NoSite) msg = "No website address is set (Settings), so the board cannot load.";
-            else if (b.NeedsUploads) msg = "This list needs Upload on (Settings > General): it shows the runs sent to the website.";
+            if (b.NoSite) msg = "No website address.";
+            else if (b.NeedsUploads) msg = "Needs sending on (Settings > GENERAL).";
             else if (d == null && b.Asking) msg = "Loading the board...";
             else if (d == null && b.Error.Length > 0) { msg = "BOARD NOT LOADED: " + b.Error + "."; col = CRed; offerCheck = true; }
             else if (d == null && b.NotAsked) { msg = "The board has not been checked yet."; offerCheck = true; }
             else if (d == null) msg = "Loading the board...";
             else if (d.Runs.Count == 0) { msg = emptyShown ? null : "NO RUNS YET."; offerCheck = !_ctxRefresh(); }
-            else if (b.Error.Length > 0) { msg = "BOARD NOT LOADED: " + b.Error + ". Showing the last answer."; col = CRed; offerCheck = true; }
+            else if (b.Error.Length > 0) { msg = "BOARD NOT LOADED: " + b.Error + "."; col = CRed; offerCheck = true; }
             else if (!_ctxRefresh()) offerCheck = true;
             if (msg != null)
             {
@@ -1115,8 +1108,7 @@ namespace ForestOverlay.Modules
             if (comparing)
             {
                 Reference back = _timer.PreviousOwnKind;
-                if (CompareToOwn(back)) SayCompare("Compare to: " + RunsBoard.CompareName(back, null) + ".");
-                else _pickMsg = "Compare and Watch: after this run.";
+                if (!CompareToOwn(back)) _pickMsg = "Compare and Watch: after this run.";
                 return;
             }
             _pickMsg = "";
@@ -1299,7 +1291,7 @@ namespace ForestOverlay.Modules
                 y += 28f;
             }
             // its own row, always there: "Reading the saved runs..." / the read failing come and go in it
-            string own = OwnLoading ? "Reading the saved runs..." : OwnFailed(_board.CategoryId) ? "The saved runs could not be read (see the log)." : "";
+            string own = OwnLoading ? "Reading the saved runs..." : OwnFailed(_board.CategoryId) ? "Saved runs not loaded." : "";
             if (own.Length > 0) T(0, y, w, MsgRowH, own, 12, TextAnchor.MiddleLeft, OwnLoading ? CDim : CRed);
             return y + MsgRowH;
         }
@@ -1394,7 +1386,7 @@ namespace ForestOverlay.Modules
                 return;
             }
             Ctx.Log.LogInfo("Runs tab: speedrun.com run opened - " + url + ".");
-            _pickMsg = "Opening it in the browser...";
+            _pickMsg = "";   // the browser opening is the answer (T-1068)
             try { Application.OpenURL(url); }
             catch (Exception ex) { Ctx.Log.LogWarning("Runs tab: speedrun.com run not opened - " + ex.Message); }
         }

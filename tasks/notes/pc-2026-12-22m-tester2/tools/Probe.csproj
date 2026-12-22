@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net35</TargetFramework><AssemblyName>$(PName)</AssemblyName><LangVersion>latest</LangVersion><Optimize>true</Optimize><NoWarn>CS0649;MSB3277</NoWarn></PropertyGroup>
+<ItemGroup><Reference Include="ForestOverlay"><HintPath>C:\ForestCopies\2\BepInEx\plugins\ForestOverlay.dll</HintPath><Private>false</Private></Reference>
+<Reference Include="ForestOverlay.Practice"><HintPath>C:/ForestCopies/2/BepInEx/plugins/ForestOverlay.Practice.dll</HintPath><Private>false</Private></Reference>
+<Reference Include="UnityEngine"><HintPath>C:/ForestCopies/2/TheForest_Data/Managed/UnityEngine.dll</HintPath><Private>false</Private></Reference></ItemGroup>
+<ItemGroup><PackageReference Include="BepInEx.Core" Version="5.4.21" /><PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net35" Version="1.0.3" PrivateAssets="all" /></ItemGroup></Project>
