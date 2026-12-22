@@ -16,7 +16,7 @@ Nothing here was proved live.
 | | missing kinds, A10 to A12 (cannibal actions, sounds, effects) | not started |
 | `world-3-clock-weather.md` | T-1210 block 3: clock, weather, sway, clouds, birds' time | done (IL) |
 | `world-1-trees-pickups.md` | T-1210 block 1: trees, bushes, pickups | done (IL) |
-| `world-2-doors-devices.md` | T-1210 block 2: doors, elevators, crates, endgame | part done, its *Still open* list is next |
+| `world-2-doors-devices.md` | T-1210 block 2: doors, elevators, crates, endgame | done (IL) |
 | | T-1210 blocks 5, 4, 6 | not started |
 
 Reading tip: the old UnityScript classes (`TurnOffLeaves`, `SuitCase`, `Berry`,
