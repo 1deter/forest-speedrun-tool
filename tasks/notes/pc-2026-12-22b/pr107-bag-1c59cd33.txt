@@ -1,0 +1,99 @@
+counts after a clean restart (axe+lighter at capture): 1.0 1.0 20.0 100.0 0.0 1.0 90.2001
+the same with a stick pulled out: 1.0 1.0 20.0 100.0 0.0 1.0 90.1001
+axe+lighter out, stick pressed 0.1 s in
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.2001
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Axe Plane (equipped), 0 ms after the load.
+   log: the right hand emptied for the capture's
+   log: o   :ForestOverlay] Inventory full message hidden: item 57 - the game's re-equip after a restore fell back to adding it, and it was already held or in the bag (nothing changed).
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Axe Plane (equipped past its cap), 368 ms after the load, one too many taken out of the bag: Axe Plane.
+axe+lighter out, stick pressed 0.3 s in
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 19.0 100.0 0.0 1.0 90.2001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Axe Plane (equipped past its cap), 634 ms after the load, one too many taken out of the bag: Axe Plane, Stick.
+stick out, axe pressed 0.1 s in
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.2001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: the right hand emptied for the capture's
+stick out, axe pressed 0.3 s in
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.2001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Axe Plane (equipped), 0 ms after the load.
+   log: the right hand emptied for the capture's
+axe+lighter out, stick pressed 0.20 s in (repeat)
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.2001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: o   :ForestOverlay] Inventory full message hidden: item 57 - the game's re-equip after a restore fell back to adding it, and it was already held or in the bag (nothing changed).
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Axe Plane (equipped past its cap), 460 ms after the load, one too many taken out of the bag: Axe Plane.
+axe+lighter out, stick pressed 0.30 s in (repeat)
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 19.0 100.0 0.0 1.0 90.2001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Axe Plane (equipped past its cap), 635 ms after the load, one too many taken out of the bag: Axe Plane, Stick.
+axe+lighter out, stick pressed 0.30 s in (repeat)
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 19.0 100.0 0.0 1.0 90.2001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Axe Plane (equipped past its cap), 633 ms after the load, one too many taken out of the bag: Axe Plane, Stick.
+axe+lighter out, stick pressed 0.45 s in (repeat)
+   hands: +0.00 80,48 | +0.66 57,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.2001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+at the capture with a stick in hand: 1.0 1.0 20.0 100.0 0.0 1.0 90.1001
+stick capture, clean restart
+   hands: +0.00 57,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 89.9001
+   log: held at capture: Stick (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+stick capture, axe pressed 0.1 s in
+   hands: +0.00 57,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 89.9001
+   log: o   :ForestOverlay] Inventory full message hidden: item 80 - the game's re-equip after a restore fell back to adding it, and it was already held or in the bag (nothing changed).
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Stick (equipped past its cap), 295 ms after the load, one too many taken out of the bag: Stick.
+stick capture, axe pressed 0.3 s in
+   hands: +0.00 57,48
+   counts axe lighter stick | health armor coldarmor stamina: 0.0 1.0 20.0 100.0 0.0 1.0 90.0001
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Stick (equipped past its cap), 562 ms after the load, one too many taken out of the bag: Stick, Axe Plane.
+stick capture, stick pressed 0.1 s in
+   hands: +0.00 57,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 89.9001
+   log: held at capture: Stick (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+stick capture, stick pressed 0.3 s in
+   hands: +0.00 57,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 89.9001
+   log: held at capture: Stick (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+at the capture with the book open: 1.0 1.0 20.0 100.0 0.0 1.0 90.0001
+book capture, restart #1
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 89.8001
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Axe Plane (equipped from the bag), 0 ms after the load, one too many taken out of the bag: Lighter.
+book capture, restart #2
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 89.8001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load, one too many taken out of the bag: Axe Plane, Lighter.
+at the capture mid-blueprint: 1.0 1.0 20.0 100.0 0.0 1.0 89.9001
+mid-blueprint capture, restart #1
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 89.8001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+mid-blueprint capture, restart #2
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 89.8001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+mid-blueprint (LeafShelter): = True  (Boolean) = #-279846 'Ghost_LeafShelter(Clone)'  (GameObject), held ['48', '199', '299']
+at the capture: 1.0 1.0 20.0 100.0 0.0 1.0 89.9001
+real mid-blueprint capture, restart #1
+   hands: +0.00 48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 89.6001
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   build mode, ghost: = True  (Boolean) = #-284058 'Ghost_LeafShelter(Clone)'  (GameObject)
+real mid-blueprint capture, restart #2
+   hands: +0.00 48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 89.6001
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   build mode, ghost: = True  (Boolean) = #-287968 'Ghost_LeafShelter(Clone)'  (GameObject)

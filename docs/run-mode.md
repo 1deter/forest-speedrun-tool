@@ -206,15 +206,27 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   T-0947: a mouse moved under it turned the camera the runner got at
   control), and Esc's button-down reads false (T-0949: it opened the
   pause menu behind the loading screen and hung the start). At control
-  the game's slot is set to none, as a
+  the runner is given the plane axe by the game's own call, as a
+  category save's load gives it (T-1061, decisions.md *Answers
+  2026-12-21*; the log's `plane axe given (item 80, ...)`, or `plane axe
+  NOT given (<why>)` with a warning - the start goes on and the axe is
+  still in the plane; quiet as the load is: the game's "plane axe
+  collected" line is skipped for that one call, a prefix on
+  `HudGui.ToggleGotItemHud`, and the 100% list's pick-up notice takes
+  the axe as its baseline through `RestoreClock`), and the game's slot is set to none, as a
   preset load does (a New Game keeps the slot the menu last used): a
   save in the run asks for a slot, and picking one that holds a save
   asks before overwriting. Silent: FMOD's master channel group muted from
   the click to control; sounds started during the fast-forward are put
   where a 1x run has them (`Game/CutsceneAudio`). The hash (the report's
   start state) is SHA-256 of `newgame <D> <spawn> mechanism <n>`
-  (`RunPreset.NewGameMechanism`, raised when the skip or fast-forward
-  changes). Log `New game start: ...` (the pick `index n of 12,
+  (`RunPreset.NewGameMechanism`, raised when the skip, the fast-forward
+  or what the start gives changes; 7 since the plane axe, T-1061). The
+  site judges a report's hash at every view against
+  `RunPreset.AcceptedMechanisms`: 7, and 6 too - the same world, the axe
+  taken by hand - so a run from v0.24.486 or older keeps its green line
+  with "Earlier tool version: the start did not give the plane axe."
+  Mechanisms 1-5 read red, as they did before. Log `New game start: ...` (the pick `index n of 12,
   crashSite n, the skipped draw made`; `control after N s (fast-forward
   N s real time, N frames); clock <s since the level load> s, time of day
   <degrees>; Health 28, Energy 10, at x, y, z; muted N frames; slot <was>
