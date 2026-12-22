@@ -1,0 +1,6 @@
+id       = s-71a000000001
+name     = x7 lake
+category = Segments
+spawn    = 600.00 62.60 357.00 90.00 0.00
+start    = event first-input
+end      = box 600.00 64.00 330.00 30.00 60.00 4.00
