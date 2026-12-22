@@ -152,6 +152,11 @@ namespace ForestOverlay.Game
         private object _heldFor;
         // When first-input fires: the edge logic (Data/FirstInputGate, tested).
         private readonly FirstInputGate _firstInput = new FirstInputGate();
+        // What a practice spot's first input is not (Data/InputGuard, tested);
+        // off for run mode's own start.
+        private readonly InputGuard _guard = new InputGuard();
+        private bool _guarded;
+        private KeyCode _launchKey;
         private int _rope = -1;                           // -1 unknown, 0 off, 1 on
         private string _ride;                             // null = not read since a load
         private bool _rideWasDirty;
@@ -274,6 +279,7 @@ namespace ForestOverlay.Game
             _lastDelayed = false;
             _hasLastPos = false;
             _firstInput.Forget();
+            _guard.Forget();
             _rope = -1;
             _ride = null;
             _rideWasDirty = false;
@@ -421,7 +427,7 @@ namespace ForestOverlay.Game
             }
             if (_startActions == null && p != null) _startActions = StartActions();
             bool active = false;
-            if (p != null && _held != null && _startActions != null)
+            if (p != null && _held != null && _startActions != null && !(_guarded && _guard.MovementOnly))
                 for (int i = 0; i < _startActions.Length && !active; i++) active = _held(_startActions[i]);
             if (!active) active = Mathf.Abs(_axis("Horizontal")) > 0.1f || Mathf.Abs(_axis("Vertical")) > 0.1f;
             return active;
@@ -435,6 +441,7 @@ namespace ForestOverlay.Game
         private void PollInput()
         {
             if (_getAxis == null || _button == null || _actions == null) return;
+            if (_guarded) _guard.Update(Cursor.visible, Input.anyKey, Input.anyKeyDown, LaunchDown);
             bool blocked = _jumped || Cursor.visible;
             bool active = !blocked && ReadActive();
             if (_firstInput.Update(active, blocked, Time.unscaledTime))
@@ -450,8 +457,30 @@ namespace ForestOverlay.Game
         /// (Plugin.Update), so the event lands in the control frame itself.
         public void RearmFirstInput()
         {
+            _guarded = false;
             _firstInput.Rearm();
         }
+
+        /// A practice spot was placed (T-1286). `launchKey`: the key that did
+        /// it (None: another way) - while it is still down only movement is a
+        /// first input, the same for a click or key still down from a menu
+        /// (Data/InputGuard); also what the restart hold ends on.
+        public void SpotPlaced(KeyCode launchKey)
+        {
+            _guarded = true;
+            _launchKey = launchKey;
+            _guard.Placed(LaunchDown);
+        }
+
+        /// The placed spot starts on the first input: the next input down
+        /// fires it, held through the placement or not, and it stays primed
+        /// until one has. Call after the arming.
+        public void AwaitFirstInput()
+        {
+            _firstInput.Rearm(true);
+        }
+
+        private bool LaunchDown { get { return _launchKey != KeyCode.None && Input.GetKey(_launchKey); } }
 
         // Every Rewired action's id but the camera's and the pause menu's,
         // read once Rewired has its actions (null until then: tried again).

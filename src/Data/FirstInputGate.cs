@@ -16,6 +16,12 @@ namespace ForestOverlay.Data
     // it arms the clock at control: the next reading that is the game's
     // fires if an input is down, whatever was held before; with nothing
     // held, the first press does.
+    //
+    // A practice spot that starts on the first input has the same hole at
+    // every restart (author, 2026-12-22, T-1286: a movement key held through
+    // it moved him freely with no clock), and more ways into it: a press
+    // within the still time, a placement or a cursor in the frame of the
+    // press. Rearm(true) stays primed until the event has fired.
     // ------------------------------------------------------------------
     public sealed class FirstInputGate
     {
@@ -25,6 +31,7 @@ namespace ForestOverlay.Data
         private float _idleSince = -1f;
         private bool _fired = true;
         private bool _rearmed;
+        private bool _untilFired;
 
         /// The event has fired and waits for the still time (or nothing
         /// was read since a load).
@@ -38,15 +45,19 @@ namespace ForestOverlay.Data
         {
             _fired = true;
             _rearmed = false;
+            _untilFired = false;
             _idleSince = -1f;
         }
 
         /// A run's clock was armed at control: an input that is down on the
         /// next reading of the game's fires. Readings that are not the
-        /// game's (`blocked`) keep it waiting; Forget drops it.
-        public void Rearm()
+        /// game's (`blocked`) keep it waiting; Forget drops it. `untilFired`
+        /// (a practice spot): a reading with nothing down keeps it too, so
+        /// nothing that blocks a reading later can lose the first input.
+        public void Rearm(bool untilFired = false)
         {
             _rearmed = true;
+            _untilFired = untilFired;
             _idleSince = -1f;
         }
 
@@ -61,7 +72,7 @@ namespace ForestOverlay.Data
                 _idleSince = -1f;
                 return false;
             }
-            if (_rearmed) { _rearmed = false; _fired = false; }
+            if (_rearmed) { _rearmed = _untilFired && !active; _fired = false; }
 
             if (!active)
             {
@@ -73,6 +84,46 @@ namespace ForestOverlay.Data
             if (_fired) return false;
             _fired = true;
             return true;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // What must not count as a practice spot's first input (T-1286): the
+    // press that made the restart, still down when the wait begins (Restart
+    // bound to R, a key of the game's), and whatever was pressed in a menu
+    // and is still down when it closes (the click on GO, Enter in the
+    // search). While one of those is down only movement counts: movement
+    // moves the player, so the clock must run whatever else is held.
+    // Pure; Game/WorldEvents feeds it once a frame.
+    // ------------------------------------------------------------------
+    public sealed class InputGuard
+    {
+        private bool _launch, _menu;
+
+        /// Only a movement input counts as the first input now.
+        public bool MovementOnly { get { return _launch || _menu; } }
+
+        /// A spot was placed; `launchDown`: the key that did it is still down.
+        public void Placed(bool launchDown)
+        {
+            _launch = launchDown;
+        }
+
+        /// `cursor`: a cursor is on screen; `anyDown`: a key or button is
+        /// down; `newPress`: one went down this frame (a press made in the
+        /// game is the game's, whatever is still held from a menu);
+        /// `launchDown`: the key that placed the spot is down.
+        public void Update(bool cursor, bool anyDown, bool newPress, bool launchDown)
+        {
+            if (!launchDown) _launch = false;
+            if (cursor) _menu = anyDown;
+            else if (!anyDown || newPress) _menu = false;
+        }
+
+        public void Forget()
+        {
+            _launch = false;
+            _menu = false;
         }
     }
 }
