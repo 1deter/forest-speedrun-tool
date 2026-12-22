@@ -44,6 +44,18 @@ namespace ForestOverlay.Data
                    TriggerEvaluator.EventMatches(start.EventName, TriggerParser.FirstInput);
         }
 
+        /// Whether an arming primes the first input, so that a key already
+        /// down starts the clock (T-1346): a placement. An edit of a spot that
+        /// waits needs none, it is still primed. Not where the runner is on the move and the clock was
+        /// just stopped or is resumed: an abort with a key held would start
+        /// the next attempt at once, and so would an edit made during a run,
+        /// which re-arms when it finishes. There the next new press starts it.
+        public static bool PrimesFirstInput(string cause)
+        {
+            return cause != "abort" && cause != "reload" && cause != "checkpoints edited" && cause != "segment edit" &&
+                   cause != "checkpoint restore" && cause != "checkpoint restore failed";
+        }
+
         /// Seconds of a cursor on screen with no window or pause menu of
         /// ours or the game's open, after which the hold gives up: the
         /// reader cannot see input then (Cursor.visible stays true under

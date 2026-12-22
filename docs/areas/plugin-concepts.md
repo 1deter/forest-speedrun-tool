@@ -119,6 +119,12 @@ concept before changing its feature. Where the code lives:
   ended by a death, leaving the segment, no reader, or 2 s of a cursor
   with no window / pause menu. A toast says why you are held. Log:
   `Run '<id>': held after the restart` / `hold ended (<reason>)`.
+  A key held through the restart counts: the first-input event stays primed
+  from the placement (a Go too) until it has fired, so he never moves with
+  the clock standing. The restart key's own press and a click or key still
+  down from a menu count only once released; movement always counts
+  (T-1346, `Data/FirstInputGate`, `InputGuard`). At a spot on the ground he
+  stands through the wait: no fall, no landing (T-1347).
 - **A finish shows the results panel** (`Data/RunResults`), auto-restart
   or not; it closes when the next run's clock starts. A run resumed from
   a checkpoint gets one too: only the rows it ran, golds among them, "from
@@ -208,6 +214,11 @@ concept before changing its feature. Where the code lives:
   Practice only, refused in run mode.
   `event` triggers fire from `Game/GameEvents`; the segment editor steps
   through the known names with `<` `>`.
+- **A zone holds while any part of the body touches it** (author,
+  2026-12-22, T-1348; `Data/PlayerBody`, tested): an upright cylinder round
+  the player object, feet to head, lower when crouched, 0.66 m round
+  him. Entering fires at the first touch; a start zone he spawns in
+  starts the clock when the middle of the body leaves it. Why not the hitbox or the bones: decisions.md.
 - **Split order** (`Data/SplitSequence`, v0.22.7, tested): the start fires
   on *crossing*; checkpoints fire **in order**, and **the end only once all
   have fired** (reached early, it says which checkpoint is missing; F12

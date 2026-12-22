@@ -3665,6 +3665,84 @@ finish counts as a new best.
   the key caps stay with the pause menu open, where the keys work. Copy link
   went with them; F4 opens the run's page.
 
+## The first input and the wait (author, 2026-12-22, project chat; T-1346, T-1347)
+
+- **The author:** "if you hold a movement input through the restart, you can
+  move freely without triggering the clock, and only trigger it once all
+  movement keys are released together and then a movement key is pressed
+  again". The wait ended on any key that was down, the start event wanted a
+  new press after 0.25 s without one. Now the start is primed by the
+  placement and the first reading with an input down fires it, held or new.
+- The thread's choices: what is down from the restart itself is not a first
+  input (Restart bound to a key of the game's, the click on GO, Enter in the
+  search), until it is released; movement counts even then, because it moves
+  him. A Go is primed the same way, as nothing holds him there. Looking
+  around and Esc stay out, as before. Run mode's own start is unchanged. An abort
+  or an edit does not prime it (a spot that waits stays primed): there he is on the
+  move, and a held key would start the next attempt at once.
+- **The author:** the wait "puts the player incorrectly into a free-fall
+  state, which raises the viewmodel and plays a ground hitting noise when the
+  spot was not captured that way". Cause (IL, and seen live by tester-3: the fall
+  state one frame after the body is held, the jump pose 0.2 s later, the
+  landing sound 0.07 s after the first input; the height never changes): one
+  physics step without ground contact after the placement starts the game's
+  fall, and a held body never lands. With ground within 0.15 m under him the
+  hold ends that fall by the game's own soft landing and lets him go standing;
+  with none (captured in the air) his fall stays as it was. The wait counts
+  as no air time for the landing sound in either case.
+
+## Zones and the body (author, 2026-12-22, project chat; T-1348)
+
+- **The author:** "any touch of the character's playermodel or hitbox should
+  be enough to trigger it (probably the playermodel, because the collision
+  hitbox seems to trail ahead a little?)". Until now one point fired it: the
+  middle of the body.
+- **What touches: a fixed upright cylinder at the model's root**, feet to
+  head (4.7 m, 3 m crouched), radius 0.66 m (`GhostBody.TouchRadius`). Measured
+  on the PC (tester-3, 2026-12-22): the capsule's own radius is 0.66, and that
+  is where the model ends in front too - at a sprint the toe joint reaches
+  0.53 m ahead of the root, the hands 0.13, the head stays 0.1 to 0.5 behind.
+  Outside it: hands hanging at the sides (0.9) and the back leg of a sprint
+  (up to 2.2 m behind). Not the hitbox:
+  the game moves it 0.4 m forward when the runner looks down (game-notes), so
+  a time would depend on the view; that also fits what he noticed. Not the model's bones: hands
+  and feet swing with the step and the held item, so the same crossing would
+  split at different moments, and the run file does not read them. Cost: one
+  position, two collider numbers and a few multiplications a frame, nothing
+  allocated.
+- **Leaving a start zone he spawns in is unchanged** (the thread's choice,
+  his to overturn; it departs from T-1348's first contract, "stops when no
+  part does"): the clock starts when the middle of the body goes out. Waiting for all of him to be out was
+  built first and taken back: it started the clock with him already in, or
+  past, a zone set close behind, and gave shorter times for no gain (the
+  checker's rounds 2 to 4).
+- **What it does to times.** An end or a checkpoint comes earlier by the
+  radius: 0.05 s at a sprint (13.5 m/s), 0.10 s at a walk (6.5 m/s). A start
+  by leaving a zone or on first input does not move, so such a segment gets
+  that much shorter; a start by walking into a zone comes earlier too, and
+  the total stays about the same. A zone entered from above or below fires
+  up to 2.35 m sooner.
+- **Old times are kept** (the thread's choice, his to overturn): the route
+  fingerprint does not change, so old and new times share a board and the new
+  rule is slightly favoured. Nothing is published yet, and retiring every
+  zone spot's times for less than 0.2 s would cost more. Official
+  runs start and end on game events and do not change. Recorded paths and
+  run files do not change.
+- **A zone he already touches from outside** (the spawn just beside the start
+  zone, the end zone a step past the start or right under it) fires as before
+  the change: when the middle of the body goes in, or at the next touch once
+  he has let go of it. Firing at that first touch would start or finish the
+  run standing still; waiting for him to leave first would never fire (the
+  checker found that one). A start zone lower than his middle counts by its
+  outline on the ground: with his feet in it he is in it, and leaving the
+  outline starts the clock. Walking into the start
+  zone starts the clock at the touch, but the zones after it wait until his
+  middle is in the start zone too: with his middle in both then (a loop,
+  whose end lies about the start zone) he must leave the end first, exactly
+  where he had to with a point. He has left it once his middle is out.
+  His middle never reaches a start zone lower than it: there the zones after
+  it stop waiting as soon as he stands in it clear of them.
+
 ## Run lines at the feet (author, 2026-12-22, project chat)
 
 "Run lines should be drawn at the feet rather than the middle of the
