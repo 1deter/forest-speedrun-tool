@@ -104,8 +104,8 @@ namespace ForestOverlay.Tests
             Assert.Equal(82.5f, r.At(5.15f).View, 0);
             Assert.Equal(70f, r.At(7f).View, 1);
             Assert.Equal(95f, r.At(15f).View, 1);
-            Assert.Equal(95f, r.NormalView(20f), 1);
-            Assert.Equal(0f, Hit().NormalView(20f));   // an older run
+            Assert.Equal(95f, r.NormalView(20f, null), 1);
+            Assert.Equal(0f, Hit().NormalView(20f, null));   // an older run
             Assert.Equal(0f, Hit().At(10f).View);
             r.Add(21f, new ScreenFxState { View = float.NaN });
             Assert.Equal(95f, r.At(21f).View, 1);
@@ -117,7 +117,27 @@ namespace ForestOverlay.Tests
             ScreenFxTrack t = new ScreenFxTrack();
             for (int i = 0; i < 90; i++) t.Add(i / 30f, new ScreenFxState { View = 80f });
             Assert.Single(t.Keys);
-            Assert.Equal(80f, t.NormalView(3f));
+            Assert.Equal(80f, t.NormalView(3f, null));
+        }
+
+        [Fact]
+        public void TheBookIsNotTheNormalViewHoweverLong()
+        {
+            MenuTrack m = new MenuTrack();
+            m.Set(5f, MenuTrack.View, "Book");
+            m.Set(9f, MenuTrack.View, "");
+            Assert.Equal(4f, m.TimeIn("Book", 0f, 20f), 2);
+            Assert.Equal(1f, m.TimeIn("Book", 8f, 20f), 2);
+            Assert.Equal(0f, m.TimeIn("Book", 10f, 20f), 2);
+            ScreenFxTrack t = new ScreenFxTrack();   // 1 s of walking, 4 s of the book, 1 s of walking
+            for (int i = 0; i <= 60; i++) t.Add(4f + i / 10f, new ScreenFxState { View = i >= 10 && i < 50 ? 70f : 95f });
+            Assert.Equal(70f, t.NormalView(10f, null), 1);
+            Assert.Equal(95f, t.NormalView(10f, m), 1);
+            ScreenFxTrack all = new ScreenFxTrack();
+            MenuTrack open = new MenuTrack();
+            open.Set(0f, MenuTrack.View, "Book");
+            all.Add(0f, new ScreenFxState { View = 70f });
+            Assert.Equal(70f, all.NormalView(5f, open));
         }
 
         [Fact]

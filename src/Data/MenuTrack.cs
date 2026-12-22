@@ -98,6 +98,20 @@ namespace ForestOverlay.Data
             return lo - 1;
         }
 
+        /// How many of the seconds between two times the game's view was `view`.
+        public float TimeIn(string view, float from, float to)
+        {
+            List<Change> c = Of(View);
+            float sum = 0f;
+            for (int i = 0; i < c.Count && c[i].T < to; i++)
+            {
+                if (c[i].Value != view) continue;
+                float until = i + 1 < c.Count ? Math.Min(to, c[i + 1].T) : to;
+                sum += Math.Max(0f, until - Math.Max(from, c[i].T));
+            }
+            return sum;
+        }
+
         public string ValueAt(char what, float t)
         {
             int at = At(what, t);

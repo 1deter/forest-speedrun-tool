@@ -47,7 +47,7 @@ namespace ForestOverlay.Data
     // THE FIELD OF VIEW (T-1344) is the camera's own, whatever set it: the
     // open book narrows it (95 to 70 on the PC, 2026-12-22), and the game may
     // change the player's setting itself for that, so the setting is not
-    // recorded beside it: the runner's normal one is what the run held longest.
+    // recorded beside it: the runner's normal one is what the run held longest outside the book.
     // ------------------------------------------------------------------
     public sealed class ScreenFxTrack
     {
@@ -139,18 +139,27 @@ namespace ForestOverlay.Data
             return a;
         }
 
-        /// The field of view the run held longest, `end` being its length; 0 when it has none.
-        public float NormalView(float end)
+        /// The field of view the run held longest outside the book, `end` being its length; 0 when it
+        /// has none. A run that never left the book: the one it held longest in it.
+        public float NormalView(float end, MenuTrack menus)
+        {
+            float v = menus != null ? Longest(end, menus) : 0f;
+            return v > 0f ? v : Longest(end, null);
+        }
+
+        private float Longest(float end, MenuTrack menus)
         {
             List<float> views = new List<float>(), held = new List<float>();
             for (int i = 0; i < Keys.Count; i++)
             {
                 float v = Keys[i].S.View, until = i + 1 < Keys.Count ? Keys[i + 1].T : Math.Max(end, Keys[i].T);
                 if (v <= 0f || (i + 1 < Keys.Count && Math.Abs(Keys[i + 1].S.View - v) >= ViewThreshold)) continue;   // on its way
+                float time = until - Keys[i].T - (menus != null ? menus.TimeIn("Book", Keys[i].T, until) : 0f);
+                if (menus != null && time < 0.05f) continue;
                 int at = 0;
                 while (at < views.Count && Math.Abs(views[at] - v) >= ViewThreshold) at++;
                 if (at == views.Count) { views.Add(v); held.Add(0f); }
-                held[at] += until - Keys[i].T;
+                held[at] += time;
             }
             int most = -1;
             for (int i = 0; i < views.Count; i++) if (most < 0 || held[i] > held[most]) most = i;
