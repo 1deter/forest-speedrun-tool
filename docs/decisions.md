@@ -3181,8 +3181,11 @@ checkpoint and on a finish, and a different one on a new best.
   restore while it runs (`Late`): held items put back (the lighter's
   put-away), the rope grab, a ride, a door, a cutscene's fast-forward,
   the blueprint pulled out. So the enemies move until they are placed:
-  about a second on a surface quick load, longer after a full load (the
-  game rolls its families first). A new restore during the wait lets
+  at least 1.5 s on a surface quick load (the old plane hull is
+  cleared then, and the hold waits for that too), longer after a full
+  load (the game rolls its families first). Not reached: on a cave quick
+  load with a captured sleeper that clear can still run up to 3.3 s into
+  the run. A new restore during the wait lets
   time run until it is through.
 - Windows that wait in real time for something the game does in game
   time count only while time runs (`Core/RanClock`): the story-spot,
