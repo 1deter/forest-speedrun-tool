@@ -394,3 +394,9 @@ public static class RDaHf {
   static object Stats(){ return RDa.G(GameBridge.FindGameType("TheForest.Utils.LocalPlayer"),"Stats"); }
   public static string Hp(){ return "player hp "+RDa.G(Stats(),"Health"); }
 }
+
+public static class RDaTi {
+  const BindingFlags B=BindingFlags.Static|BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
+  public static string Pick(int i){ var m=RDaRep.Mod("practice"); var l=RDa.G(m,"_timesAttempts") as IList; if(l==null||l.Count<=i) return "no attempt, count "+(l==null?-1:l.Count); m.GetType().GetMethod("PickAttempt",B).Invoke(m,new object[]{l[i]}); return "picked "+RDa.G(l[i],"RecordedUtc")+" "+RDa.G(l[i],"Duration"); }
+  public static string Enter(){ var m=RDaRep.Mod("practice"); bool sh=(bool)m.GetType().GetProperty("PickShown",B).GetValue(m,null); m.GetType().GetMethod("WatchPicked",B).Invoke(m,null); return "pick shown "+sh; }
+}

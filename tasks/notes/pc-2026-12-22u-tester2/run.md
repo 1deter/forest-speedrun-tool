@@ -30,3 +30,30 @@ Off 10 s, on, compared at once / 2 s / 10 s later. L1 cave with its own 11 (4 bi
 - **GAP, T-1100's**: the cave's live creepy hit the hidden runner during the replay (god mode off): it ended at the start with health almost gone and "LOW HEALTH". PR 127 is meant to stop that; the two together are not tested.
 - The runner is a wire capsule here: this branch hasn't PR 117's figure.
 - NOT CHECKED: a real click or ENTER key, a run spot, a spot with no start state.
+
+## PR 127 at 37cdfba9 (main v0.24.488 in it): two of three items, e2e not run
+- **T-1130: PASS** (`replay-gather-lines.jpg`: before, in the replay, after the end, after Go, after RESTART). A Fire blueprint, GATHER LEAVES / STICKS and two status lines shown. In the replay none is on screen, the key row is clear; back in the same place after: the replay turned off, Go during it, RESTART during it, Go to another spot during it.
+- **T-1100: PASS** (`replay-no-harm.jpg`). Cave spot, god mode off, the live creepy on the player: health 100 all through the replay (12 s, on its last frame at the end), log "god mode on (..., for noclip or a replay)", then "Deaths: god mode off." at its end, and 6 s later health 1. God mode is also off again after the four ways out above.
+  - Seen: the red hit effect still covers the screen in the replay each time the live enemy strikes, though no health is lost. Hiding live enemies (T-1152) would end that.
+- NOT CHECKED: a real Esc key, a load or practice off during a replay, sharks and falls, T-1131, e2e.
+
+## Unfinished queue, in this order (stopped at the 250k context cap)
+1. **PR 127's rest** (its Dev build is in the copy):
+   - T-1131: at 1366x768 restart a timed spot, open the overlay before moving (`tab Practice`): "WAITING FOR THE FIRST MOVE" is clear of the SETTINGS tab; also with the menu closed. `BorderlessWindowed` is false already. The game's own options are shared: set the size over the bridge for the session (UnityEngine.Screen SetResolution) and put 1920x1080 back before closing;
+   - then e2e without runmode, `--by tester-2`; read the suite's own report.
+2. **PR 119's rest, at 140ec7af** (6b356e51 plus docs):
+   - the log says "Replay actors: reading animals:True"; a run near a deer and a rabbit has x lines of kind animal:...; WATCH shows them in place and moving. A stripped animal copy has 0 components left (else the kind isn't shown and the log says so). Worms, fish, sharks and birds aren't recorded, by choice;
+   - the copy's 25-30 ms lateness in a fast charge: the last tester's logger or the recording?
+   - the boss fight, if it can be recorded without much setup;
+   - a kill in a run;
+   - the skinny test after a full load and with cannibals the game spawned itself (22s, 1e).
+   - `RecordActors` must be true for this item (set it with the game closed).
+3. The rabbit's Animator path, controller and scale (one read); T-1055 (sound candidates in 22n), T-1048, T-1017 (22q, items 7 and 8). Never change game files.
+4. Once PRs 124 and 127 are in one build: WATCH "t17 cave" from the title with god mode off, health stays 100 and the runner ends at the start with full health.
+
+## Tools and state
+- `C:\ForestCopies\t18\tools` (from t17; `mcp.py`'s `W` line names the checkout, change it to yours), probe `t18\rprobe\R.cs` = `probe-R.cs.txt`, last number 107. `slot.py 4` loads the save, `ldr.py <n>` builds and loads the probe (a new number after each change).
+- New: `hfa.py <n> <spot> CTL|A|AK|BK|RST [movers|ALL]` and `hfh.py` (hide and freeze, harm), `w124.py` (WATCH at the title, polled), `gat.py <n>` (the game's lines and god mode over the ways out), `harm.py <n>` (health in a replay); probe `RD<n>Ti Pick <i>` / `Enter` (a TIMES row and its ENTER), `RD<n>Hf Hp`. `push.sh "<message>"` in t18 commits the notes folder to the branch in it without touching the checkout (change branch and folder).
+- Spots with start states in `C:\ForestCopies\t18\keep`: copy `my-segments.with-t17-spots.txt` over `segments\my-segments.txt` and the three `s-1*.fosave` into `savestates\segments`, game closed. `s-16a000000001` t16 surf, `s-17a000000001` t17 panel, `s-17a000000002` t17 cave.
+- Restarting a cave spot and then the surface one: the 5 surface enemies are not there yet at 4 s the first time; restart once more before counting.
+- Left: game closed, copy unbound, lock game-2 free, PR 127's Dev build in the copy, my spots and start states out of it, `RecordActors` and `ReplayClearsEnemies` false. Saves backup: `C:\ForestCopies\saves-backup-t16-start`.
