@@ -16,6 +16,15 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void APressBesideClosesTheListSoTheFieldItOpensGetsTheKeys()
+        {
+            Assert.True(DropdownMath.PressBesideCloses(false, false, true));    // RENAME / NEW under the list
+            Assert.False(DropdownMath.PressBesideCloses(false, false, false));  // outside: PressCloses' case
+            Assert.False(DropdownMath.PressBesideCloses(true, false, true));    // a row of the list itself
+            Assert.False(DropdownMath.PressBesideCloses(false, true, true));    // its own row
+        }
+
+        [Fact]
         public void RowAtTheEdgeMovesTheTextInByTheHang()
         {
             Assert.Equal(6f, DropdownMath.TextShift(0f, 6f));

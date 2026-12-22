@@ -291,8 +291,9 @@ namespace ForestOverlay.Core
                 // a press anywhere that is neither the row nor its list closes it - the window's margin
                 // left of the page included, which no page's own press check reaches (T-1013)
                 Vector2 p = GUIUtility.GUIToScreenPoint(e.mousePosition);
-                if (DropdownMath.PressCloses(_open._listScreen.Contains(p), _open._rowScreen.Contains(p), _open._besideScreen.Contains(p)))
-                { CloseAll(); e.Use(); }
+                bool onList = _open._listScreen.Contains(p), onRow = _open._rowScreen.Contains(p), beside = _open._besideScreen.Contains(p);
+                if (DropdownMath.PressCloses(onList, onRow, beside)) { CloseAll(); e.Use(); }
+                else if (DropdownMath.PressBesideCloses(onList, onRow, beside)) CloseAll();   // the press stays the control's
                 return;
             }
             if (e.type != EventType.KeyDown) return;
