@@ -853,7 +853,10 @@ section**, apart from the runners' spots.
   field (New game / By hand); New game writes `start = newgame`, By hand
   writes nothing. The report's `newgame = <difficulty> <spawn> <hash>`
   line is judged in `Categories.Judge` whatever the category: the hash
-  must be `RunReport.ExpectedNewGameHash()` (red: "the start does not
+  must be one `RunPreset.AcceptedMechanisms` makes
+  (`RunReport.NewGameMechanismUsed()`: the current start, or the one from
+  before the plane axe, T-1061, which keeps its green line with a note;
+  red: "the start does not
   match its difficulty and spawn", also for an unknown spawn); the
   difficulty is still `GameMismatch`'s. A `start = newgame` category whose
   attempt has no such line is **amber** (an older plugin or a start by
