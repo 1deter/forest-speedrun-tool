@@ -56,6 +56,8 @@ namespace ForestOverlay.Game
 
         private Material _material;
         private readonly List<Collider> _found = new List<Collider>();
+        private string[] _keysFor;
+        private ShapeKeys _keys;
         private float _nextRefresh;
 
         public static readonly Color SolidColour = new Color(0.25f, 0.9f, 0.35f, 0.9f);
@@ -218,6 +220,9 @@ namespace ForestOverlay.Game
             bool byName = Exclude != null && Exclude.Length > 0;
             bool byPath = byName && VolumeFilter.NeedsPath(Exclude);
             bool byLayer = byName && VolumeFilter.NeedsLayer(Exclude);
+            // One-shape fragments (T-1068), read again only when the field is another array.
+            if (!ReferenceEquals(Exclude, _keysFor)) { _keysFor = Exclude; _keys = ShapeKeys.Parse(Exclude); }
+            ShapeKeys keys = Sample != null ? null : _keys;
 
             for (int i = 0; i < hits.Length; i++)
             {
@@ -239,6 +244,13 @@ namespace ForestOverlay.Game
                     largest = Mathf.Max(size.x, Mathf.Max(size.y, size.z));
                 }
                 if (MaxSize > 0f && largest > MaxSize) { HiddenBySize++; continue; }
+
+                // Hidden as one shape: the place first (numbers), the path only on a match.
+                if (keys != null)
+                {
+                    Vector3 at = c.bounds.center;
+                    if (keys.At(at.x, at.y, at.z, 0) >= 0 && keys.Hides(FullPathOf(c.transform), at.x, at.y, at.z)) { HiddenByName++; continue; }
+                }
 
                 // Reading a Unity name allocates, so only when it is needed.
                 bool ranks = Largest.WouldRank(largest);
@@ -262,6 +274,23 @@ namespace ForestOverlay.Game
                 MeshCollider mc = _found[i] as MeshCollider;
                 if (mc != null) CheckMesh(mc);
             }
+        }
+
+        /// Root first, every level: a shape's path in its one-shape fragment
+        /// (VolumeFilter.ShapeKey).
+        public static string FullPathOf(Transform t)
+        {
+            string path = t.name;
+            for (Transform p = t.parent; p != null; p = p.parent) path = p.name + "/" + path;
+            return path;
+        }
+
+        /// The fragment that hides this collider alone (null: its path cannot be one).
+        public static string ShapeKeyOf(Collider c)
+        {
+            if (c == null) return null;
+            Vector3 at = c.bounds.center;
+            return VolumeFilter.ShapeKey(FullPathOf(c.transform), at.x, at.y, at.z);
         }
 
         // parents/name, up to 6 levels (the filter's path fragments).

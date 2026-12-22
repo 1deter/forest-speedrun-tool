@@ -110,5 +110,89 @@ namespace ForestOverlay.Tests
             Assert.True(VolumeFilter.IsHidden("Sheen", null, "PickUp", only));   // an exclude still wins
             Assert.False(VolumeFilter.IsHidden("Anything", null, null, new string[0]));
         }
+
+        // --- T-1068: one shape ---------------------------------------------
+
+        private const string Rock = "Sections/EndgameCaves/Cave_Final_Collision/Collision";
+        private const string Lab = "Sections/HellCorridor/Collision/Collision";
+
+        [Fact]
+        public void ShapeKeyNamesOnePathAndPlace()
+        {
+            string key = VolumeFilter.ShapeKey(Lab, 53.94f, -386.02f, 1319.06f);
+            Assert.Equal("=" + Lab + "@53.9 -386.0 1319.1", key);
+            Assert.True(VolumeFilter.IsShapeKey(key));
+            Assert.False(VolumeFilter.IsShapeKey("Collision"));
+            Assert.False(VolumeFilter.IsShapeKey("="));
+            Assert.Equal("=a/b@0.0 0.0 0.0", VolumeFilter.ShapeKey("a/b", -0.01f, 0.04f, 0f));
+        }
+
+        [Fact]
+        public void ShapeKeyRefusesAPathTheFieldWouldBreak()
+        {
+            Assert.Null(VolumeFilter.ShapeKey("a,b/c", 0, 0, 0));
+            Assert.Null(VolumeFilter.ShapeKey("a@b/c", 0, 0, 0));
+            Assert.Null(VolumeFilter.ShapeKey(" a/c", 0, 0, 0));
+            Assert.Null(VolumeFilter.ShapeKey("", 0, 0, 0));
+        }
+
+        [Fact]
+        public void AShapeKeySurvivesTheFieldAndHidesOnlyItsShape()
+        {
+            string field = VolumeFilter.AddToExclude("TerrainBounds", VolumeFilter.ShapeKey(Lab, 10f, -386f, 1300f));
+            string[] frags = VolumeFilter.ParseExclude(field);
+            Assert.Equal(2, frags.Length);
+            ShapeKeys keys = ShapeKeys.Parse(frags);
+            Assert.NotNull(keys);
+            Assert.Equal(1, keys.Count);
+
+            Assert.True(keys.Hides(Lab, 10.04f, -386.03f, 1299.96f));         // the shape, float noise and rounding
+            Assert.False(keys.Hides(Lab, 14f, -386f, 1300f));                 // its sibling of the same name
+            Assert.False(keys.Hides(Rock, 10f, -386f, 1300f));                // another path at that place
+            Assert.False(keys.Hides("sections/hellcorridor/collision/collision", 10f, -386f, 1300f));
+
+            // the name / path / layer test leaves a key alone, both ways
+            Assert.False(VolumeFilter.IsHidden("Collision", Lab, "Blocker", new[] { frags[1] }));
+            Assert.True(VolumeFilter.IsHidden("TerrainBounds", null, null, frags));
+            Assert.False(VolumeFilter.NeedsPath(new[] { frags[1] }));
+            Assert.True(VolumeFilter.NeedsPath(new[] { frags[1], "Cave_Final_Collision/" }));
+        }
+
+        [Fact]
+        public void TwoShapesAtOnePlaceAreToldApartByPath()
+        {
+            ShapeKeys keys = ShapeKeys.Parse(new[] { VolumeFilter.ShapeKey(Rock, 1f, 2f, 3f), VolumeFilter.ShapeKey(Lab, 1f, 2f, 3f) });
+            Assert.Equal(2, keys.Count);
+            Assert.True(keys.Hides(Lab, 1f, 2f, 3f));
+            Assert.True(keys.Hides(Rock, 1f, 2f, 3f));
+            Assert.False(keys.Hides("Other/Collision", 1f, 2f, 3f));
+        }
+
+        [Fact]
+        public void NoKeysMeansNothingToDoAndABrokenKeyIsLeftOut()
+        {
+            Assert.Null(ShapeKeys.Parse(null));
+            Assert.Null(ShapeKeys.Parse(new[] { "Collision", "layer:Blocker", "+a/b" }));
+            Assert.Null(ShapeKeys.Parse(new[] { "=a/b", "=a/b@1 2", "=a/b@x 2 3", "=@1 2 3" }));
+            ShapeKeys keys = ShapeKeys.Parse(new[] { "=a/b@1 2", "=a/b@1.5 -2 3e0" });
+            Assert.Equal(1, keys.Count);
+            Assert.True(keys.Hides("a/b", 1.5f, -2f, 3f));
+        }
+
+        [Fact]
+        public void ARowNamesTheOwnerBeforeTheName()
+        {
+            Assert.Equal("Cave_Final_Collision / Collision", VolumeFilter.ShapeLabel(Rock));
+            Assert.Equal("HellCorridor / Collision", VolumeFilter.ShapeLabel(Lab));                    // Collision/Collision
+            Assert.Equal("HellCorridor / Collision (2)", VolumeFilter.ShapeLabel("Sections/HellCorridor/Collision/Collision (2)"));
+            Assert.Equal("CaveFinal_Ground / CF_Ground", VolumeFilter.ShapeLabel("A/CaveFinal_Ground/CF_Ground"));
+            Assert.Equal("TerrainBounds", VolumeFilter.ShapeLabel("TerrainBounds"));
+            Assert.Equal("Collision", VolumeFilter.ShapeLabel("Collision/Collision"));
+            Assert.Equal("Room (x) / Door", VolumeFilter.ShapeLabel("Room (x)/Door"));
+            Assert.Equal("", VolumeFilter.ShapeLabel(null));
+
+            Assert.Equal("HellCorridor / Collision", VolumeFilter.Label(VolumeFilter.ShapeKey(Lab, 1f, 2f, 3f)));
+            Assert.Equal("Cave_Final_Collision/", VolumeFilter.Label("Cave_Final_Collision/"));
+        }
     }
 }

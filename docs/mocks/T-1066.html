@@ -5,11 +5,11 @@
 <title>ForestOverlay - Views filter: one shape, aim and hide, cave black boxes, mock (T-1066)</title>
 <!-- T-1066 (author, 2026-12-22: "hiding the 1 or 2 listed big hitboxes hid the rock meshes, but also the
      invisible lab portion which i wanted to see"; "large black boxes ... around the caves"; inbox I-0159,
-     2026-12-14: aim at a shape and press a key to hide or isolate it). Revision 1, a proposal, not accepted.
+     2026-12-14: aim at a shape and press a key to hide or isolate it). Revision 2, a proposal, not accepted.
      Built on T-0451.html rev 2 (WORLD with MOVE and SHOW bands, itself a proposal). Proposed here:
      HIDE acts on one shape, a shared name gets its parent in front, aim-and-hide keys in the world,
-     ONLY for one shape, a Black boxes tick under SHOW. The game names and what the black boxes are
-     wait for a read on the PC (rule 7); the names in this mock are examples. -->
+     ONLY for one shape, a Black boxes tick under SHOW. Rev 2: the names are the game's, read at the Labskip spot (tasks/notes/pc-2026-12-22f, 2026-12-22):
+     the rock is 35 colliders and the lab part 13 boxes, all named Collision; sizes are examples. -->
 <style>
   :root{--yellow:rgb(227,195,0);--dim:#c9c9c9;--grey:#7d7d7d;--line:#262626}
   html,body{margin:0;background:#111;color:#ddd;font-family:Montserrat,"Segoe UI",Arial,sans-serif}
@@ -217,13 +217,13 @@
 </div></div>
 <script>
 var N={
- now:"Proposed WORLD page. Changed: HIDE takes one shape out, not every shape with that name. Every row names what the shape belongs to in grey before its name, so the cave rock and the lab part are two rows. New under SHOW: Hide black boxes, the game's big black boxes around caves, off by default. Everything else is the T-0451 proposal. Hidden shapes are saved as today.",
+ now:"Proposed WORLD page. Changed: HIDE takes one shape out, not every shape with that name. Every row names what the shape belongs to in grey before its name, so the cave rock (Cave_Final_Collision) and the lab part (HellCorridor) are separate rows; these are the game's names at the Labskip spot. New under SHOW: Hide black boxes, the game's big black boxes around caves, off by default. Everything else is the T-0451 proposal. Hidden shapes are saved as today.",
  aim:"Freecam and noclip, with Colliders or Triggers on: the nearest shape under the crosshair lights up and is named beside it. MOUSE 1 hides that one shape, MOUSE 2 brings back the last one hidden, O shows it alone. Three new rows on Settings > KEYS; none of them works on foot. Here the black boxes are hidden and the crosshair is on the cave rock. The white lines are a sketch of the highlight.",
  hid:"After MOUSE 1: the rock is gone, the count under the mode name says so, and the crosshair now reaches the invisible lab part behind it.",
  only:"After O: the aimed shape alone, here the lab part. O again ends it; shapes hidden before stay hidden. ONLY is not saved when the game closes.",
  wonly:"WORLD while one shape is shown alone: ONLY SHOWN replaces LARGEST DRAWN, the x ends it. HIDDEN stays.",
  wtoday:"For comparison, the same view today: black boxes over half the picture, every shape one colour, nothing says which is which.",
- world:"For comparison: WORLD as in the T-0451 proposal. HIDE here hides every shape whose name contains the row's name, so 'Collision' takes the rock and the lab part together."
+ world:"For comparison: WORLD as in the T-0451 proposal. HIDE here hides every shape whose name contains the row's name, so the one 'Collision' row takes the rock's 35 shapes and the lab's 13 boxes together."
 };
 function seg(a,on){return '<span class="seg">'+a.map(function(x){return '<span'+(x==on?' class="on"':'')+'>'+x+'</span>'}).join('')+'</span>'}
 function er(k,v,off){return '<div class="er'+(off?' off':'')+'"><div>'+k+'</div><div class="v">'+v+'</div></div>'}
@@ -241,12 +241,12 @@ var HIDE='<span style="color:#fff">HIDE</span>',X='<span class="x">&times;</span
 function left(black){var kc=function(k){return '<span class="acts" style="font-size:18px;align-items:center"><span><span>'+k+'</span></span>'+ck(0)+'</span>'};
  return '<div class="vf"><div class="vh">MOVE</div>'+er('Freecam',kc('NUM *'))+er('Noclip',kc('NUM -'))+er('Go to','<span style="color:var(--grey)">X Y Z</span>')+'<div class="vh" style="margin-top:26px">SHOW</div>'+er(sw('rgb(90,200,90)')+'Colliders',ck(1))+er(sw('rgb(230,140,50)')+'Triggers',ck(0))+er('Wireframe',ck(0))+er('Behind scenery',seg(['HIDDEN','SHOWN'],'SHOWN'))+er('Draw distance',sl(45,'60 m'))+er('Skip bigger than','<span style="display:flex;gap:18px;align-items:center">'+sl(25,'30 m')+ck(0)+'</span>')+er('Fullbright','<span style="display:flex;gap:18px;align-items:center">'+sl(60,'60')+ck(0)+'</span>')+(black?er('Hide black boxes',ck(1)):'')+'</div>'}
 var S={
- now:function(){return ['VIEWS',sub('WORLD')+'<div class="vp" style="top:236px">'+left(1)+'<div class="vf"><div class="vh" style="height:44px">LARGEST DRAWN</div>'+er(nm('Cave_10_Collision','Collision','212 m'),HIDE)+er(nm('EndCollision','Collision','64 m'),HIDE)+er(nm('Cave_10','WaterVolume','40 m'),HIDE)+'<div class="vh" style="margin-top:26px;height:44px">HIDDEN</div>'+er(nm('Cave_09_Collision','Collision','188 m'),X)+er(nm('Terrain','TerrainBounds','4096 m'),X)+'</div>'+pv(GR+BOXA+BOXB)+'</div>','']},
- wonly:function(){return ['VIEWS',sub('WORLD')+'<div class="vp" style="top:236px">'+left(1)+'<div class="vf"><div class="vh" style="height:44px">ONLY SHOWN</div>'+er(nm('EndCollision','Collision','64 m'),X)+'<div class="vh" style="margin-top:26px;height:44px">HIDDEN</div>'+er(nm('Cave_10_Collision','Collision','212 m'),X)+er(nm('Terrain','TerrainBounds','4096 m'),X)+'</div>'+pv(GR+BOXB)+'</div>','']},
- world:function(){return ['VIEWS',sub('WORLD')+'<div class="vp" style="top:236px">'+left(0)+'<div class="vf"><div class="vh" style="height:44px">LARGEST DRAWN</div>'+er('Collision <span class="kd">212 m</span>',HIDE)+er('WaterVolume <span class="kd">40 m</span>',HIDE)+'<div class="vh" style="margin-top:26px;height:44px">HIDDEN</div>'+er('TerrainBounds',X)+'</div>'+pv(GR+BOXA+BOXB)+'</div>','']},
- aim:function(){return ['',scene({rock:2})+hud([['MOUSE 1','HIDE'],['MOUSE 2','UNDO',0,1],['O','ONLY']],'Cave_10_Collision / Collision',''),'']},
- hid:function(){return ['',scene({aim:1})+hud([['MOUSE 1','HIDE'],['MOUSE 2','UNDO'],['O','ONLY']],'EndCollision / Collision','1 HIDDEN'),'']},
- only:function(){return ['',scene({aim:1})+hud([['MOUSE 1','HIDE'],['MOUSE 2','UNDO'],['O','ONLY OFF']],'EndCollision / Collision','ONLY &nbsp; 1 HIDDEN'),'']},
+ now:function(){return ['VIEWS',sub('WORLD')+'<div class="vp" style="top:236px">'+left(1)+'<div class="vf"><div class="vh" style="height:44px">LARGEST DRAWN</div>'+er(nm('Cave_Final_Collision','Collision','197 m'),HIDE)+er(nm('HellCorridor','Collision','34 m'),HIDE)+er(nm('HellCorridor','Collision (1)','22 m'),HIDE)+'<div class="vh" style="margin-top:26px;height:44px">HIDDEN</div>'+er(nm('CaveFinal_Ground','CF_Ground','481 m'),X)+er(nm('','TerrainBounds','4096 m'),X)+'</div>'+pv(GR+BOXA+BOXB)+'</div>','']},
+ wonly:function(){return ['VIEWS',sub('WORLD')+'<div class="vp" style="top:236px">'+left(1)+'<div class="vf"><div class="vh" style="height:44px">ONLY SHOWN</div>'+er(nm('HellCorridor','Collision','34 m'),X)+'<div class="vh" style="margin-top:26px;height:44px">HIDDEN</div>'+er(nm('Cave_Final_Collision','Collision','197 m'),X)+er(nm('','TerrainBounds','4096 m'),X)+'</div>'+pv(GR+BOXB)+'</div>','']},
+ world:function(){return ['VIEWS',sub('WORLD')+'<div class="vp" style="top:236px">'+left(0)+'<div class="vf"><div class="vh" style="height:44px">LARGEST DRAWN</div>'+er('Collision <span class="kd">197 m</span>',HIDE)+er('CF_Ground <span class="kd">481 m</span>',HIDE)+'<div class="vh" style="margin-top:26px;height:44px">HIDDEN</div>'+er('TerrainBounds',X)+'</div>'+pv(GR+BOXA+BOXB)+'</div>','']},
+ aim:function(){return ['',scene({rock:2})+hud([['MOUSE 1','HIDE'],['MOUSE 2','UNDO',0,1],['O','ONLY']],'Cave_Final_Collision / Collision',''),'']},
+ hid:function(){return ['',scene({aim:1})+hud([['MOUSE 1','HIDE'],['MOUSE 2','UNDO'],['O','ONLY']],'HellCorridor / Collision','1 HIDDEN'),'']},
+ only:function(){return ['',scene({aim:1})+hud([['MOUSE 1','HIDE'],['MOUSE 2','UNDO'],['O','ONLY OFF']],'HellCorridor / Collision','ONLY &nbsp; 1 HIDDEN'),'']},
  wtoday:function(){return ['',scene({rock:1,black:1})+hud([],'',''),'']}
 };
 function hud(extra,label,st){var k=[['ESC','DONE'],['W A S D','FLY'],['Q E','DOWN / UP'],['SHIFT','FAST'],['CTRL','SLOW'],['SCROLL','SPEED','12']].concat(extra);

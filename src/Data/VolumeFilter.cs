@@ -54,7 +54,13 @@ namespace ForestOverlay.Data
         //                 (any of the three forms after the +)
 
         /// Whether a fragment needs the object's path / layer read.
-        public static bool NeedsPath(string[] frags) { return Any(frags, '/'); }
+        public static bool NeedsPath(string[] frags)
+        {
+            if (frags == null) return false;
+            for (int i = 0; i < frags.Length; i++)
+                if (!IsShapeKey(frags[i]) && frags[i].IndexOf('/') >= 0) return true;
+            return false;
+        }
         public static bool NeedsLayer(string[] frags)
         {
             if (frags == null) return false;
@@ -72,7 +78,7 @@ namespace ForestOverlay.Data
             for (int i = 0; i < frags.Length; i++)
             {
                 string f = frags[i];
-                if (f.Length == 0) continue;
+                if (f.Length == 0 || f[0] == '=') continue;   // one shape: ShapeKeys
                 bool include = f[0] == '+';
                 string body = Strip(f);
                 if (body.Length == 0) continue;
@@ -97,11 +103,62 @@ namespace ForestOverlay.Data
             return f.Length > 0 && f[0] == '+' ? f.Substring(1).Trim() : f;
         }
 
-        private static bool Any(string[] frags, char c)
+        // --- T-1068: one shape (author, 2026-12-22: "Collision" is the name of the
+        // cave rock's 35 colliders and of the lab's 13 boxes, so HIDE by name took
+        // both) -----------------------------------------------------------
+        //   =a/b/c@x y z  the collider on exactly that path (root first) whose
+        //                 bounds centre is there, to 0.1 m. The place tells
+        //                 siblings of one name apart ("Collision" x 35).
+        // A + in front is not read for it: "only this one" is the screen's job.
+
+        public static bool IsShapeKey(string frag) { return frag != null && frag.Length > 1 && frag[0] == '='; }
+
+        /// The fragment for one shape, or null when the path cannot be a
+        /// fragment (a comma would split it in the field, an @ end it early).
+        public static string ShapeKey(string fullPath, float x, float y, float z)
         {
-            if (frags == null) return false;
-            for (int i = 0; i < frags.Length; i++) if (frags[i].IndexOf(c) >= 0) return true;
-            return false;
+            if (string.IsNullOrEmpty(fullPath) || fullPath.IndexOf(',') >= 0 || fullPath.IndexOf('@') >= 0) return null;
+            if (fullPath != fullPath.Trim()) return null;
+            return "=" + fullPath + "@" + Num(x) + " " + Num(y) + " " + Num(z);
+        }
+
+        private static string Num(float v)
+        {
+            string s = ((float)Math.Round(v, 1)).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+            return s == "-0.0" ? "0.0" : s;
+        }
+
+        /// What a row shows for a fragment: "owner / name" for one shape, the
+        /// fragment itself otherwise.
+        public static string Label(string frag)
+        {
+            if (!IsShapeKey(frag)) return frag ?? "";
+            int at = frag.LastIndexOf('@');
+            return ShapeLabel(at > 1 ? frag.Substring(1, at - 1) : frag.Substring(1));
+        }
+
+        /// "owner / name" of a path: the name, and before it the nearest parent
+        /// named differently (the game nests Collision/Collision), a copy's
+        /// " (2)" not counted as a difference. A root object is its name alone.
+        public static string ShapeLabel(string fullPath)
+        {
+            if (string.IsNullOrEmpty(fullPath)) return "";
+            string[] parts = fullPath.Split('/');
+            string name = parts[parts.Length - 1];
+            string plain = Plain(name);
+            for (int i = parts.Length - 2; i >= 0; i--)
+                if (!string.Equals(Plain(parts[i]), plain, StringComparison.OrdinalIgnoreCase))
+                    return parts[i] + " / " + name;
+            return name;
+        }
+
+        // "Collision (2)" -> "Collision"
+        private static string Plain(string name)
+        {
+            int open = name.LastIndexOf(" (", StringComparison.Ordinal);
+            if (open <= 0 || name[name.Length - 1] != ')') return name;
+            for (int i = open + 2; i < name.Length - 1; i++) if (name[i] < '0' || name[i] > '9') return name;
+            return name.Length - 1 > open + 2 ? name.Substring(0, open) : name;
         }
 
         /// Adds a fragment to the comma-separated field, unless an existing
@@ -123,6 +180,79 @@ namespace ForestOverlay.Data
             List<string> kept = new List<string>(current);
             kept.RemoveAt(index);
             return string.Join(", ", kept.ToArray());
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // The field's one-shape fragments (=path@x y z), read once when the text
+    // changes so the gather compares numbers first and builds a collider's
+    // path only when its place matches one.
+    // ------------------------------------------------------------------
+    public sealed class ShapeKeys
+    {
+        /// Half the step the place is written in, and a little for float noise.
+        public const float Near = 0.06f;
+
+        private readonly string[] _paths;
+        private readonly float[] _x, _y, _z;
+
+        private ShapeKeys(List<string> paths, List<float> xyz)
+        {
+            _paths = paths.ToArray();
+            _x = new float[_paths.Length]; _y = new float[_paths.Length]; _z = new float[_paths.Length];
+            for (int i = 0; i < _paths.Length; i++) { _x[i] = xyz[i * 3]; _y[i] = xyz[i * 3 + 1]; _z[i] = xyz[i * 3 + 2]; }
+        }
+
+        public int Count { get { return _paths.Length; } }
+
+        /// Null when the field names no shape (the usual case: nothing to do).
+        /// A fragment that does not read is left out.
+        public static ShapeKeys Parse(string[] frags)
+        {
+            if (frags == null) return null;
+            List<string> paths = null;
+            List<float> xyz = null;
+            for (int i = 0; i < frags.Length; i++)
+            {
+                string f = frags[i];
+                if (!VolumeFilter.IsShapeKey(f)) continue;
+                int at = f.LastIndexOf('@');
+                if (at < 2) continue;
+                string[] n = f.Substring(at + 1).Trim().Split(' ');
+                float x, y, z;
+                if (n.Length != 3 || !Read(n[0], out x) || !Read(n[1], out y) || !Read(n[2], out z)) continue;
+                if (paths == null) { paths = new List<string>(); xyz = new List<float>(); }
+                paths.Add(f.Substring(1, at - 1));
+                xyz.Add(x); xyz.Add(y); xyz.Add(z);
+            }
+            return paths == null ? null : new ShapeKeys(paths, xyz);
+        }
+
+        private static bool Read(string s, out float v)
+        {
+            return float.TryParse(s, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v);
+        }
+
+        /// A key at this place, or -1: the cheap half, before the path is built.
+        /// `from`: continue after an earlier answer (two shapes can share a place).
+        public int At(float x, float y, float z, int from)
+        {
+            for (int i = from < 0 ? 0 : from; i < _paths.Length; i++)
+                if (Math.Abs(_x[i] - x) <= Near && Math.Abs(_y[i] - y) <= Near && Math.Abs(_z[i] - z) <= Near) return i;
+            return -1;
+        }
+
+        public bool PathIs(int key, string fullPath)
+        {
+            return key >= 0 && key < _paths.Length && string.Equals(_paths[key], fullPath, StringComparison.Ordinal);
+        }
+
+        /// Whether a key names the shape on this path at this place.
+        public bool Hides(string fullPath, float x, float y, float z)
+        {
+            for (int k = At(x, y, z, 0); k >= 0; k = At(x, y, z, k + 1))
+                if (PathIs(k, fullPath)) return true;
+            return false;
         }
     }
 

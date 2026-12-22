@@ -30,6 +30,7 @@
     <PracticeSources Include="$(RepoRoot)src/Modules/CommunityModule*.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/MapModule.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/PaintModule.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Modules/CaveBlockersModule.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/DebugViewModule.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/ViewsPreview.cs" />
     <PracticeSources Include="$(RepoRoot)src/Modules/ZoneEditorModule.cs" />
@@ -78,6 +79,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/TrajectoryView.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WeatherKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WreckClearing.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/CaveBlockers.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/DebugViews.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PreviewScene.cs" />
     <PracticeSources Include="$(RepoRoot)src/Core/PreviewRig.cs" />
