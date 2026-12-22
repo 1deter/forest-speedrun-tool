@@ -59,8 +59,8 @@ namespace ForestOverlay.Game
     //                QuickLoadInGame; the module then has run mode end the
     //                attempt and start the next the way the run started.
     //
-    // The prefixes only skip the original when an action is taken, and
-    // never throw into the game.
+    // The prefixes only skip the original when an action is taken (or while
+    // a practice spot holds the player: HeldFrame), and never throw into the game.
     // ------------------------------------------------------------------
     public sealed class DeathHooks
     {
@@ -95,10 +95,10 @@ namespace ForestOverlay.Game
 
         /// A practice spot holds the player until the first move (the practice file's run module
         /// stamps the frame while it does; it lapses by itself two frames after the last stamp):
-        /// no way to die counts, CheckDeath and Fell do nothing. Not the game's god mode, which
+        /// no way to die counts: CheckDeath, Fell and (Game/DeathTools) a shark's bite do nothing. Not the game's god mode, which
         /// puts health to 100 every Update: a spot captured at 40 health must start at 40.
         public static int HeldFrame = -1000;
-        private static bool Held() { return Time.frameCount - HeldFrame <= 2; }
+        public static bool Held() { return Time.frameCount - HeldFrame <= 2; }
 
         /// The held player's health and its target, or false with no player or member.
         public static bool ReadHealth(out float health, out float target)
