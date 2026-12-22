@@ -235,6 +235,13 @@ namespace ForestOverlay.Data
         public const int MaxKeys = 40000;
         public const int BossReserve = 10000;
         public const int MaxActors = 600;
+        /// Ids past MaxActors that only the boss may take (her objects
+        /// over a fight), so a long run's forest cannot shut her out.
+        public const int BossActors = 8;
+        /// What a file may claim: shapes, and an animator's layers / floats.
+        public const int MaxShapes = 64;
+        public const int MaxLayers = 32;
+        public const int MaxFloats = 128;
         public const int MaxBreaks = 300;
         /// A break is "by" whoever stood within this of it.
         public const float BreakReach = 4f;
@@ -285,6 +292,7 @@ namespace ForestOverlay.Data
                 if (full)
                 {
                     if (a.Anim.Floats.Length == s.Anim.Floats.Length) a.Anim.AddFloats(t, s.Anim);
+                    else a.Anim.AddYaw(t, s.Anim.Yaw);
                     a.AddPosition(t, s.P);
                     if (s.Health != ActorSample.NoHealth && s.Health != a.LastHealth)
                     {
@@ -320,10 +328,11 @@ namespace ForestOverlay.Data
 
         private ActorTrack Open(float t, ActorSample s)
         {
-            if (Actors.Count >= MaxActors) return null;
             string kind = s.Kind ?? "";
             bool boss = kind.StartsWith(ActorTrack.BossPrefix, StringComparison.Ordinal);
-            if (!Room(boss)) { Full(t); return null; }
+            if (Actors.Count >= MaxActors + (boss ? BossActors : 0) || !Room(boss)) { Full(t); return null; }
+            // An animator past what a file may hold is followed without it.
+            if (s.Anim.Layers > MaxLayers || s.Anim.Floats.Length > MaxFloats) return OpenBare(t, s, kind, boss);
             ActorTrack a = new ActorTrack();
             a.Id = Actors.Count;
             a.Kind = kind;
@@ -331,7 +340,23 @@ namespace ForestOverlay.Data
             a.From = KeyTime(t);
             a.IsBoss = boss;
             a.Shape = ShapeFor(s.Anim);
-            a.Anim = new AnimTrack(s.Anim.Layers, a.Shape >= 0 ? Shapes[a.Shape].Floats : s.Anim.FloatNames);
+            if (a.Shape >= 0) a.Anim = new AnimTrack(Shapes[a.Shape].Layers, Shapes[a.Shape].Floats);
+            Actors.Add(a);
+            _live[s.Key] = a;
+            _open.Add(a);
+            _openKeys.Add(s.Key);
+            return a;
+        }
+
+        // Place, yaw and marks only (its animator is too big for the file).
+        private ActorTrack OpenBare(float t, ActorSample s, string kind, bool boss)
+        {
+            ActorTrack a = new ActorTrack();
+            a.Id = Actors.Count;
+            a.Kind = kind;
+            a.Look = s.Look ?? "";
+            a.From = KeyTime(t);
+            a.IsBoss = boss;
             Actors.Add(a);
             _live[s.Key] = a;
             _open.Add(a);
@@ -354,6 +379,7 @@ namespace ForestOverlay.Data
             if (s.Layers <= 0) return -1;
             for (int i = 0; i < Shapes.Count; i++)
                 if (Shapes[i].Is(s.Layers, s.FloatNames)) return i;
+            if (Shapes.Count >= MaxShapes) return -1;
             ActorShape sh = new ActorShape();
             sh.Layers = s.Layers;
             sh.Floats = s.FloatNames ?? new string[0];
@@ -523,7 +549,8 @@ namespace ForestOverlay.Data
             if (p[0] == "xs")
             {
                 int layers;
-                if (id != Shapes.Count || !int.TryParse(p[2], NumberStyles.Integer, inv, out layers) || layers < 0 || layers > 64) return;
+                if (id != Shapes.Count || id >= MaxShapes || p.Length - 3 > MaxFloats) return;
+                if (!int.TryParse(p[2], NumberStyles.Integer, inv, out layers) || layers < 0 || layers > MaxLayers) return;
                 ActorShape sh = new ActorShape();
                 sh.Layers = layers;
                 sh.Floats = new string[p.Length - 3];
@@ -533,7 +560,7 @@ namespace ForestOverlay.Data
             }
             if (p[0] == "x")
             {
-                if (id != Actors.Count || id >= MaxActors || p.Length < 5) return;
+                if (id != Actors.Count || id >= MaxActors + BossActors || p.Length < 5) return;
                 ActorTrack a = new ActorTrack();
                 a.Id = id;
                 a.From = P(p[2]);

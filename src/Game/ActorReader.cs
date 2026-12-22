@@ -32,9 +32,10 @@ namespace ForestOverlay.Game
     //
     // WHEN: who is followed is decided 5 times a second - in at InRange
     // from the player, out at OutRange, the MaxLive nearest, the boss at
-    // any distance; one that is destroyed or switched off (a pooled
-    // despawn) is let go on the frame it is seen. A followed actor's
-    // layers are read every frame, the rest on the recorder's 30 Hz tick.
+    // any distance; one that is destroyed is let go on the frame it is
+    // seen, one switched off (a pooled despawn) after one more reading of
+    // its health. A followed actor's layers are read every frame, the
+    // rest (health too) on the recorder's 30 Hz tick.
     // No allocation on a frame where nobody appears (a new actor costs its
     // sample's buffers and its look, once).
     // ------------------------------------------------------------------
@@ -55,6 +56,7 @@ namespace ForestOverlay.Game
             public Transform At;        // the animator's transform, else the root
             public int[] Floats;        // the float parameters' hashes
             public object Health;       // the EnemyHealth, or null
+            public bool Last;           // switched off: its last reading was handed over
             public readonly ActorSample S = new ActorSample();
         }
 
@@ -162,16 +164,35 @@ namespace ForestOverlay.Game
                 {
                     Slot s = _slots[i];
                     if (!s.Used) continue;
-                    if (s.Go == null || !s.Go.activeInHierarchy) { Release(s); continue; }
-                    ReadLayers(s, pace);
-                    if (full)
+                    try
                     {
-                        if (s.An != null && s.Floats != null)
-                            for (int f = 0; f < s.Floats.Length; f++) s.S.Anim.Floats[f] = s.An.GetFloat(s.Floats[f]);
-                        s.S.Anim.Yaw = s.At.eulerAngles.y;
-                        s.S.P = s.At.position;
+                        if (s.Go == null || s.At == null) { Release(s); continue; }
+                        if (!s.Go.activeInHierarchy)
+                        {
+                            // Switched off (a kill despawns it, perhaps between
+                            // two health reads): its health once more on a
+                            // position tick, so a death is kept as one, then go.
+                            if (s.Last) { Release(s); continue; }
+                            if (!full) continue;
+                            s.Last = true;
+                            ReadHealth(s);
+                            Still(s.S.Anim);
+                            _out[n++] = s.S;
+                            continue;
+                        }
+                        s.Last = false;
+                        ReadLayers(s, pace);
+                        if (full)
+                        {
+                            if (s.An != null && s.Floats != null)
+                                for (int f = 0; f < s.Floats.Length; f++) s.S.Anim.Floats[f] = s.An.GetFloat(s.Floats[f]);
+                            s.S.Anim.Yaw = s.At.eulerAngles.y;
+                            s.S.P = s.At.position;
+                            ReadHealth(s);
+                        }
+                        _out[n++] = s.S;
                     }
-                    _out[n++] = s.S;
+                    catch (Exception) { Release(s); }   // this one only: the others are still read
                 }
                 return n;
             }
@@ -190,11 +211,7 @@ namespace ForestOverlay.Game
             // An animator that is off (a ragdoll, a body lying dead) must
             // not be asked - Unity logs a warning per call. It holds its
             // last state, at rate 0.
-            if (an == null || !an.isActiveAndEnabled || !an.isInitialized)
-            {
-                for (int i = 0; i < a.Layers; i++) { a.Rate[i] = 0f; a.NextRate[i] = 0f; }
-                return;
-            }
+            if (an == null || !an.isActiveAndEnabled || !an.isInitialized) { Still(a); return; }
             float pace = an.speed * timeScale;
             for (int i = 0; i < a.Layers; i++)
             {
@@ -215,6 +232,11 @@ namespace ForestOverlay.Game
             }
         }
 
+        private static void Still(AnimSnapshot a)
+        {
+            for (int i = 0; i < a.Layers; i++) { a.Rate[i] = 0f; a.NextRate[i] = 0f; }
+        }
+
         // Who is followed: 5 times a second.
         private void Membership(Vector3 player)
         {
@@ -223,15 +245,15 @@ namespace ForestOverlay.Game
             {
                 Slot s = _slots[i];
                 if (!s.Used) continue;
-                if (s.Go == null || !s.Go.activeInHierarchy || (s.At.position - player).sqrMagnitude > outSq) { Release(s); continue; }
-                ReadHealth(s);
+                if (s.Go == null || s.At == null) { Release(s); continue; }
+                if (!s.Go.activeInHierarchy) continue;   // Read hands over its last reading, then lets it go
+                if ((s.At.position - player).sqrMagnitude > outSq) Release(s);
             }
 
             Slot bossSlot = _slots[MaxLive];
             GameObject boss = Boss();
             if (bossSlot.Used && (boss == null || !ReferenceEquals(bossSlot.Go, boss))) Release(bossSlot);
-            if (!bossSlot.Used && boss != null && boss.activeInHierarchy) Take(bossSlot, boss, true);
-            if (bossSlot.Used) ReadHealth(bossSlot);
+            if (!bossSlot.Used && boss != null && boss.activeInHierarchy && Ready(boss)) Take(bossSlot, boss, true);
 
             int free = 0;
             for (int i = 0; i < MaxLive; i++) if (!_slots[i].Used) free++;
@@ -245,7 +267,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < list.Count && cands < _cand.Length; i++)
             {
                 GameObject go = list[i] as GameObject;
-                if (go == null || !go.activeInHierarchy || Followed(go)) continue;
+                if (go == null || !go.activeInHierarchy || Followed(go) || !Ready(go)) continue;
                 float d = (go.transform.position - player).sqrMagnitude;
                 if (d > inSq) continue;
                 _cand[cands] = go;
@@ -258,7 +280,6 @@ namespace ForestOverlay.Game
                 int best = 0;
                 for (int c = 1; c < cands; c++) if (_candD[c] < _candD[best]) best = c;
                 Take(_slots[slot], _cand[best], false);
-                ReadHealth(_slots[slot]);
                 cands--;
                 _cand[best] = _cand[cands];
                 _candD[best] = _candD[cands];
@@ -280,9 +301,19 @@ namespace ForestOverlay.Game
             return false;
         }
 
+        /// False while its animator has not started (the frame it spawned):
+        /// it has no layers or parameters to read yet, and is asked again
+        /// at the next pass, 0.2 s on.
+        private static bool Ready(GameObject go)
+        {
+            Animator an = go.GetComponentInChildren<Animator>();
+            return an == null || an.isInitialized;
+        }
+
         private void Take(Slot s, GameObject go, bool boss)
         {
             s.Used = true;
+            s.Last = false;
             s.Boss = boss;
             s.Go = go;
             s.An = go.GetComponentInChildren<Animator>();
@@ -296,7 +327,7 @@ namespace ForestOverlay.Game
 
             Shape shape = s.An != null ? ShapeOf(s.An) : null;
             s.Floats = shape != null ? shape.Hashes : null;
-            int layers = s.An != null && s.An.isInitialized ? s.An.layerCount : 0;
+            int layers = s.An != null ? s.An.layerCount : 0;
             s.S.Anim.Size(shape != null ? layers : 0, shape != null ? shape.Names : NoNames);
             for (int i = 0; i < s.S.Anim.Layers; i++) { s.S.Anim.Hash[i] = 0; s.S.Anim.Next[i] = 0; s.S.Anim.Rate[i] = 0f; s.S.Anim.Weight[i] = 0f; }
             s.S.Key = go.GetInstanceID();
@@ -305,6 +336,7 @@ namespace ForestOverlay.Game
             s.S.Health = ActorSample.NoHealth;
             s.S.P = s.At.position;
             s.S.Anim.Yaw = s.At.eulerAngles.y;
+            ReadHealth(s);
         }
 
         private static readonly string[] NoNames = new string[0];
@@ -312,6 +344,7 @@ namespace ForestOverlay.Game
         private static void Release(Slot s)
         {
             s.Used = false;
+            s.Last = false;
             s.Go = null;
             s.An = null;
             s.At = null;
@@ -330,7 +363,7 @@ namespace ForestOverlay.Game
         private Shape ShapeOf(Animator an)
         {
             RuntimeAnimatorController rc = an.runtimeAnimatorController;
-            if (rc == null) return null;
+            if (rc == null || !an.isInitialized) return null;
             Shape shape;
             int id = rc.GetInstanceID();
             if (_shapes.TryGetValue(id, out shape)) return shape;

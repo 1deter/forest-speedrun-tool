@@ -184,6 +184,60 @@ namespace ForestOverlay.Tests
             Assert.True(set.Keys > before);
         }
 
+        [Fact]
+        public void TheActorCapStillLetsTheBossIn()
+        {
+            ActorSet set = new ActorSet();
+            float t = 0f;
+            for (int i = 0; i < ActorSet.MaxActors + 5; i++, t += 0.1f)
+                set.Add(t, new[] { Sample(100 + i, "mutant_male", Vector3.zero, 0f, 111, 0f, 100) }, 1, true);
+            Assert.Equal(ActorSet.MaxActors, set.Actors.Count);
+            Assert.True(set.FullAt >= 0f, "a refused actor is said in the file");
+            set.Add(t, new[] { Sample(9, ActorTrack.BossPrefix + "girl", Vector3.zero, 0f, 111, 0f, 370) }, 1, true);
+            Assert.Equal(ActorSet.MaxActors + 1, set.Actors.Count);
+            Assert.True(set.Actors[ActorSet.MaxActors].Boss);
+
+            // And the file with her past the cap reads back.
+            Attempt a = RunWithActors();
+            a.Actors = set;
+            Attempt b = AttemptFormat.Parse(AttemptFormat.Write(a).Split('\n'));
+            Assert.Equal(ActorSet.MaxActors + 1, b.Actors.Actors.Count);
+        }
+
+        [Fact]
+        public void AnAnimatorTooBigForTheFileIsFollowedByPlaceAndYawOnly()
+        {
+            ActorSet set = new ActorSet();
+            ActorSample big = Sample(1, "odd", Vector3.zero, 10f, 111, 0f, 100);
+            string[] names = new string[ActorSet.MaxFloats + 1];
+            for (int i = 0; i < names.Length; i++) names[i] = "f" + i;
+            big.Anim.Size(1, names);
+            set.Add(0f, new[] { big }, 1, true);
+            big.P = new Vector3(5f, 0f, 0f);
+            big.Anim.Yaw = 90f;
+            set.Add(0.1f, new[] { big }, 1, true);
+            Assert.Empty(set.Shapes);
+            Assert.Equal(-1, set.Actors[0].Shape);
+            Assert.Equal(2, set.Actors[0].Pos.Count);
+            Assert.Equal(2, set.Actors[0].Anim.YawKeys.Count);
+            Assert.Empty(set.Actors[0].Anim.FloatKeys);
+        }
+
+        [Fact]
+        public void AFileCannotClaimAHugeAnimator()
+        {
+            StringBuilder sb = new StringBuilder(AttemptFormat.Write(RunWithActors()));
+            sb.Append("xs|0|1");
+            for (int i = 0; i < 5000; i++) sb.Append("|f").Append(i);
+            sb.Append('\n');
+            sb.Append("xs|0|99999|a\n");
+            for (int i = 0; i < 50; i++) sb.Append("x|").Append(i).Append("|0.000|mutant_male|0|\n");
+            Attempt a = AttemptFormat.Parse(sb.ToString().Split('\n'));
+            Assert.Empty(a.Actors.Shapes);
+            Assert.Equal(50, a.Actors.Actors.Count);
+            foreach (ActorTrack t in a.Actors.Actors) Assert.Empty(t.Anim.Floats);
+        }
+
         // --- the lines -----------------------------------------------------------
 
         private static Attempt RunWithActors()

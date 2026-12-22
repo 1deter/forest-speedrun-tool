@@ -198,18 +198,31 @@ namespace ForestOverlay.Data
                 AddFloatKey(k);
             }
 
-            float yr = dt > 0f ? DeltaAngle(_prevYaw, s.Yaw) / dt : 0f;
-            _prevYaw = s.Yaw;
-            if (YawKeys.Count == 0 || Math.Abs(DeltaAngle(YawAt(YawKeys[YawKeys.Count - 1], t), s.Yaw)) > YawThreshold)
-            {
-                AnimYawKey y;
-                y.T = KeyTime(t); y.Yaw = Q(Repeat(s.Yaw), 10f); y.Rate = Q(yr, 10f);
-                AddYawKey(y);
-            }
+            AddYawAt(t, s.Yaw, dt);
             _prevFloatT = t;
 
             if (s.Held != null && s.Held.Length > 0 && HeldDiffers(s.Held))
                 AddHeld(KeyTime(t), (int[])s.Held.Clone());
+        }
+
+        /// One reading of the yaw alone (an actor followed without its
+        /// floats): a key where the extrapolation drifted.
+        public void AddYaw(float t, float yaw)
+        {
+            AddYawAt(t, yaw, _prevFloatT >= 0f ? t - _prevFloatT : 0f);
+            _prevFloatT = t;
+        }
+
+        private void AddYawAt(float t, float yaw, float dt)
+        {
+            float yr = dt > 0f ? DeltaAngle(_prevYaw, yaw) / dt : 0f;
+            _prevYaw = yaw;
+            if (YawKeys.Count == 0 || Math.Abs(DeltaAngle(YawAt(YawKeys[YawKeys.Count - 1], t), yaw)) > YawThreshold)
+            {
+                AnimYawKey y;
+                y.T = KeyTime(t); y.Yaw = Q(Repeat(yaw), 10f); y.Rate = Q(yr, 10f);
+                AddYawKey(y);
+            }
         }
 
         public void AddLayerKey(AnimLayerKey k) { LayerKeys.Add(k); _indexDirty = true; }
