@@ -3795,7 +3795,7 @@ find a way to view my last 5 attempts on this online spot." As built
 - Answers to a click stand at the pane's foot and never move the tables;
   what worked and shows is not said.
 
-## Spot editing: first input, item change, no ZONE kind (author, 2026-12-22, project chat; T-1322)
+## Spot editing: first input, item change, no ZONE kind (author, 2026-12-22, project chat; T-1340)
 
 The author, on editing a spot: "we need to simplify the event system and make
 starting on first input the default start trigger rather than a zone", "get

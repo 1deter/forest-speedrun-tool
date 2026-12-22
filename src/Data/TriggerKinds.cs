@@ -1,7 +1,7 @@
 namespace ForestOverlay.Data
 {
     // ------------------------------------------------------------------
-    // The Kind words of a trigger row on Practice > EDIT (T-1322, author
+    // The Kind words of a trigger row on Practice > EDIT (T-1340, author
     // 2026-12-22): the clock's are FIRST INPUT / ITEM / EVENT, a
     // checkpoint's and the end's ITEM / EVENT / KEY. No ZONE: zones are
     // drawn in the world editor ("that's what the zone editor is for"); no

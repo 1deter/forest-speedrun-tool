@@ -1812,7 +1812,7 @@ namespace ForestOverlay.Modules
             if (on)
             {
                 // The clock starts on the first input (author, 2026-12-14 and
-                // 2026-12-22, T-1322: "rather than a zone"); the end is a zone
+                // 2026-12-22, T-1340: "rather than a zone"); the end is a zone
                 // where you stand, so a fresh segment is immediately coherent
                 // rather than pointing at world origin.
                 if (!s.Start.IsSet) s.Start = TriggerKinds.FirstInput();
@@ -1833,7 +1833,7 @@ namespace ForestOverlay.Modules
 
         // ------------------------------------------------------------------
         /// What a trigger's kind says, under its editor row: the item's list, the event's list; a zone
-        /// has the way to the world editor, opened on it, and no fields (T-1322). Rows from x0; returns the new y.
+        /// has the way to the world editor, opened on it, and no fields (T-1340). Rows from x0; returns the new y.
         private float DrawTriggerBody(float y, float w, float x0, ref Trigger t, int slot, Segment s)
         {
             switch (t.Kind)
@@ -2091,11 +2091,11 @@ namespace ForestOverlay.Modules
             _itemChoices.Refresh(Ctx.Inventory);
             Dropdown dd = ItemDropdown(slot);
             int at = _itemChoices.IndexOf(t.ItemId);
-            // what the pick means, said once at the list (gained, lost, the first one: T-1322)
+            // what the pick means, said once at the list (gained, lost, the first one: T-1340)
             if (t.ItemId <= 0 || t.IsItemChange)
                 MenuRows.Text(new Rect(x0, y - 2f, (w - x0) * 0.4f, 24f), AnyChangeOf, EditSubLook.Label, TextAnchor.MiddleLeft, dd.LabelTint(MenuRows.White), false);
             int p = dd.Draw(new Rect(x0, y - 2f, w - x0, 24f), at, t.ItemId > 0 ? ItemLabel(slot, t.ItemId).text : "pick an item");
-            // A pick is the whole rule: any change of that item (T-1322). An older trigger's
+            // A pick is the whole rule: any change of that item (T-1340). An older trigger's
             // amount rule stays until another item is picked or its row's action is clicked.
             if (p >= 0 && p < _itemChoices.Ids.Length && (_itemChoices.Ids[p] != t.ItemId || !t.IsItemChange))
             {

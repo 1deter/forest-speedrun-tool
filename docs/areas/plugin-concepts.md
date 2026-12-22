@@ -156,7 +156,7 @@ concept before changing its feature. Where the code lives:
 - **Triggers** (`zone`, `box`, `item`, `event`, `manual`) are the spine —
   splits, segment bounds and eventually autosplits are all "a trigger fired".
   An item trigger is **any change** of that item's count (`item 37 change`,
-  T-1322; decisions.md *Spot editing: first input, item change*): gained,
+  T-1340; decisions.md *Spot editing: first input, item change*): gained,
   lost, the first one. It counts from what was held when the clock started,
   then from each split that counted the item; an item taken before its
   checkpoint came up splits as the checkpoint does, used up again or not
@@ -177,7 +177,7 @@ concept before changing its feature. Where the code lives:
   A new end / checkpoint is a 3 m **box** facing the player's look;
   the editor makes boxes only - sphere (`zone`) and polygon (`poly`) zones
   are read only: an existing one keeps working and drawing, nothing makes
-  a new one (author, 2026-12-16, T-0782) and, since T-1322, nothing types
+  a new one (author, 2026-12-16, T-0782) and, since T-1340, nothing types
   one's fields either: redrawn in the world editor it becomes a box. Which zones are drawn (ALL / NEXT
   ONLY - during a run the trigger that fires next - / OFF) is a row on
   Views > WORLD (T-0782).

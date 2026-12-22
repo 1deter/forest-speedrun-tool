@@ -5,7 +5,7 @@ namespace ForestOverlay.Data
     /// A frozen copy. Only the ids a segment actually references are
     /// stored, because that is all anything will ask for.
     ///
-    /// It also keeps the marks of item-change triggers (IItemMarks, T-1322):
+    /// It also keeps the marks of item-change triggers (IItemMarks, T-1340):
     /// an item with no mark of its own is measured from its start count.
     public sealed class ItemSnapshot : IItemCounts, IItemMarks
     {

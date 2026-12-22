@@ -575,7 +575,7 @@ LiveSplit autosplitter filters them as `id < 29 || id > 311 || id == 302`
   (`Soda` 109, `EnergyMix` 100, `BombTimed` 29, `Meds` 49, `Booze` 37,
   `Coins` 91, `Log` 78); a display name ("Energy Mix") answers 0.
 - **What `AmountOf` adds up, and when a pickup counts (IL, 2026-12-22,
-  T-1322; not proved live).** `AmountOf` -> `AmountOfNF`: the log item
+  T-1340; not proved live).** `AmountOf` -> `AmountOfNF`: the log item
   answers `Logs.Amount`; else `_possessedItemCache[id]._amount` (0 with no
   entry) **plus 1 when the item is in any of equipment slots 0 to 4**
   (`HasInSlot`), so an item in a slot counts with no `_possessedItems`

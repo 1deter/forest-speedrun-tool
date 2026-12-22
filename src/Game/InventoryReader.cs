@@ -402,7 +402,7 @@ namespace ForestOverlay.Game
         /// falls back to the stack list.
         ///
         /// AmountOf dips while the last one of an item is on its way to a hand that
-        /// holds something else (IL, 2026-12-22, T-1322: Equip takes 1 off _amount at
+        /// holds something else (IL, 2026-12-22, T-1340: Equip takes 1 off _amount at
         /// once, EquipSequence fills the slot only after the old item's
         /// _unequipDelay; the item waits in _equipmentSlotsNext, which AmountOf does
         /// not count). So an item waiting there and in no slot yet counts 1 more:

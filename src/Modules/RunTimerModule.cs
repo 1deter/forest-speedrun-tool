@@ -675,7 +675,7 @@ namespace ForestOverlay.Modules
 
         /// Set by the practice file (PracticeRunModule): a restore is still putting
         /// its captured items back in the hands. Null in the run file alone, where
-        /// nothing restores (T-1322).
+        /// nothing restores (T-1340).
         public Func<bool> HandsSettling;
 
         private void RefreshTriggerInventory()

@@ -35,7 +35,7 @@ namespace ForestOverlay.Data
     //     trigger that becomes current by an earlier one firing now fires
     //     at once if it already holds.
     //
-    // An item-change trigger (T-1322) holds while its item's count differs
+    // An item-change trigger (T-1340) holds while its item's count differs
     // from the item's mark; the split that counts it moves the mark, so the
     // next checkpoint on the same item waits for another change, and the end
     // watched while a checkpoint is outstanding moves nothing.

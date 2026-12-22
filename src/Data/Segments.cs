@@ -14,7 +14,7 @@ namespace ForestOverlay.Data
         Manual    // fired by hotkey
     }
 
-    /// Changed (T-1322, author 2026-12-22: "keep it simple and just look for any
+    /// Changed (T-1340, author 2026-12-22: "keep it simple and just look for any
     /// change in relation to that item") is what the editor writes since then: the
     /// count is another than at the item's mark (ItemMarks). The three older ones
     /// stay for the spots that have them. Appended last so the old values keep
@@ -126,7 +126,7 @@ namespace ForestOverlay.Data
         int AmountOf(int itemId);
     }
 
-    /// The count each item-change trigger measures from (T-1322): what the player
+    /// The count each item-change trigger measures from (T-1340): what the player
     /// held when the clock started, moved to the count of the moment each time a
     /// split counts a change of that item. So two checkpoints on the same item
     /// take two changes, and an item taken before its checkpoint came up splits
@@ -733,7 +733,7 @@ namespace ForestOverlay.Data
                 int id, amount;
                 if (p.Length < 3 || !I(p[1], out id)) return false;
 
-                // item <id> change: any change of the item's count (T-1322).
+                // item <id> change: any change of the item's count (T-1340).
                 if (p.Length == 3 && string.Equals(p[2], ItemChange, StringComparison.OrdinalIgnoreCase))
                 {
                     t.Kind = TriggerKind.Item;

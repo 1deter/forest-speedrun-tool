@@ -271,7 +271,7 @@ namespace ForestOverlay.Data
 
         /// Set by the owner before each Frame: a restore is still putting the
         /// captured items back in the hands, so an item count that moves now is
-        /// no change of the runner's (ItemSnapshot.Track; T-1322).
+        /// no change of the runner's (ItemSnapshot.Track; T-1340).
         public bool ItemsSettling;
 
         /// Frames the settling goes on after the owner last said so. The owner
@@ -376,7 +376,7 @@ namespace ForestOverlay.Data
         /// is held now is the autosplitter's baseline.
         public void StartNow(Vector3 pos, IItemCounts live)
         {
-            Baseline.MarkAll(live, ReferencedItemIds);   // item-change splits count from here (T-1322)
+            Baseline.MarkAll(live, ReferencedItemIds);   // item-change splits count from here (T-1340)
             Auto.Begin(live);
             Recorder.ForceStart(pos);
             Sequence.Begin(Segment.Checkpoints, Segment.End);
@@ -427,7 +427,7 @@ namespace ForestOverlay.Data
 
         /// A run from a checkpoint state (Data/CheckpointStates): the clock
         /// at `resumeAt`, the splits and item baseline of the run that
-        /// captured it (`marks`: its item-change marks at that checkpoint, T-1322),
+        /// captured it (`marks`: its item-change marks at that checkpoint, T-1340),
         /// the first `index + 1` checkpoints done. Call after
         /// Arm. The first frame after adds no time (the restore holds it).
         public void Resume(int index, float resumeAt, float[] splits, IList<KeyValuePair<int, int>> baseline,

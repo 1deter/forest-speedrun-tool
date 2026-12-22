@@ -98,7 +98,7 @@ namespace ForestOverlay.Modules
             DeclareEditRows(ctx.Settings);   // the Practice EDIT frame's rows that are this module's (T-0957)
 
             _timer = Host.Find<RunTimerModule>();
-            // an item coming back to the hands after a restore is no item-change split (T-1322)
+            // an item coming back to the hands after a restore is no item-change split (T-1340)
             if (_timer != null) _timer.HandsSettling = HandsSettlingNow;
             if (_timer == null) throw new System.InvalidOperationException("no RunTimerModule (registered before this module)");
             _timer.SetListener(this);

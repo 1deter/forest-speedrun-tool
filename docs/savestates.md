@@ -310,7 +310,7 @@ the Savestates test panel (author's call), not for a fault.
   the first). The meta holds the route, the run's split times up to N,
   its item baseline (relative item triggers), with a spot that has an
   item-change trigger also what each such split counts from at that
-  checkpoint (a `marks` line, T-1322; left out otherwise) and the clock **when the
+  checkpoint (a `marks` line, T-1340; left out otherwise) and the clock **when the
   level was serialized** (a few frames after the split - a resumed run
   counts them). **Newest wins**: holding every run's captures until a PB
   is known would cost files and hitches, and the state you want is the
