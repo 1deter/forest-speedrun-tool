@@ -14,9 +14,9 @@ State: game closed, lock game-2 free, the copy's config put back from this start
 Tools: `C:\ForestCopies\t26\tools`, probe `t26\rprobe\R.cs` (last number 221), notes in `notes-c`, output in `out-c`. New: `loads.py`, `two.py`, `cie.py`, `pcave.py`, probe class `Lo` (a load at a replay's clock time, then what is seen). For the counts on a spot with 18 enemies, t19 long was given a start state (`Rep Cap`) and checkpoint states; both are deleted again.
 
 ## T-1172 at c8de7b84 (main in): a load during a replay ends it: PASS
-Each load was called at the replay's clock time, then watched 12 s (Full load 26 s).
-- **Every one of 13 loads** (9 quick, 3 checkpoint, 1 Full): camera off in the same frame, log `off - a state is restored`, the runner at the load's place from 0.4 s (Full load 3.2 s) to the end. Calling the Esc end afterwards moved nothing (called over the bridge, not a real key).
-- **Hands:** the 6 loads of a state with the axe held (3 checkpoint, 2 quick, 1 Full) ended with the axe in hand; the others, captured empty, stayed empty.
+15 loads called at the replay's clock time by the probe and watched 12 s (Full load 26 s), and one quick load over the bridge at 8.2 s (`cie.py`, looked at 2 s after).
+- **Every one of the 15** (11 quick, 3 checkpoint, 1 Full): camera off in the same frame, log `off - a state is restored`, the runner at the load's place from 0.4 s (Full load 3.2 s) to the end. Calling the Esc end afterwards moved nothing (called over the bridge, not a real key).
+- **Hands:** the 7 loads of a state with the axe held (3 checkpoint, 3 quick, 1 Full) ended with the axe in hand; the others, captured empty, stayed empty.
 - **No cave switch afterwards:** a run that enters a cave at 2.0 s, quick load at 1.0 s: no switch in the 12 s after. Control: the same replay left alone switches at 2.00 s (3 of 3).
 - That run (`pcie.run`) is EDITED: a real recording with the cave entry and the broken panel's place written in by hand.
 
@@ -32,7 +32,7 @@ Each load was called at the replay's clock time, then watched 12 s (Full load 26
 | checkpoint, spot without one | 8 | 0.11 / 4.0 s | 8 | 8 / 8 |
 | Full load qlh26, from t16 surf | 8 | 4.0 s | 5 | 17 (no control without a replay) |
 
-**So these loads can lose enemies in the first second too, up to 5 of 18; from 0.9 s on none did.**
+**So these loads can lose enemies in the first second too, up to 5 of 18; from 0.9 s on none did.** Not in the table: the quick load at 1.0 s of the cave run gave 15, all 15 cannibals of its state; the 3 babies were gone since my own cave messages earlier.
 
 **The same happens with NO replay** (`two.py`): a restart, then a load 0.3 s later. qlh26 from t19 long: 7 of 8, the same as in the replay. qlb26 from t16 surf: 17 of 18 (13 in the replay). Two restarts of t19 long 0.1, 1.5 or 5 s apart, and qlb26 from t19 long: 18 of 18. One reading each. WATCH restores the start state itself, so a load in its first second is a second restore on top of the first; right then the count is doubled (33 for 18). Likely two restores overlapping, made worse by the replay in one case; NOT proved.
 
