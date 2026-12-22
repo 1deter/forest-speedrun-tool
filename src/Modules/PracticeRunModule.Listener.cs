@@ -59,6 +59,8 @@ namespace ForestOverlay.Modules
             return kind == Reference.Runner ? RunnerReference() : null;
         }
 
+        bool IRunTimerListener.SiteBestIsFaster(Attempt localBest, out Attempt run) { return SiteBestIsFaster(localBest, out run); }
+
         float[] IRunTimerListener.ExternalSplits(Reference kind)
         {
             if (kind == Reference.Runner) return PickedRunner != null ? PickedRunner.Splits : null;
@@ -150,7 +152,7 @@ namespace ForestOverlay.Modules
 
         void IRunTimerListener.Split(int row) { OnCheckpointSplit(row); }
 
-        void IRunTimerListener.StatsBuilt(SplitStats stats) { ApplyPracticeGolds(stats); }
+        void IRunTimerListener.StatsBuilt(SplitStats stats) { ApplyPracticeGolds(stats); SiteBoard.ApplyOwn(stats, SiteOwnNow()); }
 
         // --- the end of a run -----------------------------------------------------------
 

@@ -23,7 +23,8 @@ concept before changing its feature. Where the code lives:
   next load). There is no Save or Reload button. A failed write says
   "Autosave failed (n unsaved). Retrying." and tries again; an
   entry that is not valid (no spawn, or no start and end) stays unsaved and
-  is reported once (`Data/HeldReport`). Nothing is uploaded by an edit.
+  is reported once (`Data/HeldReport`). Only a spot already on the website
+  and the runner's own is sent there, later (T-1321, *website spots* below).
 - **One button, one job** (author, v0.22.0: "buttons shouldn't have
   double-purposes"). **Go only teleports**, start state or not. Restoring
   is **Restart**: F7, the bottom line's RESTART, a death revive, the
@@ -353,15 +354,16 @@ concept before changing its feature. Where the code lives:
   runner id; T-0265) goes into their own list instead - editable, same
   id, its uploads change the site's copy - with the website's start
   state (`Website spots: own '<id>' added back, ...`). One already in
-  their list: the same says so; a different one asks *Replace your spot?* in the shared
-  confirm box (T-0827), keeping the runner's start state and attempts
-  (T-0218). Each row's answer shows under it. Practice's **Delete** is
+  their list has nothing to take: its edits go the other way by themselves
+  (T-1321, `CommunityModule.OwnSend`: Practice's `Touch` marks the id, kept
+  in `uploads/changed-spots.txt`; `Data/SpotEdits.Step` sends it, asks the
+  list or drops the mark; `RunUploadModule.EnqueueSpot` queues a `.foseg`
+  with no attempts, `Upload: ... -> the website has the spot's changes`).
+  A click's answer shows at the pane's foot. Practice's **Delete** is
   local only (the site copy stays until *Delete from the website*); the
   old retry queue `uploads/deletes.txt` (v0.24.248-267) is removed once at
   startup, never sent (`Delete: removed the old retry queue ...`). Pending
-  uploads of a locally deleted spot are still sent. A take-back / Replace?
-  / Import's Replace? tells the armed run to let go of the old spot object
-  (`OnSpotDeleted`), so a run finished after it uploads the new route.
+  uploads of a locally deleted spot are still sent.
   A spot whose creator has not uploaded since keeps restarting as a
   teleport (`Restart '<id>': no start state - teleport only.`); before
   T-0194 that was every website spot ('Elevator Boost', s-9cdb6a6808ad,

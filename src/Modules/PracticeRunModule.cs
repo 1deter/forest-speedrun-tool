@@ -123,6 +123,7 @@ namespace ForestOverlay.Modules
 
             // Finished runs to the website (Modules/RunUploadModule).
             _upload = Host.Find<RunUploadModule>();
+            if (_upload != null) _upload.SpotGone += SiteSpotGone;
             _runsTab = Host.Find<RunsTabModule>();
             ctx.RunsTabOwner = this;   // marks the practice file loaded (no Runs tab there since T-0762: RunsTabModule has none either)
 #if DEV

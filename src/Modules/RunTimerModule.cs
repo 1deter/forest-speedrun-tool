@@ -903,7 +903,8 @@ namespace ForestOverlay.Modules
             ShowResults(done, outcome);
 
             Attempt best = RunCompare.Best(Attempts);
-            bool isPb = ReferenceEquals(best, done);
+            // the stats are the ones from before this run, the runner's best on the website among them (T-1320)
+            bool isPb = ReferenceEquals(best, done) && (Stats == null || RunResults.BeatsPb(done.Duration, Stats.Pb));
 
             Status = "finished " + Format(done.Duration) + (isPb ? "   NEW BEST" : "");
             FinishSound(isPb ? UiSound.NewBest : UiSound.Finish);   // T-1055
@@ -1003,7 +1004,7 @@ namespace ForestOverlay.Modules
             {
                 case Reference.Best:
                 case Reference.BestSegments:   // no single attempt: race the PB's line
-                    ReferenceAttempt = RunCompare.Best(Attempts);
+                    ReferenceAttempt = OwnBest();
                     break;
                 case Reference.Last:
                     ReferenceAttempt = Attempts.Count > 0 ? Attempts[Attempts.Count - 1] : null;
@@ -1017,9 +1018,17 @@ namespace ForestOverlay.Modules
                 case Reference.LiveSplit:   // times only: race your own PB's line
                 case Reference.Board:       // a board run: times only, likewise
 
-                    ReferenceAttempt = RunCompare.Best(Attempts);
+                    ReferenceAttempt = OwnBest();
                     break;
             }
+        }
+
+        /// The personal best's run: the best one saved on this PC, or the runner's own on the website
+        /// when that is faster (null until its file is here; the slower local line is not the PB's).
+        public Attempt OwnBest()
+        {
+            Attempt local = RunCompare.Best(Attempts), site;
+            return _l.SiteBestIsFaster(local, out site) ? site : local;
         }
 
         private Attempt NearestToAverage()

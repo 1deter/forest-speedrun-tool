@@ -403,7 +403,7 @@ public sealed class ApiTests : IDisposable
         string ta = await Register(A);
         await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 4f, 1)));
 
-        List<SiteSpot> list = SiteSpots.Parse(await _http.GetStringAsync(SiteSpots.ListUrl("")));
+        List<SiteSpot> list = SiteSpots.Parse(await _http.GetStringAsync(SiteSpots.ListUrl("", null)));
         SiteSpot spot = Assert.Single(list);
         Assert.Equal(seg.Id, spot.Id);
         Assert.Equal(1, spot.Runs);
@@ -572,10 +572,132 @@ public sealed class ApiTests : IDisposable
         SegmentBundle got = SegmentBundle.Parse(await _http.GetStringAsync(SiteSpots.FileUrl("", seg.Id)), out _, null);
         Assert.Equal(seg.RouteFingerprint(), got.Segment.RouteFingerprint());
         Assert.Equal("Edited dash", got.Segment.Name);
-        Assert.True(SiteSpots.SameAsOwn(got.Segment, seg));
+        Assert.True(SiteSpots.SameAsCopy(got.Segment, seg));
         listed = SiteSpots.Parse(await _http.GetStringAsync("/api/spots.txt")).Single(s => s.Id == seg.Id);
         Assert.Equal(A, listed.Owner);
         Assert.Equal("Edited dash", listed.Name);
+    }
+
+    // T-1321: the game sends its runner's edits of a spot already on the
+    // site by themselves - the segment with no attempts.
+    private static Segment Moved(float endZ, string name = "Test dash")
+    {
+        Segment s = TestSegment();
+        s.Name = name;
+        s.End = new Trigger { Kind = TriggerKind.Zone, Position = new Vector3(0, 0, endZ), Radius = 3 };
+        return s;
+    }
+
+    private async Task<SiteSpot> Listed(string id, string asker = null) =>
+        SiteSpots.Parse(await _http.GetStringAsync(SiteSpots.ListUrl("", asker))).SingleOrDefault(s => s.Id == id);
+
+    private async Task<Segment> SpotNow(string id) =>
+        SegmentBundle.Parse(await _http.GetStringAsync(SiteSpots.FileUrl("", id)), out _, null).Segment;
+
+    [Fact]
+    public async Task TheOwnersEditsArriveWithoutARun()
+    {
+        string ta = await Register(A), tb = await Register(B);
+        Segment old = TestSegment();
+        await Upload(ta, Bundle(old, RunText(old, A, 10f, 4f, 1)));
+
+        // Renamed: the same route, so its runs stay on the board.
+        Segment renamed = TestSegment();
+        renamed.Name = "Renamed dash";
+        var sent = await Upload(ta, Bundle(renamed));
+        Assert.Equal(HttpStatusCode.OK, sent.StatusCode);
+        var answer = await sent.Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal("taken", answer["spot"]?.GetValue<string>());
+        Assert.Empty(answer["added"].AsArray());
+        SiteSpot listed = await Listed(old.Id);
+        Assert.Equal(("Renamed dash", 1, 10f), (listed.Name, listed.Runs, listed.Best));
+
+        // A moved zone: the new route is the spot, listed with no times yet; the runs keep theirs.
+        Segment moved = Moved(45);
+        Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(moved))).StatusCode);
+        Assert.Equal(moved.RouteFingerprint(), (await SpotNow(old.Id)).RouteFingerprint());
+        listed = await Listed(old.Id);
+        Assert.Equal((0, true, A), (listed.Runs, float.IsNaN(listed.Best), listed.Owner));
+        Assert.Single(SiteBoard.Parse(await _http.GetStringAsync(SiteBoard.Url("", old.Id, old.RouteFingerprint(), null))));
+
+        // Someone who has the older copy still runs that one: it does not bring the old zones back.
+        Assert.Equal(HttpStatusCode.OK, (await Upload(tb, Bundle(old, RunText(old, B, 9f, 4f, 2)))).StatusCode);
+        Assert.Equal(moved.RouteFingerprint(), (await SpotNow(old.Id)).RouteFingerprint());
+
+        // Nor does the owner's own run with the older copy (their other PC): not its zones, not its name.
+        await Upload(ta, Bundle(Moved(45, "Newest name")));
+        Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(old, RunText(old, A, 8f, 4f, 4)))).StatusCode);
+        Assert.Equal(moved.RouteFingerprint(), (await SpotNow(old.Id)).RouteFingerprint());
+        Assert.Equal("Newest name", (await Listed(old.Id)).Name);
+        await Upload(ta, Bundle(moved, RunText(moved, A, 8f, 4f, 5)));
+        Assert.Equal("Newest name", (await SpotNow(old.Id)).Name);
+
+        // The owner's run on zones the site has not seen moves it: the run came before the edit did.
+        Segment again = Moved(50);
+        Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(again, RunText(again, A, 12f, 4f, 3)))).StatusCode);
+        Assert.Equal(again.RouteFingerprint(), (await SpotNow(old.Id)).RouteFingerprint());
+        Assert.Equal(1, (await Listed(old.Id)).Runs);
+    }
+
+    [Fact]
+    public async Task ASpotWithNoRunIsTakenFromItsOwnerOnly_AndNeverPutsOneHere()
+    {
+        string ta = await Register(A), tb = await Register(B);
+        Segment seg = TestSegment();
+
+        var unknown = await Upload(ta, Bundle(seg));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, unknown.StatusCode);
+        Assert.Contains("not on the site", await unknown.Content.ReadAsStringAsync());
+        Assert.Null(await Listed(seg.Id));
+
+        await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 4f, 1)));
+        var theirs = await Upload(tb, Bundle(Moved(45, "Stolen")));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, theirs.StatusCode);
+        Assert.Contains("not your spot", await theirs.Content.ReadAsStringAsync());
+        Assert.Equal("Test dash", (await Listed(seg.Id)).Name);
+        Assert.Equal(seg.RouteFingerprint(), (await SpotNow(seg.Id)).RouteFingerprint());
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Upload(null, Bundle(seg))).StatusCode);
+    }
+
+    [Fact]
+    public async Task AnEditedStartIsAskedForAndKept()
+    {
+        string ta = await Register(A);
+        Segment seg = TestSegment();
+        await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 4f, 1)));
+
+        var state = new SavestateFile { Name = "new start", Level = "TheForest", Data = "level data 3" };
+        seg.StartState = Segment.HashText(state.Data);
+        var asked = await (await Upload(ta, Bundle(seg))).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal("wanted", asked["startstate"]?.GetValue<string>());
+
+        string again = SiteProtocol.StartStateResend(Bundle(seg), state.Write(), out string why);
+        Assert.NotNull(again);
+        var kept = await (await Upload(ta, again)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal("stored", kept["startstate"]?.GetValue<string>());
+        Assert.Equal(state.Write(), SegmentBundle.Parse(await _http.GetStringAsync(SiteSpots.FileUrl("", seg.Id)), out _, null).StartState);
+    }
+
+    // T-1321 / T-1059: a second install linked to the same speedrun.com account is the same maker.
+    [Fact]
+    public async Task ALinkedInstallEditsAndDeletesTheSpot()
+    {
+        var store = _factory.Services.GetRequiredService<Store>();
+        string ta = await Register(A), tb = await Register(B);
+        Segment seg = TestSegment();
+        await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 4f, 1)));
+        Assert.Equal(HttpStatusCode.Forbidden, (await DeleteSpot(tb, seg.Id)).StatusCode);
+
+        store.LinkSrc("", A, "uAAA", "Denis");
+        store.LinkSrc("", B, "uAAA", "Denis");
+        Assert.Equal(B, (await Listed(seg.Id, B)).Owner);
+        Assert.Equal(A, (await Listed(seg.Id)).Owner);
+        Assert.Equal(A, (await Listed(seg.Id, "r-00000000000000cc")).Owner);
+
+        Assert.Equal(HttpStatusCode.OK, (await Upload(tb, Bundle(Moved(45, "From the other PC")))).StatusCode);
+        Assert.Equal("From the other PC", (await Listed(seg.Id)).Name);
+        Assert.Equal(HttpStatusCode.OK, (await DeleteSpot(tb, seg.Id)).StatusCode);
+        Assert.Null(await Listed(seg.Id));
     }
 
     [Fact]

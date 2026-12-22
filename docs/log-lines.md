@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-333 prefixes from 1698 log calls.
+333 prefixes from 1701 log calls.
 
 ## `ActionRecorder`
 
@@ -599,7 +599,7 @@ Written by DeathModule.cs, DeathReloadModule.cs; info / warning.
 Meaning: Deleting a run or spot on the site (the runner's button - a delete in the Practice tab stays local, T-0265): sent, or the HTTP answer.
 Written by RunUploadModule.cs; info / warning.
 
-- info `Delete: '<segment.Id>' on <baseUrl> - <..>: <text>`
+- info `Delete: '<segmentId>' on <baseUrl> - <..>: <text>`
 - warning `Delete: could not clear the upload queue of '<segmentId>': <ex.Message>`
 - warning `Delete: could not remove the old uploads/deletes.txt: <ex.Message>`
 - info `Delete: removed the old retry queue uploads/deletes.txt - Practice's Delete no longer deletes from the website.`
@@ -1922,7 +1922,7 @@ Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Time
 - info `Practice: checkpoint <s.Checkpoints.Count> added to '<s.Name>'.`
 - info `Practice: group picked - '<to>'<..> on '<s.Name>'.`
 - info `Practice: made '<s.Id>' here from the find line ('<name>').`
-- info `Practice: ONLINE - <..> '<e.Spot.Id>'.`
+- info `Practice: ONLINE - download '<e.Spot.Id>'.`
 - info `Practice: ONLINE - picked '<e.Spot.Id>'<..>.`
 - info `Practice: <..> the attempt of <..> on '<s.Id>'.`
 - info `Practice: cleared the times of '<s.Id>' (<n> attempt file(s) removed).`
@@ -1934,7 +1934,6 @@ Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Time
 - info `Practice: autosaved <names> to <..>.`
 - info `Practice: cave picked - <..> on '<s.Name>'.`
 - warning `Practice: clearing a deleted spot failed: <ex.Message>`
-- warning `Practice: clearing a replaced spot failed: <ex.Message>`
 - info `Practice: deleted '<gone.Id>' here<..>; any website copy stays.`
 - info `Practice: event picked - <t.EventName> (<..>)<..>.`
 - info `Practice: item picked - <t.ItemId> (<..>)<..>.`
@@ -3041,7 +3040,7 @@ Meaning: A spot's leaderboard from the site: runners to compare with, or why not
 Written by PracticeRunModule.Edit.cs, PracticeRunModule.Site.cs, PracticeRunModule.cs; info / warning.
 
 - info `Site board '<_boardKey>': Check now.`
-- info `Site board '<key>': <board.Count> runner(s), <_siteOthers.Count> to compare with.`
+- info `Site board '<key>': <board.Count> runner(s), <_siteOthers.Count> to compare with<..>.`
 - warning `Site board '<key>': <why>.`
 - info `Site board: runner picked - <..>.`
 
@@ -3522,7 +3521,9 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - warning `Upload: the runner could not be kept outside the game folder: <ex.Message>`
 - info `Upload: this PC's runner <k.RunnerId> is back - the config had none, the copy outside the game folder did.`
 - info `Upload: <..> is larger than <..> MB with its enemies, bodies, bombs and sounds (<..> KB) - sent without them (<..> KB); the saved run keeps them.`
+- warning `Upload: <name> - the website did not take the spot's changes: HTTP <code>, <..>.`
 - info `Upload: <name> -> <added> new, <existing> already on the site<..>.`
+- info `Upload: <name> -> the website has the spot's changes<..>.`
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`
 - info `Upload: <name> sent packed, <..> KB as <..> KB.`
@@ -3532,6 +3533,7 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - info `Upload: bridge <how> website uploads: <answer>.`
 - warning `Upload: cannot read <..>: <ex.Message>`
 - warning `Upload: could not queue a run of '<segment.Id>': <ex.Message>` (x2)
+- warning `Upload: could not queue the changes to '<segment.Id>': <ex.Message>`
 - warning `Upload: delete of this runner's runs not made: <..>.`
 - info `Upload: deleting this runner's runs and attempts from the website.`
 - info `Upload: no speedrun.com account linked - runs carry the typed name.`
@@ -3549,6 +3551,7 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - info `Upload: speedrun.com account linked from the game's key - runs carry its name, <name>.`
 - warning `Upload: speedrun.com link not read: <..>.`
 - warning `Upload: start state not queued: <ex.Message>` (x2)
+- info `Upload: the changes to '<segment.Id>' queued for the website.`
 - info `Upload: the one-switch notice is on screen.`
 - warning `Upload: the random runner id <to> is taken on the website - made a new one.`
 - info `Upload: the site has no start state for '<segmentId>' - not sent: <why>.`
@@ -3599,11 +3602,13 @@ Written by WeatherKeeper.cs; warning.
 ## `Website spots`
 
 Meaning: Spots from the website: added / updated, skipped with a reason, or the file not written.
-Written by CommunityModule.Detail.cs, CommunityModule.Website.cs; info / warning.
+Written by CommunityModule.Detail.cs, CommunityModule.OwnSend.cs, CommunityModule.Website.cs; info / warning.
 
 - info `Website spots: '<d.Id>' read - <board.Count> runner(s) on its board.`
 - warning `Website spots: board of '<d.Id>': <why>.`
 - warning `Website spots: detail '<d.Id>': <why>.`
+- warning `Website spots: changed-spots.txt not written: <ex.Message>`
+- warning `Website spots: changed-spots.txt unreadable: <ex.Message>`
 - warning `Website spots: '<entry.Spot.Id>': <why>.`
 - info `Website spots: <..> '<entry.Spot.Id>'<..>.`
 - warning `Website spots: <SiteSpots.SegmentFile> not written: <ex.Message>`
@@ -3611,9 +3616,7 @@ Written by CommunityModule.Detail.cs, CommunityModule.Website.cs; info / warning
 - info `Website spots: <list.Count> listed.`
 - warning `Website spots: asked for '<entry.Spot.Id>', got '<bundle.Segment.Id>'.`
 - warning `Website spots: list: <why>.`
-- info `Website spots: own '<entry.Spot.Id>' differs from the website's - Replace? asked.`
-- info `Website spots: own '<entry.Spot.Id>' is the same as the website's.`
-- info `Website spots: own '<incoming.Id>' <..>.`
+- info `Website spots: own '<incoming.Id>' added back<..>.`
 - info `Website spots: removed '<entry.Spot.Id>'.`
 
 ## `World dump`
