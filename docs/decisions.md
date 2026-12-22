@@ -3185,8 +3185,14 @@ finish counts as a new best.
 - **Fish and sharks in replays (T-1255, built from tester-2's reads;
   nothing of it seen in game):** recorded as animals (`animal:fish_large`,
   `animal:shark_base`) in **8 slots of their own**, so a pond's ten fish
-  never take a land animal's slot; same reach (40 m in, 50 m out) and the
-  animals' share of keys. Nothing new in the file format: a fish's random
+  never take a land animal's slot (the last of the 8 is the shark's
+  alone); same reach (40 m in, 50 m out). **They still share the
+  animals' share of keys (16,000 keys, 150 tracks) until the caps go**
+  (the author, 12:15 UTC; the thread "Shrink saved replay data" changes
+  `ActorSet`'s limits, this thread leaves them alone): in a long run by
+  water fish could use that share up and land animals would then stop
+  being recorded, so this task is released only together with or after
+  that change. Nothing new in the file format: a fish's random
   type is its material in the look, and the copy takes the mesh that
   belongs to that material from the prefab's own `fishTypeMesh` /
   `fishTypeMat`. The copy has `Fish` stripped like every script, so a

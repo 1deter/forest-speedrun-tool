@@ -95,10 +95,11 @@ namespace ForestOverlay.Game
         }
 
         private readonly ManualLogSource _log;
-        private readonly Slot[] _slots = new Slot[MaxLive + 1 + MaxAnimals + MaxWater];   // cannibals, the boss's, the animals'
+        private readonly Slot[] _slots = new Slot[MaxLive + 1 + MaxAnimals + MaxWater];   // cannibals, the boss's, the land animals', the fish's and sharks'
         private readonly ActorSample[] _out = new ActorSample[MaxLive + 1 + MaxAnimals + MaxWater];
         private readonly GameObject[] _cand = new GameObject[64];
         private readonly float[] _candD = new float[64];
+        private readonly bool[] _candShark = new bool[64];
         // An animator's float parameters, by its controller: read once.
         private readonly Dictionary<int, Shape> _shapes = new Dictionary<int, Shape>();
         private readonly StringBuilder _sb = new StringBuilder(128);
@@ -351,9 +352,9 @@ namespace ForestOverlay.Game
         // PC 2026-12-22 (game-notes *Animals as a replay sees them*): every
         // live animal is in PoolManager.Pools["creatures"]._spawned, a list
         // of Transforms (the sceneTracker lists miss lizard, turtle, tortoise
-        // and crocodile). Fish and sharks are in that pool too, and other
-        // "...Go" prefabs exist (a goose, a worm): only the nine kinds read
-        // on the PC are taken (AnimalKinds). Health is not read
+        // and crocodile). Fish and sharks are in that pool too (WaterKinds
+        // below, slots of their own), and other "...Go" prefabs exist (a
+        // goose, a worm): only the kinds read on the PC are taken. Health is not read
         // (animalHealth.Health exists): a kill switches the animal off in
         // that frame with a ragdoll in its place and health reads full
         // again, so a track ends with `gone` and health would add nothing.
@@ -366,13 +367,18 @@ namespace ForestOverlay.Game
         // Animator. A live one reads "fish_large(Clone)005".
         private static readonly string[] WaterKinds = { "fish_small", "fish_medium", "fish_large", "shark_base" };
 
-        // 1 a land animal, 2 a fish or shark, 0 neither.
+        // 1 a land animal, 2 a fish, 3 a shark (the water class is 2 and 3), 0 neither.
         private static int CreatureKind(string prefab)
         {
             for (int i = 0; i < AnimalKinds.Length; i++) if (AnimalKinds[i] == prefab) return 1;
             for (int i = 0; i < WaterKinds.Length; i++)
-                if (string.Equals(WaterKinds[i], prefab, StringComparison.OrdinalIgnoreCase)) return 2;
+                if (string.Equals(WaterKinds[i], prefab, StringComparison.OrdinalIgnoreCase)) return i == WaterKinds.Length - 1 ? 3 : 2;
             return 0;
+        }
+
+        private static bool OfClass(int kind, int wanted)
+        {
+            return wanted == 2 ? kind == 2 || kind == 3 : kind == wanted;
         }
 
         private FieldInfo _poolsField, _poolsDict, _spawnedField;
@@ -449,7 +455,7 @@ namespace ForestOverlay.Game
                 int id = go.GetInstanceID();
                 int kind;
                 bool known = _kindOf.TryGetValue(id, out kind);
-                if (!go.activeInHierarchy || (known && kind != wanted) || _bad.Contains(id) || Followed(go)) continue;
+                if (!go.activeInHierarchy || (known && !OfClass(kind, wanted)) || _bad.Contains(id) || Followed(go)) continue;
                 float d = (t.position - player).sqrMagnitude;
                 if (d > inSq) continue;
                 // A name read allocates: once per creature near the runner.
@@ -458,20 +464,27 @@ namespace ForestOverlay.Game
                     kind = CreatureKind(PrefabName(go.name));
                     if (_kindOf.Count > 4000) _kindOf.Clear();
                     _kindOf[id] = kind;
-                    if (kind != wanted) continue;
+                    if (!OfClass(kind, wanted)) continue;
                 }
                 if (!Ready(go)) continue;
                 _cand[cands] = go;
+                _candShark[cands] = kind == 3;
                 _candD[cands++] = d;
             }
             for (int slot = first; slot < end && cands > 0; slot++)
             {
                 if (_slots[slot].Used) continue;
-                int best = 0;
-                for (int c = 1; c < cands; c++) if (_candD[c] < _candD[best]) best = c;
+                // The water class's last slot is the shark's alone: eight fish
+                // followed first would keep it out for as long as they stay.
+                bool sharkOnly = wanted == 2 && slot == end - 1;
+                int best = -1;
+                for (int c = 0; c < cands; c++)
+                    if ((!sharkOnly || _candShark[c]) && (best < 0 || _candD[c] < _candD[best])) best = c;
+                if (best < 0) continue;
                 TryTake(_slots[slot], _cand[best], false, true);
                 cands--;
                 _cand[best] = _cand[cands];
+                _candShark[best] = _candShark[cands];
                 _candD[best] = _candD[cands];
             }
             for (int c = 0; c < _cand.Length; c++) _cand[c] = null;
