@@ -33,3 +33,8 @@ Gzipped copies in `recordings/`; the runner line is blanked, nothing else change
 - `restart` or WATCH of spot 'test' swaps the inventory for its own (no spear); reload Slot 1 to get the full one back.
 - `w132.py`'s WATCH click needs the run picked; clicking a picked row unpicks it (`has_watch()` checks).
 - `testcfg.py http://127.0.0.1:5084` with `stub.py` running is the stand-in site; the plain `testcfg.py` puts the dead address back.
+
+## End
+- **e2e, full suite, PR 130 (d71eef61) + PR 132 (adfb6db1)**: PASS 7/7, 3 min.
+- Game closed, config and plugins equal to the copies from the start (not v0.24.489), Slot 1 equal to its copy, the `runner.txt` my game made (dead test address only, none before) removed, `game` free, `alone` never taken. No upload or submission. Tag v0.24.489 not touched.
+- `tester1-107` still holds the merge 8422482c, built (Dev).
