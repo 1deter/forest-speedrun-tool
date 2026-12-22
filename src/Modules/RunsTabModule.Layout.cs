@@ -338,7 +338,7 @@ namespace ForestOverlay.Modules
                 {
                     float nx = cmpX, room = (startNote.Length > 0 ? sx - 8f : w) - nx;
                     if (room < 200f) { nx = 0f; room = (startNote.Length > 0 ? sx - 8f : w); }
-                    // wrapped: a board's reason is any length (T-1046); one line stays inside the reserved row
+                    // wrapped: a board's reason is any length (T-1068); one line stays inside the reserved row
                     float nh = DimText(nx, my, Mathf.Max(60f, room), note);
                     if (nh > MsgRowH + 4f) lineEnd = Mathf.Max(lineEnd, my + nh);
                 }
@@ -465,11 +465,11 @@ namespace ForestOverlay.Modules
             if (_timer == null) return;
             if (p == 5)
             {
-                return;   // the board run is the current pick already; the list shows it (T-1046)
+                return;   // the board run is the current pick already; the list shows it (T-1068)
             }
             if (p < 0 || p > 3) return;
             Reference kind = p == 1 ? Reference.Last : p == 2 ? Reference.Average : p == 3 ? Reference.BestSegments : Reference.Best;
-            // the list shows the new pick; only a refusal is said (T-1046)
+            // the list shows the new pick; only a refusal is said (T-1068)
             if (!CompareToOwn(kind)) SayCompare("Compare and Watch: after this run.");
         }
 
@@ -784,7 +784,7 @@ namespace ForestOverlay.Modules
                 if (lx < filtersEnd) { lx = Mathf.Max(0f, w - total); ly = y + 24f; }
                 Rect lr = new Rect(lx, ly, total, 20f);
                 bool lhot = Hover(lr);
-                // the link stays: the browser opening is the answer (T-1046)
+                // the link stays: the browser opening is the answer (T-1068)
                 T(lx, ly, _linkW, 20f, _linkS, 12, TextAnchor.MiddleRight, lhot ? CHover : CDim);
                 if (Repaint) ArrowUpRight(lx + _linkW + 5f, ly + 5f, lhot ? Col(CHover) : UiKit.DimColour);
                 if (Click(lr)) OpenBoardPage(b, cat, diff);
@@ -1386,7 +1386,7 @@ namespace ForestOverlay.Modules
                 return;
             }
             Ctx.Log.LogInfo("Runs tab: speedrun.com run opened - " + url + ".");
-            _pickMsg = "";   // the browser opening is the answer (T-1046)
+            _pickMsg = "";   // the browser opening is the answer (T-1068)
             try { Application.OpenURL(url); }
             catch (Exception ex) { Ctx.Log.LogWarning("Runs tab: speedrun.com run not opened - " + ex.Message); }
         }

@@ -715,7 +715,7 @@ namespace ForestOverlay.Modules
                 return;
             }
             Ctx.Log.LogInfo("Practice: cleared the times of '" + s.Id + "' (" + n + " attempt file(s) removed).");
-            _status = "";   // the empty list says it (T-1046)
+            _status = "";   // the empty list says it (T-1068)
         }
     }
 }

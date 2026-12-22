@@ -426,7 +426,7 @@ namespace ForestOverlay.Core
         // The armed click's time: a second click this soon is a double-click, not a yes (T-0321).
         private float _resetArmedAt = -1f;
         private const float ResetArmSeconds = 3f, ResetMinGap = 0.4f;
-        // No line under the actions for a reset or a delete (T-1046): the word turns to SURE?, its hover says what goes,
+        // No line under the actions for a reset or a delete (T-1068): the word turns to SURE?, its hover says what goes,
         // and the HUD behind and the profile row show the result. Only a failure is said.
         private const string NotSavedText = "Profile not saved.";
 

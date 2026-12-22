@@ -602,7 +602,7 @@ namespace ForestOverlay.Modules
                 _current = s;
                 PlaceCause.Set(cause ?? "start-state restore");
                 if (OnRestartStarting != null) OnRestartStarting();
-                RestartStatus(s, from, "");   // the load itself is on screen (T-1046)
+                RestartStatus(s, from, "");   // the load itself is on screen (T-1068)
                 Ctx.Log.LogInfo("Restart '" + s.Id + "': restoring its start state " + (s.StartRestoreWithLoad ? "with a load." : "in place."));
                 if (s.KeepLoaded) _keep.Restoring(s.Id);
                 else _keep.Drop("another spot was restored");
@@ -699,7 +699,7 @@ namespace ForestOverlay.Modules
             if (OnRestartStarting != null) OnRestartStarting();
             _runMode.SpotRunStarting(s);
             _keep.Drop("a run started");
-            RestartStatus(s, from, "");   // the load itself is on screen (T-1046)
+            RestartStatus(s, from, "");   // the load itself is on screen (T-1068)
             Ctx.Log.LogInfo("Restart '" + s.Id + "': a " + s.RunCategory + " run - " +
                             (preset.IsNewGame ? "the game's own new game (" + preset.Describe() + ")."
                                               : "its start state (" + (preset.IsPreset ? "a preset save" : "a capture") + ") through the game's own load."));
@@ -777,7 +777,7 @@ namespace ForestOverlay.Modules
             // The cave state is the restore's still (no scene since).
             PlaceAt(s, false);
             Ctx.Log.LogInfo("Restart '" + s.Id + "': kept loaded - no restore, " + note + ".");
-            StartStatus("");   // the restart is on screen (T-1046)
+            StartStatus("");   // the restart is on screen (T-1068)
             return true;
         }
 
@@ -1144,7 +1144,7 @@ namespace ForestOverlay.Modules
 
             // Written straight through: a quick-save that only lived in
             // memory would vanish on the next reload.
-            // the new row in the list says it; only a failure is said (T-1046)
+            // the new row in the list says it; only a failure is said (T-1068)
             _status = WriteFile(s.SourceFile) ? "" : SpotNotSaved;
         }
 
@@ -2347,7 +2347,7 @@ namespace ForestOverlay.Modules
             _selected = s;
             RebuildVisible();
             Touch();
-            _status = copied;   // the copy is the picked row; only a start that did not come is said (T-1046)
+            _status = copied;   // the copy is the picked row; only a start that did not come is said (T-1068)
         }
 
         /// The ids of every entry that is not a community one - a pack
@@ -2439,7 +2439,7 @@ namespace ForestOverlay.Modules
             bool written = WriteFile(file);
             // its saved data goes with it (author, 2026-12-17, T-0840): attempts, recordings, golds, unfinished runs
             int files = SharesData(gone) ? 0 : _attempts.DeleteFolder(gone.Id);
-            // the row is gone; only what did not go is said (T-1046)
+            // the row is gone; only what did not go is said (T-1068)
             _status = !written ? "Delete not saved."
                     : files < 0 ? "Some of its attempts could not be deleted." : "";
             // Here only (author, 2026-10-09, T-0265): the website copy stays
@@ -2723,7 +2723,7 @@ namespace ForestOverlay.Modules
             // times recorded from the old one are retired (author,
             // 2026-09-23) - so say both first.
             string replaces = _savestates.HasStartState(s)
-                ? "" : null;   // the title asks it; the box only adds what else goes (T-1046)
+                ? "" : null;   // the title asks it; the box only adds what else goes (T-1068)
             string warning = RetireWarning(s);
             if (replaces != null || warning != null)
             {
@@ -2756,7 +2756,7 @@ namespace ForestOverlay.Modules
                 if (error != null) { StartStatus("Not saved: " + error); return; }
 
                 Touch(s);
-                StartStatus(SaveStartStateChange(s));   // the Start row's word changes; only a failure is said (T-1046)
+                StartStatus(SaveStartStateChange(s));   // the Start row's word changes; only a failure is said (T-1068)
             });
         }
 
@@ -2880,7 +2880,7 @@ namespace ForestOverlay.Modules
                 _upload.DeleteFromSite(ask, delegate(string text)
                 {
                     if (_shareFor == null || ReferenceEquals(_shareFor, ask)) { _shareFor = ask; _shareForId = null; _shareStatus.text = text; }
-                    if (_community != null) { _community.WebInvalidate(); _siteNext = 0f; }   // the tick follows the website's list at once (T-1046)
+                    if (_community != null) { _community.WebInvalidate(); _siteNext = 0f; }   // the tick follows the website's list at once (T-1068)
                 });
             });
         }

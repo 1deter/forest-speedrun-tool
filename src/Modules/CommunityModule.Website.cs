@@ -160,7 +160,7 @@ namespace ForestOverlay.Modules
                 return;
             }
             WebBusy = true;
-            Say(entry, "");   // the copy lands in the list; only a failure is said (T-1046)
+            Say(entry, "");   // the copy lands in the list; only a failure is said (T-1068)
             Ctx.Runner.StartCoroutine(WebAddRoutine(entry, SiteSpots.FileUrl(site, entry.Spot.Id), owner));
         }
 
@@ -205,7 +205,7 @@ namespace ForestOverlay.Modules
             entry.Added = true;
             WebRelabel();
             string state = WebStartState(bundle);
-            // The list shows the copy (T-1046): only a start that did not come with it is said. A background update says
+            // The list shows the copy (T-1068): only a start that did not come with it is said. A background update says
             // nothing, so it never blanks the answer to the runner's own click.
             if (!auto) Say(entry, StateProblem(state));
             Ctx.Log.LogInfo("Website spots: " + (auto ? "auto-updated" : update ? "updated" : "added") + " '" + entry.Spot.Id + "'" +
@@ -427,7 +427,7 @@ namespace ForestOverlay.Modules
             if (!own && savestates != null && savestates.HasStartState(gone)) savestates.DeleteStartState(gone);
             entry.Added = false;
             WebRelabel();
-            Say(entry, "");   // the copy is gone from LOCAL (T-1046)
+            Say(entry, "");   // the copy is gone from LOCAL (T-1068)
             Ctx.Log.LogInfo("Website spots: removed '" + entry.Spot.Id + "'.");
         }
 

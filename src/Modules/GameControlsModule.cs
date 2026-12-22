@@ -376,7 +376,7 @@ namespace ForestOverlay.Modules
             ExtraBindingMaps.SetBindings(_list, false, Ctx.Log, OverlayPlugin.PluginGuid);
             string where = ExtraBindingMaps.Where(b) ?? "applied when the game's controls are ready";
             Ctx.Log.LogInfo("Game controls: added " + text + " [" + b.Token + "] (" + where + ").");
-            _status.text = "";   // the new row says it, and its note carries a clash (T-1046)
+            _status.text = "";   // the new row says it, and its note carries a clash (T-1068)
             _rowsDirty = true;
         }
 
@@ -390,7 +390,7 @@ namespace ForestOverlay.Modules
             Save();
             ExtraBindingMaps.SetBindings(_list, false, Ctx.Log, OverlayPlugin.PluginGuid);
             Ctx.Log.LogInfo("Game controls: removed " + text + " [" + b.Token + "].");
-            _status.text = "";   // the row is gone (T-1046)
+            _status.text = "";   // the row is gone (T-1068)
             _rowsDirty = true;
         }
 

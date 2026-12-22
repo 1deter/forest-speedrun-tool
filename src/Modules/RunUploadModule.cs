@@ -105,6 +105,7 @@ namespace ForestOverlay.Modules
             // runs to the new id. No token yet = nothing to move.
             _moved = ctx.Config.Bind("Site", "RunnerIdMoved", false,
                 "The website has moved this install's runs from the old Steam-based runner id to its random one (done once, by itself).");
+            BringBackRunner();   // before a missing token reads as a new install (T-1059)
             if (!_moved.Value && string.IsNullOrEmpty(_token.Value)) _moved.Value = true;
             // T-0479: the website's Discord posts of a new PB are the runner's
             // choice (off by default); each run upload says it (SiteProtocol.RunsUrl).
@@ -337,7 +338,7 @@ namespace ForestOverlay.Modules
         {
             if (_signInBusy || !CanSignIn) return;
             _signInBusy = true;
-            _signInStatus = "";   // the browser opening is the answer; only a failure is said (T-1046)
+            _signInStatus = "";   // the browser opening is the answer; only a failure is said (T-1068)
             Ctx.Runner.StartCoroutine(SignIn());
         }
 
@@ -526,6 +527,7 @@ namespace ForestOverlay.Modules
             TickHold();
             TickMove();
             TickLink();
+            TickKept();
             if (_busy || !_enabled.Value || _tokenBad || Time.unscaledTime < _nextTry) return;
             _nextTry = Time.unscaledTime + 5f;
             string next = Oldest();
@@ -683,7 +685,7 @@ namespace ForestOverlay.Modules
             string token = code == 200 ? SiteProtocol.Field(body, "token") : null;
             if (!string.IsNullOrEmpty(token))
             {
-                _token.Value = token;
+                TakeToken(token);
                 _moved.Value = true;   // registered under the random id: nothing to move (T-0478)
                 Ctx.Log.LogInfo("Upload: registered on " + baseUrl + " as '" + name + "' (" + id + ").");
                 done(true);
@@ -849,7 +851,7 @@ namespace ForestOverlay.Modules
             _deleting = false;
             if (code == 401) _tokenBad = true;
             string text = SiteProtocol.DeleteSpotMessage(code, body, error);
-            report(text);   // the dropped queue files are the log's (T-1046)
+            report(text);   // the dropped queue files are the log's (T-1068)
             Ctx.Log.LogInfo("Delete: '" + segment.Id + "' on " + baseUrl + " - " + (code == 0 ? error : "HTTP " + code) +
                             (dropped > 0 ? ", " + dropped + " queued file(s) dropped" : "") + ": " + text);
         }

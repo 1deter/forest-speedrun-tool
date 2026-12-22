@@ -365,7 +365,7 @@ namespace ForestOverlay.Data
             if (code >= 200 && code < 300)
             {
                 long runs = Number(body, "runs");
-                // short (T-1046): the tick follows the website's list a moment later, so the answer is said once
+                // short (T-1068): the tick follows the website's list a moment later, so the answer is said once
                 return "Off the website" + (runs >= 0 ? ", " + runs + (runs == 1 ? " run" : " runs") : "") + ".";
             }
             if (code == 401) return "Not deleted: the website does not know this install.";

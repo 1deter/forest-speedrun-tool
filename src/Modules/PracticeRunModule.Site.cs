@@ -82,8 +82,8 @@ namespace ForestOverlay.Modules
             if (string.IsNullOrEmpty(SiteUrl)) { _boardState = "No website address."; return; }
             _boardFetching = _boardKey;
             _boardFetchedAt = Time.unscaledTime;
-            if (_others.Count == 0) _boardState = "";   // the Compare to list fills when it lands; only a failure or none is said (T-1046)
-            Ctx.Runner.StartCoroutine(FetchBoardRoutine(_boardKey, SiteBoard.Url(SiteUrl, _timer.Segment.Id, _timer.ArmedRoute), _timer.SplitRows));
+            if (_others.Count == 0) _boardState = "";   // the Compare to list fills when it lands; only a failure or none is said (T-1068)
+            Ctx.Runner.StartCoroutine(FetchBoardRoutine(_boardKey, SiteBoard.Url(SiteUrl, _timer.Segment.Id, _timer.ArmedRoute, _timer.SiteRunnerIdNow()), _timer.SplitRows));
         }
 
         private IEnumerator FetchBoardRoutine(string key, string url, int rows)
@@ -109,7 +109,7 @@ namespace ForestOverlay.Modules
             _siteOthers.Clear();
             _siteOthers.AddRange(SiteBoard.Others(board, _timer.SiteRunnerIdNow(), rows));
             Ctx.Log.LogInfo("Site board '" + key + "': " + board.Count + " runner(s), " + _siteOthers.Count + " to compare with.");
-            // with runners the Compare to list names them (T-1046)
+            // with runners the Compare to list names them (T-1068)
             _boardState = "";   // none yet: the list has only the local picks, which says it
             MergeOthers();
         }

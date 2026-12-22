@@ -10,7 +10,8 @@
 # running with Settings -> "Test bridge" ticked (or TestBridge = true
 # under [Diagnostics] in the plugin's .cfg).
 #
-# The bridge folder: $FOREST_BRIDGE, else <FOREST_ROOT>/BepInEx/config/
+# The bridge folder: the test copy a .forest-root names (scripts/game-copy.py),
+# else $FOREST_BRIDGE, else <FOREST_ROOT>/BepInEx/config/
 # ForestOverlay/bridge (FOREST_ROOT is User-scope on the author's machine
 # and not inherited by tool shells, so it is read from the registry).
 set -euo pipefail
@@ -26,9 +27,15 @@ while getopts "t:f:" opt; do
 done
 shift $((OPTIND - 1))
 
-dir=${FOREST_BRIDGE:-}
+# A checkout aimed at a test copy of the game (scripts/game-copy.py, T-0641)
+# drives that copy, whatever the environment says.
+rootfile="$(dirname "$0")/../.forest-root"
+root=""
+if [ -f "$rootfile" ]; then root=$(head -n 1 "$rootfile" | tr -d '\r'); fi
+dir=""
+[ -n "$root" ] || dir=${FOREST_BRIDGE:-}
 if [ -z "$dir" ]; then
-  root=${FOREST_ROOT:-}
+  root=${root:-${FOREST_ROOT:-}}
   if [ -z "$root" ] && command -v powershell.exe >/dev/null; then
     root=$(powershell.exe -NoProfile -Command "[Environment]::GetEnvironmentVariable('FOREST_ROOT','User')" | tr -d '\r')
   fi

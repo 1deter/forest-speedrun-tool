@@ -882,7 +882,7 @@ namespace ForestOverlay.Modules
 
         private void ShowAnswer(int n, bool sent)
         {
-            _deleteArm.Disarm();   // the row going is the answer (T-1046)
+            _deleteArm.Disarm();   // the row going is the answer (T-1068)
         }
 
         private void DeclineOffer()
@@ -1089,7 +1089,7 @@ namespace ForestOverlay.Modules
         /// Settings > GENERAL, the count at the left, SEND and DELETE at the right; ignored, they
         /// expire as before (ProblemRules.HeldDays). Returns the new y.
         /// DELETE asks twice: the first click turns it into a yellow SURE? for SecondClick.Seconds.
-        /// After either answer the row goes, and that is the answer: no line says what went (T-1046).
+        /// After either answer the row goes, and that is the answer: no line says what went (T-1068).
         public float DrawOffer(float x, float y, float w)
         {
             if (!OfferOpen) return y;

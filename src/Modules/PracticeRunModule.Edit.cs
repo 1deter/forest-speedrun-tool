@@ -87,7 +87,7 @@ namespace ForestOverlay.Modules
 
         private static readonly GUIContent CheckNowWord = new GUIContent("CHECK NOW");
 
-        /// The other runners' answer under Compare to (only a failure, or not checked yet: T-1046), and CHECK NOW while the
+        /// The other runners' answer under Compare to (only a failure, or not checked yet: T-1068), and CHECK NOW while the
         /// automatic refresh is off (Settings > Network). Only the armed spot has a board; never during a
         /// run, whose comparison must not change under it.
         private float DrawBoardState(float x, float y, float w, RowLook k, Segment s)
@@ -97,7 +97,7 @@ namespace ForestOverlay.Modules
             bool check = !Ctx.Network.Refresh.Value && _timer.Run.Recorder.State != RunRecorder.RunState.Running;
             float aw = check ? MenuRows.ActionWidth(CheckNowWord, k.Value) : 0f;
             float h = 0f;
-            // on the page, not a hover: what is left to say is a failure (T-1046; src/CLAUDE.md "show why on screen")
+            // on the page, not a hover: what is left to say is a failure (T-1068; src/CLAUDE.md "show why on screen")
             if (_boardState.Length > 0) h = UiText.DrawDim(x, y + 2f, w - aw - 14f, _boardText);
             if (check && MenuRows.Action(new Rect(x + w - aw - MenuRows.Inset, y, aw, k.H), CheckNowWord, k.Value, _boardFetching != _boardKey, TextAnchor.MiddleRight))
             {
@@ -187,7 +187,7 @@ namespace ForestOverlay.Modules
         {
             if (asked == null || _savestates == null) return;
             int n = _savestates.DeleteCheckpointStates(asked);
-            _cpStatus.text = "";   // the rows say it (T-1046)
+            _cpStatus.text = "";   // the rows say it (T-1068)
             Ctx.Log.LogInfo("Practice: " + n + " checkpoint state file(s) of '" + asked.Id + "' deleted.");
             _cpLast = -1;
             _cpDirty = true;

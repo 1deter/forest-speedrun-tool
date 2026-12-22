@@ -77,7 +77,7 @@ namespace ForestOverlay.Modules
             _finding = false;
             RebuildVisible();
             _groupOpenNext = true;   // the group is typed next (EDIT opens its list)
-            _status = "";   // the open Group list is the prompt (T-1046)
+            _status = "";   // the open Group list is the prompt (T-1068)
             Ctx.Log.LogInfo("Practice: made '" + s.Id + "' here from the find line ('" + name + "').");
         }
 

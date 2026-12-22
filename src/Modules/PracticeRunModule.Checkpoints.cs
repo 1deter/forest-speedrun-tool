@@ -204,7 +204,7 @@ namespace ForestOverlay.Modules
             Segment seg = _timer.Segment;
             _cpRestoring = true;
             _cpLast = index;
-            _cpStatus.text = "";   // the load is on screen; only a failure is said (T-1046)
+            _cpStatus.text = "";   // the load is on screen; only a failure is said (T-1068)
             Ctx.Log.LogInfo("Run '" + seg.Id + "': restoring checkpoint " + (index + 1) + "/" + seg.Checkpoints.Count + "'s state (captured " +
                             st.CapturedUtc.ToString("yyyy-MM-dd HH:mm:ss") + " UTC, clock " + Format(st.ResumeAt) + ").");
             _savestates.RestoreCheckpointState(seg, index, delegate(string err)

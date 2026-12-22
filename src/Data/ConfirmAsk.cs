@@ -67,7 +67,7 @@ namespace ForestOverlay.Data
             return startSet || endSet || checkpoints > 0;
         }
 
-        /// The box's second line: what goes, and no more (the times always stay; T-1046).
+        /// The box's second line: what goes, and no more (the times always stay; T-1068).
         public static string Goes(bool startSet, bool endSet, int checkpoints)
         {
             if (checkpoints <= 0) return "The start and end zones go.";

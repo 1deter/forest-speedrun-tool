@@ -47,7 +47,18 @@ go to decisions.md; feature detail goes here.
   random id: runners row, runs, owned routes, submissions and attempts
   take the new id, stored `.run` texts get their `runner|` line
   rewritten; attempt logs keep theirs - it is inside the hash chain;
-  409 = the id is someone's; the old id is never logged),
+  409 = the id is someone's; the old id is never logged);
+  **one runner across installs** (T-1059): runner ids linked to the same
+  speedrun.com account count as one runner everywhere a time is ranked or
+  counted (`Store.Persons`, the latest link stands for them; banned ones
+  apart) - spot boards, runner counts, PB posts, category boards, the
+  official list; `board.txt?runner=<id>` (spots, categories) answers the
+  asker's row under the id they asked with. A runner with no link who lost
+  their token (a reinstall before the game kept a copy) is joined by an
+  admin: `POST /api/admin/runners/{from}/merge/{to}` (the Runners tab
+  offers it between entries of one name) moves every row, keeps a run both
+  hold once, drops `from` and its token, cannot be undone; 404 unless both
+  exist, 409 when one is banned,
   `GET /api/attempts/{id}` (and `/log`, `/code/{c}`) of a reset or
   unfinished attempt: only with its runner's Bearer token, their browser
   session or an `X-Admin-Token`, else 404 "no such attempt" (T-0650);
@@ -853,7 +864,10 @@ section**, apart from the runners' spots.
   field (New game / By hand); New game writes `start = newgame`, By hand
   writes nothing. The report's `newgame = <difficulty> <spawn> <hash>`
   line is judged in `Categories.Judge` whatever the category: the hash
-  must be `RunReport.ExpectedNewGameHash()` (red: "the start does not
+  must be one `RunPreset.AcceptedMechanisms` makes
+  (`RunReport.NewGameMechanismUsed()`: the current start, or the one from
+  before the plane axe, T-1061, which keeps its green line with a note;
+  red: "the start does not
   match its difficulty and spawn", also for an unknown spawn); the
   difficulty is still `GameMismatch`'s. A `start = newgame` category whose
   attempt has no such line is **amber** (an older plugin or a start by

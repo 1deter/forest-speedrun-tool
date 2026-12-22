@@ -417,7 +417,7 @@ namespace ForestOverlay.Data
         public static bool StatusLive(float age) { return age < StatusSeconds; }
 
         /// The status that does not fade (T-0933): the autosave failure while spots are still unsaved.
-        /// A finished action's status fades (the typing prompt went in T-1046: the open Group list is the prompt).
+        /// A finished action's status fades (the typing prompt went in T-1068: the open Group list is the prompt).
         public const string AutosaveFailedPrefix = "Autosave failed";
         public static bool StatusLasts(string status, int unsaved)
         {

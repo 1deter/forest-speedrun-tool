@@ -325,7 +325,7 @@ namespace ForestOverlay.Modules
                 float lx = lw - total;
                 Rect lr = new Rect(lx, ay, total, 24f);
                 bool lhot = Hover(lr);
-                // the link stays: the browser opening is the answer (T-1046)
+                // the link stays: the browser opening is the answer (T-1068)
                 T(lx, ay, _mLinkW, 24f, _mLink, 14, TextAnchor.MiddleRight, lhot ? CHover : CWhite);
                 if (Repaint) ArrowUpRight(lx + _mLinkW + 5f, ay + 7f, lhot ? Col(CHover) : Col(CWhite));
                 if (Click(lr)) OpenBoardPage(b, cat, diff);
