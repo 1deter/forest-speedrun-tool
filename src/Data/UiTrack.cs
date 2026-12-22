@@ -87,7 +87,7 @@ namespace ForestOverlay.Data
     public sealed class UiTrack
     {
         /// The cards; Game/UiWatch says what they are in the game.
-        public const int Item = 0, Clothes = 1, Remove = 2, Equip = 3, Cursor = 4, Cards = 5;
+        public const int Item = 0, Clothes = 1, Remove = 2, Equip = 3, Cursor = 4, Mat = 5, Cog = 6, Cards = 7;
 
         // Safety stops, far above two hours of play.
         public const int MaxWidgets = 2000;

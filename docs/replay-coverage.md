@@ -68,7 +68,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Interaction prompts and the hold bar | in first person, not seen in game yet | n/a | n/a | those inside the game's HUD (build, repair) are not recorded (**nobody**); *Bombs* (T-1192) |
 | The survival book: open, page | in first person with the runner's cursor, not seen in game yet; opening and closing it shows no book | closed, page kept | closed, page kept | *Bombs* (T-1193) |
 | Found entries, ticks and numbers in the book | in first person, not seen in game yet | yes | yes | the bars and the map's cells are the watcher's (**nobody**) |
-| Inventory: open, the mat, the item under the cursor | the game's own inventory with the runner's items, hovers, mat and cursor, and the card at the hovered item, in first person, not seen in game yet | closed | closed | *Bombs* (T-1277, T-1281) |
+| Inventory: open, the mat, the item under the cursor | the game's own inventory with the runner's items, hovers, mat and cursor, and the card at the hovered item, in first person; the models match in game, the card not seen yet | closed | closed | *Bombs* (T-1291, T-1281) |
 | Notes, pictures, tapes looked at | no | ? | ? | *World*; a 100% run is full of them |
 | Pause menu | a marker; the cursor and clicks are recorded, not shown | closed | closed | |
 | The game's messages (item taken, "can't carry any more", GATHER ...) | hidden | partly | yes | **nobody** |
@@ -140,6 +140,7 @@ cannibals and animals. Measured 2026-12-22: 220 a minute in normal play
 |---|---|
 | How a sound was set (a step's depth in water, its speed, blood): played with the defaults | *Bombs* (T-1196) |
 | Birds, wind, water: the watcher's own, not the run's | on purpose |
+| The loops of what the watcher holds (a burning torch) are paused meanwhile (T-1296, not heard in game yet) | on purpose |
 | Music and stingers | **nobody** |
 | Hidden live enemies are still heard | *Enemies* (I-0374) |
 | The blast of a worm or barrel in a run that also threw a bomb | *Bombs* (T-1195) |

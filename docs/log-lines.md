@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-332 prefixes from 1681 log calls.
+332 prefixes from 1686 log calls.
 
 ## `ActionRecorder`
 
@@ -2293,6 +2293,7 @@ Written by BagStage.cs, BagWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.
 - warning `Replay inventory: not shown, <why>.`
 - warning `Replay inventory: not shown, not found in the game: <..>.`
 - warning `Replay inventory: the runner's cursor is not shown, <none>.`
+- warning `Replay inventory: the watcher's shelter marks may show over it, the HUD's camera has no layer for them.`
 - warning `Replay inventory: off, a reading failed: <..>: <e.Message>`
 - warning `Replay inventory: off, a run held <BagTrack.MaxParts> parts.`
 - warning `Replay inventory: not shown, <what>: <..>: <e.Message>`
@@ -2365,8 +2366,12 @@ Written by NightSwap.cs, SkyReader.cs, SkyStage.cs, PracticeRunModule.Sky.cs, Ru
 ## `Replay sounds`
 
 Meaning: The sounds of a run (T-1196): whether the game's sounds are watched, how many a run recorded, how many its replay played.
-Written by SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+Written by HeldSounds.cs, SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
 
+- info `Replay sounds: of the held items' scripts not looked at: <none>.`
+- info `Replay sounds: the watcher's own <path> is paused.`
+- warning `Replay sounds: the watcher's own held items stay to be heard, the game's emitter is not as expected.`
+- warning `Replay sounds: the watcher's own held items stay to be heard: <..>: <..>`
 - info `Replay sounds: <set.Sounds.Count> recorded (<set.Names.Count> kinds, <_running.Count> that run on).`
 - info `Replay sounds: the replay ended - <_played> played<..>.`
 - info `Replay sounds: <Status>.`

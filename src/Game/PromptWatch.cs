@@ -209,6 +209,19 @@ namespace ForestOverlay.Game
             return follow as UnityEngine.Object != null ? _target(follow) as Transform : null;
         }
 
+        /// The game's key icons that stand on something at or below `root` now,
+        /// for the cards over the inventory (Game/UiWatch): each with what it stands on.
+        public static void On(Transform root, List<Component> icons, List<Transform> on)
+        {
+            for (int i = 0; i < Icons.Count; i++)
+            {
+                Icon n = Icons[i];
+                if (n.Shown == null || n.Target == null || !n.Target.IsChildOf(root) || !n.Shown.gameObject.activeInHierarchy) continue;
+                icons.Add(n.Shown);
+                on.Add(n.Target);
+            }
+        }
+
         // --- reading ---------------------------------------------------------------
 
         /// RunRecorder.PropSource, at the end of the frame.

@@ -283,6 +283,7 @@ namespace ForestOverlay.Modules
             _runnerHidLogged = false;
             GameHudLines.Show();
             PromptStage.ShowGame();
+            HeldSounds.Release();
             if (Ctx.Replay != null) Ctx.Replay.On = false;
             HideFigure();   // kept for the next run while it is wanted (WarmFigure)
             EndReplayActors();
@@ -397,6 +398,7 @@ namespace ForestOverlay.Modules
             FollowWorld(src);
             HideRunner();
             if (GameHudLines.Hide()) Ctx.Log.LogInfo("Replay camera: the game's bottom-left lines off screen.");
+            HeldSounds.Hold(Ctx.Player.Transform, Ctx.Log);
             if (PromptStage.HideGame()) Ctx.Log.LogInfo("Replay camera: the game's own key prompts hidden.");
 
             GhostPose g;
