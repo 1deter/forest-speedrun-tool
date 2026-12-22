@@ -18,6 +18,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ASplitNameKeepsItsNumberAfterTheDots()
+        {
+            CutMemo one = new CutMemo(true), two = new CutMemo(true);
+            one.Update("CHECKPOINT 1", 90f, 16, Width);
+            two.Update("CHECKPOINT 2", 90f, 16, Width);
+            Assert.Equal("CHEC... 1", one.Text);
+            Assert.Equal("CHEC... 2", two.Text);
+        }
+
+        [Fact]
         public void AShortNameIsDrawnWhole()
         {
             CutMemo m = new CutMemo();
