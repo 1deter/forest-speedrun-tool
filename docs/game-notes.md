@@ -1814,7 +1814,7 @@ the live player wears (a run file holds no clothes or face).
   (T-0977, live in 89e244a2 `tasks/notes/pc-2026-12-22n-tester2/run.md`: the copy kept it off, so a run with a lighter showed an
   empty raised fist). It must go by the recorded states: the copy's own
   controller keeps starting a fade from `lighterIdle` to an idle state
-  (live 11634c05).
+  (seen live, 11634c05; that the run did not record that fade is inferred).
 - **See-through copies fail** (live 2026-12-22): against the day sky and
   water nothing of them is drawn, and `Transparent/Diffuse` multiplies a
   cutout's alpha (hair: `Lux/Human/Hair Deferred`, `_Cutoff` 0.239, mean
