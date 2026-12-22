@@ -3058,7 +3058,8 @@ savings will be huge").
   Under Mono 6.8, a made-up two hours with twelve fights: 64 MB of text is
   2.63 MB (2.55 in one go: lines of one kind stand in shorter rows), 0.003 ms
   a frame at 250 a second, 8 ms at the finish against 750 for writing the
-  text alone. A run under 20 s is saved as text first, as before.
+  text alone. Buildings add to the finish: 3 ms with 200 logs, 15 with 1,500,
+  about 60 at the cap. A run under 20 s is saved as text first, as before.
 - **In parts** (`Data/RunParts`, "FORUNPK" 2): header, recording, performance
   summary, each packed by itself. So the upload changes the runner's id or
   leaves the summary out without unpacking the rest, and is queued as
