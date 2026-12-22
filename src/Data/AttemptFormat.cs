@@ -333,219 +333,226 @@ namespace ForestOverlay.Data
         {
             Attempt a = new Attempt();
             List<string> perf = null;
+            for (int i = 0; i < lines.Length; i++) ParseLine(a, lines[i], ref perf);
+            return Finish(a, perf);
+        }
 
-            for (int i = 0; i < lines.Length; i++)
-            {
-                string line = lines[i].Trim();
-                if (line.Length == 0 || line[0] == '#') continue;
-                if (PerfSummary.IsPerfLine(line))
-                {
-                    if (perf == null) perf = new List<string>();
-                    perf.Add(line);
-                    continue;
-                }
-
-                string[] p = line.Split('|');
-
-                if (p[0] == "anchor" && p.Length > 1) a.AnchorLabel = p[1];
-                else if (p[0] == "recorded" && p.Length > 1)
-                {
-                    DateTime dt;
-                    if (DateTime.TryParse(p[1], CultureInfo.InvariantCulture,
-                                          DateTimeStyles.RoundtripKind, out dt))
-                        a.RecordedUtc = dt;
-                }
-                else if (p[0] == "duration" && p.Length > 1) a.Duration = P(p[1]);
-                else if (p[0] == "route" && p.Length > 1) a.Route = p[1];
-                else if (p[0] == "splits")
-                {
-                    float[] splits = new float[p.Length - 1];
-                    for (int c = 1; c < p.Length; c++) splits[c - 1] = P(p[c]);
-                    a.Splits = splits;
-                }
-                else if (p[0] == "loads" && p.Length >= 3)
-                {
-                    int n;
-                    if (int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out n) && n >= 0)
-                    {
-                        a.HasLoads = true;
-                        a.Loads = n;
-                        a.LoadTime = Math.Max(0f, P(p[2]));
-                        float[] at = new float[p.Length - 3];
-                        for (int c = 3; c < p.Length; c++) at[c - 3] = Math.Max(0f, P(p[c]));
-                        a.SplitLoads = at;
-                    }
-                }
-                else if (p[0] == "runner" && p.Length > 1)
-                {
-                    a.RunnerId = p[1];
-                    a.RunnerName = p.Length > 2 ? p[2] : "";
-                }
-                else if (p[0] == "flags")
-                {
-                    for (int c = 1; c < p.Length; c++)
-                    {
-                        if (p[c] == ModApiFlag) a.ModApi = true;
-                        else if (p[c].StartsWith(ModsFlagPrefix, StringComparison.Ordinal)) a.Mods = p[c].Substring(ModsFlagPrefix.Length);
-                    }
-                }
-                else if (p[0] == "plane" && p.Length >= 5)
-                {
-                    a.HasPlane = true;
-                    a.Plane = new Vector3(P(p[1]), P(p[2]), P(p[3]));
-                    a.PlaneYaw = P(p[4]);
-                }
-                else if (p[0] == "channels" && p.Length > 1)
-                {
-                    string[] names = new string[p.Length - 1];
-                    for (int c = 1; c < p.Length; c++) names[c - 1] = p[c];
-                    a.Channels = names;
-                }
-                else if (p[0] == "v" && p.Length >= 2)
-                {
-                    StateSample v;
-                    v.T = P(p[1]);
-                    v.Values = new float[p.Length - 2];
-                    for (int c = 2; c < p.Length; c++) v.Values[c - 2] = P(p[c]);
-                    a.States.Add(v);
-                }
-                else if (p[0] == "i" && p.Length >= 3)
-                {
-                    float t = P(p[1]);
-                    for (int c = 2; c < p.Length; c++)
-                    {
-                        // The last colon: the count never has one, a name might.
-                        int at = p[c].LastIndexOf(':');
-                        int n;
-                        if (at <= 0 || !int.TryParse(p[c].Substring(at + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out n)) continue;
-                        ItemChange ic;
-                        ic.T = t;
-                        ic.Name = p[c].Substring(0, at);
-                        ic.Count = n;
-                        a.Items.Add(ic);
-                    }
-                }
-                else if (p[0] == "marks")
-                {
-                    for (int c = 1; c < p.Length; c++)
-                    {
-                        string[] f = p[c].Split(new[] { ':' }, 3);
-                        long t; int n;
-                        if (f.Length != 3 || f[2].Length == 0 ||
-                            !long.TryParse(f[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out t) || t < 0 ||
-                            !int.TryParse(f[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out n) || n < 1) continue;
-                        RunMark m;
-                        m.RealMs = -1; m.TimerMs = t; m.Name = f[2]; m.N = n;
-                        a.Marks.Add(m);
-                    }
-                }
-                else if (p[0] == "e" && p.Length >= 6)
-                {
-                    RunEvent e;
-                    e.T = P(p[1]);
-                    e.Kind = p[2];
-                    e.P = new Vector3(P(p[3]), P(p[4]), P(p[5]));
-                    e.Detail = p.Length > 6 ? p[6] : "";
-                    if (e.Kind.Length > 0) a.Events.Add(e);
-                }
-                else if (p[0] == "b" && p.Length >= 16)
-                {
-                    RunBuilding b;
-                    b.T = P(p[1]);
-                    b.State = p[2];
-                    b.Kind = p[3];
-                    b.P = new Vector3(P(p[4]), P(p[5]), P(p[6]));
-                    b.Euler = new Vector3(P(p[7]), P(p[8]), P(p[9]));
-                    b.Center = new Vector3(P(p[10]), P(p[11]), P(p[12]));
-                    b.Size = new Vector3(P(p[13]), P(p[14]), P(p[15]));
-                    b.Pieces = null;
-                    a.Buildings.Add(b);
-                }
-                else if (p[0] == "bp" && a.Buildings.Count > 0)
-                {
-                    // The pieces of the building just read.
-                    RunBuilding b = a.Buildings[a.Buildings.Count - 1];
-                    if (b.Pieces == null) { b.Pieces = new BuildingPieces(); a.Buildings[a.Buildings.Count - 1] = b; }
-                    b.Pieces.Read(p);
-                }
-                else if (p[0] == "l" && p.Length >= 5)
-                {
-                    LookSample l;
-                    l.T = P(p[1]);
-                    l.Yaw = P(p[2]);
-                    l.Pitch = P(p[3]);
-                    l.Eye = P(p[4]);
-                    a.Looks.Add(l);
-                }
-                else if (p[0] == "anim" && p.Length >= 2)
-                {
-                    int layers;
-                    if (int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out layers) && layers > 0 && layers < 64)
-                    {
-                        string[] names = new string[p.Length - 2];
-                        for (int c = 2; c < p.Length; c++) names[c - 2] = p[c];
-                        a.Anim = new AnimTrack(layers, names);
-                    }
-                }
-                else if (p[0] == "ak" && p.Length >= 4 && a.Anim != null)
-                {
-                    int layer;
-                    if (int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out layer) && layer >= 0 && layer < a.Anim.Layers)
-                    {
-                        AnimLayerKey k = new AnimLayerKey();
-                        k.T = P(p[1]);
-                        k.Layer = layer;
-                        k.S = ParseLayerState(p, 3);
-                        a.Anim.AddLayerKey(k);
-                    }
-                }
-                else if (p[0] == "af" && p.Length >= 3 && a.Anim != null)
-                {
-                    ParseFloatKeys(p, 2, P(p[1]), a.Anim);
-                }
-                else if (p[0] == "ay" && p.Length >= 3 && a.Anim != null)
-                {
-                    AnimYawKey y;
-                    y.T = P(p[1]); y.Yaw = P(p[2]); y.Rate = p.Length > 3 ? P(p[3]) : 0f;
-                    a.Anim.AddYawKey(y);
-                }
-                else if (p[0] == "ah" && p.Length >= 2 && a.Anim != null)
-                {
-                    int[] ids = new int[p.Length - 2];
-                    for (int c = 2; c < p.Length; c++)
-                    {
-                        int id;
-                        int.TryParse(p[c], NumberStyles.Integer, CultureInfo.InvariantCulture, out id);
-                        ids[c - 2] = id;
-                    }
-                    a.Anim.AddHeld(P(p[1]), ids);
-                }
-                else if (p[0] == KeyTrack.HeaderPrefix) a.Keys = KeyTrack.FromHeader(p);
-                else if (p[0] == KeyTrack.ChangePrefix && a.Keys != null) a.Keys.ParseChange(p);
-                else if (p[0] == QuickSlotTrack.Prefix)
-                {
-                    if (a.QuickSlots == null) a.QuickSlots = new QuickSlotTrack();
-                    a.QuickSlots.Parse(p);
-                }
-                else if (ActorSet.IsLine(p[0]))
-                {
-                    if (a.Actors == null) a.Actors = new ActorSet();
-                    a.Actors.Parse(p);
-                }
-                else if (p[0] == "s" && p.Length >= 6)
-                {
-                    RunSample s;
-                    s.T = P(p[1]);
-                    s.P = new Vector3(P(p[2]), P(p[3]), P(p[4]));
-                    s.Speed = P(p[5]);
-                    a.Samples.Add(s);
-                }
-            }
-
+        /// After the last line: null when there was no position sample.
+        internal static Attempt Finish(Attempt a, List<string> perf)
+        {
             if (a.Samples.Count == 0) return null;
             if (perf != null) a.Perf = PerfSummary.Parse(perf);
             a.Completed = true;
             return a;
+        }
+
+        /// One line of any kind into the run. Data/AttemptReader reads the number lines without a string.
+        internal static void ParseLine(Attempt a, string line, ref List<string> perf)
+        {
+            line = line.Trim();
+            if (line.Length == 0 || line[0] == '#') return;
+            if (PerfSummary.IsPerfLine(line))
+            {
+                if (perf == null) perf = new List<string>();
+                perf.Add(line);
+                return;
+            }
+
+            string[] p = line.Split('|');
+
+            if (p[0] == "anchor" && p.Length > 1) a.AnchorLabel = p[1];
+            else if (p[0] == "recorded" && p.Length > 1)
+            {
+                DateTime dt;
+                if (DateTime.TryParse(p[1], CultureInfo.InvariantCulture,
+                                      DateTimeStyles.RoundtripKind, out dt))
+                    a.RecordedUtc = dt;
+            }
+            else if (p[0] == "duration" && p.Length > 1) a.Duration = P(p[1]);
+            else if (p[0] == "route" && p.Length > 1) a.Route = p[1];
+            else if (p[0] == "splits")
+            {
+                float[] splits = new float[p.Length - 1];
+                for (int c = 1; c < p.Length; c++) splits[c - 1] = P(p[c]);
+                a.Splits = splits;
+            }
+            else if (p[0] == "loads" && p.Length >= 3)
+            {
+                int n;
+                if (int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out n) && n >= 0)
+                {
+                    a.HasLoads = true;
+                    a.Loads = n;
+                    a.LoadTime = Math.Max(0f, P(p[2]));
+                    float[] at = new float[p.Length - 3];
+                    for (int c = 3; c < p.Length; c++) at[c - 3] = Math.Max(0f, P(p[c]));
+                    a.SplitLoads = at;
+                }
+            }
+            else if (p[0] == "runner" && p.Length > 1)
+            {
+                a.RunnerId = p[1];
+                a.RunnerName = p.Length > 2 ? p[2] : "";
+            }
+            else if (p[0] == "flags")
+            {
+                for (int c = 1; c < p.Length; c++)
+                {
+                    if (p[c] == ModApiFlag) a.ModApi = true;
+                    else if (p[c].StartsWith(ModsFlagPrefix, StringComparison.Ordinal)) a.Mods = p[c].Substring(ModsFlagPrefix.Length);
+                }
+            }
+            else if (p[0] == "plane" && p.Length >= 5)
+            {
+                a.HasPlane = true;
+                a.Plane = new Vector3(P(p[1]), P(p[2]), P(p[3]));
+                a.PlaneYaw = P(p[4]);
+            }
+            else if (p[0] == "channels" && p.Length > 1)
+            {
+                string[] names = new string[p.Length - 1];
+                for (int c = 1; c < p.Length; c++) names[c - 1] = p[c];
+                a.Channels = names;
+            }
+            else if (p[0] == "v" && p.Length >= 2)
+            {
+                StateSample v;
+                v.T = P(p[1]);
+                v.Values = new float[p.Length - 2];
+                for (int c = 2; c < p.Length; c++) v.Values[c - 2] = P(p[c]);
+                a.States.Add(v);
+            }
+            else if (p[0] == "i" && p.Length >= 3)
+            {
+                float t = P(p[1]);
+                for (int c = 2; c < p.Length; c++)
+                {
+                    // The last colon: the count never has one, a name might.
+                    int at = p[c].LastIndexOf(':');
+                    int n;
+                    if (at <= 0 || !int.TryParse(p[c].Substring(at + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out n)) continue;
+                    ItemChange ic;
+                    ic.T = t;
+                    ic.Name = p[c].Substring(0, at);
+                    ic.Count = n;
+                    a.Items.Add(ic);
+                }
+            }
+            else if (p[0] == "marks")
+            {
+                for (int c = 1; c < p.Length; c++)
+                {
+                    string[] f = p[c].Split(new[] { ':' }, 3);
+                    long t; int n;
+                    if (f.Length != 3 || f[2].Length == 0 ||
+                        !long.TryParse(f[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out t) || t < 0 ||
+                        !int.TryParse(f[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out n) || n < 1) continue;
+                    RunMark m;
+                    m.RealMs = -1; m.TimerMs = t; m.Name = f[2]; m.N = n;
+                    a.Marks.Add(m);
+                }
+            }
+            else if (p[0] == "e" && p.Length >= 6)
+            {
+                RunEvent e;
+                e.T = P(p[1]);
+                e.Kind = p[2];
+                e.P = new Vector3(P(p[3]), P(p[4]), P(p[5]));
+                e.Detail = p.Length > 6 ? p[6] : "";
+                if (e.Kind.Length > 0) a.Events.Add(e);
+            }
+            else if (p[0] == "b" && p.Length >= 16)
+            {
+                RunBuilding b;
+                b.T = P(p[1]);
+                b.State = p[2];
+                b.Kind = p[3];
+                b.P = new Vector3(P(p[4]), P(p[5]), P(p[6]));
+                b.Euler = new Vector3(P(p[7]), P(p[8]), P(p[9]));
+                b.Center = new Vector3(P(p[10]), P(p[11]), P(p[12]));
+                b.Size = new Vector3(P(p[13]), P(p[14]), P(p[15]));
+                b.Pieces = null;
+                a.Buildings.Add(b);
+            }
+            else if (p[0] == "bp" && a.Buildings.Count > 0)
+            {
+                // The pieces of the building just read.
+                RunBuilding b = a.Buildings[a.Buildings.Count - 1];
+                if (b.Pieces == null) { b.Pieces = new BuildingPieces(); a.Buildings[a.Buildings.Count - 1] = b; }
+                b.Pieces.Read(p);
+            }
+            else if (p[0] == "l" && p.Length >= 5)
+            {
+                LookSample l;
+                l.T = P(p[1]);
+                l.Yaw = P(p[2]);
+                l.Pitch = P(p[3]);
+                l.Eye = P(p[4]);
+                a.Looks.Add(l);
+            }
+            else if (p[0] == "anim" && p.Length >= 2)
+            {
+                int layers;
+                if (int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out layers) && layers > 0 && layers < 64)
+                {
+                    string[] names = new string[p.Length - 2];
+                    for (int c = 2; c < p.Length; c++) names[c - 2] = p[c];
+                    a.Anim = new AnimTrack(layers, names);
+                }
+            }
+            else if (p[0] == "ak" && p.Length >= 4 && a.Anim != null)
+            {
+                int layer;
+                if (int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out layer) && layer >= 0 && layer < a.Anim.Layers)
+                {
+                    AnimLayerKey k = new AnimLayerKey();
+                    k.T = P(p[1]);
+                    k.Layer = layer;
+                    k.S = ParseLayerState(p, 3);
+                    a.Anim.AddLayerKey(k);
+                }
+            }
+            else if (p[0] == "af" && p.Length >= 3 && a.Anim != null)
+            {
+                ParseFloatKeys(p, 2, P(p[1]), a.Anim);
+            }
+            else if (p[0] == "ay" && p.Length >= 3 && a.Anim != null)
+            {
+                AnimYawKey y;
+                y.T = P(p[1]); y.Yaw = P(p[2]); y.Rate = p.Length > 3 ? P(p[3]) : 0f;
+                a.Anim.AddYawKey(y);
+            }
+            else if (p[0] == "ah" && p.Length >= 2 && a.Anim != null)
+            {
+                int[] ids = new int[p.Length - 2];
+                for (int c = 2; c < p.Length; c++)
+                {
+                    int id;
+                    int.TryParse(p[c], NumberStyles.Integer, CultureInfo.InvariantCulture, out id);
+                    ids[c - 2] = id;
+                }
+                a.Anim.AddHeld(P(p[1]), ids);
+            }
+            else if (p[0] == KeyTrack.HeaderPrefix) a.Keys = KeyTrack.FromHeader(p);
+            else if (p[0] == KeyTrack.ChangePrefix && a.Keys != null) a.Keys.ParseChange(p);
+            else if (p[0] == QuickSlotTrack.Prefix)
+            {
+                if (a.QuickSlots == null) a.QuickSlots = new QuickSlotTrack();
+                a.QuickSlots.Parse(p);
+            }
+            else if (ActorSet.IsLine(p[0]))
+            {
+                if (a.Actors == null) a.Actors = new ActorSet();
+                a.Actors.Parse(p);
+            }
+            else if (p[0] == "s" && p.Length >= 6)
+            {
+                RunSample s;
+                s.T = P(p[1]);
+                s.P = new Vector3(P(p[2]), P(p[3]), P(p[4]));
+                s.Speed = P(p[5]);
+                a.Samples.Add(s);
+            }
         }
 
         /// The .run text with a runner line: unchanged when it has one
@@ -657,6 +664,6 @@ namespace ForestOverlay.Data
             return v;
         }
 
-        private static readonly double[] Tens = { 1d, 10d, 100d, 1000d, 10000d, 100000d, 1000000d };
+        internal static readonly double[] Tens = { 1d, 10d, 100d, 1000d, 10000d, 100000d, 1000000d };
     }
 }

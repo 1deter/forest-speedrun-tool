@@ -3045,6 +3045,12 @@ savings will be huge").
   (T-0612). Its memory is kept for the next run, so it leaves next to no
   garbage. The one use of pool threads, reading a spot's saved runs, has
   the main thread waiting for them.
+- **Read straight into numbers** (`Data/AttemptReader`, T-1232): no text and
+  no string per line, so a two hour run does not need hundreds of megabytes
+  to open. The 72 s fight under Mono 6.8: 160 ms packed by way of the text,
+  112 ms straight; the same run as plain text took 66 ms before and 18 ms
+  now. So on disk a packed run opens a little slower than text did and is a
+  fourteenth to read; from the website the download is what shrinks.
 - **A changed model is a new version byte with the old one kept**: a packed
   file must read for good (`RunPackTests` holds a sample).
 - **An older plugin does not see packed files** (a downgrade shows fewer

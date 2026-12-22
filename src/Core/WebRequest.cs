@@ -19,7 +19,7 @@ namespace ForestOverlay.Core
     // ------------------------------------------------------------------
     public static class WebRequest
     {
-        private const double UnpackMs = 3;   // a frame: someone waits for the run
+        private const double ReadMs = 3;   // a frame: someone waits for the run
 
         public delegate void Done(long code, string body, string error);
 
@@ -37,6 +37,33 @@ namespace ForestOverlay.Core
         /// response header read back (`readHeader`, e.g. "ETag").
         public static IEnumerator Send(string method, string url, byte[] body, string contentType, string bearer,
                                        float timeoutSeconds, string[] headers, string readHeader, DoneHeader done)
+        {
+            return SendRaw(method, url, body, contentType, bearer, timeoutSeconds, headers, readHeader,
+                           delegate(long c, byte[] d, string e, string h) { done(c, d != null ? Encoding.UTF8.GetString(d) : null, e, h); });
+        }
+
+        public delegate void DoneRun(long code, Attempt run, string error);
+
+        /// A run from the website (SiteBoard.RunFileUrl), packed or text, read a little each frame (a 20
+        /// minute run takes half a second). Null with an answer that is no run (`error` says why).
+        public static IEnumerator GetRun(string url, float timeoutSeconds, DoneRun done)
+        {
+            long code = 0;
+            byte[] data = null;
+            string error = null;
+            IEnumerator send = SendRaw("GET", url, null, null, null, timeoutSeconds, null, null,
+                                       delegate(long c, byte[] d, string e, string h) { code = c; data = d; error = e; });
+            while (send.MoveNext()) yield return send.Current;
+            if (code != 200 || data == null) { done(code, null, code == 0 ? (error ?? "no answer") : "answer " + code); yield break; }
+            AttemptReader read = new AttemptReader(data, RunPack.MaxText);
+            while (!read.Go(ReadMs)) yield return null;
+            done(code, read.Result, read.Error);
+        }
+
+        private delegate void DoneRaw(long code, byte[] data, string error, string header);
+
+        private static IEnumerator SendRaw(string method, string url, byte[] body, string contentType, string bearer,
+                                           float timeoutSeconds, string[] headers, string readHeader, DoneRaw done)
         {
             Type requestType = Type.GetType("UnityEngine.Networking.UnityWebRequest, UnityEngine");
             Type uploadType = Type.GetType("UnityEngine.Networking.UploadHandlerRaw, UnityEngine");
@@ -92,7 +119,7 @@ namespace ForestOverlay.Core
             }
 
             long code = 0;
-            string text = null, error = null, header = null;
+            string error = null, header = null;
             byte[] data = null;
             try
             {
@@ -102,7 +129,6 @@ namespace ForestOverlay.Core
                 if (codeProp != null) code = Convert.ToInt64(codeProp.GetValue(request, null));
                 object handler = requestType.GetProperty("downloadHandler").GetValue(request, null);
                 data = handler != null ? handler.GetType().GetProperty("data").GetValue(handler, null) as byte[] : null;
-                if (data != null && !RunPack.Is(data)) text = Encoding.UTF8.GetString(data);
                 if (readHeader != null)
                 {
                     MethodInfo get = requestType.GetMethod("GetResponseHeader", new[] { typeof(string) });
@@ -112,18 +138,9 @@ namespace ForestOverlay.Core
             catch (Exception ex) { error = ex.Message; }
             Dispose(requestType, request);
 
-            // A packed run (Data/RunPack): unpacked a little each frame, a long one takes a tenth of a second.
-            if (RunPack.Is(data))
-            {
-                RunPack work = RunPack.Unpacking(data, RunPack.MaxText);
-                while (!work.Go(UnpackMs)) yield return null;
-                if (work.Error == null) text = Encoding.UTF8.GetString(work.Result);
-                else { code = 0; error = "the answer could not be unpacked: " + work.Error; }
-            }
-
             // An answer with a status is not a network error, whatever
             // Unity's error string says about it.
-            done(code, text, code != 0 ? null : (string.IsNullOrEmpty(error) ? "no answer" : error), header);
+            done(code, data, code != 0 ? null : (string.IsNullOrEmpty(error) ? "no answer" : error), header);
         }
 
         private static void Dispose(Type requestType, object request)

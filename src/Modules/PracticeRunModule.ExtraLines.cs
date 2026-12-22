@@ -208,17 +208,15 @@ namespace ForestOverlay.Modules
 
         private IEnumerator FetchExtraRunRoutine(string key, BoardEntry e)
         {
-            long code = 0;
-            string body = null, error = null;
-            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("GET", SiteBoard.RunFileUrl(SiteUrl, e.RunId), null, null, null, 30f,
-                delegate(long c, string b, string err) { code = c; body = b; error = err; }));
+            Attempt a = null;
+            string why = null;
+            yield return Ctx.Runner.StartCoroutine(WebRequest.GetRun(SiteBoard.RunFileUrl(SiteUrl, e.RunId), 30f,
+                delegate(long c, Attempt run, string err) { a = run; why = err; }));
             _xFetching.Remove(e.RunId);
             if (key != _boardKey) yield break;
 
-            Attempt a = code == 200 && body != null ? AttemptFormat.Parse(body.Replace("\r\n", "\n").Split('\n')) : null;
-            if (a == null || a.Samples.Count == 0)
+            if (a == null)
             {
-                string why = code == 0 ? (error ?? "no answer") : code == 200 ? "not a run file" : "answer " + code;
                 _xFailed.Add(e.RunId);
                 _xDirty = true;
                 Ctx.Log.LogWarning("Site run " + e.RunId + " (" + e.Name + "): " + why + " (as an extra line).");

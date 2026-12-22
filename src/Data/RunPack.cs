@@ -43,7 +43,7 @@ namespace ForestOverlay.Data
         /// body must not be able to fill the memory of whoever reads it.
         public const int MaxText = 32 * 1024 * 1024;
 
-        private const string Damaged = "a damaged packed run";
+        private const string Damaged = "a damaged packed run", WrongSum = "a damaged packed run (its checksum is wrong)";
         private static readonly byte[] Magic = { (byte)'F', (byte)'O', (byte)'R', (byte)'U', (byte)'N', (byte)'P', (byte)'K', 1 };
 
         public static bool Is(byte[] data)
@@ -72,6 +72,18 @@ namespace ForestOverlay.Data
             p.Error = bad;
             if (bad == null && into != null && into.Length == p._length) p._text = into;
             p._done = bad != null;
+            return p;
+        }
+
+        /// Lines as they are unpacked: `b` from `from` up to `to`, without the line end.
+        public delegate void LineOut(byte[] b, int from, int to);
+
+        /// Unpacking that hands out the lines and keeps no text (Result stays null). A damaged one ends in
+        /// an Error only after lines were handed out.
+        public static RunPack Reading(byte[] packed, int max, LineOut to)
+        {
+            RunPack p = Unpacking(packed, max);
+            p._lines = to;
             return p;
         }
 
@@ -122,6 +134,13 @@ namespace ForestOverlay.Data
 
         private void Finish()
         {
+            if (_lines != null)
+            {
+                HandOut();
+                if (_handed < _at) _lines(_text, _handed, _at);
+                if (_crc != Get(_code, 12)) throw new FormatException(WrongSum);
+                return;
+            }
             if (_writing)
             {
                 byte[] r = new byte[HeaderBytes + _codeLength];
@@ -133,7 +152,7 @@ namespace ForestOverlay.Data
                 return;
             }
             if (_text.Length != _at) Array.Resize(ref _text, _at);
-            if (_at < _length ? _at < _enough : _crc != Get(_code, 12)) throw new FormatException("a damaged packed run (its checksum is wrong)");
+            if (_at < _length ? _at < _enough : _crc != Get(_code, 12)) throw new FormatException(WrongSum);
             Result = _text;
         }
 
@@ -262,6 +281,9 @@ namespace ForestOverlay.Data
             }
         }
 
+        private LineOut _lines;                 // Reading's
+        private int _handed;                    // of _text, handed out
+        private int _gone;                      // of the text, handed out and dropped from _text's start
         private Memory _m;
         private byte[] _text;
         private int _at;
@@ -361,7 +383,7 @@ namespace ForestOverlay.Data
                     else s = c.Any;
                 }
 
-                int from = _at;
+                int from = _at + _gone;
                 Atom(c, s);
                 Copy(s, c.Any);
 
@@ -380,8 +402,8 @@ namespace ForestOverlay.Data
                 }
                 else if (_sep == SepBar && _inField == 0 && (_isWord || (_dec == 0 && _place <= IdAtoms))) _about = Mix(_about, Mix((ulong)_place, said));
 
-                if (_sep == SepEnd) { if (_at != _length) throw new FormatException(Damaged); Sum(); return true; }
-                if (_sep == SepMore) { if (_at - from != Cut) throw new FormatException(Damaged); continue; }   // else a damaged file could stand still
+                if (_sep == SepEnd) { if (_at + _gone != _length) throw new FormatException(Damaged); Sum(); return true; }
+                if (_sep == SepMore) { if (_at + _gone - from != Cut) throw new FormatException(Damaged); continue; }   // else a damaged file could stand still
                 if (_writing) _at++; else Emit(_sep == SepBar ? (byte)'|' : _sep == SepEquals ? (byte)'=' : _sep == SepColon ? (byte)':' : (byte)'\n');
 
                 if (_at >= _enough) return true;
@@ -610,7 +632,7 @@ namespace ForestOverlay.Data
             else
             {
                 int n = (int)Amount(_lengthBits, 0, _lengthTop, _writing ? word.Length : 0);
-                if (n < 0 || n > Cut || n > _length - _at) throw new FormatException(Damaged);
+                if (n < 0 || n > Cut || n > _length - _gone - _at) throw new FormatException(Damaged);
                 if (!_writing) word = new byte[n];
                 int a = 0, b = 0;
                 for (int i = 0; i < n; i++)
@@ -712,8 +734,28 @@ namespace ForestOverlay.Data
 
         private void Room(int n)
         {
-            if (n > _length - _at) throw new FormatException(Damaged);
-            if (_at + n > _text.Length) Array.Resize(ref _text, (int)Math.Min((long)_length, Math.Max(_text.Length * 2L, _at + n)));
+            if (n > _length - _gone - _at) throw new FormatException(Damaged);
+            if (_lines != null && _at + n > _text.Length) DropLines();
+            if (_at + n > _text.Length) Array.Resize(ref _text, (int)Math.Max(_at + n, Math.Min((long)_length, _text.Length * 2L)));
+        }
+
+        /// Hands out the whole lines there are.
+        private void HandOut()
+        {
+            for (int i; _handed < _at && (i = Array.IndexOf(_text, (byte)'\n', _handed, _at - _handed)) >= 0; _handed = i + 1) _lines(_text, _handed, i);
+        }
+
+        /// Makes room: the lines handed out leave the front of the buffer.
+        private void DropLines()
+        {
+            HandOut();
+            if (_handed == 0) return;
+            Sum();
+            Buffer.BlockCopy(_text, _handed, _text, 0, _at - _handed);
+            _gone += _handed;
+            _at -= _handed;
+            _crcAt -= _handed;
+            _handed = 0;
         }
 
         // --- numbers in bits ------------------------------------------------

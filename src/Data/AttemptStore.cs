@@ -370,6 +370,18 @@ namespace ForestOverlay.Data
             if (File.Exists(path)) File.Delete(path);
         }
 
+        /// The file as it stands, text or packed. The text first: when they are swapped (OwnRunsReader reads
+        /// on a pool thread) it goes only after the packed copy stands.
+        private static byte[] ReadBytes(string path)
+        {
+            if (File.Exists(path))
+            {
+                try { return File.ReadAllBytes(path); }
+                catch (FileNotFoundException) { }
+            }
+            return File.ReadAllBytes(path + PackedSuffix);
+        }
+
         /// A run's text, or at least its first `head` bytes (0 = all).
         private static string ReadText(string path, int head)
         {
@@ -651,7 +663,7 @@ namespace ForestOverlay.Data
         {
             try
             {
-                return AttemptFormat.Parse(Lines(ReadText(path)));
+                return AttemptReader.Read(ReadBytes(path), int.MaxValue);
             }
             catch (Exception ex)
             {
