@@ -605,7 +605,7 @@ namespace ForestOverlay.Game
         // game - readable at the title screen too).
         private static FieldInfo _dbInstance, _dbItems, _itemId, _itemName;
 
-        private static Array ClothingItems()
+        public static Array ClothingItems()
         {
             if (_dbItems == null)
             {

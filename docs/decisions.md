@@ -3043,8 +3043,8 @@ the mock does not say was chosen while building, all open to change:
 - **A run with no recorded animation** idles, walks and runs by its path; it
   does not jump, crouch or swing, and its hands are empty (so
   are those of a comparison swapped in the middle of a run, until it ends:
-  copying its held items then is a hitch). Any runner's ghost wears the viewer's face
-  and clothes: the run file has neither.
+  copying its held items then is a hitch). The ghost wears
+  what the runner wore (T-1184, below); the viewer's face and clothes in an older run.
 - **The camera behind the ghost** (since T-1180 where THIRD PERSON opens) stands 7 m
   behind, not 4.5: the body is 4.7 high and only its upper half fitted.
 - **The copy is built** when the runner is placed at a spot or between runs,
@@ -3111,6 +3111,13 @@ captures the lighter state ... since we want accurate replays" (author,
   one is silent, and so is a run's ghost beside the runner. Left out: the clicks of the
   flashlight, putting the lighter away and quenching a weapon, which belong to the
   runner's one-off sounds (docs/replay-coverage.md *Sounds*).
+
+**The runner's own look** (T-1184): "we want to preserve all of the relevant
+sound, visual and animation effects" (author, 2026-12-22). A new run records its
+runner's clothes, hair, face, armour with the pieces that broke off, blood, mud, paint and
+wounds, and its ghost shows them, online runs too. Seen up to 0.3 s late: an
+eighth of the body is read each time, to keep a run's frame cost down. An older run
+keeps the watcher's look.
 
 ## Replay world restore (author, 2026-12-21, project thread decision cards)
 

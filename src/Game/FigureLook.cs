@@ -82,6 +82,30 @@ namespace ForestOverlay.Game
             _dirty = true;
         }
 
+        /// The renderer got another material or wounds (T-1184): `block` is its own
+        /// property block now (null = none); the tint goes back over it.
+        public void Restyle(Renderer r, MaterialPropertyBlock block)
+        {
+            r.SetPropertyBlock(block);
+            for (int i = 0; i < _parts.Count; i++)
+            {
+                Part p = _parts[i];
+                if (!ReferenceEquals(p.R, r)) continue;
+                p.Block = block;
+                p.HasColour = (r is SkinnedMeshRenderer || r is MeshRenderer) && ColourOf(r, out p.Colour);
+                p.Tinted = false;
+                _dirty = true;
+                return;
+            }
+        }
+
+        /// The renderer's own property block, without the tint; null = none.
+        public MaterialPropertyBlock BlockOf(Renderer r)
+        {
+            for (int i = 0; i < _parts.Count; i++) if (ReferenceEquals(_parts[i].R, r)) return _parts[i].Block;
+            return null;
+        }
+
         /// One of its lights on or off by the run (T-1183); it shines while `lit` too.
         public void SetLight(Light light, bool on)
         {

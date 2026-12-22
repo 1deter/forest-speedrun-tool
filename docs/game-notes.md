@@ -1884,6 +1884,25 @@ the live player wears (a run file holds no clothes or face).
     `flareIsLit` turn true at the button, up to 2.35 s early.
   - Player on fire: `PlayerStats.PlayerFlames.activeSelf`. Logs on the
     shoulder: `LogControler._logsHeld[0]` and `[1]`, by `activeSelf`.
+- **How the player looks** (IL 2026-12-22, nothing proved live; T-1184):
+  - Clothes: `PlayerClothing.RefreshVisibleClothing` ends in
+    `CoopPlayerVariations.SetVariation(variation, hair, worn ids)`, on the
+    player's root (the parent of `player_BASE`): `sharedMesh`, `enabled` and
+    `sharedMaterials` of the hat, top and pants, objects on or off for the
+    T-shirt, arms, hands, shoes and hair. A full-body suit goes on the top's
+    renderer. Only the top's `bones` change:
+    `BoneGroups[ClothingItem._boneGroup].Bones`; its mesh is
+    `ClothingItem._meshLods[0]`.
+  - Blood, mud, red paint: materials of arms, hands, head and clothes
+    (`UpdateSkinVariation`: red, then blood, then mud, then clean). Wounds:
+    `_Damage1..4`, cold: `_Color`, both in the renderers' property blocks.
+  - Armour: `PlayerStats.ToggleArmorPiece` switches the piece's object and sets
+    its `sharedMaterial`; a broken piece is switched off, no debris found.
+  - Weapon: `Bloodify` (`Bloody` / `Clean`) and `EquipmentPainting`, by
+    `sharedMaterial`. None of these classes uses `.material`.
+  - Upgrades on a weapon are every child of `CoopWeaponUpgrades._mirror` on the
+    held model (`UpgradeViewReceiver._mirrorHeld`), from
+    `LocalPlayer.Inventory._craftingCog._upgradeCog.SupportedItemsCache[id]._prefab`.
 - **See-through copies fail** (live 2026-12-22): against the day sky and
   water nothing of them is drawn, and `Transparent/Diffuse` multiplies a
   cutout's alpha (hair: `Lux/Human/Hair Deferred`, `_Cutoff` 0.239, mean

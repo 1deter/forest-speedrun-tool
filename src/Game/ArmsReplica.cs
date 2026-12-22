@@ -39,6 +39,7 @@ namespace ForestOverlay.Game
         public float BuildMs;
         public Vector3 CamOffset;   // the view camera from Head, in the camera's frame
         public readonly FigureLook Look = new FigureLook();   // first person or from outside, opacity, its lights
+        public BodyLookCopy Dress;  // the runner's clothes, armour and blood instead of the watcher's (T-1184)
         public HeldFxCopy Fx;       // the held things' flames and lights as the run had them (T-1183)
 
         /// False once a scene load took the copy (it lives in the active scene).
@@ -98,6 +99,7 @@ namespace ForestOverlay.Game
             r.FindLeftHand(src.transform, body.transform, log);
             r.Fx = new HeldFxCopy(r.Look, log);
             r.Fx.Rest(src, body);
+            r.Dress = new BodyLookCopy(r.Look, log);
             r.Look.Add(body);
             r.Anim = body.GetComponent<Animator>();
             r.Renderers = body.GetComponentsInChildren<Renderer>(true).Length;
@@ -290,6 +292,7 @@ namespace ForestOverlay.Game
         public void Destroy()
         {
             if (Fx != null) Fx.Destroy();
+            if (Dress != null) Dress.Destroy();
             Look.Destroy();
             if (Holder != null) UnityEngine.Object.Destroy(Holder);
             Holder = null;
@@ -330,6 +333,12 @@ namespace ForestOverlay.Game
             if (Fx == null || Body == null) return;
             Fx.Use(track, delegate(int id) { GameObject g; return _liveHeld.TryGetValue(id, out g) ? g : null; },
                    delegate(int id) { GameObject g; return _held.TryGetValue(id, out g) ? g : null; }, _srcRoot, Body.transform);
+        }
+
+        /// The run whose look the copy wears (null = the watcher's own). After Prepare.
+        public void UseLook(ForestOverlay.Data.BodyLookTrack track)
+        {
+            if (Dress != null && Body != null && _srcRoot != null) Dress.Use(track, _srcRoot, Body.transform, _held);
         }
 
         public int HeldCount { get { return _held.Count; } }

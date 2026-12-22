@@ -66,6 +66,8 @@ namespace ForestOverlay.Data
         public int[] Held = new int[0];
         /// What the held things' parts do (null = this animator has no hands to read).
         public HeldFxSample Fx;
+        /// What the body looks like (null = not read).
+        public BodyLookSample Look;
 
         public void Size(int layers, string[] floatNames)
         {
@@ -122,6 +124,8 @@ namespace ForestOverlay.Data
         public readonly List<AnimHeld> HeldChanges = new List<AnimHeld>();
         /// The held things' flames, lights and parts (T-1183); null = none recorded (an older run).
         public HeldFxTrack Fx;
+        /// Clothes, armour, blood (T-1184); null = none recorded.
+        public BodyLookTrack Look;
 
         // Recording.
         private readonly AnimLayerState[] _prev;
@@ -228,6 +232,11 @@ namespace ForestOverlay.Data
             {
                 if (Fx == null) Fx = new HeldFxTrack();
                 Fx.Add(t, s.Fx);
+            }
+            if (s.Look != null && s.Look.Count > 0)
+            {
+                if (Look == null) Look = new BodyLookTrack();
+                Look.Add(t, s.Look);
             }
         }
 

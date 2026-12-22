@@ -79,6 +79,7 @@ namespace ForestOverlay.Modules
             _figureT = -1f;
             _arms.Show(false);          // its animator starts over
             _arms.UseFx(null);
+            _arms.UseLook(null);
             AnimTrack an = src.Anim;
             if (an == null || !an.HasPose) return;
             _armsHashes = new int[an.Floats.Length];
@@ -90,6 +91,7 @@ namespace ForestOverlay.Modules
             an.AllHeldIds(ids);
             _arms.Prepare(ids);   // one hitch now, not mid-replay
             _arms.UseFx(an.Fx);
+            _arms.UseLook(an.Look);
         }
 
         private void DestroyArms()
@@ -192,6 +194,7 @@ namespace ForestOverlay.Modules
                 _armsHeldIdx = held;
                 _arms.SetHeld(held < 0 ? NoHeld : an.HeldChanges[held].Ids);
             }
+            _arms.Dress.Show(t);
             _arms.Fx.Show(t, _camOn && !_clock.Paused);
             return true;
         }

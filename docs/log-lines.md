@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-309 prefixes from 1541 log calls.
+310 prefixes from 1545 log calls.
 
 ## `ActionRecorder`
 
@@ -122,6 +122,16 @@ Written by CaveBlockers.cs, CaveBlockersModule.cs; info / warning.
 - warning `Black boxes: could not hide them (<..>: <ex.Message>).`
 - info `Black boxes: hidden <took> (<CaveBlockers.Hidden> in all).`
 - info `Black boxes: shown again (<..>).`
+
+## `Body look`
+
+Meaning: A replay's clothes, armour, blood and wounds (T-1184): how much the run recorded, and what of it the copy or this game does not have; a warning says why the watcher's look stays.
+Written by BodyLook.cs, BodyLookCopy.cs; info / warning.
+
+- warning `Body look: not recorded until the next load (<..> <ex.Message>).`
+- info `Body look: <track.Parts.Count> parts, <track.Keys.Count> changes and <track.Skin.Count> skin changes in the run<..>.`
+- warning `Body look: the clothes' bones were not found; another top may sit wrong.`
+- warning `Body look: the copy keeps the watcher's (<..> <ex.Message>).`
 
 ## `Book after a reset`
 
