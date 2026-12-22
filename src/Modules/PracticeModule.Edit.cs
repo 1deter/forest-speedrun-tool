@@ -344,11 +344,11 @@ namespace ForestOverlay.Modules
                 else _shareStatus.text = "Nothing to send yet: finish a timed run first.";
             }
             RefreshSiteStatus(s);
-            // the tick is the answer once the runs are up (check 23c): the sending line goes
-            if (on && _shareSending != null)
+            // the tick is the answer once every queued run is up (check 23c): the queued line goes
+            if (on && _sitePending == 0 && _shareQueued != null)
             {
-                if (_shareStatus.text == _shareSending) _shareStatus.text = "";
-                _shareSending = null;
+                if (_shareStatus.text == _shareQueued) _shareStatus.text = "";
+                _shareQueued = null;
             }
             if (PracticeMock.ShowRowNotes) y += UiText.Note(0f, y + 2f, cw, _siteStatus) + 2f;
             if (_shareStatus.text.Length > 0) y += UiText.Draw(0f, y + 2f, cw, _shareStatus) + 2f;

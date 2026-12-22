@@ -211,7 +211,8 @@ namespace ForestOverlay.Modules
         private Segment _shareFor;
         private string _shareForId;
         private readonly GUIContent _shareStatus = new GUIContent("");
-        private string _shareSending;   // the "Sending N runs." line: goes once the row's tick is on
+        private string _shareQueued;    // the line said when runs were queued ("Sending N runs.", "N runs wait: ..."): goes once none wait and the row's tick is on
+        private int _sitePending;       // files of the shown spot still waiting to go up (RefreshSiteStatus)
         private CommunityModule _community;
 
 
@@ -2842,9 +2843,10 @@ namespace ForestOverlay.Modules
             }
             string id, name;
             OwnRunner(out id, out name);
+            _sitePending = _upload.PendingFor(s.Id);
             string text = SpotUploadStatus.Text(s.Id.Length > 0, s.IsTimed, _upload.SendOn, _upload.TokenRefused,
                 _community != null && _community.WebListKnown, _community != null ? _community.WebSpotById(s.Id) : null,
-                id, _upload.PendingFor(s.Id), _siteSavedRuns);
+                id, _sitePending, _siteSavedRuns);
             if (_siteStatus.text != text) _siteStatus.text = text;
         }
 
@@ -2865,7 +2867,8 @@ namespace ForestOverlay.Modules
             _shareFor = s; _shareForId = s.Id;
             string said = _upload.EnqueueSavedFor(s, mine);
             _shareStatus.text = char.ToUpper(said[0]) + said.Substring(1) + ".";
-            _shareSending = said.StartsWith("sending ", StringComparison.Ordinal) ? _shareStatus.text : null;
+            _sitePending = _upload.PendingFor(s.Id);
+            _shareQueued = _sitePending > 0 ? _shareStatus.text : null;   // a refusal queued nothing and stays
             _siteNext = 0f;
             _siteCountNext = 0f;
         }
