@@ -1293,7 +1293,13 @@ and the practice tools beside it, `ForestOverlay.Practice.dll` (T-0474; same
 URL form; asked "Also install the practice tools? (y/N)", default no - an
 install that already has the file updates it without asking; a failed
 download warns and the install goes on; author 2026-12-08);
-other `ForestOverlay*.dll` there (not the practice file) become `.old`. A BepInEx bump changes the
+other `ForestOverlay*.dll` there (not the practice file) become `.old`.
+It also puts `ForestOverlay.Updater.dll` into `BepInEx\patchers` (T-1280),
+read as bytes out of the downloaded `ForestOverlay.dll` (`Export-Updater`; no
+release asset, nothing loaded): the file the plugin would write on its first
+launch, there in time to repair ModAPI's game code, so no restart is needed.
+If that fails it warns and the plugin writes it as before. Tests, the whole
+script on a throwaway game folder: `scripts/tests/test_installer.py`. A BepInEx bump changes the
 version, the URL and the hash together. Decisions: decisions.md *One-command install*.
 
 ## Problem reports (2026-12-11, T-0549)
