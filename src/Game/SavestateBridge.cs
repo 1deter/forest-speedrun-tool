@@ -1750,6 +1750,25 @@ namespace ForestOverlay.Game
             return hands;
         }
 
+        /// HandsHeld plus what is worn (chest, feet: the rebreather, the warm suit), for the
+        /// put-back after a replay (T-1141); null when the hands cannot be read.
+        public List<int> HeldAndWorn()
+        {
+            List<int> ids = HandsHeld();
+            if (ids == null) return null;
+            try
+            {
+                Array slots = _equipmentSlots.GetValue(_inventory.GetValue(null)) as Array;
+                for (int i = HandPlan.FirstWorn; slots != null && i < slots.Length; i++)
+                {
+                    int id = IdInSlot(i);
+                    if (id > 0 && !ids.Contains(id)) ids.Add(id);
+                }
+            }
+            catch (Exception) { }
+            return ids;
+        }
+
         /// After a replay: the hands as they were at WATCH (the replay's
         /// restore left the start's). What they hold beside `wanted` is put
         /// away, then `wanted` is equipped from the bag (Equip(id, false), as
@@ -1768,6 +1787,7 @@ namespace ForestOverlay.Game
                 done("not bound");
                 yield break;
             }
+            BindEquip(inv.GetType());   // TakeOffWorn's call (bound by the restore's equip as a rule)
             bool right = HandPlan.PutAway(IdInSlot(0), wanted), left = HandPlan.PutAway(IdInSlot(1), wanted);
             string error = null;
             DropDelayedEquip();
@@ -1779,6 +1799,8 @@ namespace ForestOverlay.Game
             }
             catch (Exception ex) { error = (ex.InnerException ?? ex).Message; }
             finally { FullCapacityWatch.Equipping = false; }
+            // what is worn beside `wanted` goes too: the start's suit or rebreather, not on at WATCH (T-1141)
+            string worn = error == null ? TakeOffWorn(wanted) : "";
 
             // The lighter's put-away is animated and locks the left hand.
             start = Time.realtimeSinceStartup;
@@ -1806,6 +1828,7 @@ namespace ForestOverlay.Game
             }
 
             StringBuilder sb = new StringBuilder(right || left ? (right && left ? "both hands emptied" : right ? "the right hand emptied" : "the left hand emptied") : "nothing put away");
+            if (worn.Length > 0) sb.Append(", taken off: ").Append(worn);
             for (int i = 0; i < steps.Count; i++) sb.Append(", ").Append(nameOf(steps[i].Id)).Append(equipped[i] ? " (equipped)" : " (Equip refused)");
             if (error != null) sb.Append(" | failed: ").Append(error);
             done(sb.ToString());

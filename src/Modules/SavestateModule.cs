@@ -98,7 +98,8 @@ namespace ForestOverlay.Modules
 
         private int _handsSeq;   // a newer put-back, or a restart that equips its own
 
-        /// What the hands hold, before a replay restores a start over them.
+        /// What the hands hold and what is worn (the rebreather, the warm suit:
+        /// T-1141), before a replay restores a start over them.
         /// Null when that cannot be told, and the hands are then left alone.
         /// The book puts the hands away into the inventory's memory
         /// (`_equipmentSlotsPrevious`), read back as the capture does (step 0:
@@ -110,7 +111,7 @@ namespace ForestOverlay.Modules
         public List<int> HandsNow()
         {
             if (!_bridge.Resolve()) return null;
-            List<int> hands = _bridge.HandsHeld();
+            List<int> hands = _bridge.HeldAndWorn();
             if (hands == null) return null;
             if (BookClose.IsOpen()) ResetPlan.AddPutAway(hands, _bridge.PreviousHeld());
             return hands;
