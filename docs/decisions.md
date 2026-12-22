@@ -3446,22 +3446,24 @@ finish counts as a new best.
   is where the model ends in front too - at a sprint the toe joint reaches
   0.53 m ahead of the root, the hands 0.13, the head stays 0.1 to 0.5 behind.
   Outside it: hands hanging at the sides (0.9) and the back leg of a sprint
-  (up to 2.2 m behind), so a start zone can be left with a foot still in it. Not the hitbox:
+  (up to 2.2 m behind). Not the hitbox:
   the game moves it 0.4 m forward when the runner looks down (game-notes), so
   a time would depend on the view; that also fits what he noticed. Not the model's bones: hands
   and feet swing with the step and the held item, so the same crossing would
   split at different moments, and the run file does not read them. Cost: one
   position, two collider numbers and a few multiplications a frame, nothing
   allocated.
-- **Leaving is the mirror:** a start zone he spawns in starts the clock when
-  no part of him is in it any more.
-- **What it does to times.** Each edge moves by the radius: at a sprint
-  (13.5 m/s) 0.05 s, at a walk (6.5 m/s) 0.10 s. An end or a checkpoint comes
-  that much earlier. A start by leaving a zone comes that much later, so such
-  a segment gets about 0.10 s shorter at a sprint; a start by walking into a
-  zone comes earlier too, and the total stays about the same. A zone entered
-  from above or below fires up to 2.35 m sooner. Start on first input: only
-  the end moves.
+- **Leaving a start zone he spawns in is unchanged:** the clock starts when
+  the middle of the body goes out. Waiting for all of him to be out was
+  built first and taken back: it started the clock with him already in, or
+  past, a zone set close behind, and gave shorter times for no gain (the
+  checker's rounds 2 to 4).
+- **What it does to times.** An end or a checkpoint comes earlier by the
+  radius: 0.05 s at a sprint (13.5 m/s), 0.10 s at a walk (6.5 m/s). A start
+  by leaving a zone or on first input does not move, so such a segment gets
+  that much shorter; a start by walking into a zone comes earlier too, and
+  the total stays about the same. A zone entered from above or below fires
+  up to 2.35 m sooner.
 - **Old times are kept** (the thread's choice, his to overturn): the route
   fingerprint does not change, so old and new times share a board and the new
   rule is slightly favoured. Nothing is published yet, and retiring every
@@ -3473,11 +3475,9 @@ finish counts as a new best.
   the change: when the middle of the body goes in, or at the next touch once
   he has let go of it. Firing at that first touch would start or finish the
   run standing still; waiting for him to leave first would never fire (the
-  checker found that one). A next zone
-  so close that his middle is in it before the last of him is out of the
-  start zone fires as the clock starts, unless his middle was in both at
-  once (zones that overlap: he must leave it first, as before). A zone lower than his middle counts by its outline
-  on the ground: with his feet in it he is in it. The exception is a loop whose end is its start
+  checker found that one). A start zone lower than his middle counts by its
+  outline on the ground: with his feet in it he is in it, and leaving the
+  outline starts the clock. The exception is a loop whose end is its start
   zone, walked into: he must leave it first, as always.
 
 ## Run lines at the feet (author, 2026-12-22, project chat)

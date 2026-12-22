@@ -108,13 +108,13 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void AZoneYouStartInFiresOnceNoPartOfYouIsInIt()
+        public void AZoneYouStartInFiresAsYourMiddleLeavesIt()
         {
             Trigger start = Zone("box 0 0 0 5 3 5");
             TriggerState s = new TriggerState();
             Assert.False(TriggerEvaluator.Crossed(start, ref s, Standing(0f, 0f, 0f), null, null, null));
-            Assert.False(TriggerEvaluator.Crossed(start, ref s, Standing(5f + R * 0.5f, 0f, 0f), null, null, null));
-            Assert.True(TriggerEvaluator.Crossed(start, ref s, Standing(5f + R + 0.01f, 0f, 0f), null, null, null));
+            Assert.False(TriggerEvaluator.Crossed(start, ref s, Standing(4.9f, 0f, 0f), null, null, null));
+            Assert.True(TriggerEvaluator.Crossed(start, ref s, Standing(5.01f, 0f, 0f), null, null, null));
         }
 
         [Fact]
@@ -142,8 +142,8 @@ namespace ForestOverlay.Tests
             Assert.False(TriggerEvaluator.StandsIn(low, Standing(5.3f, 0f, 0f)));
             TriggerState s = new TriggerState();
             Assert.False(TriggerEvaluator.Crossed(low, ref s, Standing(0f, 0f, 0f), null, null, null));
-            Assert.False(TriggerEvaluator.Crossed(low, ref s, Standing(5.3f, 0f, 0f), null, null, null));
-            Assert.True(TriggerEvaluator.Crossed(low, ref s, Standing(6f, 0f, 0f), null, null, null));
+            Assert.False(TriggerEvaluator.Crossed(low, ref s, Standing(2f, 3f, 0f), null, null, null));   // a jump is not leaving
+            Assert.True(TriggerEvaluator.Crossed(low, ref s, Standing(5.1f, 0f, 0f), null, null, null));
 
             // Beside it, then walking over it: starts.
             s = new TriggerState();

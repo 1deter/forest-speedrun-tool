@@ -47,7 +47,6 @@ namespace ForestOverlay.Data
         private IList<Trigger> _checkpoints;
         private Trigger _end;
         private Trigger _start;
-        private bool _nextFree, _nextReached;
         private TriggerState[] _states = new TriggerState[0];
         private TriggerState _endState;
         private TriggerState _endWatch;
@@ -90,13 +89,9 @@ namespace ForestOverlay.Data
 
         /// Call when the clock starts. `start`: the start trigger - the same
         /// zone as the first one to watch (a loop route) must be left first.
-        /// `nextFree`, `nextReached`: RunTimer.TrackLeaving's
-        /// (TriggerState.Free, Reached).
-        public void Begin(IList<Trigger> checkpoints, Trigger end, Trigger start = default(Trigger), bool nextFree = false, bool nextReached = false)
+        public void Begin(IList<Trigger> checkpoints, Trigger end, Trigger start = default(Trigger))
         {
             _start = start;
-            _nextFree = nextFree;
-            _nextReached = nextReached;
             _checkpoints = checkpoints;
             _end = end;
             Next = 0;
@@ -139,6 +134,15 @@ namespace ForestOverlay.Data
             }
             if (OnlyEndLeft) MakeCurrent(_end, ref _endState, false);
             else MakeCurrent(_checkpoints[Next], ref _states[Next], false);
+        }
+
+        /// The body where the clock started: a first zone is primed with it, not
+        /// with the next frame's place, which may already be in a zone set
+        /// close behind the start.
+        public void PrimeZone(PlayerBody body)
+        {
+            if (Next < Count) { if (_checkpoints[Next].Kind == TriggerKind.Zone) TriggerEvaluator.Fired(_checkpoints[Next], ref _states[Next], body, null, null, null); }
+            else if (_end.Kind == TriggerKind.Zone) TriggerEvaluator.Fired(_end, ref _endState, body, null, null, null);
         }
 
         /// One evaluation pass; at most one thing happens per pass, so two
@@ -185,13 +189,7 @@ namespace ForestOverlay.Data
 
         private void MakeCurrent(Trigger t, ref TriggerState state, bool atRunStart)
         {
-            if (atRunStart && t.Kind == TriggerKind.Zone)
-            {
-                TriggerEvaluator.Reset(ref state);
-                state.MustLeave = SameZone(ref t, ref _start);
-                state.Free = _nextFree && !state.MustLeave;
-                state.Reached = _nextReached && !state.MustLeave;
-            }
+            if (atRunStart && t.Kind == TriggerKind.Zone) { TriggerEvaluator.Reset(ref state); state.MustLeave = SameZone(ref t, ref _start); }
             else TriggerEvaluator.ArmAsNext(ref state);
         }
     }

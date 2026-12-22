@@ -82,7 +82,6 @@ namespace ForestOverlay.Data
 
         private readonly OccurrenceGate _occurrence = new OccurrenceGate();
         private TriggerState _startState;
-        private bool _tracking, _flatStart, _middleInStart, _nextFree, _nextReached;   // TrackLeaving
         private int _eventsSeen;
         private int _autoFrame = -1;
         private bool _skipDt;
@@ -204,7 +203,6 @@ namespace ForestOverlay.Data
         {
             Segment = s;
             TriggerEvaluator.Reset(ref _startState);
-            _tracking = _flatStart = _middleInStart = _nextFree = _nextReached = false;
             _resumedFrom = -1;   // a full run unless Resume says otherwise
             _skipDt = false;
             _controlFrame = -1;
@@ -311,33 +309,16 @@ namespace ForestOverlay.Data
             Recorder.Tick(body.At, speed, d, null);
         }
 
-        // The clock of a start zone starts once no part of him is in it, which
-        // is after his middle left it. Whether his middle was in the first
-        // zone to watch at that earlier moment (the old start) tells zones
-        // that overlap from one he has reached since (T-1288).
-        private void TrackLeaving(PlayerBody body)
-        {
-            Trigger start = Segment.Start;
-            if (start.Kind != TriggerKind.Zone) return;
-            if (!_tracking) { _tracking = true; _flatStart = !body.MiddleIn(ref start, false); }
-            if (body.MiddleIn(ref start, _flatStart)) { _middleInStart = true; _nextFree = _nextReached = false; return; }
-            if (!_middleInStart && !_nextFree) return;
-            Trigger next = Segment.Checkpoints.Count > 0 ? Segment.Checkpoints[0] : Segment.End;
-            bool inNext = next.Kind == TriggerKind.Zone && body.MiddleIn(ref next, false);
-            if (_middleInStart) { _middleInStart = false; _nextFree = next.Kind == TriggerKind.Zone && !inNext; }
-            else if (inNext) _nextReached = true;
-        }
-
         private void Evaluate(PlayerBody body, string firedEvent, IItemCounts live, ITimerSink sink)
         {
             if (Recorder.State == RunRecorder.RunState.Armed)
             {
-                TrackLeaving(body);
                 // Crossing, not entering: the spawn usually sits inside
                 // the start zone, so the run begins when you leave it.
                 if (TriggerEvaluator.Crossed(Segment.Start, ref _startState, body, live, firedEvent, Baseline))
                 {
                     StartNow(body.At, live);
+                    Sequence.PrimeZone(body);
                     sink.Started();
                 }
             }
@@ -378,7 +359,7 @@ namespace ForestOverlay.Data
         {
             Auto.Begin(live);
             Recorder.ForceStart(pos);
-            Sequence.Begin(Segment.Checkpoints, Segment.End, Segment.Start, _nextFree, _nextReached);
+            Sequence.Begin(Segment.Checkpoints, Segment.End, Segment.Start);
             if (Recorder.State == RunRecorder.RunState.Running) _clockRan = true;
         }
 

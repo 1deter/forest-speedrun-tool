@@ -200,8 +200,8 @@ concept before changing its feature. Where the code lives:
 - **A zone holds while any part of the body touches it** (author,
   2026-12-22, T-1288; `Data/PlayerBody`, tested): an upright cylinder round
   the player object, feet to head, lower when crouched, 0.66 m round
-  him. Entering fires at the first touch, leaving once no part is
-  in it. Why not the hitbox or the bones: decisions.md.
+  him. Entering fires at the first touch; a start zone he spawns in
+  starts the clock when the middle of the body leaves it. Why not the hitbox or the bones: decisions.md.
 - **Split order** (`Data/SplitSequence`, v0.22.7, tested): the start fires
   on *crossing*; checkpoints fire **in order**, and **the end only once all
   have fired** (reached early, it says which checkpoint is missing; F12
