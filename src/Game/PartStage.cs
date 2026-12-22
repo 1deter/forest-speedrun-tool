@@ -149,7 +149,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < set.Parts.Count; i++)
             {
                 PartTrack t = set.Parts[i];
-                PartKind kind = PartTable.Named(t.Owner);
+                PartKind kind = PartTable.Of(t);
                 if (kind == null || !t.Known || t.Keys == 0) { unknown++; continue; }
                 if (t.Owner == PartTable.Cams) { _black.Add(t); continue; }
                 if (t.Sort == PartTrack.Clip && t.Key.StartsWith(PartTable.Scene + "*", StringComparison.Ordinal)) continue;   // its piece plays it
@@ -256,10 +256,17 @@ namespace ForestOverlay.Game
             if (a.Kind.Each)
             {
                 // A wall's logs come in dozens, most of one owner.
-                if (_lastOwner != null && a.Kind.Type.IsInstanceOfType(_lastOwner) && At(a, _lastOwner)) return _lastOwner;
+                if (a.Kind.Arc <= 0f && _lastOwner != null && a.Kind.Type.IsInstanceOfType(_lastOwner) && At(a, _lastOwner)) return _lastOwner;
+                float near = float.MaxValue;
+                _lastOwner = null;
                 for (int i = 0; i < all.Count; i++)
-                    if (all[i] != null && (all[i].transform.position - a.Track.P).sqrMagnitude < 1600f && PropSet.KindOf(all[i].name) == called && At(a, all[i])) return _lastOwner = all[i];
-                return null;
+                {
+                    if (all[i] == null || (all[i].transform.position - a.Track.P).sqrMagnitude > 1600f || PropSet.KindOf(all[i].name) != called || !At(a, all[i])) continue;
+                    if (a.Kind.Arc <= 0f) return _lastOwner = all[i];
+                    float far = (PlaceOf(a, all[i]) - a.Track.P).sqrMagnitude;
+                    if (far < near) { near = far; _lastOwner = all[i]; }
+                }
+                return _lastOwner;
             }
             Component best = null, named = null;
             float at = Reach * Reach;
@@ -276,7 +283,11 @@ namespace ForestOverlay.Game
             return best != null ? best : names == 1 ? named : null;
         }
 
-        private bool At(Actor a, Component owner) { return (PlaceOf(a, owner) - a.Track.P).sqrMagnitude < 0.0025f; }
+        private bool At(Actor a, Component owner)
+        {
+            float reach = Mathf.Max(0.05f, a.Kind.Arc);
+            return (PlaceOf(a, owner) - a.Track.P).sqrMagnitude < reach * reach;
+        }
 
         // --- what the run built of logs --------------------------------------------------
 
@@ -641,13 +652,9 @@ namespace ForestOverlay.Game
                 up &= !gone;
                 if (s.Holder != null && s.Holder.activeSelf != up) s.Holder.SetActive(up);
                 if (s.Live == null) continue;
-                if (s.Holder == null)
-                {
-                    // Only while the run's own model is there to see (the setting, a box).
-                    bool seen = false;
-                    for (int k = 0; k < s.For.Count && !seen; k++) seen = s.For[k].Model != null && s.For[k].Target != null;
-                    up &= seen;
-                }
+                // What the run built is not there before either; its own model is, when it has one to see.
+                int built = s.Holder == null ? s.For[0].Logs : s.Building;
+                if (built >= 0) up = _models.ModelOf(_run, built) != null;
                 if (!up && !s.Gone) Draw(s.Off, s.Dark);
                 else if (s.Off.Count == 0) Hide(s.Live, s.Off, s.Dark);
                 else for (int k = 0; k < s.Off.Count; k++) if (s.Off[k] != null && s.Off[k].enabled) s.Off[k].enabled = false;

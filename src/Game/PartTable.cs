@@ -36,6 +36,8 @@ namespace ForestOverlay.Game
         /// Each part is known by its own place, not the owner's: the logs of a wall
         /// are made in the run and have no other name.
         public bool Each;
+        /// How far a part swings, metres: the watcher's own may stand open.
+        public float Arc;
         public Type Type;
     }
 
@@ -89,7 +91,7 @@ namespace ForestOverlay.Game
             Of("ElevatorSystem", "GotoRemotePoint", "move:_rb,on:_movingGos,on:_idleGos", 45f),
             Of("activateKeypadDoor", "DoEnvironmentAnimation,DoLateCompletion,CloseDoor", "clip:doorAnimator", 15f),
             Of("DoorWeightOpener", "OnWeightAdded,OnWeightRemoved,OpenFull", "move:_doorTr,move:_doorFlippedTr,move:_weightTr", 5f),
-            Each(Built(Of("WallDefensiveGate", "ToggleDoorStatusAction", "tilt:%r", 3f))),
+            Swings(Each(Built(Of("WallDefensiveGate", "ToggleDoorStatusAction", "tilt:%r", 3f))), 6f),
             Built(Beside(Of("WallDoor", "ToggleDoorStatusAction", "move:_target,move:_targetRb", 3f))),
             Of("SuitCase", "Open_Perform", "gone:.,on:Interior,clip:Lid,inside:WorldItem", 6f),
             Of("BreakCrate", "ExplosionReal", "gone:.,broken:Broken", 6f),
@@ -154,6 +156,7 @@ namespace ForestOverlay.Game
         private static PartKind Built(PartKind k) { k.Built = true; return k; }
         private static PartKind Ridden(PartKind k) { k.Built = k.Ridden = true; return k; }
         private static PartKind Each(PartKind k) { k.Each = true; return k; }
+        private static PartKind Swings(PartKind k, float arc) { k.Arc = arc; return k; }
         private static PartKind ByPath(PartKind k) { k.OnPlayer = true; return k; }
         private static PartKind Beside(PartKind k) { k.Near = true; return k; }
         private static PartKind Gone(PartKind k) { k.EndsGone = true; return k; }
@@ -203,6 +206,40 @@ namespace ForestOverlay.Game
         {
             for (int i = 0; i < Kinds.Length; i++) if (Kinds[i].Type != null && Kinds[i].Owner == owner) return Kinds[i];
             return null;
+        }
+
+        /// The kind a recorded part is of: some owners have a line for each of their calls.
+        public static PartKind Of(PartTrack t)
+        {
+            string member, prefab;
+            int n;
+            Split(t.Key, out member, out prefab, out n);
+            int list = member.IndexOf('#');
+            if (list >= 0) member = member.Substring(0, list);
+            for (int i = 0; i < Kinds.Length; i++)
+            {
+                if (Kinds[i].Type == null || Kinds[i].Owner != t.Owner) continue;
+                for (int p = 0; p < Kinds[i].Parts.Length; p++)
+                {
+                    string part = Kinds[i].Parts[p];
+                    int at = part.IndexOf(':'), wears = part.IndexOf('>');
+                    if (SortOf(part.Substring(0, at)) != t.Sort) continue;
+                    if (part.Substring(at + 1, (wears > 0 ? wears : part.Length) - at - 1) == member) return Kinds[i];
+                }
+            }
+            return Named(t.Owner);
+        }
+
+        // What a line of the table is in a recording.
+        private static string SortOf(string sort)
+        {
+            switch (sort)
+            {
+                case "tilt": case "swing": return PartTrack.Move;
+                case "gone": return PartTrack.Switch;
+                case "cut": case "broken": case "held": case "inside": return PartTrack.Piece;
+                default: return sort;
+            }
         }
 
         // Some of these are UnityScript, which GameBridge.FindGameType does not

@@ -3012,7 +3012,6 @@ namespace ForestOverlay.Modules
 
             string elevators = _elevators.Restore(f.Elevators, -1f, false, new List<Component>());
             string doors = _slidingDoors.Restore(f.SlidingDoors);
-            string rafts = _drift.Restore(f.Rafts);
             string area = _area.Restore(f.ActiveArea);
             string player = _player.Restore();
             LogStore.Apply(f.Logs, "Restart '" + s.Id + "' (kept)");
@@ -3025,7 +3024,6 @@ namespace ForestOverlay.Modules
             note = player +
                    (elevators.Length > 0 ? " | " + elevators : "") +
                    (doors.Length > 0 ? " | " + doors : "") +
-                   (rafts.Length > 0 ? " | " + rafts : "") +
                    (area.Length > 0 ? " | " + area : "") +
                    (fall.Length > 0 ? " | " + fall : "");
             return null;
