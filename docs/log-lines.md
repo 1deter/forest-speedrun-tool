@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-307 prefixes from 1522 log calls.
+308 prefixes from 1524 log calls.
 
 ## `ActionRecorder`
 
@@ -2810,6 +2810,14 @@ Meaning: The bridge's FrameSnapshot (dev): the frame-time report for the window 
 Written by FrameTimer.cs; info.
 
 - info `<..>` *(declared)*
+
+## `Sounds`
+
+Meaning: the timed spot sounds (T-1055, [Runs] SegmentSounds): the game's FMOD was not found, or one sound failed to play. Silent otherwise.
+Written by UiSound.cs; warning.
+
+- warning `Sounds: <path> not played: <..>`
+- warning `Sounds: FMOD_StudioSystem.instance / PlayOneShot(string, Vector3, ...) not found - the timed spot sounds are silent.`
 
 ## `Spikes`
 
