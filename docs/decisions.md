@@ -3173,8 +3173,9 @@ checkpoint and on a finish, and a different one on a new best.
   practice file's, never run mode.
 - It starts only when the restore is through, because the restore's own
   work needs game time to pass: never in the hold's first two frames; not
-  while a savestate action runs; not until the enemies are on their spots
-  (`EnemyKeeper.Restoring` with `MembersPlaced` off); not while
+  while a savestate action runs; not until the enemies are on their spots and the ones the
+  placement sent away are gone (`EnemyKeeper.PlacedAndCleared`: 1.2 s
+  after the placement, the game's despawn takes 1 s of game time); not while
   `SavestateModule.Settling` is on, which counts every late job of a
   restore while it runs (`Late`): held items put back (the lighter's
   put-away), the rope grab, a ride, a door, a cutscene's fast-forward,
@@ -3187,6 +3188,9 @@ checkpoint and on a finish, and a different one on a new best.
   stick and new-pickup watchers, the setup hold after a full load, a
   sleeper's fix-up 4.5 s after placement. The late cave pickups' window
   is game time. Under the pause menu they ran out before; no longer.
+- Known and accepted: a captured sleeper is set back on its spot 4.5 s
+  of running time after placement, which is now up to 3.3 s into the
+  run, and it may stand awake during the wait.
 - Sounds already playing play on, as under the pause menu. The pause menu
   opened during the wait keeps its own 0 and 1; one frame of time can pass
   when it closes.

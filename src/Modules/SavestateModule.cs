@@ -1636,8 +1636,9 @@ namespace ForestOverlay.Modules
                                                                             delegate(string note) { cave = note; }, stale));
                 if (stale()) yield break;
             }
+            // 1.5 s since the start, of which what is left counts only while time runs (T-1179).
             float left = 1.5f - (Time.realtimeSinceStartup - start);
-            if (left > 0f) yield return new WaitForSecondsRealtime(left);
+            if (left > 0f) yield return Ctx.Runner.StartCoroutine(WaitRan(left));
             if (stale()) yield break;
             string plane = _bridge.ClearOldPlaneHulls();
             _planeClears++;

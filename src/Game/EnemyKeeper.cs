@@ -632,6 +632,18 @@ namespace ForestOverlay.Game
         /// (T-1179) need not wait for the rest.
         public static bool MembersPlaced;
 
+        /// Core.RanClock when they were placed. The game's despawn of the ones
+        /// the placement sent away (despawnGo: old cannibals, a rebuilt
+        /// family's babies) lands 1 s of game time later.
+        public static float PlacedRan;
+
+        /// Placed, and the despawns of that placement are through.
+        public static bool PlacedAndCleared
+        {
+            get { return MembersPlaced && Core.RanClock.Now - PlacedRan >= DespawnsAfter; }
+        }
+        private const float DespawnsAfter = 1.2f;
+
         /// Returns the step's token for PlacingEnd.
         public static int PlacingBegin()
         {
@@ -900,6 +912,7 @@ namespace ForestOverlay.Game
 
             PlacedAt = Time.realtimeSinceStartup;
             MembersPlaced = true;
+            PlacedRan = Core.RanClock.Now;
 
             // After the game's own initWakeUp (5 s after enable): a sleeper
             // may have walked off before it fell asleep; one asleep stays
