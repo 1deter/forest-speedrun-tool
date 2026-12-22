@@ -271,7 +271,7 @@ the file's growth. The plan, the limits and the PC's steps: decisions.md
 
 **Bombs and explosions** (T-1190, built 2026-12-22, not yet seen in game):
 each lit bomb's way as few keys and each blast, in `o*` lines
-(`Data/PropTrack`, `Game/PropWatch`, run file); WATCH shows copies that can
+(`Data/PropTrack`, `Game/PropWatch` and `ThrowWatch`, run file); WATCH shows copies that can
 hurt nobody, on the replay's clock (`Game/PropReplica`, `Game/PropStage`).
 **Sounds** (T-1196, built 2026-12-22, not yet heard in game): every sound the
 game starts near the runner, in `y*` lines (`Data/SoundTrack`,
@@ -279,6 +279,12 @@ game starts near the runner, in `y*` lines (`Data/SoundTrack`,
 **Dead bodies** (T-1191, built 2026-12-22, not yet seen in game): bone by
 bone with their look, in `c*` lines (`Data/BodyTrack`, `Game/BodyWatch`),
 shown by `Game/BodyStage`.
+**Key prompts** (T-1192, built 2026-12-22, not yet seen in game): action,
+place, time and hold bar, in `q*` lines (`Data/PromptTrack`,
+`Game/PromptWatch`), shown in FIRST PERSON by `Game/PromptStage`.
+**Book and inventory** (T-1193, T-1194, built 2026-12-22, not yet seen in
+game): `m` lines (`Data/MenuTrack`, `Game/MenuWatch`); the open book is shown
+by `Game/BookStage`, the inventory by nothing yet.
 What replays still miss: `replay-coverage.md`.
 
 **Decided (author, 2026-10-03):**

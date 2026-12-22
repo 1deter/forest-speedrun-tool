@@ -216,6 +216,14 @@ namespace ForestOverlay.Data
         /// recorded before it and for a run with none.
         public BodySet Bodies;
 
+        /// The key prompts the runner saw (T-1192; see PromptSet). Null for
+        /// runs from before, and for one that saw none.
+        public PromptSet Prompts;
+
+        /// The book and the inventory as the runner had them open (T-1193,
+        /// T-1194; see MenuTrack). Null for runs from before, and without any.
+        public MenuTrack Menus;
+
         /// The game's actions held, as changes (T-0344; see KeyTrack). Null
         /// for runs recorded before it (or when the actions were not readable).
         public KeyTrack Keys;
@@ -510,6 +518,22 @@ namespace ForestOverlay.Data
             if (State != RunState.Running || Current == null) return null;
             if (Current.Bodies == null) Current.Bodies = new BodySet();
             return Current.Bodies;
+        }
+
+        /// The running run's prompts, made at the first use; null when no run is going.
+        public PromptSet Prompts()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Prompts == null) Current.Prompts = new PromptSet();
+            return Current.Prompts;
+        }
+
+        /// The running run's menus, made at the first use; null when no run is going.
+        public MenuTrack Menus()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Menus == null) Current.Menus = new MenuTrack();
+            return Current.Menus;
         }
 
         /// The input ends' names (KeyTrack.Names), asked when a run begins and

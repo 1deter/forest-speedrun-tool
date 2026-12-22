@@ -683,7 +683,7 @@ namespace ForestOverlay.Data
         }
 
         /// A run's text without what only its replay shows: its actors' lines,
-        /// its bodies', props' and sounds' (the panel breaks stay: a few short
+        /// its bodies', props', sounds', prompts' and menus' (the panel breaks stay: a few short
         /// lines). For an upload over the size limit: the run goes without them
         /// rather than not at all. The same text when it has none.
         public static string StripActors(string text)
@@ -699,11 +699,11 @@ namespace ForestOverlay.Data
                 int stop = end < 0 ? text.Length : end;
                 int len = (bar >= 0 && bar < stop ? bar : stop) - at;
                 bool actor = false;
-                if (len >= 1 && len <= 6 && (text[at] == 'x' || text[at] == 'o' || text[at] == 'y' || text[at] == 'c'))
+                if (len >= 1 && len <= 6 && (text[at] == 'x' || text[at] == 'o' || text[at] == 'y' || text[at] == 'c' || text[at] == 'q' || text[at] == 'm'))
                 {
                     // "w", a break, is an actor line too, and stays.
                     string first = text.Substring(at, len).TrimEnd('\r');
-                    actor = IsLine(first) || PropSet.IsLine(first) || SoundSet.IsLine(first) || BodySet.IsLine(first);
+                    actor = IsLine(first) || PropSet.IsLine(first) || SoundSet.IsLine(first) || BodySet.IsLine(first) || PromptSet.IsLine(first) || MenuTrack.IsLine(first);
                 }
                 if (actor)
                 {

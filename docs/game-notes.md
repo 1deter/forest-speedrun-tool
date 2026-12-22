@@ -4824,6 +4824,39 @@ v0.22.0). A load restore is the reference for what should.
 - An explosion makes `RagDollExploded` / `explodedGo` instead, a burnt animal
   `BurntRagdoll`: no pose is copied.
 
+### Key prompts as a replay sees them (IL from a listing, 2026-12-22, T-1192; not proved live)
+
+- Every key icon comes from `TheForest.UI.ActionIconSystem.RegisterIcon` and
+  goes with `UnregisterIcon(Transform target, bool alt, bool big)`, both
+  public static; the `ActionIcon` they hand out is pooled.
+- `ActionIcon._follow` (`UiFollowTarget`) puts it on the screen: `_target` +
+  `_worldOffset` - camera up x `_verticalOffsetRatio`, through
+  `LocalPlayer.MainCam`'s viewport, depth held between `_minDepth` (1.45) and
+  `_maxDepth`, into `HudGui.ActionIconCams`' world (a perspective camera).
+  Before the clamp `_viewportOffsetWorld` is added; `_target2`, when set, is
+  a second place it changes to when that is nearer or the first off screen.
+- One hold at a time: `TheForest.Utils.Input.DelayedActionAlpha` (0 to 1, back
+  to 0 in the frame it completes); `ActionIcon._fillSprite.fillAmount` shows it.
+- `InputMappingIcons.UsesText(action)`: a key is text (`GetMappingFor`) over
+  `GetBackingFor`; mouse and pad buttons are a sprite named `GetMappingFor`.
+- `HudGui.CheckHudState()` sets `ActionIconCams.enabled` for the view shown.
+
+### The book and the inventory as a replay sees them (IL from a listing, 2026-12-22, T-1193 / T-1194; not proved live)
+
+- `survivalBookController.survivalBookReal` (the open book) is a root of the
+  scene, held at `localBookPosTr`; `survivalBookAnimated` shows while it opens
+  and closes. Real on = the frame layer 1 is in `upperBody.bookIdle`
+  (`realBookOpen`).
+- Ticks are objects switched on, stats are `TextMesh`es and one tiled bar per
+  value, the map a mesh coloured per cell; all by scripts.
+- There is no "item under the cursor": `InventoryItemView.OnMouseEnterCollider`
+  sets `enabled`, `OnMouseExitCollider` clears it (`_hovered` stays on).
+- The mat is `PlayerInventory._craftingCog.Ingredients` (a set of
+  `ReceipeIngredient` `_itemID`, `_amount`); a made item becomes one of them.
+  A stash or tray opens as view `Inventory` too: `CurrentStorage` tells.
+- `Time.timeScale` is 0 in the bag except on Hard, Hard Survival and online; a
+  run's clock is unscaled and goes on.
+
 ### Bombs as a replay sees them (IL, 2026-12-22, T-1190; nothing here proved live yet)
 
 - `Bomb.Start` starts the fuse (`Invoke("Explode", WaitTime)`), for every
@@ -4843,6 +4876,17 @@ v0.22.0). A load restore is the reference for what should.
 - The blast's shake: `playerHitReactions.enableExplodeShake(distance)`, full
   under 20 m, `20 / distance` to 100 m, `explodeShake` on the camera's
   animation for 1.2 s.
+- **Loose things as a replay sees them** (T-1195). The methods that make one:
+  `PlayerInventory.ThrowProjectile`, `FireRangedWeapon`, `FakeDrop`,
+  `LogControler.PutDown`; `InventoryItemView.OnItemDropped(GameObject)` gets
+  the dropped one; a felled tree's log gets `logChecker.enableSpawnedfromTree`
+  (IL). None but the last two hand the object out, so the recorder makes an
+  empty object before the call and takes the scene roots with a lower instance
+  id after it (the ids and the roots are live, *Dropped copies and instance
+  ids*; the way to find them is not proved live yet).
+- A multi-thrower's shot is `MultiThrowerProjectile(Clone)/MTP_BombTimed(Clone)/Bomb_Timed`
+  (dynamite `MTP_Dynamite(Clone)/Dynamite`): the shell has the Rigidbody, the
+  `MTP_*` prefab is what is seen (live, PC 2026-12-22).
 - Every FMOD sound in C# starts in `FMOD.Studio.EventInstance.start()`; its
   body is one native call, yet a patch on it sees them all (live, PC
   2026-12-22: footsteps, landings, voices, swings, hits, bag, book, pickups,

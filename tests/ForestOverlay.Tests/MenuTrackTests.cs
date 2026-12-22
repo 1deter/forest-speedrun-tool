@@ -1,0 +1,143 @@
+using ForestOverlay.Data;
+using UnityEngine;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // ------------------------------------------------------------------
+    // The book and the inventory of a run (Data/MenuTrack, T-1193, T-1194).
+    // ------------------------------------------------------------------
+    public class MenuTrackTests
+    {
+        private static Attempt Run(MenuTrack set)
+        {
+            Attempt a = new Attempt();
+            a.AnchorLabel = "x";
+            a.Duration = 60f;
+            RunSample s;
+            s.T = 0f; s.P = Vector3.zero; s.Speed = 0f;
+            a.Samples.Add(s);
+            a.Menus = set;
+            return a;
+        }
+
+        [Fact]
+        public void TheLinesComeBackAndOlderReadersLoseNothing()
+        {
+            MenuTrack m = new MenuTrack();
+            m.Set(1f, MenuTrack.View, "Inventory");
+            m.Set(1.1f, MenuTrack.Hover, "37");
+            m.Set(1.2f, MenuTrack.Hover, "37");   // no change
+            m.Set(1.3f, MenuTrack.Hover, "m54");
+            m.Set(1.4f, MenuTrack.Mat, "37:2,54:1");
+            m.Set(1.4f, MenuTrack.Recipe, "1");
+            m.Set(2f, MenuTrack.Hover, "");
+            m.Set(2f, MenuTrack.View, "");
+            m.Set(3f, MenuTrack.Words, "4=Trees | cut: 7");
+
+            string text = AttemptFormat.Write(Run(m));
+            MenuTrack b = AttemptFormat.Parse(text.Split('\n')).Menus;
+
+            Assert.Equal(8, b.Count);
+            Assert.Equal("", b.ValueAt(MenuTrack.View, 0.9f));
+            Assert.Equal("Inventory", b.ValueAt(MenuTrack.View, 1.9f));
+            Assert.Equal("", b.ValueAt(MenuTrack.View, 2f));
+            Assert.Equal("37", b.ValueAt(MenuTrack.Hover, 1.25f));
+            Assert.Equal("m54", b.ValueAt(MenuTrack.Hover, 1.9f));
+            Assert.Equal("37:2,54:1", b.ValueAt(MenuTrack.Mat, 9f));
+            Assert.Equal("4=Trees   cut: 7", b.ValueAt(MenuTrack.Words, 9f));
+            Assert.Equal(text, AttemptFormat.Write(AttemptFormat.Parse(text.Split('\n'))));
+        }
+
+        [Fact]
+        public void NothingIsKeptOfAThingThatWasNeverThere()
+        {
+            MenuTrack m = new MenuTrack();
+            m.Set(1f, MenuTrack.Hover, "");
+            m.Set(1f, 'z', "x");
+            Assert.True(m.Empty);
+        }
+
+        [Theory]
+        [InlineData(1)]
+        [InlineData(4)]
+        [InlineData(131)]
+        public void TheBooksPartsComeBack(int count)
+        {
+            bool[] on = new bool[count];
+            for (int i = 0; i < count; i++) on[i] = i % 3 == 0;
+            bool[] back = new bool[count];
+            Assert.True(MenuTrack.ReadBits(MenuTrack.Bits(on, count), back));
+            Assert.Equal(on, back);
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("5:11")]    // another book
+        [InlineData("4:")]
+        [InlineData("4:x")]
+        [InlineData("4:11")]
+        public void AnotherBooksPartsAreRefused(string value)
+        {
+            Assert.False(MenuTrack.ReadBits(value, new bool[4]));
+        }
+
+        [Fact]
+        public void ThePlaceComesBack()
+        {
+            Vector3 p;
+            Turn r;
+            Assert.True(MenuTrack.ReadPlace(MenuTrack.PlaceText(new Vector3(0.1f, -0.25f, 0.4f), new Turn(0f, 0.6f, 0f, 0.8f)), out p, out r));
+            Assert.Equal(-0.25f, p.y, 3);
+            Assert.Equal(0.8f, r.W, 3);
+            Assert.False(MenuTrack.ReadPlace("", out p, out r));
+            Assert.False(MenuTrack.ReadPlace("1,2,3,4,5,6,NaN", out p, out r));
+        }
+
+        [Theory]
+        [InlineData("Trees cut\n7\n")]
+        [InlineData("a \\n is no break")]
+        [InlineData("x=y")]
+        [InlineData("")]
+        public void ATextKeepsItsLinesThroughTheFile(string text)
+        {
+            MenuTrack m = new MenuTrack();
+            m.Set(1f, MenuTrack.Words, MenuTrack.WordsText(12, text));
+            MenuTrack b = AttemptFormat.Parse(AttemptFormat.Write(Run(m)).Split('\n')).Menus;
+            int n;
+            string back;
+            Assert.True(MenuTrack.ReadWords(b.ValueAt(MenuTrack.Words, 2f), out n, out back));
+            Assert.Equal(12, n);
+            Assert.Equal(text, back);
+        }
+
+        [Fact]
+        public void TheBookMovesEvenlyBetweenCloseKeysAndStaysAfterALongRest()
+        {
+            MenuTrack m = new MenuTrack();
+            m.Set(1f, MenuTrack.Place, MenuTrack.PlaceText(new Vector3(0f, 0f, 0f), Turn.None));
+            m.Set(1.2f, MenuTrack.Place, MenuTrack.PlaceText(new Vector3(0.2f, 0f, 0f), Turn.None));
+            m.Set(5f, MenuTrack.Place, MenuTrack.PlaceText(new Vector3(0.6f, 0f, 0f), Turn.None));
+            m.Set(6f, MenuTrack.Place, "");
+            Vector3 p;
+            Turn r;
+            Assert.False(m.PlaceAt(0.5f, out p, out r));
+            Assert.True(m.PlaceAt(1.1f, out p, out r));
+            Assert.Equal(0.1f, p.x, 3);
+            Assert.True(m.PlaceAt(4.9f, out p, out r));
+            Assert.Equal(0.2f, p.x, 3);
+            Assert.True(m.PlaceAt(5.95f, out p, out r));
+            Assert.Equal(0.6f, p.x, 3);
+            Assert.False(m.PlaceAt(6f, out p, out r));
+        }
+
+        [Fact]
+        public void BrokenLinesAreSkipped()
+        {
+            MenuTrack m = new MenuTrack();
+            foreach (string l in new[] { "m|1|v", "m|x|v|Book", "m|2|v|Book", "m|1|v|Pause", "m|3|zz|1", "m|3|z|1" }) m.Parse(l.Split('|'));
+            Assert.Equal(1, m.Count);
+            Assert.Equal("Book", m.ValueAt(MenuTrack.View, 5f));
+        }
+    }
+}

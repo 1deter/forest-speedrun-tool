@@ -268,6 +268,7 @@ namespace ForestOverlay.Modules
             _lightsHide.Show();      // and before a new copy is made of him (WATCH pressed again, in OnGUI)
             _runnerHidLogged = false;
             GameHudLines.Show();
+            PromptStage.ShowGame();
             if (Ctx.Replay != null) Ctx.Replay.On = false;
             HideFigure();   // kept for the next run while it is wanted (WarmFigure)
             EndReplayActors();
@@ -380,6 +381,7 @@ namespace ForestOverlay.Modules
             FollowWorld(src);
             HideRunner();
             if (GameHudLines.Hide()) Ctx.Log.LogInfo("Replay camera: the game's bottom-left lines off screen.");
+            if (PromptStage.HideGame()) Ctx.Log.LogInfo("Replay camera: the game's own key prompts hidden.");
 
             GhostPose g;
             if (!ReplayCamera.PoseAt(src, _clock.T, _ghostYaw, out g)) return;

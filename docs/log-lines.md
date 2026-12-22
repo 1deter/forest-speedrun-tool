@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-318 prefixes from 1589 log calls.
+322 prefixes from 1614 log calls.
 
 ## `ActionRecorder`
 
@@ -2153,10 +2153,22 @@ Written by BodyStage.cs, BodyWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 
 - info `Replay bodies: <set.Bodies.Count> recorded, <_copies.Count> copy(ies) of <_kinds.Count> kind(s), <..> ms<..>.`
 - warning `Replay bodies: '<b.Kind>' could not be read on: <..>: <e.Message>`
+- warning `Replay bodies: <MaxBodies> lay here before the run, <_missed> more are not in the replay.`
 - warning `Replay bodies: <MaxBodies> lie here already, a new one ('<..>') is not in the replay.`
 - info `Replay bodies: watching - <Status>.`
 - warning `Replay bodies: not shown, <what>: <..>: <e.Message>`
 - info `Replay bodies: the run recorded <done.Bodies.Bodies.Count> dead body(ies) in <done.Bodies.Keys> bone key(s).`
+
+## `Replay book`
+
+Meaning: The survival book in a replay (T-1193): its copy made, or why it is not shown.
+Written by BookStage.cs, PracticeRunModule.Props.cs; info / warning.
+
+- info `Replay book: copy made, <_parts.Length> renderer(s), <_words.Length> text(s), <..> change(s) recorded.`
+- warning `Replay book: not shown, <left> component(s) could not be removed.`
+- warning `Replay book: not shown, <why>.`
+- warning `Replay book: not shown, the run's book has other parts (<..>) than this one (<_on.Length>).`
+- warning `Replay book: not shown, <what>: <..>: <e.Message>`
 
 ## `Replay breaks`
 
@@ -2184,6 +2196,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: off - <why>, at <..> s.`
 - info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <..> screen change(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
 - info `Replay camera: the game's bottom-left lines off screen.`
+- info `Replay camera: the game's own key prompts hidden.`
 - info `Replay camera: the overlay closed to the game.`
 - info `Replay camera: the runner's body hidden, <n> renderer(s).`
 - info `Replay camera: view <..>.`
@@ -2217,16 +2230,44 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - warning `Replay camera: stats not kept - <lost>.`
 - info `Replay camera: hands put back - <note>.`
 
+## `Replay menus`
+
+Meaning: The book and the inventory of a run (T-1193, T-1194): what is watched, how many changes a run recorded, or why the reading stopped.
+Written by MenuWatch.cs, RunTimerModule.Actors.cs; info / warning.
+
+- info `Replay menus: <Status>.`
+- warning `Replay menus: off, a reading failed: <..>: <e.Message>`
+- info `Replay menus: the run recorded <done.Menus.Count> change(s): <..> of the view, <..> under the cursor, <..> on the mat, <..> in the book.`
+
+## `Replay prompts`
+
+Meaning: The key prompts of a run (T-1192): what is watched, how many a run recorded, the icons WATCH can copy, or why none is shown.
+Written by PromptStage.cs, PromptWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+
+- info `Replay prompts: <set.Prompts.Count> recorded, <Models.Count> kind(s) of icon to copy<..>.`
+- warning `Replay prompts: <what>.`
+- warning `Replay prompts: not shown, not found in the game: <..><_missing>.`
+- warning `Replay prompts: not shown, the game has no icon to copy here.`
+- info `Replay prompts: <Status>.`
+- info `Replay prompts: <t.Name>.<name> is <..>, left out.`
+- warning `Replay prompts: one could not be read: <..>: <e.Message>`
+- warning `Replay prompts: not shown, <what>: <..>: <e.Message>`
+- info `Replay prompts: the run recorded <done.Prompts.Prompts.Count> key prompt(s) and <done.Prompts.HoldCount> hold(s).`
+
 ## `Replay props`
 
-Meaning: The bombs and explosions of a run (T-1190): what is watched, how many a run recorded, the copies a replay made of them, or why one is not shown.
+Meaning: What a run threw, shot, dropped or put down, and its explosions (T-1190, T-1195): what is watched, how many a run recorded, the copies a replay made of them, or why one is not shown.
 Written by PropStage.cs, PropWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
 
+- warning `Replay props: '<r.Kind>' had <o.Parts> part(s) in the run and its copy has <r.Parts>: shown as the prefab is, not as it changed.`
 - warning `Replay props: <..><kind>' is not shown, <why>.`
+- info `Replay props: <most> of '<kind>' are there at once, the newest <MaxCopies> are shown.`
 - info `Replay props: <set.Props.Count> thrown thing(s) and <set.Blasts.Count> explosion(s) recorded; made <things> and <blasts> copies.`
 - info `Replay props: copy made, <r.Report>.`
+- warning `Replay props: <MaxThings> things lie here already, a new one ('<root.name>') is not in the replay.`
 - info `Replay props: <Status>.`
-- warning `Replay props: reading failed, <Bombs.Count> bomb(s) dropped from the recording: <..>: <e.Message>`
+- warning `Replay props: reading failed, <Things.Count> thing(s) dropped from the recording: <..>: <e.Message>`
+- warning `Replay props: the run holds no more things or keys, the rest is not in the replay.`
 - warning `Replay props: not shown, <what>: <..>: <e.Message>`
 - info `Replay props: the run recorded <done.Props.Props.Count> thrown thing(s) in <done.Props.Keys> key(s) and <done.Props.Blasts.Count> explosion(s).`
 
@@ -2253,6 +2294,14 @@ Written by SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.cs, RunTimerMod
 - warning `Replay sounds: stopped, a frame failed: <..>: <e.Message>`
 - warning `Replay sounds: <SoundWatch.Failed> sound(s) of the run could not be read (the first: <SoundWatch.FirstFailure>).`
 - info `Replay sounds: the run recorded <done.Sounds.Sounds.Count> sound(s) of <done.Sounds.Names.Count> kinds.`
+
+## `Replay things`
+
+Meaning: Which of the game's ways to throw, shoot, drop or tear off a thing the run recorder hears of (once at the start; a name after "not found" is left out of replays), and the first one it failed to follow (T-1195).
+Written by ThrowWatch.cs; info / warning.
+
+- info `Replay things: <Status>.`
+- warning `Replay things: one could not be followed (the first): <..>: <e.Message>`
 
 ## `Replay world`
 

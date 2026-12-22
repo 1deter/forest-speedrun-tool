@@ -12,6 +12,7 @@ findall	src/Game/DrawingsReader.cs	UnityEngine.Object[] all = Resources.FindObje
 findall	src/Game/InventoryReader.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(t);
 findall	src/Game/LoadingLook.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(Font));
 findall	src/Game/LoadingLook.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(Texture2D));
+findall	src/Game/LoosePrefabs.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(type);
 findall	src/Game/MemoryCensus.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(MonoBehaviour));
 findall	src/Game/MemoryCensus.cs	try { all = Resources.FindObjectsOfTypeAll(typeof(UnityEngine.Object)); }
 findall	src/Game/NatureGuideReader.cs	try { found = Resources.FindObjectsOfTypeAll(_hostType); }
@@ -21,6 +22,7 @@ findall	src/Game/ObjectProbe.cs	UnityEngine.Object[] all = Resources.FindObjects
 findall	src/Game/PerfPatches.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(t);
 findall	src/Game/PerfPatches.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(t);
 findall	src/Game/PickupKeeper.cs	UnityEngine.Object[] all = pickUp != null ? Resources.FindObjectsOfTypeAll(pickUp) : new UnityEngine.Object[0];
+findall	src/Game/PromptStage.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(_icon);
 findall	src/Game/RenderProbe.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(Light));
 findall	src/Game/RenderProbe.cs	UnityEngine.Object[] mats = Resources.FindObjectsOfTypeAll(typeof(Material));
 findall	src/Game/RenderProbe.cs	UnityEngine.Object[] mats = Resources.FindObjectsOfTypeAll(typeof(Material));

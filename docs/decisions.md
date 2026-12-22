@@ -3148,11 +3148,27 @@ only near the runner. **Build choices of the thread, open to change:**
   about 8 keys a second in the air, none while it lies still. Every bomb
   and blast of the run is kept, near or far: there are few, and a far blast
   is heard.
+- **Everything thrown, shot, dropped or put down goes the same way** (T-1195,
+  `Game/ThrowWatch`), a cannibal's molotov too, from ten seconds before the
+  start on. Which of its parts are seen is kept as well, so a molotov breaks
+  and a flare burns out. Its sounds come from the sound recording alone.
+  Pieces of bodies are bodies.
 - **Effects run on the replay's clock** (`Data/PropPlay`): a pause holds a
   blast, slow speed slows it, a jump on the bar shows the moment it lands
   in. A sound starts only when the replay plays over it, never on a jump.
 - **Prompts are drawn in FIRST PERSON only**, our own copy; the game's own
-  prompts are hidden during a replay and put back however it ends.
+  prompts are hidden during a replay and put back however it ends. The copy
+  (T-1192, `Data/PromptTrack`, `Game/PromptStage`) is the game's icon with
+  only its pictures and text, seen by a camera of its own; the run keeps the
+  action, so the watcher reads their own key. Icons inside the game's HUD,
+  the book and the bag are not in it.
+- **The book is the runner's** (T-1193, `Data/MenuTrack`, `Game/BookStage`): the
+  run keeps which of the open book's parts are drawn, its texts and where it
+  is held from the eyes, so page, ticks and numbers are theirs. FIRST PERSON
+  only. Opening and closing it shows no book yet, and a page's bars and the
+  map's cells are the watcher's.
+- **The inventory is recorded as changes** (T-1194): open, the item under the
+  cursor each frame, the mat, whether its recipe can be made, the storage.
 - **The inventory panel is new UI:** its mock goes to the author first; the
   recording goes in before it.
 - **One recorder for every sound** (T-1196, `Data/SoundTrack`): the game's
