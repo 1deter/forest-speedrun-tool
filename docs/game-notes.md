@@ -1233,10 +1233,22 @@ about a second. The plugin's postfix on `HandleLanded`, when a revive
 happened inside that call, stops the trigger and the routine,
 `CancelInvoke("resetAnimSpine")`, and applies `smoothEnableSpine`'s end
 state at once (v0.22.5 did only the first part; v0.22.6 the rest).
-A restore in place or a teleport keeps the live player, so a hard landing
-that had begun played on at the spot (T-1063): `DeathTools.EndHardLanding`
-ends it the same way, and `DeathTools.BloodAsLoad` gives the screen blood
-the values `PlayerStats.Awake` writes on a load.
+A restore in place or a teleport keeps the live player, so a stagger that
+had begun played on at the spot (T-1063); `Game/StaggerReset` ends it and
+`DeathTools.BloodAsLoad` gives the screen blood the values
+`PlayerStats.Awake` writes on a load.
+
+**The other staggers (IL, 2026-12-22).** `PlayerStats.Explosion(dist < 15)`
+sets `isExplode` (2.2 s), then the damage FSM's `gotHitFall` (`Wait` 3.45 s,
+speeds 1.2, `resetHit` puts them back), `knockBackTrigger` and
+`playerHitReactions.enableExplodeCamera`: `MainRotator`, `CamRotator` and
+`FirstPersonCharacter` disabled, `useRootMotion`, `knockedDown`, `lockYCam`,
+continuous collision - all put back only by the coroutine's last block, once
+the full-body layer has left its `explode` state. An enemy's blow is the
+control FSM's (`blockReaction`), with `camShake1` on
+`playerHitReactions.camAnimation` (`enableHitState`); an explosion's shake is
+`explodeShake`. `FirstPersonCharacter.smoothEnableSpine` is started by name,
+so `StopCoroutine` by name stops it.
 
 **What a landing hurts from (IL, v0.23.9).** `FixedUpdate` calls
 `HandleLanded` on `Grounded && !prevGrounded` and `HandleStartJumping` on

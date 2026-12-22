@@ -952,7 +952,7 @@ namespace ForestOverlay.Modules
             string fall = Ctx.Bridge.EndFall();
             // A landing that has already begun is not the next one: its
             // stagger and the last hit's blood carried over (user, T-1063).
-            string stagger = DeathTools.EndHardLanding(Ctx.Bridge.Fpc);
+            string stagger = StaggerReset.End(Ctx.Bridge.Fpc);
             if (stagger.Length > 0) fall += (fall.Length > 0 ? ", " : "") + stagger;
             string blood = DeathTools.BloodAsLoad();
             if (blood.Length > 0) fall += (fall.Length > 0 ? ", " : "") + blood;
@@ -1025,7 +1025,7 @@ namespace ForestOverlay.Modules
                 if (fall.Length == 0) fall = after2;
                 // One captured mid-stagger too: its values come back with
                 // the save, what would end them does not.
-                string stagger2 = DeathTools.EndHardLanding(Ctx.Bridge.Fpc);
+                string stagger2 = StaggerReset.End(Ctx.Bridge.Fpc);
                 if (stagger2.Length > 0) fall += (fall.Length > 0 ? ", " : "") + stagger2 + " after the load";
 
                 // A capture with the book open saved the hands as stowed;
@@ -2884,7 +2884,7 @@ namespace ForestOverlay.Modules
 
             Ctx.Practice.Mark("keep loaded restart");
             string fall = Ctx.Bridge.EndFall();
-            string stagger = DeathTools.EndHardLanding(Ctx.Bridge.Fpc);
+            string stagger = StaggerReset.End(Ctx.Bridge.Fpc);
             if (stagger.Length > 0) fall += (fall.Length > 0 ? ", " : "") + stagger;
             string blood = DeathTools.BloodAsLoad();
             if (blood.Length > 0) fall += (fall.Length > 0 ? ", " : "") + blood;

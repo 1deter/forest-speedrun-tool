@@ -229,6 +229,8 @@ namespace ForestOverlay.Game
             // The delayed reset would fade the arms out and in again.
             MonoBehaviour fpc = __instance as MonoBehaviour;
             if (fpc != null) fpc.CancelInvoke("resetAnimSpine");
+            // ... and the fade itself, its last 0.5 s (both by name, IL).
+            if (fpc != null) fpc.StopCoroutine("smoothEnableSpine");
 
             Animator a = _animator != null ? _animator.GetValue(null) as Animator : null;
             if (a != null)
