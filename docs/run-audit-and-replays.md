@@ -109,7 +109,10 @@ animator (`anim` / `ak` / `af` / `ay` / `ah` lines, below).
   progress, weight by their rates) would drift more than 0.02; the 35
   blend-tree floats (`af|`) and the body's yaw (`ay|`) read with the
   position (30 Hz) and keyed when their extrapolation drifts (0.003 /
-  0.5 deg); the held items (`ah|`) from the live equipment slots. About
+  0.5 deg); the held items (`ah|`) from the live equipment slots, and what
+  their parts do (`hp|` / `hs|`, T-1183, `Data/HeldFxTrack`): the lighter's
+  flame, the flashlight, fire on a weapon, a lit molotov or flare, logs on the
+  shoulder, as switches when they change. About
   48-64 KB a minute (a run file is ~250-320 KB a minute without it).
   Chosen over 30 Hz and 10 Hz samples after measuring all three against
   the live arms: tasks/notes/T-0387.md. Playback in game: a copy of the

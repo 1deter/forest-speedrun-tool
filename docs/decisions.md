@@ -3098,6 +3098,18 @@ The game's own models instead of wire boxes; all open to change:
   damage is skipped and health left alone; after a WATCH that loaded the spot's start the runner
   gets back the health, stamina, energy, food and water they had.
 
+**The lighter and other lights in the hand** (T-1183): "that it accurately
+captures the lighter state ... since we want accurate replays" (author,
+2026-12-22). Build choices of the thread, open to change:
+
+- New runs record it; the flame on or out, the flashlight's brightness, fire
+  on a weapon, a lit molotov or flare, the player on fire, logs on the shoulder. A flame's flicker is noise
+  in the game, so a replay makes its own.
+- **An older run** never shows the watcher's own flame: its lighter and
+  flashlight are lit while in the hand (they come on by themselves), nothing burns.
+- A replay sounds the lighter's strikes and what burns, while it plays; a paused
+  one is silent, and so is a run's ghost beside the runner.
+
 ## Replay world restore (author, 2026-12-21, project thread decision cards)
 
 The PC tester's replay research (T-0974 / T-0975 / T-0979 / T-0980) left open

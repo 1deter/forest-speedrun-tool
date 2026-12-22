@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-308 prefixes from 1535 log calls.
+309 prefixes from 1541 log calls.
 
 ## `ActionRecorder`
 
@@ -918,6 +918,18 @@ Written by GreebleKeeper.cs; info / warning.
 - warning `GreebleKeeper: spawn prefix failed: <ex.Message>`
 - info `GreebleKeeper: tree zone at <z.transform.position> spawned with its captured sticks (seed <r.Seed>).`
 - warning `GreebleKeeper: zone at <z.transform.position> failed: <ex.Message>`
+
+## `Held lights`
+
+Meaning: A replay's lighter, flashlight, fire and logs in the hand (T-1183): how much the run recorded and whether the copy has those parts; a warning says what is missing.
+Written by HeldFx.cs, HeldFxCopy.cs, HeldSound.cs; info / warning.
+
+- warning `Held lights: not found, so not recorded:<missing>.`
+- warning `Held lights: not recorded from here on (<..> <ex.Message>).`
+- warning `Held lights: <..> not set up (<..> <ex.Message>).`
+- info `Held lights: <track.Parts.Count> parts and <track.Keys.Count> changes in the run, <..>`
+- warning `Held lights: no fire to show on <live.name>.`
+- warning `Held lights: the sound <path> did not start (<..>).`
 
 ## `Hide behind walls`
 

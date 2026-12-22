@@ -46,6 +46,9 @@
     <PracticeSources Include="$(RepoRoot)src/Game/ActorReplica.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ArmsReplica.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FigureLook.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/HeldFx.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/HeldFxCopy.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/HeldSound.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FigureModel.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BlueprintKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BookClose.cs" />

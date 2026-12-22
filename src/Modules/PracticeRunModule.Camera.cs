@@ -124,7 +124,7 @@ namespace ForestOverlay.Modules
             _replayCam.InputEnabled = false;
             InitReplayBar(ctx);
             _timer.Run.Recorder.LookSource = ReadLook;
-            _animReader = new AnimReader(ctx.Inventory);
+            _animReader = new AnimReader(ctx.Inventory, ctx.Log);
             _timer.Run.Recorder.AnimSource = ReadAnim;
         }
 
