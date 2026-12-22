@@ -134,6 +134,32 @@ namespace ForestOverlay.Tests
             Assert.True(TriggerEvaluator.Crossed(start, ref s, Standing(5.5f, 0f, 0f), null, null, null));
         }
 
+        [Fact]
+        public void AStartZoneLowerThanHisMiddleStartsOnLeavingIt()
+        {
+            Trigger low = Zone("box 0 -2 0 5 1 5");       // its top 1 m under his middle
+            Assert.True(TriggerEvaluator.StandsIn(low, Standing(0f, 0f, 0f)));
+            Assert.False(TriggerEvaluator.StandsIn(low, Standing(5.3f, 0f, 0f)));
+            TriggerState s = new TriggerState();
+            Assert.False(TriggerEvaluator.Crossed(low, ref s, Standing(0f, 0f, 0f), null, null, null));
+            Assert.False(TriggerEvaluator.Crossed(low, ref s, Standing(5.3f, 0f, 0f), null, null, null));
+            Assert.True(TriggerEvaluator.Crossed(low, ref s, Standing(6f, 0f, 0f), null, null, null));
+
+            // Beside it, then walking over it: starts.
+            s = new TriggerState();
+            Assert.False(TriggerEvaluator.Crossed(low, ref s, Standing(5.3f, 0f, 0f), null, null, null));
+            Assert.True(TriggerEvaluator.Crossed(low, ref s, Standing(4.9f, 0f, 0f), null, null, null));
+        }
+
+        [Fact]
+        public void ALowEndZoneBesideTheStartFinishesWhenHeIsOverIt()
+        {
+            SplitSequence q = new SplitSequence();
+            q.Begin(new Trigger[0], Zone("box 11 -2 0 5 1 5"), Zone("box 0 0 0 5 3 5"));
+            Assert.Equal(SplitEvent.None, Step(q, 5.7f, 0f));
+            Assert.Equal(SplitEvent.Finished, Step(q, 6.1f, 0f));
+        }
+
         private static SplitEvent Step(SplitSequence q, float x, float y)
         {
             return q.Evaluate(Standing(x, y, 0f), null, null, null);

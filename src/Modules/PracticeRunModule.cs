@@ -694,7 +694,9 @@ namespace ForestOverlay.Modules
                 if (_timer.Segment.Start.Kind == TriggerKind.Event)
                     return "armed - waiting for game event '" + _timer.Segment.Start.EventName + "'";
 
-                bool inside = TriggerEvaluator.IsSatisfied(_timer.Segment.Start, Ctx.Player.Body, _timer.Live, null, _timer.Run.Baseline);
+                bool inside = _timer.Segment.Start.Kind == TriggerKind.Zone
+                    ? TriggerEvaluator.StandsIn(_timer.Segment.Start, Ctx.Player.Body)
+                    : TriggerEvaluator.IsSatisfied(_timer.Segment.Start, Ctx.Player.Body, _timer.Live, null, _timer.Run.Baseline);
 
                 return "armed - start is " + _timer.Segment.Start.Describe() +
                        (inside ? ", you are INSIDE it (leave to start)"

@@ -124,6 +124,9 @@ namespace ForestOverlay.Data
         /// (T-1288): fires when the middle goes in, and is an ordinary zone
         /// he is outside of once he lets go of it.
         public bool Beside;
+        /// Beside its outline (not under or over it): being over a zone lower
+        /// than his middle is then going in.
+        public bool BesideFlat;
         /// Never Beside: he must leave the zone first (a loop's end, which
         /// is the start zone he has just walked into).
         public bool MustLeave;
@@ -192,7 +195,8 @@ namespace ForestOverlay.Data
                 state.Primed = true;
                 state.Satisfied = now;
                 state.InitialValue = now;
-                state.Beside = IsBeside(ref t, ref state, body, now);
+                state.Beside = IsBeside(ref t, ref state, body, now, false);
+                state.BesideFlat = state.Beside && !body.MiddleIn(ref t, true);
                 return false;
             }
 
@@ -226,7 +230,7 @@ namespace ForestOverlay.Data
                 state.Primed = true;
                 state.Satisfied = now;
                 state.InitialValue = now;
-                state.Beside = IsBeside(ref t, ref state, body, now);
+                state.Beside = state.BesideFlat = IsBeside(ref t, ref state, body, now, true);
                 return false;
             }
 
@@ -238,19 +242,27 @@ namespace ForestOverlay.Data
             return changed;
         }
 
-        private static bool IsBeside(ref Trigger t, ref TriggerState state, PlayerBody body, bool now)
+        /// He stands in a start zone: leaving it starts the clock. In a zone
+        /// lower than his middle too, or on ground that slopes out of its top
+        /// (his feet are in it); touching it from outside is not in it.
+        public static bool StandsIn(Trigger t, PlayerBody body)
         {
-            return now && t.Kind == TriggerKind.Zone && !state.MustLeave && !new PlayerBody { At = body.At }.Touches(ref t);
+            return t.Kind == TriggerKind.Zone && body.Touches(ref t) && body.MiddleIn(ref t, true);
+        }
+
+        private static bool IsBeside(ref Trigger t, ref TriggerState state, PlayerBody body, bool now, bool start)
+        {
+            return now && t.Kind == TriggerKind.Zone && !state.MustLeave && !body.MiddleIn(ref t, start);
         }
 
         // True while the Beside rule decides this evaluation; `fires`: the
-        // middle of the body went in. Letting go ends it: not satisfied, and
-        // primed as outside.
+        // middle of the body went in (over a zone lower than that, once it is
+        // over it). Letting go ends it: not satisfied, primed as outside.
         private static bool StillBeside(ref Trigger t, ref TriggerState state, PlayerBody body, bool now, out bool fires)
         {
             fires = false;
             if (!state.Beside) return false;
-            if (now && IsBeside(ref t, ref state, body, true)) return true;
+            if (now && !body.MiddleIn(ref t, state.BesideFlat)) return true;
             state.Beside = false;
             state.InitialValue = false;
             state.Satisfied = now;

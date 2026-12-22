@@ -88,6 +88,16 @@ namespace ForestOverlay.Data
             return ox * ox + oz * oz <= Radius * Radius;
         }
 
+        /// The middle of the body is in the zone; `flat`: over or under it
+        /// counts too (its outline on the ground).
+        public bool MiddleIn(ref Trigger zone, bool flat)
+        {
+            PlayerBody p = new PlayerBody();
+            p.At = At;
+            if (flat) p.Below = p.Above = 1e6f;
+            return p.Touches(ref zone);
+        }
+
         // How far `v` is outside low..high.
         private static float Gap(float v, float low, float high)
         {
