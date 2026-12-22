@@ -101,6 +101,25 @@ namespace ForestOverlay.Tests
                          Text(packed).Split('\n').Where(l => !l.StartsWith("x|") && !l.StartsWith("i|") && !l.EndsWith("|2;1;body")).OrderBy(l => l, StringComparer.Ordinal));
         }
 
+        /// Actors with nothing new are work too, also those whose last position key waits.
+        [Fact]
+        public void ThousandsOfIdleActorsAreLookedAtInPieces()
+        {
+            Attempt a = new Attempt { Actors = new ActorSet() };
+            for (int i = 0; i < 5000; i++)
+            {
+                ActorTrack x = new ActorTrack { Id = i, Kind = "mutant_male", Look = "a" };
+                x.Pos.Add(new ActorPosKey { T = 1 });
+                a.Actors.Actors.Add(x);
+            }
+            AttemptLines lines = new AttemptLines(a);
+            RunText text = new RunText(64);
+            Assert.True(lines.Some(text, int.MaxValue / 2, false));
+            text.Clear();
+            Assert.False(lines.Some(text, 512, false));
+            Assert.Equal(0, text.Length);
+        }
+
         /// Every kind of line the replays record is in a run packed while it was played, once.
         [Theory]
         [InlineData(0.02)]

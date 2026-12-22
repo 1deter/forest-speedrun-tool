@@ -3105,10 +3105,15 @@ savings will be huge").
 - **A run is packed while it is played** (`Data/LiveRunPack`, T-1234), from
   20 s on: writing and packing two hours at the finish froze the game for
   seconds. At the finish only the last six seconds or so and the header are left. This
-  works because what a recorder has put in a run's lists stays as it is. Two
-  things do not and are written at the finish: buildings (their logs come and
-  go later; at most 500 with 6,000 logs) and an actor's last look at the cap
-  of looks. A new list must stay too, or be held back so (`Data/AttemptLines`,
+  works because what a recorder has put in a run's lists stays as it is. What
+  does not is written at the finish: buildings (their logs come and
+  go later; at most 500 with 6,000 logs), an actor's last look at the cap
+  of looks and its last position key (T-1278), and for now every track that
+  came with the replays of 2026-12-22 (`AttemptLines.Whole`, T-1292: held
+  lights, clothes, screen, props, sky, world, parts, sounds, bodies, prompts,
+  menus, the bag). **Those bring the finish's freeze back for a long run**:
+  32 ms for 2 minutes of dense made-up data, 530 ms for 30, 2.4 s for two
+  hours (.NET 8, not the game); they are to be written live like the rest. A new list must stay too, or be held back so (`Data/AttemptLines`,
   which writes every run, live or at once).
   Under Mono 6.8, a made-up two hours with twelve fights: 64 MB of text is
   2.63 MB (2.55 in one go: lines of one kind stand in shorter rows), 0.003 ms

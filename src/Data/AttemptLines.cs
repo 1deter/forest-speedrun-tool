@@ -272,7 +272,8 @@ namespace ForestOverlay.Data
             int slot = _actor;
             ActorTrack a = set.Actors[slot];
             Written w = _actors[slot];
-            if (w.Opened && w.Keys >= a.KeyCount && !(w.LookOwed && a.Look.Length > 0)) { idle++; _actor++; return true; }
+            int waits = !last && w.Pos == a.Pos.Count - 1 ? 1 : 0;   // its last position key
+            if (w.Opened && w.Keys + waits >= a.KeyCount && !(w.LookOwed && a.Look.Length > 0)) { idle++; _actor++; return true; }
 
             if (!w.Opened)
             {
