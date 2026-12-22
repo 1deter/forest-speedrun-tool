@@ -79,6 +79,7 @@ namespace ForestOverlay.Modules
             // from before lets go first: this one holds where he is now.
             if (_bodyHeld) { _bodyHeld = false; Ctx.Bridge.ReleaseBody(); }
             HoldBodyStill();
+            if (HoldFreezesWorld) HoldUnharmed();
             _holdFrom = Time.frameCount;
         }
 
@@ -97,6 +98,12 @@ namespace ForestOverlay.Modules
         /// (the decision: RestartHold.WorldStep, tested).
         private void HoldWorldStill()
         {
+            // Nobody held in place gets hurt: the world stops only once the restore is
+            // through, and captured attackers 3 to 5 m away hit in that time (PC
+            // 2026-12-22: 100 health to 40-58 in 4 of 5 restarts). The game's god mode,
+            // as noclip and a replay hold it, for as long as the hold lasts; health is
+            // not touched. Not when the world does not wait (the option off: as before).
+            if (HoldFreezesWorld) HoldUnharmed();
             // Not in the hold's first two frames: the restore starts its late jobs right after it began the hold.
             bool restoring = Time.frameCount - _holdFrom < 2 || (EnemyKeeper.Restoring && !EnemyKeeper.MembersPlaced) || EnemyKeeper.Clearing || (_savestates != null && (_savestates.Busy || _savestates.Settling));
             RestartHold.World step = RestartHold.WorldStep(HoldFreezesWorld, restoring, MenuClose.PauseMenuOpen(), _worldStill, Time.timeScale);
