@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-313 prefixes from 1564 log calls.
+313 prefixes from 1569 log calls.
 
 ## `ActionRecorder`
 
@@ -2215,15 +2215,20 @@ Written by SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.cs, RunTimerMod
 
 ## `Replay world`
 
-Meaning: The game's own time under a replay (T-1216): it stands and runs with the replay from here, is let go at the end, or why the sounds or the time could not follow.
-Written by WorldPace.cs, RunTimerModule.World.cs; info / warning.
+Meaning: The world in a replay: the game's own time follows it and is let go at its end (T-1216); what the run took, cut and chopped, as recorded, found here and shown (T-1210), or why not.
+Written by WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
 
 - warning `Replay world: FMOD's setPaused not found - the sounds go on while a replay stands.`
 - info `Replay world: the game's time follows the replay (was x<..>).`
 - info `Replay world: the game's time is its own again (x<..>).`
 - warning `Replay world: the replay stopped answering - the game's time runs again.`
 - warning `Replay world: the sounds could not be <..>: <..>`
+- warning `Replay world: a chopped tree is shown as gone, <why>.`
+- info `Replay world: the run changed <pickups> pickup(s), <bushes> bush(es), <trees> tree(s); <found> found here now, <_trunks.Count> trunk(s) fall.`
+- info `Replay world: <Status>.`
+- warning `Replay world: the run's changes are not shown, <..>: <e.Message>`
 - info `Replay world: recording is off ([Runs] RecordWorld = false in the config file).`
+- info `Replay world: the run recorded <done.World.Marks.Count> change(s) of the world.`
 
 ## `ReplayButtons`
 

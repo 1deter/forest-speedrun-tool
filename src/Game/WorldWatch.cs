@@ -1,0 +1,348 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Reflection;
+using BepInEx.Logging;
+using ForestOverlay.Data;
+using HarmonyLib;
+using UnityEngine;
+
+namespace ForestOverlay.Game
+{
+    // ------------------------------------------------------------------
+    // What changes in the world during a timed run, for the replay (T-1210;
+    // Data/WorldSet). Read-only prefixes: each looks at the thing before the
+    // game takes or cuts it and changes nothing. Nothing is read between two
+    // changes, so a run pays only for what it does.
+    //
+    // PICKUPS (IL, game-notes *Placed pickups across a load*, the header of
+    // Game/PickupKeeper): a taken pickup goes through PickUp.ClearOut(bool),
+    // which hides it, hands it to its pool or destroys it. It also runs for
+    // one that stays: an endless pile, and a full bag's "fake drop" that
+    // leaves the thing itself lying there. So the prefix only notes it, and
+    // it counts as taken once it is seen gone, within the next frames
+    // (Destroy lands at the frame's end). Some are handed to a pool by
+    // PickUp.TryPool alone, before ClearOut is asked, and clothing has an
+    // ending of its own, ClothingPickup.DoDestroy: the same note there.
+    // Not seen: mushrooms, berries and mud, which go inside their Update.
+    //
+    // BUSHES (IL, game-notes *Trees, bushes and saplings*): the same four
+    // methods Game/NatureKeeper (the practice file) keeps a copy at. The two
+    // do not know each other.
+    //
+    // TREES (IL, game-notes *Trees, bushes and saplings*): each hit on a
+    // chunk (TreeCutChunk.Hit) may change its damage; DoFallTree and
+    // DoFallTreeExplosion return the falling trunk, whose way is physics:
+    // it is followed among the run's props (Data/PropTrack) until the game
+    // swaps it for its logs. A tree is named by its CoopTreeId.
+    //
+    // Bushes are named by the scene object's path, as names
+    // repeat; its place tells two of one name apart.
+    // ------------------------------------------------------------------
+    public static class WorldWatch
+    {
+        public struct Change
+        {
+            public string Kind, Name, State;
+            public Vector3 P;
+            public float At;          // Time.unscaledTime
+        }
+
+        private struct Leaving
+        {
+            public GameObject Target;
+            public Change C;
+            public int Frame;
+        }
+
+        /// Set while a timed run records. Off, every prefix returns at once.
+        public static bool Recording;
+
+        /// Seen since the module last took them (main thread).
+        public static readonly List<Change> Pending = new List<Change>();
+
+        public static string Status = "not installed";
+
+        /// The trunks falling now: object, tree id.
+        private static readonly List<GameObject> Trunks = new List<GameObject>();
+        private static readonly List<int> TrunkKeys = new List<int>();
+        private static readonly List<string> TrunkNames = new List<string>();
+
+        private const int MaxPending = 256;
+        private const int SettleFrames = 3;   // a taken thing is gone by then, or it stays
+        private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
+        private static readonly List<Leaving> LeavingNow = new List<Leaving>();
+        private static readonly HashSet<int> CutSeen = new HashSet<int>();
+        private static readonly HashSet<int> Felled = new HashSet<int>();   // the last hit's own note comes after the fall's
+        private static readonly Dictionary<Type, FieldInfo> LodFields = new Dictionary<Type, FieldInfo>();
+
+        private static Harmony _harmony;
+        private static FieldInfo _itemId, _destroyTarget, _lodTree, _treeId, _damage;
+        private static Type _treeHealth, _treeIdType, _chunk;
+        private static readonly Dictionary<Type, FieldInfo> TargetFields = new Dictionary<Type, FieldInfo>();
+        private static readonly int[] Damage = new int[TreeLook.Chunks];
+
+        public static void Install(ManualLogSource log, string harmonyId)
+        {
+            int hooks = 0;
+            try
+            {
+                Type pickUp = GameBridge.FindGameType("TheForest.Items.World.PickUp");
+                MethodInfo clearOut = pickUp != null ? pickUp.GetMethod("ClearOut", Inst, null, new[] { typeof(bool) }, null) : null;
+                if (pickUp != null)
+                {
+                    _itemId = pickUp.GetField("_itemId", Inst);
+                    _destroyTarget = pickUp.GetField("_destroyTarget", Inst);
+                }
+                _harmony = new Harmony(harmonyId + ".worldwatch");
+                if (clearOut != null && _itemId != null) hooks += Patch(clearOut, "ClearOutPrefix");
+                Type bush = GameBridge.FindGameType("BushDamage"), cutBush = GameBridge.FindGameType("CutBush2");
+                hooks += Patch(Plain(bush, "CutDownReal"), "CutPrefix");
+                hooks += Patch(Plain(bush, "DespawnBush"), "CutPrefix");
+                hooks += Patch(Plain(cutBush, "CutDown"), "CutPrefix");
+                hooks += Patch(Plain(cutBush, "DespawnBush"), "CutPrefix");
+                if (_itemId != null)
+                {
+                    MethodInfo tryPool = Named(pickUp, "TryPool");
+                    if (tryPool != null) hooks += Patch(tryPool, "ClearOutPrefix");
+                }
+                hooks += Patch(Plain(GameBridge.FindGameType("TheForest.Items.World.ClothingPickup") ?? GameBridge.FindGameType("ClothingPickup"), "DoDestroy"), "ClothingPrefix");
+                _treeHealth = GameBridge.FindGameType("TreeHealth");
+                _treeIdType = GameBridge.FindGameType("CoopTreeId");
+                _chunk = GameBridge.FindGameType("TreeCutChunk");
+                _lodTree = _treeHealth != null ? _treeHealth.GetField("LodTree", Inst) : null;
+                _treeId = _treeIdType != null ? _treeIdType.GetField("Id", Inst) : null;
+                _damage = _chunk != null ? _chunk.GetField("damage", Inst) : null;
+                if (_lodTree != null && _treeId != null && _damage != null)
+                {
+                    MethodInfo hit = Named(_chunk, "Hit");
+                    if (hit != null) hooks += Patch(hit, null, "ChunkPostfix");
+                    hooks += Patch(Plain(_treeHealth, "DoFallTree"), null, "FallPostfix");
+                    hooks += Patch(Plain(_treeHealth, "DoFallTreeExplosion"), null, "FallPostfix");
+                }
+                Status = "watching (" + hooks + "/10)";
+            }
+            catch (Exception e) { Status = "error after " + hooks + " of 10: " + e.Message; }
+            if (log != null) log.LogInfo("Replay world: " + Status + ".");
+        }
+
+        private static MethodInfo Plain(Type t, string name)
+        {
+            return t != null ? t.GetMethod(name, Inst, null, Type.EmptyTypes, null) : null;
+        }
+
+        /// The type's one method of this name, whatever it takes; null for none or several.
+        private static MethodInfo Named(Type t, string name)
+        {
+            MethodInfo found = null;
+            MethodInfo[] all = t.GetMethods(Inst | BindingFlags.DeclaredOnly);
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (all[i].Name != name) continue;
+                if (found != null) return null;
+                found = all[i];
+            }
+            return found;
+        }
+
+        private static int Patch(MethodInfo m, string prefix) { return Patch(m, prefix, null); }
+
+        private static int Patch(MethodInfo m, string prefix, string postfix)
+        {
+            if (m == null) return 0;
+            _harmony.Patch(m, Mine(prefix), Mine(postfix));
+            return 1;
+        }
+
+        private static HarmonyMethod Mine(string name)
+        {
+            return name != null ? new HarmonyMethod(typeof(WorldWatch).GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic)) : null;
+        }
+
+        public static void Uninstall()
+        {
+            Recording = false;
+            Reset();
+            try { if (_harmony != null) _harmony.UnpatchSelf(); }
+            catch (Exception) { }
+        }
+
+        /// A new run: nothing carries over.
+        public static void Reset()
+        {
+            Pending.Clear();
+            LeavingNow.Clear();
+            CutSeen.Clear();
+            Felled.Clear();
+            Trunks.Clear();
+            TrunkKeys.Clear();
+            TrunkNames.Clear();
+        }
+
+        /// RunRecorder.PropSource: where the falling trunks are.
+        public static void Read(RunRecorder run, float t, bool full)
+        {
+            for (int i = Trunks.Count - 1; i >= 0; i--)
+            {
+                PropSet props = run.Props();
+                if (props == null) return;
+                GameObject g = Trunks[i];
+                bool gone = g == null || !g.activeInHierarchy;
+                if (gone) props.Leave(t, TrunkKeys[i], PropTrack.Gone);
+                else if (full)
+                {
+                    Quaternion q = g.transform.rotation;
+                    props.Read(t, TrunkKeys[i], TrunkNames[i], g.transform.position, new Turn(q.x, q.y, q.z, q.w));
+                }
+                if (!gone) continue;
+                Trunks.RemoveAt(i);
+                TrunkKeys.RemoveAt(i);
+                TrunkNames.RemoveAt(i);
+            }
+        }
+
+        /// Each frame of a recorded run: the pickups that did go are changes now.
+        public static void Tick()
+        {
+            for (int i = LeavingNow.Count - 1; i >= 0; i--)
+            {
+                Leaving l = LeavingNow[i];
+                bool gone = l.Target == null || !l.Target.activeInHierarchy;
+                if (gone) Pending.Add(l.C);
+                if (gone || Time.frameCount - l.Frame >= SettleFrames) LeavingNow.RemoveAt(i);
+            }
+        }
+
+        // Read-only; none of these throws into the game.
+        private static void ClearOutPrefix(object __instance)
+        {
+            if (!Recording || LeavingNow.Count >= MaxPending) return;
+            try { Note(__instance, _destroyTarget, ((int)_itemId.GetValue(__instance)).ToString(CultureInfo.InvariantCulture)); }
+            catch (Exception) { }
+        }
+
+        private static void ClothingPrefix(object __instance)
+        {
+            if (!Recording || LeavingNow.Count >= MaxPending) return;
+            try
+            {
+                Component c = __instance as Component;
+                if (c == null) return;
+                FieldInfo f;
+                Type t = c.GetType();
+                if (!TargetFields.TryGetValue(t, out f)) TargetFields[t] = f = t.GetField("_destroyTarget", Inst);
+                Note(__instance, f, WorldMark.Clothing);
+            }
+            catch (Exception) { }
+        }
+
+        private static void Note(object instance, FieldInfo targetField, string name)
+        {
+                Component pickup = instance as Component;
+                if (pickup == null) return;
+                GameObject target = targetField != null ? targetField.GetValue(instance) as GameObject : null;
+                if (target == null) target = pickup.gameObject;
+                for (int i = 0; i < LeavingNow.Count; i++) if (ReferenceEquals(LeavingNow[i].Target, target)) return;
+                Leaving l;
+                l.Target = target;
+                l.Frame = Time.frameCount;
+                l.C.Kind = WorldMark.Pickup;
+                l.C.Name = name;
+                l.C.State = WorldMark.Gone;
+                l.C.P = target.transform.position;
+                l.C.At = Time.unscaledTime;
+                LeavingNow.Add(l);
+        }
+
+        // A tree's id and place from its view's TreeHealth; false for one without (a sapling, a greeble).
+        private static bool TreeOf(Component health, out int id, out Vector3 p)
+        {
+            id = 0;
+            p = Vector3.zero;
+            Component lod = health != null ? _lodTree.GetValue(health) as Component : null;
+            Component idc = lod != null ? lod.GetComponent(_treeIdType) : null;
+            if (idc == null) return false;
+            id = (int)_treeId.GetValue(idc);
+            p = lod.transform.position;
+            return true;
+        }
+
+        private static void ChunkPostfix(object __instance)
+        {
+            if (!Recording || Pending.Count >= MaxPending) return;
+            try
+            {
+                Component chunk = __instance as Component;
+                Component health = chunk != null ? chunk.GetComponentInParent(_treeHealth) : null;
+                int id;
+                Vector3 p;
+                if (!TreeOf(health, out id, out p) || Felled.Contains(id)) return;
+                Transform root = health.transform;
+                for (int i = 0; i < Damage.Length; i++) Damage[i] = 4;   // a chunk that is not there is out
+                for (int c = 0; c < root.childCount; c++)
+                {
+                    Transform child = root.GetChild(c);
+                    int slot;
+                    if (!int.TryParse(child.name, NumberStyles.Integer, CultureInfo.InvariantCulture, out slot) || slot < 1 || slot > TreeLook.Chunks) continue;
+                    Component k = child.GetComponentInChildren(_chunk);
+                    if (k != null) Damage[slot - 1] = (int)(float)_damage.GetValue(k);
+                }
+                Tree(id, p, TreeLook.Write(Damage));
+            }
+            catch (Exception) { }
+        }
+
+        private static void FallPostfix(object __instance, GameObject __result)
+        {
+            if (!Recording || Pending.Count >= MaxPending) return;
+            try
+            {
+                int id;
+                Vector3 p;
+                if (!TreeOf(__instance as Component, out id, out p)) return;
+                Felled.Add(id);
+                Tree(id, p, TreeLook.Fallen);
+                if (__result == null) return;
+                Trunks.Add(__result);
+                TrunkKeys.Add(__result.GetInstanceID());
+                TrunkNames.Add(TreeLook.TrunkKind + id.ToString(CultureInfo.InvariantCulture));
+            }
+            catch (Exception) { }
+        }
+
+        private static void Tree(int id, Vector3 p, string state)
+        {
+            Change c;
+            c.Kind = WorldMark.Tree;
+            c.Name = id.ToString(CultureInfo.InvariantCulture);
+            c.State = state;
+            c.P = p;
+            c.At = Time.unscaledTime;
+            Pending.Add(c);
+        }
+
+        private static void CutPrefix(object __instance)
+        {
+            if (!Recording || Pending.Count >= MaxPending) return;
+            try
+            {
+                Component view = __instance as Component;
+                if (view == null) return;
+                FieldInfo f;
+                Type t = view.GetType();
+                if (!LodFields.TryGetValue(t, out f)) LodFields[t] = f = t.GetField("LodBase", Inst);
+                Component lod = f != null ? f.GetValue(__instance) as Component : null;
+                if (lod == null || !CutSeen.Add(lod.GetInstanceID())) return;
+                Change c;
+                c.Kind = WorldMark.Bush;
+                c.Name = TransformPath.Of(lod.transform);
+                c.State = WorldMark.Gone;
+                c.P = lod.transform.position;
+                c.At = Time.unscaledTime;
+                Pending.Add(c);
+            }
+            catch (Exception) { }
+        }
+    }
+}

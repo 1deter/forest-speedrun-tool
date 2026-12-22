@@ -93,9 +93,9 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
 | Buildings and blueprints, by the runner | yes | yes | yes | logs added one by one, damage, collapse (*World*) |
-| Trees cut or half cut, stumps, logs on the ground | no | yes | yes | a marker only (*World*) |
-| Bushes, saplings, plants cut | no | yes | yes | *World* |
-| Pickups taken (stick, food, story items, axes) | no | yes | yes | in a replay the item stays where it was (*World*) |
+| Trees cut or half cut, stumps, logs on the ground | mostly | yes | yes | notches, the fall and the stump (T-1210, not yet seen in game); logs with the dropped things (T-1195), leaf burst missing |
+| Bushes, saplings, plants cut | mostly | yes | yes | gone when cut (T-1210, not yet seen in game); the flying pieces missing (I-0423) |
+| Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken (T-1210, not yet seen in game); mushrooms, berries and mud stay (I-0423) |
 | Suitcases, crates, boxes opened or broken | no | ? | ? | *World* |
 | Cave panels | yes | yes | yes | |
 | Stalagmites, other breakables | no | yes | yes | *Enemies* has the line format (`w`) |

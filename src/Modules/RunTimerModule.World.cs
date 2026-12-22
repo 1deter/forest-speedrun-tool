@@ -6,7 +6,8 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     // The world around the runner in a run's recording (T-1212, the first of
     // T-1210 to T-1215; decisions.md *Replays: the world's changes*): time
-    // of day, weather and wind, twice a second. In the run file for the
+    // of day, weather and wind, twice a second, and each pickup taken, bush
+    // cut and tree chopped as it happens (Game/WorldWatch). In the run file for the
     // same reason as the enemies (RunTimerModule.Actors); it only reads.
     // ------------------------------------------------------------------
     public sealed partial class RunTimerModule
@@ -17,11 +18,12 @@ namespace ForestOverlay.Modules
         private SkyReader _sky;
         private float _skyNext, _skyLast;
         private bool _skyFailed;
+        private bool _worldWere, _worldWatched;
 
         private void InitWorld(Core.ModuleContext ctx)
         {
             _recordWorld = ctx.Config.Bind("Runs", "RecordWorld", true,
-                "A run also records the time of day, the weather and the wind, so a replay shows them as they were. Only reads the game.");
+                "A run also records the time of day, the weather and the wind, and what you take, cut and chop, so a replay shows it. Only reads the game.");
             if (!_recordWorld.Value)
             {
                 ctx.Log.LogInfo("Replay world: recording is off ([Runs] RecordWorld = false in the config file).");
@@ -29,6 +31,44 @@ namespace ForestOverlay.Modules
             }
             _sky = new SkyReader(ctx.Log);
             Run.Recorder.PropSource += ReadSky;
+            WorldWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            Run.Recorder.PropSource += WorldWatch.Read;
+            _worldWatched = true;
+        }
+
+        private void ShutdownWorld()
+        {
+            if (_worldWatched) WorldWatch.Uninstall();
+            _worldWatched = false;
+        }
+
+        /// Each frame, beside the actors: what changed since the last one goes
+        /// into the run; a run that began or ended starts clean.
+        private void TickWorld()
+        {
+            if (!_worldWatched) return;
+            bool running = Run.Recorder.State == RunRecorder.RunState.Running;
+            if (running != _worldWere)
+            {
+                _worldWere = running;
+                WorldWatch.Reset();
+            }
+            WorldWatch.Recording = running;
+            if (!running) return;
+            WorldWatch.Tick();
+            for (int i = 0; i < WorldWatch.Pending.Count; i++)
+            {
+                WorldWatch.Change c = WorldWatch.Pending[i];
+                Run.Recorder.RecordWorld(c.Kind, c.P, c.Name, c.State, UnityEngine.Time.unscaledTime - c.At);
+            }
+            WorldWatch.Pending.Clear();
+        }
+
+        /// One line for a finished run that changed anything.
+        private void LogWorld(Attempt done)
+        {
+            if (done == null || done.World == null || done.World.Empty) return;
+            Ctx.Log.LogInfo("Replay world: the run recorded " + done.World.Marks.Count + " change(s) of the world.");
         }
 
         private void ReadSky(RunRecorder run, float t, bool full)

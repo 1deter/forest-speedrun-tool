@@ -83,6 +83,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayButtons.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WorldPace.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SkyStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/WorldStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayDraw.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SampleHouses.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SavestateBridge.cs" />
@@ -138,6 +139,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayLabels.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayMarks.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayPace.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/WorldPlay.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayWorld.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ResetPlan.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/StaggerPlan.cs" />

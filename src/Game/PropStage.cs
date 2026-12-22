@@ -36,6 +36,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < set.Props.Count; i++)
             {
                 string kind = set.Props[i].Kind;
+                if (kind.StartsWith(TreeLook.TrunkKind, System.StringComparison.Ordinal)) continue;   // Game/WorldStage shows a falling trunk
                 if (First(set.Props, i)) things += Make(_things, kind, false, PropPlay.Most(set.Props, kind));
             }
             for (int i = 0; i < set.Blasts.Count; i++)
