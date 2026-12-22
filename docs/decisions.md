@@ -3416,7 +3416,11 @@ finish counts as a new best.
 - **The replay never makes the game's day turn.** The game acts on the time
   it finds (a new day, night's spawns, cannibals sent to sleep), so its clock
   stays in the part of the day the replay began in and only the light goes
-  on. Hunger, thirst and days survived stand still meanwhile.
+  on. Hunger, thirst and days survived stand still meanwhile. The moon and the
+  night's brightness go by that clock too, so those two scripts alone are
+  shown the run's time while they work (`Game/NightSwap`, T-1221), and the
+  night's or day's background sounds are switched. How bright the moon is, is
+  a roll of the game, recorded since T-1221.
 - **Rain is the game's own**, by `TurnOn` / `AllOff`, for its caves, snow and
   sounds; the rolls for new weather are stopped until the end, when the next
   one is 60 s away. The lightning is its lights alone, by the replay's clock;
@@ -3451,6 +3455,18 @@ finish counts as a new best.
   is hidden meanwhile): the live one's scripts would carry the watcher.
 - **A quick load puts rafts and sleds back** where they stood at capture
   (`Game/DriftKeeper`), at rest.
+- **What is taken with no call to hear** (mushrooms, berries, mud, T-1220)
+  is gone in the replay when it went alone, within 5 m of the runner and 1.5 s
+  of the Take key: else the game may only have unloaded it.
+- **The game's health dial shows the runner's values** in every view (author,
+  2026-12-22; T-1219; how: thread's choice). A stripped copy of each piece
+  hangs beside the game's own, which stays as the game writes it but at no
+  size: the game reads two pieces back into the watcher's stats. Bars come
+  from the values a run records anyway; what is on, air, eye, fuel and the
+  armour kinds are read off the dial five times a second (`Dial...` channels).
+  Where the runner had no dial (book, cutscene) there is none. A run from
+  before has the bars without marks. The `Cold` value is now the game's
+  `IsCold`; before, it never changed.
 - **The black screen** (asleep, knocked out, dead) is shown in first person
   only: from outside there is something to see.
 - **Never left behind:** `Game/WorldPace` lets go by itself when the replay

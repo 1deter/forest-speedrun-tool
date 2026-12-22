@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-329 prefixes from 1659 log calls.
+330 prefixes from 1664 log calls.
 
 ## `ActionRecorder`
 
@@ -2265,6 +2265,16 @@ Written by BagStage.cs, UiStage.cs, UiWatch.cs, RunTimerModule.Actors.cs; info /
 - warning `Replay cards: off, a reading failed: <..>: <e.Message>`
 - info `Replay cards: the run recorded <done.Ui.States.Count> state(s) of <done.Ui.Widgets.Count> piece(s), <done.Ui.Count> change(s).`
 
+## `Replay dial`
+
+Meaning: The game's health dial in a replay (T-1219): how many of its pieces show the run's values, which this build has not, or why it is not recorded or not shown.
+Written by DialReader.cs, DialShow.cs, PracticeRunModule.Sky.cs; info / warning.
+
+- warning `Replay dial: not recorded, a reading failed: <..>: <e.Message>`
+- info `Replay dial: <_parts.Count> pieces show the run's values.`
+- warning `Replay dial: not found, left as they are:<missing>.`
+- warning `Replay dial: the watcher's own stays, <..>: <e.Message>`
+
 ## `Replay inventory`
 
 Meaning: The inventory screen a run recorded and a replay shows (T-1291): how much was recorded, the copy a replay made of it (milliseconds, camera, parts and materials this game has not got), or why it is not shown.
@@ -2335,8 +2345,9 @@ Written by PropStage.cs, PropWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 ## `Replay sky`
 
 Meaning: The time of day, weather and wind of a replay (T-1212): what is held as it starts, that all is the game's again at its end, or what was not found, failed or could not be put back; for a run, why its recording left something out.
-Written by SkyReader.cs, SkyStage.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
+Written by NightSwap.cs, SkyReader.cs, SkyStage.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
 
+- warning `Replay sky: a night may look too dark, not found:<missing>.`
 - warning `Replay sky: not found, left out:<missing>.`
 - info `Replay sky: <..> (clock <..>, weather <..>, wind <..>, sway <..>).`
 - warning `Replay sky: not all put back:<failed>`
@@ -2375,7 +2386,7 @@ Written by WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs,
 - warning `Replay world: the replay stopped answering - the game's time runs again.`
 - warning `Replay world: the sounds could not be <..>: <..>`
 - warning `Replay world: a chopped tree is shown as gone, <why>.`
-- info `Replay world: the run changed <pickups> pickup(s), <bushes> bush(es), <trees> tree(s); <found> found here now, <_trunks.Count> trunk(s) fall.`
+- info `Replay world: the run changed <pickups> pickup(s), <bushes> bush(es), <trees> tree(s); <found> found here now, <_trunks.Count> trunk(s) fall.<missing>`
 - info `Replay world: <Status>.`
 - warning `Replay world: the run's changes are not shown, <..>: <e.Message>`
 - info `Replay world: recording is off ([Runs] RecordWorld = false in the config file).`

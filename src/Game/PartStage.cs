@@ -61,7 +61,8 @@ namespace ForestOverlay.Game
             public string[] Skins;
             public Renderer Skin, CopySkin;
             public Material SkinWas, Worn;
-            public string Wears;
+            public string Wears, SlideName;
+            public int Slide = -1;
             public PartKind Kind;
             public string Member, Prefab;
             public int Index;
@@ -709,7 +710,8 @@ namespace ForestOverlay.Game
             a.Shown = float.NaN;
             if (a.Track.Sort == PartTrack.Piece) return;
             Transform at = a.Target.transform;
-            if (a.Track.Sort == PartTrack.Move)
+            if (a.Track.Sort == PartTrack.Size) a.Place = at.localScale;
+            else if (a.Track.Sort == PartTrack.Move)
             {
                 a.Parent = at.parent;
                 a.Place = at.localPosition;
@@ -778,7 +780,8 @@ namespace ForestOverlay.Game
             a.Skin = a.CopySkin = null;
             if (a.Model != null) a.Model.Finish(a.Target, false);
             if (!was || a.Target == null) return;
-            if (a.Track.Sort == PartTrack.Move)
+            if (a.Track.Sort == PartTrack.Size) a.Target.transform.localScale = a.Place;
+            else if (a.Track.Sort == PartTrack.Move)
             {
                 Transform at = a.Target.transform;
                 if (a.Model != null && ReferenceEquals(a.Target, a.Model.Holder)) _models.PlaceAgain(a.Model);
@@ -845,6 +848,10 @@ namespace ForestOverlay.Game
                 a.Target.transform.position = p;
                 a.Target.transform.rotation = new Quaternion(q.X, q.Y, q.Z, q.W);
             }
+            else if (a.Track.Sort == PartTrack.Size)
+            {
+                if (a.Track.Way.At(t, out p, out q)) a.Target.transform.localScale = p;
+            }
             else if (a.Track.Sort == PartTrack.Piece)
             {
                 if (!a.Track.Way.At(t, out p, out q)) return;
@@ -896,10 +903,24 @@ namespace ForestOverlay.Game
                     // It may be on something that moves.
                     a.Copy.transform.position = a.Target.transform.position;
                     a.Copy.transform.rotation = a.Target.transform.rotation;
+                    a.Copy.transform.GetChild(0).localScale = a.Target.transform.lossyScale;
                 }
                 if (a.Copy != null && a.Copy.activeSelf != copy) a.Copy.SetActive(copy);
-                if (step > 1 && a.Skins != null && step - 2 < a.Skins.Length) Wear(a, a.Skins[step - 2], copy);
+                if (step < 2 || a.Skins == null) return;
+                if (a.Skins[0].EndsWith("[]", StringComparison.Ordinal)) Wear(a, SlideOf(a, step - 2), copy);
+                else if (step - 2 < a.Skins.Length) Wear(a, a.Skins[step - 2], copy);
             }
+        }
+
+        // The n-th of a list of materials, its name made once for each picture shown.
+        private static string SlideOf(Actor a, int n)
+        {
+            if (a.Slide != n || a.SlideName == null)
+            {
+                a.Slide = n;
+                a.SlideName = a.Skins[0] + n.ToString(CultureInfo.InvariantCulture);
+            }
+            return a.SlideName;
         }
 
         private static void Wear(Actor a, string material, bool copy)
