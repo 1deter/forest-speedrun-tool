@@ -49,6 +49,9 @@ namespace ForestOverlay.Modules
             if (_edits.Mark(id, Time.unscaledTime)) SaveEdits();
         }
 
+        /// The spot has edits that have not gone to the website.
+        public bool HasEdits(string id) { return _edits.Has(id); }
+
         public override void Tick()
         {
             RunUploadModule up = _upload;

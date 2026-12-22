@@ -3469,7 +3469,7 @@ find a way to view my last 5 attempts on this online spot." As built
   older copy, the maker's other PC's too, does not bring the old zones or
   name back. That PC's local spot stays the older one: deleted there,
   DOWNLOAD brings the new one.
-- **DELETE on ONLINE for its maker**, asked once. It takes the spot and its
+- **DELETE ONLINE for its maker**, asked once. It takes the spot and its
   runs off the website; the local spot stays. While other runners have runs
   on it the website refuses (their times are not the maker's to delete; an
   admin can), and a later run of its maker puts the spot back, both as before.

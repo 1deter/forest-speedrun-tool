@@ -47,6 +47,8 @@ namespace ForestOverlay.Data
             return true;
         }
 
+        public bool Has(string id) { return IndexOf(id) >= 0; }
+
         public bool Remove(string id)
         {
             int i = IndexOf(id);

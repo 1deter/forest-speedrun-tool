@@ -65,6 +65,8 @@ namespace ForestOverlay.Modules
                                            OnHeadRunner = new GUIContent("RUNNER"), OnHeadTime = new GUIContent("TIME"),
                                            OnHeadSplit = new GUIContent("SPLIT");
         private static readonly GUIContent RemoveAct = new GUIContent("REMOVE"), CheckNowAct = new GUIContent("CHECK NOW");
+        private static readonly GUIContent DeleteOnlineAct = new GUIContent("DELETE ONLINE");   // over ATTEMPTS a bare DELETE reads as the times'
+        private static readonly GUIContent EditsHeldNote = new GUIContent("Changes not sent: Runs is off in Settings > GENERAL.");
         private static readonly GUIContent DownloadedTag = new GUIContent("DOWNLOADED");
         private static readonly GUIContent EnterCap = new GUIContent("ENTER");
         private static readonly GUIContent WordDownload = new GUIContent("DOWNLOAD"),
@@ -299,8 +301,8 @@ namespace ForestOverlay.Modules
 
             // the head: the name and BY, the actions at the right
             float rw = 0f, dw = 0f, cw = 0f;
-            float del = OnlineDeletes(e) ? MenuRows.ActionWidth(DeleteAct, ActSize) : 0f;
-            if (del > 0f && MenuRows.Action(new Rect(x + w - del, y, del, NameRowH), DeleteAct, ActSize, !_upload.Deleting, TextAnchor.MiddleRight)) AskDeleteOnline(e);
+            float del = OnlineDeletes(e) ? MenuRows.ActionWidth(DeleteOnlineAct, ActSize) : 0f;
+            if (del > 0f && MenuRows.Action(new Rect(x + w - del, y, del, NameRowH), DeleteOnlineAct, ActSize, !_upload.Deleting, TextAnchor.MiddleRight)) AskDeleteOnline(e);
             if (copy != null && PracticeMock.ShowOnlineExtras)
             {
                 rw = MenuRows.ActionWidth(RemoveAct, k.Value);
@@ -339,7 +341,7 @@ namespace ForestOverlay.Modules
                 }
                 w += del;
             }
-            else if (cw > 0f && MenuRows.Action(new Rect(x + w - cw - MenuRows.Inset, y, cw, NameRowH), CheckNowAct, k.Value, d.State != CommunityModule.DetailState.Asking && !_community.WebBusy, TextAnchor.MiddleRight))
+            else if (cw > 0f && MenuRows.Action(new Rect(x + w - del - cw - MenuRows.Inset, y, cw, NameRowH), CheckNowAct, k.Value, d.State != CommunityModule.DetailState.Asking && !_community.WebBusy, TextAnchor.MiddleRight))
                 _community.CheckDetailNow(e.Spot.Id);
             // a spot that is here and timed has its attempts beside the top times: LOCAL's page row and its tables' place
             if (TimesAvailable(here))

@@ -1397,6 +1397,7 @@ namespace ForestOverlay.Modules
             {
                 CommunityModule.WebEntry e = _community != null && _community.Online ? OnlineEntry(_onId) : null;
                 if (e != null && e.Message.text.Length > 0) _msgs[n++] = e.Message;
+                if (e != null && SiteSpots.IsOwner(e.Spot, _onOwnId) && _upload != null && !_upload.SendOn && _community.HasEdits(e.Spot.Id)) _msgs[n++] = EditsHeldNote;
             }
             if (_page == SpotPage.Local && PracticeMock.ShowsStatus(_status) && (PracticeMock.StatusLive(Time.unscaledTime - _statusAt) || PracticeMock.StatusLasts(_status, _unsaved.Count)))
             {

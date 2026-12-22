@@ -770,10 +770,10 @@ plugin change (Practice's Share row).
   (409 - their times are not the owner's to delete; an admin can);
   community spots 403, unknown 404, a bad / banned token 401. Each call is
   in /admin's Activity as `runner <id>`. In game: Practice > ONLINE,
-  **DELETE** on the picked spot (T-1287), or LOCAL > EDIT, the *On the
+  **DELETE ONLINE** on the picked spot (T-1287), or LOCAL > EDIT, the *On the
   site* tick off; both ask once (`SiteProtocol.DeleteSpotMessage` is the
-  answer; `RunUploadModule.DeleteFromSite` drops the spot's queued upload
-  files first). The spot returns with the owner's next upload on it (uploads are
+  answer; `RunUploadModule.DeleteFromSite` holds the sends and drops the spot's
+  queued upload files once it is gone). The spot returns with the owner's next upload on it (uploads are
   automatic) - the message says so. Practice's own **Delete** never
   touches the site (author, 2026-10-09, T-0265): the owner can add the
   spot back from Import -> Website spots (as their own, same id) and
