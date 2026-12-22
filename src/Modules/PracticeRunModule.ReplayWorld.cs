@@ -146,7 +146,6 @@ namespace ForestOverlay.Modules
         {
             if (Ctx.Run.Refuse("replaycam", "the replay camera")) { SetCamStatus(Ctx.Run.RefusedText("The replay camera")); return false; }
             if (_take.State == RunRecorder.RunState.Running) { SetCamStatus("Recording - press Done first."); return false; }
-            if (!EndRunForWatch()) { CamRefused("A run is going - finish or abort it first.", "a run is going, finish or abort it first"); return false; }
             if (take)
             {
                 if (_watchRun == null || _watchRun.Samples.Count < 2) { SetCamStatus("That recording has no path to play."); return false; }
@@ -164,6 +163,8 @@ namespace ForestOverlay.Modules
             CloseGameViews();
             // At the title both are the menu's and say nothing; the load brings the real ones.
             if (!PlayerRef.AtTitleScreen && (!Ctx.Player.Found || Camera.main == null)) { SetCamStatus("No player yet."); return false; }
+            // Last, once nothing else refuses: a run going is ended rather than refused (T-1285).
+            if (!EndRunForWatch()) { CamRefused("A run is going - finish or abort it first.", "a run is going, finish or abort it first"); return false; }
             return true;
         }
 

@@ -49,8 +49,9 @@ namespace ForestOverlay.Core
         /// the comparison, or another run of the timer's spot (null when
         /// none is watched); and its clock.
         Attempt WatchedRun { get; }
-        /// The spot of a WATCHed attempt (saved or online) while it plays, whatever spot the timer has;
-        /// null for the comparison or a free recording (T-1284).
+        /// The spot of a WATCHed attempt (saved or online, or the comparison after a Full load start)
+        /// while it plays, whatever spot the timer has; null for the comparison of the timer's own spot
+        /// or a free recording (T-1284).
         Segment WatchedSpot { get; }
         float WatchClock { get; }
         /// The replay camera plays a comparison (the results panel hides).

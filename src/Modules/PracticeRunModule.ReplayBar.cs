@@ -145,7 +145,7 @@ namespace ForestOverlay.Modules
         // Only a free recording (of no spot) has no splits: a WATCHed attempt of a spot lists its actions
         // under its own (T-1284; author 2026-12-22: refused as "a recording" on an online run).
         private string ActionsBlockedNow { get { return ReplayBar.ActionsBlocked(Shown(0), FreeRecording, TimingOn); } }
-        private bool FreeRecording { get { return _watchTake && _watchSpot == null; } }
+        private bool FreeRecording { get { return _watchTake && (_watchSpot == null || !_watchSpot.IsTimed); } }
 
         /// Why SPLITS cannot show (Timing off: no timer to list them), or null (T-1251).
         private string SplitsBlockedNow { get { return ReplayBar.SplitsBlocked(TimingOn); } }

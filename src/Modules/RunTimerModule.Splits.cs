@@ -636,6 +636,7 @@ namespace ForestOverlay.Modules
         // The panel shows that spot from its own attempts while the replay plays; the timer's own
         // spot, attempts, finished run and lines are left as they are.
         private SplitStats _viewStats;
+        private bool _viewing;   // the panel shows another spot: its lines from your own spot's history are left out
         private int _viewAttempts;
         private string _viewFor;
 
@@ -853,6 +854,8 @@ namespace ForestOverlay.Modules
             _nextSplitText = Time.unscaledTime + 0.1f;
 
             Segment view = watching ? ViewSpot : null;
+            if (view == null) _viewFor = null;   // read again next time: runs finished since, a new runner name
+            _viewing = view != null;
             Segment seg = view ?? Segment;
             SplitStats stats = view != null ? ViewStats(view) : Stats;
             int rows = view != null ? view.Checkpoints.Count + 1 : SplitRows;
