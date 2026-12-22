@@ -41,13 +41,20 @@ Spot `zzcab`: saved start inside the small log cabin at (-486, 83, 22), drying r
 
 NOT done: cave panel next to a blast, multi-thrower's bomb, dynamite, 0.1x and 2x, started sounds against recorded over a whole WATCH, WATCH with no bomb in the bag and of an old run, heard by a person, all timing.
 
+## PR 139 at 03e19408, one start only
+One 2.2 s run, no error line, nothing "not found" among the recorders:
+- `Replay bodies: watching - ragdolls yes, geese yes, cannibals by dummyTypeSetup.Awake.`
+- `Replay prompts: watching the game's key prompts.`
+- `Replay menus: watching the book and the inventory.`
+- `Replay sounds: watching the game's sounds.` and `Replay props: watching bombs and explosions.`
+
 ## Handover, in this order
-1. The rest of PR 139 above. Newer commits are on its branch (ec4ff4c1 seen); ask the coordinator which head.
+1. The rest of PR 139 above, on 9c8ca2da. After PR 142 its new parts on 03e19408: T-1192 (its two ILScan look-ups first), T-1191, T-1196, T-1193, T-1194, steps in `tasks/notes` on claude/project-thread-vl2mf7.
 2. PR 142 at 9b7766f5, stay on it: steps 1 to 15 in its body. `tester1-109` is that commit, built Dev.
 3. Timed checks and the leftovers on main: the list in the coordinator's first message to this part and `pc-2026-12-22-tester-1q/run.md`, handover items 1 to 3. Ask for `alone` first.
 4. New, last: PR 119 at 15e58245 (T-1179, a spot waiting for the first move): do real key presses end the wait, does the real mouse turn the camera during it, option on and off. Background: `tasks/notes/pc-2026-12-22-tester3a/run.md` on claude/project-thread-ub3bjz. Seen on v0.24.490: a real W ends it; a real mouse turn did not turn the view.
 
-- Tools: `C:\Users\user\AppData\Local\Temp\claude\s\888431369814\scratchpad\t` (all earlier ones, this part's on top and in `tools/`). `nc.py` / `m.py` use `tester1-110` (PR 139): change `W` for another build, and the session number in `back.py` and `e2e.sh`.
+- Tools: `C:\Users\user\AppData\Local\Temp\claude\s\888431369814\scratchpad\t` (all earlier ones, this part's on top and in `tools/`). `nc.py` / `m.py` use `tester1-110` (PR 139, now at 03e19408): change `W` for another build, and the session number in `back.py` and `e2e.sh`.
 - God mode comes from the author's config and is written again every frame: `gm.py off` switches the setting itself.
 - The game's sound effects volume on this PC is 0. Clicks on its slider miss, only a drag of the thin handle works, and not always; set `static:PlayerPreferences Volume` and call `Save` over the bridge.
 
