@@ -230,7 +230,7 @@ namespace ForestOverlay.Modules
         // The splits and results panels are Core (drawn before this).
         public override void DrawScreen()
         {
-            if (!ViewsOn) return;   // run lines, replay markers and bar are Views' (T-0786)
+            if (!ViewsOn && !_camOn) return;   // run lines are Views' (T-0786); a replay has its bar without it (T-1251)
             DrawReplayLabels();
             DrawLineMarkDots();
             DrawLineMarkLabels();

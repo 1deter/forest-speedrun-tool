@@ -29,8 +29,9 @@ namespace ForestOverlay.Core
             public string Id;
             public string Description;
             public Action Action;
-            /// The overlay feature of the module that registered it (T-0786): off, the key does nothing and is not listed.
-            public Data.Feature Feature;
+            /// The overlay features that use it (FeatureSet.Bit, or-ed; 0 = always): with all of them off the
+            /// key does nothing and is listed nowhere (T-0786). Several for a shared bind (Share, T-1251).
+            public int Features;
             /// The mode that reads it (Data/KeyModes, by the id's prefix, T-0776):
             /// Global binds are dispatched; a mode's are read by its module.
             public int Mode;
@@ -205,13 +206,36 @@ namespace ForestOverlay.Core
         /// The feature of the module whose keys are being registered (ModuleHost sets it around RegisterHotkeys).
         public Data.Feature Registering;
 
-        /// Whether a feature shows (ModuleHost sets it; null: all do).
-        public Func<Data.Feature, bool> FeatureShown;
+        /// A second feature that uses the keys being registered (None: no other): REPLAY's are Timing's and Online's.
+        public Data.Feature RegisteringAlso;
+
+        private int FeaturesNow { get { return Registering == Data.Feature.None ? 0 : Data.FeatureSet.Bit(Registering) | Data.FeatureSet.Bit(RegisteringAlso); } }
+
+        /// A bind registered before is also this registration's (fly's: freecam, the zone editor, a replay):
+        /// it shows while any of their features is on.
+        public void Share(Binding b)
+        {
+            if (b == null || b.Features == 0) return;
+            b.Features = FeaturesNow == 0 ? 0 : b.Features | FeaturesNow;
+        }
+
+        /// Whether any of a set of features shows (ModuleHost sets it; null: all do).
+        public Func<int, bool> FeaturesShown;
 
         /// A bind of a feature that is off does nothing (T-0786).
         public bool Shown(Binding b)
         {
-            return b == null || b.Feature == Data.Feature.None || FeatureShown == null || FeatureShown(b.Feature);
+            return b == null || b.Features == 0 || FeaturesShown == null || FeaturesShown(b.Features);
+        }
+
+        /// Runs a bind's action from somewhere other than its key (the search menu): never one of a feature
+        /// that is off, whose keys and screen are gone with it (T-1250: freecam started that way could not be
+        /// flown), nor a mode's, which its mode reads. False when it did not run.
+        public bool Run(Binding b)
+        {
+            if (b == null || b.Action == null || b.Mode != KeyModes.Global || !Shown(b)) return false;
+            b.Action();
+            return true;
         }
 
         public void Add(string id, KeyCode defaultKey, string description, Action action)
@@ -229,7 +253,7 @@ namespace ForestOverlay.Core
             b.Default = defaultKey;
             b.DefaultHeld = defaultKey == KeyCode.None ? KeyCode.None : defaultHeld;
             b.Mode = KeyModes.Of(id);
-            b.Feature = Registering;
+            b.Features = FeaturesNow;
 
             if (_config != null)
             {
@@ -331,17 +355,18 @@ namespace ForestOverlay.Core
 
         /// The bind is held down now: its key, with its held key for a pair; a single key
         /// not while a pair on it is held (T-0777). For the keys a module reads itself
-        /// (paint, peek, the live session's click).
+        /// (paint, peek, the live session's click). A mode's key works whenever its mode reads
+        /// it: whatever opened the mode, no tick can leave it open with dead keys (T-1251).
         public bool IsHeld(Binding b)
         {
-            if (b == null || b.Key == KeyCode.None || !Shown(b) || !Input.GetKey(b.Key)) return false;
+            if (b == null || b.Key == KeyCode.None || (b.Mode == KeyModes.Global && !Shown(b)) || !Input.GetKey(b.Key)) return false;
             return HeldFits(b);
         }
 
         /// The bind was pressed this frame (as IsHeld).
         public bool IsPressed(Binding b)
         {
-            if (b == null || b.Key == KeyCode.None || !Shown(b) || !Input.GetKeyDown(b.Key)) return false;
+            if (b == null || b.Key == KeyCode.None || (b.Mode == KeyModes.Global && !Shown(b)) || !Input.GetKeyDown(b.Key)) return false;
             return HeldFits(b);
         }
 

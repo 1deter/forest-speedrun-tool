@@ -45,6 +45,18 @@ namespace ForestOverlay.Core
             _elements.Insert(at, element);
         }
 
+        /// Whether a module shows (ModuleHost sets it; null: all do): an element or a value of a feature that
+        /// is off is not offered, as nothing would draw it (T-1253). Its tick stays as left.
+        public Func<string, bool> ModuleShown;
+
+        private bool Offered(IHudElement e)
+        {
+            OverlayModule m = e as OverlayModule;
+            return m == null || ModuleShown == null || ModuleShown(m.Id);
+        }
+
+        private bool LineShown(int i) { return ModuleShown == null || ModuleShown(HudLines.All[i].Module); }
+
         /// The left edge, in HUD units, of the left-most element drawn now
         /// in the right half of the screen and reaching into its top 60 %
         /// (the timer at the top right), or -1: what a panel drawn from the
@@ -56,7 +68,7 @@ namespace ForestOverlay.Core
             for (int i = 0; i < _elements.Count; i++)
             {
                 IHudElement e = _elements[i];
-                if (!e.ElementOn) continue;
+                if (!e.ElementOn || !Offered(e)) continue;
                 Rect r = e.ElementRect;
                 if (r.y > hudHeight * 0.6f) continue;
                 left = PanelRoom.Fold(left, hudWidth, r.x, r.width, r.height);
@@ -227,6 +239,7 @@ namespace ForestOverlay.Core
                     y = DrawValuesRow(y, w, settings);
                 }
                 if (el == null) break;
+                if (!Offered(el)) continue;
                 bool on = el.ElementOn, ticked;
                 if (EditRows.ListLink(ref y, w, on ? 1 : 0, el.ElementName, el.ElementSummary, false, out ticked)) { _picked = el; GoTo(Page.Element); }
                 if (ticked != on)
@@ -263,7 +276,7 @@ namespace ForestOverlay.Core
             // all, on brings them back (the defaults when none were kept).
             int n = 0;
             for (int i = 0; i < HudLines.All.Length; i++)
-                if (Toggled(settings, i) && settings.Shows(i)) n++;
+                if (Toggled(settings, i) && LineShown(i) && settings.Shows(i)) n++;   // what is on screen; the tick switches the rest along
             if (n != _valuesCountFor)
             {
                 _valuesCountFor = n;
@@ -294,7 +307,7 @@ namespace ForestOverlay.Core
                 }
                 for (int i = 0; i < HudLines.All.Length; i++)
                 {
-                    if (!Toggled(settings, i)) continue;
+                    if (!Toggled(settings, i) || (ticked && !any && !LineShown(i))) continue;   // the defaults: not over a hidden value's own tick
                     // nothing kept: the lines a new profile starts with (the title is fixed, no row, T-0782)
                     bool on = ticked && (any ? EditHudLayout.KeptHas(kept, HudLines.All[i].ConfigKey) : HudLines.All[i].DefaultOn);
                     if (settings.Shows(i) != on) settings.SetShows(i, on);
@@ -330,7 +343,7 @@ namespace ForestOverlay.Core
             for (int i = 0; i < HudLines.All.Length; i++)
             {
                 HudLine l = HudLines.All[i];
-                if (l.Locked || !HudLines.Offered(i)) continue;   // Dev-only lines in a Release build (T-0557)
+                if (l.Locked || !HudLines.Offered(i) || !LineShown(i)) continue;   // Dev-only lines in a Release build (T-0557)
                 // plain rows, no group bands (T-0806, mock T-0712-edithud VALUES)
                 bool shown = settings.Shows(i);
                 bool ticked;

@@ -142,7 +142,10 @@ namespace ForestOverlay.Modules
         }
 
         /// Why ACTIONS cannot list the actions now (SPLITS off, a recording), or null (forest-ux I-0216).
-        private string ActionsBlockedNow { get { return ReplayBar.ActionsBlocked(Shown(0), _watchTake); } }
+        private string ActionsBlockedNow { get { return ReplayBar.ActionsBlocked(Shown(0), _watchTake, TimingOn); } }
+
+        /// Why SPLITS cannot show (Timing off: no timer to list them), or null (T-1251).
+        private string SplitsBlockedNow { get { return ReplayBar.SplitsBlocked(TimingOn); } }
 
         /// Why INPUTS cannot show (a run saved without its inputs), or null (T-0971).
         private string InputsBlockedNow { get { Attempt a = Watched; return ReplayBar.InputsBlocked(a == null || a.Keys != null); } }
@@ -154,13 +157,14 @@ namespace ForestOverlay.Modules
         {
             ConfigEntry<bool> c = which == 0 ? _replaySplitsCfg : which == 1 ? _replayInputsCfg : _replayActionsCfg;
             if (c == null) return;
-            string blocked = which == 2 ? ActionsBlockedNow : which == 1 ? InputsBlockedNow : null;
+            string blocked = which == 2 ? ActionsBlockedNow : which == 1 ? InputsBlockedNow : SplitsBlockedNow;
             if (blocked != null)
             {
                 // the word is grey: say why where the runner looks, leave the setting as it is
                 Ctx.Notice.Show(blocked, 4f);
                 if (which == 1) Ctx.Log.LogInfo("Replay camera: inputs not shown (none recorded).");
-                else Ctx.Log.LogInfo("Replay camera: actions not listed (" + (_watchTake ? "a recording" : "splits hidden") + ").");
+                else if (which == 0) Ctx.Log.LogInfo("Replay camera: splits not shown (Timing is off).");
+                else Ctx.Log.LogInfo("Replay camera: actions not listed (" + (_watchTake ? "a recording" : !TimingOn ? "Timing is off" : "splits hidden") + ").");
                 return;
             }
             c.Value = !c.Value;
@@ -267,7 +271,7 @@ namespace ForestOverlay.Modules
             SyncBarHint();
             MeasureBar();
             bool hints = ReplayHints;
-            bool actionsBlocked = ActionsBlockedNow != null, inputsBlocked = InputsBlockedNow != null;
+            bool actionsBlocked = ActionsBlockedNow != null, inputsBlocked = InputsBlockedNow != null, splitsBlocked = SplitsBlockedNow != null;
 
             float left = Mathf.Round(40f * s), right = Screen.width - left;
             float rowH = Mathf.Round(28f * s), rowGap = Mathf.Round(6f * s);
@@ -328,7 +332,7 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < 3; i++)
             {
                 if (i > 0) x += wordGap;
-                bool blocked = (i == 2 && actionsBlocked) || (i == 1 && inputsBlocked);
+                bool blocked = (i == 2 && actionsBlocked) || (i == 1 && inputsBlocked) || (i == 0 && splitsBlocked);
                 if (caps)
                 {
                     BarCap(x, rowY, rowH, _showCapW[i], _showCaps[i], blocked);

@@ -279,7 +279,7 @@ namespace ForestOverlay.Modules
             get
             {
                 if (_hundred == null) _hundred = Host.Find<CollectiblesModule>();
-                return _hundred;
+                return _hundred != null && Host.FeatureShown(_hundred.Feature) ? _hundred : null;   // 100% off: no lines of it (T-1252)
             }
         }
 
