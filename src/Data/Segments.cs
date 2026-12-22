@@ -130,6 +130,13 @@ namespace ForestOverlay.Data
         /// Never Beside: he must leave the zone first (a loop's end, which
         /// is the start zone he has just walked into).
         public bool MustLeave;
+        /// His middle was not in it when it left the start zone: if it is in
+        /// at priming he has gone in since, and it fires, or a zone closer
+        /// than the body is wide never would.
+        public bool Free;
+        /// Free, and his middle has been in it before the last of him was out
+        /// of the start zone (the clock's start): fires at priming.
+        public bool Reached;
     }
 
     // ------------------------------------------------------------------
@@ -195,6 +202,7 @@ namespace ForestOverlay.Data
                 state.Primed = true;
                 state.Satisfied = now;
                 state.InitialValue = now;
+                if (state.Reached || (state.Free && now && body.MiddleIn(ref t, false))) return true;
                 state.Beside = IsBeside(ref t, ref state, body, now, false);
                 state.BesideFlat = state.Beside && !body.MiddleIn(ref t, true);
                 return false;

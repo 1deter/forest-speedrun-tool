@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ForestOverlay.Data;
 using UnityEngine;
@@ -41,6 +42,72 @@ namespace ForestOverlay.Tests
             t.Kind = TriggerKind.Event;
             t.EventName = name;
             return t;
+        }
+
+        // One straight way from the middle of a start zone, as a point (the rule before
+        // T-1288) or a body: did it start, split / finish?
+        private static bool Finishes(Trigger start, Trigger end, Vector3 step, bool body, out float time)
+        {
+            Segment s = new Segment();
+            s.Id = "way";
+            s.Start = start;
+            s.End = end;
+            RunTimer timer = new RunTimer();
+            Sink sink = new Sink();
+            Feed feed = new Feed();
+            timer.Arm(s, "r", start.Position, null, 0, sink);
+            for (int i = 0; i < 400 && sink.Finishes == 0; i++)
+            {
+                Vector3 at = start.Position + step * i;
+                timer.Frame(body ? PlayerBody.Of(at, float.NaN) : (PlayerBody)at, 0f, 1f / 60f, false, null, feed, i, sink);
+            }
+            time = timer.Elapsed;
+            return sink.Finishes > 0;
+        }
+
+        private static Trigger Box(Vector3 at, float x, float y, float z)
+        {
+            Trigger t = new Trigger();
+            t.Kind = TriggerKind.Zone;
+            t.Shape = ZoneShape.Box;
+            t.Position = at;
+            t.Extents = new Vector3(x, y, z);
+            return t;
+        }
+
+        [Fact]
+        public void WhereverAPointFinishesTheBodyDoes()
+        {
+            // T-1288: the clock starts only once all of him is out of the start zone, so he may be
+            // in the next one, or past it, by then. Any layout and way that worked must still.
+            System.Random r = new System.Random(1288);
+            int finished = 0;
+            for (int n = 0; n < 20000; n++)
+            {
+                Trigger start = Box(Origin, 0.5f + 4f * (float)r.NextDouble(), 0.5f + 4f * (float)r.NextDouble(), 3f);
+                Vector3 to = new Vector3(12f * (float)r.NextDouble() - 2f, 12f * (float)r.NextDouble() - 14f * (float)r.NextDouble(), 0f);
+                Trigger end = Box(to, 0.1f + 4f * (float)r.NextDouble(), 0.1f + 4f * (float)r.NextDouble(), 3f);
+                Vector3 step = to * (1f / (float)Math.Max(1.0, to.magnitude)) * (0.05f + 0.5f * (float)r.NextDouble());
+                float a, b;
+                if (!Finishes(start, end, step, false, out a)) continue;
+                finished++;
+                Assert.True(Finishes(start, end, step, true, out b),
+                    "start " + TriggerParser.Write(start) + ", end " + TriggerParser.Write(end) + ", step " + step.x + " " + step.y);
+                Assert.True(b <= a + 0.001f, "body " + b + " s, point " + a + " s");
+            }
+            Assert.True(finished > 5000, "only " + finished + " ways finished");
+        }
+
+        [Theory]
+        [InlineData(0.3f)]
+        [InlineData(0.6f)]
+        [InlineData(1f)]
+        public void AnEndCloserThanTheBodyIsWideFinishes(float gap)
+        {
+            float t;
+            Assert.True(Finishes(Box(Origin, 3f, 3f, 3f), Box(new Vector3(6f + gap, 0f, 0f), 3f, 3f, 3f), new Vector3(0.22f, 0f, 0f), true, out t));
+            // Through a thin one before all of him is out.
+            Assert.True(Finishes(Box(Origin, 3f, 3f, 3f), Box(new Vector3(3.2f, 0f, 0f), 0.1f, 3f, 3f), new Vector3(0.05f, 0f, 0f), true, out t));
         }
 
         private sealed class Feed : ITimerEvents

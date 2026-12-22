@@ -3421,7 +3421,7 @@ finish counts as a new best.
   search), until it is released; movement counts even then, because it moves
   him. A Go is primed the same way, as nothing holds him there. Looking
   around and Esc stay out, as before. Run mode's own start is unchanged. An abort
-  or an edit in the middle of a run does not prime it: there he is on the
+  or an edit does not prime it (a spot that waits stays primed): there he is on the
   move, and a held key would start the next attempt at once.
 - **The author:** the wait "puts the player incorrectly into a free-fall
   state, which raises the viewmodel and plays a ground hitting noise when the
@@ -3473,7 +3473,10 @@ finish counts as a new best.
   the change: when the middle of the body goes in, or at the next touch once
   he has let go of it. Firing at that first touch would start or finish the
   run standing still; waiting for him to leave first would never fire (the
-  checker found that one). A zone lower than his middle counts by its outline
+  checker found that one). A next zone
+  so close that his middle is in it before the last of him is out of the
+  start zone fires as the clock starts, unless his middle was in both at
+  once (zones that overlap: he must leave it first, as before). A zone lower than his middle counts by its outline
   on the ground: with his feet in it he is in it. The exception is a loop whose end is its start
   zone, walked into: he must leave it first, as always.
 

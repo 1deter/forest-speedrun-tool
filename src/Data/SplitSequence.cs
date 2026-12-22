@@ -47,6 +47,7 @@ namespace ForestOverlay.Data
         private IList<Trigger> _checkpoints;
         private Trigger _end;
         private Trigger _start;
+        private bool _nextFree, _nextReached;
         private TriggerState[] _states = new TriggerState[0];
         private TriggerState _endState;
         private TriggerState _endWatch;
@@ -89,9 +90,13 @@ namespace ForestOverlay.Data
 
         /// Call when the clock starts. `start`: the start trigger - the same
         /// zone as the first one to watch (a loop route) must be left first.
-        public void Begin(IList<Trigger> checkpoints, Trigger end, Trigger start = default(Trigger))
+        /// `nextFree`, `nextReached`: RunTimer.TrackLeaving's
+        /// (TriggerState.Free, Reached).
+        public void Begin(IList<Trigger> checkpoints, Trigger end, Trigger start = default(Trigger), bool nextFree = false, bool nextReached = false)
         {
             _start = start;
+            _nextFree = nextFree;
+            _nextReached = nextReached;
             _checkpoints = checkpoints;
             _end = end;
             Next = 0;
@@ -180,7 +185,13 @@ namespace ForestOverlay.Data
 
         private void MakeCurrent(Trigger t, ref TriggerState state, bool atRunStart)
         {
-            if (atRunStart && t.Kind == TriggerKind.Zone) { TriggerEvaluator.Reset(ref state); state.MustLeave = SameZone(ref t, ref _start); }
+            if (atRunStart && t.Kind == TriggerKind.Zone)
+            {
+                TriggerEvaluator.Reset(ref state);
+                state.MustLeave = SameZone(ref t, ref _start);
+                state.Free = _nextFree && !state.MustLeave;
+                state.Reached = _nextReached && !state.MustLeave;
+            }
             else TriggerEvaluator.ArmAsNext(ref state);
         }
     }
