@@ -72,6 +72,7 @@ namespace ForestOverlay.Modules
         private const float WallsRadius = 50f;      // the cave LODs' nearest range (game-notes *Cave collision*)
         private const float WallsSteady = 0.5f;     // the count unchanged this long: they are in
         private const float WallsWaitMax = 10f;     // then it plays all the same
+        private const string WallsLine = "Loading the cave";
         private bool _wallsWait;
         private bool _wallsTake, _wallsRestored;
         private string _wallsLog;
@@ -177,6 +178,9 @@ namespace ForestOverlay.Modules
                 _labAsked = false;
                 _startCave = _appliedCave = want;
             }
+            // Every refusal before the wait closes the window, or its reason lands in a closed window
+            // after up to 10 s of nothing (checker).
+            else if (!CanRestoreFor(take)) return false;
             ++_watchSeq;
             PlayWhenWallsIn(take, logName, false);
             return _camOn || _watchPending;
@@ -213,6 +217,7 @@ namespace ForestOverlay.Modules
             _watchCancelled = false;
             _watchPendingUntil = Time.realtimeSinceStartup + WallsWaitMax + 5f;
             SetCamStatus("Loading the cave...");
+            Ctx.Notice.Pin(WallsLine);   // the window is closed: said on screen
             Ctx.Log.LogInfo("Replay camera: waiting for the cave's walls (" + n + " piece(s) near the runner).");
         }
 
@@ -222,7 +227,7 @@ namespace ForestOverlay.Modules
         private void TickWallsWait()
         {
             if (!_wallsWait) return;
-            if (!_watchPending) { _wallsWait = false; return; }   // a restart, a Go or a new WATCH took over
+            if (!_watchPending) { _wallsWait = false; Ctx.Notice.Clear(WallsLine); return; }   // a restart, a Go or a new WATCH took over
             HoldUnharmed();   // held (HoldsPlayer) and unharmed as under the camera
             float now = Time.realtimeSinceStartup;
             int n = WallsNear();
@@ -232,6 +237,7 @@ namespace ForestOverlay.Modules
             bool late = now - _wallsFrom >= WallsWaitMax;
             if (!cancelled && !steady && !late && n >= 0) return;
             _wallsWait = false;
+            Ctx.Notice.Clear(WallsLine);
             _watchPending = false;
             _watchCancelled = false;
             if (cancelled)
@@ -498,6 +504,8 @@ namespace ForestOverlay.Modules
             {
                 _wallsWait = false;   // no camera when the cave comes in
                 _worldFollows = false;
+                Ctx.Notice.Clear(WallsLine);
+                SetCamStatus("");
                 Ctx.Log.LogInfo("Replay camera: not started - " + why + " while the cave came in.");
             }
             EndReplayCamera(why, ReplayEnd.Stay);
