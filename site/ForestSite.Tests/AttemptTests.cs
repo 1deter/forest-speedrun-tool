@@ -1807,6 +1807,23 @@ public sealed class AttemptTests : IDisposable
                 a.BestOf(Runner).Select(x => (x.Difficulty, x.Href, x.Ms, x.Place)).OrderByDescending(x => x.Item1));
             Assert.Empty(a.BestOf(Runner3));   // a red run only
 
+            // The site's page (T-1300): opened with no pick it is the board most runners are on (two each: Normal);
+            // the RUNS line is that board's, its latest run any accepted one on it, not only a best.
+            System.Text.Json.Nodes.JsonNode Json(object o) => System.Text.Json.JsonSerializer.SerializeToNode(o)!;
+            var opened = Json(a.CategoryBoardView("any", Attempts.DefaultBoard, null, Runner2));
+            Assert.Equal(("Normal", 2, "Any%"), ((string)opened["difficulty"], (int)opened["runners"], (string)opened["category"]!["name"]));
+            string line = Json(a.CategoryList(Runner2, null)).ToJsonString();
+            Assert.Equal("[{\"id\":\"any\",\"name\":\"Any%\",\"runners\":2,\"latest\":\"" + Json(a.CategoryBoardView("any", "Normal", null, null))["runs"]![1]!["at"] +
+                         "\",\"record\":{\"ms\":2500,\"by\":\"" + Runner + "\"},\"pb\":{\"ms\":2800,\"rank\":2}}]", line);
+            Assert.Null(Json(a.CategoryList(null, null))[0]!["pb"]);
+            Up(10, Runner3, 3_500, "Hard");   // three on Hard: it opens there now
+            Up(11, Runner3, 3_600, "Hard");   // slower, but the latest run
+            opened = Json(a.CategoryBoardView("any", Attempts.DefaultBoard, null, null));
+            Assert.Equal(("Hard", 3), ((string)opened["difficulty"], (int)opened["runners"]));
+            Assert.Equal(DateTimeOffset.FromUnixTimeMilliseconds(now).UtcDateTime, DateTime.Parse((string)Json(a.CategoryList(null, null))[0]!["latest"], null,
+                System.Globalization.DateTimeStyles.AdjustToUniversal));
+            Assert.True(a.Delete(AId(10)) && a.Delete(AId(11)));
+
             // Recent: the runners' bests, newest first.
             Assert.Equal(new[] { AId(3), AId(2) }, Board("Normal", "recent").Runs.Select(r => r.AttemptId));
             // Mine: the runner's finished runs, newest first, any verdict; rank only on the best.

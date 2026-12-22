@@ -133,6 +133,7 @@ kbd { display: inline-block; font: 600 11px Montserrat, sans-serif; color: var(-
 .crow { min-height: 44px; font-size: 15px; }
 .cats > .crow > span { padding-top: 11px; padding-bottom: 11px; }
 .crow .cn { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 18px; text-transform: uppercase; color: var(--white); }
+.cats > .crow > .cn:not(.sn) { white-space: normal; }   /* a category's name wraps: speedrun.com's differ only at their end */
 .crow .sn { display: flex; align-items: baseline; font-size: 17px; text-transform: none; }   /* a spot: its own spelling */
 .crow .sn .e { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .crow .sn .tag { flex: none; }

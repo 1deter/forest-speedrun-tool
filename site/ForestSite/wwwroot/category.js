@@ -1,87 +1,121 @@
-// forest.deter.cloud: /category/<id> - a published run category's full
-// board (T-0545). The game's Runs tab loads the top 50 of the same board
-// (/api/categories/<id>/board.txt) and links here for the rest.
-// Query: ?difficulty=<d> (one of the category's, when it has several),
-// ?view=top|recent|mine, ?runner=<id> (mine: that runner's finished runs).
-// Top times also rank in speedrun.com's verified runs (T-0639, mock rev 3):
-// each runner's fastest verified time; a speedrun.com time has a grey SRC
-// tag and links to speedrun.com, with the runner's slower tool run under it.
-// Uses el / time / date / api / show / loading from app.js.
+// forest.deter.cloud: /category/<id> - a run category's board, a runner a row
+// with their fastest verified time. The game's Runs tab loads the top 50 of
+// the same board (/api/categories/<id>/board.txt) and links here for the rest.
+// Query: ?difficulty=<d> (only a category with a board for each has them; none
+// named = the one it opens on), ?view=recent.
+// speedrun.com's verified runs rank in (T-0639): such a row has the SRC tag
+// and links there, with the runner's slower tool run under it.
 "use strict";
 
-pages.category = { tab: "runs", old: true, open: parts => parts[1] ? categoryPage(parts[1]) : notFound() };
+pages.category = { tab: "runs", open: parts => parts[1] ? categoryPage(parts[1]) : notFound() };
 
-const BOARD_VIEWS = [["top", "Top times"], ["recent", "Recent"]];
-/// The game's difficulty names (Data/PlaneSites.Difficulties) as runners say them.
-const DIFFICULTY_NAMES = { Peaceful: "Peaceful", Normal: "Normal", Hard: "Hard" };
-const VERDICT_NAMES = { green: "", approved: "approved by a moderator", amber: "not verified", red: "not valid" };
+const BOARD_ORDERS = [["top", "Top times"], ["recent", "Recent"]];
+let rulesOpen = "";   // the category whose RULES the reader opened: they stay open when a pick draws the board again
 
 async function categoryPage(id) {
-  loading();
-  const q = new URLSearchParams(location.search);
-  const want = { difficulty: q.get("difficulty") || "", view: q.get("view") || "top", runner: q.get("runner") || "" };
+  // Another pick of the board on screen: it stays until the new one is here.
+  if (view.dataset.board !== id || !view.querySelector(".picks")) loading();
+  const q = new URLSearchParams(location.search), asked = q.get("difficulty") || "";
+  const order = q.get("view") === "recent" ? "recent" : "top";
+  const visitor = visit, who = me || await loadMe();
+  if (visitor !== visit) return;
   let b;
   try {
-    const qs = new URLSearchParams();
-    for (const k in want) if (want[k]) qs.set(k, want[k]);
-    qs.set("speedrun", "1");   // speedrun.com's rows (only the top view of the whole category has them)
-    b = await api("/categories/" + encodeURIComponent(id) + "/board?" + qs);
+    b = await api("/categories/" + encodeURIComponent(id) + "/board?" + new URLSearchParams(
+      { speedrun: "1", view: order, difficulty: asked || "default", ...(who.runner ? { runner: who.runner } : {}) }));
   } catch (e) { return e.status === 404 ? notFound() : failed(e); }   // also a category not published
   pageTitle(b.name);
 
-  /// The page's own address for another pick (the board reloads with it).
-  const link = change => {
-    const next = Object.assign({}, want, change), qs = new URLSearchParams();
-    for (const k in next) if (next[k] && !(k === "view" && next[k] === "top")) qs.set(k, next[k]);
-    const s = qs.toString();
-    return "/category/" + encodeURIComponent(id) + (s ? "?" + s : "");
+  /// The page's own address for another pick.
+  const link = (difficulty, v) => "/category/" + encodeURIComponent(id) + "?" +
+    new URLSearchParams({ ...(difficulty ? { difficulty } : {}), view: v });
+  const word = (key, label, on, href) => el("a", { class: on ? "sel" : null, "aria-current": on ? "true" : null, "data-key": key, href }, label);
+  const cell = (cls, ...kids) => el("span", { class: cls || null }, ...kids);
+
+  const rules = rulesBand("RULES", b.category, { spawn: b.spawnName, end: b.endName });
+  const showRules = on => {
+    rulesOpen = on ? id : "";
+    rules.classList.toggle("open", on);
+    rulesAct.classList.toggle("on", on);
+    rulesAct.setAttribute("aria-expanded", String(on));
   };
-  const chip = (label, on, href) => el("a", { class: "chip" + (on ? " on" : ""), href, "aria-current": on ? "page" : null }, label);
+  const rulesAct = el("button", { class: "act", type: "button", "data-key": "rules", onclick: () => showRules(rulesOpen !== id) }, "Rules");
+  showRules(rulesOpen === id);
+  const src = cls => b.srcUrl ? el("a", { class: cls, href: srcHref(b.srcUrl), target: "_blank", rel: "noopener" }, "speedrun.com ↗") : null;
 
-  const mine = b.view === "mine";
-  const diffs = b.difficulties.length ? el("div", { class: "chips", "aria-label": "Difficulty" },
-    chip("All difficulties", !b.difficulty, link({ difficulty: "" })),
-    b.difficulties.map(d => chip(DIFFICULTY_NAMES[d] || d, b.difficulty === d, link({ difficulty: d })))) : null;
-  const views = el("div", { class: "chips", "aria-label": "Order" },
-    BOARD_VIEWS.map(([v, label]) => chip(label, b.view === v, link({ view: v, runner: "" }))),
-    mine ? chip("One runner's runs", true, link({})) : null);
+  /// Difficulty and order as words; on a phone the difficulty is a value that opens its list in place.
+  function picks() {
+    const others = b.difficulties.filter(d => d !== b.difficulty);
+    const opts = el("div", { class: "opts", hidden: "" }, others.map(d => el("a", { href: link(d, order) }, d)));
+    const val = el("button", { class: "val dif", type: "button", "aria-expanded": "false", "aria-label": "Difficulty: " + b.difficulty, onclick: () => {
+      opts.hidden = !opts.hidden;
+      val.classList.toggle("open", !opts.hidden);
+      val.setAttribute("aria-expanded", String(!opts.hidden));
+    } }, el("span", null, b.difficulty), el("i", { class: "cv", "aria-hidden": "true" }));
+    return [el("div", { class: "picks" },
+      b.difficulties.length ? [el("div", { class: "words dif", role: "group", "aria-label": "Difficulty" },
+        b.difficulties.map(d => word(d, d, d === b.difficulty, link(d, order)))), val] : null,
+      el("div", { class: "words ord", role: "group", "aria-label": "Order" },
+        BOARD_ORDERS.map(([v, label]) => word(v, label, v === order, link(b.difficulty, v))))), opts];
+  }
 
-  const facts = [
-    b.runners + (b.runners === 1 ? " runner" : " runners"),
-    b.spawnName ? "suggested plane spawn: " + b.spawnName : "",
-  ].filter(Boolean).join(" · ");
+  function row(r) {
+    const theirs = r.source === "speedrun.com", name = r.name || r.runner;
+    const own = who.runner && r.runner === who.runner;
+    return el("div", { class: "brow" + (r.rank === 1 ? " first" : "") + (own ? " own" : "") },
+      cell("rk", r.rank),
+      cell("nm",
+        cell("l1", el("span", { class: "n", title: name },
+          theirs ? el("a", { href: srcHref(r.srcUrl), target: "_blank", rel: "noopener" }, name)
+            : el("a", { href: "/attempt/" + encodeURIComponent(r.id) }, name)),
+          theirs ? el("span", { class: "tag", title: "Verified on speedrun.com" }, "SRC")
+            : r.verdict === "approved" ? el("span", { class: "tag", title: "Approved by a moderator" }, "Approved") : null),
+        r.tool ? cell("under", "Best with the tool ",
+          el("a", { href: "/attempt/" + encodeURIComponent(r.tool.id) }, runTime(r.tool.timerMs / 1000))) : null),
+      cell("tm", runTime(r.timerMs / 1000)), cell("dt", date(r.at)));
+  }
 
-  const table = !b.runs.length ? el("p", { class: "empty" }, mine ? "No finished runs." : "No runs yet.")
-    : el("div", { class: "tablewrap" }, el("table", { class: "board" },
-      el("thead", null, el("tr", null,
-        el("th", { class: "r" }, "#"), el("th", null, "Runner"), el("th", { class: "r" }, "Time"),
-        el("th", { class: "r wide" }, "Date"), el("th", { class: "r wide", title: "Its place on the board the day it was set" }, "When set"))),
-      el("tbody", null, b.runs.map(r => {
-        const verdict = VERDICT_NAMES[r.verdict] || "";
-        const src = r.source === "speedrun.com";
-        // a speedrun.com time: its page there, the SRC tag, and the runner's tool run under it
-        const name = src
-          ? [el("a", { href: srcHref(r.srcUrl), rel: "noopener", target: "_blank" }, r.name), el("span", { class: "tag" }, "SRC"),
-             r.tool ? el("div", { class: "sub" }, "Best with the tool ",
-               el("a", { href: "/attempt/" + encodeURIComponent(r.tool.id) }, time(r.tool.timerMs / 1000))) : null]
-          : [el("a", { href: "/attempt/" + encodeURIComponent(r.id) }, r.name || r.runner),
-             verdict ? el("div", { class: "sub" }, verdict) : null,
-             r.srcUrl ? el("div", { class: "sub" }, el("a", { href: srcHref(r.srcUrl), rel: "noopener", target: "_blank" }, "speedrun.com ↗")) : null];
-        return el("tr", { class: r.rank >= 1 && r.rank <= 3 && !mine ? "p" + r.rank : "" },
-          el("td", { class: "r" }, r.rank ? String(r.rank) : ""),
-          el("td", { class: "name" }, name),
-          el("td", { class: "r" }, time(r.timerMs / 1000)),
-          el("td", { class: "r wide", title: r.at }, date(r.at)),
-          el("td", { class: "r wide" }, r.rankWhenSet ? "#" + r.rankWhenSet : ""));
-      }))));
-
+  const empty = !b.runs.length;
+  const key = view.contains(document.activeElement) ? document.activeElement.dataset.key : null;
   show(
-    el("h1", null, b.name),
-    el("p", { class: "note" }, mine ? "One runner's finished runs in this category, newest first, with each run's check."
-      : "Each runner's fastest verified time."),
-    diffs, views,
-    el("p", { class: "sub" }, facts),
-    table);
+    el("div", { class: "headrow" }, el("h1", null, b.name), el("div", { class: "acts" }, rulesAct, src("act src"))),
+    rules,
+    empty && !asked ? null : picks(),   // the board it opens on is empty: every one is
+    empty ? el("div", { class: "empty" }, "No runs yet. A finished run in run mode sets the first time.")
+      : [el("div", { class: "board" },
+          el("div", { class: "bhead" }, cell("rk", "#"), cell("", "RUNNER"), cell("tm", "TIME"), cell("dt", "DATE")),
+          b.runs.map(row)),
+        el("div", { class: "srcfoot" }, src("act"))]);
+  view.dataset.board = id;
+  if (key) [...view.querySelectorAll("[data-key]")].find(e => e.dataset.key === key)?.focus({ preventScroll: true });
+}
+
+/// A category's rules as a band that opens in place (.open): when the time
+/// starts and ends, the game it is played in, what is not allowed, the rest.
+/// The moderators write them as lines ("-Time starts when ...", "-No OOB"),
+/// each kept in their words; the category's own fields fill what no line says.
+/// `c`: Categories.View; spawn: its suggested plane spawn's name; end: its end event in words.
+function rulesBand(title, c, { spawn = "", end = "" } = {}) {
+  const lines = c.rules.map(l => l.replace(/^[\s*-]+/, "").replace(/[\s.]+$/, "")).filter(Boolean);
+  const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const take = re => {
+    const found = lines.filter(l => re.test(l));
+    for (const l of found) lines.splice(lines.indexOf(l), 1);
+    return found.map(l => l.replace(re, ""));
+  };
+  const starts = take(/^time starts\b[\s:,]*/i), ends = take(/^time ends\b[\s:,]*/i), not = take(/^no\s+/i);
+  for (const m of c.banned) if (!not.some(n => n.toLowerCase().includes(m.toLowerCase()))) not.push(m);
+  const list = items => items.map(t => el("div", null, capital(t)));
+  const rows = [
+    ["Time starts", starts.length ? list(starts) : c.start !== "newgame" ? null : c.clock === "control" ? "First control after the plane crash" : "First input after the plane crash"],
+    ["Time ends", ends.length ? list(ends) : end],
+    ["Difficulty", c.creative === "yes" ? "Creative" : capital(c.difficulty)],
+    ["Plane spawn", spawn ? spawn + " suggested" : null],
+    ["Not allowed", capital(not.join(", "))],
+    ["Also", lines.length ? list(lines) : null],
+  ].filter(([, v]) => v);
+  return el("div", { class: "rules" }, el("div", { class: "bhead" }, title),
+    el("dl", null, rows.map(([k, v]) => [el("dt", null, k), el("dd", null, v)]).flat()));
 }
 
 /// Only speedrun.com's own pages are linked (the stored link is speedrun.com's API data).
