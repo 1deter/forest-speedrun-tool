@@ -627,8 +627,12 @@ nearest cave panel, each a world search for a log line. To study a restore:
 restore stops what an older one still had to do (`_inPlaceSeq`). If the
 game's spawn loop died with the restore, the enemies line says "the game's
 spawn loop is NOT running"; `FamiliesAfter` (seconds) delays the setup.
-Not covered: a hitch of ~30 ms every ~1.1 s measured in a cave (baseline in
-`tasks/notes/T-1046.md`), cause not known.
+The ~30 ms hitch every second for 10 s after a restart was `RemoveLatePickups`:
+ten walks of the world for pickups that switch on late (a cave's coins),
+after every restore of a state captured in another session. Now the
+restore's one search also lists the pickups switched off
+(`PickupKeeper.SearchAll`); `SeenLate` watches those, pools that grew and
+scenes that loaded, and a removal pass runs only when some came on.
 
 ## Hands after a restore (T-0487)
 
@@ -642,7 +646,9 @@ Not covered: a hitch of ~30 ms every ~1.1 s measured in a cave (baseline in
   coroutine of a load before it is ended (`Game/LoadStep`). First it
   drops the game's delayed "equip previous" (0.45 s), waits up to 1 s for
   an equip still on its way to land, and puts away what neither the save
-  nor the capture has (a lighter's put-away: up to 2 s). If a part of the
+  nor the capture has (a lighter's put-away: up to 2 s). At the end
+  `TakeExtra` takes back the one item too many a hand can bring into the
+  loaded bag (kept through the load, or swapped out after it). If a part of the
   game's step is not found (a warning says which), the old way stands:
   matching hands are kept, others emptied, the game equips 1.5 s on. Captures inside
   a cutscene keep the game's timing; a Full load is unchanged, but its

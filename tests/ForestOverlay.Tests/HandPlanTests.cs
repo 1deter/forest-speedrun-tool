@@ -8,6 +8,18 @@ namespace ForestOverlay.Tests
     // the moment the load ends.
     public class HandPlanTests
     {
+        [Theory]
+        [InlineData(0, true, 1, 0)]    // the save's slot item, back in the hand
+        [InlineData(0, true, 2, 1)]    // and one swapped into the loaded bag
+        [InlineData(1, false, 2, 1)]   // kept in the hand, and the save has it in the bag
+        [InlineData(1, false, 1, 0)]   // equipped from the bag
+        [InlineData(20, false, 21, 1)] // a stick put away after the load
+        [InlineData(20, false, 19, 0)] // used since
+        public void TellsWhatTheBagHasTooMany(int bagAtLoad, bool inSlot, int now, int extra)
+        {
+            Assert.Equal(extra, HandPlan.TooMany(bagAtLoad, inSlot, now));
+        }
+
         private const int Axe = 80, Lighter = 48, Bow = 79, Boots = 200;
 
         private static List<int> L(params int[] ids) { return new List<int>(ids); }

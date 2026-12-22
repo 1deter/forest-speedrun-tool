@@ -5,6 +5,7 @@ using BepInEx.Logging;
 using ForestOverlay.Data;
 using HarmonyLib;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace ForestOverlay.Game
 {
@@ -415,6 +416,90 @@ namespace ForestOverlay.Game
             UnityEngine.Object[] all = pickUp != null ? UnityEngine.Object.FindObjectsOfType(pickUp) : new UnityEngine.Object[0];
             _search = new List<UnityEngine.Object>(all);
             _searched = new HashSet<UnityEngine.Object>(all);
+            _asleep = null;
+        }
+
+        // Pickups that were there but switched off at SearchAll, and where
+        // more can come from: the pools clones hang under (by child count)
+        // and scenes not loaded then (GetHashCode is the scene's handle).
+        private List<Component> _asleep;
+        private Dictionary<Transform, int> _clonePools;
+        private HashSet<int> _searchedScenes;
+
+        /// Search, and also the pickups switched off now, so SeenLate can
+        /// tell the ones that switch on later without another walk.
+        public void SearchAll()
+        {
+            Type pickUp = GameBridge.FindGameType("TheForest.Items.World.PickUp");
+            UnityEngine.Object[] all = pickUp != null ? Resources.FindObjectsOfTypeAll(pickUp) : new UnityEngine.Object[0];
+            _search = new List<UnityEngine.Object>();
+            _searched = new HashSet<UnityEngine.Object>();
+            _asleep = new List<Component>();
+            _clonePools = new Dictionary<Transform, int>();
+            _searchedScenes = new HashSet<int>();
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+                if (SceneManager.GetSceneAt(i).isLoaded) _searchedScenes.Add(SceneManager.GetSceneAt(i).GetHashCode());
+            for (int i = 0; i < all.Length; i++)
+            {
+                Component c = all[i] as Component;
+                if (c == null || !c.gameObject.scene.IsValid()) continue;   // a prefab
+                Take(c);
+                Transform t = c.transform;
+                while (t != null && !t.name.EndsWith("(Clone)", StringComparison.Ordinal)) t = t.parent;
+                if (t != null && t.parent != null) _clonePools[t.parent] = t.parent.childCount;
+            }
+        }
+
+        private bool Take(Component c)
+        {
+            if (!c.gameObject.activeInHierarchy) { _asleep.Add(c); return false; }
+            if (!_searched.Add(c)) return false;
+            _search.Add(c);
+            return true;
+        }
+
+        /// How many pickups switched on since SearchAll (or the last call);
+        /// they join the search. No walk of the world: the known sleepers,
+        /// pools that grew and scenes that loaded since.
+        public int SeenLate()
+        {
+            if (_asleep == null) return 0;
+            int n = 0, kept = 0;
+            for (int i = 0; i < _asleep.Count; i++)
+            {
+                Component c = _asleep[i];
+                if (c == null) continue;
+                if (!c.gameObject.activeInHierarchy) { _asleep[kept++] = c; continue; }
+                if (_searched.Add(c)) { _search.Add(c); n++; }
+            }
+            _asleep.RemoveRange(kept, _asleep.Count - kept);
+
+            Type pickUp = GameBridge.FindGameType("TheForest.Items.World.PickUp");
+            List<Transform> grown = null;
+            foreach (KeyValuePair<Transform, int> p in _clonePools)
+                if (p.Key != null && p.Key.childCount > p.Value) (grown ?? (grown = new List<Transform>())).Add(p.Key);
+            for (int i = 0; grown != null && i < grown.Count; i++)
+            {
+                // The pool adds at the end.
+                for (int k = _clonePools[grown[i]]; k < grown[i].childCount; k++) n += TakeUnder(grown[i].GetChild(k).gameObject, pickUp);
+                _clonePools[grown[i]] = grown[i].childCount;
+            }
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                Scene s = SceneManager.GetSceneAt(i);
+                if (!s.isLoaded || !_searchedScenes.Add(s.GetHashCode())) continue;
+                GameObject[] roots = s.GetRootGameObjects();
+                for (int k = 0; k < roots.Length; k++) n += TakeUnder(roots[k], pickUp);
+            }
+            return n;
+        }
+
+        private int TakeUnder(GameObject root, Type pickUp)
+        {
+            int n = 0;
+            Component[] under = root.GetComponentsInChildren(pickUp, true);
+            for (int i = 0; i < under.Length; i++) if (Take(under[i])) n++;
+            return n;
         }
 
         public bool HasSearch { get { return _search != null; } }
@@ -423,6 +508,7 @@ namespace ForestOverlay.Game
         {
             _search = null;
             _searched = null;
+            _asleep = null;
         }
 
         /// The active pickups under `root` that the search has not seen (a

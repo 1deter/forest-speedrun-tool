@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-300 prefixes from 1431 log calls.
+300 prefixes from 1432 log calls.
 
 ## `ActionRecorder`
 
@@ -2392,6 +2392,7 @@ Written by SavestateBridge.cs, SavestateModule.cs; info / warning.
 - info `Savestate: start state of '<s.Id>' is now <s.StartState> - route <..>.`
 - info `Savestate: start state of '<s.Id>' is now the slot's own save (a run preset, <name>, <..>) - <s.StartState>.`
 - warning `Savestate: the start state file of '<s.Id>' is not the one the segment expects (<s.StartState>) - recapture it to make it so.`
+- warning `Savestate: watching for late pickups failed: <ex.Message>`
 
 ## `Savestate after restoring`
 

@@ -1882,6 +1882,8 @@ namespace ForestOverlay.Game
         private static MethodInfo _unlockSlot;           // PlayerInventory.UnlockEquipmentSlot(EquipmentSlot)
         private static MethodInfo _equipView;            // PlayerInventory.Equip(InventoryItemView, bool)
         private static MethodInfo _amountOf;             // PlayerInventory.AmountOf(int, bool)
+        private static MethodInfo _removeItem;           // PlayerInventory.RemoveItem(int, int, bool, bool)
+        private static FieldInfo _possessed, _possessedId, _possessedAmount;   // PlayerInventory._possessedItems, InventoryItem._itemId, _amount
         private static MethodInfo _addItem;              // PlayerInventory.AddItem(int, int, bool, bool, ItemProperties)
         private static MethodInfo _applyEffects;         // ItemUtils.ApplyEffectsToStats(StatEffect[], bool, int)
         private static PropertyInfo _viewItem;           // InventoryItemView.ItemCache
@@ -1923,6 +1925,11 @@ namespace ForestOverlay.Game
             _slotIds = inv.GetField("_equipmentSlotsIds", inst);
             _unlockSlot = MethodPick.Find(inv, inst, "UnlockEquipmentSlot", "EquipmentSlot");
             _amountOf = inv.GetMethod("AmountOf", inst, null, new[] { typeof(int), typeof(bool) }, null);
+            _removeItem = MethodPick.Find(inv, inst, "RemoveItem", "Int32", "Int32", "Boolean", "Boolean");
+            _possessed = inv.GetField("_possessedItems", inst);
+            Type possession = GameBridge.FindGameType("TheForest.Items.Inventory.InventoryItem");
+            _possessedId = possession != null ? possession.GetField("_itemId", inst) : null;
+            _possessedAmount = possession != null ? possession.GetField("_amount", inst) : null;
             _addItem = MethodPick.Find(inv, inst, "AddItem", "Int32", "Int32", "Boolean", "Boolean", "ItemProperties");
             Type view = GameBridge.FindGameType("TheForest.Items.Inventory.InventoryItemView");
             if (view != null)
@@ -1982,6 +1989,9 @@ namespace ForestOverlay.Game
             }
 
             int[] saved = _slotIds.GetValue(inv) as int[];
+            // The bag as the load left it (TakeExtra).
+            Dictionary<int, int> bag = Bag(inv);
+            int foreign = 0;
             string body = "";
             if (saved != null)
             {
@@ -2000,6 +2010,7 @@ namespace ForestOverlay.Game
                 yield return null;
                 if (stale()) yield break;
             }
+            foreign = IdInSlot(0);
             if (PutAwayForeign(inv, saved, wanted))
             {
                 // The lighter's put-away is animated and empties the slot at
@@ -2077,8 +2088,57 @@ namespace ForestOverlay.Game
             if (!any) sb.Append(" nothing");
             sb.Append(", ").Append((int)((Time.realtimeSinceStartup - loaded) * 1000f)).Append(" ms after the load");
             if (body.Length > 0) sb.Append(", ").Append(body);
+            string extra = TakeExtra(inv, bag, saved, wanted, foreign, nameOf);
+            if (extra.Length > 0) sb.Append(", ").Append(extra);
             if (error != null) sb.Append(" | failed: ").Append(error);
             done(sb.ToString());
+        }
+
+        private static Dictionary<int, int> Bag(object inv)
+        {
+            Dictionary<int, int> d = new Dictionary<int, int>();
+            IList list = _possessed != null && _possessedId != null && _possessedAmount != null ? _possessed.GetValue(inv) as IList : null;
+            for (int i = 0; list != null && i < list.Count; i++)
+            {
+                if (list[i] == null) continue;
+                int id = (int)_possessedId.GetValue(list[i]), had;
+                d.TryGetValue(id, out had);
+                d[id] = had + (int)_possessedAmount.GetValue(list[i]);
+            }
+            return d;
+        }
+
+        // A hand's item was drawn from the bag of before the load. Kept
+        // through a load whose save has it in the bag (a capture with the
+        // book open), or put away after the load (a stick pulled out during
+        // it swaps the axe into the loaded bag), it is one too many: two
+        // plane axes (bridge, 2026-12-21). One each, of the hands' items only.
+        private string TakeExtra(object inv, Dictionary<int, int> bag, int[] saved, List<int> wanted, int foreign, Func<int, string> nameOf)
+        {
+            if (_removeItem == null || _possessed == null) return "";
+            string taken = "";
+            try
+            {
+                List<int> ids = new List<int>();
+                for (int i = 0; saved != null && i < saved.Length; i++) if (!ids.Contains(saved[i])) ids.Add(saved[i]);
+                for (int i = 0; wanted != null && i < wanted.Count; i++) if (!ids.Contains(wanted[i])) ids.Add(wanted[i]);
+                if (!ids.Contains(foreign)) ids.Add(foreign);
+                Dictionary<int, int> now = Bag(inv);
+                List<int> held = HeldIds();
+                for (int i = 0; i < ids.Count; i++)
+                {
+                    int was, has;
+                    bag.TryGetValue(ids[i], out was);
+                    now.TryGetValue(ids[i], out has);
+                    if (ids[i] <= 0 || has <= 0) continue;
+                    bool inSlot = saved != null && Array.IndexOf(saved, ids[i]) >= 0;
+                    if (HandPlan.TooMany(was, inSlot, has + (held.Contains(ids[i]) ? 1 : 0)) == 0) continue;
+                    if ((bool)_removeItem.Invoke(inv, new object[] { ids[i], 1, false, false }))
+                        taken += (taken.Length > 0 ? ", " : "one too many taken out of the bag: ") + nameOf(ids[i]);
+                }
+            }
+            catch (Exception ex) { return "checking the bag failed (" + (ex.InnerException ?? ex).Message + ")"; }
+            return taken;
         }
 
         // With the saved ids taken, the game's step no longer tells the

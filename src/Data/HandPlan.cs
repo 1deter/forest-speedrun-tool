@@ -40,6 +40,17 @@ namespace ForestOverlay.Data
             return steps;
         }
 
+        /// How many of an item the bag holds too many once the hands are
+        /// back. `bagAtLoad` = in the bag as the load left it, `inSlot` = the
+        /// save has one in a slot beside those, `now` = bag and hands. What
+        /// a hand held through the load, or put away after it, came from
+        /// the bag of before the load, so it is one more than the save has.
+        public static int TooMany(int bagAtLoad, bool inSlot, int now)
+        {
+            int extra = now - bagAtLoad - (inSlot ? 1 : 0);
+            return extra > 0 ? extra : 0;
+        }
+
         private static void Add(List<Step> steps, int slot, int id, List<int> held)
         {
             if (id <= 0 || (held != null && held.Contains(id))) return;

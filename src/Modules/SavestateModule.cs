@@ -1269,7 +1269,6 @@ namespace ForestOverlay.Modules
                 // placed pickup taken before the capture, as in a Full load (T-0066).
                 SavestateFile otherWorld = r.Ok && file != null && file.Pickups != null && file.Pickups.Count > 0 &&
                                            !LitFires.SameWorld(file.Bushes, NatureKeeper.WorldKey()) ? file : null;
-                if (otherWorld != null) Ctx.Runner.StartCoroutine(RemoveLatePickups(otherWorld));
                 if (r.Ok && presentPickups != null) Ctx.Runner.StartCoroutine(LogNewPickups(presentPickups, what, OlderThanNewest(), otherWorld));
                 // Our streaming force-unload re-creates the story spots' pickups (T-0066).
                 if (r.Ok && file != null && unloadStreaming)
@@ -1630,6 +1629,12 @@ namespace ForestOverlay.Modules
         // T-1046: two frames after the restore (Destroy has landed, the hitch
         // of the restore is not over), and every removal reads one search of
         // the world instead of making its own; the listing only on request.
+        private void SearchPickups(bool sleepersToo)
+        {
+            try { if (sleepersToo) _keeper.SearchAll(); else _keeper.Search(); }
+            catch (Exception ex) { Ctx.Log.LogWarning("Savestate: searching the world's pickups failed: " + ex.Message); }
+        }
+
         private IEnumerator LogNewPickups(HashSet<string> present, string what, Func<bool> stale, SavestateFile otherWorld = null)
         {
             bool early = PerfPatches.RestoreLessLateWork;
@@ -1638,16 +1643,13 @@ namespace ForestOverlay.Modules
             else yield return new WaitForSecondsRealtime(0.5f);
             if (stale()) yield break;
 
+            if (early || otherWorld != null) SearchPickups(otherWorld != null);
             if (otherWorld != null)
             {
                 RemoveTakenPickups(otherWorld, false, "Savestate restore " + what);
+                Ctx.Runner.StartCoroutine(RemoveLatePickups(otherWorld, stale));
                 yield return null;   // let Destroy land before the listing below
-            }
-
-            if (early)
-            {
-                try { _keeper.Search(); }
-                catch (Exception ex) { Ctx.Log.LogWarning("Savestate: searching the world's pickups failed: " + ex.Message); }
+                if (stale()) yield break;
             }
 
             // Spears thrown or dropped since the capture (author, 2026-09-24:
@@ -2106,9 +2108,10 @@ namespace ForestOverlay.Modules
                             (Time.realtimeSinceStartup - start).ToString("F1") + " s" +
                             (missing.Length > 0 ? " - gave up waiting for " + missing : " until the captured scenes were loaded") +
                             (rope.Length > 0 ? " | " + rope : "") + ".");
+            SearchPickups(true);
             RemoveTakenPickups(f, false);
             RemakeDropped(f);
-            Ctx.Runner.StartCoroutine(RemoveLatePickups(f));
+            Ctx.Runner.StartCoroutine(RemoveLatePickups(f, OlderThanNewest()));
             // A load regrows every bush; the ones cut at capture go again.
             string again = f != null ? _nature.ApplyCuts(f.CutBushes) : "";
             if (again.Length > 0) Ctx.Log.LogInfo("Savestate after the load: " + again + ".");
@@ -2265,18 +2268,32 @@ namespace ForestOverlay.Modules
         }
 
         // A cave's pickups can switch on after the first pass (maks: cave 5's
-        // coins came back while bones and booze were removed), and
-        // FindObjectsOfType sees active objects only - so look again.
-        private IEnumerator RemoveLatePickups(SavestateFile f)
+        // coins came back while bones and booze were removed). They used to
+        // be looked for with ten walks of the world, one a second: a ~30 ms
+        // hitch each, after every restart of a spot captured in an earlier
+        // session (T-1046). SearchAll already knows the ones switched off,
+        // so only those are watched, and a pass runs once some came on.
+        private IEnumerator RemoveLatePickups(SavestateFile f, Func<bool> stale)
         {
             if (f == null || f.Pickups == null || f.Pickups.Count == 0 || f.Areas.Length == 0) yield break;
-            for (int i = 0; i < 10; i++)
+            float from = Time.realtimeSinceStartup;
+            bool seen = false;
+            while (Time.realtimeSinceStartup - from < 10f)
             {
-                yield return new WaitForSeconds(1f);
-                RemoveTakenPickups(f, true);
+                yield return new WaitForSeconds(0.5f);
+                if (stale()) yield break;
+                int n = 0;
+                try { n = _keeper.SeenLate(); }
+                catch (Exception ex) { Ctx.Log.LogWarning("Savestate: watching for late pickups failed: " + ex.Message); yield break; }
+                // One pass for all that come on together.
+                if (n > 0) { seen = true; continue; }
+                if (seen) RemoveTakenPickups(f, true);
+                seen = false;
             }
+            if (seen) RemoveTakenPickups(f, true);
         }
 
+        // Reads the restore's search when there is one (PickupKeeper.Search).
         private void RemoveTakenPickups(SavestateFile f, bool late, string restorePrefix = null)
         {
             if (f == null || f.Pickups == null || f.Pickups.Count == 0 || f.Areas.Length == 0) return;
@@ -2286,7 +2303,10 @@ namespace ForestOverlay.Modules
                 if (scenes.Count == 0) return;
                 Dictionary<int, int> counts = new Dictionary<int, int>();
                 int[] skipped = new int[3];
-                int n = _keeper.RemoveTakenAfterLoad(new HashSet<string>(f.Pickups), scenes, counts, skipped, new Vector3(f.X, f.Y, f.Z));
+                int n = _keeper.Shared(delegate
+                {
+                    return _keeper.RemoveTakenAfterLoad(new HashSet<string>(f.Pickups), scenes, counts, skipped, new Vector3(f.X, f.Y, f.Z));
+                });
                 string kept = skipped[0] + skipped[1] + skipped[2] == 0 ? "" :
                     " Not at capture but kept: " + skipped[0] + " with an identifier, " + skipped[1] +
                     " clone(s), " + skipped[2] + " in scenes not loaded at capture.";

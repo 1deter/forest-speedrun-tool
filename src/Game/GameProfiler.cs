@@ -28,7 +28,8 @@ namespace ForestOverlay.Game
     // Unity calls an inherited Update - in the game's assemblies (not
     // Unity's, the runtime's or ours). Plus `Diagnostics.GameProfilerExtra`
     // ("Type::Method", "Type::*", or "*::Name" = that method on every game
-    // type, e.g. "*::MoveNext" for the coroutines) to drill in. A hooked
+    // type, e.g. "*::MoveNext" for the coroutines; "overlay::MoveNext" = the
+    // same on our own types) to drill in. A hooked
     // method that runs another (StartCoroutine runs the first step at once)
     // counts it in both. Hooking and
     // unhooking run a few milliseconds a frame, so switching it costs no
@@ -69,6 +70,8 @@ namespace ForestOverlay.Game
         private static readonly ProfileTable Table = new ProfileTable();
         private static readonly Dictionary<long, int> Slots = new Dictionary<long, int>(new LongComparer());
         private static int _unknown;
+        // A call of 2 ms is kept with its frame (FrameTimer.Spikes names them).
+        private static readonly long LongTicks = Stopwatch.Frequency / 500;
 
         private readonly ManualLogSource _log;
         private readonly string _harmonyId;
@@ -138,6 +141,7 @@ namespace ForestOverlay.Game
         {
             if (_phase == Phase.Off || _phase == Phase.Unhooking) return;
             _pending.Clear();
+            FrameTimer.SpikeDetail = null;
             _phase = Phase.Unhooking;
             _phaseStart = Time.realtimeSinceStartup;
             _next = 0;
@@ -149,6 +153,7 @@ namespace ForestOverlay.Game
         {
             try { if (_harmony != null) _harmony.UnpatchSelf(); }
             catch (Exception) { }
+            FrameTimer.SpikeDetail = null;
             _hooked.Clear();
             _phase = Phase.Off;
         }
@@ -192,6 +197,7 @@ namespace ForestOverlay.Game
             _pending.Clear();
             _phase = Phase.On;
             Table.Reset();
+            FrameTimer.SpikeDetail = delegate(int frame) { return Table.LongIn(frame, Stopwatch.Frequency, 6); };
             _windowStart = Time.unscaledTime;
             _frames = 0;
             Status = "on: " + _hooked.Count + " methods hooked" + (_failed > 0 ? " (" + _failed + " failed)" : "") +
@@ -271,9 +277,11 @@ namespace ForestOverlay.Game
             {
                 // "*::Name": that method on every game type (coroutines:
                 // "*::MoveNext"); never "*::*".
-                bool every = more[i][0] == "*";
-                if (every && more[i][1] == "*") { missing += (missing.Length > 0 ? ", " : "") + "*::* (refused)"; continue; }
-                List<Type> ts = every ? AllGameTypes() : new List<Type>();
+                // "overlay::Name": on every type of ours.
+                bool ours = more[i][0] == "overlay";
+                bool every = more[i][0] == "*" || ours;
+                if (every && more[i][1] == "*") { missing += (missing.Length > 0 ? ", " : "") + more[i][0] + "::* (refused)"; continue; }
+                List<Type> ts = every ? AllTypes(ours) : new List<Type>();
                 if (!every)
                 {
                     Type one = FindType(more[i][0]);
@@ -327,13 +335,14 @@ namespace ForestOverlay.Game
             catch (Exception) { return false; }
         }
 
-        private static List<Type> AllGameTypes()
+        // The game's types, or the overlay's own.
+        private static List<Type> AllTypes(bool ours)
         {
             List<Type> list = new List<Type>();
             Assembly[] all = AppDomain.CurrentDomain.GetAssemblies();
             for (int a = 0; a < all.Length; a++)
             {
-                if (!GameAssembly(all[a])) continue;
+                if (ours ? !all[a].GetName().Name.StartsWith("ForestOverlay", StringComparison.Ordinal) : !GameAssembly(all[a])) continue;
                 Type[] ts;
                 try { ts = all[a].GetTypes(); }
                 catch (ReflectionTypeLoadException ex) { ts = ex.Types; }
@@ -408,7 +417,10 @@ namespace ForestOverlay.Game
             {
                 int slot;
                 if (__originalMethod != null && Slots.TryGetValue(__originalMethod.MethodHandle.Value.ToInt64(), out slot))
+                {
                     Table.Record(slot, ticks, heap);
+                    if (ticks >= LongTicks) Table.RecordLong(Time.frameCount, slot, ticks);
+                }
                 else _unknown++;
             }
             catch (Exception) { _unknown++; }
