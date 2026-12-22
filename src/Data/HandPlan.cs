@@ -27,6 +27,19 @@ namespace ForestOverlay.Data
             return live > 0 && (wanted == null || !wanted.Contains(live));
         }
 
+        /// The first equipment slot that is worn, not held (Item.EquipmentSlot: right hand, left hand, chest, feet).
+        public const int FirstWorn = 2;
+
+        /// The worn slots to empty: those with something the capture did not have on (T-1081).
+        /// `slots` = the item id in every equipment slot now, 0 for none; `wanted` null: not known.
+        public static List<int> TakeOff(List<int> slots, List<int> wanted)
+        {
+            List<int> off = new List<int>();
+            for (int i = FirstWorn; slots != null && i < slots.Count; i++)
+                if (PutAway(slots[i], wanted)) off.Add(i);
+            return off;
+        }
+
         /// The items to equip after the load: the save's slots (`saved`,
         /// null when it has none), then what the capture held that those
         /// slots lack; whatever is held already is left alone.

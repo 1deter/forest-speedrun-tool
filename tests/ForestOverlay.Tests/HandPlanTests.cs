@@ -46,6 +46,17 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void WornThingsTheCaptureLacksComeOff()
+        {
+            const int Rebreather = 143;
+            Assert.Equal(L(2), HandPlan.TakeOff(L(Bow, 0, Rebreather, 0), L(Axe)));      // T-1081
+            Assert.Empty(HandPlan.TakeOff(L(Bow, 0, Rebreather, 0), L(Rebreather)));      // worn at the capture: stays, the hands are not its business
+            Assert.Equal(L(2, 3), HandPlan.TakeOff(L(0, 0, Rebreather, Boots), null));   // not known: all, the save's slots go on after the load
+            Assert.Empty(HandPlan.TakeOff(L(Axe, Lighter, 0, 0), L()));
+            Assert.Empty(HandPlan.TakeOff(null, L()));
+        }
+
+        [Fact]
         public void SameHandsNeedNothing()
         {
             Assert.Empty(HandPlan.Build(new[] { Axe, Lighter, -1 }, L(Axe, Lighter), L(Axe, Lighter)));

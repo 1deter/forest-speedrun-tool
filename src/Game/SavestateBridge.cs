@@ -159,6 +159,7 @@ namespace ForestOverlay.Game
         private FieldInfo _itemViewsCache;        // PlayerInventory._inventoryItemViewsCache (id -> views)
         private FieldInfo _viewItemId;            // InventoryItemView._itemId
         private MethodInfo _equipById;            // PlayerInventory.Equip(int, bool)
+        private static MethodInfo _unequipSlot;   // PlayerInventory.UnequipItemAtSlot(slot, drop, stash, equipPrevious)
         private MethodInfo _isSlotLocked;         // PlayerInventory.IsSlotLocked(EquipmentSlot)
         private object _leftHandSlot;             // Item.EquipmentSlot.LeftHand
         private FieldInfo _lighterBusy;           // static LighterControler.IsBusy
@@ -1649,18 +1650,58 @@ namespace ForestOverlay.Game
         // lighter's own routine still running: both, as nothing is settled.
         private string StashChanged(List<int> wanted)
         {
-            if (wanted == null || HandsBusy()) { StashHands(); return ""; }
+            string worn = TakeOffWorn(wanted);
+            if (wanted == null || HandsBusy()) { StashHands(); return worn; }
             bool right = HandPlan.PutAway(IdInSlot(0), wanted), left = HandPlan.PutAway(IdInSlot(1), wanted);
             try
             {
                 object inv = _inventory != null ? _inventory.GetValue(null) : null;
-                if (inv == null) return "";
+                if (inv == null) return worn;
                 if (right && _stashWeapon != null) _stashWeapon.Invoke(inv, new object[] { false });
                 if (left && _stashLeftHand != null) _stashLeftHand.Invoke(inv, null);
             }
             catch (Exception ex) { _log.LogWarning("Savestate: stashing held items failed: " + (ex.InnerException ?? ex).Message); }
-            return right || left ? (right && left ? "both hands" : right ? "the right hand" : "the left hand") + " emptied for the capture's"
+            string hands = right || left ? (right && left ? "both hands" : right ? "the right hand" : "the left hand") + " emptied for the capture's"
                  : wanted.Count > 0 ? "hands kept as captured" : "";
+            return hands + (hands.Length > 0 && worn.Length > 0 ? ", " : "") + worn;
+        }
+
+        // What is worn, not held (the rebreather, on the chest): the game's step takes it off with the hands
+        // (HideAllEquiped), and that step is skipped here, so it stayed on after a Quick load to a spot
+        // saved without it (T-1081). Put in the bag, no previous item equipped. "" when nothing came off.
+        private string TakeOffWorn(List<int> ours)
+        {
+            if (_unequipSlot == null) return "";
+            try
+            {
+                object inv = Resolve() && _inventory != null ? _inventory.GetValue(null) : null;
+                Array slots = inv != null && _equipmentSlots != null ? _equipmentSlots.GetValue(inv) as Array : null;
+                if (slots == null) return "";
+                List<int> ids = new List<int>();
+                for (int i = 0; i < slots.Length; i++) ids.Add(IdInSlot(i));
+                List<int> off = HandPlan.TakeOff(ids, ours);
+                if (off.Count == 0) return "";
+                Type slot = _unequipSlot.GetParameters()[0].ParameterType;
+                string which = "";
+                // The loaded bag may be full already: no "can't carry more".
+                bool was = FullCapacityWatch.Equipping;
+                FullCapacityWatch.Equipping = true;
+                try
+                {
+                    for (int i = 0; i < off.Count; i++)
+                    {
+                        _unequipSlot.Invoke(inv, new object[] { Enum.ToObject(slot, off[i]), false, true, false });
+                        which += (which.Length > 0 ? ", " : "") + "item " + ids[off[i]] + (IdInSlot(off[i]) == ids[off[i]] ? " still on" : "");
+                    }
+                }
+                finally { FullCapacityWatch.Equipping = was; }
+                return "taken off, not worn at the capture: " + which;
+            }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Savestate: taking off what is worn failed: " + (ex.InnerException ?? ex).Message);
+                return "";
+            }
         }
 
         private bool HandsMatch(List<int> wanted)
@@ -1933,6 +1974,7 @@ namespace ForestOverlay.Game
             const BindingFlags stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
             _slotIds = inv.GetField("_equipmentSlotsIds", inst);
             _unlockSlot = MethodPick.Find(inv, inst, "UnlockEquipmentSlot", "EquipmentSlot");
+            _unequipSlot = MethodPick.Find(inv, inst, "UnequipItemAtSlot", "EquipmentSlot", "Boolean", "Boolean", "Boolean");
             _amountOf = inv.GetMethod("AmountOf", inst, null, new[] { typeof(int), typeof(bool) }, null);
             _removeItem = MethodPick.Find(inv, inst, "RemoveItem", "Int32", "Int32", "Boolean", "Boolean");
             _possessed = inv.GetField("_possessedItems", inst);
@@ -2215,6 +2257,7 @@ namespace ForestOverlay.Game
             if (wanted != null) ours.AddRange(wanted);
             bool right = _stashWeapon != null && HandPlan.PutAway(IdInSlot(0), ours);
             bool left = _stashLeftHand != null && HandPlan.PutAway(IdInSlot(1), ours);
+            bool worn = TakeOffWorn(ours).Length > 0;   // on again while the load ran (the sea puts it on)
             try
             {
                 // The loaded bag may be full already: no "can't carry more".
@@ -2224,7 +2267,7 @@ namespace ForestOverlay.Game
             }
             catch (Exception ex) { _log.LogWarning("Savestate: stashing held items failed: " + (ex.InnerException ?? ex).Message); }
             finally { FullCapacityWatch.Equipping = false; }
-            return right || left;
+            return right || left || worn;
         }
 
         // PlayerInventory.EquipPreviousWeaponDelayed only sets a time 0.45 s
