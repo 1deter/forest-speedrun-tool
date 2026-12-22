@@ -3129,3 +3129,21 @@ finish counts as a new best.
   becomes the panel at 0%. The one difference: the current split's band
   is the panel's yellow, not dark. Replaces the first of the two
   transparent layouts of 2026-12-13; COMPACT stays.
+
+## Replays: the world's changes (author, 2026-12-22, project thread)
+
+- **The world stands with the replay** (author: "there's 3 things i noticed
+  that are moving while the replay is finished/paused: time of day / birds /
+  tree leaves"; T-1216). Paused, at the end or with the playhead held, the
+  game's time scale is 0; else it is the replay's speed. One lever instead
+  of a list of things to stop: wind, birds, water, clouds, particles and the
+  day all run on it. The camera, the bar and the replay's clock run on
+  unscaled time. The game's sounds pause with the world (thread's choice:
+  FMOD ignores the time scale, and a standing picture with running rain is
+  wrong); in slow motion they keep their own speed.
+- **Exceptions** (thread): at the start and for 1.5 s after a cave or lab
+  switch the game runs at 1 or more even in a paused replay, since it places
+  enemies and streams areas on its own time. The pause menu keeps its own 0
+  and 1.
+- **Never left behind:** `Game/WorldPace` lets go by itself when the replay
+  has not answered for five frames.

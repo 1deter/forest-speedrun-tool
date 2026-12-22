@@ -1,0 +1,34 @@
+namespace ForestOverlay.Data
+{
+    // ------------------------------------------------------------------
+    // How fast the game's own time runs under a replay (author, 2026-12-22:
+    // "there's 3 things i noticed that are moving while the replay is
+    // finished/paused"; T-1216, Game/WorldPace): at the replay's speed, and
+    // not at all while its clock stands. Pure: in the tests.
+    // ------------------------------------------------------------------
+    public static class ReplayPace
+    {
+        /// Leave the game's time scale as it is this frame.
+        public const float Leave = -1f;
+
+        /// `standing`: the replay's clock does not run (paused, at its end,
+        /// its playhead held). `settling`: something the game does in its own
+        /// time is still under way (the start's enemies being placed, a cave
+        /// streaming in): it gets its time, or it would never be done, and a
+        /// faster scale (`now`) is its own, a cutscene's fast-forward.
+        /// `pauseMenu`: the game's pause menu is up and stops time itself.
+        public static float Scale(bool standing, float speed, bool settling, bool pauseMenu, float now)
+        {
+            if (pauseMenu) return Leave;
+            if (settling) return now < 1f ? 1f : Leave;
+            return standing ? 0f : speed;
+        }
+
+        /// The physics step for a time scale: finer in slow motion, or things
+        /// that fall would move five times a second at a tenth of the speed.
+        public static float FixedStep(float normal, float scale)
+        {
+            return scale > 0f && scale < 1f ? normal * scale : normal;
+        }
+    }
+}

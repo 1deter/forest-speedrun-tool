@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-308 prefixes from 1531 log calls.
+309 prefixes from 1536 log calls.
 
 ## `ActionRecorder`
 
@@ -2162,6 +2162,17 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: start restored, <..>.`
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
 - info `Replay camera: hands put back - <note>.`
+
+## `Replay world`
+
+Meaning: The game's own time under a replay (T-1216): it stands and runs with the replay from here, is let go at the end, or why the sounds or the time could not follow.
+Written by WorldPace.cs; info / warning.
+
+- warning `Replay world: FMOD's setPaused not found - the sounds go on while a replay stands.`
+- info `Replay world: the game's time follows the replay (was x<..>).`
+- info `Replay world: the game's time is its own again (x<..>).`
+- warning `Replay world: the replay stopped answering - the game's time runs again.`
+- warning `Replay world: the sounds could not be <..>: <..>`
 
 ## `ReplayButtons`
 
