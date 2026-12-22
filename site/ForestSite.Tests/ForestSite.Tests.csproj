@@ -22,4 +22,8 @@
     <None Include="speedrun-categories.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\..\tests\ForestOverlay.Tests\EveryKind.cs" Link="EveryKind.cs" />
+  </ItemGroup>
+
 </Project>

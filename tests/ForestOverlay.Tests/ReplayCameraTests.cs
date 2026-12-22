@@ -183,28 +183,6 @@ namespace ForestOverlay.Tests
         // --- the views ---------------------------------------------------------------
 
         [Fact]
-        public void ChaseIsBehindAboveAndLooksAtTheGhost()
-        {
-            GhostPose g = default(GhostPose);
-            g.P = new Vector3(10f, 5f, 10f);
-            g.Yaw = 90f;   // facing east
-            CamPose c = ReplayCamera.Chase(g);
-            Assert.True(c.Position.x < g.P.x - 3f);
-            Assert.True(c.Position.y > g.P.y + 1f);
-            Assert.Equal(g.P.z, c.Position.z, 3);
-            Assert.Equal(90f, c.Yaw, 2);
-            Assert.True(c.Pitch > 0f && c.Pitch < 45f);   // looking a little down
-
-            // The whole body is in a 60 degree view (T-0979): head and feet within 30 of the middle.
-            for (int s = -1; s <= 1; s += 2)
-            {
-                float pitch = 0f, yaw = 0f;
-                ReplayCamera.LookAt(c.Position, g.P + new Vector3(0f, s * GhostBody.FeetBelow, 0f), ref pitch, ref yaw);
-                Assert.InRange(pitch - c.Pitch, -29f, 29f);
-            }
-        }
-
-        [Fact]
         public void FirstPersonIsAtTheRecordedEye()
         {
             GhostPose g = default(GhostPose);
@@ -216,57 +194,6 @@ namespace ForestOverlay.Tests
             Assert.Equal(89f, c.Pitch, 3);
             g.HasLook = false;
             Assert.Equal(2f + ReplayCamera.DefaultEye, ReplayCamera.FirstPerson(g).Position.y, 3);
-        }
-
-        [Fact]
-        public void TrajectoryFramesThePathSideOn()
-        {
-            // A boost: 20 m/s east and up, falling back - an arc.
-            Attempt a = new Attempt();
-            for (int i = 0; i <= 180; i++)
-            {
-                float t = i / 30f;
-                RunSample s;
-                s.T = t;
-                s.P = new Vector3(20f * t, 15f * t - 8f * t * t, 0f);
-                s.Speed = 20f;
-                a.Samples.Add(s);
-            }
-            a.Duration = 6f;
-            Vector3[] window = new Vector3[64];
-            int count;
-            const float vfov = 60f, aspect = 16f / 9f;
-            CamPose c = ReplayCamera.Trajectory(a, 2f, ReplayCamera.TrajectoryBack, ReplayCamera.TrajectoryAhead, vfov, aspect, 90f, window, out count);
-            Assert.True(count > 10 && count <= window.Length);
-
-            // Side-on: the camera is off to the side of the travel (z), not behind it.
-            Assert.True(Math.Abs(c.Position.z) > 20f);
-            Vector3 f = ReplayCamera.Direction(c.Pitch, c.Yaw);
-            Vector3 r = ReplayCamera.Right(c.Yaw);
-            Vector3 u = ReplayCamera.Up(c.Pitch, c.Yaw);
-            double tanV = Math.Tan(vfov * 0.5 * Math.PI / 180.0), tanH = tanV * aspect;
-            for (int i = 0; i < count; i++)
-            {
-                Vector3 d = window[i] - c.Position;
-                float depth = Dot(d, f);
-                Assert.True(depth > 0f);
-                Assert.True(Math.Abs(Dot(d, r)) / depth <= tanH, "point " + i + " off the side");
-                Assert.True(Math.Abs(Dot(d, u)) / depth <= tanV, "point " + i + " off the top / bottom");
-            }
-            Assert.Equal(0f, window[0].x, 2);           // from t - 2 = 0
-            Assert.Equal(120f, window[count - 1].x, 1); // to the run's end (t + 4 = 6)
-        }
-
-        [Fact]
-        public void TrajectoryOfAStandingRunKeepsItsDistance()
-        {
-            Attempt a = new Attempt();
-            for (int i = 0; i < 10; i++) { RunSample s; s.T = i / 30f; s.P = new Vector3(5f, 0f, 5f); s.Speed = 0f; a.Samples.Add(s); }
-            a.Duration = 0.3f;
-            int count;
-            CamPose c = ReplayCamera.Trajectory(a, 0.1f, 2f, 4f, 60f, 1.5f, 0f, new Vector3[8], out count);
-            float dx = c.Position.x - 5f, dz = c.Position.z - 5f;
-            Assert.True(Math.Sqrt(dx * dx + dz * dz) >= ReplayCamera.TrajectoryMinDistance - 0.01);
         }
 
         // --- smoothing and the clock --------------------------------------------------

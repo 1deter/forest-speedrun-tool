@@ -960,6 +960,12 @@ namespace ForestOverlay.Game
         public Vector3[] FailedLine;
         public int FailedCount;
 
+        /// How far under their points the run lines are drawn (metres): the
+        /// live lines GhostBody.LineDrop, from the recorded capsule centre
+        /// to just over the feet; the preview's are on its ground already (0).
+        /// The ghost's marker stands on the line; the figure has its own feet.
+        public float LineDrop;
+
         public bool HasGhost;
         public Vector3 GhostPosition;
 
@@ -969,11 +975,6 @@ namespace ForestOverlay.Game
         public bool DrawFigure;
         public readonly Vector3[] FigureVerts = new Vector3[ForestOverlay.Data.GhostFigure.Vertices];
         public int FigureCount;
-
-        /// The replay camera's trajectory view: the stretch of the
-        /// comparison it frames, drawn bright over the line.
-        public readonly Vector3[] PathWindow = new Vector3[96];
-        public int PathCount;
 
         /// Checkpoint markers on the comparison line (T-0371): where its run
         /// reached each split and its end. A dot with a dark ring each
@@ -1023,7 +1024,6 @@ namespace ForestOverlay.Game
         public static readonly Color CurrentColour = new Color(1f, 0.95f, 0.35f, 0.9f);
         public static readonly Color GhostColour = new Color(1f, 0.35f, 0.75f, 1f);
         public static readonly Color FailedColour = new Color(1f, 0.3f, 0.25f, 0.75f);
-        private static readonly Color PathColour = new Color(1f, 1f, 1f, 0.95f);
 
         // ------------------------------------------------------------------
         // Ribbons, not GL lines (T-0368): a GL line is always 1 px on D3D11,
@@ -1071,7 +1071,7 @@ namespace ForestOverlay.Game
         private void OnEnable() { try { if (Target == null) LatePass.Register(this); } catch (Exception ex) { Lifecycle.Fail("RunLineBehaviour.OnEnable", ex); } }
         private void OnDisable() { try { LatePass.Unregister(this); } catch (Exception ex) { Lifecycle.Fail("RunLineBehaviour.OnDisable", ex); } }
         private void LateUpdate() { try { if (Target == null) LatePass.Sync(DrawTarget.View()); } catch (Exception ex) { Lifecycle.Fail("RunLineBehaviour.LateUpdate", ex); } }
-        public bool WantsLateDraw { get { return Show && (ReferenceCount >= 2 || CurrentCount >= 2 || FailedCount >= 2 || HasGhost || PathCount >= 2 || ExtraN > 0); } }
+        public bool WantsLateDraw { get { return Show && (ReferenceCount >= 2 || CurrentCount >= 2 || FailedCount >= 2 || HasGhost || ExtraN > 0); } }
         public void DrawLate(Camera camera) { DrawLines(camera); }
 
         private void OnRenderObject()
@@ -1115,13 +1115,13 @@ namespace ForestOverlay.Game
             LastPoints = 0;
             _ribbon.Begin();
 
+            float drop = LineDrop;
             AddLine(ReferenceLine, ReferenceStart, ReferenceCount, Faded(ReferenceColour, ReferenceOpacity),
-                    BySpeed ? ReferenceSpeeds : null);
+                    BySpeed ? ReferenceSpeeds : null, drop);
             for (int x = 0; x < ExtraN && x < ExtraLine.Length; x++)
-                AddLine(ExtraLine[x], 0, ExtraCount[x], Faded(ExtraColours[x % ExtraColours.Length], ExtraOpacity));
-            AddLine(CurrentLine, 0, CurrentCount, Faded(CurrentColour, Opacity));
-            AddLine(FailedLine, 0, FailedCount, Faded(FailedColour, Opacity));
-            AddLine(PathWindow, 0, PathCount, PathColour);
+                AddLine(ExtraLine[x], 0, ExtraCount[x], Faded(ExtraColours[x % ExtraColours.Length], ExtraOpacity), null, drop);
+            AddLine(CurrentLine, 0, CurrentCount, Faded(CurrentColour, Opacity), null, drop);
+            AddLine(FailedLine, 0, FailedCount, Faded(FailedColour, Opacity), null, drop);
 
             if (HasGhost)
             {
@@ -1135,7 +1135,7 @@ namespace ForestOverlay.Game
                 {
                     // A small upright marker reads better than a dot at
                     // distance, and shows height difference at a glance.
-                    MarkerLines(GhostPosition, 0.45f, 1.8f);
+                    MarkerLines(new Vector3(GhostPosition.x, GhostPosition.y - drop, GhostPosition.z), 0.45f, 1.8f);
                     for (int i = 0; i < _marker.Length; i += 2) AddLine(_marker, i, i + 2, ghost);
                 }
             }
@@ -1170,16 +1170,17 @@ namespace ForestOverlay.Game
 
         /// One polyline into the meshes: its strips (Data/RibbonPath), a row
         /// of six vertices per point (Game/RibbonMesh).
-        private void AddLine(Vector3[] points, int start, int count, Color colour) { AddLine(points, start, count, colour, null); }
+        private void AddLine(Vector3[] points, int start, int count, Color colour) { AddLine(points, start, count, colour, null, 0f); }
 
         /// `speeds` (index-aligned with points, or null): the colour's red,
         /// green and blue follow SpeedRamp per point, the alpha stays.
-        private void AddLine(Vector3[] points, int start, int count, Color colour, float[] speeds)
+        /// `drop`: drawn that many metres under the points (LineDrop).
+        private void AddLine(Vector3[] points, int start, int count, Color colour, float[] speeds, float drop)
         {
             if (points == null || count - start < 2) return;
 
             _path.Clear();
-            _path.Add(points, speeds, start, count);
+            _path.Add(points, speeds, start, count, drop);
             LastPoints += _path.Count;
 
             Color32 full = colour;

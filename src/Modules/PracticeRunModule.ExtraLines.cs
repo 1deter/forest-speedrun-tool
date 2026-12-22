@@ -193,7 +193,7 @@ namespace ForestOverlay.Modules
             if (_xName[i] != name) { _xName[i] = name; _xTag[i].text = name; _xTagW[i] = -1f; }
             if (ReferenceEquals(_xRun[i], run)) return;
             _xRun[i] = run;
-            if (_xBuf[i] == null) _xBuf[i] = new LineBuffer();
+            if (_xBuf[i] == null) _xBuf[i] = new LineBuffer { Ground = LineGround };
             _xBuf[i].Clear();
             if (run != null) _xBuf[i].Sync(run.Samples);
             _xPickKey = -1;
@@ -277,7 +277,11 @@ namespace ForestOverlay.Modules
                 }
                 if (e - s < 2) continue;
                 int idx; float u, d; Vector3 p;
-                if (!LineAim.Nearest(pts, s, e, eye, fwd, right, up, near, out idx, out u, out p, out d)) continue;
+                // The lines are drawn LineDrop under their points (at the feet): the eye as far
+                // over them is the same aim, and the place found is moved down onto the drawn line.
+                Vector3 over = new Vector3(eye.x, eye.y + _lines.LineDrop, eye.z);
+                if (!LineAim.Nearest(pts, s, e, over, fwd, right, up, near, out idx, out u, out p, out d)) continue;
+                p.y -= _lines.LineDrop;
                 float px = d * k;
                 _xAimPos[i] = p;
                 _xAimPx[i] = px;
@@ -340,7 +344,9 @@ namespace ForestOverlay.Modules
             }
             if (n > 0)
             {
-                ReplayLabels.Stack(_xCx, _xTop, _xW, _xH, _xShown, n, ReplayLabels.Gap);
+                // the checkpoint labels (placed just before, this repaint) stay put: a tag moves up past them
+                ReplayLabels.Stack(_xCx, _xTop, _xW, _xH, _xShown, n, ReplayLabels.Gap,
+                                   _markX, _markTop, _markW, _markH, _markShown, _markPlaced);
                 for (int s = 0; s < n; s++)
                 {
                     int i = _xSlot[s];

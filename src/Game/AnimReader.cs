@@ -23,8 +23,11 @@ namespace ForestOverlay.Game
         private readonly InventoryReader _inventory;
         private readonly int[] _held = new int[8];
 
-        public AnimReader(InventoryReader inventory)
+        private readonly HeldFxReader _fx;
+
+        public AnimReader(InventoryReader inventory, BepInEx.Logging.ManualLogSource log)
         {
+            _fx = new HeldFxReader(log);
             _inventory = inventory;
         }
 
@@ -104,6 +107,7 @@ namespace ForestOverlay.Game
             int n = _inventory != null ? _inventory.EquipmentIds(_held) : 0;
             if (s.Held.Length != n) s.Held = new int[n];   // once: the slot count is fixed
             Array.Copy(_held, s.Held, n);
+            s.Fx = player != null ? _fx.Read(player, _held, n) : null;
             return true;
         }
 

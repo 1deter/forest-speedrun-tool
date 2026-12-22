@@ -1,0 +1,550 @@
+==== shark-circling t 374.8
+root = shark_base(Clone)001 active True
+root comps = Transform Animator Rigidbody Fish BoxCollider animalSpawnFunctions CoopAnimalServer CoopAnimal clsragdollify CoopMecanimReplicator AnimalTypeTrigger
+PLACE . = pos (1112.96, 23.22, 1427.79) euler (354, 332, 0) local (1112.96, 23.22, 1427.79) localEuler (354, 332, 0) scale (8.60, 8.60, 8.60)
+ANIM . ctrl = sharkController layers 1 cull CullUpdateTransforms rootMotion True
+ANIM . on = True speed 0.50
+ANIM . L0 = Base Layer w 0.0 state 117544668 clip swimForward t 0.74 loop True
+ANIM . par Direction = Float 1.43
+ANIM . par Dead = Bool False
+ANIM . par attackTrigger = Trigger False
+ANIM . par attackFloat = Float 0.00
+ANIM . par attackBool = Bool False
+ANIM . par hit = Bool False
+RB . = kinematic True gravity False cc None
+MB . Fish = on
+F Fish.ragdoll = shark_base(Clone)001#-174646
+F Fish.controlScript = sharkSpawner#692594
+F Fish.typeShark = True
+F Fish.typeCaveFish = False
+F Fish.collideMask = LayerMask
+F Fish.health = 30
+F Fish.Speed = 4
+F Fish.initSpeed = 4
+F Fish.rotateSpeed = 1
+F Fish.initRotateSpeed = 1
+F Fish.blendSpeed = 4
+F Fish.minMagnitude = 0.05
+F Fish.currentY = 23.22
+F Fish.lastY = 23.22
+F Fish.direction = (-0.65, 0.00, 0.76)
+F Fish.PlayerPos = (0.00, 0.00, 0.00)
+F Fish.oceanTr = OceanHeight#536130
+F Fish.oceanHeight = 0.701
+F Fish.oceanOffset = -0.4
+F Fish.oceanCheck = True
+F Fish.fishPos = (1112.96, 23.22, 1427.79)
+F Fish.spawnDist = 36.5
+F Fish.Dead = False
+F Fish.Flee = False
+F Fish.home = False
+F Fish.attack = False
+F Fish.attackCoolDown = False
+F Fish.hitBool = False
+F Fish.spearedBool = False
+F Fish.swimBiteHash = 553321453
+F Fish.distance = 0
+F Fish.MyTrigger = null
+F Fish.Blood = null
+F Fish.Speared = codSpeared#67708
+F Fish.MyBody = temp_shark_mid#-174672
+F Fish.mySkin = temp_shark_mid#-174672
+F Fish.fishTypeMesh = [0]
+F Fish.fishTypeMat = [0]
+F Fish.fishTypeInt = 0
+F Fish.fishPrefabTypeInt = 0
+F Fish.fishNatureGuideValue = 0
+F Fish.dieEvent = 
+F Fish.sharkAttackEvent = event:/ambient/fauna/shark/shark_attack
+F Fish.spawner = sharkSpawner#311454
+F Fish.animator = shark_base(Clone)001#-174632
+F Fish.tr = shark_base(Clone)001#-174630
+F Fish.lastRotation = (354, 332, 0)
+F Fish.desiredRotation = (339, 323, 0)
+F Fish.desiredDirection = (0.00, 0.00, 1.00)
+F Fish.diff = (-0.61, 0.39, 0.80)
+F Fish.lastDir = (-0.56, 0.36, 0.74)
+F Fish.currentDir = (-0.47, 0.09, 0.88)
+F Fish.tempPos = (0.00, 0.00, 0.00)
+F Fish.absDir = 0.143
+F Fish.absDirX = 0
+F Fish.smoothedDir = 1.427
+F Fish.randScale = 0
+F Fish.collideDist = 0
+F Fish.checkPos = (1103.64, 24.91, 1446.66)
+F Fish.depthFactor = 0.538
+F Fish.depthFactorTarget = 0.555
+F Fish.changeDepthDelay = 379.047
+F Fish.swimDepth = 24.959
+F Fish.finalDepth = 23.22
+F Fish.rb = shark_base(Clone)001#-174634
+F Fish.col = shark_base(Clone)001#-174638
+F Fish.hit = RaycastHit
+F Fish.pos = (0.00, 0.00, 0.00)
+F Fish.initBool = True
+F Fish.exploded = False
+F Fish.hitBlock = False
+F Fish.<controller>k__BackingField = sharkSpawner#692594
+COL . BoxCollider = off trigger layer Default tag animalRoot
+MB . animalSpawnFunctions = on
+F animalSpawnFunctions.lizard = False
+F animalSpawnFunctions.turtle = False
+F animalSpawnFunctions.rabbit = False
+F animalSpawnFunctions.fish = True
+F animalSpawnFunctions.tortoise = False
+F animalSpawnFunctions.raccoon = False
+F animalSpawnFunctions.deer = False
+F animalSpawnFunctions.squirrel = False
+F animalSpawnFunctions.boar = False
+F animalSpawnFunctions.crocodile = False
+F animalSpawnFunctions.meshRenderer = temp_shark_mid#-174672
+F animalSpawnFunctions.snowMat = null
+F animalSpawnFunctions.defaultMat = null
+F animalSpawnFunctions.ai = null
+F animalSpawnFunctions.fishAi = shark_base(Clone)001#-174636
+F animalSpawnFunctions.animator = shark_base(Clone)001#-174632
+F animalSpawnFunctions.spawnGo = null
+F animalSpawnFunctions.controller = null
+F animalSpawnFunctions.sceneInfo = AiMaster#735836
+F animalSpawnFunctions.thisTr = shark_base(Clone)001#-174630
+F animalSpawnFunctions.spawnInstance = null
+F animalSpawnFunctions.despawnDistance = 150
+F animalSpawnFunctions.playerDist = 57.017
+F animalSpawnFunctions.screenPos = (0.00, 0.00, 0.00)
+F animalSpawnFunctions.started = False
+F animalSpawnFunctions.initDespawnDistance = 150
+F animalSpawnFunctions.inTrap = False
+MB . CoopAnimalServer = on
+F CoopAnimalServer.NetworkContainerPrefab = shark_base_netcontainer#10798
+F CoopAnimalServer.NonPooled = False
+F CoopAnimalServer.MultiplayerPriority = 1
+F CoopAnimalServer._entity = null
+MB . CoopAnimal = on
+F CoopAnimal.rotationTransform = null
+F CoopAnimal.tr = shark_base(Clone)001#-174630
+F CoopAnimal.birdType = False
+F CoopAnimal.isSnow = False
+F CoopAnimal.smoothRotations = False
+F CoopAnimal.smoothTranslate = False
+F CoopAnimal.smoothRot = (0, 0, 0)
+F CoopAnimal.smoothPos = (0.00, 0.00, 0.00)
+F CoopAnimal.normalMat = null
+F CoopAnimal.snowMaterial = null
+F CoopAnimal.skin = null
+F CoopAnimal.bloodPropertyBlock = MaterialPropertyBlock
+F CoopAnimal._animator = shark_base(Clone)001#-174632
+F CoopAnimal.counted = False
+F CoopAnimal.snowStartHeight = 158.94
+F CoopAnimal.snowFadeLength = 10
+F CoopAnimal.MultiplayerPriority = 1
+F CoopAnimal._entity = null
+MB . clsragdollify = on
+F clsragdollify.vargamragdoll = shark_RAGDOLL_base#19986
+F clsragdollify.doCreepySkin = False
+F clsragdollify.animal = True
+F clsragdollify.fish = False
+F clsragdollify.bird = False
+F clsragdollify.bat = False
+F clsragdollify.burning = False
+F clsragdollify.alreadyBurnt = False
+F clsragdollify.spinRagdoll = False
+F clsragdollify.hackVelocity = False
+F clsragdollify.hitTr = null
+F clsragdollify.getVelocity = (0.00, 0.00, 0.00)
+F clsragdollify.ignoreScale = False
+F clsragdollify.bloodPropertyBlock = MaterialPropertyBlock
+F clsragdollify.fishScript = null
+F clsragdollify.enemyHealth = null
+F clsragdollify.animalHealth = null
+F clsragdollify.ast = null
+F clsragdollify.ca = shark_base(Clone)001#-174644
+MB . CoopMecanimReplicator = off
+F CoopMecanimReplicator.overrideLookup = null
+F CoopMecanimReplicator.TargetAnimator = shark_base(Clone)001#-174632
+F CoopMecanimReplicator.TransitionData = null
+F CoopMecanimReplicator.LayersToSync = [1] MecanimLayerConfig
+F CoopMecanimReplicator.TransitionOverrides = [0]
+F CoopMecanimReplicator.CrossFadeMultiplier = 0.9
+F CoopMecanimReplicator.isDummy = False
+F CoopMecanimReplicator.isPlayer = False
+F CoopMecanimReplicator.isNetPlayer = False
+F CoopMecanimReplicator.isAnimal = False
+F CoopMecanimReplicator.isBird = False
+F CoopMecanimReplicator.useEventBasedSync = False
+F CoopMecanimReplicator.eventDistanceThreshold = 0
+F CoopMecanimReplicator.intoBlock = -1227516076
+F CoopMecanimReplicator.farUpdateTimer = 0
+F CoopMecanimReplicator.playerUpdateTimer = 0
+F CoopMecanimReplicator.runHash = 790727023
+F CoopMecanimReplicator.walkHash = -1472183017
+F CoopMecanimReplicator.idleHash = -601574123
+F CoopMecanimReplicator.vis = null
+F CoopMecanimReplicator.setup = null
+F CoopMecanimReplicator.forceLayerSync = False
+F CoopMecanimReplicator._entity = null
+MB . AnimalTypeTrigger = on
+F AnimalTypeTrigger._type = GreatWhiteShark
+F AnimalTypeTrigger._enableBasedEvent = False
+F AnimalTypeTrigger._viewBasedEvent = True
+F AnimalTypeTrigger._plantType = False
+F AnimalTypeTrigger._inspectStartTime = 0
+F AnimalTypeTrigger._inspectLostStartTime = -1
+F AnimalTypeTrigger._doneInspect = False
+F AnimalTypeTrigger._startInspectAnimal = False
+F AnimalTypeTrigger._viewInspectTime = 375.054
+F AnimalTypeTrigger._viewInspectTime2 = 377.286
+F AnimalTypeTrigger._targetInViewCheck = False
+COL temp_head1/bodyCollision (2) CapsuleCollider = on layer Animal tag animalCollide
+RB temp_head1/bodyCollision (2) = kinematic True gravity False cc None
+MB temp_head1/bodyCollision (2) sharkHitReceiver = on
+F sharkHitReceiver.fishScript = shark_base(Clone)001#-174636
+REND temp_shark_mid = SkinnedMeshRenderer shown mesh temp_shark_mid bones 0 mat Shark seen True
+COL temp_spine1/bodyCollision (1) CapsuleCollider = on layer Animal tag animalCollide
+RB temp_spine1/bodyCollision (1) = kinematic True gravity False cc None
+MB temp_spine1/bodyCollision (1) sharkHitReceiver = on
+---- 5s-later t 381.6
+~ PLACE .: pos (1112.96, 23.22, 1427.79) euler (354, 332, 0) local (1112.96, 23.22, 1427.79) localEuler (354, 332, 0) scale (8.60, 8.60, 8.60) -> pos (1095.87, 32.91, 1455.92) euler (347, 344, 0) local (1095.87, 32.91, 1455.92) localEuler (347, 344, 0) scale (8.60, 8.60, 8.60)
+~ ANIM . on: True speed 0.50 -> True speed 1.00
+~ ANIM . L0: Base Layer w 0.0 state 117544668 clip swimForward t 0.74 loop True -> Base Layer w 0.0 state 117544668 clip swimRight t 1.82 loop True
+~ ANIM . par Direction: Float 1.43 -> Float -0.03
+~ F Fish.Speed: 4 -> 8
+~ F Fish.rotateSpeed: 1 -> 4
+~ F Fish.currentY: 23.22 -> 32.907
+~ F Fish.lastY: 23.22 -> 32.907
+~ F Fish.direction: (-0.65, 0.00, 0.76) -> (-0.24, 0.40, 0.88)
+~ F Fish.fishPos: (1112.96, 23.22, 1427.79) -> (1095.87, 32.91, 1455.92)
+~ F Fish.spawnDist: 36.5 -> 46.681
+~ F Fish.attack: False -> True
+~ F Fish.lastRotation: (354, 332, 0) -> (347, 344, 0)
+~ F Fish.desiredRotation: (339, 323, 0) -> (348, 345, 0)
+~ F Fish.diff: (-0.61, 0.39, 0.80) -> (-0.25, 0.20, 0.90)
+~ F Fish.lastDir: (-0.56, 0.36, 0.74) -> (-0.26, 0.21, 0.94)
+~ F Fish.currentDir: (-0.47, 0.09, 0.88) -> (-0.26, 0.23, 0.94)
+~ F Fish.tempPos: (0.00, 0.00, 0.00) -> (1092.00, 39.27, 1470.00)
+~ F Fish.absDir: 0.143 -> -0.003
+~ F Fish.smoothedDir: 1.427 -> -0.033
+~ F Fish.checkPos: (1103.64, 24.91, 1446.66) -> (1090.61, 37.78, 1474.29)
+~ F Fish.depthFactor: 0.538 -> 0.429
+~ F Fish.depthFactorTarget: 0.555 -> 0.256
+~ F Fish.changeDepthDelay: 379.047 -> 396.047
+~ F Fish.swimDepth: 24.959 -> 39.268
+~ F Fish.finalDepth: 23.22 -> 32.907
+~ F animalSpawnFunctions.playerDist: 57.017 -> 21.178
+~ F AnimalTypeTrigger._viewInspectTime: 375.054 -> 382.065
+~ F AnimalTypeTrigger._viewInspectTime2: 377.286 -> 384.145
+---- shark-1.5 t 389.9
+~ PLACE .: pos (1080.13, 21.72, 1453.64) euler (12, 319, 3) local (1080.13, 21.72, 1453.64) localEuler (12, 319, 3) scale (8.60, 8.60, 8.60) -> pos (1077.73, 19.44, 1459.17) euler (6, 348, 1) local (1077.73, 19.44, 1459.17) localEuler (6, 348, 1) scale (8.60, 8.60, 8.60)
+~ ANIM . L0: Base Layer w 0.0 state 117544668 clip swimRight t 0.72 loop True -> Base Layer w 0.0 state 117544668 clip swimRight t 0.92 loop True
+~ ANIM . par Direction: Float -4.99 -> Float -1.75
+~ F Fish.currentY: 21.719 -> 19.443
+~ F Fish.lastY: 21.719 -> 19.443
+~ F Fish.fishPos: (1080.13, 21.72, 1453.64) -> (1077.73, 19.44, 1459.17)
+~ F Fish.spawnDist: 54.934 -> 59.876
+~ F Fish.attackCoolDown: True -> False
+~ F Fish.lastRotation: (12, 319, 3) -> (6, 348, 1)
+~ F Fish.desiredRotation: (6, 350, 0) -> (3, 359, 0)
+~ F Fish.diff: (-0.16, -0.10, 0.91) -> (-0.02, -0.05, 0.99)
+~ F Fish.lastDir: (-0.17, -0.09, 0.98) -> (-0.03, -0.05, 1.00)
+~ F Fish.currentDir: (-0.64, -0.21, 0.74) -> (-0.20, -0.10, 0.97)
+~ F Fish.absDir: -0.499 -> -0.175
+~ F Fish.smoothedDir: -4.994 -> -1.752
+~ F Fish.checkPos: (1065.24, 17.09, 1468.24) -> (1073.06, 17.27, 1480.17)
+~ F Fish.depthFactor: 0.302 -> 0.289
+~ F Fish.swimDepth: 17.864 -> 17.171
+~ F Fish.finalDepth: 21.719 -> 19.443
+~ F animalSpawnFunctions.playerDist: 25.054 -> 27.609
+~ F AnimalTypeTrigger._viewInspectTime: 389.079 -> 390.083
+~ F AnimalTypeTrigger._viewInspectTime2: 390.823 -> 392.366
+~ REND temp_shark_mid: SkinnedMeshRenderer shown mesh temp_shark_mid bones 0 mat Shark seen True -> SkinnedMeshRenderer shown mesh temp_shark_mid bones 0 mat Shark seen False
+---- shark-2.2 t 390.6
+~ PLACE .: pos (1077.73, 19.44, 1459.17) euler (6, 348, 1) local (1077.73, 19.44, 1459.17) localEuler (6, 348, 1) scale (8.60, 8.60, 8.60) -> pos (1077.31, 18.71, 1461.97) euler (4, 354, 1) local (1077.31, 18.71, 1461.97) localEuler (4, 354, 1) scale (8.60, 8.60, 8.60)
+~ ANIM . L0: Base Layer w 0.0 state 117544668 clip swimRight t 0.92 loop True -> Base Layer w 0.0 state 117544668 clip swimRight t 1.01 loop True
+~ ANIM . par Direction: Float -1.75 -> Float -1.00
+~ F Fish.currentY: 19.443 -> 18.71
+~ F Fish.lastY: 19.443 -> 18.71
+~ F Fish.fishPos: (1077.73, 19.44, 1459.17) -> (1077.31, 18.71, 1461.97)
+~ F Fish.lastRotation: (6, 348, 1) -> (4, 354, 1)
+~ F Fish.desiredRotation: (3, 359, 0) -> (2, 360, 0)
+~ F Fish.diff: (-0.02, -0.05, 0.99) -> (0.00, -0.04, 0.99)
+~ F Fish.lastDir: (-0.03, -0.05, 1.00) -> (-0.01, -0.05, 1.00)
+~ F Fish.currentDir: (-0.20, -0.10, 0.97) -> (-0.11, -0.07, 0.99)
+~ F Fish.absDir: -0.175 -> -0.1
+~ F Fish.smoothedDir: -1.752 -> -1.004
+~ F Fish.checkPos: (1073.06, 17.27, 1480.17) -> (1074.99, 17.11, 1483.77)
+~ F Fish.depthFactor: 0.289 -> 0.285
+~ F Fish.swimDepth: 17.171 -> 16.844
+~ F Fish.finalDepth: 19.443 -> 18.71
+~ F AnimalTypeTrigger._viewInspectTime: 390.083 -> 391.085
+~ F AnimalTypeTrigger._viewInspectTime2: 392.366 -> 393.077
+---- shark-2.9 t 391.3
+~ PLACE .: pos (1077.31, 18.71, 1461.97) euler (4, 354, 1) local (1077.31, 18.71, 1461.97) localEuler (4, 354, 1) scale (8.60, 8.60, 8.60) -> pos (1077.09, 18.11, 1464.79) euler (3, 357, 0) local (1077.09, 18.11, 1464.79) localEuler (3, 357, 0) scale (8.60, 8.60, 8.60)
+~ ANIM . L0: Base Layer w 0.0 state 117544668 clip swimRight t 1.01 loop True -> Base Layer w 0.0 state 117544668 clip swimRight t 1.10 loop True
+~ ANIM . par Direction: Float -1.00 -> Float -0.56
+~ F Fish.currentY: 18.71 -> 18.109
+~ F Fish.lastY: 18.71 -> 18.109
+~ F Fish.fishPos: (1077.31, 18.71, 1461.97) -> (1077.09, 18.11, 1464.79)
+~ F Fish.lastRotation: (4, 354, 1) -> (3, 357, 0)
+~ F Fish.desiredRotation: (2, 360, 0) -> (2, 0, 0)
+~ F Fish.diff: (0.00, -0.04, 0.99) -> (0.00, -0.03, 1.00)
+~ F Fish.lastDir: (-0.01, -0.05, 1.00) -> (0.00, -0.04, 1.00)
+~ F Fish.currentDir: (-0.11, -0.07, 0.99) -> (-0.05, -0.06, 1.00)
+~ F Fish.absDir: -0.1 -> -0.056
+~ F Fish.smoothedDir: -1.004 -> -0.563
+~ F Fish.checkPos: (1074.99, 17.11, 1483.77) -> (1075.60, 16.98, 1485.44)
+~ F Fish.depthFactor: 0.285 -> 0.281
+~ F Fish.swimDepth: 16.844 -> 16.576
+~ F Fish.finalDepth: 18.71 -> 18.109
+~ F animalSpawnFunctions.playerDist: 27.609 -> 27.077
+~ F AnimalTypeTrigger._viewInspectTime: 391.085 -> 392.086
+~ F AnimalTypeTrigger._viewInspectTime2: 393.077 -> 393.786
+---- shark-3.6 t 393.0
+~ PLACE .: pos (1077.09, 18.11, 1464.79) euler (3, 357, 0) local (1077.09, 18.11, 1464.79) localEuler (3, 357, 0) scale (8.60, 8.60, 8.60) -> pos (1076.87, 17.06, 1471.65) euler (2, 357, 0) local (1076.87, 17.06, 1471.65) localEuler (2, 357, 0) scale (8.60, 8.60, 8.60)
+~ ANIM . L0: Base Layer w 0.0 state 117544668 clip swimRight t 1.10 loop True -> Base Layer w 0.0 state 117544668 clip swimForward t 1.32 loop True
+~ ANIM . par Direction: Float -0.56 -> Float 0.72
+~ F Fish.currentY: 18.109 -> 17.057
+~ F Fish.lastY: 18.109 -> 17.057
+~ F Fish.direction: (0.01, 0.00, 1.00) -> (-0.22, 0.00, 0.98)
+~ F Fish.fishPos: (1077.09, 18.11, 1464.79) -> (1076.87, 17.06, 1471.65)
+~ F Fish.spawnDist: 59.876 -> 72.072
+~ F Fish.home: False -> True
+~ F Fish.lastRotation: (3, 357, 0) -> (2, 357, 0)
+~ F Fish.desiredRotation: (2, 0, 0) -> (1, 352, 0)
+~ F Fish.diff: (0.00, -0.03, 1.00) -> (-0.13, -0.02, 0.99)
+~ F Fish.lastDir: (0.00, -0.04, 1.00) -> (-0.13, -0.02, 0.99)
+~ F Fish.currentDir: (-0.05, -0.06, 1.00) -> (-0.06, -0.03, 1.00)
+~ F Fish.tempPos: (1092.00, 36.12, 1400.00) -> (1092.00, 17.59, 1400.00)
+~ F Fish.absDir: -0.056 -> 0.072
+~ F Fish.smoothedDir: -0.563 -> 0.721
+~ F Fish.checkPos: (1075.60, 16.98, 1485.44) -> (1075.61, 16.34, 1493.48)
+~ F Fish.depthFactor: 0.281 -> 0.274
+~ F Fish.swimDepth: 16.576 -> 16.082
+~ F Fish.finalDepth: 18.109 -> 17.057
+~ F AnimalTypeTrigger._viewInspectTime: 392.086 -> 393.088
+~ F AnimalTypeTrigger._viewInspectTime2: 393.786 -> 395.502
+---- shark-killed-1s t 394.2
+~ PLACE .: pos (1076.87, 17.05, 1471.69) euler (2, 357, 0) local (1076.87, 17.05, 1471.69) localEuler (2, 357, 0) scale (8.60, 8.60, 8.60) -> pos (1076.75, 16.86, 1472.99) euler (9, 356, 0) local (1076.75, 16.86, 1472.99) localEuler (9, 356, 0) scale (8.60, 8.60, 8.60)
+~ ANIM . on: True speed 0.50 -> True speed 1.00
+~ ANIM . L0: Base Layer w 0.0 state 117544668 clip swimForward t 1.32 loop True -> Base Layer w 0.0 state -884255253 clip sharkDeath t 0.26 loop False
+~ ANIM . par Dead: Bool False -> Bool True
+~ F Fish.health: 30 -> -170
+~ F Fish.Speed: 4 -> 0
+~ F Fish.currentY: 17.052 -> 16.969
+~ F Fish.lastY: 17.052 -> 16.969
+~ F Fish.fishPos: (1076.87, 17.05, 1471.69) -> (1076.83, 16.97, 1472.34)
+~ F Fish.Dead: False -> True
+~ F Fish.lastRotation: (2, 357, 0) -> (9, 356, 0)
+~ F Fish.desiredRotation: (2, 352, 0) -> (47, 352, 0)
+~ F Fish.diff: (-0.13, -0.04, 0.99) -> (-0.15, -1.07, 0.99)
+~ F Fish.lastDir: (-0.13, -0.03, 0.99) -> (-0.13, -0.04, 0.99)
+~ F Fish.smoothedDir: 0.722 -> 0.723
+~ F Fish.depthFactor: 0.274 -> 0.273
+~ F Fish.swimDepth: 16.079 -> 16.036
+~ F Fish.finalDepth: 17.052 -> 16.969
+~ F AnimalTypeTrigger._viewInspectTime: 393.088 -> 395.179
+~ F AnimalTypeTrigger._viewInspectTime2: 395.513 -> 396.691
+---- shark-killed-2.8s t 397.0
++ gone = 1
+- root (was shark_base(Clone)001 active True)
+- root comps (was Transform Animator Rigidbody Fish BoxCollider animalSpawnFunctions CoopAnimalServer CoopAnimal clsragdollify CoopMecanimReplicator AnimalTypeTrigger)
+- PLACE . (was pos (1076.75, 16.86, 1472.99) euler (9, 356, 0) local (1076.75, 16.86, 1472.99) localEuler (9, 356, 0) scale (8.60, 8.60, 8.60))
+- ANIM . ctrl (was sharkController layers 1 cull CullUpdateTransforms rootMotion True)
+- ANIM . on (was True speed 1.00)
+- ANIM . L0 (was Base Layer w 0.0 state -884255253 clip sharkDeath t 0.26 loop False)
+- ANIM . par Direction (was Float 0.72)
+- ANIM . par Dead (was Bool True)
+- ANIM . par attackTrigger (was Trigger False)
+- ANIM . par attackFloat (was Float 0.00)
+- ANIM . par attackBool (was Bool False)
+- ANIM . par hit (was Bool False)
+- RB . (was kinematic True gravity False cc None)
+- MB . Fish (was on)
+- F Fish.ragdoll (was shark_base(Clone)001#-174646)
+- F Fish.controlScript (was sharkSpawner#692594)
+- F Fish.typeShark (was True)
+- F Fish.typeCaveFish (was False)
+- F Fish.collideMask (was LayerMask)
+- F Fish.health (was -170)
+- F Fish.Speed (was 0)
+- F Fish.initSpeed (was 4)
+- F Fish.rotateSpeed (was 1)
+- F Fish.initRotateSpeed (was 1)
+- F Fish.blendSpeed (was 4)
+- F Fish.minMagnitude (was 0.05)
+- F Fish.currentY (was 16.969)
+- F Fish.lastY (was 16.969)
+- F Fish.direction (was (-0.22, 0.00, 0.98))
+- F Fish.PlayerPos (was (0.00, 0.00, 0.00))
+- F Fish.oceanTr (was OceanHeight#536130)
+- F Fish.oceanHeight (was 0.701)
+- F Fish.oceanOffset (was -0.4)
+- F Fish.oceanCheck (was True)
+- F Fish.fishPos (was (1076.83, 16.97, 1472.34))
+- F Fish.spawnDist (was 72.072)
+- F Fish.Dead (was True)
+- F Fish.Flee (was False)
+- F Fish.home (was True)
+- F Fish.attack (was False)
+- F Fish.attackCoolDown (was False)
+- F Fish.hitBool (was False)
+- F Fish.spearedBool (was False)
+- F Fish.swimBiteHash (was 553321453)
+- F Fish.distance (was 0)
+- F Fish.MyTrigger (was null)
+- F Fish.Blood (was null)
+- F Fish.Speared (was codSpeared#67708)
+- F Fish.MyBody (was temp_shark_mid#-174672)
+- F Fish.mySkin (was temp_shark_mid#-174672)
+- F Fish.fishTypeMesh (was [0])
+- F Fish.fishTypeMat (was [0])
+- F Fish.fishTypeInt (was 0)
+- F Fish.fishPrefabTypeInt (was 0)
+- F Fish.fishNatureGuideValue (was 0)
+- F Fish.dieEvent (was )
+- F Fish.sharkAttackEvent (was event:/ambient/fauna/shark/shark_attack)
+- F Fish.spawner (was sharkSpawner#311454)
+- F Fish.animator (was shark_base(Clone)001#-174632)
+- F Fish.tr (was shark_base(Clone)001#-174630)
+- F Fish.lastRotation (was (9, 356, 0))
+- F Fish.desiredRotation (was (47, 352, 0))
+- F Fish.desiredDirection (was (0.00, 0.00, 1.00))
+- F Fish.diff (was (-0.15, -1.07, 0.99))
+- F Fish.lastDir (was (-0.13, -0.04, 0.99))
+- F Fish.currentDir (was (-0.06, -0.03, 1.00))
+- F Fish.tempPos (was (1092.00, 17.59, 1400.00))
+- F Fish.absDir (was 0.072)
+- F Fish.absDirX (was 0)
+- F Fish.smoothedDir (was 0.723)
+- F Fish.randScale (was 0)
+- F Fish.collideDist (was 0)
+- F Fish.checkPos (was (1075.61, 16.34, 1493.48))
+- F Fish.depthFactor (was 0.273)
+- F Fish.depthFactorTarget (was 0.256)
+- F Fish.changeDepthDelay (was 396.047)
+- F Fish.swimDepth (was 16.036)
+- F Fish.finalDepth (was 16.969)
+- F Fish.rb (was shark_base(Clone)001#-174634)
+- F Fish.col (was shark_base(Clone)001#-174638)
+- F Fish.hit (was RaycastHit)
+- F Fish.pos (was (0.00, 0.00, 0.00))
+- F Fish.initBool (was True)
+- F Fish.exploded (was False)
+- F Fish.hitBlock (was False)
+- F Fish.<controller>k__BackingField (was sharkSpawner#692594)
+- COL . BoxCollider (was off trigger layer Default tag animalRoot)
+- MB . animalSpawnFunctions (was on)
+- F animalSpawnFunctions.lizard (was False)
+- F animalSpawnFunctions.turtle (was False)
+- F animalSpawnFunctions.rabbit (was False)
+- F animalSpawnFunctions.fish (was True)
+- F animalSpawnFunctions.tortoise (was False)
+- F animalSpawnFunctions.raccoon (was False)
+- F animalSpawnFunctions.deer (was False)
+- F animalSpawnFunctions.squirrel (was False)
+- F animalSpawnFunctions.boar (was False)
+- F animalSpawnFunctions.crocodile (was False)
+- F animalSpawnFunctions.meshRenderer (was temp_shark_mid#-174672)
+- F animalSpawnFunctions.snowMat (was null)
+- F animalSpawnFunctions.defaultMat (was null)
+- F animalSpawnFunctions.ai (was null)
+- F animalSpawnFunctions.fishAi (was shark_base(Clone)001#-174636)
+- F animalSpawnFunctions.animator (was shark_base(Clone)001#-174632)
+- F animalSpawnFunctions.spawnGo (was null)
+- F animalSpawnFunctions.controller (was null)
+- F animalSpawnFunctions.sceneInfo (was AiMaster#735836)
+- F animalSpawnFunctions.thisTr (was shark_base(Clone)001#-174630)
+- F animalSpawnFunctions.spawnInstance (was null)
+- F animalSpawnFunctions.despawnDistance (was 150)
+- F animalSpawnFunctions.playerDist (was 27.499)
+- F animalSpawnFunctions.screenPos (was (0.00, 0.00, 0.00))
+- F animalSpawnFunctions.started (was False)
+- F animalSpawnFunctions.initDespawnDistance (was 150)
+- F animalSpawnFunctions.inTrap (was False)
+- MB . CoopAnimalServer (was on)
+- F CoopAnimalServer.NetworkContainerPrefab (was shark_base_netcontainer#10798)
+- F CoopAnimalServer.NonPooled (was False)
+- F CoopAnimalServer.MultiplayerPriority (was 1)
+- F CoopAnimalServer._entity (was null)
+- MB . CoopAnimal (was on)
+- F CoopAnimal.rotationTransform (was null)
+- F CoopAnimal.tr (was shark_base(Clone)001#-174630)
+- F CoopAnimal.birdType (was False)
+- F CoopAnimal.isSnow (was False)
+- F CoopAnimal.smoothRotations (was False)
+- F CoopAnimal.smoothTranslate (was False)
+- F CoopAnimal.smoothRot (was (0, 0, 0))
+- F CoopAnimal.smoothPos (was (0.00, 0.00, 0.00))
+- F CoopAnimal.normalMat (was null)
+- F CoopAnimal.snowMaterial (was null)
+- F CoopAnimal.skin (was null)
+- F CoopAnimal.bloodPropertyBlock (was MaterialPropertyBlock)
+- F CoopAnimal._animator (was shark_base(Clone)001#-174632)
+- F CoopAnimal.counted (was False)
+- F CoopAnimal.snowStartHeight (was 158.94)
+- F CoopAnimal.snowFadeLength (was 10)
+- F CoopAnimal.MultiplayerPriority (was 1)
+- F CoopAnimal._entity (was null)
+- MB . clsragdollify (was on)
+- F clsragdollify.vargamragdoll (was shark_RAGDOLL_base#19986)
+- F clsragdollify.doCreepySkin (was False)
+- F clsragdollify.animal (was True)
+- F clsragdollify.fish (was False)
+- F clsragdollify.bird (was False)
+- F clsragdollify.bat (was False)
+- F clsragdollify.burning (was False)
+- F clsragdollify.alreadyBurnt (was False)
+- F clsragdollify.spinRagdoll (was False)
+- F clsragdollify.hackVelocity (was False)
+- F clsragdollify.hitTr (was null)
+- F clsragdollify.getVelocity (was (0.00, 0.00, 0.00))
+- F clsragdollify.ignoreScale (was False)
+- F clsragdollify.bloodPropertyBlock (was MaterialPropertyBlock)
+- F clsragdollify.fishScript (was null)
+- F clsragdollify.enemyHealth (was null)
+- F clsragdollify.animalHealth (was null)
+- F clsragdollify.ast (was null)
+- F clsragdollify.ca (was shark_base(Clone)001#-174644)
+- MB . CoopMecanimReplicator (was off)
+- F CoopMecanimReplicator.overrideLookup (was null)
+- F CoopMecanimReplicator.TargetAnimator (was shark_base(Clone)001#-174632)
+- F CoopMecanimReplicator.TransitionData (was null)
+- F CoopMecanimReplicator.LayersToSync (was [1] MecanimLayerConfig)
+- F CoopMecanimReplicator.TransitionOverrides (was [0])
+- F CoopMecanimReplicator.CrossFadeMultiplier (was 0.9)
+- F CoopMecanimReplicator.isDummy (was False)
+- F CoopMecanimReplicator.isPlayer (was False)
+- F CoopMecanimReplicator.isNetPlayer (was False)
+- F CoopMecanimReplicator.isAnimal (was False)
+- F CoopMecanimReplicator.isBird (was False)
+- F CoopMecanimReplicator.useEventBasedSync (was False)
+- F CoopMecanimReplicator.eventDistanceThreshold (was 0)
+- F CoopMecanimReplicator.intoBlock (was -1227516076)
+- F CoopMecanimReplicator.farUpdateTimer (was 0)
+- F CoopMecanimReplicator.playerUpdateTimer (was 0)
+- F CoopMecanimReplicator.runHash (was 790727023)
+- F CoopMecanimReplicator.walkHash (was -1472183017)
+- F CoopMecanimReplicator.idleHash (was -601574123)
+- F CoopMecanimReplicator.vis (was null)
+- F CoopMecanimReplicator.setup (was null)
+- F CoopMecanimReplicator.forceLayerSync (was False)
+- F CoopMecanimReplicator._entity (was null)
+- MB . AnimalTypeTrigger (was on)
+- F AnimalTypeTrigger._type (was GreatWhiteShark)
+- F AnimalTypeTrigger._enableBasedEvent (was False)
+- F AnimalTypeTrigger._viewBasedEvent (was True)
+- F AnimalTypeTrigger._plantType (was False)
+- F AnimalTypeTrigger._inspectStartTime (was 0)
+- F AnimalTypeTrigger._inspectLostStartTime (was -1)
+- F AnimalTypeTrigger._doneInspect (was False)
+- F AnimalTypeTrigger._startInspectAnimal (was False)
+- F AnimalTypeTrigger._viewInspectTime (was 395.179)
+- F AnimalTypeTrigger._viewInspectTime2 (was 396.691)
+- F AnimalTypeTrigger._targetInViewCheck (was False)
+- COL temp_head1/bodyCollision (2) CapsuleCollider (was on layer Animal tag animalCollide)
+- RB temp_head1/bodyCollision (2) (was kinematic True gravity False cc None)
+- MB temp_head1/bodyCollision (2) sharkHitReceiver (was on)
+- F sharkHitReceiver.fishScript (was shark_base(Clone)001#-174636)
+- REND temp_shark_mid (was SkinnedMeshRenderer shown mesh temp_shark_mid bones 0 mat Shark seen False)
+- COL temp_spine1/bodyCollision (1) CapsuleCollider (was on layer Animal tag animalCollide)
+- RB temp_spine1/bodyCollision (1) (was kinematic True gravity False cc None)
+- MB temp_spine1/bodyCollision (1) sharkHitReceiver (was on)
+---- shark-killed-4.3s t 398.5

@@ -84,7 +84,7 @@
             switch (f)
             {
                 case Feature.Timing: return "Checkpoints, attempts, comparisons";
-                case Feature.Views: return "Colliders, triggers, run lines, replays";
+                case Feature.Views: return "Colliders, triggers, run lines, freecam";
                 case Feature.Collect: return "Every collectible of the category";
                 case Feature.Paint: return "Marks in the world";
                 case Feature.Game: return "God mode, item caps, fast building";
@@ -145,7 +145,61 @@
             return f == Feature.None || !loaded || On(f);
         }
 
-        /// A tab shown for either of two features (the Runs tab: Timing's, and Views' for the replays).
+        /// A feature's bit in a set of features (0 for None).
+        public static int Bit(Feature f) { return f == Feature.None ? 0 : 1 << (int)f; }
+
+        /// Whether something used by any of several features shows (Bit, or-ed; 0 = always there).
+        public bool ShowsAny(int features, bool loaded)
+        {
+            if (features == 0 || !loaded) return true;
+            for (int i = 1; i <= Count; i++)
+                if (_on[i] && (features & (1 << i)) != 0) return true;
+            return false;
+        }
+
+        /// The features a replay can be started from: WATCH on a spot's TIMES and on ONLINE. It plays
+        /// whether or not Views is on (T-1251).
+        public static readonly int Replays = Bit(Feature.Timing) | Bit(Feature.Online);
+
+        /// Whether a config entry does anything with the ticks as they are: the
+        /// search menu's plain rows (T-1250). True for an entry that is nobody's. A run line needs both
+        /// the run (Timing) and the drawing (Views).
+        public bool ConfigShows(string section, string key, bool loaded)
+        {
+            switch (section)
+            {
+                case "Splits": return Shows(Feature.Timing, loaded);
+                case "DebugViews": return Shows(Feature.Views, loaded);
+                case "Paint": return Shows(Feature.Paint, loaded);
+                case "Inventory": return Shows(Feature.Game, loaded);
+                case "Community": return Shows(Feature.Online, loaded);
+                case "100%": return Shows(Feature.Collect, loaded) && (!(key == "TimerLines" || key == "TotalsOnHud") || Shows(Feature.Timing, loaded));   // lines in the timer
+                case "Practice": return !Has(key, "Zone") || Shows(Feature.Timing, loaded);
+                case "Runs": break;
+                default: return true;
+            }
+            switch (key)
+            {
+                case "RunnerName":
+                case "LocalRunnerId": return true;   // the runner's, on every upload
+                case "ReplaySplits":
+                case "ReplayInputs":
+                case "ReplayActions":
+                case "ReplayValues": return ShowsAny(Replays, loaded);   // the replay's own bar
+                case "ReplayOpacity":
+                case "ReplayMarkers":
+                case "ReplayBuildings":
+                case "ReplayActors":
+                case "GhostLook": return Shows(Feature.Views, loaded) && ShowsAny(Replays, loaded);   // Views > REPLAY
+                case "Ghost": return Shows(Feature.Views, loaded) && Shows(Feature.Timing, loaded);
+            }
+            // the rest is the timed run's; its lines in the world are drawn with Views
+            return Shows(Feature.Timing, loaded) && (!Has(key, "RunLine") || Shows(Feature.Views, loaded));
+        }
+
+        private static bool Has(string key, string part) { return key != null && key.IndexOf(part, System.StringComparison.Ordinal) >= 0; }
+
+        /// A tab shown for either of two features (the Dev build's Developer tab: Timing's, and Views' for its recordings).
         public bool ShowsEither(Feature a, Feature b, bool loaded)
         {
             return Shows(a, loaded) || (b != Feature.None && Shows(b, loaded));
