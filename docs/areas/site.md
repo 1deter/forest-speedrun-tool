@@ -44,7 +44,7 @@ packs).
   (its use is in the file's head). It has the clock, keys, speed and view
   words; the page draws the map from `onTime` / `onView`.
 - `replaymap.js`: `ReplayMap`, that bar with the map above it, one block for a
-  spot's and a run's page (T-1284): 2D, 3D and FOLLOW, full screen, the
+  spot's and a run's page (T-1303): 2D, 3D and FOLLOW, full screen, the
   legend. The page gives it runs (`setRuns`) and hears `onTime` / `onPick`.
 - `attempt.js`: a run's page. Every time on it is the **run's timer**, the
   map and the bar included; the log's real time stays in the API.

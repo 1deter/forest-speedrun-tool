@@ -1015,7 +1015,7 @@ section**, apart from the runners' spots.
   `src/Data` change) - and the page draws it in `ReplayMap` (replaymap.js)
   on the run's timer. "No route in this run's log" with fewer than two
   positions.
-- **The attempt page's splits and place** (T-1284, `Attempts.View`):
+- **The attempt page's splits and place** (T-1303, `Attempts.View`):
   `splits` - `{name, timerMs}` per `split` line; a log's splits have no
   name, so it is the run mark within 50 ms ("Cave 1 exit"), else "" (the
   page says "Split 2"). `board` (a finished run of a published category) -

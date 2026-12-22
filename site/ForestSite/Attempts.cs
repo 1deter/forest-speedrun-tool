@@ -305,14 +305,14 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             held = row.Held, heldUntil = Iso(row.ReleasedMs),
             // Six characters; four in a log from before T-0479 (the page's code box).
             codeLength = CodeLengthOf(j),
-            // The run's own splits and what they are read against (T-1284; PlaceOf).
+            // The run's own splits and what they are read against (T-1303; PlaceOf).
             splits = j?.Splits.Select(s => new { name = SplitName(s.Key), timerMs = s.Ms }).ToList(),
             board = j == null ? null : PlaceOf(id, row, j, viewer, speedrun),
             officialRefusal = row.LogMs != null ? OfficialRefusal(row.Nonce, row.EndMs, row.FinalTimerMs) : null,
         };
     }
 
-    // --- a run's page: its splits, its place, its comparisons (T-1284) --------------
+    // --- a run's page: its splits, its place, its comparisons (T-1303) --------------
 
     /// The published category an attempt names, by id or (an older log) by name; null = none.
     private RunCategory PublishedCategory(string category) =>

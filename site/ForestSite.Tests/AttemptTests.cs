@@ -1682,7 +1682,7 @@ public sealed class AttemptTests : IDisposable
         }
     }
 
-    // --- a run's page: splits, place, comparisons (T-1284) --------------------------
+    // --- a run's page: splits, place, comparisons (T-1303) --------------------------
 
     [Theory]
     [InlineData("cave-exit-cave06|1", "Cave 6 exit")]
