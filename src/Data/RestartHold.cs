@@ -45,13 +45,14 @@ namespace ForestOverlay.Data
         }
 
         /// Whether an arming primes the first input, so that a key already
-        /// down starts the clock (T-1286): a placement, and an edit of a spot
-        /// that waits. Not where the runner is on the move and the clock was
+        /// down starts the clock (T-1286): a placement. An edit of a spot that
+        /// waits needs none, it is still primed. Not where the runner is on the move and the clock was
         /// just stopped or is resumed: an abort with a key held would start
-        /// the next attempt at once. There the next new press starts it.
+        /// the next attempt at once, and so would an edit made during a run,
+        /// which re-arms when it finishes. There the next new press starts it.
         public static bool PrimesFirstInput(string cause)
         {
-            return cause != "abort" && cause != "reload" && cause != "checkpoints edited" &&
+            return cause != "abort" && cause != "reload" && cause != "checkpoints edited" && cause != "segment edit" &&
                    cause != "checkpoint restore" && cause != "checkpoint restore failed";
         }
 

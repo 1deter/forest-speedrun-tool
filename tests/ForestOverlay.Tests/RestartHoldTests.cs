@@ -8,7 +8,8 @@ namespace ForestOverlay.Tests
         [Theory]
         [InlineData("F7 restart", true)]
         [InlineData("Go", true)]
-        [InlineData("segment edit", true)]
+        [InlineData("start-state restore", true)]
+        [InlineData("segment edit", false)]          // may have waited for a run to finish
         [InlineData("abort", false)]                 // W still down: no new attempt by itself
         [InlineData("checkpoints edited", false)]
         [InlineData("checkpoint restore", false)]    // the clock is resumed
