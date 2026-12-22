@@ -26,6 +26,12 @@ namespace ForestOverlay.Data
         public string[] Materials = new string[0];   // each one's material name ("" = none read)
         public bool[] Tinted = new bool[0];
         public float[] R = new float[0], G = new float[0], B = new float[0];   // its tint, where Tinted
+        /// The live renderer had a property block of its own ("@" after the material, with or
+        /// without a tint). A cannibal's skin material is bloody by itself (_Damage1-4 0.4 /
+        /// 0.6 / 1 / 0) and a clean one's block sets the four to 0: a copy without them came
+        /// out red (PC 2026-12-22). Damage holds four values a renderer, 0 where none was written.
+        public bool[] Blocked = new bool[0];
+        public float[] Damage = new float[0];
         public int Shaped = -1;                      // which of them the weights are for
         public float[] Weights = new float[0];
 
@@ -53,6 +59,8 @@ namespace ForestOverlay.Data
             r.R = new float[n];
             r.G = new float[n];
             r.B = new float[n];
+            r.Blocked = new bool[n];
+            r.Damage = new float[n * 4];
             for (int i = 0; i < n; i++)
             {
                 string entry = e[i];
@@ -63,8 +71,24 @@ namespace ForestOverlay.Data
                 int at = mat.IndexOf('@');
                 if (at >= 0)
                 {
+                    // material[@rrggbb][@d1d2d3d4]: "@" alone = a block with neither.
                     string hex = mat.Substring(at + 1);
                     mat = mat.Substring(0, at);
+                    r.Blocked[i] = true;
+                    int at2 = hex.IndexOf('@');
+                    if (at2 >= 0)
+                    {
+                        string dmg = hex.Substring(at2 + 1);
+                        hex = hex.Substring(0, at2);
+                        uint d;
+                        if (dmg.Length == 8 && uint.TryParse(dmg, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out d))
+                        {
+                            r.Damage[i * 4] = ((d >> 24) & 255) / 255f;
+                            r.Damage[i * 4 + 1] = ((d >> 16) & 255) / 255f;
+                            r.Damage[i * 4 + 2] = ((d >> 8) & 255) / 255f;
+                            r.Damage[i * 4 + 3] = (d & 255) / 255f;
+                        }
+                    }
                     int rgb;
                     if (hex.Length == 6 && int.TryParse(hex, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out rgb))
                     {

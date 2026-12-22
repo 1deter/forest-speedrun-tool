@@ -71,6 +71,8 @@ namespace ForestOverlay.Game
         private MaterialPropertyBlock[] _ownBlock;              // each one's block as the prefab has it (null = none)
         private static readonly MaterialPropertyBlock Block = new MaterialPropertyBlock();
         private static readonly int ColorId = Shader.PropertyToID("_Color");
+        private static readonly int Damage1Id = Shader.PropertyToID("_Damage1"), Damage2Id = Shader.PropertyToID("_Damage2"),
+                                    Damage3Id = Shader.PropertyToID("_Damage3"), Damage4Id = Shader.PropertyToID("_Damage4");
 
         /// The block's _Color as the shader reads it, which is how the look was read (GetVector).
         /// In this Unity a slot the game filled with SetColor stays a colour: SetVector on it
@@ -485,10 +487,17 @@ namespace ForestOverlay.Game
                 if (r.sharedMaterial != want) r.sharedMaterial = want;
                 if (i == _fishSkin) FishMesh(want);
 
-                if (look.Tinted[e])
+                if (look.Blocked[e])
                 {
+                    // The live one's block: its tint, and the skin's four damage values. The
+                    // material alone is bloody (EnemySkin_Male2: 0.4 / 0.6 / 1 / 0) and a clean
+                    // cannibal's block sets them to 0: without them the copy was red.
                     r.GetPropertyBlock(Block);
-                    SetShaderColour(Block, new Vector4(look.R[e], look.G[e], look.B[e], 1f));
+                    if (look.Tinted[e]) SetShaderColour(Block, new Vector4(look.R[e], look.G[e], look.B[e], 1f));
+                    Block.SetFloat(Damage1Id, look.Damage[e * 4]);
+                    Block.SetFloat(Damage2Id, look.Damage[e * 4 + 1]);
+                    Block.SetFloat(Damage3Id, look.Damage[e * 4 + 2]);
+                    Block.SetFloat(Damage4Id, look.Damage[e * 4 + 3]);
                     r.SetPropertyBlock(Block);
                     _tinted.Add(i);
                 }

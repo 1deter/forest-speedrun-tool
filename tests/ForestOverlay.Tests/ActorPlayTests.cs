@@ -24,6 +24,24 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ALookKeepsTheBlockAndItsDamage()
+        {
+            // clean (a block, white, damage 0), wounded, a block with neither, no block.
+            ActorLookParts p = ActorLookParts.Parse("2;1;skin=EnemySkin_Male2@ffffff,arm=EnemySkin_Male2@ffffff@ff808000,hair=Hair@,club=Club;");
+            Assert.NotNull(p);
+            Assert.True(p.Blocked[0]); Assert.True(p.Tinted[0]);
+            Assert.Equal(0f, p.Damage[0]); Assert.Equal(0f, p.Damage[2]);
+            Assert.True(p.Blocked[1]); Assert.True(p.Tinted[1]);
+            Assert.Equal(1f, p.Damage[4]);
+            Assert.True(System.Math.Abs(p.Damage[5] - 0.5f) < 0.01f);
+            Assert.Equal(0f, p.Damage[7]);
+            Assert.True(p.Blocked[2]); Assert.False(p.Tinted[2]);
+            Assert.Equal("Hair", p.Materials[2]);
+            Assert.False(p.Blocked[3]); Assert.False(p.Tinted[3]);
+            Assert.Equal("EnemySkin_Male2", p.Materials[1]);
+        }
+
+        [Fact]
         public void ALook_IsTakenApart()
         {
             ActorLookParts p = ActorLookParts.Parse("2;1.03;char_male_mesh=EnemySkin_MalePale@9cbacf,club=Club,Sphere#1=;0:0,100,37");

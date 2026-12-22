@@ -821,13 +821,25 @@ namespace ForestOverlay.Game
                     if (!_block.isEmpty)
                     {
                         Vector4 c = _block.GetVector(ColorId);
-                        // Whenever the block sets one, white too: the prefab's own may not be white.
+                        // "@" for the block itself, then the tint whenever the block sets one,
+                        // white too: the prefab's own may not be white.
+                        _sb.Append('@');
                         if (c.x > 0f || c.y > 0f || c.z > 0f)
                         {
-                            _sb.Append('@');
                             Hex2(_sb, c.x);
                             Hex2(_sb, c.y);
                             Hex2(_sb, c.z);
+                        }
+                        // The skin's four damage values (blood, wounds, burns): written when one
+                        // is set; a clean body's block has them at 0 and the copy puts 0 there.
+                        float d1 = _block.GetFloat(Damage1Id), d2 = _block.GetFloat(Damage2Id), d3 = _block.GetFloat(Damage3Id), d4 = _block.GetFloat(Damage4Id);
+                        if (d1 > 0.002f || d2 > 0.002f || d3 > 0.002f || d4 > 0.002f)
+                        {
+                            _sb.Append('@');
+                            Hex2(_sb, d1);
+                            Hex2(_sb, d2);
+                            Hex2(_sb, d3);
+                            Hex2(_sb, d4);
                         }
                     }
                     SkinnedMeshRenderer sk = r as SkinnedMeshRenderer;
@@ -881,6 +893,8 @@ namespace ForestOverlay.Game
         private const int MaxShown = 48;
         private const int MaxBlendShapes = 64;
         private static readonly int ColorId = Shader.PropertyToID("_Color");
+        private static readonly int Damage1Id = Shader.PropertyToID("_Damage1"), Damage2Id = Shader.PropertyToID("_Damage2"),
+                                    Damage3Id = Shader.PropertyToID("_Damage3"), Damage4Id = Shader.PropertyToID("_Damage4");
         private readonly Dictionary<int, string> _matNames = new Dictionary<int, string>();
         private readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
     }
