@@ -1,0 +1,290 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using BepInEx.Logging;
+using ForestOverlay.Data;
+using HarmonyLib;
+using UnityEngine;
+
+namespace ForestOverlay.Game
+{
+    // ------------------------------------------------------------------
+    // The dead bodies near the runner in a timed run, for the replay
+    // (T-1191; Data/BodyTrack). Read-only.
+    //
+    // WHERE FROM (IL, game-notes *Bodies as a replay sees them*): an
+    // animal, a creature, a baby and the boss become a new body in
+    // clsragdollify.metgoragdoll, which returns it (a goose in its own
+    // gooseRagdollify). A cannibal plays its death first and is then
+    // swapped for a `*_Dummy`; that one is met when a script of its own
+    // starts.
+    //
+    // WHAT: each bone the skin hangs on and each loose part, ten times a
+    // second while it moves and twice a second once it lies still, out to
+    // Far. The look (which parts are shown, in which material) is read as
+    // an actor's is: skinning swaps the material, cutting switches parts.
+    //
+    // A body is known from its first moment whether a run goes or not, so
+    // one killed just before the start is in the run too.
+    // ------------------------------------------------------------------
+    public static class BodyWatch
+    {
+        private sealed class Body
+        {
+            public Transform Root;
+            public string Kind;
+            // Found at its first reading:
+            public Transform[] Bones;
+            public string[] Names;
+            public Renderer[] Renderers;
+            public string[] Keys;
+            public Transform At;       // carries the scale, as an actor's animator object
+            // This run's:
+            public BodyTrack Track;
+            public bool Refused;
+            public string Look;
+            public float NextPose, NextLook, MovedAt;
+        }
+
+        private const float Near = 60f;    // a body gets into the run
+        private const float Far = 80f;     // and is read this far
+        private const float LookNear = 12f;
+        private const int MaxBodies = 48;
+
+        /// Set while a timed run records.
+        public static bool Recording;
+        public static string Status = "not installed";
+
+        private static readonly List<Body> Bodies = new List<Body>();
+        private static readonly Vector3[] Places = new Vector3[BodySet.MaxBones];
+        private static readonly Turn[] Turns = new Turn[BodySet.MaxBones];
+        private static readonly int[] Damage = { Shader.PropertyToID("_Damage1"), Shader.PropertyToID("_Damage2"), Shader.PropertyToID("_Damage3"), Shader.PropertyToID("_Damage4") };
+        private static MaterialPropertyBlock _block;
+        private static ManualLogSource _log;
+        private static Harmony _harmony;
+        private static ActorReader _looks;
+        private static PlayerRef _player;
+        private static bool _failed;
+
+        public static void Install(ManualLogSource log, string harmonyId, ActorReader looks, PlayerRef player)
+        {
+            _log = log;
+            _looks = looks;
+            _player = player;
+            _block = new MaterialPropertyBlock();
+            try
+            {
+                _harmony = new Harmony(harmonyId + ".bodywatch");
+                Status = "ragdolls " + Ragdolls("clsragdollify") + ", geese " + Ragdolls("gooseRagdollify") + ", cannibals " + Dummies();
+            }
+            catch (Exception e) { Status = "error: " + e.Message; }
+            if (log != null) log.LogInfo("Replay bodies: watching - " + Status + ".");
+        }
+
+        private static string Ragdolls(string type)
+        {
+            Type t = GameBridge.FindGameType(type);
+            MethodInfo m = t != null ? t.GetMethod("metgoragdoll", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, new[] { typeof(Vector3) }, null) : null;
+            if (m == null || m.ReturnType != typeof(Transform)) return "not found";
+            _harmony.Patch(m, null, new HarmonyMethod(typeof(BodyWatch).GetMethod("RagdollPostfix", BindingFlags.Static | BindingFlags.NonPublic)));
+            return "yes";
+        }
+
+        // The body has these scripts (live, game-notes); which of them has a
+        // start of its own is looked up, not assumed.
+        private static string Dummies()
+        {
+            foreach (string type in new[] { "dummyTypeSetup", "dummyAnimatorControl", "CoopMutantDummy" })
+            {
+                Type t = GameBridge.FindGameType(type);
+                if (t == null) continue;
+                foreach (string start in new[] { "Awake", "OnEnable", "Start" })
+                {
+                    MethodInfo m = t.GetMethod(start, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly, null, Type.EmptyTypes, null);
+                    if (m == null) continue;
+                    _harmony.Patch(m, new HarmonyMethod(typeof(BodyWatch).GetMethod("DummyPrefix", BindingFlags.Static | BindingFlags.NonPublic)));
+                    return "by " + type + "." + start;
+                }
+            }
+            return "not found";
+        }
+
+        public static void Uninstall()
+        {
+            Recording = false;
+            try { if (_harmony != null) _harmony.UnpatchSelf(); }
+            catch (Exception) { }
+            Bodies.Clear();
+        }
+
+        /// A run began or ended: the bodies stay, their tracks do not.
+        public static void Reset()
+        {
+            for (int i = 0; i < Bodies.Count; i++)
+            {
+                Body b = Bodies[i];
+                b.Track = null;
+                b.Refused = false;
+                b.Look = null;
+                b.NextPose = b.NextLook = b.MovedAt = 0f;
+            }
+            _failed = false;
+        }
+
+        // --- the patches: read-only, never throw into the game ---------------------
+
+        private static void RagdollPostfix(Transform __result)
+        {
+            try { Met(__result); }
+            catch (Exception) { }
+        }
+
+        private static void DummyPrefix(object __instance)
+        {
+            try
+            {
+                Component c = __instance as Component;
+                if (c != null) Met(c.transform.root);
+            }
+            catch (Exception) { }
+        }
+
+        private static void Met(Transform root)
+        {
+            if (root == null) return;
+            for (int i = Bodies.Count - 1; i >= 0; i--)
+            {
+                if (Bodies[i].Root == root) return;
+                if (!Recording && Bodies[i].Root == null) Bodies.RemoveAt(i);
+            }
+            if (Bodies.Count >= MaxBodies) return;
+            Body b = new Body();
+            b.Root = root;
+            b.Kind = PropSet.KindOf(root.name);
+            Bodies.Add(b);
+        }
+
+        // --- reading ---------------------------------------------------------------
+
+        /// RunRecorder.PropSource, at the end of the frame.
+        public static void Read(RunRecorder run, float t, bool full)
+        {
+            if (Bodies.Count == 0 || _player == null || !_player.Found) return;
+            BodySet set = null;
+            Vector3 player = _player.Transform.position;
+            for (int i = Bodies.Count - 1; i >= 0; i--)
+            {
+                Body b = Bodies[i];
+                if (b.Root == null || !b.Root.gameObject.activeInHierarchy)
+                {
+                    if (b.Track != null) run.Bodies().Gone(b.Track, t);
+                    Bodies.RemoveAt(i);
+                    continue;
+                }
+                if (b.Refused || t < b.NextPose) continue;
+                float far = (b.Root.position - player).sqrMagnitude;
+                if (far > Far * Far || (b.Track == null && far > Near * Near)) { b.NextPose = t + 0.5f; continue; }
+                if (set == null) set = run.Bodies();
+                if (set == null) return;
+                try { ReadOne(set, b, t, far); }
+                catch (Exception e)
+                {
+                    b.Refused = true;   // not tried again each frame
+                    if (!_failed && _log != null) _log.LogWarning("Replay bodies: '" + b.Kind + "' could not be read on: " + e.GetType().Name + ": " + e.Message);
+                    _failed = true;
+                }
+            }
+        }
+
+        private static void ReadOne(BodySet set, Body b, float t, float far)
+        {
+            if (b.Bones == null) Find(b);
+            if (b.Track == null)
+            {
+                b.Track = set.Add(t, b.Kind, b.Names);
+                if (b.Track == null) { b.Refused = true; return; }
+                b.MovedAt = t;
+            }
+            for (int i = 0; i < b.Bones.Length; i++)
+            {
+                Transform bone = b.Bones[i];
+                if (bone == null)
+                {
+                    // Gone from the body (a part taken off): it stays where it was last.
+                    int n = b.Track.Count[i];
+                    Places[i] = n > 0 ? b.Track.Keys[i][n - 1].P : Vector3.zero;
+                    Turns[i] = n > 0 ? b.Track.Keys[i][n - 1].R : Turn.None;
+                    continue;
+                }
+                Quaternion q = i == 0 ? bone.rotation : bone.localRotation;
+                Places[i] = i == 0 ? bone.position : bone.localPosition;
+                Turns[i] = new Turn(q.x, q.y, q.z, q.w);
+            }
+            if (set.Read(b.Track, t, Places, Turns)) b.MovedAt = t;
+            bool still = t - b.MovedAt > 1f;
+            b.NextPose = t + (still ? 0.5f : 0.1f);
+            if (still && far < LookNear * LookNear) b.NextPose = t + 0.2f;   // being skinned or cut up
+            if (t < b.NextLook) return;
+            b.NextLook = t + 0.2f;
+            b.Look = _looks.ReadLook(b.Renderers, ref b.Keys, b.At, b.Look);
+            set.Look(b.Track, t, b.Look);
+            for (int i = 0; i < b.Renderers.Length; i++)
+            {
+                SkinnedMeshRenderer skin = b.Renderers[i] as SkinnedMeshRenderer;
+                if (skin == null || !skin.enabled || !skin.gameObject.activeInHierarchy) continue;
+                skin.GetPropertyBlock(_block);
+                set.Blood(b.Track, t, _block.isEmpty ? new Turn(0f, 0f, 0f, 0f)
+                    : new Turn(_block.GetFloat(Damage[0]), _block.GetFloat(Damage[1]), _block.GetFloat(Damage[2]), _block.GetFloat(Damage[3])));
+                break;
+            }
+        }
+
+        /// The bones its skins hang on, its loose parts and what they hang on.
+        private static void Find(Body b)
+        {
+            b.Renderers = b.Root.GetComponentsInChildren<Renderer>(true);
+            HashSet<Transform> wanted = new HashSet<Transform>();
+            for (int i = 0; i < b.Renderers.Length; i++)
+            {
+                SkinnedMeshRenderer skin = b.Renderers[i] as SkinnedMeshRenderer;
+                if (skin == null) continue;
+                Transform[] bones = skin.bones;
+                for (int k = 0; k < bones.Length; k++) Want(wanted, bones[k], b.Root);
+            }
+            Rigidbody[] loose = b.Root.GetComponentsInChildren<Rigidbody>(true);
+            for (int i = 0; i < loose.Length; i++) Want(wanted, loose[i].transform, b.Root);
+            wanted.Add(b.Root);
+
+            Transform[] all = b.Root.GetComponentsInChildren<Transform>(true);
+            string[] names = BoneNames(all);
+            List<Transform> found = new List<Transform>();
+            List<string> called = new List<string>();
+            for (int i = 0; i < all.Length && found.Count < BodySet.MaxBones; i++)
+            {
+                if (!wanted.Contains(all[i])) continue;
+                found.Add(all[i]);
+                called.Add(names[i]);
+            }
+            b.Names = called.ToArray();
+            b.Bones = found.ToArray();
+            b.At = b.Root;
+            Animator[] anims = b.Root.GetComponentsInChildren<Animator>(true);
+            for (int i = 0; i < anims.Length; i++)
+                if (anims[i].runtimeAnimatorController != null) { b.At = anims[i].transform; break; }
+        }
+
+        private static void Want(HashSet<Transform> wanted, Transform bone, Transform root)
+        {
+            for (Transform t = bone; t != null && t != root; t = t.parent) if (!wanted.Add(t)) return;
+        }
+
+        /// The names a recording gives the parts of a body, the root first
+        /// (its own name differs between a prefab and its copy).
+        public static string[] BoneNames(Transform[] all)
+        {
+            string[] names = new string[all.Length];
+            for (int i = 0; i < all.Length; i++) names[i] = i == 0 ? "root" : all[i].name;
+            return ActorSet.RendererKeys(names);
+        }
+    }
+}

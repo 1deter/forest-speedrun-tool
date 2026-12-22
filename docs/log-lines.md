@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-310 prefixes from 1544 log calls.
+311 prefixes from 1549 log calls.
 
 ## `ActionRecorder`
 
@@ -2107,6 +2107,17 @@ Written by ActorCast.cs, ActorReader.cs, PracticeRunModule.Actors.cs, RunTimerMo
 - info `Replay actors: recording is on ([Runs] RecordActors).`
 - info `Replay actors: the run recorded <done.Actors.Actors.Count> actor(s) in <done.Actors.Keys> key(s) and <done.Actors.Breaks.Count> break(s)<..>.`
 
+## `Replay bodies`
+
+Meaning: The dead bodies of a run (T-1191): what is watched, how many a run recorded, the copies its replay made, or why one is not shown.
+Written by BodyStage.cs, BodyWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+
+- info `Replay bodies: <set.Bodies.Count> recorded, <_copies.Count> copy(ies) of <_kinds.Count> kind(s), <..> ms<..>.`
+- warning `Replay bodies: '<b.Kind>' could not be read on: <..>: <e.Message>`
+- info `Replay bodies: watching - <Status>.`
+- warning `Replay bodies: not shown, <what>: <..>: <e.Message>`
+- info `Replay bodies: the run recorded <done.Bodies.Bodies.Count> dead body(ies) in <done.Bodies.Keys> bone key(s).`
+
 ## `Replay breaks`
 
 Meaning: Cave panels breaking during a timed run, recorded for replays (T-1074, only with [Runs] RecordActors on): what the watcher hooked, then one line per panel with its place, its index in the game's list and the run time. In WATCH (T-1075): the panels a replay broke at their recorded time (and the ones it could not find), and that they were put back after a seek back or at the end.
@@ -2848,7 +2859,7 @@ Meaning: the timed spot sounds (T-1055, [Runs] SegmentSounds): the game's FMOD w
 Written by UiSound.cs; warning.
 
 - warning `Sounds: <path> not played: <..>`
-- warning `Sounds: FMOD_StudioSystem.instance / PlayOneShot(string, Vector3, ...) not found - the timed spot sounds are silent.`
+- warning `Sounds: FMOD_StudioSystem.instance / PlayOneShot(string, Vector3, ...) not found - the timed spot sounds and a replay's sounds are silent.`
 
 ## `Spikes`
 

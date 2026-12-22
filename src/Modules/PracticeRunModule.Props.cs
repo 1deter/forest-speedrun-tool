@@ -2,6 +2,7 @@ using BepInEx.Configuration;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
 using ForestOverlay.Game;
+using UnityEngine;
 
 namespace ForestOverlay.Modules
 {
@@ -11,6 +12,7 @@ namespace ForestOverlay.Modules
     // that can hurt nobody (Game/PropStage), only for a run that recorded
     // them (Data/PropTrack) and only while the replay is on.
     //
+    // The dead bodies too (T-1191; Game/BodyStage), under `ReplayActors`.
     // And WATCH plays the run's sounds again (T-1196; Game/SoundStage).
     //
     // No setting on screen: `[Runs] ReplayProps` and `ReplaySounds` in the
@@ -24,6 +26,8 @@ namespace ForestOverlay.Modules
         private ConfigEntry<bool> _replaySoundsCfg;
         private readonly SoundStage _sounds = new SoundStage();
         private Attempt _soundsFor;
+        private readonly BodyStage _bodies = new BodyStage();
+        private Attempt _bodiesFor;
 
         private void InitReplayProps(ModuleContext ctx)
         {
@@ -44,6 +48,12 @@ namespace ForestOverlay.Modules
                 try { _props.Set(src.Props, Ctx.Log); }
                 catch (System.Exception e) { StopReplayProps("setting them up failed", e); }
             }
+            if (_replayActorsCfg.Value && src.Bodies != null && !src.Bodies.Empty)
+            {
+                _bodiesFor = src;
+                try { _bodies.Set(src.Bodies, Ctx.Log); }
+                catch (System.Exception e) { StopReplayBodies("setting them up failed", e); }
+            }
             if (_replaySoundsCfg.Value && src.Sounds != null && !src.Sounds.Empty)
             {
                 _soundsFor = src;
@@ -59,6 +69,12 @@ namespace ForestOverlay.Modules
             {
                 try { _props.Show(t, played); }
                 catch (System.Exception e) { StopReplayProps("a frame failed", e); }
+            }
+            if (ReferenceEquals(_bodiesFor, src))
+            {
+                Transform cam = _replayCam.Camera != null ? _replayCam.Camera.transform : null;
+                try { _bodies.Show(t, cam != null ? cam.position : PlayerPosition()); }
+                catch (System.Exception e) { StopReplayBodies("a frame failed", e); }
             }
             if (!ReferenceEquals(_soundsFor, src)) return;
             try { _sounds.Show(t, played); }
@@ -81,9 +97,23 @@ namespace ForestOverlay.Modules
         private void EndReplayProps()
         {
             EndReplaySounds();
+            EndReplayBodies();
             if (_propsFor == null) return;
             _propsFor = null;
             _props.Clear();
+        }
+
+        private void StopReplayBodies(string what, System.Exception e)
+        {
+            Ctx.Log.LogWarning("Replay bodies: not shown, " + what + ": " + e.GetType().Name + ": " + e.Message);
+            EndReplayBodies();
+        }
+
+        private void EndReplayBodies()
+        {
+            if (_bodiesFor == null) return;
+            _bodiesFor = null;
+            _bodies.Clear();
         }
 
         private void EndReplaySounds()

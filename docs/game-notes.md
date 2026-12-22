@@ -4731,6 +4731,23 @@ non-player objects with their parent path and candidate count
 Killed enemies do **not** come back with an in-place restore (author,
 v0.22.0). A load restore is the reference for what should.
 
+### Bodies as a replay sees them (IL from a listing, 2026-12-22, T-1191; not proved live unless said elsewhere)
+
+- `clsragdollify.metgoragdoll(Vector3)` instantiates `vargamragdoll` at the
+  root of the scene, copies the pose bone by bone by name, dresses it and
+  returns it: animals, creepies, babies, the boss. Geese: `gooseRagdollify`.
+- Skinning: `SkinAnimal.SetSkinned()` 1.25 s after the hold swaps
+  `MyBody.material` for `SkinnedMat` (no mesh change); at 3 s the item is
+  given and the `SkinAnimal` object destroyed. The body stays until
+  `destroyAfter` takes it.
+- A cannibal plays its death; about 2.5 s after that `spawnDummy` makes
+  `dummyMutant` (`getAnimatorParams`) with its renderers off and swaps it in
+  after 5 fixed updates. Pose = the root's place and its joints' local turns.
+- Cutting: one `DamageCorpse` per part; `CutDown()` switches the part off and
+  a loose piece on, or instantiates one (`instantiateCutPrefab`).
+- An explosion makes `RagDollExploded` / `explodedGo` instead, a burnt animal
+  `BurntRagdoll`: no pose is copied.
+
 ### Bombs as a replay sees them (IL, 2026-12-22, T-1190; nothing here proved live yet)
 
 - `Bomb.Start` starts the fuse (`Invoke("Explode", WaitTime)`), for every

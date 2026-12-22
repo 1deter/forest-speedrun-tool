@@ -269,6 +269,9 @@ hurt nobody, on the replay's clock (`Game/PropReplica`, `Game/PropStage`).
 **Sounds** (T-1196, built 2026-12-22, not yet heard in game): every sound the
 game starts near the runner, in `y*` lines (`Data/SoundTrack`,
 `Game/SoundWatch`); WATCH plays the same events (`Game/SoundStage`).
+**Dead bodies** (T-1191, built 2026-12-22, not yet seen in game): bone by
+bone with their look, in `c*` lines (`Data/BodyTrack`, `Game/BodyWatch`),
+shown by `Game/BodyStage`.
 What replays still miss: `replay-coverage.md`.
 
 **Decided (author, 2026-10-03):**

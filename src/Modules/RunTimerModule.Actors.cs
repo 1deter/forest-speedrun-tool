@@ -29,7 +29,7 @@ namespace ForestOverlay.Modules
         private void InitActors(Core.ModuleContext ctx)
         {
             _recordActors = ctx.Config.Bind("Runs", "RecordActors", true,
-                "A run also records the cannibals and animals near you, the boss, each cave panel that broke, the bombs, the explosions and the sounds, " +
+                "A run also records the cannibals and animals near you, the boss, each cave panel that broke, the dead bodies, the bombs, the explosions and the sounds, " +
                 "so a replay can show them. Only reads the game. Off: runs record none of them, and their replays show none.");
             if (!_recordActors.Value)
             {
@@ -48,6 +48,8 @@ namespace ForestOverlay.Modules
             Run.Recorder.PropSource += PropWatch.Read;
             SoundWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
             Run.Recorder.PropSource += SoundWatch.Read;
+            BodyWatch.Install(ctx.Log, OverlayPlugin.PluginGuid, _actors, ctx.Player);
+            Run.Recorder.PropSource += BodyWatch.Read;
             _breakWatch = true;
             ctx.Log.LogInfo("Replay actors: recording is on ([Runs] RecordActors).");
         }
@@ -80,6 +82,7 @@ namespace ForestOverlay.Modules
                 BreakWatch.Uninstall();
                 PropWatch.Uninstall();
                 SoundWatch.Uninstall();
+                BodyWatch.Uninstall();
             }
             _breakWatch = false;
         }
@@ -106,10 +109,12 @@ namespace ForestOverlay.Modules
                 if (SoundWatch.Failed > 0)
                     Ctx.Log.LogWarning("Replay sounds: " + SoundWatch.Failed + " sound(s) of the run could not be read (the first: " + SoundWatch.FirstFailure + ").");
                 SoundWatch.Reset();
+                BodyWatch.Reset();
             }
             BreakWatch.Recording = running;
             PropWatch.Recording = running;
             SoundWatch.Recording = running;
+            BodyWatch.Recording = running;
             if (!running || BreakWatch.Pending.Count == 0) return;
             for (int i = 0; i < BreakWatch.Pending.Count; i++)
             {
@@ -131,6 +136,8 @@ namespace ForestOverlay.Modules
             if (done.Sounds != null && !done.Sounds.Empty)
                 Ctx.Log.LogInfo("Replay sounds: the run recorded " + done.Sounds.Sounds.Count + " sound(s) of " + done.Sounds.Names.Count +
                                 " kinds.");
+            if (done.Bodies != null && !done.Bodies.Empty)
+                Ctx.Log.LogInfo("Replay bodies: the run recorded " + done.Bodies.Bodies.Count + " dead body(ies) in " + done.Bodies.Keys + " bone key(s).");
             if (done.Actors == null || done.Actors.Empty) return;
             Ctx.Log.LogInfo("Replay actors: the run recorded " + done.Actors.Actors.Count + " actor(s) in " + done.Actors.Keys +
                             " key(s) and " + done.Actors.Breaks.Count + " break(s)" +

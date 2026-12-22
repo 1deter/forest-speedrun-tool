@@ -294,7 +294,7 @@ namespace ForestOverlay.Data
                         PathKey key = b.KeyAt(bone, b.Times[k]);
                         sb.Append('|').Append(bone.ToString(inv)).Append('=').Append(F(key.R.X)).Append(':').Append(F(key.R.Y)).Append(':')
                           .Append(F(key.R.Z)).Append(':').Append(F(key.R.W));
-                        if (!seen[bone] || placed[bone] != key.P)
+                        if (!seen[bone] || (placed[bone] - key.P).sqrMagnitude > 0f)
                             sb.Append(':').Append(F(key.P.x)).Append(':').Append(F(key.P.y)).Append(':').Append(F(key.P.z));
                         seen[bone] = true;
                         placed[bone] = key.P;

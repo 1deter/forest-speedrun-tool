@@ -78,9 +78,9 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
 | Cannibals, creepy mutants, babies | yes | yes | yes | carried items and weapon light: *Enemies* |
-| Their bodies after the kill, cut limbs | no | removed when made since | cleared | *Bombs* (T-1191) |
+| Their bodies after the kill, cut limbs | yes, not seen in game yet | removed when made since | cleared | a cut-off piece that is an object of its own, and the bits of a blown-up one: *Bombs* (T-1195) |
 | Deer, boar, rabbit and the other land animals | yes | yes | ? | *Enemies*; a restored animal's flight is not kept |
-| An animal's body, skinning it | no | removed when made since | cleared | *Bombs* (T-1191) |
+| An animal's body, skinning it | yes, not seen in game yet | removed when made since | cleared | the hide and the knife in the runner's hands (*Model*); burnt and blown-up animals: *Bombs* (T-1195) |
 | Fish, sharks | no | no (T-0429) | respawn | *Enemies* (I-0370) |
 | Birds, a bird on the hand, geese | no | no (T-0429) | respawn | *Enemies* (I-0370) |
 | Worms | no | ? | ? | *Enemies* (I-0370) |

@@ -3082,8 +3082,11 @@ only near the runner. **Build choices of the thread, open to change:**
   clicks. A replay plays the event again through the game, so volume and
   hearing distance are the watcher's; the pitch does not follow the speed.
   A run holds 300,000 sounds, more than two hours of fighting.
-- **Bodies have one home here** (T-1191): animals', cannibals' and cut limbs;
-  the enemies' lines end where the body begins.
+- **Bodies have one home here** (T-1191, `Data/BodyTrack`): animals',
+  cannibals' and creatures'; the enemies' lines end where the body begins.
+  Each bone is kept where it was, ten times a second while the body moves:
+  physics would let it fall another way each time. A skinned hide and a cut
+  limb are changes of the look. At most 8 of a kind are shown, the nearest.
 
 ## A replay's buildings (T-0980, author's QA #31; build choices of the thread, 2026-12-22, author asleep)
 
