@@ -1918,8 +1918,10 @@ cannibals only; pale, painted, leader and a moving female are not checked.
   `CoopWoodPlanks.Planks`** (`CIE_Props/CIE_LowerRoom/Plank2 ...`, around
   (-1297, -181, 1225)): the keeper only walked that list, so one of those
   stayed broken. Since T-1090 the keeper finds them by one scan of the
-  loaded scene (at each capture, and once per scene for a restore from a
-  file) and keeps them like the others; not yet seen in game. Other breakables loaded at that spot:
+  loaded scene (at each capture, and at the first restore after any scene
+  loaded or unloaded) and keeps them like the others; not yet seen in
+  game. Whether `CIE_Props` streams with its cave is inferred from its
+  name. Other breakables loaded at that spot:
   `BreakCrate` (171), `BreakStoneSimple` (81, broken by `Explosion`).
 
 - **The boss and her babies (step 7, relayed by the coordinator
@@ -3046,7 +3048,8 @@ A panel is `BreakWoodSimple`: `int Health`; `Hit(damage)` subtracts and at
 panel's index instead). `CutDown` plays `breakEvent` once, activates the
 three pieces `Cut1..3`, unparents them, pushes each with a random force of
 30-100 per axis, and **Destroys the panel**. `Explosion()` is
-`Hit(Health)`. Every panel is in the scene-authored array
+`Hit(Health)`. Every panel but 36 (T-1090, *A cannibal as a replay sees
+it*) is in the scene-authored array
 `CoopWoodPlanks.Instance.Planks` (`Awake` only sets `Instance`; multiplayer
 syncs broken ones through `CoopWeatherProxy.BreakableWallsChanged`, a
 `CutDown` per index). An in-place restore leaves `Health` alone (runner

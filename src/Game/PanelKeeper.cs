@@ -22,6 +22,8 @@ namespace ForestOverlay.Game
     // in-place restore leaves Health alone, and a destroyed scene object
     // cannot be brought back by the serializer (like a taken pickup).
     //
+    // (Not quite every panel: 36 are outside the list, T-1090 below.)
+    //
     // WHAT: the capture lists every live panel's health by position
     // (`panels` header). While armed (savestates in use this session, as
     // PickupKeeper), a prefix on CutDown first copies the whole panel,
@@ -58,6 +60,7 @@ namespace ForestOverlay.Game
         {
             public GameObject Spare;
             public Transform Parent;
+            public bool HadParent;        // Parent was set: gone later = its scene unloaded
             public Vector3 LocalPosition;
             public Quaternion LocalRotation;
             public Vector3 LocalScale;
@@ -133,6 +136,12 @@ namespace ForestOverlay.Game
             try
             {
                 _harmony = new Harmony(harmonyId + ".panels");
+                if (!_sceneHooks)
+                {
+                    UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+                    UnityEngine.SceneManagement.SceneManager.sceneUnloaded += OnSceneUnloaded;
+                    _sceneHooks = true;
+                }
                 _harmony.Patch(cutDown, new HarmonyMethod(typeof(PanelKeeper).GetMethod("CutDownPrefix",
                     BindingFlags.Static | BindingFlags.NonPublic)));
                 HarmonyMethod record = new HarmonyMethod(typeof(PanelKeeper).GetMethod("RecordPrefix",
@@ -153,6 +162,14 @@ namespace ForestOverlay.Game
         {
             try { if (_harmony != null) _harmony.UnpatchSelf(); }
             catch (Exception) { }
+            if (_sceneHooks)
+            {
+                UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+                UnityEngine.SceneManagement.SceneManager.sceneUnloaded -= OnSceneUnloaded;
+                _sceneHooks = false;
+            }
+            UnlistedPanels.Clear();
+            _unlistedScanned = false;
             KeptList.Clear();
             Looks.Clear();
             Copied.Clear();
@@ -237,6 +254,7 @@ namespace ForestOverlay.Game
                 Kept k = new Kept();
                 k.Spare = UnityEngine.Object.Instantiate(go, _holder.transform) as GameObject;
                 k.Parent = t.parent;
+                k.HadParent = t.parent != null;
                 k.LocalPosition = t.localPosition;
                 k.LocalRotation = t.localRotation;
                 k.LocalScale = t.localScale;
@@ -292,11 +310,24 @@ namespace ForestOverlay.Game
         // them, so the restore skipped their kept copies: one broken stayed
         // broken. They are found by one scan of the loaded scene
         // (FindObjectsOfType, live objects only - the spares sit under an
-        // inactive holder and are not found), at each capture and once
-        // more per scene for a restore that had none (a state from a
-        // file); a quick load after that walks the cached ones.
+        // inactive holder and are not found), at each capture and at the
+        // first restore after any scene loaded or unloaded (a cave's props
+        // stream in and out with the cave: the panels found before are
+        // gone, new ones stand there); a quick load with no scene change
+        // since walks the cached ones.
         private static readonly List<Component> UnlistedPanels = new List<Component>();
         private static bool _unlistedScanned;
+        private static bool _sceneHooks;
+
+        private static void OnSceneLoaded(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode m)
+        {
+            _unlistedScanned = false;
+        }
+
+        private static void OnSceneUnloaded(UnityEngine.SceneManagement.Scene s)
+        {
+            _unlistedScanned = false;
+        }
 
         private static List<Component> Unlisted(Array planks)
         {
@@ -436,10 +467,13 @@ namespace ForestOverlay.Game
                     int h;
                     if (k.Spare == null) { KeptList.RemoveAt(i); continue; }
                     if (!want.TryGetValue(k.Pos, out h)) continue;
-                    if (seen.Contains(k.Pos) || !HasOwnPieces(k.Spare))
+                    if (seen.Contains(k.Pos) || !HasOwnPieces(k.Spare) || (k.HadParent && k.Parent == null))
                     {
-                        // A second copy of a panel already standing, or one
-                        // taken after its pieces were gone: never put back.
+                        // A second copy of a panel already standing, one
+                        // taken after its pieces were gone, or one whose
+                        // place went with its scene (the cave unloaded; if
+                        // it is back, its own fresh panel stands there):
+                        // never put back.
                         UnityEngine.Object.Destroy(k.Spare);
                         KeptList.RemoveAt(i);
                         dropped++;
