@@ -49,7 +49,7 @@ namespace ForestOverlay.Game
         private int _mask;
         private bool _hidden;
         private int _marks;
-        private static readonly Vector3 Place = new Vector3(0f, -2200f, 0f);   // far from the game's icons and PromptStage's
+        private static readonly Vector3 Place = new Vector3(0f, -1800f, 0f);   // PromptStage -2000, CursorStage -2200, UiStage from -2400 down: those draw this layer too
         private Camera _prompts, _lens;            // the game's for its prompts, and what stands in for it
 
         public DialShow(ManualLogSource log) { _log = log; }
@@ -73,11 +73,12 @@ namespace ForestOverlay.Game
                 if (_hud == null) return;
                 Build();
             }
-            bool apart = false;
+            bool shown = _play.Has(StatDial.Shown), apart = false;
             for (int i = 0; i < _parts.Count; i++)
             {
                 Part p = _parts[i];
                 if (p.Copy == null) continue;
+                if (p.Apart && !shown) { Switch(p, false); continue; }
                 if (p.Apart && _play.Has(p.Piece))
                 {
                     apart = true;
@@ -88,8 +89,7 @@ namespace ForestOverlay.Game
                 float fill = _play.Fill[p.Piece];
                 if (p.SetFill != null && !float.IsNaN(fill)) p.SetFill(fill);
             }
-            Hide(!_play.Has(StatDial.Shown));
-            apart &= _play.Has(StatDial.Shown);
+            Hide(!shown);
             if (_lens != null && _lens.enabled != apart) _lens.enabled = apart;
         }
 
