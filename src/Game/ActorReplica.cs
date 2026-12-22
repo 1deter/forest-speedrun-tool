@@ -1,0 +1,360 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Reflection;
+using ForestOverlay.Data;
+using UnityEngine;
+
+namespace ForestOverlay.Game
+{
+    // ------------------------------------------------------------------
+    // A copy of an enemy with nothing but its animator and renderers, for
+    // a replay (T-1075; decisions.md *Replays: enemies, animals, the boss
+    // and breakables*; game-notes *A cannibal as a replay sees it*, all
+    // proved on the PC 2026-12-22 with a probe before this was written).
+    //
+    // WHY a copy: a replay never touches a live enemy. It has no AI, no
+    // collider, no sound and no script, so it can neither hit nor be hit.
+    //
+    // FROM: the game's pool prefab of the recorded kind ("mutant_male",
+    // "mutant_female", "mutant_baby": PathologicalGames.PoolManager.Pools
+    // -> a pool's prefabPools -> prefab), the boss from
+    // setupGirlMutant.realPrefab. Made under an inactive holder, so
+    // nothing on it wakes before it is stripped (ArmsReplica.Strip, then
+    // particles and lights: a copy shows a body only).
+    //
+    // PLACED as the recording read it: the root carries the position, the
+    // animator's object the yaw. POSED like ArmsReplica.PoseLayers, with
+    // the fade in normalized time by the copy's own state length read at
+    // speed 1 (an enemy's animator runs at 1.2, and a fade in recorded
+    // seconds was up to 43 cm off).
+    //
+    // DRESSED from the recorded look (Data/ActorLookParts): which
+    // renderers are on, the scale, the blend shapes, and the materials by
+    // name (Data/ActorPlay.MaterialFor - the look does not say which
+    // renderer wore which, so that part is a match by name).
+    // ------------------------------------------------------------------
+    public sealed class ActorReplica
+    {
+        private const float Step = 0.001f;
+
+        public string Kind;
+        public GameObject Holder;
+        public Animator Anim;
+        public int Left;          // components the strip could not take (0 expected)
+        public float BuildMs;
+
+        private Transform _root, _animT;
+        private Vector3 _animScale;
+        private Renderer[] _renderers;      // before the strip: the order the recorder numbered them in
+        private Material[] _own;            // each one's material as the prefab has it
+        private string[] _ownNames;
+        private bool[] _ownOn;
+        private string _dressed;            // the look it wears (by reference: a track's string)
+        private bool _plain = true;         // as the prefab is
+
+        public bool Alive { get { return Holder != null && _root != null; } }
+
+        public void Show(bool on)
+        {
+            if (Holder != null && Holder.activeSelf != on) Holder.SetActive(on);
+        }
+
+        // --- the prefabs ---------------------------------------------------------------
+
+        private static readonly Dictionary<string, GameObject> Prefabs = new Dictionary<string, GameObject>();
+
+        private static object Member(object on, Type t, string name)
+        {
+            if (t == null) return null;
+            const BindingFlags f = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.FlattenHierarchy;
+            for (Type c = t; c != null; c = c.BaseType)
+            {
+                FieldInfo fi = c.GetField(name, f);
+                if (fi != null) return fi.IsStatic || on != null ? fi.GetValue(fi.IsStatic ? null : on) : null;
+                PropertyInfo pi = c.GetProperty(name, f);
+                if (pi != null && pi.CanRead && pi.GetIndexParameters().Length == 0)
+                {
+                    MethodInfo g = pi.GetGetMethod(true);
+                    return g.IsStatic || on != null ? pi.GetValue(g.IsStatic ? null : on, null) : null;
+                }
+            }
+            return null;
+        }
+
+        private static object Member(object on, string name)
+        {
+            return on == null ? null : Member(on, on.GetType(), name);
+        }
+
+        /// The game's prefab for a recorded kind; null with `why`.
+        public static GameObject Prefab(string kind, out string why)
+        {
+            why = null;
+            GameObject found;
+            if (Prefabs.TryGetValue(kind, out found) && found != null) return found;
+            try
+            {
+                bool boss = kind.StartsWith(ActorTrack.BossPrefix, StringComparison.Ordinal);
+                string name = boss ? kind.Substring(ActorTrack.BossPrefix.Length) : kind;
+                if (boss)
+                {
+                    Type setup = GameBridge.FindGameType("setupGirlMutant");
+                    UnityEngine.Object[] all = setup != null ? Resources.FindObjectsOfTypeAll(setup) : new UnityEngine.Object[0];
+                    for (int i = 0; i < all.Length && found == null; i++) found = Member(all[i], "realPrefab") as GameObject;
+                }
+                if (found == null) found = PoolPrefab(name);
+                if (found == null) { why = "the game has no '" + name + "' loaded here"; return null; }
+                Prefabs[kind] = found;
+                return found;
+            }
+            catch (Exception e) { why = e.GetType().Name + ": " + e.Message; return null; }
+        }
+
+        private static GameObject PoolPrefab(string name)
+        {
+            object pools = Member(null, GameBridge.FindGameType("PathologicalGames.PoolManager"), "Pools");
+            if (pools == null) return null;
+            IDictionary byName = Member(pools, "_pools") as IDictionary;
+            IEnumerable list = byName != null ? (IEnumerable)byName.Values : pools as IEnumerable;
+            if (list == null) return null;
+            foreach (object entry in list)
+            {
+                object pool = byName != null ? entry : Member(entry, "Value");
+                object prefabPools = Member(pool, "prefabPools");
+                if (prefabPools == null) continue;
+                IEnumerable each = prefabPools is IDictionary ? (IEnumerable)((IDictionary)prefabPools).Values : prefabPools as IEnumerable;
+                if (each == null) continue;
+                foreach (object pp in each)
+                {
+                    Transform t = (Member(pp, "prefab") ?? Member(Member(pp, "Value"), "prefab")) as Transform;
+                    if (t != null && t.name == name) return t.gameObject;
+                }
+            }
+            return null;
+        }
+
+        /// Between replays: prefabs and materials can unload with a scene.
+        public static void Forget()
+        {
+            Prefabs.Clear();
+            Materials.Clear();
+            _materialsRead = false;
+        }
+
+        // --- built -----------------------------------------------------------------------
+
+        /// A copy of `kind` whose animator has at least `layers` layers.
+        /// Null with `why` when it cannot be made. 7-18 ms a cannibal on the
+        /// PC: at a replay's start, never while it plays.
+        public static ActorReplica Build(string kind, int layers, out string why)
+        {
+            GameObject prefab = Prefab(kind, out why);
+            if (prefab == null) return null;
+            Stopwatch sw = Stopwatch.StartNew();
+            ActorReplica r = new ActorReplica();
+            r.Kind = kind;
+            try
+            {
+                r.Holder = new GameObject("ForestOverlay_Actor_" + kind);
+                r.Holder.SetActive(false);
+                GameObject body = UnityEngine.Object.Instantiate(prefab, r.Holder.transform) as GameObject;
+                if (body == null) { why = "the prefab did not copy"; r.Destroy(); return null; }
+                r._root = body.transform;
+                r._renderers = body.GetComponentsInChildren<Renderer>(true);
+
+                ArmsReplica.Strip(body);
+                StripEffects(body);
+                r.Left = ArmsReplica.Remaining(body);
+
+                Animator[] anims = body.GetComponentsInChildren<Animator>(true);
+                for (int i = 0; i < anims.Length && r.Anim == null; i++)
+                    if (anims[i].runtimeAnimatorController != null && anims[i].layerCount >= layers) r.Anim = anims[i];
+                for (int i = 0; i < anims.Length; i++)
+                    if (anims[i] != r.Anim) UnityEngine.Object.DestroyImmediate(anims[i]);
+                if (r.Anim != null)
+                {
+                    r.Anim.applyRootMotion = false;
+                    r.Anim.fireEvents = false;
+                    r.Anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    r.Anim.speed = 0f;
+                }
+                r._animT = r.Anim != null ? r.Anim.transform : r._root;
+                r._animScale = r._animT.localScale;
+
+                body.SetActive(true);
+                for (Transform t = r._animT; t != null && t != r.Holder.transform; t = t.parent)
+                    if (!t.gameObject.activeSelf) t.gameObject.SetActive(true);
+                r._root.localPosition = Vector3.zero;
+                r._root.localRotation = Quaternion.identity;
+
+                int n = r._renderers.Length;
+                r._own = new Material[n];
+                r._ownNames = new string[n];
+                r._ownOn = new bool[n];
+                for (int i = 0; i < n; i++)
+                {
+                    Renderer x = r._renderers[i];
+                    if (x == null) { r._ownNames[i] = ""; continue; }   // a particle's, gone with the strip
+                    r._own[i] = x.sharedMaterial;
+                    r._ownNames[i] = ActorPlay.MaterialName(r._own[i] != null ? r._own[i].name : null);
+                    r._ownOn[i] = x.enabled;
+                }
+            }
+            catch (Exception e)
+            {
+                why = e.GetType().Name + ": " + e.Message;
+                r.Destroy();
+                return null;
+            }
+            sw.Stop();
+            r.BuildMs = (float)sw.Elapsed.TotalMilliseconds;
+            return r;
+        }
+
+        // ArmsReplica keeps particles and lights (the player's torch);
+        // an enemy's copy is its body alone. Particle systems before their
+        // renderers: the renderer cannot go while its system is there.
+        private static void StripEffects(GameObject body)
+        {
+            for (int pass = 0; pass < 2; pass++)
+            {
+                Component[] all = body.GetComponentsInChildren<Component>(true);
+                for (int i = all.Length - 1; i >= 0; i--)
+                {
+                    Component c = all[i];
+                    if (c == null) continue;
+                    bool go = pass == 0 ? (c is ParticleSystem || c is Light) : (c is ParticleSystemRenderer || c is TrailRenderer);
+                    if (go) UnityEngine.Object.DestroyImmediate(c);
+                }
+            }
+        }
+
+        public void Destroy()
+        {
+            if (Holder != null) UnityEngine.Object.Destroy(Holder);
+            Holder = null;
+            _root = null;
+            _animT = null;
+            Anim = null;
+        }
+
+        // --- placed and posed ----------------------------------------------------------
+
+        public void Place(Vector3 position, float yaw)
+        {
+            if (_root == null) return;
+            _root.position = position;
+            _animT.rotation = Quaternion.Euler(0f, yaw, 0f);
+        }
+
+        /// The recorded pose (AnimTrack.PoseAt) shown now. About 0.34 ms.
+        public void Pose(AnimLayerState[] layers, int[] floatHashes, float[] floats)
+        {
+            if (Anim == null) return;
+            int n = Math.Min(layers.Length, Anim.layerCount);
+            bool fade = false;
+            for (int l = 0; l < n; l++)
+            {
+                AnimLayerState s = layers[l];
+                // Hash 0 = the layer was off in the recording.
+                if (s.Hash == 0) { if (l > 0) Anim.SetLayerWeight(l, 0f); continue; }
+                if (l > 0) Anim.SetLayerWeight(l, s.Weight);
+                Anim.Play(s.Hash, l, s.Time - Step * s.Rate);
+                if (s.Next != 0) fade = true;
+            }
+            int nf = Math.Min(floatHashes.Length, floats.Length);
+            for (int k = 0; k < nf; k++) Anim.SetFloat(floatHashes[k], floats[k]);
+            Anim.speed = 1f;   // at 0 a state's length reads as infinite and the fade snaps
+            Anim.Update(0f);
+            if (fade)
+                for (int l = 0; l < n; l++)
+                {
+                    AnimLayerState s = layers[l];
+                    if (s.Hash == 0 || s.Next == 0) continue;
+                    float p = Mathf.Clamp(s.P, 0.01f, 0.999f);
+                    float len = Mathf.Max(0.01f, Anim.GetCurrentAnimatorStateInfo(l).length);
+                    Anim.CrossFade(s.Next, Step / p / len, l, s.NextTime - Step * s.NextRate);
+                }
+            Anim.Update(Step);
+            Anim.speed = 0f;
+        }
+
+        // --- dressed -------------------------------------------------------------------
+
+        private static readonly Dictionary<string, Material> Materials = new Dictionary<string, Material>();
+        private static bool _materialsRead;
+
+        /// Every loaded material by name, read once a replay (a few ms and
+        /// some garbage: at its start, not at an actor's first frame).
+        public static void ReadMaterials()
+        {
+            if (_materialsRead) return;
+            _materialsRead = true;
+            Materials.Clear();
+            UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(Material));
+            for (int i = 0; i < all.Length; i++)
+            {
+                Material m = all[i] as Material;
+                if (m == null) continue;
+                string raw = m.name;
+                string name = ActorPlay.MaterialName(raw);
+                // The asset itself before an instance of it.
+                if (!Materials.ContainsKey(name) || raw == name) Materials[name] = m;
+            }
+        }
+
+        /// How the actor looked (an ActorTrack look, taken apart once by the
+        /// caller); `key` is the look's own string, so the same look is not
+        /// put on twice. A null look = as the prefab is.
+        public void Dress(string key, ActorLookParts look)
+        {
+            if (_root == null) return;
+            if (ReferenceEquals(key, _dressed) && (look != null || _plain)) return;
+            _dressed = key;
+            int n = _renderers.Length;
+            _animT.localScale = _animScale;
+            if (look == null || !look.AnyShown)
+            {
+                for (int i = 0; i < n; i++)
+                {
+                    Renderer r = _renderers[i];
+                    if (r == null) continue;
+                    r.enabled = _ownOn[i];
+                    if (r.sharedMaterial != _own[i]) r.sharedMaterial = _own[i];
+                }
+                _plain = true;
+                return;
+            }
+            _plain = false;
+
+            float now = _animT.lossyScale.y;
+            if (now > 0.001f) _animT.localScale = _animScale * (look.Scale / now);
+
+            bool shaped = false;
+            for (int i = 0; i < n; i++)
+            {
+                Renderer r = _renderers[i];
+                if (r == null) continue;
+                bool on = i < look.Shown.Length && look.Shown[i];
+                r.enabled = on;
+                if (!on) continue;
+                for (Transform t = r.transform; t != null && t != _root; t = t.parent)
+                    if (!t.gameObject.activeSelf) t.gameObject.SetActive(true);
+
+                Material want = _own[i];
+                string name = ActorPlay.MaterialFor(_ownNames[i], look.Materials, _ownNames);
+                Material other;
+                if (name != null && Materials.TryGetValue(name, out other) && other != null) want = other;
+                if (r.sharedMaterial != want) r.sharedMaterial = want;
+
+                SkinnedMeshRenderer sk = r as SkinnedMeshRenderer;
+                if (shaped || sk == null || sk.sharedMesh == null || sk.sharedMesh.blendShapeCount == 0) continue;
+                shaped = true;
+                int shapes = Math.Min(sk.sharedMesh.blendShapeCount, look.Weights.Length);
+                for (int k = 0; k < shapes; k++) sk.SetBlendShapeWeight(k, look.Weights[k]);
+            }
+        }
+    }
+}

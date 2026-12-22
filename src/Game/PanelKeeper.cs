@@ -108,6 +108,7 @@ namespace ForestOverlay.Game
 
         public void Install(string harmonyId)
         {
+            Current = this;
             BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             BindingFlags stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
@@ -121,6 +122,7 @@ namespace ForestOverlay.Game
             _planks = planks.GetField("Planks", inst);
 
             MethodInfo cutDown = _woodType.GetMethod("CutDown", inst, null, Type.EmptyTypes, null);
+            _cutDown = cutDown;
             MethodInfo hit = _woodType.GetMethod("Hit", inst, null, new[] { typeof(int) }, null);
             MethodInfo localizedHit = null;
             MethodInfo[] all = _woodType.GetMethods(inst);
@@ -160,6 +162,7 @@ namespace ForestOverlay.Game
 
         public void Uninstall()
         {
+            if (ReferenceEquals(Current, this)) Current = null;
             try { if (_harmony != null) _harmony.UnpatchSelf(); }
             catch (Exception) { }
             if (_sceneHooks)
@@ -275,6 +278,57 @@ namespace ForestOverlay.Game
             catch (Exception ex)
             {
                 _log.LogWarning("PanelKeeper: keeping a panel failed: " + ex.Message);
+            }
+        }
+
+        // --- a replay's breaks (T-1075) ---------------------------------------------------
+
+        private static MethodInfo _cutDown;
+
+        /// The installed keeper, for a replay (Modules/PracticeRunModule.Actors).
+        public static PanelKeeper Current;
+
+        /// A break made now can be put back: the spare copy is taken only
+        /// while the savestates are armed.
+        public static bool CanPutBack { get { return Current != null && _cutDown != null && PickupKeeper.Armed; } }
+
+        /// The live panel nearest `p` within `within` metres, the game's
+        /// list and the ones it leaves out; null when none is loaded there.
+        public Component Nearest(Vector3 p, float within)
+        {
+            Array planks = Planks();
+            if (planks == null) return null;
+            Component best = null;
+            float bestD = within * within;
+            for (int i = 0; i < planks.Length; i++)
+            {
+                Component c = planks.GetValue(i) as Component;
+                if (c == null) continue;
+                float d = (c.transform.position - p).sqrMagnitude;
+                if (d <= bestD) { bestD = d; best = c; }
+            }
+            List<Component> unlisted = Unlisted(planks);
+            for (int i = 0; i < unlisted.Count; i++)
+            {
+                Component c = unlisted[i];
+                if (c == null) continue;
+                float d = (c.transform.position - p).sqrMagnitude;
+                if (d <= bestD) { bestD = d; best = c; }
+            }
+            return best;
+        }
+
+        /// Breaks a panel the game's own way (BreakWoodSimple.CutDown, as a
+        /// hit at health 0 does: pieces, sound; PC 2026-12-22: a restore put
+        /// 5 of 5 back). False when it could not.
+        public bool Break(Component panel)
+        {
+            if (panel == null || !CanPutBack) return false;
+            try { _cutDown.Invoke(panel, null); return true; }
+            catch (Exception e)
+            {
+                _log.LogWarning("PanelKeeper: a replay's break failed: " + (e.InnerException ?? e).Message);
+                return false;
             }
         }
 

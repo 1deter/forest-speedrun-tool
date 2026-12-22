@@ -100,11 +100,13 @@ namespace ForestOverlay.Modules
                 "Replays: a marker at each thing the comparison run did (crafted, ate, kills, rides, pause ...), labelled when near.");
             _replay = _lineHost.AddComponent<ReplayBehaviour>();
             BuildWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            InitReplayActors(ctx);
         }
 
         private void ShutdownReplay()
         {
             BuildWatch.Uninstall();
+            EndReplayActors();
         }
 
         // --- recording -----------------------------------------------------------

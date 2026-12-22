@@ -222,6 +222,7 @@ namespace ForestOverlay.Modules
             _timer.MarkSplitsDirty();
             Ctx.Practice.Mark("replay camera");
             StartReplayKeys(src);   // the input overlay plays the run's keys
+            StartReplayActors(src);
             SetCamStatus("");
             Ctx.Log.LogInfo("Replay camera: on - " + (take ? "the recording" : "'" + _timer.Segment.Id + "' comparison run") + " of " + _clock.Duration.ToString("0.00") + " s, " +
                             src.Looks.Count + " look sample(s), " + src.Samples.Count + " position(s), view " +
@@ -252,6 +253,7 @@ namespace ForestOverlay.Modules
             _replayCam.End();
             if (Ctx.Replay != null) Ctx.Replay.On = false;
             DestroyArms();
+            EndReplayActors();
             _camSource = null;
             if (_lines != null) _lines.PathCount = 0;
             _camHud = "";
@@ -311,6 +313,7 @@ namespace ForestOverlay.Modules
                 _clock.Start(ReplayCamera.EndOf(src), _clock.T);
                 _camSnap = true;
                 StartReplayKeys(src);
+                StartReplayActors(src);
             }
 
             bool panel = Host != null && Host.AnyPanelOpen();
@@ -377,6 +380,7 @@ namespace ForestOverlay.Modules
             }
             _camSnap = false;
 
+            TickReplayActors(src, _clock.T);
             UpdateLines();
             UpdateReplay();
             RefreshCameraText();

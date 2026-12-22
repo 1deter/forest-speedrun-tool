@@ -357,7 +357,7 @@ namespace ForestOverlay.Game
         // (Needed): DestroyImmediate refuses those with a Unity error per
         // try ("Can't remove Camera because GUILayer depends on it" - the
         // first build logged six). Sweeps repeat until nothing goes.
-        private static int Strip(GameObject body)
+        internal static int Strip(GameObject body)
         {
             int n = 0;
             for (int pass = 0; pass < 8; pass++)
@@ -377,7 +377,7 @@ namespace ForestOverlay.Game
 
         /// Components a strip could not take (0 expected): they would wake
         /// with the copy.
-        private static int Remaining(GameObject body)
+        internal static int Remaining(GameObject body)
         {
             int n = 0;
             Component[] all = body.GetComponentsInChildren<Component>(true);

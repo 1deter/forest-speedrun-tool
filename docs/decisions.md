@@ -2627,9 +2627,57 @@ fade (6-7 ms to build). What it changed:
 `mutantController.removeAllEnemies()` removed 13 cannibals and 6 babies
 within 1 s, none came back in 21 s, and restoring the savestate brought
 the 13 back in their places. Not tried in a cave, at night or in a fight.
-The run report re-reads `Cheats` every second: the playback sets the
-switch only inside WATCH (never in a run) and puts the old value back,
-and the build checks that nothing is marked by it.
+The playback sets the switch only inside WATCH (never in a run) and
+puts it back. Nothing is marked by it (read in the code at the build):
+the run report reads five named `Cheats` fields (`RunIntegrity.CheatFields`:
+GodMode, InfiniteEnergy, NoSurvival, UnlimitedHairspray, DebugConsole),
+`NoEnemies` is not one, and the audit listens to the game's event bus,
+which a write to that static field does not use.
+
+**The playback as built (T-1075, project thread, 2026-12-22; nothing of
+it seen in game yet).** The thread's choices, the author asleep; each is
+his to overturn.
+- *Only inside WATCH, only for a run that recorded actors.* A live run's
+  ghost gets no enemies: copies cost 0.34 ms each to pose, and a live run
+  must not hitch. An old run replays exactly as before.
+- *Copies are shared.* A kind gets as many copies as it had on stage at
+  once (at most 17), all made when the replay starts (7-18 ms each, a
+  hitch there and none while it plays). An actor takes a free copy when it
+  comes on, dressed from its look, and gives it back at `gone`.
+- *Posing budget.* Every shown copy is moved each frame; the 5 nearest the
+  camera are posed each frame and one of the others in turn (about 2 ms a
+  frame at worst). Far ones therefore animate in steps.
+- *The look.* Renderers on / off, scale and blend shapes come straight
+  from the recording. Materials are recorded as a list of names, not per
+  renderer, so a renderer keeps its own material when the list has it and
+  otherwise takes the recorded one named most like it that no renderer of
+  the copy wears (`EnemySkin_Male` -> `EnemySkin_MaleSkinny`). A guess by
+  name: the PC has to look at a skinny, a pale and a painted one. The
+  property block (a tint) is not recorded.
+- *No fade.* The ghost's opacity setting does not apply to enemies (the
+  game's own opaque materials).
+- *Live enemies.* Taken out when the replay starts, only if the run
+  recorded actors and the game has enemies on. The switch goes back at the
+  end, but **the enemies return only with the next restart or quick
+  load** (PC: none came back by themselves). With the replay world restore
+  (T-0975) the spot is reloaded before the replay; after it the runner is
+  put back in a world without enemies until they restart. Better than
+  enemies walking through the replay; whether to bring them back at once
+  (a second restore at the end) is a question for the author.
+- *Panel breaks.* The game's own `CutDown` on the live panel within 0.75 m
+  of the recorded place, so pieces fly and the sound plays as in the run.
+  A seek back and the end put every panel back from a snapshot taken at
+  the start (`PanelKeeper.Restore`). Only while the savestates are armed
+  (a spot was gone to): a panel that could not be put back is never
+  broken, the log says so. A panel whose cave is not loaded is skipped
+  with a log line.
+- *Not built:* animals (their lists are not confirmed), the dead body
+  after `gone` (step 5 is open), a burning or lit enemy's fire and light
+  (stripped), held weapons that are separate objects, the boss's ragdoll.
+- *No screen or setting row.* `[Runs] ReplayActors` in the config file
+  turns it off.
+- *When PR 117 is merged:* `ActorReplica.Pose` is the same method as its
+  corrected `ArmsReplica.PoseLayers`; one of them should call the other.
 
 **Still to see on the PC for the recording** (the fourth check's notes,
 from the code): a run that ends on the kill itself may stop before the

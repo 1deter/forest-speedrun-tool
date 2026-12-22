@@ -238,7 +238,11 @@ cave panel that broke with who stood within 4 m of it (`Data/ActorTrack`,
 `Game/ActorReader`, `Game/BreakWatch`, `Modules/RunTimerModule.Actors`,
 in the run file so official runs carry it). At most 40,000 keys a run,
 10,000 of them the boss's alone. Older readers and the site skip the `x*`
-and `w` lines. Nothing plays them back yet (T-1075), animals are not read
+and `w` lines. WATCH plays them back (T-1075, built 2026-12-22, not yet
+seen in game): copies without AI (`Game/ActorReplica`, `Game/ActorCast`),
+the live enemies taken out for the replay (`Game/ReplayEnemies`), panel
+breaks made with the game's own call and put back
+(`Modules/PracticeRunModule.Actors`, `Game/PanelKeeper`). Animals are not read
 yet, and the flag stays off until the PC has measured the frame cost and
 the file's growth. The plan, the limits and the PC's steps: decisions.md
 *Replays: enemies, animals, the boss and breakables*.

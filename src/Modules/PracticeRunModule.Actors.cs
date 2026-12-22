@@ -1,0 +1,128 @@
+using System.Collections.Generic;
+using BepInEx.Configuration;
+using ForestOverlay.Core;
+using ForestOverlay.Data;
+using ForestOverlay.Game;
+using UnityEngine;
+
+namespace ForestOverlay.Modules
+{
+    // ------------------------------------------------------------------
+    // WATCH shows the run's enemies and what they broke (T-1075;
+    // decisions.md *Replays: enemies, animals, the boss and breakables*).
+    // Only for a run that recorded them (Data/ActorTrack, T-1074), and only
+    // inside WATCH: nothing here runs beside a live run.
+    //
+    //   the enemies   copies without AI (Game/ActorCast), made when the
+    //                 replay starts
+    //   live enemies  taken out for the replay (Game/ReplayEnemies), so none
+    //                 walks through it; the switch goes back at its end, the
+    //                 enemies return with the next restart or quick load
+    //   panel breaks  the game's own break at the recorded time, and the
+    //                 panels put back on a seek back and at the end
+    //                 (Game/PanelKeeper). Only while the savestates are
+    //                 armed: a panel that could not be put back is never
+    //                 broken
+    //
+    // No setting on screen: `[Runs] ReplayActors` in the config file turns
+    // it off (a row would need a mock first).
+    // ------------------------------------------------------------------
+    public sealed partial class PracticeRunModule
+    {
+        private const float BreakReach = 0.75f;   // a recorded break to its panel, metres
+
+        private ConfigEntry<bool> _replayActorsCfg;
+        private readonly ActorCast _cast = new ActorCast();
+        private Attempt _actorsFor;
+        private List<string> _panelsBefore;
+        private int _breaksDone;
+        private bool _breaksMade;
+
+        private void InitReplayActors(ModuleContext ctx)
+        {
+            _replayActorsCfg = ctx.Config.Bind("Runs", "ReplayActors", true,
+                "Replays: WATCH shows the enemies a run recorded (copies with no AI) and replays the panels they broke; the live enemies are taken out while it plays and return with the next restart or quick load. Runs record them only with RecordActors on.");
+        }
+
+        /// WATCH started, or it switched to another run.
+        private void StartReplayActors(Attempt src)
+        {
+            EndReplayActors();
+            if (_replayActorsCfg == null || !_replayActorsCfg.Value) return;
+            if (src == null || src.Actors == null || src.Actors.Empty) return;
+            _actorsFor = src;
+            _cast.Set(src, Ctx.Log);
+            string enemies = src.Actors.Actors.Count > 0 ? ReplayEnemies.Out() : "not touched (the run recorded none)";
+
+            int breaks = src.Actors.Breaks.Count;
+            string panels = "none recorded";
+            if (breaks > 0)
+            {
+                if (!PanelKeeper.CanPutBack) panels = breaks + " recorded, not replayed (no state is armed to put them back from: Go to a spot first)";
+                else
+                {
+                    _panelsBefore = new List<string>();
+                    PanelKeeper.Current.Snapshot(_panelsBefore);
+                    panels = breaks + " recorded";
+                }
+            }
+            Ctx.Log.LogInfo("Replay actors: live enemies " + enemies + "; panel breaks " + panels + ".");
+        }
+
+        /// Every frame of WATCH, at the clock's time.
+        private void TickReplayActors(Attempt src, float t)
+        {
+            if (!ReferenceEquals(_actorsFor, src) || src == null) return;
+            if (!GameLoading.Now)
+            {
+                Transform cam = _replayCam.Camera != null ? _replayCam.Camera.transform : null;
+                _cast.Show(t, cam != null ? cam.position : PlayerPosition());
+            }
+            if (_panelsBefore == null) return;
+
+            List<WorldBreak> breaks = src.Actors.Breaks;
+            int due = ActorPlay.BreaksUpTo(breaks, t);
+            if (due < _breaksDone)
+            {
+                // A seek back: every panel as it was, then the ones before t again.
+                PutPanelsBack("a seek back");
+                _breaksDone = 0;
+            }
+            int broke = 0, missing = 0;
+            for (; _breaksDone < due; _breaksDone++)
+            {
+                WorldBreak b = breaks[_breaksDone];
+                if (b.Kind != WorldBreak.Panel) continue;
+                Component panel = PanelKeeper.CanPutBack ? PanelKeeper.Current.Nearest(b.P, BreakReach) : null;
+                if (panel != null && PanelKeeper.Current.Break(panel)) { broke++; _breaksMade = true; }
+                else missing++;
+            }
+            if (broke + missing > 0)
+                Ctx.Log.LogInfo("Replay breaks: at " + t.ToString("0.00") + " s " + broke + " panel(s) broken" +
+                                (missing > 0 ? ", " + missing + " not there (its cave is not loaded, or it is already broken)" : "") + ".");
+        }
+
+        private void PutPanelsBack(string why)
+        {
+            if (!_breaksMade || _panelsBefore == null || PanelKeeper.Current == null) return;
+            _breaksMade = false;
+            string note;
+            try { note = PanelKeeper.Current.Restore(_panelsBefore, true); }
+            catch (System.Exception e) { note = "failed: " + e.Message; }
+            Ctx.Log.LogInfo("Replay breaks: panels put back (" + why + ")" + (string.IsNullOrEmpty(note) ? "" : " - " + note) + ".");
+        }
+
+        /// WATCH ended, however it did.
+        private void EndReplayActors()
+        {
+            if (_actorsFor == null) return;
+            _actorsFor = null;
+            _cast.Clear();
+            PutPanelsBack("the replay ended");
+            _panelsBefore = null;
+            _breaksDone = 0;
+            if (ReplayEnemies.Back())
+                Ctx.Log.LogInfo("Replay actors: the replay ended - enemies are allowed again and return with the next restart or quick load.");
+        }
+    }
+}

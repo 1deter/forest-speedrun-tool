@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-302 prefixes from 1456 log calls.
+302 prefixes from 1462 log calls.
 
 ## `ActionRecorder`
 
@@ -1579,6 +1579,7 @@ Written by PanelKeeper.cs; info / warning.
 - warning `PanelKeeper: <Status>` (x2)
 - info `PanelKeeper: <Status>.`
 - info `PanelKeeper: <UnlistedPanels.Count> panel(s) outside the game's own list are kept too.`
+- warning `PanelKeeper: a replay's break failed: <..>`
 - warning `PanelKeeper: keeping a panel failed: <ex.Message>`
 - warning `PanelKeeper: looking for unlisted panels failed: <ex.Message>`
 - info `PanelKeeper: panel <k.Key> broke; kept for a restore (<KeptList.Count> kept).`
@@ -2033,23 +2034,28 @@ Written by BuildWatch.cs; info.
 
 ## `Replay actors`
 
-Meaning: Recording the cannibals near the runner and the boss for replays (T-1074, only with [Runs] RecordActors on): that it is on, what the reader could bind, and per finished run how many actors, keys and breaks it kept (and when the cap stopped it).
-Written by ActorReader.cs, RunTimerModule.Actors.cs; info / warning.
+Meaning: Recording the cannibals near the runner and the boss for replays (T-1074, only with [Runs] RecordActors on): that it is on, what the reader could bind, and per finished run how many actors, keys and breaks it kept (and when the cap stopped it). In WATCH (T-1075): how many copies were made for the run's actors and which kinds could not be shown, whether the live enemies were taken out, and that they are allowed again when it ends.
+Written by ActorCast.cs, ActorReader.cs, PracticeRunModule.Actors.cs, RunTimerModule.Actors.cs; info / warning.
 
+- info `Replay actors: <_copies.Count> copy(ies) for <n> recorded actor(s) of <kinds.Count> kind(s), <..> ms<..>.`
 - warning `Replay actors: <Status>.`
 - warning `Replay actors: a reading failed, nobody recorded this frame: <e.Message>`
 - warning `Replay actors: an actor could not be read and is left out: <e.Message>`
 - info `Replay actors: reading <Status>.`
 - info `Replay actors: the boss is followed (<go.name>, health <..>).`
+- info `Replay actors: live enemies <enemies>; panel breaks <panels>.`
+- info `Replay actors: the replay ended - enemies are allowed again and return with the next restart or quick load.`
 - info `Replay actors: recording is on ([Runs] RecordActors).`
 - info `Replay actors: the run recorded <done.Actors.Actors.Count> actor(s) in <done.Actors.Keys> key(s) and <done.Actors.Breaks.Count> break(s)<..>.`
 
 ## `Replay breaks`
 
-Meaning: Cave panels breaking during a timed run, recorded for replays (T-1074, only with [Runs] RecordActors on): what the watcher hooked, then one line per panel with its place, its index in the game's list and the run time.
-Written by BreakWatch.cs, RunTimerModule.Actors.cs; info.
+Meaning: Cave panels breaking during a timed run, recorded for replays (T-1074, only with [Runs] RecordActors on): what the watcher hooked, then one line per panel with its place, its index in the game's list and the run time. In WATCH (T-1075): the panels a replay broke at their recorded time (and the ones it could not find), and that they were put back after a seek back or at the end.
+Written by BreakWatch.cs, PracticeRunModule.Actors.cs, RunTimerModule.Actors.cs; info.
 
 - info `Replay breaks: <Status>.`
+- info `Replay breaks: at <..> s <broke> panel(s) broken<..>.`
+- info `Replay breaks: panels put back (<why>)<..>.`
 - info `Replay breaks: a panel broke at <..> (index <b.Index>) <..> into the run.`
 
 ## `Replay buildings`
