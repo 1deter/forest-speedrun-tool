@@ -84,14 +84,6 @@ namespace ForestOverlay.Modules
             }
             if (Time.frameCount == _holdTickFrame) return;
             _holdTickFrame = Time.frameCount;
-            if (_camOn)
-            {
-                // A replay plays over the hold: its line is not for the watcher, and his keys and
-                // cursor are the replay's. It waits on as it was, line and all, when the replay ends.
-                if (Ctx.Notice.Showing(HoldLine)) Ctx.Notice.Clear(HoldLine);
-                HoldBodyStill();
-                return;
-            }
             bool left = _timer.Segment == null || !Enabled || _timer.ArmSource != ArmSource.Practice ||
                         _timer.Run.Recorder.State == RunRecorder.RunState.Idle ||
                         UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex != _timer.ArmedScene;

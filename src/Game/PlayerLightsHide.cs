@@ -32,6 +32,13 @@ namespace ForestOverlay.Game
             _asked = Time.frameCount;
         }
 
+        /// On again now, not at the frame's end; none is off until the next Hide.
+        internal void Show()
+        {
+            _asked = -1;
+            Back();
+        }
+
         private void OnEnable() { try { StartCoroutine(AfterDrawing()); } catch (Exception ex) { Lifecycle.Fail("PlayerLightsHide.OnEnable", ex); } }
 
         private void OnDisable() { try { Back(); } catch (Exception ex) { Lifecycle.Fail("PlayerLightsHide.OnDisable", ex); } }

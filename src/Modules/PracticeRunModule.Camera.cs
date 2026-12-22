@@ -247,6 +247,7 @@ namespace ForestOverlay.Modules
             _cursorFree = false;
             _replayCam.End();
             PlayerBodyHide.Show();   // every way out, before a frame of play
+            _lightsHide.Show();      // and before a new copy is made of him (WATCH pressed again, in OnGUI)
             _runnerHidLogged = false;
             GameHudLines.Show();
             if (Ctx.Replay != null) Ctx.Replay.On = false;
