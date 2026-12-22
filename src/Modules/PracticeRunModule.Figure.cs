@@ -81,6 +81,7 @@ namespace ForestOverlay.Modules
             _arms.UseFx(null);
             _arms.UseLook(null);
             _arms.UseUpgrades(null);
+            _arms.ShowLamp(0f);
             AnimTrack an = src.Anim;
             if (an == null || !an.HasPose) return;
             _armsHashes = new int[an.Floats.Length];

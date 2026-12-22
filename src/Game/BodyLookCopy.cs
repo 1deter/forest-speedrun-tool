@@ -290,12 +290,12 @@ namespace ForestOverlay.Game
             MaterialPropertyBlock block = new MaterialPropertyBlock();
             p.R.GetPropertyBlock(block);
             for (int i = 0; i < BodyLook.Damage.Length; i++) block.SetFloat(BodyLook.Damage[i], skin != null ? skin[i] : 0f);
-            if (skin != null && skin[4] + skin[5] + skin[6] > 0f) block.SetVector(BodyLook.Colour, new Vector4(skin[4], skin[5], skin[6], 1f));
+            if (skin != null && skin[4] + skin[5] + skin[6] > 0f) FigureLook.SetShaderColour(block, new Vector4(skin[4], skin[5], skin[6], 1f));
             else
             {
                 // None in the run: the material's own, not the watcher's cold skin. A block cannot forget one.
                 Vector4 own = block.GetVector(BodyLook.Colour);
-                if (own.x + own.y + own.z > 0f && FigureLook.MaterialColour(p.R, out own)) block.SetVector(BodyLook.Colour, own);
+                if (own.x + own.y + own.z > 0f && FigureLook.MaterialColour(p.R, out own)) FigureLook.SetShaderColour(block, own);
             }
             return block;
         }

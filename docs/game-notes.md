@@ -1896,6 +1896,9 @@ the live player wears, unless the run holds the runner's own look (T-1184).
   - Blood, mud, red paint: materials of arms, hands, head and clothes
     (`UpdateSkinVariation`: red, then blood, then mud, then clean). Wounds:
     `_Damage1..4`, cold: `_Color`, both in the renderers' property blocks.
+    The game fills `_Color` with `SetColor`: `GetVector` then reads it linear, but `SetVector`
+    on that block turns the value linear once more (live 2026-12-22: 0.67 came back as 0.406;
+    on an empty block 0.67). `FigureLook.SetShaderColour` reads it back and picks.
   - Armour: `PlayerStats.ToggleArmorPiece` switches the piece's object and sets
     its `sharedMaterial`; a broken piece is switched off, no debris found.
   - Weapon: `Bloodify` (`Bloody` / `Clean`) and `EquipmentPainting`, by
