@@ -2684,7 +2684,9 @@ his to overturn.
   can still hold stay in the replay, since nothing would bring them back.
   A spot that keeps its world loaded (`keep = loaded`) loses that kept
   world when a replay takes the enemies out, so its next restart restores
-  and brings them back.
+  (and brings them back where that restore rebuilds enemies).
+  Open with the flag on (sixth check, read in code): a death's reload
+  (`DeathReloadModule`) does not let go of the switch before its load.
   At a spot with no saved start (its restart is a teleport alone), and
   for a recording with no spot, the live enemies are left in and share
   the replay: nothing there would bring them back.

@@ -226,8 +226,10 @@ namespace ForestOverlay.Game
     // mutantController.removeAllEnemies() (a coroutine): 13 cannibals and
     // 6 babies gone within a second, none back in 21 s. The switch goes
     // back to what it was when the replay ends; the enemies themselves
-    // come back with the next restore of a state (a restart, a quick
-    // load), not by themselves. Only ever called from WATCH.
+    // do not come back by themselves, only with a later restore or load
+    // that rebuilds enemies (a cave start state and STAY DEAD rebuild
+    // none: hence off by default, Modules/PracticeRunModule.Actors).
+    // Only ever called from WATCH.
     //
     // A restore in the middle of a replay (StateRestored, from
     // Modules/SavestateModule before it rebuilds anything) lets go first:
