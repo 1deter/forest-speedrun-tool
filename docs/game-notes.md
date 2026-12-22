@@ -2210,6 +2210,46 @@ IL: `tasks/notes/pc-2026-12-22-il/animals.md` on claude/project-thread-ocnj0v
 - Not read: the shark's `swimBite` state, small fish beyond scale and
   place, cave fish.
 
+### Birds, geese, turtles, traps as a replay sees them (PC tester-2, read live 2026-12-22; IL the same day; T-1258)
+
+Raw reads: `tasks/notes/pc-2026-12-22zh-tester2/` on branch
+claude/project-thread-gw71yh (b3*.txt birds, b4*.txt geese / turtle /
+tortoise, b5*.txt traps); IL: `tasks/notes/pc-2026-12-22-il/animals.md` on
+claude/project-thread-ocnj0v.
+
+- **Birds** (`lb_Bird` on `lb_sparrow(Clone)`, `lb_seagull(Clone)`, ...; read
+  live): the root moves, scale 1.30 (sparrow, bluebird) or 3.00 (seagull);
+  Animator on the root, 1 layer (`birdAnimatorControllerMike` /
+  `seagullAnimatorController`). Flying: root motion off, pitch 31 on the
+  root; landed: root motion on, pitch 0, field `perched` with `onGround`
+  (the animator's own `perched` stayed False). One SkinnedMeshRenderer; the
+  mesh name does not name the bird (a bluebird: `charBird_redBird`,
+  material `birdBlue`). Killed (`Hit(5)`): the same object goes to (0,0,0)
+  and off; new roots `lb_blueBird_RAGDOLL(Clone)` and three `Feather_High`.
+  **From IL only, not read live:** the list is
+  `sceneTracker.birdController.myBirds` (a `GameObject[]` made once from
+  `birdPrefabs`; alive = switched on); 6 wanted, 16 at most.
+- **Geese** (`newGooseAi` on `gooseGo(Clone)2`; read live): the root moves
+  and pitches (339, 328 climbing), a roll of 355 on the root; Animator on
+  the child `goose_BASE` (`gooseAnimController`, 1 layer, root motion off)
+  which stayed at local 0. Two renderers, one on at a time (by distance;
+  the fields `lowMesh` / `highMesh` hold the other's name, go by which is
+  on). 11 geese under two controllers; they swim and take off 366 m away.
+  Killed (`Hit(100)`): destroyed, a new root `goose_RAGDOLL(Clone)`.
+  **From IL only:** `gooseController.spawnedGeese` (a list), its prefab
+  field `goose`; not pooled.
+- **Sea turtle** (`turtleGo`, creatures pool; owner `animalController`
+  "turtleSpawner (5)", `turtleAmount` 4): Animator on the root,
+  `turtleNewController`, 2 layers, off when off camera. Killed: pooled,
+  new root `turtleRAGDOLL 1(Clone)`. **Tortoise** (`tortoiseGo`): Animator
+  on the child `tortoise_ANIM_base`.
+- **Rabbit trap:** the animal that walked in is despawned and a **new
+  object** of the same prefab is the trapped one (`trappedGo`, in the
+  creatures pool, `animalHealth.trapped`, animator bool `trapped`); 290 m
+  away it is gone and coming back makes another. **Fish trap:** the fish
+  is parented to the trigger, `Dead`, clip `flopDying`. **Cage:** only a
+  number (`Rabbits`); the rabbits shown are the cage's own `rabbitIdle1..7`.
+
 ## Megan's boss AI (FSM export + code + bridge, 2026-10-03, 2026-10-08)
 
 The runner-facing version is `knowledge/cards/megan-boss.md`; FSMs in

@@ -13,7 +13,7 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     // Reads the cannibals near the player, the endgame boss and the
     // animals near the player (T-1151, the section *animals* below; fish and
-    // sharks in slots of their own, T-1255) for the run
+    // sharks in slots of their own, T-1255; birds and geese, T-1258) for the run
     // recorder (T-1074; Data/ActorTrack, docs/decisions.md *Replays:
     // enemies, animals, the boss and breakables*). Read-only: nothing on a
     // cannibal is set, sent or called - a live run's enemies behave as
@@ -69,6 +69,10 @@ namespace ForestOverlay.Game
         /// holds ten fish, which would take every land animal's slot.
         public const int MaxWater = 8;
         private const int FirstWater = FirstAnimal + MaxAnimals;
+        /// Birds and geese (T-1258), their own slots too: up to 16 birds
+        /// and a flock of 11 geese exist, the nearest are followed.
+        public const int MaxAir = 8;
+        private const int FirstAir = FirstWater + MaxWater;
         private const int MembershipEvery = 6;   // full (30 Hz) ticks: 5 Hz
         private const int MaxRenderers = 400;
 
@@ -96,8 +100,8 @@ namespace ForestOverlay.Game
         }
 
         private readonly ManualLogSource _log;
-        private readonly Slot[] _slots = new Slot[MaxLive + 1 + MaxAnimals + MaxWater];   // cannibals, the boss's, the land animals', the fish's and sharks'
-        private readonly ActorSample[] _out = new ActorSample[MaxLive + 1 + MaxAnimals + MaxWater];
+        private readonly Slot[] _slots = new Slot[MaxLive + 1 + MaxAnimals + MaxWater + MaxAir];   // cannibals, the boss's, the land animals', the fish's and sharks', the birds' and geese's
+        private readonly ActorSample[] _out = new ActorSample[MaxLive + 1 + MaxAnimals + MaxWater + MaxAir];
         private readonly GameObject[] _cand = new GameObject[64];
         private readonly float[] _candD = new float[64];
         private readonly bool[] _candShark = new bool[64];
@@ -420,7 +424,89 @@ namespace ForestOverlay.Game
         private void Animals(Vector3 player)
         {
             Creatures(player, FirstAnimal, FirstWater, 1);
-            Creatures(player, FirstWater, _slots.Length, 2);
+            Creatures(player, FirstWater, FirstAir, 2);
+            Air(player);
+        }
+
+        // --- birds and geese -------------------------------------------------
+        // Neither is in a pool (IL + PC tester-2 2026-12-22, game-notes *Birds
+        // and geese as a replay sees them*). Birds: sceneTracker.birdController
+        // .myBirds, a fixed GameObject[] made once; alive = switched on (a dead
+        // or far one is put at 0,0,0 and off, and flies again later). Geese:
+        // gooseController.spawnedGeese of each controller in the scene,
+        // instantiated and destroyed. The root moves for both; a goose's
+        // Animator is on a child that stays at local 0.
+        private Func<object, object> _birdCtrl, _myBirds, _geese;
+        private Type _gooseCtrlType;
+        private UnityEngine.Object[] _gooseCtrls;
+        private float _gooseCtrlsAt = -100f;
+        private bool _airBound;
+
+        private void Air(Vector3 player)
+        {
+            float outSq = AnimalOut * AnimalOut, inSq = AnimalIn * AnimalIn;
+            int free = 0;
+            for (int i = FirstAir; i < _slots.Length; i++)
+            {
+                Slot s = _slots[i];
+                if (!s.Used) { free++; continue; }
+                if (s.Go == null || s.At == null || s.Root == null || !s.Go.activeInHierarchy) continue;   // Read lets it go
+                if ((s.Root.position - player).sqrMagnitude > outSq) { Release(s); free++; continue; }
+                Look(s);
+            }
+            if (free == 0) return;
+            int cands = 0;
+            try
+            {
+                if (!_airBound)
+                {
+                    _airBound = true;
+                    const BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                    Type tracker = GameBridge.FindGameType("sceneTracker");
+                    Type birds = GameBridge.FindGameType("lb_BirdController");
+                    _gooseCtrlType = GameBridge.FindGameType("gooseController");
+                    FieldInfo bc = tracker != null ? tracker.GetField("birdController", inst) : null;
+                    FieldInfo mb = birds != null ? birds.GetField("myBirds", inst) : null;
+                    FieldInfo sg = _gooseCtrlType != null ? _gooseCtrlType.GetField("spawnedGeese", inst) : null;
+                    if (bc != null) _birdCtrl = FastField.Instance<object>(bc);
+                    if (mb != null) _myBirds = FastField.Instance<object>(mb);
+                    if (sg != null) _geese = FastField.Instance<object>(sg);
+                    if (_log != null) _log.LogInfo("Replay actors: reading birds:" + (_birdCtrl != null && _myBirds != null) + " geese:" + (_geese != null) + ".");
+                }
+                object t = _tracker != null ? _tracker() : null;
+                if ((t as UnityEngine.Object) != null && _birdCtrl != null && _myBirds != null)
+                {
+                    object ctrl = _birdCtrl(t);
+                    if ((ctrl as UnityEngine.Object) != null) cands = Candidates(_myBirds(ctrl) as IList, player, inSq, cands);
+                }
+                if (_geese != null)
+                {
+                    // The flocks' controllers are scene objects: looked for every 5 s, not every pass.
+                    if (_gooseCtrls == null || Time.realtimeSinceStartup - _gooseCtrlsAt > 5f)
+                    {
+                        _gooseCtrlsAt = Time.realtimeSinceStartup;
+                        _gooseCtrls = UnityEngine.Object.FindObjectsOfType(_gooseCtrlType);
+                    }
+                    for (int i = 0; i < _gooseCtrls.Length; i++)
+                        if (_gooseCtrls[i] != null) cands = Candidates(_geese(_gooseCtrls[i]) as IList, player, inSq, cands);
+                }
+            }
+            catch (Exception e)
+            {
+                _birdCtrl = null; _geese = null;   // not asked again this session
+                if (_log != null) _log.LogWarning("Replay actors: birds and geese could not be read, none is recorded: " + e.Message);
+            }
+            for (int slot = FirstAir; slot < _slots.Length && cands > 0; slot++)
+            {
+                if (_slots[slot].Used) continue;
+                int best = 0;
+                for (int c = 1; c < cands; c++) if (_candD[c] < _candD[best]) best = c;
+                TryTake(_slots[slot], _cand[best], false, true);
+                cands--;
+                _cand[best] = _cand[cands];
+                _candD[best] = _candD[cands];
+            }
+            for (int c = 0; c < _cand.Length; c++) _cand[c] = null;
         }
 
         // One class of creature (CreatureKind) into its own slots [first, end).

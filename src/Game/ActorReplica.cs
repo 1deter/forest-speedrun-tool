@@ -125,11 +125,50 @@ namespace ForestOverlay.Game
                     for (int i = 0; i < all.Length && found == null; i++) found = Member(all[i], "realPrefab") as GameObject;
                 }
                 if (found == null) found = PoolPrefab(name);
+                if (found == null && animal) found = AirPrefab(name);
                 if (found == null) { why = "the game has no '" + name + "' loaded here"; return null; }
                 Prefabs[kind] = found;
                 return found;
             }
             catch (Exception e) { why = e.GetType().Name + ": " + e.Message; return null; }
+        }
+
+        // Birds and geese are in no pool (T-1258): a bird's prefab is in the
+        // bird controller's birdPrefabs (else one of its own birds serves, they
+        // are made once and only switched on and off), a goose's is its
+        // controller's `goose`.
+        private static GameObject AirPrefab(string name)
+        {
+            Type birds = GameBridge.FindGameType("lb_BirdController");
+            UnityEngine.Object[] all = birds != null ? UnityEngine.Object.FindObjectsOfType(birds) : new UnityEngine.Object[0];
+            for (int i = 0; i < all.Length; i++)
+            {
+                GameObject hit = Named(Member(all[i], "birdPrefabs") as GameObject[], name) ?? Named(Member(all[i], "myBirds") as GameObject[], name);
+                if (hit != null) return hit;
+            }
+            Type geese = GameBridge.FindGameType("gooseController");
+            all = geese != null ? UnityEngine.Object.FindObjectsOfType(geese) : new UnityEngine.Object[0];
+            for (int i = 0; i < all.Length; i++)
+            {
+                GameObject goose = Member(all[i], "goose") as GameObject;
+                if (goose != null && Same(goose.name, name)) return goose;
+            }
+            return null;
+        }
+
+        private static GameObject Named(GameObject[] list, string name)
+        {
+            for (int i = 0; list != null && i < list.Length; i++)
+                if (list[i] != null && Same(list[i].name, name)) return list[i];
+            return null;
+        }
+
+        // A prefab's name against a recorded kind, which is the live name up to "(Clone)".
+        private static bool Same(string objectName, string name)
+        {
+            int clone = objectName != null ? objectName.IndexOf("(Clone)", StringComparison.Ordinal) : -1;
+            string bare = clone > 0 ? objectName.Substring(0, clone) : objectName;
+            return bare != null && string.Equals(bare.Trim(), name, StringComparison.OrdinalIgnoreCase);
         }
 
         private static GameObject PoolPrefab(string name)

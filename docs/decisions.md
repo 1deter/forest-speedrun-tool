@@ -3200,6 +3200,24 @@ finish counts as a new best.
   track holds a yaw: the shark's 6 to 13 degrees of tilt and a dead
   fish's roll are not shown; a dead fish sinks upright), the shark's
   ragdoll (bodies thread), fish in a spot's start state (next).
+- **Birds and geese in replays (T-1258, built from tester-2's reads and
+  the IL notes; nothing of it seen in game):** recorded as animals
+  (`animal:lb_sparrow`, `animal:gooseGo`) in **8 more slots of their
+  own**, the nearest within 40 m. Their copies come from the bird
+  controller's `birdPrefabs` (else one of its own birds) and a goose
+  controller's `goose`, since neither is in a pool. **The two lists and
+  those prefab fields are known from IL only** (the tester found its
+  birds by type): if a name is wrong the log says `reading birds:False`
+  or `geese:False` and nothing is recorded, nothing else changes; that
+  log line is the first PC step. Left out: pitch and roll (a flying
+  bird's 31 degrees, a climbing goose), feathers and ragdolls (bodies
+  thread).
+- **Already covered, no code:** sea turtles and tortoises are among the
+  nine land kinds; a trapped rabbit is a creatures-pool rabbit and is
+  recorded as one (a new actor: the one that walked in ends with `gone`);
+  a fish in a fish trap is a pool fish (T-1255). **Not covered:** the
+  rabbits shown in a cage are the cage's own objects, part of the
+  building (the buildings recorder's, not an actor).
 
 ## A spot that waits for the first move: the world waits too (project thread, 2026-12-22, T-1179)
 
