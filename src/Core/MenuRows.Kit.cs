@@ -426,6 +426,13 @@ namespace ForestOverlay.Core
         /// The typed value's whole text is selected (Ctrl+A) in the edit that took the last key.
         private static bool AllSelectedNow { get { return _lastEdit != null && _lastEdit.Active && _lastEdit.AllSelected; } }
 
+        // The press of Esc that ended a typed value: IMGUI hands it out a frame before the game's own
+        // read sees it, which then found nothing typing and closed the whole overlay (T-0451, PC check).
+        private static int _escEndedAt = -100;
+
+        /// This Esc has ended a typed value already: nothing else may act on it.
+        public static bool EscEndedTyping { get { return OptionRows.Fresh(_escEndedAt, Time.frameCount, 2); } }
+
         /// The typing keys of `edit` from this event: Enter, ESC, Backspace and letters, each used;
         /// Ctrl+A selects the whole text (T-1005, author QA 2026-12-19 #17).
         public static CaretEdit.Result TypeKeys(CaretEdit edit)
@@ -439,6 +446,7 @@ namespace ForestOverlay.Core
             bool enter = e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter;
             CaretEdit.Result r = edit.Key(enter, e.keyCode == KeyCode.Escape, e.keyCode == KeyCode.Backspace, e.character);
             if (r != CaretEdit.Result.None || e.keyCode != KeyCode.None) e.Use();   // a typed value takes the keyboard
+            if (r == CaretEdit.Result.Cancel) _escEndedAt = Time.frameCount;
             return r;
         }
 

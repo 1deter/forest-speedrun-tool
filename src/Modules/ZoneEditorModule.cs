@@ -213,7 +213,7 @@ namespace ForestOverlay.Modules
 
         private void Keys()
         {
-            if (Input.GetKeyDown(KeyCode.Escape) || _keys.Pressed(KDone))
+            if (Host.ModeEscDown() || _keys.Pressed(KDone))
             {
                 Leave("done");
                 return;

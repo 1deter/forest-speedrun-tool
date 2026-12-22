@@ -75,6 +75,7 @@ namespace ForestOverlay.Modules
 
         private bool _freeCamOn;
         private Noclip _noclip;
+        private DeathModule _deaths;
         private Fullbright _bright;
         private bool _brightOn;              // the switch; never kept between launches
         private ConfigEntry<float> _brightCfg;
@@ -329,13 +330,19 @@ namespace ForestOverlay.Modules
             // Flying owns its keys meanwhile (Data/KeyModes).
             if (_freeCamOn && _freeCam.InputEnabled && Host != null) Host.Hotkeys.HoldMode(KeyModes.Fly);
             // Esc leaves it, as every mode (T-0783, mock fc: ESC DONE); its own key still does.
-            if (_freeCamOn && _freeCam.InputEnabled && !aerial && Input.GetKeyDown(KeyCode.Escape))
+            if (_freeCamOn && _freeCam.InputEnabled && !aerial && Host.ModeEscDown())
             {
                 ToggleFreeCam();
                 Ctx.Log.LogInfo("Freecam: off (Esc).");
             }
             if (_freeCamOn && _freeCam.InputEnabled && !aerial) ScrollSpeed();
             TickNoclip();
+            // Nothing kills him in flight (PC check 2026-12-22: he died in deep sea, most likely a shark). His own setting is back with the landing.
+            if (NoclipOn)
+            {
+                if (_deaths == null) _deaths = Host.Find<DeathModule>();
+                if (_deaths != null) _deaths.HoldGodMode();
+            }
             TickBright();
 
             if (_draw != null)
@@ -493,7 +500,7 @@ namespace ForestOverlay.Modules
                 return;
             }
             Host.Hotkeys.HoldMode(KeyModes.Fly);
-            if (Input.GetKeyDown(KeyCode.Escape)) { EndNoclip("Esc"); return; }
+            if (Host.ModeEscDown()) { EndNoclip("Esc"); return; }
             ScrollSpeed();
             _noclipFlew = true;
             const float look = FreeCamBehaviour.LookSensitivity;

@@ -48,6 +48,13 @@ namespace ForestOverlay.Modules
         private bool _godModeOurs;
         private bool _extrasMarked;
 
+        // Noclip holds the game's god mode for the flight, whatever the setting says. A frame stamp, not a
+        // flag: every way out of the flight, a fault in the module that flies included, lets it lapse.
+        private int _godHeldFrame = -10;
+
+        /// Called every frame of the flight (DebugViewModule).
+        public void HoldGodMode() { _godHeldFrame = Time.frameCount; }
+
         private PracticeModule _practice;
         private PracticeRunModule _runs;
 
@@ -112,6 +119,8 @@ namespace ForestOverlay.Modules
         {
             if (ReferenceEquals(Ctx.DeathTools, this)) Ctx.DeathTools = null;
             DeathTools.NoStagger = false;
+            DeathHooks.Unharmed = false;
+            if (_godModeOurs) { _godModeOurs = false; DeathTools.SetGodMode(false); }
         }
 
         // ------------------------------------------------------------------
@@ -197,6 +206,12 @@ namespace ForestOverlay.Modules
             }
             if (!noBlood && !noStagger) _extrasMarked = false;
 
+            // The flight's god mode is part of noclip: no practice mark or "on now" line of its own.
+            // Never in a run, whose report reads the game's cheats.
+            bool flying = !Ctx.Run.Active && Time.frameCount - _godHeldFrame <= 2;
+            DeathHooks.Unharmed = flying;
+            bool forFlight = flying && !godMode;
+            godMode |= forFlight;
             // God mode: kept on while the toggle is (a load or the console may
             // reset the flag); switched off only if we switched it on.
             if (godMode && !PlayerRef.AtTitleScreen && !DeathHooks.IsGodMode())
@@ -205,8 +220,8 @@ namespace ForestOverlay.Modules
                 {
                     if (!_godModeOurs)
                     {
-                        Ctx.Practice.Mark("god mode");
-                        Ctx.Log.LogInfo("Deaths: god mode on (Cheats.GodMode).");
+                        if (!forFlight) Ctx.Practice.Mark("god mode");
+                        Ctx.Log.LogInfo("Deaths: god mode on (Cheats.GodMode" + (forFlight ? ", for noclip" : "") + ").");
                     }
                     _godModeOurs = true;
                 }

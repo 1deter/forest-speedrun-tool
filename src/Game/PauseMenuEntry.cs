@@ -189,6 +189,7 @@ namespace ForestOverlay.Game
 #endif
             }
             if (__result && (button == "Esc" || button == "Back") && OptionMenus.EscTaken()) { __result = false; return; }   // an option dropdown closes first (T-0588)
+            if (__result && (button == "Esc" || button == "Back") && Core.MenuRows.EscEndedTyping) { __result = false; return; }   // it gave a typed value its old text back (T-0451)
             if (__result && (button == "Esc" || button == "Back"))
             {
                 bool on = ModeOn != null && ModeOn();

@@ -31,6 +31,13 @@ namespace ForestOverlay.Data
             return levelOpen ? PauseBackStep.LeaveTextBox : PauseBackStep.CloseOverlay;
         }
 
+        /// The mode's own Esc: the key went down with no panel open in this frame or the one before
+        /// (`panelFrame`: the last frame one was). Else the press is the one that closed the panel.
+        public static bool EndsMode(bool keyWentDown, int panelFrame, int nowFrame)
+        {
+            return keyWentDown && !OptionRows.Fresh(panelFrame, nowFrame, 1);
+        }
+
         /// True when the game must not see Esc / Back now. `overlayUp`: the overlay is shown
         /// (a panel, the window by F2 or /, or open in the pause menu) - its own Esc ladder
         /// then takes the press as before, and the mode (which ignores Esc under a panel)
