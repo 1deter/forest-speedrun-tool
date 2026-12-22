@@ -1,0 +1,4 @@
+"""sw.py: WATCH the sound run whole: starts seen by the probe, then 2x for 4 s"""
+from snw import *
+SP="static:ForestOverlay.Game.SoundProbe"; R(["select zzt119w","restart zzt119w","wait 1.5"]); p=won("zzt119w"); R(["call %s.SetView FirstPerson"%PR,"call %s Begin"%SP]); v,t=clk(); time.sleep(12); S("r1",w=640,wait=0); time.sleep(max(0,30.6-clk()[0])); v2,t2=clk(); s=st(); r=R(["get %s _starts"%SP,"get %s _failed"%SP,"call %s End"%SP]); print("rate %.3f"%((v2-v)/(t2-t)),v,v2,s,re.findall(r" = (\d+)",r))
+R(["set %s.Paused true"%CK,"set %s.SpeedIndex 4"%CK]); seek(5); R(["set %s.Paused false"%CK]); v,t=clk(); time.sleep(4); v2,t2=clk(); print("2x rate %.3f"%((v2-v)/(t2-t)),v,v2); R(["set %s.SpeedIndex 3"%CK]); key(ESC); time.sleep(1); print("loops after ESC",G(SN+"._on.Count"),"left",sorted(re.findall(r"  (ForestOverlay_\S+)",R(["roots ForestOverlay"])))); S("r2",w=640,wait=.05); print("\n".join(x[:260] for x in log(p,"Replay (sounds|props)|could not|xception|rror")))
