@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-336 prefixes from 1720 log calls.
+336 prefixes from 1721 log calls.
 
 ## `ActionRecorder`
 
@@ -975,6 +975,7 @@ Written by HeldFx.cs, HeldFxCopy.cs, HeldSound.cs; info / warning.
 - warning `Held lights: not recorded until the next load (<..> <ex.Message>).`
 - warning `Held lights: <..> not set up (<..> <ex.Message>).`
 - info `Held lights: <track.Parts.Count> parts and <track.Keys.Count> changes in the run, <..>`
+- warning `Held lights: FlickerRedLight's fields not found, so <..> does not flicker.`
 - warning `Held lights: no fire to show on <live.name>.`
 - warning `Held lights: the sound <path> did not start (<..>).`
 
