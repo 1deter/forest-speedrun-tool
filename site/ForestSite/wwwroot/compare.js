@@ -312,6 +312,7 @@ function comparePage() {
   const S = c.sides, sync = new PairSync();
   c.from = -1;     // lined up at: -1 the starts, else a split's index
   c.last = 0;      // the side moved last: the bar's time is read from it
+  c.kept = null;   // refs() of two videos not lined up yet, as last moved together
   c.speed = 1;
   let urlTimer = 0;
 
@@ -335,6 +336,7 @@ function comparePage() {
   function setRate(i, fps) { S[i].fps = fps; changed(); }
   /// key: "start", "end" or a split's index; t: the video's time in seconds.
   function setPoint(i, key, t) {
+    if (key === "start") c.kept = null;   // run time counts from the new start
     if (key === "start" || key === "end") S[i][key] = t; else S[i].marks[key] = t;
     changed();
   }
@@ -356,7 +358,7 @@ function comparePage() {
     if (!p) return;
     say(i, "");
     pauseAll();
-    c.last = i;
+    c.last = i; c.kept = null;
     p.place(middle(S[i], t));
   }
   const middle = (s, t) => (Math.max(0, cmpFrame(s, t)) + 0.5) / s.fps;
@@ -372,7 +374,9 @@ function comparePage() {
     if (!player(i)) return;
     let k = S[i].marks.indexOf(null);
     if (k < 0) k = addSplit();
-    if (k >= 0) setHere(i, k); else say(i, CMP_MAX_SPLITS + " splits at most");
+    if (k < 0) { say(i, CMP_MAX_SPLITS + " splits at most"); return; }
+    setHere(i, k);
+    panes[i].split.textContent = splitName(k);   // said beside the button until the next change: the table can be out of view
   }
   function addSplit() {
     if (c.names.length >= CMP_MAX_SPLITS) return -1;
@@ -391,11 +395,14 @@ function comparePage() {
     const { s, link, vid } = panes[i], text = link.value.trim(), v = youtubeId(text);
     if (text && !v) { if (sure) say(i, "Not a YouTube link"); return; }
     if (v && v.id === s.id && !s.player.error && !s.player.silent) { say(i, ""); return; }
-    if (!v && !s.id) { say(i, ""); return; }
+    // An emptied field takes the video away once it is left; the points stay until another video comes.
+    if (!v && (!s.id || !sure)) { say(i, ""); return; }
     pauseAll();
-    const other = !v || v.id !== s.id, had = other && (s.start !== null || s.end !== null || s.marks.some(m => m !== null));
+    const other = v && v.id !== s.of, had = other && (s.start !== null || s.end !== null || s.marks.some(m => m !== null));
     if (other) { s.start = s.end = null; s.marks = s.marks.map(() => null); c.from = -1; }
     s.id = v ? v.id : null;
+    if (v) s.of = v.id;
+    c.kept = null;
     if (v) s.player.load(v.id, v.t || (s.start === null ? 0 : middle(s, s.start)));
     else { s.player.dispose(); vid.replaceChildren(el("span", null, "Paste a YouTube link")); }
     say(i, had ? "Another video: start, end and splits cleared" : "", "quiet");
@@ -421,16 +428,17 @@ function comparePage() {
     const run = "Run " + "AB"[i];
     const vid = el("div", { class: "vid" }, el("span", null, "Paste a YouTube link"));
     s.player = new YtPlayer(vid);
+    s.of = s.id;   // the video the points were set in
     const label = el("input", { type: "text", maxlength: "40", placeholder: "Runner", "aria-label": run + ": runner", value: s.label,
       oninput: () => { s.label = label.value.trim(); changed(); } });
     const link = el("input", { type: "url", spellcheck: "false", autocomplete: "off", placeholder: "YouTube link", "aria-label": run + ": YouTube link",
       value: s.id ? "youtu.be/" + s.id : "", oninput: () => readLink(i, false), onchange: () => readLink(i, true),
-      onkeydown: e => { if (e.key === "Enter") readLink(i, true); } });
+      onkeydown: e => { if (e.key !== "Enter") return; readLink(i, true); if (s.id) link.blur(); } });
     const msg = el("p", { class: "quiet error", role: "status", hidden: "" });
     const top = el("section", { class: "cside", "aria-label": run }, el("div", { class: "bhead cb" }, el("span", null, run.toUpperCase())),
-      el("div", { class: "cin" }, el("label", { class: "find" }, label), el("label", { class: "find" }, link)), vid, msg);
+      el("div", { class: "cin" }, el("label", { class: "find" }, label), el("label", { class: "find" }, link)), msg, vid);
 
-    const frame = document.createTextNode(""), clock = el("em"), start = el("b"), end = el("b"), total = el("b", { class: "w" });
+    const frame = document.createTextNode(""), clock = el("em"), start = el("b"), end = el("b"), split = el("b"), total = el("b");
     const go = key => act("act lite", "Go", () => { if (s[key] !== null) move(i, cmpTime(s, s[key])); else player(i); }, { "aria-label": "Go to the " + key });
     const goStart = go("start"), goEnd = go("end");
     const points = (key, b) => el("span", { class: "cacts" }, act("act", "Set", () => setHere(i, key), { "aria-label": "Set the " + key + " to this frame" }), b);
@@ -441,19 +449,24 @@ function comparePage() {
         row("Frame", el("b", null, frame, clock), el("span", { class: "words steps" }, [-10, -1, 1, 10].map(n =>
           act("", (n > 0 ? "+" : "−") + Math.abs(n), () => step(i, n), { "aria-label": (n > 0 ? "Forward " : "Back ") + Math.abs(n) + (Math.abs(n) === 1 ? " frame" : " frames") })))),
         row("Start", start, points("start", goStart)), row("End", end, points("end", goEnd)),
-        row("Split", el("b"), el("span", { class: "cacts" }, act("act", "Split here", () => splitHere(i)))),
+        row("Split", split, el("span", { class: "cacts" }, act("act", "Split here", () => splitHere(i)))),
         row("Time", total, el("span", { class: "cacts" }, rate.b))),
       rate.list);
-    return { s, top, facts, vid, link, msg, frame, clock, start, end, total, goStart, goEnd, rate, shown: { silent: false } };
+    return { s, top, facts, vid, link, msg, frame, clock, start, end, split, total, goStart, goEnd, rate, shown: { silent: false } };
   });
+  const broken = s => !!s.id && !!s.player.error;   // refused: nothing to step or set
   const grouped = n => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
   function drawFacts() {
     for (const p of panes) {
       const s = p.s;
       p.start.textContent = s.start === null ? "" : grouped(cmpFrame(s, s.start));
       p.end.textContent = s.end === null ? "" : grouped(cmpFrame(s, s.end));
-      p.total.textContent = s.start === null || s.end === null ? "" : signed(cmpTime(s, s.end) - cmpTime(s, s.start));
-      p.goStart.disabled = !!s.id && s.start === null; p.goEnd.disabled = !!s.id && s.end === null;
+      const T = s.start === null || s.end === null ? null : cmpTime(s, s.end) - cmpTime(s, s.start);
+      p.total.textContent = T === null ? "" : signed(T);
+      p.total.className = T < 0 ? "r" : "w";
+      p.split.textContent = "";
+      p.facts.querySelectorAll(".steps button, .cacts button:not([aria-controls])").forEach(b => { b.disabled = broken(s); });
+      if (s.id) { p.goStart.disabled ||= s.start === null; p.goEnd.disabled ||= s.end === null; }
       p.rate.text.textContent = +s.fps.toFixed(3) + " fps";
     }
   }
@@ -480,8 +493,15 @@ function comparePage() {
   function refs() {
     const r = lined(c.from) || (c.from >= 0 && lined(-1));
     if (r) return r;
+    // Read once and kept while the two still stand that way: read again at every
+    // step, two frame rates' rounding would eat the offset.
+    const on = live(), k = c.kept;
+    if (k && on.every(i => k[i] !== null)) {
+      const run = on.map(i => S[i].player.now() - k[i]);
+      if (Math.max(...run) - Math.min(...run) < 0.2) return k;
+    }
     const m = lead(), R = m < 0 ? 0 : here(m) - base(S[m]);
-    return S.map((s, i) => live().includes(i) ? here(i) - R : null);
+    return S.map((s, i) => on.includes(i) ? here(i) - R : null);
   }
   function runNow() { const m = lead(); return m < 0 ? 0 : here(m) - refs()[m]; }
   /// The bar's length: to the later End once every video has one, else as far as the videos go.
@@ -499,6 +519,7 @@ function comparePage() {
   function put(R, r, play) {
     const on = live();
     if (!on.length) return;
+    c.kept = r;
     // No video before its first frame or past its end: the two stay lined up.
     R = Math.max(R, ...on.map(i => -r[i]));
     R = Math.min(R, ...on.map(i => S[i].player.duration > 0 ? S[i].player.duration - r[i] : Infinity));
@@ -515,7 +536,7 @@ function comparePage() {
   function stepBoth(n) { if (ready()) put(runNow() + n / S[lead()].fps, refs(), false); }
   /// Something to play; else the cursor goes where the first link belongs, or the side still loading says so.
   function ready() {
-    const waits = [0, 1].filter(i => S[i].id && !S[i].player.ready && !S[i].player.error);
+    const waits = [0, 1].filter(i => S[i].id && !S[i].player.ready && !S[i].player.error && !S[i].player.silent);
     if (waits.length) { waits.forEach(player); return false; }
     if (live().length) { live().forEach(i => { if (panes[i].msg.textContent === "Still loading") say(i, ""); }); return true; }
     if (!S[0].id || !S[1].id) panes[S[0].id ? 1 : 0].link.focus();
@@ -565,6 +586,11 @@ function comparePage() {
   line.addEventListener("pointermove", e => { if (held !== null) held = seconds(e); });
   line.addEventListener("pointerup", () => { if (held !== null) { const t = held; held = null; if (ready()) put(t, refs(), sync.mode !== "paused"); } });
   line.addEventListener("pointercancel", () => { held = null; });
+  line.addEventListener("keydown", e => {
+    if ((e.key !== "Home" && e.key !== "End") || !ready()) return;
+    e.preventDefault();
+    put(e.key === "Home" ? 0 : runLength().L, refs(), sync.mode !== "paused");
+  });
 
   let marks = [], marksFor = "";
   function drawMarks() { marksFor = ""; from.text.textContent = "From " + (c.from < 0 ? "start" : splitName(c.from)); }
@@ -601,9 +627,11 @@ function comparePage() {
     const started = S.every(s => s.start !== null);
     const time = (i, j, k) => {
       const x = times[i][j];
-      if (!x) return act("act lite sm2", "Set", () => setHere(i, k < 0 ? "end" : k), { "aria-label": nameOf(i) + ": set " + (k < 0 ? "the end" : splitName(k)) + " to this frame" });
+      if (!x) return act("act lite sm2", "Set", () => setHere(i, k < 0 ? "end" : k), { "aria-label": nameOf(i) + ": set " + (k < 0 ? "the end" : splitName(k)) + " to this frame", disabled: broken(S[i]) });
       const early = x.seg < 0;   // set out of order
-      return [act("seek" + (early ? " r" : ""), signed(x.cum), () => move(i, cmpTime(S[i], at(S[i], k))), { title: early ? "Earlier than the split above" : "Go to this moment" }),
+      const loose = S[i].start === null;   // no run time yet: greyed
+      return [act("seek" + (early ? " r" : loose ? " norun" : ""), signed(x.cum), () => move(i, cmpTime(S[i], at(S[i], k))),
+        { title: early ? "Earlier than the split above" : loose ? "The video's own time: no start set" : "Go to this moment" }),
         el("small", { class: early ? "r" : null }, signed(x.seg))];
     };
     const diff = j => {
@@ -612,6 +640,9 @@ function comparePage() {
       const d = b.cum - a.cum, sd = b.seg - a.seg;
       return [el("b", { class: colour(d) }, delta(d)), above(0, j) === above(1, j) ? el("small", { class: colour(sd) }, delta(sd)) : null];
     };
+    // The keyboard stays where it was: the same cell of the new table.
+    const cellOf = document.activeElement.closest(".csplits .brow > span"), row = cellOf && cellOf.parentNode;
+    const focus = row && [[...table.children].indexOf(row), [...row.children].indexOf(cellOf)];
     table.replaceChildren(
       el("div", { class: "bhead" }, cell("", "SPLIT"), cell("tm", nameOf(0).toUpperCase()), cell("tm", nameOf(1).toUpperCase()),
         el("span", { class: "dl", title: nameOf(1) + " minus " + nameOf(0) }, S[0].label || S[1].label ? "DELTA" : "B − A"), cell("")),
@@ -619,8 +650,25 @@ function comparePage() {
         cell("nm", k < 0 ? "End" : el("input", { class: "sname", type: "text", maxlength: "40", value: c.names[k], "aria-label": "Split name",
           oninput: e => { c.names[k] = e.target.value; keep(); drawMarks(); } })),
         cell("tm", time(0, j, k)), cell("tm", time(1, j, k)), cell("dl", diff(j)),
-        cell("rm", k < 0 ? null : act("act lite sm2", "Remove", () => removeSplit(k), { "aria-label": "Remove " + splitName(k) })))));
+        cell("rm", k < 0 ? null : remover(k)))));
+    if (focus) {
+      const now = table.children[Math.min(focus[0], rows.length)], to = now.children[focus[1]].querySelector("button, input") || now.querySelector("button, input");
+      if (to) to.focus();
+    }
     add.disabled = c.names.length >= CMP_MAX_SPLITS;
+  }
+
+  /// A split with times asks once more: there is no way back.
+  function remover(k) {
+    let sure = S.every(s => s.marks[k] === null);
+    const b = act("act lite sm2", "Remove", () => {
+      if (sure) { removeSplit(k); return; }
+      sure = true;
+      b.style.minWidth = b.offsetWidth + "px";   // the columns stay where they are
+      b.textContent = "Sure?";
+      setTimeout(() => { sure = false; b.textContent = "Remove"; }, 4000);
+    }, { "aria-label": "Remove " + splitName(k) });
+    return b;
   }
 
   const copy = act("act", "Copy link", async () => {
@@ -652,6 +700,7 @@ function comparePage() {
       once(p.shown, "clock", on ? signed(cmpTime(s, pl.now()) - base(s)) : "", v => { p.clock.textContent = v; });
       once(p.shown, "error", s.id ? pl.error : null, v => {
         if (v) p.vid.replaceChildren(el("span", null, v, el("a", { class: "lnk", href: "https://youtu.be/" + s.id, target: "_blank", rel: "noopener" }, "Open on YouTube ↗")));
+        drawFacts(); drawTable();
       });
       once(p.shown, "silent", pl.silent, v => say(i, v ? "The player does not answer: an extension may be blocking it" : ""));
     }

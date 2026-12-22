@@ -1133,7 +1133,8 @@ played next to each other. Site only, no plugin change.
   other is nearly there. Lining up (a skip, a split, the bar) pauses both,
   seeks, waits until neither buffers for 0.3 s, then starts both. A pause in
   a video's own controls pauses both; a jump there stops both (PLAY lines
-  them up again). SYNCING shows on a wait over a second. It runs on a 50 ms
+  them up again). SYNCING shows on a wait over a second. A video refused or not answering
+  leaves the other one usable. It runs on a 50 ms
   timer, not rAF: a hidden tab stops frames. Measured on simulated players
   (3 minutes, five networks): 0 seeks, 16 to 24 ms apart, against up to 5.5
   seeks and 41 to 84 ms before. `site-smoke.py` plays two stand-in videos
@@ -1159,7 +1160,7 @@ played next to each other. Site only, no plugin change.
   is played muted and paused on its first frame (a cued video shows no
   frame), then put back on the exact one. A refused video says why in its
   own box with a link to YouTube; a bad link and a player that never answers
-  (an extension blocking the frame) show under it.
+  (an extension blocking the frame) show under the link.
 - **Not built (ideas, if runners ask):** a run on the site carrying its
   video (the owner sets the link from the game - a runner is their upload
   token, so a Runs tab text field + `POST /api/runs/<id>/video` checked

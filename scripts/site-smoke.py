@@ -337,6 +337,18 @@ def check_compare(base, headed):
             page.wait_for_timeout(500)
             marked.append(frame())
             problems = compare_problems(before, after, marked)
+            # No starts yet, 60 and 30 fps: stepped together they keep their offset.
+            page.goto(base + "/compare?a=plays-fine0~60&b=stalls-once~30", timeout=WAIT_PAGE * 1000)
+            page.wait_for_selector(".vid iframe >> nth=1")
+            page.wait_for_timeout(500)
+            until("the first frames did not show again",
+                  lambda v: all(x["state"] == 2 and any(c["func"] == "unMute" for c in x["seen"]) for x in v))
+            for _ in range(20):
+                page.keyboard.press(".")
+            page.wait_for_timeout(500)
+            frames = page.eval_on_selector_all(".cfacts dd:nth-of-type(1) b", "bs => bs.map(b => b.firstChild.data)")
+            if frames != ["20", "10"]:
+                problems.append("20 steps of both, 60 and 30 fps, went to frames %s, not 20 and 10" % " and ".join(frames))
         except Exception as e:
             problems.append("did not play: " + str(e).splitlines()[0])
         browser.close()
