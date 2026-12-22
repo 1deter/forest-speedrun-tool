@@ -64,6 +64,8 @@ namespace ForestOverlay.Data
     //                                       holds the lines). None = none recorded.
     //   yn / y / yp / ye                   the sounds near the runner (T-1196; Data/SoundTrack
     //                                       holds the lines). None = none recorded.
+    //   c / cn / cb / cl / cd / ce         the bodies near the runner (T-1191; Data/BodyTrack
+    //                                       holds the lines). None = none recorded.
     //   perf|1|<ms> ...                    the run's performance summary (T-0953; Data/PerfSummary
     //                                       holds the lines: perf, perf.sys, perf.set, perf.area,
     //                                       perf.split, perf.hist, perf.hitch, perf.lost, perf.load,
@@ -267,6 +269,7 @@ namespace ForestOverlay.Data
             if (attempt.Actors != null && !attempt.Actors.Empty) attempt.Actors.Write(sb, NL);
             if (attempt.Props != null && !attempt.Props.Empty) attempt.Props.Write(sb, NL);
             if (attempt.Sounds != null && !attempt.Sounds.Empty) attempt.Sounds.Write(sb, NL);
+            if (attempt.Bodies != null && !attempt.Bodies.Empty) attempt.Bodies.Write(sb, NL);
             if (attempt.Perf != null) sb.Append(attempt.Perf.Write().Replace("\n", NL.ToString()));
 
             return sb.ToString();
@@ -547,6 +550,11 @@ namespace ForestOverlay.Data
                 {
                     if (a.Sounds == null) a.Sounds = new SoundSet();
                     a.Sounds.Parse(p);
+                }
+                else if (BodySet.IsLine(p[0]))
+                {
+                    if (a.Bodies == null) a.Bodies = new BodySet();
+                    a.Bodies.Parse(p);
                 }
                 else if (p[0] == "s" && p.Length >= 6)
                 {

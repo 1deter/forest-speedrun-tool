@@ -184,9 +184,10 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public sealed class PropSet
     {
-        public const int MaxProps = 400;
-        public const int MaxKeys = 20000;
-        public const int MaxBlasts = 500;
+        // Safety stops, far above what a two-hour run holds.
+        public const int MaxProps = 5000;
+        public const int MaxKeys = 400000;
+        public const int MaxBlasts = 5000;
 
         public readonly List<PropTrack> Props = new List<PropTrack>();
         public readonly List<RunBlast> Blasts = new List<RunBlast>();

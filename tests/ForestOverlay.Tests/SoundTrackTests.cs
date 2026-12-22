@@ -87,9 +87,9 @@ namespace ForestOverlay.Tests
         public void ALongFightLeavesRoomForTheRunner()
         {
             SoundSet set = new SoundSet();
-            for (int i = 0; i < SoundSet.MaxMutant + 5; i++) set.Add(i * 0.05f, "event:/mutants/foots/foot_mutant_run", false, Vector3.zero);
+            for (int i = 0; i < SoundSet.MaxMutant + 5; i++) set.Add(i * 0.0625f, "event:/mutants/foots/foot_mutant_run", false, Vector3.zero);
             Assert.Equal(SoundSet.MaxMutant, set.Sounds.Count);
-            Assert.True(set.Add(9000f, Step, false, Vector3.zero) >= 0);
+            Assert.True(set.Add(16000f, Step, false, Vector3.zero) >= 0);
         }
 
         [Fact]

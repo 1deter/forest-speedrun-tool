@@ -55,12 +55,13 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public sealed class SoundSet
     {
-        public const int MaxSounds = 40000;
+        // Safety stops: two hours of a fight without a break fit.
+        public const int MaxSounds = 300000;
         /// Of them the cannibals' and creatures', so that a long fight
         /// leaves room for the runner's own.
-        public const int MaxMutant = 28000;
+        public const int MaxMutant = 240000;
         public const int MaxNames = 1000;
-        public const int MaxWay = 20000;
+        public const int MaxWay = 200000;
 
         /// The same event again this soon and this near is one sound.
         private const float SameSeconds = 0.03f;

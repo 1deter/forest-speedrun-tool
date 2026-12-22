@@ -70,7 +70,7 @@ namespace ForestOverlay.Game
             }
             catch (Exception) { }
             if ((_instance == null || _playOneShot == null) && log != null)
-                log.LogWarning("Sounds: FMOD_StudioSystem.instance / PlayOneShot(string, Vector3, ...) not found - the timed spot sounds are silent.");
+                log.LogWarning("Sounds: FMOD_StudioSystem.instance / PlayOneShot(string, Vector3, ...) not found - the timed spot sounds and a replay's sounds are silent.");
         }
     }
 }

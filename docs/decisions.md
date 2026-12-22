@@ -3081,7 +3081,7 @@ only near the runner. **Build choices of the thread, open to change:**
   kept: music, wind, water and birds (the watcher's world makes them), menu
   clicks. A replay plays the event again through the game, so volume and
   hearing distance are the watcher's; the pitch does not follow the speed.
-  40,000 sounds a run, 28,000 of them the cannibals'.
+  A run holds 300,000 sounds, more than two hours of fighting.
 - **Bodies have one home here** (T-1191): animals', cannibals' and cut limbs;
   the enemies' lines end where the body begins.
 
