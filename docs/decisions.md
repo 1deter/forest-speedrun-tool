@@ -3208,8 +3208,14 @@ only near the runner. **Build choices of the thread, open to change:**
   map's cells are the watcher's.
 - **The inventory is recorded as changes** (T-1194): open, the item under the
   cursor each frame, the mat, whether its recipe can be made, the storage.
-- **The inventory panel is new UI:** its mock goes to the author first; the
-  recording goes in before it.
+- **The author's (2026-12-22, on the mock of three panels): the game's own
+  inventory is shown**, with the runner's cursor, hovers and clicks, and so are
+  the book and the menus; no tile panel. The replay bar over it is enough to
+  tell the runner's from the watcher's. Built as a copy of the game's inventory
+  models before a camera of its own (T-1277, `Data/BagTrack`, `Game/BagStage`):
+  the run keeps what was drawn, in which materials and where, not why, so
+  upgrades, rot and shine need no rule of their own; the watcher's own
+  inventory, view and time are never used.
 - **One recorder for every sound** (T-1196, `Data/SoundTrack`): the game's
   own start of a sound, by its event name and place, whoever makes it. Not
   kept: music, wind, water and birds (the watcher's world makes them), menu

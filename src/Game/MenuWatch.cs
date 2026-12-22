@@ -39,6 +39,7 @@ namespace ForestOverlay.Game
         private static Harmony _harmony;
         private static Func<object> _inventory, _player;
         private static Func<object, int> _view;
+        private static Func<Vector3> _cursor;
         private static Type _views;
         private static int _world, _bag, _bookView;
         private static readonly Dictionary<int, string> ViewNames = new Dictionary<int, string>();
@@ -48,6 +49,14 @@ namespace ForestOverlay.Game
         private static Func<object, int> _itemId, _ingredientId, _ingredientAmount;
         private static Func<object, bool> _onMat;
         private static Behaviour _over;
+
+        /// For Game/BagWatch, which reads what the inventory shows: whether
+        /// it is open in the frame just read, whose it is, and the item the
+        /// cursor was last on.
+        public static bool BagOpen { get; private set; }
+        public static object Inventory { get; private set; }
+        public static Behaviour Over { get { return _over; } }
+
         private static readonly List<int> Mat = new List<int>();
 
         private static Type _controllerType;
@@ -97,6 +106,12 @@ namespace ForestOverlay.Game
             _world = Number("World", ref missing);
             _bag = Number("Inventory", ref missing);
             _bookView = Number("Book", ref missing);
+
+            Type input = GameBridge.FindGameType("TheForest.Utils.Input");
+            PropertyInfo cursor = input != null ? input.GetProperty("mousePosition", Stat, null, typeof(Vector3), Type.EmptyTypes, null) : null;
+            MethodInfo place = cursor != null ? cursor.GetGetMethod(true) : null;
+            if (place != null) _cursor = (Func<Vector3>)Delegate.CreateDelegate(typeof(Func<Vector3>), place);
+            else missing += " Input.mousePosition";
 
             _storage = inv.GetProperty("CurrentStorage", Inst);
             _cog = inv.GetField("_craftingCog", Inst);
@@ -153,6 +168,8 @@ namespace ForestOverlay.Game
             catch (Exception) { }
             _harmony = null;
             _over = null;
+            BagOpen = false;
+            Inventory = null;
             _set = null;
             _book = null;
             _controller = null;
@@ -169,6 +186,7 @@ namespace ForestOverlay.Game
         /// RunRecorder.PropSource, at the end of the frame.
         public static void Read(RunRecorder run, float t, bool full)
         {
+            BagOpen = false;
             if (_off) return;
             object inv = _inventory();
             if (inv as UnityEngine.Object == null) return;
@@ -188,6 +206,9 @@ namespace ForestOverlay.Game
             {
                 set.Set(t, MenuTrack.View, view == _world ? "" : Name(view));
                 bool bag = view == _bag;
+                Inventory = inv;
+                BagOpen = bag;
+                ReadMouse(set, t, view != _world);
                 if (bag) ReadHover(set, t); else ClearBag(set, t);
                 _open = view != _world;
                 if (!_open) { ClearBook(set, t); return; }
@@ -200,10 +221,27 @@ namespace ForestOverlay.Game
             {
                 _off = true;   // not tried again each frame; what was open does not stay open in the replay
                 set.Set(t, MenuTrack.View, "");
+                ReadMouse(set, t, false);
                 ClearBag(set, t);
                 ClearBook(set, t);
                 if (_log != null) _log.LogWarning("Replay menus: off, a reading failed: " + e.GetType().Name + ": " + e.Message);
             }
+        }
+
+        // Each frame a menu is open. The game's own cursor (Utils.Input): in the
+        // bag and the book it is a picture the game moves, not the system's.
+        private static void ReadMouse(MenuTrack set, float t, bool open)
+        {
+            if (!open || _cursor == null || Screen.height <= 0)
+            {
+                set.PointOff(t);
+                set.Set(t, MenuTrack.Buttons, "");
+                return;
+            }
+            Vector3 p = _cursor();
+            set.Point(t, (p.x - Screen.width * 0.5f) / Screen.height, (p.y - Screen.height * 0.5f) / Screen.height);
+            int held = (Input.GetMouseButton(0) ? 1 : 0) | (Input.GetMouseButton(1) ? 2 : 0);
+            set.Set(t, MenuTrack.Buttons, held == 0 ? "" : held == 1 ? "1" : held == 2 ? "2" : "3");
         }
 
         private static string Name(int view)

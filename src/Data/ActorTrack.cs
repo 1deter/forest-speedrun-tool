@@ -729,11 +729,11 @@ namespace ForestOverlay.Data
                 int stop = end < 0 ? text.Length : end;
                 int len = (bar >= 0 && bar < stop ? bar : stop) - at;
                 bool actor = false;
-                if (len >= 1 && len <= 6 && (text[at] == 'x' || text[at] == 'o' || text[at] == 'y' || text[at] == 'c' || text[at] == 'q' || text[at] == 'm'))
+                if (len >= 1 && len <= 6 && (text[at] == 'x' || text[at] == 'o' || text[at] == 'y' || text[at] == 'c' || text[at] == 'q' || text[at] == 'm' || text[at] == 'g'))
                 {
                     // "w", a break, is an actor line too, and stays.
                     string first = text.Substring(at, len).TrimEnd('\r');
-                    actor = IsLine(first) || PropSet.IsLine(first) || SoundSet.IsLine(first) || BodySet.IsLine(first) || PromptSet.IsLine(first) || MenuTrack.IsLine(first);
+                    actor = IsLine(first) || PropSet.IsLine(first) || SoundSet.IsLine(first) || BodySet.IsLine(first) || PromptSet.IsLine(first) || MenuTrack.IsLine(first) || BagTrack.IsLine(first);
                 }
                 if (actor)
                 {

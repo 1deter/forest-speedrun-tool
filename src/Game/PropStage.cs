@@ -41,7 +41,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < set.Props.Count; i++)
             {
                 string kind = set.Props[i].Kind;
-                if (kind.StartsWith(TreeLook.TrunkKind, System.StringComparison.Ordinal)) continue;   // Game/WorldStage shows a falling trunk
+                if (Elsewhere(kind)) continue;
                 if (First(set.Props, i)) things += Make(_things, kind, false, PropPlay.Most(set.Props, kind));
             }
             for (int i = 0; i < set.Blasts.Count; i++)
@@ -53,6 +53,9 @@ namespace ForestOverlay.Game
             log.LogInfo("Replay props: " + set.Props.Count + " thrown thing(s) and " + set.Blasts.Count + " explosion(s) recorded; made " +
                         things + " and " + blasts + " copies.");
         }
+
+        // The trunk of a felled tree goes by "tree:<id>" and Game/WorldStage shows it (T-1210).
+        private static bool Elsewhere(string kind) { return kind.StartsWith(TreeLook.TrunkKind, System.StringComparison.Ordinal); }
 
         private static bool First(List<PropTrack> props, int at)
         {
@@ -112,6 +115,7 @@ namespace ForestOverlay.Game
             for (int i = _set.Props.Count - 1; i >= 0; i--)   // the newest first: see Of
             {
                 PropTrack o = _set.Props[i];
+                if (Elsewhere(o.Kind)) continue;
                 PropReplica r = Of(_things, _thingOf, o.Kind, i, o.ShownAt(t));
                 if (r == null) continue;
                 Vector3 p;
@@ -120,7 +124,12 @@ namespace ForestOverlay.Game
                 EffectMove move = o.Path.At(t, out p, out q) ? PropPlay.Effect(o.From, o.Until - o.From, r.On, prev, t, played, out by) : Off(out by);
                 if (move != EffectMove.Off) r.Place(p, new Quaternion(q.X, q.Y, q.Z, q.W), true);
                 ulong seen;
-                if (move != EffectMove.Off && r.Parts == o.Parts && o.SeenAt(t, out seen)) r.See(seen);   // before Show: it sets each part's age
+                // Before Show: it sets each part's age.
+                if (move != EffectMove.Off)
+                {
+                    if (r.Parts == o.Parts && o.SeenAt(t, out seen)) r.See(seen);
+                    else r.SeePlain();
+                }
                 r.Show(move, by, o.From, false, o, t);
                 // A fuse is silent while the replay stands still or jumps.
                 r.Sound(move == EffectMove.Advance);

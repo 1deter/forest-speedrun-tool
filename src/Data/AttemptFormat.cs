@@ -514,6 +514,11 @@ namespace ForestOverlay.Data
                 if (a.Parts == null) a.Parts = new PartSet();
                 a.Parts.Parse(p);
             }
+            else if (BagTrack.IsLine(p[0]))
+            {
+                if (a.Bag == null) a.Bag = new BagTrack();
+                a.Bag.Parse(p);
+            }
             else if (p[0] == "s" && p.Length >= 6)
             {
                 RunSample s;

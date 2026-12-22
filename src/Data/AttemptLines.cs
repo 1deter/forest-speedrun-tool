@@ -165,6 +165,7 @@ namespace ForestOverlay.Data
                     case 8: if (_a.Bodies != null) _a.Bodies.Write(sb, '\n'); break;
                     case 9: if (_a.Prompts != null) _a.Prompts.Write(sb, '\n'); break;
                     case 10: if (_a.Menus != null) _a.Menus.Write(sb, '\n'); break;
+                    case 11: if (_a.Bag != null) _a.Bag.Write(sb, '\n'); break;
                     default: _whole--; return false;
                 }
             to.Append(sb.ToString());
