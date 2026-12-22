@@ -772,12 +772,17 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     ///
     /// `speedrun` (T-0639, opt-in): the best view also lists speedrun.com's
     /// verified runs, ranked in with the tool runs (one row per runner); null
-    /// = the board as it was.
+    /// = the board as it was. `difficulty` may be DefaultBoard; the
+    /// difficulties are the ones SiteBoard offers. `category` = its rules.
     public object CategoryBoardView(string categoryId, string difficulty, string view, string runner, SpeedrunRuns speedrun = null)
     {
-        var b = CategoryBoardOf(categoryId, difficulty, view, runner, OfficialRead);
+        // The newest first of a board speedrun.com's runs rank in on is that same board, by its days.
+        bool recent = speedrun != null && CategoryBoard.ViewOf(view) == CategoryBoard.Recent;
+        if (recent && SiteBoard(categoryId, difficulty, CategoryBoard.Top, runner, OfficialRead) is { } top && Merges(top))
+            return MergedView(top, speedrun, CategoryBoard.Recent);
+        var b = SiteBoard(categoryId, difficulty, view, runner, OfficialRead);
         if (b == null) return null;
-        if (speedrun != null && Merges(b)) return MergedView(b, speedrun);
+        if (speedrun != null && Merges(b)) return MergedView(b, speedrun, b.Board.View);
         object Run(CategoryRun r) => r == null ? null : new
         {
             rank = r.Rank, id = r.AttemptId, runner = b.Shown(r.RunnerId), name = r.Name, timerMs = r.TimerMs, at = Iso(r.SetMs),
@@ -788,14 +793,72 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         {
             id = d.CategoryId, name = b.Category.Name, difficulty = d.Difficulty, difficulties = b.Offered, view = d.View,
             runners = d.Runners, spawn = d.SuggestedSpawn, spawnName = d.SuggestedSpawn.Length > 0 ? PlaneSites.NameOf(d.SuggestedSpawn) : "",
+            category = Categories.View(b.Category), endName = EndgameEvents.Label(b.Category.EndEvent), srcUrl = speedrun?.BoardUrl(b.Category) ?? "",
             you = Run(d.You), runs = d.Runs.Select(Run).ToList(),
         };
     }
 
-    private object MergedView(BoardOf b, SpeedrunRuns speedrun)
+    /// Asked for as a difficulty: the board a category opens on.
+    public const string DefaultBoard = "default";
+
+    /// A board as the site shows it. A category that follows a speedrun.com
+    /// one has one board for every difficulty it allows, as in game
+    /// (RunsBoard.BoardDifficulty, T-0738): no difficulty is offered and one
+    /// asked for is dropped. Any other with several has a board for each, and
+    /// opens on the one most runners are on (none ahead: the category's own
+    /// default, else Normal).
+    private BoardOf SiteBoard(string categoryId, string difficulty, string view, string runner, int max)
+    {
+        bool open = difficulty is DefaultBoard or RunPreset.CreativeName;   // Creative has no board of its own
+        var b = CategoryBoardOf(categoryId, open ? null : difficulty, view, runner, max);
+        if (b == null || b.Offered.Length == 0) return b;
+        if (b.Category.Source.Length > 0)
+            return (b.Board.Difficulty.Length == 0 ? b : CategoryBoardOf(categoryId, null, view, runner, max)) with { Offered = Array.Empty<string>() };
+        if (!open) return b;
+        string first = b.Category.DefaultNewGameDifficulty;
+        if (Array.IndexOf(b.Offered, first) < 0) first = "Normal";
+        return b.Offered.Select(d => CategoryBoardOf(categoryId, d, view, runner, max))
+            .OrderByDescending(x => x.Board.Runners).ThenBy(x => x.Board.Difficulty == first ? 0 : 1).First();
+    }
+
+    /// The RUNS page (T-1300): each published category's line, read off the
+    /// board it opens on (SiteBoard, speedrun.com's runs ranked in) - the
+    /// record and who holds it, how many runners, the day of the latest run,
+    /// and the signed-in runner's best with its place (`runner` null: none).
+    public List<object> CategoryList(string runner, SpeedrunRuns speedrun)
+    {
+        var list = new List<object>();
+        foreach (var cat in _categories?.Published() ?? new List<RunCategory>())
+        {
+            var b = SiteBoard(cat.Id, DefaultBoard, null, runner, OfficialRead);
+            if (b == null) continue;   // unpublished meanwhile
+            var rows = speedrun != null && Merges(b)
+                ? speedrun.MergedBoard(cat.Id, ToolRuns(b.Board)).Select(r => (r.Rank, r.Name, r.RunnerId, r.TimerMs)).ToList()
+                : b.Board.Runs.Select(r => (r.Rank, r.Name, r.RunnerId, r.TimerMs)).ToList();
+            string latest = b.LatestMs > 0 ? Iso(b.LatestMs) : "";
+            if (speedrun != null && Merges(b))
+                foreach (var r in speedrun.Runs(cat.Id))
+                    if (string.CompareOrdinal(r.Date, latest) > 0) latest = r.Date;   // both start with yyyy-MM-dd
+            object pb = null;
+            if (b.Person != null)
+                foreach (var r in rows)
+                    if (r.RunnerId == b.Person) { pb = new { ms = r.TimerMs, rank = r.Rank }; break; }
+            list.Add(new
+            {
+                id = cat.Id, name = cat.Name, runners = rows.Count, latest,
+                record = rows.Count == 0 ? null : (object)new { ms = rows[0].TimerMs, by = rows[0].Name.Length > 0 ? rows[0].Name : rows[0].RunnerId },
+                pb,
+            });
+        }
+        return list;
+    }
+
+    private object MergedView(BoardOf b, SpeedrunRuns speedrun, string view)
     {
         var d = b.Board;
         var rows = speedrun.MergedBoard(d.CategoryId, ToolRuns(d));
+        if (view == CategoryBoard.Recent)
+            rows = rows.OrderByDescending(r => r.Source == "tool" ? Iso(r.SetMs) : r.Date, StringComparer.Ordinal).ToList();   // both start with yyyy-MM-dd
         object Row(SpeedrunRuns.MergedRow r) => r == null ? null : r.Source == "tool"
             ? new
             {
@@ -811,8 +874,9 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             };
         return new
         {
-            id = d.CategoryId, name = b.Category.Name, difficulty = d.Difficulty, difficulties = b.Offered, view = d.View,
+            id = d.CategoryId, name = b.Category.Name, difficulty = d.Difficulty, difficulties = b.Offered, view,
             runners = rows.Count, spawn = d.SuggestedSpawn, spawnName = d.SuggestedSpawn.Length > 0 ? PlaneSites.NameOf(d.SuggestedSpawn) : "",
+            category = Categories.View(b.Category), endName = EndgameEvents.Label(b.Category.EndEvent), srcUrl = speedrun.BoardUrl(b.Category),
             you = Row(b.Person == null ? null : rows.FirstOrDefault(r => r.RunnerId == b.Person)), runs = rows.Select(Row).ToList(),
         };
     }
@@ -824,10 +888,10 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     {
         foreach (var cat in _categories?.Published() ?? new List<RunCategory>())
         {
-            string[] offered = CategoryBoardOf(cat.Id, null, null, runner, 0)?.Offered ?? Array.Empty<string>();
+            string[] offered = SiteBoard(cat.Id, null, null, runner, 0)?.Offered ?? Array.Empty<string>();
             foreach (string difficulty in offered.Length > 0 ? offered : new[] { "" })
             {
-                var b = CategoryBoardOf(cat.Id, difficulty, null, runner, OfficialRead);
+                var b = SiteBoard(cat.Id, difficulty, null, runner, OfficialRead);
                 if (b?.Person == null) continue;
                 string board = "/category/" + Uri.EscapeDataString(cat.Id) + (difficulty.Length > 0 ? "?difficulty=" + difficulty : "");
                 if (speedrun != null && Merges(b))
@@ -845,7 +909,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// The board a played difficulty ranks on: Hard Survival's is Hard's.
     private static string OnBoard(string played) => played == "HardSurvival" ? "Hard" : played;
 
-    private sealed record BoardOf(RunCategory Category, string[] Offered, CategoryBoardData Board, string Person, string Asker)
+    private sealed record BoardOf(RunCategory Category, string[] Offered, CategoryBoardData Board, string Person, string Asker, long LatestMs)
     {
         /// The id a row is answered under: the asker's own, on their row.
         public string Shown(string runnerId) => Asker != null && runnerId == Person ? Asker : runnerId;
@@ -927,7 +991,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         var mine = runner == null ? null : bests.FirstOrDefault(r => r.Runner == runner);
         if (mine != null) board.You = Line(mine);
         foreach (var r in rows.Take(max)) board.Runs.Add(Line(r));
-        return new BoardOf(cat, offered.Length > 1 ? offered : Array.Empty<string>(), board, runner, asker);
+        long latest = accepted.Count == 0 ? 0 : accepted.Max(r => r.At);   // of every run, not only the bests
+        return new BoardOf(cat, offered.Length > 1 ? offered : Array.Empty<string>(), board, runner, asker, latest);
     }
 
     // --- the judged log, cached (security audit, 2026-10-04) --------------------------

@@ -41,15 +41,14 @@ const P = (x, y, z) => new THREE.Vector3(x, y, -z);
 
 // --- fat lines -----------------------------------------------------------------
 // One quad per path segment, widened on screen (WebGL draws 1 px lines only).
-// Each end carries its run time: the part already run bright with a dark edge,
-// the rest dim and thinner - the cut is exact at the scrub time, per pixel.
+// The whole line with a dark edge, as map.js draws it.
 // Pulled toward the eye (screen position unchanged) so a line on the ground
 // is not buried in the mesh.
 
 const LINE_VERT = `
 uniform vec2 uRes; uniform float uWidth; uniform float uPull;
-attribute vec3 instanceStart; attribute vec3 instanceEnd; attribute vec2 instanceT;
-varying float vT; varying float vSide;
+attribute vec3 instanceStart; attribute vec3 instanceEnd;
+varying float vSide;
 void trimSegment(const in vec4 s, inout vec4 e) {
   float a = projectionMatrix[2][2], b = projectionMatrix[3][2];
   float nearZ = -0.5 * b / a;
@@ -74,44 +73,37 @@ void main() {
   vec4 c = position.x < 0.5 ? cs : ce;
   c.xy += off * uWidth / uRes.y * c.w;
   gl_Position = c;
-  vT = mix(instanceT.x, instanceT.y, position.x);
   vSide = position.y;
 }`;
 
 const LINE_FRAG = `
-uniform vec3 uColor; uniform float uTime; uniform float uDim; uniform float uAlpha;
-varying float vT; varying float vSide;
+uniform vec3 uColor; uniform float uAlpha;
+varying float vSide;
 void main() {
-  bool done = vT <= uTime;
-  float a = abs(vSide);
-  if (!done && a > 0.4) discard;
-  vec3 col = done && a > 0.6 ? uColor * 0.12 : uColor;
-  gl_FragColor = vec4(col, (done ? 1.0 : uDim) * uAlpha);
+  gl_FragColor = vec4(abs(vSide) > 0.6 ? uColor * 0.12 : uColor, uAlpha);
   #include <colorspace_fragment>
 }`;
 
 function lineMesh(path, color, xray) {
   const n = path.length - 1;
-  const data = new Float32Array(n * 8);
+  const data = new Float32Array(n * 6);
   for (let i = 0; i < n; i++) {
-    const a = path[i], b = path[i + 1], o = i * 8;
+    const a = path[i], b = path[i + 1], o = i * 6;
     data[o] = a[1]; data[o + 1] = a[2]; data[o + 2] = -a[3];
     data[o + 3] = b[1]; data[o + 4] = b[2]; data[o + 5] = -b[3];
-    data[o + 6] = a[0]; data[o + 7] = b[0];
   }
   const g = new THREE.InstancedBufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0], 3));
   g.setIndex([0, 1, 2, 0, 2, 3]);
-  const buf = new THREE.InstancedInterleavedBuffer(data, 8, 1);
+  const buf = new THREE.InstancedInterleavedBuffer(data, 6, 1);
   g.setAttribute("instanceStart", new THREE.InterleavedBufferAttribute(buf, 3, 0));
   g.setAttribute("instanceEnd", new THREE.InterleavedBufferAttribute(buf, 3, 3));
-  g.setAttribute("instanceT", new THREE.InterleavedBufferAttribute(buf, 2, 6));
   g.instanceCount = n;
   const m = new THREE.ShaderMaterial({
     vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, transparent: true, depthWrite: false, depthTest: !xray,
     uniforms: {
       uRes: { value: new THREE.Vector2(1, 1) }, uWidth: { value: xray ? 3 : 5 }, uPull: { value: 1.5 },
-      uColor: { value: new THREE.Color(color) }, uTime: { value: 0 }, uDim: { value: 0.3 }, uAlpha: { value: xray ? 0.22 : 1 },
+      uColor: { value: new THREE.Color(color) }, uAlpha: { value: xray ? 0.22 : 1 },
     },
   });
   const mesh = new THREE.Mesh(g, m);
@@ -802,7 +794,6 @@ class Map3D {
       const ground = RunMap.groundAt(s[1], s[3]);
       under.push({ run: g.userData.run, under: ground !== null && s[2] < ground - UNDER });
     }
-    for (const l of this.lines) l.material.uniforms.uTime.value = this.time;
     for (const box of this.boxes) box.visible = RunMap.buildingShown(box.userData.b, this.time);
     if (this.points) this.points.material.uniforms.uTime.value = this.time;
     if (this.tipAt && this.tipAt.kind === "building" && !this.boxes.some(b => b.visible && b.userData.b === this.tipAt.item)) this.setTip(null, false);

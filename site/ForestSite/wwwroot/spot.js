@@ -116,17 +116,21 @@ async function spotPage(id, routeId) {
     if (runId === lent) lent = null;
     const next = picked && !shown.has(picked.id) && board.find(b => shown.has(b.id));
     if (next) { picked = next; map.setFocus(next.id); }
-    markRows(); drawSplits(); drawRuns(false);
+    redraw();
   }
   function pick(b) {
-    if (!b || b === picked) return;
+    if (!b || b === picked && shown.has(b.id)) return;
     picked = b;
     if (lent) shown.delete(lent);
     lent = shown.has(b.id) ? null : b.id;
     if (lent) shown.set(lent, nextColor());
     map.setFocus(b.id);
+    redraw();
+  }
+  function redraw() {
     markRows(); drawSplits(); drawRuns(false);
-    load(b.id).then(() => { if (picked === b) { drawSplits(); marksAndLength(); } });   // its load-removed time
+    const b = picked;
+    if (b && !runs.has(b.id)) load(b.id).then(() => { if (picked === b) { drawSplits(); marksAndLength(); } });   // its load-removed time
   }
 
   // --- the picked run's splits ---

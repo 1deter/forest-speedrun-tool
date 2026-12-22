@@ -371,6 +371,7 @@ public sealed class Runs
         foreach (RouteRow r in Routes(null))
             if (!bySpot.TryGetValue(r.Segment, out RouteRow cur) || Newer(r, cur)) bySpot[r.Segment] = r;
 
+        var holders = BestHolders();
         var list = new JsonArray();
         foreach (RouteRow r in bySpot.Values.OrderByDescending(x => x.Community).ThenBy(x => x.Category).ThenBy(x => x.Name))
         {
@@ -378,12 +379,44 @@ public sealed class Runs
             list.Add(new JsonObject
             {
                 ["id"] = r.Segment, ["name"] = r.Name, ["category"] = r.Category, ["community"] = r.Community,
-                ["by"] = r.Community ? "" : r.By, ["owner"] = r.Community ? "" : r.Owner, ["runs"] = r.Runs, ["runners"] = r.Runners, ["best"] = Num(r.Best), ["lastRun"] = r.LastRun,
+                ["by"] = r.Community ? "" : r.By, ["owner"] = r.Community ? "" : r.Owner, ["runs"] = r.Runs, ["runners"] = r.Runners, ["best"] = Num(r.Best),
+                ["bestBy"] = holders.GetValueOrDefault((r.Segment, r.Route), ""), ["lastRun"] = r.LastRun,
                 // A community spot can be a plain teleport (no start / end).
                 ["timed"] = !r.Community || ParseBlock(r.Block).IsTimed,
             });
         }
         return list;
+    }
+
+    /// Who holds the best run of every route, under the name the spot's
+    /// board shows (Spot: the person's newest run's, over their installs).
+    private Dictionary<(string, string), string> BestHolders()
+    {
+        var persons = _store.Persons();
+        using var c = _store.Open();
+        // Beside MAX(), SQLite's plain columns are that row's: the newest run's name.
+        var names = new Dictionary<(string, string, string), (string name, string recorded)>();
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = "SELECT segment_id, route, runner_id, runner_name, MAX(recorded) FROM runs WHERE hidden = 0 AND held = 0 GROUP BY segment_id, route, runner_id";
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
+            {
+                var key = (r.GetString(0), r.GetString(1), Store.PersonOf(persons, r.GetString(2)));
+                if (!names.TryGetValue(key, out var n) || string.CompareOrdinal(r.GetString(4), n.recorded) > 0) names[key] = (r.GetString(3), r.GetString(4));
+            }
+        }
+        var holders = new Dictionary<(string, string), string>();
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = @"SELECT segment_id, route, runner_id FROM
+                (SELECT segment_id, route, runner_id, ROW_NUMBER() OVER (PARTITION BY segment_id, route ORDER BY duration, id) AS place FROM runs WHERE hidden = 0 AND held = 0)
+                WHERE place = 1";
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
+                if (names.TryGetValue((r.GetString(0), r.GetString(1), Store.PersonOf(persons, r.GetString(2))), out var n)) holders[(r.GetString(0), r.GetString(1))] = n.name;
+        }
+        return holders;
     }
 
     /// One spot: every route (current first), each with its zones, split
