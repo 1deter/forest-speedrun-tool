@@ -1,4 +1,6 @@
 using System;
+using System.Diagnostics;
+using System.Text;
 using ForestOverlay.Data;
 
 namespace ForestOverlay.Game
@@ -10,7 +12,9 @@ namespace ForestOverlay.Game
     // main-thread byte count - no cost otherwise. The restore line then
     // ends `garbage (main thread) N MB: <step> N, ...`, and the line a
     // few seconds later says the total since the start and the
-    // collections in between.
+    // collections in between. The marks also time the steps, always (a
+    // clock read each): the ones of SlowMs and more are named in the
+    // restore line (T-1046).
     // ------------------------------------------------------------------
     public static class RestoreGarbage
     {
@@ -18,6 +22,25 @@ namespace ForestOverlay.Game
         private static long _startBytes;
         private static int _gcStart;
         private static bool _on;
+
+        private const double SlowMs = 5.0;
+        private static readonly Stopwatch Clock = new Stopwatch();
+        private static double _stepFrom;
+        private static readonly StringBuilder Slow = new StringBuilder();
+
+        /// "greebles 40, plane 31": the slow steps since the last call.
+        public static string SlowSteps()
+        {
+            string s = Slow.ToString();
+            Slow.Length = 0;
+            return s;
+        }
+
+        /// A step begins now, not at the last mark (frames in between).
+        public static void StepFrom()
+        {
+            _stepFrom = Clock.Elapsed.TotalMilliseconds;
+        }
 
         private static bool On { get { return _on && Counting; } }
 
@@ -28,6 +51,9 @@ namespace ForestOverlay.Game
 
         public static void Begin()
         {
+            if (!Clock.IsRunning) Clock.Start();
+            Slow.Length = 0;
+            StepFrom();
             _on = Counting;
             if (!_on) return;
             _startBytes = MainBytesEver;
@@ -37,6 +63,10 @@ namespace ForestOverlay.Game
 
         public static void Mark(string step)
         {
+            double now = Clock.Elapsed.TotalMilliseconds;
+            if (now - _stepFrom >= SlowMs)
+                Slow.Append(Slow.Length > 0 ? ", " : "").Append(step).Append(' ').Append((int)(now - _stepFrom + 0.5));
+            _stepFrom = now;
             if (!On) return;
             Steps.Mark(step, MainBytesEver);
         }

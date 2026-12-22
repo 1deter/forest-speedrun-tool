@@ -646,6 +646,9 @@ second). Take by-type figures **before** any profiler session - its hooks
 leave boxed enumerators until a restart (gotcha 42); use the profiler
 (`GameProfilerExtra` "Type::*") only to find which method makes a type,
 then restart.
+**One hitch by name** (T-1046): with the profiler on (`GameProfilerExtra`
+`*::MoveNext, overlay::MoveNext`, ours too), `FrameTimer Spikes` names the
+calls of 2 ms and more in each frame it lists.
 
 **Resolution checks and a failing screenshot** (T-0382, 2026-10-16):
 a windowed size is `call static:UnityEngine.Screen SetResolution <w> <h>
