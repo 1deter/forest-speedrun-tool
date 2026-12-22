@@ -647,6 +647,14 @@ later, `Finish memory, the 2 s after: ...`: in which step a collection ran.
 With the tracker counting also each step's KB and every block of 32 KB or
 more by type, and the MB the main thread asked for since the last collection
 (only once one ran while it counted). `the rest` is the practice file's part (old recordings dropped).
+**A run by part** (T-1238, Dev build): every run of a second or more logs, as it
+finishes or is left, `Run memory: N s, heap A to B MB, GC xN at T s ...`: when in
+the run each collection came. With the tracker counting before the run starts
+also the main thread's KB/s and the MB of each part of the recording (sounds,
+bodies, enemies, packing ...), the MB before each collection, and `the game and
+the rest`. For true sums start the game with `AllocationTrackerAtStartup`.
+Set the scene (enemies spawned and awake) before the restart: a spawn during
+the run asks for 5 to 18 MB in one frame (T-1237's logs, PC 2026-12-22).
 **Garbage by scenario** (T-0033): `ToggleAllocations` is a toggle that
 logs a report when it goes off and every 30 s while on - read
 `get static:ForestOverlay.Game.AllocationTracker Counting` first (two

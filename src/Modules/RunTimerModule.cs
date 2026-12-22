@@ -586,15 +586,20 @@ namespace ForestOverlay.Modules
 #endif
             RefreshSplits();
             TickFree();
+#if DEV
+            RunMemory.Tick(Run.Recorder.State == RunRecorder.RunState.Running ? Run.Recorder.Current : null, Run.Recorder.Elapsed, Ctx.Log);
+#endif
             TickActors();
             TickSounds();
             TickWorld();
+            RunMark("what happened");
             PackLive();
             if (Store.PackingWaits(PackPace.Free))   // the last saved runs, made small on disk (T-1231)
             {
                 double packMs = PackPace.Take();
                 if (packMs > 0) Store.PackSome(packMs, PackPace.Free);
             }
+            RunMark("packing");
             // A run that ended without a finish (aborted, left): nothing to keep.
             if (_perfSampler.Active && Run.Recorder.State != RunRecorder.RunState.Running) _perfSampler.End();
 
@@ -647,8 +652,10 @@ namespace ForestOverlay.Modules
             // The triggers, then the clock (Data/RunTimer.Frame); what a start,
             // a split or the end does comes back through the ITimerSink members
             // below. Load-removed time reads the game's load state this frame.
+            RunMark(RunMarkRest);
             Run.Frame(pos, Ctx.Player.HorizontalSpeed, Time.unscaledDeltaTime, GameLoading.Now, Live,
                       Ctx.Events, Time.frameCount, this);
+            RunMark("the runner");
 
             // Only against the run the splits compare to (a times-only
             // comparison has no recording of its own: no live delta).
@@ -870,8 +877,29 @@ namespace ForestOverlay.Modules
         private void FinishStep(string step)
         {
 #if DEV
-            if (step == null) FinishMemory.Begin();
+            if (step == null) { RunMemory.End(Ctx.Log); FinishMemory.Begin(); }
             else FinishMemory.Mark(step);
+#endif
+        }
+
+        // The same for the run itself (Game/RunMemory, T-1238): what was asked for since the last mark was this part's.
+        private const string RunMarkRest = "the game and the rest";
+
+        [System.Diagnostics.Conditional("DEV")]
+        private static void RunMark(string part)
+        {
+#if DEV
+            RunMemory.Mark(part);
+#endif
+        }
+
+        /// The reader itself; in the Dev build what it asks for is counted as `part`'s.
+        private static PropSource Counted(string part, PropSource read)
+        {
+#if DEV
+            return delegate(RunRecorder run, float t, bool full) { read(run, t, full); RunMemory.Mark(part); };
+#else
+            return read;
 #endif
         }
 
