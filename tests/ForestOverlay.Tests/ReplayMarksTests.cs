@@ -185,6 +185,23 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AFinishedDockCalledStairsEndsItsOwnBlueprint()
+        {
+            Vector3 at = new Vector3(650f, 95f, -693f);
+            var b = new List<RunBuilding>
+            {
+                Building(1f, RunBuilding.Placed, "Dock", at),
+                Building(1.5f, RunBuilding.Placed, "Stairs", at + new Vector3(1f, 0f, 0f)),
+                Building(6f, RunBuilding.Built, "Stairs", at + new Vector3(1f, 0f, 0f)),   // the stairs' own blueprint, not the dock
+                Building(7f, RunBuilding.Built, "Stairs", at + new Vector3(0.007f, 0f, 0f)),
+            };
+            float[] until = ReplayMarks.Until(b);
+            Assert.Equal(7f, until[0]);
+            Assert.Equal(6f, until[1]);
+            Assert.True(float.IsPositiveInfinity(until[3]));
+        }
+
+        [Fact]
         public void APlacedBlueprintShowsUntilItIsFinishedThere()
         {
             var b = new List<RunBuilding>
@@ -192,7 +209,7 @@ namespace ForestOverlay.Tests
                 Building(1f, RunBuilding.Placed, "Wall", new Vector3(0f, 0f, 0f)),
                 Building(2f, RunBuilding.Placed, "Wall", new Vector3(10f, 0f, 0f)),   // never finished
                 Building(3f, RunBuilding.Built, "Wall", new Vector3(0.5f, 0f, 0f)),   // the first one, finished
-                Building(4f, RunBuilding.Built, "Fire", new Vector3(10f, 0f, 0f)),    // another kind: not the second
+                Building(4f, RunBuilding.Built, "Fire", new Vector3(10.1f, 0f, 0f)),  // another kind: not the second
             };
             float[] until = ReplayMarks.Until(b);
             Assert.Equal(3f, until[0]);
@@ -209,6 +226,70 @@ namespace ForestOverlay.Tests
             Assert.True(ReplayMarks.Shows(b[2], until[2], all));
             Assert.False(ReplayMarks.Shows(b[0], until[0], all));    // idle: the end state
             Assert.Equal(2f, ReplayMarks.ShownUpTo(true, 2f));
+        }
+
+        [Fact]
+        public void ABlueprintAndWhatItBecameShareAModel()
+        {
+            var b = new List<RunBuilding>
+            {
+                Building(1f, RunBuilding.Placed, "Fire", new Vector3(0f, 0f, 0f)),
+                Building(2f, RunBuilding.Placed, "Fire", new Vector3(0.2f, 0f, 0f)),   // placed again there: its own
+                Building(3f, RunBuilding.Built, "Fire", new Vector3(0f, 0f, 0f)),
+                Building(4f, RunBuilding.Placed, "Bed", new Vector3(9f, 0f, 0f)),      // never finished
+                Building(5f, RunBuilding.Built, "Bed", new Vector3(30f, 0f, 0f)),      // its blueprint was before the run
+            };
+            int[] of = new int[b.Count];
+            Assert.Equal(4, ReplayMarks.Models(b, of));
+            Assert.Equal(new[] { 0, 1, 0, 2, 3 }, of);
+
+            // One model never stands for two buildings at a time.
+            float[] until = ReplayMarks.Until(b);
+            for (float t = 0f; t < 6f; t += 0.5f)
+                for (int i = 0; i < b.Count; i++)
+                    for (int j = i + 1; j < b.Count; j++)
+                        if (of[i] == of[j]) Assert.False(ReplayMarks.Shows(b[i], until[i], t) && ReplayMarks.Shows(b[j], until[j], t));
+
+            Assert.Equal(0, ReplayMarks.Models(null, new int[0]));
+        }
+
+        [Fact]
+        public void AnOldRunsWallBoxGoesWhenItsFirstPieceIsFinished()
+        {
+            var b = new List<RunBuilding>
+            {
+                Building(4.0f, RunBuilding.Placed, "WallEx", new Vector3(1269.2f, -68.5f, 575.4f)),          // from a real run
+                Building(4.1f, RunBuilding.Placed, "WallEx", new Vector3(1300f, -68.5f, 575.4f)),            // another, never finished
+                Building(5.0f, RunBuilding.Built, "Ex_WallChunk", new Vector3(1268.0f, -69.3f, 578.6f)),
+                Building(6.0f, RunBuilding.Placed, "Fire", new Vector3(1268f, -69f, 577f)),
+                Building(7.0f, RunBuilding.Built, "Ex_WallChunk", new Vector3(1268f, -69f, 577f)),           // no fire
+            };
+            float[] until = ReplayMarks.Until(b);
+            Assert.Equal(5f, until[0]);
+            Assert.True(float.IsPositiveInfinity(until[1]));
+            Assert.True(float.IsPositiveInfinity(until[3]));
+            int[] of = new int[b.Count];
+            Assert.Equal(5, ReplayMarks.Models(b, of));   // a box and a piece share nothing
+        }
+
+        [Fact]
+        public void PiecesOfAWallCloseTogetherEachWaitForTheirOwn()
+        {
+            var b = new List<RunBuilding>
+            {
+                Building(1f, RunBuilding.Placed, "Ex_WallChunk", new Vector3(0f, 0f, 0f)),
+                Building(1f, RunBuilding.Placed, "Ex_WallChunk", new Vector3(1.2f, 0f, 0f)),
+                Building(1f, RunBuilding.Placed, "Ex_WallChunk", new Vector3(2.4f, 0f, 0f)),     // never finished
+                Building(5f, RunBuilding.Built, "Ex_WallChunk", new Vector3(1.2f, 0f, 0f)),
+                Building(60f, RunBuilding.Built, "Ex_WallChunk", new Vector3(0f, 0f, 0f)),
+            };
+            float[] until = ReplayMarks.Until(b);
+            Assert.Equal(60f, until[0]);
+            Assert.Equal(5f, until[1]);
+            Assert.True(float.IsPositiveInfinity(until[2]));
+            int[] of = new int[b.Count];
+            Assert.Equal(3, ReplayMarks.Models(b, of));
+            Assert.Equal(new[] { 0, 1, 2, 1, 0 }, of);   // a blueprint and what it became share one
         }
 
         [Fact]

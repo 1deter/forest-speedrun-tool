@@ -104,6 +104,7 @@ namespace ForestOverlay.Modules
         void IRunTimerListener.Armed(string cause)
         {
             MaybeFetchBoard();
+            WarmFigureForRun();
             _lssDirty = true;   // re-read the linked file if it changed
         }
 

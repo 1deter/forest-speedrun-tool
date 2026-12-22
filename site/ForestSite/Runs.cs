@@ -759,33 +759,20 @@ FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.ro
 
     private static JsonArray Vec(Vector3 v) => new(R(v.x), R(v.y), R(v.z));
 
-    /// A placed blueprint and its finished structure at most this far apart
-    /// (m) are one building (the plugin's ReplayMarks.SamePlace).
-    private const float SamePlace = 1.5f;
-
     /// Structures placed / finished, for the spot page's maps:
     /// [t, state, kind, x, y, z, yaw, sx, sy, sz, cx, cy, cz, rx, rz, until].
     /// yaw / rx / rz: Unity's Euler angles (degrees); s: the box's size and
     /// c its centre in the structure's own frame; until: when a placed
-    /// blueprint stops showing - the time the same kind is finished at the
-    /// same place after it (as the in-game replay, ReplayMarks.Until) - or
+    /// blueprint stops showing (ReplayMarks.Until, as the in-game replay) - or
     /// null (finished ones, blueprints never finished).
     public static JsonArray BuildingsJson(IList<RunBuilding> list)
     {
         var buildings = new JsonArray();
+        float[] ends = ReplayMarks.Until(list);
         for (int i = 0; i < list.Count; i++)
         {
             RunBuilding b = list[i];
-            JsonNode until = null;
-            if (b.State == RunBuilding.Placed)
-                for (int j = i + 1; j < list.Count; j++)
-                {
-                    RunBuilding f = list[j];
-                    if (f.State != RunBuilding.Built || f.T < b.T || f.Kind != b.Kind) continue;
-                    if ((f.P - b.P).sqrMagnitude > SamePlace * SamePlace) continue;
-                    until = R(f.T);
-                    break;
-                }
+            JsonNode until = float.IsPositiveInfinity(ends[i]) ? null : JsonValue.Create(R(ends[i]));
             buildings.Add(new JsonArray(R(b.T), b.State, b.Kind, R(b.P.x), R(b.P.y), R(b.P.z), R(b.Euler.y),
                                         R(b.Size.x), R(b.Size.y), R(b.Size.z), R(b.Center.x), R(b.Center.y), R(b.Center.z),
                                         R(b.Euler.x), R(b.Euler.z), until));

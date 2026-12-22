@@ -44,11 +44,15 @@ namespace ForestOverlay.Data
     public static class ReplayCamera
     {
         public const float DefaultEye = 1.6f;
+        /// A person in metres: the wire figure's proportions and the preview's sample.
         public const float DefaultHeight = 1.8f;
 
-        // Chase: behind and above, looking at the ghost's chest.
-        public const float ChaseDistance = 4.5f;
-        public const float ChaseHeight = 2.2f;
+        // Chase: behind and above, looking at the ghost's chest. Heights are
+        // from the recorded position, the middle of a body 4.7 high
+        // (GhostBody): from 4.5 m behind only its upper half was in view (T-0979).
+        public const float ChaseDistance = 7f;
+        public const float ChaseHeight = 3f;
+        public const float ChaseLookAt = 0.9f;
         public const float ChaseRate = 6f;
 
         // Heading of a run with no look track: where it moved over this
@@ -223,13 +227,14 @@ namespace ForestOverlay.Data
             return (float)Math.Atan2(dx, dz) * Deg;
         }
 
-        /// The figure's height: the recorded eye + the top of the head
-        /// (a crouch is shorter), else the default.
+        /// The wire figure's height from its feet (GhostBody.FeetBelow under
+        /// the recorded position): the recorded eye + the top of the head (a
+        /// crouch is shorter), else the body's.
         public static float FigureHeight(GhostPose g)
         {
-            if (!g.HasLook) return DefaultHeight;
-            float h = g.Eye + 0.13f;
-            return h < 0.9f ? 0.9f : (h > 2.2f ? 2.2f : h);
+            if (!g.HasLook) return GhostBody.Height;
+            float h = GhostBody.FeetBelow + g.Eye + 0.33f;
+            return h < 2.4f ? 2.4f : (h > 5f ? 5f : h);
         }
 
         // --- the camera views ------------------------------------------------------
@@ -237,12 +242,11 @@ namespace ForestOverlay.Data
         /// Behind and above the ghost (along its yaw), looking at its chest.
         public static CamPose Chase(GhostPose g)
         {
-            float h = FigureHeight(g);
             CamPose c;
-            c.Position = g.P - Forward(g.Yaw) * ChaseDistance + new Vector3(0f, ChaseHeight * h / DefaultHeight, 0f);
+            c.Position = g.P - Forward(g.Yaw) * ChaseDistance + new Vector3(0f, ChaseHeight, 0f);
             c.Pitch = 0f;
             c.Yaw = g.Yaw;
-            LookAt(c.Position, g.P + new Vector3(0f, h * 0.7f, 0f), ref c.Pitch, ref c.Yaw);
+            LookAt(c.Position, g.P + new Vector3(0f, ChaseLookAt, 0f), ref c.Pitch, ref c.Yaw);
             return c;
         }
 
@@ -296,8 +300,9 @@ namespace ForestOverlay.Data
             dir = len >= 1f ? dir * (1f / len) : Forward(yaw);
             Vector3 side = new Vector3(dir.z, 0f, -dir.x);   // the right of the travel
 
-            // The body stands on the path: frame its height too.
-            hi.y += DefaultHeight;
+            // The path runs through the body's middle: frame all of it.
+            hi.y += GhostBody.FeetBelow;
+            lo.y -= GhostBody.FeetBelow;
 
             Vector3 centre = (lo + hi) * 0.5f;
             float alongMin = float.MaxValue, alongMax = float.MinValue, sideMax = 0f;

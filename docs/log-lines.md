@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-304 prefixes from 1475 log calls.
+304 prefixes from 1482 log calls.
 
 ## `ActionRecorder`
 
@@ -81,6 +81,8 @@ Written by ArmsReplica.cs; info / warning.
 
 - info `Arms replica: built in <..> ms, <r.Stripped> components stripped (<r.Left> left), <r.Renderers> renderers, <r.HeldCount> held models, head <..>.`
 - warning `Arms replica: not built, <why>.`
+- warning `Arms replica: the left hand's holder could not be read (<..> <ex.Message>).`
+- warning `Arms replica: the left hand's holder was not found; what it holds may not show.`
 
 ## `Attempts`
 
@@ -2065,9 +2067,15 @@ Written by RenderProbe.cs; info.
 ## `Replay`
 
 Meaning: A building placed or finished during a timed run, for the replay's schematics.
-Written by BuildWatch.cs; info.
+Written by BuildWatch.cs, ReplayBuildings.cs, PracticeRunModule.Replay.cs; info / warning.
 
 - info `Replay: <kind> <state> at <..>, yaw <..>, box <..>.`
+- info `Replay: <index.Count> building meshes looked up in <..> ms.`
+- info `Replay: <kind> keeps its box (<why>).`
+- warning `Replay: <missing.Count> mesh(es) of a building's pieces are not in the game, the first <..>.`
+- info `Replay: <want> building(s), <_models.Count> as models (<copied> copied now, <assembled> from their logs, <parts> parts), <boxes> as boxes, blueprints in <..>, <..> ms.`
+- warning `Replay: the building meshes could not be read (<..> <ex.Message>); walls keep their boxes.`
+- info `Replay: buildings stay boxes for now (<why>).`
 
 ## `Replay buildings`
 
@@ -2079,16 +2087,15 @@ Written by BuildWatch.cs; info.
 ## `Replay camera`
 
 Meaning: The replay camera: on (which run, how many samples), off and why, or a view change.
-Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs; info / warning.
+Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs; info / warning.
 
 - info `Replay camera: <menu>.`
-- warning `Replay camera: arms not shown - <why>.`
-- info `Replay camera: arms replica ready (<src.Anim.LayerKeys.Count> layer keys, <src.Anim.HeldChanges.Count> held changes).`
 - info `Replay camera: off - <why>, at <..> s.`
 - info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
 - info `Replay camera: the overlay closed to the game.`
 - info `Replay camera: the runner's body hidden, <n> renderer(s).`
 - info `Replay camera: view <..>.`
+- warning `Replay camera: no copy of the player - <why>.`
 - info `Replay camera: split row seek to <..> s.`
 - info `Replay camera: <..> <..>.`
 - info `Replay camera: actions not listed (<..>).`
