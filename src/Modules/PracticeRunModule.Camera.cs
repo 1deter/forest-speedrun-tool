@@ -343,7 +343,9 @@ namespace ForestOverlay.Modules
 
             float dt = Time.frameCount < _clockRunsFrom ? 0f : Time.unscaledDeltaTime;
             if (!BarShowing) _barScrub = false;   // hidden mid-drag: never leave the clock held
+            float before = _clock.T;
             if (!_barScrub) _clock.Advance(dt);   // held still while the playhead is dragged
+            float played = _clock.T - before;     // any other way the clock moved is a jump (Data/PropPlay)
             if (src.Keys != null)
             {
                 if (GameActions.ReplayHeld == null) StartReplayKeys(src);   // the actions were not read yet
@@ -394,7 +396,7 @@ namespace ForestOverlay.Modules
             _camSnap = false;
 
             TickReplayActors(src, _clock.T);
-            TickReplayProps(src, _clock.T);
+            TickReplayProps(src, _clock.T, played);
             UpdateLines();
             UpdateReplay();
             RefreshCameraText();

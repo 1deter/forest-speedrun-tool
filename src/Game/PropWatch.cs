@@ -50,11 +50,13 @@ namespace ForestOverlay.Game
         private static readonly List<Lit> Bombs = new List<Lit>();
         private static readonly List<Blast> Pending = new List<Blast>();
         private static readonly HashSet<int> Known = new HashSet<int>();   // explosion objects a Bomb has already told of
+        private static ManualLogSource _log;
         private static Harmony _harmony;
         private static FieldInfo _explosion;
 
         public static void Install(ManualLogSource log, string harmonyId)
         {
+            _log = log;
             try
             {
                 const BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
@@ -106,9 +108,10 @@ namespace ForestOverlay.Game
         {
             if (Pending.Count == 0 && Bombs.Count == 0) return;
             try { ReadInto(run, t); }
-            catch (Exception)
+            catch (Exception e)
             {
                 // Dropped, not tried again each frame: the actors are read after this.
+                if (_log != null) _log.LogWarning("Replay props: reading failed, " + Bombs.Count + " bomb(s) dropped from the recording: " + e.GetType().Name + ": " + e.Message);
                 Pending.Clear();
                 Bombs.Clear();
             }

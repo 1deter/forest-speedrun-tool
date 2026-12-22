@@ -243,7 +243,12 @@ namespace ForestOverlay.Game
             }
             if (!_holder.activeSelf) _holder.SetActive(true);
             if (move != EffectMove.Hold)
-                for (int i = 0; i < _particles.Count; i++) _particles[i].Simulate(by, true, move == EffectMove.Jump);
+                for (int i = 0; i < _particles.Count; i++) 
+                {
+                    // Not in Unity's fixed steps when it plays on: a slow replay's frame is shorter than one.
+                    bool afresh = move == EffectMove.Jump;
+                    _particles[i].Simulate(by, true, afresh, afresh);
+                }
             if (!flash) return;
             float left = Mathf.Clamp01(1f - age / LightSeconds);
             for (int i = 0; i < _lights.Length; i++) _lights[i].intensity = _intensity[i] * left;

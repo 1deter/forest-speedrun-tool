@@ -3066,7 +3066,9 @@ only near the runner. **Build choices of the thread, open to change:**
   nothing. What the blast broke in the run comes from its own lines.
 - **Thrown things keep their path, not the throw** (`Data/PropTrack`): the
   game's physics would land them elsewhere. 3 cm and 6 degrees of tolerance,
-  about 8 keys a second in the air, none while it lies still.
+  about 8 keys a second in the air, none while it lies still. Every bomb
+  and blast of the run is kept, near or far: there are few, and a far blast
+  is heard.
 - **Effects run on the replay's clock** (`Data/PropPlay`): a pause holds a
   blast, slow speed slows it, a jump on the bar shows the moment it lands
   in. A sound starts only when the replay plays over it, never on a jump.

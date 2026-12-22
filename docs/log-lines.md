@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-309 prefixes from 1537 log calls.
+309 prefixes from 1538 log calls.
 
 ## `ActionRecorder`
 
@@ -2172,6 +2172,7 @@ Written by PropStage.cs, PropWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 - info `Replay props: <set.Props.Count> thrown thing(s) and <set.Blasts.Count> explosion(s) recorded; made <things> and <blasts> copies.`
 - info `Replay props: copy made, <r.Report>.`
 - info `Replay props: <Status>.`
+- warning `Replay props: reading failed, <Bombs.Count> bomb(s) dropped from the recording: <..>: <e.Message>`
 - warning `Replay props: not shown, <what>: <..>: <e.Message>`
 - info `Replay props: the run recorded <done.Props.Props.Count> thrown thing(s) in <done.Props.Keys> key(s) and <done.Props.Blasts.Count> explosion(s).`
 

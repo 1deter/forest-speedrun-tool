@@ -21,7 +21,7 @@ namespace ForestOverlay.Tests
         public void AnEffectFollowsTheReplaysClock(float prev, float now, bool on, EffectMove want, float wantBy)
         {
             float by;
-            Assert.Equal(want, PropPlay.Effect(10f, 7f, on, prev, now, out by));
+            Assert.Equal(want, PropPlay.Effect(10f, 7f, on, prev, now, now - prev, out by));
             Assert.Equal(wantBy, by, 3);
         }
 
@@ -29,18 +29,27 @@ namespace ForestOverlay.Tests
         public void AnEffectPausedInTheFrameItIsFirstShownIsStillSet()
         {
             float by;
-            Assert.Equal(EffectMove.Jump, PropPlay.Effect(10f, 7f, false, 12f, 12f, out by));
+            Assert.Equal(EffectMove.Jump, PropPlay.Effect(10f, 7f, false, 12f, 12f, 0f, out by));
             Assert.Equal(2f, by, 3);
         }
 
         [Fact]
         public void ASoundStartsOnceAndNotOnAJump()
         {
-            Assert.True(PropPlay.Crossed(10f, 9.98f, 10f));
-            Assert.False(PropPlay.Crossed(10f, 10f, 10.02f));   // the next frame
-            Assert.False(PropPlay.Crossed(10f, 10f, 10f));      // paused on it
-            Assert.False(PropPlay.Crossed(10f, 2f, 40f));       // jumped past it
-            Assert.False(PropPlay.Crossed(10f, 11f, 9f));       // jumped back
+            Assert.True(PropPlay.Crossed(10f, 9.98f, 10f, 0.02f));
+            Assert.False(PropPlay.Crossed(10f, 10f, 10.02f, 0.02f));   // the next frame
+            Assert.False(PropPlay.Crossed(10f, 10f, 10f, 0f));         // paused on it
+            Assert.False(PropPlay.Crossed(10f, 2f, 40f, 0.02f));       // jumped past it
+            Assert.False(PropPlay.Crossed(10f, 9.98f, 10.03f, 0f));    // a slow drag or a step key over it
+            Assert.False(PropPlay.Crossed(10f, 11f, 9f, 0.02f));       // jumped back
+        }
+
+        [Fact]
+        public void AShortDragInsideAnEffectSetsItAfresh()
+        {
+            float by;
+            Assert.Equal(EffectMove.Jump, PropPlay.Effect(10f, 7f, true, 11f, 11.05f, 0f, out by));
+            Assert.Equal(1.05f, by, 3);
         }
 
         [Fact]

@@ -37,10 +37,10 @@ namespace ForestOverlay.Modules
         }
 
         /// Every frame of WATCH, at the clock's time.
-        private void TickReplayProps(Attempt src, float t)
+        private void TickReplayProps(Attempt src, float t, float played)
         {
             if (src == null || !ReferenceEquals(_propsFor, src) || GameLoading.Now) return;
-            try { _props.Show(t); }
+            try { _props.Show(t, played); }
             catch (System.Exception e) { StopReplayProps("a frame failed", e); }
         }
 

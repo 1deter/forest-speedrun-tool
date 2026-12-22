@@ -54,7 +54,8 @@ namespace ForestOverlay.Data
     {
         public const float PosTol = 0.03f;       // metres
         public const float TurnTolDot = 0.9986f; // cos(half of 6 degrees)
-        private const int MaxOpen = 30;          // readings held between two keys (1 s)
+        private const float MaxOpenSeconds = 1f; // readings held between two keys
+        private const int MaxOpen = 240;         // the same at any frame rate
 
         public readonly List<PathKey> Keys = new List<PathKey>();
         private List<PathKey> _open;             // readings since the last key
@@ -68,11 +69,11 @@ namespace ForestOverlay.Data
             Turn u = r.Unit();
             now.R = new Turn(ActorSet.Q(u.X, 1000f), ActorSet.Q(u.Y, 1000f), ActorSet.Q(u.Z, 1000f), ActorSet.Q(u.W, 1000f));
             if (Keys.Count == 0) { Keys.Add(now); return; }
-            if (_open == null) _open = new List<PathKey>(MaxOpen);
+            if (_open == null) _open = new List<PathKey>(64);
             PathKey last = _open.Count > 0 ? _open[_open.Count - 1] : Keys[Keys.Count - 1];
             if (now.T <= last.T) return;
             if (_open.Count > 0 && !Fits(Keys[Keys.Count - 1], now)) KeyLast();
-            else if (_open.Count >= MaxOpen)
+            else if (_open.Count > 0 && (_open.Count >= MaxOpen || now.T - _open[0].T >= MaxOpenSeconds))
             {
                 if (Still(Keys[Keys.Count - 1])) { _open.Clear(); _open.Add(last); }   // it lies there: the last reading says until when
                 else KeyLast();

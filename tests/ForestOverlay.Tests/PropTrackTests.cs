@@ -102,6 +102,19 @@ namespace ForestOverlay.Tests
             Assert.True(set.Props[0].Until < float.MaxValue);
         }
 
+        [Theory]
+        [InlineData(30)]
+        [InlineData(144)]
+        [InlineData(300)]
+        public void TheKeysDoNotGrowWithTheFrameRate(int fps)
+        {
+            PropSet set = new PropSet();
+            for (int i = 0; i < 3 * fps; i++) set.Read(1f + i / (float)fps, 5, "k", Throw(i / (float)fps), Turn.None);
+            for (int i = 3 * fps; i < 60 * fps; i++) set.Read(1f + i / (float)fps, 5, "k", Throw(3f), Turn.None);
+            set.End();
+            Assert.InRange(set.Props[0].Path.Keys.Count, 5, 45);
+        }
+
         [Fact]
         public void TheLinesComeBackAndAnOlderReaderLosesNothing()
         {

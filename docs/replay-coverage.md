@@ -56,7 +56,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
-| Timed and sticky bombs, dynamite, their blast | yes, not seen in game yet | removed, blast cancelled | removed | *Bombs* (T-1190). One in the air at the capture does not come back (**nobody**) |
+| Timed and sticky bombs, dynamite, their blast | yes, not seen in game yet; a worm's, barrel's or trip wire's blast is recorded but has no model to show (T-1195) | removed, blast cancelled | removed | *Bombs* (T-1190). One in the air at the capture does not come back (**nobody**) |
 | Molotov, flare, flare gun | no | removed | removed | the recording of T-1190 can carry them; *Bombs* (T-1195) |
 | Arrows, bolts, slingshot stones, flintlock shot | no | ? | removed | *Bombs* (T-1195) |
 | Spear, rock, stick, any dropped item | no | yes | yes | *Bombs* (T-1195) |

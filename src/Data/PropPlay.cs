@@ -20,32 +20,33 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class PropPlay
     {
-        /// The longest clock step in one frame that is still the replay
-        /// playing; anything longer, or backwards, is a jump. The fastest
-        /// speed at 20 frames a second stays below it.
+        /// A longer step than this is a hitch: what it passed is shown as
+        /// after a jump. The fastest speed at 20 frames a second stays below.
         public const float MaxStep = 0.5f;
 
-        /// From `prev` to `now` the clock played on (it did not jump).
-        public static bool Plays(float prev, float now)
+        /// From `prev` to `now` the clock played on. `played` is how far the
+        /// clock ran by itself this frame; any other way it moved (the bar, a
+        /// step key, a split row) is a jump, however short.
+        public static bool Plays(float prev, float now, float played)
         {
-            return now >= prev && now - prev <= MaxStep;
+            return played >= 0f && played <= MaxStep && Math.Abs(now - prev - played) < 0.0005f;
         }
 
         /// A sound due at `at` starts in this frame: only when the clock
         /// played over it, so a jump past ten explosions is silent.
-        public static bool Crossed(float at, float prev, float now)
+        public static bool Crossed(float at, float prev, float now, float played)
         {
-            return prev < at && at <= now && Plays(prev, now);
+            return prev < at && at <= now && Plays(prev, now, played);
         }
 
         /// An effect that starts at `start` and is over `life` seconds
         /// later. `on`: it was shown in the frame before.
-        public static EffectMove Effect(float start, float life, bool on, float prev, float now, out float by)
+        public static EffectMove Effect(float start, float life, bool on, float prev, float now, float played, out float by)
         {
             by = 0f;
             float age = now - start;
             if (age < 0f || age >= life) return EffectMove.Off;
-            if (!on || !Plays(prev, now) || prev < start)
+            if (!on || !Plays(prev, now, played) || prev < start)
             {
                 by = age;
                 return EffectMove.Jump;

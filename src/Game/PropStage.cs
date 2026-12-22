@@ -83,8 +83,8 @@ namespace ForestOverlay.Game
             return made;
         }
 
-        /// Everything as it was at t.
-        public void Show(float t)
+        /// Everything as it was at t; `played`: how far the clock ran by itself this frame.
+        public void Show(float t, float played)
         {
             if (_set == null) return;
             float prev = _prev;
@@ -97,7 +97,7 @@ namespace ForestOverlay.Game
                 Vector3 p;
                 Turn q;
                 float by;
-                EffectMove move = o.Path.At(t, out p, out q) ? PropPlay.Effect(o.From, o.Until - o.From, r.On, prev, t, out by) : Off(out by);
+                EffectMove move = o.Path.At(t, out p, out q) ? PropPlay.Effect(o.From, o.Until - o.From, r.On, prev, t, played, out by) : Off(out by);
                 if (move != EffectMove.Off) r.Place(p, new Quaternion(q.X, q.Y, q.Z, q.W), true);
                 r.Show(move, by, t - o.From, false);
                 // A fuse is silent while the replay stands still or jumps.
@@ -110,11 +110,11 @@ namespace ForestOverlay.Game
                 float by;
                 PropReplica r = Of(_blasts, b.Kind, i, t >= b.T && t < b.T + BlastLife);
                 if (r == null) continue;
-                EffectMove move = PropPlay.Effect(b.T, BlastLife, r.On, prev, t, out by);
+                EffectMove move = PropPlay.Effect(b.T, BlastLife, r.On, prev, t, played, out by);
                 if (move != EffectMove.Off) r.Place(b.P, Quaternion.identity, false);
                 r.Show(move, by, t - b.T, true);
                 // Heard only when the replay plays over its start; then to its end, through a pause.
-                if (PropPlay.Crossed(b.T, prev, t)) r.Sound(true);
+                if (PropPlay.Crossed(b.T, prev, t, played)) r.Sound(true);
                 else if (move == EffectMove.Jump) r.Sound(false);
                 if (move == EffectMove.Off) r.User = -1;
             }
