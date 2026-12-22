@@ -83,6 +83,8 @@ namespace ForestOverlay.Modules
         private bool _wireOn;
         private float _radius = 30f;
         private string _status = "";
+        private const int OnFreecam = 0, OnNoclip = 1, OnBright = 2;
+        private int _statusOn;   // the row `_status` is about: its hover note there (I-0342)
 
         // Filters, persisted. Written on a short delay rather than on every
         // slider step - a ConfigEntry write saves the whole file.
@@ -315,6 +317,7 @@ namespace ForestOverlay.Modules
             {
                 _freeCam.End();
                 _freeCamOn = false;
+                _statusOn = OnFreecam;
                 _status = "freecam ended (camera changed)";
             }
 
@@ -411,10 +414,12 @@ namespace ForestOverlay.Modules
             {
                 _freeCam.End();
                 _freeCamOn = false;
+                _statusOn = OnFreecam;
                 _status = "freecam off";
             }
             else
             {
+                _statusOn = OnFreecam;
                 if (Ctx.Run.Refuse("freecam", "freecam")) { _status = Ctx.Run.RefusedText("Freecam"); return; }
                 Camera cam = Camera.main;
                 if (cam == null) { _status = "no main camera"; return; }
@@ -442,6 +447,7 @@ namespace ForestOverlay.Modules
             if (_noclip == null) return;
             if (SavingNow()) return;
             if (_noclip.On) { EndNoclip("off"); return; }
+            _statusOn = OnNoclip;
             if (Ctx.Run.Refuse("noclip", "noclip")) { _status = Ctx.Run.RefusedText("Noclip"); return; }
             if (_practice == null) _practice = Host.Find<PracticeModule>();
             if (_practice == null || !_practice.CanGoTo) { NoNoclip(PlayerRef.AtTitleScreen || !Ctx.Player.Found ? NoticeRules.LoadGameFirst : NoticeRules.LoadRunning); return; }
@@ -470,6 +476,7 @@ namespace ForestOverlay.Modules
 
         private void NoNoclip(string why)
         {
+            _statusOn = OnNoclip;
             _status = "noclip: " + why;
             Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.NoclipNotStarted, why);
             Ctx.Log.LogInfo("Noclip: not started, " + why + ".");
@@ -545,7 +552,7 @@ namespace ForestOverlay.Modules
         /// Fullbright on / off (Views > WORLD, its hotkey; the bridge calls this).
         public void ToggleFullbright()
         {
-            if (!_brightOn && Ctx.Run.Refuse("fullbright", "fullbright")) { _status = Ctx.Run.RefusedText("Fullbright"); return; }
+            if (!_brightOn && Ctx.Run.Refuse("fullbright", "fullbright")) { _statusOn = OnBright; _status = Ctx.Run.RefusedText("Fullbright"); return; }
             _brightOn = !_brightOn;
             if (_brightOn) Ctx.Practice.Mark("fullbright");
             Ctx.Log.LogInfo(_brightOn ? "Fullbright: on." : "Fullbright: off.");   // log: Fullbright
@@ -825,7 +832,6 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent HideWord = new GUIContent("HIDE");
         private static readonly GUIContent RemoveMark = new GUIContent("\u00d7");
         private static readonly GUIContent ZonesNote = new GUIContent("NEXT ONLY: during a run, only the next zone; outside a run, all of them.");
-        private static readonly GUIContent BodyNote = new GUIContent("The body is held still while it is on.");
         private static readonly GUIContent ShapesNote = new GUIContent("Boxes, spheres, capsules and meshes show their real shape (a convex mesh collides as its hull); a mesh that cannot be drawn, or past the draw budget, shows its bounds.");
         private static readonly Color SolidSwatch = new Color(0.25f, 0.9f, 0.35f, 1f);    // Game/DebugViews' colours
         private static readonly Color TriggerSwatch = new Color(0.9f, 0.55f, 0.2f, 1f);   // the mock's orange (rgb 230,140,50); Game/DebugViews draws it
@@ -1004,6 +1010,14 @@ namespace ForestOverlay.Modules
             return moved;
         }
 
+        // The status as a hover note of the row just drawn, when it is about that row.
+        private bool StatusNote(int row, float y, float pad, float rw)
+        {
+            if (_statusOn != row || _status.Length == 0) return false;
+            UiText.Note(pad, y, rw, _status);
+            return true;
+        }
+
         private void DrawWorld(ViewsLayout.Plan plan)
         {
             bool two = plan.Cols == 2;
@@ -1020,13 +1034,18 @@ namespace ForestOverlay.Modules
             // the freecam key as a cap that follows the bind; a click opens Settings > KEYS at it (T-0776)
             if (_settings != null) _settings.DrawKeyCap(cw - pad - MenuRows.TickSide - 14f, y + k.H * 0.5f, "debug.freecam");
             if (MenuRows.TickRow(0f, ref y, cw, k, FreecamText, _freeCamOn)) ToggleFreeCam();
+            // a hover note belongs to the row it is about, right under it: two on one row and only the last shows (I-0342)
+            SyncFlyHelp();
+            if (!StatusNote(OnFreecam, y, pad, rw)) UiText.Note(pad, y, rw, _flyHelp);
             if (_settings != null) _settings.DrawKeyCap(cw - pad - MenuRows.TickSide - 14f, y + k.H * 0.5f, "debug.noclip");
             if (MenuRows.TickRow(0f, ref y, cw, k, NoclipText, NoclipOn, !NoclipOn && (_practice == null || !_practice.CanGoTo), false)) ToggleNoclip();
+            StatusNote(OnNoclip, y, pad, rw);
             if (_practice != null) DrawGoToRow(ref y, cw, k);
 
             // --- the views ---------------------------------------------------
             y = MenuRows.Band(0f, y, cw, ShowHead, MenuRows.BandGap);
             if (SwatchTick(ref y, cw, k, SolidSwatch, CollidersText, _draw.ShowColliders)) { _draw.ShowColliders = !_draw.ShowColliders; _draw.RefreshSoon(); }
+            UiText.Note(pad, y, rw, ShapesNote);
             if (SwatchTick(ref y, cw, k, TriggerSwatch, TriggersText, _draw.ShowTriggers)) { _draw.ShowTriggers = !_draw.ShowTriggers; _draw.RefreshSoon(); }
             if (MenuRows.TickRow(0f, ref y, cw, k, WireText, _wireOn)) SetWireframe(!_wireOn);
             int behind = MenuRows.Choice(0f, ref y, cw, k, BehindText, BehindWords, _draw.Occlude ? 0 : 1, false);
@@ -1047,13 +1066,14 @@ namespace ForestOverlay.Modules
                 FiltersChanged();
             }
             if (ticked) { _limitSize = !_limitSize; FiltersChanged(); }
+            if (_meshBoxLabel.Length > 0) UiText.Note(pad, y, rw, _meshBoxLabel);
             if (SliderTick(ref y, cw, k, BrightText, _brightLevel, BrightLevel.Min, BrightLevel.Max, null, _brightOn, out set, out ticked))
             {
                 _brightLevel = set;
                 _brightSaveAt = Time.unscaledTime + SaveDelay;
             }
             if (ticked) ToggleFullbright();
-            if (_meshBoxLabel.Length > 0) y += UiText.Note(pad, y + 4f, rw, _meshBoxLabel);   // a hover hint: no space reserved
+            StatusNote(OnBright, y, pad, rw);
             // which practice zones are drawn (T-0782: moved here from the Practice tab), apart from
             // the collider rows and their mesh line, its own note under it
             // The mock has no Zones row: off under "match the mock for now" (ViewsMock.ShowZonesRow, held T-0916)
@@ -1063,13 +1083,6 @@ namespace ForestOverlay.Modules
                 y = _practice.DrawZoneDisplayRow(0f, y, cw, k);
                 y += UiText.Note(pad, y + 4f, rw, ZonesNote);
             }
-
-            // the notes are hover hints (Note returns no height): they reserve no space under the rows
-            if (_status.Length > 0) y += UiText.Note(pad, y, rw, _status);
-            SyncFlyHelp();
-            y += UiText.Note(pad, y, rw, _flyHelp);
-            y += UiText.Note(pad, y, rw, BodyNote);
-            y += UiText.Note(pad, y, rw, ShapesNote);
 
             // --- what is drawn, what is hidden --------------------------------
             float bx = two ? cw + ViewsLayout.Gap : 0f, rx = bx + pad;   // the band's left, the rows'

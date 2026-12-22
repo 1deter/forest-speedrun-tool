@@ -1253,6 +1253,13 @@ namespace ForestOverlay.Modules
             if (_confirm.Open) GUI.enabled = false;
             DrawTabBody(area);
             GUI.enabled = was;
+            PageKeys();
+            _confirm.Draw(area.width, area.height, 0f);
+        }
+
+        /// The bottom line's keys and the save key; a key that acts is used, so one press acts once.
+        private void PageKeys()
+        {
             // ENTER on the ONLINE page is the bottom line's ENTER cap (T-0762 checker)
             Event ke = Event.current;
             if (ke != null && ke.type == EventType.KeyDown
@@ -1281,7 +1288,6 @@ namespace ForestOverlay.Modules
                 if (ke.keyCode == KeyCode.Return || ke.keyCode == KeyCode.KeypadEnter) { ke.Use(); WatchPicked(); }
                 else if (ke.keyCode == KeyCode.P) { ke.Use(); PinPicked(); }
             }
-            _confirm.Draw(area.width, area.height, 0f);
         }
 
         private void DrawTabBody(Rect area)
@@ -1445,8 +1451,9 @@ namespace ForestOverlay.Modules
         /// Esc's first level: the find line types (the kit's typed value is MainWindow's own check).
         public override bool MenuLevelOpen { get { return _finding || _confirm.Open; } }
 
-        /// ENTER on the confirm box, whatever window has the focus.
-        public override void MenuKeysOutsideWindow() { _confirm.Keys(); }
+        /// The confirm box's ENTER and the page's own keys, whatever window has the focus: a menu just
+        /// opened by F2 has none, so ENTER on a run still picked did nothing (PC check 2026-12-22).
+        public override void MenuKeysOutsideWindow() { _confirm.Keys(); if (!SaveKeyTyping) PageKeys(); }   // a focused field has the key first
 
         public override void LeaveMenuLevel()
         {

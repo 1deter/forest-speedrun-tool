@@ -16,13 +16,16 @@ namespace ForestOverlay.Game
     // F5). Nothing the runner has set is touched: not the game's gamma
     // options, the time of day, the sun or the moon.
     //
+    // It is added to the game's light, never instead of it: a low setting by
+    // day made the shadows darker than off (PC check, 2026-12-22, T-1104).
     // The game's own light is kept as last read and put back when it ends.
     // ------------------------------------------------------------------
     public sealed class Fullbright : MonoBehaviour
     {
         private bool _on, _have;
         private float _strength = -1f;
-        private SphericalHarmonicsL2 _ours, _game;
+        // What we add, what we wrote last (the game's plus that), the game's own as last read.
+        private SphericalHarmonicsL2 _extra, _ours, _game;
 
         public bool On { get { return _on; } }
 
@@ -37,9 +40,7 @@ namespace ForestOverlay.Game
                 light.Clear();
                 light.AddAmbientLight(Color.white * strength);
                 light.AddDirectionalLight(Vector3.up, Color.white, strength / 3f);
-                KeepGames();   // before what we wrote last is forgotten
-                _ours = light;
-                if (_have && _on) RenderSettings.ambientProbe = _ours;
+                _extra = light;   // LateUpdate writes it this frame
             }
             if (on == _on) return;
             _on = on;
@@ -61,6 +62,7 @@ namespace ForestOverlay.Game
             {
                 if (!_on) return;
                 KeepGames();
+                _ours = _game + _extra;
                 RenderSettings.ambientProbe = _ours;
             }
             catch (Exception ex) { _on = false; Lifecycle.Fail("Fullbright.LateUpdate", ex); }
