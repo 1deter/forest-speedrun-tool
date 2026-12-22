@@ -1,0 +1,34 @@
+captured at the wreck (axe owned): hulls 1, axe pickups within 40 m [], plants/trees (LOD_Base) within 25 m 8
+restart 1: hulls 1, axe pickups within 40 m [], plants/trees (LOD_Base) within 25 m 8
+   places gone 0, new 0
+restart 2: hulls 1, axe pickups within 40 m [], plants/trees (LOD_Base) within 25 m 8
+   places gone 0, new 0
+restart 3: hulls 1, axe pickups within 40 m [], plants/trees (LOD_Base) within 25 m 8
+   places gone 0, new 0
+== 428 78.48 -4 captured: {'SpearThrown': 1, 'Log(Clone)': 0, 'Stick_Dynamic': 0, 'Limb': 0, 'Sapling1_Cut': 0, 'PineTree': 44, 'cannibals': 21, 'thrown spears': 0, 'bodies': 2}
+after: {'SpearThrown': 2, 'Log(Clone)': 5, 'Stick_Dynamic': 0, 'Limb': 0, 'Sapling1_Cut': 0, 'PineTree': 47, 'cannibals': 21, 'thrown spears': 3, 'bodies': 2}
+restart 1, 4 s on: {'SpearThrown': 1, 'Log(Clone)': 0, 'Stick_Dynamic': 0, 'Limb': 0, 'Sapling1_Cut': 0, 'PineTree': 44, 'cannibals': 21, 'thrown spears': 0, 'bodies': 2}
+restart 2, 4 s on: {'SpearThrown': 1, 'Log(Clone)': 0, 'Stick_Dynamic': 0, 'Limb': 0, 'Sapling1_Cut': 0, 'PineTree': 44, 'cannibals': 21, 'thrown spears': 0, 'bodies': 2}
+  ate restore start state of 't1-tree' in place: done in 221 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 1 item(s) made since the capture (Spear x1), removed 1 thing(s) thrown since the capture (effect x1), 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface st
+  ate after restoring start state of 't1-tree' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 6 rebuilt | positions: 21 of 21 placed, 0 sleep blocker(s) cleared, 5 sleeping families, 15 of 15 asleep on their spot, members spawned in 0.08 s.
+  ate restore start state of 't1-tree' in place: done in 185 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put
+  ate after restoring start state of 't1-tree' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 6 rebuilt | positions: 21 of 21 placed, 0 sleep blocker(s) cleared, 5 sleeping families, 15 of 15 asleep on their spot, members spawned in 0.05 s.
+== 385 76 285 captured: {'SpearThrown': 1, 'Log(Clone)': 0, 'Stick_Dynamic': 0, 'Limb': 0, 'Sapling1_Cut': 0, 'PineTree': 44, 'cannibals': 21, 'thrown spears': 0, 'bodies': 0}
+cut [('#-699808', 'Pooling/Pool_Trees/Sapling1_High(Clone)005', '385.17, 74.79, 277.14')]
+after: {'SpearThrown': 1, 'Log(Clone)': 0, 'Stick_Dynamic': 0, 'Limb': 0, 'Sapling1_Cut': 1, 'PineTree': 44, 'cannibals': 21, 'thrown spears': 0, 'bodies': 0}
+restart 1, 4 s on: {'SpearThrown': 1, 'Log(Clone)': 0, 'Stick_Dynamic': 0, 'Limb': 0, 'Sapling1_Cut': 1, 'PineTree': 44, 'cannibals': 21, 'thrown spears': 0, 'bodies': 0}
+restart 2, 4 s on: {'SpearThrown': 1, 'Log(Clone)': 0, 'Stick_Dynamic': 0, 'Limb': 0, 'Sapling1_Cut': 1, 'PineTree': 44, 'cannibals': 21, 'thrown spears': 0, 'bodies': 0}
+  ate restore start state of 't1-sap' in place: done in 192 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put 
+  ate after restoring start state of 't1-sap' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 6 rebuilt | positions: 21 of 21 placed, 0 sleep blocker(s) cleared, 5 sleeping families, 15 of 15 asleep on their spot, members spawned in 0.06 s.
+  ate restore start state of 't1-sap' in place: done in 185 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put 
+  ate after restoring start state of 't1-sap' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 6 rebuilt | positions: 21 of 21 placed, 0 sleep blocker(s) cleared, 5 sleeping families, 15 of 15 asleep on their spot, members spawned in 0.04 s.
+== cannibal camp captured: 21 cannibals, dead []
+kill mutant_male(Clone)020/mutant_male_BASE -141.35, 170.29, 645.11
+> #1009 call #-509892 EnemyHealth.Die Die(): done
+after: 20 cannibals, dead []
+restart 1, 4 s on: 21 cannibals, dead []
+restart 2, 4 s on: 21 cannibals, dead []
+  bodies: 0 removed 
+  ate after restoring start state of 't1-cann' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 6 rebuilt | positions: 21 of 21 placed, 0 sleep blocker(s) cleared, 5 sleeping families, 15 of 15 asleep on their spot, members spawned in 0.07 s.
+  bodies: 0 removed 
+  ate after restoring start state of 't1-cann' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 6 rebuilt | positions: 21 of 21 placed, 0 sleep blocker(s) cleared, 5 sleeping families, 15 of 15 asleep on their spot, members spawned in 0.06 s.

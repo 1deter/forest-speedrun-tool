@@ -1,0 +1,25 @@
+front: True
+both game 1: 342.2 fps, 2.8 cores, 2049 MB
+both game 2: 264.2 fps, 2.9 cores, 1983 MB
+gpu 97 % mean, front window still ok: True
+front: True
+both game 1: 337.9 fps, 2.7 cores, 2048 MB
+both game 2: 260.9 fps, 3.0 cores, 1984 MB
+gpu 97 % mean, front window still ok: True
+game closed (3.9 s)
+TheForest.exe                16496 Console                    1  2,104,736 K
+game: running (pid 16496, up 3 min)
+front: True
+alone game 1: 389.3 fps, 2.6 cores, 2056 MB
+gpu 73 % mean, front window still ok: True
+desktop front: True
+alone-unfocused game 1: 424.1 fps, 2.8 cores, 2052 MB
+gpu 78 % mean, front window still ok: True
+game closed (3.5 s)
+bridge answering after 14 s, ForestOverlay v0.24.486
+
+front: True
+alone game 2: 259.4 fps, 2.9 cores, 2006 MB
+gpu 31 % mean, front window still ok: True
+game closed (3.5 s)
+0

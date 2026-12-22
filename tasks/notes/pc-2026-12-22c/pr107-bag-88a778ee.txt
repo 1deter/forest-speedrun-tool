@@ -1,0 +1,60 @@
+CAPTURE AXE s-2f8ff8bdc933: axe lighter stick (1, 1, 20), held ['80', '48', '199', '299']
+CAPTURE STICK s-a7ed3a59ed51: axe lighter stick (1, 1, 20), held ['57', '48', '199', '299']
+ok  AXE | clean restart | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 80,48
+      log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+ok  STICK | clean restart | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 57,48
+      log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Stick (equipped), 33 ms after the load.
+part caps: 0 off
+ok  AXE | stick key at 0.10 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 80,48
+ok  AXE | stick key at 0.20 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 80,48
+ok  AXE | stick key at 0.25 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 80,48
+ok  AXE | stick key at 0.30 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 80,48
+ok  AXE | stick key at 0.30 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 80,48
+ok  AXE | stick key at 0.30 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 80,48
+part a1: 0 off
+ok  AXE | stick key at 0.30 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 80,48
+ok  AXE | stick key at 0.30 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 80,48
+ok  AXE | stick key at 0.35 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 80,48
+ok  AXE | stick key at 0.40 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 80,48 | +0.57 57,48
+ok  AXE | stick key at 0.50 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 80,48 | +0.65 57,48
+part a2: 0 off
+ok  STICK | axe key at 0.10 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 57,48
+ok  STICK | axe key at 0.20 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 57,48
+ok  STICK | axe key at 0.25 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 57,48
+ok  STICK | axe key at 0.30 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 57,48
+ok  STICK | axe key at 0.30 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 57,48
+ok  STICK | axe key at 0.30 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 57,48
+part b1: 0 off
+ok  STICK | axe key at 0.30 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 57,48
+ok  STICK | axe key at 0.30 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 57,48
+ok  STICK | axe key at 0.35 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 57,48
+ok  STICK | axe key at 0.40 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 57,48 | +0.57 80,48
+ok  STICK | axe key at 0.50 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 57,48 | +0.66 80,48
+part b2: 0 off
+ok  AXE | own key, empty hands before at 0.25 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 80,48
+ok  AXE | own key, empty hands before at 0.30 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 80,48
+ok  AXE | own key, empty hands before at 0.40 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 80,48
+ok  AXE | own key, stick out before at 0.25 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 80,48
+ok  AXE | own key, stick out before at 0.30 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 80,48
+ok  AXE | own key, stick out before at 0.40 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 80,48
+part c1: 0 off
+ok  STICK | own key, empty hands before at 0.25 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 57,48
+ok  STICK | own key, empty hands before at 0.30 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 57,48
+ok  STICK | own key, empty hands before at 0.40 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 57,48
+ok  STICK | own key, axe out before at 0.25 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 57,48
+ok  STICK | own key, axe out before at 0.30 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 57,48
+ok  STICK | own key, axe out before at 0.40 s | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 57,48
+part c2: 0 off
+CAPTURE BOOK s-fea2b2811750: axe lighter stick (1, 1, 20), held ['199', '299']
+ok  BOOK | book open at the capture, restart 1 | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 80,48
+      log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Axe Plane (equipped from the bag), 36 ms after the load, one too many taken out of the bag: Lighter.
+ok  BOOK | book open at the capture, restart 2 | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 80,48
+      log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load, one too many taken out of the bag: Axe Plane, Lighter.
+CAPTURE BP s-85824c73e254: axe lighter stick (1, 1, 20), held ['48', '199', '299']
+ok  BP | mid-blueprint, restart 1 | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 48
+      log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+      build mode, ghost: = True  (Boolean) = #-449528 'Ghost_LeafShelter(Clone)'  (GameObject)
+ok  BP | mid-blueprint, restart 2 | bag (1, 1, 20) want (1, 1, 20) | hands +0.00 48
+      log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+      build mode, ghost: = True  (Boolean) = #-453438 'Ghost_LeafShelter(Clone)'  (GameObject)
+part d: 0 off

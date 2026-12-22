@@ -247,6 +247,9 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   Swap only with the game closed or at the title screen: rename the
   author's slot to `SlotN.deter-backup`, copy maks's in, afterwards
   delete it and rename the backup back.
+  The author does not mind what testers do with the slots (author,
+  2026-12-22: "i don't care too much about the saves. use them as you
+  will"): one backup of the saves folder per session is enough.
 - **QA team** (author, 2026-09-25): ~3 runners (maks among them) test
   features and what the author cannot easily do. Lists go to the team,
   kept light (volunteers; never what the author or the bridge

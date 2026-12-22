@@ -1,0 +1,16 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : FirstPersonCharacter::resetAnimSpine
+
+=== FirstPersonCharacter::resetAnimSpine ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.0
+    IL_0002: stfld System.Boolean FirstPersonCharacter::jumpLand
+    IL_0007: ldarg.0
+    IL_0008: ldstr "smoothEnableSpine"
+    IL_000d: call UnityEngine.Coroutine UnityEngine.MonoBehaviour::StartCoroutine(System.String)
+    IL_0012: pop
+    IL_0013: ret
+
+
+# 1 match(es)
