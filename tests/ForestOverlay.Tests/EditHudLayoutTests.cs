@@ -62,7 +62,6 @@ namespace ForestOverlay.Tests
         public void ALayoutHidesWhatItDoesNotDraw()
         {
             Assert.True(EditHudLayout.Uses(TimerLook.Panel, TimerOption.Backdrop));
-            Assert.False(EditHudLayout.Uses(TimerLook.Transparent, TimerOption.Backdrop));
             Assert.False(EditHudLayout.Uses(TimerLook.Compact, TimerOption.Backdrop));
             Assert.True(EditHudLayout.Uses(TimerLook.ClockOnly, TimerOption.Backdrop));
             foreach (TimerOption o in new[] { TimerOption.SplitsShown, TimerOption.Columns, TimerOption.Headings, TimerOption.UnderTheClock })

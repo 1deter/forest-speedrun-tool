@@ -10,13 +10,13 @@ namespace ForestOverlay.Data
     // is, how a held arrow repeats, and what a new profile starts with.
     // ------------------------------------------------------------------
 
-    /// The timer's look: the dark panel (default), the same panel with no
-    /// backdrop, the compact right-aligned list, or the clock alone.
-    public enum TimerLook { Panel = 0, Transparent = 1, Compact = 2, ClockOnly = 3 }
+    /// The timer's look: the panel (default; its backdrop is a slider, 0 for
+    /// none), the compact right-aligned list, or the clock alone.
+    public enum TimerLook { Panel = 0, Compact = 1, ClockOnly = 2 }
 
     public static class TimerLayout
     {
-        public static readonly string[] LookNames = { "Panel", "Transparent", "Compact", "ClockOnly" };
+        public static readonly string[] LookNames = { "Panel", "Compact", "ClockOnly" };
 
         /// A stored look's name; the panel for anything else.
         public static TimerLook ParseLook(string text)
@@ -24,6 +24,22 @@ namespace ForestOverlay.Data
             for (int i = 0; i < LookNames.Length; i++)
                 if (string.Equals(text, LookNames[i], StringComparison.OrdinalIgnoreCase)) return (TimerLook)i;
             return TimerLook.Panel;
+        }
+
+        /// The look before T-1073 that was the panel with no backdrop: the Backdrop slider at 0 does the same.
+        public const string TransparentLook = "Transparent";
+        public static bool WasTransparent(string look)
+        {
+            return look != null && string.Equals(look.Trim(), TransparentLook, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// A profile saved with the Transparent look becomes the panel with its backdrop at 0; true when it changed.
+        public static bool MoveTransparentLook(HudProfile p)
+        {
+            if (p == null || !WasTransparent(p.Get("Splits.Look"))) return false;
+            p.Set("Splits.Look", LookNames[(int)TimerLook.Panel]);
+            p.Set("Splits.PanelOpacity", "0");
+            return true;
         }
 
         /// The attempts count (the timer's Attempts line and the HUD value,

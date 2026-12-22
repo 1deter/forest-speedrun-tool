@@ -83,8 +83,9 @@
      measured under 4.5:1 over bright leaves); rows to come are 0.8
      white, not #b9b9b9, and the default behind red is #FF5C5C, not
      #E64040 (tester run 30: both too faint over a lit panel at 1366).
-     A coloured delta on the timer sits on a small dark pad (panel and
-     pad together .85 black) so red reads over a sunlit patch (run 32).
+     Nothing dark sits behind a delta: the Backdrop slider alone darkens
+     the timer, and at 0 it is the transparent panel, no layout of its
+     own (author, 2026-12-22, T-1073).
      Colours keep their meaning (ux.md check 18): green ahead, red
      behind, gold a best segment. Drawn at 1920x1080 and scaled; text
      and flat boxes only; the background is a game shot with today's HUD
@@ -129,7 +130,7 @@
   .panel.clear{background:none}
   .panel.clear .ph,.panel.clear .clock{border-color:transparent}
   .panel.clear .ph{color:#e6e6e6}
-  .panel.clear .pr.cur{background:rgba(0,0,0,.62)}
+  .panel.clear .pr.cur{background:rgba(227,195,0,.22)}
   .panel.only{width:auto;background:rgba(0,0,0,.62)}
   .panel.only .ph,.panel.only #rows{display:none}
   .panel.only .clock{border-top:none;padding:6px 18px 8px}
@@ -191,7 +192,7 @@
   <button data-s="live2">IDEA: LIVE DELTA, IN THE PANEL</button>
   <button data-s="sum">WITH TWO SUMMARY LINES</button>
   <button data-s="only">TIMER ONLY</button>
-  <button data-s="clear">LAYOUT: TRANSPARENT PANEL</button>
+  <button data-s="clear">BACKDROP AT 0</button>
   <button data-s="mini">LAYOUT: COMPACT LIST</button>
   <button data-s="abort">ABORTED</button>
   <button data-s="many">MANY SPLITS: TIMER</button>
@@ -255,7 +256,7 @@ var N={
  live2:"The same number inside the panel instead: in the current split's delta cell, where the split's own delta lands when you reach it. A setting; nothing is added to the panel.",
  sum:"Decided. Each summary line is its own setting in Edit HUD (previous segment, sum of best, best possible time, attempts), all off by default. Here a runner ticked two.",
  only:"One tick in Edit HUD: the clock alone, for a runner who wants only a timer.",
- clear:"A layout a runner picks: the same panel with its backdrop at zero (a setting, default 62%). The current split keeps a dark band; the rest is outlined text.",
+ clear:"The panel with its Backdrop slider at 0. The current split keeps its yellow band; the rest is outlined text.",
  mini:"A layout a runner picks: a compact right-aligned list with no backdrop. The band on the current split now ends at its name.",
  abort:"Decided: nothing dimmed. ABORTED in red and a grey, stopped clock are the only signs. Stays until the next run starts.",
  pb:"The default results panel. New: the comparison is named under the category, as in the timer, so the deltas read by themselves. Lean by default: split time (the clock at the split) and delta; best possible time and attempts. Proposed: one key hides it and shows it again until the next run starts; the keys drawn are placeholders.",

@@ -36,8 +36,8 @@ namespace ForestOverlay.Data
 
         /// Whether layout `look` uses `option`: a layout hides what it does
         /// not draw and never rewrites it (the setting keeps its value). The
-        /// transparent and compact layouts have no backdrop; the clock alone
-        /// has no splits, columns or lines under it.
+        /// compact layout has no backdrop; the clock alone has no splits,
+        /// columns or lines under it.
         public static bool Uses(TimerLook look, TimerOption option)
         {
             switch (option)

@@ -249,7 +249,7 @@ function head(t,on){return '<h1><span class="bk">&lsaquo;</span>'+t+'</h1>'}
 var S={
  list:function(){return '<h1>Edit HUD</h1>'+row(1,'Timer','PANEL',1)+row(1,'Finish screen','')+row(0,'Values','')+row(0,'Inputs','')+FOOT},
  timer:function(c){return head('Timer',1)
-  +'<h2>LAYOUT</h2>'+opt('',seg(['PANEL','TRANSPARENT','COMPACT','CLOCK'],c?'COMPACT':'PANEL')).replace('<span></span>','')
+  +'<h2>LAYOUT</h2>'+opt('',seg(['PANEL','COMPACT','CLOCK'],c?'COMPACT':'PANEL')).replace('<span></span>','')
   +opt('Splits shown','<span class="seg"><span>-</span><span class="val" style="border:none">8</span><span>+</span></span>')
   +opt('Decimals',seg(['0','1','2','3'],c?'1':'2'))
   +(c?'':opt('Backdrop',sl(62)))

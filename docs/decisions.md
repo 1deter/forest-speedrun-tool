@@ -2420,3 +2420,16 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   says so on the run's page; whether those runs stop counting one day is
   the author's call. Replaces
   save-editor.md question 8's "nothing to build".
+
+## Answers 2026-12-22 (project thread: the timer's backdrop, T-1073)
+
+- **Only the Backdrop slider darkens the timer** (author): the small
+  black box behind each delta is gone ("nasty black backdrop ... doesn't
+  respect the transparency of the backdrop ... definitely wasn't in the
+  mocks"). A build thread had added it on 2026-12-13 for red over sunlit
+  leaves; a contrast fix that draws something new is the author's call.
+- **No TRANSPARENT timer** (author: "redundant if that functionality is
+  also achieved by just dragging the opacity slider to 0"): a saved one
+  becomes the panel at 0%. The one difference: the current split's band
+  is the panel's yellow, not dark. Replaces the first of the two
+  transparent layouts of 2026-12-13; COMPACT stays.

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-300 prefixes from 1445 log calls.
+300 prefixes from 1447 log calls.
 
 ## `ActionRecorder`
 
@@ -933,6 +933,7 @@ Written by HudWidgets.Profiles.cs, ModuleHost.cs; info / warning / error.
 - info `HUD profile: <from> duplicated as <name>.`
 - info `HUD profile: <from> renamed to <to>.`
 - info `HUD profile: <name> (<_names.Count> in <_dir>).`
+- info `HUD profile: <name> - the Transparent timer is now the panel with its backdrop at 0%.`
 - info `HUD profile: <name> deleted - now <..>.`
 - info `HUD profile: <name> was made at <fw>x<fh> - positions and sizes converted to <tw>x<th><..>`
 - info `HUD profile: Default made from the current HUD settings and layout.`
@@ -2706,6 +2707,7 @@ Written by FrameTimer.cs; info.
 Meaning: The splits panel's saved backdrop was still the old default 62% and moved once to the new default 86% (T-0893); a value the runner set is never moved.
 Written by RunTimerModule.Splits.cs; info.
 
+- info `Splits: the Transparent timer is now the panel with its backdrop at 0%.`
 - info `Splits: the panel backdrop moved from the old default 62% to <..>%.`
 
 ## `Splits panel`
