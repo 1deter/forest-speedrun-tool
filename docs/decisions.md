@@ -1257,6 +1257,12 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   **No screenshots until the UI refactor is done** (author, 2026-12-16:
   "the UI is dated and is still a WIP"): the README ships as text, and
   the shots (T-0765, held) go in once the UI pass has finished.
+- **No restart with ModAPI** (author, 2026-12-22, T-1280: "if it could
+  somehow automate that, that would be great because that would cut out an
+  extra step"): the installer places the update patcher, taken out of the
+  `ForestOverlay.dll` it downloaded. How is the thread's choice, not the
+  author's: no separate release asset, since these bytes always
+  match the plugin and it works with the releases already out.
 
 ## Answers 2026-12-01
 
@@ -3460,5 +3466,6 @@ Mock `docs/mocks/T-0961-site.html`; the build follows it once each page is accep
 - **A runner's name** is the Steam name, or the speedrun.com name once linked; a changed name is fine as long as it stays tied to the same runner id (author, 2026-12-22).
 - **The site's tables, one standard** (author, 2026-12-22: "we should have a standardized ruling on tabulated data ... apply it everywhere"; the pass's reading of it, on top of *One spacing rule for table columns*): columns as that rule says (32 px gap, 16 on a phone); every column name in the band white at one size; every cell on the first line's baseline with the same space above and below; the name white, numbers (times, places, counts) white, words about the row (who, when) light grey, all data at one size; colour only with a meaning (yellow own, gold the best, green / red a delta, grey a rank number or a tag). In `tasks/notes/T-0961-tools/new.css` under *ONE TABLE STANDARD*.
 - **The account page:** BEST RUNS as drawn, with its own endpoint (author, 2026-12-22: "a nice touch"); speedrun.com can be unlinked on the site too, not only in the game (author, 2026-12-22). Built so UNLINK works from either sign-in: from a game's it drops that game's link, from the key's it drops every game linked to the account, since no one game is signed in (T-1283's reading of it).
+- **A runner signs in on the website from the game with or without a speedrun.com account** (author, 2026-12-22, decision card "Yes, straight from the game"): Settings > General shows Runs on the website > OPEN to everyone who uploads; it was for linked accounts only since T-1010, so the others could not open their own private runs (T-1343).
 - **The site's DISCORD link** is the community server's one invite, not the QA server's (author, 2026-12-22).
 - **The site mock is accepted for the build** (author, 2026-12-22: "the frames are more or less fine ... we could go through a redesign again later"); not drawn: admin, COMPARE's detection (waits for T-1279).

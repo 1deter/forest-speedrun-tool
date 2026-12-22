@@ -25,7 +25,7 @@ async function signinPage() {
     el("div", { class: "narrow" },
       error ? el("p", { class: "quiet error" }, error) : null,
       keySteps("WITH SPEEDRUN.COM", "Sign in", "/src/signin"),
-      band("FROM A LINKED GAME", [["In game", path("!F2", "Settings", "General", "Runs on the website", "Open")]])));
+      band("FROM THE GAME", [["In game", path("!F2", "Settings", "General", "Runs on the website", "Open")]])));
 }
 
 /// The three steps with a speedrun.com key; `action` posts it to `to`, then the page is drawn again.
@@ -72,7 +72,7 @@ async function accountPage() {
 
   const account = me.src
     ? band("ACCOUNT", [["speedrun.com", el("span", { class: "inrow sp" }, el("span", null, "Linked"), act("act lite", "Unlink", "DELETE", "/src/link",
-      me.canLink ? "Unlink? Signing in here needs the link" : "Unlink all games and sign out?"))]])
+      me.canLink ? "Unlink?" : "Unlink all games and sign out?"))]])
     : me.canLink ? keySteps("LINK SPEEDRUN.COM", "Link", "/src/link") : null;
 
   const cell = (cls, ...kids) => el("span", { class: cls }, ...kids);
