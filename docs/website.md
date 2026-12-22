@@ -1177,8 +1177,9 @@ it readable; nothing when it has none. `/api/runs/<id>` serves
 colour) and `buildings: [t, state, kind, x, y, z, yaw, sx, sy, sz, cx,
 cy, cz, rx, rz, until]` (`Runs.BuildingsJson`: Unity Euler angles, the
 box's size and centre in the structure's own frame, `until` = when a
-placed blueprint is finished at the same place - 1.5 m, same kind, the
-in-game `ReplayMarks.Until` - else null); the extras were appended, so
+placed blueprint is finished - the in-game `ReplayMarks.Until`: the
+nearest of its kind within 1.5 m, any kind at the very same spot, 8 m for a
+wall that has only its box - else null); the extras were appended, so
 older readers' indices hold (`ApiTests` *Upload_ThenBoardShowsEachRunnersBest*).
 - **2D** (`map.js`): a building is a footprint turned by its yaw (tilt
   left out from above), from its time on: a blueprint pale blue and

@@ -1,0 +1,53 @@
+== mutant_baby(Clone)0010 kind mutant_baby hp 5 look 2;1.00;char_KID_2=Baby_Skin@ffffff;
+  copy animator ok mutantBabyController layers 1 of 1 state 609756652/609756652 bones 35 mean 0.1 cm worst 0.2 cm char_L_Elbow
+shown 1 differences 0 left on copy 0 build 2.9 ms
+== mutant_male(Clone)0030 kind mutant_male hp 129 look 2;1.17;char_club_mesh1=EnemyClubMat,char_beltHat_PROP=Belt,char_beltHat_buckles=Chrome,leaderProp_skullLight_Skull=RegularClub,Render#1=Torch,char_male_mutant_mesh1=EnemySkin_Painted_leader@ffffff,props2=m
+  missing on copy: AFS Grass Displacement Renderer Prefab 4
+  copy animator ok maleMutantController layers 2 of 2 state 1288005058/1288005058 bones 93 mean 0.0 cm worst 0.0 cm char_RightHandMiddle2
+shown 9 differences 1 left on copy 0 build 10.1 ms
+== mutant_male(Clone)0050 kind mutant_male hp 43 look 2;1.03;regularStick=StickHeldBloody,char_male_mutant_mesh1=EnemySkin_MaleSkinny@ffffff,AFS Grass Displacement Renderer Prefab 4#1=Displacement Idle;1:0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,100,5,100,8,26,27,8,0,0,
+  missing on copy: AFS Grass Displacement Renderer Prefab 4
+  copy animator ok maleMutantController layers 2 of 2 state -708037512/-708037512 bones 89 mean 0.0 cm worst 0.0 cm char_LeftForeArmTwist2
+shown 3 differences 1 left on copy 0 build 10.5 ms
+== mutant_male(Clone)0060 kind mutant_male hp 70 look 2;1.24;char_male_mutant_mesh1=EnemySkin_Pale@9cbad0,AFS Grass Displacement Renderer Prefab 4#1=Displacement Idle;0:0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,100,5,100,8,27,25,10,0,0,0,49,31,0
+  missing on copy: AFS Grass Displacement Renderer Prefab 4
+  copy animator ok maleMutantController layers 2 of 2 state -708037512/-708037512 bones 89 mean 0.0 cm worst 0.0 cm char_LeftHandThumb4
+shown 2 differences 1 left on copy 0 build 13.7 ms
+== mutant_female(Clone)0020 kind mutant_female hp 38 look 2;1.05;char_female_mutant_mesh=EnemySkin_FemaleSkinny@ffffff,char_Female_Mutant_hair=FemaleHair,AFS Grass Displacement Renderer Prefab 5#1=Displacement Idle;0:0,100
+  missing on copy: AFS Grass Displacement Renderer Prefab 5
+  copy animator ok maleMutantController layers 2 of 2 state -708037512/-708037512 bones 70 mean 0.0 cm worst 0.0 cm char_RightHandMiddle3
+shown 3 differences 1 left on copy 0 build 100.4 ms
+== mutant_male(Clone)0020 kind mutant_male hp 104 look 2;1.10;char_club_mesh1=EnemyClubMat,leaderProp_Limbs_Arms=Arm,leaderProp_Limbs_Leg=Leg,leaderProp_Limbs_Skulls=RegularClub,Flame=Candle,Flame#1=Candle,char_male_mutant_mesh1=EnemySkin_Male1@ffffff,props2=m
+  missing on copy: AFS Grass Displacement Renderer Prefab 4
+  copy animator ok maleMutantController layers 2 of 2 state 1288005058/1288005058 bones 91 mean 0.0 cm worst 0.0 cm char_leaderProp_Limbs_Holder
+shown 10 differences 1 left on copy 0 build 13.0 ms
+== mutant_male(Clone)0080 kind mutant_male hp 35 look 2;1.05;char_male_mutant_mesh1=EnemySkin_Pale@9cbad0,AFS Grass Displacement Renderer Prefab 4#1=Displacement Idle;0:0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,1,24,30,7,0,0,0,9,15,100
+  missing on copy: AFS Grass Displacement Renderer Prefab 4
+  copy animator ok maleMutantController layers 2 of 2 state 1288005058/1288005058 bones 89 mean 0.0 cm worst 0.0 cm char_RightHandEnd
+shown 2 differences 1 left on copy 0 build 9.4 ms
+== mutant_male(Clone)0010 kind mutant_male hp 52 look 2;1.10;TennisBall_High (2)=TennisBall_PickUp,TennisBall_High (7)=TennisBall_PickUp,FireStick=StickHeld,char_male_mutant_mesh1=EnemySkin__FireMan@ffffff,props2=male_props2_mat,AFS Grass Displacement Renderer
+  missing on copy: AFS Grass Displacement Renderer Prefab 4
+  copy animator ok maleMutantController layers 2 of 2 state 1288005058/1288005058 bones 89 mean 0.0 cm worst 0.0 cm char_RightHandPinky1
+shown 6 differences 1 left on copy 0 build 8.8 ms
+== mutant_female(Clone)0010 kind mutant_female hp 71 look 2;1.08;char_clothes_mesh1=FEMALE_CLOTH_TEXTURE,char_female_mutant_mesh=EnemySkin_Female_Painted@ffffff,AFS Grass Displacement Renderer Prefab 5#1=Displacement Idle;1:75,0
+  missing on copy: AFS Grass Displacement Renderer Prefab 5
+  copy animator ok maleMutantController layers 2 of 2 state -708037512/-708037512 bones 70 mean 0.0 cm worst 0.0 cm char_LeftHandThumb3
+shown 3 differences 1 left on copy 0 build 7.6 ms
+== mutant_male(Clone)0040 kind mutant_male hp 104 look 2;1.10;char_club_mesh1=EnemyClubMat,char_beltHat_PROP=Belt,char_beltHat_buckles=Chrome,leaderProp_Limbs_Arms=Arm,leaderProp_Limbs_Leg=Leg,leaderProp_Limbs_Skulls=RegularClub,Flame=Candle,Flame#1=Candle,cha
+  missing on copy: AFS Grass Displacement Renderer Prefab 4
+  copy animator ok maleMutantController layers 2 of 2 state -708037512/-708037512 bones 93 mean 0.0 cm worst 0.0 cm char_RightHandMiddle1
+shown 12 differences 1 left on copy 0 build 9.1 ms
+== mutant_male(Clone)0070 kind mutant_male hp 52 look 2;1.27;char_male_mutant_LOW=EnemySkin_Pale@ffffff,char_Facemask=FaceMask,AFS Grass Displacement Renderer Prefab 4#1=Displacement Idle;
+  missing on copy: AFS Grass Displacement Renderer Prefab 4
+  copy animator ok maleMutantController layers 2 of 2 state 1288005058/1288005058 bones 91 mean 0.0 cm worst 0.0 cm char_RightHandIndex2
+shown 3 differences 1 left on copy 0 build 8.9 ms
+== male_creepy(Clone)0010 kind male_creepy hp 200 look 2;1.10;char_male_creepy_geo=Armsy_Skin@ffffff;
+  copy animator ok maleCreepyController layers 2 of 2 state 1385326907/1385326907 bones 175 mean 0.4 cm worst 1.7 cm char_bnd_R_Front_Feeler_Index_3_jnt
+shown 1 differences 0 left on copy 0 build 2.1 ms
+== mutant_creepy_fat(Clone)0010 kind mutant_creepy_fat hp 200 look 2;1.30;fat_creepy_RIG_REF fat_creepy_mesh=CowManSkin@ffffff;
+  copy animator ok fatCreepyController layers 1 of 1 state 2104927455/2104927455 bones 0 mean 0.0 cm worst 0.0 cm 
+shown 1 differences 0 left on copy 0 build 2.8 ms
+== female_creepy(Clone)0010 kind female_creepy hp 175 look 2;1.37;char_female_creepy_GEO=FemaleCreepy@ffffff;
+  MESH female_creepy_BASE/char_female_creepy_GEO live char_female_creepy_GEO_LOD2 (UnityEngine.Mesh) copy char_female_creepy_GEO (UnityEngine.Mesh)
+  copy animator ok creepyFemaleController layers 2 of 2 state -178524345/-178524345 bones 176 mean 0.2 cm worst 0.5 cm char_bnd_lf_3_LowerThingTIP_jnt
+shown 1 differences 1 left on copy 0 build 3.7 ms

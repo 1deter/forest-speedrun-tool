@@ -25,8 +25,9 @@ namespace ForestOverlay.Modules
     //   Game/BuildWatch  blueprints placed and structures finished, with
     //                  their place, rotation and box
     //
-    // Playback - the comparison run (the ghost's): its buildings as
-    // wireframe boxes from their time on, a marker at each interaction
+    // Playback - the comparison run (the ghost's): its buildings from their
+    // time on as the game's models (Game/ReplayBuildings; a box for a kind
+    // without one), a marker at each interaction
     // along its line (behind the ghost in full colour, ahead faded), and
     // a label over the markers nearest the camera (Game/ReplayDraw; the
     // labels in DrawScreen from cached text: markers at one spot share one
@@ -41,6 +42,9 @@ namespace ForestOverlay.Modules
 
         private ConfigEntry<bool> _replayBuildingsCfg, _replayMarkersCfg;
         private ReplayBehaviour _replay;
+        private readonly ReplayBuildings _buildings = new ReplayBuildings();
+        private float _nextBuildingsTry;
+        private string _buildingsWhy;
         private Attempt _replaySource;
         private string[] _markerLabels = new string[0];
 
@@ -95,7 +99,7 @@ namespace ForestOverlay.Modules
         private void InitReplay(ModuleContext ctx)
         {
             _replayBuildingsCfg = ctx.Config.Bind("Runs", "ReplayBuildings", true,
-                "Replays: draw the comparison run's buildings (placed blueprints and finished structures) as wireframe boxes.");
+                "Replays: draw the comparison run's buildings (placed blueprints and finished structures).");
             _replayMarkersCfg = ctx.Config.Bind("Runs", "ReplayMarkers", true,
                 "Replays: a marker at each thing the comparison run did (crafted, ate, kills, rides, pause ...), labelled when near.");
             _replay = _lineHost.AddComponent<ReplayBehaviour>();
@@ -105,6 +109,7 @@ namespace ForestOverlay.Modules
         private void ShutdownReplay()
         {
             BuildWatch.Uninstall();
+            _buildings.Clear();
         }
 
         // --- recording -----------------------------------------------------------
@@ -145,13 +150,14 @@ namespace ForestOverlay.Modules
             BuildWatch.Recording = running || taking;
             if (!running && !taking)
             {
-                BuildWatch.Pending.Clear();
+                BuildWatch.Forget();
                 _runWatch.Sync();
                 _takeWatch.Sync();
                 return;
             }
 
             Vector3 pos = PlayerPosition();
+            BuildWatch.Tick();
             for (int i = 0; i < BuildWatch.Pending.Count; i++)
             {
                 if (running) _timer.Run.Recorder.RecordBuilding(BuildWatch.Pending[i]);
@@ -221,6 +227,7 @@ namespace ForestOverlay.Modules
             _replay.ShowBuildings = _replayBuildingsCfg.Value;
             _replay.ShowMarkers = _replayMarkersCfg.Value;
             _replay.Opacity = ReplayOpacity;
+            UpdateBuildings(src, upTo);
 
             if (!_replayMarkersCfg.Value) { _labelCount = 0; _pickedCount = -1; return; }
             if (Time.unscaledTime < _nextLabelPick) return;
@@ -244,6 +251,33 @@ namespace ForestOverlay.Modules
             _labelCount = groups;
         }
 
+        /// The buildings as models. Made for the whole run at once, when a
+        /// replay starts or between runs: in a live run a comparison that
+        /// changed (an online run finished downloading) keeps its boxes until
+        /// the run ends.
+        private void UpdateBuildings(Attempt src, float upTo)
+        {
+            bool live = !_camOn && _timer.Run.Recorder.State == RunRecorder.RunState.Running;
+            bool ready = _buildings.IsFor(src);
+            if (!_replayBuildingsCfg.Value)
+            {
+                if (live) _buildings.Hide(); else _buildings.Clear();
+                return;
+            }
+            if (!ready && !live && !GameLoading.Now && Time.unscaledTime >= _nextBuildingsTry)
+            {
+                string why;
+                ready = _buildings.Set(src, Ctx.Log, out why);
+                if (!ready)
+                {
+                    _nextBuildingsTry = Time.unscaledTime + 5f;
+                    if (_buildingsWhy != why) { _buildingsWhy = why; Ctx.Log.LogInfo("Replay: buildings stay boxes for now (" + why + ")."); }
+                }
+            }
+            _replay.Modelled = ready ? _buildings.Modelled : null;
+            if (ready) _buildings.Show(upTo, ReplayOpacity, _camOn); else _buildings.Hide();
+        }
+
         /// The pick is the one already labelled (same markers, same order).
         private bool SamePick(int count)
         {
@@ -257,6 +291,7 @@ namespace ForestOverlay.Modules
 
         private void ClearReplay()
         {
+            _buildings.Hide();
             _labelCount = 0;
             _pickedCount = -1;
             if (_replaySource == null || _replay == null) return;

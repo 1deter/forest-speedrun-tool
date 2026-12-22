@@ -125,6 +125,13 @@ The switch is **`TheForest.Utils.Input.IsMouseLocked`** (`LockMouse()` /
 `VirtualCursor` unlocks the cursor itself, every frame. Assert it from
 `Update()`, not `LateUpdate()` — all Updates run before any LateUpdate.
 
+**Not in the Inventory and Book views** (IL 0187 / 018d, 2026-12-22,
+T-1110; full body: tasks/notes/pc-2026-12-22p-tester2/virtualcursor-il.txt):
+there it writes Locked + hidden with `IsMouseLocked` false too, whenever its
+`_active` is false or the pointer is visible, and shows `HudGui.MouseSprite`.
+An overlay window over them got no clicks (seen in game); `Game/CursorShield`
+skips the method there while a window is open.
+
 ### The inventory's 60 fps cap and the sprite cursor (IL + bridge + SendInput, 2026-12-12, T-0517)
 
 **The inventory is held at 60 frames a second; the book is not.**
@@ -925,10 +932,13 @@ shown as words from its own name.
 `Prefabs.Instance.TimmyDrawingsMats` holds 11 materials `TimmyPaper_00..10`; main
 texture of each: 0 planecrash, 1 cannibalhead, 2 hellcavedoor, 3 happytimmy, 4
 robothero, 5 redmantimmy, 6 sinkhole, 7 sinkholebottom, 8 rebreather, 9 redcorridor,
-10 holdingaxe. Only a pickup's `DrawingPickUp._id` 10 (`TimmyDrawing_10_PickUp`) is
-confirmed to render `TimmyPaper_10`; the plane drawings `TimmyDrawing_04/05/06` are not
-pickups and use materials 03 / 04 / 04, so `_id` -> material is not proven uniform.
-The mock's drawing names (BookWords) are not these; they stay off (`DrawingsNamed`).
+10 holdingaxe. Every pickup's `DrawingPickUp._id` N renders `TimmyPaper_N` (proven
+live, PC tester, 2026-12-22, `tasks/notes/pc-2026-12-22o-tester2`: all pickups with
+cave scenes 15, 16, 19, 25 loaded; IL agrees, `TimmyDrawingsMats[_id]`). Ids with a
+pickup in the world: 1 2 3 5 6 8 9 10 (0 is only a prefab, 4 and 7 have none). Seen:
+2 is a wooden door with crosses in a cave, 3 is dad and Timmy with a plane above.
+`Data/BookWords` names them. The plane drawings `TimmyDrawing_04/05/06` are not
+pickups and use materials 03 / 04 / 04.
 
 ### The open page (IL, v0.24.0)
 
@@ -1059,8 +1069,38 @@ prefix on `ClearReferences` that sees `_currentGhost` with an active
 sets `_type` = None, then instantiates `Built` at `_ghost`'s position /
 rotation (`_ghost` null = the `Craft_Structure`'s parent) and destroys the
 ghost in `DelayedDestroy` - a prefix reads `_type` / `_ghost` first.
-Unchecked: the walls' chain placement (`WallArchitect`, `MultiPlaceAction`)
-and the multiplayer branches (`PlaceFoundationEx` / `PlaceConstruction`).
+In multiplayer a blueprint other than a wall is placed without its
+`Trigger` switched on (`PlaceGhostRoutine` 0481 -> 0571), so it is not seen.
+
+**Walls, floors and the like (IL, 2026-12-22, T-0972; walls, floors,
+fences, stairs, a dock and a log cabin confirmed live).**
+`TheForest.Buildings.Creation.*Architect` lay logs out in
+`CreateStructure(bool isRepair)`, one `Instantiate` per log from the class's
+own `_logPrefab` / `_logPrefabs` / `_stiltPrefab` or a `Prefabs.Instance`
+field, with random log rotations, stretched (mostly along z) and some nested;
+meshes are never replaced, only blueprints change materials.
+- **Finished**: `Build` in frame N, `CreateStructure(false)` in N+1; the logs
+  are then under the building's transform. It also runs for a loaded save
+  and, with true, for a repair.
+  Stairs, docks, coasters and cranes put their logs' root under the
+  building only after it returns (`OnDeserialized`, IL; stairs live
+  2026-12-22, 11634c05). A finished dock's `Craft_Structure._type` reads
+  `Stairs`, not `Dock` (live, one placed by a probe).
+- **A placed wall / fence / path** (`WallArchitect` and its subclasses):
+  `OnPlaced` makes one `*ChunkArchitect` object per segment a frame later,
+  each with its own `Craft_Structure` (`_type` None); each runs
+  `CreateStructure(false)` a frame after that, the logs under itself. The
+  first blueprint goes 4 frames later. A door or window put in respawns the
+  logs without `CreateStructure`.
+- **Other placed ones**: at `ClearReferences` the logs are in a separate
+  root (`_floorRoot`, `_roofRoot`, `_stairsRoot` ...), moved under the
+  blueprint one frame later (floor, roof, stairs, dock, coaster, zipline) or
+  two (garden, crane, foundation).
+- The finished prefab is `Craft_Structure.Built`; a wall's is behind
+  `WallArchitect._chunkArchitectPrefab`. `WasBuilt` is a property (no field
+  on the zipline). `Craft_Structure.Build` is the only way to finish, except
+  a repair (`BuildingHealth.RespawnBuilding`).
+- Far away, plain walls switch to `WallChunkLods` meshes.
 
 ### Nature guide — `TheForest.Player.TickOffSystem`
 
@@ -1696,7 +1736,25 @@ cutscene clips in and out of it), 186 parameters of which 35 floats,
 `AlwaysAnimate`, no root motion. The camera is in the same hierarchy
 (`player_BASE/LookObject/MainCamNew`); `camFollowHead.LateUpdate` puts
 `LookObject` on `headJnt` (`camFollowGo`), the camera 0.05 m behind it
-(`offsetZ`). The first-person body is the full headless body.
+(`offsetZ`). The recorded position is the capsule's middle (4.7 high), the
+feet 2.35 under it. The view camera draws the full body without its head,
+but the model has one (live, 2026-12-22, T-0979): `player_BASE/
+clothingParent/char_head1_geo` is enabled on layer 27, which the camera's
+mask (-134218017: layers 5, 8 and 27 off) leaves out; `char_HairStyle1` and
+`char_Beard` are `ShadowsOnly`, as are `char_head1_geoShadowOnly` (a second
+head, for the shadow) and `Plane_Axe`. A copy with its masked renderers on
+layer 18 and hair / beard cast mode `On` is the whole person; it wears what
+the live player wears (a run file holds no clothes or face).
+
+- **Speed floats:** `overallSpeed` = horizontal speed / 5.71 (6.4 m/s =
+  1.12, 12.8 = 2.24), `vSpeed` / `hSpeed` = forward / sideways, smoothed,
+  negative backwards. A fresh copy with nothing played idles, and walks or
+  runs with those set (live, T-0979): enough for a run with no recorded
+  animation. Jump, crouch and swings are not in them.
+- **Materials on the copy:** the game's own with `_Color` are right
+  everywhere (the skin's colour is in a property block, which wins until it
+  is cleared) and dark in a cave; `Sprites/Default` lost what is above the
+  horizon to the sky and what stands in water (live, 2026-12-22).
 
 - **Copying it.** `Object.Instantiate(player_BASE, <inactive holder>)`:
   none of its scripts wake (no Awake / OnEnable), and destroying every
@@ -1728,15 +1786,23 @@ cutscene clips in and out of it), 186 parameters of which 35 floats,
   sprints, looks, jumps and item switches at 60 and 186 fps, replayed on
   the copy; tasks/notes/T-0387.md has the table):
   - `AnimatorStateInfo.length` already holds the state's speed: the
-    normalized time advances `animator.speed / length` a second
-    (measured mean error 0.0004; `speed / length` was off by 0.02-0.05).
+    normalized time advances `1 / length` a second (measured mean error
+    0.0004 with the animator at speed 1; the state's `speed / length` was
+    off by 0.02-0.05). It holds **the animator's speed too** (live
+    2026-12-22 on a cannibal: at 1.2 it is 1.2 times shorter, at speed 0
+    it reads infinite), so `animator.speed` is not multiplied in again.
   - **Crossfades**: a swing, its end, an equip go through 0.1-0.3 s
     transitions (1/5 of the frames with swings); `Play` shows one state, so
     the copy snapped halfway (hands 4-5 cm off on those frames, worst bone
     mean). Replayed as one - each layer `Play`ed `Step` (1 ms) before its
-    time, `Update(0)`, `CrossFadeInFixedTime(next, Step / progress, layer,
-    nextTime * length - Step)`, then `speed = 1; Update(Step); speed = 0` -
-    the copy matched the live bones to 0.1-0.7 mm mean (60 fps).
+    time, `Update(0)`, a crossfade to the next, `Update(Step)`, `speed = 0` -
+    the copy matched the live bones to 0.1-0.7 mm mean (60 fps). The
+    fade must be in normalized time by the copy's own length (T-1080):
+    `speed = 1; Update(0)`, read its `length`, `CrossFade(next, Step /
+    progress / length, layer, nextTime - Step * nextRate)`. The first
+    version made seconds from the recorded length
+    (`CrossFadeInFixedTime`): right at speed 1, up to 43 cm off on a
+    cannibal at speed 1.2 (the new one 0.0-0.5 cm mean over 15 states).
     Unity 5.6 has no transition duration to read (no
     `AnimatorTransitionInfo.duration`): the progress rate is measured
     between frames. No AnimationEvent errors from the 1 ms updates.
@@ -1754,6 +1820,29 @@ cutscene clips in and out of it), 186 parameters of which 35 floats,
   (`PlayerStats.MyBody`, `_Damage1-4`) a copy does not take: the copy's
   arms came out bloody until each renderer's block was copied over (same
   order in both hierarchies).
+- **What the left hand holds** hangs under `playerScriptSetup.leftHandHeld`,
+  which `playerAnimatorControl.Update` (IL 0000-00c2) switches off while
+  layer 3's state, or the one it fades to, has the tag `idleHash` (not while
+  skinning or in an endgame scene), else on. A copy must do it itself
+  (T-0977, live in 89e244a2 `tasks/notes/pc-2026-12-22n-tester2/run.md`: the copy kept it off, so a run with a lighter showed an
+  empty raised fist). It must go by the recorded states: the copy's own
+  controller keeps starting a fade from `lighterIdle` to an idle state
+  (seen live, 11634c05; that the run did not record that fade is inferred).
+- **See-through copies fail** (live 2026-12-22): against the day sky and
+  water nothing of them is drawn, and `Transparent/Diffuse` multiplies a
+  cutout's alpha (hair: `Lux/Human/Hair Deferred`, `_Cutoff` 0.239, mean
+  alpha 0.26). A tint through the renderer's property block (`_Color`) keeps
+  the game's own materials.
+- **The body tilts**: `player_BASE`'s rotation under the player is 0 standing
+  and swimming, but was (37.8, 16.8, 328.9) just after a cannibal's hit.
+- **Finished buildings as copies** (live, forest-tester 2026-12-22, T-0980;
+  the list per kind: tasks/notes/pc-2026-12-22i-tester2/blueprints.txt):
+  `Prefabs.Instance.Constructions._blueprints` has 129 `BuildingBlueprint`s
+  (`_type`, `_builtPrefab`; `Prefabs.Instance` is null at the title). Copied
+  under an inactive holder and stripped, 106 have meshes: 0.2-3.4 ms each,
+  nothing left on them, no LODGroup. Of the other 23, 10 have no
+  `_builtPrefab` and 13 an empty one (`WallChunkArchitect`, `FloorArchitect`
+  and the like build the mesh from points). The origin is the blueprint's.
 - **Held models.** The item per slot (0 right hand, 1 left, ...) is the
   live `PlayerInventory._equipmentSlots[i]._itemId` (an
   `InventoryItemView`; `_noEquipedItem` = empty) - **not**

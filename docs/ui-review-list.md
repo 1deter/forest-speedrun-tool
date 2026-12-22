@@ -53,6 +53,3 @@ Settled since: T-0908 (Finish panel width: the author's install sets
 Kept although no mock has it (forest-ux's call, check 5: it is the only
 way in): Views REPLAY's "Comparison run WATCH" row (T-0886; note on
 T-0916).
-
-Not a cut, waiting for a live read: Timmy's drawings read "Drawing N"
-until their names are read in game (`BookWords.DrawingsNamed`, T-0921).

@@ -201,6 +201,7 @@ namespace ForestOverlay.Modules
         public override void Shutdown()
         {
             if (_camOn) EndReplayCamera("shutdown", ReplayEnd.Stay);
+            DestroyArms();
             ShutdownRecorder();
             if (_lineHost != null) Object.Destroy(_lineHost);
             ShutdownReplay();
@@ -281,13 +282,15 @@ namespace ForestOverlay.Modules
                 if (_camOn) return;
             }
 
+            WarmFigure();
+
             if (!_timer.Timing) { ClearLines(); return; }
 
             // No segment = a plain spot: the last segment's lines went with
             // it (runner report, v0.22.6: they stayed until practice mode was
             // toggled).
             if (_timer.Segment == null) ClearLines();
-            if (!Ctx.Player.Found || _timer.Segment == null) return;
+            if (!Ctx.Player.Found || _timer.Segment == null) { HideGhostFigure(); return; }
 
             UpdateLines();
             UpdateReplay();
@@ -449,7 +452,7 @@ namespace ForestOverlay.Modules
             // Views off (T-0786): no run lines, ghost or watched take in the world.
             _lines.Show = ViewsOn && (_watchTake || ((_showLines || ghostOn) && Enabled &&
                           (_practice == null || ReferenceEquals(_practice.SelectedSegment, _timer.Segment))));
-            if (!_lines.Show) return;
+            if (!_lines.Show) { HideGhostFigure(); return; }
 
             Attempt lineRef = Watched;
             if (!ReferenceEquals(_lineSource, lineRef))
@@ -510,6 +513,7 @@ namespace ForestOverlay.Modules
             UpdateExtraLines(!_watchTake && (_camOn || _showLines));
 
             _lines.HasGhost = false;
+            _figureShown = false;
             if (lineRef != null && _camOn) SetGhost(_clock.T, Vector3.zero, true);
             else if (_timer.ReferenceAttempt != null && ghostOn)
             {
@@ -518,6 +522,7 @@ namespace ForestOverlay.Modules
                                           ref _ghostHint, out ghost))
                     SetGhost(_timer.Run.Recorder.Elapsed, ghost, false);
             }
+            if (!_figureShown) HideGhostFigure();
         }
 
         private void ClearLines()
@@ -529,6 +534,7 @@ namespace ForestOverlay.Modules
             _lines.CurrentCount = 0;
             _lines.FailedCount = 0;
             _lines.HasGhost = false;
+            HideGhostFigure();
             _doneLine.Clear();
             ClearLineMarks();
             ClearExtraLines();
@@ -543,7 +549,6 @@ namespace ForestOverlay.Modules
         public override void ContributeHud(HudBuilder hud)
         {
             if (!ViewsOn) return;
-            if (_camOn && _camHud.Length > 0) hud.Pair("Replay", _camHud);
             if (_take.State == RunRecorder.RunState.Running) hud.Pair("Recording", TakeClock());
         }
 
@@ -579,8 +584,6 @@ namespace ForestOverlay.Modules
             System.Array.Copy(KindItems, _cmpItems, KindItems.Length);
             System.Array.Copy(_runnerItems, 0, _cmpItems, KindItems.Length, _runnerItems.Length);
         }
-
-        private static readonly GUIContent TipCompare = new GUIContent("What the delta, the ghost and the lines compare against.");
 
         // RUN LINES' band tick: a click, not per frame.
         private void ToggleRunLines()

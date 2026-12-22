@@ -114,25 +114,111 @@ namespace ForestOverlay.Data
         }
 
         /// For each building, the time it stops showing: a placed blueprint
-        /// until the same kind is finished at the same place after it, a
-        /// finished one never (+inf).
+        /// until it is finished (FinishedBy), a finished one never (+inf).
         public static float[] Until(IList<RunBuilding> b)
         {
-            float[] until = new float[b == null ? 0 : b.Count];
-            for (int i = 0; i < until.Length; i++)
+            int[] by = FinishedBy(b);
+            float[] until = new float[by.Length];
+            for (int i = 0; i < until.Length; i++) until[i] = by[i] < 0 ? float.PositiveInfinity : b[by[i]].T;
+            return until;
+        }
+
+        /// Runs before T-0972 have one record for a placed wall or fence, a
+        /// default box at the cursor under the blueprint's name ("WallEx"),
+        /// and each piece finished under its own ("Ex_WallChunk"): the box
+        /// goes when the first piece within this distance (m) is finished.
+        public const float WallReach = 8f;
+
+        private static bool IsWallPieceOf(RunBuilding placed, RunBuilding built)
+        {
+            return IsWallPiece(built.Kind) && !IsWallPiece(placed.Kind) &&
+                   (placed.Kind.IndexOf("Wall", StringComparison.Ordinal) >= 0 || placed.Kind.IndexOf("Fence", StringComparison.Ordinal) >= 0 ||
+                    placed.Kind.IndexOf("RockPath", StringComparison.Ordinal) >= 0);
+        }
+
+        /// "Ex_WallChunk", "Ex_StickFenceChunk": one piece of a wall, as the game names it.
+        private static bool IsWallPiece(string kind)
+        {
+            return kind != null && kind.StartsWith("Ex_", StringComparison.Ordinal) && kind.EndsWith("Chunk", StringComparison.Ordinal);
+        }
+
+        /// A blueprint this close (m) to one that was finished is the same one
+        /// placed again (cancelled, then put back): it goes with it.
+        public const float SameAgain = 0.3f;
+
+        /// A finished building with no blueprint of its own kind, this close (m)
+        /// to one of another kind, is that one: the game's finished dock says
+        /// Stairs (live 2026-12-22, T-0972).
+        public const float SameSpot = 0.05f;
+
+        // Per building: the finished one a blueprint became, or -1. Each
+        // finished one takes the nearest blueprint of its kind not taken yet:
+        // pieces of one wall can stand closer than SamePlace.
+        private static int[] FinishedBy(IList<RunBuilding> b)
+        {
+            int n = b == null ? 0 : b.Count;
+            int[] by = new int[n];
+            for (int i = 0; i < n; i++) by[i] = -1;
+            bool[] had = new bool[n];
+            for (int j = 0; j < n; j++) had[j] = Take(b, by, j, true, SamePlace);
+            for (int j = 0; j < n; j++) if (!had[j] && !IsWallPiece(b[j].Kind)) Take(b, by, j, false, SameSpot);
+            // The ones none took.
+            for (int i = 0; i < n; i++)
             {
-                until[i] = float.PositiveInfinity;
-                if (b[i].State != RunBuilding.Placed) continue;
-                for (int j = i + 1; j < b.Count; j++)
+                if (by[i] >= 0 || b[i].State != RunBuilding.Placed) continue;
+                for (int j = i + 1; j < n; j++)
                 {
-                    if (b[j].State != RunBuilding.Built || b[j].T < b[i].T) continue;
-                    if (b[j].Kind != b[i].Kind) continue;
-                    if ((b[j].P - b[i].P).sqrMagnitude > SamePlace * SamePlace) continue;
-                    until[i] = b[j].T;
+                    if (b[j].State != RunBuilding.Built || !Before(b[i], b[j])) continue;
+                    float apart = b[j].Kind == b[i].Kind ? SameAgain : IsWallPieceOf(b[i], b[j]) ? WallReach : -1f;
+                    if (apart < 0f || (b[j].P - b[i].P).sqrMagnitude > apart * apart) continue;
+                    by[i] = j;
                     break;
                 }
             }
-            return until;
+            return by;
+        }
+
+        // Finished building j takes the nearest blueprint within `reach` left to take.
+        private static bool Take(IList<RunBuilding> b, int[] by, int j, bool sameKind, float reach)
+        {
+            if (b[j].State != RunBuilding.Built) return false;
+            int near = -1;
+            float best = reach * reach;
+            for (int i = 0; i < j; i++)
+            {
+                if (by[i] >= 0 || !Before(b[i], b[j]) || (sameKind && b[i].Kind != b[j].Kind)) continue;
+                float d = (b[j].P - b[i].P).sqrMagnitude;
+                if (d > best || (d == best && near >= 0)) continue;
+                best = d;
+                near = i;
+            }
+            if (near >= 0) by[near] = j;
+            return near >= 0;
+        }
+
+        private static bool Before(RunBuilding placed, RunBuilding built)
+        {
+            return placed.State == RunBuilding.Placed && placed.Kind != null && placed.T <= built.T;
+        }
+
+        /// Which model each building is drawn with (T-0980), into `modelOf`:
+        /// a blueprint and the building it became share one; of two blueprints
+        /// at one place (cancelled, placed again) the first gets it. Returns
+        /// how many models that takes.
+        public static int Models(IList<RunBuilding> b, int[] modelOf)
+        {
+            int models = 0;
+            int[] by = FinishedBy(b);
+            int n = by.Length;
+            for (int i = 0; i < n; i++) modelOf[i] = -1;
+            for (int i = 0; i < n; i++)
+            {
+                if (modelOf[i] >= 0) continue;
+                modelOf[i] = models++;
+                int j = by[i];
+                if (j >= 0 && modelOf[j] < 0 && b[j].Kind == b[i].Kind) modelOf[j] = modelOf[i];
+            }
+            return models;
         }
 
         /// Building i shows at t.

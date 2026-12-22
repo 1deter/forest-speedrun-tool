@@ -2425,6 +2425,57 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   save-editor.md question 8's "nothing to build".
 - **No line for what the screen already shows** (author, 2026-12-21, QA note 12, T-1068): text that appears only after a click or a confirm was "poorly formatted and honestly is sometimes completely redundant - sometimes clipping out of the UI frames ... ruining the minimalism of the UI because it's trying to explain itself all the time". A success whose result is on screen says nothing; a failure or refusal stays, short and wrapped in its frame; a confirm box's second line names only what else goes. The check: docs/ux.md 23c. Replaces the held-reports "one grey line says what went" (T-0782) and T-0321's reset line.
 
+## The ghost's figure (T-0979, author's QA #30; build choices of the thread, 2026-12-22, author asleep)
+
+FIGURE is "the player's own model, one to one" (mock `T-0712-views`). What
+the mock does not say was chosen while building, all open to change:
+
+- **Solid at every opacity.** At 100 the game's own materials, untinted;
+  lower, tinted towards a cold blue, stronger the lower, never see-through:
+  the game draws its sky and water over anything see-through, so by day a
+  ghost lost its head and its hair (PC tester, 2026-12-22; two materials
+  tried). The same for a replay's finished buildings.
+  A new install's Replay opacity starts at 100 (it took the run lines' 90),
+  so the first look is the real one; a stored value stays.
+- **Dark where the runner is dark.** No glow or light of its own in a cave.
+  A light for the spectator is theirs to choose (*Replay world restore*) and
+  has no place in the mock: filed.
+- **Beside the runner in a live run** it goes away within 4.5 m and is back
+  from 6 m: every run starts inside its ghost, which is solid now. Its
+  torch lights the world in a replay only.
+- **Behind scenery** is the run lines' setting: a body is hidden by a wall.
+  MARKER still shows through with it.
+- **A run with no recorded animation** idles, walks and runs by its path; it
+  does not jump, crouch or swing, and its hands are empty (so
+  are those of a comparison swapped in the middle of a run, until it ends:
+  copying its held items then is a hitch). Any runner's ghost wears the viewer's face
+  and clothes: the run file has neither.
+- **The chase camera** stands 7 m behind, not 4.5: the body is 4.7 high and
+  only its upper half fitted.
+- **The copy is built** when the runner is placed at a spot or between runs,
+  never during one. If there is none, the old wire figure is drawn.
+
+## A replay's buildings (T-0980, author's QA #31; build choices of the thread, 2026-12-22, author asleep)
+
+The game's own models instead of wire boxes; all open to change:
+
+- **Watching a replay**, a finished building looks as the game's; a placed one
+  has the game's blueprint look, in the player's own GHOST BUILDING TINT.
+- **In the live world all of them have the blueprint look**: a solid cabin with
+  no walls to bump into would pass for a real one.
+- **Fires are unlit**, lamps too: a run does not record which were lit.
+- **Walls, floors, stairs, fences, docks, roofs and foundations** have no
+  model to copy. New runs record their logs one by one (T-0972) rather than
+  the points the game lays them out from: it turns each log at random, and
+  running its code again in a replay would add colliders and roofs to the
+  world. A run from before that keeps their boxes, and shows only the fixed
+  part of a crane, a zipline or a cabin on a foundation.
+- **Made all at once** when a replay starts or between runs, never in a run;
+  a comparison swapped in the middle of one keeps boxes until it ends.
+- **Views' preview** shows the game's log cabin and a shelter blueprint (plain
+  blue there: the game's blueprint look is black on the dark ground); at the
+  title screen, plain grey houses like the mock's.
+
 ## Replay world restore (author, 2026-12-21, project thread decision cards)
 
 The PC tester's replay research (T-0974 / T-0975 / T-0979 / T-0980) left open
@@ -2446,7 +2497,10 @@ questions; the author answered them on cards on 2026-12-21:
   triggers it passes cause visible side effects, tell the coordinator.
 - Defaults taken (no card): a replay never starts an official run; at the
   title, a replay with no spot asks the runner to load a game first; a
-  new-game run's replay loads a fresh game under the cover.
+  new-game run's replay loads a fresh game under the cover. After a replay
+  loaded from the title there is no place to go back to, so the runner ends
+  at the spot's start, armed, as RESTART from the title leaves it (the
+  thread's default, T-0974, 2026-12-22).
 - Built (T-0975): the cave state follows the recorded cave events; riding
   the hidden player through the doors does not switch caves (live,
   2026-12-22).

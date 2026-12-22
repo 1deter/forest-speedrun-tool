@@ -44,6 +44,7 @@ namespace ForestOverlay.Tests
             Assert.Equal(BrightLevel.Weakest, BrightLevel.Strength(float.NaN), 5);
             for (int i = 1; i <= 100; i++) Assert.True(BrightLevel.Strength(i) > BrightLevel.Strength(i - 1));
             Assert.InRange(BrightLevel.Strength(BrightLevel.Default), 0.02f, 0.05f);   // what a cave wants
+            Assert.InRange(BrightLevel.Strength(100f), 0.05f, 0.075f);   // 0.08 is glaring
         }
 
         [Fact]

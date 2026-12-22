@@ -50,7 +50,8 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _barSpeed = new GUIContent("");
         private static readonly GUIContent SpeedWord = new GUIContent("SPEED");
         private float _clockW, _totalW, _actionW, _speedW, _speedWordW;
-        private string _clockFrom, _totalFrom, _actionFrom, _speedFrom;
+        private string _clockFrom, _totalFrom, _actionFrom;
+        private int _speedFor = -1;
         private float _barFor = -1f;
 
         // The watched run's actions, merged (Data/ReplayActions), rebuilt per watched run.
@@ -202,7 +203,7 @@ namespace ForestOverlay.Modules
                 _barTotalFor = _clock.Duration;
                 _barTotal.text = "/ " + ClockText.Clock(_clock.Duration);
             }
-            if (!ReferenceEquals(_speedFrom, _camTail)) { _speedFrom = _camTail; _barSpeed.text = ModeKeyText.Speed(_clock.Speed); }
+            if (_speedFor != _clock.SpeedIndex || _barSpeed.text.Length == 0) { _speedFor = _clock.SpeedIndex; _barSpeed.text = ModeKeyText.Speed(_clock.Speed); }
             string action = "";
             if (src != null)
             {

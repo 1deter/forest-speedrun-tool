@@ -103,7 +103,6 @@ namespace ForestOverlay.Data
         /// A hitch's dominant phase (PerfFrame split): the biggest of wait, physics, scripts, render.
         public const int PhaseNone = 0, PhaseWait = 1, PhasePhysics = 2, PhaseScripts = 3, PhaseRender = 4;
         private static readonly string[] PhaseNames = { "", "wait", "physics", "scripts", "render" };
-        public static string PhaseName(int phase) { return phase >= 0 && phase < PhaseNames.Length ? PhaseNames[phase] : ""; }
 
         public static int Dominant(ref PerfFrame f)
         {
@@ -142,9 +141,6 @@ namespace ForestOverlay.Data
             }
             return all;
         }
-
-        public static string AreaName(int area) { return area >= 0 && area < AreaCount ? AreaNames[area] : AreaNames[AreaSurface]; }
-        public static string CauseName(int causes) { return CauseNames[causes & (CauseNames.Length - 1)]; }
 
         private sealed class Bin
         {

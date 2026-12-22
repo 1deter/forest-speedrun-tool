@@ -169,15 +169,15 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-22 (project mode: merge thread, batch 32; v0.24.488
-  pre-release, .442-.488 wait for the promote):** released PRs 115 (T-1073
-  timer backdrop), 118 (T-0975 replay world), 120 (T-0971 replay keys), 105
-  with 106 (T-0451 noclip, fullbright, Go to; T-1068 shorter texts), and
-  main's PRs 107, 114, 101. All passed in game; the post-release smoke is
-  the newest *Post-release smoke* task. Still owed in game: T-1038 with a
-  real Esc key and at the title, T-1042 at night, T-1068's three rows that
-  need a board with runs. Next: PR 108 (with 103) after it merges this main,
-  PRs 117, 119, 121. Parked: docs/tasks.md.
+- **2026-12-22 (project mode: merge thread, batch 33; v0.24.489
+  pre-release, .442-.489 wait for the promote):** v0.24.488 smoke passed
+  (T-1104). Released PRs 108 with 103 (run 10 / 11 fixes, the splits file
+  cut), 117 (player model, real buildings in replays), 122, 124, 127
+  (replay: actions blocked, WATCH from the title, no harm), 123, 121, 126;
+  the combined build passed in game. Known: I-0349 / I-0350 (WATCH over the
+  inventory / book), I-0352, I-0353. Still owed in game: T-1038 with a real
+  Esc key and at the title, T-1042 at night, T-1068's three rows that need a
+  board with runs. Next: PR 119 (enemies in replays). Parked: docs/tasks.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

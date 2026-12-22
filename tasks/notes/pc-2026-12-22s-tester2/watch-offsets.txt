@@ -1,0 +1,5 @@
+T0 best offset -30 ms: pos cm p99 16.1 med 2.2 max 49.3 | hand p95 22.5 max 228.3
+T1 best offset -30 ms: pos cm p99 20.2 med 1.9 max 71.1 | hand p95 28.7 max 109.1
+T2 best offset -25 ms: pos cm p99 11.2 med 1.9 max 29.8 | hand p95 20.4 max 57.3
+T3 best offset -25 ms: pos cm p99 6.8 med 1.8 max 9.2 | hand p95 5.0 max 21.6
+T4 best offset -30 ms: pos cm p99 8.3 med 3.6 max 10.9 | hand p95 0.0 max 0.0

@@ -31,6 +31,25 @@ namespace ForestOverlay.Core
         /// tab. Set once the host has its keys; "" = no cap and no jump.
         public Func<string> WindowKey;   // the window bind's name ("" unbound; "Shift + F2" a pair, T-0777)
 
+        private bool _held;
+
+        /// The game is starting: notices wait, unseen, until Release - one shown from the plugin's
+        /// load was over before the title screen was up (T-1053).
+        public void Hold() { _held = true; }
+        public bool Held { get { return _held; } }
+
+        /// The title screen is up: what waited shows now, each for its whole time.
+        public void Release()
+        {
+            if (!_held) return;
+            _held = false;
+            _stack.Restart(Time.unscaledTime);
+        }
+
+        /// Where the open menu's tab names begin, in screen pixels (0 = no menu up): set by
+        /// the window module; the notices stay clear of it (Data/NoticePlace).
+        public Func<float> TabsTop;
+
         /// A sentence, drawn as it is, for `seconds` (no short form).
         public void Show(string text, float seconds)
         {
@@ -139,6 +158,7 @@ namespace ForestOverlay.Core
         {
             get
             {
+                if (_held) return false;
                 _stack.Expire(Time.unscaledTime);
                 return _stack.Count > 0;
             }
@@ -149,7 +169,7 @@ namespace ForestOverlay.Core
         {
             get
             {
-                if (WindowKey == null || WindowKey().Length == 0) return "";
+                if (_held || WindowKey == null || WindowKey().Length == 0) return "";
                 return _stack.GoTab(Time.unscaledTime);
             }
         }

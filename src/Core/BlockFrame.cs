@@ -177,6 +177,12 @@ namespace ForestOverlay.Core
         private void DrawStuck()
         {
             if (!S.Scrolls) return;
+            DrawStuckBands();
+            MenuRows.ForgetBand();   // a stuck band is in the frame's units, not those of what draws next (T-1049)
+        }
+
+        private void DrawStuckBands()
+        {
             for (int c = 0; c < S.ColumnCount; c++)
             {
                 int st = S.ColumnStuck(c);
@@ -251,7 +257,6 @@ namespace ForestOverlay.Core
 
         /// What follows is not part of the frame's rows (an open dropdown's list over them).
         public static void Mute() { if (_depth > 0) _nest[_depth - 1]++; }
-        public static void Unmute() { NestOut(); }
 
         /// A column of groups ends at `bottom` (the frame's units) and the next column starts at
         /// the top again: the open group ends here, not at the next column's first band (T-0960).

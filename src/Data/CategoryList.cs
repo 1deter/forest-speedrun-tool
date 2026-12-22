@@ -43,6 +43,10 @@ namespace ForestOverlay.Data
         /// The button's word: HOST for a co-op category, else PLAY.
         public static string PlayWord(RunCategory c) { return c != null && c.Multiplayer == "yes" ? "HOST" : "PLAY"; }
 
+        /// Whether the button carries the ENTER cap: Enter plays, but never ends an open attempt, so
+        /// RESTART RUN has none (T-1050), nor has a reason in the button's place.
+        public static bool EnterPlays(string notRunnable, bool attemptOpen) { return string.IsNullOrEmpty(notRunnable) && !attemptOpen; }
+
         /// The rules panel's lines, one rule a line: the moderators' own `rule` lines when the
         /// category has them, else written out from what the category is (never referring to another).
         public static List<string> Rules(RunCategory c)

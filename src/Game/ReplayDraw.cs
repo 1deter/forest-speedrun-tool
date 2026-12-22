@@ -6,8 +6,8 @@ namespace ForestOverlay.Game
 {
     // ------------------------------------------------------------------
     // The replay's schematic (docs/run-audit-and-replays.md part 2): the
-    // comparison run's buildings as wireframe boxes appearing at their
-    // time, and a small marker at each thing it did (crafted, ate, kill,
+    // comparison run's buildings that have no model (Game/ReplayBuildings)
+    // as wireframe boxes appearing at their time, and a small marker at each thing it did (crafted, ate, kill,
     // ride, pause ...) along its line. GL lines in OnRenderObject, the
     // main view only (DrawTarget.ShouldDraw, gotcha 12) - like the run
     // lines, and like them after the image effects (Game/LatePass) so
@@ -24,6 +24,8 @@ namespace ForestOverlay.Game
         public Camera Target;
 
         public bool ShowBuildings = true;
+        /// Per building: drawn as a model, no box (null = all boxes).
+        public bool[] Modelled;
         public bool ShowMarkers = true;
         /// 0..1, the ghost and replay's opacity (Runs -> Ghost and replay; T-0253).
         public float Opacity = 1f;
@@ -165,6 +167,7 @@ namespace ForestOverlay.Game
                 {
                     float t = UpTo;
                     if (_from[i] > t) continue;
+                    if (Modelled != null && i < Modelled.Length && Modelled[i]) continue;
                     if (!float.IsPositiveInfinity(_until[i]) && t >= _until[i]) continue;
                     Color c = _built[i] ? BuiltColour : PlacedColour;
                     c.a *= op;

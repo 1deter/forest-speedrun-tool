@@ -30,6 +30,14 @@ namespace ForestOverlay.Data
         }
     }
 
+    /// What WATCH does first.
+    public enum WatchStart
+    {
+        Restore,          // the spot's start first; from the title screen that loads the game
+        AsItIs,           // no start to restore: play in the world as it is
+        LoadAGameFirst,   // no start to restore and no world: refused
+    }
+
     // ------------------------------------------------------------------
     // What the world around a replay should be at a time (T-0975), read
     // from the run's event track (`e|` lines). Pure: tested in
@@ -54,6 +62,14 @@ namespace ForestOverlay.Data
         private float _at;
         private CaveState _start, _cave;
         private bool _lab;
+
+        /// `canRestore`: the run's spot has a start state a replay can
+        /// restore; `atTitle`: no world is loaded (T-0974).
+        public static WatchStart StartFor(bool canRestore, bool atTitle)
+        {
+            if (canRestore) return WatchStart.Restore;
+            return atTitle ? WatchStart.LoadAGameFirst : WatchStart.AsItIs;
+        }
 
         /// The run has entered the endgame by the time last asked for: the
         /// lab is needed.

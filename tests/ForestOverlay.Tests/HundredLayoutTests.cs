@@ -173,10 +173,11 @@ namespace ForestOverlay.Tests
             var blocks = HundredLayout.Assemble(l.Entries, new[] { 9, 10 }, null);
             var items = blocks[0].Groups[0].Items;
             Assert.Equal(8, items.Count);
-            Assert.True(items[0].Found);
-            Assert.True(items[1].Found);
-            Assert.False(items[2].Found);
-            Assert.Equal("Drawing ?", items[2].Name);
+            Assert.Equal("2 Cave barricade", items[1].Name);
+            Assert.False(items[1].Found);
+            Assert.Equal("9 Vault door", items[6].Name);
+            Assert.True(items[6].Found);
+            Assert.True(items[7].Found);
         }
 
         [Fact]

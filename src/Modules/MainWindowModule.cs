@@ -49,7 +49,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent EditHudTip = new GUIContent(
             "Show / hide each HUD value, add text around it, drag it out of the column to place it anywhere.");
 
-        private readonly List<GUIContent> _tabLabels = new List<GUIContent>();
+        private readonly TabLabels<GUIContent> _tabLabels = new TabLabels<GUIContent>();
 
         // The OVERLAY entry in the game's pause list (T-0482): it
         // opens this window over the menu and Esc backs out of it.
@@ -65,6 +65,8 @@ namespace ForestOverlay.Modules
             _pauseEntry = new Game.PauseMenuEntry(ctx.Log, OpenFromPause, CloseFromPause, WindowShown, TextFocused, AskLeaveFocus);
             _pauseEntry.Install(OverlayPlugin.PluginGuid);
             Game.MenuShield.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            Game.CursorShield.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            ctx.Notice.TabsTop = () => PanelOpen && _fullscreenNow && !BoxAloneNow ? MenuFrame.TabsTextTop(Screen.height) : 0f;   // T-1131
         }
 
         public override void Tick()
@@ -205,7 +207,7 @@ namespace ForestOverlay.Modules
                 PlaceEditList(sw, sh);
             }
             // The question is sized to its text: placed on entry, again when
-            // the screen or its scale changes, keeping where it was dragged.
+            // the screen changes; a row answered resizes it where it was dragged.
             if (_asking && (_rects.NeedsPlacing || _askF != _f || _askSw != sw || _askSh != sh || _askBlocks != QuestionBlocks))
             {
                 float qw = Mathf.Min(AskBoxLayout.Width, sw - 40f);
@@ -213,8 +215,9 @@ namespace ForestOverlay.Modules
                 WinPx.K = _f;
                 try { qh = QuestionHeight(qw); }
                 finally { WinPx.K = 1f; }
-                if (_rects.NeedsPlacing) _windowRect = new Rect((sw - qw) * 0.5f, AskBoxLayout.Top(sh, qh), qw, qh);
-                else { WinRect z = WindowRects.Resized(new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height), qw, qh); _windowRect = new Rect(z.X, z.Y, z.W, z.H); }
+                WinRect z = WindowRects.Question(new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height),
+                                                 _rects.NeedsPlacing, _askSw != sw || _askSh != sh, sw, AskBoxLayout.Top(sh, qh), qw, qh);
+                _windowRect = new Rect(z.X, z.Y, z.W, z.H);
                 _rects.Placed();
                 _askF = _f; _askSw = sw; _askSh = sh; _askBlocks = QuestionBlocks;
             }
@@ -228,6 +231,9 @@ namespace ForestOverlay.Modules
             Rect px;
             try { px = WinPx.Px(_windowRect); }
             finally { WinPx.K = 1f; }
+            // The box's own frame ends on the last pixel its fill lights (Data/BoxLines.Lit); a window
+            // a part of a pixel shorter cut the bottom line off at 1024x768 (T-1049).
+            if (want == WindowMode.Ask) { px.width = Mathf.Ceil(px.width); px.height = Mathf.Ceil(px.height); }
             Dropdown.TakeKeys();   // an open list's letters, whatever window has the focus (T-0512)
             if (want == WindowMode.Edit)
             {
@@ -421,11 +427,15 @@ namespace ForestOverlay.Modules
         private void DrawContents(int id)
         {
             if (_fullscreenNow) { DrawMenuContents(); return; }
+            HudWidgets hudw = Host.Hud.Widgets;
+            bool editing = hudw != null && hudw.Editing;
             ReleaseFocusIfAsked();
             EscLeavesBox();
+            // Esc left Edit HUD in this very call: the window is still Edit HUD's, so nothing else
+            // is drawn in it; the next OnGUI draws the menu (T-1000).
+            if (editing && !hudw.Editing) return;
             EnsureStyles();
 
-            HudWidgets hudw = Host.Hud.Widgets;
             if (hudw != null && hudw.Editing)
             {
                 // Edit HUD's list (T-0743): its pages draw their own title.
@@ -486,7 +496,7 @@ namespace ForestOverlay.Modules
                 DrawPageUnderBox(tabs[_active], new Rect(0f, 0f, body.width, body.height), true);
                 DrawFeatureBox(new Rect(0f, 0f, body.width, body.height));
             }
-            else tabs[_active].DrawTab(new Rect(0f, 0f, body.width, body.height));
+            else DrawTabPage(tabs[_active], new Rect(0f, 0f, body.width, body.height));
             WinPx.EndGroup();
 
             // Before DragWindow, so the click is the button's.
@@ -601,15 +611,28 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Settings: first-start box answered (" + by + ")" + Ctx.Settings.AskAnswer(Box) + ".");
         }
 
-        private float DrawTabStrip(List<OverlayModule> tabs)
+        /// Every tab is drawn through here, whatever the window's look: it starts clean of the last one.
+        private static void DrawTabPage(OverlayModule tab, Rect r)
         {
-            // Labels are cached: this runs on every OnGUI pass and OnGUI
-            // runs several times a frame.
+            MenuRows.NewPage();
+            tab.DrawTab(r);
+        }
+
+        // The upper-case titles, for both tab rows. Cached: OnGUI runs several times a frame, so a
+        // string is built only when a tab's title changes.
+        private void SyncTabLabels(List<OverlayModule> tabs)
+        {
             for (int i = 0; i < tabs.Count; i++)
             {
-                if (i < _tabLabels.Count) _tabLabels[i].text = tabs[i].TabTitle.ToUpperInvariant();
-                else _tabLabels.Add(new GUIContent(tabs[i].TabTitle.ToUpperInvariant()));
+                string raw = tabs[i].TabTitle;
+                GUIContent label;
+                if (_tabLabels.Changed(i, raw, out label)) label.text = raw.ToUpperInvariant();
             }
+        }
+
+        private float DrawTabStrip(List<OverlayModule> tabs)
+        {
+            SyncTabLabels(tabs);
 
             // The tabs wrap onto further rows instead of scrolling (T-0482:
             // capitals are wider; every tab stays visible and clickable).

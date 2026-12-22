@@ -390,7 +390,9 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _dotsTag = new GUIContent("");
         // The spot's name cut to its room with "..." (I-0204), so it never runs over its dots tag.
         private readonly GUIContent _spotCutShown = new GUIContent("");
-        private readonly CutMemo _spotCut = new CutMemo();
+        private readonly CutMemo _spotCut = new CutMemo(), _noDotsCut = new CutMemo();
+        private readonly GUIContent _noDotsShown = new GUIContent("");
+        private string _noDotsFull = "";
         private readonly GUIContent _spotMeasureC = new GUIContent("");
         private Func<string, float> _spotMeasure;
         private int _spotMeasureSize;
@@ -432,6 +434,7 @@ namespace ForestOverlay.Modules
             _marksFor = id;
             _marksCount = set.Count;
             _spotShown.text = _spotId != null ? _spotName : NoSpotText.text;
+            _noDotsFull = NoDotsText.text + " on " + _spotName;
             _dotsTag.text = set.Count + (set.Count == 1 ? " DOT" : " DOTS") + (_spotId != null ? "" : ", UNTIL THE GAME CLOSES");
         }
 
@@ -531,7 +534,17 @@ namespace ForestOverlay.Modules
             if (Current.Count == 0)
             {
                 // nothing painted: no spot row with 0 DOTS and a CLEAR that does nothing (T-1009, author QA 2026-12-19 #34)
-                MenuRows.Text(new Rect(rx, y, rw, k.H), NoDotsText, k.Label, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+                // with a spot picked, which one (T-1052), cut to the row
+                GUIContent none = NoDotsText;
+                if (_spotId != null)
+                {
+                    _spotMeasureSize = k.Label;
+                    if (_spotMeasure == null) _spotMeasure = SpotWidth;
+                    if (_noDotsCut.Update(_noDotsFull, rw, k.Label * 1000 + Mathf.RoundToInt(WinPx.K * 100f), _spotMeasure) || _noDotsShown.text != _noDotsCut.Text)
+                        _noDotsShown.text = _noDotsCut.Text;
+                    none = _noDotsShown;
+                }
+                MenuRows.Text(new Rect(rx, y, rw, k.H), none, k.Label, TextAnchor.MiddleLeft, MenuRows.Grey, false);
                 y += k.H;
             }
             else

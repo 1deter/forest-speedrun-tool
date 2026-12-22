@@ -4,15 +4,21 @@ using Xunit;
 namespace ForestOverlay.Tests
 {
     // T-0910: the 100% lists word Timmy's drawings and the to-do tasks (mock T-0712-lists).
-    // The drawing names are off until read in game (BookWords.DrawingsNamed), so these test the behaviour
-    // (fallback, unknown ids, consistent count), not the mock's table.
+    // The drawing names are on since each id was read in game (T-1004).
     public class BookWordsTests
     {
-        [Fact]
-        public void DrawingNamesAreOffUntilConfirmed()
+        [Theory]
+        [InlineData(1, "1 Cannibal")]
+        [InlineData(2, "2 Cave barricade")]
+        [InlineData(3, "3 Plane taking off")]
+        [InlineData(5, "5 Red man")]
+        [InlineData(6, "6 Sinkhole")]
+        [InlineData(8, "8 Rebreather")]
+        [InlineData(9, "9 Vault door")]
+        [InlineData(10, "10 Timmy and dad")]
+        public void EachDrawingIsNamedAsReadInGame(int id, string want)
         {
-            Assert.False(BookWords.DrawingsNamed);
-            Assert.Equal("Drawing 3", BookWords.Drawing(3));
+            Assert.Equal(want, BookWords.Drawing(id));
         }
 
         [Theory]

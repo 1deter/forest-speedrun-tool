@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-303 prefixes from 1474 log calls.
+305 prefixes from 1490 log calls.
 
 ## `ActionRecorder`
 
@@ -81,6 +81,8 @@ Written by ArmsReplica.cs; info / warning.
 
 - info `Arms replica: built in <..> ms, <r.Stripped> components stripped (<r.Left> left), <r.Renderers> renderers, <r.HeldCount> held models, head <..>.`
 - warning `Arms replica: not built, <why>.`
+- warning `Arms replica: the left hand's holder could not be read (<..> <ex.Message>).`
+- warning `Arms replica: the left hand's holder was not found; what it holds may not show.`
 
 ## `Attempts`
 
@@ -495,6 +497,14 @@ Meaning: The game's mouse-lock members found by reflection (startup).
 Written by CursorController.cs; info.
 
 - info `Cursor: IsMouseLocked:<..> LockMouse:<..> UnLockMouse:<..>`
+
+## `CursorShield`
+
+Meaning: The overlay's mouse over the inventory and the book: the game's cursor method was not found or not patched, so a window there takes no clicks.
+Written by CursorShield.cs; warning.
+
+- warning `CursorShield: VirtualCursor.LateUpdate not found - the overlay takes no clicks over the inventory.`
+- warning `CursorShield: could not patch the game's cursor: <ex.Message>`
 
 ## `CutsceneAudio`
 
@@ -1852,7 +1862,6 @@ Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Time
 - warning `Practice: clearing a replaced spot failed: <ex.Message>`
 - info `Practice: deleted '<gone.Id>' here<..>; any website copy stays.`
 - info `Practice: event picked - <t.EventName> (<..>)<..>.`
-- info `Practice: group picked - '<to>'<..> on '<s.Name>'.`
 - info `Practice: item picked - <t.ItemId> (<..>)<..>.`
 - info `Practice: selected '<entry.Id>'<..> (<_unsaved.Count> unsaved).`
 - info `Practice: start state of '<ask.Id>' deleted.`
@@ -2058,9 +2067,15 @@ Written by RenderProbe.cs; info.
 ## `Replay`
 
 Meaning: A building placed or finished during a timed run, for the replay's schematics.
-Written by BuildWatch.cs; info.
+Written by BuildWatch.cs, ReplayBuildings.cs, PracticeRunModule.Replay.cs; info / warning.
 
 - info `Replay: <kind> <state> at <..>, yaw <..>, box <..>.`
+- info `Replay: <index.Count> building meshes looked up in <..> ms.`
+- info `Replay: <kind> keeps its box (<why>).`
+- warning `Replay: <missing.Count> mesh(es) of a building's pieces are not in the game, the first <..>.`
+- info `Replay: <want> building(s), <_models.Count> as models (<copied> copied now, <assembled> from their logs, <parts> parts), <boxes> as boxes, blueprints in <..>, <..> ms.`
+- warning `Replay: the building meshes could not be read (<..> <ex.Message>); walls keep their boxes.`
+- info `Replay: buildings stay boxes for now (<why>).`
 
 ## `Replay buildings`
 
@@ -2072,31 +2087,44 @@ Written by BuildWatch.cs; info.
 ## `Replay camera`
 
 Meaning: The replay camera: on (which run, how many samples), off and why, or a view change.
-Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs; info / warning.
+Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs; info / warning.
 
 - info `Replay camera: <menu>.`
-- warning `Replay camera: arms not shown - <why>.`
-- info `Replay camera: arms replica ready (<src.Anim.LayerKeys.Count> layer keys, <src.Anim.HeldChanges.Count> held changes).`
 - info `Replay camera: off - <why>, at <..> s.`
 - info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
+- info `Replay camera: the game's bottom-left lines off screen.`
 - info `Replay camera: the overlay closed to the game.`
 - info `Replay camera: the runner's body hidden, <n> renderer(s).`
 - info `Replay camera: view <..>.`
+- warning `Replay camera: no copy of the player - <why>.`
 - info `Replay camera: split row seek to <..> s.`
 - info `Replay camera: <..> <..>.`
 - info `Replay camera: actions not listed (<..>).`
 - info `Replay camera: bar seek to <..> s.`
 - info `Replay camera: cursor <..>.`
 - info `Replay camera: inputs not shown (none recorded).`
+- info `Replay camera: at the start of '<s.Id>' - loaded from the title screen, no place to go back to.`
 - info `Replay camera: cave switch at <..> s to <..> - <..>.`
 - warning `Replay camera: did not start after the restore.`
 - info `Replay camera: endgame at <..> s - <..>.`
+- info `Replay camera: left where the start state puts you - no spawn point.`
 - info `Replay camera: not put back - <..>.`
+- warning `Replay camera: not started - still at the title screen (<..>).`
+- info `Replay camera: not started at the title screen - <why>; load a game first.`
 - info `Replay camera: playing in the world as it is - <why>.`
 - info `Replay camera: put back <..>.`
 - info `Replay camera: restoring the start state of '<spot.Id>' before playing, from <..>.`
 - info `Replay camera: start restored, <..>.`
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
+
+## `ReplayButtons`
+
+Meaning: The first replay of a launch patched the game's button reads so its actions do nothing while a replay plays (T-1102), or could not.
+Written by ReplayButtons.cs; info / warning.
+
+- info `ReplayButtons: <n> of 3 game button reads held during a replay.`
+- warning `ReplayButtons: TheForest.Utils.Input not found - only the menu key map holds the game's actions in a replay.`
+- warning `ReplayButtons: could not patch: <ex.Message>`
 
 ## `Restart`
 
@@ -2757,9 +2785,8 @@ Written by RunTimerModule.Splits.cs; info.
 ## `Splits panel`
 
 Meaning: The runner set up the timer (splits panel) in Edit HUD: where the run timer shows (T-0336: inside the panel, or on its own as the HUD's Run timer value), its look and its colours (T-0742).
-Written by RunTimerModule.Splits.cs; info.
+Written by RunTimerModule.EditPage.cs, RunTimerModule.Splits.cs; info.
 
-- info `Splits panel: <..> by the show / hide key.`
 - info `Splits panel: <..> colour <..>.`
 - info `Splits panel: <_panelRows.Value> splits shown.`
 - info `Splits panel: live delta <..>.`
@@ -2767,18 +2794,19 @@ Written by RunTimerModule.Splits.cs; info.
 - info `Splits panel: order under the clock <_clockOrderCfg.Value>.`
 - info `Splits panel: run timer in the panel.`
 - info `Splits panel: run timer on its own (the HUD's Run timer value).`
+- info `Splits panel: <..> by the show / hide key.`
 
 ## `Splits panel moved to`
 
 Meaning: The runner dragged the splits panel in Edit HUD; its new position.
-Written by RunTimerModule.Splits.cs; info.
+Written by RunTimerModule.Panel.cs; info.
 
 - info `Splits panel moved to (<..>, <..>).`
 
 ## `Splits panel resized to`
 
 Meaning: The runner dragged the splits panel's edge or corner in Edit HUD mode; its new width and most rows shown.
-Written by RunTimerModule.Splits.cs; info.
+Written by RunTimerModule.Panel.cs; info.
 
 - info `Splits panel resized to <..> px, <_liveRows> rows.`
 

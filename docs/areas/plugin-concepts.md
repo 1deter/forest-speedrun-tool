@@ -61,8 +61,9 @@ concept before changing its feature. Where the code lives:
   no ground within 3 m below, that place is where he took off.
 - **Fullbright** (Views > WORLD, last under SHOW; its key is unbound,
   T-0451): an even white light in the night, the caves and the lab, 0 to 100
-  (`Data/BrightLevel`, kept; the tick is off at every launch). It writes the
-  game's ambient light after the game does and puts the game's own back; the
+  (`Data/BrightLevel`, kept; the tick is off at every launch). It is added to
+  the game's ambient light, so it is never darker than off, written after the
+  game does and taken away again (T-1110); the
   gamma options, the time of day, the sun and the moon are not touched.
 - **Go to** (Views > WORLD, T-0451; author, 2026-12-21): typed or pasted
   `x y z`, ENTER. The same move as Go (cave, area, rope, ride, fall), the
@@ -478,8 +479,16 @@ concept before changing its feature. Where the code lives:
   put back where they stood at WATCH, and a spot that was armed is armed
   again (not after a load, a restart, a Go, practice off or run mode). Only
   the place goes back: the inventory, stats and time of day of the restored
-  start stay. A recording with no spot, a spot with no start state and a run
+  start stay. For the whole replay the game's bottom-left lines go off screen
+  (`Game/GameHudLines`, T-1130), and there is no harm while watching: the
+  runner is held in god mode, as in noclip (T-1100). A recording with no
+  spot, a spot with no start state and a run
   spot (its start loads the game's save; T-1099) play in the world as it is.
+  At the title screen there is no world (T-0974): WATCH of a spot with a start
+  state loads the game through it, as a restart from the title does, and the
+  camera comes on once in game; any of those three is refused there ("load a
+  game first"). No place exists to put the runner back to, so the replay ends
+  with them in the game at the spot's start, armed as RESTART leaves it.
   A replay (mock rp / ra / rc / rf / rn; `PracticeRunModule.ReplayBar`):
   keyboard first, no bar buttons - the timeline with the checkpoints and
   the actions as marks (repeats merged with a count, `Data/ReplayActions`),
@@ -492,6 +501,8 @@ concept before changing its feature. Where the code lives:
   column headings always on), ACTIONS lists the actions under their split
   (four at most); the input overlay lights the keys whose game action the
   run held and draws only those the run pressed.
+  While a replay plays the game's own actions do nothing (`Game/ReplayButtons`,
+  T-1102); Esc and the pause menu are left to the game.
   Timing is untouched. While the HUD editor is open the HUD draws
   wherever the runner is (EDIT HUD opens from the title's menu too, and
   it edits what it shows). T-0779 (author, 2026-12-16, the closing review

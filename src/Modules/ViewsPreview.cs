@@ -25,9 +25,8 @@ namespace ForestOverlay.Modules
     // (1080p pixels -> menu units), the same opacity, the same faint share behind
     // scenery, the same speed ramp (Data/SpeedRamp) and the same checkpoint choice
     // (Data/MarkSpec). Its geometry is a fixed sample (Data/ViewsPreviewMath).
-    // The ghost's FIGURE there is a stand-in (DrawFigure, the seam): the player's own
-    // model one to one needs forest-researcher's confirmation of the model (rule 7); in
-    // the live preview the figure is the game's own wire figure (Data/GhostFigure).
+    // The ghost's FIGURE there is a flat stand-in (DrawFigure); in the live preview it is
+    // the player's own model (Game/FigureModel, T-0979), or a stand-in with no player.
     //
     // The 2D one is drawn in two passes: the shapes as one GL triangle batch (PreviewCanvas), then
     // the texts over it (a text draw cannot sit inside an open GL batch).
@@ -413,7 +412,9 @@ namespace ForestOverlay.Modules
             sg.Add(look.View); sg.Add(look.Figure); sg.Add(look.Buildings); sg.Add(look.Events); sg.Add(look.Opacity);
             if (Live(PreviewScene.ReplayPage, frame, sg.Value))
             {
-                Caption_(frame, look.View == 1 ? "First person: the camera is the ghost" : "A sample scene, drawn by the real code");
+                Caption_(frame, look.View == 1 ? "First person: the camera is the ghost"
+                              : look.Figure && !PreviewScene.FigureReal ? "A sample scene (the figure is a stand-in)"
+                              : "A sample scene, drawn by the real code");
                 return;
             }
             Replay2D(frame, look);
@@ -463,9 +464,8 @@ namespace ForestOverlay.Modules
             PreviewCanvas.Quad(x - r * 0.6f, y - r * 1.0f, x + r * 0.6f, y - r * 1.0f, x, y - r * 1.9f, x, y - r * 1.9f, c);
         }
 
-        /// SEAM - the ghost's figure. A flat stand-in (head, body, arms, legs) drawn at a scale of
-        /// the sample's size; the player's own model one to one replaces this body once
-        /// forest-researcher has confirmed the model (rule 7). `x`, `y` are the feet.
+        /// The ghost's figure as a flat stand-in (head, body, arms, legs) at a scale of the
+        /// sample's size: this sample is lines and fills only. `x`, `y` are the feet.
         private static void DrawFigure(float x, float y, float scale, Color c)
         {
             float s = scale * 0.8f;

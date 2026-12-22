@@ -46,6 +46,7 @@ import re
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -329,12 +330,47 @@ def _git_bytes(args):
     return r.stdout if r.returncode == 0 else None
 
 
-def _ids_at(rev):
-    out = _git_bytes(["show", rev + ":tasks/tasks.jsonl"])
-    try:
-        return {t["id"]: t for t in parse(out.decode("utf-8-sig", "replace"))} if out else {}
-    except (TaskError, KeyError, TypeError):
+def _files_at(revs):
+    """{rev: {id: task}} of tasks/tasks.jsonl at each rev, read by one `git cat-file --batch`
+    (T-1054: a `git show` a rev took 0.1 s each, 14 s a command with 42 branches). Most lines are
+    the same on every branch, so each distinct line is parsed once: treat the tasks as read-only.
+    A rev with no file, or one that does not parse, is {}."""
+    revs = list(dict.fromkeys(revs))
+    if not revs:
         return {}
+    r = subprocess.run(["git", "cat-file", "--batch"], cwd=ROOT, capture_output=True, timeout=60,
+                       input="".join("%s:tasks/tasks.jsonl\n" % rev for rev in revs).encode("utf-8"))
+    return _parse_batch(revs, r.stdout if r.returncode == 0 else b"")
+
+
+def _parse_batch(revs, data):
+    """`git cat-file --batch`'s answer for `revs`, in their order: "<sha> blob <size>", the bytes and
+    a newline each, or "<name> missing" (one line)."""
+    out, at, seen = {rev: {} for rev in revs}, 0, {}
+    for rev in revs:
+        end = data.find(b"\n", at)
+        if end < 0:
+            break
+        head = data[at:end].split(b" ")
+        at = end + 1
+        if len(head) < 3 or not head[-1].isdigit():
+            continue
+        size = int(head[-1])
+        body = data[at:at + size].decode("utf-8-sig", "replace")
+        at += size + 1
+        tasks = {}
+        try:
+            for line in body.splitlines():
+                t = seen.get(line)
+                if t is None:
+                    if not line.strip():
+                        continue
+                    t = seen[line] = json.loads(line)
+                tasks[t["id"]] = t
+        except (ValueError, KeyError, TypeError):
+            continue
+        out[rev] = tasks
+    return out
 
 
 def branch_tasks(fetch=True, now=None):
@@ -353,17 +389,20 @@ def branch_tasks(fetch=True, now=None):
                            stdin=subprocess.DEVNULL, timeout=20)
         refs = _git_bytes(["for-each-ref", "--no-merged", "HEAD", "--format=%(refname:short) %(committerdate:unix)",
                            "refs/remotes/origin"])
+        ages = {}
         for row in (refs or b"").decode("utf-8", "replace").splitlines():
             ref, _, when = row.partition(" ")
-            if not ref or ref.endswith("/HEAD"):
-                continue
-            theirs = _ids_at(ref)
-            if not theirs:
-                continue
-            base = (_git_bytes(["merge-base", "HEAD", ref]) or b"").decode().strip()
+            if ref and not ref.endswith("/HEAD"):
+                ages[ref] = (now - int(when)) / 86400.0 if when.strip().isdigit() else 0.0
+        theirs = _files_at(ages)
+        live = [ref for ref in ages if theirs[ref]]
+        with ThreadPoolExecutor(8) as pool:   # one git each, 0.06 s: a few at a time
+            found = pool.map(lambda ref: _git_bytes(["merge-base", "HEAD", ref]), live)
+            bases = {ref: (b or b"").decode().strip() for ref, b in zip(live, found)}
+        at_base = _files_at(b for b in bases.values() if b)
+        for ref, base in bases.items():
             # no merge base (a shallow clone, an unrelated history): which ids are shared is unknown
-            out[ref] = {"tasks": theirs, "shared": set(_ids_at(base)) if base else None,
-                        "age": (now - int(when)) / 86400.0 if when.strip().isdigit() else 0.0}
+            out[ref] = {"tasks": theirs[ref], "shared": set(at_base[base]) if base else None, "age": ages[ref]}
     except (OSError, subprocess.SubprocessError):
         pass
     return out
