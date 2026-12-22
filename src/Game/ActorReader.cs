@@ -12,7 +12,8 @@ namespace ForestOverlay.Game
 {
     // ------------------------------------------------------------------
     // Reads the cannibals near the player, the endgame boss and the
-    // animals near the player (T-1151, the section *animals* below) for the run
+    // animals near the player (T-1151, the section *animals* below; fish and
+    // sharks in slots of their own, T-1255) for the run
     // recorder (T-1074; Data/ActorTrack, docs/decisions.md *Replays:
     // enemies, animals, the boss and breakables*). Read-only: nothing on a
     // cannibal is set, sent or called - a live run's enemies behave as
@@ -563,6 +564,9 @@ namespace ForestOverlay.Game
             s.Floats = shape != null ? shape.Hashes : null;
             int layers = s.An != null ? s.An.layerCount : 0;
             s.S.Anim.Size(shape != null ? layers : 0, shape != null ? shape.Names : NoNames);
+            // Size keeps an array of the same length: nothing of the slot's last actor stays
+            // (a fish taken with its Animator off would carry it until it is on camera).
+            if (s.S.Anim.P != null) Array.Clear(s.S.Anim.P, 0, s.S.Anim.P.Length);
             for (int i = 0; i < s.S.Anim.Layers; i++) { s.S.Anim.Hash[i] = 0; s.S.Anim.Next[i] = 0; s.S.Anim.Rate[i] = 0f; s.S.Anim.Weight[i] = 0f; }
             s.S.Key = go.GetInstanceID();
             s.S.Kind = (boss ? ActorTrack.BossPrefix : animal ? ActorTrack.AnimalPrefix : "") + PrefabName(go.name);

@@ -2178,7 +2178,9 @@ cannibals only; pale, painted, leader and a moving female are not checked.
 ### Fish and sharks as a replay sees them (PC tester-2, read live 2026-12-22; IL the same day; T-1255)
 
 Raw reads: `tasks/notes/pc-2026-12-22zg-tester2/` (b1-fish.txt,
-b1-speared.txt, b2-shark.txt); IL: `tasks/notes/pc-2026-12-22-il/animals.md`.
+b1-speared.txt, b2-shark.txt) on branch claude/project-thread-2v7wed;
+IL: `tasks/notes/pc-2026-12-22-il/animals.md` on claude/project-thread-ocnj0v
+(neither folder is on main until its branch merges).
 
 - In the creatures pool as `fish_large(Clone)005`, `fish_medium`,
   `fish_small`, `shark_base(Clone)001`. One type drives both: `Fish`.
