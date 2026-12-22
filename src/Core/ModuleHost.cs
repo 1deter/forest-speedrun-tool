@@ -568,8 +568,9 @@ namespace ForestOverlay.Core
             if (!RunWindowAllowed()) CloseAllPanels();
 
             // What the window (or freecam) needs from the game this frame.
-            // Only while a player exists: at the title screen there is no
-            // one to hold, and the menu owns the input states itself.
+            // Only while a player exists. At the title screen one is found
+            // too (the menu's FakeCave) but has no controller to lock: a
+            // hold there locks the mouse alone, and HandBack below frees it.
             bool panel = AnyPanelOpen();
             if (panel || PauseOverMode()) _panelFrame = Time.frameCount;
             bool panelHold = panel && AnyPanelWantsPlayerLock();

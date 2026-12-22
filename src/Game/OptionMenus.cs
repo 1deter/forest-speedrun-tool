@@ -25,7 +25,7 @@ namespace ForestOverlay.Game
     // does nothing (OnHiddenArrow).
     // Its collider is about half as high as the bar and ends 5% short of it
     // (189.66 x 20.62 under 200 x 40): WidenGrip makes it the bar's length
-    // by the row's height, so a press anywhere there is the game's own
+    // (and 4% left of it) by the row's height, so a press anywhere there is the game's own
     // click and drag (T-1286, author: hard to grab).
     // NOT YET PROVED LIVE (forest-tester): that a disabled NGUI widget
     // stops drawing and the game re-enables none of them.
