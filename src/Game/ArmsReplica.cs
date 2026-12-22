@@ -9,7 +9,8 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     // A copy of the player's body (player_BASE) with nothing but its
     // animator, renderers and lights, posed from recorded animator state -
-    // the first-person replay's arms (T-0387).
+    // the first-person replay's arms (T-0387) and, seen from outside with its
+    // head and hair (Look, Game/FigureLook), the ghost's figure (T-0979).
     //
     // WHY a copy and not the player: the live player's animator and arms
     // are never touched by a replay. WHY under an inactive holder: the
@@ -23,7 +24,7 @@ namespace ForestOverlay.Game
     // AnimatorOverrideController instance) and avatar, so a recorded
     // state hash plays the same clip. Posing (PoseLayers): per layer
     // SetLayerWeight + Play(hash, layer, normalizedTime) + the blend-tree
-    // floats, and a crossfade replayed as one (CrossFadeInFixedTime), with
+    // floats, and a crossfade replayed as one (CrossFade), with
     // speed 0 between poses so the animator never runs on by itself.
     // ------------------------------------------------------------------
     public sealed class ArmsReplica
@@ -37,6 +38,7 @@ namespace ForestOverlay.Game
         public int Left;
         public float BuildMs;
         public Vector3 CamOffset;   // the view camera from Head, in the camera's frame
+        public readonly FigureLook Look = new FigureLook();   // first person or from outside, opacity, its lights
 
         /// False once a scene load took the copy (it lives in the active scene).
         public bool Alive { get { return Holder != null && Anim != null; } }
@@ -49,7 +51,8 @@ namespace ForestOverlay.Game
             return Head != null ? Head.position + look * CamOffset : (Holder != null ? Holder.transform.position : Vector3.zero);
         }
 
-        /// Shown only in the first-person view.
+        /// Off = the whole copy inactive: it costs nothing, and its animator
+        /// starts over when it comes back.
         public void Show(bool on)
         {
             if (Holder != null && Holder.activeSelf != on) Holder.SetActive(on);
@@ -73,6 +76,10 @@ namespace ForestOverlay.Game
             ArmsReplica r = new ArmsReplica();
             r.Holder = holder;
             r.Body = body;
+            // Where player_BASE hangs under the player (game-notes). Not the live
+            // one's place now: a hit, a climb or a knock-out tilts that.
+            body.transform.localPosition = new Vector3(0f, -ForestOverlay.Data.GhostBody.FeetBelow, 0f);
+            body.transform.localRotation = Quaternion.identity;
             r.Stripped = Strip(body);
             r.Left = Remaining(body);
             if (r.Left > 0)
@@ -86,6 +93,8 @@ namespace ForestOverlay.Game
             CopyPropertyBlocks(src, body);
             PlayerBodyHide.ShowOnCopy(src, body);
             r.MapHeld(src.transform, body.transform);
+            r.FindLeftHand(src.transform, body.transform, log);
+            r.Look.Add(body);
             r.Anim = body.GetComponent<Animator>();
             r.Renderers = body.GetComponentsInChildren<Renderer>(true).Length;
 
@@ -138,8 +147,12 @@ namespace ForestOverlay.Game
 
         /// The recorded pose (AnimTrack.PoseAt) shown now. Each layer is
         /// played from Step before its recorded time; a layer in a crossfade
-        /// plays its source state and gets CrossFadeInFixedTime to the next
-        /// one with a duration that makes Step land on the recorded progress;
+        /// plays its source state and gets CrossFade to the next one with a
+        /// duration that makes Step land on the recorded progress. Everything
+        /// in normalized time by the copy's own state length, read at speed 1:
+        /// a recorded length has the live animator's speed in it, and a fade
+        /// in seconds made from it was up to 43 cm off at speed 1.2 (T-1080,
+        /// live on a cannibal; at speed 0 the length reads as infinite);
         /// then one Update(Step) at speed 1. WHY not Play + Update(0) alone:
         /// a crossfade is two clips blended and Play shows one, so the arms
         /// snapped halfway through it (measured against the live arms:
@@ -147,36 +160,114 @@ namespace ForestOverlay.Game
         public void PoseLayers(ForestOverlay.Data.AnimLayerState[] layers, int[] floatHashes, float[] floats)
         {
             if (Anim == null) return;
-            int n = Math.Min(layers.Length, Anim.layerCount);
+            Pose(Anim, layers, floatHashes, floats);
+            LeftHand(layers);
+        }
+
+        /// The same for any copy's animator: an enemy's or an animal's too (Game/ActorReplica).
+        public static void Pose(Animator anim, ForestOverlay.Data.AnimLayerState[] layers, int[] floatHashes, float[] floats)
+        {
+            if (anim == null) return;
+            int n = Math.Min(layers.Length, anim.layerCount);
             bool fade = false;
             for (int l = 0; l < n; l++)
             {
                 ForestOverlay.Data.AnimLayerState s = layers[l];
                 // Hash 0 = the layer was off in the recording.
-                if (s.Hash == 0) { if (l > 0) Anim.SetLayerWeight(l, 0f); continue; }
-                if (l > 0) Anim.SetLayerWeight(l, s.Weight);
-                Anim.Play(s.Hash, l, s.Time - Step * s.Rate);
+                if (s.Hash == 0) { if (l > 0) anim.SetLayerWeight(l, 0f); continue; }
+                if (l > 0) anim.SetLayerWeight(l, s.Weight);
+                anim.Play(s.Hash, l, s.Time - Step * s.Rate);
                 if (s.Next != 0) fade = true;
             }
             int nf = Math.Min(floatHashes.Length, floats.Length);
-            for (int k = 0; k < nf; k++) Anim.SetFloat(floatHashes[k], floats[k]);
-            Anim.Update(0f);
+            for (int k = 0; k < nf; k++) anim.SetFloat(floatHashes[k], floats[k]);
+            anim.speed = 1f;
+            anim.Update(0f);
             if (fade)
                 for (int l = 0; l < n; l++)
                 {
                     ForestOverlay.Data.AnimLayerState s = layers[l];
                     if (s.Hash == 0 || s.Next == 0) continue;
                     float p = Mathf.Clamp(s.P, 0.01f, 0.999f);
-                    float len = s.NextRate > 0f ? 1f / s.NextRate : 1f;
-                    Anim.CrossFadeInFixedTime(s.Next, Step / p, l, s.NextTime * len - Step);
+                    float len = Mathf.Max(0.01f, anim.GetCurrentAnimatorStateInfo(l).length);
+                    anim.CrossFade(s.Next, Step / p / len, l, s.NextTime - Step * s.NextRate);
                 }
+            anim.Update(Step);
+            anim.speed = 0f;
+        }
+
+        // What the left hand holds hangs under one object (leftHandHeld) the
+        // game itself switches: off while the left arm's layer idles or fades
+        // to idling, on otherwise (playerAnimatorControl.Update, IL 0000-00c2). Copied
+        // once, it kept whatever it was at that moment: every run with a
+        // lighter showed a raised empty fist (T-0977, live 2026-12-22: 89e244a2,
+        // tasks/notes/pc-2026-12-22n-tester2/run.md).
+        private const int LeftArmLayer = 3;
+        private Transform _leftHeld;
+        private int _idleTag;
+
+        private void LeftHand(ForestOverlay.Data.AnimLayerState[] layers)
+        {
+            if (_leftHeld == null || Anim.layerCount <= LeftArmLayer) return;
+            // A layer that was off in the recording has no state to go by, so
+            // the holder is on and the recorded slots alone say what shows (SetHeld).
+            // Only the recorded states count: the copy's controller also starts
+            // fades of its own (its parameters are not the run's), and one to
+            // idling hid run 527's lighter all along (live 2026-12-22, 11634c05).
+            bool on = true;
+            if (layers.Length > LeftArmLayer && layers[LeftArmLayer].Hash != 0)
+            {
+                ForestOverlay.Data.AnimLayerState s = layers[LeftArmLayer];
+                AnimatorStateInfo now = Anim.GetCurrentAnimatorStateInfo(LeftArmLayer);
+                if (now.fullPathHash == s.Hash && now.tagHash == _idleTag) on = false;
+                else if (s.Next != 0 && Anim.IsInTransition(LeftArmLayer))
+                {
+                    AnimatorStateInfo next = Anim.GetNextAnimatorStateInfo(LeftArmLayer);
+                    if (next.fullPathHash == s.Next && next.tagHash == _idleTag) on = false;
+                }
+            }
+            if (_leftHeld.gameObject.activeSelf != on) _leftHeld.gameObject.SetActive(on);
+        }
+
+        private void FindLeftHand(Transform srcRoot, Transform copyRoot, ManualLogSource log)
+        {
+            try
+            {
+                const BindingFlags f = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+                Type local = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
+                object setup = local == null ? null : local.GetField("ScriptSetup").GetValue(null);
+                object control = local == null ? null : local.GetField("AnimControl").GetValue(null);
+                Transform held = setup == null ? null : setup.GetType().GetField("leftHandHeld", f).GetValue(setup) as Transform;
+                string rel = held == null || control == null ? null : RelativePath(srcRoot, held);
+                if (string.IsNullOrEmpty(rel)) { if (log != null) log.LogWarning("Arms replica: the left hand's holder was not found; what it holds may not show."); return; }
+                _idleTag = (int)control.GetType().GetField("idleHash", f).GetValue(control);
+                _leftHeld = copyRoot.Find(rel);
+                if (_leftHeld != null) _leftHeld.gameObject.SetActive(true);
+            }
+            catch (Exception ex) { if (log != null) log.LogWarning("Arms replica: the left hand's holder could not be read (" + ex.GetType().Name + " " + ex.Message + ")."); }
+        }
+
+        private static readonly int OverallSpeedId = Animator.StringToHash("overallSpeed");
+        private static readonly int ForwardSpeedId = Animator.StringToHash("vSpeed");
+        private static readonly int SideSpeedId = Animator.StringToHash("hSpeed");
+
+        /// A run with no recorded animation (T-0979): the game's own idle /
+        /// walk / run from the speed floats (Data/GhostBody.Gait), run on by
+        /// `dt` seconds of the replay's time (0 = it stands still, paused).
+        public void Walk(float overall, float forward, float side, float dt)
+        {
+            if (Anim == null || dt <= 0f) return;
+            Anim.SetFloat(OverallSpeedId, overall);
+            Anim.SetFloat(ForwardSpeedId, forward);
+            Anim.SetFloat(SideSpeedId, side);
             Anim.speed = 1f;
-            Anim.Update(Step);
+            Anim.Update(dt);
             Anim.speed = 0f;
         }
 
         public void Destroy()
         {
+            Look.Destroy();
             if (Holder != null) UnityEngine.Object.Destroy(Holder);
             Holder = null;
             Body = null;
@@ -198,6 +289,7 @@ namespace ForestOverlay.Game
                 for (int i = 0; i < itemIds.Length; i++) if (itemIds[i] == kv.Key) on = true;
                 if (kv.Value != null && kv.Value.activeSelf != on) kv.Value.SetActive(on);
             }
+            Look.Changed();
         }
 
         /// Copies the held models of these items now (when the replay
@@ -299,6 +391,7 @@ namespace ForestOverlay.Game
                     copy.transform.localPosition = (Vector3)_fpPos.GetValue(fp, null);
                     copy.transform.localRotation = (Quaternion)_fpRot.GetValue(fp, null);
                     _held[id] = copy;
+                    Look.Add(copy);
                 }
                 UnityEngine.Object.Destroy(temp);
             }

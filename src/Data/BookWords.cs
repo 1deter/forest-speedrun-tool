@@ -8,21 +8,20 @@ namespace ForestOverlay.Data
     // survival book's to-do tasks by a neutral key (src/Game/SurvivalBookReader
     // maps the game's fields to the keys; no game name lives here, rule 1).
     // That DrawingPickUp._id indexes Prefabs.TimmyDrawingsMats is from IL
-    // (src/Game/DrawingsReader.cs); WHICH drawing each id is, is only the
-    // mock's, so the names are off (DrawingsNamed) until the bridge read in
-    // tasks/notes/T-0910.md confirms them (rule 7). The to-do wording is the
-    // book's own text, read live (T-0921). Pure, tested.
+    // (src/Game/DrawingsReader.cs); which drawing each id is was read live
+    // (T-1004, game-notes *The to-do wording and Timmy's drawings*). The
+    // to-do wording is the book's own text, read live (T-0921). Pure, tested.
     // ------------------------------------------------------------------
     public static class BookWords
     {
-        /// The one switch for the mock's drawing names: false until each id's drawing is read in game.
-        public const bool DrawingsNamed = false;
+        /// The one switch for the drawing names (read in game, T-1004).
+        public const bool DrawingsNamed = true;
 
-        /// The eight drawings' ids in the mock's order (the game's materials 4 and 7 are not drawings in the list, per the mock: unconfirmed).
+        /// The ids of the eight drawings that have a pickup in the world (0, 4 and 7 have none; read live, T-1004).
         public static readonly int[] DrawingIds = { 1, 2, 3, 5, 6, 8, 9, 10 };
         private static readonly string[] DrawingNames =
         {
-            "Cannibal", "Plane taking off", "Cave barricade", "Red man", "Sinkhole", "Rebreather", "Vault door", "Timmy and dad"
+            "Cannibal", "Cave barricade", "Plane taking off", "Red man", "Sinkhole", "Rebreather", "Vault door", "Timmy and dad"
         };
 
         /// "Drawing 3" for a drawing's id; with DrawingsNamed on and the id in the list, "3 Cave barricade".

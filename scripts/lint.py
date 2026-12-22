@@ -990,7 +990,7 @@ REGISTRY_PAGE_FILES = (
     "src/Modules/SettingsModule.Pages.cs", "src/Modules/DeathReloadModule.cs", "src/Modules/DeathModule.cs",
     "src/Modules/InventoryToolsModule.cs", "src/Modules/SavestateModule.cs", "src/Modules/PaintModule.cs",
     "src/Modules/PracticeRunModule.ViewsPages.cs", "src/Modules/DebugViewModule.cs",
-    "src/Modules/RunTimerModule.Splits.cs", "src/Modules/RunResultsModule.cs", "src/Modules/InputOverlayModule.cs",
+    "src/Modules/RunTimerModule.Body.cs", "src/Modules/RunTimerModule.EditPage.cs", "src/Modules/RunResultsModule.cs", "src/Modules/InputOverlayModule.cs",
     "src/Core/HudWidgets.Pages.cs", "src/Core/HudWidgets.Rows.cs",
     "src/Modules/PracticeModule.Edit.cs", "src/Modules/PracticeRunModule.Edit.cs",
 )

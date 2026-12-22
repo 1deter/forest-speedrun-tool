@@ -1,0 +1,60 @@
+tp 650 97 -693
+wait 3
+restart s-3df2212d7131
+wait 1.5
+get static:ForestOverlay.Game.BuildWatch Recording
+call static:RD51Bu Put 650 -686 0
+wait 0.6
+get static:ForestOverlay.Game.BuildWatch Recording
+call static:RD51Bu Make WallEx
+wait 0.8
+press Fire1 3
+wait 0.4
+call static:RD51Bu Yaw 330
+wait 0.5
+press Fire1 3
+wait 0.3
+press Build 3
+wait 1
+call static:RD51Bu Put 662 -700 60
+call static:RD51Bu Make Floor
+wait 0.8
+call static:RD51Bu Points 668,96,-692/676,96,-692/676,96,-700/668,96,-700/668,96,-692
+wait 0.4
+call static:RD51Bu Place
+wait 1
+call static:RD51Bu Put 640 -700 270
+call static:RD51Bu Make Stairs
+wait 0.8
+call static:RD51Bu Points 632,97.5,-700/632,93.2,-692
+wait 0.4
+call static:RD51Bu Place
+wait 1
+call static:RD51Bu Put 640 -715 200
+call static:RD51Bu Make StickFence
+wait 0.8
+press Fire1 3
+wait 0.4
+call static:RD51Bu Yaw 230
+wait 0.5
+press Fire1 3
+wait 0.3
+press Build 3
+wait 1
+call static:RD51Bu Put 655 -715 160
+call static:RD51Bu Make LogCabin
+wait 0.8
+call static:RD51Bu Place
+wait 1
+call static:RD51Bu ListC
+shot e0
+wait 1
+call static:RD51Bu Build
+wait 2
+call static:RD51Bu ListC
+shot e1
+call static:RD51Bu Put 650 -650 180
+wait 1
+shot e2
+call static:RD51Bu Put 650 -640 180
+wait 2

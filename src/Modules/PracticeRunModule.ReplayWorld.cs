@@ -15,6 +15,11 @@ namespace ForestOverlay.Modules
     // runner is put back where they stood, and armed again if they were. A
     // run with no spot, or a spot with no start state, plays in the world as
     // it is, as before. Refused while a timed run is going.
+    //
+    // At the title screen there is no world (T-0974): a spot with a start
+    // state loads the game through it, as a restart from the title does, and
+    // anything else is refused ("load a game first"). There is no place to go
+    // back to afterwards: the runner stays in the game at the spot's start.
     // ------------------------------------------------------------------
     public sealed partial class PracticeRunModule
     {
@@ -31,6 +36,9 @@ namespace ForestOverlay.Modules
 
         private PracticeModule.Place _before;
         private bool _placeKept;
+        private bool _fromTitle;          // WATCH was pressed at the title: _placeKept has no place in _before
+        private Segment _titleSpot;       // ... the spot whose start the runner ends at
+        private CaveState _titleCave;     // ... and the cave state its restore left
         private bool _ownRestore;         // the restart starting now is this module's own
         private bool _watchPending;
         private float _watchPendingUntil;
@@ -54,8 +62,18 @@ namespace ForestOverlay.Modules
             if (_watchPending) { _watchPending = false; _placeKept = false; }   // that load never finished: its place is stale
 
             string why = _practice == null ? "no spot" : _practice.NoReplayStart(spot);
-            if (why == null && PlayerRef.AtTitleScreen) why = "at the title screen";
-            if (why != null)
+            bool atTitle = PlayerRef.AtTitleScreen;
+            // No world to play in (the title's own scene has a "player" and a
+            // camera). Run spots and new-game runs are refused here too until
+            // their replay loads a fresh game under the cover (T-1099).
+            WatchStart how = ReplayWorld.StartFor(why == null, atTitle);
+            if (how == WatchStart.LoadAGameFirst)
+            {
+                Ctx.Log.LogInfo("Replay camera: not started at the title screen - " + why + "; load a game first.");
+                CamRefused("Load a game first.", "load a game first");
+                return false;
+            }
+            if (how == WatchStart.AsItIs)
             {
                 PutRunnerBack();   // another replay's place, when this one followed it
                 if (spot != null) Ctx.Log.LogInfo("Replay camera: playing in the world as it is - " + why + ".");
@@ -67,8 +85,11 @@ namespace ForestOverlay.Modules
             if (!CanRestoreFor(take)) { PutRunnerBack(); return false; }
             if (!_placeKept)
             {
-                _before = _practice.HerePlace("a replay");
-                _armedBefore = _timer.Run.Recorder.State == RunRecorder.RunState.Armed ? _timer.Segment : null;
+                // At the title the player is the menu's own stand-in: no place to keep.
+                _fromTitle = atTitle;
+                _titleSpot = null;
+                if (!atTitle) _before = _practice.HerePlace("a replay");
+                _armedBefore = !atTitle && _timer.Run.Recorder.State == RunRecorder.RunState.Armed ? _timer.Segment : null;
                 _armSourceBefore = _timer.ArmSource;
                 _placeKept = true;
             }
@@ -77,11 +98,12 @@ namespace ForestOverlay.Modules
             _watchPending = true;
             _watchPendingUntil = Time.realtimeSinceStartup + WatchLoadTimeout;
             SetCamStatus("Loading the spot's start...");
-            Ctx.Log.LogInfo("Replay camera: restoring the start state of '" + spot.Id + "' before playing, from " + _before.Cave.Describe() + ".");
+            Ctx.Log.LogInfo("Replay camera: restoring the start state of '" + spot.Id + "' before playing, from " +
+                            (atTitle ? "the title screen" : _before.Cave.Describe()) + ".");
             _ownRestore = true;
             try
             {
-                _practice.RestoreForReplay(spot, delegate(string error) { StartAfterRestore(seq, take, compared, logName, error); });
+                _practice.RestoreForReplay(spot, delegate(string error) { StartAfterRestore(seq, take, compared, spot, logName, error); });
             }
             finally { _ownRestore = false; }
             return _camOn || _watchPending;
@@ -104,16 +126,31 @@ namespace ForestOverlay.Modules
                 if (_timer.Segment == null) { CamRefused("No timed segment - Go to one in the Practice tab first.", "no timed spot, go to one first"); return false; }
                 if (_timer.ReferenceAttempt == null || _timer.ReferenceAttempt.Samples.Count < 2) { CamRefused("No comparison run to watch - finish a run of this segment first (or pick another Compare to).", "no comparison run yet"); return false; }
             }
-            if (!Ctx.Player.Found || Camera.main == null) { SetCamStatus("No player yet."); return false; }
+            // At the title both are the menu's and say nothing; the load brings the real ones.
+            if (!PlayerRef.AtTitleScreen && (!Ctx.Player.Found || Camera.main == null)) { SetCamStatus("No player yet."); return false; }
             if (DrawTarget.FreeCam != null) { SetCamStatus("Switch the freecam off first."); return false; }
             if (_practice.ReplayStartBusy) { SetCamStatus("A savestate action is still running."); return false; }
             return true;
         }
 
-        private void StartAfterRestore(int seq, bool take, Attempt compared, string logName, string error)
+        private void StartAfterRestore(int seq, bool take, Attempt compared, Segment spot, string logName, string error)
         {
             if (seq != _watchSeq || !_watchPending) return;   // a restart or a Go since
             _watchPending = false;
+            if (PlayerRef.AtTitleScreen)
+            {
+                // The load from the title did not happen: never a camera over the title's scene.
+                _placeKept = false;
+                Ctx.Log.LogWarning("Replay camera: not started - still at the title screen (" + (error ?? "no load") + ").");
+                SetCamStatus("Load a game first.");
+                Ctx.Notice.Show(NoticeKind.NotDone, "REPLAY NOT STARTED", "load a game first");
+                return;
+            }
+            if (_fromTitle)
+            {
+                _titleSpot = spot;
+                _titleCave = _practice.CaveNow();
+            }
             if (error != null)
             {
                 Ctx.Log.LogWarning("Replay camera: start state not restored - " + error + "; playing in the world as it is.");
@@ -177,8 +214,32 @@ namespace ForestOverlay.Modules
             // The cave switch below is read next frame, with the camera already
             // off: the timer drops events a little longer.
             _quietUntil = Time.frameCount + 2;
+            if (_fromTitle) { StayAtStart(); return; }
             Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(_before) + ".");
             ArmAgain();
+        }
+
+        /// Loaded from the title for the replay: no place to go back to, so the
+        /// runner ends at the spot's start as a RESTART from the title leaves it,
+        /// teleported and armed (the wait for the first input where the start is
+        /// that). Arming starts no run: the start has not been crossed, and no
+        /// run spot comes here (refused at the title).
+        private void StayAtStart()
+        {
+            Segment s = _titleSpot;
+            _titleSpot = null;
+            if (s == null || !s.HasSpawn)
+            {
+                Ctx.Log.LogInfo("Replay camera: left where the start state puts you - no spawn point.");
+                return;
+            }
+            if (!_practice.CaveNow().Same(_titleCave)) _practice.SwitchCave(_titleCave);
+            Ctx.Log.LogInfo("Replay camera: at the start of '" + s.Id + "' - loaded from the title screen, no place to go back to.");
+            _ownRestore = true;   // this placement is the replay's own: nothing to leave
+            // Always the full placement (cave, area, death, rope and ride clean-ups), as the
+            // in-game put-back does: the replay may have switched caves or loaded the lab.
+            try { _practice.ArriveAsRestart(s, true); }
+            finally { _ownRestore = false; }
         }
 
         /// Armed before WATCH: armed again as RESTART arms (PlaceAtSpot, and the

@@ -24,6 +24,8 @@ namespace ForestOverlay.Data
         /// The tab row is centred on this line, so a smaller tab size keeps the space above and below even.
         public const float TabCentre = 84.5f;
         public const float ContentTop = 126f;
+        /// Where the tab names begin, in screen pixels: the largest tab size's line (a notice stays above it).
+        public static float TabsTextTop(int screenH) { return (TabCentre - MenuTabs.Sizes[0] * 0.5f) * Scale(screenH); }
         /// A mock's pixels (the T-0712 stage, 1920x1080) in units.
         public const float PxPerUnit = 1.35f;
         public static float Units(float mockPx) { return mockPx / PxPerUnit; }
@@ -149,6 +151,9 @@ namespace ForestOverlay.Data
             return first < 0 ? 0 : first > max ? max : first;
         }
 
+        /// The row Enter takes from a list that scrolls: the first on screen, -1 when it is empty (T-1050).
+        public static int EnterRow(int first, int total, int visible) { return total <= 0 ? -1 : Clamp(first, total, visible); }
+
         /// The wheel's rows: IMGUI reports about 3 per notch and sums notches
         /// in one frame; down (positive) is further down the list. One notch = one row.
         public static int WheelRows(float deltaY)
@@ -233,6 +238,35 @@ namespace ForestOverlay.Data
         public static bool FitsBeside(float textWidth, float free, float gap)
         {
             return free > 0f && textWidth + gap <= free;
+        }
+
+        /// The " 12" a name ends in ("Checkpoint 12"), or "": kept after the "..." of a cut name so
+        /// numbered names still differ.
+        public static string NumberTail(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return "";
+            int i = text.Length;
+            while (i > 0 && text[i - 1] >= '0' && text[i - 1] <= '9') i--;
+            if (i == text.Length || i < 2 || text[i - 1] != ' ') return "";
+            return text.Substring(i - 1);
+        }
+
+        /// A name cut to `room`: the number it ends in stays after the dots ("Check... 12") while that
+        /// fits, else the plain cut, else nothing; what comes back is never wider than the room.
+        public static string NumberedEllipsis(string text, float room, Func<string, float> width)
+        {
+            if (string.IsNullOrEmpty(text) || width(text) <= room) return text ?? "";
+            string tail = NumberTail(text);
+            if (tail.Length > 0)
+            {
+                string head = text.Substring(0, text.Length - tail.Length);
+                for (int len = head.Length - 1; len >= 1; len--)
+                {
+                    string cut = head.Substring(0, len).TrimEnd() + "..." + tail;
+                    if (width(cut) <= room) return cut;
+                }
+            }
+            return EllipsisOr(text, room, width, "");
         }
 
         public static string Ellipsis(string text, float room, Func<string, float> width)

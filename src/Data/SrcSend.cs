@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace ForestOverlay.Data
 {
@@ -237,6 +238,15 @@ namespace ForestOverlay.Data
         public const string KeyNotAccepted = "Key not accepted";
         public const string NoAnswerWords = "no answer";
 
+        // "Invalid API key", "X-API-Key", "apikey", "api_key"; not "keyboard" or "monkey"
+        private static readonly Regex NamesKey = new Regex(@"(?<![a-z])(api)?keys?(?![a-z])", RegexOptions.IgnoreCase);
+
+        /// speedrun.com itself answered 401, or 403 in its own JSON: the key may be the reason.
+        public static bool KeyRefused(long code, string body)
+        {
+            return code == 401 || (code == 403 && JsonLite.Parse(body) != null);
+        }
+
         /// POST /runs's answer. `error`: the transport's error (no answer at all) or null.
         public static Answer Read(long code, string body, string error)
         {
@@ -250,9 +260,10 @@ namespace ForestOverlay.Data
             }
             // 401, or a 403 that names the key: the key is not taken. Another 403 (a banned account, sends locked)
             // is speedrun.com refusing this send with a good key: its own words, the key kept (checker, T-1010).
-            if (code == 401 || (code == 403 && (Problems(v).Length == 0 || Problems(v).IndexOf("key", StringComparison.OrdinalIgnoreCase) >= 0)))
+            // A 403 that is no JSON is a page from something in between (a proxy, Cloudflare): no answer (T-1051).
+            if (KeyRefused(code, body) && (code == 401 || Problems(v).Length == 0 || NamesKey.IsMatch(Problems(v))))
             { a.Kind = Outcome.KeyBad; a.Reason = KeyNotAccepted; return a; }
-            if (code == 0 || (code >= 500 && v == null))
+            if (code == 0 || (v == null && (code >= 500 || code == 403)))
             {
                 a.Kind = Outcome.NoAnswer;
                 a.Reason = NoAnswerWords;

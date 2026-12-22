@@ -53,6 +53,14 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void EnterPlays_ButNeverRestartsAnOpenAttempt()
+        {
+            Assert.True(CategoryList.EnterPlays("", false));
+            Assert.False(CategoryList.EnterPlays("", true));
+            Assert.False(CategoryList.EnterPlays(CategoryList.NotYet, false));
+        }
+
+        [Fact]
         public void Group_ByTheEnd()
         {
             Assert.Equal(0, CategoryList.GroupOf(NewGame()));

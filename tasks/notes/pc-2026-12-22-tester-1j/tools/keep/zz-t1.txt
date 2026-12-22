@@ -1,0 +1,16 @@
+﻿[segment]
+id       = zzt73
+name     = zz backdrop
+category = zz
+spawn    = 808.55 85.41 621.46 90.00 0.00
+start    = zone 814.59 86.20 621.46 3.00
+check    = zone 822.00 86.70 621.20 3.00
+split    = Checkpoint past the plane 1
+check    = zone 831.95 87.50 620.12 3.00
+split    = Checkpoint past the plane 2
+check    = zone 841.00 87.40 619.80 3.00
+split    = WWWWWWWWWWWWWWWWWWWWWWWWWWWW 12
+check    = zone 851.00 87.00 619.30 3.00
+split    = Overlongsplitnamewithoutanyspaces
+end      = zone 861.34 86.64 618.83 3.00
+split    = Finish

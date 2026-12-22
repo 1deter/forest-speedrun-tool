@@ -202,14 +202,6 @@ namespace ForestOverlay.Modules
             return WinPx.Button(r, GUIContent.none, _mFlat);
         }
 
-        private static void MFill(Rect r, Color c)
-        {
-            Color was = GUI.color;
-            GUI.color = c;
-            WinPx.DrawTexture(r, Texture2D.whiteTexture);
-            GUI.color = was;
-        }
-
         private static void MFrameRect(Rect r, Color c)
         {
             Color was = GUI.color;
@@ -220,7 +212,6 @@ namespace ForestOverlay.Modules
 
         // --- the tab row: sizes and places, measured when anything they depend on changes ---
 
-        private readonly List<string> _tabRaw = new List<string>();
         private float[][] _tabW = new float[MenuTabs.Sizes.Length][];
         private float[] _tabX = new float[0];
         private int _tabStep, _tabCount = -1;
@@ -371,13 +362,7 @@ namespace ForestOverlay.Modules
             else
             {
                 if (_active >= tabs.Count) _active = 0;
-                // The upper-case titles are rebuilt only when a tab's title changes (no string per OnGUI event).
-                for (int i = 0; i < tabs.Count; i++)
-                {
-                    string raw = tabs[i].TabTitle;
-                    if (i >= _tabLabels.Count) { _tabLabels.Add(new GUIContent(raw.ToUpperInvariant())); _tabRaw.Add(raw); }
-                    else if (!string.Equals(_tabRaw[i], raw)) { _tabRaw[i] = raw; _tabLabels[i].text = raw.ToUpperInvariant(); }
-                }
+                SyncTabLabels(tabs);
                 MeasureTabs(tabs.Count, cw);
                 int size = MenuTabs.Sizes[_tabStep];
                 float top = MenuFrame.TabCentre - 24.5f;
@@ -399,7 +384,7 @@ namespace ForestOverlay.Modules
                 // only (T-0812: no click, wheel or key reaches it), the tabs are dead and BACK is hidden.
                 bool boxOn = FeatureBoxOn, moduleBox = !boxOn && MenuBox != null && MenuBox.BoxOpen;
                 if (boxOn || moduleBox) DrawPageUnderBox(tabs[_active], new Rect(0f, 0f, body.width, body.height), false);
-                else tabs[_active].DrawTab(new Rect(0f, 0f, body.width, body.height));
+                else DrawTabPage(tabs[_active], new Rect(0f, 0f, body.width, body.height));
                 WinPx.EndGroup();
                 if (moduleBox) MenuBox.DrawBox(sw, MenuFrame.Height);   // a module's box over the whole frame, its shade its own (T-1010)
                 if (boxOn)

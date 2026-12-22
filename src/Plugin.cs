@@ -33,7 +33,7 @@ namespace ForestOverlay
     {
         public const string PluginGuid = "com.deter.forestoverlay";
         public const string PluginName = "ForestOverlay";
-        public const string PluginVersion = "0.24.488";
+        public const string PluginVersion = "0.24.489";
 
         private const KeyCode ToggleHudKeyDefault = KeyCode.F5;
 
@@ -50,6 +50,7 @@ namespace ForestOverlay
         private PracticeState _practice;
         private ExternalModWatch _modWatch;
         private readonly Notice _notice = new Notice();
+        private const float NoticeHoldMax = 90f;
         private NoticeView _noticeView;
         private GameEvents _events;
         private WorldEvents _worldEvents;
@@ -177,6 +178,7 @@ namespace ForestOverlay
 #endif
                 // A notice's key cap is the window key as bound (T-0761).
                 _notice.WindowKey = WindowKey;
+                _notice.Hold();   // what the modules say while the game starts waits for the title screen (T-1053)
                 // The practice file beside this one, if its version is ours (T-0474).
                 IModulePack pack = PracticePack.Load(ctx.PluginPath, _host.Profile == ModuleProfile.Race, Logger);
                 if (PracticePack.State == Data.PackState.OtherVersion)
@@ -266,6 +268,8 @@ namespace ForestOverlay
                 if (_host == null) return;
 
                 _player.Tick();
+                // the title screen is up, or (a scene the tool does not know) it is long past
+                if (_notice.Held && (PlayerRef.AtTitleScreen || Time.realtimeSinceStartup > NoticeHoldMax)) _notice.Release();
 
                 // Before modules, so a split fires in the frame its
                 // cutscene flag rose.

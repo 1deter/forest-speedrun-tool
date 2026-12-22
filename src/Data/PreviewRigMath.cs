@@ -139,6 +139,10 @@ namespace ForestOverlay.Data
 
         public const float Fov = 50f;
 
+        /// The sample's houses and path are for a body ReplayCamera.DefaultHeight tall; the
+        /// game's is GhostBody.Height: the figure, and the chase behind it, are scaled by this.
+        public const float FigureScale = ReplayCamera.DefaultHeight / GhostBody.Height;
+
         /// A fixed viewpoint: position and the point looked at.
         public static void WorldView(out float px, out float py, out float pz, out float tx, out float ty, out float tz)
         {
@@ -178,7 +182,13 @@ namespace ForestOverlay.Data
                 c.Pitch = 0f; c.Yaw = 0f;
                 ReplayCamera.LookAt(c.Position, new UnityEngine.Vector3(gx, 1f, gz + 2f), ref c.Pitch, ref c.Yaw);
             }
-            else c = ReplayCamera.Chase(g);
+            else
+            {
+                // The real chase around the body's middle, at the sample's scale.
+                g.P.y = GhostBody.FeetBelow * FigureScale;
+                c = ReplayCamera.Chase(g);
+                c.Position = g.P + (c.Position - g.P) * FigureScale;
+            }
             px = c.Position.x; py = c.Position.y; pz = c.Position.z;
             pitch = c.Pitch; yaw = c.Yaw;
         }
@@ -188,7 +198,7 @@ namespace ForestOverlay.Data
         {
             float x, y, z;
             PathPoint(ViewsPreviewMath.GhostAt + 3, out x, out y, out z);
-            if (which == 0) { cx = x + 6f; cy = 1.6f; cz = z + 1f; sx = 4.5f; sy = 3.2f; sz = 4f; }
+            if (which == 0) { cx = x + 4.6f; cy = 1.6f; cz = z + 1f; sx = 4.5f; sy = 3.2f; sz = 4f; }
             else { cx = x - 6f; cy = 1f; cz = z + 3f; sx = 2.6f; sy = 2f; sz = 2.6f; }
         }
 

@@ -45,6 +45,8 @@
     <PracticeSources Include="$(RepoRoot)src/Game/ActorCast.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ActorReplica.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ArmsReplica.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/FigureLook.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/FigureModel.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BlueprintKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BookClose.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BookPages.cs" />
@@ -58,6 +60,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/EnemyKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FireKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FullCapacityWatch.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/GameHudLines.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/GameSave.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/GreebleKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/KeypadDoorKeeper.cs" />
@@ -71,7 +74,11 @@
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerHold.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerBodyHide.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerKeep.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/BuildingPieceReader.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/ReplayBuildings.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/ReplayButtons.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayDraw.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SampleHouses.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SavestateBridge.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SlidingDoorKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SlotInfoGuard.cs" />

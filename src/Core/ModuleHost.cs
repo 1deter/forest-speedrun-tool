@@ -324,9 +324,8 @@ namespace ForestOverlay.Core
                 finally { _ctx.Config.SaveOnConfigSet = saveEach; }
                 _ctx.Log.LogInfo("Fresh slate: the HUD, timer and finish screen back to the default look, " + keys + " key setting(s) back to default" +
                                  (kept != null ? "; the old HUD profiles are in " + kept : "") + ".");
-                // One toast at a time: one already up (the practice file's
-                // version) keeps its place; the log has this one.
-                if (!_ctx.Notice.Active) _ctx.Notice.Show(NoticeKind.Happened, "NEW LOOK", FreshSlateWhy, 10f);
+                // Under the practice file's version notice, when that waits too (up to three stack).
+                _ctx.Notice.Show(NoticeKind.Happened, "NEW LOOK", FreshSlateWhy, 10f);
             }
             stamp.Value = FreshSlate.Current;   // saves the file (the keys with it)
         }

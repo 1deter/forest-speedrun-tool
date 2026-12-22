@@ -1,0 +1,52 @@
+== 0_mutant_male0170.txt
+0.81 NEW ROOT soundDetectGo(Clone) on True 0.0 m
+== 10_mutant_male0120.txt
+0.74 OFF in [] hp 52 shown 5 bodies kin 4 free 0 anim off at (635.3, 92.8, -675.2)
+0.74 NEW ROOT maleExploded2(Clone) on True 0.0 m
+== 11_mutant_male0110.txt
+== 12_mutant_male0100.txt
+11.11 NEW ROOT TeethPickup_Dynamic(Clone) on True 3.1 m
+13.01 NEW ROOT soundDetectGo(Clone) on True 0.0 m
+== 13_mutant_female0040.txt
+0.86 NEW ROOT TeethPickup_Dynamic(Clone) on True 2.9 m
+1.76 on in [activeCannibals ] hp 0 shown 4 bodies kin 4 free 0 state -261657541 burnLoop2 -> death False at (650.7, 92.8, -689.7)
+1.98 on in [activeCannibals ] hp 0 shown 4 bodies kin 4 free 0 state 420524202 burnToDeath death False at (650.3, 92.8, -689.1)
+2.26 on in [] hp 0 shown 4 bodies kin 4 free 0 state 420524202 burnToDeath death False at (649.8, 92.8, -688.6)
+2.27 on in [] hp 0 shown 4 bodies kin 8 free 14 state 420524202 burnToDeath death False at (649.8, 92.8, -688.6)
+3.38 on in [] hp 1 shown 4 bodies kin 8 free 14 state 420524202 burnToDeath death False at (647.7, 92.8, -687.9)
+4.87 on in [] hp 2 shown 4 bodies kin 8 free 14 state 420524202 burnToDeath death False at (647.4, 92.8, -687.8)
+6.16 NEW ROOT mutant_female_Dummy(Clone) on True 0.0 m
+6.23 OFF in [] hp 38 shown 4 bodies kin 8 free 14 anim off at (647.4, 92.8, -687.8)
+11.11 NEW ROOT TeethPickup_Dynamic(Clone) on True 3.5 m
+== 1_mutant_male0160.txt
+== 2_mutant_baby0040.txt
+0.71 OFF in [] hp 5 shown 1 bodies kin 2 free 1 anim off at (650.1, 92.8, -674.8)
+0.71 NEW ROOT mutant_baby_RAGDOLL(Clone) on True 0.0 m
+2.49 NEW ROOT MaleCreepy_RAGDOLL(Clone) on True 3.9 m
+== 3_mutant_creepy_fat0010.txt
+0.67 on in [] hp -4800 shown 1 bodies kin 5 free 0 state -1537512423 turnRight90 -> death True at (632.3, 92.1, -654.9)
+0.78 on in [] hp -4800 shown 1 bodies kin 5 free 0 state -1484527663 deathStanding death True at (632.4, 92.1, -654.9)
+2.24 OFF in [] hp 200 shown 1 bodies kin 5 free 0 anim off at (635.3, 92.1, -654.2)
+2.24 NEW ROOT fat_creepy_RAGDOLL(Clone) on True 0.0 m
+== 4_female_creepy0010.txt
+0.63 OFF in [] hp 175 shown 1 bodies kin 6 free 0 anim off at (666.8, 90.9, -653.0)
+0.63 NEW ROOT female_creepy_RAGDOLL(Clone) on True 0.0 m
+== 5_male_creepy0010.txt
+0.59 on in [] hp -4800 shown 1 bodies kin 5 free 0 state -1447256794 runBase -> death True at (649.1, 92.7, -679.6)
+0.71 on in [] hp -4800 shown 1 bodies kin 5 free 0 state -280640583 toDeath death True at (648.9, 92.7, -679.9)
+2.49 OFF in [] hp 200 shown 1 bodies kin 5 free 0 anim off at (647.5, 92.7, -677.7)
+2.49 NEW ROOT MaleCreepy_RAGDOLL(Clone) on True 0.0 m
+== 6_mutant_female0050.txt
+== 7_mutant_male0150.txt
+0.55 on in [activeCannibals ] hp -4957 shown 3 bodies kin 4 free 0 state 1087174470 skinnyIdle1 -> death False at (651.2, 92.8, -671.1)
+0.71 on in [activeCannibals ] hp -4957 shown 3 bodies kin 4 free 0 state 988612870 deathFallBack2 death False at (651.1, 92.8, -670.9)
+1.04 on in [] hp -4957 shown 3 bodies kin 4 free 0 state 988612870 deathFallBack2 death False at (651.3, 92.8, -669.8)
+1.05 on in [] hp -4957 shown 3 bodies kin 8 free 14 state 988612870 deathFallBack2 death False at (651.3, 92.8, -669.7)
+1.84 on in [] hp -4956 shown 3 bodies kin 8 free 14 state 988612870 deathFallBack2 death False at (651.4, 92.8, -668.5)
+3.34 on in [] hp -4955 shown 3 bodies kin 8 free 14 state 988612870 deathFallBack2 death False at (651.4, 92.8, -668.5)
+4.84 on in [] hp -4954 shown 3 bodies kin 8 free 14 state 988612870 deathFallBack2 death False at (651.4, 92.8, -668.5)
+5.27 NEW ROOT mutant_male_Dummy(Clone) on True 0.0 m
+5.35 OFF in [] hp 43 shown 3 bodies kin 8 free 14 anim off at (651.4, 92.8, -668.5)
+== 8_mutant_male0140.txt
+10.19 NEW ROOT TeethPickup_Dynamic(Clone) on True 3.8 m
+== 9_mutant_male0130.txt

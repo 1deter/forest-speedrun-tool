@@ -103,8 +103,17 @@ namespace ForestOverlay.Core
         // the top of the frame being drawn (BlockFrame): its first row draws no rule either (T-0900)
         private static float _pageTop = float.NaN;
 
-        /// A frame starts drawing with its first row at `y` (NaN: none is drawing).
-        public static void PageTop(float y) { _pageTop = y; }
+        /// A frame starts drawing with its first row at `y` (NaN: none is drawing). The last
+        /// band is forgotten with it: it was another frame's, in that frame's units (T-1049: a
+        /// page lost a row's rule where another page's band had ended).
+        public static void PageTop(float y) { _pageTop = y; ForgetBand(); }
+
+        /// The next row is under no band.
+        public static void ForgetBand() { _bandEndX = _bandEndY = float.NaN; }
+
+        /// A tab starts drawing, in its own units: no frame's top and no band end is left from
+        /// what drew before it, a tab with no BlockFrame included (Runs, Updates; T-1049).
+        public static void NewPage() { PageTop(float.NaN); }
 
         private static float Right(RowLook k) { return k.Edge; }
 

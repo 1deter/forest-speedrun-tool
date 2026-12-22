@@ -39,7 +39,6 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     public sealed class ActorReplica
     {
-        private const float Step = 0.001f;
 
         public string Kind;
         public GameObject Holder;
@@ -289,33 +288,7 @@ namespace ForestOverlay.Game
         /// The recorded pose (AnimTrack.PoseAt) shown now. About 0.34 ms.
         public void Pose(AnimLayerState[] layers, int[] floatHashes, float[] floats)
         {
-            if (Anim == null) return;
-            int n = Math.Min(layers.Length, Anim.layerCount);
-            bool fade = false;
-            for (int l = 0; l < n; l++)
-            {
-                AnimLayerState s = layers[l];
-                // Hash 0 = the layer was off in the recording.
-                if (s.Hash == 0) { if (l > 0) Anim.SetLayerWeight(l, 0f); continue; }
-                if (l > 0) Anim.SetLayerWeight(l, s.Weight);
-                Anim.Play(s.Hash, l, s.Time - Step * s.Rate);
-                if (s.Next != 0) fade = true;
-            }
-            int nf = Math.Min(floatHashes.Length, floats.Length);
-            for (int k = 0; k < nf; k++) Anim.SetFloat(floatHashes[k], floats[k]);
-            Anim.speed = 1f;   // at 0 a state's length reads as infinite and the fade snaps
-            Anim.Update(0f);
-            if (fade)
-                for (int l = 0; l < n; l++)
-                {
-                    AnimLayerState s = layers[l];
-                    if (s.Hash == 0 || s.Next == 0) continue;
-                    float p = Mathf.Clamp(s.P, 0.01f, 0.999f);
-                    float len = Mathf.Max(0.01f, Anim.GetCurrentAnimatorStateInfo(l).length);
-                    Anim.CrossFade(s.Next, Step / p / len, l, s.NextTime - Step * s.NextRate);
-                }
-            Anim.Update(Step);
-            Anim.speed = 0f;
+            ArmsReplica.Pose(Anim, layers, floatHashes, floats);   // one posing for every copy
         }
 
         // --- dressed -------------------------------------------------------------------

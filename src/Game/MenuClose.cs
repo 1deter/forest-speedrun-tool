@@ -30,7 +30,7 @@ namespace ForestOverlay.Game
         private static PropertyInfo _view;       // PlayerInventory.CurrentView
         private static MethodInfo _togglePause;  // PlayerInventory.TogglePauseMenu()
         private static MethodInfo _close;        // PlayerInventory.Close()
-        private static object _pauseView, _inventoryView, _lootView, _worldView;
+        private static object _pauseView, _inventoryView, _lootView, _worldView, _bookView;
         private static PropertyInfo _boltRunning;
         private static bool _boltLooked;
         private static bool _resolved;
@@ -43,6 +43,19 @@ namespace ForestOverlay.Game
                 if (!Resolve() || _pauseView == null) return false;
                 object inv = _inventory.GetValue(null);
                 return inv != null && Equals(_view.GetValue(inv, null), _pauseView);
+            }
+            catch (Exception) { return false; }
+        }
+
+        /// True in the two views whose pointer is the game's own sprite (Game/CursorShield).
+        public static bool InventoryOrBookOpen()
+        {
+            try
+            {
+                if (!Resolve()) return false;
+                object inv = _inventory.GetValue(null);
+                object view = inv != null ? _view.GetValue(inv, null) : null;
+                return view != null && (Equals(view, _inventoryView) || Equals(view, _bookView));
             }
             catch (Exception) { return false; }
         }
@@ -167,6 +180,7 @@ namespace ForestOverlay.Game
             if (views != null)
             {
                 if (Enum.IsDefined(views, "Pause")) _pauseView = Enum.Parse(views, "Pause");
+                if (Enum.IsDefined(views, "Book")) _bookView = Enum.Parse(views, "Book");
                 if (Enum.IsDefined(views, "World")) _worldView = Enum.Parse(views, "World");
                 if (Enum.IsDefined(views, "Inventory")) _inventoryView = Enum.Parse(views, "Inventory");
                 if (Enum.IsDefined(views, "Loot")) _lootView = Enum.Parse(views, "Loot");

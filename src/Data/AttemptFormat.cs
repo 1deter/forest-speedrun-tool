@@ -213,6 +213,7 @@ namespace ForestOverlay.Data
                 sb.Append("b|").Append(F(b.T)).Append('|').Append(Clean(b.State)).Append('|').Append(Clean(b.Kind));
                 V(sb, b.P); V(sb, b.Euler); V(sb, b.Center); V(sb, b.Size);
                 sb.Append(NL);
+                if (b.Pieces != null) b.Pieces.Write(sb, NL.ToString(), Clean);
             }
 
             // Two decimals: a hundredth of a degree / centimetre is plenty,
@@ -457,7 +458,15 @@ namespace ForestOverlay.Data
                     b.Euler = new Vector3(P(p[7]), P(p[8]), P(p[9]));
                     b.Center = new Vector3(P(p[10]), P(p[11]), P(p[12]));
                     b.Size = new Vector3(P(p[13]), P(p[14]), P(p[15]));
+                    b.Pieces = null;
                     a.Buildings.Add(b);
+                }
+                else if (p[0] == "bp" && a.Buildings.Count > 0)
+                {
+                    // The pieces of the building just read.
+                    RunBuilding b = a.Buildings[a.Buildings.Count - 1];
+                    if (b.Pieces == null) { b.Pieces = new BuildingPieces(); a.Buildings[a.Buildings.Count - 1] = b; }
+                    b.Pieces.Read(p);
                 }
                 else if (p[0] == "l" && p.Length >= 5)
                 {
@@ -563,7 +572,7 @@ namespace ForestOverlay.Data
                 if (StartsAt(runText, s, "runner|")) return runText;
                 if (insert < 0 && (StartsAt(runText, s, "channels") || StartsAt(runText, s, "s|") ||
                                    StartsAt(runText, s, "v|") || StartsAt(runText, s, "i|") ||
-                                   StartsAt(runText, s, "e|") || StartsAt(runText, s, "b|") ||
+                                   StartsAt(runText, s, "e|") || StartsAt(runText, s, "b|") || StartsAt(runText, s, BuildingPieces.LineStart) ||
                                    StartsAt(runText, s, "l|") || StartsAt(runText, s, "anim") ||
                                    StartsAt(runText, s, "ak|") || StartsAt(runText, s, "af|") ||
                                    StartsAt(runText, s, "ay|") || StartsAt(runText, s, "ah|") ||

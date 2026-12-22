@@ -216,7 +216,7 @@ namespace ForestOverlay.Modules
             string name = code == 200 ? SrcSend.ProfileName(body) : null;
             if (name == null)
             {
-                bool refused = code == 401 || code == 403;
+                bool refused = SrcSend.KeyRefused(code, body);
                 _keyState = refused ? KeyState.Refused : KeyState.NoAnswer;
                 Ctx.Log.LogWarning("SrcSend: the key was not saved - " + (refused ? "speedrun.com does not know it" : "no answer from speedrun.com (" + (error ?? "HTTP " + code) + ")") + ".");
                 yield break;

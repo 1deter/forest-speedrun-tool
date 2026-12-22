@@ -23,4 +23,8 @@ def run(t):
            if re.search(r"Exception|^\[(Error|Fatal)\s*:", l)]
     t.check(not bad, "no exception / error line since the launch", "\n".join(bad[:8]))
     s = g.status()
-    t.check(s.get("savestates") == "idle", "savestates idle", s["raw"])
+    # The run file alone has no savestates to be idle (T-0721).
+    if g.get("static:ForestOverlay.Core.PracticePack", "Loaded").lower() == "true":
+        t.check(s.get("savestates") == "idle", "savestates idle", s["raw"])
+    else:
+        t.check("savestates" not in s, "run file alone: no savestates", s["raw"])

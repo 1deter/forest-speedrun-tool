@@ -9,6 +9,21 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.489 - 2026-12-22
+
+- New: The ghost and a replay show the player's own model, moving and holding items as the runner did.
+- New: A replay shows the run's buildings as the game's own models, blueprints included.
+- New: Watching a run works from the title screen: the game loads through the spot's start first.
+- New: Nothing can hurt you while you watch a replay, and the game's own keys do nothing until it ends.
+- Changed: The game's bottom-left lines are off the screen during a replay, and notices stay clear of the menu's tabs.
+- Changed: Notices from the game's start wait for the title screen.
+- Changed: Fullbright adds to the game's light, so it is never darker than off.
+- Changed: The 100% list names each Timmy drawing.
+- Fixed: The menu is no longer empty after Edit HUD.
+- Fixed: The overlay takes the mouse over the open inventory.
+- Fixed: Long split names are cut before the times instead of running into them.
+- Fixed: A blocked connection no longer removes a good speedrun.com key.
+
 ## v0.24.488 - 2026-12-22
 
 - New: Noclip (Views > WORLD, Keypad -): fly your player through everything with the freecam keys. Leaving it puts you down on free ground.

@@ -76,8 +76,9 @@ namespace ForestOverlay.Game
 
             // Normalized time per second of run time (the recorder's clock is
             // unscaled); AnimatorStateInfo.length already holds the state's
-            // speed (measured: 1 / length matched, speed / length did not).
-            float pace = an.speed * Time.timeScale;
+            // speed and the animator's (live 2026-12-22: infinite at speed 0,
+            // 1.2 times shorter at 1.2), so neither is multiplied in again.
+            float pace = Time.timeScale;
             for (int i = 0; i < layers; i++)
             {
                 AnimatorStateInfo st = an.GetCurrentAnimatorStateInfo(i);
