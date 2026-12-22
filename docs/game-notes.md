@@ -3516,6 +3516,10 @@ A smash does ~50 (one break), a swing ~10.
 Read for T-1219 (used by `Game/DialReader`, `Game/DialShow`). The full notes:
 tasks/notes/pc-2026-12-22-il/health-dial.md.
 
+- The crouch eye (`EyeIcon_new`) is not under the dial's camera but under
+  `HudGui.ActionIconCams` (`AlwaysOnHud/ActionIconCamera`), the key prompts'
+  camera (seen live 2026-12-22): SHOW HUD does not switch it off.
+
 - `PlayerStats.Update` writes every piece itself, each frame, also at
   timeScale 0: public `HudGui` fields, `UISprite.fillAmount`, or `SetActive`
   on the low marks (`...Outline`) and the timers. Only the armour marks
