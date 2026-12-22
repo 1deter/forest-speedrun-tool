@@ -3284,6 +3284,23 @@ finish counts as a new best.
   A real mouse was not tried. The captured sleepers standing or crouching
   on that spot are not T-1179's either (the same with the option off):
   T-1254.
+- **Second PC look (tester-3 at 15e58245, 13:53 UTC; T-1271):** standing
+  still, sounds, first move at 60 and 240 fps, pause menu, RESTARTs and a
+  quick load in the wait all pass. Three faults with the option on:
+  (1) the world stops 1.5 s after the restore and captured attackers 3 to
+  5 m away hit in that time (100 health to 40-58 in 4 of 5 restarts).
+  **Now nobody held gets hurt:** the game's god mode is held for the
+  whole hold, as noclip and a replay hold it (`DeathModule.HoldGodMode`),
+  health untouched, the runner's own setting back after. The thread's
+  choice: stopping time sooner is not possible (the restore needs it),
+  and a runner who cannot act should not lose health to a wait. Only
+  with the option on. (2) After a surface Full load the lighter and axe
+  were not in the hands through the wait and came back 3 s into the run:
+  `RefreshHeld` ended when Equip was accepted, and taking an item out is
+  animated in game time; it now ends half a second of running time
+  later, once the hands are free. (3) Small, open: the red blur of a hit
+  just before RESTART stays for the wait (it fades in game time):
+  needs the blur's members read first.
 - Still to prove on the PC: the first-input
   reader works at time scale 0; enemies and animals stand in their pose and
   go on in the clock's first frame; a RESTART pressed during the wait
