@@ -99,14 +99,14 @@ namespace ForestOverlay.Modules
 
         // --- which runs the extras are, worked out a few times a second ---
 
-        private Attempt ExtraBestSegments(Attempt pb)
+        private Attempt ExtraBestSegments()
         {
             int n = _timer.Attempts.Count;
             Attempt last = n > 0 ? _timer.Attempts[n - 1] : null;
             if (n != _xBestCount || !ReferenceEquals(last, _xBestLast) || _xBestSeg != _timer.LoadedSegmentId)
             {
                 _xBestCount = n; _xBestLast = last; _xBestSeg = _timer.LoadedSegmentId;
-                _xBest = pb == null || pb.Splits == null ? null : BestSegmentsRun.Build(_timer.Attempts, pb.Splits.Length);
+                _xBest = _timer.Segment == null ? null : BestSegmentsRun.Build(_timer.Attempts, _timer.Segment.Checkpoints.Count);
             }
             return _xBest;
         }
@@ -133,7 +133,7 @@ namespace ForestOverlay.Modules
                 int state = XOk;
                 if (tok == ExtraPicks.Pb) { run = pb; name = "Personal best"; }
                 else if (tok == ExtraPicks.Last) { run = _timer.Attempts.Count > 0 ? _timer.Attempts[_timer.Attempts.Count - 1] : null; name = "Last run"; }
-                else if (tok == ExtraPicks.Best) { run = ExtraBestSegments(pb); name = "Best segments"; }
+                else if (tok == ExtraPicks.Best) { run = ExtraBestSegments(); name = "Best segments"; }
                 else if (tok.StartsWith(ExtraPicks.RunnerPrefix))
                 {
                     string id = tok.Substring(ExtraPicks.RunnerPrefix.Length);

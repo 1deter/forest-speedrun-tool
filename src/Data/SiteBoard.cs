@@ -170,6 +170,7 @@ namespace ForestOverlay.Data
                 st.PbSetUtc = default(DateTime);
                 changed = true;
             }
+            if (changed) st.Version++;
             return changed;
         }
 

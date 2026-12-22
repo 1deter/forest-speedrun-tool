@@ -32,6 +32,7 @@ namespace ForestOverlay.Modules
         // offline, RunId negative, their run already here.
         private List<BoardEntry> _localOthers = new List<BoardEntry>();
         private readonly List<Attempt> _localRuns = new List<Attempt>();
+        private long _ownRunFailed;                // its run's file could not be read
         private BoardEntry _siteOwn;               // the runner's own best there, null for none / not read
         private string _boardKey = "";            // segment|route the list is for
         private string _boardFetching;            // key of the request in flight
@@ -115,6 +116,7 @@ namespace ForestOverlay.Modules
             _siteOthers.Clear();
             _siteOthers.AddRange(SiteBoard.Others(board, _timer.SiteRunnerIdNow(), rows));
             _siteOwn = SiteBoard.Own(board, _timer.SiteRunnerIdNow());
+            _ownRunFailed = 0;
             Ctx.Log.LogInfo("Site board '" + key + "': " + board.Count + " runner(s), " + _siteOthers.Count + " to compare with" +
                             (_siteOwn != null ? ", own best there " + Format(_siteOwn.Duration) : "") + ".");
             JoinSiteOwn();
@@ -178,7 +180,8 @@ namespace ForestOverlay.Modules
             run = null;
             BoardEntry own = SiteOwnNow();
             if (!SiteBoard.OwnIsFaster(own, localBest != null ? localBest.Duration : float.NaN)) return false;
-            if (!_runnerRuns.TryGetValue(own.RunId, out run)) FetchRunnerRun(own);
+            // a failed file is asked for again with the board, not at each look (four a second with extra lines on)
+            if (!_runnerRuns.TryGetValue(own.RunId, out run) && own.RunId != _ownRunFailed) FetchRunnerRun(own);
             return true;
         }
 
@@ -193,6 +196,7 @@ namespace ForestOverlay.Modules
         private void ClearBoard(string key)
         {
             _siteOwn = null;
+            _ownRunFailed = 0;
             _boardKey = key;
             _boardFailed = false;
             _siteOthers.Clear();
@@ -237,6 +241,7 @@ namespace ForestOverlay.Modules
             if (a == null || a.Samples.Count == 0)
             {
                 string why = code == 0 ? (error ?? "no answer") : code == 200 ? "not a run file" : "answer " + code;
+                if (_siteOwn != null && _siteOwn.RunId == e.RunId) _ownRunFailed = e.RunId;
                 _boardState = e.Name + "'s run not downloaded (" + why + "): splits only, no ghost.";
                 Ctx.Log.LogWarning("Site run " + e.RunId + " (" + e.Name + "): " + why + ".");
                 yield break;

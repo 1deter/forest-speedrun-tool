@@ -66,6 +66,8 @@ namespace ForestOverlay.Data
         public DateTime PbSetUtc;
         public DateTime[] BestSegmentSetUtc;
         public int Completed;
+        /// Moves when the stats change in place (SiteBoard.ApplyOwn): what is worked out from them is stale.
+        public int Version;
         /// Completed attempts that carry a time for every row.
         public int WithSplits;
 

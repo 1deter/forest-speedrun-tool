@@ -100,7 +100,9 @@ namespace ForestOverlay.Tests
             Assert.Equal(new[] { 5f, 8f }, st.PbSplits);
             Assert.Equal(new[] { 4f, 3f }, st.BestSegments);
             Assert.Equal(7f, st.SumOfBest);
+            Assert.Equal(1, st.Version);
             Assert.False(SiteBoard.ApplyOwn(st, Entry(1, "r-me", "me", 9f, 4f, 9f)));   // again: nothing new
+            Assert.Equal(1, st.Version);
         }
 
         [Fact]
