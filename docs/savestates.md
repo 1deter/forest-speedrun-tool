@@ -197,6 +197,11 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   `Savestate restore <what>: ended the game's death (hanging in the cave;
   removed 1 cutscene object(s)).`, the fallback's warning `... - a Full
   load instead.`, and `death count 2 -> 0 (as a load)` in the done line.
+  **A stagger** (T-1063, 2026-12-22, unreleased): a hard landing, a
+  knockback, a hit and the view shake live on the player object, which a
+  Quick load keeps; `Game/StaggerReset` ends them before the load (and
+  again after it, for a capture mid-stagger), and the screen blood goes to
+  a load's 0.
   **The cold** (T-0269, 2026-10-10, unreleased): body temperature, the
   cold flag, the shiver and the screen frost are not in the save either
   (game-notes *The player's cold is not in the save*); every Quick load

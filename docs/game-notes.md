@@ -1011,6 +1011,12 @@ the console's `_selectBlueprint`): ghost instantiated under the placer,
 `ClearReferences(true)` (placer off, construction HUD icons shut,
 `RestoreEquipement`, `CanJump`), `CreateMode` off. `Game/BuildMode` puts
 it away on a Quick load and pulls the captured one out after the hands.
+The generic place / rotate icons (IL, T-1067): `Create.Update` runs
+`Grabber.ShowPlace` once while `CreateMode`, `!LockPlace` and
+`!Create.ShownPlace`, then sets `ShownPlace`; `ClearReferences` hides them
+without touching the flag, and only `PlaceGhostRoutine` and
+`OpenBookSequence` clear it - so a blueprint pulled out without the book
+has to clear it too.
 
 **The ghost outlives CreateMode (confirmed live 2026-12-20 by the PC tester, `tasks/notes/pc-2026-12-20d/findings.md`, T-0987).** Opening the overlay / pause puts `Create.CreateMode` down without destroying `Create._currentGhost` (`CreateMode` false, ghost `Ghost_SwapFloor(Clone)` set at andromeda right after F2 opens), so the ghost stays in the hands across a menu restore. `BuildMode.PutAway` therefore also acts on a non-null `_currentGhost` and calls `CancelPlace`.
 
@@ -1233,6 +1239,26 @@ about a second. The plugin's postfix on `HandleLanded`, when a revive
 happened inside that call, stops the trigger and the routine,
 `CancelInvoke("resetAnimSpine")`, and applies `smoothEnableSpine`'s end
 state at once (v0.22.5 did only the first part; v0.22.6 the rest).
+A restore in place or a teleport keeps the live player, so a stagger that
+had begun played on at the spot (T-1063); `Game/StaggerReset` ends it and
+`DeathTools.BloodAsLoad` gives the screen blood the values
+`PlayerStats.Awake` writes on a load.
+
+**The other staggers (IL, 2026-12-22).** `PlayerStats.Explosion(dist < 15)`
+sets `isExplode` (2.2 s), then the damage FSM's `gotHitFall` (`Wait` 3.45 s,
+speeds 1.2, `resetHit` puts them back), `knockBackTrigger` and
+`playerHitReactions.enableExplodeCamera`: `MainRotator`, `CamRotator` and
+`FirstPersonCharacter` disabled, `useRootMotion`, `knockedDown`, `lockYCam`,
+continuous collision - all put back only by the coroutine's last block, once
+the full-body layer has left its `explode` state. While that state is current,
+`playerAnimatorControl.Update` writes the layer's weight 1 every frame (other
+actions fade out with their transition to idle); only the coroutine's
+`smoothDisableLayerNew(2)` lowers it, so a cut knockback must, or the body's
+idle arms hide the held item until the next attack (live, 5 of 5). An enemy's blow is the
+control FSM's (`blockReaction`), with `camShake1` on
+`playerHitReactions.camAnimation` (`enableHitState`); an explosion's shake is
+`explodeShake`. `FirstPersonCharacter.smoothEnableSpine` is started by name,
+so `StopCoroutine` by name stops it.
 
 **What a landing hurts from (IL, v0.23.9).** `FixedUpdate` calls
 `HandleLanded` on `Grounded && !prevGrounded` and `HandleStartJumping` on
