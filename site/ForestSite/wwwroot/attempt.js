@@ -58,7 +58,8 @@ async function runPage(id) {
   pageTitle(category + " · " + runner);
   const finished = a.ended && a.endReason === "finished" && a.finalTimerMs > 0;
   const splits = finished ? runSplits(a) : [];
-  const rules = a.rules ? rulesBlock(a) : null;
+  const rules = a.rules ? rulesBand("RULES WHEN THIS RAN", a.rules, { end: a.rulesEnd }) : null;   // category.js
+  if (rules) rules.classList.add("open");   // the opener hides and shows it
 
   const replay = runReplay(a, category, runner, splits);
   cleanup = () => replay.dispose();
@@ -75,6 +76,9 @@ async function runPage(id) {
         a.ended ? null : el("div", { class: "empty" }, "Splits and the route show when the run ends."),
         finished ? splitsTable(a, splits) : null,
         a.ended ? moderatorBlock(a, id) : null)));
+  // A click with the mouse leaves no focus on a button: SPACE stays play / pause (the spot page too).
+  for (const part of view.querySelectorAll(".headrow, .datacol"))
+    part.addEventListener("click", e => { if (e.detail && document.activeElement.matches("button")) document.activeElement.blur(); });
   // Shown first: the map fits the route to its size on the page.
   replay.setRuns(replay.runs, true);
 }
@@ -89,9 +93,9 @@ function boardHref(board) {
 function runSplits(a) {
   let before = 0;
   return [...(a.splits || []).map((s, i) => [s.name || "Split " + (i + 1), s.timerMs]), ["End", a.finalTimerMs]].map(([name, t]) => {
-    const row = { name, t, seg: t - before };
-    before = t;
-    return row;
+    const seg = t > before ? t - before : null;   // a split out of order has none
+    before = Math.max(before, t);
+    return { name, t, seg };
   });
 }
 
@@ -178,7 +182,7 @@ function splitsTable(a, rows) {
   let picked = against[0] || null;
   function draw(focus) {
     const list = el("div", { class: "inl" }, against.filter(c => c !== picked).map(c =>
-      el("button", { type: "button", onclick: () => { picked = c; draw(true); } }, word(c))));
+      el("button", { type: "button", onclick: e => { picked = c; draw(!e.detail); } }, word(c))));
     const head = !picked ? null : against.length > 1 ? opener([...short(picked), chevron()], "vs", list, "vslist") : el("span", { class: "vs" }, short(picked));
     table.replaceChildren(...[
       el("div", { class: "bhead" }, el("span", null, "SPLIT"), el("span", { class: "dl" }, head), el("span", { class: "sg" }, "SEGMENT"), el("span", { class: "tm" }, "TIME")),
@@ -187,34 +191,12 @@ function splitsTable(a, rows) {
         const c = picked ? picked.timesMs[i] : -1, d = c >= 0 ? r.t - c : null;
         return el("div", { class: "brow" }, el("span", { class: "nm" }, r.name),
           el("span", { class: "dl" + (d === null ? "" : gold[i] ? " gold" : d < 0 ? " g" : d > 0 ? " r" : "") }, d === null ? "" : delta(d / 1000)),
-          el("span", { class: "sg" }, runTime(r.seg / 1000)), el("span", { class: "tm" }, runTime(r.t / 1000)));
+          el("span", { class: "sg" }, r.seg === null ? "" : runTime(r.seg / 1000)), el("span", { class: "tm" }, runTime(r.t / 1000)));
       })].filter(Boolean));
     if (focus) head.focus({ preventScroll: true });
   }
   draw(false);
   return table;
-}
-
-// --- the rules -------------------------------------------------------------------------------
-
-/// The category's rules as they were for this run (its own version of them).
-function rulesBlock(a) {
-  const c = a.rules, rows = [];
-  const add = (k, v) => { if (v && v.length) rows.push(el("dt", null, k), el("dd", null, Array.isArray(v) ? v.map(x => el("div", null, x)) : v)); };
-  const features = policy => c.features.filter(f => f.policy === policy).map(f => f.label +
-    (f.key === "logs" && policy === "forced" ? ": " + (c.logcap > 0 ? c.logcap : 5)
-      : f.key === "itemcaps" && policy === "forced" && c.caps.length ? ": " + c.caps.map(k => k.name + " " + k.cap).join(", ") : ""));
-  if (c.start === "newgame") add("Time starts", c.clock === "control" ? "First control after the plane crash" : "First input after the plane crash");
-  add("Time ends", a.rulesEnd);
-  add("Difficulty", capital(c.difficulty));
-  add("Creative", c.creative === "any" ? "" : capital(c.creative));
-  add("Multiplayer", c.multiplayer === "any" ? "" : capital(c.multiplayer));
-  if (c.requires === "100-percent") add("Needs", "The 100% list");
-  add("On for everyone", features("forced"));
-  add("Runner's choice", features("allowed"));
-  add("Not allowed", c.banned);
-  add("Rules", c.rules.map(r => r.replace(/^\s*-\s*/, "")).filter(Boolean));
-  return el("div", { class: "rules open" }, el("div", { class: "bhead" }, "RULES WHEN THIS RAN"), el("dl", null, rows));
 }
 
 // --- for a moderator with the video open -------------------------------------------------------
@@ -225,7 +207,7 @@ function moderatorBlock(a, id) {
   const saw = rec && !rec.judged && rec.verdict !== "red" ? [finding("note", "Not judged: the category does not use the codes")]
     : rec ? rec.why.map(t => finding(rec.verdict, t)) : [];
   const log = a.checks && a.checks.length ? a.checks.map(c => finding("warn", c.text))
-    : [a.splits && a.splits.length ? finding("ok", "Splits in route order") : null, finding("ok", "Final timer fits the log's real time")];
+    : [a.splits && a.splits.length ? finding("ok", "Splits in route order") : null, a.finalTimerMs > 0 ? finding("ok", "Final timer fits the log's real time") : null];
   const ran = [finding("note", "Forest Overlay " + (a.plugin || "(version unknown)")), (a.findings || []).map(f => [finding(f.level, f.text),
     f.details && f.details.length ? el("div", { class: "quiet" }, f.details.map(d => el("div", null, d))) : null])];
   if (a.report) {

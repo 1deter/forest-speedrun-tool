@@ -413,7 +413,7 @@ public sealed class AttemptTests : IDisposable
         c.Step(1000, -1, true, 0, 0, 0);
         c.Step(50_000, 10_000, true, 0, 0, 0);
         var since = Attempts.TimerOverSpan(Ended(c, 60_000, 40_000));
-        Assert.Contains("counted 20 s more than the real time that passed since the timer read 0:10 at 0:50", since!.Text);
+        Assert.Contains("counted 20 s more than the real time that passed since the timer read 0:10.", since!.Text);
         Assert.Single(Attempts.Implausibles(AttemptChain.Read(c.Text)));
         // A reset (no final timer) and an open log are not judged.
         Assert.Null(Attempts.TimerOverSpan(Ended(Walk(5), 5_100)));
@@ -1730,6 +1730,29 @@ public sealed class AttemptTests : IDisposable
     }
 
     [Fact]
+    public void At_AFindingsMoment_IsTheRunsTimer()
+    {
+        var c = new AttemptChain();
+        c.Header(AId(1), Runner, "Runner", "test", "any", "", "h", "seed", DateTime.UtcNow);
+        c.Step(4_000, -1, true, 0, 0, 0); c.Step(65_000, 60_000, true, 0, 0, 0); c.Step(70_000, -1, false, 0, 0, 0);
+        c.Split(80_000, 1, 75_000); c.Step(80_000, 75_000, true, 0, 0, 0);
+        c.End(90_000, "finished", 85_000);
+        var r = AttemptChain.Read(c.Text);
+        // Before the first reading 0:00; while it stood still, its last reading; never past the end.
+        Assert.Equal(new[] { "0:00", "1:00", "1:00", "1:15", "1:25" }, new long[] { 5_000, 65_000, 72_000, 80_000, 99_000 }.Select(t => Attempts.At(r, t)));
+        Assert.StartsWith("At 1:15 checkpoint 2 was split", Assert.Single(Attempts.SplitOrder(r)).Text);
+        // No timer in the whole log: its real time.
+        Assert.Equal("2:00", Attempts.At(AttemptChain.Read(Chain(300).Text), 120_000));
+    }
+
+    [Fact]
+    public void SegmentsOf_ASplitOutOfOrder_HasNone_AndTheNextCountsFromTheLatest()
+    {
+        Assert.Equal(new long[] { 100, 200, -1, 400 }, Attempts.SegmentsOf(new long[] { 100, 300, 50, 700 }));
+        Assert.Equal(new long[] { 100, -1, -1 }, Attempts.SegmentsOf(new long[] { 100, -1, 700 }));   // unknown, so the next too
+    }
+
+    [Fact]
     public void View_PlaceOnItsBoard_AndTheRunsItsSplitsAreReadAgainst()
     {
         string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
@@ -1914,6 +1937,24 @@ public sealed class AttemptTests : IDisposable
             Assert.Equal(new[] { ("Normal", "/attempt/" + AId(2), 2_500L, 1), ("Hard", "/attempt/" + AId(7), 2_200L, 2) },
                 a.BestOf(Runner).Select(x => (x.Difficulty, x.Href, x.Ms, x.Place)).OrderByDescending(x => x.Item1));
             Assert.Empty(a.BestOf(Runner3));   // a red run only
+
+            // The site's page (T-1300): opened with no pick it is the board most runners are on (two each: Normal);
+            // the RUNS line is that board's, its latest run any accepted one on it, not only a best.
+            System.Text.Json.Nodes.JsonNode Json(object o) => System.Text.Json.JsonSerializer.SerializeToNode(o)!;
+            var opened = Json(a.CategoryBoardView("any", Attempts.DefaultBoard, null, Runner2));
+            Assert.Equal(("Normal", 2, "Any%"), ((string)opened["difficulty"], (int)opened["runners"], (string)opened["category"]!["name"]));
+            Assert.Equal("Normal", (string)Json(a.CategoryBoardView("any", "Creative", null, null))["difficulty"]);
+            string line = Json(a.CategoryList(Runner2, null)).ToJsonString();
+            Assert.Equal("[{\"id\":\"any\",\"name\":\"Any%\",\"runners\":2,\"latest\":\"" + Json(a.CategoryBoardView("any", "Normal", null, null))["runs"]![1]!["at"] +
+                         "\",\"record\":{\"ms\":2500,\"by\":\"" + Runner + "\"},\"pb\":{\"ms\":2800,\"rank\":2}}]", line);
+            Assert.Null(Json(a.CategoryList(null, null))[0]!["pb"]);
+            Up(10, Runner3, 3_500, "Hard");   // three on Hard: it opens there now
+            Up(11, Runner3, 3_600, "Hard");   // slower, but the latest run
+            opened = Json(a.CategoryBoardView("any", Attempts.DefaultBoard, null, null));
+            Assert.Equal(("Hard", 3), ((string)opened["difficulty"], (int)opened["runners"]));
+            Assert.Equal(DateTimeOffset.FromUnixTimeMilliseconds(now).UtcDateTime, DateTime.Parse((string)Json(a.CategoryList(null, null))[0]!["latest"], null,
+                System.Globalization.DateTimeStyles.AdjustToUniversal));
+            Assert.True(a.Delete(AId(10)) && a.Delete(AId(11)));
 
             // Recent: the runners' bests, newest first.
             Assert.Equal(new[] { AId(3), AId(2) }, Board("Normal", "recent").Runs.Select(r => r.AttemptId));

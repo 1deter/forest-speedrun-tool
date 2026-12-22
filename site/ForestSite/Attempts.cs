@@ -377,8 +377,18 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     }
 
     /// Each segment of cumulative times; -1 where either end is unknown.
-    private static long[] SegmentsOf(long[] t) =>
-        t.Select((x, i) => x < 0 || (i > 0 && t[i - 1] < 0) ? -1 : x - (i > 0 ? t[i - 1] : 0)).ToArray();
+    /// A time no later than one before it (a split out of order) has no segment.
+    public static long[] SegmentsOf(long[] t)
+    {
+        long last = 0;
+        return t.Select((x, i) =>
+        {
+            if (x < 0 || (x <= last && i > 0)) return -1;
+            long seg = i > 0 && t[i - 1] < 0 ? -1 : x - last;
+            last = x;
+            return seg;
+        }).ToArray();
+    }
 
     /// Where a finished run stands on its category's board, and the runs its
     /// splits are read against: the record (the next runner's when it is the
@@ -430,7 +440,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             for (int i = 0; i < seg.Length; i++)
                 if (seg[i] >= 0 && (others[i] < 0 || seg[i] < others[i])) others[i] = seg[i];
         }
-        var gold = own.Select((s, i) => accepted && others[i] >= 0 && s <= others[i]).ToArray();
+        var gold = own.Select((s, i) => accepted && s >= 0 && others[i] >= 0 && s <= others[i]).ToArray();
         if (others.Any(s => s >= 0))
         {
             // Added up; from a segment no counted run has a time for, unknown.
@@ -775,12 +785,17 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     ///
     /// `speedrun` (T-0639, opt-in): the best view also lists speedrun.com's
     /// verified runs, ranked in with the tool runs (one row per runner); null
-    /// = the board as it was.
+    /// = the board as it was. `difficulty` may be DefaultBoard; the
+    /// difficulties are the ones SiteBoard offers. `category` = its rules.
     public object CategoryBoardView(string categoryId, string difficulty, string view, string runner, SpeedrunRuns speedrun = null)
     {
-        var b = CategoryBoardOf(categoryId, difficulty, view, runner, OfficialRead);
+        // The newest first of a board speedrun.com's runs rank in on is that same board, by its days.
+        bool recent = speedrun != null && CategoryBoard.ViewOf(view) == CategoryBoard.Recent;
+        if (recent && SiteBoard(categoryId, difficulty, CategoryBoard.Top, runner, OfficialRead) is { } top && Merges(top))
+            return MergedView(top, speedrun, CategoryBoard.Recent);
+        var b = SiteBoard(categoryId, difficulty, view, runner, OfficialRead);
         if (b == null) return null;
-        if (speedrun != null && Merges(b)) return MergedView(b, speedrun);
+        if (speedrun != null && Merges(b)) return MergedView(b, speedrun, b.Board.View);
         object Run(CategoryRun r) => r == null ? null : new
         {
             rank = r.Rank, id = r.AttemptId, runner = b.Shown(r.RunnerId), name = r.Name, timerMs = r.TimerMs, at = Iso(r.SetMs),
@@ -791,14 +806,72 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         {
             id = d.CategoryId, name = b.Category.Name, difficulty = d.Difficulty, difficulties = b.Offered, view = d.View,
             runners = d.Runners, spawn = d.SuggestedSpawn, spawnName = d.SuggestedSpawn.Length > 0 ? PlaneSites.NameOf(d.SuggestedSpawn) : "",
+            category = Categories.View(b.Category), endName = EndgameEvents.Label(b.Category.EndEvent), srcUrl = speedrun?.BoardUrl(b.Category) ?? "",
             you = Run(d.You), runs = d.Runs.Select(Run).ToList(),
         };
     }
 
-    private object MergedView(BoardOf b, SpeedrunRuns speedrun)
+    /// Asked for as a difficulty: the board a category opens on.
+    public const string DefaultBoard = "default";
+
+    /// A board as the site shows it. A category that follows a speedrun.com
+    /// one has one board for every difficulty it allows, as in game
+    /// (RunsBoard.BoardDifficulty, T-0738): no difficulty is offered and one
+    /// asked for is dropped. Any other with several has a board for each, and
+    /// opens on the one most runners are on (none ahead: the category's own
+    /// default, else Normal).
+    private BoardOf SiteBoard(string categoryId, string difficulty, string view, string runner, int max)
+    {
+        bool open = difficulty is DefaultBoard or RunPreset.CreativeName;   // Creative has no board of its own
+        var b = CategoryBoardOf(categoryId, open ? null : difficulty, view, runner, max);
+        if (b == null || b.Offered.Length == 0) return b;
+        if (b.Category.Source.Length > 0)
+            return (b.Board.Difficulty.Length == 0 ? b : CategoryBoardOf(categoryId, null, view, runner, max)) with { Offered = Array.Empty<string>() };
+        if (!open) return b;
+        string first = b.Category.DefaultNewGameDifficulty;
+        if (Array.IndexOf(b.Offered, first) < 0) first = "Normal";
+        return b.Offered.Select(d => CategoryBoardOf(categoryId, d, view, runner, max))
+            .OrderByDescending(x => x.Board.Runners).ThenBy(x => x.Board.Difficulty == first ? 0 : 1).First();
+    }
+
+    /// The RUNS page (T-1300): each published category's line, read off the
+    /// board it opens on (SiteBoard, speedrun.com's runs ranked in) - the
+    /// record and who holds it, how many runners, the day of the latest run,
+    /// and the signed-in runner's best with its place (`runner` null: none).
+    public List<object> CategoryList(string runner, SpeedrunRuns speedrun)
+    {
+        var list = new List<object>();
+        foreach (var cat in _categories?.Published() ?? new List<RunCategory>())
+        {
+            var b = SiteBoard(cat.Id, DefaultBoard, null, runner, OfficialRead);
+            if (b == null) continue;   // unpublished meanwhile
+            var rows = speedrun != null && Merges(b)
+                ? speedrun.MergedBoard(cat.Id, ToolRuns(b.Board)).Select(r => (r.Rank, r.Name, r.RunnerId, r.TimerMs)).ToList()
+                : b.Board.Runs.Select(r => (r.Rank, r.Name, r.RunnerId, r.TimerMs)).ToList();
+            string latest = b.LatestMs > 0 ? Iso(b.LatestMs) : "";
+            if (speedrun != null && Merges(b))
+                foreach (var r in speedrun.Runs(cat.Id))
+                    if (string.CompareOrdinal(r.Date, latest) > 0) latest = r.Date;   // both start with yyyy-MM-dd
+            object pb = null;
+            if (b.Person != null)
+                foreach (var r in rows)
+                    if (r.RunnerId == b.Person) { pb = new { ms = r.TimerMs, rank = r.Rank }; break; }
+            list.Add(new
+            {
+                id = cat.Id, name = cat.Name, runners = rows.Count, latest,
+                record = rows.Count == 0 ? null : (object)new { ms = rows[0].TimerMs, by = rows[0].Name.Length > 0 ? rows[0].Name : rows[0].RunnerId },
+                pb,
+            });
+        }
+        return list;
+    }
+
+    private object MergedView(BoardOf b, SpeedrunRuns speedrun, string view)
     {
         var d = b.Board;
         var rows = speedrun.MergedBoard(d.CategoryId, ToolRuns(d));
+        if (view == CategoryBoard.Recent)
+            rows = rows.OrderByDescending(r => r.Source == "tool" ? Iso(r.SetMs) : r.Date, StringComparer.Ordinal).ToList();   // both start with yyyy-MM-dd
         object Row(SpeedrunRuns.MergedRow r) => r == null ? null : r.Source == "tool"
             ? new
             {
@@ -814,8 +887,9 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             };
         return new
         {
-            id = d.CategoryId, name = b.Category.Name, difficulty = d.Difficulty, difficulties = b.Offered, view = d.View,
+            id = d.CategoryId, name = b.Category.Name, difficulty = d.Difficulty, difficulties = b.Offered, view,
             runners = rows.Count, spawn = d.SuggestedSpawn, spawnName = d.SuggestedSpawn.Length > 0 ? PlaneSites.NameOf(d.SuggestedSpawn) : "",
+            category = Categories.View(b.Category), endName = EndgameEvents.Label(b.Category.EndEvent), srcUrl = speedrun.BoardUrl(b.Category),
             you = Row(b.Person == null ? null : rows.FirstOrDefault(r => r.RunnerId == b.Person)), runs = rows.Select(Row).ToList(),
         };
     }
@@ -827,10 +901,10 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     {
         foreach (var cat in _categories?.Published() ?? new List<RunCategory>())
         {
-            string[] offered = CategoryBoardOf(cat.Id, null, null, runner, 0)?.Offered ?? Array.Empty<string>();
+            string[] offered = SiteBoard(cat.Id, null, null, runner, 0)?.Offered ?? Array.Empty<string>();
             foreach (string difficulty in offered.Length > 0 ? offered : new[] { "" })
             {
-                var b = CategoryBoardOf(cat.Id, difficulty, null, runner, OfficialRead);
+                var b = SiteBoard(cat.Id, difficulty, null, runner, OfficialRead);
                 if (b?.Person == null) continue;
                 string board = "/category/" + Uri.EscapeDataString(cat.Id) + (difficulty.Length > 0 ? "?difficulty=" + difficulty : "");
                 if (speedrun != null && Merges(b))
@@ -848,7 +922,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// The board a played difficulty ranks on: Hard Survival's is Hard's.
     private static string OnBoard(string played) => played == "HardSurvival" ? "Hard" : played;
 
-    private sealed record BoardOf(RunCategory Category, string[] Offered, CategoryBoardData Board, string Person, string Asker)
+    private sealed record BoardOf(RunCategory Category, string[] Offered, CategoryBoardData Board, string Person, string Asker, long LatestMs)
     {
         /// The id a row is answered under: the asker's own, on their row.
         public string Shown(string runnerId) => Asker != null && runnerId == Person ? Asker : runnerId;
@@ -930,7 +1004,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         var mine = runner == null ? null : bests.FirstOrDefault(r => r.Runner == runner);
         if (mine != null) board.You = Line(mine);
         foreach (var r in rows.Take(max)) board.Runs.Add(Line(r));
-        return new BoardOf(cat, offered.Length > 1 ? offered : Array.Empty<string>(), board, runner, asker);
+        long latest = accepted.Count == 0 ? 0 : accepted.Max(r => r.At);   // of every run, not only the bests
+        return new BoardOf(cat, offered.Length > 1 ? offered : Array.Empty<string>(), board, runner, asker, latest);
     }
 
     // --- the judged log, cached (security audit, 2026-10-04) --------------------------
@@ -1070,6 +1145,18 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         long t = r.Steps[lo - 1].TimerMs + realMs - r.Steps[lo - 1].RealMs;
         if (lo < r.Steps.Count && r.Steps[lo].TimerMs >= 0) t = Math.Min(t, r.Steps[lo].TimerMs);
         return r.FinalTimerMs >= 0 ? Math.Min(t, r.FinalTimerMs) : t;
+    }
+
+    /// A moment of the log's real time in the words of a finding: the run's
+    /// timer then, what the video shows (T-1303); while it did not run, its last
+    /// reading before (0:00 before the first). A log whose timer never ran: real time.
+    public static string At(AttemptChain.Replay r, long realMs)
+    {
+        if (!r.Steps.Any(s => s.TimerMs >= 0)) return Clock(realMs);
+        long t = TimerAt(r, realMs);
+        for (int i = r.Steps.Count - 1; t < 0 && i >= 0; i--)
+            if (r.Steps[i].RealMs <= realMs) t = r.Steps[i].TimerMs;
+        return Clock(Math.Max(0, t));
     }
 
     /// The attempt's 1 Hz positions for the page's map replay: [seconds, x, y, z, speed,
@@ -1550,7 +1637,7 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
             if (s == null) { red.Add("The site received a checkpoint for step " + cp.Step + ", which the log does not have."); continue; }
             if (!string.Equals(s.Head, cp.Head, StringComparison.OrdinalIgnoreCase))
             {
-                red.Add("The log does not match what the game sent the site at " + Clock(s.RealMs) + ".");
+                red.Add("The log does not match what the game sent the site at " + At(r, s.RealMs) + ".");
                 continue;
             }
             if (!anchored) continue;
@@ -1558,10 +1645,10 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
             long expected = issuedMs + since;
             long slack = (long)(Math.Abs(since) * Drift);
             if (cp.ReceivedMs < expected - EarlyMs - slack)
-                red.Add("The log's clock runs ahead of real time at " + Clock(s.RealMs) + " (the site received it " +
+                red.Add("The log's clock runs ahead of real time at " + At(r, s.RealMs) + " (the site received it " +
                         Secs(expected - cp.ReceivedMs) + " s too early).");
             else if (cp.ReceivedMs > expected + LateMs + slack)
-                amber.Add("The checkpoint at " + Clock(s.RealMs) + " reached the site " + Secs(cp.ReceivedMs - expected) + " s late.");
+                amber.Add("The checkpoint at " + At(r, s.RealMs) + " reached the site " + Secs(cp.ReceivedMs - expected) + " s late.");
             else covered.Add(s.RealMs);
         }
 
@@ -1580,10 +1667,10 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
             long prev = covered.Count > 0 ? covered[0] : 0;
             foreach (long t in covered)
             {
-                if (t - prev > MaxGapMs) gaps.Add(Clock(prev) + "-" + Clock(t));
+                if (t - prev > MaxGapMs) gaps.Add(At(r, prev) + "-" + At(r, t));
                 prev = t;
             }
-            if (end - prev > MaxGapMs) gaps.Add(Clock(prev) + "-" + Clock(end));
+            if (end - prev > MaxGapMs) gaps.Add(At(r, prev) + "-" + At(r, end));
             if (gaps.Count > 0)
                 amber.Add("No checkpoint reached the site during " + string.Join(", ", gaps.Take(5)) + (gaps.Count > 5 ? " and " + (gaps.Count - 5) + " more" : "") +
                           " - checked by the video's codes only.");
@@ -1604,8 +1691,8 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
     // The server's own checks of the log, beside the receipt's timing (REVIEW.md
     // *What verification can honestly claim*, leg 2): a fork of the plugin can
     // drop a client check, not these, and no category turns them off. Each is
-    // amber - the log contradicts itself - with the real time it happened, so
-    // a moderator finds it on the video. No speed check from positions
+    // amber - the log contradicts itself - with the run's timer at that moment (At),
+    // so a moderator finds it on the video. No speed check from positions
     // (author, 2026-12-01: ziplines, out-of-bounds falls and far bomb boosts
     // make a limit unreliable, and the risk that matters, a game a few percent
     // fast, moves no faster than the game allows; teleport-style speed shows
@@ -1624,7 +1711,7 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
     {
         var all = new List<Implausible>();
         if (r == null || r.Error != null) return all;
-        all.AddRange(Capped(SplitOrder(r), n => n + " more split" + (n == 1 ? "" : "s") + " out of route order."));
+        all.AddRange(Capped(r, SplitOrder(r), n => n + " more split" + (n == 1 ? "" : "s") + " out of route order."));
         var t = TimerOverSpan(r);
         if (t != null) all.Add(t);
         var g = GameClockAhead(r);
@@ -1634,12 +1721,12 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         return all;
     }
 
-    private static IEnumerable<Implausible> Capped(List<Implausible> list, Func<int, string> more)
+    private static IEnumerable<Implausible> Capped(AttemptChain.Replay r, List<Implausible> list, Func<int, string> more)
     {
         if (list.Count <= ShownPerCheck) return list;
         var shown = list.Take(ShownPerCheck).ToList();
         var rest = list[ShownPerCheck];
-        shown.Add(new Implausible(rest.RealMs, "From " + Clock(rest.RealMs) + " on, " + more(list.Count - ShownPerCheck)));
+        shown.Add(new Implausible(rest.RealMs, "From " + At(r, rest.RealMs) + " on, " + more(list.Count - ShownPerCheck)));
         return shown;
     }
 
@@ -1654,13 +1741,13 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         foreach (var s in r.SplitLines)
         {
             if (s.Row != next)
-                list.Add(new Implausible(s.RealMs, "At " + Clock(s.RealMs) + " checkpoint " + (s.Row + 1) + " was split while checkpoint " +
+                list.Add(new Implausible(s.RealMs, "At " + At(r, s.RealMs) + " checkpoint " + (s.Row + 1) + " was split while checkpoint " +
                                                    (next + 1) + " was next - out of route order."));
             else if (s.TimerMs >= 0 && lastTimer >= 0 && s.TimerMs < lastTimer)
-                list.Add(new Implausible(s.RealMs, "At " + Clock(s.RealMs) + " checkpoint " + (s.Row + 1) + "'s split time (" + Clock(s.TimerMs) +
+                list.Add(new Implausible(s.RealMs, "At " + At(r, s.RealMs) + " checkpoint " + (s.Row + 1) + "'s split time (" + Clock(s.TimerMs) +
                                                    ") is earlier than the split before it (" + Clock(lastTimer) + ")."));
             else if (s.TimerMs >= 0 && r.Ended && r.FinalTimerMs >= 0 && s.TimerMs > r.FinalTimerMs)
-                list.Add(new Implausible(s.RealMs, "At " + Clock(s.RealMs) + " checkpoint " + (s.Row + 1) + "'s split time (" + Clock(s.TimerMs) +
+                list.Add(new Implausible(s.RealMs, "At " + At(r, s.RealMs) + " checkpoint " + (s.Row + 1) + "'s split time (" + Clock(s.TimerMs) +
                                                    ") is after the final timer (" + Clock(r.FinalTimerMs) + ")."));
             next = s.Row + 1;
             if (s.TimerMs >= 0) lastTimer = Math.Max(lastTimer, s.TimerMs);
@@ -1691,7 +1778,7 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         if (worst <= 0) return null;
         long more = final - at.Timer - (end - at.Real);
         string since = at.Real == 0 && at.Timer == 0 ? "the attempt started"
-                     : "the timer read " + Clock(at.Timer) + " at " + Clock(at.Real);
+                     : "the timer read " + Clock(at.Timer);
         return new Implausible(end, "The final timer, " + Clock(final) + ", counted " + Secs(more) +
                                     " s more than the real time that passed since " + since + ".");
     }
@@ -1717,7 +1804,7 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         if (at == null) return null;
         long more = last.GameMs - at.GameMs - (last.RealMs - at.RealMs);
         return new Implausible(last.RealMs, "The game's own clock ran " + Secs(more) + " s ahead of the real time between " +
-                                            Clock(at.RealMs) + " and " + Clock(last.RealMs) + " (" +
+                                            At(r, at.RealMs) + " and " + At(r, last.RealMs) + " (" +
                                             Secs(last.GameMs - at.GameMs) + " s of game in " + Secs(last.RealMs - at.RealMs) +
                                             " s) - a sped-up game.");
     }
