@@ -83,6 +83,22 @@ namespace ForestOverlay.Data
         /// handed back in the rect's own units, so the matrix puts it on exactly those pixels.
         public static int FrameScaled(float x, float y, float w, float h, float line, float sx, float ox, float sy, float oy, float[] into)
         {
+            int n = FramePixels(x, y, w, h, line, sx, ox, sy, oy, into);
+            for (int i = 0; i < n; i++)
+            {
+                int o = i * 4;
+                into[o] = (into[o] - ox) / sx; into[o + 1] = (into[o + 1] - oy) / sy;
+                into[o + 2] /= sx; into[o + 3] /= sy;
+            }
+            return n;
+        }
+
+        /// FrameScaled's lines left in screen pixels, to be drawn with no matrix (WinPx.Frame):
+        /// handed back in units, a line under one unit thick (a scale between 1 and 1.5) still
+        /// lost a side in game (tester-2, 2026-12-22), so the HUD draws these pixel rects as
+        /// they are, the way the window's own frames (and scale 1) always drew whole.
+        public static int FramePixels(float x, float y, float w, float h, float line, float sx, float ox, float sy, float oy, float[] into)
+        {
             if (sx <= 0.01f || sy <= 0.01f) return 0;
             // the pixels a fill lights: those whose centre is in [start, end)
             float x0 = FirstLit(x * sx + ox), x1 = FirstLit((x + w) * sx + ox);
@@ -91,12 +107,12 @@ namespace ForestOverlay.Data
             float pw = Whole(line * sx), ph = Whole(line * sy);   // a side's width, a top / bottom line's height
             if (bw < pw || bh < ph) return 0;
             int n = 0;
-            n = PutScaled(into, n, x0, y0, bw, ph, sx, ox, sy, oy);
-            if (bh >= ph * 2f) n = PutScaled(into, n, x0, y1 - ph, bw, ph, sx, ox, sy, oy);
+            n = Put(into, n, x0, y0, bw, ph);
+            if (bh >= ph * 2f) n = Put(into, n, x0, y1 - ph, bw, ph);
             float top, sides;
             if (!Sides(y0, bh, ph, out top, out sides)) return n;
-            n = PutScaled(into, n, x0, top, pw, sides, sx, ox, sy, oy);
-            if (bw >= pw * 2f) n = PutScaled(into, n, x1 - pw, top, pw, sides, sx, ox, sy, oy);
+            n = Put(into, n, x0, top, pw, sides);
+            if (bw >= pw * 2f) n = Put(into, n, x1 - pw, top, pw, sides);
             return n;
         }
 
@@ -108,12 +124,6 @@ namespace ForestOverlay.Data
         {
             float n = (float)System.Math.Floor(px + 0.5f);
             return n < 1f ? 1f : n;
-        }
-
-        // A rect in screen pixels back in the matrix's units.
-        private static int PutScaled(float[] into, int n, float px, float py, float pw, float ph, float sx, float ox, float sy, float oy)
-        {
-            return Put(into, n, (px - ox) / sx, (py - oy) / sy, pw / sx, ph / sy);
         }
 
         private static int Put(float[] into, int n, float x, float y, float w, float h)

@@ -138,6 +138,34 @@ namespace ForestOverlay.Tests
                     }
         }
 
+        // The HUD draws the lines as screen pixels with no matrix (a rect under one unit lost a side in
+        // game between scales 1 and 1.5): every value whole, the same pixels FrameScaled maps to.
+        [Theory]
+        [InlineData(0.75f)]
+        [InlineData(1.2f)]
+        [InlineData(1.25f)]
+        [InlineData(1.40625f)]
+        [InlineData(1.459f)]
+        public void TheHudsLinesInPixelsAreWholeAndTheSameAsThroughTheMatrix(float f)
+        {
+            var px = new float[16];
+            var units = new float[16];
+            for (int step = 0; step < 60; step++)
+                foreach (float off in new[] { 0f, 0.3f, 0.77f })
+                {
+                    float ux = 3f + step * 0.37f, uy = 5f + step * 0.61f;
+                    int n = BoxLines.FramePixels(ux, uy, 30.4f, 19.5f, 1f, f, off, f, off, px);
+                    Assert.Equal(4, n);
+                    Assert.Equal(n, BoxLines.FrameScaled(ux, uy, 30.4f, 19.5f, 1f, f, off, f, off, units));
+                    for (int i = 0; i < n * 4; i++)
+                    {
+                        Assert.Equal(System.Math.Round(px[i]), px[i]);
+                        float back = (i % 4) < 2 ? units[i] * f + off : units[i] * f;
+                        Assert.True(System.Math.Abs(back - px[i]) < 0.001f, "f " + f + " step " + step + ": " + back + " vs " + px[i]);
+                    }
+                }
+        }
+
         [Theory]
         [InlineData(1f, 1.40625f, 1f)]      // 1.4 px: one whole pixel
         [InlineData(1f, 1.875f, 2f)]
