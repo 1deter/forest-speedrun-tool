@@ -41,4 +41,4 @@ PR 150 at 02ef90de (the coordinator's six points, in place of the quick load err
 - Window grabs show whatever lies on top: the other games open at the same place. Check a dark frame with a bridge shot.
 
 ## End
-Game closed; config, plugins (the v0.24.490 files) and patchers equal to the starting copy taken after denis's session, save slots equal to the backup, `game` free, `alone` never taken. Sends off, site address dead, speedrun.com key emptied during the test; `runner.txt` unchanged. denis's queued problem report is back in `problems/pending`. `LogOutput.log` is this session's; the log of denis's session is kept in `...\638948470459\scratchpad\afternoon`.
+Game closed; config, plugins (the v0.24.490 files) and patchers equal to the starting copy taken after denis's session, save slots equal to the backup, `game` free, `alone` never taken. Sends off, site address dead, speedrun.com key emptied during the test; `runner.txt` unchanged. denis's queued problem report is back in `problems/pending`. `LogOutput.log` is denis's session again; this session's is `t\old\session.log`.
