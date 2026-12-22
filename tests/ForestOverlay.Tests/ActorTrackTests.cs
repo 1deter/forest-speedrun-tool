@@ -774,6 +774,21 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AStopInALongerGapIsTakenUpInTheLastQuarterSecond()
+        {
+            // Keys 0.4 s apart and he stopped somewhere in between (a freeze, or a stop
+            // the next reading caught). Where is not recorded, so the copy keeps its
+            // recorded place until a quarter second before the second key and then goes
+            // there evenly: no step in one frame, whichever of the two it was.
+            Vector3 v = new Vector3(13f, 0f, 0f);
+            ActorTrack a = Two(1f, Vector3.zero, v, 1.4f, new Vector3(2.6f, 0f, 0f), Vector3.zero);
+            Vector3 p;
+            Assert.True(a.PositionAt(1.14f, out p));
+            Assert.True(Math.Abs(p.x - 13f * 0.14f) < 0.01f, "off by " + (p.x - 13f * 0.14f));
+            Assert.True(BiggestStep(a, 1f, 1.4f) < 0.1f, "a step of " + BiggestStep(a, 1f, 1.4f));
+        }
+
+        [Fact]
         public void BeforeTheFreezeTheCopyKeepsItsPlace()
         {
             // The key is 0.45 s old when the game freezes for 170 ms: until a quarter second
