@@ -40,6 +40,16 @@ namespace ForestOverlay.Data
             return sameHands && !restOn && nowOn;
         }
 
+        /// Can the hands at WATCH be told (SavestateModule.HandsNow)? With
+        /// nothing open, yes; with the book open, from the memory it writes
+        /// (as a capture reads it); with the inventory open, no: that it
+        /// writes the memory is not confirmed, so a stale entry could be
+        /// equipped and the hands are left alone.
+        public static bool HandsKnown(bool inventoryOrBookOpen, bool bookOpen)
+        {
+            return !inventoryOrBookOpen || bookOpen;
+        }
+
         /// The hands while the book or the inventory has put them away: the
         /// hand items of `before` ("slot:id", the inventory's memory of them)
         /// that `held` lacks are put at its front. Says how many.

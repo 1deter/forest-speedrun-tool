@@ -98,16 +98,25 @@ namespace ForestOverlay.Modules
 
         private int _handsSeq;   // a newer put-back, or a restart that equips its own
 
-        /// What the hands hold, before a replay restores a start over them:
-        /// with the book or the inventory open, what closing it brings back.
-        /// Null when that cannot be told (the hands are then left alone).
+        /// What the hands hold, before a replay restores a start over them.
+        /// Null when that cannot be told, and the hands are then left alone.
+        /// The book puts the hands away into the inventory's memory
+        /// (`_equipmentSlotsPrevious`), read back as the capture does (step 0:
+        /// BookClose.IsOpen + AddPutAway). The inventory view also puts them
+        /// away, but that it writes the same memory is not confirmed (rule 7),
+        /// and a stale entry (a cutscene, a log lift) would be equipped: so
+        /// with the inventory open the hands are not known. Empty hands with
+        /// nothing open are an answer (put back empty); empty with the book
+        /// open too. The rule: Data/ResetPlan.HandsKnown.
         public List<int> HandsNow()
         {
             if (!_bridge.Resolve()) return null;
             List<int> hands = _bridge.HandsHeld();
-            if (hands == null || !MenuClose.InventoryOrBookOpen()) return hands;
-            ResetPlan.AddPutAway(hands, _bridge.PreviousHeld());
-            return hands.Count > 0 ? hands : null;
+            if (hands == null) return null;
+            bool book = BookClose.IsOpen();
+            if (!ResetPlan.HandsKnown(MenuClose.InventoryOrBookOpen(), book)) return null;
+            if (book) ResetPlan.AddPutAway(hands, _bridge.PreviousHeld());
+            return hands;
         }
 
         /// Puts `hands` (HandsNow) back in the hands, what else they hold away.
