@@ -126,31 +126,23 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 ## Sounds
 
 A replay plays the sounds the watcher's world makes by itself (wind, sea,
-birds) and those of a cave panel it breaks. Nothing the runner did is
-heard. A load starts the world's sounds fresh and has nothing to bring back
+birds), and every other sound the run recorded (T-1196: built, not heard in
+game yet). Runs recorded before it are silent. A load starts the world's sounds fresh and has nothing to bring back
 except one that was running (a cutscene's is kept in step).
 
-Sizes are estimates from the length of a line (about 30 bytes for one
-sound: time, which sound, place) and a guess at how often each happens;
-none is measured. A minute of a run is about 300 KB today.
+All of the game's sounds start in one call, so one recorder keeps them all:
+steps, swings, hits, voices, pickups, book, bag, skinning, doors, fires,
+cannibals and animals. Measured 2026-12-22: 220 a minute in normal play
+(half of them birds and wind, not kept), 1,800 among six cannibals; at about
+28 bytes each that is 3 KB a minute, 50 KB in a fight.
 
-| Sound | How often | About, a minute | Whose |
-|---|---|---|---|
-| Steps, landing, jump | 2 to 3 a second | 5 KB; or nothing, made from the recorded path | *Bombs* (T-1196) |
-| Swings, hits on wood, stone, flesh | up to 2 a second | 3 KB | *Bombs* (T-1196) |
-| Pickup, craft, eat, drink, equip | a few a minute | under 0.5 KB | *Bombs* (T-1196) |
-| Voice: effort, pain, breath, cold | a few a minute | under 0.5 KB | *Bombs* (T-1196) |
-| Lighter, torch, chainsaw, flashlight (running sounds) | on and off | under 0.1 KB | *Model* |
-| Fuse, blast | per bomb | under 0.1 KB | *Bombs* |
-| Skinning, book, inventory | per use | under 0.1 KB | *Bombs* |
-| Diving, swimming, splashes | up to 1 a second | 2 KB | *Bombs* (T-1196) |
-| Enemies and animals: steps, cries, attacks | a fight: 10 a second | up to 20 KB in a fight | *Enemies* |
-| Fire, doors, elevators, building, trees falling | per use | under 0.5 KB | *Bombs* (T-1196) |
-| Music and stingers | few | under 0.1 KB | *Bombs* (T-1196) |
-
-If every one-shot sound of the game goes through one call (asked in
-`tasks/notes/T-1190.md`, F), one recorder covers all rows but the running
-sounds, at about 10 KB a minute (up to 30 in a fight) by the same estimate.
+| Still missing | Whose |
+|---|---|
+| How a sound was set (a step's depth in water, its speed, blood): played with the defaults | *Bombs* (T-1196) |
+| Birds, wind, water: the watcher's own, not the run's | on purpose |
+| Music and stingers | **nobody** |
+| Hidden live enemies are still heard | *Enemies* (I-0374) |
+| The blast of a worm or barrel in a run that also threw a bomb | *Bombs* (T-1195) |
 
 ## The check at the end
 

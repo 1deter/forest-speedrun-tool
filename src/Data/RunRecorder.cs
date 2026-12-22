@@ -198,6 +198,10 @@ namespace ForestOverlay.Data
         /// runs recorded before it and for a run with neither.
         public PropSet Props;
 
+        /// The sounds near the runner (T-1196; see SoundSet). Null for runs
+        /// recorded before it or with the recording off.
+        public SoundSet Sounds;
+
         /// The game's actions held, as changes (T-0344; see KeyTrack). Null
         /// for runs recorded before it (or when the actions were not readable).
         public KeyTrack Keys;
@@ -465,6 +469,14 @@ namespace ForestOverlay.Data
             if (State != RunState.Running || Current == null) return null;
             if (Current.Props == null) Current.Props = new PropSet();
             return Current.Props;
+        }
+
+        /// The running run's sounds, made at the first use; null when no run is going.
+        public SoundSet Sounds()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Sounds == null) Current.Sounds = new SoundSet();
+            return Current.Sounds;
         }
 
         /// The input ends' names (KeyTrack.Names), asked when a run begins and

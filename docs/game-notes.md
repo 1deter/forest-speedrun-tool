@@ -4751,8 +4751,12 @@ v0.22.0). A load restore is the reference for what should.
   under 20 m, `20 / distance` to 100 m, `explodeShake` on the camera's
   animation for 1.2 s.
 - Every FMOD sound in C# starts in `FMOD.Studio.EventInstance.start()`; its
-  body is one native call, so a patch may miss callers Mono inlined it into
-  (`Game/SoundProbe` is there to find out).
+  body is one native call, yet a patch on it sees them all (live, PC
+  2026-12-22: footsteps, landings, voices, swings, hits, bag, book, pickups,
+  a bomb's emitters, cannibals). 220 starts a minute in play, 1,800 in a
+  fight; reading path and place 0.016 to 0.031 ms. Not one-shots, so
+  something has to stop them: `bombs/tick`, `bombs/explosion`,
+  `mutant_running`, `mutant_sleeping`, `breathe_exert`, wind, water.
 
 ### What the game's own load keeps and what it rolls again (bridge, 2026-12-02, T-0468)
 

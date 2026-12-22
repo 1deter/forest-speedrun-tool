@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-309 prefixes from 1538 log calls.
+310 prefixes from 1543 log calls.
 
 ## `ActionRecorder`
 
@@ -2175,6 +2175,17 @@ Written by PropStage.cs, PropWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 - warning `Replay props: reading failed, <Bombs.Count> bomb(s) dropped from the recording: <..>: <e.Message>`
 - warning `Replay props: not shown, <what>: <..>: <e.Message>`
 - info `Replay props: the run recorded <done.Props.Props.Count> thrown thing(s) in <done.Props.Keys> key(s) and <done.Props.Blasts.Count> explosion(s).`
+
+## `Replay sounds`
+
+Meaning: The sounds of a run (T-1196): whether the game's sounds are watched, how many a run recorded, how many its replay played.
+Written by SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+
+- info `Replay sounds: <set.Sounds.Count> recorded (<set.Names.Count> kinds, <_running.Count> that run on).`
+- info `Replay sounds: the replay ended - <_played> played<..>.`
+- info `Replay sounds: <Status>.`
+- warning `Replay sounds: stopped, a frame failed: <..>: <e.Message>`
+- info `Replay sounds: the run recorded <done.Sounds.Sounds.Count> sound(s) of <done.Sounds.Names.Count> kinds<..>.`
 
 ## `ReplayButtons`
 

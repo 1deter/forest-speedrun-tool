@@ -38,6 +38,7 @@ namespace ForestOverlay.Game
             {
                 object sys = _instance.GetValue(null, null);
                 if (sys == null) return false;
+                SoundWatch.Own = true;   // not one of the run's
                 _playOneShot.Invoke(sys, new object[] { path, at, null });
                 return true;
             }
@@ -46,6 +47,7 @@ namespace ForestOverlay.Game
                 if (log != null) log.LogWarning("Sounds: " + path + " not played: " + (ex.InnerException ?? ex).Message);
                 return false;
             }
+            finally { SoundWatch.Own = false; }
         }
 
         private static void Bind(ManualLogSource log)

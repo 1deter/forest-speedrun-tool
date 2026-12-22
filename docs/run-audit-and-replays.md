@@ -266,6 +266,9 @@ the file's growth. The plan, the limits and the PC's steps: decisions.md
 each lit bomb's way as few keys and each blast, in `o*` lines
 (`Data/PropTrack`, `Game/PropWatch`, run file); WATCH shows copies that can
 hurt nobody, on the replay's clock (`Game/PropReplica`, `Game/PropStage`).
+**Sounds** (T-1196, built 2026-12-22, not yet heard in game): every sound the
+game starts near the runner, in `y*` lines (`Data/SoundTrack`,
+`Game/SoundWatch`); WATCH plays the same events (`Game/SoundStage`).
 What replays still miss: `replay-coverage.md`.
 
 **Decided (author, 2026-10-03):**

@@ -45,6 +45,7 @@ namespace ForestOverlay.Game
         private Light[] _lights;
         private float[] _intensity;
         private readonly List<GameObject> _sounds = new List<GameObject>();
+        private readonly List<string> _paths = new List<string>();
         private bool _sounding;
 
         public string Report = "";
@@ -167,7 +168,7 @@ namespace ForestOverlay.Game
                 r._lights = whole.GetComponentsInChildren<Light>(true);
                 r._intensity = new float[r._lights.Length];
                 for (int i = 0; i < r._lights.Length; i++) r._intensity[i] = r._lights[i].intensity;
-                for (int i = 0; i < paths.Count; i++) r.AddSound(at[i], emitter, paths[i]);
+                for (int i = 0; i < paths.Count; i++) r.AddSound(at[i], paths[i]);
                 whole.SetActive(true);
 
                 r.Report = (blast ? "explosion of '" : "'") + kind + "': " + whole.GetComponentsInChildren<Renderer>(true).Length + " renderer(s), " +
@@ -204,17 +205,15 @@ namespace ForestOverlay.Game
             }
         }
 
-        private void AddSound(Transform at, Type emitter, string path)
+        private void AddSound(Transform at, string path)
         {
-            GameObject g = new GameObject("sound");
-            g.SetActive(false);
-            g.transform.SetParent(at, false);
-            Component e = g.AddComponent(emitter);
-            FieldInfo f = emitter.GetField("path", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            if (f == null) { UnityEngine.Object.DestroyImmediate(g); return; }
-            f.SetValue(e, path);
+            GameObject g = SoundStage.NewEmitter(at, path);
+            if (g == null) return;
             _sounds.Add(g);
+            _paths.Add(path);
         }
+
+        public bool Plays(string path) { return _paths.Contains(path); }
 
         public void Destroy()
         {

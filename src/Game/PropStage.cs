@@ -120,6 +120,14 @@ namespace ForestOverlay.Game
             }
         }
 
+        /// One of the copies has this sound on itself.
+        public bool Plays(string path)
+        {
+            for (int i = 0; i < _things.Count; i++) if (_things[i].Plays(path)) return true;
+            for (int i = 0; i < _blasts.Count; i++) if (_blasts[i].Plays(path)) return true;
+            return false;
+        }
+
         private static EffectMove Off(out float by)
         {
             by = 0f;
