@@ -18,4 +18,13 @@ Nothing here was proved live.
 | `g-screen.md` | G: effects on the runner's screen | done; breath and rain drops by name search only |
 | `animals.md` | missing kinds, A1 to A9 | done, except baby AI / health / removal (A8) |
 | | missing kinds, A10 to A12 (cannibal actions, sounds, effects) | not started |
-| | T-1210, all six blocks | not started |
+| `world-3-clock-weather.md` | T-1210 block 3: clock, weather, sway, clouds, birds' time | done (IL) |
+| `world-1-trees-pickups.md` | T-1210 block 1: trees, bushes, pickups | done (IL) |
+| `world-2-doors-devices.md` | T-1210 block 2: doors, elevators, crates, endgame | done (IL) |
+| `world-5-rides.md` | T-1210 block 5: sled, raft, glider, other rides | done (IL) |
+| `world-4-fires-traps.md` | T-1210 block 4: fires, traps, buildings | part done, its *Still open* list is next |
+| | T-1210 block 6: cutscenes, sleep, notes | not started |
+
+Reading tip: the old UnityScript classes (`TurnOffLeaves`, `SuitCase`, `Berry`,
+`BreakWood` and more) are in `Assembly-UnityScript.dll`; a search of
+`Assembly-CSharp` alone misses them.
