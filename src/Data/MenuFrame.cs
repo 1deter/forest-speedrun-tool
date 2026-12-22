@@ -235,6 +235,17 @@ namespace ForestOverlay.Data
             return free > 0f && textWidth + gap <= free;
         }
 
+        /// The " 12" a name ends in ("Checkpoint 12"), or "": kept after the "..." of a cut name so
+        /// numbered names still differ.
+        public static string NumberTail(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return "";
+            int i = text.Length;
+            while (i > 0 && text[i - 1] >= '0' && text[i - 1] <= '9') i--;
+            if (i == text.Length || i < 2 || text[i - 1] != ' ') return "";
+            return text.Substring(i - 1);
+        }
+
         public static string Ellipsis(string text, float room, Func<string, float> width)
         {
             if (string.IsNullOrEmpty(text) || width(text) <= room) return text;

@@ -542,11 +542,13 @@ namespace ForestOverlay.Modules
                 string name = l.Name.text ?? "";
                 l.NameShown.text = name;
                 l.NameSize = MenuRows.FitSize(l.NameShown, TdSize, nameW);
-                int len = name.Length;
+                // the number a default name ends in stays, so "Checkpoint 1" and "Checkpoint 2" still differ
+                string tail = TextCut.NumberTail(name);
+                int len = name.Length - tail.Length;
                 while (len > 1 && MenuRows.Width(l.NameShown, l.NameSize, false) > nameW)
                 {
                     len--;
-                    l.NameShown.text = name.Substring(0, len).TrimEnd() + "...";
+                    l.NameShown.text = name.Substring(0, len).TrimEnd() + "..." + tail;
                 }
             }
 

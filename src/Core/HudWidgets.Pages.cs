@@ -510,7 +510,7 @@ namespace ForestOverlay.Core
             if (Act(ref x, ref y, w, resetArmed ? ResetSureText : ResetWord, ResetTip, true)) ResetProfile();
             if (Act(ref x, ref y, w, delArmed ? DeleteSureText : DeleteText, DeleteTip, _names.Count > 1)) DeleteProfile();
             y += ActH + 4f;
-            if (_profileStatus.Length > 0) y += UiText.Draw(0f, y, w, _profileStatusText, UiKit.HintStyle) + 4f;
+            if (_profileStatus.Length > 0) y += UiText.Draw(0f, y, w, _profileStatusText) + 4f;
             return y;
         }
 

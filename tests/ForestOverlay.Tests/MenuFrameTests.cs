@@ -290,6 +290,18 @@ namespace ForestOverlay.Tests
             Assert.True(w(cut) <= 100f);
             Assert.Equal("KELVINW...", cut);   // 10 characters at 10 units: the most that fits 100 with the dots
         }
+
+        [Fact]
+        public void ACutNameKeepsTheNumberItEndsIn()
+        {
+            Assert.Equal(" 1", TextCut.NumberTail("Checkpoint 1"));
+            Assert.Equal(" 12", TextCut.NumberTail("Checkpoint 12"));
+            Assert.Equal("", TextCut.NumberTail("End"));
+            Assert.Equal("", TextCut.NumberTail("Cave2"));   // no space before it: part of the word
+            Assert.Equal("", TextCut.NumberTail("42"));
+            Assert.Equal("", TextCut.NumberTail(""));
+            Assert.Equal("", TextCut.NumberTail(null));
+        }
     }
 
     public class PauseBackF2Tests
