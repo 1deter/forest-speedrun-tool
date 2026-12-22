@@ -266,7 +266,13 @@ namespace ForestOverlay.Game
     // load) they are unseen but live and can move, as every enemy was
     // for the whole of a replay before this; their model switcher
     // (mutantMeshSwitcher, which would show them again) is off too, and
-    // their renderers are read again every frame. (A rebuilt sleeper's
+    // their renderers are read again every frame, in Update and once
+    // more before the first camera culls (Camera.onPreCull), together
+    // with the lists and the members of the families the restore has
+    // just rebuilt (EnemyKeeper.RebuiltMembers): on the surface the new
+    // enemies showed in 719 of 1799 frames of the restore's 5 s (PC
+    // 2026-12-22, c1dbc961; whether they were listed late or switched
+    // on after Update is not proved - both are covered). (A rebuilt sleeper's
     // own 5 s timer runs on in a switched-off script; what it finds when
     // it fires during the freeze is not probed.)
     //
@@ -303,6 +309,8 @@ namespace ForestOverlay.Game
         }
 
         private static readonly List<Hidden> _hidden = new List<Hidden>();
+        private static readonly List<GameObject> _fresh = new List<GameObject>();
+        private static int _cullFrame = -1;
         private static readonly List<GameObject> _failed = new List<GameObject>();   // not tried again this replay
         private static bool _held;
         private static float _nextSweep;
@@ -351,6 +359,7 @@ namespace ForestOverlay.Game
             Resolve();
             if (_why != null) return "left in (" + _why + ")";
             _held = true;
+            Camera.onPreCull += BeforeDraw;
             int failed = Sweep();
             _nextSweep = Time.unscaledTime + SweepEvery;
             return _hidden.Count + " hidden" + (EnemyKeeper.Restoring ? ", frozen once the restore has placed them" : " and frozen") + " for the replay" +
@@ -388,11 +397,27 @@ namespace ForestOverlay.Game
             Sweep();
         }
 
+        // Once a frame, before the first camera culls: while a restore places enemies, or an
+        // enemy waits to be frozen, their scripts still run, and what one switches on or
+        // spawns after this class's Update (a coroutine, a LateUpdate) would be drawn for that
+        // frame - every frame, if it does so every frame. Frozen enemies need none of this.
+        private static void BeforeDraw(Camera cam)
+        {
+            if (!_held || Time.frameCount == _cullFrame) return;
+            _cullFrame = Time.frameCount;
+            bool waiting = EnemyKeeper.Restoring;
+            for (int i = 0; i < _hidden.Count && !waiting; i++) if (!_hidden[i].Frozen) waiting = true;
+            if (!waiting) return;
+            try { Sweep(); }
+            catch (Exception) { }
+        }
+
         /// Everything back as it was. The number switched back on, -1 when nothing was held.
         public static int Back()
         {
             if (!_held) return -1;
             _held = false;
+            Camera.onPreCull -= BeforeDraw;
             int n = 0;
             for (int i = _hidden.Count - 1; i >= 0; i--)
             {
@@ -416,6 +441,11 @@ namespace ForestOverlay.Game
                 if (ctrl == null || (ctrl is UnityEngine.Object && (UnityEngine.Object)ctrl == null)) return 0;
                 failed += SweepList(_activeField.GetValue(ctrl) as IList);
                 if (_babiesField != null) failed += SweepList(_babiesField.GetValue(ctrl) as IList);
+                // The families a restore has just rebuilt, straight from their spawners: on
+                // the surface the new enemies showed for the restore's 5 s (PC 2026-12-22).
+                _fresh.Clear();
+                EnemyKeeper.RebuiltMembers(_fresh);
+                if (_fresh.Count > 0) failed += SweepList(_fresh);
             }
             catch (Exception) { failed++; }
             return failed;

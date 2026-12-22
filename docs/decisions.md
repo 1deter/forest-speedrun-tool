@@ -2779,6 +2779,17 @@ his to overturn.
   property (written from the probe's notes without the member's kind:
   rule 7 means the kind too). Fixed to take either; a freeze that fails
   after the start is now logged.
+  Second game run (c1dbc961): the cave passes (0 of 2225 and 0 of 2557
+  frames with a live enemy, RESPAWN from a TIMES row and STAY DEAD by
+  the key; the freeze holds at 0.00 m, all 11 switched back on, still
+  males within 0.01 m of a plain RESTART). The surface failed: the
+  restore rebuilds its families as new objects, and those showed in 719
+  of 1799 frames, from 0.56 s to 5.14 s, until the freeze. Fixed without
+  knowing which of two causes it was: the rebuilt families' members are
+  read straight from their spawners, and the waiting enemies are veiled
+  once more just before the cameras cull. Open from that run: the cave
+  creepy did not move for 14 s after the STAY DEAD replay (stuck, or its
+  normal rest: no plain STAY DEAD restart was watched to compare).
   With main's v0.24.489 merged in: a replay holds the runner's god mode
   (PR 127, `DeathModule.HoldGodMode` from the replay camera's tick), so
   an enemy still live during the wait cannot hurt him; and an enemy
