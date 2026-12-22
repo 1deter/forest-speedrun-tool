@@ -1,0 +1,205 @@
+LISTS allPlayers 1; allPlayerPositions 1 (1 null); allClients 0; allPlayerEntities 0; activePlayerLights 0; allAnimals 0; allRaccoons 0; allRabbits 0; allDeer 0; allSquirrel 0; allBoar 0; allRabbitTraps 0; allTrapTriggers 0; allPlayerFires 0; allPlayersInCave 0; allVisTargets 0; currLizardAmount=0; currTurtleAmount=0; currRabbitAmount=0; currTortoiseAmount=0; currRaccoonAmount=0; currDeerAmount=0; allAttackers=0; allEnemies=0; currentNavStructures 0; allPaleSpawnsGo 0; allSpawnPointsGo 23; allCaveSpawnsGo 87; activeFamilies 0; allSkinnySpawns 6; allSkinnyPaleSpawns 0; allRegularSpawns 0; allPaintedSpawns 0; allPaleSpawns 0; allCreepySpawns 0; allSkinnedSpawns 0; allWorldSpawns 7 (1 null); allCaveSpawns 87; allSleepingSpawns 3; activeCannibals 13; activeCaveCannibals 0; activeWorldCannibals 13; activeSkinnyCannibals 13; allSpawnPoints 23; activeInstantSpawnedCannibals 0; activeBabies 0; activeWorms 0; activeNetCannibals 0; currentMaxActiveMutants=20; currMeganSpawnDay=0; 
+LISTS allPlayers 1; allPlayerPositions 1 (1 null); allClients 0; allPlayerEntities 0; activePlayerLights 0; allAnimals 0; allRaccoons 1; allRabbits 1; allDeer 1; allSquirrel 1; allBoar 1; allRabbitTraps 0; allTrapTriggers 0; allPlayerFires 0; allPlayersInCave 0; allVisTargets 0; currLizardAmount=0; currTurtleAmount=0; currRabbitAmount=0; currTortoiseAmount=0; currRaccoonAmount=0; currDeerAmount=0; allAttackers=0; allEnemies=0; currentNavStructures 0; allPaleSpawnsGo 0; allSpawnPointsGo 23; allCaveSpawnsGo 87; activeFamilies 0; allSkinnySpawns 6; allSkinnyPaleSpawns 0; allRegularSpawns 0; allPaintedSpawns 0; allPaleSpawns 0; allCreepySpawns 0; allSkinnedSpawns 0; allWorldSpawns 7 (1 null); allCaveSpawns 87; allSleepingSpawns 3; activeCannibals 13; activeCaveCannibals 0; activeWorldCannibals 13; activeSkinnyCannibals 13; allSpawnPoints 23; activeInstantSpawnedCannibals 0; activeBabies 0; activeWorms 0; activeNetCannibals 0; currentMaxActiveMutants=20; currMeganSpawnDay=0; 
+0 crocodileGo(Clone)001#-107314 d 10 scene [] mutants []
+   on root: Transform CoopAnimalServer CoopAnimal animalSpawnFunctions PlayMakerFSM animalHealth FunnelModifier animalSearchFunctions animalAI Seeker animalVis tempDummyFixer SphereCollider Rigidbody mutantTransferFire PlayMakerFixedUpdate 
+   animator crocodile_ANIM_base on True ctrl crocodileController L1 speed 1 cull CullUpdateTransforms rootMotion True yaw 0 (root 0) off root (0.00, 0.00, 0.00) scale 2.50
+     params F:idleFloat F:Speed F:Direction B:attack B:attackLeft B:attackRight F:swimSpeed B:swimming F:playerAngle B:attackBehindLeft B:attackBehindRight T:hitTrigger 
+   animalAI at '' animatorTr 'crocodile_ANIM_base'
+   animalHealth at '' Health 60
+   animalSpawnFunctions at '' crocodile
+   SkinnedMeshRenderer crocodile_ANIM_base/char_crocodile_geo shown croc_mat,croc_mat,
+   TrailRenderer crocodile_ANIM_base/AFS Grass Displacement Renderer Prefab 4 shown Displacement Trail (Instance),
+   MeshRenderer crocodile_ANIM_base/AFS Grass Displacement Renderer Prefab 4 shown Displacement Idle (Instance),
+1 boarGo(Clone)001#-107182 d 20 scene [allBoar ] mutants []
+   on root: Transform Seeker animalAI animalSearchFunctions FunnelModifier animalHealth PlayMakerFSM animalSpawnFunctions CoopAnimal CoopAnimalServer CoopAnimalFX tempDummyFixer animalVis SphereCollider Rigidbody mutantTransferFire PlayMakerFixedUpdate 
+   animator boar_ANIM_base on True ctrl boarController L1 speed 1.15 cull CullUpdateTransforms rootMotion True yaw 9 (root 0) off root (-0.08, 0.00, -0.65) scale 0.80
+     params F:Direction F:Speed F:idleFloat B:trapped B:treeClimb B:attack B:charge F:playerAngle T:hitTrigger 
+   animalAI at '' animatorTr 'boar_ANIM_base'
+   animalHealth at '' Health 18
+   animalSpawnFunctions at '' boar
+   TrailRenderer AFS Grass Displacement Renderer Prefab 4 (1) shown Displacement Trail (Instance),
+   MeshRenderer AFS Grass Displacement Renderer Prefab 4 (1) shown Displacement Idle (Instance),
+   SkinnedMeshRenderer boar_ANIM_base/char_newGeo shown BoarNew,
+2 squirrelGo(Clone)001#-107070 d 12 scene [allSquirrel ] mutants []
+   on root: Transform Seeker animalAI animalSearchFunctions FunnelModifier animalHealth animalSpawnFunctions PlayMakerFSM PlayMakerFSM CoopAnimalServer CoopAnimal CoopAnimalFX CoopMecanimReplicator animalVis SphereCollider Rigidbody AnimalTypeTrigger mutantTransferFire PlayMakerFixedUpdate 
+   animator squirrel_BASE on True ctrl squirrelController L1 speed 1 cull CullUpdateTransforms rootMotion True yaw 357 (root 0) off root (0.01, 0.00, -0.36) scale 1.20
+     params F:idleFloat1 F:Gravity F:Direction F:Speed B:sitting B:trapped B:treeClimb I:randWalk 
+   animalAI at '' animatorTr ''
+   animalHealth at '' Health 3
+   animalSpawnFunctions at '' squirrel
+   SkinnedMeshRenderer squirrel_BASE/char_squirrel_Geo shown squirell_baseTexBaked,
+   TrailRenderer AFS Grass Displacement Renderer Prefab 2 (2) shown Displacement Trail (Instance),
+   MeshRenderer AFS Grass Displacement Renderer Prefab 2 (2) shown Displacement Idle (Instance),
+3 raccoonGo(Clone)001#-106970 d 14 scene [allRaccoons ] mutants []
+   on root: Transform Seeker animalAI animalSearchFunctions FunnelModifier animalHealth animalSpawnFunctions PlayMakerFSM PlayMakerFSM CoopAnimal CoopAnimalServer CoopAnimalFX tempDummyFixer animalVis SphereCollider Rigidbody AnimalTypeTrigger mutantTransferFire PlayMakerFixedUpdate 
+   animator raccoon_ANIM_base on True ctrl raccoonController L1 speed 1.248483 cull CullUpdateTransforms rootMotion True yaw 4 (root 0) off root (-0.01, 0.00, -0.52) scale 1.00
+     params F:Speed F:Direction F:idleFloat B:trapped B:treeClimb T:New Trigger T:hitTrigger 
+   animalAI at '' animatorTr 'raccoon_ANIM_base'
+   animalHealth at '' Health 8
+   animalSpawnFunctions at '' raccoon
+   SkinnedMeshRenderer raccoon_ANIM_base/char_raccoon_geo shown Racoon Fur Shader,
+   TrailRenderer AFS Grass Displacement Renderer Prefab 2 (1) shown Displacement Trail (Instance),
+   MeshRenderer AFS Grass Displacement Renderer Prefab 2 (1) shown Displacement Idle (Instance),
+4 tortoiseGo(Clone)001#-106850 d 9 scene [] mutants []
+   on root: Transform animalAI Seeker animalSearchFunctions animalHealth animalSpawnFunctions PlayMakerFSM PlayMakerFSM FunnelModifier CoopAnimal CoopAnimalServer CoopAnimalFX tempDummyFixer animalVis SphereCollider Rigidbody mutantTransferFire PlayMakerFixedUpdate 
+   animator tortoise_ANIM_base on True ctrl tortoiseController L1 speed 1 cull CullUpdateTransforms rootMotion True yaw 0 (root 0) off root (0.00, 0.00, 0.00) scale 1.00
+     params F:Speed F:Direction B:inShell F:idleFloat T:hitTrigger 
+   animalAI at '' animatorTr 'tortoise_ANIM_base'
+   animalHealth at '' Health 15
+   animalSpawnFunctions at '' tortoise
+   SkinnedMeshRenderer tortoise_ANIM_base/char_tortoise_GEO shown Tortoise,
+   TrailRenderer AFS Grass Displacement Renderer Prefab 2 (3) shown Displacement Trail (Instance),
+   MeshRenderer AFS Grass Displacement Renderer Prefab 2 (3) shown Displacement Idle (Instance),
+5 turtleGo(Clone)001#-106744 d 9 scene [] mutants []
+   on root: Transform Animator Seeker animalAI PlayMakerFSM animalSearchFunctions animalTakeDamage animalHealth MecanimEventEmitter turtleAnimEvents PlayMakerFSM turtleAnimatorControl FunnelModifier animalSpawnFunctions clsragdollify CoopAnimalServer CoopAnimal FMOD_AnimationEventHandler CoopMecanimReplicator Rigidbody CapsuleCollider AnimalTypeTrigger mutantTransferFire PlayMakerFixedUpdate 
+   animator  on True ctrl turtleNewController L2 speed 1 cull CullUpdateTransforms rootMotion True yaw 0 (root 0) off root (0.00, 0.00, 0.00) scale 1.00
+     params F:Gravity B:moving B:swimming F:Direction F:directionY B:glide F:idleHeight T:hitTrigger 
+   animalAI at '' animatorTr ''
+   animalHealth at '' Health 5
+   animalSpawnFunctions at '' turtle
+   SkinnedMeshRenderer char_Turtle_geo shown Turtle_Diffuse,
+6 deerGo(Clone)001#-106464 d 35 scene [allDeer ] mutants []
+   on root: Transform Seeker animalAI animalSearchFunctions FunnelModifier animalHealth animalSpawnFunctions PlayMakerFSM PlayMakerFSM CoopAnimal CoopAnimalServer CoopAnimalFX SimpleSmoothModifier animalVis tempDummyFixer FunnelModifier SphereCollider Rigidbody mutantTransferFire PlayMakerFixedUpdate 
+   animator deer_ANIM_base on True ctrl deerController L1 speed 1 cull CullUpdateTransforms rootMotion True yaw 301 (root 0) off root (0.67, 0.02, -0.40) scale 1.20
+     params F:Speed F:Direction F:idleFloat B:alertLeft B:alertRight I:alertType B:headDown T:hitTrigger F:playerAngle B:nibble F:targetDir B:trapped 
+   animalAI at '' animatorTr 'deer_ANIM_base'
+   animalHealth at '' Health 40
+   animalSpawnFunctions at '' deer
+   TrailRenderer AFS Grass Displacement Renderer Prefab 4 shown Displacement Trail (Instance),
+   MeshRenderer AFS Grass Displacement Renderer Prefab 4 shown Displacement Idle (Instance),
+   SkinnedMeshRenderer deer_ANIM_base/char_deer_geo_low shown color deer fur shader,
+7 lizardGo(Clone)001#-106356 d 9 scene [] mutants []
+   on root: Transform Seeker animalAI PlayMakerFSM lizardTargetFunctions animalSearchFunctions FunnelModifier animalHealth animalSpawnFunctions CoopAnimal CoopAnimalServer CoopAnimalFX CoopMecanimReplicator animalVis SphereCollider Rigidbody mutantTransferFire PlayMakerFixedUpdate 
+   animator lizard_ANIM_BASE on True ctrl lizardNewController L1 speed 1 cull CullUpdateTransforms rootMotion True yaw 0 (root 0) off root (0.00, 0.00, 0.00) scale 1.00
+     params F:Speed F:Direction F:Gravity B:treeClimb T:resetTrigger B:trapped 
+   animalAI at '' animatorTr ''
+   animalHealth at '' Health 4
+   animalSpawnFunctions at '' lizard
+   SkinnedMeshRenderer lizard_ANIM_BASE/char_lizard_geo shown Lizard_Diffuse,
+   TrailRenderer lizard_ANIM_BASE/AFS Grass Displacement Renderer Prefab 3 shown Displacement Trail (Instance),
+   MeshRenderer lizard_ANIM_BASE/AFS Grass Displacement Renderer Prefab 3 shown Displacement Idle (Instance),
+--
+POOL 9: rabbitGo(Clone)001 lizardGo(Clone)001 deerGo(Clone)001 turtleGo(Clone)001 tortoiseGo(Clone)001 raccoonGo(Clone)001 squirrelGo(Clone)001 boarGo(Clone)001 crocodileGo(Clone)001 
+KILL crocodileGo(Clone)001 before on lists [] hp 60 shown 3 state 1857755307
+KILL boarGo(Clone)001 before on lists [allBoar ] hp 18 shown 1 state -1077224882
+KILL squirrelGo(Clone)001 before on lists [allSquirrel ] hp 3 shown 3 state 999559511
+KILL raccoonGo(Clone)001 before on lists [allRaccoons ] hp 8 shown 1 state 1348674634
+KILL tortoiseGo(Clone)001 before on lists [] hp 15 shown 3 state 1348674634
+KILL turtleGo(Clone)001 before on lists [] hp 5 shown 1 state -1125204692
+  crocodileGo(Clone)001 0.00 OFF lists [] hp 60 shown 3 anim off
+  crocodileGo(Clone)001 0.00 NEW ROOT crocodile_RAGDOLL(Clone)
+  boarGo(Clone)001 0.00 OFF lists [allBoar ] hp 18 shown 1 anim off
+  boarGo(Clone)001 0.00 NEW ROOT boar_RAGDOLL(Clone)
+  squirrelGo(Clone)001 0.00 OFF lists [allSquirrel ] hp 3 shown 3 anim off
+  squirrelGo(Clone)001 0.00 NEW ROOT squirrel_RAGDOLL(Clone)
+  raccoonGo(Clone)001 0.00 OFF lists [] hp 8 shown 1 anim off
+  raccoonGo(Clone)001 0.00 NEW ROOT raccoon_RAGDOLL(Clone)
+  tortoiseGo(Clone)001 0.00 OFF lists [] hp 15 shown 3 anim off
+  tortoiseGo(Clone)001 0.00 NEW ROOT tortoise_RAGDOLL(Clone)
+  turtleGo(Clone)001 0.00 OFF lists [] hp -495 shown 1 anim off
+  turtleGo(Clone)001 0.00 NEW ROOT turtleRAGDOLL 1(Clone)
+LISTS allPlayers 1; allPlayerPositions 1 (1 null); allClients 0; allPlayerEntities 0; activePlayerLights 0; allAnimals 0; allRaccoons 0; allRabbits 1; allDeer 1; allSquirrel 1 (1 off); allBoar 1 (1 off); allRabbitTraps 0; allTrapTriggers 0; allPlayerFires 0; allPlayersInCave 0; allVisTargets 0; currLizardAmount=0; currTurtleAmount=0; currRabbitAmount=0; currTortoiseAmount=-1; currRaccoonAmount=-1; currDeerAmount=0; allAttackers=0; allEnemies=0; currentNavStructures 0; allPaleSpawnsGo 0; allSpawnPointsGo 23; allCaveSpawnsGo 87; activeFamilies 0; allSkinnySpawns 6; allSkinnyPaleSpawns 0; allRegularSpawns 0; allPaintedSpawns 0; allPaleSpawns 0; allCreepySpawns 0; allSkinnedSpawns 0; allWorldSpawns 7 (1 null); allCaveSpawns 87; allSleepingSpawns 3; activeCannibals 13; activeCaveCannibals 0; activeWorldCannibals 13; activeSkinnyCannibals 13; allSpawnPoints 23; activeInstantSpawnedCannibals 0; activeBabies 0; activeWorms 0; activeNetCannibals 0; currentMaxActiveMutants=20; currMeganSpawnDay=0; 
+POOL 3: rabbitGo(Clone)001 lizardGo(Clone)001 deerGo(Clone)001 
+  turtleGo(Clone)001 10.99 NEW ROOT wormTreeGo(Clone)
+
+HIVE worm_SPAWNER(Clone): activeWormAngels 0; activeWormWalkers 0; activeWormTrees 1; activeWormSingle 15; wormPrefab=wormGo (UnityEngine.GameObject); WormTreePrefab=wormTreeGo (UnityEngine.GameObject); WormWalkerPrefab=wormWalkerGo (UnityEngine.GameObject); WormAngelPrefab=wormAngelGo (UnityEngine.GameObject); spawnFormCoolDown=0; anyFormSpawned=True; respawnCount=0; currentWorms=0; init=True; minWorms=15; maxWorms=34; maxRespawnAmount=80; 
+ activeWormSingle wormGo(Clone) d 9.5 mutants [activeWorms ] on root: Transform Animator wormSingleController Rigidbody wormHealth coopWormSync PhysicsSfx wormSkinDamage 
+   animator '' on True ctrl wormController L1 speed 1 scale 1.00 state 1348674634 params B:wiggle B:attached B:birth B:jump 
+   SkinnedMeshRenderer wormGeo shown Var1_low_Var1_lowMat
+   SkinnedMeshRenderer wormPosOffset/char1_worm_jnt1/char1_worm_jnt2/char1_worm_jnt3/char1_worm_jnt4/wormConnector_TOP/worm_connector2 hidden Var2_lowMat
+   SkinnedMeshRenderer wormPosOffset/char1_worm_jnt1/char1_worm_jnt5/char1_worm_jnt6/char1_worm_jnt7/wormConnector_BOTTOM/worm_connector2 hidden Var2_lowMat
+   renderers 3
+ activeWormSingle wormGo(Clone) d 9.5 mutants [activeWorms ] on root: Transform Animator wormSingleController Rigidbody wormHealth coopWormSync PhysicsSfx wormSkinDamage 
+   animator '' on True ctrl wormController L1 speed 1 scale 1.00 state 1348674634 params B:wiggle B:attached B:birth B:jump 
+   SkinnedMeshRenderer wormGeo shown Var1_low_Var1_lowMat
+   SkinnedMeshRenderer wormPosOffset/char1_worm_jnt1/char1_worm_jnt2/char1_worm_jnt3/char1_worm_jnt4/wormConnector_TOP/worm_connector2 hidden Var2_lowMat
+   SkinnedMeshRenderer wormPosOffset/char1_worm_jnt1/char1_worm_jnt5/char1_worm_jnt6/char1_worm_jnt7/wormConnector_BOTTOM/worm_connector2 hidden Var2_lowMat
+   renderers 3
+ activeWormTrees wormTreeGo(Clone) d 12.5 mutants [] on root: Transform Animator wormTreeController wormAttachController wormExplosionTrigger 
+   animator '' on True ctrl wormTreeController L1 speed 1 scale 1.00 state 1641531294 params B:collapseBool B:whipBool B:treeAttack B:treeIdle 
+   SkinnedMeshRenderer char1_trunkMesh1 hidden lambert1
+   renderers 1
+in the scene: wormSingleController 15 wormWalkerController 0 wormTreeController 1 wormAngelController 0
+--
+KILL tortoiseGo(Clone)004 before on lists [] hp 15 shown 1 state 1348674634
+KILL tortoiseGo(Clone)003 before on lists [] hp 15 shown 3 anim off
+KILL tortoiseGo(Clone)002 before on lists [] hp 15 shown 3 state 1348674634
+KILL tortoiseGo(Clone)001 before on lists [] hp 15 shown 1 anim off
+KILL deerGo(Clone)001 before on lists [allDeer ] hp 40 shown 1 anim off
+KILL lizardGo(Clone)001 before on lists [] hp 4 shown 1 anim off
+KILL rabbitGo(Clone)001 before on lists [allRabbits ] hp 4 shown 3 anim off
+  tortoiseGo(Clone)004 0.00 OFF lists [] hp 15 shown 1 anim off
+  tortoiseGo(Clone)004 0.00 NEW ROOT tortoise_RAGDOLL(Clone)
+  tortoiseGo(Clone)003 0.00 OFF lists [] hp 15 shown 3 anim off
+  tortoiseGo(Clone)003 0.00 NEW ROOT tortoise_RAGDOLL(Clone)
+  tortoiseGo(Clone)002 0.00 OFF lists [] hp 15 shown 3 anim off
+  tortoiseGo(Clone)002 0.00 NEW ROOT tortoise_RAGDOLL(Clone)
+  tortoiseGo(Clone)001 0.00 OFF lists [] hp 15 shown 1 anim off
+  tortoiseGo(Clone)001 0.00 NEW ROOT tortoise_RAGDOLL(Clone)
+  deerGo(Clone)001 0.00 OFF lists [] hp 40 shown 1 anim off
+  deerGo(Clone)001 0.00 NEW ROOT deer_RAGDOLL(Clone)
+  lizardGo(Clone)001 0.00 OFF lists [] hp 4 shown 1 anim off
+  lizardGo(Clone)001 0.00 NEW ROOT lizard_ragdoll_BASE(Clone)
+  rabbitGo(Clone)001 0.00 OFF lists [] hp 4 shown 3 anim off
+  rabbitGo(Clone)001 0.00 NEW ROOT rabbit_RAGDOLL(Clone)
+
+HIVE worm_SPAWNER(Clone): activeWormAngels 0; activeWormWalkers 0; activeWormTrees 1; activeWormSingle 27; wormPrefab=wormGo (UnityEngine.GameObject); WormTreePrefab=wormTreeGo (UnityEngine.GameObject); WormWalkerPrefab=wormWalkerGo (UnityEngine.GameObject); WormAngelPrefab=wormAngelGo (UnityEngine.GameObject); spawnFormCoolDown=54.43885; anyFormSpawned=True; respawnCount=12; currentWorms=0; init=True; minWorms=15; maxWorms=34; maxRespawnAmount=80; 
+ activeWormSingle wormTreeGo(Clone)/char1_tree_jnt1/char1_tree_jnt2/char1_tree_jnt3/char1_tree_jnt4/wormGo(Clone) d 21.8 mutants [activeWorms ] on root: Transform Animator wormSingleController Rigidbody wormHealth coopWormSync PhysicsSfx wormSkinDamage 
+   animator '' on True ctrl wormController L1 speed 1 scale 1.00 state -1577305395 params B:wiggle B:attached B:birth B:jump 
+   SkinnedMeshRenderer wormGeo shown Var1_low_Var1_lowMat
+   SkinnedMeshRenderer wormPosOffset/char1_worm_jnt1/char1_worm_jnt2/char1_worm_jnt3/char1_worm_jnt4/wormConnector_TOP/worm_connector2 hidden Var2_lowMat
+   SkinnedMeshRenderer wormPosOffset/char1_worm_jnt1/char1_worm_jnt5/char1_worm_jnt6/char1_worm_jnt7/wormConnector_BOTTOM/worm_connector2 hidden Var2_lowMat
+   renderers 3
+ activeWormSingle wormTreeGo(Clone)/char1_tree_jnt1/char1_tree_jnt1b/wormGo(Clone) d 2.7 mutants [activeWorms ] on root: Transform Animator wormSingleController Rigidbody wormHealth coopWormSync PhysicsSfx wormSkinDamage 
+   animator '' on True ctrl wormController L1 speed 1 scale 1.00 state -1577305395 params B:wiggle B:attached B:birth B:jump 
+   SkinnedMeshRenderer wormGeo shown Var1_low_Var1_lowMat
+   SkinnedMeshRenderer wormPosOffset/char1_worm_jnt1/char1_worm_jnt2/char1_worm_jnt3/char1_worm_jnt4/wormConnector_TOP/worm_connector2 shown Var2_lowMat
+   SkinnedMeshRenderer wormPosOffset/char1_worm_jnt1/char1_worm_jnt5/char1_worm_jnt6/char1_worm_jnt7/wormConnector_BOTTOM/worm_connector2 hidden Var2_lowMat
+   renderers 3
+ activeWormTrees wormTreeGo(Clone) d 3.3 mutants [] on root: Transform Animator wormTreeController wormAttachController wormExplosionTrigger 
+   animator '' on True ctrl wormTreeController L1 speed 1 scale 1.00 state -169638899 params B:collapseBool B:whipBool B:treeAttack B:treeIdle 
+   animator 'char1_tree_jnt1/char1_tree_jnt1b/wormGo(Clone)' on True ctrl wormController L1 speed 1 scale 1.00 state -1577305395 params B:wiggle B:attached B:birth B:jump 
+   animator 'char1_tree_jnt1/char1_tree_jnt1b/wormGo(Clone)' on True ctrl wormController L1 speed 1 scale 1.00 state -1577305395 params B:wiggle B:attached B:birth B:jump 
+   animator 'char1_tree_jnt1/char1_tree_jnt1b/wormGo(Clone)' on True ctrl wormController L1 speed 1 scale 1.00 state -1577305395 params B:wiggle B:attached B:birth B:jump 
+   animator 'char1_tree_jnt1/char1_tree_jnt2/char1_tree_jnt3/char1_tree_jnt4/char1_tree_jnt5/wormGo(Clone)' on True ctrl wormController L1 speed 1 scale 1.00 state -1577305395 params B:wiggle B:attached B:birth B:jump 
+   animator 'char1_tree_jnt1/char1_tree_jnt2/char1_tree_jnt3/char1_tree_jnt4/wormGo(Clone)' on True ctrl wormController L1 speed 1 scale 1.00 state -1577305395 params B:wiggle B:attached B:birth B:jump 
+   animator 'char1_tree_jnt1/char1_tree_jnt2/char1_tree_jnt3/char1_tree_jnt4/wormGo(Clone)' on True ctrl wormController L1 speed 1 scale 1.00 state -1577305395 params B:wiggle B:attached B:birth B:jump 
+   animator 'char1_tree_jnt1/char1_tree_jnt2/char1_tree_jnt3/char1_tree_jnt4/wormGo(Clone)' on True ctrl wormController L1 speed 1 scale 1.00 state -1577305395 params B:wiggle B:attached B:birth B:jump 
+   animator 'char1_tree_jnt1/char1_tree_jnt2/char1_tree_jnt3/wormGo(Clone)' on True ctrl wormController L1 speed 1 scale 1.00 state -1577305395 params B:wiggle B:attached B:birth B:jump 
+   animator 'char1_tree_jnt1/char1_tree_jnt2/char1_tree_jnt3/wormGo(Clone)' on True ctrl wormController L1 speed 1 scale 1.00 state -1577305395 params B:wiggle B:attached B:birth B:jump 
+   animator 'char1_tree_jnt1/char1_tree_jnt2/char1_tree_jnt3/wormGo(Clone)' on True ctrl wormController L1 speed 1 scale 1.00 state -1577305395 params B:wiggle B:attached B:birth B:jump 
+   animator 'char1_tree_jnt1/char1_tree_jnt2/wormGo(Clone)' on True ctrl wormController L1 speed 1 scale 1.00 state -1577305395 params B:wiggle B:attached B:birth B:jump 
+   animator 'char1_tree_jnt1/char1_tree_jnt2/wormGo(Clone)' on True ctrl wormController L1 speed 1 scale 1.00 state -1577305395 params B:wiggle B:attached B:birth B:jump 
+   animator 'char1_tree_jnt1/char1_tree_jnt2/wormGo(Clone)' on True ctrl wormController L1 speed 1 scale 1.00 state -1577305395 params B:wiggle B:attached B:birth B:jump 
+   SkinnedMeshRenderer char1_tree_jnt1/char1_tree_jnt1b/wormGo(Clone)/wormGeo shown Var1_low_Var1_lowMat
+   SkinnedMeshRenderer char1_tree_jnt1/char1_tree_jnt1b/wormGo(Clone)/wormPosOffset/char1_worm_jnt1/char1_worm_jnt2/char1_worm_jnt3/char1_worm_jnt4/wormConnector_TOP/worm_connector2 hidden Var2_lowMat
+   SkinnedMeshRenderer char1_tree_jnt1/char1_tree_jnt1b/wormGo(Clone)/wormPosOffset/char1_worm_jnt1/char1_worm_jnt5/char1_worm_jnt6/char1_worm_jnt7/wormConnector_BOTTOM/worm_connector2 hidden Var2_lowMat
+   SkinnedMeshRenderer char1_tree_jnt1/char1_tree_jnt1b/wormGo(Clone)/wormGeo shown Var1_low_Var1_lowMat
+   SkinnedMeshRenderer char1_tree_jnt1/char1_tree_jnt1b/wormGo(Clone)/wormPosOffset/char1_worm_jnt1/char1_worm_jnt2/char1_worm_jnt3/char1_worm_jnt4/wormConnector_TOP/worm_connector2 shown Var2_lowMat
+   SkinnedMeshRenderer char1_tree_jnt1/char1_tree_jnt1b/wormGo(Clone)/wormPosOffset/char1_worm_jnt1/char1_worm_jnt5/char1_worm_jnt6/char1_worm_jnt7/wormConnector_BOTTOM/worm_connector2 hidden Var2_lowMat
+   SkinnedMeshRenderer char1_tree_jnt1/char1_tree_jnt1b/wormGo(Clone)/wormGeo shown Var2_lowMat
+   SkinnedMeshRenderer char1_tree_jnt1/char1_tree_jnt1b/wormGo(Clone)/wormPosOffset/char1_worm_jnt1/char1_worm_jnt2/char1_worm_jnt3/char1_worm_jnt4/wormConnector_TOP/worm_connector2 shown Var2_lowMat
+   renderers 40
+in the scene: wormSingleController 27 wormWalkerController 0 wormTreeController 1 wormAngelController 0
+--
+
+HIVE worm_SPAWNER(Clone): activeWormAngels 0; activeWormWalkers 1; activeWormTrees 0; activeWormSingle 29; wormPrefab=wormGo (UnityEngine.GameObject); WormTreePrefab=wormTreeGo (UnityEngine.GameObject); WormWalkerPrefab=wormWalkerGo (UnityEngine.GameObject); WormAngelPrefab=wormAngelGo (UnityEngine.GameObject); spawnFormCoolDown=72.54646; anyFormSpawned=True; respawnCount=14; currentWorms=0; init=True; minWorms=15; maxWorms=34; maxRespawnAmount=80; 
+ activeWormSingle wormGo(Clone) d 33.5 mutants [activeWorms ] on root: Transform Animator wormSingleController Rigidbody wormHealth coopWormSync PhysicsSfx wormSkinDamage 
+   animator '' on True ctrl wormController L1 speed 1 scale 1.00 state -1899209660 params B:wiggle B:attached B:birth B:jump 
+   SkinnedMeshRenderer wormGeo shown Var1_low_Var1_lowMat
+   SkinnedMeshRenderer wormPosOffset/char1_worm_jnt1/char1_worm_jnt2/char1_worm_jnt3/char1_worm_jnt4/wormConnector_TOP/worm_connector2 hidden Var2_lowMat
+   SkinnedMeshRenderer wormPosOffset/char1_worm_jnt1/char1_worm_jnt5/char1_worm_jnt6/char1_worm_jnt7/wormConnector_BOTTOM/worm_connector2 hidden Var2_lowMat
+   renderers 3
+ activeWormSingle wormGo(Clone) d 32.6 mutants [activeWorms ] on root: Transform Animator wormSingleController Rigidbody wormHealth coopWormSync PhysicsSfx wormSkinDamage 
+   animator '' on True ctrl wormController L1 speed 1 scale 1.00 state -1899209660 params B:wiggle B:attached B:birth B:jump 
+   SkinnedMeshRenderer wormGeo shown Var1_low_Var1_lowMat
+   SkinnedMeshRenderer wormPosOffset/char1_worm_jnt1/char1_worm_jnt2/char1_worm_jnt3/char1_worm_jnt4/wormConnector_TOP/worm_connector2 hidden Var2_lowMat
+   SkinnedMeshRenderer wormPosOffset/char1_worm_jnt1/char1_worm_jnt5/char1_worm_jnt6/char1_worm_jnt7/wormConnector_BOTTOM/worm_connector2 hidden Var2_lowMat
+   renderers 3
+ activeWormWalkers wormWalkerGo(Clone) d 5.8 mutants [] on root: Transform CharacterController wormAttachController wormWalkerController 
+   animator 'wormWalker_base' on True ctrl wormWalkerController L1 speed 1 scale 1.00 state -1558189002 params B:wakeUp B:walk 
+   SkinnedMeshRenderer wormWalker_base/char1_trunkMesh3 hidden lambert1
+   renderers 1
+in the scene: wormSingleController 29 wormWalkerController 1 wormTreeController 0 wormAngelController 0
+--
+POOL 0: 
