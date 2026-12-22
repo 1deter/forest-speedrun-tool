@@ -318,7 +318,7 @@ namespace ForestOverlay.Data
                 if (TriggerEvaluator.Crossed(Segment.Start, ref _startState, body, live, firedEvent, Baseline))
                 {
                     StartNow(body.At, live);
-                    Sequence.PrimeZone(body);
+                    Sequence.PrimeZone(body, Segment.Start, !_startState.InitialValue);
                     sink.Started();
                 }
             }
@@ -359,7 +359,7 @@ namespace ForestOverlay.Data
         {
             Auto.Begin(live);
             Recorder.ForceStart(pos);
-            Sequence.Begin(Segment.Checkpoints, Segment.End, Segment.Start);
+            Sequence.Begin(Segment.Checkpoints, Segment.End);
             if (Recorder.State == RunRecorder.RunState.Running) _clockRan = true;
         }
 

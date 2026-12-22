@@ -3453,8 +3453,9 @@ finish counts as a new best.
   split at different moments, and the run file does not read them. Cost: one
   position, two collider numbers and a few multiplications a frame, nothing
   allocated.
-- **Leaving a start zone he spawns in is unchanged:** the clock starts when
-  the middle of the body goes out. Waiting for all of him to be out was
+- **Leaving a start zone he spawns in is unchanged** (the thread's choice,
+  his to overturn; it departs from T-1288's first contract, "stops when no
+  part does"): the clock starts when the middle of the body goes out. Waiting for all of him to be out was
   built first and taken back: it started the clock with him already in, or
   past, a zone set close behind, and gave shorter times for no gain (the
   checker's rounds 2 to 4).
@@ -3477,8 +3478,11 @@ finish counts as a new best.
   run standing still; waiting for him to leave first would never fire (the
   checker found that one). A start zone lower than his middle counts by its
   outline on the ground: with his feet in it he is in it, and leaving the
-  outline starts the clock. The exception is a loop whose end is its start
-  zone, walked into: he must leave it first, as always.
+  outline starts the clock. A loop walked into (its end lies about
+  the start zone, to the metre or not) does not finish on the way in: a zone
+  he touches as he enters the start zone waits for his middle to reach the
+  start zone, and with his middle in both he must leave the end first, as
+  before.
 
 ## Run lines at the feet (author, 2026-12-22, project chat)
 

@@ -47,6 +47,9 @@ namespace ForestOverlay.Data
         private IList<Trigger> _checkpoints;
         private Trigger _end;
         private Trigger _start;
+        // He walked into the start zone and the middle of his body is not in
+        // it yet (T-1288).
+        private bool _entering;
         private TriggerState[] _states = new TriggerState[0];
         private TriggerState _endState;
         private TriggerState _endWatch;
@@ -87,11 +90,10 @@ namespace ForestOverlay.Data
             else MakeCurrent(_checkpoints[Next], ref _states[Next], false);
         }
 
-        /// Call when the clock starts. `start`: the start trigger - the same
-        /// zone as the first one to watch (a loop route) must be left first.
-        public void Begin(IList<Trigger> checkpoints, Trigger end, Trigger start = default(Trigger))
+        /// Call when the clock starts.
+        public void Begin(IList<Trigger> checkpoints, Trigger end)
         {
-            _start = start;
+            _entering = false;
             _checkpoints = checkpoints;
             _end = end;
             Next = 0;
@@ -100,7 +102,6 @@ namespace ForestOverlay.Data
             for (int i = 0; i < _states.Length; i++) TriggerEvaluator.Reset(ref _states[i]);
             TriggerEvaluator.Reset(ref _endState);
             TriggerEvaluator.Reset(ref _endWatch);
-            _endWatch.MustLeave = SameZone(ref _end, ref _start);
 
             if (Count > 0) MakeCurrent(_checkpoints[0], ref _states[0], true);
             else MakeCurrent(_end, ref _endState, true);
@@ -113,6 +114,7 @@ namespace ForestOverlay.Data
         /// run that captured the state saw at that moment.
         public void Resume(IList<Trigger> checkpoints, Trigger end, int fired)
         {
+            _entering = false;
             _checkpoints = checkpoints;
             _end = end;
 
@@ -136,11 +138,14 @@ namespace ForestOverlay.Data
             else MakeCurrent(_checkpoints[Next], ref _states[Next], false);
         }
 
-        /// The body where the clock started: a first zone is primed with it, not
-        /// with the next frame's place, which may already be in a zone set
-        /// close behind the start.
-        public void PrimeZone(PlayerBody body)
+        /// The body where a start zone started the clock: a first zone is
+        /// primed with it, not with the next frame's place, which may already
+        /// be in a zone set close behind the start. `entered`: he came in from
+        /// outside (else he left it).
+        public void PrimeZone(PlayerBody body, Trigger start, bool entered)
         {
+            _start = start;
+            _entering = entered && start.Kind == TriggerKind.Zone && !body.MiddleIn(ref start, false);
             if (Next < Count) { if (_checkpoints[Next].Kind == TriggerKind.Zone) TriggerEvaluator.Fired(_checkpoints[Next], ref _states[Next], body, null, null, null); }
             else if (_end.Kind == TriggerKind.Zone) TriggerEvaluator.Fired(_end, ref _endState, body, null, null, null);
         }
@@ -151,10 +156,12 @@ namespace ForestOverlay.Data
         {
             if (_checkpoints == null) return SplitEvent.None;
             Sync();
+            bool arrived = _entering && body.MiddleIn(ref _start, false);
+            if (arrived) _entering = false;
 
             if (!OnlyEndLeft)
             {
-                if (TriggerEvaluator.Fired(_checkpoints[Next], ref _states[Next], body, items, firedEvent, baseline))
+                if (Fires(_checkpoints[Next], ref _states[Next], arrived, body, items, firedEvent, baseline))
                 {
                     Next++;
                     if (OnlyEndLeft) MakeCurrent(_end, ref _endState, false);
@@ -163,12 +170,12 @@ namespace ForestOverlay.Data
                 }
 
                 // Watched only to say why the run did not finish.
-                if (TriggerEvaluator.Fired(_end, ref _endWatch, body, items, firedEvent, baseline))
+                if (Fires(_end, ref _endWatch, arrived, body, items, firedEvent, baseline))
                     return SplitEvent.EndBlocked;
                 return SplitEvent.None;
             }
 
-            return TriggerEvaluator.Fired(_end, ref _endState, body, items, firedEvent, baseline)
+            return Fires(_end, ref _endState, arrived, body, items, firedEvent, baseline)
                 ? SplitEvent.Finished
                 : SplitEvent.None;
         }
@@ -182,14 +189,25 @@ namespace ForestOverlay.Data
             else MakeCurrent(_checkpoints[Next], ref _states[Next], false);
         }
 
-        private static bool SameZone(ref Trigger a, ref Trigger b)
+        // A zone he already touched as he walked into the start zone (a loop's
+        // end, about the start zone itself) waits for the middle of his body
+        // to reach the start zone. In both then: he must leave it first.
+        private bool Fires(Trigger t, ref TriggerState state, bool arrived, PlayerBody body,
+                           IItemCounts items, string firedEvent, IItemCounts baseline)
         {
-            return a.Kind == TriggerKind.Zone && b.Kind == TriggerKind.Zone && TriggerParser.Write(a) == TriggerParser.Write(b);
+            if (state.Beside && (_entering || arrived) && body.Touches(ref t))
+            {
+                if (_entering) return false;
+                state.Flat = false;
+                if (body.MiddleIn(ref t, false)) { state.Beside = false; state.Satisfied = true; }
+                return false;
+            }
+            return TriggerEvaluator.Fired(t, ref state, body, items, firedEvent, baseline);
         }
 
         private void MakeCurrent(Trigger t, ref TriggerState state, bool atRunStart)
         {
-            if (atRunStart && t.Kind == TriggerKind.Zone) { TriggerEvaluator.Reset(ref state); state.MustLeave = SameZone(ref t, ref _start); }
+            if (atRunStart && t.Kind == TriggerKind.Zone) TriggerEvaluator.Reset(ref state);
             else TriggerEvaluator.ArmAsNext(ref state);
         }
     }

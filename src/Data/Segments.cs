@@ -127,9 +127,6 @@ namespace ForestOverlay.Data
         /// By the zone's outline on the ground, whatever his height: he was
         /// beside it (Fired), or stands in a zone lower than his middle (Crossed).
         public bool Flat;
-        /// Never Beside: he must leave the zone first (a loop's end, which
-        /// is the start zone he has just walked into).
-        public bool MustLeave;
     }
 
     // ------------------------------------------------------------------
@@ -195,7 +192,7 @@ namespace ForestOverlay.Data
                 state.Primed = true;
                 state.Satisfied = now;
                 state.InitialValue = now;
-                state.Beside = now && t.Kind == TriggerKind.Zone && !state.MustLeave && !body.MiddleIn(ref t, false);
+                state.Beside = now && t.Kind == TriggerKind.Zone && !body.MiddleIn(ref t, false);
                 state.Flat = state.Beside && !body.MiddleIn(ref t, true);
                 return false;
             }

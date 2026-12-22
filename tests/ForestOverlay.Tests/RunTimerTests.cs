@@ -46,7 +46,7 @@ namespace ForestOverlay.Tests
 
         // One straight way, as a point (the rule before T-1288) or a body: the frame the clock
         // started and the frame it finished, -1 for never.
-        private static void Way(Trigger start, Trigger end, Vector3 from, Vector3 step, bool body, out int started, out int finished)
+        private static void Way(Trigger start, Trigger end, Vector3 from, Vector3 step, bool body, out int started, out int finished, int turn = int.MaxValue)
         {
             Segment s = new Segment();
             s.Id = "way";
@@ -57,9 +57,9 @@ namespace ForestOverlay.Tests
             Feed feed = new Feed();
             timer.Arm(s, "r", from, null, 0, sink);
             started = finished = -1;
-            for (int i = 0; i < 400 && finished < 0; i++)
+            for (int i = 0; i < (turn < 400 ? 2 * turn : 400) && finished < 0; i++)
             {
-                Vector3 at = from + step * i;
+                Vector3 at = from + step * (i <= turn ? i : 2 * turn - i);   // turn: walks back the way he came
                 timer.Frame(body ? PlayerBody.Of(at, float.NaN) : (PlayerBody)at, 0f, 1f / 60f, false, null, feed, i, sink);
                 if (started < 0 && sink.Starts > 0) started = i;
                 if (sink.Finishes > 0) finished = i;
@@ -109,6 +109,53 @@ namespace ForestOverlay.Tests
                 Assert.True(PlayerBody.Of(from + step * f1, float.NaN).Touches(ref end), what);
             }
             Assert.True(finished > 3000, "only " + finished + " ways finished");
+        }
+
+        [Fact]
+        public void ALoopWalkedIntoFinishesOnlyOnTheWayBack()
+        {
+            // The checker's case, round 5: an end laid by hand over the start zone, up to 4 m
+            // larger on any side (one that is smaller is reached after the start on the way in, and
+            // finishes there, as it did with a point). He walks in from outside, on through, and back.
+            System.Random r = new System.Random(12882);
+            Func<float, float> upTo = m => m * (float)r.NextDouble();
+            int finished = 0;
+            for (int n = 0; n < 20000; n++)
+            {
+                Vector3 half = new Vector3(3f + upTo(3f), 2.5f + upTo(3f), 3f);
+                Trigger start = Box(Origin, half.x, half.y, 3f);
+                Trigger end = Box(new Vector3(upTo(1f) - 0.5f, upTo(1f) - 0.5f, 0f), half.x + 0.5f + upTo(3.5f), half.y + 0.5f + upTo(3.5f), 3f);
+                double way = upTo(6.28f);
+                Vector3 dir = new Vector3((float)Math.Cos(way), (float)Math.Sin(way), 0f);
+                Vector3 from = dir * -20f + new Vector3(upTo(4f) - 2f, upTo(2f) - 1f, 0f);
+                float pace = 0.11f + upTo(0.2f);
+                int turn = (int)(40f / pace);
+                int s0, f0, s1, f1;
+                Way(start, end, from, dir * pace, false, out s0, out f0, turn);
+                if (f0 < 0) continue;
+                finished++;
+                Way(start, end, from, dir * pace, true, out s1, out f1, turn);
+                string what = "from " + from.x + " " + from.y + " way " + way + " pace " + pace + ", start " + TriggerParser.Write(start) +
+                              ", end " + TriggerParser.Write(end) + ": point " + s0 + " to " + f0 + ", body " + s1 + " to " + f1;
+                Assert.True(f1 >= 0 && f1 <= f0 && s1 <= s0, what);
+                double pass = Math.Max(2f * GhostBody.FeetBelow / Math.Abs(dir.y * pace), 2f * GhostBody.TouchRadius / Math.Abs(dir.x * pace));
+                Assert.True(f0 - f1 <= pass + 1.0, what);
+            }
+            Assert.True(finished > 3000, "only " + finished + " ways finished");
+        }
+
+        [Theory]
+        [InlineData(0.3f)]
+        [InlineData(0.6f)]
+        [InlineData(0f)]
+        public void ALowLoopWalkedIntoDoesNotFinishOnTheWayIn(float larger)
+        {
+            // Lower than his middle: only his feet are ever in it.
+            Trigger start = Box(new Vector3(0f, -4f, 0f), 3f, 3f, 3f), end = Box(new Vector3(0f, -4f, 0f), 3f + larger, 3f, 3f);
+            int s, f;
+            Way(start, end, new Vector3(-8f, 0f, 0f), new Vector3(0.1f, 0f, 0f), true, out s, out f, 160);
+            Assert.True(s > 0 && s < 60, "start " + s);
+            Assert.True(f > 160, "finish " + f);
         }
 
         [Theory]

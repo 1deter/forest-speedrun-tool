@@ -155,7 +155,7 @@ namespace ForestOverlay.Tests
         public void ALowEndZoneBesideTheStartFinishesWhenHeIsOverIt()
         {
             SplitSequence q = new SplitSequence();
-            q.Begin(new Trigger[0], Zone("box 11 -2 0 5 1 5"), Zone("box 0 0 0 5 3 5"));
+            q.Begin(new Trigger[0], Zone("box 11 -2 0 5 1 5"));
             Assert.Equal(SplitEvent.None, Step(q, 5.7f, 0f));
             Assert.Equal(SplitEvent.Finished, Step(q, 6.1f, 0f));
         }
@@ -170,18 +170,18 @@ namespace ForestOverlay.Tests
         {
             // The end 1 m past the start zone: leaving the one he touches the other.
             SplitSequence q = new SplitSequence();
-            q.Begin(new Trigger[0], Zone("box 11 0 0 5 3 5"), Zone("box 0 0 0 5 3 5"));
+            q.Begin(new Trigger[0], Zone("box 11 0 0 5 3 5"));
             Assert.Equal(SplitEvent.None, Step(q, 5.7f, 0f));
             Assert.Equal(SplitEvent.None, Step(q, 5.9f, 0f));
             Assert.Equal(SplitEvent.Finished, Step(q, 6.1f, 0f));
 
             // The end under his feet, a drop away.
-            q.Begin(new Trigger[0], Zone("box 0 -4 0 5 2 5"), Zone("box 20 0 0 5 3 5"));
+            q.Begin(new Trigger[0], Zone("box 0 -4 0 5 2 5"));
             Assert.Equal(SplitEvent.None, Step(q, 0f, 0f));
             Assert.Equal(SplitEvent.Finished, Step(q, 0f, -2.1f));
 
             // Let go of and touched again: at the touch.
-            q.Begin(new Trigger[0], Zone("box 11 0 0 5 3 5"), Zone("box 0 0 0 5 3 5"));
+            q.Begin(new Trigger[0], Zone("box 11 0 0 5 3 5"));
             Step(q, 5.7f, 0f);
             Assert.Equal(SplitEvent.None, Step(q, 4f, 0f));
             Assert.Equal(SplitEvent.Finished, Step(q, 5.5f, 0f));
@@ -192,13 +192,15 @@ namespace ForestOverlay.Tests
         {
             Trigger zone = Zone("box 0 0 0 5 3 5");
             SplitSequence q = new SplitSequence();
-            q.Begin(new Trigger[0], zone, zone);
+            q.Begin(new Trigger[0], zone);
+            q.PrimeZone(Standing(5.5f, 0f, 0f), zone, true);
             Assert.Equal(SplitEvent.None, Step(q, 5.5f, 0f));    // the clock has just started at the touch
             Assert.Equal(SplitEvent.None, Step(q, 4f, 0f));      // his middle goes in: no finish
             Assert.Equal(SplitEvent.None, Step(q, 9f, 0f));
             Assert.Equal(SplitEvent.Finished, Step(q, 5.5f, 0f));
 
-            q.Begin(new[] { Zone("box 40 0 0 5 3 5") }, zone, zone);
+            q.Begin(new[] { Zone("box 40 0 0 5 3 5") }, zone);
+            q.PrimeZone(Standing(5.5f, 0f, 0f), zone, true);
             Step(q, 5.5f, 0f);
             Assert.Equal(SplitEvent.None, Step(q, 4f, 0f));      // nor an "end blocked"
         }
