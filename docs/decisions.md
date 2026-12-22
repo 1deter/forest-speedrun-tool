@@ -2438,7 +2438,9 @@ the mock does not say was chosen while building, all open to change:
 - **Behind scenery** is the run lines' setting: a body is hidden by a wall.
   MARKER still shows through with it.
 - **A run with no recorded animation** idles, walks and runs by its path; it
-  does not jump, crouch or swing, and its hands are empty. Any runner's ghost wears the viewer's face
+  does not jump, crouch or swing, and its hands are empty (so
+  are those of a comparison swapped in the middle of a run, until it ends:
+  copying its held items then is a hitch). Any runner's ghost wears the viewer's face
   and clothes: the run file has neither.
 - **The chase camera** stands 7 m behind, not 4.5: the body is 4.7 high and
   only its upper half fitted.
