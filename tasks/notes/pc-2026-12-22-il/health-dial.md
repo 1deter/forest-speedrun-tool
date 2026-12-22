@@ -203,3 +203,21 @@ below 0). Each hide needs its own show. Who calls it:
 going away in the book or a cutscene has to come from what the replay knows of
 those moments. Don't use `ShowHud` for it: a missed pair leaves the watcher
 without a HUD.
+
+## Q5. Timmy's drawings
+
+**Read** (`DrawingsInventoryItemView`, a kind of `InventoryItemView`):
+
+- `_ids`: public instance `List<int>`, the drawings owned, in the order taken.
+  `_usedIds`: the same, those already put up on a wall. Saved with private counts.
+- The picture in the hand is the **last** entry of `_ids` (0 when the list is
+  empty). `SetLast(int)` (public) adds one, from `DrawingPickUp.MainEffect`;
+  `PopLast()` (public) moves the last to `_usedIds`, from `DrawingsPlacer`.
+- The renderer is the one **on the held object itself**:
+  `_held.GetComponent<Renderer>()`, no child. `RefreshMaterial()` sets its
+  **`sharedMaterial`** to `Prefabs.Instance.TimmyDrawingsMats[id]` (public
+  `Material[]`, public static `Instance`); it sets the bag's own picture too.
+
+**For a replay (inferred):** record the last entry of `_ids` when it changes, and
+set `sharedMaterial` on the copy's own renderer. Don't call `SetLast` or
+`RefreshMaterial`: they act on the watcher's bag.
