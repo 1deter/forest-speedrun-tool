@@ -2442,7 +2442,10 @@ questions; the author answered them on cards on 2026-12-21:
   triggers it passes cause visible side effects, tell the coordinator.
 - Defaults taken (no card): a replay never starts an official run; at the
   title, a replay with no spot asks the runner to load a game first; a
-  new-game run's replay loads a fresh game under the cover.
+  new-game run's replay loads a fresh game under the cover. After a replay
+  loaded from the title there is no place to go back to, so the runner ends
+  at the spot's start, armed, as RESTART from the title leaves it (the
+  thread's default, T-0974, 2026-12-22).
 - Built (T-0975): the cave state follows the recorded cave events; riding
   the hidden player through the doors does not switch caves (live,
   2026-12-22).

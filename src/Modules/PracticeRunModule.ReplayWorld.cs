@@ -39,7 +39,6 @@ namespace ForestOverlay.Modules
         private bool _fromTitle;          // WATCH was pressed at the title: _placeKept has no place in _before
         private Segment _titleSpot;       // ... the spot whose start the runner ends at
         private CaveState _titleCave;     // ... and the cave state its restore left
-        private bool _titleRestoreFailed;
         private bool _ownRestore;         // the restart starting now is this module's own
         private bool _watchPending;
         private float _watchPendingUntil;
@@ -151,7 +150,6 @@ namespace ForestOverlay.Modules
             {
                 _titleSpot = spot;
                 _titleCave = _practice.CaveNow();
-                _titleRestoreFailed = error != null;
             }
             if (error != null)
             {
@@ -238,7 +236,9 @@ namespace ForestOverlay.Modules
             if (!_practice.CaveNow().Same(_titleCave)) _practice.SwitchCave(_titleCave);
             Ctx.Log.LogInfo("Replay camera: at the start of '" + s.Id + "' - loaded from the title screen, no place to go back to.");
             _ownRestore = true;   // this placement is the replay's own: nothing to leave
-            try { _practice.ArriveAsRestart(s, _titleRestoreFailed); }
+            // Always the full placement (cave, area, death, rope and ride clean-ups), as the
+            // in-game put-back does: the replay may have switched caves or loaded the lab.
+            try { _practice.ArriveAsRestart(s, true); }
             finally { _ownRestore = false; }
         }
 
