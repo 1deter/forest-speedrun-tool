@@ -57,5 +57,25 @@ namespace ForestOverlay.Tests
             Assert.Equal(1, PropPlay.Most(set.Props, "Dynamite"));
             Assert.Equal(0, PropPlay.Most(new List<PropTrack>(), "Dynamite"));
         }
+
+        [Fact]
+        public void AsManyExplosionsAsWereSeenAtOnce()
+        {
+            PropSet set = new PropSet();
+            foreach (float t in new[] { 1f, 2f, 7.5f, 20f }) set.Blast(t, "Bomb_Timed", default(UnityEngine.Vector3), 0);
+            Assert.Equal(3, PropPlay.MostBlasts(set.Blasts, "Bomb_Timed", 7f));
+            Assert.Equal(0, PropPlay.MostBlasts(set.Blasts, "Dynamite", 7f));
+        }
+
+        [Theory]
+        [InlineData("Bomb_Timed(Clone)", "Bomb_Timed")]
+        [InlineData("Bomb_Timed(Clone)(Clone)", "Bomb_Timed")]
+        [InlineData("MTP_BombTimed", "MTP_BombTimed")]
+        [InlineData("a|b(Clone)", "a b")]
+        [InlineData(null, "")]
+        public void AThingIsNamedByItsPrefab(string live, string kind)
+        {
+            Assert.Equal(kind, PropSet.KindOf(live));
+        }
     }
 }

@@ -56,7 +56,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
-| Timed and sticky bombs, dynamite, their blast | no | removed, blast cancelled | removed | *Bombs* (T-1190). One in the air at the capture does not come back (**nobody**) |
+| Timed and sticky bombs, dynamite, their blast | yes, not seen in game yet | removed, blast cancelled | removed | *Bombs* (T-1190). One in the air at the capture does not come back (**nobody**) |
 | Molotov, flare, flare gun | no | removed | removed | the recording of T-1190 can carry them; *Bombs* (T-1195) |
 | Arrows, bolts, slingshot stones, flintlock shot | no | ? | removed | *Bombs* (T-1195) |
 | Spear, rock, stick, any dropped item | no | yes | yes | *Bombs* (T-1195) |
@@ -118,7 +118,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
 | Red screen and shake of a hit | no | ended | ended | *Model* |
-| Shake and blur of a blast | no | ended | ended | *Bombs* once the drivers are known |
+| Shake and blur of a blast | no | ended | ended | *Model*: `playerHitReactions.enableExplodeShake` plays `explodeShake` on the camera's animation, 1.2 s |
 | Frost, water on the view, under-water look | no | ended | ended | *Model* |
 | Blur and dark of the inventory and the book | no | n/a | n/a | *Bombs* |
 | Camera sway, field of view | partly | yes | yes | the look is recorded, tilt and field of view are not (*Model*) |

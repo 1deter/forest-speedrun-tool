@@ -4731,6 +4731,29 @@ non-player objects with their parent path and candidate count
 Killed enemies do **not** come back with an in-place restore (author,
 v0.22.0). A load restore is the reference for what should.
 
+### Bombs as a replay sees them (IL, 2026-12-22, T-1190; nothing here proved live yet)
+
+- `Bomb.Start` starts the fuse (`Invoke("Explode", WaitTime)`), for every
+  bomb: thrown, from the multi-thrower, a barrel's, a trip wire's (its
+  `Bomb` component is off until tripped). The time left is stored nowhere.
+- `Bomb.Explode` unparents its `Explosion` object (already in the bomb, not
+  instantiated), switches it on, and destroys `DestroyTarget` or itself.
+- All of a blast's harm is in the `Explode` component's `Start`
+  (`RunExplode` at +0.1 s, `CleanUp` at 7 s). A copy without it is a picture.
+  The worm's blasts have an `Explode` and no `Bomb`.
+- Fuse and blast sounds are `FMOD_StudioEventEmitter` components: the event
+  is their `path` field, they start on enable and stop on disable.
+- The prefab without a bomb in the bag:
+  `PlayerInventory._inventoryItemViewsCache[id][0]._worldPrefab` (or
+  `_altWorldPrefab`); the multi-thrower's `Item._throwerProjectilePrefab`.
+  A sticky bomb is the same prefab with a `StickyBomb` added at the throw.
+- The blast's shake: `playerHitReactions.enableExplodeShake(distance)`, full
+  under 20 m, `20 / distance` to 100 m, `explodeShake` on the camera's
+  animation for 1.2 s.
+- Every FMOD sound in C# starts in `FMOD.Studio.EventInstance.start()`; its
+  body is one native call, so a patch may miss callers Mono inlined it into
+  (`Game/SoundProbe` is there to find out).
+
 ### What the game's own load keeps and what it rolls again (bridge, 2026-12-02, T-0468)
 
 Two preset saves (Slot 3 "Normal Any%", Slot 5 "Cave6 spawn Normal",

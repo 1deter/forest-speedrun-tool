@@ -66,6 +66,7 @@
       src/Game/MemoryCensus.cs;
       src/Game/ObjectProbe.cs;
       src/Game/RenderProbe.cs;
+      src/Game/SoundProbe.cs;
       src/Game/TerrainDump.cs;
       src/Game/WorldDump.cs;
       src/Modules/BridgeModule.cs;

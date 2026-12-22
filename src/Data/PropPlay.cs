@@ -70,5 +70,20 @@ namespace ForestOverlay.Data
             }
             return most;
         }
+
+        /// The most explosions of one kind shown at the same time, each for `life` seconds.
+        public static int MostBlasts(List<RunBlast> blasts, string kind, float life)
+        {
+            int most = 0;
+            for (int i = 0; i < blasts.Count; i++)
+            {
+                if (blasts[i].Kind != kind) continue;
+                int on = 0;
+                for (int k = 0; k < blasts.Count; k++)
+                    if (blasts[k].Kind == kind && blasts[k].T <= blasts[i].T && blasts[i].T < blasts[k].T + life) on++;
+                most = Math.Max(most, on);
+            }
+            return most;
+        }
     }
 }

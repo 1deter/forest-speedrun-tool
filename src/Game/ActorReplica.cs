@@ -75,7 +75,7 @@ namespace ForestOverlay.Game
 
         private static readonly Dictionary<string, GameObject> Prefabs = new Dictionary<string, GameObject>();
 
-        private static object Member(object on, Type t, string name)
+        internal static object Member(object on, Type t, string name)
         {
             if (t == null) return null;
             const BindingFlags f = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.FlattenHierarchy;
@@ -93,7 +93,7 @@ namespace ForestOverlay.Game
             return null;
         }
 
-        private static object Member(object on, string name)
+        internal static object Member(object on, string name)
         {
             return on == null ? null : Member(on, on.GetType(), name);
         }

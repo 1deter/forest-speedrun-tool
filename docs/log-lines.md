@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-308 prefixes from 1531 log calls.
+309 prefixes from 1537 log calls.
 
 ## `ActionRecorder`
 
@@ -2162,6 +2162,18 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: start restored, <..>.`
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
 - info `Replay camera: hands put back - <note>.`
+
+## `Replay props`
+
+Meaning: The bombs and explosions of a run (T-1190): what is watched, how many a run recorded, the copies a replay made of them, or why one is not shown.
+Written by PropStage.cs, PropWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+
+- warning `Replay props: <..><kind>' is not shown, <why>.`
+- info `Replay props: <set.Props.Count> thrown thing(s) and <set.Blasts.Count> explosion(s) recorded; made <things> and <blasts> copies.`
+- info `Replay props: copy made, <r.Report>.`
+- info `Replay props: <Status>.`
+- warning `Replay props: not shown, <what>: <..>: <e.Message>`
+- info `Replay props: the run recorded <done.Props.Props.Count> thrown thing(s) in <done.Props.Keys> key(s) and <done.Props.Blasts.Count> explosion(s).`
 
 ## `ReplayButtons`
 

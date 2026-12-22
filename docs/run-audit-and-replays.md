@@ -262,6 +262,12 @@ fish and birds are not. The flag is on by default (T-1176), after the PC measure
 the file's growth. The plan, the limits and the PC's steps: decisions.md
 *Replays: enemies, animals, the boss and breakables*.
 
+**Bombs and explosions** (T-1190, built 2026-12-22, not yet seen in game):
+each lit bomb's way as few keys and each blast, in `o*` lines
+(`Data/PropTrack`, `Game/PropWatch`, run file); WATCH shows copies that can
+hurt nobody, on the replay's clock (`Game/PropReplica`, `Game/PropStage`).
+What replays still miss: `replay-coverage.md`.
+
 **Decided (author, 2026-10-03):**
 1. The audit log is for verifiers and runners alike; its point is a
    **rundown** - a short summary of a run's interactions a verifier can

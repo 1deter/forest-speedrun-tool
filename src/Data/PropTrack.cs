@@ -196,6 +196,13 @@ namespace ForestOverlay.Data
 
         public bool Empty { get { return Props.Count == 0 && Blasts.Count == 0; } }
 
+        /// A live object's name as its prefab's ("Bomb_Timed(Clone)" -> "Bomb_Timed").
+        public static string KindOf(string name)
+        {
+            int at = name != null ? name.IndexOf("(Clone)", StringComparison.Ordinal) : -1;
+            return ActorSet.CleanName(at > 0 ? name.Substring(0, at) : name);
+        }
+
         // --- recording -------------------------------------------------------
 
         /// Where the prop `key` (its identity while it lives) is now; the
@@ -217,6 +224,9 @@ namespace ForestOverlay.Data
             o.Path.Add(t, p, r);
             return true;
         }
+
+        /// Path keys in the run.
+        public int Keys { get { return KeysNow(); } }
 
         private int KeysNow()
         {
@@ -261,7 +271,11 @@ namespace ForestOverlay.Data
         /// The run ended: what is still there stays to its end.
         public void End()
         {
-            foreach (KeyValuePair<int, PropTrack> kv in _live) kv.Value.Path.End();
+            foreach (KeyValuePair<int, PropTrack> kv in _live)
+            {
+                kv.Value.Path.End();
+                _closedKeys += kv.Value.Path.Keys.Count;
+            }
             _live.Clear();
         }
 

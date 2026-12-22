@@ -8,7 +8,8 @@ namespace ForestOverlay.Modules
     // Everyone but the player in a run's recording (T-1074; Data/ActorTrack,
     // docs/decisions.md *Replays: enemies, animals, the boss and
     // breakables*): the cannibals near the runner, the boss, and each cave
-    // panel that broke, for the replay to show (T-1075).
+    // panel that broke, for the replay to show (T-1075); the lit bombs and
+    // the explosions beside them (T-1190, Game/PropWatch).
     //
     // In the run file, not the practice file: the runs it is for
     // (glitchless: a cannibal breaks the panel) are official runs, made
@@ -28,7 +29,7 @@ namespace ForestOverlay.Modules
         private void InitActors(Core.ModuleContext ctx)
         {
             _recordActors = ctx.Config.Bind("Runs", "RecordActors", true,
-                "A run also records the cannibals and animals near you, the boss and each cave panel that broke, " +
+                "A run also records the cannibals and animals near you, the boss, each cave panel that broke, the bombs and the explosions, " +
                 "so a replay can show them. Only reads the game. Off: runs record none of them, and their replays show none.");
             if (!_recordActors.Value)
             {
@@ -43,6 +44,8 @@ namespace ForestOverlay.Modules
             _actorsLoop = true;
             ctx.Runner.StartCoroutine(ActorsAtFrameEnd());
             BreakWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            PropWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            Run.Recorder.PropSource += PropWatch.Read;
             _breakWatch = true;
             ctx.Log.LogInfo("Replay actors: recording is on ([Runs] RecordActors).");
         }
@@ -70,7 +73,11 @@ namespace ForestOverlay.Modules
         private void ShutdownActors()
         {
             _actorsLoop = false;
-            if (_breakWatch) BreakWatch.Uninstall();
+            if (_breakWatch)
+            {
+                BreakWatch.Uninstall();
+                PropWatch.Uninstall();
+            }
             _breakWatch = false;
         }
 
@@ -92,8 +99,10 @@ namespace ForestOverlay.Modules
                 _actorsWere = running;
                 _actors.Reset();
                 BreakWatch.Reset();
+                PropWatch.Reset();
             }
             BreakWatch.Recording = running;
+            PropWatch.Recording = running;
             if (!running || BreakWatch.Pending.Count == 0) return;
             for (int i = 0; i < BreakWatch.Pending.Count; i++)
             {
@@ -108,7 +117,11 @@ namespace ForestOverlay.Modules
         /// One line for a finished run that recorded any.
         private void LogActors(Attempt done)
         {
-            if (_actors == null || done == null || done.Actors == null || done.Actors.Empty) return;
+            if (_actors == null || done == null) return;
+            if (done.Props != null && !done.Props.Empty)
+                Ctx.Log.LogInfo("Replay props: the run recorded " + done.Props.Props.Count + " thrown thing(s) in " + done.Props.Keys +
+                                " key(s) and " + done.Props.Blasts.Count + " explosion(s).");
+            if (done.Actors == null || done.Actors.Empty) return;
             Ctx.Log.LogInfo("Replay actors: the run recorded " + done.Actors.Actors.Count + " actor(s) in " + done.Actors.Keys +
                             " key(s) and " + done.Actors.Breaks.Count + " break(s)" +
                             (done.Actors.FullAt >= 0f ? ", full at " + Format(done.Actors.FullAt) : "") +

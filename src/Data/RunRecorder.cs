@@ -456,6 +456,7 @@ namespace ForestOverlay.Data
         /// Asked beside the actors (every frame of a running run; `full` =
         /// the 30 Hz tick): the game side puts what flies and what blew up
         /// into Props() at this time. T-1190.
+        /// Each source adds itself (+=).
         public PropSource PropSource;
 
         /// The running run's props, made at the first use; null when no run is going.
