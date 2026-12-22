@@ -233,7 +233,8 @@ on, a timed run also keeps the cannibals and babies within 60 m of the
 runner (the 16 nearest; out at 75 m) and the endgame boss as tracks of
 changes - position with velocity (5 cm), yaw, every animator layer and
 float, as the player's arms - plus health, the animator's speed, the
-look (and the boss's as it changes), `dead` and `gone`, and one `w|` line per
+look (each shown renderer by name with its material and tint, read
+again 5 times a second and each change kept), `dead` and `gone`, and one `w|` line per
 cave panel that broke with who stood within 4 m of it (`Data/ActorTrack`,
 `Game/ActorReader`, `Game/BreakWatch`, `Modules/RunTimerModule.Actors`,
 in the run file so official runs carry it). At most 40,000 keys a run,

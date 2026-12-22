@@ -337,11 +337,14 @@ namespace ForestOverlay.Data
                     {
                         a.LastLook = s.Look;
                         if (a.Look.Length == 0) a.Look = s.Look;
-                        else if (a.Looks.Count < MaxLooks)
+                        else
                         {
                             ActorLook l;
                             l.T = KeyTime(t); l.Look = s.Look;
-                            a.Looks.Add(l);
+                            // At the cap the last change is replaced: one that flips between
+                            // its far and full model never ends on a stale look.
+                            if (a.Looks.Count < MaxLooks) a.Looks.Add(l);
+                            else a.Looks[a.Looks.Count - 1] = l;
                         }
                     }
                     int speed = (int)Math.Round(s.Speed * 1000f);

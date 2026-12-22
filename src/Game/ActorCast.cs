@@ -89,14 +89,10 @@ namespace ForestOverlay.Game
             string missing = "";
             for (int k = 0; k < kinds.Count; k++)
             {
-                int layers = 0;
-                for (int i = 0; i < n; i++)
-                    if (_tracks[i].Kind == kinds[k] && _tracks[i].Shape >= 0 && _tracks[i].Shape < shapes)
-                        layers = Math.Max(layers, set.Shapes[_tracks[i].Shape].Layers);
                 for (int c = 0; c < most[k]; c++)
                 {
                     string why;
-                    ActorReplica r = ActorReplica.Build(kinds[k], layers, out why);
+                    ActorReplica r = ActorReplica.Build(kinds[k], out why);
                     // A copy the strip left a script or collider on could act: never shown.
                     if (r != null && r.Anim == null)
                     {

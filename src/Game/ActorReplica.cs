@@ -44,11 +44,10 @@ namespace ForestOverlay.Game
         public Animator Anim;
         public int Left;          // components the strip could not take (0 expected)
         public float BuildMs;
-        public int Layers;        // its animator's, read with the copy switched on
 
         private Transform _root, _animT;
         private Vector3 _animScale;
-        private Renderer[] _renderers;      // before the strip: the order the recorder numbered them in
+        private Renderer[] _renderers;      // all of the prefab's, listed before the strip (a stripped one is null)
         private Material[] _own;            // each one's material as the prefab has it
         private string[] _ownNames;
         private bool[] _ownOn;
@@ -154,10 +153,11 @@ namespace ForestOverlay.Game
 
         // --- built -----------------------------------------------------------------------
 
-        /// A copy of `kind` whose animator has at least `layers` layers.
-        /// Null with `why` when it cannot be made. 7-18 ms a cannibal on the
+        /// A copy of `kind`. Null with `why` when it cannot be made. Never
+        /// switched on here: the caller shows it only once it knows the
+        /// strip left nothing on it. 7-18 ms a cannibal on the
         /// PC: at a replay's start, never while it plays.
-        public static ActorReplica Build(string kind, int layers, out string why)
+        public static ActorReplica Build(string kind, out string why)
         {
             GameObject prefab = Prefab(kind, out why);
             if (prefab == null) return null;
@@ -172,6 +172,11 @@ namespace ForestOverlay.Game
                 if (body == null) { why = "the prefab did not copy"; r.Destroy(); return null; }
                 r._root = body.transform;
                 r._renderers = body.GetComponentsInChildren<Renderer>(true);
+                // Named before the strip, particles' renderers too: the recorder numbers
+                // same-named renderers over all of a live body's.
+                string[] names = new string[r._renderers.Length];
+                for (int i = 0; i < names.Length; i++) names[i] = r._renderers[i].name;
+                string[] keys = ActorSet.RendererKeys(names);
 
                 ArmsReplica.Strip(body);
                 StripEffects(body);
@@ -200,12 +205,6 @@ namespace ForestOverlay.Game
                     if (!t.gameObject.activeSelf) t.gameObject.SetActive(true);
                 r._root.localPosition = Vector3.zero;
                 r._root.localRotation = Quaternion.identity;
-                r.Holder.SetActive(true);
-                r.Layers = r.Anim != null ? r.Anim.layerCount : 0;   // readable only once it is on
-                r.Holder.SetActive(false);
-                string[] names = new string[r._renderers.Length];
-                for (int i = 0; i < names.Length; i++) names[i] = r._renderers[i] != null ? r._renderers[i].name : "";
-                string[] keys = ActorSet.RendererKeys(names);
                 for (int i = 0; i < keys.Length; i++) if (r._renderers[i] != null) r._byKey[keys[i]] = i;
 
                 int n = r._renderers.Length;
@@ -397,7 +396,8 @@ namespace ForestOverlay.Game
                 if (look.Tinted[e])
                 {
                     r.GetPropertyBlock(Block);
-                    Block.SetColor(ColorId, new Color(look.R[e], look.G[e], look.B[e], 1f));
+                    // SetVector, as it was read: SetColor would convert the value to linear.
+                    Block.SetVector(ColorId, new Vector4(look.R[e], look.G[e], look.B[e], 1f));
                     r.SetPropertyBlock(Block);
                     _tinted.Add(i);
                 }

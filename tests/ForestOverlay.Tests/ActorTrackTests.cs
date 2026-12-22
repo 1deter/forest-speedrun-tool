@@ -185,6 +185,24 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void LookChangesPastTheCap_ReplaceTheLast_SoTheEndIsNeverStale()
+        {
+            ActorSet set = new ActorSet();
+            ActorSample c = Sample(1, "mutant_male", Vector3.zero, 0f, 111, 0f, 100);
+            c.Look = "2;1.00;far=m;";
+            set.Add(0f, new[] { c }, 1, true);
+            for (int i = 1; i <= ActorSet.MaxLooks + 10; i++)
+            {
+                c.Look = "2;1.00;" + (i % 2 == 0 ? "far" : "full") + "=m" + i + ";";
+                set.Add(i * 0.1f, new[] { c }, 1, true);
+            }
+            ActorTrack t = set.Actors[0];
+            Assert.Equal(ActorSet.MaxLooks, t.Looks.Count);
+            Assert.Equal(c.Look, t.LookAt(1000f));
+            Assert.Equal("2;1.00;far=m;", t.LookAt(0f));
+        }
+
+        [Fact]
         public void TheAnimatorsSpeedAndALateLookAreKept()
         {
             ActorSet set = new ActorSet();

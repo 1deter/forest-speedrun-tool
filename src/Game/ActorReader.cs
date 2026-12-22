@@ -61,7 +61,6 @@ namespace ForestOverlay.Game
             public Transform Root;      // carries the place
             public Transform At;        // the animator's transform (carries the yaw), else the root
             public Renderer[] Renderers;
-            public bool Looked;         // its look was read with a renderer on
             public string[] Keys;       // its renderers' names as the look writes them (made once)
             public int[] Floats;        // the float parameters' hashes
             public object Health;       // the EnemyHealth, or null
@@ -379,7 +378,6 @@ namespace ForestOverlay.Game
             s.Root = go.transform;
             s.At = s.An != null ? s.An.transform : go.transform;
             s.Renderers = go.GetComponentsInChildren<Renderer>(true);
-            s.Looked = false;
             s.Keys = null;
             s.Health = null;
             if (_typeSetup != null && _health != null)
@@ -481,7 +479,7 @@ namespace ForestOverlay.Game
             try
             {
                 Renderer[] rs = s.Renderers;
-                if (rs == null) { s.Looked = true; return; }
+                if (rs == null) return;
                 int n = Math.Min(rs.Length, MaxRenderers);
                 if (s.Keys == null)
                 {
@@ -523,8 +521,8 @@ namespace ForestOverlay.Game
                     if (!_block.isEmpty)
                     {
                         Vector4 c = _block.GetVector(ColorId);
-                        bool set = c.x > 0f || c.y > 0f || c.z > 0f;
-                        if (set && (c.x < 0.995f || c.y < 0.995f || c.z < 0.995f))
+                        // Whenever the block sets one, white too: the prefab's own may not be white.
+                        if (c.x > 0f || c.y > 0f || c.z > 0f)
                         {
                             _sb.Append('@');
                             Hex2(_sb, c.x);
@@ -551,9 +549,8 @@ namespace ForestOverlay.Game
                     }
                 }
                 if (!Same(_sb, s.S.Look)) s.S.Look = _sb.ToString();
-                s.Looked = true;
             }
-            catch (Exception) { s.Looked = true; }
+            catch (Exception) { }
         }
 
         private static void Hex2(StringBuilder sb, float v)
