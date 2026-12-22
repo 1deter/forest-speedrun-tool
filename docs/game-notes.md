@@ -2060,7 +2060,10 @@ cannibals only; pale, painted, leader and a moving female are not checked.
   male, 19 / 20 female): `mutant_*_BASE/mutantWorldPosition (1)/Sphere` is
   not under a live one. The pale kinds are a tint in the property block,
   `_Color` (0.61, 0.73, 0.81), white on the others; the four `_Damage`
-  values were 0, and go to 1 / 0.5 / 0.5 / 1 with the skin
+  values were 0 **in the block, which is what keeps a clean one clean: the
+  skin material alone is bloody** (`EnemySkin_Male2` 0.4 / 0.6 / 1 / 0,
+  the two female skins `_Damage1` 0.07 / 0.08; live 2026-12-22, a copy
+  without them was red, T-1150's look now carries them). They were 0, and go to 1 / 0.5 / 0.5 / 1 with the skin
   `EnemySkin_Male_Burnt` / `EnemySkin_FemaleBurnt` on one set on fire. A
   skinny female's hair is `FemaleHair` (prefab `Female_Mutant_Hair`). One
   first seen far off has its far model on (`char_male_mutant_LOW`); armsy
