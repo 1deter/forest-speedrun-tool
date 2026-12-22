@@ -297,7 +297,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             steps = row.Steps, flags = j?.Flags ?? 0, verdict = j?.Verdict ?? "running", why = j?.Why ?? Lines(row.Why),
             recording = j?.Recording, findings = j?.Findings,
             // The category's own rules the attempt broke (spot, start state, start / end; T-0872): red, under the verdict.
-            offRule = j?.OffRule ?? new string[0], checks = j?.Checks, rules = j?.Category, rulesEnd = j?.End, moves = j?.Moves, rundown = j?.Rundown,
+            offRule = j?.OffRule ?? new string[0], checks = j?.Checks, rules = j != null ? j.Category : Categories.View(cat), rulesEnd = j != null ? j.End : EndOf(cat), moves = j?.Moves, rundown = j?.Rundown,
             events = j?.Events, eventGroups = j?.EventGroups, report = j?.Report, loads = j?.Loads, path = j?.Path,
             modApi = j?.ModApi ?? false, mods = j?.Mods ?? "",
             approved = row.ApprovedBy != null,
@@ -313,6 +313,9 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     }
 
     // --- a run's page: its splits, its place, its comparisons (T-1303) --------------
+
+    /// A category's end event in words.
+    private static string EndOf(RunCategory cat) => cat == null ? null : SplitName(cat.EndEvent + "|1");
 
     /// The published category an attempt names, by id or (an older log) by name; null = none.
     private RunCategory PublishedCategory(string category) =>
@@ -1119,7 +1122,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             replay.Steps.ToLookup(st => st.Code ?? "", st => (st.N, st.RealMs, st.TimerMs)),
             implausible.Select(x => new { realMs = x.RealMs, text = x.Text }).ToList(),
             Categories.StartView(parsed), offRule.ToArray(), SplitRows(replay),
-            cat == null ? null : SplitName(cat.EndEvent + "|1"));
+            EndOf(cat));
         lock (_judged)
         {
             _verdicts[id] = new Brief(j.LogMs, j.AllowedVersion, j.CategoryId, j.CategoryVersion, j.CategoryFound, j.Verdict,
@@ -1682,7 +1685,7 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         return ("green", new List<string>
         {
             matched == 0 ? "Started online, and short enough that the site's start code covers it: it ended before a checkpoint was due."
-                         : "Started online; " + matched + " checkpoint(s) received during the run match the log, and they cover it in real time.",
+                         : matched + (matched == 1 ? " checkpoint, matching" : " checkpoints, each matching") + " the log, covering the whole run.",
         });
     }
 

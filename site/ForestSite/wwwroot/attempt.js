@@ -104,7 +104,7 @@ function runReplay(a, category, runner, splits) {
   const path = (a.path || []).filter(p => p[5] >= 0).map(p => [p[5], p[1], p[2], p[3], p[4]]);
   const last = path.length ? path[path.length - 1][0] : 0;
   const zones = [];
-  const mark = (t, role, label) => { const p = RunMap.at(path, t); zones.push({ kind: "zone", role, label, at: [p[1], p[2], p[3]], radius: 3 }); };
+  const mark = (t, role, label) => { const p = RunMap.at(path, t); zones.push({ kind: "zone", role, label, at: [p[1], p[2], p[3]], radius: 15 }); };   // wide enough to see with the whole route in view
   if (path.length > 1) {
     mark(0, "start", "Start");
     splits.forEach((s, i) => mark(s.t / 1000, i === splits.length - 1 ? "end" : "check", s.name));
@@ -113,7 +113,10 @@ function runReplay(a, category, runner, splits) {
   replay.runs = path.length > 1 ? [{ id: a.id, color: "#5fb3ff", path, name: runner, time: a.finalTimerMs > 0 ? a.finalTimerMs / 1000 : last }] : [];
   replay.setFocus(a.id);
   if (path.length > 1) replay.bar.setLength(Math.max(last, a.finalTimerMs / 1000), splits.map(s => s.t / 1000));
-  else if (a.ended) replay.setNote("No route in this run's log");
+  else {
+    replay.bar.el.classList.add("still");   // nothing to play
+    if (a.ended) replay.setNote("No route in this run's log");
+  }
   return replay;
 }
 
@@ -251,7 +254,7 @@ function codeBox(a, id) {
     if (code.length !== length) return say("note", "A code has " + length + " characters");
     let f;
     try { f = await runApi("/attempts/" + encodeURIComponent(id) + "/code/" + encodeURIComponent(code)); }
-    catch (e) { return say("bad", "Could not check: " + e.message); }
+    catch (e) { return say("bad", e.status === 429 ? "Too many checks. Try again in a minute." : "Could not check. Try again."); }
     if (!f.matches.length) return say("bad", f.code + " is not in this run's log");
     say("ok", f.code + " shows at " + f.matches.map(m => m.timerMs >= 0 ? runTime(m.timerMs / 1000) : "the start, before the timer").join(", "));
   }

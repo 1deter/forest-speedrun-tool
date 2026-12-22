@@ -200,7 +200,9 @@ kbd { display: inline-block; font: 600 11px Montserrat, sans-serif; color: var(-
 .board.splits .brow > .nm { white-space: normal; overflow-wrap: anywhere; }   /* a long split name takes two lines */
 .board.splits .inl { display: block; grid-column: 1 / -1; padding: 0; margin: 0; border-bottom: 0; }
 .vs { position: relative; }
-.vs .who { display: inline-block; max-width: 13em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+.vs .who { display: inline-block; max-width: 6em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+@media (min-width: 1200px) { .vs .seg { display: none; } }   /* the narrow column beside the map: VS BEST */
+@media (min-width: 701px) { .board.splits > * > span { padding-right: 20px; } }
 .vs:hover { color: var(--yellow); }
 .vs::before { content: ""; position: absolute; inset: -12px -6px; }
 .dl.g { color: var(--green); } .dl.r { color: var(--red); } .dl.gold { color: var(--gold); }
@@ -447,7 +449,6 @@ body.fs > :not(.fsview) { display: none; }
   .board { grid-template-columns: max-content 1fr max-content; }
   .board.splits { grid-template-columns: minmax(0, 1fr) repeat(2, max-content); }
   .board .dt, .board.splits .sg, .vs .seg { display: none; }
-  .vs .who { max-width: 8em; }
   .rules dl { font-size: 14px; }
 
   .mapbox .map text, .rb .keys, .rw .vw kbd, .rw .lf i, .rw .spd i { display: none; }

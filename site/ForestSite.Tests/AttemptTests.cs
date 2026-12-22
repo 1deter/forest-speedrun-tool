@@ -55,7 +55,7 @@ public sealed class AttemptTests : IDisposable
         var r = AttemptChain.Read(Chain(300).Text);
         var (v, why) = Attempts.Judge(r, "n1", Issued, Cps(r), LogAt(r));
         Assert.Equal("green", v);
-        Assert.Contains("5 checkpoint(s)", why[0]);
+        Assert.Contains("5 checkpoints", why[0]);
     }
 
     [Fact]
