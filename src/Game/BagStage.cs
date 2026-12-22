@@ -60,6 +60,7 @@ namespace ForestOverlay.Game
         private BagTrack _set;
         private MenuTrack _menus;
         private Behaviour _marks;    // of the HUD's camera; held off by us
+        private bool _hidden;        // they were to be, whether there were any or not
 
         public void Set(BagTrack set, MenuTrack menus, UiTrack cards, ManualLogSource log)
         {
@@ -279,15 +280,17 @@ namespace ForestOverlay.Game
 
         private void HideMarks(bool hide)
         {
-            if (hide == (_marks != null)) return;
+            if (hide == _hidden) return;
+            _hidden = hide;
             if (!hide)
             {
-                _marks.enabled = true;
+                if (_marks != null) _marks.enabled = true;
                 _marks = null;
                 return;
             }
             Camera hud = UiWatch.HudCamera();
             Behaviour marks = hud != null ? hud.GetComponent("GUILayer") as Behaviour : null;
+            if (marks == null) _log.LogWarning("Replay inventory: the watcher's shelter marks may show over it, the HUD's camera has no layer for them.");
             if (marks == null || !marks.enabled) return;
             marks.enabled = false;
             _marks = marks;

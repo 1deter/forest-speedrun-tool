@@ -279,7 +279,14 @@ namespace ForestOverlay.Game
             Icons.Clear();
             IconsOn.Clear();
             PromptWatch.On(c.Root.transform, Icons, IconsOn);
-            for (int k = 0; k < c.Keys.Count; k++) c.Keys[k].Seen = false;
+            for (int k = 0; k < c.Keys.Count; k++)
+            {
+                Key key = c.Keys[k];
+                key.Seen = false;
+                for (int n = 0; n < Icons.Count && !key.Seen; n++) key.Seen = ReferenceEquals(key.Icon, Icons[n]) && ReferenceEquals(key.On, IconsOn[n]);
+                // Before the new ones are read: another icon of its kind in its place has the same pieces in the run.
+                if (key.Up && !key.Seen) Gone(key, t);
+            }
             for (int n = 0; n < Icons.Count; n++)
             {
                 Key key = null;
@@ -296,12 +303,10 @@ namespace ForestOverlay.Game
                     key.Pieces = Pieces(found, paths);
                     c.Keys.Add(key);
                 }
-                key.Seen = true;
                 if (key.Up && !due) continue;
                 key.Up = true;
                 for (int k = 0; k < key.Pieces.Length; k++) ReadPiece(set, c, card, key.Pieces[k], t);
             }
-            for (int k = 0; k < c.Keys.Count; k++) if (c.Keys[k].Up && !c.Keys[k].Seen) Gone(c.Keys[k], t);
         }
 
         private static void Gone(Key key, float t)
