@@ -221,7 +221,7 @@ function moderatorBlock(a, id) {
   const mod = el("div", { class: "mod" }, [
     codes ? band("CHECK A CODE", "", codeBox(a, id)) : null,
     band("THE SITE SAW", "", saw),
-    band("THE LOG", "", log),
+    log.some(Boolean) ? band("THE LOG", "", log) : null,   // a reset before its first split has nothing to compare
     band("RAN IN THE GAME", "", ran),
     a.moves && a.moves.length ? band("MOVES THE GAME SAW", "", a.moves.map(m => finding(m.maybeBanned ? "warn" : "note",
       clockShort(m.timerMs) + " " + m.label + (m.detail ? ": " + m.detail : "") + "." +

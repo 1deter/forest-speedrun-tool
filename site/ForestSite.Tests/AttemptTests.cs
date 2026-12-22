@@ -1790,6 +1790,28 @@ public sealed class AttemptTests : IDisposable
         finally { Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools(); try { Directory.Delete(dir, true); } catch (IOException) { } }
     }
 
+    /// A made-up log near the size limit must not hold the site's processor:
+    /// each split was once worded by a scan of every step, and named by a scan
+    /// of every mark (13 s for 2 MB).
+    [Fact]
+    public void AMadeUpLogOfManySplits_IsReadInOneGo()
+    {
+        const int many = 40_000;
+        var c = new AttemptChain();
+        c.Header(AId(1), Runner, "Runner", "test", "any", "", "h", "seed", DateTime.UtcNow);
+        for (int i = 1; i <= many; i++) c.Step(i * 10, i == 1 ? 1 : -1, true, 0, 0, 0);
+        for (int i = 1; i <= many; i++) { c.Split(many * 10, 7, i); c.Mark(many * 10, i, "item-plane-axe", i); }
+        c.End(many * 10, "finished", many + 1);
+        var r = AttemptChain.Read(c.Text);
+        Assert.Null(r.Error);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        Assert.NotEmpty(Attempts.Implausibles(r));
+        var rows = Attempts.SplitRows(r);
+        Assert.Equal((long)many, Attempts.TimesAt(rows, rows, many + 1)[many - 1]);
+        Assert.Equal("item-plane-axe|" + many, rows[^1].Key);
+        Assert.InRange(clock.ElapsedMilliseconds, 0, 2_000);
+    }
+
     [Fact]
     public void SegmentsOf_ASplitOutOfOrder_HasNone_AndTheNextCountsFromTheLatest()
     {

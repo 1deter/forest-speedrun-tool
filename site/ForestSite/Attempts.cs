@@ -331,15 +331,24 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     public const long SplitMarkMs = 50;
 
     /// The log's splits before its end, in order, each with the nearest mark.
-    public static SplitRow[] SplitRows(AttemptChain.Replay r) =>
-        r.SplitLines.Where(s => s.TimerMs > 0 && (r.FinalTimerMs < 0 || s.TimerMs < r.FinalTimerMs)).Select(s =>
+    /// Looked up, not scanned: a made-up log can hold a hundred thousand of both.
+    public static SplitRow[] SplitRows(AttemptChain.Replay r)
+    {
+        // One mark per timer reading, the log's first, by time.
+        var marks = r.Marks.GroupBy(m => m.TimerMs).Select(g => g.First()).OrderBy(m => m.TimerMs).ToArray();
+        long[] times = marks.Select(m => m.TimerMs).ToArray();
+        return r.SplitLines.Where(s => s.TimerMs > 0 && (r.FinalTimerMs < 0 || s.TimerMs < r.FinalTimerMs)).Select(s =>
         {
-            string key = "";
-            long near = SplitMarkMs + 1;
-            foreach (var m in r.Marks)
-                if (Math.Abs(m.TimerMs - s.TimerMs) is var d && d < near) { near = d; key = m.Name + "|" + m.N; }
-            return new SplitRow(s.TimerMs, key);
+            int at = Array.BinarySearch(times, s.TimerMs);
+            if (at < 0)
+            {
+                at = ~at;   // the first later one; the one before it when that is as near
+                if (at == times.Length || (at > 0 && s.TimerMs - times[at - 1] <= times[at] - s.TimerMs)) at--;
+            }
+            bool fits = at >= 0 && Math.Abs(times[at] - s.TimerMs) <= SplitMarkMs;
+            return new SplitRow(s.TimerMs, fits ? marks[at].Name + "|" + marks[at].N : "");
         }).ToArray();
+    }
 
     /// A mark in a runner's words: "Cave 6 exit", "Found Timmy", "Built log
     /// cabin"; the second time "Cave 6 exit (2)". "" for a split with no mark.
@@ -369,9 +378,11 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     public static long[] TimesAt(SplitRow[] rows, SplitRow[] other, long otherTimer)
     {
         var t = new long[rows.Length + 1];
+        var named = new Dictionary<string, int>();
+        for (int i = 0; i < other.Length; i++) named.TryAdd(other[i].Key, i);
         for (int i = 0; i < rows.Length; i++)
         {
-            int at = rows[i].Key.Length > 0 ? Array.FindIndex(other, o => o.Key == rows[i].Key) : -1;
+            int at = rows[i].Key.Length > 0 && named.TryGetValue(rows[i].Key, out int found) ? found : -1;
             if (at < 0 && other.Length == rows.Length && (rows[i].Key.Length == 0 || other[i].Key.Length == 0)) at = i;
             t[i] = at >= 0 ? other[at].Ms : -1;
         }
@@ -1166,13 +1177,25 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// A moment of the log's real time in the words of a finding: the run's
     /// timer then, what the video shows (T-1303); while it did not run, its last
     /// reading before (0:00 before the first). A log whose timer never ran: real time.
-    public static string At(AttemptChain.Replay r, long realMs)
+    public static string At(AttemptChain.Replay r, long realMs) => Moments(r)(realMs);
+
+    /// At() for many moments of one log: the readings are gathered once, each
+    /// moment is looked up (a made-up log can ask for a hundred thousand).
+    private static Func<long, string> Moments(AttemptChain.Replay r)
     {
-        if (!r.Steps.Any(s => s.TimerMs >= 0)) return Clock(realMs);
-        long t = TimerAt(r, realMs);
-        for (int i = r.Steps.Count - 1; t < 0 && i >= 0; i--)
-            if (r.Steps[i].RealMs <= realMs) t = r.Steps[i].TimerMs;
-        return Clock(Math.Max(0, t));
+        var read = r.Steps.Where(s => s.TimerMs >= 0).ToArray();
+        return realMs =>
+        {
+            if (read.Length == 0) return Clock(realMs);
+            long t = TimerAt(r, realMs);
+            if (t < 0)
+            {
+                int lo = 0, hi = read.Length;   // the first reading after realMs
+                while (lo < hi) { int mid = (lo + hi) / 2; if (read[mid].RealMs <= realMs) lo = mid + 1; else hi = mid; }
+                t = lo > 0 ? read[lo - 1].TimerMs : 0;
+            }
+            return Clock(t);
+        };
     }
 
     /// The attempt's 1 Hz positions for the page's map replay: [seconds, x, y, z, speed,
@@ -1625,6 +1648,7 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
     {
         var red = new List<string>();
         var amber = new List<string>();
+        var moment = Moments(r);
         foreach (string f in r.Flags) red.Add("Run mode flagged the attempt: " + f + ".");
 
         bool anchored = false;
@@ -1641,7 +1665,7 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         {
             anchored = true;
             if (r.NonceMs > NonceWithinMs)
-                amber.Add("The site's start code arrived at " + At(r, r.NonceMs) + " - the part before it is checked by the video's codes only.");
+                amber.Add("The site's start code arrived at " + moment(r.NonceMs) + " - the part before it is checked by the video's codes only.");
         }
 
         // The times the server can vouch for, in the log's real time.
@@ -1653,7 +1677,7 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
             if (s == null) { red.Add("The site received a checkpoint for step " + cp.Step + ", which the log does not have."); continue; }
             if (!string.Equals(s.Head, cp.Head, StringComparison.OrdinalIgnoreCase))
             {
-                red.Add("The log does not match what the game sent the site at " + At(r, s.RealMs) + ".");
+                red.Add("The log does not match what the game sent the site at " + moment(s.RealMs) + ".");
                 continue;
             }
             if (!anchored) continue;
@@ -1661,10 +1685,10 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
             long expected = issuedMs + since;
             long slack = (long)(Math.Abs(since) * Drift);
             if (cp.ReceivedMs < expected - EarlyMs - slack)
-                red.Add("The log's clock runs ahead of real time at " + At(r, s.RealMs) + " (the site received it " +
+                red.Add("The log's clock runs ahead of real time at " + moment(s.RealMs) + " (the site received it " +
                         Secs(expected - cp.ReceivedMs) + " s too early).");
             else if (cp.ReceivedMs > expected + LateMs + slack)
-                amber.Add("The checkpoint at " + At(r, s.RealMs) + " reached the site " + Secs(cp.ReceivedMs - expected) + " s late.");
+                amber.Add("The checkpoint at " + moment(s.RealMs) + " reached the site " + Secs(cp.ReceivedMs - expected) + " s late.");
             else covered.Add(s.RealMs);
         }
 
@@ -1683,10 +1707,10 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
             long prev = covered.Count > 0 ? covered[0] : 0;
             foreach (long t in covered)
             {
-                if (t - prev > MaxGapMs) gaps.Add(At(r, prev) + "-" + At(r, t));
+                if (t - prev > MaxGapMs) gaps.Add(moment(prev) + "-" + moment(t));
                 prev = t;
             }
-            if (end - prev > MaxGapMs) gaps.Add(At(r, prev) + "-" + At(r, end));
+            if (end - prev > MaxGapMs) gaps.Add(moment(prev) + "-" + moment(end));
             if (gaps.Count > 0)
                 amber.Add("No checkpoint reached the site during " + string.Join(", ", gaps.Take(5)) + (gaps.Count > 5 ? " and " + (gaps.Count - 5) + " more" : "") +
                           " - checked by the video's codes only.");
@@ -1752,18 +1776,19 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
     public static List<Implausible> SplitOrder(AttemptChain.Replay r)
     {
         var list = new List<Implausible>();
+        var at = Moments(r);
         int next = 0;
         long lastTimer = -1;
         foreach (var s in r.SplitLines)
         {
             if (s.Row != next)
-                list.Add(new Implausible(s.RealMs, "At " + At(r, s.RealMs) + " checkpoint " + (s.Row + 1) + " was split while checkpoint " +
+                list.Add(new Implausible(s.RealMs, "At " + at(s.RealMs) + " checkpoint " + (s.Row + 1) + " was split while checkpoint " +
                                                    (next + 1) + " was next - out of route order."));
             else if (s.TimerMs >= 0 && lastTimer >= 0 && s.TimerMs < lastTimer)
-                list.Add(new Implausible(s.RealMs, "At " + At(r, s.RealMs) + " checkpoint " + (s.Row + 1) + "'s split time (" + Clock(s.TimerMs) +
+                list.Add(new Implausible(s.RealMs, "At " + at(s.RealMs) + " checkpoint " + (s.Row + 1) + "'s split time (" + Clock(s.TimerMs) +
                                                    ") is earlier than the split before it (" + Clock(lastTimer) + ")."));
             else if (s.TimerMs >= 0 && r.Ended && r.FinalTimerMs >= 0 && s.TimerMs > r.FinalTimerMs)
-                list.Add(new Implausible(s.RealMs, "At " + At(r, s.RealMs) + " checkpoint " + (s.Row + 1) + "'s split time (" + Clock(s.TimerMs) +
+                list.Add(new Implausible(s.RealMs, "At " + at(s.RealMs) + " checkpoint " + (s.Row + 1) + "'s split time (" + Clock(s.TimerMs) +
                                                    ") is after the final timer (" + Clock(r.FinalTimerMs) + ")."));
             next = s.Row + 1;
             if (s.TimerMs >= 0) lastTimer = Math.Max(lastTimer, s.TimerMs);
