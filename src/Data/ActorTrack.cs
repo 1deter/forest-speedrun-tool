@@ -211,7 +211,7 @@ namespace ForestOverlay.Data
                 // A moving actor gets a new key just before the last one's advance runs out
                 // (AnimTrack.MaxExtrapolate): left to run out, the copy stood still for a tick
                 // and then jumped a tick's travel, 43 cm at a run, once a second (T-1171).
-                bool runsOut = t - last.T > AnimTrack.MaxExtrapolate - 0.05f && last.V.sqrMagnitude > 0.0001f;
+                bool runsOut = t - last.T > AnimTrack.MaxExtrapolate - EarlyKey && last.V.sqrMagnitude > 0.0001f;
                 Vector3 off = At(last, t) - p;
                 if (!runsOut && off.sqrMagnitude <= ActorSet.PosThreshold * ActorSet.PosThreshold) return;
             }
@@ -230,10 +230,15 @@ namespace ForestOverlay.Data
         }
 
         private const float SmoothOver = 0.25f;
+        // A moving actor's next key comes this long before the last one's advance runs out: more
+        // than the longest gap between two readings (a 33 ms tick and a slow frame of 100 ms),
+        // or a slow frame put the key after the stop and the copy ran ahead, then stood.
+        private const float EarlyKey = 0.15f;
+        private const float JumpWindow = 0.15f;     // seconds of its own speed a step may be and still be eased
+        private const float JumpSpeedCap = 20f;     // m/s: a teleport's "speed" does not make it a slide
 
         /// Where it was at t (before its first key: that key). False when
         /// no position was recorded.
-
         public bool PositionAt(float t, out Vector3 p)
         {
             p = Vector3.zero;
@@ -259,8 +264,14 @@ namespace ForestOverlay.Data
                 if (over > 0f && into > 0f)
                 {
                     Vector3 step = Pos[at + 1].P - At(Pos[at], Pos[at + 1].T);
-                    // A bigger step is a real jump (thrown, teleported): it stays a jump.
-                    if (step.sqrMagnitude <= 9f * ActorSet.PosThreshold * ActorSet.PosThreshold)
+                    // A step no bigger than its own speed explains is a change of speed
+                    // between two readings (a stop, a start, a turn back, a slow frame): taken
+                    // up evenly too, or the copy ran on at the old speed and made the whole
+                    // difference up in one frame (PC 2026-12-22: 0.3 to 0.95 m). A bigger one
+                    // is a real jump (placed somewhere else): it stays a jump.
+                    float fast = Math.Min(JumpSpeedCap, Math.Max(Pos[at].V.magnitude, Pos[at + 1].V.magnitude));
+                    float most = Math.Max(3f * ActorSet.PosThreshold, fast * JumpWindow);
+                    if (step.sqrMagnitude <= most * most)
                         p += step * (into / over);
                 }
             }
@@ -650,6 +661,33 @@ namespace ForestOverlay.Data
                     return true;
             }
             return false;
+        }
+
+        /// A run's text without its actors' lines (the panel breaks stay: a few
+        /// short lines). For an upload over the size limit: the run goes without
+        /// its enemies rather than not at all. The same text when it has none.
+        public static string StripActors(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            StringBuilder sb = null;
+            int at = 0;
+            while (at < text.Length)
+            {
+                int end = text.IndexOf('\n', at);
+                int next = end < 0 ? text.Length : end + 1;
+                int bar = text.IndexOf('|', at);
+                int stop = end < 0 ? text.Length : end;
+                int len = (bar >= 0 && bar < stop ? bar : stop) - at;
+                // "x" and "x?" / "xfull": every actor line begins with x; "w" is a break.
+                bool actor = len >= 1 && len <= 5 && text[at] == 'x' && IsLine(text.Substring(at, len).TrimEnd('\r'));
+                if (actor)
+                {
+                    if (sb == null) { sb = new StringBuilder(text.Length); sb.Append(text, 0, at); }
+                }
+                else if (sb != null) sb.Append(text, at, next - at);
+                at = next;
+            }
+            return sb != null ? sb.ToString() : text;
         }
 
         public void Write(StringBuilder sb, char nl)

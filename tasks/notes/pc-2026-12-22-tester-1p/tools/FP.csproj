@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net35</TargetFramework><AssemblyName>$(PName)</AssemblyName><LangVersion>latest</LangVersion><Optimize>true</Optimize><NoWarn>CS0649;MSB3277</NoWarn><G>C:\Program Files (x86)\Steam\steamapps\common\The Forest</G></PropertyGroup>
+<ItemGroup><Reference Include="ForestOverlay"><HintPath>$(G)\BepInEx\plugins\ForestOverlay.dll</HintPath><Private>false</Private></Reference>
+<Reference Include="UnityEngine"><HintPath>$(G)\TheForest_Data\Managed\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+<Reference Include="Assembly-CSharp-firstpass"><HintPath>$(G)\TheForest_Data\Managed\Assembly-CSharp-firstpass.dll</HintPath><Private>false</Private></Reference></ItemGroup>
+<ItemGroup><PackageReference Include="BepInEx.Core" Version="5.4.21" /><PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net35" Version="1.0.3" PrivateAssets="all" /></ItemGroup></Project>

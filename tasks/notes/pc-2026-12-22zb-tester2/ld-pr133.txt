@@ -1,0 +1,47 @@
+### r1
+0.012 f1164 Now True op null Finish False scene TitleScene player False locked - scale 1 cams 3 |
+1.064 f1228 Now True op null Finish False scene TitleScene player False locked - scale 1 cams 2 |
+2.916 f1229 Now True op null Finish False scene TitleScene player False locked - scale 1 cams 2 | TitleScreen/LoadingProgress LoadingHolder/LOADING Loading TitleScreen/LoadingHolder
+2.930 f1231 NOTE title-restart
+3.179 f1235 Now True op null Finish False scene TitleScene player False locked - scale 1 cams 2 | PreloadingPrefabs(Clone) TitleScreen/LoadingProgress LoadingHolder/LOADING Loading TitleScreen/LoadingHolder
+3.272 f1236 Now True op RUNNING Finish False scene TitleScene player False locked - scale 1 cams 2 | PreloadingPrefabs(Clone) TitleScreen/LoadingProgress LoadingHolder/LOADING Loading TitleScreen/LoadingHolder
+5.800 f1898 Now True op done Finish False scene ForestMain_v08 player False locked - scale 1 cams 3 | LoadCam/LoadingProgress LoadingHolder/LOADING LoadCam/LoadingHolder HUD_Ngui/LoadCam
+6.309 f1899 Now True op done Finish False scene ForestMain_v08 player False locked - scale 1 cams 2 | LoadCam/LoadingProgress LoadingHolder/LOADING LoadCam/LoadingHolder HUD_Ngui/LoadCam
+6.810 f1900 Now True op null Finish False scene ForestMain_v08 player True locked False scale 0.1 cams 3 | LoadCam/LoadingProgress LoadingHolder/LOADING LoadCam/LoadingHolder HUD_Ngui/LoadCam
+8.848 f1905 NOTE restart-0.1
+13.086 f2312 NOTE restart-3
+13.967 f2423 Now True op null Finish False scene ForestMain_v08 player True locked False scale 1 cams 3 | LoadCam/LoadingProgress LoadingHolder/LOADING LoadCam/LoadingHolder HUD_Ngui/LoadCam
+14.714 f2504 Now True op null Finish True scene ForestMain_v08 player True locked False scale 1 cams 4 |
+14.741 f2505 Now False op null Finish True scene ForestMain_v08 player True locked False scale 1 cams 4 |
+18.536 f3020 NOTE restart-after
+### r2
+0.011 f574 Now True op null Finish False scene TitleScene player False locked - scale 1 cams 3 |
+1.065 f638 Now True op null Finish False scene TitleScene player False locked - scale 1 cams 2 |
+2.912 f639 Now True op null Finish False scene TitleScene player False locked - scale 1 cams 2 | TitleScreen/LoadingProgress LoadingHolder/LOADING Loading TitleScreen/LoadingHolder
+2.926 f641 NOTE title-restart
+3.152 f644 Now True op null Finish False scene TitleScene player False locked - scale 1 cams 2 | PreloadingPrefabs(Clone) TitleScreen/LoadingProgress LoadingHolder/LOADING Loading TitleScreen/LoadingHolder
+3.282 f646 Now True op RUNNING Finish False scene TitleScene player False locked - scale 1 cams 2 | PreloadingPrefabs(Clone) TitleScreen/LoadingProgress LoadingHolder/LOADING Loading TitleScreen/LoadingHolder
+5.788 f1299 Now True op done Finish False scene ForestMain_v08 player False locked - scale 1 cams 3 | LoadCam/LoadingProgress LoadingHolder/LOADING LoadCam/LoadingHolder HUD_Ngui/LoadCam
+6.205 f1300 Now True op done Finish False scene ForestMain_v08 player False locked - scale 1 cams 2 | LoadCam/LoadingProgress LoadingHolder/LOADING LoadCam/LoadingHolder HUD_Ngui/LoadCam
+6.682 f1301 Now True op null Finish False scene ForestMain_v08 player True locked False scale 0.1 cams 3 | LoadCam/LoadingProgress LoadingHolder/LOADING LoadCam/LoadingHolder HUD_Ngui/LoadCam
+7.883 f1306 NOTE restart-0.1
+11.789 f1662 NOTE restart-3
+13.125 f1803 Now True op null Finish False scene ForestMain_v08 player True locked False scale 1 cams 3 | LoadCam/LoadingProgress LoadingHolder/LOADING LoadCam/LoadingHolder HUD_Ngui/LoadCam
+13.640 f1872 Now True op null Finish True scene ForestMain_v08 player True locked False scale 1 cams 4 | LoadCam/LoadingProgress LoadingHolder/LOADING LoadCam/LoadingHolder HUD_Ngui/LoadCam
+13.715 f1873 Now False op null Finish True scene ForestMain_v08 player True locked False scale 1 cams 4 |
+17.597 f2352 NOTE restart-after
+### r3
+0.011 f54 Now True op null Finish False scene TitleScene player False locked - scale 1 cams 3 |
+1.063 f118 Now True op null Finish False scene TitleScene player False locked - scale 1 cams 2 |
+2.931 f119 Now True op null Finish False scene TitleScene player False locked - scale 1 cams 2 | TitleScreen/LoadingProgress LoadingHolder/LOADING Loading TitleScreen/LoadingHolder
+3.108 f129 Now True op RUNNING Finish False scene TitleScene player False locked - scale 1 cams 2 | PreloadingPrefabs(Clone) TitleScreen/LoadingProgress LoadingHolder/LOADING Loading TitleScreen/LoadingHolder
+3.472 f362 NOTE title-restart
+5.462 f754 Now True op done Finish False scene ForestMain_v08 player False locked - scale 1 cams 3 | LoadCam/LoadingProgress LoadingHolder/LOADING LoadCam/LoadingHolder HUD_Ngui/LoadCam
+5.875 f755 Now True op done Finish False scene ForestMain_v08 player False locked - scale 1 cams 2 | LoadCam/LoadingProgress LoadingHolder/LOADING LoadCam/LoadingHolder HUD_Ngui/LoadCam
+6.413 f756 Now True op null Finish False scene ForestMain_v08 player True locked False scale 0.1 cams 3 | LoadCam/LoadingProgress LoadingHolder/LOADING LoadCam/LoadingHolder HUD_Ngui/LoadCam
+7.483 f760 NOTE restart-0.1
+11.665 f1186 NOTE restart-3
+12.706 f1326 Now True op null Finish False scene ForestMain_v08 player True locked False scale 1 cams 3 | LoadCam/LoadingProgress LoadingHolder/LOADING LoadCam/LoadingHolder HUD_Ngui/LoadCam
+13.345 f1375 Now True op null Finish True scene ForestMain_v08 player True locked False scale 1 cams 4 |
+13.368 f1376 Now False op null Finish True scene ForestMain_v08 player True locked False scale 1 cams 4 |
+17.215 f1830 NOTE restart-after

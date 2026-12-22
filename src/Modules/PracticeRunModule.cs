@@ -106,6 +106,7 @@ namespace ForestOverlay.Modules
                 _practice.OnPlacedAtSpot += OnPlacedAtSpot;
                 _practice.OnRestartStarting += _timer.Restarting;
                 _practice.OnRestartStarting += OnRestartDuringReplay;
+                ReplayEnemies.Restoring = OnRestoreDuringReplay;
                 _practice.OnLeavingSpot += OnLeavingSpot;
                 _practice.OnSpotDeleted += _timer.SpotDeleted;
             }

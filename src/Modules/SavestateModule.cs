@@ -956,6 +956,9 @@ namespace ForestOverlay.Modules
             {
                 _busy = true;
                 _busySince = Time.realtimeSinceStartup;
+                // The restore begins here, not when the endgame is in (1 to 30 s later): a
+                // replay ends now, before its caves switch or Esc moves the runner (T-1172).
+                ReplayEnemies.StateRestored();
                 Ctx.Runner.StartCoroutine(EndgameFirst(data, unloadStreaming, presentPickups, what, savedInCave, file, after));
                 return;
             }

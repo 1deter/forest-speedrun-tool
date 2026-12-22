@@ -332,6 +332,18 @@ namespace ForestOverlay.Game
             }
         }
 
+        /// One live panel's entry as Snapshot writes it; null when it cannot be read.
+        public string Entry(Component panel)
+        {
+            if (panel == null || _health == null) return null;
+            try
+            {
+                Vector3 pos = panel.transform.position;
+                return SavestateFile.PickupKey((int)_health.GetValue(panel), pos.x, pos.y, pos.z);
+            }
+            catch (Exception) { return null; }
+        }
+
         /// Every live panel's health, as "health@x,y,z" (the pickup key's
         /// format, with the health where the item id goes).
         public void Snapshot(List<string> entries)

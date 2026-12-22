@@ -564,10 +564,11 @@ namespace ForestOverlay.Tests
         [Fact]
         public void ASlowFrameDoesNotBendARunningCopy()
         {
-            // A cannibal running 13 m/s. The recorder reads it in Update, before the game
-            // moves it this frame: what it reads is where the frame before showed it. Three
-            // 8 ms frames and a 26 ms one, over and over (PC 2026-12-22).
+            // A cannibal running 13 m/s, read at the end of each frame (in Update it was a
+            // frame behind its time, and the copy hopped): three 8 ms frames and a 26 ms
+            // one, then a 48 ms one, over and over (PC 2026-12-22).
             RunRecorder rec = new RunRecorder();
+            rec.ActorsAtFrameEnd = true;
             ActorSample cannibal = Sample(3, "mutant_male", Vector3.zero, 0f, 111, 0f, 100);
             ActorSample[] buf = { cannibal };
             rec.ActorSource = delegate(bool f, out ActorSample[] samples) { samples = buf; return 1; };
@@ -576,12 +577,13 @@ namespace ForestOverlay.Tests
             float shown = 0f, now = 0f;   // the time of the frame last drawn, and of this one
             for (int i = 0; i < 400; i++)
             {
-                float dt = i % 4 == 3 ? 0.026f : 0.008f;
-                cannibal.P = new Vector3(13f * shown, 0f, 0f);
-                cannibal.Anim.Time[0] = shown;
-                rec.Tick(Vector3.zero, 0f, dt);
+                float dt = i % 8 == 7 ? 0.048f : i % 4 == 3 ? 0.026f : 0.008f;
+                rec.Tick(Vector3.zero, 0f, dt);   // Update
                 now += dt;
                 shown = now;
+                cannibal.P = new Vector3(13f * shown, 0f, 0f);   // the game moves it
+                cannibal.Anim.Time[0] = shown;
+                rec.ActorsNow();                  // the end of the frame
             }
             ActorTrack a = rec.Finish().Actors.Actors[0];
             for (int k = 1; k < a.Pos.Count; k++)
@@ -592,6 +594,129 @@ namespace ForestOverlay.Tests
                 Assert.True(a.PositionAt(t, out p));
                 Assert.True(Math.Abs(p.x - 13f * t) <= 0.05f, "off by " + (p.x - 13f * t) + " m at " + t);
             }
+        }
+
+        [Fact]
+        public void RandomSlowFramesDoNotMoveASteadyRunnersCopy()
+        {
+            // 18 m/s for 200 s, one frame in 30 a slow one (40 to 90 ms) at a random place.
+            RunRecorder rec = new RunRecorder();
+            rec.ActorsAtFrameEnd = true;
+            ActorSample deer = Sample(4, "deer", Vector3.zero, 0f, 111, 0f, 100);
+            ActorSample[] buf = { deer };
+            rec.ActorSource = delegate(bool f, out ActorSample[] samples) { samples = buf; return 1; };
+            rec.Arm(Vector3.zero, "spot");
+            rec.ForceStart(Vector3.zero);
+            Random rng = new Random(1171);
+            double now = 0;
+            while (now < 200)
+            {
+                float dt = rng.Next(30) == 0 ? 0.04f + 0.05f * (float)rng.NextDouble() : 0.008f;
+                rec.Tick(Vector3.zero, 0f, dt);
+                now = rec.Elapsed;
+                deer.P = new Vector3(18f * (float)now, 0f, 0f);
+                rec.ActorsNow();
+            }
+            ActorTrack a = rec.Finish().Actors.Actors[0];
+            float worst = 0f;
+            for (float t = 0.2f; t < now - 0.2f; t += 0.004f)
+            {
+                Vector3 p;
+                Assert.True(a.PositionAt(t, out p));
+                worst = Math.Max(worst, Math.Abs(p.x - 18f * t));
+            }
+            Assert.True(worst <= 0.06f, "off by " + worst + " m");
+        }
+
+        [Fact]
+        public void StrippingARunsActorsKeepsEverythingElse()
+        {
+            string text = "v|3\nxs|1|2|speed\nx|1|mutant_male|0\ns|0.5|1|2|3\nxp|1|0.5|1|2|3\nxfull|71.9\nw|1.5|panel|1|2|3\nxk|1|0.5|9\nend|1\n";
+            string bare = ActorSet.StripActors(text);
+            Assert.Equal("v|3\ns|0.5|1|2|3\nw|1.5|panel|1|2|3\nend|1\n", bare);
+            Assert.Same(bare, ActorSet.StripActors(bare));                 // nothing to strip: the same text
+            Assert.Equal("xray|1\r\nv|3", ActorSet.StripActors("xray|1\r\nx|1|a\r\nv|3"));   // not every x word, and CRLF
+        }
+
+        [Fact]
+        public void AtTheFramesEndNothingIsReadInTick()
+        {
+            // A deer at 18 m/s: read once a frame, at its end, at that frame's time.
+            RunRecorder rec = new RunRecorder();
+            rec.ActorsAtFrameEnd = true;
+            int reads = 0;
+            ActorSample deer = Sample(4, "deer", Vector3.zero, 0f, 111, 0f, 100);
+            ActorSample[] buf = { deer };
+            rec.ActorSource = delegate(bool f, out ActorSample[] samples) { reads++; samples = buf; return 1; };
+            rec.Arm(Vector3.zero, "spot");
+            rec.ForceStart(Vector3.zero);
+            float now = 0f;
+            for (int i = 0; i < 400; i++)
+            {
+                float dt = i % 8 == 7 ? 0.048f : i % 4 == 3 ? 0.026f : 0.008f;
+                rec.Tick(Vector3.zero, 0f, dt);
+                Assert.Equal(i, reads);
+                now += dt;
+                deer.P = new Vector3(18f * now, 0f, 0f);
+                rec.ActorsNow();
+                rec.ActorsNow();   // twice in a frame reads once
+                Assert.Equal(i + 1, reads);
+            }
+            ActorTrack a = rec.Finish().Actors.Actors[0];
+            for (float t = 0.2f; t < now - 0.1f; t += 0.004f)
+            {
+                Vector3 p;
+                Assert.True(a.PositionAt(t, out p));
+                Assert.True(Math.Abs(p.x - 18f * t) <= 0.05f, "off by " + (p.x - 18f * t) + " m at " + t);
+            }
+        }
+
+        [Fact]
+        public void ASuddenStopOrStartIsNotMadeUpInOneFrame()
+        {
+            // Runs 13 m/s, stops dead for half a second, runs again, with a 45 ms frame at the stop.
+            RunRecorder rec = new RunRecorder();
+            rec.ActorsAtFrameEnd = true;
+            ActorSample c = Sample(3, "mutant_male", Vector3.zero, 0f, 111, 0f, 100);
+            ActorSample[] buf = { c };
+            rec.ActorSource = delegate(bool f, out ActorSample[] samples) { samples = buf; return 1; };
+            rec.Arm(Vector3.zero, "spot");
+            rec.ForceStart(Vector3.zero);
+            float now = 0f, x = 0f;
+            for (int i = 0; i < 300; i++)
+            {
+                float dt = i == 125 ? 0.045f : 0.008f;
+                rec.Tick(Vector3.zero, 0f, dt);
+                if (now < 1f || now >= 1.5f) x += 13f * dt;
+                now += dt;
+                c.P = new Vector3(x, 0f, 0f);
+                rec.ActorsNow();
+            }
+            ActorTrack a = rec.Finish().Actors.Actors[0];
+            Vector3 was;
+            Assert.True(a.PositionAt(0.2f, out was));
+            float worst = 0f;
+            for (float t = 0.204f; t < now - 0.1f; t += 0.004f)
+            {
+                Vector3 p;
+                Assert.True(a.PositionAt(t, out p));
+                worst = Math.Max(worst, Math.Abs(p.x - was.x));
+                was = p;
+            }
+            // 4 ms at 13 m/s is 5 cm; nothing like the 0.3 to 0.95 m of one made-up frame.
+            Assert.True(worst <= 0.15f, "a step of " + worst + " m in 4 ms");
+        }
+
+        [Fact]
+        public void AnActorPlacedSomewhereElseStillJumps()
+        {
+            ActorTrack a = new ActorTrack();
+            ActorPosKey k;
+            k.T = 0f; k.P = Vector3.zero; k.V = Vector3.zero; a.Pos.Add(k);
+            k.T = 1f; k.P = new Vector3(30f, 0f, 0f); k.V = new Vector3(450f, 0f, 0f); a.Pos.Add(k);
+            Vector3 p;
+            Assert.True(a.PositionAt(0.99f, out p));
+            Assert.True(p.x < 0.01f, "slid to " + p.x);
         }
 
         [Fact]
