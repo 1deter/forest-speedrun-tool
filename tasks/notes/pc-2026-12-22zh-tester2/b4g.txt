@@ -1,0 +1,188 @@
+==== goose t 191.1
+root = gooseGo(Clone)2 active True
+root comps = Transform newGooseAi
+PLACE . = pos (681.97, 62.20, 398.36) euler (0, 153, 0) local (681.97, 62.20, 398.36) localEuler (0, 153, 0) scale (1.00, 1.00, 1.00)
+MB . newGooseAi = on
+F newGooseAi.sceneInfo = AiMaster#2056936
+F newGooseAi.controller = gooseControllerGo 2#2109370
+F newGooseAi.targetAi = gooseGo(Clone)3#-381656
+F newGooseAi.vis = null
+F newGooseAi.avoidance = bodyCollision#-380654
+F newGooseAi.collisionGo = bodyCollision#-380648
+F newGooseAi.collisionCol = bodyCollision#-380656
+F newGooseAi.collisionRb = bodyCollision#-380658
+F newGooseAi.rotateTr = goose_BASE#-380616
+F newGooseAi.currLake = gooseTakeoffPoint#1834060
+F newGooseAi.currLandingPoint = null
+F newGooseAi.offsetLandingPos = (0.00, 0.00, 0.00)
+F newGooseAi.Speed = 1.1
+F newGooseAi.cruisingSpeed = 15
+F newGooseAi.initSpeed = 1
+F newGooseAi.rotateSpeed = 1.196
+F newGooseAi.flyingRotateSpeed = 0.85
+F newGooseAi.initRotateSpeed = 1
+F newGooseAi.minMagnitude = 0.03
+F newGooseAi.direction = (-0.30, 0.00, -0.96)
+F newGooseAi.PlayerPos = (0.00, 0.00, 0.00)
+F newGooseAi.fishPos = (0.00, 0.00, 0.00)
+F newGooseAi.landingPos = (0.00, 0.00, 0.00)
+F newGooseAi.Dead = False
+F newGooseAi.Flee = False
+F newGooseAi.home = False
+F newGooseAi.enableGoose = True
+F newGooseAi.following = True
+F newGooseAi.hitBool = False
+F newGooseAi.takeOff = False
+F newGooseAi.flying = False
+F newGooseAi.landing = False
+F newGooseAi.onWater = True
+F newGooseAi.headingToLanding = False
+F newGooseAi.leader = False
+F newGooseAi.follower = False
+F newGooseAi.visible = False
+F newGooseAi.turnInt = 0
+F newGooseAi.tVal = 1
+F newGooseAi.pitchRate = 0
+F newGooseAi.cruiseHeight = 0
+F newGooseAi.allPlayers = [1] player#-340674
+F newGooseAi.distance = 0
+F newGooseAi.Blood = null
+F newGooseAi.targetGo = gooseGo(Clone)3#-381652
+F newGooseAi.lowMesh = temp_goose1#-380640
+F newGooseAi.highMesh = temp_gooseLow#-380646
+F newGooseAi.spawner = gooseControllerGo 2#1746146
+F newGooseAi.animator = goose_BASE#-380618
+F newGooseAi.tr = gooseGo(Clone)2#-380610
+F newGooseAi.lastRotation = (0, 0, 0)
+F newGooseAi.desiredRotation = (0, 0, 0)
+F newGooseAi.desiredDirection = (0.00, 0.00, 0.00)
+F newGooseAi.diff = (0.45, 0.00, -0.89)
+F newGooseAi.localDiff = (0.00, 0.00, 0.00)
+F newGooseAi.lastDir = (0.00, 0.00, 0.00)
+F newGooseAi.currentDir = (0.00, 0.00, 0.00)
+F newGooseAi.tempPos = (678.12, 62.20, 385.91)
+F newGooseAi.absDir = 0
+F newGooseAi.smoothedDir = 0
+F newGooseAi.randScale = 0
+F newGooseAi.collideDist = 0
+F newGooseAi.zDiff = 0
+F newGooseAi.checkPos = (683.78, 62.20, 394.80)
+F newGooseAi.randPoint = Vector2
+F newGooseAi.mag = 0
+F newGooseAi.hit = RaycastHit
+F newGooseAi.pos = (0.00, 0.00, 0.00)
+F newGooseAi.rb = null
+F newGooseAi.tParam = 0.035
+F newGooseAi.newSpeed = 0.241
+F newGooseAi.tempVal = 1.1
+F newGooseAi.tParam_pitch = 0
+F newGooseAi.val_pitch = 0
+PLACE goose_BASE = pos (681.97, 62.20, 398.36) euler (0, 153, 0) local (0.00, 0.00, 0.00) localEuler (0, 0, 0) scale (1.00, 1.00, 1.00)
+ANIM goose_BASE ctrl = gooseAnimController layers 1 cull CullUpdateTransforms rootMotion False
+ANIM goose_BASE on = True speed 1.00
+ANIM goose_BASE L0 = Base Layer w 0.0 state 1807092684 clip waterIdle1 t 4.41 loop True
+ANIM goose_BASE par takeOff = Trigger False
+ANIM goose_BASE par fly = Bool False
+ANIM goose_BASE par glide = Bool False
+ANIM goose_BASE par landing = Bool False
+ANIM goose_BASE par Direction = Float 0.00
+ANIM goose_BASE par idleType = Int 1
+ANIM goose_BASE par idleVarTrigger = Trigger False
+ANIM goose_BASE par null = Float 0.00
+MB goose_BASE gooseAnimEvents = on
+F gooseAnimEvents.splashParticle = Splash_Emitter_3#289456
+F gooseAnimEvents.leftFoot = null
+F gooseAnimEvents.rightFoot = null
+MB goose_BASE MecanimEventEmitter = on
+F MecanimEventEmitter.animatorController = gooseAnimController#283418
+F MecanimEventEmitter.animator = goose_BASE#-380618
+F MecanimEventEmitter.emitType = Default
+F MecanimEventEmitter.timePassed = 0.037
+MB goose_BASE gooseHealth = on
+F gooseHealth.health = 5
+F gooseHealth.ragdoll = goose_BASE#-380626
+F gooseHealth.ai = gooseGo(Clone)2#-380612
+F gooseHealth.rb = bodyCollision#-380658
+MB goose_BASE gooseRagdollify = on
+F gooseRagdollify.vargamragdoll = goose_RAGDOLL#291524
+F gooseRagdollify.burning = False
+F gooseRagdollify.spinRagdoll = False
+F gooseRagdollify.hackVelocity = False
+F gooseRagdollify.hitTr = temp_body1#-380634
+F gooseRagdollify.getVelocity = (0.00, 0.00, 0.00)
+MB goose_BASE FMOD_AnimationEventHandler = on
+F FMOD_AnimationEventHandler.eventTransform = goose_BASE#-380616
+F FMOD_AnimationEventHandler.oneshotsFollowTransform = False
+F FMOD_AnimationEventHandler.stopOneshotsAfterTimeout = True
+F FMOD_AnimationEventHandler.oneshotEvents = [0]
+F FMOD_AnimationEventHandler.loopingEvents = [0]
+F FMOD_AnimationEventHandler.animator = goose_BASE#-380618
+MB goose_BASE AnimalTypeTrigger = on
+F AnimalTypeTrigger._type = Goose
+F AnimalTypeTrigger._enableBasedEvent = False
+F AnimalTypeTrigger._viewBasedEvent = True
+F AnimalTypeTrigger._plantType = False
+F AnimalTypeTrigger._inspectStartTime = 0
+F AnimalTypeTrigger._inspectLostStartTime = -1
+F AnimalTypeTrigger._doneInspect = False
+F AnimalTypeTrigger._startInspectAnimal = False
+F AnimalTypeTrigger._viewInspectTime = 191.751
+F AnimalTypeTrigger._viewInspectTime2 = 193.602
+F AnimalTypeTrigger._targetInViewCheck = False
+REND goose_BASE/temp_goose1 = SkinnedMeshRenderer shown mesh temp_goose1 bones 0 mat GooseMaterial seen False
+REND goose_BASE/temp_gooseLow = SkinnedMeshRenderer hidden mesh temp_gooseLow bones 0 mat GooseMaterial x2 seen False
+MB goose_BASE/bodyCollision animalType = off
+F animalType.deer = False
+F animalType.raccoon = False
+F animalType.lizard = False
+F animalType.rabbit = False
+F animalType.tortoise = False
+F animalType.goose = True
+MB goose_BASE/bodyCollision gooseAvoidance = off
+F gooseAvoidance.ControllerGo = gooseGo(Clone)2#-380608
+F gooseAvoidance.ai = gooseGo(Clone)2#-380612
+F gooseAvoidance.startUp = True
+COL goose_BASE/bodyCollision CapsuleCollider = off trigger layer Animal tag animalCollide
+RB goose_BASE/bodyCollision = kinematic True gravity False cc None
+MB goose_BASE/bodyCollision arrowStickToTarget = off
+F arrowStickToTarget.stickToJoints = [0]
+F arrowStickToTarget.baseJoint = goose_BASE#-380616
+F arrowStickToTarget.singleJointMode = True
+F arrowStickToTarget.nearestJointOnRagdollMode = False
+F arrowStickToTarget.stuckArrows = Dictionary`2
+F arrowStickToTarget.stuckArrowsTypeList = [0]
+F arrowStickToTarget.numStuckArrows = 0
+F arrowStickToTarget.fakeArrowBonePickup = fakeArrowBonePickup#8628
+F arrowStickToTarget.fakeArrowModernPickup = fakeArrowModernPickup#8630
+F arrowStickToTarget.fakeArrowPickup = fakeArrowPickup#8632
+F arrowStickToTarget.fakeBoltPickup = fakeBoltPickup#8634
+F arrowStickToTarget._animal = False
+F arrowStickToTarget._bird = False
+F arrowStickToTarget._fish = False
+MB goose_BASE/bodyCollision animalHitReceiver = off
+F animalHitReceiver.health = null
+F animalHitReceiver.gHealth = null
+F animalHitReceiver.goose = False
+F animalHitReceiver.burning = False
+F animalHitReceiver.col = null
+F animalHitReceiver.tCol = null
+F animalHitReceiver.rootCol = null
+F animalHitReceiver.ignoreCollisionFixes = True
+---- 5s-later t 196.2
+~ PLACE .: pos (681.97, 62.20, 398.36) euler (0, 153, 0) local (681.97, 62.20, 398.36) localEuler (0, 153, 0) scale (1.00, 1.00, 1.00) -> pos (681.65, 62.20, 396.23) euler (0, 174, 0) local (681.65, 62.20, 396.23) localEuler (0, 174, 0) scale (1.00, 1.00, 1.00)
+~ F newGooseAi.rotateSpeed: 1.196 -> 2
+~ F newGooseAi.direction: (-0.30, 0.00, -0.96) -> (0.14, 0.00, -0.99)
+~ F newGooseAi.following: True -> False
+~ F newGooseAi.takeOff: False -> True
+~ F newGooseAi.flying: False -> True
+~ F newGooseAi.lastRotation: (0, 0, 0) -> (0, 174, 0)
+~ F newGooseAi.desiredRotation: (0, 0, 0) -> (0, 172, 0)
+~ F newGooseAi.diff: (0.45, 0.00, -0.89) -> (0.14, 0.00, -0.99)
+~ F newGooseAi.localDiff: (0.00, 0.00, 0.00) -> (-0.04, 0.00, 1.00)
+~ F newGooseAi.mag: 0 -> 1
+~ F newGooseAi.tParam: 0.035 -> 1.001
+~ PLACE goose_BASE: pos (681.97, 62.20, 398.36) euler (0, 153, 0) local (0.00, 0.00, 0.00) localEuler (0, 0, 0) scale (1.00, 1.00, 1.00) -> pos (681.65, 62.20, 396.23) euler (0, 174, 0) local (0.00, 0.00, 0.00) localEuler (0, 0, 0) scale (1.00, 1.00, 1.00)
+~ ANIM goose_BASE L0: Base Layer w 0.0 state 1807092684 clip waterIdle1 t 4.41 loop True -> Base Layer w 0.0 state 849857312 clip idleLake t 0.87 loop True
+~ ANIM goose_BASE par idleType: Int 1 -> Int 0
+~ F AnimalTypeTrigger._viewInspectTime: 191.751 -> 196.763
+~ F AnimalTypeTrigger._viewInspectTime2: 193.602 -> 198.651

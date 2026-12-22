@@ -43,9 +43,11 @@ namespace ForestOverlay.Data
                    (string.IsNullOrEmpty(runnerId) ? "" : "?runner=" + Uri.EscapeDataString(runnerId));
         }
 
+        /// Asked for packed (Data/RunPack, T-1230): a site from before that sends the text,
+        /// and WebRequest hands on the text either way.
         public static string RunFileUrl(string baseUrl, long runId)
         {
-            return SiteProtocol.TrimUrl(baseUrl) + "/api/runs/" + runId.ToString(CultureInfo.InvariantCulture) + "/file";
+            return SiteProtocol.TrimUrl(baseUrl) + "/api/runs/" + runId.ToString(CultureInfo.InvariantCulture) + "/file?packed=1";
         }
 
         public static string Write(IList<BoardEntry> entries)

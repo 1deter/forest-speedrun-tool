@@ -87,7 +87,7 @@ def browser(p):
 def settle(page):
     page.wait_for_timeout(1200)
     for _ in range(240):
-        if not page.evaluate("(() => { const s = document.querySelector('.map3dworldnote'); return s && s.textContent; })()"):
+        if not page.evaluate("window.forest3d && forest3d.world.loading"):
             break
         page.wait_for_timeout(250)
     page.wait_for_timeout(int(os.environ.get("EXTRA", "2500")))

@@ -319,12 +319,24 @@ namespace ForestOverlay.Core
         /// (T-0962). The one place a frame's four lines are drawn. Repaint only is the caller's check.
         public static void Frame(Rect r, float line, Texture t)
         {
-            int n = BoxLines.Frame(r.x, r.y, r.width, r.height, line, K, FrameRects);
+            int n;
+            Matrix4x4 m = GUI.matrix;
+            // Outside the window (K 1) the HUD draws through a scaling matrix: the lines are found on
+            // whole screen pixels through it and drawn with no matrix, as pixels (a cap's top edge lit
+            // no pixel row under a scale below 1; handed back as rects under one unit, a side went
+            // missing between 1 and 1.5; T-1272). The HUD draws in no group, so pixels are the screen's.
+            bool scaled = K == 1f && m.m01 == 0f && m.m10 == 0f && (m.m00 != 1f || m.m11 != 1f || m.m03 != 0f || m.m13 != 0f);
+            if (scaled)
+                n = BoxLines.FramePixels(r.x, r.y, r.width, r.height, line, m.m00, m.m03, m.m11, m.m13, FrameRects);
+            else
+                n = BoxLines.Frame(r.x, r.y, r.width, r.height, line, K, FrameRects);
+            if (scaled) GUI.matrix = Matrix4x4.identity;
             for (int i = 0; i < n; i++)
             {
                 int o = i * 4;
                 GUI.DrawTexture(new Rect(FrameRects[o], FrameRects[o + 1], FrameRects[o + 2], FrameRects[o + 3]), t);
             }
+            if (scaled) GUI.matrix = m;
         }
 
         /// The screen pixel the window-unit coordinate lands on.

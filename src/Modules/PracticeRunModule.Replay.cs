@@ -105,12 +105,17 @@ namespace ForestOverlay.Modules
             _replay = _lineHost.AddComponent<ReplayBehaviour>();
             BuildWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
             InitReplayActors(ctx);
+            InitReplaySky(ctx);
+            InitReplayProps(ctx);
         }
 
         private void ShutdownReplay()
         {
             BuildWatch.Uninstall();
             EndReplayActors();
+            EndReplaySky();
+            EndReplayProps();
+            ActorReplica.Forget();   // materials can unload with a scene, also after a run with bodies alone
             _buildings.Clear();
         }
 
@@ -206,7 +211,8 @@ namespace ForestOverlay.Modules
             bool wanted = _replayBuildingsCfg.Value || _replayMarkersCfg.Value;
             // The recording while it is watched (T-0344), else the comparison run.
             Attempt src = Watched;
-            bool visible = wanted && src != null &&
+            // Views off: the comparison run's markers and buildings go, as its line does; a replay's stay (T-1252).
+            bool visible = wanted && (ViewsOn || _camOn) && src != null &&
                            (_watchTake || (Enabled && (_practice == null || ReferenceEquals(_practice.SelectedSegment, _timer.Segment))));
             if (!visible) { ClearReplay(); return; }
 

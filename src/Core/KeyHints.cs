@@ -29,17 +29,18 @@ namespace ForestOverlay.Core
         }
 
         /// Settings > GENERAL's KEY HINTS (T-0954): only the modes of a feature that is on - the
-        /// zone editor is Timing's, replay and freecam Views' (T-0786) - and with the practice file only.
+        /// zone editor is Timing's, a replay Timing's and Online's (T-1251), freecam Views' (T-0786) - and with the practice file only.
         public void Declare(SettingsRegistry settings, OverlayFeatures features)
         {
             _features = features;
             settings.Tick(null, Data.SettingGroups.KeyHints, 10, "hints.zone", "Zone editor", ZoneEditor).Log("key hints in the zone editor").Shown(TimingOn);
-            settings.Tick(null, Data.SettingGroups.KeyHints, 20, "hints.replay", "Replay", Replay).Log("key hints in the replay").Shown(ViewsOn);
+            settings.Tick(null, Data.SettingGroups.KeyHints, 20, "hints.replay", "Replay", Replay).Log("key hints in the replay").Shown(ReplaysOn);
             settings.Tick(null, Data.SettingGroups.KeyHints, 30, "hints.freecam", "Freecam", Freecam).Log("key hints in freecam and noclip").Shown(ViewsOn);
         }
 
         private OverlayFeatures _features;
         private bool TimingOn() { return PracticePack.Loaded && _features != null && _features.On(Data.Feature.Timing); }
+        private bool ReplaysOn() { return PracticePack.Loaded && _features != null && OverlayFeatures.ShowsAny(_features, Data.FeatureSet.Replays); }
         private bool ViewsOn() { return PracticePack.Loaded && _features != null && _features.On(Data.Feature.Views); }
 
         /// Null-safe reads (tests and a context without the hints: on).

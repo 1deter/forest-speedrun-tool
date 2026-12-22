@@ -1,0 +1,89 @@
+--- cameras: world
+depth -1 | AFSGrassDisplacementCameraTest | clear Color | target  | mask 0x00000020 5=UI | at (649.7, 147.0, -693.1)
+depth 0 | player/player_BASE/LookObject/MainCamNew | clear Skybox | target screen | mask 0xF7FFFEDF 0=Default,1=TransparentFX,2=Ignore Raycast,3=,4=Water,6=,7=,9=Animal,10=enemyBody,11=treeMid,12=treeSmall,13=ReflectBig,14=enemy,15=Held,16=PropSmall,17=Cave,18=Player,19=Ocean,20=Wall,21=Prop,22=Book,23=Inventory,24=Poke,25=Blocker,26=Terrain,28=PickUp,29=Grab,30=SmallDynamic,31=noCollide | at (650.0, 97.0, -692.9)
+depth 90 | HudGui/HUD_Ngui/Camera_HUD | clear Depth | target screen | mask 0x00000100 8=HUD | at (60.0, 87.0, 407.5)
+depth 95 | HudGui/HUD_Ngui/Camera_HUD/AlwaysOnHud/ActionIconCamera | clear Depth | target screen | mask 0x00000100 8=HUD | at (60.0, 87.0, 415.0)
+--- cameras: bag-open
+depth -1 | AFSGrassDisplacementCameraTest | clear Color | target  | mask 0x00000020 5=UI | at (649.7, 147.0, -684.1)
+depth 20 | INVENTORY/BackPackVisuals/Camera/Camera | clear Color | target screen | mask 0x00800000 23=Inventory | at (50.4, 302.8, 1321.8)
+depth 90 | HudGui/HUD_Ngui/Camera_HUD | clear Depth | target screen | mask 0x00000100 8=HUD | at (60.0, 87.0, 407.5)
+depth 95 | HudGui/HUD_Ngui/Camera_HUD/AlwaysOnHud/ActionIconCamera | clear Depth | target screen | mask 0x00000100 8=HUD | at (60.0, 87.0, 415.0)
+--- crafting cog parts: empty-mat
+INVENTORY/CraftingCog active True
+  _receipeBook = player | Transform,CapsuleCollider,SphereCollider,Rigidbody,FirstPersonCharacter,Create,playerHitReactions,PlayerStats,PlayerSfx,PlayerTuts,Buoyancy,ReceipeBook,PlayerInventory,FirstPersonHeadBob,PrefabIdentifier,playerAiInfo,CoopMaterialLookup,CoopVoice,StarIcon,SimpleMouseRotator,touchBendingPlayerListener,RigidBodyCollisionFlags,CoopPlayerFX,CoopArmorReplicator,CoopPlayerVariations,CoopSuitcasePusher,CoopPlayerRaft,CoopUnderfootSurface,visRangeSetup,targetStats,WaterOnTerrainSFX,playerParticleSpawn,OnCollisionEnterProxy,OnCollisionExitProxy,OnCollisionStayProxy | active True | layer 18=Player
+  _inventory = player | Transform,CapsuleCollider,SphereCollider,Rigidbody,FirstPersonCharacter,Create,playerHitReactions,PlayerStats,PlayerSfx,PlayerTuts,Buoyancy,ReceipeBook,PlayerInventory,FirstPersonHeadBob,PrefabIdentifier,playerAiInfo,CoopMaterialLookup,CoopVoice,StarIcon,SimpleMouseRotator,touchBendingPlayerListener,RigidBodyCollisionFlags,CoopPlayerFX,CoopArmorReplicator,CoopPlayerVariations,CoopSuitcasePusher,CoopPlayerRaft,CoopUnderfootSurface,visRangeSetup,targetStats,WaterOnTerrainSFX,playerParticleSpawn,OnCollisionEnterProxy,OnCollisionExitProxy,OnCollisionStayProxy | active True | layer 18=Player
+  _targetCogRenderer = INVENTORY/CraftingCog/_CogRotating | Transform,MeshRenderer,MeshFilter | active True renderer False vis False mat T_Cog_01 | layer 23=Inventory
+  _craftSfx = INVENTORY/CraftingCog/CraftingSfx | Transform,FMOD_StudioEventEmitter | active True | layer 23=Inventory
+  _craftSfx2 = INVENTORY/CraftingCog/CraftingSfx2 | Transform,FMOD_StudioEventEmitter | active True | layer 23=Inventory
+  _craftParticle1 = craftedFX | Transform,ParticleSystem,ParticleSystemRenderer,UnscaledTimeParticle,destroyAfter | active False renderer True vis False mat Smoke_04 | layer 23=Inventory
+  _craftParticleSpawnPos = INVENTORY/craftFxSpawn | Transform | active True | layer 23=Inventory
+  _craftAnim = INVENTORY/CraftingCog/CraftingCogAnimate | Transform,Animator | active True | layer 0=Default
+  _craftAnimateParent = INVENTORY/CraftingCog/CraftingCogAnimate/cogAnimate | Transform | active True | layer 0=Default
+  _upgradeCog = INVENTORY/CraftingCog | Transform,MeshFilter,MeshRenderer,SphereCollider,CraftingCog,UpgradeCog,VirtualCursorSnapNode | active True renderer False vis False mat T_Cog_01 | layer 23=Inventory
+  _completedItemViewProxy = INVENTORY/Napkin | Transform,MeshFilter,MeshRenderer,BoxCollider,InventoryItemViewProxy | active True renderer True vis True mat NapkinMat | layer 23=Inventory
+  _clickToCombineButton = HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/Inventory/CraftingMatIcons/Container/ClickToCombine | Transform,UIWidget,TweenAlpha,OnEnableProxy,OnDisableProxy | active False | layer 8=HUD
+  _craftSfxEmitter = INVENTORY/CraftingCog/CraftingSfx | Transform,FMOD_StudioEventEmitter | active True | layer 23=Inventory
+  _craftSfx2Emitter = INVENTORY/CraftingCog/CraftingSfx2 | Transform,FMOD_StudioEventEmitter | active True | layer 23=Inventory
+  _lambdaMultiView = INVENTORY/CraftingCog/LambdaMultiview | Transform,InventoryItemView | active True | layer 0=Default
+--- crafting cog parts: grey-cog
+INVENTORY/CraftingCog active True
+  _receipeBook = player | Transform,CapsuleCollider,SphereCollider,Rigidbody,FirstPersonCharacter,Create,playerHitReactions,PlayerStats,PlayerSfx,PlayerTuts,Buoyancy,ReceipeBook,PlayerInventory,FirstPersonHeadBob,PrefabIdentifier,playerAiInfo,CoopMaterialLookup,CoopVoice,StarIcon,SimpleMouseRotator,touchBendingPlayerListener,RigidBodyCollisionFlags,CoopPlayerFX,CoopArmorReplicator,CoopPlayerVariations,CoopSuitcasePusher,CoopPlayerRaft,CoopUnderfootSurface,visRangeSetup,targetStats,WaterOnTerrainSFX,playerParticleSpawn,OnCollisionEnterProxy,OnCollisionExitProxy,OnCollisionStayProxy | active True | layer 18=Player
+  _inventory = player | Transform,CapsuleCollider,SphereCollider,Rigidbody,FirstPersonCharacter,Create,playerHitReactions,PlayerStats,PlayerSfx,PlayerTuts,Buoyancy,ReceipeBook,PlayerInventory,FirstPersonHeadBob,PrefabIdentifier,playerAiInfo,CoopMaterialLookup,CoopVoice,StarIcon,SimpleMouseRotator,touchBendingPlayerListener,RigidBodyCollisionFlags,CoopPlayerFX,CoopArmorReplicator,CoopPlayerVariations,CoopSuitcasePusher,CoopPlayerRaft,CoopUnderfootSurface,visRangeSetup,targetStats,WaterOnTerrainSFX,playerParticleSpawn,OnCollisionEnterProxy,OnCollisionExitProxy,OnCollisionStayProxy | active True | layer 18=Player
+  _targetCogRenderer = INVENTORY/CraftingCog/_CogRotating | Transform,MeshRenderer,MeshFilter | active True renderer False vis False mat T_Cog_01 | layer 23=Inventory
+  _craftSfx = INVENTORY/CraftingCog/CraftingSfx | Transform,FMOD_StudioEventEmitter | active True | layer 23=Inventory
+  _craftSfx2 = INVENTORY/CraftingCog/CraftingSfx2 | Transform,FMOD_StudioEventEmitter | active True | layer 23=Inventory
+  _craftParticle1 = craftedFX | Transform,ParticleSystem,ParticleSystemRenderer,UnscaledTimeParticle,destroyAfter | active False renderer True vis False mat Smoke_04 | layer 23=Inventory
+  _craftParticleSpawnPos = INVENTORY/craftFxSpawn | Transform | active True | layer 23=Inventory
+  _craftAnim = INVENTORY/CraftingCog/CraftingCogAnimate | Transform,Animator | active True | layer 0=Default
+  _craftAnimateParent = INVENTORY/CraftingCog/CraftingCogAnimate/cogAnimate | Transform | active True | layer 0=Default
+  _upgradeCog = INVENTORY/CraftingCog | Transform,MeshFilter,MeshRenderer,SphereCollider,CraftingCog,UpgradeCog,VirtualCursorSnapNode | active True renderer False vis False mat T_Cog_01 | layer 23=Inventory
+  _completedItemViewProxy = INVENTORY/Napkin | Transform,MeshFilter,MeshRenderer,BoxCollider,InventoryItemViewProxy | active True renderer True vis True mat NapkinMat | layer 23=Inventory
+  _clickToCombineButton = HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/Inventory/CraftingMatIcons/Container/ClickToCombine | Transform,UIWidget,TweenAlpha,OnEnableProxy,OnDisableProxy | active False | layer 8=HUD
+  _craftSfxEmitter = INVENTORY/CraftingCog/CraftingSfx | Transform,FMOD_StudioEventEmitter | active True | layer 23=Inventory
+  _craftSfx2Emitter = INVENTORY/CraftingCog/CraftingSfx2 | Transform,FMOD_StudioEventEmitter | active True | layer 23=Inventory
+  _lambdaMultiView = INVENTORY/CraftingCog/LambdaMultiview | Transform,InventoryItemView | active True | layer 0=Default
+--- drawn at 1028.84,650.5141 +-25: grey-cog
+R INVENTORY/CraftingCog/Craft_Rock(Clone) | Transform,MeshFilter,MeshRenderer,SphereCollider,InventoryItemView,VirtualCursorSnapNode | layer 23=Inventory | cam Camera d20 | px 929-1163,432-656 | mat RockHeld q2000
+R New Game Object | Transform,UIDrawCall,MeshFilter,MeshRenderer | layer 8=HUD | cam Camera_HUD d90 | px 914-1035,540-696 | mat [NGUI] Hud q3004
+R New Game Object | Transform,UIDrawCall,MeshFilter,MeshRenderer | layer 8=HUD | cam Camera_HUD d90 | px 960-1272,540-731 | mat [NGUI] Font Material q3006
+W HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/Inventory/CraftingReceipeBacking | Transform,UISprite | layer 8=HUD | cam Camera_HUD d90 | px 976,636 | cog
+W HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/Inventory/CraftingReceipeBacking/Progress | Transform,UISprite | layer 8=HUD | cam Camera_HUD d90 | px 976,636 | cog
+--- cameras: replay-bag-up
+depth -1 | AFSGrassDisplacementCameraTest | clear Color | target  | mask 0x00000020 5=UI | at (649.7, 147.0, -684.1)
+depth 0 | player/player_BASE/LookObject/MainCamNew | clear Skybox | target screen | mask 0xF7FFFEDF 0=Default,1=TransparentFX,2=Ignore Raycast,3=,4=Water,6=,7=,9=Animal,10=enemyBody,11=treeMid,12=treeSmall,13=ReflectBig,14=enemy,15=Held,16=PropSmall,17=Cave,18=Player,19=Ocean,20=Wall,21=Prop,22=Book,23=Inventory,24=Poke,25=Blocker,26=Terrain,28=PickUp,29=Grab,30=SmallDynamic,31=noCollide | at (650.0, 97.0, -683.9)
+depth 20 | ForestOverlay_Inventory/ForestOverlay_InventoryCamera | clear Color | target screen | mask 0x00800000 23=Inventory | at (50.4, 302.8, 1321.8)
+depth 90 | HudGui/HUD_Ngui/Camera_HUD | clear Depth | target screen | mask 0x00000100 8=HUD | at (60.0, 87.0, 407.5)
+depth 90 | ForestOverlay_Cursor/ForestOverlay_CursorCamera | clear Depth | target screen | mask 0x00000100 8=HUD | at (0.0, -2200.0, 0.0)
+--- drawn at 1075,549 +-8: house-marker-in-replay
+R Pooling/Pool_Trees/PineTree_Mid(Clone)016 | Transform,MeshFilter,MeshRenderer,CapsuleCollider,TreeWindSfx,TreeHealth,climbable,Rigidbody,CullingGridRenderer,TreeLeavesRenderer | layer 11=treeMid | cam MainCamNew d0 | px 1060-1320,403-741 | mat Pine_working_test_bark q2000
+R Pooling/Pool_Trees/PineTreeMoss_Mid(Clone)026 | Transform,MeshFilter,MeshRenderer,TreeHealth,CapsuleCollider,climbable,TreeWindSfx,Rigidbody,CullingGridRenderer,TreeLeavesRenderer | layer 11=treeMid | cam MainCamNew d0 | px 934-1118,443-738 | mat PineTreeMoss_Bark q2000
+R Pooling/Pool_Trees/PineTree_Mid(Clone)008 | Transform,MeshFilter,MeshRenderer,CapsuleCollider,TreeWindSfx,TreeHealth,climbable,Rigidbody,CullingGridRenderer,TreeLeavesRenderer | layer 11=treeMid | cam MainCamNew d0 | px 885-1078,400-740 | mat Pine_working_test_bark q2000
+R Pooling/Pool_Trees/PineTreeMoss_Mid(Clone)021 | Transform,MeshFilter,MeshRenderer,TreeHealth,CapsuleCollider,climbable,TreeWindSfx,Rigidbody,CullingGridRenderer,TreeLeavesRenderer | layer 11=treeMid | cam MainCamNew d0 | px 865-1081,373-732 | mat PineTreeMoss_Bark q2000
+R Pooling/Pool_Trees/PineTreeMoss_Mid(Clone)019 | Transform,MeshFilter,MeshRenderer,TreeHealth,CapsuleCollider,climbable,TreeWindSfx,Rigidbody,CullingGridRenderer,TreeLeavesRenderer | layer 11=treeMid | cam MainCamNew d0 | px 998-1190,359-729 | mat PineTreeMoss_Bark q2000
+R Pooling/Pool_Trees/MappleBig_Mid(Clone)024 | Transform,MeshFilter,MeshRenderer,CullingGridRenderer,CapsuleCollider,TreeHealth,Rigidbody | layer 11=treeMid | cam MainCamNew d0 | px 1029-1354,427-730 | mat Maple_bark q2000
+R Pooling/Pool_Trees/PineTree_Low(Clone)020 | Transform,MeshFilter,MeshRenderer,CullingGridRenderer | layer 11=treeMid | cam MainCamNew d0 | px 1041-1190,463-698 | mat Pine_working_test_bark q2000
+R Pooling/Pool_Trees/MappleBig_Low(Clone)031 | Transform,MeshFilter,MeshRenderer,CullingGridRenderer | layer 11=treeMid | cam MainCamNew d0 | px 891-1068,523-715 | mat Maple_bark q2000
+R Pooling/Pool_Trees/MappleBig_Low(Clone)024 | Transform,MeshFilter,MeshRenderer,CullingGridRenderer | layer 11=treeMid | cam MainCamNew d0 | px 1081-1347,506-728 | mat Maple_bark q2000
+R Pooling/Pool_Trees/PineTree_Low(Clone)012 | Transform,MeshFilter,MeshRenderer,CullingGridRenderer | layer 11=treeMid | cam MainCamNew d0 | px 1006-1218,436-741 | mat Pine_working_test_bark q2000
+R Pooling/Pool_Trees/MappleBig_Low(Clone)012 | Transform,MeshFilter,MeshRenderer,CullingGridRenderer | layer 11=treeMid | cam MainCamNew d0 | px 1071-1231,543-687 | mat Maple_bark q2000
+R NaturePlaced_Cliffs/CliffSections/Cliff_S_Low_A 15 | Transform,MeshFilter,MeshRenderer,getWalkableSurface,MeshCollider | layer 13=ReflectBig | cam MainCamNew d0 | px 975-1139,551-594 | mat Cliff_2_diffuse q2000
+R Caves/Cave_06_Streaming/Cave06_Ground_entrance/Cave06_Ground_Entrance | Transform,MeshFilter,MeshRenderer | layer 13=ReflectBig | cam MainCamNew d0 | px 1019-1281,548-571 | mat cavefloor_alec_2 q2000
+--- drawn at 1075,549 +-8: house-marker-in-replay
+R Pooling/Pool_Trees/PineTree_Mid(Clone)016 | Transform,MeshFilter,MeshRenderer,CapsuleCollider,TreeWindSfx,TreeHealth,climbable,Rigidbody,CullingGridRenderer,TreeLeavesRenderer | layer 11=treeMid | cam MainCamNew d0 | px 1060-1320,403-741 | mat Pine_working_test_bark q2000
+R Pooling/Pool_Trees/PineTreeMoss_Mid(Clone)026 | Transform,MeshFilter,MeshRenderer,TreeHealth,CapsuleCollider,climbable,TreeWindSfx,Rigidbody,CullingGridRenderer,TreeLeavesRenderer | layer 11=treeMid | cam MainCamNew d0 | px 934-1118,443-738 | mat PineTreeMoss_Bark q2000
+R Pooling/Pool_Trees/PineTree_Mid(Clone)008 | Transform,MeshFilter,MeshRenderer,CapsuleCollider,TreeWindSfx,TreeHealth,climbable,Rigidbody,CullingGridRenderer,TreeLeavesRenderer | layer 11=treeMid | cam MainCamNew d0 | px 885-1078,400-740 | mat Pine_working_test_bark q2000
+R Pooling/Pool_Trees/PineTreeMoss_Mid(Clone)021 | Transform,MeshFilter,MeshRenderer,TreeHealth,CapsuleCollider,climbable,TreeWindSfx,Rigidbody,CullingGridRenderer,TreeLeavesRenderer | layer 11=treeMid | cam MainCamNew d0 | px 865-1081,373-732 | mat PineTreeMoss_Bark q2000
+R Pooling/Pool_Trees/PineTreeMoss_Mid(Clone)019 | Transform,MeshFilter,MeshRenderer,TreeHealth,CapsuleCollider,climbable,TreeWindSfx,Rigidbody,CullingGridRenderer,TreeLeavesRenderer | layer 11=treeMid | cam MainCamNew d0 | px 998-1190,359-729 | mat PineTreeMoss_Bark q2000
+R Pooling/Pool_Trees/MappleBig_Mid(Clone)024 | Transform,MeshFilter,MeshRenderer,CullingGridRenderer,CapsuleCollider,TreeHealth,Rigidbody | layer 11=treeMid | cam MainCamNew d0 | px 1029-1354,427-730 | mat Maple_bark q2000
+R Pooling/Pool_Trees/PineTree_Low(Clone)020 | Transform,MeshFilter,MeshRenderer,CullingGridRenderer | layer 11=treeMid | cam MainCamNew d0 | px 1041-1190,463-698 | mat Pine_working_test_bark q2000
+R Pooling/Pool_Trees/MappleBig_Low(Clone)031 | Transform,MeshFilter,MeshRenderer,CullingGridRenderer | layer 11=treeMid | cam MainCamNew d0 | px 891-1068,523-715 | mat Maple_bark q2000
+R Pooling/Pool_Trees/MappleBig_Low(Clone)024 | Transform,MeshFilter,MeshRenderer,CullingGridRenderer | layer 11=treeMid | cam MainCamNew d0 | px 1081-1347,506-728 | mat Maple_bark q2000
+R Pooling/Pool_Trees/PineTree_Low(Clone)012 | Transform,MeshFilter,MeshRenderer,CullingGridRenderer | layer 11=treeMid | cam MainCamNew d0 | px 1006-1218,436-741 | mat Pine_working_test_bark q2000
+R Pooling/Pool_Trees/MappleBig_Low(Clone)012 | Transform,MeshFilter,MeshRenderer,CullingGridRenderer | layer 11=treeMid | cam MainCamNew d0 | px 1071-1231,543-687 | mat Maple_bark q2000
+R NaturePlaced_Cliffs/CliffSections/Cliff_S_Low_A 15 | Transform,MeshFilter,MeshRenderer,getWalkableSurface,MeshCollider | layer 13=ReflectBig | cam MainCamNew d0 | px 975-1139,551-594 | mat Cliff_2_diffuse q2000
+R Caves/Cave_06_Streaming/Cave06_Ground_entrance/Cave06_Ground_Entrance | Transform,MeshFilter,MeshRenderer | layer 13=ReflectBig | cam MainCamNew d0 | px 1019-1281,548-571 | mat cavefloor_alec_2 q2000
+--- cameras: world-after
+depth -1 | AFSGrassDisplacementCameraTest | clear Color | target  | mask 0x00000020 5=UI | at (649.7, 147.0, -693.1)
+depth 0 | player/player_BASE/LookObject/MainCamNew | clear Skybox | target screen | mask 0xF7FFFEDF 0=Default,1=TransparentFX,2=Ignore Raycast,3=,4=Water,6=,7=,9=Animal,10=enemyBody,11=treeMid,12=treeSmall,13=ReflectBig,14=enemy,15=Held,16=PropSmall,17=Cave,18=Player,19=Ocean,20=Wall,21=Prop,22=Book,23=Inventory,24=Poke,25=Blocker,26=Terrain,28=PickUp,29=Grab,30=SmallDynamic,31=noCollide | at (650.0, 97.0, -692.9)
+depth 90 | HudGui/HUD_Ngui/Camera_HUD | clear Depth | target screen | mask 0x00000100 8=HUD | at (60.0, 87.0, 407.5)
+depth 95 | HudGui/HUD_Ngui/Camera_HUD/AlwaysOnHud/ActionIconCamera | clear Depth | target screen | mask 0x00000100 8=HUD | at (60.0, 87.0, 415.0)

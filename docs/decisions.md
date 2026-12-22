@@ -2395,7 +2395,7 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 - **The game's Ghost building tint list** (author, 2026-12-20, card on QA #41, T-0997): its choices show the game's own tint pictures (not our drawn cubes, not names alone), and the list takes no typing; other lists keep their typing. Each choice shows both of the row's cubes, as the closed row does (author, 2026-12-20, card; T-1030).
 - **The game's settings sliders in our style** (author, 2026-12-20, card on QA #40, T-0996): the brightness and contrast rows show the typed number and keep a small mark at the game's default.
 - **Noclip, fullbright and Go to on Views > WORLD, before 1.0** (author, 2026-12-21, project thread decision card, T-0451; mock `docs/mocks/T-0451.html` rev 2, accepted as the design to build): the left column gets the bands MOVE (Freecam, Noclip with its own key, Go to = typed or pasted `x y z`, commas allowed, ENTER) and SHOW (the rows it had, Fullbright last as slider + tick, no key by default). Noclip flies the real player and is drawn in the world as freecam is; the flying speed is SCROLL in flight, shown in the key list, freecam too, no speed row. Freecam and Noclip end each other; leaving noclip lands without fall damage. Noclip and Go to end a timed attempt as Go does; practice file only. Typed coordinates are kept here on the author's word although *A tool that grows with the runner* (2026-11-30) moved them out of first views (forest-ux and forest-advisor named the clash; the author chose "Build all three as mocked"). T-0451's "after v1" hold is lifted.
-- **Nothing can hurt the player in noclip** (the project's coordinator, 2026-12-22, T-0451; not the author's word, easy to change: `DebugViewModule`'s `HoldGodMode` call): the game's god mode is on for the flight, which also fills his health, and his own setting is back when it ends.
+- **Nothing can hurt the player in noclip** (the project's coordinator, 2026-12-22, T-0451), **and nothing heals them** (author, 2026-12-22, T-1181: *The replay's views*): the damage is skipped (`DeathModule.HoldUnharmed`), not the game's god mode, which fills health.
 - **Noclip holds the player's air under water** (the project's coordinator, 2026-12-22, T-0451; not the author's word, easy to change: `Noclip.HoldsAir`): a flight through a lake would drown him after about 25 s.
 
 ## Answers 2026-12-21 (project chat, after the meeting with the speedrun.com admin)
@@ -2627,6 +2627,40 @@ parser knows.
   the key after the stop, and a steady runner's copy ran up to 0.4 m
   ahead and stood (the checker's simulation with random 48 ms frames;
   about 9 % more keys on a straight run).
+  **PC at 6124d84a: movement PASSES** (deer and rabbits no jump over
+  0.2 m at 26 and 48 ms frames, 0.14 m at most, was 1.03; males' sudden
+  stops 0.19 m at most; a thrown male matches; the boss moves right).
+  Left for the release after (T-1178, playback only, old recordings
+  profit): over a freeze of 160 ms or more while recording, the copy
+  ran straight on for the whole gap and snapped back (the boss 0.8 to
+  4.6 m, a female 0.81 m at 199 ms), because the step was bigger than
+  0.15 s of its speed and so counted as a jump. Now a step is also
+  eased when the second key comes within 0.5 s and lies where the actor
+  could have got to at the first key's speed (up to 30 m/s) in that
+  time, whichever way it turned; eased over the last quarter second as
+  every other step, which is the whole gap (straight between the two
+  keys) when they are up to 0.25 s apart, as at the one freeze whose key
+  times were sent (the boss, 1.794 and 1.962 s; the female's key times
+  are not known). With keys 0.25 to 0.5 s apart the copy keeps its
+  recorded place until a quarter second before the second key (the
+  thread's choice, 2026-12-22, narrower than the task first said; the
+  coordinator was told): where in the gap the freeze was is not
+  recorded, and in the checker's simulation a straight line over the
+  whole gap put the copy up to 1.3 to 3.3 m off (13 to 21.9 m/s) at the
+  last reading before the freeze. So when the key before a 168 ms
+  freeze is 0.05 to 0.3 s old the copy is still about 0.5 to 1.2 m off
+  for a moment when the actor stopped (simulated; 1.7 m at a 90 degree
+  turn, 2.35 m at a turn right back, the copy behind then), without a
+  jump in one frame. The coordinator confirmed the narrowing (11:49 UTC). The
+  price: it can still run on up to that quarter second and slide back
+  (no snap). Not covered: a steady runner whose last key is over 0.5 s
+  old when the freeze comes still snaps; closing that needs the
+  recorder to mark a long frame (a format change, not in this task;
+  I-0384). One that stood, or a runner placed 5 m aside, still jumps. (A
+  first draft measured from the run-on place and eased over the whole
+  gap: the check found a turn of over 60 degrees still snapped, gaps
+  over 0.5 s were opened, and the copy left its recorded place long
+  before the freeze.)
   The boss is followed only within 150 m (out at 200): her object
   exists while the runner is on the surface, and a surface run followed
   her ("Not shown - boss:girl_base").
@@ -2635,8 +2669,10 @@ parser knows.
   any menu (the author's "groundwork behind flags", 2026-12-16). On for
   everyone only after the measurement meets the two limits; a row to turn
   it off, if one is wanted, is a mock first.
-  **On by default (author, 2026-12-22, T-1176; the coordinator's call
-  overnight, confirmed by the author the same day).**
+  **On by default: the author's decision (2026-12-22 11:18 UTC, as the
+  coordinator relayed it: "yes, i don't see why you'd want it to be off
+  anyways?"), so no menu row to turn it off is planned.** It was first
+  the coordinator's call the same morning, while the author slept.
   For: old runs can never get enemies, so every run recorded with it
   off is one whose replay stays empty; the read costs 0.005 to 0.009 ms
   a frame (budget 0.05). Against, accepted: in a fight the stored keys
@@ -2648,7 +2684,7 @@ parser knows.
   upload limit is 16 MB, uncompressed (I-0373), and a run over it was
   refused whole: about 60 minutes without enemies, as little as 43
   with a full cap. So an upload over the limit now goes without its
-  enemies' lines (`ActorSet.StripActors`; the panel breaks stay, the
+  enemies', bodies', bombs' and sounds' lines (`ActorSet.StripActors`; the panel breaks stay, the
   saved run keeps everything, the log says so) and is refused only
   if it is still too big. The cap ends the enemy
   lines after about 10 minutes of non-stop fighting; the run itself
@@ -2943,8 +2979,8 @@ his to overturn.
   replay: the frame a family spawns, when its members are in no list
   yet. While a restore runs, whatever the game's "enemies" pool has out
   is now hidden too (the pool lists a member in the spawn call itself).
-  With main's v0.24.489 merged in: a replay holds the runner's god mode
-  (PR 127, `DeathModule.HoldGodMode` from the replay camera's tick), so
+  With main's v0.24.489 merged in: a replay keeps the runner from harm
+  (PR 127, since T-1181 `DeathModule.HoldUnharmed` from the replay camera's tick), so
   an enemy still live during the wait cannot hurt him; and an enemy
   copy is posed by the player model's own routine (`ArmsReplica.Pose`,
   one posing for every copy).
@@ -3014,6 +3050,41 @@ answers go to game-notes, then T-1075 is built):
    leaves no trace after the spot's reload.
 9. `CutDown` called on a panel from outside, with `PanelKeeper` armed:
    breaks, sound, put back; and which other breakables runs use.
+## Saved runs are packed (project thread, 2026-12-22, T-1230 / T-1231)
+
+The author asked for the smallest replay data there can be, with 2 hour
+100 % runs and 20 minute glitchless runs in mind ("even tiny percentile
+savings will be huge").
+
+- **Only one thing is rounded** (author, decision card, 2026-12-22): how
+  much of each movement an enemy's animator mixes in (`xf` lines: two
+  decimals, one for angles; at most 0.7 % off where the recorder allows
+  2 %). It takes 13.5 % off a packed fight. Rounding everything (25 %;
+  4.4 cm, 1 degree, 39 ms at worst) was offered and not taken. All other
+  numbers stay as recorded and packing is exact to the byte.
+- **Enemy recording is not to be clipped** (author, 2026-12-22). The caps
+  become a high safety stop: T-1233, not done yet.
+- **Our own packer, `Data/RunPack`.** Unity 5.6's Mono has no working
+  DeflateStream, and knowing the text is lines of numbers does far better.
+  Measured on tester 1's recordings: six cannibals for 72 s, 1,531 KB of
+  text, is 360 KB with gzip, 240 KB with xz, 112 KB packed (97 KB with the
+  rounding); the same run without enemies 521 KB, 22 KB packed.
+- **It works on the finished text and knows no line kind**, so a new kind
+  needs no change here. Packs best: ids and words first, then the time,
+  then numbers with a fixed count of decimals; a value and its rate as
+  `name=value:rate`; a line per change, not per tick.
+- **On the main thread, in steps** (`Core/PackPace`: 0.05 ms of every third
+  frame, 3 ms in a pause or load), not on a thread of its own: another
+  thread's memory use during a scene load is what the native crash needs
+  (T-0612). Its memory is kept for the next run, so it leaves next to no
+  garbage. The one use of pool threads, reading a spot's saved runs, has
+  the main thread waiting for them.
+- **A changed model is a new version byte with the old one kept**: a packed
+  file must read for good (`RunPackTests` holds a sample).
+- **An older plugin does not see packed files** (a downgrade shows fewer
+  saved runs until it is updated again); nothing is lost. An older site
+  answers 400 to a packed upload, and the plugin then sends the text.
+
 ## The ghost's figure (T-0979, author's QA #30; build choices of the thread, 2026-12-22, author asleep)
 
 FIGURE is "the player's own model, one to one" (mock `T-0712-views`). What
@@ -3045,10 +3116,48 @@ the mock does not say was chosen while building, all open to change:
   are those of a comparison swapped in the middle of a run, until it ends:
   copying its held items then is a hitch). Any runner's ghost wears the viewer's face
   and clothes: the run file has neither.
-- **The chase camera** stands 7 m behind, not 4.5: the body is 4.7 high and
-  only its upper half fitted.
+- **The camera behind the ghost** (since T-1180 where THIRD PERSON opens) stands 7 m
+  behind, not 4.5: the body is 4.7 high and only its upper half fitted.
 - **The copy is built** when the runner is placed at a spot or between runs,
   never during one. If there is none, the old wire figure is drawn.
+
+## Replays: bombs, bodies, prompts and menus (author, 2026-12-22, project thread; T-1190 to T-1196)
+
+The author chose "All of it, bombs first" (bombs and explosions, bodies,
+prompts, the book, a simple inventory panel), then: "we want to preserve all
+of the relevant sound, visual and animation effects - so that replays (and
+hence quickloads) are as accurate as possible". What is covered and what is
+not: `replay-coverage.md`. **The author's:** the scope, the order, prompts
+only near the runner. **Build choices of the thread, open to change:**
+
+- **Recorded by the run file, shown by the practice file**, as the enemies
+  are: an official run records them and plays them in WATCH.
+- **A replay's blast is a picture and a sound.** It is a copy with no scripts,
+  colliders or rigidbodies, so it hurts nobody, pushes nobody and breaks
+  nothing. What the blast broke in the run comes from its own lines.
+- **Thrown things keep their path, not the throw** (`Data/PropTrack`): the
+  game's physics would land them elsewhere. 3 cm and 6 degrees of tolerance,
+  about 8 keys a second in the air, none while it lies still. Every bomb
+  and blast of the run is kept, near or far: there are few, and a far blast
+  is heard.
+- **Effects run on the replay's clock** (`Data/PropPlay`): a pause holds a
+  blast, slow speed slows it, a jump on the bar shows the moment it lands
+  in. A sound starts only when the replay plays over it, never on a jump.
+- **Prompts are drawn in FIRST PERSON only**, our own copy; the game's own
+  prompts are hidden during a replay and put back however it ends.
+- **The inventory panel is new UI:** its mock goes to the author first; the
+  recording goes in before it.
+- **One recorder for every sound** (T-1196, `Data/SoundTrack`): the game's
+  own start of a sound, by its event name and place, whoever makes it. Not
+  kept: music, wind, water and birds (the watcher's world makes them), menu
+  clicks. A replay plays the event again through the game, so volume and
+  hearing distance are the watcher's; the pitch does not follow the speed.
+  A run holds 300,000 sounds, more than two hours of fighting.
+- **Bodies have one home here** (T-1191, `Data/BodyTrack`): animals',
+  cannibals' and creatures'; the enemies' lines end where the body begins.
+  Each bone is kept where it was, ten times a second while the body moves:
+  physics would let it fall another way each time. A skinned hide and a cut
+  limb are changes of the look. At most 8 of a kind are shown, the nearest.
 
 ## A replay's buildings (T-0980, author's QA #31; build choices of the thread, 2026-12-22, author asleep)
 
@@ -3070,6 +3179,50 @@ The game's own models instead of wire boxes; all open to change:
 - **Views' preview** shows the game's log cabin and a shelter blueprint (plain
   blue there: the game's blueprint look is black on the dark ground); at the
   title screen, plain grey houses like the mock's.
+
+## The replay's views, keys and health (author, 2026-12-22, project chat)
+
+- **Three views** (T-1180): "get rid of the CHASE view as it's kinda useless, and just then
+  have 3 view modes: first person (default), third person (allows you to move your
+  camera pivoted and centered on the player, with zooming in/out DOES NOT SHIFT
+  CAMERA AUTOMATICALLY LIKE THE WEBSITE ...), free cam (as is) ... i think the other
+  modes are redundant". CHASE and TOP are gone from the bar, the V key, Views > REPLAY and its
+  preview; this replaces the mocks' four words (T-0712-modes, T-0712-views). Build
+  choices of the thread: it opens behind the runner at each replay and keeps the
+  zoom; the wheel zooms (SCROLL ZOOM in the key row); no wall pulls it in, which
+  would be a zoom nobody asked for; the bar's word stays FREE.
+- **The website's Follow** (T-1182) is the same rule: "the follow 3d view keeps
+  shifting the camera and makes it hard to see what's going on". It keeps the angle
+  the viewer had in 3D. A wall in the way is cut away instead of moving the
+  camera in front of it (the 2026-10-02 fix did that).
+- **No start-over key in a replay**: "a bit unnecessary, i mean we already have playback keys
+  + a scrub bar, and space at the end of the replay would do the same". R and its
+  row on KEYS are gone; SPACE at the end plays it again.
+- **The restart keys do nothing in a replay**, or while WATCH loads its start (only Esc cancels it), whatever they are bound to: "if you're in
+  the replay view, you probably want to watch the replay rather than instantly going
+  to restart a run". Restart, Restart from checkpoint and the new-game key; Esc
+  leaves the replay first. The menu's RESTART still works.
+- **Noclip and replays never refill health** (T-1181): "noclip + replay shouldn't refill your
+  health". The game's god mode did it: its update writes 100 every frame. Now
+  damage is skipped and health left alone; after a WATCH that loaded the spot's start the runner
+  gets back the health, stamina, energy, food and water they had.
+
+**The lighter and other lights in the hand** (T-1183): "that it accurately
+captures the lighter state ... since we want accurate replays" (author,
+2026-12-22). Build choices of the thread, open to change:
+
+- New runs record it; the flame on or out, the flashlight's brightness, fire
+  on a weapon, a lit molotov or flare, the player on fire, logs on the shoulder. A flame's flicker is noise
+  in the game, so a replay makes its own.
+- **An older run** never shows the watcher's own flame: its lighter and
+  flashlight are lit while in the hand (they come on by themselves), nothing burns.
+- **The watcher's own lights** (a lit lighter, a bomb in the hand) do not shine in a
+  replay, and are as they were when it ends (tester, 2026-12-22, T-1187).
+- A replay sounds the lighter's strikes and what burns, while it plays; a paused
+  one is silent, and so is a run's ghost beside the runner. Left out: the clicks of the
+  flashlight, putting the lighter away and quenching a weapon, which are among the
+  run's recorded sounds (T-1196). A run that has those plays its strikes and fires
+  from them too, and the copy in the hand stays silent for each it finds there.
 
 ## Replay world restore (author, 2026-12-21, project thread decision cards)
 
@@ -3130,6 +3283,168 @@ finish counts as a new best.
   is the panel's yellow, not dark. Replaces the first of the two
   transparent layouts of 2026-12-13; COMPACT stays.
 
+## Replays: the world's changes (author, 2026-12-22, project thread)
+
+- **The world stands with the replay** (author: "there's 3 things i noticed
+  that are moving while the replay is finished/paused: time of day / birds /
+  tree leaves"; T-1216). Paused, at the end or with the playhead held, the
+  game's time scale is 0; else it is the replay's speed. One lever instead
+  of a list of things to stop: wind, birds, water, clouds, particles and the
+  day all run on it. The camera, the bar and the replay's clock run on
+  unscaled time. The game's sounds pause with the world (thread's choice:
+  FMOD ignores the time scale, and a standing picture with running rain is
+  wrong); in slow motion they keep their own speed.
+- **Exceptions** (thread): at the start until the restore's enemies are placed
+  and its despawns through (as for the first move, T-1179), and for 1.5 s after a cave or lab
+  switch the game runs at 1 or more even in a paused replay, since it places
+  enemies and streams areas on its own time. The pause menu keeps its own 0
+  and 1, and the sounds are on under it so its buttons click. In co-op the
+  time scale is not touched, as the game's own pause doesn't.
+- **Clock, weather and wind as recorded** (T-1212; thread's choices). A run
+  keeps them twice a second as straight stretches (`wc`, `ww` lines): an even
+  clock costs one line a minute. The author's idea (2026-12-22) of saving a
+  clock or seed instead of an animation is used where the game has one: the
+  sway of trees and bushes is three counters (IL), recorded and set. Terrain
+  grass and clouds have no such value that can be set for sure; the game's
+  two clocks are recorded so that they can come later.
+- **The replay never makes the game's day turn.** The game acts on the time
+  it finds (a new day, night's spawns, cannibals sent to sleep), so its clock
+  stays in the part of the day the replay began in and only the light goes
+  on. Hunger, thirst and days survived stand still meanwhile.
+- **Rain is the game's own**, by `TurnOn` / `AllOff`, for its caves, snow and
+  sounds; the rolls for new weather are stopped until the end, when the next
+  one is 60 s away. The lightning is its lights alone, by the replay's clock;
+  no rainbow yet.
+- A run from before T-1212 gets the clock alone, at the game's pace.
+- **Never left behind:** `Game/WorldPace` lets go by itself when the replay
+  has not answered for five frames.
+
+## A spot that waits for the first move: the world waits too (project thread, 2026-12-22, T-1179)
+
+- **The author (2026-12-22 11:32 UTC):** "if a spot with cannibals/animals
+  captured is 'waiting on first move', it should also freeze the other
+  instances too - not just the player."
+- **How (the thread's choice of mechanism; his to overturn):**
+  the game's time scale is 0 for the hold, the pause menu's own way, and
+  not the replay's per-enemy switch-off (T-1152). Reasons: a switched-off
+  script's `Invoke`s and coroutines run on, so attack and despawn timers
+  would be skewed by the wait, which is what must not happen; animals,
+  fire, thrown things and the time of day wait as well with no code per
+  kind; everything starts in the frame the clock starts. Vanilla writes
+  only 0 and 1 during play (game-notes *timeScale*), and the hold is the
+  practice file's, never run mode.
+- It starts only when the restore is through, because the restore's own
+  work needs game time to pass: never in the hold's first two frames; not
+  while a savestate action runs; not until the enemies are on their spots and the ones the
+  placement sent away are gone (`EnemyKeeper.Clearing`: 1.2 s of game
+  time after any placement, whether its step still runs or not; the
+  game's despawn takes 1 s of game time); not while
+  `SavestateModule.Settling` is on, which counts every late job of a
+  restore while it runs (`Late`): held items put back (the lighter's
+  put-away), the rope grab, a ride, a door, a cutscene's fast-forward,
+  the blueprint pulled out. So the enemies move until they are placed:
+  at least 1.5 s on a surface quick load (the old plane hull is
+  cleared then, and the hold waits for that too), longer after a full
+  load (the game rolls its families first). Not reached: on a cave quick
+  load with a captured sleeper that clear can still run up to 3.3 s into
+  the run. A new restore during the wait lets
+  time run until it is through.
+- Windows that wait in real time for something the game does in game
+  time count only while time runs (`Core/RanClock`): the story-spot,
+  stick and new-pickup watchers, the setup hold after a full load, a
+  sleeper's fix-up 4.5 s after placement. The late cave pickups' window
+  is game time. Under the pause menu they ran out before; no longer.
+- Known and accepted: a captured sleeper is set back on its spot 4.5 s
+  of running time after placement, which is now up to 3.3 s into the
+  run, and it may stand awake during the wait.
+- Sounds already playing play on, as under the pause menu. The pause menu
+  opened during the wait keeps its own 0 and 1; one frame of time can pass
+  when it closes.
+- `[Runs] HoldFreezesWorld`, config only, on. No row (a row needs a mock).
+- The coordinator (2026-12-22 11:49 UTC) agreed to time scale 0 if the PC
+  shows: looking around and whatever the hold allows today still work,
+  the lighter and held item look as before, the first press is never
+  lost or late (first second of movement against the option off, at 60
+  and 240 fps), the timer starts on that frame, the menu or a load during
+  the wait leaves the scale right, an official run never sees it. If
+  looking around does not work at scale 0: back to the per-enemy way.
+- **First PC look (tester-3 at 15e58245, 2026-12-22, bridge input, 60
+  fps):** places, poses and the count of 5 enemies stand still through
+  the wait at time scale 0; the first forward axis ends the wait on its
+  first frame at time scale 1 (0.106 m a frame later, 6.2 m after 1 s).
+  **The camera does not turn during the wait, with the option on or
+  off** (the same bridge mouse move turned it 69.5 degrees outside the
+  wait): the older hold locks the view (T-0497, `LockView`), so the
+  runner cannot look around while waiting, T-1179 did not cause that and
+  it is no reason to go per enemy; the older hold is not changed for it.
+  A real mouse was not tried. The captured sleepers standing or crouching
+  on that spot are not T-1179's either (the same with the option off):
+  T-1254.
+- **Second PC look (tester-3 at 15e58245, 13:53 UTC; T-1271):** standing
+  still, sounds, first move at 60 and 240 fps, pause menu, RESTARTs and a
+  quick load in the wait all pass. Three faults with the option on:
+  (1) the world stops 1.5 s after the restore and captured attackers 3 to
+  5 m away hit in that time (100 health to 40-58 in 4 of 5 restarts).
+  **Now a held runner keeps his health and cannot die:** each frame of
+  the hold, once the restore has given him his own health, what a hit
+  took is put back (`RestartHold.KeptHealth`: the highest seen since),
+  and `CheckDeath` / `Fell` / a shark's bite do nothing
+  (`DeathHooks.HeldFrame`). The
+  first version held the game's god mode as a replay does; the checker
+  stopped it: god mode sets health to 100 every `Update`, so a spot
+  captured at 40 would have started at 100. The hit's own reaction
+  (stagger, sound, the red blur) still plays in those 1.5 s. The
+  thread's choice: stopping time sooner is not possible (the restore
+  needs it), and a runner who cannot act should not lose health to a
+  wait. Only with the option on, never in an official run. (2) After a surface Full load the lighter and axe
+  were not in the hands through the wait and came back 3 s into the run:
+  `RefreshHeld` ended when Equip was accepted, and taking an item out is
+  animated in game time; it now ends half a second of running time
+  later, once the hands are free. (3) Small, open: the red blur of a hit
+  just before RESTART stays for the wait (it fades in game time):
+  needs the blur's members read first.
+- Still to prove on the PC: the first-input
+  reader works at time scale 0; enemies and animals stand in their pose and
+  go on in the clock's first frame; a RESTART pressed during the wait
+  still places everything; ESC during the wait.
+
+## Run lines at the feet (author, 2026-12-22, project chat)
+
+"Run lines should be drawn at the feet rather than the middle of the
+torso, otherwise they ... get in the way during a run as they're too close
+to the player's camera." Every run line - the comparison's, your own, the
+failed run's, the extra runs', a replay's and its trajectory stretch - and
+the checkpoint dots and the ghost's marker are drawn 0.12 m over the feet
+(`GhostBody.LineDrop`, 2.23 m under the recorded capsule centre; the
+crouched capsule keeps its feet there too). Where the feet sank into the
+terrain (beach sand, ~0.24 m; PC tester 2026-12-22) by at most 0.5 m, a
+line point is kept 0.12 m over the terrain instead, read once when the
+line is built (`GhostBody.OverGround`); more is a cave's roof, and terrain
+under the feet (buildings, water) changes nothing. Only the drawing moves: what is
+recorded, and the timing, zones and comparisons computed from it, are as
+before, so old recordings draw at the feet as well. The website's 3D view
+draws its lines the same way (`map3d.js` `LINE_DROP`), and its ghost ball
+sits on the line, Follow framing it there (the coordinator's call: a ball
+2.23 m over its own line read as wrong).
+
+With the lines at the feet, **Behind scenery** defaults to **Faint** (the
+coordinator's call, 2026-12-22, the author's to overturn): the PC tester
+found them mostly hidden in tall grass with Hidden (no piece beyond ~10 m
+on the meadow, dashed by cave bodies), whole with Faint. A stored Hidden
+moves once (`[Runs] RunLineBehindMoved`, as T-0400 / T-0893), since it
+cannot be told from a pick; the changelog says to pick Hidden again.
+Grass alone not hiding the line is a filed idea (it is drawn in the same
+depth-writing pass as walls).
+- **A feature switched off never looks available** (author, 2026-12-22, after
+  the demo to the speedrun.com admin: a freecam chosen with Views off was "a
+  stuck camera rather than hiding or greying out the feature"; it "came off as
+  broken functionality rather than opted-out features"). As built (T-1250 to
+  T-1253, table in tasks/notes/T-1250.md): hidden everywhere, the search menu
+  and Edit HUD too, and nothing of it stays applied. Replays leave Views
+  (they were its since T-0786): they play whole with Views off, as WATCH is on
+  TIMES and ONLINE. The build thread's reading of "I wanted to showcase
+  replays, but I had views disabled", easy to turn round.
+
 ## Answers 2026-12-19 / 22 (project thread: the website's UI pass, T-0961)
 
 Mock `docs/mocks/T-0961-site.html`; the build follows it once each page is accepted.
@@ -3138,11 +3453,13 @@ Mock `docs/mocks/T-0961-site.html`; the build follows it once each page is accep
 - **RUNS and PRACTICE stay two tabs with one search for both** (letters match in order, matched letters yellow, results under a band per kind), not one merged list (author, 2026-12-19).
 - **No file downloads on the site**: runs reach it by themselves, a runner handles no file (author, 2026-12-19).
 - **A spot's page:** one map for everyone, no background or layer options, no values panel; the replay bar is the tool's own minus what the site has not, its key row small under the bar; FULL SCREEN top right on the map, EXIT FULL SCREEN with its ESC cap in the same place; underground, the map follows the runner's layer and dims the rest (T-0965) (author, 2026-12-19).
+- **FOLLOW always rides the picked run** (its camera: *The website's Follow*, T-1182): picking a runner whose run is off the map puts it on until the next pick (T-1289's reading).
 - **COMPARE stays for 1.0, as a retiming tool first** (replacing the moderators' retimers) and a comparison of videos second; frame rate, start, end and splits read automatically as far as that proves reliable - a server-side experiment the author judges afterwards (T-1279) (author, 2026-12-21 / 22).
 - **Directions on the site are paths and lists, not sentences:** where something is in the game reads as key, tab, row; features are bullets; no text that assumes the runner already knows (author, 2026-12-22: the sentence form "reads AI coded").
 - **INSTALL** has no ModAPI restart step: the installer is to place the patcher (T-1280). No big heading over a band of the same name, no link the footer already has (author, 2026-12-22).
 - **A runner's name** is the Steam name, or the speedrun.com name once linked; a changed name is fine as long as it stays tied to the same runner id (author, 2026-12-22).
 - **The site's tables, one standard** (author, 2026-12-22: "we should have a standardized ruling on tabulated data ... apply it everywhere"; the pass's reading of it, on top of *One spacing rule for table columns*): columns as that rule says (32 px gap, 16 on a phone); every column name in the band white at one size; every cell on the first line's baseline with the same space above and below; the name white, numbers (times, places, counts) white, words about the row (who, when) light grey, all data at one size; colour only with a meaning (yellow own, gold the best, green / red a delta, grey a rank number or a tag). In `tasks/notes/T-0961-tools/new.css` under *ONE TABLE STANDARD*.
 - **The account page:** BEST RUNS as drawn, with its own endpoint (author, 2026-12-22: "a nice touch"); speedrun.com can be unlinked on the site too, not only in the game (author, 2026-12-22). Built so UNLINK works from either sign-in: from a game's it drops that game's link, from the key's it drops every game linked to the account, since no one game is signed in (T-1283's reading of it).
+- **A runner signs in on the website from the game with or without a speedrun.com account** (author, 2026-12-22, decision card "Yes, straight from the game"): Settings > General shows Runs on the website > OPEN to everyone who uploads; it was for linked accounts only since T-1010, so the others could not open their own private runs (T-1343).
 - **The site's DISCORD link** is the community server's one invite, not the QA server's (author, 2026-12-22).
 - **The site mock is accepted for the build** (author, 2026-12-22: "the frames are more or less fine ... we could go through a redesign again later"); not drawn: admin, COMPARE's detection (waits for T-1279).

@@ -33,7 +33,9 @@ using Microsoft.AspNetCore.RateLimiting;
 //                       Host header.
 // ------------------------------------------------------------------
 const int MaxBody = 4 * 1024 * 1024;
-const long MaxRunBody = 20L * 1024 * 1024;   // only /api/runs: a bundle is up to 16 MB (plugin MaxBundleBytes, T-0399)
+const long MaxRunBody = 20L * 1024 * 1024;   // only /api/runs: a bundle sent as text is up to 16 MB (plugins before T-1230); packed it unfolds to RunPack.MaxText at most
+const int BigRunText = 4 * 1024 * 1024;      // packed bundles longer than this are read one at a time: a few at once would fill the container's memory
+var bigRuns = new SemaphoreSlim(1);
 
 var builder = WebApplication.CreateBuilder(args);
 // No `Server: Kestrel` header: nothing to gain from naming the server
@@ -309,6 +311,19 @@ _ = Task.Run(() =>
 
 static async Task<string> Body(HttpRequest r, long limit = MaxBody)
 {
+    var (bytes, length) = await RawBody(r, limit);
+    return BodyText(bytes, length);
+}
+
+// A leading UTF-8 byte-order mark is dropped, as StreamReader did (T-0642): files saved by PowerShell 5.1 carry one.
+static string BodyText(byte[] bytes, int length)
+{
+    int start = length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF ? 3 : 0;
+    return Encoding.UTF8.GetString(bytes, start, length - start);
+}
+
+static async Task<(byte[] bytes, int length)> RawBody(HttpRequest r, long limit)
+{
     // Kestrel enforces its limit while reading; this also refuses by the declared length (and holds in the test server).
     if (r.ContentLength > limit) throw new Microsoft.AspNetCore.Http.BadHttpRequestException("request body too large", 413);
     // The declared length can be missing (chunked): count what is really read.
@@ -320,10 +335,7 @@ static async Task<string> Body(HttpRequest r, long limit = MaxBody)
         if (buffer.Length + n > limit) throw new Microsoft.AspNetCore.Http.BadHttpRequestException("request body too large", 413);
         buffer.Write(chunk, 0, n);
     }
-    // A leading UTF-8 byte-order mark is dropped, as StreamReader did (T-0642): files saved by PowerShell 5.1 carry one.
-    byte[] bytes = buffer.GetBuffer();
-    int start = buffer.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF ? 3 : 0;
-    return Encoding.UTF8.GetString(bytes, start, (int)buffer.Length - start);
+    return (buffer.GetBuffer(), (int)buffer.Length);
 }
 
 static string Bearer(HttpRequest r)
@@ -376,10 +388,12 @@ api.MapGet("/spots/{id}/{route}/board.txt", (string id, string route, string run
 api.MapGet("/runs/{id:long}", (long id, int? all) =>
     runs.Run(id, all == 1) is { } r ? Results.Json(r) : Problem(404, "no such run")).RequireRateLimiting("read");
 
-api.MapGet("/runs/{id:long}/file", (long id) =>
+// ?packed=1: the same text made small (src/Data/RunPack, T-1230), for the plugin.
+api.MapGet("/runs/{id:long}/file", (long id, int? packed) =>
 {
     var (_, text) = runs.RunFile(id);
     return text == null ? Problem(404, "no such run")
+        : packed == 1 ? Results.File(RunPack.Packed(Encoding.UTF8.GetBytes(text)), RunPack.ContentType, id + ".run.fpk")
         : Results.File(Encoding.UTF8.GetBytes(text), "text/plain; charset=utf-8", id + ".run");
 }).RequireRateLimiting("read");
 
@@ -399,14 +413,38 @@ api.MapPost("/register", async (HttpRequest req) =>
     return token == null ? Problem(409, "this runner id is already registered") : Results.Json(new { token });
 }).RequireRateLimiting("register");
 
-// A .foseg (segment + attempts) in the body; Authorization: Bearer <token>.
+// A .foseg (segment + attempts) in the body, as text or packed
+// (src/Data/RunPack, told by its first bytes; T-1230); Authorization:
+// Bearer <token>. What is kept is the text, gzipped, either way.
 api.MapPost("/runs", async (HttpRequest req) =>
 {
     string runner = store.RunnerOf(Bearer(req));
     if (runner == null) return Problem(401, "unknown token");
     var size = req.HttpContext.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>();
     if (size != null && !size.IsReadOnly) size.MaxRequestBodySize = MaxRunBody;
-    var res = runs.Upload(runner, await Body(req, MaxRunBody));
+    var (bytes, length) = await RawBody(req, MaxRunBody);
+    bool big = false;
+    Runs.UploadResult res;
+    try
+    {
+        if (length >= RunPack.HeaderBytes && RunPack.Is(bytes))
+        {
+            if (RunPack.TextLength(bytes) > BigRunText)
+            {
+                await bigRuns.WaitAsync(req.HttpContext.RequestAborted);
+                big = true;   // only once it has its turn: a client that hangs up while waiting has none to give back
+            }
+            try
+            {
+                Array.Resize(ref bytes, length);
+                bytes = RunPack.Unpack(bytes, RunPack.MaxText);
+                length = bytes.Length;
+            }
+            catch (FormatException ex) { return Problem(422, ex.Message); }
+        }
+        res = runs.Upload(runner, BodyText(bytes, length));
+    }
+    finally { if (big) bigRuns.Release(); }
     if (res.Error != null) return Problem(400, res.Error);
     if (res.Added.Count == 0 && res.Existing.Count == 0) return Problem(422, string.Join("; ", res.Skipped));
     // Only queued: the webhook never fails or slows an upload. Only for a
@@ -742,7 +780,7 @@ bool MaySeeAttempt(HttpRequest r, string id)
 }
 
 api.MapGet("/attempts/{id}", (HttpRequest r, string id) =>
-    MaySeeAttempt(r, id) && attempts.View(id) is { } a ? Results.Json(a) : Problem(404, "no such attempt")).RequireRateLimiting("read");
+    MaySeeAttempt(r, id) && attempts.View(id, store.SessionRunner(r.Cookies[SessionCookie]), speedrunRuns) is { } a ? Results.Json(a) : Problem(404, "no such attempt")).RequireRateLimiting("read");
 
 api.MapGet("/attempts/{id}/log", (HttpRequest r, string id) =>
     ForestOverlay.Data.AttemptChain.IsAttemptId(id) && MaySeeAttempt(r, id) && attempts.LogText(id) is { } t

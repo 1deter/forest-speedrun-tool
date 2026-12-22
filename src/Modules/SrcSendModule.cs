@@ -78,7 +78,10 @@ namespace ForestOverlay.Modules
         {
             // F8: free in the game (docs/game-notes.md *The default bindings*: no F-key) and in both files
             // (the mock's F6 is the practice file's Save spot); a Settings > KEYS row like every key.
+            // Timing's, as the finish screen is (T-1253); the box itself also opens from the Runs tab.
+            map.Registering = ForestOverlay.Data.Feature.Timing;
             map.Add("run.resultsSrc", KeyCode.F8, "Finish screen: send the run to speedrun.com", FinishKey);
+            map.Registering = Feature;
             _finishBinding = map.Find("run.resultsSrc");
         }
 
