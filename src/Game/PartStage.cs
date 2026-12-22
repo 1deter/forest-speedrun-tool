@@ -903,6 +903,7 @@ namespace ForestOverlay.Game
                     // It may be on something that moves.
                     a.Copy.transform.position = a.Target.transform.position;
                     a.Copy.transform.rotation = a.Target.transform.rotation;
+                    a.Copy.transform.GetChild(0).localScale = a.Target.transform.lossyScale;
                 }
                 if (a.Copy != null && a.Copy.activeSelf != copy) a.Copy.SetActive(copy);
                 if (step < 2 || a.Skins == null) return;

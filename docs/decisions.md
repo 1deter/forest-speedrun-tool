@@ -3267,8 +3267,8 @@ finish counts as a new best.
 - **A quick load puts rafts and sleds back** where they stood at capture
   (`Game/DriftKeeper`), at rest.
 - **What is taken with no call to hear** (mushrooms, berries, mud, T-1220)
-  is gone in the replay when it went with the runner within 5 m: farther off
-  it may only have been unloaded.
+  is gone in the replay when it went alone, within 5 m of the runner and 1.5 s
+  of the Take key: else the game may only have unloaded it.
 - **The black screen** (asleep, knocked out, dead) is shown in first person
   only: from outside there is something to see.
 - **Never left behind:** `Game/WorldPace` lets go by itself when the replay

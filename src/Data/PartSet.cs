@@ -187,12 +187,12 @@ namespace ForestOverlay.Data
         }
 
         /// The same part, met again in this run; null when it is new.
-        public PartTrack Find(string owner, string key, Vector3 p)
+        public PartTrack Find(string sort, string owner, string key, Vector3 p)
         {
             for (int i = Parts.Count - 1; i >= 0; i--)
             {
                 PartTrack n = Parts[i];
-                if (n.Sort != PartTrack.Piece && n.Until == float.MaxValue && n.Key == key && n.Owner == owner && (n.P - p).sqrMagnitude < 0.0025f) return n;
+                if (n.Sort == sort && sort != PartTrack.Piece && n.Until == float.MaxValue && n.Key == key && n.Owner == owner && (n.P - p).sqrMagnitude < 0.0025f) return n;
             }
             return null;
         }

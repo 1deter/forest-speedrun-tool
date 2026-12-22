@@ -72,6 +72,17 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void Two_sorts_of_one_member_are_each_found_again()
+        {
+            PartSet s = new PartSet();
+            PartTrack on = s.Begin(1f, PartTrack.Switch, "TreesapSource", "_fillRenderer", "A", Here, Turn.None);
+            PartTrack size = s.Begin(1f, PartTrack.Size, "TreesapSource", "_fillRenderer", "A", Here, Turn.None);
+            Assert.Same(on, s.Find(PartTrack.Switch, "TreesapSource", "_fillRenderer", Here));
+            Assert.Same(size, s.Find(PartTrack.Size, "TreesapSource", "_fillRenderer", Here));
+            Assert.Null(s.Find(PartTrack.Move, "TreesapSource", "_fillRenderer", Here));
+        }
+
+        [Fact]
         public void A_door_that_opens_and_shuts_later_stands_open_between()
         {
             PartTrack door = new PartSet().Begin(1f, PartTrack.Share, "Door", "_alpha", "", Here, Turn.None);
@@ -117,9 +128,9 @@ namespace ForestOverlay.Tests
             PartSet s = new PartSet();
             PartTrack door = s.Begin(1f, PartTrack.Share, "Door", "_alpha", "", Here, Turn.None);
             s.Begin(1f, PartTrack.Piece, "Crate", "Cut1:0", "", Here, Turn.None);
-            Assert.Same(door, s.Find("Door", "_alpha", Here));
-            Assert.Null(s.Find("Door", "_alpha", new Vector3(9f, 2f, 3f)));
-            Assert.Null(s.Find("Crate", "Cut1:0", Here));
+            Assert.Same(door, s.Find(PartTrack.Share, "Door", "_alpha", Here));
+            Assert.Null(s.Find(PartTrack.Share, "Door", "_alpha", new Vector3(9f, 2f, 3f)));
+            Assert.Null(s.Find(PartTrack.Piece, "Crate", "Cut1:0", Here));
         }
 
         [Fact]

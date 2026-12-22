@@ -39,8 +39,11 @@ namespace ForestOverlay.Game
         /// How far a part swings, metres: the watcher's own may stand open.
         public float Arc;
         /// Taken by the runner in its own Update, with no call to hear: gone when it
-        /// goes, or stops being drawn, with the runner beside it.
+        /// goes, or stops being drawn, beside a runner who just pressed Take. More
+        /// than one at once is the game unloading its zone.
         public bool Taken;
+        /// A call of it puts a prefab in pieces into the world.
+        public bool Breaks;
         public Type Type;
     }
 
@@ -101,7 +104,6 @@ namespace ForestOverlay.Game
             Of("BreakCrate", "ExplosionReal", "gone:.,broken:Broken", 6f),
             Of("BreakStoneSimple", "DoExplode", "gone:.,cut:Cut1,cut:Cut2,cut:Cut3,cut:Cut4,cut:Cut5,on:MyRopeMaker,inside:WorldItem,inside:SpawnWhenExplode", 6f),
             Of("BreakWood", "CutDown", "gone:.,cut:MyCut,cut:MyCut2", 6f),
-            Of("BreakWoodSimple", "CutDown", "gone:.,cut:Cut1,cut:Cut2,cut:Cut3", 6f),
             Of("CutStalactite", "CutDown", "gone:.,broken:MyCut", 6f),
             Of("CutPlant", "CutDown", "gone:.,broken:MyCut", 6f),
             Of("glassShatterEvents", "enableGlass", "on:originalGlassGo,on:shatteredGlassGo", 3f),
@@ -177,6 +179,7 @@ namespace ForestOverlay.Game
             k.Methods = methods.Length > 0 ? methods.Split(',') : new string[0];
             k.Parts = parts.Split(',');
             k.Settle = settle;
+            k.Breaks = parts.IndexOf("broken:", StringComparison.Ordinal) >= 0;
             return k;
         }
 

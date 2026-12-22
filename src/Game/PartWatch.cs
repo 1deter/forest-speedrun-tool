@@ -86,7 +86,7 @@ namespace ForestOverlay.Game
         private const float LookFor = 2f;          // seconds after the call that a new thing may appear
         private const float LookReach = 4f;
         private const float SceneFor = 10f, SceneEvery = 1f;   // a cutscene's prop loads first; one with no member is searched by name
-        private const float TakeReach = 5f;
+        private const float TakeReach = 5f, TakeFor = 1.5f;
         private const int MaxFollowed = 256;
         private const float NearEvery = 0.5f, NearReach = 3f;
         private const int NewANear = 16;           // colliders asked for the first time, each look
@@ -104,6 +104,16 @@ namespace ForestOverlay.Game
         // recording, also once a gate stands open.
         private static readonly Dictionary<int, Pose> First = new Dictionary<int, Pose>();
         private static readonly List<PartKind> NearKinds = new List<PartKind>();
+        private static readonly Dictionary<Type, PartKind> NearOf = new Dictionary<Type, PartKind>();
+        private static readonly List<MonoBehaviour> Scripts = new List<MonoBehaviour>();
+        // What a runner takes that went since the last reading.
+        private static readonly List<Follow> Lost = new List<Follow>();
+        private static readonly List<Slot> LostSlots = new List<Slot>();
+        private static readonly int[] TakeAction = new int[1], TakeSign = new int[1];
+        private static readonly bool[] TakeHeld = new bool[1];
+        private static bool _takeKnown;
+        private static float _takeAt = -100f;
+        private static int _taken;                 // things to take that are followed
         private static ManualLogSource _log;
         private static Harmony _harmony;
         private static PlayerRef _player;
@@ -125,6 +135,7 @@ namespace ForestOverlay.Game
                 List<PartKind> kinds = PartTable.All();
                 HarmonyMethod began = new HarmonyMethod(typeof(PartWatch).GetMethod("BeganPrefix", BindingFlags.Static | BindingFlags.NonPublic));
                 NearKinds.Clear();
+                NearOf.Clear();
                 for (int i = 0; i < kinds.Count; i++)
                 {
                     if (kinds[i].Near) NearKinds.Add(kinds[i]);
@@ -164,6 +175,10 @@ namespace ForestOverlay.Game
             Now.Clear();
             OwnerOf.Clear();
             First.Clear();
+            Lost.Clear();
+            LostSlots.Clear();
+            _taken = 0;
+            _takeAt = -100f;
             _nearNext = 0f;
             _camsNext = 0f;
             _said = false;
@@ -194,7 +209,13 @@ namespace ForestOverlay.Game
             if (kind == null || Now.Count >= MaxFollowed) return;
             float now = Time.unscaledTime;
             for (int i = 0; i < Now.Count; i++)
-                if (ReferenceEquals(Now[i].Owner, owner) && ReferenceEquals(Now[i].Kind, kind)) { Now[i].Changed = now; return; }
+            {
+                if (!ReferenceEquals(Now[i].Owner, owner) || !ReferenceEquals(Now[i].Kind, kind)) continue;
+                // A bush's view from the pool, cut again elsewhere while its first pieces still fly.
+                if (kind.Breaks && !kind.OnPlayer && (owner.transform.position - Now[i].P).sqrMagnitude > 0.01f) continue;
+                Now[i].Changed = now;
+                return;
+            }
             Follow f = new Follow();
             f.Owner = owner;
             f.Kind = kind;
@@ -311,6 +332,39 @@ namespace ForestOverlay.Game
             return Objects.Count > 0 && Objects[0] != null ? Objects[0].transform : null;
         }
 
+        /// Each frame of a run: whether Take was pressed, while something to take is near.
+        public static void Tick()
+        {
+            if (!Recording || _taken == 0) return;
+            try
+            {
+                if (!_takeKnown)
+                {
+                    GameActions.Ensure(_log);
+                    if (GameActions.Table == null || !GameActions.Ready) return;
+                    List<int> actions = new List<int>(), signs = new List<int>();
+                    int at = Array.IndexOf(GameActions.Table.Ends(new string[0], actions, signs), "Take");
+                    if (at < 0) return;
+                    TakeAction[0] = actions[at];
+                    TakeSign[0] = signs[at];
+                    _takeKnown = true;
+                }
+                GameActions.HeldAll(TakeAction, TakeSign, TakeHeld);
+                if (TakeHeld[0]) _takeAt = Time.unscaledTime;
+            }
+            catch (Exception e) { Say(e); }
+        }
+
+        // One thing gone within a moment of Take is taken; several at once went with their zone.
+        private static void Taken(PartSet set, float t)
+        {
+            if (Lost.Count == 1 && Time.unscaledTime - _takeAt < TakeFor && _player != null && _player.Found &&
+                (_player.Transform.position - Lost[0].P).sqrMagnitude < TakeReach * TakeReach && TrackOf(Lost[0], LostSlots[0], set) != null)
+                LostSlots[0].Track.AddStep(t, 0);
+            Lost.Clear();
+            LostSlots.Clear();
+        }
+
         /// RunRecorder.PropSource: everything that moves now.
         public static void Read(RunRecorder run, float t, bool full)
         {
@@ -323,12 +377,15 @@ namespace ForestOverlay.Game
                 PartSet set = run.Parts();
                 if (set == null) return;
                 float now = Time.unscaledTime;
+                _taken = 0;
                 for (int i = Now.Count - 1; i >= 0; i--)
                 {
+                    if (Now[i].Kind.Taken) _taken++;
                     if (Follows(Now[i], set, t, now)) continue;
                     for (int k = 0; k < Now[i].Slots.Count; k++) if (Now[i].Slots[k].Track != null) Now[i].Slots[k].Track.End();
                     Now.RemoveAt(i);
                 }
+                if (Lost.Count > 0) Taken(set, t);
             }
             catch (Exception e)
             {
@@ -377,8 +434,7 @@ namespace ForestOverlay.Game
                 if (First.TryGetValue(id, out first)) at = first; else First[id] = at;
             }
             Vector3 p = at.P;
-            PartTrack found = set.Find(f.Kind.Owner, s.Key, p);
-            if (found != null && found.Sort != sort) found = null;
+            PartTrack found = set.Find(sort, f.Kind.Owner, s.Key, p);
             s.Track = found ?? set.Begin(s.LastT, sort, f.Kind.Owner, s.Key, f.Kind.OnPlayer && own ? TransformPath.Of(s.At) : f.Path, p, Of(at.R));
             if (s.Track == null) s.Done = true;
             return s.Track;
@@ -476,8 +532,12 @@ namespace ForestOverlay.Game
         private static void Left(Follow f, Slot s, PartSet set, float t)
         {
             s.Done = true;
-            // With its place, or behind a loading screen, it is not taken.
-            if (f.Kind.Taken && (_player == null || !_player.Found || (_player.Transform.position - f.P).sqrMagnitude > TakeReach * TakeReach)) return;
+            if (f.Kind.Taken)
+            {
+                Lost.Add(f);
+                LostSlots.Add(s);
+                return;
+            }
             if (s.Sort == PartTrack.Switch && f.Kind.EndsGone)
             {
                 if (TrackOf(f, s, set) != null) s.Track.AddStep(t, 0);
@@ -636,6 +696,16 @@ namespace ForestOverlay.Game
 
         // --- what the runner stands beside --------------------------------------------------
 
+        private static PartKind NearKindOf(Type t)
+        {
+            PartKind k;
+            if (NearOf.TryGetValue(t, out k)) return k;
+            for (Type c = t; c != null && k == null; c = c.BaseType)
+                for (int i = 0; i < NearKinds.Count && k == null; i++) if (NearKinds[i].Type == c) k = NearKinds[i];
+            NearOf[t] = k;
+            return k;
+        }
+
         private static void LookBeside()
         {
             if (NearKinds.Count == 0 || _player == null || !_player.Found || Time.unscaledTime < _nearNext) return;
@@ -648,11 +718,19 @@ namespace ForestOverlay.Game
                 if (!OwnerOf.TryGetValue(id, out b))
                 {
                     if (++asked > NewANear) continue;
-                    for (int k = 0; k < NearKinds.Count && b.Owner == null; k++)
+                    b.Owner = null;
+                    b.Kind = null;
+                    for (Transform at = Hits[i].transform; at != null && b.Owner == null; at = at.parent)
                     {
-                        b.Owner = Hits[i].GetComponentInParent(NearKinds[k].Type);
-                        b.Kind = NearKinds[k];
+                        // One walk up, however many kinds there are.
+                        at.GetComponents(Scripts);
+                        for (int k = 0; k < Scripts.Count && b.Owner == null; k++)
+                        {
+                            if (Scripts[k] == null || (b.Kind = NearKindOf(Scripts[k].GetType())) == null) continue;
+                            b.Owner = Scripts[k];
+                        }
                     }
+                    Scripts.Clear();
                     OwnerOf[id] = b;
                 }
                 if (b.Owner != null) Began(b.Owner, b.Kind);
