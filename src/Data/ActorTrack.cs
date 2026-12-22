@@ -109,6 +109,8 @@ namespace ForestOverlay.Data
         // Recording.
         internal Vector3 PrevP;
         internal float PrevT = -1f;
+        internal Vector3 Prev2P;      // the reading before PrevP
+        internal float Prev2T = -1f;
         internal int LastHealth = ActorSample.NoHealth;
         internal int LastSpeed = 1000;
         internal string LastLook;
@@ -190,14 +192,26 @@ namespace ForestOverlay.Data
         /// recorder predicts with exactly what a reader gets.
         public void AddPosition(float t, Vector3 p)
         {
-            float dt = PrevT >= 0f ? t - PrevT : 0f;
-            Vector3 v = dt > 0f ? (p - PrevP) * (1f / dt) : Vector3.zero;
+            // The speed over the last two readings (about 67 ms), not one: a reading whose
+            // time and place are a frame apart (a slow frame) is then half as wrong, and a
+            // key never stores the speed of a single uneven tick (PC 2026-12-22: 8 m/s and
+            // 45 m/s keyed for a cannibal running 13).
+            bool two = Prev2T >= 0f;
+            float dt = two ? t - Prev2T : PrevT >= 0f ? t - PrevT : 0f;
+            Vector3 v = dt > 0f ? (p - (two ? Prev2P : PrevP)) * (1f / dt) : Vector3.zero;
+            Prev2P = PrevP;
+            Prev2T = PrevT;
             PrevP = p;
             PrevT = t;
             if (Pos.Count > 0)
             {
-                Vector3 off = At(Pos[Pos.Count - 1], t) - p;
-                if (off.sqrMagnitude <= ActorSet.PosThreshold * ActorSet.PosThreshold) return;
+                ActorPosKey last = Pos[Pos.Count - 1];
+                // A moving actor gets a new key just before the last one's advance runs out
+                // (AnimTrack.MaxExtrapolate): left to run out, the copy stood still for a tick
+                // and then jumped a tick's travel, 43 cm at a run, once a second (T-1171).
+                bool runsOut = t - last.T > AnimTrack.MaxExtrapolate - 0.05f && last.V.sqrMagnitude > 0.0001f;
+                Vector3 off = At(last, t) - p;
+                if (!runsOut && off.sqrMagnitude <= ActorSet.PosThreshold * ActorSet.PosThreshold) return;
             }
             ActorPosKey k;
             k.T = ActorSet.KeyTime(t);

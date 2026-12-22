@@ -61,13 +61,13 @@ namespace ForestOverlay.Tests
             }
             // The first reading has no velocity yet: one key there, one with it.
             Assert.Equal(2, line.Actors[0].Pos.Count);
-            // A key is never run on for more than AnimTrack.MaxExtrapolate: one more each second.
+            // A key is never run on for more than AnimTrack.MaxExtrapolate: a new one just before it runs out.
             for (int i = 28; i <= 60; i++)
             {
                 float t = i / 30f;
                 line.Add(t, new[] { Sample(1, "mutant_male", new Vector3(3f * t, 0f, 0f), 90f, 111, t, 100) }, 1, true);
             }
-            Assert.Equal(3, line.Actors[0].Pos.Count);
+            Assert.Equal(4, line.Actors[0].Pos.Count);
 
             List<Vector3> truth;
             List<float> times;
@@ -559,6 +559,39 @@ namespace ForestOverlay.Tests
             Assert.Empty(a.Actors.Actors[0].Anim.LayerKeys);
             Assert.Empty(a.Actors.Breaks);
             Assert.Equal(91, a.Samples.Count);
+        }
+
+        [Fact]
+        public void ASlowFrameDoesNotBendARunningCopy()
+        {
+            // A cannibal running 13 m/s. The recorder reads it in Update, before the game
+            // moves it this frame: what it reads is where the frame before showed it. Three
+            // 8 ms frames and a 26 ms one, over and over (PC 2026-12-22).
+            RunRecorder rec = new RunRecorder();
+            ActorSample cannibal = Sample(3, "mutant_male", Vector3.zero, 0f, 111, 0f, 100);
+            ActorSample[] buf = { cannibal };
+            rec.ActorSource = delegate(bool f, out ActorSample[] samples) { samples = buf; return 1; };
+            rec.Arm(Vector3.zero, "spot");
+            rec.ForceStart(Vector3.zero);
+            float shown = 0f, now = 0f;   // the time of the frame last drawn, and of this one
+            for (int i = 0; i < 400; i++)
+            {
+                float dt = i % 4 == 3 ? 0.026f : 0.008f;
+                cannibal.P = new Vector3(13f * shown, 0f, 0f);
+                cannibal.Anim.Time[0] = shown;
+                rec.Tick(Vector3.zero, 0f, dt);
+                now += dt;
+                shown = now;
+            }
+            ActorTrack a = rec.Finish().Actors.Actors[0];
+            for (int k = 1; k < a.Pos.Count; k++)
+                Assert.True(Math.Abs(a.Pos[k].V.x - 13f) <= 0.3f, "key " + k + " at " + a.Pos[k].T + " says " + a.Pos[k].V.x + " m/s");
+            for (float t = 0.2f; t < now - 0.1f; t += 0.004f)
+            {
+                Vector3 p;
+                Assert.True(a.PositionAt(t, out p));
+                Assert.True(Math.Abs(p.x - 13f * t) <= 0.05f, "off by " + (p.x - 13f * t) + " m at " + t);
+            }
         }
 
         [Fact]

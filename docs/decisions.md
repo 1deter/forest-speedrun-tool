@@ -2562,6 +2562,22 @@ parser knows.
   these files pack to about a quarter with gzip: idea I-0373). A full
   cap is about 4.4 MB. Not measured in game yet: the new numbers on a
   live fight, and how the looser copies look.
+  **A running copy hopped (PC at 1a02f6b7, 0.4 to 1.2 m, about once a
+  second and on slow frames; two causes, both fixed, T-1171).** (1) The
+  recorder reads the actors in Update, before the game moves anyone
+  that frame, so what it reads is what the frame before showed, but it
+  keyed it at this frame's time: on a 26 ms frame among 8 ms ones the
+  place was a frame's travel behind and the key said 8 m/s for a
+  cannibal running 13 (the tester's numbers fit exactly this and nothing
+  else: with place and time in step no uneven frame can change a
+  speed). Actors are now keyed at the frame before's time, and a key's
+  speed is taken over two readings. (2) A key's advance stops after 1 s
+  (`AnimTrack.MaxExtrapolate`), so a runner's copy stood still for a
+  tick and then jumped a tick's travel, 43 cm at 13 m/s, too big for the
+  36 cm easing: a moving actor now gets a new key just before the last
+  one runs out. This one is as old as T-1074. With both, the three
+  fights re-key to 12,370, 11,706 and 6,718 keys (2 to 3 % more than
+  the figures above). Not seen in game yet.
   The boss is followed only within 150 m (out at 200): her object
   exists while the runner is on the surface, and a surface run followed
   her ("Not shown - boss:girl_base").
