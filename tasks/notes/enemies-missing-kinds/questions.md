@@ -158,5 +158,18 @@ torch.
 B12. **The first-move wait (T-1179, in the build under test once it is
 pushed):** the verify steps of T-1179 in tasks/tasks.jsonl.
 
+B13. **Added from the code reader's answers (2026-12-22 12:10 UTC):** a
+baby's pmCombat state names; `isOneshot` per enemy / animal event path;
+`setVolume(0)` on one hidden cannibal's sounds from the start() patch and
+on its loops already running, `setVolume(1)` after: silent, then back?;
+the flame prefab's contents (`spawnParticleController.spawnedPrefab` of
+`EnemyHealth.Fire[i]`) while burning and 7 s after.
+
+B14. **Spawner trap:** read a cave spawner's member list and the spawn
+counts, remove its last member the way the game does
+(`removeFromSpawn...`), read again: is the spawner object destroyed and
+do the counts drop? Then a quick load of a state captured before: does
+that family come back?
+
 Hygiene for the tester: never print the config whole or list environment
 variables, tokens only as "empty" / "set"; back up the save slot once.
