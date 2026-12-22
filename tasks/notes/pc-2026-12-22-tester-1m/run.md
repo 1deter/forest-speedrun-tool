@@ -22,3 +22,14 @@ Gzipped copies in `recordings/`; the runner line is blanked, nothing else change
 | ONLINE, own spot (stand-in site): UPDATE, deleted here: DOWNLOAD, added back | PASS |
 | Edit HUD profile actions with the list open: first click acts, RESET / DELETE ask SURE? | PASS |
 | **Typing a name after RENAME (2 of 2) or NEW (1 of 1) with the list open** | **FAIL**: letters do nothing, ESC works. With the list closed RENAME works. Likely the window has no keyboard focus (not proved) |
+
+## Handover, unfinished, in this order (stopped at the 250k context cap)
+1. **PR 132, T-1138**: when a fix comes, Edit HUD's foot > profile with the list open: RENAME, NEW and DUPLICATE, type a name, ENTER saves it. RESET / DELETE again.
+2. **PR 119's new head**, when the coordinator names it: the CIE_LowerRoom panels, the hitch on a surface quick load, worst frames in the replay, garbage with against without the recorder, a long fight keeping its enemies past 72 s, then e2e. Timed parts under `alone`. Details: part 28's run.md (branch claude/project-thread-mlh8dk), item 1 and its tool notes.
+3. **Main**: T-1038, T-1042, T-1045; PR 112's plain `game launch` while the copy runs; T-0978, T-1016; the 'Trees' pool error; T-1036. Steps: `pc-2026-12-22-tester-1i/run.md`, handover items 3 to 6 (branch claude/project-thread-b3dcdn). None started here.
+4. **After the coordinator says the v0.24.489 tag is there**: the release's own files, WATCH from the title on them; leave the install on v0.24.489.
+
+- **Tools**: part 28's `tools/` and `tools/keep` (branch claude/project-thread-mlh8dk) plus the new ones in this folder: `w132.py inv|book|none:zz|test` WATCH from a view with the hands read, `recw.py` a Developer recording from the inventory, `nar.py` / `nar2.py` narrow timer, `sp132.py` a start that holds the lighter with spears in the inventory, `crops.py`. The session number is in `back.py` and `e2e.sh`.
+- `restart` or WATCH of spot 'test' swaps the inventory for its own (no spear); reload Slot 1 to get the full one back.
+- `w132.py`'s WATCH click needs the run picked; clicking a picked row unpicks it (`has_watch()` checks).
+- `testcfg.py http://127.0.0.1:5084` with `stub.py` running is the stand-in site; the plain `testcfg.py` puts the dead address back.
