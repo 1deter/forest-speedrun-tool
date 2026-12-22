@@ -185,6 +185,23 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ABreakIsNeverAnAnimals()
+        {
+            ActorSet set = new ActorSet();
+            ActorSample deer = Sample(1, ActorTrack.AnimalPrefix + "deerGo", new Vector3(1f, 0f, 0f), 0f, 111, 0f, ActorSample.NoHealth);
+            ActorSample man = Sample(2, "mutant_male", new Vector3(3f, 0f, 0f), 0f, 222, 0f, 100);
+            set.Add(0f, new[] { deer, man }, 2, true);
+            // The deer stands nearer the panel; the cannibal within reach gets it.
+            Assert.True(set.AddBreak(0.5f, WorldBreak.Panel, Vector3.zero, 3, new Vector3(50f, 0f, 0f)));
+            Assert.Equal(set.Actors[1].Id, set.Breaks[0].By);
+
+            ActorSet alone = new ActorSet();
+            alone.Add(0f, new[] { deer }, 1, true);
+            alone.AddBreak(0.5f, WorldBreak.Panel, Vector3.zero, 3, new Vector3(50f, 0f, 0f));
+            Assert.Equal(WorldBreak.ByUnknown, alone.Breaks[0].By);
+        }
+
+        [Fact]
         public void AnimalsHaveTheirOwnShare_AndTheEnemiesGoOnPastIt()
         {
             ActorSet set = new ActorSet();

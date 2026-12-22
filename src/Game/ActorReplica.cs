@@ -47,6 +47,7 @@ namespace ForestOverlay.Game
         public float BuildMs;
 
         private Transform _root, _animT;
+        private bool _animal;
         private Vector3 _animScale;
         private Renderer[] _renderers;      // all of the prefab's, listed before the strip (a stripped one is null)
         private Material[] _own;            // each one's material as the prefab has it
@@ -167,6 +168,7 @@ namespace ForestOverlay.Game
             Stopwatch sw = Stopwatch.StartNew();
             ActorReplica r = new ActorReplica();
             r.Kind = kind;
+            r._animal = kind.StartsWith(ActorTrack.AnimalPrefix, StringComparison.Ordinal);
             try
             {
                 r.Holder = new GameObject("ForestOverlay_Actor_" + kind);
@@ -276,7 +278,10 @@ namespace ForestOverlay.Game
         public void Place(Vector3 position, float yaw)
         {
             if (_root == null) return;
-            _root.position = position;
+            // An animal's recorded place is its animator object's (its live root lags behind),
+            // so that object goes there, whatever its offset in the prefab; a cannibal's is its root's.
+            if (_animal) _animT.position = position;
+            else _root.position = position;
             _animT.rotation = Quaternion.Euler(0f, yaw, 0f);
         }
 

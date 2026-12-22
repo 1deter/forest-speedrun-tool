@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-305 prefixes from 1495 log calls.
+305 prefixes from 1496 log calls.
 
 ## `ActionRecorder`
 
@@ -2067,7 +2067,7 @@ Written by BuildWatch.cs; info.
 
 ## `Replay actors`
 
-Meaning: Recording the cannibals near the runner and the boss for replays (T-1074, only with [Runs] RecordActors on): that it is on, what the reader could bind, and per finished run how many actors, keys and breaks it kept (and when the cap stopped it). In WATCH (T-1075): how many copies were made for the run's actors and which kinds could not be shown, whether the live enemies were taken out or left in (and why), and that they are allowed again when it ends.
+Meaning: Recording the cannibals and animals near the runner and the boss for replays (T-1074, only with [Runs] RecordActors on): that it is on, what the reader could bind, and per finished run how many actors, keys and breaks it kept (and when the cap stopped it). In WATCH (T-1075): how many copies were made for the run's actors and which kinds could not be shown, whether the live enemies were taken out or left in (and why), and that they are allowed again when it ends.
 Written by ActorCast.cs, ActorReader.cs, PracticeRunModule.Actors.cs, RunTimerModule.Actors.cs; info / warning.
 
 - info `Replay actors: <_copies.Count> copy(ies) for <n> recorded actor(s) of <kinds.Count> kind(s), <..> ms<..>.`
@@ -2076,6 +2076,7 @@ Written by ActorCast.cs, ActorReader.cs, PracticeRunModule.Actors.cs, RunTimerMo
 - warning `Replay actors: an actor could not be read and is left out: <e.Message>`
 - info `Replay actors: reading <Status>.`
 - info `Replay actors: reading animals:<..>.`
+- warning `Replay actors: the animals' list could not be read, none is recorded: <e.Message>`
 - info `Replay actors: the boss is followed (<go.name>, health <..>).`
 - info `Replay actors: a state was restored during the replay - its enemies and breaks stop, the restored world is left as it is.`
 - info `Replay actors: live enemies <enemies>; panel breaks <panels>.`

@@ -1966,6 +1966,38 @@ cannibals only; pale, painted, leader and a moving female are not checked.
   stealth kill, a trap death, a regular cannibal's death.
 - **Instant-spawned cannibals** are in `activeCannibals` as well as in
   `activeInstantSpawnedCannibals`.
+- **A hit while asleep.** `EnemyHealth.Hit(1)` on three sleeping cannibals
+  left them at -57 / -57 / -62 health and out of `activeCannibals`.
+- **A panel broken from outside.** `BreakWoodSimple.CutDown` by reflection
+  with `PanelKeeper` holding a snapshot: three pieces fly,
+  `event:/physics/wood/wood_small_break` plays, and the keeper's restore
+  puts the panel back (5 of 5). **36 panels are not in
+  `CoopWoodPlanks.Planks`** (`CIE_Props/CIE_LowerRoom/Plank2 ...`, around
+  (-1297, -181, 1225)): the keeper only walked that list, so one of those
+  stayed broken. Since T-1090 the keeper finds them by one scan of the
+  loaded scene (at each capture, and at the first restore after a scene
+  loaded or unloaded, the greebles and story spots scenes a quick load
+  itself reloads aside) and keeps them like the others; not yet seen in
+  game. Whether `CIE_Props` streams with its cave is inferred from its
+  name. Other breakables loaded at that spot:
+  `BreakCrate` (171), `BreakStoneSimple` (81, broken by `Explosion`).
+
+- **The boss and her babies (step 7, relayed by the coordinator
+  2026-12-22; the tester's own notes are on its branch).** She is one
+  object, `girlMutant(Clone)`, from the seat to her death, and
+  `girlController` stays one plain controller. A stripped copy of
+  `setupGirlMutant.realPrefab` made while she sat played the 65 s
+  transformation and the fight: 0.0 cm outside crossfades (18 states, 314
+  bones), 0.0-0.8 cm mean in them with the corrected fade (up to 46 cm
+  with the old one); 6-7 ms to build, 0 components left. Her animator
+  speed is 1 until the cutscene ends, then 1.2. Her look changes: scale
+  1.00 seated and 1.25 in the fight, the toy plane hidden 24 s into the
+  cutscene, a blend shape. At death the animator goes off and 0.04 s later
+  she is replaced by `girlMutant_RAGDOLL(Clone)` + `girl_Pickup(Clone)`;
+  no death state plays. Babies are in `MutantControler.activeBabies` (not
+  `activeCannibals`), prefab `mutant_baby`, speed 0.88 on the one read; a
+  copy matched to 0.0 cm. Not checked: one fade around `idle1` 103 cm off
+  for at least a frame, when the scale changes, sound.
 
 ### Animals as a replay sees them (PC, read live 2026-12-22 on 19888d21, T-1151)
 
@@ -2010,38 +2042,6 @@ cannibals only; pale, painted, leader and a moving female are not checked.
 - Not checked: fish and sharks alive, birds, the worm angel, a worm's
   death, animals the game spawned itself, a stripped animal copy, death by
   arrow, fire or trap.
-- **A hit while asleep.** `EnemyHealth.Hit(1)` on three sleeping cannibals
-  left them at -57 / -57 / -62 health and out of `activeCannibals`.
-- **A panel broken from outside.** `BreakWoodSimple.CutDown` by reflection
-  with `PanelKeeper` holding a snapshot: three pieces fly,
-  `event:/physics/wood/wood_small_break` plays, and the keeper's restore
-  puts the panel back (5 of 5). **36 panels are not in
-  `CoopWoodPlanks.Planks`** (`CIE_Props/CIE_LowerRoom/Plank2 ...`, around
-  (-1297, -181, 1225)): the keeper only walked that list, so one of those
-  stayed broken. Since T-1090 the keeper finds them by one scan of the
-  loaded scene (at each capture, and at the first restore after a scene
-  loaded or unloaded, the greebles and story spots scenes a quick load
-  itself reloads aside) and keeps them like the others; not yet seen in
-  game. Whether `CIE_Props` streams with its cave is inferred from its
-  name. Other breakables loaded at that spot:
-  `BreakCrate` (171), `BreakStoneSimple` (81, broken by `Explosion`).
-
-- **The boss and her babies (step 7, relayed by the coordinator
-  2026-12-22; the tester's own notes are on its branch).** She is one
-  object, `girlMutant(Clone)`, from the seat to her death, and
-  `girlController` stays one plain controller. A stripped copy of
-  `setupGirlMutant.realPrefab` made while she sat played the 65 s
-  transformation and the fight: 0.0 cm outside crossfades (18 states, 314
-  bones), 0.0-0.8 cm mean in them with the corrected fade (up to 46 cm
-  with the old one); 6-7 ms to build, 0 components left. Her animator
-  speed is 1 until the cutscene ends, then 1.2. Her look changes: scale
-  1.00 seated and 1.25 in the fight, the toy plane hidden 24 s into the
-  cutscene, a blend shape. At death the animator goes off and 0.04 s later
-  she is replaced by `girlMutant_RAGDOLL(Clone)` + `girl_Pickup(Clone)`;
-  no death state plays. Babies are in `MutantControler.activeBabies` (not
-  `activeCannibals`), prefab `mutant_baby`, speed 0.88 on the one read; a
-  copy matched to 0.0 cm. Not checked: one fade around `idle1` 103 cm off
-  for at least a frame, when the scale changes, sound.
 
 ## Megan's boss AI (FSM export + code + bridge, 2026-10-03, 2026-10-08)
 

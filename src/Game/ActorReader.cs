@@ -338,10 +338,21 @@ namespace ForestOverlay.Game
         // PC 2026-12-22 (game-notes *Animals as a replay sees them*): every
         // live animal is in PoolManager.Pools["creatures"]._spawned, a list
         // of Transforms (the sceneTracker lists miss lizard, turtle, tortoise
-        // and crocodile). Fish and sharks are in that pool too: only the
-        // nine prefabs named "<kind>Go" are taken. No health is read (the
-        // component is not confirmed), so an animal's track ends with
-        // `gone`: a kill replaces it with a ragdoll object in the same frame.
+        // and crocodile). Fish and sharks are in that pool too, and other
+        // "...Go" prefabs exist (a goose, a worm): only the nine kinds read
+        // on the PC are taken (AnimalKinds). Health is not read
+        // (animalHealth.Health exists): a kill switches the animal off in
+        // that frame with a ragdoll in its place and health reads full
+        // again, so a track ends with `gone` and health would add nothing.
+
+        private static readonly string[] AnimalKinds =
+            { "deerGo", "boarGo", "rabbitGo", "raccoonGo", "squirrelGo", "lizardGo", "tortoiseGo", "turtleGo", "crocodileGo" };
+
+        private static bool IsAnimalKind(string prefab)
+        {
+            for (int i = 0; i < AnimalKinds.Length; i++) if (AnimalKinds[i] == prefab) return true;
+            return false;
+        }
 
         private FieldInfo _poolsField, _poolsDict, _spawnedField;
         private PropertyInfo _poolsProp;
@@ -393,7 +404,12 @@ namespace ForestOverlay.Game
             if (free == 0) return;
             IList spawned;
             try { spawned = Creatures(); }
-            catch (Exception) { _poolsDict = null; return; }
+            catch (Exception e)
+            {
+                _poolsDict = null;   // not asked again this session
+                if (_log != null) _log.LogWarning("Replay actors: the animals' list could not be read, none is recorded: " + e.Message);
+                return;
+            }
             if (spawned == null) return;
 
             int cands = 0;
@@ -407,7 +423,7 @@ namespace ForestOverlay.Game
                 float d = (t.position - player).sqrMagnitude;
                 if (d > inSq) continue;
                 // A name read allocates: once per creature near the runner.
-                if (!PrefabName(go.name).EndsWith("Go", StringComparison.Ordinal))
+                if (!IsAnimalKind(PrefabName(go.name)))
                 {
                     if (_notAnimal.Count > 4000) _notAnimal.Clear();
                     _notAnimal.Add(id);

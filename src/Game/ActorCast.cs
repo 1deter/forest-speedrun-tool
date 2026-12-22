@@ -13,7 +13,7 @@ namespace ForestOverlay.Game
     // first reading until it left, where and how it was.
     //
     // COPIES ARE SHARED: a run can hold 600 actors but the recorder
-    // follows 17 at a time, so a kind gets as many copies as it ever had
+    // follows 17 enemies and 8 animals at a time, so a kind gets as many copies as it ever had
     // on stage at once (Data/ActorPlay.Kinds), all made when the replay
     // starts (7-18 ms each: a hitch then, none while it plays). An actor
     // takes a free copy of its kind when it comes on, dressed as it

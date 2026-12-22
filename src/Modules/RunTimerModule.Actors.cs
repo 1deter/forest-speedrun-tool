@@ -28,7 +28,7 @@ namespace ForestOverlay.Modules
         private void InitActors(Core.ModuleContext ctx)
         {
             _recordActors = ctx.Config.Bind("Runs", "RecordActors", false,
-                "Experimental, off by default: a run also records the cannibals near you, the boss and each cave panel that broke, " +
+                "Experimental, off by default: a run also records the cannibals and animals near you, the boss and each cave panel that broke, " +
                 "so a replay can show them. Only reads the game. Leave off unless asked to test it.");
             if (!_recordActors.Value) return;
             _actors = new ActorReader(ctx.Log);
@@ -81,7 +81,8 @@ namespace ForestOverlay.Modules
             if (_actors == null || done == null || done.Actors == null || done.Actors.Empty) return;
             Ctx.Log.LogInfo("Replay actors: the run recorded " + done.Actors.Actors.Count + " actor(s) in " + done.Actors.Keys +
                             " key(s) and " + done.Actors.Breaks.Count + " break(s)" +
-                            (done.Actors.FullAt >= 0f ? ", full at " + Format(done.Actors.FullAt) : "") + ".");
+                            (done.Actors.FullAt >= 0f ? ", full at " + Format(done.Actors.FullAt) : "") +
+                            (done.Actors.AnimalsFull ? ", the animals' share ran out" : "") + ".");
         }
     }
 }

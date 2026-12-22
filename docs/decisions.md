@@ -2743,10 +2743,12 @@ his to overturn.
   never takes a cannibal's slot, with **their own share of the cap**
   (8,000 of the 40,000 keys, 150 tracks): when it is used up the animals
   stop and the enemies go on. Place and yaw from the Animator's object
-  (the root lags and does not turn). Kind `animal:deerGo`. No health is
-  read (the component is not confirmed, and a kill resets it anyway), so
+  (the root lags and does not turn); the copy's animator object is put
+  there too. Kind `animal:deerGo`; other `...Go` prefabs (goose, worm) are
+  not taken. Health is not read (`animalHealth.Health` exists, but a kill
+  switches the animal off in that frame and it reads full again), so
   an animal's track ends with `gone` in the frame of the kill; its ragdoll
-  is not shown. The grass-bending quad is left out of every look. Fish
+  is not shown. A panel break is never credited to an animal. The grass-bending quad is left out of every look. Fish
   and sharks (same pool) and birds are not recorded: none was alive to
   read. **Worms are not recorded**: a hive is 15 to 34 single worms
   parented to moving joints, so they need a full rotation (the track

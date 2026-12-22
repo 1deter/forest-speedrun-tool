@@ -251,8 +251,9 @@ namespace ForestOverlay.Data
     // enemies, animals, the boss and breakables*): the cannibals near the
     // runner and the endgame boss as tracks of changes - position, yaw and
     // animator state by dead reckoning, as the player's arms (AnimTrack) -
-    // and the moment each breakable broke. The replay poses copies without
-    // AI from it (T-1075).
+    // and the moment each breakable broke. Animals near the runner too
+    // (kind "animal:<prefab>", T-1151), within their own share of the cap.
+    // The replay poses copies without AI from it (T-1075).
     //
     // Own lines in the .run, which older readers and the site skip:
     //
@@ -308,6 +309,9 @@ namespace ForestOverlay.Data
         private bool _animalsFull;
 
         public bool Empty { get { return Actors.Count == 0 && Breaks.Count == 0; } }
+
+        /// The animals' share ran out in this recording (they stopped; the enemies went on).
+        public bool AnimalsFull { get { return _animalsFull || _animalKeys >= AnimalKeys || _animals >= AnimalActors; } }
 
         /// Keys kept so far (every actor's).
         public int Keys { get { return _keys; } }
@@ -515,7 +519,7 @@ namespace ForestOverlay.Data
             float best = BreakReach * BreakReach;
             for (int i = 0; i < _open.Count; i++)
             {
-                if (_open[i].PrevT < 0f || _open[i].Dead) continue;
+                if (_open[i].PrevT < 0f || _open[i].Dead || _open[i].IsAnimal) continue;   // a rabbit breaks no panel
                 float d = (_open[i].PrevP - p).sqrMagnitude;
                 if (d > best) continue;
                 best = d;
