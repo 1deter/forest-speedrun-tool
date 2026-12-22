@@ -115,3 +115,47 @@ every mark is on in its colour.
 3. The air values, and whether the head is under water.
 4. `EnergyFlash`. Inferred: a jump in the recorded `NextAdrenalineRush` marks the
    start of the adrenaline one; it lasts about 2 s or less.
+
+## Q3. Does it do more than draw
+
+**Yes, a lot. `PlayerStats.Update` must not be called or fed the runner's
+numbers.** Read, all in that one method:
+
+- Changes stats: energy when sitting, stamina coming back, health moving to
+  `HealthTarget`, hunger, thirst, starvation, body temperature, frost.
+- Damage by `Hit(...)`: starving, thirst (also raises
+  `BleedBehavior.BloodAmount`, the red screen), drowning, frost.
+- Sounds: `AudioListener.volume` fades to 0.2 at `Health` of
+  `GreyZoneThreshold` or less; the breath, drowning, dying, rebreather and
+  fire-out events.
+- `PlayerTuts`: low health, low energy, hungry, starving, thirsty, thirst damage.
+- `EventRegistry.Player` gets `SurvivedDay` at each new day.
+- Animator `coldFloat`, two PlayMaker values, `Calories`, `Sanity`.
+
+**The one call that only draws** is `UpdateArmorNibbles()`, and it reads the
+watcher's own `CurrentArmorTypes`. For the rest there is none, so a replay sets
+the pieces itself with the sums of Q2.
+
+**Three traps when it does** (the reads are read, the advice is inferred):
+
+1. **`AirReserve` must be off again before the next `Update`.** `Update` tests
+   whether that object is active: with the watcher's head above water and it on,
+   it plays the gasp, resets the watcher's lungs and turns it off. Left to the
+   replay alone that is a gasp **every frame**.
+2. **`StomachStarvation` too.** Found on with the watcher fed, `Update` resets the
+   watcher's `Starvation` and `StarvationCurrentDuration`. Found off with the
+   watcher starving at `Starvation` 0, it resets the duration as well.
+3. So either draw those two on copies of their own, or remember their state in a
+   postfix and put it back in a prefix of the same method.
+
+**Leaving the replay.** The fills and low marks come back by themselves at the
+next `Update`. These do not, always:
+
+- `ArmorNibbles`: call `UpdateArmorNibbles()` once.
+- `Hydration`, `ThirstOutline`, `ThirstDamageTimer`: not written while the
+  watcher is dead, before the thirst start day, or with the inventory component
+  disabled (`Hydration` is, with the no-survival cheat on).
+- `StomachStarvation`'s fill: written only while it runs.
+- `EnergyFlash`: nothing turns it off outside its two coroutines.
+
+Keeping the watcher's values from before and writing them back covers all of it.
