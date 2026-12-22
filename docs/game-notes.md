@@ -3540,14 +3540,18 @@ held at 87.5, only the light override at the run's time) against live.
 
 - **The moon's direction** follows `TimeOfDay`, not the light override
   (`TheForestAtmosphere.Update`): live (0.447, -0.895, 0), in the replay flat,
-  (0.999, 0.044, 0). Grass 38.9 against 16.2. That the moon does it is not
-  proved by a switch.
+  (0.999, 0.044, 0). Grass 38.9 against 16.2.
 - **Exposure:** `ImageEffectOptimizer.Update` eases `postExposure` (3 s) to
   `PlayerPreferences.GammaCavesAndNight` when `Clock.Dark` or in a cave, else
   to `GammaWorldAndDay`: 2.5 and 2.3 on that PC.
 - **The moon's strength:** every 10 s `ChangeMoonLight` rolls the private
   `MoonBrightness` (0.65 to 1), and `MoonLightIntensity` goes there by 0.01 a
   second. Small: 38.9 against 36.9.
+- **Proved by a switch** (2026-12-22, a88d7165, a replay paused at night): the
+  moon turned to live's direction lifts the grass from 13.5 to 21.0, let go it
+  is 13.6. The sun goes by the light override, the moon by `TimeOfDay`
+  (`TheForestAtmosphere.Update`, IL_114f to IL_118a). The exposure is **not**
+  proved: `GammaWorldAndDay` set to 2.5 did not change the picture.
 - `Clock.GoDark` / `GoLight` switch `NightTimeSfx` / `DayTimeSfx`; a cave
   entered sets `Clock.Dark`, and the next `Clock.Update` goes by the time again.
 
@@ -3555,6 +3559,25 @@ held at 87.5, only the light override at the run's time) against live.
 
 Read for the replays (T-1211 to T-1215; used by `Game/PartTable`). The full
 notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
+
+- **What a held thing shows** (T-1218; used by `Game/HeldView`):
+  - Timmy's drawings are one model; the picture is its own renderer's
+    `sharedMaterial`, `Prefabs.Instance.TimmyDrawingsMats[last of
+    DrawingsInventoryItemView._ids]`.
+  - The map: `CaveMapDrawer` (an object of its own under the player) colours
+    the corners of `_targetMeshFilter`'s mesh (`_colors`; walked by =
+    `_toColor`) and moves `_playerPositionPin`: x 0.5 to -0.5 over `_mapXmin`
+    to `_mapXmax`, y -0.5 to 0.5 over `_mapZmin` to `_mapZmax`; `_mapZmin` is
+    -1178.557 in caves, -1708 outside. Pieces: `MapInventoryItemView`, which
+    also moves the held model.
+  - The camcorder: `TheForest.Items.Special.CamCorderControler` (private static
+    `_instance`), `_videoPlayer` puts a `MovieTexture` from `Resources`
+    (`_tapesInfo[_loadedTapeIndex]._path`) in `_targetMaterial`'s
+    `_EmissionMap`; the sound is an FMOD event apart. A `MovieTexture` has
+    play, pause and stop, no time.
+- **A clothing pickup** is `TheForest.Player.Clothing.ClothingPickup` (its full
+  name; `Game/WorldWatch` finds it by that); it ends by its own `DoDestroy`,
+  not `PickUp`'s.
 
 - **Sliding door** `AutomatedDoorSystem`: `StartOpening` / `StartClosing` switch
   the component on, `Update` moves `_alpha` 0 to 1 over `_duration`, private

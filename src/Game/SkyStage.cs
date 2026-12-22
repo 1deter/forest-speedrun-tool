@@ -93,6 +93,7 @@ namespace ForestOverlay.Game
                 _moonTo = Of(atm, "MoonBrightness", typeof(float));
                 _debugWind = Of(atm, "debugWind", typeof(bool));
                 _debugWindAt = Of(atm, "debugWindIntensity", typeof(float));
+                if (_moonTo == null) _log.LogWarning("Replay sky: the moon keeps its own strength, TheForestAtmosphere.MoonBrightness not found.");
             }
             if (w == null) return;
             _lastRain = w.GetField("LastRainTime", SkyReader.Any);

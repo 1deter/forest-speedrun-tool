@@ -26,12 +26,14 @@ namespace ForestOverlay.Game
         private readonly HeldFxReader _fx;
         private readonly BodyLookReader _look;
         private readonly HeldUpgradesReader _upgrades;
+        private readonly HeldViewReader _view;
 
         public AnimReader(InventoryReader inventory, BepInEx.Logging.ManualLogSource log)
         {
             _fx = new HeldFxReader(log);
             _look = new BodyLookReader(log);
             _upgrades = new HeldUpgradesReader(log);
+            _view = new HeldViewReader(log);
             _inventory = inventory;
         }
 
@@ -114,6 +116,7 @@ namespace ForestOverlay.Game
             s.Fx = player != null ? _fx.Read(player, _held, n) : null;
             s.Look = _look.Read(an.transform, _held, n);
             s.Upgrades = _upgrades.Read(an.transform, _held, n);
+            s.View = _view.Read(an.transform, _held, n);
             return true;
         }
 

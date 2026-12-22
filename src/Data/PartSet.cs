@@ -94,6 +94,18 @@ namespace ForestOverlay.Data
             _any = true;
         }
 
+        /// It went from sight where it was last read: no state from there on, and the next reading begins anew.
+        public void Away()
+        {
+            if (!_any) return;
+            _any = false;
+            ClipKey k;
+            k.T = _read.T;
+            k.State = "";
+            k.At = k.Rate = 0f;
+            Clips.Add(k);
+        }
+
         /// It stands still from t on, where it was last read.
         public void HoldClip(float t)
         {
@@ -128,8 +140,13 @@ namespace ForestOverlay.Data
         {
             state = "";
             at = 0f;
-            int i = Clips.Count - 1;
-            while (i >= 0 && Clips[i].T > t) i--;
+            int lo = 0, hi = Clips.Count;
+            while (lo < hi)
+            {
+                int mid = (lo + hi) / 2;
+                if (Clips[mid].T <= t) lo = mid + 1; else hi = mid;
+            }
+            int i = lo - 1;
             if (i < 0) return false;
             state = Clips[i].State;
             at = Math.Max(0f, Clips[i].At + Clips[i].Rate * (t - Clips[i].T));
