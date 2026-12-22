@@ -118,7 +118,7 @@ namespace ForestOverlay.Modules
             _mouseCfg = ctx.Config.Bind("Inputs", "MouseButtons", true, "Show the mouse buttons (M1, M3, M2) beside the keys.");
             _namesCfg = ctx.Config.Bind("Inputs", "ActionNames", false, "Write the game's action in small text inside each key (Forward, Jump...).");
             _pitchCfg = ctx.Config.Bind("Inputs", "KeySize", KeyBlock.Pitch, "The pitch of the keys in pixels (48 = 100 %). Size the block by its frame in Edit HUD.");
-            _opacityCfg = ctx.Config.Bind("Inputs", "Opacity", DefaultOpacity, "How solid the keys are, 0.1 to 1.");
+            _opacityCfg = ctx.Config.Bind("Inputs", "Opacity", DefaultOpacity, "How solid the keys not pressed are, 0.1 to 1.");
             _colourCfg = ctx.Config.Bind("Inputs", "PressedColour", 0, "The colour of a held key: 0 White, 1 Yellow, 2 Green, 3 Red, 4 Blue.");
             _xCfg = ctx.Config.Bind("Inputs", "X", -1f, "The block's left edge in pixels (-1 = bottom centre).");
             _yCfg = ctx.Config.Bind("Inputs", "Y", -1f, "The block's top edge in pixels (-1 = bottom centre).");
@@ -596,13 +596,13 @@ namespace ForestOverlay.Modules
                 float opacity = Opacity;
                 int colour = Mathf.Clamp(_colourCfg.Value, 0, Colours.Length - 1);
                 bool onlyDown = _onlyPressed.Value && !editing;
-                GUI.color = new Color(before.r, before.g, before.b, before.a * opacity);
                 bool crossesShown = picked && !_dragging && _resizing == 0;
                 for (int i = 0; i < _cells.Count; i++)
                 {
                     Cell c = _cells[i];
                     if (onlyDown && !c.Down) continue;   // vanish: nothing on screen while not pressed
                     if (_replayCells && !editing && c.Unused) continue;   // a replay: only what the run pressed
+                    GUI.color = new Color(before.r, before.g, before.b, before.a * KeyBlock.Alpha(c.Down, opacity));
                     DrawKey(c, scale, colour, crossesShown);
                 }
                 GUI.color = before;
