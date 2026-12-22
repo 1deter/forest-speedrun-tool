@@ -2704,7 +2704,7 @@ Written by FrameTimer.cs; info.
 
 ## `Splits`
 
-Meaning: The splits panel's saved backdrop was still the old default 62% and moved once to the new default 86% (T-0893); a value the runner set is never moved.
+Meaning: The splits panel's saved backdrop was still the old default 62% and moved once to the new default 86% (T-0893); a value the runner set is never moved. Or a saved Transparent look became the panel with its backdrop at 0 (T-1073).
 Written by RunTimerModule.Splits.cs; info.
 
 - info `Splits: the Transparent timer is now the panel with its backdrop at 0%.`
