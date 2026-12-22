@@ -2696,6 +2696,21 @@ parser knows.
   hand. Off, the log says so at start ("Replay actors: recording is
   off"). Still no menu row: one needs a mock.
 
+- **After a freeze the key stands still** (the enemies thread, 2026-12-22,
+  after T-1178's PC pass): 12 of 14 freezes in the recorded boss fight no
+  longer jump; the one ending at 18.45 s jumped 0.89 m two frames AFTER
+  it, because the boss turned back in the freeze and the key's speed is
+  the travel over the freeze, an average the old way. The recorder now
+  writes the first key after no reading for 0.15 s (`ActorTrack.LongGap`)
+  with speed 0 and takes the next speed from readings after the freeze
+  alone: the copy waits one tick and then goes the new way (a tick's
+  travel off). A second late reading right after (two long frames in a
+  row, a game under 7 fps) is keyed with the travel since the last
+  reading, and the freeze's own key gets that speed too (left standing,
+  the copy stood through the second gap and snapped 0.64 m at 4 m/s:
+  the check's simulation, now a test). Chosen over a marker in the file (I-0384, a format
+  change) because it needs none; new recordings only.
+
 **Copies without AI, damage or sound** (T-1075; each step is proved on the
 PC before the build, rule 7):
 - The source is the pool's prefab (`PoolManager.Pools["enemies"]`,
@@ -3394,6 +3409,63 @@ finish counts as a new best.
   only: from outside there is something to see.
 - **Never left behind:** `Game/WorldPace` lets go by itself when the replay
   has not answered for five frames.
+
+## Every kind in replays and spot states (project thread, 2026-12-22)
+
+- **The author (2026-12-22 11:41 UTC):** "we want to preserve all of the
+  relevant sound, visual and animation effects - so that replays (and
+  hence quickloads) are as accurate as possible. i'm also looking towards
+  100% - and i agree on your proximity capture, that makes sense, but i
+  still think it's a miss not capturing fish, sharks and whatever else
+  you mentioned." And 12:15 UTC: enemy recording is never clipped (the
+  caps on keys go; the thread "Shrink saved replay data" changes them).
+- Who builds what: live kinds, a cannibal's state and silencing hidden
+  live enemies are this thread's; bodies, ragdolls and cut limbs of
+  animals and cannibals and the one sound recorder are the thread "Show
+  bombs, prompts and menus in replays"; the world's pace in a replay is
+  "Show world changes in replays".
+- Each kind is built only from its live read (rule 7): the questions,
+  split into IL and live, are tasks/notes/enemies-missing-kinds/questions.md.
+- **Fish and sharks in replays (T-1255, built from tester-2's reads;
+  nothing of it seen in game):** recorded as animals (`animal:fish_large`,
+  `animal:shark_base`) in **8 slots of their own**, so a pond's ten fish
+  never take a land animal's slot (the last of the 8 is the shark's
+  alone); same reach (40 m in, 50 m out). **They still share the
+  animals' share of keys (16,000 keys, 150 tracks) until the caps go**
+  (the author, 12:15 UTC; the thread "Shrink saved replay data" changes
+  `ActorSet`'s limits, this thread leaves them alone): in a long run by
+  water fish could use that share up and land animals would then stop
+  being recorded, so this task is released only together with or after
+  that change. Nothing new in the file format: a fish's random
+  type is its material in the look, and the copy takes the mesh that
+  belongs to that material from the prefab's own `fishTypeMesh` /
+  `fishTypeMat`. The copy has `Fish` stripped like every script, so a
+  shark's copy cannot bite. Left out, said plainly: pitch and roll (a
+  track holds a yaw: the shark's 6 to 13 degrees of tilt and a dead
+  fish's roll are not shown; a dead fish sinks upright), the shark's
+  ragdoll (bodies thread), fish in a spot's start state (next).
+- **Birds and geese in replays (T-1258, built from tester-2's reads and
+  the IL notes; nothing of it seen in game):** recorded as animals
+  (`animal:lb_sparrow`, `animal:gooseGo`) in **8 more slots of their
+  own**, the nearest within 40 m. Their copies come from the bird
+  controller's `birdPrefabs` (else one of its own birds) and a goose
+  controller's `goose`, since neither is in a pool. **The two lists and
+  those prefab fields are known from IL only** (the tester found its
+  birds by type): if a name is wrong the log says `reading birds:False`
+  or `geese:False` and nothing is recorded, nothing else changes; that
+  log line is the first PC step. The goose flocks' controllers have no
+  list, so the scene is searched for them **once per loaded level** (15
+  to 25 ms in this game, gotcha 11; at the recorder's first pass with a
+  free slot, never on a timer; the first draft searched every 5 s, which
+  the check caught as a hitch in official runs). Left out: pitch and roll (a flying
+  bird's 31 degrees, a climbing goose), feathers and ragdolls (bodies
+  thread).
+- **Already covered, no code:** sea turtles and tortoises are among the
+  nine land kinds; a trapped rabbit is a creatures-pool rabbit and is
+  recorded as one (a new actor: the one that walked in ends with `gone`);
+  a fish in a fish trap is a pool fish (T-1255). **Not covered:** the
+  rabbits shown in a cage are the cage's own objects, part of the
+  building (the buildings recorder's, not an actor).
 
 ## A spot that waits for the first move: the world waits too (project thread, 2026-12-22, T-1179)
 

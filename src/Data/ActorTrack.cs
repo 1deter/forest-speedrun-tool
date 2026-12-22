@@ -111,6 +111,7 @@ namespace ForestOverlay.Data
         internal float PrevT = -1f;
         internal Vector3 Prev2P;      // the reading before PrevP
         internal float Prev2T = -1f;
+        internal bool PrevLate;       // the last reading came after a gap over LongGap
         internal int LastHealth = ActorSample.NoHealth;
         internal int LastSpeed = 1000;
         internal string LastLook;
@@ -201,8 +202,34 @@ namespace ForestOverlay.Data
             bool two = Prev2T >= 0f;
             float dt = two ? t - Prev2T : PrevT >= 0f ? t - PrevT : 0f;
             Vector3 v = dt > 0f ? (p - (two ? Prev2P : PrevP)) * (1f / dt) : Vector3.zero;
+            // The first reading after a freeze (no reading for LongGap): where it went in
+            // that time is known, which way it goes now is not. The travel over the freeze
+            // is an average: a boss that turned back in one was keyed at 4 m/s the old way
+            // and its copy ran on 0.89 m before the next key pulled it back (PC 2026-12-22,
+            // I-0386). Such a key stands still, and the reading before the freeze is not
+            // used for the next speed either: one tick later the key has the new way.
+            // When the next reading is late too (two long frames in a row, or a game
+            // under 7 fps) the travel since the last reading is the best there is: a
+            // second standing key would leave the copy a whole gap behind.
+            bool late = PrevT >= 0f && t - PrevT > LongGap;
+            bool afterFreeze = late && !PrevLate;
+            if (afterFreeze) v = Vector3.zero;
+            else if (late)
+            {
+                v = (p - PrevP) * (1f / (t - PrevT));
+                // The freeze's own key, if that reading was keyed, stood still for a tick
+                // that turned out to be a second long frame: it gets this travel too, or
+                // the copy would stand through the gap and snap at its end.
+                if (Pos.Count > 0 && Pos[Pos.Count - 1].T == ActorSet.KeyTime(PrevT))
+                {
+                    ActorPosKey fk = Pos[Pos.Count - 1];
+                    fk.V = new Vector3(ActorSet.Q(v.x, 100f), ActorSet.Q(v.y, 100f), ActorSet.Q(v.z, 100f));
+                    Pos[Pos.Count - 1] = fk;
+                }
+            }
+            PrevLate = late;
             Prev2P = PrevP;
-            Prev2T = PrevT;
+            Prev2T = late ? -1f : PrevT;
             PrevP = p;
             PrevT = t;
             if (Pos.Count > 0)
@@ -228,6 +255,9 @@ namespace ForestOverlay.Data
             if (d <= 0f) return k.P;
             return k.P + k.V * Math.Min(d, AnimTrack.MaxExtrapolate);
         }
+
+        /// No position reading for this long (readings come every 33 ms) = a freeze while recording.
+        public const float LongGap = 0.15f;
 
         private const float SmoothOver = 0.25f;
         // A moving actor's next key comes this long before the last one's advance runs out: more

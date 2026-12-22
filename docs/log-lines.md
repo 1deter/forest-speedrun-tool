@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-324 prefixes from 1625 log calls.
+324 prefixes from 1631 log calls.
 
 ## `ActionRecorder`
 
@@ -2138,10 +2138,15 @@ Written by ActorCast.cs, ActorReader.cs, PracticeRunModule.Actors.cs, RunTimerMo
 
 - info `Replay actors: <_copies.Count> copy(ies) for <n> recorded actor(s) of <kinds.Count> kind(s), <..> ms<..>.`
 - warning `Replay actors: <Status>.`
+- info `Replay actors: <_gooseCtrls.Length> goose flock(s) found in this level.`
 - warning `Replay actors: a reading failed, nobody recorded this frame: <e.Message>`
 - warning `Replay actors: an actor could not be read and is left out: <e.Message>`
+- warning `Replay actors: birds and geese could not be bound: <e.Message>`
+- warning `Replay actors: birds could not be read, none is recorded: <e.Message>`
+- warning `Replay actors: geese could not be read, none is recorded: <e.Message>`
 - info `Replay actors: reading <Status>.`
 - info `Replay actors: reading animals:<..>.`
+- info `Replay actors: reading birds:<..> geese:<..>.`
 - warning `Replay actors: the animals' list could not be read, none is recorded: <e.Message>`
 - info `Replay actors: the boss is followed (<go.name>, health <..>).`
 - warning `Replay actors: a live enemy could not be frozen and is left in (the first: <notFrozen>).`
@@ -2921,11 +2926,12 @@ Written by OverlayFeatures.cs, SettingsRegistry.cs, DeathModule.cs, InventoryToo
 
 ## `SetupHold`
 
-Meaning: Holding the game's cannibal family setup after a Full load: installed or why not.
+Meaning: Holding the game's cannibal family setup after a Full load: installed or why not. And each family setup that goes through outside the hold (the game's own or a restore's direct call): enemies placed before it are built anew (I-0382).
 Written by SetupHold.cs; info / warning.
 
 - warning `SetupHold: <Status>`
 - info `SetupHold: <Status>.`
+- info `SetupHold: a family setup went through (the game's, or a restore's own call)<..>.`
 
 ## `Shipped data`
 
