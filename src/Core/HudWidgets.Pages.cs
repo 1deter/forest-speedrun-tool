@@ -45,6 +45,21 @@ namespace ForestOverlay.Core
             _elements.Insert(at, element);
         }
 
+        /// Whether a module shows (ModuleHost sets it; null: all do): an element or a value of a feature that
+        /// is off is not offered, as nothing would draw it (T-1253). Its tick stays as left.
+        public Func<string, bool> ModuleShown;
+
+        private bool Offered(IHudElement e)
+        {
+            OverlayModule m = e as OverlayModule;
+            return m == null || ModuleShown == null || ModuleShown(m.Id);
+        }
+
+        private bool LineOffered(int i)
+        {
+            return HudLines.Offered(i) && (ModuleShown == null || ModuleShown(HudLines.All[i].Module));
+        }
+
         /// The left edge, in HUD units, of the left-most element drawn now
         /// in the right half of the screen and reaching into its top 60 %
         /// (the timer at the top right), or -1: what a panel drawn from the
@@ -56,7 +71,7 @@ namespace ForestOverlay.Core
             for (int i = 0; i < _elements.Count; i++)
             {
                 IHudElement e = _elements[i];
-                if (!e.ElementOn) continue;
+                if (!e.ElementOn || !Offered(e)) continue;
                 Rect r = e.ElementRect;
                 if (r.y > hudHeight * 0.6f) continue;
                 left = PanelRoom.Fold(left, hudWidth, r.x, r.width, r.height);
@@ -227,6 +242,7 @@ namespace ForestOverlay.Core
                     y = DrawValuesRow(y, w, settings);
                 }
                 if (el == null) break;
+                if (!Offered(el)) continue;
                 bool on = el.ElementOn, ticked;
                 if (EditRows.ListLink(ref y, w, on ? 1 : 0, el.ElementName, el.ElementSummary, false, out ticked)) { _picked = el; GoTo(Page.Element); }
                 if (ticked != on)
@@ -251,10 +267,10 @@ namespace ForestOverlay.Core
         private readonly List<string> _keptKeys = new List<string>();
 
         // A value the Values tick switches: offered, not locked, not another module's.
-        private static bool Toggled(HudSettings settings, int i)
+        private bool Toggled(HudSettings settings, int i)
         {
             if (HudLines.IsItemSlot(i)) return settings.ItemName(i - HudLines.ItemFirst).Length > 0;
-            return !HudLines.All[i].Locked && HudLines.Offered(i) && HudLines.All[i].ConfigKey != null;
+            return !HudLines.All[i].Locked && LineOffered(i) && HudLines.All[i].ConfigKey != null;
         }
 
         private float DrawValuesRow(float y, float w, HudSettings settings)
@@ -330,7 +346,7 @@ namespace ForestOverlay.Core
             for (int i = 0; i < HudLines.All.Length; i++)
             {
                 HudLine l = HudLines.All[i];
-                if (l.Locked || !HudLines.Offered(i)) continue;   // Dev-only lines in a Release build (T-0557)
+                if (l.Locked || !LineOffered(i)) continue;   // Dev-only lines in a Release build (T-0557)
                 // plain rows, no group bands (T-0806, mock T-0712-edithud VALUES)
                 bool shown = settings.Shows(i);
                 bool ticked;

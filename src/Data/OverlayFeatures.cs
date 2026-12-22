@@ -84,7 +84,7 @@
             switch (f)
             {
                 case Feature.Timing: return "Checkpoints, attempts, comparisons";
-                case Feature.Views: return "Colliders, triggers, run lines, replays";
+                case Feature.Views: return "Colliders, triggers, run lines, freecam";
                 case Feature.Collect: return "Every collectible of the category";
                 case Feature.Paint: return "Marks in the world";
                 case Feature.Game: return "God mode, item caps, fast building";
@@ -143,6 +143,37 @@
         public bool Shows(Feature f, bool loaded)
         {
             return f == Feature.None || !loaded || On(f);
+        }
+
+        /// A feature's bit in a set of features (0 for None).
+        public static int Bit(Feature f) { return f == Feature.None ? 0 : 1 << (int)f; }
+
+        /// Whether something used by any of several features shows (Bit, or-ed; 0 = always there).
+        public bool ShowsAny(int features, bool loaded)
+        {
+            if (features == 0 || !loaded) return true;
+            for (int i = 1; i <= Count; i++)
+                if (_on[i] && (features & (1 << i)) != 0) return true;
+            return false;
+        }
+
+        /// The features a replay can be started from: WATCH on a spot's TIMES and on ONLINE. It plays
+        /// whether or not Views is on (T-1251).
+        public static readonly int Replays = Bit(Feature.Timing) | Bit(Feature.Online);
+
+        /// The feature a config section belongs to whole, for the search menu's plain rows (T-1250);
+        /// None for a section that is nobody's or several features'.
+        public static Feature OfSection(string section)
+        {
+            switch (section)
+            {
+                case "Splits": return Feature.Timing;
+                case "DebugViews": return Feature.Views;
+                case "Paint": return Feature.Paint;
+                case "Inventory": return Feature.Game;
+                case "Community": return Feature.Online;
+            }
+            return Feature.None;
         }
 
         /// A tab shown for either of two features (the Runs tab: Timing's, and Views' for the replays).

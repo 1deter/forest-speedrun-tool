@@ -222,6 +222,14 @@ namespace ForestOverlay.Modules
             DeclareEditRows(Ctx.Settings);
         }
 
+        /// It closes a timed run, so it is Timing's: off, no panel, no keys, no row in Edit HUD (T-1253).
+        public override Feature Feature { get { return Feature.Timing; } }
+
+        public override void FeatureTurnedOff(Feature f)
+        {
+            if (f == Feature.Timing) CloseResults();
+        }
+
         public override void RegisterHotkeys(HotkeyMap map)
         {
             // F3 / F4 are free in the game (docs/game-notes.md *The default

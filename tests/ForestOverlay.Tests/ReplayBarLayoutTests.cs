@@ -90,10 +90,19 @@ namespace ForestOverlay.Tests
         [Fact]
         public void Actions_greys_with_its_reason_when_the_list_cannot_show()
         {
-            Assert.Null(ReplayBar.ActionsBlocked(true, false));
-            Assert.Contains("SPLITS", ReplayBar.ActionsBlocked(false, false));
-            Assert.Contains("recording", ReplayBar.ActionsBlocked(true, true));
-            Assert.Contains("recording", ReplayBar.ActionsBlocked(false, true));
+            Assert.Null(ReplayBar.ActionsBlocked(true, false, true));
+            Assert.Contains("SPLITS", ReplayBar.ActionsBlocked(false, false, true));
+            Assert.Contains("recording", ReplayBar.ActionsBlocked(true, true, true));
+            Assert.Contains("recording", ReplayBar.ActionsBlocked(false, true, true));
+        }
+
+        // T-1251: an online run is watched with Timing off; the timer that lists them is gone.
+        [Fact]
+        public void Splits_and_actions_grey_with_Timing_off()
+        {
+            Assert.Null(ReplayBar.SplitsBlocked(true));
+            Assert.Contains("Timing is off", ReplayBar.SplitsBlocked(false));
+            Assert.Contains("Timing is off", ReplayBar.ActionsBlocked(true, false, false));
         }
 
         [Fact]

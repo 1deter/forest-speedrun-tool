@@ -81,6 +81,8 @@ namespace ForestOverlay.Modules
         // EndgameFirst ran for the next RestoreInPlace: never twice.
         private bool _endgameTried;
         private ConfigEntry<bool> _respawnEnemies;
+        // Overlay features > Game off: its row is gone, so the default holds (T-1252); the setting stays.
+        private bool RespawnEnemies { get { return _respawnEnemies.Value || !Host.FeatureShown(ForestOverlay.Data.Feature.Game); } }
         // AfterInPlace's wreck clears so far; LogNewPickups lists after one.
         private int _planeClears;
 
@@ -1091,7 +1093,7 @@ namespace ForestOverlay.Modules
                 // The captured surface families are set up once, next frame:
                 // the setup NotInACave starts below would roll others first,
                 // which the rebuild threw away 1.5 s on (T-1046).
-                bool familiesNow = PerfPatches.RestoreLessLateWork && r.Ok && _respawnEnemies.Value && SurfaceFamilies(file) &&
+                bool familiesNow = PerfPatches.RestoreLessLateWork && r.Ok && RespawnEnemies && SurfaceFamilies(file) &&
                                    _enemies.CannotRebuild() == null;
                 if (familiesNow) SetupHold.Arm();
                 if (r.Ok && Ctx.Player.Found)
@@ -1129,11 +1131,11 @@ namespace ForestOverlay.Modules
                 // cannibal and respawn them seconds later (author: the
                 // armsy popped back in).
                 bool caveFamilies = r.Ok && file != null && file.InCave && file.Families != null && file.Families.Count > 0;
-                string enemyNote = !(r.Ok && _respawnEnemies.Value) ? ""
+                string enemyNote = !(r.Ok && RespawnEnemies) ? ""
                                  : caveFamilies ? "enemies: cave capture - the live ones kept"
                                  : familiesNow ? "enemies: the captured families next (the game's own setup held)"
                                  : _bridge.RespawnEnemies(surfaceSent);
-                if (r.Ok && _respawnEnemies.Value) enemyNote += " | " + _bridge.ClearCorpses();
+                if (r.Ok && RespawnEnemies) enemyNote += " | " + _bridge.ClearCorpses();
                 RestoreGarbage.Mark("enemies");
 
                 string panelNote = "";
@@ -1320,7 +1322,7 @@ namespace ForestOverlay.Modules
                 else Ctx.Log.LogWarning("Savestate " + line);
                 if (r.Ok) Ctx.Runner.StartCoroutine(LogAreas(file));
                 if (r.Ok) Ctx.Runner.StartCoroutine(SyncSun("restore " + what));
-                if (r.Ok) Ctx.Runner.StartCoroutine(Placing(AfterInPlace(what, _respawnEnemies.Value, familiesBefore, file, familiesNow, OlderThanNewest())));
+                if (r.Ok) Ctx.Runner.StartCoroutine(Placing(AfterInPlace(what, RespawnEnemies, familiesBefore, file, familiesNow, OlderThanNewest())));
                 // A file from another world: the scene load re-created every
                 // placed pickup taken before the capture, as in a Full load (T-0066).
                 SavestateFile otherWorld = r.Ok && file != null && file.Pickups != null && file.Pickups.Count > 0 &&
@@ -1735,7 +1737,7 @@ namespace ForestOverlay.Modules
             // Limbs and heads from kills since the capture (author: clear
             // what the kills left). By item name - Arm / Leg / Head.
             int limbs = 0;
-            if (_respawnEnemies.Value)
+            if (RespawnEnemies)
             {
                 try { limbs = _keeper.Shared(delegate { return _keeper.RemoveNew(present, IsBodyPartItem); }); }
                 catch (Exception ex) { Ctx.Log.LogWarning("Savestate: removing limbs failed: " + ex.Message); }
@@ -2015,9 +2017,9 @@ namespace ForestOverlay.Modules
                     // hold (HoldUntilLoaded), which pins the player.
                     if (f.CutsceneAt >= 0f && RideCutsceneAt(f) < 0f && !DoorCutscene(f))
                         Ctx.Runner.StartCoroutine(FastForwardCutscene(f, cutsceneStarts, "'" + f.Name + "'"));
-                    if (_respawnEnemies.Value && f.Families != null && f.Families.Count > 0 && !f.InCave)
+                    if (RespawnEnemies && f.Families != null && f.Families.Count > 0 && !f.InCave)
                         Ctx.Runner.StartCoroutine(Placing(EnemiesAfterLoad(f)));
-                    if (_respawnEnemies.Value && f.Families != null && f.Families.Count > 0 && f.InCave)
+                    if (RespawnEnemies && f.Families != null && f.Families.Count > 0 && f.InCave)
                         Ctx.Runner.StartCoroutine(Placing(CaveEnemiesAfterLoad(f)));
                     Ctx.Runner.StartCoroutine(HoldUntilLoaded(f, after));
                     return;

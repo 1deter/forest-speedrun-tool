@@ -3129,3 +3129,12 @@ finish counts as a new best.
   becomes the panel at 0%. The one difference: the current split's band
   is the panel's yellow, not dark. Replaces the first of the two
   transparent layouts of 2026-12-13; COMPACT stays.
+- **A feature switched off never looks available** (author, 2026-12-22, after
+  the demo to the speedrun.com admin: a freecam chosen with Views off was "a
+  stuck camera rather than hiding or greying out the feature"; it "came off as
+  broken functionality rather than opted-out features"). As built (T-1250 to
+  T-1253, table in tasks/notes/T-1250.md): hidden everywhere, the search menu
+  and Edit HUD too, and nothing of it stays applied. Replays leave Views
+  (they were its since T-0786): they play whole with Views off, as WATCH is on
+  TIMES and ONLINE. The build thread's reading of "I wanted to showcase
+  replays, but I had views disabled", easy to turn round.

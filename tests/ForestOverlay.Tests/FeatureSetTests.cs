@@ -155,6 +155,50 @@ namespace ForestOverlay.Tests
         }
 
 
+        // T-1251: something several features use is there while any of them is on.
+        [Fact]
+        public void ASharedControlShowsWhileAnyOfItsFeaturesIsOn()
+        {
+            var s = new FeatureSet();
+            Assert.True(s.ShowsAny(0, true));                          // nobody's: always
+            Assert.False(s.ShowsAny(FeatureSet.Replays, true));
+            Assert.True(s.ShowsAny(FeatureSet.Replays, false));        // the run file hides nothing
+            s.Set(Feature.Views, true);
+            Assert.False(s.ShowsAny(FeatureSet.Replays, true));        // a replay is not Views'
+            s.Set(Feature.Online, true);
+            Assert.True(s.ShowsAny(FeatureSet.Replays, true));
+            s.Set(Feature.Online, false);
+            s.Set(Feature.Timing, true);
+            Assert.True(s.ShowsAny(FeatureSet.Replays, true));
+        }
+
+        [Fact]
+        public void EveryFeatureHasABitOfItsOwn()
+        {
+            Assert.Equal(0, FeatureSet.Bit(Feature.None));
+            int all = 0;
+            for (int i = 1; i <= FeatureSet.Count; i++)
+            {
+                int bit = FeatureSet.Bit((Feature)i);
+                Assert.Equal(0, all & bit);
+                all |= bit;
+            }
+        }
+
+        // T-1250: a plain config row of a feature that is off is not offered in the search menu.
+        [Theory]
+        [InlineData("Splits", Feature.Timing)]
+        [InlineData("DebugViews", Feature.Views)]
+        [InlineData("Paint", Feature.Paint)]
+        [InlineData("Inventory", Feature.Game)]
+        [InlineData("Community", Feature.Online)]
+        [InlineData("Hotkeys", Feature.None)]
+        [InlineData("Runs", Feature.None)]
+        public void AConfigSectionBelongsToItsFeature(string section, Feature f)
+        {
+            Assert.Equal(f, FeatureSet.OfSection(section));
+        }
+
         // T-0812 (mock T-0712-first-open): 760 px wide at 1080 p, the page under it drawn on a repaint only.
         [Fact]
         public void TheBoxIsTheMocksWidthAndThePageUnderItTakesNoInput()

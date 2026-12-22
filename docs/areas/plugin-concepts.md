@@ -88,9 +88,11 @@ concept before changing its feature. Where the code lives:
   Settings > GENERAL. The box is modal (shade, no page, dead tabs, no BACK; Enter and A
   only while it shows). A feature off has no tab, page, keys or HUD piece and does
   nothing: Timing = the timer / splits HUD and keys, timed spots time nothing, the
-  editor's timed rows (the practice file has no Runs tab since T-0762 stage 3); Views = colliders, run lines, replays (the Views
-  tab's RUN LINES and REPLAY pages, in the Dev build the Developer tab's speed graph and recordings, replay keys, HUD and bar); ticked back on, its
-  settings are as left. The run file has no such ticks and hides nothing. No Map tab
+  editor's timed rows (the practice file has no Runs tab since T-0762 stage 3), zones, the finish screen; Views = colliders, run lines, freecam (the Views
+  tab, in the Dev build the Developer tab's speed graph and recordings); ticked back on, its
+  settings are as left. A replay needs no Views: it is whole wherever WATCH is, on TIMES
+  (Timing) and ONLINE (Online), and only its look page is in Views (T-1251). What a
+  feature applies stops with it too: Game off = no god mode (T-1252). The run file has no such ticks and hides nothing. No Map tab
   in 1.0 (author: dropped in the UI pass; `MapModule` stays, tab and key not offered).
 - **A restart holds the clock and the player until the first input**
   (author, 2026-11-28, T-0497; `Data/RestartHold`, `PracticeRunModule.RestartHold.cs`).
