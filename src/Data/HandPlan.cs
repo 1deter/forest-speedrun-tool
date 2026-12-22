@@ -41,7 +41,7 @@ namespace ForestOverlay.Data
         }
 
         /// How many of an item the bag holds too many once the hands are
-        /// back. `bagAtLoad` = in the bag as the load left it, `inSlot` = the
+        /// back. `bagAtLoad` = in the save's bag, `inSlot` = the
         /// save has one in a slot beside those, `now` = bag and hands. What
         /// a hand held through the load, or put away after it, came from
         /// the bag of before the load, so it is one more than the save has.

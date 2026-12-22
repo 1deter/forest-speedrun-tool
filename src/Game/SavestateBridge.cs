@@ -801,6 +801,8 @@ namespace ForestOverlay.Game
 
             // From here the restore goes through: the load before it is over.
             LoadStep.RestoreStarting();
+            _bagLoaded = null;
+            LoadStep.BagLoaded = delegate(object loaded) { _bagLoaded = Bag(loaded); };
             Action going = GoingThrough;
             GoingThrough = null;
             if (going != null) going();
@@ -1989,8 +1991,7 @@ namespace ForestOverlay.Game
             }
 
             int[] saved = _slotIds.GetValue(inv) as int[];
-            // The bag as the load left it (TakeExtra).
-            Dictionary<int, int> bag = Bag(inv);
+            Dictionary<int, int> bag = _bagLoaded;
             int foreign = 0;
             string body = "";
             if (saved != null)
@@ -2094,6 +2095,9 @@ namespace ForestOverlay.Game
             done(sb.ToString());
         }
 
+        // The save's bag (LoadStep.BagLoaded); null: not read this restore.
+        private static Dictionary<int, int> _bagLoaded;
+
         private static Dictionary<int, int> Bag(object inv)
         {
             Dictionary<int, int> d = new Dictionary<int, int>();
@@ -2113,8 +2117,13 @@ namespace ForestOverlay.Game
         // book open), or put away after the load (a stick pulled out during
         // it swaps the axe into the loaded bag), it is one too many: two
         // plane axes (bridge, 2026-12-21). One each, of the hands' items only.
+        // `bag` is the save's, read before a key could take from it: read at
+        // the load's end it already missed an item pulled out in the frames
+        // between, and putting that back looked like one too many - the
+        // axe was gone (bridge, 2026-12-22).
         private string TakeExtra(object inv, Dictionary<int, int> bag, int[] saved, List<int> wanted, int foreign, Func<int, string> nameOf)
         {
+            if (bag == null) return "the save's bag not read, extra items not looked for";
             if (_removeItem == null || _possessed == null) return "";
             string taken = "";
             try

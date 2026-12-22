@@ -659,7 +659,12 @@ scenes that loaded, and a removal pass runs only when some came on.
   an equip still on its way to land, and puts away what neither the save
   nor the capture has (a lighter's put-away: up to 2 s). At the end
   `TakeExtra` takes back the one item too many a hand can bring into the
-  loaded bag (kept through the load, or swapped out after it). If a part of the
+  loaded bag (kept through the load, or swapped out after it). It counts
+  against the save's bag, read in the first step of the game's
+  `OnDeserialized` (`LoadStep.BagLoaded`): until that step a key takes from
+  the old bag, after it from the loaded one. Read at the load's end, an item
+  pulled out in between was already missing and its return was taken away -
+  the plane axe was gone (PC, 2026-12-22, item pressed 0.3 s in). If a part of the
   game's step is not found (a warning says which), the old way stands:
   matching hands are kept, others emptied, the game equips 1.5 s on. Captures inside
   a cutscene keep the game's timing; a Full load is unchanged, but its

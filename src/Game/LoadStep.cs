@@ -21,6 +21,11 @@ namespace ForestOverlay.Game
     // WHAT: a prefix on the coroutine's MoveNext remembers each one at its
     // start; RestoreStarting marks those as over, and a marked one ends at
     // its next step. Nothing is ended without an in-place restore.
+    //
+    // Its first step also builds the bag's lookup from the loaded list (IL):
+    // until then a key press takes from the bag of before the load, from
+    // then on out of the loaded one. BagLoaded is called right there, the
+    // one moment the bag is what the save has.
     // ------------------------------------------------------------------
     public static class LoadStep
     {
@@ -28,12 +33,16 @@ namespace ForestOverlay.Game
 
         private static ManualLogSource _log;
         private static Harmony _harmony;
-        private static FieldInfo _pc;
+        private static FieldInfo _pc, _this;
         private static readonly List<object> Running = new List<object>();
         private static readonly List<object> Over = new List<object>();
 
         /// Steps of an older load ended this launch (the bridge reads it).
         public static int Ended { get; private set; }
+
+        /// Called with the PlayerInventory once a load's bag is in, before
+        /// any key can take from it.
+        public static Action<object> BagLoaded;
 
         public static void Install(ManualLogSource log, string harmonyId)
         {
@@ -47,6 +56,7 @@ namespace ForestOverlay.Game
                 {
                     if (!nested[i].Name.StartsWith("<OnDeserialized>", StringComparison.Ordinal)) continue;
                     _pc = nested[i].GetField("$PC", Inst);
+                    _this = nested[i].GetField("$this", Inst);
                     step = _pc != null ? nested[i].GetMethod("MoveNext", Inst) : null;
                 }
                 if (step == null)
@@ -55,7 +65,8 @@ namespace ForestOverlay.Game
                     return;
                 }
                 _harmony = new Harmony(harmonyId + ".loadstep");
-                _harmony.Patch(step, prefix: new HarmonyMethod(typeof(LoadStep).GetMethod("Prefix", BindingFlags.Static | BindingFlags.NonPublic)));
+                _harmony.Patch(step, prefix: new HarmonyMethod(typeof(LoadStep).GetMethod("Prefix", BindingFlags.Static | BindingFlags.NonPublic)),
+                               postfix: new HarmonyMethod(typeof(LoadStep).GetMethod("Postfix", BindingFlags.Static | BindingFlags.NonPublic)));
             }
             catch (Exception ex) { _log.LogWarning("LoadStep: " + ex.Message); }
         }
@@ -66,6 +77,7 @@ namespace ForestOverlay.Game
             catch (Exception) { }
             Running.Clear();
             Over.Clear();
+            BagLoaded = null;
         }
 
         /// An in-place restore begins: the loads before it are over.
@@ -80,17 +92,25 @@ namespace ForestOverlay.Game
         }
 
         // false = the coroutine ends here. Never throws into the game.
-        private static bool Prefix(object __instance, ref bool __result)
+        private static bool Prefix(object __instance, ref bool __result, out bool __state)
         {
+            __state = false;
             try
             {
-                if ((int)_pc.GetValue(__instance) == 0) { Running.Add(__instance); return true; }
+                if ((int)_pc.GetValue(__instance) == 0) { __state = true; Running.Add(__instance); return true; }
                 if (!Over.Remove(__instance)) return true;
                 Ended++;
                 __result = false;
                 return false;
             }
             catch (Exception) { return true; }
+        }
+
+        private static void Postfix(object __instance, bool __state)
+        {
+            if (!__state || BagLoaded == null || _this == null) return;
+            try { BagLoaded(_this.GetValue(__instance)); }
+            catch (Exception ex) { _log.LogWarning("LoadStep: reading the loaded bag failed: " + ex.Message); }
         }
     }
 }

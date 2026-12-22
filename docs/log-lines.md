@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-300 prefixes from 1434 log calls.
+300 prefixes from 1435 log calls.
 
 ## `ActionRecorder`
 
@@ -1268,6 +1268,7 @@ Written by LoadStep.cs; warning.
 
 - warning `LoadStep: <ex.Message>`
 - warning `LoadStep: PlayerInventory.OnDeserialized's coroutine not found - a restart soon after another can hide and re-equip the hands.`
+- warning `LoadStep: reading the loaded bag failed: <ex.Message>`
 
 ## `Log copies`
 

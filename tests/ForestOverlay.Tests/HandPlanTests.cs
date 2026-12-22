@@ -15,6 +15,7 @@ namespace ForestOverlay.Tests
         [InlineData(1, false, 1, 0)]   // equipped from the bag
         [InlineData(20, false, 21, 1)] // a stick put away after the load
         [InlineData(20, false, 19, 0)] // used since
+        [InlineData(20, false, 20, 0)] // pulled out of the loaded bag and put away again
         public void TellsWhatTheBagHasTooMany(int bagAtLoad, bool inSlot, int now, int extra)
         {
             Assert.Equal(extra, HandPlan.TooMany(bagAtLoad, inSlot, now));
