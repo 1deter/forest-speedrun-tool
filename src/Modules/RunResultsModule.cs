@@ -842,7 +842,9 @@ namespace ForestOverlay.Modules
         /// run has finished; it moves by its body and sizes by its right edge.
         private void DrawResults(bool editing)
         {
-            bool real = Showing;
+            // The game's own Options page is open (title or pause menu): the card would sit over its
+            // rows, so it waits until the page closes, as the free widgets do (T-1270, T-0711).
+            bool real = Showing && !ForestOverlay.Game.OptionMenus.MenuOpen;
             bool picked = editing && _resultsCfg.Value && Host.Hud.Widgets.IsPicked(this);
             if (!editing && _resResizing != 0) EndResultsResize();
             if (!real && !picked)
