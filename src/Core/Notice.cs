@@ -31,6 +31,10 @@ namespace ForestOverlay.Core
         /// tab. Set once the host has its keys; "" = no cap and no jump.
         public Func<string> WindowKey;   // the window bind's name ("" unbound; "Shift + F2" a pair, T-0777)
 
+        /// Where the open menu's tab names begin, in screen pixels (0 = no menu up): set by
+        /// the window module; the notices stay clear of it (Data/NoticePlace).
+        public Func<float> TabsTop;
+
         /// A sentence, drawn as it is, for `seconds` (no short form).
         public void Show(string text, float seconds)
         {

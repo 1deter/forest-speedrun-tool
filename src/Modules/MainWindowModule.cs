@@ -65,6 +65,7 @@ namespace ForestOverlay.Modules
             _pauseEntry = new Game.PauseMenuEntry(ctx.Log, OpenFromPause, CloseFromPause, WindowShown, TextFocused, AskLeaveFocus);
             _pauseEntry.Install(OverlayPlugin.PluginGuid);
             Game.MenuShield.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            ctx.Notice.TabsTop = () => PanelOpen && _fullscreenNow && !BoxAloneNow ? MenuFrame.TabsTextTop(Screen.height) : 0f;   // T-1106
         }
 
         public override void Tick()

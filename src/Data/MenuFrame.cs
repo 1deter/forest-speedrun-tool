@@ -24,6 +24,8 @@ namespace ForestOverlay.Data
         /// The tab row is centred on this line, so a smaller tab size keeps the space above and below even.
         public const float TabCentre = 84.5f;
         public const float ContentTop = 126f;
+        /// Where the tab names begin, in screen pixels: the largest tab size's line (a notice stays above it).
+        public static float TabsTextTop(int screenH) { return (TabCentre - MenuTabs.Sizes[0] * 0.5f) * Scale(screenH); }
         /// A mock's pixels (the T-0712 stage, 1920x1080) in units.
         public const float PxPerUnit = 1.35f;
         public static float Units(float mockPx) { return mockPx / PxPerUnit; }
