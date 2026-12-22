@@ -2185,3 +2185,16 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   speedrun category ("all kind of irrelevant for quick runs"). Kept as is,
   named as a note on the moderators' page; no 1x tail, no fast-forward
   removal.
+
+## Answers 2026-12-19 / 22 (project thread: the website's UI pass, T-0961)
+
+Mock `docs/mocks/T-0961-site.html`; the build follows it once each page is accepted.
+
+- **The site's frame:** one header line (title, tabs RUNS / PRACTICE / COMPARE / INSTALL, account); RUNS is a list of categories and each board its own page; no subtext under a page title; a band always reaches the page's edge; no ALL difficulty; no "place when set" column (author, 2026-12-19).
+- **RUNS and PRACTICE stay two tabs with one search for both** (letters match in order, matched letters yellow, results under a band per kind), not one merged list (author, 2026-12-19).
+- **No file downloads on the site**: runs reach it by themselves, a runner handles no file (author, 2026-12-19).
+- **A spot's page:** one map for everyone, no background or layer options, no values panel; the replay bar is the tool's own minus what the site has not, its key row small under the bar; FULL SCREEN top right on the map, EXIT FULL SCREEN with its ESC cap in the same place; underground, the map follows the runner's layer and dims the rest (T-0965) (author, 2026-12-19).
+- **COMPARE stays for 1.0, as a retiming tool first** (replacing the moderators' retimers) and a comparison of videos second; frame rate, start, end and splits read automatically as far as that proves reliable - a server-side experiment the author judges afterwards (T-1279) (author, 2026-12-21 / 22).
+- **Directions on the site are paths and lists, not sentences:** where something is in the game reads as key, tab, row; features are bullets; no text that assumes the runner already knows (author, 2026-12-22: the sentence form "reads AI coded").
+- **INSTALL** has no ModAPI restart step: the installer is to place the patcher (T-1280). No big heading over a band of the same name, no link the footer already has (author, 2026-12-22).
+- **A runner's name** is the Steam name, or the speedrun.com name once linked; a changed name is fine as long as it stays tied to the same runner id (author, 2026-12-22).
