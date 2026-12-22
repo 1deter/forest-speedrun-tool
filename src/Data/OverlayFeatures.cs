@@ -173,6 +173,7 @@
                 case "Paint": return Shows(Feature.Paint, loaded);
                 case "Inventory": return Shows(Feature.Game, loaded);
                 case "Community": return Shows(Feature.Online, loaded);
+                case "100%": return Shows(Feature.Collect, loaded) && (!(key == "TimerLines" || key == "TotalsOnHud") || Shows(Feature.Timing, loaded));   // lines in the timer
                 case "Practice": return !Has(key, "Zone") || Shows(Feature.Timing, loaded);
                 case "Runs": break;
                 default: return true;

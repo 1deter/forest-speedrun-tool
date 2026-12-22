@@ -193,6 +193,8 @@ namespace ForestOverlay.Tests
         [InlineData("Paint", "Size", new[] { Feature.Paint })]
         [InlineData("Inventory", "ItemCaps", new[] { Feature.Game })]
         [InlineData("Community", "UpdateOnStartup", new[] { Feature.Online })]
+        [InlineData("100%", "TimerLines", new[] { Feature.Collect, Feature.Timing })]
+        [InlineData("100%", "TotalsOnHud", new[] { Feature.Collect, Feature.Timing })]
         [InlineData("Practice", "ZoneDisplay", new[] { Feature.Timing })]
         [InlineData("Runs", "CompareTo", new[] { Feature.Timing })]
         [InlineData("Runs", "AutoRestartAtEnd", new[] { Feature.Timing })]
