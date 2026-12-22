@@ -28,6 +28,8 @@ The dressed copy on 45c5a6e9 is without PR 142's later skin and dive lamp commit
 ## WATCH in the first-move wait at 45c5a6e9
 `ww.py 5`: 5 of 5 play, no exception, time scale 0 back after ESC. Five more owed, and not tried with other spots. The pictures `ww0`, `ww4` were not looked at.
 
+**The ArgumentOutOfRangeException came once in this session, but not there:** 19:45:31, a second or two after a WATCH ended (`Rep Stop` at the spot x1 meadow, no first-move wait), right after "Savestate after restoring start state of 'x1 meadow' in place", with 12 live enemies switched back on. `List<GameObject>.get_Item`, no game class in the plugin's log; no fuller stack found: no `output_log.txt` in the copy's folder. Copy of the whole log: `C:\ForestCopies\x3\out\log_45c5.txt`; held report `20261222_194531_000_532fedd0fc831831.zip`. Seen by us once before (14:37:55 the same day). About ten other WATCHes in this session ended without it.
+
 ## Not done, in this order
 1. `ww.py` five more, looking at the pictures.
 2. The lit lighter after a Full load: `full.py` with the `Lt` probe (`pc-2026-12-22-tester3f/run.md`, 5). In `full.py` the spot gets `restore = load`.
