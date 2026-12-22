@@ -1,0 +1,18 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : playerAnimatorControl::smoothDisableLayerNew
+
+=== playerAnimatorControl::smoothDisableLayerNew ===
+    IL_0000: newobj System.Void playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ldarg.1
+    IL_0008: stfld System.Int32 playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::l
+    IL_000d: ldloc.0
+    IL_000e: ldarg.0
+    IL_000f: stfld playerAnimatorControl playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::$this
+    IL_0014: ldloc.0
+    IL_0015: ret
+
+
+# 1 match(es)

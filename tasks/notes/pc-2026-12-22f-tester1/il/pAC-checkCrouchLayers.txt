@@ -1,0 +1,20 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : playerAnimatorControl::checkCrouchLayers
+
+=== playerAnimatorControl::checkCrouchLayers ===
+    IL_0000: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_0005: ldstr "crouch"
+    IL_000a: callvirt System.Single UnityEngine.Animator::GetFloat(System.String)
+    IL_000f: ldc.r4 5
+    IL_0014: ble.un IL_0027
+    IL_0019: ldarg.0
+    IL_001a: ldarg.0
+    IL_001b: ldc.i4.2
+    IL_001c: call System.Collections.IEnumerator playerAnimatorControl::smoothDisableLayerNew(System.Int32)
+    IL_0021: call UnityEngine.Coroutine UnityEngine.MonoBehaviour::StartCoroutine(System.Collections.IEnumerator)
+    IL_0026: pop
+    IL_0027: ret
+
+
+# 1 match(es)

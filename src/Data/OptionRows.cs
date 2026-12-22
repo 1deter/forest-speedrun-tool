@@ -150,6 +150,14 @@ namespace ForestOverlay.Data
             return -1;
         }
 
+        /// Whether the game's Esc / Back is ours (hidden from the game): a list is open, a slider's number is
+        /// typed (T-1038), this frame's Esc was already taken, or our Esc key event closed a list or a typing
+        /// in the last 2 frames (the game reads the same Esc a frame later).
+        public static bool EscOurs(bool listOpen, bool typing, bool takenThisFrame, int closedFrame, int nowFrame)
+        {
+            return listOpen || typing || takenThisFrame || Fresh(closedFrame, nowFrame, 2);
+        }
+
         /// True when the module has drawn within `lapse` frames: only then may it hold a press or a list.
         public static bool Fresh(int stampFrame, int nowFrame, int lapse)
         {
