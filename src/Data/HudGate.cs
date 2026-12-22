@@ -62,12 +62,14 @@ namespace ForestOverlay.Data
             return loading ? HudScreen.Load : HudScreen.Play;
         }
 
-        /// The game's loading screen is up (not the title, where Game/GameLoading.Now reads true
-        /// too): it stays up until a frame after Scene.FinishGameLoad, seconds after the player
-        /// exists (PC read 2026-12-22). A restart then is refused (T-1139).
-        public static bool LoadScreenUp(bool loading, bool atTitle)
+        /// The game's loading screen is up: it stays up until a frame after Scene.FinishGameLoad,
+        /// seconds after the player exists (PC read 2026-12-22). At the title Game/GameLoading.Now
+        /// reads true while idle too, so there only the scene load under way counts
+        /// (`operationRunning`: a load from the title shows the title scene for its first
+        /// seconds). A restart then is refused (T-1139).
+        public static bool LoadScreenUp(bool loading, bool atTitle, bool operationRunning)
         {
-            return ScreenOf(loading, atTitle, false) == HudScreen.Load;
+            return loading && (!atTitle || operationRunning);
         }
 
         /// An attempt is open: run mode is on (RunMode.Active) and an attempt

@@ -146,10 +146,12 @@ namespace ForestOverlay.Tests
         [Fact]
         public void The_loading_screen_is_up_while_the_game_loads_away_from_the_title()
         {
-            Assert.True(HudGate.LoadScreenUp(true, false));    // a load: a restart waits for it (T-1139)
-            Assert.False(HudGate.LoadScreenUp(true, true));    // the idle title reads loading too
-            Assert.False(HudGate.LoadScreenUp(false, false));  // play
-            Assert.False(HudGate.LoadScreenUp(false, true));
+            Assert.True(HudGate.LoadScreenUp(true, false, false));   // a load: a restart waits for it (T-1139)
+            Assert.True(HudGate.LoadScreenUp(true, false, true));
+            Assert.False(HudGate.LoadScreenUp(true, true, false));   // the idle title reads loading too
+            Assert.True(HudGate.LoadScreenUp(true, true, true));     // a load from the title, its scene still the title's
+            Assert.False(HudGate.LoadScreenUp(false, false, false)); // play
+            Assert.False(HudGate.LoadScreenUp(false, true, false));
         }
 
         [Fact]

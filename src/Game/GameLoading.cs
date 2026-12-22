@@ -59,6 +59,22 @@ namespace ForestOverlay.Game
             }
         }
 
+        /// The game's scene load (LevelLoadingOperation) is under way: unlike Now, false at the
+        /// idle title, true while a load from the title still shows the title scene (T-1139).
+        public static bool OperationRunning
+        {
+            get
+            {
+                if (!_resolved) Resolve();
+                try
+                {
+                    AsyncOperation op = _operation != null ? _operation() as AsyncOperation : null;
+                    return op != null && !op.isDone;
+                }
+                catch (Exception) { return false; }
+            }
+        }
+
         private static bool Read()
         {
             if (!_resolved) Resolve();

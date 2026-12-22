@@ -586,9 +586,10 @@ namespace ForestOverlay.Modules
             if (!runStart && Ctx.Run.Refuse("restart", RestartWhat())) { _status = _refusedByRun = Ctx.Run.RefusedText("Restart"); return; }
             // The game's own load still on screen: a restore over it once left the loading screen up
             // for good (tester-1, T-1139). Refused before anything closes, said under the button.
-            if (HudGate.LoadScreenUp(GameLoading.Now, PlayerRef.AtTitleScreen))
+            if (HudGate.LoadScreenUp(GameLoading.Now, PlayerRef.AtTitleScreen, GameLoading.OperationRunning))
             {
                 _status = StillLoading;
+                _refusedByRun = "the game's loading screen is still up";   // the bridge's restart reports it (TAS waits on it)
                 Ctx.Log.LogInfo("Restart '" + s.Id + "': refused, the game's loading screen is still up.");
                 return;
             }
