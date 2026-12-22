@@ -84,6 +84,7 @@ namespace ForestOverlay.Game
                 return null;
             }
             CopyPropertyBlocks(src, body);
+            PlayerBodyHide.ShowOnCopy(src, body);
             r.MapHeld(src.transform, body.transform);
             r.Anim = body.GetComponent<Animator>();
             r.Renderers = body.GetComponentsInChildren<Renderer>(true).Length;
@@ -291,6 +292,7 @@ namespace ForestOverlay.Game
                 {
                     copy.name = live.name;
                     Strip(copy);
+                    PlayerBodyHide.ShowOnCopy(live, copy);
                     if (Remaining(copy) > 0) { UnityEngine.Object.Destroy(temp); return; }
                     copy.SetActive(false);
                     copy.transform.SetParent(copyTarget, false);
