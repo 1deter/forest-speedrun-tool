@@ -62,6 +62,14 @@ namespace ForestOverlay.Data
             return loading ? HudScreen.Load : HudScreen.Play;
         }
 
+        /// The game's loading screen is up (not the title, where Game/GameLoading.Now reads true
+        /// too): it stays up until a frame after Scene.FinishGameLoad, seconds after the player
+        /// exists (PC read 2026-12-22). A restart then is refused (T-1139).
+        public static bool LoadScreenUp(bool loading, bool atTitle)
+        {
+            return ScreenOf(loading, atTitle, false) == HudScreen.Load;
+        }
+
         /// An attempt is open: run mode is on (RunMode.Active) and an attempt
         /// started and has not ended (RunMode.AttemptOpen; a reset, a death, a
         /// finish, an abort or the title screen closes it). Shows' inAttempt.
