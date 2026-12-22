@@ -394,7 +394,8 @@ namespace ForestOverlay.Core
             bool hot = offers && GUI.enabled && !AnyOpen && row.Contains(WinPx.Mouse);
             bool dim = DimEmpty && _selected < 0;
             Color tint = !GUI.enabled || dim ? MenuRows.Grey : hot ? MenuRows.Hover : MenuRows.White;
-            Tinted(new Rect(vx, row.y, right - side - ChevronGap - vx, row.height), _value, _inValue, tint);
+            float room = right - side - ChevronGap - vx;
+            Tinted(new Rect(vx, row.y, room, row.height), Fitted(_value, room), _inValue, tint);
             if (offers) Chevron.Draw(right - side * 0.5f, row.y + row.height * 0.5f, side, GUI.enabled ? (hot ? MenuRows.Hover : MenuRows.Grey) : MenuRows.Faint, ChevronDir.Down);
         }
 
@@ -533,7 +534,7 @@ namespace ForestOverlay.Core
             float ch = _size + 4f;
             // Ctrl+A selected the typed letters (T-0998): they sit on the selection tint until Backspace or a letter
             if (typed && _pick.AllSelected) MenuRows.Fill(new Rect(vr - vw - 1f, row.y + (row.height - ch) * 0.5f, vw + 2f, ch), MenuRows.SelectionTint);
-            if (c != GUIContent.none) Tinted(new Rect(vx, row.y, vr - vx, row.height), c, _inValue, typed ? MenuRows.White : MenuRows.Grey);
+            if (c != GUIContent.none) Tinted(new Rect(vx, row.y, vr - vx, row.height), typed ? c : Fitted(c, vr - vx), _inValue, typed ? MenuRows.White : MenuRows.Grey);
             if (MenuRows.CaretOn && !_pick.NoFilter) MenuRows.Fill(new Rect(vr + 2f, row.y + (row.height - ch) * 0.5f, Mathf.Max(MenuRows.Px, 1.5f), ch), MenuRows.Yellow);
         }
 
@@ -541,6 +542,32 @@ namespace ForestOverlay.Core
         private const float BandPad = 6f, CaretW = 6f, MarkGap = 12f;
 
         private float ValueWidth(GUIContent c) { return WinPx.CalcSize(_inValue, c).x; }
+
+        // The value as it fits `room`: itself, or cut with "..." (a capped row, MaxWidth: Edit HUD's
+        // profile name; PC tester 2026-12-22, T-1144). The cut is kept until the text or room changes.
+        private GUIContent Fitted(GUIContent c, float room)
+        {
+            if (c == null || string.IsNullOrEmpty(c.text) || ValueWidth(c) <= room + 0.5f) return c;
+            if (!ReferenceEquals(c.text, _cutFor) || Mathf.Abs(room - _cutRoom) > 0.5f || _cutSize != _size || _cutK != WinPx.K)
+            {
+                _cutFor = c.text;
+                _cutRoom = room;
+                _cutSize = _size;
+                _cutK = WinPx.K;
+                if (_textWidth == null) _textWidth = TextWidth;
+                _cut.text = TextCut.Ellipsis(c.text, room, _textWidth);
+            }
+            return _cut;
+        }
+
+        private float TextWidth(string t) { _measure.text = t; return ValueWidth(_measure); }
+
+        private readonly GUIContent _cut = new GUIContent(""), _measure = new GUIContent("");
+        private string _cutFor;
+        private float _cutRoom;
+        private int _cutSize = -1;
+        private float _cutK;
+        private System.Func<string, float> _textWidth;
 
         /// The thin chevron's side for a row `rowH` high (a row that draws its own closed value: the game's
         /// option rows, T-0780).
