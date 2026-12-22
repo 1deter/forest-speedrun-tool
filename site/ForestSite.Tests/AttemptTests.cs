@@ -1812,6 +1812,7 @@ public sealed class AttemptTests : IDisposable
             System.Text.Json.Nodes.JsonNode Json(object o) => System.Text.Json.JsonSerializer.SerializeToNode(o)!;
             var opened = Json(a.CategoryBoardView("any", Attempts.DefaultBoard, null, Runner2));
             Assert.Equal(("Normal", 2, "Any%"), ((string)opened["difficulty"], (int)opened["runners"], (string)opened["category"]!["name"]));
+            Assert.Equal("Normal", (string)Json(a.CategoryBoardView("any", "Creative", null, null))["difficulty"]);
             string line = Json(a.CategoryList(Runner2, null)).ToJsonString();
             Assert.Equal("[{\"id\":\"any\",\"name\":\"Any%\",\"runners\":2,\"latest\":\"" + Json(a.CategoryBoardView("any", "Normal", null, null))["runs"]![1]!["at"] +
                          "\",\"record\":{\"ms\":2500,\"by\":\"" + Runner + "\"},\"pb\":{\"ms\":2800,\"rank\":2}}]", line);

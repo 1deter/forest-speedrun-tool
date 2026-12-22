@@ -672,7 +672,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// default, else Normal).
     private BoardOf SiteBoard(string categoryId, string difficulty, string view, string runner, int max)
     {
-        bool open = difficulty == DefaultBoard;
+        bool open = difficulty is DefaultBoard or RunPreset.CreativeName;   // Creative has no board of its own
         var b = CategoryBoardOf(categoryId, open ? null : difficulty, view, runner, max);
         if (b == null || b.Offered.Length == 0) return b;
         if (b.Category.Source.Length > 0)

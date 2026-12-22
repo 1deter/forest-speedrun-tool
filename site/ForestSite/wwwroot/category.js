@@ -46,8 +46,8 @@ async function categoryPage(id) {
   /// Difficulty and order as words; on a phone the difficulty is a value that opens its list in place.
   function picks() {
     const others = b.difficulties.filter(d => d !== b.difficulty);
-    const opts = el("div", { class: "opts", hidden: "" }, others.map(d => el("a", { href: link(d, order) }, d)));
-    const val = el("button", { class: "val dif", type: "button", "aria-expanded": "false", "aria-label": "Difficulty: " + b.difficulty, onclick: () => {
+    const opts = el("div", { class: "opts", hidden: "" }, others.map(d => el("a", { "data-key": "val", href: link(d, order) }, d)));
+    const val = el("button", { class: "val dif", type: "button", "data-key": "val", "aria-expanded": "false", "aria-label": "Difficulty: " + b.difficulty, onclick: () => {
       opts.hidden = !opts.hidden;
       val.classList.toggle("open", !opts.hidden);
       val.setAttribute("aria-expanded", String(!opts.hidden));
@@ -84,8 +84,8 @@ async function categoryPage(id) {
     empty ? el("div", { class: "empty" }, "No runs yet. A finished run in run mode sets the first time.")
       : [el("div", { class: "board" },
           el("div", { class: "bhead" }, cell("rk", "#"), cell("", "RUNNER"), cell("tm", "TIME"), cell("dt", "DATE")),
-          b.runs.map(row)),
-        el("div", { class: "srcfoot" }, src("act"))]);
+          b.runs.map(row))],
+    el("div", { class: "srcfoot" }, src("act")));
   view.dataset.board = id;
   if (key) [...view.querySelectorAll("[data-key]")].find(e => e.dataset.key === key)?.focus({ preventScroll: true });
 }
