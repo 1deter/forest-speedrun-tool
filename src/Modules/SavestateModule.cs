@@ -825,6 +825,7 @@ namespace ForestOverlay.Modules
         private void FullLoad(SavestateFile f, string what, Action<string> done)
         {
             Ctx.Practice.Mark("savestate restore (load)");
+            ReplayEnemies.StateRestored();   // a replay's hold on the enemies ends before the restore rebuilds them
             PickupKeeper.Armed = true;
             CloseMenuBeforeLoad();
             _greebles.Restore(f.Greebles, false);
@@ -966,6 +967,7 @@ namespace ForestOverlay.Modules
             bool transformRunning = Ctx.Events != null && Ctx.Events.CutsceneRunning == MeganKeeper.TransformEvent;
             bool meganSeated = file != null && _megan.LiveSeated();
             Ctx.Practice.Mark("savestate restore (in place)");
+            ReplayEnemies.StateRestored();   // a replay's hold on the enemies ends before the restore rebuilds them
             PickupKeeper.Armed = true;
             BossHold.Arm();
             CaveMapRedraw.Arm();
@@ -1317,7 +1319,7 @@ namespace ForestOverlay.Modules
                 else Ctx.Log.LogWarning("Savestate " + line);
                 if (r.Ok) Ctx.Runner.StartCoroutine(LogAreas(file));
                 if (r.Ok) Ctx.Runner.StartCoroutine(SyncSun("restore " + what));
-                if (r.Ok) Ctx.Runner.StartCoroutine(AfterInPlace(what, _respawnEnemies.Value, familiesBefore, file, familiesNow, OlderThanNewest()));
+                if (r.Ok) Ctx.Runner.StartCoroutine(Placing(AfterInPlace(what, _respawnEnemies.Value, familiesBefore, file, familiesNow, OlderThanNewest())));
                 // A file from another world: the scene load re-created every
                 // placed pickup taken before the capture, as in a Full load (T-0066).
                 SavestateFile otherWorld = r.Ok && file != null && file.Pickups != null && file.Pickups.Count > 0 &&
@@ -1547,6 +1549,23 @@ namespace ForestOverlay.Modules
         // enemy setup that dies partway and leaves no cannibals at all (fix
         // list 2). One log line when it is done.
         private const float EnemyCheckDelay = 6f;
+
+        /// Runs a restore's enemy steps with EnemyKeeper.Restoring up from this call (the
+        /// restore's own frame, before its continuation) until they are through, however
+        /// they end (T-1152: a replay freezes the live enemies only after it).
+        private IEnumerator Placing(IEnumerator run)
+        {
+            int token = EnemyKeeper.PlacingBegin();
+            while (true)
+            {
+                bool more;
+                try { more = run.MoveNext(); }
+                catch (Exception) { EnemyKeeper.PlacingEnd(token); throw; }
+                if (!more) break;
+                yield return run.Current;
+            }
+            EnemyKeeper.PlacingEnd(token);
+        }
 
         // T-1046: the captured surface families start at once (`familiesNow`,
         // the game's own setup held meanwhile), so the cannibals stand where
@@ -1996,9 +2015,9 @@ namespace ForestOverlay.Modules
                     if (f.CutsceneAt >= 0f && RideCutsceneAt(f) < 0f && !DoorCutscene(f))
                         Ctx.Runner.StartCoroutine(FastForwardCutscene(f, cutsceneStarts, "'" + f.Name + "'"));
                     if (_respawnEnemies.Value && f.Families != null && f.Families.Count > 0 && !f.InCave)
-                        Ctx.Runner.StartCoroutine(EnemiesAfterLoad(f));
+                        Ctx.Runner.StartCoroutine(Placing(EnemiesAfterLoad(f)));
                     if (_respawnEnemies.Value && f.Families != null && f.Families.Count > 0 && f.InCave)
-                        Ctx.Runner.StartCoroutine(CaveEnemiesAfterLoad(f));
+                        Ctx.Runner.StartCoroutine(Placing(CaveEnemiesAfterLoad(f)));
                     Ctx.Runner.StartCoroutine(HoldUntilLoaded(f, after));
                     return;
                 }
@@ -2755,6 +2774,7 @@ namespace ForestOverlay.Modules
             if (MustLoad(f, what))
             {
                 Ctx.Practice.Mark("savestate restore (load)");
+                ReplayEnemies.StateRestored();   // as FullLoad: before the load spawns anything
                 PickupKeeper.Armed = true;
                 CloseMenuBeforeLoad();
                 _greebles.Restore(f.Greebles, false);
@@ -2882,6 +2902,7 @@ namespace ForestOverlay.Modules
             if (s.StartRestoreWithLoad || MustLoad(f, what))
             {
                 Ctx.Practice.Mark("savestate restore (load)");
+                ReplayEnemies.StateRestored();   // as FullLoad: before the load spawns anything
                 PickupKeeper.Armed = true;
                 CloseMenuBeforeLoad();
                 _greebles.Restore(f.Greebles, false);

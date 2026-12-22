@@ -56,6 +56,10 @@ namespace ForestOverlay.Data
     //   keys|<end>|<end>|...                the game's action ends (T-0344, Data/InputTracks):
     //   kc|<t>|<i>=<0|1>|...                the ends that went down (1) / up (0) at t
     //   qs|<t>|<id1>|<id2>|<id3>|<id4>      the backpack's 1-4 hotkey items when they changed
+    //   xs / x / xp / xk / xf / xy / xe / xl / xfull   everyone but the player (T-1074; Data/ActorTrack
+    //                                       holds the lines): the cannibals near the runner and
+    //                                       the boss, as changes. None = none recorded.
+    //   w|<t>|<kind>|<x>|<y>|<z>|<index>|<by>   a breakable broke (a cave panel)
     //   perf|1|<ms> ...                    the run's performance summary (T-0953; Data/PerfSummary
     //                                       holds the lines: perf, perf.sys, perf.set, perf.area,
     //                                       perf.split, perf.hist, perf.hitch, perf.lost, perf.load,
@@ -232,21 +236,14 @@ namespace ForestOverlay.Data
                     AnimLayerKey k = an.LayerKeys[i];
                     AnimLayerState st = k.S;
                     sb.Append("ak|").Append(F(k.T)).Append('|').Append(k.Layer.ToString(CultureInfo.InvariantCulture)).Append('|');
-                    if (st.Hash == 0) { sb.Append('-').Append(NL); continue; }
-                    sb.Append(st.Hash.ToString(CultureInfo.InvariantCulture)).Append('|').Append(F(st.Time)).Append('|')
-                      .Append(F4(st.Rate)).Append('|').Append(F(st.Weight)).Append('|').Append(F(st.WeightRate));
-                    if (st.Next != 0)
-                        sb.Append('|').Append(st.Next.ToString(CultureInfo.InvariantCulture)).Append('|').Append(F(st.NextTime))
-                          .Append('|').Append(F4(st.NextRate)).Append('|').Append(F(st.P)).Append('|').Append(F(st.PRate));
+                    AppendLayerState(sb, st);
                     sb.Append(NL);
                 }
                 for (int i = 0; i < an.FloatKeys.Count; )
                 {
                     float t = an.FloatKeys[i].T;
                     sb.Append("af|").Append(F(t));
-                    for (; i < an.FloatKeys.Count && an.FloatKeys[i].T == t; i++)
-                        sb.Append('|').Append(an.FloatKeys[i].Index.ToString(CultureInfo.InvariantCulture))
-                          .Append('=').Append(F(an.FloatKeys[i].Value)).Append(':').Append(F(an.FloatKeys[i].Rate));
+                    for (; i < an.FloatKeys.Count && an.FloatKeys[i].T == t; i++) AppendFloatKey(sb, an.FloatKeys[i]);
                     sb.Append(NL);
                 }
                 for (int i = 0; i < an.YawKeys.Count; i++)
@@ -263,9 +260,67 @@ namespace ForestOverlay.Data
 
             if (attempt.Keys != null) attempt.Keys.Write(sb, NL);
             if (attempt.QuickSlots != null) attempt.QuickSlots.Write(sb, NL);
+            if (attempt.Actors != null && !attempt.Actors.Empty) attempt.Actors.Write(sb, NL);
             if (attempt.Perf != null) sb.Append(attempt.Perf.Write().Replace("\n", NL.ToString()));
 
             return sb.ToString();
+        }
+
+        /// A layer's state as the fields after `ak|<t>|<layer>|` (the
+        /// actors' `xk` lines carry the same): "-" = off, else hash, time,
+        /// rate, weight, weight rate and, in a crossfade, the next state's five.
+        internal static void AppendLayerState(StringBuilder sb, AnimLayerState st)
+        {
+            if (st.Hash == 0) { sb.Append('-'); return; }
+            sb.Append(st.Hash.ToString(CultureInfo.InvariantCulture)).Append('|').Append(F(st.Time)).Append('|')
+              .Append(F4(st.Rate)).Append('|').Append(F(st.Weight)).Append('|').Append(F(st.WeightRate));
+            if (st.Next != 0)
+                sb.Append('|').Append(st.Next.ToString(CultureInfo.InvariantCulture)).Append('|').Append(F(st.NextTime))
+                  .Append('|').Append(F4(st.NextRate)).Append('|').Append(F(st.P)).Append('|').Append(F(st.PRate));
+        }
+
+        /// One float key as `|<index>=<value>:<rate>`.
+        internal static void AppendFloatKey(StringBuilder sb, AnimFloatKey k)
+        {
+            sb.Append('|').Append(k.Index.ToString(CultureInfo.InvariantCulture))
+              .Append('=').Append(F(k.Value)).Append(':').Append(F(k.Rate));
+        }
+
+        /// The layer state whose fields start at p[at] (AppendLayerState's).
+        /// Off ("-") or too few fields = the off state.
+        internal static AnimLayerState ParseLayerState(string[] p, int at)
+        {
+            AnimLayerState s = new AnimLayerState();
+            int h;
+            if (p.Length < at + 5 || p[at] == "-" || !int.TryParse(p[at], NumberStyles.Integer, CultureInfo.InvariantCulture, out h)) return s;
+            s.Hash = h;
+            s.Time = P(p[at + 1]); s.Rate = P(p[at + 2]); s.Weight = P(p[at + 3]); s.WeightRate = P(p[at + 4]);
+            int nx;
+            if (p.Length >= at + 10 && int.TryParse(p[at + 5], NumberStyles.Integer, CultureInfo.InvariantCulture, out nx))
+            {
+                s.Next = nx;
+                s.NextTime = P(p[at + 6]); s.NextRate = P(p[at + 7]); s.P = P(p[at + 8]); s.PRate = P(p[at + 9]);
+            }
+            return s;
+        }
+
+        /// The float keys from p[from] on (AppendFloatKey's), all at time t.
+        internal static void ParseFloatKeys(string[] p, int from, float t, AnimTrack into)
+        {
+            for (int c = from; c < p.Length; c++)
+            {
+                int eq = p[c].IndexOf('=');
+                int idx;
+                if (eq <= 0 || !int.TryParse(p[c].Substring(0, eq), NumberStyles.Integer, CultureInfo.InvariantCulture, out idx)) continue;
+                if (idx < 0 || idx >= into.Floats.Length) continue;
+                string v = p[c].Substring(eq + 1);
+                int colon = v.IndexOf(':');
+                AnimFloatKey fk;
+                fk.T = t; fk.Index = idx;
+                fk.Value = P(colon < 0 ? v : v.Substring(0, colon));
+                fk.Rate = colon < 0 ? 0f : P(v.Substring(colon + 1));
+                into.AddFloatKey(fk);
+            }
         }
 
         private static void V(StringBuilder sb, Vector3 v)
@@ -440,38 +495,13 @@ namespace ForestOverlay.Data
                         AnimLayerKey k = new AnimLayerKey();
                         k.T = P(p[1]);
                         k.Layer = layer;
-                        int h;
-                        if (p[3] != "-" && p.Length >= 8 && int.TryParse(p[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out h))
-                        {
-                            k.S.Hash = h;
-                            k.S.Time = P(p[4]); k.S.Rate = P(p[5]); k.S.Weight = P(p[6]); k.S.WeightRate = P(p[7]);
-                            int nx;
-                            if (p.Length >= 13 && int.TryParse(p[8], NumberStyles.Integer, CultureInfo.InvariantCulture, out nx))
-                            {
-                                k.S.Next = nx;
-                                k.S.NextTime = P(p[9]); k.S.NextRate = P(p[10]); k.S.P = P(p[11]); k.S.PRate = P(p[12]);
-                            }
-                        }
+                        k.S = ParseLayerState(p, 3);
                         a.Anim.AddLayerKey(k);
                     }
                 }
                 else if (p[0] == "af" && p.Length >= 3 && a.Anim != null)
                 {
-                    float t = P(p[1]);
-                    for (int c = 2; c < p.Length; c++)
-                    {
-                        int eq = p[c].IndexOf('=');
-                        int idx;
-                        if (eq <= 0 || !int.TryParse(p[c].Substring(0, eq), NumberStyles.Integer, CultureInfo.InvariantCulture, out idx)) continue;
-                        if (idx < 0 || idx >= a.Anim.Floats.Length) continue;
-                        string v = p[c].Substring(eq + 1);
-                        int colon = v.IndexOf(':');
-                        AnimFloatKey fk;
-                        fk.T = t; fk.Index = idx;
-                        fk.Value = P(colon < 0 ? v : v.Substring(0, colon));
-                        fk.Rate = colon < 0 ? 0f : P(v.Substring(colon + 1));
-                        a.Anim.AddFloatKey(fk);
-                    }
+                    ParseFloatKeys(p, 2, P(p[1]), a.Anim);
                 }
                 else if (p[0] == "ay" && p.Length >= 3 && a.Anim != null)
                 {
@@ -496,6 +526,11 @@ namespace ForestOverlay.Data
                 {
                     if (a.QuickSlots == null) a.QuickSlots = new QuickSlotTrack();
                     a.QuickSlots.Parse(p);
+                }
+                else if (ActorSet.IsLine(p[0]))
+                {
+                    if (a.Actors == null) a.Actors = new ActorSet();
+                    a.Actors.Parse(p);
                 }
                 else if (p[0] == "s" && p.Length >= 6)
                 {

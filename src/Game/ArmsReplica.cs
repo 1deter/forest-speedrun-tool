@@ -160,33 +160,40 @@ namespace ForestOverlay.Game
         public void PoseLayers(ForestOverlay.Data.AnimLayerState[] layers, int[] floatHashes, float[] floats)
         {
             if (Anim == null) return;
-            int n = Math.Min(layers.Length, Anim.layerCount);
+            Pose(Anim, layers, floatHashes, floats);
+            LeftHand(layers);
+        }
+
+        /// The same for any copy's animator: an enemy's or an animal's too (Game/ActorReplica).
+        public static void Pose(Animator anim, ForestOverlay.Data.AnimLayerState[] layers, int[] floatHashes, float[] floats)
+        {
+            if (anim == null) return;
+            int n = Math.Min(layers.Length, anim.layerCount);
             bool fade = false;
             for (int l = 0; l < n; l++)
             {
                 ForestOverlay.Data.AnimLayerState s = layers[l];
                 // Hash 0 = the layer was off in the recording.
-                if (s.Hash == 0) { if (l > 0) Anim.SetLayerWeight(l, 0f); continue; }
-                if (l > 0) Anim.SetLayerWeight(l, s.Weight);
-                Anim.Play(s.Hash, l, s.Time - Step * s.Rate);
+                if (s.Hash == 0) { if (l > 0) anim.SetLayerWeight(l, 0f); continue; }
+                if (l > 0) anim.SetLayerWeight(l, s.Weight);
+                anim.Play(s.Hash, l, s.Time - Step * s.Rate);
                 if (s.Next != 0) fade = true;
             }
             int nf = Math.Min(floatHashes.Length, floats.Length);
-            for (int k = 0; k < nf; k++) Anim.SetFloat(floatHashes[k], floats[k]);
-            Anim.speed = 1f;
-            Anim.Update(0f);
+            for (int k = 0; k < nf; k++) anim.SetFloat(floatHashes[k], floats[k]);
+            anim.speed = 1f;
+            anim.Update(0f);
             if (fade)
                 for (int l = 0; l < n; l++)
                 {
                     ForestOverlay.Data.AnimLayerState s = layers[l];
                     if (s.Hash == 0 || s.Next == 0) continue;
                     float p = Mathf.Clamp(s.P, 0.01f, 0.999f);
-                    float len = Mathf.Max(0.01f, Anim.GetCurrentAnimatorStateInfo(l).length);
-                    Anim.CrossFade(s.Next, Step / p / len, l, s.NextTime - Step * s.NextRate);
+                    float len = Mathf.Max(0.01f, anim.GetCurrentAnimatorStateInfo(l).length);
+                    anim.CrossFade(s.Next, Step / p / len, l, s.NextTime - Step * s.NextRate);
                 }
-            Anim.Update(Step);
-            Anim.speed = 0f;
-            LeftHand(layers);
+            anim.Update(Step);
+            anim.speed = 0f;
         }
 
         // What the left hand holds hangs under one object (leftHandHeld) the

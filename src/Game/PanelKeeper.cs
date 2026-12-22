@@ -22,6 +22,8 @@ namespace ForestOverlay.Game
     // in-place restore leaves Health alone, and a destroyed scene object
     // cannot be brought back by the serializer (like a taken pickup).
     //
+    // (Not quite every panel: 36 are outside the list, T-1090 below.)
+    //
     // WHAT: the capture lists every live panel's health by position
     // (`panels` header). While armed (savestates in use this session, as
     // PickupKeeper), a prefix on CutDown first copies the whole panel,
@@ -58,6 +60,7 @@ namespace ForestOverlay.Game
         {
             public GameObject Spare;
             public Transform Parent;
+            public bool HadParent;        // Parent was set: gone later = its scene unloaded
             public Vector3 LocalPosition;
             public Quaternion LocalRotation;
             public Vector3 LocalScale;
@@ -105,6 +108,7 @@ namespace ForestOverlay.Game
 
         public void Install(string harmonyId)
         {
+            Current = this;
             BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             BindingFlags stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
@@ -118,6 +122,7 @@ namespace ForestOverlay.Game
             _planks = planks.GetField("Planks", inst);
 
             MethodInfo cutDown = _woodType.GetMethod("CutDown", inst, null, Type.EmptyTypes, null);
+            _cutDown = cutDown;
             MethodInfo hit = _woodType.GetMethod("Hit", inst, null, new[] { typeof(int) }, null);
             MethodInfo localizedHit = null;
             MethodInfo[] all = _woodType.GetMethods(inst);
@@ -133,6 +138,12 @@ namespace ForestOverlay.Game
             try
             {
                 _harmony = new Harmony(harmonyId + ".panels");
+                if (!_sceneHooks)
+                {
+                    UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+                    UnityEngine.SceneManagement.SceneManager.sceneUnloaded += OnSceneUnloaded;
+                    _sceneHooks = true;
+                }
                 _harmony.Patch(cutDown, new HarmonyMethod(typeof(PanelKeeper).GetMethod("CutDownPrefix",
                     BindingFlags.Static | BindingFlags.NonPublic)));
                 HarmonyMethod record = new HarmonyMethod(typeof(PanelKeeper).GetMethod("RecordPrefix",
@@ -151,8 +162,17 @@ namespace ForestOverlay.Game
 
         public void Uninstall()
         {
+            if (ReferenceEquals(Current, this)) Current = null;
             try { if (_harmony != null) _harmony.UnpatchSelf(); }
             catch (Exception) { }
+            if (_sceneHooks)
+            {
+                UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+                UnityEngine.SceneManagement.SceneManager.sceneUnloaded -= OnSceneUnloaded;
+                _sceneHooks = false;
+            }
+            UnlistedPanels.Clear();
+            _unlistedScanned = false;
             KeptList.Clear();
             Looks.Clear();
             Copied.Clear();
@@ -237,6 +257,7 @@ namespace ForestOverlay.Game
                 Kept k = new Kept();
                 k.Spare = UnityEngine.Object.Instantiate(go, _holder.transform) as GameObject;
                 k.Parent = t.parent;
+                k.HadParent = t.parent != null;
                 k.LocalPosition = t.localPosition;
                 k.LocalRotation = t.localRotation;
                 k.LocalScale = t.localScale;
@@ -260,6 +281,57 @@ namespace ForestOverlay.Game
             }
         }
 
+        // --- a replay's breaks (T-1075) ---------------------------------------------------
+
+        private static MethodInfo _cutDown;
+
+        /// The installed keeper, for a replay (Modules/PracticeRunModule.Actors).
+        public static PanelKeeper Current;
+
+        /// A break made now can be put back: the spare copy is taken only
+        /// while the savestates are armed.
+        public static bool CanPutBack { get { return Current != null && _cutDown != null && PickupKeeper.Armed; } }
+
+        /// The live panel nearest `p` within `within` metres, the game's
+        /// list and the ones it leaves out; null when none is loaded there.
+        public Component Nearest(Vector3 p, float within)
+        {
+            Array planks = Planks();
+            if (planks == null) return null;
+            Component best = null;
+            float bestD = within * within;
+            for (int i = 0; i < planks.Length; i++)
+            {
+                Component c = planks.GetValue(i) as Component;
+                if (c == null) continue;
+                float d = (c.transform.position - p).sqrMagnitude;
+                if (d <= bestD) { bestD = d; best = c; }
+            }
+            List<Component> unlisted = Unlisted(planks);
+            for (int i = 0; i < unlisted.Count; i++)
+            {
+                Component c = unlisted[i];
+                if (c == null) continue;
+                float d = (c.transform.position - p).sqrMagnitude;
+                if (d <= bestD) { bestD = d; best = c; }
+            }
+            return best;
+        }
+
+        /// Breaks a panel the game's own way (BreakWoodSimple.CutDown, as a
+        /// hit at health 0 does: pieces, sound; PC 2026-12-22: a restore put
+        /// 5 of 5 back). False when it could not.
+        public bool Break(Component panel)
+        {
+            if (panel == null || !CanPutBack) return false;
+            try { _cutDown.Invoke(panel, null); return true; }
+            catch (Exception e)
+            {
+                _log.LogWarning("PanelKeeper: a replay's break failed: " + (e.InnerException ?? e).Message);
+                return false;
+            }
+        }
+
         /// Every live panel's health, as "health@x,y,z" (the pickup key's
         /// format, with the health where the item id goes).
         public void Snapshot(List<string> entries)
@@ -274,6 +346,77 @@ namespace ForestOverlay.Game
                 Vector3 pos = p.transform.position;
                 entries.Add(SavestateFile.PickupKey((int)_health.GetValue(p), pos.x, pos.y, pos.z));
             }
+            // The panels the game's list leaves out (T-1090), looked for
+            // afresh: a capture is the runner's own key press.
+            _unlistedScanned = false;
+            List<Component> unlisted = Unlisted(planks);
+            for (int i = 0; i < unlisted.Count; i++)
+            {
+                Vector3 pos = unlisted[i].transform.position;
+                entries.Add(SavestateFile.PickupKey((int)_health.GetValue(unlisted[i]), pos.x, pos.y, pos.z));
+            }
+        }
+
+        // THE PANELS THE LIST LEAVES OUT (T-1090; probe, 2026-12-22,
+        // game-notes *A cannibal as a replay sees it*): 36 BreakWoodSimple
+        // panels (CIE_Props/CIE_LowerRoom/Plank2 ..., around (-1297, -181,
+        // 1225)) are not in CoopWoodPlanks.Planks. The capture never listed
+        // them, so the restore skipped their kept copies: one broken stayed
+        // broken. They are found by one scan of the loaded scene
+        // (FindObjectsOfType, live objects only - the spares sit under an
+        // inactive holder and are not found), at each capture and at the
+        // first restore after any scene loaded or unloaded (a cave's props
+        // stream in and out with the cave: the panels found before are
+        // gone, new ones stand there); a quick load with no such change
+        // since walks the cached ones. The two surface scenes a quick load
+        // itself reloads (greebles, story spots: StreamedScenes.KeepsLookups)
+        // do not count - else every surface quick load would scan again
+        // (a walk of the main scene is 20-25 ms, game-notes). That neither
+        // holds a panel is taken from what they are (the 36 are a cave's
+        // props, CIE_Props), not read in game.
+        private static readonly List<Component> UnlistedPanels = new List<Component>();
+        private static bool _unlistedScanned;
+        private static bool _sceneHooks;
+
+        private static void OnSceneLoaded(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode m)
+        {
+            if (!StreamedScenes.KeepsLookups(s.name)) _unlistedScanned = false;
+        }
+
+        private static void OnSceneUnloaded(UnityEngine.SceneManagement.Scene s)
+        {
+            if (!StreamedScenes.KeepsLookups(s.name)) _unlistedScanned = false;
+        }
+
+        private static List<Component> Unlisted(Array planks)
+        {
+            if (_unlistedScanned)
+            {
+                for (int i = UnlistedPanels.Count - 1; i >= 0; i--)
+                    if (UnlistedPanels[i] == null) UnlistedPanels.RemoveAt(i);
+                return UnlistedPanels;
+            }
+            _unlistedScanned = true;
+            UnlistedPanels.Clear();
+            try
+            {
+                HashSet<int> listed = new HashSet<int>();
+                for (int i = 0; planks != null && i < planks.Length; i++)
+                {
+                    Component p = planks.GetValue(i) as Component;
+                    if (p != null) listed.Add(p.GetInstanceID());
+                }
+                UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(_woodType);
+                for (int i = 0; i < all.Length; i++)
+                {
+                    Component c = all[i] as Component;
+                    if (c != null && !listed.Contains(c.GetInstanceID())) UnlistedPanels.Add(c);
+                }
+                if (UnlistedPanels.Count > 0)
+                    _log.LogInfo("PanelKeeper: " + UnlistedPanels.Count + " panel(s) outside the game's own list are kept too.");
+            }
+            catch (Exception ex) { _log.LogWarning("PanelKeeper: looking for unlisted panels failed: " + ex.Message); }
+            return UnlistedPanels;
         }
 
         /// One line describing the panel nearest `from` and everything under
@@ -356,9 +499,10 @@ namespace ForestOverlay.Game
             int healed = 0, rebuilt = 0, straightened = 0, dropped = 0;
             HashSet<long> seen = new HashSet<long>();
 
-            for (int i = 0; i < planks.Length; i++)
+            List<Component> unlisted = Unlisted(planks);
+            for (int i = 0; i < planks.Length + unlisted.Count; i++)
             {
-                Component p = planks.GetValue(i) as Component;
+                Component p = i < planks.Length ? planks.GetValue(i) as Component : unlisted[i - planks.Length];
                 if (p == null) continue;
                 Vector3 at = p.transform.position;
                 long key = PositionKey.Of(at.x, at.y, at.z);
@@ -382,10 +526,13 @@ namespace ForestOverlay.Game
                     int h;
                     if (k.Spare == null) { KeptList.RemoveAt(i); continue; }
                     if (!want.TryGetValue(k.Pos, out h)) continue;
-                    if (seen.Contains(k.Pos) || !HasOwnPieces(k.Spare))
+                    if (seen.Contains(k.Pos) || !HasOwnPieces(k.Spare) || (k.HadParent && k.Parent == null))
                     {
-                        // A second copy of a panel already standing, or one
-                        // taken after its pieces were gone: never put back.
+                        // A second copy of a panel already standing, one
+                        // taken after its pieces were gone, or one whose
+                        // place went with its scene (the cave unloaded; if
+                        // it is back, its own fresh panel stands there):
+                        // never put back.
                         UnityEngine.Object.Destroy(k.Spare);
                         KeptList.RemoveAt(i);
                         dropped++;
@@ -403,6 +550,7 @@ namespace ForestOverlay.Game
                     {
                         _health.SetValue(wood, h);
                         if (k.Index >= 0 && k.Index < planks.Length) planks.SetValue(wood, k.Index);
+                        else if (k.Index < 0) UnlistedPanels.Add(wood);   // an unlisted one: the copy is it now
                     }
                     for (int c = 0; c < k.Pieces.Length; c++)
                         if (k.Pieces[c] != null) UnityEngine.Object.Destroy(k.Pieces[c]);
@@ -457,6 +605,9 @@ namespace ForestOverlay.Game
                 if (kv.Value.Panel == null) dead.Add(kv.Key);
             for (int i = 0; i < dead.Count; i++) Looks.Remove(dead[i]);
             Copied.Clear();
+            // A load: the scene's panels are new ones, look again.
+            UnlistedPanels.Clear();
+            _unlistedScanned = false;
             for (int i = KeptList.Count - 1; i >= 0; i--)
             {
                 if (KeptList[i].Spare != null) continue;

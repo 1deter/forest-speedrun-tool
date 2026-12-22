@@ -464,6 +464,12 @@ namespace ForestOverlay.Game
                 else failed++;
             }
 
+            // For a replay that hides the live enemies: the members of these come before
+            // the game lists them anywhere else it reads (RebuiltMembers).
+            _rebuilt.Clear();
+            foreach (KeyValuePair<int, MonoBehaviour> kv in built) if (kv.Value != null) _rebuilt.Add(kv.Value);
+            _rebuiltMembers = _members;
+
             string familyNote = "families: " + setupNote + ", " + made + " rebuilt" + (cave > 0 ? ", " + cave + " cave" : "") +
                               (failed > 0 ? ", " + failed + " not found / failed" : "");
             string positions = null;
@@ -474,6 +480,67 @@ namespace ForestOverlay.Game
                 if (stale != null && stale()) yield break;
             }
             done(familyNote + " | " + positions);
+        }
+
+        private static readonly List<MonoBehaviour> _rebuilt = new List<MonoBehaviour>();   // the last Rebuild's spawners
+        private static FieldInfo _rebuiltMembers;                                           // spawnMutants.allMembers
+
+        /// The live members of the families the last Rebuild made (spawnMutants.allMembers),
+        /// added to `into`. They exist from the spawn routine's first frame.
+        public static void RebuiltMembers(List<GameObject> into)
+        {
+            if (_rebuiltMembers == null) return;
+            for (int i = _rebuilt.Count - 1; i >= 0; i--)
+            {
+                if (_rebuilt[i] == null) { _rebuilt.RemoveAt(i); continue; }   // its family is gone
+                IList list;
+                try { list = _rebuiltMembers.GetValue(_rebuilt[i]) as IList; }
+                catch (Exception) { continue; }
+                if (list == null) continue;
+                for (int k = 0; k < list.Count; k++)
+                {
+                    GameObject go = list[k] as GameObject;
+                    if (go != null) into.Add(go);
+                }
+            }
+        }
+
+        // A savestate restore is still placing enemies (Modules/SavestateModule wraps its
+        // enemy steps after a restore or a load in Placing): they are moved to their captured
+        // places, rebuilt, or sent to sleep seconds after the restore itself returned. A
+        // replay that hides the live enemies (Game/ReplayEnemies) freezes them only after it.
+        private static readonly List<int> _placingIds = new List<int>();
+        private static readonly List<float> _placingSince = new List<float>();
+        private static int _placingSeq;
+
+        /// Returns the step's token for PlacingEnd.
+        public static int PlacingBegin()
+        {
+            _placingIds.Add(++_placingSeq);
+            _placingSince.Add(Time.realtimeSinceStartup);
+            return _placingSeq;
+        }
+
+        public static void PlacingEnd(int token)
+        {
+            int at = _placingIds.IndexOf(token);
+            if (at < 0) return;
+            _placingIds.RemoveAt(at);
+            _placingSince.RemoveAt(at);
+        }
+
+        /// A step counts for 45 s at most: one that never ends (abandoned with its host, a
+        /// nested step that threw) would otherwise hold it for good, and a later restore
+        /// does not renew it. The longest step waits 30 s.
+        public static bool Restoring
+        {
+            get
+            {
+                float now = Time.realtimeSinceStartup;
+                for (int i = _placingIds.Count - 1; i >= 0; i--)
+                    if (now - _placingSince[i] >= 45f) { _placingIds.RemoveAt(i); _placingSince.RemoveAt(i); }
+                return _placingIds.Count > 0;
+            }
         }
 
         /// After a restore in a cave: the cave families' spawners are scene
