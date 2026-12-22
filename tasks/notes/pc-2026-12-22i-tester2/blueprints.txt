@@ -1,0 +1,129 @@
+Cage | RabbitCageBuilt | meshes 15 size (3.6, 2.9, 3.2) ms 0.8 left 0 lods off 0 
+EffigyHead | EffigyHead | meshes 5 size (2.3, 3.3, 2.4) ms 0.4 left 0 lods off 0 
+EffigyLarge | EffigyBigBuilt | meshes 40 size (3.9, 6.9, 4.0) ms 0.5 left 0 lods off 0 
+EffigyRain | EffigyRainBuilt | meshes 15 size (3.0, 6.4, 2.4) ms 0.4 left 0 lods off 0 
+EffigySmall | EffigySmallBuilt | meshes 16 size (3.3, 6.2, 2.4) ms 0.4 left 0 lods off 0 
+Fire | FireBuilt | meshes 3 size (2.5, 1.9, 2.5) ms 1.1 left 0 lods off 0 
+FireRockPit | FireBuiltRockPit | meshes 10 size (3.3, 1.7, 3.8) ms 0.8 left 0 lods off 0 
+FireStand | FireStandBuilt | meshes 33 size (2.1, 4.3, 2.1) ms 0.6 left 0 lods off 0 
+Garden | GardenBuilt | meshes 5 size (5.2, 0.7, 5.2) ms 0.5 left 0 lods off 0 
+HouseBoat | HouseBoat_Small | meshes 82 size (19.5, 7.9, 13.5) ms 1.9 left 0 lods off 0 
+LogCabin | LogCabinBuilt | meshes 116 size (21.4, 9.7, 11.3) ms 1.4 left 0 lods off 0 FoundationArchitect 
+LogCabinMed | LogCabin_Small_Built | meshes 31 size (9.9, 7.3, 7.0) ms 0.8 left 0 lods off 0 
+LogHolder | LogHolderBuilt | meshes 17 size (6.4, 3.0, 2.8) ms 0.4 left 0 lods off 0 
+LogSled | MultiSledBuilt | meshes 4 size (5.1, 900.9, 7.3) ms 0.8 left 0 lods off 0 
+Platform | Ex_PlatformBuilt | meshes 6 size (6.7, 0.8, 6.3) ms 0.5 left 0 lods off 0 FoundationArchitect 
+Raft | RaftBuilt | meshes 19 size (9.0, 4.0, 13.6) ms 0.9 left 0 lods off 0 
+RockHolder | RockHolderBuilt | meshes 9 size (3.4, 2.6, 3.2) ms 0.5 left 0 lods off 0 
+Shelter | ShelterBuilt | meshes 22 size (5.4, 4.4, 5.2) ms 0.5 left 0 lods off 0 
+Staircase | StairCaseBuilt | meshes 11 size (5.7, 3.7, 5.9) ms 0.4 left 0 lods off 0 
+StickHolder | Stick_HolderBuilt | meshes 7 size (3.4, 2.6, 3.2) ms 0.6 left 0 lods off 0 
+StickMarker | StickMarkerBuilt | meshes 10 size (2.1, 6.9, 1.9) ms 0.5 left 0 lods off 0 
+LeafShelter | LeafHutBuilt | meshes 20 size (6.1, 5.7, 8.4) ms 0.5 left 0 lods off 0 
+TrapDeadfall | Trap_DeadfallBuilt | meshes 12 size (8.0, 12.7, 17.8) ms 0.5 left 0 lods off 0 
+TrapRope | Trap_RopeBuilt | meshes 17 size (8.7, 13.4, 11.7) ms 0.6 left 0 lods off 0 
+TrapSpikedWall | Trap_SpikeWallBuilt | meshes 13 size (15.1, 6.7, 10.3) ms 0.5 left 0 lods off 0 
+TreeHouse | TreeHouse_Built_Rope | meshes 70 size (11.7, 23.5, 14.8) ms 0.9 left 0 lods off 0 
+Wall | WallBuilt | meshes 6 size (7.5, 6.2, 2.1) ms 0.5 left 0 lods off 0 
+WallDefensive | Ex_WallDefensiveChunkBuilt | meshes 0 size (0.0, 0.0, 0.0) ms 0.3 left 0 lods off 0 WallDefensiveChunkArchitect 
+WallDefensiveGate | Ex_WallDefensiveGateBuilt | meshes 0 size (0.0, 0.0, 0.0) ms 0.2 left 0 lods off 0 WallDefensiveGateArchitect 
+WallDoorway | WallBuilt_Doorway | meshes 13 size (7.3, 6.6, 1.9) ms 0.7 left 0 lods off 0 
+WallWindow | WallBuilt_Window | meshes 8 size (7.4, 6.5, 2.0) ms 0.7 left 0 lods off 0 
+WorkBench | WorkBenchBuilt | meshes 4 size (5.5, 2.3, 1.1) ms 0.3 left 0 lods off 0 
+DryingRack | DryingRackBuilt | meshes 18 size (5.7, 5.3, 6.0) ms 0.4 left 0 lods off 0 
+BonFire | BonFireBuilt | meshes 48 size (9.8, 8.0, 9.7) ms 0.9 left 0 lods off 0 
+TreeHouseChatel | TreeHouseChalet_Built_Rope | meshes 79 size (16.0, 26.8, 12.5) ms 1.0 left 0 lods off 0 
+RockPathEx | Ex_RockPathChunkBuilt | meshes 0 size (0.0, 0.0, 0.0) ms 0.1 left 0 lods off 0 RockPathChunkArchitect 
+RabbitTrap | Trap_RabbitBuilt | meshes 2 size (2.9, 4.1, 4.0) ms 0.4 left 0 lods off 0 
+Gazeebo | GazeboBuilt | meshes 103 size (13.6, 14.1, 13.6) ms 1.0 left 0 lods off 0 FoundationArchitect 
+DefensiveSpikes | SpikeDefenseBuilt | meshes 10 size (7.9, 4.9, 8.3) ms 0.4 left 0 lods off 0 
+Foundation NO BUILT PREFAB
+TreePlatform | TreePlatform_Built_Rope | meshes 17 size (10.5, 17.2, 10.5) ms 0.6 left 0 lods off 0 
+PlatformBridge NO BUILT PREFAB
+WallEx | Ex_WallChunkBuilt | meshes 0 size (0.0, 0.0, 0.0) ms 0.2 left 0 lods off 0 WallChunkArchitect 
+Floor | Ex_FloorBuilt | meshes 0 size (0.0, 0.0, 0.0) ms 0.2 left 0 lods off 0 FloorArchitect 
+WeaponRack | WeaponRackBuilt | meshes 11 size (4.8, 3.9, 3.5) ms 0.5 left 0 lods off 0 
+SnackHolder | FoodHolderLarge_Built new | meshes 9 size (3.1, 4.7, 1.4) ms 0.4 left 0 lods off 0 
+ExplosiveHolder | HolderExplosives_Built | meshes 11 size (4.8, 3.6, 3.5) ms 0.6 left 0 lods off 0 
+MedicineCabinet | FoodHolderSmall_Built new | meshes 8 size (3.2, 4.6, 1.3) ms 0.4 left 0 lods off 0 
+Wardrobe | Wardrobe_Built | meshes 56 size (3.1, 8.0, 7.3) ms 0.5 left 0 lods off 0 
+ClimbingRope | RopeBuilt | meshes 4 size (0.3, 17.4, 2.1) ms 0.2 left 0 lods off 0 
+WaterCollector | WaterCollector_Built | meshes 7 size (2.0, 3.4, 2.8) ms 0.3 left 0 lods off 0 
+RoofOLD NO BUILT PREFAB
+Roof NO BUILT PREFAB
+TrapTripWireExplosive | Trap_TripWireExplosiveBuilt | meshes 11 size (0.9, 1.8, 4.5) ms 0.2 left 0 lods off 0 
+SkullLight | SkullLightBuilt | meshes 8 size (1.6, 4.1, 1.7) ms 0.2 left 0 lods off 0 
+Bed | Bed_Built | meshes 22 size (3.6, 2.9, 5.2) ms 0.4 left 0 lods off 0 
+Decoration_deerSkin | Decoration_deerSkinBuilt | meshes 1 size (2.0, 0.1, 2.4) ms 0.1 left 0 lods off 0 
+Target | Target_Built | meshes 8 size (3.4, 3.1, 1.6) ms 0.2 left 0 lods off 0 
+Decoration_skull | Decoration_skullBuilt | meshes 3 size (0.6, 1.6, 1.5) ms 0.1 left 0 lods off 0 
+Stairs | Ex_Stairs2Built | meshes 0 size (0.0, 0.0, 0.0) ms 0.2 left 0 lods off 0 
+Coaster | Ex_CoasterBuilt | meshes 0 size (0.0, 0.0, 0.0) ms 0.2 left 0 lods off 0 CoasterArchitect 
+TreeSapCollector | TreesapCollectorBuilt | meshes 5 size (2.3, 1.2, 2.9) ms 0.2 left 0 lods off 0 
+FloorHole NO BUILT PREFAB
+StickFence | Ex_StickFenceChunkBuilt | meshes 0 size (0.0, 0.0, 0.0) ms 0.2 left 0 lods off 0 StickFenceChunkArchitect 
+RockFence | Ex_RockFenceChunkBuilt | meshes 0 size (0.0, 0.0, 0.0) ms 0.2 left 0 lods off 0 RockFenceChunkArchitect 
+WallDefensiveReinforcement NO BUILT PREFAB
+EffigyEx | Ex_EffigyBuilt | meshes 6 size (1.6, 5.8, 1.3) ms 0.5 left 0 lods off 0 EffigyArchitect 
+Decoration_Trophy | Decoration_TrophyMakerBuilt | meshes 2 size (0.1, 0.5, 0.6) ms 0.2 left 0 lods off 0 
+Decoration_rabbitSkin | Decoration_RabbitSkinBuilt | meshes 1 size (1.0, 0.0, 1.2) ms 0.1 left 0 lods off 0 
+CeilingSkullLight | CeilingSkullLightBuilt | meshes 3 size (0.7, 1.8, 0.9) ms 0.2 left 0 lods off 0 
+TrapTripWireMolotov | Trap_TripWireMolotovBuilt | meshes 7 size (0.9, 1.5, 4.5) ms 0.4 left 0 lods off 0 
+TrapLeafPile | Trap_LeafPileBuilt | meshes 1 size (10.3, 0.2, 15.2) ms 0.4 left 0 lods off 0 
+ArrowBasket | ArrowBasketBuilt | meshes 26 size (2.1, 1.3, 2.1) ms 0.5 left 0 lods off 0 
+TrapSwingingRock | Trap_swingingRockInTreeBuilt | meshes 40 size (11.2, 17.4, 14.7) ms 0.5 left 0 lods off 0 
+Decoration_WallWeaponHolder | Decoration_WallWeaponHolderBuilt | meshes 3 size (1.1, 0.5, 0.6) ms 0.2 left 0 lods off 0 
+BoneFence | Ex_BoneFenceChunkBuilt | meshes 0 size (0.0, 0.0, 0.0) ms 0.2 left 0 lods off 0 BoneFenceChunkArchitect 
+Decoration_WallPlantPot | Decoration_WallPlantPotBuilt | meshes 26 size (1.6, 1.2, 1.1) ms 0.2 left 0 lods off 0 
+BoneBasket | BoneBasketBuilt | meshes 22 size (1.9, 1.1, 1.9) ms 0.5 left 0 lods off 0 
+RockThrower | MultiThrowerBuilt | meshes 26 size (4.5, 5.8, 5.4) ms 0.8 left 0 lods off 0 
+RockSidePlatform | RockSidePlatformBuilt | meshes 9 size (6.8, 5.0, 8.5) ms 0.3 left 0 lods off 0 
+Dock | Ex_DockBuilt | meshes 0 size (0.0, 0.0, 0.0) ms 0.1 left 0 lods off 0 DockArchitect 
+RaftEx | LargeRaftBuilt | meshes 157 size (20.6, 11.6, 27.8) ms 1.3 left 0 lods off 0 
+FishTrap | Trap_FishBuilt | meshes 28 size (3.4, 2.0, 2.0) ms 0.5 left 0 lods off 0 
+SkinRack | SkinRack_Built | meshes 21 size (3.0, 3.6, 7.8) ms 0.6 left 0 lods off 0 
+TreePlatformAnchor | TreePlatform_Built_Anchor | meshes 14 size (10.5, 5.7, 10.5) ms 0.5 left 0 lods off 0 
+TreeHouseChatelAnchor | TreeHouseChalet_Built_Anchor | meshes 76 size (15.9, 17.4, 12.5) ms 0.9 left 0 lods off 0 
+TreeHouseAnchor | TreeHouse_Built_Anchor | meshes 67 size (11.7, 12.7, 14.8) ms 0.8 left 0 lods off 0 
+LogHolderLarge | LogHolderLargeBuilt | meshes 26 size (6.4, 5.8, 2.8) ms 0.4 left 0 lods off 0 
+RockHolderLarge | RockHolderLargeBuilt | meshes 20 size (3.7, 5.2, 3.3) ms 0.4 left 0 lods off 0 
+ArmorMannequin | ArmorMannequinBuilt | meshes 39 size (3.5, 4.7, 1.7) ms 0.6 left 0 lods off 0 
+RaftOarEx | Ex_RaftOarBuilt | meshes 5 size (3.1, 3.2, 12.0) ms 0.1 left 0 lods off 0 
+Chair | ChairBuilt | meshes 33 size (2.2, 3.6, 2.2) ms 0.3 left 0 lods off 0 
+Table | TableBuilt | meshes 9 size (5.2, 2.6, 3.2) ms 0.2 left 0 lods off 0 
+WallExH | Ex_WallChunkBuiltH | meshes 0 size (0.0, 0.0, 0.0) ms 0.2 left 0 lods off 0 
+StickHolderLarge | Stick_HolderLargeBuilt | meshes 25 size (3.7, 3.0, 3.2) ms 0.4 left 0 lods off 0 
+DryingRackLite | DryingRackLiteBuilt | meshes 6 size (2.1, 5.0, 5.8) ms 0.4 left 0 lods off 0 
+Crane | Ex_CraneBuilt | meshes 30 size (13.7, 7.7, 13.7) ms 0.4 left 0 lods off 0 CraneArchitect FloorHoleArchitect 
+Zipline | Ex_ZiplineBuilt | meshes 16 size (5.8, 7.7, 3.7) ms 0.4 left 0 lods off 0 ZiplineArchitect 
+ZiplineTree | Ex_ZiplineTreeBuilt | meshes 4 size (0.3, 2.3, 2.1) ms 0.2 left 0 lods off 0 ZiplineTreeArchitect 
+Birdhouse | Birdhouse_Built | meshes 18 size (1.8, 2.3, 3.0) ms 0.4 left 0 lods off 0 
+GardenEx | Ex_GardenBuilt | meshes 1 size (5.0, 0.5, 5.0) ms 0.4 left 0 lods off 0 GardenArchitect 
+BoneChair | BoneChair_Built | meshes 31 size (2.1, 4.7, 2.0) ms 0.3 left 0 lods off 0 
+Decoration_BoneFrame | BoneFrame_Built | meshes 5 size (1.6, 1.6, 0.4) ms 0.1 left 0 lods off 0 
+Decoration_BoneChandelier | Chandelier_Built | meshes 45 size (3.5, 2.9, 3.5) ms 0.4 left 0 lods off 0 
+FirePlace | Fireplace_Built | meshes 72 size (6.3, 7.5, 4.3) ms 0.6 left 0 lods off 0 
+TableSmall | SmallTableBuilt | meshes 8 size (3.0, 1.5, 2.4) ms 0.2 left 0 lods off 0 
+Couch | WoodCouch_Built | meshes 31 size (6.0, 2.9, 2.7) ms 0.3 left 0 lods off 0 
+Decoration_StickFrame | WoodFrame_Built | meshes 6 size (1.8, 1.7, 0.3) ms 0.1 left 0 lods off 0 
+WallSmall | Ex_SmallWallChunkBuilt | meshes 0 size (0.0, 0.0, 0.0) ms 0.2 left 0 lods off 0 SmallWallChunkArchitect 
+UndergroundGardenEx | Ex_GardenUndergroundBuilt2 | meshes 1 size (5.0, 0.5, 5.0) ms 0.3 left 0 lods off 0 GardenArchitect 
+Decoration_GroundWeaponHolder | Decoration_GroundWeaponHolderBuilt | meshes 1 size (1.1, 1.8, 1.1) ms 0.3 left 0 lods off 0 
+Swap_AnimalTrap NO BUILT PREFAB
+Swap_Floor NO BUILT PREFAB
+Swap_Platform NO BUILT PREFAB
+Swap_WeaponHolderDecoration NO BUILT PREFAB
+Walkway | WalkwayStraightBuilt | meshes 6 size (7.1, 0.7, 6.1) ms 0.2 left 0 lods off 0 
+TimmyEffigy | TimmyEffigy_Built | meshes 39 size (2.8, 4.2, 0.8) ms 0.2 left 0 lods off 0 
+TimmyEffigySitting | Timmy_Effigy_Sitting_built | meshes 40 size (1.9, 3.3, 2.1) ms 0.2 left 0 lods off 0 
+MomEffigy | Mom_Effigy_built | meshes 39 size (3.4, 5.0, 1.0) ms 0.3 left 0 lods off 0 
+MomEffigySitting | Mom_effigy_Sitting_built | meshes 40 size (2.1, 4.0, 1.7) ms 0.2 left 0 lods off 0 
+TVeffigy | TV_Built | meshes 13 size (0.8, 2.7, 3.3) ms 0.2 left 0 lods off 0 
+Dogeffigy | Dog_Effigy_built | meshes 22 size (1.0, 2.5, 2.5) ms 0.2 left 0 lods off 0 
+Signal | Sos_Built | meshes 34 size (19.8, 2.2, 11.2) ms 0.2 left 0 lods off 0 
+Church | ChurchBuilt | meshes 369 size (33.6, 36.6, 18.4) ms 2.3 left 0 lods off 0 FoundationArchitect 
+Coffin | Coffin_Built | meshes 13 size (4.2, 4.5, 5.5) ms 0.2 left 0 lods off 0 
+HangGlider | HangGlider_Built | meshes 92 size (10.3, 6.0, 11.8) ms 0.5 left 0 lods off 0 
+Cross | Cross_Built | meshes 109 size (14.6, 14.7, 4.6) ms 0.7 left 0 lods off 0 
+CarEffigy | Car_Built | meshes 173 size (7.0, 6.0, 15.0) ms 0.7 left 0 lods off 0 
+Tower | TowerBuilt | meshes 482 size (43.3, 93.4, 37.0) ms 2.3 left 0 lods off 0 FoundationArchitect 
