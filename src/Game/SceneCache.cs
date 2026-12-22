@@ -22,7 +22,8 @@ namespace ForestOverlay.Game
     //   alive and active - destroyed or switched off, the search runs
     //   again, so the answer is the one the search would give. Used for
     //   single objects: the tree manager, TreeLodGrid, Megan's
-    //   setupGirlMutant, the player's TickOff / TodoList.
+    //   setupGirlMutant, the player's TickOff / TodoList, the animals'
+    //   AnimalSpawnController.
     // - Trees(type) is FindObjectsOfType, for the scene's trees only
     //   (CoopTreeId). Trees come with their scene and are never made or
     //   switched on later: all 8628 are active, in a cave too (`type ...
@@ -41,7 +42,10 @@ namespace ForestOverlay.Game
     //   endgame searched them every time: 24 ms of its frame.
     // - Everything is forgotten when a scene loads or unloads (a Full load,
     //   the caves' and the endgame's streaming); nothing found is never
-    //   kept.
+    //   kept. Except the two surface scenes every in-place restore itself
+    //   unloads and loads again (Data/StreamedScenes, T-1046): they hold
+    //   none of these objects, and forgetting on them meant that on the
+    //   surface every restore searched the world six times again.
     // ------------------------------------------------------------------
     public static class SceneCache
     {
@@ -75,8 +79,14 @@ namespace ForestOverlay.Game
         /// restart only while none has since the restore, T-0212).
         public static int SceneEvents { get; private set; }
 
-        private static void OnSceneLoaded(UnityEngine.SceneManagement.Scene s, LoadSceneMode m) { SceneEvents++; Cache.Clear(); }
-        private static void OnSceneUnloaded(UnityEngine.SceneManagement.Scene s) { SceneEvents++; Cache.Clear(); }
+        private static void OnSceneLoaded(UnityEngine.SceneManagement.Scene s, LoadSceneMode m) { OnSceneEvent(s); }
+        private static void OnSceneUnloaded(UnityEngine.SceneManagement.Scene s) { OnSceneEvent(s); }
+
+        private static void OnSceneEvent(UnityEngine.SceneManagement.Scene s)
+        {
+            SceneEvents++;
+            if (!(PerfPatches.RestoreLessLateWork && StreamedScenes.KeepsLookups(s.name))) Cache.Clear();
+        }
 
         /// UnityEngine.Object.FindObjectOfType(t), kept: null when none.
         public static Component One(Type t)

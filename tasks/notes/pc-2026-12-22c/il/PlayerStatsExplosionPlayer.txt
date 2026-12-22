@@ -1,0 +1,13 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : PlayerStats::ExplosionPlayer
+
+=== PlayerStats::ExplosionPlayer ===
+    IL_0000: ldarg.0
+    IL_0001: ldarg.1
+    IL_0002: ldc.i4.1
+    IL_0003: call System.Void PlayerStats::Explosion(System.Single,System.Boolean)
+    IL_0008: ret
+
+
+# 1 match(es)
