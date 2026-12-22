@@ -1257,6 +1257,11 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   **No screenshots until the UI refactor is done** (author, 2026-12-16:
   "the UI is dated and is still a WIP"): the README ships as text, and
   the shots (T-0765, held) go in once the UI pass has finished.
+- **No restart with ModAPI** (author, 2026-12-22, T-1280: "if it could
+  somehow automate that, that would be great because that would cut out an
+  extra step"): the installer places the update patcher, taken out of the
+  `ForestOverlay.dll` it downloaded. Not a release asset: the bytes always
+  match the plugin and it works with the releases already out.
 
 ## Answers 2026-12-01
 

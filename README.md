@@ -15,7 +15,7 @@ Speedrun timer, splits and boards for **The Forest**, in game.
    irm https://forest.deter.cloud/install.ps1 | iex
    ```
 
-3. Start the game and press **F2**. With ModAPI, restart the game once.
+3. Start the game and press **F2**.
 
 The script finds The Forest in the Steam library, adds the BepInEx mod
 loader if it is missing, and asks whether to add the practice tool (Enter
@@ -29,6 +29,7 @@ skips it). ([What it runs](site/ForestSite/wwwroot/install.ps1).)
 2. Create `BepInEx\plugins` there and put
    [`ForestOverlay.dll`](../../releases/latest) in it. For the practice
    tool, add `ForestOverlay.Practice.dll` from the same release.
+3. With ModAPI, start the game once and restart it.
 
 </details>
 
