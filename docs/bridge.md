@@ -388,9 +388,12 @@ and `deploy.ps1` of that checkout. Then:
   locks*); the process (`game close` closes the game started from its own
   folder, never the other one).
 - **Shared:** the save folder (so each game keeps to its own slot), the
-  game's options in the registry, `%APPDATA%\ForestOverlay`, the mouse and
+  game's options in the registry, `%APPDATA%` and `%LOCALAPPDATA%\ForestOverlay`, the mouse and
   keyboard focus, the CPU and GPU.
 - The copy starts from its exe: Steam only starts its own install.
+- In the copy's worktree run `deploy.ps1` with no `-GameRoot` (one given,
+  `$env:FOREST_ROOT` too, wins and deploys into the author's install), and
+  reconnect `forest` after `make` / `off`: a server reads the file once.
 - **Runs alone, with every game lock taken:** anything that measures time
   (hitches, FPS, load times, parity: `parity-drive.py` and
   `tools/GcHammer/rig.py` also close *every* TheForest.exe), crash-rate runs,

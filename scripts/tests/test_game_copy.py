@@ -54,7 +54,8 @@ class Base(unittest.TestCase):
         put(self.game, "BepInEx/config/com.deter.forestoverlay.cfg", "[Site]\nToken = SECRET\n")
 
     def make(self, **kw):
-        return C.make(self.game, kw.pop("dest", self.dest), kw.pop("number", 2), 4, checkout=self.checkout, **kw)
+        return C.make(self.game, kw.pop("dest", self.dest), kw.pop("number", 2), 4, checkout=self.checkout,
+                      checkouts=kw.pop("checkouts", []), **kw)
 
 
 class Which(Base):
@@ -124,10 +125,20 @@ class Make(Base):
         self.refused("GB free", free=1)
         self.refused("starts at 2", number=1)
 
+    def test_refuses_the_installs_slot_and_another_copys_number_or_slot(self):
+        with self.assertRaisesRegex(C.CopyError, "slot 1"):
+            C.make(self.game, self.dest, 2, 1, checkout=self.checkout, checkouts=[])
+        other, copy = os.path.join(self.tmp, "other"), os.path.join(self.tmp, "copy-a")
+        put(copy, G.COPY_MARKER, "2")
+        put(other, G.FILE, copy + "\nslot=5\n")
+        self.refused("already drives", checkouts=[other])
+        self.assertIsNone(C.taken_by([other], 3, 4))
+        self.assertEqual(C.taken_by([other], 3, 5), other)
+
     def test_a_copy_is_not_copied(self):
         self.make()
         with self.assertRaisesRegex(C.CopyError, "test copy itself"):
-            C.make(self.dest, os.path.join(self.tmp, "3"), 3, 5, checkout=self.checkout)
+            C.make(self.dest, os.path.join(self.tmp, "3"), 3, 5, checkout=self.checkout, checkouts=[])
 
 
 if __name__ == "__main__":

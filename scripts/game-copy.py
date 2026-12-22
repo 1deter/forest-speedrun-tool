@@ -14,6 +14,7 @@ it does reaches the live site. The author's own config is never copied (it holds
 import argparse
 import os
 import shutil
+import subprocess
 import sys
 
 import game_root as G
@@ -34,6 +35,9 @@ SendProblems = false
 AskedToSendProblems = true
 SendPerformance = false
 ToldPerformance = true
+
+[Network]
+CheckAtStartup = false
 """
 
 
@@ -63,12 +67,27 @@ def size_of(source):
     return total
 
 
+def worktrees(checkout):
+    """Every checkout of this repo, from git; none outside a repo."""
+    out = subprocess.run(["git", "worktree", "list", "--porcelain"], cwd=checkout, capture_output=True, text=True).stdout
+    return [l[len("worktree "):] for l in out.splitlines() if l.startswith("worktree ")]
+
+
+def taken_by(checkouts, number, slot):
+    """The checkout whose copy already has this number (its lock) or save slot, or None."""
+    for c in checkouts:
+        root, its_slot = G.read_file(c)
+        if root and (G.copy_number(root) == number or its_slot == slot):
+            return c
+    return None
+
+
 def inside(path, folder):
     a, b = (os.path.normcase(os.path.realpath(p)) for p in (path, folder))
     return a == b or a.startswith(b.rstrip("\\/") + os.sep)
 
 
-def make(source, dest, number, slot, checkout=G.ROOT, free=None):
+def make(source, dest, number, slot, checkout=G.ROOT, free=None, checkouts=None):
     """Copies the game and aims `checkout` at the copy. Refuses rather than overwrite anything."""
     if not os.path.isfile(os.path.join(source, "TheForest.exe")):
         raise CopyError("no TheForest.exe in %s" % source)
@@ -76,6 +95,11 @@ def make(source, dest, number, slot, checkout=G.ROOT, free=None):
         raise CopyError("%s is a test copy itself - run `off` first" % source)
     if number < 2:
         raise CopyError("the author's install is game 1: a copy's number starts at 2")
+    if slot == 1:
+        raise CopyError("slot 1 is the author's install's: its e2e suite loads and restores it")
+    other = taken_by(worktrees(checkout) if checkouts is None else checkouts, number, slot)
+    if other:
+        raise CopyError("%s already drives a copy with number %d or save slot %d - pick others" % (other, number, slot))
     if inside(dest, source) or inside(source, dest):
         raise CopyError("the copy must be outside the game folder %s" % source)
     if os.path.exists(dest):
@@ -129,8 +153,8 @@ def main(argv=None):
     m = sub.add_parser("make")
     m.add_argument("dest")
     m.add_argument("--number", type=int, default=2, choices=(2, 3), help="2 or 3: its lock is game-<number>")
-    m.add_argument("--slot", type=int, required=True, choices=range(1, 6),
-                   help="the save slot its tests load; not one another game uses")
+    m.add_argument("--slot", type=int, required=True, choices=range(2, 6),
+                   help="the save slot its tests load; not one another game uses (1 is the install's)")
     sub.add_parser("status")
     sub.add_parser("off")
     a = ap.parse_args(argv)
@@ -138,10 +162,12 @@ def main(argv=None):
         if a.cmd == "make":
             size = make(G.game_root(), a.dest, a.number, a.slot)
             print("copied %.1f GB" % (size / 1e9))
+            print("a `forest` MCP server already running for this checkout still drives the old game: reconnect it")
         elif a.cmd == "off":
             path = os.path.join(G.ROOT, G.FILE)
             if os.path.exists(path):
                 os.remove(path)
+            print("reconnect a running `forest` MCP server of this checkout")
         print(status())
     except (CopyError, OSError, shutil.Error) as e:
         print("game-copy: %s" % e, file=sys.stderr)

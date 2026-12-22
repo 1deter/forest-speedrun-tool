@@ -13,7 +13,7 @@ namespace ForestOverlay.BridgeMcp
     // author's machine and shells spawned by tooling do not inherit it,
     // so the registry copy is read too (as scripts/bridge.sh does).
     // FOREST_BRIDGE overrides the bridge folder alone. The checkout's
-    // .forest-root beats FOREST_ROOT (GameInstall): a second checkout
+    // .forest-root beats both (GameInstall): a second checkout
     // drives a second copy of the game (T-0641).
     // ------------------------------------------------------------------
     internal sealed class ForestPaths
@@ -32,12 +32,13 @@ namespace ForestOverlay.BridgeMcp
 
         public ForestPaths()
         {
-            Root = GameInstall.RootFromFile(Tools.RepoRoot()) ?? Env("FOREST_ROOT") ?? DefaultRoot;
+            string aimed = GameInstall.RootFromFile(Tools.RepoRoot());
+            Root = aimed ?? Env("FOREST_ROOT") ?? DefaultRoot;
             GameProcess.Root = Root;
             BepInEx = Path.Combine(Root, "BepInEx");
             Plugins = Path.Combine(BepInEx, "plugins");
             OverlayConfig = Path.Combine(BepInEx, "config", "ForestOverlay");
-            Bridge = Env("FOREST_BRIDGE") ?? Path.Combine(OverlayConfig, "bridge");
+            Bridge = (aimed == null ? Env("FOREST_BRIDGE") : null) ?? Path.Combine(OverlayConfig, "bridge");
             LogOutput = Path.Combine(BepInEx, "LogOutput.log");
             KeptLogs = Path.Combine(OverlayConfig, "logs");
             ConfigFile = Path.Combine(BepInEx, "config", "com.deter.forestoverlay.cfg");

@@ -68,7 +68,7 @@ PREFIX = "e2e-"  # every file, spot and savestate a journey makes starts with th
 
 GAME_ROOT = Path(G.game_root())
 CONFIG = GAME_ROOT / "BepInEx" / "config" / "ForestOverlay"
-BRIDGE = Path(G.user_env("FOREST_BRIDGE") or CONFIG / "bridge")
+BRIDGE = Path((None if G.read_file()[0] else G.user_env("FOREST_BRIDGE")) or CONFIG / "bridge")
 LOG = GAME_ROOT / "BepInEx" / "LogOutput.log"
 CFG = GAME_ROOT / "BepInEx" / "config" / "com.deter.forestoverlay.cfg"
 SAVES = Path(os.environ.get("USERPROFILE", "")) / "AppData" / "LocalLow" / "SKS" / "TheForest"
