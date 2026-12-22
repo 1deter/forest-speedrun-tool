@@ -41,12 +41,12 @@ namespace ForestOverlay.Game
 
         private GameObject _holder;
         private Transform _body;
-        // One particle system. Simulate takes the ones below it along.
+        // One particle system. Simulate takes the ones right below it along.
         private sealed class Layer
         {
             public ParticleSystem P;
             public int Part;     // of the thing's parts, -1 = none
-            public int Top;      // the topmost one it hangs under, or itself
+            public int Top;      // the topmost of the systems it hangs under without a gap, or itself
             public float Since;  // its start on the run's clock, as it was last simulated
             public bool Seen;    // this frame
             public float From;   // this frame: when it came on
@@ -256,11 +256,12 @@ namespace ForestOverlay.Game
                 l.P = all[i];
                 l.Part = -1;
                 for (int k = 0; _parts != null && k < _parts.Length; k++)
-                    if (_parts[k] is ParticleSystemRenderer && _parts[k].transform == all[i].transform) l.Part = k;
-                // Parents come first in the list.
+                    if (_parts[k] != null && _parts[k] is ParticleSystemRenderer && _parts[k].transform == all[i].transform) l.Part = k;   // null: went with the bomb's explosion
+                // Simulate goes from a system to the systems right below it and stops at a
+                // plain object, so one that hangs under a plain object is stepped by itself.
                 l.Top = _layers.Count;
-                for (int k = 0; k < _layers.Count; k++)
-                    if (_layers[k].Top == k && all[i].transform.IsChildOf(_layers[k].P.transform)) l.Top = k;
+                for (int k = 0; k < _layers.Count; k++)   // parents come first in the list
+                    if (all[i].transform.parent == _layers[k].P.transform) l.Top = _layers[k].Top;
                 _layers.Add(l);
             }
         }
