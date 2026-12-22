@@ -77,7 +77,7 @@ a coroutine of `pmCombatReplace`, stopped again when the state is left.
 | Attack mood | `pmBrain` `toSetAggressive` (enables combat). Then `pmCombat`: `goToAttack`, `toCloseCombat`, `initCloseAttack` |
 | Stalk | `pmBrain` `toSetPassive`, then `pmCombat` `toBaseStalk` |
 | Flee | `pmCombat` `goToRunAway`; from an explosion `pmBrain` `toSetRunAway` |
-| Fear | `pmBrain` `toSetFearful`, which first checks it still looks for a target; `pmCombat` `toFear` |
+| Fear | `pmBrain` `toSetFearful` (goes to searching instead unless `targetSeenBool` is true); then `pmCombat` `toFear` |
 | Search | `pmBrain` `toSetSearching` |
 | Tree, rock | `pmCombat` `goToTree`, `goToRock` |
 | Eat a body | `pmCombat` `goToEatBody` (needs `currentMemberGo`) |
@@ -167,3 +167,24 @@ Weapon: no field names it; it is **which object under
 - Between 30 and 180 m off screen only the renderers and props are hidden
   (`animReduced`); beyond 30 m the low body is shown (`lowRendererGo`,
   `lowSkinnyGo`) in place of the main one.
+
+## A11, A12, the rest of A8: not written yet
+
+Pointers found on the way (not answers):
+
+- **A11.** `enemyAnimEvents` (`setup.enemyEvents`) holds the event paths as
+  public strings (`walkFootstepEvent`, `runFootstepEvent`, `weaponSwooshEvent`,
+  `sightedScreamEvent`, ...) and plays them in the private `playFMODEvent`.
+  Callers may be the Mecanim event system rather than the clips:
+  `MecanimEventEmitter`, `MecanimEventManager` (firstpass) and
+  `mutantAI._mecanimEventPrefab`; `mutantVis` turns the emitter off beyond
+  75 m (default). Creepies: `creepyAnimEvents`, `creepySfx`.
+- **A12.** Start at `EnemyHealth`, `enemyParticleFireController`,
+  `setupCreepyFire`, `mutantTransferFire`, `mutantPropManager.setSkinDamage1`
+  to `4` and `bloodPropertyBlock`, `FireStick`, `propManager.lights`;
+  bombs in `enemyAnimEvents.bombEquip` / `bombLight` / `bombThrow`.
+- **A8.** `mutantTypeSetup.setBaby`: a baby has `pmCombat` and maybe no
+  `pmBrain` (the code tests for it); `sleepOnAwake` and `bossBaby` are
+  variables of its `pmCombat`. Next: `mutantBabyAnimatorControl`,
+  `mutantTypeSetup.OnDespawned` / `removeFromSpawn` / `updateSpawnerAmounts`,
+  `EnemyHealth.Die`.
