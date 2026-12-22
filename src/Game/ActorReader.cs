@@ -441,7 +441,7 @@ namespace ForestOverlay.Game
         private UnityEngine.Object[] _gooseCtrls;
         private int _gooseScenes = -1;   // _levelLoads at the search: a level loaded since = search again
         // Levels loaded this launch: whole-scene loads only (LoadSceneMode.Single). The
-        // streamed scenes at a cave door load additively, 4 going in and 4 coming out, and
+        // streamed scenes at a cave door load additively, 2 loads and 2 unloads each way, and
         // must not search (15-25 ms each, in an official run too). Static and never taken
         // off: it only counts.
         private static int _levelLoads;
