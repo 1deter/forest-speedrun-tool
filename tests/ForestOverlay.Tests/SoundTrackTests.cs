@@ -1,0 +1,150 @@
+using System;
+using System.Collections.Generic;
+using ForestOverlay.Data;
+using UnityEngine;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // ------------------------------------------------------------------
+    // A run's sounds (Data/SoundTrack, T-1196).
+    // ------------------------------------------------------------------
+    public class SoundTrackTests
+    {
+        private const string Step = "event:/player/foots/foot_rock";
+        private const string Cry = "event:/mutants/mutant_jack/meta_list/mutant_running";
+
+        private static Attempt Run(SoundSet set)
+        {
+            Attempt a = new Attempt();
+            a.AnchorLabel = "x";
+            a.Duration = 60f;
+            RunSample s;
+            s.T = 0f; s.P = Vector3.zero; s.Speed = 0f;
+            a.Samples.Add(s);
+            a.Sounds = set;
+            return a;
+        }
+
+        [Theory]
+        [InlineData(Step, true)]
+        [InlineData(Cry, true)]
+        [InlineData("event:/combat/bombs/explosion", true)]
+        [InlineData("event:/ui/ingame/notebook/notebook_open", true)]
+        [InlineData("event:/ambient/fauna/ambient_creatures/deer/deer_silka", true)]
+        [InlineData("event:/ambient/wind/wind_trees", false)]
+        [InlineData("event:/ambient/fauna/birds/bird_large_flap", false)]
+        [InlineData("event:/music/caves", false)]
+        [InlineData("event:/endgame/music_endgame/boss", false)]
+        [InlineData("event:/ui/menu/click", false)]
+        [InlineData("snapshot:/Inventory Pause", false)]
+        [InlineData("", false)]
+        [InlineData(null, false)]
+        public void WhatIsKept(string path, bool kept)
+        {
+            Assert.Equal(kept, SoundSet.Wanted(path));
+        }
+
+        [Fact]
+        public void TheLinesComeBackAndOlderReadersLoseNothing()
+        {
+            SoundSet set = new SoundSet();
+            Assert.Equal(0, set.Add(1.2345f, Step, false, new Vector3(650.34f, -70.4f, 0.04f)));
+            int cry = set.Add(2f, Cry, true, new Vector3(10f, 0f, 0f));
+            set.Add(2.5f, Step, false, Vector3.zero);
+            set.Move(cry, 3f, new Vector3(10.5f, 0f, 0f));   // under a metre: not kept
+            set.Move(cry, 4f, new Vector3(20f, 0f, 0f));
+            set.Stop(cry, 5f);
+            string text = AttemptFormat.Write(Run(set));
+
+            Attempt b = AttemptFormat.Parse(text.Split('\n'));
+            Assert.Equal(text, AttemptFormat.Write(b));
+            Assert.Equal(3, b.Sounds.Sounds.Count);
+            Assert.Equal(new[] { Step, Cry }, b.Sounds.Names);
+            RunSound s = b.Sounds.Sounds[1];
+            Assert.True(s.Runs);
+            Assert.Equal(5f, s.Until);
+            Assert.Equal(15f, s.At(3f).x, 3);
+            Assert.Equal(20f, s.At(4.5f).x, 3);
+            Assert.Equal(10f, s.At(1f).x, 3);
+
+            List<string> old = new List<string>();
+            foreach (string line in text.Split('\n')) if (!SoundSet.IsLine(line.Split('|')[0])) old.Add(line);
+            Assert.Equal(AttemptFormat.Write(Run(null)), string.Join("\n", old.ToArray()));
+        }
+
+        [Fact]
+        public void TheSameSoundTwiceInAMomentIsOne()
+        {
+            SoundSet set = new SoundSet();
+            Assert.Equal(0, set.Add(1f, Step, false, Vector3.zero));
+            Assert.Equal(-1, set.Add(1.01f, Step, false, new Vector3(0.1f, 0f, 0f)));
+            Assert.Equal(1, set.Add(1.01f, Step, false, new Vector3(3f, 0f, 0f)));   // another one's
+            Assert.Equal(2, set.Add(1.3f, Step, false, Vector3.zero));
+        }
+
+        [Fact]
+        public void ALongFightLeavesRoomForTheRunner()
+        {
+            SoundSet set = new SoundSet();
+            for (int i = 0; i < SoundSet.MaxMutant + 5; i++) set.Add(i * 0.0625f, "event:/mutants/foots/foot_mutant_run", false, Vector3.zero);
+            Assert.Equal(SoundSet.MaxMutant, set.Sounds.Count);
+            Assert.True(set.Add(16000f, Step, false, Vector3.zero) >= 0);
+        }
+
+        [Fact]
+        public void AMinuteOfAFightIsSmall()
+        {
+            SoundSet set = new SoundSet();
+            for (int i = 0; i < 1800; i++) set.Add(600f + i / 30f, i % 2 == 0 ? Step : "event:/mutants/foots/foot_mutant_run", false, new Vector3(-1297.3f + i % 40, 92.7f, -688.1f));
+            Assert.InRange(AttemptFormat.Write(Run(set)).Length, 1800 * 20, 1800 * 36);
+        }
+
+        [Fact]
+        public void TheNextSoundIsFound()
+        {
+            SoundSet set = new SoundSet();
+            foreach (float t in new[] { 1f, 2f, 3f }) set.Add(t, Step, false, Vector3.zero);
+            Assert.Equal(0, set.FirstAfter(0f));
+            Assert.Equal(1, set.FirstAfter(1f));
+            Assert.Equal(3, set.FirstAfter(3f));
+        }
+
+        [Fact]
+        public void ABrokenLineIsSkippedAndNoEndGoesToTheWrongSound()
+        {
+            SoundSet set = new SoundSet();
+            foreach (string line in new[] { "yn|" + Cry + "|1", "yn|broken", "y|1|0|0|0|0", "y|NaN|0|0|0|0", "y|2|9|0|0|0", "y|3|0|1|1|1", "ye|1|4", "yp|77|1|1|1|1" })
+                set.Parse(line.Split('|'));
+            Assert.Equal(2, set.Sounds.Count);
+            Assert.Equal(float.MaxValue, set.Sounds[1].Until);
+        }
+
+        // Stand-ins for FMOD's: an event that puts out its description, which puts out its name.
+        private sealed class Description
+        {
+            public int GetPath(out string path) { path = Step; return 0; }
+        }
+
+        private sealed class Instance
+        {
+            public int GetDescription(out Description d) { d = new Description(); return 0; }
+            public int GetState(out DayOfWeek state) { state = DayOfWeek.Friday; return 7; }
+        }
+
+        [Fact]
+        public void OutCallsOfDifferentTypesFollowEachOther()
+        {
+            OutCall description = new OutCall(typeof(Instance).GetMethod("GetDescription"));
+            OutCall path = new OutCall(typeof(Description).GetMethod("GetPath"));
+            OutCall state = new OutCall(typeof(Instance).GetMethod("GetState"));
+            Instance one = new Instance();
+            for (int i = 0; i < 3; i++)
+            {
+                Assert.Equal(Step, path.On(description.On(one)));
+                Assert.Equal(DayOfWeek.Friday, state.On(one));
+                Assert.Equal(7, state.Result);
+            }
+        }
+    }
+}

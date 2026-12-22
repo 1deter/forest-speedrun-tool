@@ -1,0 +1,126 @@
+using BepInEx.Configuration;
+using ForestOverlay.Core;
+using ForestOverlay.Data;
+using ForestOverlay.Game;
+using UnityEngine;
+
+namespace ForestOverlay.Modules
+{
+    // ------------------------------------------------------------------
+    // WATCH shows the bombs a run threw and what blew up (T-1190;
+    // decisions.md *Replays: bombs, bodies, prompts and menus*): copies
+    // that can hurt nobody (Game/PropStage), only for a run that recorded
+    // them (Data/PropTrack) and only while the replay is on.
+    //
+    // The dead bodies too (T-1191; Game/BodyStage), under `ReplayActors`.
+    // And WATCH plays the run's sounds again (T-1196; Game/SoundStage).
+    //
+    // No setting on screen: `[Runs] ReplayProps` and `ReplaySounds` in the
+    // config file turn them off (a row would need a mock first).
+    // ------------------------------------------------------------------
+    public sealed partial class PracticeRunModule
+    {
+        private ConfigEntry<bool> _replayPropsCfg;
+        private readonly PropStage _props = new PropStage();
+        private Attempt _propsFor;
+        private ConfigEntry<bool> _replaySoundsCfg;
+        private readonly SoundStage _sounds = new SoundStage();
+        private Attempt _soundsFor;
+        private readonly BodyStage _bodies = new BodyStage();
+        private Attempt _bodiesFor;
+
+        private void InitReplayProps(ModuleContext ctx)
+        {
+            _replayPropsCfg = ctx.Config.Bind("Runs", "ReplayProps", true,
+                "Replays: WATCH shows the bombs a run threw and its explosions, as copies that do no damage.");
+            _replaySoundsCfg = ctx.Config.Bind("Runs", "ReplaySounds", true,
+                "Replays: WATCH plays the sounds a run recorded: steps, swings, hits, voices, the cannibals.");
+        }
+
+        /// WATCH started, or it switched to another run.
+        private void StartReplayProps(Attempt src)
+        {
+            EndReplayProps();
+            if (src == null) return;
+            if (_replayPropsCfg.Value && src.Props != null && !src.Props.Empty)
+            {
+                _propsFor = src;
+                try { _props.Set(src.Props, Ctx.Log); }
+                catch (System.Exception e) { StopReplayProps("setting them up failed", e); }
+            }
+            if (_replayActorsCfg.Value && src.Bodies != null && !src.Bodies.Empty)
+            {
+                _bodiesFor = src;
+                try { _bodies.Set(src.Bodies, Ctx.Log); }
+                catch (System.Exception e) { StopReplayBodies("setting them up failed", e); }
+            }
+            if (_replaySoundsCfg.Value && src.Sounds != null && !src.Sounds.Empty)
+            {
+                _soundsFor = src;
+                _sounds.Set(src.Sounds, _propsFor != null ? _props : null, Ctx.Log);
+            }
+        }
+
+        /// Every frame of WATCH, at the clock's time.
+        private void TickReplayProps(Attempt src, float t, float played)
+        {
+            if (src == null || GameLoading.Now) return;
+            if (ReferenceEquals(_propsFor, src))
+            {
+                try { _props.Show(t, played); }
+                catch (System.Exception e) { StopReplayProps("a frame failed", e); }
+            }
+            if (ReferenceEquals(_bodiesFor, src))
+            {
+                Transform cam = _replayCam.Camera != null ? _replayCam.Camera.transform : null;
+                try { _bodies.Show(t, cam != null ? cam.position : PlayerPosition()); }
+                catch (System.Exception e) { StopReplayBodies("a frame failed", e); }
+            }
+            if (!ReferenceEquals(_soundsFor, src)) return;
+            try { _sounds.Show(t, played); }
+            catch (System.Exception e)
+            {
+                Ctx.Log.LogWarning("Replay sounds: stopped, a frame failed: " + e.GetType().Name + ": " + e.Message);
+                EndReplaySounds();
+            }
+        }
+
+        // The replay goes on without them.
+        private void StopReplayProps(string what, System.Exception e)
+        {
+            Ctx.Log.LogWarning("Replay props: not shown, " + what + ": " + e.GetType().Name + ": " + e.Message);
+            _propsFor = null;
+            _props.Clear();
+        }
+
+        /// WATCH ended, however it did.
+        private void EndReplayProps()
+        {
+            EndReplaySounds();
+            EndReplayBodies();
+            if (_propsFor == null) return;
+            _propsFor = null;
+            _props.Clear();
+        }
+
+        private void StopReplayBodies(string what, System.Exception e)
+        {
+            Ctx.Log.LogWarning("Replay bodies: not shown, " + what + ": " + e.GetType().Name + ": " + e.Message);
+            EndReplayBodies();
+        }
+
+        private void EndReplayBodies()
+        {
+            if (_bodiesFor == null) return;
+            _bodiesFor = null;
+            _bodies.Clear();
+        }
+
+        private void EndReplaySounds()
+        {
+            if (_soundsFor == null) return;
+            _soundsFor = null;
+            _sounds.Clear();
+        }
+    }
+}

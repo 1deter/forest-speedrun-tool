@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-310 prefixes from 1546 log calls.
+313 prefixes from 1565 log calls.
 
 ## `ActionRecorder`
 
@@ -2108,6 +2108,18 @@ Written by ActorCast.cs, ActorReader.cs, PracticeRunModule.Actors.cs, RunTimerMo
 - info `Replay actors: recording is on ([Runs] RecordActors).`
 - info `Replay actors: the run recorded <done.Actors.Actors.Count> actor(s) in <done.Actors.Keys> key(s) and <done.Actors.Breaks.Count> break(s)<..>.`
 
+## `Replay bodies`
+
+Meaning: The dead bodies of a run (T-1191): what is watched, how many a run recorded, the copies its replay made, or why one is not shown.
+Written by BodyStage.cs, BodyWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+
+- info `Replay bodies: <set.Bodies.Count> recorded, <_copies.Count> copy(ies) of <_kinds.Count> kind(s), <..> ms<..>.`
+- warning `Replay bodies: '<b.Kind>' could not be read on: <..>: <e.Message>`
+- warning `Replay bodies: <MaxBodies> lie here already, a new one ('<..>') is not in the replay.`
+- info `Replay bodies: watching - <Status>.`
+- warning `Replay bodies: not shown, <what>: <..>: <e.Message>`
+- info `Replay bodies: the run recorded <done.Bodies.Bodies.Count> dead body(ies) in <done.Bodies.Keys> bone key(s).`
+
 ## `Replay breaks`
 
 Meaning: Cave panels breaking during a timed run, recorded for replays (T-1074, only with [Runs] RecordActors on): what the watcher hooked, then one line per panel with its place, its index in the game's list and the run time. In WATCH (T-1075): the panels a replay broke at their recorded time (and the ones it could not find), and that they were put back after a seek back or at the end.
@@ -2164,6 +2176,19 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
 - info `Replay camera: hands put back - <note>.`
 
+## `Replay props`
+
+Meaning: The bombs and explosions of a run (T-1190): what is watched, how many a run recorded, the copies a replay made of them, or why one is not shown.
+Written by PropStage.cs, PropWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+
+- warning `Replay props: <..><kind>' is not shown, <why>.`
+- info `Replay props: <set.Props.Count> thrown thing(s) and <set.Blasts.Count> explosion(s) recorded; made <things> and <blasts> copies.`
+- info `Replay props: copy made, <r.Report>.`
+- info `Replay props: <Status>.`
+- warning `Replay props: reading failed, <Bombs.Count> bomb(s) dropped from the recording: <..>: <e.Message>`
+- warning `Replay props: not shown, <what>: <..>: <e.Message>`
+- info `Replay props: the run recorded <done.Props.Props.Count> thrown thing(s) in <done.Props.Keys> key(s) and <done.Props.Blasts.Count> explosion(s).`
+
 ## `Replay sky`
 
 Meaning: The time of day, weather and wind of a replay (T-1212): what is held as it starts, that all is the game's again at its end, or what was not found, failed or could not be put back; for a run, why its recording left something out.
@@ -2175,6 +2200,18 @@ Written by SkyReader.cs, SkyStage.cs, PracticeRunModule.Sky.cs, RunTimerModule.W
 - info `Replay sky: the clock, the weather and the wind are the game's again.`
 - warning `Replay sky: stopped, a frame failed: <..>: <e.Message>`
 - warning `Replay sky: recording stopped, a reading failed: <..>: <e.Message>`
+
+## `Replay sounds`
+
+Meaning: The sounds of a run (T-1196): whether the game's sounds are watched, how many a run recorded, how many its replay played.
+Written by SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+
+- info `Replay sounds: <set.Sounds.Count> recorded (<set.Names.Count> kinds, <_running.Count> that run on).`
+- info `Replay sounds: the replay ended - <_played> played<..>.`
+- info `Replay sounds: <Status>.`
+- warning `Replay sounds: stopped, a frame failed: <..>: <e.Message>`
+- warning `Replay sounds: <SoundWatch.Failed> sound(s) of the run could not be read (the first: <SoundWatch.FirstFailure>).`
+- info `Replay sounds: the run recorded <done.Sounds.Sounds.Count> sound(s) of <done.Sounds.Names.Count> kinds.`
 
 ## `Replay world`
 
@@ -2850,7 +2887,7 @@ Meaning: the timed spot sounds (T-1055, [Runs] SegmentSounds): the game's FMOD w
 Written by UiSound.cs; warning.
 
 - warning `Sounds: <path> not played: <..>`
-- warning `Sounds: FMOD_StudioSystem.instance / PlayOneShot(string, Vector3, ...) not found - the timed spot sounds are silent.`
+- warning `Sounds: FMOD_StudioSystem.instance / PlayOneShot(string, Vector3, ...) not found - the timed spot sounds and a replay's sounds are silent.`
 
 ## `Spikes`
 
@@ -3264,7 +3301,7 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - warning `Upload: the kept runner could not be read: <ex.Message>`
 - warning `Upload: the runner could not be kept outside the game folder: <ex.Message>`
 - info `Upload: this PC's runner <k.RunnerId> is back - the config had none, the copy outside the game folder did.`
-- info `Upload: <..> is larger than <..> MB with its enemies' lines (<..> KB) - sent without them (<..> KB); the saved run keeps them.`
+- info `Upload: <..> is larger than <..> MB with its enemies, bodies, bombs and sounds (<..> KB) - sent without them (<..> KB); the saved run keeps them.`
 - info `Upload: <name> -> <added> new, <existing> already on the site<..>.`
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`

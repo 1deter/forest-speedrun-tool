@@ -2684,7 +2684,7 @@ parser knows.
   upload limit is 16 MB, uncompressed (I-0373), and a run over it was
   refused whole: about 60 minutes without enemies, as little as 43
   with a full cap. So an upload over the limit now goes without its
-  enemies' lines (`ActorSet.StripActors`; the panel breaks stay, the
+  enemies', bodies', bombs' and sounds' lines (`ActorSet.StripActors`; the panel breaks stay, the
   saved run keeps everything, the log says so) and is refused only
   if it is still too big. The cap ends the enemy
   lines after about 10 minutes of non-stop fighting; the run itself
@@ -3085,6 +3085,44 @@ the mock does not say was chosen while building, all open to change:
   only its upper half fitted.
 - **The copy is built** when the runner is placed at a spot or between runs,
   never during one. If there is none, the old wire figure is drawn.
+
+## Replays: bombs, bodies, prompts and menus (author, 2026-12-22, project thread; T-1190 to T-1196)
+
+The author chose "All of it, bombs first" (bombs and explosions, bodies,
+prompts, the book, a simple inventory panel), then: "we want to preserve all
+of the relevant sound, visual and animation effects - so that replays (and
+hence quickloads) are as accurate as possible". What is covered and what is
+not: `replay-coverage.md`. **The author's:** the scope, the order, prompts
+only near the runner. **Build choices of the thread, open to change:**
+
+- **Recorded by the run file, shown by the practice file**, as the enemies
+  are: an official run records them and plays them in WATCH.
+- **A replay's blast is a picture and a sound.** It is a copy with no scripts,
+  colliders or rigidbodies, so it hurts nobody, pushes nobody and breaks
+  nothing. What the blast broke in the run comes from its own lines.
+- **Thrown things keep their path, not the throw** (`Data/PropTrack`): the
+  game's physics would land them elsewhere. 3 cm and 6 degrees of tolerance,
+  about 8 keys a second in the air, none while it lies still. Every bomb
+  and blast of the run is kept, near or far: there are few, and a far blast
+  is heard.
+- **Effects run on the replay's clock** (`Data/PropPlay`): a pause holds a
+  blast, slow speed slows it, a jump on the bar shows the moment it lands
+  in. A sound starts only when the replay plays over it, never on a jump.
+- **Prompts are drawn in FIRST PERSON only**, our own copy; the game's own
+  prompts are hidden during a replay and put back however it ends.
+- **The inventory panel is new UI:** its mock goes to the author first; the
+  recording goes in before it.
+- **One recorder for every sound** (T-1196, `Data/SoundTrack`): the game's
+  own start of a sound, by its event name and place, whoever makes it. Not
+  kept: music, wind, water and birds (the watcher's world makes them), menu
+  clicks. A replay plays the event again through the game, so volume and
+  hearing distance are the watcher's; the pitch does not follow the speed.
+  A run holds 300,000 sounds, more than two hours of fighting.
+- **Bodies have one home here** (T-1191, `Data/BodyTrack`): animals',
+  cannibals' and creatures'; the enemies' lines end where the body begins.
+  Each bone is kept where it was, ten times a second while the body moves:
+  physics would let it fall another way each time. A skinned hide and a cut
+  limb are changes of the look. At most 8 of a kind are shown, the nearest.
 
 ## A replay's buildings (T-0980, author's QA #31; build choices of the thread, 2026-12-22, author asleep)
 

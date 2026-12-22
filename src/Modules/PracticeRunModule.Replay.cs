@@ -106,6 +106,7 @@ namespace ForestOverlay.Modules
             BuildWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
             InitReplayActors(ctx);
             InitReplaySky(ctx);
+            InitReplayProps(ctx);
         }
 
         private void ShutdownReplay()
@@ -113,6 +114,8 @@ namespace ForestOverlay.Modules
             BuildWatch.Uninstall();
             EndReplayActors();
             EndReplaySky();
+            EndReplayProps();
+            ActorReplica.Forget();   // materials can unload with a scene, also after a run with bodies alone
             _buildings.Clear();
         }
 
