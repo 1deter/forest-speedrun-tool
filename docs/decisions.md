@@ -3089,7 +3089,7 @@ The game's own models instead of wire boxes; all open to change:
 - **No start-over key in a replay**: "a bit unnecessary, i mean we already have playback keys
   + a scrub bar, and space at the end of the replay would do the same". R and its
   row on KEYS are gone; SPACE at the end plays it again.
-- **The restart keys do nothing in a replay**, whatever they are bound to: "if you're in
+- **The restart keys do nothing in a replay**, or while WATCH loads its start (only Esc cancels it), whatever they are bound to: "if you're in
   the replay view, you probably want to watch the replay rather than instantly going
   to restart a run". Restart, Restart from checkpoint and the new-game key; Esc
   leaves the replay first. The menu's RESTART still works.
