@@ -1,0 +1,48 @@
+---- speared-0.3s t 357.2
+~ root: Fish_medium(Clone)003 active True -> player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/char_RightHandWeapon/rightHandHeld/spearHeld/collide/Fish_medium(Clone)003 active True
+~ PLACE .: pos (734.71, 57.92, 403.89) euler (0, 65, 0) local (734.71, 57.92, 403.89) localEuler (0, 65, 0) scale (1.08, 1.08, 1.08) -> pos (735.03, 61.27, 404.60) euler (319, 226, 26) local (0.01, 0.26, 0.16) localEuler (338, 168, 266) scale (1.08, 1.08, 1.08)
+~ ANIM . on: False speed 0.80 -> True speed 2.59
++ ANIM . L0 = Base Layer w 0.0 state 294320304 clip flopDying t 0.31 loop True
++ ANIM . par Direction = Float 0.68
++ ANIM . par Dead = Bool True
++ ANIM . par New Trigger = Trigger False
+~ COL . BoxCollider: on trigger layer Animal tag Fish -> off trigger layer Animal tag Fish
+~ F Fish.Speed: 0.8 -> 2.59
+~ F Fish.direction: (-1.04, 0.00, -0.14) -> (0.02, 0.00, 1.00)
+~ F Fish.fishPos: (734.71, 57.92, 403.89) -> (734.70, 57.92, 403.38)
+~ F Fish.Dead: False -> True
+~ F Fish.Flee: True -> False
+~ F Fish.spearedBool: False -> True
+~ F Fish.lastRotation: (0, 65, 0) -> (0, 57, 0)
+~ F Fish.desiredRotation: (0, 49, 0) -> (0, 14, 0)
+~ F Fish.diff: (0.75, 0.00, 0.66) -> (0.24, 0.00, 0.98)
+~ F Fish.lastDir: (0.75, 0.00, 0.66) -> (0.24, 0.00, 0.97)
+~ F Fish.currentDir: (0.91, 0.00, 0.42) -> (0.84, 0.00, 0.55)
+~ F Fish.absDir: 0.283 -> 0.68
+~ F Fish.smoothedDir: 0.283 -> 0.68
+~ F Fish.checkPos: (740.16, 57.92, 406.40) -> (739.83, 62.28, 406.49)
+~ F animalSpawnFunctions.playerDist: 3.295 -> 2.698
+~ REND temp_cod_GEO: SkinnedMeshRenderer shown mesh temp_cod1 bones 0 mat Cod seen False -> SkinnedMeshRenderer shown mesh temp_cod1 bones 0 mat Cod seen True
+~ COL GrabTrigger SphereCollider: off trigger layer PickUp tag Untagged -> on trigger layer PickUp tag Untagged
+~ MB GrabTrigger PickUp: off -> on
+~ MB GrabTrigger/BillBoardPickUp SheenBillboard: off -> on
+~ F SheenBillboard.ActionTextOverride: USE -> TAKE
+~ F SheenBillboard.shouldBeEnabled: False -> True
+~ F SheenBillboard.wsToken: -1 -> 159
+~ F SheenBillboard.position: (0.00, 0.00, 0.00) -> (735.34, 62.57, 404.55)
+~ F SheenBillboard.render: null -> BillBoardSheen#-158806
+~ F SheenBillboard._vrIconCache: null -> Fish#34884
+~ REND GrabTrigger/BillBoardPickUp: MeshRenderer hidden mesh - mat BillBoardFishPickUp seen False -> MeshRenderer shown mesh  mat BillBoardFishPickUp seen True
+~ REND GrabTrigger/BillBoardSheen: MeshRenderer hidden mesh - mat BillBoardFishSheen seen False -> MeshRenderer hidden mesh  mat BillBoardFishSheen seen False
+~ REND GrabTrigger/splash_droplets_prefab: ParticleSystemRenderer hidden mesh - mat splash_drops_mat x2 -> ParticleSystemRenderer shown mesh - mat splash_drops_mat x2
+- REND Blood_Around (was ParticleSystemRenderer hidden mesh - mat Blood_Myst x2)
+- MB Blood_Around TurnOff (was off)
+- F TurnOff.Wait (was 4)
+---- speared-3s t 361.2
+~ PLACE .: pos (735.03, 61.27, 404.60) euler (319, 226, 26) local (0.01, 0.26, 0.16) localEuler (338, 168, 266) scale (1.08, 1.08, 1.08) -> pos (735.05, 61.29, 404.59) euler (320, 226, 27) local (0.01, 0.26, 0.16) localEuler (338, 168, 266) scale (1.08, 1.08, 1.08)
+~ ANIM . on: True speed 2.59 -> True speed 1.38
+~ ANIM . L0: Base Layer w 0.0 state 294320304 clip flopDying t 0.31 loop True -> Base Layer w 0.0 state 294320304 clip flopDying t 0.97 loop True
+~ F Fish.Speed: 2.59 -> 1.38
+~ F Fish.direction: (0.02, 0.00, 1.00) -> (-0.51, 0.00, 0.86)
+~ F Fish.Blood: Blood_Around#-158766 -> (gone)
+~ F animalSpawnFunctions.playerDist: 2.698 -> 2.697

@@ -1,0 +1,32 @@
+// tester 3h: what lights the night, read while the main camera draws; lights held off by path
+public class RDaNt:MonoBehaviour{ const BindingFlags B=BindingFlags.Static|BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic; static RDaNt I; static string tag; static string offs=""; static readonly List<Light> held=new List<Light>();
+ static RDaNt Me0(){ if(I==null){ I=new GameObject("RDaNt").AddComponent<RDaNt>(); DontDestroyOnLoad(I.gameObject); I.gameObject.hideFlags=HideFlags.HideAndDontSave; Camera.onPreRender+=Pre; } return I; }
+ public static string Dump(string t){ Me0(); tag=t; return "armed"; }
+ // lights whose path has the words are off while frames are drawn; "none" ends it
+ public static string Dark(string words){ Me0(); offs=words=="none"?"":words; return "off: "+offs; }
+ public static string End(){ if(I!=null){ Camera.onPreRender-=Pre; offs=""; Back(); DestroyImmediate(I.gameObject); I=null; } return "ended"; }
+ static void Back(){ foreach(var l in held) if(l!=null) l.enabled=true; held.Clear(); }
+ void Update(){ Back(); }
+ static string P(Transform t){ var s=""; int n=0; for(;t!=null;t=t.parent){ if(n++<7||t.parent==null) s=t.name+(s==""?"":"/"+s); } return s; }
+ static object Atm(){ return RDa.G(GameBridge.FindGameType("TheForestAtmosphere"),"Instance"); }
+ void LateUpdate(){ if(offs=="") return; foreach(Light l in FindObjectsOfType(typeof(Light))) if(l.enabled&&P(l.transform).Contains(offs)){ l.enabled=false; held.Add(l); } }
+ static void Pre(Camera c){ if(tag==null||c!=Camera.main) return; var t=tag; tag=null; try{ var s=new StringBuilder("==== "+t+" frame "+Time.frameCount+" cam "+c.transform.position.ToString("F2")+" "+c.transform.eulerAngles.ToString("F1")+"\n"); var a=Atm();
+   foreach(var n in new[]{"TimeOfDay","OverrideLightingTimeOfDay","LightingTimeOfDayOverrideValue","DelayedTimeOfDay","MoonBrightness","MoonLightIntensity","LdotDown","atmosphereGain","ReflectionAmount","Visibility"}) s.Append(n+" "+RDa.G(a,n)+" | ");
+   foreach(var n in new[]{"Moon","Sun"}){ var l=(Light)RDa.G(a,n); s.Append("\n"+n+" on "+(l.enabled&&l.gameObject.activeInHierarchy)+" int "+l.intensity.ToString("0.0000")+" dir "+l.transform.forward.ToString("F3")+" col "+l.color+" shadow "+l.shadows+" "+l.shadowStrength); }
+   s.Append("\nDark "+RDa.G(GameBridge.FindGameType("Clock"),"Dark")+" cave "+RDa.G(GameBridge.FindGameType("TheForest.Utils.LocalPlayer"),"IsInCaves")+" ambient "+RenderSettings.ambientMode+" "+RenderSettings.ambientIntensity+" "+RenderSettings.ambientLight+" sky "+RenderSettings.ambientSkyColor+" refl "+RenderSettings.reflectionIntensity+" fog "+RenderSettings.fog+" "+RenderSettings.fogColor);
+   var pp=GameBridge.FindGameType("PlayerPreferences"); s.Append("\nprefs day "+RDa.G(pp,"GammaWorldAndDay")+" night "+RDa.G(pp,"GammaCavesAndNight")+" contrast "+RDa.G(pp,"Contrast"));
+   foreach(var m in c.GetComponents<MonoBehaviour>()) if(m!=null&&m.GetType().Name=="ImageEffectOptimizer"){ var pr=RDa.G(m,"postProcessingProfile"); var set=RDa.G(RDa.G(pr,"colorGrading"),"settings")??RDa.G(RDa.G(pr,"colorGrading"),"m_Settings"); var bs=RDa.G(set,"basic"); s.Append("\npostExposure "+RDa.G(bs,"postExposure")+" contrast "+RDa.G(bs,"contrast")+" view "+RDa.G(RDa.G(GameBridge.FindGameType("TheForest.Utils.LocalPlayer"),"Inventory"),"CurrentView")); }
+   foreach(Light l in FindObjectsOfType(typeof(Light))){ float d=(l.transform.position-c.transform.position).magnitude; if(l.type!=LightType.Directional&&d>40f+l.range) continue; s.Append("\n  light "+(l.enabled?"ON ":"off ")+l.type+" int "+l.intensity.ToString("0.000")+" range "+l.range.ToString("0.0")+" d "+d.ToString("0.0")+" "+P(l.transform)); }
+   System.IO.File.AppendAllText("C:/ForestCopies/x3/out/nt.txt",s+"\n"); }catch(Exception e){ System.IO.File.AppendAllText("C:/ForestCopies/x3/out/nt.txt","EXC "+e+"\n"); } }
+}
+
+// tester 3h: every garbage collection and every long frame, with the run's own time
+public class RDaGc:MonoBehaviour{ static RDaGc I; static string F; int n; string st=""; float t0; readonly StringBuilder o=new StringBuilder();
+ public static string On(string f){ Off(); F=f; I=new GameObject("RDaGc").AddComponent<RDaGc>(); DontDestroyOnLoad(I.gameObject); I.n=GC.CollectionCount(0); I.t0=Time.realtimeSinceStartup; return "on"; }
+ public static string Note(string s){ if(I!=null){ I.t0=Time.realtimeSinceStartup; I.o.Append("NOTE "+s+" rt "+I.t0.ToString("0.00")+" heap "+(GC.GetTotalMemory(false)/1048576f).ToString("0.0")+"\n"); } return "ok"; }
+ public static string Off(){ if(I==null) return "off"; System.IO.File.AppendAllText(F,I.o.ToString()); DestroyImmediate(I.gameObject); I=null; return "saved"; }
+ static object rec; 
+ void Update(){ object r=RDa.G(RDa.G(RDa.G(RDaRep.Find(),"_timer"),"Run"),"Recorder"); string s=""+RDa.G(r,"State"); float e=Convert.ToSingle(RDa.G(r,"Elapsed")); int c=GC.CollectionCount(0); float ms=Time.unscaledDeltaTime*1000f;
+  string w=(s!=st?"STATE "+st+" -> "+s+" ":"")+(c!=n?"GC x"+(c-n)+" ":"")+(ms>35f?"LONG ":""); st=s; n=c; if(w=="") return;
+  o.Append(w+"since note "+(Time.realtimeSinceStartup-t0).ToString("0.00")+" s, run "+s+" "+e.ToString("0.00")+" s, frame before "+ms.ToString("0.0")+" ms, heap "+(GC.GetTotalMemory(false)/1048576f).ToString("0.0")+" MB\n"); }
+}
