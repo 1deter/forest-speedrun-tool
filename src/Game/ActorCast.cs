@@ -98,7 +98,13 @@ namespace ForestOverlay.Game
                     string why;
                     ActorReplica r = ActorReplica.Build(kinds[k], layers, out why);
                     // A copy the strip left a script or collider on could act: never shown.
-                    if (r != null && r.Left > 0)
+                    if (r != null && r.Anim == null)
+                    {
+                        why = "its copy has no animator";
+                        r.Destroy();
+                        r = null;
+                    }
+                    else if (r != null && r.Left > 0)
                     {
                         why = r.Left + " component(s) could not be stripped";
                         r.Destroy();

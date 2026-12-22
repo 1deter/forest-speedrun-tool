@@ -30,10 +30,10 @@ namespace ForestOverlay.Game
     // speed 1 (an enemy's animator runs at 1.2, and a fade in recorded
     // seconds was up to 43 cm off).
     //
-    // DRESSED from the recorded look (Data/ActorLookParts): which
-    // renderers are on, the scale, the blend shapes, and the materials by
-    // name (Data/ActorPlay.MaterialFor - the look does not say which
-    // renderer wore which, so that part is a match by name).
+    // DRESSED from the recorded look (Data/ActorLookParts): each shown
+    // renderer by its name with its material (found among the loaded
+    // materials by name) and its tint, the scale and the blend shapes.
+    // By name because a live body has a renderer fewer than its prefab.
     // ------------------------------------------------------------------
     public sealed class ActorReplica
     {
@@ -44,6 +44,7 @@ namespace ForestOverlay.Game
         public Animator Anim;
         public int Left;          // components the strip could not take (0 expected)
         public float BuildMs;
+        public int Layers;        // its animator's, read with the copy switched on
 
         private Transform _root, _animT;
         private Vector3 _animScale;
@@ -54,6 +55,11 @@ namespace ForestOverlay.Game
         private float[][] _ownWeights;      // a skinned one's blend shapes as the prefab has them
         private readonly List<GameObject> _switchedOn = new List<GameObject>();   // by the look it wears
         private int _shaped = -1;           // the renderer whose blend shapes the look set
+        private readonly Dictionary<string, int> _byKey = new Dictionary<string, int>();   // a look's renderer name -> _renderers
+        private readonly List<int> _tinted = new List<int>();   // renderers whose block the look wears
+        private MaterialPropertyBlock[] _ownBlock;              // each one's block as the prefab has it (null = none)
+        private static readonly MaterialPropertyBlock Block = new MaterialPropertyBlock();
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
         private string _dressed;            // the look it wears (by reference: a track's string)
         private bool _plain = true;         // as the prefab is
 
@@ -172,8 +178,11 @@ namespace ForestOverlay.Game
                 r.Left = ArmsReplica.Remaining(body);
 
                 Animator[] anims = body.GetComponentsInChildren<Animator>(true);
+                // By its controller alone: under the inactive holder layerCount reads 0
+                // (PC 2026-12-22: asking for 2 layers there left every copy without an
+                // animator). The recorder follows the first animator of the body too.
                 for (int i = 0; i < anims.Length && r.Anim == null; i++)
-                    if (anims[i].runtimeAnimatorController != null && anims[i].layerCount >= layers) r.Anim = anims[i];
+                    if (anims[i].runtimeAnimatorController != null) r.Anim = anims[i];
                 for (int i = 0; i < anims.Length; i++)
                     if (anims[i] != r.Anim) UnityEngine.Object.DestroyImmediate(anims[i]);
                 if (r.Anim != null)
@@ -191,19 +200,30 @@ namespace ForestOverlay.Game
                     if (!t.gameObject.activeSelf) t.gameObject.SetActive(true);
                 r._root.localPosition = Vector3.zero;
                 r._root.localRotation = Quaternion.identity;
+                r.Holder.SetActive(true);
+                r.Layers = r.Anim != null ? r.Anim.layerCount : 0;   // readable only once it is on
+                r.Holder.SetActive(false);
+                string[] names = new string[r._renderers.Length];
+                for (int i = 0; i < names.Length; i++) names[i] = r._renderers[i] != null ? r._renderers[i].name : "";
+                string[] keys = ActorSet.RendererKeys(names);
+                for (int i = 0; i < keys.Length; i++) if (r._renderers[i] != null) r._byKey[keys[i]] = i;
 
                 int n = r._renderers.Length;
                 r._own = new Material[n];
                 r._ownNames = new string[n];
                 r._ownOn = new bool[n];
                 r._ownWeights = new float[n][];
+                r._ownBlock = new MaterialPropertyBlock[n];
                 for (int i = 0; i < n; i++)
                 {
                     Renderer x = r._renderers[i];
                     if (x == null) { r._ownNames[i] = ""; continue; }   // a particle's, gone with the strip
                     r._own[i] = x.sharedMaterial;
-                    r._ownNames[i] = ActorPlay.MaterialName(r._own[i] != null ? r._own[i].name : null);
+                    r._ownNames[i] = ActorSet.CleanName(r._own[i] != null ? r._own[i].name : null);
                     r._ownOn[i] = x.enabled;
+                    MaterialPropertyBlock own = new MaterialPropertyBlock();
+                    x.GetPropertyBlock(own);
+                    if (!own.isEmpty) r._ownBlock[i] = own;
                     SkinnedMeshRenderer sk = x as SkinnedMeshRenderer;
                     if (sk == null || sk.sharedMesh == null || sk.sharedMesh.blendShapeCount == 0) continue;
                     int shapes = Math.Min(sk.sharedMesh.blendShapeCount, ActorLookParts.MaxWeights);
@@ -308,7 +328,7 @@ namespace ForestOverlay.Game
                 Material m = all[i] as Material;
                 if (m == null) continue;
                 string raw = m.name;
-                string name = ActorPlay.MaterialName(raw);
+                string name = ActorSet.CleanName(raw);
                 // The asset itself before an instance of it.
                 if (!Materials.ContainsKey(name) || raw == name) Materials[name] = m;
             }
@@ -327,6 +347,12 @@ namespace ForestOverlay.Game
             // Nothing of the look before: a copy is shared by the actors of its kind.
             for (int i = 0; i < _switchedOn.Count; i++) if (_switchedOn[i] != null) _switchedOn[i].SetActive(false);
             _switchedOn.Clear();
+            for (int i = 0; i < _tinted.Count; i++)
+            {
+                Renderer was = _renderers[_tinted[i]];
+                if (was != null) was.SetPropertyBlock(_ownBlock[_tinted[i]]);   // null clears it
+            }
+            _tinted.Clear();
             if (_shaped >= 0)
             {
                 SkinnedMeshRenderer was = _renderers[_shaped] as SkinnedMeshRenderer;
@@ -351,24 +377,33 @@ namespace ForestOverlay.Game
             float now = _animT.lossyScale.y;
             if (now > 0.001f) _animT.localScale = _animScale * (look.Scale / now);
 
-            for (int i = 0; i < n; i++)
+            for (int i = 0; i < n; i++) if (_renderers[i] != null) _renderers[i].enabled = false;
+            for (int e = 0; e < look.Renderers.Length; e++)
             {
+                int i;
+                if (!_byKey.TryGetValue(look.Renderers[e], out i)) continue;   // the prefab has none of that name
                 Renderer r = _renderers[i];
                 if (r == null) continue;
-                bool on = i < look.Shown.Length && look.Shown[i];
-                r.enabled = on;
-                if (!on) continue;
+                r.enabled = true;
                 for (Transform t = r.transform; t != null && t != _root; t = t.parent)
                     if (!t.gameObject.activeSelf) { t.gameObject.SetActive(true); _switchedOn.Add(t.gameObject); }
 
                 Material want = _own[i];
-                string name = ActorPlay.MaterialFor(_ownNames[i], look.Materials, _ownNames);
+                string name = look.Materials[e];
                 Material other;
-                if (name != null && Materials.TryGetValue(name, out other) && other != null) want = other;
+                if (name.Length > 0 && name != _ownNames[i] && Materials.TryGetValue(name, out other) && other != null) want = other;
                 if (r.sharedMaterial != want) r.sharedMaterial = want;
 
+                if (look.Tinted[e])
+                {
+                    r.GetPropertyBlock(Block);
+                    Block.SetColor(ColorId, new Color(look.R[e], look.G[e], look.B[e], 1f));
+                    r.SetPropertyBlock(Block);
+                    _tinted.Add(i);
+                }
+
                 SkinnedMeshRenderer sk = r as SkinnedMeshRenderer;
-                if (_shaped >= 0 || sk == null || _ownWeights[i] == null) continue;
+                if (e != look.Shaped || sk == null || _ownWeights[i] == null) continue;
                 _shaped = i;
                 int shapes = Math.Min(_ownWeights[i].Length, look.Weights.Length);
                 for (int k = 0; k < shapes; k++) sk.SetBlendShapeWeight(k, look.Weights[k]);

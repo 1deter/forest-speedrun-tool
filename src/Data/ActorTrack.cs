@@ -88,9 +88,10 @@ namespace ForestOverlay.Data
         public int Id;
         public string Kind = "";
         /// How it looked when first seen with a renderer on (Game/ActorReader
-        /// writes it: scale; renderers shown; their materials; blend shape
-        /// weights); the playback dresses a copy from it. Looks holds what
-        /// it changed to later (the boss grows and loses her toy).
+        /// writes it: "2;scale;renderer=material[@tint],..;n:weights", each
+        /// shown renderer by name); the playback dresses a copy from it.
+        /// Looks holds what it changed to later (the far model giving way
+        /// to the full one, a burnt skin, the boss growing).
         public string Look = "";
         public readonly List<ActorLook> Looks = new List<ActorLook>();
         public float From;
@@ -508,6 +509,47 @@ namespace ForestOverlay.Data
         internal static float Q(float v, float scale)
         {
             return (float)(Math.Round(v * scale) / scale);
+        }
+
+        // --- a look's names -------------------------------------------------------
+
+        /// A renderer's or material's name as a look holds it: none of the
+        /// characters a look or a run line is split on, no " (Instance)" tail.
+        public static string CleanName(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return "";
+            const string tail = " (Instance)";
+            while (name.EndsWith(tail, StringComparison.Ordinal)) name = name.Substring(0, name.Length - tail.Length);
+            StringBuilder sb = null;
+            for (int i = 0; i < name.Length; i++)
+            {
+                char c = name[i];
+                bool bad = c == '|' || c == ';' || c == ',' || c == '=' || c == '@' || c == '#' || c == ':' || c < ' ';
+                if (!bad) { if (sb != null) sb.Append(c); continue; }
+                if (sb == null) sb = new StringBuilder(name, 0, i, name.Length);
+                sb.Append(' ');
+            }
+            return (sb != null ? sb.ToString() : name).Trim();
+        }
+
+        /// The key of each renderer of a body, from their names in Unity's
+        /// order: the clean name, and "#k" after it for the k-th more with
+        /// the same name. The recorder (a live body) and the replay (a copy
+        /// of the prefab) both make them, so a renderer one of the two lacks
+        /// shifts nothing but others of its own name.
+        public static string[] RendererKeys(string[] names)
+        {
+            string[] keys = new string[names.Length];
+            Dictionary<string, int> seen = new Dictionary<string, int>();
+            for (int i = 0; i < names.Length; i++)
+            {
+                string name = CleanName(names[i]);
+                int k;
+                seen.TryGetValue(name, out k);
+                seen[name] = k + 1;
+                keys[i] = k == 0 ? name : name + "#" + k.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
+            return keys;
         }
 
         // --- the lines ---------------------------------------------------------

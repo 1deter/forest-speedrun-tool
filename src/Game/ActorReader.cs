@@ -62,8 +62,7 @@ namespace ForestOverlay.Game
             public Transform At;        // the animator's transform (carries the yaw), else the root
             public Renderer[] Renderers;
             public bool Looked;         // its look was read with a renderer on
-            public string Mats;         // that reading's materials (a name read allocates: once)
-            public SkinnedMeshRenderer Shaped;   // and its skinned mesh with blend shapes
+            public string[] Keys;       // its renderers' names as the look writes them (made once)
             public int[] Floats;        // the float parameters' hashes
             public object Health;       // the EnemyHealth, or null
             public bool Last;           // switched off: its last reading was handed over
@@ -287,7 +286,9 @@ namespace ForestOverlay.Game
                 // Destroyed or switched off: Read hands over its last reading, then lets it go.
                 if (s.Go == null || s.At == null || s.Root == null || !s.Go.activeInHierarchy) continue;
                 if ((s.Root.position - player).sqrMagnitude > outSq) { Release(s); continue; }
-                if (!s.Looked) Look(s);
+                // Every pass, not once: the far model gives way to the full one as it
+                // comes near, and a burning one's skin changes (PC 2026-12-22).
+                Look(s);
             }
             Slot bossSlot = _slots[MaxLive];
             if (bossSlot.Used && bossSlot.Go != null && bossSlot.At != null) Look(bossSlot);   // hers changes over the fight
@@ -379,8 +380,7 @@ namespace ForestOverlay.Game
             s.At = s.An != null ? s.An.transform : go.transform;
             s.Renderers = go.GetComponentsInChildren<Renderer>(true);
             s.Looked = false;
-            s.Mats = null;
-            s.Shaped = null;
+            s.Keys = null;
             s.Health = null;
             if (_typeSetup != null && _health != null)
             {
@@ -417,8 +417,7 @@ namespace ForestOverlay.Game
             s.An = null;
             s.Root = null;
             s.Renderers = null;
-            s.Mats = null;
-            s.Shaped = null;
+            s.Keys = null;
             s.At = null;
             s.Health = null;
             s.Floats = null;
@@ -463,14 +462,20 @@ namespace ForestOverlay.Game
             return (clone > 0 ? name.Substring(0, clone) : name).Trim();
         }
 
-        // "<scale>;<hex>;<material>,..;<weight>,..": the root's scale; one
-        // bit per renderer under it in Unity's own order (the same for
-        // every copy of a prefab), set = shown; the shown renderers'
-        // materials, each name once (read at the first look and kept); the
-        // blend shape weights of the first shown skinned mesh that has any. What a kind's dressing left on,
-        // without knowing the dressing (PC 2026-12-22: a skinny differs
-        // from a regular by material and blend shapes, same prefab and
-        // mesh). Kept only once a renderer is shown: far away none is.
+        // "2;<scale>;<renderer>=<material>[@rrggbb],..;<n>:<weight>,..": the
+        // animator object's scale; each SHOWN renderer by name
+        // (Data/ActorSet.RendererKeys: the name, "#k" for the k-th more of
+        // the same name) with its material and, when its property block
+        // tints it, the colour; then the blend shape weights of the n-th of
+        // those entries, the first skinned mesh that has any.
+        // WHY by name, per renderer (PC 2026-12-22, eight kinds compared
+        // renderer by renderer): a live body has a renderer fewer than its
+        // prefab (mutantWorldPosition (1)/Sphere is gone), so numbers were
+        // off by one from there - a female lost her hair and showed her hit
+        // box; a skinny female's skin is a material another of her meshes
+        // wears too, so a list of names could not place it; and the pale
+        // kinds are a tint in the block (_Color 0.61, 0.73, 0.81).
+        // Kept only once a renderer is shown: far away none is.
         private void Look(Slot s)
         {
             try
@@ -478,57 +483,83 @@ namespace ForestOverlay.Game
                 Renderer[] rs = s.Renderers;
                 if (rs == null) { s.Looked = true; return; }
                 int n = Math.Min(rs.Length, MaxRenderers);
-                bool any = false;
+                if (s.Keys == null)
+                {
+                    string[] names = new string[n];
+                    for (int i = 0; i < n; i++) names[i] = rs[i] != null ? rs[i].name : "";
+                    s.Keys = ActorSet.RendererKeys(names);
+                }
                 _sb.Length = 0;
+                _sb.Append("2;");
                 // Digits by hand: the boss's look is read again every pass,
                 // and a number's ToString would allocate each time.
                 int hundredths = (int)Math.Round(Mathf.Clamp(s.At.lossyScale.y, 0f, 1000f) * 100f);
                 Digits(_sb, hundredths / 100);
                 _sb.Append('.').Append((char)('0' + hundredths / 10 % 10)).Append((char)('0' + hundredths % 10)).Append(';');
-                for (int i = 0; i < n; i += 4)
+
+                int shown = 0, shapedAt = -1;
+                SkinnedMeshRenderer shaped = null;
+                for (int i = 0; i < n && shown < MaxShown; i++)
                 {
-                    int nibble = 0;
-                    for (int b = 0; b < 4 && i + b < n; b++)
-                        if (Shown(rs[i + b])) { nibble |= 1 << b; any = true; }
-                    _sb.Append("0123456789abcdef"[nibble]);
+                    Renderer r = rs[i];
+                    if (!Shown(r) || r is ParticleSystemRenderer || r is TrailRenderer) continue;
+                    if (shown > 0) _sb.Append(',');
+                    _sb.Append(s.Keys[i]).Append('=');
+                    Material m = r.sharedMaterial;
+                    if (m != null)
+                    {
+                        string name;
+                        int id = m.GetInstanceID();
+                        if (!_matNames.TryGetValue(id, out name))
+                        {
+                            // A name read allocates: once a material.
+                            if (_matNames.Count > 2000) _matNames.Clear();
+                            name = ActorSet.CleanName(m.name);
+                            _matNames[id] = name;
+                        }
+                        _sb.Append(name);
+                    }
+                    r.GetPropertyBlock(_block);
+                    if (!_block.isEmpty)
+                    {
+                        Vector4 c = _block.GetVector(ColorId);
+                        bool set = c.x > 0f || c.y > 0f || c.z > 0f;
+                        if (set && (c.x < 0.995f || c.y < 0.995f || c.z < 0.995f))
+                        {
+                            _sb.Append('@');
+                            Hex2(_sb, c.x);
+                            Hex2(_sb, c.y);
+                            Hex2(_sb, c.z);
+                        }
+                    }
+                    SkinnedMeshRenderer sk = r as SkinnedMeshRenderer;
+                    if (shaped == null && sk != null && sk.sharedMesh != null && sk.sharedMesh.blendShapeCount > 0) { shaped = sk; shapedAt = shown; }
+                    shown++;
                 }
-                if (!any) return;   // asked again at the next pass
+                if (shown == 0) return;   // asked again at the next pass
 
                 _sb.Append(';');
-                if (s.Mats == null)
+                if (shaped != null)
                 {
-                    _mats.Clear();
-                    _names.Length = 0;
-                    for (int i = 0; i < n; i++)
-                    {
-                        if (!Shown(rs[i])) continue;
-                        Material m = rs[i].sharedMaterial;
-                        string name = m != null ? m.name : null;
-                        if (name != null && _mats.Count < MaxMaterials && !_mats.Contains(name))
-                        {
-                            if (_mats.Count > 0) _names.Append(',');
-                            _mats.Add(name);
-                            _names.Append(name.Replace(',', ' ').Replace(';', ' ').Replace('|', ' '));
-                        }
-                        SkinnedMeshRenderer sk = rs[i] as SkinnedMeshRenderer;
-                        if (s.Shaped == null && sk != null && sk.sharedMesh != null && sk.sharedMesh.blendShapeCount > 0) s.Shaped = sk;
-                    }
-                    s.Mats = _names.ToString();
-                }
-                _sb.Append(s.Mats).Append(';');
-                if (s.Shaped != null && s.Shaped.sharedMesh != null)
-                {
-                    int shapes = Math.Min(s.Shaped.sharedMesh.blendShapeCount, MaxBlendShapes);
+                    Digits(_sb, shapedAt);
+                    _sb.Append(':');
+                    int shapes = Math.Min(shaped.sharedMesh.blendShapeCount, MaxBlendShapes);
                     for (int i = 0; i < shapes; i++)
                     {
                         if (i > 0) _sb.Append(',');
-                        Digits(_sb, (int)Math.Round(Mathf.Clamp(s.Shaped.GetBlendShapeWeight(i), 0f, 1000f)));
+                        Digits(_sb, (int)Math.Round(Mathf.Clamp(shaped.GetBlendShapeWeight(i), 0f, 1000f)));
                     }
                 }
                 if (!Same(_sb, s.S.Look)) s.S.Look = _sb.ToString();
                 s.Looked = true;
             }
             catch (Exception) { s.Looked = true; }
+        }
+
+        private static void Hex2(StringBuilder sb, float v)
+        {
+            int b = (int)Math.Round(Mathf.Clamp01(v) * 255f);
+            sb.Append("0123456789abcdef"[b >> 4]).Append("0123456789abcdef"[b & 15]);
         }
 
         private static void Digits(StringBuilder sb, int v)
@@ -550,9 +581,10 @@ namespace ForestOverlay.Game
             return r != null && r.enabled && r.gameObject.activeInHierarchy;
         }
 
-        private const int MaxMaterials = 12;
+        private const int MaxShown = 48;
         private const int MaxBlendShapes = 64;
-        private readonly List<string> _mats = new List<string>();
-        private readonly StringBuilder _names = new StringBuilder(128);
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
+        private readonly Dictionary<int, string> _matNames = new Dictionary<int, string>();
+        private readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
     }
 }

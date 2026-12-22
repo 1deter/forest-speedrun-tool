@@ -2588,9 +2588,10 @@ cannibal as a replay sees it*) and what they changed:**
   wrong without it: the speed is recorded (`xe|..|speed|1200`, when it is
   not 1 or changes), and the playback uses the proved fade, not the arms
   copy's.
-- A kind is the material and the blend shapes, not a flag: the look now
+- A kind is the material and the blend shapes, not a flag: the look
   holds scale, renderers shown, their materials and the blend shape
-  weights, read once a renderer is on (far away none is).
+  weights, read once a renderer is on (far away none is). Its format
+  changed after step 3: *The look, second format* below.
 - Posing a copy costs about 0.34 ms a frame, so 16 would be about 5 ms:
   the playback poses at most the 6 nearest the replay's camera each frame
   (about 2 ms) and holds the others in their last pose. A choice of the
@@ -2648,13 +2649,46 @@ his to overturn.
 - *Posing budget.* Every shown copy is moved each frame; the 5 nearest the
   camera are posed each frame and one of the others in turn (about 2 ms a
   frame at worst). Far ones therefore animate in steps.
-- *The look.* Renderers on / off, scale and blend shapes come straight
-  from the recording. Materials are recorded as a list of names, not per
-  renderer, so a renderer keeps its own material when the list has it and
-  otherwise takes the recorded one named most like it that no renderer of
-  the copy wears (`EnemySkin_Male` -> `EnemySkin_MaleSkinny`). A guess by
-  name: the PC has to look at a skinny, a pale and a painted one. The
-  property block (a tint) is not recorded.
+- *The look, second format (PC step 3, 2026-12-22: eight kinds spawned,
+  each copy compared with the live one renderer by renderer on 19888d21;
+  four faults, all fixed here).* A look is now
+  `2;<scale>;<renderer>=<material>[@rrggbb],..;<n>:<weights>`: every shown
+  renderer **by name** (`#k` for the k-th more of a name) with its own
+  material and, where its property block tints it, the `_Color`.
+  - Numbers did not line up: a live body has one renderer fewer than its
+    prefab (`mutantWorldPosition (1)/Sphere` is gone), so a female lost
+    her hair and showed her hit box, and the pale leader's mask got the
+    default material.
+  - A list of material names could not place a skinny female's skin
+    (another of her meshes wears it) or her hair (`FemaleHair` live,
+    `Female_Mutant_Hair` on the prefab): the material is per renderer now,
+    found among the loaded materials by name.
+  - The pale kinds are a tint in the block (`_Color` 0.61, 0.73, 0.81):
+    recorded and put on. `_Damage1..4` (burnt: 1 / 0.5 / 0.5 / 1) are not.
+  - Every copy lost its animator: `layerCount` reads 0 under the inactive
+    holder, so asking for 2 layers matched none. Picked by its controller
+    now; a copy with no animator is not shown.
+  - The look is read at every 5 Hz pass for every actor, not once: one
+    first seen far off was recorded with its far model
+    (`char_male_mutant_LOW`), and a burning one changes skin later. Each
+    change is an `xl` line, at most 32 an actor.
+  The first format (numbered renderers) was never released; it reads as
+  no look. Right on the PC before this: the main skin of seven kinds, the
+  leaders' and fireman's props and weapons, scale, blend shapes.
+- *Deaths (PC step 5, 2026-12-22).* A cannibal's body stays the same
+  object, plays its death state and leaves the list 0.5 s after health 0;
+  its limbs then go loose (physics) and 4 s later a
+  `mutant_*_Dummy(Clone)` corpse replaces it. The copy plays the recorded
+  death state and is hidden at `gone`: it falls like the live one but the
+  corpse that stays is not shown (the dummy is not recorded; an open
+  item). Armsy and cowman play a death state for 1.6-1.9 s and are
+  replaced by a ragdoll; virginia, a baby and a blown-up one are replaced
+  in the frame of the hit and were never read at health 0 or below, so
+  their tracks end with `gone` and no `dead`. A pooled despawn resets
+  health in the frame the body is switched off (the reader's last value
+  is then the reset one; `dead` was written earlier for those read at 0).
+  Instant-spawned cannibals are in `activeCannibals` too, so they are
+  recorded.
 - *No fade.* The ghost's opacity setting does not apply to enemies (the
   game's own opaque materials).
 - *Live enemies.* **Left in by default** (fifth check, 2026-12-22): they

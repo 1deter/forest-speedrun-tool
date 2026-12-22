@@ -1935,6 +1935,36 @@ cannibals only; pale, painted, leader and a moving female are not checked.
   **`mutantTypeSetup.storeSkinnyBool` was True on all 14, the regular ones
   too**: it does not tell the kind. A far cannibal has no renderer on at
   all (off at 421 m, on at 8 m).
+- **Eight kinds compared with a copy of their prefab, renderer by
+  renderer (PC 2026-12-22, on 19888d21: painted leader, leader, fireman,
+  pale, skinny pale, skinny male, skinny female, painted female; also
+  armsy, virginia, cowman, a baby).** All cannibals are `mutant_male` /
+  `mutant_female` with `maleMutantController`, 2 layers; scale 1.03 to
+  1.24. **A live body has one renderer fewer than its prefab** (52 / 53
+  male, 19 / 20 female): `mutant_*_BASE/mutantWorldPosition (1)/Sphere` is
+  not under a live one. The pale kinds are a tint in the property block,
+  `_Color` (0.61, 0.73, 0.81), white on the others; the four `_Damage`
+  values were 0, and go to 1 / 0.5 / 0.5 / 1 with the skin
+  `EnemySkin_Male_Burnt` / `EnemySkin_FemaleBurnt` on one set on fire. A
+  skinny female's hair is `FemaleHair` (prefab `Female_Mutant_Hair`). One
+  first seen far off has its far model on (`char_male_mutant_LOW`); armsy
+  and cowman wear an LOD mesh live. **`Animator.layerCount` reads 0 while
+  the object is under an inactive parent.**
+- **Deaths, one per kind watched every frame (PC 2026-12-22).** Cannibal
+  (a hit; fire): the same object plays `deathFallBack2` / `burnToDeath`,
+  leaves `activeCannibals` 0.5 s after health 0, its limbs become loose
+  physics bodies with the Animator still on, 4 s later
+  `mutant_male_Dummy(Clone)` / `mutant_female_Dummy(Clone)` appears in its
+  place and 0.08 s after that the old body is switched off. Armsy, cowman:
+  out of the list at once, `deathBool`, `toDeath` / `deathStanding` for
+  1.6-1.9 s, then off with `MaleCreepy_RAGDOLL(Clone)` /
+  `fat_creepy_RAGDOLL(Clone)`. Virginia, a baby: off in the frame of the
+  hit, `female_creepy_RAGDOLL(Clone)` / `mutant_baby_RAGDOLL(Clone)`.
+  Blown up (`dieExplode`): off at once, `maleExploded2(Clone)`. A pooled
+  despawn resets health in the frame the body is switched off. Not seen: a
+  stealth kill, a trap death, a regular cannibal's death.
+- **Instant-spawned cannibals** are in `activeCannibals` as well as in
+  `activeInstantSpawnedCannibals`.
 - **A hit while asleep.** `EnemyHealth.Hit(1)` on three sleeping cannibals
   left them at -57 / -57 / -62 health and out of `activeCannibals`.
 - **A panel broken from outside.** `BreakWoodSimple.CutDown` by reflection

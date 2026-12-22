@@ -8,30 +8,28 @@ namespace ForestOverlay.Data
     // What a replay needs to work out before it shows a run's actors
     // (Data/ActorTrack; T-1075), kept apart from Unity so it is tested:
     // an actor's recorded look taken apart, how many copies of a kind are
-    // on stage at once, which copies get posed this frame, which breaks
-    // are due, and which recorded material a copy's renderer takes.
+    // on stage at once, which copies get posed this frame and which breaks
+    // are due.
     // ------------------------------------------------------------------
 
-    /// An ActorTrack look, "<scale>;<hex>;<material>,..;<weight>,.." (Game/ActorReader.Look).
+    /// An ActorTrack look taken apart:
+    /// "2;<scale>;<renderer>=<material>[@rrggbb],..;<n>:<weight>,.."
+    /// (Game/ActorReader.Look). The first format, numbered renderers, was
+    /// never released and reads as no look.
     public sealed class ActorLookParts
     {
-        public const int MaxRenderers = 400;
-        public const int MaxMaterials = 32;
+        public const int MaxShown = 64;
         public const int MaxWeights = 128;
 
         public float Scale = 1f;
-        public bool[] Shown = new bool[0];        // per renderer, in Unity's own order under the root
-        public string[] Materials = new string[0];
-        public float[] Weights = new float[0];    // blend shapes of the first shown skinned mesh that has any
+        public string[] Renderers = new string[0];   // the shown ones, by key (ActorSet.RendererKeys)
+        public string[] Materials = new string[0];   // each one's material name ("" = none read)
+        public bool[] Tinted = new bool[0];
+        public float[] R = new float[0], G = new float[0], B = new float[0];   // its tint, where Tinted
+        public int Shaped = -1;                      // which of them the weights are for
+        public float[] Weights = new float[0];
 
-        public bool AnyShown
-        {
-            get
-            {
-                for (int i = 0; i < Shown.Length; i++) if (Shown[i]) return true;
-                return false;
-            }
-        }
+        public bool AnyShown { get { return Renderers.Length > 0; } }
 
         /// Null for an empty or unreadable look (an actor never seen with a
         /// renderer on has none): the copy then stays as its prefab is.
@@ -39,41 +37,62 @@ namespace ForestOverlay.Data
         {
             if (string.IsNullOrEmpty(look)) return null;
             string[] p = look.Split(';');
-            if (p.Length < 2) return null;
+            if (p.Length < 3 || p[0] != "2") return null;
             ActorLookParts r = new ActorLookParts();
             float scale;
-            if (!float.TryParse(p[0], NumberStyles.Float, CultureInfo.InvariantCulture, out scale)) return null;
+            if (!float.TryParse(p[1], NumberStyles.Float, CultureInfo.InvariantCulture, out scale)) return null;
             if (float.IsNaN(scale) || scale < 0.05f || scale > 50f) return null;
             r.Scale = scale;
+            if (p[2].Length == 0) return null;
 
-            string hex = p[1];
-            int n = Math.Min(hex.Length * 4, MaxRenderers);
-            r.Shown = new bool[n];
-            for (int i = 0; i < hex.Length && i * 4 < n; i++)
+            string[] e = p[2].Split(',');
+            int n = Math.Min(e.Length, MaxShown);
+            r.Renderers = new string[n];
+            r.Materials = new string[n];
+            r.Tinted = new bool[n];
+            r.R = new float[n];
+            r.G = new float[n];
+            r.B = new float[n];
+            for (int i = 0; i < n; i++)
             {
-                char c = hex[i];
-                int v = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1;
-                if (v < 0) return null;
-                for (int b = 0; b < 4 && i * 4 + b < n; b++) r.Shown[i * 4 + b] = (v & (1 << b)) != 0;
+                string entry = e[i];
+                int eq = entry.IndexOf('=');
+                if (eq <= 0) return null;
+                r.Renderers[i] = entry.Substring(0, eq);
+                string mat = entry.Substring(eq + 1);
+                int at = mat.IndexOf('@');
+                if (at >= 0)
+                {
+                    string hex = mat.Substring(at + 1);
+                    mat = mat.Substring(0, at);
+                    int rgb;
+                    if (hex.Length == 6 && int.TryParse(hex, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out rgb))
+                    {
+                        r.Tinted[i] = true;
+                        r.R[i] = ((rgb >> 16) & 255) / 255f;
+                        r.G[i] = ((rgb >> 8) & 255) / 255f;
+                        r.B[i] = (rgb & 255) / 255f;
+                    }
+                }
+                r.Materials[i] = mat;
             }
 
-            if (p.Length > 2 && p[2].Length > 0)
-            {
-                string[] m = p[2].Split(',');
-                int count = Math.Min(m.Length, MaxMaterials);
-                r.Materials = new string[count];
-                for (int i = 0; i < count; i++) r.Materials[i] = ActorPlay.MaterialName(m[i]);
-            }
             if (p.Length > 3 && p[3].Length > 0)
             {
-                string[] w = p[3].Split(',');
-                int count = Math.Min(w.Length, MaxWeights);
-                r.Weights = new float[count];
-                for (int i = 0; i < count; i++)
+                int colon = p[3].IndexOf(':');
+                int which;
+                if (colon > 0 && int.TryParse(p[3].Substring(0, colon), NumberStyles.None, CultureInfo.InvariantCulture, out which) && which < n)
                 {
-                    float v;
-                    if (!float.TryParse(w[i], NumberStyles.Float, CultureInfo.InvariantCulture, out v) || float.IsNaN(v)) v = 0f;
-                    r.Weights[i] = Math.Max(0f, Math.Min(1000f, v));
+                    string[] w = p[3].Substring(colon + 1).Split(',');
+                    int count = Math.Min(w.Length, MaxWeights);
+                    r.Shaped = which;
+                    r.Weights = new float[count];
+                    for (int i = 0; i < count; i++)
+                    {
+                        float v;
+                        if (!float.TryParse(w[i], NumberStyles.Float, CultureInfo.InvariantCulture, out v) || float.IsNaN(v)) v = 0f;
+                        r.Weights[i] = Math.Max(0f, Math.Min(1000f, v));
+                    }
                 }
             }
             return r;
@@ -143,45 +162,5 @@ namespace ForestOverlay.Data
             }
             return lo;
         }
-
-        /// A material's name without Unity's " (Instance)" tail.
-        public static string MaterialName(string name)
-        {
-            if (name == null) return "";
-            const string tail = " (Instance)";
-            while (name.EndsWith(tail, StringComparison.Ordinal)) name = name.Substring(0, name.Length - tail.Length);
-            return name.Trim();
-        }
-
-        /// The recorded material a copy's renderer takes in place of
-        /// `current`, or null to keep it. The look names the materials that
-        /// were on, not which renderer wore which: a renderer whose own
-        /// material is in the list keeps it; another takes the recorded name
-        /// that no renderer of the copy has (`onCopy`) and that shares the
-        /// longest start with its own, at least MinShared characters
-        /// ("EnemySkin_Male" -> "EnemySkin_MaleSkinny"). A guess by name
-        /// where the recording holds no more: to be looked at in game.
-        public static string MaterialFor(string current, string[] recorded, string[] onCopy)
-        {
-            current = MaterialName(current);
-            if (current.Length == 0 || recorded == null) return null;
-            for (int i = 0; i < recorded.Length; i++) if (recorded[i] == current) return null;
-            string best = null;
-            int bestShared = MinShared - 1;
-            for (int i = 0; i < recorded.Length; i++)
-            {
-                string r = recorded[i];
-                if (string.IsNullOrEmpty(r)) continue;
-                bool worn = false;
-                for (int k = 0; onCopy != null && k < onCopy.Length && !worn; k++) worn = onCopy[k] == r;
-                if (worn) continue;
-                int shared = 0;
-                while (shared < r.Length && shared < current.Length && r[shared] == current[shared]) shared++;
-                if (shared > bestShared) { bestShared = shared; best = r; }
-            }
-            return best;
-        }
-
-        public const int MinShared = 6;
     }
 }
