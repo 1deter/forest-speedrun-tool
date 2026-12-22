@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
 using UnityEngine;
 
 namespace ForestOverlay.Data
@@ -98,6 +97,9 @@ namespace ForestOverlay.Data
 
         // --- recording -----------------------------------------------------------
 
+        /// Whether the name with this number runs on until it is stopped.
+        internal bool RunsOn(int name) { return _runs[name]; }
+
         /// A sound started at t. Its number in Sounds, -1 when it is not
         /// kept (the same one again, or the run holds no more).
         public int Add(float t, string path, bool runs, Vector3 p)
@@ -135,7 +137,7 @@ namespace ForestOverlay.Data
         /// A running sound is at p now.
         public void Move(int sound, float t, Vector3 p)
         {
-            if (sound < 0 || sound >= Sounds.Count || _way >= MaxWay) return;
+            if (sound < 0 || sound >= Sounds.Count || _way >= MaxWay || Sounds[sound].Until < float.MaxValue) return;
             RunSound s = Sounds[sound];
             Vector3 last = s.Way != null ? s.Way[s.Way.Count - 1].P : s.P;
             if ((p - last).sqrMagnitude < WayStep * WayStep) return;
@@ -186,29 +188,6 @@ namespace ForestOverlay.Data
             return first == "y" || first == "yn" || first == "yp" || first == "ye";
         }
 
-        public void Write(StringBuilder sb, char nl)
-        {
-            CultureInfo inv = CultureInfo.InvariantCulture;
-            for (int i = 0; i < Names.Count; i++)
-                sb.Append("yn|").Append(AttemptFormat.Clean(Names[i])).Append('|').Append(_runs[i] ? '1' : '0').Append(nl);
-            for (int i = 0; i < Sounds.Count; i++)
-            {
-                RunSound s = Sounds[i];
-                sb.Append("y|").Append(s.T.ToString("0.###", inv)).Append('|').Append(s.Name.ToString(inv));
-                V(sb, s.P);
-                sb.Append(nl);
-                if (!s.Runs) continue;
-                string n = i.ToString(inv);
-                for (int k = 0; s.Way != null && k < s.Way.Count; k++)
-                {
-                    sb.Append("yp|").Append(n).Append('|').Append(s.Way[k].T.ToString("0.###", inv));
-                    V(sb, s.Way[k].P);
-                    sb.Append(nl);
-                }
-                if (s.Until < float.MaxValue) sb.Append("ye|").Append(n).Append('|').Append(s.Until.ToString("0.###", inv)).Append(nl);
-            }
-        }
-
         private int _mis;   // lines that named no sound shift the numbers: then no way and no end is trusted
 
         /// One line of a file; a broken one, or one past the caps, is skipped.
@@ -240,12 +219,6 @@ namespace ForestOverlay.Data
             if (p[0] != "yp" || p.Length < 6 || _way >= MaxWay || !V(p, 3, out v)) return;
             List<PathKey> way = Sounds[n].Way;
             if (way == null || t >= way[way.Count - 1].T) Key(Sounds[n], t, v);
-        }
-
-        private static void V(StringBuilder sb, Vector3 v)
-        {
-            CultureInfo inv = CultureInfo.InvariantCulture;
-            sb.Append('|').Append(v.x.ToString("0.#", inv)).Append('|').Append(v.y.ToString("0.#", inv)).Append('|').Append(v.z.ToString("0.#", inv));
         }
 
         private static bool I(string s, out int v)

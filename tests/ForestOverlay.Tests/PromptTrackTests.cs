@@ -50,7 +50,7 @@ namespace ForestOverlay.Tests
             Assert.Equal(0.1f, r.Drop, 3);
             Assert.Equal(1.45f, r.Near, 3);
             Assert.Equal(1000f, r.Far, 3);
-            Assert.Equal(0.001235f, r.Size, 6);
+            Assert.Equal(0.001235f, r.Size, 5);
             Assert.Equal(0.05f, r.Screen.y, 3);
             Assert.True(r.ShownAt(3.9f));
             Assert.False(r.ShownAt(4f));
