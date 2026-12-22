@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-336 prefixes from 1719 log calls.
+336 prefixes from 1720 log calls.
 
 ## `ActionRecorder`
 
@@ -2964,6 +2964,7 @@ Written by ScreenFx.cs; warning.
 - warning `Screen effects: <name> (<..> <ex.Message>).`
 - warning `Screen effects: not found after a game update, so neither recorded nor shown:<missing>`
 - warning `Screen effects: not recorded this session (<..> <ex.Message>).`
+- warning `Screen effects: the game set the field of view after the replay did (<..>, not <..>); it may not show as in the run.`
 
 ## `Segment load failed`
 

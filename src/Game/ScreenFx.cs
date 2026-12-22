@@ -18,6 +18,7 @@ namespace ForestOverlay.Game
     //   WaterViz.LightGO, Light1, Light2      the lamp of every dive: on by LightGO, after it
     //                                         2 s more and a 5 s fade of their intensity
     //   the view camera against the head joint: every shake
+    //   the view camera's field of view, and PlayerPreferences.Fov, the player's setting (live, T-0996)
     // ------------------------------------------------------------------
     internal sealed class ScreenFx
     {
@@ -40,6 +41,7 @@ namespace ForestOverlay.Game
         internal Light Lamp1, Lamp2;
         internal float LampFull1, LampFull2;
         internal bool LampOnBody;
+        internal Func<float> ViewSetting;
 
         private Camera _camera;
 
@@ -56,6 +58,7 @@ namespace ForestOverlay.Game
             Part(ref missing, "frost and grey", BindStats, log);
             Part(ref missing, "water", BindWater, log);
             Part(ref missing, "the dive lamp", BindLamp, log);
+            Part(ref missing, "the field of view's setting", BindView, log);
             Head = ArmsReplica.HeadJoint();
             if (Head == null) missing += " the head joint;";
             if (missing.Length > 0 && log != null) log.LogWarning("Screen effects: not found after a game update, so neither recorded nor shown:" + missing);
@@ -69,6 +72,13 @@ namespace ForestOverlay.Game
             try { ok = bind(); }
             catch (Exception ex) { if (log != null) log.LogWarning("Screen effects: " + name + " (" + ex.GetType().Name + " " + ex.Message + ")."); }
             if (!ok) missing += " " + name + ";";
+        }
+
+        private bool BindView()
+        {
+            Type t = GameBridge.FindGameType("PlayerPreferences");
+            ViewSetting = FastField.Static<float>(t != null ? t.GetField("Fov", Any) : null);
+            return ViewSetting != null;
         }
 
         private bool BindBlood()
@@ -188,6 +198,7 @@ namespace ForestOverlay.Game
                     s.WaterLevel = _fx.WaterLevel(_fx.Water);
                 }
                 if (_fx.Lamp != null && _fx.Lamp.activeInHierarchy) s.Lamp = Mathf.Clamp01(_fx.Lamp1.intensity / _fx.LampFull1);
+                s.View = camera.fieldOfView;
                 Transform t = camera.transform;
                 s.Roll = ReplayCamera.Wrap180(t.eulerAngles.z);
                 if (_fx.Head != null)
@@ -224,6 +235,10 @@ namespace ForestOverlay.Game
     // 2026-12-22). It is set in LateUpdate, after the game's fade wrote it, and back with the
     // rest. Where it hangs is prefab data; on the body it is not this class's (LampOnBody).
     //
+    // THE FIELD OF VIEW is put on the camera at once, as what is placed on the
+    // screen after it goes by it (prompts, the cursor), and again before the
+    // drawing; the game's own value comes back after it, like the others.
+    //
     // Asked for each frame (Show); a frame nobody asked for is the player's own.
     // ------------------------------------------------------------------
     internal sealed class ScreenFxShow : MonoBehaviour
@@ -242,18 +257,50 @@ namespace ForestOverlay.Game
         private bool _inWater;
         private bool _lamp, _lampOn, _lamp1, _lamp2;
         private float _lampLevel1, _lampLevel2;
+        private float _view, _viewSet, _viewOwn;   // asked for (0 = none), on the camera, the game's
+        private Camera _viewOn;                    // the camera that has the run's; null = none
+        private bool _saidView;
 
-        /// This frame shows `s`. From Update.
-        internal void Show(Camera camera, ScreenFxState s)
+        /// This frame shows `s`, through the field of view `view` (0 = as it is). From Update.
+        internal void Show(Camera camera, ScreenFxState s, float view)
         {
+            if (!ReferenceEquals(_viewOn, camera)) ViewBack();
             _camera = camera;
             _want = s;
+            _view = view;
             _asked = Time.frameCount;
+            SetView();
+        }
+
+        /// The watcher's own field of view; 0 when it is not known.
+        internal float OwnView(Camera camera)
+        {
+            if (camera == null || _failed) return 0f;
+            _fx.Bind(camera, Log);
+            return _fx.ViewSetting != null ? _fx.ViewSetting() : 0f;
+        }
+
+        private void SetView()
+        {
+            if (_view <= 0f || _camera == null || _failed) { ViewBack(); return; }
+            float now = _camera.fieldOfView;
+            if (_viewOn == null || now != _viewSet) _viewOwn = now;   // not ours: the game's, also one it set since
+            _viewOn = _camera;
+            _camera.fieldOfView = _view;
+            _viewSet = _camera.fieldOfView;
+        }
+
+        private void ViewBack()
+        {
+            if (_viewOn == null) { _viewOn = null; return; }   // none, or it went with a load
+            float now = _viewOn.fieldOfView;
+            if (now == _viewSet) _viewOn.fieldOfView = _viewOwn;   // else the game has set it since
+            _viewOn = null;
         }
 
         private void OnEnable() { try { StartCoroutine(Frames()); } catch (Exception ex) { Lifecycle.Fail("ScreenFxShow.OnEnable", ex); } }
 
-        private void OnDisable() { try { LampBack(); ValuesBack(); EffectsBack(); } catch (Exception ex) { Lifecycle.Fail("ScreenFxShow.OnDisable", ex); } }
+        private void OnDisable() { try { LampBack(); ViewBack(); ValuesBack(); EffectsBack(); } catch (Exception ex) { Lifecycle.Fail("ScreenFxShow.OnDisable", ex); } }
 
         private System.Collections.IEnumerator Frames()
         {
@@ -270,7 +317,8 @@ namespace ForestOverlay.Game
         {
             try
             {
-                if (_failed || _asked != Time.frameCount || _camera == null) { EffectsBack(); return; }
+                if (_failed || _asked != Time.frameCount || _camera == null) { ViewBack(); EffectsBack(); return; }
+                SetView();
                 _fx.Bind(_camera, Log);
                 Keep();
                 _values = _effects = true;
@@ -324,6 +372,12 @@ namespace ForestOverlay.Game
             try
             {
                 LampBack();
+                if (_viewOn != null && _viewOn.fieldOfView != _viewSet && !_saidView)
+                {
+                    _saidView = true;
+                    Log.LogWarning("Screen effects: the game set the field of view after the replay did (" + _viewOn.fieldOfView.ToString("F1") + ", not " + _viewSet.ToString("F1") + "); it may not show as in the run.");
+                }
+                ViewBack();
                 if (!_values) return;
                 ValuesBack();
                 if (ReferenceEquals(_startedOn, _camera)) return;
@@ -337,7 +391,7 @@ namespace ForestOverlay.Game
         {
             _failed = true;
             Lifecycle.Fail(where, ex);
-            try { LampBack(); ValuesBack(); EffectsBack(); }
+            try { LampBack(); ViewBack(); ValuesBack(); EffectsBack(); }
             catch (Exception) { }
         }
 

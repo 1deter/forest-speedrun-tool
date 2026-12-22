@@ -176,6 +176,7 @@ namespace ForestOverlay.Data
             Value(to, k.S.Shake.y, ref end);
             Value(to, k.S.Shake.z, ref end);
             Value(to, k.S.Lamp, ref end);
+            Value(to, k.S.View, ref end);
             to.Length = end;
             to.End();
             return true;

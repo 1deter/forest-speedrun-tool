@@ -92,6 +92,10 @@ namespace ForestOverlay.Modules
         private CamPose _camPose;
         private bool _camSnap;
         private float _ghostYaw;
+        private float _runView, _bookShare;   // the run's normal field of view (0 = not recorded); 1 = its book is open, eased
+        private Attempt _viewOf;
+        private int _viewFrame;
+        private float _viewT;
         private float _nextCameraText;
 
         private static readonly GUIContent ArmsRecordedText = new GUIContent("First person: arms recorded - the replay shows the runner's own arms and held item.");
@@ -435,7 +439,7 @@ namespace ForestOverlay.Modules
                 _replayCam.Place(_camPose.Position, _camPose.Pitch, _camPose.Yaw, screen.Roll);
             }
             _camSnap = false;
-            _screenFx.Show(_replayCam.Camera, screen);
+            _screenFx.Show(_replayCam.Camera, screen, ViewNow(src, screen));
 
             TickReplayActors(src, _clock.T);
             TickReplaySky(src, _clock.T);
@@ -443,6 +447,25 @@ namespace ForestOverlay.Modules
             UpdateLines();
             UpdateReplay();
             RefreshCameraText();
+        }
+
+        // As the run zoomed, on top of the watcher's own field of view (Data/ScreenFxTrack.ViewFor); 0 = as it is.
+        private float ViewNow(Attempt src, ScreenFxState screen)
+        {
+            // Eased only while this view plays on: not after another view, a jump or a new WATCH.
+            bool cut = _viewFrame != Time.frameCount - 1 || Mathf.Abs(_clock.T - _viewT) > 0.25f;
+            _viewFrame = Time.frameCount;
+            _viewT = _clock.T;
+            bool first = !ReferenceEquals(_viewOf, src);
+            if (first)
+            {
+                _viewOf = src;
+                _runView = src.Screen != null ? src.Screen.NormalView(_clock.Duration, src.Menus) : 0f;
+            }
+            if (screen.View <= 0f || _runView <= 0f) { _viewFrame = 0; return 0f; }
+            float book = src.Menus != null && src.Menus.ValueAt(MenuTrack.View, _clock.T) == "Book" ? 1f : 0f;
+            _bookShare = first || cut ? book : Mathf.MoveTowards(_bookShare, book, Time.unscaledDeltaTime * 4f);
+            return ScreenFxTrack.ViewFor(_screenFx.OwnView(_replayCam.Camera), _runView, screen.View, _bookShare);
         }
 
         private DeathModule _deaths;

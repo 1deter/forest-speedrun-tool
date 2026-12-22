@@ -122,7 +122,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Shake and blur of a blast | no | ended | ended | *Model*: `playerHitReactions.enableExplodeShake` plays `explodeShake` on the camera's animation, 1.2 s |
 | Frost, water on the view, under-water look | no | ended | ended | *Model* |
 | Blur and dark of the inventory and the book | no | n/a | n/a | *Bombs* |
-| Camera sway, field of view | partly | yes | yes | the look is recorded, tilt and field of view are not (*Model*) |
+| Camera sway, field of view | yes, first person; the field of view not seen yet | yes | yes | sway T-1185 (*Model*), field of view T-1344 |
 
 ## Sounds
 
