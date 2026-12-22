@@ -9,7 +9,7 @@
 pages.practice = { tab: "practice", open: () => practicePage() };
 
 /// The plugin's own default categories say nothing: those spots group as "Other", last.
-const PLAIN_CATEGORIES = new Set(["", "my spots", "spots", "segments"]);
+const PLAIN_CATEGORIES = new Set(["", "my spots", "spots", "segments", "other"]);
 function spotGroup(s) {
   const c = (s.category || "").trim();
   return PLAIN_CATEGORIES.has(c.toLowerCase()) ? "" : c;
@@ -28,9 +28,15 @@ async function spotRows() {
 }
 /// The signed-in runner's PB per spot, "0:44.015 · #3"; none signed out.
 async function spotPbs() {
-  if (!(me || await loadMe()).runner) return new Map();
-  const best = await api("/me/best");
-  return new Map(best.filter(b => b.kind === "spot").map(b => [b.href, runTime(b.ms / 1000) + " · #" + b.place]));
+  return new Map((await myBest()).filter(b => b.kind === "spot").map(b => [b.href, runTime(b.ms / 1000) + " · #" + b.place]));
+}
+
+/// /api/me/best, [] signed out. A list never fails for want of its PBs; a
+/// sign-in that ended meanwhile (401) is asked again, so the page reads signed out.
+async function myBest() {
+  if (!(me || await loadMe()).runner) return [];
+  try { return await api("/me/best"); }
+  catch (e) { if (e.status === 401) await loadMe(); return []; }
 }
 
 async function practicePage() {
@@ -40,7 +46,7 @@ async function practicePage() {
   let rows;
   try { rows = await spotRows(); } catch (e) { return asked === visit ? failed(e) : undefined; }
   if (asked !== visit) return;
-  if (!rows.length) return show(listSearch(el("div", { class: "empty" }, "No spots yet.")));
+  if (!rows.length) return show(listSearch(el("div", { class: "empty" }, "No spots yet. A run uploaded from the game brings its spot here.")));
   // The column names stand once, on the first band.
   const groups = new Map();
   for (const r of rows) {
@@ -50,7 +56,7 @@ async function practicePage() {
   }
   show(listSearch(spotTable([...groups.values()].map((g, i) =>
     [spotBand(g[0].group.toUpperCase(), ...(i ? [] : ["BEST", "BY", "PB"])),
-     g.map(r => spotRow(r, r.name, r.tag ? el("span", { class: "tag", title: "No timer: a place to teleport to" }, r.tag) : null))]))));
+     g.map(r => spotRow(r, r.name, r.tag ? el("span", { class: "tag" }, r.tag) : null))]))));
 }
 
 // The table of both, PRACTICE and the results: name, best, by, PB (signed in).
@@ -60,7 +66,7 @@ function spotCells(rec, by, pb) {
 }
 function spotBand(name, rec = "", by = "", pb = "") { return el("div", { class: "bhead" }, el("span", null, name), spotCells(rec, by, pb)); }
 function spotRow(r, name, tag) {
-  return el("div", { class: "crow" }, el("span", { class: "cn sn" }, el("a", { class: "e", href: r.href }, name), tag),
+  return el("div", { class: "crow" }, el("span", { class: "cn sn" }, el("a", { class: "e", href: r.href, title: r.tag ? "No timer: a place to teleport to" : null }, name), tag),
     spotCells(r.empty ? el("span", { class: "norun" }, "No runs yet") : r.record, r.by, r.pb));
 }
 
@@ -73,14 +79,14 @@ function listSearch(own) {
   input.value = new URLSearchParams(location.search).get("q") || "";
   const box = el("div");
   const asked = visit;
-  let rows = null;   // both kinds' rows, asked for with the first letter typed
+  let rows = null, have = false;   // both kinds' rows, asked for with the first letter typed; have = they are here
   async function draw() {
     const q = input.value.trim();
     frame({ tab: q ? "" : tab });   // the results are neither tab's
     if (!q) return box.replaceChildren(own);
-    if (!box.firstChild) box.replaceChildren(el("div", { class: "loading" }, "Loading"));
+    if (!have) box.replaceChildren(el("div", { class: "loading" }, "Loading"));
     let found;
-    try { found = await (rows = rows || Promise.all([runRows(), spotRows()])); }
+    try { found = await (rows = rows || Promise.all([runRows(), spotRows()])); have = true; }
     catch (e) {
       rows = null;   // the next letter asks again
       if (asked === visit && input.value.trim() === q) box.replaceChildren(el("p", { class: "error" }, "Could not load: " + e.message));

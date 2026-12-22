@@ -60,7 +60,7 @@ async function homePage() {
 
 /// The categories as the search's rows (practice.js): { name, href, record, by, pb }, as they read.
 async function runRows() {
-  const [official, best] = await Promise.all([api("/official"), (me || await loadMe()).runner ? api("/me/best") : []]);
+  const [official, best] = await Promise.all([api("/official"), myBest()]);
   return official.map(c => {
     const top = c.runs[0], ids = new Set(c.runs.map(r => "/attempt/" + encodeURIComponent(r.id)));
     const pb = best.find(b => b.kind === "run" && ids.has(b.href));
