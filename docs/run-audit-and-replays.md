@@ -117,7 +117,7 @@ animator (`anim` / `ak` / `af` / `ay` / `ah` lines, below).
   name, wounds and skin colour, when they change; what is stuck on the held weapons
   (`hc|` / `hu|`, T-1189, `Data/HeldUpgradeTrack`): each piece's kind and place as it
   comes on; and the effects on their screen
-  (`sx|`, T-1185, `Data/ScreenFxTrack`): blood, frost, grey, under water, the camera's
+  (`sx|`, T-1185, `Data/ScreenFxTrack`): blood, frost, grey, under water, a dive's lamp, the camera's
   lean and shake, when they change. About
   48-64 KB a minute (a run file is ~250-320 KB a minute without it).
   Chosen over 30 Hz and 10 Hz samples after measuring all three against

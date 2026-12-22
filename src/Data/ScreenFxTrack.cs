@@ -20,6 +20,8 @@ namespace ForestOverlay.Data
         /// place at the head, in its own frame (a hit, a blast).
         public float Roll;
         public Vector3 Shake;
+        /// The lamp a dive switches on at the camera, 0..1 of its full brightness.
+        public float Lamp;
     }
 
     public struct ScreenFxKey
@@ -32,7 +34,7 @@ namespace ForestOverlay.Data
     // The effects on the runner's own screen in a run (T-1185, author
     // 2026-12-22: "we want to preserve all of the relevant sound, visual and
     // animation effects"): blood, frost, the grey of low health, the look
-    // under a lake's water, and the camera's shake. The shake's turn is in the
+    // under a lake's water, a dive's lamp, and the camera's shake. The shake's turn is in the
     // look (`l|`); its lean and its shift from the head are here.
     //
     // Read with each position (30 Hz), written only when something moved; a
@@ -40,7 +42,7 @@ namespace ForestOverlay.Data
     //
     // Own lines in the .run, skipped by older readers and the site; what is
     // zero at a line's end is left out:
-    //   sx|<t>|<flags: 1 grey, 2 in water>|<blood>|<frost>|<water level>|<roll>|<x>|<y>|<z>
+    //   sx|<t>|<flags: 1 grey, 2 in water>|<blood>|<frost>|<water level>|<roll>|<x>|<y>|<z>|<lamp>
     // ------------------------------------------------------------------
     public sealed class ScreenFxTrack
     {
@@ -68,6 +70,7 @@ namespace ForestOverlay.Data
             s.Frost = Level(s.Frost, _last.Frost, LevelThreshold);
             s.WaterLevel = Level(s.WaterLevel, _last.WaterLevel, WaterThreshold);
             s.Roll = Level(s.Roll, _last.Roll, RollThreshold);
+            s.Lamp = Level(s.Lamp, _last.Lamp, LevelThreshold);
             // One place: all three when one moved.
             float moved = (s.Shake - _last.Shake).sqrMagnitude;
             if (float.IsNaN(moved) || float.IsInfinity(moved) || moved < ShakeThreshold * ShakeThreshold) s.Shake = _last.Shake;
@@ -94,7 +97,7 @@ namespace ForestOverlay.Data
         private static bool Same(ScreenFxState a, ScreenFxState b)
         {
             return a.Grey == b.Grey && a.InWater == b.InWater && a.Blood == b.Blood && a.Frost == b.Frost &&
-                   a.WaterLevel == b.WaterLevel && a.Roll == b.Roll &&
+                   a.WaterLevel == b.WaterLevel && a.Roll == b.Roll && a.Lamp == b.Lamp &&
                    a.Shake.x == b.Shake.x && a.Shake.y == b.Shake.y && a.Shake.z == b.Shake.z;
         }
 
@@ -126,6 +129,7 @@ namespace ForestOverlay.Data
             a.Frost += (b.Frost - a.Frost) * f;
             a.Roll = ReplayCamera.Wrap180(ReplayCamera.LerpAngle(a.Roll, b.Roll, f));
             a.Shake += (b.Shake - a.Shake) * f;
+            a.Lamp += (b.Lamp - a.Lamp) * f;
             if (a.InWater && b.InWater) a.WaterLevel += (b.WaterLevel - a.WaterLevel) * f;
             return a;
         }
@@ -140,7 +144,7 @@ namespace ForestOverlay.Data
                 int from = sb.Length;
                 sb.Append(Prefix).Append('|').Append(F(Keys[i].T)).Append('|').Append((s.Grey ? 1 : 0) + (s.InWater ? 2 : 0));
                 int end = sb.Length;
-                float[] v = { s.Blood, s.Frost, s.WaterLevel, s.Roll, s.Shake.x, s.Shake.y, s.Shake.z };
+                float[] v = { s.Blood, s.Frost, s.WaterLevel, s.Roll, s.Shake.x, s.Shake.y, s.Shake.z, s.Lamp };
                 for (int k = 0; k < v.Length; k++)
                 {
                     string text = F(v[k]);
@@ -159,7 +163,7 @@ namespace ForestOverlay.Data
             int flags;
             if (p.Length < 3 || !Number(p[1], out t) || !int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out flags)) return;
             if (Keys.Count > 0 && t <= Keys[Keys.Count - 1].T) return;
-            float[] v = new float[7];
+            float[] v = new float[8];
             for (int i = 0; i < v.Length && i + 3 < p.Length; i++) if (!Number(p[i + 3], out v[i])) return;
             ScreenFxState s;
             s.Grey = (flags & 1) != 0;
@@ -169,6 +173,7 @@ namespace ForestOverlay.Data
             s.WaterLevel = v[2];
             s.Roll = v[3];
             s.Shake = new Vector3(v[4], v[5], v[6]);
+            s.Lamp = Math.Min(1f, Math.Max(0f, v[7]));
             Put(t, s);
         }
 

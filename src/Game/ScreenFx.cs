@@ -15,6 +15,8 @@ namespace ForestOverlay.Game
     //   PlayerStats.FrostScript.coverage      frost
     //   PlayerStats.DyingVision               grey at low health: its `enabled`
     //   LocalPlayer.WaterViz.InWater / WaterLevel, WaterBlurEffect   under a lake
+    //   WaterViz.LightGO, Light1, Light2      the lamp of every dive: on by LightGO, after it
+    //                                         2 s more and a 5 s fade of their intensity
     //   the view camera against the head joint: every shake
     // ------------------------------------------------------------------
     internal sealed class ScreenFx
@@ -34,6 +36,9 @@ namespace ForestOverlay.Game
         internal Func<object, float> WaterLevel, WaterCover;
         internal Action<object, float> SetWaterLevel, SetWaterCover;
         internal Transform Head;
+        internal GameObject Lamp;                  // null = not found
+        internal Light Lamp1, Lamp2;
+        internal float LampFull1, LampFull2;
 
         private Camera _camera;
 
@@ -43,12 +48,13 @@ namespace ForestOverlay.Game
         {
             if (camera == null || ReferenceEquals(_camera, camera)) return;
             _camera = camera;
-            Blood = null; SetBlood = null; Frost = null; Coverage = null; SetCoverage = null; Water = null; Head = null;
+            Blood = null; SetBlood = null; Frost = null; Coverage = null; SetCoverage = null; Water = null; Head = null; Lamp = null;
             Grey = FrostEffect = BloodEffect = WaterEffect = null;
             string missing = "";
             Part(ref missing, "blood", BindBlood, log);
             Part(ref missing, "frost and grey", BindStats, log);
             Part(ref missing, "water", BindWater, log);
+            Part(ref missing, "the dive lamp", BindLamp, log);
             Head = ArmsReplica.HeadJoint();
             if (Head == null) missing += " the head joint;";
             if (missing.Length > 0 && log != null) log.LogWarning("Screen effects: not found after a game update, so neither recorded nor shown:" + missing);
@@ -114,6 +120,23 @@ namespace ForestOverlay.Game
             return true;
         }
 
+        private bool BindLamp()
+        {
+            object water = Local("WaterViz");
+            if (water == null) return false;
+            Type t = water.GetType();
+            FieldInfo go = t.GetField("LightGO", Any), one = t.GetField("Light1", Any), two = t.GetField("Light2", Any),
+                      full1 = t.GetField("intensityL1", Any), full2 = t.GetField("intensityL2", Any);
+            if (go == null || one == null || two == null || full1 == null || full2 == null) return false;
+            Lamp1 = one.GetValue(water) as Light;
+            Lamp2 = two.GetValue(water) as Light;
+            LampFull1 = Convert.ToSingle(full1.GetValue(water));   // as WaterViz.Awake read them
+            LampFull2 = Convert.ToSingle(full2.GetValue(water));
+            if (Lamp1 == null || Lamp2 == null || LampFull1 <= 0f) return false;
+            Lamp = go.GetValue(water) as GameObject;
+            return Lamp != null;
+        }
+
         private Behaviour On(string name) { return _camera.GetComponent(name) as Behaviour; }
 
         private static object Local(string name)
@@ -150,6 +173,7 @@ namespace ForestOverlay.Game
                     s.InWater = true;
                     s.WaterLevel = _fx.WaterLevel(_fx.Water);
                 }
+                if (_fx.Lamp != null && _fx.Lamp.activeInHierarchy) s.Lamp = Mathf.Clamp01(_fx.Lamp1.intensity / _fx.LampFull1);
                 Transform t = camera.transform;
                 s.Roll = ReplayCamera.Wrap180(t.eulerAngles.z);
                 if (_fx.Head != null)
@@ -182,6 +206,10 @@ namespace ForestOverlay.Game
     // ImageEffectOptimizer.Update still switches blood and frost off each frame the
     // watcher has none of his own: they come back before the drawing, Frost with a new material.
     //
+    // The dive's lamp hangs on the camera, so the watcher's would light the replay (tester,
+    // 2026-12-22: cyan, for as long as its fade stood still). It is set in LateUpdate, after the
+    // game's fade wrote it, and back with the rest.
+    //
     // Asked for each frame (Show); a frame nobody asked for is the player's own.
     // ------------------------------------------------------------------
     internal sealed class ScreenFxShow : MonoBehaviour
@@ -198,6 +226,8 @@ namespace ForestOverlay.Game
         // The player's own.
         private float _blood, _frost, _level, _cover;
         private bool _inWater;
+        private bool _lamp, _lampOn, _lamp1, _lamp2;
+        private float _lampLevel1, _lampLevel2;
 
         /// This frame shows `s`. From Update.
         internal void Show(Camera camera, ScreenFxState s)
@@ -209,7 +239,7 @@ namespace ForestOverlay.Game
 
         private void OnEnable() { try { StartCoroutine(Frames()); } catch (Exception ex) { Lifecycle.Fail("ScreenFxShow.OnEnable", ex); } }
 
-        private void OnDisable() { try { ValuesBack(); EffectsBack(); } catch (Exception ex) { Lifecycle.Fail("ScreenFxShow.OnDisable", ex); } }
+        private void OnDisable() { try { LampBack(); ValuesBack(); EffectsBack(); } catch (Exception ex) { Lifecycle.Fail("ScreenFxShow.OnDisable", ex); } }
 
         private System.Collections.IEnumerator Frames()
         {
@@ -244,10 +274,42 @@ namespace ForestOverlay.Game
             catch (Exception ex) { Failed("ScreenFxShow.BeforeDrawing", ex); }
         }
 
+        private void LateUpdate()
+        {
+            try
+            {
+                if (_failed || !_values || _asked != Time.frameCount || _fx.Lamp == null || _fx.Lamp1 == null || _fx.Lamp2 == null) return;
+                LampBack();
+                _lamp = true;
+                _lampOn = _fx.Lamp.activeSelf;
+                _lamp1 = _fx.Lamp1.enabled; _lamp2 = _fx.Lamp2.enabled;
+                _lampLevel1 = _fx.Lamp1.intensity; _lampLevel2 = _fx.Lamp2.intensity;
+                // On the watcher's body it would shine from the wrong place: then only off.
+                bool on = _want.Lamp > 0f && _fx.Lamp.transform.IsChildOf(_camera.transform);
+                _fx.Lamp1.enabled = on; _fx.Lamp2.enabled = on;
+                if (!on) return;
+                _fx.Lamp1.intensity = _fx.LampFull1 * _want.Lamp;
+                _fx.Lamp2.intensity = _fx.LampFull2 * _want.Lamp;
+                if (!_lampOn) _fx.Lamp.SetActive(true);
+            }
+            catch (Exception ex) { Failed("ScreenFxShow.LateUpdate", ex); }
+        }
+
+        /// The game never writes `enabled`, and the brightness only as it fades: both must come back.
+        private void LampBack()
+        {
+            if (!_lamp) return;
+            _lamp = false;
+            if (_fx.Lamp1 != null) { _fx.Lamp1.enabled = _lamp1; _fx.Lamp1.intensity = _lampLevel1; }
+            if (_fx.Lamp2 != null) { _fx.Lamp2.enabled = _lamp2; _fx.Lamp2.intensity = _lampLevel2; }
+            if (_fx.Lamp != null && _fx.Lamp.activeSelf != _lampOn) _fx.Lamp.SetActive(_lampOn);
+        }
+
         private void AfterDrawing()
         {
             try
             {
+                LampBack();
                 if (!_values) return;
                 ValuesBack();
                 if (ReferenceEquals(_startedOn, _camera)) return;
@@ -261,7 +323,7 @@ namespace ForestOverlay.Game
         {
             _failed = true;
             Lifecycle.Fail(where, ex);
-            try { ValuesBack(); EffectsBack(); }
+            try { LampBack(); ValuesBack(); EffectsBack(); }
             catch (Exception) { }
         }
 

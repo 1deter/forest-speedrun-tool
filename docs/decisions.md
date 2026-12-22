@@ -3134,6 +3134,8 @@ a lake's water and the camera's shake and lean, when they change.
 - **FIRST PERSON** shows them as they were. **THIRD PERSON and FREE CAM** show a clear
   screen (builder's choice: they are nobody's eyes).
 - The watcher's own blood, frost and grey are never in a replay, and are back as it ends.
+- The lamp a dive switches on is the runner's too, in first person; the watcher's own, still
+  fading after a dive, is out of every view (tester, 2026-12-22: a whole replay went cyan).
 - An older run shows a clear screen and a camera that does not lean.
 
 **What is stuck on the runner's weapons** (T-1189, the same words of the author's): a
