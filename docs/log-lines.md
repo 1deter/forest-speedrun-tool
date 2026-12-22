@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-308 prefixes from 1531 log calls.
+316 prefixes from 1582 log calls.
 
 ## `ActionRecorder`
 
@@ -396,6 +396,13 @@ Written by BepLog.cs, AttemptStore.cs; info / warning.
 - warning `<message>` *(declared)*
 - warning `Could not list attempts: <ex.Message>` (x2)
 
+## `Could not pack`
+
+Meaning: A saved run's packed copy (T-1231) could not be made or did not read back; its text file stays and is used.
+Written by AttemptStore.cs; warning.
+
+- warning `Could not pack <..> (it stays as text): <ex.Message>` (x2)
+
 ## `Could not read`
 
 Meaning: A data file (attempts, locations, segments) could not be read; the file is named.
@@ -484,6 +491,13 @@ Written by GameBridge.cs; warning.
 
 - warning `Could not set player lock: <ex.Message>`
 
+## `Could not write`
+
+Meaning: A saved run's packed file could not be put in its text's place; the text file stays and is used.
+Written by AttemptStore.cs; warning.
+
+- warning `Could not write <..> packed (it stays as text): <ex.Message>`
+
 ## `Could not write the pinned attempts of`
 
 Meaning: Pinning (P on a picked attempt) could not be saved.
@@ -538,6 +552,7 @@ Written by DeathHooks.cs, DeathTools.cs; info / warning.
 - warning `DeathHooks: PlayerStats.<method> not found.`
 - warning `DeathHooks: could not hook <method>: <ex.Message>`
 - warning `DeathHooks: FirstPersonCharacter.HandleLanded not found.`
+- warning `DeathHooks: PlayerStats.HealthChange(float) not found - noclip and replays use god mode, which refills health.`
 - warning `DeathHooks: PlayerStats.HitShark not found - a shark can still kill a player in noclip.`
 - warning `DeathHooks: could not hook HandleLanded: <ex.Message>`
 - info `DeathHooks: landing hook installed (hitReactions:<..> animator:<..> clamp:<..> look:<..> jump:<..> unfreeze:<..>).`
@@ -549,6 +564,7 @@ Written by DeathHooks.cs, DeathTools.cs; info / warning.
 Meaning: Death practice toggles: god mode on / off and the practice toggles in force.
 Written by DeathModule.cs, DeathReloadModule.cs; info / warning.
 
+- info `Deaths: <..> (noclip or a replay), health <..>.`
 - info `Deaths: god mode off.`
 - info `Deaths: god mode on (Cheats.GodMode<..>).`
 - info `Deaths: practice toggles on -<..>.`
@@ -916,6 +932,18 @@ Written by GreebleKeeper.cs; info / warning.
 - warning `GreebleKeeper: spawn prefix failed: <ex.Message>`
 - info `GreebleKeeper: tree zone at <z.transform.position> spawned with its captured sticks (seed <r.Seed>).`
 - warning `GreebleKeeper: zone at <z.transform.position> failed: <ex.Message>`
+
+## `Held lights`
+
+Meaning: A replay's lighter, flashlight, fire and logs in the hand (T-1183): how much the run recorded and whether the copy has those parts; a warning says what is missing.
+Written by HeldFx.cs, HeldFxCopy.cs, HeldSound.cs; info / warning.
+
+- warning `Held lights: not found, so not recorded:<missing>.`
+- warning `Held lights: not recorded until the next load (<..> <ex.Message>).`
+- warning `Held lights: <..> not set up (<..> <ex.Message>).`
+- info `Held lights: <track.Parts.Count> parts and <track.Keys.Count> changes in the run, <..>`
+- warning `Held lights: no fire to show on <live.name>.`
+- warning `Held lights: the sound <path> did not start (<..>).`
 
 ## `Hide behind walls`
 
@@ -1285,7 +1313,7 @@ Written by RunTimerModule.cs; info.
 Meaning: A spot's stored attempts loaded for comparison: how many, how many by other runners.
 Written by RunTimerModule.cs; info.
 
-- info `Loaded <Attempts.Count> attempt(s) for <s.Id><..>`
+- info `Loaded <Attempts.Count> attempt(s) for <s.Id><..>, files read in <read.ElapsedMilliseconds> ms`
 
 ## `Loading look`
 
@@ -1424,9 +1452,10 @@ Written by ExternalModWatch.cs; warning.
 ## `Module`
 
 Meaning: A module threw and was disabled for the session; where and why.
-Written by ModuleHost.cs; error.
+Written by ModuleHost.cs; warning / error.
 
 - error `Module '<m.Id>' disabled after throwing in <where>: <ex>`
+- warning `Module '<m.Id>': letting go after the failure threw: <ex2.Message>`
 
 ## `Modules`
 
@@ -2107,6 +2136,18 @@ Written by ActorCast.cs, ActorReader.cs, PracticeRunModule.Actors.cs, RunTimerMo
 - info `Replay actors: recording is on ([Runs] RecordActors).`
 - info `Replay actors: the run recorded <done.Actors.Actors.Count> actor(s) in <done.Actors.Keys> key(s) and <done.Actors.Breaks.Count> break(s)<..>.`
 
+## `Replay bodies`
+
+Meaning: The dead bodies of a run (T-1191): what is watched, how many a run recorded, the copies its replay made, or why one is not shown.
+Written by BodyStage.cs, BodyWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+
+- info `Replay bodies: <set.Bodies.Count> recorded, <_copies.Count> copy(ies) of <_kinds.Count> kind(s), <..> ms<..>.`
+- warning `Replay bodies: '<b.Kind>' could not be read on: <..>: <e.Message>`
+- warning `Replay bodies: <MaxBodies> lie here already, a new one ('<..>') is not in the replay.`
+- info `Replay bodies: watching - <Status>.`
+- warning `Replay bodies: not shown, <what>: <..>: <e.Message>`
+- info `Replay bodies: the run recorded <done.Bodies.Bodies.Count> dead body(ies) in <done.Bodies.Keys> bone key(s).`
+
 ## `Replay breaks`
 
 Meaning: Cave panels breaking during a timed run, recorded for replays (T-1074, only with [Runs] RecordActors on): what the watcher hooked, then one line per panel with its place, its index in the game's list and the run time. In WATCH (T-1075): the panels a replay broke at their recorded time (and the ones it could not find), and that they were put back after a seek back or at the end.
@@ -2143,17 +2184,18 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: bar seek to <..> s.`
 - info `Replay camera: cursor <..>.`
 - info `Replay camera: inputs not shown (none recorded).`
+- info `Replay camera: splits not shown (Timing is off).`
 - info `Replay camera: <book>.`
 - info `Replay camera: <menu>.`
 - info `Replay camera: at the start of '<s.Id>' - loaded from the title screen, no place to go back to.`
-- info `Replay camera: cancelled by Esc while the start loads.`
+- info `Replay camera: cancelled while the start loads - <why>.`
 - info `Replay camera: cave switch at <..> s to <..> - <..>.`
 - warning `Replay camera: did not start after the restore.`
 - info `Replay camera: endgame at <..> s - <..>.`
 - warning `Replay camera: ending it for a restore failed: <..>: <e.Message>`
 - info `Replay camera: left where the start state puts you - no spawn point.`
 - info `Replay camera: not put back - <..>.`
-- info `Replay camera: not started - cancelled by Esc.`
+- info `Replay camera: not started - cancelled.`
 - warning `Replay camera: not started - still at the title screen (<..>).`
 - info `Replay camera: not started at the title screen - <why>; load a game first.`
 - info `Replay camera: playing in the world as it is - <why>.`
@@ -2161,7 +2203,58 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: restoring the start state of '<spot.Id>' before playing, from <..>.`
 - info `Replay camera: start restored, <..>.`
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
+- info `Replay camera: stats as before - <..>.`
+- warning `Replay camera: stats not kept - <lost>.`
 - info `Replay camera: hands put back - <note>.`
+
+## `Replay props`
+
+Meaning: The bombs and explosions of a run (T-1190): what is watched, how many a run recorded, the copies a replay made of them, or why one is not shown.
+Written by PropStage.cs, PropWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+
+- warning `Replay props: <..><kind>' is not shown, <why>.`
+- info `Replay props: <set.Props.Count> thrown thing(s) and <set.Blasts.Count> explosion(s) recorded; made <things> and <blasts> copies.`
+- info `Replay props: copy made, <r.Report>.`
+- info `Replay props: <Status>.`
+- warning `Replay props: reading failed, <Bombs.Count> bomb(s) dropped from the recording: <..>: <e.Message>`
+- warning `Replay props: not shown, <what>: <..>: <e.Message>`
+- info `Replay props: the run recorded <done.Props.Props.Count> thrown thing(s) in <done.Props.Keys> key(s) and <done.Props.Blasts.Count> explosion(s).`
+
+## `Replay sky`
+
+Meaning: The time of day, weather and wind of a replay (T-1212): what is held as it starts, that all is the game's again at its end, or what was not found, failed or could not be put back; for a run, why its recording left something out.
+Written by SkyReader.cs, SkyStage.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
+
+- warning `Replay sky: not found, left out:<missing>.`
+- info `Replay sky: <..> (clock <..>, weather <..>, wind <..>, sway <..>).`
+- warning `Replay sky: not all put back:<failed>`
+- info `Replay sky: the clock, the weather and the wind are the game's again.`
+- warning `Replay sky: stopped, a frame failed: <..>: <e.Message>`
+- warning `Replay sky: recording stopped, a reading failed: <..>: <e.Message>`
+
+## `Replay sounds`
+
+Meaning: The sounds of a run (T-1196): whether the game's sounds are watched, how many a run recorded, how many its replay played.
+Written by SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+
+- info `Replay sounds: <set.Sounds.Count> recorded (<set.Names.Count> kinds, <_running.Count> that run on).`
+- info `Replay sounds: the replay ended - <_played> played<..>.`
+- info `Replay sounds: <Status>.`
+- warning `Replay sounds: stopped, a frame failed: <..>: <e.Message>`
+- warning `Replay sounds: <SoundWatch.Failed> sound(s) of the run could not be read (the first: <SoundWatch.FirstFailure>).`
+- info `Replay sounds: the run recorded <done.Sounds.Sounds.Count> sound(s) of <done.Sounds.Names.Count> kinds.`
+
+## `Replay world`
+
+Meaning: The game's own time under a replay (T-1216): it stands and runs with the replay from here, is let go at the end, or why the sounds or the time could not follow.
+Written by WorldPace.cs, RunTimerModule.World.cs; info / warning.
+
+- warning `Replay world: FMOD's setPaused not found - the sounds go on while a replay stands.`
+- info `Replay world: the game's time follows the replay (was x<..>).`
+- info `Replay world: the game's time is its own again (x<..>).`
+- warning `Replay world: the replay stopped answering - the game's time runs again.`
+- warning `Replay world: the sounds could not be <..>: <..>`
+- info `Replay world: recording is off ([Runs] RecordWorld = false in the config file).`
 
 ## `ReplayButtons`
 
@@ -2233,7 +2326,9 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<seg.Id>': restoring checkpoint <..>/<seg.Checkpoints.Count>'s state (captured <..> UTC, clock <..>).`
 - info `Run '<_holdId>': held after the restart (<why>) until your first input.`
 - info `Run '<_holdId>': held still in the air until your first input (the game's lock lets a body in the air fall).`
+- info `Run '<_holdId>': hit while held, health back to <..> (was <..>).`
 - info `Run '<_holdId>': hold ended (<_restartHold.LastEnd>).`
+- info `Run '<_holdId>': the world waits with you (time scale 0) until your first input.`
 - info `Run '<_timer.Segment.Id>': not held after the restart (<why>) - the first-input reader is not available.`
 - info `Run '<_timer.Segment.Id>': auto-restart<..>.`
 - info `Run '<cur.AnchorLabel>': unfinished after <..> (<why>, <u.Splits.Length> split(s) reached) - kept for PB chance and playtime.`
@@ -2296,6 +2391,7 @@ Written by ItemCounter.cs; info / warning.
 Meaning: The runner changed a run lines setting: drawn on / off (RUN LINES band), how they meet plants, rocks and ground (Hidden, Faint, Through), the live and finished lines.
 Written by PracticeRunModule.Lines.cs, PracticeRunModule.ViewsPages.cs, PracticeRunModule.cs; info.
 
+- info `Run lines: Behind scenery moved from the old default Hidden to <behindNext>.`
 - info `Run lines: behind things set to <..>.`
 - info `Run lines: checkpoint labels moved from the old default to <next>.`
 - info `Run lines: checkpoint markers set to <text>.`
@@ -2823,7 +2919,7 @@ Meaning: the timed spot sounds (T-1055, [Runs] SegmentSounds): the game's FMOD w
 Written by UiSound.cs; warning.
 
 - warning `Sounds: <path> not played: <..>`
-- warning `Sounds: FMOD_StudioSystem.instance / PlayOneShot(string, Vector3, ...) not found - the timed spot sounds are silent.`
+- warning `Sounds: FMOD_StudioSystem.instance / PlayOneShot(string, Vector3, ...) not found - the timed spot sounds and a replay's sounds are silent.`
 
 ## `Spikes`
 
@@ -3237,10 +3333,11 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - warning `Upload: the kept runner could not be read: <ex.Message>`
 - warning `Upload: the runner could not be kept outside the game folder: <ex.Message>`
 - info `Upload: this PC's runner <k.RunnerId> is back - the config had none, the copy outside the game folder did.`
-- info `Upload: <..> is larger than <..> MB with its enemies' lines (<..> KB) - sent without them (<..> KB); the saved run keeps them.`
+- info `Upload: <..> is larger than <..> MB with its enemies, bodies, bombs and sounds (<..> KB) - sent without them (<..> KB); the saved run keeps them.`
 - info `Upload: <name> -> <added> new, <existing> already on the site<..>.`
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`
+- info `Upload: <name> sent packed, <..> KB as <..> KB.`
 - info `Upload: <texts.Count> saved run(s) of '<seg.Id>' queued in <files> file(s).`
 - info `Upload: Discord posts of new personal bests <..>.`
 - info `Upload: bridge <how> the one-time send question: <answer>.`
@@ -3270,6 +3367,7 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - info `Upload: the site has no start state for '<b.Segment.Id>' - queued it.`
 - info `Upload: the website deleted <runs> runs and <attempts> attempts of this runner.`
 - info `Upload: the website moved this install's runs to its random runner id <to> (no longer Steam-based).`
+- info `Upload: this website takes no packed runs yet - sent as text until the game restarts.`
 - warning `Upload: token refused (401); uploads paused. <PendingCount> run file(s) wait.`
 - warning `Upload: website sign-in not made: <..>.`
 - warning `Upload: website sign-in not opened - <ex.Message>`

@@ -37,6 +37,21 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ALineDroppedToTheFeetIsDrawnLowerAndKeepsItsPoints()
+        {
+            // The run lines at the feet (GhostBody.LineDrop): every kept point
+            // is `drop` lower; the source array (the recording) is untouched.
+            RibbonPath r = View();
+            Vector3[] pts = { V(0f, 1f, 10f), V(0f, 1f, 11f), V(0f, 1f, 12f) };
+            r.Add(pts, null, 0, 3, GhostBody.LineDrop);
+            Assert.Equal(3, r.Count);
+            for (int i = 0; i < 3; i++) Assert.Equal(1f - GhostBody.LineDrop, r.Points[i].y, 4);
+            Assert.Equal(1f, pts[0].y);
+            // 0.12 over the feet, the feet 2.35 under the recorded centre
+            Assert.Equal(2.23f, GhostBody.LineDrop, 4);
+        }
+
+        [Fact]
         public void ASegmentThroughTheNearPlaneIsCutAtIt()
         {
             // Bug re-inserted (no clip): the point behind the eye is kept

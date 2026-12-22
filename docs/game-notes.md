@@ -425,7 +425,8 @@ Written from 22 places. The one that beats an external write every frame is
 **`InventoryItemView.Update`**. Also `HudGui.TogglePauseMenu` (ESC menu),
 `PlayerInventory.PauseTimeInInventory` / `.Close`, `MenuMain`, `LoadSave`.
 
-Do not try to freeze the game with `timeScale`.
+Do not try to freeze the game with `timeScale` (written before the correction
+below; a replay and the first-move hold do, re-asserting it: T-1216, T-1179).
 
 **Correction (IL, v0.24.3):** `InventoryItemView.Update` writes
 `timeScale = 1` only when an item is **equipped from the open inventory**
@@ -1194,6 +1195,15 @@ All in `PlayerStats` (IL):
 
 Full health is 100 (`Health`, `HealthTarget`).
 
+**God mode refills health** (IL, 2026-12-22, T-1181): `PlayerStats.Update`'s last instructions write
+`Health` = `HealthTarget` = 100 while `Cheats.GodMode` is on (nothing else: `Energy` / `Stamina`
+are `InfiniteEnergy`'s); `Hit` writes `Health` = 100 too. **All damage goes through
+`public void HealthChange(float amount)`** (one overload; adds `amount` to both) from
+`Hit(int, bool, DamageType)` (enemies, traps, falls, fire, poison, hunger, thirst, drowning,
+cold), `Explosion(float, bool)`, `Bleed` and `HitShark`; only `Fell` (-200) and scripted scenes
+(28 after a knock-out, 11 after the boss) write the fields past it. `Hit` and `Explosion` also
+spend armour, show blood and can infect. `Health` climbs to `HealthTarget` at 0.5 a second.
+
 **The blood overlay** is `BleedBehavior`: static `BloodAmount`, faded in
 `Update` by an amount scaled by static `BloodReductionRatio`.
 `PlayerStats.Awake` resets them to `0` / `1`; `KillPlayer` sets the ratio to
@@ -1852,6 +1862,29 @@ the live player wears (a run file holds no clothes or face).
   empty raised fist). It must go by the recorded states: the copy's own
   controller keeps starting a fade from `lighterIdle` to an idle state
   (seen live, 11634c05; that the run did not record that fade is inferred).
+- **Lights and fire in the hand** (IL 2026-12-22, nothing proved live; the
+  fuller read: `tasks/notes/pc-2026-12-22-il/lights.md`; T-1183):
+  - Lighter: lit = `LighterControler._lighterFlame.activeSelf`, no flag.
+    `SparkLighter` every 0.5 s while it is off: the strike sound
+    (`PlayerSfx.LighterSparkEvent`), then 1 in 2 lights it, the 10th always
+    (`_sparks` counts). `TurnLighterOff` 10 to 34 s later, and 1 hit in 4;
+    it strikes again by itself. No rule for rain or water in the class.
+  - `LightFlicker` (which light has it is prefab data): intensity =
+    `Lerp(_minIntensity, _maxIntensity, PerlinNoise(seed, time * _flickerSpeed))`.
+  - Flashlight: `BatteryBasedLight._mainLight.enabled` and `.intensity`,
+    `_fillLight` with it. Steady above a battery of 50, a new random value
+    every frame between 5 and 20, fades to 0 when empty.
+  - Burning weapon: `BurnableCloth.State` 5 or `BurnableItem._state` 2. The fire is
+    instantiated from `_weaponFirePrefab` under `_weaponFireSpawn` (else the
+    cloth), then `weaponFireParticleController` unparents its particles and
+    follows the weapon: a copy of the hand has none. Its light: particle
+    size 1.2 (x 0.75 swinging) x 3/7 (cloth, x 0.8 swinging) or 6/7 (item). It does not
+    shrink with the fuel.
+  - Molotov, flare: `LightableItemController.fire` / `LightableFlareController.fire`
+    and `flareHeldAnimSetup._flareLight`, by `activeSelf`; `isLit` and
+    `flareIsLit` turn true at the button, up to 2.35 s early.
+  - Player on fire: `PlayerStats.PlayerFlames.activeSelf`. Logs on the
+    shoulder: `LogControler._logsHeld[0]` and `[1]`, by `activeSelf`.
 - **See-through copies fail** (live 2026-12-22): against the day sky and
   water nothing of them is drawn, and `Transparent/Diffuse` multiplies a
   cutout's alpha (hair: `Lux/Human/Hair Deferred`, `_Cutoff` 0.239, mean
@@ -2523,7 +2556,10 @@ restarts added none. The next rebuild now despawns the live members of
 the rebuild before it that are not in `activeCannibals`, before its own
 setup. The T-1175 wait itself PASSED on the PC at 6124d84a (18 of 18 in
 every early restart and quick load, waits of 15 to 91 ms, no wait on a
-plain restart). The babies' fix is not seen in game yet.
+plain restart). Both faults are older than the replay work: main
+7c61619f, fresh launch, 3 RESTARTs about 0.9 s into a replay gave
+babies 4, 8, 8 and cannibals 1, 18, 1 (at about 4 s: 18 and 0). The
+babies' fix is not seen in game yet.
 
 **The game's setup after a load (IL + bridge, v0.24.45).**
 `mutantController.Start` -> `Invoke("doStart", 2)`; `doStart` fills the
@@ -4730,6 +4766,50 @@ non-player objects with their parent path and candidate count
 
 Killed enemies do **not** come back with an in-place restore (author,
 v0.22.0). A load restore is the reference for what should.
+
+### Bodies as a replay sees them (IL from a listing, 2026-12-22, T-1191; not proved live unless said elsewhere)
+
+- `clsragdollify.metgoragdoll(Vector3)` instantiates `vargamragdoll` at the
+  root of the scene, copies the pose bone by bone by name, dresses it and
+  returns it: animals, creepies, babies, the boss. Geese: `gooseRagdollify`.
+- Skinning: `SkinAnimal.SetSkinned()` 1.25 s after the hold swaps
+  `MyBody.material` for `SkinnedMat` (no mesh change); at 3 s the item is
+  given and the `SkinAnimal` object destroyed. The body stays until
+  `destroyAfter` takes it.
+- A cannibal plays its death; about 2.5 s after that `spawnDummy` makes
+  `dummyMutant` (`getAnimatorParams`) with its renderers off and swaps it in
+  after 5 fixed updates. Pose = the root's place and its joints' local turns.
+- Cutting: one `DamageCorpse` per part; `CutDown()` switches the part off and
+  a loose piece on, or instantiates one (`instantiateCutPrefab`).
+- An explosion makes `RagDollExploded` / `explodedGo` instead, a burnt animal
+  `BurntRagdoll`: no pose is copied.
+
+### Bombs as a replay sees them (IL, 2026-12-22, T-1190; nothing here proved live yet)
+
+- `Bomb.Start` starts the fuse (`Invoke("Explode", WaitTime)`), for every
+  bomb: thrown, from the multi-thrower, a barrel's, a trip wire's (its
+  `Bomb` component is off until tripped). The time left is stored nowhere.
+- `Bomb.Explode` unparents its `Explosion` object (already in the bomb, not
+  instantiated), switches it on, and destroys `DestroyTarget` or itself.
+- All of a blast's harm is in the `Explode` component's `Start`
+  (`RunExplode` at +0.1 s, `CleanUp` at 7 s). A copy without it is a picture.
+  The worm's blasts have an `Explode` and no `Bomb`.
+- Fuse and blast sounds are `FMOD_StudioEventEmitter` components: the event
+  is their `path` field, they start on enable and stop on disable.
+- The prefab without a bomb in the bag:
+  `PlayerInventory._inventoryItemViewsCache[id][0]._worldPrefab` (or
+  `_altWorldPrefab`); the multi-thrower's `Item._throwerProjectilePrefab`.
+  A sticky bomb is the same prefab with a `StickyBomb` added at the throw.
+- The blast's shake: `playerHitReactions.enableExplodeShake(distance)`, full
+  under 20 m, `20 / distance` to 100 m, `explodeShake` on the camera's
+  animation for 1.2 s.
+- Every FMOD sound in C# starts in `FMOD.Studio.EventInstance.start()`; its
+  body is one native call, yet a patch on it sees them all (live, PC
+  2026-12-22: footsteps, landings, voices, swings, hits, bag, book, pickups,
+  a bomb's emitters, cannibals). 220 starts a minute in play, 1,800 in a
+  fight; reading path and place 0.016 to 0.031 ms. Not one-shots, so
+  something has to stop them: `bombs/tick`, `bombs/explosion`,
+  `mutant_running`, `mutant_sleeping`, `breathe_exert`, wind, water.
 
 ### What the game's own load keeps and what it rolls again (bridge, 2026-12-02, T-0468)
 

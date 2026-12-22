@@ -38,7 +38,9 @@ namespace ForestOverlay.Modules
         private const float RequestTimeout = 30f;
         // The bundle upload: 30 s plus the bytes at a slow ~1 Mbps line (125 KB/s), so a 16 MB bundle is not cut off.
         private static float BundleTimeout(int bytes) { return RequestTimeout + bytes / 125000f; }
-        private const int MaxBundleBytes = 16 * 1024 * 1024;   // ~60 min with the arms track (T-0399); the site takes 20 MB
+        private const int MaxBundleBytes = RunPack.MaxText;   // of text: it goes packed, about a tenth of that (T-1230)
+        private const int MaxPlainBytes = 16 * 1024 * 1024;    // unpacked, to a site from before T-1230 (it takes 20 MB)
+        private const int SavedBundleChars = 12 * 1024 * 1024; // saved runs sent together: a bundle this full takes no more (I-0378)
 
         private ConfigEntry<bool> _enabled;
         private ConfigEntry<bool> _asked;
@@ -56,6 +58,7 @@ namespace ForestOverlay.Modules
         private float _nextTry;
         private int _failures;
         private bool _tokenBad;
+        private bool _plainSite;        // it refused a packed run and took the text (T-1230)
         private int _uploaded;
         private string _state = "";
         private string _runnerId = "", _runnerName = "";
@@ -218,12 +221,14 @@ namespace ForestOverlay.Modules
             if (seg == null || !seg.IsTimed) return "pick a timed spot first";
             if (texts == null || texts.Count == 0) return "no saved runs";
 
-            // In bundles of a few, so one big file never hits the size cap.
+            // In bundles of a few, by number and by size, so one big file never hits the size cap.
             int files = 0;
-            for (int i = 0; i < texts.Count; i += 20)
+            for (int i = 0; i < texts.Count; )
             {
-                Write(seg, texts.GetRange(i, Math.Min(20, texts.Count - i)), null, null);
+                int n = SiteProtocol.BundleCount(texts, i, 20, SavedBundleChars);
+                Write(seg, texts.GetRange(i, n), null, null);
                 files++;
+                i += n;
             }
             _nextTry = 0f;
             Ctx.Log.LogInfo("Upload: " + texts.Count + " saved run(s) of '" + seg.Id + "' queued in " + files + " file(s).");
@@ -576,12 +581,12 @@ namespace ForestOverlay.Modules
 
             if (text.Length > MaxBundleBytes)
             {
-                // A long run with much fighting: it goes without its enemies' lines rather than
-                // not at all (T-1176). The file on disk keeps them.
+                // A long run with much fighting: it goes without what only a replay shows (its
+                // enemies, bodies, bombs and sounds) rather than not at all (T-1176). The file on disk keeps them.
                 string bare = ActorSet.StripActors(text);
                 if (bare.Length < text.Length && bare.Length <= MaxBundleBytes)
                 {
-                    Ctx.Log.LogInfo("Upload: " + Path.GetFileName(path) + " is larger than " + (MaxBundleBytes >> 20) + " MB with its enemies' lines (" +
+                    Ctx.Log.LogInfo("Upload: " + Path.GetFileName(path) + " is larger than " + (MaxBundleBytes >> 20) + " MB with its enemies, bodies, bombs and sounds (" +
                                     (text.Length >> 10) + " KB) - sent without them (" + (bare.Length >> 10) + " KB); the saved run keeps them.");
                     text = bare;
                 }
@@ -600,11 +605,37 @@ namespace ForestOverlay.Modules
                 text = AttemptOwners.Restamp(text, PreviousRunnerIdNow(), RunnerIdNow());
 
             long code = 0; string body = null, error = null;
-            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", SiteProtocol.RunsUrl(baseUrl, _postPbs.Value), Encoding.UTF8.GetBytes(text),
-                "text/plain; charset=utf-8", _token.Value, BundleTimeout(text.Length),
-                delegate(long c, string b, string e) { code = c; body = b; error = e; }));
-
             string name = Path.GetFileName(path);
+            RunPack work = _plainSite ? null : RunPack.Packing(Encoding.UTF8.GetBytes(text));
+            while (work != null)
+            {
+                double ms = PackPace.Take();
+                if (ms > 0 && work.Go(ms)) break;
+                yield return null;
+            }
+            byte[] small = work != null ? work.Result : null;
+            bool packed = small != null;
+            if (packed)
+            {
+                yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", SiteProtocol.RunsUrl(baseUrl, _postPbs.Value), small,
+                    RunPack.ContentType, _token.Value, BundleTimeout(small.Length),
+                    delegate(long c, string b, string e) { code = c; body = b; error = e; }));
+                // A site from before packed uploads reads it as a text that is no segment file: the text then.
+                if (code == 400 && text.Length <= MaxPlainBytes) packed = false;
+                else Ctx.Log.LogInfo("Upload: " + name + " sent packed, " + (text.Length >> 10) + " KB as " + (small.Length >> 10) + " KB.");
+            }
+            if (!packed)
+            {
+                yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", SiteProtocol.RunsUrl(baseUrl, _postPbs.Value), Encoding.UTF8.GetBytes(text),
+                    "text/plain; charset=utf-8", _token.Value, BundleTimeout(text.Length),
+                    delegate(long c, string b, string e) { code = c; body = b; error = e; }));
+                if (small != null && SiteProtocol.Classify(code) == UploadOutcome.Done && !_plainSite)
+                {
+                    _plainSite = true;
+                    Ctx.Log.LogInfo("Upload: this website takes no packed runs yet - sent as text until the game restarts.");
+                }
+            }
+
             switch (SiteProtocol.Classify(code))
             {
                 case UploadOutcome.Done:

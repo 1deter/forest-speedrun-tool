@@ -38,6 +38,7 @@ namespace ForestOverlay.Game
             {
                 object sys = _instance.GetValue(null, null);
                 if (sys == null) return false;
+                SoundWatch.Own = true;   // not one of the run's
                 _playOneShot.Invoke(sys, new object[] { path, at, null });
                 return true;
             }
@@ -46,6 +47,7 @@ namespace ForestOverlay.Game
                 if (log != null) log.LogWarning("Sounds: " + path + " not played: " + (ex.InnerException ?? ex).Message);
                 return false;
             }
+            finally { SoundWatch.Own = false; }
         }
 
         private static void Bind(ManualLogSource log)
@@ -68,7 +70,7 @@ namespace ForestOverlay.Game
             }
             catch (Exception) { }
             if ((_instance == null || _playOneShot == null) && log != null)
-                log.LogWarning("Sounds: FMOD_StudioSystem.instance / PlayOneShot(string, Vector3, ...) not found - the timed spot sounds are silent.");
+                log.LogWarning("Sounds: FMOD_StudioSystem.instance / PlayOneShot(string, Vector3, ...) not found - the timed spot sounds and a replay's sounds are silent.");
         }
     }
 }

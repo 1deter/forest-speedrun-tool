@@ -1,0 +1,497 @@
+==== fish-alive t 164.9
+root = fish_large(Clone)005 active True
+root comps = Transform Animator BoxCollider Rigidbody Fish animalSpawnFunctions clsragdollify destroyAfter
+PLACE . = pos (726.03, 57.92, 405.54) euler (0, 215, 0) local (726.03, 57.92, 405.54) localEuler (0, 215, 0) scale (1.00, 1.00, 1.00)
+ANIM . ctrl = fishLargeController layers 1 cull CullUpdateTransforms rootMotion False
+ANIM . on = True speed 0.80
+ANIM . L0 = Base Layer w 0.0 state 117544668 clip swimForward t 1.21 loop True
+ANIM . par Direction = Float 0.74
+ANIM . par Dead = Bool False
+ANIM . par New Trigger = Trigger False
+COL . BoxCollider = on trigger layer Animal tag Fish
+RB . = kinematic True gravity False cc None
+MB . Fish = on
+F Fish.ragdoll = fish_large(Clone)005#-147184
+F Fish.controlScript = fishSpawner (78)#693088
+F Fish.typeShark = False
+F Fish.typeCaveFish = False
+F Fish.collideMask = LayerMask
+F Fish.health = 1
+F Fish.Speed = 0.8
+F Fish.initSpeed = 0.8
+F Fish.rotateSpeed = 0.65
+F Fish.initRotateSpeed = 0.65
+F Fish.blendSpeed = 7
+F Fish.minMagnitude = 0.05
+F Fish.currentY = 57.92
+F Fish.lastY = 57.92
+F Fish.direction = (0.66, 0.00, -0.75)
+F Fish.PlayerPos = (0.00, 0.00, 0.00)
+F Fish.oceanTr = OceanHeight#536130
+F Fish.oceanHeight = 0.96
+F Fish.oceanOffset = -2
+F Fish.oceanCheck = False
+F Fish.fishPos = (726.03, 57.92, 405.54)
+F Fish.spawnDist = 0
+F Fish.Dead = False
+F Fish.Flee = False
+F Fish.home = False
+F Fish.attack = False
+F Fish.attackCoolDown = False
+F Fish.hitBool = False
+F Fish.spearedBool = False
+F Fish.swimBiteHash = 553321453
+F Fish.distance = 0
+F Fish.MyTrigger = GrabTrigger#-147208
+F Fish.Blood = Blood_Around#-147198
+F Fish.Speared = null
+F Fish.MyBody = temp_carp_normal#-147194
+F Fish.mySkin = temp_carp_normal#-147194
+F Fish.fishTypeMesh = [2] temp_carp_normal#100846 temp_carp_big#100848
+F Fish.fishTypeMat = [2] Carp#19076 CarpAlt#55914
+F Fish.fishTypeInt = 0
+F Fish.fishPrefabTypeInt = 2
+F Fish.fishNatureGuideValue = 0
+F Fish.dieEvent = event:/ambient/fauna/fish_flapping
+F Fish.sharkAttackEvent = 
+F Fish.spawner = fishSpawner (78)#312080
+F Fish.animator = fish_large(Clone)005#-147174
+F Fish.tr = fish_large(Clone)005#-147172
+F Fish.lastRotation = (0, 215, 0)
+F Fish.desiredRotation = (0, 167, 0)
+F Fish.desiredDirection = (0.00, 0.00, 1.00)
+F Fish.diff = (0.25, 0.00, -1.04)
+F Fish.lastDir = (0.23, 0.00, -0.97)
+F Fish.currentDir = (-0.57, 0.00, -0.82)
+F Fish.tempPos = (0.00, 0.00, 0.00)
+F Fish.absDir = 0.742
+F Fish.absDirX = 0
+F Fish.smoothedDir = 0.742
+F Fish.randScale = 0
+F Fish.collideDist = 0
+F Fish.checkPos = (721.96, 57.92, 401.46)
+F Fish.depthFactor = 0.5
+F Fish.depthFactorTarget = 0.5
+F Fish.changeDepthDelay = 0
+F Fish.swimDepth = 0
+F Fish.finalDepth = 0
+F Fish.rb = fish_large(Clone)005#-147178
+F Fish.col = fish_large(Clone)005#-147176
+F Fish.hit = RaycastHit
+F Fish.pos = (0.00, 0.00, 0.00)
+F Fish.initBool = True
+F Fish.exploded = False
+F Fish.hitBlock = False
+F Fish.<controller>k__BackingField = fishSpawner (78)#693088
+MB . animalSpawnFunctions = on
+F animalSpawnFunctions.lizard = False
+F animalSpawnFunctions.turtle = False
+F animalSpawnFunctions.rabbit = False
+F animalSpawnFunctions.fish = True
+F animalSpawnFunctions.tortoise = False
+F animalSpawnFunctions.raccoon = False
+F animalSpawnFunctions.deer = False
+F animalSpawnFunctions.squirrel = False
+F animalSpawnFunctions.boar = False
+F animalSpawnFunctions.crocodile = False
+F animalSpawnFunctions.meshRenderer = temp_carp_normal#-147194
+F animalSpawnFunctions.snowMat = null
+F animalSpawnFunctions.defaultMat = null
+F animalSpawnFunctions.ai = null
+F animalSpawnFunctions.fishAi = fish_large(Clone)005#-147180
+F animalSpawnFunctions.animator = fish_large(Clone)005#-147174
+F animalSpawnFunctions.spawnGo = null
+F animalSpawnFunctions.controller = null
+F animalSpawnFunctions.sceneInfo = AiMaster#735836
+F animalSpawnFunctions.thisTr = fish_large(Clone)005#-147172
+F animalSpawnFunctions.spawnInstance = null
+F animalSpawnFunctions.despawnDistance = 80
+F animalSpawnFunctions.playerDist = 18.939
+F animalSpawnFunctions.screenPos = (0.00, 0.00, 0.00)
+F animalSpawnFunctions.started = False
+F animalSpawnFunctions.initDespawnDistance = 80
+F animalSpawnFunctions.inTrap = False
+MB . clsragdollify = on
+F clsragdollify.vargamragdoll = fish_large_RAGDOLL#19316
+F clsragdollify.doCreepySkin = False
+F clsragdollify.animal = False
+F clsragdollify.fish = True
+F clsragdollify.bird = False
+F clsragdollify.bat = False
+F clsragdollify.burning = False
+F clsragdollify.alreadyBurnt = False
+F clsragdollify.spinRagdoll = False
+F clsragdollify.hackVelocity = False
+F clsragdollify.hitTr = null
+F clsragdollify.getVelocity = (0.00, 0.00, 0.00)
+F clsragdollify.ignoreScale = False
+F clsragdollify.bloodPropertyBlock = MaterialPropertyBlock
+F clsragdollify.fishScript = fish_large(Clone)005#-147180
+F clsragdollify.enemyHealth = null
+F clsragdollify.animalHealth = null
+F clsragdollify.ast = null
+F clsragdollify.ca = null
+MB . destroyAfter = off
+F destroyAfter.destroyTime = 200
+F destroyAfter.destroyDistance = 0
+F destroyAfter.useUnscaledTime = False
+REND temp_carp_normal = SkinnedMeshRenderer shown mesh temp_carp_normal bones 0 mat Carp seen True
+MB temp_carp_normal fishPosFix = on
+F fishPosFix.fish = fish_large(Clone)005#-147180
+F fishPosFix.refPos = refPos#-147252
+F fishPosFix.tr = temp_carp_normal#-147192
+REND Blood_Around = ParticleSystemRenderer hidden mesh - mat Blood_Myst x2
+MB Blood_Around TurnOff = off
+F TurnOff.Wait = 4
+COL GrabTrigger SphereCollider = off trigger layer PickUp tag Untagged
+REND GrabTrigger = MeshRenderer hidden mesh Sphere mat Default-Diffuse seen False
+MB GrabTrigger PickUp = off
+F PickUp._amount = RandomRange
+F PickUp._itemId = 127
+F PickUp._bonusItems = [0]
+F PickUp._properties = ItemProperties
+F PickUp._inputMethod = ButtonDown
+F PickUp._infinite = False
+F PickUp._preventFakeDrop = False
+F PickUp._preventAutoEquip = False
+F PickUp._forceAutoEquip = False
+F PickUp._bodyAutoCollect = False
+F PickUp._grabberAutoCollect = False
+F PickUp._destroyIfFull = False
+F PickUp._disableInsteadOfDestroy = False
+F PickUp._spiderDice = False
+F PickUp._poolManagerDespawnCreature = True
+F PickUp._destroyIfAlreadyOwned = False
+F PickUp._hideIfAlreadyOwned = False
+F PickUp._positionHashSaving = False
+F PickUp._poolManagerPool = creatures
+F PickUp._enableDelayMp = 0
+F PickUp._destroyTarget = fish_large(Clone)005#-147170
+F PickUp._spawnAfterPickupPrefab = null
+F PickUp._spawnAfterPickupPrefab2 = null
+F PickUp._sheen = BillBoardSheen#-147232
+F PickUp._myPickUp = BillBoardPickUp#-147222
+F PickUp._mpOnly = False
+F PickUp._mpUseRequestReply = False
+F PickUp._mpIsFlareFromCrate = False
+F PickUp._useSkinAnimalRoutine = False
+F PickUp._skinnedAnimalType = 0
+F PickUp._preventFakeDropReUse = False
+F PickUp._fakeArrowPickup = False
+F PickUp._unparentArrows = True
+F PickUp._firstTimePickup = False
+F PickUp._hairSprayFuel = False
+F PickUp.startedSkinning = False
+F PickUp.idleHash = -321575814
+F PickUp.heldHash = 308119761
+F PickUp._wsToken = -1
+F PickUp._enableTime = 0
+F PickUp._pendingdestroythroughbolt = False
+F PickUp._takeInputDown = False
+F PickUp.<Used>k__BackingField = False
+RB GrabTrigger = kinematic True gravity False cc None
+MB GrabTrigger/BillBoardPickUp SheenBillboard = off
+F SheenBillboard._action = None
+F SheenBillboard._sideIcon = UpArrow
+F SheenBillboard.PickUp = False
+F SheenBillboard.ActionTextOverride = USE
+F SheenBillboard.shouldBeEnabled = False
+F SheenBillboard.wsToken = -1
+F SheenBillboard.position = (0.00, 0.00, 0.00)
+F SheenBillboard.render = null
+F SheenBillboard._Distance = 10
+F SheenBillboard._vrIconCache = null
+F SheenBillboard.<UseFillSprite>k__BackingField = False
+F SheenBillboard.<FillSpriteAction>k__BackingField = null
+F SheenBillboard.<ShouldDoMainThreadRefresh>k__BackingField = False
+REND GrabTrigger/BillBoardPickUp = MeshRenderer hidden mesh - mat BillBoardFishPickUp seen False
+MB GrabTrigger/BillBoardSheen SheenBillboard = off
+REND GrabTrigger/BillBoardSheen = MeshRenderer hidden mesh - mat BillBoardFishSheen seen False
+REND GrabTrigger/splash_droplets_prefab = ParticleSystemRenderer hidden mesh - mat splash_drops_mat x2
+---- 5s-later t 169.9
+~ PLACE .: pos (726.03, 57.92, 405.54) euler (0, 215, 0) local (726.03, 57.92, 405.54) localEuler (0, 215, 0) scale (1.00, 1.00, 1.00) -> pos (723.84, 57.92, 402.92) euler (0, 295, 0) local (723.84, 57.92, 402.92) localEuler (0, 295, 0) scale (1.00, 1.00, 1.00)
+~ ANIM . L0: Base Layer w 0.0 state 117544668 clip swimForward t 1.21 loop True -> Base Layer w 0.0 state 117544668 clip swimRight t 2.24 loop True
+~ ANIM . par Direction: Float 0.74 -> Float -0.88
+~ F Fish.direction: (0.66, 0.00, -0.75) -> (0.72, 0.00, 0.69)
+~ F Fish.fishPos: (726.03, 57.92, 405.54) -> (723.84, 57.92, 402.92)
+~ F Fish.lastRotation: (0, 215, 0) -> (0, 295, 0)
+~ F Fish.desiredRotation: (0, 167, 0) -> (0, 357, 0)
+~ F Fish.diff: (0.25, 0.00, -1.04) -> (-0.05, 0.00, 1.00)
+~ F Fish.lastDir: (0.23, 0.00, -0.97) -> (-0.05, 0.00, 1.00)
+~ F Fish.currentDir: (-0.57, 0.00, -0.82) -> (-0.91, 0.00, 0.42)
+~ F Fish.absDir: 0.742 -> -0.883
+~ F Fish.smoothedDir: 0.742 -> -0.883
+~ F Fish.checkPos: (721.96, 57.92, 401.46) -> (718.28, 57.92, 404.83)
+~ F animalSpawnFunctions.playerDist: 18.939 -> 14.827
+---- fish-killed-0.5s t 183.3
+~ PLACE .: pos (721.78, 57.92, 406.53) euler (0, 351, 0) local (721.78, 57.92, 406.53) localEuler (0, 351, 0) scale (1.00, 1.00, 1.00) -> pos (721.73, 55.99, 406.70) euler (0, 353, 198) local (721.73, 55.99, 406.70) localEuler (0, 353, 198) scale (1.00, 1.00, 1.00)
+~ ANIM . on: True speed 0.80 -> True speed 2.84
+~ ANIM . L0: Base Layer w 0.0 state 117544668 clip swimRight t 4.84 loop True -> Base Layer w 0.0 state 117544668 clip swimRight t 5.27 loop True
+~ COL . BoxCollider: on trigger layer Animal tag Fish -> on layer Animal tag Fish
+~ RB .: kinematic True gravity False cc None -> kinematic False gravity True cc None
+~ F Fish.health: 1 -> -99
+~ F Fish.Speed: 0.8 -> 2.845
+~ F Fish.fishPos: (721.78, 57.92, 406.53) -> (721.75, 57.92, 406.70)
+~ F Fish.Dead: False -> True
+~ F Fish.lastRotation: (0, 351, 0) -> (0, 353, 0)
+~ F Fish.desiredRotation: (0, 5, 0) -> (0, 8, 0)
+~ F Fish.diff: (0.10, 0.00, 1.00) -> (0.14, 0.00, 0.99)
+~ F Fish.lastDir: (0.09, 0.00, 1.00) -> (0.11, 0.00, 0.99)
+~ F Fish.currentDir: (-0.16, 0.00, 0.99) -> (-0.15, 0.00, 0.99)
+~ F Fish.absDir: -0.25 -> -0.252
+~ F Fish.smoothedDir: -0.25 -> -0.252
+~ F animalSpawnFunctions.playerDist: 14.429 -> 15.285
+~ MB . destroyAfter: off -> on
+~ COL GrabTrigger SphereCollider: off trigger layer PickUp tag Untagged -> on trigger layer PickUp tag Untagged
+~ F SheenBillboard.ActionTextOverride: USE -> TAKE
+~ F SheenBillboard.shouldBeEnabled: False -> True
+~ F SheenBillboard.wsToken: -1 -> 159
+~ F SheenBillboard.position: (0.00, 0.00, 0.00) -> (721.84, 59.04, 406.86)
+~ F SheenBillboard.render: null -> BillBoardSheen#-146986
+~ F SheenBillboard._vrIconCache: null -> Fish#34884
+~ MB GrabTrigger/BillBoardSheen SheenBillboard: off -> on
+~ REND GrabTrigger/BillBoardSheen: MeshRenderer hidden mesh - mat BillBoardFishSheen seen False -> MeshRenderer hidden mesh  mat BillBoardFishSheen seen False
+~ REND GrabTrigger/splash_droplets_prefab: ParticleSystemRenderer hidden mesh - mat splash_drops_mat x2 -> ParticleSystemRenderer shown mesh - mat splash_drops_mat x2
+- REND Blood_Around (was ParticleSystemRenderer hidden mesh - mat Blood_Myst x2)
+- MB Blood_Around TurnOff (was off)
+- F TurnOff.Wait (was 4)
+---- fish-killed-4s t 188.0
+~ PLACE .: pos (721.73, 55.99, 406.70) euler (0, 353, 198) local (721.73, 55.99, 406.70) localEuler (0, 353, 198) scale (1.00, 1.00, 1.00) -> pos (721.71, 53.85, 406.70) euler (0, 354, 270) local (721.71, 53.85, 406.70) localEuler (0, 354, 270) scale (1.00, 1.00, 1.00)
+~ ANIM . on: True speed 2.84 -> True speed 1.45
+~ ANIM . L0: Base Layer w 0.0 state 117544668 clip swimRight t 5.27 loop True -> Base Layer w 0.0 state 117544668 clip swimRight t 7.83 loop True
+~ F Fish.Speed: 2.845 -> 1.455
+~ F Fish.direction: (0.42, 0.00, 0.91) -> (-0.32, 0.00, -0.95)
+~ F Fish.Blood: Blood_Around#-146946 -> (gone)
+~ F animalSpawnFunctions.playerDist: 15.285 -> 15.579
+~ F SheenBillboard.position: (721.84, 59.04, 406.86) -> (721.95, 53.90, 406.87)
+---- fish-killed-12s t 197.0
+~ ANIM . on: True speed 1.45 -> True speed 0.00
+~ ANIM . L0: Base Layer w 0.0 state 117544668 clip swimRight t 7.83 loop True -> Base Layer w 0.0 state 117544668 clip swimRight t 8.73 loop True
+~ F Fish.Speed: 1.455 -> 0
+~ F Fish.direction: (-0.32, 0.00, -0.95) -> (-0.68, 0.00, 0.73)
+~ F SheenBillboard.position: (721.95, 53.90, 406.87) -> (721.95, 59.04, 406.87)
+==== fish-medium t 226.1
+root = Fish_medium(Clone)008 active True
+root comps = Transform Animator Rigidbody BoxCollider Fish animalSpawnFunctions clsragdollify destroyAfter Animation
+PLACE . = pos (721.94, 57.92, 399.61) euler (0, 90, 0) local (721.94, 57.92, 399.61) localEuler (0, 90, 0) scale (1.08, 1.08, 1.08)
+ANIM . ctrl = fishController layers 1 cull CullUpdateTransforms rootMotion False
+ANIM . on = True speed 0.80
+ANIM . L0 = Base Layer w 0.0 state 117544668 clip swimRight t 3.92 loop True
+ANIM . par Direction = Float -0.15
+ANIM . par Dead = Bool False
+ANIM . par New Trigger = Trigger False
+RB . = kinematic True gravity False cc None
+COL . BoxCollider = on trigger layer Animal tag Fish
+MB . Fish = on
+F Fish.ragdoll = Fish_medium(Clone)008#-159612
+F Fish.controlScript = fishSpawner (78)#693088
+F Fish.typeShark = False
+F Fish.typeCaveFish = False
+F Fish.collideMask = LayerMask
+F Fish.health = 1
+F Fish.Speed = 0.8
+F Fish.initSpeed = 0.8
+F Fish.rotateSpeed = 0.65
+F Fish.initRotateSpeed = 0.65
+F Fish.blendSpeed = 7
+F Fish.minMagnitude = 0.05
+F Fish.currentY = 57.92
+F Fish.lastY = 57.92
+F Fish.direction = (-0.39, 0.00, -0.92)
+F Fish.PlayerPos = (0.00, 0.00, 0.00)
+F Fish.oceanTr = OceanHeight#536130
+F Fish.oceanHeight = 0.581
+F Fish.oceanOffset = -2
+F Fish.oceanCheck = False
+F Fish.fishPos = (721.94, 57.92, 399.61)
+F Fish.spawnDist = 0
+F Fish.Dead = False
+F Fish.Flee = False
+F Fish.home = False
+F Fish.attack = False
+F Fish.attackCoolDown = False
+F Fish.hitBool = False
+F Fish.spearedBool = False
+F Fish.swimBiteHash = 553321453
+F Fish.distance = 0
+F Fish.MyTrigger = GrabTrigger#-159638
+F Fish.Blood = Blood_Around#-159628
+F Fish.Speared = codSpeared#67708
+F Fish.MyBody = temp_cod_GEO#-159624
+F Fish.mySkin = temp_cod_GEO#-159624
+F Fish.fishTypeMesh = [2] temp_cod1#100850 temp_cod1#100850
+F Fish.fishTypeMat = [2] Cod#46214 Cod#46214
+F Fish.fishTypeInt = 0
+F Fish.fishPrefabTypeInt = 3
+F Fish.fishNatureGuideValue = 6
+F Fish.dieEvent = event:/ambient/fauna/fish_flapping
+F Fish.sharkAttackEvent = 
+F Fish.spawner = fishSpawner (78)#312080
+F Fish.animator = Fish_medium(Clone)008#-159602
+F Fish.tr = Fish_medium(Clone)008#-159600
+F Fish.lastRotation = (0, 90, 0)
+F Fish.desiredRotation = (0, 99, 0)
+F Fish.desiredDirection = (0.00, 0.00, 1.00)
+F Fish.diff = (0.99, 0.00, -0.15)
+F Fish.lastDir = (0.99, 0.00, -0.15)
+F Fish.currentDir = (1.00, 0.00, 0.01)
+F Fish.tempPos = (0.00, 0.00, 0.00)
+F Fish.absDir = -0.154
+F Fish.absDirX = 0
+F Fish.smoothedDir = -0.154
+F Fish.randScale = 0
+F Fish.collideDist = 0
+F Fish.checkPos = (727.83, 57.92, 399.69)
+F Fish.depthFactor = 0.5
+F Fish.depthFactorTarget = 0.5
+F Fish.changeDepthDelay = 0
+F Fish.swimDepth = 0
+F Fish.finalDepth = 0
+F Fish.rb = Fish_medium(Clone)008#-159604
+F Fish.col = Fish_medium(Clone)008#-159606
+F Fish.hit = RaycastHit
+F Fish.pos = (0.00, 0.00, 0.00)
+F Fish.initBool = True
+F Fish.exploded = False
+F Fish.hitBlock = False
+F Fish.<controller>k__BackingField = fishSpawner (78)#693088
+MB . animalSpawnFunctions = on
+F animalSpawnFunctions.lizard = False
+F animalSpawnFunctions.turtle = False
+F animalSpawnFunctions.rabbit = False
+F animalSpawnFunctions.fish = True
+F animalSpawnFunctions.tortoise = False
+F animalSpawnFunctions.raccoon = False
+F animalSpawnFunctions.deer = False
+F animalSpawnFunctions.squirrel = False
+F animalSpawnFunctions.boar = False
+F animalSpawnFunctions.crocodile = False
+F animalSpawnFunctions.meshRenderer = temp_cod_GEO#-159624
+F animalSpawnFunctions.snowMat = null
+F animalSpawnFunctions.defaultMat = null
+F animalSpawnFunctions.ai = null
+F animalSpawnFunctions.fishAi = Fish_medium(Clone)008#-159608
+F animalSpawnFunctions.animator = Fish_medium(Clone)008#-159602
+F animalSpawnFunctions.spawnGo = null
+F animalSpawnFunctions.controller = null
+F animalSpawnFunctions.sceneInfo = AiMaster#735836
+F animalSpawnFunctions.thisTr = Fish_medium(Clone)008#-159600
+F animalSpawnFunctions.spawnInstance = null
+F animalSpawnFunctions.despawnDistance = 80
+F animalSpawnFunctions.playerDist = 10.197
+F animalSpawnFunctions.screenPos = (0.00, 0.00, 0.00)
+F animalSpawnFunctions.started = False
+F animalSpawnFunctions.initDespawnDistance = 80
+F animalSpawnFunctions.inTrap = False
+MB . clsragdollify = on
+F clsragdollify.vargamragdoll = fish_medium_RAGDOLL#33808
+F clsragdollify.doCreepySkin = False
+F clsragdollify.animal = False
+F clsragdollify.fish = True
+F clsragdollify.bird = False
+F clsragdollify.bat = False
+F clsragdollify.burning = False
+F clsragdollify.alreadyBurnt = False
+F clsragdollify.spinRagdoll = False
+F clsragdollify.hackVelocity = False
+F clsragdollify.hitTr = null
+F clsragdollify.getVelocity = (0.00, 0.00, 0.00)
+F clsragdollify.ignoreScale = False
+F clsragdollify.bloodPropertyBlock = MaterialPropertyBlock
+F clsragdollify.fishScript = Fish_medium(Clone)008#-159608
+F clsragdollify.enemyHealth = null
+F clsragdollify.animalHealth = null
+F clsragdollify.ast = null
+F clsragdollify.ca = null
+MB . destroyAfter = off
+F destroyAfter.destroyTime = 200
+F destroyAfter.destroyDistance = 0
+F destroyAfter.useUnscaledTime = False
+REND temp_cod_GEO = SkinnedMeshRenderer shown mesh temp_cod1 bones 0 mat Cod seen True
+MB temp_cod_GEO fishPosFix = on
+F fishPosFix.fish = Fish_medium(Clone)008#-159608
+F fishPosFix.refPos = refPos#-159682
+F fishPosFix.tr = temp_cod_GEO#-159622
+REND Blood_Around = ParticleSystemRenderer hidden mesh - mat Blood_Myst x2
+MB Blood_Around TurnOff = off
+F TurnOff.Wait = 4
+COL GrabTrigger SphereCollider = off trigger layer PickUp tag Untagged
+REND GrabTrigger = MeshRenderer hidden mesh Sphere mat Default-Diffuse seen False
+MB GrabTrigger PickUp = off
+F PickUp._amount = RandomRange
+F PickUp._itemId = 127
+F PickUp._bonusItems = [0]
+F PickUp._properties = ItemProperties
+F PickUp._inputMethod = ButtonDown
+F PickUp._infinite = False
+F PickUp._preventFakeDrop = False
+F PickUp._preventAutoEquip = False
+F PickUp._forceAutoEquip = False
+F PickUp._bodyAutoCollect = False
+F PickUp._grabberAutoCollect = False
+F PickUp._destroyIfFull = False
+F PickUp._disableInsteadOfDestroy = False
+F PickUp._spiderDice = False
+F PickUp._poolManagerDespawnCreature = True
+F PickUp._destroyIfAlreadyOwned = False
+F PickUp._hideIfAlreadyOwned = False
+F PickUp._positionHashSaving = False
+F PickUp._poolManagerPool = creatures
+F PickUp._enableDelayMp = 0
+F PickUp._destroyTarget = Fish_medium(Clone)008#-159598
+F PickUp._spawnAfterPickupPrefab = null
+F PickUp._spawnAfterPickupPrefab2 = null
+F PickUp._sheen = BillBoardSheen#-159662
+F PickUp._myPickUp = BillBoardPickUp#-159652
+F PickUp._mpOnly = False
+F PickUp._mpUseRequestReply = False
+F PickUp._mpIsFlareFromCrate = False
+F PickUp._useSkinAnimalRoutine = False
+F PickUp._skinnedAnimalType = 0
+F PickUp._preventFakeDropReUse = False
+F PickUp._fakeArrowPickup = False
+F PickUp._unparentArrows = True
+F PickUp._firstTimePickup = False
+F PickUp._hairSprayFuel = False
+F PickUp.startedSkinning = False
+F PickUp.idleHash = -321575814
+F PickUp.heldHash = 308119761
+F PickUp._wsToken = -1
+F PickUp._enableTime = 0
+F PickUp._pendingdestroythroughbolt = False
+F PickUp._takeInputDown = False
+F PickUp.<Used>k__BackingField = False
+RB GrabTrigger = kinematic True gravity False cc None
+MB GrabTrigger/BillBoardPickUp SheenBillboard = off
+F SheenBillboard._action = None
+F SheenBillboard._sideIcon = UpArrow
+F SheenBillboard.PickUp = False
+F SheenBillboard.ActionTextOverride = USE
+F SheenBillboard.shouldBeEnabled = False
+F SheenBillboard.wsToken = -1
+F SheenBillboard.position = (0.00, 0.00, 0.00)
+F SheenBillboard.render = null
+F SheenBillboard._Distance = 10
+F SheenBillboard._vrIconCache = null
+F SheenBillboard.<UseFillSprite>k__BackingField = False
+F SheenBillboard.<FillSpriteAction>k__BackingField = null
+F SheenBillboard.<ShouldDoMainThreadRefresh>k__BackingField = False
+REND GrabTrigger/BillBoardPickUp = MeshRenderer hidden mesh - mat BillBoardFishPickUp seen False
+MB GrabTrigger/BillBoardSheen SheenBillboard = off
+REND GrabTrigger/BillBoardSheen = MeshRenderer hidden mesh - mat BillBoardFishSheen seen False
+REND GrabTrigger/splash_droplets_prefab = ParticleSystemRenderer hidden mesh - mat splash_drops_mat x2
+---- 5s-later t 231.1
+~ PLACE .: pos (721.94, 57.92, 399.61) euler (0, 90, 0) local (721.94, 57.92, 399.61) localEuler (0, 90, 0) scale (1.08, 1.08, 1.08) -> pos (723.86, 57.92, 396.84) euler (0, 208, 0) local (723.86, 57.92, 396.84) localEuler (0, 208, 0) scale (1.08, 1.08, 1.08)
+~ ANIM . L0: Base Layer w 0.0 state 117544668 clip swimRight t 3.92 loop True -> Base Layer w 0.0 state 117544668 clip swimRight t 4.96 loop True
+~ ANIM . par Direction: Float -0.15 -> Float -0.77
+~ F Fish.direction: (-0.39, 0.00, -0.92) -> (-0.83, 0.00, 0.56)
+~ F Fish.fishPos: (721.94, 57.92, 399.61) -> (723.86, 57.92, 396.84)
+~ F Fish.lastRotation: (0, 90, 0) -> (0, 208, 0)
+~ F Fish.desiredRotation: (0, 99, 0) -> (0, 258, 0)
+~ F Fish.diff: (0.99, 0.00, -0.15) -> (-0.98, 0.00, -0.20)
+~ F Fish.lastDir: (0.99, 0.00, -0.15) -> (-0.98, 0.00, -0.20)
+~ F Fish.currentDir: (1.00, 0.00, 0.01) -> (-0.47, 0.00, -0.88)
+~ F Fish.absDir: -0.154 -> -0.769
+~ F Fish.smoothedDir: -0.154 -> -0.769
+~ F Fish.checkPos: (727.83, 57.92, 399.69) -> (722.36, 57.92, 391.34)
+~ F animalSpawnFunctions.playerDist: 10.197 -> 12.083

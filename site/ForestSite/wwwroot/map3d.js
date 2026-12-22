@@ -2,8 +2,8 @@
 // first time it is opened): the game's terrain as a mesh, the shown runs as
 // lines in their colours, a ghost per run at the scrub time and the spot's
 // zones. Orbit (drag / right-drag / wheel, one / two fingers) or Follow: the
-// camera moves with the focused run's ghost and only the viewer turns it
-// (author, 2026-12-22: the angle never shifts by itself). One look for
+// camera moves with the focused run's ghost, turned and zoomed by the viewer
+// alone (author, 2026-12-22). One look for
 // everyone: no options on the map (author, 2026-12-19).
 //
 // World (Unity): x east, z north, y up. three.js is right-handed, so a world
@@ -29,27 +29,30 @@ const MOBILE = matchMedia("(pointer: coarse)").matches;
 const COARSE = MOBILE ? 4 : 2;
 const DETAIL = MOBILE ? 320 : 512; // the runs' patch, in samples per side at full resolution
 const UNDER = 3;                  // metres below the ground that count as underground (map.js)
-// Follow: the camera looks at FOLLOW_HEAD metres over the ghost from
-// FOLLOW_DIST away, keeps WALL_GAP in front of a wall, comes no closer than
-// MIN_FOLLOW, and closer than FOLLOW_LOW the whole camera sinks (its angle
-// stays), or the ghost drops off the bottom of the screen.
-const FOLLOW_HEAD = 1.2, FOLLOW_DIST = 12, WALL_GAP = 0.4, MIN_FOLLOW = 0.8, FOLLOW_LOW = 4;
+// Follow: the distance it opens at, and how far on the ghost's side of a wall
+// in the way the world is cut (metres).
+const FOLLOW_DIST = 12, FOLLOW_HEAD = 1.2, WALL_GAP = 0.4;
 const YAW = Math.PI, PITCH = 0.75;   // a view's first angle: from the north and above, south at the top
 const ORDER = { terrain: 0, sea: 1, zone: 2, line: 3, xray: 4, ghost: 5, label: 6 };
 
 const P = (x, y, z) => new THREE.Vector3(x, y, -z);
+// A run's line is drawn just over the runner's feet, as in the game (the
+// author, 2026-12-22): a path point is the centre of the player's capsule,
+// the feet 2.35 m under it, the line 0.12 m over them (Data/GhostBody.LineDrop).
+// The ghost ball sits on the line too, Follow frames it there, and a hover
+// finds the line where it is drawn.
+const LINE_DROP = 2.23;
 
 // --- fat lines -----------------------------------------------------------------
 // One quad per path segment, widened on screen (WebGL draws 1 px lines only).
-// Each end carries its run time: the part already run bright with a dark edge,
-// the rest dim and thinner - the cut is exact at the scrub time, per pixel.
+// The whole line with a dark edge, as map.js draws it.
 // Pulled toward the eye (screen position unchanged) so a line on the ground
 // is not buried in the mesh.
 
 const LINE_VERT = `
 uniform vec2 uRes; uniform float uWidth; uniform float uPull;
-attribute vec3 instanceStart; attribute vec3 instanceEnd; attribute vec2 instanceT;
-varying float vT; varying float vSide;
+attribute vec3 instanceStart; attribute vec3 instanceEnd;
+varying float vSide;
 void trimSegment(const in vec4 s, inout vec4 e) {
   float a = projectionMatrix[2][2], b = projectionMatrix[3][2];
   float nearZ = -0.5 * b / a;
@@ -74,44 +77,37 @@ void main() {
   vec4 c = position.x < 0.5 ? cs : ce;
   c.xy += off * uWidth / uRes.y * c.w;
   gl_Position = c;
-  vT = mix(instanceT.x, instanceT.y, position.x);
   vSide = position.y;
 }`;
 
 const LINE_FRAG = `
-uniform vec3 uColor; uniform float uTime; uniform float uDim; uniform float uAlpha;
-varying float vT; varying float vSide;
+uniform vec3 uColor; uniform float uAlpha;
+varying float vSide;
 void main() {
-  bool done = vT <= uTime;
-  float a = abs(vSide);
-  if (!done && a > 0.4) discard;
-  vec3 col = done && a > 0.6 ? uColor * 0.12 : uColor;
-  gl_FragColor = vec4(col, (done ? 1.0 : uDim) * uAlpha);
+  gl_FragColor = vec4(abs(vSide) > 0.6 ? uColor * 0.12 : uColor, uAlpha);
   #include <colorspace_fragment>
 }`;
 
 function lineMesh(path, color, xray) {
   const n = path.length - 1;
-  const data = new Float32Array(n * 8);
+  const data = new Float32Array(n * 6);
   for (let i = 0; i < n; i++) {
-    const a = path[i], b = path[i + 1], o = i * 8;
-    data[o] = a[1]; data[o + 1] = a[2]; data[o + 2] = -a[3];
-    data[o + 3] = b[1]; data[o + 4] = b[2]; data[o + 5] = -b[3];
-    data[o + 6] = a[0]; data[o + 7] = b[0];
+    const a = path[i], b = path[i + 1], o = i * 6;
+    data[o] = a[1]; data[o + 1] = a[2] - LINE_DROP; data[o + 2] = -a[3];
+    data[o + 3] = b[1]; data[o + 4] = b[2] - LINE_DROP; data[o + 5] = -b[3];
   }
   const g = new THREE.InstancedBufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0], 3));
   g.setIndex([0, 1, 2, 0, 2, 3]);
-  const buf = new THREE.InstancedInterleavedBuffer(data, 8, 1);
+  const buf = new THREE.InstancedInterleavedBuffer(data, 6, 1);
   g.setAttribute("instanceStart", new THREE.InterleavedBufferAttribute(buf, 3, 0));
   g.setAttribute("instanceEnd", new THREE.InterleavedBufferAttribute(buf, 3, 3));
-  g.setAttribute("instanceT", new THREE.InterleavedBufferAttribute(buf, 2, 6));
   g.instanceCount = n;
   const m = new THREE.ShaderMaterial({
     vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, transparent: true, depthWrite: false, depthTest: !xray,
     uniforms: {
       uRes: { value: new THREE.Vector2(1, 1) }, uWidth: { value: xray ? 3 : 5 }, uPull: { value: 1.5 },
-      uColor: { value: new THREE.Color(color) }, uTime: { value: 0 }, uDim: { value: 0.3 }, uAlpha: { value: xray ? 0.22 : 1 },
+      uColor: { value: new THREE.Color(color) }, uAlpha: { value: xray ? 0.22 : 1 },
     },
   });
   const mesh = new THREE.Mesh(g, m);
@@ -249,8 +245,6 @@ class Map3D {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(55, 1, 1, 30000);
     this.lookDir = new THREE.Vector3();
-    this.followDir = new THREE.Vector3();
-    this.followLook = new THREE.Vector3();
     this.scene.add(new THREE.AmbientLight(0xffffff, 0.6 * Math.PI));
     const sun = new THREE.DirectionalLight(0xffffff, 0.55 * Math.PI);
     sun.position.set(-0.6, 1, -0.5);   // north-west, as the relief's own light
@@ -259,10 +253,10 @@ class Map3D {
     this.runs = []; this.zones = []; this.time = 0; this.focus = null; this.layer = "canopy";
     this.mode = "orbit";
     this.orbit = { target: new THREE.Vector3(0, 50, 0), yaw: YAW, pitch: PITCH, dist: 3500 };
-    // yaw / pitch: the viewer's; dist: the wanted distance; cur: the camera's,
-    // pulled in front of a wall (followCamera()); hitKey / hitAt / hit: the
-    // last wall test.
-    this.follow = { yaw: YAW, pitch: PITCH, dist: FOLLOW_DIST, target: null, cur: null, hitKey: "", hitAt: 0, hit: Infinity };
+    // Follow looks from the orbit's own yaw and pitch, at its own distance.
+    // cut: how far from the ghost the world is drawn towards the camera (a wall
+    // in the way, followCamera()); hitKey / hitAt / hit: the last wall test.
+    this.follow = { dist: FOLLOW_DIST, target: null, cut: Infinity, hitKey: "", hitAt: 0, hit: Infinity };
     this.fade = 1; this.fadeTo = 1;
     this.lines = []; this.ghosts = []; this.labels = [];
     this.zoneGroup = new THREE.Group(); this.scene.add(this.zoneGroup);
@@ -452,16 +446,16 @@ class Map3D {
   setTime(t) { this.time = t; this.dirty = true; }
   setFocus(id) { this.focus = id; this.dirty = true; }
 
-  /// "orbit" or "follow" (the camera moves with the focused run's ghost).
-  /// The angle carries over both ways: switching never turns the view.
+  /// "orbit" or "follow" (centred on the focused run's ghost). The angle stays the viewer's across both.
   setMode(mode) {
     if (mode === this.mode) return;
     this.mode = mode;
-    const f = this.follow, o = this.orbit;
-    if (mode === "follow") { f.yaw = o.yaw; f.pitch = o.pitch; f.target = null; f.cur = null; }
+    const f = this.follow;
+    if (mode === "follow") { f.target = null; f.cut = Infinity; f.hitKey = ""; }
     else if (f.target) {
       // Orbit from where the follow camera was: no jump.
-      o.target.copy(f.target); o.yaw = f.yaw; o.pitch = f.pitch; o.dist = Math.max(8, f.cur ?? f.dist);
+      this.orbit.target.copy(f.target); this.orbit.dist = f.dist;
+      f.target = null;
     }
     this.dirty = true;
   }
@@ -487,7 +481,7 @@ class Map3D {
       const aspect = (c.clientWidth || 800) / (c.clientHeight || 500), tv = Math.tan(this.camera.fov * Math.PI / 360);
       o.dist = Math.max(40, size.length() / 2 / Math.min(tv, tv * aspect) * 0.9);
     }
-    o.yaw = YAW; o.pitch = PITCH;
+    if (this.mode !== "follow") { o.yaw = YAW; o.pitch = PITCH; }   // Follow's angle is the viewer's
     this.fitted = true;
     this.dirty = true;
   }
@@ -798,11 +792,10 @@ class Map3D {
       const s = RunMap.at(g.userData.run.path, this.time);
       g.visible = !!s;
       if (!s) continue;
-      g.position.set(s[1], s[2], -s[3]);
+      g.position.set(s[1], s[2] - LINE_DROP, -s[3]);   // on its line, as the game's ghost post
       const ground = RunMap.groundAt(s[1], s[3]);
       under.push({ run: g.userData.run, under: ground !== null && s[2] < ground - UNDER });
     }
-    for (const l of this.lines) l.material.uniforms.uTime.value = this.time;
     for (const box of this.boxes) box.visible = RunMap.buildingShown(box.userData.b, this.time);
     if (this.points) this.points.material.uniforms.uTime.value = this.time;
     if (this.tipAt && this.tipAt.kind === "building" && !this.boxes.some(b => b.visible && b.userData.b === this.tipAt.item)) this.setTip(null, false);
@@ -829,7 +822,7 @@ class Map3D {
     else this.orbitCamera();
     this.world.setFade(this.fade);
     const target = this.mode === "follow" && this.follow.target ? this.follow.target : this.orbit.target;
-    this.world.setCut(this.fadeTo < 1, this.camera.position, target);
+    this.world.setCut(this.fadeTo < 1, this.camera.position, target, this.mode === "follow" ? this.follow.cut : Infinity);
     // The camera's focal length in drawing buffer pixels: where a far copy's
     // error stays under a pixel (world3d.js split()).
     // The view cone: forward, and the half angle to the screen's corner
@@ -848,48 +841,46 @@ class Map3D {
     return this.runs.find(r => r.id === this.focus && r.path.length) || this.runs.find(r => r.path.length) || null;
   }
 
-  orbitCamera() {
+  orbitCamera() { this.lookAround(this.orbit.target, this.orbit.dist); }
+
+  /// The camera dist from a point, looking at it at the viewer's yaw and pitch.
+  lookAround(target, dist) {
     const o = this.orbit, c = this.camera;
     c.position.set(Math.sin(o.yaw) * Math.cos(o.pitch), Math.sin(o.pitch), Math.cos(o.yaw) * Math.cos(o.pitch))
-      .multiplyScalar(o.dist).add(o.target);
-    c.lookAt(o.target);
-    this.clip(o.dist);
+      .multiplyScalar(dist).add(target);
+    c.lookAt(target);
+    this.clip(dist);
   }
 
-  /// With the ghost, at the angle the viewer chose: drag turns, wheel / pinch
-  /// for the distance. A solid model between the ghost and the camera (a cave
-  /// wall, a rock, a building) pulls the camera in front of it at once; it
-  /// eases back out once the way is clear (author, 2026-10-02: Follow's camera
-  /// sat in a cave's rock).
+  /// Centred on the ghost and moving with it; only the viewer turns it (drag)
+  /// or zooms it (wheel / pinch), as the game's third person (author,
+  /// 2026-12-22: "the follow 3d view keeps shifting the camera and makes it
+  /// hard to see what's going on"). A solid model between the ghost and the
+  /// camera (a cave wall, a rock, a building) is cut away with all that is in
+  /// front of it, the camera staying put; the cut eases back once the way is clear.
   followCamera(run, dt) {
     const f = this.follow, s = RunMap.at(run.path, this.time);
     if (!s) return false;
-    const target = new THREE.Vector3(s[1], s[2] + FOLLOW_HEAD, -s[3]);
-    let moving = false;
-    if (!f.target) f.target = target.clone();
+    const target = P(s[1], s[2] - LINE_DROP + FOLLOW_HEAD, s[3]);
+    if (!f.target) f.target = target;
     else f.target.lerp(target, dt ? 1 - Math.exp(-dt * 12) : 1);
-    if (f.target.distanceToSquared(target) > 1e-4) moving = true;
-    const yaw = f.yaw, c = this.camera;
-    const back = this.followDir.set(Math.sin(yaw) * Math.cos(f.pitch), Math.sin(f.pitch), Math.cos(yaw) * Math.cos(f.pitch));
+    let moving = f.target.distanceToSquared(target) > 1e-4;
+    this.lookAround(f.target, f.dist);
     // The wall test: again when the camera's line changed (a centimetre, a
     // tenth of a degree) or every 0.3 s (chunks arriving).
-    const now = performance.now();
-    const key = [f.target.x, f.target.y, f.target.z].map(v => Math.round(v * 100)).join() + "," + Math.round(yaw * 1000) + "," + Math.round(f.pitch * 1000) + "," + Math.round(f.dist * 100);
+    const o = this.orbit, now = performance.now();
+    const key = [f.target.x, f.target.y, f.target.z].map(v => Math.round(v * 100)).join() + "," + Math.round(o.yaw * 1000) + "," + Math.round(o.pitch * 1000) + "," + Math.round(f.dist * 100);
     if (key !== f.hitKey || now - f.hitAt > 300) {
       f.hitKey = key; f.hitAt = now;
-      f.hit = this.world.firstHit(f.target, c.position.copy(back).multiplyScalar(f.dist).add(f.target));
+      f.hit = this.world.firstHit(f.target, this.camera.position);
     }
-    const limit = f.hit === Infinity ? f.dist : Math.max(MIN_FOLLOW, f.hit - WALL_GAP);
-    if (f.cur === null || limit < f.cur || !dt) f.cur = limit;
-    else if (f.cur < limit) {
-      f.cur += (limit - f.cur) * (1 - Math.exp(-dt * 4));
-      if (limit - f.cur < 0.01) f.cur = limit; else moving = true;
+    const want = f.hit === Infinity ? f.dist : Math.max(0, f.hit - WALL_GAP);
+    if (want <= f.cut || !dt) f.cut = f.hit === Infinity ? Infinity : want;
+    else if (f.cut !== Infinity) {
+      f.cut += (want - f.cut) * (1 - Math.exp(-dt * 4));
+      moving = true;
+      if (want - f.cut < 0.01) f.cut = f.hit === Infinity ? Infinity : want;
     }
-    const look = this.followLook.copy(f.target);
-    look.y -= FOLLOW_HEAD * Math.max(0, 1 - f.cur / FOLLOW_LOW);
-    c.position.copy(back).multiplyScalar(f.cur).add(look);
-    c.lookAt(look);
-    this.clip(f.cur);
     return moving;
   }
 
@@ -914,7 +905,11 @@ class Map3D {
     // Sprites of a fixed pixel size: scale = 2 px / (P11 * height).
     const k = 2 / (this.camera.projectionMatrix.elements[5] * h);
     const names = RunMap.namesFit(this.canvas);
-    for (const g of this.ghosts) { const px = g.userData.run.id === this.focus ? 18 : 14; g.scale.set(px * k, px * k, 1); }
+    for (const g of this.ghosts) {
+      const picked = g.userData.run.id === this.focus, px = picked ? 18 : 14;   // as map.js: larger, over the others
+      g.renderOrder = ORDER.ghost + (picked ? 0.5 : 0);
+      g.scale.set(px * k, px * k, 1);
+    }
     for (const l of this.labels) l.visible = names, l.scale.set(l.userData.px[0] * k, l.userData.px[1] * k, 1);
     if (this.points) this.points.material.uniforms.uSize.value = 11 * r.getPixelRatio();
     r.render(this.scene, this.camera);
@@ -932,7 +927,7 @@ class Map3D {
       e.preventDefault();
       this.zoom(Math.exp(e.deltaY * 0.0012));
     }, { passive: false });
-    on("dblclick", () => { if (this.mode === "follow") { this.follow.yaw = YAW; this.follow.pitch = PITCH; this.follow.dist = FOLLOW_DIST; this.dirty = true; } else this.fit(); });
+    on("dblclick", () => { if (this.mode === "follow") { this.follow.dist = FOLLOW_DIST; this.dirty = true; } else this.fit(); });
     on("pointerdown", e => {
       c.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, [e.clientX, e.clientY]);
@@ -986,7 +981,7 @@ class Map3D {
   }
 
   rotate(dx, dy) {
-    const o = this.mode === "follow" ? this.follow : this.orbit;
+    const o = this.orbit;
     o.yaw -= dx * 0.006;
     o.pitch = Math.max(-1.2, Math.min(1.55, o.pitch + dy * 0.005));
     this.dirty = true;
@@ -1017,7 +1012,7 @@ class Map3D {
     this.camera.updateMatrixWorld();
     let best = null, bestD = maxPx;
     for (const run of this.runs) for (const s of run.path) {
-      v.set(s[1], s[2], -s[3]).project(this.camera);
+      v.set(s[1], s[2] - LINE_DROP, -s[3]).project(this.camera);   // where the line is drawn
       if (v.z > 1 || v.z < -1) continue;
       const d = Math.hypot((v.x + 1) / 2 * w - px, (1 - v.y) / 2 * h - py);
       if (d < bestD) { bestD = d; best = { run, t: s[0] }; }
