@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-307 prefixes from 1520 log calls.
+307 prefixes from 1522 log calls.
 
 ## `ActionRecorder`
 
@@ -2141,11 +2141,13 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: <book>.`
 - info `Replay camera: <menu>.`
 - info `Replay camera: at the start of '<s.Id>' - loaded from the title screen, no place to go back to.`
+- info `Replay camera: cancelled by Esc while the start loads.`
 - info `Replay camera: cave switch at <..> s to <..> - <..>.`
 - warning `Replay camera: did not start after the restore.`
 - info `Replay camera: endgame at <..> s - <..>.`
 - info `Replay camera: left where the start state puts you - no spawn point.`
 - info `Replay camera: not put back - <..>.`
+- info `Replay camera: not started - cancelled by Esc.`
 - warning `Replay camera: not started - still at the title screen (<..>).`
 - info `Replay camera: not started at the title screen - <why>; load a game first.`
 - info `Replay camera: playing in the world as it is - <why>.`
