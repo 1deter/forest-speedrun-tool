@@ -1,0 +1,1262 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : playerHitReactions
+
+=== playerHitReactions::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: ldstr "explode"
+    IL_0006: call System.Int32 UnityEngine.Animator::StringToHash(System.String)
+    IL_000b: stfld System.Int32 playerHitReactions::explodeHash
+    IL_0010: ldarg.0
+    IL_0011: call System.Void UnityEngine.MonoBehaviour::.ctor()
+    IL_0016: ret
+
+=== playerHitReactions::Awake ===
+    IL_0000: ldarg.0
+    IL_0001: ldstr "MainCamera"
+    IL_0006: call UnityEngine.GameObject UnityEngine.GameObject::FindWithTag(System.String)
+    IL_000b: callvirt !!0 UnityEngine.GameObject::GetComponent<SimpleMouseRotator>()
+    IL_0010: stfld SimpleMouseRotator playerHitReactions::camRotator
+    IL_0015: ldarg.0
+    IL_0016: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_001b: stfld FirstPersonCharacter playerHitReactions::fps
+    IL_0020: ldarg.0
+    IL_0021: ldarg.0
+    IL_0022: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0027: callvirt !!0 UnityEngine.Component::GetComponentInChildren<UnityEngine.Animator>()
+    IL_002c: stfld UnityEngine.Animator playerHitReactions::animator
+    IL_0031: ldarg.0
+    IL_0032: ldarg.0
+    IL_0033: call !!0 UnityEngine.Component::GetComponentInChildren<playerScriptSetup>()
+    IL_0038: stfld playerScriptSetup playerHitReactions::setup
+    IL_003d: ldarg.0
+    IL_003e: ldarg.0
+    IL_003f: ldfld FirstPersonCharacter playerHitReactions::fps
+    IL_0044: ldfld System.Single FirstPersonCharacter::walkSpeed
+    IL_0049: stfld System.Single playerHitReactions::walkSpeed
+    IL_004e: ldarg.0
+    IL_004f: ldarg.0
+    IL_0050: ldfld FirstPersonCharacter playerHitReactions::fps
+    IL_0055: ldfld System.Single FirstPersonCharacter::runSpeed
+    IL_005a: stfld System.Single playerHitReactions::runSpeed
+    IL_005f: ldarg.0
+    IL_0060: ldarg.0
+    IL_0061: ldfld FirstPersonCharacter playerHitReactions::fps
+    IL_0066: ldfld System.Single FirstPersonCharacter::strafeSpeed
+    IL_006b: stfld System.Single playerHitReactions::strafeSpeed
+    IL_0070: ldarg.0
+    IL_0071: ldarg.0
+    IL_0072: ldfld UnityEngine.GameObject playerHitReactions::camAnim
+    IL_0077: callvirt !!0 UnityEngine.GameObject::GetComponent<UnityEngine.Animation>()
+    IL_007c: stfld UnityEngine.Animation playerHitReactions::camAnimation
+    IL_0081: ldarg.0
+    IL_0082: ldarg.0
+    IL_0083: call !!0 UnityEngine.Component::GetComponent<UnityEngine.Rigidbody>()
+    IL_0088: stfld UnityEngine.Rigidbody playerHitReactions::_rb
+    IL_008d: ret
+
+=== playerHitReactions::doBirdOnHand ===
+    IL_0000: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0005: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::IsLeftHandEmpty()
+    IL_000a: brtrue IL_0019
+    IL_000f: call System.Boolean ForestVR::get_Enabled()
+    IL_0014: brfalse IL_0038
+    IL_0019: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_001e: brtrue IL_0038
+    IL_0023: ldarg.0
+    IL_0024: ldfld playerScriptSetup playerHitReactions::setup
+    IL_0029: ldfld PlayMakerFSM playerScriptSetup::pmControl
+    IL_002e: ldstr "toOnHand"
+    IL_0033: callvirt System.Void PlayMakerFSM::SendEvent(System.String)
+    IL_0038: ret
+
+=== playerHitReactions::enableParryState ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.1
+    IL_0002: stfld System.Boolean playerHitReactions::kingHitBool
+    IL_0007: ldarg.0
+    IL_0008: ldfld UnityEngine.Animator playerHitReactions::animator
+    IL_000d: ldstr "parryBool"
+    IL_0012: ldc.i4.1
+    IL_0013: call System.Void BoltSetReflectedShim::SetBoolReflected(UnityEngine.Animator,System.String,System.Boolean)
+    IL_0018: ldarg.0
+    IL_0019: ldfld UnityEngine.GameObject playerHitReactions::camAnim
+    IL_001e: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0023: brfalse IL_003a
+    IL_0028: ldarg.0
+    IL_0029: ldfld UnityEngine.Animation playerHitReactions::camAnimation
+    IL_002e: ldstr "camShake1"
+    IL_0033: ldc.i4.4
+    IL_0034: callvirt System.Boolean UnityEngine.Animation::Play(System.String,UnityEngine.PlayMode)
+    IL_0039: pop
+    IL_003a: ldarg.0
+    IL_003b: ldstr "cancelParry"
+    IL_0040: ldc.r4 0.5
+    IL_0045: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_004a: ldarg.0
+    IL_004b: ldstr "disableParryState"
+    IL_0050: ldc.r4 2.5
+    IL_0055: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_005a: ret
+
+=== playerHitReactions::cancelParry ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld UnityEngine.Animator playerHitReactions::animator
+    IL_0006: ldstr "parryBool"
+    IL_000b: ldc.i4.0
+    IL_000c: call System.Void BoltSetReflectedShim::SetBoolReflected(UnityEngine.Animator,System.String,System.Boolean)
+    IL_0011: ret
+
+=== playerHitReactions::disableParryState ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.0
+    IL_0002: stfld System.Boolean playerHitReactions::kingHitBool
+    IL_0007: ret
+
+=== playerHitReactions::enableHitState ===
+    IL_0000: call System.Boolean ForestVR::get_Enabled()
+    IL_0005: brfalse IL_000b
+    IL_000a: ret
+    IL_000b: ldarg.0
+    IL_000c: ldfld UnityEngine.Animation playerHitReactions::camAnimation
+    IL_0011: ldstr "camShake1"
+    IL_0016: ldc.i4.4
+    IL_0017: callvirt System.Boolean UnityEngine.Animation::Play(System.String,UnityEngine.PlayMode)
+    IL_001c: pop
+    IL_001d: ret
+
+=== playerHitReactions::explodeForce ===
+    IL_0000: ret
+
+=== playerHitReactions::enableExplodeCamera ===
+    IL_0000: newobj System.Void playerHitReactions/<enableExplodeCamera>c__Iterator0::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ldarg.0
+    IL_0008: stfld playerHitReactions playerHitReactions/<enableExplodeCamera>c__Iterator0::$this
+    IL_000d: ldloc.0
+    IL_000e: ret
+
+=== playerHitReactions::disableExplodeCamera ===
+    IL_0000: ret
+
+=== playerHitReactions::enableExplodeShake ===
+    IL_0000: call System.Boolean ForestVR::get_Enabled()
+    IL_0005: brfalse IL_000b
+    IL_000a: ret
+    IL_000b: ldarg.0
+    IL_000c: ldstr "resetExplodeShake"
+    IL_0011: call System.Void UnityEngine.MonoBehaviour::CancelInvoke(System.String)
+    IL_0016: ldarg.0
+    IL_0017: ldc.i4.1
+    IL_0018: stfld System.Boolean playerHitReactions::doingExplodeShake
+    IL_001d: ldarg.1
+    IL_001e: ldc.r4 100
+    IL_0023: ble.un IL_0029
+    IL_0028: ret
+    IL_0029: ldc.r4 0
+    IL_002e: stloc.0
+    IL_002f: ldarg.1
+    IL_0030: ldc.r4 20
+    IL_0035: bge.un IL_0045
+    IL_003a: ldc.r4 1
+    IL_003f: stloc.0
+    IL_0040: br IL_004d
+    IL_0045: ldc.r4 20
+    IL_004a: ldarg.1
+    IL_004b: div
+    IL_004c: stloc.0
+    IL_004d: ldarg.0
+    IL_004e: ldfld UnityEngine.Animation playerHitReactions::camAnimation
+    IL_0053: ldstr "explodeShake"
+    IL_0058: callvirt UnityEngine.AnimationState UnityEngine.Animation::get_Item(System.String)
+    IL_005d: ldc.i4.1
+    IL_005e: callvirt System.Void UnityEngine.AnimationState::set_layer(System.Int32)
+    IL_0063: ldarg.0
+    IL_0064: ldfld UnityEngine.Animation playerHitReactions::camAnimation
+    IL_0069: ldstr "noShake"
+    IL_006e: callvirt UnityEngine.AnimationState UnityEngine.Animation::get_Item(System.String)
+    IL_0073: ldc.i4.0
+    IL_0074: callvirt System.Void UnityEngine.AnimationState::set_layer(System.Int32)
+    IL_0079: ldarg.0
+    IL_007a: ldfld UnityEngine.Animation playerHitReactions::camAnimation
+    IL_007f: ldstr "noShake"
+    IL_0084: callvirt System.Boolean UnityEngine.Animation::Play(System.String)
+    IL_0089: pop
+    IL_008a: ldarg.0
+    IL_008b: ldfld UnityEngine.Animation playerHitReactions::camAnimation
+    IL_0090: ldstr "explodeShake"
+    IL_0095: ldc.i4.0
+    IL_0096: callvirt System.Boolean UnityEngine.Animation::Play(System.String,UnityEngine.PlayMode)
+    IL_009b: pop
+    IL_009c: ldarg.0
+    IL_009d: ldfld UnityEngine.Animation playerHitReactions::camAnimation
+    IL_00a2: ldstr "explodeShake"
+    IL_00a7: callvirt UnityEngine.AnimationState UnityEngine.Animation::get_Item(System.String)
+    IL_00ac: ldloc.0
+    IL_00ad: callvirt System.Void UnityEngine.AnimationState::set_weight(System.Single)
+    IL_00b2: ldarg.0
+    IL_00b3: ldstr "resetExplodeShake"
+    IL_00b8: ldc.r4 1.2
+    IL_00bd: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_00c2: ret
+
+=== playerHitReactions::enableFootShake ===
+    IL_0000: call System.Boolean ForestVR::get_Enabled()
+    IL_0005: brfalse IL_000b
+    IL_000a: ret
+    IL_000b: ldarg.0
+    IL_000c: ldstr "resetExplodeShake"
+    IL_0011: call System.Void UnityEngine.MonoBehaviour::CancelInvoke(System.String)
+    IL_0016: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_001b: ldfld System.Boolean playerAnimatorControl::swimming
+    IL_0020: brfalse IL_0026
+    IL_0025: ret
+    IL_0026: ldc.r4 0
+    IL_002b: stloc.0
+    IL_002c: ldarg.1
+    IL_002d: ldc.r4 30
+    IL_0032: bge.un IL_004c
+    IL_0037: ldc.r4 1
+    IL_003c: ldarg.1
+    IL_003d: ldc.r4 30
+    IL_0042: div
+    IL_0043: sub
+    IL_0044: ldarg.2
+    IL_0045: mul
+    IL_0046: stloc.0
+    IL_0047: br IL_004d
+    IL_004c: ret
+    IL_004d: ldarg.0
+    IL_004e: ldfld UnityEngine.Animation playerHitReactions::camAnimation
+    IL_0053: ldstr "explodeShake"
+    IL_0058: callvirt UnityEngine.AnimationState UnityEngine.Animation::get_Item(System.String)
+    IL_005d: ldc.i4.1
+    IL_005e: callvirt System.Void UnityEngine.AnimationState::set_layer(System.Int32)
+    IL_0063: ldarg.0
+    IL_0064: ldfld UnityEngine.Animation playerHitReactions::camAnimation
+    IL_0069: ldstr "noShake"
+    IL_006e: callvirt UnityEngine.AnimationState UnityEngine.Animation::get_Item(System.String)
+    IL_0073: ldc.i4.0
+    IL_0074: callvirt System.Void UnityEngine.AnimationState::set_layer(System.Int32)
+    IL_0079: ldarg.0
+    IL_007a: ldfld UnityEngine.Animation playerHitReactions::camAnimation
+    IL_007f: ldstr "noShake"
+    IL_0084: callvirt System.Boolean UnityEngine.Animation::Play(System.String)
+    IL_0089: pop
+    IL_008a: ldarg.0
+    IL_008b: ldfld UnityEngine.Animation playerHitReactions::camAnimation
+    IL_0090: ldstr "explodeShake"
+    IL_0095: ldc.i4.0
+    IL_0096: callvirt System.Boolean UnityEngine.Animation::Play(System.String,UnityEngine.PlayMode)
+    IL_009b: pop
+    IL_009c: ldarg.0
+    IL_009d: ldfld UnityEngine.Animation playerHitReactions::camAnimation
+    IL_00a2: ldstr "explodeShake"
+    IL_00a7: callvirt UnityEngine.AnimationState UnityEngine.Animation::get_Item(System.String)
+    IL_00ac: ldloc.0
+    IL_00ad: callvirt System.Void UnityEngine.AnimationState::set_weight(System.Single)
+    IL_00b2: ldarg.0
+    IL_00b3: ldstr "resetExplodeShake"
+    IL_00b8: ldc.r4 1.2
+    IL_00bd: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_00c2: ret
+
+=== playerHitReactions::resetExplodeShake ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.0
+    IL_0002: stfld System.Boolean playerHitReactions::doingExplodeShake
+    IL_0007: ldarg.0
+    IL_0008: ldfld UnityEngine.Animation playerHitReactions::camAnimation
+    IL_000d: ldstr "noShake"
+    IL_0012: callvirt System.Void UnityEngine.Animation::Stop(System.String)
+    IL_0017: ret
+
+=== playerHitReactions::enableWeaponHitState ===
+    IL_0000: call System.Boolean ForestVR::get_Enabled()
+    IL_0005: brfalse IL_000b
+    IL_000a: ret
+    IL_000b: ldarg.0
+    IL_000c: ldfld UnityEngine.Animation playerHitReactions::camAnimation
+    IL_0011: ldstr "camShake2"
+    IL_0016: ldc.i4.4
+    IL_0017: callvirt System.Boolean UnityEngine.Animation::Play(System.String,UnityEngine.PlayMode)
+    IL_001c: pop
+    IL_001d: ret
+
+=== playerHitReactions::enableBlockState ===
+    IL_0000: ret
+
+=== playerHitReactions::disableBlockState ===
+    IL_0000: ret
+
+=== playerHitReactions::enableBlockHitState ===
+    IL_0000: ret
+
+=== playerHitReactions::disableBlockHitState ===
+    IL_0000: ret
+
+=== playerHitReactions::enableControllerFreeze ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld FirstPersonCharacter playerHitReactions::fps
+    IL_0006: ldc.r4 1.2
+    IL_000b: stfld System.Single FirstPersonCharacter::walkSpeed
+    IL_0010: ldarg.0
+    IL_0011: ldfld FirstPersonCharacter playerHitReactions::fps
+    IL_0016: ldc.r4 1.2
+    IL_001b: stfld System.Single FirstPersonCharacter::runSpeed
+    IL_0020: ldarg.0
+    IL_0021: ldfld FirstPersonCharacter playerHitReactions::fps
+    IL_0026: ldc.r4 1.2
+    IL_002b: stfld System.Single FirstPersonCharacter::strafeSpeed
+    IL_0030: ret
+
+=== playerHitReactions::doHardfallRoutine ===
+    IL_0000: newobj System.Void playerHitReactions/<doHardfallRoutine>c__Iterator1::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ret
+
+=== playerHitReactions::setControllerSpeed ===
+    IL_0000: newobj System.Void playerHitReactions/<setControllerSpeed>c__Iterator2::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ldarg.1
+    IL_0008: stfld System.Single playerHitReactions/<setControllerSpeed>c__Iterator2::speed
+    IL_000d: ldloc.0
+    IL_000e: ldarg.0
+    IL_000f: stfld playerHitReactions playerHitReactions/<setControllerSpeed>c__Iterator2::$this
+    IL_0014: ldloc.0
+    IL_0015: ret
+
+=== playerHitReactions::disableControllerFreeze ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld FirstPersonCharacter playerHitReactions::fps
+    IL_0006: ldarg.0
+    IL_0007: ldfld System.Single playerHitReactions::walkSpeed
+    IL_000c: stfld System.Single FirstPersonCharacter::walkSpeed
+    IL_0011: ldarg.0
+    IL_0012: ldfld FirstPersonCharacter playerHitReactions::fps
+    IL_0017: ldarg.0
+    IL_0018: ldfld System.Single playerHitReactions::runSpeed
+    IL_001d: stfld System.Single FirstPersonCharacter::runSpeed
+    IL_0022: ldarg.0
+    IL_0023: ldfld FirstPersonCharacter playerHitReactions::fps
+    IL_0028: ldarg.0
+    IL_0029: ldfld System.Single playerHitReactions::strafeSpeed
+    IL_002e: stfld System.Single FirstPersonCharacter::strafeSpeed
+    IL_0033: ldarg.0
+    IL_0034: ldfld FirstPersonCharacter playerHitReactions::fps
+    IL_0039: ldc.i4.0
+    IL_003a: stfld System.Boolean FirstPersonCharacter::hitByEnemy
+    IL_003f: ldsfld UnityEngine.Rigidbody TheForest.Utils.LocalPlayer::Rigidbody
+    IL_0044: ldc.r4 0
+    IL_0049: callvirt System.Void UnityEngine.Rigidbody::set_drag(System.Single)
+    IL_004e: ret
+
+=== playerHitReactions::disableImpact ===
+    IL_0000: ldsfld UnityEngine.Rigidbody TheForest.Utils.LocalPlayer::Rigidbody
+    IL_0005: ldc.i4.1
+    IL_0006: callvirt System.Void UnityEngine.Rigidbody::set_isKinematic(System.Boolean)
+    IL_000b: ldarg.0
+    IL_000c: ldstr "enableImpact"
+    IL_0011: ldarg.1
+    IL_0012: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_0017: ret
+
+=== playerHitReactions::enableImpact ===
+    IL_0000: ldsfld UnityEngine.Rigidbody TheForest.Utils.LocalPlayer::Rigidbody
+    IL_0005: ldc.i4.0
+    IL_0006: callvirt System.Void UnityEngine.Rigidbody::set_isKinematic(System.Boolean)
+    IL_000b: ret
+
+=== playerHitReactions::enablePushBack ===
+    IL_0000: newobj System.Void playerHitReactions/<enablePushBack>c__Iterator3::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ldarg.0
+    IL_0008: stfld playerHitReactions playerHitReactions/<enablePushBack>c__Iterator3::$this
+    IL_000d: ldloc.0
+    IL_000e: ret
+
+=== playerHitReactions::enableWeaponImpactState ===
+    IL_0000: newobj System.Void playerHitReactions/<enableWeaponImpactState>c__Iterator4::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ret
+
+=== playerHitReactions::enableTreeImpactState ===
+    IL_0000: newobj System.Void playerHitReactions/<enableTreeImpactState>c__Iterator5::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ret
+
+=== playerHitReactions::enableWeaponBreakState ===
+    IL_0000: newobj System.Void playerHitReactions/<enableWeaponBreakState>c__Iterator6::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ret
+
+=== playerHitReactions::setSeatedCam ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld SimpleMouseRotator playerHitReactions::camRotator
+    IL_0006: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_000b: brfalse IL_001c
+    IL_0010: ldarg.0
+    IL_0011: ldfld SimpleMouseRotator playerHitReactions::camRotator
+    IL_0016: ldc.i4.1
+    IL_0017: callvirt System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_001c: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0021: ldc.i4.1
+    IL_0022: stfld System.Boolean playerAnimatorControl::sitting
+    IL_0027: ret
+
+=== playerHitReactions::lookAtExplosion ===
+    IL_0000: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0005: ldfld System.Boolean playerAnimatorControl::onRope
+    IL_000a: brfalse IL_0010
+    IL_000f: ret
+    IL_0010: ldarg.1
+    IL_0011: stloc.0
+    IL_0012: ldloca.s V_0
+    IL_0014: ldarg.0
+    IL_0015: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_001a: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_001f: stloc.1
+    IL_0020: ldloca.s V_1
+    IL_0022: ldfld System.Single UnityEngine.Vector3::y
+    IL_0027: stfld System.Single UnityEngine.Vector3::y
+    IL_002c: ldarg.0
+    IL_002d: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0032: ldloc.0
+    IL_0033: ldarg.0
+    IL_0034: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0039: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_up()
+    IL_003e: callvirt System.Void UnityEngine.Transform::LookAt(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_0043: ret
+
+=== playerHitReactions::enableMpRenderers ===
+    IL_0000: newobj System.Void playerHitReactions/<enableMpRenderers>c__Iterator7::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ldarg.0
+    IL_0008: stfld playerHitReactions playerHitReactions/<enableMpRenderers>c__Iterator7::$this
+    IL_000d: ldloc.0
+    IL_000e: ret
+
+=== playerHitReactions::disableMpRenderers ===
+    IL_0000: newobj System.Void playerHitReactions/<disableMpRenderers>c__Iterator8::.ctor()
+    IL_0005: stloc.0
+    IL_0006: ldloc.0
+    IL_0007: ret
+
+=== playerHitReactions/<enableExplodeCamera>c__Iterator0::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void System.Object::.ctor()
+    IL_0006: ret
+
+=== playerHitReactions/<enableExplodeCamera>c__Iterator0::MoveNext ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 playerHitReactions/<enableExplodeCamera>c__Iterator0::$PC
+    IL_0006: stloc.0
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 playerHitReactions/<enableExplodeCamera>c__Iterator0::$PC
+    IL_000e: ldloc.0
+    IL_000f: switch IL_0025,IL_014b,IL_022c
+    IL_0020: br IL_039a
+    IL_0025: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_002a: callvirt !!0 UnityEngine.Component::GetComponent<UnityEngine.Rigidbody>()
+    IL_002f: ldc.r4 0
+    IL_0034: ldc.r4 0
+    IL_0039: ldc.r4 0
+    IL_003e: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_0043: callvirt System.Void UnityEngine.Rigidbody::set_velocity(UnityEngine.Vector3)
+    IL_0048: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::MainRotator
+    IL_004d: ldc.i4.0
+    IL_004e: callvirt System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_0053: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::CamRotator
+    IL_0058: ldc.i4.0
+    IL_0059: callvirt System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_005e: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_0063: ldc.i4.0
+    IL_0064: callvirt System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_0069: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_006e: ldc.i4.1
+    IL_006f: stfld System.Boolean playerAnimatorControl::useRootMotion
+    IL_0074: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0079: ldc.i4.1
+    IL_007a: stfld System.Boolean playerAnimatorControl::knockedDown
+    IL_007f: ldsfld UnityEngine.Rigidbody TheForest.Utils.LocalPlayer::Rigidbody
+    IL_0084: ldc.i4.1
+    IL_0085: callvirt System.Void UnityEngine.Rigidbody::set_collisionDetectionMode(UnityEngine.CollisionDetectionMode)
+    IL_008a: ldsfld camFollowHead TheForest.Utils.LocalPlayer::CamFollowHead
+    IL_008f: ldc.i4.1
+    IL_0090: stfld System.Boolean camFollowHead::lockYCam
+    IL_0095: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::SpecialActions
+    IL_009a: ldstr "DropGlider"
+    IL_009f: ldc.i4.0
+    IL_00a0: box System.Boolean
+    IL_00a5: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,System.Object)
+    IL_00aa: ldarg.0
+    IL_00ab: ldc.r4 0
+    IL_00b0: stfld System.Single playerHitReactions/<enableExplodeCamera>c__Iterator0::<timer>__0
+    IL_00b5: br IL_014b
+    IL_00ba: ldsfld camFollowHead TheForest.Utils.LocalPlayer::CamFollowHead
+    IL_00bf: callvirt UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_00c4: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_00c9: callvirt System.Void UnityEngine.Transform::set_localEulerAngles(UnityEngine.Vector3)
+    IL_00ce: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_00d3: ldc.i4.1
+    IL_00d4: stfld System.Boolean playerAnimatorControl::useRootMotion
+    IL_00d9: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::MainRotator
+    IL_00de: ldc.i4.0
+    IL_00df: callvirt System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_00e4: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::CamRotator
+    IL_00e9: ldc.i4.0
+    IL_00ea: callvirt System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_00ef: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_00f4: ldc.i4.2
+    IL_00f5: ldc.r4 1
+    IL_00fa: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_00ff: ldarg.0
+    IL_0100: ldarg.0
+    IL_0101: ldfld System.Single playerHitReactions/<enableExplodeCamera>c__Iterator0::<timer>__0
+    IL_0106: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_010b: add
+    IL_010c: stfld System.Single playerHitReactions/<enableExplodeCamera>c__Iterator0::<timer>__0
+    IL_0111: ldsfld UnityEngine.Rigidbody TheForest.Utils.LocalPlayer::Rigidbody
+    IL_0116: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_011b: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_forward()
+    IL_0120: ldc.r4 -8
+    IL_0125: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_012a: ldc.i4.2
+    IL_012b: callvirt System.Void UnityEngine.Rigidbody::AddForce(UnityEngine.Vector3,UnityEngine.ForceMode)
+    IL_0130: ldarg.0
+    IL_0131: ldnull
+    IL_0132: stfld System.Object playerHitReactions/<enableExplodeCamera>c__Iterator0::$current
+    IL_0137: ldarg.0
+    IL_0138: ldfld System.Boolean playerHitReactions/<enableExplodeCamera>c__Iterator0::$disposing
+    IL_013d: brtrue.s IL_0146
+    IL_013f: ldarg.0
+    IL_0140: ldc.i4.1
+    IL_0141: stfld System.Int32 playerHitReactions/<enableExplodeCamera>c__Iterator0::$PC
+    IL_0146: br IL_039c
+    IL_014b: ldarg.0
+    IL_014c: ldfld System.Single playerHitReactions/<enableExplodeCamera>c__Iterator0::<timer>__0
+    IL_0151: ldc.r4 0.5
+    IL_0156: blt IL_00ba
+    IL_015b: ldarg.0
+    IL_015c: ldarg.0
+    IL_015d: ldfld playerHitReactions playerHitReactions/<enableExplodeCamera>c__Iterator0::$this
+    IL_0162: ldfld UnityEngine.Animator playerHitReactions::animator
+    IL_0167: ldc.i4.2
+    IL_0168: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_016d: stfld UnityEngine.AnimatorStateInfo playerHitReactions/<enableExplodeCamera>c__Iterator0::<currState2>__0
+    IL_0172: ldarg.0
+    IL_0173: ldc.r4 0
+    IL_0178: stfld System.Single playerHitReactions/<enableExplodeCamera>c__Iterator0::<timer>__0
+    IL_017d: br IL_022c
+    IL_0182: ldarg.0
+    IL_0183: ldfld System.Single playerHitReactions/<enableExplodeCamera>c__Iterator0::<timer>__0
+    IL_0188: ldc.r4 0.25
+    IL_018d: bge.un IL_01b1
+    IL_0192: ldsfld UnityEngine.Rigidbody TheForest.Utils.LocalPlayer::Rigidbody
+    IL_0197: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_019c: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_forward()
+    IL_01a1: ldc.r4 -8
+    IL_01a6: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_01ab: ldc.i4.2
+    IL_01ac: callvirt System.Void UnityEngine.Rigidbody::AddForce(UnityEngine.Vector3,UnityEngine.ForceMode)
+    IL_01b1: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::MainRotator
+    IL_01b6: ldc.i4.0
+    IL_01b7: callvirt System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_01bc: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::CamRotator
+    IL_01c1: ldc.i4.0
+    IL_01c2: callvirt System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_01c7: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_01cc: ldc.i4.1
+    IL_01cd: stfld System.Boolean playerAnimatorControl::useRootMotion
+    IL_01d2: ldarg.0
+    IL_01d3: ldarg.0
+    IL_01d4: ldfld playerHitReactions playerHitReactions/<enableExplodeCamera>c__Iterator0::$this
+    IL_01d9: ldfld UnityEngine.Animator playerHitReactions::animator
+    IL_01de: ldc.i4.2
+    IL_01df: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_01e4: stfld UnityEngine.AnimatorStateInfo playerHitReactions/<enableExplodeCamera>c__Iterator0::<currState2>__0
+    IL_01e9: ldarg.0
+    IL_01ea: ldfld playerHitReactions playerHitReactions/<enableExplodeCamera>c__Iterator0::$this
+    IL_01ef: ldfld UnityEngine.Animator playerHitReactions::animator
+    IL_01f4: ldc.i4.4
+    IL_01f5: ldc.r4 0
+    IL_01fa: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_01ff: ldarg.0
+    IL_0200: ldarg.0
+    IL_0201: ldfld System.Single playerHitReactions/<enableExplodeCamera>c__Iterator0::<timer>__0
+    IL_0206: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_020b: add
+    IL_020c: stfld System.Single playerHitReactions/<enableExplodeCamera>c__Iterator0::<timer>__0
+    IL_0211: ldarg.0
+    IL_0212: ldnull
+    IL_0213: stfld System.Object playerHitReactions/<enableExplodeCamera>c__Iterator0::$current
+    IL_0218: ldarg.0
+    IL_0219: ldfld System.Boolean playerHitReactions/<enableExplodeCamera>c__Iterator0::$disposing
+    IL_021e: brtrue.s IL_0227
+    IL_0220: ldarg.0
+    IL_0221: ldc.i4.2
+    IL_0222: stfld System.Int32 playerHitReactions/<enableExplodeCamera>c__Iterator0::$PC
+    IL_0227: br IL_039c
+    IL_022c: ldarg.0
+    IL_022d: ldflda UnityEngine.AnimatorStateInfo playerHitReactions/<enableExplodeCamera>c__Iterator0::<currState2>__0
+    IL_0232: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0237: ldarg.0
+    IL_0238: ldfld playerHitReactions playerHitReactions/<enableExplodeCamera>c__Iterator0::$this
+    IL_023d: ldfld System.Int32 playerHitReactions::explodeHash
+    IL_0242: beq IL_0182
+    IL_0247: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_024c: ldstr "smoothEnableLayerNew"
+    IL_0251: ldc.i4.4
+    IL_0252: box System.Int32
+    IL_0257: callvirt UnityEngine.Coroutine UnityEngine.MonoBehaviour::StartCoroutine(System.String,System.Object)
+    IL_025c: pop
+    IL_025d: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0262: ldstr "smoothDisableLayerNew"
+    IL_0267: ldc.i4.2
+    IL_0268: box System.Int32
+    IL_026d: callvirt UnityEngine.Coroutine UnityEngine.MonoBehaviour::StartCoroutine(System.String,System.Object)
+    IL_0272: pop
+    IL_0273: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0278: ldc.i4.0
+    IL_0279: stfld System.Boolean playerAnimatorControl::knockedDown
+    IL_027e: ldsfld camFollowHead TheForest.Utils.LocalPlayer::CamFollowHead
+    IL_0283: ldc.i4.0
+    IL_0284: stfld System.Boolean camFollowHead::lockYCam
+    IL_0289: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::CamRotator
+    IL_028e: ldc.i4.1
+    IL_028f: stfld System.Boolean SimpleMouseRotator::resetOriginalRotation
+    IL_0294: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::MainRotator
+    IL_0299: ldc.i4.1
+    IL_029a: stfld System.Boolean SimpleMouseRotator::resetOriginalRotation
+    IL_029f: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::CamRotator
+    IL_02a4: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_02a9: ldfld System.Single FirstPersonCharacter::minCamRotationRange
+    IL_02ae: ldc.r4 0
+    IL_02b3: newobj System.Void UnityEngine.Vector2::.ctor(System.Single,System.Single)
+    IL_02b8: stfld UnityEngine.Vector2 SimpleMouseRotator::rotationRange
+    IL_02bd: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::MainRotator
+    IL_02c2: ldc.r4 0
+    IL_02c7: ldc.r4 999
+    IL_02cc: newobj System.Void UnityEngine.Vector2::.ctor(System.Single,System.Single)
+    IL_02d1: stfld UnityEngine.Vector2 SimpleMouseRotator::rotationRange
+    IL_02d6: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::MainRotator
+    IL_02db: ldc.i4.1
+    IL_02dc: callvirt System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_02e1: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_02e6: ldc.i4.1
+    IL_02e7: callvirt System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_02ec: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::CamRotator
+    IL_02f1: ldc.i4.1
+    IL_02f2: callvirt System.Void UnityEngine.Behaviour::set_enabled(System.Boolean)
+    IL_02f7: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_02fc: ldc.i4.1
+    IL_02fd: stfld System.Boolean FirstPersonCharacter::CanJump
+    IL_0302: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0307: ldc.i4.0
+    IL_0308: stfld System.Boolean playerAnimatorControl::useRootMotion
+    IL_030d: ldsfld UnityEngine.Rigidbody TheForest.Utils.LocalPlayer::Rigidbody
+    IL_0312: ldc.i4.0
+    IL_0313: callvirt System.Void UnityEngine.Rigidbody::set_collisionDetectionMode(UnityEngine.CollisionDetectionMode)
+    IL_0318: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_031d: ldc.i4.0
+    IL_031e: stfld System.Boolean playerAnimatorControl::onRope
+    IL_0323: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::CamRotator
+    IL_0328: ldc.i4.0
+    IL_0329: stfld System.Boolean SimpleMouseRotator::stopInput
+    IL_032e: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0333: callvirt TheForest.Items.Inventory.PlayerInventory/PlayerViews TheForest.Items.Inventory.PlayerInventory::get_CurrentView()
+    IL_0338: ldc.i4.6
+    IL_0339: beq IL_0349
+    IL_033e: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_0343: ldc.i4.0
+    IL_0344: stfld System.Boolean FirstPersonCharacter::Locked
+    IL_0349: ldsfld camFollowHead TheForest.Utils.LocalPlayer::CamFollowHead
+    IL_034e: ldc.i4.0
+    IL_034f: stfld System.Boolean camFollowHead::smoothLock
+    IL_0354: ldsfld camFollowHead TheForest.Utils.LocalPlayer::CamFollowHead
+    IL_0359: callvirt UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_035e: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_0363: callvirt System.Void UnityEngine.Transform::set_localEulerAngles(UnityEngine.Vector3)
+    IL_0368: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_036d: ldc.r4 0
+    IL_0372: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_0377: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_localEulerAngles()
+    IL_037c: stloc.1
+    IL_037d: ldloca.s V_1
+    IL_037f: ldfld System.Single UnityEngine.Vector3::y
+    IL_0384: ldc.r4 0
+    IL_0389: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_038e: callvirt System.Void UnityEngine.Transform::set_localEulerAngles(UnityEngine.Vector3)
+    IL_0393: ldarg.0
+    IL_0394: ldc.i4.m1
+    IL_0395: stfld System.Int32 playerHitReactions/<enableExplodeCamera>c__Iterator0::$PC
+    IL_039a: ldc.i4.0
+    IL_039b: ret
+    IL_039c: ldc.i4.1
+    IL_039d: ret
+
+=== playerHitReactions/<enableExplodeCamera>c__Iterator0::System.Collections.Generic.IEnumerator<object>.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object playerHitReactions/<enableExplodeCamera>c__Iterator0::$current
+    IL_0006: ret
+
+=== playerHitReactions/<enableExplodeCamera>c__Iterator0::System.Collections.IEnumerator.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object playerHitReactions/<enableExplodeCamera>c__Iterator0::$current
+    IL_0006: ret
+
+=== playerHitReactions/<enableExplodeCamera>c__Iterator0::Dispose ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.1
+    IL_0002: stfld System.Boolean playerHitReactions/<enableExplodeCamera>c__Iterator0::$disposing
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 playerHitReactions/<enableExplodeCamera>c__Iterator0::$PC
+    IL_000e: ret
+
+=== playerHitReactions/<enableExplodeCamera>c__Iterator0::Reset ===
+    IL_0000: newobj System.Void System.NotSupportedException::.ctor()
+    IL_0005: throw
+
+=== playerHitReactions/<doHardfallRoutine>c__Iterator1::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void System.Object::.ctor()
+    IL_0006: ret
+
+=== playerHitReactions/<doHardfallRoutine>c__Iterator1::MoveNext ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 playerHitReactions/<doHardfallRoutine>c__Iterator1::$PC
+    IL_0006: stloc.0
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 playerHitReactions/<doHardfallRoutine>c__Iterator1::$PC
+    IL_000e: ldloc.0
+    IL_000f: switch IL_0021,IL_007c
+    IL_001c: br IL_00a2
+    IL_0021: ldarg.0
+    IL_0022: ldc.r4 0
+    IL_0027: stfld System.Single playerHitReactions/<doHardfallRoutine>c__Iterator1::<timer>__0
+    IL_002c: br IL_007c
+    IL_0031: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_0036: ldc.r4 0
+    IL_003b: stfld System.Single FirstPersonCharacter::clampInputVal
+    IL_0040: ldsfld UnityEngine.Rigidbody TheForest.Utils.LocalPlayer::Rigidbody
+    IL_0045: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_004a: callvirt System.Void UnityEngine.Rigidbody::set_velocity(UnityEngine.Vector3)
+    IL_004f: ldarg.0
+    IL_0050: ldarg.0
+    IL_0051: ldfld System.Single playerHitReactions/<doHardfallRoutine>c__Iterator1::<timer>__0
+    IL_0056: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_005b: add
+    IL_005c: stfld System.Single playerHitReactions/<doHardfallRoutine>c__Iterator1::<timer>__0
+    IL_0061: ldarg.0
+    IL_0062: ldnull
+    IL_0063: stfld System.Object playerHitReactions/<doHardfallRoutine>c__Iterator1::$current
+    IL_0068: ldarg.0
+    IL_0069: ldfld System.Boolean playerHitReactions/<doHardfallRoutine>c__Iterator1::$disposing
+    IL_006e: brtrue.s IL_0077
+    IL_0070: ldarg.0
+    IL_0071: ldc.i4.1
+    IL_0072: stfld System.Int32 playerHitReactions/<doHardfallRoutine>c__Iterator1::$PC
+    IL_0077: br IL_00a4
+    IL_007c: ldarg.0
+    IL_007d: ldfld System.Single playerHitReactions/<doHardfallRoutine>c__Iterator1::<timer>__0
+    IL_0082: ldc.r4 1
+    IL_0087: blt IL_0031
+    IL_008c: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_0091: ldc.r4 1
+    IL_0096: stfld System.Single FirstPersonCharacter::clampInputVal
+    IL_009b: ldarg.0
+    IL_009c: ldc.i4.m1
+    IL_009d: stfld System.Int32 playerHitReactions/<doHardfallRoutine>c__Iterator1::$PC
+    IL_00a2: ldc.i4.0
+    IL_00a3: ret
+    IL_00a4: ldc.i4.1
+    IL_00a5: ret
+
+=== playerHitReactions/<doHardfallRoutine>c__Iterator1::System.Collections.Generic.IEnumerator<object>.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object playerHitReactions/<doHardfallRoutine>c__Iterator1::$current
+    IL_0006: ret
+
+=== playerHitReactions/<doHardfallRoutine>c__Iterator1::System.Collections.IEnumerator.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object playerHitReactions/<doHardfallRoutine>c__Iterator1::$current
+    IL_0006: ret
+
+=== playerHitReactions/<doHardfallRoutine>c__Iterator1::Dispose ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.1
+    IL_0002: stfld System.Boolean playerHitReactions/<doHardfallRoutine>c__Iterator1::$disposing
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 playerHitReactions/<doHardfallRoutine>c__Iterator1::$PC
+    IL_000e: ret
+
+=== playerHitReactions/<doHardfallRoutine>c__Iterator1::Reset ===
+    IL_0000: newobj System.Void System.NotSupportedException::.ctor()
+    IL_0005: throw
+
+=== playerHitReactions/<setControllerSpeed>c__Iterator2::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void System.Object::.ctor()
+    IL_0006: ret
+
+=== playerHitReactions/<setControllerSpeed>c__Iterator2::MoveNext ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 playerHitReactions/<setControllerSpeed>c__Iterator2::$PC
+    IL_0006: stloc.0
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 playerHitReactions/<setControllerSpeed>c__Iterator2::$PC
+    IL_000e: ldloc.0
+    IL_000f: switch IL_0021,IL_007e
+    IL_001c: br IL_0085
+    IL_0021: ldarg.0
+    IL_0022: ldfld playerHitReactions playerHitReactions/<setControllerSpeed>c__Iterator2::$this
+    IL_0027: ldfld FirstPersonCharacter playerHitReactions::fps
+    IL_002c: ldarg.0
+    IL_002d: ldfld System.Single playerHitReactions/<setControllerSpeed>c__Iterator2::speed
+    IL_0032: stfld System.Single FirstPersonCharacter::walkSpeed
+    IL_0037: ldarg.0
+    IL_0038: ldfld playerHitReactions playerHitReactions/<setControllerSpeed>c__Iterator2::$this
+    IL_003d: ldfld FirstPersonCharacter playerHitReactions::fps
+    IL_0042: ldarg.0
+    IL_0043: ldfld System.Single playerHitReactions/<setControllerSpeed>c__Iterator2::speed
+    IL_0048: stfld System.Single FirstPersonCharacter::runSpeed
+    IL_004d: ldarg.0
+    IL_004e: ldfld playerHitReactions playerHitReactions/<setControllerSpeed>c__Iterator2::$this
+    IL_0053: ldfld FirstPersonCharacter playerHitReactions::fps
+    IL_0058: ldarg.0
+    IL_0059: ldfld System.Single playerHitReactions/<setControllerSpeed>c__Iterator2::speed
+    IL_005e: stfld System.Single FirstPersonCharacter::strafeSpeed
+    IL_0063: ldarg.0
+    IL_0064: ldnull
+    IL_0065: stfld System.Object playerHitReactions/<setControllerSpeed>c__Iterator2::$current
+    IL_006a: ldarg.0
+    IL_006b: ldfld System.Boolean playerHitReactions/<setControllerSpeed>c__Iterator2::$disposing
+    IL_0070: brtrue.s IL_0079
+    IL_0072: ldarg.0
+    IL_0073: ldc.i4.1
+    IL_0074: stfld System.Int32 playerHitReactions/<setControllerSpeed>c__Iterator2::$PC
+    IL_0079: br IL_0087
+    IL_007e: ldarg.0
+    IL_007f: ldc.i4.m1
+    IL_0080: stfld System.Int32 playerHitReactions/<setControllerSpeed>c__Iterator2::$PC
+    IL_0085: ldc.i4.0
+    IL_0086: ret
+    IL_0087: ldc.i4.1
+    IL_0088: ret
+
+=== playerHitReactions/<setControllerSpeed>c__Iterator2::System.Collections.Generic.IEnumerator<object>.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object playerHitReactions/<setControllerSpeed>c__Iterator2::$current
+    IL_0006: ret
+
+=== playerHitReactions/<setControllerSpeed>c__Iterator2::System.Collections.IEnumerator.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object playerHitReactions/<setControllerSpeed>c__Iterator2::$current
+    IL_0006: ret
+
+=== playerHitReactions/<setControllerSpeed>c__Iterator2::Dispose ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.1
+    IL_0002: stfld System.Boolean playerHitReactions/<setControllerSpeed>c__Iterator2::$disposing
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 playerHitReactions/<setControllerSpeed>c__Iterator2::$PC
+    IL_000e: ret
+
+=== playerHitReactions/<setControllerSpeed>c__Iterator2::Reset ===
+    IL_0000: newobj System.Void System.NotSupportedException::.ctor()
+    IL_0005: throw
+
+=== playerHitReactions/<enablePushBack>c__Iterator3::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void System.Object::.ctor()
+    IL_0006: ret
+
+=== playerHitReactions/<enablePushBack>c__Iterator3::MoveNext ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 playerHitReactions/<enablePushBack>c__Iterator3::$PC
+    IL_0006: stloc.0
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 playerHitReactions/<enablePushBack>c__Iterator3::$PC
+    IL_000e: ldloc.0
+    IL_000f: switch IL_0021,IL_0097
+    IL_001c: br IL_00c4
+    IL_0021: ldarg.0
+    IL_0022: ldc.r4 0
+    IL_0027: stfld System.Single playerHitReactions/<enablePushBack>c__Iterator3::<t>__0
+    IL_002c: ldarg.0
+    IL_002d: ldc.r4 0.5
+    IL_0032: stfld System.Single playerHitReactions/<enablePushBack>c__Iterator3::<max>__0
+    IL_0037: ldarg.0
+    IL_0038: ldc.r4 1
+    IL_003d: stfld System.Single playerHitReactions/<enablePushBack>c__Iterator3::<dropoff>__0
+    IL_0042: br IL_0097
+    IL_0047: ldarg.0
+    IL_0048: ldarg.0
+    IL_0049: ldfld System.Single playerHitReactions/<enablePushBack>c__Iterator3::<dropoff>__0
+    IL_004e: ldc.r4 1
+    IL_0053: ldarg.0
+    IL_0054: ldfld System.Single playerHitReactions/<enablePushBack>c__Iterator3::<t>__0
+    IL_0059: ldc.r4 2
+    IL_005e: mul
+    IL_005f: sub
+    IL_0060: mul
+    IL_0061: stfld System.Single playerHitReactions/<enablePushBack>c__Iterator3::<dropoff>__0
+    IL_0066: ldarg.0
+    IL_0067: ldarg.0
+    IL_0068: ldfld System.Single playerHitReactions/<enablePushBack>c__Iterator3::<t>__0
+    IL_006d: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_0072: add
+    IL_0073: stfld System.Single playerHitReactions/<enablePushBack>c__Iterator3::<t>__0
+    IL_0078: ldarg.0
+    IL_0079: ldsfld UnityEngine.WaitForFixedUpdate YieldPresets::WaitForFixedUpdate
+    IL_007e: stfld System.Object playerHitReactions/<enablePushBack>c__Iterator3::$current
+    IL_0083: ldarg.0
+    IL_0084: ldfld System.Boolean playerHitReactions/<enablePushBack>c__Iterator3::$disposing
+    IL_0089: brtrue.s IL_0092
+    IL_008b: ldarg.0
+    IL_008c: ldc.i4.1
+    IL_008d: stfld System.Int32 playerHitReactions/<enablePushBack>c__Iterator3::$PC
+    IL_0092: br IL_00c6
+    IL_0097: ldarg.0
+    IL_0098: ldfld System.Single playerHitReactions/<enablePushBack>c__Iterator3::<t>__0
+    IL_009d: ldarg.0
+    IL_009e: ldfld System.Single playerHitReactions/<enablePushBack>c__Iterator3::<max>__0
+    IL_00a3: bge.un IL_00bd
+    IL_00a8: ldarg.0
+    IL_00a9: ldfld playerHitReactions playerHitReactions/<enablePushBack>c__Iterator3::$this
+    IL_00ae: ldfld FirstPersonCharacter playerHitReactions::fps
+    IL_00b3: callvirt System.Boolean FirstPersonCharacter::get_Grounded()
+    IL_00b8: brtrue IL_0047
+    IL_00bd: ldarg.0
+    IL_00be: ldc.i4.m1
+    IL_00bf: stfld System.Int32 playerHitReactions/<enablePushBack>c__Iterator3::$PC
+    IL_00c4: ldc.i4.0
+    IL_00c5: ret
+    IL_00c6: ldc.i4.1
+    IL_00c7: ret
+
+=== playerHitReactions/<enablePushBack>c__Iterator3::System.Collections.Generic.IEnumerator<object>.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object playerHitReactions/<enablePushBack>c__Iterator3::$current
+    IL_0006: ret
+
+=== playerHitReactions/<enablePushBack>c__Iterator3::System.Collections.IEnumerator.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object playerHitReactions/<enablePushBack>c__Iterator3::$current
+    IL_0006: ret
+
+=== playerHitReactions/<enablePushBack>c__Iterator3::Dispose ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.1
+    IL_0002: stfld System.Boolean playerHitReactions/<enablePushBack>c__Iterator3::$disposing
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 playerHitReactions/<enablePushBack>c__Iterator3::$PC
+    IL_000e: ret
+
+=== playerHitReactions/<enablePushBack>c__Iterator3::Reset ===
+    IL_0000: newobj System.Void System.NotSupportedException::.ctor()
+    IL_0005: throw
+
+=== playerHitReactions/<enableWeaponImpactState>c__Iterator4::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void System.Object::.ctor()
+    IL_0006: ret
+
+=== playerHitReactions/<enableWeaponImpactState>c__Iterator4::MoveNext ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 playerHitReactions/<enableWeaponImpactState>c__Iterator4::$PC
+    IL_0006: stloc.0
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 playerHitReactions/<enableWeaponImpactState>c__Iterator4::$PC
+    IL_000e: ldloc.0
+    IL_000f: switch IL_0021,IL_0040
+    IL_001c: br IL_0047
+    IL_0021: ldarg.0
+    IL_0022: ldsfld UnityEngine.WaitForSeconds YieldPresets::WaitPointFiveSeconds
+    IL_0027: stfld System.Object playerHitReactions/<enableWeaponImpactState>c__Iterator4::$current
+    IL_002c: ldarg.0
+    IL_002d: ldfld System.Boolean playerHitReactions/<enableWeaponImpactState>c__Iterator4::$disposing
+    IL_0032: brtrue.s IL_003b
+    IL_0034: ldarg.0
+    IL_0035: ldc.i4.1
+    IL_0036: stfld System.Int32 playerHitReactions/<enableWeaponImpactState>c__Iterator4::$PC
+    IL_003b: br IL_0049
+    IL_0040: ldarg.0
+    IL_0041: ldc.i4.m1
+    IL_0042: stfld System.Int32 playerHitReactions/<enableWeaponImpactState>c__Iterator4::$PC
+    IL_0047: ldc.i4.0
+    IL_0048: ret
+    IL_0049: ldc.i4.1
+    IL_004a: ret
+
+=== playerHitReactions/<enableWeaponImpactState>c__Iterator4::System.Collections.Generic.IEnumerator<object>.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object playerHitReactions/<enableWeaponImpactState>c__Iterator4::$current
+    IL_0006: ret
+
+=== playerHitReactions/<enableWeaponImpactState>c__Iterator4::System.Collections.IEnumerator.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object playerHitReactions/<enableWeaponImpactState>c__Iterator4::$current
+    IL_0006: ret
+
+=== playerHitReactions/<enableWeaponImpactState>c__Iterator4::Dispose ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.1
+    IL_0002: stfld System.Boolean playerHitReactions/<enableWeaponImpactState>c__Iterator4::$disposing
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 playerHitReactions/<enableWeaponImpactState>c__Iterator4::$PC
+    IL_000e: ret
+
+=== playerHitReactions/<enableWeaponImpactState>c__Iterator4::Reset ===
+    IL_0000: newobj System.Void System.NotSupportedException::.ctor()
+    IL_0005: throw
+
+=== playerHitReactions/<enableTreeImpactState>c__Iterator5::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void System.Object::.ctor()
+    IL_0006: ret
+
+=== playerHitReactions/<enableTreeImpactState>c__Iterator5::MoveNext ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 playerHitReactions/<enableTreeImpactState>c__Iterator5::$PC
+    IL_0006: stloc.0
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 playerHitReactions/<enableTreeImpactState>c__Iterator5::$PC
+    IL_000e: ldloc.0
+    IL_000f: switch IL_0021,IL_0040
+    IL_001c: br IL_0047
+    IL_0021: ldarg.0
+    IL_0022: ldsfld UnityEngine.WaitForSeconds YieldPresets::WaitPointThreeSeconds
+    IL_0027: stfld System.Object playerHitReactions/<enableTreeImpactState>c__Iterator5::$current
+    IL_002c: ldarg.0
+    IL_002d: ldfld System.Boolean playerHitReactions/<enableTreeImpactState>c__Iterator5::$disposing
+    IL_0032: brtrue.s IL_003b
+    IL_0034: ldarg.0
+    IL_0035: ldc.i4.1
+    IL_0036: stfld System.Int32 playerHitReactions/<enableTreeImpactState>c__Iterator5::$PC
+    IL_003b: br IL_0049
+    IL_0040: ldarg.0
+    IL_0041: ldc.i4.m1
+    IL_0042: stfld System.Int32 playerHitReactions/<enableTreeImpactState>c__Iterator5::$PC
+    IL_0047: ldc.i4.0
+    IL_0048: ret
+    IL_0049: ldc.i4.1
+    IL_004a: ret
+
+=== playerHitReactions/<enableTreeImpactState>c__Iterator5::System.Collections.Generic.IEnumerator<object>.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object playerHitReactions/<enableTreeImpactState>c__Iterator5::$current
+    IL_0006: ret
+
+=== playerHitReactions/<enableTreeImpactState>c__Iterator5::System.Collections.IEnumerator.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object playerHitReactions/<enableTreeImpactState>c__Iterator5::$current
+    IL_0006: ret
+
+=== playerHitReactions/<enableTreeImpactState>c__Iterator5::Dispose ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.1
+    IL_0002: stfld System.Boolean playerHitReactions/<enableTreeImpactState>c__Iterator5::$disposing
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 playerHitReactions/<enableTreeImpactState>c__Iterator5::$PC
+    IL_000e: ret
+
+=== playerHitReactions/<enableTreeImpactState>c__Iterator5::Reset ===
+    IL_0000: newobj System.Void System.NotSupportedException::.ctor()
+    IL_0005: throw
+
+=== playerHitReactions/<enableWeaponBreakState>c__Iterator6::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void System.Object::.ctor()
+    IL_0006: ret
+
+=== playerHitReactions/<enableWeaponBreakState>c__Iterator6::MoveNext ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 playerHitReactions/<enableWeaponBreakState>c__Iterator6::$PC
+    IL_0006: stloc.0
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 playerHitReactions/<enableWeaponBreakState>c__Iterator6::$PC
+    IL_000e: ldloc.0
+    IL_000f: switch IL_0021,IL_0040
+    IL_001c: br IL_0047
+    IL_0021: ldarg.0
+    IL_0022: ldsfld UnityEngine.WaitForSeconds YieldPresets::WaitPointFiveSeconds
+    IL_0027: stfld System.Object playerHitReactions/<enableWeaponBreakState>c__Iterator6::$current
+    IL_002c: ldarg.0
+    IL_002d: ldfld System.Boolean playerHitReactions/<enableWeaponBreakState>c__Iterator6::$disposing
+    IL_0032: brtrue.s IL_003b
+    IL_0034: ldarg.0
+    IL_0035: ldc.i4.1
+    IL_0036: stfld System.Int32 playerHitReactions/<enableWeaponBreakState>c__Iterator6::$PC
+    IL_003b: br IL_0049
+    IL_0040: ldarg.0
+    IL_0041: ldc.i4.m1
+    IL_0042: stfld System.Int32 playerHitReactions/<enableWeaponBreakState>c__Iterator6::$PC
+    IL_0047: ldc.i4.0
+    IL_0048: ret
+    IL_0049: ldc.i4.1
+    IL_004a: ret
+
+=== playerHitReactions/<enableWeaponBreakState>c__Iterator6::System.Collections.Generic.IEnumerator<object>.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object playerHitReactions/<enableWeaponBreakState>c__Iterator6::$current
+    IL_0006: ret
+
+=== playerHitReactions/<enableWeaponBreakState>c__Iterator6::System.Collections.IEnumerator.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object playerHitReactions/<enableWeaponBreakState>c__Iterator6::$current
+    IL_0006: ret
+
+=== playerHitReactions/<enableWeaponBreakState>c__Iterator6::Dispose ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.1
+    IL_0002: stfld System.Boolean playerHitReactions/<enableWeaponBreakState>c__Iterator6::$disposing
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 playerHitReactions/<enableWeaponBreakState>c__Iterator6::$PC
+    IL_000e: ret
+
+=== playerHitReactions/<enableWeaponBreakState>c__Iterator6::Reset ===
+    IL_0000: newobj System.Void System.NotSupportedException::.ctor()
+    IL_0005: throw
+
+=== playerHitReactions/<enableMpRenderers>c__Iterator7::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void System.Object::.ctor()
+    IL_0006: ret
+
+=== playerHitReactions/<enableMpRenderers>c__Iterator7::MoveNext ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 playerHitReactions/<enableMpRenderers>c__Iterator7::$PC
+    IL_0006: stloc.0
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 playerHitReactions/<enableMpRenderers>c__Iterator7::$PC
+    IL_000e: ldloc.0
+    IL_000f: switch IL_0025,IL_0044,IL_00a5
+    IL_0020: br IL_00ac
+    IL_0025: ldarg.0
+    IL_0026: ldsfld UnityEngine.WaitForSeconds YieldPresets::WaitTwoSeconds
+    IL_002b: stfld System.Object playerHitReactions/<enableMpRenderers>c__Iterator7::$current
+    IL_0030: ldarg.0
+    IL_0031: ldfld System.Boolean playerHitReactions/<enableMpRenderers>c__Iterator7::$disposing
+    IL_0036: brtrue.s IL_003f
+    IL_0038: ldarg.0
+    IL_0039: ldc.i4.1
+    IL_003a: stfld System.Int32 playerHitReactions/<enableMpRenderers>c__Iterator7::$PC
+    IL_003f: br IL_00ae
+    IL_0044: ldsfld camFollowHead TheForest.Utils.LocalPlayer::CamFollowHead
+    IL_0049: ldfld System.Boolean camFollowHead::flying
+    IL_004e: brfalse IL_0058
+    IL_0053: br IL_00ac
+    IL_0058: ldarg.0
+    IL_0059: ldc.i4.2
+    IL_005a: call syncPlayerRenderers syncPlayerRenderers::Create(Bolt.GlobalTargets)
+    IL_005f: stfld syncPlayerRenderers playerHitReactions/<enableMpRenderers>c__Iterator7::<ev>__0
+    IL_0064: ldarg.0
+    IL_0065: ldfld syncPlayerRenderers playerHitReactions/<enableMpRenderers>c__Iterator7::<ev>__0
+    IL_006a: ldarg.0
+    IL_006b: ldfld playerHitReactions playerHitReactions/<enableMpRenderers>c__Iterator7::$this
+    IL_0070: call UnityEngine.Transform UnityEngine.Component::get_transform()
+    IL_0075: callvirt !!0 UnityEngine.Component::GetComponent<BoltEntity>()
+    IL_007a: callvirt System.Void syncPlayerRenderers::set_target(BoltEntity)
+    IL_007f: ldarg.0
+    IL_0080: ldfld syncPlayerRenderers playerHitReactions/<enableMpRenderers>c__Iterator7::<ev>__0
+    IL_0085: callvirt System.Void Bolt.Event::Send()
+    IL_008a: ldarg.0
+    IL_008b: ldnull
+    IL_008c: stfld System.Object playerHitReactions/<enableMpRenderers>c__Iterator7::$current
+    IL_0091: ldarg.0
+    IL_0092: ldfld System.Boolean playerHitReactions/<enableMpRenderers>c__Iterator7::$disposing
+    IL_0097: brtrue.s IL_00a0
+    IL_0099: ldarg.0
+    IL_009a: ldc.i4.2
+    IL_009b: stfld System.Int32 playerHitReactions/<enableMpRenderers>c__Iterator7::$PC
+    IL_00a0: br IL_00ae
+    IL_00a5: ldarg.0
+    IL_00a6: ldc.i4.m1
+    IL_00a7: stfld System.Int32 playerHitReactions/<enableMpRenderers>c__Iterator7::$PC
+    IL_00ac: ldc.i4.0
+    IL_00ad: ret
+    IL_00ae: ldc.i4.1
+    IL_00af: ret
+
+=== playerHitReactions/<enableMpRenderers>c__Iterator7::System.Collections.Generic.IEnumerator<object>.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object playerHitReactions/<enableMpRenderers>c__Iterator7::$current
+    IL_0006: ret
+
+=== playerHitReactions/<enableMpRenderers>c__Iterator7::System.Collections.IEnumerator.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object playerHitReactions/<enableMpRenderers>c__Iterator7::$current
+    IL_0006: ret
+
+=== playerHitReactions/<enableMpRenderers>c__Iterator7::Dispose ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.1
+    IL_0002: stfld System.Boolean playerHitReactions/<enableMpRenderers>c__Iterator7::$disposing
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 playerHitReactions/<enableMpRenderers>c__Iterator7::$PC
+    IL_000e: ret
+
+=== playerHitReactions/<enableMpRenderers>c__Iterator7::Reset ===
+    IL_0000: newobj System.Void System.NotSupportedException::.ctor()
+    IL_0005: throw
+
+=== playerHitReactions/<disableMpRenderers>c__Iterator8::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void System.Object::.ctor()
+    IL_0006: ret
+
+=== playerHitReactions/<disableMpRenderers>c__Iterator8::MoveNext ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 playerHitReactions/<disableMpRenderers>c__Iterator8::$PC
+    IL_0006: ldarg.0
+    IL_0007: ldc.i4.m1
+    IL_0008: stfld System.Int32 playerHitReactions/<disableMpRenderers>c__Iterator8::$PC
+    IL_000d: brtrue IL_0017
+    IL_0012: br IL_0017
+    IL_0017: ldc.i4.0
+    IL_0018: ret
+
+=== playerHitReactions/<disableMpRenderers>c__Iterator8::System.Collections.Generic.IEnumerator<object>.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object playerHitReactions/<disableMpRenderers>c__Iterator8::$current
+    IL_0006: ret
+
+=== playerHitReactions/<disableMpRenderers>c__Iterator8::System.Collections.IEnumerator.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object playerHitReactions/<disableMpRenderers>c__Iterator8::$current
+    IL_0006: ret
+
+=== playerHitReactions/<disableMpRenderers>c__Iterator8::Dispose ===
+    IL_0000: ret
+
+=== playerHitReactions/<disableMpRenderers>c__Iterator8::Reset ===
+    IL_0000: newobj System.Void System.NotSupportedException::.ctor()
+    IL_0005: throw
+
+
+# 86 match(es)

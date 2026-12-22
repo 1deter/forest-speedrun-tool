@@ -22,6 +22,8 @@ repeating becomes a journey in `tests/e2e/`.
    scripts/loop.py lock take game --by <you> --wait 1800` - held by
    someone else, it says who and since when; free it at step 7 (`loop.py
    lock release game --by <you>`). docs/areas/workflow.md *Shared locks*.
+   A second tester runs beside the first on a test copy: docs/bridge.md
+   *Two games at once*, read it before the first call.
 
 1. **The game**: `status` (running? bridge on? version?). Not the
    build under test: check out its commit or tag (a worktree), close the

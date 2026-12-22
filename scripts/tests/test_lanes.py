@@ -10,6 +10,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
@@ -259,6 +260,90 @@ class Locks(unittest.TestCase):
         self.assertEqual(L.release_lock("game", "lane-2", force=True)["holder"], "forest-tester")
         self.assertIsNone(L.lock_info("game"))
         self.assertIsNone(L.release_lock("game", "x"))
+
+    def test_alone_waits_for_the_other_game_and_stops_its_next_take(self):
+        L.take("game", "tester-1")
+        L.take("game-2", "tester-2")
+        steps = []
+
+        def tester_2(_):  # while tester 1 waits: told on a refresh, frees, and cannot start again
+            if not steps:
+                L.take("game-2", "tester-2", say=steps.append)
+                L.release_lock("game-2", "tester-2")
+                with self.assertRaises(L.LoopError):
+                    L.take("game-2", "tester-2", say=steps.append)
+        self.assertTrue(L.take("alone", "tester-1", wait=60, say=self.said.append, sleep=tester_2))
+        self.assertIn("STOP SOON: tester-1", steps[0])
+        self.assertIn("game-2 lock is held by tester-2", self.said[0])
+        self.assertFalse(L.take("game", "tester-1"))  # its own game goes on
+        L.release_lock("alone", "tester-1")
+        self.assertTrue(L.take("game-2", "tester-2"))
+
+    def test_game_in_a_copy_s_checkout_is_the_copy_s_lock(self):
+        import game_root
+        real = game_root.game_root
+        copy = tempfile.mkdtemp(prefix="copy-")
+        self.addCleanup(shutil.rmtree, copy, True)
+        with open(os.path.join(copy, game_root.COPY_MARKER), "w", encoding="utf-8") as f:
+            f.write("2")
+        game_root.game_root = lambda *a: copy
+        try:
+            self.assertEqual(L.main(["lock", "take", "game", "--by", "tester-2"]), 0)
+        finally:
+            game_root.game_root = real
+        self.assertEqual(L.lock_info("game-2")["holder"], "tester-2")
+        self.assertIsNone(L.lock_info("game"))
+
+    def test_a_killed_wait_for_alone_blocks_nobody_and_a_retry_starts_anew(self):
+        with open(L.lock_path("alone"), "w", encoding="utf-8") as f:
+            json.dump({"holder": "tester-1", "since": "x", "pid": 99999999}, f)
+        with mock.patch.object(L, "pid_alive", lambda pid: pid == os.getpid()):
+            self.assertTrue(L.take("game-2", "tester-2"))
+            with self.assertRaises(L.LoopError):  # the retry times out: freed, not left behind
+                L.take("alone", "tester-1", say=self.said.append)
+        self.assertIsNone(L.lock_info("alone"))
+
+    def test_alone_counts_its_age_from_the_grant(self):
+        L.take("game-2", "tester-2")
+
+        def an_hour_later(_):
+            self.assertEqual(L.lock_info("alone")["pid"], os.getpid())
+            old = L.time_now() - 3600
+            os.utime(L.lock_path("alone"), (old, old))
+            L.release_lock("game-2", "tester-2")
+        self.assertTrue(L.take("alone", "tester-1", wait=60, say=self.said.append, sleep=an_hour_later))
+        info = L.lock_info("alone")
+        self.assertIsNone(info["pid"])
+        self.assertLess(info["age"], 60)
+
+    def test_a_holder_s_own_stale_game_lock_does_not_pass_alone(self):
+        L.take("game-2", "tester-2")
+        old = L.time_now() - L.LOCK_MAX["game-2"] - 60
+        os.utime(L.lock_path("game-2"), (old, old))
+        self.assertTrue(L.take("alone", "tester-1"))
+        with self.assertRaises(L.LoopError):
+            L.take("game-2", "tester-2", say=self.said.append)
+
+    def test_a_take_after_the_holder_s_killed_e2e_is_its_own(self):
+        with open(L.lock_path("game-2"), "w", encoding="utf-8") as f:
+            json.dump({"holder": "tester-2", "since": "x", "pid": 99999999}, f)
+        with mock.patch.object(L, "pid_alive", lambda pid: pid == os.getpid()):
+            self.assertTrue(L.take("game-2", "tester-2", say=self.said.append))
+            self.assertIsNone(L.lock_info("game-2")["pid"])
+            with self.assertRaises(L.LoopError):
+                L.take("alone", "tester-1", say=self.said.append)
+
+    def test_alone_that_runs_out_of_time_is_freed(self):
+        L.take("game-2", "tester-2")
+        with self.assertRaises(L.LoopError):
+            L.take("alone", "tester-1", say=self.said.append)
+        self.assertIsNone(L.lock_info("alone"))
+
+    def test_a_game_waits_for_alone_to_end(self):
+        L.take("alone", "tester-1")
+        self.assertTrue(L.take("game-2", "tester-2", wait=60, say=self.said.append,
+                               sleep=lambda s: L.release_lock("alone", "tester-1")))
+        self.assertIn("alone lock is held by tester-1", self.said[0])
 
     def test_a_dead_holder_s_lock_is_taken_over(self):
         path = L.lock_path("game")

@@ -998,12 +998,17 @@ function problemsView(data) {
 function runnersView(list) {
   if (!list.length) return el("p", { class: "empty" }, "No runners registered yet.");
   const rows = el("tbody");
+  // Entries with the same name, the only ones offered for a join.
+  const twins = r => !r.name || r.banned ? [] : list.filter(t => t !== r && !t.banned && t.name.toLowerCase() === r.name.toLowerCase());
   function render() {
     rows.replaceChildren(...list.map(r => {
       const a = actions(
         el("button", { class: "chip", onclick: () => act(a.say, "POST", "/runners/" + r.id + (r.banned ? "/unban" : "/ban"), () => { r.banned = !r.banned; render(); }) }, r.banned ? "Unban" : "Ban"),
         r.hasToken ? confirmButton("Reset token", "Click again: they re-register on their next upload",
-          () => act(a.say, "POST", "/runners/" + r.id + "/reset-token", () => { r.hasToken = false; render(); })) : null);
+          () => act(a.say, "POST", "/runners/" + r.id + "/reset-token", () => { r.hasToken = false; render(); })) : null,
+        // The same person registered again after losing their token: this entry's runs go to the picked one (T-1059).
+        ...twins(r).map(t => confirmButton("Join into " + t.id, "Click again: " + r.runs + " run(s) move, this entry goes for good",
+          () => act(a.say, "POST", "/runners/" + r.id + "/merge/" + t.id, () => { t.runs += r.runs; list.splice(list.indexOf(r), 1); render(); }))));
       return el("tr", null,
         el("td", { class: "name" }, r.name || "(no name)", el("span", { class: "tag mono" }, r.id),
           r.banned ? el("span", { class: "tag bad" }, "banned") : null, r.hasToken ? null : el("span", { class: "tag" }, "token reset"), a.box),

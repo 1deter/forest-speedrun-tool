@@ -65,6 +65,45 @@ namespace ForestOverlay.Data
             else if (heapDelta < 0) _gcHits[slot]++;
         }
 
+        // The long calls with the frame each ran in, so one hitch can be
+        // told by name; the oldest go when the ring is full.
+        private const int LongCap = 1024;
+        private readonly int[] _longFrame = new int[LongCap];
+        private readonly int[] _longSlot = new int[LongCap];
+        private readonly long[] _longTicks = new long[LongCap];
+        private int _longNext, _longCount;
+
+        public void RecordLong(int frame, int slot, long ticks)
+        {
+            _longFrame[_longNext] = frame;
+            _longSlot[_longNext] = slot;
+            _longTicks[_longNext] = ticks;
+            _longNext = (_longNext + 1) % LongCap;
+            if (_longCount < LongCap) _longCount++;
+        }
+
+        /// A frame's `top` costliest methods among its long calls:
+        /// "X.MoveNext 120 ms x2, Y.Update 14 ms"; "" when it had none.
+        /// A method that ran another holds the other's time too.
+        public string LongIn(int frame, long tickFrequency, int top)
+        {
+            long[] sum = new long[_count];
+            int[] calls = new int[_count];
+            for (int i = 0; i < _longCount; i++)
+            {
+                if (_longFrame[i] != frame || _longSlot[i] < 0 || _longSlot[i] >= _count) continue;
+                sum[_longSlot[i]] += _longTicks[i];
+                calls[_longSlot[i]]++;
+            }
+            int[] order = Ranked(sum, top);
+            StringBuilder sb = new StringBuilder();
+            for (int k = 0; k < order.Length; k++)
+                sb.Append(k > 0 ? ", " : "").Append(_names[order[k]]).Append(' ')
+                  .Append((sum[order[k]] * 1000.0 / tickFrequency).ToString("0")).Append(" ms")
+                  .Append(calls[order[k]] > 1 ? " x" + calls[order[k]] : "");
+            return sb.ToString();
+        }
+
         public void Reset()
         {
             for (int i = 0; i < _count; i++)

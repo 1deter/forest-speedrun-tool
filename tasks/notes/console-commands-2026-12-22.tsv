@@ -1,0 +1,186 @@
+command	method	param	arg_used	words	lowercases_arg	number	parse	usage_text	note
+toggleworkscheduler	_toggleWorkScheduler	String	yes	toggle on off	yes	no		toggleWorkScheduler <on|off|toggle|>	
+togglecullinggrid	_toggleCullingGrid	String	yes	toggle on off	yes	no		toggleCullingGrid <on|off|toggle|>	
+wsscaling	_wsscaling	String	yes	off on	no	no		wsscaling <on|off>	
+lodmanagerscaling	_LODManagerScaling	String	yes	toggle off on	yes	no		LODManagerScaling <on|off>	
+devicedebuginformation	_deviceDebugInformation	String	yes	on off	no	no		deviceDebugInformation <on|off>	
+instancingtestspawn	_instancingTestSpawn	String	yes		no	int+float	TryParse	instancingTestSpawn <amount> <scaleX> <scaleY> <scaleZ>	
+cavelight	_caveLight	String	yes	on off	yes	no		cavelight <on|off>	
+allowsunshine	_allowSunshine	String	yes	on off	yes	no		allowSunshine <on|off>	
+allowculling	_allowCulling	String	yes	on off	yes	no		allowCulling <on|off>	
+allowdepthbuffer	_allowDepthBuffer	String	yes	on off	yes	no		allowDepthBuffer <on|off>	
+allowpostprocessing	_allowPostProcessing	String	yes	on off	yes	no		allowPostProcessing <on|off>	
+forcerenderingpath	_forceRenderingPath	String	yes	VERTEXLIT FORWARD DEFERREDLIGHTING DEFERREDSHADING USEPLAYERSETTINGS	yes	no		forceRenderingPath <VertexLit|Forward|DeferredLighting|DeferredShading|UsePlayerSettings>	
+setvrrenderscale	_setVrRenderScale	String	yes		no	float	TryParse	setVrRenderScale <value>	
+help	_help	Object	no		no	no			
+clear	_clear	Object	no		no	no			
+toggleplayerstats	_togglePlayerStats	Object	no		no	no			
+toggleoverlay	_toggleOverlay	Object	no		no	no			
+reporterrorsnow	_reporterrorsnow	String	yes		no	no			
+reportwarningsnow	_reportwarningsnow	String	yes		no	no			
+reportlogsnow	_reportlogsnow	String	yes		no	no			
+spawnitem	_spawnitem	String	yes		yes	int	TryParse	spawnitem <itemName|itemId>	
+spawnanimal	_spawnanimal	String	yes	rabbit lizard deer turtle tortoise raccoon squirrel boar crocodile	no	no			list in spawnAnAnimal; exact case
+spawnanimalquiet	_spawnanimalquiet	String	yes	rabbit lizard deer turtle tortoise raccoon squirrel boar crocodile	no	no			list in spawnAnAnimal; exact case
+spawnmutant	_spawnmutant	String	yes	male female female_skinny male_skinny pale pale_skinny fireman vags armsy baby fat skinnedMale	no	no			
+spawnregularfamily	_spawnRegularFamily	Transform	yes		no	no			works with no argument only (a string cannot become a Transform)
+spawnpaintedfamily	_spawnPaintedFamily	Transform	yes		no	no			works with no argument only (a string cannot become a Transform)
+spawnskinnedfamily	_spawnSkinnedFamily	Transform	yes		no	no			works with no argument only (a string cannot become a Transform)
+spawnskinnyfamily	_spawnSkinnyFamily	Transform	yes		no	no			works with no argument only (a string cannot become a Transform)
+count	_count	String	yes		no	no		count <ComponentName>	
+counttag	_counttag	String	yes		no	no		counttag <tag>	
+enablego	_enablego	String	yes		no	no		enablego <GameObjectName>	
+disablego	_disablego	String	yes		no	no		disablego <GameObjectName>	
+togglego	_togglego	String	yes		no	no		togglego <GameObjectName>	
+destroy	_destroy	String	yes		no	no		destroy <GameObjectName>	
+save	_save	Object	no		no	no			
+listitems	_listitems	Object	no		no	no			
+additem	_additem	String	yes		yes	int	TryParse	additem <itemName|itemId>	
+removeitem	_removeitem	String	yes		yes	int	TryParse	removeitem <itemName|itemId>	
+spawnpickup	_spawnpickup	String	yes		yes	int	TryParse	spawnpickup <itemName|itemId>	
+spawnallpickups	_spawnAllPickups	Object	no		no	no			
+addallitems	_addAllItems	Object	no		no	no			
+listclothing	_listClothing	String	no		no	no			
+removeallitems	_removeAllItems	Object	no		no	no			
+addallstoryitems	_addAllStoryItems	Object	no		no	no			
+removeallstoryitems	_removeAllStoryItems	Object	no		no	no			
+sheenallitems	_sheenAllItems	Object	no		no	no			
+infection	_infection	String	yes	on off	no	no		bloodInfection <on|off>	
+faststart	_fastStart	String	yes	on off	no	no		faststart <on|off>	
+decaynextmeat	_decaynextmeat	Object	no		no	no			
+veganmode	_veganmode	String	yes	on off	no	no		veganmode <on|off>	
+loghack	_loghack	String	yes	on off	no	no		loghack <on|off>	
+itemhack	_itemhack	String	yes	on off	no	no		itemhack <on|off>	
+energyhack	_energyhack	String	yes	on off	no	no		energyhack <on|off>	
+antialiasing	_antialiasing	String	yes	toggle on off	no	no		antialiasing <on|off|toggle>	
+ambientocclusion	_ambientocclusion	String	yes	toggle on off	no	no		ambientocclusion <on|off|toggle>	
+motionblur	_motionblur	String	yes	toggle on off	no	no		motionblur <on|off|toggle>	
+godmode	_godmode	String	yes	toggle off on	no	no		godmode <on|off>	
+cancelallghosts	_cancelallghosts	Object	no		no	no			
+selectblueprint	_selectBlueprint	String	yes	BuildingTypes enum name	no	no			Enum.Parse ignoring case; names in the note
+buildallghosts	_buildallghosts	Object	no		no	no			
+placebuiltobjects	_placebuiltobjects	String	yes		no	int	Parse	placebuiltobjects [name] [number]	
+placeallghosts	_placeallghosts	Object	no		no	no			
+buildhack	_buildhack	String	yes	toggle off on	no	no		buildhack <on|off>	
+survival	_survival	String	yes	on off	no	no		survival <on|off>	
+unlimitedhairspray	_unlimitedHairspray	String	yes	on off	no	no		unlimitedHairspray <on|off>	
+workscheduler	_workscheduler	String	yes	try notry	no	no		workscheduler <try|notry>	
+pmactivestatelabels	_pmActiveStateLabels	String	yes	on off	no	no		pmActiveStateLabels <on|off>	
+timescale	_timescale	String	yes		no	float	TryParse	timescale <scale>	
+gametimescale	_gametimescale	String	yes		no	float	TryParse	gametimescale <scale>	
+hitlocalplayer	_hitlocalplayer	String	yes		no	int	TryParse	hitlocalplayer <amount>	
+killlocalplayer	_killlocalplayer	Object	no		no	no			
+killmefast	_killmefast	Object	no		no	no			
+revivelocalplayer	_revivelocalplayer	Object	no		no	no			
+setexitedendgame	_setExitedEndGame	String	yes	on off	yes	no		setExitedEndGame <on|off>	
+setskill	_setSkill	String	yes	runtime|lungtime|ath <float>	yes	float	TryParse	setSkill <runTime/lungTime/ath> <amount>	first word ignores case
+setstat	_setstat	String	yes	full; sanity|strength|weight <float>; Health|Stamina|Energy|Fullness|BatteryCharge <float>	yes	float	TryParse	setstat <Health/Stamina/Energy/Fullness/BatteryCharge/Sanity> <amount>	the first four ignore case; anything else is a PlayerStats field name, exact case (any float / int field works)
+stewcomboverbose	_StewComboVerbose	String	yes	on off	no	no		StewComboVerbose <on|off>	
+setrainbonus	_setrainbonus	String	yes		no	int	TryParse	setrainbonus <value> (current=	
+getgamemode	_getGameMode	String	no		no	no			
+setgamemode	_setGameMode	String	yes	standard mod creative	yes	no		setgamemode <standard|creative|mod>	
+setdifficultymode	_setDifficultyMode	String	yes	peaceful normal hard hardsurvival	yes	no		setdifficultymode <peaceful|normal|hard|hardsurvival>	
+setplayervariation	_setPlayerVariation	String	yes		no	int	TryParse	setPlayerVariation <VariationNum>	
+setplayertshirtmat	_setPlayerTShirtMat	String	yes		no	int	TryParse	setPlayerTShirtMat <BodyNum>	
+setvariationextra	_setVariationExtra	String	yes	PlayerCloting enum name	no	no		setVariationExtra <None|Jacket>	Enum.Parse, exact case; the usage text says None|Jacket, but the enum has no None (Default)
+addclothingbyid	_addClothingById	String	yes		no	int	TryParse	addClothingById <ID>	
+addclothingoutfitrandom	_addClothingOutfitRandom	String	no		no	no			
+joinsteamlobby	_joinSteamLobby	String	yes		no	ulong	TryParse	joinSteamLobby <ID>	
+findpassenger	_findPassenger	String	yes		no	int	TryParse	findPassenger <ID>	
+runmacro	_runMacro	String	yes		no	no		runMacro <macro name>	
+follow	_follow	String	yes		no	no		follow <GameObjectName>	
+followstop	_followStop	String	no		no	no			
+goto	_goto	String	yes	<object name> or <x> <y> <z>	no	float	TryParse	goto <GameObjectName>	whole argument is matched against active GameObject names, ignoring case; then three floats
+gototag	_gototag	String	yes		no	no		gototag <GameObjectTag>	
+gotoenemy	_gotoEnemy	Object	no		no	no			
+sendmessageto	_sendMessageTo	String	yes	player <message>; <object name> <message>	yes	no		sendMessageTo <targetName> <message>	
+profilersnapshot	_profilersnapshot	Object	no		no	no			
+profilersample	_profilersample	String	yes	on off	no	no		profilersample <on|off>	
+unloadunusedassets	_unloadUnusedAssets	Object	no		no	no			
+filteraudio	_filteraudio	String	yes	<words>	yes	no			no argument clears the filter
+eval	_eval	String	yes	<C# expression body>	no	no			compiles C# at runtime
+refreshentities	_refreshEntities	String	no		no	no			
+listactiveentities	_listActiveEntities	String	no		no	no			
+checkfrozenentities	_checkFrozenEntities	String	no		no	no			
+checkattachedentities	_checkAttachedEntities	String	no		no	no			
+detachfrozenentities	_detachFrozenEntities	String	no		no	no			
+spawnenemy	_spawnenemy	String	yes	worm male_skinny female_skinny skinny_pale male female fireman dynamiteman pale armsy vags baby fat girl	no	no		spawnenemy <male_skinny | female_skinny | skinny_pale | male | female | fireman | pale | armsy | vags | baby | fat | girl>	
+killclosestenemy	_killclosestenemy	String	no		no	no			
+knockdownclosestenemy	_knockDownclosestenemy	String	no		no	no			
+killclosestanimal	_killclosestanimal	String	no		no	no			
+greebledrockscollision	_greebledRocksCollision	String	yes	on off	no	no			
+revealcavemap	_revealCaveMap	String	no		no	no			
+fakehitplayer	_fakeHitPlayer	String	no		no	no			
+killallenemies	_killallenemies	String	no		no	no			
+killallworms	_killAllWorms	String	no		no	no			
+killallanimals	_killallanimals	String	no		no	no			
+killendboss	_killEndBoss	String	no		no	no			
+resetallenemies	_resetAllEnemies	String	no		no	no			
+speedyrun	_speedyrun	String	yes	on off	no	no			
+vrfps	_vrFps	String	no		no	no			
+poison	_poison	String	no		no	no			
+checkexitmenu	_checkExitMenu	String	no		no	no			
+enemies	_enemies	String	yes	toggle off on	no	no		enemies <on|off>	
+debugvignettecontroller	_debugVignetteController	String	no		no	no			
+refreshvignettecontroller	_refreshVignetteController	String	no		no	no			
+setwindintensity	_setWindIntensity	String	yes	<float>	no	float	Parse		has an "off" check, but Single.Parse runs first, so "off" throws
+resetinputaxes	_resetInputAxes	none	no		no	no			takes no parameter, the console always passes one: Invoke throws, never runs from a typed line
+profile	_profile	String	yes	a off	no	no		profile <A|off>	usage text says A, the code compares with lower-case a
+motionblursamples	_motionblurSamples	String	yes		no	int	Parse		
+setshadowlevel	_setShadowLevel	String	yes	0-5	no	int	Parse		other numbers change no level
+setdrawdistance	_setDrawDistance	String	yes	0-5	no	int	Parse		other numbers change nothing
+terrainpixelerror	_terrainPixelError	String	yes		no	float	Parse		
+togglevsync	_toggleVSync	String	no		no	no			
+togglefpsdisplay	_toggleFPSDisplay	String	no		no	no			
+toggleocclusionculling	_toggleOcclusionCulling	String	no		no	no			
+terrainrender	_terrainRender	String	yes	off on	no	no		terrainRender <on|off>	
+physics30fps	_physics30Fps	String	yes	on off	no	no		terrainRender <on|off>	
+targetframerate	_targetFrameRate	String	yes		no	int	Parse		
+invisible	_invisible	String	yes	off on	no	no			
+playernetanimator	_playernetanimator	String	yes	off on	no	no		playernetanimator <on|off>	
+capsulemode	_capsulemode	String	yes	on off	no	no		capsulemode <on|off>	
+animals	_animals	String	yes	toggle off on	no	no		animals <on|off>	
+spawndebugenemy	_spawnDebugEnemy	String	no		no	no			
+netanimator	_netAnimator	String	yes	on off	no	no		netAnimator <on|off>	
+netdebuglod	_netDebugLod	String	yes	on off	no	no		netReduceLod <on|off>	
+netskinnedbones	_netSkinnedBones	String	yes	1 2 4	no	no			
+netspawnplayer	_netSpawnPlayer	String	no		no	no			
+netsetdefaultmaterial	_netSetDefaultMaterial	String	no		no	no			
+birds	_birds	String	yes	off on	no	no		birds <on|off>	
+astar	_astar	String	yes	off on	no	no		astar <on|off>	
+userigidbodyrotation	_useRigidBodyRotation	String	yes	on off	no	no		useRigidBodyRotation <on|off>	
+setcurrentday	_setCurrentDay	String	yes		no	int	Parse		
+advanceday	_advanceday	String	no		no	no			
+checkday	_checkDay	String	no		no	no			
+forcerain	_forcerain	String	yes	light medium heavy cloud sunny storm	yes	int	TryParse	forcerain <[rainDice]|light|medium|heavy|cloud|sunny>	matched on the first 3 letters (Contains); no argument = random 2-4; storm and sunny both = 6
+showgamestats	_showgamestats	Object	no		no	no			
+plantallgardens	_plantallgardens	Object	no		no	no			
+growalldirtpiles	_growalldirtpiles	Object	no		no	no			
+togglesheenbillboards	_togglesheenbillboards	String	yes	on off	no	no		togglesheenbillboards <on|off>	
+inspectgo	_inspectgo	String	yes	<object name>	no	no		inspectgo <gameObjectName>	writes inspectgo_<name>.txt next to the game
+loaddebugconsolemod	_loadDebugConsoleMod	String	yes	<file path>	yes	no			loads a DLL and adds its public static _methods as commands (the ToLower is on their names)
+getlayerculldistance	_getlayerculldistance	String	yes		no	no		getlayerculldistance <layerName>	
+setlayerculldistance	_setlayerculldistance	String	yes		no	int	TryParse	setlayerculldistance <layerName> <distance>	
+showworldposfor	_showworldposfor	String	yes		no	no		showworldposfor <ObjectType>	
+hideworldposfor	_hideworldposfor	String	yes		no	no		hideworldposfor <ObjectType>	
+clearsaveslot	_clearsaveslot	String	yes	all; sp <int>; mp <int>	yes	int	TryParse	clearsaveslot <sp|mp|all> <slotNum>	DELETES SAVES
+cutdowntrees	_cutdowntrees	String	yes	count; <int>; <int>%	no	int	TryParse	cutdowntrees <count|[percent]|[amount]>	a negative amount regrows
+coopsweepgrid	_coopSweepGrid	String	no		no	no			
+cutgrass	_cutgrass	String	yes		no	int	Parse		
+debugfulldamage	_debugFullDamage	String	no		no	no			
+growgrass	_growgrass	String	yes		no	int	Parse	growgrass <radius> <grassLayer> <grassAmount>	
+clearallsettings	_clearallsettings	Object	no		no	no			CLEARS PLAYER SETTINGS
+testeventmask	_testeventmask	Object	no		no	no			
+dumplobbyinfo	_dumplobbyinfo	Object	no		no	no			
+gccollect	_gccollect	Object	no		no	no			
+logtextures	_logTextures	String	yes	<float>	no	float	TryParse	logTextures [interval in seconds] i.e. logTextures 2	interval in seconds
+loadlevel	_loadlevel	String	yes		no	int	TryParse	loadlevel <levelNum>	
+addmemory	_addmemory	String	yes	clear; <int>	no	int	Parse		
+resetstatsandachievements	_resetStatsAndAchievements	String	yes	all; <achievement name>	yes	no		resetStatsAndAchievements <all|ACHIEVEMENT_NAME>	RESETS STEAM STATS / ACHIEVEMENTS
+achievementloglevel	_achievementLogLevel	String	yes	none log error all	yes	no		achievementLogLevel <none|log|error|all>	
+diagrenderers	_diagRenderers	String	yes	all	no	no			anything else = visible renderers only; writes a file next to the game
+togglelowershadowsatextremelightangles	_toggleLowerShadowsAtExtremeLightAngles	String	yes	on off	yes	no		toggleLowerShadowsAtExtremeLightAngles <on|off|>	no argument = toggle
+scioneyeadaption	_scionEyeAdaption	String	yes	on off	no	no		scioneyeadaption <on|off>	
+allowasync	_allowAsync	String	yes	on off	no	no		allowAsync <on|off>	
+lightingtimeofdayoverride	_lightingTimeOfDayOverride	String	yes	off morning noon sunset night; HH:MM	yes	int	TryParse	lightingTimeOfDayOverride <off|morning|noon|sunset|night|HH:MM> (currently=	
+buildermode	_buildermode	String	yes	on off	no	no		buildermode <on|off>	

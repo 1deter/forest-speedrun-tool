@@ -1,0 +1,12 @@
+pile before: 10, cash coins in the bag [0, 0]
+after taking: 0, bag [19, 205]
+spot s-79a9439c4732, 2 s on the pile has 0
+== new launch, Slot 1 loaded
+pile 2 s on: 0, 10 s on: 0; frames ['5169', '5653', '8537']; bag [19, 205]
+[Info   :ForestOverlay] Spikes: 26 frame(s) of 10 ms or more: 10898 ms (frame 0), 160 ms (frame 1), 54 ms (frame 2), 59 ms (frame 3), 29 ms (frame 13), 1854 ms (frame 89), 65 ms (frame 104), 81 ms (frame 106), 49 ms (frame 1599), 1082 ms (frame 1608), 603 ms (frame 1609), 350 ms (frame 1610), 78 ms (frame 1611), 288 ms (frame 1612), 338 ms (frame 1614), 67 ms (frame 1616), 35 ms (frame 1617), 36 ms (frame 1673), 162 ms (frame 2614), 34 ms (frame 3173), 95 ms (frame 3320), 95 ms (frame 3343), 92 ms (frame 3368), 93 ms (frame 3392), 93 ms (frame 3415), 37 ms (frame 4830)
+[Info   :ForestOverlay] Spikes: 45 frame(s) of 10 ms or more: 10 ms (frame 4862), 39 ms (frame 4878), 73 ms (frame 4887), 316 ms (frame 4889), 14 ms (frame 4890), 22 ms (frame 4991), 1160 ms (frame 5135), 709 ms (frame 5136), 311 ms (frame 5137), 68 ms (frame 5138), 210 ms (frame 5139), 15 ms (frame 5140), 457 ms (frame 5141), 65 ms (frame 5142), 130 ms (frame 5143), 13 ms (frame 5146), 18 ms (frame 5148), 11 ms (frame 5150), 13 ms (frame 5153), 18 ms (frame 5155), 10 ms (frame 5156), 29 ms (frame 5157), 18 ms (frame 5159), 223 ms (frame 5162), 34 ms (frame 5163), 21 ms (frame 5164), 127 ms (frame 5165), 45 ms (frame 5166), 12 ms (frame 5167), 20 ms (frame 5170), 12 ms (frame 5171), 10 ms (frame 5172), 11 ms (frame 5173), 52 ms (frame 5174), 13 ms (frame 5175), 25 ms (frame 5201), 74 ms (frame 5396), 18 ms (frame 5397), 10 ms (frame 5402), 15 ms (frame 5444), 13 ms (frame 5471), 10 ms (frame 5586), 36 ms (frame 5652), 17 ms (frame 6370), 12 ms (frame 7230)
+== new launch, Slot 1 loaded, polled
++0.00:10 +0.21:10 +0.41:10 +0.60:10 +0.80:10 +1.06:0 +1.26:0 +1.45:0 +1.64:0 +1.83:0 +2.03:0 +2.22:0 +2.41:0 +2.60:0
+== new launch, Slot 1 loaded, polled
+before: 10
++0.00:0 +0.19:0 +0.37:0 +0.56:0 +0.75:0 +0.93:0 +1.12:0 +1.31:0 +1.50:0 +1.68:0 +1.87:0 +2.05:0 +2.24:0 +2.43:0

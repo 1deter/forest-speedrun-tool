@@ -1,0 +1,182 @@
+[Info   :ForestOverlay] Bridge #42: set static:Cheats GodMode true -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #43: set BepInEx_Manager OverlayPlugin._host._modules[debugview]._profilerExtraCfg.Value "*::MoveNext, overlay::MoveNext, Ast...(168 chars) -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #44: set static:ForestOverlay.Game.FrameTimer SpikeMs 10 -> ok, 1 line(s)
+[Info   :ForestOverlay] Game profiler: 1668 method(s) to hook on 529 live script type(s) (found in 73 ms).
+[Info   :ForestOverlay] Bridge #45: call BepInEx_Manager OverlayPlugin._host._modules[debugview].ToggleProfiler -> ok, 1 line(s)
+[Info   :ForestOverlay] Game profiler: hooked 1667 method(s) in 5.9 s, 1 failed (first: <Ends>d__25.MoveNext: IL Compile Error (unknown location)); a report every 30 s.
+[Info   :ForestOverlay] Bridge #47: wait 3 -> done in 3.00 s
+[Info   :ForestOverlay] Spikes: 147 frame(s) of 10 ms or more: 11241 ms (frame 0), 168 ms (frame 1), 38 ms (frame 2), 58 ms (frame 3), 26 ms (frame 403), 1830 ms (frame 492), 62 ms (frame 508), 77 ms (frame 510), 25 ms (frame 1852), 46 ms (frame 2004), 1030 ms (frame 2013), 582 ms (frame 2014), 348 ms (frame 2015), 78 ms (frame 2016), 285 ms (frame 2017), 323 ms (frame 2019), 67 ms (frame 2020), 34 ms (frame 2075), 160 ms (frame 3051), 34 ms (frame 3664), 88 ms (frame 3814), 88 ms (frame 3839), 86 ms (frame 3864), 87 ms (frame 3889), 87 ms (frame 3913), 34 ms (frame 4633), 75 ms (frame 5382), 26 ms (frame 5391), 41 ms (frame 5450), 213 ms (frame 9120), 360 ms (frame 9122), 96 ms (frame 9123), 344 ms (frame 9125), 368 ms (frame 9126), 41 ms (frame 9129), 79 ms (frame 9130), 40 ms (frame 9132), 127 ms (frame 9183), 29 ms (frame 9184), 204 ms (frame 9185), 28 ms (frame 9186), 55 ms (frame 9187), 220 ms (frame 9362), 29 ms (frame 9363), 111 ms (frame 9381), 31 ms (frame 9402), 112 ms (frame 9412), 116 ms (frame 9445), 112 ms (frame 9477), 80 ms (frame 17116), 12 ms (frame 17117), 11 ms (frame 17118), 12 ms (frame 17119), 12 ms (frame 17120), 11 ms (frame 17121), 12 ms (frame 17122), 12 ms (frame 17148), 10 ms (frame 17155), 11 ms (frame 17159), 28 ms (frame 17161), 21 ms (frame 17172), 11 ms (frame 17173), 12 ms (frame 17177), 128 ms (frame 17178), 83 more not kept
+[Info   :ForestOverlay] Bridge #48: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #50: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 's-ad026a36184f': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'l4-surf' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Load timing: hitch 211 ms
+[Info   :ForestOverlay] Savestate restore start state of 'l4-surf': held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+[Info   :ForestOverlay] Savestate restore start state of 'l4-surf' in place: done in 237 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 4 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: the captured families next (the game's own setup held) | bodies: 0 removed | plane: new wreck made with the restore | after the load: 110 ms, 0 scene search(es), 7 kept
+[Info   :ForestOverlay] Run 's-ad026a36184f': armed after start-state restore (start: box (428, 78, -4)).
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Bridge #51: restart s-ad026a36184f -> done in 0.69 s
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Savestate restore start state of 'l4-surf': sun: 344.4 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (356, 66, 1055) keeps the same cut.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+[Info   :ForestOverlay] Savestate after restoring start state of 'l4-surf' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 6 rebuilt | positions: 18 of 18 placed (11 captured in the air, put on the ground: family 1 3.8 m, family 2 0.5 m, family 3 0.6 m, family 3 3.7 m, family 3 3.7 m, family 4 1.2 m, family 4 2.1 m, family 5 3.2 m, family 5 2.5 m, family 5 3.4 m, family 5 2.0 m), 17 sleep blocker(s) cleared, 0 sleeping families, members spawned in 0.03 s.
+[Info   :ForestOverlay] Perf (30 s): 309.9 fps, worst 211 ms, 14 over 50 ms, GC x11 (GC frames 168 ms avg, 211 max) | overlay tick 0.48 ms avg, 174.67 max | GL 0.00 ms/frame, 1.0 passes (3.0 skipped), 0 verts/frame | heap +32122 KB/s, overlay +14349.4 KB/s
+[Info   :ForestOverlay] System: AMD Ryzen 7 7800X3D 8-Core Processor  (16 threads), 63 GB | NVIDIA GeForce RTX 4080 SUPER (16045 MB, Direct3D11, multithreaded) | 2560x1664 windowed, vsync 0, fps cap -1 | quality 'Ultra Low', shadows HardOnly 39 m x1 Low, lod bias 1, pixel lights 0, textures 1/4 | game options: DrawDistance Medium, Preset Custom, MotionBlur None, GrassDistance 50, GrassMode CPU, GrassDensity 0.15, SSAOType UNITY, SSAO Off, SEBloom None, CA Normal, Fg Normal, DofTech None, screenSpaceReflection Off, volumetricClouds Off, SunshineOcclusion Off, VolumetricsType Hx, SkyLighting Off, postEffectSystem DX11, Caustics Off, AntiAliasing None, LightmapResolution 128, LightDistance 30, LightmapUpdateIntervalFrames 2, FarShadowMode Off, TextureQuality QuaterRes, ShadowLevel UltraLow, cascadeCount NoCascades_laptop, ScatterResolution Eighth, ScatterSamplingQuality Low, TerrainQuality SIMPLE, ReflexionMode Off, OceanQuality Flat, MaterialQuality High | main camera DeferredShading, HDR
+[Info   :ForestOverlay] Frame (30 s, 9298 frames): 3.23 ms/frame = waiting 0.01 (GPU / render thread / present) + start to Update 0.68 (0.43 without a physics step, 1.81 with, 18% of frames) + Update to LateUpdate 0.75 + to rendering 0.53 + cameras and OnGUI 1.26
+[Info   :ForestOverlay]   cameras: MainCamNew 0.50, Sunshine Cascade Camera 0 0.42, AFSGrassDisplacementCameraTest 0.10 +0.07 after, Camera_HUD 0.10, ActionIconCamera 0.07
+[Info   :ForestOverlay] Bridge #52: wait 6 -> done in 6.00 s
+[Info   :ForestOverlay] Spikes: 11 frame(s) of 10 ms or more: 14 ms (frame 19189: <WithSweepRelease>d__118.MoveNext 9 ms, <RestoreInPlaceBody>d__123.MoveNext 9 ms), 211 ms (frame 19279: <WithSweepRelease>d__118.MoveNext 205 ms, <RestoreInPlaceBody>d__123.MoveNext 205 ms, <PerformLoad>c__Iterator2.MoveNext 193 ms, <Load>c__Iterator1.MoveNext 193 ms), 32 ms (frame 19280: MassDestructionSaveManager.Update 21 ms), 139 ms (frame 19281: <WithSweepRelease>d__118.MoveNext 110 ms, <RestoreInPlaceBody>d__123.MoveNext 110 ms), 12 ms (frame 19282), 51 ms (frame 19283: <LogNewPickups>d__111.MoveNext 18 ms), 24 ms (frame 19441: spawnMutants.checkSpawn 17 ms x4, <doSpawn>c__Iterator1.MoveNext 17 ms x4, <spawnGirl>c__IteratorA.MoveNext 8 ms, <spawnRegularMale>c__Iterator2.MoveNext 2 ms), 185 ms (frame 19538: <RevealMapRoutine>c__Iterator1.MoveNext 176 ms), 29 ms (frame 19539), 186 ms (frame 19589: <RevealMapRoutine>c__Iterator1.MoveNext 176 ms), 14 ms (frame 19590)
+[Info   :ForestOverlay] Bridge #53: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #55: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 's-ad026a36184f': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'l4-surf' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Load timing: hitch 386 ms
+[Info   :ForestOverlay] Savestate restore start state of 'l4-surf': held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+[Info   :ForestOverlay] Savestate restore start state of 'l4-surf' in place: done in 417 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 4 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: the captured families next (the game's own setup held) | bodies: 0 removed | after the load: 108 ms, 0 scene search(es), 7 kept
+[Info   :ForestOverlay] Run 's-ad026a36184f': armed after start-state restore (start: box (428, 78, -4)).
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Bridge #56: restart s-ad026a36184f -> done in 0.88 s
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place.
+[Info   :ForestOverlay] Savestate restore start state of 'l4-surf': sun: 0.0 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (356, 66, 1055) keeps the same cut.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+[Info   :ForestOverlay] Savestate after restoring start state of 'l4-surf' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 6 rebuilt | positions: 18 of 18 placed (11 captured in the air, put on the ground: family 1 3.8 m, family 2 0.5 m, family 3 0.6 m, family 3 3.7 m, family 3 3.7 m, family 4 1.2 m, family 4 2.1 m, family 5 3.2 m, family 5 2.5 m, family 5 3.4 m, family 5 2.0 m), 17 sleep blocker(s) cleared, 0 sleeping families, members spawned in 0.03 s.
+[Info   :ForestOverlay] Bridge #57: wait 6 -> done in 6.00 s
+[Info   :ForestOverlay] Spikes: 14 frame(s) of 10 ms or more: 14 ms (frame 21196: <WithSweepRelease>d__118.MoveNext 8 ms, <RestoreInPlaceBody>d__123.MoveNext 8 ms), 386 ms (frame 21284: <WithSweepRelease>d__118.MoveNext 381 ms, <RestoreInPlaceBody>d__123.MoveNext 381 ms, <PerformLoad>c__Iterator2.MoveNext 193 ms, <Load>c__Iterator1.MoveNext 193 ms), 36 ms (frame 21285: MassDestructionSaveManager.Update 21 ms), 116 ms (frame 21286: <WithSweepRelease>d__118.MoveNext 109 ms, <RestoreInPlaceBody>d__123.MoveNext 109 ms), 41 ms (frame 21287), 52 ms (frame 21288: <LogNewPickups>d__111.MoveNext 17 ms), 184 ms (frame 21337: <RevealMapRoutine>c__Iterator1.MoveNext 178 ms), 12 ms (frame 21338), 26 ms (frame 21343: spawnMutants.checkSpawn 19 ms x5, <doSpawn>c__Iterator1.MoveNext 17 ms x4, <spawnGirl>c__IteratorA.MoveNext 8 ms, <spawnRegularMale>c__Iterator2.MoveNext 2 ms), 10 ms (frame 21344), 191 ms (frame 21388: <RevealMapRoutine>c__Iterator1.MoveNext 182 ms), 13 ms (frame 21389), 17 ms (frame 21390), 10 ms (frame 22194)
+[Info   :ForestOverlay] Bridge #58: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #60: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 's-ad026a36184f': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'l4-surf' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Load timing: hitch 216 ms
+[Info   :ForestOverlay] Savestate restore start state of 'l4-surf': held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+[Info   :ForestOverlay] Savestate restore start state of 'l4-surf' in place: done in 243 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 2 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: the captured families next (the game's own setup held) | bodies: 0 removed | plane: new wreck made with the restore | after the load: 112 ms, 0 scene search(es), 7 kept
+[Info   :ForestOverlay] Run 's-ad026a36184f': armed after start-state restore (start: box (428, 78, -4)).
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Bridge #61: restart s-ad026a36184f -> done in 0.70 s
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Savestate restore start state of 'l4-surf': sun: 352.0 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Load timing: hitch 208 ms
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (356, 66, 1055) keeps the same cut.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+[Info   :ForestOverlay] Savestate after restoring start state of 'l4-surf' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 6 rebuilt | positions: 18 of 18 placed (11 captured in the air, put on the ground: family 1 3.8 m, family 2 0.5 m, family 3 0.6 m, family 3 3.7 m, family 3 3.7 m, family 4 1.2 m, family 4 2.1 m, family 5 3.2 m, family 5 2.5 m, family 5 3.4 m, family 5 2.0 m), 17 sleep blocker(s) cleared, 0 sleeping families, members spawned in 0.04 s.
+[Info   :ForestOverlay] Bridge #62: wait 6 -> done in 6.00 s
+[Info   :ForestOverlay] Spikes: 11 frame(s) of 10 ms or more: 15 ms (frame 23203: <WithSweepRelease>d__118.MoveNext 9 ms, <RestoreInPlaceBody>d__123.MoveNext 9 ms), 216 ms (frame 23292: <WithSweepRelease>d__118.MoveNext 210 ms, <RestoreInPlaceBody>d__123.MoveNext 210 ms, <PerformLoad>c__Iterator2.MoveNext 199 ms, <Load>c__Iterator1.MoveNext 199 ms), 33 ms (frame 23293: MassDestructionSaveManager.Update 21 ms), 142 ms (frame 23294: <WithSweepRelease>d__118.MoveNext 113 ms, <RestoreInPlaceBody>d__123.MoveNext 113 ms), 11 ms (frame 23295), 51 ms (frame 23296: <LogNewPickups>d__111.MoveNext 18 ms), 208 ms (frame 23365: <RevealMapRoutine>c__Iterator1.MoveNext 181 ms, spawnMutants.checkSpawn 16 ms x4, <doSpawn>c__Iterator1.MoveNext 16 ms x4, <spawnGirl>c__IteratorA.MoveNext 8 ms, <spawnRegularMale>c__Iterator2.MoveNext 2 ms), 18 ms (frame 23366), 12 ms (frame 23368), 190 ms (frame 23416: <RevealMapRoutine>c__Iterator1.MoveNext 181 ms), 28 ms (frame 23417)
+[Info   :ForestOverlay] Bridge #63: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #65: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 's-f2b06927450b': restoring its start state in place.
+[Info   :ForestOverlay] Savestate: start state of 'andromeda bridge' restores with a Full load - captured in a Creative game, this one is Hard - the load switches the mode.
+[Info   :ForestOverlay] Savestate restore (load): game mode survival -> Creative for the load (the capture's mode).
+[Info   :ForestOverlay] Savestate restore (load): difficulty Hard -> Peaceful for the load (the capture's, Peaceful under Creative as the game loads it).
+[Info   :ForestOverlay] Savestate start state of 'andromeda bridge' with load: scene load started.
+[Info   :ForestOverlay] Load timing: hitch 663 ms
+[Info   :ForestOverlay] Pathfinding: AstarPath #755438 destroyed in 74 ms.
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (1 this session).
+[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Load timing: game timer 'LoadSave Awake': 0 ms
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (2 this session).
+[Info   :ForestOverlay] Pathfinding: dropped 65 pooled path(s) left by the previous world (65 this session).
+[Info   :ForestOverlay] Pathfinding: AstarPath #1337752 awake.
+[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' loaded
+[Info   :ForestOverlay] Load timing: hitch 1197 ms
+[Info   :ForestOverlay] Performance: skipped the endgame-animation asset clean-up at load (2 this session).
+[Info   :ForestOverlay] Player acquired via tag:Player
+[Info   :ForestOverlay] FirstPersonCharacter bound. LockView:True(1 arg) UnLockView:True Locked:True MovementLocked:True fall:True
+[Info   :ForestOverlay] SimpleMouseRotator x2 resetOriginalRotation:True camera:True angles:True fixCameraRotation:True
+[Info   :ForestOverlay] PlayerInventory bound. items:True count:True db:True
+[Info   :ForestOverlay] Load timing: hitch 958 ms
+[Info   :ForestOverlay] Performance: particle camera off, the main camera draws its layers (mask bits 2); mask -134218019 -> -134218017; sun shadows Sun=Soft, Moon=Soft -> Sun=Soft, Moon=Soft.
+[Info   :ForestOverlay] Performance: terrain grass camera off (_TerrainEtc_/AFSGrassDisplacementCamera drew into a texture nothing reads; the grass reads the one of 'AFSGrassDisplacementCameraTest').
+[Info   :ForestOverlay] Load timing: hitch 333 ms
+[Info   :ForestOverlay] Load timing: hitch 214 ms
+[Info   :ForestOverlay] Load timing: hitch 563 ms
+[Info   :ForestOverlay] Load timing: scene 'CaveProps_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_01_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_02_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_03_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_04_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_05_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_06_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_07_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_08_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_09_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_10_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_HC_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (902.4, 108.2, 346) size (67, 34.1, 57.5), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.DMD<sceneTracker+<doGlobalStructureBoundsNavRemove>c__Iterator3::MoveNext> <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Load timing: scene 'Cave_Snow_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_Junk_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_IE_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'Cave_IW_Props_Streaming' loaded (additive)
+[Info   :ForestOverlay] Load timing: game timer 'Activation': 1.66 s
+[Info   :ForestOverlay] Load timing: activation steps: step 0 145 ms/1f, Astar on 262 ms/1f, lists 582 ms/2f, step 3 62 ms/1f, step 3 frame 39 ms/1f, 0.6 s wait 571 ms/1f
+[Info   :ForestOverlay] Savestate start state of 'andromeda bridge' with load: in game after 4.7 s.
+[Info   :ForestOverlay] Savestate after the load: book: showing '5 0 Build_Custom1', '16 012 Info_NotesPage exceeding' (of 50) (3 page object(s) switched) | panels: 2 healed, 0 rebuilt, 0 straightened.
+[Info   :ForestOverlay] Bridge #66: restart s-f2b06927450b -> done in 4.77 s
+[Info   :ForestOverlay] Game profile (30 s, 7896 frames, 1668 methods): hooked 1.76 ms/frame, 1095 calls/frame, heap +70364 KB/s
+[Info   :ForestOverlay]   time: <RevealMapRoutine>c__Iterator1.MoveNext 0.20 ms/f (x13/f, max 181.9 ms), <Load>c__Iterator1.MoveNext 0.15 ms/f (x0/f, max 412.9 ms), <WithSweepRelease>d__118.MoveNext 0.15 ms/f (x0/f, max 380.6 ms), <RestoreInPlaceBody>d__123.MoveNext 0.15 ms/f (x0/f, max 380.6 ms), SunshineCamera.OnPreCull 0.11 ms/f (x1/f, max 0.4 ms), <PerformLoad>c__Iterator2.MoveNext 0.07 ms/f (x0/f, max 198.8 ms), PostProcessingBehaviour.OnRenderImage 0.05 ms/f (x1/f, max 10.5 ms), AstarPath.Awake 0.05 ms/f (x0/f, max 389.9 ms), AstarPath.InitializeAstarData 0.05 ms/f (x0/f, max 389.1 ms), PlayMakerFSM.LateUpdate 0.04 ms/f (x35/f, max 0.1 ms), AstarPath.GetNearest 0.03 ms/f (x0.3/f, max 1.2 ms), mutantAI.Update 0.03 ms/f (x21/f, max 0.1 ms)
+[Info   :ForestOverlay]   alloc: <RevealMapRoutine>c__Iterator1.MoveNext 54434.4 KB/s (x13/f), AstarPath.Awake 5756.1 KB/s (x0/f), AstarPath.InitializeAstarData 5755.3 KB/s (x0/f), AstarPath.InitializeNode 2330.5 KB/s (x26/f), AstarPath.OnDestroy 505.0 KB/s (x0/f), <Activation>c__Iterator0.MoveNext 356.8 KB/s (x0/f), AstarPath.Update 223.3 KB/s (x1/f), AstarPath.PerformBlockingActions 217.5 KB/s (x1/f), CustomBillboard.LateUpdate 160.4 KB/s (x27/f), AstarPath.GetNearest 124.0 KB/s (x0.3/f), MassDestructionSaveManager.Update 102.4 KB/s (x0/f), AstarPath.DestroyNode 69.3 KB/s (x26/f)
+[Info   :ForestOverlay]   GC in: <RevealMapRoutine>c__Iterator1.MoveNext x6 (max 182 ms), <Load>c__Iterator1.MoveNext x5 (max 413 ms), <PerformLoad>c__Iterator2.MoveNext x3 (max 199 ms), <RestoreInPlaceBody>d__123.MoveNext x3 (max 381 ms), <WithSweepRelease>d__118.MoveNext x3 (max 381 ms)
+[Info   :ForestOverlay] Events: removed 3 event-registry subscription(s) and 2 tree-cut listener(s) left by destroyed objects (5 this session).
+[Info   :ForestOverlay] Load 2 finished: Mono heap 643 MB (garbage included).
+[Info   :ForestOverlay] Pathfinding: graph updates done 0.3 s after the first of 1 queued.
+[Info   :ForestOverlay] Savestate after the load: held the player at the captured spot for 1.0 s until the captured scenes were loaded.
+[Info   :ForestOverlay] Savestate after the load: pickups - removed 6 the scene load since the capture brought back (taken before the capture: bone x6). Not at capture but kept: 19 with an identifier, 0 clone(s), 0 in scenes not loaded at capture.
+[Info   :ForestOverlay] Savestate after the load: greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn (0 set as they spawned in the load).
+[Info   :ForestOverlay] Savestate after the load: weather: Idle, overcast 0, fog 1294 m put back (was Idle, overcast 0, fog 1214 m).
+[Info   :ForestOverlay] Loaded 0 attempt(s) for s-f2b06927450b
+[Info   :ForestOverlay] Run 's-f2b06927450b': armed after start-state restore (start: zone (1260, 47, 424)).
+[Info   :ForestOverlay] Savestate after the load: held at capture, equipped again for the animator: Lighter.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves yes, endgame no, overlook no | scenes: CaveProps_Streaming, Cave_01_Props_Streaming, Cave_02_Props_Streaming, Cave_03_Props_Streaming, Cave_04_Props_Streaming, Cave_05_Props_Streaming, Cave_06_Props_Streaming, Cave_07_Props_Streaming, Cave_08_Props_Streaming, Cave_09_Props_Streaming, Cave_10_Props_Streaming, Cave_HC_Props_Streaming, Cave_IE_Props_Streaming, Cave_IW_Props_Streaming, Cave_Junk_Props_Streaming, Cave_Snow_Props_Streaming, ForestMain_v08 | streamed: MainSceneWorldStorySpots unloaded)
+[Info   :ForestOverlay] Savestate after the load: blueprint Swap_Floor pulled out, held before it: 2 of 2 slot(s) set back for its end.
+[Info   :ForestOverlay] Nature guide: 1 entry(ies) with no page left out of the guide.
+[Info   :ForestOverlay] Nature guide: 43 entries on 5 page(s), 43 named as printed in the book.
+[Info   :ForestOverlay] Savestate after the load: player 3 s after in game - locked no, movement locked no, grounded yes, kinematic no, speed 0.0, view World, Menu input no, timeScale 1, action 'waitForInput'.
+[Warning:ForestOverlay] Site board 's-f2b06927450b|131b0131': Cannot connect to destination host.
+
+===== the cave again, now a quick load =====
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Bridge #70: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #72: get static:UnityEngine.Time frameCount -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 's-f2b06927450b': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge' in place: starting.
+[Info   :ForestOverlay] Load timing: hitch 228 ms
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': held at capture: Lighter (kept), 0 ms after the load.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge' in place: done in 255 ms, identifiers 183 -> 179, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded, hands kept as captured, pickups put back 0 | cave: cave state set (in a cave), 22 cave mouth(s) opened as walking in does | put the blueprint (Swap_Floor) away | book: showing '5 0 Build_Custom1', '16 012 Info_NotesPage exceeding' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | plane: new wreck made with the restore | after the load: 105 ms, 3 scene search(es), 4 kept
+[Info   :ForestOverlay] Run 's-f2b06927450b': armed after start-state restore (start: zone (1260, 47, 424)).
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (869, 104, 358) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (894, 97, 349) already cut the same place.
+[Info   :ForestOverlay] Bridge #73: restart s-f2b06927450b -> done in 0.66 s
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': blueprint Swap_Floor pulled out, held before it: 2 of 2 slot(s) set back for its end.
+[Info   :ForestOverlay] Savestate restore start state of 'andromeda bridge': sun: 0.0 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (894, 97, 349) keeps the same cut.
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves yes, endgame no, overlook no | scenes: CaveProps_Streaming, Cave_01_Props_Streaming, Cave_02_Props_Streaming, Cave_03_Props_Streaming, Cave_04_Props_Streaming, Cave_05_Props_Streaming, Cave_06_Props_Streaming, Cave_07_Props_Streaming, Cave_08_Props_Streaming, Cave_09_Props_Streaming, Cave_10_Props_Streaming, Cave_HC_Props_Streaming, Cave_IE_Props_Streaming, Cave_IW_Props_Streaming, Cave_Junk_Props_Streaming, Cave_Snow_Props_Streaming, ForestMain_v08 | streamed: MainSceneWorldStorySpots unloaded)
+[Info   :ForestOverlay] Savestate after restoring start state of 'andromeda bridge' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | enemies: off in this game | positions: none captured.
+[Info   :ForestOverlay] Perf (30 s): 286.2 fps, worst 958 ms, 12 over 50 ms, GC x4 (GC frames 593 ms avg, 958 max) | overlay tick 0.03 ms avg, 53.14 max | GL 0.00 ms/frame, 1.0 passes (3.0 skipped), 0 verts/frame | heap +1268 KB/s, overlay +147.1 KB/s
+[Info   :ForestOverlay] System: AMD Ryzen 7 7800X3D 8-Core Processor  (16 threads), 63 GB | NVIDIA GeForce RTX 4080 SUPER (16045 MB, Direct3D11, multithreaded) | 2560x1664 windowed, vsync 0, fps cap -1 | quality 'Ultra Low', shadows HardOnly 60 m x1 Low, lod bias 1, pixel lights 0, textures 1/4 | game options: DrawDistance Medium, Preset Custom, MotionBlur None, GrassDistance 50, GrassMode CPU, GrassDensity 0.15, SSAOType UNITY, SSAO Off, SEBloom None, CA Normal, Fg Normal, DofTech None, screenSpaceReflection Off, volumetricClouds Off, SunshineOcclusion Off, VolumetricsType Hx, SkyLighting Off, postEffectSystem DX11, Caustics Off, AntiAliasing None, LightmapResolution 128, LightDistance 30, LightmapUpdateIntervalFrames 2, FarShadowMode Off, TextureQuality QuaterRes, ShadowLevel UltraLow, cascadeCount NoCascades_laptop, ScatterResolution Eighth, ScatterSamplingQuality Low, TerrainQuality SIMPLE, ReflexionMode Off, OceanQuality Flat, MaterialQuality High | main camera DeferredShading, HDR
+[Info   :ForestOverlay] Frame (30 s, 8585 frames): 3.49 ms/frame = waiting 0.08 (GPU / render thread / present) + start to Update 0.54 (0.38 without a physics step, 1.19 with, 19% of frames) + Update to LateUpdate 0.81 + to rendering 0.63 + cameras and OnGUI 1.44
+[Info   :ForestOverlay]   cameras: Sunshine Cascade Camera 0 0.65, MainCamNew 0.43, AFSGrassDisplacementCameraTest 0.12 +0.05 after, Camera_HUD 0.12, ActionIconCamera 0.09, LoadCam 0.00 (x0/f), AFSGrassDisplacementCamera 0.00 (x0/f)
+[Info   :ForestOverlay] Game profile (30 s, 9508 frames, 1668 methods): hooked 0.89 ms/frame, 942 calls/frame, heap +391 KB/s
+[Info   :ForestOverlay]   time: SunshineCamera.OnPreCull 0.23 ms/f (x1/f, max 0.5 ms), FMOD_StudioEventEmitter.Update 0.07 ms/f (x341/f, max 0.1 ms), PostProcessingBehaviour.OnRenderImage 0.05 ms/f (x1/f, max 0.2 ms), LinearEmitter.Update 0.04 ms/f (x77/f, max 0.1 ms), <WithSweepRelease>d__118.MoveNext 0.04 ms/f (x0/f, max 221.0 ms), <RestoreInPlaceBody>d__123.MoveNext 0.04 ms/f (x0/f, max 221.0 ms), PhysicsSfx.Update 0.03 ms/f (x198/f, max 0.7 ms), <Load>c__Iterator1.MoveNext 0.02 ms/f (x0/f, max 212.8 ms), <PerformLoad>c__Iterator2.MoveNext 0.02 ms/f (x0/f, max 212.8 ms), CustomBillboard.LateUpdate 0.02 ms/f (x27/f, max 0.1 ms), InputManager_Base.Update 0.02 ms/f (x1/f, max 0.1 ms), TheForestAtmosphere.Update 0.01 ms/f (x1/f, max 0.1 ms)
+[Info   :ForestOverlay]   alloc: <RestoreInPlaceBody>d__123.MoveNext 95.2 KB/s (x0/f), <WithSweepRelease>d__118.MoveNext 95.2 KB/s (x0/f), AssetBundleManager.Update 51.6 KB/s (x1/f), <HoldUntilLoaded>d__129.MoveNext 51.5 KB/s (x0/f), MassDestructionSaveManager.Update 25.6 KB/s (x0/f), <LogNewPickups>d__111.MoveNext 24.3 KB/s (x0/f), CullingGrid.Update 14.8 KB/s (x1/f), PlayerPreferences.Update 10.4 KB/s (x1/f), PostProcessingBehaviour.OnPreCull 7.2 KB/s (x1/f), PhysicsSfx.Update 4.5 KB/s (x198/f), AstarPath.Update 1.6 KB/s (x1/f), AstarPath.PerformBlockingActions 1.6 KB/s (x1/f)
+[Info   :ForestOverlay]   GC in: <Load>c__Iterator1.MoveNext x1 (max 213 ms), <PerformLoad>c__Iterator2.MoveNext x1 (max 213 ms), <RestoreInPlaceBody>d__123.MoveNext x1 (max 221 ms), <WithSweepRelease>d__118.MoveNext x1 (max 221 ms)
+[Info   :ForestOverlay] Bridge #74: wait 12 -> done in 12.00 s
+[Info   :ForestOverlay] Spikes: 8 frame(s) of 10 ms or more: 59 ms (frame 31847: <WithSweepRelease>d__118.MoveNext 8 ms, <RestoreInPlaceBody>d__123.MoveNext 8 ms), 228 ms (frame 31901: <WithSweepRelease>d__118.MoveNext 221 ms, <RestoreInPlaceBody>d__123.MoveNext 221 ms, <PerformLoad>c__Iterator2.MoveNext 213 ms, <Load>c__Iterator1.MoveNext 213 ms), 35 ms (frame 31902: MassDestructionSaveManager.Update 23 ms), 139 ms (frame 31903: <WithSweepRelease>d__118.MoveNext 106 ms, <RestoreInPlaceBody>d__123.MoveNext 106 ms), 25 ms (frame 31904: <DelayedAwake>c__Iterator0.MoveNext 15 ms), 34 ms (frame 31905: <LogNewPickups>d__111.MoveNext 27 ms), 10 ms (frame 32267), 10 ms (frame 34273)
+[Info   :ForestOverlay] Bridge #75: call static:ForestOverlay.Game.FrameTimer Spikes -> ok, 1 line(s)

@@ -1,0 +1,18 @@
+axe+lighter out, stick pressed 0.10 s into the restore
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.5001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+   log: o   :ForestOverlay] Inventory full message hidden: item 57 - the game's re-equip after a restore fell back to adding it, and it was already held or in the bag (nothing changed).
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Axe Plane (equipped past its cap), 361 ms after the load, one too many taken out of the bag: Axe Plane.
+axe+lighter out, stick pressed 0.30 s into the restore
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 19.0 100.0 0.0 1.0 90.5001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+book open at capture, restart #1
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.1001
+   log: held at capture: Lighter (kept), SnowShoes (kept), Warmsuit (kept), Axe Plane (equipped from the bag), 0 ms after the load, one too many taken out of the bag: Lighter.
+book open at capture, restart #2
+   hands: +0.00 80,48
+   counts axe lighter stick | health armor coldarmor stamina: 1.0 1.0 20.0 100.0 0.0 1.0 90.1001
+   log: held at capture: Axe Plane (kept), Lighter (kept), SnowShoes (kept), Warmsuit (kept), 0 ms after the load, one too many taken out of the bag: Axe Plane, Lighter.
