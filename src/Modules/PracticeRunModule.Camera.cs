@@ -81,6 +81,7 @@ namespace ForestOverlay.Modules
             });
         private readonly ModeKeys _replayFly = FlyKeys.Make();
         private FreeCamBehaviour _replayCam;
+        private PlayerLightsHide _lightsHide;
         private bool _camOn;
         private ReplayView _camView = ReplayView.FirstPerson;
         private readonly OrbitView _orbit = new OrbitView();   // third person: its zoom stays from replay to replay
@@ -119,6 +120,7 @@ namespace ForestOverlay.Modules
             _ghostLookCfg = ctx.Config.Bind("Runs", "GhostLook", GhostFigureLook,
                 "The comparison run's ghost: Figure (the player's own model, moving as the run did) or Marker (the old post).");
             _replayCam = _lineHost.AddComponent<FreeCamBehaviour>();
+            _lightsHide = _lineHost.AddComponent<PlayerLightsHide>();
             _replayCam.KeyHeld = _replayFly.HeldFn;
             _replayCam.Owner = "the replay camera";
             _replayCam.InputEnabled = false;
@@ -398,7 +400,9 @@ namespace ForestOverlay.Modules
         /// The runner's own body stands where the restore left it: not drawn while the camera is on.
         private void HideRunner()
         {
-            int n = PlayerBodyHide.Hide(_replayCam.Camera != null ? _replayCam.Camera.transform : null);
+            Transform keep = _replayCam.Camera != null ? _replayCam.Camera.transform : null;
+            int n = PlayerBodyHide.Hide(keep);
+            _lightsHide.Hide(keep);
             if (n == 0 || _runnerHidLogged) return;
             _runnerHidLogged = true;
             Ctx.Log.LogInfo("Replay camera: the runner's body hidden, " + n + " renderer(s).");
