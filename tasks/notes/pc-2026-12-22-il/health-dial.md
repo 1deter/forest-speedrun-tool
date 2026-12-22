@@ -266,3 +266,58 @@ put it on a material of the copy's own, call `Play()`. Three things to know:
 
 **"Counted as watched" does not exist** in `CamCorderControler`, `VideoStreaming`
 or `RewindVideoStreaming`. What is kept is which tape is loaded.
+
+## Q7. The map
+
+**Pieces (read, `MapInventoryItemView`):** public `List<bool> _revealedPieces`,
+four entries, saved. The pieces on the held map are the objects
+`_piecesRendersHeld[0..3]` (public `GameObject[]`), each `SetActive(true)` by
+`AddPiece(int, bool)`; `_piecesRenders` are the ones in the bag.
+
+The held model's `localPosition` depends on which pieces there are, tested in this
+order:
+
+| Pieces | `_held.localPosition` |
+|---|---|
+| 1 and 3 | `_startHeldPosition` (private, read at the first `Init`) |
+| 1 | that of `_piecesItemsHeld[1]` |
+| 3 | that of `_piecesItemsHeld[3]` |
+| neither | halfway between `_piecesItemsHeld[0]` and `[2]` |
+
+**The pin (read, `CaveMapDrawer`):** `_playerPositionPin` (public `Transform`), on
+while `_targetMeshFilter`'s object is active. `Update` writes its `localPosition`
+each frame from `LocalPlayer.Transform`:
+
+- x = from 0.5 to -0.5 as the world x goes from `_mapXmin` to `_mapXmax`
+- y = from -0.5 to 0.5 as the world z goes from `_mapZmin` to `_mapZmax`
+- z = 0
+
+`_mapZmin` is -1178.557 in caves and -1708 outside, set each frame; the other three
+are public fields (data). So the runner's pin follows from the recorded position
+and whether they were in a cave. Nothing extra to record.
+
+**The drawn part (read):** which squares have been walked is in `_visitedAreas`
+(caves) and `_worldVisitedAreas` (outside), public `bool[,]` of `_gridSize` + 1 a
+side, first index along z, second along x. It is shown as the `alpha` of the mesh's
+vertex colours, vertex (`_gridSize` - x) * (`_gridSize` + 1) + z. The paper is
+`_caveMap` / `_caveMapBG` in caves, `_worldMap` / `_worldMapBG` outside.
+`_compass` is on when the compass is owned and not in the left hand.
+
+**For a replay (inferred):**
+
+- Record `_revealedPieces` (four bits) and, for the drawn part, both grids at the
+  start; the squares added later follow from the recorded path.
+- A copy must not keep a running `CaveMapDrawer`: it would mark squares, move the
+  pin and stash the map **from the watcher's place** (`CheckMaterialToggle` calls
+  the watcher's `StashEquipedWeapon`). Read the numbers, then remove it.
+- The copy needs its own mesh, or the watcher's map changes with it.
+
+## Left for the game (not in IL)
+
+- Where the dial's pieces hang (under `ToggleableHud`? `HealthHudWidget`?), and
+  whether the low marks blink by themselves.
+- The settings of `ThirstSettings`, `StarvationSettings` and `AirBreathing`, the
+  colours in `ArmorSets`, the length of `ArmorNibbles`.
+- Whether the recorded `Cold` really never changes in a run.
+- The camcorder's screen renderer, and what its `UnityEvent`s call.
+- `_mapXmin`, `_mapXmax`, `_mapZmax`, `_gridSize` as the prefab has them.
