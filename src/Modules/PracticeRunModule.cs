@@ -206,6 +206,7 @@ namespace ForestOverlay.Modules
             ShutdownRecorder();
             if (_lineHost != null) Object.Destroy(_lineHost);
             ShutdownReplay();
+            ReleaseWorld();
         }
 
         // ------------------------------------------------------------------

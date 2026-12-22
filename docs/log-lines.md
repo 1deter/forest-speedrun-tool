@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-307 prefixes from 1526 log calls.
+307 prefixes from 1527 log calls.
 
 ## `ActionRecorder`
 
@@ -2231,6 +2231,7 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<_holdId>': held after the restart (<why>) until your first input.`
 - info `Run '<_holdId>': held still in the air until your first input (the game's lock lets a body in the air fall).`
 - info `Run '<_holdId>': hold ended (<_restartHold.LastEnd>).`
+- info `Run '<_holdId>': the world waits with you (time scale 0) until your first input.`
 - info `Run '<_timer.Segment.Id>': not held after the restart (<why>) - the first-input reader is not available.`
 - info `Run '<_timer.Segment.Id>': auto-restart<..>.`
 - info `Run '<cur.AnchorLabel>': unfinished after <..> (<why>, <u.Splits.Length> split(s) reached) - kept for PB chance and playtime.`

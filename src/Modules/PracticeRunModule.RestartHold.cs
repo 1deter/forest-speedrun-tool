@@ -19,6 +19,21 @@ namespace ForestOverlay.Modules
     // Never in run mode: a run spot's start is run mode's to time
     // (source != Practice), and the run file is untouched.
     // The state machine is Data/RestartHold (tested).
+    //
+    // T-1179 (author, 2026-12-22: "it should also freeze the other
+    // instances too - not just the player"): the world waits with him.
+    // Once the restore has placed its enemies (EnemyKeeper.Restoring off,
+    // no savestate action running: their waits run in game time) the
+    // game's time scale is 0 until the hold ends, as under the pause
+    // menu: cannibals and animals stand visible in their pose, and every
+    // timer of theirs (attacks, despawns, respawns, fire, the day) waits
+    // too, so nothing is skewed and all of it starts in the clock's first
+    // frame. Not per enemy (the replay's switch-off, T-1152): a switched
+    // off script's Invokes and coroutines run on, which skews exactly
+    // those timers. Sounds already playing play on, as under the pause
+    // menu. The pause menu writes 0 and 1 itself: left alone while it is
+    // open, 0 again the frame after it closes. `[Runs] HoldFreezesWorld`
+    // in the config file turns it off (no row: it would need a mock).
     // ------------------------------------------------------------------
     public sealed partial class PracticeRunModule
     {
@@ -26,6 +41,8 @@ namespace ForestOverlay.Modules
         private int _holdDeaths;
         private string _holdId = "";
         private bool _bodyHeld, _bodyLogged;
+        private bool _worldStill, _worldLogged;
+        private BepInEx.Configuration.ConfigEntry<bool> _holdWorldCfg;
         private const string HoldLine = "Waiting for the first move";
 
         public override bool HoldsPlayerKeepInput { get { return _restartHold.Holding; } }
@@ -47,6 +64,7 @@ namespace ForestOverlay.Modules
             _holdDeaths = DeathHooks.Deaths;
             _holdId = _timer.Segment.Id;
             _bodyLogged = false;
+            _worldLogged = false;
             _timer.Status = "restarted - the clock waits for the first move";
             Ctx.Log.LogInfo("Run '" + _holdId + "': held after the restart (" + why + ") until your first input.");
             Ctx.Notice.Pin(HoldLine);
@@ -56,6 +74,42 @@ namespace ForestOverlay.Modules
             // from before lets go first: this one holds where he is now.
             if (_bodyHeld) { _bodyHeld = false; Ctx.Bridge.ReleaseBody(); }
             HoldBodyStill();
+            HoldWorldStill();
+        }
+
+        private bool HoldFreezesWorld
+        {
+            get
+            {
+                if (_holdWorldCfg == null)
+                    _holdWorldCfg = Ctx.Config.Bind("Runs", "HoldFreezesWorld", true,
+                        "While a spot waits for your first move, the world waits too (enemies, animals, every timer), as under the pause menu. Off: only you are held.");
+                return _holdWorldCfg.Value;
+            }
+        }
+
+        /// Each frame of the hold: the world stands once the restore is through.
+        private void HoldWorldStill()
+        {
+            if (!HoldFreezesWorld) return;
+            // Still placing, or a new restore began during the wait: its waits are game time.
+            if (EnemyKeeper.Restoring || (_savestates != null && _savestates.Busy)) { ReleaseWorld(); return; }
+            if (MenuClose.PauseMenuOpen()) return;                                           // the menu's own 0, and its 1 on closing
+            float scale = Time.timeScale;
+            if (_worldStill) { if (scale != 0f) Time.timeScale = 0f; return; }
+            if (scale != 1f) return;   // someone else drives it (a cutscene's fast-forward): not ours to stop
+            Time.timeScale = 0f;
+            _worldStill = true;
+            if (!_worldLogged) Ctx.Log.LogInfo("Run '" + _holdId + "': the world waits with you (time scale 0) until your first input.");
+            _worldLogged = true;
+        }
+
+        private void ReleaseWorld()
+        {
+            if (!_worldStill) return;
+            _worldStill = false;
+            // Under the pause menu the 0 is the menu's now: closing it writes 1.
+            if (Time.timeScale == 0f && !MenuClose.PauseMenuOpen()) Time.timeScale = 1f;
         }
 
         /// Still, not only locked: the game's lock lets a body in the air
@@ -80,6 +134,7 @@ namespace ForestOverlay.Modules
             {
                 // Ended outside this tick (a new arming's Cancel): let go.
                 if (_bodyHeld) { _bodyHeld = false; Ctx.Bridge.ReleaseBody(); }
+                ReleaseWorld();
                 return;
             }
             if (Time.frameCount == _holdTickFrame) return;
@@ -97,10 +152,12 @@ namespace ForestOverlay.Modules
             if (!ended)
             {
                 HoldBodyStill();
+                HoldWorldStill();
                 if (!Ctx.Notice.Showing(HoldLine)) Ctx.Notice.Pin(HoldLine);
                 return;
             }
             if (_bodyHeld) { _bodyHeld = false; Ctx.Bridge.ReleaseBody(); }
+            ReleaseWorld();
             Ctx.Notice.Clear(HoldLine);
             Ctx.Log.LogInfo("Run '" + _holdId + "': hold ended (" + _restartHold.LastEnd + ").");
             if (_restartHold.LastEnd == RestartHold.EndReason.Input && _timer.Segment != null)
