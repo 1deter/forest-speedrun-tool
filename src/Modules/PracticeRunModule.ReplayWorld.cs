@@ -180,7 +180,8 @@ namespace ForestOverlay.Modules
             }
             // Every refusal before the wait closes the window, or its reason lands in a closed window
             // after up to 10 s of nothing (checker).
-            else if (!CanRestoreFor(take)) return false;
+            // Only then: a WATCH on the surface plays at once, its refusals as before.
+            else if (WallsWaitWanted() && !CanRestoreFor(take)) return false;
             ++_watchSeq;
             PlayWhenWallsIn(take, logName, false);
             return _camOn || _watchPending;
@@ -191,7 +192,7 @@ namespace ForestOverlay.Modules
         private void PlayWhenWallsIn(bool take, string logName, bool restored)
         {
             int n = WallsNear();
-            if (n < 0 || !Ctx.Bridge.IsInCaves() || AreaReport.InEndgame())
+            if (!WallsWaitWanted())
             {
                 PlayNow(take, logName, restored);
                 return;
@@ -220,6 +221,9 @@ namespace ForestOverlay.Modules
             Ctx.Notice.Pin(WallsLine);   // the window is closed: said on screen
             Ctx.Log.LogInfo("Replay camera: waiting for the cave's walls (" + n + " piece(s) near the runner).");
         }
+
+        /// In a cave with its pieces' pool found, not in the endgame: the camera waits for the walls.
+        private bool WallsWaitWanted() { return WallsNear() >= 0 && Ctx.Bridge.IsInCaves() && !AreaReport.InEndgame(); }
 
         private int WallsNear() { return Ctx.Player.Found ? AreaReport.CavePiecesNear(Ctx.Player.Transform.position, WallsRadius) : -1; }
 
