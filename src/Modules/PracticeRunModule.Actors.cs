@@ -17,7 +17,9 @@ namespace ForestOverlay.Modules
     //                 replay starts
     //   live enemies  taken out for the replay (Game/ReplayEnemies), so none
     //                 walks through it; the switch goes back at its end, the
-    //                 enemies return with the next restart or quick load
+    //                 enemies return with the next restart or quick load.
+    //                 Only at a spot whose restart restores a state: where
+    //                 nothing would bring them back they are left in
     //   panel breaks  the game's own break at the recorded time, and the
     //                 panels put back on a seek back and at the end
     //                 (Game/PanelKeeper). Only while the savestates are
@@ -42,7 +44,7 @@ namespace ForestOverlay.Modules
         private void InitReplayActors(ModuleContext ctx)
         {
             _replayActorsCfg = ctx.Config.Bind("Runs", "ReplayActors", true,
-                "Replays: WATCH shows the enemies a run recorded (copies with no AI) and replays the panels they broke; the live enemies are taken out while it plays and return with the next restart or quick load. Runs record them only with RecordActors on.");
+                "Replays: WATCH shows the enemies a run recorded (copies with no AI) and replays the panels they broke; the live enemies are taken out while it plays and return with the next restart or quick load (at a spot with no saved start they stay in). Runs record them only with RecordActors on.");
         }
 
         /// WATCH started, or it switched to another run.
@@ -67,7 +69,14 @@ namespace ForestOverlay.Modules
             _breaksMade = false;
             _panelsBefore = null;
             _cast.Set(src, Ctx.Log);
-            string enemies = src.Actors.Actors.Count > 0 ? ReplayEnemies.Out() : "not touched (the run recorded none)";
+            // Taken out only where a restart puts them back: the watched spot's own start state (or
+            // its new-game start). A recording with no spot, or a spot whose restart is a teleport
+            // alone, would be left without enemies for good - there they stay and share the replay.
+            bool restartRestores = !_watchTake && _practice != null && _practice.CurrentHasStartState &&
+                                   ReferenceEquals(_practice.CurrentSegment, _timer.Segment);
+            string enemies = src.Actors.Actors.Count == 0 ? "not touched (the run recorded none)"
+                           : !restartRestores ? "left in (no start state here to bring them back with: save the spot's start first)"
+                           : ReplayEnemies.Out();
             _restoresAtStart = ReplayEnemies.Restores;
             // A spot that keeps its world loaded restarts with a teleport alone: that world has no
             // enemies now, so its next restart restores instead (as after a death, T-0212).

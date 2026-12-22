@@ -2675,6 +2675,9 @@ his to overturn.
   A spot that keeps its world loaded (`keep = loaded`) loses that kept
   world when a replay takes the enemies out, so its next restart restores
   and brings them back.
+  At a spot with no saved start (its restart is a teleport alone), and
+  for a recording with no spot, the live enemies are left in and share
+  the replay: nothing there would bring them back.
   A copy the strip could not clean fully is not shown.
 - *Panel breaks.* The game's own `CutDown` on the live panel within 0.75 m
   of the recorded place, so pieces fly and the sound plays as in the run.
