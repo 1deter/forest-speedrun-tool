@@ -128,11 +128,24 @@ namespace ForestOverlay.Modules
             Func<bool> older = OlderThanNewest();
             int seq = ++_handsSeq;
             Func<bool> stale = delegate { return older() || seq != _handsSeq || _busy || Ctx.Run.Active; };
-            Ctx.Runner.StartCoroutine(Late(_bridge.HandsBack(hands, NameOfItem, stale, delegate(string note)
+            _handsBackStale = stale;
+            Ctx.Runner.StartCoroutine(Late(HandsBackUntilDone(stale, _bridge.HandsBack(hands, NameOfItem, stale, delegate(string note)
             {
                 Ctx.Log.LogInfo("Replay camera: hands put back - " + note + ".");
-            }, beforeEquip)));
+            }, beforeEquip))));
         }
+
+        // The put-back under way, by its own "no longer wanted"; null = none.
+        private Func<bool> _handsBackStale;
+
+        private IEnumerator HandsBackUntilDone(Func<bool> mine, IEnumerator body)
+        {
+            try { while (body.MoveNext()) yield return body.Current; }
+            finally { if (_handsBackStale == mine) _handsBackStale = null; }
+        }
+
+        /// A replay's end is still putting the watcher's bag and hands back.
+        public bool PuttingHandsBack { get { return _handsBackStale != null && !_handsBackStale(); } }
 
         /// List what an in-place restore leaves beside the capture: world
         /// pickups not at capture, body candidates, the nearest cave panel.

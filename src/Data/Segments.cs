@@ -236,6 +236,7 @@ namespace ForestOverlay.Data
         public static bool Fired(Trigger t, ref TriggerState state, PlayerBody body,
                                  IItemCounts items, string firedEvent, IItemCounts baseline)
         {
+            if (items == null && t.Kind == TriggerKind.Item) return false;   // no bag to judge by: not primed either
             bool now = IsSatisfied(t, body, items, firedEvent, baseline);
 
             if (!state.Primed)
@@ -294,6 +295,7 @@ namespace ForestOverlay.Data
         public static bool Crossed(Trigger t, ref TriggerState state, PlayerBody body,
                                    IItemCounts items, string firedEvent, IItemCounts baseline)
         {
+            if (items == null && t.Kind == TriggerKind.Item) return false;   // no bag to judge by: not primed either
             bool now = IsSatisfied(t, body, items, firedEvent, baseline);
             bool zone = t.Kind == TriggerKind.Zone;
 

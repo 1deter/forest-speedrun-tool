@@ -84,6 +84,14 @@ namespace ForestOverlay.Data
             for (int i = 0; i < ids.Count; i++) _seen[ids[i]] = _marks[ids[i]] = source.AmountOf(ids[i]);
         }
 
+        /// What is held now is the start count and every item's mark (the bag was swapped under an
+        /// armed or just started run: RunTimer.BagReturning).
+        public void Retake(IItemCounts source, IList<int> ids)
+        {
+            Capture(source, ids);
+            MarkAll(source, ids);
+        }
+
         /// A checkpoint state's marks put back, after Load (none: the start
         /// counts); `moved`: the items that had changed and come back to their
         /// mark's count when it was captured.

@@ -647,7 +647,8 @@ namespace ForestOverlay.Modules
             // The triggers, then the clock (Data/RunTimer.Frame); what a start,
             // a split or the end does comes back through the ITimerSink members
             // below. Load-removed time reads the game's load state this frame.
-            Run.ItemsSettling = HandsSettling != null && Run.ReferencedItemIds.Count > 0 && HandsSettling();
+            Run.BagReturning = BagReturning != null && Run.ReferencedItemIds.Count > 0 && BagReturning();
+            Run.ItemsSettling = Run.BagReturning || (HandsSettling != null && Run.ReferencedItemIds.Count > 0 && HandsSettling());
             Run.Frame(Ctx.Player.Body, Ctx.Player.HorizontalSpeed, Time.unscaledDeltaTime, GameLoading.Now, Live,
                       Ctx.Events, Time.frameCount, this);
 
@@ -677,6 +678,9 @@ namespace ForestOverlay.Modules
         /// its captured items back in the hands. Null in the run file alone, where
         /// nothing restores (T-1340).
         public Func<bool> HandsSettling;
+
+        /// The same for a replay's end that still has the watcher's own bag and hands to put back (T-1349).
+        public Func<bool> BagReturning;
 
         private void RefreshTriggerInventory()
         {

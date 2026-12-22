@@ -299,7 +299,7 @@ namespace ForestOverlay.Modules
             SetCamStatus("Replay camera off (" + why + ").");
             Ctx.Log.LogInfo("Replay camera: off - " + why + ", at " + _clock.T.ToString("0.00") + " s.");
             StatsBack(end, loaded);
-            if (end == ReplayEnd.PutBack) PutRunnerBack();
+            if (end == ReplayEnd.PutBack) { PutRunnerBack(); PrimeAgain(); }
             else if (end == ReplayEnd.Stay) _placeKept = false;
         }
 

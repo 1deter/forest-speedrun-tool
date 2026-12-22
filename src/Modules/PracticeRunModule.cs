@@ -90,6 +90,12 @@ namespace ForestOverlay.Modules
         // ------------------------------------------------------------------
         private static bool HandsSettlingNow() { return SavestateBridge.HandsSettling || LoadStep.HandsPending; }
 
+        private bool BagReturningNow()
+        {
+            if (_savestates == null) _savestates = Host.Find<SavestateModule>();
+            return _savestates != null && _savestates.PuttingHandsBack;
+        }
+
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
@@ -100,6 +106,8 @@ namespace ForestOverlay.Modules
             _timer = Host.Find<RunTimerModule>();
             // an item coming back to the hands after a restore is no item-change split (T-1340)
             if (_timer != null) _timer.HandsSettling = HandsSettlingNow;
+            // nor is the watcher's own bag, back a moment after the replay's end armed the spot (T-1349)
+            if (_timer != null) _timer.BagReturning = BagReturningNow;
             if (_timer == null) throw new System.InvalidOperationException("no RunTimerModule (registered before this module)");
             _timer.SetListener(this);
             _results = Host.Find<RunResultsModule>();

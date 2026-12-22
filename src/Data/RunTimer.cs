@@ -202,7 +202,7 @@ namespace ForestOverlay.Data
         public void Arm(Segment s, string route, Vector3 anchor, IItemCounts live, int eventCount, ITimerSink sink)
         {
             Segment = s;
-            _settleTail = 0;
+            _settleTail = _bagTail = 0;
             TriggerEvaluator.Reset(ref _startState);
             _resumedFrom = -1;   // a full run unless Resume says otherwise
             _skipDt = false;
@@ -282,6 +282,13 @@ namespace ForestOverlay.Data
         private int _settleTail;
         private bool Settling { get { return ItemsSettling || _settleTail > 0; } }
 
+        /// Set with ItemsSettling: the end of a replay is putting the watcher's own bag back
+        /// (T-1350), after the spot was armed again with the loaded start's bag in place. Until it
+        /// is there no item trigger is judged or primed (nor in the tail, as above); then what the
+        /// bag holds is the start count (T-1349).
+        public bool BagReturning;
+        private int _bagTail;
+
         /// One frame of an armed or running segment: the triggers, then the
         /// clock. Once with no event, or once per event that fired since the
         /// last frame - so two cutscenes starting in one frame both count.
@@ -292,6 +299,8 @@ namespace ForestOverlay.Data
         {
             int count = events.Count;
             if (_eventsSeen > count) _eventsSeen = count;
+            if (BagReturning) _bagTail = SettleTail + 1;
+            if (_bagTail > 0 && --_bagTail == 0) Baseline.Retake(live, ReferencedItemIds);
             if (ItemsSettling) _settleTail = SettleTail + 1;
             if (_settleTail > 0) _settleTail--;
             if (ReferencedItemIds.Count > 0) Baseline.Track(live, ReferencedItemIds, Settling);
@@ -331,11 +340,12 @@ namespace ForestOverlay.Data
 
         private void Evaluate(PlayerBody body, string firedEvent, IItemCounts live, ITimerSink sink)
         {
+            IItemCounts items = _bagTail > 0 ? null : live;   // null: not the runner's bag yet
             if (Recorder.State == RunRecorder.RunState.Armed)
             {
                 // Crossing, not entering: the spawn usually sits inside
                 // the start zone, so the run begins when you leave it.
-                if (TriggerEvaluator.Crossed(Segment.Start, ref _startState, body, live, firedEvent, Baseline))
+                if (TriggerEvaluator.Crossed(Segment.Start, ref _startState, body, items, firedEvent, Baseline))
                 {
                     StartNow(body.At, live);
                     Sequence.PrimeZone(body, Segment.Start, !_startState.InitialValue);
@@ -344,7 +354,7 @@ namespace ForestOverlay.Data
             }
             else if (Recorder.State == RunRecorder.RunState.Running)
             {
-                switch (Sequence.Evaluate(body, live, firedEvent, Baseline))
+                switch (Sequence.Evaluate(body, items, firedEvent, Baseline))
                 {
                     case SplitEvent.Split:
                         Splits.Add(Recorder.Elapsed);

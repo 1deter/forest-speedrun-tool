@@ -628,6 +628,67 @@ namespace ForestOverlay.Tests
             Assert.Empty(r.Sink.Rows);
         }
 
+        // The end of a replay arms the spot with the loaded start's bag; the watcher's own bag is
+        // back frames later (T-1349).
+        private static void BagBack(Rig r, int id, int count)
+        {
+            r.Timer.BagReturning = r.Timer.ItemsSettling = true;
+            for (int i = 0; i < 5; i++) r.Step(Far);
+            r.Items.Set(id, count);
+            r.Step(Far);
+            r.Timer.BagReturning = r.Timer.ItemsSettling = false;
+            for (int i = 0; i < 5; i++) r.Step(Far);
+        }
+
+        [Theory]
+        [InlineData("item 90 change")]
+        [InlineData("item 90 >= +2")]
+        [InlineData("item 90 >= 3")]
+        public void AReplaysBagComingBackStartsNoClock(string start)
+        {
+            Trigger t;
+            Assert.True(TriggerParser.Parse(start, out t));
+            Rig r = new Rig(t, Zone(100f, 2f));
+            r.Timer.Arm(r.Seg, "route", Origin, r.Items, 0, r.Sink);
+            BagBack(r, 90, 5);
+            Assert.Equal(RunRecorder.RunState.Armed, r.Timer.Recorder.State);
+
+            r.Items.Set(90, start.EndsWith("3") ? 1 : 7);   // the runner's own
+            r.Step(Far);
+            Assert.Equal(RunRecorder.RunState.Running, r.Timer.Recorder.State);
+        }
+
+        [Theory]
+        [InlineData("item 90 change", 6)]
+        [InlineData("item 90 >= +2", 7)]
+        public void AReplaysBagComingBackSplitsNothing(string split, int own)
+        {
+            Trigger t;
+            Assert.True(TriggerParser.Parse(split, out t));
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), t);
+            r.Start();                                      // the first input came before the bag
+            BagBack(r, 90, 5);
+            Assert.Empty(r.Sink.Rows);
+            r.Items.Set(90, own);
+            r.Step(Far);
+            Assert.Single(r.Sink.Rows);
+        }
+
+        [Theory]
+        [InlineData("item 90 change")]
+        [InlineData("item 90 >= +2")]
+        public void AClockStartedAfterTheBagIsBackCountsFromIt(string split)
+        {
+            Trigger t;
+            Assert.True(TriggerParser.Parse(split, out t));
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), t);
+            r.Timer.Arm(r.Seg, "route", Origin, r.Items, 0, r.Sink);
+            BagBack(r, 90, 5);
+            r.Timer.StartNow(Far, r.Items);
+            for (int i = 0; i < 5; i++) r.Step(Far);
+            Assert.Empty(r.Sink.Rows);
+        }
+
         [Fact]
         public void TheSettlingEndsAfterItsTail()
         {

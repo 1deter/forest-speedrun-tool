@@ -213,6 +213,7 @@ namespace ForestOverlay.Modules
             string menu = MenuClose.IfOpen();
             if (menu.Length > 0) Ctx.Log.LogInfo("Replay camera: " + menu + ".");
             _wallsWait = true;
+            _statsRestores = PlayerKeep.Restores;
             _wallsRestored = restored;
             _wallsTake = take;
             _wallsLog = logName;
@@ -254,6 +255,7 @@ namespace ForestOverlay.Modules
                 _worldFollows = false;
                 Ctx.Log.LogInfo("Replay camera: not started - cancelled.");
                 PutRunnerBack();
+                PrimeAgain();
                 return;
             }
             Ctx.Log.LogInfo("Replay camera: " + (steady ? "the cave's walls are in" : late ? "the cave's walls did not settle" : "the cave's pieces are not found") +
@@ -519,6 +521,13 @@ namespace ForestOverlay.Modules
             finally { _ownRestore = false; }
         }
 
+        /// The spot stayed armed on the first input while a replay was watched: its keys spent that
+        /// input with the triggers off, so the next one counts again, a key held now too (T-1349).
+        private void PrimeAgain()
+        {
+            if (Ctx.WorldEvents != null && _timer.ArmSource == ArmSource.Practice && WaitsForFirstInput) Ctx.WorldEvents.AwaitFirstInput();
+        }
+
         /// Armed before WATCH: armed again as RESTART arms (PlaceAtSpot, and the
         /// wait for the first input where the start is that), without its
         /// teleport. Wherever they stood: an armed runner has not crossed the
@@ -547,6 +556,7 @@ namespace ForestOverlay.Modules
                 Ctx.Notice.Clear(WallsLine);
                 SetCamStatus("");
                 Ctx.Log.LogInfo("Replay camera: not started - " + why + " while the cave came in.");
+                StatsBack(ReplayEnd.Stay, false);   // the loaded start's stats, as with the camera on (T-1349)
             }
             EndReplayCamera(why, ReplayEnd.Stay);
             _placeKept = false;
