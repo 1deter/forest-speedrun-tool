@@ -18,10 +18,11 @@ overlay's IMGUI buttons can be pressed for real (2026-11-30).
 
 Run it in the background, then sample over the bridge while it sends."""
 import ctypes
-import subprocess
 import sys
 import time
 from ctypes import wintypes
+
+from game_root import game_pids, game_root
 
 GAME_TITLE = "TheForest"
 
@@ -56,34 +57,35 @@ KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE = 0x0002, 0x0008
 
 
 def game_focused():
+    # This checkout's game: with two running, both windows have the same title (T-0641).
+    hwnd = user32.GetForegroundWindow()
     buf = ctypes.create_unicode_buffer(256)
-    user32.GetWindowTextW(user32.GetForegroundWindow(), buf, 256)
-    return buf.value == GAME_TITLE
+    user32.GetWindowTextW(hwnd, buf, 256)
+    return buf.value == GAME_TITLE and _owner(hwnd) in game_pids(game_root())
+
+
+def _owner(hwnd):
+    pid = wintypes.DWORD()
+    user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+    return pid.value
 
 
 def _game_window():
-    hwnd = user32.FindWindowW(None, GAME_TITLE)
-    if hwnd:
-        return hwnd
-    out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq TheForest.exe", "/FO", "CSV", "/NH"],
-                         capture_output=True, text=True).stdout
-    pids = set()
-    for line in out.splitlines():
-        parts = [x.strip('"') for x in line.split('","')]
-        if len(parts) > 1 and parts[0].lower() == "theforest.exe":
-            pids.add(int(parts[1]))
-    found = []
+    pids = game_pids(game_root())
+    found, titled = [], []
     proto = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 
     def cb(hw, _):
-        pid = wintypes.DWORD()
-        user32.GetWindowThreadProcessId(hw, ctypes.byref(pid))
-        if pid.value in pids and user32.IsWindowVisible(hw):
+        if _owner(hw) in pids and user32.IsWindowVisible(hw):
             found.append(hw)
+            buf = ctypes.create_unicode_buffer(256)
+            user32.GetWindowTextW(hw, buf, 256)
+            if buf.value == GAME_TITLE:
+                titled.append(hw)
         return True
 
     user32.EnumWindows(proto(cb), 0)
-    return found[0] if found else 0
+    return (titled or found or [0])[0]
 
 
 def _switch(hwnd, alt_tap):
