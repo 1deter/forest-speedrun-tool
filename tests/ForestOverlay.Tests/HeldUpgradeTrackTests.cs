@@ -46,7 +46,10 @@ namespace ForestOverlay.Tests
         private static string Text(HeldUpgradeTrack t)
         {
             StringBuilder sb = new StringBuilder();
-            t.Write(sb, "\n");
+            // The track's lines stand after the arms', which need a pose.
+            AnimTrack arms = new AnimTrack(1, new string[0]) { Upgrades = t };
+            arms.LayerKeys.Add(new AnimLayerKey());
+            sb.Append(EveryKind.LinesOf(new Attempt { Anim = arms }).Substring("anim|1\nak|0.000|0|-\n".Length));
             return sb.ToString();
         }
 
@@ -85,8 +88,8 @@ namespace ForestOverlay.Tests
             HeldUpgradeTrack back = Read(text);
             Check(back);
             Assert.Equal(text, Text(back));
-            Assert.Equal("hc|0|80/AxeHeld/Upgrades", text.Split('\n')[0]);
-            Assert.Equal("hu|0|80/AxeHeld/Upgrades|Feather|0.1,0.25,-1.5,0,0,0.70711,0.70711,1,1,0.5|0.2,0.25,-1.5,0,0,0.70711,0.70711,1,1,0.5", text.Split('\n')[1]);
+            Assert.Equal("hc|0.000|80/AxeHeld/Upgrades", text.Split('\n')[0]);
+            Assert.Equal("hu|0.000|80/AxeHeld/Upgrades|Feather|0.1,0.25,-1.5,0,0,0.70711,0.70711,1,1,0.5|0.2,0.25,-1.5,0,0,0.70711,0.70711,1,1,0.5", text.Split('\n')[1]);
         }
 
         [Fact]

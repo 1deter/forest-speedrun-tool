@@ -8,7 +8,7 @@ namespace ForestOverlay.Data
     // The bytes of .run lines being written (T-1234). A long run is written
     // while it is played, and float.ToString makes a string for each of its
     // millions of numbers: here the digits go straight into the array, as
-    // the invariant "F0" to "F4" would write them.
+    // the invariant "F0" to "F6" would write them.
     // ------------------------------------------------------------------
     public sealed class RunText
     {
@@ -55,7 +55,7 @@ namespace ForestOverlay.Data
 
         public RunText Whole(long v) { Digits(v, 0, false); return this; }
 
-        /// `v` with `decimals` (0 to 4) digits after the point, a half away from zero; a zero has no minus.
+        /// `v` with `decimals` (0 to 6) digits after the point, a half away from zero; a zero has no minus.
         public RunText Fixed(float v, int decimals) { return Number(v, decimals, false); }
 
         /// The same without zeros at the end ("0.###").

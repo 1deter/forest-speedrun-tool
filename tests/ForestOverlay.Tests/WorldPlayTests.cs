@@ -24,7 +24,7 @@ namespace ForestOverlay.Tests
         public void The_changes_go_through_the_file()
         {
             StringBuilder sb = new StringBuilder();
-            Run().Write(sb, '\n');
+            sb.Append(EveryKind.LinesOf(new Attempt { World = Run() }));
             WorldSet r = new WorldSet();
             foreach (string line in sb.ToString().Split('\n'))
                 if (WorldSet.IsLine(line.Split('|')[0])) r.Parse(line.Split('|'));

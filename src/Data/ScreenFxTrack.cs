@@ -132,26 +132,6 @@ namespace ForestOverlay.Data
 
         // --- the file ------------------------------------------------------------
 
-        public void Write(StringBuilder sb, string nl)
-        {
-            for (int i = 0; i < Keys.Count; i++)
-            {
-                ScreenFxState s = Keys[i].S;
-                int from = sb.Length;
-                sb.Append(Prefix).Append('|').Append(F(Keys[i].T)).Append('|').Append((s.Grey ? 1 : 0) + (s.InWater ? 2 : 0));
-                int end = sb.Length;
-                float[] v = { s.Blood, s.Frost, s.WaterLevel, s.Roll, s.Shake.x, s.Shake.y, s.Shake.z };
-                for (int k = 0; k < v.Length; k++)
-                {
-                    string text = F(v[k]);
-                    sb.Append('|').Append(text);
-                    if (text != "0") end = sb.Length;
-                }
-                sb.Length = end;
-                sb.Append(nl);
-            }
-        }
-
         /// A line of the file, split at '|'. A broken one, or one out of order, is left out.
         public void Read(string[] p)
         {
@@ -175,12 +155,6 @@ namespace ForestOverlay.Data
         private static bool Number(string s, out float v)
         {
             return float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v) && !float.IsNaN(v) && !float.IsInfinity(v);
-        }
-
-        private static string F(float v)
-        {
-            string s = v.ToString("0.###", CultureInfo.InvariantCulture);
-            return s == "-0" ? "0" : s;
         }
     }
 }

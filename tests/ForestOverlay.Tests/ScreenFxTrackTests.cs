@@ -124,8 +124,8 @@ namespace ForestOverlay.Tests
             Assert.Equal(1f, t.At(6f).Blood);
             Assert.True(t.At(6f).InWater);
             StringBuilder sb = new StringBuilder();
-            t.Write(sb, "\n");
-            Assert.Equal("sx|1|0|0.5\nsx|5|2|1|0|41\n", sb.ToString());
+            sb.Append(EveryKind.LinesOf(new Attempt { Screen = t }));
+            Assert.Equal("sx|1.000|0|0.500\nsx|5.000|2|1.000|0.000|41.000\n", sb.ToString());
         }
     }
 }

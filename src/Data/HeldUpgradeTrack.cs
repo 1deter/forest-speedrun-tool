@@ -117,25 +117,6 @@ namespace ForestOverlay.Data
 
         // --- the file ----------------------------------------------------------
 
-        public void Write(StringBuilder sb, string nl)
-        {
-            CultureInfo inv = CultureInfo.InvariantCulture;
-            for (int i = 0; i < Entries.Count; )
-            {
-                Entry e = Entries[i];
-                sb.Append(e.Piece == null ? "hc|" : "hu|").Append(e.T.ToString("0.###", inv)).Append('|').Append(Clean(e.Holder));
-                if (e.Piece == null) { sb.Append(nl); i++; continue; }
-                sb.Append('|').Append(Clean(e.Piece.Name));
-                for (; i < Entries.Count && Entries[i].T == e.T && Entries[i].Piece != null &&
-                       string.Equals(Entries[i].Holder, e.Holder) && string.Equals(Entries[i].Piece.Name, e.Piece.Name); i++)
-                    for (int v = 0; v < UpgradePiece.PoseValues; v++)
-                        sb.Append(v == 0 ? '|' : ',').Append(Entries[i].Piece.Pose[v].ToString("0.#####", inv));
-                sb.Append(nl);
-            }
-        }
-
-        private static string Clean(string s) { return s.Replace('|', ' ').Replace('\r', ' ').Replace('\n', ' '); }
-
         public static bool IsLine(string first) { return first == "hc" || first == "hu"; }
 
         /// One of its lines, split at '|'. A broken one, or a broken piece, is skipped.

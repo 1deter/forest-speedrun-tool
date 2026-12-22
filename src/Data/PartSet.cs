@@ -205,40 +205,6 @@ namespace ForestOverlay.Data
 
         public static bool IsLine(string first) { return first == "wp" || first == "wk" || first == "we"; }
 
-        public void Write(StringBuilder sb, char nl)
-        {
-            CultureInfo inv = CultureInfo.InvariantCulture;
-            int keys = 0;
-            for (int i = 0; i < Parts.Count; i++)
-            {
-                PartTrack n = Parts[i];
-                string id = n.Id.ToString(inv);
-                sb.Append("wp|").Append(id).Append('|').Append(n.Sort).Append('|').Append(n.Owner).Append('|').Append(n.Key).Append('|').Append(n.Path)
-                  .Append('|').Append(F(n.From)).Append('|').Append(F(n.P.x)).Append('|').Append(F(n.P.y)).Append('|').Append(F(n.P.z)).Append('|')
-                  .Append(F(n.R.X)).Append('|').Append(F(n.R.Y)).Append('|').Append(F(n.R.Z)).Append('|').Append(F(n.R.W)).Append(nl);
-                for (int k = 0; k < n.Keys && keys < MaxKeys; k++, keys++)
-                {
-                    sb.Append("wk|").Append(id).Append('|');
-                    if (n.Way != null)
-                    {
-                        PathKey p = n.Way.Keys[k];
-                        sb.Append(F(p.T)).Append('|').Append(F(p.P.x)).Append('|').Append(F(p.P.y)).Append('|').Append(F(p.P.z)).Append('|')
-                          .Append(F(p.R.X)).Append('|').Append(F(p.R.Y)).Append('|').Append(F(p.R.Z)).Append('|').Append(F(p.R.W));
-                    }
-                    else if (n.Clips != null)
-                        sb.Append(F(n.Clips[k].T)).Append('|').Append(AttemptFormat.Clean(n.Clips[k].State)).Append('|').Append(F(n.Clips[k].At)).Append('|')
-                          .Append(n.Clips[k].Rate.ToString("F5", inv));
-                    else
-                    {
-                        SkyKey s = n.Line != null ? n.Line.Keys[k] : n.Steps[k];
-                        sb.Append(F(s.T)).Append('|').Append(F(s.V));
-                    }
-                    sb.Append(nl);
-                }
-                if (n.Until < float.MaxValue) sb.Append("we|").Append(id).Append('|').Append(F(n.Until)).Append(nl);
-            }
-        }
-
         /// One line of a file; a broken one, or one past the caps, is skipped.
         public void Parse(string[] p)
         {
@@ -298,8 +264,6 @@ namespace ForestOverlay.Data
             else return;
             _parsed++;
         }
-
-        private static string F(float v) { return v.ToString("F3", CultureInfo.InvariantCulture); }
 
         private static bool N(string s, out float v)
         {

@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Text;
+using ForestOverlay.Data;
 
 namespace ForestOverlay.Tests
 {
@@ -20,8 +21,7 @@ namespace ForestOverlay.Tests
         private static string F(double v) { return ((float)v).ToString("F3", CultureInfo.InvariantCulture); }
         private static string F2(double v) { return ((float)v).ToString("F2", CultureInfo.InvariantCulture); }
         private static string F1(double v) { return ((float)v).ToString("F1", CultureInfo.InvariantCulture); }
-        private static string S(double v) { return ((float)Math.Round(v, 1)).ToString("0.#", CultureInfo.InvariantCulture); }
-        private static string T(double v) { return ((float)v).ToString("0.###", CultureInfo.InvariantCulture); }
+        private static string S(double v) { return ((float)Math.Round(v, 1)).ToString("F1", CultureInfo.InvariantCulture); }
 
         private static string Q(Random r)
         {
@@ -44,7 +44,7 @@ namespace ForestOverlay.Tests
             }
             sb.Append("ah|0.000|81|-1\n");
             sb.Append("hp|0|lighter:Flame/Light (1)\nhp|1|flashlight=beam\n");
-            for (int i = 0; i < seconds * 3; i++) sb.Append("hs|" + T(i / 3.0 + 0.001) + "|0=" + i % 2 + ":" + T(Math.Round(r.NextDouble(), 2)) + "|1=" + (i + 1) % 2 + "\n");
+            for (int i = 0; i < seconds * 3; i++) sb.Append("hs|" + F(i / 3.0 + 0.001) + "|0=" + i % 2 + ":" + F2(r.NextDouble()) + "|1=" + (i + 1) % 2 + "\n");
 
             sb.Append("xs|0|2|Speed|Direction\nx|0|0.000|mutant_male|0|1.00;3f\nxl|0|1.000|1.00;4f\nxe|0|" + F(seconds) + "|hp|60\nxfull|" + F(seconds) + "\nw|" + F(1.5) + "|panel|1.000|2.000|3.000|4|p\n");
             for (int i = 0; i < seconds * 8; i++)
@@ -66,10 +66,10 @@ namespace ForestOverlay.Tests
             for (int i = 0; i < seconds * 5; i++)
             {
                 bool runs = i % 9 == 0;
-                sb.Append("y|" + T(i / 5.0) + "|" + (runs ? 1 : 0) + "|" + S(300 + i * 0.3) + "|" + S(104.25) + "|" + S(-848 - r.NextDouble() * 5) + "\n");
+                sb.Append("y|" + F(i / 5.0) + "|" + (runs ? 1 : 0) + "|" + S(300 + i * 0.3) + "|" + S(104.25) + "|" + S(-848 - r.NextDouble() * 5) + "\n");
                 if (!runs) continue;
-                sb.Append("yp|" + i + "|" + T(i / 5.0 + 0.2) + "|" + S(301 + i * 0.3) + "|104.2|-0.4\n");
-                sb.Append("ye|" + i + "|" + T(i / 5.0 + 0.9) + "\n");
+                sb.Append("yp|" + i + "|" + F(i / 5.0 + 0.2) + "|" + S(301 + i * 0.3) + "|104.2|-0.4\n");
+                sb.Append("ye|" + i + "|" + F(i / 5.0 + 0.9) + "\n");
             }
 
             sb.Append("c|0|0.000|deer\ncn|0|char_Hips");
@@ -88,16 +88,24 @@ namespace ForestOverlay.Tests
                 for (int i = 0; i < seconds * 2; i++) sb.Append("wc|" + name + "|" + F(i / 2.0) + "|" + F(name == "time" ? 123456 + i / 2.0 : r.NextDouble() * 300 - 20) + "\n");
             sb.Append("ww|Raining|Light|0.000\nww|None|Sunny|" + F(seconds / 2.0) + "\n");
 
-            for (int i = 0; i < seconds * 2; i++) sb.Append("sx|" + T(i / 2.0) + "|" + i % 4 + "|0." + (1 + i % 9) + "|0.25\n");
-            sb.Append("la|0|shirt_mat\nla|1|mud\nlp|0|Tops/shirt\nlk|0|0=1,0,1\nlk|2.5|0=-\nls|1.5|0|0.1|0.2|0.3|0.4|0.5|0.6|0.7\n");
-            sb.Append("hc|0|axe\nhu|1|axe|feather|1,2,3,0,0,0,1,1,1,1\nhc|2|axe\n");
+            for (int i = 0; i < seconds * 2; i++) sb.Append("sx|" + F(i / 2.0) + "|" + i % 4 + "|0." + (1 + i % 9) + "00|0.250\n");
+            sb.Append("la|0|shirt_mat\nla|1|mud\nlp|0|Tops/shirt\nlk|0.000|0=1,0,1\nlk|2.500|0=-\nls|1.500|0|0.10|0.20|0.30|0.40|0.50|0.60|0.70\n");
+            sb.Append("hc|0.000|axe\nhu|1.000|axe|feather|1,2,3,0,0,0,1,1,1,1\nhc|2.000|axe\n");
             sb.Append("os|0|0.500|2|3\n");
             sb.Append("wm|cut|bush|1|2.000|1.000|2.000|3.000\n");
             sb.Append("wp|0|move|cave|door|Hinge|0.000|1.000|2.000|3.000|0.000|0.000|0.000|1.000\nwk|0|0.500|1.000|2.000|3.500|0.000|0.000|0.000|1.000\nwe|0|" + F(seconds) + "\n");
-            sb.Append("q|0|1|Take|stick|0|1|2|3|0|2|5|0.01|0.5|0.5|0\nqp|0|1.5|1|2.1|3\nqf|0|1.2|1.4|0.5\nqe|0|2\n");
-            sb.Append("m|1|v|Book\nm|2|v|Pause\n");
-            sb.Append("gm|0|stick_mat\ngm|1|shine\ngn|0|1f|stick\ng|1|0|0,1\ng|2|0|\ngp|1.5|0|1|2|3|0|0|0|1|1|1|1\n");
+            sb.Append("q|0|1.000|Take|stick|0|1.000|2.000|3.000|0.000|2.000|5.000|0.01|0.500|0.500|0.000\nqp|0|1.500|1.000|2.100|3.000\nqf|0|1.200|1.400|0.500\nqe|0|2.000\n");
+            sb.Append("m|1.000|v|Book\nm|2.000|v|Pause\n");
+            sb.Append("gm|0|stick_mat\ngm|1|shine\ngn|0|1f|stick\ng|1.000|0|0,1\ng|2.000|0|\ngp|1.500|0|1.000|2.000|3.000|0.000|0.000|0.000|1.000|1.000|1.000|1.000\n");
             return sb.ToString();
+        }
+
+        /// What a run's lists are written as, without header and tail.
+        public static string LinesOf(Attempt a)
+        {
+            RunText to = new RunText(1024);
+            new AttemptLines(a).All(to);
+            return to.ToString();
         }
 
         /// The kinds of a text's lines that are missing from it.

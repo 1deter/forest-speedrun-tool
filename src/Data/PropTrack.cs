@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
 using UnityEngine;
 
 namespace ForestOverlay.Data
@@ -356,36 +355,6 @@ namespace ForestOverlay.Data
             return first == "o" || first == "op" || first == "os" || first == "oe" || first == "ob";
         }
 
-        public void Write(StringBuilder sb, char nl)
-        {
-            CultureInfo inv = CultureInfo.InvariantCulture;
-            for (int i = 0; i < Props.Count; i++)
-            {
-                PropTrack o = Props[i];
-                string id = o.Id.ToString(inv);
-                sb.Append("o|").Append(id).Append('|').Append(F(o.From)).Append('|').Append(AttemptFormat.Clean(o.Kind)).Append(nl);
-                for (int k = 0; k < o.Path.Keys.Count; k++)
-                {
-                    PathKey p = o.Path.Keys[k];
-                    sb.Append("op|").Append(id).Append('|').Append(F(p.T));
-                    V(sb, p.P);
-                    sb.Append('|').Append(F(p.R.X)).Append('|').Append(F(p.R.Y)).Append('|').Append(F(p.R.Z)).Append('|').Append(F(p.R.W)).Append(nl);
-                }
-                for (int k = 0; k < o.States.Count; k++)
-                    sb.Append("os|").Append(id).Append('|').Append(F(o.States[k].T)).Append('|').Append(o.Parts.ToString(inv)).Append('|')
-                      .Append(o.States[k].Seen.ToString("x", inv)).Append(nl);
-                if (o.Until < float.MaxValue)
-                    sb.Append("oe|").Append(id).Append('|').Append(F(o.Until)).Append('|').Append(AttemptFormat.Clean(o.How)).Append(nl);
-            }
-            for (int i = 0; i < Blasts.Count; i++)
-            {
-                RunBlast b = Blasts[i];
-                sb.Append("ob|").Append(F(b.T)).Append('|').Append(AttemptFormat.Clean(b.Kind));
-                V(sb, b.P);
-                sb.Append('|').Append(b.By.ToString(inv)).Append(nl);
-            }
-        }
-
         /// One line of a file; a broken one, or one past the caps, is skipped.
         public void Parse(string[] p)
         {
@@ -433,13 +402,6 @@ namespace ForestOverlay.Data
             k.R = new Turn(x, y, z, w);
             o.Path.Keys.Add(k);
             _keys++;
-        }
-
-        private static string F(float v) { return v.ToString("F3", CultureInfo.InvariantCulture); }
-
-        private static void V(StringBuilder sb, Vector3 v)
-        {
-            sb.Append('|').Append(F(v.x)).Append('|').Append(F(v.y)).Append('|').Append(F(v.z));
         }
 
         private static bool N(string s, out float v)

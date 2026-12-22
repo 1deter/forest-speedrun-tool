@@ -589,6 +589,10 @@ namespace ForestOverlay.Data
         public static string Clean(string s)
         {
             if (string.IsNullOrEmpty(s)) return "";
+            // Nearly every one is clean: no copy then, as this also runs while the run is played.
+            bool clean = !char.IsWhiteSpace(s[0]) && !char.IsWhiteSpace(s[s.Length - 1]);
+            for (int i = 0; clean && i < s.Length; i++) clean = s[i] != '|' && s[i] >= ' ';
+            if (clean) return s;
             StringBuilder sb = new StringBuilder(s.Length);
             for (int i = 0; i < s.Length; i++)
             {

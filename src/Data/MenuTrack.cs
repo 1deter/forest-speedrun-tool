@@ -147,7 +147,7 @@ namespace ForestOverlay.Data
             }
         }
 
-        private static string C(float v) { return (v / CursorScale).ToString("0.####", CultureInfo.InvariantCulture); }
+        private static string C(float v) { return (v / CursorScale).ToString("F4", CultureInfo.InvariantCulture); }
 
         private struct Spot
         {
@@ -292,22 +292,22 @@ namespace ForestOverlay.Data
             return true;
         }
 
-        private static string N(float v) { return ActorSet.Q(v, 1000f).ToString("0.###", CultureInfo.InvariantCulture); }
+        private static string N(float v) { return ActorSet.Q(v, 1000f).ToString("F3", CultureInfo.InvariantCulture); }
 
         // --- the lines -----------------------------------------------------------------
 
         public static bool IsLine(string first) { return first == "m"; }
 
-        public void Write(StringBuilder sb, char nl)
+        internal const int Kinds = 10;
+
+        /// Writes the next change (Data/ReplayLines); `next`: how many of each kind are written. False when there is none.
+        internal bool Line(RunText to, ref int at, int[] next)
         {
-            int[] next = new int[Known.Length];
-            for (int i = 0; i < _order.Count; i++)
-            {
-                int what = _order[i];
-                Change c = _of[what][next[what]++];
-                sb.Append("m|").Append(c.T.ToString("0.###", CultureInfo.InvariantCulture)).Append('|').Append(Known[what]).Append('|')
-                  .Append(AttemptFormat.Clean(c.Value)).Append(nl);
-            }
+            if (at >= _order.Count) return false;
+            int what = _order[at++];
+            Change c = _of[what][next[what]++];
+            to.Append("m|").Fixed(c.T, 3).Append('|').Append(Known[what]).Append('|').Append(AttemptFormat.Clean(c.Value)).End();
+            return true;
         }
 
         /// One line of a file; a broken one, one out of its order or one
