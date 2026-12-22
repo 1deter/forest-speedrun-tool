@@ -1,0 +1,25 @@
+r1: 0.00 s (596.8, 68.4, 941.5) start caves False endgame False scenes MainSceneGreebles MainSceneWorldStorySpots
+r1: 0.13 s (597.6, 68.4, 941.3) frame 80 ms
+r1: 0.23 s (598.3, 68.4, 941.1) frame 92 ms
+r1: 0.40 s (599.3, 68.5, 940.9) frame 102 ms
+r1: 7.19 s (623.0, 69.2, 935.0) done caves False endgame False scenes MainSceneGreebles MainSceneWorldStorySpots health 100.0 -> 100.0
+r3: 0.00 s (682.5, 56.0, 400.9) start caves False endgame False scenes MainSceneGreebles MainSceneWorldStorySpots
+r3: 0.12 s (682.5, 55.0, 400.9) frame 63 ms
+r3: 0.18 s (682.5, 54.4, 400.9) frame 61 ms
+r3: 3.44 s (682.5, 25.1, 400.9) arrived
+r3: 6.48 s (682.5, 25.0, 400.9) done caves False endgame False scenes MainSceneGreebles MainSceneWorldStorySpots health 100.0 -> 100.0
+r5: 0.00 s (171.0, 25.0, 48.7) start caves False endgame False scenes MainSceneGreebles MainSceneWorldStorySpots
+r5: 0.13 s (171.0, 23.0, 48.7) frame 67 ms
+r5: 0.19 s (171.0, 22.3, 48.7) frame 61 ms
+r5: 3.33 s (171.0, -24.8, 48.7) arrived
+r5: 6.36 s (171.0, -25.0, 48.7) done caves False endgame False scenes MainSceneGreebles MainSceneWorldStorySpots health 100.0 -> 100.0
+r7: 0.00 s (610.0, 68.8, 938.2) start caves False endgame False scenes MainSceneGreebles MainSceneWorldStorySpots
+r7: 0.11 s (610.4, 68.8, 938.1) frame 80 ms
+r7: 0.29 s (611.1, 68.8, 937.9) frame 184 ms
+r7: 0.51 s (612.0, 68.9, 937.7) caves True endgame False scenes MainSceneGreebles MainSceneWorldStorySpots CaveProps(loading) Cave_01_Props(loading) Cave_02_Props(loading) Cave_03_Props(loading) Cave_04_Props(loading) Cave_05_Props(loading) Cave_06_Props(loading) 
+r7: 6.37 s (623.0, 69.2, 935.0) done caves True endgame False scenes CaveProps Cave_01_Props Cave_02_Props Cave_03_Props Cave_04_Props Cave_05_Props Cave_06_Props Cave_07_Props Cave_08_Props Cave_09_Props Cave_10_Props Cave_HC_Props Cave_Snow_Props Cave_Junk_Props
+r8: 0.00 s (623.0, 69.2, 935.0) start caves True endgame False scenes CaveProps Cave_01_Props Cave_02_Props Cave_03_Props Cave_04_Props Cave_05_Props Cave_06_Props Cave_07_Props Cave_08_Props Cave_09_Props Cave_10_Props Cave_HC_Props Cave_Snow_Props Cave_Junk_Prop
+r8: 2.39 s (607.9, 68.7, 938.8) frame 99 ms
+r8: 3.01 s (604.0, 68.6, 939.7) caves False endgame False scenes CaveProps(loading) Cave_01_Props(loading) Cave_02_Props(loading) Cave_03_Props(loading) Cave_04_Props(loading) Cave_05_Props(loading) Cave_06_Props(loading) Cave_07_Props(loading) Cave_08_Props(loadi
+r8: 3.02 s (604.0, 68.6, 939.7) caves False endgame False scenes Cave_02_Props(loading) Cave_03_Props(loading) Cave_04_Props(loading) Cave_05_Props(loading) Cave_06_Props(loading) Cave_07_Props(loading) Cave_08_Props(loading) Cave_09_Props(loading) Cave_10_Props(l
+r8: 7.19 s (596.8, 68.4, 941.5) done caves False endgame False scenes MainSceneWorldStorySpots MainSceneGreebles health 100.0 -> 100.0

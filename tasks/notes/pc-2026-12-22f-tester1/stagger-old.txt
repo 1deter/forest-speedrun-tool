@@ -1,0 +1,21 @@
+== none
+  0.1 s: clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5 isExplode=False down=False vel=(0, 0, 0) pos=(428, 78.48, -4) dmgFSM="startState" fpOn=True L1=1 L2=0 L3=0 L4=1
+  1 s:   clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5 isExplode=False down=False vel=(0, 0, 0) pos=(428, 78.48, -4) dmgFSM="startState" fpOn=True L1=1 L2=0 L3=0 L4=1
+  log: avestate restore start state of 'st-base' in place: done in 193 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch
+  log: avestate restore start state of 'st-base' in place: done in 207 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch
+  input at once: walked 2.94 m in 0.5 s, turned 50 -> 50, jump height 1.42 m
+== fall0.3
+  0.1 s: clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5 isExplode=False down=False vel=(0, 0, 0) pos=(428, 78.48, -4) dmgFSM="startState" fpOn=True L1=1 L2=0 L3=0 L4=1
+  1 s:   clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5 isExplode=False down=False vel=(0, 0, 0) pos=(428, 78.48, -4) dmgFSM="startState" fpOn=True L1=1 L2=0 L3=0 L4=1
+  log: avestate restore start state of 'st-base' in place: done in 281 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch
+  log: avestate restore start state of 'st-base' in place: done in 203 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 50, pitch
+  input at once: walked 2.83 m in 0.5 s, turned 50 -> 50, jump height 1.57 m
+== fall0.3
+  just before the restart: jumpLand True, look 0.55, damage FSM "startState"; restart took 0.62 s
+== fall0.3
+  just before the restart: jumpLand True, look 0.55, damage FSM "startState"; restart took 0.59 s
+  0.1 s: clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5 isExplode=False down=False vel=(0, 0, 0) pos=(428, 78.48, -4) dmgFSM="startState" fpOn=True L1=1 L2=0 L3=0 L4=1
+  1 s:   clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5 isExplode=False down=False vel=(0, 0, 0) pos=(428, 78.48, -4) dmgFSM="startState" fpOn=True L1=1 L2=0 L3=0 L4=1
+  log: place: done in 180 ms | view put back (yaw 50, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 4 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: the captured families next (the game's own setup held) | bodies: 0 removed | plane: new wrec
+  log: place: done in 179 ms | view put back (yaw 50, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 3 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: the captured families next (the game's own setup held) | bodies: 0 removed | plane: new wrec
+  input at once: walked 2.57 m in 0.5 s, turned 50 -> 86.99, jump height 1.57 m

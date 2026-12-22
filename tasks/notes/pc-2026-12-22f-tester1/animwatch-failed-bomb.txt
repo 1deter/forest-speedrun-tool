@@ -1,0 +1,41 @@
+fce4eed5 + main 7dd035f8: Stats.Explosion 5 at +0.0, Quick load called 0.7 s after it (restore ~0.2 s)
++0.003 f75557 L0 'Base Layer' w=1.00 state=-178524345 [idling] t=2.88 clips: idle2(1.00)
++0.003 f75557 L1 'upperBody' w=1.00 state=196155268 [held] t=0.57 clips: spearIdle(1.00), spearIdleClose(0.00)
++0.003 f75557 L2 'fullBodyActions' w=0.00 state=1509322594 [idling] t=3.65 clips: idle(1.00)
++0.003 f75557 L3 'leftArm' w=0.00 state=-1310027622 [idling] t=99.79 clips: idle_short(1.00)
++0.003 f75557 L4 'spineAddititve2' w=1.00 state=-1011858988 t=420.91 clips: spineUp(0.50), spineDownContained(0.50)
++0.003 f75557 L5 'ClientPredictionLayer' w=0.00 state=-848091809 t=245.31 clips: -
++0.009 f75558 L1 'upperBody' w=0.00 state=196155268 [held] t=0.57 clips: spearIdle(1.00), spearIdleClose(0.00)
++0.009 f75558 L2 'fullBodyActions' w=1.00 state=1509322594 [idling] t=3.65 clips: idle(1.00)  -> state=-405723207 clips: fallExplosion(0.00)
++0.009 f75558 param knockBackInt = 1
++0.013 f75559 L0 'Base Layer' w=1.00 state=-178524345 [idling] t=2.88 clips: idle2(1.00)  -> state=-83301679 clips: walkBack(0.00), walkLeft2(0.00), walkBase(0.00), walkBackRight45(0.00)
++0.033 f75565 L2 'fullBodyActions' w=1.00 state=-405723207 [tag 1416834189] t=0.01 clips: fallExplosion(1.00)
++0.228 f75620 L0 'Base Layer' w=1.00 state=-83301679 [tag -1472183017] t=0.28 clips: walkBack(0.08), walkLeft2(0.00), walkBase(0.92), walkBackRight45(0.00)
++0.232 f75621 L0 'Base Layer' w=1.00 state=-83301679 [tag -1472183017] t=0.29 clips: walkBack(0.08), walkLeft2(0.00), walkBase(0.92), walkBackRight45(0.00)  -> state=-178524345 clips: idle2(0.00)
++0.306 f75643 L1 'upperBody' w=1.00 state=196155268 [held] t=0.64 clips: spearIdle(1.00), spearIdleClose(0.00)
++0.313 f75644 L1 'upperBody' w=0.00 state=196155268 [held] t=0.64 clips: spearIdle(1.00), spearIdleClose(0.00)
++0.442 f75682 param bigTree = on
++0.460 f75687 param bigTree = off
++0.475 f75691 param bigTree = on
++0.496 f75697 param bigTree = off
++0.503 f75699 L1 'upperBody' w=0.00 state=196155268 [held] t=0.69 clips: spearIdle(0.93), spearIdleClose(0.07)  -> state=-2086045223 clips: spearIdleToSpearIdleHigh(0.00)
++0.508 f75700 param bigTree = on
++0.511 f75701 L0 'Base Layer' w=1.00 state=-178524345 [idling] t=0.03 clips: idle2(1.00)
++0.511 f75701 L4 'spineAddititve2' w=0.00 state=-1011858988 t=421.77 clips: spineUp(0.28), spineDownContained(0.72)
++0.546 f75711 param bigTree = off
++0.559 f75715 param bigTree = on
++0.600 f75727 L1 'upperBody' w=0.00 state=-2086045223 [held] t=0.20 clips: spearIdleToSpearIdleHigh(1.00)
++0.604 f75728 L1 'upperBody' w=0.00 state=-2086045223 [held] t=0.20 clips: spearIdleToSpearIdleHigh(1.00)  -> state=196155268 clips: spearIdle(0.00), spearIdleClose(0.00)
++0.738 f75762 L2 'fullBodyActions' w=1.00 state=-405723207 [tag 1416834189] t=0.20 clips: fallExplosion(0.96)  -> state=1509322594 clips: idle(0.04)
++0.738 f75762 L4 'spineAddititve2' w=1.00 state=-1011858988 t=422.14 clips: spineUp(0.50), spineDownContained(0.50)
++0.738 f75762 param knockBackInt = off
++0.761 f75768 L1 'upperBody' w=0.00 state=196155268 [held] t=0.04 clips: spearIdle(0.71), spearIdleClose(0.29)
++0.765 f75769 L1 'upperBody' w=1.00 state=196155268 [held] t=0.04 clips: spearIdle(0.71), spearIdleClose(0.29)
++0.765 f75769 param bigTree = off
++0.814 f75782 L2 'fullBodyActions' w=1.00 state=1509322594 [idling] t=0.08 clips: idle(1.00)
++0.878 f75801 L0 'Base Layer' w=1.00 state=-178524345 [idling] t=0.07 clips: idle2(1.00)  -> state=-83301679 clips: walkBack(0.00), walkLeft2(0.00), walkBase(0.00), walkBackRight45(0.00)
++1.171 f75829 L0 'Base Layer' w=1.00 state=-83301679 [tag -1472183017] t=0.33 clips: walkForward(0.00), walkLeft2(0.00), walkBase(1.00), walkLeft45(0.00)
++1.246 f75830 L0 'Base Layer' w=1.00 state=-83301679 [tag -1472183017] t=0.39 clips: walkForward(0.00), walkLeft2(0.00), walkBase(1.00), walkLeft45(0.00)  -> state=-178524345 clips: idle2(0.00)
++1.246 f75830 L2 'fullBodyActions' w=1.00 state=1509322594 [idling] t=0.38 clips: idle(0.57)  -> state=1509322594 clips: idle(0.43)
++1.285 f75831 L2 'fullBodyActions' w=1.00 state=1509322594 [idling] t=0.06 clips: idle(1.00)
++1.455 f75856 L0 'Base Layer' w=1.00 state=-178524345 [idling] t=0.03 clips: idle2(1.00)

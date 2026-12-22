@@ -1,0 +1,10 @@
+none0: 0.3 s after the restart: walked 0.25 m in 0.45 s, turned 221.9 deg, jump 1.57 m
+fall0.3: 0.3 s after the restart: walked 1.98 m in 0.45 s, turned 28.1 deg, jump 0.00 m
+bomb0.3: 0.3 s after the restart: walked 0.74 m in 0.45 s, turned 269.0 deg, jump 1.57 m
+hit0.2: 0.3 s after the restart: walked 0.50 m in 0.45 s, turned 248.8 deg, jump 1.57 m
+none0: 0.3 s after the restart: walked 1.82 m in 0.35 s, turned 44.8 deg, jump 1.58 m
+none0: 0.3 s after the restart: walked 1.88 m in 0.35 s, turned 42.6 deg, jump 1.58 m
+fall0.3: 0.3 s after the restart: walked 1.04 m in 0.35 s, turned 4.4 deg, jump 0.00 m
+fall0.8: 0.3 s after the restart: walked 1.88 m in 0.35 s, turned 42.6 deg, jump 1.58 m
+bomb0.3: 0.3 s after the restart: walked 1.85 m in 0.35 s, turned 51.6 deg, jump 1.58 m
+hit0.2: 0.3 s after the restart: walked 1.88 m in 0.35 s, turned 51.6 deg, jump 1.58 m
