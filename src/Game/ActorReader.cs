@@ -439,7 +439,13 @@ namespace ForestOverlay.Game
         private Func<object, object> _birdCtrl, _myBirds, _geese;
         private Type _gooseCtrlType;
         private UnityEngine.Object[] _gooseCtrls;
-        private float _gooseLevelAge = -1f;   // Time.timeSinceLevelLoad at the search; smaller now = another level
+        private int _gooseScenes = -1;   // _sceneEvents at the search: a scene loaded or unloaded since = search again
+        // Scenes loaded or unloaded this launch. The reader's own count (the practice file's
+        // SceneCache is not in the run file); static and never taken off: it only counts.
+        private static int _sceneEvents;
+        private static bool _sceneHooked;
+        private static void OnSceneLoaded(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode m) { _sceneEvents++; }
+        private static void OnSceneUnloaded(UnityEngine.SceneManagement.Scene s) { _sceneEvents++; }
         private bool _airBound;
 
         private void Air(Vector3 player)
@@ -456,11 +462,12 @@ namespace ForestOverlay.Game
             }
             if (free == 0) return;
             int cands = 0;
-            try
+            if (!_airBound)
             {
-                if (!_airBound)
+                // Its own try: a birds member missing must not take the geese with it.
+                _airBound = true;
+                try
                 {
-                    _airBound = true;
                     const BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
                     Type tracker = GameBridge.FindGameType("sceneTracker");
                     Type birds = GameBridge.FindGameType("lb_BirdController");
@@ -473,6 +480,13 @@ namespace ForestOverlay.Game
                     if (sg != null) _geese = FastField.Instance<object>(sg);
                     if (_log != null) _log.LogInfo("Replay actors: reading birds:" + (_birdCtrl != null && _myBirds != null) + " geese:" + (_geese != null) + ".");
                 }
+                catch (Exception e)
+                {
+                    if (_log != null) _log.LogWarning("Replay actors: birds and geese could not be bound: " + e.Message);
+                }
+            }
+            try
+            {
                 object t = _tracker != null ? _tracker() : null;
                 if ((t as UnityEngine.Object) != null && _birdCtrl != null && _myBirds != null)
                 {
@@ -491,15 +505,22 @@ namespace ForestOverlay.Game
                 {
                     // The flocks' controllers are scene objects with no list of their own. A
                     // search of the scene costs 15-25 ms in this game even when it finds
-                    // nothing (gotcha 11): ONCE per loaded level, never on a timer. None
-                    // found then = no geese recorded until the next load.
-                    float age = Time.timeSinceLevelLoad;
-                    if (_gooseCtrls == null || age < _gooseLevelAge)
+                    // nothing (gotcha 11): once, and again only after a scene loaded or
+                    // unloaded (counted by the scene events, so also between runs, when this
+                    // reader is not asked), never on a timer. None found = no geese until then.
+                    if (!_sceneHooked)
                     {
+                        _sceneHooked = true;
+                        UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+                        UnityEngine.SceneManagement.SceneManager.sceneUnloaded += OnSceneUnloaded;
+                    }
+                    int scenes = _sceneEvents;
+                    if (_gooseCtrls == null || scenes != _gooseScenes)
+                    {
+                        _gooseScenes = scenes;
                         _gooseCtrls = UnityEngine.Object.FindObjectsOfType(_gooseCtrlType);
                         if (_log != null) _log.LogInfo("Replay actors: " + _gooseCtrls.Length + " goose flock(s) found in this level.");
                     }
-                    _gooseLevelAge = age;
                     for (int i = 0; i < _gooseCtrls.Length; i++)
                         if (_gooseCtrls[i] != null) cands = Candidates(_geese(_gooseCtrls[i]) as IList, player, inSq, cands);
                 }
