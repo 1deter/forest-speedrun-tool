@@ -112,6 +112,7 @@
 
     <!-- Pure logic only the practice tools use. -->
     <PracticeSources Include="$(RepoRoot)src/Data/ActorPlay.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/PropPlay.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ArmCause.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/BlueprintState.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/BookPageState.cs" />
