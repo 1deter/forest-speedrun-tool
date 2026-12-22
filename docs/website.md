@@ -1008,12 +1008,23 @@ section**, apart from the runners' spots.
   the attempt; the button **Show recent runs** (per viewer, kept with the
   folds) adds under each row the latest runs as links and their average.
 - **The attempt page's route replay** (`attempt.js`): `GET
-  /api/attempts/<id>` carries `path` - `[seconds, x, y, z, speed]` per
-  second from the log's `step` lines (`Attempts.PathOf`; "-" = a load,
-  skipped; not in `AttemptChain.Replay`, so no `src/Data` change) - and the
-  page draws it on `RunMap` (the spot page's map: photo / ground / relief
-  layers, line and dot) with play, a scrub bar and 1-8x speed. No map when
-  the log has fewer than two positions.
+  /api/attempts/<id>` carries `path` - `[seconds, x, y, z, speed, timer
+  seconds]` (the timer -1 while it does not run) per second from the log's
+  `step` lines (`Attempts.PathOf`; "-" = a load, skipped; with or without
+  the game clock at the line's end; not in `AttemptChain.Replay`, so no
+  `src/Data` change) - and the page draws it in `ReplayMap` (replaymap.js)
+  on the run's timer. "No route in this run's log" with fewer than two
+  positions.
+- **The attempt page's splits and place** (T-1284, `Attempts.View`):
+  `splits` - `{name, timerMs}` per `split` line; a log's splits have no
+  name, so it is the run mark within 50 ms ("Cave 1 exit"), else "" (the
+  page says "Split 2"). `board` (a finished run of a published category) -
+  `place` (0 = not the runner's best, then `best` is that one), `listed`,
+  `compare` (the record, then the signed-in reader's own best: their time at
+  each of this run's splits, matched by mark, else by row when both have the
+  same number; -1 unknown), last the best segments of the other listed runs,
+  and `gold` per row. `rulesEnd` = the end event in words; `timerMs` on moves
+  and loads; `categoryId` / `categoryName` (a published category only).
 
 ### A category's board (2026-12-11, T-0545 slice 1)
 

@@ -287,9 +287,10 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         string name = _store.Scalar("SELECT name FROM runners WHERE id = $id", ("$id", row.Runner)) as string ?? "";
         var cps = Checkpoints(id);
         Judged j = row.LogMs != null ? JudgedLog(id, row) : null;
+        var cat = PublishedCategory(row.Category);
         return new
         {
-            id, runner = row.Runner, runnerName = name, category = row.Category, spot = row.Spot,
+            id, runner = row.Runner, runnerName = name, category = row.Category, categoryId = cat?.Id ?? "", categoryName = cat?.Name ?? "", spot = row.Spot,
             plugin = j?.Plugin, started = j?.Started, startedAt = j?.StartedAt, mode = j?.Mode, start = j?.Start,
             online = row.Nonce != null, issued = Iso(row.IssuedMs), received = Iso(row.LogMs), checkpoints = cps.Count,
             ended = row.LogMs != null, endReason = row.EndReason, durationMs = row.EndMs, finalTimerMs = row.FinalTimerMs,
@@ -312,6 +313,10 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     }
 
     // --- a run's page: its splits, its place, its comparisons (T-1284) --------------
+
+    /// The published category an attempt names, by id or (an older log) by name; null = none.
+    private RunCategory PublishedCategory(string category) =>
+        _categories?.Published().FirstOrDefault(c => c.Id == category || string.Equals(c.Name, category, StringComparison.OrdinalIgnoreCase));
 
     /// A split of a run: the timer there and the run mark of that moment
     /// ("cave-exit-cave01|1", RunMarks; "" when no mark fits). A log's `split`
@@ -382,9 +387,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// place 0: not on the board; `best` then is the runner's run that is.
     private object PlaceOf(string id, AttemptRow row, Judged j, string viewer, SpeedrunRuns speedrun)
     {
-        if (_categories == null || row.EndReason != "finished" || row.FinalTimerMs is not > 0) return null;
-        var cat = _categories.Published().FirstOrDefault(c => c.Id == row.Category || string.Equals(c.Name, row.Category, StringComparison.OrdinalIgnoreCase));
-        if (cat == null) return null;
+        if (row.EndReason != "finished" || row.FinalTimerMs is not > 0 || PublishedCategory(row.Category) is not { } cat) return null;
         string[] offered = CategoryBoardOf(cat.Id, null, null, null, 0).Offered;
         string difficulty = OnBoard(BriefOf(id, row).Difficulty);
         if (Array.IndexOf(offered, difficulty) < 0) difficulty = "";
@@ -1070,8 +1073,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     }
 
     /// The attempt's 1 Hz positions for the page's map replay: [seconds, x, y, z, speed,
-    /// timer seconds] (the timer -1 while it does not run; metres; speed from the step before) from the log's `step|n|realMs|timer|x|y|z`
-    /// lines (centimetres; "-" = a load, no player: skipped). Read from the text
+    /// timer seconds] (the timer -1 while it does not run; metres; speed from the step before) from the log's
+    /// `step|n|realMs|timer|x|y|z` lines, a newer log's with `|gameMs` at the end (centimetres; "-" = a load, no player: skipped). Read from the text
     /// because AttemptChain.Replay keeps no positions.
     public static List<double[]> PathOf(string text)
     {
@@ -1081,7 +1084,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         {
             if (!line.StartsWith("step|", StringComparison.Ordinal)) continue;
             var p = line.TrimEnd('\r').Split('|');
-            if (p.Length != 7 || !long.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out long ms) ||
+            if (p.Length < 7 || !long.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out long ms) ||
                 !long.TryParse(p[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out long x) ||
                 !long.TryParse(p[5], NumberStyles.Integer, CultureInfo.InvariantCulture, out long y) ||
                 !long.TryParse(p[6], NumberStyles.Integer, CultureInfo.InvariantCulture, out long z)) continue;

@@ -1781,6 +1781,11 @@ public sealed class AttemptTests : IDisposable
             Assert.DoesNotContain(true, red["gold"]!.AsArray().Select(g => (bool)g!));
             // A draft category is never named, so there is no board.
             Assert.Null(Board(6));
+            // The heading's category, also before a log has arrived: a published one only.
+            Assert.Equal(200, a.Start(Runner, AId(7), "any", "").Status);
+            (string, string) Category(int n) => JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(a.View(AId(n)))) is { } v ? ((string)v["categoryId"]!, (string)v["categoryName"]!) : default;
+            Assert.Equal(("any", "Any%"), Category(7));
+            Assert.Equal(("", ""), Category(6));
         }
         finally { Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools(); try { Directory.Delete(dir, true); } catch (IOException) { } }
     }
@@ -2127,7 +2132,7 @@ public sealed class AttemptTests : IDisposable
         c.Header(AId(1), Runner, "Runner", "test", "Any%", "", "h", "seed", new DateTime(2026, 10, 4, 12, 0, 0, DateTimeKind.Utc));
         c.Step(1000, 400, true, 1.5f, 10f, -3f);
         c.Step(2000, 1400, false, 0, 0, 0);               // a load: no player
-        c.Step(3000, -1, true, 4.5f, 10f, -3f);
+        c.Step(3000, -1, true, 4.5f, 10f, -3f, 2990);     // with the game's clock, as the plugin writes it now
         var path = Attempts.PathOf(c.Text);
         Assert.Equal(2, path.Count);
         Assert.Equal(new[] { 1.0, 1.5, 10.0, -3.0, 0.0, 0.4 }, path[0]);     // the timer started 0.6 s in

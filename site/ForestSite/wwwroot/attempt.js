@@ -54,7 +54,7 @@ async function runPage(id) {
   try { a = await runApi("/attempts/" + encodeURIComponent(id)); }
   catch (e) { return e.status === 404 ? notFound() : failed(e); }   // a private one answers as a missing one
 
-  const category = a.rules ? a.rules.name : a.category || "Run", runner = a.runnerName || a.runner;
+  const category = a.rules ? a.rules.name : a.categoryName || a.category || "Run", runner = a.runnerName || a.runner;
   pageTitle(category + " · " + runner);
   const finished = a.ended && a.endReason === "finished" && a.finalTimerMs > 0;
   const splits = finished ? runSplits(a) : [];
@@ -65,7 +65,7 @@ async function runPage(id) {
 
   show(
     el("div", { class: "headrow" },
-      el("h1", null, a.board ? el("a", { class: "hl", href: boardHref(a.board) }, category) : category, " · " + runner),
+      el("h1", null, a.categoryId ? el("a", { class: "hl", href: boardHref(a.board || { id: a.categoryId }) }, category) : category, " · " + runner),
       rules ? el("div", { class: "acts" }, opener("Rules", "act", rules, "rules")) : null),
     rules,
     el("div", { class: "spotgrid" }, el("section", { class: "mapcol" }, replay.el),
@@ -123,7 +123,7 @@ function factsBlock(a, finished) {
     add("Place", placeOf(a));
   } else if (a.ended) add("Ended", (capital(a.endReason) || "Unknown") + (a.finalTimerMs > 0 ? " at " + runTime(a.finalTimerMs / 1000) : ""));
   add("Date", date(a.issued || a.received) || "Unknown");
-  add("Start", a.start ? ["New game", a.start.difficulty, a.start.spawn + " spawn"].join(", ")
+  if (a.ended) add("Start", a.start ? ["New game", a.start.difficulty, a.start.spawn + " spawn"].join(", ")
     : a.spot ? el("a", { class: "lnk", href: "/spot/" + encodeURIComponent(a.spot) }, "From a spot") : "By hand");
   return el("div", { class: "rules open runfacts" }, el("div", { class: "bhead" }, "RUN"), el("dl", null, rows));
 }

@@ -51,7 +51,7 @@ PAGES = [
     ("/admin", "Submissions"),
     ("/compare", None),
     ("/spot/{spot}", "Test dash"),
-    ("/attempt/{attempt}", "Run attempt"),
+    ("/attempt/{attempt}", "In progress"),
     ("/category/" + BOARD, "Smoke board"),
 ]
 
