@@ -176,8 +176,8 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   136 (replay put-back, WATCH and Esc, spot sounds, KEY REMAPS); the
   combined build passed in game. Known: I-0382 (enemies vanish after a cave
   to surface load, seen once), I-0383 (quick load slower after 15 min),
-  I-0379 / I-0380. Still owed in game: T-1042 at night, T-1068's three rows
-  that need a board with runs. Next: PR 119's newer commits, PRs 137, 138.
+  I-0379 / I-0380. Still owed in game: T-1038 with a real Esc key and at the
+  title, T-1042 at night, T-1068's three rows that need a board with runs. Next: PR 119's newer commits, PRs 137, 138.
   Parked: docs/tasks.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
