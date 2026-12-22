@@ -99,6 +99,14 @@ namespace ForestOverlay.Data
         public const float LayerThreshold = 0.02f;
         public const float FloatThreshold = 0.003f;
         public const float YawThreshold = 0.5f;
+        /// This track's own tolerances while recording (the constants unless set before the
+        /// first reading): the player's arms fill the screen, an enemy 10 m off does not, and
+        /// a fight's enemies at the arms' tolerances filled a run's cap in 72 s (T-1171).
+        public float LayerTol = LayerThreshold, FloatTol = FloatThreshold, YawTol = YawThreshold;
+        /// FloatTol is a share of each float's own size (the largest |value| seen, at least
+        /// 1): a cannibal's TargetDir and playerAngle are angles in degrees and were keyed on
+        /// every tick at a tolerance made for 0..1 blend weights.
+        public bool FloatTolScales;
         /// A float / the yaw is never extrapolated further than this (a gap
         /// in the recording, a load, must not run a value away).
         public const float MaxExtrapolate = 1f;
@@ -118,6 +126,7 @@ namespace ForestOverlay.Data
         private readonly float[] _prevFloat;
         private float _prevFloatT = -1f;
         private readonly int[] _lastFloatKey;
+        private readonly float[] _floatScale;
         private float _prevYaw;
 
         // Reading: key indexes per layer / float, rebuilt after an add.
@@ -134,6 +143,7 @@ namespace ForestOverlay.Data
             for (int i = 0; i < layers; i++) _lastLayerKey[i] = -1;
             _prevFloat = new float[Floats.Length];
             _lastFloatKey = new int[Floats.Length];
+            _floatScale = new float[Floats.Length];
             for (int i = 0; i < _lastFloatKey.Length; i++) _lastFloatKey[i] = -1;
         }
 
@@ -169,7 +179,7 @@ namespace ForestOverlay.Data
                 {
                     AnimLayerKey k = LayerKeys[ki];
                     if (k.S.Hash != c.Hash || k.S.Next != c.Next) write = true;
-                    else if (c.Hash != 0) write = Drifted(Advance(k.S, t - k.T), c);
+                    else if (c.Hash != 0) write = Drifted(Advance(k.S, t - k.T), c, LayerTol);
                 }
                 if (!write) continue;
                 AnimLayerKey nk;
@@ -191,7 +201,14 @@ namespace ForestOverlay.Data
                 float rate = dt > 0f ? (v - _prevFloat[i]) / dt : 0f;
                 _prevFloat[i] = v;
                 int ki = _lastFloatKey[i];
-                if (ki >= 0 && Math.Abs(FloatAt(FloatKeys[ki], t) - v) <= FloatThreshold) continue;
+                float tol = FloatTol;
+                if (FloatTolScales)
+                {
+                    float size = Math.Abs(v);
+                    if (size > _floatScale[i]) _floatScale[i] = size;
+                    if (_floatScale[i] > 1f) tol *= _floatScale[i];
+                }
+                if (ki >= 0 && Math.Abs(FloatAt(FloatKeys[ki], t) - v) <= tol) continue;
                 AnimFloatKey k;
                 k.T = KeyTime(t); k.Index = i; k.Value = Q(v, 1000f); k.Rate = Q(rate, 1000f);
                 _lastFloatKey[i] = FloatKeys.Count;
@@ -217,7 +234,7 @@ namespace ForestOverlay.Data
         {
             float yr = dt > 0f ? DeltaAngle(_prevYaw, yaw) / dt : 0f;
             _prevYaw = yaw;
-            if (YawKeys.Count == 0 || Math.Abs(DeltaAngle(YawAt(YawKeys[YawKeys.Count - 1], t), yaw)) > YawThreshold)
+            if (YawKeys.Count == 0 || Math.Abs(DeltaAngle(YawAt(YawKeys[YawKeys.Count - 1], t), yaw)) > YawTol)
             {
                 AnimYawKey y;
                 y.T = KeyTime(t); y.Yaw = Q(Repeat(yaw), 10f); y.Rate = Q(yr, 10f);
@@ -254,11 +271,11 @@ namespace ForestOverlay.Data
             return c;
         }
 
-        private static bool Drifted(AnimLayerState pred, AnimLayerState c)
+        private static bool Drifted(AnimLayerState pred, AnimLayerState c, float tol)
         {
-            if (Math.Abs(pred.Time - c.Time) > LayerThreshold) return true;
-            if (Math.Abs(pred.Weight - c.Weight) > LayerThreshold) return true;
-            if (c.Next != 0 && (Math.Abs(pred.NextTime - c.NextTime) > LayerThreshold || Math.Abs(pred.P - c.P) > LayerThreshold)) return true;
+            if (Math.Abs(pred.Time - c.Time) > tol) return true;
+            if (Math.Abs(pred.Weight - c.Weight) > tol) return true;
+            if (c.Next != 0 && (Math.Abs(pred.NextTime - c.NextTime) > tol || Math.Abs(pred.P - c.P) > tol)) return true;
             return false;
         }
 

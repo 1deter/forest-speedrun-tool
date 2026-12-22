@@ -84,6 +84,73 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ThePlayedBackPlaceDoesNotJumpAtAKey()
+        {
+            List<Vector3> truth;
+            List<float> times;
+            ActorTrack a = Walk(out truth, out times).Actors[0];
+            Assert.True(a.Pos.Count > 3);
+            // 5.2 m/s read every 1 / 300 s is 1.7 cm a step; a jump at a key would be up to the threshold.
+            Vector3 last;
+            Assert.True(a.PositionAt(0.2f, out last));
+            for (int i = 1; i <= 780; i++)
+            {
+                Vector3 p;
+                Assert.True(a.PositionAt(0.2f + i / 300f, out p));
+                Assert.True((p - last).magnitude <= 0.05f, "a step of " + (p - last).magnitude + " at " + (0.2f + i / 300f));
+                last = p;
+            }
+        }
+
+        [Fact]
+        public void AThrowStaysAJump()
+        {
+            ActorSet set = new ActorSet();
+            for (int i = 0; i <= 30; i++)
+            {
+                float t = i / 30f;
+                Vector3 p = i < 15 ? new Vector3(0f, 0f, 0f) : new Vector3(4f, 0f, 0f);
+                set.Add(t, new[] { Sample(1, "mutant_male", p, 0f, 111, t, 100) }, 1, true);
+            }
+            Vector3 before;
+            Assert.True(set.Actors[0].PositionAt(14f / 30f, out before));
+            Assert.True(before.magnitude < 0.01f, "still where it stood just before the throw: " + before.x);
+        }
+
+        [Fact]
+        public void AnAngleFloatIsKeyedByItsOwnSize()
+        {
+            // A cannibal's TargetDir: degrees, swinging, with a little noise on every tick.
+            ActorSet set = new ActorSet();
+            List<float> truth = new List<float>();
+            for (int i = 0; i <= 300; i++)
+            {
+                float t = i / 30f;
+                ActorSample s = Sample(1, "mutant_male", Vector3.zero, 0f, 111, t, 100);
+                float v = 120f * (float)Math.Sin(t * 0.8f) + ((i * 37) % 7 - 3) * 0.3f;
+                s.Anim.Floats[1] = v;
+                truth.Add(v);
+                set.Add(t, new[] { s }, 1, true);
+            }
+            ActorTrack a = set.Actors[0];
+            Assert.True(a.Anim.FloatKeys.Count < 150, "not a key on every tick (301 ticks): " + a.Anim.FloatKeys.Count);
+            AnimLayerState[] layers = new AnimLayerState[1];
+            float[] floats = new float[2];
+            float yaw;
+            for (int i = 0; i <= 300; i++)
+            {
+                a.Anim.PoseAt(i / 30f, layers, floats, out yaw);
+                Assert.True(Math.Abs(floats[1] - truth[i]) <= ActorSet.FloatTol * 121f + 0.01f, "off by " + Math.Abs(floats[1] - truth[i]) + " at tick " + i);
+            }
+            // The player's arms keep their own, tighter tolerances.
+            AnimTrack arms = new AnimTrack(1, Names);
+            Assert.Equal(AnimTrack.FloatThreshold, arms.FloatTol);
+            Assert.False(arms.FloatTolScales);
+            Assert.Equal(AnimTrack.LayerThreshold, arms.LayerTol);
+            Assert.Equal(AnimTrack.YawThreshold, arms.YawTol);
+        }
+
+        [Fact]
         public void HealthDeathAndLeavingAreMarked()
         {
             ActorSet set = new ActorSet();

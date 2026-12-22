@@ -2533,6 +2533,35 @@ parser knows.
   Hard cap: 40,000 keys a run (about 1.5 MB), of which the boss fight at
   the end is kept 10,000 that the forest cannot use up; then one `xfull`
   line and no more.
+  **Measured and changed (T-1171, 2026-12-22, PR 119 at 765a07b4):** the
+  estimate was far off. Six fighting cannibals wrote 415 keys a second
+  (337 to 739 KB a minute, 1,129 with about ten) and the 30,000 keys were
+  gone after 72 s; later enemy movement was missing from the run. Read
+  from three recorded fights (tasks/notes/pc-2026-12-22-tester-1m/
+  recordings on claude/project-thread-xpoczq): 56 % of the keys were
+  floats, nearly all of them two angles in degrees (`TargetDir`,
+  `playerAngle`) keyed on every tick at the arms' tolerance of 0.003,
+  which is made for 0..1 blend weights. So an actor now has its own,
+  looser tolerances than the player's arms (which fill the screen): a
+  float 2 % of its own size (the largest value seen, at least 1), layers
+  0.05 (was 0.02), yaw 2 degrees (was 0.5), position 12 cm (was 5; the
+  playback now takes up a key's step evenly instead of jumping, and a
+  step over 36 cm stays a jump). The cap is 120,000 keys (15,000 the
+  boss's alone, 16,000 the animals' share). The three fights put through
+  the recorder's own code again at these: 29,769 keys to 12,136 (72 s,
+  six cannibals and a rabbit), 29,773 to 11,341, and 17,305 to 6,536
+  (31.6 s, about ten); bytes 1,011 KB to 447 KB, 978 to 432, 610 to
+  260. That is about 170 keys and 6 KB a second for six fighting
+  cannibals, so the cap lasts about 10 minutes of that fight without a
+  pause (8.5 with ten), and such a 10-minute run costs about 3.7 MB of
+  enemy lines on top of 2.9 to 4.1 MB for the rest: 7 to 8 MB of the
+  16 MB an upload may be, sent as it is (uploads are not compressed;
+  these files pack to about a quarter with gzip: idea I-0373). A full
+  cap is about 4.4 MB. Not measured in game yet: the new numbers on a
+  live fight, and how the looser copies look.
+  The boss is followed only within 150 m (out at 200): her object
+  exists while the runner is on the surface, and a surface run followed
+  her ("Not shown - boss:girl_base").
 - **Both are measured on the PC before the recording is switched on.**
   Until then it sits behind `[Runs] RecordActors`, off, with no row in
   any menu (the author's "groundwork behind flags", 2026-12-16). On for
@@ -2792,6 +2821,11 @@ his to overturn.
   once more just before the cameras cull. Open from that run: the cave
   creepy did not move for 14 s after the STAY DEAD replay (stuck, or its
   normal rest: no plain STAY DEAD restart was watched to compare).
+  Third game run (765a07b4, read at the end of the frame): the surface
+  is down to one frame (1 of 421 and 1 of 1179), about 0.2 s into the
+  replay: the frame a family spawns, when its members are in no list
+  yet. While a restore runs, whatever the game's "enemies" pool has out
+  is now hidden too (the pool lists a member in the spawn call itself).
   With main's v0.24.489 merged in: a replay holds the runner's god mode
   (PR 127, `DeathModule.HoldGodMode` from the replay camera's tick), so
   an enemy still live during the wait cannot hurt him; and an enemy
@@ -2812,7 +2846,7 @@ his to overturn.
   creatures pool (game-notes *Animals as a replay sees them*), in **8
   slots of their own** (the nearest within 40 m, out at 50 m) so wildlife
   never takes a cannibal's slot, with **their own share of the cap**
-  (8,000 of the 40,000 keys, 150 tracks): when it is used up the animals
+  (16,000 of the 120,000 keys, 150 tracks; T-1171): when it is used up the animals
   stop and the enemies go on. Place and yaw from the Animator's object
   (the root lags and does not turn); the copy's animator object is put
   there too. Kind `animal:deerGo`; other `...Go` prefabs (goose, worm) are

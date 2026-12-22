@@ -40,8 +40,10 @@ namespace ForestOverlay.Game
     // measured yet (limit 0.3 ms a frame; if over, spread it over passes).
     //
     // WHEN: who is followed is decided 5 times a second - in at InRange
-    // from the player, out at OutRange, the MaxLive nearest, the boss at
-    // any distance; one that is destroyed or switched off (a pooled
+    // from the player, out at OutRange, the MaxLive nearest, the boss
+    // within BossIn / BossOut (her object exists while the runner is on
+    // the surface, far from her: PC 2026-12-22, a surface run followed
+    // her); one that is destroyed or switched off (a pooled
     // despawn) is let go after its last health went over once more. A
     // followed actor's layers and health are read every frame, the rest
     // on the recorder's 30 Hz tick.
@@ -54,6 +56,9 @@ namespace ForestOverlay.Game
         public const int MaxLive = 16;
         public const float InRange = 60f;
         public const float OutRange = 75f;
+        /// The boss: wider than her room, far less than the way down to it.
+        public const float BossIn = 150f;
+        public const float BossOut = 200f;
         /// Animals have their own slots, after the boss's, and a shorter reach.
         public const int MaxAnimals = 8;
         public const float AnimalIn = 40f;
@@ -301,13 +306,16 @@ namespace ForestOverlay.Game
                 Look(s);
             }
             Slot bossSlot = _slots[MaxLive];
+            if (bossSlot.Used && bossSlot.Go != null && bossSlot.At != null && bossSlot.Root != null &&
+                (bossSlot.Root.position - player).sqrMagnitude > BossOut * BossOut) Release(bossSlot);
             if (bossSlot.Used && bossSlot.Go != null && bossSlot.At != null) Look(bossSlot);   // hers changes over the fight
 
             GameObject boss = Boss();
             // Another boss object than the one followed: the old one's last
             // reading first (Read), then this one at a later pass.
             if (bossSlot.Used && bossSlot.Go != null && boss != null && !ReferenceEquals(bossSlot.Go, boss)) Release(bossSlot);
-            if (!bossSlot.Used && boss != null && boss.activeInHierarchy && !_bad.Contains(boss.GetInstanceID()) && Ready(boss))
+            if (!bossSlot.Used && boss != null && boss.activeInHierarchy && !_bad.Contains(boss.GetInstanceID()) && Ready(boss) &&
+                (boss.transform.position - player).sqrMagnitude <= BossIn * BossIn)
                 TryTake(bossSlot, boss, true, false);
 
             Animals(player);

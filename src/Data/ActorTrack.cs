@@ -225,7 +225,22 @@ namespace ForestOverlay.Data
                 int mid = (lo + hi) >> 1;
                 if (Pos[mid].T <= t) lo = mid + 1; else hi = mid;
             }
-            p = At(Pos[lo > 0 ? lo - 1 : 0], t);
+            int at = lo > 0 ? lo - 1 : 0;
+            p = At(Pos[at], t);
+            // Towards the next key the step it would make is taken up evenly, so the figure
+            // does not jump by up to the tolerance at every key (the recorder only promises
+            // the extrapolation stays within it; the correction keeps it within twice that).
+            if (at + 1 < Pos.Count && t > Pos[at].T)
+            {
+                float span = Pos[at + 1].T - Pos[at].T;
+                if (span > 0f && span <= AnimTrack.MaxExtrapolate)
+                {
+                    Vector3 step = Pos[at + 1].P - At(Pos[at], Pos[at + 1].T);
+                    // A bigger step is a real jump (thrown, teleported): it stays a jump.
+                    if (step.sqrMagnitude <= 9f * ActorSet.PosThreshold * ActorSet.PosThreshold)
+                        p += step * ((t - Pos[at].T) / span);
+                }
+            }
             return true;
         }
     }
@@ -273,15 +288,23 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public sealed class ActorSet
     {
-        public const float PosThreshold = 0.05f;
-        public const int MaxKeys = 40000;
-        public const int BossReserve = 10000;
+        // Tolerances and caps, set from three recorded fights (PC 2026-12-22, T-1171): at the
+        // arms' tolerances six fighting cannibals made 415 keys a second and filled the old
+        // 30,000 in 72 s. Re-keyed at these the same fights make about 45 % of that.
+        public const float PosThreshold = 0.12f;
+        /// An actor's animator: normalised time / weight / fade progress, a float as a share
+        /// of its own size (AnimTrack.FloatTolScales), the yaw in degrees.
+        public const float LayerTol = 0.05f;
+        public const float FloatTol = 0.02f;
+        public const float YawTol = 2f;
+        public const int MaxKeys = 120000;
+        public const int BossReserve = 15000;
         public const int MaxActors = 600;
         /// Ids past MaxActors that only the boss may take (her objects
         /// over a fight), so a long run's forest cannot shut her out.
         public const int BossActors = 8;
         /// The animals' share: keys of the cap, and tracks of MaxActors.
-        public const int AnimalKeys = 8000;
+        public const int AnimalKeys = 16000;
         public const int AnimalActors = 150;
         /// What a file may claim: shapes, and an animator's layers / floats.
         public const int MaxShapes = 64;
@@ -415,11 +438,21 @@ namespace ForestOverlay.Data
             a.IsAnimal = animal;
             a.Shape = ShapeFor(s.Anim);
             if (a.Shape >= 0) a.Anim = new AnimTrack(Shapes[a.Shape].Layers, Shapes[a.Shape].Floats);
+            Loosen(a.Anim);
             Actors.Add(a);
             _live[s.Key] = a;
             _open.Add(a);
             _openKeys.Add(s.Key);
             return a;
+        }
+
+        // An actor is keyed more loosely than the player's arms (the constants above).
+        private static void Loosen(AnimTrack anim)
+        {
+            anim.LayerTol = LayerTol;
+            anim.FloatTol = FloatTol;
+            anim.FloatTolScales = true;
+            anim.YawTol = YawTol;
         }
 
         // Place, yaw and marks only (its animator is too big for the file).
@@ -433,6 +466,7 @@ namespace ForestOverlay.Data
             a.From = KeyTime(t);
             a.IsBoss = boss;
             a.IsAnimal = animal;
+            Loosen(a.Anim);
             Actors.Add(a);
             _live[s.Key] = a;
             _open.Add(a);
