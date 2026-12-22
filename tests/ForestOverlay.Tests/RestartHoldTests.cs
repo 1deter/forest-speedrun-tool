@@ -33,6 +33,41 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheWorldWaitsOnlyOnceTheRestoreIsThrough()
+        {
+            // still placing: time runs (the restore's waits are game time)
+            Assert.Equal(RestartHold.World.Leave, RestartHold.WorldStep(true, true, false, false, 1f));
+            Assert.Equal(RestartHold.World.Stop, RestartHold.WorldStep(true, false, false, false, 1f));
+            Assert.Equal(RestartHold.World.Leave, RestartHold.WorldStep(true, false, false, true, 0f));
+            // a new restore during the wait lets time run until it is through
+            Assert.Equal(RestartHold.World.Release, RestartHold.WorldStep(true, true, false, true, 0f));
+        }
+
+        [Fact]
+        public void TheWorldWait_LeavesThePauseMenuAndOtherSpeedsAlone()
+        {
+            Assert.Equal(RestartHold.World.Leave, RestartHold.WorldStep(true, false, true, true, 0f));
+            Assert.Equal(RestartHold.World.Leave, RestartHold.WorldStep(true, false, true, false, 0f));
+            // the menu closed and wrote 1: ours again
+            Assert.Equal(RestartHold.World.Stop, RestartHold.WorldStep(true, false, false, true, 1f));
+            // a fast-forward, or a pause that is not ours: not stopped by us
+            Assert.Equal(RestartHold.World.Leave, RestartHold.WorldStep(true, false, false, false, 6f));
+            Assert.Equal(RestartHold.World.Leave, RestartHold.WorldStep(true, false, false, false, 0f));
+            // switched off in the config: never, and let go if it was on
+            Assert.Equal(RestartHold.World.Leave, RestartHold.WorldStep(false, false, false, false, 1f));
+            Assert.Equal(RestartHold.World.Release, RestartHold.WorldStep(false, false, false, true, 0f));
+        }
+
+        [Fact]
+        public void LettingTheWorldGo_WritesOneOnlyOverOurOwnZero()
+        {
+            Assert.Equal(1f, RestartHold.ReleaseScale(false, 0f));
+            Assert.Equal(-1f, RestartHold.ReleaseScale(true, 0f));    // the menu's 0 now: closing it writes 1
+            Assert.Equal(-1f, RestartHold.ReleaseScale(false, 1f));
+            Assert.Equal(-1f, RestartHold.ReleaseScale(false, 6f));
+        }
+
+        [Fact]
         public void NoReader_NeverHolds()
         {
             RestartHold h = new RestartHold();

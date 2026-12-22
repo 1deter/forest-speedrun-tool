@@ -210,6 +210,8 @@ namespace ForestOverlay.Modules
             Ctx.Practice.Mark("replay camera");
             StartReplayKeys(src);   // the input overlay plays the run's keys
             StartReplayActors(src);
+            StartReplaySky(src);
+            WorldPace.Settle();   // the start's last pieces come in on game time
             SetCamStatus("");
             Ctx.Log.LogInfo("Replay camera: on - " + (take ? "the recording" : "'" + _timer.Segment.Id + "' comparison run") + " of " + _clock.Duration.ToString("0.00") + " s, " +
                             src.Looks.Count + " look sample(s), " + src.Samples.Count + " position(s), view " +
@@ -232,6 +234,7 @@ namespace ForestOverlay.Modules
         {
             if (!_camOn) return;
             _camOn = false;
+            WorldPace.Release();   // first: what follows may wait in game time
             _worldFollows = false;
             _watchTake = false;
             GameActions.ReplayHeld = null;
@@ -247,6 +250,7 @@ namespace ForestOverlay.Modules
             if (Ctx.Replay != null) Ctx.Replay.On = false;
             HideFigure();   // kept for the next run while it is wanted (WarmFigure)
             EndReplayActors();
+            EndReplaySky();
             _camSource = null;
             if (_lines != null) _lines.PathCount = 0;
             _timer.MarkSplitsDirty();   // the panel and the timer go back to the live run
@@ -313,6 +317,7 @@ namespace ForestOverlay.Modules
                 _camSnap = true;
                 StartReplayKeys(src);
                 StartReplayActors(src);
+                StartReplaySky(src);
             }
 
             // The game's own actions do nothing while the replay shows (T-1102); not under the
@@ -341,6 +346,8 @@ namespace ForestOverlay.Modules
             float dt = Time.frameCount < _clockRunsFrom ? 0f : Time.unscaledDeltaTime;
             if (!BarShowing) _barScrub = false;   // hidden mid-drag: never leave the clock held
             if (!_barScrub) _clock.Advance(dt);   // held still while the playhead is dragged
+            // The world stands with the replay and runs at its speed (T-1216).
+            WorldPace.Hold(_clock.Paused || _barScrub, _clock.Speed, _savestates != null && (_savestates.Busy || _savestates.Settling), Ctx.Log);
             if (src.Keys != null)
             {
                 if (GameActions.ReplayHeld == null) StartReplayKeys(src);   // the actions were not read yet
@@ -391,6 +398,7 @@ namespace ForestOverlay.Modules
             _camSnap = false;
 
             TickReplayActors(src, _clock.T);
+            TickReplaySky(src, _clock.T);
             UpdateLines();
             UpdateReplay();
             RefreshCameraText();

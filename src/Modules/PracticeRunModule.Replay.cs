@@ -105,12 +105,14 @@ namespace ForestOverlay.Modules
             _replay = _lineHost.AddComponent<ReplayBehaviour>();
             BuildWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
             InitReplayActors(ctx);
+            InitReplaySky(ctx);
         }
 
         private void ShutdownReplay()
         {
             BuildWatch.Uninstall();
             EndReplayActors();
+            EndReplaySky();
             _buildings.Clear();
         }
 

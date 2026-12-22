@@ -92,6 +92,13 @@ concept before changing its feature. Where the code lives:
   tab's RUN LINES and REPLAY pages, in the Dev build the Developer tab's speed graph and recordings, replay keys, HUD and bar); ticked back on, its
   settings are as left. The run file has no such ticks and hides nothing. No Map tab
   in 1.0 (author: dropped in the UI pass; `MapModule` stays, tab and key not offered).
+- **While a spot waits for the first move the world waits too** (author,
+  2026-12-22, T-1179; `PracticeRunModule.RestartHold.cs`): once the
+  restore has placed its enemies the game's time scale is 0 until the hold
+  ends, as under the pause menu, so cannibals and animals stand visible
+  and every timer of theirs waits; all of it starts in the clock's first
+  frame. `[Runs] HoldFreezesWorld` (config only) turns it off. Not in run
+  mode (the hold is the practice file's). Not seen in game yet.
 - **A restart holds the clock and the player until the first input**
   (author, 2026-11-28, T-0497; `Data/RestartHold`, `PracticeRunModule.RestartHold.cs`).
   After a restart from a checkpoint, or to the start of a segment that
@@ -507,7 +514,9 @@ concept before changing its feature. Where the code lives:
   (four at most); the input overlay lights the keys whose game action the
   run held and draws only those the run pressed.
   While a replay plays the game's own actions do nothing (`Game/ReplayButtons`,
-  T-1102); Esc and the pause menu are left to the game.
+  T-1102); Esc and the pause menu are left to the game. The game's time runs
+  at the replay's speed and stands while it is paused, at its end or dragged,
+  its sounds too (`Game/WorldPace`, T-1216).
   Timing is untouched. While the HUD editor is open the HUD draws
   wherever the runner is (EDIT HUD opens from the title's menu too, and
   it edits what it shows). T-0779 (author, 2026-12-16, the closing review

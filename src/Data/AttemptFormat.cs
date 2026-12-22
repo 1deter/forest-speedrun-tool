@@ -60,6 +60,8 @@ namespace ForestOverlay.Data
     //                                       holds the lines): the cannibals near the runner and
     //                                       the boss, as changes. None = none recorded.
     //   w|<t>|<kind>|<x>|<y>|<z>|<index>|<by>   a breakable broke (a cave panel)
+    //   o / op / oe / ob                   what was thrown and what blew up (T-1190; Data/PropTrack
+    //                                       holds the lines). None = none recorded.
     //   perf|1|<ms> ...                    the run's performance summary (T-0953; Data/PerfSummary
     //                                       holds the lines: perf, perf.sys, perf.set, perf.area,
     //                                       perf.split, perf.hist, perf.hitch, perf.lost, perf.load,
@@ -261,6 +263,8 @@ namespace ForestOverlay.Data
             if (attempt.Keys != null) attempt.Keys.Write(sb, NL);
             if (attempt.QuickSlots != null) attempt.QuickSlots.Write(sb, NL);
             if (attempt.Actors != null && !attempt.Actors.Empty) attempt.Actors.Write(sb, NL);
+            if (attempt.Props != null && !attempt.Props.Empty) attempt.Props.Write(sb, NL);
+            if (attempt.Sky != null && !attempt.Sky.Empty) attempt.Sky.Write(sb, NL);
             if (attempt.Perf != null) sb.Append(attempt.Perf.Write().Replace("\n", NL.ToString()));
 
             return sb.ToString();
@@ -531,6 +535,16 @@ namespace ForestOverlay.Data
                 {
                     if (a.Actors == null) a.Actors = new ActorSet();
                     a.Actors.Parse(p);
+                }
+                else if (PropSet.IsLine(p[0]))
+                {
+                    if (a.Props == null) a.Props = new PropSet();
+                    a.Props.Parse(p);
+                }
+                else if (SkyTrack.IsLine(p[0]))
+                {
+                    if (a.Sky == null) a.Sky = new SkyTrack();
+                    a.Sky.Parse(p);
                 }
                 else if (p[0] == "s" && p.Length >= 6)
                 {

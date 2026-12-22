@@ -1,0 +1,185 @@
+# What a replay, a quick load and a full load bring back
+
+The author, 2026-12-22: "we want to preserve all of the relevant sound,
+visual and animation effects - so that replays (and hence quickloads) are
+as accurate as possible. i'm also looking towards 100%". This is the list
+to check against: what a player can see, hear or do in a run, and whether
+it comes back. Change a row in the pull request that changes it.
+
+**How to read it.** `yes`: in the code, and seen in game where
+`confirmed.md` or `savestates.md` says so. `partly`: what is missing is in
+the last column. `no`: the code has nothing for it. `?`: neither the code nor the docs
+settle it; it needs a look in the game (*The check at the end*). A
+replay's column is for a run recorded with today's plugin; nothing can be
+added to an older run. A full load rebuilds the scene from the game's own
+save, so what it brings back is mostly the game's doing.
+
+**Owners.** *Model* = thread "Show player model in replays". *Enemies* =
+"Record enemies and breakables for replays". *Bombs* = "Show bombs,
+prompts and menus in replays" (T-1190 to T-1194). **nobody** = open.
+
+Where it comes from: `savestates.md`, `run-audit-and-replays.md`, the
+keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
+`AttemptFormat.cs`), the replay (`src/Modules/PracticeRunModule.*`).
+
+## The runner
+
+| What | Replay | Quick load | Full load | Missing, and whose |
+|---|---|---|---|---|
+| Place, view, stance | yes | yes | yes | |
+| Body and arm animation (swing, block, jump, swim, climb) | partly | yes | yes | an official run records no animation or look (T-1079, *Model*); a landing, hit or knockback in progress is ended by a load, not resumed |
+| Clothes, armour, warm suit | partly | yes | yes | the ghost wears what the watcher wears now, not what the runner wore (**nobody**) |
+| Armour pieces breaking off | no | ? | ? | **nobody** |
+| Blood and mud on the body and weapon | no | partly | partly | a load always washes; a captured bloody or muddy state comes back clean. Replay: copied from the watcher (**nobody**) |
+| Wet, cold, shivering, burning body | partly | partly | partly | the shiver is in the animation; frost and fire on the body are not. A load sets warm and not burning, whatever was captured (**nobody**) |
+| Health, stamina, energy, food, water | yes, as numbers | yes | yes | the game's own bars show the watcher's (**nobody**) |
+| Air under water, rebreather air | as numbers | ? | ? | worn or not is right (T-1081); the air left is not checked (**nobody**) |
+| Poison, infection, sickness | as numbers | ? | ? | **nobody** |
+| Hanging in a cave, waking up, the drag by cannibals | partly | ended | ended | the cannibal and rope of those scenes are not in a replay (**nobody**) |
+
+## In the hands
+
+| What | Replay | Quick load | Full load | Missing, and whose |
+|---|---|---|---|---|
+| Which item each hand holds | yes | yes | yes | |
+| Lighter flame, flashlight beam, torch and burning weapon | no | ? | ? | *Model* |
+| Flashlight battery, chainsaw fuel | as numbers at most | ? | ? | *Model* for the look; the amount after a load is **nobody's** |
+| Upgrades on a weapon (feathers, booze, teeth) | ? | yes | yes | saved by the game; whether the ghost's weapon shows them is not checked (*Model*) |
+| Poison or fire on the arrow, which arrow is on the bow | no | ? | ? | **nobody** |
+| Logs on the shoulder | ? | yes | yes | *Model* |
+| A blueprint before it is placed | no | yes | yes | **nobody** |
+| Map, compass, walkman, camcorder, photo in the hand | partly | yes | ? | the item shows; what is on its screen or page does not (**nobody**) |
+| Quick select, crafting on the move | no | n/a | n/a | goes with the inventory panel (*Bombs*) |
+
+## Thrown and shot
+
+| What | Replay | Quick load | Full load | Missing, and whose |
+|---|---|---|---|---|
+| Timed and sticky bombs, dynamite, their blast | no | removed, blast cancelled | removed | *Bombs* (T-1190). One in the air at the capture does not come back (**nobody**) |
+| Molotov, flare, flare gun | no | removed | removed | the recording of T-1190 can carry them; their look is **nobody's** |
+| Arrows, bolts, slingshot stones, flintlock shot | no | ? | removed | **nobody** |
+| Spear, rock, stick, any dropped item | no | yes | yes | **nobody** |
+
+## Menus and prompts
+
+| What | Replay | Quick load | Full load | Missing, and whose |
+|---|---|---|---|---|
+| Interaction prompts and the hold bar | no | n/a | n/a | *Bombs* (T-1192) |
+| The survival book: open, page | no | closed, page kept | closed, page kept | *Bombs* (T-1193) |
+| Found entries and the to-do list in the book | no | yes | yes | shown as the watcher's (**nobody**) |
+| Inventory: open, the mat, the item under the cursor | no | closed | closed | *Bombs* (T-1194) |
+| Notes, pictures, tapes looked at | no | ? | ? | **nobody**; a 100% run is full of them |
+| Pause menu | a marker | closed | closed | |
+| The game's messages (item taken, "can't carry any more", GATHER ...) | hidden | partly | yes | **nobody** |
+
+## Living things
+
+| What | Replay | Quick load | Full load | Missing, and whose |
+|---|---|---|---|---|
+| Cannibals, creepy mutants, babies | yes | yes | yes | carried items and weapon light: *Enemies* |
+| Their bodies after the kill, cut limbs | no | removed when made since | cleared | *Enemies* with *Bombs* |
+| Deer, boar, rabbit and the other land animals | yes | yes | ? | *Enemies*; a restored animal's flight is not kept |
+| An animal's body, skinning it | no | removed when made since | cleared | *Bombs* (T-1191) |
+| Fish, sharks | no | no (T-0429) | respawn | *Enemies* (I-0370) |
+| Birds, a bird on the hand, geese | no | no (T-0429) | respawn | *Enemies* (I-0370) |
+| Worms | no | ? | ? | *Enemies* (I-0370) |
+| Burning, poisoned or bloody enemies | partly | partly | partly | a burnt skin's material shows; flames, burnt shading and fresh blood do not (*Enemies*, T-0424, T-0426) |
+| Megan: the girl, the change, the fight | yes | yes | yes | her body after the fight: *Enemies* |
+| Timmy and the other people in cutscenes | no | cutscene replayed | cutscene replayed | **nobody** |
+
+## The world
+
+| What | Replay | Quick load | Full load | Missing, and whose |
+|---|---|---|---|---|
+| Buildings and blueprints, by the runner | yes | yes | yes | logs added one by one, damage, collapse (**nobody**) |
+| Trees cut or half cut, stumps, logs on the ground | no | yes | yes | a marker only (**nobody**) |
+| Bushes, saplings, plants cut | no | yes | yes | **nobody** |
+| Pickups taken (stick, food, story items, axes) | no | yes | yes | in a replay the item stays where it was (**nobody**) |
+| Suitcases, crates, boxes opened or broken | no | ? | ? | **nobody** |
+| Cave panels | yes | yes | yes | |
+| Stalagmites, other breakables | no | yes | yes | *Enemies* has the line format (`w`) |
+| Doors: cave, keypad, sliding, vault | no | yes | yes | keypad and sliding doors stay as the watcher's world has them (**nobody**) |
+| Elevators | no | yes | yes | **nobody** |
+| The endgame: artifact, terminals, key cards used, power | no | partly | partly | **nobody** |
+| Caves and lab loaded where the runner is | yes | yes | yes | |
+| Fires: camp fire, bush, tree, effigy | no | yes | ? | **nobody** |
+| Traps set and sprung | no | ? | ? | **nobody** |
+| Garden, drying rack, water collector, storage shelves | no | ? | yes | **nobody** |
+| Log sled, raft, houseboat, glider, zipline | partly | partly | partly | the runner moves, the thing they ride does not; a raft is not put back by a load either (**nobody**) |
+| Ropes | ? | yes | yes | **nobody** |
+| Time of day, sun and moon | yes | yes | yes | as recorded, jumps on the bar too (T-1212, not yet seen in game); past nightfall the moon and the night's sounds stay behind |
+| Rain, snow, clouds, fog, thunder | mostly | yes | yes | as recorded (T-1212, not yet seen in game); no rainbow |
+| Sleeping: the black screen, the hours gone | no | n/a | n/a | **nobody** |
+| Cutscenes: opening, waking, keycard walk, endings | partly | replayed | replayed | the body plays it; props, cuts and black screens do not (**nobody**) |
+
+## On the screen
+
+| What | Replay | Quick load | Full load | Missing, and whose |
+|---|---|---|---|---|
+| Red screen and shake of a hit | no | ended | ended | **nobody** |
+| Shake and blur of a blast | no | ended | ended | *Bombs* once the drivers are known |
+| Frost, water on the view, under-water look | no | ended | ended | **nobody** |
+| Blur and dark of the inventory and the book | no | n/a | n/a | *Bombs* |
+| Camera sway, field of view | partly | yes | yes | the look is recorded, tilt and field of view are not (**nobody**) |
+
+## Sounds
+
+A replay plays the sounds the watcher's world makes by itself (wind, sea,
+birds) and those of a cave panel it breaks. Nothing the runner did is
+heard. A load starts the world's sounds fresh and has nothing to bring back
+except one that was running (a cutscene's is kept in step).
+
+Sizes are estimates from the length of a line (about 30 bytes for one
+sound: time, which sound, place) and a guess at how often each happens;
+none is measured. A minute of a run is about 300 KB today.
+
+| Sound | How often | About, a minute | Whose |
+|---|---|---|---|
+| Steps, landing, jump | 2 to 3 a second | 5 KB; or nothing, made from the recorded path | **nobody** |
+| Swings, hits on wood, stone, flesh | up to 2 a second | 3 KB | **nobody** |
+| Pickup, craft, eat, drink, equip | a few a minute | under 0.5 KB | **nobody** |
+| Voice: effort, pain, breath, cold | a few a minute | under 0.5 KB | **nobody** |
+| Lighter, torch, chainsaw, flashlight (running sounds) | on and off | under 0.1 KB | *Model* |
+| Fuse, blast | per bomb | under 0.1 KB | *Bombs* |
+| Skinning, book, inventory | per use | under 0.1 KB | *Bombs* |
+| Diving, swimming, splashes | up to 1 a second | 2 KB | **nobody** |
+| Enemies and animals: steps, cries, attacks | a fight: 10 a second | up to 20 KB in a fight | *Enemies* |
+| Fire, doors, elevators, building, trees falling | per use | under 0.5 KB | **nobody** |
+| Music and stingers | few | under 0.1 KB | **nobody** |
+
+If every one-shot sound of the game goes through one call (asked in
+`tasks/notes/T-1190.md`, F), one recorder covers all rows but the running
+sounds, at about 10 KB a minute (up to 30 in a fight) by the same estimate.
+
+## The check at the end
+
+One run that uses as much of this as it can, filmed live and then as a
+replay, laid side by side. In a survival game (not Creative), with a saved
+start at a camp near a cave, by day, uploads off:
+
+1. Capture the start, start the recording of the run and of the screen.
+2. Open the book, turn three pages, close. Open the inventory, rest the
+   cursor on two items, craft a bomb, close.
+3. Lighter on and off; flashlight on; a torch lit and swung.
+4. Hold E on a pickup, let go half way, then hold it through.
+5. Kill a deer or a rabbit, skin it. Shoot two arrows, throw a spear.
+6. Cut a tree half, then another down; cut a bush; pick up a log; put a
+   blueprint down and add the log.
+7. Light a fire. Throw a molotov, a flare and a timed bomb; stand close
+   enough to the bomb to be thrown.
+8. Let a cannibal hit you, then kill it and cut it.
+9. Swim and dive near a fish; come out wet.
+10. Climb down a rope into the cave, break a panel, open a crate, take a
+    story item. End the run.
+11. WATCH it in FIRST PERSON with the same screen recording. Then THIRD
+    PERSON for the body and the clothes. Scrub back to step 5 and to step
+    7 and play them again; play step 7 at the slowest speed.
+12. Quick load the start and look at every thing the run touched. Then the
+    same with a full load.
+
+Take a picture from both films every 2 s and at each of the acts above;
+note every difference as a row here: seen, heard, late by how much. For
+the sounds listen to the two films one after the other, act by act.
+
+A second, shorter run for the endgame: keypad door, elevator, a sliding
+door, the change of Megan, the fight, her end.

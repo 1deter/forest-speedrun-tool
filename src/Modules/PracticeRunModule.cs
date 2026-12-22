@@ -199,6 +199,13 @@ namespace ForestOverlay.Modules
             map.Registering = ForestOverlay.Data.Feature.None;
         }
 
+        public override void Failed()
+        {
+            if (_bodyHeld) { _bodyHeld = false; Ctx.Bridge.ReleaseBody(); }
+            ReleaseWorld();
+            WorldPace.Release();
+        }
+
         public override void Shutdown()
         {
             if (_camOn) EndReplayCamera("shutdown", ReplayEnd.Stay);
@@ -206,6 +213,7 @@ namespace ForestOverlay.Modules
             ShutdownRecorder();
             if (_lineHost != null) Object.Destroy(_lineHost);
             ShutdownReplay();
+            ReleaseWorld();
         }
 
         // ------------------------------------------------------------------

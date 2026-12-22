@@ -204,6 +204,7 @@ namespace ForestOverlay.Modules
             InitSounds(ctx);   // before InitSplits: its Edit HUD rows include the sounds row
             InitSplits(ctx);
             InitActors(ctx);
+            InitWorld(ctx);
         }
 
         public override void Shutdown()

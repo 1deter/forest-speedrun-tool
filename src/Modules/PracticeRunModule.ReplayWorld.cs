@@ -239,12 +239,14 @@ namespace ForestOverlay.Modules
             if (!want.Same(_appliedCave))
             {
                 _appliedCave = want;
+                WorldPace.Settle();
                 Ctx.Log.LogInfo("Replay camera: cave switch at " + _clock.T.ToString("0.00") + " s to " + want.Describe() + " - " +
                                 _practice.SwitchCave(want) + ".");
             }
             if (!_labAsked && _world.LabNeeded)
             {
                 _labAsked = true;
+                WorldPace.Settle();
                 string note = EndgameLoader.EnsureLoaded(ReplayWorld.LabAreas);
                 Ctx.Log.LogInfo("Replay camera: endgame at " + _clock.T.ToString("0.00") + " s - " +
                                 (note.Length > 0 ? note : "the lab is loaded") + ".");

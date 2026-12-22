@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-308 prefixes from 1531 log calls.
+310 prefixes from 1545 log calls.
 
 ## `ActionRecorder`
 
@@ -1424,9 +1424,10 @@ Written by ExternalModWatch.cs; warning.
 ## `Module`
 
 Meaning: A module threw and was disabled for the session; where and why.
-Written by ModuleHost.cs; error.
+Written by ModuleHost.cs; warning / error.
 
 - error `Module '<m.Id>' disabled after throwing in <where>: <ex>`
+- warning `Module '<m.Id>': letting go after the failure threw: <ex2.Message>`
 
 ## `Modules`
 
@@ -2163,6 +2164,30 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
 - info `Replay camera: hands put back - <note>.`
 
+## `Replay sky`
+
+Meaning: The time of day, weather and wind of a replay (T-1212): what is held as it starts, that all is the game's again at its end, or what was not found, failed or could not be put back; for a run, why its recording left something out.
+Written by SkyReader.cs, SkyStage.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
+
+- warning `Replay sky: not found, left out:<missing>.`
+- info `Replay sky: <..> (clock <..>, weather <..>, wind <..>, sway <..>).`
+- warning `Replay sky: not all put back:<failed>`
+- info `Replay sky: the clock, the weather and the wind are the game's again.`
+- warning `Replay sky: stopped, a frame failed: <..>: <e.Message>`
+- warning `Replay sky: recording stopped, a reading failed: <..>: <e.Message>`
+
+## `Replay world`
+
+Meaning: The game's own time under a replay (T-1216): it stands and runs with the replay from here, is let go at the end, or why the sounds or the time could not follow.
+Written by WorldPace.cs, RunTimerModule.World.cs; info / warning.
+
+- warning `Replay world: FMOD's setPaused not found - the sounds go on while a replay stands.`
+- info `Replay world: the game's time follows the replay (was x<..>).`
+- info `Replay world: the game's time is its own again (x<..>).`
+- warning `Replay world: the replay stopped answering - the game's time runs again.`
+- warning `Replay world: the sounds could not be <..>: <..>`
+- info `Replay world: recording is off ([Runs] RecordWorld = false in the config file).`
+
 ## `ReplayButtons`
 
 Meaning: The first replay of a launch patched the game's button reads so its actions do nothing while a replay plays (T-1102), or could not.
@@ -2234,6 +2259,7 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<_holdId>': held after the restart (<why>) until your first input.`
 - info `Run '<_holdId>': held still in the air until your first input (the game's lock lets a body in the air fall).`
 - info `Run '<_holdId>': hold ended (<_restartHold.LastEnd>).`
+- info `Run '<_holdId>': the world waits with you (time scale 0) until your first input.`
 - info `Run '<_timer.Segment.Id>': not held after the restart (<why>) - the first-input reader is not available.`
 - info `Run '<_timer.Segment.Id>': auto-restart<..>.`
 - info `Run '<cur.AnchorLabel>': unfinished after <..> (<why>, <u.Splits.Length> split(s) reached) - kept for PB chance and playtime.`

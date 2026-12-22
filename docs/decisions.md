@@ -2627,6 +2627,40 @@ parser knows.
   the key after the stop, and a steady runner's copy ran up to 0.4 m
   ahead and stood (the checker's simulation with random 48 ms frames;
   about 9 % more keys on a straight run).
+  **PC at 6124d84a: movement PASSES** (deer and rabbits no jump over
+  0.2 m at 26 and 48 ms frames, 0.14 m at most, was 1.03; males' sudden
+  stops 0.19 m at most; a thrown male matches; the boss moves right).
+  Left for the release after (T-1178, playback only, old recordings
+  profit): over a freeze of 160 ms or more while recording, the copy
+  ran straight on for the whole gap and snapped back (the boss 0.8 to
+  4.6 m, a female 0.81 m at 199 ms), because the step was bigger than
+  0.15 s of its speed and so counted as a jump. Now a step is also
+  eased when the second key comes within 0.5 s and lies where the actor
+  could have got to at the first key's speed (up to 30 m/s) in that
+  time, whichever way it turned; eased over the last quarter second as
+  every other step, which is the whole gap (straight between the two
+  keys) when they are up to 0.25 s apart, as at the one freeze whose key
+  times were sent (the boss, 1.794 and 1.962 s; the female's key times
+  are not known). With keys 0.25 to 0.5 s apart the copy keeps its
+  recorded place until a quarter second before the second key (the
+  thread's choice, 2026-12-22, narrower than the task first said; the
+  coordinator was told): where in the gap the freeze was is not
+  recorded, and in the checker's simulation a straight line over the
+  whole gap put the copy up to 1.3 to 3.3 m off (13 to 21.9 m/s) at the
+  last reading before the freeze. So when the key before a 168 ms
+  freeze is 0.05 to 0.3 s old the copy is still about 0.5 to 1.2 m off
+  for a moment when the actor stopped (simulated; 1.7 m at a 90 degree
+  turn, 2.35 m at a turn right back, the copy behind then), without a
+  jump in one frame. The coordinator confirmed the narrowing (11:49 UTC). The
+  price: it can still run on up to that quarter second and slide back
+  (no snap). Not covered: a steady runner whose last key is over 0.5 s
+  old when the freeze comes still snaps; closing that needs the
+  recorder to mark a long frame (a format change, not in this task;
+  I-0384). One that stood, or a runner placed 5 m aside, still jumps. (A
+  first draft measured from the run-on place and eased over the whole
+  gap: the check found a turn of over 60 degrees still snapped, gaps
+  over 0.5 s were opened, and the copy left its recorded place long
+  before the freeze.)
   The boss is followed only within 150 m (out at 200): her object
   exists while the runner is on the surface, and a surface run followed
   her ("Not shown - boss:girl_base").
@@ -2635,8 +2669,10 @@ parser knows.
   any menu (the author's "groundwork behind flags", 2026-12-16). On for
   everyone only after the measurement meets the two limits; a row to turn
   it off, if one is wanted, is a mock first.
-  **On by default (author, 2026-12-22, T-1176; the coordinator's call
-  overnight, confirmed by the author the same day).**
+  **On by default: the author's decision (2026-12-22 11:18 UTC, as the
+  coordinator relayed it: "yes, i don't see why you'd want it to be off
+  anyways?"), so no menu row to turn it off is planned.** It was first
+  the coordinator's call the same morning, while the author slept.
   For: old runs can never get enemies, so every run recorded with it
   off is one whose replay stays empty; the read costs 0.005 to 0.009 ms
   a frame (budget 0.05). Against, accepted: in a fight the stored keys
@@ -3129,3 +3165,94 @@ finish counts as a new best.
   becomes the panel at 0%. The one difference: the current split's band
   is the panel's yellow, not dark. Replaces the first of the two
   transparent layouts of 2026-12-13; COMPACT stays.
+
+## Replays: the world's changes (author, 2026-12-22, project thread)
+
+- **The world stands with the replay** (author: "there's 3 things i noticed
+  that are moving while the replay is finished/paused: time of day / birds /
+  tree leaves"; T-1216). Paused, at the end or with the playhead held, the
+  game's time scale is 0; else it is the replay's speed. One lever instead
+  of a list of things to stop: wind, birds, water, clouds, particles and the
+  day all run on it. The camera, the bar and the replay's clock run on
+  unscaled time. The game's sounds pause with the world (thread's choice:
+  FMOD ignores the time scale, and a standing picture with running rain is
+  wrong); in slow motion they keep their own speed.
+- **Exceptions** (thread): at the start until the restore's enemies are placed
+  and its despawns through (as for the first move, T-1179), and for 1.5 s after a cave or lab
+  switch the game runs at 1 or more even in a paused replay, since it places
+  enemies and streams areas on its own time. The pause menu keeps its own 0
+  and 1, and the sounds are on under it so its buttons click. In co-op the
+  time scale is not touched, as the game's own pause doesn't.
+- **Clock, weather and wind as recorded** (T-1212; thread's choices). A run
+  keeps them twice a second as straight stretches (`wc`, `ww` lines): an even
+  clock costs one line a minute. The author's idea (2026-12-22) of saving a
+  clock or seed instead of an animation is used where the game has one: the
+  sway of trees and bushes is three counters (IL), recorded and set. Terrain
+  grass and clouds have no such value that can be set for sure; the game's
+  two clocks are recorded so that they can come later.
+- **The replay never makes the game's day turn.** The game acts on the time
+  it finds (a new day, night's spawns, cannibals sent to sleep), so its clock
+  stays in the part of the day the replay began in and only the light goes
+  on. Hunger, thirst and days survived stand still meanwhile.
+- **Rain is the game's own**, by `TurnOn` / `AllOff`, for its caves, snow and
+  sounds; the rolls for new weather are stopped until the end, when the next
+  one is 60 s away. The lightning is its lights alone, by the replay's clock;
+  no rainbow yet.
+- A run from before T-1212 gets the clock alone, at the game's pace.
+- **Never left behind:** `Game/WorldPace` lets go by itself when the replay
+  has not answered for five frames.
+
+## A spot that waits for the first move: the world waits too (project thread, 2026-12-22, T-1179)
+
+- **The author (2026-12-22 11:32 UTC):** "if a spot with cannibals/animals
+  captured is 'waiting on first move', it should also freeze the other
+  instances too - not just the player."
+- **How (the thread's choice of mechanism; his to overturn):**
+  the game's time scale is 0 for the hold, the pause menu's own way, and
+  not the replay's per-enemy switch-off (T-1152). Reasons: a switched-off
+  script's `Invoke`s and coroutines run on, so attack and despawn timers
+  would be skewed by the wait, which is what must not happen; animals,
+  fire, thrown things and the time of day wait as well with no code per
+  kind; everything starts in the frame the clock starts. Vanilla writes
+  only 0 and 1 during play (game-notes *timeScale*), and the hold is the
+  practice file's, never run mode.
+- It starts only when the restore is through, because the restore's own
+  work needs game time to pass: never in the hold's first two frames; not
+  while a savestate action runs; not until the enemies are on their spots and the ones the
+  placement sent away are gone (`EnemyKeeper.Clearing`: 1.2 s of game
+  time after any placement, whether its step still runs or not; the
+  game's despawn takes 1 s of game time); not while
+  `SavestateModule.Settling` is on, which counts every late job of a
+  restore while it runs (`Late`): held items put back (the lighter's
+  put-away), the rope grab, a ride, a door, a cutscene's fast-forward,
+  the blueprint pulled out. So the enemies move until they are placed:
+  at least 1.5 s on a surface quick load (the old plane hull is
+  cleared then, and the hold waits for that too), longer after a full
+  load (the game rolls its families first). Not reached: on a cave quick
+  load with a captured sleeper that clear can still run up to 3.3 s into
+  the run. A new restore during the wait lets
+  time run until it is through.
+- Windows that wait in real time for something the game does in game
+  time count only while time runs (`Core/RanClock`): the story-spot,
+  stick and new-pickup watchers, the setup hold after a full load, a
+  sleeper's fix-up 4.5 s after placement. The late cave pickups' window
+  is game time. Under the pause menu they ran out before; no longer.
+- Known and accepted: a captured sleeper is set back on its spot 4.5 s
+  of running time after placement, which is now up to 3.3 s into the
+  run, and it may stand awake during the wait.
+- Sounds already playing play on, as under the pause menu. The pause menu
+  opened during the wait keeps its own 0 and 1; one frame of time can pass
+  when it closes.
+- `[Runs] HoldFreezesWorld`, config only, on. No row (a row needs a mock).
+- The coordinator (2026-12-22 11:49 UTC) agreed to time scale 0 if the PC
+  shows: looking around and whatever the hold allows today still work,
+  the lighter and held item look as before, the first press is never
+  lost or late (first second of movement against the option off, at 60
+  and 240 fps), the timer starts on that frame, the menu or a load during
+  the wait leaves the scale right, an official run never sees it. If
+  looking around does not work at scale 0: back to the per-enemy way.
+- **Nothing of it was seen in game.** To prove on the PC: the first-input
+  reader works at time scale 0; enemies and animals stand in their pose and
+  go on in the clock's first frame; a RESTART pressed during the wait
+  still places everything; ESC during the wait.
+
