@@ -38,6 +38,9 @@ namespace ForestOverlay.Game
         private float _staminaValue;
         private Dictionary<int, int> _items;
 
+        /// Counts the times any of these put stats back (a Keep loaded restart does before it says so).
+        public static int Restores { get; private set; }
+
         public bool Has { get { return _values != null; } }
 
         public void Forget() { _values = null; _items = null; }
@@ -133,6 +136,7 @@ namespace ForestOverlay.Game
             if (stats == null || inv == null) return "player: no live player";
             try
             {
+                Restores++;
                 for (int i = 0; i < _stats.Length; i++) _stats[i].SetValue(stats, _values[i]);
                 if (_setStamina != null) _setStamina.Invoke(stats, new object[] { _staminaValue });
                 else _stamina.SetValue(stats, _staminaValue);

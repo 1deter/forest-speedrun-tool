@@ -11,6 +11,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 call with no prefix.
 
 334 prefixes from 1711 log calls.
+312 prefixes from 1554 log calls.
 
 ## `ActionRecorder`
 
@@ -2283,6 +2284,8 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: the run of '<id>' <..>.`
 - info `Replay camera: the timer shows '<s.Id>' again (a Full load had let it go).`
 - info `Replay camera: waiting for the cave's walls (<n> piece(s) near the runner).`
+- info `Replay camera: stats as before - <..>.` (x2)
+- warning `Replay camera: stats not kept - <lost>.` (x2)
 - info `Replay camera: hands put back - <note>.`
 
 ## `Replay cards`

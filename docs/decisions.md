@@ -3312,8 +3312,10 @@ The game's own models instead of wire boxes; all open to change:
   leaves the replay first. The menu's RESTART still works.
 - **Noclip and replays never refill health** (T-1181): "noclip + replay shouldn't refill your
   health". The game's god mode did it: its update writes 100 every frame. Now
-  damage is skipped and health left alone; after a WATCH that loaded the spot's start the runner
-  gets back the health, stamina, energy, food and water they had.
+  damage is skipped and health left alone; after a replay the runner gets back the health,
+  stamina, energy, food and water they had at WATCH, also when no start was loaded (the game's
+  own healing, 0.5 a second, runs on during it: tester, 2026-12-22). After it they heal as ever. A load
+  or a restore during the replay sets its own.
 
 **The lighter and other lights in the hand** (T-1183): "that it accurately
 captures the lighter state ... since we want accurate replays" (author,

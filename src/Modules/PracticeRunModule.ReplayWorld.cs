@@ -47,6 +47,8 @@ namespace ForestOverlay.Modules
         private PracticeModule.Place _before;
         private bool _placeKept;
         private readonly PlayerKeep _statsBefore = new PlayerKeep();   // ... and the stats they had
+        private readonly PlayerKeep _statsInPlace = new PlayerKeep(); // the same for a replay that loaded no start
+        private int _statsRestores;       // PlayerKeep.Restores when they were taken
         private bool _fromTitle;          // WATCH was pressed at the title: _placeKept has no place in _before
         private Segment _titleSpot;       // ... the spot whose start the runner ends at
         private CaveState _titleCave;     // ... and the cave state its restore left
@@ -406,6 +408,32 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("Replay camera: endgame at " + _clock.T.ToString("0.00") + " s - " +
                                 (note.Length > 0 ? note : "the lab is loaded") + ".");
             }
+        }
+
+        /// The game goes on healing them during a replay (0.5 a second up to HealthTarget, IL), and a
+        /// replay must not (author, T-1181). With a start loaded, _statsBefore has them from before
+        /// the load; in the world as it is they are taken here, from the title the start's.
+        private void KeepStatsInPlace()
+        {
+            _statsInPlace.Forget();
+            _statsRestores = PlayerKeep.Restores;
+            if (_placeKept && !_fromTitle) return;
+            if (!_placeKept && _practice != null && _practice.ReplayStartBusy) return;   // a load is still setting them
+            string lost = _statsInPlace.TakeStats();
+            if (lost.Length > 0) Ctx.Log.LogWarning("Replay camera: stats not kept - " + lost + ".");
+        }
+
+        /// `loaded`: a load or a restore has set them since. A Go or a restart that only moves the
+        /// runner has not, and one that restores a start does so after this; but a Keep loaded one
+        /// has put its own back by now (PlayerKeep.Restores).
+        private void StatsBack(ReplayEnd end, bool loaded)
+        {
+            // Put back in their place, PutRunnerBack gives _statsBefore back; a switch keeps them for later.
+            PlayerKeep keep = _statsInPlace.Has ? _statsInPlace : end == ReplayEnd.Stay && _placeKept && !_fromTitle ? _statsBefore : null;
+            if (keep == null) return;
+            if (!loaded && PlayerKeep.Restores == _statsRestores && keep.Has && Ctx.Player.Found && !PlayerRef.AtTitleScreen && !Ctx.Run.Active)
+                Ctx.Log.LogInfo("Replay camera: stats as before - " + keep.Restore() + ".");
+            keep.Forget();
         }
 
         private void PutRunnerBack()
