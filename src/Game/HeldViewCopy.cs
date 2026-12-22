@@ -121,7 +121,7 @@ namespace ForestOverlay.Game
             _mesh = UnityEngine.Object.Instantiate(_was) as Mesh;
             _drawn = HeldView.Drawn(drawer);
             // A corner nobody walked by has the colour the game began with.
-            Color[] now = HeldFx.Field<Color[]>(drawer, "_colors");
+            Color[] now = HeldView.ColorsOf(drawer);
             if (now == null || now.Length != _mesh.vertexCount) now = _mesh.colors;
             _blank = _drawn;
             _blank.a = _drawn.a > 0.5f ? 0f : 1f;
@@ -207,7 +207,8 @@ namespace ForestOverlay.Game
 
         private void Film(float t, bool replay, bool still)
         {
-            int entry = replay && !HeldView.FilmPlaying() ? _track.FilmAt(t) : -1;
+            // Once ours runs, theirs may say it plays: the two can be one object.
+            int entry = replay && (_film != null || !HeldView.FilmPlaying()) ? _track.FilmAt(t) : -1;
             if (entry >= 0 && _track.Films[entry].Path.Length == 0) entry = -1;
             switch (_play.Step(entry, entry >= 0 ? _track.Films[entry].T : 0f, t, still))
             {
@@ -244,9 +245,10 @@ namespace ForestOverlay.Game
             if (_screen != null) _screen.sharedMaterials = _screenWas;
         }
 
-        /// The copy is not drawn: its film stops.
+        /// The copy is not drawn: its film stops, and its animators start over when it comes back.
         public void Quiet()
         {
+            for (int i = 0; i < _moving.Count; i++) _moving[i].At = float.NaN;
             if (_film == null) return;
             StopFilm();
             _play.Reset();

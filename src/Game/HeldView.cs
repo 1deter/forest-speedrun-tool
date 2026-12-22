@@ -54,30 +54,63 @@ namespace ForestOverlay.Game
             return all != null && all.Length > 0 ? all[0] : null;
         }
 
+        // Bound once: they are read 30 times a second, or once a frame of a replay.
+        private static readonly Type Tape = Camcorder == null ? null : Element(Camcorder.GetField("_tapesInfo", HeldFx.Any));
+        private static readonly Func<object> Instance = Camcorder == null ? null : FastField.Static<object>(Camcorder.GetField("_instance", HeldFx.Any));
+        private static readonly Func<object, object> Player = Get<object>(Camcorder, "_videoPlayer");
+        private static readonly Func<object, bool> Rewinding = Get<bool>(Camcorder, "_rewinding");
+        private static readonly Func<object, string> RewindClip = Get<string>(Camcorder, "_rewindClipName");
+        private static readonly Func<object, int> TapeIndex = Get<int>(Camcorder, "_loadedTapeIndex");
+        private static readonly Func<object, object> Tapes = Get<object>(Camcorder, "_tapesInfo");
+        private static readonly Func<object, string> TapePath = Get<string>(Tape, "_path");
+        private static readonly Func<object, float> MapZ = Get<float>(Drawer, "_mapZmin");
+        private static readonly Func<object, object> Colors = Get<object>(Drawer, "_colors");
+        private static Func<object, bool> _playing;
+        private static bool _playingBound;
+
+        private static Func<object, T> Get<T>(Type t, string field)
+        {
+            FieldInfo f = t == null ? null : t.GetField(field, HeldFx.Any);
+            // Of another type than expected: as not there.
+            return f == null || !(f.FieldType == typeof(T) || (!typeof(T).IsValueType && typeof(T).IsAssignableFrom(f.FieldType))) ? null : FastField.Instance<T>(f);
+        }
+
+        private static Type Element(FieldInfo list)
+        {
+            if (list == null) return null;
+            Type t = list.FieldType;
+            return t.IsArray ? t.GetElementType() : t.IsGenericType ? t.GetGenericArguments()[0] : null;
+        }
+
         /// The one the player owns; null while there is none.
         internal static object FindCamcorder()
         {
-            FieldInfo f = Camcorder == null ? null : Camcorder.GetField("_instance", HeldFx.Any);
-            object o = f != null && f.IsStatic ? f.GetValue(null) : null;
-            UnityEngine.Object live = o as UnityEngine.Object;
-            return live != null ? o : null;
+            object o = Instance != null ? Instance() : null;
+            return o as UnityEngine.Object != null ? o : null;
         }
 
         /// The material the films are put in; null = none. The watcher's own too: never written.
         internal static Material Screen()
         {
-            return HeldFx.Field<Material>(HeldFx.Field<object>(FindCamcorder(), "_videoPlayer"), "_targetMaterial");
+            object cam = FindCamcorder();
+            return cam == null || Player == null ? null : HeldFx.Field<Material>(Player(cam), "_targetMaterial");
         }
-
-        private static PropertyInfo _playing;
 
         /// The player's own camcorder plays a film.
         internal static bool FilmPlaying()
         {
-            object player = HeldFx.Field<object>(FindCamcorder(), "_videoPlayer");
+            object cam = FindCamcorder();
+            object player = cam == null || Player == null ? null : Player(cam);
             if (player == null) return false;
-            if (_playing == null) _playing = player.GetType().GetProperty("IsPlaying", HeldFx.Any);
-            return _playing != null && (bool)_playing.GetValue(player, null);
+            if (!_playingBound)
+            {
+                _playingBound = true;
+                _playing = FastField.InstanceProperty<bool>(player.GetType().GetProperty("IsPlaying", HeldFx.Any));
+            }
+            if (_playing == null) return false;
+            // Whether it can be asked before the first film is loaded is not known (IL not read).
+            try { return _playing(player); }
+            catch (Exception) { return false; }
         }
 
         /// The film it plays, a path in the game's Resources; "" = none.
@@ -85,18 +118,16 @@ namespace ForestOverlay.Game
         {
             if (!FilmPlaying()) return "";
             object cam = FindCamcorder();
-            if (Value(cam, "_rewinding", false)) return HeldFx.Field<string>(cam, "_rewindClipName") ?? "";
-            int tape = Value(cam, "_loadedTapeIndex", -1);
-            IList tapes = HeldFx.Field<IList>(cam, "_tapesInfo");
-            return tapes != null && tape >= 0 && tape < tapes.Count ? HeldFx.Field<string>(tapes[tape], "_path") ?? "" : "";
+            if (Rewinding != null && Rewinding(cam)) return (RewindClip != null ? RewindClip(cam) : null) ?? "";
+            IList tapes = Tapes == null ? null : Tapes(cam) as IList;
+            int tape = TapeIndex != null ? TapeIndex(cam) : -1;
+            return tapes != null && TapePath != null && tape >= 0 && tape < tapes.Count && tapes[tape] != null ? TapePath(tapes[tape]) ?? "" : "";
         }
 
-        private static T Value<T>(object o, string name, T fallback) where T : struct
-        {
-            FieldInfo f = o.GetType().GetField(name, HeldFx.Any);
-            object v = f == null ? null : f.GetValue(o);
-            return v is T ? (T)v : fallback;
-        }
+        /// The map's corners; null = it cannot be read.
+        internal static Color[] ColorsOf(Component drawer) { return Colors == null ? null : Colors(drawer) as Color[]; }
+
+        internal static float LowerEdge(Component drawer) { return MapZ != null ? MapZ(drawer) : 0f; }
 
         internal static Color Drawn(Component drawer)
         {
@@ -240,7 +271,7 @@ namespace ForestOverlay.Game
 
         private void Map(Transform model)
         {
-            Color[] colors = HeldFx.Field<Color[]>(_drawer, "_colors");
+            Color[] colors = HeldView.ColorsOf(_drawer);
             if (colors == null || model == null) return;
             int words = (colors.Length + 31) / 32;
             if (_sample.Drawn.Length != words) _sample.Drawn = new uint[words];
@@ -252,7 +283,7 @@ namespace ForestOverlay.Game
                 _sample.Drawn[w] = bits;
             }
             _sample.Map = true;
-            _sample.MapZ = HeldFx.Number(_drawer, "_mapZmin", 0f);
+            _sample.MapZ = HeldView.LowerEdge(_drawer);
             _sample.MapPlace = model.localPosition;
         }
     }

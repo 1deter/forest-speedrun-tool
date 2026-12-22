@@ -62,6 +62,8 @@ namespace ForestOverlay.Data
     //                                       (T-1184, Data/BodyLookTrack holds the lines)
     //   hc / hu                             what was stuck on the held weapons: feathers, teeth
     //                                       (T-1189, Data/HeldUpgradeTrack holds the lines)
+    //   ha / hm / hv                        what a held thing showed: its own animation, the map,
+    //                                       the camcorder's film (T-1218, Data/HeldViewTrack)
     //   keys|<end>|<end>|...                the game's action ends (T-0344, Data/InputTracks):
     //   kc|<t>|<i>=<0|1>|...                the ends that went down (1) / up (0) at t
     //   qs|<t>|<id1>|<id2>|<id3>|<id4>      the backpack's 1-4 hotkey items when they changed

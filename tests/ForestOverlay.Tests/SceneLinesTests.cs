@@ -19,6 +19,7 @@ namespace ForestOverlay.Tests
             HeldFxSample held = new HeldFxSample();
             BodyLookSample look = new BodyLookSample();
             HeldUpgradeSample stuck = new HeldUpgradeSample();
+            HeldViewSample shows = new HeldViewSample();
             UpgradePiece[] pieces = new UpgradePiece[0];
             PartTrack door = null, splinter = null, lift = null, lid = null, lamp = null;
             Vector3 p = new Vector3(100, 40, -200);
@@ -30,7 +31,7 @@ namespace ForestOverlay.Tests
                 int f = frame % 240, round = frame / 240;
                 if (frame == 50)   // the arms are there a while after the start: theirs waits for them
                 {
-                    a.Anim = new AnimTrack(1, new[] { "speed" }) { Fx = new HeldFxTrack(), Look = new BodyLookTrack(), Upgrades = new HeldUpgradeTrack() };
+                    a.Anim = new AnimTrack(1, new[] { "speed" }) { Fx = new HeldFxTrack(), Look = new BodyLookTrack(), Upgrades = new HeldUpgradeTrack(), View = new HeldViewTrack() };
                 }
                 if (frame >= 50)
                 {
@@ -47,6 +48,14 @@ namespace ForestOverlay.Tests
                     stuck.Clear();
                     stuck.Add("80/Axe", pieces);
                     a.Anim.Upgrades.Add(t, stuck);
+                    shows.Clear();
+                    if (f > 20 && f < 120) shows.Clip("80/Axe", f < 60 ? "77" : "-78", f / 60f, 2f);
+                    if (f > 90) shows.Clip("81/Bow | " + round, "5", n(3), 1f);
+                    shows.Map = f > 120 && f < 200;
+                    shows.Drawn = new[] { 1u << f / 30, (uint)round };
+                    shows.MapPlace = new Vector3(0, f / 100, 0);
+                    shows.Film = f > 200 ? "Films/" + round : "";
+                    a.Anim.View.Add(t, shows);
                 }
                 if (a.Screen == null) a.Screen = new ScreenFxTrack();
                 a.Screen.Add(t, new ScreenFxState { Blood = f < 50 ? f / 50f : 0f, InWater = f > 100 && f < 150, WaterLevel = 41.5f, Shake = f > 200 && f < 220 ? new Vector3(n(1), n(1), 0) : Vector3.zero });
@@ -90,7 +99,7 @@ namespace ForestOverlay.Tests
             string once = AttemptFormat.Write(a);
             Assert.Equal(once, AttemptFormat.Write(AttemptReader.Read(packed, int.MaxValue)));
             Assert.Equal(Sorted(once), Sorted(Encoding.UTF8.GetString(RunPack.Unpack(packed, int.MaxValue))));
-            foreach (string kind in "hp hs la lp lk ls hc hu sx wc ww wm wp wk we".Split(' ')) Assert.Contains("\n" + kind + "|", once);
+            foreach (string kind in "hp hs la lp lk ls hc hu ha hm hv sx wc ww wm wp wk we".Split(' ')) Assert.Contains("\n" + kind + "|", once);
         }
 
         /// Cut anywhere, the lines of a pass can be read: no name stands after what speaks of it.
