@@ -64,9 +64,10 @@ namespace ForestOverlay.Data
 
         /// The game's loading screen is up: it stays up until a frame after Scene.FinishGameLoad,
         /// seconds after the player exists (PC read 2026-12-22). At the title Game/GameLoading.Now
-        /// reads true while idle too, so there only the scene load under way counts
-        /// (`operationRunning`: a load from the title shows the title scene for its first
-        /// seconds). A restart then is refused (T-1139).
+        /// reads true while idle too, so there only a load under way counts (`operationRunning`:
+        /// the scene load, or the title's loading screen shown from the slot's pick on; a load
+        /// from the title shows the title scene for its first seconds). A restart then is
+        /// refused (T-1139).
         public static bool LoadScreenUp(bool loading, bool atTitle, bool operationRunning)
         {
             return loading && (!atTitle || operationRunning);
