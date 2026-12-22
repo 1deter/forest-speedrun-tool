@@ -3,13 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - Views filter: one shape, aim and hide, cave black boxes, mock (T-1066)</title>
-<!-- T-1066 (author, 2026-12-22: "hiding the 1 or 2 listed big hitboxes hid the rock meshes, but also the
-     invisible lab portion which i wanted to see"; "large black boxes ... around the caves"; inbox I-0159,
-     2026-12-14: aim at a shape and press a key to hide or isolate it). Revision 2, a proposal, not accepted.
-     Built on T-0451.html rev 2 (WORLD with MOVE and SHOW bands, itself a proposal). Proposed here:
-     HIDE acts on one shape, a shared name gets its parent in front, aim-and-hide keys in the world,
-     ONLY for one shape, a Black boxes tick under SHOW. Rev 2: the names are the game's, read at the Labskip spot (tasks/notes/pc-2026-12-22f, 2026-12-22):
-     the rock is 35 colliders and the lab part 13 boxes, all named Collision; sizes are examples. -->
+<!-- T-1066, revision 3, a proposal, not accepted. Author, 2026-12-22 (thread): the PREVIEW is redundant, move the
+     filter into freecam with the LARGEST DRAWN and HIDDEN lists there "like the Edit HUD overlay", the Views tab keeps
+     the switches, no ONLY ("a useless extra feature when you can just filter out one item"), "I do like the free cam
+     design". Rev 3: Views > WORLD = MOVE and SHOW switches, no filter rows, no lists, no PREVIEW; freecam and noclip:
+     aim, MOUSE 1 HIDE, MOUSE 2 UNDO, TAB opens the FILTER panel over the live view (the row under the pointer lights
+     its shape). Names are the game's at the Labskip spot (tasks/notes/pc-2026-12-22f); sizes are examples. -->
 <style>
   :root{--yellow:rgb(227,195,0);--dim:#c9c9c9;--grey:#7d7d7d;--line:#262626}
   html,body{margin:0;background:#111;color:#ddd;font-family:Montserrat,"Segoe UI",Arial,sans-serif}
@@ -196,6 +195,10 @@
   .aim i{font-style:normal;color:#cfcfcf;font-weight:500;margin-left:12px;font-size:15px}
   .xh{position:absolute;left:956px;top:536px;width:8px;height:8px;border-radius:50%;background:#fff;border:1px solid #000}
   .scene{position:absolute;inset:0}
+  .fp{position:absolute;left:40px;top:70px;width:520px;background:rgba(0,0,0,.72);padding:14px 20px 18px 30px}
+  .fp .er{height:40px;font-size:18px}.fp .er .v{font-size:16px}
+  .fp .er.hov{background:rgba(255,255,255,.08);margin:0 -10px;padding:0 10px}
+  .cur{position:absolute;left:470px;top:292px}
 </style>
 </head>
 <body>
@@ -203,27 +206,25 @@
   <button data-s="now">WORLD: PROPOSED</button>
   <button data-s="aim">FREECAM: AIM</button>
   <button data-s="hid">FREECAM: AFTER HIDE</button>
-  <button data-s="only">FREECAM: ONLY</button>
-  <button data-s="wonly">WORLD: ONLY ONE</button>
+  <button data-s="panel">FREECAM: FILTER</button>
   <button data-s="wtoday">FREECAM: TODAY</button>
-  <button data-s="world">WORLD: BEFORE</button>
+  <button data-s="world">WORLD: TODAY</button>
 </div>
 <div class="note" id="note"></div>
 <div class="wrap" id="wrap"><div class="stage" id="stage">
-  <div class="tt">FOREST OVERLAY<span>V0.24.487</span><b>PRACTICE</b></div><div class="eh">EDIT HUD</div>
+  <div class="tt">FOREST OVERLAY<span>V0.24.490</span><b>PRACTICE</b></div><div class="eh">EDIT HUD</div>
   <div class="tabs" id="tabs"></div>
   <div id="body"></div>
   <div class="back"><span>ESC</span>BACK</div><div class="br" id="br"></div>
 </div></div>
 <script>
 var N={
- now:"Proposed WORLD page. Changed: HIDE takes one shape out, not every shape with that name. Every row names what the shape belongs to in grey before its name, so the cave rock (Cave_Final_Collision) and the lab part (HellCorridor) are separate rows; these are the game's names at the Labskip spot. New under SHOW: Hide black boxes, the game's big black boxes around caves, off by default. Everything else is the T-0451 proposal. Hidden shapes are saved as today.",
- aim:"Freecam and noclip, with Colliders or Triggers on: the nearest shape under the crosshair lights up and is named beside it. MOUSE 1 hides that one shape, MOUSE 2 brings back the last one hidden, O shows it alone. Three new rows on Settings > KEYS; none of them works on foot. Here the black boxes are hidden and the crosshair is on the cave rock. The white lines are a sketch of the highlight.",
+ now:"Views > WORLD keeps the switches only. The filter (behind scenery, distances, the two lists) and the PREVIEW leave the page: the filter is worked in freecam and noclip, where the real world is the preview.",
+ aim:"Freecam and noclip, with Colliders or Triggers on: the nearest shape under the crosshair lights up and is named. MOUSE 1 hides that one shape, MOUSE 2 brings back the last one hidden, TAB opens the filter. Three new rows on Settings > KEYS; none works on foot. The white lines are a sketch of the highlight.",
  hid:"After MOUSE 1: the rock is gone, the count under the mode name says so, and the crosshair now reaches the invisible lab part behind it.",
- only:"After O: the aimed shape alone, here the lab part. O again ends it; shapes hidden before stay hidden. ONLY is not saved when the game closes.",
- wonly:"WORLD while one shape is shown alone: ONLY SHOWN replaces LARGEST DRAWN, the x ends it. HIDDEN stays.",
- wtoday:"For comparison, the same view today: black boxes over half the picture, every shape one colour, nothing says which is which.",
- world:"For comparison: WORLD as in the T-0451 proposal. HIDE here hides every shape whose name contains the row's name, so the one 'Collision' row takes the rock's 35 shapes and the lab's 13 boxes together."
+ panel:"TAB: the filter beside the live view, as Edit HUD sits beside the HUD. The camera holds still, the mouse is free, and the row under the pointer lights its shape in the world (here the cave ground). HIDDEN is newest first. TAB or ESC goes back to flying.",
+ wtoday:"For comparison, freecam today: black boxes over half the picture, every shape one colour, nothing says which is which.",
+ world:"For comparison: WORLD as built today. HIDE hides every shape whose name contains the row's name, so the one 'Collision' row takes the rock's 35 shapes and the lab's 13 boxes together."
 };
 function seg(a,on){return '<span class="seg">'+a.map(function(x){return '<span'+(x==on?' class="on"':'')+'>'+x+'</span>'}).join('')+'</span>'}
 function er(k,v,off){return '<div class="er'+(off?' off':'')+'"><div>'+k+'</div><div class="v">'+v+'</div></div>'}
@@ -236,21 +237,23 @@ function pv(svg){return '<div class="vf pv"><div class="vh">PREVIEW</div><div cl
 var GR='<polygon points="0,520 472,520 330,210 150,210" fill="#141814"/><line x1="150" y1="210" x2="330" y2="210" stroke="#2a332a"/>';
 var BOXA='<rect x="60" y="250" width="120" height="150" fill="none" stroke="rgb(90,200,90)" stroke-width="2"/><polygon points="60,250 95,225 215,225 180,250" fill="none" stroke="rgb(90,200,90)" stroke-width="2"/><polygon points="180,250 215,225 215,375 180,400" fill="none" stroke="rgb(90,200,90)" stroke-width="2"/>';
 var BOXB='<rect x="270" y="300" width="150" height="110" fill="none" stroke="rgb(90,200,90)" stroke-width="2"/><polygon points="270,300 300,278 450,278 420,300" fill="none" stroke="rgb(90,200,90)" stroke-width="2"/><polygon points="420,300 450,278 450,388 420,410" fill="none" stroke="rgb(90,200,90)" stroke-width="2"/>';
-function nm(par,n,size){return (par?'<span class="par">'+par+' / </span>':'')+n+'<span class="kd">'+size+'</span>'}
+function nm(par,n,size,t){return '<span class="sw" style="background:'+(t?'rgb(230,140,50)':'rgb(90,200,90)')+';width:9px;height:9px;margin-right:10px"></span>'+(par?'<span class="par">'+par+' / </span>':'')+n+'<span class="kd">'+size+'</span>'}
 var HIDE='<span style="color:#fff">HIDE</span>',X='<span class="x">&times;</span>';
-function left(black){var kc=function(k){return '<span class="acts" style="font-size:18px;align-items:center"><span><span>'+k+'</span></span>'+ck(0)+'</span>'};
- return '<div class="vf"><div class="vh">MOVE</div>'+er('Freecam',kc('NUM *'))+er('Noclip',kc('NUM -'))+er('Go to','<span style="color:var(--grey)">X Y Z</span>')+'<div class="vh" style="margin-top:26px">SHOW</div>'+er(sw('rgb(90,200,90)')+'Colliders',ck(1))+er(sw('rgb(230,140,50)')+'Triggers',ck(0))+er('Wireframe',ck(0))+er('Behind scenery',seg(['HIDDEN','SHOWN'],'SHOWN'))+er('Draw distance',sl(45,'60 m'))+er('Skip bigger than','<span style="display:flex;gap:18px;align-items:center">'+sl(25,'30 m')+ck(0)+'</span>')+er('Fullbright','<span style="display:flex;gap:18px;align-items:center">'+sl(60,'60')+ck(0)+'</span>')+(black?er('Hide black boxes',ck(1)):'')+'</div>'}
+function kc(k){return '<span class="acts" style="font-size:18px;align-items:center"><span><span>'+k+'</span></span>'+ck(0)+'</span>'}
+function move(){return '<div class="vh">MOVE</div>'+er('Freecam',kc('NUM *'))+er('Noclip',kc('NUM -'))+er('Go to','<span style="color:var(--grey)">X Y Z</span>')}
+var FB=er('Fullbright','<span style="display:flex;gap:18px;align-items:center">'+sl(60,'60')+ck(0)+'</span>');
+function filt(){return er('Behind scenery',seg(['HIDDEN','SHOWN'],'SHOWN'))+er('Draw distance',sl(45,'60 m'))+er('Skip bigger than','<span style="display:flex;gap:18px;align-items:center">'+sl(25,'30 m')+ck(0)+'</span>')}
 var S={
- now:function(){return ['VIEWS',sub('WORLD')+'<div class="vp" style="top:236px">'+left(1)+'<div class="vf"><div class="vh" style="height:44px">LARGEST DRAWN</div>'+er(nm('Cave_Final_Collision','Collision','197 m'),HIDE)+er(nm('HellCorridor','Collision','34 m'),HIDE)+er(nm('HellCorridor','Collision (1)','22 m'),HIDE)+'<div class="vh" style="margin-top:26px;height:44px">HIDDEN</div>'+er(nm('CaveFinal_Ground','CF_Ground','481 m'),X)+er(nm('','TerrainBounds','4096 m'),X)+'</div>'+pv(GR+BOXA+BOXB)+'</div>','']},
- wonly:function(){return ['VIEWS',sub('WORLD')+'<div class="vp" style="top:236px">'+left(1)+'<div class="vf"><div class="vh" style="height:44px">ONLY SHOWN</div>'+er(nm('HellCorridor','Collision','34 m'),X)+'<div class="vh" style="margin-top:26px;height:44px">HIDDEN</div>'+er(nm('Cave_Final_Collision','Collision','197 m'),X)+er(nm('','TerrainBounds','4096 m'),X)+'</div>'+pv(GR+BOXB)+'</div>','']},
- world:function(){return ['VIEWS',sub('WORLD')+'<div class="vp" style="top:236px">'+left(0)+'<div class="vf"><div class="vh" style="height:44px">LARGEST DRAWN</div>'+er('Collision <span class="kd">197 m</span>',HIDE)+er('CF_Ground <span class="kd">481 m</span>',HIDE)+'<div class="vh" style="margin-top:26px;height:44px">HIDDEN</div>'+er('TerrainBounds',X)+'</div>'+pv(GR+BOXA+BOXB)+'</div>','']},
- aim:function(){return ['',scene({rock:2})+hud([['MOUSE 1','HIDE'],['MOUSE 2','UNDO',0,1],['O','ONLY']],'Cave_Final_Collision / Collision',''),'']},
- hid:function(){return ['',scene({aim:1})+hud([['MOUSE 1','HIDE'],['MOUSE 2','UNDO'],['O','ONLY']],'HellCorridor / Collision','1 HIDDEN'),'']},
- only:function(){return ['',scene({aim:1})+hud([['MOUSE 1','HIDE'],['MOUSE 2','UNDO'],['O','ONLY OFF']],'HellCorridor / Collision','ONLY &nbsp; 1 HIDDEN'),'']},
+ now:function(){return ['VIEWS',sub('WORLD')+'<div class="vp" style="top:236px"><div class="vf">'+move()+'<div class="vh" style="margin-top:26px">SHOW</div>'+er(sw('rgb(90,200,90)')+'Colliders',ck(1))+er(sw('rgb(230,140,50)')+'Triggers',ck(0))+er('Wireframe',ck(0))+FB+er('Hide black boxes',ck(1))+'</div></div>','']},
+ world:function(){return ['VIEWS',sub('WORLD')+'<div class="vp" style="top:236px"><div class="vf">'+move()+'<div class="vh" style="margin-top:26px">SHOW</div>'+er(sw('rgb(90,200,90)')+'Colliders',ck(1))+er(sw('rgb(230,140,50)')+'Triggers',ck(0))+er('Wireframe',ck(0))+filt()+FB+'</div><div class="vf"><div class="vh" style="height:44px">LARGEST DRAWN</div>'+er('CF_Ground <span class="kd">481 m</span>',HIDE)+er('Collision <span class="kd">197 m</span>',HIDE)+'<div class="vh" style="margin-top:26px;height:44px">HIDDEN</div>'+er('TerrainBounds',X)+'</div>'+pv(GR+BOXA+BOXB)+'</div>','']},
+ aim:function(){return ['',scene({rock:2})+hud([['MOUSE 1','HIDE'],['MOUSE 2','UNDO',0,1],['TAB','FILTER']],'Cave_Final_Collision / Collision',''),'']},
+ hid:function(){return ['',scene({aim:1})+hud([['MOUSE 1','HIDE'],['MOUSE 2','UNDO'],['TAB','FILTER']],'HellCorridor / Collision','1 HIDDEN'),'']},
+ panel:function(){return ['',scene({rock:1,ground:1})+'<div class="fp"><div class="vh">FILTER</div>'+filt()+'<div class="vh" style="margin-top:22px">LARGEST DRAWN</div><div class="er hov"><div>'+nm('CaveFinal_Ground','CF_Ground','481 m')+'</div><div class="v">'+HIDE+'</div></div>'+er(nm('Cave_Final_Collision','Collision','197 m'),HIDE)+er(nm('HellCorridor','Collision','34 m'),HIDE)+er(nm('HellCorridor','Collision (1)','22 m'),HIDE)+'<div class="vh" style="margin-top:22px">HIDDEN</div>'+er(nm('Cave_Final_Collision','Collision','88 m'),X)+er(nm('','TerrainBounds','4096 m'),X)+'</div><svg class="cur" width="22" height="26"><polygon points="1,1 1,20 6,15 10,24 13,22 9,14 16,14" fill="#fff" stroke="#000"/></svg>'+hud2(),'']},
  wtoday:function(){return ['',scene({rock:1,black:1})+hud([],'',''),'']}
 };
+function hud2(){return '<div class="title ol">FOREST OVERLAY<span class="v">V0.24.490</span></div><div class="md ol">FREECAM<div style="font-size:15px;color:#cfcfcf;margin-top:6px">2 HIDDEN</div></div><div class="kl"><div><span>TAB</span>FLY</div><div><span>ESC</span>BACK</div></div>'}
 function hud(extra,label,st){var k=[['ESC','DONE'],['W A S D','FLY'],['Q E','DOWN / UP'],['SHIFT','FAST'],['CTRL','SLOW'],['SCROLL','SPEED','12']].concat(extra);
- return '<div class="title ol">FOREST OVERLAY<span class="v">V0.24.487</span></div><div class="md ol">FREECAM'+(st?'<div style="font-size:15px;color:#cfcfcf;margin-top:6px">'+st+'</div>':'')+'</div><div class="xh"></div>'+(label?'<div class="aim ol">'+label+'</div>':'')+'<div class="kl">'+k.map(function(x){return '<div'+(x[3]?' style="opacity:.4"':'')+'><span>'+x[0]+'</span>'+x[1]+(x[2]?'<i>'+x[2]+'</i>':'')+'</div>'}).join('')+'</div>'}
+ return '<div class="title ol">FOREST OVERLAY<span class="v">V0.24.490</span></div><div class="md ol">FREECAM'+(st?'<div style="font-size:15px;color:#cfcfcf;margin-top:6px">'+st+'</div>':'')+'</div><div class="xh"></div>'+(label?'<div class="aim ol">'+label+'</div>':'')+'<div class="kl">'+k.map(function(x){return '<div'+(x[3]?' style="opacity:.4"':'')+'><span>'+x[0]+'</span>'+x[1]+(x[2]?'<i>'+x[2]+'</i>':'')+'</div>'}).join('')+'</div>'}
 // The sample view: a cave rock's collision mesh (left and centre), the lab's invisible collision behind it
 // (a corridor and platforms, right of centre), the game's black boxes (upper right).
 function scene(o){var s='<svg class="scene" width="1920" height="1080"><defs><radialGradient id="cv" cx="50%" cy="55%" r="70%"><stop offset="0" stop-color="#2a2f2b"/><stop offset="1" stop-color="#0b0d0c"/></radialGradient></defs><rect width="1920" height="1080" fill="url(#cv)"/>';
@@ -258,12 +261,12 @@ function scene(o){var s='<svg class="scene" width="1920" height="1080"><defs><ra
  if(o.rock){var P=[],cols=17,rows=10;for(var r=0;r<=rows;r++){P.push([]);for(var c=0;c<=cols;c++)P[r].push([40+c*78+(rnd()-.5)*52,150+r*82+(rnd()-.5)*50])}
   var d='';for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){var cx=(c-8)/9,cy=(r-5)/5.5;if(cx*cx+cy*cy>1.02+rnd()*.25)continue;var a=P[r][c],b=P[r][c+1],e=P[r+1][c+1],f=P[r+1][c];d+='M'+a[0].toFixed(0)+' '+a[1].toFixed(0)+'L'+b[0].toFixed(0)+' '+b[1].toFixed(0)+'L'+e[0].toFixed(0)+' '+e[1].toFixed(0)+'L'+f[0].toFixed(0)+' '+f[1].toFixed(0)+'ZM'+a[0].toFixed(0)+' '+a[1].toFixed(0)+'L'+e[0].toFixed(0)+' '+e[1].toFixed(0)}
   s+='<path d="'+d+'" fill="none" stroke="'+(o.rock==2?'#fff':G)+'" stroke-width="'+(o.rock==2?1.8:1.3)+'" opacity=".8"/>'}
- var lc=o.aim?'#fff':G,lw=o.aim?3:2;
+ if(o.ground)s+='<g transform="translate(0,-150)" fill="rgba(255,255,255,.04)" stroke="#fff" stroke-width="2"><path d="M640 900 L1500 820 L1900 900 L1900 1040 L640 1040 Z M640 900 L900 860 L1500 820 M900 860 L1100 1040 M1300 838 L1500 1040 M1500 820 L1700 1040"/></g>';var lc=o.aim?'#fff':G,lw=o.aim?3:2;
  function box(x,y,w,h,dx,dy){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/><polygon points="'+x+','+y+' '+(x+dx)+','+(y-dy)+' '+(x+w+dx)+','+(y-dy)+' '+(x+w)+','+y+'"/><polygon points="'+(x+w)+','+y+' '+(x+w+dx)+','+(y-dy)+' '+(x+w+dx)+','+(y+h-dy)+' '+(x+w)+','+(y+h)+'"/>'}
  s+='<g fill="'+(o.aim?'rgba(255,255,255,.05)':'none')+'" stroke="'+lc+'" stroke-width="'+lw+'">'+box(820,470,420,170,150,90)+box(1240,520,300,26,90,54)+box(1560,440,200,26,70,42)+box(1100,700,260,24,80,48)+'<path d="M820 470 L640 600 L640 760 L820 640 M640 760 L1060 760 L1240 640"/></g>';
  if(o.black)s+='<polygon points="1010,0 1920,0 1920,700 1420,640 1080,560" fill="#000"/><polygon points="0,0 520,0 420,330 0,420" fill="#000"/>';
  return s+'</svg>'}
-function show(s){if(!S[s])s='now';var w=s=='aim'||s=='hid'||s=='only'||s=='wtoday';document.getElementById('stage').classList.toggle('wd',w);var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
+function show(s){if(!S[s])s='now';var w=s=='aim'||s=='hid'||s=='panel'||s=='wtoday';document.getElementById('stage').classList.toggle('wd',w);var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
  document.getElementById('note').textContent=N[s];var r=S[s]();document.getElementById('tabs').innerHTML=tabs(r[0]);document.getElementById('body').innerHTML=r[1];document.getElementById('br').innerHTML=r[2]||'';location.hash=s}
 function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
 var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};

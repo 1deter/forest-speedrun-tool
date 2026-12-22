@@ -3129,3 +3129,25 @@ finish counts as a new best.
   becomes the panel at 0%. The one difference: the current split's band
   is the panel's yellow, not dark. Replaces the first of the two
   transparent layouts of 2026-12-13; COMPACT stays.
+
+## Answers 2026-12-22 (project thread: the Views filter, T-1066)
+
+- **The collider filter is worked in freecam, not on Views > WORLD**
+  (author, on mock `docs/mocks/T-1066.html` rev 2: "moving it all into the
+  free cam ... having like the largest drawn and hidden lists in the free
+  cam version of the menu. Sort of like we have the edit HUD overlay ...
+  a lot more centralized and easier to manage. And then we can just keep
+  the views tab for just toggling it on and off"). Views > WORLD keeps
+  the MOVE and SHOW switches; the filter rows and the two lists go to a
+  panel in freecam / noclip. He likes the aim design ("I do like the free
+  cam design. I think it's kind of neat"). Drawn in rev 3; the build waits
+  for his yes on it.
+- **No ONLY** (author: "kind of a useless extra feature when you can just
+  filter out one item anyways"). Cut from the mock, never built.
+- **WORLD's PREVIEW goes** (author: "the preview is kind of redundant
+  because you're always going to sort of suck at making a preview ...
+  they're just really bad in terms of showing how things are really going
+  to look in practice"). The live world in freecam is the preview. This
+  narrows *Views previews live* (2026-12-14) for WORLD. Open, his idea, not
+  decided: the other pages' previews as "a glass through to their real
+  game scene" (T-1003 is the task for the preview scene).
