@@ -65,8 +65,9 @@ async function spotPage(id, routeId) {
       const j = runs.get(b.id);
       return { id: b.id, color: shown.get(b.id), path: j.path || [], plane: j.plane, name: nameOf(b), time: b.duration, own: b === own };
     }), refit);
-    const lost = list.filter(b => !(runs.get(b.id).path || []).length);
-    map.setNote(!board.length ? "" : !shown.size ? "No run on the map" : lost.length ? "No line for " + lost.map(nameOf).join(", ") : "");
+    const lost = list.filter(b => !(runs.get(b.id).path || []).length), failed = lost.filter(b => runs.get(b.id).failed);
+    map.setNote(!board.length ? "" : !shown.size ? "No run on the map" : failed.length ? "Could not load " + failed.map(nameOf).join(", ")
+      : lost.length ? "No line recorded: " + lost.map(nameOf).join(", ") : "");
     marksAndLength();
   }
   /// The picked run's structures and markers, and the bar's length and split marks.
@@ -136,10 +137,11 @@ async function spotPage(id, routeId) {
       el("button", { type: "button", onclick: () => { versus = x.key; drawSplits(true); } }, "VS " + x.name.toUpperCase())));
     // One run on the route: nothing to compare it to, its best segments are its own.
     const only = list.length < 2, alone = route.runs < 2;
-    const vs = alone ? null : only ? "VS " + against.name.toUpperCase() : el("button", { type: "button", class: "vs", "aria-expanded": "false", onclick: () => {
+    const name = against.key === "best" ? ["BEST", el("span", { class: "seg" }, " SEGMENTS")] : el("span", { class: "who", title: against.name }, against.name.toUpperCase());
+    const vs = alone ? null : only ? el("span", { class: "vs" }, "VS ", name) : el("button", { type: "button", class: "vs", "aria-expanded": "false", onclick: () => {
       choices.hidden = !choices.hidden;
       vs.classList.toggle("on", !choices.hidden); vs.setAttribute("aria-expanded", String(!choices.hidden));
-    } }, "VS " + against.name.toUpperCase(), el("i", { class: "cv" }));
+    } }, "VS ", name, el("i", { class: "cv" }));
     const line = (cls, name, cmp, cmpCls, seg, t) => el("div", { class: "brow" + cls }, el("span", { class: "nm" }, name),
       el("span", { class: "dl" + cmpCls }, cmp), el("span", { class: "sg" }, seg), el("span", { class: "tm" }, t));
     const sums = [];
@@ -159,6 +161,7 @@ async function spotPage(id, routeId) {
   }
 
   // --- the page ---
+  const timed = route.end.kind !== "none";
   const others = spot.routes.filter(x => x !== route);
   const routeLink = x => el("a", { href: "/spot/" + encodeURIComponent(spot.id) + (x === spot.routes[0] ? "" : "/" + encodeURIComponent(x.route)) },
     x === spot.routes[0] ? "Current route" : "Older route · " + date(x.firstSeen), " · " + x.runs + (x.runs === 1 ? " run" : " runs"));
@@ -167,14 +170,14 @@ async function spotPage(id, routeId) {
     el("div", { class: "spotgrid" },
       el("section", { class: "mapcol" }, map.el),
       el("section", { class: "datacol" },
-        el("div", { class: "board runs" },
+        timed ? el("div", { class: "board runs" },
           el("div", { class: "bhead" }, el("span", { class: "rk" }, "#"), el("span"), el("span", null, "RUNNER"), el("span", { class: "tm" }, "TIME"), el("span", { class: "dt" }, "DATE")),
-          board.map(b => rows.get(b.id).row)),
-        board.length ? null : el("div", { class: "empty" }, route.end.kind === "none" ? "No timer: a place to teleport to." : "No runs yet. A run finished in the game shows here."),
+          board.map(b => rows.get(b.id).row)) : null,
+        board.length ? null : el("div", { class: "empty" }, timed ? "No runs yet. A run finished in the game shows here." : "No timer: a place to teleport to."),
         splits,
         others.map(x => el("div", { class: "older" }, routeLink(x))))));
 
-  if (picked) map.setFocus(picked.id);
+  if (picked) map.setFocus(picked.id); else map.bar.el.classList.add("still");
   markRows();
   drawSplits();
   drawRuns(true);

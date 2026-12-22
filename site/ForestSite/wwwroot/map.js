@@ -186,6 +186,7 @@ window.RunMap = (function () {
     for (const run of this.runs) for (const s of run.path) add(s[1], s[3], 0);
     if (!isFinite(x0)) { this.view = { cx: 0, cz: 0, scale: 0.2 }; return; }
     const w = this.canvas.clientWidth || 800, h = this.canvas.clientHeight || 500;
+    if (this.zones.length === 1 && !this.runs.some(r => r.path.length)) { x0 -= 60; x1 += 60; z0 -= 60; z1 += 60; }   // one place: its surroundings too
     const span = Math.max((x1 - x0) / (w - 60), (z1 - z0) / (h - 60), 0.02);
     this.view = { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, scale: 1 / span };
   };
