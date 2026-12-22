@@ -465,7 +465,7 @@ namespace ForestOverlay.Modules
             long run = _onPickRun;
             string spot = _onId;
             // the fetch plays only if this run is still the picked row of the same spot on the ONLINE page when it lands
-            _runs.WatchOnlineRun(run, _onPickName, delegate(string t) { say.text = t; },
+            _runs.WatchOnlineRun(run, _onPickName, _library.ById(spot), delegate(string t) { say.text = t; },
                 delegate { return _page == SpotPage.Online && _onPickRun == run && _onId == spot; });
         }
 

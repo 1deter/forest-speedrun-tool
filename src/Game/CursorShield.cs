@@ -9,7 +9,7 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     // The mouse for an overlay window over the inventory or the book.
     //
-    // WHY (IL, 2026-12-22, T-1104; docs/game-notes.md *Cursor*): in those two
+    // WHY (IL, 2026-12-22, T-1110; docs/game-notes.md *Cursor*): in those two
     // views VirtualCursor.LateUpdate locks and hides the real pointer though
     // Input.IsMouseLocked is false, and moves a sprite of its own. The window
     // got no clicks. Any write that shows the pointer is undone in the next

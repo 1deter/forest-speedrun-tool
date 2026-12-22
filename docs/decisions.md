@@ -2447,8 +2447,28 @@ questions; the author answered them on cards on 2026-12-21:
 - Defaults taken (no card): a replay never starts an official run; at the
   title, a replay with no spot asks the runner to load a game first; a
   new-game run's replay loads a fresh game under the cover.
+- Built (T-0975): the cave state follows the recorded cave events; riding
+  the hidden player through the doors does not switch caves (live,
+  2026-12-22).
 
 ## Timed spot sounds (author, 2026-12-21, project thread decision card)
 
 QA note 4: one Settings row, off by default, plays a short sound on a
 checkpoint and on a finish, and a different one on a new best.
+
+## Answers 2026-12-22 (project thread: the timer's backdrop, T-1073)
+
+- **Only the Backdrop slider darkens the timer** (author): the small
+  black box behind each delta is gone ("nasty black backdrop ... doesn't
+  respect the transparency of the backdrop ... definitely wasn't in the
+  mocks"). A build thread had added it on 2026-12-13 for red over sunlit
+  leaves; a contrast fix that draws something new is the author's call.
+  Every layout has the slider (author, same day: "backdrop should be
+  customisable for all modes"). As built: COMPACT keeps a value of its
+  own, 0% until moved, so nobody's changes by itself; its current
+  split's band is the yellow tint too, not dark.
+- **No TRANSPARENT timer** (author: "redundant if that functionality is
+  also achieved by just dragging the opacity slider to 0"): a saved one
+  becomes the panel at 0%. The one difference: the current split's band
+  is the panel's yellow, not dark. Replaces the first of the two
+  transparent layouts of 2026-12-13; COMPACT stays.

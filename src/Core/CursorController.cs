@@ -110,7 +110,7 @@ namespace ForestOverlay.Core
         public void Acquire()
         {
             Resolve();
-            CursorShield.Want();   // the inventory and the book lock the pointer whatever the flag says (T-1104)
+            CursorShield.Want();   // the inventory and the book lock the pointer whatever the flag says (T-1110)
 
             if (!_active)
             {

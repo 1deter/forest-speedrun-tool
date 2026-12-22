@@ -126,7 +126,7 @@ The switch is **`TheForest.Utils.Input.IsMouseLocked`** (`LockMouse()` /
 `Update()`, not `LateUpdate()` — all Updates run before any LateUpdate.
 
 **Not in the Inventory and Book views** (IL 0187 / 018d, 2026-12-22,
-T-1104; full body: tasks/notes/pc-2026-12-22p-tester2/virtualcursor-il.txt):
+T-1110; full body: tasks/notes/pc-2026-12-22p-tester2/virtualcursor-il.txt):
 there it writes Locked + hidden with `IsMouseLocked` false too, whenever its
 `_active` is false or the pointer is visible, and shows `HudGui.MouseSprite`.
 An overlay window over them got no clicks (seen in game); `Game/CursorShield`

@@ -55,12 +55,15 @@ concept before changing its feature. Where the code lives:
   inside (most of six directions show a surface from behind,
   `Data/LandingSearch`) to the nearest free place with ground, else back to
   where he took off; ground within 3 m is stood on, higher he falls from
-  rest. One `Noclip: off` line says what was done.
+  rest. One `Noclip: off` line says what was done. WATCH of a spot with a start
+  state lands him before it keeps his place (`PracticeModule.HerePlace`), so
+  the replay's end puts him back on the ground, not in the air or a rock; with
+  no ground within 3 m below, that place is where he took off.
 - **Fullbright** (Views > WORLD, last under SHOW; its key is unbound,
   T-0451): an even white light in the night, the caves and the lab, 0 to 100
   (`Data/BrightLevel`, kept; the tick is off at every launch). It is added to
   the game's ambient light, so it is never darker than off, written after the
-  game does and taken away again (T-1104); the
+  game does and taken away again (T-1110); the
   gamma options, the time of day, the sun and the moon are not touched.
 - **Go to** (Views > WORLD, T-0451; author, 2026-12-21): typed or pasted
   `x y z`, ENTER. The same move as Go (cave, area, rope, ride, fall), the
@@ -464,6 +467,20 @@ concept before changing its feature. Where the code lives:
   (the zone editor keeps its dot). Freecam: FREECAM, the fly keys, Esc
   leaves it. Paint is no mode: the crosshair is a dot in the paint colour
   while its key is held; PAINT FULL is a notice whose key opens Settings.
+  **A replay restores the world it ran in** (T-0975; decisions.md *Replay
+  world restore*): WATCH and the replay key are refused while a timed run is
+  going. WATCH of a spot with a start state restores it first, as RESTART
+  does, then the camera comes on. While it plays, the world follows the ghost
+  by switching the cave state from the run's recorded `cave-enter` /
+  `cave-exit` events (not by the hidden player riding along, which does not
+  trigger the cave doors), and an endgame entry loads the lab; the timer
+  reads no events meanwhile. A replay switches at the event's time (the Take
+  press; the game's own switch is ~2.5 s later). When it ends the runner is
+  put back where they stood at WATCH, and a spot that was armed is armed
+  again (not after a load, a restart, a Go, practice off or run mode). Only
+  the place goes back: the inventory, stats and time of day of the restored
+  start stay. A recording with no spot, a spot with no start state and a run
+  spot (its start loads the game's save; T-1099) play in the world as it is.
   A replay (mock rp / ra / rc / rf / rn; `PracticeRunModule.ReplayBar`):
   keyboard first, no bar buttons - the timeline with the checkpoints and
   the actions as marks (repeats merged with a count, `Data/ReplayActions`),

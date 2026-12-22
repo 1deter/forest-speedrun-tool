@@ -1,0 +1,20 @@
+0.00 speed 1 L0:idle2(state x1.1) L1:idle2 L2:girlTransformReaction
+frames 51307, speed not 1: 0; 1 x51307 
+55 1 L0:idle2(state x1.1) L1:idle2 L2:girlTransformReaction
+2 1 L0:idle2(state x1.1) L1:idle2 L2:idle
+21 1 L0:idle2(state x1.1) L2:idle
+531 1 L0:idle2(state x1.1) L2:idle L4:spineUp
+46095 1 L0:idle2(state x1.1) L4:spineUp
+657 1 L0:idle2(state x1.1) L2:hitKnockBack(state x1.5) L4:spineUp
+132 1 L0:idle2(state x1.1) L1:hitKnockBack(state x1.5) L4:spineUp
+11 1 L0:idle2(state x1.1) L1:idle2 L4:spineUp
+214 1 L0:idle2(state x1.1) L2:fallExplosion L4:spineUp
+283 1 L0:walkBack(state x1.1) L2:fallExplosion L4:spineUp
+28 1 L0:walkBack(state x1.1) L2:fallExplosion
+3106 1 L0:idle2(state x1.1) L2:fallExplosion
+24 1 L0:idleToJump(state x1.4) L4:spineUp
+91 1 L0:landLight(state x1.3) L4:spineUp
+2 1 L0:idle2(state x1.1) L2:hitKnockBack(state x1.5)
+3 1 L0:idle2(state x1.1) L1:hitKnockBack(state x1.5) L2:idle L4:spineUp
+42 1 L0:walkForward(state x1.1) L4:spineUp
+10 1 L0:walkBase(state x1.1) L4:spineUp

@@ -84,7 +84,7 @@ namespace ForestOverlay.Modules
         private float _radius = 30f;
         private string _status = "";
         private const int OnFreecam = 0, OnNoclip = 1, OnBright = 2;
-        private int _statusOn;   // the row `_status` is about: its hover note there (I-0342)
+        private int _statusOn;   // the row `_status` is about: its hover note there (I-0343)
 
         // Filters, persisted. Written on a short delay rather than on every
         // slider step - a ConfigEntry write saves the whole file.
@@ -457,6 +457,8 @@ namespace ForestOverlay.Modules
             if (why.Length > 0) { NoNoclip(why); return; }
             _practice.OnMoving -= DropNoclip;
             _practice.OnMoving += DropNoclip;
+            _practice.OnKeepingPlace -= LandNoclip;
+            _practice.OnKeepingPlace += LandNoclip;
             _practice.LeaveSpot("the player took off with noclip");
             Ctx.Practice.Mark("noclip");
             _noclipFlew = false;
@@ -516,11 +518,14 @@ namespace ForestOverlay.Modules
         }
 
         /// The player lands where he is: out of anything solid, on ground that is near, no fall behind him.
-        private void EndNoclip(string why)
+        private void EndNoclip(string why) { EndNoclip(why, false); }
+        private void LandNoclip(string why) { EndNoclip(why, true); }   // PracticeModule.OnKeepingPlace
+
+        private void EndNoclip(string why, bool standing)
         {
             if (!NoclipOn) return;
             string found, did;
-            Vector3 at = _noclip.Land(out found);
+            Vector3 at = _noclip.Land(standing, out found);
             float yaw = _noclip.Yaw, pitch = _noclip.Pitch;
             _noclip.Release();
             _practice.LandAt(at, yaw, pitch, out did);
@@ -1034,7 +1039,7 @@ namespace ForestOverlay.Modules
             // the freecam key as a cap that follows the bind; a click opens Settings > KEYS at it (T-0776)
             if (_settings != null) _settings.DrawKeyCap(cw - pad - MenuRows.TickSide - 14f, y + k.H * 0.5f, "debug.freecam");
             if (MenuRows.TickRow(0f, ref y, cw, k, FreecamText, _freeCamOn)) ToggleFreeCam();
-            // a hover note belongs to the row it is about, right under it: two on one row and only the last shows (I-0342)
+            // a hover note belongs to the row it is about, right under it: two on one row and only the last shows (I-0343)
             SyncFlyHelp();
             if (!StatusNote(OnFreecam, y, pad, rw)) UiText.Note(pad, y, rw, _flyHelp);
             if (_settings != null) _settings.DrawKeyCap(cw - pad - MenuRows.TickSide - 14f, y + k.H * 0.5f, "debug.noclip");
@@ -1291,7 +1296,7 @@ namespace ForestOverlay.Modules
             if (_freeCam != null) _freeCam.End();
             _freeCamOn = false;
             EndNoclip("shut down");
-            if (_practice != null) _practice.OnMoving -= DropNoclip;
+            if (_practice != null) { _practice.OnMoving -= DropNoclip; _practice.OnKeepingPlace -= LandNoclip; }
             if (_brightSaveAt >= 0f) SaveBright();
             if (_wireframe != null) _wireframe.Enabled = false;
             if (_host != null) Object.Destroy(_host);

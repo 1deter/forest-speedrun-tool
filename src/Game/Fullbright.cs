@@ -17,7 +17,7 @@ namespace ForestOverlay.Game
     // options, the time of day, the sun or the moon.
     //
     // It is added to the game's light, never instead of it: a low setting by
-    // day made the shadows darker than off (PC check, 2026-12-22, T-1104).
+    // day made the shadows darker than off (PC check, 2026-12-22, T-1110).
     // The game's own light is kept as last read and put back when it ends.
     // ------------------------------------------------------------------
     public sealed class Fullbright : MonoBehaviour

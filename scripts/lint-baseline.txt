@@ -39,6 +39,7 @@ label20	src/Modules/PracticeModule.cs	WinPx.Label(new Rect(x0, y, 34f, 20), Poin
 label20	src/Modules/PracticeRunModule.Recordings.cs	WinPx.Label(new Rect(0, ry + 2f, textW, 20), _recRows[i]);
 label20	src/Modules/RunsTabModule.SpawnMap.cs	WinPx.Label(new Rect(map.x + 4f, map.yMax, map.width - 8f, 20f), _mapName, St(11, TextAnchor.MiddleLeft, CWhite));
 moveto	src/Game/EndgameLoader.cs	player.MoveTo(_holdAt, _holdRotation);
+moveto	src/Modules/PracticeModule.Replay.cs	if (Ctx.Player.Found) Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation);
 moveto	src/Modules/SavestateModule.cs	Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation);
 moveto	src/Modules/SavestateModule.cs	Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation);
 moveto	src/Modules/SavestateModule.cs	if (Ctx.Player.Found && at != Vector3.zero) Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation);

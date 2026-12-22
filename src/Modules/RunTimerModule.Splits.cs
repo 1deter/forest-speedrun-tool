@@ -42,7 +42,7 @@ namespace ForestOverlay.Modules
         };
 
         private ConfigEntry<bool> _splitsPanel, _timerInPanel;
-        private ConfigEntry<float> _panelX, _panelY, _panelWidth, _panelOpacity;
+        private ConfigEntry<float> _panelX, _panelY, _panelWidth, _panelOpacity, _compactOpacity;
         private ConfigEntry<bool> _opacityMoved;
         private ConfigEntry<int> _panelRows;
         // T-0742 (mock T-0712-timer rev 3c): the look, column headings, the three colours.
@@ -142,9 +142,20 @@ namespace ForestOverlay.Modules
         private float _opacityNow = -1f;       // < 0 = the config's value
         private string _pendingName;           // null = nothing to write
         private bool _opacityPending;
+        private ConfigEntry<float> _opacityFor;   // the entry the held value belongs to: a look change does not carry it over
         private float _writeAt;
 
-        public float Opacity { get { return _opacityNow >= 0f ? _opacityNow : _panelOpacity.Value; } }
+        /// The look's own backdrop: the compact list has one (0 until set), the panel and the clock share one (T-1073).
+        private ConfigEntry<float> OpacityEntry { get { return Look == TimerLook.Compact ? _compactOpacity : _panelOpacity; } }
+
+        public float Opacity
+        {
+            get
+            {
+                ConfigEntry<float> e = OpacityEntry;
+                return _opacityNow >= 0f && ReferenceEquals(_opacityFor, e) ? _opacityNow : e.Value;
+            }
+        }
 
         /// The Lrt column is shown (the results panel's load line starts from it).
         public bool LrtColumnOn { get { return _cols[(int)Col.Lrt].Value; } }
@@ -184,10 +195,17 @@ namespace ForestOverlay.Modules
             _writeAt = Time.unscaledTime + 0.5f;
         }
 
+        private void WriteOpacity()
+        {
+            _opacityPending = false;
+            _opacityFor.Value = _opacityNow;
+            _opacityNow = -1f;
+        }
+
         private void FlushSplitSettings()
         {
             if ((!_opacityPending && _pendingName == null) || Time.unscaledTime < _writeAt) return;
-            if (_opacityPending) { _panelOpacity.Value = _opacityNow; _opacityPending = false; }
+            if (_opacityPending) WriteOpacity();
             if (_pendingName != null) { _runnerName.Value = _pendingName; _pendingName = null; }
         }
         // The table's texts by what they were made from (RefreshSplits).
@@ -225,6 +243,7 @@ namespace ForestOverlay.Modules
             Reference savedCmp;
             if (RunsBoard.ParseOwnKind(_compareCfg.Value, out savedCmp)) { ReferenceKind = savedCmp; _prevOwn = savedCmp; }
             _panelOpacity = c.Bind("Splits", "PanelOpacity", TimerLayout.DefaultOpacity, "Opacity of the panel's background, 0 (none) to 1 (solid). The text stays solid.");
+            _compactOpacity = c.Bind("Splits", "CompactOpacity", TimerLayout.DefaultCompactOpacity, "Opacity of the compact look's background, 0 (none) to 1 (solid).");
             // 62% was the default until T-0893 (86%, the author's decision of 2026-12-16): a value still on it moves once.
             ConfigEntry<bool> opacityMoved = c.Bind("Splits", "PanelOpacityMoved", false,
                 "Set once the panel backdrop's old default (62%) was moved to the new one (86%); leave it.");
@@ -253,7 +272,13 @@ namespace ForestOverlay.Modules
                 _lineOptionText[i] = new GUIContent(LineOptions[i]);
             }
             _lookCfg = c.Bind("Splits", "Look", "Panel",
-                "The timer's look: Panel (dark backdrop), Transparent (no backdrop, the current split keeps a band), Compact (a right-aligned list) or ClockOnly.");
+                "The timer's look: Panel (its backdrop is PanelOpacity, 0 for none), Compact (a right-aligned list, its backdrop is CompactOpacity) or ClockOnly.");
+            if (TimerLayout.WasTransparent(_lookCfg.Value))
+            {
+                _lookCfg.Value = TimerLayout.LookNames[(int)TimerLook.Panel];
+                _panelOpacity.Value = 0f;
+                ctx.Log.LogInfo("Splits: the Transparent timer is now the panel with its backdrop at 0%.");
+            }
             _headingsCfg = c.Bind("Splits", "ColumnHeadings", false, "Headings over the timer's columns.");
             _clockColourCfg = c.Bind("Splits", "ClockColoured", false,
                 "The clock coloured ahead / behind as LiveSplit's (T-0336); off: white, as the T-0712 mock (the deltas carry it). Not read while cut to the mock (T-0849).");
@@ -299,12 +324,17 @@ namespace ForestOverlay.Modules
             profiles.RegisterProfileEntry(_aheadCfg, SplitsOptionApplier(_aheadCfg));
             profiles.RegisterProfileEntry(_behindCfg, SplitsOptionApplier(_behindCfg));
             profiles.RegisterProfileEntry(_goldCfg, SplitsOptionApplier(_goldCfg));
-            profiles.RegisterProfileEntry(_panelOpacity, delegate (object v)
+            profiles.RegisterProfileEntry(_panelOpacity, OpacityApplier(_panelOpacity));
+            profiles.RegisterProfileEntry(_compactOpacity, OpacityApplier(_compactOpacity));
+        }
+
+        private System.Action<object> OpacityApplier(ConfigEntry<float> entry)
+        {
+            return delegate (object v)
             {
-                _opacityPending = false;
-                _opacityNow = -1f;
-                _panelOpacity.Value = (float)v;
-            });
+                if (ReferenceEquals(_opacityFor, entry)) { _opacityPending = false; _opacityNow = -1f; }
+                entry.Value = (float)v;
+            };
         }
 
         private System.Action<object> SplitsOptionApplier(ConfigEntryBase entry)
@@ -889,10 +919,9 @@ namespace ForestOverlay.Modules
         // 3c): the category as the title with the comparison under it, the
         // splits (names in capitals, the current one on a band, the ones to
         // come faded), the clock under them, then the summary lines the
-        // runner ticked. Four looks (TimerLook): the dark panel, the same
-        // with no backdrop (the current split keeps a dark band), a compact
+        // runner ticked. Three looks (TimerLook): the panel, a compact
         // right-aligned list, the clock alone. Every text has the HUD's dark
-        // outline (CrispText), so the looks without a backdrop read over sky.
+        // outline (CrispText), so it reads over sky with no backdrop.
 
         // The mock's sizes at 1920x1080 (rev 3c CSS), where a HUD pixel is a screen pixel.
         private const float RowH = 34f, TimerH = 56f, PadX = 17f, PadTop = 10f;
@@ -1563,9 +1592,7 @@ namespace ForestOverlay.Modules
             if (draw)
             {
                 float full = TimerBody(x, y0, w, maxRows, look, false);
-                if (look == TimerLook.Panel) DrawBackdrop(new Rect(x, y0, w, full), Opacity);
-                float under = look == TimerLook.Panel ? Mathf.Clamp01(Opacity) : 0f;
-                _deltaPad = new Color(0f, 0f, 0f, under >= DeltaPadTotal ? 0f : 1f - (1f - DeltaPadTotal) / (1f - under));
+                DrawBackdrop(new Rect(x, y0, w, full), Opacity);
             }
             float ix = x + PadX, iw = w - 2f * PadX;
             float y = y0 + PadTop;
@@ -1822,14 +1849,11 @@ namespace ForestOverlay.Modules
         private static readonly Color SeparatorColour = new Color(1f, 1f, 1f, 0.12f);
         private static readonly Color DarkBand = new Color(0f, 0f, 0f, 0.55f);
 
-        // A dark pad behind a coloured delta: red over a sunlit patch
-        // measured 2.6-3.2:1 through the panel (tester run 32). Panel and pad
-        // together reach .85 black (about 5:1 for #FF5C5C over white), so
-        // the pad is lighter over a darker panel and darkest with none
-        // (transparent / compact looks).
-        private const float DeltaPadH = 24f;
-        private const float DeltaPadTotal = 0.85f;
-        private Color _deltaPad;
+        /// The current split's band, in every look: a tint, never a dark one.
+        private static Color CurrentBand { get { return new Color(UiKit.Accent.r, UiKit.Accent.g, UiKit.Accent.b, 0.22f); } }
+
+        // Nothing dark of its own behind a delta: the Backdrop slider alone says how dark
+        // the timer is (author, 2026-12-22, T-1073; a pad for contrast was here since run 32).
 
         /// One split: the current one on a band with the accent bar, the ones
         /// to come faded. The compact list is right-aligned and its band ends
@@ -1846,7 +1870,7 @@ namespace ForestOverlay.Modules
                 float nx = Mathf.Max(ix, cellsX - nw - 8f);
                 if (cur)
                 {
-                    Band(new Rect(nx - 6f, y, x + w - (nx - 6f), RowH), DarkBand);
+                    Band(new Rect(nx - 6f, y, x + w - (nx - 6f), RowH), CurrentBand);
                     Band(new Rect(x + w - 3f, y, 3f, RowH), UiKit.Accent);
                 }
                 CrispText.Label(new Rect(nx, y, cellsX - nx, RowH), shown, nameSt);
@@ -1855,8 +1879,7 @@ namespace ForestOverlay.Modules
             {
                 if (cur)
                 {
-                    Color band = look == TimerLook.Panel ? new Color(UiKit.Accent.r, UiKit.Accent.g, UiKit.Accent.b, 0.22f) : DarkBand;
-                    Band(new Rect(x, y, w, RowH), band);
+                    Band(new Rect(x, y, w, RowH), CurrentBand);
                     Band(new Rect(x, y, 3f, RowH), UiKit.Accent);
                 }
                 CrispText.Label(new Rect(ix, y, nameW, RowH), RowName(r, nameW - 8f), nameSt);
@@ -1868,14 +1891,7 @@ namespace ForestOverlay.Modules
                 GUIStyle st = future ? _tCellDim : _tCell;
                 GUIContent cell = _cells[r * ColCount + c];
                 if (c == (int)Col.Delta || c == (int)Col.SegmentDelta)
-                {
                     st = (future ? _tColourDim : _tColour)[(int)_rowColours[r]];
-                    if (cell.text.Length > 0 && _deltaPad.a > 0f)
-                    {
-                        float tw = Mathf.Min(colW, CrispText.CalcSize(st, cell).x + 8f);
-                        Band(new Rect(cx + colW - tw + 1f, y + (RowH - DeltaPadH) * 0.5f, tw, DeltaPadH), _deltaPad);
-                    }
-                }
                 CrispText.Label(new Rect(cx, y, colW, RowH), cell, st);
                 cx += colW;
             }
@@ -1909,7 +1925,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent ElementTitle = new GUIContent("Timer");
         private static readonly GUIContent[] LookChoices =
         {
-            new GUIContent("PANEL"), new GUIContent("TRANSPARENT"), new GUIContent("COMPACT"), new GUIContent("CLOCK")
+            new GUIContent("PANEL"), new GUIContent("COMPACT"), new GUIContent("CLOCK")
         };
         private readonly GUIContent _rowsShown = new GUIContent("");
         private int _rowsShownFor = -1;
@@ -1956,7 +1972,6 @@ namespace ForestOverlay.Modules
         }
 
         private bool UsesSplitsShown() { return EditHudLayout.Uses(Look, TimerOption.SplitsShown); }
-        private bool UsesBackdrop() { return EditHudLayout.Uses(Look, TimerOption.Backdrop); }
         private bool UsesColumns() { return EditHudLayout.Uses(Look, TimerOption.Columns); }
         private bool UsesUnderClock() { return EditHudLayout.Uses(Look, TimerOption.UnderTheClock); }
         private bool ClockOnItsOwnShown() { return TimerLayout.ClockOnItsOwnOffered; }
@@ -2002,6 +2017,9 @@ namespace ForestOverlay.Modules
         private void SetOpacity(float op)
         {
             // Written half a second after the last move (FlushSplitSettings).
+            ConfigEntry<float> e = OpacityEntry;
+            if (_opacityPending && !ReferenceEquals(_opacityFor, e)) WriteOpacity();   // the other look's last move first
+            _opacityFor = e;
             _opacityNow = Mathf.Round(op * 100f) / 100f;
             _opacityPending = true;
             _writeAt = Time.unscaledTime + 0.5f;
@@ -2026,7 +2044,7 @@ namespace ForestOverlay.Modules
             s.Choice(this, SettingGroups.TimerLayout, 60, "edit.timer.deltaDecimals", "Delta decimals", DecimalChoices, DeltaDecimalsNow, SetDeltaDecimals)
                 .Rows(MenuRows.SideRow).SetOnLit().Shown(DeltaDecimalsShown).OfFeature(ForestOverlay.Data.Feature.None);
             s.Fraction(this, SettingGroups.TimerLayout, 70, "edit.timer.backdrop", "Backdrop", OpacityNow, OpacityShownNow, 0f, 100f, SetOpacity)
-                .Rows(MenuRows.SideRow).Shown(UsesBackdrop).OfFeature(ForestOverlay.Data.Feature.None);
+                .Rows(MenuRows.SideRow).OfFeature(ForestOverlay.Data.Feature.None);
 
             for (int c = 0; c < ColCount; c++)
             {

@@ -105,6 +105,7 @@ namespace ForestOverlay.Modules
             {
                 _practice.OnPlacedAtSpot += OnPlacedAtSpot;
                 _practice.OnRestartStarting += _timer.Restarting;
+                _practice.OnRestartStarting += OnRestartDuringReplay;
                 _practice.OnLeavingSpot += OnLeavingSpot;
                 _practice.OnSpotDeleted += _timer.SpotDeleted;
             }
@@ -199,7 +200,7 @@ namespace ForestOverlay.Modules
 
         public override void Shutdown()
         {
-            if (_camOn) EndReplayCamera("shutdown");
+            if (_camOn) EndReplayCamera("shutdown", ReplayEnd.Stay);
             ShutdownRecorder();
             if (_lineHost != null) Object.Destroy(_lineHost);
             ShutdownReplay();
@@ -212,6 +213,7 @@ namespace ForestOverlay.Modules
         private void OnPlacedAtSpot()
         {
             if (_practice == null) return;
+            LeaveReplayToTheRunner("moved to a spot");   // a Go or a restart during a replay (T-0975)
             string cause = _practice.PlaceCause.Take();   // read once, whatever happens below
             // A run spot's run start is timed whatever practice mode says (run mode).
             ArmSource source = RunTiming.Source(Enabled, _practice.PlacingRunStart);
@@ -228,7 +230,7 @@ namespace ForestOverlay.Modules
         /// its spot) - and no replay flies the view.
         private void OnLeavingSpot()
         {
-            if (_camOn) EndReplayCamera("Go to");
+            LeaveReplayToTheRunner("Go to");   // stays where the tool takes them: no put back (T-0975)
             _timer.PlaceAtSpot(null, ArmSource.None, "Go to");
             _timer.Status = IdleStatus;
         }
