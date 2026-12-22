@@ -9,7 +9,8 @@ namespace ForestOverlay.Data
     // should be enough to trigger it").
     //
     // An upright cylinder round the player object's position, feet to head
-    // (lower when crouched), as wide as the visible body. Why this and not:
+    // (lower when crouched), reaching as far as the visible body does in
+    // front (GhostBody.TouchRadius). Why this and not:
     //  - one point (before): the middle of the body, so a runner stood half
     //    inside a zone that had not fired;
     //  - the game's collision capsule: it moves 0.4 m forward when the

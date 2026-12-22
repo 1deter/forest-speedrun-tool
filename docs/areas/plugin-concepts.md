@@ -199,8 +199,8 @@ concept before changing its feature. Where the code lives:
   through the known names with `<` `>`.
 - **A zone holds while any part of the body touches it** (author,
   2026-12-22, T-1288; `Data/PlayerBody`, tested): an upright cylinder round
-  the player object, feet to head, lower when crouched, as wide as the
-  visible body. Entering fires at the first touch, leaving once no part is
+  the player object, feet to head, lower when crouched, 0.66 m round
+  him. Entering fires at the first touch, leaving once no part is
   in it. Why not the hitbox or the bones: decisions.md.
 - **Split order** (`Data/SplitSequence`, v0.22.7, tested): the start fires
   on *crossing*; checkpoints fire **in order**, and **the end only once all

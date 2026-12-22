@@ -3423,7 +3423,9 @@ finish counts as a new best.
   around and Esc stay out, as before. Run mode's own start is unchanged.
 - **The author:** the wait "puts the player incorrectly into a free-fall
   state, which raises the viewmodel and plays a ground hitting noise when the
-  spot was not captured that way". Cause (IL, tasks/notes of 2026-12-22): one
+  spot was not captured that way". Cause (IL, and seen live by tester-3: the fall
+  state one frame after the body is held, the jump pose 0.2 s later, the
+  landing sound 0.07 s after the first input; the height never changes): one
   physics step without ground contact after the placement starts the game's
   fall, and a held body never lands. With ground within 0.15 m under him the
   hold ends that fall by the game's own soft landing and lets him go standing;
@@ -3437,8 +3439,12 @@ finish counts as a new best.
   hitbox seems to trail ahead a little?)". Until now one point fired it: the
   middle of the body.
 - **What touches: a fixed upright cylinder at the model's root**, feet to
-  head (4.7 m, 3 m crouched), radius 0.9 m (`GhostBody.TouchRadius`: torso and
-  backpack are about 1.8 m deep in his picture, against the body's height). Not the hitbox:
+  head (4.7 m, 3 m crouched), radius 0.66 m (`GhostBody.TouchRadius`). Measured
+  on the PC (tester-3, 2026-12-22): the capsule's own radius is 0.66, and that
+  is where the model ends in front too - at a sprint the toe joint reaches
+  0.53 m ahead of the root, the hands 0.13, the head stays 0.1 to 0.5 behind.
+  Outside it: hands hanging at the sides (0.9) and the back leg of a sprint
+  (up to 2.2 m behind), so a start zone can be left with a foot still in it. Not the hitbox:
   the game moves it 0.4 m forward when the runner looks down (game-notes), so
   a time would depend on the view; that also fits what he noticed. Not the model's bones: hands
   and feet swing with the step and the held item, so the same crossing would
@@ -3448,9 +3454,9 @@ finish counts as a new best.
 - **Leaving is the mirror:** a start zone he spawns in starts the clock when
   no part of him is in it any more.
 - **What it does to times.** Each edge moves by the radius: at a sprint
-  (13.5 m/s) 0.07 s, at a walk (6.5 m/s) 0.14 s. An end or a checkpoint comes
+  (13.5 m/s) 0.05 s, at a walk (6.5 m/s) 0.10 s. An end or a checkpoint comes
   that much earlier. A start by leaving a zone comes that much later, so such
-  a segment gets about 0.13 s shorter at a sprint; a start by walking into a
+  a segment gets about 0.10 s shorter at a sprint; a start by walking into a
   zone comes earlier too, and the total stays about the same. A zone entered
   from above or below fires up to 2.35 m sooner. Start on first input: only
   the end moves.
@@ -3461,7 +3467,7 @@ finish counts as a new best.
   runs start and end on game events and do not change. Recorded paths and
   run files do not change.
 - **To know:** a spawn that stood just outside its start zone, by less than
-  the body's width, now touches it: that spot starts on leaving the zone, not
+  0.66 m, now touches it: that spot starts on leaving the zone, not
   on entering it. Move the spawn or the zone.
 
 ## Run lines at the feet (author, 2026-12-22, project chat)
