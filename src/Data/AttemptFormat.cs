@@ -45,8 +45,9 @@ namespace ForestOverlay.Data
     //   l|<t>|<yaw>|<pitch>|<eye>          where the runner looked, 30 Hz
     //                                       (the replay camera; eye = the
     //                                       camera's height above s's point)
-    //   sx|<t>|<flags>|<blood>|<frost>|<water>|<roll>|<x>|<y>|<z>   the runner's screen: blood,
-    //                                       frost, grey, under water, the camera's shake (T-1185,
+    //   sx|<t>|<flags>|<blood>|<frost>|<water>|<roll>|<x>|<y>|<z>|<view>   the runner's screen: blood,
+    //                                       frost, grey, under water, the camera's shake (T-1185) and
+    //                                       field of view (T-1344,
     //                                       Data/ScreenFxTrack), when something changes
     //   anim|<layers>|<float name>|...      the arms (T-0387; Data/AnimTrack): header
     //   ak|<t>|<layer>|<hash>|<time>|<rate>|<weight>|<wrate>[|<next>|<ntime>|<nrate>|<p>|<prate>]

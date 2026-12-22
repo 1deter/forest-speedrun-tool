@@ -79,6 +79,59 @@ namespace ForestOverlay.Tests
             Assert.True(t.At(9f).Grey);
         }
 
+        /// 95 degrees, a book from 5 s to 9 s at 70, each way in 0.3 s.
+        private static ScreenFxTrack Zoom()
+        {
+            ScreenFxTrack t = new ScreenFxTrack();
+            for (int i = 0; i <= 600; i++)
+            {
+                float at = i / 30f;
+                float book = Mathf.Min(1f, Mathf.Max(0f, (at - 5f) / 0.3f)) - Mathf.Min(1f, Mathf.Max(0f, (at - 9f) / 0.3f));
+                t.Add(at, new ScreenFxState { View = 95f - 25f * book });
+            }
+            return t;
+        }
+
+        [Fact]
+        public void TheFieldOfViewComesBack()
+        {
+            Attempt a = new Attempt { Screen = Zoom() };
+            a.Samples.Add(new RunSample());
+            Assert.InRange(a.Screen.Keys.Count, 10, 25);
+            ScreenFxTrack r = AttemptFormat.Parse(AttemptFormat.Write(a).Split('\n')).Screen;
+            Assert.Equal(95f, r.At(0f).View, 1);
+            Assert.Equal(95f, r.At(4.9f).View, 1);
+            Assert.Equal(82.5f, r.At(5.15f).View, 0);
+            Assert.Equal(70f, r.At(7f).View, 1);
+            Assert.Equal(95f, r.At(15f).View, 1);
+            Assert.Equal(95f, r.NormalView(20f), 1);
+            Assert.Equal(0f, Hit().NormalView(20f));   // an older run
+            Assert.Equal(0f, Hit().At(10f).View);
+            r.Add(21f, new ScreenFxState { View = float.NaN });
+            Assert.Equal(95f, r.At(21f).View, 1);
+        }
+
+        [Fact]
+        public void ANormalViewAlone()
+        {
+            ScreenFxTrack t = new ScreenFxTrack();
+            for (int i = 0; i < 90; i++) t.Add(i / 30f, new ScreenFxState { View = 80f });
+            Assert.Single(t.Keys);
+            Assert.Equal(80f, t.NormalView(3f));
+        }
+
+        [Fact]
+        public void TheWatchersOwnFieldOfViewStays()
+        {
+            Assert.Equal(80f, ScreenFxTrack.ViewFor(80f, 95f, 95f, 0f));       // the runner's normal one
+            Assert.Equal(70f, ScreenFxTrack.ViewFor(95f, 95f, 70f, 0f), 2);    // the same setting: as it was
+            Assert.InRange(ScreenFxTrack.ViewFor(80f, 95f, 70f, 0f), 56f, 58f);   // the same zoom
+            Assert.Equal(70f, ScreenFxTrack.ViewFor(80f, 95f, 70f, 1f), 2);    // the book at the game's own
+            Assert.Equal(70f, ScreenFxTrack.ViewFor(95f, 70f, 70f, 1f), 2);
+            Assert.Equal(0f, ScreenFxTrack.ViewFor(80f, 0f, 0f, 1f));
+            Assert.Equal(0f, ScreenFxTrack.ViewFor(0f, 95f, 70f, 0f));
+        }
+
         [Fact]
         public void BrokenNumbersKeepTheLast()
         {

@@ -1930,6 +1930,8 @@ the live player wears, unless the run holds the runner's own look (T-1184).
     switched every frame costs a new material a frame.
   - Shake: animation clips on the camera's parent, so the camera's own place
     and turn hold all of it.
+  - Field of view: the view camera's own goes from 95 (the player's setting) to 70 while
+    the book is open (live 2026-12-22, T-1344); what sets it was not read.
   - These are gameplay too: `InWater` slows the swimmer, `ScreenCoverage` is what
     drowning reads, `coverage` goes on from its value. Between LateUpdate and the end
     of the frame only drawing reads them, plus `WaterEngine.OnRenderImage`, which

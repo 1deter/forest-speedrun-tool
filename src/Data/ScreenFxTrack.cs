@@ -20,6 +20,8 @@ namespace ForestOverlay.Data
         /// place at the head, in its own frame (a hit, a blast).
         public float Roll;
         public Vector3 Shake;
+        /// The camera's field of view in degrees; 0 = not known (an older run).
+        public float View;
     }
 
     public struct ScreenFxKey
@@ -40,14 +42,19 @@ namespace ForestOverlay.Data
     //
     // Own lines in the .run, skipped by older readers and the site; what is
     // zero at a line's end is left out:
-    //   sx|<t>|<flags: 1 grey, 2 in water>|<blood>|<frost>|<water level>|<roll>|<x>|<y>|<z>
+    //   sx|<t>|<flags: 1 grey, 2 in water>|<blood>|<frost>|<water level>|<roll>|<x>|<y>|<z>|<view>
+    //
+    // THE FIELD OF VIEW (T-1344) is the camera's own, whatever set it: the
+    // open book narrows it (95 to 70 on the PC, 2026-12-22), and the game may
+    // change the player's setting itself for that, so the setting is not
+    // recorded beside it: the runner's normal one is what the run held longest.
     // ------------------------------------------------------------------
     public sealed class ScreenFxTrack
     {
         public const string Prefix = "sx";
 
         /// Smaller moves are not written; the way back to nothing always is.
-        public const float LevelThreshold = 0.02f, WaterThreshold = 0.05f, RollThreshold = 0.25f, ShakeThreshold = 0.01f;
+        public const float LevelThreshold = 0.02f, WaterThreshold = 0.05f, RollThreshold = 0.25f, ShakeThreshold = 0.01f, ViewThreshold = 0.25f;
 
         /// The camera's place from the head joint while nothing shakes it, in
         /// its own frame (camFollowHead.offsetZ; measured live, T-0387).
@@ -68,6 +75,7 @@ namespace ForestOverlay.Data
             s.Frost = Level(s.Frost, _last.Frost, LevelThreshold);
             s.WaterLevel = Level(s.WaterLevel, _last.WaterLevel, WaterThreshold);
             s.Roll = Level(s.Roll, _last.Roll, RollThreshold);
+            s.View = s.View > 1f && s.View < 179f ? Level(s.View, _last.View, ViewThreshold) : _last.View;
             // One place: all three when one moved.
             float moved = (s.Shake - _last.Shake).sqrMagnitude;
             if (float.IsNaN(moved) || float.IsInfinity(moved) || moved < ShakeThreshold * ShakeThreshold) s.Shake = _last.Shake;
@@ -94,7 +102,7 @@ namespace ForestOverlay.Data
         private static bool Same(ScreenFxState a, ScreenFxState b)
         {
             return a.Grey == b.Grey && a.InWater == b.InWater && a.Blood == b.Blood && a.Frost == b.Frost &&
-                   a.WaterLevel == b.WaterLevel && a.Roll == b.Roll &&
+                   a.WaterLevel == b.WaterLevel && a.Roll == b.Roll && a.View == b.View &&
                    a.Shake.x == b.Shake.x && a.Shake.y == b.Shake.y && a.Shake.z == b.Shake.z;
         }
 
@@ -126,8 +134,40 @@ namespace ForestOverlay.Data
             a.Frost += (b.Frost - a.Frost) * f;
             a.Roll = ReplayCamera.Wrap180(ReplayCamera.LerpAngle(a.Roll, b.Roll, f));
             a.Shake += (b.Shake - a.Shake) * f;
+            a.View = a.View > 0f && b.View > 0f ? a.View + (b.View - a.View) * f : a.View > 0f ? a.View : b.View;
             if (a.InWater && b.InWater) a.WaterLevel += (b.WaterLevel - a.WaterLevel) * f;
             return a;
+        }
+
+        /// The field of view the run held longest, `end` being its length; 0 when it has none.
+        public float NormalView(float end)
+        {
+            List<float> views = new List<float>(), held = new List<float>();
+            for (int i = 0; i < Keys.Count; i++)
+            {
+                float v = Keys[i].S.View, until = i + 1 < Keys.Count ? Keys[i + 1].T : Math.Max(end, Keys[i].T);
+                if (v <= 0f || (i + 1 < Keys.Count && Math.Abs(Keys[i + 1].S.View - v) >= ViewThreshold)) continue;   // on its way
+                int at = 0;
+                while (at < views.Count && Math.Abs(views[at] - v) >= ViewThreshold) at++;
+                if (at == views.Count) { views.Add(v); held.Add(0f); }
+                held[at] += until - Keys[i].T;
+            }
+            int most = -1;
+            for (int i = 0; i < views.Count; i++) if (most < 0 || held[i] > held[most]) most = i;
+            return most < 0 ? 0f : views[most];
+        }
+
+        /// The field of view for a watcher whose own is `own`, where the runner's was `view` and
+        /// normally `normal`. The runner's zoom is kept, not their setting: twice as large there is
+        /// twice as large here. `menu` 0..1: the book is open, which the game shows at a view of its
+        /// own, and the recorded cursor fits its page only there. 0 = leave it as it is.
+        public static float ViewFor(float own, float normal, float view, float menu)
+        {
+            if (view <= 0f || normal <= 0f || own <= 0f) return 0f;
+            const float Half = (float)(Math.PI / 360.0);
+            float v = Math.Abs(view - normal) < ViewThreshold ? own
+                    : (float)(Math.Atan(Math.Tan(own * Half) * Math.Tan(view * Half) / Math.Tan(normal * Half)) / Half);
+            return v + (view - v) * Math.Min(1f, Math.Max(0f, menu));
         }
 
         // --- the file ------------------------------------------------------------
@@ -139,7 +179,7 @@ namespace ForestOverlay.Data
             int flags;
             if (p.Length < 3 || !Number(p[1], out t) || !int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out flags)) return;
             if (Keys.Count > 0 && t <= Keys[Keys.Count - 1].T) return;
-            float[] v = new float[7];
+            float[] v = new float[8];
             for (int i = 0; i < v.Length && i + 3 < p.Length; i++) if (!Number(p[i + 3], out v[i])) return;
             ScreenFxState s;
             s.Grey = (flags & 1) != 0;
@@ -149,6 +189,7 @@ namespace ForestOverlay.Data
             s.WaterLevel = v[2];
             s.Roll = v[3];
             s.Shake = new Vector3(v[4], v[5], v[6]);
+            s.View = v[7] > 1f && v[7] < 179f ? v[7] : 0f;
             Put(t, s);
         }
 
