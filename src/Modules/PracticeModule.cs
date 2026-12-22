@@ -842,6 +842,8 @@ namespace ForestOverlay.Modules
             // speed live in the game's controller, and a Go in mid-air kept
             // them for the landing.
             string fall = Ctx.Bridge.EndFall();
+            string stagger = DeathTools.EndHardLanding(Ctx.Bridge.Fpc);
+            if (stagger.Length > 0) fall += (fall.Length > 0 ? ", " : "") + stagger;
             // A game menu, the book (runner sxczurass), then a swing /
             // action in progress is cut (runner maks).
             string menu = MenuClose.IfOpen();

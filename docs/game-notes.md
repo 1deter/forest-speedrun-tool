@@ -1233,6 +1233,10 @@ about a second. The plugin's postfix on `HandleLanded`, when a revive
 happened inside that call, stops the trigger and the routine,
 `CancelInvoke("resetAnimSpine")`, and applies `smoothEnableSpine`'s end
 state at once (v0.22.5 did only the first part; v0.22.6 the rest).
+A restore in place or a teleport keeps the live player, so a hard landing
+that had begun played on at the spot (T-1063): `DeathTools.EndHardLanding`
+ends it the same way, and `DeathTools.BloodAsLoad` gives the screen blood
+the values `PlayerStats.Awake` writes on a load.
 
 **What a landing hurts from (IL, v0.23.9).** `FixedUpdate` calls
 `HandleLanded` on `Grounded && !prevGrounded` and `HandleStartJumping` on
