@@ -905,7 +905,11 @@ class Map3D {
     // Sprites of a fixed pixel size: scale = 2 px / (P11 * height).
     const k = 2 / (this.camera.projectionMatrix.elements[5] * h);
     const names = RunMap.namesFit(this.canvas);
-    for (const g of this.ghosts) { const px = g.userData.run.id === this.focus ? 18 : 14; g.scale.set(px * k, px * k, 1); }
+    for (const g of this.ghosts) {
+      const picked = g.userData.run.id === this.focus, px = picked ? 18 : 14;   // as map.js: larger, over the others
+      g.renderOrder = ORDER.ghost + (picked ? 0.5 : 0);
+      g.scale.set(px * k, px * k, 1);
+    }
     for (const l of this.labels) l.visible = names, l.scale.set(l.userData.px[0] * k, l.userData.px[1] * k, 1);
     if (this.points) this.points.material.uniforms.uSize.value = 11 * r.getPixelRatio();
     r.render(this.scene, this.camera);
