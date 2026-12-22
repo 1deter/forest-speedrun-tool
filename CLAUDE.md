@@ -169,12 +169,13 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-20 (project mode: merge thread, batch 28; v0.24.486
-  pre-release, .442-.486 wait for the promote):** merged PR 101 to c57d3315
-  (T-1042 both tint cubes; the branch's later T-1038 commits wait for the
-  game) and tester notes yry6iq (v0.24.485 smoke T-1041 passed). Tag and
-  smoke (T-1043) from the PC tester. Parked: docs/tasks.md. Next: the
-  coordinator's next runs.
+- **2026-12-22 (project mode: merge thread, batch 29; v0.24.487
+  pre-release, .442-.487 wait for the promote):** merged PR 104 (plane axe
+  at a new-game start; its T-1046 is now T-1061, PR 107 keeps T-1046) and
+  PR 109 (T-1059, one runner across reinstalls; the site deploys), tester
+  notes l4gle8 / sd04py. Owed on the PC: tag and smoke (T-1062), the live
+  look at T-1059, then joining the author's split runner ids. PRs 101, 103,
+  105-108, 110 wait for the game. Parked: docs/tasks.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
