@@ -201,8 +201,16 @@ namespace ForestOverlay.Data
             bool two = Prev2T >= 0f;
             float dt = two ? t - Prev2T : PrevT >= 0f ? t - PrevT : 0f;
             Vector3 v = dt > 0f ? (p - (two ? Prev2P : PrevP)) * (1f / dt) : Vector3.zero;
+            // The first reading after a freeze (no reading for LongGap): where it went in
+            // that time is known, which way it goes now is not. The travel over the freeze
+            // is an average: a boss that turned back in one was keyed at 4 m/s the old way
+            // and its copy ran on 0.89 m before the next key pulled it back (PC 2026-12-22,
+            // I-0386). Such a key stands still, and the reading before the freeze is not
+            // used for the next speed either: one tick later the key has the new way.
+            bool afterFreeze = PrevT >= 0f && t - PrevT > LongGap;
+            if (afterFreeze) v = Vector3.zero;
             Prev2P = PrevP;
-            Prev2T = PrevT;
+            Prev2T = afterFreeze ? -1f : PrevT;
             PrevP = p;
             PrevT = t;
             if (Pos.Count > 0)
@@ -228,6 +236,9 @@ namespace ForestOverlay.Data
             if (d <= 0f) return k.P;
             return k.P + k.V * Math.Min(d, AnimTrack.MaxExtrapolate);
         }
+
+        /// No position reading for this long (readings come every 33 ms) = a freeze while recording.
+        public const float LongGap = 0.15f;
 
         private const float SmoothOver = 0.25f;
         // A moving actor's next key comes this long before the last one's advance runs out: more

@@ -789,6 +789,45 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AfterAFreezeTheKeyDoesNotRunOnTheOldWay()
+        {
+            // Running +x at 4 m/s, a 0.3 s freeze in which he turned back, then -x.
+            ActorTrack a = new ActorTrack();
+            float t = 0f; float x = 0f;
+            for (int i = 0; i < 10; i++) { a.AddPosition(t, new Vector3(x, 0f, 0f)); t += 1f / 30f; x += 4f / 30f; }
+            t += 0.3f; x += 0.6f;                                    // the freeze: 0.6 m further when read again
+            int before = a.Pos.Count;
+            a.AddPosition(t, new Vector3(x, 0f, 0f));
+            Assert.Equal(before + 1, a.Pos.Count);
+            Assert.Equal(Vector3.zero, a.Pos[a.Pos.Count - 1].V);     // where he is, not which way
+            float tFreeze = t;
+            for (int i = 0; i < 6; i++) { t += 1f / 30f; x -= 4f / 30f; a.AddPosition(t, new Vector3(x, 0f, 0f)); }
+            // The next key has the new way, from readings after the freeze alone.
+            ActorPosKey next = a.Pos[before + 1];
+            Assert.True(next.V.x < -3f && next.V.x > -5f, "speed " + next.V.x);
+            // And the copy is never further than a tick's travel from where he was.
+            Vector3 p;
+            float worst = 0f, xx = x + 6 * 4f / 30f;
+            for (int i = 1; i <= 6; i++)
+            {
+                float tt = tFreeze + i / 30f; xx -= 4f / 30f;
+                Assert.True(a.PositionAt(tt, out p));
+                worst = Math.Max(worst, Math.Abs(p.x - xx));
+            }
+            Assert.True(worst < 0.2f, "off by " + worst);
+        }
+
+        [Fact]
+        public void ASlowFrameIsNotAFreeze()
+        {
+            // 20 fps readings (50 ms apart) keep their two-reading speed.
+            ActorTrack a = new ActorTrack();
+            for (int i = 0; i < 10; i++) a.AddPosition(i * 0.05f, new Vector3(i * 0.05f * 4f, 0f, 0f));
+            a.AddPosition(0.5f, new Vector3(2f, 0f, 3f));   // a turn: a key
+            Assert.True(a.Pos[a.Pos.Count - 1].V.sqrMagnitude > 1f);
+        }
+
+        [Fact]
         public void AnActorPlacedSomewhereElseStillJumps()
         {
             ActorTrack a = new ActorTrack();
