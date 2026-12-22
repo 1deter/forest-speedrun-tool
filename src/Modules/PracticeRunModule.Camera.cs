@@ -177,6 +177,7 @@ namespace ForestOverlay.Modules
                 if (_timer.Segment == null) { CamRefused("No timed segment - Go to one in the Practice tab first.", "no timed spot, go to one first"); return; }
                 if (_timer.ReferenceAttempt == null || _timer.ReferenceAttempt.Samples.Count < 2) { CamRefused("No comparison run to watch - finish a run of this segment first (or pick another Compare to).", "no comparison run yet"); return; }
             }
+            CloseGameViews();
             if (!Ctx.Player.Found) { SetCamStatus("No player yet."); return; }
             Camera cam = Camera.main;
             if (cam == null) { SetCamStatus("No main camera."); return; }
