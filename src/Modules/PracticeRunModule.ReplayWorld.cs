@@ -39,6 +39,7 @@ namespace ForestOverlay.Modules
         private PracticeModule.Place _before;
         private bool _placeKept;
         private readonly PlayerKeep _statsBefore = new PlayerKeep();   // ... and the stats they had
+        private readonly PlayerKeep _statsInPlace = new PlayerKeep(); // the same for a replay that loaded no start
         private bool _fromTitle;          // WATCH was pressed at the title: _placeKept has no place in _before
         private Segment _titleSpot;       // ... the spot whose start the runner ends at
         private CaveState _titleCave;     // ... and the cave state its restore left
@@ -260,6 +261,25 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("Replay camera: endgame at " + _clock.T.ToString("0.00") + " s - " +
                                 (note.Length > 0 ? note : "the lab is loaded") + ".");
             }
+        }
+
+        /// A replay in the world as it is: the game goes on healing them meanwhile (0.5 a second up
+        /// to HealthTarget, IL), and a replay must not (author, T-1181). With a start loaded,
+        /// _statsBefore has them from before the load.
+        private void KeepStatsInPlace()
+        {
+            _statsInPlace.Forget();
+            if (_placeKept) return;
+            string lost = _statsInPlace.TakeStats();
+            if (lost.Length > 0) Ctx.Log.LogWarning("Replay camera: stats not kept - " + lost + ".");
+        }
+
+        private void StatsInPlaceBack(ReplayEnd end)
+        {
+            // Stay: a load or a restart has set them since.
+            if (end != ReplayEnd.Stay && _statsInPlace.Has && Ctx.Player.Found && !PlayerRef.AtTitleScreen && !Ctx.Run.Active)
+                Ctx.Log.LogInfo("Replay camera: stats as before - " + _statsInPlace.Restore() + ".");
+            _statsInPlace.Forget();
         }
 
         private void PutRunnerBack()
