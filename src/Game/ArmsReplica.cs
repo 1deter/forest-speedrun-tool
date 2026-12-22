@@ -322,6 +322,9 @@ namespace ForestOverlay.Game
         /// the fish; live 2026-12-22), and what the watcher holds is in the copy
         /// under all of their ids: a model stays on while any of its items is
         /// held (T-1225: the runner's map was gone when the watcher held their own).
+        /// One that is a part of another item's model (none known) needs that one on
+        /// too, and while its own item is not held stands as it stood at the copy, as
+        /// it does in a model copied whole (CopyHeld).
         public void SetHeld(int[] itemIds)
         {
             for (int i = 0; i < itemIds.Length; i++)
@@ -333,6 +336,8 @@ namespace ForestOverlay.Game
                 GameObject shown;
                 for (int i = 0; i < itemIds.Length && !on; i++)
                     on = itemIds[i] >= 0 && _held.TryGetValue(itemIds[i], out shown) && shown != null && shown.transform.IsChildOf(kv.Value.transform);
+                bool rest;
+                if (!on && _parts.TryGetValue(kv.Key, out rest)) on = rest;
                 if (kv.Value.activeSelf != on) kv.Value.SetActive(on);
             }
             Look.Changed();
@@ -380,6 +385,7 @@ namespace ForestOverlay.Game
 
         private readonly Dictionary<int, GameObject> _held = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> _liveHeld = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, bool> _parts = new Dictionary<int, bool>();   // a model inside another item's: on at the copy
         private Transform _srcRoot;
 
         // Item id -> the live held model (InventoryItemView._itemId /
@@ -421,11 +427,19 @@ namespace ForestOverlay.Game
                     Transform copy = copyRoot.Find(rel);
                     if (copy != null) _held[id] = copy.gameObject;
                 }
+                HashSet<GameObject> named = new HashSet<GameObject>();
                 foreach (KeyValuePair<int, GameObject> a in _held)
+                {
+                    string same = a.Key.ToString();
+                    bool shared = false;
                     foreach (KeyValuePair<int, GameObject> b in _held)
                     {
-                        if (a.Key < b.Key && a.Value == b.Value) Shared.Add(a.Key + " = " + b.Key);
+                        if (a.Key == b.Key) continue;
+                        if (a.Value == b.Value) { shared = true; same += " = " + b.Key; }
+                        else if (a.Value.transform.IsChildOf(b.Value.transform)) _parts[a.Key] = a.Value.activeSelf;
                     }
+                    if (shared && named.Add(a.Value)) Shared.Add(same);
+                }
             }
             catch (Exception) { }
         }
