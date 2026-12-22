@@ -252,6 +252,7 @@ namespace ForestOverlay.Modules
         {
             if (!_camOn) return;
             _camOn = false;
+            bool loaded = !_replayCam.Active || ReplayEnemies.Restores != _camRestores;
             _worldFollows = false;
             _watchTake = false;
             GameActions.ReplayHeld = null;
@@ -274,7 +275,7 @@ namespace ForestOverlay.Modules
             _timer.MarkSplitsDirty();   // the panel and the timer go back to the live run
             SetCamStatus("Replay camera off (" + why + ").");
             Ctx.Log.LogInfo("Replay camera: off - " + why + ", at " + _clock.T.ToString("0.00") + " s.");
-            StatsInPlaceBack(end);
+            StatsInPlaceBack(loaded);
             if (end == ReplayEnd.PutBack) PutRunnerBack();
             else if (end == ReplayEnd.Stay) _placeKept = false;
         }
