@@ -146,6 +146,18 @@ namespace ForestOverlay.Game
             catch (Exception ex) { return FailPrefix + "end failed (" + (ex.InnerException ?? ex).Message + ")"; }
         }
 
+        /// The game's death or capture is playing (reflection: not per frame).
+        public static bool InProgress()
+        {
+            try
+            {
+                Type local = LocalPlayer();
+                MonoBehaviour stats = Static(local, "Stats") as MonoBehaviour;
+                return stats != null && Running(local, stats).Length > 0;
+            }
+            catch (Exception) { return false; }
+        }
+
         // What shows a death in progress; "" when none (Data/DeathProgress).
         private static string Running(Type local, MonoBehaviour stats)
         {

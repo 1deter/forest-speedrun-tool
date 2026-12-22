@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-299 prefixes from 1435 log calls.
+301 prefixes from 1443 log calls.
 
 ## `ActionRecorder`
 
@@ -746,6 +746,7 @@ Written by DebugViewModule.cs; info.
 - info `<_freeCam.LastReport>` *(declared)*
 - info `Freecam: off (Esc).`
 - info `Freecam: off (Go to).`
+- info `Freecam: off (noclip).`
 
 ## `Fresh slate`
 
@@ -757,6 +758,13 @@ Written by HudWidgets.Profiles.cs, ModuleHost.cs; info / warning / error.
 - error `Fresh slate: not done - <ex>`
 - info `Fresh slate: the HUD, timer and finish screen back to the default look, <keys> key setting(s) back to default<..>.`
 - warning `Fresh slate: the default HUD profile could not be written - nothing reset; tried again next launch.`
+
+## `Fullbright`
+
+Meaning: Fullbright on Views > WORLD ticked on or off (T-0451).
+Written by DebugViewModule.cs; info.
+
+- info `<..>` *(declared)*
 
 ## `FullCapacityWatch`
 
@@ -1506,6 +1514,18 @@ Meaning: The No stagger practice toggle cancelled a hard landing.
 Written by DeathTools.cs; info.
 
 - info `<logLine>` *(declared)*
+
+## `Noclip`
+
+Meaning: Noclip on Views > WORLD (T-0451): on, off with why it ended and, for a landing, what was done to put the player down (cave state, lifted to the ground, overlaps, moved, the free place's try), the cave state changing in flight, and why it did not start.
+Written by Noclip.cs, DebugViewModule.cs; info / warning.
+
+- info `Noclip: <cave>.`
+- warning `Noclip: not found in this game version:<missing>.`
+- info `Noclip: not started, <why>.`
+- info `Noclip: off (<why>).`
+- info `Noclip: off (<why>): <found><..>.`
+- info `Noclip: on.`
 
 ## `OnDestroy`
 

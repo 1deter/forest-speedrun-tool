@@ -122,6 +122,8 @@ namespace ForestOverlay.Modules
         /// Raised before a Go to moves the player off to typed coordinates (T-0451): a timed
         /// attempt ends as unfinished, nothing is armed until the next Go or restart.
         public Action OnLeavingSpot;
+        /// Raised before a teleport moves the player: noclip lets him go first (T-0451).
+        public Action OnMoving;
         /// A spot was deleted here (Runs clears it if it armed it).
         public Action<Segment> OnSpotDeleted;
 
@@ -816,12 +818,29 @@ namespace ForestOverlay.Modules
             if (!CanGoTo || Ctx.Run.Refuse("go", "Go to")) return;
             Host.CloseAllToGame();
             // Before the move, so no attempt records it and the replay camera has let the player go.
-            if (OnLeavingSpot != null) OnLeavingSpot();
-            _keep.Drop("the player went to typed coordinates");
+            LeaveSpot("the player went to typed coordinates");
             string cave, fall;
             if (!MovePlayer(to, Ctx.Player.Transform.eulerAngles.y, Ctx.Bridge.GetLookPitch(), "", true, out cave, out fall)) return;
             Ctx.Practice.Mark("teleport: typed coordinates");
             Ctx.Log.LogInfo("Teleport to " + CoordsText(to) + " (Go to): " + cave + (cave.Length > 0 && fall.Length > 0 ? ", " : "") + fall + ".");
+        }
+
+        /// The player leaves the spot by a tool (Go to, noclip): a timed attempt ends as unfinished
+        /// and nothing is armed until the next Go or restart.
+        public void LeaveSpot(string why)
+        {
+            if (OnLeavingSpot != null) OnLeavingSpot();
+            _keep.Drop(why);
+        }
+
+        /// Noclip's landing (Game/Noclip.Land found the place): the teleport's own move, so the
+        /// fall, the endgame's area and a ride are settled as after a Go to. False = no player.
+        public bool LandAt(Vector3 to, float yaw, float pitch, out string did)
+        {
+            string cave, fall;
+            bool ok = MovePlayer(to, yaw, pitch, Ctx.Bridge.CurrentCaveId(), true, out cave, out fall, true);
+            did = cave + (cave.Length > 0 && fall.Length > 0 ? ", " : "") + fall;
+            return ok;
         }
 
         private void PlaceAt(Segment s, bool syncCave)
@@ -846,9 +865,14 @@ namespace ForestOverlay.Modules
         /// The one move behind Go, a restart and Go to (gotcha 34): the cave, area, rope and ride
         /// states before it, the fall, menus and action after it. `caveId` = the cave at `to`
         /// ("" = not known). `cave` and `fall` say what was done; false = no player.
-        private bool MovePlayer(Vector3 to, float yaw, float pitch, string caveId, bool syncCave, out string cave, out string fall)
+        private bool MovePlayer(Vector3 to, float yaw, float pitch, string caveId, bool syncCave, out string cave, out string fall, bool onlyMove = false)
         {
             fall = "";
+            if (OnMoving != null) OnMoving();
+            // The pause menu or the inventory closes first (as Restart does): ending a death below sets
+            // the game's view to World, and a pause menu it no longer sees stayed up with time stopped
+            // (Go to while captured, PC check 2026-12-22). Noclip's landing leaves a menu alone.
+            string menu = onlyMove ? "" : MenuClose.IfOpen();
             Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
 
             // Before moving, as the game's own Goto does: a spot inside a
@@ -886,9 +910,13 @@ namespace ForestOverlay.Modules
             // speed live in the game's controller, and a Go in mid-air kept
             // them for the landing.
             fall = Ctx.Bridge.EndFall();
-            // A game menu, the book (runner sxczurass), then a swing /
-            // action in progress is cut (runner maks).
-            string menu = MenuClose.IfOpen();
+            if (onlyMove)
+            {
+                Ctx.Bridge.ApplyLook(Ctx.Player.Transform, yaw, pitch);
+                return true;   // noclip's landing: a menu he opened over it stays
+            }
+            // The game menu closed above, the book (runner sxczurass), then a
+            // swing / action in progress is cut (runner maks).
             if (menu.Length > 0) fall += (fall.Length > 0 ? ", " : "") + menu;
             string book = BookClose.IfOpen();
             if (book.Length > 0) fall += (fall.Length > 0 ? ", " : "") + book;

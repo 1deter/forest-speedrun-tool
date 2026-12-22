@@ -35,6 +35,28 @@ concept before changing its feature. Where the code lives:
   Start state Restart keeps the window), as WATCH does for a replay
   (T-0976) and the zone editor for itself (T-0809): the runner sees the
   load or the replay, and Esc then belongs to the mode.
+- **Noclip** (Views > WORLD, `Keypad -`, T-0451; author, 2026-12-21): the
+  real player flies through everything with the FLY keys, the mouse turns
+  him, SCROLL sets the speed (freecam's too, kept for the session). The body
+  is kinematic and moved every frame, no collider is switched off, so cave
+  mouths, water and story triggers still notice him; the cave state follows
+  the position four times a second. His air under water does not drain
+  (`Noclip.HoldsAir`, one constant). Taking off ends a timed attempt as Go to
+  does; the restart key goes back to the spot. It is refused, with a notice
+  that says why, on a rope, a cliff, the raft, the sled or the glider, in the
+  plane, a cutscene or a death; when one of those, a teleport or a load takes
+  the player in flight, noclip lets go where he is. Esc, the key, the tick,
+  freecam or a replay end it with a **landing** (`Noclip.Land`): up to the
+  ground when under it, out of what he overlaps, out of a rock's hollow
+  inside (most of six directions show a surface from behind,
+  `Data/LandingSearch`) to the nearest free place with ground, else back to
+  where he took off; ground within 3 m is stood on, higher he falls from
+  rest. One `Noclip: off` line says what was done.
+- **Fullbright** (Views > WORLD, last under SHOW; its key is unbound,
+  T-0451): an even white light in the night, the caves and the lab, 0 to 100
+  (`Data/BrightLevel`, kept; the tick is off at every launch). It writes the
+  game's ambient light after the game does and puts the game's own back; the
+  gamma options, the time of day, the sun and the moon are not touched.
 - **Go to** (Views > WORLD, T-0451; author, 2026-12-21): typed or pasted
   `x y z`, ENTER. The same move as Go (cave, area, rope, ride, fall), the
   view's direction kept; the overlay closes to the game. A timed attempt

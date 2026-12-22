@@ -562,14 +562,33 @@ namespace ForestOverlay.Game
 
         /// A module's own reader of the fly keys; Register it in RegisterHotkeys.
         public static ModeKeys Make() { return new ModeKeys(Ids, NoHeld, Keys, Descriptions); }
+
+        /// SHIFT's and CTRL's share of the speed.
+        public const float FastTimes = 4f, SlowTimes = 0.25f;
+
+        /// This frame's flight in metres from the keys held (freecam and noclip fly alike).
+        public static Vector3 Move(Func<int, bool> held, float pitch, float yaw, float speed)
+        {
+            if (held(Fast)) speed *= FastTimes;
+            if (held(Slow)) speed *= SlowTimes;
+            Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
+            Vector3 forward = rot * Vector3.forward;
+            Vector3 right = rot * Vector3.right;
+            Vector3 move = Vector3.zero;
+            if (held(Forward)) move += forward;
+            if (held(Back)) move -= forward;
+            if (held(Right)) move += right;
+            if (held(Left)) move -= right;
+            if (held(Up)) move += Vector3.up;
+            if (held(Down)) move -= Vector3.up;
+            return move.normalized * speed * Time.unscaledDeltaTime;
+        }
     }
 
     public sealed class FreeCamBehaviour : MonoBehaviour
     {
-        public float Speed = 12f;
-        public float FastMultiplier = 4f;
-        public float SlowMultiplier = 0.25f;
-        public float LookSensitivity = 2.5f;
+        public float Speed = FlySpeed.Default;
+        public const float LookSensitivity = 2.5f;
 
         /// Scripts on the camera that steer it or report its position.
         private static readonly string[] PausedScripts = { "SimpleMouseRotator", "PlayerCamLocation" };
@@ -717,6 +736,9 @@ namespace ForestOverlay.Game
         /// module that flies this view; null reads the default keys.
         public Func<int, bool> KeyHeld;
 
+        private readonly Func<int, bool> _key;
+        public FreeCamBehaviour() { _key = Key; }
+
         private bool Key(int i)
         {
             if (KeyHeld != null) return KeyHeld(i);
@@ -748,23 +770,7 @@ namespace ForestOverlay.Game
                     _pitch = Mathf.Clamp(_pitch, -89f, 89f);
                 }
 
-                float speed = Speed;
-                if (Key(FlyKeys.Fast)) speed *= FastMultiplier;
-                if (Key(FlyKeys.Slow)) speed *= SlowMultiplier;
-
-                Quaternion rot = Quaternion.Euler(_pitch, _yaw, 0f);
-                Vector3 forward = rot * Vector3.forward;
-                Vector3 right = rot * Vector3.right;
-
-                Vector3 move = Vector3.zero;
-                if (Key(FlyKeys.Forward)) move += forward;
-                if (Key(FlyKeys.Back)) move -= forward;
-                if (Key(FlyKeys.Right)) move += right;
-                if (Key(FlyKeys.Left)) move -= right;
-                if (Key(FlyKeys.Up)) move += Vector3.up;
-                if (Key(FlyKeys.Down)) move -= Vector3.up;
-
-                _pos += move.normalized * speed * Time.unscaledDeltaTime;
+                _pos += FlyKeys.Move(_key, _pitch, _yaw, Speed);
             }
             catch (Exception ex) { Lifecycle.Fail("FreeCamBehaviour.Update", ex); }
         }
