@@ -127,5 +127,37 @@ namespace ForestOverlay.Tests
             sb.Append(EveryKind.LinesOf(new Attempt { Screen = t }));
             Assert.Equal("sx|1.000|0|0.500\nsx|5.000|2|1.000|0.000|41.000\n", sb.ToString());
         }
+
+        [Fact]
+        public void TheDiveLampGoesOnAndFades()
+        {
+            ScreenFxTrack t = new ScreenFxTrack();
+            for (int i = 0; i <= 300; i++)
+            {
+                float at = i / 30f;
+                ScreenFxState s = default(ScreenFxState);
+                s.Lamp = at < 1f ? 0f : at < 4f ? 1f : Mathf.Max(0f, 1f - (at - 4f) / 5f);
+                t.Add(at, s);
+            }
+            string lines = EveryKind.LinesOf(new Attempt { Screen = t });
+            Assert.Contains("sx|1.000|0|0.000|0.000|0.000|0.000|0.000|0.000|0.000|1.000\n", lines);
+            ScreenFxTrack back = new ScreenFxTrack();
+            foreach (string line in lines.Split('\n')) if (line.Length > 0) back.Read(line.Split('|'));
+            foreach (ScreenFxTrack x in new[] { t, back })
+            {
+                Assert.Equal(0f, x.At(0.9f).Lamp);
+                Assert.Equal(1f, x.At(3f).Lamp, 2);
+                Assert.InRange(x.At(6.5f).Lamp, 0.46f, 0.54f);
+                Assert.Equal(0f, x.At(9.5f).Lamp);
+            }
+            Assert.Equal(1f, Read("sx|1|0|0|0|0|0|0|0|0|9").At(1f).Lamp);
+        }
+
+        private static ScreenFxTrack Read(string line)
+        {
+            ScreenFxTrack t = new ScreenFxTrack();
+            t.Read(line.Split('|'));
+            return t;
+        }
     }
 }

@@ -1914,6 +1914,9 @@ the live player wears, unless the run holds the runner's own look (T-1184).
   - Blood, mud, red paint: materials of arms, hands, head and clothes
     (`UpdateSkinVariation`: red, then blood, then mud, then clean). Wounds:
     `_Damage1..4`, cold: `_Color`, both in the renderers' property blocks.
+    The game fills `_Color` with `SetColor`: `GetVector` then reads it linear, but `SetVector`
+    on that block turns the value linear once more (live 2026-12-22: 0.67 came back as 0.406;
+    on an empty block 0.67). `FigureLook.SetShaderColour` reads it back and picks.
   - Armour: `PlayerStats.ToggleArmorPiece` switches the piece's object and sets
     its `sharedMaterial`; a broken piece is switched off, no debris found.
   - Weapon: `Bloodify` (`Bloody` / `Clean`) and `EquipmentPainting`, by
@@ -1939,6 +1942,10 @@ the live player wears, unless the run holds the runner's own look (T-1184).
     `ImageEffectOptimizer.LateUpdate` copies `InWater` to `WaterBlurEffect.enabled`; that
     effect works from its own camera, writes `WaterViz.ScreenCoverage`, and draws **no
     picture at all** while enabled with `InWater` false or no `Buoyancy`.
+  - A dive's lamp (with or without a rebreather, by the code): `WaterViz.LightGO` (on or
+    off), `Light1`, `Light2`, full strength in private `intensityL1` / `intensityL2`. Out of the
+    water it shines 2 s more, then fades over `LightsDimDuration` (5 s) in a coroutine on game
+    time. Nobody writes `enabled`. Where it hangs is prefab data. `WaterViz` is on the main camera.
   - The ocean's effect (Ceto) goes by its own camera, but the ocean is switched off
     while the live player is in a closed cave area.
   - `BleedBehavior.OnRenderImage` throws, and `WaterBlurEffect`'s draws nothing, before
