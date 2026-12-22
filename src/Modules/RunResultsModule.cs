@@ -129,7 +129,7 @@ namespace ForestOverlay.Modules
         private SrcSendModule.RunToSend _srcRun;
         private GUIStyle _resSentStyle;
         private string _hideFor, _upFor, _downFor, _webFor, _restartFor, _watchFor;   // the binds' names the caps show (by reference)
-        private HotkeyMap.Binding _hideBinding, _upBinding, _downBinding, _webBinding, _restartBinding, _watchBinding;   // restart, watch: the practice file's (looked up late)
+        private HotkeyMap.Binding _hideBinding, _upBinding, _downBinding, _webBinding, _restartBinding, _watchBinding, _replayBinding;   // restart, watch, the replay's own: the practice file's (looked up late)
 
         private GUIStyle _resNamesHeading;
         private GUIStyle _resTitleStyle, _resVsStyle, _resHeadStyle, _resTagGold, _resTagBad, _resTagPlain, _resHeading,
@@ -458,6 +458,7 @@ namespace ForestOverlay.Modules
         {
             if (_restartBinding == null) _restartBinding = Host.Hotkeys.Find("practice.goToSpot");   // registered by the practice file, after us
             if (_watchBinding == null) _watchBinding = Host.Hotkeys.Find("run.resultsWatch");
+            if (_replayBinding == null) _replayBinding = Host.Hotkeys.Find("replay.pause");
             Cap(_restartBinding, _restartKey, ref _restartFor);
             Cap(_watchBinding, _watchKey, ref _watchFor);
             Cap(_hideBinding, _hideKey, ref _hideFor);
@@ -469,11 +470,19 @@ namespace ForestOverlay.Modules
 
         private Attempt _resRun;   // the run on the panel, null for one from a checkpoint (never saved, so never watched)
 
-        // The sample shows every key.
-        private bool WatchOffered { get { return (_resSample || _resRun != null && _resRun.Samples.Count >= 2) && !Ctx.Run.Locks("replaycam"); } }
+        // Only where a replay has its own keys: with their feature ticked off it could be started but not
+        // steered (T-0786). The sample shows every key.
+        private bool WatchOffered
+        {
+            get
+            {
+                return (_resSample || _resRun != null && _resRun.Samples.Count >= 2) && !Ctx.Run.Locks("replaycam")
+                       && _replayBinding != null && Host.Hotkeys.Shown(_replayBinding);
+            }
+        }
 
         /// The run the WATCH key plays (T-1285): the one on the panel while the panel shows, else null.
-        public Attempt RunToWatch { get { return Showing && !_resSample && WatchOffered && !OptionMenus.MenuOpen ? _resRun : null; } }
+        public Attempt RunToWatch { get { return Host.UiVisible && Showing && !_resSample && WatchOffered && !OptionMenus.MenuOpen ? _resRun : null; } }
 
         /// The run on the panel when it can be sent to speedrun.com (a valid official run of a speedrun.com
         /// category, the send on, a key saved), else null (T-1010).
