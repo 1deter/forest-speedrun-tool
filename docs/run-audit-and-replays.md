@@ -241,8 +241,8 @@ in the run file so official runs carry it). At most 40,000 keys a run,
 10,000 of them the boss's alone. Older readers and the site skip the `x*`
 and `w` lines. WATCH plays them back (T-1075, built 2026-12-22, not yet
 seen in game): copies without AI (`Game/ActorReplica`, `Game/ActorCast`),
-the live enemies left in unless `[Runs] ReplayClearsEnemies` takes them
-out for the replay (`Game/ReplayEnemies`, off: decisions.md says why), panel
+the live enemies hidden and frozen for a replay that has recorded enemies
+and switched back on after it (`Game/ReplayEnemies`, T-1152), panel
 breaks made with the game's own call and put back
 (`Modules/PracticeRunModule.Actors`, `Game/PanelKeeper`). Animals near the runner are recorded and shown too (T-1151: the nine
 `<kind>Go` animals, 8 slots, 40 m, their own share of the keys); worms,

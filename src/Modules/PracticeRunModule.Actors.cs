@@ -15,17 +15,11 @@ namespace ForestOverlay.Modules
     //
     //   the enemies   copies without AI (Game/ActorCast), made when the
     //                 replay starts
-    //   live enemies  left in by default: they share the replay. With
-    //                 `[Runs] ReplayClearsEnemies` (config file only, off)
-    //                 they are taken out for it (Game/ReplayEnemies) and the
-    //                 switch goes back at its end. OFF BY DEFAULT because
-    //                 they come back only when a later restore or load
-    //                 rebuilds enemies, and not every one does: a cave start
-    //                 state keeps the live ones, and "Killed enemies after a
-    //                 restore" on STAY DEAD rebuilds none (read in the code,
-    //                 third to fifth check). Until the PC has shown where
-    //                 they return, nothing is removed unasked. Even when on:
-    //                 only at a spot whose restart restores a state
+    //   live enemies  hidden and frozen where they stand while the replay
+    //                 shows a run's recorded enemies, and switched back on
+    //                 as they were at its end (Game/ReplayEnemies, T-1152):
+    //                 the replay key and WATCH on a TIMES row alike. A run
+    //                 that recorded no enemy leaves them alone, as before
     //   panel breaks  the game's own break at the recorded time, and the
     //                 panels put back on a seek back and at the end
     //                 (Game/PanelKeeper). Only while the savestates are
@@ -39,7 +33,7 @@ namespace ForestOverlay.Modules
     {
         private const float BreakReach = 0.75f;   // a recorded break to its panel, metres
 
-        private ConfigEntry<bool> _replayActorsCfg, _replayClearsCfg;
+        private ConfigEntry<bool> _replayActorsCfg;
         private readonly ActorCast _cast = new ActorCast();
         private Attempt _actorsFor;
         private List<string> _panelsBefore;
@@ -50,9 +44,7 @@ namespace ForestOverlay.Modules
         private void InitReplayActors(ModuleContext ctx)
         {
             _replayActorsCfg = ctx.Config.Bind("Runs", "ReplayActors", true,
-                "Replays: WATCH shows the enemies a run recorded (copies with no AI) and replays the panels they broke. Runs record them only with RecordActors on.");
-            _replayClearsCfg = ctx.Config.Bind("Runs", "ReplayClearsEnemies", false,
-                "Replays: take the live enemies out of the world while WATCH shows a run's recorded enemies, so none walks through it. They do not come back by themselves: only a later restart or load that rebuilds enemies returns them, and a cave spot's restart or 'Killed enemies after a restore' on STAY DEAD may not. Off: the live enemies stay and share the replay.");
+                "Replays: WATCH shows the enemies a run recorded (copies with no AI) and replays the panels they broke; the live enemies are hidden and frozen meanwhile and carry on after it. Runs record them only with RecordActors on.");
         }
 
         /// WATCH started, or it switched to another run.
@@ -65,7 +57,7 @@ namespace ForestOverlay.Modules
             try { SetUpReplayActors(src); }
             catch (System.Exception e)
             {
-                // Never leaves the enemies' switch held or a half-built stage behind.
+                // Never leaves the live enemies hidden or a half-built stage behind.
                 Ctx.Log.LogWarning("Replay actors: not shown, setting them up failed: " + e.GetType().Name + ": " + e.Message);
                 EndReplayActors();
             }
@@ -77,19 +69,10 @@ namespace ForestOverlay.Modules
             _breaksMade = false;
             _panelsBefore = null;
             _cast.Set(src, Ctx.Log);
-            // Taken out only where a restart puts them back: the watched spot's own start state (or
-            // its new-game start). A recording with no spot, or a spot whose restart is a teleport
-            // alone, would be left without enemies for good - there they stay and share the replay.
-            bool restartRestores = !_watchTake && _practice != null && _practice.CurrentHasStartState &&
-                                   ReferenceEquals(_practice.CurrentSegment, _timer.Segment);
-            string enemies = src.Actors.Actors.Count == 0 ? "not touched (the run recorded none)"
-                           : !_replayClearsCfg.Value ? "left in ([Runs] ReplayClearsEnemies is off)"
-                           : !restartRestores ? "left in (no start state here to bring them back with: save the spot's start first)"
-                           : ReplayEnemies.Out();
+            // Hidden only for a run that recorded enemies: its copies take their place. A run with
+            // panel breaks or animals alone plays among the live enemies, as every replay did before.
+            string enemies = !ActorPlay.HasEnemies(src.Actors.Actors) ? "not touched (the run recorded none)" : ReplayEnemies.Hide();
             _restoresAtStart = ReplayEnemies.Restores;
-            // A spot that keeps its world loaded restarts with a teleport alone: that world has no
-            // enemies now, so its next restart restores instead (as after a death, T-0212).
-            if (ReplayEnemies.Holding && _practice != null) _practice.DropKeptLoaded("a replay took the live enemies out");
 
             int breaks = src.Actors.Breaks.Count;
             string panels = "none recorded";
@@ -113,7 +96,7 @@ namespace ForestOverlay.Modules
             try { ShowReplayActors(src, t); }
             catch (System.Exception e)
             {
-                // The replay goes on without them; the switch and the panels go back.
+                // The replay goes on without them; the live enemies and the panels go back.
                 Ctx.Log.LogWarning("Replay actors: stopped, a frame failed: " + e.GetType().Name + ": " + e.Message);
                 EndReplayActors();
             }
@@ -133,6 +116,7 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("Replay actors: a state was restored during the replay - its enemies and breaks stop, the restored world is left as it is.");
                 return;
             }
+            ReplayEnemies.Hold();
             if (!GameLoading.Now)
             {
                 Transform cam = _replayCam.Camera != null ? _replayCam.Camera.transform : null;
@@ -182,8 +166,9 @@ namespace ForestOverlay.Modules
             PutPanelsBack("the replay ended");
             _panelsBefore = null;
             _breaksDone = 0;
+            int hidden = ReplayEnemies.Count;
             if (ReplayEnemies.Back())
-                Ctx.Log.LogInfo("Replay actors: the replay ended - enemies are allowed again; the ones taken out return only with a restart or load that rebuilds enemies.");
+                Ctx.Log.LogInfo("Replay actors: the replay ended - " + hidden + " live enemies switched back on as they were.");
         }
     }
 }

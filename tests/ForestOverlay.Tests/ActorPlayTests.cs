@@ -106,6 +106,18 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void OnlyARunWithEnemies_HidesTheLiveOnes()
+        {
+            List<ActorTrack> a = new List<ActorTrack>();
+            Assert.False(ActorPlay.HasEnemies(null));
+            Assert.False(ActorPlay.HasEnemies(a));
+            a.Add(Track(ActorTrack.AnimalPrefix + "deerGo", 0f, 100f));
+            Assert.False(ActorPlay.HasEnemies(a));
+            a.Add(Track("mutant_male", 0f, 100f));
+            Assert.True(ActorPlay.HasEnemies(a));
+        }
+
+        [Fact]
         public void CopiesOfAKind_AreCapped()
         {
             List<ActorTrack> a = new List<ActorTrack>();

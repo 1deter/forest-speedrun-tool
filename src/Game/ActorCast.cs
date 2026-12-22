@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using BepInEx.Logging;
@@ -222,35 +223,76 @@ namespace ForestOverlay.Game
     }
 
     // ------------------------------------------------------------------
-    // The live enemies out of a replay's way (T-1075). The game's own
-    // switch and call, proved on the PC 2026-12-22: Cheats.NoEnemies =
-    // true (a static field, nothing saved), then
-    // mutantController.removeAllEnemies() (a coroutine): 13 cannibals and
-    // 6 babies gone within a second, none back in 21 s. The switch goes
-    // back to what it was when the replay ends; the enemies themselves
-    // do not come back by themselves, only with a later restore or load
-    // that rebuilds enemies (a cave start state and STAY DEAD rebuild
-    // none: hence off by default, Modules/PracticeRunModule.Actors).
-    // Only ever called from WATCH.
+    // The live enemies out of a replay's way, and back after it (T-1152;
+    // decisions.md *Replays: enemies...*, *Live enemies*). They are hidden
+    // and frozen where they stand, never removed: the same objects carry
+    // on from the same state when the replay ends, so nothing has to
+    // respawn. (Removing them - Cheats.NoEnemies + removeAllEnemies,
+    // T-1075 - left 8 of a cave's 11 in and lost the other 3 under STAY
+    // DEAD: PC 2026-12-22.)
+    //
+    // The recipe, proved on the PC 2026-12-22 (tester-2's probe, L1 cave
+    // with its own 11 and a surface family of 5), for every entry of
+    // Scene.MutantControler.activeCannibals and .activeBabies:
+    //   1. RestartOnEnable = false on each PlayMakerFSM (true on all the
+    //      game's enemy FSMs: with it they start over when switched back)
+    //   2. every non-kinematic Rigidbody kinematic (without: 7 of 11 slid
+    //      up to 3.4 m)
+    //   3. off: Renderers, the Animators, the PlayMakerFSMs, Colliders and
+    //      EVERY other MonoBehaviour (with only the movers off,
+    //      mutantMeshSwitcher shows the bodies again and coroutines still
+    //      carry them)
+    //   back in reverse order, each flag to what it was.
+    // Switching the whole object off instead restarts the Animator and the
+    // FSMs (crouched cannibals stand up and stay up), so it is not used.
+    // Two leftovers the probe saw, both handled here: an enemy can still
+    // shift (up to 0.27 m), so each root's place is held every frame and
+    // put back at the end; and the game switches a far sleeper's FSM back
+    // on after a moment, so the parts are held off every frame.
+    //
+    // The lists are read again twice a second: an enemy the game spawns
+    // during the replay is hidden too. Not covered: the endgame boss (not
+    // in those lists, not probed), animals, the enemies' FMOD sounds (not
+    // listened to on the PC yet).
     //
     // A restore in the middle of a replay (StateRestored, from
-    // Modules/SavestateModule before it rebuilds anything) lets go first:
-    // with the switch held the restore would bring no enemy back
-    // (EnemyKeeper.CannotRebuild). The replay sees Restores move and
-    // leaves the restored world alone.
-    //
-    // A game that already has the switch on (Peaceful, Creative with
-    // enemies off) is not touched: the few live cave enemies it can still
-    // hold (game-notes) stay in the replay, because nothing would bring
-    // them back after it (an in-place restore rebuilds no enemy while the
-    // game has them off).
+    // Modules/SavestateModule before it rebuilds or keeps anything) puts
+    // them back first: the restored world gets its enemies as they are.
+    // The replay sees Restores move and leaves that world alone.
+    // Only ever called from WATCH; nothing here runs outside a replay.
     // ------------------------------------------------------------------
     public static class ReplayEnemies
     {
-        private static bool _held;
+        private const float SweepEvery = 0.5f;
 
-        /// The live enemies are out and the switch is this class's to put back.
+        private sealed class Hidden
+        {
+            public GameObject Root;
+            public Vector3 P;
+            public Quaternion R;
+            public readonly List<object> Fsms = new List<object>();            // Fsm objects whose RestartOnEnable was true
+            public readonly List<Rigidbody> Bodies = new List<Rigidbody>();     // were not kinematic
+            public readonly List<Renderer> Renderers = new List<Renderer>();    // were on
+            public readonly List<Animator> Animators = new List<Animator>();
+            public readonly List<MonoBehaviour> FsmParts = new List<MonoBehaviour>();
+            public readonly List<Collider> Colliders = new List<Collider>();
+            public readonly List<MonoBehaviour> Scripts = new List<MonoBehaviour>();
+        }
+
+        private static readonly List<Hidden> _hidden = new List<Hidden>();
+        private static bool _held;
+        private static float _nextSweep;
+        private static bool _resolved;
+        private static FieldInfo _ctrlField, _activeField, _babiesField;
+        private static PropertyInfo _fsmOf, _restart;
+        private static bool _fsmTried;
+        private static string _why;
+
+        /// The live enemies are hidden and this class's to put back.
         public static bool Holding { get { return _held; } }
+
+        /// How many are hidden now.
+        public static int Count { get { return _hidden.Count; } }
 
         /// Counts the savestate restores, for a replay to notice one.
         public static int Restores;
@@ -261,47 +303,191 @@ namespace ForestOverlay.Game
             Back();
         }
 
-        /// Returns what happened, for the log.
-        public static string Out()
+        private static void Resolve()
         {
-            if (_held) return "already out";
+            if (_resolved) return;
+            _resolved = true;
+            const BindingFlags stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            const BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             try
             {
-                const BindingFlags stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
-                const BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-                Type cheats = GameBridge.FindGameType("Cheats");
-                PropertyInfo no = cheats != null ? cheats.GetProperty("NoEnemies", stat) : null;
-                if (no == null || !no.CanRead || !no.CanWrite) return "left in (Cheats.NoEnemies not found)";
-                if ((bool)no.GetValue(null, null)) return "left as they are (this game has enemies off)";
-
                 Type scene = GameBridge.FindGameType("TheForest.Utils.Scene");
-                FieldInfo ctrlField = scene != null ? scene.GetField("MutantControler", stat) : null;
-                MonoBehaviour ctrl = ctrlField != null ? ctrlField.GetValue(null) as MonoBehaviour : null;
-                MethodInfo remove = ctrl != null ? ctrl.GetType().GetMethod("removeAllEnemies", inst, null, Type.EmptyTypes, null) : null;
-                if (remove == null) return "left in (removeAllEnemies not found)";
-
-                no.SetValue(null, true, null);
-                _held = true;
-                System.Collections.IEnumerator run = remove.Invoke(ctrl, null) as System.Collections.IEnumerator;
-                if (run != null) ctrl.StartCoroutine(run);
-                return "taken out for the replay";
+                Type ctrl = GameBridge.FindGameType("mutantController");
+                _ctrlField = scene != null ? scene.GetField("MutantControler", stat) : null;
+                _activeField = ctrl != null ? ctrl.GetField("activeCannibals", inst) : null;
+                _babiesField = ctrl != null ? ctrl.GetField("activeBabies", inst) : null;
+                _why = _ctrlField == null || _activeField == null ? "the enemy lists were not found" : null;
             }
-            catch (Exception e) { return "left in (" + e.GetType().Name + ": " + e.Message + ")"; }
+            catch (Exception e) { _why = e.GetType().Name + ": " + e.Message; }
         }
 
-        /// The switch back to off. True when this had set it.
+        /// Hides every live enemy. Returns what happened, for the log.
+        public static string Hide()
+        {
+            if (_held) return "already hidden";
+            Resolve();
+            if (_why != null) return "left in (" + _why + ")";
+            _held = true;
+            int failed = Sweep();
+            _nextSweep = Time.unscaledTime + SweepEvery;
+            return _hidden.Count + " hidden and frozen for the replay" + (failed > 0 ? ", " + failed + " left in (could not be frozen)" : "");
+        }
+
+        /// Every frame of the replay: the hidden stay off and in place, and new ones join them.
+        public static void Hold()
+        {
+            if (!_held) return;
+            for (int i = _hidden.Count - 1; i >= 0; i--)
+            {
+                Hidden h = _hidden[i];
+                if (h.Root == null) { _hidden.RemoveAt(i); continue; }   // the game destroyed it
+                try { KeepOff(h); }
+                catch (Exception) { }
+            }
+            if (Time.unscaledTime < _nextSweep) return;
+            _nextSweep = Time.unscaledTime + SweepEvery;
+            Sweep();
+        }
+
+        /// Everything back as it was. True when any had been hidden by this.
         public static bool Back()
         {
             if (!_held) return false;
             _held = false;
+            for (int i = _hidden.Count - 1; i >= 0; i--)
+            {
+                try { Show(_hidden[i]); }
+                catch (Exception) { }
+            }
+            _hidden.Clear();
+            return true;
+        }
+
+        // Hides the list entries not hidden yet. Returns how many failed.
+        private static int Sweep()
+        {
+            int failed = 0;
             try
             {
-                Type cheats = GameBridge.FindGameType("Cheats");
-                PropertyInfo no = cheats != null ? cheats.GetProperty("NoEnemies", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic) : null;
-                if (no != null && no.CanWrite) no.SetValue(null, false, null);
+                object ctrl = _ctrlField.GetValue(null);
+                if (ctrl == null || (ctrl is UnityEngine.Object && (UnityEngine.Object)ctrl == null)) return 0;
+                failed += SweepList(_activeField.GetValue(ctrl) as IList);
+                if (_babiesField != null) failed += SweepList(_babiesField.GetValue(ctrl) as IList);
             }
-            catch (Exception) { }
+            catch (Exception) { failed++; }
+            return failed;
+        }
+
+        private static int SweepList(IList list)
+        {
+            if (list == null) return 0;
+            int failed = 0;
+            for (int i = 0; i < list.Count; i++)
+            {
+                GameObject go = list[i] as GameObject;
+                if (go == null || !go.activeInHierarchy || Known(go)) continue;
+                Hidden h = new Hidden();
+                h.Root = go;
+                _hidden.Add(h);   // listed before anything is switched, so Back undoes a half-done one
+                try { Freeze(h); }
+                catch (Exception)
+                {
+                    failed++;
+                    try { Show(h); } catch (Exception) { }
+                    _hidden.Remove(h);
+                }
+            }
+            return failed;
+        }
+
+        // PlayMaker is its own assembly and nothing here references it: its members come from
+        // the first FSM met. False when this game's PlayMaker has no such switch.
+        private static bool FsmMembers(Type fsmType)
+        {
+            if (_fsmTried) return _restart != null;
+            _fsmTried = true;
+            const BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            PropertyInfo of = fsmType.GetProperty("Fsm", inst);
+            PropertyInfo restart = of != null ? of.PropertyType.GetProperty("RestartOnEnable", inst) : null;
+            if (restart == null || restart.PropertyType != typeof(bool) || !restart.CanRead || !restart.CanWrite) return false;
+            _fsmOf = of;
+            _restart = restart;
             return true;
+        }
+
+        private static bool Known(GameObject go)
+        {
+            for (int i = 0; i < _hidden.Count; i++) if (ReferenceEquals(_hidden[i].Root, go)) return true;
+            return false;
+        }
+
+        private static void Freeze(Hidden h)
+        {
+            Transform t = h.Root.transform;
+            h.P = t.position;
+            h.R = t.rotation;
+            MonoBehaviour[] ms = h.Root.GetComponentsInChildren<MonoBehaviour>(true);
+
+            // 1. the FSMs keep their state over the switch
+            for (int i = 0; i < ms.Length; i++)
+            {
+                if (ms[i] == null || ms[i].GetType().Name != "PlayMakerFSM") continue;
+                if (!FsmMembers(ms[i].GetType())) throw new MissingMemberException("PlayMakerFSM.Fsm.RestartOnEnable");
+                object fsm = _fsmOf.GetValue(ms[i], null);
+                if (fsm == null || !(bool)_restart.GetValue(fsm, null)) continue;
+                _restart.SetValue(fsm, false, null);
+                h.Fsms.Add(fsm);
+            }
+            // 2. nothing slides
+            Rigidbody[] bodies = h.Root.GetComponentsInChildren<Rigidbody>(true);
+            for (int i = 0; i < bodies.Length; i++)
+            {
+                if (bodies[i] == null || bodies[i].isKinematic) continue;
+                bodies[i].isKinematic = true;
+                h.Bodies.Add(bodies[i]);
+            }
+            // 3. off, in the proved order; only what was on, so each goes back to what it was
+            Renderer[] rs = h.Root.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < rs.Length; i++)
+                if (rs[i] != null && rs[i].enabled) { rs[i].enabled = false; h.Renderers.Add(rs[i]); }
+            Animator[] ans = h.Root.GetComponentsInChildren<Animator>(true);
+            for (int i = 0; i < ans.Length; i++)
+                if (ans[i] != null && ans[i].enabled) { ans[i].enabled = false; h.Animators.Add(ans[i]); }
+            for (int i = 0; i < ms.Length; i++)
+                if (ms[i] != null && ms[i].enabled && ms[i].GetType().Name == "PlayMakerFSM") { ms[i].enabled = false; h.FsmParts.Add(ms[i]); }
+            Collider[] cs = h.Root.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < cs.Length; i++)
+                if (cs[i] != null && cs[i].enabled) { cs[i].enabled = false; h.Colliders.Add(cs[i]); }
+            for (int i = 0; i < ms.Length; i++)
+                if (ms[i] != null && ms[i].enabled) { ms[i].enabled = false; h.Scripts.Add(ms[i]); }   // the FSMs are off already
+        }
+
+        // What the game switched back on goes off again, and the root stays where it stood.
+        private static void KeepOff(Hidden h)
+        {
+            for (int i = 0; i < h.Renderers.Count; i++) if (h.Renderers[i] != null && h.Renderers[i].enabled) h.Renderers[i].enabled = false;
+            for (int i = 0; i < h.Animators.Count; i++) if (h.Animators[i] != null && h.Animators[i].enabled) h.Animators[i].enabled = false;
+            for (int i = 0; i < h.FsmParts.Count; i++) if (h.FsmParts[i] != null && h.FsmParts[i].enabled) h.FsmParts[i].enabled = false;
+            for (int i = 0; i < h.Colliders.Count; i++) if (h.Colliders[i] != null && h.Colliders[i].enabled) h.Colliders[i].enabled = false;
+            for (int i = 0; i < h.Scripts.Count; i++) if (h.Scripts[i] != null && h.Scripts[i].enabled) h.Scripts[i].enabled = false;
+            Transform t = h.Root.transform;
+            if (t.position != h.P) t.position = h.P;
+            if (t.rotation != h.R) t.rotation = h.R;
+        }
+
+        private static void Show(Hidden h)
+        {
+            if (h.Root == null) return;
+            Transform t = h.Root.transform;
+            t.position = h.P;
+            t.rotation = h.R;
+            for (int i = h.Scripts.Count - 1; i >= 0; i--) if (h.Scripts[i] != null) h.Scripts[i].enabled = true;
+            for (int i = h.Colliders.Count - 1; i >= 0; i--) if (h.Colliders[i] != null) h.Colliders[i].enabled = true;
+            for (int i = h.FsmParts.Count - 1; i >= 0; i--) if (h.FsmParts[i] != null) h.FsmParts[i].enabled = true;
+            for (int i = h.Animators.Count - 1; i >= 0; i--) if (h.Animators[i] != null) h.Animators[i].enabled = true;
+            for (int i = h.Renderers.Count - 1; i >= 0; i--) if (h.Renderers[i] != null) h.Renderers[i].enabled = true;
+            for (int i = h.Bodies.Count - 1; i >= 0; i--) if (h.Bodies[i] != null) h.Bodies[i].isKinematic = false;
+            if (_restart != null) for (int i = h.Fsms.Count - 1; i >= 0; i--) _restart.SetValue(h.Fsms[i], true, null);
         }
     }
 }

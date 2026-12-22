@@ -2720,30 +2720,43 @@ his to overturn.
   the replay and putting them back at its end** (the coordinator's idea;
   T-1152): nothing has to respawn, so it could be the default and the
   parked question falls away. It waits for a PC probe of what switching
-  a live enemy off and on does to it (rule 7). What follows is the
-  behaviour with the flag on. Taken out when the replay starts, only if the run
-  recorded actors and the game has enemies on. The switch goes back at the
-  end, but **the enemies return only with a later restart or load that
-  rebuilds enemies** (PC: none came back by themselves). With the replay world restore
-  (T-0975) the spot is reloaded before the replay; after it the runner is
-  put back in a world without enemies until they restart. Better than
-  enemies walking through the replay; whether to bring them back at once
-  (a second restore at the end) is a question parked for the author
-  (T-1075's question in docs/tasks.md). A restore made during the replay
-  (a quick load, a restart) lets go of the switch first, so it brings its
-  enemies back, and the replay then stops its own enemies and breaks and
-  leaves the restored world alone (if that restore fails, panels the
-  replay had broken stay broken until the next one that works). A game
-  with enemies already off is not touched: the few live cave enemies it
-  can still hold stay in the replay, since nothing would bring them back.
-  A spot that keeps its world loaded (`keep = loaded`) loses that kept
-  world when a replay takes the enemies out, so its next restart restores
-  (and brings them back where that restore rebuilds enemies).
-  Open with the flag on (sixth check, read in code): a death's reload
-  (`DeathReloadModule`) does not let go of the switch before its load.
-  At a spot with no saved start (its restart is a teleport alone), and
-  for a recording with no spot, the live enemies are left in and share
-  the replay: nothing there would bring them back.
+  a live enemy off and on does to it (rule 7).
+  **Built that way (T-1152, 2026-12-22; `[Runs] ReplayClearsEnemies` and
+  the removal are gone).** The PC's probe (tester-2, L1 cave with its 11,
+  a surface family of 5) settled the recipe: switching the whole object
+  off restarts its Animator and FSMs (crouched cannibals stand up and
+  stay up), so each live enemy's *parts* go off instead:
+  `RestartOnEnable` false on every PlayMakerFSM (true on all 28 of the
+  game's enemy FSMs), every non-kinematic Rigidbody kinematic (without:
+  7 of 11 slid up to 3.4 m), then Renderers, Animators, FSMs, Colliders
+  and every other MonoBehaviour off (with only the movers off,
+  `mutantMeshSwitcher` shows the bodies again), and all back in reverse,
+  each flag to what it was. Animator and FSMs then carry on from the same
+  state and time; the player 1.2 m in front of a hidden creepy took no
+  damage in 8 s; restarts after it give what they give without a replay
+  (cave 11 under RESPAWN and STAY DEAD). Two leftovers are handled: each
+  root's place is held every frame and put back at the end (3 of 12
+  shifted up to 0.27 m), and the parts are held off every frame (the
+  game switches a far sleeper's FSM back on). The enemy lists are read
+  again twice a second, so one the game spawns during the replay is
+  hidden too. Choices of this thread (the author asleep):
+  - *When:* every WATCH whose run recorded an enemy (a cannibal, a baby,
+    the boss), by the replay key and from a TIMES row alike, with or
+    without a saved start. No setting: nothing is lost by it.
+  - *A run that recorded no enemy* (an old run, one with `RecordActors`
+    off, one with only animals or panel breaks) leaves the live enemies
+    alone, as every replay did before: there is nothing to put in their
+    place, and an old replay should not start behaving differently.
+    Hiding them there too is a one-line change if the author wants it.
+  - *A restore during the replay* (a quick load, a restart) switches
+    them back on first, then the replay stops its own enemies and breaks
+    and leaves the restored world alone (if that restore fails, panels
+    the replay had broken stay broken until the next one that works).
+  - *Not covered:* the live endgame boss (not in the lists, not probed),
+    live animals, the enemies' FMOD sounds while hidden (not listened to
+    yet), a hit by the player on a hidden one (its colliders are off).
+  The question parked for the author on T-1075 (remove by default?)
+  falls away with this.
   A copy the strip could not clean fully is not shown.
 - *Panel breaks.* The game's own `CutDown` on the live panel within 0.75 m
   of the recorded place, so pieces fly and the sound plays as in the run.

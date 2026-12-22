@@ -151,6 +151,19 @@ namespace ForestOverlay.Data
         }
 
         /// How many of the run's breaks have happened by t (they are in
+        /// The run recorded a cannibal, a baby or the boss (an animal is not
+        /// an enemy): a replay then hides the live ones (T-1152).
+        public static bool HasEnemies(List<ActorTrack> actors)
+        {
+            if (actors == null) return false;
+            for (int i = 0; i < actors.Count; i++)
+            {
+                string k = actors[i] != null ? actors[i].Kind : null;
+                if (!string.IsNullOrEmpty(k) && !k.StartsWith(ActorTrack.AnimalPrefix, StringComparison.Ordinal)) return true;
+            }
+            return false;
+        }
+
         /// time order).
         public static int BreaksUpTo(List<WorldBreak> breaks, float t)
         {
