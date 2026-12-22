@@ -1966,6 +1966,50 @@ cannibals only; pale, painted, leader and a moving female are not checked.
   stealth kill, a trap death, a regular cannibal's death.
 - **Instant-spawned cannibals** are in `activeCannibals` as well as in
   `activeInstantSpawnedCannibals`.
+
+### Animals as a replay sees them (PC, read live 2026-12-22 on 19888d21, T-1151)
+
+- **One list has them all:** `PoolManager.Pools["creatures"]._spawned`
+  (Transforms). 9 kinds spawned = 9 entries, 0 after all were dead. The
+  `sceneTracker` lists do not cover them: only `allDeer`, `allRabbits`,
+  `allRaccoons`, `allBoar`, `allSquirrel`; `allAnimals` stays 0 always;
+  lizard, turtle, tortoise and crocodile are in no list; `allBoar` and
+  `allSquirrel` keep the despawned object. Fish (`Fish_medium` / `large` /
+  `small`) and `shark_base` are in the same pool; birds (`lb_Bird`) are
+  not.
+- **The root does not turn and lags behind**: position and yaw are on the
+  Animator's transform (deer: yaw 301 against the root's 0, 0.8 m off; boar
+  0.65 m). `GetComponentInChildren<Animator>` is right for all nine;
+  `animalAI.animatorTr` is the root for squirrel, lizard and turtle.
+- prefab, the Animator's object, controller and layers, scale, health:
+  `deerGo` `deer_ANIM_base` `deerController` 1, 1.20, 40;
+  `boarGo` `boar_ANIM_base` `boarController` 1, 0.80, 18;
+  `rabbitGo` (health 4; path and controller in the tester's notes);
+  `raccoonGo` `raccoon_ANIM_base` `raccoonController` 1, 1.00, 8;
+  `squirrelGo` `squirrel_BASE` `squirrelController` 1, 1.20, 3;
+  `lizardGo` `lizard_ANIM_BASE` `lizardNewController` 1, 1.00, 4;
+  `tortoiseGo` `tortoise_ANIM_base` `tortoiseController` 1, 1.00, 15;
+  `turtleGo` the root itself, `turtleNewController` 2, 1.00, 5;
+  `crocodileGo` `crocodile_ANIM_base` `crocodileController` 1, 2.50, 60.
+- `Animator.speed` is not always 1 (raccoon 1.248, boar 1.15). One
+  SkinnedMeshRenderer each, plus grass-displacement Trail / MeshRenderers.
+  The game switches the Animator off on some (deer, lizard, rabbit; read
+  as far or out of view, not proved).
+- **Death by `Hit(500)`:** in that frame the animal is off, out of the
+  pool list, its Animator off, and `<kind>_RAGDOLL(Clone)` (turtle
+  `turtleRAGDOLL 1(Clone)`, lizard `lizard_ragdoll_BASE(Clone)`) is a new
+  root. Health reads full again (only the turtle stayed at -495).
+- **Worms:** `mutantControler.activeWorms` holds every single worm
+  (`wormGo(Clone)`) and nothing else; they are not in `activeCannibals`.
+  `wormHiveController` has `activeWormSingle` / `Trees` / `Walkers` /
+  `Angels`. `wormGo`: Animator on the root, `wormController`, 1 layer,
+  bools wiggle, attached, birth, jump; 1 body renderer + 2 connectors
+  hidden while it is alone. The big forms are not bodies of their own:
+  `wormTreeGo` and `wormWalkerGo` have their own mesh hidden, what shows is
+  13+ `wormGo` parented to their joints. One hive had 15 to 34 worms.
+- Not checked: fish and sharks alive, birds, the worm angel, a worm's
+  death, animals the game spawned itself, a stripped animal copy, death by
+  arrow, fire or trap.
 - **A hit while asleep.** `EnemyHealth.Hit(1)` on three sleeping cannibals
   left them at -57 / -57 / -62 health and out of `activeCannibals`.
 - **A panel broken from outside.** `BreakWoodSimple.CutDown` by reflection

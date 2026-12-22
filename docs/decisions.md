@@ -2736,7 +2736,23 @@ his to overturn.
   (a spot was gone to): a panel that could not be put back is never
   broken, the log says so. A panel whose cave is not loaded is skipped
   with a log line.
-- *Not built:* animals (their lists are not confirmed), the dead body
+- *Animals (T-1151, built 2026-12-22 from PC step 6; nothing of it seen
+  in game).* The nine animals whose prefab is named `<kind>Go`, from the
+  creatures pool (game-notes *Animals as a replay sees them*), in **8
+  slots of their own** (the nearest within 40 m, out at 50 m) so wildlife
+  never takes a cannibal's slot, with **their own share of the cap**
+  (8,000 of the 40,000 keys, 150 tracks): when it is used up the animals
+  stop and the enemies go on. Place and yaw from the Animator's object
+  (the root lags and does not turn). Kind `animal:deerGo`. No health is
+  read (the component is not confirmed, and a kill resets it anyway), so
+  an animal's track ends with `gone` in the frame of the kill; its ragdoll
+  is not shown. The grass-bending quad is left out of every look. Fish
+  and sharks (same pool) and birds are not recorded: none was alive to
+  read. **Worms are not recorded**: a hive is 15 to 34 single worms
+  parented to moving joints, so they need a full rotation (the track
+  holds a yaw) and more slots than an actor budget of 16; rare in runs.
+  Filed as an idea, not built.
+- *Not built:* the dead body
   after `gone` (step 5 is open), a burning or lit enemy's fire and light
   (stripped), held weapons that are separate objects, the boss's ragdoll.
 - *No screen or setting row.* `[Runs] ReplayActors` in the config file

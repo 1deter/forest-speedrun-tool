@@ -244,8 +244,9 @@ seen in game): copies without AI (`Game/ActorReplica`, `Game/ActorCast`),
 the live enemies left in unless `[Runs] ReplayClearsEnemies` takes them
 out for the replay (`Game/ReplayEnemies`, off: decisions.md says why), panel
 breaks made with the game's own call and put back
-(`Modules/PracticeRunModule.Actors`, `Game/PanelKeeper`). Animals are not read
-yet, and the flag stays off until the PC has measured the frame cost and
+(`Modules/PracticeRunModule.Actors`, `Game/PanelKeeper`). Animals near the runner are recorded and shown too (T-1151: the nine
+`<kind>Go` animals, 8 slots, 40 m, their own share of the keys); worms,
+fish and birds are not. The flag stays off until the PC has measured the frame cost and
 the file's growth. The plan, the limits and the PC's steps: decisions.md
 *Replays: enemies, animals, the boss and breakables*.
 
