@@ -262,7 +262,8 @@ namespace ForestOverlay.Game
                 for (int i = 0; i < _parts.Count; i++) Draw(_parts[i], t);
             if (_root.activeSelf != open) _root.SetActive(open);
             _cursor.Show(_menus, t, open);
-            _cards.Show(t, open);
+            try { _cards.Show(t, open); }
+            catch (Exception e) { _cards.Clear(); _log.LogWarning("Replay cards: off, a frame failed: " + e.GetType().Name + ": " + e.Message); }
         }
 
         private void Draw(Shown s, float t)

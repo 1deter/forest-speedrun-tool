@@ -13,7 +13,8 @@ namespace ForestOverlay.Data
     // UiTrack.
     //
     // Held back until it can no longer change: the bar of a prompt being
-    // held. An end (oe, ye, ce, qe) is written once everything before it is.
+    // held, and a prompt's size when it is not the one it came with (it may
+    // grow in). An end (oe, ye, ce, qe) is written once everything before it is.
     // A thing that is over and written is not looked at again.
     // ------------------------------------------------------------------
     internal sealed class ReplayLines
@@ -25,6 +26,7 @@ namespace ForestOverlay.Data
         {
             public bool Opened, Bones, Done;
             public int A, B, C;
+            public float Size;           // a prompt's, as last written
             public Vector3[] Placed;     // a body's bones as last written; null = none yet
             public bool[] Seen;
         }
@@ -218,6 +220,7 @@ namespace ForestOverlay.Data
             if (!w.Opened)
             {
                 w.Opened = true;
+                w.Size = q.Size;
                 F(to.Append("q|").Whole(n), q.From).Append('|').Append(AttemptFormat.Clean(q.Action)).Append('|').Append(AttemptFormat.Clean(q.Icon))
                   .Append('|').Whole(q.Flags);
                 F(F(F(V(to, q.P), q.Drop), q.Near), q.Far).Append('|').Short(q.Size, 6);
@@ -232,6 +235,11 @@ namespace ForestOverlay.Data
             {
                 PromptTrack.HoldKey h = q.Holds[w.B++];
                 F(F(F(to.Append("qf|").Whole(n), h.From), h.To), h.V).End();
+            }
+            else if ((gone || last) && w.Size != q.Size)
+            {
+                w.Size = q.Size;
+                to.Append("qz|").Whole(n).Append('|').Short(q.Size, 6).End();
             }
             else if (gone)
             {

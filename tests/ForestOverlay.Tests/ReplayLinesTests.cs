@@ -53,7 +53,7 @@ namespace ForestOverlay.Tests
                 if (body != null && f == 90) { bodies.Look(body, t, "1;1;skinned"); bodies.Blood(body, t, new Turn(1, 0, 0.5f, 0)); }
                 if (body != null && f == 200 && key % 2 == 0) bodies.Gone(body, t);
                 if (f == 20) prompt = prompts.Add(t, "Take", "E", 1, p, 0.2f, 1.45f, 1000f, Vector3.zero, 0.00123f);
-                if (prompt != null && f > 20 && f < 120) prompts.Move(prompt, t, p);
+                if (prompt != null && f > 20 && f < 120) { prompt.Size = 0.002f * Math.Min(1f, (f - 20) / 80f); prompts.Move(prompt, t, p); }   // it grows in
                 if (prompt != null && f > 40 && f < 90) prompts.Hold(prompt, t - (f - 40) / 30f, t, (f - 40) / 50f);   // a bar that goes on for longer than a pass
                 if (prompt != null && f == 150 && key % 4 != 0) prompts.Gone(prompt, t);
                 menus.Set(t, MenuTrack.View, f > 100 && f < 200 ? "Inventory" : "");
@@ -71,6 +71,12 @@ namespace ForestOverlay.Tests
             return a;
         }
 
+        /// Without what only a run written in pieces has: a prompt's later size.
+        private static string NoSize(string text)
+        {
+            return string.Join("\n", text.Split('\n').Where(l => !l.StartsWith("qz|")).Select(l => { string[] p = l.Split('|'); if (p[0] == "q") p[12] = ""; return string.Join("|", p); }));
+        }
+
         private static string Sorted(string text) { return string.Join("\n", text.Split('\n').OrderBy(l => l, StringComparer.Ordinal)); }
 
         [Theory]
@@ -84,7 +90,7 @@ namespace ForestOverlay.Tests
             byte[] packed = live.Finish().Packed();
             string once = AttemptFormat.Write(a);
             Assert.Equal(once, AttemptFormat.Write(AttemptReader.Read(packed, int.MaxValue)));
-            Assert.Equal(Sorted(once), Sorted(Encoding.UTF8.GetString(RunPack.Unpack(packed, int.MaxValue))));
+            Assert.Equal(Sorted(NoSize(once)), Sorted(NoSize(Encoding.UTF8.GetString(RunPack.Unpack(packed, int.MaxValue)))));
             foreach (string kind in "o op os oe ob y yn yp ye c cn cb cl cd ce q qp qf qe m g gn gm gp u uw us up".Split(' ')) Assert.Contains("\n" + kind + "|", once);
         }
 
@@ -119,9 +125,10 @@ namespace ForestOverlay.Tests
             Assert.True(lines.Some(text, 10000, false));
             Assert.DoesNotContain("qf|", text.ToString());
             a.Prompts.Hold(q, 2f, 4f, 1f);
+            q.Size = 2f;
             a.Prompts.Gone(q, 4.1f);
             Assert.True(lines.Some(text, 10000, false));
-            Assert.EndsWith("qf|0|2|4|1\nqe|0|4.1\n", text.ToString());
+            Assert.EndsWith("qf|0|2|4|1\nqz|0|2\nqe|0|4.1\n", text.ToString());
             int length = text.Length;
             Assert.True(lines.Some(text, 1, true));   // one byte's worth of work is enough for a pass
             Assert.Equal(length, text.Length);

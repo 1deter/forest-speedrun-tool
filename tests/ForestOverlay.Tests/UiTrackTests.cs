@@ -30,6 +30,8 @@ namespace ForestOverlay.Tests
             u.Draw(4f, title, Text(words, 10f));     // seen before: no new state
             u.Draw(1f, arrow, new UiState());
             Assert.Equal(4, u.States.Count);
+            Assert.Equal(title, u.Add(UiTrack.Item, 0xabcdef01u));   // the game built its interface anew
+            Assert.Equal("", u.States[3].Pic);
 
             Attempt a = new Attempt { AnchorLabel = "x", Ui = u };
             a.Samples.Add(new RunSample());

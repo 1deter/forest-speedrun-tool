@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-321 prefixes from 1603 log calls.
+321 prefixes from 1604 log calls.
 
 ## `ActionRecorder`
 
@@ -2216,6 +2216,7 @@ Meaning: The game's cards over the inventory in a run and its replay (T-1281): w
 Written by BagStage.cs, UiStage.cs, UiWatch.cs, RunTimerModule.Actors.cs; info / warning.
 
 - warning `Replay cards: not shown, <..>: <e.Message>`
+- warning `Replay cards: off, a frame failed: <..>: <e.Message>`
 - warning `Replay cards: not shown, not found in the game: its interface.`
 - warning `Replay cards: the picture '<s.Pic>' is not in the game here.`
 - info `Replay cards:<said> <_pictures.Count> item picture(s), <set.States.Count> state(s) in <set.Count> change(s).`

@@ -72,7 +72,6 @@ namespace ForestOverlay.Game
                 if (eye == null) { said += " card " + i + " is not in the game;"; continue; }
                 int missing;
                 Card c = Make(set, i, root, eye, out missing);
-                _cards.Add(c);
                 said += " card " + i + " with " + c.Pieces.Count + " piece(s)" + (missing > 0 ? ", " + missing + " not in the game" : "") + ", by " + eye.name + ";";
             }
             Pictures(hud);
@@ -85,6 +84,7 @@ namespace ForestOverlay.Game
             Card c = new Card();
             c.Of = of;
             c.Root = new GameObject("ForestOverlay_Card" + of);
+            _cards.Add(c);   // so that Clear takes it when the rest fails
             c.Root.SetActive(false);
             c.Root.layer = model.layer;
             c.Root.transform.position = new Vector3(0f, Below - Apart * of, 0f);
@@ -185,6 +185,7 @@ namespace ForestOverlay.Game
             {
                 Texture pic;
                 if (_pictures.TryGetValue(s.Pic, out pic) && pic != null) Set(_picture, p.C, pic);
+                else if (s.Pic.Length == 0) p.On.enabled = false;
                 else
                 {
                     p.On.enabled = false;   // rather none than another item's

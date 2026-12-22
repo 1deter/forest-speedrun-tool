@@ -126,9 +126,11 @@ namespace ForestOverlay.Data
 
         // --- recording -----------------------------------------------------------
 
-        /// A piece that is drawn for the first time: its number, -1 when the run holds no more.
+        /// A piece that is drawn: its number, -1 when the run holds no more. The same piece has the same
+        /// number, also when the game built its interface anew.
         public int Add(int card, uint path)
         {
+            for (int i = 0; i < Widgets.Count; i++) if (Widgets[i].Card == card && Widgets[i].Path == path) return i;
             if (Widgets.Count >= MaxWidgets) return -1;
             Widget w = new Widget();
             w.Card = card;
@@ -140,11 +142,13 @@ namespace ForestOverlay.Data
         /// It is drawn so from t on.
         public void Draw(float t, int widget, UiState s)
         {
+            s.Text = s.Text ?? "";
+            s.Pic = s.Pic ?? "";
             string line = s.Write();
             int n;
             if (!_known.TryGetValue(line, out n))
             {
-                if (States.Count >= MaxStates) return;
+                if (States.Count >= MaxStates) { Hide(t, widget); return; }   // rather none than another's text
                 n = AddState(line, s);
             }
             Set(ActorSet.KeyTime(t), widget, n);
@@ -242,7 +246,10 @@ namespace ForestOverlay.Data
                 uint path;
                 if (p.Length < 4 || !int.TryParse(p[1], NumberStyles.None, inv, out n) || n != Widgets.Count ||
                     !int.TryParse(p[2], NumberStyles.None, inv, out of) || !uint.TryParse(p[3], NumberStyles.AllowHexSpecifier, inv, out path)) return;
-                Add(of, path);   // of a card that is not known here it is only never shown
+                Widget w = new Widget();   // of a card that is not known here it is only never shown
+                w.Card = of;
+                w.Path = path;
+                if (n < MaxWidgets) Widgets.Add(w);
                 return;
             }
             if (p[0] == "us")

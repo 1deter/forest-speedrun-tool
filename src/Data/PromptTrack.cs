@@ -77,6 +77,7 @@ namespace ForestOverlay.Data
     //   q|<n>|<t>|<action>|<icon>|<flags>|<x>|<y>|<z>|<drop>|<near>|<far>|<size>|<sx>|<sy>|<sz>
     //   qp|<n>|<t>|<x>|<y>|<z>      it is there at t
     //   qf|<n>|<t0>|<t1>|<v>        its bar filled from 0 to v
+    //   qz|<n>|<size>               its size when it had grown in (Data/ReplayLines)
     //   qe|<n>|<t>                  it went
     // ------------------------------------------------------------------
     public sealed class PromptSet
@@ -205,7 +206,7 @@ namespace ForestOverlay.Data
 
         public static bool IsLine(string first)
         {
-            return first == "q" || first == "qp" || first == "qf" || first == "qe";
+            return first == "q" || first == "qp" || first == "qf" || first == "qz" || first == "qe";
         }
 
         /// One line of a file; a broken one, or one past the caps, is skipped
@@ -236,6 +237,7 @@ namespace ForestOverlay.Data
                 Prompts.Add(q);
                 return;
             }
+            if (p[0] == "qz") { if (n < Prompts.Count) Prompts[n].Size = t; return; }
             if (n >= Prompts.Count || t < Prompts[n].From) return;
             PromptTrack to = Prompts[n];
             if (p[0] == "qe") { to.Until = t; return; }
