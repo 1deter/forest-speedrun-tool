@@ -802,7 +802,14 @@ namespace ForestOverlay.Game
             // From here the restore goes through: the load before it is over.
             LoadStep.RestoreStarting();
             _bagLoaded = null;
-            LoadStep.BagLoaded = delegate(object loaded) { _bagLoaded = Bag(loaded); };
+            LoadStep.BagLoaded = delegate(object loaded)
+            {
+                _bagLoaded = Bag(loaded);
+                int[] ids = _slotIds != null ? _slotIds.GetValue(loaded) as int[] : null;
+                _slotsLoaded = ids != null ? (int[])ids.Clone() : null;
+                _handled.Clear();
+                NoteHeld();
+            };
             Action going = GoingThrough;
             GoingThrough = null;
             if (going != null) going();
@@ -1991,8 +1998,7 @@ namespace ForestOverlay.Game
             }
 
             int[] saved = _slotIds.GetValue(inv) as int[];
-            Dictionary<int, int> bag = _bagLoaded;
-            int foreign = 0;
+            NoteHeld();
             string body = "";
             if (saved != null)
             {
@@ -2011,7 +2017,7 @@ namespace ForestOverlay.Game
                 yield return null;
                 if (stale()) yield break;
             }
-            foreign = IdInSlot(0);
+            NoteHeld();
             if (PutAwayForeign(inv, saved, wanted))
             {
                 // The lighter's put-away is animated and empties the slot at
@@ -2022,6 +2028,7 @@ namespace ForestOverlay.Game
                     yield return null;
                     if (stale()) yield break;
                 }
+                NoteHeld();
             }
             List<HandPlan.Step> steps = HandPlan.Build(saved, wanted, HeldIds());
             string[] how = new string[steps.Count];
@@ -2065,11 +2072,13 @@ namespace ForestOverlay.Game
                 finally { FullCapacityWatch.Equipping = false; }
             }
             float from = Time.realtimeSinceStartup;
-            while (equipped.Count > 0 && !HoldsAll(HeldIds(), equipped) && Time.realtimeSinceStartup - from < 1f)
+            while (((equipped.Count > 0 && !HoldsAll(HeldIds(), equipped)) || SlotLocked(0) || HandsBusy()) &&
+                   Time.realtimeSinceStartup - from < 1f)
             {
                 yield return null;
                 if (stale()) yield break;
             }
+            NoteHeld();
 
             StringBuilder sb = new StringBuilder("held at capture:");
             bool any = false;
@@ -2089,14 +2098,24 @@ namespace ForestOverlay.Game
             if (!any) sb.Append(" nothing");
             sb.Append(", ").Append((int)((Time.realtimeSinceStartup - loaded) * 1000f)).Append(" ms after the load");
             if (body.Length > 0) sb.Append(", ").Append(body);
-            string extra = TakeExtra(inv, bag, saved, wanted, foreign, nameOf);
-            if (extra.Length > 0) sb.Append(", ").Append(extra);
+            string counts = SetCounts(inv, saved, wanted, nameOf);
+            if (counts.Length > 0) sb.Append(", ").Append(counts);
             if (error != null) sb.Append(" | failed: ").Append(error);
             done(sb.ToString());
         }
 
         // The save's bag (LoadStep.BagLoaded); null: not read this restore.
         private static Dictionary<int, int> _bagLoaded;
+        // The save's equipment slots, before UnstowSavedSlots adds to them.
+        private static int[] _slotsLoaded;
+        // Every item seen in a hand since the save's bag came in.
+        private static readonly List<int> _handled = new List<int>();
+
+        private void NoteHeld()
+        {
+            List<int> held = HeldIds();
+            for (int i = 0; i < held.Count; i++) if (!_handled.Contains(held[i])) _handled.Add(held[i]);
+        }
 
         private static Dictionary<int, int> Bag(object inv)
         {
@@ -2112,42 +2131,57 @@ namespace ForestOverlay.Game
             return d;
         }
 
-        // A hand's item was drawn from the bag of before the load. Kept
+        // The hands' items counted against the save, one each way. Too many:
+        // a hand's item was drawn from the bag of before the load, and kept
         // through a load whose save has it in the bag (a capture with the
-        // book open), or put away after the load (a stick pulled out during
-        // it swaps the axe into the loaded bag), it is one too many: two
-        // plane axes (bridge, 2026-12-21). One each, of the hands' items only.
-        // `bag` is the save's, read before a key could take from it: read at
-        // the load's end it already missed an item pulled out in the frames
-        // between, and putting that back looked like one too many - the
+        // book open), or put away after the load - two plane axes (bridge,
+        // 2026-12-21). Missing: pulled out of the loaded bag by a key press,
+        // then dropped by the equip of the captured item. The save's bag is
+        // read before a key can take from it (LoadStep.BagLoaded); read at
+        // the load's end, the item's return looked like one too many and the
         // axe was gone (bridge, 2026-12-22).
-        private string TakeExtra(object inv, Dictionary<int, int> bag, int[] saved, List<int> wanted, int foreign, Func<int, string> nameOf)
+        private string SetCounts(object inv, int[] saved, List<int> wanted, Func<int, string> nameOf)
         {
-            if (bag == null) return "the save's bag not read, extra items not looked for";
-            if (_removeItem == null || _possessed == null) return "";
-            string taken = "";
+            if (_bagLoaded == null) return "the save's bag not read, the hands' items not counted";
+            if (_removeItem == null || _addItem == null || _possessed == null) return "";
+            // An equip still under way has its item neither in the bag nor in
+            // a slot.
+            bool settled = !SlotLocked(0) && !HandsBusy();
+            string taken = "", given = "";
             try
             {
-                List<int> ids = new List<int>();
+                List<int> ids = new List<int>(_handled);
                 for (int i = 0; saved != null && i < saved.Length; i++) if (!ids.Contains(saved[i])) ids.Add(saved[i]);
                 for (int i = 0; wanted != null && i < wanted.Count; i++) if (!ids.Contains(wanted[i])) ids.Add(wanted[i]);
-                if (!ids.Contains(foreign)) ids.Add(foreign);
                 Dictionary<int, int> now = Bag(inv);
                 List<int> held = HeldIds();
                 for (int i = 0; i < ids.Count; i++)
                 {
+                    if (ids[i] <= 0) continue;
                     int was, has;
-                    bag.TryGetValue(ids[i], out was);
+                    _bagLoaded.TryGetValue(ids[i], out was);
                     now.TryGetValue(ids[i], out has);
-                    if (ids[i] <= 0 || has <= 0) continue;
-                    bool inSlot = saved != null && Array.IndexOf(saved, ids[i]) >= 0;
-                    if (HandPlan.TooMany(was, inSlot, has + (held.Contains(ids[i]) ? 1 : 0)) == 0) continue;
-                    if ((bool)_removeItem.Invoke(inv, new object[] { ids[i], 1, false, false }))
-                        taken += (taken.Length > 0 ? ", " : "one too many taken out of the bag: ") + nameOf(ids[i]);
+                    bool inSlot = _slotsLoaded != null && Array.IndexOf(_slotsLoaded, ids[i]) >= 0;
+                    int off = HandPlan.Off(was, inSlot, has + (held.Contains(ids[i]) ? 1 : 0));
+                    if (off > 0 && has > 0)
+                    {
+                        if ((bool)_removeItem.Invoke(inv, new object[] { ids[i], 1, false, false }))
+                            taken += (taken.Length > 0 ? ", " : "one too many taken out of the bag: ") + nameOf(ids[i]);
+                    }
+                    else if (off < 0 && settled && _slotsLoaded != null)
+                    {
+                        FullCapacityWatch.Equipping = true;
+                        try
+                        {
+                            if ((bool)_addItem.Invoke(inv, new object[] { ids[i], 1, true, true, null }))
+                                given += (given.Length > 0 ? ", " : "one missing put in the bag: ") + nameOf(ids[i]);
+                        }
+                        finally { FullCapacityWatch.Equipping = false; }
+                    }
                 }
             }
-            catch (Exception ex) { return "checking the bag failed (" + (ex.InnerException ?? ex).Message + ")"; }
-            return taken;
+            catch (Exception ex) { return "counting the hands' items failed (" + (ex.InnerException ?? ex).Message + ")"; }
+            return taken + (taken.Length > 0 && given.Length > 0 ? ", " : "") + given;
         }
 
         // With the saved ids taken, the game's step no longer tells the

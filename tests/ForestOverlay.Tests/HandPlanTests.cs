@@ -14,11 +14,13 @@ namespace ForestOverlay.Tests
         [InlineData(1, false, 2, 1)]   // kept in the hand, and the save has it in the bag
         [InlineData(1, false, 1, 0)]   // equipped from the bag
         [InlineData(20, false, 21, 1)] // a stick put away after the load
-        [InlineData(20, false, 19, 0)] // used since
+        [InlineData(20, false, 19, -1)] // pulled out of the loaded bag, then dropped
+        [InlineData(19, true, 19, -1)] // the same, of the kind the save holds
+        [InlineData(1, false, 3, 1)]   // never more than one
         [InlineData(20, false, 20, 0)] // pulled out of the loaded bag and put away again
-        public void TellsWhatTheBagHasTooMany(int bagAtLoad, bool inSlot, int now, int extra)
+        public void TellsWhatACountIsOffBy(int savedBag, bool inSlot, int now, int extra)
         {
-            Assert.Equal(extra, HandPlan.TooMany(bagAtLoad, inSlot, now));
+            Assert.Equal(extra, HandPlan.Off(savedBag, inSlot, now));
         }
 
         private const int Axe = 80, Lighter = 48, Bow = 79, Boots = 200;

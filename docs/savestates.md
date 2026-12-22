@@ -658,9 +658,10 @@ scenes that loaded, and a removal pass runs only when some came on.
   drops the game's delayed "equip previous" (0.45 s), waits up to 1 s for
   an equip still on its way to land, and puts away what neither the save
   nor the capture has (a lighter's put-away: up to 2 s). At the end
-  `TakeExtra` takes back the one item too many a hand can bring into the
-  loaded bag (kept through the load, or swapped out after it). It counts
-  against the save's bag, read in the first step of the game's
+  `SetCounts` puts the count of every item a hand held right, by one: one
+  too many (kept through the load, or swapped out after it) goes, one missing
+  (pulled out of the loaded bag, then dropped by the captured item's equip)
+  comes back. It counts against the save's bag, read in the first step of the game's
   `OnDeserialized` (`LoadStep.BagLoaded`): until that step a key takes from
   the old bag, after it from the loaded one. Read at the load's end, an item
   pulled out in between was already missing and its return was taken away -
