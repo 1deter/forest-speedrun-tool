@@ -127,15 +127,34 @@ namespace ForestOverlay.Data
             return until;
         }
 
+        /// Runs before T-0972 have one record for a placed wall or fence, a
+        /// default box at the cursor under the blueprint's name ("WallEx"),
+        /// and each piece finished under its own ("Ex_WallChunk"): the box
+        /// goes when the first piece within this distance (m) is finished.
+        public const float WallReach = 8f;
+
+        private static bool IsWallPieceOf(RunBuilding placed, RunBuilding built)
+        {
+            return IsWallPiece(built.Kind) && !IsWallPiece(placed.Kind) &&
+                   (placed.Kind.IndexOf("Wall", StringComparison.Ordinal) >= 0 || placed.Kind.IndexOf("Fence", StringComparison.Ordinal) >= 0 ||
+                    placed.Kind.IndexOf("RockPath", StringComparison.Ordinal) >= 0);
+        }
+
+        /// "Ex_WallChunk", "Ex_StickFenceChunk": one piece of a wall, as the game names it.
+        public static bool IsWallPiece(string kind)
+        {
+            return kind != null && kind.StartsWith("Ex_", StringComparison.Ordinal) && kind.EndsWith("Chunk", StringComparison.Ordinal);
+        }
+
         // The finished building blueprint i became, or -1.
         private static int FinishedBy(IList<RunBuilding> b, int i)
         {
-            if (b[i].State != RunBuilding.Placed) return -1;
+            if (b[i].State != RunBuilding.Placed || b[i].Kind == null) return -1;
             for (int j = i + 1; j < b.Count; j++)
             {
                 if (b[j].State != RunBuilding.Built || b[j].T < b[i].T) continue;
-                if (b[j].Kind != b[i].Kind) continue;
-                if ((b[j].P - b[i].P).sqrMagnitude > SamePlace * SamePlace) continue;
+                float apart = b[j].Kind == b[i].Kind ? SamePlace : IsWallPieceOf(b[i], b[j]) ? WallReach : -1f;
+                if (apart < 0f || (b[j].P - b[i].P).sqrMagnitude > apart * apart) continue;
                 return j;
             }
             return -1;
@@ -155,7 +174,7 @@ namespace ForestOverlay.Data
                 if (modelOf[i] >= 0) continue;
                 modelOf[i] = models++;
                 int j = FinishedBy(b, i);
-                if (j >= 0 && modelOf[j] < 0) modelOf[j] = modelOf[i];
+                if (j >= 0 && modelOf[j] < 0 && b[j].Kind == b[i].Kind) modelOf[j] = modelOf[i];
             }
             return models;
         }

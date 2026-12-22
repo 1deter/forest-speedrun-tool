@@ -91,6 +91,8 @@ namespace ForestOverlay.Data
         public Vector3 Euler;
         public Vector3 Center;
         public Vector3 Size;
+        /// What it is made of, for a wall, floor, fence or stairs (null = not recorded).
+        public BuildingPieces Pieces;
     }
 
     // ------------------------------------------------------------------

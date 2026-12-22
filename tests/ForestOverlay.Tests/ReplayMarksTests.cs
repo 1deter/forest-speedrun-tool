@@ -237,6 +237,25 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AnOldRunsWallBoxGoesWhenItsFirstPieceIsFinished()
+        {
+            var b = new List<RunBuilding>
+            {
+                Building(4.0f, RunBuilding.Placed, "WallEx", new Vector3(1269.2f, -68.5f, 575.4f)),          // from a real run
+                Building(4.1f, RunBuilding.Placed, "WallEx", new Vector3(1300f, -68.5f, 575.4f)),            // another, never finished
+                Building(5.0f, RunBuilding.Built, "Ex_WallChunk", new Vector3(1268.0f, -69.3f, 578.6f)),
+                Building(6.0f, RunBuilding.Placed, "Fire", new Vector3(1268f, -69f, 577f)),
+                Building(7.0f, RunBuilding.Built, "Ex_WallChunk", new Vector3(1268f, -69f, 577f)),           // no fire
+            };
+            float[] until = ReplayMarks.Until(b);
+            Assert.Equal(5f, until[0]);
+            Assert.True(float.IsPositiveInfinity(until[1]));
+            Assert.True(float.IsPositiveInfinity(until[3]));
+            int[] of = new int[b.Count];
+            Assert.Equal(5, ReplayMarks.Models(b, of));   // a box and a piece share nothing
+        }
+
+        [Fact]
         public void NearestPicksTheClosestWithinTheRadius()
         {
             var ev = new List<RunEvent>();
