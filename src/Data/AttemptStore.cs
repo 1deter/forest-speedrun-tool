@@ -185,6 +185,8 @@ namespace ForestOverlay.Data
         }
 
         /// Rewrites one attempt's file without its recording (RecordingDrop.Strip, T-0915): the times stay.
+        /// Written from the attempt, never read from its file: this runs in the frame of a finish, and
+        /// unpacking an old run there froze it, the longer the run the longer (T-1236).
         /// False (logged) when the file is missing or could not be rewritten.
         public bool DropRecording(Attempt attempt)
         {
@@ -192,7 +194,7 @@ namespace ForestOverlay.Data
             try
             {
                 if (!Exists(path)) return false;
-                string text = RecordingDrop.Strip(Lines(ReadText(path)));
+                string text = RecordingDrop.Strip(attempt);
                 if (text == null) return false;
                 SafeFile.WriteAllText(path, text, Encoding.UTF8);
                 if (File.Exists(path + PackedSuffix)) File.Delete(path + PackedSuffix);
@@ -262,12 +264,12 @@ namespace ForestOverlay.Data
             try
             {
                 RunParts made = live.Finish();
-                byte[] packed = made.Packed();
+                List<byte[]> packed = made.Pieces();
                 string dir = FolderFor(attempt.AnchorLabel);
                 if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
                 string path = FileFor(attempt);
                 WritePacked(path, packed);
-                _toPack.Enqueue(new Packing { Path = path, Packed = packed, Run = attempt });
+                _toPack.Enqueue(new Packing { Path = path, Pieces = packed, Run = attempt });
                 parts = made;
                 return true;
             }
@@ -288,6 +290,7 @@ namespace ForestOverlay.Data
             public byte[] Text;         // the text file's, as it was written
             public RunPack Work;        // null = not begun
             public byte[] Packed;       // done, and then read back
+            public List<byte[]> Pieces; // Run's, as they were written
         }
 
         private readonly Queue<Packing> _toPack = new Queue<Packing>();
@@ -316,7 +319,7 @@ namespace ForestOverlay.Data
             Packing p = _toPack.Peek();
             try
             {
-                if (p.Work == null) p.Work = p.Run != null ? RunPack.Reading(p.Packed, int.MaxValue, delegate { }) : RunPack.Packing(p.Text);
+                if (p.Work == null) p.Work = p.Run != null ? RunPack.Reading(p.Pieces, delegate { }) : RunPack.Packing(p.Text);
                 if (!p.Work.Go(ms)) return true;
                 if (p.Run != null)
                 {
@@ -389,8 +392,21 @@ namespace ForestOverlay.Data
 
         private static void WritePacked(string path, byte[] packed)
         {
-            string to = path + PackedSuffix, tmp = to + SafeFile.TempSuffix;
+            string tmp = path + PackedSuffix + SafeFile.TempSuffix;
             File.WriteAllBytes(tmp, packed);
+            PutPacked(path, tmp);
+        }
+
+        private static void WritePacked(string path, List<byte[]> pieces)
+        {
+            string tmp = path + PackedSuffix + SafeFile.TempSuffix;
+            RunParts.WriteFile(tmp, pieces);
+            PutPacked(path, tmp);
+        }
+
+        private static void PutPacked(string path, string tmp)
+        {
+            string to = path + PackedSuffix;
             if (File.Exists(to)) File.Delete(to);
             File.Move(tmp, to);
         }
@@ -453,8 +469,6 @@ namespace ForestOverlay.Data
         }
 
         private static string ReadText(string path) { return ReadText(path, 0); }
-
-        private static string[] Lines(string text) { return text.Split('\n'); }
 
         /// How many runs of this anchor were started (finished or not),
         /// kept in its folder as started.txt (v0.24.196; runners: failed

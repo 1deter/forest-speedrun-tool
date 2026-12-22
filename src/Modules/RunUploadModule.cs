@@ -539,7 +539,7 @@ namespace ForestOverlay.Modules
             {
                 RunParts up = run.In(NewBundle(segment));
                 if (!PerfWithRuns) up.Tail = PerfSummary.Strip(up.Tail);
-                File.WriteAllBytes(NewPending(segment.Id) + AttemptStore.PackedSuffix, up.Packed());
+                RunParts.WriteFile(NewPending(segment.Id) + AttemptStore.PackedSuffix, up.Pieces());
                 _nextTry = 0f;
                 if (PerfSummary.Has(up.Tail)) PerfQueued();
             }

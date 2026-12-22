@@ -102,9 +102,14 @@ namespace ForestOverlay.Data
         private bool Sample(RunText to)
         {
             if (_samples >= _a.Samples.Count) return false;
-            RunSample s = _a.Samples[_samples++];
-            F(F(F(F(F(to.Append('s'), s.T), s.P.x), s.P.y), s.P.z), s.Speed).End();
+            Sample(to, _a.Samples[_samples++]);
             return true;
+        }
+
+        /// One position sample's line.
+        internal static void Sample(RunText to, RunSample s)
+        {
+            F(F(F(F(F(to.Append('s'), s.T), s.P.x), s.P.y), s.P.z), s.Speed).End();
         }
 
         private bool State(RunText to)
