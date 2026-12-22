@@ -48,6 +48,13 @@ namespace ForestOverlay.Tests
         // started and the frame it finished, -1 for never.
         private static void Way(Trigger start, Trigger end, Vector3 from, Vector3 step, bool body, out int started, out int finished, int turn = int.MaxValue)
         {
+            Vector3[] ways = new Vector3[turn < 400 ? 2 * turn : 400];
+            for (int i = 0; i < ways.Length; i++) ways[i] = from + step * (i <= turn ? i : 2 * turn - i);   // turn: walks back the way he came
+            Way(start, end, ways, body, out started, out finished);
+        }
+
+        private static void Way(Trigger start, Trigger end, Vector3[] ways, bool body, out int started, out int finished)
+        {
             Segment s = new Segment();
             s.Id = "way";
             s.Start = start;
@@ -55,11 +62,11 @@ namespace ForestOverlay.Tests
             RunTimer timer = new RunTimer();
             Sink sink = new Sink();
             Feed feed = new Feed();
-            timer.Arm(s, "r", from, null, 0, sink);
+            timer.Arm(s, "r", ways[0], null, 0, sink);
             started = finished = -1;
-            for (int i = 0; i < (turn < 400 ? 2 * turn : 400) && finished < 0; i++)
+            for (int i = 0; i < ways.Length && finished < 0; i++)
             {
-                Vector3 at = from + step * (i <= turn ? i : 2 * turn - i);   // turn: walks back the way he came
+                Vector3 at = ways[i];
                 timer.Frame(body ? PlayerBody.Of(at, float.NaN) : (PlayerBody)at, 0f, 1f / 60f, false, null, feed, i, sink);
                 if (started < 0 && sink.Starts > 0) started = i;
                 if (sink.Finishes > 0) finished = i;
@@ -142,6 +149,82 @@ namespace ForestOverlay.Tests
                 Assert.True(f0 - f1 <= pass + 1.0, what);
             }
             Assert.True(finished > 3000, "only " + finished + " ways finished");
+        }
+
+        [Fact]
+        public void ALoopOfTwoCapturedZonesFinishesOnTheWayInOnlyWhereAPointDid()
+        {
+            // The checker's cases, round 6: the same size, turned alike, centimetres apart.
+            System.Random r = new System.Random(12886);
+            Func<float, float> upTo = m => m * (float)r.NextDouble();
+            for (int n = 0; n < 10000; n++)
+            {
+                Trigger start = Box(Origin, 1.5f + upTo(2f), 1.5f, 1.5f + upTo(2f));
+                start.Yaw = upTo(90f);
+                Trigger end = start;
+                end.Position = new Vector3(upTo(0.6f) - 0.3f, 0f, upTo(0.6f) - 0.3f);
+                double way = upTo(6.28f);
+                Vector3 dir = new Vector3((float)Math.Cos(way), 0f, (float)Math.Sin(way));
+                Vector3 from = dir * -9f + new Vector3(upTo(2f) - 1f, 0f, upTo(2f) - 1f);
+                int s0, f0, s1, f1;
+                Way(start, end, from, dir * 0.18f, false, out s0, out f0, 100);
+                Way(start, end, from, dir * 0.18f, true, out s1, out f1, 100);
+                if (s0 < 0) continue;
+                Assert.True(f1 >= 0 && (f0 < 0 || f1 <= f0) && (f0 >= 0 && f0 < 100) == (f1 < 100), "from " + from.x + " " + from.z + " way " + way +
+                            ", start " + TriggerParser.Write(start) + ", end " + TriggerParser.Write(end) + ": point " + s0 + " to " + f0 + ", body " + s1 + " to " + f1);
+            }
+        }
+
+        [Fact]
+        public void AWanderingWayFinishesWhereverAPointDoes()
+        {
+            // Zones side by side or over each other, ways that turn anywhere: never lost, never later.
+            System.Random r = new System.Random(12887);
+            Func<float, float> upTo = m => m * (float)r.NextDouble();
+            Vector3[] ways = new Vector3[600];
+            int finished = 0;
+            for (int n = 0; n < 15000; n++)
+            {
+                Trigger start = Box(Origin, 0.5f + upTo(3f), 0.5f + upTo(3f), 0.5f + upTo(3f));
+                Trigger end = Box(new Vector3(upTo(10f) - 5f, upTo(4f) - 2f, upTo(10f) - 5f), 0.5f + upTo(3f), 0.5f + upTo(3f), 0.5f + upTo(3f));
+                Vector3 at = new Vector3(upTo(12f) - 6f, 0f, upTo(12f) - 6f), to = at;
+                string legs = "";
+                for (int i = 0; i < ways.Length; i++)
+                {
+                    ways[i] = at;
+                    Vector3 left = to - at;
+                    if (left.magnitude < 0.2f)
+                    {
+                        to = new Vector3(upTo(12f) - 6f, upTo(2f) - 1f, upTo(12f) - 6f);
+                        legs += " / " + i + ": " + at.x + " " + at.y + " " + at.z;
+                        left = to - at;
+                    }
+                    at = at + left * (0.18f / (float)Math.Max(0.18, left.magnitude));
+                }
+                int s0, f0, s1, f1;
+                Way(start, end, ways, false, out s0, out f0);
+                if (f0 < 0) continue;
+                finished++;
+                Way(start, end, ways, true, out s1, out f1);
+                Assert.True(f1 >= 0 && f1 <= f0 && s1 <= s0, "start " + TriggerParser.Write(start) + ", end " + TriggerParser.Write(end) +
+                            ": point " + s0 + " to " + f0 + ", body " + s1 + " to " + f1 + legs);
+            }
+            Assert.True(finished > 3000, "only " + finished + " ways finished");
+        }
+
+        [Fact]
+        public void AnEndHeBrushedTheStartBesideFinishes()
+        {
+            // The start zone is only brushed, the end touched in the same moment (round 6).
+            Trigger start = Box(Origin, 3f, 1.5f, 3f), end = Box(new Vector3(0f, 0f, 6.2f), 3f, 1.5f, 3f);
+            int s, f;
+            Way(start, end, new Vector3(-8f, 0f, 2.7f), new Vector3(0.1f, 0f, 0.01f), true, out s, out f);
+            Assert.True(s > 0 && f > s && f < 100, s + " " + f);
+
+            // A start zone lower than his middle, walked over into an end set close behind.
+            Way(Box(new Vector3(0f, -4f, 0f), 3f, 3f, 3f), Box(new Vector3(6.3f, 0f, 0f), 3f, 3f, 3f), new Vector3(-8f, 0f, 0f),
+                new Vector3(0.1f, 0f, 0f), true, out s, out f);
+            Assert.True(s > 0 && f > s && f < 120, s + " " + f);
         }
 
         [Theory]

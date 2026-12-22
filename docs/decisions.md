@@ -3478,11 +3478,11 @@ finish counts as a new best.
   run standing still; waiting for him to leave first would never fire (the
   checker found that one). A start zone lower than his middle counts by its
   outline on the ground: with his feet in it he is in it, and leaving the
-  outline starts the clock. A loop walked into (its end lies about
-  the start zone, to the metre or not) does not finish on the way in: a zone
-  he touches as he enters the start zone waits for his middle to reach the
-  start zone, and with his middle in both he must leave the end first, as
-  before.
+  outline starts the clock. Walking into the start
+  zone starts the clock at the touch, but the zones after it wait until his
+  middle is in the start zone too: with his middle in both then (a loop,
+  whose end lies about the start zone) he must leave the end first, exactly
+  where he had to with a point. He has left it once his middle is out.
 
 ## Run lines at the feet (author, 2026-12-22, project chat)
 

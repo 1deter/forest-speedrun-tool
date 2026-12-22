@@ -191,9 +191,9 @@ namespace ForestOverlay.Data
             {
                 state.Primed = true;
                 state.Satisfied = now;
-                state.InitialValue = now;
                 state.Beside = now && t.Kind == TriggerKind.Zone && !body.MiddleIn(ref t, false);
                 state.Flat = state.Beside && !body.MiddleIn(ref t, true);
+                state.InitialValue = now && !state.Beside;
                 return false;
             }
 
@@ -205,6 +205,17 @@ namespace ForestOverlay.Data
                 state.Beside = false;
                 state.Satisfied = now;
                 return now;
+            }
+
+            // Primed with his middle in it: he has left it once that is out,
+            // though he may still touch it.
+            if (state.InitialValue && t.Kind == TriggerKind.Zone && !body.MiddleIn(ref t, false))
+            {
+                state.InitialValue = false;
+                state.Beside = now;
+                state.Flat = now && !body.MiddleIn(ref t, true);
+                state.Satisfied = now;
+                return false;
             }
 
             bool rising = now && !state.Satisfied;

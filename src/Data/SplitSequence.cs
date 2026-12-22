@@ -47,9 +47,15 @@ namespace ForestOverlay.Data
         private IList<Trigger> _checkpoints;
         private Trigger _end;
         private Trigger _start;
-        // He walked into the start zone and the middle of his body is not in
-        // it yet (T-1288).
-        private bool _entering;
+        // He came into the start zone from outside and the middle of his body
+        // has not reached it yet (T-1288). _stood: it has been over it (a
+        // zone lower than his middle, which that never reaches).
+        private bool _entering, _stood;
+        // Entering ends in this evaluation: his middle arrived, or he only
+        // brushed the start zone and let go of it.
+        private bool _arrived, _brushed;
+        // His middle was in the first zone to watch as the clock started.
+        private bool _startedInNext;
         private TriggerState[] _states = new TriggerState[0];
         private TriggerState _endState;
         private TriggerState _endWatch;
@@ -146,6 +152,9 @@ namespace ForestOverlay.Data
         {
             _start = start;
             _entering = entered && start.Kind == TriggerKind.Zone && !body.MiddleIn(ref start, false);
+            _stood = false;
+            Trigger next = Next < Count ? _checkpoints[Next] : _end;
+            _startedInNext = next.Kind == TriggerKind.Zone && body.MiddleIn(ref next, false);
             if (Next < Count) { if (_checkpoints[Next].Kind == TriggerKind.Zone) TriggerEvaluator.Fired(_checkpoints[Next], ref _states[Next], body, null, null, null); }
             else if (_end.Kind == TriggerKind.Zone) TriggerEvaluator.Fired(_end, ref _endState, body, null, null, null);
         }
@@ -156,12 +165,12 @@ namespace ForestOverlay.Data
         {
             if (_checkpoints == null) return SplitEvent.None;
             Sync();
-            bool arrived = _entering && body.MiddleIn(ref _start, false);
-            if (arrived) _entering = false;
+            _arrived = _brushed = false;
+            if (_entering) FollowIn(body);
 
             if (!OnlyEndLeft)
             {
-                if (Fires(_checkpoints[Next], ref _states[Next], arrived, body, items, firedEvent, baseline))
+                if (Fires(_checkpoints[Next], ref _states[Next], body, items, firedEvent, baseline))
                 {
                     Next++;
                     if (OnlyEndLeft) MakeCurrent(_end, ref _endState, false);
@@ -170,12 +179,12 @@ namespace ForestOverlay.Data
                 }
 
                 // Watched only to say why the run did not finish.
-                if (Fires(_end, ref _endWatch, arrived, body, items, firedEvent, baseline))
+                if (Fires(_end, ref _endWatch, body, items, firedEvent, baseline))
                     return SplitEvent.EndBlocked;
                 return SplitEvent.None;
             }
 
-            return Fires(_end, ref _endState, arrived, body, items, firedEvent, baseline)
+            return Fires(_end, ref _endState, body, items, firedEvent, baseline)
                 ? SplitEvent.Finished
                 : SplitEvent.None;
         }
@@ -189,18 +198,26 @@ namespace ForestOverlay.Data
             else MakeCurrent(_checkpoints[Next], ref _states[Next], false);
         }
 
-        // A zone he already touched as he walked into the start zone (a loop's
-        // end, about the start zone itself) waits for the middle of his body
-        // to reach the start zone. In both then: he must leave it first.
-        private bool Fires(Trigger t, ref TriggerState state, bool arrived, PlayerBody body,
+        private void FollowIn(PlayerBody body)
+        {
+            if (body.MiddleIn(ref _start, false)) { _entering = false; _arrived = true; return; }
+            if (!body.Touches(ref _start)) { _entering = false; _brushed = !_stood; return; }
+            if (TriggerEvaluator.StandsIn(_start, body)) _stood = true;
+            else if (_stood) _entering = false;   // walked out over a low one
+        }
+
+        // The clock started at the first touch of the start zone, a moment
+        // before his middle is in it. Until it is, the zones after it wait,
+        // primed anew each time: a loop's end, about the start zone itself, is
+        // then one he is in, and must leave first.
+        private bool Fires(Trigger t, ref TriggerState state, PlayerBody body,
                            IItemCounts items, string firedEvent, IItemCounts baseline)
         {
-            if (state.Beside && (_entering || arrived) && body.Touches(ref t))
+            if (t.Kind == TriggerKind.Zone)
             {
-                if (_entering) return false;
-                state.Flat = false;
-                if (body.MiddleIn(ref t, false)) { state.Beside = false; state.Satisfied = true; }
-                return false;
+                if (_entering || _arrived) TriggerEvaluator.Reset(ref state);
+                // Brushed the start zone on the way into this one.
+                else if (_brushed && !_startedInNext && body.MiddleIn(ref t, false)) return true;
             }
             return TriggerEvaluator.Fired(t, ref state, body, items, firedEvent, baseline);
         }
