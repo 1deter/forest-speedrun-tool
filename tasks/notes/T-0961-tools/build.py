@@ -353,10 +353,10 @@ def install(state):
     body=('<div class="headrow"><h1>Install</h1><div class="acts"><a class="act" href="#">GitHub ↗</a></div></div><div class="narrow">'
       +band("INSTALL",[("1","Close the game"),("2",'Open PowerShell and paste<span class="cmd"><code>irm https://forest.deter.cloud/install.ps1 | iex</code><a class="act" href="#" data-copy>Copy</a></span>'),("3","Start the game and press <kbd>F2</kbd>")])
       +'<p class="quiet">Finds the game in the Steam library, adds the BepInEx mod loader if missing, asks about the practice tool. <a class="lnk" href="#">View the script ↗</a></p>'
-      +'<div class="two"><div class="rules open pg"><div class="bhead">RUN TOOL</div>'+ul(["Timer and splits","Boards and official runs","Ghost deltas","Fix for loads slowing down"])+'</div>'
+      +'<div class="two"><div class="rules open pg"><div class="bhead">RUN TOOL</div>'+ul(["Timer and splits","Boards and official runs","Ghost deltas","Performance patches"])+'</div>'
       +'<div class="rules open pg"><div class="bhead">PRACTICE TOOL</div>'+ul(["Everything in the run tool","Spots and savestates","Teleports","Map, freecam, collider views","No official runs while loaded"])+'</div></div>'
       +band("SWITCH TOOLS",[("In game",path("!F2","Updates","Switch to the practice tool"))])
-      +band("RUNS ON THE SITE",[("Upload","Automatic, after a yes to the game's question"),("Name","Steam name, or the speedrun.com name once linked")])
+      +band("RUNS ON THE SITE",[("Upload","Automatic after opting in"),("Name","Steam name, or the speedrun.com name once linked")])
       +'<div class="rules open pg cks"><div class="bhead">RUN CHECKS</div><dl>'+chk("ok","Checked","The log matches what the site received, and nothing else ran")+chk("warn","Partly checked","Nothing contradicts it; the rest needs the video's codes")+chk("warn","Needs a look","The log disagrees with itself")+chk("bad","Problems found","Something contradicts the run, or ran that a run does not allow")+chk("","In progress","Still running, or the log has not arrived")+'</dl></div>'
       +'<p class="quiet">A moderator rules on a record, from the video.</p></div>')
     return shell(body,state=="out","install")
