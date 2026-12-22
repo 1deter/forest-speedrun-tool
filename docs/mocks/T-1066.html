@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ForestOverlay - Views filter: one shape, aim and hide, cave black boxes, mock (T-1066)</title>
+<!-- T-1066 (author, 2026-12-22: "hiding the 1 or 2 listed big hitboxes hid the rock meshes, but also the
+     invisible lab portion which i wanted to see"; "large black boxes ... around the caves"; inbox I-0159,
+     2026-12-14: aim at a shape and press a key to hide or isolate it). Revision 1, a proposal, not accepted.
+     Built on T-0451.html rev 2 (WORLD with MOVE and SHOW bands, itself a proposal). Proposed here:
+     HIDE acts on one shape, a shared name gets its parent in front, aim-and-hide keys in the world,
+     ONLY for one shape, a Black boxes tick under SHOW. The game names and what the black boxes are
+     wait for a read on the PC (rule 7); the names in this mock are examples. -->
+<style>
+  :root{--yellow:rgb(227,195,0);--dim:#c9c9c9;--grey:#7d7d7d;--line:#262626}
+  html,body{margin:0;background:#111;color:#ddd;font-family:Montserrat,"Segoe UI",Arial,sans-serif}
+  .bar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;align-items:center}
+  .bar b{font-size:12px;letter-spacing:.08em;color:#888;margin-right:6px}
+  .bar button{background:#1c1c1c;color:#ccc;border:1px solid #333;padding:7px 11px;font:600 12px Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.06em;cursor:pointer}
+  .bar button.on{background:var(--yellow);color:#000;border-color:var(--yellow)}
+  .note{padding:0 12px 10px;font-size:13px;color:#aaa;max-width:1100px;line-height:1.45;min-height:38px}
+  .wrap{position:relative;width:100%;overflow:hidden}
+  .stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#000;overflow:hidden;color:#fff}
+  .stage *{box-sizing:border-box}
+  .tt{position:absolute;left:96px;top:44px;font-size:19px;font-weight:500}
+  .tt span{color:var(--grey);font-size:15px;margin-left:12px}
+  .eh{position:absolute;right:96px;top:44px;font-size:19px;font-weight:500}
+  .tabs{position:absolute;left:96px;top:88px;display:flex;gap:52px;font-size:40px;font-weight:500;color:var(--dim)}
+  .tabs .sel{color:var(--yellow)}
+  .sub{position:absolute;left:96px;top:176px;display:flex;gap:26px;font-size:22px;font-weight:500;color:var(--grey)}
+  .sub .sel{color:#fff;border-bottom:2px solid var(--yellow);padding-bottom:3px}
+  .body{position:absolute;left:96px;top:250px;width:760px}
+  .o.top{padding-left:0;font-size:22px;height:46px;border-top:1px solid var(--line)}
+  .o.in{padding-left:34px}
+  h2{margin:0 0 8px;font-size:14px;font-weight:600;letter-spacing:.09em;color:var(--grey)}
+  .r{display:flex;align-items:center;justify-content:space-between;height:46px;font-size:22px;font-weight:500;border-top:1px solid var(--line);color:var(--dim)}
+  .r.sel{color:var(--yellow)}
+  .r.off{color:#6a6a6a}
+  .o{display:flex;align-items:center;justify-content:space-between;height:38px;font-size:18px;padding-left:34px;color:#fff}
+  .o.off{color:#555}
+  .ck{display:inline-block;width:18px;height:18px;border:1px solid #666;margin-right:14px;vertical-align:-2px}
+  .ck.on{background:var(--yellow);border-color:var(--yellow)}
+  .off .ck.on{background:#555;border-color:#555}
+  .seg{display:flex;gap:22px;font-size:15px;font-weight:600;letter-spacing:.05em;color:var(--grey)}
+  .seg .on{color:#fff;border-bottom:2px solid var(--yellow);padding-bottom:2px}
+  .by{font-size:13px;letter-spacing:.08em;color:var(--grey);font-weight:600}
+  .next{margin-top:38px}
+  .next .v{font-size:26px;font-weight:500;border-top:1px solid var(--line);padding-top:12px}
+  .next .w{font-size:16px;color:var(--grey);margin-top:6px}
+  .back{position:absolute;left:96px;bottom:44px;font-size:24px;font-weight:500}
+  .back span{border:1px solid #666;font-size:12px;padding:3px 7px;margin-right:16px;color:var(--dim);vertical-align:3px}
+
+  .colL{position:absolute;left:96px;top:200px;width:664px}
+  .colR{position:absolute;left:842px;top:200px;width:900px}
+  .big{font-size:34px;font-weight:500}
+  .big small{font-size:14px;letter-spacing:.09em;color:var(--grey);font-weight:600;margin-left:16px}
+  .head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between}
+  .head .why{width:100%;margin-top:10px;font-size:18px;color:var(--grey)}
+  .act{font-size:24px;font-weight:500;color:var(--yellow)}
+  .act span{border:1px solid #666;font-size:12px;padding:3px 7px;margin-right:16px;color:var(--dim);vertical-align:3px}
+  .act.g{color:var(--grey)}
+  .pb{flex:1;margin-left:48px;align-self:center;height:4px;background:#333;position:relative}.pb i{position:absolute;left:0;top:0;bottom:0;background:var(--yellow)}
+  .rows{margin-top:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .vline{position:absolute;left:800px;top:200px;bottom:120px;width:1px;background:var(--line)}
+  .colR.long{height:700px;overflow:hidden;padding-right:26px}
+  .sbar{position:absolute;left:1754px;top:200px;width:4px;height:700px;background:#1c1c1c}
+  .sbar i{position:absolute;left:0;top:0;width:4px;height:38%;background:#777}
+  .n:first-child{border-top:none}
+  .n{display:flex;gap:18px;font-size:18px;line-height:26px;padding:7px 0;border-top:1px solid var(--line)}
+  .n b{flex:0 0 84px;font-size:12px;letter-spacing:.09em;color:var(--grey);font-weight:600;padding-top:1px}
+  .ver{margin:26px 0 8px;font-size:13px;font-weight:600;letter-spacing:.09em;color:var(--grey)}
+  .ver:first-child{margin-top:0}
+  .lnk{color:var(--grey);font-size:15px;font-weight:600;letter-spacing:.05em}
+  .box{position:absolute;left:50%;top:400px;transform:translateX(-50%);width:640px;background:#0b0b0b;border:1px solid #444;padding:28px 32px 22px}
+  .box h1{margin:0 0 20px;font-size:26px;font-weight:500}
+  .box .f{display:flex;justify-content:space-between;font-size:20px;font-weight:500;margin-top:26px}
+  .box .f span span{border:1px solid #666;font-size:12px;padding:3px 7px;margin-right:12px;color:var(--dim);vertical-align:2px}
+  .shade{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+
+  .tt b{color:var(--yellow);margin-left:12px;font-size:19px;font-weight:500}
+  .ls{position:absolute;left:96px;top:200px;width:430px;bottom:110px;overflow:hidden}
+  .src{margin-bottom:12px;display:flex;gap:26px;font-size:22px;font-weight:500;color:var(--grey)}
+  .src .sel{color:#fff;border-bottom:2px solid var(--yellow);padding-bottom:3px}
+  .lsb{position:absolute;left:534px;top:296px;width:4px;height:660px;background:#1c1c1c}.lsb i{position:absolute;left:0;top:0;width:4px;height:45%;background:#777}
+  .br{position:absolute;right:96px;bottom:44px;display:flex;gap:40px;font-size:24px;font-weight:500}
+  .br>span>span,.back .nb span{border:1px solid #666;font-size:12px;padding:3px 7px;margin-right:16px;color:var(--dim);vertical-align:3px}
+  .br .y{color:var(--yellow)}
+  .nb{margin-left:44px;font-style:normal}
+  .fl{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  /* Round 7 (author, 2026-12-16): one list form everywhere, no box. The row opens into its choices: the same
+     column, indented, 36 px rows, the lit row a faint band, typed letters yellow. More than six choices get a caret line first. */
+  .pick{margin:0 0 6px 0;font-size:15px;font-weight:600;letter-spacing:.05em;color:var(--grey)}
+  .pick div{height:36px;line-height:36px;padding:0 10px;margin:0 -10px}.pick .on{background:rgba(255,255,255,.08);color:#fff}.pick span{color:var(--yellow)}
+  .pick .q{color:#fff;font-weight:500;letter-spacing:0;font-size:17px}
+  .rc{display:inline-block;width:11px;height:11px;border:2px solid var(--grey);border-radius:50%}
+  .rc.pin{background:var(--yellow);border-color:var(--yellow)}
+  td.bd{padding:0!important;border-top:none}
+  tr.rsel td:last-child{box-shadow:none}
+  .dy{display:flex;justify-content:space-between;align-items:center;background:#262626;color:#fff;font-size:14px;font-weight:600;letter-spacing:.09em;height:28px;padding:0 10px;margin:8px 0 0 -10px}
+  .dy span+span{color:var(--grey)}
+  tr.rsel td{background:#262626}
+  tr.rsel td:first-child{color:var(--yellow);box-shadow:-10px 0 0 #262626}
+  .er.lk,.er.lk .v{color:#8c8c8c}
+  .sug{margin:0 0 6px 0;font-size:15px;font-weight:600;letter-spacing:.05em;color:var(--grey)}
+  .sug div{height:36px;line-height:36px;padding:0 10px;margin:0 -10px}.sug .on{background:rgba(255,255,255,.08);color:#fff}.sug span{color:var(--yellow)}
+
+  .find{height:40px;border-bottom:1px solid #666;font-size:18px;color:var(--grey);display:flex;align-items:center;margin-bottom:14px}
+  .g{background:#262626;color:#fff;font-size:14px;font-weight:600;letter-spacing:.09em;height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;margin-top:14px}
+  .g span{color:var(--grey)}
+  .sp+.sp{border-top:1px solid var(--line)}
+  .sp{height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:19px;font-weight:500;color:var(--dim)}
+  .sp span{font-size:16px;color:var(--grey);font-variant-numeric:tabular-nums}
+  .sp.sel{color:var(--yellow)} .sp.sel span{color:var(--yellow)}
+  .add{position:absolute;left:96px;bottom:118px;font-size:20px;font-weight:500;color:#fff}
+  .add span,.acts span span{border:1px solid #666;font-size:12px;padding:3px 7px;margin-right:12px;color:var(--dim);vertical-align:2px}
+  .vl{position:absolute;left:566px;top:200px;bottom:120px;width:1px;background:var(--line)}
+  .pn{position:absolute;left:608px;top:200px;width:1124px}
+  .nm{font-size:34px;font-weight:500;display:flex;justify-content:space-between;align-items:baseline}
+  .nm small{font-size:14px;letter-spacing:.09em;color:var(--grey);font-weight:600;margin-left:16px}
+  .acts{display:flex;gap:34px;font-size:24px;font-weight:500}
+  .acts .y{color:var(--yellow)}
+  .pg{display:flex;gap:26px;font-size:22px;font-weight:500;color:var(--grey);margin:0 0 18px;padding-top:16px;height:50px}
+  .pg.th{justify-content:space-between;align-items:flex-start;color:#fff}
+  .pg.th .ck{margin-top:5px!important}
+  th:last-child,td:last-child{padding-right:10px}
+  .fb td:nth-last-child(2),.fb th:nth-last-child(2){padding-right:18px}
+  table.t3 th:first-child,table.t3 td:first-child{width:1px}
+  table.t3 th:nth-child(2),table.t3 td:nth-child(2){width:auto}
+  .hr{border-top:1px solid var(--line);margin-top:22px}
+  .pg .sel{color:#fff;border-bottom:2px solid var(--yellow);padding-bottom:3px}
+  table{border-collapse:collapse;font-size:19px;font-variant-numeric:tabular-nums;width:100%}
+  th{font-size:13px;letter-spacing:.09em;color:var(--grey);font-weight:600}
+  th,td{text-align:left;white-space:nowrap;width:1px;padding:8px 34px 8px 0}
+  th{padding-top:0}
+  td{border-top:1px solid var(--line)}
+  th:first-child,td:first-child{width:auto}
+  td.gr{color:var(--grey)} td.gd{color:var(--yellow)} td.gn{color:rgb(90,200,90)} td.rd{color:rgb(235,80,60)}
+  .two{display:flex;position:relative}
+  .fa{width:520px}.fb{width:520px;margin-left:84px;position:relative}
+  .fb:before{content:"";position:absolute;left:-42px;top:0;height:600px;width:1px;background:var(--line)}
+  .fa table,.fb table{width:100%}
+  .pl{display:inline-block;width:0;height:0;border-left:9px solid var(--grey);border-top:6px solid transparent;border-bottom:6px solid transparent;margin-right:10px}
+  .sb{position:absolute;right:-18px;top:98px;width:4px;height:330px;background:#1c1c1c}.sb i{position:absolute;left:0;top:0;width:4px;height:22%;background:#777}
+  .acts .w{color:var(--dim)}
+  .er{display:flex;align-items:center;justify-content:space-between;height:44px;font-size:20px;font-weight:500;border-top:1px solid var(--line)}
+  .er:first-child{border-top:none}
+  .er .v{color:var(--dim);font-size:18px}
+  .er .x{color:var(--grey);margin-left:22px}
+  .er.in{margin-left:0;font-size:18px;height:38px}
+  .kd{font-size:12px;letter-spacing:.09em;color:var(--grey);font-weight:600;margin-left:14px}
+  .hint{font-size:18px;color:var(--grey);margin-top:16px}
+  .emp{position:absolute;left:608px;top:200px;font-size:24px;font-weight:500}
+
+  .vp{position:absolute;left:96px;top:250px;width:1640px;display:flex}
+  .vf{width:500px}.vf+.vf{margin-left:84px;position:relative}
+  .vf.pv{width:472px}
+  .pvb{height:520px;background:#0d0f0d;border:1px solid var(--line);position:relative;overflow:hidden}
+  .sl i{width:120px!important}
+  .vf+.vf:before{content:"";position:absolute;left:-42px;top:0;height:560px;width:1px;background:var(--line)}
+  .vh{font-size:22px;font-weight:500;color:#fff;height:50px}
+  .sl{display:flex;align-items:center;gap:16px}
+  .sl i{display:block;width:180px;height:2px;background:#555;position:relative}
+  .sl i b{position:absolute;top:-6px;width:4px;height:14px;background:#fff}
+  .sl u{text-decoration:none;border:none;padding:2px 0 2px 10px;font-size:17px;color:#fff;min-width:54px;text-align:right}
+  .sw{display:inline-block;width:12px;height:12px;margin-right:12px;vertical-align:0}
+  .tk{display:flex;gap:22px;font-size:15px;font-weight:600;letter-spacing:.05em;color:var(--grey);align-items:center}
+  .tk .ck{margin-right:8px;width:14px;height:14px}
+  .map{position:absolute;left:96px;top:200px;width:980px;height:760px;background:#0d0f0d;border:1px solid var(--line);overflow:hidden}
+  .mt{position:absolute;left:14px;top:12px}
+  .ma{position:absolute;right:14px;top:12px;display:flex;gap:22px;font-size:15px;font-weight:600;letter-spacing:.05em;color:#fff}
+  .mr{position:absolute;left:1118px;top:200px;width:618px}
+  .lg{display:flex;flex-wrap:wrap;gap:10px 26px;font-size:15px;font-weight:600;letter-spacing:.05em;color:var(--dim);margin-top:26px}
+
+  /* Closing review (author, 2026-12-16): a heading is a band, as the Practice groups; a heading's tick sits in the band; no rule under a band. */
+  .vh{height:28px!important;background:#262626;color:#fff;font-size:14px!important;letter-spacing:.06em;font-weight:600!important;display:flex;align-items:center;justify-content:space-between;padding:0 10px;margin-left:-10px;margin-right:-10px;text-transform:uppercase}
+  .vh .ck{width:14px;height:14px}
+  .vh+.er{border-top:none}
+  .vp{left:106px!important}
+  .pvb{margin:0 -10px}
+  .er.off,.vh.off{opacity:.32}
+
+  .er.lit>div:first-child{color:var(--yellow)}
+  .car{display:inline-block;width:2px;height:20px;background:#fff;margin-left:3px;vertical-align:-3px}
+  .stage.wd{background:linear-gradient(#27313a 0,#3b4a48 46%,#1d251c 46%,#10160f 100%)}
+  .stage.wd .tt,.stage.wd .eh,.stage.wd .tabs,.stage.wd .back,.stage.wd .br{display:none}
+  .ol{text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 0 #000}
+  .title{position:absolute;left:10px;top:9px;font-weight:500;font-size:20px}
+  .title .v{color:#b9b9b9;font-size:15px;margin-left:12px}
+  .md{position:absolute;left:0;right:0;top:9px;text-align:center;font-size:20px;font-weight:600;letter-spacing:.04em}
+  .kl{position:absolute;left:40px;bottom:28px;display:flex;gap:24px;align-items:center}
+  .kl div{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:#fff;letter-spacing:.04em;height:26px;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,1px 1px #000,-1px -1px #000,1px -1px #000,-1px 1px #000}
+  .kl span{background:rgba(0,0,0,.78);text-shadow:none;border:1px solid #999;font-size:14px;padding:2px 8px;color:#fff;letter-spacing:.06em;font-weight:600}
+  .kl i{font-style:normal;color:#cfcfcf;font-weight:500}
+  .tag{font-size:12px;letter-spacing:.09em;color:var(--grey);font-weight:600;margin-left:14px;text-transform:uppercase}
+  .par{color:var(--grey)}
+  .aim{position:absolute;left:984px;top:522px;font-size:18px;font-weight:600;letter-spacing:.02em}
+  .aim i{font-style:normal;color:#cfcfcf;font-weight:500;margin-left:12px;font-size:15px}
+  .xh{position:absolute;left:956px;top:536px;width:8px;height:8px;border-radius:50%;background:#fff;border:1px solid #000}
+  .scene{position:absolute;inset:0}
+</style>
+</head>
+<body>
+<div class="bar"><b>SCREEN</b>
+  <button data-s="now">WORLD: PROPOSED</button>
+  <button data-s="aim">FREECAM: AIM</button>
+  <button data-s="hid">FREECAM: AFTER HIDE</button>
+  <button data-s="only">FREECAM: ONLY</button>
+  <button data-s="wonly">WORLD: ONLY ONE</button>
+  <button data-s="wtoday">FREECAM: TODAY</button>
+  <button data-s="world">WORLD: BEFORE</button>
+</div>
+<div class="note" id="note"></div>
+<div class="wrap" id="wrap"><div class="stage" id="stage">
+  <div class="tt">FOREST OVERLAY<span>V0.24.487</span><b>PRACTICE</b></div><div class="eh">EDIT HUD</div>
+  <div class="tabs" id="tabs"></div>
+  <div id="body"></div>
+  <div class="back"><span>ESC</span>BACK</div><div class="br" id="br"></div>
+</div></div>
+<script>
+var N={
+ now:"Proposed WORLD page. Changed: HIDE takes one shape out, not every shape with that name. Every row names what the shape belongs to in grey before its name, so the cave rock and the lab part are two rows. New under SHOW: Hide black boxes, the game's big black boxes around caves, off by default. Everything else is the T-0451 proposal. Hidden shapes are saved as today.",
+ aim:"Freecam and noclip, with Colliders or Triggers on: the nearest shape under the crosshair lights up and is named beside it. MOUSE 1 hides that one shape, MOUSE 2 brings back the last one hidden, O shows it alone. Three new rows on Settings > KEYS; none of them works on foot. Here the black boxes are hidden and the crosshair is on the cave rock. The white lines are a sketch of the highlight.",
+ hid:"After MOUSE 1: the rock is gone, the count under the mode name says so, and the crosshair now reaches the invisible lab part behind it.",
+ only:"After O: the aimed shape alone, here the lab part. O again ends it; shapes hidden before stay hidden. ONLY is not saved when the game closes.",
+ wonly:"WORLD while one shape is shown alone: ONLY SHOWN replaces LARGEST DRAWN, the x ends it. HIDDEN stays.",
+ wtoday:"For comparison, the same view today: black boxes over half the picture, every shape one colour, nothing says which is which.",
+ world:"For comparison: WORLD as in the T-0451 proposal. HIDE here hides every shape whose name contains the row's name, so 'Collision' takes the rock and the lab part together."
+};
+function seg(a,on){return '<span class="seg">'+a.map(function(x){return '<span'+(x==on?' class="on"':'')+'>'+x+'</span>'}).join('')+'</span>'}
+function er(k,v,off){return '<div class="er'+(off?' off':'')+'"><div>'+k+'</div><div class="v">'+v+'</div></div>'}
+function ck(on){return '<span class="ck'+(on?' on':'')+'" style="margin:0"></span>'}
+function sl(p,n){return '<span class="sl"><i><b style="left:'+p+'%"></b></i><u>'+n+'</u></span>'}
+function sw(c){return '<span class="sw" style="background:'+c+'"></span>'}
+function tabs(on){return ['PRACTICE','VIEWS','100%','SETTINGS','UPDATES'].map(function(t){return '<span'+(t==on?' class="sel"':'')+'>'+t+'</span>'}).join('')}
+function sub(on){return '<div class="sub">'+['WORLD','RUN LINES','REPLAY'].map(function(p){return '<span'+(p==on?' class="sel"':'')+'>'+p+'</span>'}).join('')+'</div>'}
+function pv(svg){return '<div class="vf pv"><div class="vh">PREVIEW</div><div class="pvb"><svg width="472" height="520">'+svg+'</svg></div></div>'}
+var GR='<polygon points="0,520 472,520 330,210 150,210" fill="#141814"/><line x1="150" y1="210" x2="330" y2="210" stroke="#2a332a"/>';
+var BOXA='<rect x="60" y="250" width="120" height="150" fill="none" stroke="rgb(90,200,90)" stroke-width="2"/><polygon points="60,250 95,225 215,225 180,250" fill="none" stroke="rgb(90,200,90)" stroke-width="2"/><polygon points="180,250 215,225 215,375 180,400" fill="none" stroke="rgb(90,200,90)" stroke-width="2"/>';
+var BOXB='<rect x="270" y="300" width="150" height="110" fill="none" stroke="rgb(90,200,90)" stroke-width="2"/><polygon points="270,300 300,278 450,278 420,300" fill="none" stroke="rgb(90,200,90)" stroke-width="2"/><polygon points="420,300 450,278 450,388 420,410" fill="none" stroke="rgb(90,200,90)" stroke-width="2"/>';
+function nm(par,n,size){return (par?'<span class="par">'+par+' / </span>':'')+n+'<span class="kd">'+size+'</span>'}
+var HIDE='<span style="color:#fff">HIDE</span>',X='<span class="x">&times;</span>';
+function left(black){var kc=function(k){return '<span class="acts" style="font-size:18px;align-items:center"><span><span>'+k+'</span></span>'+ck(0)+'</span>'};
+ return '<div class="vf"><div class="vh">MOVE</div>'+er('Freecam',kc('NUM *'))+er('Noclip',kc('NUM -'))+er('Go to','<span style="color:var(--grey)">X Y Z</span>')+'<div class="vh" style="margin-top:26px">SHOW</div>'+er(sw('rgb(90,200,90)')+'Colliders',ck(1))+er(sw('rgb(230,140,50)')+'Triggers',ck(0))+er('Wireframe',ck(0))+er('Behind scenery',seg(['HIDDEN','SHOWN'],'SHOWN'))+er('Draw distance',sl(45,'60 m'))+er('Skip bigger than','<span style="display:flex;gap:18px;align-items:center">'+sl(25,'30 m')+ck(0)+'</span>')+er('Fullbright','<span style="display:flex;gap:18px;align-items:center">'+sl(60,'60')+ck(0)+'</span>')+(black?er('Hide black boxes',ck(1)):'')+'</div>'}
+var S={
+ now:function(){return ['VIEWS',sub('WORLD')+'<div class="vp" style="top:236px">'+left(1)+'<div class="vf"><div class="vh" style="height:44px">LARGEST DRAWN</div>'+er(nm('Cave_10_Collision','Collision','212 m'),HIDE)+er(nm('EndCollision','Collision','64 m'),HIDE)+er(nm('Cave_10','WaterVolume','40 m'),HIDE)+'<div class="vh" style="margin-top:26px;height:44px">HIDDEN</div>'+er(nm('Cave_09_Collision','Collision','188 m'),X)+er(nm('Terrain','TerrainBounds','4096 m'),X)+'</div>'+pv(GR+BOXA+BOXB)+'</div>','']},
+ wonly:function(){return ['VIEWS',sub('WORLD')+'<div class="vp" style="top:236px">'+left(1)+'<div class="vf"><div class="vh" style="height:44px">ONLY SHOWN</div>'+er(nm('EndCollision','Collision','64 m'),X)+'<div class="vh" style="margin-top:26px;height:44px">HIDDEN</div>'+er(nm('Cave_10_Collision','Collision','212 m'),X)+er(nm('Terrain','TerrainBounds','4096 m'),X)+'</div>'+pv(GR+BOXB)+'</div>','']},
+ world:function(){return ['VIEWS',sub('WORLD')+'<div class="vp" style="top:236px">'+left(0)+'<div class="vf"><div class="vh" style="height:44px">LARGEST DRAWN</div>'+er('Collision <span class="kd">212 m</span>',HIDE)+er('WaterVolume <span class="kd">40 m</span>',HIDE)+'<div class="vh" style="margin-top:26px;height:44px">HIDDEN</div>'+er('TerrainBounds',X)+'</div>'+pv(GR+BOXA+BOXB)+'</div>','']},
+ aim:function(){return ['',scene({rock:2})+hud([['MOUSE 1','HIDE'],['MOUSE 2','UNDO',0,1],['O','ONLY']],'Cave_10_Collision / Collision',''),'']},
+ hid:function(){return ['',scene({aim:1})+hud([['MOUSE 1','HIDE'],['MOUSE 2','UNDO'],['O','ONLY']],'EndCollision / Collision','1 HIDDEN'),'']},
+ only:function(){return ['',scene({aim:1})+hud([['MOUSE 1','HIDE'],['MOUSE 2','UNDO'],['O','ONLY OFF']],'EndCollision / Collision','ONLY &nbsp; 1 HIDDEN'),'']},
+ wtoday:function(){return ['',scene({rock:1,black:1})+hud([],'',''),'']}
+};
+function hud(extra,label,st){var k=[['ESC','DONE'],['W A S D','FLY'],['Q E','DOWN / UP'],['SHIFT','FAST'],['CTRL','SLOW'],['SCROLL','SPEED','12']].concat(extra);
+ return '<div class="title ol">FOREST OVERLAY<span class="v">V0.24.487</span></div><div class="md ol">FREECAM'+(st?'<div style="font-size:15px;color:#cfcfcf;margin-top:6px">'+st+'</div>':'')+'</div><div class="xh"></div>'+(label?'<div class="aim ol">'+label+'</div>':'')+'<div class="kl">'+k.map(function(x){return '<div'+(x[3]?' style="opacity:.4"':'')+'><span>'+x[0]+'</span>'+x[1]+(x[2]?'<i>'+x[2]+'</i>':'')+'</div>'}).join('')+'</div>'}
+// The sample view: a cave rock's collision mesh (left and centre), the lab's invisible collision behind it
+// (a corridor and platforms, right of centre), the game's black boxes (upper right).
+function scene(o){var s='<svg class="scene" width="1920" height="1080"><defs><radialGradient id="cv" cx="50%" cy="55%" r="70%"><stop offset="0" stop-color="#2a2f2b"/><stop offset="1" stop-color="#0b0d0c"/></radialGradient></defs><rect width="1920" height="1080" fill="url(#cv)"/>';
+ var G='rgb(90,200,90)',seed=7;function rnd(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff}
+ if(o.rock){var P=[],cols=17,rows=10;for(var r=0;r<=rows;r++){P.push([]);for(var c=0;c<=cols;c++)P[r].push([40+c*78+(rnd()-.5)*52,150+r*82+(rnd()-.5)*50])}
+  var d='';for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){var cx=(c-8)/9,cy=(r-5)/5.5;if(cx*cx+cy*cy>1.02+rnd()*.25)continue;var a=P[r][c],b=P[r][c+1],e=P[r+1][c+1],f=P[r+1][c];d+='M'+a[0].toFixed(0)+' '+a[1].toFixed(0)+'L'+b[0].toFixed(0)+' '+b[1].toFixed(0)+'L'+e[0].toFixed(0)+' '+e[1].toFixed(0)+'L'+f[0].toFixed(0)+' '+f[1].toFixed(0)+'ZM'+a[0].toFixed(0)+' '+a[1].toFixed(0)+'L'+e[0].toFixed(0)+' '+e[1].toFixed(0)}
+  s+='<path d="'+d+'" fill="none" stroke="'+(o.rock==2?'#fff':G)+'" stroke-width="'+(o.rock==2?1.8:1.3)+'" opacity=".8"/>'}
+ var lc=o.aim?'#fff':G,lw=o.aim?3:2;
+ function box(x,y,w,h,dx,dy){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/><polygon points="'+x+','+y+' '+(x+dx)+','+(y-dy)+' '+(x+w+dx)+','+(y-dy)+' '+(x+w)+','+y+'"/><polygon points="'+(x+w)+','+y+' '+(x+w+dx)+','+(y-dy)+' '+(x+w+dx)+','+(y+h-dy)+' '+(x+w)+','+(y+h)+'"/>'}
+ s+='<g fill="'+(o.aim?'rgba(255,255,255,.05)':'none')+'" stroke="'+lc+'" stroke-width="'+lw+'">'+box(820,470,420,170,150,90)+box(1240,520,300,26,90,54)+box(1560,440,200,26,70,42)+box(1100,700,260,24,80,48)+'<path d="M820 470 L640 600 L640 760 L820 640 M640 760 L1060 760 L1240 640"/></g>';
+ if(o.black)s+='<polygon points="1010,0 1920,0 1920,700 1420,640 1080,560" fill="#000"/><polygon points="0,0 520,0 420,330 0,420" fill="#000"/>';
+ return s+'</svg>'}
+function show(s){if(!S[s])s='now';var w=s=='aim'||s=='hid'||s=='only'||s=='wtoday';document.getElementById('stage').classList.toggle('wd',w);var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')==s);
+ document.getElementById('note').textContent=N[s];var r=S[s]();document.getElementById('tabs').innerHTML=tabs(r[0]);document.getElementById('body').innerHTML=r[1];document.getElementById('br').innerHTML=r[2]||'';location.hash=s}
+function fit(){var w=document.getElementById('wrap'),k=w.clientWidth/1920;document.getElementById('stage').style.transform='scale('+k+')';w.style.height=(1080*k)+'px'}
+var bs=document.querySelectorAll('.bar button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){show(this.getAttribute('data-s'))};
+window.onresize=fit;fit();show((location.hash||'#now').slice(1));
+</script>
+</body>
+</html>
