@@ -337,6 +337,18 @@ def check_compare(base, headed):
             page.wait_for_timeout(500)
             marked.append(frame())
             problems = compare_problems(before, after, marked)
+            # Stepped while playing: the frame said is the one on screen.
+            page.keyboard.press("Space")
+            until("the videos did not play on", lambda v: all(x["state"] == 1 for x in v))
+            page.wait_for_timeout(700)
+            for _ in range(3):
+                page.locator(".cfacts .steps button").nth(2).click()
+            page.wait_for_timeout(100)   # drawn on the next frame
+            said = frame()
+            page.wait_for_timeout(900)
+            shown = int(videos()[0]["time"] * 60)
+            if said != shown or frame() != shown:
+                problems.append("stepped while playing: said frame %d, then %d, on screen %d" % (said, frame(), shown))
             # No starts yet, 60 and 30 fps: stepped together they keep their offset.
             page.goto(base + "/compare?a=plays-fine0~60&b=stalls-once~30", timeout=WAIT_PAGE * 1000)
             page.wait_for_selector(".vid iframe >> nth=1")

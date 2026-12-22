@@ -71,6 +71,7 @@ class YtPlayer {
     this.state = -1; this.time = 0; this.at = performance.now(); this.rate = 1; this.duration = 0;
     this.heard = false; this.up = false; this.error = null; this.silent = false; this.hold = 0;
     this.first = 0; this.cueing = false; this.cueUntil = 0;
+    this.placed = false;   // asked to stand still at `time`: the clock does not run on until it has paused
   }
   /// Shows the video, paused at t (seconds) once the player is up.
   load(id, t) {
@@ -113,7 +114,7 @@ class YtPlayer {
       this.up = true;
       // A loaded video shows no frame until it has played: play it muted
       // from there (browsers allow that) and pause on the first frame.
-      this.cueing = "play"; this.cueUntil = performance.now() + 5000;
+      this.cueing = "play"; this.cueUntil = performance.now() + 20000;
       this.cmd("mute"); this.seek(this.first); this.cmd("playVideo");
     }
     if (m.event === "onError") this.error = YT_ERRORS[info] || "YouTube could not play this video (error " + info + ").";
@@ -134,11 +135,12 @@ class YtPlayer {
     if (s === this.state) return;
     const before = this.state;
     this.time = this.now(); this.at = performance.now(); this.state = s;
+    if (s === 2 || s === 0) this.placed = false;
     if (!this.cueing) return;
     // Cueing: paused once it played, then back to the exact frame.
     // (Not when it was blocked and the viewer pressed play much later. A slow
     // one that began to load in time is still cueing.)
-    if (before !== 3 && performance.now() > this.cueUntil) this.uncue();
+    if (this.cueing === "play" && before !== 3 && performance.now() > this.cueUntil) this.uncue();
     else if (s === 1 && this.cueing === "play") { this.cueing = "pause"; this.cmd("pauseVideo"); }
     else if (s === 2 && this.cueing === "pause") { this.uncue(); this.seek(this.first); }
   }
@@ -147,16 +149,16 @@ class YtPlayer {
   get ready() { return this.heard && !this.error; }
   /// Playing for the viewer: not the moment that shows the first frame.
   get playing() { return this.state === 1 && !this.cueing; }
-  now() { return this.state === 1 ? this.time + (performance.now() - this.at) / 1000 * this.rate : this.time; }
+  now() { return this.state === 1 && !this.placed ? this.time + (performance.now() - this.at) / 1000 * this.rate : this.time; }
   seek(t) {
     t = Math.max(0, this.duration > 0 ? Math.min(t, this.duration) : t);
     this.time = t; this.at = performance.now(); this.hold = this.at + 600;
     this.cmd("seekTo", t, true);
   }
-  play() { this.uncue(); this.cmd("playVideo"); }
+  play() { this.uncue(); this.placed = false; this.cmd("playVideo"); }
   pause() { this.uncue(); this.cmd("pauseVideo"); }
   /// Paused at t. A video that never played starts when it is sought, hence the second pause.
-  place(t) { this.pause(); this.seek(t); if (this.state !== 2) this.cmd("pauseVideo"); }
+  place(t) { this.pause(); this.seek(t); this.placed = this.state !== 2; if (this.state !== 2) this.cmd("pauseVideo"); }
   setRate(r) { this.cmd("setPlaybackRate", r); }
 }
 
@@ -171,7 +173,8 @@ class YtPlayer {
 /// chase itself. Only the side that is ahead is ever held, so the two can
 /// never both be waiting for each other.
 class PairSync {
-  static HOLD = 0.06;   // hold the side ahead by more than this (s of video time)
+  static HOLD = 0.06;   // hold the side ahead by more than this (s at 1x)
+  static LOOSE = 0.2;   // holds in quick succession loosen that up to this: a small offset beats a stutter
   static JUMP = 1.5;    // a video that moves this much by itself was moved in its own controls
 
   constructor() { this.mode = "paused"; this.P = []; this.rate = 1; this.onJump = null; }
@@ -182,7 +185,7 @@ class PairSync {
     this.P = list.map(x => x.player);
     this.refs = list.map(x => x.ref);
     this.sides = this.P.map(() => ({ want: "pause", askedAt: now, ran: false, settled: 0, held: false, lead: 0.12, resumeAt: 0, readySince: 0, last: null }));
-    this.since = now; this.lastTick = now;
+    this.since = now; this.lastTick = now; this.slack = PairSync.HOLD; this.heldAt = -1e9;
     const moved = list.filter(x => x.to !== null);
     if (!moved.length) return this.go(now);
     this.P.forEach((p, i) => { if (list[i].to !== null) p.place(list[i].to); else p.pause(); });
@@ -240,7 +243,11 @@ class PairSync {
             if (s.resumeAt) { s.lead = s.lead * 0.6 + Math.min(1, (now - s.resumeAt) / 1000) * 0.4; s.resumeAt = 0; }
           }
           s.settled = s.settled || now;
-          if (other && ahead > PairSync.HOLD && now - s.settled > 300 && o.want === "play") { this.ask(i, "pause", now); s.held = true; }
+          if (other && ahead > this.slack * Math.max(1, this.rate) && now - s.settled > 300 && o.want === "play") {
+            if (now - this.heldAt < 3000) this.slack = Math.min(PairSync.LOOSE, this.slack * 1.5);
+            this.heldAt = now;
+            this.ask(i, "pause", now); s.held = true;
+          }
         } else {
           s.settled = 0;
           // Paused by the viewer in the video itself: it had been playing since we asked.
@@ -249,8 +256,9 @@ class PairSync {
           if (p.state !== 3 && !s.ran && now - s.askedAt > 2000) { s.resumeAt = 0; this.ask(i, "play", now); }
         }
       } else if (s.held) {
-        // Held: go once the other is nearly here, and only while it moves.
-        if (p.state === 2 && other.state === 1 && ahead <= s.lead * this.rate) { s.held = false; this.ask(i, "play", now); s.resumeAt = now; }
+        // Held: go once the other is nearly here, and only while it moves. Never so
+        // early that a quick start would have it held again.
+        if (p.state === 2 && other.state === 1 && ahead <= Math.min(s.lead, this.slack) * this.rate) { s.held = false; this.ask(i, "play", now); s.resumeAt = now; }
         else if (p.state === 1 && now - s.askedAt > 1000) this.ask(i, "pause", now);   // the pause got lost
       }
     }

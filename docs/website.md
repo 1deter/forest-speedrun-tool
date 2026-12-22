@@ -1150,13 +1150,14 @@ played next to each other. Site only, no plugin change.
 - **Keeping the two together: `PairSync`, by waiting only** (T-1279's
   prototype; the old page's re-seeks set the two chasing each other). While
   playing, nothing is ever sought: the side ahead by 60 ms pauses until the
-  other is nearly there. Lining up (a skip, a split, the bar) pauses both,
+  other is nearly there (holds in quick succession loosen that up to 200 ms,
+  so uneven players do not stutter). Lining up (a skip, a split, the bar) pauses both,
   seeks, waits until neither buffers for 0.3 s, then starts both. A pause in
   a video's own controls pauses both; a jump there stops both (PLAY lines
   them up again). SYNCING shows on a wait over a second. A video refused or not answering
   leaves the other one usable. It runs on a 50 ms
   timer, not rAF: a hidden tab stops frames. Measured on simulated players
-  (3 minutes, five networks): 0 seeks, 16 to 24 ms apart, against up to 5.5
+  (3 minutes, five networks): 0 seeks, 30 to 54 ms apart, against up to 5.5
   seeks and 41 to 84 ms before. `site-smoke.py` plays two stand-in videos
   (`compare-player.html`), one stalling, and fails on any seek while playing.
 - **Frame-exact like the retiming tools:** the frame at time t is
