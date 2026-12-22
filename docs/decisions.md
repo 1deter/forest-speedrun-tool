@@ -2461,9 +2461,10 @@ or a setting a runner sees.
   and the site ignores them until its replay wants them.
 
 **What is recorded.**
-- **Who:** cannibals and mutants (`activeCannibals`), then babies, animals
-  and the boss as each list is confirmed on the PC. The first build reads
-  cannibals and `SceneTracker.EndgameBoss`, the two already confirmed.
+- **Who:** cannibals and mutants (`activeCannibals`), babies
+  (`activeBabies`) and the boss (`SceneTracker.EndgameBoss`): the first
+  build reads these three. Animals follow once their list is confirmed on
+  the PC.
 - **Within what distance:** in at 60 m from the player, out at 75 m (so one
   standing at the edge is not started and stopped), the 16 nearest at
   most; the boss always, whatever the distance (a dodge carries her 28-55 m,
@@ -2483,8 +2484,9 @@ or a setting a runner sees.
   An attack is not its own record: it is the animator state the cannibal
   is in, and the hit on the player is already an `e|` marker.
 - **How it looks:** the prefab's name, its scale, which of its renderers
-  are shown, their materials and the blend shape weights, once (a skinny,
-  a pale or a leader is the same prefab dressed by messages).
+  are shown, their materials and the blend shape weights, read once a
+  renderer is on (a skinny, a pale or a leader is the same prefab dressed
+  by messages); the boss's is read on and each change kept.
 - **Breaks:** one line at `BreakWoodSimple.CutDown` (once per panel: it
   runs twice, game-notes *Cave wooden panels*): time, place, the panel's
   index in `CoopWoodPlanks.Planks`, and who was within 4 m (the nearest
@@ -2619,6 +2621,22 @@ fade (6-7 ms to build). What it changed:
 - Not checked: one fade around `idle1` was 103 cm off for at least a
   frame, when exactly the scale changes, the boss through a real run's
   door and cutscene.
+
+**Keeping live enemies out of a replay (step 8, PC 2026-12-22, notes on
+`claude/project-thread-d7gqup`): works.** `Cheats.NoEnemies = true` plus
+`mutantController.removeAllEnemies()` removed 13 cannibals and 6 babies
+within 1 s, none came back in 21 s, and restoring the savestate brought
+the 13 back in their places. Not tried in a cave, at night or in a fight.
+The run report re-reads `Cheats` every second: the playback sets the
+switch only inside WATCH (never in a run) and puts the old value back,
+and the build checks that nothing is marked by it.
+
+**Still to see on the PC for the recording** (the fourth check's notes,
+from the code): a run that ends on the kill itself may stop before the
+dead enemy's last reading; whether a pooled despawn resets health before
+the body's last reading is taken; whether the boss's health is found
+from `girl_base` (the log line `Replay actors: the boss is followed`
+says).
 
 **What the PC has to read or try** (sent to the coordinator 2026-12-22;
 answers go to game-notes, then T-1075 is built):
