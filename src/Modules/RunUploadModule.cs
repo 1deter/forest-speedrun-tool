@@ -688,7 +688,7 @@ namespace ForestOverlay.Modules
                     if (SiteProtocol.Field(body, "startstate") == "wanted") QueueStartState(text);
                     break;
                 case UploadOutcome.Refused:
-                    if (IsSpotOnly(text))   // no run to keep: the next edit or run sends the spot again
+                    if (IsSpotOnly(text))   // no run to keep: the next edit sends the spot again
                     {
                         TryDelete(path);
                         _nextTry = 0f;

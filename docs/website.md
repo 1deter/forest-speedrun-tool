@@ -215,9 +215,10 @@ also holds the queue's state and Delete my runs (DELETE
 - **A runner's own spot** appears by itself under "Runners' spots" with
   its first uploaded run (the upload carries the segment).
 - **The spot's owner** is the runner who first uploaded a run on it
-  (`routes.owner`, 2026-09-27): shown as "by <name>", and only their
-  later uploads change its name, category and description (maks: a
-  rename in game did not reach the site). The game sends the owner's
+  (`routes.owner`, 2026-09-27): shown as "by <name>", and only they
+  change its name, category and description (maks: a rename in game did
+  not reach the site): by a sent edit, or by a run on zones the site has
+  not seen; until the first sent edit any run of theirs does. The game sends the owner's
   edits by themselves (T-1287): a `.foseg` with **no `[attempt]`** to
   `POST /api/runs` changes a spot that is here and theirs (`Runs.SendSpot`,
   answer `spot: "taken"`; else 422, so it never adds one). `routes.sent`
