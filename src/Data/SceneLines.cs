@@ -6,10 +6,10 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     // The part of Data/AttemptLines that writes how the runner and the world
     // looked (T-1292): what the held things did, clothes and wounds, weapon
-    // upgrades, the screen's effects, clock and weather, what changed in the
+    // upgrades, what a held thing shows, the screen's effects, clock and weather, what changed in the
     // world and its moving parts. One line a call with a cursor per list,
     // while the run is still recorded, as Data/ReplayLines does; the formats
-    // stand at the top of HeldFxTrack, BodyLookTrack, HeldUpgradeTrack,
+    // stand at the top of HeldFxTrack, BodyLookTrack, HeldUpgradeTrack, HeldViewTrack,
     // ScreenFxTrack, SkyTrack, WorldSet, PartSet.
     //
     // All of these lists only grow, and a key in them stays as it is (a
@@ -20,12 +20,13 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     internal sealed class SceneLines
     {
-        internal const int Sections = 7;
+        internal const int Sections = 8;
 
         private readonly Attempt _a;
         private readonly ReplayLines.Kind _parts = new ReplayLines.Kind();
         private readonly List<int> _sky = new List<int>();   // per value of the sky, its keys written
-        private int _fxParts, _fxKeys, _names, _lookParts, _looks, _skin, _upgrades, _screen, _skyLine, _weather, _marks, _partKeys;
+        private int _fxParts, _fxKeys, _names, _lookParts, _looks, _skin, _upgrades, _screen, _skyLine, _weather, _marks, _partKeys, _maps, _films, _clip;
+        private readonly List<int> _clips = new List<int>();   // per held animator, its keys written
 
         internal SceneLines(Attempt attempt) { _a = attempt; }
 
@@ -41,6 +42,7 @@ namespace ForestOverlay.Data
                 case 3: return _a.Screen != null && Screen(to, _a.Screen);
                 case 4: return _a.Sky != null && Sky(to, _a.Sky);
                 case 5: return _a.World != null && Mark(to, _a.World);
+                case 6: return an != null && an.View != null && View(to, an.View);
                 default: return _a.Parts != null && Part(to, _a.Parts, ref idle);
             }
         }
@@ -128,6 +130,36 @@ namespace ForestOverlay.Data
         private static bool Together(HeldUpgradeTrack.Entry a, HeldUpgradeTrack.Entry b)
         {
             return a.T == b.T && a.Piece != null && string.Equals(a.Holder, b.Holder) && string.Equals(a.Piece.Name, b.Piece.Name);
+        }
+
+        private bool View(RunText to, HeldViewTrack view)
+        {
+            if (_maps < view.Maps.Count)
+            {
+                HeldMap m = view.Maps[_maps++];
+                V(F(F(to.Append("hm"), m.T), m.Z), m.Place).Append('|');
+                for (int i = 0; i < m.Drawn.Length; i++)
+                    for (int b = 28; b >= 0; b -= 4) to.Append("0123456789abcdef"[(int)(m.Drawn[i] >> b & 15)]);
+                to.End();
+                return true;
+            }
+            if (_films < view.Films.Count)
+            {
+                HeldFilm f = view.Films[_films++];
+                F(to.Append("hv"), f.T).Append('|').Append(Name(f.Path)).End();
+                return true;
+            }
+            while (_clips.Count < view.Clips.Count) _clips.Add(0);
+            for (; _clip < view.Clips.Count; _clip++)
+            {
+                HeldClips c = view.Clips[_clip];
+                if (_clips[_clip] >= c.Track.Keys) continue;
+                ClipKey k = c.Track.Clips[_clips[_clip]++];
+                F(F(to.Append("ha"), k.T).Append('|').Append(Name(c.Key)).Append('|').Append(Name(k.State)), k.At).Append('|').Fixed(k.Rate, 5).End();
+                return true;
+            }
+            _clip = 0;
+            return false;
         }
 
         private bool Screen(RunText to, ScreenFxTrack track)

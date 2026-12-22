@@ -70,6 +70,7 @@ namespace ForestOverlay.Data
         public BodyLookSample Look;
         /// What is stuck on the held weapons (null = not read).
         public HeldUpgradeSample Upgrades;
+        public HeldViewSample View;
 
         public void Size(int layers, string[] floatNames)
         {
@@ -130,6 +131,8 @@ namespace ForestOverlay.Data
         public BodyLookTrack Look;
         /// Feathers, teeth and so on on the weapons (T-1189); null = none recorded.
         public HeldUpgradeTrack Upgrades;
+        /// The held things' own animations, the map's squares, the film (T-1218); null = none recorded.
+        public HeldViewTrack View;
 
         // Recording.
         private readonly AnimLayerState[] _prev;
@@ -241,6 +244,11 @@ namespace ForestOverlay.Data
             {
                 if (Look == null) Look = new BodyLookTrack();
                 Look.Add(t, s.Look);
+            }
+            if (s.View != null)
+            {
+                if (View == null) View = new HeldViewTrack();
+                View.Add(t, s.View);
             }
             if (s.Upgrades != null && s.Upgrades.Count > 0)
             {

@@ -3470,6 +3470,13 @@ finish counts as a new best.
   Where the runner had no dial (book, cutscene) there is none. A run from
   before has the bars without marks. The `Cold` value is now the game's
   `IsCold`; before, it never changed.
+- **What a held thing shows** (T-1218; how: thread's choice): the squares and
+  the pin of the map, the camcorder's film, and the animator any held model has
+  of its own (the camcorder's lid, a bow). Which drawing it is and which pieces
+  of the map there are come with the model's material and parts, recorded
+  since T-1183 / T-1184. The engine can only play a film from its start (IL):
+  one the replay runs into plays, muted, at its own speed; one the bar is
+  dragged into stands on its first picture until it ends or the next begins.
 - **The black screen** (asleep, knocked out, dead) is shown in first person
   only: from outside there is something to see.
 - **Never left behind:** `Game/WorldPace` lets go by itself when the replay

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-330 prefixes from 1664 log calls.
+331 prefixes from 1671 log calls.
 
 ## `ActionRecorder`
 
@@ -969,6 +969,17 @@ Written by HeldFx.cs, HeldFxCopy.cs, HeldSound.cs; info / warning.
 - info `Held lights: <track.Parts.Count> parts and <track.Keys.Count> changes in the run, <..>`
 - warning `Held lights: no fire to show on <live.name>.`
 - warning `Held lights: the sound <path> did not start (<..>).`
+
+## `Held things`
+
+Meaning: What the things in the hands show in a replay (T-1218): how many of their own animations, map changes and films the run has, and what was not found on the copy; a warning at the start of a run names the members of the game that are missing.
+Written by HeldView.cs, HeldViewCopy.cs; info / warning.
+
+- warning `Held things: not found, so what they show may not be recorded:<missing>.`
+- warning `Held things: what they show is not recorded until the next load (<..> <ex.Message>).`
+- info `Held things: <_moving.Count> of <track.Clips.Count> animated, <track.Maps.Count> changes of the map, <track.Films.Count> of the film<..>.`
+- warning `Held things: the copy's show nothing of the run's (<..> <ex.Message>).`
+- warning `Held things: the film <path> was not found.`
 
 ## `Hide behind walls`
 
@@ -2348,10 +2359,12 @@ Meaning: The time of day, weather and wind of a replay (T-1212): what is held as
 Written by NightSwap.cs, SkyReader.cs, SkyStage.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
 
 - warning `Replay sky: a night may look too dark, not found:<missing>.`
+- warning `Replay sky: the watcher's own night or day sounds go on, not found:<..>.`
 - warning `Replay sky: not found, left out:<missing>.`
 - info `Replay sky: <..> (clock <..>, weather <..>, wind <..>, sway <..>).`
 - warning `Replay sky: not all put back:<failed>`
 - info `Replay sky: the clock, the weather and the wind are the game's again.`
+- warning `Replay sky: the moon keeps its own strength, TheForestAtmosphere.MoonBrightness not found.`
 - warning `Replay sky: stopped, a frame failed: <..>: <e.Message>`
 - warning `Replay sky: recording stopped, a reading failed: <..>: <e.Message>`
 

@@ -3560,6 +3560,21 @@ held at 87.5, only the light override at the run's time) against live.
 Read for the replays (T-1211 to T-1215; used by `Game/PartTable`). The full
 notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
 
+- **What a held thing shows** (T-1218; used by `Game/HeldView`):
+  - Timmy's drawings are one model; the picture is its own renderer's
+    `sharedMaterial`, `Prefabs.Instance.TimmyDrawingsMats[last of
+    DrawingsInventoryItemView._ids]`.
+  - The map: `CaveMapDrawer` (an object of its own under the player) colours
+    the corners of `_targetMeshFilter`'s mesh (`_colors`; walked by =
+    `_toColor`) and moves `_playerPositionPin`: x 0.5 to -0.5 over `_mapXmin`
+    to `_mapXmax`, y -0.5 to 0.5 over `_mapZmin` to `_mapZmax`; `_mapZmin` is
+    -1178.557 in caves, -1708 outside. Pieces: `MapInventoryItemView`, which
+    also moves the held model.
+  - The camcorder: `TheForest.Items.Special.CamCorderControler` (private static
+    `_instance`), `_videoPlayer` puts a `MovieTexture` from `Resources`
+    (`_tapesInfo[_loadedTapeIndex]._path`) in `_targetMaterial`'s
+    `_EmissionMap`; the sound is an FMOD event apart. A `MovieTexture` has
+    play, pause and stop, no time.
 - **A clothing pickup** is `TheForest.Player.Clothing.ClothingPickup` (its full
   name; `Game/WorldWatch` finds it by that); it ends by its own `DoDestroy`,
   not `PickUp`'s.
