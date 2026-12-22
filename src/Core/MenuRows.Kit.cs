@@ -435,6 +435,16 @@ namespace ForestOverlay.Core
         /// The typed value's whole text is selected (Ctrl+A) in the edit that took the last key.
         private static bool AllSelectedNow { get { return _lastEdit != null && _lastEdit.Active && _lastEdit.AllSelected; } }
 
+        // The press of Esc that ended a typed value: IMGUI hands it out a frame before the game's own
+        // read sees it, which then found nothing typing and closed the whole overlay (T-0451, PC check).
+        private static int _escEndedAt = -100;
+
+        /// This Esc has ended a typed value already: nothing else may act on it.
+        public static bool EscEndedTyping { get { return OptionRows.Fresh(_escEndedAt, Time.frameCount, 2); } }
+
+        /// Esc has left a level of the window some other way (a typed value, a page): the same press ends there.
+        public static void NoteEscUsed() { _escEndedAt = Time.frameCount; }
+
         /// The typing keys of `edit` from this event: Enter, ESC, Backspace and letters, each used;
         /// Ctrl+A selects the whole text (T-1005, author QA 2026-12-19 #17).
         public static CaretEdit.Result TypeKeys(CaretEdit edit)
@@ -448,6 +458,7 @@ namespace ForestOverlay.Core
             bool enter = e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter;
             CaretEdit.Result r = edit.Key(enter, e.keyCode == KeyCode.Escape, e.keyCode == KeyCode.Backspace, e.character);
             if (r != CaretEdit.Result.None || e.keyCode != KeyCode.None) e.Use();   // a typed value takes the keyboard
+            if (r == CaretEdit.Result.Cancel) _escEndedAt = Time.frameCount;
             return r;
         }
 
@@ -726,6 +737,56 @@ namespace ForestOverlay.Core
             if (typing && CaretOn) Fill(new Rect(x + tw + 2f, y + k.H * 0.5f - k.Label * 0.6f, 2f, k.Label * 1.2f), Yellow);
             y += k.H;
             return res;
+        }
+
+        /// How a CoordsRow's typing went this event.
+        public enum LineEnd { None, Enter, Away }
+
+        /// Views > WORLD's Go to (T-0451): the label, `hint` in grey at the right until the row is
+        /// clicked, then typed or pasted (Ctrl+V) coordinates (Data/GoToText); only a number's
+        /// letters are taken. `text` is the kept text, written on a click elsewhere (ESC leaves it; while
+        /// it types the text now is TypingText(label)).
+        /// Enter leaves it typing: the caller ends it (KeepTyping) once the text could be used.
+        /// `bad` draws it red. `label` is the row's identity.
+        public static LineEnd CoordsRow(float x, ref float y, float w, RowLook k, GUIContent label, GUIContent hint, ref string text, bool bad, bool off, out bool typing)
+        {
+            LineEnd end = LineEnd.None;
+            typing = _kitEdit.Active && ReferenceEquals(_kitOwner, label);
+            if (typing)
+            {
+                _kitSeen = Time.frameCount;
+                Event e = Event.current;
+                if (Pressed || off) { text = KeepTyping(label); typing = false; end = LineEnd.Away; }
+                else if (e != null && e.type == EventType.KeyDown)
+                {
+                    bool ctrl = (e.control || e.command) && !e.alt;   // AltGr = Ctrl+Alt types
+                    if (ctrl && e.keyCode == KeyCode.V)
+                    {
+                        _kitEdit.Put(GoToText.Paste(_kitEdit.AllSelected ? "" : _kitEdit.Text, GUIUtility.systemCopyBuffer));
+                        CaretKey();
+                        e.Use();
+                    }
+                    else if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { end = LineEnd.Enter; e.Use(); }
+                    else if (!ctrl && e.character >= ' ' && !GoToText.Takes(e.character)) e.Use();
+                    else if (TypeKeys(_kitEdit) == CaretEdit.Result.Cancel) { CancelTyping(); typing = false; }
+                }
+            }
+            string now = typing ? _kitEdit.Text : text;
+            x += k.Pad; w -= k.Pad * 2f;
+            Rect row = new Rect(x, y, w, k.H);
+            RowLine(x, y, w);
+            Memo m = MemoOf(label);
+            if (!ReferenceEquals(m.Text, now)) { m.Text = now; m.Shown.text = now; }
+            bool empty = now.Length == 0, hot = !off && !typing && Hot(row);
+            float lw = Width(label, k.Label, false);
+            Text(new Rect(x, y, lw, k.H), label, k.Label, TextAnchor.MiddleLeft, off ? Faint : typing ? Yellow : White, false);
+            Rect v = new Rect(x + lw + 16f, y, Mathf.Max(0f, w - lw - 16f - Right(k)), k.H);
+            if (empty) Text(new Rect(v.x, v.y, v.width - (typing ? 7f : 0f), v.height), hint, k.Value, TextAnchor.MiddleRight, off ? Faint : hot ? Hover : Grey, false);
+            bool hit = (typing || !empty) && Value(v, m.Shown, k.Value, typing, off, bad);
+            if (!typing && !off && Click(row)) hit = true;
+            if (hit) KitBegin(label, text, false, GoToText.Max);
+            y += k.H;
+            return end;
         }
 
         // --- actions and keys ------------------------------------------------------------------

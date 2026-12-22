@@ -245,7 +245,7 @@ namespace ForestOverlay.Modules
             bool live = editing || !Cursor.visible;
             if (_capturing) CaptureKey();
             TrackEditorClicks(editing);
-            if (!editing && ReplayInputs()) return;
+            if (ReplayInputs()) return;   // Edit HUD over a replay too: never the live keys (T-0971)
             // a key remap (Settings > KEY REMAPS) lights the key of the action it performs (T-1008)
             if (_controls == null) _controls = Host.Find<GameControlsModule>();
             bool extras = live && !editing && _controls != null && _controls.HasBindings;
@@ -264,25 +264,21 @@ namespace ForestOverlay.Modules
         // In a replay (T-0783; ui-pass *For the builders*: "the input overlay shows only the
         // inputs the recorded run pressed, in the viewer's Edit HUD look"): each key lights when
         // the watched run held the game action that key stands for (GameActions.ReplayHeld, set by
-        // the replay), and a key whose actions the run never pressed is not drawn. False when no
-        // replay plays its keys (then the raw keys as always).
+        // the replay), and a key whose actions the run never pressed is not drawn. The raw keys
+        // are never read while a replay plays (T-0971): no recorded inputs, or the game's actions
+        // not read, draws no key. False when no replay plays (then the raw keys as always).
         private bool ReplayInputs()
         {
-            Func<int, int, bool> held = GameActions.ReplayHeld;
-            if (held == null || Ctx.Replay == null || !Ctx.Replay.On) { _replayCells = false; return false; }
+            if (Ctx.Replay == null || !Ctx.Replay.On) { _replayCells = false; return false; }
             GameActions.Ensure(Ctx.Log);
-            if (!GameActions.Ready) { _replayCells = false; return false; }
+            Func<int, int, bool> held = GameActions.Ready ? GameActions.ReplayHeld : null;
             Func<int, int, bool> pressed = GameActions.ReplayPressed;
             for (int i = 0; i < _cells.Count; i++)
             {
                 Cell c = _cells[i];
-                EnsureActs(c);
-                bool down = false, used = false;
-                for (int j = 0; j < c.ActN; j++)
-                {
-                    if (held(c.Acts[j], c.Signs[j])) down = true;
-                    if (pressed == null || pressed(c.Acts[j], c.Signs[j])) used = true;
-                }
+                if (held != null) EnsureActs(c);
+                bool down, used;
+                ReplayKeyMap.Light(held, pressed, c.Acts, c.Signs, c.ActN, out down, out used);
                 c.Down = down;
                 c.Unused = !used;
             }
@@ -382,12 +378,12 @@ namespace ForestOverlay.Modules
                 if (name.StartsWith("Mouse", StringComparison.Ordinal))
                 {
                     // the clicks that run this window: say so, keep waiting (T-0444)
-                    SetStatus("The mouse buttons are the Mouse buttons tick above. Press a key, or Esc to cancel.");
+                    SetStatus("Use the Mouse buttons tick.");
                     continue;
                 }
                 _capturing = false;
                 Host.Hotkeys.ReleaseCapture();
-                if (k == KeyCode.Escape) { SetStatus(""); return; }
+                if (k == KeyCode.Escape) { MenuRows.NoteEscUsed(); SetStatus(""); return; }
                 Host.Hotkeys.Swallow(k);   // the key only adds itself; its own hotkey waits for the release
                 AddKey(name);
                 return;
@@ -404,8 +400,8 @@ namespace ForestOverlay.Modules
         private void AddKey(string key)
         {
             int r = InputKeyList.Add(_keys, key);
-            if (r == 1) { SetStatus(KeyboardGrid.LabelFor(key) + " is already in the block."); return; }
-            if (r == 2) { SetStatus(key + " has no place on the keyboard, so it is not added."); return; }
+            if (r == 1) { SetStatus(KeyboardGrid.LabelFor(key) + " is already added."); return; }
+            if (r == 2) { SetStatus(key + " cannot be added."); return; }
             if (r == 3) { SetStatus("No room for another key."); return; }
             CommitKeys();
             EnsureBuilt();
@@ -814,7 +810,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent DefaultTip = new GUIContent("The keys the game's own bindings use for moving, jumping, sprinting and crouching, and the mouse.");
         private static readonly GUIContent WaitingText = new GUIContent("Press the key to add");
         private static readonly GUIContent CancelText = new GUIContent("ESC CANCELS");
-        private static readonly GUIContent NoKeysText = new GUIContent("No keys yet: ADD KEY, or DEFAULT KEYS for the moving keys.");
+        private static readonly GUIContent NoKeysText = new GUIContent("No keys yet.");
         private readonly GUIContent _sizeShown = new GUIContent(""), _opacityShown = new GUIContent(""), _colourName = new GUIContent("");
         private int _sizeShownFor = -1, _opacityShownFor = -1;
 

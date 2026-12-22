@@ -18,10 +18,9 @@ namespace ForestOverlay.Modules
         // 3c): the category as the title with the comparison under it, the
         // splits (names in capitals, the current one on a band, the ones to
         // come faded), the clock under them, then the summary lines the
-        // runner ticked. Four looks (TimerLook): the dark panel, the same
-        // with no backdrop (the current split keeps a dark band), a compact
+        // runner ticked. Three looks (TimerLook): the panel, a compact
         // right-aligned list, the clock alone. Every text has the HUD's dark
-        // outline (CrispText), so the looks without a backdrop read over sky.
+        // outline (CrispText), so it reads over sky with no backdrop.
 
         // The mock's sizes at 1920x1080 (rev 3c CSS), where a HUD pixel is a screen pixel.
         private const float RowH = 34f, TimerH = 56f, PadX = 17f, PadTop = 10f;

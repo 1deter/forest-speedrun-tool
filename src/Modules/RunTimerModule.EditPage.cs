@@ -21,7 +21,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent ElementTitle = new GUIContent("Timer");
         private static readonly GUIContent[] LookChoices =
         {
-            new GUIContent("PANEL"), new GUIContent("TRANSPARENT"), new GUIContent("COMPACT"), new GUIContent("CLOCK")
+            new GUIContent("PANEL"), new GUIContent("COMPACT"), new GUIContent("CLOCK")
         };
         private readonly GUIContent _rowsShown = new GUIContent("");
         private int _rowsShownFor = -1;
@@ -68,7 +68,6 @@ namespace ForestOverlay.Modules
         }
 
         private bool UsesSplitsShown() { return EditHudLayout.Uses(Look, TimerOption.SplitsShown); }
-        private bool UsesBackdrop() { return EditHudLayout.Uses(Look, TimerOption.Backdrop); }
         private bool UsesColumns() { return EditHudLayout.Uses(Look, TimerOption.Columns); }
         private bool UsesUnderClock() { return EditHudLayout.Uses(Look, TimerOption.UnderTheClock); }
         private bool ClockOnItsOwnShown() { return TimerLayout.ClockOnItsOwnOffered; }
@@ -114,6 +113,9 @@ namespace ForestOverlay.Modules
         private void SetOpacity(float op)
         {
             // Written half a second after the last move (FlushSplitSettings).
+            ConfigEntry<float> e = OpacityEntry;
+            if (_opacityPending && !ReferenceEquals(_opacityFor, e)) WriteOpacity();   // the other look's last move first
+            _opacityFor = e;
             _opacityNow = Mathf.Round(op * 100f) / 100f;
             _opacityPending = true;
             _writeAt = Time.unscaledTime + 0.5f;
@@ -138,7 +140,7 @@ namespace ForestOverlay.Modules
             s.Choice(this, SettingGroups.TimerLayout, 60, "edit.timer.deltaDecimals", "Delta decimals", DecimalChoices, DeltaDecimalsNow, SetDeltaDecimals)
                 .Rows(MenuRows.SideRow).SetOnLit().Shown(DeltaDecimalsShown).OfFeature(ForestOverlay.Data.Feature.None);
             s.Fraction(this, SettingGroups.TimerLayout, 70, "edit.timer.backdrop", "Backdrop", OpacityNow, OpacityShownNow, 0f, 100f, SetOpacity)
-                .Rows(MenuRows.SideRow).Shown(UsesBackdrop).OfFeature(ForestOverlay.Data.Feature.None);
+                .Rows(MenuRows.SideRow).OfFeature(ForestOverlay.Data.Feature.None);
 
             for (int c = 0; c < ColCount; c++)
             {

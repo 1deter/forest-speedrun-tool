@@ -142,6 +142,7 @@ namespace ForestOverlay.Modules
                 if (step == PauseBackStep.Pass) return;
                 esc.Use();
                 if (step == PauseBackStep.LeaveTextBox) { AskLeaveFocus(); ReleaseFocusIfAsked(); return; }   // a level goes first, as the game's ladder does
+                MenuRows.NoteEscUsed();   // read by the game a frame later, it would close the pause list too (T-0451)
                 MenuBack("Esc");
                 return;
             }

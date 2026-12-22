@@ -352,6 +352,8 @@ namespace ForestOverlay.Modules
         {
             if (!_leaveAsked) return;
             _leaveAsked = false;
+            if (MenuRows.EscEndedTyping) return;   // that Esc ended a typed value already: one level per press
+            MenuRows.NoteEscUsed();   // the game reads this press a frame later (T-0451)
             if (_help) { CloseHelp(); return; }   // the help is the first level Esc leaves
             if (Time.frameCount - _helpClosedFrame <= 1) return;   // that Esc closed the help already
             if (MenuBox != null && MenuBox.BoxOpen)

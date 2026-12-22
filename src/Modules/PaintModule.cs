@@ -562,7 +562,7 @@ namespace ForestOverlay.Modules
                 if (MenuRows.Action(new Rect(rx + rw - aw, y, aw, k.H), ClearText, k.Value, can, TextAnchor.MiddleRight))
                 {
                     int n = Current.Count;
-                    string what = n + (n == 1 ? " dot" : " dots") + (_spotId != null ? " of " + _spotName : ", until the game closes");
+                    string what = n + (n == 1 ? " dot" : " dots") + (_spotId != null ? " of " + _spotName : "") + ".";
                     _settings.Ask("Clear the paint?", what, "CLEAR", Clear);
                 }
                 y += k.H;

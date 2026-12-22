@@ -62,7 +62,6 @@ namespace ForestOverlay.Modules
 
         // --- typing creation: Find, a name nothing matches, ENTER ------------------------
         private bool _groupOpenNext;
-        private const string GroupPrompt = "Made here. Type its group; TAB completes an existing one.";
 
         private void CreateFromFind(string typed)
         {
@@ -72,13 +71,13 @@ namespace ForestOverlay.Modules
             if (!SpotFind.EnterCreates(name, _entryCount, names)) return;
 
             Segment s = CreateNew(name);
-            if (s == null) { _status = "No player found - load a game and stand where the spot goes, then press ENTER."; return; }
+            if (s == null) { _status = NoGame; return; }
             _filter = "";
             _findFrom = "";
             _finding = false;
             RebuildVisible();
             _groupOpenNext = true;   // the group is typed next (EDIT opens its list)
-            _status = GroupPrompt;
+            _status = "";   // the open Group list is the prompt (T-1068)
             Ctx.Log.LogInfo("Practice: made '" + s.Id + "' here from the find line ('" + name + "').");
         }
 
@@ -167,7 +166,7 @@ namespace ForestOverlay.Modules
             {
                 int n = _runs.CheckpointStateCount;
                 Segment asked = s;
-                Ask("Delete the checkpoint states?", n + (n == 1 ? " saved state goes" : " saved states go") + ". The checkpoints stay.", "Delete",
+                Ask("Delete the checkpoint states?", n + (n == 1 ? " saved state." : " saved states."), "Delete",
                     delegate { _runs.DeleteCheckpointStatesNow(asked); });
             }
         }
@@ -260,7 +259,7 @@ namespace ForestOverlay.Modules
             bool web = _community != null && _community.WebSpotById(s.Id) != null;
             // its attempts go too (author, 2026-12-17, T-0840), unless another spot here has the same id
             string data = SharesData(s) || n <= 0 ? "" : " with its " + n + (n == 1 ? " attempt" : " attempts") + " and golds";
-            Ask("Delete this spot?", "Deletes '" + s.Name + "'" + data + " from this computer." + (web ? " A copy on the website stays." : ""), "Delete",
+            Ask("Delete this spot?", "'" + s.Name + "'" + data + "." + (web ? " The website's copy stays." : ""), "Delete",
                 delegate { if (ReferenceEquals(_selected, ask)) { Delete(); _edFor = null; } });
         }
 
@@ -298,7 +297,6 @@ namespace ForestOverlay.Modules
             {
                 s.Category = to;
                 _groupsDirty = true;
-                if (_status == GroupPrompt) _status = "";
                 Ctx.Log.LogInfo("Practice: group picked - '" + to + "'" + (made ? " (new)" : "") + " on '" + s.Name + "'.");
                 _regroupAt = Time.realtimeSinceStartup + 0.6f;
                 Touch();
@@ -346,9 +344,15 @@ namespace ForestOverlay.Modules
                 // on -> off takes it off the website (asks); off -> on sends its saved runs, which puts the spot there
                 if (on) DeleteFromSite(s);
                 else if (SpotUploadStatus.CanUploadSaved(s.Id.Length > 0 && !_unsaved.Contains(s), s.IsTimed, _siteSavedRuns)) UploadSaved(s);
-                else _shareStatus.text = "Nothing to send yet: a timed spot goes up with its first finished run.";
+                else _shareStatus.text = "Nothing to send yet: finish a timed run first.";
             }
             RefreshSiteStatus(s);
+            // the tick is the answer once every queued run is up (check 23c): the queued line goes
+            if (on && _sitePending == 0 && _shareQueued != null)
+            {
+                if (_shareStatus.text == _shareQueued) _shareStatus.text = "";
+                _shareQueued = null;
+            }
             if (PracticeMock.ShowRowNotes) y += UiText.Note(0f, y + 2f, cw, _siteStatus) + 2f;
             if (_shareStatus.text.Length > 0) y += UiText.Draw(0f, y + 2f, cw, _shareStatus) + 2f;
             return y;

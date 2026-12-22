@@ -42,7 +42,7 @@ namespace ForestOverlay.Modules
         };
 
         private ConfigEntry<bool> _splitsPanel, _timerInPanel;
-        private ConfigEntry<float> _panelX, _panelY, _panelWidth, _panelOpacity;
+        private ConfigEntry<float> _panelX, _panelY, _panelWidth, _panelOpacity, _compactOpacity;
         private ConfigEntry<bool> _opacityMoved;
         private ConfigEntry<int> _panelRows;
         // T-0742 (mock T-0712-timer rev 3c): the look, column headings, the three colours.
@@ -140,9 +140,20 @@ namespace ForestOverlay.Modules
         private float _opacityNow = -1f;       // < 0 = the config's value
         private string _pendingName;           // null = nothing to write
         private bool _opacityPending;
+        private ConfigEntry<float> _opacityFor;   // the entry the held value belongs to: a look change does not carry it over
         private float _writeAt;
 
-        public float Opacity { get { return _opacityNow >= 0f ? _opacityNow : _panelOpacity.Value; } }
+        /// The look's own backdrop: the compact list has one (0 until set), the panel and the clock share one (T-1073).
+        private ConfigEntry<float> OpacityEntry { get { return Look == TimerLook.Compact ? _compactOpacity : _panelOpacity; } }
+
+        public float Opacity
+        {
+            get
+            {
+                ConfigEntry<float> e = OpacityEntry;
+                return _opacityNow >= 0f && ReferenceEquals(_opacityFor, e) ? _opacityNow : e.Value;
+            }
+        }
 
         /// The Lrt column is shown (the results panel's load line starts from it).
         public bool LrtColumnOn { get { return _cols[(int)Col.Lrt].Value; } }
@@ -182,10 +193,17 @@ namespace ForestOverlay.Modules
             _writeAt = Time.unscaledTime + 0.5f;
         }
 
+        private void WriteOpacity()
+        {
+            _opacityPending = false;
+            _opacityFor.Value = _opacityNow;
+            _opacityNow = -1f;
+        }
+
         private void FlushSplitSettings()
         {
             if ((!_opacityPending && _pendingName == null) || Time.unscaledTime < _writeAt) return;
-            if (_opacityPending) { _panelOpacity.Value = _opacityNow; _opacityPending = false; }
+            if (_opacityPending) WriteOpacity();
             if (_pendingName != null) { _runnerName.Value = _pendingName; _pendingName = null; }
         }
         // The table's texts by what they were made from (RefreshSplits).
@@ -223,6 +241,7 @@ namespace ForestOverlay.Modules
             Reference savedCmp;
             if (RunsBoard.ParseOwnKind(_compareCfg.Value, out savedCmp)) { ReferenceKind = savedCmp; _prevOwn = savedCmp; }
             _panelOpacity = c.Bind("Splits", "PanelOpacity", TimerLayout.DefaultOpacity, "Opacity of the panel's background, 0 (none) to 1 (solid). The text stays solid.");
+            _compactOpacity = c.Bind("Splits", "CompactOpacity", TimerLayout.DefaultCompactOpacity, "Opacity of the compact look's background, 0 (none) to 1 (solid).");
             // 62% was the default until T-0893 (86%, the author's decision of 2026-12-16): a value still on it moves once.
             ConfigEntry<bool> opacityMoved = c.Bind("Splits", "PanelOpacityMoved", false,
                 "Set once the panel backdrop's old default (62%) was moved to the new one (86%); leave it.");
@@ -251,7 +270,13 @@ namespace ForestOverlay.Modules
                 _lineOptionText[i] = new GUIContent(LineOptions[i]);
             }
             _lookCfg = c.Bind("Splits", "Look", "Panel",
-                "The timer's look: Panel (dark backdrop), Transparent (no backdrop, the current split keeps a band), Compact (a right-aligned list) or ClockOnly.");
+                "The timer's look: Panel (its backdrop is PanelOpacity, 0 for none), Compact (a right-aligned list, its backdrop is CompactOpacity) or ClockOnly.");
+            if (TimerLayout.WasTransparent(_lookCfg.Value))
+            {
+                _lookCfg.Value = TimerLayout.LookNames[(int)TimerLook.Panel];
+                _panelOpacity.Value = 0f;
+                ctx.Log.LogInfo("Splits: the Transparent timer is now the panel with its backdrop at 0%.");
+            }
             _headingsCfg = c.Bind("Splits", "ColumnHeadings", false, "Headings over the timer's columns.");
             _clockColourCfg = c.Bind("Splits", "ClockColoured", false,
                 "The clock coloured ahead / behind as LiveSplit's (T-0336); off: white, as the T-0712 mock (the deltas carry it). Not read while cut to the mock (T-0849).");
@@ -297,12 +322,17 @@ namespace ForestOverlay.Modules
             profiles.RegisterProfileEntry(_aheadCfg, SplitsOptionApplier(_aheadCfg));
             profiles.RegisterProfileEntry(_behindCfg, SplitsOptionApplier(_behindCfg));
             profiles.RegisterProfileEntry(_goldCfg, SplitsOptionApplier(_goldCfg));
-            profiles.RegisterProfileEntry(_panelOpacity, delegate (object v)
+            profiles.RegisterProfileEntry(_panelOpacity, OpacityApplier(_panelOpacity));
+            profiles.RegisterProfileEntry(_compactOpacity, OpacityApplier(_compactOpacity));
+        }
+
+        private System.Action<object> OpacityApplier(ConfigEntry<float> entry)
+        {
+            return delegate (object v)
             {
-                _opacityPending = false;
-                _opacityNow = -1f;
-                _panelOpacity.Value = (float)v;
-            });
+                if (ReferenceEquals(_opacityFor, entry)) { _opacityPending = false; _opacityNow = -1f; }
+                entry.Value = (float)v;
+            };
         }
 
         private System.Action<object> SplitsOptionApplier(ConfigEntryBase entry)
@@ -665,7 +695,7 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Compare: " + _boardCmp.Name + "'s board run dropped, back to Best - " + why + ".");
             _boardCmp = null;
             if (ReferenceKind == Reference.Board) ReferenceKind = Reference.Best;
-            BoardComparisonNote = "Compare to went back to Best - " + why + ".";
+            BoardComparisonNote = "Back to Best: " + why + ".";
             SelectReference();
             SaveCompare();   // the saved pick follows what the tab shows (Best)
             _splitsDirty = true;

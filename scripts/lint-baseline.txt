@@ -39,15 +39,17 @@ label20	src/Modules/PracticeModule.cs	WinPx.Label(new Rect(x0, y, 34f, 20), Poin
 label20	src/Modules/PracticeRunModule.Recordings.cs	WinPx.Label(new Rect(0, ry + 2f, textW, 20), _recRows[i]);
 label20	src/Modules/RunsTabModule.SpawnMap.cs	WinPx.Label(new Rect(map.x + 4f, map.yMax, map.width - 8f, 20f), _mapName, St(11, TextAnchor.MiddleLeft, CWhite));
 moveto	src/Game/EndgameLoader.cs	player.MoveTo(_holdAt, _holdRotation);
+moveto	src/Modules/PracticeModule.Replay.cs	if (Ctx.Player.Found) Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation);
 moveto	src/Modules/SavestateModule.cs	Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation);
 moveto	src/Modules/SavestateModule.cs	Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation);
 moveto	src/Modules/SavestateModule.cs	if (Ctx.Player.Found && at != Vector3.zero) Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation);
 moveto	src/Modules/SavestateModule.cs	if (pin && Ctx.Player.Found) Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation);
 moveto	src/Modules/SavestateModule.cs	if (pin && Ctx.Player.Found) { Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation); Ctx.Bridge.EndFall(); }
 registry	src/Modules/DebugViewModule.cs	bool hit = MenuRows.TickRow(Sq + SqGap, ref y, w - Sq - SqGap, k, label, on);   // the row pads itself (T-0882)
-registry	src/Modules/DebugViewModule.cs	if (MenuRows.SliderRow(0f, ref y, cw - slot, k, SkipText, _maxSize, MinSizeLimit, MaxSizeLimit, MaxSizeLimit, 1f, 0, MetersUnit, !_limitSize, out set))
+registry	src/Modules/DebugViewModule.cs	bool moved = MenuRows.SliderRow(0f, ref y, cw - slot, k, label, value, min, max, max, 1f, 0, unit, !on, out set);
 registry	src/Modules/DebugViewModule.cs	if (MenuRows.SliderRow(0f, ref y, cw, k, DistanceText, _radius, 5f, 120f, 120f, 1f, 0, MetersUnit, false, out set)) _radius = set;
 registry	src/Modules/DebugViewModule.cs	if (MenuRows.TickRow(0f, ref y, cw, k, FreecamText, _freeCamOn)) ToggleFreeCam();
+registry	src/Modules/DebugViewModule.cs	if (MenuRows.TickRow(0f, ref y, cw, k, NoclipText, NoclipOn, !NoclipOn && (_practice == null || !_practice.CanGoTo), false)) ToggleNoclip();
 registry	src/Modules/DebugViewModule.cs	if (MenuRows.TickRow(0f, ref y, cw, k, WireText, _wireOn)) SetWireframe(!_wireOn);
 registry	src/Modules/DebugViewModule.cs	if (MenuRows.TickRow(0f, ref y, w, MenuRows.DenseRow, _perfLabels[i], _perf.IsOn(i))) _perf.Toggle(i);
 registry	src/Modules/DebugViewModule.cs	int behind = MenuRows.Choice(0f, ref y, cw, k, BehindText, BehindWords, _draw.Occlude ? 0 : 1, false);

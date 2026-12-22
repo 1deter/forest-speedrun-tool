@@ -362,6 +362,7 @@ namespace ForestOverlay.Modules
                 {
                     map.AwaitingRebind = null;
                     _capture.Reset();
+                    MenuRows.NoteEscUsed();   // the game reads this press a frame later (T-0451)
                     Say("Rebind cancelled.", dev, target);
                     Ctx.Log.LogInfo("Settings: rebind of '" + target.Description + "' cancelled.");
                     e.Use();

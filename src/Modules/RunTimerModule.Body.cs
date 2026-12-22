@@ -63,9 +63,7 @@ namespace ForestOverlay.Modules
             if (draw)
             {
                 float full = TimerBody(x, y0, w, maxRows, look, false);
-                if (look == TimerLook.Panel) DrawBackdrop(new Rect(x, y0, w, full), Opacity);
-                float under = look == TimerLook.Panel ? Mathf.Clamp01(Opacity) : 0f;
-                _deltaPad = new Color(0f, 0f, 0f, under >= DeltaPadTotal ? 0f : 1f - (1f - DeltaPadTotal) / (1f - under));
+                DrawBackdrop(new Rect(x, y0, w, full), Opacity);
             }
             float ix = x + PadX, iw = w - 2f * PadX;
             float y = y0 + PadTop;
@@ -322,14 +320,11 @@ namespace ForestOverlay.Modules
         private static readonly Color SeparatorColour = new Color(1f, 1f, 1f, 0.12f);
         private static readonly Color DarkBand = new Color(0f, 0f, 0f, 0.55f);
 
-        // A dark pad behind a coloured delta: red over a sunlit patch
-        // measured 2.6-3.2:1 through the panel (tester run 32). Panel and pad
-        // together reach .85 black (about 5:1 for #FF5C5C over white), so
-        // the pad is lighter over a darker panel and darkest with none
-        // (transparent / compact looks).
-        private const float DeltaPadH = 24f;
-        private const float DeltaPadTotal = 0.85f;
-        private Color _deltaPad;
+        /// The current split's band, in every look: a tint, never a dark one.
+        private static Color CurrentBand { get { return new Color(UiKit.Accent.r, UiKit.Accent.g, UiKit.Accent.b, 0.22f); } }
+
+        // Nothing dark of its own behind a delta: the Backdrop slider alone says how dark
+        // the timer is (author, 2026-12-22, T-1073; a pad for contrast was here since run 32).
 
         /// One split: the current one on a band with the accent bar, the ones
         /// to come faded. The compact list is right-aligned and its band ends
@@ -346,7 +341,7 @@ namespace ForestOverlay.Modules
                 float nx = Mathf.Max(ix, cellsX - nw - 8f);
                 if (cur)
                 {
-                    Band(new Rect(nx - 6f, y, x + w - (nx - 6f), RowH), DarkBand);
+                    Band(new Rect(nx - 6f, y, x + w - (nx - 6f), RowH), CurrentBand);
                     Band(new Rect(x + w - 3f, y, 3f, RowH), UiKit.Accent);
                 }
                 CrispText.Label(new Rect(nx, y, cellsX - nx, RowH), shown, nameSt);
@@ -355,8 +350,7 @@ namespace ForestOverlay.Modules
             {
                 if (cur)
                 {
-                    Color band = look == TimerLook.Panel ? new Color(UiKit.Accent.r, UiKit.Accent.g, UiKit.Accent.b, 0.22f) : DarkBand;
-                    Band(new Rect(x, y, w, RowH), band);
+                    Band(new Rect(x, y, w, RowH), CurrentBand);
                     Band(new Rect(x, y, 3f, RowH), UiKit.Accent);
                 }
                 CrispText.Label(new Rect(ix, y, nameW, RowH), RowName(r, nameW - 8f), nameSt);
@@ -368,14 +362,7 @@ namespace ForestOverlay.Modules
                 GUIStyle st = future ? _tCellDim : _tCell;
                 GUIContent cell = _cells[r * ColCount + c];
                 if (c == (int)Col.Delta || c == (int)Col.SegmentDelta)
-                {
                     st = (future ? _tColourDim : _tColour)[(int)_rowColours[r]];
-                    if (cell.text.Length > 0 && _deltaPad.a > 0f)
-                    {
-                        float tw = Mathf.Min(colW, CrispText.CalcSize(st, cell).x + 8f);
-                        Band(new Rect(cx + colW - tw + 1f, y + (RowH - DeltaPadH) * 0.5f, tw, DeltaPadH), _deltaPad);
-                    }
-                }
                 CrispText.Label(new Rect(cx, y, colW, RowH), cell, st);
                 cx += colW;
             }

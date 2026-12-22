@@ -1,0 +1,23 @@
+== fallref
+   0.00 s: clamp=0 CanJump=False jumpLand=True cool=True walk=6.5 run=13.5 look=0.55 isExplode=False down=False dmgFSM="startState" fpOn=True L1=0.00 L2=0.00 L3=0.00 L4=0.00 vel=(0, 0, 0) pos=(428.0, 78.4, -3.9)
+   1.34 s: clamp=1 jumpLand=False L1=0.82 L4=0.84
+   1.43 s: L1=0.99 L4=1.00
+   1.51 s: CanJump=True cool=False look=5.00 L1=1.00
+  log: place: done in 193 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+== bombref
+   0.00 s: clamp=1 CanJump=True jumpLand=False cool=False walk=1.2 run=1.2 look=5.00 isExplode=True down=True dmgFSM="gotHitFall" fpOn=False L1=0.00 L2=1.00 L3=0.00 L4=1.00 vel=(0, 5.0, 0) pos=(426.8, 78.5, -4.9)
+   0.09 s: vel=(-24.5, 3.4, -20.5) pos=(423.9, 78.9, -7.4)
+   0.20 s: vel=(0, 0, 0) pos=(423.8, 78.9, -7.4)
+   0.29 s: walk=6.5 run=13.5 pos=(423.9, 78.9, -7.4)
+   1.38 s: L4=0.00 pos=(424.4, 78.1, -6.7)
+   2.23 s: isExplode=False vel=(0, -0.0, 0) pos=(424.4, 78.1, -6.4)
+   2.54 s: pos=(424.5, 78.1, -6.2)
+   2.85 s: vel=(0, 0, 0) pos=(424.7, 78.1, -6.2)
+   3.16 s: pos=(424.8, 78.2, -6.3)
+   3.48 s: down=False dmgFSM="startState" fpOn=True L1=1.00 L2=0.89 L4=0.12 vel=(0, -0.0, 0)
+  log: place: done in 181 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+== fall0.3
+   0.33 s: clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5.00 isExplode=False down=False dmgFSM="startState" fpOn=True L1=1.00 L2=0.00 L3=0.00 L4=1.00 vel=(0, 0, 0) pos=(428.0, 78.4, -3.9)
+   0.85 s: pos=(428, 78.4, -4)
+  log: place: done in 177 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+  log: place: done in 178 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ...  hard landing ended, screen blood cleared (as a load) 

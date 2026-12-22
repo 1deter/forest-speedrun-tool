@@ -105,6 +105,8 @@ namespace ForestOverlay.Modules
             {
                 _practice.OnPlacedAtSpot += OnPlacedAtSpot;
                 _practice.OnRestartStarting += _timer.Restarting;
+                _practice.OnRestartStarting += OnRestartDuringReplay;
+                _practice.OnLeavingSpot += OnLeavingSpot;
                 _practice.OnSpotDeleted += _timer.SpotDeleted;
             }
             else ctx.Log.LogWarning("PracticeRunModule: no PracticeModule found.");
@@ -198,7 +200,7 @@ namespace ForestOverlay.Modules
 
         public override void Shutdown()
         {
-            if (_camOn) EndReplayCamera("shutdown");
+            if (_camOn) EndReplayCamera("shutdown", ReplayEnd.Stay);
             ShutdownRecorder();
             if (_lineHost != null) Object.Destroy(_lineHost);
             ShutdownReplay();
@@ -211,6 +213,7 @@ namespace ForestOverlay.Modules
         private void OnPlacedAtSpot()
         {
             if (_practice == null) return;
+            LeaveReplayToTheRunner("moved to a spot");   // a Go or a restart during a replay (T-0975)
             string cause = _practice.PlaceCause.Take();   // read once, whatever happens below
             // A run spot's run start is timed whatever practice mode says (run mode).
             ArmSource source = RunTiming.Source(Enabled, _practice.PlacingRunStart);
@@ -220,6 +223,16 @@ namespace ForestOverlay.Modules
             // A restart holds when the clock starts on the first input
             // (T-0570); a Go (a plain teleport) never does.
             if (RestartHold.IsRestartCause(cause)) BeginRestartHold("start", false);
+        }
+
+        /// Go to (T-0451): the timer as after a Go to a plain spot - a running attempt kept as
+        /// unfinished, nothing armed (a clock waiting for the first input would start far from
+        /// its spot) - and no replay flies the view.
+        private void OnLeavingSpot()
+        {
+            LeaveReplayToTheRunner("Go to");   // stays where the tool takes them: no put back (T-0975)
+            _timer.PlaceAtSpot(null, ArmSource.None, "Go to");
+            _timer.Status = IdleStatus;
         }
 
         private Vector3 PlayerPosition()

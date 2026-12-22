@@ -67,7 +67,7 @@ namespace ForestOverlay.Data
                 case BusEvents.RideStart: return RunAudit.RideStart;
                 case BusEvents.RideEnd: return RunAudit.RideEnd;
                 case BusEvents.EndgameEnter:
-                    if (text.Length == 0) text = "entered the endgame area";
+                    if (text.Length == 0) text = BusEvents.EndgameEnteredText;
                     return RunAudit.Endgame;
                 case BusEvents.EndgameLeave:
                     if (text.Length == 0) text = "left the endgame area";

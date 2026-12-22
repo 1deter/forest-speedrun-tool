@@ -215,8 +215,8 @@ namespace ForestOverlay.Modules
         /// row uses it for the selected spot.
         public string EnqueueSavedFor(Segment seg, List<string> texts)
         {
-            if (seg == null || !seg.IsTimed) return "pick a timed segment first (Practice tab, Go)";
-            if (texts == null || texts.Count == 0) return "no saved runs for '" + seg.Name + "'";
+            if (seg == null || !seg.IsTimed) return "pick a timed spot first";
+            if (texts == null || texts.Count == 0) return "no saved runs";
 
             // In bundles of a few, so one big file never hits the size cap.
             int files = 0;
@@ -338,7 +338,7 @@ namespace ForestOverlay.Modules
         {
             if (_signInBusy || !CanSignIn) return;
             _signInBusy = true;
-            _signInStatus = "Asking the website...";
+            _signInStatus = "";   // the browser opening is the answer; only a failure is said (T-1068)
             Ctx.Runner.StartCoroutine(SignIn());
         }
 
@@ -353,19 +353,19 @@ namespace ForestOverlay.Modules
             if (url == null)
             {
                 if (code == 401) _tokenBad = true;
-                _signInStatus = code == 401 ? "The website does not know this game's token." : "Could not reach the website. Try again later.";
+                _signInStatus = code == 401 ? "Not opened: the website does not know this install." : "Not opened: the website did not answer.";
                 Ctx.Log.LogWarning("Upload: website sign-in not made: " + (error ?? "HTTP " + code + " " + (SiteProtocol.Field(body, "error") ?? "")).Trim() + ".");
                 yield break;
             }
             try
             {
                 Application.OpenURL(url);
-                _signInStatus = "Opened in the browser. The link works once, for 2 minutes.";
+                _signInStatus = "";
                 Ctx.Log.LogInfo("Upload: website sign-in opened in the browser.");   // never the code
             }
             catch (Exception ex)
             {
-                _signInStatus = "Could not open the browser.";
+                _signInStatus = "Not opened: the browser did not start.";
                 Ctx.Log.LogWarning("Upload: website sign-in not opened - " + ex.Message);
             }
         }
@@ -436,7 +436,7 @@ namespace ForestOverlay.Modules
         {
             if (!CanDelete) return;
             _deleteBusy = true;
-            _deleteStatus = "Asking the website...";
+            _deleteStatus = "Deleting...";
             Ctx.Log.LogInfo("Upload: deleting this runner's runs and attempts from the website.");
             Ctx.Runner.StartCoroutine(DeleteData());
         }
@@ -451,12 +451,12 @@ namespace ForestOverlay.Modules
             if (code != 200)
             {
                 if (code == 401) _tokenBad = true;
-                _deleteStatus = code == 401 ? "The website does not know this game's token." : "Could not reach the website. Try again later.";
+                _deleteStatus = code == 401 ? "Not deleted: the website does not know this install." : "Not deleted: the website did not answer.";
                 Ctx.Log.LogWarning("Upload: delete of this runner's runs not made: " + (error ?? "HTTP " + code + " " + (SiteProtocol.Field(body, "error") ?? "")).Trim() + ".");
                 yield break;
             }
             long runs = Math.Max(0L, SiteProtocol.Number(body, "runs")), attempts = Math.Max(0L, SiteProtocol.Number(body, "attempts"));
-            _deleteStatus = "Deleted: " + runs + " runs, " + attempts + " attempts.";
+            _deleteStatus = "Deleted: " + runs + (runs == 1 ? " run, " : " runs, ") + attempts + (attempts == 1 ? " attempt." : " attempts.");
             Ctx.Log.LogInfo("Upload: the website deleted " + runs + " runs and " + attempts + " attempts of this runner.");
         }
 
@@ -834,11 +834,11 @@ namespace ForestOverlay.Modules
         /// dropped first, or the next send would bring it straight back.
         public void DeleteFromSite(Segment segment, Action<string> report)
         {
-            if (_deleting) { report("A delete is on its way already."); return; }
-            if (string.IsNullOrEmpty(_token.Value)) { report("This install has never uploaded - none of its spots are on the website."); return; }
+            if (_deleting) { report("Still deleting."); return; }
+            if (string.IsNullOrEmpty(_token.Value)) { report("Not on the website."); return; }
             int dropped = DropPending(segment.Id);
             _deleting = true;
-            report("Deleting '" + segment.Name + "' from " + HostName() + "...");
+            report("Deleting...");
             Ctx.Runner.StartCoroutine(SendDelete(segment, dropped, report));
         }
 
@@ -851,8 +851,7 @@ namespace ForestOverlay.Modules
             _deleting = false;
             if (code == 401) _tokenBad = true;
             string text = SiteProtocol.DeleteSpotMessage(code, body, error);
-            if (dropped > 0) text += " " + dropped + " queued upload file(s) of it were dropped.";
-            report(text);
+            report(text);   // the dropped queue files are the log's (T-1068)
             Ctx.Log.LogInfo("Delete: '" + segment.Id + "' on " + baseUrl + " - " + (code == 0 ? error : "HTTP " + code) +
                             (dropped > 0 ? ", " + dropped + " queued file(s) dropped" : "") + ": " + text);
         }
