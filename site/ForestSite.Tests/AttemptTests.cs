@@ -1807,9 +1807,17 @@ public sealed class AttemptTests : IDisposable
         var clock = System.Diagnostics.Stopwatch.StartNew();
         Assert.NotEmpty(Attempts.Implausibles(r));
         var rows = Attempts.SplitRows(r);
-        Assert.Equal((long)many, Attempts.TimesAt(rows, rows, many + 1)[many - 1]);
-        Assert.Equal("item-plane-axe|" + many, rows[^1].Key);
+        Assert.Equal(Attempts.MaxSplitRows, rows.Length);
+        Assert.Equal("item-plane-axe|" + rows.Length, rows[^1].Key);
         Assert.InRange(clock.ElapsedMilliseconds, 0, 2_000);
+
+        // A name no game thing has would be written once per split: it names none.
+        var named = new AttemptChain();
+        named.Header(AId(1), Runner, "Runner", "test", "any", "", "h", "seed", DateTime.UtcNow);
+        named.Split(1_000, 0, 900); named.Mark(1_000, 900, new string('x', 100_000), 1);
+        named.Split(2_000, 1, 1_900); named.Mark(2_000, 1_900, new string('x', Attempts.MaxMarkName), 1);
+        named.End(3_000, "finished", 2_900);
+        Assert.Equal(new[] { 0, Attempts.MaxMarkName + 2 }, Attempts.SplitRows(AttemptChain.Read(named.Text)).Select(s => s.Key.Length));
     }
 
     [Fact]

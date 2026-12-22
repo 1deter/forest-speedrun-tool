@@ -330,14 +330,19 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// frame of the event, so a frame or two.
     public const long SplitMarkMs = 50;
 
+    /// The most splits read from a log, and the longest mark name: far over any
+    /// route's and any game name, so only a made-up log meets them. Its splits
+    /// are kept with every verdict and each names its mark (T-1303).
+    public const int MaxSplitRows = 500, MaxMarkName = 80;
+
     /// The log's splits before its end, in order, each with the nearest mark.
     /// Looked up, not scanned: a made-up log can hold a hundred thousand of both.
     public static SplitRow[] SplitRows(AttemptChain.Replay r)
     {
         // One mark per timer reading, the log's first, by time.
-        var marks = r.Marks.GroupBy(m => m.TimerMs).Select(g => g.First()).OrderBy(m => m.TimerMs).ToArray();
+        var marks = r.Marks.Where(m => m.Name.Length <= MaxMarkName).GroupBy(m => m.TimerMs).Select(g => g.First()).OrderBy(m => m.TimerMs).ToArray();
         long[] times = marks.Select(m => m.TimerMs).ToArray();
-        return r.SplitLines.Where(s => s.TimerMs > 0 && (r.FinalTimerMs < 0 || s.TimerMs < r.FinalTimerMs)).Select(s =>
+        return r.SplitLines.Where(s => s.TimerMs > 0 && (r.FinalTimerMs < 0 || s.TimerMs < r.FinalTimerMs)).Take(MaxSplitRows).Select(s =>
         {
             int at = Array.BinarySearch(times, s.TimerMs);
             if (at < 0)
