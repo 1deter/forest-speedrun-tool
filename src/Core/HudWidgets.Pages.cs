@@ -515,11 +515,12 @@ namespace ForestOverlay.Core
 
         /// The rename's typing keys from this event. Read outside the window too (MainWindowModule,
         /// before GUI.Window): IMGUI hands a key to a window's function only while it has the focus,
-        /// and RENAME / NEW pressed with the profile list open leave it without (the list's close
-        /// drops it; PC tester, T-1138). A key used here is not seen again inside.
+        /// and RENAME / NEW pressed with the profile list open leave it without (PC tester, T-1138).
+        /// Only while the rename's row is on screen: the list page with the profile open (a rename
+        /// left typing behind another page takes no keys). A key used here is not seen again inside.
         public void RenameKeys()
         {
-            if (!_renaming) return;
+            if (!_renaming || _page != Page.List || !_profileOpen || !PracticePack.Loaded) return;
             switch (MenuRows.TypeKeys(_renameEdit))
             {
                 case CaretEdit.Result.Commit: ConfirmRename(); if (!_renaming) _renameEdit.Commit(); break;
