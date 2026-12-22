@@ -456,6 +456,7 @@ namespace ForestOverlay.Modules
             int rows = SplitRows;
             Stats = rows > 0 ? SplitStats.Build(Attempts, rows - 1) : null;
             _pbSinceStats = false;   // built from every attempt, the last best included
+            _cpSoundPending = false;   // a restart just after a split: its checkpoint sound is not played (T-1148 checker)
             _l.StatsBuilt(Stats);   // golds from checkpoint practice
             if (Times.Length != rows) Times = new float[rows];
             for (int i = 0; i < rows; i++) Times[i] = float.NaN;
@@ -780,9 +781,11 @@ namespace ForestOverlay.Modules
             // shows at once, on the timer and the finish screen alike.
             RefreshColours();
             bool running = Run.Recorder.State == RunRecorder.RunState.Running;
-            // Watching the comparison run, the panel shows ITS splits as its
-            // clock reaches them (author, 2026-10-16), as a live run would.
-            bool watching = _l.WatchingComparison;
+            // Watching a replay, the panel shows the watched run's splits as its
+            // clock reaches them (author, 2026-10-16), as a live run would: the
+            // comparison, or another attempt of this spot WATCHed from the list.
+            Attempt watched = _l.WatchedRun;
+            bool watching = watched != null;
             if (!_splitsDirty && !((running || watching) && Time.unscaledTime >= _nextSplitText)) return;
             if (!_splitsDirty && !HudEditing && !PanelShowing) return;
             _splitsDirty = false;
@@ -805,7 +808,7 @@ namespace ForestOverlay.Modules
             if (watching)
             {
                 if (_watchTimes.Length != rows) _watchTimes = new float[rows];
-                ReplayBar.WatchTimes(ReferenceAttempt.Splits, ReferenceAttempt.Duration, _l.WatchClock, _watchTimes);
+                ReplayBar.WatchTimes(watched.Splits, watched.Duration, _l.WatchClock, _watchTimes);
                 shownTimes = _watchTimes;
                 elapsed = _l.WatchClock;
             }

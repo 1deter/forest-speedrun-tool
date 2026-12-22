@@ -44,8 +44,16 @@
     <PracticeSources Include="$(RepoRoot)src/Game/AreaKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ActorCast.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ActorReplica.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PropReplica.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PropStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/BodyStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SoundStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ArmsReplica.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FigureLook.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/HeldFx.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/HeldFxCopy.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/HeldSound.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PlayerLightsHide.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FigureModel.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BlueprintKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BookClose.cs" />
@@ -77,6 +85,8 @@
     <PracticeSources Include="$(RepoRoot)src/Game/BuildingPieceReader.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayBuildings.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayButtons.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/WorldPace.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SkyStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayDraw.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SampleHouses.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SavestateBridge.cs" />
@@ -112,6 +122,7 @@
 
     <!-- Pure logic only the practice tools use. -->
     <PracticeSources Include="$(RepoRoot)src/Data/ActorPlay.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/PropPlay.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ArmCause.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/BlueprintState.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/BookPageState.cs" />
@@ -130,6 +141,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/PaintSet.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayLabels.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayMarks.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ReplayPace.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayWorld.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ResetPlan.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/StaggerPlan.cs" />

@@ -8,6 +8,33 @@ namespace ForestOverlay.Tests
     // run with no recorded animation, and its fade beside the runner.
     public class GhostBodyTests
     {
+        // T-1149: the run lines at the feet stay over beach sand the feet sank into.
+        [Theory]
+        [InlineData(12.35f, 10f, 12.35f)]          // feet on the ground: as recorded
+        [InlineData(12.11f, 10f, 12.35f)]          // sunk 0.24 m (the beach): raised so the line is 0.12 over the sand
+        [InlineData(11.86f, 10f, 12.35f)]          // sunk 0.49 m: still raised (SinkMax 0.5)
+        [InlineData(5f, 10f, 5f)]                  // terrain far over the feet: a cave under the island
+        [InlineData(20f, 10f, 20f)]                // feet over the terrain: a building, a ledge
+        public void ALineIsKeptOverTheSandTheFeetSankInto(float centre, float ground, float want)
+        {
+            Assert.Equal(want, GhostBody.OverGround(centre, ground), 3);
+            Assert.Equal(centre, GhostBody.OverGround(centre, float.NaN), 3);   // no terrain known
+        }
+
+        [Fact]
+        public void ALineBufferRaisesSunkPointsWhenItKeepsThem()
+        {
+            LineBuffer b = new LineBuffer();
+            b.Ground = p => 10f;
+            b.Append(new Vector3(0f, 12.11f, 0f), 0f);
+            b.Append(new Vector3(5f, 13f, 0f), 1f);
+            Assert.Equal(12.35f, b.Points[0].y, 3);
+            Assert.Equal(13f, b.Points[1].y, 3);
+            LineBuffer plain = new LineBuffer();
+            plain.Append(new Vector3(0f, 12.11f, 0f), 0f);
+            Assert.Equal(12.11f, plain.Points[0].y, 3);   // no ground: as recorded
+        }
+
         private static Attempt Path(Vector3 velocity, int n)
         {
             Attempt a = new Attempt();

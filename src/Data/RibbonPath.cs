@@ -105,7 +105,11 @@ namespace ForestOverlay.Data
 
         /// Same, with a value per point (index-aligned with `points`; null =
         /// all 0) carried to the kept points in Values.
-        public void Add(Vector3[] points, float[] values, int start, int end)
+        public void Add(Vector3[] points, float[] values, int start, int end) { Add(points, values, start, end, 0f); }
+
+        /// Same, every point `drop` metres lower (a run line drawn at the
+        /// runner's feet, not at the recorded capsule centre: GhostBody.LineDrop).
+        public void Add(Vector3[] points, float[] values, int start, int end, float drop)
         {
             if (points == null) return;
             if (start < 0) start = 0;
@@ -113,7 +117,7 @@ namespace ForestOverlay.Data
             if (end - start < 2) return;
 
             // The point before (a): world, depth, distance squared, screen.
-            float ax = points[start].x, ay = points[start].y, az = points[start].z;
+            float ax = points[start].x, ay = points[start].y - drop, az = points[start].z;
             float adx = ax - _ex, ady = ay - _ey, adz = az - _ez;
             float za = adx * _fx + ady * _fy + adz * _fz;
             float da = adx * adx + ady * ady + adz * adz;
@@ -125,7 +129,7 @@ namespace ForestOverlay.Data
             {
                 float vb = values != null ? values[i] : 0f;
                 _va = va; _vb = vb;
-                float bx = points[i].x, by = points[i].y, bz = points[i].z;
+                float bx = points[i].x, by = points[i].y - drop, bz = points[i].z;
                 float bdx = bx - _ex, bdy = by - _ey, bdz = bz - _ez;
                 float zb = bdx * _fx + bdy * _fy + bdz * _fz;
                 float db = bdx * bdx + bdy * bdy + bdz * bdz;

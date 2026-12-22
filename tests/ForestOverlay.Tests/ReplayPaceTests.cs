@@ -1,0 +1,52 @@
+using ForestOverlay.Data;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    public class ReplayPaceTests
+    {
+        [Theory]
+        [InlineData(0.1f)]
+        [InlineData(1f)]
+        [InlineData(2f)]
+        public void The_world_runs_at_the_replays_speed(float speed)
+        {
+            Assert.Equal(speed, ReplayPace.Scale(false, speed, false, false, 1f));
+        }
+
+        [Fact]
+        public void The_world_stands_while_the_replay_stands()
+        {
+            Assert.Equal(0f, ReplayPace.Scale(true, 2f, false, false, 1f));
+        }
+
+        [Fact]
+        public void What_the_game_is_still_placing_gets_its_time()
+        {
+            Assert.Equal(1f, ReplayPace.Scale(true, 1f, true, false, 0f));
+            Assert.Equal(1f, ReplayPace.Scale(false, 0.1f, true, false, 0.1f));
+        }
+
+        [Fact]
+        public void A_restores_own_fast_forward_is_left_alone()
+        {
+            Assert.Equal(ReplayPace.Leave, ReplayPace.Scale(false, 1f, true, false, 8f));
+        }
+
+        [Fact]
+        public void The_pause_menu_keeps_its_own_time_scale()
+        {
+            Assert.Equal(ReplayPace.Leave, ReplayPace.Scale(true, 1f, true, true, 0f));
+            Assert.Equal(ReplayPace.Leave, ReplayPace.Scale(false, 0.5f, false, true, 0f));
+        }
+
+        [Fact]
+        public void The_physics_step_is_finer_in_slow_motion_only()
+        {
+            Assert.Equal(0.002f, ReplayPace.FixedStep(0.02f, 0.1f), 5);
+            Assert.Equal(0.02f, ReplayPace.FixedStep(0.02f, 1f));
+            Assert.Equal(0.02f, ReplayPace.FixedStep(0.02f, 2f));
+            Assert.Equal(0.02f, ReplayPace.FixedStep(0.02f, 0f));
+        }
+    }
+}

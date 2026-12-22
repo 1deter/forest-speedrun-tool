@@ -84,6 +84,7 @@ namespace ForestOverlay.Modules
         // see where it went wrong (maks, sxczurass; v0.24.200).
         private readonly LineBuffer _failedLine = new LineBuffer();
         private readonly LineBuffer _doneLine = new LineBuffer();   // the just-finished run's own line (T-0410)
+        private static readonly System.Func<Vector3, float> LineGround = TerrainGround.At;   // one delegate for every line (T-1149)
         private int _ghostHint;
 
         // ------------------------------------------------------------------
@@ -116,6 +117,9 @@ namespace ForestOverlay.Modules
             _lineHost.hideFlags = HideFlags.HideAndDontSave;
             Object.DontDestroyOnLoad(_lineHost);
             _lines = _lineHost.AddComponent<RunLineBehaviour>();
+            _lines.LineDrop = GhostBody.LineDrop;   // at the feet, not by the camera (author, 2026-12-22)
+            // ... and over the terrain where the feet sank into it (beach sand, T-1149)
+            _referenceLine.Ground = _currentLine.Ground = _failedLine.Ground = _doneLine.Ground = LineGround;
 
             // Finished runs to the website (Modules/RunUploadModule).
             _upload = Host.Find<RunUploadModule>();
@@ -176,27 +180,44 @@ namespace ForestOverlay.Modules
             return Ctx.PlayerState.Read();
         }
 
-        /// Views ticked off (T-0786): the replay camera and a recording stop, as their bar and keys are gone.
+        /// A replay goes with the last feature it can be started from (Timing, Online; T-1251: it needs no
+        /// Views); a recording with Views, whose key and HUD line it has (T-0786).
         public override void FeatureTurnedOff(ForestOverlay.Data.Feature f)
         {
-            if (f != ForestOverlay.Data.Feature.Views) return;
-            if (_camOn) EndReplayCamera("Views turned off");
-            if (Recording) FinishTake("Views turned off");
+            // the comparison run is the timer's: it goes with Timing whatever else is on
+            if (!Host.FeaturesShown(FeatureSet.Replays) || (f == ForestOverlay.Data.Feature.Timing && _replayOfComparison))
+            {
+                if (_camOn) EndReplayCamera(FeatureSet.Name(f) + " turned off");
+                else CancelWatch(FeatureSet.Name(f) + " turned off");
+            }
+            if (f == ForestOverlay.Data.Feature.Views && Recording) FinishTake("Views turned off");
         }
 
         public override void RegisterHotkeys(HotkeyMap map)
         {
             // No Runs tab key: the practice file has no Runs tab since T-0762 stage 3.
             // Held past the threshold counted from the checkpoint's time (T-0516, author 2026-12-12).
-            // Timing's keys, then Views' (replays, recordings): each is gone with its feature off (T-0786).
+            // Each key is gone with its feature off (T-0786): the comparison run's are Timing's, recordings
+            // Views'; a replay's own keys and flying are there wherever WATCH is, Timing or Online (T-1251).
             map.Registering = ForestOverlay.Data.Feature.Timing;
             map.AddHeld("run.restartCheckpoint", KeyCode.None, "Restart from checkpoint (the last one used, else the latest)", RestartFromCheckpointKey, CheckpointKeyAttemptMs, false);
-            map.Registering = ForestOverlay.Data.Feature.Views;
             map.Add("run.replayCamera", KeyCode.None, "Replay camera on / off (watch the comparison run)", ToggleReplayCamera);
+            map.Registering = ForestOverlay.Data.Feature.Views;
             map.Add("rec.toggle", KeyCode.None, "Recordings: record / done (no spot needed)", ToggleRecording);
+            map.Registering = ForestOverlay.Data.Feature.Timing;
+            map.RegisteringAlso = ForestOverlay.Data.Feature.Online;
             _replayKeys.Register(map);   // REPLAY and FLY on Settings > KEYS (T-0776)
             _replayFly.Register(map);
-            map.Registering = ForestOverlay.Data.Feature.None;
+            map.Registering = map.RegisteringAlso = ForestOverlay.Data.Feature.None;
+        }
+
+        public override void Failed()
+        {
+            if (_bodyHeld) { _bodyHeld = false; Ctx.Bridge.ReleaseBody(); }
+            ReleaseWorld();
+            WorldPace.Release();
+            EndReplayProps();   // a sound that runs on would play for good
+            if (_arms != null && _arms.Fx != null) _arms.Fx.Quiet();
         }
 
         public override void Shutdown()
@@ -206,6 +227,7 @@ namespace ForestOverlay.Modules
             ShutdownRecorder();
             if (_lineHost != null) Object.Destroy(_lineHost);
             ShutdownReplay();
+            ReleaseWorld();
         }
 
         // ------------------------------------------------------------------
@@ -348,7 +370,7 @@ namespace ForestOverlay.Modules
             if (!s.IsTimed) return BridgeSetup.GoldsText(s, null, 0, 0);
             string route = s.RouteFingerprint();
             List<Attempt> mine = new List<Attempt>();
-            List<Attempt> all = _timer.Store.LoadAll(s.Id);
+            List<Attempt> all = _timer.Store.LoadAll(s.Id, true);
             for (int i = 0; i < all.Count; i++)
             {
                 if (all[i].Route.Length > 0 && all[i].Route != route) continue;
@@ -370,7 +392,7 @@ namespace ForestOverlay.Modules
             if (s == null || !s.IsTimed) return;
             string route = s.RouteFingerprint();
             System.Predicate<string> own = _timer.IsOwnRunner;
-            List<Attempt> all = _timer.Store.LoadAll(s.Id);
+            List<Attempt> all = _timer.Store.LoadAll(s.Id, true);
             for (int i = 0; i < all.Count; i++)
                 if (OwnRuns.Shown(all[i], route, own)) into.Add(all[i]);
         }
@@ -452,8 +474,8 @@ namespace ForestOverlay.Modules
             if (running && _doneLine.Count > 0) _doneLine.Clear();   // before the Show return: a run started with lines hidden
             // A recording being watched (T-0344) is drawn wherever it was made,
             // practice mode or not: its line is the one the camera follows.
-            // Views off (T-0786): no run lines, ghost or watched take in the world.
-            _lines.Show = ViewsOn && (_watchTake || ((_showLines || ghostOn) && Enabled &&
+            // Views off (T-0786): no run lines or ghost in the world, but a replay is whole (T-1251).
+            _lines.Show = (ViewsOn || _camOn) && (_watchTake || ((_showLines || ghostOn) && Enabled &&
                           (_practice == null || ReferenceEquals(_practice.SelectedSegment, _timer.Segment))));
             if (!_lines.Show) { HideGhostFigure(); return; }
 
@@ -487,8 +509,7 @@ namespace ForestOverlay.Modules
             {
                 // Only the next few seconds of the comparison (author, QA
                 // 2026-09-26): from where its ghost is now, or its start.
-                // The replay camera shows the whole line (its trajectory
-                // view frames the stretch it is on).
+                // The replay camera shows the whole line.
                 float from = running ? _timer.Run.Recorder.Elapsed : 0f;
                 int s, e;
                 _referenceLine.Window(from, from + LineAhead, out s, out e);

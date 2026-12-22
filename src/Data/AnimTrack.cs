@@ -64,6 +64,8 @@ namespace ForestOverlay.Data
         public float[] P = new float[0];
         public float[] Floats = new float[0];
         public int[] Held = new int[0];
+        /// What the held things' parts do (null = this animator has no hands to read).
+        public HeldFxSample Fx;
 
         public void Size(int layers, string[] floatNames)
         {
@@ -118,6 +120,8 @@ namespace ForestOverlay.Data
         public readonly List<AnimFloatKey> FloatKeys = new List<AnimFloatKey>();
         public readonly List<AnimYawKey> YawKeys = new List<AnimYawKey>();
         public readonly List<AnimHeld> HeldChanges = new List<AnimHeld>();
+        /// The held things' flames, lights and parts (T-1183); null = none recorded (an older run).
+        public HeldFxTrack Fx;
 
         // Recording.
         private readonly AnimLayerState[] _prev;
@@ -220,6 +224,11 @@ namespace ForestOverlay.Data
 
             if (s.Held != null && s.Held.Length > 0 && HeldDiffers(s.Held))
                 AddHeld(KeyTime(t), (int[])s.Held.Clone());
+            if (s.Fx != null && s.Fx.Count > 0)
+            {
+                if (Fx == null) Fx = new HeldFxTrack();
+                Fx.Add(t, s.Fx);
+            }
         }
 
         /// One reading of the yaw alone (an actor followed without its

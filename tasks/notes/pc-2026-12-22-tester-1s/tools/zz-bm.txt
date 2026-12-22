@@ -1,0 +1,8 @@
+[segment]
+id       = zzbm
+name     = zz bombs
+category = zz
+spawn    = 534.00 83.40 85.60 0.00 0.00
+start    = event first-input
+end      = zone 900.00 90.00 900.00 3.00
+split    = Finish

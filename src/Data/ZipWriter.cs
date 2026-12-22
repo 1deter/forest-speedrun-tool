@@ -122,7 +122,10 @@ namespace ForestOverlay.Data
 
         private static uint[] _table;
 
-        public static uint Crc32(byte[] data)
+        public static uint Crc32(byte[] data) { return Crc32(0, data, 0, data.Length); }
+
+        /// The CRC-32 of what `crc` was made from with data[from..to) after it (0 = nothing yet).
+        public static uint Crc32(uint crc, byte[] data, int from, int to)
         {
             if (_table == null)
             {
@@ -135,8 +138,8 @@ namespace ForestOverlay.Data
                 }
                 _table = table;
             }
-            uint crc = 0xFFFFFFFFu;
-            for (int i = 0; i < data.Length; i++) crc = _table[(crc ^ data[i]) & 0xFF] ^ (crc >> 8);
+            crc ^= 0xFFFFFFFFu;
+            for (int i = from; i < to; i++) crc = _table[(crc ^ data[i]) & 0xFF] ^ (crc >> 8);
             return crc ^ 0xFFFFFFFFu;
         }
     }

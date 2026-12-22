@@ -27,7 +27,7 @@ namespace ForestOverlay.Tests
             b.SpeedWordW = W("SPEED", 18f, s);
             b.SpeedW = W(speed, 18f, s);
             for (int i = 0; i < 3; i++) { b.ShowW[i] = W(ReplayBar.ShowWords[i], 18f, s); b.ShowCapW[i] = Cap((i + 1).ToString(), s); }
-            for (int i = 0; i < 4; i++) b.ViewW[i] = W(ReplayBar.ViewWords[i], 18f, s);
+            for (int i = 0; i < b.ViewW.Length; i++) b.ViewW[i] = W(ReplayBar.ViewWords[i], 18f, s);
             b.ViewCapW = Cap("V", s);
             b.Hints = hints;
             b.Place();
@@ -78,28 +78,53 @@ namespace ForestOverlay.Tests
             // A right group that fits only without its caps: one row, no caps.
             ReplayBarLayout b = new ReplayBarLayout { S = 1f, Left = 0f, Right = 1000f, ClockW = 100f, TotalW = 100f, SpeedWordW = 60f, SpeedW = 40f, ViewCapW = 30f };
             for (int i = 0; i < 3; i++) { b.ShowW[i] = 40f; b.ShowCapW[i] = 30f; }
-            for (int i = 0; i < 4; i++) b.ViewW[i] = 30f;
-            // without caps: 3*40 + 2*22 + 26 + 4*30 + 3*22 = 376 -> starts 624; with: + 4 * 40 = 536 -> 464
+            for (int i = 0; i < b.ViewW.Length; i++) b.ViewW[i] = 47f;
+            // without caps: 3*40 + 2*22 + 26 + 3*47 + 2*22 = 375 -> starts 625; with: + 4 * 40 = 535 -> 465
             // SPEED centred: (1000 - 108) / 2 = 446 .. 554
             b.Place();
             Assert.False(b.TwoRows);
             Assert.False(b.Caps);
-            Assert.Equal(624f, b.RightX);
+            Assert.Equal(625f, b.RightX);
         }
 
         [Fact]
         public void Actions_greys_with_its_reason_when_the_list_cannot_show()
         {
-            Assert.Null(ReplayBar.ActionsBlocked(true, false));
-            Assert.Contains("SPLITS", ReplayBar.ActionsBlocked(false, false));
-            Assert.Contains("recording", ReplayBar.ActionsBlocked(true, true));
-            Assert.Contains("recording", ReplayBar.ActionsBlocked(false, true));
+            Assert.Null(ReplayBar.ActionsBlocked(true, false, true));
+            Assert.Contains("SPLITS", ReplayBar.ActionsBlocked(false, false, true));
+            Assert.Contains("recording", ReplayBar.ActionsBlocked(true, true, true));
+            Assert.Contains("recording", ReplayBar.ActionsBlocked(false, true, true));
+        }
+
+        // T-1251: an online run is watched with Timing off; the timer that lists them is gone.
+        [Fact]
+        public void Splits_and_actions_grey_with_Timing_off()
+        {
+            Assert.Null(ReplayBar.SplitsBlocked(true));
+            Assert.Contains("Timing is off", ReplayBar.SplitsBlocked(false));
+            Assert.Contains("Timing is off", ReplayBar.ActionsBlocked(true, false, false));
         }
 
         [Fact]
-        public void The_view_word_is_the_mocks_TOP()
+        public void Every_word_the_bar_measured_is_laid_out()
         {
-            Assert.Equal(new[] { "CHASE", "FIRST PERSON", "TOP", "FREE" }, ReplayBar.ViewWords);
+            // The bar copied four views after there were three, and WATCH broke on its first draw (2026-12-22).
+            float[] show = new float[ReplayBar.ShowWords.Length], caps = new float[ReplayBar.ShowWords.Length], views = new float[ReplayBar.ViewWords.Length];
+            for (int i = 0; i < show.Length; i++) { show[i] = 10f + i; caps[i] = 20f + i; }
+            for (int i = 0; i < views.Length; i++) views[i] = 30f + i;
+            ReplayBarLayout b = new ReplayBarLayout();
+            b.TakeWords(show, caps, views);
+            Assert.Equal(show, b.ShowW);
+            Assert.Equal(caps, b.ShowCapW);
+            Assert.Equal(views, b.ViewW);
+        }
+
+        [Fact]
+        public void The_views_are_first_person_third_person_and_the_free_cam()
+        {
+            Assert.Equal(new[] { "FIRST PERSON", "THIRD PERSON", "FREE" }, ReplayBar.ViewWords);
+            for (int i = 0; i < ReplayBar.ViewWords.Length; i++)
+                Assert.Equal(ReplayBar.ViewWords[i].ToLowerInvariant(), ReplayCamera.Label((ReplayView)i));   // the log's word
         }
     }
 }

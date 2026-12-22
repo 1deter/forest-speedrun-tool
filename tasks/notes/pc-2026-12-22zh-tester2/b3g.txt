@@ -1,0 +1,361 @@
+==== gull t 256.8
+root = lb_seagull(Clone) active True
+root comps = Transform Animator MecanimEventEmitter Rigidbody lb_Bird clsragdollify LOD_SimpleToggle SphereCollider FMOD_AnimationEventHandler Seeker SimpleSmoothModifier FunnelModifier arrowStickToTarget BoltEntity CoopAnimal CoopAnimalServer CoopMecanimReplicator AnimalTypeTrigger
+PLACE . = pos (-1311.42, 40.89, 1439.00) euler (0, 274, 0) local (-1311.42, 40.89, 1439.00) localEuler (0, 274, 0) scale (3.00, 3.00, 3.00)
+ANIM . ctrl = seagullAnimatorController layers 1 cull CullUpdateTransforms rootMotion True
+ANIM . on = True speed 1.00
+ANIM . L0 = Base Layer w 0.0 state -417095093 clip flapLandToIdle t 0.50 loop False
+ANIM . par flying = Bool False
+ANIM . par perched = Bool False
+ANIM . par hop = Int 0
+ANIM . par IdleAgitated = Float 0.50
+ANIM . par landing = Bool False
+ANIM . par peck = Trigger False
+ANIM . par ruffle = Trigger False
+ANIM . par preen = Trigger False
+ANIM . par worried = Trigger False
+ANIM . par sing = Trigger False
+ANIM . par flyingDirectionX = Float 0.00
+ANIM . par flyingDirectionY = Float 0.00
+MB . MecanimEventEmitter = on
+F MecanimEventEmitter.animatorController = seagullAnimatorController#14538
+F MecanimEventEmitter.animator = lb_seagull(Clone)#-421984
+F MecanimEventEmitter.emitType = Default
+F MecanimEventEmitter.timePassed = 0.048
+RB . = kinematic True gravity False cc None
+MB . lb_Bird = on
+F lb_Bird.SongEvent = 
+F lb_Bird.FlyAwayEvent = event:/ambient/fauna/bird_flyaway_large
+F lb_Bird.HitEvent = 
+F lb_Bird.DieEvent = event:/ambient/fauna/birds/bird_large_killed
+F lb_Bird.StartleEvent = 
+F lb_Bird.typeSparrow = False
+F lb_Bird.typeSeagull = True
+F lb_Bird.typeCrow = False
+F lb_Bird.typeRedBird = False
+F lb_Bird.typeBlueBird = False
+F lb_Bird.rotateSpeed = 8.05
+F lb_Bird.flyingSpeed = 7.912
+F lb_Bird.initFlyingSpeed = 8
+F lb_Bird.initRotateSpeed = 3.5
+F lb_Bird.MyFeather = Feather_High#19086
+F lb_Bird.health = 1
+F lb_Bird.songBreak = False
+F lb_Bird.birdVisible = False
+F lb_Bird.currentPerchTarget = null
+F lb_Bird.anim = lb_seagull(Clone)#-421984
+F lb_Bird.controller = _livingBirdsController#2064934
+F lb_Bird.ragDoll = lb_seagull(Clone)#-421992
+F lb_Bird.skin = char_seagull#-422230
+F lb_Bird.tr = lb_seagull(Clone)#-421982
+F lb_Bird.paused = False
+F lb_Bird.idle = False
+F lb_Bird.flying = False
+F lb_Bird.landing = False
+F lb_Bird.perched = False
+F lb_Bird.onGround = True
+F lb_Bird.takeoff = False
+F lb_Bird.fleeing = False
+F lb_Bird.flyingToPerch = False
+F lb_Bird.flyingToAirTarget = False
+F lb_Bird.distanceToTarget = 0.099
+F lb_Bird.agitationLevel = 0.5
+F lb_Bird.originalAnimSpeed = 1
+F lb_Bird.updateTargetTimer = 248.008
+F lb_Bird.repathRate = 0
+F lb_Bird.approachDist = 0
+F lb_Bird.deadZone = 0
+F lb_Bird.getDir = (0.00, 0.00, 0.00)
+F lb_Bird.wantedDir = (0.00, 0.00, 0.00)
+F lb_Bird.aimAtWaypoint = False
+F lb_Bird.pathTarget = null
+F lb_Bird.seeker = lb_seagull(Clone)#-422000
+F lb_Bird.path = ABPath
+F lb_Bird.speed = 5
+F lb_Bird.nextWaypointDistance = 3
+F lb_Bird.currentWaypoint = 1
+F lb_Bird.isFollowing = False
+F lb_Bird.inTree = False
+F lb_Bird.cansearch = False
+F lb_Bird.isPath = True
+F lb_Bird.pathWaypointCount = 2
+F lb_Bird.onFire = False
+F lb_Bird.testSphere = null
+F lb_Bird.rg = RecastGraph
+F lb_Bird.eventInstances = [0]
+F lb_Bird.songInstance = null
+F lb_Bird.idleAnimationHash = 1432961145
+F lb_Bird.singAnimationHash = 0
+F lb_Bird.ruffleAnimationHash = 0
+F lb_Bird.preenAnimationHash = 0
+F lb_Bird.peckAnimationHash = 0
+F lb_Bird.hopForwardAnimationHash = 0
+F lb_Bird.hopBackwardAnimationHash = 0
+F lb_Bird.hopLeftAnimationHash = 0
+F lb_Bird.hopRightAnimationHash = 0
+F lb_Bird.worriedAnimationHash = 0
+F lb_Bird.landingAnimationHash = 0
+F lb_Bird.flyTagHash = 1244953283
+F lb_Bird.hopIntHash = 199575006
+F lb_Bird.flyingBoolHash = 1244953283
+F lb_Bird.peckBoolHash = -1864894721
+F lb_Bird.ruffleBoolHash = 1620954343
+F lb_Bird.preenBoolHash = 39495091
+F lb_Bird.landingBoolHash = -281358827
+F lb_Bird.singTriggerHash = 929075731
+F lb_Bird.flyingDirectionHash = -1119873499
+F lb_Bird.FeatherDice = 0
+F lb_Bird._findingRandomTarget = False
+F lb_Bird.lastRotation = (0, 274, 0)
+F lb_Bird.desiredRotation = (54, 274, 0)
+F lb_Bird.startingRotation = (54, 274, 0)
+F lb_Bird.finalRotation = (0, 274, 0)
+F lb_Bird.vectorDirectionToTarget = (-0.59, -0.81, 0.04)
+F lb_Bird.desiredDirection = (0.00, 0.00, 0.00)
+F lb_Bird.farAwayTarget = (0.00, 0.00, 0.00)
+F lb_Bird.diff = (-1.00, 0.00, 0.06)
+F lb_Bird.lastDir = (-0.59, -0.81, 0.04)
+F lb_Bird.currentDir = (-0.59, -0.81, 0.04)
+F lb_Bird.target = (-1311.31, 40.89, 1438.99)
+F lb_Bird.tempPos = Vector2
+F lb_Bird.absDir = 0
+F lb_Bird.smoothedDir = 0
+F lb_Bird.layerMask1 = 67108864
+F lb_Bird.hit = RaycastHit
+F lb_Bird.initBool = True
+F lb_Bird.lastPos = (-1310.47, 42.04, 1438.94)
+F lb_Bird.currPos = (0.00, 0.00, 0.00)
+F lb_Bird.smallCircleCheckDelay = 256.941
+F lb_Bird.groundCoolDown = False
+F lb_Bird.groundAvoidTimer = 253.614
+F lb_Bird.flyAwayCoolDown = False
+F lb_Bird.updatePathTimer = 259.269
+F lb_Bird.onValidArea = True
+F lb_Bird.groundHeight = 40.892
+F lb_Bird.targetWaypoint = (-1301.50, 44.84, 1439.00)
+MB . clsragdollify = on
+F clsragdollify.vargamragdoll = lb_seagull_RAGDOLL#38338
+F clsragdollify.doCreepySkin = False
+F clsragdollify.animal = False
+F clsragdollify.fish = False
+F clsragdollify.bird = True
+F clsragdollify.bat = False
+F clsragdollify.burning = False
+F clsragdollify.alreadyBurnt = False
+F clsragdollify.spinRagdoll = False
+F clsragdollify.hackVelocity = False
+F clsragdollify.hitTr = null
+F clsragdollify.getVelocity = (0.00, 0.00, 0.00)
+F clsragdollify.ignoreScale = False
+F clsragdollify.bloodPropertyBlock = MaterialPropertyBlock
+F clsragdollify.fishScript = null
+F clsragdollify.enemyHealth = null
+F clsragdollify.animalHealth = null
+F clsragdollify.ast = lb_seagull(Clone)#-422006
+F clsragdollify.ca = lb_seagull(Clone)#-422010
+MB . LOD_SimpleToggle = on
+F LOD_SimpleToggle.Renderers = [0]
+F LOD_SimpleToggle.Components = [1] null
+F LOD_SimpleToggle.VisibleDistance = 20
+F LOD_SimpleToggle.MpCheckAllPlayers = False
+F LOD_SimpleToggle.DoEnableRefresh = True
+F LOD_SimpleToggle.wsToken = 28
+F LOD_SimpleToggle.nextVisibility = False
+F LOD_SimpleToggle.currentVisibility = False
+F LOD_SimpleToggle.position = (-1415.95, 41.04, 1408.32)
+F LOD_SimpleToggle.<ShouldDoMainThreadRefresh>k__BackingField = False
+COL . SphereCollider = on trigger layer Animal tag lb_bird
+MB . FMOD_AnimationEventHandler = on
+F FMOD_AnimationEventHandler.eventTransform = lb_seagull(Clone)#-421982
+F FMOD_AnimationEventHandler.oneshotsFollowTransform = False
+F FMOD_AnimationEventHandler.stopOneshotsAfterTimeout = True
+F FMOD_AnimationEventHandler.oneshotEvents = [0]
+F FMOD_AnimationEventHandler.loopingEvents = [0]
+F FMOD_AnimationEventHandler.animator = lb_seagull(Clone)#-421984
+MB . Seeker = on
+F Seeker.drawGizmos = True
+F Seeker.detailedGizmos = False
+F Seeker.startEndModifier = StartEndModifier
+F Seeker.traversableTags = -1
+F Seeker.traversableTagsCompatibility = TagMask
+F Seeker.tagPenalties = [32] 0 0 0 0 0 0 0 0
+F Seeker.pathCallback = null
+F Seeker.preProcessPath = null
+F Seeker.postProcessPath = null
+F Seeker.lastCompletedVectorPath = [2] (-1301.50, 42.64, 1439.00) (-1301.50, 42.64, 1439.00)
+F Seeker.lastCompletedNodePath = [1] TriangleMeshNode
+F Seeker.path = ABPath
+F Seeker.prevPath = ABPath
+F Seeker.onPathDelegate = OnPathDelegate
+F Seeker.onPartialPathDelegate = OnPathDelegate
+F Seeker.tmpPathCallback = OnPathDelegate
+F Seeker.lastPathID = 304
+F Seeker.modifiers = [3] StartEndModifier lb_seagull(Clone)#-422004 lb_seagull(Clone)#-422002
+MB . SimpleSmoothModifier = off
+F SimpleSmoothModifier.smoothType = Simple
+F SimpleSmoothModifier.subdivisions = 2
+F SimpleSmoothModifier.iterations = 2
+F SimpleSmoothModifier.strength = 0.5
+F SimpleSmoothModifier.uniformLength = True
+F SimpleSmoothModifier.maxSegmentLength = 2
+F SimpleSmoothModifier.bezierTangentLength = 0.4
+F SimpleSmoothModifier.offset = 0.2
+F SimpleSmoothModifier.factor = 0.1
+F SimpleSmoothModifier.seeker = lb_seagull(Clone)#-422000
+MB . FunnelModifier = on
+F FunnelModifier.seeker = lb_seagull(Clone)#-422000
+MB . arrowStickToTarget = on
+F arrowStickToTarget.stickToJoints = [1] char_pelvis_joint_bind#-422020
+F arrowStickToTarget.baseJoint = char_pelvis_joint_bind#-422020
+F arrowStickToTarget.singleJointMode = True
+F arrowStickToTarget.nearestJointOnRagdollMode = False
+F arrowStickToTarget.stuckArrows = Dictionary`2
+F arrowStickToTarget.stuckArrowsTypeList = [0]
+F arrowStickToTarget.numStuckArrows = 0
+F arrowStickToTarget.fakeArrowBonePickup = fakeArrowBonePickup#8628
+F arrowStickToTarget.fakeArrowModernPickup = fakeArrowModernPickup#8630
+F arrowStickToTarget.fakeArrowPickup = fakeArrowPickup#8632
+F arrowStickToTarget.fakeBoltPickup = fakeBoltPickup#8634
+F arrowStickToTarget._animal = False
+F arrowStickToTarget._bird = False
+F arrowStickToTarget._fish = False
+MB . BoltEntity = on
+F BoltEntity._entity = null
+F BoltEntity._sceneGuid = 
+F BoltEntity._serializerGuid = e805361f-b42b-4b0f-a134-cabadc3c66b4
+F BoltEntity._prefabId = 74
+F BoltEntity._updateRate = 1
+F BoltEntity._autoFreezeProxyFrames = 0
+F BoltEntity._clientPredicted = True
+F BoltEntity._allowInstantiateOnClient = True
+F BoltEntity._persistThroughSceneLoads = True
+F BoltEntity._sceneObjectDestroyOnDetach = False
+F BoltEntity._sceneObjectAutoAttach = True
+F BoltEntity._alwaysProxy = False
+F BoltEntity._detachOnDisable = True
+F BoltEntity._allowFirstReplicationWhenFrozen = False
+F BoltEntity._autoRemoveChildEntities = False
+F BoltEntity.<IBoltListNode.prev>k__BackingField = null
+F BoltEntity.<IBoltListNode.next>k__BackingField = null
+F BoltEntity.<IBoltListNode.list>k__BackingField = null
+MB . CoopAnimal = on
+F CoopAnimal.rotationTransform = lb_seagull(Clone)#-421982
+F CoopAnimal.tr = lb_seagull(Clone)#-421982
+F CoopAnimal.birdType = True
+F CoopAnimal.isSnow = False
+F CoopAnimal.smoothRotations = False
+F CoopAnimal.smoothTranslate = False
+F CoopAnimal.smoothRot = (0, 0, 0)
+F CoopAnimal.smoothPos = (0.00, 0.00, 0.00)
+F CoopAnimal.normalMat = null
+F CoopAnimal.snowMaterial = null
+F CoopAnimal.skin = null
+F CoopAnimal.bloodPropertyBlock = MaterialPropertyBlock
+F CoopAnimal._animator = lb_seagull(Clone)#-421984
+F CoopAnimal.counted = False
+F CoopAnimal.snowStartHeight = 158.94
+F CoopAnimal.snowFadeLength = 10
+F CoopAnimal.MultiplayerPriority = 0.5
+F CoopAnimal._entity = null
+MB . CoopAnimalServer = on
+F CoopAnimalServer.NetworkContainerPrefab = lb_seagull_netcontainer#35728
+F CoopAnimalServer.NonPooled = False
+F CoopAnimalServer.MultiplayerPriority = 0.5
+F CoopAnimalServer._entity = null
+MB . CoopMecanimReplicator = off
+F CoopMecanimReplicator.overrideLookup = null
+F CoopMecanimReplicator.TargetAnimator = lb_seagull(Clone)#-421984
+F CoopMecanimReplicator.TransitionData = seagullAnimatorController_net1#60154
+F CoopMecanimReplicator.LayersToSync = [1] MecanimLayerConfig
+F CoopMecanimReplicator.TransitionOverrides = [0]
+F CoopMecanimReplicator.CrossFadeMultiplier = 0.9
+F CoopMecanimReplicator.isDummy = False
+F CoopMecanimReplicator.isPlayer = False
+F CoopMecanimReplicator.isNetPlayer = False
+F CoopMecanimReplicator.isAnimal = False
+F CoopMecanimReplicator.isBird = False
+F CoopMecanimReplicator.useEventBasedSync = False
+F CoopMecanimReplicator.eventDistanceThreshold = 0
+F CoopMecanimReplicator.intoBlock = -1227516076
+F CoopMecanimReplicator.farUpdateTimer = 0
+F CoopMecanimReplicator.playerUpdateTimer = 0
+F CoopMecanimReplicator.runHash = 790727023
+F CoopMecanimReplicator.walkHash = -1472183017
+F CoopMecanimReplicator.idleHash = -601574123
+F CoopMecanimReplicator.vis = null
+F CoopMecanimReplicator.setup = null
+F CoopMecanimReplicator.forceLayerSync = False
+F CoopMecanimReplicator._entity = null
+MB . AnimalTypeTrigger = on
+F AnimalTypeTrigger._type = GlaucousWingedGull
+F AnimalTypeTrigger._enableBasedEvent = False
+F AnimalTypeTrigger._viewBasedEvent = True
+F AnimalTypeTrigger._plantType = False
+F AnimalTypeTrigger._inspectStartTime = 0
+F AnimalTypeTrigger._inspectLostStartTime = -1
+F AnimalTypeTrigger._doneInspect = False
+F AnimalTypeTrigger._startInspectAnimal = False
+F AnimalTypeTrigger._viewInspectTime = 257.443
+F AnimalTypeTrigger._viewInspectTime2 = 259.297
+F AnimalTypeTrigger._targetInViewCheck = False
+REND char_seagull = SkinnedMeshRenderer shown mesh char_seagull bones 32 mat Seagull seen False
+MB char_seagull creatureVis = off
+F creatureVis.pmControl = null
+F creatureVis.disableAnimator = False
+F creatureVis.animator = lb_seagull(Clone)#-421984
+F creatureVis._renderer = char_seagull#-422230
+F creatureVis.renderCam = null
+F creatureVis.control = null
+F creatureVis.thisTr = null
+F creatureVis.joints = [1] char_pelvis_joint_bind#-422018
+F creatureVis.trigger = False
+F creatureVis.isVisible = False
+F creatureVis.amplifyTrigger = False
+MB birdAvoidanceGo (1) birdAvoidance = on
+F birdAvoidance.bird = lb_seagull(Clone)#-421990
+F birdAvoidance.controller = null
+F birdAvoidance.structureCoolDown = False
+F birdAvoidance.treeCoolDown = False
+F birdAvoidance.init = True
+F birdAvoidance.updateTimer = 256.96
+F birdAvoidance.hit = RaycastHit
+F birdAvoidance.layerMask = LayerMask
+F birdAvoidance.collideMask = 0
+---- 5s-later t 261.8
+~ PLACE .: pos (-1311.42, 40.89, 1439.00) euler (0, 274, 0) local (-1311.42, 40.89, 1439.00) localEuler (0, 274, 0) scale (3.00, 3.00, 3.00) -> pos (-1308.03, 41.33, 1438.91) euler (0, 92, 0) local (-1308.03, 41.33, 1438.91) localEuler (0, 92, 0) scale (3.00, 3.00, 3.00)
+~ ANIM . ctrl: seagullAnimatorController layers 1 cull CullUpdateTransforms rootMotion True -> seagullAnimatorController layers 1 cull CullUpdateTransforms rootMotion False
+~ ANIM . L0: Base Layer w 0.0 state -417095093 clip flapLandToIdle t 0.50 loop False -> Base Layer w 0.0 state -124199600 clip flapTakeOff t 3.23 loop True
+~ ANIM . par landing: Bool False -> Bool True
+~ F MecanimEventEmitter.timePassed: 0.048 -> 0.041
+~ F lb_Bird.rotateSpeed: 8.05 -> 3.5
+~ F lb_Bird.flyingSpeed: 7.912 -> 6.4
+~ F lb_Bird.songBreak: False -> True
+~ F lb_Bird.idle: False -> True
+~ F lb_Bird.flying: False -> True
+~ F lb_Bird.landing: False -> True
+~ F lb_Bird.onGround: True -> False
+~ F lb_Bird.takeoff: False -> True
+~ F lb_Bird.distanceToTarget: 0.099 -> 1.101
+~ F lb_Bird.eventInstances: [0] -> [1] EventInstance
+~ F lb_Bird.FeatherDice: 0 -> 1
+~ F lb_Bird.lastRotation: (0, 274, 0) -> (353, 92, 0)
+~ F lb_Bird.desiredRotation: (54, 274, 0) -> (353, 92, 0)
+~ F lb_Bird.startingRotation: (54, 274, 0) -> (353, 92, 0)
+~ F lb_Bird.finalRotation: (0, 274, 0) -> (0, 92, 0)
+~ F lb_Bird.vectorDirectionToTarget: (-0.59, -0.81, 0.04) -> (0.99, 0.13, -0.03)
+~ F lb_Bird.farAwayTarget: (0.00, 0.00, 0.00) -> (-1258.24, 65.89, 1393.50)
+~ F lb_Bird.diff: (-1.00, 0.00, 0.06) -> (0.99, 0.13, -0.03)
+~ F lb_Bird.lastDir: (-0.59, -0.81, 0.04) -> (0.99, 0.13, -0.03)
+~ F lb_Bird.currentDir: (-0.59, -0.81, 0.04) -> (0.99, 0.13, -0.03)
+~ F lb_Bird.target: (-1311.31, 40.89, 1438.99) -> (-1306.95, 41.47, 1438.87)
+~ F lb_Bird.lastPos: (-1310.47, 42.04, 1438.94) -> (-1311.43, 40.89, 1439.01)
+~ F lb_Bird.smallCircleCheckDelay: 256.941 -> 262.12
+~ F lb_Bird.flyAwayCoolDown: False -> True
+~ F lb_Bird.updatePathTimer: 259.269 -> 263.62
+~ F lb_Bird.groundHeight: 40.892 -> 41.304
+~ F LOD_SimpleToggle.position: (-1415.95, 41.04, 1408.32) -> (-1415.95, 41.12, 1408.32)
+~ F Seeker.lastCompletedVectorPath: [2] (-1301.50, 42.64, 1439.00) (-1301.50, 42.64, 1439.00) -> [2] (-1301.50, 42.64, 1439.02) (-1301.50, 42.64, 1438.88)
+~ F Seeker.lastPathID: 304 -> 317
+~ F AnimalTypeTrigger._viewInspectTime: 257.443 -> 262.448
+~ F AnimalTypeTrigger._viewInspectTime2: 259.297 -> 264.339
+~ F birdAvoidance.updateTimer: 256.96 -> 261.975

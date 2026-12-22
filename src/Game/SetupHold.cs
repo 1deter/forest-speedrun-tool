@@ -86,7 +86,7 @@ namespace ForestOverlay.Game
         public static void Arm()
         {
             _armed = true;
-            _armedAt = Time.realtimeSinceStartup;
+            _armedAt = Core.RanClock.Now;
             _requestedAt = -1f;
             _skipped = 0;
             _skips = "";
@@ -111,7 +111,7 @@ namespace ForestOverlay.Game
         /// Seconds left in the window; 0 when closed.
         public static float Left()
         {
-            return Holding() ? ArmedFor - (Time.realtimeSinceStartup - _armedAt) : 0f;
+            return Holding() ? ArmedFor - (Core.RanClock.Now - _armedAt) : 0f;
         }
 
         /// Close the window: the game's setup ran, or no rebuild follows.
@@ -123,7 +123,7 @@ namespace ForestOverlay.Game
         private static bool Holding()
         {
             if (!_armed) return false;
-            if (Time.realtimeSinceStartup - _armedAt <= ArmedFor) return true;
+            if (Core.RanClock.Now - _armedAt <= ArmedFor) return true;
             _armed = false;
             return false;
         }
@@ -134,7 +134,7 @@ namespace ForestOverlay.Game
             try
             {
                 if (_passing || !Holding()) return true;
-                float now = Time.realtimeSinceStartup;
+                float now = Core.RanClock.Now;
                 if (_requestedAt < 0f) _requestedAt = now;
                 _skipped++;
                 _skips += (_skips.Length > 0 ? ", " : "") + (now - _armedAt).ToString("0.0") + " s";

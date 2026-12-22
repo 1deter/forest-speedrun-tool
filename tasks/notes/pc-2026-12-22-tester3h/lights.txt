@@ -1,0 +1,55 @@
+==== replay frame 7962 cam (649.95, 97.00, -689.34) (0.0, 0.0, 0.0)
+TimeOfDay 87.5 | OverrideLightingTimeOfDay True | LightingTimeOfDayOverrideValue 153.456 | DelayedTimeOfDay 153.456 | MoonBrightness 0.8672713 | MoonLightIntensity 0.8671335 | LdotDown 0.8945915 | atmosphereGain 0.01 | ReflectionAmount 0.2858329 | Visibility 1294 | 
+Moon on True int 0.8575 dir (0.999, 0.044, 0.000) col RGBA(0.073, 0.084, 0.103, 1.000) shadow Soft 1
+Sun on False int 0.0816 dir (-0.447, 0.895, 0.000) col RGBA(0.073, 0.084, 0.103, 1.000) shadow Soft 1
+Dark False cave False ambient Skybox 1 RGBA(0.206, 0.206, 0.206, 1.000) sky RGBA(0.206, 0.206, 0.206, 1.000) refl 0 fog False RGBA(0.000, 0.000, 0.000, 0.000)
+prefs day 2.3 night 2.5 contrast 1.15
+postExposure 2.3 contrast 1.15 view World
+  light ON Directional int 0.857 range 10.0 d 999.0 TimeAndWeather/R10/Moon
+  light off Directional int 0.082 range 10.0 d 952.1 TimeAndWeather/R10/Sun
+==== rolled frame 9474 cam (649.91, 97.02, -688.30) (0.0, 0.0, 0.0)
+TimeOfDay 153.456 | OverrideLightingTimeOfDay False | LightingTimeOfDayOverrideValue 0 | DelayedTimeOfDay 153.456 | MoonBrightness 0.7678095 | MoonLightIntensity 0.7851394 | LdotDown 0.8945914 | atmosphereGain 0.01 | ReflectionAmount 0.2588052 | Visibility 1294 | 
+Moon on True int 0.7764 dir (0.447, -0.895, 0.000) col RGBA(0.073, 0.084, 0.103, 1.000) shadow Soft 1
+Sun on False int 0.7235 dir (-0.447, 0.895, 0.000) col RGBA(0.073, 0.084, 0.103, 1.000) shadow Soft 1
+Dark True cave False ambient Skybox 1 RGBA(0.206, 0.206, 0.206, 1.000) sky RGBA(0.206, 0.206, 0.206, 1.000) refl 0 fog False RGBA(0.000, 0.000, 0.000, 0.000)
+prefs day 2.3 night 2.5 contrast 1.15
+postExposure 2.492392 contrast 1.15 view World
+  light ON Spot int 0.500 range 34.8 d 12.6 mutant_male(Clone)00100/char_Spine/char_Spine1/char_Spine2/leaderCapeFlashLight/leaderProps_skullLight/PlasticTorch/Spotlight
+  light ON Point int 1.000 range 0.9 d 12.6 mutant_male(Clone)00100/char_Spine/char_Spine1/char_Spine2/leaderCapeFlashLight/leaderProps_skullLight/PlasticTorch/Point light
+  light ON Directional int 0.776 range 10.0 d 998.1 TimeAndWeather/R10/Moon
+  light off Directional int 0.724 range 10.0 d 951.4 TimeAndWeather/R10/Sun
+==== empty frame 9559 cam (649.91, 97.02, -688.29) (0.0, 0.0, 0.0)
+TimeOfDay 153.456 | OverrideLightingTimeOfDay False | LightingTimeOfDayOverrideValue 0 | DelayedTimeOfDay 153.456 | MoonBrightness 0.8672 | MoonLightIntensity 0.8672 | LdotDown 0.8945914 | atmosphereGain 0.01 | ReflectionAmount 0.2858548 | Visibility 1294 | 
+Moon on True int 0.8576 dir (0.447, -0.895, 0.000) col RGBA(0.073, 0.084, 0.103, 1.000) shadow Soft 1
+Sun on False int 0.7235 dir (-0.447, 0.895, 0.000) col RGBA(0.073, 0.084, 0.103, 1.000) shadow Soft 1
+Dark True cave False ambient Skybox 1 RGBA(0.206, 0.206, 0.206, 1.000) sky RGBA(0.206, 0.206, 0.206, 1.000) refl 0 fog False RGBA(0.000, 0.000, 0.000, 0.000)
+prefs day 2.3 night 2.5 contrast 1.15
+postExposure 2.496562 contrast 1.15 view World
+  light ON Spot int 0.500 range 34.8 d 12.7 mutant_male(Clone)00100/char_Spine/char_Spine1/char_Spine2/leaderCapeFlashLight/leaderProps_skullLight/PlasticTorch/Spotlight
+  light ON Point int 1.000 range 0.9 d 12.7 mutant_male(Clone)00100/char_Spine/char_Spine1/char_Spine2/leaderCapeFlashLight/leaderProps_skullLight/PlasticTorch/Point light
+  light ON Directional int 0.858 range 10.0 d 998.1 TimeAndWeather/R10/Moon
+  light off Directional int 0.724 range 10.0 d 951.4 TimeAndWeather/R10/Sun
+==== lighter frame 10006 cam (649.91, 97.02, -689.23) (0.0, 0.0, 0.0)
+TimeOfDay 153.456 | OverrideLightingTimeOfDay False | LightingTimeOfDayOverrideValue 0 | DelayedTimeOfDay 153.456 | MoonBrightness 0.8672 | MoonLightIntensity 0.8672 | LdotDown 0.8945914 | atmosphereGain 0.01 | ReflectionAmount 0.2858548 | Visibility 1294 | 
+Moon on True int 0.8576 dir (0.447, -0.895, 0.000) col RGBA(0.073, 0.084, 0.103, 1.000) shadow Soft 1
+Sun on False int 0.7235 dir (-0.447, 0.895, 0.000) col RGBA(0.073, 0.084, 0.103, 1.000) shadow Soft 1
+Dark True cave False ambient Skybox 1 RGBA(0.206, 0.206, 0.206, 1.000) sky RGBA(0.206, 0.206, 0.206, 1.000) refl 0 fog False RGBA(0.000, 0.000, 0.000, 0.000)
+prefs day 2.3 night 2.5 contrast 1.15
+postExposure 2.5 contrast 1.15 view World
+  light ON Spot int 0.500 range 34.8 d 13.5 mutant_male(Clone)00100/char_Spine/char_Spine1/char_Spine2/leaderCapeFlashLight/leaderProps_skullLight/PlasticTorch/Spotlight
+  light ON Point int 1.000 range 0.9 d 13.5 mutant_male(Clone)00100/char_Spine/char_Spine1/char_Spine2/leaderCapeFlashLight/leaderProps_skullLight/PlasticTorch/Point light
+  light ON Point int 0.249 range 38.0 d 1.1 player/char_LeftHand/char_LeftHandWeapon/leftHandHeld/LighterHeld/Flame/FlameAnim/particleLight
+  light ON Directional int 0.858 range 10.0 d 998.9 TimeAndWeather/R10/Moon
+  light off Directional int 0.724 range 10.0 d 952.0 TimeAndWeather/R10/Sun
+==== lighteroff frame 10172 cam (649.91, 97.02, -689.23) (0.0, 0.0, 0.0)
+TimeOfDay 153.456 | OverrideLightingTimeOfDay False | LightingTimeOfDayOverrideValue 0 | DelayedTimeOfDay 153.456 | MoonBrightness 0.8672 | MoonLightIntensity 0.8672 | LdotDown 0.8945914 | atmosphereGain 0.01 | ReflectionAmount 0.2858548 | Visibility 1294 | 
+Moon on True int 0.8576 dir (0.447, -0.895, 0.000) col RGBA(0.073, 0.084, 0.103, 1.000) shadow Soft 1
+Sun on False int 0.7235 dir (-0.447, 0.895, 0.000) col RGBA(0.073, 0.084, 0.103, 1.000) shadow Soft 1
+Dark True cave False ambient Skybox 1 RGBA(0.206, 0.206, 0.206, 1.000) sky RGBA(0.206, 0.206, 0.206, 1.000) refl 0 fog False RGBA(0.000, 0.000, 0.000, 0.000)
+prefs day 2.3 night 2.5 contrast 1.15
+postExposure 2.5 contrast 1.15 view World
+  light ON Spot int 0.500 range 34.8 d 13.5 mutant_male(Clone)00100/char_Spine/char_Spine1/char_Spine2/leaderCapeFlashLight/leaderProps_skullLight/PlasticTorch/Spotlight
+  light ON Point int 1.000 range 0.9 d 13.5 mutant_male(Clone)00100/char_Spine/char_Spine1/char_Spine2/leaderCapeFlashLight/leaderProps_skullLight/PlasticTorch/Point light
+  light off Point int 0.249 range 38.0 d 1.1 player/char_LeftHand/char_LeftHandWeapon/leftHandHeld/LighterHeld/Flame/FlameAnim/particleLight
+  light ON Directional int 0.858 range 10.0 d 998.9 TimeAndWeather/R10/Moon
+  light off Directional int 0.724 range 10.0 d 952.0 TimeAndWeather/R10/Sun

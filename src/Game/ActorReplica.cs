@@ -64,6 +64,7 @@ namespace ForestOverlay.Game
         private string _dressed;            // the look it wears (by reference: a track's string)
         private bool _plain = true;         // as the prefab is
 
+        public Transform Root { get { return _root; } }
         public bool Alive { get { return Holder != null && _root != null; } }
 
         public void Show(bool on)
@@ -75,7 +76,7 @@ namespace ForestOverlay.Game
 
         private static readonly Dictionary<string, GameObject> Prefabs = new Dictionary<string, GameObject>();
 
-        private static object Member(object on, Type t, string name)
+        internal static object Member(object on, Type t, string name)
         {
             if (t == null) return null;
             const BindingFlags f = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.FlattenHierarchy;
@@ -93,7 +94,7 @@ namespace ForestOverlay.Game
             return null;
         }
 
-        private static object Member(object on, string name)
+        internal static object Member(object on, string name)
         {
             return on == null ? null : Member(on, on.GetType(), name);
         }
@@ -164,7 +165,13 @@ namespace ForestOverlay.Game
         public static ActorReplica Build(string kind, out string why)
         {
             GameObject prefab = Prefab(kind, out why);
-            if (prefab == null) return null;
+            return prefab != null ? Build(kind, prefab, out why) : null;
+        }
+
+        /// The same of a prefab found elsewhere (a dead body's, Game/BodyStage).
+        public static ActorReplica Build(string kind, GameObject prefab, out string why)
+        {
+            why = null;
             Stopwatch sw = Stopwatch.StartNew();
             ActorReplica r = new ActorReplica();
             r.Kind = kind;
