@@ -191,6 +191,12 @@ namespace ForestOverlay.Data
             return By(d, decimals) + " behind the personal best (" + was + ").";
         }
 
+        /// A finish of `final` is a new PB against `previousPb` (NaN: none yet), to the millisecond as PbVerdict says it.
+        public static bool BeatsPb(float final, float previousPb)
+        {
+            return float.IsNaN(previousPb) || Ms(final) < Ms(previousPb);
+        }
+
         /// "vs Best segments: +2.34", "vs Last run: -0.50"; says so when the
         /// comparison has no time.
         public static string CompareText(string name, float final, float compareFinal, int decimals)

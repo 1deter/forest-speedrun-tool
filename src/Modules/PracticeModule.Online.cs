@@ -18,10 +18,15 @@ namespace ForestOverlay.Modules
     // its start state), which DUPLICATE turns into an editable spot of the
     // runner's own, REMOVE takes away, RESTART goes to like any spot.
     //
+    // A spot that is here (a copy, or the runner's own) has a second page
+    // beside TOP TIMES: ATTEMPTS, LOCAL's TIMES of it. Nothing is updated by
+    // hand: a copy follows the website (T-0983), an own spot sends its edits
+    // (T-1287, CommunityModule.OwnSend.cs), and its maker can DELETE it.
+    //
     // States, each said where the list or the frames would be: the website is
     // being asked, it could not be read (the last list stays), no spots yet,
     // no spot matches, the times are being read / could not be read / none
-    // yet, "downloaded". Nothing is built per frame: rows and lines are
+    // yet. Nothing is built per frame: rows and lines are
     // rebuilt when the list, the filter or the picked spot's answer changes.
     // ------------------------------------------------------------------
     public sealed partial class PracticeModule
@@ -50,7 +55,7 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _onName = new GUIContent(""), _onBy = new GUIContent(""), _onSay = new GUIContent("");
         private string _onOwnId = "";
         private float _onOwnAt;
-        /// The shared spot whose DOWNLOAD / UPDATE is under way: once the fetch ends, its copy
+        /// The shared spot whose DOWNLOAD is under way: once the fetch ends, its copy
         /// becomes the pick, so DUPLICATE and RESTART act on it without a second click (T-0833).
         private string _onFollowCopy;
 
@@ -60,9 +65,11 @@ namespace ForestOverlay.Modules
                                            OnHeadRunner = new GUIContent("RUNNER"), OnHeadTime = new GUIContent("TIME"),
                                            OnHeadSplit = new GUIContent("SPLIT");
         private static readonly GUIContent RemoveAct = new GUIContent("REMOVE"), CheckNowAct = new GUIContent("CHECK NOW");
+        private static readonly GUIContent DeleteOnlineAct = new GUIContent("DELETE ONLINE");   // over ATTEMPTS a bare DELETE reads as the times'
+        private static readonly GUIContent EditsHeldNote = new GUIContent("Changes not sent: Runs is off in Settings > GENERAL.");
         private static readonly GUIContent DownloadedTag = new GUIContent("DOWNLOADED");
         private static readonly GUIContent EnterCap = new GUIContent("ENTER");
-        private static readonly GUIContent WordDownload = new GUIContent("DOWNLOAD"), WordUpdate = new GUIContent("UPDATE"),
+        private static readonly GUIContent WordDownload = new GUIContent("DOWNLOAD"),
                                            WordRestart = new GUIContent("RESTART");
         private static readonly GUIContent OnlineOff = new GUIContent("Online is off. Switch it on in Settings > GENERAL to see the shared spots.");
         private static readonly GUIContent NoTimesOnline = new GUIContent("No times on the website for this spot yet.");
@@ -94,16 +101,21 @@ namespace ForestOverlay.Modules
             return null;
         }
 
-        /// The fetch ended: pick the new (or updated) copy if the runner still has that shared
-        /// spot picked. An update replaces the copy, so the old pick would point at a stale entry.
+        /// The fetch ended: pick the new copy if the runner still has that shared spot picked.
         private void FollowCopy()
         {
             string id = _onFollowCopy;
             _onFollowCopy = null;
             // the runner left ONLINE meanwhile: a pick made on LOCAL stays
             if (_page != SpotPage.Online || !OnlineSpots.FollowsCopy(id, _onId)) return;
-            Segment copy = OnlineCopy(id);
-            if (copy != null && !ReferenceEquals(_selected, copy)) Select(copy);
+            Segment here = OnlineLocal(id);
+            if (here != null && !ReferenceEquals(_selected, here)) Select(here);
+        }
+
+        /// The picked shared spot as it is here: the runner's own, else a downloaded copy; null for neither.
+        private Segment OnlineLocal(string id)
+        {
+            return id == null ? null : OwnById(id) ?? OnlineCopy(id);
         }
 
         /// The downloaded copy's entry in the library (a read-only "Website" spot), or null.
@@ -224,10 +236,11 @@ namespace ForestOverlay.Modules
             _onSplitFirst = 0;
             _onTopFirst = 0;
             _onPickRun = 0;
-            // a downloaded copy is a spot here: picking it makes Restart (F7) and DUPLICATE act on it
-            Segment copy = OnlineCopy(e.Spot.Id);
-            if (copy != null) Select(copy);
-            Ctx.Log.LogInfo("Practice: ONLINE - picked '" + e.Spot.Id + "'" + (copy != null ? " (downloaded)" : "") + ".");
+            PickAttempt(null);
+            // it is a spot here too: picking it makes Restart (F7) and DUPLICATE act on it
+            Segment here = OnlineLocal(e.Spot.Id);
+            if (here != null) Select(here);
+            Ctx.Log.LogInfo("Practice: ONLINE - picked '" + e.Spot.Id + "'" + (here == null ? "" : SegmentLibrary.IsCommunity(here) ? " (downloaded)" : " (own)") + ".");
         }
 
         // --- the picked spot ------------------------------------------------------------------
@@ -284,10 +297,12 @@ namespace ForestOverlay.Modules
 
             RowLook k = MenuRows.DenseRow;
             float x = right.x, w = right.width, y = right.y;
-            Segment copy = OnlineCopy(e.Spot.Id);
+            Segment copy = OnlineCopy(e.Spot.Id), here = OnlineLocal(e.Spot.Id);
 
             // the head: the name and BY, the actions at the right
             float rw = 0f, dw = 0f, cw = 0f;
+            float del = OnlineDeletes(e) ? MenuRows.ActionWidth(DeleteOnlineAct, ActSize) : 0f;
+            if (del > 0f && MenuRows.Action(new Rect(x + w - del, y, del, NameRowH), DeleteOnlineAct, ActSize, !_upload.Deleting, TextAnchor.MiddleRight)) AskDeleteOnline(e);
             if (copy != null && PracticeMock.ShowOnlineExtras)
             {
                 rw = MenuRows.ActionWidth(RemoveAct, k.Value);
@@ -296,7 +311,7 @@ namespace ForestOverlay.Modules
             else if (copy == null && !Ctx.Network.Refresh.Value) cw = MenuRows.ActionWidth(CheckNowAct, k.Value);
             // the name at the LOCAL pane's size (the mock's 34 px) with BY after it, the rule under (T-0935)
             float nameW = MenuRows.Width(_onName, NameSize, false);
-            float room = w - rw - dw - cw - 40f;
+            float room = w - rw - dw - cw - del - 40f;
             // a long name: shrunk a little, then cut with '...' to leave BY and the actions room (T-0944, I-0273);
             // BY keeps its width unless that would leave the name less than half the room
             float byW = _onBy.text.Length > 0 ? MenuRows.Width(_onBy, MenuRows.CapSize, true) + 10f : 0f;
@@ -315,6 +330,7 @@ namespace ForestOverlay.Modules
             MenuRows.Fill(new Rect(x, ruleY, w, MenuRows.Px), MenuRows.Line);
             if (rw > 0f)
             {
+                w -= del;
                 if (MenuRows.Action(new Rect(x + w - rw - MenuRows.Inset, y, rw, NameRowH), RemoveAct, k.Value, !_community.WebBusy, TextAnchor.MiddleRight)) AskRemoveCopy(e);
                 if (MenuRows.Action(new Rect(x + w - rw - dw - 18f - MenuRows.Inset, y, dw, NameRowH), DuplicateAct, k.Value, copy != null && ReferenceEquals(_selected, copy), TextAnchor.MiddleRight))
                 {
@@ -323,15 +339,26 @@ namespace ForestOverlay.Modules
                     _listFirst = 0;
                     RebuildVisible();
                 }
+                w += del;
             }
-            else if (cw > 0f && MenuRows.Action(new Rect(x + w - cw - MenuRows.Inset, y, cw, NameRowH), CheckNowAct, k.Value, d.State != CommunityModule.DetailState.Asking && !_community.WebBusy, TextAnchor.MiddleRight))
+            else if (cw > 0f && MenuRows.Action(new Rect(x + w - del - cw - MenuRows.Inset, y, cw, NameRowH), CheckNowAct, k.Value, d.State != CommunityModule.DetailState.Asking && !_community.WebBusy, TextAnchor.MiddleRight))
                 _community.CheckDetailNow(e.Spot.Id);
-            y += OnlineTablesDown;   // the mock's tables start 90 px under the pane's top
+            // a spot that is here and timed has its attempts beside the top times: LOCAL's page row and its tables' place
+            if (TimesAvailable(here))
+            {
+                DrawOnlineWords(x, y + PageDown);
+                y += TablesDown;
+                if (_onAttempts)
+                {
+                    MenuRows.Fill(new Rect(ex - FrameGap * 0.5f, ruleY + MenuRows.Px, MenuRows.Px, Mathf.Max(0f, right.yMax - ruleY - MenuRows.Px)), MenuRows.Line);
+                    DrawTimesPage(new Rect(fx, y, fw, Mathf.Max(0f, right.yMax - y)), ex, right.y + PageDown, here);
+                    return;
+                }
+            }
+            else y += OnlineTablesDown;   // the mock's tables start 90 px under the pane's top
 
-            // what is being said: the answer to the last click, the downloaded mark, the times' state
+            // the downloaded mark, the times' state; a click's answer sits at the pane's foot (Messages)
             if (copy != null && PracticeMock.ShowOnlineExtras) { MenuRows.Text(new Rect(x, y, w, 18f), DownloadedTag, MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true); y += 20f; }
-            if (e.Message.text.Length > 0 && CommunityModule.SaysLocal(e.Message.text) && copy == null && OwnById(e.Spot.Id) == null) e.Message.text = "";   // the local spot was deleted since
-            if (e.Message.text.Length > 0) y += UiText.Draw(x, y, w, e.Message) + 4f;
             if (d.State == CommunityModule.DetailState.NotAsked)
             {
                 y += UiText.DrawDim(x, y, w, NotAskedNote) + 4f;
@@ -356,6 +383,32 @@ namespace ForestOverlay.Modules
             MenuRows.Fill(new Rect(ex - FrameGap * 0.5f, ruleY + MenuRows.Px, MenuRows.Px, Mathf.Max(0f, right.yMax - ruleY - MenuRows.Px)), MenuRows.Line);
             DrawOnlineTable(rt, OnTopHead, OnHeadTime, OnHeadRank, _onTop, _onTopCount, ref _onTopFirst, OnTopBarId, true);
         }
+
+        // --- TOP TIMES / ATTEMPTS -------------------------------------------------------------------------
+        private bool _onAttempts;
+        private static readonly GUIContent[] OnlineWords = { new GUIContent("TOP TIMES"), new GUIContent("ATTEMPTS") };
+
+        private void DrawOnlineWords(float x, float y)
+        {
+            for (int i = 0; i < OnlineWords.Length; i++)
+            {
+                bool clicked;
+                x = DrawPageWord(x, y, OnlineWords[i], MenuRows.Width(OnlineWords[i], PageSize, true), (_onAttempts ? 1 : 0) == i, false, out clicked);
+                if (!clicked) continue;
+                _onAttempts = i == 1;
+                _onPickRun = 0;
+                PickAttempt(null);
+            }
+        }
+
+        /// The picked shared spot's local one while its ATTEMPTS show, else null.
+        private Segment OnlineTimesSpot()
+        {
+            if (!_onAttempts || _onId == null || _community == null || !_community.Online || OnlineEntry(_onId) == null) return null;
+            Segment here = OnlineLocal(_onId);
+            return TimesAvailable(here) ? here : null;
+        }
+
         private static readonly GUIContent NotAskedNote = new GUIContent("Not checked yet.");
         private static readonly GUIContent AskingNote = new GUIContent("Asking the website...");
 
@@ -419,46 +472,44 @@ namespace ForestOverlay.Modules
         }
 
         // --- the actions --------------------------------------------------------------------------
-        private OnlineAction OnlineActionFor(CommunityModule.WebEntry e)
-        {
-            return OnlineSpots.ActionFor(e.Added, OnlineMine(e), SiteSpots.IsOwner(e.Spot, _onOwnId));
-        }
+        /// Asked of the list as it is now: `e.Mine` is as the website's list was read.
+        private bool CanDownload(CommunityModule.WebEntry e) { return OnlineSpots.CanDownload(e.Added, OwnById(e.Spot.Id) != null); }
 
-        /// Whether the spot is in the runner's own list now: `e.Mine` is as the website's list was read,
-        /// and a local copy deleted since said UPDATE where there is nothing to update.
-        private bool OnlineMine(CommunityModule.WebEntry e) { return OwnById(e.Spot.Id) != null; }
-
-        /// ENTER on the picked shared spot: the existing download (on an own spot that differs
-        /// from the website's the fetch ends in the confirm box, AskReplaceOwn).
+        /// The bottom line's ENTER on the picked shared spot.
         private void OnlineEnter()
         {
+            if (OnlineTimesSpot() != null) { WatchPicked(); return; }   // ATTEMPTS: a picked one (T-1287)
             if (_onPickRun > 0) { WatchOnline(); return; }   // a top time picked: ENTER watches it (T-0878)
             OnlineDownload();
         }
 
-        /// The spot's own action: the existing download / update.
         private void OnlineDownload()
         {
             CommunityModule.WebEntry e = OnlineEntry(_onId);
-            if (e == null || !Live) return;
-            if (_community.WebBusy)
-            {
-                e.Message.text = "Still asking the website.";
-                return;
-            }
-            if (OnlineSpots.UpdatesItself(OnlineActionFor(e), OnlineMine(e)))
-            {
-                e.Message.text = "Updates by itself.";
-                return;
-            }
-            if (OnlineActionFor(e) == OnlineAction.None)
-            {
-                e.Message.text = CommunityModule.AlreadyLocal;
-                return;
-            }
-            Ctx.Log.LogInfo("Practice: ONLINE - " + OnlineActionFor(e) + " '" + e.Spot.Id + "'.");
+            if (e == null || !Live || _community.WebBusy || !CanDownload(e)) return;
+            Ctx.Log.LogInfo("Practice: ONLINE - download '" + e.Spot.Id + "'.");
             _community.WebAdd(e);
             if (_community.WebBusy) _onFollowCopy = e.Spot.Id;
+        }
+
+        /// DELETE is its maker's, with a token the website knows.
+        private bool OnlineDeletes(CommunityModule.WebEntry e)
+        {
+            return _upload != null && _upload.CanSignIn && SiteSpots.IsOwner(e.Spot, _onOwnId);
+        }
+
+        /// The website refuses it while other runners have runs there; the answer is at the pane's foot.
+        private void AskDeleteOnline(CommunityModule.WebEntry e)
+        {
+            string id = e.Spot.Id;
+            Ask("Take it off the website?", OnlineLocal(id) != null ? DeleteSitePrompt : "The spot and all its runs there.", "Delete", delegate
+            {
+                _upload.DeleteFromSite(id, delegate(string text)
+                {
+                    CommunityModule.WebEntry now = OnlineEntry(id);   // the list may have been read again since
+                    if (now != null) now.Message.text = text;
+                });
+            });
         }
 
         /// WATCH / STOP on the picked top time: the local watch action on its run file from the website.
@@ -481,12 +532,6 @@ namespace ForestOverlay.Modules
             return Live && !(_savestates != null && _savestates.Busy) && _runs != null && (watching || !_runs.OnlineFetching);
         }
 
-        /// The website's copy of the runner's own spot differs: ask in the shared box (T-0827).
-        public void AskReplaceOwn(System.Action yes)
-        {
-            Ask("Replace the local spot?", "The local zones and checkpoints go.", "Replace", yes);
-        }
-
         private void AskRemoveCopy(CommunityModule.WebEntry e)
         {
             CommunityModule.WebEntry ask = e;
@@ -503,8 +548,8 @@ namespace ForestOverlay.Modules
 
         // --- the bottom line --------------------------------------------------------------------------
         /// The bottom line's right end: the spot's action with its key (the mock: BACK at the left,
-        /// the action at the right). LOCAL: RESTART with the restart key. ONLINE: ENTER and DOWNLOAD /
-        /// UPDATE / REPLACE; a downloaded spot also RESTART.
+        /// the action at the right). LOCAL: RESTART with the restart key. ONLINE: the same for a spot
+        /// that is here, else ENTER DOWNLOAD.
         public override void DrawMenuFooter(Rect area)
         {
             if (_keysPage == null) _keysPage = Host.Find<SettingsModule>();
@@ -517,22 +562,18 @@ namespace ForestOverlay.Modules
             {
                 CommunityModule.WebEntry e = OnlineEntry(_onId);
                 if (e == null) return;
-                OnlineAction a = OnlineActionFor(e);
-                // a downloaded copy updates by itself (T-0983): its UPDATE is not a button
-                bool own = a != OnlineAction.None && !OnlineSpots.UpdatesItself(a, OnlineMine(e));
-                bool can = Live && !_community.WebBusy && own;
-                GUIContent word = a == OnlineAction.Update || a == OnlineAction.None ? WordUpdate : WordDownload;
+                // drawn first, so it keeps its place at the right end as on the local page (T-0924)
+                Segment here = OnlineLocal(e.Spot.Id);
+                Segment times = OnlineTimesSpot();
+                if (here != null) { if (FooterAction(ref right, cy, null, "practice.goToSpot", WordRestart, live && here.HasSpawn)) Restart(here, null, RestartFrom.Strip); }
+                // with a top time picked ENTER is WATCH's, and DOWNLOAD stays as a click (T-0878)
+                else if (CanDownload(e) && FooterAction(ref right, cy, _onPickRun > 0 ? null : EnterCap, null, WordDownload, Live && !_community.WebBusy)) OnlineDownload();
+                if (times != null) { FooterPick(ref right, cy, live); return; }
                 if (_onPickRun > 0 && _runs != null)
                 {
-                    // a top time picked (T-0878): ENTER WATCH, the spot's own action stays as a click
                     bool watching = _runs.WatchingOnline(_onPickRun);
-                    // drawn first, so it keeps its place at the right end as on the local page (T-0924)
-                    if (own && FooterAction(ref right, cy, null, null, word, can)) OnlineDownload();
                     if (FooterAction(ref right, cy, EnterCap, null, watching ? WordStop : WordWatch, CanWatchOnline(watching), true)) WatchOnline();
                 }
-                else if (own && FooterAction(ref right, cy, EnterCap, null, word, can)) OnlineEnter();
-                Segment copy = OnlineCopy(e.Spot.Id);
-                if (copy != null && FooterAction(ref right, cy, null, "practice.goToSpot", WordRestart, live && copy.HasSpawn)) Restart(copy, null, RestartFrom.Strip);
                 return;
             }
             // typing a name no spot has: ENTER makes the spot here (the mock's "new1"); F6 is hidden then, ENTER is the key.
@@ -556,15 +597,18 @@ namespace ForestOverlay.Modules
                 return;
             }
             if (FooterAction(ref right, cy, null, "practice.goToSpot", WordRestart, live && s.HasSpawn)) Restart(s, null, RestartFrom.Strip);
-            // a picked attempt (the mock's `att`): ENTER WATCH when its recording is kept, P PIN, beside RESTART.
-            // They act on the press: they appear and go with the pick, so no control id is left to shift.
-            if (PickShown)
-            {
-                bool kept = _pick.Samples.Count >= 2;
-                bool watching = _runs != null && _runs.Watching(_pick);
-                if (FooterAction(ref right, cy, EnterCap, null, watching ? WordStop : WordWatch, live && kept, true)) WatchPicked();
-                if (FooterAction(ref right, cy, PinCap, null, PickIsPinned() ? WordUnpin : WordPin, Live && kept, true)) PinPicked();
-            }
+            FooterPick(ref right, cy, live);
+        }
+
+        /// A picked attempt (the mock's `att`): ENTER WATCH when its recording is kept, P PIN, beside RESTART.
+        /// They act on the press: they appear and go with the pick, so no control id is left to shift.
+        private void FooterPick(ref float right, float cy, bool live)
+        {
+            if (!PickShown) return;
+            bool kept = _pick.Samples.Count >= 2;
+            bool watching = _runs != null && _runs.Watching(_pick);
+            if (FooterAction(ref right, cy, EnterCap, null, watching ? WordStop : WordWatch, live && kept, true)) WatchPicked();
+            if (FooterAction(ref right, cy, PinCap, null, PickIsPinned() ? WordUnpin : WordPin, Live && kept, true)) PinPicked();
         }
 
         private static readonly GUIContent PinCap = new GUIContent("P"), WordPin = new GUIContent("PIN"), WordUnpin = new GUIContent("UNPIN"),

@@ -64,6 +64,9 @@ namespace ForestOverlay.Core
         Attempt ExternalReference(Reference kind);
         /// The comparison's split times, null = use the personal best's.
         float[] ExternalSplits(Reference kind);
+        /// The runner's own best on the website is faster than `localBest`, the best run saved on this
+        /// PC (null: none). `run` is then that run, null while its file is not here.
+        bool SiteBestIsFaster(Attempt localBest, out Attempt run);
         /// The comparison's name, null = "Personal best".
         string ExternalName(Reference kind);
         /// Picks the next external comparison after `current`; false = none,
@@ -148,6 +151,7 @@ namespace ForestOverlay.Core
         public float ClockDt(float dt) { if (Off("ClockDt")) return dt; try { return _l.ClockDt(dt); } catch (Exception e) { Fail("ClockDt", e); return dt; } }
 
         public Attempt ExternalReference(Reference kind) { if (Off("ExternalReference")) return null; try { return _l.ExternalReference(kind); } catch (Exception e) { Fail("ExternalReference", e); return null; } }
+        public bool SiteBestIsFaster(Attempt localBest, out Attempt run) { run = null; if (Off("SiteBestIsFaster")) return false; try { return _l.SiteBestIsFaster(localBest, out run); } catch (Exception e) { Fail("SiteBestIsFaster", e); run = null; return false; } }
         public float[] ExternalSplits(Reference kind) { if (Off("ExternalSplits")) return null; try { return _l.ExternalSplits(kind); } catch (Exception e) { Fail("ExternalSplits", e); return null; } }
         public string ExternalName(Reference kind) { if (Off("ExternalName")) return null; try { return _l.ExternalName(kind); } catch (Exception e) { Fail("ExternalName", e); return null; } }
         public bool NextExternal(Reference current) { if (Off("NextExternal")) return false; try { return _l.NextExternal(current); } catch (Exception e) { Fail("NextExternal", e); return false; } }
