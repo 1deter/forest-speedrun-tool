@@ -140,6 +140,7 @@ cannibals and animals. Measured 2026-12-22: 220 a minute in normal play
 |---|---|
 | How a sound was set (a step's depth in water, its speed, blood): played with the defaults | *Bombs* (T-1196) |
 | Birds, wind, water: the watcher's own, not the run's | on purpose |
+| The loops of what the watcher holds (a burning torch) are paused meanwhile (T-1284, not heard in game yet) | on purpose |
 | Music and stingers | **nobody** |
 | Hidden live enemies are still heard | *Enemies* (I-0374) |
 | The blast of a worm or barrel in a run that also threw a bomb | *Bombs* (T-1195) |
