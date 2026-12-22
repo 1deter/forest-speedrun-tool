@@ -1907,7 +1907,9 @@ the live player wears, unless the run holds the runner's own look (T-1184).
     (filled in `PlayerInventory.Awake`). `SpawnMirrored`: a plain `Instantiate`, `parent`
     set keeping world size, local position and rotation from `_currentUpgrades`. Crafting
     adds pieces one by one; only taking the weapon apart removes them, all at once; the
-    held model is never rebuilt. A load adds them 1.5 s later.
+    held model is never rebuilt. A load adds them 1.5 s later. All receivers:
+    `PlayerInventory._upgradeViewReceivers` (public list); `_mirror`, `_mirrorHeld` and
+    `_prefab` are public `Transform` fields.
   - Not among them: poison (`ActiveBonus` 28) puts random pieces on by
     `RandomWeaponUpgradeVisual`, from a pool; arrows pick a renderer by `ActiveBonus`
     (`BowController.UpdateArrowRenderer`); paint swaps materials (`EquipmentPainting`).
@@ -4991,6 +4993,10 @@ v0.22.0). A load restore is the reference for what should.
   while open) seen by `LocalPlayer.InventoryCam`; looks are `sharedMaterial`s, a
   second one of an item on the mat is a `(Clone)` at a random place. Its scripts
   craft and equip from key presses, so a copy must be bare before it wakes.
+- The hovered item's card is `HudGui._inventoryItemInfoView._root` (clothes:
+  `_clothingItemInfoView._root`; on the mat `ClickToRemoveInfo`,
+  `ClickToEquipInfo`): shown 0.2 s after the cursor came, placed once beside the
+  item, never following the cursor. Its amount label reads `AmountOf` each frame.
 - The cursor of any menu: `TheForest.Utils.Input.mousePosition`; in the bag and
   the book what is drawn is the sprite `HudGui.MouseSprite`.
 - `Time.timeScale` is 0 in the bag except on Hard, Hard Survival and online; a

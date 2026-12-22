@@ -20,10 +20,14 @@ namespace ForestOverlay.Game
     {
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
+        private static Func<object, GameObject> _go;   // read each frame the inventory is open
+        private static GameObject None(object inventory) { return null; }
+
         public static GameObject Bag(object inventory)
         {
-            FieldInfo f = inventory as UnityEngine.Object != null ? inventory.GetType().GetField("_inventoryGO", Inst) : null;
-            return f != null ? f.GetValue(inventory) as GameObject : null;
+            if (inventory as UnityEngine.Object == null) return null;
+            if (_go == null) _go = FastField.Instance<GameObject>(inventory.GetType().GetField("_inventoryGO", Inst)) ?? None;
+            return _go(inventory);
         }
 
         /// Every renderer below `root` but particles, parents first, and its number (0 = made while playing).

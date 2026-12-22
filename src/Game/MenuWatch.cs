@@ -15,10 +15,11 @@ namespace ForestOverlay.Game
     // What the runner has open in a timed run, for the replay (T-1193 the
     // survival book, T-1194 the inventory; Data/MenuTrack). Read-only.
     //
-    // THE VIEW is read each frame (PlayerInventory.CurrentView); the rest
-    // only while the book or the bag is open.
+    // THE VIEW is read each frame (PlayerInventory.CurrentView), the cursor
+    // and its buttons in every view but the world, the rest only while the
+    // book or the bag is open.
     //
-    // THE BAG (IL, game-notes *The book and the bag as a replay sees
+    // THE BAG (IL, game-notes *The book and the inventory as a replay sees
     // them*): there is no "item under the cursor" to read, so the view that
     // was entered last is kept by a patch, and counts while the game has it
     // enabled. The mat is the crafting cog's list of ingredients; a made
@@ -54,6 +55,7 @@ namespace ForestOverlay.Game
         /// it is open in the frame just read, whose it is, and the item the
         /// cursor was last on.
         public static bool BagOpen { get; private set; }
+        public static bool AnyOpen { get; private set; }
         public static object Inventory { get; private set; }
         public static Behaviour Over { get { return _over; } }
 
@@ -168,7 +170,7 @@ namespace ForestOverlay.Game
             catch (Exception) { }
             _harmony = null;
             _over = null;
-            BagOpen = false;
+            BagOpen = AnyOpen = false;
             Inventory = null;
             _set = null;
             _book = null;
@@ -186,7 +188,7 @@ namespace ForestOverlay.Game
         /// RunRecorder.PropSource, at the end of the frame.
         public static void Read(RunRecorder run, float t, bool full)
         {
-            BagOpen = false;
+            BagOpen = AnyOpen = false;
             if (_off) return;
             object inv = _inventory();
             if (inv as UnityEngine.Object == null) return;
@@ -208,6 +210,7 @@ namespace ForestOverlay.Game
                 bool bag = view == _bag;
                 Inventory = inv;
                 BagOpen = bag;
+                AnyOpen = view != _world;
                 ReadMouse(set, t, view != _world);
                 if (bag) ReadHover(set, t); else ClearBag(set, t);
                 _open = view != _world;

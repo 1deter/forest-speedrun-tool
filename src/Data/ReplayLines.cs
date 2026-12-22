@@ -7,9 +7,10 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     // The part of Data/AttemptLines that writes what a replay shows beside
     // the runner: things thrown, blasts, sounds, bodies, prompts, what was
-    // open and the inventory screen. One line a call, with a cursor per list,
+    // open, the inventory screen and its cards. One line a call, with a cursor per list,
     // while the run is still recorded; the formats stand at the top of
-    // PropTrack, SoundTrack, BodyTrack, PromptTrack, MenuTrack, BagTrack.
+    // PropTrack, SoundTrack, BodyTrack, PromptTrack, MenuTrack, BagTrack,
+    // UiTrack.
     //
     // Held back until it can no longer change: the bar of a prompt being
     // held, and a prompt's size when it is not the one it came with (it may
@@ -18,7 +19,7 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     internal sealed class ReplayLines
     {
-        internal const int Sections = 7;
+        internal const int Sections = 8;
 
         // How far one thing is written.
         internal struct Item
@@ -53,7 +54,7 @@ namespace ForestOverlay.Data
         private readonly Kind _props = new Kind(), _bodies = new Kind(), _prompts = new Kind(), _parts = new Kind();
         private readonly List<int> _running = new List<int>();   // sounds that run on and are not over
         private readonly List<int> _way = new List<int>();       // how many places of each are written
-        private int _blasts, _names, _sounds, _run, _menus, _mats;
+        private int _blasts, _names, _sounds, _run, _menus, _mats, _pieces, _states, _changes, _moves;
         private readonly int[] _menuNext = new int[MenuTrack.Kinds];
 
         internal ReplayLines(Attempt attempt) { _a = attempt; }
@@ -69,7 +70,8 @@ namespace ForestOverlay.Data
                 case 3: return _a.Bodies != null && Body(to, _a.Bodies, ref idle);
                 case 4: return _a.Prompts != null && Prompt(to, _a.Prompts, last, ref idle);
                 case 5: return _a.Menus != null && _a.Menus.Line(to, ref _menus, _menuNext);
-                default: return _a.Bag != null && Bag(to, _a.Bag, ref idle);
+                case 6: return _a.Bag != null && Bag(to, _a.Bag, ref idle);
+                default: return _a.Ui != null && Ui(to, _a.Ui);
             }
         }
 
@@ -277,6 +279,35 @@ namespace ForestOverlay.Data
             }
             else { idle++; _parts.At++; return true; }
             _parts.Items[_parts.At] = w;
+            return true;
+        }
+
+        private bool Ui(RunText to, UiTrack set)
+        {
+            // A piece and a state before what speaks of them: they may have come in the middle of a pass.
+            if (_pieces < set.Widgets.Count)
+            {
+                UiTrack.Widget w = set.Widgets[_pieces];
+                Hex(to.Append("uw|").Whole(_pieces++).Append('|').Whole(w.Card).Append('|'), w.Path).End();
+            }
+            else if (_states < set.StateLines.Count)
+            {
+                to.Append("us|").Whole(_states).Append('|').Append(set.StateLines[_states]).End();
+                _states++;
+            }
+            else if (_changes < set.Changes.Count)
+            {
+                UiTrack.Change c = set.Changes[_changes++];
+                F(to.Append('u'), c.T).Append('|').Whole(c.Of).Append('|');
+                if (c.State >= 0) to.Whole(c.State);
+                to.End();
+            }
+            else if (_moves < set.Moves.Count)
+            {
+                UiTrack.Change c = set.Moves[_moves++];
+                F(to.Append("up"), c.T).Append('|').Whole(c.Of).Append('|').Fixed(c.P.x, 4).Append('|').Fixed(c.P.y, 4).Append('|').Fixed(c.P.z, 3).End();
+            }
+            else return false;
             return true;
         }
 

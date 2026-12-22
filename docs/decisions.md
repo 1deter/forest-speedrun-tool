@@ -2684,8 +2684,9 @@ parser knows.
   timer's 19; I-0377), and 0.37 MB a minute of fight with six
   cannibals in the file and the upload (0.5 with ten; the PC's long
   fight with 5 to 14 gave 0.62), with no cap to reach (T-1233). An
-  upload as text over the limit still goes without its enemies', bodies',
-  bombs' and sounds' lines (`ActorSet.StripActors`; the panel breaks stay, the saved run keeps
+  upload as text over the limit still goes without its enemies',
+  bodies', bombs' and sounds' lines
+  (`ActorSet.StripActors`; the panel breaks stay, the saved run keeps
   everything, the log says so); a run packed while it was played has
   four times the room and keeps them (T-1234). An install whose config file already says `RecordActors =
   false` stays off: BepInEx writes the default into the file when the
@@ -3108,12 +3109,16 @@ savings will be huge").
   works because what a recorder has put in a run's lists stays as it is. What
   does not is written at the finish: buildings (their logs come and
   go later; at most 500 with 6,000 logs), an actor's last look at the cap
-  of looks and its last position key (T-1278), and for now every track that
-  came with the replays of 2026-12-22 (`AttemptLines.Whole`, T-1292: held
-  lights, clothes, screen, props, sky, world, parts, sounds, bodies, prompts,
-  menus, the bag). **Those bring the finish's freeze back for a long run**:
-  32 ms for 2 minutes of dense made-up data, 530 ms for 30, 2.4 s for two
-  hours (.NET 8, not the game); they are to be written live like the rest. A new list must stay too, or be held back so (`Data/AttemptLines`,
+  of looks, its last position key (T-1278) and a standing prompt's bar and
+  size. The tracks that came with the replays of 2026-12-22 are written live
+  too (`Data/ReplayLines`, T-1282; `Data/SceneLines`, T-1292), a thing's end
+  once everything before it is. Dense made-up data with a line of every kind,
+  Mono 6.8: the finish takes 1.3 ms after 2 minutes, 1.6 after 30, 3.0 after
+  two hours (written at the finish, on .NET 8: 32 ms, 530 ms, 2.4 s), 0.006
+  ms a frame at 60 a second. Their numbers keep the zeros at the end (always
+  three decimals): the text is longer, the packed file smaller (thrown
+  things by half, bodies' poses and screen by a third or more). A new
+  list must stay as it is too, or be held back so (`Data/AttemptLines`,
   which writes every run, live or at once).
   Under Mono 6.8, a made-up two hours with twelve fights: 64 MB of text is
   2.63 MB (2.55 in one go: lines of one kind stand in shorter rows), 0.003 ms
@@ -3220,7 +3225,10 @@ only near the runner. **Build choices of the thread, open to change:**
   models before a camera of its own (T-1291, `Data/BagTrack`, `Game/BagStage`):
   the run keeps what was drawn, in which materials and where, not why, so
   upgrades, rot and shine need no rule of their own; the watcher's own
-  inventory, view and time are never used.
+  inventory, view and time are never used. The cards over it (T-1281,
+  `Data/UiTrack`) are kept the same way, piece by piece with their finished
+  texts, in the runner's language: the game makes them from its own amounts
+  and wear, which in a replay are the watcher's.
 - **One recorder for every sound** (T-1196, `Data/SoundTrack`): the game's
   own start of a sound, by its event name and place, whoever makes it. Not
   kept: music, wind, water and birds (the watcher's world makes them), menu
@@ -3293,7 +3301,8 @@ captures the lighter state ... since we want accurate replays" (author,
 
 - New runs record it; the flame on or out, the flashlight's brightness, fire
   on a weapon, a lit molotov or flare, the player on fire, logs on the shoulder. A flame's flicker is noise
-  in the game, so a replay makes its own.
+  in the game, so a replay makes its own: by the run's time and with a fixed pattern, so every
+  viewing looks the same and a pause holds it still (tester, 2026-12-22, a timed bomb's glow).
 - **An older run** never shows the watcher's own flame: its lighter and
   flashlight are lit while in the hand (they come on by themselves), nothing burns.
 - **The watcher's own lights** (a lit lighter, a bomb in the hand) do not shine in a
