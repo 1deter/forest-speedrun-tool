@@ -2,6 +2,18 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-22 (merge thread, batch 33)
+
+- **2026-12-22 (project mode: merge thread, batch 32; v0.24.488
+  pre-release, .442-.488 wait for the promote):** released PRs 115 (T-1073
+  timer backdrop), 118 (T-0975 replay world), 120 (T-0971 replay keys), 105
+  with 106 (T-0451 noclip, fullbright, Go to; T-1068 shorter texts), and
+  main's PRs 107, 114, 101. All passed in game; the post-release smoke is
+  the newest *Post-release smoke* task. Still owed in game: T-1038 with a
+  real Esc key and at the title, T-1042 at night, T-1068's three rows that
+  need a board with runs. Next: PR 108 (with 103) after it merges this main,
+  PRs 117, 119, 121. Parked: docs/tasks.md.
+
 ## Moved out 2026-12-22 (merge thread, batch 32)
 
 - **2026-12-22 (project mode: merge thread, batch 31; v0.24.487
