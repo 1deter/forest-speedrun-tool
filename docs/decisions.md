@@ -1260,7 +1260,8 @@ never used a mod loader), so the install becomes one command. Task T-0529.
 - **No restart with ModAPI** (author, 2026-12-22, T-1280: "if it could
   somehow automate that, that would be great because that would cut out an
   extra step"): the installer places the update patcher, taken out of the
-  `ForestOverlay.dll` it downloaded. Not a release asset: the bytes always
+  `ForestOverlay.dll` it downloaded. How is the thread's choice, not the
+  author's: no separate release asset, since these bytes always
   match the plugin and it works with the releases already out.
 
 ## Answers 2026-12-01
