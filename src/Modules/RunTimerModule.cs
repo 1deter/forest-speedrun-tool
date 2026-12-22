@@ -73,10 +73,9 @@ namespace ForestOverlay.Modules
         /// The replay camera plays the comparison (practice file; false without it).
         public bool ReplayCameraOn { get { return _l.ReplayCameraOn; } }
 
-        /// The results panel's Restart button: the practice file's F7, so only
+        /// The results panel's RESTART key: the practice file's F7, so only
         /// with it.
         public bool CanRestartSpot { get { return _l.CanRestartSpot; } }
-        public void RestartSpot() { _l.RestartSpot(); }
 
         /// The state machine: the clock, the start, the checkpoints, the end.
         public readonly RunTimer Run = new RunTimer();

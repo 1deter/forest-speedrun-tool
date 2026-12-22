@@ -302,6 +302,7 @@ live session's reply box holds them the same way with the window closed
 | `F5` | Show / hide **all** overlay UI |
 | `F6` | Save spot here |
 | `F7` | Restart the selected spot (restores its start state, if it has one; a timed segment arms its run). Run file alone: start / restart a new-game run |
+| `F9` | Finish screen: watch the run just finished (practice file loaded) |
 | `F10` | Type explorer |
 | `F11` | Write dumps |
 | `F12` | Manual split / finish (never starts or finishes an official run) |

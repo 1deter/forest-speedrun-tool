@@ -76,6 +76,7 @@ Rebind them in **Settings**.
 | `F2` | Open Forest Overlay | Both |
 | `F5` | Hide / show all overlay UI | Both |
 | `F3` | Hide / show the finish screen | Both |
+| `F9` | Watch the run on the finish screen | Practice |
 | `[` | Abort the run | Both |
 | `F12` | Manual split (never in a board run) | Both |
 | `F7` | Start / restart the run | Run |

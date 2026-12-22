@@ -223,6 +223,9 @@ namespace ForestOverlay.Modules
                 Host.CloseAllToGame();
                 Ctx.Log.LogInfo("Replay camera: the overlay closed to the game.");
             }
+            // The pause menu alone (the finish screen's WATCH pressed in it): a start state's restore
+            // closed it already, a replay in the world as it is did not (T-1285).
+            if (MenuClose.PauseMenuOpen()) Ctx.Log.LogInfo("Replay camera: " + MenuClose.IfOpen() + ".");
             TickReplayCamera();
         }
 
