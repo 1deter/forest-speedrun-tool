@@ -290,6 +290,23 @@ namespace ForestOverlay.Modules
         // --- every frame while on ------------------------------------------------------
 
         /// From Tick while the camera is on (instead of the run's triggers).
+        /// The trajectory view's stretch [from, to] out of the drawn line's points (raised over sunk
+        /// sand, T-1149), thinned to PathWindow's size; `fallback` (the raw samples' count, already in
+        /// PathWindow) while the line is not this run's or has too few points there.
+        private int StretchFromLine(Attempt src, float from, float to, int fallback)
+        {
+            if (!ReferenceEquals(_lineSource, src) || _referenceLine.Count < 2) return fallback;
+            int s, e;
+            _referenceLine.Window(from, to, out s, out e);
+            int n = e - s, cap = _lines.PathWindow.Length;
+            if (n < 2) return fallback;
+            int step = n > cap ? (n + cap - 1) / cap : 1;
+            int count = 0;
+            for (int i = s; i < e && count < cap; i += step) _lines.PathWindow[count++] = _referenceLine.Points[i];
+            if (count < cap && (e - 1 - s) % step != 0) _lines.PathWindow[count++] = _referenceLine.Points[e - 1];
+            return count;
+        }
+
         private void TickReplayCamera()
         {
             if (!_camOn) return;
@@ -381,6 +398,9 @@ namespace ForestOverlay.Modules
                     rate = ReplayCamera.ChaseRate;
                     break;
             }
+            // The bright stretch is drawn over the line it highlights: its points are the line's own,
+            // raised over sunk sand when the line was built (T-1149), not the raw samples, every frame.
+            if (window > 0) window = StretchFromLine(src, _clock.T - ReplayCamera.TrajectoryBack, _clock.T + ReplayCamera.TrajectoryAhead, window);
             _lines.PathCount = window;
 
             if (!free)

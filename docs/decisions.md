@@ -3138,7 +3138,11 @@ to the player's camera." Every run line - the comparison's, your own, the
 failed run's, the extra runs', a replay's and its trajectory stretch - and
 the checkpoint dots and the ghost's marker are drawn 0.12 m over the feet
 (`GhostBody.LineDrop`, 2.23 m under the recorded capsule centre; the
-crouched capsule keeps its feet there too). Only the drawing moves: what is
+crouched capsule keeps its feet there too). Where the feet sank into the
+terrain (beach sand, ~0.24 m; PC tester 2026-12-22) by at most 0.5 m, a
+line point is kept 0.12 m over the terrain instead, read once when the
+line is built (`GhostBody.OverGround`); more is a cave's roof, and terrain
+under the feet (buildings, water) changes nothing. Only the drawing moves: what is
 recorded, and the timing, zones and comparisons computed from it, are as
 before, so old recordings draw at the feet as well. The website's 3D view
 draws its lines the same way (`map3d.js` `LINE_DROP`), and its ghost ball
