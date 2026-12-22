@@ -79,7 +79,7 @@ namespace ForestOverlay.Modules
             _ghostCfg = ctx.Config.Bind("Runs", "Ghost", _showLinesCfg.Value,
                 "Draw the comparison run's ghost during a run (the replay camera always shows it).");
             _replayOpacity = ctx.Config.Bind("Runs", "ReplayOpacity", 1f,
-                "The ghost, the replay's buildings and markers, and the comparison line while the replay camera plays, 0.1 (faint) to 1 (solid).");
+                "The ghost, the replay's buildings and markers, and the comparison line while the replay camera plays, 0.1 to 1. Below 1 the ghost and the finished buildings are tinted blue, the rest is fainter.");
             _lineAheadOn = ctx.Config.Bind("Runs", "RunLineAheadOnly", false,
                 "Draw only the next RunLineAheadSeconds of the comparison line, from where its ghost is.");
             _lineAhead = ctx.Config.Bind("Runs", "RunLineAheadSeconds", 5f, "How far ahead the comparison line reaches with RunLineAheadOnly (1-60 s).");

@@ -72,8 +72,8 @@ namespace ForestOverlay.Data
     }
 
     /// A structure placed (a blueprint) or finished during the run - the
-    /// replay draws it as a wireframe box from its time on (the
-    /// "schematic"). The box is the structure's own: Center and Size in
+    /// replay draws the building from its time on, or this box when it
+    /// has no model. The box is the structure's own: Center and Size in
     /// its local frame (P + Euler), read from its meshes when it was
     /// placed, else a default per kind (Data/ReplayMarks.DefaultSize).
     public struct RunBuilding

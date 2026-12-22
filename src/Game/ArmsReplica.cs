@@ -191,9 +191,10 @@ namespace ForestOverlay.Game
 
         // What the left hand holds hangs under one object (leftHandHeld) the
         // game itself switches: off while the left arm's layer idles or fades
-        // to idling, on otherwise (playerAnimatorControl.Update, IL). Copied
+        // to idling, on otherwise (playerAnimatorControl.Update, IL 0000-00c2). Copied
         // once, it kept whatever it was at that moment: every run with a
-        // lighter showed a raised empty fist (T-0977, live 2026-12-22).
+        // lighter showed a raised empty fist (T-0977, live 2026-12-22: 89e244a2,
+        // tasks/notes/pc-2026-12-22n-tester2/run.md).
         private const int LeftArmLayer = 3;
         private Transform _leftHeld;
         private int _idleTag;
@@ -201,7 +202,8 @@ namespace ForestOverlay.Game
         private void LeftHand(ForestOverlay.Data.AnimLayerState[] layers)
         {
             if (_leftHeld == null || Anim.layerCount <= LeftArmLayer) return;
-            // A layer that was off in the recording has no state to go by: the slots decide (SetHeld).
+            // A layer that was off in the recording has no state to go by, so
+            // the holder is on and the recorded slots alone say what shows (SetHeld).
             bool on = layers.Length <= LeftArmLayer || layers[LeftArmLayer].Hash == 0 ||
                       !(Anim.GetCurrentAnimatorStateInfo(LeftArmLayer).tagHash == _idleTag ||
                         (Anim.IsInTransition(LeftArmLayer) && Anim.GetNextAnimatorStateInfo(LeftArmLayer).tagHash == _idleTag));

@@ -10,7 +10,7 @@ namespace ForestOverlay.Game
 {
     // ------------------------------------------------------------------
     // Structures placed and finished during a timed run, with their place,
-    // rotation and box - the replay draws them as wireframe "schematics"
+    // rotation and box - the replay draws the buildings from them
     // (Data/RunBuilding, docs/run-audit-and-replays.md part 2). Read-only
     // prefixes: they look at the blueprint before the game's method runs
     // and never change it.

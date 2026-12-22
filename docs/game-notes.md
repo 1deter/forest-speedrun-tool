@@ -1808,7 +1808,7 @@ the live player wears (a run file holds no clothes or face).
   which `playerAnimatorControl.Update` (IL 0000-00c2) switches off while
   layer 3's state, or the one it fades to, has the tag `idleHash` (not while
   skinning or in an endgame scene), else on. A copy must do it itself
-  (T-0977: live, the copy kept it off, so a run with a lighter showed an
+  (T-0977, live in 89e244a2 `tasks/notes/pc-2026-12-22n-tester2/run.md`: the copy kept it off, so a run with a lighter showed an
   empty raised fist).
 - **See-through copies fail** (live 2026-12-22): against the day sky and
   water nothing of them is drawn, and `Transparent/Diffuse` multiplies a
