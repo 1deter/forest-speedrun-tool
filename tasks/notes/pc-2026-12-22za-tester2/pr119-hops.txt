@@ -1,0 +1,86 @@
+#### hf1
+T0 mutant_male live -66968 n 3491 at a run 527 | error m p99 0.12 max 0.17 | hops 0 max 0.05 m | steps back 0 | 
+T1 mutant_female live -77944 n 3491 at a run 0 | error m p99 0.07 max 0.08 | hops 0 max 0.07 m | steps back 0 | 
+T2 mutant_male live -68340 n 3491 at a run 651 | error m p99 0.11 max 0.91 | hops 3 max 0.91 m | steps back 1 | 3.13s:0.91m(4m/s,10ms) 5.32s:0.59m(4m/s,4ms) 2.43s:0.37m(21m/s,5ms)
+T3 mutant_female live -78820 n 3491 at a run 583 | error m p99 0.11 max 0.42 | hops 2 max 0.42 m | steps back 1 | 3.06s:0.42m(19m/s,6ms) 4.13s:0.40m(5m/s,4ms)
+T4 male_creepy live -107904 n 3491 at a run 1373 | error m p99 0.22 max 0.84 | hops 4 max 0.84 m | steps back 2 | 16.30s:0.84m(12m/s,6ms) 3.06s:0.48m(14m/s,6ms) 5.13s:0.39m(10m/s,4ms) 16.93s:0.37m(6m/s,6ms)
+hf1 mutant_male -68340 35-100 ms 1 0.91m@3.13(19>4)
+hf1 mutant_male -68340 no slow frame 2 0.59m@5.32(20>5) 0.37m@2.43(12>22)
+hf1 mutant_female -78820 35-100 ms 2 0.42m@3.06(24>19) 0.40m@4.13(1>6)
+hf1 male_creepy -107904 35-100 ms 3 0.84m@16.30(7>9) 0.48m@3.06(17>14) 0.39m@5.13(6>11)
+hf1 male_creepy -107904 no slow frame 1 0.37m@16.93(12>6)
+#### hf2
+T0 mutant_male live -69712 n 2953 at a run 468 | error m p99 0.11 max 0.31 | hops 1 max 0.33 m | steps back 0 | 2.58s:0.33m(18m/s,7ms)
+T1 mutant_female live -77944 n 2953 at a run 144 | error m p99 0.07 max 0.10 | hops 0 max 0.02 m | steps back 0 | 
+T2 mutant_male live -71084 n 2953 at a run 0 | error m p99 0.10 max 0.10 | hops 0 max 0.00 m | steps back 0 | 
+T3 mutant_female live -79696 n 2953 at a run 40 | error m p99 0.10 max 0.13 | hops 0 max 0.02 m | steps back 0 | 
+T4 male_creepy live -253504 n 2953 at a run 1500 | error m p99 0.21 max 0.58 | hops 8 max 0.57 m | steps back 1 | 9.49s:0.57m(1m/s,6ms) 10.97s:0.43m(10m/s,8ms) 14.11s:0.42m(11m/s,6ms) 9.09s:0.40m(8m/s,6ms) 9.47s:0.39m(66m/s,6ms) 5.16s:0.37m(5m/s,6ms)
+T5 animal:tortoiseGo no live match
+T6 animal:rabbitGo no live match
+hf2 mutant_male -69712 no slow frame 1 0.33m@2.58(4>21)
+hf2 male_creepy -253504 15-35 ms 3 0.42m@14.11(5>11) 0.40m@9.09(12>8) 0.37m@5.16(11>5)
+hf2 male_creepy -253504 frame over 100 ms 1 0.43m@10.97(3>8)
+hf2 male_creepy -253504 no slow frame 4 0.57m@9.49(2>7) 0.39m@9.47(3>7) 0.34m@9.57(1>1) 0.26m@9.48(3>7)
+#### ha1
+T0 mutant_male live -69712 n 3567 at a run 1 | error m p99 0.08 max 0.08 | hops 0 max 0.06 m | steps back 0 | 
+T1 mutant_female live -79696 n 3567 at a run 0 | error m p99 0.01 max 0.01 | hops 0 max 0.01 m | steps back 0 | 
+T2 mutant_male live -71084 n 3567 at a run 0 | error m p99 0.02 max 0.02 | hops 0 max 0.01 m | steps back 0 | 
+T3 mutant_female live -80572 n 3567 at a run 1 | error m p99 0.05 max 0.05 | hops 0 max 0.05 m | steps back 0 | 
+T4 male_creepy live -163042 n 3567 at a run 1837 | error m p99 0.34 max 0.50 | hops 4 max 0.51 m | steps back 0 | 8.43s:0.51m(1m/s,6ms) 13.96s:0.47m(2m/s,6ms) 12.59s:0.42m(1m/s,4ms) 11.18s:0.41m(2m/s,4ms)
+T5 animal:rabbitGo live -164814 n 571 at a run 556 | error m p99 2.37 max 2.74 | hops 14 max 2.17 m | steps back 5 | 1.57s:2.17m(32m/s,6ms) 4.29s:1.38m(24m/s,6ms) 3.22s:1.10m(16m/s,100ms) 2.09s:0.80m(18m/s,7ms) 4.33s:0.65m(19m/s,6ms) 4.40s:0.62m(15m/s,6ms)
+T6 animal:rabbitGo live -164398 n 571 at a run 563 | error m p99 2.36 max 2.74 | hops 18 max 2.13 m | steps back 7 | 1.57s:2.13m(31m/s,6ms) 4.29s:1.55m(26m/s,6ms) 3.22s:1.10m(16m/s,100ms) 3.06s:0.96m(18m/s,5ms) 2.09s:0.91m(16m/s,7ms) 4.33s:0.68m(20m/s,6ms)
+T7 animal:deerGo live -164534 n 383 at a run 382 | error m p99 2.49 max 2.67 | hops 14 max 1.83 m | steps back 4 | 1.57s:1.83m(36m/s,6ms) 3.22s:1.41m(19m/s,100ms) 2.09s:1.00m(20m/s,7ms) 3.06s:0.86m(23m/s,5ms) 1.60s:0.62m(24m/s,6ms) 2.93s:0.60m(34m/s,7ms)
+T8 animal:deerGo live -164118 n 422 at a run 421 | error m p99 2.36 max 2.63 | hops 13 max 1.94 m | steps back 4 | 1.57s:1.94m(32m/s,6ms) 3.22s:1.32m(18m/s,100ms) 2.09s:0.98m(20m/s,7ms) 3.06s:0.86m(22m/s,5ms) 2.93s:0.78m(31m/s,7ms) 2.03s:0.59m(19m/s,6ms)
+T9 animal:tortoiseGo live -166652 n 1041 at a run 0 | error m p99 0.00 max 0.00 | hops 0 max 0.00 m | steps back 0 | 
+ha1 male_creepy -163042 frame over 100 ms 4 0.51m@8.43(2>1) 0.47m@13.96(3>1) 0.42m@12.59(2>1) 0.41m@11.18(3>1)
+ha1 animal:rabbitGo -164814 15-35 ms 2 0.80m@2.09(15>14) 0.51m@2.03(15>15)
+ha1 animal:rabbitGo -164814 35-100 ms 2 1.10m@3.22(15>13) 0.34m@3.06(19>16)
+ha1 animal:rabbitGo -164814 frame over 100 ms 8 2.17m@1.57(-1>27) 1.38m@4.29(7>24) 0.65m@4.33(4>18) 0.60m@2.93(3>22) 0.51m@1.60(5>18)
+ha1 animal:rabbitGo -164814 no slow frame 2 0.62m@4.40(18>15) 0.38m@1.75(22>15)
+ha1 animal:rabbitGo -164398 15-35 ms 2 0.91m@2.09(15>15) 0.62m@2.03(16>15)
+ha1 animal:rabbitGo -164398 35-100 ms 2 1.10m@3.22(16>16) 0.96m@3.06(20>17)
+ha1 animal:rabbitGo -164398 frame over 100 ms 9 2.13m@1.57(-1>27) 1.55m@4.29(8>26) 0.68m@4.33(4>19) 0.49m@2.93(6>23) 0.48m@1.60(5>19)
+ha1 animal:rabbitGo -164398 no slow frame 5 0.66m@4.40(19>16) 0.47m@3.90(16>16) 0.39m@3.80(15>15) 0.39m@1.75(22>15) 0.35m@3.52(14>15)
+ha1 animal:deerGo -164534 15-35 ms 2 1.00m@2.09(18>18) 0.56m@2.03(18>18)
+ha1 animal:deerGo -164534 35-100 ms 2 1.41m@3.22(20>18) 0.86m@3.06(28>21)
+ha1 animal:deerGo -164534 frame over 100 ms 8 1.83m@1.57(-1>32) 0.62m@1.60(5>22) 0.60m@2.93(8>31) 0.52m@2.97(6>19) 0.36m@2.90(11>30)
+ha1 animal:deerGo -164534 no slow frame 2 0.44m@1.75(27>18) 0.43m@3.80(18>18)
+ha1 animal:deerGo -164118 15-35 ms 2 0.98m@2.09(17>18) 0.59m@2.03(17>18)
+ha1 animal:deerGo -164118 35-100 ms 2 1.32m@3.22(19>17) 0.86m@3.06(26>20)
+ha1 animal:deerGo -164118 frame over 100 ms 7 1.94m@1.57(-1>28) 0.78m@2.93(8>29) 0.54m@1.60(5>20) 0.48m@2.97(5>17) 0.33m@2.90(10>28)
+ha1 animal:deerGo -164118 no slow frame 2 0.45m@3.80(18>18) 0.40m@1.75(24>16)
+#### ha2
+T0 mutant_male live -115786 n 3073 at a run 1 | error m p99 0.08 max 0.08 | hops 0 max 0.06 m | steps back 0 | 
+T1 mutant_female live -132368 n 3073 at a run 0 | error m p99 0.01 max 0.01 | hops 0 max 0.00 m | steps back 0 | 
+T10 animal:deerGo live -296626 n 389 at a run 388 | error m p99 2.67 max 2.87 | hops 23 max 1.98 m | steps back 11 | 4.34s:1.98m(45m/s,7ms) 1.59s:1.84m(39m/s,6ms) 2.96s:1.44m(35m/s,8ms) 3.08s:1.10m(16m/s,8ms) 3.00s:0.57m(25m/s,8ms) 1.62s:0.57m(25m/s,6ms)
+T11 animal:boarGo live -168898 n 1676 at a run 0 | error m p99 0.11 max 0.11 | hops 0 max 0.01 m | steps back 0 | 
+T2 mutant_male live -114414 n 3073 at a run 1 | error m p99 0.05 max 0.05 | hops 0 max 0.04 m | steps back 0 | 
+T3 mutant_female live -77944 n 3073 at a run 1 | error m p99 0.05 max 0.05 | hops 0 max 0.05 m | steps back 0 | 
+T4 male_creepy live -295566 n 3073 at a run 1666 | error m p99 0.33 max 0.44 | hops 6 max 0.44 m | steps back 1 | 12.60s:0.44m(1m/s,6ms) 16.69s:0.40m(1m/s,6ms) 9.83s:0.39m(1m/s,6ms) 18.07s:0.39m(1m/s,6ms) 19.41s:0.38m(2m/s,7ms) 5.72s:0.36m(1m/s,7ms)
+T5 animal:tortoiseGo live -166652 n 588 at a run 211 | error m p99 0.88 max 1.05 | hops 2 max 1.05 m | steps back 1 | 2.96s:1.05m(0m/s,8ms) 1.59s:0.90m(14m/s,6ms)
+T6 animal:tortoiseGo live -123550 n 3073 at a run 0 | error m p99 0.00 max 0.00 | hops 0 max 0.00 m | steps back 0 | 
+T7 animal:rabbitGo live -297322 n 389 at a run 379 | error m p99 2.90 max 3.13 | hops 21 max 2.34 m | steps back 9 | 1.59s:2.34m(39m/s,6ms) 4.34s:1.49m(45m/s,7ms) 3.08s:0.95m(15m/s,8ms) 1.62s:0.54m(25m/s,6ms) 3.00s:0.54m(22m/s,8ms) 3.90s:0.49m(18m/s,5ms)
+T8 animal:rabbitGo live -296906 n 515 at a run 479 | error m p99 2.15 max 2.31 | hops 19 max 1.58 m | steps back 7 | 1.59s:1.58m(34m/s,6ms) 4.34s:1.51m(39m/s,7ms) 2.96s:1.19m(29m/s,8ms) 3.08s:0.95m(13m/s,8ms) 3.00s:0.56m(21m/s,8ms) 3.02s:0.53m(20m/s,8ms)
+T9 animal:deerGo live -297042 n 332 at a run 331 | error m p99 2.51 max 2.70 | hops 23 max 1.69 m | steps back 11 | 1.59s:1.69m(44m/s,6ms) 2.96s:1.50m(38m/s,8ms) 3.08s:1.19m(17m/s,8ms) 3.00s:0.61m(27m/s,8ms) 1.62s:0.61m(28m/s,6ms) 3.02s:0.54m(25m/s,8ms)
+ha2 animal:deerGo -296626 15-35 ms 2 1.10m@3.08(27>16) 0.48m@2.08(17>18)
+ha2 animal:deerGo -296626 frame over 100 ms 13 1.98m@4.34(4>32) 1.84m@1.59(4>32) 1.44m@2.96(4>33) 0.57m@3.00(4>23) 0.57m@1.62(4>22)
+ha2 animal:deerGo -296626 no slow frame 8 0.54m@2.54(18>17) 0.51m@3.44(17>18) 0.50m@3.90(18>18) 0.46m@2.62(18>16) 0.45m@3.18(21>17)
+ha2 male_creepy -295566 frame over 100 ms 6 0.44m@12.60(1>1) 0.40m@16.69(2>1) 0.39m@9.83(1>1) 0.39m@18.07(2>1) 0.38m@19.41(3>2)
+ha2 animal:tortoiseGo -166652 frame over 100 ms 2 1.05m@2.96(0>0) 0.90m@1.59(1>5)
+ha2 animal:rabbitGo -297322 15-35 ms 2 0.95m@3.08(24>16) 0.48m@2.08(15>15)
+ha2 animal:rabbitGo -297322 frame over 100 ms 12 2.34m@1.59(4>33) 1.49m@4.34(4>32) 0.54m@3.00(4>20) 0.54m@1.62(4>23) 0.47m@2.94(5>30)
+ha2 animal:rabbitGo -297322 no slow frame 7 0.49m@3.90(16>16) 0.45m@3.44(16>15) 0.36m@4.01(16>16) 0.35m@3.22(17>16) 0.34m@2.75(2>6)
+ha2 animal:rabbitGo -296906 15-35 ms 3 0.95m@3.08(21>13) 0.51m@5.09(13>12) 0.39m@2.08(12>12)
+ha2 animal:rabbitGo -296906 frame over 100 ms 14 1.58m@1.59(3>28) 1.51m@4.34(4>28) 1.19m@2.96(1>28) 0.56m@3.00(1>20) 0.53m@3.02(1>18)
+ha2 animal:rabbitGo -296906 no slow frame 2 0.42m@3.90(15>15) 0.38m@2.54(14>5)
+ha2 animal:deerGo -297042 15-35 ms 2 1.19m@3.08(29>17) 0.50m@2.08(18>18)
+ha2 animal:deerGo -297042 frame over 100 ms 11 1.69m@1.59(4>36) 1.50m@2.96(5>35) 0.61m@3.00(5>25) 0.61m@1.62(4>24) 0.54m@3.02(5>22)
+ha2 animal:deerGo -297042 no slow frame 10 0.53m@3.44(18>18) 0.53m@2.54(18>18) 0.51m@3.90(18>18) 0.46m@2.69(17>17) 0.44m@3.18(23>18)
+#### hb1
+T0 mutant_male live -114414 n 3642 at a run 0 | error m p99 0.12 max 0.12 | hops 0 max 0.01 m | steps back 0 | 
+T1 mutant_female live -78820 n 3642 at a run 0 | error m p99 0.05 max 0.07 | hops 0 max 0.02 m | steps back 0 | 
+T2 mutant_male live -115786 n 1017 at a run 225 | error m p99 0.09 max 0.09 | hops 0 max 0.03 m | steps back 0 | 
+T3 mutant_female live -79696 n 1912 at a run 0 | error m p99 0.11 max 0.11 | hops 0 max 0.01 m | steps back 0 | 
+T4 male_creepy live -209062 n 3057 at a run 1303 | error m p99 0.24 max 0.94 | hops 2 max 0.95 m | steps back 1 | 10.52s:0.95m(11m/s,5ms) 5.14s:0.48m(6m/s,5ms)
+T5 animal:tortoiseGo no live match
+hb1 male_creepy -209062 35-100 ms 2 0.95m@10.52(10>10) 0.48m@5.14(13>5)
