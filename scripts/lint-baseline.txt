@@ -47,7 +47,7 @@ registry	src/Modules/DebugViewModule.cs	bool hit = MenuRows.TickRow(Sq + SqGap, 
 registry	src/Modules/DebugViewModule.cs	bool moved = MenuRows.SliderRow(0f, ref y, cw - slot, k, label, value, min, max, max, 1f, 0, unit, !on, out set);
 registry	src/Modules/DebugViewModule.cs	if (MenuRows.SliderRow(0f, ref y, cw, k, DistanceText, _radius, 5f, 120f, 120f, 1f, 0, MetersUnit, false, out set)) _radius = set;
 registry	src/Modules/DebugViewModule.cs	if (MenuRows.TickRow(0f, ref y, cw, k, FreecamText, _freeCamOn)) ToggleFreeCam();
-registry	src/Modules/DebugViewModule.cs	if (MenuRows.TickRow(0f, ref y, cw, k, NoclipText, NoclipOn)) ToggleNoclip();
+registry	src/Modules/DebugViewModule.cs	if (MenuRows.TickRow(0f, ref y, cw, k, NoclipText, NoclipOn, !NoclipOn && (_practice == null || !_practice.CanGoTo), false)) ToggleNoclip();
 registry	src/Modules/DebugViewModule.cs	if (MenuRows.TickRow(0f, ref y, cw, k, WireText, _wireOn)) SetWireframe(!_wireOn);
 registry	src/Modules/DebugViewModule.cs	if (MenuRows.TickRow(0f, ref y, w, MenuRows.DenseRow, _perfLabels[i], _perf.IsOn(i))) _perf.Toggle(i);
 registry	src/Modules/DebugViewModule.cs	int behind = MenuRows.Choice(0f, ref y, cw, k, BehindText, BehindWords, _draw.Occlude ? 0 : 1, false);
