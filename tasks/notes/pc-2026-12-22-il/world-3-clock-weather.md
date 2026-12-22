@@ -34,6 +34,9 @@ nothing of the clock; it has its own counters (below).
   `Sleeping`, x 2 while `Moon.enabled`. Then `TimeOfDay += step`,
   `DeltaTimeOfDay = step / 360` (public double, days), `TimeOfDay %= 360`,
   and `FMOD_StudioEventEmitter.HoursSinceMidnight` from it.
+- `RotationSpeed` is a public instance float, in degrees of `TimeOfDay` per
+  second of scaled time (`deltaTime`) by day; at night the step is doubled. The
+  constructor's 45 is surely overridden by the scene: read it live.
 - **Hold with `GameTimeScale = 0`.** Only the console writes it
   (`_gametimescale`). `DeltaTimeOfDay` becomes 0 too.
 - **Do not hold with `Animate = false` alone:** that skips the block, so
@@ -205,6 +208,14 @@ three active?**
 - Showing a recorded state: `AllOff()` / `TurnOn(type)` (public; type 1 light,
   2 medium, 3 heavy) + the values `Game/WeatherKeeper` already keeps. `TurnOn`
   makes no thunder. It picks rain or snow by the **player's** place.
+- Neither one writes `LastRainTime`, starts the rainbow or plays a sound by
+  itself (a sound on the rain objects would be data). Those come from `TryRain`
+  (rain's end: all three) and `DoRain` (rain's start: `LastRainTime`, thunder).
+- **`TurnOn` sets `State` to 3, `AllOff` leaves `State` alone.** `Raining` is a
+  property worked out from it (`State == 3`), so after a bare `AllOff()` it still
+  says true. Follow it with `Raining = false` (public setter: state 0; true sets
+  3), or write the kept private `State` back. `TurnOn` does not switch another
+  strength off first: call `AllOff()` before it.
 - **Who reads `Raining`:** the player's cold (rain in the dark) and sun warmth,
   the washing above, `Fire`, `Fire2`, `FireStand`, `BurnableCloth`,
   `BurnableItem`, rain collectors, puddles, foliage wetness, some sounds.
@@ -217,6 +228,10 @@ three active?**
   for 0.5 s; its lights flicker by `LightningFlicker`. No flash in snow, caves
   or menus. No later thunder was found in this class.
 - To show it: switch `LightningFlashGroup` on for 0.5 s and play the event.
+  The flash alone: public `Scene.Clock.LightningFlashGroup.SetActive(true)`, and
+  false 0.5 s later by the replay's own clock; do not call `Lightning()`, it
+  plays the thunder in the same go. `LightningFlicker` runs on scaled time, so
+  at time scale 0 the light is steady.
 - **Rainbow:** `Clock.RainbowA`, on when rain ends and it isn't dark. Fades in
   at 0.1 a second up to `Sun.intensity`, out from 60 s on
   (`TurnRainBowOff`); colour `RainbowIntensity`, material `_TintColor`; off at

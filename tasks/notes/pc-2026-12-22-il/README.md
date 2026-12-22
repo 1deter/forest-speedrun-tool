@@ -22,9 +22,13 @@ Nothing here was proved live.
 | `world-1-trees-pickups.md` | T-1210 block 1: trees, bushes, pickups | done (IL) |
 | `world-2-doors-devices.md` | T-1210 block 2: doors, elevators, crates, endgame | done (IL) |
 | `world-5-rides.md` | T-1210 block 5: sled, raft, glider, other rides | done (IL) |
-| `world-4-fires-traps.md` | T-1210 block 4: fires, traps, buildings | part done, its *Still open* list is next |
-| | T-1210 block 6: cutscenes, sleep, notes | not started |
+| `world-4-fires-traps.md` | T-1210 block 4: fires, traps, buildings | done (IL) |
+| `world-6-cutscenes-sleep.md` | T-1210 block 6: cutscenes, sleep, notes | part done, its *Still open* list is next |
 
 Reading tip: the old UnityScript classes (`TurnOffLeaves`, `SuitCase`, `Berry`,
 `BreakWood` and more) are in `Assembly-UnityScript.dll`; a search of
 `Assembly-CSharp` alone misses them.
+
+The readable listing prints a local's `x--` wrongly: `v = (v - 1)` then
+`if (v <= 0)` is a test of the value **before** the step. Where a count hangs
+on it, check with `ilscan body`.
