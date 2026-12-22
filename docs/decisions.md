@@ -3078,8 +3078,8 @@ The game's own models instead of wire boxes; all open to change:
   person view ... if you scroll in too close, it will just put you into the first person
   mode". The bar, V and Views > REPLAY offer the two ("your names are just fine"). One notch
   out opens third person at its closest, the way the runner faces; a notch in from the
-  closest is first person. Every replay opens in first person; back from FREE CAM, PLAYER is
-  as it was left.
+  closest is first person. PLAYER opens each replay in first person (FREE CAM stays FREE CAM
+  from one replay to the next); back from FREE CAM within one, PLAYER is as it was left.
 - **Three views before that** (T-1180): "get rid of the CHASE view as it's kinda useless, and just then
   have 3 view modes: first person (default), third person (allows you to move your
   camera pivoted and centered on the player, with zooming in/out DOES NOT SHIFT

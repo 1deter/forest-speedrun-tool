@@ -179,6 +179,9 @@ namespace ForestOverlay.Game
     // replay switches them all on after it is drawn: each has started by the
     // next, though the watcher never dived or bled since the load.
     //
+    // ImageEffectOptimizer.Update still switches blood and frost off each frame the
+    // watcher has none of his own: they come back before the drawing, Frost with a new material.
+    //
     // Asked for each frame (Show); a frame nobody asked for is the player's own.
     // ------------------------------------------------------------------
     internal sealed class ScreenFxShow : MonoBehaviour
