@@ -125,6 +125,13 @@ The switch is **`TheForest.Utils.Input.IsMouseLocked`** (`LockMouse()` /
 `VirtualCursor` unlocks the cursor itself, every frame. Assert it from
 `Update()`, not `LateUpdate()` — all Updates run before any LateUpdate.
 
+**Not in the Inventory and Book views** (IL 0187 / 018d, 2026-12-22,
+T-1104; full body: tasks/notes/pc-2026-12-22p-tester2/virtualcursor-il.txt):
+there it writes Locked + hidden with `IsMouseLocked` false too, whenever its
+`_active` is false or the pointer is visible, and shows `HudGui.MouseSprite`.
+An overlay window over them got no clicks (seen in game); `Game/CursorShield`
+skips the method there while a window is open.
+
 ### The inventory's 60 fps cap and the sprite cursor (IL + bridge + SendInput, 2026-12-12, T-0517)
 
 **The inventory is held at 60 frames a second; the book is not.**

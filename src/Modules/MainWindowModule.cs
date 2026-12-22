@@ -65,6 +65,7 @@ namespace ForestOverlay.Modules
             _pauseEntry = new Game.PauseMenuEntry(ctx.Log, OpenFromPause, CloseFromPause, WindowShown, TextFocused, AskLeaveFocus);
             _pauseEntry.Install(OverlayPlugin.PluginGuid);
             Game.MenuShield.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            Game.CursorShield.Install(ctx.Log, OverlayPlugin.PluginGuid);
         }
 
         public override void Tick()

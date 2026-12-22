@@ -58,8 +58,9 @@ concept before changing its feature. Where the code lives:
   rest. One `Noclip: off` line says what was done.
 - **Fullbright** (Views > WORLD, last under SHOW; its key is unbound,
   T-0451): an even white light in the night, the caves and the lab, 0 to 100
-  (`Data/BrightLevel`, kept; the tick is off at every launch). It writes the
-  game's ambient light after the game does and puts the game's own back; the
+  (`Data/BrightLevel`, kept; the tick is off at every launch). It is added to
+  the game's ambient light, so it is never darker than off, written after the
+  game does and taken away again (T-1104); the
   gamma options, the time of day, the sun and the moon are not touched.
 - **Go to** (Views > WORLD, T-0451; author, 2026-12-21): typed or pasted
   `x y z`, ENTER. The same move as Go (cave, area, rope, ride, fall), the

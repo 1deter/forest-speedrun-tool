@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-303 prefixes from 1460 log calls.
+304 prefixes from 1462 log calls.
 
 ## `ActionRecorder`
 
@@ -495,6 +495,14 @@ Meaning: The game's mouse-lock members found by reflection (startup).
 Written by CursorController.cs; info.
 
 - info `Cursor: IsMouseLocked:<..> LockMouse:<..> UnLockMouse:<..>`
+
+## `CursorShield`
+
+Meaning: The overlay's mouse over the inventory and the book: the game's cursor method was not found or not patched, so a window there takes no clicks.
+Written by CursorShield.cs; warning.
+
+- warning `CursorShield: VirtualCursor.LateUpdate not found - the overlay takes no clicks over the inventory.`
+- warning `CursorShield: could not patch the game's cursor: <ex.Message>`
 
 ## `CutsceneAudio`
 
