@@ -779,7 +779,7 @@ namespace ForestOverlay.Modules
             int n = VolumeFilter.ShapeKeyCount(_excludeText);
             if (n == _shapesHidden) return;
             _shapesHidden = n;
-            _shapesHiddenText.text = n > 0 ? n + " HIDDEN" : "";
+            _shapesHiddenText.text = n > 0 ? n + " HIDDEN" : "";   // shapes alone (what UNDO walks back); Views' Filter row counts names too
             _shapesHiddenW = -1f;
         }
 
@@ -1137,7 +1137,7 @@ namespace ForestOverlay.Modules
         // --- the filter's panel (T-1066, mock docs/mocks/T-1066.html FILTER: OPENED) ---------------
         // Over the flown view, in the menu's units and rows: the filter's settings, LARGEST DRAWN
         // (a row per shape, HIDE), HIDDEN (newest first, its x, CLEAR ALL on the band). A list
-        // past eight rows scrolls in place. The row under the pointer lights its shape.
+        // past its rows (LargeRows, HiddenRows) scrolls in place. The row under the pointer lights its shape.
         private const float PanelX = 26f, PanelTop = 118f, PanelW = 370f, PanelPad = 12f;   // the mock's 520 px at 1080 p
         // Rows shown before a list scrolls: with both full the panel ends above the key row on the
         // menu's 800-unit screen, at every resolution (118 + about 250 of bands and settings + 10 rows).

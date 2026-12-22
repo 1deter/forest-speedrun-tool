@@ -35,7 +35,7 @@ namespace ForestOverlay.Modules
                 "Do not draw the game's large black boxes around the caves (they still cast their shadow). For freecam and noclip. Marks practice.");
         }
 
-        /// The switch (the bridge today, the Views row later). Saved.
+        /// The switch (Views > WORLD's row, the bridge). Saved.
         public string SetHidden(bool hide)
         {
             if (hide && Ctx.Run.Refuse("freecam", "hiding the black boxes")) return Ctx.Run.RefusedText("Hiding the black boxes");

@@ -12,6 +12,8 @@ namespace ForestOverlay.Tests
         [InlineData("fly.up", KeyModes.Fly)]
         [InlineData("view.hide", KeyModes.View)]      // T-1066: aim and hide while flying
         [InlineData("view.undo", KeyModes.View)]
+        [InlineData("view.next", KeyModes.View)]
+        [InlineData("view.panel", KeyModes.View)]
         [InlineData("paint.undo", KeyModes.Global)]   // paint reads beside the global keys
         [InlineData("practice.goToSpot", KeyModes.Global)]
         [InlineData("zone", KeyModes.Global)]
