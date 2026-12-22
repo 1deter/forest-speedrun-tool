@@ -79,6 +79,7 @@ namespace ForestOverlay.Game
             _wroteStep = Time.fixedDeltaTime;   // as Unity keeps it
             if (want == ReplayPace.Leave) return;
             _wrote = want;
+            Core.RanClock.Rate = want > 0f && want < 1f ? want : 1f;
             if (Time.timeScale != want) Time.timeScale = want;
         }
 
@@ -90,6 +91,7 @@ namespace ForestOverlay.Game
             _settleUntil = 0f;
             Camera.onPreCull -= Watchdog;
             PauseSound(false);
+            Core.RanClock.Rate = 1f;
             if (Time.fixedDeltaTime == _wroteStep) Time.fixedDeltaTime = _fixedStep;
             if (Time.timeScale == _wrote && !MenuClose.PauseMenuOpen()) Time.timeScale = 1f;
             if (_log != null) _log.LogInfo("Replay world: the game's time is its own again (x" + Time.timeScale.ToString("0.##") + ").");

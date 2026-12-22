@@ -3176,7 +3176,8 @@ finish counts as a new best.
   unscaled time. The game's sounds pause with the world (thread's choice:
   FMOD ignores the time scale, and a standing picture with running rain is
   wrong); in slow motion they keep their own speed.
-- **Exceptions** (thread): at the start and for 1.5 s after a cave or lab
+- **Exceptions** (thread): at the start until the restore's enemies are placed
+  and its despawns through (as for the first move, T-1179), and for 1.5 s after a cave or lab
   switch the game runs at 1 or more even in a paused replay, since it places
   enemies and streams areas on its own time. The pause menu keeps its own 0
   and 1, and the sounds are on under it so its buttons click. In co-op the
