@@ -1401,6 +1401,17 @@ their own try blocks: nothing is added. Measured on v0.24.486: hands that
 differ from the capture were empty for 1.2-1.3 s after the restart
 returned.
 
+**What is worn (IL + bridge, 2026-12-22, T-1081).** `HideAllEquiped`
+empties slots 1 and 0 only, never chest or feet. `UnequipItemAtSlot(slot,
+drop, stash, equipPrevious)` with stash puts any slot's item in the bag,
+its model and effect off in the same frame. The rebreather (143) goes on in
+`playerAnimatorControl.Update` while diving, owned, not in the chest slot
+**and `LocalPlayer.IsInCaves`**: never by itself in the open sea. Nothing
+found takes it off on reaching land. Its effect is `PlayerStats
+.UseRebreather(bool)`: it sets `UseRebreather` and `RebreatherIsEquipped`;
+on lifts the rebreather's air to the lungs' if lower, off lifts the
+lungs' to the rebreather's, up to their cap.
+
 **The fallback's message after restores (IL + bridge, v0.24.129).** The
 step runs 1.5 s (scaled) + one frame after the load: `HideAllEquiped`,
 then per saved slot `_equipmentSlots[i] = null`, `UnlockEquipmentSlot`,

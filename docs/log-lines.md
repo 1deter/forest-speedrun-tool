@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-305 prefixes from 1490 log calls.
+305 prefixes from 1493 log calls.
 
 ## `ActionRecorder`
 
@@ -2436,8 +2436,11 @@ Written by CaveMapRedraw.cs, SavestateBridge.cs, SavestateModule.cs; info / warn
 - warning `Savestate: reading the previously equipped items failed: <ex.Message>`
 - warning `Savestate: refused - no saved object matches this game's player ('<top.gameObject.name>' <topBefore>).`
 - warning `Savestate: stashing held items failed: <..>` (x3)
+- warning `Savestate: taking off what is worn failed: <..>`
+- warning `Savestate: the effect of what is worn failed: <..>`
 - warning `Savestate: the game's equip step is found, but not all of its extras<failed>.`
 - warning `Savestate: the game's equip step is only partly found (slots <..>, unlock <..>, view <..>, effects <..>)<failed> - held items come back as the game brings them.`
+- warning `Savestate: the game's take-off step (UnequipItemAtSlot) is not found - what is worn stays on through a Quick load.`
 - warning `Savestate: writing the previously equipped items failed: <ex.Message>`
 - warning `Savestate <..>: <error>`
 - warning `Savestate <_loadWhat>: <why>.`
