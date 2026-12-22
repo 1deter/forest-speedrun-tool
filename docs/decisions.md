@@ -2706,7 +2706,9 @@ parser knows.
   alone: the copy waits one tick and then goes the new way (a tick's
   travel off). A second late reading right after (two long frames in a
   row, a game under 7 fps) is keyed with the travel since the last
-  reading, so only the first key of such a stretch stands. Chosen over a marker in the file (I-0384, a format
+  reading, and the freeze's own key gets that speed too (left standing,
+  the copy stood through the second gap and snapped 0.64 m at 4 m/s:
+  the check's simulation, now a test). Chosen over a marker in the file (I-0384, a format
   change) because it needs none; new recordings only.
 
 **Copies without AI, damage or sound** (T-1075; each step is proved on the
