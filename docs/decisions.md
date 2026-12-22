@@ -2548,8 +2548,9 @@ parser knows.
   float 2 % of its own size (the largest value seen, at least 1), layers
   0.05 (was 0.02), yaw 2 degrees (was 0.5), position 12 cm (was 5; the
   playback now takes up a key's step evenly over the last quarter
-  second before it instead of jumping, and a step over 36 cm stays a
-  jump). The cap is 120,000 keys (15,000 the
+  second before it instead of jumping, and only a step bigger than
+  0.15 s of the faster key's speed, 36 cm at least and 3 m at most,
+  stays a jump: see the PC result below). The cap is 120,000 keys (15,000 the
   boss's alone, 16,000 the animals' share). The three fights put through
   the recorder's own code again at these: 29,769 keys to 12,136 (72 s,
   six cannibals and a rabbit), 29,773 to 11,341, and 17,305 to 6,536
@@ -2780,7 +2781,12 @@ his to overturn.
   enemies and breaks stopped and the camera went on. A panel that came
   with a cave loaded during the replay is added to the replay's list
   before it is broken, so the end puts it back too (I-0376; whether
-  those panels stream with their cave is not confirmed). How it got
+  those panels stream with their cave is not confirmed). The panels the
+  replay broke are put back as the restore begins, before the state
+  sets its own. A state from the endgame loaded while the lab is not
+  ends the replay before the lab loads, not after. Known and left: if
+  the game then refuses the restore, the replay has ended anyway and
+  the runner stands where the replay left the world. How it got
   here, oldest first:
   *First* **left in by default** (fifth check, 2026-12-22): they
   share the replay, as they did before this task. Taking them out was

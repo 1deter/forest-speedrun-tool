@@ -339,8 +339,7 @@ namespace ForestOverlay.Game
             Restores++;
             if (Restoring != null)
             {
-                try { Restoring(); }
-                catch (Exception) { }   // the replay's own tick notices Restores and ends it
+                Restoring();   // catches and logs its own failures
             }
             Back();
         }

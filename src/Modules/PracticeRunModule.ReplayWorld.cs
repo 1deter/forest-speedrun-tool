@@ -293,7 +293,13 @@ namespace ForestOverlay.Modules
         /// and the runner stays where the load puts them (I-0375, I-0352).
         private void OnRestoreDuringReplay()
         {
-            if (_camOn) LeaveReplayToTheRunner("a state is restored");
+            if (!_camOn) return;
+            try { LeaveReplayToTheRunner("a state is restored"); }
+            catch (System.Exception e)
+            {
+                // Never into the restore that called this. The next tick ends what is left.
+                Ctx.Log.LogWarning("Replay camera: ending it for a restore failed: " + e.GetType().Name + ": " + e.Message);
+            }
         }
     }
 }

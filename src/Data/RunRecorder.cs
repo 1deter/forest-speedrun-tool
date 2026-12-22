@@ -556,9 +556,9 @@ namespace ForestOverlay.Data
                 if (n <= 0) return;
                 Current.Actors = new ActorSet();
             }
-            // At the frame before's time: this runs in Update, before the game moves anyone
-            // this frame (root motion and the animator come after every Update), so what is
-            // read here is what the last frame showed. Keyed at this frame's time, a slow
+            // At the frame before's time for what its Animator moves (ActorSample.MovesAfter, a
+            // cannibal; not an animal): this runs in Update, the Animator after every Update, so
+            // what is read here is what the last frame showed. Keyed at this frame's time, a slow
             // frame put a place a frame's travel behind its time and the copy hopped (PC
             // 2026-12-22: on a 26 ms frame among 8 ms ones the key said 8 m/s for 13).
             Current.Actors.Add(Elapsed, _frameDt, samples, n, full);   // only what the game moves after this read

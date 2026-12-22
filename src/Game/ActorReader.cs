@@ -693,9 +693,10 @@ namespace ForestOverlay.Game
             catch (Exception) { }
         }
 
-        /// A cannibal or the boss with its Animator on is moved by it, after
-        /// every Update (PC 2026-12-22: an awake cannibal's place read here was
-        /// the frame before's). An animal is not (the same day: already in this
+        /// A cannibal with its Animator on is moved by it, after every Update
+        /// (PC 2026-12-22: an awake cannibal's place read here was the frame
+        /// before's). The boss is taken as the same; not seen on the PC yet.
+        /// An animal is not (the same day: already in this
         /// frame's place), and with the Animator off (a ragdoll, a thrown body)
         /// physics moves it, before Update.
         private static bool MovedAfterTheRead(Slot s)

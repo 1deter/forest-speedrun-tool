@@ -241,7 +241,6 @@ namespace ForestOverlay.Data
 
         /// Where it was at t (before its first key: that key). False when
         /// no position was recorded.
-
         public bool PositionAt(float t, out Vector3 p)
         {
             p = Vector3.zero;
