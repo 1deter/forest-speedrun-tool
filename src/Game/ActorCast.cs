@@ -262,8 +262,10 @@ namespace ForestOverlay.Game
     // EnemyKeeper.Restoring an enemy only loses its renderers; it is
     // frozen, and its place taken, once the restore is through - so the
     // runner gets the enemies where RESTART would have put them. Until
-    // then they are unseen but live, as every enemy was in a replay
-    // before this. (A rebuilt sleeper's own 5 s timer runs on in a
+    // then (1.5 to about 8 s after an in-place restore, longer after a
+    // load) they are unseen but live and can move, as every enemy was
+    // for the whole of a replay before this; their model switcher
+    // (mutantMeshSwitcher, which would show them again) is off too. (A rebuilt sleeper's own 5 s timer runs on in a
     // switched-off script; what it finds when it fires during the freeze
     // is not probed.)
     //
@@ -287,6 +289,7 @@ namespace ForestOverlay.Game
         private sealed class Hidden
         {
             public GameObject Root;
+            public bool Veiled;                                                // its renderers and model switcher are off
             public bool Frozen;                                                // false: only its renderers are off yet
             public Vector3 P;
             public Quaternion R;
@@ -475,6 +478,14 @@ namespace ForestOverlay.Game
 
         private static void Veil(Hidden h)
         {
+            if (h.Veiled) return;
+            h.Veiled = true;
+            // The script that swaps an enemy's near and far model goes off with the renderers:
+            // left on, it shows the body again at once (the PC's probe), and a swap made while
+            // waiting would leave both models on at the end.
+            MonoBehaviour[] ms = h.Root.GetComponentsInChildren<MonoBehaviour>(true);
+            for (int i = 0; i < ms.Length; i++)
+                if (ms[i] != null && ms[i].enabled && ms[i].GetType().Name == "mutantMeshSwitcher") { ms[i].enabled = false; h.Scripts.Add(ms[i]); }
             Renderer[] rs = h.Root.GetComponentsInChildren<Renderer>(true);
             for (int i = 0; i < rs.Length; i++)
                 if (rs[i] != null && rs[i].enabled) { rs[i].enabled = false; h.Renderers.Add(rs[i]); }

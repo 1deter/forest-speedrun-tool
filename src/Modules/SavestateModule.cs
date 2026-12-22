@@ -1526,16 +1526,16 @@ namespace ForestOverlay.Modules
         /// they end (T-1152: a replay freezes the live enemies only after it).
         private IEnumerator Placing(IEnumerator run)
         {
-            EnemyKeeper.PlacingBegin();
+            int token = EnemyKeeper.PlacingBegin();
             while (true)
             {
                 bool more;
                 try { more = run.MoveNext(); }
-                catch (Exception) { EnemyKeeper.PlacingEnd(); throw; }
+                catch (Exception) { EnemyKeeper.PlacingEnd(token); throw; }
                 if (!more) break;
                 yield return run.Current;
             }
-            EnemyKeeper.PlacingEnd();
+            EnemyKeeper.PlacingEnd(token);
         }
 
         // T-1046: the captured surface families start at once (`familiesNow`,

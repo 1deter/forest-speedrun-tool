@@ -480,20 +480,37 @@ namespace ForestOverlay.Game
         // enemy steps after a restore or a load in Placing): they are moved to their captured
         // places, rebuilt, or sent to sleep seconds after the restore itself returned. A
         // replay that hides the live enemies (Game/ReplayEnemies) freezes them only after it.
-        private static int _placing;
-        private static float _placingSince;
+        private static readonly List<int> _placingIds = new List<int>();
+        private static readonly List<float> _placingSince = new List<float>();
+        private static int _placingSeq;
 
-        public static void PlacingBegin() { _placing++; _placingSince = Time.realtimeSinceStartup; }
-        public static void PlacingEnd() { if (_placing > 0) _placing--; }
+        /// Returns the step's token for PlacingEnd.
+        public static int PlacingBegin()
+        {
+            _placingIds.Add(++_placingSeq);
+            _placingSince.Add(Time.realtimeSinceStartup);
+            return _placingSeq;
+        }
 
-        /// Never true for longer than 45 s after the last step began: one abandoned with its
-        /// host (a level left) would otherwise hold it for good. The longest step waits 30 s.
+        public static void PlacingEnd(int token)
+        {
+            int at = _placingIds.IndexOf(token);
+            if (at < 0) return;
+            _placingIds.RemoveAt(at);
+            _placingSince.RemoveAt(at);
+        }
+
+        /// A step counts for 45 s at most: one that never ends (abandoned with its host, a
+        /// nested step that threw) would otherwise hold it for good, and a later restore
+        /// does not renew it. The longest step waits 30 s.
         public static bool Restoring
         {
             get
             {
-                if (_placing > 0 && Time.realtimeSinceStartup - _placingSince >= 45f) _placing = 0;
-                return _placing > 0;
+                float now = Time.realtimeSinceStartup;
+                for (int i = _placingIds.Count - 1; i >= 0; i--)
+                    if (now - _placingSince[i] >= 45f) { _placingIds.RemoveAt(i); _placingSince.RemoveAt(i); }
+                return _placingIds.Count > 0;
             }
         }
 
