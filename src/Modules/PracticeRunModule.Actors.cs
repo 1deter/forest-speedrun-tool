@@ -69,6 +69,9 @@ namespace ForestOverlay.Modules
             _cast.Set(src, Ctx.Log);
             string enemies = src.Actors.Actors.Count > 0 ? ReplayEnemies.Out() : "not touched (the run recorded none)";
             _restoresAtStart = ReplayEnemies.Restores;
+            // A spot that keeps its world loaded restarts with a teleport alone: that world has no
+            // enemies now, so its next restart restores instead (as after a death, T-0212).
+            if (ReplayEnemies.Holding && _practice != null) _practice.DropKeptLoaded("a replay took the live enemies out");
 
             int breaks = src.Actors.Breaks.Count;
             string panels = "none recorded";

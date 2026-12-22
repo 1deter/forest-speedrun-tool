@@ -245,6 +245,9 @@ namespace ForestOverlay.Game
     {
         private static bool _held;
 
+        /// The live enemies are out and the switch is this class's to put back.
+        public static bool Holding { get { return _held; } }
+
         /// Counts the savestate restores, for a replay to notice one.
         public static int Restores;
 

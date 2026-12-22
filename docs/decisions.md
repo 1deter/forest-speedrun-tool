@@ -2672,6 +2672,9 @@ his to overturn.
   replay had broken stay broken until the next one that works). A game
   with enemies already off is not touched: the few live cave enemies it
   can still hold stay in the replay, since nothing would bring them back.
+  A spot that keeps its world loaded (`keep = loaded`) loses that kept
+  world when a replay takes the enemies out, so its next restart restores
+  and brings them back.
   A copy the strip could not clean fully is not shown.
 - *Panel breaks.* The game's own `CutDown` on the live panel within 0.75 m
   of the recorded place, so pieces fly and the sound plays as in the run.
