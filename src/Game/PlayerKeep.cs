@@ -19,9 +19,10 @@ namespace ForestOverlay.Game
     // not in the list (LogStore). The held items come back from the start
     // state file (SavestateBridge.ReEquip), not from here.
     //
-    // A replay takes the stats alone before WATCH restores the spot's start
-    // and puts them back with the runner (author, 2026-12-22: "noclip + replay
-    // shouldn't refill your health").
+    // A replay takes the stats and the items before WATCH restores the spot's
+    // start and puts them back with the runner (author, 2026-12-22: "noclip +
+    // replay shouldn't refill your health"; "of course you'd get your own
+    // inventory back"). Logs are not among them (LogStore).
     // ------------------------------------------------------------------
     public sealed class PlayerKeep
     {
@@ -33,6 +34,7 @@ namespace ForestOverlay.Game
         private MethodInfo _setStamina;
         private FieldInfo _possessed, _itemId, _amount;
         private MethodInfo _addItem, _removeItem;
+        private MethodInfo _amountOf;   // AmountOf(id, allowFallback): counts the held item too (game-notes *Counting an item*)
 
         private float[] _values;
         private float _staminaValue;
@@ -71,6 +73,7 @@ namespace ForestOverlay.Game
                 if (m.Name == "AddItem" && m.GetParameters().Length == 5) _addItem = m;
                 else if (m.Name == "RemoveItem" && m.GetParameters().Length == 4) _removeItem = m;
             }
+            _amountOf = inv.GetMethod("AmountOf", inst, null, new[] { typeof(int), typeof(bool) }, null);
             if (_stamina == null || _possessed == null || _itemId == null || _amount == null ||
                 _addItem == null || _removeItem == null) return false;
             _stats = f;
@@ -120,12 +123,71 @@ namespace ForestOverlay.Game
             {
                 object it = list[i];
                 if (it == null) continue;
-                int id = (int)_itemId.GetValue(it), n = (int)_amount.GetValue(it);
-                int had;
+                int id = (int)_itemId.GetValue(it);
+                if (_amountOf != null)
+                {
+                    // A held item reads _amount 0 in the list (game-notes *Phantom entries*): the game's own count.
+                    if (!d.ContainsKey(id)) d[id] = (int)_amountOf.Invoke(inv, new object[] { id, false });
+                    continue;
+                }
+                int n = (int)_amount.GetValue(it), had;
                 d.TryGetValue(id, out had);
                 d[id] = had + n;
             }
             return d;
+        }
+
+        /// The taken items alone, to be put back later (RestoreItems), while this one keeps the stats;
+        /// null when no items were taken.
+        public PlayerKeep ItemsOnly()
+        {
+            if (_items == null) return null;
+            PlayerKeep k = new PlayerKeep();
+            k._items = _items;
+            _items = null;
+            return k;
+        }
+
+        /// The stats alone (the items are left as they are).
+        public string RestoreStats()
+        {
+            Dictionary<int, int> items = _items;
+            _items = null;
+            try { return Restore(); }
+            finally { _items = items; }
+        }
+
+        /// The item counts alone, set back to the taken ones (a replay's put-back: after the hands
+        /// are emptied, before they are filled, SavestateBridge.HandsBack).
+        public string RestoreItems()
+        {
+            if (_items == null) return "items: nothing taken";
+            if (!Resolve()) return "items: PlayerInventory members not found";
+            object inv = Inventory();
+            if (inv == null) return "items: no live player";
+            try { return SetItems(inv); }
+            catch (Exception ex) { return "items: putting back failed (" + (ex.InnerException ?? ex).Message + ")"; }
+        }
+
+        private string SetItems(object inv)
+        {
+            Dictionary<int, int> now = Items(inv);
+            int changed = 0, failed = 0;
+            foreach (KeyValuePair<int, int> want in _items)
+            {
+                int have;
+                now.TryGetValue(want.Key, out have);
+                if (have == want.Value) continue;
+                changed++;
+                if (!Change(inv, want.Key, want.Value - have)) failed++;
+            }
+            foreach (KeyValuePair<int, int> extra in now)
+            {
+                if (_items.ContainsKey(extra.Key) || extra.Value == 0) continue;
+                changed++;
+                if (!Change(inv, extra.Key, -extra.Value)) failed++;
+            }
+            return changed + " item(s) set back" + (failed > 0 ? " (" + failed + " refused)" : "");
         }
 
         /// Puts the taken state back; the note for the restart's line.
@@ -143,23 +205,7 @@ namespace ForestOverlay.Game
 
                 string note = "player: health " + _values[0].ToString("0") + ", stamina " + _staminaValue.ToString("0");
                 if (_items == null) return note;
-                Dictionary<int, int> now = Items(inv);
-                int changed = 0, failed = 0;
-                foreach (KeyValuePair<int, int> want in _items)
-                {
-                    int have;
-                    now.TryGetValue(want.Key, out have);
-                    if (have == want.Value) continue;
-                    changed++;
-                    if (!Change(inv, want.Key, want.Value - have)) failed++;
-                }
-                foreach (KeyValuePair<int, int> extra in now)
-                {
-                    if (_items.ContainsKey(extra.Key) || extra.Value == 0) continue;
-                    changed++;
-                    if (!Change(inv, extra.Key, -extra.Value)) failed++;
-                }
-                return note + ", " + changed + " item(s) set back" + (failed > 0 ? " (" + failed + " refused)" : "");
+                return note + ", " + SetItems(inv);
             }
             catch (Exception ex) { return "player: putting back failed (" + ex.Message + ")"; }
         }
