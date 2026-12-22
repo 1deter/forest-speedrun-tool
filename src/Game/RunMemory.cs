@@ -13,17 +13,19 @@ namespace ForestOverlay.Game
     // only. One log line a run: when each collection came, the heap at both
     // ends, and with the allocation tracker counting (Debug views) the bytes
     // of each part; "the game and the rest" is everything outside the
-    // recording, the overlay's other modules too. Reads only.
+    // recording: the overlay's other modules, and the recording's hooks in
+    // the game's calls but for the sounds' (SoundWatch). Reads only.
     // ------------------------------------------------------------------
     public static class RunMemory
     {
-        public const string Rest = "the game and the rest";   // as RunTimerModule.RunMarkRest
+        public const string Rest = "the game and the rest";   // as RunTimerModule.AskedByTheRest
 
         private static readonly StepBytes Parts = new StepBytes();
         private static readonly StringBuilder Collections = new StringBuilder();
         private static Attempt _run;
         private static bool _exact;
         private static int _gc, _count;
+        private static float _from;
         private static long _heap, _collectedAt;
 
         /// Every frame, before the recording's own work: a run that began, a
@@ -33,7 +35,7 @@ namespace ForestOverlay.Game
             if (!ReferenceEquals(run, _run))
             {
                 End(log);
-                if (run != null) Begin(run);
+                if (run != null) Begin(run, elapsed);
                 return;
             }
             if (run == null) return;
@@ -58,8 +60,9 @@ namespace ForestOverlay.Game
 
         private static bool Exact { get { return _exact && AllocationTracker.Counting; } }
 
-        private static void Begin(Attempt run)
+        private static void Begin(Attempt run, float elapsed)
         {
+            _from = elapsed;
             _run = run;
             _exact = AllocationTracker.Counting;
             _gc = GC.CollectionCount(0);
@@ -83,11 +86,13 @@ namespace ForestOverlay.Game
             Mark(Rest);
             Attempt run = _run;
             _run = null;
-            float seconds = run.Samples.Count > 0 ? run.Samples[run.Samples.Count - 1].T : 0f;
-            Collected(seconds);
+            // A run resumed from a checkpoint starts at that split's time.
+            float over = run.Samples.Count > 0 ? run.Samples[run.Samples.Count - 1].T : _from;
+            float seconds = over - _from;
+            Collected(over);
             if (seconds < 1f) return;
             log.LogInfo("Run memory: " + seconds.ToString("0.0", CultureInfo.InvariantCulture) + " s, heap " + StepBytes.Mb(_heap) + " to " +
-                        StepBytes.Mb(GC.GetTotalMemory(false)) + " MB, GC x" + _count + Collections +
+                        StepBytes.Mb(GC.GetTotalMemory(false)) + " of " + FinishMemory.HeapSize() + " MB, GC x" + _count + Collections +
                         (Exact ? "; " + (Parts.Total / 1024f / seconds).ToString("0", CultureInfo.InvariantCulture) + " KB/s, " + Parts.Describe() : "") + ".");
         }
     }

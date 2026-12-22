@@ -648,7 +648,7 @@ With the tracker counting also each step's KB and every block of 32 KB or
 more by type, and the MB the main thread asked for since the last collection
 (only once one ran while it counted). `the rest` is the practice file's part (old recordings dropped).
 **A run by part** (T-1238, Dev build): every run of a second or more logs, as it
-finishes or is left, `Run memory: N s, heap A to B MB, GC xN at T s ...`: when in
+finishes or is left, `Run memory: N s, heap A to B of M MB, GC xN at T s ...`: when in
 the run each collection came. With the tracker counting before the run starts
 also the main thread's KB/s and the MB of each part of the recording (sounds,
 bodies, enemies, packing ...), the MB before each collection, and `the game and

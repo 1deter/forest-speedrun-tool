@@ -71,7 +71,7 @@ namespace ForestOverlay.Modules
             while (_actorsLoop)
             {
                 yield return end;
-                RunMark(RunMarkRest);
+                Asked(AskedByTheRest);
                 try { Run.Recorder.ActorsNow(); }
                 catch (System.Exception e)
                 {
@@ -79,7 +79,7 @@ namespace ForestOverlay.Modules
                     if (!_actorsLoopSaid) Ctx.Log.LogWarning("Replay actors: a frame's reading failed: " + e.GetType().Name + ": " + e.Message);
                     _actorsLoopSaid = true;
                 }
-                RunMark("enemies, kept");
+                Asked("enemies, kept");
             }
         }
 
@@ -107,7 +107,7 @@ namespace ForestOverlay.Modules
         {
             if (!Ctx.Player.Found) { samples = null; return 0; }
             int n = _actors.Read(Ctx.Player.Transform.position, full, out samples);
-            RunMark("enemies, read");
+            Asked("enemies, read");
             return n;
         }
 

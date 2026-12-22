@@ -2576,7 +2576,7 @@ Written by PracticeRunModule.Lines.cs, PracticeRunModule.ViewsPages.cs, Practice
 Meaning: Dev build only (T-1238). A run of a second or more, finished or left: when in it each garbage collection came, the heap in use at both ends. With the allocation tracker counting from before the run also the main thread's KB/s, the MB before each collection, and the MB of each part of the recording, biggest first; `the game and the rest` is everything else.
 Written by RunMemory.cs; info.
 
-- info `Run memory: <..> s, heap <..> to <..> MB, GC x<_count><Collections><..>.`
+- info `Run memory: <..> s, heap <..> to <..> of <..> MB, GC x<_count><Collections><..>.`
 
 ## `Run mode`
 

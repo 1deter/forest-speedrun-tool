@@ -527,6 +527,7 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("Run '" + Segment.Id + "': aborted - restarting the spot.");
             RecordUnfinished("restart");
             Run.Abort();
+            AskedEnds();
             HasDelta = false;
             _l.Dropped(DropKind.Restart);
             _splitsDirty = true;
@@ -548,6 +549,7 @@ namespace ForestOverlay.Modules
             _l.Dropping(DropKind.LeftLevel);
             RecordUnfinished("left the level");
             Run.Abort();
+            AskedEnds();
             HasDelta = false;
             Segment = null;
             // A run mode run's timing went with it; the next run start arms again.
@@ -592,14 +594,14 @@ namespace ForestOverlay.Modules
             TickActors();
             TickSounds();
             TickWorld();
-            RunMark("what happened");
+            Asked("what happened");
             PackLive();
             if (Store.PackingWaits(PackPace.Free))   // the last saved runs, made small on disk (T-1231)
             {
                 double packMs = PackPace.Take();
                 if (packMs > 0) Store.PackSome(packMs, PackPace.Free);
             }
-            RunMark("packing");
+            Asked("packing");
             // A run that ended without a finish (aborted, left): nothing to keep.
             if (_perfSampler.Active && Run.Recorder.State != RunRecorder.RunState.Running) _perfSampler.End();
 
@@ -652,10 +654,10 @@ namespace ForestOverlay.Modules
             // The triggers, then the clock (Data/RunTimer.Frame); what a start,
             // a split or the end does comes back through the ITimerSink members
             // below. Load-removed time reads the game's load state this frame.
-            RunMark(RunMarkRest);
+            Asked(AskedByTheRest);
             Run.Frame(pos, Ctx.Player.HorizontalSpeed, Time.unscaledDeltaTime, GameLoading.Now, Live,
                       Ctx.Events, Time.frameCount, this);
-            RunMark("the runner");
+            Asked("the runner");
 
             // Only against the run the splits compare to (a times-only
             // comparison has no recording of its own: no live delta).
@@ -883,10 +885,10 @@ namespace ForestOverlay.Modules
         }
 
         // The same for the run itself (Game/RunMemory, T-1238): what was asked for since the last mark was this part's.
-        private const string RunMarkRest = "the game and the rest";
+        private const string AskedByTheRest = "the game and the rest";
 
         [System.Diagnostics.Conditional("DEV")]
-        private static void RunMark(string part)
+        private static void Asked(string part)
         {
 #if DEV
             RunMemory.Mark(part);
@@ -897,9 +899,23 @@ namespace ForestOverlay.Modules
         private static PropSource Counted(string part, PropSource read)
         {
 #if DEV
-            return delegate(RunRecorder run, float t, bool full) { read(run, t, full); RunMemory.Mark(part); };
+            return delegate(RunRecorder run, float t, bool full)
+            {
+                RunMemory.Mark("the runner");
+                read(run, t, full);
+                RunMemory.Mark(part);
+            };
 #else
             return read;
+#endif
+        }
+
+        // The run was left: what follows (a restore) is not its own.
+        [System.Diagnostics.Conditional("DEV")]
+        public void AskedEnds()
+        {
+#if DEV
+            RunMemory.End(Ctx.Log);
 #endif
         }
 
