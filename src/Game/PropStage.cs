@@ -41,6 +41,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < set.Props.Count; i++)
             {
                 string kind = set.Props[i].Kind;
+                if (Elsewhere(kind)) continue;
                 if (First(set.Props, i)) things += Make(_things, kind, false, PropPlay.Most(set.Props, kind));
             }
             for (int i = 0; i < set.Blasts.Count; i++)
@@ -52,6 +53,9 @@ namespace ForestOverlay.Game
             log.LogInfo("Replay props: " + set.Props.Count + " thrown thing(s) and " + set.Blasts.Count + " explosion(s) recorded; made " +
                         things + " and " + blasts + " copies.");
         }
+
+        // The trunk of a felled tree goes by "tree:<id>" and is shown with the world's changes (T-1210).
+        private static bool Elsewhere(string kind) { return kind.StartsWith("tree:", System.StringComparison.Ordinal); }
 
         private static bool First(List<PropTrack> props, int at)
         {
@@ -111,6 +115,7 @@ namespace ForestOverlay.Game
             for (int i = _set.Props.Count - 1; i >= 0; i--)   // the newest first: see Of
             {
                 PropTrack o = _set.Props[i];
+                if (Elsewhere(o.Kind)) continue;
                 PropReplica r = Of(_things, _thingOf, o.Kind, i, o.ShownAt(t));
                 if (r == null) continue;
                 Vector3 p;

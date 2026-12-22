@@ -49,6 +49,14 @@ namespace ForestOverlay.Game
         private static Func<object, int> _itemId, _ingredientId, _ingredientAmount;
         private static Func<object, bool> _onMat;
         private static Behaviour _over;
+
+        /// For Game/BagWatch, which reads what the inventory shows: whether
+        /// it is open in the frame just read, whose it is, and the item the
+        /// cursor was last on.
+        public static bool BagOpen { get; private set; }
+        public static object Inventory { get; private set; }
+        public static Behaviour Over { get { return _over; } }
+
         private static readonly List<int> Mat = new List<int>();
 
         private static Type _controllerType;
@@ -160,6 +168,8 @@ namespace ForestOverlay.Game
             catch (Exception) { }
             _harmony = null;
             _over = null;
+            BagOpen = false;
+            Inventory = null;
             _set = null;
             _book = null;
             _controller = null;
@@ -176,6 +186,7 @@ namespace ForestOverlay.Game
         /// RunRecorder.PropSource, at the end of the frame.
         public static void Read(RunRecorder run, float t, bool full)
         {
+            BagOpen = false;
             if (_off) return;
             object inv = _inventory();
             if (inv as UnityEngine.Object == null) return;
@@ -195,6 +206,8 @@ namespace ForestOverlay.Game
             {
                 set.Set(t, MenuTrack.View, view == _world ? "" : Name(view));
                 bool bag = view == _bag;
+                Inventory = inv;
+                BagOpen = bag;
                 ReadMouse(set, t, view != _world);
                 if (bag) ReadHover(set, t); else ClearBag(set, t);
                 _open = view != _world;

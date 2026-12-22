@@ -6,6 +6,7 @@ cfgwrite	src/Modules/PracticeModule.cs	f.Value = p3;
 findall	src/Core/UiFont.cs	Object[] all = Resources.FindObjectsOfTypeAll(typeof(Font));
 findall	src/Game/ActorReplica.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(Material));
 findall	src/Game/ActorReplica.cs	UnityEngine.Object[] all = setup != null ? Resources.FindObjectsOfTypeAll(setup) : new UnityEngine.Object[0];
+findall	src/Game/BagStage.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(Mesh));
 findall	src/Game/BodyStage.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(t);
 findall	src/Game/DrawingsReader.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(_type);
 findall	src/Game/InventoryReader.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(t);

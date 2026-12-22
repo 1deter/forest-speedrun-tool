@@ -22,9 +22,10 @@ namespace ForestOverlay.Modules
     // PromptStage); the live body's own are hidden in every view, whatever
     // the run recorded. And the survival book as they read it (T-1193;
     // Game/BookStage). What they did in the inventory is recorded too
-    // (T-1194), with the cursor; showing the game's own bag is T-1277.
+    // (T-1194) and what its screen showed (T-1277; Game/BagStage), with the cursor.
     //
-    // No setting on screen: `[Runs] ReplayProps`, `ReplaySounds`, `ReplayPrompts` and `ReplayBook` in the
+    // No setting on screen: `[Runs] ReplayProps`, `ReplaySounds`, `ReplayPrompts`, `ReplayBook` and
+    // `ReplayInventory` in the
     // config file turn them off (a row would need a mock first).
     // ------------------------------------------------------------------
     public sealed partial class PracticeRunModule
@@ -43,6 +44,9 @@ namespace ForestOverlay.Modules
         private ConfigEntry<bool> _replayBookCfg;
         private readonly BookStage _book = new BookStage();
         private Attempt _bookFor;
+        private ConfigEntry<bool> _replayBagCfg;
+        private readonly BagStage _bag = new BagStage();
+        private Attempt _bagFor;
 
         private void InitReplayProps(ModuleContext ctx)
         {
@@ -54,6 +58,8 @@ namespace ForestOverlay.Modules
                 "Replays: WATCH shows the key prompts the runner saw, with their hold bars, in first person.");
             _replayBookCfg = ctx.Config.Bind("Runs", "ReplayBook", true,
                 "Replays: WATCH shows the survival book as the runner had it open, in first person.");
+            _replayBagCfg = ctx.Config.Bind("Runs", "ReplayInventory", true,
+                "Replays: WATCH shows the inventory as the runner had it open, in first person. The watcher's own is not touched.");
         }
 
         /// WATCH started, or it switched to another run.
@@ -84,6 +90,12 @@ namespace ForestOverlay.Modules
                 _bookFor = src;
                 try { _book.Set(src.Menus, Ctx.Log); }
                 catch (System.Exception e) { StopReplayBook("setting it up failed", e); }
+            }
+            if (_replayBagCfg.Value && src.Bag != null && !src.Bag.Empty)
+            {
+                _bagFor = src;
+                try { _bag.Set(src.Bag, src.Menus, Ctx.Log); }
+                catch (System.Exception e) { StopReplayBag("setting it up failed", e); }
             }
             if (_replaySoundsCfg.Value && src.Sounds != null && !src.Sounds.Empty)
             {
@@ -117,6 +129,11 @@ namespace ForestOverlay.Modules
                 try { _book.Show(t, _camView == ReplayView.FirstPerson, _replayCam.Camera); }
                 catch (System.Exception e) { StopReplayBook("a frame failed", e); }
             }
+            if (ReferenceEquals(_bagFor, src))
+            {
+                try { _bag.Show(t, _camView == ReplayView.FirstPerson); }
+                catch (System.Exception e) { StopReplayBag("a frame failed", e); }
+            }
             if (!ReferenceEquals(_soundsFor, src)) return;
             try { _sounds.Show(t, played); }
             catch (System.Exception e)
@@ -141,6 +158,7 @@ namespace ForestOverlay.Modules
             EndReplayBodies();
             EndReplayPrompts();
             EndReplayBook();
+            EndReplayBag();
             LoosePrefabs.Forget();
             if (_propsFor == null) return;
             _propsFor = null;
@@ -184,6 +202,19 @@ namespace ForestOverlay.Modules
             if (_bookFor == null) return;
             _bookFor = null;
             _book.Clear();
+        }
+
+        private void StopReplayBag(string what, System.Exception e)
+        {
+            Ctx.Log.LogWarning("Replay inventory: not shown, " + what + ": " + e.GetType().Name + ": " + e.Message);
+            EndReplayBag();
+        }
+
+        private void EndReplayBag()
+        {
+            if (_bagFor == null) return;
+            _bagFor = null;
+            _bag.Clear();
         }
 
         private void EndReplaySounds()

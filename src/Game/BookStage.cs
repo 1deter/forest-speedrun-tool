@@ -66,7 +66,7 @@ namespace ForestOverlay.Game
             _set = set;
             string none = null;
             if (set.Of(MenuTrack.Cursor).Count > 0)   // a run from before it was kept has none
-                try { none = _cursor.Set(); }
+                try { none = _cursor.Set("BookCam", 3f); }
                 catch (Exception e) { _cursor.Clear(); none = e.GetType().Name + ": " + e.Message; }
             if (none != null) log.LogWarning("Replay book: the runner's cursor is not shown, " + none + ".");
             log.LogInfo("Replay book: copy made, " + _parts.Length + " renderer(s), " + _words.Length + " text(s), " + set.Of(MenuTrack.Book).Count + " change(s) recorded.");

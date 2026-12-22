@@ -322,6 +322,14 @@ namespace ForestOverlay.Game
             }
         }
 
+        /// A loaded material by its recorded name (ActorSet.CleanName); null when there is none.
+        public static Material MaterialNamed(string name)
+        {
+            ReadMaterials();
+            Material m;
+            return Materials.TryGetValue(name, out m) && m != null ? m : null;
+        }
+
         /// How the actor looked (an ActorTrack look, taken apart once by the
         /// caller); `key` is the look's own string, so the same look is not
         /// put on twice. A null look = as the prefab is.

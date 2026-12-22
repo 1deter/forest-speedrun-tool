@@ -214,6 +214,10 @@ namespace ForestOverlay.Data
         /// T-1194; see MenuTrack). Null for runs from before, and without any.
         public MenuTrack Menus;
 
+        /// What the inventory screen showed (T-1277; see BagTrack). Null for
+        /// runs from before, and for one that never opened it.
+        public BagTrack Bag;
+
         /// The game's actions held, as changes (T-0344; see KeyTrack). Null
         /// for runs recorded before it (or when the actions were not readable).
         public KeyTrack Keys;
@@ -505,6 +509,14 @@ namespace ForestOverlay.Data
             if (State != RunState.Running || Current == null) return null;
             if (Current.Prompts == null) Current.Prompts = new PromptSet();
             return Current.Prompts;
+        }
+
+        /// What the running run's inventory showed, made at the first use; null when no run is going.
+        public BagTrack Bag()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Bag == null) Current.Bag = new BagTrack();
+            return Current.Bag;
         }
 
         /// The running run's menus, made at the first use; null when no run is going.

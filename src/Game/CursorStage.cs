@@ -6,7 +6,7 @@ using UnityEngine;
 namespace ForestOverlay.Game
 {
     // ------------------------------------------------------------------
-    // The runner's cursor in a replay's book (T-1194; Data/MenuTrack): a copy
+    // The runner's cursor in a replay's book and bag (T-1194; Data/MenuTrack): a copy
     // of the picture the game itself uses in the bag and the book
     // (HudGui.MouseSprite), drawn by a camera of its own far below the
     // world. The watcher's cursor and the game's camera are not touched.
@@ -16,21 +16,22 @@ namespace ForestOverlay.Game
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private static readonly Vector3 Place = new Vector3(0f, -2200f, 0f);   // the prompts' copies are at -2000
 
-        // VirtualCursor.LateUpdate puts it this far before the book's camera (1
-        // before the bag's; IL): as far here, so it is as large.
-        private const float Depth = 3f;
-
         private GameObject _root;
         private Transform _sprite;
         private Camera _cam;
+        private float _depth;
 
+        /// `camera` is the field of the game's camera that draws it, `depth` how
+        /// far before that VirtualCursor.LateUpdate puts it (IL: BookCam 3 in the
+        /// book, GuiCamC 1 in the bag): as far here, so it is as large.
         /// Null when it stands ready, else why there is none.
-        public string Set()
+        public string Set(string camera, float depth)
         {
             Clear();
+            _depth = depth;
             object hud = GameBridge.ReadStaticField("TheForest.Utils.Scene", "HudGui");
             Transform model = Part(hud, "MouseSprite") as Transform;
-            Camera game = Part(hud, "BookCam") as Camera;
+            Camera game = Part(hud, camera) as Camera;
             Type panel = GameBridge.FindGameType("UIPanel"), widget = GameBridge.FindGameType("UIWidget");
             if (model == null || game == null || panel == null || widget == null)
                 return "not found: " + (model == null ? "HudGui.MouseSprite " : "") + (game == null ? "its camera " : "") + (panel == null || widget == null ? "NGUI" : "");
@@ -69,7 +70,7 @@ namespace ForestOverlay.Game
             bool on = shown && set.CursorAt(t, out x, out y);
             if (_root.activeSelf != on) _root.SetActive(on);
             // From the middle in screen heights: the same spot of the page at any width.
-            if (on) _sprite.position = _cam.ViewportToWorldPoint(new Vector3(0.5f + x * Screen.height / Screen.width, 0.5f + y, Depth));
+            if (on) _sprite.position = _cam.ViewportToWorldPoint(new Vector3(0.5f + x * Screen.height / Screen.width, 0.5f + y, _depth));
         }
 
         public void Clear()

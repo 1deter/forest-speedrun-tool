@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-315 prefixes from 1576 log calls.
+316 prefixes from 1585 log calls.
 
 ## `ActionRecorder`
 
@@ -2188,6 +2188,21 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: start restored, <..>.`
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
 - info `Replay camera: hands put back - <note>.`
+
+## `Replay inventory`
+
+Meaning: The inventory screen a run recorded and a replay shows (T-1277): how much was recorded, the copy a replay made of it (milliseconds, camera, parts and materials this game has not got), or why it is not shown.
+Written by BagStage.cs, BagWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+
+- warning `Replay inventory: <n> material(s) of the run are not loaded here (<missing>); those parts show in their own.`
+- info `Replay inventory: camera copied, field of view <..>, depth <..>, effects:<..>.`
+- info `Replay inventory: copy made in <..> ms, <_parts.Count> of <set.Parts.Count> recorded part(s)<..>, <set.Count> change(s).`
+- warning `Replay inventory: not shown, <why>.`
+- warning `Replay inventory: not shown, not found in the game: <..>.`
+- warning `Replay inventory: the runner's cursor is not shown, <none>.`
+- warning `Replay inventory: off, a reading failed: <..>: <e.Message>`
+- warning `Replay inventory: not shown, <what>: <..>: <e.Message>`
+- info `Replay inventory: the run recorded <done.Bag.Parts.Count> part(s) in <done.Bag.Names.Count> material(s), <done.Bag.Count> change(s).`
 
 ## `Replay menus`
 

@@ -4778,6 +4778,10 @@ v0.22.0). A load restore is the reference for what should.
 - The mat is `PlayerInventory._craftingCog.Ingredients` (a set of
   `ReceipeIngredient` `_itemID`, `_amount`); a made item becomes one of them.
   A stash or tray opens as view `Inventory` too: `CurrentStorage` tells.
+- The inventory screen is models under `PlayerInventory._inventoryGO` (height 300
+  while open) seen by `LocalPlayer.InventoryCam`; looks are `sharedMaterial`s, a
+  second one of an item on the mat is a `(Clone)` at a random place. Its scripts
+  craft and equip from key presses, so a copy must be bare before it wakes.
 - The cursor of any menu: `TheForest.Utils.Input.mousePosition`; in the bag and
   the book what is drawn is the sprite `HudGui.MouseSprite`.
 - `Time.timeScale` is 0 in the bag except on Hard, Hard Survival and online; a
