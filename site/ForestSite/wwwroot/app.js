@@ -152,8 +152,7 @@ function onHistory() {
   if (leaveRefused()) { history.pushState(null, "", shownPath); return; }
   route();
 }
-window.addEventListener("popstate", onHistory);
-window.addEventListener("hashchange", onHistory);
+window.addEventListener("popstate", onHistory);   // a typed #... fires it too: with hashchange beside it the page would open twice
 
 // Same-site page links stay in the page: no reload, the address changes.
 document.addEventListener("click", e => {
