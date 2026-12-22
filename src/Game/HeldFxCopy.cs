@@ -239,7 +239,8 @@ namespace ForestOverlay.Game
             p.WasLevel = p.Light != null ? p.Light.intensity : 0f;
             if (live != null)
             {
-                p.Loop = HeldSound.LoopOf(live.gameObject);
+                // The lighter's flame is a part of its own too, whichever thing holds it: one sound.
+                if (id < 0 || live.gameObject != HeldFx.Special(HeldFxTrack.LighterFlameId)) p.Loop = HeldSound.LoopOf(live.gameObject);
                 Flare(p, live, at, id < 0 ? null : liveOf(id), id < 0 ? null : copyOf(id));
                 if (burns) Ignite(p, live, id < 0 ? null : liveOf(id), id < 0 ? null : copyOf(id));
             }
