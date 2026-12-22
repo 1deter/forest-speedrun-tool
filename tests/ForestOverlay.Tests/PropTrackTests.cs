@@ -1,0 +1,184 @@
+using System;
+using System.Text;
+using ForestOverlay.Data;
+using UnityEngine;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    // ------------------------------------------------------------------
+    // Thrown things and explosions in a run (Data/PropTrack, T-1190).
+    // ------------------------------------------------------------------
+    public class PropTrackTests
+    {
+        private const float G = 16f;   // the game's gravity (docs/game-notes.md)
+
+        private static Turn Spin(float degrees)
+        {
+            double h = degrees * Math.PI / 360.0;
+            return new Turn(0f, (float)Math.Sin(h), 0f, (float)Math.Cos(h));
+        }
+
+        /// Thrown at 12 m/s forward and 6 up from 1.5 m, bouncing at half its speed, 3 s.
+        private static Vector3 Throw(float t)
+        {
+            float y = 1.5f, v = 6f, left = t;
+            while (true)
+            {
+                float hit = (v + (float)Math.Sqrt(v * v + 2f * G * y)) / G;
+                if (left < hit || hit < 0.02f) return new Vector3(12f * t, Math.Max(0f, y + v * left - 0.5f * G * left * left), 0f);
+                left -= hit;
+                v = (G * hit - v) * 0.5f;
+                y = 0f;
+            }
+        }
+
+        private static Attempt Run()
+        {
+            Attempt a = new Attempt();
+            a.AnchorLabel = "x";
+            a.Duration = 9f;
+            RunSample s;
+            s.T = 0f; s.P = Vector3.zero; s.Speed = 0f;
+            a.Samples.Add(s);
+            return a;
+        }
+
+        [Fact]
+        public void AThrowIsKeptWithinTheToleranceInFewKeys()
+        {
+            PropSet set = new PropSet();
+            for (int i = 0; i < 90; i++) Assert.True(set.Read(1f + i / 30f, 5, "Bomb_Timed", Throw(i / 30f), Spin(i * 8f)));
+            Assert.True(set.Blast(4f, "Bomb_Timed", Throw(3f), 5));
+
+            PropTrack o = set.Props[0];
+            Assert.InRange(o.Path.Keys.Count, 5, 45);
+            for (int i = 0; i < 90; i++)
+            {
+                Vector3 p; Turn r;
+                Assert.True(o.Path.At(1f + i / 30f, out p, out r));
+                Assert.True((p - Throw(i / 30f)).magnitude < MovePath.PosTol + 0.005f, "at reading " + i + ": " + (p - Throw(i / 30f)).magnitude);
+                Assert.True(Math.Abs(Turn.Dot(r, Spin(i * 8f))) > MovePath.TurnTolDot - 0.0005f);
+            }
+            Assert.False(o.ShownAt(0.99f));
+            Assert.True(o.ShownAt(1f));
+            Assert.True(o.ShownAt(3.99f));
+            Assert.False(o.ShownAt(4f));
+            Assert.Equal(PropTrack.Blew, o.How);
+            Assert.Equal(0, set.Blasts[0].By);
+        }
+
+        [Fact]
+        public void AThingAtRestTakesNoKeysAndStartsAgainWhereItLay()
+        {
+            PropSet set = new PropSet();
+            Vector3 rest = new Vector3(3f, 0f, 0f);
+            for (int i = 0; i < 600; i++) set.Read(i / 30f, 1, "k", rest, Turn.None);
+            Assert.Single(set.Props[0].Path.Keys);
+            for (int i = 600; i <= 630; i++) set.Read(i / 30f, 1, "k", rest + new Vector3((i - 600) * 0.2f, 0f, 0f), Turn.None);
+            set.End();
+            Vector3 p; Turn r;
+            set.Props[0].Path.At(19f, out p, out r);
+            Assert.True((p - rest).magnitude < 0.04f, "it left early: " + p.x);
+            set.Props[0].Path.At(20.5f, out p, out r);
+            Assert.Equal(6f, p.x, 1);
+            Assert.True(set.Props[0].ShownAt(9999f));   // there at the end: it stays
+        }
+
+        [Fact]
+        public void AFullListTakesNoMoreKeysAndTheBlastStillEndsTheProp()
+        {
+            PropSet set = new PropSet();
+            for (int i = 0; i < PropSet.MaxProps; i++) Assert.True(set.Read(1f, i + 1, "k", Vector3.zero, Turn.None));
+            Assert.False(set.Read(1f, 99999, "k", Vector3.zero, Turn.None));
+            Assert.Equal(PropSet.MaxProps, set.Props.Count);
+
+            set = new PropSet();
+            int n = 0;
+            for (; n < PropSet.MaxKeys * 3; n++)
+                if (!set.Read(n / 30f, 1, "k", new Vector3(n % 2, 0f, 0f), Turn.None)) break;
+            Assert.InRange(set.Props[0].Path.Keys.Count, PropSet.MaxKeys, PropSet.MaxKeys + 1);
+            set.Blast(n / 30f, "k", Vector3.zero, 1);
+            Assert.True(set.Props[0].Until < float.MaxValue);
+        }
+
+        [Fact]
+        public void TheLinesComeBackAndAnOlderReaderLosesNothing()
+        {
+            Attempt plain = Run();
+            string old = AttemptFormat.Write(plain);
+
+            Attempt a = Run();
+            a.Props = new PropSet();
+            for (int i = 0; i < 90; i++) a.Props.Read(1f + i / 30f, 5, "Bomb|Timed", Throw(i / 30f), Spin(i * 8f));
+            a.Props.Blast(4f, "Bomb_Timed", new Vector3(1f, 2f, 3f), 5);
+            a.Props.Read(5f, 6, "other", Vector3.zero, Turn.None);
+            a.Props.Leave(6f, 6, PropTrack.Gone);
+            a.Props.Blast(7f, "trap", new Vector3(4f, 5f, 6f), 0);
+            string text = AttemptFormat.Write(a);
+
+            Attempt b = AttemptFormat.Parse(text.Split('\n'));
+            Assert.Equal(text, AttemptFormat.Write(b));
+            Assert.Equal("Bomb Timed", b.Props.Props[0].Kind);
+            Assert.Equal(PropTrack.Gone, b.Props.Props[1].How);
+            Assert.Equal(-1, b.Props.Blasts[1].By);
+            Assert.Equal(4f, b.Props.Blasts[1].P.x);
+
+            StringBuilder kept = new StringBuilder();
+            foreach (string line in text.Split('\n'))
+                if (line.Length > 0 && !PropSet.IsLine(line.Split('|')[0])) kept.Append(line).Append('\n');
+            Assert.Equal(old, kept.ToString());
+            foreach (string n in new[] { "o", "op", "oe", "ob" })
+            {
+                Assert.False(ActorSet.IsLine(n));
+                Assert.False(PerfSummary.IsPerfLine(n + "|1|2"));
+            }
+        }
+
+        [Fact]
+        public void BrokenLinesAreSkipped()
+        {
+            string text = AttemptFormat.Write(Run()) +
+                          "op|0|1.000|1|2|3|0|0|0|1\n" +       // no such prop
+                          "o|3|1.000|k\n" +                    // ids count up from 0
+                          "o|0|1.000|k\n" +
+                          "op|0|1.000|1|2\n" +                 // too short
+                          "op|0|1.000|1|x|3|0|0|0|1\n" +       // not a number
+                          "op|0|1.000|1|2|3|0|0|0|0\n" +       // no turn: the identity
+                          "op|0|0.500|9|9|9|0|0|0|1\n" +       // back in time
+                          "oe|0\n" +
+                          "ob|1.000|k|1|2\n" +
+                          "ob|NaN|k|1|2|3|0\n";
+            Attempt a = AttemptFormat.Parse(text.Split('\n'));
+            Assert.Single(a.Props.Props);
+            Assert.Single(a.Props.Props[0].Path.Keys);
+            Assert.Empty(a.Props.Blasts);
+            Vector3 p; Turn r;
+            Assert.True(a.Props.Props[0].Path.At(5f, out p, out r));
+            Assert.Equal(1f, r.W);
+        }
+
+        [Fact]
+        public void TheRecorderAsksBesideTheActorsAndKeepsTheRunsProps()
+        {
+            RunRecorder rec = new RunRecorder();
+            Assert.Null(rec.Props());
+            int full = 0, asked = 0;
+            rec.PropSource = delegate(RunRecorder run, float t, bool f)
+            {
+                asked++;
+                if (!f) return;
+                full++;
+                run.Props().Read(t, 1, "k", new Vector3(t, 0f, 0f), Turn.None);
+            };
+            rec.ActorsAtFrameEnd = true;
+            rec.Arm(Vector3.zero, "x");
+            rec.ForceStart(Vector3.zero);
+            for (int i = 0; i < 100; i++) { rec.Tick(Vector3.zero, 0f, 0.01f); rec.ActorsNow(); }
+            Attempt done = rec.Finish();
+            Assert.Equal(100, asked);
+            Assert.InRange(full, 20, 40);
+            Assert.Equal(2, done.Props.Props[0].Path.Keys.Count);   // a straight line: its two ends
+        }
+    }
+}
