@@ -668,7 +668,11 @@ namespace ForestOverlay.Modules
         // --- aim, hide, undo (T-1066 stage 1; mock docs/mocks/T-1066.html, FREECAM screens) ---
         private void TickAim(bool aerial)
         {
-            bool cam = (_freeCamOn && !aerial) || NoclipOn;
+            // Not over a replay (I-0496): a WATCH that neither moves nor restores the player leaves
+            // noclip on, and its bar owns the mouse there; a click must not hide a shape and save it.
+            bool watching = Ctx.Replay != null && Ctx.Replay.On;
+            bool cam = ((_freeCamOn && !aerial) || NoclipOn) && !watching;
+            if (!cam && _panel) Ctx.Log.LogInfo("Views filter: panel closed (" + (watching ? "a replay is watched" : "the flight ended") + ").");
             if (!cam) { _filterMode = false; _panel = false; _filterStartedCam = false; }
             // all UI hidden: no panel to draw, so none open (the view would stand still with nothing to see)
             if (_panel && Host != null && !Host.UiVisible) { _panel = false; Ctx.Log.LogInfo("Views filter: panel closed (the UI is hidden)."); }
