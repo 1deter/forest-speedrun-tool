@@ -12,4 +12,6 @@ Nothing here was proved live.
 | `f-sound.md` | F: how sounds are played | done, except event paths that are data |
 | `lights.md` | lighter, flashlight, burning items | done |
 | | B, C, D, E, G | not started |
-| | animals, cannibal actions and weapons | not started |
+| `animals.md` | missing kinds, A1 to A9 | done, except baby AI / health / removal (A8) |
+| | missing kinds, A10 to A12 (cannibal actions, sounds, effects) | not started |
+| | T-1210, all six blocks | not started |
