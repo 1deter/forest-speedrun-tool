@@ -30,6 +30,9 @@ namespace ForestOverlay.Game
         /// In the camera's mask; where the hidden parts go for the outside view.
         private const int ShownLayer = 18;
 
+        /// The game's own view leaves this layer out (the head and more).
+        public static bool HiddenInFirstPerson(int layer) { return ((1 << layer) & HiddenLayers) != 0; }
+
         // The preview's materials (Plain, DepthOnly).
         private const int DepthQueue = 3899, PlainQueue = 3900;
 
