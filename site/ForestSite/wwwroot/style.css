@@ -166,7 +166,7 @@ kbd { display: inline-block; font: 600 11px Montserrat, sans-serif; color: var(-
 .cats.spots.out, .cats.pb3 { grid-template-columns: 1fr repeat(2, max-content); }   /* .pb3 = BEST RUNS */
 .board { grid-template-columns: max-content 1fr repeat(2, max-content); }                       /* rank, runner, time, date */
 .board.runs { grid-template-columns: repeat(2, max-content) 1fr repeat(2, max-content); }       /* + the dot */
-.board.splits { grid-template-columns: 1fr repeat(3, max-content); margin-top: 26px; }          /* split, delta, segment, time */
+.board.splits { grid-template-columns: minmax(0, 1fr) repeat(3, max-content); margin-top: 26px; }   /* split, delta, segment, time */
 .board.csplits { grid-template-columns: 1fr repeat(4, max-content); }
 .cats.lst, .cats.spots { margin-top: 22px; }
 .cats.spots .bhead:not(:first-child) { margin-top: 22px; }   /* a band per group */
@@ -185,6 +185,7 @@ kbd { display: inline-block; font: 600 11px Montserrat, sans-serif; color: var(-
 .rrow .n a::after { content: none; }
 
 /* splits */
+.board.splits .brow > .nm { white-space: normal; overflow-wrap: anywhere; }   /* a long split name takes two lines */
 .board.splits .inl { display: block; grid-column: 1 / -1; padding: 0; margin: 0; border-bottom: 0; }
 .vs { position: relative; }
 .vs:hover { color: var(--yellow); }
@@ -212,6 +213,14 @@ kbd { display: inline-block; font: 600 11px Montserrat, sans-serif; color: var(-
 .datacol { margin-top: 26px; }
 .mapbox { position: relative; background: #0b1114; overflow: hidden; height: min(560px, 62vw); }
 .map { display: block; width: 100%; height: 100%; }
+/* the real map: a canvas (map.js, map3d.js), moved by hand and wheel */
+.mapbox canvas, .fsmap canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+:is(.mapbox, .fsmap) canvas.drag { cursor: grabbing; }
+/* the name of the marker or structure under the pointer; a few words over the map when it shows no run */
+.maptip { position: absolute; z-index: 1; max-width: min(320px, calc(100% - 8px)); padding: 3px 8px; background: rgba(0,0,0,.84); color: var(--white); font-size: 13px; line-height: 1.35; pointer-events: none; }
+canvas[hidden] + .maptip { display: none; }
+.mapnote { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 24px; text-align: center; color: var(--dim); font-size: 15px; pointer-events: none; }
+.mapnote:empty { display: none; }
 .map text { paint-order: stroke; stroke: #000; stroke-width: 3px; stroke-linejoin: round; fill: #fff; }
 @media (min-width: 1200px) {
   .spotgrid { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 0 44px; align-items: start; }
@@ -410,7 +419,7 @@ body.fs { display: block; height: 100vh; height: 100dvh; overflow: hidden; posit
   .cats, .cats.out, .cats.spots, .cats.spots.out { grid-template-columns: 1fr max-content; }
   .cats .g, .cats .pb, .cats.spots .bhead > span:not(:first-child):not(.rec) { display: none; }
   .board { grid-template-columns: max-content 1fr max-content; }
-  .board.splits { grid-template-columns: 1fr repeat(2, max-content); }
+  .board.splits { grid-template-columns: minmax(0, 1fr) repeat(2, max-content); }
   .board .dt, .board.splits .sg { display: none; }
   .rules dl { font-size: 14px; }
 

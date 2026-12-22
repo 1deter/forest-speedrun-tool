@@ -1,8 +1,10 @@
-// The spot page's 3D view (the map's "3D" button; loaded the first time it is
-// opened): the game's terrain as a mesh, the shown runs as lines in their
-// colours, a ghost per run at the scrub time and the spot's zones. Orbit
-// (drag / right-drag / wheel, one / two fingers) or Follow: the camera rides
-// behind the focused run's ghost - a replay freecam.
+// The 3D view of a spot's and a run's page (the bar's "3D" word; loaded the
+// first time it is opened): the game's terrain as a mesh, the shown runs as
+// lines in their colours, a ghost per run at the scrub time and the spot's
+// zones. Orbit (drag / right-drag / wheel, one / two fingers) or Follow: the
+// camera moves with the focused run's ghost and only the viewer turns it
+// (author, 2026-12-22: the angle never shifts by itself). One look for
+// everyone: no options on the map (author, 2026-12-19).
 //
 // World (Unity): x east, z north, y up. three.js is right-handed, so a world
 // point is drawn at (x, y, -z): north is -Z, and nothing is mirrored.
@@ -27,10 +29,12 @@ const MOBILE = matchMedia("(pointer: coarse)").matches;
 const COARSE = MOBILE ? 4 : 2;
 const DETAIL = MOBILE ? 320 : 512; // the runs' patch, in samples per side at full resolution
 const UNDER = 3;                  // metres below the ground that count as underground (map.js)
-// Follow: the camera looks at FOLLOW_HEAD metres over the ghost, keeps
-// WALL_GAP in front of a wall, comes no closer than MIN_FOLLOW, and closer
-// than FOLLOW_LOW aims lower.
-const FOLLOW_HEAD = 1.2, WALL_GAP = 0.4, MIN_FOLLOW = 0.8, FOLLOW_LOW = 4;
+// Follow: the camera looks at FOLLOW_HEAD metres over the ghost from
+// FOLLOW_DIST away, keeps WALL_GAP in front of a wall, comes no closer than
+// MIN_FOLLOW, and closer than FOLLOW_LOW the whole camera sinks (its angle
+// stays), or the ghost drops off the bottom of the screen.
+const FOLLOW_HEAD = 1.2, FOLLOW_DIST = 12, WALL_GAP = 0.4, MIN_FOLLOW = 0.8, FOLLOW_LOW = 4;
+const YAW = Math.PI, PITCH = 0.75;   // a view's first angle: from the north and above, south at the top
 const ORDER = { terrain: 0, sea: 1, zone: 2, line: 3, xray: 4, ghost: 5, label: 6 };
 
 const P = (x, y, z) => new THREE.Vector3(x, y, -z);
@@ -212,19 +216,20 @@ function ball() {
   return ballTexture;
 }
 
-function label(text, color) {
+/// A zone's name: white capitals with a dark edge, as on the 2D map.
+function label(text) {
   const c = document.createElement("canvas"), x = c.getContext("2d"), dpr = 2;
-  const font = "600 " + 11 * dpr + "px Montserrat, sans-serif";
-  x.font = font;
-  const w = Math.ceil(x.measureText(text).width) + 10 * dpr, h = 18 * dpr;
+  text = text.toUpperCase();
+  x.font = RunMap.labelFont(dpr);
+  const w = Math.ceil(x.measureText(text).width) + 6 * dpr, h = 20 * dpr;
   c.width = w; c.height = h;
-  x.font = font; x.textBaseline = "middle";
-  x.fillStyle = "rgba(0,0,0,.72)"; x.fillRect(0, 0, w, h);
-  x.fillStyle = color; x.fillText(text, 5 * dpr, h / 2 + dpr);
+  x.font = RunMap.labelFont(dpr); x.textBaseline = "middle";
+  x.lineJoin = "round"; x.lineWidth = 3 * dpr; x.strokeStyle = "#000"; x.strokeText(text, 3 * dpr, h / 2);
+  x.fillStyle = "#fff"; x.fillText(text, 3 * dpr, h / 2);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, sizeAttenuation: false }));
-  s.center.set(0, 0);
+  s.center.set(0.5, 0);
   s.userData.px = [w / dpr, h / dpr];
   s.renderOrder = ORDER.label;
   return s;
@@ -232,18 +237,13 @@ function label(text, color) {
 
 // --- the view ------------------------------------------------------------------------
 
-const DETAIL_KEY = "forest.map3d.detail";
-
 class Map3D {
   constructor(canvas, hooks) {
     this.canvas = canvas;
     this.hooks = hooks || {};
-    // Fastest by default (author, 2026-10-02): one pixel per CSS pixel, no
-    // antialiasing. The Detail button (kept per browser) draws at the
-    // screen's density; its antialiasing needs a new context, so a reload.
-    try { this.sharp = localStorage.getItem(DETAIL_KEY) === "on"; } catch (e) { this.sharp = false; }
-    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: this.sharp, powerPreference: "high-performance" });
-    r.setPixelRatio(this.pixelRatio());
+    // One pixel per CSS pixel, no antialiasing: the fastest (author, 2026-10-02).
+    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
+    r.setPixelRatio(1);
     r.setClearColor(0x050505);
     r.localClippingEnabled = true;     // the world's cutaway underground (world3d.js setCut)
     this.scene = new THREE.Scene();
@@ -258,10 +258,11 @@ class Map3D {
 
     this.runs = []; this.zones = []; this.time = 0; this.focus = null; this.layer = "canopy";
     this.mode = "orbit";
-    this.orbit = { target: new THREE.Vector3(0, 50, 0), yaw: 0, pitch: 0.75, dist: 3500 };
-    // dist: the wanted distance; cur: the camera's, pulled in front of a wall
-    // (followCamera()); hitKey / hitAt / hit: the last wall test.
-    this.follow = { yawOff: 0, pitch: 0.22, dist: 12, heading: null, target: null, cur: null, hitKey: "", hitAt: 0, hit: Infinity };
+    this.orbit = { target: new THREE.Vector3(0, 50, 0), yaw: YAW, pitch: PITCH, dist: 3500 };
+    // yaw / pitch: the viewer's; dist: the wanted distance; cur: the camera's,
+    // pulled in front of a wall (followCamera()); hitKey / hitAt / hit: the
+    // last wall test.
+    this.follow = { yaw: YAW, pitch: PITCH, dist: FOLLOW_DIST, target: null, cur: null, hitKey: "", hitAt: 0, hit: Infinity };
     this.fade = 1; this.fadeTo = 1;
     this.lines = []; this.ghosts = []; this.labels = [];
     this.zoneGroup = new THREE.Group(); this.scene.add(this.zoneGroup);
@@ -279,25 +280,7 @@ class Map3D {
     // window.forest3d.lookFrom(x, y, z, yaw, pitch, dist) - Unity coordinates.
     window.forest3d = this;
 
-    this.note = document.createElement("div");
-    this.note.className = "map3dnote";
-    this.note.hidden = true;
-    this.note.textContent = "Underground";
-    canvas.insertAdjacentElement("afterend", this.note);
-    this.world = new World(this.scene, () => { this.dirty = true; }, canvas.parentElement);
-    const detail = document.createElement("button");
-    detail.type = "button"; detail.textContent = "Detail";
-    detail.title = "Sharper picture at your screen's density, smoothed edges after a reload (slower). Off = fastest";
-    const markDetail = () => { detail.classList.toggle("on", this.sharp); detail.setAttribute("aria-pressed", this.sharp); };
-    markDetail();
-    detail.onclick = () => {
-      this.sharp = !this.sharp;
-      markDetail();
-      try { localStorage.setItem(DETAIL_KEY, this.sharp ? "on" : "off"); } catch (e) { /* not kept: fine */ }
-      this.renderer.setPixelRatio(this.pixelRatio());
-      this.dirty = true;
-    };
-    this.world.box.insertBefore(detail, this.world.status);
+    this.world = new World(this.scene, () => { this.dirty = true; });
 
     this.bind();
     this.ro = new ResizeObserver(() => { this.dirty = true; });
@@ -311,8 +294,6 @@ class Map3D {
     RunMap.aerialReady.then(() => { if (!this.disposed && this.coarse) this.textures(); });
   }
 
-  pixelRatio() { return this.sharp ? Math.min(window.devicePixelRatio || 1, 2) : 1; }
-
   // --- data from the page ---
 
   setZones(zones) {
@@ -321,8 +302,8 @@ class Map3D {
     for (const l of this.labels) { this.scene.remove(l); dispose(l); }
     this.labels = [];
     for (const zn of zones) {
-      const col = zn.role === "check" ? 0x8a7a1c : 0xe5c501;
-      const fill = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
+      const col = RunMap.ZONE_COLORS[zn.role];
+      const fill = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide });
       const edge = new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.9 });
       const at = P(zn.at[0], zn.at[1], zn.at[2]);
       let top;
@@ -353,7 +334,7 @@ class Map3D {
         for (const o of [s, ring]) { o.position.copy(at); o.renderOrder = ORDER.zone; this.zoneGroup.add(o); }
         top = zn.radius;
       }
-      const l = label(zn.label, zn.role === "check" ? "#8a7a1c" : "#e5c501");
+      const l = label(zn.label);
       l.position.copy(at).add(new THREE.Vector3(0, top + 0.5, 0));
       this.labels.push(l); this.scene.add(l);
     }
@@ -478,40 +459,23 @@ class Map3D {
 
   setTime(t) { this.time = t; this.dirty = true; }
   setFocus(id) { this.focus = id; this.dirty = true; }
-  setLayer(layer) {
-    if (layer === this.layer) return;
-    this.layer = layer;
-    this.applyWater();
-    if (this.coarse) this.textures();
-  }
 
-  /// The Water button: a "-dry" layer hides the sea plane and the lakes'
-  /// surfaces too - the ground under them, as the 2D map's dry photo (before,
-  /// the button changed the terrain's photo only, under the sea: nothing to
-  /// see; author, 2026-10-01).
-  applyWater() {
-    const on = !/-dry$/.test(this.layer);
-    if (this.sea) this.sea.visible = on;
-    this.world.setWater(on);
-    this.dirty = true;
-  }
-
-  /// "orbit" or "follow" (behind the focused run's ghost).
+  /// "orbit" or "follow" (the camera moves with the focused run's ghost).
+  /// The angle carries over both ways: switching never turns the view.
   setMode(mode) {
+    if (mode === this.mode) return;
     this.mode = mode;
-    if (mode === "follow") { this.follow.yawOff = 0; this.follow.heading = null; this.follow.target = null; this.follow.cur = null; }
-    else if (this.follow.target) {
+    const f = this.follow, o = this.orbit;
+    if (mode === "follow") { f.yaw = o.yaw; f.pitch = o.pitch; f.target = null; f.cur = null; }
+    else if (f.target) {
       // Orbit from where the follow camera was: no jump.
-      const f = this.follow, o = this.orbit;
-      o.target.copy(f.target); o.yaw = (f.heading || 0) + f.yawOff; o.pitch = f.pitch; o.dist = Math.max(8, f.cur ?? f.dist);
+      o.target.copy(f.target); o.yaw = f.yaw; o.pitch = f.pitch; o.dist = Math.max(8, f.cur ?? f.dist);
     }
     this.dirty = true;
   }
 
   setVisible(on) {
     this.visible = on;
-    this.note.hidden = !on || this.fadeTo === 1;
-    this.world.box.classList.toggle("off", !on);
     if (on) { this.dirty = true; this.last = 0; this.raf = requestAnimationFrame(this.loop); }
     else cancelAnimationFrame(this.raf);
   }
@@ -531,9 +495,8 @@ class Map3D {
       const aspect = (c.clientWidth || 800) / (c.clientHeight || 500), tv = Math.tan(this.camera.fov * Math.PI / 360);
       o.dist = Math.max(40, size.length() / 2 / Math.min(tv, tv * aspect) * 0.9);
     }
-    o.yaw = Math.PI; o.pitch = 0.75;
+    o.yaw = YAW; o.pitch = PITCH;
     this.fitted = true;
-    this.follow.yawOff = 0;
     this.dirty = true;
   }
 
@@ -579,7 +542,6 @@ class Map3D {
     this.sea = sea;
     this.scene.add(sea);
     this.world.setGround(m, h, this.holes);
-    this.applyWater();
     this.textures();
   }
 
@@ -864,7 +826,6 @@ class Map3D {
       if (Math.abs(this.fade - this.fadeTo) < 0.01) this.fade = this.fadeTo;
       moving = true;
     }
-    this.note.hidden = this.fadeTo === 1;
     for (const mesh of [this.coarse, this.detail]) if (mesh) {
       mesh.material.opacity = this.fade;
       mesh.material.depthWrite = this.fade > 0.99;
@@ -903,30 +864,20 @@ class Map3D {
     this.clip(o.dist);
   }
 
-  /// Behind the ghost, facing where it goes (its last 0.4 s), eased; drag to
-  /// look around it, wheel / pinch for distance. A solid model between the
-  /// ghost and the camera (a cave wall, a rock, a building) pulls the camera
-  /// in front of it at once; it eases back out once the way is clear
-  /// (author, 2026-10-02: Follow's camera sat in a cave's rock).
+  /// With the ghost, at the angle the viewer chose: drag turns, wheel / pinch
+  /// for the distance. A solid model between the ghost and the camera (a cave
+  /// wall, a rock, a building) pulls the camera in front of it at once; it
+  /// eases back out once the way is clear (author, 2026-10-02: Follow's camera
+  /// sat in a cave's rock).
   followCamera(run, dt) {
-    const f = this.follow, t = this.time;
-    const s = RunMap.at(run.path, t), b = RunMap.at(run.path, t - 0.4);
+    const f = this.follow, s = RunMap.at(run.path, this.time);
     if (!s) return false;
     const target = new THREE.Vector3(s[1], s[2] + FOLLOW_HEAD, -s[3]);
-    const dx = s[1] - b[1], dz = -(s[3] - b[3]);
     let moving = false;
-    if (Math.hypot(dx, dz) > 0.05) {
-      const want = Math.atan2(-dx, -dz);    // the camera's side: opposite the motion
-      if (f.heading === null) f.heading = want;
-      let d = want - f.heading;
-      d = Math.atan2(Math.sin(d), Math.cos(d));
-      f.heading += d * (dt ? 1 - Math.exp(-dt * 3) : 1);
-      moving = Math.abs(d) > 0.002;
-    } else if (f.heading === null) f.heading = this.orbit.yaw;
     if (!f.target) f.target = target.clone();
     else f.target.lerp(target, dt ? 1 - Math.exp(-dt * 12) : 1);
     if (f.target.distanceToSquared(target) > 1e-4) moving = true;
-    const yaw = f.heading + f.yawOff, c = this.camera;
+    const yaw = f.yaw, c = this.camera;
     const back = this.followDir.set(Math.sin(yaw) * Math.cos(f.pitch), Math.sin(f.pitch), Math.cos(yaw) * Math.cos(f.pitch));
     // The wall test: again when the camera's line changed (a centimetre, a
     // tenth of a degree) or every 0.3 s (chunks arriving).
@@ -942,10 +893,10 @@ class Map3D {
       f.cur += (limit - f.cur) * (1 - Math.exp(-dt * 4));
       if (limit - f.cur < 0.01) f.cur = limit; else moving = true;
     }
-    c.position.copy(back).multiplyScalar(f.cur).add(f.target);
-    // Pulled in close, aim lower (towards the ghost from 1.2 m over it), or
-    // the ghost drops off the bottom of the screen.
-    c.lookAt(this.followLook.copy(f.target).setY(f.target.y - FOLLOW_HEAD * Math.max(0, 1 - f.cur / FOLLOW_LOW)));
+    const look = this.followLook.copy(f.target);
+    look.y -= FOLLOW_HEAD * Math.max(0, 1 - f.cur / FOLLOW_LOW);
+    c.position.copy(back).multiplyScalar(f.cur).add(look);
+    c.lookAt(look);
     this.clip(f.cur);
     return moving;
   }
@@ -988,7 +939,7 @@ class Map3D {
       e.preventDefault();
       this.zoom(Math.exp(e.deltaY * 0.0012));
     }, { passive: false });
-    on("dblclick", () => { if (this.mode === "follow") { this.follow.yawOff = 0; this.follow.pitch = 0.22; this.follow.dist = 12; this.dirty = true; } else this.fit(); });
+    on("dblclick", () => { if (this.mode === "follow") { this.follow.yaw = YAW; this.follow.pitch = PITCH; this.follow.dist = FOLLOW_DIST; this.dirty = true; } else this.fit(); });
     on("pointerdown", e => {
       c.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, [e.clientX, e.clientY]);
@@ -1043,7 +994,7 @@ class Map3D {
 
   rotate(dx, dy) {
     const o = this.mode === "follow" ? this.follow : this.orbit;
-    if (this.mode === "follow") this.follow.yawOff -= dx * 0.006; else o.yaw -= dx * 0.006;
+    o.yaw -= dx * 0.006;
     o.pitch = Math.max(-1.2, Math.min(1.55, o.pitch + dy * 0.005));
     this.dirty = true;
   }
@@ -1085,7 +1036,6 @@ class Map3D {
     this.disposed = true;
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
-    this.note.remove();
     if (this.tip) this.tip.remove();
     this.world.dispose();
     if (this.sea) this.sea.material.userData.mask.dispose();

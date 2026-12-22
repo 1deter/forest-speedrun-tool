@@ -43,6 +43,14 @@ packs).
 - `replay.js`: `ReplayBar`, the one replay bar of a spot's and a run's page
   (its use is in the file's head). It has the clock, keys, speed and view
   words; the page draws the map from `onTime` / `onView`.
+- `replaymap.js`: `ReplayMap`, the map of those two pages with FULL SCREEN,
+  the views and the bar in one (its use is in the file's head). It draws with
+  `map.js` (2D) and `map3d.js` (3D and FOLLOW, loaded when first opened).
+  One map for everyone: no options on it (author, 2026-12-19).
+- `spot.js`: a runner's dot puts the run on the map, the row picks whose
+  splits show. VS is by default the record (for the record: the next run on
+  the map); its list is best segments, the record, the reader's own best and
+  the runs on the map. Gold = nobody did the segment faster.
 - `GET /api/me/best`: the signed-in runner's best run per board and spot,
   with its place (the account page). `DELETE /api/src/link` works from the
   site's sign-in too (UNLINK).
