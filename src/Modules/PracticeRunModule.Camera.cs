@@ -257,6 +257,7 @@ namespace ForestOverlay.Modules
             _replayCam.End();
             PlayerBodyHide.Show();   // every way out, before a frame of play
             _runnerHidLogged = false;
+            GameHudLines.Show();
             if (Ctx.Replay != null) Ctx.Replay.On = false;
             DestroyArms();
             _camSource = null;
@@ -351,6 +352,7 @@ namespace ForestOverlay.Modules
             }
             FollowWorld(src);
             HideRunner();
+            if (GameHudLines.Hide()) Ctx.Log.LogInfo("Replay camera: the game's bottom-left lines off screen.");
 
             GhostPose g;
             if (!ReplayCamera.PoseAt(src, _clock.T, _ghostYaw, out g)) return;
