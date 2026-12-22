@@ -104,7 +104,7 @@ namespace ForestOverlay.Modules
         // The help names the bound keys (T-0776): built with the bar's key line (SyncBarHint), on a change.
         private readonly GUIContent _cameraHelp = new GUIContent("");
 
-        public override bool HoldsPlayer { get { return _camOn; } }
+        public override bool HoldsPlayer { get { return _camOn || _wallsWait; } }   // and while its cave comes in (T-1302)
         public override bool ModeOn { get { return _camOn || WatchOnItsWay; } }   // WATCH's load too: its Esc is the mode's (T-1143)
         public override bool ModeHidesHud { get { return false; } }   // SPLITS / INPUTS are the replay's own (T-0810)
 

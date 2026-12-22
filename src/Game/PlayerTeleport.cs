@@ -316,6 +316,17 @@ namespace ForestOverlay.Game
             catch (Exception ex) { return "setting the current cave failed: " + ex.Message; }
         }
 
+        /// How far under the terrain a place is in a cave, seen from the surface / from a cave.
+        private const float CaveDepthFromSurface = 6f, CaveDepthInCaves = 3f;
+
+        /// `p` lies under the terrain as a cave floor does: the test SyncCaveState makes for a
+        /// teleport from the surface.
+        public static bool UnderGround(Vector3 p)
+        {
+            Terrain terrain = Terrain.activeTerrain;
+            return terrain != null && terrain.SampleHeight(p) - p.y > CaveDepthFromSurface;
+        }
+
         /// Call BEFORE moving the player to `destination`. Returns what was
         /// done, for the status line.
         public static string SyncCaveState(this GameBridge bridge, Vector3 destination)
@@ -327,7 +338,7 @@ namespace ForestOverlay.Game
             if (terrain == null) return "";
 
             bool inCaves = bridge.IsInCaves();
-            bool destInCave = terrain.SampleHeight(destination) - destination.y > (inCaves ? 3f : 6f);
+            bool destInCave = terrain.SampleHeight(destination) - destination.y > (inCaves ? CaveDepthInCaves : CaveDepthFromSurface);
             if (destInCave == inCaves) return "";
 
             // Found per call, never kept: a cached LocalPlayer outlived a
