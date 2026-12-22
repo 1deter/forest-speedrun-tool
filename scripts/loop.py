@@ -537,8 +537,10 @@ def same_path(a, b):
 # takes it for its run; forest-tester / bridge-test with `loop.py lock take game`). A lock file holds
 # {holder, since, pid}; its mtime is the heartbeat (a holder's take again refreshes it). It is stale - a
 # dead holder's - when its pid is gone, or when nobody refreshed it for LOCK_MAX seconds.
-LOCK_NAMES = ("release", "game")
-LOCK_MAX = {"release": 3 * 3600, "game": 2 * 3600}
+# A test copy of the game (scripts/game-copy.py, T-0641) has a lock of its own, game-<its number>: one
+# driver per game. A check that measures time takes `game` and every copy's lock, so it runs alone.
+LOCK_NAMES = ("release", "game", "game-2", "game-3")
+LOCK_MAX = {"release": 3 * 3600, "game": 2 * 3600, "game-2": 2 * 3600, "game-3": 2 * 3600}
 LOCK_POLL = 2.0
 
 

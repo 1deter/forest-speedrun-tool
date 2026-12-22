@@ -51,35 +51,24 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import game_root as G  # noqa: E402 - which install this checkout drives (T-0641)
+
 ROOT = Path(__file__).resolve().parent.parent
 JOURNEYS = ROOT / "tests" / "e2e"
 REPORTS = JOURNEYS / "reports"
 MCP_DIR = ROOT / "tools" / "BridgeMcp"
 CLI_DLL = MCP_DIR / "bin" / "cli" / "forest-bridge-mcp.dll"
-DEFAULT_GAME_ROOT = r"G:\SteamLibrary\steamapps\common\The Forest"
 SITE = "https://forest.deter.cloud"
 PLUGIN = "BepInEx_Manager"
 HOST = "OverlayPlugin._host"
-SLOT = 1  # the known save every journey loads (docs/bridge.md *Loading a save*)
+SLOT = G.slot()  # the known save every journey loads (docs/bridge.md *Loading a save*); a second game has its own
 PREFIX = "e2e-"  # every file, spot and savestate a journey makes starts with this
 
 
-def user_env(name):
-    """A User-scope variable: tool shells do not inherit them (router: Commands)."""
-    v = os.environ.get(name)
-    if v:
-        return v
-    try:
-        import winreg
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as k:
-            return winreg.QueryValueEx(k, name)[0] or None
-    except (ImportError, OSError):
-        return None
-
-
-GAME_ROOT = Path(user_env("FOREST_ROOT") or DEFAULT_GAME_ROOT)
+GAME_ROOT = Path(G.game_root())
 CONFIG = GAME_ROOT / "BepInEx" / "config" / "ForestOverlay"
-BRIDGE = Path(user_env("FOREST_BRIDGE") or CONFIG / "bridge")
+BRIDGE = Path(G.user_env("FOREST_BRIDGE") or CONFIG / "bridge")
 LOG = GAME_ROOT / "BepInEx" / "LogOutput.log"
 CFG = GAME_ROOT / "BepInEx" / "config" / "com.deter.forestoverlay.cfg"
 SAVES = Path(os.environ.get("USERPROFILE", "")) / "AppData" / "LocalLow" / "SKS" / "TheForest"
@@ -620,7 +609,7 @@ class Hygiene:
     def delete_attempts(self, attempts):
         if not attempts:
             return
-        token = user_env("FOREST_SITE_ADMIN_TOKEN")
+        token = G.user_env("FOREST_SITE_ADMIN_TOKEN")
         if not token:
             self.problems.append("FOREST_SITE_ADMIN_TOKEN not set - delete these test attempts by hand: %s"
                                  % ", ".join(attempts))
@@ -706,8 +695,9 @@ def main(argv=None):
         print("e2e: no journey matches")
         return 2
     L = shared_locks()
+    lock = G.lock_name(str(GAME_ROOT))
     try:
-        took = L.take_lock("game", a.by, wait=a.wait, pid=os.getpid(), say=lambda m: print("e2e: " + m, flush=True))
+        took = L.take_lock(lock, a.by, wait=a.wait, pid=os.getpid(), say=lambda m: print("e2e: " + m, flush=True))
     except L.LoopError as e:
         print("e2e: cannot start - %s" % str(e).replace("\n", " / "))
         return 2
@@ -715,7 +705,7 @@ def main(argv=None):
         return suite(a, journeys)
     finally:
         if took:
-            L.release_lock("game", a.by)
+            L.release_lock(lock, a.by)
 
 
 def shared_locks():

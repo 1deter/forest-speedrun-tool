@@ -362,6 +362,40 @@ open / closed, `X-Live-Trimmed: 1` when older output was dropped;
   127.0.0.1:8765; its docstring has the `--call` line). Off Windows,
   System.Drawing is missing, so a screenshot goes back as the unscaled PNG.
 
+## Two games at once (T-0641, the tools T-1060)
+
+**Not proved on the PC yet**: whether a second copy of the game runs beside
+the first is the trial in `tasks/notes/T-0641.md`. The tools are ready for it.
+
+One checkout drives one game. The main checkout drives the author's install;
+a second worktree drives a **test copy** of the game folder:
+
+```bash
+git worktree add ../forest-game-2 <branch>          # then, in it:
+python scripts/game-copy.py make C:\ForestCopies\2 --number 2 --slot 4
+python scripts/game-copy.py status                  # what this checkout drives
+```
+
+`make` copies the game, BepInEx and the spots, never the author's plugin
+config (their site token): the copy's own has the bridge on, every send off
+and a dead website address. It writes `.forest-root` (git-ignored: the copy's
+folder, the save slot) in the worktree, and that file beats `FOREST_ROOT` for
+the MCP server, `bridge.sh`, `e2e.py`, `sendinput.py`, `launch-with-args.py`
+and `deploy.ps1` of that checkout. Then:
+
+- **Own to each game:** plugin, config, bridge folder, logs, crash folders,
+  screenshots; the lock (`game` / `game-2`, docs/areas/workflow.md *Shared
+  locks*); the process (`game close` closes the game started from its own
+  folder, never the other one).
+- **Shared:** the save folder (so each game keeps to its own slot), the
+  game's options in the registry, `%APPDATA%\ForestOverlay`, the mouse and
+  keyboard focus, the CPU and GPU.
+- The copy starts from its exe: Steam only starts its own install.
+- **Runs alone, with every game lock taken:** anything that measures time
+  (hitches, FPS, load times, parity: `parity-drive.py` and
+  `tools/GcHammer/rig.py` also close *every* TheForest.exe), crash-rate runs,
+  and `sendinput.py` sessions (one window has the focus).
+
 ## The e2e suite (`scripts/e2e.py`, T-0010)
 
 The golden journeys as code (docs/harness.md 8a): launch + Slot 1 +

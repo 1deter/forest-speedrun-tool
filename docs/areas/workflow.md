@@ -368,6 +368,9 @@ worktree sees the same one) and hold `{holder, since, pid}`:
 - `game` - `e2e.py [--by NAME] [--wait S]` takes it for its run (with its
   pid) and frees it after; a lock its `--by` already holds is used, not
   freed. forest-tester and skill `bridge-test` take it by hand.
+- `game-2`, `game-3` - the same for a test copy of the game (docs/bridge.md
+  *Two games at once*); `e2e.py` takes the one of the game it drives. A
+  check that measures time takes `game` and the copies' locks: it runs alone.
 - By hand: `python scripts/loop.py lock take release|game --by NAME
   [--wait S]`, `lock release NAME --by NAME [--force]`, `lock status`.
   A waiter is told `the <name> lock is held by <holder> since <time>`,
