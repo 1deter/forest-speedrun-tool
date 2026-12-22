@@ -1,5 +1,17 @@
 # PC tester-2, 2026-12-22 from 09:38 UTC
 
+## Handover (stopped at the session's context cap)
+Unfinished, in this order (new heads from the coordinator first):
+1. **T-1139, two of three restarts:** `setup.py on` (game closed), launch, `ldr.py 211`; change 202 to that number in `ld1.py` and `ld2.py`, then `ld2.py r2 0.1 s-16a000000001`, `ld2.py r3 3 s-16a000000001`. Look at the `E` shots: is the loading screen gone? Only r1 (1 s) is done, it went.
+2. **T-1017:** `t1017.py` (about 40 s, game closed, lock taken; it ends only the processes it starts). Never run.
+3. **T-1048:** `t1048.py` at t16 surf (makes a new best by teleport). Never run.
+4. **T-1055:** `RD<n>So Names`, then `RD<n>So All <field,...>`, writes `out/sounds.txt`. Never run; candidates in `pc-2026-12-22x-tester2/run.md`, item 3.
+5. **Skinny test:** `skinny.py <n> cap,restore <x> <z> <y>`, same notes, item 2.
+6. PR 119: a thrown cannibal was not reached.
+
+State: game closed, lock game-2 free, the copy's config put back from the start's backup, my spots and start states out, uploads off, speedrun.com key empty. The copy has 269c99c1's Dev build. My runs are still in the copy's `runs`; the "best" of t16 surf is 12.583 s. Saves backup: `C:\ForestCopies\saves-backup-t24-start`. Checkout sleepy-shtern-3093bc is bound to the copy: `game-copy.py off` there, then `use C:\ForestCopies\2 --slot 4` in the new one.
+Tools: `C:\ForestCopies\t24\tools`, probe `t24\rprobe\R.cs` (last number 210). Copy the folder and change the paths (`mcp.py`, `ldr.py`, `push.sh`). New: `hopf.py`, `hop.py`, `hopc.py`, `around.py`, probe classes `Sl` (slow frames), `Bg` (a replay's first frames).
+
 Game copy 2, Slot 4, bridge and probe only, no keyboard or mouse. Follows `pc-2026-12-22z-tester2`. Uploads off, speedrun.com key empty.
 
 ## PR 129 at adc5551c (main 7c61619f already in it)
@@ -37,3 +49,4 @@ Five recordings of about 20 s at t16 surf, god mode, each WATCHed and logged; co
    - Spawned by the probe through the game's own pool, 9 m away. Old head NOT compared for animals.
    - **Thrown / ragdolled cannibal: NOT CHECKED.** `EnemyHealth.Explosion(6)` did not throw them: the male stayed at 0 m/s and was gone from the live list within half a second or so. The killed creepy's own fall showed no hop.
 3. **Yes, the replay skips its start: 0.09 to 0.15 s.** Ten replays: the first frame shown is at replay time 0.01 to 0.03 s, the next one comes 0.09 to 0.15 s later at 0.10 to 0.18 s: the clock runs on through the making of the copies (5 to 6 copies).
+- **Full e2e on 269c99c1: e2e: PASS - 7/7 journeys passed**
