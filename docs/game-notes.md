@@ -1194,6 +1194,15 @@ All in `PlayerStats` (IL):
 
 Full health is 100 (`Health`, `HealthTarget`).
 
+**God mode refills health** (IL, 2026-12-22, T-1181): `PlayerStats.Update`'s last instructions write
+`Health` = `HealthTarget` = 100 while `Cheats.GodMode` is on (nothing else: `Energy` / `Stamina`
+are `InfiniteEnergy`'s); `Hit` writes `Health` = 100 too. **All damage goes through
+`public void HealthChange(float amount)`** (one overload; adds `amount` to both) from
+`Hit(int, bool, DamageType)` (enemies, traps, falls, fire, poison, hunger, thirst, drowning,
+cold), `Explosion(float, bool)`, `Bleed` and `HitShark`; only `Fell` (-200) and scripted scenes
+(28 after a knock-out, 11 after the boss) write the fields past it. `Hit` and `Explosion` also
+spend armour, show blood and can infect. `Health` climbs to `HealthTarget` at 0.5 a second.
+
 **The blood overlay** is `BleedBehavior`: static `BloodAmount`, faded in
 `Update` by an amount scaled by static `BloodReductionRatio`.
 `PlayerStats.Awake` resets them to `0` / `1`; `KillPlayer` sets the ratio to

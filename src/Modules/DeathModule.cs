@@ -48,11 +48,12 @@ namespace ForestOverlay.Modules
         private bool _godModeOurs;
         private bool _extrasMarked;
 
-        // Noclip and the replay camera hold the game's god mode, whatever the setting says (Data/FrameHold).
-        private FrameHold _godHold;
+        // Noclip and the replay camera keep the runner from harm, whatever the setting says (Data/FrameHold).
+        private FrameHold _unharmedHold;
+        private bool _wasHeld;
 
         /// Called every frame of a flight (DebugViewModule) and of a replay (PracticeRunModule, T-1100).
-        public void HoldGodMode() { _godHold.Ask(Time.frameCount); }
+        public void HoldUnharmed() { _unharmedHold.Ask(Time.frameCount); }
 
         private PracticeModule _practice;
         private PracticeRunModule _runs;
@@ -205,11 +206,18 @@ namespace ForestOverlay.Modules
             }
             if (!noBlood && !noStagger) _extrasMarked = false;
 
-            // The held god mode is part of noclip or the replay: no practice mark or "on now" line of its
-            // own. Never in a run, whose report reads the game's cheats.
-            bool held = !Ctx.Run.Active && _godHold.Held(Time.frameCount);
+            // Held unharmed: a part of noclip or the replay, no practice mark or "on now" line of its own.
+            // Not god mode, whose PlayerStats.Update refills health every frame (author, 2026-12-22:
+            // "noclip + replay shouldn't refill your health"); that only when a game update hid
+            // HealthChange, and never in a run, whose report reads the game's cheats.
+            bool held = !Ctx.Run.Active && _unharmedHold.Held(Time.frameCount);
             DeathHooks.Unharmed = held;
-            bool forHold = held && !godMode;
+            if (held != _wasHeld)
+            {
+                _wasHeld = held;
+                Ctx.Log.LogInfo("Deaths: " + (held ? "no damage" : "damage back on") + " (noclip or a replay), health " + DeathTools.HealthNow().ToString("0") + ".");
+            }
+            bool forHold = held && !godMode && !DeathTools.Shields;
             godMode |= forHold;
             // God mode: kept on while the toggle is (a load or the console may
             // reset the flag); switched off only if we switched it on.

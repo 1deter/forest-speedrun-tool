@@ -1,8 +1,8 @@
 // The spot page's 3D view (the map's "3D" button; loaded the first time it is
 // opened): the game's terrain as a mesh, the shown runs as lines in their
 // colours, a ghost per run at the scrub time and the spot's zones. Orbit
-// (drag / right-drag / wheel, one / two fingers) or Follow: the camera rides
-// behind the focused run's ghost - a replay freecam.
+// (drag / right-drag / wheel, one / two fingers) or Follow: the camera
+// moves with the focused run's ghost, turned and zoomed by the viewer alone.
 //
 // World (Unity): x east, z north, y up. three.js is right-handed, so a world
 // point is drawn at (x, y, -z): north is -Z, and nothing is mirrored.
@@ -27,10 +27,9 @@ const MOBILE = matchMedia("(pointer: coarse)").matches;
 const COARSE = MOBILE ? 4 : 2;
 const DETAIL = MOBILE ? 320 : 512; // the runs' patch, in samples per side at full resolution
 const UNDER = 3;                  // metres below the ground that count as underground (map.js)
-// Follow: the camera looks at FOLLOW_HEAD metres over the ghost, keeps
-// WALL_GAP in front of a wall, comes no closer than MIN_FOLLOW, and closer
-// than FOLLOW_LOW aims lower.
-const FOLLOW_HEAD = 1.2, WALL_GAP = 0.4, MIN_FOLLOW = 0.8, FOLLOW_LOW = 4;
+// Follow: the distance it opens at, and how far on the ghost's side of a wall
+// in the way the world is cut (metres).
+const FOLLOW_DIST = 12, WALL_GAP = 0.4;
 const ORDER = { terrain: 0, sea: 1, zone: 2, line: 3, xray: 4, ghost: 5, label: 6 };
 
 const P = (x, y, z) => new THREE.Vector3(x, y, -z);
@@ -249,8 +248,6 @@ class Map3D {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(55, 1, 1, 30000);
     this.lookDir = new THREE.Vector3();
-    this.followDir = new THREE.Vector3();
-    this.followLook = new THREE.Vector3();
     this.scene.add(new THREE.AmbientLight(0xffffff, 0.6 * Math.PI));
     const sun = new THREE.DirectionalLight(0xffffff, 0.55 * Math.PI);
     sun.position.set(-0.6, 1, -0.5);   // north-west, as the relief's own light
@@ -259,9 +256,10 @@ class Map3D {
     this.runs = []; this.zones = []; this.time = 0; this.focus = null; this.layer = "canopy";
     this.mode = "orbit";
     this.orbit = { target: new THREE.Vector3(0, 50, 0), yaw: 0, pitch: 0.75, dist: 3500 };
-    // dist: the wanted distance; cur: the camera's, pulled in front of a wall
-    // (followCamera()); hitKey / hitAt / hit: the last wall test.
-    this.follow = { yawOff: 0, pitch: 0.22, dist: 12, heading: null, target: null, cur: null, hitKey: "", hitAt: 0, hit: Infinity };
+    // Follow looks from the orbit's own yaw and pitch, at its own distance.
+    // cut: how far from the ghost the world is drawn towards the camera (a wall
+    // in the way, followCamera()); hitKey / hitAt / hit: the last wall test.
+    this.follow = { dist: FOLLOW_DIST, target: null, cut: Infinity, hitKey: "", hitAt: 0, hit: Infinity };
     this.fade = 1; this.fadeTo = 1;
     this.lines = []; this.ghosts = []; this.labels = [];
     this.zoneGroup = new THREE.Group(); this.scene.add(this.zoneGroup);
@@ -496,14 +494,15 @@ class Map3D {
     this.dirty = true;
   }
 
-  /// "orbit" or "follow" (behind the focused run's ghost).
+  /// "orbit" or "follow" (centred on the focused run's ghost). The angle stays the viewer's across both.
   setMode(mode) {
     this.mode = mode;
-    if (mode === "follow") { this.follow.yawOff = 0; this.follow.heading = null; this.follow.target = null; this.follow.cur = null; }
-    else if (this.follow.target) {
+    const f = this.follow;
+    if (mode === "follow") { f.target = null; f.cut = Infinity; f.hitKey = ""; }
+    else if (f.target) {
       // Orbit from where the follow camera was: no jump.
-      const f = this.follow, o = this.orbit;
-      o.target.copy(f.target); o.yaw = (f.heading || 0) + f.yawOff; o.pitch = f.pitch; o.dist = Math.max(8, f.cur ?? f.dist);
+      this.orbit.target.copy(f.target); this.orbit.dist = Math.max(8, f.dist);
+      f.target = null;
     }
     this.dirty = true;
   }
@@ -531,9 +530,8 @@ class Map3D {
       const aspect = (c.clientWidth || 800) / (c.clientHeight || 500), tv = Math.tan(this.camera.fov * Math.PI / 360);
       o.dist = Math.max(40, size.length() / 2 / Math.min(tv, tv * aspect) * 0.9);
     }
-    o.yaw = Math.PI; o.pitch = 0.75;
+    if (this.mode !== "follow") { o.yaw = Math.PI; o.pitch = 0.75; }   // Follow's angle is the viewer's
     this.fitted = true;
-    this.follow.yawOff = 0;
     this.dirty = true;
   }
 
@@ -876,7 +874,7 @@ class Map3D {
     else this.orbitCamera();
     this.world.setFade(this.fade);
     const target = this.mode === "follow" && this.follow.target ? this.follow.target : this.orbit.target;
-    this.world.setCut(this.fadeTo < 1, this.camera.position, target);
+    this.world.setCut(this.fadeTo < 1, this.camera.position, target, this.mode === "follow" ? this.follow.cut : Infinity);
     // The camera's focal length in drawing buffer pixels: where a far copy's
     // error stays under a pixel (world3d.js split()).
     // The view cone: forward, and the half angle to the screen's corner
@@ -895,58 +893,46 @@ class Map3D {
     return this.runs.find(r => r.id === this.focus && r.path.length) || this.runs.find(r => r.path.length) || null;
   }
 
-  orbitCamera() {
+  orbitCamera() { this.lookAround(this.orbit.target, this.orbit.dist); }
+
+  /// The camera dist from a point, looking at it at the viewer's yaw and pitch.
+  lookAround(target, dist) {
     const o = this.orbit, c = this.camera;
     c.position.set(Math.sin(o.yaw) * Math.cos(o.pitch), Math.sin(o.pitch), Math.cos(o.yaw) * Math.cos(o.pitch))
-      .multiplyScalar(o.dist).add(o.target);
-    c.lookAt(o.target);
-    this.clip(o.dist);
+      .multiplyScalar(dist).add(target);
+    c.lookAt(target);
+    this.clip(dist);
   }
 
-  /// Behind the ghost, facing where it goes (its last 0.4 s), eased; drag to
-  /// look around it, wheel / pinch for distance. A solid model between the
-  /// ghost and the camera (a cave wall, a rock, a building) pulls the camera
-  /// in front of it at once; it eases back out once the way is clear
-  /// (author, 2026-10-02: Follow's camera sat in a cave's rock).
+  /// Centred on the ghost and moving with it; only the viewer turns it (drag)
+  /// or zooms it (wheel / pinch), as the game's third person (author,
+  /// 2026-12-22: "the follow 3d view keeps shifting the camera and makes it
+  /// hard to see what's going on"). A solid model between the ghost and the
+  /// camera (a cave wall, a rock, a building) is cut away with all that is in
+  /// front of it, the camera staying put; the cut eases back once the way is clear.
   followCamera(run, dt) {
-    const f = this.follow, t = this.time;
-    const s = RunMap.at(run.path, t), b = RunMap.at(run.path, t - 0.4);
+    const f = this.follow, s = RunMap.at(run.path, this.time);
     if (!s) return false;
-    const target = new THREE.Vector3(s[1], s[2] + FOLLOW_HEAD, -s[3]);
-    const dx = s[1] - b[1], dz = -(s[3] - b[3]);
-    let moving = false;
-    if (Math.hypot(dx, dz) > 0.05) {
-      const want = Math.atan2(-dx, -dz);    // the camera's side: opposite the motion
-      if (f.heading === null) f.heading = want;
-      let d = want - f.heading;
-      d = Math.atan2(Math.sin(d), Math.cos(d));
-      f.heading += d * (dt ? 1 - Math.exp(-dt * 3) : 1);
-      moving = Math.abs(d) > 0.002;
-    } else if (f.heading === null) f.heading = this.orbit.yaw;
-    if (!f.target) f.target = target.clone();
+    const target = P(s[1], s[2], s[3]);
+    if (!f.target) f.target = target;
     else f.target.lerp(target, dt ? 1 - Math.exp(-dt * 12) : 1);
-    if (f.target.distanceToSquared(target) > 1e-4) moving = true;
-    const yaw = f.heading + f.yawOff, c = this.camera;
-    const back = this.followDir.set(Math.sin(yaw) * Math.cos(f.pitch), Math.sin(f.pitch), Math.cos(yaw) * Math.cos(f.pitch));
+    let moving = f.target.distanceToSquared(target) > 1e-4;
+    this.lookAround(f.target, f.dist);
     // The wall test: again when the camera's line changed (a centimetre, a
     // tenth of a degree) or every 0.3 s (chunks arriving).
-    const now = performance.now();
-    const key = [f.target.x, f.target.y, f.target.z].map(v => Math.round(v * 100)).join() + "," + Math.round(yaw * 1000) + "," + Math.round(f.pitch * 1000) + "," + Math.round(f.dist * 100);
+    const o = this.orbit, now = performance.now();
+    const key = [f.target.x, f.target.y, f.target.z].map(v => Math.round(v * 100)).join() + "," + Math.round(o.yaw * 1000) + "," + Math.round(o.pitch * 1000) + "," + Math.round(f.dist * 100);
     if (key !== f.hitKey || now - f.hitAt > 300) {
       f.hitKey = key; f.hitAt = now;
-      f.hit = this.world.firstHit(f.target, c.position.copy(back).multiplyScalar(f.dist).add(f.target));
+      f.hit = this.world.firstHit(f.target, this.camera.position);
     }
-    const limit = f.hit === Infinity ? f.dist : Math.max(MIN_FOLLOW, f.hit - WALL_GAP);
-    if (f.cur === null || limit < f.cur || !dt) f.cur = limit;
-    else if (f.cur < limit) {
-      f.cur += (limit - f.cur) * (1 - Math.exp(-dt * 4));
-      if (limit - f.cur < 0.01) f.cur = limit; else moving = true;
+    const want = f.hit === Infinity ? f.dist : Math.max(0, f.hit - WALL_GAP);
+    if (want <= f.cut || !dt) f.cut = f.hit === Infinity ? Infinity : want;
+    else if (f.cut !== Infinity) {
+      f.cut += (want - f.cut) * (1 - Math.exp(-dt * 4));
+      moving = true;
+      if (want - f.cut < 0.01) f.cut = f.hit === Infinity ? Infinity : want;
     }
-    c.position.copy(back).multiplyScalar(f.cur).add(f.target);
-    // Pulled in close, aim lower (towards the ghost from 1.2 m over it), or
-    // the ghost drops off the bottom of the screen.
-    c.lookAt(this.followLook.copy(f.target).setY(f.target.y - FOLLOW_HEAD * Math.max(0, 1 - f.cur / FOLLOW_LOW)));
-    this.clip(f.cur);
     return moving;
   }
 
@@ -988,7 +974,7 @@ class Map3D {
       e.preventDefault();
       this.zoom(Math.exp(e.deltaY * 0.0012));
     }, { passive: false });
-    on("dblclick", () => { if (this.mode === "follow") { this.follow.yawOff = 0; this.follow.pitch = 0.22; this.follow.dist = 12; this.dirty = true; } else this.fit(); });
+    on("dblclick", () => { if (this.mode === "follow") { this.follow.dist = FOLLOW_DIST; this.dirty = true; } else this.fit(); });
     on("pointerdown", e => {
       c.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, [e.clientX, e.clientY]);
@@ -1042,8 +1028,8 @@ class Map3D {
   }
 
   rotate(dx, dy) {
-    const o = this.mode === "follow" ? this.follow : this.orbit;
-    if (this.mode === "follow") this.follow.yawOff -= dx * 0.006; else o.yaw -= dx * 0.006;
+    const o = this.orbit;
+    o.yaw -= dx * 0.006;
     o.pitch = Math.max(-1.2, Math.min(1.55, o.pitch + dy * 0.005));
     this.dirty = true;
   }

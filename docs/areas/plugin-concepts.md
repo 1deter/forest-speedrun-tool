@@ -43,10 +43,10 @@ concept before changing its feature. Where the code lives:
   is kinematic and moved every frame, no collider is switched off, so cave
   mouths, water and story triggers still notice him; the cave state follows
   the position four times a second. His air under water does not drain
-  (`Noclip.HoldsAir`, one constant), and he is in the game's god mode for the
-  flight (`DeathModule.HoldGodMode`: health full, his own setting back when it
-  ends, never in a run). A shark's bite and a fall trigger do not ask god mode,
-  so `DeathHooks.Unharmed` stops those two. Taking off ends a timed attempt as Go to
+  (`Noclip.HoldsAir`, one constant), and nothing takes health or gives any for
+  the flight (`DeathModule.HoldUnharmed` -> `DeathHooks.Unharmed`, T-1181: damage,
+  hits, bites and fall triggers are skipped; not the game's god mode, which
+  refills health; never in a run). Taking off ends a timed attempt as Go to
   does; the restart key goes back to the spot. It is refused, with a notice
   that says why, on a rope, a cliff, the raft, the sled or the glider, in the
   plane, a cutscene or a death; when one of those, a teleport or a load takes

@@ -37,9 +37,10 @@ namespace ForestOverlay.Data
         public float Yaw;
     }
 
-    /// Free (T-0344): the runner flies the camera (W A S D, Q / E, the right
-    /// mouse button held to look) while the replay plays.
-    public enum ReplayView { Chase, FirstPerson, Trajectory, Free }
+    /// The three views (author, 2026-12-22), in the bar's and the page's order. FirstPerson is the
+    /// default. ThirdPerson (Data/OrbitView) is turned and zoomed by the viewer and never by itself.
+    /// Free (T-0344): the viewer flies the camera while the replay plays.
+    public enum ReplayView { FirstPerson, ThirdPerson, Free }
 
     public static class ReplayCamera
     {
@@ -47,25 +48,10 @@ namespace ForestOverlay.Data
         /// A person in metres: the wire figure's proportions and the preview's sample.
         public const float DefaultHeight = 1.8f;
 
-        // Chase: behind and above, looking at the ghost's chest. Heights are
-        // from the recorded position, the middle of a body 4.7 high
-        // (GhostBody): from 4.5 m behind only its upper half was in view (T-0979).
-        public const float ChaseDistance = 7f;
-        public const float ChaseHeight = 3f;
-        public const float ChaseLookAt = 0.9f;
-        public const float ChaseRate = 6f;
-
         // Heading of a run with no look track: where it moved over this
         // window; a move shorter than MinHeadingMove keeps the last yaw.
         public const float HeadingWindow = 0.25f;
         public const float MinHeadingMove = 0.05f;
-
-        // Trajectory: side-on, framing the path from Back s before to Ahead s after.
-        public const float TrajectoryBack = 2f;
-        public const float TrajectoryAhead = 4f;
-        public const float TrajectoryRate = 2.5f;
-        public const float TrajectoryMargin = 1.3f;
-        public const float TrajectoryMinDistance = 6f;
 
         /// A target further than this from the camera is cut to, not
         /// flown to (a seek, a mode change, a teleport in the run).
@@ -110,14 +96,6 @@ namespace ForestOverlay.Data
             double p = pitch * Rad, y = yaw * Rad;
             float c = (float)Math.Cos(p);
             return new Vector3(c * (float)Math.Sin(y), -(float)Math.Sin(p), c * (float)Math.Cos(y));
-        }
-
-        /// The view's up of a pitch / yaw (no roll).
-        public static Vector3 Up(float pitch, float yaw)
-        {
-            double p = pitch * Rad, y = yaw * Rad;
-            float s = (float)Math.Sin(p);
-            return new Vector3(s * (float)Math.Sin(y), (float)Math.Cos(p), s * (float)Math.Cos(y));
         }
 
         /// The angles that look from `from` at `to` (unchanged when they are the same point).
@@ -239,17 +217,6 @@ namespace ForestOverlay.Data
 
         // --- the camera views ------------------------------------------------------
 
-        /// Behind and above the ghost (along its yaw), looking at its chest.
-        public static CamPose Chase(GhostPose g)
-        {
-            CamPose c;
-            c.Position = g.P - Forward(g.Yaw) * ChaseDistance + new Vector3(0f, ChaseHeight, 0f);
-            c.Pitch = 0f;
-            c.Yaw = g.Yaw;
-            LookAt(c.Position, g.P + new Vector3(0f, ChaseLookAt, 0f), ref c.Pitch, ref c.Yaw);
-            return c;
-        }
-
         /// At the ghost's eye, with its recorded look.
         public static CamPose FirstPerson(GhostPose g)
         {
@@ -258,82 +225,6 @@ namespace ForestOverlay.Data
             c.Pitch = Math.Max(-89f, Math.Min(89f, g.Pitch));
             c.Yaw = g.Yaw;
             return c;
-        }
-
-        /// Side-on to the path from t - back to t + ahead, far enough that
-        /// it all fits a view of `vfov` degrees (vertical) and `aspect`.
-        /// The path's points (with the ghost's) go into `window` - thinned
-        /// to fit - for drawing; `count` says how many.
-        public static CamPose Trajectory(Attempt a, float t, float back, float ahead, float vfov, float aspect,
-                                         float yaw, Vector3[] window, out int count)
-        {
-            count = 0;
-            CamPose c = default(CamPose);
-            if (a == null || a.Samples.Count == 0) return c;
-
-            float end = EndOf(a);
-            float from = Math.Max(0f, t - back), to = Math.Min(end, t + ahead);
-            int i0 = SampleIndex(a.Samples, from);
-            int i1 = SampleIndex(a.Samples, to);
-            if (i1 >= a.Samples.Count) i1 = a.Samples.Count - 1;
-            int n = Math.Max(0, i1 - i0 + 1);
-            int cap = window != null ? window.Length : 0;
-            int step = cap > 2 && n > cap - 2 ? (n + cap - 3) / (cap - 2) : 1;
-
-            Vector3 first = PositionAt(a.Samples, from);
-            Vector3 last = PositionAt(a.Samples, to);
-            Vector3 lo = first, hi = first;
-            Grow(ref lo, ref hi, last);
-            if (cap > 0) window[count++] = first;
-            for (int i = i0; i <= i1 && i < a.Samples.Count; i += step)
-            {
-                Vector3 p = a.Samples[i].P;
-                Grow(ref lo, ref hi, p);
-                if (count < cap - 1) window[count++] = p;
-            }
-            if (count < cap) window[count++] = last;
-
-            // The run's main direction over the window; a path that goes
-            // nowhere (standing, straight up) uses the ghost's facing.
-            Vector3 dir = new Vector3(last.x - first.x, 0f, last.z - first.z);
-            float len = dir.magnitude;
-            dir = len >= 1f ? dir * (1f / len) : Forward(yaw);
-            Vector3 side = new Vector3(dir.z, 0f, -dir.x);   // the right of the travel
-
-            // The path runs through the body's middle: frame all of it.
-            hi.y += GhostBody.FeetBelow;
-            lo.y -= GhostBody.FeetBelow;
-
-            Vector3 centre = (lo + hi) * 0.5f;
-            float alongMin = float.MaxValue, alongMax = float.MinValue, sideMax = 0f;
-            for (int k = 0; k < 8; k++)
-            {
-                Vector3 corner = new Vector3((k & 1) == 0 ? lo.x : hi.x, (k & 2) == 0 ? lo.y : hi.y, (k & 4) == 0 ? lo.z : hi.z) - centre;
-                float along = corner.x * dir.x + corner.z * dir.z;
-                float across = Math.Abs(corner.x * side.x + corner.z * side.z);
-                if (along < alongMin) alongMin = along;
-                if (along > alongMax) alongMax = along;
-                if (across > sideMax) sideMax = across;
-            }
-            float halfLength = (alongMax - alongMin) * 0.5f;
-            float halfHeight = (hi.y - lo.y) * 0.5f;
-
-            double tanV = Math.Tan(Math.Max(10f, Math.Min(150f, vfov)) * 0.5 * Rad);
-            double tanH = tanV * Math.Max(0.3f, aspect);
-            float dist = (float)Math.Max(halfLength / tanH, halfHeight / tanV) * TrajectoryMargin + sideMax;
-            if (dist < TrajectoryMinDistance) dist = TrajectoryMinDistance;
-
-            c.Position = centre + side * dist + new Vector3(0f, dist * 0.1f, 0f);
-            c.Pitch = 0f;
-            c.Yaw = yaw;
-            LookAt(c.Position, centre, ref c.Pitch, ref c.Yaw);
-            return c;
-        }
-
-        private static void Grow(ref Vector3 lo, ref Vector3 hi, Vector3 p)
-        {
-            if (p.x < lo.x) lo.x = p.x; if (p.y < lo.y) lo.y = p.y; if (p.z < lo.z) lo.z = p.z;
-            if (p.x > hi.x) hi.x = p.x; if (p.y > hi.y) hi.y = p.y; if (p.z > hi.z) hi.z = p.z;
         }
 
         // --- smoothing -----------------------------------------------------------
@@ -364,10 +255,9 @@ namespace ForestOverlay.Data
         {
             switch (v)
             {
-                case ReplayView.FirstPerson: return "first person";
-                case ReplayView.Trajectory: return "trajectory";
+                case ReplayView.ThirdPerson: return "third person";
                 case ReplayView.Free: return "free";
-                default: return "chase";
+                default: return "first person";
             }
         }
     }
@@ -553,18 +443,18 @@ namespace ForestOverlay.Data
         // The replay's binds (T-0776; T-0783 round 5: views by V alone, 1 / 2 / 3 the SPLITS /
         // INPUTS / ACTIONS words, RIGHT CLICK the cursor), PracticeRunModule.Camera's order.
         public const int Pause = 0, Back = 1, Forward = 2, Back5 = 3, Forward5 = 4, FrameBack = 5, FrameForward = 6,
-                         Slower = 7, Faster = 8, View = 9, Splits = 10, Inputs = 11, Actions = 12, Cursor = 13, Restart = 14;
-        public const int KeyCount = 15;
+                         Slower = 7, Faster = 8, View = 9, Splits = 10, Inputs = 11, Actions = 12, Cursor = 13;
+        public const int KeyCount = 14;
 
-        /// The key row's items after ESC DONE (mock rp): pause, 5 s, 1 s, a frame, the speed, the cursor; FLY's three in the free view.
+        /// The key row's items after ESC DONE (mock rp): pause, 5 s, 1 s, a frame, the speed, the cursor; FLY's three in the free view; the wheel's zoom in third person.
         public const int ItemPause = 0, ItemFive = 1, ItemOne = 2, ItemFrame = 3, ItemSpeed = 4, ItemCursor = 5,
-                         ItemFly = 6, ItemUpDown = 7, ItemFast = 8, Items = 9;
-        public static readonly string[] Words = { "PAUSE", "5 S", "1 S", "FRAME", "SPEED", "CURSOR", "FLY", "DOWN / UP", "FAST" };
+                         ItemFly = 6, ItemUpDown = 7, ItemFast = 8, ItemZoom = 9, Items = 10;
+        public static readonly string[] Words = { "PAUSE", "5 S", "1 S", "FRAME", "SPEED", "CURSOR", "FLY", "DOWN / UP", "FAST", "ZOOM" };
         public const string PlayWord = "PLAY";
 
         /// The bar's words with their keys (mock rp): SPLITS / INPUTS / ACTIONS, then the views.
         public static readonly string[] ShowWords = { "SPLITS", "INPUTS", "ACTIONS" };
-        public static readonly string[] ViewWords = { "CHASE", "FIRST PERSON", "TOP", "FREE" };   // the mock's words (TOP: the trajectory view)
+        public static readonly string[] ViewWords = { "FIRST PERSON", "THIRD PERSON", "FREE" };   // ReplayView's order (author, 2026-12-22)
 
         /// Why ACTIONS cannot list the watched run's actions now (forest-ux I-0216), or null: the list
         /// sits under the splits in the timer, so it needs SPLITS on and a run with splits (a
@@ -593,9 +483,9 @@ namespace ForestOverlay.Data
                    K(replay[FrameBack]) + " and " + K(replay[FrameForward]) + " one frame, " +
                    K(replay[Faster]) + " / " + K(replay[Slower]) + " faster / slower, " +
                    K(replay[View]) + " the next view, " + K(replay[Splits]) + " / " + K(replay[Inputs]) + " / " + K(replay[Actions]) +
-                   " the splits, inputs and actions, " + K(replay[Cursor]) + " frees the cursor for the bar, " +
-                   K(replay[Restart]) + " from the start, Esc stops. " +
-                   "Free view: " + K(fly[0]) + " " + K(fly[1]) + " " + K(fly[2]) + " " + K(fly[3]) + " fly, " +
+                   " the splits, inputs and actions, " + K(replay[Cursor]) + " frees the cursor for the bar, Esc stops. " +
+                   "At the end " + K(replay[Pause]) + " plays it from the start; the restart key does nothing in a replay. " +
+                   "Third person: the mouse turns the view around the runner, the wheel zooms. Free cam: " + K(fly[0]) + " " + K(fly[1]) + " " + K(fly[2]) + " " + K(fly[3]) + " fly, " +
                    K(fly[4]) + " / " + K(fly[5]) + " down / up, " + K(fly[6]) + " faster. " +
                    "First person shows where the runner looked, with their arms and held item, for runs recorded from this version on; older runs face where they moved.";
         }

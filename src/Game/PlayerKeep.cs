@@ -18,6 +18,10 @@ namespace ForestOverlay.Game
     // amount, allowAmountOverflow, shouldEquipPrevious). Logs (item 78) are
     // not in the list (LogStore). The held items come back from the start
     // state file (SavestateBridge.ReEquip), not from here.
+    //
+    // A replay takes the stats alone before WATCH restores the spot's start
+    // and puts them back with the runner (author, 2026-12-22: "noclip + replay
+    // shouldn't refill your health").
     // ------------------------------------------------------------------
     public sealed class PlayerKeep
     {
@@ -80,7 +84,12 @@ namespace ForestOverlay.Game
         }
 
         /// Takes the live player's state; a note when it could not.
-        public string Take()
+        public string Take() { return Take(true); }
+
+        /// Health, stamina, energy, food and water alone: Restore leaves the items as they are then.
+        public string TakeStats() { return Take(false); }
+
+        private string Take(bool items)
         {
             Forget();
             if (!Resolve()) return "player: PlayerStats / PlayerInventory members not found";
@@ -91,7 +100,8 @@ namespace ForestOverlay.Game
                 float[] v = new float[_stats.Length];
                 for (int i = 0; i < v.Length; i++) v[i] = (float)_stats[i].GetValue(stats);
                 _staminaValue = (float)_stamina.GetValue(stats);
-                _items = Items(inv);
+                if (v[0] <= 0f) return "player: no health to keep";   // dying: never put back
+                _items = items ? Items(inv) : null;
                 _values = v;
                 return "";
             }
@@ -127,6 +137,8 @@ namespace ForestOverlay.Game
                 if (_setStamina != null) _setStamina.Invoke(stats, new object[] { _staminaValue });
                 else _stamina.SetValue(stats, _staminaValue);
 
+                string note = "player: health " + _values[0].ToString("0") + ", stamina " + _staminaValue.ToString("0");
+                if (_items == null) return note;
                 Dictionary<int, int> now = Items(inv);
                 int changed = 0, failed = 0;
                 foreach (KeyValuePair<int, int> want in _items)
@@ -143,8 +155,7 @@ namespace ForestOverlay.Game
                     changed++;
                     if (!Change(inv, extra.Key, -extra.Value)) failed++;
                 }
-                return "player: health " + _values[0].ToString("0") + ", stamina " + _staminaValue.ToString("0") +
-                       ", " + changed + " item(s) set back" + (failed > 0 ? " (" + failed + " refused)" : "");
+                return note + ", " + changed + " item(s) set back" + (failed > 0 ? " (" + failed + " refused)" : "");
             }
             catch (Exception ex) { return "player: putting back failed (" + ex.Message + ")"; }
         }

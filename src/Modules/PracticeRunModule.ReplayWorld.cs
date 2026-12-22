@@ -13,7 +13,8 @@ namespace ForestOverlay.Modules
     // plays, the cave state is switched from the run's recorded cave events
     // (not by the hidden player riding along: that does not trigger the
     // cave doors) and an endgame entry loads the lab. When it ends the
-    // runner is put back where they stood, and armed again if they were. A
+    // runner is put back where they stood, with the health and other stats
+    // they had (Game/PlayerKeep), and armed again if they were. A
     // run with no spot, or a spot with no start state, plays in the world as
     // it is, as before. Refused while a timed run is going.
     //
@@ -37,6 +38,7 @@ namespace ForestOverlay.Modules
 
         private PracticeModule.Place _before;
         private bool _placeKept;
+        private readonly PlayerKeep _statsBefore = new PlayerKeep();   // ... and the stats they had
         private bool _fromTitle;          // WATCH was pressed at the title: _placeKept has no place in _before
         private Segment _titleSpot;       // ... the spot whose start the runner ends at
         private CaveState _titleCave;     // ... and the cave state its restore left
@@ -94,7 +96,8 @@ namespace ForestOverlay.Modules
                 // At the title the player is the menu's own stand-in: no place to keep.
                 _fromTitle = atTitle;
                 _titleSpot = null;
-                if (!atTitle) { _before = _practice.HerePlace("a replay"); _before.Hands = hands; }
+                if (!atTitle) { _before = _practice.HerePlace("a replay"); _before.Hands = hands; _statsBefore.TakeStats(); }
+                else _statsBefore.Forget();
                 _armedBefore = !atTitle && _timer.Run.Recorder.State == RunRecorder.RunState.Armed ? _timer.Segment : null;
                 _armSourceBefore = _timer.ArmSource;
                 _placeKept = true;
@@ -265,6 +268,8 @@ namespace ForestOverlay.Modules
             _quietUntil = Time.frameCount + 2;
             if (_fromTitle) { StayAtStart(); return; }
             Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(_before) + ".");
+            if (_statsBefore.Has) Ctx.Log.LogInfo("Replay camera: stats as before - " + _statsBefore.Restore() + ".");
+            _statsBefore.Forget();
             ArmAgain();
         }
 

@@ -8,7 +8,8 @@ namespace ForestOverlay.Data
     // the run's length and the last action at the left, SPEED in the centre,
     // SPLITS / INPUTS / ACTIONS and the views (each group with its key cap)
     // from the right edge. Nothing may touch: SPEED moves right of the left
-    // group when that reaches the centre; when SPEED and the right group
+    // group when that reaches the centre, and a little left of it (Nudge) when
+    // that keeps the right group's caps; when SPEED and the right group
     // still meet, the caps go first; when they meet even without caps, the
     // right group takes a row of its own above the clock row (its caps back
     // if they fit there), and the action line goes only if SPEED still runs
@@ -23,13 +24,17 @@ namespace ForestOverlay.Data
         /// least room left between two groups.
         public const float ClockGap = 8f, ActionGap = 28f, SpeedGap = 8f, CapGap = 10f, WordGap = 22f, GroupGap = 26f, Clear = 16f;
 
+        /// How far left of the centre SPEED may stand for the right group to keep its row and caps
+        /// (THIRD PERSON is a longer word than the CHASE and TOP it replaced, 2026-12-22).
+        public const float Nudge = 40f;
+
         // --- in (pixels) ---
         public float Left, Right, S = 1f;
         public float ClockW, TotalW;
         /// The action line's width; 0 when it does not show.
         public float ActionW;
         public float SpeedWordW, SpeedW;
-        public readonly float[] ShowW = new float[3], ShowCapW = new float[3], ViewW = new float[4];
+        public readonly float[] ShowW = new float[3], ShowCapW = new float[3], ViewW = new float[ReplayBar.ViewWords.Length];
         public float ViewCapW;
         /// KEY HINTS > Replay: the caps may show.
         public bool Hints = true;
@@ -45,7 +50,7 @@ namespace ForestOverlay.Data
             float s = S, w = 0f;
             for (int i = 0; i < 3; i++) w += (i > 0 ? WordGap * s : 0f) + (caps ? ShowCapW[i] + CapGap * s : 0f) + ShowW[i];
             w += GroupGap * s + (caps ? ViewCapW + CapGap * s : 0f);
-            for (int i = 0; i < 4; i++) w += (i > 0 ? WordGap * s : 0f) + ViewW[i];
+            for (int i = 0; i < ViewW.Length; i++) w += (i > 0 ? WordGap * s : 0f) + ViewW[i];
             return w;
         }
 
@@ -86,6 +91,8 @@ namespace ForestOverlay.Data
             RightW = RightWidth(caps);
             RightX = Right - RightW;
             SpeedX = SpeedAfter(LeftEnd(Action));
+            float over = SpeedX + SpeedWidth + Clear * S - RightX;
+            if (over > 0f && over <= Nudge * S) SpeedX = Math.Max(SpeedX - (float)Math.Ceiling(over), (float)Math.Ceiling(LeftEnd(Action) + Clear * S));
             return RightX >= Left && SpeedX + SpeedWidth + Clear * S <= RightX;
         }
 

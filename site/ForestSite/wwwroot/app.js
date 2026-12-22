@@ -330,7 +330,7 @@ function markSwitches(onChange) {
   };
 }
 
-/// The map's 2D / 3D switch and, in 3D, Follow (a camera behind the focused
+/// The map's 2D / 3D switch and, in 3D, Follow (centred on the focused
 /// run's ghost). 2D is the default and not remembered. map3d.js (three.js) is
 /// loaded the first time 3D opens; its URL carries a version like the other
 /// scripts (index.html's data-map3d-src, stamped by the server).
@@ -341,7 +341,7 @@ function mapViews(canvas, map, hint, empty, hooks) {
   let view = null, loading = null, on = false, gone = false;
   const b2 = el("button", { type: "button", onclick: () => show(false) }, "2D");
   const b3 = el("button", { type: "button", onclick: () => show(true) }, "3D");
-  const follow = el("button", { type: "button", hidden: true, title: "Ride behind the focused run's ghost", onclick: () => setFollow(!follow.classList.contains("on")) }, "Follow");
+  const follow = el("button", { type: "button", hidden: true, title: "Keep the focused run's ghost in the middle", onclick: () => setFollow(!follow.classList.contains("on")) }, "Follow");
   const box = el("div", { class: "maplayers", role: "group", "aria-label": "Map view" }, b2, b3, follow);
   function mark() {
     for (const [b, v] of [[b2, !on], [b3, on]]) { b.classList.toggle("on", v); b.setAttribute("aria-pressed", v); }

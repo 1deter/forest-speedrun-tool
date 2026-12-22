@@ -84,14 +84,14 @@ namespace ForestOverlay.Tests
         public void TheReplayHelpNamesTheBoundKeys()
         {
             // The T-0776 review: the Runs tab's help reads the binds; T-0783's keys.
-            string[] replay = { "P", "Shift + J", "Shift + L", "J", "L", ",", ".", "Down", "Up", "V", "1", "2", "3", "Right mouse", "" };
+            string[] replay = { "P", "Shift + J", "Shift + L", "J", "L", ",", ".", "Down", "Up", "V", "1", "2", "3", "Right mouse" };
             string[] fly = { "W", "A", "S", "D", "Q", "E", "Left Shift" };
             Assert.Equal(ReplayBar.KeyCount, replay.Length);
             string help = ReplayBar.Help(replay, fly);
             Assert.Contains("P play / pause, J / L 5 s back / on (Shift + J / Shift + L 1 s)", help);
             Assert.Contains("V the next view, 1 / 2 / 3 the splits, inputs and actions, Right mouse frees the cursor", help);
-            Assert.Contains("- from the start, Esc stops.", help);
-            Assert.Contains("Free view: W A S D fly, Q / E down / up, Left Shift faster.", help);
+            Assert.Contains("Esc stops. At the end P plays it from the start; the restart key does nothing in a replay.", help);
+            Assert.Contains("Free cam: W A S D fly, Q / E down / up, Left Shift faster.", help);
             Assert.DoesNotContain("Space", help);
         }
 
@@ -102,7 +102,8 @@ namespace ForestOverlay.Tests
             Assert.Equal("5 S", ReplayBar.Words[ReplayBar.ItemFive]);
             Assert.Equal("CURSOR", ReplayBar.Words[ReplayBar.ItemCursor]);
             Assert.Equal(3, ReplayBar.ShowWords.Length);
-            Assert.Equal(4, ReplayBar.ViewWords.Length);
+            Assert.Equal(System.Enum.GetValues(typeof(ReplayView)).Length, ReplayBar.ViewWords.Length);
+            Assert.Equal("ZOOM", ReplayBar.Words[ReplayBar.ItemZoom]);
         }
 
         [Fact]
