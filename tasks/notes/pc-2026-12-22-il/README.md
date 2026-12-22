@@ -12,7 +12,6 @@ Nothing here was proved live.
 | `f-sound.md` | F: how sounds are played | done, except event paths that are data |
 | `lights.md` | lighter, flashlight, burning items | done |
 | | B, C, D, E, G | not started |
-| `animals.md` | missing kinds, A1 to A9 | done, except baby AI / health / removal (A8) |
-| `enemies.md` | missing kinds, A10 and A12 (cannibal actions, effects) | done, except what is data |
-| | missing kinds, A11 (enemy sounds) | not started |
+| `animals.md` | missing kinds, A1 to A9 | done; rest of A8 in `enemies.md` |
+| `enemies.md` | missing kinds, A10 to A12 and the rest of A8 | done, except what is data and the baby's FSM names |
 | | T-1210, all six blocks | not started |

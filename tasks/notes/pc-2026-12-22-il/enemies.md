@@ -275,19 +275,100 @@ Weapon: no field names it; it is **which object under
 - Not found in code: any other effect object for armsy or virginia, so it
   would be part of the prefab or its animation. The boss's births are in A8.
 
-## A11, the rest of A8: not written yet
+## A11. Enemy and animal sounds
 
-Pointers found on the way (not answers):
+`f-sound.md` says how a sound is seen and played back. Here: who plays, what
+loops, how to silence a hidden live one.
 
-- **A11.** `enemyAnimEvents` (`setup.enemyEvents`) holds the event paths as
-  public strings (`walkFootstepEvent`, `runFootstepEvent`, `weaponSwooshEvent`,
-  `sightedScreamEvent`, ...) and plays them in the private `playFMODEvent`.
-  Callers may be the Mecanim event system rather than the clips:
-  `MecanimEventEmitter`, `MecanimEventManager` (firstpass) and
-  `mutantAI._mecanimEventPrefab`; `mutantVis` turns the emitter off beyond
-  75 m (default). Creepies: `creepyAnimEvents`, `creepySfx`.
-- **A8.** `mutantTypeSetup.setBaby`: a baby has `pmCombat` and maybe no
-  `pmBrain` (the code tests for it); `sleepOnAwake` and `bossBaby` are
-  variables of its `pmCombat`. Next: `mutantBabyAnimatorControl`,
-  `mutantTypeSetup.OnDespawned` / `removeFromSpawn` / `updateSpawnerAmounts`,
-  `EnemyHealth.Die`.
+### Who plays what
+
+| Who | Through | Fields with the paths (values are data) |
+|---|---|---|
+| Cannibals | `enemyAnimEvents`, methods called by animation events: steps, swing, falls, landings, screams | its public `...Event` strings |
+| Cannibals and creepies | `EnemyHealth` | `HurtEvent`, `DieEvent`, `DieByFireEvent`, `OnFireEvent` |
+| Their hits | `enemyWeaponMelee` | `weaponHitEvent`, `parryEvent` |
+| Creepies | `creepySfx.PlayerSighted`, `creepyAnimEvents.playerSighted` | `playerSightedEvent`, `playerSightedSound` |
+| Boss | `creepyAnimEvents` | `girlIdleEmitter`, `bossFightMusic` |
+| Anything with `FMOD_AnimationEventHandler` | `playFMODEvent(path)`, path written in the clip | none |
+| Animals | `animalAI`, `animalHealth`, `boarEvents` | `startleEvent`, `onFireEvent`, `attackEvent` |
+| Fish, shark | `Fish` | `dieEvent`, `sharkAttackEvent` |
+| Birds | `lb_Bird.PlayEvent` | `SongEvent`, `DieEvent`, ... |
+| Worms | `wormSingleController`, `wormAnimEvents`, `wormExplosionTrigger` | `event:/mutants/creepies/Worm/worm_idle`, `.../worm_fall_impact` in code; `wingFlapEvent` |
+
+- Cannibal sounds carry two parameters: `type` (0 female, 1 skinny female, 2
+  male, 3 skinny male, 4 fireman, 5 leader, 6 pale, 7 creepy, 8 armsy, 9 baby,
+  10 none) and `actor` (0 or 1, private, rolled in `Start`). Play back with
+  both, or the voice may be another one. **Not** given to footsteps, which go
+  through `PlayOneShot` and only within 40 m of the player.
+- Sounds triggered by the Mecanim events stop beyond 75 m (`mutantVis`).
+
+### What loops
+
+Known from code: the worm's idle, the burning loop, the boss's idle emitter,
+the boss music. Every other `enemyAnimEvents` or
+`FMOD_AnimationEventHandler` sound may loop: both ask `isOneshot`, and end a
+loop **when layer 0 leaves the state it started in**. Which paths loop is
+data: `EventDescription.isOneshot` on each path settles it.
+
+### Silencing one live enemy, and back
+
+- **No bus or VCA for enemies in the code**: only `vca:/SFX` (everything) and
+  `bus:/Music`. So it has to be per sound.
+- **Suggested, not proved live:** in the patch on `EventInstance.start()`,
+  when the sound belongs to a hidden enemy, call `setVolume(0)` on that
+  instance and let `start()` run. At the hide, do the same for loops already
+  running; at the end `setVolume(1)` on those still valid. The game's own
+  bookkeeping then stays right and a loop comes back where it is.
+- **Do not skip `start()`** for loops: an emitter thinks it has started and
+  never tries again, and an animation loop stays blocked until the state
+  changes. For a one-shot, skipping is harmless (cleaned up as stopped).
+- **Whose sound is it?** The instance does not say. Running loops are in
+  private lists `loopingEvents` (`enemyAnimEvents`,
+  `FMOD_AnimationEventHandler`), `FMOD_StudioEventEmitter.evt`,
+  `EnemyHealth.onFireEventInstance`, `wormSingleController.wormLoopInstance`,
+  `lb_Bird.eventInstances`. For a new one, compare its place with the hidden
+  enemies' places at `start()`, or set a flag around the methods above.
+- Switching the enemy's object off also silences it: `OnDisable` stops its
+  loops and emitters; `enemyAnimEvents` one-shots play out (10 s at most).
+  On again, emitters with `startEventOnAwake` restart, animation loops only
+  at their next event, a worm's only by `setWormIdleLoop(true)` (public). But
+  it also resets its FSMs (A10).
+- Turning off `mutantVis.mecanimEmitter` alone does not hold: `mutantVis`
+  turns it on again each frame within 75 m.
+- **A replay copy** without these scripts makes no sound. Set its
+  `Animator.fireEvents` to false, else Unity logs an error per clip event
+  that finds no receiver.
+
+## A8, the rest: babies
+
+- **Health:** `EnemyHealth.Health` (public int), as for all others;
+  `maxHealth` is data. Low health shows no steps: a hurt baby is fully
+  bloody.
+- **Removal without a body, one call:**
+  `mutantTypeSetup.removeFromSpawnAndExplode()` (public, on the root). It
+  leaves the spawner's `allMembers`, takes it out of `activeBabies`, lowers
+  `amount_baby`, and despawns from pool `enemies` (destroys it if it is not
+  from the pool). Despite the name it makes no explosion or ragdoll. If it
+  was the last member it also calls `updateSpawnManagers` (not read).
+- `removeFromSpawn()` does the same **without** despawning, and ignores a
+  second call for 15 s. A plain `Despawn` clears the lists (`OnDespawned`)
+  but leaves `amount_baby` and `allMembers` as they were.
+- **Death:** `EnemyHealth.Die()`: sound, `removeFromSpawn`, ragdoll thrown
+  from the attacker, despawn. If it is on fire it stops after
+  `removeFromSpawn`; the rest then comes from its FSM or animation (not
+  traced).
+- **Boss's babies:** `creepyAnimEvents.birthLeft` / `birthRight` do
+  `Instantiate(babySpawnPrefab)` and list that object in
+  `girlMutantAiManager.spawnedBabies`. A spawner with `bossBabySpawn` marks
+  its babies `mutantTypeSetup.bossBaby`; those die by themselves 300 s after
+  spawn, and run at animator speed 1.35 instead of 1.18.
+- **FSMs, open:** `pmCombat` is there; the state names are not in the code
+  and `docs/fsm` has no export of a baby. Read over the bridge:
+  `mutantScriptSetup.pmCombat.FsmStates` names on a live baby, and which of
+  `pmBrain`, `pmSleep`, `pmEncounter`, `pmMotor` are null.
+
+## Not read (for a fresh thread)
+
+- `mutantBabyAnimatorControl` and `mutantTypeSetup.updateSpawnManagers`.
+- Who finishes a burning baby's death (callers of
+  `creepyAnimEvents.enableRagDoll`).
