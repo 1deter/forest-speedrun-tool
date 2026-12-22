@@ -679,7 +679,8 @@ def take_lock(name, holder, wait=0.0, pid=None, say=print, sleep=None):
         info = lock_info(name)
         if info is None:
             continue  # freed between the two calls
-        if info["holder"] == holder:
+        gone = info.get("pid") and not pid_alive(info["pid"])  # this holder's own killed process: take it anew
+        if info["holder"] == holder and not gone:
             try:
                 os.utime(path, None)  # the heartbeat
             except OSError:
@@ -714,7 +715,7 @@ def take_game(name, holder, wait=0.0, pid=None, say=print, sleep=None):
     sleep = sleep or time.sleep
     deadline = time_now() + max(0.0, wait)
     mine = lock_info(name)
-    if mine and mine["holder"] == holder:
+    if mine and mine["holder"] == holder and not lock_stale(name, mine):
         info = wants_alone(holder)
         if info:
             say("STOP SOON: %s waits to run a timed check alone. Finish this step, close your game, then "
@@ -735,7 +736,7 @@ def take_game(name, holder, wait=0.0, pid=None, say=print, sleep=None):
                 told = True
             sleep(min(LOCK_POLL, max(0.05, deadline - time_now())))
         took = take_lock(name, holder, wait=deadline - time_now(), pid=pid, say=say, sleep=sleep)
-        if not took or not wants_alone(holder):
+        if not wants_alone(holder):
             return took
         release_lock(name, holder)  # asked for between the look and the take: it goes first
 
@@ -744,12 +745,20 @@ def take_alone(holder, wait=0.0, say=print, sleep=None):
     """Takes `alone`, then waits until no other holder has a game's lock. Runs out: `alone` is freed."""
     sleep = sleep or time.sleep
     deadline = time_now() + max(0.0, wait)
-    took = take_lock("alone", holder, wait=wait, say=say, sleep=sleep)
+    # While it waits the lock names this process, so a killed wait frees it; granted, it is the holder's
+    # by name, and its age counts from there.
+    took = take_lock("alone", holder, wait=wait, pid=os.getpid(), say=say, sleep=sleep)
     told = False
     while True:
         busy = [(n, i) for n in GAME_LOCKS for i in [lock_info(n)]
                 if i and i["holder"] != holder and not lock_stale(n, i)]
         if not busy:
+            if took:
+                path = lock_path("alone")
+                tmp = "%s.%d" % (path, os.getpid())
+                with open(tmp, "w", encoding="utf-8") as f:
+                    json.dump({"holder": holder, "since": now(), "pid": None}, f)
+                os.replace(tmp, path)
             return took
         text = "; ".join(holder_text(n, i) for n, i in busy)
         if time_now() >= deadline:
@@ -760,6 +769,7 @@ def take_alone(holder, wait=0.0, say=print, sleep=None):
         if not told:
             say("waiting: " + text)
             told = True
+        os.utime(lock_path("alone"), None)
         sleep(min(LOCK_POLL, max(0.05, deadline - time_now())))
 
 

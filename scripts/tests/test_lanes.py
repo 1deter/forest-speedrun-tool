@@ -10,6 +10,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
@@ -292,6 +293,45 @@ class Locks(unittest.TestCase):
             game_root.game_root = real
         self.assertEqual(L.lock_info("game-2")["holder"], "tester-2")
         self.assertIsNone(L.lock_info("game"))
+
+    def test_a_killed_wait_for_alone_blocks_nobody_and_a_retry_starts_anew(self):
+        with open(L.lock_path("alone"), "w", encoding="utf-8") as f:
+            json.dump({"holder": "tester-1", "since": "x", "pid": 99999999}, f)
+        with mock.patch.object(L, "pid_alive", lambda pid: pid == os.getpid()):
+            self.assertTrue(L.take("game-2", "tester-2"))
+            with self.assertRaises(L.LoopError):  # the retry times out: freed, not left behind
+                L.take("alone", "tester-1", say=self.said.append)
+        self.assertIsNone(L.lock_info("alone"))
+
+    def test_alone_counts_its_age_from_the_grant(self):
+        L.take("game-2", "tester-2")
+
+        def an_hour_later(_):
+            self.assertEqual(L.lock_info("alone")["pid"], os.getpid())
+            old = L.time_now() - 3600
+            os.utime(L.lock_path("alone"), (old, old))
+            L.release_lock("game-2", "tester-2")
+        self.assertTrue(L.take("alone", "tester-1", wait=60, say=self.said.append, sleep=an_hour_later))
+        info = L.lock_info("alone")
+        self.assertIsNone(info["pid"])
+        self.assertLess(info["age"], 60)
+
+    def test_a_holder_s_own_stale_game_lock_does_not_pass_alone(self):
+        L.take("game-2", "tester-2")
+        old = L.time_now() - L.LOCK_MAX["game-2"] - 60
+        os.utime(L.lock_path("game-2"), (old, old))
+        self.assertTrue(L.take("alone", "tester-1"))
+        with self.assertRaises(L.LoopError):
+            L.take("game-2", "tester-2", say=self.said.append)
+
+    def test_a_take_after_the_holder_s_killed_e2e_is_its_own(self):
+        with open(L.lock_path("game-2"), "w", encoding="utf-8") as f:
+            json.dump({"holder": "tester-2", "since": "x", "pid": 99999999}, f)
+        with mock.patch.object(L, "pid_alive", lambda pid: pid == os.getpid()):
+            self.assertTrue(L.take("game-2", "tester-2", say=self.said.append))
+            self.assertIsNone(L.lock_info("game-2")["pid"])
+            with self.assertRaises(L.LoopError):
+                L.take("alone", "tester-1", say=self.said.append)
 
     def test_alone_that_runs_out_of_time_is_freed(self):
         L.take("game-2", "tester-2")

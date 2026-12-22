@@ -408,12 +408,14 @@ Tester 1 has the main install, tester 2 the copy; `--by tester-1` /
 `--by tester-2` in every lock and e2e call, their agents' too.
 
 - **A held lock means that game is running.** Take it before `game launch`;
-  close the game before freeing it. Tester 2 repeats `loop.py lock take game
+  close the game before freeing it (`e2e.py` run without it leaves the game
+  open and frees the lock), and free it before `game-copy.py off`. Tester 2 repeats `loop.py lock take game
   --by tester-2` between checks: `STOP SOON` = finish the step, close the
   game, free the lock, then take it again with `--wait 7200`, which waits for
   the timed check to end.
-- **Tester 1's timed check:** `loop.py lock take alone --by tester-1 --wait
-  3600`, the check, `lock release alone --by tester-1` at once after it.
+- **Tester 1's timed check** (tester 2 never takes `alone`): `loop.py lock take alone --by tester-1 --wait
+  3600`, the check, `lock release alone --by tester-1` at once after it. A shell
+  that cannot wait an hour takes it with a shorter `--wait` and repeats.
 - **Testing a branch:** in the tester's checkout, `git checkout --detach
   origin/<branch>` then `git merge --no-edit origin/main`, never pushed. A
   branch without the tools of T-1060 drives, and closes, whichever game it
@@ -424,7 +426,7 @@ Tester 1 has the main install, tester 2 the copy; `--by tester-1` /
   with no `-GameRoot`, `game launch`.
 - **The `forest` MCP tools** of a session drive the game its server read at
   start. Tester 2 uses them only when `status` says `game folder:` with the
-  copy's folder; else `dotnet tools/BridgeMcp/bin/Release/net8.0/
+  copy's folder; else, after `python scripts/build-mcp.py`, `dotnet tools/BridgeMcp/bin/Release/net8.0/
   forest-bridge-mcp.dll --call <tool> <json>` from its checkout, and `e2e.py`.
 - **Never:** the other's game, folder, checkout, slot or lock; `taskkill /IM
   TheForest.exe`; the game's options or key bindings (shared registry);
