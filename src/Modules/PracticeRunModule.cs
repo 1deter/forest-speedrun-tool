@@ -282,6 +282,8 @@ namespace ForestOverlay.Modules
             TickReplayRecording();
             TickTake();
 
+            TickWatchPending();   // the WATCH click until the camera is on: Esc cancels (T-1143)
+
             // The replay camera plays the comparison back: no triggers are
             // read meanwhile (the player is held; no run arms or starts).
             if (_camOn)

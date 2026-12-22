@@ -141,6 +141,7 @@ namespace ForestOverlay.Modules
                 .Rows(MenuRows.SideRow).SetOnLit().Shown(DeltaDecimalsShown).OfFeature(ForestOverlay.Data.Feature.None);
             s.Fraction(this, SettingGroups.TimerLayout, 70, "edit.timer.backdrop", "Backdrop", OpacityNow, OpacityShownNow, 0f, 100f, SetOpacity)
                 .Rows(MenuRows.SideRow).OfFeature(ForestOverlay.Data.Feature.None);
+            DeclareSoundsRow(s);
 
             for (int c = 0; c < ColCount; c++)
             {

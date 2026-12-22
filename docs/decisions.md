@@ -2655,7 +2655,8 @@ parser knows.
   price: it can still run on up to that quarter second and slide back
   (no snap). Not covered: a steady runner whose last key is over 0.5 s
   old when the freeze comes still snaps; closing that needs the
-  recorder to mark a long frame (a format change, not in this task). One that stood, or a runner placed 5 m aside, still jumps. (A
+  recorder to mark a long frame (a format change, not in this task;
+  I-0384). One that stood, or a runner placed 5 m aside, still jumps. (A
   first draft measured from the run-on place and eased over the whole
   gap: the check found a turn of over 60 degrees still snapped, gaps
   over 0.5 s were opened, and the copy left its recorded place long
@@ -3139,6 +3140,14 @@ questions; the author answered them on cards on 2026-12-21:
 
 QA note 4: one Settings row, off by default, plays a short sound on a
 checkpoint and on a finish, and a different one on a new best.
+
+Defaults, the author's to change once heard (T-1055, 2026-12-22, from the
+PC tester's measured picks, relayed by the coordinator): checkpoint and
+finish `ui_upgrade_success` (0.80 s), a new best `ui_complete` (3.33 s); at
+the game's own volume (its FMOD mix); the row "Sounds at checkpoints and
+the finish" sits in Edit HUD > Timer > LAYOUT beside the timer's settings,
+stored in `[Runs] SegmentSounds`, not in a HUD profile. A run's first
+finish counts as a new best.
 
 ## Answers 2026-12-22 (project thread: the timer's backdrop, T-1073)
 

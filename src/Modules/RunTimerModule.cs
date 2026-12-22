@@ -201,6 +201,7 @@ namespace ForestOverlay.Modules
                 _upload.RunnerNameNow = RunnerNameNow;
             }
 
+            InitSounds(ctx);   // before InitSplits: its Edit HUD rows include the sounds row
             InitSplits(ctx);
             InitActors(ctx);
         }
@@ -682,6 +683,7 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Run '" + Segment.Id + "': checkpoint " + Run.Splits.Count + "/" +
                             Segment.Checkpoints.Count + " at " + Format(t) + ".");
             _l.Split(row);   // a gold from practice, a checkpoint state
+            PlaySound(UiSound.Checkpoint);   // T-1055
         }
 
         void ITimerSink.EndBlocked(int next, Trigger outstanding)
@@ -789,6 +791,7 @@ namespace ForestOverlay.Modules
 
                 case ManualStep.Split:
                     RecordSplit(Run.Splits.Count - 1, Run.Recorder.Elapsed);
+                    PlaySound(UiSound.Checkpoint);   // T-1055
                     Status = "split " + Run.Splits.Count + " (manual)";
                     Ctx.Log.LogInfo("Run '" + Segment.Id + "': checkpoint " + Run.Splits.Count + " split by hand at " +
                                     Format(Run.Recorder.Elapsed) + ".");
@@ -849,7 +852,7 @@ namespace ForestOverlay.Modules
                 return;
             }
             // From a checkpoint state: practice, never a saved run.
-            if (Run.ResumedFrom >= 0) { _l.ResumedFinished(done); return; }
+            if (Run.ResumedFrom >= 0) { PlaySound(UiSound.Finish); _l.ResumedFinished(done); return; }
 
             StampAttempt(done);
             AttachPerf(done);
@@ -867,6 +870,8 @@ namespace ForestOverlay.Modules
             bool isPb = ReferenceEquals(best, done);
 
             Status = "finished " + Format(done.Duration) + (isPb ? "   NEW BEST" : "");
+            PlaySound(isPb ? UiSound.NewBest : UiSound.Finish);   // T-1055
+            if (isPb) { _pbSinceStats = true; _splitsDirty = true; }   // the timer's line: VS PREVIOUS PB (T-1145)
             SelectReference();
             Ctx.Log.LogInfo("Run '" + done.AnchorLabel + "': finished in " + Format(done.Duration) + (isPb ? " (best)" : "") +
                             " - " + done.Splits.Length + " split time(s) saved, runner '" + done.RunnerName + "' (" + done.RunnerId + ")" +

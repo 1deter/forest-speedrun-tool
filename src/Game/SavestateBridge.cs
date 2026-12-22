@@ -1669,7 +1669,10 @@ namespace ForestOverlay.Game
         // What is worn, not held (the rebreather, on the chest). A Quick load keeps the player, and the
         // game's own step empties the hands alone (HideAllEquiped: slots 0 and 1, IL), so it stayed on at a
         // spot saved without it (T-1081). Put in the bag, no previous item equipped. "" when nothing came off.
-        private string TakeOffWorn(List<int> ours)
+        private string TakeOffWorn(List<int> ours) { return TakeOffWorn(ours, "taken off, not worn at the capture: "); }
+
+        // `said` starts the note ("" when nothing came off).
+        private string TakeOffWorn(List<int> ours, string said)
         {
             if (_unequipSlot == null) return "";
             try
@@ -1695,7 +1698,7 @@ namespace ForestOverlay.Game
                     }
                 }
                 finally { FullCapacityWatch.Equipping = was; }
-                return "taken off, not worn at the capture: " + which;
+                return said + which;
             }
             catch (Exception ex)
             {
@@ -1750,6 +1753,25 @@ namespace ForestOverlay.Game
             return hands;
         }
 
+        /// HandsHeld plus what is worn (chest, feet: the rebreather, the warm suit), for the
+        /// put-back after a replay (T-1141); null when the hands cannot be read.
+        public List<int> HeldAndWorn()
+        {
+            List<int> ids = HandsHeld();
+            if (ids == null) return null;
+            try
+            {
+                Array slots = _equipmentSlots.GetValue(_inventory.GetValue(null)) as Array;
+                for (int i = HandPlan.FirstWorn; slots != null && i < slots.Length; i++)
+                {
+                    int id = IdInSlot(i);
+                    if (id > 0 && !ids.Contains(id)) ids.Add(id);
+                }
+            }
+            catch (Exception) { }
+            return ids;
+        }
+
         /// After a replay: the hands as they were at WATCH (the replay's
         /// restore left the start's). What they hold beside `wanted` is put
         /// away, then `wanted` is equipped from the bag (Equip(id, false), as
@@ -1758,6 +1780,8 @@ namespace ForestOverlay.Game
         public IEnumerator HandsBack(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
         {
             yield return new WaitForSecondsRealtime(0.3f);
+            // the restore's own equip first: it ends within a few seconds of the start (T-1142)
+            while (HandPlan.EquipWait(_equipping, Time.realtimeSinceStartup - _equippingSince)) { yield return null; if (stale()) yield break; }
             float start = Time.realtimeSinceStartup;
             while (HandsBusy() && Time.realtimeSinceStartup - start < 2f) yield return null;
             if (stale()) yield break;
@@ -1768,6 +1792,7 @@ namespace ForestOverlay.Game
                 done("not bound");
                 yield break;
             }
+            BindEquip(inv.GetType());   // TakeOffWorn's call (bound by the restore's equip as a rule)
             bool right = HandPlan.PutAway(IdInSlot(0), wanted), left = HandPlan.PutAway(IdInSlot(1), wanted);
             string error = null;
             DropDelayedEquip();
@@ -1779,6 +1804,8 @@ namespace ForestOverlay.Game
             }
             catch (Exception ex) { error = (ex.InnerException ?? ex).Message; }
             finally { FullCapacityWatch.Equipping = false; }
+            // what is worn beside `wanted` goes too: the start's suit or rebreather, not on at WATCH (T-1141)
+            string worn = error == null ? TakeOffWorn(wanted, "taken off, not worn at WATCH: ") : "";
 
             // The lighter's put-away is animated and locks the left hand.
             start = Time.realtimeSinceStartup;
@@ -1806,6 +1833,7 @@ namespace ForestOverlay.Game
             }
 
             StringBuilder sb = new StringBuilder(right || left ? (right && left ? "both hands emptied" : right ? "the right hand emptied" : "the left hand emptied") : "nothing put away");
+            if (worn.Length > 0) sb.Append(", ").Append(worn);
             for (int i = 0; i < steps.Count; i++) sb.Append(", ").Append(nameOf(steps[i].Id)).Append(equipped[i] ? " (equipped)" : " (Equip refused)");
             if (error != null) sb.Append(" | failed: ").Append(error);
             done(sb.ToString());
@@ -1961,6 +1989,11 @@ namespace ForestOverlay.Game
         /// line for the log.
         public IEnumerator ReEquip(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
         {
+            return Equipping(ReEquipSteps(wanted, nameOf, stale, done));
+        }
+
+        private IEnumerator ReEquipSteps(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
+        {
             yield return new WaitForSecondsRealtime(0.3f);
 
             float start = Time.realtimeSinceStartup;
@@ -2103,6 +2136,28 @@ namespace ForestOverlay.Game
         /// note; never called once `stale` says a newer restore began.
         public IEnumerator EquipCaptured(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
         {
+            return Equipping(EquipCapturedSteps(wanted, nameOf, stale, done));
+        }
+
+        // A restore's own equip under way (EquipCaptured / ReEquip): the replay's put-back waits
+        // for it, or the start's item lands in the hands after it (T-1142). A count, with the
+        // time the first began: a coroutine Unity drops unfinished never runs its finally, so
+        // the wait is bounded (HandPlan.EquipWait).
+        private static int _equipping;
+        private static float _equippingSince;
+
+        private static IEnumerator Equipping(IEnumerator steps)
+        {
+            if (_equipping++ == 0) _equippingSince = Time.realtimeSinceStartup;
+            try
+            {
+                while (steps.MoveNext()) yield return steps.Current;
+            }
+            finally { if (_equipping > 0) _equipping--; }
+        }
+
+        private IEnumerator EquipCapturedSteps(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
+        {
             object inv = Resolve() && _inventory != null ? _inventory.GetValue(null) : null;
             if (inv == null || _equipById == null) { done("held items: not bound"); yield break; }
             BindEquip(inv.GetType());
@@ -2110,7 +2165,7 @@ namespace ForestOverlay.Game
             if (!EquipReady)
             {
                 // The game's own step still comes: wait for it, as before.
-                IEnumerator later = ReEquip(wanted ?? new List<int>(), nameOf, stale, done);
+                IEnumerator later = ReEquipSteps(wanted ?? new List<int>(), nameOf, stale, done);
                 while (later.MoveNext()) yield return later.Current;
                 yield break;
             }

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-307 prefixes from 1528 log calls.
+308 prefixes from 1533 log calls.
 
 ## `ActionRecorder`
 
@@ -2147,12 +2147,14 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: <book>.`
 - info `Replay camera: <menu>.`
 - info `Replay camera: at the start of '<s.Id>' - loaded from the title screen, no place to go back to.`
+- info `Replay camera: cancelled by Esc while the start loads.`
 - info `Replay camera: cave switch at <..> s to <..> - <..>.`
 - warning `Replay camera: did not start after the restore.`
 - info `Replay camera: endgame at <..> s - <..>.`
 - warning `Replay camera: ending it for a restore failed: <..>: <e.Message>`
 - info `Replay camera: left where the start state puts you - no spawn point.`
 - info `Replay camera: not put back - <..>.`
+- info `Replay camera: not started - cancelled by Esc.`
 - warning `Replay camera: not started - still at the title screen (<..>).`
 - info `Replay camera: not started at the title screen - <why>; load a game first.`
 - info `Replay camera: playing in the world as it is - <why>.`
@@ -2185,6 +2187,7 @@ Written by PracticeModule.cs, SavestateModule.cs; info / warning.
 - info `Restart '<s.Id>': kept loaded - no restore, <note>.`
 - info `Restart '<s.Id>': kept loaded - the next restarts skip the start state while no scene loads.`
 - info `Restart '<s.Id>': no start state - teleport only.`
+- info `Restart '<s.Id>': refused, the game's loading screen is still up.`
 - info `Restart '<s.Id>': restoring its start state <..>`
 - info `Restart '<s.Id>': the overlay closed to the game.`
 - info `Restart '<s.Id>' (kept): <held>.`
@@ -2815,6 +2818,14 @@ Meaning: The bridge's FrameSnapshot (dev): the frame-time report for the window 
 Written by FrameTimer.cs; info.
 
 - info `<..>` *(declared)*
+
+## `Sounds`
+
+Meaning: the timed spot sounds (T-1055, [Runs] SegmentSounds): the game's FMOD was not found, or one sound failed to play. Silent otherwise.
+Written by UiSound.cs; warning.
+
+- warning `Sounds: <path> not played: <..>`
+- warning `Sounds: FMOD_StudioSystem.instance / PlayOneShot(string, Vector3, ...) not found - the timed spot sounds are silent.`
 
 ## `Spikes`
 
