@@ -27,7 +27,7 @@ namespace ForestOverlay.Modules
         /// Why a replay of `s` plays in the world as it is, or null when the
         /// spot's start can be restored first. A run spot's start is the
         /// game's own save, loaded by the game's own load: not built yet,
-        /// T-1080 (decisions.md *Replay world restore*: a fresh game under
+        /// T-1099 (decisions.md *Replay world restore*: a fresh game under
         /// the cover).
         public string NoReplayStart(Segment s)
         {
