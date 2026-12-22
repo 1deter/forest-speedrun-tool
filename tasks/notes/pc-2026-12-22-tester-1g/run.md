@@ -32,3 +32,23 @@ Goes on from `pc-2026-12-22-tester-1f/run.md` (branch claude/project-thread-42t5
 ## Tools
 - A resize does not take while `[Display] BorderlessWindowed` is true (it is in this config): `cfg.py set Display.BorderlessWindowed=false` first. This is why part 22 saw nothing at 1080p.
 - `[RunMode] Category` is e2e-new-game here and `categories.txt` holds it, so runmode needs no site.
+
+## Handover (stopped at the 250k context cap; the start and the handover reading take most of it)
+Nothing of PR 119 was run in game yet. `tester1-107` is checked out at 19888d21 (main merged in), not built; `tester1-105` is on 0fe5eb12, built.
+
+1. **When the release is on main:** tag and smoke first (coordinator's message comes).
+2. **PR 119 at 19888d21.** No frame time with copies until a new head (their animation does not work yet). Read in the code, not tried:
+   - `[Runs] RecordActors` is read at launch only: set it with `cfg.py` while the game is closed (the key is written by the first launch of that build).
+   - The whole recorder cost is `RunRecorder.SampleActors` (it calls `ActorReader.Read` and writes the track). Hook it with `[Diagnostics] GameProfilerExtra = RunRecorder::SampleActors, ActorReader::Read`, then `ToggleProfiler` on `_modules[debugview]`; the 30 s line gives ms a frame and max, but max has one decimal only, too coarse for the 0.3 limit: read `ProfileTable`'s `_maxTicks` / its total over the bridge. Allocations: `ToggleAllocations` (docs/bridge.md *Garbage by scenario*), before any profiler session.
+   - Cannibals: `tp 523 56.3 10 180` with god mode and infinite energy; a run must be going: own spot with `start = event first-input`. Same fight with the flag off for the `.run` size a minute.
+   - T-1090: break a CIE_LowerRoom panel near (-1297, -181, 1225), quick load, whole again; the row at (39.5, 82, 668.9) still comes back; a surface quick load adds no scan hitch.
+3. PR 121 at 042f2c64: the three steps in its body.
+4. PR 122 at 0f9350a1, real keys: in a replay the game's keys do nothing, Up / Down change the speed, ESC ends it, the pause menu during a replay works.
+5. PR 123 at 42edf0a6, real keys: fresh launch, load a save, "/", EDIT HUD, ESC twice, F2: the tabs and BACK are there. 100% tab: drawing 2 "Cave barricade", 3 "Plane taking off".
+6. Main: T-1038 with a real ESC (FOV number field, pause menu and title); T-1042's tint cubes at the title and at night; no RESTART cap on an official run's finish (T-1045).
+7. PR 112: a plain `game launch` while the copy runs. The 'Trees' pool KeyNotFoundException around a Full load; T-1036.
+8. Last, with real input, reading the EscTrace and Cursor log lines: T-0978 (the pause menu under the window when a replay ends, and at the title: does the cursor stay locked?), T-1016 (a click through the RUN category window over the game: does the game get it? a death behind the open menu: does the cursor jump to the centre?).
+
+- **Tools:** everything is in this folder's `tools/`; put it in `<scratchpad>/t/tools` with an empty `<scratchpad>/t/shots`. `back.py` holds this session's backup path: make a new copy of `BepInEx/config` and `plugins` and change it. Order at the start: backup, `testcfg.py`, `cfg.py set Site.SpeedrunKey= Display.BorderlessWindowed=false`, lock `game`, `swap.sh <worktree> [-NoPractice] > file`.
+- `c.py` takes coordinates of a 960-wide shot; in a smaller sheet scale them first.
+- **Start clean, end clean:** game closed, config and plugins equal to the copies from the start, saves equal to the backup, no `runner.txt` before or after, `game` and `alone` free, stand-in site stopped. The board link opened one tab (127.0.0.1:5084) in the author's browser. Nothing went to the live site or speedrun.com.
