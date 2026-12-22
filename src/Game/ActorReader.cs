@@ -53,6 +53,11 @@ namespace ForestOverlay.Game
         public const int MaxLive = 16;
         public const float InRange = 60f;
         public const float OutRange = 75f;
+        /// Animals have their own slots, after the boss's, and a shorter reach.
+        public const int MaxAnimals = 8;
+        public const float AnimalIn = 40f;
+        public const float AnimalOut = 50f;
+        private const int FirstAnimal = MaxLive + 1;
         private const int MembershipEvery = 6;   // full (30 Hz) ticks: 5 Hz
         private const int MaxRenderers = 400;
 
@@ -60,6 +65,7 @@ namespace ForestOverlay.Game
         {
             public bool Used;
             public bool Boss;
+            public bool Animal;
             public GameObject Go;
             public Animator An;
             public Transform Root;      // carries the place
@@ -79,8 +85,8 @@ namespace ForestOverlay.Game
         }
 
         private readonly ManualLogSource _log;
-        private readonly Slot[] _slots = new Slot[MaxLive + 1];   // the last one is the boss's
-        private readonly ActorSample[] _out = new ActorSample[MaxLive + 1];
+        private readonly Slot[] _slots = new Slot[MaxLive + 1 + MaxAnimals];   // cannibals, the boss's, the animals'
+        private readonly ActorSample[] _out = new ActorSample[MaxLive + 1 + MaxAnimals];
         private readonly GameObject[] _cand = new GameObject[64];
         private readonly float[] _candD = new float[64];
         // An animator's float parameters, by its controller: read once.
@@ -301,7 +307,9 @@ namespace ForestOverlay.Game
             // reading first (Read), then this one at a later pass.
             if (bossSlot.Used && bossSlot.Go != null && boss != null && !ReferenceEquals(bossSlot.Go, boss)) Release(bossSlot);
             if (!bossSlot.Used && boss != null && boss.activeInHierarchy && !_bad.Contains(boss.GetInstanceID()) && Ready(boss))
-                TryTake(bossSlot, boss, true);
+                TryTake(bossSlot, boss, true, false);
+
+            Animals(player);
 
             int free = 0;
             for (int i = 0; i < MaxLive; i++) if (!_slots[i].Used) free++;
@@ -318,7 +326,103 @@ namespace ForestOverlay.Game
                 if (_slots[slot].Used) continue;
                 int best = 0;
                 for (int c = 1; c < cands; c++) if (_candD[c] < _candD[best]) best = c;
-                TryTake(_slots[slot], _cand[best], false);
+                TryTake(_slots[slot], _cand[best], false, false);
+                cands--;
+                _cand[best] = _cand[cands];
+                _candD[best] = _candD[cands];
+            }
+            for (int c = 0; c < _cand.Length; c++) _cand[c] = null;
+        }
+
+        // --- animals ---------------------------------------------------------
+        // PC 2026-12-22 (game-notes *Animals as a replay sees them*): every
+        // live animal is in PoolManager.Pools["creatures"]._spawned, a list
+        // of Transforms (the sceneTracker lists miss lizard, turtle, tortoise
+        // and crocodile). Fish and sharks are in that pool too: only the
+        // nine prefabs named "<kind>Go" are taken. No health is read (the
+        // component is not confirmed), so an animal's track ends with
+        // `gone`: a kill replaces it with a ragdoll object in the same frame.
+
+        private FieldInfo _poolsField, _poolsDict, _spawnedField;
+        private PropertyInfo _poolsProp;
+        private bool _poolsBound;
+        private object _creatures;
+        private readonly HashSet<int> _notAnimal = new HashSet<int>();
+
+        private IList Creatures()
+        {
+            const BindingFlags any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            if (!_poolsBound)
+            {
+                _poolsBound = true;
+                Type pm = GameBridge.FindGameType("PathologicalGames.PoolManager");
+                // A field or a property, whichever the type has.
+                _poolsField = pm != null ? pm.GetField("Pools", any) : null;
+                _poolsProp = pm != null && _poolsField == null ? pm.GetProperty("Pools", any) : null;
+                Type dict = _poolsField != null ? _poolsField.FieldType : _poolsProp != null ? _poolsProp.PropertyType : null;
+                if (dict != null) _poolsDict = dict.GetField("_pools", any);
+                if (_log != null) _log.LogInfo("Replay actors: reading animals:" + (_poolsDict != null) + ".");
+            }
+            if (_poolsDict == null) return null;
+            if ((_creatures as UnityEngine.Object) == null)
+            {
+                _creatures = null;
+                _notAnimal.Clear();
+                object all = _poolsField != null ? _poolsField.GetValue(null) : _poolsProp.GetValue(null, null);
+                IDictionary pools = all != null ? _poolsDict.GetValue(all) as IDictionary : null;
+                if (pools == null || !pools.Contains("creatures")) return null;
+                _creatures = pools["creatures"];
+                if ((_creatures as UnityEngine.Object) == null) { _creatures = null; return null; }
+                _spawnedField = _creatures.GetType().GetField("_spawned", any);
+            }
+            return _spawnedField != null ? _spawnedField.GetValue(_creatures) as IList : null;
+        }
+
+        private void Animals(Vector3 player)
+        {
+            float outSq = AnimalOut * AnimalOut, inSq = AnimalIn * AnimalIn;
+            int free = 0;
+            for (int i = FirstAnimal; i < _slots.Length; i++)
+            {
+                Slot s = _slots[i];
+                if (!s.Used) { free++; continue; }
+                if (s.Go == null || s.At == null || s.Root == null || !s.Go.activeInHierarchy) continue;   // Read lets it go
+                if ((s.Root.position - player).sqrMagnitude > outSq) { Release(s); free++; continue; }
+                Look(s);
+            }
+            if (free == 0) return;
+            IList spawned;
+            try { spawned = Creatures(); }
+            catch (Exception) { _poolsDict = null; return; }
+            if (spawned == null) return;
+
+            int cands = 0;
+            for (int i = 0; i < spawned.Count && cands < _cand.Length; i++)
+            {
+                Transform t = spawned[i] as Transform;
+                if (t == null) continue;
+                GameObject go = t.gameObject;
+                int id = go.GetInstanceID();
+                if (!go.activeInHierarchy || _notAnimal.Contains(id) || _bad.Contains(id) || Followed(go)) continue;
+                float d = (t.position - player).sqrMagnitude;
+                if (d > inSq) continue;
+                // A name read allocates: once per creature near the runner.
+                if (!PrefabName(go.name).EndsWith("Go", StringComparison.Ordinal))
+                {
+                    if (_notAnimal.Count > 4000) _notAnimal.Clear();
+                    _notAnimal.Add(id);
+                    continue;
+                }
+                if (!Ready(go)) continue;
+                _cand[cands] = go;
+                _candD[cands++] = d;
+            }
+            for (int slot = FirstAnimal; slot < _slots.Length && cands > 0; slot++)
+            {
+                if (_slots[slot].Used) continue;
+                int best = 0;
+                for (int c = 1; c < cands; c++) if (_candD[c] < _candD[best]) best = c;
+                TryTake(_slots[slot], _cand[best], false, true);
                 cands--;
                 _cand[best] = _cand[cands];
                 _candD[best] = _candD[cands];
@@ -365,22 +469,24 @@ namespace ForestOverlay.Game
         }
 
         // A body that cannot be set up is left out; the others go on.
-        private void TryTake(Slot s, GameObject go, bool boss)
+        private void TryTake(Slot s, GameObject go, bool boss, bool animal)
         {
-            try { Take(s, go, boss); }
+            try { Take(s, go, boss, animal); }
             catch (Exception e) { Bad(s, e); }
         }
 
-        private void Take(Slot s, GameObject go, bool boss)
+        private void Take(Slot s, GameObject go, bool boss, bool animal)
         {
             s.S.Key = go.GetInstanceID();
             s.Used = true;
             s.Last = false;
             s.Boss = boss;
+            s.Animal = animal;
             s.Go = go;
             s.An = go.GetComponentInChildren<Animator>();
-            s.Root = go.transform;
             s.At = s.An != null ? s.An.transform : go.transform;
+            // An animal's root does not turn and lags behind (deer 0.8 m): its place is the animator's object too.
+            s.Root = animal ? s.At : go.transform;
             s.Renderers = go.GetComponentsInChildren<Renderer>(true);
             s.Keys = null;
             s.Health = null;
@@ -399,7 +505,7 @@ namespace ForestOverlay.Game
             s.S.Anim.Size(shape != null ? layers : 0, shape != null ? shape.Names : NoNames);
             for (int i = 0; i < s.S.Anim.Layers; i++) { s.S.Anim.Hash[i] = 0; s.S.Anim.Next[i] = 0; s.S.Anim.Rate[i] = 0f; s.S.Anim.Weight[i] = 0f; }
             s.S.Key = go.GetInstanceID();
-            s.S.Kind = (boss ? ActorTrack.BossPrefix : "") + PrefabName(go.name);
+            s.S.Kind = (boss ? ActorTrack.BossPrefix : animal ? ActorTrack.AnimalPrefix : "") + PrefabName(go.name);
             s.S.Look = "";
             Look(s);
             s.S.Health = ActorSample.NoHealth;
@@ -505,6 +611,8 @@ namespace ForestOverlay.Game
                 {
                     Renderer r = rs[i];
                     if (!Shown(r) || r is ParticleSystemRenderer || r is TrailRenderer) continue;
+                    // The quad that bends the grass under a body is no part of its look.
+                    if (s.Keys[i].IndexOf("isplacement", StringComparison.Ordinal) >= 0) continue;
                     if (shown > 0) _sb.Append(',');
                     _sb.Append(s.Keys[i]).Append('=');
                     Material m = r.sharedMaterial;

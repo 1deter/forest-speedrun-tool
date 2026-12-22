@@ -18,7 +18,8 @@ namespace ForestOverlay.Game
     // collider, no sound and no script, so it can neither hit nor be hit.
     //
     // FROM: the game's pool prefab of the recorded kind ("mutant_male",
-    // "mutant_female", "mutant_baby": PathologicalGames.PoolManager.Pools
+    // "mutant_female", "mutant_baby", an animal's "deerGo":
+    // PathologicalGames.PoolManager.Pools
     // -> a pool's prefabPools -> prefab), the boss from
     // setupGirlMutant.realPrefab. Made under an inactive holder, so
     // nothing on it wakes before it is stripped (ArmsReplica.Strip, then
@@ -105,7 +106,9 @@ namespace ForestOverlay.Game
             try
             {
                 bool boss = kind.StartsWith(ActorTrack.BossPrefix, StringComparison.Ordinal);
-                string name = boss ? kind.Substring(ActorTrack.BossPrefix.Length) : kind;
+                bool animal = kind.StartsWith(ActorTrack.AnimalPrefix, StringComparison.Ordinal);
+                string name = boss ? kind.Substring(ActorTrack.BossPrefix.Length)
+                            : animal ? kind.Substring(ActorTrack.AnimalPrefix.Length) : kind;
                 if (boss)
                 {
                     Type setup = GameBridge.FindGameType("setupGirlMutant");

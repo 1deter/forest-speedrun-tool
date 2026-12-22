@@ -185,6 +185,38 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AnimalsHaveTheirOwnShare_AndTheEnemiesGoOnPastIt()
+        {
+            ActorSet set = new ActorSet();
+            ActorSample deer = Sample(1, ActorTrack.AnimalPrefix + "deerGo", Vector3.zero, 0f, 111, 0f, ActorSample.NoHealth);
+            ActorSample man = Sample(2, "mutant_male", new Vector3(5f, 0f, 0f), 0f, 222, 0f, 100);
+            ActorSample[] both = { deer, man };
+            float t = 0f;
+            // The deer jumps about (a key or more a tick); the cannibal stands.
+            for (int i = 0; i < ActorSet.AnimalKeys + 200 && set.Actors.Count < 2 || set.Actors.Count == 2 && set.Actors[0].GoneAt == float.MaxValue && i < 3 * ActorSet.AnimalKeys; i++)
+            {
+                deer.P = new Vector3(i % 2 == 0 ? 0f : 3f, 0f, i % 3);
+                deer.Anim.Yaw = (i * 37) % 360;
+                set.Add(t, both, 2, true);
+                t += 1f / 30f;
+            }
+            ActorTrack d = set.Actors[0], m = set.Actors[1];
+            Assert.True(d.KeyCount >= ActorSet.AnimalKeys);
+            Assert.True(d.GoneAt < float.MaxValue);          // it left when its share ran out
+            Assert.True(set.FullAt < 0f);                    // the recording itself is not full
+
+            int before = m.KeyCount;
+            man.P = new Vector3(9f, 0f, 9f);
+            set.Add(t, both, 2, true);
+            Assert.True(m.KeyCount > before);                // the cannibal is still recorded
+
+            // And no new animal starts.
+            ActorSample boar = Sample(3, ActorTrack.AnimalPrefix + "boarGo", Vector3.zero, 0f, 333, 0f, ActorSample.NoHealth);
+            set.Add(t + 0.1f, new[] { deer, man, boar }, 3, true);
+            Assert.Equal(2, set.Actors.Count);
+        }
+
+        [Fact]
         public void LookChangesPastTheCap_ReplaceTheLast_SoTheEndIsNeverStale()
         {
             ActorSet set = new ActorSet();

@@ -84,6 +84,10 @@ namespace ForestOverlay.Data
         /// A kind starting with this is the endgame boss (never dropped for
         /// distance, and the cap keeps room for it).
         public const string BossPrefix = "boss:";
+        /// A kind starting with this is an animal ("animal:deerGo"): it has
+        /// its own, smaller share of the cap (ActorSet.AnimalKeys), so the
+        /// wildlife of a long run cannot use up the enemies' keys.
+        public const string AnimalPrefix = "animal:";
 
         public int Id;
         public string Kind = "";
@@ -114,6 +118,7 @@ namespace ForestOverlay.Data
 
         public bool Boss { get { return Kind.StartsWith(BossPrefix, StringComparison.Ordinal); } }
         internal bool IsBoss;   // Boss, read once when the recording opens the track
+        internal bool IsAnimal;
 
         public int KeyCount
         {
@@ -274,6 +279,9 @@ namespace ForestOverlay.Data
         /// Ids past MaxActors that only the boss may take (her objects
         /// over a fight), so a long run's forest cannot shut her out.
         public const int BossActors = 8;
+        /// The animals' share: keys of the cap, and tracks of MaxActors.
+        public const int AnimalKeys = 8000;
+        public const int AnimalActors = 150;
         /// What a file may claim: shapes, and an animator's layers / floats.
         public const int MaxShapes = 64;
         public const int MaxLayers = 32;
@@ -296,7 +304,8 @@ namespace ForestOverlay.Data
         private readonly List<ActorTrack> _open = new List<ActorTrack>();
         private readonly List<int> _openKeys = new List<int>();
         private int _tick;
-        private int _keys, _otherKeys;
+        private int _keys, _otherKeys, _animalKeys, _animals;
+        private bool _animalsFull;
 
         public bool Empty { get { return Actors.Count == 0 && Breaks.Count == 0; } }
 
@@ -365,7 +374,7 @@ namespace ForestOverlay.Data
             }
             // The cap: whoever may keep no more keys leaves now, so the
             // replay does not hold a figure frozen to the run's end.
-            if (FullAt >= 0f)
+            if (FullAt >= 0f || _animalsFull)
             {
                 for (int i = _open.Count - 1; i >= 0; i--)
                     if (!Room(_open[i])) Close(i, t);
@@ -385,9 +394,13 @@ namespace ForestOverlay.Data
         {
             string kind = s.Kind ?? "";
             bool boss = kind.StartsWith(ActorTrack.BossPrefix, StringComparison.Ordinal);
+            bool animal = !boss && kind.StartsWith(ActorTrack.AnimalPrefix, StringComparison.Ordinal);
+            // The animals' share is used up: no more of them, the enemies go on.
+            if (animal && (_animalKeys >= AnimalKeys || _animals >= AnimalActors)) return null;
             if (Actors.Count >= MaxActors + (boss ? BossActors : 0) || !Room(boss)) { Full(t); return null; }
+            if (animal) _animals++;
             // An animator past what a file may hold is followed without it.
-            if (s.Anim.Layers > MaxLayers || s.Anim.Floats.Length > MaxFloats) return OpenBare(t, s, kind, boss);
+            if (s.Anim.Layers > MaxLayers || s.Anim.Floats.Length > MaxFloats) return OpenBare(t, s, kind, boss, animal);
             ActorTrack a = new ActorTrack();
             a.Id = Actors.Count;
             a.Kind = kind;
@@ -395,6 +408,7 @@ namespace ForestOverlay.Data
             a.LastLook = a.Look;
             a.From = KeyTime(t);
             a.IsBoss = boss;
+            a.IsAnimal = animal;
             a.Shape = ShapeFor(s.Anim);
             if (a.Shape >= 0) a.Anim = new AnimTrack(Shapes[a.Shape].Layers, Shapes[a.Shape].Floats);
             Actors.Add(a);
@@ -405,7 +419,7 @@ namespace ForestOverlay.Data
         }
 
         // Place, yaw and marks only (its animator is too big for the file).
-        private ActorTrack OpenBare(float t, ActorSample s, string kind, bool boss)
+        private ActorTrack OpenBare(float t, ActorSample s, string kind, bool boss, bool animal)
         {
             ActorTrack a = new ActorTrack();
             a.Id = Actors.Count;
@@ -414,6 +428,7 @@ namespace ForestOverlay.Data
             a.LastLook = a.Look;
             a.From = KeyTime(t);
             a.IsBoss = boss;
+            a.IsAnimal = animal;
             Actors.Add(a);
             _live[s.Key] = a;
             _open.Add(a);
@@ -446,7 +461,11 @@ namespace ForestOverlay.Data
 
         /// False once this actor may keep no more keys: the whole cap, or
         /// for anyone but the boss the part that is not hers.
-        private bool Room(ActorTrack a) { return Room(a.IsBoss); }
+        private bool Room(ActorTrack a)
+        {
+            if (a.IsAnimal && _animalKeys >= AnimalKeys) return false;
+            return Room(a.IsBoss);
+        }
 
         private bool Room(bool boss)
         {
@@ -462,7 +481,11 @@ namespace ForestOverlay.Data
             a.Counted = now;
             _keys += d;
             if (!a.IsBoss) _otherKeys += d;
-            if (!Room(a)) Full(a.PrevT >= 0f ? a.PrevT : a.From);
+            if (a.IsAnimal) _animalKeys += d;
+            if (Room(a)) return;
+            // An animal past the animals' share leaves; that is not the recording's cap.
+            if (a.IsAnimal && Room(false)) _animalsFull = true;
+            else Full(a.PrevT >= 0f ? a.PrevT : a.From);
         }
 
         private void Full(float t)
