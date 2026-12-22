@@ -348,7 +348,7 @@ namespace ForestOverlay.Modules
             if (!s.IsTimed) return BridgeSetup.GoldsText(s, null, 0, 0);
             string route = s.RouteFingerprint();
             List<Attempt> mine = new List<Attempt>();
-            List<Attempt> all = _timer.Store.LoadAll(s.Id);
+            List<Attempt> all = _timer.Store.LoadAll(s.Id, true);
             for (int i = 0; i < all.Count; i++)
             {
                 if (all[i].Route.Length > 0 && all[i].Route != route) continue;
@@ -370,7 +370,7 @@ namespace ForestOverlay.Modules
             if (s == null || !s.IsTimed) return;
             string route = s.RouteFingerprint();
             System.Predicate<string> own = _timer.IsOwnRunner;
-            List<Attempt> all = _timer.Store.LoadAll(s.Id);
+            List<Attempt> all = _timer.Store.LoadAll(s.Id, true);
             for (int i = 0; i < all.Count; i++)
                 if (OwnRuns.Shown(all[i], route, own)) into.Add(all[i]);
         }

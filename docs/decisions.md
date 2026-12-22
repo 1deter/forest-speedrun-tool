@@ -3014,6 +3014,41 @@ answers go to game-notes, then T-1075 is built):
    leaves no trace after the spot's reload.
 9. `CutDown` called on a panel from outside, with `PanelKeeper` armed:
    breaks, sound, put back; and which other breakables runs use.
+## Saved runs are packed (project thread, 2026-12-22, T-1230 / T-1231)
+
+The author asked for the smallest replay data there can be, with 2 hour
+100 % runs and 20 minute glitchless runs in mind ("even tiny percentile
+savings will be huge").
+
+- **Only one thing is rounded** (author, decision card, 2026-12-22): how
+  much of each movement an enemy's animator mixes in (`xf` lines: two
+  decimals, one for angles; at most 0.7 % off where the recorder allows
+  2 %). It takes 13.5 % off a packed fight. Rounding everything (25 %;
+  4.4 cm, 1 degree, 39 ms at worst) was offered and not taken. All other
+  numbers stay as recorded and packing is exact to the byte.
+- **Enemy recording is not to be clipped** (author, 2026-12-22). The caps
+  become a high safety stop: T-1233, not done yet.
+- **Our own packer, `Data/RunPack`.** Unity 5.6's Mono has no working
+  DeflateStream, and knowing the text is lines of numbers does far better.
+  Measured on tester 1's recordings: six cannibals for 72 s, 1,531 KB of
+  text, is 360 KB with gzip, 240 KB with xz, 112 KB packed (97 KB with the
+  rounding); the same run without enemies 521 KB, 22 KB packed.
+- **It works on the finished text and knows no line kind**, so a new kind
+  needs no change here. Packs best: ids and words first, then the time,
+  then numbers with a fixed count of decimals; a value and its rate as
+  `name=value:rate`; a line per change, not per tick.
+- **On the main thread, in steps** (`Core/PackPace`: 0.05 ms of every third
+  frame, 3 ms in a pause or load), not on a thread of its own: another
+  thread's memory use during a scene load is what the native crash needs
+  (T-0612). Its memory is kept for the next run, so it leaves next to no
+  garbage. The one use of pool threads, reading a spot's saved runs, has
+  the main thread waiting for them.
+- **A changed model is a new version byte with the old one kept**: a packed
+  file must read for good (`RunPackTests` holds a sample).
+- **An older plugin does not see packed files** (a downgrade shows fewer
+  saved runs until it is updated again); nothing is lost. An older site
+  answers 400 to a packed upload, and the plugin then sends the text.
+
 ## The ghost's figure (T-0979, author's QA #30; build choices of the thread, 2026-12-22, author asleep)
 
 FIGURE is "the player's own model, one to one" (mock `T-0712-views`). What

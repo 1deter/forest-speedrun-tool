@@ -95,6 +95,49 @@ public sealed class ApiTests : IDisposable
     private const string A = "r-00000000000000aa";
     private const string B = "r-00000000000000bb";
 
+    private async Task<HttpResponseMessage> UploadPacked(string token, byte[] packed)
+    {
+        var msg = new HttpRequestMessage(HttpMethod.Post, "/api/runs") { Content = new ByteArrayContent(packed) };
+        msg.Content.Headers.ContentType = new MediaTypeHeaderValue(RunPack.ContentType);
+        msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return await _http.SendAsync(msg);
+    }
+
+    // T-1230: packed on the way in and out, the text in between.
+    [Fact]
+    public async Task PackedRunsAreTakenAndGiven()
+    {
+        string token = await Register(A);
+        var seg = TestSegment();
+        string bundle = Bundle(seg, RunText(seg, A, 12f, 5f, 0));
+        var first = await UploadPacked(token, RunPack.Packed(Encoding.UTF8.GetBytes(bundle)));
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        long id = (await first.Content.ReadFromJsonAsync<JsonObject>())["added"].AsArray()[0].GetValue<long>();
+        // The same run as text is the same run.
+        var again = await (await Upload(token, bundle)).Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Empty(again["added"].AsArray());
+        Assert.Equal(id, again["existing"].AsArray()[0].GetValue<long>());
+
+        string text = await _http.GetStringAsync("/api/runs/" + id + "/file");
+        Assert.StartsWith("anchor|", text);
+        byte[] packed = await _http.GetByteArrayAsync("/api/runs/" + id + "/file?packed=1");
+        Assert.Equal(text, Encoding.UTF8.GetString(RunPack.Unpack(packed, RunPack.MaxText)));
+    }
+
+    [Fact]
+    public async Task PackedRuns_DamagedOrTooLongAreRefused()
+    {
+        string token = await Register(A);
+        byte[] bad = RunPack.Packed(Encoding.UTF8.GetBytes("ForestOverlay segment 1\nexported = now\n"));
+        bad[bad.Length / 2 + 6] ^= 4;
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await UploadPacked(token, bad)).StatusCode);
+        // A small body that says it unfolds to more than the limit, sent twice: the turn is given back.
+        byte[] bomb = RunPack.Packed(new byte[RunPack.MaxText + 1]);
+        Assert.True(bomb.Length < 1024 * 1024);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await UploadPacked(token, bomb)).StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await UploadPacked(token, bomb)).StatusCode);
+    }
+
     [Fact]
     public async Task BodyLimit_RunsTakeTwentyMb_OtherRoutesFourMb()
     {
@@ -205,7 +248,7 @@ public sealed class ApiTests : IDisposable
 
         List<BoardEntry> board = SiteBoard.Parse(await _http.GetStringAsync(SiteBoard.Url("", seg.Id, seg.RouteFingerprint())));
         Assert.Single(board);
-        string run = await _http.GetStringAsync(SiteBoard.RunFileUrl("", board[0].RunId));
+        string run = Encoding.UTF8.GetString(RunPack.Unpack(await _http.GetByteArrayAsync(SiteBoard.RunFileUrl("", board[0].RunId)), RunPack.MaxText));
         Attempt back = AttemptFormat.Parse(run.Split('\n'));
         Assert.Equal(9f, back.Duration, 3);
         Assert.Single(back.Actors.Actors);
@@ -228,7 +271,7 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(B, board[1].RunnerId);
 
         // The run file behind an entry is an ordinary .run (the ghost).
-        string run = await _http.GetStringAsync(SiteBoard.RunFileUrl("", board[0].RunId));
+        string run = Encoding.UTF8.GetString(RunPack.Unpack(await _http.GetByteArrayAsync(SiteBoard.RunFileUrl("", board[0].RunId)), RunPack.MaxText));
         Assert.Equal(9f, AttemptFormat.Parse(run.Split('\n')).Duration, 3);
 
         // Another route, or no spot at all: an empty board, not an error.

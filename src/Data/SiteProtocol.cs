@@ -214,6 +214,21 @@ namespace ForestOverlay.Data
             return true;
         }
 
+        /// How many of `texts` from `from` on go into one upload: at least one, at most `most`, and no
+        /// further one once they hold `chars` together.
+        public static int BundleCount(IList<string> texts, int from, int most, int chars)
+        {
+            int n = 0;
+            long size = 0;
+            while (from + n < texts.Count && n < most)
+            {
+                size += texts[from + n].Length;
+                if (n > 0 && size > chars) break;
+                n++;
+            }
+            return n;
+        }
+
         /// The `runner|<id>|<name>` line of a .run text; false when absent.
         public static bool RunnerOf(string runText, out string id, out string name)
         {

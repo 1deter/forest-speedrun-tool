@@ -718,12 +718,13 @@ namespace ForestOverlay.Data
                     AttemptFormat.AppendLayerState(sb, lk.S);
                     sb.Append(nl);
                 }
+                float[] size = new float[a.Anim.Floats.Length];
                 for (int k = 0; k < a.Anim.FloatKeys.Count; )
                 {
                     float t = a.Anim.FloatKeys[k].T;
                     sb.Append("xf|").Append(id).Append('|').Append(F(t));
                     for (; k < a.Anim.FloatKeys.Count && a.Anim.FloatKeys[k].T == t; k++)
-                        AttemptFormat.AppendFloatKey(sb, a.Anim.FloatKeys[k]);
+                        AppendMix(sb, a.Anim.FloatKeys[k], size);
                     sb.Append(nl);
                 }
                 for (int k = 0; k < a.Anim.YawKeys.Count; k++)
@@ -839,15 +840,31 @@ namespace ForestOverlay.Data
             }
         }
 
+        /// One float of an actor's animator (how much of each movement is mixed in) as `|<index>=<value>:<rate>`:
+        /// two decimals, one once the float has been past CoarseFrom (an angle), where the player's own arms keep
+        /// three (AttemptFormat.AppendFloatKey). At most 0.7 % of a float's size off, a third of FloatTol, and a
+        /// packed fight is an eighth smaller. Nothing else of an actor is rounded (author, 2026-12-22, T-1230).
+        private static void AppendMix(StringBuilder sb, AnimFloatKey k, float[] size)
+        {
+            bool known = k.Index >= 0 && k.Index < size.Length;
+            if (known) size[k.Index] = Math.Max(size[k.Index], Math.Abs(k.Value));
+            bool coarse = known && size[k.Index] > CoarseFrom;
+            sb.Append('|').Append(k.Index.ToString(CultureInfo.InvariantCulture))
+              .Append('=').Append(Mix(k.Value, coarse)).Append(':').Append(Mix(k.Rate, coarse));
+        }
+
+        private const float CoarseFrom = 20f;
+
+        private static string Mix(float v, bool coarse)
+        {
+            float r = (float)(Math.Round(v * (coarse ? 10d : 100d)) / (coarse ? 10d : 100d)) + 0f;   // + 0: never "-0.00"
+            return r.ToString(coarse ? "F1" : "F2", CultureInfo.InvariantCulture);
+        }
+
         private static string F(float v) { return v.ToString("F3", CultureInfo.InvariantCulture); }
         private static string F2(float v) { return v.ToString("F2", CultureInfo.InvariantCulture); }
         private static string F1(float v) { return v.ToString("F1", CultureInfo.InvariantCulture); }
 
-        private static float P(string s)
-        {
-            float v;
-            float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v);
-            return v;
-        }
+        private static float P(string s) { return AttemptFormat.P(s); }
     }
 }

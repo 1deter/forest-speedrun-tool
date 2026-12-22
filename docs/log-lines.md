@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-308 prefixes from 1531 log calls.
+310 prefixes from 1535 log calls.
 
 ## `ActionRecorder`
 
@@ -396,6 +396,13 @@ Written by BepLog.cs, AttemptStore.cs; info / warning.
 - warning `<message>` *(declared)*
 - warning `Could not list attempts: <ex.Message>` (x2)
 
+## `Could not pack`
+
+Meaning: A saved run's packed copy (T-1231) could not be made or did not read back; its text file stays and is used.
+Written by AttemptStore.cs; warning.
+
+- warning `Could not pack <..> (it stays as text): <ex.Message>`
+
 ## `Could not read`
 
 Meaning: A data file (attempts, locations, segments) could not be read; the file is named.
@@ -483,6 +490,13 @@ Meaning: Locking / unlocking the player's view and movement failed.
 Written by GameBridge.cs; warning.
 
 - warning `Could not set player lock: <ex.Message>`
+
+## `Could not write`
+
+Meaning: A saved run's packed file could not be put in its text's place; the text file stays and is used.
+Written by AttemptStore.cs; warning.
+
+- warning `Could not write <..> packed (it stays as text): <ex.Message>`
 
 ## `Could not write the pinned attempts of`
 
@@ -1285,7 +1299,7 @@ Written by RunTimerModule.cs; info.
 Meaning: A spot's stored attempts loaded for comparison: how many, how many by other runners.
 Written by RunTimerModule.cs; info.
 
-- info `Loaded <Attempts.Count> attempt(s) for <s.Id><..>`
+- info `Loaded <Attempts.Count> attempt(s) for <s.Id><..>, files read in <read.ElapsedMilliseconds> ms`
 
 ## `Loading look`
 
@@ -3241,6 +3255,7 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - info `Upload: <name> -> <added> new, <existing> already on the site<..>.`
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`
+- info `Upload: <name> sent packed, <..> KB as <..> KB.`
 - info `Upload: <texts.Count> saved run(s) of '<seg.Id>' queued in <files> file(s).`
 - info `Upload: Discord posts of new personal bests <..>.`
 - info `Upload: bridge <how> the one-time send question: <answer>.`
@@ -3270,6 +3285,7 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - info `Upload: the site has no start state for '<b.Segment.Id>' - queued it.`
 - info `Upload: the website deleted <runs> runs and <attempts> attempts of this runner.`
 - info `Upload: the website moved this install's runs to its random runner id <to> (no longer Steam-based).`
+- info `Upload: this website takes no packed runs yet - sent as text until the game restarts.`
 - warning `Upload: token refused (401); uploads paused. <PendingCount> run file(s) wait.`
 - warning `Upload: website sign-in not made: <..>.`
 - warning `Upload: website sign-in not opened - <ex.Message>`
