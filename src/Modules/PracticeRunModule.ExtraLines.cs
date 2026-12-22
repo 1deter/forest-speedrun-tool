@@ -277,7 +277,11 @@ namespace ForestOverlay.Modules
                 }
                 if (e - s < 2) continue;
                 int idx; float u, d; Vector3 p;
-                if (!LineAim.Nearest(pts, s, e, eye, fwd, right, up, near, out idx, out u, out p, out d)) continue;
+                // The lines are drawn LineDrop under their points (at the feet): the eye as far
+                // over them is the same aim, and the place found is moved down onto the drawn line.
+                Vector3 over = new Vector3(eye.x, eye.y + _lines.LineDrop, eye.z);
+                if (!LineAim.Nearest(pts, s, e, over, fwd, right, up, near, out idx, out u, out p, out d)) continue;
+                p.y -= _lines.LineDrop;
                 float px = d * k;
                 _xAimPos[i] = p;
                 _xAimPx[i] = px;

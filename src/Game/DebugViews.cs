@@ -960,6 +960,12 @@ namespace ForestOverlay.Game
         public Vector3[] FailedLine;
         public int FailedCount;
 
+        /// How far under their points the run lines are drawn (metres): the
+        /// live lines GhostBody.LineDrop, from the recorded capsule centre
+        /// to just over the feet; the preview's are on its ground already (0).
+        /// The ghost's marker stands on the line; the figure has its own feet.
+        public float LineDrop;
+
         public bool HasGhost;
         public Vector3 GhostPosition;
 
@@ -1115,13 +1121,14 @@ namespace ForestOverlay.Game
             LastPoints = 0;
             _ribbon.Begin();
 
+            float drop = LineDrop;
             AddLine(ReferenceLine, ReferenceStart, ReferenceCount, Faded(ReferenceColour, ReferenceOpacity),
-                    BySpeed ? ReferenceSpeeds : null);
+                    BySpeed ? ReferenceSpeeds : null, drop);
             for (int x = 0; x < ExtraN && x < ExtraLine.Length; x++)
-                AddLine(ExtraLine[x], 0, ExtraCount[x], Faded(ExtraColours[x % ExtraColours.Length], ExtraOpacity));
-            AddLine(CurrentLine, 0, CurrentCount, Faded(CurrentColour, Opacity));
-            AddLine(FailedLine, 0, FailedCount, Faded(FailedColour, Opacity));
-            AddLine(PathWindow, 0, PathCount, PathColour);
+                AddLine(ExtraLine[x], 0, ExtraCount[x], Faded(ExtraColours[x % ExtraColours.Length], ExtraOpacity), null, drop);
+            AddLine(CurrentLine, 0, CurrentCount, Faded(CurrentColour, Opacity), null, drop);
+            AddLine(FailedLine, 0, FailedCount, Faded(FailedColour, Opacity), null, drop);
+            AddLine(PathWindow, 0, PathCount, PathColour, null, drop);
 
             if (HasGhost)
             {
@@ -1135,7 +1142,7 @@ namespace ForestOverlay.Game
                 {
                     // A small upright marker reads better than a dot at
                     // distance, and shows height difference at a glance.
-                    MarkerLines(GhostPosition, 0.45f, 1.8f);
+                    MarkerLines(new Vector3(GhostPosition.x, GhostPosition.y - drop, GhostPosition.z), 0.45f, 1.8f);
                     for (int i = 0; i < _marker.Length; i += 2) AddLine(_marker, i, i + 2, ghost);
                 }
             }
@@ -1170,16 +1177,17 @@ namespace ForestOverlay.Game
 
         /// One polyline into the meshes: its strips (Data/RibbonPath), a row
         /// of six vertices per point (Game/RibbonMesh).
-        private void AddLine(Vector3[] points, int start, int count, Color colour) { AddLine(points, start, count, colour, null); }
+        private void AddLine(Vector3[] points, int start, int count, Color colour) { AddLine(points, start, count, colour, null, 0f); }
 
         /// `speeds` (index-aligned with points, or null): the colour's red,
         /// green and blue follow SpeedRamp per point, the alpha stays.
-        private void AddLine(Vector3[] points, int start, int count, Color colour, float[] speeds)
+        /// `drop`: drawn that many metres under the points (LineDrop).
+        private void AddLine(Vector3[] points, int start, int count, Color colour, float[] speeds, float drop)
         {
             if (points == null || count - start < 2) return;
 
             _path.Clear();
-            _path.Add(points, speeds, start, count);
+            _path.Add(points, speeds, start, count, drop);
             LastPoints += _path.Count;
 
             Color32 full = colour;

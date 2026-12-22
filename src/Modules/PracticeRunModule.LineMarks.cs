@@ -76,6 +76,7 @@ namespace ForestOverlay.Modules
                             _markT[i] = float.NaN;
                             hint = 0;
                         }
+                        p.y -= GhostBody.LineDrop;   // on the line, drawn at the feet
                         _lines.MarkerPos[i] = p;
                         _markDelta[i] = float.NaN;
                         _markSeg[i] = float.NaN;

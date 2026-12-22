@@ -34,6 +34,10 @@ const FOLLOW_HEAD = 1.2, WALL_GAP = 0.4, MIN_FOLLOW = 0.8, FOLLOW_LOW = 4;
 const ORDER = { terrain: 0, sea: 1, zone: 2, line: 3, xray: 4, ghost: 5, label: 6 };
 
 const P = (x, y, z) => new THREE.Vector3(x, y, -z);
+// A run's line is drawn just over the runner's feet, as in the game (the
+// author, 2026-12-22): a path point is the centre of the player's capsule,
+// the feet 2.35 m under it, the line 0.12 m over them (Data/GhostBody.LineDrop).
+const LINE_DROP = 2.23;
 
 // --- fat lines -----------------------------------------------------------------
 // One quad per path segment, widened on screen (WebGL draws 1 px lines only).
@@ -91,8 +95,8 @@ function lineMesh(path, color, xray) {
   const data = new Float32Array(n * 8);
   for (let i = 0; i < n; i++) {
     const a = path[i], b = path[i + 1], o = i * 8;
-    data[o] = a[1]; data[o + 1] = a[2]; data[o + 2] = -a[3];
-    data[o + 3] = b[1]; data[o + 4] = b[2]; data[o + 5] = -b[3];
+    data[o] = a[1]; data[o + 1] = a[2] - LINE_DROP; data[o + 2] = -a[3];
+    data[o + 3] = b[1]; data[o + 4] = b[2] - LINE_DROP; data[o + 5] = -b[3];
     data[o + 6] = a[0]; data[o + 7] = b[0];
   }
   const g = new THREE.InstancedBufferGeometry();

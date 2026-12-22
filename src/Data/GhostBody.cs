@@ -18,6 +18,15 @@ namespace ForestOverlay.Data
         public const float Height = 4.7f;
         public const float FeetBelow = Height * 0.5f;
 
+        /// The run lines are drawn at the feet, LineAbove over them (the
+        /// author, 2026-12-22: at the capsule's centre they sat by the
+        /// camera and got in the way). Crouched the feet stay at FeetBelow
+        /// (the 3 m capsule's centre is -0.85; game-notes *The axe ground
+        /// smash*). LineAbove keeps the line off the ground, as the Views
+        /// preview's sample path (PreviewRigMath.PathWorld).
+        public const float LineAbove = 0.12f;
+        public const float LineDrop = FeetBelow - LineAbove;
+
         /// The horizontal speed at which the game's `overallSpeed` reads 1
         /// (live: 6.4 m/s = 1.12, 12.8 m/s = 2.24).
         public const float SpeedUnit = 5.71f;

@@ -3037,3 +3037,17 @@ finish counts as a new best.
   becomes the panel at 0%. The one difference: the current split's band
   is the panel's yellow, not dark. Replaces the first of the two
   transparent layouts of 2026-12-13; COMPACT stays.
+
+## Run lines at the feet (author, 2026-12-22, project chat)
+
+"Run lines should be drawn at the feet rather than the middle of the
+torso, otherwise they ... get in the way during a run as they're too close
+to the player's camera." Every run line - the comparison's, your own, the
+failed run's, the extra runs', a replay's and its trajectory stretch - and
+the checkpoint dots and the ghost's marker are drawn 0.12 m over the feet
+(`GhostBody.LineDrop`, 2.23 m under the recorded capsule centre; the
+crouched capsule keeps its feet there too). Only the drawing moves: what is
+recorded, and the timing, zones and comparisons computed from it, are as
+before, so old recordings draw at the feet as well. The website's 3D view
+draws its lines the same way (`map3d.js` `LINE_DROP`); its ghost ball stays
+at the recorded place.

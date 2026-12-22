@@ -115,6 +115,7 @@ namespace ForestOverlay.Modules
             _lineHost.hideFlags = HideFlags.HideAndDontSave;
             Object.DontDestroyOnLoad(_lineHost);
             _lines = _lineHost.AddComponent<RunLineBehaviour>();
+            _lines.LineDrop = GhostBody.LineDrop;   // at the feet, not by the camera (author, 2026-12-22)
 
             // Finished runs to the website (Modules/RunUploadModule).
             _upload = Host.Find<RunUploadModule>();
