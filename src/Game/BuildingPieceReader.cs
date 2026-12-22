@@ -16,7 +16,7 @@ namespace ForestOverlay.Game
     // IL (2026-12-22, TheForest.Buildings.Creation): the *Architect classes
     // make them in CreateStructure(bool isRepair), one frame after the
     // finished building was made; at its return the logs are under the
-    // building's own transform. Logs are stretched and some are children of
+    // building's own transform (stairs, docks: a moment later, BuildWatch). Logs are stretched and some are children of
     // others, so a piece is read from its matrix, not from its transform's
     // own numbers. No log's mesh is ever replaced; finished ones keep their
     // prefab's material.

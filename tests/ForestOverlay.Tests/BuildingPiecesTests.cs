@@ -34,6 +34,18 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ALaterReadReplacesTheFirstInTheSameObject()
+        {
+            BuildingPieces first = Wall(1), later = Wall(5);
+            first.Take(later);
+            later.Clear();
+            Assert.Equal(5, first.Items.Count);
+            Assert.Equal(2, first.Meshes.Count);
+            first.Take(first);
+            Assert.Equal(5, first.Items.Count);
+        }
+
+        [Fact]
         public void PiecesRoundTripWithTheirBuilding()
         {
             Attempt back = AttemptFormat.Parse(AttemptFormat.Write(With(Wall(5), null, Wall(1))).Split('\n'));

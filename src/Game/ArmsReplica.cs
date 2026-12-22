@@ -204,9 +204,21 @@ namespace ForestOverlay.Game
             if (_leftHeld == null || Anim.layerCount <= LeftArmLayer) return;
             // A layer that was off in the recording has no state to go by, so
             // the holder is on and the recorded slots alone say what shows (SetHeld).
-            bool on = layers.Length <= LeftArmLayer || layers[LeftArmLayer].Hash == 0 ||
-                      !(Anim.GetCurrentAnimatorStateInfo(LeftArmLayer).tagHash == _idleTag ||
-                        (Anim.IsInTransition(LeftArmLayer) && Anim.GetNextAnimatorStateInfo(LeftArmLayer).tagHash == _idleTag));
+            // Only the recorded states count: the copy's controller also starts
+            // fades of its own (its parameters are not the run's), and one to
+            // idling hid run 527's lighter all along (live 2026-12-22, 11634c05).
+            bool on = true;
+            if (layers.Length > LeftArmLayer && layers[LeftArmLayer].Hash != 0)
+            {
+                ForestOverlay.Data.AnimLayerState s = layers[LeftArmLayer];
+                AnimatorStateInfo now = Anim.GetCurrentAnimatorStateInfo(LeftArmLayer);
+                if (now.fullPathHash == s.Hash && now.tagHash == _idleTag) on = false;
+                else if (s.Next != 0 && Anim.IsInTransition(LeftArmLayer))
+                {
+                    AnimatorStateInfo next = Anim.GetNextAnimatorStateInfo(LeftArmLayer);
+                    if (next.fullPathHash == s.Next && next.tagHash == _idleTag) on = false;
+                }
+            }
             if (_leftHeld.gameObject.activeSelf != on) _leftHeld.gameObject.SetActive(on);
         }
 

@@ -1071,6 +1071,9 @@ meshes are never replaced, only blueprints change materials.
 - **Finished**: `Build` in frame N, `CreateStructure(false)` in N+1; the logs
   are then under the building's transform. It also runs for a loaded save
   and, with true, for a repair.
+  Stairs, docks, coasters and cranes put their logs' root under the
+  building only after it returns (`OnDeserialized`, IL; stairs live
+  2026-12-22, 11634c05).
 - **A placed wall / fence / path** (`WallArchitect` and its subclasses):
   `OnPlaced` makes one `*ChunkArchitect` object per segment a frame later,
   each with its own `Craft_Structure` (`_type` None); each runs
@@ -1809,7 +1812,9 @@ the live player wears (a run file holds no clothes or face).
   layer 3's state, or the one it fades to, has the tag `idleHash` (not while
   skinning or in an endgame scene), else on. A copy must do it itself
   (T-0977, live in 89e244a2 `tasks/notes/pc-2026-12-22n-tester2/run.md`: the copy kept it off, so a run with a lighter showed an
-  empty raised fist).
+  empty raised fist). It must go by the recorded states: the copy's own
+  controller keeps starting a fade from `lighterIdle` to an idle state
+  (live 11634c05).
 - **See-through copies fail** (live 2026-12-22): against the day sky and
   water nothing of them is drawn, and `Transparent/Diffuse` multiplies a
   cutout's alpha (hair: `Lux/Human/Hair Deferred`, `_Cutoff` 0.239, mean

@@ -38,6 +38,15 @@ namespace ForestOverlay.Data
 
         public void Clear() { Meshes.Clear(); Items.Clear(); }
 
+        /// `other`'s pieces in place of its own (a run holds on to this object).
+        public void Take(BuildingPieces other)
+        {
+            if (ReferenceEquals(other, this)) return;
+            Clear();
+            Meshes.AddRange(other.Meshes);
+            Items.AddRange(other.Items);
+        }
+
         /// False when it is full or the mesh has no name.
         public bool Add(string mesh, Vector3 p, Vector3 euler, Vector3 scale)
         {
