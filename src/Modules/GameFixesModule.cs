@@ -34,6 +34,7 @@ namespace ForestOverlay.Modules
         private ConfigEntry<bool> _pathPoolFix;
         private PerfPatches _perf;
         private ConfigEntry<bool> _limitCores;
+        private ConfigEntry<bool> _holdCam;
         private string _coresNote = "";
         private string _coresOffNote = "Can raise the frame rate on processors with many cores.";
         // Its own watcher, so the prune runs in a profile without
@@ -47,6 +48,12 @@ namespace ForestOverlay.Modules
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
+            // The entry first: the declared row below takes it (T-1020).
+            _holdCam = ctx.Config.Bind("Performance", "KeepCameraOnInInventory", false,
+                "Keep the world camera drawing the ground (hidden behind the inventory) while the inventory is open, so " +
+                "closing it does not make the game rebuild the grass (a ~130 ms freeze on a close after a short wait). " +
+                "Only which camera draws changes; nothing in the game's state.");
+            DeclareSettings(ctx.Settings);
 
             // Two worker threads the game leaves running every load
             // (game-notes "The load leak"). Memory only - no gameplay
@@ -83,11 +90,33 @@ namespace ForestOverlay.Modules
                 "thread and waking them all costs frame time; on an 8-core processor this gave 30-40% more frames. Only " +
                 "Windows' scheduling changes, nothing in the game. Does nothing on a processor with " + Data.CoreMask.Cores +
                 " cores or fewer.");
+            ctx.Settings.Claim("perf.cores", _limitCores);   // its declared row is its search row (T-0958)
+            // T-1020: opt-in, off (moves frame timing: for the speedrun.com moderators to rule on).
+            InventoryCamHold.Enabled = _holdCam.Value;
+            InventoryCamHold.Install(ctx.Log, OverlayPlugin.PluginGuid);
             ProcessCores.Read();
             if (ProcessCores.Usable > 0 && ProcessCores.Usable <= Data.CoreMask.Cores)
                 _coresOffNote = "Nothing to limit: only " + ProcessCores.Usable + " cores.";
             ApplyCores();
         }
+
+        // T-0797: the runner's opt-in core limit (author 2026-12-17), the one performance
+        // switch runners see (decisions.md *No Performance page*); declared once (T-0954).
+        private void DeclareSettings(SettingsRegistry settings)
+        {
+            settings.Tick(this, Data.SettingGroups.Performance, 10, "perf.cores", "Use " + Data.CoreMask.Cores + " processor cores", CoresNow, CoresSet)   // logs itself
+                    .NoteWhen(CoresNoteNow);   // off: what it is for; on: what it did
+            settings.Tick(this, Data.SettingGroups.Performance, 20, "perf.invcam", "No freeze when closing the inventory", _holdCam)
+                    .Tip(HoldCamTip);
+        }
+
+        private static readonly GUIContent HoldCamTip = new GUIContent(
+            "Closing the inventory can freeze the game for about an eighth of a second. On: the world camera keeps " +
+            "drawing the ground, hidden behind the inventory, so the grass is not rebuilt.");
+
+        private bool CoresNow() { return CoresOn; }
+        private void CoresSet(bool on) { if (CoresOn != on) ToggleCores(); }
+        private string CoresNoteNow() { return CoresNote; }
 
         /// The core limit's switch (Settings > GENERAL) and its note under it.
         public bool CoresOn { get { return _limitCores != null && _limitCores.Value; } }
@@ -123,6 +152,8 @@ namespace ForestOverlay.Modules
             bool finished = _loads.Tick();
             _prune.Observe(_loads.InLoad);
             if (finished) PruneAfterLoad();
+            if (_holdCam != null) InventoryCamHold.Enabled = _holdCam.Value;
+            InventoryCamHold.Tick();
             _perf.Tick(Ctx.Player, Ctx.Events);
         }
 

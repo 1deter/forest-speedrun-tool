@@ -63,7 +63,7 @@ namespace ForestOverlay.Core
         public bool HudVisible = true;
 
         /// The game's world is not on screen (a load, the new-game start's
-        /// black cover, the title screen; Data/HudGate): Plugin.OnGUI sets it
+        /// cover, the title screen; Data/HudGate): Plugin.OnGUI sets it
         /// each pass and draws none of the HUD's ordinary pieces (T-0604).
         public bool WorldHidden;
 
@@ -122,6 +122,7 @@ namespace ForestOverlay.Core
             _hud.Settings = new HudSettings(ctx.Config);
             _hud.Settings.Log = ctx.Log;
             _hud.Widgets = new HudWidgets(ctx.Config, _hud.Settings, ctx.ConfigDirectory, ctx.Log);
+            _hud.Widgets.Declare(ctx.Settings);
             ProfileEntry = ctx.Config.Bind("General", "Profile", ModuleProfile.Practice,
                 "Which modules load. Practice: every tool (the default). Race: only the run file's modules " +
                 "(run mode, the timer, uploads, the game fixes) - no practice or developer tools and none of their patches. " +
@@ -323,9 +324,8 @@ namespace ForestOverlay.Core
                 finally { _ctx.Config.SaveOnConfigSet = saveEach; }
                 _ctx.Log.LogInfo("Fresh slate: the HUD, timer and finish screen back to the default look, " + keys + " key setting(s) back to default" +
                                  (kept != null ? "; the old HUD profiles are in " + kept : "") + ".");
-                // One toast at a time: one already up (the practice file's
-                // version) keeps its place; the log has this one.
-                if (!_ctx.Notice.Active) _ctx.Notice.Show(NoticeKind.Happened, "NEW LOOK", FreshSlateWhy, 10f);
+                // Under the practice file's version notice, when that waits too (up to three stack).
+                _ctx.Notice.Show(NoticeKind.Happened, "NEW LOOK", FreshSlateWhy, 10f);
             }
             stamp.Value = FreshSlate.Current;   // saves the file (the keys with it)
         }
@@ -357,6 +357,7 @@ namespace ForestOverlay.Core
         private void Disable(OverlayModule m, string where, Exception ex)
         {
             if (!_failed.Contains(m)) _failed.Add(m);
+            _ctx.Settings.OwnerFailed(m);   // its Settings rows go with it (T-0954)
             if (ReferenceEquals(_ctx.RunsTabOwner, m)) _ctx.RunsTabOwner = null;   // the run file's Runs tab takes over
             _ctx.Log.LogError("Module '" + m.Id + "' disabled after throwing in " + where + ": " + ex);
         }
@@ -490,6 +491,7 @@ namespace ForestOverlay.Core
             // keyboardControl counts only with the window open: a stale id with it closed is no box (T-0576);
             // a box outside the window says it is typing itself (HotkeyMap.HoldTyping).
             bool windowOpen = AnyPanelOpen();
+            if (windowOpen || PauseOverMode()) _panelFrame = Time.frameCount;
             _hotkeys.Dispatch(windowOpen, windowOpen && (GUIUtility.keyboardControl != 0 || Dropdown.AnyOpen || MenuRows.TypingNow));   // a boxless value typing (T-0773)
 
             double tickTotal = 0.0;
@@ -539,6 +541,8 @@ namespace ForestOverlay.Core
                 StallWatch.At(StallWatch.Hook.Update, -1);
             }
             _perf.Frame(tickTotal, _ctx.Player.Found);
+            try { _ctx.Perf.Frame(_ctx); }
+            catch (Exception ex) { Lifecycle.Fail("PerfFeed.Frame", ex); }
             _hud.Widgets.FlushProfile();
 
             // During a run a window lives over the pause menu: closing the
@@ -549,6 +553,7 @@ namespace ForestOverlay.Core
             // Only while a player exists: at the title screen there is no
             // one to hold, and the menu owns the input states itself.
             bool panel = AnyPanelOpen();
+            if (panel || PauseOverMode()) _panelFrame = Time.frameCount;
             bool panelHold = panel && AnyPanelWantsPlayerLock();
             bool moduleHold = AnyModuleHoldsPlayer();
             bool keepHold = AnyModuleHoldsPlayerKeepInput();
@@ -836,6 +841,19 @@ namespace ForestOverlay.Core
         }
 
         // ------------------------------------------------------------------
+        // The last frame a panel, or the game's pause menu over a mode, was open (Update's start and end).
+        private int _panelFrame = -10;
+
+        private bool PauseOverMode() { return AnyModeOn() && MenuClose.PauseMenuOpen(); }
+
+        /// Esc for the in-world mode that is on (ESC DONE): never the press that closed the overlay
+        /// over it. The window closes in the same frame the key goes down, so a mode that asked only
+        /// "is it closed?" ended with it (T-0451, PC check 2026-12-22).
+        public bool ModeEscDown()
+        {
+            return ModeEsc.EndsMode(Input.GetKeyDown(KeyCode.Escape), _panelFrame, Time.frameCount);
+        }
+
         private void ApplyPlayerLock()
         {
             if (_ctx.Bridge == null) return;

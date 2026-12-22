@@ -2,6 +2,121 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-22 (merge thread, batch 34)
+
+- **2026-12-22 (project mode: merge thread, batch 33; v0.24.489
+  pre-release, .442-.489 wait for the promote):** v0.24.488 smoke passed
+  (T-1104). Released PRs 108 with 103 (run 10 / 11 fixes, the splits file
+  cut), 117 (player model, real buildings in replays), 122, 124, 127
+  (replay: actions blocked, WATCH from the title, no harm), 123, 121, 126;
+  the combined build passed in game. Known: I-0349 / I-0350 (WATCH over the
+  inventory / book), I-0352, I-0353. Still owed in game: T-1038 with a real
+  Esc key and at the title, T-1042 at night, T-1068's three rows that need a
+  board with runs. Next: PR 119 (enemies in replays). Parked: docs/tasks.md.
+
+## Moved out 2026-12-22 (merge thread, batch 33)
+
+- **2026-12-22 (project mode: merge thread, batch 32; v0.24.488
+  pre-release, .442-.488 wait for the promote):** released PRs 115 (T-1073
+  timer backdrop), 118 (T-0975 replay world), 120 (T-0971 replay keys), 105
+  with 106 (T-0451 noclip, fullbright, Go to; T-1068 shorter texts), and
+  main's PRs 107, 114, 101. All passed in game; the post-release smoke is
+  the newest *Post-release smoke* task. Still owed in game: T-1038 with a
+  real Esc key and at the title, T-1042 at night, T-1068's three rows that
+  need a board with runs. Next: PR 108 (with 103) after it merges this main,
+  PRs 117, 119, 121. Parked: docs/tasks.md.
+
+## Moved out 2026-12-22 (merge thread, batch 32)
+
+- **2026-12-22 (project mode: merge thread, batch 31; v0.24.487
+  pre-release, .442-.487 wait for the promote):** on main, not released:
+  PR 107 (T-1046 / T-1047 quick load, T-1063 stagger, T-1067 blueprint
+  prompts), PR 114 (T-1072 cave black boxes, one-shape filter; no screen
+  yet), PR 101 (T-1038 Esc while typing, T-1045 finish caps), PRs 110 / 112
+  (two testers); all passed in game. Still owed in game: T-1038 with a real
+  Esc key and at the title, T-1042 at night, e2e runmode. The next release
+  waits for PRs 105, 106, 115. Also open: 103, 108. Parked: docs/tasks.md.
+
+## Moved out 2026-12-22 (merge thread, batch 31)
+
+- **2026-12-22 (project mode: merge thread, batch 30; v0.24.487
+  pre-release, .442-.487 wait for the promote):** v0.24.487 smoke passed
+  (T-1062), the author's split runner ids are joined (T-1059). On main, not
+  released: PR 107 to 88a778ee (T-1046 quick load hitches, T-1047 held
+  items; passed in game), PRs 110 / 112 (T-1060, T-1065: two testers side by
+  side). The next release waits for PR 107's stagger fix (T-1063) and PRs
+  105 / 106 in game. Also open: PRs 101, 103, 108. Parked: docs/tasks.md.
+
+## Moved out 2026-12-22 (merge thread, batch 30)
+
+- **2026-12-22 (project mode: merge thread, batch 29; v0.24.487
+  pre-release, .442-.487 wait for the promote):** merged PR 104 (plane axe
+  at a new-game start; its T-1046 is now T-1061, PR 107 keeps T-1046) and
+  PR 109 (T-1059, one runner across reinstalls; the site deploys), tester
+  notes l4gle8 / sd04py. Owed on the PC: tag and smoke (T-1062), the live
+  look at T-1059, then joining the author's split runner ids. PRs 101, 103,
+  105-108, 110 wait for the game. Parked: docs/tasks.md.
+
+## Moved out 2026-12-22 (merge thread, batch 29)
+
+- **2026-12-20 (project mode: merge thread, batch 28; v0.24.486
+  pre-release, .442-.486 wait for the promote):** merged PR 101 to c57d3315
+  (T-1042 both tint cubes; the branch's later T-1038 commits wait for the
+  game) and tester notes yry6iq (v0.24.485 smoke T-1041 passed). Tag and
+  smoke (T-1043) from the PC tester. Parked: docs/tasks.md. Next: the
+  coordinator's next runs.
+
+## Moved out 2026-12-20 (merge thread, batch 28)
+
+- **2026-12-20 (project mode: merge thread, batch 27; v0.24.485
+  pre-release, .442-.485 wait for the promote):** merged PR 95 (T-1010
+  speedrun.com send; site endpoint deploys) and PR 93 to 59d6c0eb (T-1030
+  tint pictures, T-0996 game sliders), tester notes n966il / yry6iq. PR 95's
+  I-0288 renumbered to I-0341. Filed T-1038 / T-1039 (pause Esc, slider
+  keys / pad); Runs tab send recheck is T-1036. Tag and smoke (T-1041) from the PC tester.
+  Parked: docs/tasks.md. Next: the coordinator's next runs.
+
+## Moved out 2026-12-20 (merge thread, batch 27)
+
+- **2026-12-20 (project mode: merge thread, batch 26; v0.24.484
+  pre-release, .442-.484 wait for the promote):** merged PR 93 up to
+  acb603a1 (the author's QA fixes of v0.24.482: T-0973..T-1027, checker
+  and tester passed); PR 93 stays open for T-1030 and later. T-1031 owns
+  the lint-baseline commit. PR 95 still in check. Tag and smoke (T-1032)
+  from the PC tester. Parked: docs/tasks.md. Next: the coordinator's next
+  runs; docs/areas/cloud.md.
+
+## Moved out 2026-12-20 (merge thread, batch 26)
+
+- **2026-12-20 (project mode: merge thread, batch 25; v0.24.483
+  pre-release, .442-.483 wait for the promote):** merged PR 88 (T-0955..
+  T-0958 settings registry pages, T-0964 two-column split), PR 91 (T-0967
+  CPU / graphics split in perf data, site admin) and PR 92 (T-0969 Edit HUD
+  ESC cap). Inbox clashes renumbered (PR 91's I-0288 to I-0290, PR 92's
+  I-0288 / I-0289 to I-0291 / I-0292). PR 93, PR 95 still in check. Site
+  deploys. Tag and smoke from the PC tester.
+
+## Moved out 2026-12-20 (merge thread, batch 25)
+
+- **2026-12-19 (project mode: merge thread, batch 24; v0.24.482
+  pre-release, .442-.482 wait for the promote):** merged PR 87 (T-0954
+  settings registry foundation, T-0960 GENERAL two columns, T-0962 /
+  T-0963), PR 84 (T-0949 cover shows the loading screen), PR 85 (T-0532
+  Full load keeps layer rocks) and PR 89 (T-0953 runner performance
+  sampling, site admin Performance tab). Tag and smoke (T-0968) from the PC
+  tester.
+
+## Moved out 2026-12-19 (merge thread, batch 24)
+
+- **2026-12-19 (project mode: merge thread, batch 23; v0.24.481
+  pre-release, .442-.481 wait for the promote):** merged PR 81 (T-0946
+  flaky ClockText test, per-thread buffer) and PR 82 (T-0947 mouse look
+  held under the new-game start's cover), plus the tester notes (PR 81 /
+  82 checks, T-0533, T-0614 Round 7, T-0791 / T-0792 closed: the opening's
+  x3 fast-forward stays, author 2026-12-19, a note on the moderators'
+  page via T-0483). Tag and smoke (T-0948) from the PC tester. Parked:
+  docs/tasks.md. Next: the coordinator's next runs; docs/areas/cloud.md.
+
 ## Moved out 2026-12-19 (merge thread, batch 23)
 
 - **2026-12-18 (project mode: merge thread, batch 22; v0.24.480

@@ -3,6 +3,7 @@
     python scripts/tests/test_tasks.py
 """
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -53,6 +54,19 @@ class ParseDump(unittest.TestCase):
         self.assertEqual(T.branch_floor({}), 0)
         self.assertEqual(T.new_id([task("T-0007")], T.branch_floor(elsewhere)), "T-0012")
         self.assertEqual(T.new_id([task("T-0012")], 9), "T-0013")
+
+    def test_the_branches_files_are_read_from_one_git_answer(self):
+        # `git cat-file --batch` (T-1054): a file, a branch with none, a file with a merge leftover, a file
+        good = json.dumps(task("T-0001", title="caf\u00e9"), ensure_ascii=False).encode("utf-8") + b"\n\n"
+        more = good + json.dumps(task("T-0002")).encode("utf-8") + b"\n"
+        bad = good + b"<<<<<<< HEAD\n"
+        data = b"".join([b"aa blob %d\n" % len(good), good, b"\n", b"b:tasks/tasks.jsonl missing\n",
+                         b"cc blob %d\n" % len(bad), bad, b"\n", b"dd blob %d\n" % len(more), more, b"\n"])
+        got = T._parse_batch(["a", "b", "c", "d"], data)
+        self.assertEqual({r: sorted(ts) for r, ts in got.items()},
+                         {"a": ["T-0001"], "b": [], "c": [], "d": ["T-0001", "T-0002"]})
+        self.assertEqual(got["d"]["T-0001"]["title"], "caf\u00e9")
+        self.assertEqual(T._parse_batch(["a"], b""), {"a": {}})
 
     def test_a_task_worked_on_another_branch_is_not_started_again(self):
         ts = [task("T-0001"), task("T-0002")]

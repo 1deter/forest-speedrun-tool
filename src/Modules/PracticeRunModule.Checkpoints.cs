@@ -50,11 +50,6 @@ namespace ForestOverlay.Modules
         private bool[] _cpRowUsable = new bool[0];
         private int _cpRows;
         private string _cpBuiltFor = "";
-        private readonly GUIContent _cpNote = new GUIContent(
-            "Captures a Quick-load state each time a practice run reaches a checkpoint, for Restart from checkpoint. " +
-            "Each capture is a short hitch in the run that takes it (tens to hundreds of ms; the log line says how long) - " +
-            "leave it off for attempts you care about. Never in run mode. A run restarted from a checkpoint is practice: " +
-            "never a PB, but the segments it runs can be golds.");
         private readonly GUIContent _cpStatus = new GUIContent("");
         private readonly GUIContent _cpHeader = new GUIContent("");
 
@@ -181,9 +176,9 @@ namespace ForestOverlay.Modules
         private void RestartFromCheckpoint(int index)
         {
             if (Ctx.Run.Refuse("savestates", "restart from checkpoint")) { CheckpointMessage(Ctx.Run.RefusedText("Restart from checkpoint")); return; }
-            if (_timer.Segment == null) { CheckpointMessage("Go to a timed segment first."); return; }
-            if (_savestates == null) { CheckpointMessage("No savestate module."); return; }
-            if (_cpRestoring || _savestates.Busy) { CheckpointMessage("A savestate action is still running."); return; }
+            if (_timer.Segment == null) { CheckpointMessage("Pick a timed spot first."); return; }
+            if (_savestates == null) { CheckpointMessage("Savestates not available."); return; }
+            if (_cpRestoring || _savestates.Busy) { CheckpointMessage("Still busy."); return; }
 
             string error;
             CheckpointState st = _savestates.ReadCheckpointState(_timer.Segment, index, out error);
@@ -204,7 +199,7 @@ namespace ForestOverlay.Modules
             Segment seg = _timer.Segment;
             _cpRestoring = true;
             _cpLast = index;
-            _cpStatus.text = "Restoring checkpoint " + (index + 1) + "...";
+            _cpStatus.text = "";   // the load is on screen; only a failure is said (T-1068)
             Ctx.Log.LogInfo("Run '" + seg.Id + "': restoring checkpoint " + (index + 1) + "/" + seg.Checkpoints.Count + "'s state (captured " +
                             st.CapturedUtc.ToString("yyyy-MM-dd HH:mm:ss") + " UTC, clock " + Format(st.ResumeAt) + ").");
             _savestates.RestoreCheckpointState(seg, index, delegate(string err)
@@ -238,7 +233,7 @@ namespace ForestOverlay.Modules
 
             BeginRestartHold("checkpoint " + (st.Index + 1), true);
             if (!_restartHold.Holding) _timer.Status = "running from checkpoint " + (st.Index + 1) + "/" + _timer.Segment.Checkpoints.Count + " at " + Format(st.ResumeAt);
-            _cpStatus.text = "Running from checkpoint " + (st.Index + 1) + " (clock " + Format(st.ResumeAt) + ") - practice, never a PB.";
+            _cpStatus.text = "";
             Ctx.Log.LogInfo("Run '" + _timer.Segment.Id + "': resumed from checkpoint " + (st.Index + 1) + "/" + _timer.Segment.Checkpoints.Count +
                             " at " + Format(st.ResumeAt) + " - practice: not saved as a run, its live segments can be golds.");
         }
@@ -310,11 +305,10 @@ namespace ForestOverlay.Modules
                 _cpRowUsable[i] = true;
                 _cpUsable.Add(i);
                 string when = RunDates.WhenUtc(st.CapturedUtc, now);
-                _cpLines[i].text = name + ": clock " + Format(st.ResumeAt) + (when.Length > 0 ? ", captured " + when : "") +
+                _cpLines[i].text = name + ": " + Format(st.ResumeAt) + (when.Length > 0 ? ", " + when : "") +
                                    (i == _cpLast ? "  (the hotkey's)" : "");
             }
-            _cpHeader.text = "Checkpoint states: " + _cpUsable.Count + " of " + cps + " captured" +
-                             (_cpUsable.Count == 0 && !_cpCapture.Value ? " - tick Capture at checkpoints and run the segment." : ".");
+            _cpHeader.text = _cpUsable.Count == 0 ? "No states yet." : _cpUsable.Count + " of " + cps + " states";
         }
 
     }

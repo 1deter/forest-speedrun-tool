@@ -238,6 +238,8 @@ namespace ForestOverlay.Modules
         // --- the TIMES page's tables ----------------------------------------------------------------
         private sealed class SplitLine
         {
+            public readonly GUIContent NameShown = new GUIContent("");   // Name cut to its column (MeasureColumns)
+            public int NameSize;
             public readonly GUIContent Name = new GUIContent(""), Best = new GUIContent(""), Last = new GUIContent(""), Delta = new GUIContent("");
             public int Ahead;   // delta: -1 faster, 1 slower, 0 none
             public bool Gold;   // BEST is the best segment too
@@ -292,7 +294,6 @@ namespace ForestOverlay.Modules
         private bool[] _tKept = new bool[0], _tPinned = new bool[0];
         private float[] _tDur = new float[0];
         private int[] _tGroup = new int[0];
-        private readonly HashSet<string> _pinNames = new HashSet<string>();
 
         // the column places, measured in the draw when a build or a width changed
         private bool _colsStale = true;
@@ -511,6 +512,11 @@ namespace ForestOverlay.Modules
             _splitsAreGolds = true;
         }
 
+        private readonly GUIContent _cutScratch = new GUIContent("");
+        private int _cutSize;
+        private Func<string, float> _cutWidth;
+        private float CutWidth(string s) { _cutScratch.text = s; return MenuRows.Width(_cutScratch, _cutSize, false); }
+
         /// The columns' places for the tables at width `w`: each content's widest text (heading or cell), the
         /// mock's gaps (34 px, the last column's content ends 10 px inside the edge).
         private void MeasureColumns(float w)
@@ -532,6 +538,18 @@ namespace ForestOverlay.Modules
             }
             _spGap[0] = _spGap[1] = _spGap[2] = ColGap;
             ColumnLayout.Place(_spW, _spGap, sn, 0f, w, MenuRows.BandPad, _spX);
+            // a name its column cannot hold at the smallest size is cut with "..." (1024x768: it ran into BEST)
+            float nameW = _spX[1] - ColGap;
+            for (int i = 0; i < _splitCount; i++)
+            {
+                SplitLine l = _splitLines[i];
+                string name = l.Name.text ?? "";
+                l.NameShown.text = name;
+                l.NameSize = MenuRows.FitSize(l.NameShown, TdSize, nameW);
+                _cutSize = l.NameSize;
+                if (_cutWidth == null) _cutWidth = CutWidth;
+                l.NameShown.text = TextCut.NumberedEllipsis(name, nameW, _cutWidth);
+            }
 
             // ATTEMPTS: attempt, TIME, DELTA, the ring / dot
             LineSet set = _keptView ? _keptSet : _allSet;
@@ -579,7 +597,7 @@ namespace ForestOverlay.Modules
                 SplitLine line = _splitLines[_splitFirst + n];
                 float ry = y + n * TdH;
                 MenuRows.Fill(new Rect(x, ry, a.width, MenuRows.Px), MenuRows.Line);
-                MenuRows.Text(new Rect(x, ry, nameW, TdH), line.Name, MenuRows.FitSize(line.Name, TdSize, nameW), TextAnchor.MiddleLeft, MenuRows.White, false);
+                MenuRows.Text(new Rect(x, ry, nameW, TdH), line.NameShown, line.NameSize, TextAnchor.MiddleLeft, MenuRows.White, false);
                 MenuRows.Text(new Rect(x + _spX[1], ry, _spW[1] + 4f, TdH), line.Best, TdSize, TextAnchor.MiddleLeft, line.Gold ? MenuRows.Yellow : MenuRows.White, false);
                 if (cols == 2) continue;
                 MenuRows.Text(new Rect(x + _spX[2], ry, _spW[2] + 4f, TdH), line.Last, TdSize, TextAnchor.MiddleLeft, MenuRows.White, false);
@@ -670,7 +688,7 @@ namespace ForestOverlay.Modules
         private void WatchPicked()
         {
             if (!PickShown || _runs == null) return;
-            string why = _runs.WatchAttempt(_pick);
+            string why = _runs.WatchAttempt(_pick, _selected);
             if (why.Length > 0) Ctx.Notice.Show(why, 4f);
         }
 
@@ -683,7 +701,7 @@ namespace ForestOverlay.Modules
             Segment s = _selected;
             if (_runs.SetPinned(s, _pick, !pinned))
                 Ctx.Log.LogInfo("Practice: " + (pinned ? "unpinned" : "pinned") + " the attempt of " + _pick.RecordedUtc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " on '" + s.Id + "'.");
-            else _status = "The pin could not be saved - see the log.";
+            else _status = "Pin not saved.";
             _timesFiles = -1;   // read again: the pin shows
             _timesCheckAt = 0f;
         }
@@ -698,8 +716,7 @@ namespace ForestOverlay.Modules
         {
             int n = _timesAttempts.Count;
             Segment ask = s;
-            Ask("Clear the times?", (n > 0 ? "Deletes this spot's " + n + (n == 1 ? " attempt" : " attempts") + ", their recordings and its golds."
-                                           : "Deletes this spot's golds.") + " The spot, its start and its checkpoints stay.", "Delete",
+            Ask("Clear the times?", n > 0 ? n + (n == 1 ? " attempt, its recording" : " attempts, their recordings") + " and the golds." : "The golds.", "Delete",
                 delegate { ClearTimesNow(ask); });
         }
 
@@ -712,11 +729,11 @@ namespace ForestOverlay.Modules
             if (n < 0)
             {
                 Ctx.Log.LogWarning("Practice: could not clear all the times of '" + s.Id + "'.");
-                _status = "Some attempts or golds could not be deleted. TIMES shows what is left.";
+                _status = "Some times could not be deleted.";
                 return;
             }
             Ctx.Log.LogInfo("Practice: cleared the times of '" + s.Id + "' (" + n + " attempt file(s) removed).");
-            _status = "Times cleared.";
+            _status = "";   // the empty list says it (T-1068)
         }
     }
 }

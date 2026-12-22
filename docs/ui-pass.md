@@ -126,7 +126,7 @@ check 25's 18 px. Critique by forest-ux and forest-advisor the same day.
 
 | Frame | State | Tasks, mocks |
 |---|---|---|
-| 2.1 The splits panel: rows, timer, docked HUD rows (`Modules/RunTimerModule.Splits`) | built to mock rev 3c (T-0742), its in-game check next. Direction (author, 2026-12-13): the replay viewer's panel (`docs/mocks/T-0545-watch.html`); a transparent version is in `docs/mocks/T-0712-hud.html` rev 3a to compare; backdrop opacity, colours and columns are to be the runner's settings | T-0338, I-0054 |
+| 2.1 The splits panel: rows, timer, docked HUD rows (`Modules/RunTimerModule.Panel` / `.Body`) | built to mock rev 3c (T-0742), its in-game check next. Direction (author, 2026-12-13): the replay viewer's panel (`docs/mocks/T-0545-watch.html`); a transparent version is in `docs/mocks/T-0712-hud.html` rev 3a to compare; backdrop opacity, colours and columns are to be the runner's settings | T-0338, I-0054 |
 | 2.2 After an abort or a finish: what stays on screen and when it clears | decided (stays until the next run starts; aborted: ABORTED in red, grey clock), built in T-0742 | I-0056, T-0742 |
 | 2.3 The results panel after a finished run (`Modules/RunResultsModule`) | built to mock rev 3c (T-0742), its in-game check next | T-0526, I-0066, T-0742 |
 | 2.4 The hold-to-restart ring at the screen centre (`Core/HoldRing`) | Built to an okayed mock; a re-look only | T-0516, `docs/mocks/T-0516.html` |
@@ -151,8 +151,10 @@ sent: `docs/mocks/T-0712/livesplit-*.png`). Decided by the author:
 
 - An aborted panel is not dimmed: ABORTED in red and a grey, stopped
   clock.
-- Two transparent layouts a runner picks: the panel with no backdrop,
-  and the compact right-aligned list (its band ends at the split's
+- Two transparent layouts a runner picks: the panel with no backdrop
+  (since 2026-12-22 the Backdrop slider at 0, not a layout, T-1073),
+  and the compact right-aligned list (its own Backdrop slider, 0 until
+  moved, T-1073; its band ends at the split's
   name; "a lot nicer than the transparent LiveSplit" for the outline).
 - The results panel is customised like the timer: every column and line
   is its own setting, and it names what its deltas compare against
@@ -350,6 +352,7 @@ after 1.0, once the UI work is done; no theme row, the plain look only
 | 6.2 On-screen notices (`Core/Notice`) | **accepted** (author, 2026-12-14: "the design is really good"; they must stay longer, more so with more text: decisions.md *A notice stays long enough to read*); build task T-0761; mock rev 2 (`docs/mocks/T-0712-notices.html`): one line at the top centre on a dark strip, up to three parts in a fixed order: what happened in white capitals, the reason or what to do in grey, a key cap + word when a key goes straight there. A wide left edge says the kind: none = it happened, red = it did not (and the words say NOT), yellow = something waits. No running-out bar, it fades; up to three stack, newest lowest; the same notice again replaces itself; a plain one leaves first when a fourth arrives. A click in a menu answers beside the control, never with a notice (copy link, a category click in a run). For the build (forest-ux, 2026-12-14): a reason table for every *Run not started* cause that keeps what to do; the cap shows the bound key and F2 opens on the named tab while the notice shows; a max width with a wrap for dynamic text (the game's own failure text stays); the pinned hold-to-restart line keeps a slot; a plain sentence stays allowed for texts with no short form (live code, Dev build lines); practice-file notices are rewritten with system 8; check the title screen and a HUD panel placed top centre in game | T-0513 |
 | 6.3 The update notice and the practice-file version notice | in the 6.2 mock: *V0.24.470 AVAILABLE [F2] UPDATES* and *PRACTICE FILE DOWNLOADED, restart the game to use it* (yellow, no cap: a restart is not a key) | |
 | 6.4 Run start errors | in the 6.2 mock: red *RUN NOT STARTED* + the cause or the next step in grey | T-0543 |
+| 6.5 Send a finished run to speedrun.com: the finish panel's key, the send box, the picked run's states on the Runs tab, Settings > GENERAL's SPEEDRUN.COM band | **accepted** (author, 2026-12-19; forest-ux's critique applied in rev 1a; decisions.md *The send's design*); built (T-1010, its PR), the finish key F8 (the mock's F6 is the practice file's Save spot), its in-game match by the PC tester | T-1010, `docs/mocks/T-1010.html` rev 2 |
 
 ### 7. The game's own screens
 

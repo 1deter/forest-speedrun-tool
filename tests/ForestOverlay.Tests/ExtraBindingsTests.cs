@@ -154,5 +154,51 @@ namespace ForestOverlay.Tests
             Assert.Equal("Mouse 4", ExtraBindings.InputLabel("Mouse3"));
             Assert.Equal("J", ExtraBindings.InputLabel("J"));
         }
+
+        [Fact]
+        public void Holds_LightsTheActionOfAHeldKeyOrATurnedWheel()
+        {
+            // T-1008 (author QA 2026-12-19 #21): a remap to Jump lights Jump on the input overlay
+            List<ExtraBinding> list = P("Jump=WheelUp,Crouch=K,Horizontal-=J");
+            Assert.True(ExtraBindings.Holds(list, i => false, 1f, "Jump", false));
+            Assert.False(ExtraBindings.Holds(list, i => false, -1f, "Jump", false));   // the other way
+            Assert.False(ExtraBindings.Holds(list, i => false, 0f, "Jump", false));
+            Assert.True(ExtraBindings.Holds(list, i => i == 1, 0f, "Crouch", false));
+            Assert.False(ExtraBindings.Holds(list, i => i == 1, 0f, "Jump", false));
+            Assert.True(ExtraBindings.Holds(list, i => i == 2, 0f, "Horizontal", true));
+            Assert.False(ExtraBindings.Holds(list, i => i == 2, 0f, "Horizontal", false));   // its side only
+            Assert.False(ExtraBindings.Holds(list, i => true, 0f, "", false));
+            Assert.False(ExtraBindings.Holds(null, i => true, 0f, "Jump", false));
+        }
+
+        [Fact]
+        public void TheEnterThatPickedTheActionIsNotItsKey()
+        {
+            PickingEnter p = new PickingEnter();
+            p.Picked(100, true);
+            Assert.False(p.Binds(100, true));    // the same press, the same frame
+            Assert.False(p.Binds(101, true));    // still down
+            Assert.True(p.Binds(110, false));    // let go
+            Assert.True(p.Binds(120, true));     // pressed again: a key like any other
+        }
+
+        [Fact]
+        public void AnEnterWhoseStateTrailsItsEventStillWaitsForTheRelease()
+        {
+            PickingEnter p = new PickingEnter();
+            p.Picked(100, true);
+            Assert.False(p.Binds(100, false));
+            Assert.False(p.Binds(101, true));
+            Assert.True(p.Binds(102, false));
+        }
+
+        [Fact]
+        public void AfterAClickEnterBindsAtOnce()
+        {
+            PickingEnter p = new PickingEnter();
+            p.Picked(100, true);
+            p.Picked(200, false);
+            Assert.True(p.Binds(200, true));
+        }
     }
 }

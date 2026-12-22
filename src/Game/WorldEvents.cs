@@ -103,17 +103,10 @@ namespace ForestOverlay.Game
         public static string CaveLabel(string id)
         {
             int at = Array.IndexOf(CaveIds, id);
-            return at >= 0 ? CaveLabels[at] : null;
+            return at >= 0 ? EventNames.CaveLabels[at] : null;
         }
 
         private static readonly string[] CaveIds = EventNames.Caves;
-        private static readonly string[] CaveLabels =
-        {
-            "Cave 1 - Dead Cave", "Cave 2 - Hanging Cave", "Cave 3 - Wet Cave", "Cave 4 - Baby Cave",
-            "Cave 5 - Submerged Cave", "Cave 6 - Lawyer Cave", "Cave 7 - Chasm Cave", "Cave 8 - Sinkhole Cave",
-            "Cave 9 - Ledge Cave", "Cave 10 - Waterfall Cave", "Hell Cave", "Snow Cave",
-            "Underwater Cave 1 (blueprint cave)", "Underwater Cave 2 (blueprint cave)", "Underwater Cave 3 (blueprint cave)",
-        };
 
         private readonly ManualLogSource _log;
         private bool _resolved;
@@ -134,6 +127,11 @@ namespace ForestOverlay.Game
 
         private UnityEngine.Object _areaOwner, _clothingOwner, _manifestOwner;
         private string _lastCave;                         // null = surface / unknown
+        private int _caveAt = -1;
+
+        /// Index in EventNames.Caves of the cave the game says the player is in, -1 for none /
+        /// unknown (as of this frame's poll; read by Core/PerfFeed, T-0953).
+        public int CurrentCaveIndex { get { return Live ? _caveAt : -1; } }
         private readonly List<int> _lastWorn = new List<int>();
         private int _lastFound = -1;
         private bool _lastDelayed;
@@ -285,10 +283,11 @@ namespace ForestOverlay.Game
         {
             if (_areaInfo == null || _cave == null) return;
             UnityEngine.Object owner = _areaInfo.GetValue(null) as UnityEngine.Object;
-            if (owner == null) { _areaOwner = null; return; }
+            if (owner == null) { _areaOwner = null; _caveAt = -1; return; }
 
             int at;
             string now = _caveIndex.TryGetValue(_caveGet(owner), out at) ? CaveIds[at] : null;
+            _caveAt = now != null ? at : -1;
 
             if (!ReferenceEquals(owner, _areaOwner))
             {
@@ -572,8 +571,8 @@ namespace ForestOverlay.Game
             if (e == CaveExit) return "Left any cave";
             for (int i = 0; i < CaveIds.Length; i++)
             {
-                if (e == CaveEnter + "-" + CaveIds[i]) return "Entered " + CaveLabels[i];
-                if (e == CaveExit + "-" + CaveIds[i]) return "Left " + CaveLabels[i];
+                if (e == CaveEnter + "-" + CaveIds[i]) return "Entered " + EventNames.CaveLabels[i];
+                if (e == CaveExit + "-" + CaveIds[i]) return "Left " + EventNames.CaveLabels[i];
             }
 
             if (e == Passenger) return "Found a passenger (any)";

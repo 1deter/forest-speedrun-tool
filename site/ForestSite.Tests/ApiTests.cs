@@ -180,6 +180,38 @@ public sealed class ApiTests : IDisposable
         Assert.False(RunnerIds.Valid("r-0123456789ABCDEF"));
     }
 
+    /// A run with the enemies' and breaks' lines (T-1074) uploads like any
+    /// other: the site reads past them, keeps the file whole and serves
+    /// it back with them, for a plugin that can play them.
+    [Fact]
+    public async Task ARunWithActorLines_IsAcceptedAndServedWhole()
+    {
+        Segment seg = TestSegment();
+        string ta = await Register(A);
+        string plain = RunText(seg, A, 9f, 4.5f, 2);
+        var actors = new ActorSet();
+        var cannibal = new ActorSample { Key = 7, Kind = "mutant_male", Look = "1.00;3f", P = new Vector3(1, 0, 8), Health = 100 };
+        cannibal.Anim.Size(1, new[] { "Speed" });
+        cannibal.Anim.Hash[0] = 111; cannibal.Anim.Rate[0] = 1f; cannibal.Anim.Weight[0] = 1f;
+        cannibal.Anim.Held = new int[0];
+        actors.Add(1f, new[] { cannibal }, 1, true);
+        actors.AddBreak(2f, WorldBreak.Panel, new Vector3(1, 0, 9), 17, new Vector3(0, 0, 8));
+        var sb = new System.Text.StringBuilder(plain);
+        actors.Write(sb, '\n');
+        string with = sb.ToString();
+        Assert.Contains("\nx|0|", with);
+        Assert.Contains("\nw|", with);
+        await Upload(ta, Bundle(seg, with));
+
+        List<BoardEntry> board = SiteBoard.Parse(await _http.GetStringAsync(SiteBoard.Url("", seg.Id, seg.RouteFingerprint())));
+        Assert.Single(board);
+        string run = await _http.GetStringAsync(SiteBoard.RunFileUrl("", board[0].RunId));
+        Attempt back = AttemptFormat.Parse(run.Split('\n'));
+        Assert.Equal(9f, back.Duration, 3);
+        Assert.Single(back.Actors.Actors);
+        Assert.Equal(0, back.Actors.Breaks[0].By);
+    }
+
     [Fact]
     public async Task BoardText_EachRunnersBest_ForThePlugin()
     {
@@ -1159,6 +1191,13 @@ public sealed class ApiTests : IDisposable
         return await _http.SendAsync(msg);
     }
 
+    private async Task<HttpResponseMessage> AdminPost(string path)
+    {
+        var msg = new HttpRequestMessage(HttpMethod.Post, path);
+        msg.Headers.Add("X-Admin-Token", "admin-secret");
+        return await _http.SendAsync(msg);
+    }
+
     private async Task<HttpResponseMessage> Send(HttpMethod method, string path, string token, object json = null)
     {
         var msg = new HttpRequestMessage(method, path);
@@ -1204,6 +1243,85 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(seg, RunText(seg, New, 9f, 4f, 1)))).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await DeleteSpot(tb, seg.Id)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await DeleteSpot(ta, seg.Id)).StatusCode);
+    }
+
+    // T-1059: a reinstall registered the same person again. Linked to one
+    // speedrun.com account, both ids are one row with the better time.
+    [Fact]
+    public async Task TwoInstallsLinkedToOneAccount_AreOneRunner_TheSlowerTimeIsNoPb()
+    {
+        const string C = "r-00000000000000cc";
+        var hook = _factory.Services.GetRequiredService<PbWebhook>();
+        FakeWebhook();
+        var store = _factory.Services.GetRequiredService<Store>();
+        string old = await Register(A), again = await Register(B), other = await Register(C);
+        var seg = TestSegment("s-ffffffffffff");
+        MakeCommunity(seg);
+        string board = $"/api/spots/{seg.Id}/{seg.RouteFingerprint()}/board.txt";
+        await Upload(old, Bundle(seg, RunText(seg, A, 10f, 5f)));
+        await Upload(other, Bundle(seg, RunText(seg, C, 10.2f, 5f, 1)));
+        await Upload(again, Bundle(seg, RunText(seg, B, 10.5f, 5f, 2)));
+
+        // Not linked: nothing says they are one person.
+        Assert.Equal(3, SiteBoard.Parse(await _http.GetStringAsync(board)).Count);
+
+        store.LinkSrc("", A, "uAAA", "Denis");
+        store.LinkSrc("", C, "uCCC", "Other");
+        Assert.Equal(3, SiteBoard.Parse(await _http.GetStringAsync(board)).Count);
+        store.LinkSrc("", B, "uAAA", "Denis");
+
+        var route = (await _http.GetFromJsonAsync<JsonObject>("/api/spots/" + seg.Id))["routes"][0];
+        Assert.Equal(new[] { 10.0, 10.2 }, route["board"].AsArray().Select(r => r["duration"].GetValue<double>()));
+        Assert.Equal(2, route["board"][0]["attempts"].GetValue<int>());
+        var spot = Assert.Single((await _http.GetFromJsonAsync<JsonArray>("/api/spots")), s => s["id"].GetValue<string>() == seg.Id);
+        Assert.Equal(2, spot["runners"].GetValue<int>());
+        foreach (string id in new[] { A, B })
+        {
+            var rows = SiteBoard.Parse(await _http.GetStringAsync(board + "?runner=" + id));
+            Assert.Equal((id, 10f), (rows[0].RunnerId, rows[0].Duration));   // the game asking knows its row
+            Assert.Equal((C, 10.2f), (rows[1].RunnerId, rows[1].Duration));
+            Assert.Equal(2, (await _http.GetFromJsonAsync<JsonArray>($"/api/spots/{seg.Id}/{seg.RouteFingerprint()}/runner/{id}")).Count);
+        }
+
+        // Slower than the other install's best: no PB; faster: one, first of two runners.
+        int before = hook.Recent.Count;
+        await PbUpload(again, Bundle(seg, RunText(seg, B, 10.1f, 5f, 3)));
+        Assert.Equal(before, hook.Recent.Count);
+        var res = _factory.Services.GetRequiredService<Runs>().Upload(B, Bundle(seg, RunText(seg, B, 9.9f, 5f, 4)));
+        Assert.Equal((10f, 1, 2, 10.2f), (res.Pb.PreviousBest, res.Pb.Rank, res.Pb.Runners, res.Pb.OtherBest));
+
+        // A banned runner stands apart.
+        store.Ban(A, true);
+        Assert.Equal(3, SiteBoard.Parse(await _http.GetStringAsync(board)).Count);
+    }
+
+    // T-1059: an admin joins a runner whose token is lost into their new entry.
+    [Fact]
+    public async Task Merge_JoinsTwoRunners_BestKept_CopiesOnce_AdminOnly()
+    {
+        string ta = await Register(A), tb = await Register(B);
+        var seg = TestSegment("s-dddddddddddd");
+        await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 5f), RunText(seg, A, 11f, 5f, 1)));
+        await Upload(tb, Bundle(seg, RunText(seg, B, 10.5f, 5f, 2), RunText(seg, B, 11f, 5f, 1)));   // the 11 s attempt twice
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await Send(HttpMethod.Post, $"/api/admin/runners/{A}/merge/{B}", tb)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await AdminPost($"/api/admin/runners/{A}/merge/r-00000000000000ff")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await AdminPost($"/api/admin/runners/{A}/merge/{A}")).StatusCode);
+        await AdminPost($"/api/admin/runners/{A}/ban");
+        Assert.Equal(HttpStatusCode.Conflict, (await AdminPost($"/api/admin/runners/{A}/merge/{B}")).StatusCode);
+        await AdminPost($"/api/admin/runners/{A}/unban");
+        Assert.Equal(HttpStatusCode.OK, (await AdminPost($"/api/admin/runners/{A}/merge/{B}")).StatusCode);
+
+        var row = Assert.Single((await _http.GetFromJsonAsync<JsonObject>("/api/spots/" + seg.Id))["routes"][0]["board"].AsArray());
+        Assert.Equal((B, 10.0, 3), (row["runner"].GetValue<string>(), row["duration"].GetValue<double>(), row["attempts"].GetValue<int>()));
+        string file = await _http.GetStringAsync("/api/runs/" + row["id"].GetValue<long>() + "/file");
+        Assert.Contains("runner|" + B + "|", file);
+        var left = Assert.Single((await Admin("/api/admin/runners")).AsArray());
+        Assert.Equal((B, 3L), (left["id"].GetValue<string>(), left["runs"].GetValue<long>()));
+
+        // The lost entry's token is dead; the kept one works and owns the spot.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Upload(ta, Bundle(seg, RunText(seg, A, 9f, 4f, 3)))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await DeleteSpot(tb, seg.Id)).StatusCode);
     }
 
     // T-0478: a runner deletes one of their runs, or all of them; never another's.

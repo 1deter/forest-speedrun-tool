@@ -95,6 +95,9 @@ namespace ForestOverlay.Game
         public static bool PauseOpen;
         public static int PauseToggles;
 
+        /// The game's name of a structure just finished -> its blueprint's (Game/BuildWatch, practice file).
+        public static Func<string, string> FinishedName;
+
         /// Time.unscaledTime until which a ride may still be changing.
         public static float RideDirtyUntil = -1f;
 
@@ -140,7 +143,7 @@ namespace ForestOverlay.Game
             new Entry("UsedBomb", RunAudit.Bomb, Param.None, null, BusEvents.Bomb, Seg.Plain),
             new Entry("Slept", RunAudit.Sleep, Param.None, null, BusEvents.Slept, Seg.Plain),
             new Entry("StoryProgress", RunAudit.Story, Param.Enum, null, BusEvents.Story, Seg.Enum),
-            new Entry("EnterEndgame", RunAudit.Endgame, Param.Fixed, "entered the endgame area", BusEvents.EndgameEnter, Seg.Plain),
+            new Entry("EnterEndgame", RunAudit.Endgame, Param.Fixed, BusEvents.EndgameEnteredText, BusEvents.EndgameEnter, Seg.Plain),
             new Entry("ExitEndgame", RunAudit.Endgame, Param.Fixed, "left the endgame area", BusEvents.EndgameLeave, Seg.Plain),
             new Entry("CheatAllowedSet", RunAudit.Setting, Param.Enum, "cheats allowed"),
             new Entry("DifficultySet", RunAudit.Setting, Param.Enum, "difficulty"),
@@ -265,7 +268,13 @@ namespace ForestOverlay.Game
                 int at;
                 if (!ByEvent.TryGetValue(eventType, out at)) return;
                 Entry e = Table[at];
-                if (Recording && Pending.Count < MaxPending) Pending.Add(new Raw(e.Kind, Describe(e, eventParameter)));
+                if (Recording && Pending.Count < MaxPending)
+                {
+                    string text = Describe(e, eventParameter);
+                    // The finished dock is a Stairs to the game (T-1170). The segment events keep its word.
+                    if (e.Kind == RunAudit.Built) text = FinishedName != null ? FinishedName(text) : text;
+                    Pending.Add(new Raw(e.Kind, text));
+                }
                 if (e.Event != null && WorldEvents.Live && !PlayerRef.JustPlaced) RaiseSegmentEvent(e, eventParameter);
             }
             catch (Exception) { }

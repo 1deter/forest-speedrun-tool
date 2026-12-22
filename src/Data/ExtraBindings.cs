@@ -183,6 +183,22 @@ namespace ForestOverlay.Data
             return true;
         }
 
+        /// True when a binding in `list` on `action` (its side) is held: `held(i)` says whether the
+        /// i-th binding's key or button is down now; a wheel binding counts when `wheel` turned its way
+        /// this frame (up positive). The input overlay lights the action's key for it (T-1008).
+        public static bool Holds(IList<ExtraBinding> list, Func<int, bool> held, float wheel, string action, bool negative)
+        {
+            if (list == null || string.IsNullOrEmpty(action)) return false;
+            for (int i = 0; i < list.Count; i++)
+            {
+                ExtraBinding b = list[i];
+                if (b == null || b.Negative != negative || !string.Equals(b.Action, action, StringComparison.Ordinal)) continue;
+                if (b.Kind == BindInput.Wheel) { if (b.WheelDown ? wheel < 0f : wheel > 0f) return true; }
+                else if (held(i)) return true;
+            }
+            return false;
+        }
+
         /// An input's name for a runner: the mouse buttons as people call
         /// them (Mouse3 is the 4th button, the back side button), as the
         /// overlay's own key list names them.
@@ -202,6 +218,30 @@ namespace ForestOverlay.Data
                 case "Mouse6": return "Mouse 7";
                 default: return input;
             }
+        }
+    }
+
+    /// The Enter press that picked the action in KEY REMAPS + is not the action's new key: Enter
+    /// binds only once that press was let go. A click that picked is the frame rule's
+    /// (GameControlsModule.PollCapture).
+    public sealed class PickingEnter
+    {
+        private bool _down;
+        private int _frame;
+
+        /// The wait for the new key begins at `frame`; `byEnter`: Enter picked the action.
+        public void Picked(int frame, bool byEnter)
+        {
+            _down = byEnter;
+            _frame = frame;
+        }
+
+        /// Asked once a frame while waiting: true when an Enter seen now may bind.
+        /// The pick's own frame never counts as let go (the key's state can trail its event).
+        public bool Binds(int frame, bool enterHeld)
+        {
+            if (_down && frame > _frame && !enterHeld) _down = false;
+            return !_down;
         }
     }
 }

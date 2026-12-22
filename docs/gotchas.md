@@ -1373,3 +1373,43 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     `WaitForSeconds` you time, and check a branch's condition live before
     writing "not hit". game-notes.md *Loads and frame time for official
     runs: the profile*.
+
+134. **An OnGUI with `useGUILayout` off draws under another script's IMGUI.**
+    (2026-12-19, T-0949, tasks/notes/T-0949-gap.md.) The new-game start's
+    cover went black for ~5 s on every start: the opening's black fade
+    (PlayMaker `CameraFadeOut`, drawn in `PlayMakerGUI.OnGUI`) drew over it.
+    Our OnGUI ran with `useGUILayout` off (PerfPatches fix 1); live, with
+    the pass on the cover was on top, off it was under, and `GUI.depth`
+    (-10000 to 100) changed nothing (Unity 5.6, native order, not
+    determined). Anything of ours that must cover the game's IMGUI needs
+    the layout pass on while it shows (`HudGate.NeedsLayout`).
+
+135. **Measure pixels on a 1:1 game capture, never on a pasted screenshot.**
+    (2026-12-19, T-0969.) The author's screenshots (a display-scaled
+    desktop capture of a small window) seemed to show key-cap text 1 px
+    below centre, so cap text was lifted 0.1 em; the tester's 1:1 bridge
+    captures at 1080p and 1024x768 showed it was already centred within
+    1 px and the lift put it 1-2 px high (tasks/notes/PR92-check.md). The
+    lift was taken out. The same screenshots did show a real fault: Edit
+    HUD's ESC cap without its bottom line, an 18-unit cap in a 14.2-unit
+    foot cut by the list's group. A frame drawn at a group's edge needs the
+    group to run past it.
+
+136. **What proves who a runner is must not live only in the game folder.**
+    (2026-12-21, T-1059.) The runner id is random since T-0478 and its token
+    sat in `BepInEx/config` alone. The author reinstalled to test a fresh
+    install: no token read as "never registered", so the first finished run
+    registered a second "deter", and a slower time stood on the board as a
+    new runner's PB. Nothing said so. Id and token are now also kept in
+    `%APPDATA%\ForestOverlay\runner.txt` (`RunUploadModule.Kept`,
+    `Data/KeptRunner`, one line per site address) and come back at startup.
+    A tester who wants a truly new runner deletes the site's line there too.
+
+137. **`GetMethod(name)` throws once a game method has two overloads, and a
+    one-time bind that threw stays half bound.** (2026-12-21, T-1047.)
+    `ItemUtils.ApplyEffectsToStats` has two; the bind threw
+    `AmbiguousMatchException` inside a coroutine on the first Quick load,
+    its "bound" flag was already set, and every later one took the fallback
+    without a word. Bind a method with `Data/MethodPick.Find` (name and
+    parameter type names) or typed `GetMethod`, and catch and log a throw in
+    the bind.

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-296 prefixes from 1354 log calls.
+308 prefixes from 1531 log calls.
 
 ## `ActionRecorder`
 
@@ -81,6 +81,8 @@ Written by ArmsReplica.cs; info / warning.
 
 - info `Arms replica: built in <..> ms, <r.Stripped> components stripped (<r.Left> left), <r.Renderers> renderers, <r.HeldCount> held models, head <..>.`
 - warning `Arms replica: not built, <why>.`
+- warning `Arms replica: the left hand's holder could not be read (<..> <ex.Message>).`
+- warning `Arms replica: the left hand's holder was not found; what it holds may not show.`
 
 ## `Attempts`
 
@@ -111,6 +113,15 @@ Meaning: The plugin failed to start: the overlay stays inert for the session.
 Written by Plugin.cs; error.
 
 - error `Awake() threw - overlay will be inert: <ex>`
+
+## `Black boxes`
+
+Meaning: The cave black boxes view (T-1072, `[DebugViews] HideBlackBoxes`): how many light-blocking meshes were switched to shadows only, once at the switch (0 with no cave or lab loaded) and again when a cave or the lab streams in, and how many got their own mode back when it was switched off.
+Written by CaveBlockers.cs, CaveBlockersModule.cs; info / warning.
+
+- warning `Black boxes: could not hide them (<..>: <ex.Message>).`
+- info `Black boxes: hidden <took> (<CaveBlockers.Hidden> in all).`
+- info `Black boxes: shown again (<..>).`
 
 ## `Book after a reset`
 
@@ -172,6 +183,8 @@ Written by BridgeModule.cs; info.
 - info `Bridge #<id>: <..> -> <..>` (x2)
 - info `Bridge: off.<..>`
 - info `Bridge: on, <..>`
+- info `Bridge: setting <id> <before> -> <..>`
+- info `Bridge: setting <sid> <before> -> <..> (restored).`
 
 ## `Bridge setup`
 
@@ -485,6 +498,14 @@ Written by CursorController.cs; info.
 
 - info `Cursor: IsMouseLocked:<..> LockMouse:<..> UnLockMouse:<..>`
 
+## `CursorShield`
+
+Meaning: The overlay's mouse over the inventory and the book: the game's cursor method was not found or not patched, so a window there takes no clicks.
+Written by CursorShield.cs; warning.
+
+- warning `CursorShield: VirtualCursor.LateUpdate not found - the overlay takes no clicks over the inventory.`
+- warning `CursorShield: could not patch the game's cursor: <ex.Message>`
+
 ## `CutsceneAudio`
 
 Meaning: Keeping a fast-forwarded cutscene's audio in step: hooked, or why not.
@@ -517,6 +538,7 @@ Written by DeathHooks.cs, DeathTools.cs; info / warning.
 - warning `DeathHooks: PlayerStats.<method> not found.`
 - warning `DeathHooks: could not hook <method>: <ex.Message>`
 - warning `DeathHooks: FirstPersonCharacter.HandleLanded not found.`
+- warning `DeathHooks: PlayerStats.HitShark not found - a shark can still kill a player in noclip.`
 - warning `DeathHooks: could not hook HandleLanded: <ex.Message>`
 - info `DeathHooks: landing hook installed (hitReactions:<..> animator:<..> clamp:<..> look:<..> jump:<..> unfreeze:<..>).`
 - warning `DeathHooks: landing hook unavailable: <ex.Message>`
@@ -528,7 +550,7 @@ Meaning: Death practice toggles: god mode on / off and the practice toggles in f
 Written by DeathModule.cs, DeathReloadModule.cs; info / warning.
 
 - info `Deaths: god mode off.`
-- info `Deaths: god mode on (Cheats.GodMode).`
+- info `Deaths: god mode on (Cheats.GodMode<..>).`
 - info `Deaths: practice toggles on -<..>.`
 - info `Deaths: OnDeath '<before>' read as <_choiceCfg.Value>`
 - info `Deaths: boss fight <..> (Settings).`
@@ -578,15 +600,15 @@ Written by DumpModule.cs; error.
 ## `Edit HUD`
 
 Meaning: Edit HUD's list (T-0743): an element (Timer, Finish screen, Inputs) or all the values ticked on / off from the list, the column's text size picked (S / M / L, T-0846), an element's page that threw and was closed back to the list, or a tracked item value (Values > +) added, removed or set to hide at 0 (T-0752).
-Written by HudWidgets.Items.cs, HudWidgets.Pages.cs; info / warning.
+Written by HudWidgets.Items.cs, HudWidgets.Pages.cs, HudWidgets.Rows.cs; info / warning.
 
-- info `Edit HUD: item value <..> hide at 0 <..>.`
 - info `Edit HUD: item value <name> added.`
 - info `Edit HUD: item value <name> removed.`
 - info `Edit HUD: <el.ElementName.text> <..>.`
-- info `Edit HUD: text size <..>.`
 - warning `Edit HUD: the <_picked.ElementName.text> page failed (<ex.Message>) - back to the list.`
 - info `Edit HUD: values <..>.`
+- info `Edit HUD: item value <..> hide at 0 <..>.`
+- info `Edit HUD: text size <..>.`
 
 ## `ElevatorKeeper`
 
@@ -615,10 +637,14 @@ Written by PlayerTeleport.cs; warning.
 ## `EnemyKeeper`
 
 Meaning: Cannibal families after an in-place restore: a family not rebuilt, or the orphan clean-up failed.
-Written by EnemyKeeper.cs; warning.
+Written by EnemyKeeper.cs; info / warning.
 
+- warning `EnemyKeeper: <leaving> cannibal(s) of the setup before are still there after <waited> ms - this setup runs anyway, and its new cannibals may be despawned with them a second later.`
+- info `EnemyKeeper: <leftOver> member(s) of the rebuild before this one that the game's setup leaves (babies) despawned.`
 - warning `EnemyKeeper: family <f.Index> not built: <..>`
 - warning `EnemyKeeper: orphan cleanup failed: <..>`
+- warning `EnemyKeeper: the last rebuild's babies were not despawned: <..>`
+- info `EnemyKeeper: waited <waited> ms for <leavingAtFirst> cannibal(s) of the setup before to despawn - this setup runs after them.`
 
 ## `EnemyKeeper bound`
 
@@ -743,6 +769,8 @@ Written by DebugViewModule.cs; info.
 
 - info `<_freeCam.LastReport>` *(declared)*
 - info `Freecam: off (Esc).`
+- info `Freecam: off (Go to).`
+- info `Freecam: off (noclip).`
 
 ## `Fresh slate`
 
@@ -754,6 +782,13 @@ Written by HudWidgets.Profiles.cs, ModuleHost.cs; info / warning / error.
 - error `Fresh slate: not done - <ex>`
 - info `Fresh slate: the HUD, timer and finish screen back to the default look, <keys> key setting(s) back to default<..>.`
 - warning `Fresh slate: the default HUD profile could not be written - nothing reset; tried again next launch.`
+
+## `Fullbright`
+
+Meaning: Fullbright on Views > WORLD ticked on or off (T-0451).
+Written by DebugViewModule.cs; info.
+
+- info `<..>` *(declared)*
 
 ## `FullCapacityWatch`
 
@@ -931,6 +966,7 @@ Written by HudWidgets.Profiles.cs, ModuleHost.cs; info / warning / error.
 - info `HUD profile: <from> duplicated as <name>.`
 - info `HUD profile: <from> renamed to <to>.`
 - info `HUD profile: <name> (<_names.Count> in <_dir>).`
+- info `HUD profile: <name> - the Transparent timer is now the panel with its backdrop at 0%.`
 - info `HUD profile: <name> deleted - now <..>.`
 - info `HUD profile: <name> was made at <fw>x<fh> - positions and sizes converted to <tw>x<th><..>`
 - info `HUD profile: Default made from the current HUD settings and layout.`
@@ -1039,6 +1075,17 @@ Written by InventoryReader.cs; warning.
 
 - warning `Inventory: _quickSelectItemIds not found - runs record no quick slots.`
 - warning `Inventory: equipment slots not found - replays record no held items.`
+
+## `Inventory camera`
+
+Meaning: The opt-in 'No freeze when closing the inventory' setting (T-1020): the first time the world camera was kept on drawing the terrain only for an inventory, or why it could not be (a game member missing, or the camera could not be held / put back).
+Written by InventoryCamHold.cs; info / warning.
+
+- warning `Inventory camera: could not <what> the camera - <e.Message>`
+- info `Inventory camera: kept drawing the terrain only while the inventory is open (closing it skips the ~128 ms grass rebuild).`
+- warning `Inventory camera: not patched - <..> not found.`
+- warning `Inventory camera: not patched - <e.Message>`
+- info `Inventory camera: released without Close (<why>).`
 
 ## `Inventory frame rate`
 
@@ -1239,6 +1286,23 @@ Meaning: A spot's stored attempts loaded for comparison: how many, how many by o
 Written by RunTimerModule.cs; info.
 
 - info `Loaded <Attempts.Count> attempt(s) for <s.Id><..>`
+
+## `Loading look`
+
+Meaning: The new-game start's cover found the game's loading-screen logo and font (T-0949), once a start while either is missing; logo NOT found = the cover is plain black.
+Written by LoadingLook.cs; info / warning.
+
+- info `Loading look: logo <..>, font <..>.`
+- warning `Loading look: lookup failed: <ex.Message>`
+
+## `LoadStep`
+
+Meaning: Ending an older load's inventory step when a Quick load starts (T-1047): only written when it could not be hooked.
+Written by LoadStep.cs; warning.
+
+- warning `LoadStep: <ex.Message>`
+- warning `LoadStep: PlayerInventory.OnDeserialized's coroutine not found - a restart soon after another can hide and re-equip the hands.`
+- warning `LoadStep: reading the loaded bag failed: <ex.Message>`
 
 ## `Log copies`
 
@@ -1441,21 +1505,27 @@ Written by NetworkSwitches.cs; info.
 
 - info `Network: Community.UpdateOnStartup was off - Network.CheckAtStartup is off too.`
 - info `Network: check at startup <..>, refresh automatically <..>, test versions <..>.`
+- info `Network: refresh automatically was off - it is always on now (T-0984).`
 
 ## `New game start`
 
-Meaning: A new-game run spot's start (Game/NewGameStart, T-0595): the first line names the spot, difficulty, plane spawn and hash and how it gets there (the pause menu's exit to the title from in game, then the title's New Game); `the plane after N s` gives the site pick (`index n of 12, crashSite n, the skipped draw made` = pinned by the game's own override, the vanilla Random draw put back) and the skip; the `<difficulty>, site <marker> ... control after N s` line is the control frame with the fast-forward's real time and frames, the game's clocks (`clock` = seconds since the level load, `time of day` in degrees; a 1x start: 16.05-16.16 s, 303.38-303.39, T-0623), Health / Energy / position (vanilla: 28 / 10 at the wreck) and the sounds moved; `failed` says why (then no attempt). `the plane pick and the skip input patched` is the one-time Harmony install.
+Meaning: A new-game run spot's start (Game/NewGameStart, T-0595): the first line names the spot, difficulty, plane spawn and hash and how it gets there (the pause menu's exit to the title from in game, then the title's New Game); `the plane after N s` gives the site pick (`index n of 12, crashSite n, the skipped draw made` = pinned by the game's own override, the vanilla Random draw put back) and the skip; the `<difficulty>, site <marker> ... control after N s` line is the control frame with the fast-forward's real time and frames, the game's clocks (`clock` = seconds since the level load, `time of day` in degrees; a 1x start: 16.05-16.16 s, 303.38-303.39, T-0623), Health / Energy / position (vanilla: 28 / 10 at the wreck) and the sounds moved; `failed` says why (then no attempt). `the plane pick and the skip input patched` is the one-time Harmony install. `plane axe given (item 80, ...)` on that line (T-1061): the game's own AddItem at control, what a category save's load gives; `the game's collected line hidden` = the game's pickup line was skipped for that call (`not raised in the call` / `NOT hidden` = it may have shown); `plane axe already owned` = nothing done; `plane axe NOT given (<why>)` with its warning = the start went on without it and the runner takes the axe in the plane.
 Written by NewGameStart.cs; info / warning.
 
 - warning `New game start: '<name>' failed - <error>.`
 - info `New game start: '<p.Name>' (<..>) - <..>the title's New Game at <p.NewGameDifficulty>, fast-forward x<..>.`
 - warning `New game start: <_bindError>`
 - warning `New game start: <_bindError> - new-game run spots cannot start.`
-- info `New game start: <_preset.NewGameDifficulty>, site <_preset.NewGameSpawn> <_pickNote>, control after <..> s (fast-forward <..> s real time, <_forwardFrames> frames); clock <..> s, time of day <..>; Health <..>, Energy <..>, at <..>, <..>, <..>; <..>; <_slotNote><..>.`
+- info `New game start: <_preset.NewGameDifficulty>, site <_preset.NewGameSpawn> <_pickNote>, control after <..> s (fast-forward <..> s real time, <_forwardFrames> frames); clock <..> s, time of day <..>; Health <..>, Energy <..>, at <..>, <..>, <..>; <..>; <_slotNote>; <axe><..>.`
 - warning `New game start: FMOD_StudioSystem.instance / LowLevelSystem not found - the start is not muted.`
 - warning `New game start: continuation failed: <ex.Message>`
 - warning `New game start: could not patch: <ex>`
+- warning `New game start: the game refused the plane axe (item <id>) - take it in the plane.`
+- warning `New game start: the game's collected line could not be patched: <ex.Message>`
 - info `New game start: the plane after <..> s - <..>; the skip pressed.`
+- warning `New game start: the plane axe was not given - <..> (take it in the plane).`
+- warning `New game start: the plane axe was not given - the game's inventory calls were not found (take it in the plane).`
+- warning `New game start: the plane axe was not given: <..>`
 - info `New game start: the plane pick and the skip input patched<..>`
 
 ## `No coroutine runner`
@@ -1479,6 +1549,19 @@ Written by DeathTools.cs; info.
 
 - info `<logLine>` *(declared)*
 
+## `Noclip`
+
+Meaning: Noclip on Views > WORLD (T-0451): on, off with why it ended and, for a landing, what was done to put the player down (cave state, lifted to the ground, overlaps, moved, the free place's try), the cave state changing in flight, and why it did not start.
+Written by Noclip.cs, DebugViewModule.cs; info / warning.
+
+- info `Noclip: <cave>.`
+- warning `Noclip: not found in this game version:<missing>.`
+- warning `Noclip: reading the player failed: <ex.Message>`
+- info `Noclip: not started, <why>.`
+- info `Noclip: off (<why>).`
+- info `Noclip: off (<why>): <found><..>.`
+- info `Noclip: on.`
+
 ## `OnDestroy`
 
 Meaning: Shutting the plugin down threw.
@@ -1498,21 +1581,25 @@ Written by Plugin.cs; error.
 Meaning: The game's option menus' < > settings as dropdowns (T-0588): how many rows were found, a setting changed by a click, Enter or a pick from the list (`<row> -> <choice> (click / Enter / list)`), or why the menu was left as arrows.
 Written by OptionMenus.cs; info / warning.
 
-- info `OptionMenus: <..> -> <..> (<how>)`
+- info `OptionMenus: <..> -> <..> (<how>)` (x2)
+- info `OptionMenus: <Sliders.Count> slider rows of the game's option menu are drawn in our slider style (the game's slider stays the input): <names>.`
 - warning `OptionMenus: <Status>.`
 - info `OptionMenus: <n> settings of the game's option menu are dropdowns; their value text, hidden while drawn: <..>.`
 - info `OptionMenus: <r.Name> has no Bwd / Fwd arrow found, its look is left to the game.`
+- info `OptionMenus: <s.Spec.Key> default tick read at <..> across the bar (the table has <..>).`
 - warning `OptionMenus: could not open a row: <ex.Message>`
 - warning `OptionMenus: could not patch the game's option menu: <ex.Message>`
 - warning `OptionMenus: could not read the option menu's rows: <ex.Message>`
 - warning `OptionMenus: could not rename <r.Name>: <ex.Message>`
-- warning `OptionMenus: could not set <..>: <ex.Message>`
+- warning `OptionMenus: could not set <..>: <ex.Message>` (x2)
 - info `OptionMenus: ghost tint colours read (<rgb.Length>).`
 - info `OptionMenus: ghost tint swatch raised x<OptionRows.SwatchBoost> (<now> -> <..>).`
 - warning `OptionMenus: reading the ghost tint colours failed: <ex.Message>`
 - info `OptionMenus: the game switched <b.name> (<..>) back on - switched off again at the next draw, so it may still show (T-0879).`
 - info `OptionMenus: the ghost tint colours could not be read yet; the tint list shows TINT 1-4.`
 - info `OptionMenus: the ghost tint swatch has no _TintColor material, left as the game draws it.`
+- info `OptionMenus: the tint list's pictures are made from the game's cube (<t.Length> tints), again at each open.`
+- info `OptionMenus: the tint pictures could not be made (<why>); the tint list shows TINT 1-4.`
 
 ## `Paint`
 
@@ -1538,7 +1625,10 @@ Written by PanelKeeper.cs; info / warning.
 
 - warning `PanelKeeper: <Status>` (x2)
 - info `PanelKeeper: <Status>.`
+- info `PanelKeeper: <UnlistedPanels.Count> panel(s) outside the game's own list are kept too.`
+- warning `PanelKeeper: a replay's break failed: <..>`
 - warning `PanelKeeper: keeping a panel failed: <ex.Message>`
+- warning `PanelKeeper: looking for unlisted panels failed: <ex.Message>`
 - info `PanelKeeper: panel <k.Key> broke; kept for a restore (<KeptList.Count> kept).`
 
 ## `PassengerManifest bound`
@@ -1616,9 +1706,9 @@ Written by PauseMenuEntry.cs; info / warning.
 - info `PauseEntry: opened by F2 over the pause menu`
 - info `PauseEntry: reopened in the overlay`
 - info `PauseEntry: the Options page's BACK took effect (<_optionsBackFrames> frames)`
-- warning `PauseEntry: the list did not come back: <ex.Message>`
+- warning `PauseEntry: the list did not come back: <ex.Message>` (x2)
 - warning `PauseEntry: the list did not slide out: <ex.Message>`
-- info `PauseEntry: the pause ended under the menu - closed it.`
+- info `PauseEntry: the pause ended under the menu - closed it, the list is back.`
 - info `PauseEntry: the pause menu came back after a moment - the window stays.`
 - info `PauseEntry: the pause menu stayed off after a resolution change.`
 - info `PauseEntry: the pause menu went with the game still paused - unpaused it.`
@@ -1642,7 +1732,7 @@ Written by CameraTrim.cs, EndgameLoader.cs, LoadWaitSpeed.cs, PerfPatches.cs, Ti
 - info `Performance: grass controller's Update skipped while its camera is Unity's current one (a load) - a texture rebuild there crashes Unity.`
 - info `Performance: particle camera back on (<why>); mask <before> -> <..> (cleared <_pcamAdded>); sun shadows <..>.`
 - info `Performance: particle camera left on - <..>.`
-- info `Performance: particle camera off, the main camera draws its layers (mask bits <_pcamBits>); mask <maskBefore> -> <cam.cullingMask>; sun shadows <shadowsBefore> -> <..>.`
+- info `Performance: particle camera off, the main camera draws its layers (mask bits <_pcamBits>); mask <maskBefore> -> <..>; sun shadows <shadowsBefore> -> <..>.`
 - warning `Performance: particles in the main camera failed: <ex.Message>`
 - info `Performance: surface world back on the main camera (<why>; terrain, <back> tree billboards).`
 - warning `Performance: surface world off in caves failed: <ex.Message>`
@@ -1779,7 +1869,6 @@ Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Time
 - warning `Practice: clearing a replaced spot failed: <ex.Message>`
 - info `Practice: deleted '<gone.Id>' here<..>; any website copy stays.`
 - info `Practice: event picked - <t.EventName> (<..>)<..>.`
-- info `Practice: group picked - '<to>'<..> on '<s.Name>'.`
 - info `Practice: item picked - <t.ItemId> (<..>)<..>.`
 - info `Practice: selected '<entry.Id>'<..> (<_unsaved.Count> unsaved).`
 - info `Practice: start state of '<ask.Id>' deleted.`
@@ -1947,7 +2036,7 @@ Written by DeathReloadModule.cs; warning.
 ## `Recording`
 
 Meaning: The Runs tab's recordings (T-0344): Record (where it started), Done (why it stopped, length, positions, state samples, interactions, key and quick-slot changes, saved or not, what a frame of action reads cost in microseconds), Watch, Remove, how many are on file at launch, and the runner's pick of the replay bar's values.
-Written by PracticeRunModule.Recordings.cs; info.
+Written by PracticeRunModule.Recordings.cs, PracticeRunModule.ReplayWorld.cs; info.
 
 - info `Recording: <_recFiles.Count> recording(s) on file.`
 - info `Recording: done (<why>) - <..> s, <a.Samples.Count> position(s), <a.States.Count> state sample(s), <a.Events.Count> interaction(s), <keys> key change(s), <..> quick-slot change(s), <..>.`
@@ -1955,7 +2044,7 @@ Written by PracticeRunModule.Recordings.cs; info.
 - info `Recording: replay bar values <what> (<_valuesChosen.Count> shown).`
 - info `Recording: started at (<..>, <..>, <..>).`
 - info `Recording: stopped (<why>) - too short, nothing kept.`
-- info `Recording: watching <name>.`
+- info `Recording: watching <logName>.`
 
 ## `Releasing the body failed`
 
@@ -1985,9 +2074,48 @@ Written by RenderProbe.cs; info.
 ## `Replay`
 
 Meaning: A building placed or finished during a timed run, for the replay's schematics.
-Written by BuildWatch.cs; info.
+Written by BuildWatch.cs, ReplayBuildings.cs, PracticeRunModule.Replay.cs; info / warning.
 
 - info `Replay: <kind> <state> at <..>, yaw <..>, box <..>.`
+- info `Replay: <index.Count> building meshes looked up in <..> ms.`
+- info `Replay: <kind> keeps its box (<why>).`
+- warning `Replay: <missing.Count> mesh(es) of a building's pieces are not in the game, the first <..>.`
+- info `Replay: <want> building(s), <_models.Count> as models (<copied> copied now, <assembled> from their logs, <parts> parts), <boxes> as boxes, blueprints in <..>, <..> ms.`
+- warning `Replay: the building meshes could not be read (<..> <ex.Message>); walls keep their boxes.`
+- info `Replay: buildings stay boxes for now (<why>).`
+
+## `Replay actors`
+
+Meaning: Recording the cannibals and animals near the runner and the boss for replays (T-1074, only with [Runs] RecordActors on): that it is on, what the reader could bind, and per finished run how many actors, keys and breaks it kept (and when the cap stopped it). In WATCH (T-1075): how many copies were made for the run's actors and which kinds could not be shown, whether the live enemies were taken out or left in (and why), and that they are allowed again when it ends.
+Written by ActorCast.cs, ActorReader.cs, PracticeRunModule.Actors.cs, RunTimerModule.Actors.cs; info / warning.
+
+- info `Replay actors: <_copies.Count> copy(ies) for <n> recorded actor(s) of <kinds.Count> kind(s), <..> ms<..>.`
+- warning `Replay actors: <Status>.`
+- warning `Replay actors: a reading failed, nobody recorded this frame: <e.Message>`
+- warning `Replay actors: an actor could not be read and is left out: <e.Message>`
+- info `Replay actors: reading <Status>.`
+- info `Replay actors: reading animals:<..>.`
+- warning `Replay actors: the animals' list could not be read, none is recorded: <e.Message>`
+- info `Replay actors: the boss is followed (<go.name>, health <..>).`
+- warning `Replay actors: a live enemy could not be frozen and is left in (the first: <notFrozen>).`
+- info `Replay actors: live enemies <enemies>; panel breaks <panels>.`
+- warning `Replay actors: not shown, setting them up failed: <..>: <e.Message>`
+- warning `Replay actors: stopped, a frame failed: <..>: <e.Message>`
+- info `Replay actors: the replay ended - <hidden> live enemies switched back on as they were.`
+- warning `Replay actors: a frame's reading failed: <..>: <e.Message>`
+- info `Replay actors: recording is off ([Runs] RecordActors = false in the config file).`
+- info `Replay actors: recording is on ([Runs] RecordActors).`
+- info `Replay actors: the run recorded <done.Actors.Actors.Count> actor(s) in <done.Actors.Keys> key(s) and <done.Actors.Breaks.Count> break(s)<..>.`
+
+## `Replay breaks`
+
+Meaning: Cave panels breaking during a timed run, recorded for replays (T-1074, only with [Runs] RecordActors on): what the watcher hooked, then one line per panel with its place, its index in the game's list and the run time. In WATCH (T-1075): the panels a replay broke at their recorded time (and the ones it could not find), and that they were put back after a seek back or at the end.
+Written by BreakWatch.cs, PracticeRunModule.Actors.cs, RunTimerModule.Actors.cs; info.
+
+- info `Replay breaks: <Status>.`
+- info `Replay breaks: at <..> s <broke> panel(s) broken<..>.`
+- info `Replay breaks: panels put back (<why>)<..>.`
+- info `Replay breaks: a panel broke at <..> (index <b.Index>) <..> into the run.`
 
 ## `Replay buildings`
 
@@ -1999,18 +2127,50 @@ Written by BuildWatch.cs; info.
 ## `Replay camera`
 
 Meaning: The replay camera: on (which run, how many samples), off and why, or a view change.
-Written by PracticeRunModule.Camera.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs; info / warning.
+Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs, SavestateModule.cs; info / warning.
 
-- warning `Replay camera: arms not shown - <why>.`
-- info `Replay camera: arms replica ready (<src.Anim.LayerKeys.Count> layer keys, <src.Anim.HeldChanges.Count> held changes).`
+- info `Replay camera: <menu>.`
 - info `Replay camera: off - <why>, at <..> s.`
 - info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
+- info `Replay camera: the game's bottom-left lines off screen.`
+- info `Replay camera: the overlay closed to the game.`
+- info `Replay camera: the runner's body hidden, <n> renderer(s).`
 - info `Replay camera: view <..>.`
+- warning `Replay camera: no copy of the player - <why>.`
 - info `Replay camera: split row seek to <..> s.`
 - info `Replay camera: <..> <..>.`
 - info `Replay camera: actions not listed (<..>).`
 - info `Replay camera: bar seek to <..> s.`
 - info `Replay camera: cursor <..>.`
+- info `Replay camera: inputs not shown (none recorded).`
+- info `Replay camera: <book>.`
+- info `Replay camera: <menu>.`
+- info `Replay camera: at the start of '<s.Id>' - loaded from the title screen, no place to go back to.`
+- info `Replay camera: cancelled by Esc while the start loads.`
+- info `Replay camera: cave switch at <..> s to <..> - <..>.`
+- warning `Replay camera: did not start after the restore.`
+- info `Replay camera: endgame at <..> s - <..>.`
+- warning `Replay camera: ending it for a restore failed: <..>: <e.Message>`
+- info `Replay camera: left where the start state puts you - no spawn point.`
+- info `Replay camera: not put back - <..>.`
+- info `Replay camera: not started - cancelled by Esc.`
+- warning `Replay camera: not started - still at the title screen (<..>).`
+- info `Replay camera: not started at the title screen - <why>; load a game first.`
+- info `Replay camera: playing in the world as it is - <why>.`
+- info `Replay camera: put back <..>.`
+- info `Replay camera: restoring the start state of '<spot.Id>' before playing, from <..>.`
+- info `Replay camera: start restored, <..>.`
+- warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
+- info `Replay camera: hands put back - <note>.`
+
+## `ReplayButtons`
+
+Meaning: The first replay of a launch patched the game's button reads so its actions do nothing while a replay plays (T-1102), or could not.
+Written by ReplayButtons.cs; info / warning.
+
+- info `ReplayButtons: <n> of 3 game button reads held during a replay.`
+- warning `ReplayButtons: TheForest.Utils.Input not found - only the menu key map holds the game's actions in a replay.`
+- warning `ReplayButtons: could not patch: <ex.Message>`
 
 ## `Restart`
 
@@ -2026,7 +2186,9 @@ Written by PracticeModule.cs, SavestateModule.cs; info / warning.
 - info `Restart '<s.Id>': kept loaded - no restore, <note>.`
 - info `Restart '<s.Id>': kept loaded - the next restarts skip the start state while no scene loads.`
 - info `Restart '<s.Id>': no start state - teleport only.`
+- info `Restart '<s.Id>': refused, the game's loading screen is still up.`
 - info `Restart '<s.Id>': restoring its start state <..>`
+- info `Restart '<s.Id>': the overlay closed to the game.`
 - info `Restart '<s.Id>' (kept): <held>.`
 
 ## `Results panel`
@@ -2288,6 +2450,8 @@ Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.c
 - warning `Runs tab: website board not opened - <ex.Message>`
 - info `Runs tab: website board opened - <url>.`
 - info `Runs tab: Watch clicked - not available yet.`
+- warning `Runs tab: the sent run not opened - <ex.Message>`
+- info `Runs tab: the sent run opened on speedrun.com - <url>.`
 - info `Runs tab: <..> (Esc).`
 - info `Runs tab: <c.Name> not opened - a run is on.`
 - info `Runs tab: <how> pressed on <_runMode.PickedCategory.Name>.`
@@ -2306,16 +2470,24 @@ Written by RunsTabModule.Layout.cs, RunsTabModule.Menu.cs, RunsTabModule.Quick.c
 ## `Savestate`
 
 Meaning: A savestate's general lines: a failure, a forced unload, ids adopted from another save.
-Written by SavestateBridge.cs, SavestateModule.cs; info / warning.
+Written by CaveMapRedraw.cs, SavestateBridge.cs, SavestateModule.cs; info / warning.
 
+- warning `Savestate: the held map could not be drawn at once: <ex.Message>`
+- info `Savestate: the held map drawn at once (<_cells> cells).`
 - info `<..>` *(declared)*
 - warning `Savestate: <..> failed: <..>`
 - warning `Savestate: ForcedUnload(<unload>) failed: <..>`
 - warning `Savestate: could not clear the build mission for <go.name>: <..>`
+- warning `Savestate: enabling the held special items failed: <..>`
 - warning `Savestate: reading held items failed: <ex.Message>`
 - warning `Savestate: reading the previously equipped items failed: <ex.Message>`
 - warning `Savestate: refused - no saved object matches this game's player ('<top.gameObject.name>' <topBefore>).`
-- warning `Savestate: stashing held items failed: <..>`
+- warning `Savestate: stashing held items failed: <..>` (x3)
+- warning `Savestate: taking off what is worn failed: <..>`
+- warning `Savestate: the effect of what is worn failed: <..>`
+- warning `Savestate: the game's equip step is found, but not all of its extras<failed>.`
+- warning `Savestate: the game's equip step is only partly found (slots <..>, unlock <..>, view <..>, effects <..>)<failed> - held items come back as the game brings them.`
+- warning `Savestate: the game's take-off step (UnequipItemAtSlot) is not found - what is worn stays on through a Quick load.`
 - warning `Savestate: writing the previously equipped items failed: <ex.Message>`
 - warning `Savestate <..>: <error>`
 - warning `Savestate <_loadWhat>: <why>.`
@@ -2346,10 +2518,12 @@ Written by SavestateBridge.cs, SavestateModule.cs; info / warning.
 - warning `Savestate: removing story-spot pickups failed: <ex.Message>`
 - warning `Savestate: removing thrown spears failed: <ex.Message>`
 - warning `Savestate: removing wreck pickups failed: <ex.Message>`
+- warning `Savestate: searching the world's pickups failed: <ex.Message>`
 - info `Savestate: start state of '<s.Id>' deleted.`
 - info `Savestate: start state of '<s.Id>' is now <s.StartState> - route <..>.`
 - info `Savestate: start state of '<s.Id>' is now the slot's own save (a run preset, <name>, <..>) - <s.StartState>.`
 - warning `Savestate: the start state file of '<s.Id>' is not the one the segment expects (<s.StartState>) - recapture it to make it so.`
+- warning `Savestate: watching for late pickups failed: <ex.Message>`
 
 ## `Savestate after restoring`
 
@@ -2518,9 +2692,21 @@ Written by BepLog.cs, SegmentLibrary.cs; info / warning.
 
 ## `Settings`
 
-Meaning: The runner reset the keys or the HUD values in Settings (after its Sure?), reset or unbound one key, rebound a key (with the key it also clashes with) or cancelled a rebind (T-0260); once, a config still on the old default theme moved to the mockup's look (`theme warm -> mockup`, T-0593).
-Written by InventoryToolsModule.cs, MainWindowModule.Features.cs, MainWindowModule.cs, SavestateModule.cs, SettingsModule.Pages.cs, SettingsModule.cs; info / warning.
+Meaning: The runner reset the keys or the HUD values in Settings (after its Sure?), reset or unbound one key, rebound a key (with the key it also clashes with) or cancelled a rebind (T-0260); once, a config still on the old default theme moved to the mockup's look (`theme warm -> mockup`, T-0593); a tick, slider or first-open box answered on a Settings page (`<name> on.` / `off.` / `set to`, the registry's line for any declared setting, T-0954); a warning when a setting could not be registered or asked (a second declaration of one id), an error when a declared row, its question or its answer threw and was dropped.
+Written by OverlayFeatures.cs, SettingsRegistry.cs, DeathModule.cs, InventoryToolsModule.cs, MainWindowModule.Features.cs, MainWindowModule.cs, SavestateModule.cs, SettingsModule.Pages.cs, SettingsModule.cs; info / warning / error.
 
+- info `Settings: overlay feature <..> <..>.`
+- info `Settings: <..>`
+- info `Settings: <..> set to <..>.` (x3)
+- warning `Settings: setting '<id>' not registered (<why>).`
+- warning `Settings: setting '<s.Def.Id>' not asked in a first-open box (<why>).`
+- error `Settings: the answer for '<s.Def.Id>' failed: <ex>`
+- error `Settings: the aside '<a.Def.Id>' failed and is not drawn again: <ex>`
+- warning `Settings: the aside '<id>' not registered (the page has one).`
+- error `Settings: the band of '<g.Id>' failed; its tick and note are not drawn again: <ex>`
+- error `Settings: the question of '<s.Def.Id>' failed and is not asked again: <ex>`
+- error `Settings: the row '<s.Def.Id>' failed and is not drawn again: <ex>` (x2)
+- info `Settings: <what> <..> (GAME).`
 - info `Settings: <what> <..> (GAME).`
 - info `Settings: logs in the inventory hold <v> (GAME).`
 - info `Settings: overlay feature <..> <..>.`
@@ -2534,17 +2720,12 @@ Written by InventoryToolsModule.cs, MainWindowModule.Features.cs, MainWindowModu
 - info `Settings: all keys reset to their defaults.`
 - info `Settings: asked '<title>' (<what>).`
 - info `Settings: asked '<title>' while '<_ask.Title>' is open, ignored.`
-- info `Settings: check for updates at startup <..>.`
 - info `Settings: delete my runs box closed, nothing deleted.`
 - info `Settings: delete my runs box opened.`
 - info `Settings: hold to restart <what> set to <..>.`
 - info `Settings: key '<b.Description>' reset to <..>.`
-- info `Settings: key hints in the <what> <..>.`
-- info `Settings: overlay feature <..> <..>.`
 - info `Settings: rebind of '<map.AwaitingRebind.Description>' cancelled.`
-- info `Settings: refresh lists automatically <..>.`
 - info `Settings: runner name typed.`
-- info `Settings: test versions <..>.`
 - info `Settings: key '<b.Description>' reset to <..>.`
 - info `Settings: key '<target.Description>' rebound to <name><..>`
 - info `Settings: key '<target.Description>' unbound.`
@@ -2636,6 +2817,14 @@ Written by FrameTimer.cs; info.
 
 - info `<..>` *(declared)*
 
+## `Sounds`
+
+Meaning: the timed spot sounds (T-1055, [Runs] SegmentSounds): the game's FMOD was not found, or one sound failed to play. Silent otherwise.
+Written by UiSound.cs; warning.
+
+- warning `Sounds: <path> not played: <..>`
+- warning `Sounds: FMOD_StudioSystem.instance / PlayOneShot(string, Vector3, ...) not found - the timed spot sounds are silent.`
+
 ## `Spikes`
 
 Meaning: Dev (bridge `call static:ForestOverlay.Game.FrameTimer Spikes`): every frame of 25 ms or more since the last call, with its frame number - what one action costs frame by frame.
@@ -2645,17 +2834,17 @@ Written by FrameTimer.cs; info.
 
 ## `Splits`
 
-Meaning: The splits panel's saved backdrop was still the old default 62% and moved once to the new default 86% (T-0893); a value the runner set is never moved.
+Meaning: The splits panel's saved backdrop was still the old default 62% and moved once to the new default 86% (T-0893); a value the runner set is never moved. Or a saved Transparent look became the panel with its backdrop at 0 (T-1073).
 Written by RunTimerModule.Splits.cs; info.
 
+- info `Splits: the Transparent timer is now the panel with its backdrop at 0%.`
 - info `Splits: the panel backdrop moved from the old default 62% to <..>%.`
 
 ## `Splits panel`
 
 Meaning: The runner set up the timer (splits panel) in Edit HUD: where the run timer shows (T-0336: inside the panel, or on its own as the HUD's Run timer value), its look and its colours (T-0742).
-Written by RunTimerModule.Splits.cs; info.
+Written by RunTimerModule.EditPage.cs, RunTimerModule.Splits.cs; info.
 
-- info `Splits panel: <..> by the show / hide key.`
 - info `Splits panel: <..> colour <..>.`
 - info `Splits panel: <_panelRows.Value> splits shown.`
 - info `Splits panel: live delta <..>.`
@@ -2663,20 +2852,55 @@ Written by RunTimerModule.Splits.cs; info.
 - info `Splits panel: order under the clock <_clockOrderCfg.Value>.`
 - info `Splits panel: run timer in the panel.`
 - info `Splits panel: run timer on its own (the HUD's Run timer value).`
+- info `Splits panel: <..> by the show / hide key.`
 
 ## `Splits panel moved to`
 
 Meaning: The runner dragged the splits panel in Edit HUD; its new position.
-Written by RunTimerModule.Splits.cs; info.
+Written by RunTimerModule.Panel.cs; info.
 
 - info `Splits panel moved to (<..>, <..>).`
 
 ## `Splits panel resized to`
 
 Meaning: The runner dragged the splits panel's edge or corner in Edit HUD mode; its new width and most rows shown.
-Written by RunTimerModule.Splits.cs; info.
+Written by RunTimerModule.Panel.cs; info.
 
 - info `Splits panel resized to <..> px, <_liveRows> rows.`
+
+## `SrcSend`
+
+Meaning: the speedrun.com send (T-1010): the key pasted, checked, saved or removed (never the key itself), the send box opened and closed, each send and speedrun.com's answer, a sent run's state read later.
+Written by SrcSendModule.Box.cs, SrcSendModule.cs; info / warning.
+
+- info `SrcSend: CTRL V - <..>.`
+- info `SrcSend: box closed (<by>)<..>`
+- info `SrcSend: box closed - the window could not open here.`
+- info `SrcSend: box closed - to Settings for the key.`
+- info `SrcSend: box opened (<..>) for <run.Category> <run.Time>.`
+- warning `SrcSend: not sent - <a.Reason>.`
+- info `SrcSend: sending <_run.Category> <_run.Time> to speedrun.com.`
+- info `SrcSend: sent - speedrun.com run <a.RunId>, awaiting verification.`
+- info `SrcSend: the box not opened - <..>.`
+- info `SrcSend: the key speedrun.com refused was removed from this PC.`
+- warning `SrcSend: the sent run not opened - <ex.Message>`
+- info `SrcSend: the sent run opened on speedrun.com.`
+- info `SrcSend: GET KEY - speedrun.com's key page opened in the browser.`
+- warning `SrcSend: GET KEY - the browser did not open: <ex.Message>`
+- info `SrcSend: PASTE - checking the key with speedrun.com.`
+- info `SrcSend: PASTE - the clipboard holds no speedrun.com key.`
+- info `SrcSend: a speedrun.com key is saved; sending finished runs <..>.`
+- warning `SrcSend: account not linked on the website - <..>.`
+- info `SrcSend: box closed with the window.`
+- info `SrcSend: finish key - this run was sent already (the Runs tab sends again).`
+- info `SrcSend: key removed from this PC (the account link on the website stays).`
+- info `SrcSend: key saved, speedrun.com account <name>.`
+- info `SrcSend: run <r.SrcRunId> on speedrun.com is now <status><..>.`
+- warning `SrcSend: run <r.SrcRunId>'s state on speedrun.com not read (HTTP <code>).`
+- info `SrcSend: sending finished runs to speedrun.com <..>.`
+- warning `SrcSend: the key was not saved - <..>.`
+- warning `SrcSend: the sent runs file not read - <ex.Message>`
+- warning `SrcSend: the sent runs file not written - <ex.Message>`
 
 ## `Staged update is`
 
@@ -2758,6 +2982,7 @@ Meaning: A teleport to a spot or location: where, cave state, fall handling.
 Written by PracticeModule.cs; info.
 
 - info `Teleport to '<s.Name>': <cave><..><fall>.`
+- info `Teleport to <..> (Go to): <cave><..><fall>.`
 
 ## `Terrain dump`
 
@@ -2891,8 +3116,9 @@ Written by MainWindowModule.Menu.cs, MainWindowModule.Modes.cs; info / warning /
 - info `UiMode: search acts on <entry.Label>`
 - info `UiMode: search help closed`
 - info `UiMode: search help opened (<_helpKinds.Count> commands)`
+- info `UiMode: search left, focus released`
 - info `UiMode: search opened (<_sIndex.Count> entries)`
-- error `UiMode: search row <entry.Label> failed: <ex.Message>`
+- error `UiMode: search row <entry.Label> failed: <ex.Message>` (x2)
 
 ## `Unity`
 
@@ -2927,6 +3153,7 @@ Written by UpdateChecker.cs, UpdateModule.cs; info / warning.
 - info `Update: <UpdateStaging.PracticeFile> v<OverlayPlugin.PluginVersion> not fetched - <..>; tried again at the next launch.`
 - info `Update: check for updates (<by>).`
 - info `Update: download v<_checker.LatestVersion> (<by><..>).`
+- info `Update: relaunch route - <..>`
 - info `Update: restart box closed (<by>), nothing changed.`
 - info `Update: restart box opened, a run or the timer is going.`
 - warning `Update: restart failed - <ex.Message>`
@@ -2991,9 +3218,13 @@ Written by UpdaterPatcher.cs, UpdateChecker.cs, UpdaterInstaller.cs; info / warn
 ## `Upload`
 
 Meaning: A run upload to the site: how many new / already there, refused, or retried.
-Written by PracticeModule.Edit.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; info / warning.
+Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, RunUploadModule.Hold.cs, RunUploadModule.Kept.cs, RunUploadModule.cs; info / warning.
 
 - info `Upload: opened '<s.Id>' on the website.`
+- warning `Upload: performance summary not made: <ex.Message>`
+- info `Upload: performance summary of <_attemptId>: <s.Hitches.Count> hitch(es) (over <..>x the median, <..> ms or more above it), <s.Loads.Count> load(s), GC x<s.GcCount>.`
+- warning `Upload: performance summary not made: <ex.Message>`
+- info `Upload: performance summary of '<done.AnchorLabel>': <done.Perf.Hitches.Count> hitch(es) (over <..>x the median, <..> ms or more above it), <done.Perf.Loads.Count> load(s), GC x<done.Perf.GcCount>.`
 - warning `Upload: held runs not shown - token refused (401).`
 - warning `Upload: held runs not shown yet: <..>; retry in 30 s.`
 - info `Upload: held runs shown - <runs> run(s) and <attempts> attempt(s) are on the website's lists now.`
@@ -3001,6 +3232,12 @@ Written by PracticeModule.Edit.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; 
 - info `Upload: hold back off - nothing was ever uploaded, so nothing to show.`
 - warning `Upload: sent.txt not updated after the release: <ex.Message>`
 - warning `Upload: the held count was not read: <..>.`
+- info `Upload: runner <id> kept outside the game folder, so a reinstall stays the same runner.`
+- info `Upload: the kept copy of the refused token is removed.`
+- warning `Upload: the kept runner could not be read: <ex.Message>`
+- warning `Upload: the runner could not be kept outside the game folder: <ex.Message>`
+- info `Upload: this PC's runner <k.RunnerId> is back - the config had none, the copy outside the game folder did.`
+- info `Upload: <..> is larger than <..> MB with its enemies' lines (<..> KB) - sent without them (<..> KB); the saved run keeps them.`
 - info `Upload: <name> -> <added> new, <existing> already on the site<..>.`
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`
@@ -3014,6 +3251,7 @@ Written by PracticeModule.Edit.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; 
 - info `Upload: deleting this runner's runs and attempts from the website.`
 - info `Upload: no speedrun.com account linked - runs carry the typed name.`
 - info `Upload: one-time question answered - <..>`
+- info `Upload: performance data with sent runs <..>.`
 - warning `Upload: register failed: <..>.`
 - info `Upload: registered on <baseUrl> as '<name>' (<id>).`
 - warning `Upload: runner <id> is registered already (409); uploads paused.`
@@ -3021,7 +3259,9 @@ Written by PracticeModule.Edit.cs, RunUploadModule.Hold.cs, RunUploadModule.cs; 
 - warning `Upload: runner id not moved yet: <..>; retry in <..> s.`
 - info `Upload: runs <..> and attempts <..> are one switch now: <..>.`
 - info `Upload: sending finished runs and run attempts to the website <..> (the Runs tab).`
+- info `Upload: sent runs now carry a performance summary (told once; Settings > General turns it off).`
 - info `Upload: speedrun.com account linked - runs carry its name, <name>.`
+- info `Upload: speedrun.com account linked from the game's key - runs carry its name, <name>.`
 - warning `Upload: speedrun.com link not read: <..>.`
 - warning `Upload: start state not queued: <ex.Message>`
 - info `Upload: the one-switch notice is on screen.`

@@ -193,6 +193,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
                         verdict = $v, why = $w, log_bytes = $b WHERE id = $id",
             ("$id", id), ("$t", now), ("$e", r.Ended ? Short(r.EndReason, 80) : "no end"), ("$em", r.Ended ? r.EndMs : r.LastMs),
             ("$ft", r.FinalTimerMs), ("$n", r.Steps.Count), ("$v", verdict), ("$w", string.Join("\n", why)), ("$b", bytes));
+        // The performance section (T-0953), outside the chain: kept for the admin page; a bad one is skipped.
+        if (r.Perf.Length > 0) _store.Perf.Ingest("attempt", id, runner, r.Plugin, r.Perf);
         var report = RunReport.Parse(r.Report);
         foreach (var (kind, item) in Items(report))
             _store.Update("INSERT INTO attempt_items (attempt_id, kind, text) VALUES ($id, $k, $t) ON CONFLICT DO NOTHING",
@@ -451,6 +453,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             if (_officialList != null && _officialStamp == stamp && _now() - _officialAt < 120_000) return _officialList;
 
         var list = new List<object>();
+        var persons = _store.Persons();   // one runner across installs (T-1059)
         using var c = _store.Open();
         foreach (var cat in published)
         {
@@ -479,7 +482,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             }
 
             var boards = new List<(long Timer, object Entry)>();
-            foreach (var g in rows.GroupBy(x => x.Runner))
+            foreach (var g in rows.GroupBy(x => Store.PersonOf(persons, x.Runner)))
             {
                 var best = g.Where(x => Accepted(x.Id)).Select(x => ((string Id, string Runner, string Name, long Timer, long At)?)x).FirstOrDefault();
                 if (best == null) continue;
@@ -499,7 +502,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         return list;
     }
 
-    /// What the official lists depend on: the finished attempts, their
+    /// What the official lists depend on: the finished attempts, their runners' links, their
     /// approvals, the allow-list and the published categories. Unchanged:
     /// a list made under it still holds.
     private string OfficialStamp(List<RunCategory> published)
@@ -510,7 +513,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
                           FROM attempts WHERE end_reason = 'finished' AND held = 0";
         using var r = s.ExecuteReader();
         r.Read();
-        return Volatile.Read(ref _allowedVersion) + "|" + r.GetInt64(0) + "|" + r.GetInt64(1) + "|" + r.GetInt64(2) + "|" + r.GetInt64(3) + "|" + r.GetInt64(4) + "|" +
+        string persons = string.Join(",", _store.Persons().Select(p => p.Key + ">" + p.Value));
+        return Volatile.Read(ref _allowedVersion) + "|" + _store.Merges + "|" + persons + "|" + r.GetInt64(0) + "|" + r.GetInt64(1) + "|" + r.GetInt64(2) + "|" + r.GetInt64(3) + "|" + r.GetInt64(4) + "|" +
                string.Join(",", published.Select(p => p.Id + "=" + p.Name + "=" + p.Version));
     }
 
@@ -575,7 +579,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         bool mayMerge = speedrun != null && CategoryBoard.ViewOf(view) == CategoryBoard.Top;
         var b = CategoryBoardOf(categoryId, difficulty, view, runner, mayMerge ? OfficialRead : CategoryBoard.Max);
         if (b == null) return null;
-        if (speedrun == null || !Merges(b)) return CategoryBoard.Write(Cut(b.Board));
+        if (speedrun == null || !Merges(b)) return CategoryBoard.Write(b.ForAsker(Cut(b.Board)));
         var d = b.Board;
         var rows = speedrun.MergedBoard(d.CategoryId, ToolRuns(d));
         var m = new CategoryBoardData
@@ -589,7 +593,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             var mine = rows.FirstOrDefault(r => r.RunnerId == m.You.RunnerId);
             m.You.Rank = mine != null && mine.Source == "tool" && mine.AttemptId == m.You.AttemptId ? mine.Rank : 0;
         }
-        return CategoryBoard.Write(m);
+        return CategoryBoard.Write(b.ForAsker(m));
     }
 
     /// The first Max rows (a board read for the merge reads more).
@@ -636,10 +640,10 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     {
         var b = CategoryBoardOf(categoryId, difficulty, view, runner, OfficialRead);
         if (b == null) return null;
-        if (speedrun != null && Merges(b)) return MergedView(b, speedrun, runner);
+        if (speedrun != null && Merges(b)) return MergedView(b, speedrun);
         object Run(CategoryRun r) => r == null ? null : new
         {
-            rank = r.Rank, id = r.AttemptId, runner = r.RunnerId, name = r.Name, timerMs = r.TimerMs, at = Iso(r.SetMs),
+            rank = r.Rank, id = r.AttemptId, runner = b.Shown(r.RunnerId), name = r.Name, timerMs = r.TimerMs, at = Iso(r.SetMs),
             rankWhenSet = r.RankWhenSet, verdict = r.Verdict,
         };
         var d = b.Board;
@@ -651,20 +655,20 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         };
     }
 
-    private object MergedView(BoardOf b, SpeedrunRuns speedrun, string runner)
+    private object MergedView(BoardOf b, SpeedrunRuns speedrun)
     {
         var d = b.Board;
         var rows = speedrun.MergedBoard(d.CategoryId, ToolRuns(d));
         object Row(SpeedrunRuns.MergedRow r) => r == null ? null : r.Source == "tool"
             ? new
             {
-                rank = r.Rank, source = r.Source, id = r.AttemptId, runner = r.RunnerId, name = r.Name, timerMs = r.TimerMs, at = Iso(r.SetMs),
+                rank = r.Rank, source = r.Source, id = r.AttemptId, runner = b.Shown(r.RunnerId), name = r.Name, timerMs = r.TimerMs, at = Iso(r.SetMs),
                 rankWhenSet = r.RankWhenSet, verdict = r.Verdict, srcRun = r.SrcRunId, srcUrl = r.SrcUrl, tool = (object)null,
             }
             // speedrun.com's: the final time only - no replay, verdict or splits; `tool`: the runner's slower tool run.
             : new
             {
-                rank = r.Rank, source = r.Source, id = "", runner = r.RunnerId, name = r.Name, timerMs = r.TimerMs, at = r.Date,
+                rank = r.Rank, source = r.Source, id = "", runner = b.Shown(r.RunnerId), name = r.Name, timerMs = r.TimerMs, at = r.Date,
                 rankWhenSet = 0, verdict = "", srcRun = r.SrcRunId, srcUrl = r.SrcUrl,
                 tool = r.Tool == null ? null : (object)new { id = r.Tool.AttemptId, timerMs = r.Tool.TimerMs, at = Iso(r.Tool.SetMs) },
             };
@@ -672,14 +676,29 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         {
             id = d.CategoryId, name = b.Category.Name, difficulty = d.Difficulty, difficulties = b.Offered, view = d.View,
             runners = rows.Count, spawn = d.SuggestedSpawn, spawnName = d.SuggestedSpawn.Length > 0 ? PlaneSites.NameOf(d.SuggestedSpawn) : "",
-            you = Row(runner == null ? null : rows.FirstOrDefault(r => r.RunnerId == runner)), runs = rows.Select(Row).ToList(),
+            you = Row(b.Person == null ? null : rows.FirstOrDefault(r => r.RunnerId == b.Person)), runs = rows.Select(Row).ToList(),
         };
     }
 
     /// The board a played difficulty ranks on: Hard Survival's is Hard's.
     private static string OnBoard(string played) => played == "HardSurvival" ? "Hard" : played;
 
-    private sealed record BoardOf(RunCategory Category, string[] Offered, CategoryBoardData Board);
+    private sealed record BoardOf(RunCategory Category, string[] Offered, CategoryBoardData Board, string Person, string Asker)
+    {
+        /// The id a row is answered under: the asker's own, on their row.
+        public string Shown(string runnerId) => Asker != null && runnerId == Person ? Asker : runnerId;
+        /// A text board with the asker's rows under the asker's id (the last step: the merge works on Person).
+        public CategoryBoardData ForAsker(CategoryBoardData d)
+        {
+            if (d.You != null) d.You.RunnerId = Shown(d.You.RunnerId);
+            foreach (var r in d.Runs)
+            {
+                r.RunnerId = Shown(r.RunnerId);
+                if (r.Tool != null) r.Tool.RunnerId = Shown(r.Tool.RunnerId);
+            }
+            return d;
+        }
+    }
 
     private BoardOf CategoryBoardOf(string categoryId, string difficulty, string view, string runner, int max)
     {
@@ -703,7 +722,13 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         view = CategoryBoard.ViewOf(view);
         if (!RunnerIds.Valid(runner)) runner = null;
 
-        var all = BoardRuns(cat, OfficialStamp(published)).Where(r => diff.Length == 0 || OnBoard(r.Difficulty) == diff).ToList();
+        // One runner across installs (T-1059): every run under the id that
+        // stands for them, the asker's rows under the id they asked with.
+        var persons = _store.Persons();
+        string asker = runner;
+        runner = Store.PersonOf(persons, runner);
+        var all = BoardRuns(cat, OfficialStamp(published)).Where(r => diff.Length == 0 || OnBoard(r.Difficulty) == diff)
+            .Select(r => Store.PersonOf(persons, r.Runner) is var p && p != r.Runner ? r with { Runner = p } : r).ToList();
         var accepted = all.Where(r => r.Accepted).ToList();
         // Each runner's best (rows come fastest first, the id breaking ties).
         var bests = accepted.GroupBy(r => r.Runner).Select(g => g.First()).OrderBy(r => r.Timer).ThenBy(r => r.Id, StringComparer.Ordinal).ToList();
@@ -740,7 +765,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         var mine = runner == null ? null : bests.FirstOrDefault(r => r.Runner == runner);
         if (mine != null) board.You = Line(mine);
         foreach (var r in rows.Take(max)) board.Runs.Add(Line(r));
-        return new BoardOf(cat, offered.Length > 1 ? offered : Array.Empty<string>(), board);
+        return new BoardOf(cat, offered.Length > 1 ? offered : Array.Empty<string>(), board, runner, asker);
     }
 
     // --- the judged log, cached (security audit, 2026-10-04) --------------------------
@@ -1225,6 +1250,7 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         if (!AttemptChain.IsAttemptId(id)) return false;
         _store.Update("DELETE FROM checkpoints WHERE attempt_id = $id", ("$id", id));
         _store.Update("DELETE FROM attempt_items WHERE attempt_id = $id", ("$id", id));
+        _store.Perf.Delete("attempt", id);
         bool had = _store.Update("DELETE FROM attempts WHERE id = $id", ("$id", id)) == 1;
         try { File.Delete(Path.Combine(_dir, id + ".log.gz")); } catch (IOException) { }
         Forget(id);

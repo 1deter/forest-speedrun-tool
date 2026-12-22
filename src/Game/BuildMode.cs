@@ -33,14 +33,22 @@ namespace ForestOverlay.Game
     // closed first and ShowPlace came a frame later and stayed. LockPlace
     // only swallows the click that picked the page; a restore has none,
     // so it is cleared and ShowPlace runs before the architect's close.
+    //
+    // The missing place / rotate icons (T-1067). CancelPlace hides them
+    // (ClearReferences: Grabber.ClosePlace) but leaves ShownPlace true; only
+    // placing a building and opening the book write it false (IL). In the
+    // game a blueprint always comes from the book; a restore's does not, so
+    // it is written here - as for LockPlace, before the next Create.Update.
     // ------------------------------------------------------------------
     public static class BuildMode
     {
         private static FieldInfo _create;        // static LocalPlayer.Create
         private static FieldInfo _mode;          // Create.CreateMode
+        private static FieldInfo _ghost;         // Create._currentGhost
         private static FieldInfo _blueprint;     // Create._currentBlueprint
         private static FieldInfo _type;          // BuildingBlueprint._type
         private static FieldInfo _lockPlace;     // Create.LockPlace
+        private static FieldInfo _shownPlace;    // Create.ShownPlace
         private static MethodInfo _cancel;       // Create.CancelPlace()
         private static MethodInfo _build;        // Create.CreateBuilding(BuildingTypes)
         private static Type _types;              // BuildingTypes
@@ -67,7 +75,10 @@ namespace ForestOverlay.Game
                 object create;
                 if (!Live(out create)) return "";
                 string was = Current(create);
-                if (!(bool)_mode.GetValue(create)) return "";
+                // T-0987: the overlay / pause puts CreateMode down without destroying the
+                // ghost (bridge, 2026-12-20), so the held ghost counts too.
+                bool ghost = _ghost != null && IsSet(_ghost.GetValue(create));
+                if (!Data.PutAwayGuard.Needed((bool)_mode.GetValue(create), ghost)) return "";
                 _cancel.Invoke(create, null);
                 return "put the blueprint" + (was.Length > 0 ? " (" + was + ")" : "") + " away";
             }
@@ -92,6 +103,7 @@ namespace ForestOverlay.Game
                 catch (Exception) { return "blueprint " + type + " not pulled out: unknown to this game version"; }
                 _build.Invoke(create, new object[] { value });
                 if (_lockPlace != null) _lockPlace.SetValue(create, false);
+                if (_shownPlace != null) _shownPlace.SetValue(create, false);
                 return Current(create) == type ? "blueprint " + type + " pulled out"
                                                : "blueprint " + type + " not pulled out (the game refused it)";
             }
@@ -99,6 +111,13 @@ namespace ForestOverlay.Game
             {
                 return "pulling out blueprint " + type + " failed: " + (ex.InnerException ?? ex).Message;
             }
+        }
+
+        private static bool IsSet(object o)
+        {
+            if (o == null) return false;
+            UnityEngine.Object u = o as UnityEngine.Object;
+            return !(u == null && o is UnityEngine.Object);
         }
 
         private static string Current(object create)
@@ -135,7 +154,9 @@ namespace ForestOverlay.Game
             _mode = create.GetField("CreateMode", inst);
             _blueprint = create.GetField("_currentBlueprint", inst);
             _type = blueprint.GetField("_type", inst);
+            _ghost = create.GetField("_currentGhost", inst);   // null: PutAway falls back to the mode flag
             _lockPlace = create.GetField("LockPlace", inst);
+            _shownPlace = create.GetField("ShownPlace", inst);
             _cancel = create.GetMethod("CancelPlace", inst, null, Type.EmptyTypes, null);
             MethodInfo build = create.GetMethod("CreateBuilding", inst, null, new[] { _types }, null);
 

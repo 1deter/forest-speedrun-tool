@@ -4,12 +4,12 @@ using System.Text.Json.Nodes;
 namespace ForestSite;
 
 /// Who a speedrun.com API key belongs to (T-0653): speedrun.com has no
-/// OAuth, only a per-user key the user copies from www.speedrun.com/api/auth
+/// OAuth, only a per-user key the user copies from www.speedrun.com/settings/api
 /// (docs: github.com/speedruncomorg/api, authentication.md). The key is used
 /// for this one call and never stored or logged.
 public sealed class SpeedrunProfile
 {
-    public const string KeyPage = "https://www.speedrun.com/api/auth";
+    public const string KeyPage = "https://www.speedrun.com/settings/api";
     public HttpClient Http { get; set; } = new() { Timeout = TimeSpan.FromSeconds(15) };
 
     /// (id, name) of the key's user; null when speedrun.com refuses the key.

@@ -1,0 +1,6 @@
+pr107 before the capture: place icon True, rotate icon True, create mode True
+pr107 restart 1, 3 s on: place icon False, rotate icon False, create mode True
+pr107 restart 2, 3 s on: place icon False, rotate icon False, create mode True
+main before the capture: place icon True, rotate icon True, create mode True
+main restart 1, 3 s on: place icon False, rotate icon False, create mode True
+main restart 2, 3 s on: place icon False, rotate icon False, create mode True

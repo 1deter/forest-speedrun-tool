@@ -49,7 +49,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent EditHudTip = new GUIContent(
             "Show / hide each HUD value, add text around it, drag it out of the column to place it anywhere.");
 
-        private readonly List<GUIContent> _tabLabels = new List<GUIContent>();
+        private readonly TabLabels<GUIContent> _tabLabels = new TabLabels<GUIContent>();
 
         // The OVERLAY entry in the game's pause list (T-0482): it
         // opens this window over the menu and Esc backs out of it.
@@ -65,6 +65,8 @@ namespace ForestOverlay.Modules
             _pauseEntry = new Game.PauseMenuEntry(ctx.Log, OpenFromPause, CloseFromPause, WindowShown, TextFocused, AskLeaveFocus);
             _pauseEntry.Install(OverlayPlugin.PluginGuid);
             Game.MenuShield.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            Game.CursorShield.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            ctx.Notice.TabsTop = () => PanelOpen && _fullscreenNow && !BoxAloneNow ? MenuFrame.TabsTextTop(Screen.height) : 0f;   // T-1131
         }
 
         public override void Tick()
@@ -178,13 +180,13 @@ namespace ForestOverlay.Modules
             // Three looks, each with its own rect (WindowRects): editing the
             // HUD, the one-time question (a small centred dialog), the normal
             // window. Editing wins over the question.
-            LookForQuestions();
             bool asking = Asking;
             WindowMode want = WindowRects.Pick(editing, asking);
             WinRect cur = new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height), next;
             if (_rects.Switch(want, cur, out next)) _windowRect = new Rect(next.X, next.Y, next.W, next.H);
             _asking = want == WindowMode.Ask;
             _fullscreenNow = want == WindowMode.Normal && Mode == UiMode.Window && !_search;
+            if (want == WindowMode.Normal && BoxAloneNow) { _fullscreenNow = true; DrawBoxAlone(windowId); return; }   // the send box over the game (T-1010)
             if (_fullscreenNow) { DrawFullscreen(windowId); return; }
             // Edit HUD shows the game as it looks in play: no backing (T-0805,
             // mock T-0712-edithud: the game is not darkened).
@@ -205,7 +207,7 @@ namespace ForestOverlay.Modules
                 PlaceEditList(sw, sh);
             }
             // The question is sized to its text: placed on entry, again when
-            // the screen or its scale changes, keeping where it was dragged.
+            // the screen changes; a row answered resizes it where it was dragged.
             if (_asking && (_rects.NeedsPlacing || _askF != _f || _askSw != sw || _askSh != sh || _askBlocks != QuestionBlocks))
             {
                 float qw = Mathf.Min(AskBoxLayout.Width, sw - 40f);
@@ -213,8 +215,9 @@ namespace ForestOverlay.Modules
                 WinPx.K = _f;
                 try { qh = QuestionHeight(qw); }
                 finally { WinPx.K = 1f; }
-                if (_rects.NeedsPlacing) _windowRect = new Rect((sw - qw) * 0.5f, AskBoxLayout.Top(sh, qh), qw, qh);
-                else { WinRect z = WindowRects.Resized(new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height), qw, qh); _windowRect = new Rect(z.X, z.Y, z.W, z.H); }
+                WinRect z = WindowRects.Question(new WinRect(_windowRect.x, _windowRect.y, _windowRect.width, _windowRect.height),
+                                                 _rects.NeedsPlacing, _askSw != sw || _askSh != sh, sw, AskBoxLayout.Top(sh, qh), qw, qh);
+                _windowRect = new Rect(z.X, z.Y, z.W, z.H);
                 _rects.Placed();
                 _askF = _f; _askSw = sw; _askSh = sh; _askBlocks = QuestionBlocks;
             }
@@ -228,6 +231,9 @@ namespace ForestOverlay.Modules
             Rect px;
             try { px = WinPx.Px(_windowRect); }
             finally { WinPx.K = 1f; }
+            // The box's own frame ends on the last pixel its fill lights (Data/BoxLines.Lit); a window
+            // a part of a pixel shorter cut the bottom line off at 1024x768 (T-1049).
+            if (want == WindowMode.Ask) { px.width = Mathf.Ceil(px.width); px.height = Mathf.Ceil(px.height); }
             Dropdown.TakeKeys();   // an open list's letters, whatever window has the focus (T-0512)
             if (want == WindowMode.Edit)
             {
@@ -236,6 +242,7 @@ namespace ForestOverlay.Modules
                 // (T-0877). One level out, the list itself last (ESC DONE: back to the menu).
                 EscLeavesBox();
                 if (!hudw.Editing) return;   // that Esc was DONE: the menu draws from the next event
+                hudw.RenameKeys();   // the profile's new name, whatever window has the focus (T-1138)
             }
             if (_asking && Asking) QuestionKeys();   // the first-start box's ENTER, focused or not
             // Edit HUD's list: no title bar (T-0743), a plain translucent panel with no edge (T-0813)
@@ -421,16 +428,22 @@ namespace ForestOverlay.Modules
         private void DrawContents(int id)
         {
             if (_fullscreenNow) { DrawMenuContents(); return; }
+            HudWidgets hudw = Host.Hud.Widgets;
+            bool editing = hudw != null && hudw.Editing;
             ReleaseFocusIfAsked();
             EscLeavesBox();
+            // Esc left Edit HUD in this very call: the window is still Edit HUD's, so nothing else
+            // is drawn in it; the next OnGUI draws the menu (T-1000).
+            if (editing && !hudw.Editing) return;
             EnsureStyles();
 
-            HudWidgets hudw = Host.Hud.Widgets;
             if (hudw != null && hudw.Editing)
             {
                 // Edit HUD's list (T-0743): its pages draw their own title.
                 Rect editArea = new Rect(EditPadX, EditTop, _windowRect.width - EditPadX * 2f, _windowRect.height - EditTop - EditBottom);
-                WinPx.BeginGroup(editArea);
+                // the group runs on over the bottom padding: the foot's ESC cap ends on the list's last
+                // unit, and a rounded pixel there must not cut its bottom line off (T-0969)
+                WinPx.BeginGroup(new Rect(editArea.x, editArea.y, editArea.width, editArea.height + EditBottom));
                 bool done = hudw.DrawEditor(new Rect(0f, 0f, editArea.width, editArea.height), Host.Hud.Settings, Host);
                 WinPx.EndGroup();
                 UiKit.DrawTip(new Rect(0f, 0f, _windowRect.width, _windowRect.height));
@@ -440,7 +453,6 @@ namespace ForestOverlay.Modules
 
             // The one-time question (T-0457): nothing goes to the website
             // until it is answered; the tabs come once it is.
-            LookForQuestions();
             if (_asking && Asking)
             {
                 DrawSendQuestion();
@@ -485,7 +497,7 @@ namespace ForestOverlay.Modules
                 DrawPageUnderBox(tabs[_active], new Rect(0f, 0f, body.width, body.height), true);
                 DrawFeatureBox(new Rect(0f, 0f, body.width, body.height));
             }
-            else tabs[_active].DrawTab(new Rect(0f, 0f, body.width, body.height));
+            else DrawTabPage(tabs[_active], new Rect(0f, 0f, body.width, body.height));
             WinPx.EndGroup();
 
             // Before DragWindow, so the click is the button's.
@@ -512,35 +524,19 @@ namespace ForestOverlay.Modules
         // one box, a tick per question still unanswered, all that send something off;
         // the update check as it is (on, it only fetches). ENTER or CONTINUE answers.
         private static readonly GUIContent BoxTitle = new GUIContent("Online");
-        private static readonly GUIContent BoxRuns = new GUIContent("Runs");
-        private static readonly GUIContent BoxRunsNote = new GUIContent("OTHERS SEE NAME, TIMES, ROUTE");
-        private static readonly GUIContent BoxProblems = new GUIContent("Problem reports");
-        private static readonly GUIContent BoxProblemsNote = new GUIContent("LOGS, SETTINGS, NAME. NO SAVE FILES");
-        private static readonly GUIContent BoxUpdates = new GUIContent("Check for updates at startup");
+        // Its rows are the settings declared for it (Core/SettingsRegistry, T-0954): each module
+        // names its own question, label and note; nothing here lists them.
+        private const string Box = AskBoxes.FirstStart;
         private static readonly GUIContent BoxMore = new GUIContent("MORE IN SETTINGS, GENERAL");
         private static readonly GUIContent BoxEnter = new GUIContent("ENTER");
         private static readonly GUIContent BoxContinue = new GUIContent("CONTINUE");
         private const float BoxRow = AskBoxLayout.RowH;   // the mock's 44 px row (T-0904)
         private static readonly Color AskBg = new Color(0.043f, 0.043f, 0.043f, 1f);   // the mock's #0b0b0b
-        private bool _boxReady, _boxRuns, _boxProblems, _boxUpdates;
-        private RunUploadModule _upload;
-        private ProblemReportModule _problems;
-        private bool _uploadLooked;
         private int _askBlocks;
 
-        private void LookForQuestions()
-        {
-            if (_uploadLooked) return;
-            _upload = Host.Find<RunUploadModule>();
-            _problems = Host.Find<ProblemReportModule>();
-            _uploadLooked = true;
-        }
-
-        private bool AskRuns { get { return _upload != null && _upload.NeedsAnswer; } }
-        private bool AskProblems { get { return _problems != null && _problems.NeedsAnswer; } }
-        private bool Asking { get { return AskRuns || AskProblems; } }
-        /// Which questions the dialog shows (1 = runs, 2 = problems, 3 = both), so it is sized again when one is answered.
-        private int QuestionBlocks { get { return (AskRuns ? 1 : 0) + (AskProblems ? 2 : 0); } }
+        private bool Asking { get { return Ctx != null && Ctx.Settings.AskCount(Box) > 0; } }
+        /// Which rows the dialog shows, as bits, so it is sized again when one is answered.
+        private int QuestionBlocks { get { return Ctx.Settings.AskMask(Box); } }
 
         private bool _asking;
         private float _askF, _askSw, _askSh;
@@ -549,23 +545,12 @@ namespace ForestOverlay.Modules
         // The title, a row per tick, the footer.
         private float QuestionHeight(float width)
         {
-            int rows = (AskRuns ? 2 : 0) + (AskProblems ? 1 : 0);
-            return AskBoxLayout.Height(rows);   // the mock's box (T-0904)
-        }
-
-        // The ticks' first values: before any draw or answer (an Enter can come before the first draw).
-        private void BoxReady()
-        {
-            if (_boxReady) return;
-            _boxReady = true;
-            _boxRuns = false;
-            _boxProblems = false;
-            _boxUpdates = Ctx.Network.AtStartup.Value;
+            return AskBoxLayout.Height(Ctx.Settings.AskCount(Box));   // the mock's box (T-0904)
         }
 
         private void DrawSendQuestion()
         {
-            BoxReady();
+            SettingsRegistry asks = Ctx.Settings;
             // the mock's box: its own frame (no title bar), the h4 line, the rows, the foot (AskBoxLayout, T-0904)
             float x = AskBoxLayout.PadX, w = _windowRect.width - x * 2f, right = x + w;
             Rect all = new Rect(0f, 0f, _windowRect.width, _windowRect.height);
@@ -575,9 +560,14 @@ namespace ForestOverlay.Modules
             MenuRows.Text(new Rect(x, y, w, AskBoxLayout.TitleH), BoxTitle, 18, TextAnchor.MiddleLeft, MenuRows.White, false);
             y += AskBoxLayout.TitleH + AskBoxLayout.TitleGap;
             bool first = true;
-            if (AskRuns) { if (BoxTick(ref y, x, right, BoxRuns, BoxRunsNote, _boxRuns, first)) _boxRuns = !_boxRuns; first = false; }
-            if (AskProblems) { if (BoxTick(ref y, x, right, BoxProblems, BoxProblemsNote, _boxProblems, first)) _boxProblems = !_boxProblems; first = false; }
-            if (AskRuns && BoxTick(ref y, x, right, BoxUpdates, null, _boxUpdates, first)) _boxUpdates = !_boxUpdates;
+            int rows = asks.AskRows(Box);
+            asks.AskCount(Box);   // which rows show now
+            for (int k = 0; k < rows; k++)
+            {
+                if (!asks.AskShown(Box, k)) continue;
+                if (BoxTick(ref y, x, right, asks.AskLabel(Box, k), asks.AskNote(Box, k), asks.AskValue(Box, k), first)) asks.AskToggle(Box, k);
+                first = false;
+            }
             y += AskBoxLayout.FootGap;
             float fh = AskBoxLayout.FootH;
             MenuRows.Text(new Rect(x, y, w, fh), BoxMore, 10, TextAnchor.MiddleLeft, MenuRows.Grey, false);
@@ -616,30 +606,34 @@ namespace ForestOverlay.Modules
             AnswerBox("Enter");
         }
 
+        // Each shown row's tick is written by its own setting (the registry); one line says what was answered.
         private void AnswerBox(string by)
         {
-            BoxReady();
-            bool askRuns = AskRuns, askProblems = AskProblems;
-            Ctx.Log.LogInfo("Settings: first-start box answered (" + by + ")" + (askRuns ? ", my runs " + (_boxRuns ? "on" : "off") + ", updates at startup " + (_boxUpdates ? "on" : "off") : "")
-                            + (askProblems ? ", problem reports " + (_boxProblems ? "on" : "off") : "") + ".");
-            if (askRuns)
+            Ctx.Log.LogInfo("Settings: first-start box answered (" + by + ")" + Ctx.Settings.AskAnswer(Box) + ".");
+        }
+
+        /// Every tab is drawn through here, whatever the window's look: it starts clean of the last one.
+        private static void DrawTabPage(OverlayModule tab, Rect r)
+        {
+            MenuRows.NewPage();
+            tab.DrawTab(r);
+        }
+
+        // The upper-case titles, for both tab rows. Cached: OnGUI runs several times a frame, so a
+        // string is built only when a tab's title changes.
+        private void SyncTabLabels(List<OverlayModule> tabs)
+        {
+            for (int i = 0; i < tabs.Count; i++)
             {
-                _upload.Answer(_boxRuns);
-                if (Ctx.Network.AtStartup.Value != _boxUpdates) Ctx.Network.AtStartup.Value = _boxUpdates;
+                string raw = tabs[i].TabTitle;
+                GUIContent label;
+                if (_tabLabels.Changed(i, raw, out label)) label.text = raw.ToUpperInvariant();
             }
-            if (askProblems) _problems.Answer(_boxProblems);
-            _boxReady = false;
         }
 
         private float DrawTabStrip(List<OverlayModule> tabs)
         {
-            // Labels are cached: this runs on every OnGUI pass and OnGUI
-            // runs several times a frame.
-            for (int i = 0; i < tabs.Count; i++)
-            {
-                if (i < _tabLabels.Count) _tabLabels[i].text = tabs[i].TabTitle.ToUpperInvariant();
-                else _tabLabels.Add(new GUIContent(tabs[i].TabTitle.ToUpperInvariant()));
-            }
+            SyncTabLabels(tabs);
 
             // The tabs wrap onto further rows instead of scrolling (T-0482:
             // capitals are wider; every tab stays visible and clickable).

@@ -56,7 +56,6 @@ namespace ForestOverlay.Modules
         private RunTimerModule _timer;
         private RunUploadModule _upload;
         private ProblemReportModule _problems;
-        private DeathReloadModule _deaths;
         private bool _looked;
 
         private void LookUp()
@@ -66,8 +65,8 @@ namespace ForestOverlay.Modules
             _controls = Host.Find<GameControlsModule>();
             _timer = Host.Find<RunTimerModule>();
             _upload = Host.Find<RunUploadModule>();
+            if (_upload != null) _upload.DeleteAsked = OpenDelete;   // its DELETE row opens this tab's typed-phrase box
             _problems = Host.Find<ProblemReportModule>();
-            _deaths = Host.Find<DeathReloadModule>();
         }
 
         // --- in-place typing (the name, a hold number, the delete phrase): no text box, so no focus to leave ---
@@ -190,12 +189,7 @@ namespace ForestOverlay.Modules
             Event ev = Event.current;
             if (ev != null && ev.type == EventType.MouseDown && _edit != EditNone && _edit != EditPhrase) CommitEdit();
 
-            _pageOn[SettingsPages.Keys] = true;
-            _pageOn[SettingsPages.Controls] = _controls != null;
-            _pageOn[SettingsPages.General] = true;
-            _pageOn[SettingsPages.Paint] = Ctx.SettingsParts.Get("settings.paint") != null && Host.FeatureShown(Data.Feature.Paint);
-            _pageOn[SettingsPages.Deaths] = _deaths != null;
-            _pageOn[SettingsPages.Game] = Ctx.SettingsParts.Get("settings.game") != null && Host.FeatureShown(Data.Feature.Game);
+            PagesOn();
             if (!_pageOn[_page]) _page = SettingsPages.Keys;
             // a notice's key lands on its setting's page (ShowTarget, T-0784; the held problem
             // reports' notice on GENERAL's SEND / DELETE row, T-0782); opened any other way, or
@@ -225,10 +219,11 @@ namespace ForestOverlay.Modules
                 case SettingsPages.Keys: y = DrawKeysPage(y, w, map); break;
                 case SettingsPages.General: y = DrawGeneralPage(y, w); break;
                 case SettingsPages.Controls: y = _controls.DrawSettings(0f, y, Mathf.Min(w, ColW)) + 6f; break;
-                case SettingsPages.Game: y = Ctx.SettingsParts.Get("settings.game")(y, Mathf.Min(w, ColW)) + 6f; break;
-                // PAINT takes the page's width: its PREVIEW is a column at the right when there is room
-                case SettingsPages.Paint: y = Ctx.SettingsParts.Get("settings.paint")(y, w) + 6f; break;
-                case SettingsPages.Deaths: y = _deaths.DrawSettingsPage(y, Mathf.Min(w, ColW)) + 6f; break;
+                // GAME, PAINT and DEATHS are their modules' declarations (T-0955); PAINT's PREVIEW, its
+                // aside, takes the page's width: a column at the right when there is room
+                case SettingsPages.Game: y = Ctx.Settings.DrawPage(_page, y, w) + 6f; break;   // two columns when wide (T-0964)
+                case SettingsPages.Paint:
+                case SettingsPages.Deaths: y = Ctx.Settings.DrawPageWithAside(_page, y, Mathf.Min(w, ColW), w) + 6f; break;
             }
             // KEYS ends on a whole row; another page keeps its 8 below
             if (keys)
@@ -383,6 +378,8 @@ namespace ForestOverlay.Modules
             if (!held) ly = DrawHoldGroup(0f, ly, colW, map);
             float rx = two ? colW + ColGap : 0f, ry = two ? y : ly;
             for (int i = 0; i < right.Length; i++) ry = DrawKeyGroup(rx, ry, colW, right[i], map);
+            // the hairline of every split frame (T-0963), from the first band's top (the ground above it is DenseGap)
+            if (two) MenuRows.ColumnRule(colW, ColGap, y + MenuRows.DenseGap, Mathf.Max(ly, ry));
             return Mathf.Max(ly, ry);
         }
 
@@ -418,12 +415,6 @@ namespace ForestOverlay.Modules
                 int tag = _blocks.BandTag(s);
                 MenuRows.PaintBand(new Rect(x, by + _blocks.StuckGap(s), _colW, MenuRows.BandH), tag < 0 ? HoldHead : _kHeads[tag], -1, false);
             }
-        }
-
-        // A page's heading: the kit's band (sticks while its group is in view); `first`: no ground above.
-        private float DrawHeading(float x, float y, float w, GUIContent text, bool first)
-        {
-            return MenuRows.Band(x, y, w, text, first ? 0f : MenuRows.BandGap);
         }
 
         private GUIContent CutLabel(int i, float room)
@@ -538,10 +529,75 @@ namespace ForestOverlay.Modules
             if (_edit != EditNone) CommitEdit();
         }
 
+        // --- the search menu (T-0958): one row per declared setting on a Settings page -----------
+
+        private sealed class SearchGo
+        {
+            public SettingsModule M;
+            public MainWindowModule W;
+            public int Page;
+            public string Row;
+            public void Go()
+            {
+                M.ShowTarget(Page, Row);
+                if (W != null) W.OpenAt(M);
+            }
+        }
+
+        /// Which page names show now (a page with no rows, or its feature off, has none).
+        private void PagesOn()
+        {
+            _pageOn[SettingsPages.Keys] = true;
+            _pageOn[SettingsPages.Controls] = _controls != null;
+            _pageOn[SettingsPages.General] = true;
+            _pageOn[SettingsPages.Paint] = Ctx.Settings.HasRows(SettingsPages.Paint) && Host.FeatureShown(Data.Feature.Paint);
+            _pageOn[SettingsPages.Deaths] = Ctx.Settings.HasRows(SettingsPages.Deaths);
+            _pageOn[SettingsPages.Game] = Ctx.Settings.HasRows(SettingsPages.Game) && Host.FeatureShown(Data.Feature.Game);
+        }
+
+        /// True when the search menu lists `st` as its own row: a labelled row its Settings page
+        /// draws now (feature, Shown test and page all on), so Enter can light it. Views, Edit HUD
+        /// and Practice EDIT rows are not Settings pages: their config entries keep the plain rows.
+        public bool OffersSearchRow(Setting st)
+        {
+            if (!OnSettingsPage(st) || string.IsNullOrEmpty(st.Def.Label)) return false;
+            PagesOn();   // the menu is built while Settings may be closed
+            return _pageOn[st.Def.Group.Page] && Ctx.Settings.IsShown(st);
+        }
+
+        /// True when `st` is a row of a Settings page (KEYS..GAME): its config entries have no
+        /// plain search row of their own, shown or not (a hidden row is hidden for a reason).
+        public bool OnSettingsPage(Setting st)
+        {
+            int page = st != null ? st.Def.Group.Page : -1;
+            return page >= 0 && page < SettingsPages.Titles.Length && page < _pageOn.Length;
+        }
+
+        /// Enter on a setting's row opens its Settings page with the row lit, as a notice's key
+        /// does (ShowTarget); its words are the label, the page and the group.
+        public override void AddSearchEntries(SearchIndex index)
+        {
+            SettingsRegistry reg = Ctx.Settings;
+            MainWindowModule win = Host.Find<MainWindowModule>();
+            for (int i = 0; i < reg.SettingCount; i++)
+            {
+                Setting st = reg.SettingAt(i);
+                if (!OffersSearchRow(st)) continue;
+                int page = st.Def.Group.Page;
+                string title = SettingsPages.Titles[page];
+                string label = st.Def.Kind == SettingKind.Tick ? st.Def.Label + ": " + reg.ValueText(st) : st.Def.Label;
+                SearchGo go = new SearchGo { M = this, W = win, Page = page, Row = st.Def.Id };
+                // a SETTING row as the config entries' were; Enter runs `go` (MainWindowModule.Act)
+                index.Add(label, SearchLabels.SettingWords(title, st.Def.Group.Heading), SearchLabels.KindSetting, (System.Action)go.Go,
+                          "Settings > " + title + (st.Def.Group.Heading != null ? " > " + st.Def.Group.Heading : ""));
+            }
+        }
+
         /// A notice's key opens Settings at a setting (T-0784): its page, the row lit a moment
         /// and brought into view by the row's own draw (Core/LitRow.Mark).
         public override void ShowTarget(int page, string row)
         {
+            if (page < 0) page = Ctx.Settings.PageOf(row);   // a declared setting knows its own page (T-0954)
             if (page < 0 || page >= _pageOn.Length) return;
             OpenPage(page, Host.Hotkeys);   // the page's top, as a click on its name does
             _showScroll = false;
@@ -633,203 +689,74 @@ namespace ForestOverlay.Modules
 
         // --- GENERAL ---
 
-        private static readonly GUIContent RunnerHead = new GUIContent("RUNNER");
         private static readonly GUIContent NameText = new GUIContent("Name");
         private static readonly GUIContent RunsSiteText = new GUIContent("Runs on the website");
         private static readonly GUIContent OpenText = new GUIContent("OPEN");
-        private static readonly GUIContent SrcRowText = new GUIContent("speedrun.com");
         private static readonly GUIContent SrcSourceText = new GUIContent("SPEEDRUN.COM");
-        private static readonly GUIContent SignInText = new GUIContent("SIGN IN");
         private readonly GUIContent _linkedShown = new GUIContent("");
-        private static readonly GUIContent SendsHead = new GUIContent("SENDS TO THE WEBSITE");
-        private static readonly GUIContent RunsText = new GUIContent("Runs");
-        private static readonly GUIContent ProblemsText = new GUIContent("Problem reports");
-        private static readonly GUIContent HoldBackText = new GUIContent("Hold back runs");
-        // T-0736's note, kept short: what holding back does.
-        private const string HoldBackNote = "Still sent, kept off the lists and Discord.";
-        private static readonly GUIContent PbsText = new GUIContent("Personal bests to Discord");
-        private static readonly GUIContent DeleteRowText = new GUIContent("Delete the runs from the website");
         private static readonly GUIContent DeleteText = new GUIContent("DELETE");
-        private static readonly GUIContent UpdatesHead = new GUIContent("UPDATES");
-        private static readonly GUIContent PerfHead = new GUIContent("PERFORMANCE");
-        private static readonly GUIContent CoresText = new GUIContent("Use " + CoreMask.Cores + " processor cores");
-        private static readonly GUIContent AtStartupText = new GUIContent("Check for updates at startup");
-        private static readonly GUIContent RefreshText = new GUIContent("Refresh lists automatically");
-        private static readonly GUIContent TestVersionsText = new GUIContent("Test versions");
-        // KEY HINTS (T-0783, mock docs/mocks/T-0712-first-open.html general): each in-world
-        // mode's keys on screen or not; with the practice file only (the modes are its).
-        private static readonly GUIContent FeaturesHead = new GUIContent("OVERLAY FEATURES");
-        private static readonly GUIContent[] FeatureLabels = MakeFeatureLabels();
-        private static GUIContent[] MakeFeatureLabels()
-        {
-            GUIContent[] a = new GUIContent[FeatureSet.Count];
-            for (int i = 0; i < a.Length; i++) a[i] = new GUIContent(FeatureSet.Name(FeatureSet.At(i)));
-            return a;
-        }
-        private static readonly GUIContent KeyHintsHead = new GUIContent("KEY HINTS");
-        private static readonly GUIContent HintZoneText = new GUIContent("Zone editor");
-        private static readonly GUIContent HintReplayText = new GUIContent("Replay");
-        private static readonly GUIContent HintFreecamText = new GUIContent("Freecam");
         private readonly GUIContent _nameShown = new GUIContent("");
         private readonly GUIContent _note = new GUIContent("");
 
+        // GENERAL is the registry's page (T-0954): every group and row is declared by its module
+        // (SettingGroups in Data/SettingCatalog.cs for the groups); this module declares RUNNER,
+        // which is its own UI, and opens the box of the upload module's DELETE row (LookUp).
         private float DrawGeneralPage(float y, float w)
         {
-            float cw = Mathf.Min(w, ColW);
-            NetworkSwitches net = Ctx.Network;
+            return Ctx.Settings.DrawPage(SettingsPages.General, y, w);
+        }
 
-            // OVERLAY FEATURES and KEY HINTS open the page, as in the mock (T-0786, T-0783); with the practice file only.
-            bool top = true;
-            OverlayFeatures feats = Ctx.Features;
-            if (feats != null && PracticePack.Loaded)
-            {
-                y = DrawHeading(0f, y, cw, FeaturesHead, top);
-                top = false;
-                for (int i = 0; i < FeatureSet.Count; i++)
-                {
-                    Feature f = FeatureSet.At(i);
-                    if (!TickRow(ref y, cw, FeatureLabels[i], feats.On(f))) continue;
-                    feats.Change(f, !feats.On(f));
-                    Ctx.Log.LogInfo("Settings: overlay feature " + FeatureSet.Name(f) + " " + (feats.On(f) ? "on" : "off") + ".");
-                }
-                KeyHints hints = Ctx.KeyHints;
-                // Only the modes of a feature that is on: the zone editor is Timing's, replay and freecam Views' (T-0786).
-                bool zoneH = feats.On(Feature.Timing), viewH = feats.On(Feature.Views);
-                if (hints != null && (zoneH || viewH))
-                {
-                    y = DrawHeading(0f, y, cw, KeyHintsHead, false);
-                    if (zoneH) HintRow(ref y, cw, HintZoneText, hints.ZoneEditor, "zone editor");
-                    if (viewH) HintRow(ref y, cw, HintReplayText, hints.Replay, "replay");
-                    if (viewH) HintRow(ref y, cw, HintFreecamText, hints.Freecam, "freecam");
-                }
-            }
+        private void DeclareSettings(SettingsRegistry settings)
+        {
+            settings.Part(this, SettingGroups.Runner, 10, "general.runner", DrawRunner);
+        }
 
-            y = DrawHeading(0f, y, cw, RunnerHead, top);
-            // The mock's GENERAL (T-0750): linked to speedrun.com, the name is that account's, not typed, and OPEN
-            // signs the browser in; not linked, the name is typed and SIGN IN opens the website, where the link is made.
+        // RUNNER, the mock's GENERAL (T-0750): linked to speedrun.com, the name is that account's, not typed, and OPEN
+        // signs the browser in; not linked, the name is typed. The link is made by pasting the speedrun.com key in
+        // the SPEEDRUN.COM band (T-1010, option B: the website step and its SIGN IN row are gone).
+        private float DrawRunner(float x, float y, float cw)
+        {
+            LookUp();
             string linked = _upload != null ? _upload.LinkedName : "";
             if (_upload != null) _upload.WantLink();
             if (linked.Length > 0)
             {
                 if (_edit == EditName) CancelEdit();
                 if (_linkedShown.text != linked) _linkedShown.text = linked;
-                MenuRows.SourcedRow(0f, ref y, cw, MenuRows.PageRow, NameText, SrcSourceText, _linkedShown);
-                if (MenuRows.ActionRow(0f, ref y, cw, MenuRows.PageRow, RunsSiteText, OpenText, _upload.CanSignIn)) _upload.SignInOnSite();
-                y = Note(y, cw, _upload.SignInStatus);
+                MenuRows.SourcedRow(x, ref y, cw, MenuRows.PageRow, NameText, SrcSourceText, _linkedShown);
+                if (MenuRows.ActionRow(x, ref y, cw, MenuRows.PageRow, RunsSiteText, OpenText, _upload.CanSignIn)) _upload.SignInOnSite();
+                y = Note(x, y, cw, _upload.SignInStatus);
             }
             else
             {
-                if (_timer != null) y = DrawNameRow(y, cw);
-                // no account yet (nothing sent): no row, as before (I-0261; a reason in its place: I-0269)
-                if (_upload != null && _upload.HasAccount)
-                {
-                    if (MenuRows.ActionRow(0f, ref y, cw, MenuRows.PageRow, SrcRowText, SignInText, _upload.CanSignIn)) _upload.SignInOnSite();
-                    y = Note(y, cw, _upload.SignInStatus);
-                }
-            }
-
-            y = DrawHeading(0f, y, cw, SendsHead, false);
-            if (_upload != null)
-            {
-                bool on = _upload.SendOn;
-                LitRow.Mark(Ctx.Lit, SettingRows.Runs, new Rect(0f, y, cw, MenuRows.PageRow.H));   // a notice's row (T-0784)
-                if (TickRow(ref y, cw, RunsText, on)) _upload.SetUploads(!on);
-                if (on)
-                {
-                    // what is queued or held, only when there is something to say
-                    string st = _upload.StatusContent.text;
-                    if (!string.Equals(st, "Website: on")) y = Note(y, cw, st);
-                    // hold back: on at once, off on a second click that says how many runs it shows
-                    _upload.HoldShown();
-                    bool confirming = _upload.HoldConfirming;
-                    if (TickRow(ref y, cw, confirming ? _upload.HoldConfirmText : HoldBackText, _upload.HoldBackOn, confirming)) _upload.HoldClicked();
-                    y = Note(y, cw, HoldBackNote);
-                    y = Note(y, cw, _upload.HoldLine.text);
-                }
-            }
-            if (_problems != null)
-            {
-                bool on = _problems.SendOn;
-                if (TickRow(ref y, cw, ProblemsText, on)) _problems.SetSend(!on);
-                string st = _problems.StatusContent.text;
-                // off: the mock's bare tick (the held-reports line: T-0871, after 1.0)
-                if (on && !string.Equals(st, "Problem reports: on")) y = Note(y, cw, st);
-                y = _problems.DrawOffer(y, cw);
-            }
-            if (_upload != null)
-            {
-                bool post = _upload.PostPbs;
-                if (TickRow(ref y, cw, PbsText, post)) _upload.PostPbs = !post;   // logs itself
-                // the mock's plain DELETE, greyed with no account (a reason in its place: T-0871, after 1.0)
-                if (MenuRows.ActionRow(0f, ref y, cw, MenuRows.PageRow, DeleteRowText, DeleteText, _upload.CanDelete)) OpenDelete();
-                y = Note(y, cw, _upload.DeleteStatus);
-            }
-
-            y = DrawHeading(0f, y, cw, UpdatesHead, false);
-            if (TickRow(ref y, cw, AtStartupText, net.AtStartup.Value))
-            {
-                net.AtStartup.Value = !net.AtStartup.Value;
-                Ctx.Log.LogInfo("Settings: check for updates at startup " + (net.AtStartup.Value ? "on" : "off") + ".");
-            }
-            if (TickRow(ref y, cw, RefreshText, net.Refresh.Value))
-            {
-                net.Refresh.Value = !net.Refresh.Value;
-                Ctx.Log.LogInfo("Settings: refresh lists automatically " + (net.Refresh.Value ? "on" : "off") + ".");
-            }
-            if (TickRow(ref y, cw, TestVersionsText, net.TestVersions.Value))
-            {
-                net.TestVersions.Value = !net.TestVersions.Value;
-                Ctx.Log.LogInfo("Settings: test versions " + (net.TestVersions.Value ? "on" : "off") + ".");
-            }
-            if (_fixes != null)
-            {
-                // T-0797: the runner's opt-in core limit (author 2026-12-17), the one
-                // performance switch runners see (decisions.md *No Performance page*).
-                y = DrawHeading(0f, y, cw, PerfHead, false);
-                if (TickRow(ref y, cw, CoresText, _fixes.CoresOn)) _fixes.ToggleCores();   // logs itself
-                y = Note(y, cw, _fixes.CoresNote);   // off: what it is for; on: what it did
+                if (_timer != null) y = DrawNameRow(x, y, cw);
             }
             return y;
         }
 
-        private void HintRow(ref float y, float w, GUIContent label, BepInEx.Configuration.ConfigEntry<bool> entry, string what)
-        {
-            if (!TickRow(ref y, w, label, entry.Value)) return;
-            entry.Value = !entry.Value;
-            Ctx.Log.LogInfo("Settings: key hints in the " + what + " " + (entry.Value ? "on" : "off") + ".");
-        }
-
         // The name at the right with no box, clicked to type in place; the yellow caret follows it.
-        private float DrawNameRow(float y, float w)
+        private float DrawNameRow(float x, float y, float w)
         {
             bool typing = _edit == EditName;
             string name = typing ? _editText : (_timer.RunnerNameShown ?? "");
             if (_nameShown.text != name) _nameShown.text = name;
-            if (MenuRows.ValueRow(0f, ref y, w, MenuRows.PageRow, NameText, _nameShown, typing, false, true) && !typing)
+            if (MenuRows.ValueRow(x, ref y, w, MenuRows.PageRow, NameText, _nameShown, typing, false, true) && !typing)
                 BeginEdit(EditName, _timer.RunnerNameShown ?? "");
             return y;
         }
 
-        // A plain tick row (the kit's: the label left, the tick right). `waiting`: yellow, a second click is wanted.
-        private bool TickRow(ref float y, float w, GUIContent label, bool on) { return TickRow(ref y, w, label, on, false); }
-
-        private bool TickRow(ref float y, float w, GUIContent label, bool on, bool waiting)
-        {
-            return MenuRows.TickRow(0f, ref y, w, MenuRows.PageRow, label, on, false, waiting);
-        }
-
         // A grey line under a row (a result, a queue), only when there is one.
-        private float Note(float y, float w, string text)
+        private float Note(float x, float y, float w, string text)
         {
             if (string.IsNullOrEmpty(text)) return y;
             if (_note.text != text) _note.text = text;
-            return y + UiText.DrawDim(MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, _note) + 6f;   // under a row: the rows' edges (T-0882)
+            return y + UiText.DrawDim(x + MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, _note) + 6f;   // under a row: the rows' edges (T-0882)
         }
 
         // --- Delete my runs: a box, the phrase typed before DELETE works ---
 
         private static readonly GUIContent DeleteTitle = new GUIContent("Delete the runs from the website?");
-        private static readonly GUIContent DeleteBody = new GUIContent("Every run and attempt sent from this name is removed from forest.deter.cloud. This cannot be undone.");
+        private static readonly GUIContent DeleteBody = new GUIContent("All runs and attempts sent from here. No undo.");
         private static readonly GUIContent DeleteType = new GUIContent("Type: " + DeletePhrase.Text);
         private static readonly GUIContent EnterText = new GUIContent("ENTER");
         private static readonly GUIContent BackText = new GUIContent("BACK");

@@ -92,7 +92,8 @@ every one of them. The sheet states what it did (*Shown with the run*).
   hold it (IL). Live: a save made without the axe loaded with it, in
   quick-select slot 2. The preset runners use today ("Normal Any%",
   Slot 3) loads with the axe too. A new game at control has none - the
-  runner takes it in the plane.
+  runner takes it in the plane (the plugin's new-game start gives it at
+  control since T-1061).
 - **The lighter** is given the same way (IL).
 - **An item that was held and removed stays away.** Removing an item
   leaves its entry in the list at amount 0, and the load counts that as
@@ -423,5 +424,6 @@ still gates who submits). All answered.
    practice tool). Accept that for admins, or keep the editor in the
    practice file and let the run file only submit and show?
 8. **Today's premade saves give the plane axe** at the load, a new game
-   does not (*What the game's own load changes*). Nothing to build -
-   for the moderators to know when they compare the two.
+   does not (*What the game's own load changes*). Answered 2026-12-21
+   (author with the speedrun.com admin, T-1061): the plugin's new-game
+   start gives it at control, as the saves do.

@@ -83,9 +83,9 @@ namespace ForestOverlay.Modules
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
-            ctx.SettingsParts.Register("settings.paint", SettingsFold);   // T-0470
             _colourCfg = ctx.Config.Bind("Paint", "Colour", 0, "The paint colour: 0 red, 1 orange, 2 yellow, 3 green, 4 cyan, 5 blue, 6 purple, 7 white.");
             _sizeCfg = ctx.Config.Bind("Paint", "Size", 0.1f, "The paint's width in metres (0.02 - 0.5).");
+            DeclareSettings(ctx.Settings);   // Settings > PAINT (T-0470, T-0955)
             _folder = Path.Combine(ctx.ConfigDirectory, "paint");
 
             _host = new GameObject("ForestOverlay_Paint");
@@ -377,23 +377,22 @@ namespace ForestOverlay.Modules
         // Settings' removal box (author 2026-12-16: under its own MARKS heading, not BRUSH); a
         // PREVIEW that follows the colour and the size, a column at the right when it fits.
 
-        private static readonly GUIContent InWorldHead = new GUIContent("IN THE WORLD");
-        private static readonly GUIContent BrushHead = new GUIContent("BRUSH");
-        private static readonly GUIContent MarksHead = new GUIContent("MARKS");
         private static readonly GUIContent PreviewHead = new GUIContent("PREVIEW");
         private static readonly GUIContent[] KeyRowLabels = { new GUIContent("Paint"), new GUIContent("Erase"), new GUIContent("Undo") };
         private static readonly string[] KeyRowIds = { "paint.paint", "paint.erase", "paint.undo" };
         private static readonly bool[] KeyRowHeld = { true, true, false };
         private static readonly GUIContent HoldTag = new GUIContent("HOLD");
         private static readonly GUIContent ColourLabel = new GUIContent("Colour");
-        private static readonly GUIContent SizeLabel = new GUIContent("Size, cm");
         private static readonly GUIContent NoSpotText = new GUIContent("No spot picked");
+        private static readonly GUIContent NoDotsText = new GUIContent("No dots");
         private static readonly GUIContent ClearText = new GUIContent("CLEAR");
         private readonly GUIContent _spotShown = new GUIContent("");
         private readonly GUIContent _dotsTag = new GUIContent("");
         // The spot's name cut to its room with "..." (I-0204), so it never runs over its dots tag.
         private readonly GUIContent _spotCutShown = new GUIContent("");
-        private readonly CutMemo _spotCut = new CutMemo();
+        private readonly CutMemo _spotCut = new CutMemo(), _noDotsCut = new CutMemo();
+        private readonly GUIContent _noDotsShown = new GUIContent("");
+        private string _noDotsFull = "";
         private readonly GUIContent _spotMeasureC = new GUIContent("");
         private Func<string, float> _spotMeasure;
         private int _spotMeasureSize;
@@ -435,6 +434,7 @@ namespace ForestOverlay.Modules
             _marksFor = id;
             _marksCount = set.Count;
             _spotShown.text = _spotId != null ? _spotName : NoSpotText.text;
+            _noDotsFull = NoDotsText.text + " on " + _spotName;
             _dotsTag.text = set.Count + (set.Count == 1 ? " DOT" : " DOTS") + (_spotId != null ? "" : ", UNTIL THE GAME CLOSES");
         }
 
@@ -443,40 +443,53 @@ namespace ForestOverlay.Modules
             return Mathf.RoundToInt(metres * 100f) + " cm";
         }
 
-        // The Settings tab's PAINT page (Core/SettingsParts): `w` is the page's width.
-        private float SettingsFold(float y, float w) { return DrawSettings(new Rect(0f, y, w, 0f)); }
-
-        public float DrawSettings(Rect area)
+        // Settings > PAINT, declared (T-0955): each group's rows at their place; the PREVIEW is
+        // the page's aside, beside the rows when it fits, under them otherwise.
+        private void DeclareSettings(SettingsRegistry settings)
         {
-            RefreshMarks();
-            RowLook k = MenuRows.PageRow.WithSlider(MenuRows.SliderMockW);
-            float x = area.x, top = area.y, y = top;
-            float cw = Mathf.Min(area.width, MenuRows.ColW);   // the band's extent: its rows sit BandPad in (T-0882)
-            float rx = x + MenuRows.BandPad, rw = cw - 2f * MenuRows.BandPad;
-            bool beside = area.width >= cw + MenuRows.ColGap + PreviewBandW * 0.75f;
+            settings.Part(this, SettingGroups.PaintKeys, 10, "paint.keys", DrawKeyRows).Shown(HasSettings);
+            settings.Part(this, SettingGroups.Brush, 10, "paint.colour", DrawColourRow);
+            settings.Claim("paint.size", _sizeCfg);   // its search row (T-0958)
+            settings.Slider(this, SettingGroups.Brush, 20, "paint.size", "Size, cm", SizeCm, SetSizeCm,
+                            PaintSet.MinSize * 100f, 50f, PaintSet.MaxSize * 100f, 1f, 0, null)
+                    .Rows(MenuRows.PageRow.WithSlider(MenuRows.SliderMockW));
+            settings.Part(this, SettingGroups.Marks, 10, SettingRows.PaintMarks, DrawMarksRow);
+            settings.Aside(this, SettingsPages.Paint, "paint.preview", DrawPreviewAside);
+        }
 
+        private RowLook PageLook { get { return MenuRows.PageRow.WithSlider(MenuRows.SliderMockW); } }
+
+        private bool HasSettings()
+        {
             if (_settings == null) _settings = Host.Find<SettingsModule>();
-            float gap = 0f;
-            if (_settings != null)
-            {
-                y = MenuRows.Band(x, y, cw, InWorldHead, 0f);
-                for (int i = 0; i < KeyRowIds.Length; i++)
-                {
-                    MenuRows.RowLine(rx, y, rw);
-                    MenuRows.Text(new Rect(rx, y, rw - 160f, k.H), KeyRowLabels[i], k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
-                    if (KeyRowHeld[i])
-                    {
-                        float lw = MenuRows.Width(KeyRowLabels[i], k.Label, false);
-                        MenuRows.Text(new Rect(rx + lw + 10f, y + 1f, 60f, k.H), HoldTag, MenuRows.BandSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
-                    }
-                    _settings.DrawKeyCap(rx + rw, y + k.H * 0.5f, KeyRowIds[i]);
-                    y += k.H;
-                }
-                gap = MenuRows.BandGap;
-            }
+            return _settings != null;
+        }
 
-            y = MenuRows.Band(x, y, cw, BrushHead, gap);
-            // Colour: the eight swatches at the right, the picked one framed (no button boxes)
+        // IN THE WORLD: the three keys as caps that open KEYS (T-0776)
+        private float DrawKeyRows(float x, float y, float w)
+        {
+            RowLook k = PageLook;
+            float rx = x + MenuRows.BandPad, rw = w - 2f * MenuRows.BandPad;
+            for (int i = 0; i < KeyRowIds.Length; i++)
+            {
+                MenuRows.RowLine(rx, y, rw);
+                MenuRows.Text(new Rect(rx, y, rw - 160f, k.H), KeyRowLabels[i], k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+                if (KeyRowHeld[i])
+                {
+                    float lw = MenuRows.Width(KeyRowLabels[i], k.Label, false);
+                    MenuRows.Text(new Rect(rx + lw + 10f, y + 1f, 60f, k.H), HoldTag, MenuRows.BandSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
+                }
+                _settings.DrawKeyCap(rx + rw, y + k.H * 0.5f, KeyRowIds[i]);
+                y += k.H;
+            }
+            return y;
+        }
+
+        // Colour: the eight swatches at the right, the picked one framed (no button boxes)
+        private float DrawColourRow(float x, float y, float w)
+        {
+            RowLook k = PageLook;
+            float rx = x + MenuRows.BandPad, rw = w - 2f * MenuRows.BandPad;
             MenuRows.RowLine(rx, y, rw);
             MenuRows.Text(new Rect(rx, y, 120f, k.H), ColourLabel, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
             int chosen = Colour;
@@ -497,41 +510,72 @@ namespace ForestOverlay.Modules
                 }
                 sx += sw + sgap;
             }
-            y += k.H;
-            // Size: a slider and its typed number in cm, as the runner knew it (I-0205; stored in
-            // metres as before); a number out of range types red; one write when let go
-            float set;
-            if (MenuRows.SliderRow(x, ref y, cw, k, SizeLabel, Size * 100f, PaintSet.MinSize * 100f, 50f, PaintSet.MaxSize * 100f, 1f, 0, false, out set))
-            {
-                _sizeCfg.Value = PaintSet.ClampSize(set / 100f);
-                Ctx.Log.LogInfo("Paint: size " + SizeText(Size) + " (Settings).");
-            }
+            return y + k.H;
+        }
 
-            // MARKS: the picked spot's paint (or this session's, with no spot), its dots, CLEAR
-            y = MenuRows.Band(x, y, cw, MarksHead, MenuRows.BandGap);
-            LitRow.Mark(Ctx.Lit, SettingRows.PaintMarks, new Rect(x, y, cw, k.H));   // the band extent, as every row light; PAINT FULL's row (T-0784)
+        // Size: a slider and its typed number in cm, as the runner knew it (I-0205; stored in
+        // metres as before); a number out of range types red; one write when let go
+        private float SizeCm() { return Size * 100f; }
+        private void SetSizeCm(float cm)
+        {
+            _sizeCfg.Value = PaintSet.ClampSize(cm / 100f);
+            Ctx.Log.LogInfo("Paint: size " + SizeText(Size) + " (Settings).");
+        }
+
+        // MARKS: the picked spot's paint (or this session's, with no spot), its dots, CLEAR
+        private float DrawMarksRow(float x, float y, float w)
+        {
+            RefreshMarks();
+            RowLook k = PageLook;
+            float rx = x + MenuRows.BandPad, rw = w - 2f * MenuRows.BandPad;
+            if (_settings == null) _settings = Host.Find<SettingsModule>();
+            LitRow.Mark(Ctx.Lit, SettingRows.PaintMarks, new Rect(x, y, w, k.H));   // the band extent, as every row light; PAINT FULL's row (T-0784)
             MenuRows.RowLine(rx, y, rw);
-            float aw = MenuRows.ActionWidth(ClearText, k.Value);
-            float room = rw - aw - 24f;
-            if (_spotMeasure == null) _spotMeasure = SpotWidth;
-            _spotMeasureSize = k.Label;
-            if (_spotCut.Update(_spotShown.text, room * 0.6f, k.Label * 1000 + Mathf.RoundToInt(WinPx.K * 100f), _spotMeasure) || _spotCutShown.text != _spotCut.Text)
-                _spotCutShown.text = _spotCut.Text;
-            float nw = Mathf.Min(MenuRows.Width(_spotCutShown, k.Label, false), room * 0.6f);
-            MenuRows.Text(new Rect(rx, y, nw + 2f, k.H), _spotCutShown, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
-            MenuRows.Text(new Rect(rx + nw + 12f, y + 1f, Mathf.Max(0f, room - nw - 12f), k.H), _dotsTag, MenuRows.BandSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
-            bool can = Current.Count > 0 && _settings != null;
-            if (MenuRows.Action(new Rect(rx + rw - aw, y, aw, k.H), ClearText, k.Value, can, TextAnchor.MiddleRight))
+            if (Current.Count == 0)
             {
-                int n = Current.Count;
-                string what = n + (n == 1 ? " dot" : " dots") + (_spotId != null ? " of " + _spotName : ", until the game closes");
-                _settings.Ask("Clear the paint?", what, "CLEAR", Clear);
+                // nothing painted: no spot row with 0 DOTS and a CLEAR that does nothing (T-1009, author QA 2026-12-19 #34)
+                // with a spot picked, which one (T-1052), cut to the row
+                GUIContent none = NoDotsText;
+                if (_spotId != null)
+                {
+                    _spotMeasureSize = k.Label;
+                    if (_spotMeasure == null) _spotMeasure = SpotWidth;
+                    if (_noDotsCut.Update(_noDotsFull, rw, k.Label * 1000 + Mathf.RoundToInt(WinPx.K * 100f), _spotMeasure) || _noDotsShown.text != _noDotsCut.Text)
+                        _noDotsShown.text = _noDotsCut.Text;
+                    none = _noDotsShown;
+                }
+                MenuRows.Text(new Rect(rx, y, rw, k.H), none, k.Label, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+                y += k.H;
             }
-            y += k.H;
+            else
+            {
+                float aw = MenuRows.ActionWidth(ClearText, k.Value);
+                float room = rw - aw - 24f;
+                if (_spotMeasure == null) _spotMeasure = SpotWidth;
+                _spotMeasureSize = k.Label;
+                if (_spotCut.Update(_spotShown.text, room * 0.6f, k.Label * 1000 + Mathf.RoundToInt(WinPx.K * 100f), _spotMeasure) || _spotCutShown.text != _spotCut.Text)
+                    _spotCutShown.text = _spotCut.Text;
+                float nw = Mathf.Min(MenuRows.Width(_spotCutShown, k.Label, false), room * 0.6f);
+                MenuRows.Text(new Rect(rx, y, nw + 2f, k.H), _spotCutShown, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+                MenuRows.Text(new Rect(rx + nw + 12f, y + 1f, Mathf.Max(0f, room - nw - 12f), k.H), _dotsTag, MenuRows.BandSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);
+                bool can = Current.Count > 0 && _settings != null;
+                if (MenuRows.Action(new Rect(rx + rw - aw, y, aw, k.H), ClearText, k.Value, can, TextAnchor.MiddleRight))
+                {
+                    int n = Current.Count;
+                    string what = n + (n == 1 ? " dot" : " dots") + (_spotId != null ? " of " + _spotName : "") + ".";
+                    _settings.Ask("Clear the paint?", what, "CLEAR", Clear);
+                }
+                y += k.H;
+            }
+            return y;
+        }
 
-            // PREVIEW: at the right of the rows when it fits, under them otherwise
-            float px = beside ? x + cw + MenuRows.ColGap : x;
-            float pw = beside ? Mathf.Min(PreviewBandW, area.width - cw - MenuRows.ColGap) : cw;
+        // PREVIEW: at the right of the rows when it fits, under them otherwise
+        private float DrawPreviewAside(float top, float y, float cw, float wide)
+        {
+            bool beside = wide >= cw + MenuRows.ColGap + PreviewBandW * 0.75f;
+            float px = beside ? cw + MenuRows.ColGap : 0f;
+            float pw = beside ? Mathf.Min(PreviewBandW, wide - cw - MenuRows.ColGap) : cw;
             float py = beside ? top : y;
             py = MenuRows.Band(px, py, pw, PreviewHead, beside ? 0f : MenuRows.BandGap);
             DrawPreview(new Rect(px, py, ViewsLayout.FrameWidth(pw), PreviewH));   // as wide as its band (mock .pvb margin 0 -10px)

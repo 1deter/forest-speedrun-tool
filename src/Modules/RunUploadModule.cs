@@ -91,6 +91,7 @@ namespace ForestOverlay.Modules
                 "Upload each finished timed run to the website (forest.deter.cloud): its path, split times and the runner name.");
             _asked = ctx.Config.Bind("Site", "AskedToSend", false,
                 "The one-time question in the F2 window (send runs and attempts to the website?) has been answered.");
+            DeclareSettings(ctx.Settings);
             ConfigEntry<bool> oldRuns = ctx.Config.Bind("Site", "UploadRuns", false, "Replaced by Site.SendRuns.");
             ctx.Config.Remove(oldRuns.Definition);
             ctx.Config.Save();
@@ -104,11 +105,27 @@ namespace ForestOverlay.Modules
             // runs to the new id. No token yet = nothing to move.
             _moved = ctx.Config.Bind("Site", "RunnerIdMoved", false,
                 "The website has moved this install's runs from the old Steam-based runner id to its random one (done once, by itself).");
+            BringBackRunner();   // before a missing token reads as a new install (T-1059)
             if (!_moved.Value && string.IsNullOrEmpty(_token.Value)) _moved.Value = true;
             // T-0479: the website's Discord posts of a new PB are the runner's
             // choice (off by default); each run upload says it (SiteProtocol.RunsUrl).
             _postPbs = ctx.Config.Bind("Site", "PostPbsToDiscord", false,
                 "When an uploaded run is a new personal best, the website may post it to its Discord channel. Off = never.");
+
+            // T-0953: the performance summary rides with the send answer above (one switch, on
+            // by default, told once); it is never sent when runs and attempts are not.
+            _perfOn = ctx.Config.Bind("Site", "SendPerformance", true,
+                "With sent runs and attempts, add a performance summary: frame times by area, slow frames with where and why, " +
+                "load lengths, garbage collections, the PC model and graphics settings. No effect while sending is off.");
+            _perfTold = ctx.Config.Bind("Site", "ToldPerformance", false,
+                "The runner has been told sent runs carry a performance summary: by the first-start box's Performance data row, or, for a runner who answered the send question before it existed, by a one-time notice at the title screen.");
+            _perfRatio = ctx.Config.Bind("Site", "PerfHitchRatio", PerfSummary.DefaultHitchRatio,
+                "The performance summary lists a frame as a hitch when it is longer than this many times the median frame of the last " +
+                "two seconds (and at least PerfHitchMinMs above it), with its place and cause. The histograms carry every frame time anyway.");
+            _perfMin = ctx.Config.Bind("Site", "PerfHitchMinMs", PerfSummary.DefaultHitchMinMs,
+                "A hitch is also at least this many ms longer than the median frame (so a 1 ms frame beside a 0.4 ms one is not one).");
+            ctx.Perf.HitchRatio = _perfRatio.Value > 1f ? _perfRatio.Value : PerfSummary.DefaultHitchRatio;
+            ctx.Perf.HitchMinMs = _perfMin.Value >= 0f ? _perfMin.Value : PerfSummary.DefaultHitchMinMs;
 
             InitHold(ctx.Config);
 
@@ -119,6 +136,11 @@ namespace ForestOverlay.Modules
             DropOldDeleteQueue(root);
             _nextTry = Time.unscaledTime + 8f;   // not in the startup rush
             InitAttempts(ctx.Config, root);
+            // the declared rows are these entries' search rows (T-0958)
+            ctx.Settings.Claim(SettingRows.Runs, _enabled);
+            ctx.Settings.Claim(SettingRows.Runs, _attemptsOn);
+            ctx.Settings.Claim("site.holdBack", _hold);
+            ctx.Settings.Claim("site.postPbs", _postPbs);
             // One switch for runs and attempts (T-0748, Settings > General): two that disagree
             // (the practice file's old Upload fold set runs alone) become one, off unless both were on.
             if (SendSwitch.NeedsMerge(_enabled.Value, _attemptsOn.Value))
@@ -193,8 +215,8 @@ namespace ForestOverlay.Modules
         /// row uses it for the selected spot.
         public string EnqueueSavedFor(Segment seg, List<string> texts)
         {
-            if (seg == null || !seg.IsTimed) return "pick a timed segment first (Practice tab, Go)";
-            if (texts == null || texts.Count == 0) return "no saved runs for '" + seg.Name + "'";
+            if (seg == null || !seg.IsTimed) return "pick a timed spot first";
+            if (texts == null || texts.Count == 0) return "no saved runs";
 
             // In bundles of a few, so one big file never hits the size cap.
             int files = 0;
@@ -209,6 +231,80 @@ namespace ForestOverlay.Modules
         }
 
         public bool SendOn { get { return _enabled != null && _enabled.Value; } }
+
+        // --- the performance summary's consent (T-0953) -------------------------
+        private ConfigEntry<bool> _perfOn, _perfTold;
+        private ConfigEntry<float> _perfRatio, _perfMin;
+
+        /// Settings > General's "Performance data" switch (its own, but only ever in effect with a send answer yes).
+        public bool PerfSwitch
+        {
+            get { return _perfOn != null && _perfOn.Value; }
+            set
+            {
+                if (_perfOn == null || _perfOn.Value == value) return;
+                _perfOn.Value = value;
+                Ctx.Log.LogInfo("Upload: performance data with sent runs " + (value ? "on" : "off") + ".");
+            }
+        }
+
+        /// A summary is worth keeping now: the switch is on and runs or attempts are sent.
+        public bool PerfCollect { get { return PerfSwitch && (SendOn || (_attemptsOn != null && _attemptsOn.Value)); } }
+
+        /// A saved run's summary may go out with it.
+        public bool PerfWithRuns { get { return PerfSwitch && SendOn; } }
+
+        /// An attempt log may carry its [perf] section.
+        public bool PerfWithAttempts { get { return PerfSwitch && AttemptsOn; } }
+
+        /// A summary is about to be collected (a run or an attempt starts). True when it is collected.
+        /// The runner is NOT told here (the clock is about to run): TickPerfNotice does it between runs.
+        public bool PerfStarting(bool forAttempts)
+        {
+            return forAttempts ? PerfWithAttempts : PerfCollect;
+        }
+
+        private const float PerfNoticeHold = 10f;
+        private float _perfNoticeAt;
+        private bool _perfWaiting;   // a summary is queued and the runner is not told yet
+        private int _perfQueuedUntold;   // summaries queued since, while the runner was not told
+
+        /// A summary was queued: the notice is due as soon as no clock runs.
+        private void PerfQueued() { _perfWaiting = true; if (_perfTold != null && !_perfTold.Value) _perfQueuedUntold++; }
+
+        /// True while a send must wait for the notice (it has a summary, the runner is not told):
+        /// shows it now when no clock is running, otherwise the send tries again at the next pump.
+        /// The hold is bounded: a log is never held past the end of the NEXT attempt or run (back to
+        /// back attempts leave no quiet moment). Then `strip` is true: it goes without its summary,
+        /// nothing is sent that the runner was not told about, and the notice still shows later.
+        private bool HoldForPerfNotice(bool hasSummary, out bool strip)
+        {
+            strip = false;
+            if (_perfTold == null || !hasSummary) return false;
+            // Shown moments ago: the send waits while it is on screen, so the switch can still be used.
+            if (_perfTold.Value) return _perfNoticeAt > 0f && Time.unscaledTime < _perfNoticeAt + PerfNoticeHold;
+            _perfWaiting = true;
+            TickPerfNotice();
+            if (_perfTold.Value) return true;   // shown just now: its grace starts
+            if (_perfQueuedUntold >= 2) { strip = true; return false; }
+            return true;
+        }
+
+        /// Once a frame: the one-time notice (config Site.ToldPerformance), only for a runner who
+        /// answered the send question before the first-start box carried the performance row (a
+        /// new answer sets the flag, Answer); the registry cannot re-ask one row of a box that was
+        /// answered, so these runners are told at the first moment collection is on, the runner is not told and no run clock is running (PerfSummary.NoticeDue).
+        private void TickPerfNotice()
+        {
+            if (_perfTold == null || _perfTold.Value) return;
+            if (!PerfSummary.NoticeDue(PerfCollect, false, Ctx.Perf.AnyActive, PlayerRef.AtTitleScreen, _perfWaiting)) return;
+            _perfTold.Value = true;
+            _perfNoticeAt = Time.unscaledTime;
+            Ctx.Log.LogInfo("Upload: sent runs now carry a performance summary (told once; Settings > General turns it off).");
+            if (Ctx.Notice != null)
+                Ctx.Notice.ShowAt(NoticeKind.Happened, PerfSummary.NoticeWhat, PerfSummary.NoticeWhy, SettingsModule.TabId, "Settings",
+                                  SettingRows.PageOf(SettingRows.Perf), SettingRows.Perf, 10f);
+        }
 
         /// The website may post this runner's new PBs to Discord (T-0479; Settings > Network).
         public bool PostPbs
@@ -242,7 +338,7 @@ namespace ForestOverlay.Modules
         {
             if (_signInBusy || !CanSignIn) return;
             _signInBusy = true;
-            _signInStatus = "Asking the website...";
+            _signInStatus = "";   // the browser opening is the answer; only a failure is said (T-1068)
             Ctx.Runner.StartCoroutine(SignIn());
         }
 
@@ -257,19 +353,19 @@ namespace ForestOverlay.Modules
             if (url == null)
             {
                 if (code == 401) _tokenBad = true;
-                _signInStatus = code == 401 ? "The website does not know this game's token." : "Could not reach the website. Try again later.";
+                _signInStatus = code == 401 ? "Not opened: the website does not know this install." : "Not opened: the website did not answer.";
                 Ctx.Log.LogWarning("Upload: website sign-in not made: " + (error ?? "HTTP " + code + " " + (SiteProtocol.Field(body, "error") ?? "")).Trim() + ".");
                 yield break;
             }
             try
             {
                 Application.OpenURL(url);
-                _signInStatus = "Opened in the browser. The link works once, for 2 minutes.";
+                _signInStatus = "";
                 Ctx.Log.LogInfo("Upload: website sign-in opened in the browser.");   // never the code
             }
             catch (Exception ex)
             {
-                _signInStatus = "Could not open the browser.";
+                _signInStatus = "Not opened: the browser did not start.";
                 Ctx.Log.LogWarning("Upload: website sign-in not opened - " + ex.Message);
             }
         }
@@ -282,6 +378,14 @@ namespace ForestOverlay.Modules
         private bool _linkBusy, _linkWanted;
         private float _linkNext;
         private const float LinkRecheck = 60f;
+
+        /// The website linked this install to a speedrun.com account (the game's key, T-1010): runs carry its name from now.
+        public void SetLinkedName(string name)
+        {
+            if (_linked == null || string.IsNullOrEmpty(name) || name == LinkedName) return;
+            _linked.Value = name;
+            Ctx.Log.LogInfo("Upload: speedrun.com account linked from the game's key - runs carry its name, " + name + ".");
+        }
 
         /// Settings > General is on screen: the link is asked in the next Tick, at most once a minute
         /// (the runner links in the browser, so the answer can change while the page is open).
@@ -332,7 +436,7 @@ namespace ForestOverlay.Modules
         {
             if (!CanDelete) return;
             _deleteBusy = true;
-            _deleteStatus = "Asking the website...";
+            _deleteStatus = "Deleting...";
             Ctx.Log.LogInfo("Upload: deleting this runner's runs and attempts from the website.");
             Ctx.Runner.StartCoroutine(DeleteData());
         }
@@ -347,12 +451,12 @@ namespace ForestOverlay.Modules
             if (code != 200)
             {
                 if (code == 401) _tokenBad = true;
-                _deleteStatus = code == 401 ? "The website does not know this game's token." : "Could not reach the website. Try again later.";
+                _deleteStatus = code == 401 ? "Not deleted: the website does not know this install." : "Not deleted: the website did not answer.";
                 Ctx.Log.LogWarning("Upload: delete of this runner's runs not made: " + (error ?? "HTTP " + code + " " + (SiteProtocol.Field(body, "error") ?? "")).Trim() + ".");
                 yield break;
             }
             long runs = Math.Max(0L, SiteProtocol.Number(body, "runs")), attempts = Math.Max(0L, SiteProtocol.Number(body, "attempts"));
-            _deleteStatus = "Deleted: " + runs + " runs, " + attempts + " attempts.";
+            _deleteStatus = "Deleted: " + runs + (runs == 1 ? " run, " : " runs, ") + attempts + (attempts == 1 ? " attempt." : " attempts.");
             Ctx.Log.LogInfo("Upload: the website deleted " + runs + " runs and " + attempts + " attempts of this runner.");
         }
 
@@ -390,12 +494,20 @@ namespace ForestOverlay.Modules
                 b.Hold = HoldBackOn;   // stamped when the run finishes: a run queued offline keeps it (T-0292)
                 b.Exported = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
                 b.PluginVersion = OverlayPlugin.PluginVersion;
-                b.Attempts.AddRange(runTexts);
+                bool perf = PerfWithRuns, anyPerf = false;
+                for (int i = 0; i < runTexts.Count; i++)
+                {
+                    // Nothing perf goes out unless the runner's switch and send answer both say so.
+                    string t = perf ? runTexts[i] : PerfSummary.Strip(runTexts[i]);
+                    if (perf && PerfSummary.Has(t)) anyPerf = true;
+                    b.Attempts.Add(t);
+                }
                 Directory.CreateDirectory(_pendingDir);
                 string name = DateTime.UtcNow.ToString("yyyyMMdd_HHmmss") + "_" + (_seq++).ToString("000") + "_" +
                               Safe(segment.Id) + SegmentBundle.Extension;
                 File.WriteAllText(Path.Combine(_pendingDir, name), b.Write(), new UTF8Encoding(false));
                 _nextTry = 0f;
+                if (anyPerf) PerfQueued();
             }
             catch (Exception ex)
             {
@@ -410,10 +522,12 @@ namespace ForestOverlay.Modules
         public override void Tick()
         {
             TickMergeNotice();
+            TickPerfNotice();
             TickAttempts();
             TickHold();
             TickMove();
             TickLink();
+            TickKept();
             if (_busy || !_enabled.Value || _tokenBad || Time.unscaledTime < _nextTry) return;
             _nextTry = Time.unscaledTime + 5f;
             string next = Oldest();
@@ -444,6 +558,12 @@ namespace ForestOverlay.Modules
             string text;
             try { text = File.ReadAllText(path); }
             catch (Exception ex) { Ctx.Log.LogWarning("Upload: cannot read " + Path.GetFileName(path) + ": " + ex.Message); _busy = false; yield break; }
+            // Queued with its summary, then the runner turned the switch off: it does not go.
+            if (!PerfWithRuns) text = PerfSummary.Strip(text);
+            // Not told yet: the notice first (the runner can switch off before it goes), the send at the next pump.
+            bool stripPerf;
+            if (HoldForPerfNotice(PerfSummary.Has(text), out stripPerf)) { _busy = false; yield break; }
+            if (stripPerf) text = PerfSummary.Strip(text);
 
             string baseUrl = SiteProtocol.TrimUrl(_url.Value);
 
@@ -454,6 +574,18 @@ namespace ForestOverlay.Modules
                 if (!ok) { _busy = false; yield break; }
             }
 
+            if (text.Length > MaxBundleBytes)
+            {
+                // A long run with much fighting: it goes without its enemies' lines rather than
+                // not at all (T-1176). The file on disk keeps them.
+                string bare = ActorSet.StripActors(text);
+                if (bare.Length < text.Length && bare.Length <= MaxBundleBytes)
+                {
+                    Ctx.Log.LogInfo("Upload: " + Path.GetFileName(path) + " is larger than " + (MaxBundleBytes >> 20) + " MB with its enemies' lines (" +
+                                    (text.Length >> 10) + " KB) - sent without them (" + (bare.Length >> 10) + " KB); the saved run keeps them.");
+                    text = bare;
+                }
+            }
             if (text.Length > MaxBundleBytes) { Refuse(path, "larger than " + (MaxBundleBytes >> 20) + " MB"); _busy = false; yield break; }
             // The site moves the runner to the random id first; runs queued
             // under the old Steam-id hash go under it (T-0478) - a .run text
@@ -565,7 +697,7 @@ namespace ForestOverlay.Modules
             string token = code == 200 ? SiteProtocol.Field(body, "token") : null;
             if (!string.IsNullOrEmpty(token))
             {
-                _token.Value = token;
+                TakeToken(token);
                 _moved.Value = true;   // registered under the random id: nothing to move (T-0478)
                 Ctx.Log.LogInfo("Upload: registered on " + baseUrl + " as '" + name + "' (" + id + ").");
                 done(true);
@@ -714,11 +846,11 @@ namespace ForestOverlay.Modules
         /// dropped first, or the next send would bring it straight back.
         public void DeleteFromSite(Segment segment, Action<string> report)
         {
-            if (_deleting) { report("A delete is on its way already."); return; }
-            if (string.IsNullOrEmpty(_token.Value)) { report("This install has never uploaded - none of its spots are on the website."); return; }
+            if (_deleting) { report("Still deleting."); return; }
+            if (string.IsNullOrEmpty(_token.Value)) { report("Not on the website."); return; }
             int dropped = DropPending(segment.Id);
             _deleting = true;
-            report("Deleting '" + segment.Name + "' from " + HostName() + "...");
+            report("Deleting...");
             Ctx.Runner.StartCoroutine(SendDelete(segment, dropped, report));
         }
 
@@ -731,8 +863,7 @@ namespace ForestOverlay.Modules
             _deleting = false;
             if (code == 401) _tokenBad = true;
             string text = SiteProtocol.DeleteSpotMessage(code, body, error);
-            if (dropped > 0) text += " " + dropped + " queued upload file(s) of it were dropped.";
-            report(text);
+            report(text);   // the dropped queue files are the log's (T-1068)
             Ctx.Log.LogInfo("Delete: '" + segment.Id + "' on " + baseUrl + " - " + (code == 0 ? error : "HTTP " + code) +
                             (dropped > 0 ? ", " + dropped + " queued file(s) dropped" : "") + ": " + text);
         }
@@ -772,6 +903,63 @@ namespace ForestOverlay.Modules
             RefreshHoldText();
         }
 
+        // --- Settings > GENERAL's SENDS TO THE WEBSITE rows and the first-start box's Runs (T-0954) ---
+
+        private void DeclareSettings(SettingsRegistry settings)
+        {
+            settings.Tick(this, SettingGroups.Sends, SettingRows.RunsOrder, SettingRows.Runs, "Runs", SendNow, SetUploads)
+                    .NoteWhen(SendNote)   // what is queued or held, only when there is something to say
+                    .Ask(AskBoxes.FirstStart, SettingRows.RunsAskOrder, "Runs", "OTHERS SEE NAME, TIMES, ROUTE", "my runs", StillAsks, Answer);
+            // hold back: on at once, off on a second click that says how many runs it shows
+            settings.Tick(this, SettingGroups.Sends, 20, "site.holdBack", "Hold back runs", HoldNow, HoldSet)
+                    .Shown(HoldRowShown).Waiting(HoldWaits, HoldWords)
+                    .Note("Still sent, kept off the lists and Discord.")   // T-0736's note, kept short
+                    .NoteWhen(HoldNote);
+            // T-0953: the performance summary rides with the send question (the first-start box
+            // shows it beside Runs, on as it is; Settings keeps the switch while sending is on).
+            // Its id is SettingRows.Perf, so a notice can light it.
+            settings.Tick(this, SettingGroups.Sends, SettingRows.PerfOrder, SettingRows.Perf, "Performance data", PerfSwitchNow, PerfSwitchSet)
+                    .Shown(SendNow)
+                    .Note("Frame times, stutters and PC model, with each run.")
+                    .AskBeside(AskBoxes.FirstStart, SettingRows.PerfAskOrder, SettingRows.Runs, "Performance data", "performance data");
+            settings.Tick(this, SettingGroups.Sends, 40, "site.postPbs", "Personal bests to Discord", PbsNow, PbsSet);   // logs itself
+            // the mock's plain DELETE, greyed with no account (a reason in its place: T-0871, after 1.0);
+            // the typed-phrase box is the Settings tab's (DeleteAsked)
+            settings.ActionWord(this, SettingGroups.Sends, 50, "site.delete", "Delete the runs from the website", "DELETE", CanDeleteNow, AskDelete)
+                    .NoteWhen(DeleteNote);
+        }
+
+        /// Set by the Settings tab: opens its box, where the phrase is typed before DeleteMyData runs.
+        public Action DeleteAsked;
+
+        private bool CanDeleteNow() { return CanDelete && DeleteAsked != null; }
+        private void AskDelete() { if (DeleteAsked != null) DeleteAsked(); }
+        private string DeleteNote() { return _deleteStatus; }
+
+        private bool SendNow() { return SendOn; }
+        private bool StillAsks() { return NeedsAnswer; }
+        private string SendNote()
+        {
+            if (!SendOn) return null;
+            string st = _stateText.text;
+            return string.Equals(st, "Website: on") ? null : st;
+        }
+        private bool HoldNow() { return HoldBackOn; }
+        private void HoldSet(bool on) { HoldClicked(); }
+        private bool HoldRowShown()
+        {
+            if (!SendOn) return false;
+            HoldShown();
+            return true;
+        }
+        private bool HoldWaits() { return HoldConfirming; }
+        private GUIContent HoldWords() { return _confirmText; }
+        private string HoldNote() { return _holdText.text; }
+        private bool PerfSwitchNow() { return PerfSwitch; }
+        private void PerfSwitchSet(bool on) { PerfSwitch = on; }   // logs itself
+        private bool PbsNow() { return PostPbs; }
+        private void PbsSet(bool on) { PostPbs = on; }
+
         // --- the one-time question (T-0457) ------------------------------------------
 
         /// Not answered yet: the F2 window shows the question instead of its tabs.
@@ -781,6 +969,9 @@ namespace ForestOverlay.Modules
         public void Answer(bool yes)
         {
             _asked.Value = true;
+            // the box carried the performance row beside this question: that told the runner
+            // (the title-screen notice is only for a runner who answered before the row existed)
+            if (_perfTold != null) _perfTold.Value = true;
             _enabled.Value = yes;
             _attemptsOn.Value = yes;
             _tokenBad = false;

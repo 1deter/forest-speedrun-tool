@@ -9,6 +9,109 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.490 - 2026-12-22
+
+- New: Runs record the cannibals, animals and the endgame boss near you, and a replay shows them where they were. Runs from before this version have none.
+- New: A replay breaks the cave panels the run broke, and hides the live enemies while you watch.
+- New: Timed spot sounds, off by default (Edit HUD > Timer): a sound at a checkpoint, at the finish and for a new best.
+- Changed: Watching a run closes the inventory and the book first, and Esc cancels it while the start still loads.
+- Changed: Loading a state during a replay ends the replay.
+- Changed: After a new best the timer says VS PREVIOUS PB.
+- Changed: Building events carry the building's name, such as Dock.
+- Fixed: After a replay you hold and wear what you had before it.
+- Fixed: A Quick load puts back every broken cave panel, and leaves the rebreather as it was at the capture.
+- Fixed: A restart right after another keeps the enemies and adds no extra babies.
+- Fixed: A restart under the game's loading screen no longer leaves that screen up.
+- Fixed: In KEY REMAPS, the Enter that picks an action is no longer taken as its new key.
+- Fixed: Edit HUD's profile buttons act on the first click, and long names end in dots.
+
+## v0.24.489 - 2026-12-22
+
+- New: The ghost and a replay show the player's own model, moving and holding items as the runner did.
+- New: A replay shows the run's buildings as the game's own models, blueprints included.
+- New: Watching a run works from the title screen: the game loads through the spot's start first.
+- New: Nothing can hurt you while you watch a replay, and the game's own keys do nothing until it ends.
+- Changed: The game's bottom-left lines are off the screen during a replay, and notices stay clear of the menu's tabs.
+- Changed: Notices from the game's start wait for the title screen.
+- Changed: Fullbright adds to the game's light, so it is never darker than off.
+- Changed: The 100% list names each Timmy drawing.
+- Fixed: The menu is no longer empty after Edit HUD.
+- Fixed: The overlay takes the mouse over the open inventory.
+- Fixed: Long split names are cut before the times instead of running into them.
+- Fixed: A blocked connection no longer removes a good speedrun.com key.
+
+## v0.24.488 - 2026-12-22
+
+- New: Noclip (Views > WORLD, Keypad -): fly your player through everything with the freecam keys. Leaving it puts you down on free ground.
+- New: Fullbright (Views > WORLD): an even light at night, in the caves and in the lab, with a brightness slider.
+- New: Go to (Views > WORLD): type or paste coordinates and teleport there.
+- New: Watching a practice spot's run loads the spot's start first, and the caves and the lab follow the run. Afterwards you are back where you stood.
+- New: The scroll wheel sets the flying speed in freecam and noclip.
+- Changed: The timer has no dark boxes behind its deltas. The Transparent look is now the Backdrop slider at 0.
+- Changed: Shorter confirmations: a line that only repeats what the screen already shows is gone.
+- Changed: Esc closes one thing at a time: the box you type in, then the overlay, then noclip, freecam or a replay.
+- Fixed: A Quick load no longer hitches for seconds after a restart, and held items are in your hands at once.
+- Fixed: A stagger, knockback or hard landing no longer carries over a restart or a teleport.
+- Fixed: The place and rotate prompts show again beside a blueprint after a restart.
+- Fixed: The input overlay shows the replay's keys during a replay, not yours.
+- Fixed: Esc while typing a number in the game's Options no longer closes the page.
+
+## v0.24.487 - 2026-12-22
+
+- New: A run started as a new game gives you the plane axe at spawn, as loading a category save does. The axe in the plane stays where it is.
+- New: Runner entries linked to the same speedrun.com account count as one runner on the site's boards.
+- Fixed: Reinstalling the plugin or losing its config no longer makes you a second runner on the site: your runner is also kept outside the game folder.
+
+## v0.24.486 - 2026-12-20
+
+- Changed: The ghost building tint list shows both of a choice's cubes, as the closed row does.
+
+## v0.24.485 - 2026-12-20
+
+- New: Send a finished run to speedrun.com from the game (opt-in): paste your speedrun.com key in Settings > GENERAL, then F8 on the finish screen opens the send box.
+- Changed: The game's own settings sliders are drawn in the overlay's slider style, with a typed number; the game's slider still takes the input.
+- Changed: The ghost building tint list shows the game's own tint picture beside each choice.
+
+## v0.24.484 - 2026-12-20
+
+- New: The title screen names the overlay key once, so a first-time runner knows how to open it.
+- New: An opt-in Settings row keeps the world camera from redrawing while the inventory is open, to cut the hitch on closing it, using meds or equipping.
+- Changed: F7 (restart spot) and the Practice RESTART close the overlay window and go straight to the game.
+- Changed: WATCH closes the overlay to the replay; Esc then closes only the window, never the replay. Watching starts from the Practice tab only.
+- Changed: Online lists refresh, and downloaded online spots update, by themselves; the Refresh lists row and the UPDATE button are gone.
+- Changed: Key remaps use plain action names, leave out actions nobody remaps, scroll like the other lists, and accept mouse buttons and the wheel; a remapped key lights its action on the input overlay.
+- Changed: Ctrl+A selects a typed field's text, and the caret blinks.
+- Changed: The finish screen's saved / lost column shows the amount in its colour only, and its text has one outline weight.
+- Changed: The ghost building tint list is a plain pick list with no typing.
+- Changed: Views run-line previews follow a slider while you drag it, and the Live line tip says what it does.
+- Changed: PAINT marks no longer lists a spot with no dots.
+- Changed: Practice, Runs, RULES, the spawn picker and the switch-to-run window match their mocks: even dividers, padding, one font, PLAY at the bottom right.
+- Fixed: A refused replay key shows a REPLAY NOT STARTED notice with the reason.
+- Fixed: Loading another spot puts away the schematic the previous spot had in hand.
+- Fixed: Esc in RULES closes RULES only, not the category.
+- Fixed: Restarting into the run file opens no console window.
+- Fixed: Edit HUD's finish screen preview scrolls with the wheel.
+- Fixed: After a settings search result, '/' and Esc work at once.
+- Fixed: A pause that ends under the overlay no longer leaves an empty pause menu.
+- Fixed: Replay events sit along the run instead of bunching at the start.
+- Fixed: Input overlay key box edges are all one width.
+
+## v0.24.483 - 2026-12-20
+
+- Changed: Settings > Game splits its groups into two columns by itself, so the page scrolls less.
+- Changed: Settings search finds every setting by name; Enter opens its page with the row lit.
+- Changed: The performance summary a run carries now says whether each area and each hitch was slowed by the CPU (scripts, physics) or by graphics.
+- Fixed: Edit HUD: the ESC cap at the bottom left is drawn whole at every window size.
+
+## v0.24.482 - 2026-12-19
+
+- New: Runs and run-mode attempts you send can carry a small performance summary (frame times by area, hitches with their place and cause, loads, hardware; no serials or machine name), so stutters can be found across runners. One "Performance data" tick in the first-start box and Settings > General, on only while sending runs is on.
+- Changed: Settings > General with the practice file loaded is two columns (overlay features and key hints left, runner, sends, updates and performance right) instead of one list that scrolls.
+- Changed: A thin line separates the two columns in Settings > General and Keys.
+- Changed: A new game's start shows the game's own loading screen under the cover until control, instead of going black.
+- Fixed: A Full load no longer removes loose rocks you never picked up.
+- Fixed: Key caps and framed boxes no longer show brighter dots at their corners.
+
 ## v0.24.481 - 2026-12-19
 
 - Fixed: A new game's start: moving the mouse while the screen is black no longer turns the camera, so you face the usual way when control starts.

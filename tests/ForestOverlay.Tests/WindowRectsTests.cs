@@ -86,10 +86,12 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void ResolutionChangeResizesButKeepsThePlace()
+        public void TheQuestionIsCentredOnANewScreenAndKeepsItsPlaceWhenARowGoes()
         {
-            WinRect r = WindowRects.Resized(new WinRect(350f, 210f, 440f, 150f), 300f, 220f);
-            Assert.Equal(new WinRect(350f, 210f, 300f, 220f), r);
+            WinRect dragged = new WinRect(350f, 210f, 440f, 150f);
+            Assert.Equal(new WinRect(350f, 210f, 440f, 120f), WindowRects.Question(dragged, false, false, 1024f, 300f, 440f, 120f));
+            Assert.Equal(new WinRect(292f, 300f, 440f, 150f), WindowRects.Question(dragged, false, true, 1024f, 300f, 440f, 150f));
+            Assert.Equal(new WinRect(292f, 300f, 440f, 150f), WindowRects.Question(new WinRect(0f, 0f, 0f, 0f), true, false, 1024f, 300f, 440f, 150f));
         }
     }
 }

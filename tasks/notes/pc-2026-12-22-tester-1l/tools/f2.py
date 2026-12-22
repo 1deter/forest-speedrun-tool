@@ -1,0 +1,10 @@
+from fly import *
+b=open("BASE").read(); R(["restart "+b,"wait .5"])
+if isOn(): key("4A")
+print(R(["find Cliff 150 max=8","find Rock 150 max=8","find rock 100 max=8"])[:2600])
+R(["tp 1284 60 612","wait .3"]); print(P()); nc(); p=os.path.getsize(q.LOG)
+flyto(1283.92,-68.9,612.88); time.sleep(1.5); S("cave-a",w=800); print(log(p,"oclip|ave"))
+g=re.findall(r"= (\S+)",R([CAVE]))
+land("cave",look=(90,10))
+nc(); flyto(1283.92,-69,612.88); print(R(["call static:UnityEngine.Physics Raycast 1283.92,-69,612.88 1,0,0 40"])[:200])
+flyto(1310,-69,612.88); land("cavewall",look=(270,0))

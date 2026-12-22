@@ -1,6 +1,7 @@
 using System;
 using System.Reflection;
 using BepInEx.Logging;
+using ForestOverlay.Data;
 using HarmonyLib;
 using UnityEngine;
 
@@ -48,9 +49,22 @@ namespace ForestOverlay.Game
             {
                 _harmony = new Harmony(harmonyId + ".deathtools");
                 PatchLanding();
+                PatchShark();
             }
             catch (Exception ex) { _log.LogWarning("DeathHooks: landing hook unavailable: " + ex.Message); }
         }
+
+        // PlayerStats.HitShark (IL, 2026-12-22, T-0451) takes 55 a bite and calls DeathInWater itself at no
+        // health: past CheckDeath, so past god mode and the death hooks.
+        private static void PatchShark()
+        {
+            Type stats = GameBridge.FindGameType("PlayerStats");
+            MethodInfo bite = stats != null ? stats.GetMethod("HitShark", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic) : null;
+            if (bite == null) { _log.LogWarning("DeathHooks: PlayerStats.HitShark not found - a shark can still kill a player in noclip."); return; }
+            _harmony.Patch(bite, new HarmonyMethod(typeof(DeathTools).GetMethod("SharkPrefix", BindingFlags.Static | BindingFlags.NonPublic)));
+        }
+
+        private static bool SharkPrefix() { return !DeathHooks.Unharmed; }
 
         // The practice revive: full health and a clean screen; the module
         // then teleports to the practice spot.
@@ -113,6 +127,7 @@ namespace ForestOverlay.Game
         private static FieldInfo _jumpLand;         // FirstPersonCharacter.jumpLand
         private static FieldInfo _jumpCoolDown;     // FirstPersonCharacter.jumpCoolDown
         private static MethodInfo _unfreeze;        // playerHitReactions.disableControllerFreeze()
+        private static readonly int BodyIdle = Animator.StringToHash("Base Layer.idle");
 
         private static void PatchLanding()
         {
@@ -185,37 +200,71 @@ namespace ForestOverlay.Game
         {
             try
             {
-                MonoBehaviour reactions = _hitReactions != null ? _hitReactions.GetValue(null) as MonoBehaviour : null;
-                if (reactions != null) reactions.StopCoroutine("doHardfallRoutine");
-
-                // The delayed reset would fade the arms out and in again.
-                MonoBehaviour fpc = __instance as MonoBehaviour;
-                if (fpc != null) fpc.CancelInvoke("resetAnimSpine");
-
-                Animator a = _animator != null ? _animator.GetValue(null) as Animator : null;
-                if (a != null)
-                {
-                    a.ResetTrigger("landHeavyTrigger");
-                    // smoothEnableSpine's end: layer 4 unless drawing a bow, and 1.
-                    if (!a.GetBool("drawBowBool")) a.SetLayerWeight(4, 1f);
-                    a.SetLayerWeight(1, 1f);
-                }
-
-                if (_clampInput != null) _clampInput.SetValue(__instance, 1f);
-                if (_jumpLand != null) _jumpLand.SetValue(__instance, false);
-                if (_jumpCoolDown != null) _jumpCoolDown.SetValue(__instance, false);
-                if (_canJump != null) _canJump.SetValue(__instance, true);
-                if (reactions != null && _unfreeze != null) _unfreeze.Invoke(reactions, null);
-
-                object rotator = _mainRotator != null ? _mainRotator.GetValue(null) : null;
-                if (rotator != null && _rotationSpeed != null) _rotationSpeed.SetValue(rotator, 5f);   // the game's own value
-
+                UndoLanding(__instance);
                 _log.LogInfo(logLine);   // log: Death, No stagger, Landing after a mid-air restore / teleport
             }
             catch (Exception ex)
             {
                 _log.LogWarning("Death: could not cancel the hard landing: " + ex.Message);
             }
+        }
+
+        /// A restore or teleport during a hard landing (T-1063): the player
+        /// object survives both, so its frozen input, slow look, lost jump,
+        /// lowered arms and pose played on at the spot. EndFall only arms
+        /// the *next* landing. Ends it as a revive does, the body to its
+        /// idle as well: by now the trigger has started the animation.
+        /// Says what it ended, "" when none was under way.
+        public static string EndHardLanding(Component fpc)
+        {
+            if (fpc == null) return "";
+            try
+            {
+                MonoBehaviour body = fpc as MonoBehaviour;
+                object rotator = _mainRotator != null ? _mainRotator.GetValue(null) : null;
+                bool jumpLand = _jumpLand != null && (bool)_jumpLand.GetValue(fpc);
+                bool pending = body != null && body.IsInvoking("resetAnimSpine");
+                float look = rotator != null && _rotationSpeed != null ? (float)_rotationSpeed.GetValue(rotator) : StaggerPlan.Look;
+                if (!StaggerPlan.Landing(jumpLand, pending, look)) return "";
+                UndoLanding(fpc);
+                // A glider crash's landing drags for 0.65 s; its Invoke then
+                // only switches off what is off.
+                DeathSequence.Set(fpc, "enforceHighDrag", false);
+                Animator a = _animator != null ? _animator.GetValue(null) as Animator : null;
+                if (a != null && a.HasState(0, BodyIdle)) a.CrossFadeInFixedTime(BodyIdle, 0f, 0, 0f);
+                return "hard landing ended";
+            }
+            catch (Exception ex) { return "hard landing not ended (" + (ex.InnerException ?? ex).Message + ")"; }
+        }
+
+        private static void UndoLanding(object __instance)
+        {
+            MonoBehaviour reactions = _hitReactions != null ? _hitReactions.GetValue(null) as MonoBehaviour : null;
+            if (reactions != null) reactions.StopCoroutine("doHardfallRoutine");
+
+            // The delayed reset would fade the arms out and in again.
+            MonoBehaviour fpc = __instance as MonoBehaviour;
+            if (fpc != null) fpc.CancelInvoke("resetAnimSpine");
+            // ... and the fade itself, its last 0.5 s (both by name, IL).
+            if (fpc != null) fpc.StopCoroutine("smoothEnableSpine");
+
+            Animator a = _animator != null ? _animator.GetValue(null) as Animator : null;
+            if (a != null)
+            {
+                a.ResetTrigger("landHeavyTrigger");
+                // smoothEnableSpine's end: layer 4 unless drawing a bow, and 1.
+                if (!a.GetBool("drawBowBool")) a.SetLayerWeight(4, 1f);
+                a.SetLayerWeight(1, 1f);
+            }
+
+            if (_clampInput != null) _clampInput.SetValue(__instance, 1f);
+            if (_jumpLand != null) _jumpLand.SetValue(__instance, false);
+            if (_jumpCoolDown != null) _jumpCoolDown.SetValue(__instance, false);
+            if (_canJump != null) _canJump.SetValue(__instance, true);
+            if (reactions != null && _unfreeze != null) _unfreeze.Invoke(reactions, null);
+
+            object rotator = _mainRotator != null ? _mainRotator.GetValue(null) : null;
+            if (rotator != null && _rotationSpeed != null) _rotationSpeed.SetValue(rotator, StaggerPlan.Look);
         }
 
         /// Clears the blood overlay on demand - it builds up after
@@ -228,6 +277,20 @@ namespace ForestOverlay.Game
                 if (_bloodRatio != null) _bloodRatio.SetValue(null, BoxedOne);
             }
             catch (Exception) { }
+        }
+
+        /// The screen blood as a load gives it: PlayerStats.Awake writes 0
+        /// and 1 (IL), but a restore in place keeps the live player, so the
+        /// last hit's blood stayed over the spot (T-1063).
+        public static string BloodAsLoad()
+        {
+            try
+            {
+                float blood = _bloodAmount != null ? (float)_bloodAmount.GetValue(null) : 0f;
+                ClearBlood();
+                return blood > 0f ? "screen blood cleared (as a load)" : "";
+            }
+            catch (Exception ex) { return "screen blood not cleared (" + (ex.InnerException ?? ex).Message + ")"; }
         }
 
         private static FieldInfo _godModeField;

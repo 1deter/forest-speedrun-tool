@@ -89,6 +89,10 @@ namespace ForestOverlay.Game
         public static Action ChainStarted;
         public static Action Forgotten;
 
+        /// Noclip is flying the player (the practice file's DeathModule sets it each frame): the two ways to
+        /// die that never ask Cheats.GodMode, a fall trigger's Fell and a shark's bite, do nothing (noclip, a replay).
+        public static bool Unharmed;
+
         private static ManualLogSource _log;
 
         // The PlayerStats of the last handled death, for GameOverNow().
@@ -224,6 +228,7 @@ namespace ForestOverlay.Game
 
         private static bool FellPrefix(object __instance)
         {
+            if (Unharmed) return false;
             try
             {
                 float health = (float)_health.GetValue(__instance);
@@ -321,20 +326,6 @@ namespace ForestOverlay.Game
             if (deadTimes < 1) return DeathKind.Capture;
 
             return PermaDeath() ? DeathKind.PermaDeath : DeathKind.Real;
-        }
-
-        /// The kind the next death would be, from the live player (the
-        /// death plan's prediction). Real when there is no player.
-        public static DeathKind PredictKind()
-        {
-            try
-            {
-                if (_localStats == null || _deadTimes == null) return ClassifyRealOnly();
-                UnityEngine.Object stats = _localStats.GetValue(null) as UnityEngine.Object;
-                if (stats == null) return ClassifyRealOnly();
-                return IsSwimming() ? ClassifyRealOnly() : Classify(stats);
-            }
-            catch (Exception) { return DeathKind.Real; }
         }
 
         private static DeathKind ClassifyRealOnly()

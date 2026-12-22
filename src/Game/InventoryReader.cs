@@ -300,33 +300,6 @@ namespace ForestOverlay.Game
         /// True once the item database has been read.
         public bool CatalogReady { get { BuildCatalog(); return _catalogBuilt; } }
 
-        /// Substring match, ranked so that a name STARTING with the query
-        /// beats one merely containing it - typing "rope" should offer
-        /// Rope before Rope Bridge Kit.
-        public void SearchItems(string query, List<ItemInfo> results, int limit)
-        {
-            results.Clear();
-            BuildCatalog();
-
-            if (string.IsNullOrEmpty(query)) return;
-            string q = query.ToLowerInvariant();
-
-            for (int pass = 0; pass < 2 && results.Count < limit; pass++)
-            {
-                for (int i = 0; i < _catalog.Count && results.Count < limit; i++)
-                {
-                    string name = _catalog[i].Name.ToLowerInvariant();
-                    int at = name.IndexOf(q, StringComparison.Ordinal);
-
-                    if (at < 0) continue;
-                    if (pass == 0 && at != 0) continue;
-                    if (pass == 1 && at == 0) continue;
-
-                    results.Add(_catalog[i]);
-                }
-            }
-        }
-
         public InventoryReader(ManualLogSource log)
         {
             _log = log;

@@ -50,19 +50,25 @@ namespace ForestOverlay.Game
     //    T-0790 round 4 ForwardStep is the game's own cap up to 0.3333, so
     //    in a fresh process a long frame moves the game as far as in vanilla
     //    (after a save load less: see ForwardStep).
-    // 6. Hidden and silent: a black cover (DrawCover, the plugin's OnGUI)
-    //    from the plane's first frame (and over the hop to the title),
+    // 6. Hidden and silent: a cover (DrawStartCover, the plugin's OnGUI)
+    //    from the click to control - over the hop to the title, the title's
+    //    own loading screen and the plane - drawn as the game's loading
+    //    screen from its own logo texture and font (T-0949, Game/LoadingLook,
+    //    Data/LoadingLayout; black if the logo is not found),
     //    FMOD's master channel group muted from the click to control;
     //    sounds started during the fast-forward go where a 1x run has them
     //    at control (Game/CutsceneAudio). Mouse look is held at 0 while
     //    the cover is up (a postfix on TheForest.Utils.Input.GetAxis, only
     //    "Mouse X" / "Mouse Y", Data/CoverInput; T-0947): the camera's
     //    source, so a mouse moved under the cover no longer turns the
-    //    view the runner gets at control.
+    //    view the runner gets at control. Esc's button-down reads false
+    //    under the cover too (the same GetButtonDown postfix, T-0949): it
+    //    opened the pause menu behind the loading screen and hung the start.
     // 7. At control: timeScale 1, sound back, the cover off, the game's
     //    slot set to none (as a run preset's load does, TitleLoad.Clear: a
     //    New Game keeps the slot the menu last used, and a later save must
-    //    ask before it writes any slot), one log line, done(null). The run
+    //    ask before it writes any slot), the plane axe given (GiveAxe: what
+    //    a category save's load gives, T-1061), one log line, done(null). The run
     //    clock is the spot's own (its start trigger: the first input -
     //    looking around is free).
     //
@@ -156,6 +162,8 @@ namespace ForestOverlay.Game
         private PropertyInfo _slotProp;
         private FieldInfo _overrideSite, _setSite, _fpCharacter, _inventory, _atmInstance, _timeOfDay;
         private PropertyInfo _markers, _crashSite, _currentView, _skipOpening;
+        private FieldInfo _defaultWeapon;        // PlayerInventory._defaultWeaponItemId (80 = the plane axe)
+        private MethodInfo _addItem, _owns;      // PlayerInventory.AddItem(int, int, bool, bool, <properties>), Owns(int, bool)
         private Func<bool> _planecrash;
         private PropertyInfo _fmodInstance;
         private FieldInfo _fmodLowLevel;
@@ -215,6 +223,8 @@ namespace ForestOverlay.Game
             _preset = p;
             _done = done;
             _since = Time.realtimeSinceStartup;
+            _loadSince = -1f;
+            _restSince = -1f;
             _pickNote = "";
             _pickError = null;
             _mutedFrames = 0;
@@ -251,8 +261,42 @@ namespace ForestOverlay.Game
 
         private void Enter(Phase p)
         {
+            float now = Time.realtimeSinceStartup;
+            // The cover's sweep (T-0949): each stage's length, for the next start's bar.
+            if (p == Phase.Loading) { _loadSince = now; if (_fromGame) _lastHop = LoadingSweep.Learn(_lastHop, now - _since, LoadingSweep.DefaultHop); }
+            if (p == Phase.Plane) { _restSince = now; if (_loadSince > 0f) _lastLoad = LoadingSweep.Learn(_lastLoad, now - _loadSince, LoadingSweep.DefaultLoad); }
             _phase = p;
-            _phaseSince = Time.realtimeSinceStartup;
+            _phaseSince = now;
+        }
+
+        // The cover's sweep (T-0949, Data/LoadingSweep): stage starts of this
+        // start, and the last measured length of each stage (this session).
+        private float _loadSince = -1f, _restSince = -1f;
+        private static float _lastHop = -1f, _lastLoad = -1f, _lastRest = -1f;
+
+        /// Where the cover's logo bar should be now (0..1): the game's own
+        /// LoadingProgress.Progress (Game/LoadingLook, read only while the game
+        /// loads) during the load; the hop and the rest go by real time against
+        /// their last measured length.
+        public float SweepTarget()
+        {
+            float now = Time.realtimeSinceStartup;
+            float hop = _fromGame ? (_lastHop > 0f ? _lastHop : LoadingSweep.DefaultHop) : 0f;
+            float load = _lastLoad > 0f ? _lastLoad : LoadingSweep.DefaultLoad;
+            float rest = _lastRest > 0f ? _lastRest : LoadingSweep.DefaultRest;
+            switch (_phase)
+            {
+                case Phase.ToTitle:
+                case Phase.Title:
+                    return LoadingSweep.Target(LoadingSweep.Hop, LoadingSweep.TimeFraction(now - _since, hop), hop, load, rest);
+                case Phase.Loading:
+                    return LoadingSweep.Target(LoadingSweep.Load, LoadingLook.GameProgress(), hop, load, rest);
+                case Phase.Plane:
+                case Phase.Forward:
+                    return LoadingSweep.Target(LoadingSweep.Rest, LoadingSweep.TimeFraction(now - _restSince, rest), hop, load, rest);
+                default:
+                    return 0f;
+            }
         }
 
         private string NewGameAtTitle()
@@ -429,6 +473,8 @@ namespace ForestOverlay.Game
                 error = PickFailed;
             }
             _slotNote = SlotToNone();
+            string axe = GiveAxe();
+            if (_restSince > 0f) _lastRest = LoadingSweep.Learn(_lastRest, now - _restSince, LoadingSweep.DefaultRest);   // the next start's sweep (T-0949)
             float day = TimeOfDay();
             _log.LogInfo("New game start: " + _preset.NewGameDifficulty + ", site " + _preset.NewGameSpawn + " " + _pickNote +
                          ", control after " + (now - _since).ToString("0.0") + " s (fast-forward " + (now - _skipAt).ToString("0.0") +
@@ -440,7 +486,7 @@ namespace ForestOverlay.Game
                          "; " + (_flightReal >= 0f ? "x" + FlightRate.ToString("0.##") + " until the plane was down (" + _flightReal.ToString("0.0") + " s real)" +
                                                (FlightExtra > 0f ? " and " + (_extraRan >= 0f ? _extraRan : clock - _downAt).ToString("0.0") + " s of game time after" : "") + "; " : "") +
                          (_mutedFrames > 0 ? "muted " + _mutedFrames + " frames" : "NOT muted (FMOD's master group not found)") +
-                         "; " + _slotNote +
+                         "; " + _slotNote + "; " + axe +
                          (sounds.Length > 0 ? "; " + ShortSounds(sounds) : "") + ".");
             Finish(error);
         }
@@ -505,9 +551,21 @@ namespace ForestOverlay.Game
                     post.priority = Priority.Last;
                     h.Patch(axis, postfix: post);
                 }
+                // The game's "<item> collected" line for the axe given at control (T-1061): see GiveAxe.
+                // Its own try: a line on screen never stops a start.
+                try
+                {
+                    Type hud = GameBridge.FindGameType("HudGui");
+                    MethodInfo[] hudAll = hud != null ? hud.GetMethods(Inst) : new MethodInfo[0];
+                    HarmonyMethod got = new HarmonyMethod(typeof(NewGameStart).GetMethod("GotItemPrefix", Stat));
+                    for (int i = 0; i < hudAll.Length; i++)
+                        if (hudAll[i].Name == "ToggleGotItemHud" && hudAll[i].DeclaringType == hud) { h.Patch(hudAll[i], prefix: got); _gotItemPatched = true; }
+                }
+                catch (Exception ex) { _log.LogWarning("New game start: the game's collected line could not be patched: " + ex.Message); }
                 _harmony = h;
                 _log.LogInfo("New game start: the plane pick and the skip input patched" +
-                             (look ? ", mouse look held under the cover." : "; mouse look under the cover NOT held (Input.GetAxis not found)."));
+                             (look ? ", mouse look held under the cover" : "; mouse look under the cover NOT held (Input.GetAxis not found)") +
+                             (_gotItemPatched ? "." : "; the game's collected line for the given axe is NOT hidden (HudGui.ToggleGotItemHud not found)."));
                 return null;
             }
             catch (Exception ex)
@@ -522,6 +580,7 @@ namespace ForestOverlay.Game
             try { if (_harmony != null) _harmony.UnpatchSelf(); }
             catch (Exception) { }
             _harmony = null;
+            _gotItemPatched = false;
         }
 
         // What the prefix changed, for the postfix to put back.
@@ -581,8 +640,30 @@ namespace ForestOverlay.Game
 
         private static void SkipPostfix(string button, ref bool __result)
         {
-            if (!_injectSkip || __result) return;
+            // Esc under the cover (T-0949): the pause menu would open behind the
+            // loading screen and hang the start on a still screen (vanilla's
+            // own hole during its loading screen, research 2026-12-19).
+            if (__result)
+            {
+                NewGameStart s = _armed;
+                if (s != null && s._covering && CoverInput.BlocksDown(button)) __result = false;
+                return;
+            }
+            if (!_injectSkip) return;
             if (string.Equals(button, "Skip", StringComparison.Ordinal)) __result = true;
+        }
+
+        // The game's pickup line, only while GiveAxe's one call runs: a
+        // category save's load gives the axe with no "plane axe collected"
+        // line (tester, PR 104, 2026-12-21), so the start shows none either.
+        private static bool _givingAxe, _gotItemPatched;
+        private static int _gotItemHidden;
+
+        private static bool GotItemPrefix()
+        {
+            if (!_givingAxe) return true;
+            _gotItemHidden++;
+            return false;
         }
 
         private static void LookPostfix(string axis, ref float __result)
@@ -651,6 +732,91 @@ namespace ForestOverlay.Game
             catch (Exception ex) { return "slot not set to none: " + (ex.InnerException ?? ex).Message; }
         }
 
+        // ------------------------------------------------------------------
+        // The plane axe at control (T-1061; author with the speedrun.com
+        // admin, 2026-12-21; decisions.md *A new-game start gives the plane
+        // axe*).
+        //
+        // WHY: runs have for years started from the category's save, and
+        // the game's load gives a save with no plane axe one
+        // (PlayerInventory.OnDeserialized, IL + bridge 2026-12-11: when the
+        // default weapon is not possessed, AddItem(_defaultWeaponItemId, 1,
+        // true, false, null); live it came back x1, in a quick-select
+        // slot). A new game at control has none - the runner had to take it
+        // in the plane. So a new-game start makes the load's own call, with
+        // the load's arguments and the game's own item id, once, at
+        // control: the same call, so the same quick-select slot and count.
+        // The axe in the plane stays where it is, as after a save load
+        // (world pickups come back on every load).
+        //
+        // Quiet, as the load is (tester, PR 104): the game's own "plane axe
+        // collected" line is skipped for this one call (GotItemPrefix), and
+        // the 100% list's pick-up notice takes the axe as its baseline, as
+        // after a restore (RestoreClock: the inventory changed with no
+        // pick-up). That quiet lasts PickupGate.RestoreQuiet (5 s): a real
+        // find in a start's first 5 s counts but shows no notice.
+        //
+        // This is the one item call in the run file (router rule 12): no id
+        // or amount comes from outside - only the game's default weapon,
+        // only when not owned, only here.
+        // ------------------------------------------------------------------
+        private void BindAxe(Type inv)
+        {
+            _defaultWeapon = inv.GetField("_defaultWeaponItemId", Inst);
+            if (_defaultWeapon != null && _defaultWeapon.FieldType != typeof(int)) _defaultWeapon = null;
+            _owns = inv.GetMethod("Owns", Inst, null, new[] { typeof(int), typeof(bool) }, null);
+            if (_owns != null && _owns.ReturnType != typeof(bool)) _owns = null;
+            _addItem = null;
+            MethodInfo[] all = inv.GetMethods(Inst);
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (all[i].Name != "AddItem") continue;
+                ParameterInfo[] ps = all[i].GetParameters();
+                if (ps.Length != 5 || ps[0].ParameterType != typeof(int) || ps[1].ParameterType != typeof(int) ||
+                    ps[2].ParameterType != typeof(bool) || ps[3].ParameterType != typeof(bool) || ps[4].ParameterType.IsValueType) continue;
+                _addItem = all[i];
+                break;
+            }
+        }
+
+        // The note for the control line. Never throws: a start without the
+        // axe is still a start (the runner takes it in the plane, as before).
+        private string GiveAxe()
+        {
+            try
+            {
+                if (_defaultWeapon == null || _owns == null || _addItem == null)
+                {
+                    _log.LogWarning("New game start: the plane axe was not given - the game's inventory calls were not found (take it in the plane).");
+                    return "plane axe NOT given (inventory calls not found)";
+                }
+                object inv = _inventory.GetValue(null);
+                int id = inv != null ? (int)_defaultWeapon.GetValue(inv) : 0;
+                if (inv == null || id <= 0)
+                {
+                    _log.LogWarning("New game start: the plane axe was not given - " + (inv == null ? "no inventory" : "the game names no default weapon") + " (take it in the plane).");
+                    return inv == null ? "plane axe NOT given (no inventory)" : "plane axe NOT given (the game names no default weapon)";
+                }
+                if ((bool)_owns.Invoke(inv, new object[] { id, true })) return "plane axe already owned (item " + id + ")";
+                object added;
+                _gotItemHidden = 0;
+                _givingAxe = true;
+                try { added = _addItem.Invoke(inv, new object[] { id, 1, true, false, null }); }
+                finally { _givingAxe = false; }
+                RestoreClock.Ended();   // the 100% notice: a baseline, not a find
+                bool ok = !(added is bool) || (bool)added;
+                if (!ok) _log.LogWarning("New game start: the game refused the plane axe (item " + id + ") - take it in the plane.");
+                return ok ? "plane axe given (item " + id + ", as a save's load gives it; the game's collected line " +
+                            (_gotItemHidden > 0 ? "hidden" : _gotItemPatched ? "not raised in the call" : "NOT hidden") + ")"
+                          : "plane axe NOT given (the game refused item " + id + ")";
+            }
+            catch (Exception ex)
+            {
+                _log.LogWarning("New game start: the plane axe was not given: " + (ex.InnerException ?? ex).Message);
+                return "plane axe NOT given (" + (ex.InnerException ?? ex).GetType().Name + ")";
+            }
+        }
+
         // CutsceneAudio's note without the list of names: the counts.
         private static string ShortSounds(string note)
         {
@@ -717,9 +883,10 @@ namespace ForestOverlay.Game
         }
 
         // ------------------------------------------------------------------
-        // The black cover over the start (Plugin.OnGUI, before the HUD).
-        // Over the hop to the title and from the plane's first frame to
-        // control; the title's own loading screen shows between.
+        // The cover over the start (Plugin.OnGUI, before the HUD; drawn as
+        // the game's loading screen, T-0949). Over the hop to the title and
+        // from the plane's first frame to control; over the title's own
+        // loading screen between only when Plugin found the game's logo.
 
         public bool CoverNow
         {
@@ -729,6 +896,13 @@ namespace ForestOverlay.Game
                 if (_phase == Phase.Loading && PlayerRef.AtTitleScreen) return false;
                 return true;
             }
+        }
+
+        /// The title's own loading screen is on screen under this start:
+        /// Plugin covers it too when it has the game's logo (T-0949).
+        public bool GameLoadingShown
+        {
+            get { return _covering && _phase == Phase.Loading && PlayerRef.AtTitleScreen; }
         }
 
         // ------------------------------------------------------------------
@@ -793,6 +967,7 @@ namespace ForestOverlay.Game
                     _fpCharacter = lp.GetField("FpCharacter", Stat);
                     _inventory = lp.GetField("Inventory", Stat);
                     if (_inventory != null) _currentView = _inventory.FieldType.GetProperty("CurrentView", Inst);
+                    if (_inventory != null) BindAxe(_inventory.FieldType);
                 }
                 if (fmod != null)
                 {

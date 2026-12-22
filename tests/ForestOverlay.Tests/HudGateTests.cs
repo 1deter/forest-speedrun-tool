@@ -142,5 +142,25 @@ namespace ForestOverlay.Tests
             Assert.False(HudGate.TitleLine(false, true));    // the world, or the HUD editor: the HUD's own title line
             Assert.False(HudGate.TitleLine(true, false));    // the overlay is switched off
         }
+    
+        [Fact]
+        public void The_loading_screen_is_up_while_the_game_loads_away_from_the_title()
+        {
+            Assert.True(HudGate.LoadScreenUp(true, false, false));   // a load: a restart waits for it (T-1139)
+            Assert.True(HudGate.LoadScreenUp(true, false, true));
+            Assert.False(HudGate.LoadScreenUp(true, true, false));   // the idle title reads loading too
+            Assert.True(HudGate.LoadScreenUp(true, true, true));     // a load from the title, its scene still the title's
+            Assert.False(HudGate.LoadScreenUp(false, false, false)); // play
+            Assert.False(HudGate.LoadScreenUp(false, true, false));
+        }
+
+        [Fact]
+        public void The_layout_pass_runs_for_a_window_or_the_cover_only()
+        {
+            Assert.False(HudGate.NeedsLayout(true, false, false));   // nothing of ours up: the perf fix holds
+            Assert.True(HudGate.NeedsLayout(true, true, false));     // a window or a notice
+            Assert.True(HudGate.NeedsLayout(true, false, true));     // the start's cover (T-0949: else drawn under the game's fade)
+            Assert.True(HudGate.NeedsLayout(false, false, false));   // the perf fix off
+        }
     }
 }

@@ -301,12 +301,16 @@ namespace ForestOverlay.Modules
             // BY keeps its width unless that would leave the name less than half the room
             float byW = _onBy.text.Length > 0 ? MenuRows.Width(_onBy, MenuRows.CapSize, true) + 10f : 0f;
             float nameRoom = Mathf.Max(room * 0.5f, room - byW);
-            float fitW = Mathf.Min(nameW + 6f, nameRoom);
+            const float namePad = 6f;   // the name box is its text plus this
+            float fitW = Mathf.Min(nameW + namePad, nameRoom);
             int nameSize = MenuRows.FitSize(_onName, NameSize, fitW);
             MenuRows.Text(new Rect(x, y, fitW, NameRowH), OnCut(_onHeadCut, 0, _onName, fitW, nameSize, false), nameSize, TextAnchor.MiddleLeft, MenuRows.White, false);
-            float tx = x + fitW + 10f;
+            float tx = x + fitW - namePad + MenuFrame.Units(16f);   // the mock's small tag: 16 px after the name's text (not after its padded box)
+            // on the name's baseline, as the mock's `align-items: baseline` (T-0985): both are centred in the row, so the smaller
+            // text sits lower by 0.3 of the size difference (a font's baseline is about 0.3 em under the line's middle)
+            float byDown = Mathf.Max(0f, (nameSize - MenuRows.CapSize) * 0.3f);
             if (_onBy.text.Length > 0 && tx < x + room)
-                MenuRows.Text(new Rect(tx, y, x + room - tx, NameRowH), OnCut(_onHeadCut, 1, _onBy, x + room - tx, MenuRows.CapSize, true), MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);   // a long author: cut too
+                MenuRows.Text(new Rect(tx, y + byDown, x + room - tx, NameRowH), OnCut(_onHeadCut, 1, _onBy, x + room - tx, MenuRows.CapSize, true), MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true);   // a long author: cut too
             float ruleY = y + RuleDown;
             MenuRows.Fill(new Rect(x, ruleY, w, MenuRows.Px), MenuRows.Line);
             if (rw > 0f)
@@ -326,6 +330,7 @@ namespace ForestOverlay.Modules
 
             // what is being said: the answer to the last click, the downloaded mark, the times' state
             if (copy != null && PracticeMock.ShowOnlineExtras) { MenuRows.Text(new Rect(x, y, w, 18f), DownloadedTag, MenuRows.CapSize, TextAnchor.MiddleLeft, MenuRows.Grey, true); y += 20f; }
+            if (e.Message.text.Length > 0 && CommunityModule.SaysLocal(e.Message.text) && copy == null && OwnById(e.Spot.Id) == null) e.Message.text = "";   // the local spot was deleted since
             if (e.Message.text.Length > 0) y += UiText.Draw(x, y, w, e.Message) + 4f;
             if (d.State == CommunityModule.DetailState.NotAsked)
             {
@@ -351,8 +356,8 @@ namespace ForestOverlay.Modules
             MenuRows.Fill(new Rect(ex - FrameGap * 0.5f, ruleY + MenuRows.Px, MenuRows.Px, Mathf.Max(0f, right.yMax - ruleY - MenuRows.Px)), MenuRows.Line);
             DrawOnlineTable(rt, OnTopHead, OnHeadTime, OnHeadRank, _onTop, _onTopCount, ref _onTopFirst, OnTopBarId, true);
         }
-        private static readonly GUIContent NotAskedNote = new GUIContent("Press CHECK NOW to ask the website for this spot's times (the automatic refresh is off in Settings > Network).");
-        private static readonly GUIContent AskingNote = new GUIContent("Asking the website for this spot's times...");
+        private static readonly GUIContent NotAskedNote = new GUIContent("Not checked yet.");
+        private static readonly GUIContent AskingNote = new GUIContent("Asking the website...");
 
         /// One table: a band, the column heads, the rows (a scroll bar when they do not fit). `rank`: a
         /// third column - the first holds the place, the second the runner, the last the time; the own
@@ -416,8 +421,12 @@ namespace ForestOverlay.Modules
         // --- the actions --------------------------------------------------------------------------
         private OnlineAction OnlineActionFor(CommunityModule.WebEntry e)
         {
-            return OnlineSpots.ActionFor(e.Added, e.Mine, SiteSpots.IsOwner(e.Spot, _onOwnId));
+            return OnlineSpots.ActionFor(e.Added, OnlineMine(e), SiteSpots.IsOwner(e.Spot, _onOwnId));
         }
+
+        /// Whether the spot is in the runner's own list now: `e.Mine` is as the website's list was read,
+        /// and a local copy deleted since said UPDATE where there is nothing to update.
+        private bool OnlineMine(CommunityModule.WebEntry e) { return OwnById(e.Spot.Id) != null; }
 
         /// ENTER on the picked shared spot: the existing download (on an own spot that differs
         /// from the website's the fetch ends in the confirm box, AskReplaceOwn).
@@ -431,10 +440,20 @@ namespace ForestOverlay.Modules
         private void OnlineDownload()
         {
             CommunityModule.WebEntry e = OnlineEntry(_onId);
-            if (e == null || _community.WebBusy || !Live) return;
+            if (e == null || !Live) return;
+            if (_community.WebBusy)
+            {
+                e.Message.text = "Still asking the website.";
+                return;
+            }
+            if (OnlineSpots.UpdatesItself(OnlineActionFor(e), OnlineMine(e)))
+            {
+                e.Message.text = "Updates by itself.";
+                return;
+            }
             if (OnlineActionFor(e) == OnlineAction.None)
             {
-                e.Message.text = "'" + e.Spot.Name + "' is already in the local list.";
+                e.Message.text = CommunityModule.AlreadyLocal;
                 return;
             }
             Ctx.Log.LogInfo("Practice: ONLINE - " + OnlineActionFor(e) + " '" + e.Spot.Id + "'.");
@@ -451,7 +470,7 @@ namespace ForestOverlay.Modules
             long run = _onPickRun;
             string spot = _onId;
             // the fetch plays only if this run is still the picked row of the same spot on the ONLINE page when it lands
-            _runs.WatchOnlineRun(run, _onPickName, delegate(string t) { say.text = t; },
+            _runs.WatchOnlineRun(run, _onPickName, _library.ById(spot), delegate(string t) { say.text = t; },
                 delegate { return _page == SpotPage.Online && _onPickRun == run && _onId == spot; });
         }
 
@@ -465,13 +484,13 @@ namespace ForestOverlay.Modules
         /// The website's copy of the runner's own spot differs: ask in the shared box (T-0827).
         public void AskReplaceOwn(System.Action yes)
         {
-            Ask("Replace your spot?", "Takes the website's checkpoints; your start state and attempts stay.", "Replace", yes);
+            Ask("Replace the local spot?", "The local zones and checkpoints go.", "Replace", yes);
         }
 
         private void AskRemoveCopy(CommunityModule.WebEntry e)
         {
             CommunityModule.WebEntry ask = e;
-            Ask("Remove the downloaded copy?", "Takes '" + e.Spot.Name + "' and its start state off this computer. It stays on the website.", "Remove",
+            Ask("Remove the downloaded copy?", "'" + e.Spot.Name + "' and its start.", "Remove",
                 delegate
                 {
                     Segment copy = OnlineCopy(ask.Spot.Id);
@@ -499,17 +518,19 @@ namespace ForestOverlay.Modules
                 CommunityModule.WebEntry e = OnlineEntry(_onId);
                 if (e == null) return;
                 OnlineAction a = OnlineActionFor(e);
-                bool can = Live && !_community.WebBusy && a != OnlineAction.None;
+                // a downloaded copy updates by itself (T-0983): its UPDATE is not a button
+                bool own = a != OnlineAction.None && !OnlineSpots.UpdatesItself(a, OnlineMine(e));
+                bool can = Live && !_community.WebBusy && own;
                 GUIContent word = a == OnlineAction.Update || a == OnlineAction.None ? WordUpdate : WordDownload;
                 if (_onPickRun > 0 && _runs != null)
                 {
                     // a top time picked (T-0878): ENTER WATCH, the spot's own action stays as a click
                     bool watching = _runs.WatchingOnline(_onPickRun);
                     // drawn first, so it keeps its place at the right end as on the local page (T-0924)
-                    if (a != OnlineAction.None && FooterAction(ref right, cy, null, null, word, can)) OnlineDownload();
+                    if (own && FooterAction(ref right, cy, null, null, word, can)) OnlineDownload();
                     if (FooterAction(ref right, cy, EnterCap, null, watching ? WordStop : WordWatch, CanWatchOnline(watching), true)) WatchOnline();
                 }
-                else if (a != OnlineAction.None && FooterAction(ref right, cy, EnterCap, null, word, can)) OnlineEnter();
+                else if (own && FooterAction(ref right, cy, EnterCap, null, word, can)) OnlineEnter();
                 Segment copy = OnlineCopy(e.Spot.Id);
                 if (copy != null && FooterAction(ref right, cy, null, "practice.goToSpot", WordRestart, live && copy.HasSpawn)) Restart(copy, null, RestartFrom.Strip);
                 return;
@@ -590,7 +611,7 @@ namespace ForestOverlay.Modules
         }
 
         /// `onPress`: true on the press inside it (no button control, so no control id to lose).
-        private bool FooterAction(ref float right, float cy, GUIContent cap, string keyId, GUIContent word, bool can, bool onPress)
+        public bool FooterAction(ref float right, float cy, GUIContent cap, string keyId, GUIContent word, bool can, bool onPress)
         {
             const int Size = 15, CapSize = 12;
             float ww = MenuRows.ActionWidth(word, Size);
@@ -599,8 +620,10 @@ namespace ForestOverlay.Modules
             Rect r = new Rect(right - ww - gap - cw, cy - 13f, ww + gap + cw, 26f);
             bool hot = can && MenuRows.Hot(r);
             Color tint = !can ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.Yellow;
-            if (cap != null) MenuRows.KeyCap(r.x, cy, cap, tint, CapSize);
-            else if (cw > 0f && keyId != null && _keysPage != null) { if (_capDim) _keysPage.DrawKeyCap(r.x + cw, cy, keyId, TitleCap); else _keysPage.DrawKeyCap(r.x + cw, cy, keyId); }
+            // the key's cap is plain, not the action's yellow (the mock's dim frame; T-0983)
+            Color capTint = !can ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.Dim;
+            if (cap != null) MenuRows.KeyCap(r.x, cy, cap, capTint, CapSize);
+            else if (cw > 0f && keyId != null && _keysPage != null) { if (_capDim) _keysPage.DrawKeyCap(r.x + cw, cy, keyId, TitleCap); else _keysPage.DrawKeyCap(r.x + cw, cy, keyId, can ? MenuRows.Dim : MenuRows.Faint); }
             MenuRows.Text(new Rect(r.x + cw + gap, r.y, ww, r.height), word, Size, TextAnchor.MiddleLeft, tint, false);
             right = r.x - 28f;
             if (onPress)

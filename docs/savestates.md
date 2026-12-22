@@ -197,6 +197,11 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   `Savestate restore <what>: ended the game's death (hanging in the cave;
   removed 1 cutscene object(s)).`, the fallback's warning `... - a Full
   load instead.`, and `death count 2 -> 0 (as a load)` in the done line.
+  **A stagger** (T-1063, 2026-12-22, unreleased): a hard landing, a
+  knockback, a hit and the view shake live on the player object, which a
+  Quick load keeps; `Game/StaggerReset` ends them before the load (and
+  again after it, for a capture mid-stagger), and the screen blood goes to
+  a load's 0.
   **The cold** (T-0269, 2026-10-10, unreleased): body temperature, the
   cold flag, the shiver and the screen frost are not in the save either
   (game-notes *The player's cold is not in the save*); every Quick load
@@ -472,7 +477,8 @@ also removes the placed pickups that scene load re-created though they
 were taken before the capture, as a Full load does (T-0066,
 `PickupKeeper.RemoveTakenAfterLoad` placed-only: pooled clones such as
 greeble rocks and zone sticks are skipped), before the "not at capture"
-listing. Our capture / Quick load force-unloads streaming, and the reload
+listing. A Full load also skips the player's layer rocks (`Pool_PickUps/Rock_*(Clone)`, T-0532: random per spawn, logged as "clone(s)" kept). Layer rocks also stay out of the matching, and the capture cannot tell its layer rocks from other rocks, so a placed Rock / Small Rock taken before the capture can match a spare captured rock entry and stay in the world after a Full load (accepted, T-0532 review 3).
+Our capture / Quick load force-unloads streaming, and the reload
 of `MainSceneWorldStorySpots` re-creates its taken pickups (tapes); once
 that scene has reloaded, the ones the taken list holds are removed again
 (`removed N story-spot pickup(s)`; only when the capture's areas include
@@ -603,7 +609,80 @@ the rest, but one spawned since is never despawned and one gone since
 since" on every restore; T-0429); the game's kill events of a kill since
 were published.
 
+## What still runs after a Quick load (T-1046, `[Performance] RestoreLessLateWork`)
+
+The author, 2026-12-21: the small hitches after a restart are worse on a
+short spot than one big one. Everything that can runs in the restore's own
+frame or the two after it:
+
+| Frame | What |
+|---|---|
+| 0 | every keeper; the held items equipped (T-1047); the new plane wreck made (`MakePlaneNow`: the game's 0.3 s + 0.15 s waits cancelled) |
+| +1 | the wreck's own `Start`s; the captured surface families set up (`SetupHold` keeps the game's roll out until 1.5 s); they spawn the frame after, ~20 ms for 18, the old ones go 1 s on |
+| +2 | one search of the world's pickups for every removal: spears, limbs, logs, sapling sticks |
+| 1.5 s | the old wreck goes (its twin's nav cut and grass must be in first, WreckNav / WreckClearing); wreck pickups taken before the capture go, from the same search |
+| 3.5 s | only when saplings were cut again from another world: their sticks, once they lie (one search) |
+| ~1 s after the story scene is back | its taken pickups go, from the same search plus that scene's own |
+
+Gone from play: the "not at capture" listing, the body candidates and the
+nearest cave panel, each a world search for a log line. To study a restore:
+`set static:ForestOverlay.Modules.SavestateModule ListLeftovers true`.
+`SceneCache` keeps its lookups through `MainSceneGreebles` and
+`MainSceneWorldStorySpots`, which every restore reloads itself. A newer
+restore stops what an older one still had to do (`_inPlaceSeq`);
+`FamiliesAfter` (seconds) delays the setup.
+**The two ~180 ms frames in the second after a restart** were garbage
+collections, set off by the held map redrawing itself
+(`CaveMapDrawer.RevealMapRoutine`, 12.3 KB a visited cell a frame for 1 s;
+players with the map only). `Game/CaveMapRedraw` (`[Performance]
+RestoreMapAtOnce`) writes the finished colours once for a redraw within 5 s
+of a restore; the log says "the held map drawn at once (n cells)". PC, EXPO
+off, 2026-12-22: frames of 10 ms and more after a surface restart went from
+12-14 summing to 871-1010 ms to 7 summing to 466-476 ms (n 3 each).
+**The frame after the load**: every `FindObjectsOfType` is ~15 ms whatever it
+finds. The animals ran five and now run one (`AnimalKeeper._found`,
+`SceneCache` for the spawn controller); the sliding doors keep theirs
+(`SlidingDoorKeeper.Doors`). The restore line names the steps of 5 ms and more.
+The ~30 ms hitch every second for 10 s after a restart was `RemoveLatePickups`:
+ten walks of the world for pickups that switch on late (a cave's coins),
+after every restore of a state captured in another session. Now the
+restore's one search also lists the pickups switched off
+(`PickupKeeper.SearchAll`); `SeenLate` watches those, pools that grew and
+scenes that loaded, and a removal pass runs only when some came on.
+
 ## Hands after a restore (T-0487)
+
+- **Equipped at the end of the load, not 1.5 s on (T-1047).** Before the
+  load only a hand holding something else than the capture is emptied
+  (`Data/HandPlan`), so a lighter that stays lit no longer costs its
+  ~0.45 s put-away. Logs captured in the arms stay there (the game's
+  step used to put them down 1.5 s on). After it `SavestateBridge.EquipCaptured` does the
+  game's own step at once for what is missing and takes
+  `_equipmentSlotsIds`, so the game skips its hide-and-equip block. The
+  coroutine of a load before it is ended (`Game/LoadStep`). First it
+  drops the game's delayed "equip previous" (0.45 s), waits up to 1 s for
+  an equip still on its way to land, and puts away what neither the save
+  nor the capture has (a lighter's put-away: up to 2 s). At the end
+  `SetCounts` puts the count of every item a hand held right, by one: one
+  too many (kept through the load, or swapped out after it) goes, one missing
+  (pulled out of the loaded bag, then dropped by the captured item's equip)
+  comes back. It counts against the save's bag, read in the first step of the game's
+  `OnDeserialized` (`LoadStep.BagLoaded`): until that step a key takes from
+  the old bag, after it from the loaded one. Read at the load's end, an item
+  pulled out in between was already missing and its return was taken away -
+  the plane axe was gone (PC, 2026-12-22, item pressed 0.3 s in). If a part of the
+  game's step is not found (a warning says which), the old way stands:
+  matching hands are kept, others emptied, the game equips 1.5 s on. Captures inside
+  a cutscene keep the game's timing; a Full load is unchanged, but its
+  re-equip stops when a Quick load starts.
+- **What is worn comes off too (T-1081).** The game's step
+  empties the two hands only (`HideAllEquiped`, IL), and a Quick load keeps
+  the player: a rebreather put on by diving in a cave stayed on after a Quick load to a spot saved
+  without it, and `SetCounts` took the bag's one away. Now `TakeOffWorn`
+  puts a worn item neither the save nor the capture has on into the bag,
+  before the load and once more after it. What stays worn gets its equip
+  effect again after the load (`RenewWorn`): the loaded stats have
+  `UseRebreather` false, so a kept rebreather was worn without air.
 
 - **The animation reset must not lower what the hands hold.**
   `Game/AnimReset` learns its rest (arms state and every bool) whenever the

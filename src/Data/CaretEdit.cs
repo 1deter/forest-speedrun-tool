@@ -24,6 +24,9 @@ namespace ForestOverlay.Data
         public string From { get; private set; }
         /// The most letters a value takes.
         public int Max = 40;
+        /// Ctrl+A selected the whole text (T-1005, author QA 2026-12-19 #17): Backspace then clears
+        /// it, a letter replaces it, any other key lets the selection go.
+        public bool AllSelected { get; private set; }
 
         public CaretEdit() { Text = ""; From = ""; }
 
@@ -37,6 +40,22 @@ namespace ForestOverlay.Data
             Id = id;
             From = from ?? "";
             Text = replace ? "" : From;
+            AllSelected = false;
+        }
+
+        /// Ctrl+A: the whole text is selected (nothing to select when it is empty).
+        public void SelectAll()
+        {
+            if (!Active) return;
+            AllSelected = Text.Length > 0;
+        }
+
+        /// The whole text at once (a paste, worked out by the caller).
+        public void Put(string text)
+        {
+            if (!Active) return;
+            Text = text ?? "";
+            AllSelected = false;
         }
 
         /// Ends typing; returns the typed text as it stands ("" when nothing
@@ -46,6 +65,7 @@ namespace ForestOverlay.Data
         {
             string kept = Text;
             Id = 0;
+            AllSelected = false;
             return kept;
         }
 
@@ -53,6 +73,7 @@ namespace ForestOverlay.Data
         public string Cancel()
         {
             Id = 0;
+            AllSelected = false;
             Text = From;
             return From;
         }
@@ -62,18 +83,22 @@ namespace ForestOverlay.Data
         public Result Key(bool enter, bool escape, bool backspace, char c)
         {
             if (!Active) return Result.None;
+            bool all = AllSelected;
+            AllSelected = false;
             if (enter) return Result.Commit;
             if (escape) return Result.Cancel;
             if (backspace)
             {
-                if (Text.Length > 0) Text = Text.Substring(0, Text.Length - 1);
+                if (all) Text = "";
+                else if (Text.Length > 0) Text = Text.Substring(0, Text.Length - 1);
                 return Result.Typed;
             }
-            if (c >= ' ' && c != '\u007f' && Text.Length < Max)
+            if (c >= ' ' && c != '\u007f' && (all || Text.Length < Max))
             {
-                Text += c;
+                Text = all ? c.ToString() : Text + c;
                 return Result.Typed;
             }
+            AllSelected = all && c == '\0';   // a key with no character (Ctrl or Shift itself) keeps it
             return Result.None;
         }
     }

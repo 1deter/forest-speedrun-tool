@@ -20,7 +20,9 @@ namespace ForestOverlay.Modules
     // Only what the site keeps: the segment, no start state, no attempts
     // (Data/SiteSpots). Written to segments/website.txt. The list is asked
     // for when the Import view opens, at most every WebRecheckAfter
-    // (T-0254, no button); a spot is fetched only on its Add / Update.
+    // (T-0254, no button); a spot is fetched on its Add, and a downloaded
+    // copy follows the website by itself (T-0983: a few copies per list read,
+    // round-robin, on their own flag so a click is never held up).
     // ------------------------------------------------------------------
     public sealed partial class CommunityModule
     {
@@ -39,6 +41,9 @@ namespace ForestOverlay.Modules
         public readonly List<WebEntry> WebSpots = new List<WebEntry>();
         public string WebStatus = "";
         public bool WebBusy { get; private set; }
+        private bool _autoRunning;   // a background update pass is going (not WebBusy: a click goes first)
+        private int _autoNext;       // the round-robin cursor over the downloaded copies
+        private const int AutoPerPass = 4;
 
         private const float WebRecheckAfter = 120f;
         private const float WebRetryAfter = 45f;
@@ -92,7 +97,7 @@ namespace ForestOverlay.Modules
         {
             if (WebBusy) return;
             string site = WebBase;
-            if (string.IsNullOrEmpty(site)) { WebStatus = "No website address set (Settings)."; return; }
+            if (string.IsNullOrEmpty(site)) { WebStatus = "No website address."; return; }
             WebBusy = true;
             _webAskedAt = Time.unscaledTime;
             WebStatus = "Asking the website...";
@@ -138,6 +143,7 @@ namespace ForestOverlay.Modules
             _webRetryAt = 0f;
             WebStatus = list.Count == 0 ? "No runner spots on the website yet." : list.Count + " spot(s) on the website.";
             Ctx.Log.LogInfo("Website spots: " + list.Count + " listed.");
+            if (!_autoRunning) Ctx.Runner.StartCoroutine(WebAutoUpdate());
         }
 
         public void WebAdd(WebEntry entry)
@@ -150,11 +156,11 @@ namespace ForestOverlay.Modules
             bool owner = practice != null && SiteSpots.IsOwner(entry.Spot, RunnerId());
             if (mine != null && !owner)
             {
-                Say(entry, "'" + entry.Spot.Name + "' is already in the local list.");
+                Say(entry, AlreadyLocal);
                 return;
             }
             WebBusy = true;
-            Say(entry, "Fetching '" + entry.Spot.Name + "'...");
+            Say(entry, "");   // the copy lands in the list; only a failure is said (T-1068)
             Ctx.Runner.StartCoroutine(WebAddRoutine(entry, SiteSpots.FileUrl(site, entry.Spot.Id), owner));
         }
 
@@ -171,32 +177,90 @@ namespace ForestOverlay.Modules
             if (bundle == null)
             {
                 string why = code == 0 ? (error ?? "no answer") : code == 200 ? (perr ?? "not a spot file") : "answer " + code;
-                Say(entry, "Could not fetch '" + entry.Spot.Name + "' (" + why + ").");
+                Say(entry, "Not downloaded: " + why + ".");
                 Ctx.Log.LogWarning("Website spots: '" + entry.Spot.Id + "': " + why + ".");
                 yield break;
             }
             if (!string.Equals(bundle.Segment.Id, entry.Spot.Id, StringComparison.OrdinalIgnoreCase))
             {
-                Say(entry, "The website sent another spot than asked for - not added.");
+                Say(entry, "Not downloaded: the website sent another spot.");
                 Ctx.Log.LogWarning("Website spots: asked for '" + entry.Spot.Id + "', got '" + bundle.Segment.Id + "'.");
                 yield break;
             }
             if (owner) { OwnArrived(entry, bundle); yield break; }
 
-            bool update = entry.Added;
+            WebStore(entry, bundle, entry.Added, false);
+        }
+
+        /// The fetched spot into website.txt (replacing its copy), the row relabelled and the answer said.
+        /// `auto`: the website's copy changed and the downloaded one followed by itself (T-0983).
+        private bool WebStore(WebEntry entry, SegmentBundle bundle, bool update, bool auto)
+        {
             List<Segment> all = WebRead();
             for (int i = all.Count - 1; i >= 0; i--)
                 if (string.Equals(all[i].Id, entry.Spot.Id, StringComparison.OrdinalIgnoreCase)) all.RemoveAt(i);
             all.Add(bundle.Segment);
             string err = WebWrite(all);
-            if (err != null) { Say(entry, "Not saved: " + err); yield break; }
+            if (err != null) { Say(entry, "Not saved: " + err); return false; }
             entry.Added = true;
             WebRelabel();
             string state = WebStartState(bundle);
-            Say(entry, (update ? "Updated '" : "Added '") + entry.Spot.Name + "' under Website" +
-                       (state == "start state" ? " with its start state." : state.Length > 0 ? " (" + state + ")." : "."));
-            Ctx.Log.LogInfo("Website spots: " + (update ? "updated" : "added") + " '" + entry.Spot.Id + "'" +
+            // The list shows the copy (T-1068): only a start that did not come with it is said. A background update says
+            // nothing, so it never blanks the answer to the runner's own click.
+            if (!auto) Say(entry, StateProblem(state));
+            Ctx.Log.LogInfo("Website spots: " + (auto ? "auto-updated" : update ? "updated" : "added") + " '" + entry.Spot.Id + "'" +
                             (state.Length > 0 ? ", " + state : "") + ".");
+            return true;
+        }
+
+        /// After the list is read: a few downloaded spots (AutoPerPass, round-robin over the list reads) are
+        /// fetched and, when the website's copy differs from the one here (the segment or its start state),
+        /// replaced by itself - no button (T-0983). Own flag, so a click's fetch never waits for this.
+        private IEnumerator WebAutoUpdate()
+        {
+            _autoRunning = true;
+            try
+            {
+                IEnumerator inner = WebAutoUpdateBody();
+                while (inner.MoveNext()) yield return inner.Current;
+            }
+            finally { _autoRunning = false; }
+        }
+
+        private IEnumerator WebAutoUpdateBody()
+        {
+            List<WebEntry> todo = new List<WebEntry>();
+            for (int i = 0; i < WebSpots.Count; i++)
+                if (WebSpots[i].Added && !WebSpots[i].Mine) todo.Add(WebSpots[i]);
+            string site = WebBase;
+            if (string.IsNullOrEmpty(site) || todo.Count == 0) yield break;
+            List<Segment> all = WebRead();   // once per pass; read again after a store
+            int count = todo.Count < AutoPerPass ? todo.Count : AutoPerPass;
+            int start = _autoNext % todo.Count;
+            _autoNext = (start + count) % todo.Count;
+            for (int n = 0; n < count; n++)
+            {
+                WebEntry entry = todo[(start + n) % todo.Count];
+                long code = 0;
+                string body = null, error = null;
+                yield return Ctx.Runner.StartCoroutine(WebRequest.Send("GET", SiteSpots.FileUrl(site, entry.Spot.Id), null, null, null, 30f,
+                    delegate(long c, string b, string e) { code = c; body = b; error = e; }));
+                // the list may have been read again, or the copy removed, while this waited
+                if (!entry.Added || entry.Mine || !WebSpots.Contains(entry)) continue;
+                string perr = null;
+                SegmentBundle bundle = code == 200 && body != null ? SegmentBundle.Parse(body, out perr, null) : null;
+                // a failed check is quiet: the copy stays, the next list read tries again
+                if (bundle == null || !string.Equals(bundle.Segment.Id, entry.Spot.Id, StringComparison.OrdinalIgnoreCase)) continue;
+                Segment local = null;
+                for (int i = 0; i < all.Count; i++)
+                    if (string.Equals(all[i].Id, entry.Spot.Id, StringComparison.OrdinalIgnoreCase)) { local = all[i]; break; }
+                string have = null;
+                bool canRead = false;
+                try { SavestateModule sv = Host.Find<SavestateModule>(); if (sv != null) { have = sv.ReadStartStateText(bundle.Segment); canRead = true; } }
+                catch (Exception) { }
+                if (!SiteSpots.CopyNeedsStore(bundle.Segment, local, bundle.StartState, have, canRead)) continue;
+                if (WebStore(entry, bundle, true, true)) all = WebRead();
+            }
         }
 
         // --- the runner's own spot (T-0265 / T-0218) --------------------------------
@@ -223,11 +287,11 @@ namespace ForestOverlay.Modules
             WebRelabel();
             if (SiteSpots.SameAsOwn(bundle.Segment, mine))
             {
-                Say(entry, "The local '" + mine.Name + "' is the same as the website's - nothing to take.");
+                Say(entry, SameAsSite);
                 Ctx.Log.LogInfo("Website spots: own '" + entry.Spot.Id + "' is the same as the website's.");
                 return;
             }
-            Say(entry, "Your '" + mine.Name + "' differs from the website's.");
+            Say(entry, "");   // the box asks
             Ctx.Log.LogInfo("Website spots: own '" + entry.Spot.Id + "' differs from the website's - Replace? asked.");
             SegmentBundle fetched = bundle;
             WebEntry ask = entry;
@@ -262,13 +326,9 @@ namespace ForestOverlay.Modules
             entry.Added = false;
             entry.Mine = true;
             WebRelabel();
-            string stateText = state.Length > 0 ? " (" + state + ")" : "";
+            // an own spot taken changes nothing on this pane, so the answer is said (check 11): what it is now, or the start's problem
             if (err != null) Say(entry, "Not saved: " + err + ".");
-            else if (mine != null)
-                Say(entry, "Replaced the local '" + incoming.Name + "' with the website's" + stateText + ".");
-            else
-                Say(entry, "Added '" + incoming.Name + "' back to the local list" + stateText + ". It can be edited: " +
-                           "the next finished run on it brings the changes to the website.");
+            else { string sp = StateProblem(state); Say(entry, sp.Length > 0 ? sp : mine != null ? SameAsSite : NowLocal); }
             Ctx.Log.LogInfo("Website spots: own '" + incoming.Id + "' " + (mine != null ? "replaced by the website's" : "added back") +
                             (state.Length > 0 ? ", " + state : "") + (err != null ? " - not saved: " + err : "") + ".");
         }
@@ -294,9 +354,22 @@ namespace ForestOverlay.Modules
                         return err == null ? "start state" : "start state not written: " + err;
                     }
                 }
-                return incoming.StartState.Length > 0 ? "no start state here - restarts teleport only" : "";
+                return incoming.StartState.Length > 0 ? "no start saved: restarts only teleport" : "";
             }
             catch (Exception ex) { return "start state failed: " + ex.Message; }
+        }
+
+        public const string AlreadyLocal = "Already in LOCAL.";
+        public const string SameAsSite = "Same as the website's.", NowLocal = "Now in LOCAL.";
+
+        /// True for a line that says the spot has a local copy: it goes when that copy is deleted.
+        public static bool SaysLocal(string text) { return text == AlreadyLocal || text == SameAsSite || text == NowLocal; }
+
+        /// What to say about a taken spot's start state: nothing when it came or was kept, else the reason as a sentence.
+        private static string StateProblem(string state)
+        {
+            if (string.IsNullOrEmpty(state) || state == "start state" || state == "the start state kept") return "";
+            return char.ToUpperInvariant(state[0]) + state.Substring(1) + ".";
         }
 
         private void Say(WebEntry entry, string text)
@@ -329,7 +402,7 @@ namespace ForestOverlay.Modules
                         if (hashed && f != null && f.StateMatches(s.StartState)) return "start state";
                         savestates.DeleteStartState(s);
                     }
-                    return hashed ? "no start state on the website yet - restarts teleport only" : "";
+                    return hashed ? "no start on the website yet: restarts only teleport" : "";
                 }
                 if (savestates.ReadStartStateText(s) == bundle.StartState) return "start state";
                 string err = savestates.WriteStartStateText(s, bundle.StartState);
@@ -358,7 +431,7 @@ namespace ForestOverlay.Modules
             if (!own && savestates != null && savestates.HasStartState(gone)) savestates.DeleteStartState(gone);
             entry.Added = false;
             WebRelabel();
-            Say(entry, "Removed '" + entry.Spot.Name + "'.");
+            Say(entry, "");   // the copy is gone from LOCAL (T-1068)
             Ctx.Log.LogInfo("Website spots: removed '" + entry.Spot.Id + "'.");
         }
 

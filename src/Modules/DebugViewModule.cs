@@ -26,6 +26,10 @@ namespace ForestOverlay.Modules
     // the host keeps the lock (and blocks game input) for as long as
     // freecam is on, window or no window.
     //
+    // Noclip and fullbright (T-0451) are drawn here and done in Game/Noclip
+    // and Game/Fullbright. Noclip flies the PLAYER with freecam's keys and
+    // key row; the two end each other, and both share one flying speed.
+    //
     // Volume drawing centres on the freecam camera while it is on: the
     // point of flying the camera somewhere is to look at what is there.
     //
@@ -53,8 +57,9 @@ namespace ForestOverlay.Modules
         public override string TabTitle { get { return "Views"; } }
         public override int TabOrder { get { return TabOrders.Views; } }
 
-        public override bool HoldsPlayer { get { return _freeCamOn; } }
-        public override bool ModeOn { get { return _freeCamOn; } }
+        // Noclip too: the lock stops the game's own walking and look, Game/Noclip moves the player.
+        public override bool HoldsPlayer { get { return _freeCamOn || NoclipOn; } }
+        public override bool ModeOn { get { return _freeCamOn || NoclipOn; } }
 
         private GameObject _host;
         private DebugDrawBehaviour _draw;
@@ -69,9 +74,17 @@ namespace ForestOverlay.Modules
         private string _trajectoryStatus = "";
 
         private bool _freeCamOn;
+        private Noclip _noclip;
+        private DeathModule _deaths;
+        private Fullbright _bright;
+        private bool _brightOn;              // the switch; never kept between launches
+        private ConfigEntry<float> _brightCfg;
+        private float _brightLevel, _brightSaveAt = -1f;
         private bool _wireOn;
         private float _radius = 30f;
         private string _status = "";
+        private const int OnFreecam = 0, OnNoclip = 1, OnBright = 2;
+        private int _statusOn;   // the row `_status` is about: its hover note there (I-0343)
 
         // Filters, persisted. Written on a short delay rather than on every
         // slider step - a ConfigEntry write saves the whole file.
@@ -163,6 +176,8 @@ namespace ForestOverlay.Modules
             _draw = _host.AddComponent<DebugDrawBehaviour>();
             _freeCam = _host.AddComponent<FreeCamBehaviour>();
             _freeCam.KeyHeld = _fly.HeldFn;
+            _noclip = new Noclip(Ctx.Bridge, Ctx.Log);
+            _bright = _host.AddComponent<Fullbright>();
 #if DEV
             _aerial = _host.AddComponent<AerialCapture>();
 #endif
@@ -192,9 +207,9 @@ namespace ForestOverlay.Modules
             TerrainDump.Log = Ctx.Log;
             WorldDump.Log = Ctx.Log;
 #endif
-            // The Perf line's Frame lines (Core/PerfMonitor), in both builds.
-            FrameTimer.Install(_host);
-            FrameTimer.Log = Ctx.Log;
+            // FrameTimer is installed by the plugin (Plugin.Awake), run file included, without the
+            // per-camera marks: the practice file turns them on (the Frame lines' camera breakdown).
+            FrameTimer.CameraHooks = true;
 
             _limitSizeCfg = Ctx.Config.Bind("DebugViews", "LimitVolumeSize", true,
                 "Hide collider/trigger volumes whose largest side exceeds MaxVolumeSize.");
@@ -206,6 +221,10 @@ namespace ForestOverlay.Modules
             _occludeCfg = Ctx.Config.Bind("DebugViews", "HideBehindWalls", false,
                 "Collider/trigger outlines are hidden where scenery is in front of them.");
             _draw.Occlude = _occludeCfg.Value;
+
+            _brightCfg = Ctx.Config.Bind("DebugViews", "FullbrightLevel", BrightLevel.Default,
+                "Fullbright's slider, 0 to 100 (Views > WORLD). Fullbright itself is off at every launch.");
+            _brightLevel = Mathf.Clamp(_brightCfg.Value, BrightLevel.Min, BrightLevel.Max);
 
             _limitSize = _limitSizeCfg.Value;
             _maxSize = Mathf.Clamp(_maxSizeCfg.Value, MinSizeLimit, MaxSizeLimit);
@@ -281,6 +300,8 @@ namespace ForestOverlay.Modules
             // not rebound yet would get both.
             map.Add("tab.debugview", KeyCode.None, "Open Views tab", OpenMyTab);
             map.Add("debug.freecam", KeyCode.KeypadMultiply, "Toggle freecam", ToggleFreeCam);
+            map.Add("debug.noclip", KeyCode.KeypadMinus, "Toggle noclip", ToggleNoclip);
+            map.Add("debug.fullbright", KeyCode.None, "Toggle fullbright", ToggleFullbright);
             _fly.Register(map);   // FLY on Settings > KEYS (T-0776)
 #if DEV
             // The trajectory preview: Developer tab, Dev build only until rebuilt (author, 2026-12-04).
@@ -296,6 +317,7 @@ namespace ForestOverlay.Modules
             {
                 _freeCam.End();
                 _freeCamOn = false;
+                _statusOn = OnFreecam;
                 _status = "freecam ended (camera changed)";
             }
 
@@ -311,11 +333,20 @@ namespace ForestOverlay.Modules
             // Flying owns its keys meanwhile (Data/KeyModes).
             if (_freeCamOn && _freeCam.InputEnabled && Host != null) Host.Hotkeys.HoldMode(KeyModes.Fly);
             // Esc leaves it, as every mode (T-0783, mock fc: ESC DONE); its own key still does.
-            if (_freeCamOn && _freeCam.InputEnabled && !aerial && Input.GetKeyDown(KeyCode.Escape))
+            if (_freeCamOn && _freeCam.InputEnabled && !aerial && Host.ModeEscDown())
             {
                 ToggleFreeCam();
                 Ctx.Log.LogInfo("Freecam: off (Esc).");
             }
+            if (_freeCamOn && _freeCam.InputEnabled && !aerial) ScrollSpeed();
+            TickNoclip();
+            // Nothing kills him in flight (PC check 2026-12-22: he died in deep sea, most likely a shark). His own setting is back with the landing.
+            if (NoclipOn)
+            {
+                if (_deaths == null) _deaths = Host.Find<DeathModule>();
+                if (_deaths != null) _deaths.HoldGodMode();
+            }
+            TickBright();
 
             if (_draw != null)
             {
@@ -383,14 +414,18 @@ namespace ForestOverlay.Modules
             {
                 _freeCam.End();
                 _freeCamOn = false;
-                _status = "freecam off";
+                _statusOn = OnFreecam;
+                _status = "";
             }
             else
             {
+                _statusOn = OnFreecam;
                 if (Ctx.Run.Refuse("freecam", "freecam")) { _status = Ctx.Run.RefusedText("Freecam"); return; }
                 Camera cam = Camera.main;
                 if (cam == null) { _status = "no main camera"; return; }
 
+                if (NoclipOn && SavingNow()) return;
+                EndNoclip("freecam");
                 if (!_freeCam.Begin(cam)) { _status = "freecam: " + _freeCam.LastReport; return; }
                 _freeCamOn = true;
                 Ctx.Log.LogInfo(_freeCam.LastReport);   // log: Freecam
@@ -400,6 +435,146 @@ namespace ForestOverlay.Modules
                 Ctx.Practice.Mark("freecam");
                 _status = "freecam on - close the window to fly";
             }
+        }
+
+        // --- noclip (T-0451, mock docs/mocks/T-0451.html NOCLIP) ------------------------------
+        private bool NoclipOn { get { return _noclip != null && _noclip.On; } }
+        private bool _noclipFlew;            // in flight last tick: no window or pause menu over it
+
+        /// Noclip on / off (Views > WORLD, its hotkey; the bridge calls this).
+        public void ToggleNoclip()
+        {
+            if (_noclip == null) return;
+            if (SavingNow()) return;
+            if (_noclip.On) { EndNoclip("off"); return; }
+            _statusOn = OnNoclip;
+            if (Ctx.Run.Refuse("noclip", "noclip")) { _status = Ctx.Run.RefusedText("Noclip"); return; }
+            if (_practice == null) _practice = Host.Find<PracticeModule>();
+            if (_practice == null || !_practice.CanGoTo) { NoNoclip(PlayerRef.AtTitleScreen || !Ctx.Player.Found ? NoticeRules.LoadGameFirst : NoticeRules.LoadRunning); return; }
+            if (_freeCamOn) { ToggleFreeCam(); Ctx.Log.LogInfo("Freecam: off (noclip)."); }
+            if (FlownByAnother()) { NoNoclip("the view is flown by " + FreeCamBehaviour.InUse.Owner); return; }
+            string why = DeathSequence.InProgress() ? "dead" : _noclip.Begin(Ctx.Player.Transform, Ctx.Player.Rigidbody);
+            if (why.Length > 0) { NoNoclip(why); return; }
+            _practice.OnMoving -= DropNoclip;
+            _practice.OnMoving += DropNoclip;
+            _practice.OnKeepingPlace -= LandNoclip;
+            _practice.OnKeepingPlace += LandNoclip;
+            _practice.LeaveSpot("the player took off with noclip");
+            Ctx.Practice.Mark("noclip");
+            _noclipFlew = false;
+            _status = "";
+            Ctx.Log.LogInfo("Noclip: on.");
+        }
+
+        // A spot or the game is being saved: he is read where he is, so noclip neither starts nor lands now.
+        private bool SavingNow()
+        {
+            if (_practice == null) _practice = Host.Find<PracticeModule>();
+            if (_practice == null || !_practice.Capturing) return false;
+            if (NoclipOn) Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.NoclipStillOn, NoticeRules.SaveRunning);
+            else NoNoclip(NoticeRules.SaveRunning);
+            return true;
+        }
+
+        private void NoNoclip(string why)
+        {
+            _statusOn = OnNoclip;
+            _status = "noclip: " + why;
+            Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.NoclipNotStarted, why);
+            Ctx.Log.LogInfo("Noclip: not started, " + why + ".");
+        }
+
+        private static bool FlownByAnother()
+        {
+            FreeCamBehaviour f = FreeCamBehaviour.InUse;
+            return f != null && f.Active;
+        }
+
+        private void TickNoclip()
+        {
+            if (!_noclip.On) return;
+            // Save spot here in flight, a game save: he hangs still where it reads him.
+            if (_practice.Capturing) { _noclip.Fly(0f, 0f, Vector3.zero); return; }
+            string lost = _practice.CanGoTo ? _noclip.Lost() : "a load or a restore began";
+            if (lost.Length > 0) { LetGo(lost); return; }
+            if (Ctx.Run.Locks("noclip")) { EndNoclip("a run began"); return; }
+            if (FlownByAnother()) { EndNoclip("the view is flown by " + FreeCamBehaviour.InUse.Owner); return; }
+
+            bool fly = !Host.AnyPanelOpen() && !MenuClose.PauseMenuOpen();
+            if (!fly)
+            {
+                if (_noclipFlew) _noclip.SettleLook();
+                _noclipFlew = false;
+                _noclip.Fly(0f, 0f, Vector3.zero);
+                return;
+            }
+            Host.Hotkeys.HoldMode(KeyModes.Fly);
+            if (Host.ModeEscDown()) { EndNoclip("Esc"); return; }
+            ScrollSpeed();
+            _noclipFlew = true;
+            const float look = FreeCamBehaviour.LookSensitivity;
+            _noclip.Fly(Input.GetAxis("Mouse X") * look, Input.GetAxis("Mouse Y") * look,
+                        FlyKeys.Move(_fly.HeldFn, _noclip.Pitch, _noclip.Yaw, _freeCam.Speed));
+        }
+
+        /// The player lands where he is: out of anything solid, on ground that is near, no fall behind him.
+        private void EndNoclip(string why) { EndNoclip(why, false); }
+        private void LandNoclip(string why) { EndNoclip(why, true); }   // PracticeModule.OnKeepingPlace
+
+        private void EndNoclip(string why, bool standing)
+        {
+            if (!NoclipOn) return;
+            string found, did;
+            Vector3 at = _noclip.Land(standing, out found);
+            float yaw = _noclip.Yaw, pitch = _noclip.Pitch;
+            _noclip.Release();
+            _practice.LandAt(at, yaw, pitch, out did);
+            Ctx.Log.LogInfo("Noclip: off (" + why + "): " + found + (did.Length > 0 ? ", " + did : "") + ".");
+        }
+
+        // Something else has the player (a teleport, a restore, a cutscene): he is left to it.
+        private void LetGo(string why)
+        {
+            if (!NoclipOn) return;
+            _noclip.Release();
+            Ctx.Log.LogInfo("Noclip: off (" + why + ").");
+        }
+
+        private void DropNoclip() { LetGo("a teleport"); }
+
+        // --- the flying speed: SCROLL, freecam and noclip alike ------------------------------
+        private string _speedText = FlySpeed.Text(FlySpeed.Default);
+
+        private void ScrollSpeed()
+        {
+            float s = FlySpeed.Scrolled(_freeCam.Speed, Input.mouseScrollDelta.y);
+            if (s == _freeCam.Speed) return;
+            _freeCam.Speed = s;
+            _speedText = FlySpeed.Text(s);
+        }
+
+        // --- fullbright (T-0451) --------------------------------------------------------------
+        /// Fullbright on / off (Views > WORLD, its hotkey; the bridge calls this).
+        public void ToggleFullbright()
+        {
+            if (!_brightOn && Ctx.Run.Refuse("fullbright", "fullbright")) { _statusOn = OnBright; _status = Ctx.Run.RefusedText("Fullbright"); return; }
+            _brightOn = !_brightOn;
+            if (_brightOn) Ctx.Practice.Mark("fullbright");
+            Ctx.Log.LogInfo(_brightOn ? "Fullbright: on." : "Fullbright: off.");   // log: Fullbright
+        }
+
+        private void TickBright()
+        {
+            bool show = _brightOn && Ctx.Player.Found && !Ctx.Run.Locks("fullbright");
+            if (show && Ctx.Run.Active) Ctx.Run.Use("fullbright");   // a category that allows it: recorded, not a flag
+            if (show || _bright.On) _bright.Set(show, BrightLevel.Strength(_brightLevel));
+            if (_brightSaveAt >= 0f && Time.unscaledTime >= _brightSaveAt) SaveBright();
+        }
+
+        private void SaveBright()
+        {
+            _brightSaveAt = -1f;
+            _brightCfg.Value = _brightLevel;
         }
 
 #if DEV
@@ -548,6 +723,7 @@ namespace ForestOverlay.Modules
         public override void ContributeHud(HudBuilder hud)
         {
             if (_freeCamOn) hud.Pair("Cam", "FREECAM");
+            else if (NoclipOn) hud.Pair("Cam", "NOCLIP");
             if (_trajectory != null && _trajectory.Show)
             {
                 if (_trajectory.HudFlight.Length > 0) hud.Pair("Flight", _trajectory.HudFlight);
@@ -577,16 +753,18 @@ namespace ForestOverlay.Modules
         }
 
         // --- freecam on screen (T-0783, mock docs/mocks/T-0712-modes.html fc) ---------------
-        // FREECAM centred on the tool title's line and the key row (ESC DONE, the fly keys);
+        // FREECAM (or NOCLIP, T-0451: the same row) centred on the tool title's line and the key row (ESC DONE, the fly keys);
         // KEY HINTS > Freecam off hides the row, the hide key all of it.
         private static readonly GUIContent FreecamTitle = new GUIContent("FREECAM");
-        private float _fcTitleW, _fcTitleFor = -1f;
-        private readonly KeyRow _fcRow = new KeyRow(5);
+        private static readonly GUIContent NoclipTitle = new GUIContent("NOCLIP");
+        private float _fcTitleW, _ncTitleW, _fcTitleFor = -1f;
+        private readonly KeyRow _fcRow = new KeyRow(6);
         private string _fcF, _fcL, _fcB, _fcR;
 
         public override void DrawScreenAlways()
         {
-            if (!_freeCamOn || Host == null || !Host.UiVisible || Host.AnyPanelOpen()) return;
+            bool noclip = NoclipOn;
+            if ((!_freeCamOn && !noclip) || (noclip && !_noclipFlew) || Host == null || !Host.UiVisible || Host.AnyPanelOpen()) return;
             Event e = Event.current;
             if (e == null || e.type != EventType.Repaint) return;
             ModeHud.Sync();
@@ -594,8 +772,9 @@ namespace ForestOverlay.Modules
             {
                 _fcTitleFor = Screen.height;
                 _fcTitleW = ModeHud.Width(ModeHud.Title, FreecamTitle);
+                _ncTitleW = ModeHud.Width(ModeHud.Title, NoclipTitle);
             }
-            ModeHud.DrawTitle(FreecamTitle, _fcTitleW, null, 0f);
+            ModeHud.DrawTitle(noclip ? NoclipTitle : FreecamTitle, noclip ? _ncTitleW : _fcTitleW, null, 0f);
             if (!KeyHints.Fly(Ctx.KeyHints)) return;
             _fcRow.Fixed(0, ModeKeyText.EscCap, ModeKeyText.DoneWord);
             string f = _fly.Name(FlyKeys.Forward), l = _fly.Name(FlyKeys.Left), b = _fly.Name(FlyKeys.Back), r = _fly.Name(FlyKeys.Right);
@@ -611,6 +790,8 @@ namespace ForestOverlay.Modules
             _fcRow.Word(3, "FAST");
             _fcRow.Bind(4, _fly.Name(FlyKeys.Slow));
             _fcRow.Word(4, "SLOW");
+            _fcRow.Fixed(5, "SCROLL", "SPEED");
+            _fcRow.Detail(5, _speedText);
             _fcRow.Draw(KeyRow.BottomPx);
         }
 
@@ -638,7 +819,11 @@ namespace ForestOverlay.Modules
         // words, the distances as slider numbers typed in place; LARGEST DRAWN (each with HIDE)
         // and HIDDEN (each with its x, + types a name) in the second column, under the first on
         // a narrow screen. The notes grey at the foot of the first column.
-        private static readonly GUIContent FreecamText = new GUIContent("Freecam");
+        private static readonly GUIContent FreecamText = new GUIContent("Freecam"), NoclipText = new GUIContent("Noclip");
+        private static readonly GUIContent BrightText = new GUIContent("Fullbright");
+        private static readonly GUIContent MoveHead = new GUIContent("MOVE"), ShowHead = new GUIContent("SHOW");
+        private static readonly GUIContent GoToLabel = new GUIContent("Go to"), GoToHint = new GUIContent("X Y Z");
+        private static readonly GUIContent EnterCap = new GUIContent("ENTER"), GoWord = new GUIContent("GO");
         private static readonly GUIContent CollidersText = new GUIContent("Colliders");
         private static readonly GUIContent TriggersText = new GUIContent("Triggers");
         private static readonly GUIContent WireText = new GUIContent("Wireframe");
@@ -652,7 +837,6 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent HideWord = new GUIContent("HIDE");
         private static readonly GUIContent RemoveMark = new GUIContent("\u00d7");
         private static readonly GUIContent ZonesNote = new GUIContent("NEXT ONLY: during a run, only the next zone; outside a run, all of them.");
-        private static readonly GUIContent BodyNote = new GUIContent("The body is held still while it is on.");
         private static readonly GUIContent ShapesNote = new GUIContent("Boxes, spheres, capsules and meshes show their real shape (a convex mesh collides as its hull); a mesh that cannot be drawn, or past the draw budget, shows its bounds.");
         private static readonly Color SolidSwatch = new Color(0.25f, 0.9f, 0.35f, 1f);    // Game/DebugViews' colours
         private static readonly Color TriggerSwatch = new Color(0.9f, 0.55f, 0.2f, 1f);   // the mock's orange (rgb 230,140,50); Game/DebugViews draws it
@@ -689,9 +873,8 @@ namespace ForestOverlay.Modules
         /// The page shown (the bridge and tests read it).
         public int Page { get { return _page; } }
 
-        private PagePart RunLinesPart { get { return Ctx.SettingsParts.GetPage("views.runlines"); } }
-        private PagePart RunLinesPart2 { get { return Ctx.SettingsParts.GetPage("views.runlines.b"); } }
-        private PagePart ReplayPart { get { return Ctx.SettingsParts.GetPage("views.replay"); } }
+        // RUN LINES and REPLAY are the practice file's declarations (PracticeRunModule.ViewsPages,
+        // T-0956): the registry draws each column, this tab places them.
         private static readonly GUIContent PreviewHead = new GUIContent("PREVIEW");
 
         private void DrawPageRow()
@@ -705,7 +888,7 @@ namespace ForestOverlay.Modules
                     _pageW[i] = MenuRows.Width(_pageTitles[i], (int)PageSize, false) + 2f;
                 }
             }
-            bool rl = RunLinesPart != null, rp = ReplayPart != null;
+            bool rl = Ctx.Settings.HasRows(SettingsPages.ViewsRunLines), rp = Ctx.Settings.HasRows(SettingsPages.ViewsReplay);
             _page = ViewsPages.Resolve(_page, rl, rp);
             float x = 0f;
             for (int i = 0; i < _pageTitles.Length; i++)
@@ -733,23 +916,23 @@ namespace ForestOverlay.Modules
             parts.PageViewTop = _frame.ViewTop;
             parts.PageViewH = body.height;
             float y, end;
+            SettingsRegistry reg = Ctx.Settings;
             if (_page == ViewsPages.RunLines)
             {
-                y = RunLinesPart(0f, 0f, plan.Col);
-                PagePart b = RunLinesPart2;
-                if (b != null)
+                y = reg.DrawPageAt(SettingsPages.ViewsRunLines, 0f, 0f, plan.Col) + 4f;
+                if (reg.HasRows(SettingsPages.ViewsRunLinesB))
                 {
                     if (plan.Cols == 2)
                     {
-                        end = b(plan.Col + ViewsLayout.Gap, 0f, plan.Col);
-                        MenuRows.Fill(new Rect(plan.Col + ViewsLayout.Gap * 0.5f, 0f, 1f, Mathf.Max(y, end)), MenuRows.Line);
+                        end = reg.DrawPageAt(SettingsPages.ViewsRunLinesB, plan.Col + ViewsLayout.Gap, 0f, plan.Col) + 4f;
+                        MenuRows.Fill(new Rect(plan.Col + ViewsLayout.Gap * 0.5f, 0f, MenuRows.Px, Mathf.Max(y, end)), MenuRows.Line);
                         y = Mathf.Max(y, end);
                     }
-                    else y = b(0f, y + MenuRows.BandGap, plan.Col);
+                    else y = reg.DrawPageAt(SettingsPages.ViewsRunLinesB, 0f, y + MenuRows.BandGap, plan.Col) + 4f;
                 }
             }
-            else y = ReplayPart(0f, 0f, plan.Col);
-            PreviewPart pv = Ctx.SettingsParts.GetPreview(_page == ViewsPages.RunLines ? "views.runlines" : "views.replay");
+            else y = reg.DrawPageAt(SettingsPages.ViewsReplay, 0f, 0f, plan.Col) + 4f;
+            PreviewPart pv = reg.PreviewFor(_page == ViewsPages.RunLines ? SettingsPages.ViewsRunLines : SettingsPages.ViewsReplay);
             end = y;
             Rect fr;
             if (PreviewFrame(plan, out fr, ref end) && pv != null) pv(fr);
@@ -771,8 +954,73 @@ namespace ForestOverlay.Modules
             float h = ViewsLayout.PictureWidth(p.Preview) * ViewsLayout.PreviewH / ViewsLayout.PreviewW;
             r = new Rect(p.PreviewX, y + MenuRows.BandH + 6f, fw, h);
             if (MenuRows.BandH + 6f + h > end) end = MenuRows.BandH + 6f + h;
-            MenuRows.Fill(new Rect(ViewsLayout.PreviewRuleX(p), 0f, 1f, end), MenuRows.Line);   // the rule before the column, every page (T-0931)
+            MenuRows.Fill(new Rect(ViewsLayout.PreviewRuleX(p), 0f, MenuRows.Px, end), MenuRows.Line);   // the rule before the column, every page (T-0931)
             return r.y >= _frame.ViewTop && r.yMax <= _frame.ViewBottom;
+        }
+
+        // --- Go to (T-0451): typed or pasted coordinates, ENTER (the bottom line's GO) goes there -----
+        private string _goText = "", _goSeen;   // kept (a click elsewhere); the text last read
+        private bool _goTyped;              // it was read while typing
+        private bool _goReady, _goBad;      // of the text now: a place; red
+        private Vector3 _goTo;
+        private bool _goFooter;             // GO shows this event: the row types, or this press ended its typing
+
+        private void DrawGoToRow(ref float y, float w, RowLook k)
+        {
+            bool typing;
+            MenuRows.LineEnd end = MenuRows.CoordsRow(0f, ref y, w, k, GoToLabel, GoToHint, ref _goText, _goBad, !_practice.CanGoTo, out typing);
+            string now = MenuRows.TypingText(GoToLabel) ?? _goText;
+            if (!ReferenceEquals(now, _goSeen) || typing != _goTyped)
+            {
+                _goSeen = now;
+                _goTyped = typing;
+                _goReady = GoToText.TryRead(now, out _goTo);
+                _goBad = typing ? GoToText.Broken(now) : now.Length > 0 && !_goReady;   // half typed is no fault yet
+            }
+            _goFooter = typing || end == MenuRows.LineEnd.Away;
+            if (end == MenuRows.LineEnd.Enter) GoToTyped();
+        }
+
+        /// ENTER or GO: there with the overlay closed; text that is no place turns red and nothing moves.
+        private void GoToTyped()
+        {
+            if (!_goReady) { _goBad = _goSeen.Length > 0; return; }
+            if (!_practice.CanGoTo || Ctx.Run.Refuse("go", "Go to")) return;
+            MenuRows.KeepTyping(GoToLabel);
+            _goText = "";
+            _goFooter = false;
+            if (_freeCamOn) { ToggleFreeCam(); Ctx.Log.LogInfo("Freecam: off (Go to)."); }   // the view goes with the player
+            _practice.GoTo(_goTo);
+        }
+
+        public override void DrawMenuFooter(Rect area)
+        {
+            if (!_goFooter || _page != ViewsPages.World || _practice == null) return;
+            float right = area.xMax;
+            // on the press: it has ended the row's typing already, and the line goes with it
+            if (_practice.FooterAction(ref right, area.y + 13f, EnterCap, null, GoWord, _goReady, true)) GoToTyped();
+        }
+
+        // A slider with a tick after it (Skip bigger than, Fullbright): grey in place while the tick
+        // is off. True when the slider moved; `ticked` = the tick was clicked.
+        private static bool SliderTick(ref float y, float cw, RowLook k, GUIContent label, float value, float min, float max,
+                                       string unit, bool on, out float set, out bool ticked)
+        {
+            float ry = y, slot = MenuRows.TickSide + 12f;   // the tick, and the gap before the number
+            bool moved = MenuRows.SliderRow(0f, ref y, cw - slot, k, label, value, min, max, max, 1f, 0, unit, !on, out set);
+            Rect tr = new Rect(cw - k.Pad - slot, ry, slot, k.H);
+            MenuRows.RowLine(tr.x, ry, slot);
+            MenuRows.Tick(cw - k.Pad, ry + k.H * 0.5f, on, MenuRows.Hot(tr));
+            ticked = MenuRows.Click(tr);
+            return moved;
+        }
+
+        // The status as a hover note of the row just drawn, when it is about that row.
+        private bool StatusNote(int row, float y, float pad, float rw)
+        {
+            if (_statusOn != row || _status.Length == 0) return false;
+            UiText.Note(pad, y, rw, _status);
+            return true;
         }
 
         private void DrawWorld(ViewsLayout.Plan plan)
@@ -784,12 +1032,25 @@ namespace ForestOverlay.Modules
 
             float y = 0f;
             if (_settings == null) _settings = Host.Find<SettingsModule>();
+            if (_practice == null) _practice = Host.Find<PracticeModule>();
 
-            // --- the views ---------------------------------------------------
+            // --- moving: the freecam, noclip, typed coordinates (mock T-0451) ----------
+            y = MenuRows.Band(0f, y, cw, MoveHead, 0f);
             // the freecam key as a cap that follows the bind; a click opens Settings > KEYS at it (T-0776)
             if (_settings != null) _settings.DrawKeyCap(cw - pad - MenuRows.TickSide - 14f, y + k.H * 0.5f, "debug.freecam");
             if (MenuRows.TickRow(0f, ref y, cw, k, FreecamText, _freeCamOn)) ToggleFreeCam();
+            // a hover note belongs to the row it is about, right under it: two on one row and only the last shows (I-0343)
+            SyncFlyHelp();
+            if (!StatusNote(OnFreecam, y, pad, rw)) UiText.Note(pad, y, rw, _flyHelp);
+            if (_settings != null) _settings.DrawKeyCap(cw - pad - MenuRows.TickSide - 14f, y + k.H * 0.5f, "debug.noclip");
+            if (MenuRows.TickRow(0f, ref y, cw, k, NoclipText, NoclipOn, !NoclipOn && (_practice == null || !_practice.CanGoTo), false)) ToggleNoclip();
+            StatusNote(OnNoclip, y, pad, rw);
+            if (_practice != null) DrawGoToRow(ref y, cw, k);
+
+            // --- the views ---------------------------------------------------
+            y = MenuRows.Band(0f, y, cw, ShowHead, MenuRows.BandGap);
             if (SwatchTick(ref y, cw, k, SolidSwatch, CollidersText, _draw.ShowColliders)) { _draw.ShowColliders = !_draw.ShowColliders; _draw.RefreshSoon(); }
+            UiText.Note(pad, y, rw, ShapesNote);
             if (SwatchTick(ref y, cw, k, TriggerSwatch, TriggersText, _draw.ShowTriggers)) { _draw.ShowTriggers = !_draw.ShowTriggers; _draw.RefreshSoon(); }
             if (MenuRows.TickRow(0f, ref y, cw, k, WireText, _wireOn)) SetWireframe(!_wireOn);
             int behind = MenuRows.Choice(0f, ref y, cw, k, BehindText, BehindWords, _draw.Occlude ? 0 : 1, false);
@@ -803,23 +1064,23 @@ namespace ForestOverlay.Modules
             float set;
             if (MenuRows.SliderRow(0f, ref y, cw, k, DistanceText, _radius, 5f, 120f, 120f, 1f, 0, MetersUnit, false, out set)) _radius = set;
 
-            // skip bigger than: the slider greys in place while its tick is off
+            bool ticked;
+            if (SliderTick(ref y, cw, k, SkipText, _maxSize, MinSizeLimit, MaxSizeLimit, MetersUnit, _limitSize, out set, out ticked))
             {
-                float ry = y, slot = MenuRows.TickSide + 12f;   // the tick, and the gap before the number
-                if (MenuRows.SliderRow(0f, ref y, cw - slot, k, SkipText, _maxSize, MinSizeLimit, MaxSizeLimit, MaxSizeLimit, 1f, 0, MetersUnit, !_limitSize, out set))
-                {
-                    _maxSize = set;
-                    FiltersChanged();
-                }
-                MenuRows.RowLine(cw - pad - slot, ry, slot);
-                Rect tr = new Rect(cw - pad - slot, ry, slot, k.H);
-                MenuRows.Tick(cw - pad, ry + k.H * 0.5f, _limitSize, MenuRows.Hot(tr));
-                if (MenuRows.Click(tr)) { _limitSize = !_limitSize; FiltersChanged(); }
+                _maxSize = set;
+                FiltersChanged();
             }
-            if (_meshBoxLabel.Length > 0) y += UiText.Note(pad, y + 4f, rw, _meshBoxLabel);   // a hover hint: no space reserved
+            if (ticked) { _limitSize = !_limitSize; FiltersChanged(); }
+            if (_meshBoxLabel.Length > 0) UiText.Note(pad, y, rw, _meshBoxLabel);
+            if (SliderTick(ref y, cw, k, BrightText, _brightLevel, BrightLevel.Min, BrightLevel.Max, null, _brightOn, out set, out ticked))
+            {
+                _brightLevel = set;
+                _brightSaveAt = Time.unscaledTime + SaveDelay;
+            }
+            if (ticked) ToggleFullbright();
+            StatusNote(OnBright, y, pad, rw);
             // which practice zones are drawn (T-0782: moved here from the Practice tab), apart from
             // the collider rows and their mesh line, its own note under it
-            if (_practice == null) _practice = Host.Find<PracticeModule>();
             // The mock has no Zones row: off under "match the mock for now" (ViewsMock.ShowZonesRow, held T-0916)
             if (_practice != null && ViewsMock.ShowZonesRow)
             {
@@ -827,13 +1088,6 @@ namespace ForestOverlay.Modules
                 y = _practice.DrawZoneDisplayRow(0f, y, cw, k);
                 y += UiText.Note(pad, y + 4f, rw, ZonesNote);
             }
-
-            // the notes are hover hints (Note returns no height): they reserve no space under the rows
-            if (_status.Length > 0) y += UiText.Note(pad, y, rw, _status);
-            SyncFlyHelp();
-            y += UiText.Note(pad, y, rw, _flyHelp);
-            y += UiText.Note(pad, y, rw, BodyNote);
-            y += UiText.Note(pad, y, rw, ShapesNote);
 
             // --- what is drawn, what is hidden --------------------------------
             float bx = two ? cw + ViewsLayout.Gap : 0f, rx = bx + pad;   // the band's left, the rows'
@@ -878,7 +1132,7 @@ namespace ForestOverlay.Modules
 
             // the thin rule between the columns (mock: one between each)
             float end = Mathf.Max(y, ry2);
-            if (two) MenuRows.Fill(new Rect(cw + ViewsLayout.Gap * 0.5f, 0f, 1f, end), MenuRows.Line);
+            if (two) MenuRows.Fill(new Rect(cw + ViewsLayout.Gap * 0.5f, 0f, MenuRows.Px, end), MenuRows.Line);
             Rect fr;
             if (PreviewFrame(plan, out fr, ref end))
                 ViewsPreview.World(fr, _draw.ShowColliders, _draw.ShowTriggers, _wireOn, _draw.Occlude, _radius, _limitSize, _maxSize, _draw.Exclude);
@@ -1027,11 +1281,23 @@ namespace ForestOverlay.Modules
             "rate: the log's Frame lines with and without it. Never kept on between launches.");
 #endif
 
+        /// Views ticked off: its keys and title go, so nothing it holds stays on.
+        public override void FeatureTurnedOff(ForestOverlay.Data.Feature f)
+        {
+            if (f != Feature) return;
+            if (_freeCamOn) ToggleFreeCam();
+            EndNoclip("Views ticked off");
+            if (_brightOn) ToggleFullbright();
+        }
+
         public override void Shutdown()
         {
             if (_saveAt >= 0f) SaveFilters();
             if (_freeCam != null) _freeCam.End();
             _freeCamOn = false;
+            EndNoclip("shut down");
+            if (_practice != null) { _practice.OnMoving -= DropNoclip; _practice.OnKeepingPlace -= LandNoclip; }
+            if (_brightSaveAt >= 0f) SaveBright();
             if (_wireframe != null) _wireframe.Enabled = false;
             if (_host != null) Object.Destroy(_host);
             PreviewScene.Shutdown();   // the live PREVIEW's camera, texture and sample (T-0763 stage 3)

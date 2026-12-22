@@ -1,0 +1,41 @@
+call BepInEx_Manager OverlayPlugin._host._modules[practice].Reload
+call static:RD73Fr On 25
+call static:RD73Bu Put 640 -780 0
+wait 1.5
+get static:ForestOverlay.Game.BuildWatch Recording
+call static:RD73Bu Make Floor
+wait 0.8
+call static:RD73Bu Points 600,99,-770/640,99,-770/640,99,-810/600,99,-810/600,99,-770
+wait 0.8
+call static:RD73Fr Mark norun-floor
+call static:RD73Bu Place
+wait 1.5
+call static:RD73Fr Mark other
+tp 650 97 -693
+wait 3
+restart s-7e572a000001
+wait 1.5
+call static:RD73Bu Put 662 -700 60
+call static:RD73Bu Make Floor
+wait 0.8
+get static:ForestOverlay.Game.BuildWatch Recording
+call static:RD73Bu Points 670,99,-680/710,99,-680/710,99,-720/670,99,-720/670,99,-680
+wait 0.8
+call static:RD73Fr Mark run-floor
+call static:RD73Bu Place
+wait 1.5
+call static:RD73Fr Mark dock
+call static:RD73Bu Put 640 -700 270
+call static:RD73Bu Make Dock
+wait 0.8
+call static:RD73Bu Points 632,97.5,-690/620,97.5,-690
+wait 0.8
+call static:RD73Bu Place
+wait 1.2
+call static:RD73Bu ListC
+call static:RD73Fr Mark finish
+call static:RD73Bu Build
+wait 2
+shot t15-big
+call static:RD73Bu Put 650 -640 180
+wait 2

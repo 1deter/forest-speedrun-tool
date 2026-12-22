@@ -48,6 +48,12 @@ namespace ForestOverlay.Modules
         private bool _godModeOurs;
         private bool _extrasMarked;
 
+        // Noclip and the replay camera hold the game's god mode, whatever the setting says (Data/FrameHold).
+        private FrameHold _godHold;
+
+        /// Called every frame of a flight (DebugViewModule) and of a replay (PracticeRunModule, T-1100).
+        public void HoldGodMode() { _godHold.Ask(Time.frameCount); }
+
         private PracticeModule _practice;
         private PracticeRunModule _runs;
 
@@ -74,12 +80,46 @@ namespace ForestOverlay.Modules
             _practice = Host.Find<PracticeModule>();
             _runs = Host.Find<PracticeRunModule>();
             _savestates = Host.Find<SavestateModule>();
+            DeclareSettings(ctx.Settings);
+        }
+
+        // Settings > GAME's PLAYER (T-0781; T-0955: declared here, the toggles' owner). In a run
+        // the category decides them: the rows grey, said once in the band (T-0773's accept).
+        private static readonly GUIContent ByCategoryText = new GUIContent("SET BY THE RUN'S CATEGORY");
+
+        private void DeclareSettings(SettingsRegistry settings)
+        {
+            settings.BandNote(this, SettingGroups.Player, PlayerNote);
+            settings.Tick(this, SettingGroups.Player, 10, "game.godmode", "God mode", GodModeNow, SetGodMode).Off(RunHolds);
+            settings.Tick(this, SettingGroups.Player, 20, "game.noblood", "No blood on the screen", NoBloodNow, SetNoBlood).Off(RunHolds);
+            settings.Tick(this, SettingGroups.Player, 30, "game.nostagger", "No stagger after a hard landing", NoStaggerNow, SetNoStagger).Off(RunHolds);
+            // the declared rows are these entries' search rows (T-0958); DEATHS' Reload row is DeathReloadModule's
+            settings.Claim("game.godmode", _godModeCfg);
+            settings.Claim("game.noblood", _noBloodCfg);
+            settings.Claim("game.nostagger", _noStaggerCfg);
+            settings.Claim("deaths.reload", _inPlaceCfg);
+        }
+
+        private bool RunHolds() { return Ctx.Run.Active; }
+        private GUIContent PlayerNote() { return Ctx.Run.Active ? ByCategoryText : null; }
+        private bool GodModeNow() { return GodMode; }
+        private bool NoBloodNow() { return NoBlood; }
+        private bool NoStaggerNow() { return NoStagger; }
+        private void SetGodMode(bool on) { GodMode = on; LogSwitch("god mode", GodMode); }
+        private void SetNoBlood(bool on) { NoBlood = on; LogSwitch("no blood", NoBlood); }
+        private void SetNoStagger(bool on) { NoStagger = on; LogSwitch("no stagger", NoStagger); }
+
+        private void LogSwitch(string what, bool on)
+        {
+            Ctx.Log.LogInfo("Settings: " + what + " " + (on ? "on" : "off") + " (GAME).");
         }
 
         public override void Shutdown()
         {
             if (ReferenceEquals(Ctx.DeathTools, this)) Ctx.DeathTools = null;
             DeathTools.NoStagger = false;
+            DeathHooks.Unharmed = false;
+            if (_godModeOurs) { _godModeOurs = false; DeathTools.SetGodMode(false); }
         }
 
         // ------------------------------------------------------------------
@@ -165,6 +205,12 @@ namespace ForestOverlay.Modules
             }
             if (!noBlood && !noStagger) _extrasMarked = false;
 
+            // The held god mode is part of noclip or the replay: no practice mark or "on now" line of its
+            // own. Never in a run, whose report reads the game's cheats.
+            bool held = !Ctx.Run.Active && _godHold.Held(Time.frameCount);
+            DeathHooks.Unharmed = held;
+            bool forHold = held && !godMode;
+            godMode |= forHold;
             // God mode: kept on while the toggle is (a load or the console may
             // reset the flag); switched off only if we switched it on.
             if (godMode && !PlayerRef.AtTitleScreen && !DeathHooks.IsGodMode())
@@ -173,8 +219,8 @@ namespace ForestOverlay.Modules
                 {
                     if (!_godModeOurs)
                     {
-                        Ctx.Practice.Mark("god mode");
-                        Ctx.Log.LogInfo("Deaths: god mode on (Cheats.GodMode).");
+                        if (!forHold) Ctx.Practice.Mark("god mode");
+                        Ctx.Log.LogInfo("Deaths: god mode on (Cheats.GodMode" + (forHold ? ", for noclip or a replay" : "") + ").");
                     }
                     _godModeOurs = true;
                 }

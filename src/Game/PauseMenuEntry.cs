@@ -189,6 +189,7 @@ namespace ForestOverlay.Game
 #endif
             }
             if (__result && (button == "Esc" || button == "Back") && OptionMenus.EscTaken()) { __result = false; return; }   // an option dropdown closes first (T-0588)
+            if (__result && (button == "Esc" || button == "Back") && Core.MenuRows.EscEndedTyping) { __result = false; return; }   // it gave a typed value its old text back (T-0451)
             if (__result && (button == "Esc" || button == "Back"))
             {
                 bool on = ModeOn != null && ModeOn();
@@ -196,7 +197,7 @@ namespace ForestOverlay.Game
                 // The mode's ESC DONE, not the pause menu (T-0817). Dev build: while the aerial
                 // capture flies the freecam it ignores Esc, so Esc does nothing until it ends.
                 bool up = e != null && (e._back.OverlayOpen || e._shown());
-                if (ModeEsc.Hides(up, on, _modeOnFrame, Time.frameCount)) { __result = false; return; }
+                if (ModeEsc.Hides(up, MenuClose.PauseMenuOpen(), on, _modeOnFrame, Time.frameCount)) { __result = false; return; }
             }
             if (!__result || e == null || (button != "Esc" && button != "Back")) return;
             int f = Time.frameCount;
@@ -281,7 +282,18 @@ namespace ForestOverlay.Game
                             // (before the list flag is reset: it slides the list back only if it was ours).
                             EndHotkeyPause("the pause menu went with the game still paused");
                         }
-                        else _log.LogInfo("PauseEntry: the pause ended under the menu - closed it.");
+                        else
+                        {
+                            // the list F2 slid out comes back too, or the next Esc shows an empty pause menu
+                            // (Panel - Main left off: F7 / RESTART / WATCH close to the game this way, PR 93 check)
+                            bool ours = !_listWasOut;
+                            ListBackIfOurs();
+                            // the menu is already off, so the tween may only finish on the next pause: the panel is
+                            // switched on here so that pause is never empty
+                            try { if (ours && _panelMain != null) _panelMain.SetActive(true); }
+                            catch (Exception ex) { _log.LogWarning("PauseEntry: the list did not come back: " + ex.Message); }
+                            _log.LogInfo("PauseEntry: the pause ended under the menu - closed it, the list is back.");
+                        }
                         _listWasOut = false;
                     }
                     else if (_back.MenuClosed())

@@ -23,6 +23,19 @@ namespace ForestOverlay.Data
         /// The page row's order (T-0759, ui-pass 5.3): KEYS, KEY REMAPS, DEATHS, the practice pages
         /// (GAME and PAINT first, as the mock T-0712-practice-settings, T-0781), GENERAL.
         public static readonly int[] Order = { Keys, Controls, Deaths, Game, Paint, General };
+
+        /// The Views tab's registry pages (T-0956): not Settings pages, but drawn from the same
+        /// declarations. RUN LINES is two columns, each its own page.
+        public const int ViewsRunLines = 101, ViewsRunLinesB = 102, ViewsReplay = 103;
+
+        /// Edit HUD's option pages (T-0957): not Settings pages, drawn in the Edit HUD column from
+        /// the same declarations. EditTimer / EditResults / EditInputs are the element pages;
+        /// EditColumn is the Values page's THE COLUMN, EditValue the picked value's page (a tracked
+        /// item's extras are rows of it); the Practice edit rows follow.
+        public const int EditTimer = 201, EditResults = 202, EditInputs = 203, EditColumn = 204, EditValue = 205;
+
+        /// The Practice tab's EDIT frame (T-0957): its left column (the spot) and its right (what is timed).
+        public const int PracticeEditLeft = 207, PracticeEditRight = 208;
     }
 
     /// Settings > KEYS: the runner's keys in groups, two columns.
@@ -106,7 +119,8 @@ namespace ForestOverlay.Data
             if (id.StartsWith("paint.", StringComparison.Ordinal)) return practice ? Paint : Other;
             if (id.StartsWith("timer.", StringComparison.Ordinal) || id == "run.showTimer") return Timer;
             if (id.StartsWith("run.", StringComparison.Ordinal) || id.StartsWith("practice.", StringComparison.Ordinal)
-                || id.StartsWith("rec.", StringComparison.Ordinal) || id == "debug.freecam")
+                || id.StartsWith("rec.", StringComparison.Ordinal) || id == "debug.freecam"
+                || id == "debug.noclip" || id == "debug.fullbright")
                 return practice ? PracticeRuns : Runs;
             if (id.StartsWith("tab.", StringComparison.Ordinal)) return Tabs;
             if (id.StartsWith("panel.", StringComparison.Ordinal) || id.StartsWith("ui.", StringComparison.Ordinal)) return Overlay;
@@ -130,7 +144,7 @@ namespace ForestOverlay.Data
             "run.startNewGame", "run.abort", "run.manualSplit", "run.cycleComparison", "run.closeResults",
             "run.replayCamera", "run.restartCheckpoint", "run.showTimer",
             "timer.free.startStop", "timer.free.reset", "timer.free.split", "timer.free.undoSplit",
-            "practice.goToSpot", "practice.saveSpot", "rec.toggle", "debug.freecam",
+            "practice.goToSpot", "practice.saveSpot", "rec.toggle", "debug.freecam", "debug.noclip", "debug.fullbright",
             "paint.paint", "paint.erase", "paint.undo",
             "panel.main", "ui.toggleAll", "ui.toggleInfo", "panel.search",
             "zone.place", "zone.undo", "zone.turnLeft", "zone.turnRight", "zone.next", "zone.prev", "zone.grid", "zone.remove", "zone.done",
@@ -144,7 +158,7 @@ namespace ForestOverlay.Data
             "Start / restart the run", "Abort run", "Manual split / finish", "Next comparison", "Close the results",
             "Replay camera", "Restart from checkpoint", "Show / hide",
             "Start / stop", "Reset", "Split", "Undo split",
-            "Restart", "Save spot here", "Record / done", "Freecam",
+            "Restart", "Save spot here", "Record / done", "Freecam", "Noclip", "Fullbright",
             "Paint", "Erase", "Undo",
             "Open Forest Overlay", "Hide / show the HUD", "Hide / show the values", "Search",
             "Place", "Undo click", "Turn grid left", "Turn grid right", "Next zone", "Previous zone", "Grid size", "Remove zone", "Done",

@@ -30,7 +30,8 @@ bridge: every tool then answers that the installed DLL has no test bridge
 reads the same) until the Dev build is deployed again. Since T-0693 the
 **run file's** Dev build (`ForestOverlay.dll`) carries the bridge itself (the
 generic commands: probe, input, tab, notice, uploads, asked, problems, log,
-shot, fsm, wait), so `deploy.ps1 -NoPractice` (the run file alone) can drive
+shot, fsm, wait, setting - `setting [id|prefix.]`, `setting id value`,
+`setting restore [id]`: any declared setting, restored to its first value), so `deploy.ps1 -NoPractice` (the run file alone) can drive
 an official run - turn it on with `[Diagnostics] TestBridge = true` (the
 Developer tab is the practice file's). With the practice file's Dev build
 loaded too, its `PracticeBridgeModule` is the one bridge that runs (the run
@@ -66,7 +67,7 @@ inactive too, `max=N`, nearest first), `roots`, `types`, `members`
 `destroy` (mark practice; an `IEnumerator` method is started as a
 coroutine), and the overlay's own actions: `savestates`, `capture`,
 `restore <name> [load]` (wait until done), `spots`, `go`, `select`, `restart`
-(waits until idle), `tp` (refused in a run, like `go`: T-0414), `dump`, `newrun [category] [difficulty] [spawn]` (run file alone: an official new-game run through START RUN's own path, refused with the practice file loaded; T-0693, T-0694; a run-spot category takes no difficulty or spawn and loads its official save, T-0638), plus `wait` / `waitidle`; since
+(waits until idle), `tp` (refused in a run, like `go`: T-0414), `dump`, `newrun [category] [difficulty] [spawn]` (run file alone: an official new-game run through START RUN's own path, refused with the practice file loaded; T-0693, T-0694; a run-spot category takes no difficulty or spawn and loads its official save, T-0638), `srcbox <src source> [seconds] [difficulty]` (opens the speedrun.com send box with a made-up run; needs the key and the Finished runs tick; ENTER sends to speedrun.com for real, so only with the author's OK, and the runner deletes the run after; T-1010), plus `wait` / `waitidle`; since
 v0.24.27-0.24.31 also `mark` (a magenta beacon through walls), `shot`
 (a screenshot into the bridge folder), `anim` / `anim watch N`
 (background) / `anim reset` (the player's animator); since v0.24.223-225
@@ -361,6 +362,84 @@ open / closed, `X-Live-Trimmed: 1` when older output was dropped;
   127.0.0.1:8765; its docstring has the `--call` line). Off Windows,
   System.Drawing is missing, so a screenshot goes back as the unscaled PNG.
 
+## Two games at once (T-0641, the tools T-1060)
+
+Proved on the author's PC 2026-12-22 (`tasks/notes/T-0641.md`): the install
+through Steam and a 6 GB copy from its exe ran side by side, each with its own
+bridge, and the e2e smoke passed in the copy.
+
+One checkout drives one game. The main checkout drives the author's install;
+a second worktree drives a **test copy** of the game folder:
+
+```bash
+git worktree add ../forest-game-2 <branch>          # then, in it:
+python scripts/game-copy.py make C:\ForestCopies\2 --number 2 --slot 4
+python scripts/game-copy.py use C:\ForestCopies\2 --slot 4    # or: a copy made before
+python scripts/game-copy.py status                  # what this checkout drives
+```
+
+`make` copies the game, BepInEx and the spots, never the author's plugin
+config (their site token): the copy's own has the bridge on, every send off
+and a dead website address. It writes `.forest-root` (git-ignored: the copy's
+folder, the save slot) in the worktree, and that file beats `FOREST_ROOT` for
+the MCP server, `bridge.sh`, `e2e.py`, `sendinput.py`, `launch-with-args.py`
+and `deploy.ps1` of that checkout. Then:
+
+- **Own to each game:** plugin, config, bridge folder, logs, crash folders,
+  screenshots; the lock (`game` / `game-2`, docs/areas/workflow.md *Shared
+  locks*); the process (`game close` closes the game started from its own
+  folder, never the other one).
+- **Shared:** the save folder (so each game keeps to its own slot), the
+  game's options in the registry, `%APPDATA%` and `%LOCALAPPDATA%\ForestOverlay`, the mouse and
+  keyboard focus, the CPU and GPU.
+- The copy starts from its exe: Steam only starts its own install. While the
+  copy runs, Steam counts it as The Forest and does not start the install
+  either, so `game launch` uses the exe there too (T-1065); by hand, start the
+  install first or start its exe.
+- In the copy's worktree run `deploy.ps1` with no `-GameRoot` (one given,
+  `$env:FOREST_ROOT` too, wins and deploys into the author's install), and
+  reconnect `forest` after `make` / `off`: a server reads the file once.
+- **Runs alone, under the `alone` lock:** anything that measures time
+  (hitches, FPS, load times, parity: `parity-drive.py` and
+  `tools/GcHammer/rig.py` also close *every* TheForest.exe), crash-rate runs,
+  and `sendinput.py` sessions (one window has the focus). Two uncapped games
+  fill the GPU (97 %), so a number read beside another game means nothing.
+
+### Two testers side by side
+
+Tester 1 has the main install, tester 2 the copy; `--by tester-1` /
+`--by tester-2` in every lock and e2e call, their agents' too.
+
+- **A held lock means that game is running.** Take it before `game launch`;
+  close the game before freeing it (`e2e.py` run without it leaves the game
+  open and frees the lock), and free it before `game-copy.py off`. Tester 2 repeats `loop.py lock take game
+  --by tester-2` between checks: `STOP SOON` = finish the step, close the
+  game, free the lock, then take it again with `--wait 7200`, which waits for
+  the timed check to end.
+- **Tester 1's timed check** (tester 2 never takes `alone`): `loop.py lock take alone --by tester-1 --wait
+  3600`, the check, `lock release alone --by tester-1` at once after it. A shell
+  that cannot wait an hour takes it with a shorter `--wait` and repeats.
+- **Testing a branch:** in the tester's checkout, `git checkout --detach
+  origin/<branch>` then `git merge --no-edit origin/main`, never pushed. A
+  branch without the tools of T-1060 drives, and closes, whichever game it
+  finds first, so **both** testers merge main in. Conflicts in `tasks/` or
+  `docs/` take the branch's side (`git checkout --ours`); one anywhere else:
+  `git merge --abort`, skip that branch and report it. Then `game-copy.py
+  status` (it must name the right game), game closed, `scripts/deploy.ps1`
+  with no `-GameRoot`, `game launch`.
+- **The `forest` MCP tools** of a session drive the game its server read at
+  start. Tester 2 uses them only when `status` says `game folder:` with the
+  copy's folder; else, after `python scripts/build-mcp.py`, `dotnet tools/BridgeMcp/bin/Release/net8.0/
+  forest-bridge-mcp.dll --call <tool> <json>` from its checkout, and `e2e.py`.
+- **Never:** the other's game, folder, checkout, slot or lock; `taskkill /IM
+  TheForest.exe`; the game's options or key bindings (shared registry);
+  `%APPDATA%\ForestOverlay\runner.txt` or a fresh-install check (tester 1's);
+  tags, releases and the live site (tester 1's).
+- **Saves:** tester 1 uses Slot 1, tester 2 Slot 4 (`game-copy.py use ...
+  --slot 4`). One backup of the saves folder at the start is enough: the
+  author does not mind what happens to the slots (2026-12-22, decisions.md
+  *Saves*).
+
 ## The e2e suite (`scripts/e2e.py`, T-0010)
 
 The golden journeys as code (docs/harness.md 8a): launch + Slot 1 +
@@ -386,9 +465,12 @@ from the site (`FOREST_SITE_ADMIN_TOKEN`) and from the Runs tab's
 `uploads/attempts/sent.txt`. A new crash folder beside `TheForest.exe`
 aborts the run, closes the game and names the dump; with the game closed
 the config file is written back as found. The report:
-`tests/e2e/reports/<time>.md` (git-ignored). The run spots' start
-states are `tests/e2e/states/` (Normal: cm-normal-2; Creative: Cave 5's
-start). A new journey: copy one, keep every wait bounded, run it alone
+`tests/e2e/reports/<time>.md` (git-ignored). `runmode` checks
+what this deploy allows (T-0721): with the practice file, that Start and a
+run spot's Restart (`tests/e2e/states/normal.fosave`) begin no official
+run; with the run file alone (`deploy.ps1 -NoPractice`, then `python
+scripts/e2e.py launch runmode`), a real new-game run and its integrity,
+on the first new-game category of the site it points at. A new journey: copy one, keep every wait bounded, run it alone
 first (`python scripts/e2e.py <name>`).
 
 ## Working with the game (bridge recipes)
@@ -472,6 +554,9 @@ segment (the zone preview draws a **timed** entry only, with
 true` (memory only). **A test run that FINISHES uploads to the live site** (on any install that answered yes to the one-time send question, T-0457 - the author's does):
 delete the test spot there after (`DELETE /api/admin/spots/<id>`, header
 `X-Admin-Token` = the User variable) - the 2026-10-01 import test had to be.
+**A fresh config is no longer a fresh runner** (T-1059): with no `Token` the runner comes back from
+`%APPDATA%\ForestOverlay\runner.txt` (one line per `[Site] Url`; back the file up and put it back
+with the config, never print it); for a truly new runner take the site's line out, on a local site only.
 **Every run mode attempt uploads too** (start, checkpoints, log): delete a
 test one with `DELETE /api/admin/attempts/<id>` (`_modules[runmode]._attemptId`;
 the log line `Run mode: attempt n is a-...`). `restart` = F7 (`restart <id>`), `go <id>`; `select <id>` selects
@@ -566,6 +651,9 @@ second). Take by-type figures **before** any profiler session - its hooks
 leave boxed enumerators until a restart (gotcha 42); use the profiler
 (`GameProfilerExtra` "Type::*") only to find which method makes a type,
 then restart.
+**One hitch by name** (T-1046): with the profiler on (`GameProfilerExtra`
+`*::MoveNext, overlay::MoveNext`, ours too), `FrameTimer Spikes` names the
+calls of 2 ms and more in each frame it lists.
 
 **Resolution checks and a failing screenshot** (T-0382, 2026-10-16):
 a windowed size is `call static:UnityEngine.Screen SetResolution <w> <h>

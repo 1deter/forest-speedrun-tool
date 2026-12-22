@@ -47,7 +47,18 @@ go to decisions.md; feature detail goes here.
   random id: runners row, runs, owned routes, submissions and attempts
   take the new id, stored `.run` texts get their `runner|` line
   rewritten; attempt logs keep theirs - it is inside the hash chain;
-  409 = the id is someone's; the old id is never logged),
+  409 = the id is someone's; the old id is never logged);
+  **one runner across installs** (T-1059): runner ids linked to the same
+  speedrun.com account count as one runner everywhere a time is ranked or
+  counted (`Store.Persons`, the latest link stands for them; banned ones
+  apart) - spot boards, runner counts, PB posts, category boards, the
+  official list; `board.txt?runner=<id>` (spots, categories) answers the
+  asker's row under the id they asked with. A runner with no link who lost
+  their token (a reinstall before the game kept a copy) is joined by an
+  admin: `POST /api/admin/runners/{from}/merge/{to}` (the Runners tab
+  offers it between entries of one name) moves every row, keeps a run both
+  hold once, drops `from` and its token, cannot be undone; 404 unless both
+  exist, 409 when one is banned,
   `GET /api/attempts/{id}` (and `/log`, `/code/{c}`) of a reset or
   unfinished attempt: only with its runner's Bearer token, their browser
   session or an `X-Admin-Token`, else 404 "no such attempt" (T-0650);
@@ -82,15 +93,64 @@ go to decisions.md; feature detail goes here.
   refused key, 502 when speedrun.com does not answer); `/api/me` adds
   `src`, `canLink`, `keyPage`; `GET /api/runner/src` (Bearer -> `{linked,
   id, name}`, the game's Settings > General name, T-0750);
+  `POST /api/runner/src` `{key}` (Bearer; the game links its runner id
+  with the runner's pasted speedrun.com key, no browser step, T-1010:
+  401 for an unknown token, 400 for a refused key, 502 when speedrun.com
+  does not answer; the key is used once and never kept);
   `DELETE /api/runs/{id}`, `DELETE /api/attempts/{id}` (404 for another
   runner's), `DELETE /api/runner/data` (every run and attempt, and each
   spot they own that has no other runner's run; the registration stays)
   -> `{runs, attempts}`; `/api/admin/...` with `X-Admin-Token` (own rate
   limit, 120 / min): `check` (`{name, owner}`), `submissions[/{id}[/{status}]]`,
   `flagged`, `runs/{id}/hide|show|unflag`, `DELETE runs/{id}`, `runners`,
-  `runners/{id}/ban|unban|reset-token`, `DELETE spots/{id}`, `log`, and
+  `runners/{id}/ban|unban|reset-token`, `DELETE spots/{id}`, `log`,
+  `perf[?plugin=]` (the Performance tab's numbers, read-only), and
   the owner's `admins` (GET / POST a name -> `{token}` / `DELETE {id}`).
   Every non-GET admin call is logged (`admin_log`) by the auth filter.
+- **Runner performance sampling** (T-0953; `Perf.cs`, `Store.Perf`): a run's
+  `.run` text (`perf|...` lines, parsed by `AttemptFormat` into `Attempt.Perf`)
+  and a run mode attempt's log (`[perf]` after `[report]`, `Replay.Perf`, not in
+  the hash chain) may carry a summary (`src/Data/PerfSummary.cs`, linked in and
+  on `site.yml`'s `paths:`). Kept on arrival in `perf_summaries` (one per run /
+  attempt: kind `run` | `attempt`, ref, runner, plugin version, PC and settings,
+  GC / heap, lost rows, the hitch rule) with child rows `perf_areas` (+ the
+  histogram text), `perf_splits`, `perf_hitches`, `perf_bursts` (the plugin's
+  aggregates of the hitches past its 500-row cap, `perf.burst` lines), `perf_loads`,
+  `perf_phases` (T-0967: per area / split, ms by phase: wait, physics, scripts, render, and the
+  physics-step frames; `perf_hitches` / `perf_bursts` also have a `phase` column, added by the
+  `HasColumn` migration). **Where the frame time goes** (top of the Performance tab; JSON `phases`:
+  `all`, `byArea`, `byCpu`, `byGpu`): the share of the main thread's frame time by phase and a plain
+  label of the biggest (`Perf.Label`: CPU: scripts, CPU: physics, Graphics: rendering, Graphics: GPU
+  wait; physics (physics + early scripts of a step frame) + scripts are the CPU side, render + wait the graphics side). Unity 5.6 cannot time
+  the GPU, so the page says GPU time is inferred from the main thread's wait at present. Burst
+  tables get a "Mostly" column (the phase most of the hitch time fell on; JSON `mostly` on the
+  hitch tables too). A summary from before has no phase rows and adds nothing there. A summary with vsync on or an fps cap
+  (`vsync > 0` or `fps_cap > 0`) is left out of `phases` (the labels and the shares): its wait at present is
+  mostly idle time to the cap, so a capped fast PC would read "GPU wait"; `phases.capped` counts them and the
+  page note says so. No section =
+  nothing kept (old plugins); a bad one is logged and skipped, never a failed
+  upload. Deleting a run / attempt / runner's data / spot, or renaming a runner
+  id, takes or moves its rows. **/admin -> Performance** (`GET
+  /api/admin/perf[?plugin=<version>]`): **stutter bursts** by cause and by
+  place (author 2026-12-19: one big hitch beats a stream of small ones). A
+  burst = one summary's hitches in a row where the gap from the end of one
+  (run ms + length) to the start of the next is under `Perf.BurstGapMs`
+  (1000 ms); a lone hitch is a burst of 1 (`Perf.Bursts`). Each has start,
+  span, count, total hitch ms, worst frame, area / 50 m cell (where it starts)
+  and its causes (it counts under each). Rows: bursts, runners, median hitches
+  per burst, median / worst span, total hitch ms, worst frame, sorted by how
+  long a burst lasts (worst span in the row, then total hitch ms; `Perf.BySpan`)
+  so a long stream of small hitches ranks high. A `perf_bursts` aggregate (hitches
+  past the plugin's row cap, grouped by the same gap rule) counts as a burst of
+  its own, not merged with a row-built one beside it. Past the plugin's 256-aggregate cap a hitch more than 1 s from the last aggregate's end is only tallied (`perf.overflow|count|total ms|worst ms`, columns `overflow_*` on the summary): shown as one line on the page (JSON `overflow`), never ranked or given a span (JSON `burstsByCause`,
+  `burstsByPlace`, `burstGapMs`; the old per-hitch tables stay in the JSON as
+  `hitchesByCause` / `hitchesByPlace`, not shown). **Loads** (new game,
+  restart, save load: the game's load flag down) and **Cave and endgame
+  crossings** (area change until frames settle near the pre-crossing median:
+  streaming, not a load screen) are two tables; `load` = unknown. Then fps / p50 / p99 by
+  area and by CPU (histograms merged, so a p99 is of all frames). A runner's own
+  page does not show their summary yet (kept off the public attempt page: it
+  names their CPU / GPU).
 - **Bot settings** (T-0028, `BotSettings.cs`; design docs/knowledge-bot.md
   *Bot settings page*): the owner's **Bot** tab on /admin (`GET / PUT
   /api/admin/bot`, owner only, validated, one JSON in `bot_settings`, a
@@ -804,7 +864,10 @@ section**, apart from the runners' spots.
   field (New game / By hand); New game writes `start = newgame`, By hand
   writes nothing. The report's `newgame = <difficulty> <spawn> <hash>`
   line is judged in `Categories.Judge` whatever the category: the hash
-  must be `RunReport.ExpectedNewGameHash()` (red: "the start does not
+  must be one `RunPreset.AcceptedMechanisms` makes
+  (`RunReport.NewGameMechanismUsed()`: the current start, or the one from
+  before the plane axe, T-1061, which keeps its green line with a note;
+  red: "the start does not
   match its difficulty and spawn", also for an unknown spawn); the
   difficulty is still `GameMismatch`'s. A `start = newgame` category whose
   attempt has no such line is **amber** (an older plugin or a start by
@@ -1114,8 +1177,9 @@ it readable; nothing when it has none. `/api/runs/<id>` serves
 colour) and `buildings: [t, state, kind, x, y, z, yaw, sx, sy, sz, cx,
 cy, cz, rx, rz, until]` (`Runs.BuildingsJson`: Unity Euler angles, the
 box's size and centre in the structure's own frame, `until` = when a
-placed blueprint is finished at the same place - 1.5 m, same kind, the
-in-game `ReplayMarks.Until` - else null); the extras were appended, so
+placed blueprint is finished - the in-game `ReplayMarks.Until`: the
+nearest of its kind within 1.5 m, any kind at the very same spot, 8 m for a
+wall that has only its box - else null); the extras were appended, so
 older readers' indices hold (`ApiTests` *Upload_ThenBoardShowsEachRunnersBest*).
 - **2D** (`map.js`): a building is a footprint turned by its yaw (tilt
   left out from above), from its time on: a blueprint pale blue and

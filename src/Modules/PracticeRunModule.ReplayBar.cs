@@ -50,7 +50,8 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _barSpeed = new GUIContent("");
         private static readonly GUIContent SpeedWord = new GUIContent("SPEED");
         private float _clockW, _totalW, _actionW, _speedW, _speedWordW;
-        private string _clockFrom, _totalFrom, _actionFrom, _speedFrom;
+        private string _clockFrom, _totalFrom, _actionFrom;
+        private int _speedFor = -1;
         private float _barFor = -1f;
 
         // The watched run's actions, merged (Data/ReplayActions), rebuilt per watched run.
@@ -143,6 +144,9 @@ namespace ForestOverlay.Modules
         /// Why ACTIONS cannot list the actions now (SPLITS off, a recording), or null (forest-ux I-0216).
         private string ActionsBlockedNow { get { return ReplayBar.ActionsBlocked(Shown(0), _watchTake); } }
 
+        /// Why INPUTS cannot show (a run saved without its inputs), or null (T-0971).
+        private string InputsBlockedNow { get { Attempt a = Watched; return ReplayBar.InputsBlocked(a == null || a.Keys != null); } }
+
         /// The actions are listed under the splits: ACTIONS on and nothing blocks it.
         private bool ActionsListed { get { return Shown(2) && ActionsBlockedNow == null; } }
 
@@ -150,12 +154,13 @@ namespace ForestOverlay.Modules
         {
             ConfigEntry<bool> c = which == 0 ? _replaySplitsCfg : which == 1 ? _replayInputsCfg : _replayActionsCfg;
             if (c == null) return;
-            string blocked = which == 2 ? ActionsBlockedNow : null;
+            string blocked = which == 2 ? ActionsBlockedNow : which == 1 ? InputsBlockedNow : null;
             if (blocked != null)
             {
-                // ACTIONS is grey: say why where the runner looks, leave the setting as it is
+                // the word is grey: say why where the runner looks, leave the setting as it is
                 Ctx.Notice.Show(blocked, 4f);
-                Ctx.Log.LogInfo("Replay camera: actions not listed (" + (_watchTake ? "a recording" : "splits hidden") + ").");
+                if (which == 1) Ctx.Log.LogInfo("Replay camera: inputs not shown (none recorded).");
+                else Ctx.Log.LogInfo("Replay camera: actions not listed (" + (_watchTake ? "a recording" : "splits hidden") + ").");
                 return;
             }
             c.Value = !c.Value;
@@ -198,7 +203,7 @@ namespace ForestOverlay.Modules
                 _barTotalFor = _clock.Duration;
                 _barTotal.text = "/ " + ClockText.Clock(_clock.Duration);
             }
-            if (!ReferenceEquals(_speedFrom, _camTail)) { _speedFrom = _camTail; _barSpeed.text = ModeKeyText.Speed(_clock.Speed); }
+            if (_speedFor != _clock.SpeedIndex || _barSpeed.text.Length == 0) { _speedFor = _clock.SpeedIndex; _barSpeed.text = ModeKeyText.Speed(_clock.Speed); }
             string action = "";
             if (src != null)
             {
@@ -262,7 +267,7 @@ namespace ForestOverlay.Modules
             SyncBarHint();
             MeasureBar();
             bool hints = ReplayHints;
-            bool actionsBlocked = ActionsBlockedNow != null;
+            bool actionsBlocked = ActionsBlockedNow != null, inputsBlocked = InputsBlockedNow != null;
 
             float left = Mathf.Round(40f * s), right = Screen.width - left;
             float rowH = Mathf.Round(28f * s), rowGap = Mathf.Round(6f * s);
@@ -323,7 +328,7 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < 3; i++)
             {
                 if (i > 0) x += wordGap;
-                bool blocked = i == 2 && actionsBlocked;
+                bool blocked = (i == 2 && actionsBlocked) || (i == 1 && inputsBlocked);
                 if (caps)
                 {
                     BarCap(x, rowY, rowH, _showCapW[i], _showCaps[i], blocked);

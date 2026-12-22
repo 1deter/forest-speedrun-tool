@@ -22,11 +22,19 @@ namespace ForestOverlay.Data
     public static class OnlineSpots
     {
         /// What ENTER does on a shared spot. `added`: a read-only copy is in website.txt; `mine`: the id is
-        /// in the runner's own list; `owner`: the site's spot is the runner's own.
+        /// in the runner's own list now (not as it was when the site's list was read); `owner`: the site's
+        /// spot is the runner's own. With no local copy of either kind it is DOWNLOAD, the owner's too.
         public static OnlineAction ActionFor(bool added, bool mine, bool owner)
         {
             if (mine) return owner ? OnlineAction.Update : OnlineAction.None;
             return added ? OnlineAction.Update : OnlineAction.Download;
+        }
+
+        /// A downloaded copy follows the website by itself (T-0983): no button for its UPDATE. The runner's
+        /// own spot (`mine`) still asks in the confirm box, so its UPDATE stays a click.
+        public static bool UpdatesItself(OnlineAction action, bool mine)
+        {
+            return action == OnlineAction.Update && !mine;
         }
 
         /// ENTER on the ONLINE page takes the picked spot's action (the bottom line's ENTER cap): only

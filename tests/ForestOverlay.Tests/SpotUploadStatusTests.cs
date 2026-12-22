@@ -25,17 +25,16 @@ namespace ForestOverlay.Tests
         public void OnSite_SendingOff_SaysSo()
         {
             var s = new SiteSpot { Id = "s-1", Owner = "other", Runs = 3 };
-            Assert.Equal("On the website, 3 runs; 2 upload files waiting - sending to the website is off (switch it on in the Runs tab).",
+            Assert.Equal("On the website, 3 runs; 2 upload files waiting - sending is off (Settings > GENERAL).",
                          T(site: s, on: false, pending: 2));
-            Assert.Equal("On the website, 3 runs - sending to the website is off (switch it on in the Runs tab).", T(site: s, on: false));
+            Assert.Equal("On the website, 3 runs - sending is off (Settings > GENERAL).", T(site: s, on: false));
         }
 
         [Fact]
         public void Queued_SaysWhenSendingIsOff()
         {
-            Assert.Equal("3 saved runs of 'X' queued", SiteProtocol.SavedRunsQueued(3, "X", true));
-            Assert.Equal("1 saved run of 'X' queued, but sending to the website is off (switch it on in the Runs tab)",
-                         SiteProtocol.SavedRunsQueued(1, "X", false));
+            Assert.Equal("sending 3 runs", SiteProtocol.SavedRunsQueued(3, "X", true));
+            Assert.Equal("1 run waits: sending is off (Settings > GENERAL)", SiteProtocol.SavedRunsQueued(1, "X", false));
         }
 
         [Fact]

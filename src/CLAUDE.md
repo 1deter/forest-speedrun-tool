@@ -47,6 +47,22 @@ needs another's state set first is registered after it.
   elsewhere names its prefix in a `// log: Name` comment on the call. Then
   `python scripts/log-catalogue.py` and the prefix's `Meaning:` line in
   `docs/log-lines.md` (the lint fails until both are done).
+- **A setting is declared once** (T-0954; decisions.md *Settings registry*): the
+  module that owns the value declares its row in `Initialise`
+  (`ctx.Settings.Tick(this, SettingGroups.X, order, id, label, entry)`, also
+  `Choice`, `Slider`, `ActionWord`, and `Part` for a row the kit has no shape
+  for). The registry draws it in its group, lights it for a notice, writes and
+  logs it; `.Ask` / `AskOnce` puts it in a first-open box. No page lists
+  another module's rows by hand, and a new group is one line in
+  `SettingGroups` (`Data/SettingCatalog.cs`); a band's note or tick is
+  `BandNote` / `BandTick`, a column beside the rows a page's `Aside`.
+  `lint.py registry` refuses a kit row (`MenuRows.TickRow` / `Choice` /
+  `SliderRow`) drawn by hand in a moved page's file (T-0958).
+  Moved: GENERAL, DEATHS, GAME, PAINT, Views' RUN LINES and REPLAY, Edit
+  HUD's element pages, THE COLUMN and a value's page, the Practice EDIT
+  frame (T-0957; a per-item scope is a page whose rows read the picked
+  item, `PageBands` sets a page's band gaps). Still their own draw code:
+  Views' WORLD, Edit HUD's Values link rows and profile row.
 - **Lay panels out vertically**, not packed across a row at fixed offsets —
   that clips on narrow widths.
 - **If it can fail invisibly, show why on screen.** A dead toggle, an empty

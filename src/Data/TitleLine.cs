@@ -17,14 +17,25 @@ namespace ForestOverlay.Data
 
         /// The copy's width in the menu's units: the text sits at its right
         /// side and the label shrinks a text that does not fit, so this is
-        /// far more than the line needs (144 units for "FOREST OVERLAY V0.24.456", game-notes).
-        public const int Room = 400;
+        /// far more than the line needs (144 units for "FOREST OVERLAY V0.24.456", game-notes;
+        /// with the longest two-key bind named in front about 480 by the same units a letter, T-1053).
+        public const int Room = 640;
 
         /// The same form as the fullscreen menu's title, in the title
         /// screen's capitals.
         public static string Text(string version)
         {
             return Watermark.Word + " V" + version;
+        }
+
+        /// The version line with the overlay key named once in front of it
+        /// (T-1018, author's QA 2026-12-19: the title had no sign of the
+        /// overlay): "F2 TO OPEN OVERLAY - FOREST OVERLAY V0.24.n". An
+        /// unbound or unknown key is left out.
+        public static string Text(string version, string key)
+        {
+            if (string.IsNullOrEmpty(key) || key == "(unbound)") return Text(version);
+            return key.ToUpperInvariant() + " TO OPEN OVERLAY - " + Text(version);
         }
 
         /// A label's two side anchors: units from the screen's right edge

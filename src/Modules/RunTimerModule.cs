@@ -109,7 +109,6 @@ namespace ForestOverlay.Modules
         public int ArmedScene { get; private set; }
         public string ArmedRoute { get; private set; }
         private int _otherRouteCount;
-        public int OtherRouteCount { get { return _otherRouteCount; } }
         // Set around ArmRun when a Go switched segments: the dropped attempt
         // was another segment's, not this one's failure.
         private bool _failedFromOtherSegment;
@@ -140,6 +139,8 @@ namespace ForestOverlay.Modules
         public float LastFinishSeconds { get; private set; }
 
         private RunUploadModule _upload;
+        // The run's performance summary (T-0953): collected while the clock runs, only with the runner's yes to sending.
+        private PerfSampler _perfSampler;
         private RunModeModule _runMode;
 
         // IRunTimer: run mode's view of the timer (T-0466).
@@ -170,6 +171,7 @@ namespace ForestOverlay.Modules
         {
             base.Initialise(ctx);
             _l = new SafeRunTimerListener(null, ctx.Log);
+            _perfSampler = ctx.Perf.Create();
 
             Store = new AttemptStore(new Core.BepLog(ctx.Log), ctx.ConfigDirectory);
             Live = new LiveItemCounts(ctx.Inventory);
@@ -194,16 +196,20 @@ namespace ForestOverlay.Modules
                 _upload.RunnerIdNow = RunnerIdNow;
                 _upload.PreviousRunnerIdNow = PreviousRunnerIdNow;
                 _upload.NewRunnerId = LocalRunnerId;
+                _upload.SetRunnerId = delegate(string id) { _localRunnerId.Value = id; };
                 _upload.NewRunnerIdTaken = delegate { _localRunnerId.Value = RunnerIdentity.RandomRunnerId(); };
                 _upload.RunnerNameNow = RunnerNameNow;
             }
 
+            InitSounds(ctx);   // before InitSplits: its Edit HUD rows include the sounds row
             InitSplits(ctx);
+            InitActors(ctx);
         }
 
         public override void Shutdown()
         {
             ItemCounter.Uninstall();
+            ShutdownActors();
         }
 
         private float[] ReadState()
@@ -554,6 +560,9 @@ namespace ForestOverlay.Modules
         {
             RefreshSplits();
             TickFree();
+            TickActors();
+            // A run that ended without a finish (aborted, left): nothing to keep.
+            if (_perfSampler.Active && Run.Recorder.State != RunRecorder.RunState.Running) _perfSampler.End();
 
             if (Segment != null && SceneManager.GetActiveScene().buildIndex != ArmedScene) LeaveLevel();
             if (ArmSource == ArmSource.RunMode && !Ctx.Run.Active) RunModeEnded();
@@ -674,6 +683,7 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Run '" + Segment.Id + "': checkpoint " + Run.Splits.Count + "/" +
                             Segment.Checkpoints.Count + " at " + Format(t) + ".");
             _l.Split(row);   // a gold from practice, a checkpoint state
+            PlaySound(UiSound.Checkpoint);   // T-1055
         }
 
         void ITimerSink.EndBlocked(int next, Trigger outstanding)
@@ -713,6 +723,7 @@ namespace ForestOverlay.Modules
             }
             _l.Started();
             ResetSplits();   // the last run's times stay up until now
+            if (_upload != null && !_l.NotRunnersRun && _upload.PerfStarting(false)) Ctx.Perf.Start(_perfSampler, SplitRows);
             AnchorDelta(-1);
         }
 
@@ -780,6 +791,7 @@ namespace ForestOverlay.Modules
 
                 case ManualStep.Split:
                     RecordSplit(Run.Splits.Count - 1, Run.Recorder.Elapsed);
+                    PlaySound(UiSound.Checkpoint);   // T-1055
                     Status = "split " + Run.Splits.Count + " (manual)";
                     Ctx.Log.LogInfo("Run '" + Segment.Id + "': checkpoint " + Run.Splits.Count + " split by hand at " +
                                     Format(Run.Recorder.Elapsed) + ".");
@@ -840,9 +852,11 @@ namespace ForestOverlay.Modules
                 return;
             }
             // From a checkpoint state: practice, never a saved run.
-            if (Run.ResumedFrom >= 0) { _l.ResumedFinished(done); return; }
+            if (Run.ResumedFrom >= 0) { PlaySound(UiSound.Finish); _l.ResumedFinished(done); return; }
 
             StampAttempt(done);
+            AttachPerf(done);
+            LogActors(done);
             Attempts.Add(done);
             PlayedFinished += done.Duration;
             Store.Save(done);
@@ -856,11 +870,27 @@ namespace ForestOverlay.Modules
             bool isPb = ReferenceEquals(best, done);
 
             Status = "finished " + Format(done.Duration) + (isPb ? "   NEW BEST" : "");
+            PlaySound(isPb ? UiSound.NewBest : UiSound.Finish);   // T-1055
+            if (isPb) { _pbSinceStats = true; _splitsDirty = true; }   // the timer's line: VS PREVIOUS PB (T-1145)
             SelectReference();
             Ctx.Log.LogInfo("Run '" + done.AnchorLabel + "': finished in " + Format(done.Duration) + (isPb ? " (best)" : "") +
                             " - " + done.Splits.Length + " split time(s) saved, runner '" + done.RunnerName + "' (" + done.RunnerId + ")" +
                             "; load-removed " + Format(LoadClock.LrtOf(done)) + " (" + LoadClock.Describe(done.Loads, done.LoadTime) + ").");
             _l.RunFinished(done, isPb);
+        }
+
+        // The run's performance summary onto the attempt (so its .run text and the upload carry it).
+        private void AttachPerf(Attempt done)
+        {
+            if (!_perfSampler.Active) return;
+            try
+            {
+                done.Perf = Ctx.Perf.Build(_perfSampler, Ctx.Config);
+                Ctx.Log.LogInfo("Upload: performance summary of '" + done.AnchorLabel + "': " + done.Perf.Hitches.Count + " hitch(es) " +
+                                "(over " + done.Perf.HitchRatio.ToString("0.0#") + "x the median, " + done.Perf.HitchMinMs.ToString("0.0#") + " ms or more above it), " + done.Perf.Loads.Count + " load(s), GC x" + done.Perf.GcCount + ".");
+            }
+            catch (System.Exception ex) { Ctx.Log.LogWarning("Upload: performance summary not made: " + ex.Message); }
+            _perfSampler.End();
         }
 
         public void LoadAttemptsFor(Segment s)

@@ -30,7 +30,7 @@ namespace ForestOverlay.Data
         public const string StartupOff = "Startup check is off";
         public const string NoConnection = "No connection";
         public const string StillPublishing = "Still being published, trying again shortly";
-        public const string NoNotes = "No changelog for this version";
+        public const string NoNotes = "No changelog";
 
         /// `newer`: a release newer than the installed one is known (for
         /// Failed: and the last request was its download, not a re-check).

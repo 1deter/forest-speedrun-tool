@@ -68,7 +68,7 @@ namespace ForestOverlay.Game
             {
                 Camera cam = Static(LocalPlayer(), "MainCam") as Camera;
                 if (cam == null) return;
-                _cullingMask = cam.cullingMask;
+                _cullingMask = InventoryCamHold.Mask(cam);
                 _near = cam.nearClipPlane;
                 _far = cam.farClipPlane;
                 _haveCam = true;
@@ -146,6 +146,18 @@ namespace ForestOverlay.Game
             catch (Exception ex) { return FailPrefix + "end failed (" + (ex.InnerException ?? ex).Message + ")"; }
         }
 
+        /// The game's death or capture is playing (reflection: not per frame).
+        public static bool InProgress()
+        {
+            try
+            {
+                Type local = LocalPlayer();
+                MonoBehaviour stats = Static(local, "Stats") as MonoBehaviour;
+                return stats != null && Running(local, stats).Length > 0;
+            }
+            catch (Exception) { return false; }
+        }
+
         // What shows a death in progress; "" when none (Data/DeathProgress).
         private static string Running(Type local, MonoBehaviour stats)
         {
@@ -165,7 +177,7 @@ namespace ForestOverlay.Game
                     Active(Static(local, "PlayerDeadCam")));
         }
 
-        private static bool IsTrue(object o)
+        internal static bool IsTrue(object o)
         {
             return o is bool && (bool)o;
         }
@@ -325,8 +337,8 @@ namespace ForestOverlay.Game
                 // The particle cut OR-s its layer into the mask every frame, the
                 // drag-away's included: compare without those bits, keep them.
                 int cut = CameraTrim.CutBits;
-                if (dragMask is LayerMask && (cam.cullingMask & ~cut) == (((LayerMask)dragMask).value & ~cut))
-                    cam.cullingMask = _cullingMask | cut;
+                if (dragMask is LayerMask && (InventoryCamHold.Mask(cam) & ~cut) == (((LayerMask)dragMask).value & ~cut))
+                    InventoryCamHold.SetMask(cam, _cullingMask | cut);
                 if (cam.farClipPlane == WakeFar && cam.nearClipPlane == WakeNear)
                 {
                     cam.nearClipPlane = _near;
@@ -372,13 +384,13 @@ namespace ForestOverlay.Game
             return go != null && go.activeSelf;
         }
 
-        private static void Enable(object o, bool on)
+        internal static void Enable(object o, bool on)
         {
             Behaviour b = o as Behaviour;
             if (b != null && b.enabled != on) b.enabled = on;
         }
 
-        private static object Static(Type t, string name)
+        internal static object Static(Type t, string name)
         {
             if (t == null) return null;
             FieldInfo f = t.GetField(name, Stat);
@@ -387,7 +399,7 @@ namespace ForestOverlay.Game
             return p != null ? p.GetValue(null, null) : null;
         }
 
-        private static object Get(object o, string name)
+        internal static object Get(object o, string name)
         {
             Type t = o.GetType();
             FieldInfo f = t.GetField(name, Inst);
@@ -396,7 +408,7 @@ namespace ForestOverlay.Game
             return p != null && p.GetIndexParameters().Length == 0 ? p.GetValue(o, null) : null;
         }
 
-        private static void Set(object o, string name, object value)
+        internal static void Set(object o, string name, object value)
         {
             Type t = o.GetType();
             FieldInfo f = t.GetField(name, Inst);
@@ -405,7 +417,7 @@ namespace ForestOverlay.Game
             if (p != null && p.CanWrite) p.SetValue(o, value, null);
         }
 
-        private static object Call(object o, string name, params object[] args)
+        internal static object Call(object o, string name, params object[] args)
         {
             Type[] types = new Type[args.Length];
             for (int i = 0; i < args.Length; i++) types[i] = args[i].GetType();

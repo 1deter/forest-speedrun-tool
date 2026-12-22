@@ -51,7 +51,6 @@ namespace ForestOverlay.Core
         private readonly object _addField = new object();
         private static readonly GUIContent NoMatchText = new GUIContent("No item matches.");
         private static readonly GUIContent FullText = new GUIContent("All 12 item values are in use.");
-        private static readonly GUIContent HideAtZeroText = new GUIContent("Hide at 0");
         private static readonly GUIContent RemoveText = new GUIContent("REMOVE");
         private static GUIStyle _hitStyle, _restStyle, _pickStyle;
         private static object _itemStylesFor;
@@ -302,20 +301,15 @@ namespace ForestOverlay.Core
 
         // --- an item's own page: what the value page adds ---------------------------------
 
-        private float DrawItemExtras(float y, float w, HudSettings settings, int line)
+        private float DrawItemRemove(float x, float y, float w)
         {
             EnsureItemStyles();
-            int slot = line - HudLines.ItemFirst;
-            bool hide = settings.ItemHidesAtZero(slot);
-            if (EditRows.Tick(ref y, w, hide, HideAtZeroText) != hide)
-            {
-                settings.SetItemHidesAtZero(slot, !hide);
-                if (_log != null) _log.LogInfo("Edit HUD: item value " + settings.ItemName(slot) + " hide at 0 " + (!hide ? "on" : "off") + ".");
-            }
+            HudSettings settings = _settings;
+            int slot = _valueLine - HudLines.ItemFirst;
             // REMOVE: bare capitals alone at the row's right, no label (the mock's last row, T-0912)
             RowLook rk = MenuRows.SideRow;
             float aw = MenuRows.ActionWidth(RemoveText, rk.Value);
-            bool remove = MenuRows.Action(new Rect(w - rk.Edge - aw, y, aw, rk.H), RemoveText, rk.Value, true, TextAnchor.MiddleRight);
+            bool remove = MenuRows.Action(new Rect(x + w - rk.Edge - aw, y, aw, rk.H), RemoveText, rk.Value, true, TextAnchor.MiddleRight);
             y += rk.H;
             if (remove)
             {

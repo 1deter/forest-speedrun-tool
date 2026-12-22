@@ -172,7 +172,7 @@ namespace ForestOverlay.Data
 
         /// One row per drawing, TimmyDrawingsTotal in all: with BookWords.DrawingsNamed the eight names
         /// ("3 Cave barricade"), ticked by the found ids (an id outside the eight has no row); else the found
-        /// ids as "Drawing N" (to eight) and the rest "Drawing ?", the names not being confirmed yet (T-0910).
+        /// ids as "Drawing N" (to eight) and the rest "Drawing ?".
         public static void FillDrawings(HundredGroup g, int[] found) { FillDrawings(g, found, BookWords.DrawingsNamed); }
 
         public static void FillDrawings(HundredGroup g, int[] found, bool named)

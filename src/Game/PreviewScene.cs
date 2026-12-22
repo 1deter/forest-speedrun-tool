@@ -23,8 +23,9 @@ namespace ForestOverlay.Game
     // image is drawn by Modules/ViewsPreview on Repaint. Anything failing switches it off for
     // the session after one log line (Failed) and the page draws its flat 2D sample instead.
     //
-    // The ghost's figure is the game's own wire figure (Data/GhostFigure) at the real size; the
-    // player's model one to one is the seam left in ViewsPreview (rule 7: needs forest-researcher).
+    // The ghost's figure is the player's own model (Game/FigureModel, T-0979), scaled to the sample
+    // (PreviewRigMath.FigureScale); with no player, a plain body stands in. The house and the
+    // blueprint beside it are the game's own models too (Game/SampleHouses, T-0980).
     // ------------------------------------------------------------------
     public static class PreviewScene
     {
@@ -55,7 +56,10 @@ namespace ForestOverlay.Game
         private static Material _groundMat, _blockMat;
         private static DebugDrawBehaviour _draw;
         private static RunLineBehaviour _lines;
+        private static readonly FigureModel _figure = new FigureModel(PreviewRig.Layer, false), _hands = new FigureModel(PreviewRig.Layer, true);
+        private static readonly SampleHouses _houses = new SampleHouses(PreviewRig.Layer);
         private static ReplayBehaviour _replay;
+        private static Transform _sun, _side;
         private static Collider[] _sample;
         private static Vector3[] _refLine, _ownLine, _failLine;
         private static Vector3[][] _extra;
@@ -72,6 +76,9 @@ namespace ForestOverlay.Game
         {
             return Rig.HasTexture && _renderedPage == page && Rig.Width == _w && Rig.Height == _h ? Rig.Texture : null;
         }
+
+        /// The figure drawn is the player's model (false: the stand-in, or none yet).
+        public static bool FigureReal { get { return _figure.Real; } }
 
         public static void SetLog(Action<string> log) { PreviewRig.Log = log; }
 
@@ -120,6 +127,9 @@ namespace ForestOverlay.Game
 
         public static void Shutdown()
         {
+            _figure.Clear();
+            _hands.Clear();
+            _houses.Clear();
             Rig.Destroy();
             _driver = null;
             if (_groundMat != null) UnityEngine.Object.Destroy(_groundMat);
@@ -217,6 +227,21 @@ namespace ForestOverlay.Game
             return v;
         }
 
+        private static Transform SampleLight(float intensity)
+        {
+            GameObject g = new GameObject("SampleLight");
+            g.hideFlags = HideFlags.HideAndDontSave;
+            g.transform.SetParent(_scene.transform, false);
+            Light l = g.AddComponent<Light>();
+            l.type = LightType.Directional;
+            l.renderMode = LightRenderMode.ForcePixel;
+            l.intensity = intensity;
+            l.color = Color.white;
+            l.shadows = LightShadows.None;
+            l.cullingMask = 1 << PreviewRig.Layer;
+            return g.transform;
+        }
+
         private static bool Build()
         {
             _groundMat = MakeMaterial(GroundFill);
@@ -282,6 +307,13 @@ namespace ForestOverlay.Game
             _lines.FailedLine = _failLine;
             for (int e = 0; e < _extra.Length; e++) { _lines.ExtraLine[e] = _extra[e]; _lines.ExtraCount[e] = ViewsPreviewMath.PathPoints; }
 
+            // for the figure and the houses (all else here is unlit): from the viewer, so what
+            // is looked at is lit in every view, and one from the side for its shape. At
+            // 4 and 2 skin, shirt and cabin burnt out to white (live 2026-12-22, 11634c05); at
+            // 1 and 0.5 it was too dark again; these were picked by eye in game (T-0979).
+            _sun = SampleLight(1.6f);
+            _side = SampleLight(0.8f);
+
             // the replay's sample: a built house and a blueprint beside the path, three event markers
             _replay = _scene.AddComponent<ReplayBehaviour>();
             _replay.Target = Rig.Camera;
@@ -305,6 +337,7 @@ namespace ForestOverlay.Game
                 a.Events.Add(ev);
             }
             _replay.SetSource(a);
+            _replay.Modelled = new bool[2];
 
             _built = true;
             return true;
@@ -342,7 +375,13 @@ namespace ForestOverlay.Game
             _colliderRoot.SetActive(world);
             _draw.enabled = world;
             _lines.enabled = run || rep;
+            if (_figure.Root != null) _figure.Root.SetActive(false);   // PutGhost shows it
+            if (_hands.Root != null) _hands.Root.SetActive(false);     // the first-person view shows them
+            bool eye = rep && _replayLook != null && _replayLook.View == 1;
+            Rig.Camera.fieldOfView = eye ? PreviewRigMath.FirstPersonFov : PreviewRigMath.Fov;
+            Rig.Camera.nearClipPlane = eye ? PreviewRigMath.FirstPersonNear : PreviewRigMath.Near;
             _replay.enabled = rep;
+            _houses.Hide();                          // ApplyReplay shows them
 
             // the ground stays out of a wireframe render (it would be a mesh of triangles)
             _ground.SetActive(!(world && _wire));
@@ -383,7 +422,11 @@ namespace ForestOverlay.Game
                 Transform t = Rig.Camera.transform;
                 t.position = V(px, py, pz);
                 t.rotation = Quaternion.Euler(pitch, yaw, 0f);
+                if (eye) PutHands(t.position, yaw);
             }
+            Quaternion view = Rig.Camera.transform.rotation;
+            _sun.rotation = view * Quaternion.Euler(15f, 20f, 0f);
+            _side.rotation = view * Quaternion.Euler(35f, -70f, 0f);
         }
 
         private static void ApplyRunLines(RunLinesLook l)
@@ -398,7 +441,7 @@ namespace ForestOverlay.Game
             int first, last;
             ViewsPreviewMath.AheadRange(ViewsPreviewMath.PathPoints, ViewsPreviewMath.GhostAt, ViewsPreviewMath.PathSeconds, l.AheadSeconds, l.AheadOn, out first, out last);
             r.ReferenceStart = first; r.ReferenceCount = last + 1;
-            r.CurrentCount = l.LiveLine || l.KeepDone ? ViewsPreviewMath.OwnPoints : 0;
+            r.CurrentCount = ViewsPreviewMath.OwnShown(l.LiveLine, l.KeepDone);
             r.FailedCount = l.KeepFailed ? ViewsPreviewMath.FailPoints : 0;
             r.ExtraN = l.Extras < RunLineBehaviour.ExtraColours.Length ? l.Extras : RunLineBehaviour.ExtraColours.Length;
             r.PathCount = 0;
@@ -417,19 +460,36 @@ namespace ForestOverlay.Game
             r.CurrentCount = 0; r.FailedCount = 0; r.ExtraN = 0; r.PathCount = 0;
             PutGhost(r, l.View != 1, l.Figure);     // first person: the camera is the ghost
             ReplayBehaviour b = _replay;
+            if (l.Buildings) _houses.Show(_scene.transform, op, b.Modelled);
             b.ShowBuildings = l.Buildings; b.ShowMarkers = l.Events; b.Opacity = op;
+        }
+
+        // Solid whatever the opacity, as in the replay itself (PracticeRunModule.TickArms: the
+        // runner's own arms are never tinted).
+        private static void PutHands(Vector3 at, float yaw)
+        {
+            _hands.Ensure(_scene.transform);
+            _hands.Root.transform.position = at;
+            _hands.Root.transform.rotation = Quaternion.Euler(0f, yaw + PreviewRigMath.HandTurn, 0f);
+            _hands.Root.transform.localScale = Vector3.one * PreviewRigMath.FigureScale;
+            _hands.Root.SetActive(true);
         }
 
         private static void PutGhost(RunLineBehaviour r, bool on, bool figure)
         {
             float x, y, z;
             PreviewRigMath.PathPoint(ViewsPreviewMath.GhostAt, out x, out y, out z);
-            r.HasGhost = on;
+            r.HasGhost = on && !figure;
             r.GhostPosition = V(x, 0f, z);
-            r.DrawFigure = figure;
-            r.FigureCount = figure
-                ? GhostFigure.Build(r.GhostPosition, PreviewRigMath.GhostYaw(), 0f, ReplayCamera.DefaultHeight, r.FigureVerts)
-                : 0;
+            r.DrawFigure = false;
+            r.FigureCount = 0;
+            if (!on || !figure) return;
+            _figure.Ensure(_scene.transform);
+            _figure.Root.transform.position = r.GhostPosition;
+            _figure.Root.transform.rotation = Quaternion.Euler(0f, PreviewRigMath.GhostYaw(), 0f);
+            _figure.Root.transform.localScale = Vector3.one * PreviewRigMath.FigureScale;
+            _figure.Opacity(r.GhostOpacity);
+            _figure.Root.SetActive(true);
         }
     }
 

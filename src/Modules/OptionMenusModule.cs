@@ -20,15 +20,19 @@ namespace ForestOverlay.Modules
     //     flips it); a longer list as its value and one thin chevron; values
     //     and chevrons 8 units off the row's right edge;
     //   - the open list in place under its row (Core/Dropdown.Draw, the one
-    //     list form: typing on the value, 8 rows, one row per wheel step, the
+    //     list form: 8 rows, typing on the value (not on the tint list, T-0997), one row per wheel step, the
     //     flat bar); the game's rows cannot move down, so the list lies over
     //     them on the menu's black; a list that would run off the screen's
     //     bottom opens upward (Dropdown.CoverBottom, I-0207);
     //   - a row lit in the hover yellow under the pointer or the keys / pad
     //     (I-0208); a click anywhere on the lit row acts.
-    // The slider rows stay the game's (no UISlider member is confirmed yet:
-    // tasks/notes/T-0780.md). A pick sets the game's own value, exactly as an
-    // arrow would. Sets nothing the arrows could not: Core, both files.
+    //   - the game's 11 slider rows (T-0996) in our slider style: the game's
+    //     slider stays the input; its track, fill, ticks, number and box are
+    //     off, ours is a hairline track, a yellow fill, a thumb and the typed
+    //     number (no unit) over the game's bar; a small default mark on the
+    //     two brightness rows and Contrast (GameSliders.ShowDefaultMark).
+    // A pick sets the game's own value, exactly as an arrow would. Sets
+    // nothing the arrows could not: Core, both files.
     // ------------------------------------------------------------------
     public sealed class OptionMenusModule : OverlayModule
     {
@@ -53,6 +57,10 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TitleWord = new GUIContent(Watermark.Word);
         private static readonly GUIContent TitleVersion = new GUIContent("V" + OverlayPlugin.PluginVersion);
         private static readonly GUIContent TitlePractice = new GUIContent(Watermark.Practice);
+        private object[] _sOwner = new object[0];     // a slider row's typing identity
+        private string[] _sText = new string[0];
+        private float[] _sFor = new float[0];
+        private static readonly Color BarBack = new Color(0.467f, 0.467f, 0.467f, 1f);
         private float _titleW = -1f, _titleVerW, _titleK = -1f;
 
         /// The game's option menu is up in the overlay's form, so this module draws the tool's
@@ -66,20 +74,36 @@ namespace ForestOverlay.Modules
             base.Initialise(ctx);
             _dd.Look(ValueSize, 30f);
             OptionMenus.ListIsOpen = ListIsOpen;
+            OptionMenus.NumberTyping = SliderTyping;
             OptionMenus.Install(ctx.Log, OverlayPlugin.PluginGuid);
         }
 
         public override void Shutdown()
         {
             OptionMenus.ListIsOpen = null;
+            OptionMenus.NumberTyping = null;
             OptionMenus.Uninstall();
         }
 
         private bool ListIsOpen() { return _dd.IsOpen || OptionMenus.PendingOpen; }
 
+        // A slider's number is typed now on a shown row of the open menu (T-1038; a typing left behind
+        // when F2's window covered the menu does not count, so the window's Esc stays its own).
+        private bool SliderTyping()
+        {
+            if (!OptionMenus.MenuOpen || OptionMenus.OverlayWindow) return false;
+            for (int i = 0; i < _sOwner.Length; i++)
+                if (_sOwner[i] != null && OptionMenus.SliderShown(i) && MenuRows.TypingText(_sOwner[i]) != null) return true;
+            return false;
+        }
+
         public override void Tick()
         {
-            if (OptionMenus.TakeEsc() && _dd.IsOpen) { Dropdown.CloseAll(); _row = -1; }
+            if (OptionMenus.TakeEsc())
+            {
+                if (_dd.IsOpen) { Dropdown.CloseAll(); _row = -1; }
+                else if (SliderTyping()) MenuRows.CancelTyping();   // the pad's Back (Esc's key event cancels it in OnGUI first)
+            }
             // the menu closed (BACK, a scene change) or the row went: the list goes with it
             if (_dd.IsOpen && (!OptionMenus.MenuOpen || !OptionMenus.Shown(_row) || !OptionRows.SameChoices(OptionMenus.Items(_row), _openChoices))) { Dropdown.CloseAll(); _row = -1; }
         }
@@ -106,6 +130,9 @@ namespace ForestOverlay.Modules
                 if (OptionMenus.PendingOpen) OpenRow(OptionMenus.TakePending(), k);
                 bool opening = Time.frameCount == _openFrame;
                 if (opening && (e.type == EventType.MouseDown || e.type == EventType.KeyDown)) { e.Use(); return; }
+                // Esc ends a typed number (TypedValue reverts it below); the game reads the same Esc a frame later
+                // and must not take it as BACK out of Options (T-1038)
+                if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape && !_dd.IsOpen && SliderTyping()) OptionMenus.NoteEscClosed();
                 if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape && _dd.IsOpen)
                 {
                     Dropdown.CloseAll(); _row = -1; OptionMenus.NoteEscClosed(); e.Use();
@@ -125,14 +152,16 @@ namespace ForestOverlay.Modules
             List<string> choices = OptionMenus.Items(row);
             if (choices == null) return;
             _row = row;
-            _items = OptionRows.Items(OptionMenus.Name(row), choices, OptionMenus.Swatch(row) ? OptionMenus.TintArt() : null);
+            // the tint list shows the game's own cube per tint, rendered now (T-1030); the words when that fails
+            _items = OptionRows.Items(OptionMenus.Name(row), choices, OptionMenus.Swatch(row) ? OptionMenus.TintArt(row) : null);
+            _dd.NoFilter = OptionMenus.Swatch(row);   // the tint list is a plain pick list, no typing (author QA #41); other lists keep theirs
             _openChoices = new string[choices.Count];
             choices.CopyTo(_openChoices);
             _dd.SetItems(_items);
             Rect px;
             if (OptionMenus.RowOf(row, out px)) _dd.Look(ValueSize, Mathf.Round(px.height / k * ListRowShare));
             _openFrame = Time.frameCount;
-            _dd.Open();
+            _dd.Open(OptionMenus.Index(row));   // the row's own pick, not the last row drawn
         }
 
         private void Picked(int index)
@@ -199,6 +228,7 @@ namespace ForestOverlay.Modules
                 if (OptionRows.IsFlip(count)) DrawWords(i, r, hover);
                 else DrawValue(i, r, boxW, hover, OptionRows.HasCaret(count));
             }
+            DrawSliders(k, e, listOpen);
             if (!listOpen || _row < 0) return;
             Rect op;
             if (!OptionMenus.RowOf(_row, out op)) return;
@@ -211,6 +241,60 @@ namespace ForestOverlay.Modules
             int picked = _dd.Draw(row, OptionMenus.Index(_row), "");
             if (picked >= 0) Picked(picked);
             else if (!_dd.IsOpen) _row = -1;
+        }
+
+        // The game's slider rows: our track, fill, thumb, default mark and typed number over the game's bar.
+        private void DrawSliders(float k, Event e, bool listOpen)
+        {
+            int n = OptionMenus.SliderCount;
+            if (n > _sOwner.Length)
+            {
+                _sOwner = new object[n]; _sText = new string[n]; _sFor = new float[n];
+                for (int j = 0; j < n; j++) _sOwner[j] = new object();
+            }
+            bool repaint = e.type == EventType.Repaint;
+            Vector2 m = WinPx.Mouse;
+            for (int i = 0; i < n; i++)
+            {
+                if (!OptionMenus.SliderShown(i)) continue;
+                bool typingHere = MenuRows.TypingText(_sOwner[i]) != null;
+                if (!repaint && !typingHere && e.type != EventType.MouseDown && e.type != EventType.MouseUp) continue;
+                Rect bar;
+                if (!OptionMenus.SliderBar(i, out bar)) continue;
+                if (repaint) OptionMenus.HideSlider(i);
+                GameSliders.Spec spec = OptionMenus.SliderSpec(i);
+                Rect b = new Rect(bar.x / k, bar.y / k, bar.width / k, bar.height / k);
+                float v = OptionMenus.SliderValue(i);
+                float cy = b.y + b.height * 0.5f;
+                if (repaint)
+                {
+                    bool hot = !listOpen && b.Contains(m);
+                    float px = MenuRows.Px;
+                    MenuRows.Fill(new Rect(b.x, cy, b.width, Mathf.Max(px, 1f)), BarBack);
+                    if (v > 0f) MenuRows.Fill(new Rect(b.x, cy - 0.5f, b.width * v, Mathf.Max(px, 1f) + 1f), MenuRows.Yellow);
+                    MenuRows.Fill(new Rect(b.x + b.width * v - 1f, cy - 5.5f, 2f, 11f), hot ? MenuRows.Hover : MenuRows.White);
+                    if (GameSliders.ShowDefaultMark)
+                    {
+                        float d = OptionMenus.SliderDefault(i);
+                        if (!float.IsNaN(d)) MenuRows.Fill(new Rect(b.x + b.width * d - 0.5f, cy + 7f, 1f, 5f), BarBack);
+                    }
+                }
+                if (!GameSliders.ShowNumber) continue;
+                // the number right of the bar, at the row's right edge (the bar's own end when the box is narrow)
+                Rect box;
+                float right = OptionMenus.SliderBox(i, out box) ? box.xMax / k - Dropdown.Edge : b.xMax + 60f;
+                float left = b.xMax + 8f;
+                if (right < left + 36f) right = left + 36f;
+                Rect nr = new Rect(right - 44f, b.y, 44f, b.height);
+                if (_sFor[i] != v || _sText[i] == null) { _sFor[i] = v; _sText[i] = GameSliders.Text(spec, v); }
+                string kept;
+                bool bad = typingHere && SliderNumber.Bad(MenuRows.TypingText(_sOwner[i]), spec.Min, spec.Max);
+                if (MenuRows.TypedValue(nr, _sOwner[i], _sText[i], ValueSize, listOpen, false, bad, out kept))
+                {
+                    float nv;
+                    if (GameSliders.Changed(_sText[i], kept) && GameSliders.TryValue(spec, kept, out nv)) OptionMenus.SetSlider(i, nv, "typed");
+                }
+            }
         }
 
         // A list row: the value right-aligned 8 units off the edge, a thin chevron after it.

@@ -292,5 +292,14 @@ namespace ForestOverlay.Tests
             Assert.Equal("M3", KeyboardGrid.LabelFor("Mouse2"));
             Assert.Equal("ENTER", KeyboardGrid.LabelFor("Return"));
         }
+
+        [Fact]
+        public void OpacityFadesOnlyTheKeysNotPressed()
+        {
+            // T-1106: a pressed key's text reads on its colour whatever the Opacity row says
+            Assert.Equal(0.8f, KeyBlock.Alpha(false, 0.8f));
+            Assert.Equal(1f, KeyBlock.Alpha(true, 0.8f));
+            Assert.Equal(1f, KeyBlock.Alpha(true, 0.1f));
+        }
     }
 }

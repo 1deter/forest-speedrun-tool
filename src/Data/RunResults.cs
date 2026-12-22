@@ -23,7 +23,7 @@ namespace ForestOverlay.Data
         public string Time;          // split time
         public string Delta;         // vs the comparison
         public string Segment;       // this row alone
-        public string SavedLost;     // "saved 0.40" / "lost 1.20" / "even" / ""
+        public string SavedLost;     // "0.40" / "1.20" (the colour says saved or lost) / "even" / ""
         public string BestSegment;   // the best time for this row alone, this run's counted (T-0742)
         public SplitColour Colour;   // the delta's colour (Gold for a gold)
         public bool Gold;
@@ -63,6 +63,9 @@ namespace ForestOverlay.Data
         public bool SendOn;              // [Site] SendRunAttempts
         public bool AntiSplice = true;   // the category shows codes on screen
         public string Report = "";       // RunReport.Summary()
+        /// The category's speedrun.com source ("" = none) and its difficulty as words ("" = any): the send (T-1010).
+        public string Source = "";
+        public string Difficulty = "";
         /// Why it is not valid, a few words each, and when (T-0740;
         /// Data/NotValidWords): the panel lists them; empty = valid.
         public readonly List<string> Reasons = new List<string>();
@@ -209,13 +212,14 @@ namespace ForestOverlay.Data
             return "Load-removed time: " + SplitTable.Time(lrt, TimerLayout.HeadlineDecimals(timeDecimals)) + " (" + LoadClock.Describe(loads, loadTime) + ").";
         }
 
-        /// A row's time against the comparison's: "saved 0.40", "lost 1.20",
-        /// "even"; "" when either is unknown.
+        /// A row's time against the comparison's: the amount alone ("0.40"), its
+        /// colour says saved or lost and the column's heading names it (docs/ux.md:
+        /// each fact once, T-0994); "even"; "" when either is unknown.
         public static string SavedLost(float segmentDelta, int decimals)
         {
             if (float.IsNaN(segmentDelta) || float.IsInfinity(segmentDelta)) return "";
             if (Math.Abs(segmentDelta) < Epsilon) return "even";
-            return (segmentDelta < 0f ? "saved " : "lost ") + SplitTable.Time(Math.Abs(segmentDelta), decimals);
+            return SplitTable.Time(Math.Abs(segmentDelta), decimals);
         }
 
         /// The sum of best segments with this run's in: each row's gold or

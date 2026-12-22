@@ -169,14 +169,16 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-19 (project mode: merge thread, batch 23; v0.24.481
-  pre-release, .442-.481 wait for the promote):** merged PR 81 (T-0946
-  flaky ClockText test, per-thread buffer) and PR 82 (T-0947 mouse look
-  held under the new-game start's cover), plus the tester notes (PR 81 /
-  82 checks, T-0533, T-0614 Round 7, T-0791 / T-0792 closed: the opening's
-  x3 fast-forward stays, author 2026-12-19, a note on the moderators'
-  page via T-0483). Tag and smoke (T-0948) from the PC tester. Parked:
-  docs/tasks.md. Next: the coordinator's next runs; docs/areas/cloud.md.
+- **2026-12-22 (project mode: merge thread, batch 34; v0.24.490
+  pre-release, .442-.490 wait for the promote):** released PR 119 up to
+  338bf46a (enemies, animals, the boss and panel breaks in replays, recorded
+  by default: T-1074 / 1075 / 1090 / 1150-1152 / 1171-1177) and PRs 129 to
+  136 (replay put-back, WATCH and Esc, spot sounds, KEY REMAPS); the
+  combined build passed in game. Known: I-0382 (enemies vanish after a cave
+  to surface load, seen once), I-0383 (quick load slower after 15 min),
+  I-0379 / I-0380. Still owed in game: T-1038 with a real Esc key and at the
+  title, T-1042 at night, T-1068's three rows that need a board with runs. Next: PR 119's newer commits, PRs 137, 138.
+  Parked: docs/tasks.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the

@@ -17,8 +17,13 @@ namespace ForestOverlay.Game
     // unscaledTime` is how long ago the frame began (float seconds, so
     // ~30 us of rounding per frame at 500 s of uptime - it averages out).
     //
-    // Always on: a few clock reads a frame and one per camera, nothing
-    // allocated. PerfMonitor writes its `Frame (30 s):` line beside the
+    // Always on: a few clock reads a frame, nothing allocated. The per-camera
+    // marks (Camera.onPreCull / onPostRender, one pair per camera a frame) are
+    // off unless CameraHooks is set - the practice file and the Dev build set it;
+    // an official run (run file alone) keeps only the frame-start, Update,
+    // LateUpdate and end-of-frame marks (T-0869: the pair ran ~0.26 ms a frame
+    // slower, the camera hooks the suspect). The four phases need no camera
+    // marks: render = LateUpdate to end of frame, cameras and OnGUI together. PerfMonitor writes its `Frame (30 s):` line beside the
     // Perf line; Snapshot() reads a short window for the bridge.
     // ------------------------------------------------------------------
     public sealed class FrameTimer : MonoBehaviour
@@ -43,8 +48,25 @@ namespace ForestOverlay.Game
         private static readonly int[] _spikeFrame = new int[SpikeCap];
         private static readonly float[] _spikeLen = new float[SpikeCap];
         private static int _spikes, _spikesLost;
+        /// What ran in a frame, by its number ("" = not known): the game
+        /// profiler's long calls while it is on (Dev), for Spikes().
+        public static Func<int, string> SpikeDetail;
+
+        private static bool _cameraHooks;
+        /// The per-camera marks (the Frame line's camera breakdown). Off in the run file alone.
+        public static bool CameraHooks
+        {
+            get { return _cameraHooks; }
+            set
+            {
+                if (_cameraHooks == value) return;
+                _cameraHooks = value;
+                if (_instance != null && _instance.isActiveAndEnabled) _instance.Hook(value);
+            }
+        }
 
         private Camera.CameraCallback _pre, _post;
+        private bool _hooked;
         private float _snapshotStart;
 
         /// A camera of ours the monitor does not count (the practice file's preview camera).
@@ -59,10 +81,7 @@ namespace ForestOverlay.Game
         {
             try
             {
-                _pre = OnCameraPreCull;
-                _post = OnCameraPostRender;
-                Camera.onPreCull += _pre;
-                Camera.onPostRender += _post;
+                Hook(_cameraHooks);
                 StartCoroutine(Ends());
             }
             catch (Exception) { }
@@ -70,12 +89,25 @@ namespace ForestOverlay.Game
 
         private void OnDisable()
         {
-            try
-            {
-                if (_pre != null) Camera.onPreCull -= _pre;
-                if (_post != null) Camera.onPostRender -= _post;
-            }
+            try { Hook(false); }
             catch (Exception) { }
+        }
+
+        private void Hook(bool on)
+        {
+            if (on == _hooked) return;
+            if (on)
+            {
+                if (_pre == null) { _pre = OnCameraPreCull; _post = OnCameraPostRender; }
+                Camera.onPreCull += _pre;
+                Camera.onPostRender += _post;
+            }
+            else
+            {
+                Camera.onPreCull -= _pre;
+                Camera.onPostRender -= _post;
+            }
+            _hooked = on;
         }
 
         private IEnumerator Ends()
@@ -138,6 +170,15 @@ namespace ForestOverlay.Game
             catch (Exception ex) { Lifecycle.Fail("FrameTimer.LateUpdate", ex); }
         }
 
+        /// The frame's start, if our first callback of it has not marked it yet (the plugin's
+        /// Update may run before FrameTimer's); a second call in a frame does nothing.
+        public static void MarkFrameStart()
+        {
+            if (_instance == null) return;
+            try { MarkStart(Stopwatch.GetTimestamp()); }
+            catch (Exception) { }
+        }
+
         // The frame's start, before our first callback of the frame.
         private static void MarkStart(long now)
         {
@@ -179,7 +220,11 @@ namespace ForestOverlay.Game
             System.Text.StringBuilder sb = new System.Text.StringBuilder();
             sb.Append(_spikes + _spikesLost).Append(" frame(s) of ").Append(SpikeMs.ToString("0")).Append(" ms or more");
             for (int i = 0; i < _spikes; i++)
-                sb.Append(i == 0 ? ": " : ", ").Append(_spikeLen[i].ToString("0")).Append(" ms (frame ").Append(_spikeFrame[i]).Append(')');
+            {
+                string ran = SpikeDetail != null ? SpikeDetail(_spikeFrame[i]) : "";
+                sb.Append(i == 0 ? ": " : ", ").Append(_spikeLen[i].ToString("0")).Append(" ms (frame ").Append(_spikeFrame[i])
+                  .Append(ran.Length > 0 ? ": " + ran : "").Append(')');
+            }
             if (_spikesLost > 0) sb.Append(", ").Append(_spikesLost).Append(" more not kept");
             _spikes = _spikesLost = 0;
             string text = sb.ToString();

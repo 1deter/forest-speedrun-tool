@@ -554,7 +554,9 @@ namespace ForestOverlay.Modules
                     return InputCommand(cmd, a, o, out waits);
                 case "notice": return NoticeCommand(a, o);
                 case "uploads": return UploadsCommand(a, o);
+                case "srcbox": return SrcBoxCommand(a, o);
                 case "asked": return AskedCommand(a, o);
+                case "setting": return SettingCommand(a, o);
                 case "problems": case "problemtest": case "problemcounts": case "problemsend": return ProblemsCommand(cmd, a, o);
                 case "tab": return TabCommand(a, o);
                 case "shot":
@@ -623,6 +625,7 @@ namespace ForestOverlay.Modules
             "  values: numbers, true/false, enum names, x,y,z, null, #handle; an IEnumerator method starts as a coroutine",
             "notice [seconds] <text>   - text on the game screen for the player (1-30 s, 8 by default)",
             "uploads [on|off|restore]   - website uploads: read, set both sends, or put back what the first on|off of this session replaced; the answer names both switches before -> after",
+            "setting [prefix.] | setting <id> [value|restore] | setting restore   - any declared setting (T-0958): list them (id = value, what it takes; a prefix such as game. lists those), read one, set it as a click would (on|off, a choice's word or its place, a number, up|down, click), or put back the value before this session's first change of it (restore: one, or every one changed)",
             "asked [on|off|restore]   - the one-time send question (Site.AskedToSend): read, set (off shows the dialog again; answers the old value), or restore the value before the session changed it",
             "problems [on|off|unasked|restore]   - automatic problem reports (T-0549): read the consent (asked, send, pending, held, offer, install id), set it (unasked shows the F2 question again), or restore the values before the session changed them",
             "problemtest <text>   - logs an ERROR line \"Problem test: <text>\" so the problem pipeline picks it up (a report is made after a few seconds, then sent when reports are on); problemcounts <text> answers how often it was seen and how many reports were made",
@@ -635,6 +638,7 @@ namespace ForestOverlay.Modules
             "fsm <target> [path] [children]   - PlayMaker FSMs as text (states, transitions, actions' fields) into bridge/fsm/; target a PlayMakerFSM, a Fsm or a GameObject",
             "dump   - write the game dumps (the dump module) into the dumps folder",
             "newrun [category] [difficulty] [spawn]   - start an official new-game run of that category (id or name; none = the picked one) as the Runs tab's START RUN does; difficulty Peaceful / Normal / Hard / HardSurvival, spawn a marker or site name; what is not named is the category's remembered or suggested pick (no spawn at all: the first site); refused with the practice file loaded or an attempt open",
+            "srcbox <src source> [seconds] [difficulty]   - open the speedrun.com send box over the game with a made-up finished run (source = category id/variable value id, as a category's src line; 600 s by default); needs the key and the Finished runs tick; ENTER in the box sends to speedrun.com for real",
             "input | input seen [clear]   - what is held; the action / axis names the game has read since the first input command",
         };
 
@@ -753,6 +757,38 @@ namespace ForestOverlay.Modules
             return null;
         }
 
+        // Opens the speedrun.com send box over the game with a made-up finished run (T-1010): an official
+        // finished run cannot be made over the bridge, and the box is the only way to the send. The box
+        // still needs the key and the Finished runs tick; ENTER in it sends for real (no drafts on
+        // speedrun.com), so a test send needs the author's OK and the runner deletes it after.
+        private string SrcBoxCommand(List<string> a, List<string> o)
+        {
+            SrcSendModule src = Host.Find<SrcSendModule>();
+            if (src == null) return "no speedrun.com send module";
+            if (a.Count == 0) return "srcbox <src source category/variable-value> [seconds] [difficulty]";
+            double sec = 600;
+            if (a.Count > 1 && (!double.TryParse(a[1], NumberStyles.Float, CultureInfo.InvariantCulture, out sec) || sec <= 0 || sec > 360000))
+                return "seconds: a number above 0";
+            if (src.BoxOpen) return "the box is open already";
+            long ms = (long)Math.Round(sec * 1000.0);
+            TimeSpan t = TimeSpan.FromMilliseconds(ms);
+            SrcSendModule.RunToSend run = new SrcSendModule.RunToSend
+            {
+                AttemptId = "bridge-" + DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture),
+                Source = a[0],
+                Category = "BRIDGE TEST",
+                Difficulty = a.Count > 2 ? a[2] : "",
+                TimerMs = ms,
+                Time = ((int)t.TotalHours > 0 ? ((int)t.TotalHours).ToString(CultureInfo.InvariantCulture) + ":" : "") + t.Minutes.ToString("00", CultureInfo.InvariantCulture) + ":" + t.Seconds.ToString("00", CultureInfo.InvariantCulture) + "." + t.Milliseconds.ToString("000", CultureInfo.InvariantCulture),
+                Day = SrcSend.Day((long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds),
+            };
+            Mark("speedrun.com send box with a made-up run");
+            src.Open(run, true);
+            o.Add(src.BoxOpen ? "send box open: " + run.Source + " " + run.Time + " (ENTER sends to speedrun.com for real)"
+                              : "the box did not open (key, Finished runs tick or source; see the SrcSend log line)");
+            return null;
+        }
+
         private string AskedCommand(List<string> a, List<string> o)
         {
             RunUploadModule u = Host.Find<RunUploadModule>();
@@ -766,6 +802,100 @@ namespace ForestOverlay.Modules
             Mark(restore ? "send question restore" : "send question " + BridgeSetup.Word(on));
             o.Add(restore ? u.BridgeRestoreAsked() : u.BridgeSetAsked(on));
             return null;
+        }
+
+        // The first value of each setting this session changed through `setting`, for restore.
+        private readonly Dictionary<string, float> _settingBefore = new Dictionary<string, float>(StringComparer.Ordinal);
+        private readonly List<string> _settingOrder = new List<string>();
+
+        private string SettingCommand(List<string> a, List<string> o)
+        {
+            SettingsRegistry reg = Ctx.Settings;
+            string id, value;
+            int what = SettingText.Parse(a, out id, out value);
+            switch (what)
+            {
+                case SettingText.List:
+                {
+                    int n = 0;
+                    for (int i = 0; i < reg.SettingCount; i++)
+                    {
+                        Setting s = reg.SettingAt(i);
+                        if (!reg.IsLive(s) || !SettingText.Listed(s.Def.Id, id)) continue;
+                        o.Add(s.Def.Id + " = " + reg.ValueText(s) + "   (" + s.Def.Kind + ", " + reg.TakesText(s) + (s.Def.Label != null && s.Def.Label.Length > 0 ? ", \"" + s.Def.Label + "\"" : "") + (reg.IsShown(s) ? "" : ", not shown now") + ")");
+                        n++;
+                    }
+                    o.Add(n + " setting(s)");
+                    return null;
+                }
+                case SettingText.Read:
+                {
+                    Setting s = reg.Find(id);
+                    if (!reg.IsLive(s)) return "no setting '" + id + "' (setting lists them)";
+                    o.Add(id + " = " + reg.ValueText(s) + "   (takes " + reg.TakesText(s) + ")");
+                    return null;
+                }
+                case SettingText.Set:
+                case SettingText.Restore:
+                {
+                    Setting s = reg.Find(id);
+                    if (!reg.IsLive(s)) return "no setting '" + id + "' (setting lists them)";
+                    string why;
+                    if (SetupRefused("the bridge's setting command", out why)) return why;
+                    // as a click: a row its page does not show now (no picked value, the practice file not
+                    // loaded, its feature off) takes no value
+                    if (what == SettingText.Set && !reg.IsShown(s)) return id + ": not shown now (its page, scope or feature hides it)";
+                    string before = reg.ValueText(s);
+                    float raw = what == SettingText.Set && reg.HoldsValue(s) ? reg.RawValue(s) : 0f;   // the stored value, not the shown words
+                    string err;
+                    if (what == SettingText.Restore)
+                    {
+                        float first;
+                        if (!_settingBefore.TryGetValue(id, out first)) return "nothing to restore for " + id + " (not changed through setting in this game session)";
+                        err = reg.SetRaw(s, first);
+                    }
+                    else err = reg.SetText(s, value);
+                    if (err != null)
+                    {
+                        // a held row keeps its first value for a retry; one that can never take it is forgotten
+                        if (what == SettingText.Restore && !reg.IsHeld(s)) { _settingBefore.Remove(id); _settingOrder.Remove(id); }
+                        return id + ": " + err;
+                    }
+                    if (what == SettingText.Restore) { _settingBefore.Remove(id); _settingOrder.Remove(id); }
+                    else if (!_settingBefore.ContainsKey(id) && reg.HoldsValue(s))
+                    {
+                        _settingBefore[id] = raw;
+                        _settingOrder.Add(id);
+                    }
+                    Mark("setting " + id);
+                    Ctx.Log.LogInfo("Bridge: setting " + id + " " + before + " -> " + reg.ValueText(s) + (what == SettingText.Restore ? " (restored)." : "."));
+                    o.Add(id + " " + before + " -> " + reg.ValueText(s));
+                    return null;
+                }
+                case SettingText.RestoreAll:
+                {
+                    if (_settingOrder.Count == 0) { o.Add("nothing to restore (no setting changed through setting in this game session)"); return null; }
+                    string why;
+                    if (SetupRefused("the bridge's setting command", out why)) return why;
+                    for (int i = _settingOrder.Count - 1; i >= 0; i--)
+                    {
+                        string sid = _settingOrder[i];
+                        Setting s = reg.Find(sid);
+                        string before = s != null ? reg.ValueText(s) : "?";
+                        string err = reg.IsLive(s) ? reg.SetRaw(s, _settingBefore[sid]) : "dropped";
+                        // only a held (greyed) row can take its value later; anything else never will
+                        bool retry = err != null && reg.IsLive(s) && reg.IsHeld(s);
+                        o.Add(sid + " " + (err == null ? before + " -> " + reg.ValueText(s) : (retry ? "not restored (kept for a retry): " : "not restored: ") + err));
+                        if (retry) continue;   // its first value stays: `setting restore` again once the row is free
+                        if (err == null) Ctx.Log.LogInfo("Bridge: setting " + sid + " " + before + " -> " + reg.ValueText(s) + " (restored).");
+                        _settingBefore.Remove(sid);
+                        _settingOrder.RemoveAt(i);
+                    }
+                    Mark("setting restore");
+                    return null;
+                }
+            }
+            return SettingText.Usage;
         }
 
         private string ProblemsCommand(string cmd, List<string> a, List<string> o)

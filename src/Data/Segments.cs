@@ -823,7 +823,7 @@ namespace ForestOverlay.Data
             return sb.ToString();
         }
 
-        private static bool CoordsChar(char c)
+        internal static bool CoordsChar(char c)
         {
             return (c >= '0' && c <= '9') || c == '-' || c == '.' || c == ' ' || c == ',';
         }

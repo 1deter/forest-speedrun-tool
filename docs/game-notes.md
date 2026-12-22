@@ -125,6 +125,13 @@ The switch is **`TheForest.Utils.Input.IsMouseLocked`** (`LockMouse()` /
 `VirtualCursor` unlocks the cursor itself, every frame. Assert it from
 `Update()`, not `LateUpdate()` — all Updates run before any LateUpdate.
 
+**Not in the Inventory and Book views** (IL 0187 / 018d, 2026-12-22,
+T-1110; full body: tasks/notes/pc-2026-12-22p-tester2/virtualcursor-il.txt):
+there it writes Locked + hidden with `IsMouseLocked` false too, whenever its
+`_active` is false or the pointer is visible, and shows `HudGui.MouseSprite`.
+An overlay window over them got no clicks (seen in game); `Game/CursorShield`
+skips the method there while a window is open.
+
 ### The inventory's 60 fps cap and the sprite cursor (IL + bridge + SendInput, 2026-12-12, T-0517)
 
 **The inventory is held at 60 frames a second; the book is not.**
@@ -925,10 +932,13 @@ shown as words from its own name.
 `Prefabs.Instance.TimmyDrawingsMats` holds 11 materials `TimmyPaper_00..10`; main
 texture of each: 0 planecrash, 1 cannibalhead, 2 hellcavedoor, 3 happytimmy, 4
 robothero, 5 redmantimmy, 6 sinkhole, 7 sinkholebottom, 8 rebreather, 9 redcorridor,
-10 holdingaxe. Only a pickup's `DrawingPickUp._id` 10 (`TimmyDrawing_10_PickUp`) is
-confirmed to render `TimmyPaper_10`; the plane drawings `TimmyDrawing_04/05/06` are not
-pickups and use materials 03 / 04 / 04, so `_id` -> material is not proven uniform.
-The mock's drawing names (BookWords) are not these; they stay off (`DrawingsNamed`).
+10 holdingaxe. Every pickup's `DrawingPickUp._id` N renders `TimmyPaper_N` (proven
+live, PC tester, 2026-12-22, `tasks/notes/pc-2026-12-22o-tester2`: all pickups with
+cave scenes 15, 16, 19, 25 loaded; IL agrees, `TimmyDrawingsMats[_id]`). Ids with a
+pickup in the world: 1 2 3 5 6 8 9 10 (0 is only a prefab, 4 and 7 have none). Seen:
+2 is a wooden door with crosses in a cave, 3 is dad and Timmy with a plane above.
+`Data/BookWords` names them. The plane drawings `TimmyDrawing_04/05/06` are not
+pickups and use materials 03 / 04 / 04.
 
 ### The open page (IL, v0.24.0)
 
@@ -1011,6 +1021,14 @@ the console's `_selectBlueprint`): ghost instantiated under the placer,
 `ClearReferences(true)` (placer off, construction HUD icons shut,
 `RestoreEquipement`, `CanJump`), `CreateMode` off. `Game/BuildMode` puts
 it away on a Quick load and pulls the captured one out after the hands.
+The generic place / rotate icons (IL, T-1067): `Create.Update` runs
+`Grabber.ShowPlace` once while `CreateMode`, `!LockPlace` and
+`!Create.ShownPlace`, then sets `ShownPlace`; `ClearReferences` hides them
+without touching the flag, and only `PlaceGhostRoutine` and
+`OpenBookSequence` clear it - so a blueprint pulled out without the book
+has to clear it too.
+
+**The ghost outlives CreateMode (confirmed live 2026-12-20 by the PC tester, `tasks/notes/pc-2026-12-20d/findings.md`, T-0987).** Opening the overlay / pause puts `Create.CreateMode` down without destroying `Create._currentGhost` (`CreateMode` false, ghost `Ghost_SwapFloor(Clone)` set at andromeda right after F2 opens), so the ghost stays in the hands across a menu restore. `BuildMode.PutAway` therefore also acts on a non-null `_currentGhost` and calls `CancelPlace`.
 
 **The hands around a blueprint (IL + bridge, 2026-12-02, T-0487).**
 - Picking a page (`CreateGui.PollInput`) runs `CreateBuilding` and then
@@ -1051,8 +1069,38 @@ prefix on `ClearReferences` that sees `_currentGhost` with an active
 sets `_type` = None, then instantiates `Built` at `_ghost`'s position /
 rotation (`_ghost` null = the `Craft_Structure`'s parent) and destroys the
 ghost in `DelayedDestroy` - a prefix reads `_type` / `_ghost` first.
-Unchecked: the walls' chain placement (`WallArchitect`, `MultiPlaceAction`)
-and the multiplayer branches (`PlaceFoundationEx` / `PlaceConstruction`).
+In multiplayer a blueprint other than a wall is placed without its
+`Trigger` switched on (`PlaceGhostRoutine` 0481 -> 0571), so it is not seen.
+
+**Walls, floors and the like (IL, 2026-12-22, T-0972; walls, floors,
+fences, stairs, a dock and a log cabin confirmed live).**
+`TheForest.Buildings.Creation.*Architect` lay logs out in
+`CreateStructure(bool isRepair)`, one `Instantiate` per log from the class's
+own `_logPrefab` / `_logPrefabs` / `_stiltPrefab` or a `Prefabs.Instance`
+field, with random log rotations, stretched (mostly along z) and some nested;
+meshes are never replaced, only blueprints change materials.
+- **Finished**: `Build` in frame N, `CreateStructure(false)` in N+1; the logs
+  are then under the building's transform. It also runs for a loaded save
+  and, with true, for a repair.
+  Stairs, docks, coasters and cranes put their logs' root under the
+  building only after it returns (`OnDeserialized`, IL; stairs live
+  2026-12-22, 11634c05). A finished dock's `Craft_Structure._type` reads
+  `Stairs`, not `Dock` (live, one placed by a probe).
+- **A placed wall / fence / path** (`WallArchitect` and its subclasses):
+  `OnPlaced` makes one `*ChunkArchitect` object per segment a frame later,
+  each with its own `Craft_Structure` (`_type` None); each runs
+  `CreateStructure(false)` a frame after that, the logs under itself. The
+  first blueprint goes 4 frames later. A door or window put in respawns the
+  logs without `CreateStructure`.
+- **Other placed ones**: at `ClearReferences` the logs are in a separate
+  root (`_floorRoot`, `_roofRoot`, `_stairsRoot` ...), moved under the
+  blueprint one frame later (floor, roof, stairs, dock, coaster, zipline) or
+  two (garden, crane, foundation).
+- The finished prefab is `Craft_Structure.Built`; a wall's is behind
+  `WallArchitect._chunkArchitectPrefab`. `WasBuilt` is a property (no field
+  on the zipline). `Craft_Structure.Build` is the only way to finish, except
+  a repair (`BuildingHealth.RespawnBuilding`).
+- Far away, plain walls switch to `WallChunkLods` meshes.
 
 ### Nature guide — `TheForest.Player.TickOffSystem`
 
@@ -1135,6 +1183,7 @@ All in `PlayerStats` (IL):
 | Method | What it does |
 |---|---|
 | `CheckDeath` | Returns under `Cheats.GodMode`. `Health <= 0` and not `Dead`: swimming → `DeathInWater`, else `Dead = true` → `FallDownDead`. Called from `Hit`, `Explosion` |
+| `HitShark(int)` | Never asks `Cheats.GodMode`: 55 a bite, and at `Health < 1` calls `DeathInWater` itself, past `CheckDeath` (IL, 2026-12-22, T-0451). Sent by `Fish.OnTriggerEnter`. With god mode on `Update` puts health back to 100 every frame, so only two bites in one frame kill |
 | `Fell` | `Health -= 200`; if `<= 0`, `Dead = true` → `KillPlayer`. No IL callers — sent by name, from fall triggers |
 | `hitFromEnemy` | **The last stand**: above `GreyZoneThreshold` (10), a hit that would kill is clamped to leave `Health` just over 1 (bridge: 50 - 80 -> 1.02), and `AdrenalineRush` starts; only the next hit can kill. An "empty" health bar that does not die after cannibal hits is this (runner Tom, v0.24.112) |
 | `CheckStats` / `RechargeHealth` | **The last stand re-arms**: `CheckStats` (every 2 s) starts `Invoke("RechargeHealth", 12)` while `Health <= 10` (not while `Run`); it sets `Health = 11` (`HealthTarget` stays). 11 is above the grey zone, so the next would-be-lethal enemy hit is clamped to 1 again. Bridge 2026-10-08 (T-0044, god mode off, `hitFromEnemy 28` calls): 100 -> 72 -> 44 -> 16 -> 1, 12-14 s later 11, another 28 -> 1, alive. Only a hit while `Health <= 10` kills - why "the bar was empty, then I died a few hits later" (author, Megan fight, 2026-09-27): Megan hits for 28 (live) |
@@ -1231,6 +1280,26 @@ about a second. The plugin's postfix on `HandleLanded`, when a revive
 happened inside that call, stops the trigger and the routine,
 `CancelInvoke("resetAnimSpine")`, and applies `smoothEnableSpine`'s end
 state at once (v0.22.5 did only the first part; v0.22.6 the rest).
+A restore in place or a teleport keeps the live player, so a stagger that
+had begun played on at the spot (T-1063); `Game/StaggerReset` ends it and
+`DeathTools.BloodAsLoad` gives the screen blood the values
+`PlayerStats.Awake` writes on a load.
+
+**The other staggers (IL, 2026-12-22).** `PlayerStats.Explosion(dist < 15)`
+sets `isExplode` (2.2 s), then the damage FSM's `gotHitFall` (`Wait` 3.45 s,
+speeds 1.2, `resetHit` puts them back), `knockBackTrigger` and
+`playerHitReactions.enableExplodeCamera`: `MainRotator`, `CamRotator` and
+`FirstPersonCharacter` disabled, `useRootMotion`, `knockedDown`, `lockYCam`,
+continuous collision - all put back only by the coroutine's last block, once
+the full-body layer has left its `explode` state. While that state is current,
+`playerAnimatorControl.Update` writes the layer's weight 1 every frame (other
+actions fade out with their transition to idle); only the coroutine's
+`smoothDisableLayerNew(2)` lowers it, so a cut knockback must, or the body's
+idle arms hide the held item until the next attack (live, 5 of 5). An enemy's blow is the
+control FSM's (`blockReaction`), with `camShake1` on
+`playerHitReactions.camAnimation` (`enableHitState`); an explosion's shake is
+`explodeShake`. `FirstPersonCharacter.smoothEnableSpine` is started by name,
+so `StopCoroutine` by name stops it.
 
 **What a landing hurts from (IL, v0.23.9).** `FixedUpdate` calls
 `HandleLanded` on `Grounded && !prevGrounded` and `HandleStartJumping` on
@@ -1320,6 +1389,28 @@ step equips them. **That fails for the axe and the lighter (bridge,
 True). `AddItem` is then refused as well, and the hands end empty about
 1.5 s after the restore. The log shows `Inventory full message hidden:
 item 80` / `item 48`.
+
+**The step in full (IL, 2026-12-21, T-1047).** Per saved slot, before
+`UnlockEquipmentSlot`: `ItemUtils.ApplyEffectsToStats(item
+._equipedStatEffect, false, 1)` - the loaded stats already hold the
+equipped item's effect, and `Equip` adds it again. `Equip(int, bool)`
+checks the cap (`GetMaxAmountOf`; the caps of loaded entries are only set
+earlier in this same step), `Equip(InventoryItemView, bool)` does not.
+With `_equipmentSlotsIds` null the failsafes' `Contains` throws inside
+their own try blocks: nothing is added. Measured on v0.24.486: hands that
+differ from the capture were empty for 1.2-1.3 s after the restart
+returned.
+
+**What is worn (IL + bridge, 2026-12-22, T-1081).** `HideAllEquiped`
+empties slots 1 and 0 only, never chest or feet. `UnequipItemAtSlot(slot,
+drop, stash, equipPrevious)` with stash puts any slot's item in the bag,
+its model and effect off in the same frame. The rebreather (143) goes on in
+`playerAnimatorControl.Update` while diving, owned, not in the chest slot
+**and `LocalPlayer.IsInCaves`**: never by itself in the open sea. Nothing
+found takes it off on reaching land. Its effect is `PlayerStats
+.UseRebreather(bool)`: it sets `UseRebreather` and `RebreatherIsEquipped`;
+on lifts the rebreather's air to the lungs' if lower, off lifts the
+lungs' to the rebreather's, up to their cap.
 
 **The fallback's message after restores (IL + bridge, v0.24.129).** The
 step runs 1.5 s (scaled) + one frame after the load: `HideAllEquiped`,
@@ -1581,7 +1672,10 @@ a new instance right after the capture. The odd `Rock` / `Small Rock` not
 at capture is the player's `GreebleLayer` (`Standard`: `SmallRock`,
 `Rock`, `lb_groundTarget`; spawned as `Pooling/Pool_PickUps/
 Rock_High(Clone)00N`): a 270 m trip and back moved one 4.6 m and dropped
-another - random per spawn, below.
+another - random per spawn, below. Since T-0532 a Full load's pickups step
+skips these `Pool_PickUps/Rock_*(Clone)` rocks: they re-roll between Rock and
+Small Rock, so a live surplus is no sign one was taken (felled-tree
+`Log(Clone)` are not skipped).
 
 ## The weapon across a cutscene (IL, v0.24.28)
 
@@ -1592,6 +1686,19 @@ copies each held item into `_equipmentSlotsPrevious` and unequips - and
 `EquipPreviousUtility` from that memory. The memory is not in the save; a
 savestate records it (`heldbefore`, "slot:itemId") and writes it back
 during the replayed cutscene (confirmed: the spear comes back).
+
+## The hands while the inventory is open (bridge + IL, 2026-12-22, T-1140)
+
+Opening the inventory (`PlayerInventory.Open`, the game's `ToggleInventory`)
+calls no `MemorizeItem` / `HideAllEquiped`: what the hands held stays in
+`_equipmentSlots` the whole time it is open and is back in the hands after
+it closes, and `_equipmentSlotsPrevious` keeps naming an older item (live:
+`_equipmentSlots` [spear, lighter], `_equipmentSlotsPrevious` [axe, none]
+before, open 1.5 s, closed and 2 s after; `_equipmentSlotsPreviousOverride`
+empty). The book does memorize (`Create.OpenBookSequence` ->
+`HideAllEquiped`), and so does a click on an item in the bag
+(`InventoryItemView.Update`). Notes: `tasks/notes/pc-2026-12-22za-tester2/run.md`
+(tester notes branch `claude/project-thread-6nehcn`).
 
 ## The player's animator (bridge `anim watch`, 2026-09-24)
 
@@ -1653,7 +1760,25 @@ cutscene clips in and out of it), 186 parameters of which 35 floats,
 `AlwaysAnimate`, no root motion. The camera is in the same hierarchy
 (`player_BASE/LookObject/MainCamNew`); `camFollowHead.LateUpdate` puts
 `LookObject` on `headJnt` (`camFollowGo`), the camera 0.05 m behind it
-(`offsetZ`). The first-person body is the full headless body.
+(`offsetZ`). The recorded position is the capsule's middle (4.7 high), the
+feet 2.35 under it. The view camera draws the full body without its head,
+but the model has one (live, 2026-12-22, T-0979): `player_BASE/
+clothingParent/char_head1_geo` is enabled on layer 27, which the camera's
+mask (-134218017: layers 5, 8 and 27 off) leaves out; `char_HairStyle1` and
+`char_Beard` are `ShadowsOnly`, as are `char_head1_geoShadowOnly` (a second
+head, for the shadow) and `Plane_Axe`. A copy with its masked renderers on
+layer 18 and hair / beard cast mode `On` is the whole person; it wears what
+the live player wears (a run file holds no clothes or face).
+
+- **Speed floats:** `overallSpeed` = horizontal speed / 5.71 (6.4 m/s =
+  1.12, 12.8 = 2.24), `vSpeed` / `hSpeed` = forward / sideways, smoothed,
+  negative backwards. A fresh copy with nothing played idles, and walks or
+  runs with those set (live, T-0979): enough for a run with no recorded
+  animation. Jump, crouch and swings are not in them.
+- **Materials on the copy:** the game's own with `_Color` are right
+  everywhere (the skin's colour is in a property block, which wins until it
+  is cleared) and dark in a cave; `Sprites/Default` lost what is above the
+  horizon to the sky and what stands in water (live, 2026-12-22).
 
 - **Copying it.** `Object.Instantiate(player_BASE, <inactive holder>)`:
   none of its scripts wake (no Awake / OnEnable), and destroying every
@@ -1685,15 +1810,23 @@ cutscene clips in and out of it), 186 parameters of which 35 floats,
   sprints, looks, jumps and item switches at 60 and 186 fps, replayed on
   the copy; tasks/notes/T-0387.md has the table):
   - `AnimatorStateInfo.length` already holds the state's speed: the
-    normalized time advances `animator.speed / length` a second
-    (measured mean error 0.0004; `speed / length` was off by 0.02-0.05).
+    normalized time advances `1 / length` a second (measured mean error
+    0.0004 with the animator at speed 1; the state's `speed / length` was
+    off by 0.02-0.05). It holds **the animator's speed too** (live
+    2026-12-22 on a cannibal: at 1.2 it is 1.2 times shorter, at speed 0
+    it reads infinite), so `animator.speed` is not multiplied in again.
   - **Crossfades**: a swing, its end, an equip go through 0.1-0.3 s
     transitions (1/5 of the frames with swings); `Play` shows one state, so
     the copy snapped halfway (hands 4-5 cm off on those frames, worst bone
     mean). Replayed as one - each layer `Play`ed `Step` (1 ms) before its
-    time, `Update(0)`, `CrossFadeInFixedTime(next, Step / progress, layer,
-    nextTime * length - Step)`, then `speed = 1; Update(Step); speed = 0` -
-    the copy matched the live bones to 0.1-0.7 mm mean (60 fps).
+    time, `Update(0)`, a crossfade to the next, `Update(Step)`, `speed = 0` -
+    the copy matched the live bones to 0.1-0.7 mm mean (60 fps). The
+    fade must be in normalized time by the copy's own length (T-1080):
+    `speed = 1; Update(0)`, read its `length`, `CrossFade(next, Step /
+    progress / length, layer, nextTime - Step * nextRate)`. The first
+    version made seconds from the recorded length
+    (`CrossFadeInFixedTime`): right at speed 1, up to 43 cm off on a
+    cannibal at speed 1.2 (the new one 0.0-0.5 cm mean over 15 states).
     Unity 5.6 has no transition duration to read (no
     `AnimatorTransitionInfo.duration`): the progress rate is measured
     between frames. No AnimationEvent errors from the 1 ms updates.
@@ -1711,6 +1844,29 @@ cutscene clips in and out of it), 186 parameters of which 35 floats,
   (`PlayerStats.MyBody`, `_Damage1-4`) a copy does not take: the copy's
   arms came out bloody until each renderer's block was copied over (same
   order in both hierarchies).
+- **What the left hand holds** hangs under `playerScriptSetup.leftHandHeld`,
+  which `playerAnimatorControl.Update` (IL 0000-00c2) switches off while
+  layer 3's state, or the one it fades to, has the tag `idleHash` (not while
+  skinning or in an endgame scene), else on. A copy must do it itself
+  (T-0977, live in 89e244a2 `tasks/notes/pc-2026-12-22n-tester2/run.md`: the copy kept it off, so a run with a lighter showed an
+  empty raised fist). It must go by the recorded states: the copy's own
+  controller keeps starting a fade from `lighterIdle` to an idle state
+  (seen live, 11634c05; that the run did not record that fade is inferred).
+- **See-through copies fail** (live 2026-12-22): against the day sky and
+  water nothing of them is drawn, and `Transparent/Diffuse` multiplies a
+  cutout's alpha (hair: `Lux/Human/Hair Deferred`, `_Cutoff` 0.239, mean
+  alpha 0.26). A tint through the renderer's property block (`_Color`) keeps
+  the game's own materials.
+- **The body tilts**: `player_BASE`'s rotation under the player is 0 standing
+  and swimming, but was (37.8, 16.8, 328.9) just after a cannibal's hit.
+- **Finished buildings as copies** (live, forest-tester 2026-12-22, T-0980;
+  the list per kind: tasks/notes/pc-2026-12-22i-tester2/blueprints.txt):
+  `Prefabs.Instance.Constructions._blueprints` has 129 `BuildingBlueprint`s
+  (`_type`, `_builtPrefab`; `Prefabs.Instance` is null at the title). Copied
+  under an inactive holder and stripped, 106 have meshes: 0.2-3.4 ms each,
+  nothing left on them, no LODGroup. Of the other 23, 10 have no
+  `_builtPrefab` and 13 an empty one (`WallChunkArchitect`, `FloorArchitect`
+  and the like build the mesh from points). The origin is the blueprint's.
 - **Held models.** The item per slot (0 right hand, 1 left, ...) is the
   live `PlayerInventory._equipmentSlots[i]._itemId` (an
   `InventoryItemView`; `_noEquipedItem` = empty) - **not**
@@ -1850,6 +2006,172 @@ Explained for runners in `knowledge/cards/cannibal-ai.md`; the facts:
   `PlayerClimbRopeAction.restorePlayerCollisions` (co-op players
   overlapping after a rope); the 5.5 m/s `doClampVelocity` has no caller in
   code (`ilscan strings` finds none).
+
+## A cannibal as a replay sees it (probe DLL + bridge, 2026-12-22, T-1074 / T-1075)
+
+The PC's reads for the replay plan (decisions.md *Replays: enemies,
+animals, the boss and breakables*); the full notes with the numbers are
+`tasks/notes/pc-2026-12-22k-tester2/run.md` on the tester's branch
+`claude/project-thread-tx728f` (8ae06012; on main once the tester notes
+branches are merged). Seen on skinny and regular
+cannibals only; pale, painted, leader and a moving female are not checked.
+
+- **Where things sit.** The Animator is on the child `mutant_male_BASE` /
+  `mutant_female_BASE` (local (0, 0, 0), never off the root). The **root
+  carries the position, the animator's object the yaw** (the root's yaw
+  stayed 0, up to 131 degrees apart).
+- **The animator.** One controller for all 14 seen, male and female
+  (`maleMutantController`): 2 layers (Base Layer, ClientPredictionLayer),
+  19 floats, 68 bools, 16 ints, 8 triggers, 445 clips with **no
+  AnimationEvent**: events come from the `MecanimEventEmitter` script.
+  **`Animator.speed` was 1.2** on the male read. Reading layers and floats
+  costs about 0.002 ms a cannibal a frame (rough).
+- **A copy with no AI.** `mutant_male` / `mutant_female` from the pool,
+  under an inactive holder, stripped in `ArmsReplica.Strip`'s order: 186 of
+  481 (male) and 144 of 305 components removed, 0 left, 7-18 ms. No error,
+  no sound heard for. Outside a crossfade hips and legs match the live one
+  to 0.0-0.2 cm; spine, head and arms differ by about 5 cm in idle and
+  scream states (likely the scripted head-look).
+- **A crossfade on a copy needs the animator's speed.** With
+  `ArmsReplica.PoseLayers`' method the copy was up to 43 cm off: the
+  recorded clip length has the live speed (1.2) in it and the copy runs at
+  1. Proved in the same frame as the live one: `speed = 1` before the
+  `Update(0)`, read the copy's own state `length`, then `CrossFade(next,
+  Step / p / length, layer, NextTime - Step * NextRate)`: 0.0-0.5 cm mean,
+  1 cm worst over 15 states. With speed 0 the length reads as infinite and
+  the fade snaps. The player's copy has the same code and so the same
+  fault whenever the player's animator speed is not 1 (read, not seen).
+  Posing costs 0.32-0.36 ms a copy a frame (rough).
+- **What tells kinds apart.** Skinny and regular are the same prefab and
+  mesh: the material differs (`EnemySkin_MaleSkinny`,
+  `EnemySkin_FemaleSkinny`), a property block, 28 blend shapes (values per
+  cannibal), a held weapon, hair on females; scale 1.03 male, 1.05 female.
+  **`mutantTypeSetup.storeSkinnyBool` was True on all 14, the regular ones
+  too**: it does not tell the kind. A far cannibal has no renderer on at
+  all (off at 421 m, on at 8 m).
+- **Eight kinds compared with a copy of their prefab, renderer by
+  renderer (PC 2026-12-22, on 19888d21: painted leader, leader, fireman,
+  pale, skinny pale, skinny male, skinny female, painted female; also
+  armsy, virginia, cowman, a baby).** All cannibals are `mutant_male` /
+  `mutant_female` with `maleMutantController`, 2 layers; scale 1.03 to
+  1.24. **A live body has one renderer fewer than its prefab** (52 / 53
+  male, 19 / 20 female): `mutant_*_BASE/mutantWorldPosition (1)/Sphere` is
+  not under a live one. The pale kinds are a tint in the property block,
+  `_Color` (0.61, 0.73, 0.81), white on the others; the four `_Damage`
+  values were 0, and go to 1 / 0.5 / 0.5 / 1 with the skin
+  `EnemySkin_Male_Burnt` / `EnemySkin_FemaleBurnt` on one set on fire. A
+  skinny female's hair is `FemaleHair` (prefab `Female_Mutant_Hair`). One
+  first seen far off has its far model on (`char_male_mutant_LOW`); armsy
+  and cowman wear an LOD mesh live. **`Animator.layerCount` reads 0 while
+  the object is under an inactive parent.**
+- **Deaths, one per kind watched every frame (PC 2026-12-22).** Cannibal
+  (a hit; fire): the same object plays `deathFallBack2` / `burnToDeath`,
+  leaves `activeCannibals` 0.5 s after health 0, its limbs become loose
+  physics bodies with the Animator still on, 4 s later
+  `mutant_male_Dummy(Clone)` / `mutant_female_Dummy(Clone)` appears in its
+  place and 0.08 s after that the old body is switched off. Armsy, cowman:
+  out of the list at once, `deathBool`, `toDeath` / `deathStanding` for
+  1.6-1.9 s, then off with `MaleCreepy_RAGDOLL(Clone)` /
+  `fat_creepy_RAGDOLL(Clone)`. Virginia, a baby: off in the frame of the
+  hit, `female_creepy_RAGDOLL(Clone)` / `mutant_baby_RAGDOLL(Clone)`.
+  Blown up (`dieExplode`): off at once, `maleExploded2(Clone)`. A pooled
+  despawn resets health in the frame the body is switched off. Not seen: a
+  stealth kill, a trap death, a regular cannibal's death.
+- **Instant-spawned cannibals** are in `activeCannibals` as well as in
+  `activeInstantSpawnedCannibals`.
+- **A hit while asleep.** `EnemyHealth.Hit(1)` on three sleeping cannibals
+  left them at -57 / -57 / -62 health and out of `activeCannibals`.
+- **A panel broken from outside.** `BreakWoodSimple.CutDown` by reflection
+  with `PanelKeeper` holding a snapshot: three pieces fly,
+  `event:/physics/wood/wood_small_break` plays, and the keeper's restore
+  puts the panel back (5 of 5). **36 panels are not in
+  `CoopWoodPlanks.Planks`** (`CIE_Props/CIE_LowerRoom/Plank2 ...`, around
+  (-1297, -181, 1225)): the keeper only walked that list, so one of those
+  stayed broken. Since T-1090 the keeper finds them by one scan of the
+  loaded scene (at each capture, and at the first restore after a scene
+  loaded or unloaded, the greebles and story spots scenes a quick load
+  itself reloads aside) and keeps them like the others; not yet seen in
+  game. Whether `CIE_Props` streams with its cave is inferred from its
+  name. Other breakables loaded at that spot:
+  `BreakCrate` (171), `BreakStoneSimple` (81, broken by `Explosion`).
+
+- **The boss and her babies (step 7, relayed by the coordinator
+  2026-12-22; the tester's own notes are on its branch).** She is one
+  object, `girlMutant(Clone)`, from the seat to her death, and
+  `girlController` stays one plain controller. A stripped copy of
+  `setupGirlMutant.realPrefab` made while she sat played the 65 s
+  transformation and the fight: 0.0 cm outside crossfades (18 states, 314
+  bones), 0.0-0.8 cm mean in them with the corrected fade (up to 46 cm
+  with the old one); 6-7 ms to build, 0 components left. Her animator
+  speed is 1 until the cutscene ends, then 1.2. Her look changes: scale
+  1.00 seated and 1.25 in the fight, the toy plane hidden 24 s into the
+  cutscene, a blend shape. At death the animator goes off and 0.04 s later
+  she is replaced by `girlMutant_RAGDOLL(Clone)` + `girl_Pickup(Clone)`;
+  no death state plays. Babies are in `MutantControler.activeBabies` (not
+  `activeCannibals`), prefab `mutant_baby`, speed 0.88 on the one read; a
+  copy matched to 0.0 cm. Not checked: one fade around `idle1` 103 cm off
+  for at least a frame, when the scale changes, sound.
+
+### Switching a live enemy off and on (PC 2026-12-22, T-1152)
+
+- `PlayMakerFSM.Fsm` is a property; `HutongGames.PlayMaker.Fsm.RestartOnEnable`
+  is a public **field** (PlayMaker 1.6.0.0), true on all 28 of the
+  game's enemy FSMs.
+- `SetActive(false)` then true restarts an enemy's Animator and FSMs
+  (crouched cannibals stand up and stay up); the controller's lists keep
+  it meanwhile.
+- Parts off instead (RestartOnEnable false, Rigidbodies kinematic,
+  Renderers, Animators, FSMs, Colliders and every other MonoBehaviour
+  off, reverse to undo): Animator and FSMs carry on from the same state
+  and time. With only the movers off, `mutantMeshSwitcher` shows the
+  body again and coroutines still carry it. The game switches a far
+  sleeper's brain FSM back on after 0.1 to 4.4 s. Used by
+  `Game/ReplayEnemies`; its freeze has not yet run in game from that
+  code.
+
+### Animals as a replay sees them (PC, read live 2026-12-22 on 19888d21, T-1151)
+
+- **One list has them all:** `PoolManager.Pools["creatures"]._spawned`
+  (Transforms). 9 kinds spawned = 9 entries, 0 after all were dead. The
+  `sceneTracker` lists do not cover them: only `allDeer`, `allRabbits`,
+  `allRaccoons`, `allBoar`, `allSquirrel`; `allAnimals` stays 0 always;
+  lizard, turtle, tortoise and crocodile are in no list; `allBoar` and
+  `allSquirrel` keep the despawned object. Fish (`Fish_medium` / `large` /
+  `small`) and `shark_base` are in the same pool; birds (`lb_Bird`) are
+  not.
+- **The root does not turn and lags behind**: position and yaw are on the
+  Animator's transform (deer: yaw 301 against the root's 0, 0.8 m off; boar
+  0.65 m). `GetComponentInChildren<Animator>` is right for all nine;
+  `animalAI.animatorTr` is the root for squirrel, lizard and turtle.
+- prefab, the Animator's object, controller and layers, scale, health:
+  `deerGo` `deer_ANIM_base` `deerController` 1, 1.20, 40;
+  `boarGo` `boar_ANIM_base` `boarController` 1, 0.80, 18;
+  `rabbitGo` (health 4; path and controller in the tester's notes);
+  `raccoonGo` `raccoon_ANIM_base` `raccoonController` 1, 1.00, 8;
+  `squirrelGo` `squirrel_BASE` `squirrelController` 1, 1.20, 3;
+  `lizardGo` `lizard_ANIM_BASE` `lizardNewController` 1, 1.00, 4;
+  `tortoiseGo` `tortoise_ANIM_base` `tortoiseController` 1, 1.00, 15;
+  `turtleGo` the root itself, `turtleNewController` 2, 1.00, 5;
+  `crocodileGo` `crocodile_ANIM_base` `crocodileController` 1, 2.50, 60.
+- `Animator.speed` is not always 1 (raccoon 1.248, boar 1.15). One
+  SkinnedMeshRenderer each, plus grass-displacement Trail / MeshRenderers.
+  The game switches the Animator off on some (deer, lizard, rabbit; read
+  as far or out of view, not proved).
+- **Death by `Hit(500)`:** in that frame the animal is off, out of the
+  pool list, its Animator off, and `<kind>_RAGDOLL(Clone)` (turtle
+  `turtleRAGDOLL 1(Clone)`, lizard `lizard_ragdoll_BASE(Clone)`) is a new
+  root. Health reads full again (only the turtle stayed at -495).
+- **Worms:** `mutantControler.activeWorms` holds every single worm
+  (`wormGo(Clone)`) and nothing else; they are not in `activeCannibals`.
+  `wormHiveController` has `activeWormSingle` / `Trees` / `Walkers` /
+  `Angels`. `wormGo`: Animator on the root, `wormController`, 1 layer,
+  bools wiggle, attached, birth, jump; 1 body renderer + 2 connectors
+  hidden while it is alone. The big forms are not bodies of their own:
+  `wormTreeGo` and `wormWalkerGo` have their own mesh hidden, what shows is
+  13+ `wormGo` parented to their joints. One hive had 15 to 34 worms.
+- Not checked: fish and sharks alive, birds, the worm angel, a worm's
+  death, animals the game spawned itself, a stripped animal copy, death by
+  arrow, fire or trap.
 
 ## Megan's boss AI (FSM export + code + bridge, 2026-10-03, 2026-10-08)
 
@@ -2154,6 +2476,55 @@ Full load runs it 6 s after in game (the game's setup ~5 s in despawns
 everything first). Confirmed in cave 6: 3 of 3 placed after both, the
 babies stay at 7.
 
+**The setup waits for an empty list (IL, 2026-12-22, T-1046).**
+`setupFamilies` starts `despawnGo` for each active cannibal and then yields
+every frame while `activeCannibals.Count > 0`; only after that does it
+destroy `allWorldSpawns`, zero the counters and start `updateSpawns`.
+`despawnGo` waits 1 s first, then despawns at once (its `test` flag is always
+true, so the 70 m and off-camera branches never run). A cannibal spawned
+within that second keeps the setup waiting until every one is gone.
+`updateSpawns` removes destroyed entries from the lists once, at its start,
+and ends when `allWorldSpawns` reaches the wanted count: it is no permanent
+loop, so destroyed families still listed prove nothing about it. Cost (profiler,
+18 cannibals): the spawns 16-19 ms in one frame.
+
+**A setup in the frame the lock ends can take the next family with it
+(PC probe, 2026-12-22, tester-1o; T-1175).** `setupBreak` ends and the
+cannibals of that setup despawn in the same second-old moment, in no
+fixed order. A second setup run right as the lock clears still found
+the old cannibals in `activeCannibals` and started a second `despawnGo`
+for each; the first one put them in the pool a moment later, the new
+families took those same pool objects, and a second after the second
+setup the pending despawns took them: active 36 to 1, the pool's spawned
+44 to 9, in the frame `setupBreak` went false (a good case: 36 to 18,
+52 to 34). Seen with a RESTART 0.8 to 0.95 s after a restore, 3 of 3 on
+66e82cc4 and never on main in 6: the order is the launch's luck, not
+the replay's doing (lost with `ReplayActors` off too). `EnemyKeeper.
+Rebuild` now waits, after the lock, until the cannibals its last setup
+sent away are out of the list (`StillLeaving`), and logs when it had
+to. The same race in part (tester-2, c8de7b84, before the fix): a quick
+load 0.07 to 0.36 s after a restore kept 13 of 18 and 7 of 8, with and
+without a replay (a restart, then a quick load 0.3 s on: 17 of 18, 7 of
+8); only the new members the pool made from the old cannibals' objects
+go. Two restarts 0.1 s apart kept 18: the first rebuild had not run its
+setup yet. The fix is not seen in game yet.
+
+**A rebuilt family's babies (PC, 2026-12-22, tester-1p; T-1177).** A
+family built by `EnemyKeeper.Rebuild` spawns its babies too
+(`activeBabies`, in the spawner's `allMembers`). A capture lists
+`activeCannibals` only, so the placing step despawns them as members the
+capture did not have, and the game's setup never despawns babies. A
+rebuild cut short by the next restore (a RESTART 0.6 s into a replay)
+would therefore leave its babies alive at their family's place. That is
+the reading of what the PC counted (inferred from the code and the IL,
+the babies' spawner was not read on the PC): 4 more near (1050, 60,
+430), 1.5 km from the spot, each time: `activeBabies` 20 after five such restarts, while plain
+restarts added none. The next rebuild now despawns the live members of
+the rebuild before it that are not in `activeCannibals`, before its own
+setup. The T-1175 wait itself PASSED on the PC at 6124d84a (18 of 18 in
+every early restart and quick load, waits of 15 to 91 ms, no wait on a
+plain restart). The babies' fix is not seen in game yet.
+
 **The game's setup after a load (IL + bridge, v0.24.45).**
 `mutantController.Start` -> `Invoke("doStart", 2)`; `doStart` fills the
 spawn lists and calls `startSetupFamilies` (day > 0, or day 0 with
@@ -2368,6 +2739,60 @@ off). `lb_BirdController.Update` returns while it is active, and
 changes the game. The title's own loading screen is
 `TitleSceneMain/Loading` (LoadAsync).
 
+**The two loading screens of a new game** (IL + bridge, 2026-12-19, T-0949;
+trees, rects and shots: tasks/notes/T-0949-loading-research.md). Title:
+`TitleSceneMain/Loading` (`LoadAsync`, inactive until New Game; its `Start`
+destroys the title menu and it lives on through the scene load). In game:
+`HudGui/HUD_Ngui/LoadCam`. Both hold the same logo block under
+`LoadingProgress`: a black `Hud` / `FlatWhite` sprite as backdrop, and a
+`UIPanel` "Panel - Mask" with `Clipping.TextureMask`, clip texture
+`Loading_Logo_Full white` (369x160), holding a grey backing sprite and the
+UITexture "Sprite - Progress" (`Loading_Progress`, 409x169, yellow). The
+logo is 386 x 163 px in the middle of a 1920x1080 screen. The reveal is
+`TheForest.UI.LoadingProgress.Update` sliding that texture's local x from
+-520 to 0 by the static `LoadingProgress.Progress`, eased over ~17 Updates:
+no fill amount, shader value or animation. `Progress` is `async.progress x
+0.5` on the title screen (it stops at 0.45: "FOR" lit) and 0.6 + step / 5
+x 0.4 in `LoadSave.Activation` (0.68, 0.92, 1). At Progress 0 only the F's
+stem is lit. The title screen adds LOADING (Montserrat-Medium, pulsing
+`TweenAlpha`) and a hint (`HintText`: one of the first 10 of 11 texts, on
+the `Hint_Splash` texture); LoadCam's `LoadingHolder` (LOADING) is off in a
+new game, so it shows the logo alone. Both cameras are perspective (fov
+60) on UI roots that fit the height. `Loading_Progress` and
+`Loading_Logo_Full white` stay loaded in game (the same objects, found by
+`Resources.FindObjectsOfTypeAll`); `Hint_Splash` unloads with the title.
+A vanilla new game here: title screen from the first frame (never black,
+mean brightness 2.6-3.5 of 255) to 2.8 s, with one ~1.7 s frame at the
+end; LoadCam 2.8-3.7 s; black to 4.4 s; then the plane fades in.
+
+**The opening's black is an IMGUI fade** (IL + bridge, 2026-12-19, T-0949;
+tasks/notes/T-0949-gap.md). `planecrash_ANIM_crash/CutSceneController` has a
+second PlayMaker FSM, `cameraFadeFSM` (`wait`, `camOn`, `camOff`): `camOff`
+is `CameraFadeOut` (black, alpha 1, time 0) and `camOn` `CameraFadeIn` over
+the FSM's `time` (game time). Their `OnGUI` draws a full-screen texture in
+`GUI.color`, called by the scene's `PlayMakerGUI` (`TriggerCutScene.PMGui`,
+off after the opening; `useGUILayout = enableGUILayout`, False; never sets
+`GUI.depth`). It is black from the plane's first frame for ~4.7 s at the
+start's x3, over everything a camera draws (the game's loading camera too:
+vanilla's black 3.75-4.4 s). It covers another script's IMGUI only while
+that script's `useGUILayout` is off (gotcha 134).
+
+**No input state is held while loading** (IL + bridge, 2026-12-19, T-0949).
+`Input.SetState(Locked, true)` has one caller, the Timmy pickup; the
+loading screens, the plane and the wake-up run with `World` on (the
+Default Rewired map). Input is stopped by components: in the plane and the
+wake-up `LocalPlayer.Inventory.enabled` and `FpCharacter.enabled` are
+false (Esc, the inventory key, W, crouch, run do nothing; Jump / Skip
+skips the plane, `TriggerCutScene.Update`). During the in-game loading
+screen the inventory component is enabled (`CurrentView` Loading), so
+**Esc opens the pause menu behind the loading screen and the load hangs at
+timeScale 0** - in vanilla too, where more Esc presses did not close it
+(`HudGui.TogglePauseMenu(false)` does). `Locked` makes `ForceRefreshState`
+turn every Rewired map category off: live it blocks W, Run, Esc, the
+inventory key, Jump and Crouch, and it outranks Menu and World.
+`Input.GetKeyDown(KeyCode)` and `GetMouseButtonDown` read `UnityEngine.Input`
+and are outside it.
+
 **FMOD's master channel group is free** (live members, 2026-12-09).
 `FMOD_StudioSystem.instance.LowLevelSystem.getMasterChannelGroup` ->
 `ChannelGroup.setMute(bool)` mutes everything; the game never mutes it
@@ -2421,7 +2846,9 @@ T-0468 for the second point):
 - **The plane axe.** A new game at control has no axe (the runner takes
   it in the plane); a save without one is given it by the load
   (`PlayerInventory.OnDeserialized`, bridge 2026-12-11; *Editing a
-  running game and saving it*).
+  running game and saving it*). The plugin's new-game start makes that
+  call itself at control since T-1061 (decisions.md *Answers
+  2026-12-21*; in game: owed, the task's `qa` line).
 
 **The site is a function of the wall clock** (IL + bridge, 2026-12-11,
 T-0616). `setPlanePosition`'s seed is `DateEx.ToUnixTimestamp(UtcNow)` =
@@ -2890,14 +3317,16 @@ A panel is `BreakWoodSimple`: `int Health`; `Hit(damage)` subtracts and at
 panel's index instead). `CutDown` plays `breakEvent` once, activates the
 three pieces `Cut1..3`, unparents them, pushes each with a random force of
 30-100 per axis, and **Destroys the panel**. `Explosion()` is
-`Hit(Health)`. Every panel is in the scene-authored array
+`Hit(Health)`. Every panel but 36 (T-1090, *A cannibal as a replay sees
+it*) is in the scene-authored array
 `CoopWoodPlanks.Instance.Planks` (`Awake` only sets `Instance`; multiplayer
 syncs broken ones through `CoopWeatherProxy.BreakableWallsChanged`, a
 `CutDown` per index). An in-place restore leaves `Health` alone (runner
 maks: axe clips wore a panel down over restores until it broke), and a
 destroyed scene object cannot come back through the serializer.
 `Game/PanelKeeper`: the capture writes every live panel's health by
-position (`panels` header); while armed a prefix on `CutDown` copies the
+position (`panels` header; the 36 panels the list leaves out too, T-1090,
+*A cannibal as a replay sees it*); while armed a prefix on `CutDown` copies the
 intact panel under an inactive holder (so the copy does not wake) before
 the game breaks it; an in-place restore sets the health back and moves a
 kept copy into place (and into `Planks`), deleting the flying pieces. A
@@ -3470,6 +3899,12 @@ ShowContainer` {`UIWidget`, `TweenAlpha`, `TweenPosition`} > `Name`
   got-item, found-passenger and todo dictionaries: past `_endTime` it
   despawns (or destroys) the GO and sets `Grid.repositionNow`. A GO in
   the grid that is in no dictionary is never expired by the game.
+- **Signatures** (live read 2026-12-20, T-1020): `PlayerInventory.Open(IItemStorage)`
+  (one parameter; a lookup with no parameters misses it), `Close()`. Open turns
+  `LocalPlayer.MainCam` off; Unity drops the grass patches once no camera has
+  drawn the terrain (layer 26) for ~100 frames and rebuilds them on the next
+  draw (~128 ms). The inventory is drawn by `INVENTORY/BackPackVisuals/Camera/Camera`
+  (depth 20, clears with a colour, layer 23 only).
 - **Hidden**: `PlayerInventory.Open` sets the grid inactive, `Close`
   active again; the grid sits under `ToggleableHud`, which
   `HudGui.CheckHudState` sets active = `PlayerPreferences.ShowHud` (the
@@ -3517,6 +3952,40 @@ wall up (bridge: `BlockCaveInsideView` active after `tp` into the Cave 6
 mouth), and one out left the caves see-through. `LoadSave.Activation` and
 `WakeInCave` call `disableCaveBlack`. `PlayerTeleport.CaveBlack` does the
 walk's switch from `SyncCaveState` / `ForceCaveState`.
+
+**The black boxes around the caves (bridge + IL, 2026-12-22, T-1072;
+`tasks/notes/pc-2026-12-22f`).** Not the cave-mouth walls above: large
+light-blocking meshes with no collider, `MeshFilter` + `MeshRenderer` under a
+bare `Transform`, in two groups. `Cave_Blockers/*` (root of scene
+`CaveProps_Streaming`, comes with `StreamCaveIn`): 12, one per cave
+(`Cave1..7_Blocking`, `Cave_HC_`, `CaveSnow_`, `CaveJunk_Blocking`,
+`CaveWest_`, `CaveEast_Blocker`), layer 17, material `black` (Legacy
+Shaders/Diffuse, colour 0,0,0), shadows `TwoSided`, always on, 67-1520 m. A
+second, inactive `Caves/Cave_Blockers` sits in `ForestMain_v08`.
+`Sections/EndGame_Blocking/*` (scene `endgame_streaming`): 6 around the lab
+(`EndGameCave Entrance / Artifact / BabyRoom / Office / Boss Cosy_01`,
+`EndGameCaveCrawlspaceCosy`), layer 17, not all black (Office:
+`CaveGroundAltWet`, shadows `On`). Only `Cave5_Blocking` carries a class:
+`CaveBlockingMask.Update` sets its renderer's `enabled` to
+`LocalPlayer.IsInCaves` every frame, so `enabled = false` does not hold
+there; `shadowCastingMode = ShadowsOnly` hides all of them and keeps the
+shadow (each mesh's own mode differs and is put back). From outside, at the
+lab and at Cave 6, the black slabs go; the light inside Cave 6 from the
+player's view did not change (one place, Ultra Low, daylight; other caves
+and higher shadow quality not checked). Not proved to be the exact boxes the
+author saw: they are the only large black meshes at both places.
+
+**Collision objects share one name (bridge, 2026-12-22, T-1072).** Within
+60 m of the Labskip spot 63 colliders are drawn, 21 over 20 m: the cave rock
+is 35 `MeshCollider`s on `Sections/EndgameCaves/Cave_Final_Collision/Collision`
+(layers 13 and 17, mesh `default`, not convex), the lab's invisible part 13
+`BoxCollider`s on `Sections/HellCorridor/Collision/Collision` (also
+`Collision (1)`, `(2)`; layer 25 Blocker), the ground
+`.../Cave_Final_Streaming/CaveFinal_Ground/CF_Ground` (481 m), all in
+`endgame_streaming`. `EndCollision` (main scene; 12 room children) has
+nothing within 60 m there. A filter by the name "Collision" takes rock and
+lab together (63 -> 13); the path fragment `Cave_Final_Collision/` the rock
+alone (63 -> 28).
 
 State: static `LocalPlayer.IsInCaves` (→ `ActiveAreaInfo.IsInCaves`).
 
@@ -5278,6 +5747,44 @@ and loads the surface pair back ~1.7 s later. The order of the unloads
 against the loads differed between the two vanilla loads - not a tool
 difference.
 
+**The cave entry's sweep, and why an exit has none** (IL + bridge,
+2026-12-20, T-0950; EXPO off): `GreebleZonesManager.Unload` and
+`SceneUnloadInCave.Unload` (both only from `CheckInCave`) each queue
+`Invoke("DelayedCleanUp", 0.1)` -> `ResourcesHelper.UnloadUnusedAssets`,
+result dropped (nobody waits on it). The operation queues behind the cave
+prop scene loads and then walks every asset in **one frame of 376-430 ms**
+(n 12 by tp, n 3 on foot; +27..+42 frames after a tp, +280..+315 after
+Take at a door) - an entry's worst frame. It runs no managed collection
+(`GC.CollectionCount` unchanged across it) and frees ~45 MB of process
+memory (the two surface scenes' assets). Refusing the two calls (the
+restore's `SweepWindow`, opened by hand) leaves an entry with no frame
+over 134 ms by tp and none of 50 ms on foot; the next sweep is no longer
+(413 ms after 5 skipped). **Leaving**: `CaveOptimizer.Update` queues
+`Invoke("CleanUp", 0.1)`, but `CleanUp` is an iterator method - the
+invoke only creates the enumerator, its body (the sweep) never runs: no
+`UnloadUnusedAssets` line in 20+ exits. `PlayerStats.dragAwayCutScene`
+sweeps too (380-400 ms), under the black `SleepCam`.
+
+**The held map redraws itself on every cave change** (IL + bridge,
+2026-12-20, T-0951): `CaveMapDrawer` (`player/ControllerObjects/
+SpecialItems/CaveMapDrawer`, grid 20, mesh `plane20` 441 vertices) checks
+every 2 s (`InvokeRepeating("CheckMaterialToggle", 1, 2)`) whether its
+material matches `LocalPlayer.IsInCaves`; on a change `MaterialToggle`
+-> `Clear()` + `Reload()` starts one `RevealMapRoutine` per visited cell
+(`_visitedAreas` / `_worldVisitedAreas`), and each, every frame for 1 s
+of game time, reads `_mesh.colors` and `_mesh.vertices` just to compare
+their lengths: `Color[441]` + `Vector3[441]` = 12.3 KB a cell a frame.
+Slot 1 (about 310 world cells): 3.8 MB a frame, 383 MB an exit, 226 MB
+an entry -> the heap's own collections, **3-4 of 103-126 ms after an
+exit, 1-3 after an entry**, starting up to 2 s after the change. With
+the check cancelled (`CancelInvoke CheckMaterialToggle`): 0 collections
+in 3 of 3 exits. The component is disabled until the player owns the map
+(item 196, `CheckMapOwnerchip`), so a player without it marks no cell
+(IL only). The collector here runs after roughly 80-110 MB allocated
+since the last one (heap 300-420 MB). A savestate restore's reload of the
+player does the same redraw: two collections of 176-182 ms, ~50 frames apart
+(profiler, 2026-12-22); `Game/CaveMapRedraw` draws it at once there (T-1046).
+
 **The endgame** (`EndgameEntrance/LoadEndgame`, the only `SceneLoadTrigger`):
 `StreamSceneRoutine` calls the **synchronous** `SceneManager.LoadScene
 (name, Additive)`, yields one frame and carries on, then
@@ -5324,6 +5831,16 @@ there pinned the player for the whole load; since v0.24.145 a load that
 starts outside a cutscene is the game's own synchronous one (bridge:
 `ForceUnload`, `SetCanLoad true`, tp into the box and out forwards ->
 one 4610 ms frame, no hold).
+**Re-measured at the real door** (bridge, 2026-12-20, T-0952; EXPO off;
+the parity fixture `vault-door.fosave` + keycard 210, `press Take` within
+4.75 m of `doorTrigger`): `vault-door` +355 frames after the press, the
+load ~1615-1665 frames after it. `EndgameAsyncAtVaultDoor` on (n 3): 1.10
+- 1.17 s over 297-300 frames, longest 14-55 ms, all in the cutscene, no
+hold, then **one frame of 130-138 ms** as it ends (the scene's
+activation). Off (`EndgameLoader._inRuns` false = the game's own
+`LoadScene`, n 2): **4551 / 4574 ms** + 174 / 176 ms. The 4.6 s frames of
+2026-12-17 were `ForceLoad` called outside a cutscene - the path left
+synchronous on purpose - not the door.
 
 **A Quick load reloads the streamed scenes** (bridge, 2026-09-26,
 `elevPre` from a cave): `ForcedUnload(true)` on the greeble zones and
@@ -5575,6 +6092,10 @@ withdrew it ten minutes later. Never skip a screen camera mid-frame.
   the drag-away death cutscene (saves, sets its own ~10 s, puts it
   back), the VR pause menu, PlayMaker `SetCameraCullingMask`; our
   CaveSurfaceHide clears bit 26 - change single bits, never assign.
+  Known limit (T-1020): the inventory camera hold sets MainCam's mask to 0 while the
+  inventory is open and puts the saved mask back on Close; our own writers
+  (CameraTrim, DeathSequence) edit the saved mask meanwhile (`InventoryCamHold.Mask` /
+  `SetMask`), but the game's own writers (above) during the hold are lost on Close.
 - **Far shadow** (0.29 ms): re-rendered every main-camera OnPreCull
   (`refresh` 1) along the sun's direction, which moves every frame - a
   skip would change the picture.
@@ -7143,6 +7664,17 @@ Why the tool switch's relaunch first came back without ForestOverlay
   through Steam (new `TheForest.exe` a child of `steam.exe`) 4 s after
   Restart now, both directions, with Unity's "TheForest Configuration"
   dialog as on any Steam start.
+- **Hidden console (T-0990, not yet proved live):** explorer is handed a
+  tiny `.vbs` (`CreateObject("WScript.Shell").Run """<cmd>""", 0, False`,
+  UTF-16LE with a BOM) instead of the `.cmd`, so wscript runs the cmd with
+  window style 0 and no console shows; the cmd's parent is then wscript, a
+  child of explorer, not the game. Falls back to the `.cmd` (through
+  explorer) when any check fails: wscript.exe and vbscript.dll in System32,
+  the VBScript COM class registered, Windows Script Host not turned off
+  (`Enabled` 0 under HKCU / HKLM), `.vbs` opening with wscript / cscript, or
+  the `.vbs` cannot be written. The `Update: relaunch route - ...` line says
+  which route ran and why not the hidden one. Still to prove: no console window, the game back with
+  BepInEx, `Running` going `0x0`.
 
 ## The Options display mode row (IL, 2026-12-12, T-0587)
 
@@ -7387,7 +7919,24 @@ Live `GhostTints` (Color[4]): (0.796, 0.796, 0.796), (0, 0.392, 0.784),
 (0.514, 0, 0.784), (0.254, 0.784, 0). The shader draws them about ten
 times darker (Tint 2 at 66%: pixels ~(15,17,25) on a ~(13,13,13) row), the
 same with the plugin uninstalled; `Cube (1)` previews the opacity, not a
-second colour. `LANGUAGE` is the one row whose `Popup List`
+second colour. **The swatch's picture, drawn by a camera of ours (live,
+forest-researcher 2026-12-20, T-1030).** The cubes: layer 1, mesh `Cube`
+(bounds 1 x 1 x 1), localScale 20 (lossyScale 0.05), `sharedMaterial` the
+shared `GhostClearColorMenu` / `GhostClearAlphaMenu` - **never read
+`.material` on them** (it clones the material and the row's cube stops
+following `SetGhostTint`; the "(Instance)" of the first read was that). The
+x3 on `_TintColor` is the plugin's (`OptionMenus.BoostSwatch`). They are drawn
+by the menu's own camera `CameraGhostTint` (title `TitleScreen/`, game
+`HudGui/PauseMenu/`): cullingMask 2, clearFlags Depth, perspective, field
+of view 60, at the UI camera's position, no rotation; title: the cube is
+at camera-local (1.136, 0.596, 2.076), seen about 32 degrees off axis (its
+outline depends on that). The shader writes **no alpha** (renderQueue 2900,
+two passes: the colour added over what is behind, a black rim). Its colour
+follows the world's ambient (the game's own row cube: 185 by day, 134 at
+night; title 138); a render of ours elsewhere gets the same value, so a
+picture is rendered when the list opens. A RenderTexture is sRGB in this
+linear project: drawn as is it shows 255 * (v/255)^2.2 (gotcha 132), so
+ours is read back into a linear Texture2D. `LANGUAGE` is the one row whose `Popup List`
 collider is already on: a click on its value opens NGUI's own dropdown,
 and it has arrows too. Not shown here: `Low Quality Physics`,
 `Reflection Mode` (no arrows), `VolumetricType` (twice), `DOF`, `Grass
@@ -7422,6 +7971,18 @@ window* above): `Game/MenuShield` already skips it while an overlay
 window is open, which stops mouse, keys, pad and hover alike. In a game
 Esc is not NGUI (`PlayerInventory.Update` -> `TogglePauseMenu`), so the
 pause menu can close under an open list.
+
+**The slider rows (live, 2026-12-20, T-0996; tasks/notes/T-0996.md).** 11 `UISlider`
+rows, a row `Option - <name>` holding `Slider` (collider, `UISlider`, input),
+`Slider/Background` (`UISprite` track), `Slider/Foreground` (`UISprite`, Filled,
+the fill and the bar's rectangle), `Slider/Thumb` (not seen), `BG`, `Label (n)`
+(`NumericOptionValueLabel`, the game's number) and, on the two brightness rows and
+Contrast, `defaultTop` / `defaultBot` (the ticks). `UISprite.enabled = false` /
+`UILabel.enabled = false` stops each drawing and the slider's mouse still works.
+`UISlider.value` is 0..1; `set_value` returns when unchanged, else runs `onChange`
+(`MenuOptions.OnChange`, which stores and applies) only while the slider is active:
+a set on a page that is not shown does not store. Stored: Fov = 60 + 35 v, volumes
+and mouse values = v, brightness / contrast / microphone / ghost opacity a Lerp.
 
 ## Loads and frame time for official runs: the profile (bridge + IL + stack samples, 2026-12-17, T-0534, v0.24.472)
 
@@ -7608,6 +8169,20 @@ Pools=[]` and `GameObjects can not be made active when they are being
 destroyed` (objects of the old world running during the swap); cave
 streaming logs an `ArgumentOutOfRangeException` from a `List<GameObject>`
 index. The problem reporter files them.
+
+## The game's UI sounds (IL + bridge, 2026-12-22, T-1055)
+
+`FMOD_StudioSystem.instance.PlayOneShot(string path, Vector3 position,
+<parameters> null)` plays an event once through the game's own mix (what
+`PlayBuildingComplete` calls, IL). `PlayerSfx.PlayEvent` (via
+`LocalPlayer.Sfx`) also sends it to a multiplayer session and plays
+nothing while the view is 0 or below. Measured live (length | loudest
+rms): `event:/ui/ingame/ui_upgrade_success` 0.80 s | 0.074;
+`event:/ui/ingame/ui_complete` 3.33 s | 0.361 (most of it in the first
+0.7 s); `ui_find_body` 3.19 s; `ui_remove` 2.54 s; `pencil_tick` 1.14 s;
+`event:/ui/menu/menu_select` does not exist. Notes:
+`tasks/notes/pc-2026-12-22zb-tester2/run.md` and `pc-2026-12-22n-tester2/`
+(tester notes branch `claude/project-thread-9kykfb`).
 
 ## How to extend this file
 

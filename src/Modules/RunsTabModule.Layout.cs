@@ -111,6 +111,14 @@ namespace ForestOverlay.Modules
             GUI.color = was;
         }
 
+        private static void FrameLines(Rect r, float line, Color c)
+        {
+            Color was = GUI.color;
+            GUI.color = c;
+            WinPx.Frame(r, line, _white);
+            GUI.color = was;
+        }
+
         private static readonly Color Faint = new Color(1f, 1f, 1f, 0.12f);
 
         // Nothing under an open dropdown menu reacts to the pointer (I-0021).
@@ -314,7 +322,7 @@ namespace ForestOverlay.Modules
 
             // --- messages, each under its control ---
             // The row is always there (one line tall): a message appearing, changing or
-            // going moves nothing. The Compare to note is one clipped line in that row;
+            // going moves nothing. The Compare to note wraps in that row (a second line grows it);
             // the start note (a state, not a flash) may be taller and then the row is.
             float my = dropBottom;
             float lineEnd = my + MsgRowH;
@@ -330,14 +338,16 @@ namespace ForestOverlay.Modules
                 {
                     float nx = cmpX, room = (startNote.Length > 0 ? sx - 8f : w) - nx;
                     if (room < 200f) { nx = 0f; room = (startNote.Length > 0 ? sx - 8f : w); }
-                    T(nx, my, Mathf.Max(60f, room), MsgRowH, note, 12, TextAnchor.MiddleLeft, CDim);
+                    // wrapped: a board's reason is any length (T-1068); one line stays inside the reserved row
+                    float nh = DimText(nx, my, Mathf.Max(60f, room), note);
+                    if (nh > MsgRowH + 4f) lineEnd = Mathf.Max(lineEnd, my + nh);
                 }
             }
             y = lineEnd + 4f;
 
             // --- run mode, the categories' status, the last report's NOT OK ---
             y = DrawRunLines(y, w, rm);
-            if (Repaint) Fill(new Rect(0, y + 2f, w, 1f), Faint);
+            if (Repaint) Fill(new Rect(0, y + 2f, w, MenuRows.Px), Faint);
             return y + 12f;
         }
 
@@ -345,17 +355,28 @@ namespace ForestOverlay.Modules
         private float Field(ref float x, ref float rowY, float w, float fw, GUIContent label, float labelW, Dropdown dd)
         {
             if (x > 0f && x + fw > w) { x = 0f; rowY += StripRowH + _ddExtra; _ddExtra = 0f; }
-            WinPx.Label(new Rect(x, rowY + 7f, labelW, 24f), label, St(11, TextAnchor.MiddleLeft, dd.IsOpen ? CAccent : CGrey));
+            WinPx.Label(new Rect(x, rowY + 7f, labelW, 24f), label, LabelStyle(dd.IsOpen));
             float at = x;
             x += fw + 26f;
             return at;
+        }
+
+        // A field's label is bold like the list it opens (author, 2026-12-20, card on QA #45, T-1013:
+        // the regular-weight PLANE SPAWN over the bold list read as two fonts).
+        private GUIStyle _labBold, _labBoldOn, _labBoldFrom, _labBoldOnFrom;
+        private GUIStyle LabelStyle(bool open)
+        {
+            GUIStyle from = St(11, TextAnchor.MiddleLeft, CGrey), fromOn = St(11, TextAnchor.MiddleLeft, CAccent);
+            if (!ReferenceEquals(from, _labBoldFrom)) { _labBoldFrom = from; _labBold = new GUIStyle(from); _labBold.fontStyle = FontStyle.Bold; }
+            if (!ReferenceEquals(fromOn, _labBoldOnFrom)) { _labBoldOnFrom = fromOn; _labBoldOn = new GUIStyle(fromOn); _labBoldOn.fontStyle = FontStyle.Bold; }
+            return open ? _labBoldOn : _labBold;
         }
 
         private void MeasureLabels()
         {
             if (_labK == WinPx.K && _labDiffW >= 0f) return;
             _labK = WinPx.K;
-            GUIStyle s = St(11, TextAnchor.MiddleLeft, CGrey);
+            GUIStyle s = LabelStyle(false);
             _labDiffW = WinPx.CalcSize(s, LabDiff).x;
             _labSpawnW = WinPx.CalcSize(s, LabSpawn).x;
             _labCmpW = WinPx.CalcSize(s, LabCmp).x;
@@ -444,15 +465,12 @@ namespace ForestOverlay.Modules
             if (_timer == null) return;
             if (p == 5)
             {
-                // the board run is the current pick (the item is only listed while it is): say so
-                BoardComparison now = _timer.BoardComparisonNow;
-                if (now != null) SayCompare("Compare to: " + now.Name.ToUpperInvariant() + ".");
-                return;
+                return;   // the board run is the current pick already; the list shows it (T-1068)
             }
             if (p < 0 || p > 3) return;
             Reference kind = p == 1 ? Reference.Last : p == 2 ? Reference.Average : p == 3 ? Reference.BestSegments : Reference.Best;
-            if (CompareToOwn(kind)) SayCompare("Compare to: " + RunsBoard.CompareName(kind, null) + ".");
-            else SayCompare("Compare and Watch: after this run.");
+            // the list shows the new pick; only a refusal is said (T-1068)
+            if (!CompareToOwn(kind)) SayCompare("Compare and Watch: after this run.");
         }
 
         // The comparison's name as the tab words it: "last", or the board runner as the board shows it.
@@ -476,10 +494,7 @@ namespace ForestOverlay.Modules
             if (Repaint)
             {
                 Color c = enabled ? (hot ? UiKit.AccentHover : UiKit.Accent) : Col(CGrey);
-                Fill(new Rect(r.x, r.y, r.width, 1f), c);
-                Fill(new Rect(r.x, r.yMax - 1f, r.width, 1f), c);
-                Fill(new Rect(r.x, r.y, 1f, r.height), c);
-                Fill(new Rect(r.xMax - 1f, r.y, 1f, r.height), c);
+                FrameLines(r, 1f, c);   // no corner drawn twice (T-0962)
                 if (hot) Fill(r, new Color(0.89f, 0.76f, 0f, 0.12f));
             }
             T(x, y, w, h, label, 16, TextAnchor.MiddleCenter, enabled ? (hot ? CHover : CAccent) : CGrey);
@@ -685,7 +700,6 @@ namespace ForestOverlay.Modules
             string n = r != null && !string.IsNullOrEmpty(r.Name) ? r.Name.ToUpperInvariant() : _ownNameUpper;
             return n.Length > 0 ? n : "LOCAL";
         }
-        private float _linkMsgUntil;
         private int _ageMin = -1;
         private string _ageS = "";
 
@@ -770,14 +784,10 @@ namespace ForestOverlay.Modules
                 if (lx < filtersEnd) { lx = Mathf.Max(0f, w - total); ly = y + 24f; }
                 Rect lr = new Rect(lx, ly, total, 20f);
                 bool lhot = Hover(lr);
-                if (Time.unscaledTime < _linkMsgUntil)
-                    T(Mathf.Max(0f, w - 260f), ly, 260f, 20f, "Opening it in the browser...", 12, TextAnchor.MiddleRight, CGrey);   // in the link's place: nothing moves
-                else
-                {
-                    T(lx, ly, _linkW, 20f, _linkS, 12, TextAnchor.MiddleRight, lhot ? CHover : CDim);
-                    if (Repaint) ArrowUpRight(lx + _linkW + 5f, ly + 5f, lhot ? Col(CHover) : UiKit.DimColour);
-                    if (Click(lr)) OpenBoardPage(b, cat, diff);
-                }
+                // the link stays: the browser opening is the answer (T-1068)
+                T(lx, ly, _linkW, 20f, _linkS, 12, TextAnchor.MiddleRight, lhot ? CHover : CDim);
+                if (Repaint) ArrowUpRight(lx + _linkW + 5f, ly + 5f, lhot ? Col(CHover) : UiKit.DimColour);
+                if (Click(lr)) OpenBoardPage(b, cat, diff);
                 if (ly > y) y += 24f;
             }
             y += 28f;
@@ -797,14 +807,14 @@ namespace ForestOverlay.Modules
                 if (contentH < listH) listH = contentH;
                 bool listScrolls = contentH > listH;
                 float rw = listScrolls ? w - 18f : w;
-                if (Repaint) Fill(new Rect(0, y, w, 1f), Faint);
+                if (Repaint) Fill(new Rect(0, y, w, MenuRows.Px), Faint);
                 _listScroll = WinPx.BeginScrollView(new Rect(0, y, w, listH), _listScroll, new Rect(0, 0, rw, contentH));
                 int first = Mathf.Max(0, (int)(_listScroll.y / RowH));
                 int last = Mathf.Min(n - 1, (int)((_listScroll.y + listH) / RowH));
                 for (int i = first; i <= last; i++)
                     DrawRow(0f, i * RowH, rw, i, d.Runs[i], b);
                 WinPx.EndScrollView();
-                if (Repaint) Fill(new Rect(0, y + listH, w, 1f), Faint);
+                if (Repaint) Fill(new Rect(0, y + listH, w, MenuRows.Px), Faint);
                 y += listH;
 
                 CategoryRun youRun = YouOf(b);
@@ -895,7 +905,6 @@ namespace ForestOverlay.Modules
             if (string.IsNullOrEmpty(site)) return;
             string url = CategoryBoard.PageUrl(site, cat.Id, diff);
             Ctx.Log.LogInfo("Runs tab: website board opened - " + url + ".");
-            _linkMsgUntil = Time.unscaledTime + 3f;
             try { Application.OpenURL(url); }
             catch (Exception ex) { Ctx.Log.LogWarning("Runs tab: website board not opened - " + ex.Message); }
         }
@@ -911,14 +920,14 @@ namespace ForestOverlay.Modules
             string msg = null;
             int col = CGrey;
             bool offerCheck = false;
-            if (b.NoSite) msg = "No website address is set (Settings), so the board cannot load.";
-            else if (b.NeedsUploads) msg = "This list needs Upload on (Settings > General): it shows the runs sent to the website.";
+            if (b.NoSite) msg = "No website address.";
+            else if (b.NeedsUploads) msg = "Needs sending on (Settings > GENERAL).";
             else if (d == null && b.Asking) msg = "Loading the board...";
             else if (d == null && b.Error.Length > 0) { msg = "BOARD NOT LOADED: " + b.Error + "."; col = CRed; offerCheck = true; }
             else if (d == null && b.NotAsked) { msg = "The board has not been checked yet."; offerCheck = true; }
             else if (d == null) msg = "Loading the board...";
             else if (d.Runs.Count == 0) { msg = emptyShown ? null : "NO RUNS YET."; offerCheck = !_ctxRefresh(); }
-            else if (b.Error.Length > 0) { msg = "BOARD NOT LOADED: " + b.Error + ". Showing the last answer."; col = CRed; offerCheck = true; }
+            else if (b.Error.Length > 0) { msg = "BOARD NOT LOADED: " + b.Error + "."; col = CRed; offerCheck = true; }
             else if (!_ctxRefresh()) offerCheck = true;
             if (msg != null)
             {
@@ -1038,7 +1047,11 @@ namespace ForestOverlay.Modules
                 ax += cwid + 26f;
             }
             float ww = WidthOf("WATCH", St(15, TextAnchor.MiddleLeft, CWhite)) + 4f;
-            if (Link(ax, y, ww, 24f, "WATCH", 15, TextAnchor.MiddleLeft, CGrey))
+            bool wasW = GUI.enabled;
+            GUI.enabled = wasW && !cmpLocked;
+            bool watch = Link(ax, y, ww, 24f, "WATCH", 15, TextAnchor.MiddleLeft, CGrey);
+            GUI.enabled = wasW;
+            if (watch)
             {
                 _pickMsg = "Watch is not in this version yet.";
                 Ctx.Log.LogInfo("Runs tab: Watch clicked - not available yet.");
@@ -1047,8 +1060,8 @@ namespace ForestOverlay.Modules
             if (ranked != null) SrcAction(ref ax, y, 15, ShowRankedLabel, ranked, false);
             else if (run.SrcUrl.Length > 0) SrcAction(ref ax, y, 15, SrcLinkLabel, run, true);
             y += 28f;
-            string note = cmpLocked && !v.IsOwn ? "Compare and Watch: after this run." : _pickMsg;
-            if (note.Length == 0 && comparing)
+            string note = _pickMsg;   // the locked note stands once, under Compare to
+            if (note.Length == 0 && comparing && !cmpLocked)
             {
                 if (_raceFor != run.AttemptId) { _raceFor = run.AttemptId; _raceNote = "The next run races " + (run.Name ?? "").ToUpperInvariant() + "."; }
                 note = _raceNote;
@@ -1099,8 +1112,7 @@ namespace ForestOverlay.Modules
             if (comparing)
             {
                 Reference back = _timer.PreviousOwnKind;
-                if (CompareToOwn(back)) SayCompare("Compare to: " + RunsBoard.CompareName(back, null) + ".");
-                else _pickMsg = "Compare and Watch: after this run.";
+                if (!CompareToOwn(back)) _pickMsg = "Compare and Watch: after this run.";
                 return;
             }
             _pickMsg = "";
@@ -1264,14 +1276,14 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < n; i++)
             {
                 bool tot = i == n - 1;
-                if (tot && Repaint) Fill(new Rect(0, y, w, 1f), Faint);
+                if (tot && Repaint) Fill(new Rect(0, y, w, MenuRows.Px), Faint);
                 T(0, y, nameW, 26f, v.Name[i], 14, TextAnchor.MiddleLeft, CWhite);
                 cx = nameW;
                 for (int c = 0; c < nc; c++) { T(cx, y, cw[c] - 6f, 26f, v.Cell[i][c], 14, TextAnchor.MiddleRight, v.CellCol[i][c]); cx += cw[c]; }
                 float bx = nameW + numTotal + 12f, bw = barW - 16f;
                 if (Repaint && bw > 10f && !(tot && n > 1))
                 {
-                    Fill(new Rect(bx + bw * 0.5f, y + 4f, 1f, 18f), Faint);
+                    Fill(new Rect(bx + bw * 0.5f, y + 4f, MenuRows.Px, 18f), Faint);
                     float s = v.Bar[i];
                     if (s != 0f)
                     {
@@ -1283,7 +1295,7 @@ namespace ForestOverlay.Modules
                 y += 28f;
             }
             // its own row, always there: "Reading the saved runs..." / the read failing come and go in it
-            string own = OwnLoading ? "Reading the saved runs..." : OwnFailed(_board.CategoryId) ? "The saved runs could not be read (see the log)." : "";
+            string own = OwnLoading ? "Reading the saved runs..." : OwnFailed(_board.CategoryId) ? "Saved runs not loaded." : "";
             if (own.Length > 0) T(0, y, w, MsgRowH, own, 12, TextAnchor.MiddleLeft, OwnLoading ? CDim : CRed);
             return y + MsgRowH;
         }
@@ -1378,7 +1390,7 @@ namespace ForestOverlay.Modules
                 return;
             }
             Ctx.Log.LogInfo("Runs tab: speedrun.com run opened - " + url + ".");
-            _pickMsg = "Opening it in the browser...";
+            _pickMsg = "";   // the browser opening is the answer (T-1068)
             try { Application.OpenURL(url); }
             catch (Exception ex) { Ctx.Log.LogWarning("Runs tab: speedrun.com run not opened - " + ex.Message); }
         }

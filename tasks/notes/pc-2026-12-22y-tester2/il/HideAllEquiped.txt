@@ -1,0 +1,59 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : PlayerInventory::HideAllEquiped
+
+=== TheForest.Items.Inventory.PlayerInventory::HideAllEquiped ===
+    IL_0000: ldarg.1
+    IL_0001: brtrue IL_0059
+    IL_0006: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_000b: ldfld System.Boolean playerAnimatorControl::carry
+    IL_0010: brfalse IL_0025
+    IL_0015: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_001a: callvirt UnityEngine.GameObject playerAnimatorControl::DropBody()
+    IL_001f: pop
+    IL_0020: br IL_0059
+    IL_0025: ldarg.0
+    IL_0026: call TheForest.Items.Special.LogControler TheForest.Items.Inventory.PlayerInventory::get_Logs()
+    IL_002b: callvirt System.Boolean TheForest.Items.Special.LogControler::get_HasLogs()
+    IL_0030: brfalse IL_0059
+    IL_0035: ldarg.0
+    IL_0036: call TheForest.Items.Special.LogControler TheForest.Items.Inventory.PlayerInventory::get_Logs()
+    IL_003b: ldc.i4.0
+    IL_003c: ldc.i4.1
+    IL_003d: ldc.i4.0
+    IL_003e: ldnull
+    IL_003f: callvirt System.Boolean TheForest.Items.Special.LogControler::PutDown(System.Boolean,System.Boolean,System.Boolean,UnityEngine.GameObject)
+    IL_0044: brfalse IL_0059
+    IL_0049: ldarg.0
+    IL_004a: call TheForest.Items.Special.LogControler TheForest.Items.Inventory.PlayerInventory::get_Logs()
+    IL_004f: ldc.i4.0
+    IL_0050: ldc.i4.1
+    IL_0051: ldc.i4.0
+    IL_0052: ldnull
+    IL_0053: callvirt System.Boolean TheForest.Items.Special.LogControler::PutDown(System.Boolean,System.Boolean,System.Boolean,UnityEngine.GameObject)
+    IL_0058: pop
+    IL_0059: ldarg.0
+    IL_005a: ldc.i4.1
+    IL_005b: call System.Boolean TheForest.Items.Inventory.PlayerInventory::IsSlotEmpty(TheForest.Items.Item/EquipmentSlot)
+    IL_0060: brtrue IL_006c
+    IL_0065: ldarg.0
+    IL_0066: ldc.i4.1
+    IL_0067: call System.Void TheForest.Items.Inventory.PlayerInventory::MemorizeItem(TheForest.Items.Item/EquipmentSlot)
+    IL_006c: ldarg.0
+    IL_006d: ldc.i4.0
+    IL_006e: call System.Boolean TheForest.Items.Inventory.PlayerInventory::IsSlotEmpty(TheForest.Items.Item/EquipmentSlot)
+    IL_0073: brtrue IL_0085
+    IL_0078: ldarg.2
+    IL_0079: brtrue IL_0085
+    IL_007e: ldarg.0
+    IL_007f: ldc.i4.0
+    IL_0080: call System.Void TheForest.Items.Inventory.PlayerInventory::MemorizeItem(TheForest.Items.Item/EquipmentSlot)
+    IL_0085: ldarg.0
+    IL_0086: call System.Void TheForest.Items.Inventory.PlayerInventory::StashLeftHand()
+    IL_008b: ldarg.0
+    IL_008c: ldc.i4.0
+    IL_008d: call System.Void TheForest.Items.Inventory.PlayerInventory::StashEquipedWeapon(System.Boolean)
+    IL_0092: ret
+
+
+# 1 match(es)

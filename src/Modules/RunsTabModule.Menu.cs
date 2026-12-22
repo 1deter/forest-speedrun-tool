@@ -101,25 +101,24 @@ namespace ForestOverlay.Modules
         }
 
 
+        // The menu field label: bold like the list it opens (author, 2026-12-20, T-1013).
+        private GUIStyle _mlabBold, _mlabBoldOn, _mlabBoldFrom, _mlabBoldOnFrom;
+        private GUIStyle MLabelStyle(bool open)
+        {
+            GUIStyle from = St(13, TextAnchor.MiddleLeft, CGrey), fromOn = St(13, TextAnchor.MiddleLeft, CAccent);
+            if (!ReferenceEquals(from, _mlabBoldFrom)) { _mlabBoldFrom = from; _mlabBold = new GUIStyle(from); _mlabBold.fontStyle = FontStyle.Bold; }
+            if (!ReferenceEquals(fromOn, _mlabBoldOnFrom)) { _mlabBoldOnFrom = fromOn; _mlabBoldOn = new GUIStyle(fromOn); _mlabBoldOn.fontStyle = FontStyle.Bold; }
+            return open ? _mlabBoldOn : _mlabBold;
+        }
+
         // A field's label and place; wraps to a new row when it would overflow (the boxes are 32 high, 12 apart).
         private float MField(ref float x, ref float y, float w, float fw, GUIContent label, float labelW, Dropdown dd)
         {
             if (x > 0f && x + fw > w) { x = 0f; y += DropdownMath.BoxH + 12f + _ddExtra; _ddExtra = 0f; }
-            WinPx.Label(new Rect(x, y, labelW, DropdownMath.BoxH), label, St(13, TextAnchor.MiddleLeft, dd.IsOpen ? CAccent : CGrey));
+            WinPx.Label(new Rect(x, y, labelW, DropdownMath.BoxH), label, MLabelStyle(dd.IsOpen));
             float at = x;
             x += fw + 30f;
             return at;
-        }
-
-        private string _startW_for; private float _startW_k = -1f, _startW;
-        private float StartWidth(string label)
-        {
-            if (_startW_for != label || _startW_k != WinPx.K)
-            {
-                _startW_for = label; _startW_k = WinPx.K;
-                _startW = WidthOf(label, St(17, TextAnchor.MiddleCenter, CAccent)) + 76f;
-            }
-            return _startW;
         }
 
         // ------------------------------------------------------------------
@@ -326,14 +325,10 @@ namespace ForestOverlay.Modules
                 float lx = lw - total;
                 Rect lr = new Rect(lx, ay, total, 24f);
                 bool lhot = Hover(lr);
-                if (Time.unscaledTime < _linkMsgUntil)
-                    T(Mathf.Max(0f, lw - 260f), ay, 260f, 24f, "Opening it in the browser...", 12, TextAnchor.MiddleRight, CGrey);
-                else
-                {
-                    T(lx, ay, _mLinkW, 24f, _mLink, 14, TextAnchor.MiddleRight, lhot ? CHover : CWhite);
-                    if (Repaint) ArrowUpRight(lx + _mLinkW + 5f, ay + 7f, lhot ? Col(CHover) : Col(CWhite));
-                    if (Click(lr)) OpenBoardPage(b, cat, diff);
-                }
+                // the link stays: the browser opening is the answer (T-1068)
+                T(lx, ay, _mLinkW, 24f, _mLink, 14, TextAnchor.MiddleRight, lhot ? CHover : CWhite);
+                if (Repaint) ArrowUpRight(lx + _mLinkW + 5f, ay + 7f, lhot ? Col(CHover) : Col(CWhite));
+                if (Click(lr)) OpenBoardPage(b, cat, diff);
             }
             DrawBoardStatus(ay + 24f + 4f, lw, b, d, empty);
             WinPx.EndGroup();
@@ -511,8 +506,12 @@ namespace ForestOverlay.Modules
             if (v.MeasK != WinPx.K) MeasurePick(v);
             float ln = Ln;
 
-            // one band: #rank NAME, the date (and the rank when set) grey at its right
-            DrawPickBand(rw, v.Band, v.BandAside, v.H1W);
+            // one band: #rank NAME, the date (and the rank when set) grey at its right; a sent run's state beside it (T-1010)
+            SentRun sent = ranked == null && v.IsOwn && _src != null ? _src.SentOf(run.AttemptId) : null;
+            if (sent != null) _src.WantStatus(run.AttemptId);
+            GUIContent state = sent == null || run.SrcUrl.Length > 0 ? null : sent.Status == SrcSend.Rejected ? RejectedWord
+                             : sent.Status == SrcSend.Waiting ? AwaitingWord : null;
+            DrawPickBand(rw, v.Band, v.BandAside, v.H1W, state, state == RejectedWord ? MenuRows.Red : MenuRows.Yellow);
 
             // columns: the first takes what the others leave; the gutter's room is kept on the right
             float tw = rw - MGut;
@@ -557,7 +556,11 @@ namespace ForestOverlay.Modules
                 ax += cwid + 26f;
             }
             float ww = WidthOf("WATCH", St(14, TextAnchor.MiddleLeft, CWhite)) + 4f;
-            if (Link(ax, ay, ww, 24f, "WATCH", 14, TextAnchor.MiddleLeft, CWhite))
+            bool wasW = GUI.enabled;
+            GUI.enabled = wasW && !cmpLocked;   // locked with COMPARE during a run: grey like it
+            bool watch = Link(ax, ay, ww, 24f, "WATCH", 14, TextAnchor.MiddleLeft, cmpLocked ? CGrey : CWhite);
+            GUI.enabled = wasW;
+            if (watch)
             {
                 _pickMsg = "Watch is not in this version yet.";
                 Ctx.Log.LogInfo("Runs tab: Watch clicked - not available yet.");
@@ -566,15 +569,18 @@ namespace ForestOverlay.Modules
             // the speedrun.com row's ranked run back, or this tool run's own speedrun.com page
             if (ranked != null) SrcAction(ref ax, ay, 14, ShowRankedLabel, ranked, false);
             else if (run.SrcUrl.Length > 0) SrcAction(ref ax, ay, 14, SrcLinkLabel, run, true);
+            else if (v.IsOwn) SendAction(ref ax, ay, run, cat, sent);
 
             // the status row: a note, or the own runs' read state
-            string note = cmpLocked && !v.IsOwn ? "Compare and Watch: after this run." : _pickMsg;
-            if (note.Length == 0 && comparing)
+            // "Compare and Watch: after this run." stands once, beside Compare to (check 23b), not here again
+            string note = _pickMsg;
+            if (note.Length == 0 && comparing && !cmpLocked)   // locked: this run is already racing it
             {
                 if (_raceFor != run.AttemptId) { _raceFor = run.AttemptId; _raceNote = "THE NEXT RUN RACES " + (run.Name ?? "").ToUpperInvariant() + "."; }
                 note = _raceNote;
             }
-            if (note.Length == 0) note = OwnLoading ? "Reading the saved runs..." : OwnFailed(_board.CategoryId) ? "The saved runs could not be read (see the log)." : "";
+            if (note.Length == 0 && state == RejectedWord) note = _sendOffNote ? OffNote(sent.Reason) : sent.Reason;   // the moderator's reason (T-1010)
+            if (note.Length == 0) note = OwnLoading ? "Reading the saved runs..." : OwnFailed(_board.CategoryId) ? "Saved runs not loaded." : "";
             if (note.Length > 0) DimText(0, ay + 30f, rw, note);
             WinPx.EndGroup();
         }
@@ -616,14 +622,102 @@ namespace ForestOverlay.Modules
         // The picked run's heading band: #rank NAME at the left, the date (and the rank when set) grey at the right.
         private static void DrawPickBand(float rw, GUIContent head, GUIContent aside, float asideW)
         {
+            DrawPickBand(rw, head, aside, asideW, null, MenuRows.Grey);
+        }
+
+        // `state`: a sent run's state on speedrun.com in its colour, before the date (T-1010, mock WAITING / REJECTED).
+        private static void DrawPickBand(float rw, GUIContent head, GUIContent aside, float asideW, GUIContent state, Color stateColour)
+        {
             Rect band = new Rect(0f, HeadBandY, rw, MenuRows.BandH);
             MenuRows.Fill(band, MenuRows.BandFill);
             float aw = aside.text.Length > 0 ? asideW + 14f : 0f;
+            float right = band.xMax - MenuRows.BandPad;
+            if (state != null)
+            {
+                // the mock's order: the name, the date, then the state at the end
+                float sw = MenuRows.Width(state, MenuRows.BandSize, true) + 2f;
+                MenuRows.Text(new Rect(right - sw, band.y, sw, band.height), state, MenuRows.BandSize, TextAnchor.MiddleRight, stateColour, true);
+                right -= sw + 14f;
+                aw += sw + 14f;
+            }
             MenuRows.Text(new Rect(band.x + MenuRows.BandPad, band.y, Mathf.Max(0f, band.width - MenuRows.BandPad * 2f - aw), band.height), head,
                           MenuRows.BandSize, TextAnchor.MiddleLeft, MenuRows.White, true);
-            if (aw > 0f)
-                MenuRows.Text(new Rect(band.xMax - MenuRows.BandPad - asideW - 2f, band.y, asideW + 2f, band.height), aside,
+            if (aside.text.Length > 0)
+                MenuRows.Text(new Rect(right - asideW - 2f, band.y, asideW + 2f, band.height), aside,
                               MenuRows.BandSize, TextAnchor.MiddleRight, MenuRows.Grey, true);
+        }
+
+        // --- the speedrun.com send of an own run (T-1010; mock T-1010.html rev 2, LATER, RUNS TAB) ---
+
+        private SrcSendModule _src;
+        private static readonly GUIContent AwaitingWord = new GUIContent("AWAITING VERIFICATION"), RejectedWord = new GUIContent("REJECTED");
+        private const string SendSrcLabel = "SEND TO SPEEDRUN.COM", SendAgainLabel = "SEND AGAIN";
+        private SrcSendModule.RunToSend _sendRun;
+        private bool _sendOffNote;
+        private const string SendOffTail = " - SEND AGAIN: Settings > General, speedrun.com.";
+        private string _offNoteFor, _offNote = "";
+
+        // the reason and where the send is switched on, built when the reason changes (no string per draw)
+        private string OffNote(string reason)
+        {
+            if (!ReferenceEquals(reason, _offNoteFor)) { _offNoteFor = reason; _offNote = (reason ?? "") + SendOffTail; }
+            return _offNote;
+        }
+
+        // A run not sent yet: SEND TO SPEEDRUN.COM; waiting: its page; rejected: SEND AGAIN (the box with the old link).
+        private void SendAction(ref float ax, float ay, CategoryRun run, RunCategory cat, SentRun sent)
+        {
+            _sendOffNote = false;
+            if (_src == null || cat == null) return;
+            bool valid = run.Verdict.Length == 0 || run.Verdict == "green" || run.Verdict == "approved";
+            if (sent != null && sent.Status != SrcSend.Rejected)
+            {
+                string url = SrcSend.RunPage(sent.SrcRunId, sent.Weblink);
+                if (LinkOut(ref ax, ay, OpenSrcLabel))
+                {
+                    Ctx.Log.LogInfo("Runs tab: the sent run opened on speedrun.com - " + url + ".");
+                    try { Application.OpenURL(url); }
+                    catch (Exception ex) { Ctx.Log.LogWarning("Runs tab: the sent run not opened - " + ex.Message); }
+                }
+                return;
+            }
+            if (!_src.Offers(cat.Source, valid))
+            {
+                // a rejected run with the send off: say why SEND AGAIN is missing (ux T-1010 #3)
+                if (sent != null && _pickMsg.Length == 0) _sendOffNote = true;
+                return;
+            }
+            string label = sent != null ? SendAgainLabel : SendSrcLabel;
+            float lw = WidthOf(label, St(14, TextAnchor.MiddleLeft, CWhite)) + 4f;
+            if (Link(ax, ay, lw, 24f, label, 14, TextAnchor.MiddleLeft, CWhite))
+            {
+                if (_sendRun == null || _sendRun.AttemptId != run.AttemptId)
+                    _sendRun = new SrcSendModule.RunToSend
+                    {
+                        AttemptId = run.AttemptId,
+                        Source = cat.Source ?? "",
+                        Category = cat.Name ?? "",
+                        Difficulty = cat.Difficulty != "any" && cat.Difficulty.Length > 0 ? char.ToUpperInvariant(cat.Difficulty[0]) + cat.Difficulty.Substring(1) : "",
+                        TimerMs = run.TimerMs,
+                        Time = RunsBoard.Time(run.TimerMs),
+                        Day = run.SetDay,
+                    };
+                _src.Open(_sendRun, false);
+            }
+            ax += lw + 26f;
+        }
+
+        // An action with the up-right arrow (it opens a page in the browser); true on a click.
+        private bool LinkOut(ref float ax, float ay, string label)
+        {
+            GUIStyle st = St(14, TextAnchor.MiddleLeft, CWhite);
+            float lw = WidthOf(label, st) + 4f;
+            Rect r = new Rect(ax, ay, lw + 14f, 24f);
+            bool hot = Hover(r);
+            T(ax, ay, lw, 24f, label, 14, TextAnchor.MiddleLeft, hot ? CHover : CWhite);
+            if (Repaint) ArrowUpRight(ax + lw + 2f, ay + 7f, hot ? Col(CHover) : Col(CWhite));
+            ax += lw + 14f + 26f;
+            return Click(r);
         }
 
         private static float SumTo(float[] a, int upTo)

@@ -190,22 +190,43 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   (a `Skip` button-down through a `TheForest.Utils.Input.GetButtonDown`
   postfix, only until the cutscene took it); the crash and wake-up at
   `timeScale` 10 until control (FpCharacter on, inventory in World
-  view). Hidden: a black cover (the plugin's OnGUI, under the HUD) from
+  view). Hidden: a cover (the plugin's OnGUI, under the HUD; drawn as the
+  game's loading screen from its own logo texture and font - the logo
+  grey with its lit part sweeping in as the start goes (the game's own
+  load progress while it loads, real time against the last start's
+  lengths for the hop and the opening; `Data/LoadingSweep`), LOADING
+  pulsing, `Game/LoadingLook` + `Data/LoadingLayout`,
+  T-0949; black if the logo is not found) from
   the click over the hop to the title and over the whole game scene
-  until control - the title's own loading screen shows between; the
+  until control, the title's own loading screen included (only shown
+  between when the logo is not found); the
   game's own loading screen object is never held (birds and three other
   readers wait on it). Mouse look reads 0 while the cover is up (a
   `TheForest.Utils.Input.GetAxis` postfix, only `Mouse X` / `Mouse Y`,
   T-0947: a mouse moved under it turned the camera the runner got at
-  control). At control the game's slot is set to none, as a
+  control), and Esc's button-down reads false (T-0949: it opened the
+  pause menu behind the loading screen and hung the start). At control
+  the runner is given the plane axe by the game's own call, as a
+  category save's load gives it (T-1061, decisions.md *Answers
+  2026-12-21*; the log's `plane axe given (item 80, ...)`, or `plane axe
+  NOT given (<why>)` with a warning - the start goes on and the axe is
+  still in the plane; quiet as the load is: the game's "plane axe
+  collected" line is skipped for that one call, a prefix on
+  `HudGui.ToggleGotItemHud`, and the 100% list's pick-up notice takes
+  the axe as its baseline through `RestoreClock`), and the game's slot is set to none, as a
   preset load does (a New Game keeps the slot the menu last used): a
   save in the run asks for a slot, and picking one that holds a save
   asks before overwriting. Silent: FMOD's master channel group muted from
   the click to control; sounds started during the fast-forward are put
   where a 1x run has them (`Game/CutsceneAudio`). The hash (the report's
   start state) is SHA-256 of `newgame <D> <spawn> mechanism <n>`
-  (`RunPreset.NewGameMechanism`, raised when the skip or fast-forward
-  changes). Log `New game start: ...` (the pick `index n of 12,
+  (`RunPreset.NewGameMechanism`, raised when the skip, the fast-forward
+  or what the start gives changes; 7 since the plane axe, T-1061). The
+  site judges a report's hash at every view against
+  `RunPreset.AcceptedMechanisms`: 7, and 6 too - the same world, the axe
+  taken by hand - so a run from v0.24.486 or older keeps its green line
+  with "Earlier tool version: the start did not give the plane axe."
+  Mechanisms 1-5 read red, as they did before. Log `New game start: ...` (the pick `index n of 12,
   crashSite n, the skipped draw made`; `control after N s (fast-forward
   N s real time, N frames); clock <s since the level load> s, time of day
   <degrees>; Health 28, Energy 10, at x, y, z; muted N frames; slot <was>
@@ -518,6 +539,30 @@ still read and are checked with their four; new logs start
 what the site received, on time" and that a moderator compares a
 record's path and events with the video (T-0479).
 
+**The performance summary** (T-0953, `src/Data/PerfSummary` / `PerfSampler`,
+`Core/PerfFeed`): with the runner's send answer yes and `[Site]
+SendPerformance` on (the default; the first-start box's "Performance data" row beside the send
+question and Settings > General "Performance data", one declaration; for a
+runner who answered the send question before that row, a one-time notice,
+`ToldPerformance`, shown at the title screen or when a run's summary is
+queued, never while a run clock or attempt is running; a send waits for it,
+`PerfSummary.NoticeDue`; answering the box sets the flag), an attempt's log ends with
+`[perf]` and its `perf` lines (frame time by area and split, a 1 ms
+histogram per area, every hitch (a frame over `[Site] PerfHitchRatio` (2.5) x the median of the last ~2 s and `PerfHitchMinMs` (4) above it) with its
+place and cause, loads, GCs, the PC and settings; past 500 hitch rows the
+rest are folded into `perf.burst` aggregates (256 at most; past that only a `perf.overflow` tally, no span), not dropped).
+T-0967 adds where the main thread's time went: `perf.phase|<area>|<frames>|<wait ms>|<physics ms>|<scripts ms>|<render ms>|<physics-step frames>`
+(and `perf.splitphase|<row>|...`) summed over each area / split row's frames, and a trailing `|<phase>` (wait / physics / scripts / render,
+left off when unknown) on `perf.hitch` rows and on `perf.burst` aggregates (the biggest part of the burst's worst frame). The split of a
+frame is `Data/FrameTimeline`'s last finished frame's work (start-to-Update, Update to LateUpdate, render submission and OnGUI) plus the
+wait at present AFTER it, which is the wait of the frame in progress; `Core/PerfFeed` reads it in that frame's update, where the engine's
+delta time is the same stretch (start of frame N to start of N+1), so the four parts add up to it and a hitch caused by the GPU is
+charged `wait` on its own frame. "physics" on a frame with a physics step is the whole start-to-Update stretch: physics, FixedUpdates and
+the game's scripts that run before ours (no mark tells them apart). `FrameTimer` runs from the run file (`Plugin.Awake`), read-only. Older readers skip the lines and the extra field; version stays 1. It follows the report,
+is not folded into the chain and the site's `Replay.Perf` holds it; a log
+without it reads as before. The line format is in the header of
+`Data/PerfSummary.cs`; the same lines end a finished run's `.run` text.
+
 **What the site knows that a cheater cannot make up**: the nonce (random,
 given when the attempt starts, so no code can be computed before then)
 and its own clock for every checkpoint (the head after a step, about once
@@ -554,7 +599,7 @@ closing; the code box, `[RunMode] CodeX / CodeY / CodeSize`, drawn by
 `DrawScreenAlways` - shown with F5's overlay hidden too, and over a
 loading screen and the title screen while an attempt is open (between
 attempts and after a finish nothing shows there), never under
-the new-game start's black cover: `ModuleHost.Shows(HudPiece.RunCode)`,
+the new-game start's cover: `ModuleHost.Shows(HudPiece.RunCode)`,
 T-0604, T-0779; a valid run shows the code alone, no run number - a
 flagged one NOT VALID and its reason under it),
 `Modules/RunUploadModule.Attempts` (the nonce request, tried ~25 s; the
@@ -1075,7 +1120,7 @@ target is `Hook<...>` in a dynamic method; every patch owned by a
      `GameSetup.IsNewGame`; draws its section at the top of the Runs tab.
    - `Game/RunIntegrity` + `Data/RunReport` (tested): the report, written to
      `config/ForestOverlay/run-reports/attempt-<time>.txt`.
-   - Locked: Go, F7 / Restart, savestate capture and restore, freecam,
+   - Locked: Go, F7 / Restart, savestate capture and restore, freecam, noclip, fullbright,
      aerial capture, death revive, god mode, no blood / stagger, item caps,
      logs in the inventory, fast building. The test bridge stays usable but flags the attempt.
    - The report covers: the Assembly-CSharp hash against the Steam build,

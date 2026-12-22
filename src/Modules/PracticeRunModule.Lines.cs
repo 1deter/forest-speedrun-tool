@@ -57,14 +57,13 @@ namespace ForestOverlay.Modules
         private float _lineOpacityNow = -1f, _lineAheadNow = -1f, _replayOpacityNow = -1f, _lineWidthNow = -1f;   // < 0 = the config's value
         private float _lineWriteAt;
 
-        private static readonly GUIContent TextGhost = new GUIContent("Ghost");
         private static readonly GUIContent TipGhost = new GUIContent(
-            "Where the comparison run was at this run's time, in pink. The replay camera always shows it.");
+            "Where the comparison run was at this run's time. The replay camera always shows it.");
         private static readonly GUIContent TipReplayOpacity = new GUIContent(
             "The ghost, the replay's buildings and markers, and the comparison line while you watch it.");
         private static readonly GUIContent TipLineOpacity = new GUIContent("This run's line, the comparison's and the red one.");
         private static readonly GUIContent TipKeepDone = new GUIContent("On: the line of the run just finished stays drawn until the next run starts.");
-        private static readonly GUIContent TipOwnLive = new GUIContent("Off: this run's line is hidden while a run is going. The comparison line is unchanged.");
+        private static readonly GUIContent TipOwnLive = new GUIContent("Draw your own line as you run. Off: it is hidden until the run ends.");
         private static readonly GUIContent TipLineWidth = new GUIContent("How thick the run lines and the ghost are drawn, in pixels on a 1080p screen.");
 
         private float LineOpacity { get { return _lineOpacityNow >= 0f ? _lineOpacityNow : _lineOpacity.Value; } }
@@ -75,12 +74,12 @@ namespace ForestOverlay.Modules
         private void InitLineOptions(ModuleContext ctx)
         {
             _lineOpacity = ctx.Config.Bind("Runs", "RunLineOpacity", 0.9f, "Run lines (this run's, the comparison's, the red one), 0.1 (faint) to 1 (solid).");
-            // Defaults from the settings they split off (T-0253): the ghost
-            // was drawn with the run lines and at their opacity.
+            // Its default from the setting it split off (T-0253). The opacity's
+            // is whole: the figure is the player's own model, one to one (T-0979).
             _ghostCfg = ctx.Config.Bind("Runs", "Ghost", _showLinesCfg.Value,
                 "Draw the comparison run's ghost during a run (the replay camera always shows it).");
-            _replayOpacity = ctx.Config.Bind("Runs", "ReplayOpacity", _lineOpacity.Value,
-                "The ghost, the replay's buildings and markers, and the comparison line while the replay camera plays, 0.1 (faint) to 1 (solid).");
+            _replayOpacity = ctx.Config.Bind("Runs", "ReplayOpacity", 1f,
+                "The ghost, the replay's buildings and markers, and the comparison line while the replay camera plays, 0.1 to 1. Below 1 the ghost and the finished buildings are tinted blue, the rest is fainter.");
             _lineAheadOn = ctx.Config.Bind("Runs", "RunLineAheadOnly", false,
                 "Draw only the next RunLineAheadSeconds of the comparison line, from where its ghost is.");
             _lineAhead = ctx.Config.Bind("Runs", "RunLineAheadSeconds", 5f, "How far ahead the comparison line reaches with RunLineAheadOnly (1-60 s).");

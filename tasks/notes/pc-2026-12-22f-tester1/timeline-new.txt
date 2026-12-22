@@ -1,0 +1,58 @@
+== fall0.3
+   0.37 s: clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5.00 isExplode=False down=False dmgFSM="startState" fpOn=True L1=1.00 L2=0.00 L3=0.00 L4=1.00 vel=(0, 0, 0) pos=(428.0, 78.4, -3.9)
+   0.89 s: pos=(428, 78.4, -4)
+  log: place: done in 141 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+  log: place: done in 291 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ...  hard landing ended, screen blood cleared (as a load) 
+== fall0.8
+   0.83 s: clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5.00 isExplode=False down=False dmgFSM="startState" fpOn=True L1=1.00 L2=0.00 L3=0.00 L4=1.00 vel=(0, 0, 0) pos=(428.0, 78.4, -3.9)
+   1.25 s: pos=(428, 78.4, -4)
+  log: place: done in 168 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+  log: place: done in 182 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ...  hard landing ended, screen blood cleared (as a load) 
+== fall1.2
+   1.23 s: clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5.00 isExplode=False down=False dmgFSM="startState" fpOn=True L1=1.00 L2=0.00 L3=0.00 L4=1.00 vel=(0, 0, 0) pos=(428.0, 78.4, -3.9)
+   1.65 s: pos=(428, 78.4, -4)
+  log: place: done in 179 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+  log: place: done in 182 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ...  hard landing ended, screen blood cleared (as a load) 
+== bomb0.2
+   0.23 s: clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5.00 isExplode=False down=False dmgFSM="startState" fpOn=True L1=1.00 L2=1.00 L3=0.00 L4=1.00 vel=(0, -1.3, 0) pos=(424.1, 78.4, -7.1)
+   0.32 s: vel=(0, -3.4, 0) pos=(424.1, 78.2, -7.1)
+   0.40 s: vel=(-0.6, -0.2, 0.6) pos=(424.1, 78.1, -7.1)
+   0.65 s: vel=(0, 0, 0) pos=(428, 78.4, -4)
+  log: place: done in 177 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+  log: place: done in 176 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ...  knockback ended, hit reaction ended, walk speed back, view shake ended, screen blood cleared (as a load), ended attack state 'gotHit' 
+== bomb0.7
+   0.73 s: clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5.00 isExplode=False down=False dmgFSM="startState" fpOn=True L1=1.00 L2=1.00 L3=0.00 L4=1.00 vel=(0, -1.3, 0) pos=(424.0, 78.4, -7.0)
+   0.81 s: vel=(0, -3.4, 0) pos=(424.0, 78.2, -7.0)
+   0.89 s: vel=(-0.8, -0.3, 0.6) pos=(424.0, 78.0, -7.0)
+   1.15 s: vel=(0, 0, 0) pos=(428, 78.4, -4)
+  log: place: done in 241 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+  log: place: done in 179 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ...  knockback ended, hit reaction ended, view shake ended, screen blood cleared (as a load), ended attack state 'resetDelayLyr2' 
+== hit0.1
+   0.14 s: clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5.00 isExplode=False down=False dmgFSM="startState" fpOn=True L1=1.00 L2=0.00 L3=0.00 L4=1.00 vel=(0, 0, 0) pos=(428, 78.4, -4)
+  log: place: done in 214 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+  log: place: done in 215 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ...  hit reaction ended, view shake ended, screen blood cleared (as a load), ended attack state 'gotHit' 
+== hit0.3
+   0.34 s: clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5.00 isExplode=False down=False dmgFSM="startState" fpOn=True L1=1.00 L2=-0.03 L3=0.00 L4=1.00 vel=(0, 0, 0) pos=(428, 78.4, -4)
+   0.45 s: L2=0.00
+  log: place: done in 223 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+  log: place: done in 220 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ...  hit reaction ended, view shake ended, screen blood cleared (as a load), ended attack state 'resetDelayLyr2' 
+== bomb3
+   3.04 s: clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5.00 isExplode=False down=False dmgFSM="startState" fpOn=True L1=1.00 L2=1.00 L3=0.00 L4=1.00 vel=(0, -0.0, 0) pos=(424.6, 78.1, -6.1)
+   3.16 s: vel=(0, 0, 0)
+   3.45 s: pos=(428, 78.4, -4)
+  log: place: done in 215 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+  log: place: done in 220 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ...  knockback ended, hit reaction ended, screen blood cleared (as a load), ended attack state 'resetDelayLyr2' 
+== block0.1
+   0.14 s: clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5.00 isExplode=False down=False dmgFSM="startState" fpOn=True L1=1.00 L2=-0.02 L3=0.00 L4=1.00 vel=(0, 0, 0) pos=(428, 78.4, -4)
+   0.25 s: L2=0.00
+  log: place: done in 224 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+  log: place: done in 217 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ...  hit reaction ended, view shake ended, screen blood cleared (as a load), ended attack state 'gotHit' 
+== block0.3
+   0.34 s: clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5.00 isExplode=False down=False dmgFSM="startState" fpOn=True L1=1.00 L2=0.05 L3=0.00 L4=1.00 vel=(0, 0, 0) pos=(428, 78.4, -4)
+   0.44 s: L2=0.00
+  log: place: done in 201 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+  log: place: done in 205 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ...  hit reaction ended, view shake ended, screen blood cleared (as a load), ended attack state 'resetDelayLyr2' 
+== none0
+   0.05 s: clamp=1 CanJump=True jumpLand=False cool=False walk=6.5 run=13.5 look=5.00 isExplode=False down=False dmgFSM="startState" fpOn=True L1=1.00 L2=0.00 L3=0.00 L4=1.00 vel=(0, 0, 0) pos=(428, 78.4, -4)
+  log: place: done in 224 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 
+  log: place: done in 222 ms, identifiers 237 -> 237, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems  ... 

@@ -17,7 +17,8 @@ namespace ForestOverlay.Core
     //     the caller's label takes LabelTint (the menu's yellow while open);
     //   - the pick turns grey on the row's value with a yellow caret after it;
     //     typed letters replace it and narrow the list, matched letters yellow
-    //     (every list, short ones too); arrows + Enter or a click choose; the
+    //     (every list but a NoFilter one, the game's tint list: no caret, no letters, T-0997);
+    //     arrows + Enter or a click choose; the
     //     pick and the choices taken elsewhere (SetTaken) are not offered; a
     //     list with nothing to offer shows no chevron and does not open (a
     //     FreeText list still opens: it takes a new value);
@@ -74,7 +75,9 @@ namespace ForestOverlay.Core
         private readonly GUIContent _freeHint = new GUIContent("");
         private readonly GUIContent _keepHint = new GUIContent("ENTER KEEPS IT");
         private int _shownSlots;         // the slots the page was last scrolled to show (BlockFrame.Show)
+        private Rect _rowScreen;         // the open row in screen points, for TakeKeys's click-out
         private Rect _listScreen;        // the open list in screen points, for BeginFrame's wheel
+        private Rect _besideScreen;      // Beside in screen points, for TakeKeys
         private Vector2 _lastScreenMouse;
         private static float _wheel;     // the wheel BeginFrame took over the open list
         private GUIContent[] _group = new GUIContent[0];   // a choice's group, grey at its right while letters are typed
@@ -109,6 +112,11 @@ namespace ForestOverlay.Core
         /// (hover colours, tooltips) nor the keys; the pages check this.
         public static bool AnyOpen { get { return _open != null; } }
 
+        /// Controls beside the open list (the page's units, empty: none) that take their own press: a
+        /// press there neither closes the list nor is used, so they act on the first click and do not
+        /// move under it (Edit HUD's profile actions). Not for a page that calls BeginFrame.
+        public Rect Beside;
+
         /// The widest the value may be, 0 = no cap: a longer one is cut at its left.
         public float MaxWidth;
 
@@ -122,6 +130,9 @@ namespace ForestOverlay.Core
         /// A list of the game's items: spread-letter matches go once one holds the letters together (T-0863).
         public bool Tight { get { return _pick.Tight; } set { _pick.Tight = value; } }
         private string _typedPick;
+
+        /// A plain pick list: typing does not filter it (a short fixed list, T-0997).
+        public bool NoFilter { get { return _pick.NoFilter; } set { _pick.NoFilter = value; } }
 
         /// A FreeText list's row while the letters match no choice: what Enter will do (upper
         /// case, e.g. "ENTER MAKES A NEW GROUP"). Mock T-0712-practice.html new2.
@@ -273,8 +284,18 @@ namespace ForestOverlay.Core
         public static void TakeKeys()
         {
             Event e = Event.current;
-            if (_open == null || e == null || e.type != EventType.KeyDown) return;
+            if (_open == null || e == null) return;
             if (_open._drawnFrame < Time.frameCount - 1) return;   // its page is gone; BeginFrame closes it
+            if (e.type == EventType.MouseDown)
+            {
+                // a press anywhere that is neither the row nor its list closes it - the window's margin
+                // left of the page included, which no page's own press check reaches (T-1013)
+                Vector2 p = GUIUtility.GUIToScreenPoint(e.mousePosition);
+                if (DropdownMath.PressCloses(_open._listScreen.Contains(p), _open._rowScreen.Contains(p), _open._besideScreen.Contains(p)))
+                { CloseAll(); e.Use(); }
+                return;
+            }
+            if (e.type != EventType.KeyDown) return;
             _open.Key(e);
         }
 
@@ -284,6 +305,7 @@ namespace ForestOverlay.Core
         {
             KeyCode k = e.keyCode;
             if (k == KeyCode.Escape) return;
+            MenuRows.CaretKey();   // the caret shows solid while keys come, then blinks (T-1013)
             bool ctrl = e.control || e.command;
             ListKey lk = ListKey.None;
             if (k == KeyCode.UpArrow) lk = ListKey.Up;
@@ -300,12 +322,24 @@ namespace ForestOverlay.Core
             e.Use();
         }
 
+        /// Opens this list on `selected` (the pick it leaves out): for a list opened before its
+        /// row's Draw has run this frame, whose last Draw may have been another row's (one
+        /// shared list for the game's option rows: the first open listed the pick, a later
+        /// one left out the previous row's pick; PC tester, T-1030).
+        public void Open(int selected)
+        {
+            if (IsOpen) return;
+            _selected = selected;
+            Open();
+        }
+
         /// Opens this list now (what a click on its row does).
         public void Open()
         {
             if (IsOpen) return;
             _open = this;
             _clickSeen = false;
+            MenuRows.CaretKey();
             _wheel = 0f;
             _pick.Open(Adding ? -1 : _selected);
             _shownSlots = -1;
@@ -360,7 +394,8 @@ namespace ForestOverlay.Core
             bool hot = offers && GUI.enabled && !AnyOpen && row.Contains(WinPx.Mouse);
             bool dim = DimEmpty && _selected < 0;
             Color tint = !GUI.enabled || dim ? MenuRows.Grey : hot ? MenuRows.Hover : MenuRows.White;
-            Tinted(new Rect(vx, row.y, right - side - ChevronGap - vx, row.height), _value, _inValue, tint);
+            float room = right - side - ChevronGap - vx;
+            Tinted(new Rect(vx, row.y, room, row.height), Fitted(_value, room), _inValue, tint);
             if (offers) Chevron.Draw(right - side * 0.5f, row.y + row.height * 0.5f, side, GUI.enabled ? (hot ? MenuRows.Hover : MenuRows.Grey) : MenuRows.Faint, ChevronDir.Down);
         }
 
@@ -371,13 +406,21 @@ namespace ForestOverlay.Core
             int slots = _pick.Slots;
             bool scrolls = _pick.Scrolls;
             float listTop = ListTop(row);
-            Rect list = new Rect(row.x - BandPad, listTop, row.width + BandPad, slots * h);
+            // the lit band hangs BandPad left of the text; a row at the page's edge has no room for it, so
+            // the text moves in by what is missing and the band starts at the edge (T-1013)
+            float shift = DropdownMath.TextShift(row.x, BandPad);
+            float tx = row.x + shift;
+            Rect list = new Rect(row.x - BandPad + shift, listTop, row.width + BandPad - shift, slots * h);
             MenuRect = list;
             float barRoom = scrolls ? FlatBar.Width + 6f : 0f;
             // in screen points for BeginFrame's wheel (it runs in the page's group, maybe not this one)
             float px = WinPx.K;
             Vector2 s0 = GUIUtility.GUIToScreenPoint(new Vector2(list.x * px, list.y * px));
             _listScreen = new Rect(s0.x, s0.y, list.width * px, list.height * px);
+            Vector2 r0 = GUIUtility.GUIToScreenPoint(new Vector2(row.x * px, row.y * px));
+            _rowScreen = new Rect(r0.x, r0.y, row.width * px, row.height * px);
+            Vector2 b0 = GUIUtility.GUIToScreenPoint(new Vector2(Beside.x * px, Beside.y * px));
+            _besideScreen = new Rect(b0.x, b0.y, Beside.width * px, Beside.height * px);
             // opened, or grown as letters are typed: a block-scrolled page shows the row and the whole list (I-0194)
             if (slots > _shownSlots && e != null && e.type == EventType.Repaint)
             {
@@ -389,7 +432,7 @@ namespace ForestOverlay.Core
             bool pressed = false;
             Vector2 click = Vector2.zero;
             if (_clickSeen) { _clickSeen = false; pressed = true; click = ClickHere(); }
-            else if (e != null && e.type == EventType.MouseDown) { pressed = true; click = WinPx.Mouse; }
+            else if (e != null && e.type == EventType.MouseDown && !Beside.Contains(WinPx.Mouse)) { pressed = true; click = WinPx.Mouse; }
             else if (e != null && e.rawType == EventType.MouseDown && e.type == EventType.Used) { CloseAll(); return -1; }   // taken by a control above: outside
             if (pressed)
             {
@@ -444,19 +487,19 @@ namespace ForestOverlay.Core
                 {
                     // a FreeText list says what Enter does with the letters (mock new2: ENTER KEEP)
                     GUIContent none = !FreeText ? _noMatch : _pick.TypedIsPick || _freeHint.text.Length == 0 ? _keepHint : _freeHint;
-                    Tinted(new Rect(row.x, r.y, textR - row.x, h), none, _inRow, MenuRows.Grey);
+                    Tinted(new Rect(tx, r.y, textR - tx, h), none, _inRow, MenuRows.Grey);
                     continue;
                 }
                 if (_items[it].Header)
                 {
-                    Tinted(new Rect(row.x, r.y + 3f, textR - row.x, h - 3f), _text[it], _inHead, MenuRows.Grey);
+                    Tinted(new Rect(tx, r.y + 3f, textR - tx, h - 3f), _text[it], _inHead, MenuRows.Grey);
                     continue;
                 }
                 // On a FreeText list the list's own best match is not banded: Enter keeps the
                 // letters then, so only a row the runner lit looks lit (T-0774 checker).
                 bool on = rowIx == lit && (!FreeText || _pick.UserLit);
                 if (on && e != null && e.type == EventType.Repaint) MenuRows.Fill(r, new Color(1f, 1f, 1f, 0.08f));
-                float cx = Chip(it, row.x, r.y, h);
+                float cx = Chip(it, tx, r.y, h);
                 Rect tr = new Rect(cx, r.y, textR - cx, h);
                 if (typed && !_pick.Plain(it))
                 {
@@ -464,8 +507,12 @@ namespace ForestOverlay.Core
                     if (!ReferenceEquals(_rich[it].text, s)) _rich[it].text = s;
                     WinPx.Label(tr, _rich[it], on ? _inRichOn : _inRichOff);
                 }
-                else WinPx.Label(tr, _text[it], on ? _inRowOn : _inRow);
                 GUIContent mk = _mark[it].text.Length > 0 ? _mark[it] : typed ? _group[it] : null;
+                if (!(typed && !_pick.Plain(it)))
+                {
+                    float markW = mk != null && mk.text.Length > 0 ? WinPx.CalcSize(_inMark, mk).x + MarkGap : 0f;
+                    WinPx.Label(tr, RowFitted(it, tr.width - markW, on ? _inRowOn : _inRow), on ? _inRowOn : _inRow);   // a long choice ends in "..." (T-1144)
+                }
                 if (mk != null && mk.text.Length > 0) WinPx.Label(tr, mk, _inMark);
             }
             if (scrolls)
@@ -482,20 +529,79 @@ namespace ForestOverlay.Core
             GUIContent c = typed ? _typed : Adding ? GUIContent.none : _value;
             float vw = c == GUIContent.none ? 0f : ValueWidth(c);
             float right = row.xMax - Edge - CaretW;
-            float vx = Adding ? row.x : Mathf.Max(row.x, right - vw);
+            float addX = row.x + DropdownMath.TextShift(row.x, BandPad);   // the typed line starts where the list's text does
+            float vx = Adding ? addX : Mathf.Max(row.x, right - vw);
             if (MaxWidth > 0f && !Adding && vw > MaxWidth) vx = right - MaxWidth;
-            float vr = Adding ? Mathf.Min(row.x + vw, right) : right;
+            float vr = Adding ? Mathf.Min(addX + vw, right) : right;
             _box = new Rect(vx, row.y, row.xMax - Edge - vx, row.height);
             if (e == null || e.type != EventType.Repaint) { BlockFrame.Note(row); return; }
-            if (c != GUIContent.none) Tinted(new Rect(vx, row.y, vr - vx, row.height), c, _inValue, typed ? MenuRows.White : MenuRows.Grey);
             float ch = _size + 4f;
-            MenuRows.Fill(new Rect(vr + 2f, row.y + (row.height - ch) * 0.5f, Mathf.Max(MenuRows.Px, 1.5f), ch), MenuRows.Yellow);
+            // Ctrl+A selected the typed letters (T-0998): they sit on the selection tint until Backspace or a letter
+            if (typed && _pick.AllSelected) MenuRows.Fill(new Rect(vr - vw - 1f, row.y + (row.height - ch) * 0.5f, vw + 2f, ch), MenuRows.SelectionTint);
+            if (c != GUIContent.none) Tinted(new Rect(vx, row.y, vr - vx, row.height), typed ? c : Fitted(c, vr - vx), _inValue, typed ? MenuRows.White : MenuRows.Grey);
+            if (MenuRows.CaretOn && !_pick.NoFilter) MenuRows.Fill(new Rect(vr + 2f, row.y + (row.height - ch) * 0.5f, Mathf.Max(MenuRows.Px, 1.5f), ch), MenuRows.Yellow);
         }
 
         private string _typedFor, _emptyFor, _emptyUpper = "";
         private const float BandPad = 6f, CaretW = 6f, MarkGap = 12f;
 
         private float ValueWidth(GUIContent c) { return WinPx.CalcSize(_inValue, c).x; }
+
+        // The value as it fits `room`: itself, or cut with "..." (a capped row, MaxWidth: Edit HUD's
+        // profile name; PC tester 2026-12-22, T-1144). The cut is kept until the text or room changes.
+        private GUIContent Fitted(GUIContent c, float room)
+        {
+            if (c == null || string.IsNullOrEmpty(c.text) || ValueWidth(c) <= room + 0.5f) return c;
+            if (!ReferenceEquals(c.text, _cutFor) || Mathf.Abs(room - _cutRoom) > 0.5f || _cutSize != _size || _cutK != WinPx.K)
+            {
+                _cutFor = c.text;
+                _cutRoom = room;
+                _cutSize = _size;
+                _cutK = WinPx.K;
+                if (_textWidth == null) _textWidth = TextWidth;
+                _cut.text = TextCut.Ellipsis(c.text, room, _textWidth);
+            }
+            return _cut;
+        }
+
+        private float TextWidth(string t) { _measure.text = t; return ValueWidth(_measure); }
+
+        // A list row's text as it fits `room` in `style`: itself, or cut with "..." once per text / room
+        // (PC tester 2026-12-22: a long profile name in the open list was clipped, T-1144).
+        private GUIContent RowFitted(int it, float room, GUIStyle style)
+        {
+            GUIContent c = _text[it];
+            if (string.IsNullOrEmpty(c.text) || WinPx.CalcSize(style, c).x <= room + 0.5f) return c;
+            if (_rowCut.Length != _text.Length) { _rowCut = new GUIContent[_text.Length]; _rowCutRoom = new float[_text.Length]; _rowCutFor = new string[_text.Length]; }
+            if (_rowCut[it] == null) _rowCut[it] = new GUIContent("");
+            if (!ReferenceEquals(_rowCutFor[it], c.text) || Mathf.Abs(_rowCutRoom[it] - room) > 0.5f || _rowCutK != WinPx.K || _rowCutSize != _size)
+            {
+                if (_rowCutK != WinPx.K || _rowCutSize != _size) { for (int k = 0; k < _rowCutFor.Length; k++) _rowCutFor[k] = null; _rowCutK = WinPx.K; _rowCutSize = _size; }
+                _rowCutFor[it] = c.text;
+                _rowCutRoom[it] = room;
+                _rowStyle = style;
+                if (_rowWidth == null) _rowWidth = RowTextWidth;
+                _rowCut[it].text = TextCut.Ellipsis(c.text, room, _rowWidth);
+            }
+            return _rowCut[it];
+        }
+
+        private float RowTextWidth(string t) { _measure.text = t; return WinPx.CalcSize(_rowStyle, _measure).x; }
+
+        private GUIContent[] _rowCut = new GUIContent[0];
+        private float[] _rowCutRoom = new float[0];
+        private string[] _rowCutFor = new string[0];
+        private float _rowCutK;
+        private int _rowCutSize = -1;
+        private GUIStyle _rowStyle;
+        private System.Func<string, float> _rowWidth;
+
+        private readonly GUIContent _cut = new GUIContent(""), _measure = new GUIContent("");
+        private string _cutFor;
+        private float _cutRoom;
+        private int _cutSize = -1;
+        private float _cutK;
+        private System.Func<string, float> _textWidth;
 
         /// The thin chevron's side for a row `rowH` high (a row that draws its own closed value: the game's
         /// option rows, T-0780).
@@ -548,19 +654,32 @@ namespace ForestOverlay.Core
 
         // --- drawing ---------------------------------------------------------------
 
-        // An item with a picture (the ghost tint list, T-0710 / T-0722): the game's flat tilted swatch cube in the
-        // tint's colour, drawn by Core/CubeIcon (the ghost shader on a GUI quad followed the world's light).
-        private const float ChipW = 27f, ChipH = 24f, ChipGap = 8f;   // ChipH x CubeImage.Aspect wide
+        // An item with a picture (the ghost tint list, T-1030): a Texture the item carries (the game's swatch cube
+        // in the tint's colour, rendered by Game/TintPictures, alpha cleared round it), drawn ChipH tall at its own shape (both of the row's cubes: wide).
+        private const float ChipW = 28f, ChipH = 28f, ChipGap = 8f;
 
-        private float ChipRoom(int i) { return _items[i].Art is Color ? ChipW + ChipGap : 0f; }
+        private float ChipRoom(int i) { return ArtOf(i) != null ? ChipWidth(ArtOf(i)) + ChipGap : 0f; }
+
+        // A picture keeps its own shape at ChipH tall (both of the tint row's cubes side by side are wide).
+        private static float ChipWidth(Texture t) { return t.height > 0 ? Mathf.Max(ChipW, ChipH * t.width / t.height) : ChipW; }
+
+        private Texture ArtOf(int i)
+        {
+            Texture t = _items[i].Art as Texture;
+            return t != null ? t : null;   // a destroyed texture reads as none
+        }
 
         // Item i's picture at x, centred in a row of height h; returns where its text starts.
         private float Chip(int i, float x, float y, float h)
         {
-            object art = _items[i].Art;
-            if (!(art is Color)) return x;
-            CubeIcon.Draw(x, y + h * 0.5f, ChipH, (Color)art);
-            return x + ChipW + ChipGap;
+            Texture art = ArtOf(i);
+            if (art == null) return x;
+            if (Event.current != null && Event.current.type == EventType.Repaint)
+            {
+                float k = WinPx.K, side = Mathf.Round(ChipH * k), wide = Mathf.Round(ChipWidth(art) * k);
+                WinPx.DrawTexturePx(new Rect(Mathf.Round(WinPx.PxOf(x)), Mathf.Floor((y + h * 0.5f) * k - side * 0.5f + 0.5f), wide, side), art);
+            }
+            return x + ChipWidth(art) + ChipGap;
         }
 
         private static GUIStyle Label(int size, TextAnchor anchor, Color colour)

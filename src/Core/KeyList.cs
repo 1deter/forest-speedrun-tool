@@ -90,10 +90,7 @@ namespace ForestOverlay.Core
                 float ix = x + _xs[i], iy = y + _rows[i] * RowH + 1f;
                 Rect cap = new Rect(ix, iy, _capW[i], RowH - 4f);
                 GUI.color = Frame;
-                WinPx.DrawTexture(new Rect(cap.x, cap.y, cap.width, 1f), _white);
-                WinPx.DrawTexture(new Rect(cap.x, cap.yMax - 1f, cap.width, 1f), _white);
-                WinPx.DrawTexture(new Rect(cap.x, cap.y, 1f, cap.height), _white);
-                WinPx.DrawTexture(new Rect(cap.xMax - 1f, cap.y, 1f, cap.height), _white);
+                WinPx.Frame(cap, 1f, _white);   // no corner drawn twice (T-0962)
                 GUI.color = c;
                 WinPx.Label(new Rect(cap.x + CapPadX, cap.y, _capW[i], cap.height), _caps[i], _style);
                 WinPx.Label(new Rect(cap.xMax + CapGap, cap.y, _itemW[i] - _capW[i], cap.height), _words[i], _style);

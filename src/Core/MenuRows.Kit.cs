@@ -103,8 +103,17 @@ namespace ForestOverlay.Core
         // the top of the frame being drawn (BlockFrame): its first row draws no rule either (T-0900)
         private static float _pageTop = float.NaN;
 
-        /// A frame starts drawing with its first row at `y` (NaN: none is drawing).
-        public static void PageTop(float y) { _pageTop = y; }
+        /// A frame starts drawing with its first row at `y` (NaN: none is drawing). The last
+        /// band is forgotten with it: it was another frame's, in that frame's units (T-1049: a
+        /// page lost a row's rule where another page's band had ended).
+        public static void PageTop(float y) { _pageTop = y; ForgetBand(); }
+
+        /// The next row is under no band.
+        public static void ForgetBand() { _bandEndX = _bandEndY = float.NaN; }
+
+        /// A tab starts drawing, in its own units: no frame's top and no band end is left from
+        /// what drew before it, a tab with no BlockFrame included (Runs, Updates; T-1049).
+        public static void NewPage() { PageTop(float.NaN); }
 
         private static float Right(RowLook k) { return k.Edge; }
 
@@ -356,10 +365,15 @@ namespace ForestOverlay.Core
             bool empty = shown == null || shown.text.Length == 0;
             float caret = typing ? 5f : 0f;
             Rect tr = new Rect(r.x, r.y, r.width - caret, r.height);
+            if (typing && !empty && AllSelectedNow)
+            {
+                float sw = Width(shown, size, true);
+                Fill(new Rect(tr.xMax - sw - 1f, r.y + r.height * 0.5f - size * 0.7f, sw + 2f, size * 1.4f), SelectionTint);
+            }
             if (empty && !typing) Text(tr, DashText, size, TextAnchor.MiddleRight, off ? Faint : hot ? Hover : Grey, true);
             else if (!empty && quiet && !typing) Text(tr, shown, size, TextAnchor.MiddleRight, off ? Faint : hot ? Hover : Dim, false);
             else if (!empty) Text(tr, shown, size, TextAnchor.MiddleRight, off ? Faint : bad ? Red : hot ? Hover : White, true);
-            if (typing) Fill(new Rect(r.xMax - 2f, r.y + r.height * 0.5f - size * 0.6f, 2f, size * 1.2f), Yellow);
+            if (typing && CaretOn) Fill(new Rect(r.xMax - 2f, r.y + r.height * 0.5f - size * 0.6f, 2f, size * 1.2f), Yellow);
             return !off && !typing && Click(r);
         }
 
@@ -406,14 +420,45 @@ namespace ForestOverlay.Core
         /// hotkey fires on a typed letter (ModuleHost).
         public static bool TypingNow { get { return Time.frameCount - _typingFrame <= 1; } }
 
-        /// The typing keys of `edit` from this event: Enter, ESC, Backspace and letters, each used.
+        private static float _caretKeyAt;
+        private static CaretEdit _lastEdit;
+
+        /// A key reached a typed field (or typing began): the caret shows solid, then blinks (Data/CaretBlink, T-1013).
+        public static void CaretKey() { _caretKeyAt = Time.unscaledTime; }
+
+        /// The typing caret is drawn this frame (it blinks like a text field's).
+        public static bool CaretOn { get { return CaretBlink.On(Time.unscaledTime, _caretKeyAt); } }
+
+        /// Behind text that Ctrl+A selected (T-1005).
+        public static Color SelectionTint { get { return new Color(Yellow.r, Yellow.g, Yellow.b, 0.35f); } }
+
+        /// The typed value's whole text is selected (Ctrl+A) in the edit that took the last key.
+        private static bool AllSelectedNow { get { return _lastEdit != null && _lastEdit.Active && _lastEdit.AllSelected; } }
+
+        // The press of Esc that ended a typed value: IMGUI hands it out a frame before the game's own
+        // read sees it, which then found nothing typing and closed the whole overlay (T-0451, PC check).
+        private static int _escEndedAt = -100;
+
+        /// This Esc has ended a typed value already: nothing else may act on it.
+        public static bool EscEndedTyping { get { return OptionRows.Fresh(_escEndedAt, Time.frameCount, 2); } }
+
+        /// Esc has left a level of the window some other way (a typed value, a page): the same press ends there.
+        public static void NoteEscUsed() { _escEndedAt = Time.frameCount; }
+
+        /// The typing keys of `edit` from this event: Enter, ESC, Backspace and letters, each used;
+        /// Ctrl+A selects the whole text (T-1005, author QA 2026-12-19 #17).
         public static CaretEdit.Result TypeKeys(CaretEdit edit)
         {
             Event e = Event.current;
             if (edit == null || !edit.Active || e == null || e.type != EventType.KeyDown) return CaretEdit.Result.None;
+            _lastEdit = edit;
+            CaretKey();
+            if ((e.control || e.command) && e.keyCode == KeyCode.A) { edit.SelectAll(); e.Use(); return CaretEdit.Result.None; }
+            if ((e.control || e.command) && !e.alt && e.character != '\0') { e.Use(); return CaretEdit.Result.None; }   // Ctrl+A's letter event (AltGr = Ctrl+Alt still types)
             bool enter = e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter;
             CaretEdit.Result r = edit.Key(enter, e.keyCode == KeyCode.Escape, e.keyCode == KeyCode.Backspace, e.character);
             if (r != CaretEdit.Result.None || e.keyCode != KeyCode.None) e.Use();   // a typed value takes the keyboard
+            if (r == CaretEdit.Result.Cancel) _escEndedAt = Time.frameCount;
             return r;
         }
 
@@ -556,6 +601,7 @@ namespace ForestOverlay.Core
             _kitEdit.Max = max;
             _kitEdit.Begin(1, from, replace);
             _kitOwner = owner;
+            CaretKey();
             _kitSeen = Time.frameCount;
         }
 
@@ -589,6 +635,17 @@ namespace ForestOverlay.Core
             else if (r == NumDrag && typing) CancelTyping();
             else if (r == NumDrop) { set = SliderNumber.At(at, min, reach, step); hit = set != value; }
             return hit;
+        }
+
+        /// While the slider of the row `label` is being dragged: the value under the handle
+        /// (same min / reach / step as its SliderRow), so a preview can follow the drag before the
+        /// release writes it (T-1001). False when it is not dragged. Call after the row.
+        public static bool DragValue(GUIContent label, float min, float reach, float step, out float v)
+        {
+            v = 0f;
+            if (!Dragging(0x6b00 + (label.GetHashCode() & 0xffff))) return false;
+            v = SliderNumber.At(DragFraction, min, reach, step);
+            return true;
         }
 
         /// A row with a typed text value at its right (no box; a dash when empty). Returns true
@@ -647,6 +704,12 @@ namespace ForestOverlay.Core
 
         public static CaretEdit.Result FieldRow(float x, ref float y, float w, RowLook k, object owner, GUIContent hint, bool open, string start, out string text)
         {
+            return FieldRow(x, ref y, w, k, owner, hint, open, start, true, out text);
+        }
+
+        /// `rule`: false leaves the row's top rule out (a field that draws its own edge, T-0989).
+        public static CaretEdit.Result FieldRow(float x, ref float y, float w, RowLook k, object owner, GUIContent hint, bool open, string start, bool rule, out string text)
+        {
             text = start ?? "";
             x += k.Pad; w -= k.Pad * 2f;
             CaretEdit.Result res = CaretEdit.Result.None;
@@ -665,14 +728,65 @@ namespace ForestOverlay.Core
             Memo m = MemoOf(owner);
             string want = typing ? _kitEdit.Text : (start ?? "");
             if (!ReferenceEquals(m.Text, want)) { m.Text = want; m.Shown.text = want; }
-            RowLine(x, y, w);
+            if (rule) RowLine(x, y, w);
             bool empty = m.Shown.text.Length == 0;
             float tw = empty ? 0f : Width(m.Shown, k.Label, false);
+            if (typing && !empty && _kitEdit.AllSelected) Fill(new Rect(x - 1f, y + k.H * 0.5f - k.Label * 0.7f, tw + 2f, k.Label * 1.4f), SelectionTint);
             if (empty) Text(new Rect(x, y, w, k.H), hint, k.Label, TextAnchor.MiddleLeft, Grey, false);
             else Text(new Rect(x, y, w, k.H), m.Shown, k.Label, TextAnchor.MiddleLeft, White, false);
-            if (typing) Fill(new Rect(x + tw + 2f, y + k.H * 0.5f - k.Label * 0.6f, 2f, k.Label * 1.2f), Yellow);
+            if (typing && CaretOn) Fill(new Rect(x + tw + 2f, y + k.H * 0.5f - k.Label * 0.6f, 2f, k.Label * 1.2f), Yellow);
             y += k.H;
             return res;
+        }
+
+        /// How a CoordsRow's typing went this event.
+        public enum LineEnd { None, Enter, Away }
+
+        /// Views > WORLD's Go to (T-0451): the label, `hint` in grey at the right until the row is
+        /// clicked, then typed or pasted (Ctrl+V) coordinates (Data/GoToText); only a number's
+        /// letters are taken. `text` is the kept text, written on a click elsewhere (ESC leaves it; while
+        /// it types the text now is TypingText(label)).
+        /// Enter leaves it typing: the caller ends it (KeepTyping) once the text could be used.
+        /// `bad` draws it red. `label` is the row's identity.
+        public static LineEnd CoordsRow(float x, ref float y, float w, RowLook k, GUIContent label, GUIContent hint, ref string text, bool bad, bool off, out bool typing)
+        {
+            LineEnd end = LineEnd.None;
+            typing = _kitEdit.Active && ReferenceEquals(_kitOwner, label);
+            if (typing)
+            {
+                _kitSeen = Time.frameCount;
+                Event e = Event.current;
+                if (Pressed || off) { text = KeepTyping(label); typing = false; end = LineEnd.Away; }
+                else if (e != null && e.type == EventType.KeyDown)
+                {
+                    bool ctrl = (e.control || e.command) && !e.alt;   // AltGr = Ctrl+Alt types
+                    if (ctrl && e.keyCode == KeyCode.V)
+                    {
+                        _kitEdit.Put(GoToText.Paste(_kitEdit.AllSelected ? "" : _kitEdit.Text, GUIUtility.systemCopyBuffer));
+                        CaretKey();
+                        e.Use();
+                    }
+                    else if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { end = LineEnd.Enter; e.Use(); }
+                    else if (!ctrl && e.character >= ' ' && !GoToText.Takes(e.character)) e.Use();
+                    else if (TypeKeys(_kitEdit) == CaretEdit.Result.Cancel) { CancelTyping(); typing = false; }
+                }
+            }
+            string now = typing ? _kitEdit.Text : text;
+            x += k.Pad; w -= k.Pad * 2f;
+            Rect row = new Rect(x, y, w, k.H);
+            RowLine(x, y, w);
+            Memo m = MemoOf(label);
+            if (!ReferenceEquals(m.Text, now)) { m.Text = now; m.Shown.text = now; }
+            bool empty = now.Length == 0, hot = !off && !typing && Hot(row);
+            float lw = Width(label, k.Label, false);
+            Text(new Rect(x, y, lw, k.H), label, k.Label, TextAnchor.MiddleLeft, off ? Faint : typing ? Yellow : White, false);
+            Rect v = new Rect(x + lw + 16f, y, Mathf.Max(0f, w - lw - 16f - Right(k)), k.H);
+            if (empty) Text(new Rect(v.x, v.y, v.width - (typing ? 7f : 0f), v.height), hint, k.Value, TextAnchor.MiddleRight, off ? Faint : hot ? Hover : Grey, false);
+            bool hit = (typing || !empty) && Value(v, m.Shown, k.Value, typing, off, bad);
+            if (!typing && !off && Click(row)) hit = true;
+            if (hit) KitBegin(label, text, false, GoToText.Max);
+            y += k.H;
+            return end;
         }
 
         // --- actions and keys ------------------------------------------------------------------
@@ -708,11 +822,18 @@ namespace ForestOverlay.Core
         /// ESC and its word (DONE, BACK, CANCEL) on one centre line at the bottom left. Returns true on a click.
         public static bool EscWord(float x, float cy, GUIContent word, int size)
         {
-            float kw = Width(EscCap, CapSize, false) + 12f, ww = Width(word, size, false) + 2f;
-            Rect r = new Rect(x, cy - Mathf.Max(9f, size * 0.7f), kw + 10f + ww, Mathf.Max(18f, size * 1.4f));
+            return EscWord(x, cy, word, size, CapSize, 18f, 12f);
+        }
+
+        /// The same with its own cap: `capSize` text in a cap `capH` high, `capPad` of room beside the
+        /// text (Edit HUD's foot: the mock's 20 px cap, which fits the foot, T-0969).
+        public static bool EscWord(float x, float cy, GUIContent word, int size, int capSize, float capH, float capPad)
+        {
+            float kw = Width(EscCap, capSize, false) + capPad, ww = Width(word, size, false) + 2f;
+            Rect r = new Rect(x, cy - Mathf.Max(capH * 0.5f, size * 0.7f), kw + 10f + ww, Mathf.Max(capH, size * 1.4f));
             bool hot = Hot(r);
             Color t = hot ? Hover : White;
-            KeyCap(x, cy, EscCap, t, CapSize);
+            KeyCap(x, cy, EscCap, t, capSize, capH, capPad);
             Text(new Rect(x + kw + 10f, r.y, ww, r.height), word, size, TextAnchor.MiddleLeft, t, false);
             return Click(r);
         }

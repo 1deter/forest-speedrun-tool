@@ -34,5 +34,16 @@ namespace ForestOverlay.Tests
             Assert.Equal(1f, CoverInput.Read(axis, 1f, true));
             Assert.False(CoverInput.IsLook(axis));
         }
+    
+        [Fact]
+        public void Only_Esc_has_its_button_down_blocked()
+        {
+            Assert.True(CoverInput.BlocksDown("Esc"));
+            Assert.False(CoverInput.BlocksDown("Skip"));
+            Assert.False(CoverInput.BlocksDown("Jump"));
+            Assert.False(CoverInput.BlocksDown("Inventory"));
+            Assert.False(CoverInput.BlocksDown("esc"));
+            Assert.False(CoverInput.BlocksDown(null));
+        }
     }
 }

@@ -115,20 +115,40 @@ namespace ForestOverlay.Core
         /// One device pixel in window units.
         public static float Px { get { return WinPx.K > 0f ? 1f / WinPx.K : 1f; } }
 
+        /// A one-pixel frame inside `r`. The sides stop short of the top and bottom lines, so no
+        /// corner pixel is drawn twice: a see-through colour (a key cap's edge) would show the
+        /// corners as brighter dots (author, 2026-12-19, T-0962).
         public static void Frame(Rect r, Color c)
         {
-            float p = Px;
-            Fill(new Rect(r.x, r.y, r.width, p), c);
-            Fill(new Rect(r.x, r.yMax - p, r.width, p), c);
-            Fill(new Rect(r.x, r.y, p, r.height), c);
-            Fill(new Rect(r.xMax - p, r.y, p, r.height), c);
+            if (!Repaint) return;
+            Color was = GUI.color;
+            GUI.color = new Color(c.r, c.g, c.b, c.a * was.a);
+            WinPx.Frame(r, Px, Texture2D.whiteTexture);
+            GUI.color = was;
+        }
+
+        /// The hairline between the two columns of a split frame (author, 2026-12-19, T-0963: on
+        /// every frame with a split): one device pixel, midway in the `gap` after the left
+        /// column of `leftW`, from `top` to `bottom`. It is not a control: it takes no click and
+        /// is not a scroll row.
+        public static void ColumnRule(float leftW, float gap, float top, float bottom)
+        {
+            if (!ForestOverlay.Data.BoxLines.RuleShows(top, bottom)) return;
+            Fill(new Rect(ForestOverlay.Data.BoxLines.RuleX(leftW, gap), top, Px, bottom - top), Line);
         }
 
         /// A key cap: the key's name in a thin frame. Returns its width.
         public static float KeyCap(float x, float cy, GUIContent key, Color tint, int size = 10)
         {
-            float w = Width(key, size, false) + 12f;
-            Rect r = new Rect(x, cy - 9f, w, 18f);
+            return KeyCap(x, cy, key, tint, size, 18f, 12f);
+        }
+
+        /// A key cap `h` high with `padX` of room beside its text in all (Edit HUD's foot is
+        /// the mock's smaller cap, T-0969).
+        public static float KeyCap(float x, float cy, GUIContent key, Color tint, int size, float h, float padX)
+        {
+            float w = Width(key, size, false) + padX;
+            Rect r = new Rect(x, cy - h * 0.5f, w, h);
             Frame(r, new Color(tint.r, tint.g, tint.b, tint.a * 0.4f));
             Text(r, key, size, TextAnchor.MiddleCenter, tint, false);
             return w;

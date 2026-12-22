@@ -1,0 +1,12 @@
+== LeafShelter, spot s-edd089ed6b57
+  before the capture: ShownPlace=True LockPlace=False CreateMode=True PlaceIcon=True RotateIcon=True
+  restart 1: 0.2 s ShownPlace=True LockPlace=False CreateMode=True PlaceIcon=True RotateIcon=True
+             1 s   ShownPlace=True LockPlace=False CreateMode=True PlaceIcon=True RotateIcon=True
+  restart 2: 0.2 s ShownPlace=True LockPlace=False CreateMode=True PlaceIcon=True RotateIcon=True
+             1 s   ShownPlace=True LockPlace=False CreateMode=True PlaceIcon=True RotateIcon=True
+== WallEx, spot s-0ada42b50fce
+  before the capture: ShownPlace=True LockPlace=False CreateMode=True PlaceIcon=False RotateIcon=False
+  restart 1: 0.2 s ShownPlace=True LockPlace=False CreateMode=True PlaceIcon=False RotateIcon=False
+             1 s   ShownPlace=True LockPlace=False CreateMode=True PlaceIcon=False RotateIcon=False
+  restart 2: 0.2 s ShownPlace=True LockPlace=False CreateMode=True PlaceIcon=False RotateIcon=False
+             1 s   ShownPlace=True LockPlace=False CreateMode=True PlaceIcon=False RotateIcon=False

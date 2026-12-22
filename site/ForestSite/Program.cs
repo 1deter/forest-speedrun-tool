@@ -369,8 +369,9 @@ api.MapGet("/spots/{id}/{route}/runner/{runner}", (string id, string route, stri
 
 // The plugin's comparisons: each runner's best on a route, as text
 // (src/Data/SiteBoard). An unknown spot or route is an empty board.
-api.MapGet("/spots/{id}/{route}/board.txt", (string id, string route) =>
-    Results.Text(runs.BoardText(id, route), "text/plain; charset=utf-8")).RequireRateLimiting("read");
+// `runner` = the game's own id, so its row carries it (T-1059).
+api.MapGet("/spots/{id}/{route}/board.txt", (string id, string route, string runner) =>
+    Results.Text(runs.BoardText(id, route, RunnerIds.Valid(runner) ? runner : null), "text/plain; charset=utf-8")).RequireRateLimiting("read");
 
 api.MapGet("/runs/{id:long}", (long id, int? all) =>
     runs.Run(id, all == 1) is { } r ? Results.Json(r) : Problem(404, "no such run")).RequireRateLimiting("read");
@@ -466,6 +467,20 @@ api.MapGet("/runner/src", (HttpRequest req) =>
     var src = store.SrcOf(runner);
     return Results.Json(new { linked = src != null, id = src?.id ?? "", name = src?.name ?? "" });
 }).RequireRateLimiting("read");
+// The game links its runner id to a speedrun.com account with the runner's
+// key, pasted in Settings > GENERAL (T-1010, decisions.md *The send's
+// design*, option B): no browser step. Checked with speedrun.com once, as
+// the browser's link is; only the account id and name are kept, never the key.
+api.MapPost("/runner/src", async (HttpContext ctx) =>
+{
+    string runner = store.RunnerOf(Bearer(ctx.Request));
+    if (runner == null) return Problem(401, "unknown token");
+    var (error, who) = await SrcWho(ctx.Request);
+    if (error != null) return error;
+    store.LinkSrc("", runner, who.id, who.name);
+    store.LogAdmin("runner " + runner, "POST /api/runner/src (" + who.id + ")", 200);
+    return Results.Json(new { linked = true, id = who.id, name = who.name });
+}).RequireRateLimiting("signin");
 api.MapPost("/signin", async (HttpContext ctx) =>
 {
     SignInRequest body;
@@ -573,6 +588,7 @@ api.MapDelete("/runner/data", (HttpRequest req) =>
     if (runner == null) return Problem(401, "unknown token");
     int runCount = store.DeleteRunnerRuns(runner);
     int attemptCount = attempts.DeleteRunner(runner);
+    store.Perf.DeleteRunner(runner);
     store.LogAdmin("runner " + runner, "DELETE /api/runner/data (" + runCount + " runs, " + attemptCount + " attempts)", 200);
     return Results.Json(new { runs = runCount, attempts = attemptCount });
 }).RequireRateLimiting("upload");
@@ -797,6 +813,8 @@ api.MapPost("/bot/report", async (HttpContext c) =>
 
 static string Str(JsonObject o, string key) => o[key] is JsonValue v && v.TryGetValue(out string s) ? s : "";
 
+store.Perf.Log = app.Logger;
+
 // --- the author ----------------------------------------------------------------
 
 // Who is asking: "owner" (the env token) or a named admin. Every change
@@ -854,6 +872,8 @@ admin.MapGet("/flagged", () =>
     return Results.Json(list);
 });
 admin.MapGet("/runners", () => Results.Json(store.Runners()));
+// Runner performance sampling (T-0953): hitches by cause / place, loads, fps and p99 by area / CPU, across runners. Read-only.
+admin.MapGet("/perf", (string plugin) => Results.Json(store.Perf.Aggregate(plugin)));
 admin.MapDelete("/spots/{id}", (string id) =>
 {
     var (n, error) = store.DeleteSpot(id);
@@ -1013,6 +1033,12 @@ admin.MapPost("/categories/sync", async () =>
     catch (Exception ex) { return Problem(502, "speedrun.com did not answer: " + ex.Message); }
 });
 admin.MapPost("/runners/{id}/reset-token", (string id) => store.ResetToken(id) ? Results.Ok() : Problem(404, "no such runner"));
+// A runner who lost their token and registered again (T-1059): {id} joins {to}, for good.
+admin.MapPost("/runners/{id}/merge/{to}", (string id, string to) =>
+{
+    var (status, message) = store.Merge(id, to);
+    return status == 200 ? Results.Json(new { message }) : Problem(status, message);
+});
 admin.MapPost("/runners/{id}/ban", (string id) => store.Ban(id, true) ? Results.Ok() : Problem(404, "no such runner"));
 admin.MapPost("/runners/{id}/unban", (string id) => store.Ban(id, false) ? Results.Ok() : Problem(404, "no such runner"));
 

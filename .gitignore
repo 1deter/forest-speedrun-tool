@@ -35,3 +35,6 @@ __pycache__/
 # e2e reports (scripts/e2e.py)
 tests/e2e/reports/
 tasks/*.lock
+
+# The test copy of the game this checkout drives (scripts/game-copy.py)
+.forest-root

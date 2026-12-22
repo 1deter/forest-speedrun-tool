@@ -47,6 +47,27 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AddPutAwayPutsTheStowedHandItemsFirst()
+        {
+            List<int> held = new List<int> { 48, 199 };
+            Assert.Equal(1, ResetPlan.AddPutAway(held, new List<string> { "0:80", "1:48", "2:5" }));
+            Assert.Equal(new List<int> { 80, 48, 199 }, held);
+            Assert.Equal(0, ResetPlan.AddPutAway(held, null));
+        }
+
+        [Fact]
+        public void AfterAReplayWhatWasHeldIsEquippedAndTheRestPutAway()
+        {
+            // The spear (56) at WATCH, the start's lighter (48) in the left hand after.
+            List<int> wanted = new List<int> { 56 };
+            Assert.True(HandPlan.PutAway(48, wanted));
+            List<HandPlan.Step> steps = HandPlan.Build(null, wanted, new List<int> { 48 });
+            Assert.Single(steps);
+            Assert.Equal(56, steps[0].Id);
+            Assert.True(steps[0].FromBag);
+        }
+
+        [Fact]
         public void HandIdsTakesSlotsZeroAndOneOnly()
         {
             List<int> ids = ResetPlan.HandIds(new List<string> { "0:80", "1:48", "2:199", "x", "1:48" });

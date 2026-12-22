@@ -1,0 +1,158 @@
+# assembly : Assembly-CSharp.dll
+# mode     : refs
+# needle   : SetLayerWeight
+
+BoltSetReflectedShim::SetLayerWeightReflected
+    callvirt UnityEngine.Animator::SetLayerWeight
+CoopMecanimReplicator::UpdateRemoteLayers
+    callvirt UnityEngine.Animator::SetLayerWeight
+CoopMecanimReplicator::UpdateRemote
+    callvirt UnityEngine.Animator::SetLayerWeight
+CoopMutantClientHitPrediction::Start
+    callvirt UnityEngine.Animator::SetLayerWeight
+CoopMutantClientHitPrediction::Update
+    callvirt UnityEngine.Animator::SetLayerWeight
+CoopMutantPredictor/<PredictionRoutine>c__Iterator0::MoveNext
+    callvirt UnityEngine.Animator::SetLayerWeight
+CoopPlayerClientHitPrediction::Start
+    callvirt UnityEngine.Animator::SetLayerWeight
+CoopPlayerClientHitPrediction::Update
+    callvirt UnityEngine.Animator::SetLayerWeight
+AnimationLoadManager/<LoadAnimClip>c__Iterator0::MoveNext
+    callvirt UnityEngine.Animator::SetLayerWeight
+AnimationLoadManager/<UnloadAnimation>c__Iterator1::MoveNext
+    callvirt UnityEngine.Animator::SetLayerWeight
+animEventsManager::resetAnimLayer
+    call BoltSetReflectedShim::SetLayerWeightReflected
+animEventsManager::enableSpine
+    call BoltSetReflectedShim::SetLayerWeightReflected
+animEventsManager/<smoothDisableSpine>c__Iterator0::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+animEventsManager/<smoothEnableSpine>c__Iterator1::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+animEventsManager/<drawBowBlend>c__Iterator2::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+bowBlendSpine::OnStateUpdate
+    call BoltSetReflectedShim::SetLayerWeightReflected
+chainSawAttackSetup::Update
+    call BoltSetReflectedShim::SetLayerWeightReflected
+creepyAnimatorControl::OnAnimatorMove
+    call BoltSetReflectedShim::SetLayerWeightReflected
+netAnimatorSetup::Start
+    callvirt UnityEngine.Animator::SetLayerWeight
+playerAnimatorControl::Update
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerAnimatorControl::OnAnimatorMove
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerAnimatorControl::exitClimbMode
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerAnimatorControl::enableAnimLayer2
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerAnimatorControl::setBlockParams
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerAnimatorControl::forceAnimSpineReset
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerAnimatorControl::lockPlayerParams
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerAnimatorControl/<smoothEnableLayer>c__Iterator3::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerAnimatorControl/<smoothDisableLayer>c__Iterator4::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerAnimatorControl/<smoothEnableLayerNew>c__Iterator5::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerHitReactions/<enableExplodeCamera>c__Iterator0::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+survivalBookController::Update
+    call BoltSetReflectedShim::SetLayerWeightReflected
+HutongGames.PlayMaker.Actions.SetAnimatorLayerWeight::DoLayerWeight
+    call BoltSetReflectedShim::SetLayerWeightReflected
+FirstPersonCharacter::HandleLanded
+    call BoltSetReflectedShim::SetLayerWeightReflected
+FirstPersonCharacter::OnRaft
+    call BoltSetReflectedShim::SetLayerWeightReflected
+FirstPersonCharacter/<smoothEnableSpine>c__Iterator3::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+RaftPush::Update
+    call BoltSetReflectedShim::SetLayerWeightReflected
+TheForest.Buildings.World.WaterSource::enableDrinkParams
+    call BoltSetReflectedShim::SetLayerWeightReflected
+TheForest.Player.Actions.PlayerClimbCliffAction::enterClimbCliff
+    call BoltSetReflectedShim::SetLayerWeightReflected
+TheForest.Player.Actions.PlayerEatMeatAction/<eatMeatRoutine>c__Iterator0::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+TheForest.Player.Actions.PlayerEndCrashAction/<doEndPlaneCrashRoutine>c__Iterator0::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+TheForest.Player.Actions.PlayerEndCrashAction/<doShutDownRoutine>c__Iterator1::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+TheForest.Player.Actions.PlayerEpilogueAction/<SitOnCouch>c__Iterator0::MoveNext
+    callvirt UnityEngine.Animator::SetLayerWeight
+PlayerFillPotAction/<doFillPotRoutine>c__Iterator0::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+TheForest.Player.Actions.PlayerGirlPickupAction::enablePlayerLocked
+    call BoltSetReflectedShim::SetLayerWeightReflected
+TheForest.Player.Actions.PlayerGirlPickupAction/<pickupGirlRoutine>c__Iterator0::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+TheForest.Player.Actions.PlayerGirlPickupAction/<putDownGirlRoutine>c__Iterator1::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+TheForest.Player.Actions.PlayerGirlPickupAction/<girlToMachineRoutine>c__Iterator2::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+TheForest.Player.Actions.PlayerGirlTransformAction/<doGirlTransformRoutine>c__Iterator0::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+PlayerGoodbyeTimmyAction/<goodbyeTimmyRoutine>c__Iterator0::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+TheForest.Player.Actions.PlayerPickupTimmyAction/<pickupTimmyRoutine>c__Iterator0::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+TheForest.Player.Actions.PlayerSkinAnimalAction/<skinAnimalRoutine>c__Iterator0::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerCraneClimbAction::EnterCraneClimb
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerCraneClimbAction::ExitCraneClimb
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerCraneClimbAction/<StickToCrane>c__Iterator1::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerEnterCaveAction/<doCave>c__Iterator0::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerEnterRockThrowerAction::exitThrower
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerEnterRockThrowerAction/<doThrower>c__Iterator0::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerOpenKeypadDoorAction/<openDoorRoutine>c__Iterator0::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerPlaceArtifactAction/<placeArtifactRoutine>c__Iterator0::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerZipLineAction::EnterZipLine
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerZipLineAction::ExitZipLine
+    call BoltSetReflectedShim::SetLayerWeightReflected
+playerZipLineAction/<StickToZipLine>c__Iterator0::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+PlayerStats::KillMeFast
+    call BoltSetReflectedShim::SetLayerWeightReflected
+PlayerStats/<dragAwayCutScene>c__Iterator7::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+PlayerStats/<hangingInCaveCutScene>c__Iterator8::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+PlayerStats/<releaseFromHanging>c__Iterator9::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+PlayerStats/<EndgameWakeUp>c__IteratorA::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+PlayerStats/<forcePlayerPosToMarker>c__IteratorB::MoveNext
+    callvirt UnityEngine.Animator::SetLayerWeight
+PlayerStats/<forcePlayerPosToMutant>c__IteratorC::MoveNext
+    callvirt UnityEngine.Animator::SetLayerWeight
+PlayerStats/<lockLayersHanging>c__IteratorD::MoveNext
+    callvirt UnityEngine.Animator::SetLayerWeight
+PlayerStats/<WakeFromKnockOut>c__IteratorE::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+PlayerStats/<resetPlayerFromHeal>c__Iterator10::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+TheForest.Save.PlayerRespawnMP::forceAnimSpineReset
+    callvirt UnityEngine.Animator::SetLayerWeight
+TriggerCutScene/<startPlayerInPlane>c__Iterator7::MoveNext
+    call BoltSetReflectedShim::SetLayerWeightReflected
+TheForest.DebugConsole::_netSpawnPlayer
+    callvirt UnityEngine.Animator::SetLayerWeight
+
+# 76 match(es)

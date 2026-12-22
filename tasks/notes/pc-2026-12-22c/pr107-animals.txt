@@ -1,0 +1,20 @@
+0.3 s after a restart: rabbitGo(Clone)001 (404, 78.87, 23); rabbitGo(Clone)003 (404, 77.67, 23); rabbitGo(Clone)002 (472.84, 61.23, 0.51); lizardGo(Clone)002 (398.99, 55.49, 31.01)[inactive]; lizardGo(Clone)003 (483.89, 54.98, -41.89)
+kill rabbitGo(Clone)001, move rabbitGo(Clone)003 to (440, 78.5, 10)
+Die(): done
+__done_17284_743741580
+after: rabbitGo(Clone)003 (439.99, 76.13, 10); rabbitGo(Clone)001 (404, 78.87, 23)[inactive]; lizardGo(Clone)002 (398.99, 55.49, 31.01)[inactive]; rabbitGo(Clone)002 (476.37, 58.64, -3.45); lizardGo(Clone)003 (483.89, 54.98, -41.89)
+restart 1, 0.3 s: rabbitGo(Clone)003 (440, 76.13, 10)[inactive]; rabbitGo(Clone)001 (404, 59.18, 23); rabbitGo(Clone)002 (472.77, 61.69, 1.04); lizardGo(Clone)002 (398.99, 55.49, 31.01)[inactive]; lizardGo(Clone)003 (483.89, 54.97, -41.9)
+   2 s on: rabbitGo(Clone)003 (440, 76.13, 10)[inactive]; lizardGo(Clone)002 (428, 73.24, 29); rabbitGo(Clone)001 (404, 59.18, 23); rabbitGo(Clone)002 (475.25, 58.83, -4.1); lizardGo(Clone)003 (483.89, 54.98, -41.89)
+restart 2, 0.3 s: rabbitGo(Clone)003 (440, 76.13, 10)[inactive]; lizardGo(Clone)002 (427.99, 73.23, 29)[inactive]; rabbitGo(Clone)001 (404, 78.28, 23); rabbitGo(Clone)002 (472.14, 61.85, 1); lizardGo(Clone)003 (483.89, 54.97, -41.89)
+   2 s on: lizardGo(Clone)002 (427.99, 73.23, 29)[inactive]; rabbitGo(Clone)001 (404, 78.28, 23); rabbitGo(Clone)002 (473.68, 61.78, 1.51); rabbitGo(Clone)003 (478.98, 56.82, -37); lizardGo(Clone)003 (483.89, 54.97, -41.9)
+0.3 s after a restart: lizardGo(Clone)002 (427.99, 73.23, 29)[inactive]; rabbitGo(Clone)001 (404, 78.28, 23); rabbitGo(Clone)002 (471.01, 61.06, -1); lizardGo(Clone)003 (483.51, 55.03, -41.26); rabbitGo(Clone)003 (482.9, 55.26, -42.87)[inactive]
+kill rabbitGo(Clone)001, move rabbitGo(Clone)002 to (440, 78.5, 10)
+Die(): done
+__done_3376_447550870
+after: rabbitGo(Clone)002 (455.15, 77.02, 4.86); lizardGo(Clone)002 (427.99, 73.23, 29)[inactive]; rabbitGo(Clone)001 (404, 78.28, 23)[inactive]; lizardGo(Clone)003 (483.19, 55.24, -39.35); rabbitGo(Clone)003 (482.9, 55.26, -42.87)[inactive]
+restart 1, 0.3 s: lizardGo(Clone)002 (427.99, 73.23, 29)[inactive]; rabbitGo(Clone)001 (404, 59.18, 23); rabbitGo(Clone)002 (467.37, 64.39, 0.98); lizardGo(Clone)003 (483.9, 54.93, -41.07); rabbitGo(Clone)003 (482.9, 55.26, -42.87)[inactive]
+   2 s on: lizardGo(Clone)002 (427.99, 73.23, 29)[inactive]; rabbitGo(Clone)001 (404, 59.18, 23); rabbitGo(Clone)002 (469.08, 60.79, -5.47); lizardGo(Clone)003 (483.69, 55.22, -38.28); rabbitGo(Clone)003 (482.9, 55.26, -42.87)[inactive]
+   log: animals: 1 brought back, 2 moved back, 1 zone(s) reset 
+restart 2, 0.3 s: lizardGo(Clone)002 (427.99, 73.23, 29)[inactive]; rabbitGo(Clone)001 (404, 78.28, 23); rabbitGo(Clone)002 (472.27, 61.16, 0.03); rabbitGo(Clone)003 (478.99, 56.82, -37); lizardGo(Clone)003 (483.63, 54.99, -41.17)
+   2 s on: lizardGo(Clone)002 (427.99, 73.23, 29)[inactive]; rabbitGo(Clone)001 (404, 78.28, 23); rabbitGo(Clone)002 (469.76, 58.04, -12.33); rabbitGo(Clone)003 (479, 56.82, -37); lizardGo(Clone)003 (483.53, 55.11, -39.44)
+   log: animals: 3 moved back 

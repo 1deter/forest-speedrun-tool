@@ -8,6 +8,17 @@ namespace ForestOverlay.Tests
     public class ViewsPreviewTests
     {
         [Fact]
+        public void OwnLine_LiveShowsPartOfIt_KeepAfterFinishAllOfIt()
+        {
+            // T-1002: the Live line tick changes the preview (a run going: the line so far)
+            Assert.Equal(0, ViewsPreviewMath.OwnShown(false, false));
+            Assert.Equal(ViewsPreviewMath.OwnLivePoints, ViewsPreviewMath.OwnShown(true, false));
+            Assert.True(ViewsPreviewMath.OwnLivePoints > 1 && ViewsPreviewMath.OwnLivePoints < ViewsPreviewMath.OwnPoints);
+            Assert.Equal(ViewsPreviewMath.OwnPoints, ViewsPreviewMath.OwnShown(false, true));
+            Assert.Equal(ViewsPreviewMath.OwnPoints, ViewsPreviewMath.OwnShown(true, true));
+        }
+
+        [Fact]
         public void Layout_TwoColumnsAndPreview_At16x9()
         {
             ViewsLayout.Plan p = ViewsLayout.Make(1278f, 2, MenuFrame.ColW);

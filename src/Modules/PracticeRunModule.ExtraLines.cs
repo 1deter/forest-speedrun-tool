@@ -83,8 +83,6 @@ namespace ForestOverlay.Modules
         private const float PickPixels = 14f;   // how near the crosshair a line must be, px at 1080p
         private static readonly Color MainLineColour = new Color(0.35f, 0.75f, 1f, 1f);
 
-        private static readonly GUIContent TipMoreLines = new GUIContent(
-            "Draw more runs as lines beside the comparison, each in its own colour with its name along it. Aim the crosshair at a line to see whose it is and the time there.");
         private static readonly GUIContent TextXPb = new GUIContent("Best");
         private static readonly GUIContent TextXLast = new GUIContent("Last");
         private static readonly GUIContent TextXBest = new GUIContent("Best segments");

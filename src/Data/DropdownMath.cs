@@ -25,6 +25,13 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class DropdownMath
     {
+        /// Whether a press closes an open list and is used up doing it (T-1013): anywhere but its
+        /// rows, its own row and the controls beside it that take their press with the list open.
+        public static bool PressCloses(bool onList, bool onRow, bool beside)
+        {
+            return !onList && !onRow && !beside;
+        }
+
         public const float RowH = 24f;       // an option row (the box is as high)
         public const float HeaderH = 22f;    // a group header row
         public const float PadX = 12f;       // inside the box and the rows
@@ -103,8 +110,11 @@ namespace ForestOverlay.Data
         // One panel: the pick on top where the box was, the other choices under
         // it, the pick not repeated; a group heading with nothing left under it goes.
 
+        /// How far an open list's text moves in so the lit band can hang `hang` left of it: a row at the page's
+        /// edge (x under `hang`) has no room, so the band starts at the edge and the text sits `hang` in (T-1013).
+        public static float TextShift(float rowX, float hang) { return Math.Max(0f, hang - rowX); }
+
         public const float BoxH = 32f;       // the box in the fullscreen menu
-        public const float OverRowH = 30f;   // the panel's rows
 
         /// The panel's top when it must stay inside the view: where it would start, moved up by
         /// what runs past the bottom (never above the view's top).

@@ -42,6 +42,7 @@
     <Compile Include="../../src/Game/FastField.cs" Link="Linked/FastField.cs" />
     <Compile Include="../../patcher/PendingSwap.cs" Link="Linked/PendingSwap.cs" />
     <Compile Include="../../patcher/DefaultRepair.cs" Link="Linked/DefaultRepair.cs" />
+    <Compile Include="../../src/Game/LayerRocks.cs" Link="Linked/LayerRocks.cs" />
     <Compile Include="../../src/Game/ModApi.cs" Link="Linked/ModApi.cs" />
     <Compile Include="../../src/Game/LogStoreTables.cs" Link="Linked/LogStoreTables.cs" />
     <Compile Include="../../src/Core/ModuleProfile.cs" Link="Linked/ModuleProfile.cs" />
@@ -51,6 +52,7 @@
     <Compile Include="../../tools/BridgeMcp/LogSearch.cs" Link="Linked/LogSearch.cs" />
     <Compile Include="../../tools/BridgeMcp/DiscordText.cs" Link="Linked/DiscordText.cs" />
     <Compile Include="../../tools/BridgeMcp/ChildProcess.cs" Link="Linked/ChildProcess.cs" />
+    <Compile Include="../../tools/BridgeMcp/GameInstall.cs" Link="Linked/GameInstall.cs" />
     <Compile Include="../../tools/BridgeMcp/GpuFault.cs" Link="Linked/GpuFault.cs" />
     <!-- The live relay transport (T-0491), checked against a fake site handler (no network). -->
     <Compile Include="../../tools/BridgeMcp/BridgeReply.cs" Link="Linked/BridgeReply.cs" />

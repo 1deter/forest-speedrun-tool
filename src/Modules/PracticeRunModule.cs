@@ -90,12 +90,9 @@ namespace ForestOverlay.Modules
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
-            // Views' RUN LINES and REPLAY pages (T-0763; moved from this module's Runs tab)
-            ctx.SettingsParts.RegisterPage("views.runlines", DrawRunLinesA);
-            ctx.SettingsParts.RegisterPage("views.runlines.b", DrawRunLinesB);
-            ctx.SettingsParts.RegisterPage("views.replay", DrawReplayPage);
-            ctx.SettingsParts.RegisterPreview("views.runlines", PreviewRunLines);
-            ctx.SettingsParts.RegisterPreview("views.replay", PreviewReplay);
+            // Views' RUN LINES and REPLAY pages (T-0763; moved from this module's Runs tab), declared (T-0956)
+            DeclareViews(ctx.Settings);
+            DeclareEditRows(ctx.Settings);   // the Practice EDIT frame's rows that are this module's (T-0957)
 
             _timer = Host.Find<RunTimerModule>();
             if (_timer == null) throw new System.InvalidOperationException("no RunTimerModule (registered before this module)");
@@ -108,6 +105,9 @@ namespace ForestOverlay.Modules
             {
                 _practice.OnPlacedAtSpot += OnPlacedAtSpot;
                 _practice.OnRestartStarting += _timer.Restarting;
+                _practice.OnRestartStarting += OnRestartDuringReplay;
+                ReplayEnemies.Restoring = OnRestoreDuringReplay;
+                _practice.OnLeavingSpot += OnLeavingSpot;
                 _practice.OnSpotDeleted += _timer.SpotDeleted;
             }
             else ctx.Log.LogWarning("PracticeRunModule: no PracticeModule found.");
@@ -201,7 +201,8 @@ namespace ForestOverlay.Modules
 
         public override void Shutdown()
         {
-            if (_camOn) EndReplayCamera("shutdown");
+            if (_camOn) EndReplayCamera("shutdown", ReplayEnd.Stay);
+            DestroyArms();
             ShutdownRecorder();
             if (_lineHost != null) Object.Destroy(_lineHost);
             ShutdownReplay();
@@ -214,6 +215,7 @@ namespace ForestOverlay.Modules
         private void OnPlacedAtSpot()
         {
             if (_practice == null) return;
+            LeaveReplayToTheRunner("moved to a spot");   // a Go or a restart during a replay (T-0975)
             string cause = _practice.PlaceCause.Take();   // read once, whatever happens below
             // A run spot's run start is timed whatever practice mode says (run mode).
             ArmSource source = RunTiming.Source(Enabled, _practice.PlacingRunStart);
@@ -223,6 +225,16 @@ namespace ForestOverlay.Modules
             // A restart holds when the clock starts on the first input
             // (T-0570); a Go (a plain teleport) never does.
             if (RestartHold.IsRestartCause(cause)) BeginRestartHold("start", false);
+        }
+
+        /// Go to (T-0451): the timer as after a Go to a plain spot - a running attempt kept as
+        /// unfinished, nothing armed (a clock waiting for the first input would start far from
+        /// its spot) - and no replay flies the view.
+        private void OnLeavingSpot()
+        {
+            LeaveReplayToTheRunner("Go to");   // stays where the tool takes them: no put back (T-0975)
+            _timer.PlaceAtSpot(null, ArmSource.None, "Go to");
+            _timer.Status = IdleStatus;
         }
 
         private Vector3 PlayerPosition()
@@ -263,6 +275,8 @@ namespace ForestOverlay.Modules
             TickReplayRecording();
             TickTake();
 
+            TickWatchPending();   // the WATCH click until the camera is on: Esc cancels (T-1143)
+
             // The replay camera plays the comparison back: no triggers are
             // read meanwhile (the player is held; no run arms or starts).
             if (_camOn)
@@ -271,13 +285,15 @@ namespace ForestOverlay.Modules
                 if (_camOn) return;
             }
 
+            WarmFigure();
+
             if (!_timer.Timing) { ClearLines(); return; }
 
             // No segment = a plain spot: the last segment's lines went with
             // it (runner report, v0.22.6: they stayed until practice mode was
             // toggled).
             if (_timer.Segment == null) ClearLines();
-            if (!Ctx.Player.Found || _timer.Segment == null) return;
+            if (!Ctx.Player.Found || _timer.Segment == null) { HideGhostFigure(); return; }
 
             UpdateLines();
             UpdateReplay();
@@ -439,7 +455,7 @@ namespace ForestOverlay.Modules
             // Views off (T-0786): no run lines, ghost or watched take in the world.
             _lines.Show = ViewsOn && (_watchTake || ((_showLines || ghostOn) && Enabled &&
                           (_practice == null || ReferenceEquals(_practice.SelectedSegment, _timer.Segment))));
-            if (!_lines.Show) return;
+            if (!_lines.Show) { HideGhostFigure(); return; }
 
             Attempt lineRef = Watched;
             if (!ReferenceEquals(_lineSource, lineRef))
@@ -500,6 +516,7 @@ namespace ForestOverlay.Modules
             UpdateExtraLines(!_watchTake && (_camOn || _showLines));
 
             _lines.HasGhost = false;
+            _figureShown = false;
             if (lineRef != null && _camOn) SetGhost(_clock.T, Vector3.zero, true);
             else if (_timer.ReferenceAttempt != null && ghostOn)
             {
@@ -508,6 +525,7 @@ namespace ForestOverlay.Modules
                                           ref _ghostHint, out ghost))
                     SetGhost(_timer.Run.Recorder.Elapsed, ghost, false);
             }
+            if (!_figureShown) HideGhostFigure();
         }
 
         private void ClearLines()
@@ -519,6 +537,7 @@ namespace ForestOverlay.Modules
             _lines.CurrentCount = 0;
             _lines.FailedCount = 0;
             _lines.HasGhost = false;
+            HideGhostFigure();
             _doneLine.Clear();
             ClearLineMarks();
             ClearExtraLines();
@@ -533,7 +552,6 @@ namespace ForestOverlay.Modules
         public override void ContributeHud(HudBuilder hud)
         {
             if (!ViewsOn) return;
-            if (_camOn && _camHud.Length > 0) hud.Pair("Replay", _camHud);
             if (_take.State == RunRecorder.RunState.Running) hud.Pair("Recording", TakeClock());
         }
 
@@ -569,9 +587,6 @@ namespace ForestOverlay.Modules
             System.Array.Copy(KindItems, _cmpItems, KindItems.Length);
             System.Array.Copy(_runnerItems, 0, _cmpItems, KindItems.Length, _runnerItems.Length);
         }
-
-        private static readonly GUIContent TipCompare = new GUIContent("What the delta, the ghost and the lines compare against.");
-        private static readonly GUIContent RunLinesHead = new GUIContent("LINES");
 
         // RUN LINES' band tick: a click, not per frame.
         private void ToggleRunLines()

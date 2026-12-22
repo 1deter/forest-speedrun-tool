@@ -102,8 +102,6 @@ namespace ForestOverlay.Modules
         private readonly GUIContent[] _resLineLabels = new GUIContent[ResLines];
         private readonly GUIContent[] _resLineValues = new GUIContent[ResLines];
         private readonly GUIContent[] _resColTitles = new GUIContent[ResCols];
-        private readonly GUIContent[] _resColOptionText = new GUIContent[ResCols];
-        private readonly GUIContent[] _resLineOptionText = new GUIContent[ResLines];
         private readonly List<GUIContent> _resNames = new List<GUIContent>();
         // What each row draws: its name, cut with "..." to its column (T-0779),
         // cut again only when the name, the column or the text size changes.
@@ -118,12 +116,20 @@ namespace ForestOverlay.Modules
         private string _resLink = "";
 
         // The footer: a key cap and its words each (rebuilt when a key is rebound).
-        private readonly GUIContent _hideKey = new GUIContent(""), _upKey = new GUIContent(""), _downKey = new GUIContent(""), _webKey = new GUIContent("");
-        private static readonly GUIContent HideText = new GUIContent("HIDE");
+        private readonly GUIContent _restartKey = new GUIContent(""), _hideKey = new GUIContent(""), _upKey = new GUIContent(""), _downKey = new GUIContent(""), _webKey = new GUIContent("");
+        private static readonly GUIContent HideText = new GUIContent("HIDE"), RestartText = new GUIContent("RESTART");
         private static readonly GUIContent ScrollText = new GUIContent("SCROLL");
         private static readonly GUIContent WebText = new GUIContent("VIEW ON THE WEBSITE");
-        private string _hideFor, _upFor, _downFor, _webFor;   // the binds' names the caps show (by reference)
-        private HotkeyMap.Binding _hideBinding, _upBinding, _downBinding, _webBinding;
+        // T-1010 (mock T-1010.html rev 2, FINISHED / FINISHED: SENT): the send key at the right, a grey word once sent
+        private static readonly GUIContent SrcText = new GUIContent("SEND TO SRC"), SrcSentText = new GUIContent("SENT TO SRC");
+        private readonly GUIContent _srcKey = new GUIContent("");
+        private string _srcFor;
+        /// The speedrun.com send (set by SrcSendModule): the finish key's binding and whether this run can go.
+        public SrcSendModule Src;
+        private SrcSendModule.RunToSend _srcRun;
+        private GUIStyle _resSentStyle;
+        private string _hideFor, _upFor, _downFor, _webFor, _restartFor;   // the binds' names the caps show (by reference)
+        private HotkeyMap.Binding _hideBinding, _upBinding, _downBinding, _webBinding, _restartBinding;   // restart: the practice file's (looked up late)
 
         private GUIStyle _resTitleStyle, _resVsStyle, _resHeadStyle, _resTagGold, _resTagBad, _resTagPlain, _resHeading,
                          _resLabel, _resLineValue, _resWhen, _resBad, _resCap, _resKeyWords, _rName, _rCell;
@@ -196,7 +202,6 @@ namespace ForestOverlay.Modules
                 profiles.RegisterProfileEntry(_resColCfg[i], null);
                 _resColTitles[i] = new GUIContent(ResColNames[i].ToUpperInvariant());
                 _resColShort[i] = new GUIContent(ResColShort[i]);
-                _resColOptionText[i] = new GUIContent(ResColNames[i]);
             }
             for (int i = 0; i < ResLines; i++)
             {
@@ -205,7 +210,6 @@ namespace ForestOverlay.Modules
                 profiles.RegisterProfileEntry(_resLineCfg[i], null);
                 _resLineLabels[i] = new GUIContent(ResLineNames[i].ToUpperInvariant());
                 _resLineValues[i] = new GUIContent("");
-                _resLineOptionText[i] = new GUIContent(i == LinePbChance ? "PB chance" : ResLineNames[i]);   // the mock's row name (T-0849)
             }
             _resRowsCfg = c.Bind("Splits", "ResultsRows", TimerLayout.DefaultResultRows,
                 "Results panel: splits shown at once; a longer run scrolls on the up / down keys.");
@@ -215,6 +219,7 @@ namespace ForestOverlay.Modules
                 "Results panel: opacity of its background, 0 (none) to 1 (solid). The text stays solid.");
             profiles.RegisterProfileEntry(_resOpacity, delegate (object v) { _resOpPending = false; _resOpNow = -1f; _resOpacity.Value = (float)v; });
             profiles.AddElement(this);
+            DeclareEditRows(Ctx.Settings);
         }
 
         public override void RegisterHotkeys(HotkeyMap map)
@@ -328,6 +333,16 @@ namespace ForestOverlay.Modules
                 : RunResults.Build(_timer.Stats, compare, compareIsPb, compareName, _timer.Times, names, p, p);
             _resOutcome = outcome;
             _resSample = false;
+            _srcRun = practice || outcome == null ? null : new SrcSendModule.RunToSend
+            {
+                AttemptId = outcome.AttemptId ?? "",
+                Source = outcome.Source ?? "",
+                Category = outcome.Label ?? "",
+                Difficulty = outcome.Difficulty ?? "",
+                TimerMs = (long)System.Math.Round(_result.Final * 1000.0),
+                Time = _result.Headline ?? "",
+                Day = SrcSend.Day((long)(System.DateTime.UtcNow - new System.DateTime(1970, 1, 1, 0, 0, 0, System.DateTimeKind.Utc)).TotalMilliseconds),
+            };
             _resReasons.Clear();
             _resReasonsWhen.Clear();
             if (outcome != null)
@@ -444,10 +459,28 @@ namespace ForestOverlay.Modules
         // The footer's key caps, as runners say the keys (rebuilt on a rebind).
         private void RefreshKeyCaps()
         {
+            if (_restartBinding == null) _restartBinding = Host.Hotkeys.Find("practice.goToSpot");   // registered by the practice file, after us
+            Cap(_restartBinding, _restartKey, ref _restartFor);
             Cap(_hideBinding, _hideKey, ref _hideFor);
             Cap(_upBinding, _upKey, ref _upFor);
             Cap(_downBinding, _downKey, ref _downFor);
             Cap(_webBinding, _webKey, ref _webFor);
+            if (Src != null) Cap(Src.FinishBinding, _srcKey, ref _srcFor);
+        }
+
+        /// The run on the panel when it can be sent to speedrun.com (a valid official run of a speedrun.com
+        /// category, the send on, a key saved), else null (T-1010).
+        public SrcSendModule.RunToSend FinishedForSrc()
+        {
+            if (Src == null || !Showing || _resPractice || _resSample || _resOutcome == null || _srcRun == null) return null;
+            return Src.Offers(_srcRun.Source, _resOutcome.Reasons.Count == 0) ? _srcRun : null;
+        }
+
+        // 0: no send words; 1: the key and SEND TO SRC; 2: SENT TO SRC in grey.
+        private int SrcFooter()
+        {
+            if (FinishedForSrc() == null) return 0;
+            return Src.SentOf(_srcRun.AttemptId) != null ? 2 : _srcKey.text.Length > 0 ? 1 : 0;
         }
 
         // A pair is one cap with its plus: "SHIFT + F3" (T-0777).
@@ -710,16 +743,41 @@ namespace ForestOverlay.Modules
             else
             {
                 // The keys, as the mock has them: HIDE left, SCROLL while it
-                // scrolls, VIEW ON THE WEBSITE right when the run has a page.
+                // scrolls, VIEW ON THE WEBSITE right when the run has a page;
+                // a finished spot's RESTART first (author's note, 2026-12-21).
                 if (draw)
                 {
                     float fx = x;
+                    if (_timer.CanRestartSpot && _restartKey.text.Length > 0) fx = KeyHint(fx, y, _restartKey, null, RestartText) + 22f;
                     if (_hideKey.text.Length > 0) fx = KeyHint(fx, y, _hideKey, null, HideText) + 22f;
                     if (barW > 0f && _upKey.text.Length > 0) fx = KeyHint(fx, y, _upKey, _downKey, ScrollText);
+                    // the right-hand keys (mock T-1010 FINISHED: 34 px apart): VIEW ON THE WEBSITE, then the send
+                    float rx = x + w;
+                    int src = SrcFooter();
+                    if (src == 1)
+                    {
+                        float sw = KeyHintWidth(_srcKey, null, SrcText);
+                        rx -= sw;
+                        KeyHint(Mathf.Max(fx + 16f, rx), y, _srcKey, null, SrcText);
+                        rx -= 34f;
+                    }
+                    else if (src == 2)
+                    {
+                        if (_resSentStyle == null || _resSentStyle.fontSize != 13)
+                        {
+                            _resSentStyle = UiKit.Style(_resKeyWords);
+                            _resSentStyle.fontSize = 13;
+                            _resSentStyle.normal.textColor = new Color(1f, 1f, 1f, 0.6f);
+                        }
+                        float sw = CrispText.CalcSize(_resSentStyle, SrcSentText).x + 4f;
+                        rx -= sw;
+                        CrispText.Label(new Rect(Mathf.Max(fx + 16f, rx), y, sw, 24f), SrcSentText, _resSentStyle);
+                        rx -= 34f;
+                    }
                     if (_resLink.Length > 0 && _webKey.text.Length > 0)
                     {
                         float ww = KeyHintWidth(_webKey, null, WebText);
-                        KeyHint(Mathf.Max(fx + 16f, x + w - ww), y, _webKey, null, WebText);
+                        KeyHint(Mathf.Max(fx + 16f, rx - ww), y, _webKey, null, WebText);
                     }
                 }
                 y += 26f;
@@ -761,11 +819,20 @@ namespace ForestOverlay.Modules
             return w + 8f + CrispText.CalcSize(_resKeyWords, words).x + 4f;
         }
 
+        private static readonly Color CapEdge = new Color(1f, 1f, 1f, 0.28f);   // mock T-1010 .key
+
         private float KeyCapAt(float x, float y, GUIContent key)
         {
             float cw = Mathf.Max(20f, CrispText.CalcSize(_resCap, key).x + 10f);
             Rect cap = new Rect(x, y + 3f, cw, 18f);
-            WinPx.Box(cap, GUIContent.none, UiKit.Outline);
+            // the mock's cap: a 1 px light edge (UiKit.Outline is the gold 2 px focus ring: it read as lit, author 2026-12-21)
+            if (Event.current != null && Event.current.type == EventType.Repaint)
+            {
+                Color old = GUI.color;
+                GUI.color = CapEdge;
+                WinPx.Frame(cap, 1f, Texture2D.whiteTexture);
+                GUI.color = old;
+            }
             CrispText.Label(cap, key, _resCap);
             return x + cw;
         }
@@ -823,6 +890,15 @@ namespace ForestOverlay.Modules
             if (picked || _resDragging) EditRows.DashedFrame(panel);
             ResultsBody(x + PadX, y + PadY, inner, true, overWindow);
             if (editing && _resSample) DrawSampleTag(panel);
+            // Edit HUD's picked panel (the sample too): the wheel over it scrolls the list one row a step,
+            // as the arrows do on the live one (T-0999; the cursor is free there, the arrows are not).
+            // (not where the F2 window covers it: its own list takes that wheel; the rows ScrollBy clamps to)
+            if (picked && !overWindow && e != null && e.type == EventType.ScrollWheel && e.delta.y != 0f && panel.Contains(e.mousePosition)
+                && TimerLayout.MaxScroll(_resRows, _resRowsCfg.Value) > 0)
+            {
+                ScrollBy(e.delta.y > 0f ? 1 : -1);
+                e.Use();
+            }
         }
 
         // --- sample numbers (Edit HUD with no finished run, T-0743) ----------------------
@@ -836,7 +912,7 @@ namespace ForestOverlay.Modules
         private static readonly string[] SampleSplit = { "0:40.100", "3:05.100", "6:41.000", "8:50.200", "11:08.497" };
         private static readonly string[] SampleDelta = { "-1.200", "+1.900", "-5.600", "-9.200", "-12.403" };
         private static readonly string[] SampleSegment = { "0:40.100", "2:25.000", "3:35.900", "2:09.200", "2:18.297" };
-        private static readonly string[] SampleSavedLost = { "1.200 SAVED", "3.100 LOST", "7.500 SAVED", "3.600 SAVED", "3.203 SAVED" };
+        private static readonly string[] SampleSavedLost = { "1.200", "3.100", "7.500", "3.600", "3.203" };
         private static readonly SplitColour[] SampleColour = { SplitColour.AheadGaining, SplitColour.BehindLosing, SplitColour.Gold, SplitColour.Gold, SplitColour.AheadGaining };
         private static readonly string[] SampleLines = { "10:52.310", "4 (2 FINISHED)", "38%", "2:14:05", "2" };
         private static readonly GUIContent SampleText = new GUIContent("SAMPLE");
@@ -1047,17 +1123,11 @@ namespace ForestOverlay.Modules
         // --- Edit HUD's Finish screen page (T-0743) --------------------------------------
 
         private static readonly GUIContent ResultsPanelText = new GUIContent("Finish screen");
-        private static readonly GUIContent ResRowsText = new GUIContent("Rows before it scrolls");
         private readonly GUIContent _resRowsShown = new GUIContent("");
         private int _resRowsShownFor = -1;
-        private static readonly GUIContent ResDecimalsText = new GUIContent("Decimals");
         private static readonly GUIContent[] DecimalChoices = { new GUIContent("0"), new GUIContent("1"), new GUIContent("2"), new GUIContent("3") };
-        private static readonly GUIContent BackdropText = new GUIContent("Backdrop");
         private readonly GUIContent _resOpText = new GUIContent("");
         private int _resOpShown = -1;
-        private static readonly GUIContent ColumnsHead = new GUIContent("COLUMNS");
-        private static readonly GUIContent LinesHead = new GUIContent("LINES");
-        private static readonly GUIContent ResLoadText = new GUIContent("Load-removed time");
         private static readonly GUIContent ResLoadTip = new GUIContent(
             "After a run with no loads too: a run with loads always shows its time without them.");
         private const int MinResRows = 3, MaxResRows = 40;
@@ -1068,7 +1138,7 @@ namespace ForestOverlay.Modules
         /// numbers kept), measured only when the name, the room or the size moved.
         private GUIContent ResName(int r, float room)
         {
-            while (_resShown.Count <= r) { _resShown.Add(new GUIContent("")); _resCuts.Add(new CutMemo()); }
+            while (_resShown.Count <= r) { _resShown.Add(new GUIContent("")); _resCuts.Add(new CutMemo(true)); }
             if (_resNameWidth == null) _resNameWidth = ResNameWidth;
             if (_resCuts[r].Update(_resNames[r].text, Mathf.Floor(room), _rName.fontSize, _resNameWidth))
                 _resShown[r].text = _resCuts[r].Text;
@@ -1097,46 +1167,56 @@ namespace ForestOverlay.Modules
 
         public float DrawElementPage(float y, float w)
         {
+            return Ctx.Settings.DrawPageAt(SettingsPages.EditResults, 0f, y, w);
+        }
+
+        // The Finish screen page's rows, declared once (T-0957).
+        private GUIContent ResRowsShownNow()
+        {
             int rows = _resRowsCfg.Value;
             if (rows != _resRowsShownFor) { _resRowsShownFor = rows; _resRowsShown.text = rows.ToString(); }
-            int step = EditRows.Stepper(ref y, w, ResRowsText, _resRowsShown, rows > MinResRows, rows < MaxResRows);
-            if (step != 0)
-            {
-                _resRowsCfg.Value = Mathf.Clamp(rows + step, MinResRows, MaxResRows);
-                _resScroll = TimerLayout.ClampScroll(_resScroll, _resRows, _resRowsCfg.Value);
-                Ctx.Log.LogInfo("Results panel: " + _resRowsCfg.Value + " splits shown.");
-            }
-            int rd = EditRows.Choice(ref y, w, ResDecimalsText, DecimalChoices, Mathf.Clamp(_resDecimals.Value, 0, 3));
-            if (rd != _resDecimals.Value) _resDecimals.Value = rd;
+            return _resRowsShown;
+        }
+        private bool CanFewerResRows() { return _resRowsCfg.Value > MinResRows; }
+        private bool CanMoreResRows() { return _resRowsCfg.Value < MaxResRows; }
+        private void StepResRows(int step)
+        {
+            _resRowsCfg.Value = Mathf.Clamp(_resRowsCfg.Value + step, MinResRows, MaxResRows);
+            _resScroll = TimerLayout.ClampScroll(_resScroll, _resRows, _resRowsCfg.Value);
+            Ctx.Log.LogInfo("Results panel: " + _resRowsCfg.Value + " splits shown.");
+        }
+        private int ResDecimalsNow() { return Mathf.Clamp(_resDecimals.Value, 0, 3); }
+        private void SetResDecimals(int rd) { if (rd != _resDecimals.Value) _resDecimals.Value = rd; }
+        private float ResOpacityNow() { return ResOpacity; }
+        private GUIContent ResOpacityShown()
+        {
             int op = Mathf.RoundToInt(ResOpacity * 100f);
             if (op != _resOpShown) { _resOpShown = op; _resOpText.text = op + "%"; }   // the mock reads 62% (T-0895)
-            float v = EditRows.Slider(ref y, w, BackdropText, ResOpacity, _resOpText);
-            if (Mathf.Abs(v - ResOpacity) > 0.004f)
-            {
-                _resOpNow = Mathf.Round(v * 100f) / 100f;
-                _resOpPending = true;
-                _resOpWriteAt = Time.unscaledTime + 0.5f;
-            }
+            return _resOpText;
+        }
+        private void SetResOpacity(float v)
+        {
+            _resOpNow = Mathf.Round(v * 100f) / 100f;
+            _resOpPending = true;
+            _resOpWriteAt = Time.unscaledTime + 0.5f;
+        }
 
-            EditRows.Heading(ref y, w, ColumnsHead);
+        private void DeclareEditRows(SettingsRegistry s)
+        {
+            s.PageBands(SettingsPages.EditResults, EditRows.BandGap, EditRows.BandGap);
+            s.Stepper(this, SettingGroups.ResultsTop, 10, "edit.results.rows", "Rows before it scrolls", ResRowsShownNow, CanFewerResRows, CanMoreResRows, StepResRows).Rows(MenuRows.SideRow);
+            s.Choice(this, SettingGroups.ResultsTop, 20, "edit.results.decimals", "Decimals", DecimalChoices, ResDecimalsNow, SetResDecimals).Rows(MenuRows.SideRow).SetOnLit();
+            s.Fraction(this, SettingGroups.ResultsTop, 30, "edit.results.backdrop", "Backdrop", ResOpacityNow, ResOpacityShown, 0f, 100f, SetResOpacity).Rows(MenuRows.SideRow);
             for (int c = 0; c < ResCols; c++)
-            {
-                bool on = EditRows.Tick(ref y, w, _resColCfg[c].Value, _resColOptionText[c]);
-                if (on != _resColCfg[c].Value) _resColCfg[c].Value = on;
-            }
-            EditRows.Heading(ref y, w, LinesHead);
+                s.Tick(this, SettingGroups.ResultsColumns, 10 + c, "edit.results.col" + c, ResColNames[c], _resColCfg[c]).Rows(MenuRows.SideRow).Silent();
             for (int k = 0; k < ResLines; k++)
             {
                 int i = PageLineOrder[k];   // the mock's order: Best possible time, PB chance, Attempts, Total playtime
                 if (!TimerLayout.ResultLineOffered(i)) continue;   // Golds cut to the mock (T-0849)
-                bool on = EditRows.Tick(ref y, w, _resLineCfg[i].Value, _resLineOptionText[i]);
-                if (on != _resLineCfg[i].Value) _resLineCfg[i].Value = on;
+                s.Tick(this, SettingGroups.ResultsLines, 10 + k, "edit.results.line" + i, i == LinePbChance ? "PB chance" : ResLineNames[i], _resLineCfg[i]).Rows(MenuRows.SideRow).Silent();
             }
-            float ly = y;
-            bool always = EditRows.Tick(ref y, w, _resLoadAlways.Value, ResLoadText);
-            if (always != _resLoadAlways.Value) _resLoadAlways.Value = always;
-            UiKit.Hint(new Rect(0f, ly, w, EditRows.RowH - 4f), ResLoadTip);
-            return y;
+            s.Tick(this, SettingGroups.ResultsLines, 100, "edit.results.load", "Load-removed time", _resLoadAlways).Rows(MenuRows.SideRow).Silent()
+                .Tip(ResLoadTip).TipRect(0f, 4f);
         }
     }
 }

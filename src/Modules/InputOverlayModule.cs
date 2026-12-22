@@ -19,7 +19,9 @@ namespace ForestOverlay.Modules
     //
     // - It reads the raw keys (Input.GetKey), never the game's actions: what
     //   the fingers did. Action names under the keys are optional text (the
-    //   game's default action for the key, Game/GameActions).
+    //   game's default action for the key, Game/GameActions). One addition
+    //   (T-1008): a key remap's input held (Settings > KEY REMAPS, the wheel
+    //   on Jump) lights the key of the action it performs.
     // - Nothing is drawn while a cursor shows (menus, inventory, the F2
     //   window) - except in Edit HUD, where the block can be placed.
     // - Set up in Edit HUD > Inputs (DrawElementPage); saved in the HUD
@@ -69,7 +71,6 @@ namespace ForestOverlay.Modules
             new Color(1f, 1f, 1f, 0.92f), MenuRows.Yellow, new Color(60f / 255f, 200f / 255f, 90f / 255f, 1f),
             new Color(235f / 255f, 80f / 255f, 60f / 255f, 1f), new Color(90f / 255f, 160f / 255f, 1f, 1f)
         };
-        private static readonly bool[] DarkText = { true, true, true, false, false };
 
         private ConfigEntry<bool> _on, _onlyPressed, _mouseCfg, _namesCfg;
         private ConfigEntry<string> _keysCfg, _layoutCfg;
@@ -117,7 +118,7 @@ namespace ForestOverlay.Modules
             _mouseCfg = ctx.Config.Bind("Inputs", "MouseButtons", true, "Show the mouse buttons (M1, M3, M2) beside the keys.");
             _namesCfg = ctx.Config.Bind("Inputs", "ActionNames", false, "Write the game's action in small text inside each key (Forward, Jump...).");
             _pitchCfg = ctx.Config.Bind("Inputs", "KeySize", KeyBlock.Pitch, "The pitch of the keys in pixels (48 = 100 %). Size the block by its frame in Edit HUD.");
-            _opacityCfg = ctx.Config.Bind("Inputs", "Opacity", DefaultOpacity, "How solid the keys are, 0.1 to 1.");
+            _opacityCfg = ctx.Config.Bind("Inputs", "Opacity", DefaultOpacity, "How solid the keys not pressed are, 0.1 to 1.");
             _colourCfg = ctx.Config.Bind("Inputs", "PressedColour", 0, "The colour of a held key: 0 White, 1 Yellow, 2 Green, 3 Red, 4 Blue.");
             _xCfg = ctx.Config.Bind("Inputs", "X", -1f, "The block's left edge in pixels (-1 = bottom centre).");
             _yCfg = ctx.Config.Bind("Inputs", "Y", -1f, "The block's top edge in pixels (-1 = bottom centre).");
@@ -126,6 +127,7 @@ namespace ForestOverlay.Modules
                 "The input overlay's old tiles (before T-0746), read once to take their keys into Keys; not written any more.");
             HudWidgets widgets = Host.Hud.Widgets;
             widgets.AddElement(this);
+            DeclareEditRows(ctx.Settings);
             widgets.RegisterProfileEntry(_on, null);
             widgets.RegisterProfileEntry(_onlyPressed, null);
             widgets.RegisterProfileEntry(_keysCfg, null);
@@ -243,11 +245,16 @@ namespace ForestOverlay.Modules
             bool live = editing || !Cursor.visible;
             if (_capturing) CaptureKey();
             TrackEditorClicks(editing);
-            if (!editing && ReplayInputs()) return;
+            if (ReplayInputs()) return;   // Edit HUD over a replay too: never the live keys (T-0971)
+            // a key remap (Settings > KEY REMAPS) lights the key of the action it performs (T-1008)
+            if (_controls == null) _controls = Host.Find<GameControlsModule>();
+            bool extras = live && !editing && _controls != null && _controls.HasBindings;
+            if (extras) { GameActions.Ensure(Ctx.Log); extras = GameActions.Ready; }
             for (int i = 0; i < _cells.Count; i++)
             {
                 Cell c = _cells[i];
                 bool down = live && c.Ok && Input.GetKey(c.Code);
+                if (!down && extras) down = ExtraDown(c);
                 // T-0378: a click that runs the editor is not an input
                 if (down && editing && ((c.Code == KeyCode.Mouse0 && _editorClick0) || (c.Code == KeyCode.Mouse1 && _editorClick1))) down = false;
                 c.Down = down;
@@ -257,31 +264,21 @@ namespace ForestOverlay.Modules
         // In a replay (T-0783; ui-pass *For the builders*: "the input overlay shows only the
         // inputs the recorded run pressed, in the viewer's Edit HUD look"): each key lights when
         // the watched run held the game action that key stands for (GameActions.ReplayHeld, set by
-        // the replay), and a key whose actions the run never pressed is not drawn. False when no
-        // replay plays its keys (then the raw keys as always).
+        // the replay), and a key whose actions the run never pressed is not drawn. The raw keys
+        // are never read while a replay plays (T-0971): no recorded inputs, or the game's actions
+        // not read, draws no key. False when no replay plays (then the raw keys as always).
         private bool ReplayInputs()
         {
-            Func<int, int, bool> held = GameActions.ReplayHeld;
-            if (held == null || Ctx.Replay == null || !Ctx.Replay.On) { _replayCells = false; return false; }
+            if (Ctx.Replay == null || !Ctx.Replay.On) { _replayCells = false; return false; }
             GameActions.Ensure(Ctx.Log);
-            if (!GameActions.Ready) { _replayCells = false; return false; }
+            Func<int, int, bool> held = GameActions.Ready ? GameActions.ReplayHeld : null;
             Func<int, int, bool> pressed = GameActions.ReplayPressed;
             for (int i = 0; i < _cells.Count; i++)
             {
                 Cell c = _cells[i];
-                if (c.ActN < 0)
-                {
-                    // once per cell (its key does not change while the list does not)
-                    c.Acts = new int[InputActionTable.MaxPerKey];
-                    c.Signs = new int[InputActionTable.MaxPerKey];
-                    c.ActN = Math.Max(0, GameActions.Table.Resolve(c.Spot.Key, c.Acts, c.Signs));
-                }
-                bool down = false, used = false;
-                for (int j = 0; j < c.ActN; j++)
-                {
-                    if (held(c.Acts[j], c.Signs[j])) down = true;
-                    if (pressed == null || pressed(c.Acts[j], c.Signs[j])) used = true;
-                }
+                if (held != null) EnsureActs(c);
+                bool down, used;
+                ReplayKeyMap.Light(held, pressed, c.Acts, c.Signs, c.ActN, out down, out used);
                 c.Down = down;
                 c.Unused = !used;
             }
@@ -290,6 +287,25 @@ namespace ForestOverlay.Modules
         }
 
         private bool _replayCells;
+        private GameControlsModule _controls;
+
+        // The cell's key stands for an action an extra binding holds now.
+        private bool ExtraDown(Cell c)
+        {
+            EnsureActs(c);
+            for (int j = 0; j < c.ActN; j++)
+                if (_controls.ExtraHeld(GameActions.Table.NameOf(c.Acts[j]), c.Signs[j] < 0)) return true;
+            return false;
+        }
+
+        // The game actions the cell's key stands for, once per cell (its key does not change while the list does not).
+        private static void EnsureActs(Cell c)
+        {
+            if (c.ActN >= 0) return;
+            c.Acts = new int[InputActionTable.MaxPerKey];
+            c.Signs = new int[InputActionTable.MaxPerKey];
+            c.ActN = Math.Max(0, GameActions.Table.Resolve(c.Spot.Key, c.Acts, c.Signs));
+        }
 
         // A replay with its INPUTS on draws the overlay though Show is off (the replay's own
         // choice, the saved setting untouched, T-0820): the bar's lit word means drawn.
@@ -362,12 +378,12 @@ namespace ForestOverlay.Modules
                 if (name.StartsWith("Mouse", StringComparison.Ordinal))
                 {
                     // the clicks that run this window: say so, keep waiting (T-0444)
-                    SetStatus("The mouse buttons are the Mouse buttons tick above. Press a key, or Esc to cancel.");
+                    SetStatus("Use the Mouse buttons tick.");
                     continue;
                 }
                 _capturing = false;
                 Host.Hotkeys.ReleaseCapture();
-                if (k == KeyCode.Escape) { SetStatus(""); return; }
+                if (k == KeyCode.Escape) { MenuRows.NoteEscUsed(); SetStatus(""); return; }
                 Host.Hotkeys.Swallow(k);   // the key only adds itself; its own hotkey waits for the release
                 AddKey(name);
                 return;
@@ -384,8 +400,8 @@ namespace ForestOverlay.Modules
         private void AddKey(string key)
         {
             int r = InputKeyList.Add(_keys, key);
-            if (r == 1) { SetStatus(KeyboardGrid.LabelFor(key) + " is already in the block."); return; }
-            if (r == 2) { SetStatus(key + " has no place on the keyboard, so it is not added."); return; }
+            if (r == 1) { SetStatus(KeyboardGrid.LabelFor(key) + " is already added."); return; }
+            if (r == 2) { SetStatus(key + " cannot be added."); return; }
             if (r == 3) { SetStatus("No room for another key."); return; }
             CommitKeys();
             EnsureBuilt();
@@ -437,9 +453,10 @@ namespace ForestOverlay.Modules
                 _nameLit = UiKit.Style(_nameTxt);
             }
             _stylesColour = colour;
-            Color on = DarkText[colour] ? new Color(0.07f, 0.07f, 0.07f, 1f) : Color.white;
+            Color fill = Colours[colour];
+            Color on = TextContrast.DarkOn(fill.r, fill.g, fill.b) ? new Color(TextContrast.Dark, TextContrast.Dark, TextContrast.Dark, 1f) : Color.white;
             _txtLit.normal.textColor = on;
-            _nameLit.normal.textColor = new Color(on.r, on.g, on.b, 0.8f);
+            _nameLit.normal.textColor = on;   // solid: at .8 it was 4.1:1 on Red
             _nameTxt.normal.textColor = new Color(1f, 1f, 1f, 0.57f);   // the key text's .6 at the mock's .95
         }
 
@@ -487,6 +504,17 @@ namespace ForestOverlay.Modules
             Color keep = GUI.color;
             GUI.color = new Color(c.r * keep.r, c.g * keep.g, c.b * keep.b, c.a * keep.a);
             WinPx.DrawTexture(SnapRect(r), Texture2D.whiteTexture);
+            GUI.color = keep;
+        }
+
+        private static readonly float[] _cap = new float[8];
+
+        // A rect already on whole screen pixels (BoxLines.Cap).
+        private static void FlatPx(Rect r, Color c)
+        {
+            Color keep = GUI.color;
+            GUI.color = new Color(c.r * keep.r, c.g * keep.g, c.b * keep.b, c.a * keep.a);
+            WinPx.DrawTexture(r, Texture2D.whiteTexture);
             GUI.color = keep;
         }
 
@@ -568,13 +596,13 @@ namespace ForestOverlay.Modules
                 float opacity = Opacity;
                 int colour = Mathf.Clamp(_colourCfg.Value, 0, Colours.Length - 1);
                 bool onlyDown = _onlyPressed.Value && !editing;
-                GUI.color = new Color(before.r, before.g, before.b, before.a * opacity);
                 bool crossesShown = picked && !_dragging && _resizing == 0;
                 for (int i = 0; i < _cells.Count; i++)
                 {
                     Cell c = _cells[i];
                     if (onlyDown && !c.Down) continue;   // vanish: nothing on screen while not pressed
                     if (_replayCells && !editing && c.Unused) continue;   // a replay: only what the run pressed
+                    GUI.color = new Color(before.r, before.g, before.b, before.a * KeyBlock.Alpha(c.Down, opacity));
                     DrawKey(c, scale, colour, crossesShown);
                 }
                 GUI.color = before;
@@ -587,15 +615,20 @@ namespace ForestOverlay.Modules
         private void DrawKey(Cell c, float scale, int colour, bool crosses)
         {
             Rect r = c.Rect;
-            float bw = Mathf.Max(1f, Mathf.Round(1.5f * scale * Fx())) / Fx();
+            // Every edge on a whole screen pixel and the border the same pixels on all four sides
+            // (Data/BoxLines.Cap, T-0993): each edge snapped by itself had a 2 px side on one key
+            // and a 3 px side on the next.
+            float f = Fx();
+            BoxLines.Cap(r.x, r.y, r.width, r.height, 1.5f * scale, f, _cap);
+            Rect outer = new Rect(_cap[0] / f, _cap[1] / f, (_cap[2] - _cap[0]) / f, (_cap[3] - _cap[1]) / f);
             if (c.Down)
             {
-                Flat(r, Colours[colour]);
+                FlatPx(outer, Colours[colour]);
             }
             else
             {
-                Flat(r, IdleEdge);
-                Flat(new Rect(r.x + bw, r.y + bw, Mathf.Max(0f, r.width - 2f * bw), Mathf.Max(0f, r.height - 2f * bw)), IdleFill);
+                FlatPx(outer, IdleEdge);
+                FlatPx(new Rect(_cap[4] / f, _cap[5] / f, (_cap[6] - _cap[4]) / f, (_cap[7] - _cap[5]) / f), IdleFill);
             }
             GUIStyle txt = c.Down ? _txtLit : _txt, nameTxt = c.Down ? _nameLit : _nameTxt;
             // with the remove marks showing, the words sit below the mark's part on the tile (T-0847)
@@ -768,22 +801,16 @@ namespace ForestOverlay.Modules
         // --- the Edit HUD page ---------------------------------------------------------------------
 
         private static readonly GUIContent ElementTitle = new GUIContent("Inputs");
-        private static readonly GUIContent SizeText = new GUIContent("Size");
-        private static readonly GUIContent OpacityText = new GUIContent("Opacity");
         private static readonly GUIContent ColourText = new GUIContent("Pressed colour");
-        private static readonly GUIContent NamesText = new GUIContent("Action names");
         private static readonly GUIContent NamesTip = new GUIContent("The game's action in small text inside each key (Forward, Jump...), for viewers who do not know the bindings. Needs the game's actions to be readable.");
-        private static readonly GUIContent MouseText = new GUIContent("Mouse buttons");
-        private static readonly GUIContent OnlyText = new GUIContent("Only while pressed");
         private static readonly GUIContent OnlyTip = new GUIContent("A key is drawn only while it is held. This window still shows every key so you can place the block.");
-        private static readonly GUIContent KeysHead = new GUIContent("KEYS");
         private static readonly GUIContent AddText = new GUIContent("ADD KEY");
         private static readonly GUIContent AddTip = new GUIContent("Press a key: it lands where it sits on a keyboard.");
         private static readonly GUIContent DefaultText = new GUIContent("DEFAULT KEYS");
         private static readonly GUIContent DefaultTip = new GUIContent("The keys the game's own bindings use for moving, jumping, sprinting and crouching, and the mouse.");
         private static readonly GUIContent WaitingText = new GUIContent("Press the key to add");
         private static readonly GUIContent CancelText = new GUIContent("ESC CANCELS");
-        private static readonly GUIContent NoKeysText = new GUIContent("No keys yet: ADD KEY, or DEFAULT KEYS for the moving keys.");
+        private static readonly GUIContent NoKeysText = new GUIContent("No keys yet.");
         private readonly GUIContent _sizeShown = new GUIContent(""), _opacityShown = new GUIContent(""), _colourName = new GUIContent("");
         private int _sizeShownFor = -1, _opacityShownFor = -1;
 
@@ -802,44 +829,62 @@ namespace ForestOverlay.Modules
 
         public float DrawElementPage(float y, float w)
         {
-            // Size: 50 % to 200 % of the keys' pitch.
-            float pitch = Pitch;
-            int pct = Mathf.RoundToInt(pitch / KeyBlock.Pitch * 100f);
+            return Ctx.Settings.DrawPageAt(SettingsPages.EditInputs, 0f, y, w) + 8f;
+        }
+
+        // The Inputs page's rows, declared once (T-0957).
+        // Size: 50 % to 200 % of the keys' pitch.
+        private float SizeNow() { return Mathf.Clamp01((Pitch / KeyBlock.Pitch - 0.5f) / 1.5f); }
+        private GUIContent SizeShownNow()
+        {
+            int pct = Mathf.RoundToInt(Pitch / KeyBlock.Pitch * 100f);
             if (pct != _sizeShownFor) { _sizeShownFor = pct; _sizeShown.text = pct + "%"; }   // the mock reads 100% (T-0895)
-            float sv = Mathf.Clamp01((pitch / KeyBlock.Pitch - 0.5f) / 1.5f);
-            float nsv = EditRows.Slider(ref y, w, SizeText, sv, _sizeShown, 50f, 200f);
-            if (Mathf.Abs(nsv - sv) > 0.004f)
-            {
-                _pitchNow = KeyBlock.ClampPitch(Mathf.Round(KeyBlock.Pitch * (0.5f + nsv * 1.5f)));
-                _pitchPending = true;
-                _pitchWriteAt = Time.unscaledTime + WriteAfter;
-            }
-            // Opacity: 10 % to 100 %.
-            float op = Opacity;
-            int opPct = Mathf.RoundToInt(op * 100f);
+            return _sizeShown;
+        }
+        private void SetSize(float nsv)
+        {
+            _pitchNow = KeyBlock.ClampPitch(Mathf.Round(KeyBlock.Pitch * (0.5f + nsv * 1.5f)));
+            _pitchPending = true;
+            _pitchWriteAt = Time.unscaledTime + WriteAfter;
+        }
+        // Opacity: 10 % to 100 %.
+        private float OpacityNow() { return Mathf.Clamp01((Opacity - MinOpacity) / (1f - MinOpacity)); }
+        private GUIContent OpacityShownNow()
+        {
+            int opPct = Mathf.RoundToInt(Opacity * 100f);
             if (opPct != _opacityShownFor) { _opacityShownFor = opPct; _opacityShown.text = opPct + "%"; }
-            float ov = Mathf.Clamp01((op - MinOpacity) / (1f - MinOpacity));
-            float nov = EditRows.Slider(ref y, w, OpacityText, ov, _opacityShown, MinOpacity * 100f, 100f);
-            if (Mathf.Abs(nov - ov) > 0.004f)
-            {
-                _opacityNow = Mathf.Round((MinOpacity + nov * (1f - MinOpacity)) * 100f) / 100f;
-                _opacityPending = true;
-                _opacityWriteAt = Time.unscaledTime + WriteAfter;
-            }
-            y = DrawColourRow(y, w);
+            return _opacityShown;
+        }
+        private void SetOpacity(float nov)
+        {
+            _opacityNow = Mathf.Round((MinOpacity + nov * (1f - MinOpacity)) * 100f) / 100f;
+            _opacityPending = true;
+            _opacityWriteAt = Time.unscaledTime + WriteAfter;
+        }
+        private bool NamesNow() { return _namesCfg.Value; }
+        private void SetNames(bool names) { if (names != _namesCfg.Value) { _namesCfg.Value = names; Ctx.Log.LogInfo("Inputs: action names " + (names ? "on" : "off") + "."); } }
+        private bool MouseNow() { return _mouseCfg.Value; }
+        private void SetMouse(bool mouse) { if (mouse != _mouseCfg.Value) { _mouseCfg.Value = mouse; Ctx.Log.LogInfo("Inputs: mouse buttons " + (mouse ? "on" : "off") + "."); } }
+        private bool OnlyNow() { return _onlyPressed.Value; }
+        private void SetOnly(bool only) { if (only != _onlyPressed.Value) { _onlyPressed.Value = only; Ctx.Log.LogInfo("Inputs: only-pressed mode " + (only ? "on" : "off") + "."); } }
+        private float ColourPart(float x, float y, float w) { return DrawColourRow(y, w); }
+        private float KeysPart(float x, float y, float w) { return DrawKeysRow(y, w); }
 
-            float ty = y;
-            bool names = EditRows.Tick(ref y, w, _namesCfg.Value, NamesText);
-            UiKit.Hint(new Rect(0f, ty, w, EditRows.RowH - 4f), NamesTip);
-            if (names != _namesCfg.Value) { _namesCfg.Value = names; Ctx.Log.LogInfo("Inputs: action names " + (names ? "on" : "off") + "."); }
-            bool mouse = EditRows.Tick(ref y, w, _mouseCfg.Value, MouseText);
-            if (mouse != _mouseCfg.Value) { _mouseCfg.Value = mouse; Ctx.Log.LogInfo("Inputs: mouse buttons " + (mouse ? "on" : "off") + "."); }
-            ty = y;
-            bool only = EditRows.Tick(ref y, w, _onlyPressed.Value, OnlyText);
-            UiKit.Hint(new Rect(0f, ty, w, EditRows.RowH - 4f), OnlyTip);
-            if (only != _onlyPressed.Value) { _onlyPressed.Value = only; Ctx.Log.LogInfo("Inputs: only-pressed mode " + (only ? "on" : "off") + "."); }
+        private void DeclareEditRows(SettingsRegistry s)
+        {
+            s.PageBands(SettingsPages.EditInputs, EditRows.BandGap, EditRows.BandGap);
+            s.Fraction(this, SettingGroups.InputsTop, 10, "edit.inputs.size", "Size", SizeNow, SizeShownNow, 50f, 200f, SetSize).Rows(MenuRows.SideRow);
+            s.Fraction(this, SettingGroups.InputsTop, 20, "edit.inputs.opacity", "Opacity", OpacityNow, OpacityShownNow, MinOpacity * 100f, 100f, SetOpacity).Rows(MenuRows.SideRow);
+            s.Part(this, SettingGroups.InputsTop, 30, "edit.inputs.colour", ColourPart);
+            s.Tick(this, SettingGroups.InputsTop, 40, "edit.inputs.names", "Action names", NamesNow, SetNames).Rows(MenuRows.SideRow).Tip(NamesTip).TipRect(0f, 4f);
+            s.Tick(this, SettingGroups.InputsTop, 50, "edit.inputs.mouse", "Mouse buttons", MouseNow, SetMouse).Rows(MenuRows.SideRow);
+            s.Tick(this, SettingGroups.InputsTop, 60, "edit.inputs.only", "Only while pressed", OnlyNow, SetOnly).Rows(MenuRows.SideRow).Tip(OnlyTip).TipRect(0f, 4f);
+            s.Part(this, SettingGroups.InputsKeys, 10, "edit.inputs.keys", KeysPart);
+        }
 
-            EditRows.Heading(ref y, w, KeysHead);
+        // ADD KEY / DEFAULT KEYS, or the key being waited for; then what the page says about the keys.
+        private float DrawKeysRow(float y, float w)
+        {
             if (_capturing)
             {
                 WinPx.Label(new Rect(0f, y, w * 0.6f, EditRows.RowH - 4f), WaitingText, EditRows.Label);
@@ -864,7 +909,7 @@ namespace ForestOverlay.Modules
             }
             if (_keys.Count == 0) y += UiText.Draw(0f, y, w, NoKeysText, UiKit.HintStyle) + 2f;
             if (_status.text.Length > 0) y += UiText.Draw(0f, y, w, _status, UiKit.HintStyle) + 4f;
-            return y + 8f;
+            return y;
         }
 
         // The pressed colour: a swatch at the right; a click takes the next of the presets.

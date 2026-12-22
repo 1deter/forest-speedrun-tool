@@ -147,11 +147,20 @@ unknown lines, old runs parse with empty tracks; tested in
   blueprint placed / a structure finished*), else a default box per kind
   (`ReplayMarks.DefaultSize`). At most 500 a run. One `Replay:` log line
   per structure.
+- `bp|mesh|x,y,z,rx,ry,rz[,s | ,sx,sy,sz]|...` after a `b|` line - the logs
+  of a wall, floor, roof, fence, stairs, dock or foundation, in the
+  building's own frame, by the name of the game's mesh (`Data/BuildingPieces`,
+  `Game/BuildingPieceReader`, T-0972): about 30 bytes a log, at most 300 a
+  building and 6,000 a run. A placed wall is one `b|` line per piece the
+  game splits it into (before T-0972: one default box at the cursor, which
+  a replay now drops when a piece near it is finished).
 
-Playback (`Game/ReplayDraw`, GL lines, main view only): the comparison
-run's (the ghost's) buildings as wireframe boxes from their time on -
-blueprints pale blue until finished at the same place (1.5 m, same kind),
-finished ones orange; a marker (a post with a diamond, coloured by the
+Playback: the comparison run's (the ghost's) buildings from their time on
+as the game's own models (`Game/ReplayBuildings`, T-0980; decisions.md *A
+replay's buildings*), one for a blueprint and what it became at the same
+place (the nearest of its kind within 1.5 m). A kind without a model is a wireframe box, pale
+blue as a blueprint, orange when finished (`Game/ReplayDraw`, GL lines,
+main view only); a marker (a post with a diamond, coloured by the
 audit group) at each interaction along its line - behind the ghost in full
 colour, ahead of it faded; labels ("Crafted: Bomb") over the 6 markers
 nearest the camera within 25 m (picked 5 times a second, cached text,
@@ -171,13 +180,16 @@ in game): a ghost with a body and the replay camera** (*Order* items 1,
   (`PracticeRunModule.ReadLook`; skipped while freecam / the replay
   camera flies the view). `Data/AttemptFormat` (F2 numbers); older
   readers and the site skip the lines, old runs parse with no looks.
-- **Ghost look** (Runs tab, `[Runs] GhostLook` = Figure | Marker, Figure
-  by default): `Data/GhostFigure` - a capsule body (rings, sides, rounded
+- **Ghost look** (Views > REPLAY, `[Runs] GhostLook` = Figure | Marker, Figure
+  by default): since T-0979 the player's own model
+  (`PracticeRunModule.Figure`, `Game/ArmsReplica` + `Game/FigureLook`;
+  decisions.md *The ghost's figure*). Before it, and still when no copy of
+  the player can be made: `Data/GhostFigure` - a capsule body (rings, sides, rounded
   ends), a head, an arrow out of the chest along the facing and a gaze
   line along the look; 164 GL line vertices built in Tick into
-  `RunLineBehaviour.FigureVerts`. Height = the recorded eye + 0.13 m
-  (0.9 - 2.2; a crouch is shorter), else 1.8 m; feet at the recorded
-  position, as the marker. Older runs face where they moved
+  `RunLineBehaviour.FigureVerts`. Height = 2.35 + the recorded eye + 0.33
+  (a crouch is shorter), else 4.7; feet 2.35 under the recorded position
+  (the body's middle). Older runs face where they moved
   (`ReplayCamera.HeadingAt`, over +-0.25 s).
 - **Replay camera** (Runs tab *Watch the comparison run*, hotkey
   `run.replayCamera` unbound; Experimental, practice - marks "replay
@@ -187,7 +199,7 @@ in game): a ghost with a body and the replay camera** (*Order* items 1,
   own camera through a second `FreeCamBehaviour` (gotchas 56 / 58: nothing
   copied or switched off; `FreeCamBehaviour.InUse` refuses a second flyer,
   so freecam and the replay camera exclude each other). Views
-  (`Data/ReplayCamera`, tested): **chase** (4.5 m behind, above, looking
+  (`Data/ReplayCamera`, tested): **chase** (7 m behind, 4.5 before T-0979, above, looking
   at the chest, smoothed at rate 6), **first person** (the recorded eye
   and look, not smoothed; no look track = the heading, level), and
   **trajectory** (side-on to the path from 2 s before to 4 s after,
@@ -226,6 +238,29 @@ the real one, marks for blast / pause / unpause / peak / landing, a slow-
 motion follow of a boost, a zipline aim helper - *Order* 4); blueprints
 destroyed / cancelled after placing (the box stays until the end); the
 walls' chain placement checked live.
+
+**Built (2026-12-22, T-1074; on by default, T-1176, decisions.md):
+everyone but the player in the recording.** With `[Runs] RecordActors`
+on, a timed run also keeps the cannibals and babies within 60 m of the
+runner (the 16 nearest; out at 75 m) and the endgame boss as tracks of
+changes - position with velocity (12 cm), yaw, every animator layer and
+float, as the player's arms but at looser tolerances (T-1171) - plus health, the animator's speed, the
+look (each shown renderer by name with its material and tint, read
+again 5 times a second and each change kept), `dead` and `gone`, and one `w|` line per
+cave panel that broke with who stood within 4 m of it (`Data/ActorTrack`,
+`Game/ActorReader`, `Game/BreakWatch`, `Modules/RunTimerModule.Actors`,
+in the run file so official runs carry it). At most 120,000 keys a run,
+15,000 of them the boss's alone (about 10 minutes of six fighting cannibals). Older readers and the site skip the `x*`
+and `w` lines. WATCH plays them back (T-1075, built 2026-12-22, not yet
+seen in game): copies without AI (`Game/ActorReplica`, `Game/ActorCast`),
+the live enemies hidden and frozen for a replay that has recorded enemies
+and switched back on after it (`Game/ReplayEnemies`, T-1152), panel
+breaks made with the game's own call and put back
+(`Modules/PracticeRunModule.Actors`, `Game/PanelKeeper`). Animals near the runner are recorded and shown too (T-1151: the nine
+`<kind>Go` animals, 8 slots, 40 m, their own share of the keys); worms,
+fish and birds are not. The flag is on by default (T-1176), after the PC measured the frame cost and
+the file's growth. The plan, the limits and the PC's steps: decisions.md
+*Replays: enemies, animals, the boss and breakables*.
 
 **Decided (author, 2026-10-03):**
 1. The audit log is for verifiers and runners alike; its point is a

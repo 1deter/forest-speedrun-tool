@@ -305,7 +305,7 @@ namespace ForestOverlay.Modules
                     Rect body = new Rect(Pad, 28f, r.width - Pad * 2f, r.height - 36f);
                     WinPx.BeginGroup(body);
                     StallWatch.Tab(tabs[i].Index);
-                    tabs[i].DrawTab(new Rect(0f, 0f, body.width, body.height));
+                    DrawTabPage(tabs[i], new Rect(0f, 0f, body.width, body.height));
                     WinPx.EndGroup();
                     // Its glyph at every UI scale (T-0579): no padding to clip the X away.
                     Rect close = new Rect(r.width - 26f, 3f, 22f, 19f);
@@ -335,6 +335,7 @@ namespace ForestOverlay.Modules
         // rules panel and category page, T-0594): Esc / B leaves it like a focused box.
         private bool TabLevelOpen()
         {
+            if (MenuBox != null && MenuBox.BoxOpen) return true;   // a module's box is the first level ESC leaves (T-1010)
             // Edit HUD: a typed value, an open list or a nested page goes before the window does (ESC BACK, T-0773),
             // and the list itself is a level too: ESC DONE leaves Edit HUD for the menu, as DONE does (T-0877)
             HudWidgets hudw = Host.Hud.Widgets;
@@ -351,8 +352,17 @@ namespace ForestOverlay.Modules
         {
             if (!_leaveAsked) return;
             _leaveAsked = false;
+            if (MenuRows.EscEndedTyping) return;   // that Esc ended a typed value already: one level per press
+            MenuRows.NoteEscUsed();   // the game reads this press a frame later (T-0451)
             if (_help) { CloseHelp(); return; }   // the help is the first level Esc leaves
             if (Time.frameCount - _helpClosedFrame <= 1) return;   // that Esc closed the help already
+            if (MenuBox != null && MenuBox.BoxOpen)
+            {
+                // the box first; alone over the game, the window goes with it (and F2's pause)
+                bool alone = MenuBox.BoxAlone;
+                if (MenuBox.LeaveBox("Esc") && alone) MenuBack("Esc");
+                return;
+            }
             if (!Dropdown.AnyOpen && GUIUtility.keyboardControl == 0 && TabLevelOpen())
             {
                 HudWidgets hudw = Host.Hud.Widgets;
@@ -483,6 +493,7 @@ namespace ForestOverlay.Modules
                 string label = SearchLabels.KeyRow(keys[i].Description, keyName);
                 AddItem(label, label, SearchLabels.KindKey, keys[i], SearchLabels.KeyLine(keyName));
             }
+            SettingsModule settingsTab = Host.Find<SettingsModule>();
             if (Ctx.Config != null)
             {
                 List<ConfigEntryBase> entries = new List<ConfigEntryBase>();
@@ -493,6 +504,9 @@ namespace ForestOverlay.Modules
                     ConfigEntryBase e = Ctx.Config[d];
                     string name = null;
                     if (SearchLabels.IsHidden(d.Section, d.Key, e.Description == null ? null : e.Description.Description)) continue;
+                    // a declared setting lists its own row (SettingsModule.AddSearchEntries, T-0958)
+                    Setting claimed = Ctx.Settings != null ? Ctx.Settings.ClaimOf(e) : null;
+                    if (claimed != null && settingsTab != null && settingsTab.OnSettingsPage(claimed)) continue;
                     if (d.Section == "HUD" && ItemValues.IsSlotKey(d.Key)) continue;   // a tracked item's slot: Edit HUD's rows (T-0752)
                     if (d.Section == "HUD")
                     {
@@ -582,6 +596,14 @@ namespace ForestOverlay.Modules
                 // A value that needs typing, or a switch with side effects: its own
                 // tab is the place (Settings when it has none).
                 _search = false;
+                System.Action go = r as System.Action;   // a declared setting's row: its page, the row lit (T-0958)
+                if (go != null)
+                {
+                    try { go(); }
+                    catch (System.Exception ex) { Ctx.Log.LogError("UiMode: search row " + entry.Label + " failed: " + ex.Message); }
+                    if (!_search) DropSearchFocus();   // this way out of the search lets go of its box too (I-0322)
+                    return;
+                }
                 ConfigEntryBase e = r as ConfigEntryBase;
                 string title = e == null ? "Settings" : SearchLabels.TabFor(e.Definition.Section);
                 List<OverlayModule> tabs = Host.Tabs();
@@ -594,6 +616,18 @@ namespace ForestOverlay.Modules
                 if (target == null) target = settings;
                 if (target != null) OpenAt(target);
             }
+            if (!_search) DropSearchFocus();
+        }
+
+        // A result that leaves the search lets go of its box too: the box kept the keyboard,
+        // so '/' and the first Esc did nothing until a click (I-0322, smoke v0.24.483).
+        private void DropSearchFocus()
+        {
+            GUI.FocusControl("");
+            GUIUtility.keyboardControl = 0;
+            _boxFocused = false;
+            _focusSearch = false;
+            Ctx.Log.LogInfo("UiMode: search left, focus released");
         }
 
         private void DrawSearch()

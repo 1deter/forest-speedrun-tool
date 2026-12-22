@@ -216,6 +216,7 @@ namespace ForestOverlay.Game
 
         private static void UnloadPostfix(AsyncOperation __result)
         {
+            PerfReads.AssetUnloads++;   // the summary names a hitch frame by it (T-0953)
             if (_instance == null) return;
             Pending p = new Pending();
             p.Op = __result;
@@ -232,6 +233,7 @@ namespace ForestOverlay.Game
 
         private static void GcPostfix()
         {
+            PerfReads.ForcedGcs++;
             if (_instance == null) return;
             string ms = Ms(Stopwatch.GetTimestamp() - _gcStart);
             string caller = Caller();

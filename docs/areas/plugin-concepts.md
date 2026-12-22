@@ -21,7 +21,7 @@ concept before changing its feature. Where the code lives:
   another entry, Export / Submit and quitting. The file is replaced
   through a `.tmp` (`Data/SafeFile`; a crash mid-write is put right at the
   next load). There is no Save or Reload button. A failed write says
-  "Autosave failed - see log (n unsaved). Retrying." and tries again; an
+  "Autosave failed (n unsaved). Retrying." and tries again; an
   entry that is not valid (no spawn, or no start and end) stays unsaved and
   is reported once (`Data/HeldReport`). Nothing is uploaded by an edit.
 - **One button, one job** (author, v0.22.0: "buttons shouldn't have
@@ -29,7 +29,50 @@ concept before changing its feature. Where the code lives:
   is **Restart**: F7, the bottom line's RESTART, a death revive, the
   *Restart* button on the editor's Start state row and the Practice tab's
   bottom line (the start strip on top went with T-0884; no Practice mode
-  toggle since T-0574).
+  toggle since T-0574). F7 or the Practice tab's RESTART with the overlay
+  open closes it and the pause menu under it to the game (T-0986; not when
+  the restart is refused, which is said under the button; the editor's
+  Start state Restart keeps the window), as WATCH does for a replay
+  (T-0976) and the zone editor for itself (T-0809): the runner sees the
+  load or the replay, and Esc then belongs to the mode. While the game's
+  own loading screen is up (a slot loading, from the title too) a restart is
+  refused, "Still busy." (T-1139).
+- **Noclip** (Views > WORLD, `Keypad -`, T-0451; author, 2026-12-21): the
+  real player flies through everything with the FLY keys, the mouse turns
+  him, SCROLL sets the speed (freecam's too, kept for the session). The body
+  is kinematic and moved every frame, no collider is switched off, so cave
+  mouths, water and story triggers still notice him; the cave state follows
+  the position four times a second. His air under water does not drain
+  (`Noclip.HoldsAir`, one constant), and he is in the game's god mode for the
+  flight (`DeathModule.HoldGodMode`: health full, his own setting back when it
+  ends, never in a run). A shark's bite and a fall trigger do not ask god mode,
+  so `DeathHooks.Unharmed` stops those two. Taking off ends a timed attempt as Go to
+  does; the restart key goes back to the spot. It is refused, with a notice
+  that says why, on a rope, a cliff, the raft, the sled or the glider, in the
+  plane, a cutscene or a death; when one of those, a teleport or a load takes
+  the player in flight, noclip lets go where he is; saving a spot or the
+  game in flight only holds him still. Esc, the key, the tick,
+  freecam or a replay end it with a **landing** (`Noclip.Land`): up to the
+  ground when under it, out of what he overlaps, out of a rock's hollow
+  inside (most of six directions show a surface from behind,
+  `Data/LandingSearch`) to the nearest free place with ground, else back to
+  where he took off; ground within 3 m is stood on, higher he falls from
+  rest. One `Noclip: off` line says what was done. WATCH of a spot with a start
+  state lands him before it keeps his place (`PracticeModule.HerePlace`), so
+  the replay's end puts him back on the ground, not in the air or a rock; with
+  no ground within 3 m below, that place is where he took off.
+- **Fullbright** (Views > WORLD, last under SHOW; its key is unbound,
+  T-0451): an even white light in the night, the caves and the lab, 0 to 100
+  (`Data/BrightLevel`, kept; the tick is off at every launch). It is added to
+  the game's ambient light, so it is never darker than off, written after the
+  game does and taken away again (T-1110); the
+  gamma options, the time of day, the sun and the moon are not touched.
+- **Go to** (Views > WORLD, T-0451; author, 2026-12-21): typed or pasted
+  `x y z`, ENTER. The same move as Go (cave, area, rope, ride, fall), the
+  view's direction kept; the overlay closes to the game. A timed attempt
+  under way ends as unfinished and nothing is armed - a clock that starts
+  on the first input would start far from its spot - and the current spot
+  stays, so F7 goes back and arms it.
 - **Practice mode is the practice file being loaded** (author, 2026-12-12,
   T-0574: no switch, no F9, no `[Runs] PracticeMode`). With it loaded every
   placement at a timed spot arms its run - Restart, Go, a death's restart
@@ -260,8 +303,9 @@ concept before changing its feature. Where the code lives:
   it the savestate way. **A new-game run spot** (T-0595, `newgame =
   <difficulty> <plane spawn>`, no start state) starts as the game's own
   New Game instead - the spawn pinned, the opening fast-forwarded under a
-  black cover (docs/run-mode.md *What starts a run*); it keeps a spawn
-  like any spot (its wreck: Go, the map).
+  cover showing the game's loading screen (docs/run-mode.md *What starts a run*); it keeps a spawn
+  like any spot (its wreck: Go, the map). At control the runner already
+  has the plane axe, as after a category save's load (T-1061).
   **Keep loaded** (*Start state* row toggle, `keep = loaded`, not part of
   the route; T-0212, author 2026-10-10 - lab skip needs the endgame loaded
   once, not every restart): the first restart restores; 2 s on, when the
@@ -393,7 +437,7 @@ concept before changing its feature. Where the code lives:
   pick | SEGMENT); a board run's splits show even with no runs of your own.
 - **The HUD hides while the world is not on screen** (T-0604, author
   2026-12-09 and 2026-12-12): during a load, under the new-game start's
-  black cover and **on the whole title screen** - `Game/GameLoading.Now`
+  cover and **on the whole title screen** - `Game/GameLoading.Now`
   is true on the title and from launch to the first load
   (`Scene.FinishGameLoad` is false there), and the author wants the title
   clean. `Plugin.OnGUI` tells `ModuleHost` the screen (`HudGate.ScreenOf`:
@@ -425,6 +469,31 @@ concept before changing its feature. Where the code lives:
   (the zone editor keeps its dot). Freecam: FREECAM, the fly keys, Esc
   leaves it. Paint is no mode: the crosshair is a dot in the paint colour
   while its key is held; PAINT FULL is a notice whose key opens Settings.
+  **A replay restores the world it ran in** (T-0975; decisions.md *Replay
+  world restore*): WATCH and the replay key are refused while a timed run is
+  going. WATCH of a spot with a start state restores it first, as RESTART
+  does, then the camera comes on; Esc before it is on cancels the WATCH (no
+  pause menu; the runner is put back once the restore lands, T-1143; the
+  HUD column hides from the click, as in the replay). While it plays, the world follows the ghost
+  by switching the cave state from the run's recorded `cave-enter` /
+  `cave-exit` events (not by the hidden player riding along, which does not
+  trigger the cave doors), and an endgame entry loads the lab; the timer
+  reads no events meanwhile. A replay switches at the event's time (the Take
+  press; the game's own switch is ~2.5 s later). When it ends the runner is
+  put back where they stood at WATCH, and a spot that was armed is armed
+  again (not after a load, a restart, a Go, practice off or run mode). The
+  place goes back, and what the hands held and what was worn at WATCH (the
+  rebreather, the warm suit; T-1135, T-1141), equipped from the restored
+  bag; the inventory, stats and time of day of the restored start stay. For the whole replay the game's bottom-left lines go off screen
+  (`Game/GameHudLines`, T-1130), and there is no harm while watching: the
+  runner is held in god mode, as in noclip (T-1100). A recording with no
+  spot, a spot with no start state and a run
+  spot (its start loads the game's save; T-1099) play in the world as it is.
+  At the title screen there is no world (T-0974): WATCH of a spot with a start
+  state loads the game through it, as a restart from the title does, and the
+  camera comes on once in game; any of those three is refused there ("load a
+  game first"). No place exists to put the runner back to, so the replay ends
+  with them in the game at the spot's start, armed as RESTART leaves it.
   A replay (mock rp / ra / rc / rf / rn; `PracticeRunModule.ReplayBar`):
   keyboard first, no bar buttons - the timeline with the checkpoints and
   the actions as marks (repeats merged with a count, `Data/ReplayActions`),
@@ -437,12 +506,15 @@ concept before changing its feature. Where the code lives:
   column headings always on), ACTIONS lists the actions under their split
   (four at most); the input overlay lights the keys whose game action the
   run held and draws only those the run pressed.
+  While a replay plays the game's own actions do nothing (`Game/ReplayButtons`,
+  T-1102); Esc and the pause menu are left to the game.
   Timing is untouched. While the HUD editor is open the HUD draws
   wherever the runner is (EDIT HUD opens from the title's menu too, and
   it edits what it shows). T-0779 (author, 2026-12-16, the closing review
   of the UI pass).
-- **The title screen keeps one line: the version** (T-0604, author
-  2026-12-12; T-0709): `FOREST OVERLAY V0.24.n` beside the game's own
+- **The title screen keeps one line: the key and the version** (T-0604, author
+  2026-12-12; T-0709; the key since T-1018, author QA #43): `F2 TO OPEN OVERLAY -
+  FOREST OVERLAY V0.24.n` (the bound `panel.main` key; left out when unbound) beside the game's own
   `BUILD ID: n` at the bottom right, three font sizes to its left. **The
   game's own menu draws it**: the line is a copy of the game's
   "BUILD ID:" label with the overlay's text (`Game/TitleBuildLabel`;

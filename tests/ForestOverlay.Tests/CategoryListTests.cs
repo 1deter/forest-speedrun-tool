@@ -53,6 +53,14 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void EnterPlays_ButNeverRestartsAnOpenAttempt()
+        {
+            Assert.True(CategoryList.EnterPlays("", false));
+            Assert.False(CategoryList.EnterPlays("", true));
+            Assert.False(CategoryList.EnterPlays(CategoryList.NotYet, false));
+        }
+
+        [Fact]
         public void Group_ByTheEnd()
         {
             Assert.Equal(0, CategoryList.GroupOf(NewGame()));
@@ -124,6 +132,31 @@ namespace ForestOverlay.Tests
             Assert.True(n.OnList);
             Assert.Equal(3, n.Focus);
             Assert.False(n.Back(3));         // nothing left: the menu's own back
+        }
+
+        [Fact]
+        public void Nav_OneEscReadTwice_StepsOutOfRulesOnly()
+        {
+            // T-1014: Esc on RULES also left the category - the same press reached Back twice
+            RunsPageNav n = new RunsPageNav();
+            n.Opened(true);
+            n.RulesOpen = true;
+            Assert.True(n.BackOnce(2, 100));
+            Assert.False(n.RulesOpen);
+            Assert.False(n.BackOnce(2, 101));   // the second path's read of the same press
+            Assert.False(n.OnList);               // still on the category's page
+            Assert.True(n.BackOnce(2, 100 + RunsPageNav.EscFrames + 1));   // a new press goes back
+            Assert.True(n.OnList);
+            Assert.Equal(2, n.Focus);
+        }
+
+        [Fact]
+        public void Nav_BackOnce_FirstPressAtFrameZeroWorks()
+        {
+            RunsPageNav n = new RunsPageNav();
+            n.Opened(true);
+            Assert.True(n.BackOnce(0, 0));
+            Assert.True(n.OnList);
         }
 
         // PLAY's warning box (T-0740): Esc steps out of it first, back to the page.

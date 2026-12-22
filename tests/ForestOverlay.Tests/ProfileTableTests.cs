@@ -5,6 +5,22 @@ namespace ForestOverlay.Tests
 {
     public class ProfileTableTests
     {
+        [Fact]
+        public void TellsAFramesLongCalls()
+        {
+            ProfileTable t = new ProfileTable();
+            int a = t.Add("A.MoveNext"), b = t.Add("B.Update");
+            t.RecordLong(7, b, 14);
+            t.RecordLong(7, a, 60);
+            t.RecordLong(7, a, 60);
+            t.RecordLong(8, b, 99);
+            Assert.Equal("A.MoveNext 120 ms x2, B.Update 14 ms", t.LongIn(7, 1000, 6));
+            Assert.Equal("A.MoveNext 120 ms x2", t.LongIn(7, 1000, 1));
+            Assert.Equal("", t.LongIn(9, 1000, 6));
+            for (int i = 0; i < 2000; i++) t.RecordLong(10, a, 1);
+            Assert.Equal("", t.LongIn(7, 1000, 6));   // the oldest gone
+        }
+
         // 1000 ticks a second: one tick = 1 ms.
         private const long Freq = 1000;
 

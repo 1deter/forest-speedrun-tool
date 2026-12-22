@@ -35,7 +35,8 @@ Every failure says WHAT / WHY / FIX; follow the FIX line.
   `responseCode`, `MoveTo` callers, config writes per keystroke, the bot's
   globalization, lifecycle wrappers, the run file's sources - `runfile`:
   no Practice module and no practice-file type in it, every
-  `practice/Sources.props` entry matches a file, T-0474) - each gotcha's
+  `practice/Sources.props` entry matches a file, T-0474; `registry`: no
+  hand-drawn kit row on a settings-registry page, T-0958) - each gotcha's
   index line names its check (heuristics:
   the hits that existed on 2026-10-07 / -08 sit in `scripts/lint-baseline.txt`,
   only new ones fail; `--update-baseline` accepts a false positive or drops
@@ -367,6 +368,13 @@ worktree sees the same one) and hold `{holder, since, pid}`:
 - `game` - `e2e.py [--by NAME] [--wait S]` takes it for its run (with its
   pid) and frees it after; a lock its `--by` already holds is used, not
   freed. forest-tester and skill `bridge-test` take it by hand.
+- `game-2`, `game-3` - the same for a test copy of the game (docs/bridge.md
+  *Two games at once*). `lock take game` and `e2e.py` take the one of the
+  game their checkout drives.
+- `alone` - a check that measures time: no other game may run. `lock take
+  alone --by NAME --wait 3600` waits until the other games' locks are free;
+  meanwhile and until it is released their next take is refused, and a
+  holder's repeat of its take prints `STOP SOON`.
 - By hand: `python scripts/loop.py lock take release|game --by NAME
   [--wait S]`, `lock release NAME --by NAME [--force]`, `lock status`.
   A waiter is told `the <name> lock is held by <holder> since <time>`,

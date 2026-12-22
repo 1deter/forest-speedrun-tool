@@ -252,6 +252,11 @@ namespace ForestOverlay.Data
             cy = y - lift;
         }
 
+        /// How solid a key is drawn. A pressed key has its colour's own opacity, apart from the
+        /// Opacity row (author, 2026-12-16; T-1106: at 80 its text fell under 4.5:1 on Red and
+        /// Blue); no picker sets it yet (I-0172), so it is the colour as it is.
+        public static float Alpha(bool down, float opacity) { return down ? 1f : opacity; }
+
         /// Where a key tile's label (and its action name under it) go: the tile's height below
         /// `top` (the remove mark's part on the tile while Edit HUD's Inputs page is open, else
         /// 0), the label in the upper 62 %, the name from 55 % for 40 % (T-0847: the mark never

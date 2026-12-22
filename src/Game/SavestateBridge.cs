@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Text;
 using BepInEx.Logging;
+using ForestOverlay.Data;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -158,6 +159,7 @@ namespace ForestOverlay.Game
         private FieldInfo _itemViewsCache;        // PlayerInventory._inventoryItemViewsCache (id -> views)
         private FieldInfo _viewItemId;            // InventoryItemView._itemId
         private MethodInfo _equipById;            // PlayerInventory.Equip(int, bool)
+        private static MethodInfo _unequipSlot;   // PlayerInventory.UnequipItemAtSlot(slot, drop, stash, equipPrevious)
         private MethodInfo _isSlotLocked;         // PlayerInventory.IsSlotLocked(EquipmentSlot)
         private object _leftHandSlot;             // Item.EquipmentSlot.LeftHand
         private FieldInfo _lighterBusy;           // static LighterControler.IsBusy
@@ -798,12 +800,39 @@ namespace ForestOverlay.Game
             if (foreign != null) { r.Message = foreign; done(r); yield break; }
             RestoreGarbage.Mark("adopt");
 
-            // The hands already hold what the capture held: keep them (the
-            // lighter stays lit - author, QA 2026-09-27). No stash here, and
-            // after the load the game's re-equip step is skipped (below).
-            bool keepHands = HandsMatch(KeepHandsIfHeld);
+            // From here the restore goes through: the load before it is over.
+            LoadStep.RestoreStarting();
+            _bagLoaded = null;
+            LoadStep.BagLoaded = delegate(object loaded)
+            {
+                _bagLoaded = Bag(loaded);
+                int[] ids = _slotIds != null ? _slotIds.GetValue(loaded) as int[] : null;
+                _slotsLoaded = ids != null ? (int[])ids.Clone() : null;
+                _handled.Clear();
+                NoteHeld();
+            };
+            Action going = GoingThrough;
+            GoingThrough = null;
+            if (going != null) going();
+            DropDelayedEquip();
+            // An item on its way into the right hand is not in its slot yet
+            // (Equip locks the slot until its coroutine ends): let it land,
+            // or the hand reads empty and is not put away.
+            float landing = Time.realtimeSinceStartup;
+            while (SlotLocked(0) && Time.realtimeSinceStartup - landing < 0.5f) yield return null;
+
+            // A hand that already holds what the capture held keeps it (the
+            // lighter stays lit - author, QA 2026-09-27); only the other is
+            // emptied. EquipCaptured equips what is missing after the load.
+            // Not possible (a game update renamed a part): the game's step
+            // comes 1.5 s on and hides both hands first, so both are emptied
+            // here, and hands that match keep only by skipping that step.
+            object bag = _inventory != null ? _inventory.GetValue(null) : null;
+            if (bag != null) BindEquip(bag.GetType());
+            bool skipStep = !EquipReady && HandsMatch(KeepHandsIfHeld);
+            string handsNote = EquipReady ? StashChanged(KeepHandsIfHeld) : "";
+            if (!EquipReady && !skipStep) StashHands();
             KeepHandsIfHeld = null;
-            if (!keepHands) StashHands();
 
             // Putting the lighter away is an animated routine
             // (LighterControler.StashLighterRoutine): it locks the left-hand
@@ -926,12 +955,8 @@ namespace ForestOverlay.Game
                 yield return null;
             }
 
-            // PlayerInventory.OnDeserialized, 1.5 s on, hides every held item
-            // and equips the saved slots again (the lighter re-ignites) - only
-            // when `_equipmentSlotsIds` is set (IL). The hands hold the
-            // captured items already, so the step goes.
-            string handsNote = keepHands && _loadDone ? SkipGameReEquip() : "";
             // The build HUD's tally from the blueprints now standing.
+            if (skipStep && _loadDone) handsNote = SkipGameReEquip();
             string missions = _loadDone ? BlueprintKeeper.RecountMissions() : "";
             RestoreGarbage.Mark("streaming back + hands");
 
@@ -1607,6 +1632,10 @@ namespace ForestOverlay.Game
         /// hands hold exactly those, they are kept through the restore.
         public List<int> KeepHandsIfHeld;
 
+        /// Set before RestoreInPlace: called once it can no longer be
+        /// refused, before it changes anything.
+        public Action GoingThrough;
+
         /// Set before RestoreInPlace: the file's `blueprints` header (null
         /// for an older file - nothing is rebuilt then).
         public string BlueprintsAtCapture;
@@ -1616,6 +1645,67 @@ namespace ForestOverlay.Game
         public int SpawnedThreshold = ForestOverlay.Data.SpawnMark.Unknown;
         /// T-0416: the capture's `dropped` line (Data/DroppedPoses), for the next in-place restore.
         public string DroppedAtCapture = "";
+
+        // Empties each hand that holds something the capture did not. The
+        // lighter's own routine still running: both, as nothing is settled.
+        private string StashChanged(List<int> wanted)
+        {
+            string worn = TakeOffWorn(wanted);
+            if (wanted == null || HandsBusy()) { StashHands(); return worn; }
+            bool right = HandPlan.PutAway(IdInSlot(0), wanted), left = HandPlan.PutAway(IdInSlot(1), wanted);
+            try
+            {
+                object inv = _inventory != null ? _inventory.GetValue(null) : null;
+                if (inv == null) return worn;
+                if (right && _stashWeapon != null) _stashWeapon.Invoke(inv, new object[] { false });
+                if (left && _stashLeftHand != null) _stashLeftHand.Invoke(inv, null);
+            }
+            catch (Exception ex) { _log.LogWarning("Savestate: stashing held items failed: " + (ex.InnerException ?? ex).Message); }
+            string hands = right || left ? (right && left ? "both hands" : right ? "the right hand" : "the left hand") + " emptied for the capture's"
+                 : wanted.Count > 0 ? "hands kept as captured" : "";
+            return hands + (hands.Length > 0 && worn.Length > 0 ? ", " : "") + worn;
+        }
+
+        // What is worn, not held (the rebreather, on the chest). A Quick load keeps the player, and the
+        // game's own step empties the hands alone (HideAllEquiped: slots 0 and 1, IL), so it stayed on at a
+        // spot saved without it (T-1081). Put in the bag, no previous item equipped. "" when nothing came off.
+        private string TakeOffWorn(List<int> ours) { return TakeOffWorn(ours, "taken off, not worn at the capture: "); }
+
+        // `said` starts the note ("" when nothing came off).
+        private string TakeOffWorn(List<int> ours, string said)
+        {
+            if (_unequipSlot == null) return "";
+            try
+            {
+                object inv = Resolve() && _inventory != null ? _inventory.GetValue(null) : null;
+                Array slots = inv != null && _equipmentSlots != null ? _equipmentSlots.GetValue(inv) as Array : null;
+                if (slots == null) return "";
+                List<int> ids = new List<int>();
+                for (int i = 0; i < slots.Length; i++) ids.Add(IdInSlot(i));
+                List<int> off = HandPlan.TakeOff(ids, ours);
+                if (off.Count == 0) return "";
+                Type slot = _unequipSlot.GetParameters()[0].ParameterType;
+                string which = "";
+                // The loaded bag may be full already: no "can't carry more".
+                bool was = FullCapacityWatch.Equipping;
+                FullCapacityWatch.Equipping = true;
+                try
+                {
+                    for (int i = 0; i < off.Count; i++)
+                    {
+                        _unequipSlot.Invoke(inv, new object[] { Enum.ToObject(slot, off[i]), false, true, false });
+                        which += (which.Length > 0 ? ", " : "") + "item " + ids[off[i]] + (IdInSlot(off[i]) == ids[off[i]] ? " still on" : "");
+                    }
+                }
+                finally { FullCapacityWatch.Equipping = was; }
+                return said + which;
+            }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Savestate: taking off what is worn failed: " + (ex.InnerException ?? ex).Message);
+                return "";
+            }
+        }
 
         private bool HandsMatch(List<int> wanted)
         {
@@ -1629,12 +1719,124 @@ namespace ForestOverlay.Game
             try
             {
                 object inv = _inventory != null ? _inventory.GetValue(null) : null;
-                FieldInfo ids = inv != null ? inv.GetType().GetField("_equipmentSlotsIds", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic) : null;
-                if (ids == null) return "hands kept, but the game's re-equip could not be skipped (no _equipmentSlotsIds)";
-                ids.SetValue(inv, null);
+                if (inv == null || _slotIds == null) return "hands kept, but the game's re-equip could not be skipped (no _equipmentSlotsIds)";
+                _slotIds.SetValue(inv, null);
                 return "hands kept as captured (the game's re-equip skipped)";
             }
             catch (Exception ex) { return "hands kept, skipping the game's re-equip failed: " + (ex.InnerException ?? ex).Message; }
+        }
+
+        /// The item id in one equipment slot now (0 right hand, 1 left); 0 = none.
+        private int IdInSlot(int slot)
+        {
+            try
+            {
+                object inv = Resolve() && _inventory != null ? _inventory.GetValue(null) : null;
+                Array slots = inv != null && _equipmentSlots != null ? _equipmentSlots.GetValue(inv) as Array : null;
+                UnityEngine.Object v = slots != null && slot < slots.Length ? slots.GetValue(slot) as UnityEngine.Object : null;
+                if (v == null || _viewItemId == null || (_noEquipedItem != null && ReferenceEquals(v, _noEquipedItem.GetValue(inv)))) return 0;
+                return (int)_viewItemId.GetValue(v);
+            }
+            catch (Exception) { return 0; }
+        }
+
+        /// The items in the two hand slots; null when they cannot be read.
+        public List<int> HandsHeld()
+        {
+            if (!Resolve() || _equipmentSlots == null || _viewItemId == null || _inventory == null || _inventory.GetValue(null) == null) return null;
+            List<int> hands = new List<int>();
+            for (int slot = 0; slot < 2; slot++)
+            {
+                int id = IdInSlot(slot);
+                if (id > 0 && !hands.Contains(id)) hands.Add(id);
+            }
+            return hands;
+        }
+
+        /// HandsHeld plus what is worn (chest, feet: the rebreather, the warm suit), for the
+        /// put-back after a replay (T-1141); null when the hands cannot be read.
+        public List<int> HeldAndWorn()
+        {
+            List<int> ids = HandsHeld();
+            if (ids == null) return null;
+            try
+            {
+                Array slots = _equipmentSlots.GetValue(_inventory.GetValue(null)) as Array;
+                for (int i = HandPlan.FirstWorn; slots != null && i < slots.Length; i++)
+                {
+                    int id = IdInSlot(i);
+                    if (id > 0 && !ids.Contains(id)) ids.Add(id);
+                }
+            }
+            catch (Exception) { }
+            return ids;
+        }
+
+        /// After a replay: the hands as they were at WATCH (the replay's
+        /// restore left the start's). What they hold beside `wanted` is put
+        /// away, then `wanted` is equipped from the bag (Equip(id, false), as
+        /// ReEquip); an item the start's inventory lacks is refused and not
+        /// added. `done` gets the log note; never called once `stale`.
+        public IEnumerator HandsBack(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
+        {
+            yield return new WaitForSecondsRealtime(0.3f);
+            // the restore's own equip first: it ends within a few seconds of the start (T-1142)
+            while (HandPlan.EquipWait(_equipping, Time.realtimeSinceStartup - _equippingSince)) { yield return null; if (stale()) yield break; }
+            float start = Time.realtimeSinceStartup;
+            while (HandsBusy() && Time.realtimeSinceStartup - start < 2f) yield return null;
+            if (stale()) yield break;
+
+            object inv = Resolve() && _inventory != null ? _inventory.GetValue(null) : null;
+            if (inv == null || _equipById == null || _stashWeapon == null || _stashLeftHand == null)
+            {
+                done("not bound");
+                yield break;
+            }
+            BindEquip(inv.GetType());   // TakeOffWorn's call (bound by the restore's equip as a rule)
+            bool right = HandPlan.PutAway(IdInSlot(0), wanted), left = HandPlan.PutAway(IdInSlot(1), wanted);
+            string error = null;
+            DropDelayedEquip();
+            try
+            {
+                FullCapacityWatch.Equipping = true;
+                if (right) _stashWeapon.Invoke(inv, new object[] { false });
+                if (left) _stashLeftHand.Invoke(inv, null);
+            }
+            catch (Exception ex) { error = (ex.InnerException ?? ex).Message; }
+            finally { FullCapacityWatch.Equipping = false; }
+            // what is worn beside `wanted` goes too: the start's suit or rebreather, not on at WATCH (T-1141)
+            string worn = error == null ? TakeOffWorn(wanted, "taken off, not worn at WATCH: ") : "";
+
+            // The lighter's put-away is animated and locks the left hand.
+            start = Time.realtimeSinceStartup;
+            while (HandsBusy() && Time.realtimeSinceStartup - start < 3f) yield return null;
+            if (stale()) yield break;
+
+            List<HandPlan.Step> steps = HandPlan.Build(null, wanted, HeldIds());
+            bool[] equipped = new bool[steps.Count];
+            start = Time.realtimeSinceStartup;
+            while (error == null)
+            {
+                bool all = true;
+                try
+                {
+                    for (int i = 0; i < steps.Count; i++)
+                    {
+                        if (!equipped[i]) equipped[i] = (bool)_equipById.Invoke(inv, new object[] { steps[i].Id, false });
+                        all &= equipped[i];
+                    }
+                }
+                catch (Exception ex) { error = (ex.InnerException ?? ex).Message; }
+                if (all || Time.realtimeSinceStartup - start >= 2f) break;
+                yield return new WaitForSecondsRealtime(0.1f);
+                if (stale()) yield break;
+            }
+
+            StringBuilder sb = new StringBuilder(right || left ? (right && left ? "both hands emptied" : right ? "the right hand emptied" : "the left hand emptied") : "nothing put away");
+            if (worn.Length > 0) sb.Append(", ").Append(worn);
+            for (int i = 0; i < steps.Count; i++) sb.Append(", ").Append(nameOf(steps[i].Id)).Append(equipped[i] ? " (equipped)" : " (Equip refused)");
+            if (error != null) sb.Append(" | failed: ").Append(error);
+            done(sb.ToString());
         }
 
         // The inventory restore rewrites the bag but not the hands: a stick
@@ -1669,6 +1871,17 @@ namespace ForestOverlay.Game
                 return "the left-hand slot locked by the game";
             }
             catch (Exception ex) { return "unknown (" + ex.Message + ")"; }
+        }
+
+        private bool SlotLocked(int slot)
+        {
+            try
+            {
+                object inv = _inventory != null ? _inventory.GetValue(null) : null;
+                if (inv == null || _isSlotLocked == null) return false;
+                return (bool)_isSlotLocked.Invoke(inv, new[] { Enum.ToObject(_isSlotLocked.GetParameters()[0].ParameterType, slot) });
+            }
+            catch (Exception) { return false; }
         }
 
         private bool HandsBusy()
@@ -1774,7 +1987,12 @@ namespace ForestOverlay.Game
         /// v0.24.1-0.24.9 called Equip meanwhile and logged "Equip refused"
         /// for items that came back anyway (author's log). `done` gets one
         /// line for the log.
-        public IEnumerator ReEquip(List<int> wanted, Func<int, string> nameOf, Action<string> done)
+        public IEnumerator ReEquip(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
+        {
+            return Equipping(ReEquipSteps(wanted, nameOf, stale, done));
+        }
+
+        private IEnumerator ReEquipSteps(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
         {
             yield return new WaitForSecondsRealtime(0.3f);
 
@@ -1789,6 +2007,7 @@ namespace ForestOverlay.Game
                 yield return new WaitForSecondsRealtime(0.1f);
                 now = HeldIds();
             }
+            if (stale()) yield break;
 
             StringBuilder sb = new StringBuilder("held at capture:");
             try
@@ -1813,6 +2032,463 @@ namespace ForestOverlay.Game
             done(sb.ToString());
         }
 
+        // ---- T-1047: the captured items back the moment the load ends -----
+
+        private static bool _equipBound;
+        private static FieldInfo _slotIds;               // PlayerInventory._equipmentSlotsIds
+        private static MethodInfo _unlockSlot;           // PlayerInventory.UnlockEquipmentSlot(EquipmentSlot)
+        private static MethodInfo _equipView;            // PlayerInventory.Equip(InventoryItemView, bool)
+        private static MethodInfo _amountOf;             // PlayerInventory.AmountOf(int, bool)
+        private static MethodInfo _removeItem;           // PlayerInventory.RemoveItem(int, int, bool, bool)
+        private static FieldInfo _possessed, _possessedId, _possessedAmount;   // PlayerInventory._possessedItems, InventoryItem._itemId, _amount
+        private static MethodInfo _addItem;              // PlayerInventory.AddItem(int, int, bool, bool, ItemProperties)
+        private static MethodInfo _applyEffects;         // ItemUtils.ApplyEffectsToStats(StatEffect[], bool, int)
+        private static PropertyInfo _viewItem;           // InventoryItemView.ItemCache
+        private static FieldInfo _equipedEffect;         // Item._equipedStatEffect
+        private const int SpecialItemType = 128;         // Item.Types the step tests for (IL)
+        private static FieldInfo _specialItems;          // PlayerInventory._specialItems
+        private static MethodInfo _itemById;             // ItemDatabase.ItemById(int)
+        private static MethodInfo _matchType;            // Item.MatchType(Types)
+        private static FieldInfo _animControl, _carry;   // LocalPlayer.AnimControl, playerAnimatorControl.carry
+        private static MethodInfo _dropBody;             // playerAnimatorControl.DropBody()
+
+        private static bool EquipReady
+        {
+            get
+            {
+                return _slotIds != null && _unlockSlot != null && _equipView != null && _applyEffects != null &&
+                       _viewItem != null && _equipedEffect != null;
+            }
+        }
+
+        private void BindEquip(Type inv)
+        {
+            if (_equipBound) return;
+            _equipBound = true;
+            string failed = "";
+            try { BindEquipMembers(inv); }
+            catch (Exception ex) { failed = ", " + ex.GetType().Name + ": " + ex.Message; }
+            if (!EquipReady)
+                _log.LogWarning("Savestate: the game's equip step is only partly found (slots " + (_slotIds != null) + ", unlock " + (_unlockSlot != null) +
+                                ", view " + (_equipView != null) + ", effects " + (_applyEffects != null && _viewItem != null && _equipedEffect != null) +
+                                ")" + failed + " - held items come back as the game brings them.");
+            else if (failed.Length > 0) _log.LogWarning("Savestate: the game's equip step is found, but not all of its extras" + failed + ".");
+            if (_unequipSlot == null)
+                _log.LogWarning("Savestate: the game's take-off step (UnequipItemAtSlot) is not found - what is worn stays on through a Quick load.");
+        }
+
+        private static void BindEquipMembers(Type inv)
+        {
+            const BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            const BindingFlags stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            _slotIds = inv.GetField("_equipmentSlotsIds", inst);
+            _unlockSlot = MethodPick.Find(inv, inst, "UnlockEquipmentSlot", "EquipmentSlot");
+            _unequipSlot = MethodPick.Find(inv, inst, "UnequipItemAtSlot", "EquipmentSlot", "Boolean", "Boolean", "Boolean");
+            _amountOf = inv.GetMethod("AmountOf", inst, null, new[] { typeof(int), typeof(bool) }, null);
+            _removeItem = MethodPick.Find(inv, inst, "RemoveItem", "Int32", "Int32", "Boolean", "Boolean");
+            _possessed = inv.GetField("_possessedItems", inst);
+            Type possession = GameBridge.FindGameType("TheForest.Items.Inventory.InventoryItem");
+            _possessedId = possession != null ? possession.GetField("_itemId", inst) : null;
+            _possessedAmount = possession != null ? possession.GetField("_amount", inst) : null;
+            _addItem = MethodPick.Find(inv, inst, "AddItem", "Int32", "Int32", "Boolean", "Boolean", "ItemProperties");
+            Type view = GameBridge.FindGameType("TheForest.Items.Inventory.InventoryItemView");
+            if (view != null)
+            {
+                _equipView = inv.GetMethod("Equip", inst, null, new[] { view, typeof(bool) }, null);
+                _viewItem = view.GetProperty("ItemCache", inst);
+            }
+            Type item = GameBridge.FindGameType("TheForest.Items.Item");
+            if (item != null)
+            {
+                _equipedEffect = item.GetField("_equipedStatEffect", inst);
+                _matchType = MethodPick.Find(item, inst, "MatchType", "Types");
+            }
+            _specialItems = inv.GetField("_specialItems", inst);
+            Type items = GameBridge.FindGameType("TheForest.Items.ItemDatabase");
+            if (items != null) _itemById = items.GetMethod("ItemById", stat, null, new[] { typeof(int) }, null);
+            Type utils = GameBridge.FindGameType("TheForest.Items.Utils.ItemUtils");
+            // Two overloads: one effect, and the array the load step passes.
+            _applyEffects = MethodPick.Find(utils, stat, "ApplyEffectsToStats", "StatEffect[]", "Boolean", "Int32");
+            Type player = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
+            if (player != null) _animControl = player.GetField("AnimControl", stat);
+            if (_animControl != null)
+            {
+                _carry = _animControl.FieldType.GetField("carry", inst);
+                _dropBody = _animControl.FieldType.GetMethod("DropBody", inst, null, Type.EmptyTypes, null);
+            }
+        }
+
+        /// Right after an in-place restore's load: equips what the save has
+        /// in the equipment slots, and what `wanted` (the capture's held
+        /// items) has beside them, in the restore's own frame.
+        ///
+        /// WHY (IL): the game does it 1.5 s after the load (PlayerInventory
+        /// .OnDeserialized): HideAllEquiped, then per saved slot the item's
+        /// equipped effects taken off the loaded stats, the slot cleared and
+        /// unlocked, Equip(id, true) (AddItem when refused). Until then the
+        /// hands were empty, and anything pulled out meanwhile was put away.
+        /// Here the same calls run at once, for the items not held already,
+        /// and the saved ids are taken, which makes the game skip its block
+        /// (brfalse on _equipmentSlotsIds). Equip(id, true) can refuse on
+        /// the item's cap, which the game only sets in that later step; the
+        /// view overload it calls has no such check. A refusal (a slot still
+        /// locked, the water) is tried again for 2.5 s. `done` gets the log
+        /// note; never called once `stale` says a newer restore began.
+        public IEnumerator EquipCaptured(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
+        {
+            return Equipping(EquipCapturedSteps(wanted, nameOf, stale, done));
+        }
+
+        // A restore's own equip under way (EquipCaptured / ReEquip): the replay's put-back waits
+        // for it, or the start's item lands in the hands after it (T-1142). A count, with the
+        // time the first began: a coroutine Unity drops unfinished never runs its finally, so
+        // the wait is bounded (HandPlan.EquipWait).
+        private static int _equipping;
+        private static float _equippingSince;
+
+        private static IEnumerator Equipping(IEnumerator steps)
+        {
+            if (_equipping++ == 0) _equippingSince = Time.realtimeSinceStartup;
+            try
+            {
+                while (steps.MoveNext()) yield return steps.Current;
+            }
+            finally { if (_equipping > 0) _equipping--; }
+        }
+
+        private IEnumerator EquipCapturedSteps(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
+        {
+            object inv = Resolve() && _inventory != null ? _inventory.GetValue(null) : null;
+            if (inv == null || _equipById == null) { done("held items: not bound"); yield break; }
+            BindEquip(inv.GetType());
+
+            if (!EquipReady)
+            {
+                // The game's own step still comes: wait for it, as before.
+                IEnumerator later = ReEquipSteps(wanted ?? new List<int>(), nameOf, stale, done);
+                while (later.MoveNext()) yield return later.Current;
+                yield break;
+            }
+
+            int[] saved = _slotIds.GetValue(inv) as int[];
+            NoteHeld();
+            string body = "";
+            if (saved != null)
+            {
+                _slotIds.SetValue(inv, null);
+                body = DropCarriedBody();
+                EnableSpecialItems(inv, saved);
+            }
+            // An equip begun before or during the load may still be on its
+            // way (the book's close, a key press): its slot reads empty
+            // until it lands. The hands are judged once both are settled.
+            DropDelayedEquip();
+            float loaded = Time.realtimeSinceStartup;
+            float settle = loaded;
+            while ((SlotLocked(0) || HandsBusy()) && Time.realtimeSinceStartup - settle < 1f)
+            {
+                yield return null;
+                if (stale()) yield break;
+            }
+            NoteHeld();
+            if (PutAwayForeign(inv, saved, wanted))
+            {
+                // The lighter's put-away is animated and empties the slot at
+                // its end, whatever is in it by then.
+                float away = Time.realtimeSinceStartup;
+                while (HandsBusy() && Time.realtimeSinceStartup - away < 2f)
+                {
+                    yield return null;
+                    if (stale()) yield break;
+                }
+                NoteHeld();
+            }
+            string wornNote = RenewWorn(inv, saved);
+            List<HandPlan.Step> steps = HandPlan.Build(saved, wanted, HeldIds());
+            string[] how = new string[steps.Count];
+            string error = null;
+            float start = Time.realtimeSinceStartup;
+            bool first = true;
+            while (steps.Count > 0)
+            {
+                bool all = true;
+                for (int i = 0; i < steps.Count; i++)
+                {
+                    if (how[i] != null) continue;
+                    try
+                    {
+                        if (first && !steps[i].FromBag) ReadySlot(inv, steps[i]);
+                        how[i] = EquipOne(inv, steps[i]);
+                    }
+                    catch (Exception ex) { error = (ex.InnerException ?? ex).Message; }
+                    if (how[i] == null) all = false;
+                }
+                first = false;
+                if (all || Time.realtimeSinceStartup - start >= 2.5f) break;
+                yield return new WaitForSecondsRealtime(0.1f);
+                if (stale()) yield break;
+            }
+
+            // Equip hands over to a coroutine; what waits for the hands (a
+            // blueprint, a ride) starts once the items are in their slots.
+            List<int> equipped = new List<int>();
+            for (int i = 0; i < steps.Count; i++)
+            {
+                if (how[i] != null) { equipped.Add(steps[i].Id); continue; }
+                how[i] = "Equip refused";
+                if (steps[i].FromBag || _addItem == null) continue;
+                try
+                {
+                    FullCapacityWatch.Equipping = true;
+                    if ((bool)_addItem.Invoke(inv, new object[] { steps[i].Id, 1, true, true, null })) how[i] += ", put in the bag";
+                }
+                catch (Exception ex) { error = (ex.InnerException ?? ex).Message; }
+                finally { FullCapacityWatch.Equipping = false; }
+            }
+            float from = Time.realtimeSinceStartup;
+            while (((equipped.Count > 0 && !HoldsAll(HeldIds(), equipped)) || SlotLocked(0) || HandsBusy()) &&
+                   Time.realtimeSinceStartup - from < 1f)
+            {
+                yield return null;
+                if (stale()) yield break;
+            }
+            NoteHeld();
+
+            StringBuilder sb = new StringBuilder("held at capture:");
+            bool any = false;
+            for (int i = 0; wanted != null && i < wanted.Count; i++)
+            {
+                bool stepped = false;
+                for (int k = 0; k < steps.Count; k++) if (steps[k].Id == wanted[i]) stepped = true;
+                if (stepped) continue;
+                sb.Append(any ? ", " : " ").Append(nameOf(wanted[i])).Append(" (kept)");
+                any = true;
+            }
+            for (int i = 0; i < steps.Count; i++)
+            {
+                sb.Append(any ? ", " : " ").Append(nameOf(steps[i].Id)).Append(" (").Append(how[i]).Append(')');
+                any = true;
+            }
+            if (!any) sb.Append(" nothing");
+            sb.Append(", ").Append((int)((Time.realtimeSinceStartup - loaded) * 1000f)).Append(" ms after the load");
+            if (body.Length > 0) sb.Append(", ").Append(body);
+            if (wornNote.Length > 0) sb.Append(", ").Append(wornNote);
+            string counts = SetCounts(inv, saved, wanted, nameOf);
+            if (counts.Length > 0) sb.Append(", ").Append(counts);
+            if (error != null) sb.Append(" | failed: ").Append(error);
+            done(sb.ToString());
+        }
+
+        // The save's bag (LoadStep.BagLoaded); null: not read this restore.
+        private static Dictionary<int, int> _bagLoaded;
+        // The save's equipment slots, before UnstowSavedSlots adds to them.
+        private static int[] _slotsLoaded;
+        // Every item seen in a hand since the save's bag came in.
+        private static readonly List<int> _handled = new List<int>();
+
+        private void NoteHeld()
+        {
+            List<int> held = HeldIds();
+            for (int i = 0; i < held.Count; i++) if (!_handled.Contains(held[i])) _handled.Add(held[i]);
+        }
+
+        private static Dictionary<int, int> Bag(object inv)
+        {
+            Dictionary<int, int> d = new Dictionary<int, int>();
+            IList list = _possessed != null && _possessedId != null && _possessedAmount != null ? _possessed.GetValue(inv) as IList : null;
+            for (int i = 0; list != null && i < list.Count; i++)
+            {
+                if (list[i] == null) continue;
+                int id = (int)_possessedId.GetValue(list[i]), had;
+                d.TryGetValue(id, out had);
+                d[id] = had + (int)_possessedAmount.GetValue(list[i]);
+            }
+            return d;
+        }
+
+        // The hands' items counted against the save, one each way. Too many:
+        // a hand's item was drawn from the bag of before the load, and kept
+        // through a load whose save has it in the bag (a capture with the
+        // book open), or put away after the load - two plane axes (bridge,
+        // 2026-12-21). Missing: pulled out of the loaded bag by a key press,
+        // then dropped by the equip of the captured item. The save's bag is
+        // read before a key can take from it (LoadStep.BagLoaded); read at
+        // the load's end, the item's return looked like one too many and the
+        // axe was gone (bridge, 2026-12-22).
+        private string SetCounts(object inv, int[] saved, List<int> wanted, Func<int, string> nameOf)
+        {
+            if (_bagLoaded == null) return "the save's bag not read, the hands' items not counted";
+            if (_removeItem == null || _addItem == null || _possessed == null) return "";
+            // An equip still under way has its item neither in the bag nor in
+            // a slot.
+            bool settled = !SlotLocked(0) && !HandsBusy();
+            string taken = "", given = "";
+            try
+            {
+                List<int> ids = new List<int>(_handled);
+                for (int i = 0; saved != null && i < saved.Length; i++) if (!ids.Contains(saved[i])) ids.Add(saved[i]);
+                for (int i = 0; wanted != null && i < wanted.Count; i++) if (!ids.Contains(wanted[i])) ids.Add(wanted[i]);
+                Dictionary<int, int> now = Bag(inv);
+                List<int> held = HeldIds();
+                for (int i = 0; i < ids.Count; i++)
+                {
+                    if (ids[i] <= 0) continue;
+                    int was, has;
+                    _bagLoaded.TryGetValue(ids[i], out was);
+                    now.TryGetValue(ids[i], out has);
+                    bool inSlot = _slotsLoaded != null && Array.IndexOf(_slotsLoaded, ids[i]) >= 0;
+                    int off = HandPlan.Off(was, inSlot, has + (held.Contains(ids[i]) ? 1 : 0));
+                    if (off > 0 && has > 0)
+                    {
+                        if ((bool)_removeItem.Invoke(inv, new object[] { ids[i], 1, false, false }))
+                            taken += (taken.Length > 0 ? ", " : "one too many taken out of the bag: ") + nameOf(ids[i]);
+                    }
+                    else if (off < 0 && settled && _slotsLoaded != null)
+                    {
+                        FullCapacityWatch.Equipping = true;
+                        try
+                        {
+                            if ((bool)_addItem.Invoke(inv, new object[] { ids[i], 1, true, true, null }))
+                                given += (given.Length > 0 ? ", " : "one missing put in the bag: ") + nameOf(ids[i]);
+                        }
+                        finally { FullCapacityWatch.Equipping = false; }
+                    }
+                }
+            }
+            catch (Exception ex) { return "counting the hands' items failed (" + (ex.InnerException ?? ex).Message + ")"; }
+            return taken + (taken.Length > 0 && given.Length > 0 ? ", " : "") + given;
+        }
+
+        // With the saved ids taken, the game's step no longer tells the
+        // special items (lighter, compass) in the hands that they are
+        // owned; it does before it equips (IL).
+        private void EnableSpecialItems(object inv, int[] saved)
+        {
+            try
+            {
+                GameObject special = _specialItems != null ? _specialItems.GetValue(inv) as GameObject : null;
+                if (special == null || _itemById == null || _matchType == null) return;
+                object kind = Enum.ToObject(_matchType.GetParameters()[0].ParameterType, SpecialItemType);
+                for (int i = 0; i < saved.Length; i++)
+                {
+                    if (saved[i] <= 0) continue;
+                    object item = _itemById.Invoke(null, new object[] { saved[i] });
+                    if (item != null && (bool)_matchType.Invoke(item, new[] { kind })) special.SendMessage("PickedUpSpecialItem", saved[i]);
+                }
+            }
+            catch (Exception ex) { _log.LogWarning("Savestate: enabling the held special items failed: " + (ex.InnerException ?? ex).Message); }
+        }
+
+        // Something pulled out while the load ran (HideAllEquiped's part):
+        // a hand holding what neither the save nor the capture has.
+        // True when one was put away.
+        private bool PutAwayForeign(object inv, int[] saved, List<int> wanted)
+        {
+            if (saved == null && wanted == null) return false;
+            List<int> ours = new List<int>();
+            if (saved != null) ours.AddRange(saved);
+            if (wanted != null) ours.AddRange(wanted);
+            bool right = _stashWeapon != null && HandPlan.PutAway(IdInSlot(0), ours);
+            bool left = _stashLeftHand != null && HandPlan.PutAway(IdInSlot(1), ours);
+            bool worn = TakeOffWorn(ours).Length > 0;   // put on while the load ran (diving in a cave does)
+            try
+            {
+                // The loaded bag may be full already: no "can't carry more".
+                FullCapacityWatch.Equipping = true;
+                if (right) _stashWeapon.Invoke(inv, new object[] { false });
+                if (left) _stashLeftHand.Invoke(inv, null);
+            }
+            catch (Exception ex) { _log.LogWarning("Savestate: stashing held items failed: " + (ex.InnerException ?? ex).Message); }
+            finally { FullCapacityWatch.Equipping = false; }
+            return right || left || worn;
+        }
+
+        // PlayerInventory.EquipPreviousWeaponDelayed only sets a time 0.45 s
+        // ahead, at which the game equips the previous weapon; Equip itself
+        // clears it with this value (IL). One set before the restore would
+        // land in the restored hands.
+        private void DropDelayedEquip()
+        {
+            try
+            {
+                object inv = Resolve() && _inventory != null ? _inventory.GetValue(null) : null;
+                if (inv == null) return;
+                FieldInfo at = inv.GetType().GetField("_equipPreviousTime", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                if (at != null && at.FieldType == typeof(float)) at.SetValue(inv, float.MaxValue);
+            }
+            catch (Exception) { }
+        }
+
+        // What stays worn through the load gets its equip effect again, as Equip gives it: the loaded stats
+        // say UseRebreather false, and the kept rebreather was worn without air (bridge, 2026-12-22, T-1081).
+        // Taken off first when the save has it in a slot, since those stats hold it already (as ReadySlot).
+        private string RenewWorn(object inv, int[] saved)
+        {
+            string renewed = "";
+            try
+            {
+                Array slots = _equipmentSlots.GetValue(inv) as Array;
+                for (int i = HandPlan.FirstWorn; slots != null && i < slots.Length; i++)
+                {
+                    int id = IdInSlot(i);
+                    object view = id > 0 ? ViewOf(inv, id, 0) : null;
+                    object item = view != null ? _viewItem.GetValue(view, null) : null;
+                    if (item == null) continue;
+                    object effect = _equipedEffect.GetValue(item);
+                    if (saved != null && Array.IndexOf(saved, id) >= 0) _applyEffects.Invoke(null, new object[] { effect, false, 1 });
+                    _applyEffects.Invoke(null, new object[] { effect, true, 1 });
+                    renewed += (renewed.Length > 0 ? ", " : "worn, its effect given again: ") + "item " + id;
+                }
+            }
+            catch (Exception ex) { _log.LogWarning("Savestate: the effect of what is worn failed: " + (ex.InnerException ?? ex).Message); }
+            return renewed;
+        }
+
+        // The game's step for a saved slot: the item's equipped effects off
+        // the loaded stats (Equip puts them on again), the slot cleared and
+        // unlocked.
+        private void ReadySlot(object inv, HandPlan.Step step)
+        {
+            object view = ViewOf(inv, step.Id, 0);
+            object item = view != null ? _viewItem.GetValue(view, null) : null;
+            if (item != null) _applyEffects.Invoke(null, new object[] { _equipedEffect.GetValue(item), false, 1 });
+            Array slots = _equipmentSlots.GetValue(inv) as Array;
+            if (slots != null && step.Slot < slots.Length) slots.SetValue(null, step.Slot);
+            _unlockSlot.Invoke(inv, new[] { Enum.ToObject(_unlockSlot.GetParameters()[0].ParameterType, step.Slot) });
+        }
+
+        // How it was equipped, or null when the game refused.
+        private string EquipOne(object inv, HandPlan.Step step)
+        {
+            if ((bool)_equipById.Invoke(inv, new object[] { step.Id, !step.FromBag })) return step.FromBag ? "equipped from the bag" : "equipped";
+            if (step.FromBag || _equipView == null || _amountOf == null) return null;
+            object view = ViewOf(inv, step.Id, (int)_amountOf.Invoke(inv, new object[] { step.Id, false }));
+            return view != null && (bool)_equipView.Invoke(inv, new object[] { view, true }) ? "equipped past its cap" : null;
+        }
+
+        // The inventory's view of an item, the `index`-th or the last.
+        private object ViewOf(object inv, int id, int index)
+        {
+            IDictionary cache = _itemViewsCache != null ? _itemViewsCache.GetValue(inv) as IDictionary : null;
+            IList views = cache != null && cache.Contains(id) ? cache[id] as IList : null;
+            if (views == null || views.Count == 0) return null;
+            UnityEngine.Object v = views[Mathf.Clamp(index, 0, views.Count - 1)] as UnityEngine.Object;
+            return v != null ? v : null;
+        }
+
+        // HideAllEquiped's first line: a body on the shoulder is dropped.
+        private static string DropCarriedBody()
+        {
+            try
+            {
+                object control = _animControl != null ? _animControl.GetValue(null) : null;
+                if (control == null || _carry == null || _dropBody == null || !(bool)_carry.GetValue(control)) return "";
+                _dropBody.Invoke(control, null);
+                return "the carried body dropped";
+            }
+            catch (Exception ex) { return "dropping the carried body failed (" + (ex.InnerException ?? ex).Message + ")"; }
+        }
+
         /// After a Full load: puts away and equips again what the hands held
         /// at capture. The load equips them while the player is still being
         /// set up, and the animator never got the item's flag (`axeHeld`,
@@ -1823,12 +2499,14 @@ namespace ForestOverlay.Game
         /// until it ends; swinging through a restart it outlasted a fixed
         /// 0.5 s and Equip was refused - the lighter gone (runner
         /// sxczurass, bridge v0.24.45). So wait until the hands are free,
-        /// and retry a refused Equip for a while.
-        public IEnumerator RefreshHeld(List<int> wanted, Func<int, string> nameOf, Action<string> done)
+        /// and retry a refused Equip for a while. An in-place restore that
+        /// starts meanwhile (`stale`) has its own hands: it stops then.
+        public IEnumerator RefreshHeld(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
         {
             yield return new WaitForSecondsRealtime(0.3f);
             float start = Time.realtimeSinceStartup;
             while (HandsBusy() && Time.realtimeSinceStartup - start < 2f) yield return null;
+            if (stale()) yield break;
 
             object inv = _inventory != null ? _inventory.GetValue(null) : null;
             if (inv == null || _equipById == null || _stashWeapon == null || _stashLeftHand == null)
@@ -1849,6 +2527,7 @@ namespace ForestOverlay.Game
             float freeStart = Time.realtimeSinceStartup;
             while (HandsBusy() && Time.realtimeSinceStartup - freeStart < 3f) yield return null;
             float busyFor = Time.realtimeSinceStartup - freeStart;
+            if (stale()) yield break;
 
             // Equip each; a refused one is tried again every 0.1 s for 2 s.
             bool[] done_ = new bool[wanted.Count];
@@ -1871,6 +2550,7 @@ namespace ForestOverlay.Game
                 catch (Exception ex) { failure = (ex.InnerException ?? ex).Message; break; }
                 if (all || Time.realtimeSinceStartup - equipStart >= 2f) break;
                 yield return new WaitForSecondsRealtime(0.1f);
+                if (stale()) yield break;
             }
 
             StringBuilder sb = new StringBuilder("held at capture, equipped again for the animator:");
@@ -2036,6 +2716,38 @@ namespace ForestOverlay.Game
                 }
                 return "plane: " + (removed > 0 ? removed + " old wreck(s) removed" + (cutters > 0 ? " with " + cutters + " nav cutter(s)" : "")
                                                 : "one wreck");
+            }
+            catch (Exception ex) { return "plane: failed (" + (ex.InnerException ?? ex).Message + ")"; }
+        }
+
+        private static bool _planeBound;
+        private static MethodInfo _setupPlane, _loadPlane;   // PlaneCrashController.setupCrashedPlane(), .loadCrashPlane()
+
+        /// Makes the new wreck now. PlaneCrashController.OnDeserialized
+        /// invokes setupCrashedPlane 0.3 s on, which invokes loadCrashPlane
+        /// 0.15 s after that (IL): the wreck's instantiate and set-up were a
+        /// hitch of their own half a second into the restart (T-1046). Both
+        /// waits are cancelled and the calls made here, in the game's order.
+        public string MakePlaneNow()
+        {
+            try
+            {
+                MonoBehaviour ctrl = _planeCrash != null ? _planeCrash.GetValue(null) as MonoBehaviour : null;
+                if (ctrl == null) return "";
+                if (!_planeBound)
+                {
+                    _planeBound = true;
+                    const BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                    _setupPlane = ctrl.GetType().GetMethod("setupCrashedPlane", inst, null, Type.EmptyTypes, null);
+                    _loadPlane = ctrl.GetType().GetMethod("loadCrashPlane", inst, null, Type.EmptyTypes, null);
+                }
+                if (_setupPlane == null || _loadPlane == null || !ctrl.IsInvoking("setupCrashedPlane")) return "";
+                ctrl.CancelInvoke("setupCrashedPlane");
+                _setupPlane.Invoke(ctrl, null);
+                if (!ctrl.IsInvoking("loadCrashPlane")) return "plane: the game has no place for the wreck";
+                ctrl.CancelInvoke("loadCrashPlane");
+                _loadPlane.Invoke(ctrl, null);
+                return "plane: new wreck made with the restore";
             }
             catch (Exception ex) { return "plane: failed (" + (ex.InnerException ?? ex).Message + ")"; }
         }

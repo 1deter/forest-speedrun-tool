@@ -34,10 +34,13 @@ namespace ForestOverlay.Data
     {
         public const string Header = "forest-board 1";
 
-        public static string Url(string baseUrl, string segmentId, string route)
+        /// `runnerId` = the asking install's: its own row then carries that id, also
+        /// when the site knows the runner by two installs (T-1059).
+        public static string Url(string baseUrl, string segmentId, string route, string runnerId = null)
         {
             return SiteProtocol.TrimUrl(baseUrl) + "/api/spots/" + Uri.EscapeDataString(segmentId ?? "") +
-                   "/" + Uri.EscapeDataString(route ?? "") + "/board.txt";
+                   "/" + Uri.EscapeDataString(route ?? "") + "/board.txt" +
+                   (string.IsNullOrEmpty(runnerId) ? "" : "?runner=" + Uri.EscapeDataString(runnerId));
         }
 
         public static string RunFileUrl(string baseUrl, long runId)

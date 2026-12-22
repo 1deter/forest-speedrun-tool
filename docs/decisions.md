@@ -247,6 +247,9 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   Swap only with the game closed or at the title screen: rename the
   author's slot to `SlotN.deter-backup`, copy maks's in, afterwards
   delete it and rename the backup back.
+  The author does not mind what testers do with the slots (author,
+  2026-12-22: "i don't care too much about the saves. use them as you
+  will"): one backup of the saves folder per session is enough.
 - **QA team** (author, 2026-09-25): ~3 runners (maks among them) test
   features and what the author cannot easily do. Lists go to the team,
   kept light (volunteers; never what the author or the bridge
@@ -1689,7 +1692,9 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   into a box or a filter line (the live session's reply box too, window
   open or not), no key that types fires at all
   (`Data/HotkeyGate`). QA mark and dump also still fire: the maker's pick
-  (they only write a note or a file), not the author's.
+  (they only write a note or a file), not the author's. Exception (author's
+  QA 2026-12-19 #13, T-0986: "F7 restart doesn't close UI"): F7 restart
+  spot fires with the window open and closes it to the game.
 - **The Runs tab's divider and an empty board** (author, 2026-12-12,
   inbox I-0025; `docs/mocks/empty-board.html` rev 3 okayed): the
   vertical divider between the board and the picked run meets the
@@ -1722,13 +1727,16 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   admin's save never goes into a real slot (their saves stay intact -
   the extra patch is not proved yet); the plane axe at a premade load is
   the game's own start behaviour, how runs have always worked - nothing
-  to tell the moderators. On the recommendation (author, same day): the
+  to tell the moderators (2026-12-21: a new-game start gives it too,
+  *Answers 2026-12-21* below). On the recommendation (author, same day): the
   item-cap patch moves into the run file, on only while the running
   category sets caps (it only restricts; a run with the practice file
   loaded is never official, so event runs could not use it otherwise).
   The editor lives in the practice file, not behind an admin mode in
   the run file: the run file never carries the add-item / set-value
-  calls at all, so nothing in it can give items, whoever unlocks what -
+  calls at all, so nothing in it can give items, whoever unlocks what
+  (one exception since 2026-12-21: the plane axe at a new-game start,
+  *Answers 2026-12-21* below) -
   the admin link-code sign-in (T-0598) still decides who may submit a
   start, the site checks that token either way. The run file only
   downloads a start, checks its hash, loads it and shows its sheet.
@@ -1794,6 +1802,10 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   runner id (T-0478) stays the site's key for every runner; the link says
   "this id is speedrun.com user X" and a linked runner shows under that
   name, one row across installs; an unlinked one keeps the in-game name.
+  **A reinstall is the same runner** (author, 2026-12-21, T-1059: a fresh
+  install "forgot who I was"): id and token are also kept outside the game
+  folder; ids already split are joined by an admin, and the author's three
+  `deter` entries become one (his pick on a decision card).
 - **Private attempts and secret runs** (author, 2026-12-12, T-0650 /
   T-0292): a finished attempt is public as before; a reset, closed or
   unfinished one is seen only by its runner (and admins). Secret runs
@@ -1812,6 +1824,28 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   site checks it with speedrun.com once and never stores or logs it.
   Later idea: automatic speedrun.com submission from the game, the key
   kept in the runner's own settings (inbox).
+  **The send's design** (author, 2026-12-19, project thread *Mock the
+  speedrun.com send box*, `docs/mocks/T-1010.html` rev 2, T-1010; the
+  after-a-run and Runs tab screens "look great", the Settings form picked
+  on a decision card): the finish panel gains one key, SEND TO SRC, shown
+  only for a valid official run of a speedrun.com category with the send
+  on and a key saved; it opens a keyboard-only box (CTRL V pastes the
+  video link, ENTER sends, ESC leaves) that lists category, difficulty,
+  time and date and answers in place (AWAITING VERIFICATION, or NOT SENT
+  with speedrun.com's reason). The same box opens later from the run
+  picked on the Runs tab, where a sent run shows AWAITING VERIFICATION or
+  REJECTED with the reason and SEND AGAIN. Settings > GENERAL gets a band
+  SPEEDRUN.COM under SENDS TO THE WEBSITE: a Key row (GET KEY / PASTE,
+  the key never drawn) and a *Finished runs* tick, grey until a key is
+  saved. **Pasting the key also links the account** (option B, chosen
+  over a key that only sends): the website step and RUNNER's SIGN IN row
+  go; the x removes the key from the PC and the link stays. The key is
+  never logged or put in a problem report. Built (T-1010, Claude's picks
+  where the mock left a placeholder): the finish key is F8 (the mock's F6
+  is the practice file's Save spot); the time goes as real time (*Ranked
+  time stays real time*), on PC, with the category's subcategory value
+  and no comment; a runner who sends nothing to the website yet is
+  linked once its first send makes the account.
 - **The id move goes out even with sending off** (author, 2026-12-12,
   I-0059): a runner who uploaded before T-0478 and has both sends off
   still makes the one rekey request (it carries only the new random id),
@@ -2185,6 +2219,916 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   speedrun category ("all kind of irrelevant for quick runs"). Kept as is,
   named as a note on the moderators' page; no 1x tail, no fast-forward
   removal.
+
+## Answers 2026-12-19 (project thread: performance data, T-0953)
+
+- **Consent** (author, 2026-12-19): performance data rides the existing
+  send-runs yes, shown in the one-time first-start pop-up beside the send
+  question (a "Performance data" tick, on as it is) and as a toggle in
+  Settings > General, declared once through the registry
+  (`Site.SendPerformance`, row id `SettingRows.Perf`, `AskBeside` Runs;
+  the Settings row shows only while sending is on); no separate question.
+  Turning it off strips the summary from what is queued too, at send time.
+  A runner who answered the send question before the row existed never
+  sees the box again (the registry cannot re-ask one row of an answered
+  box), so for them alone the earlier one-time title-screen notice stays
+  (`Site.ToldPerformance`; answering the box sets it), and a send waits
+  for it. Wording: "stutters" everywhere a runner reads (ux review I-0285).
+- **A hitch is relative to the machine** (author, 2026-12-19): a frame over
+  2.5x the rolling ~2 s median and at least 4 ms above it, both adjustable
+  (`Site.PerfHitchRatio`, `Site.PerfHitchMinMs`). A fixed 50 ms misses small
+  stutters; at 300 fps a 12 ms frame is a visible stutter. Past the row cap
+  the longest rows are kept.
+- **One big hitch beats a stream of small ones** (author, 2026-12-19): if a
+  stutter has to happen, it is better as one long hitch than as a continuous
+  run of small ones - worse performance for longer is harder to play
+  through. So the site groups hitch rows into bursts (rows carry run ms and
+  length; no format change).
+
+## Settings registry (author, 2026-12-19, project thread decision card)
+
+- **A setting is declared once, before 1.0** (author, 2026-12-19; T-0954 to
+  T-0958). Asked how far the code was from "feature additions easily being
+  grouped visually and logically into their respective compartments ... a
+  new switch ... easily implemented visually into the one-time pop-up + a
+  settings toggle, without having to manually adjust a bunch of things
+  separately", the answer was: features are modular (one class, one
+  registration line), single settings are not (a consent switch took about
+  eight hand edits in four files). Offered a narrow slice now and the rest
+  after 1.0, the full registry after 1.0, or the full registry now, the
+  author picked **the full registry now**, "ideal as well for
+  maintainability and scalability".
+- **One set of rules for every frame and its groups** (author, same day):
+  "having a set ruling for all UI frames and their respective groupings ...
+  would then (if configured correctly) avoid any UI conflicts and issues".
+  So the registry is where a page's rules live, not each page's draw code:
+  the groups and their order in one list (`SettingGroups` in
+  `Data/SettingCatalog.cs`), a row's
+  place by group then order (`Data/SettingCatalog`, tested), one band, one
+  gap between groups and one row look per kind (`Core/SettingsRegistry`
+  through `MenuRows.Kit`). A page that is moved onto it stops laying rows
+  out by hand; T-0958's lint refuses a kit row drawn outside the registry
+  in a moved page.
+- **How it is built** (project thread, on the advisor's read, rule 16):
+  - the module that owns a value declares its row in `Initialise`
+    (`ctx.Settings.Tick / Choice / Slider / ActionWord`); a row the kit has
+    no shape for is a `Part` its module draws at its place in the group, so
+    every row has a declared place even when its drawing is its own;
+  - config keys do not move: a declaration wraps the entry the module
+    already binds;
+  - a first-open box's rows are the settings flagged for it (`.Ask` with
+    the module's own asked flag for the existing two, `AskBeside` for a row
+    that rides with another's question, `AskOnce` for a new one: the
+    registry keeps `[Asked] <id>`); a tick by hand still counts as the
+    answer; the box is sized by the rows that show;
+  - the Overlay features box stays as built (it overlays the page, applies
+    at once, and is already driven by `FeatureSet`); it is not merged with
+    the first-start box;
+  - isolation as the host's: a row that throws is dropped and logged, a
+    disabled module's rows go with it;
+  - a moved page is pixel-for-pixel what it was (the accepted mocks still
+    rule, *Match the mock for now*); each moved page is matched in game
+    against its mock and against the release before it;
+  - order: GENERAL and the first-start box (T-0954), then DEATHS / GAME /
+    PAINT (T-0955), Views (T-0956), Edit HUD's option rows, the splits
+    options and the Practice edit rows (T-0957), then the bridge command,
+    search rows and the lint (T-0958). KEYS is already declared
+    (`HotkeyMap.Add`).
+  - a new row still needs its place in a mock (ux.md); the registry makes
+    placing it one line, it does not decide where it goes.
+- **A page fills its right-hand side before it scrolls** (author,
+  2026-12-19, project chat, T-0960): "settings -> general on the practice
+  tool seems to turn into a vertically scrolling list, where it could
+  instead put some of the extra vertical rows in the right pane (the right
+  side of the UI is unused in this frame)". No mock shows the practice
+  file's whole GENERAL (T-0712-settings has the run file's column,
+  T-0712-first-open the practice groups' column), so the rule is the
+  registry's, one for every page: each group names its column
+  (`SettingGroup.Column`, left unless it says right); a page draws two
+  640 px columns side by side when it is wide enough for both and each has
+  a row to show, else one column in the groups' order
+  (`SettingCatalog.TwoColumns`, tested). Fixed per group, not flowed by
+  height: a note appearing under a row never makes a group jump columns.
+  GENERAL: OVERLAY FEATURES and KEY HINTS left, RUNNER / SENDS / UPDATES /
+  PERFORMANCE right, so each column is its mock's; the run file has only
+  the right-hand groups and stays one column. The split is one line per
+  group in `SettingGroups` if the author wants it otherwise. GAME (its item
+  caps grow) and KEY REMAPS are one mock column too: the same rule is
+  theirs when T-0955 moves them, a design call parked there.
+  **Superseded by the next entry (T-0964): the split is measured, not set.**
+- **The columns split by themselves, by priority and height** (author,
+  2026-12-19, registry thread, answering I-0288): "item caps as you
+  recommend, but really the right hand/left hand split should be automatic
+  based on elements, and they should just maybe have some sort of priority
+  level depending on how relevant and used something would be? it should
+  distribute left/right evenly so it reduces as much vertical space as
+  possible since we want to reduce scrolling due to UX". A group's Order is
+  its priority (most used first); a page wide enough for two columns with
+  two or more groups puts the first k in the left column and the rest in
+  the right, k where the taller column is shortest by each group's height
+  from its last draw (`Data/ColumnSplit`, tested). The split is decided when
+  the page opens and holds while the runner is on it (coordinator's call on
+  the PC ux review, 2026-12-19: adding a 4th cap moved WORLD left and ITEM
+  CAPS jumped ~190 px while typing); the next open splits afresh, and a
+  group appearing or going decides it again. GAME now splits (ITEM CAPS right); the run file's GENERAL
+  splits too (it was one column as its mock). PAINT keeps one column for
+  its PREVIEW; KEY REMAPS is not a registry page yet.
+- **Every split frame keeps its vertical line** (author, 2026-12-19,
+  project chat, T-0963; answers I-0278): "we should retain the vertical
+  line spacer for all frames where there's a split ... a nice minimal
+  design choice that separates the two frames visually". One helper,
+  `MenuRows.ColumnRule` (one device pixel, the row lines' grey, midway in
+  the gap, the longer column's height): the registry draws it on every
+  two-column page, Settings > KEYS has it too (its mock had none; the
+  author's word is later), Views and the Practice panes already did.
+- **No corner pixel of a box is drawn twice** (author, 2026-12-19, project
+  chat with a screenshot of ESC BACK, T-0962): "the lines overlap in the
+  corners creating unintentional dots ... clean this up for all the
+  boxes". A see-through edge drawn as four full-length lines is twice as
+  bright where they cross; `MenuRows.Frame` and the hand-drawn frames stop
+  the side lines short of the top and bottom ones.
+- **The new-game start's cover looks like the game's loading screen**
+  (author, 2026-12-19, project thread, T-0949): "we should look like the
+  game's loading screen so it's a clean interface" - not black / loading
+  screen / black. The game's own loading screen object is never held up
+  (its readers, game-notes); the cover is our own copy of it instead,
+  drawn from the game's own logo texture and font, LOADING pulsing,
+  from the click to control, with the logo sweeping in like the game's
+  bar (author, 2026-12-19: "a sweep would be ideal - so it feels true
+  to vanilla's UX ... a progress bar moving along accurately with a
+  load": it follows the game's own load progress while it loads, and
+  real time against the last start's lengths over the hop and the
+  opening) (two rounds of a
+  screen copy failed in game: the title's screen lives under 3 s and its
+  logo follows the load, so a copy looked stuck). Esc is blocked under
+  the cover: it opened the pause menu behind the loading screen and hung
+  the start (vanilla's own loading screen has the same hole).
+- **Mouse look is held under the new-game start's cover** (author's
+  report, 2026-12-19, project thread, T-0947: mouse movement bled through
+  it and turned the camera at control).
+- **The author's QA of v0.24.482: three answers** (author, 2026-12-19, cards in
+  the thread *Fix the user's QA findings*; cases in
+  `docs/tests/2026-12-19-author-v0.24.482.md`):
+  WATCH for a comparison run or any replay lives **only in the Practice tab**
+  (the spot's TIMES / ONLINE rows); Views > REPLAY keeps only how a replay
+  looks (T-0981). The run category window puts **ENTER PLAY bottom right**,
+  mirroring ESC BACK bottom left, RULES beside the title in its font
+  (T-1015). **speedrun.com submission from the game, opt-in, before 1.0**
+  (T-1010; replaces the "later idea" under *Runner sign-in on the site*):
+  the runner's speedrun.com key saved in the game, off by default, a
+  finished run sent with its category, variables, time and date, the video
+  link typed in the game (speedrun.com's API has no drafts).
+  Same session: **the online lists refresh by themselves, no setting**
+  (author's finding #9: "should work automatically as a baked in feature
+  rather than a settings toggle"; T-0984): the *Refresh lists
+  automatically* row of Settings > General goes, `Network.RefreshAutomatically`
+  is always on.
+  And **#49: a page puts its groups side by side whenever it is wide
+  enough, before any scroll, the run file's GENERAL too** ("prioritise
+  displaying frames side by side to fit horizontally, and to prevent
+  having to vertically scroll"; replaces *A page fills its right-hand
+  side*'s "the run file ... stays one column"; T-1011, built on T-0964's
+  ColumnSplit once PR 88 is merged).
+
+- **The switch-tool window's lines** (author, 2026-12-20, card on QA #38, T-0990): the lines he missed are the two around the Tool row on Updates (as the mock), not lines inside the switch box; the box stays as the mock.
+- **The run page's field labels are bold** (author, 2026-12-20, card on QA #45, T-1013): the small label over an open list (PLANE SPAWN) takes the list's bold weight; the shared list rows keep theirs.
+- **The game's Ghost building tint list** (author, 2026-12-20, card on QA #41, T-0997): its choices show the game's own tint pictures (not our drawn cubes, not names alone), and the list takes no typing; other lists keep their typing. Each choice shows both of the row's cubes, as the closed row does (author, 2026-12-20, card; T-1030).
+- **The game's settings sliders in our style** (author, 2026-12-20, card on QA #40, T-0996): the brightness and contrast rows show the typed number and keep a small mark at the game's default.
+- **Noclip, fullbright and Go to on Views > WORLD, before 1.0** (author, 2026-12-21, project thread decision card, T-0451; mock `docs/mocks/T-0451.html` rev 2, accepted as the design to build): the left column gets the bands MOVE (Freecam, Noclip with its own key, Go to = typed or pasted `x y z`, commas allowed, ENTER) and SHOW (the rows it had, Fullbright last as slider + tick, no key by default). Noclip flies the real player and is drawn in the world as freecam is; the flying speed is SCROLL in flight, shown in the key list, freecam too, no speed row. Freecam and Noclip end each other; leaving noclip lands without fall damage. Noclip and Go to end a timed attempt as Go does; practice file only. Typed coordinates are kept here on the author's word although *A tool that grows with the runner* (2026-11-30) moved them out of first views (forest-ux and forest-advisor named the clash; the author chose "Build all three as mocked"). T-0451's "after v1" hold is lifted.
+- **Nothing can hurt the player in noclip** (the project's coordinator, 2026-12-22, T-0451; not the author's word, easy to change: `DebugViewModule`'s `HoldGodMode` call): the game's god mode is on for the flight, which also fills his health, and his own setting is back when it ends.
+- **Noclip holds the player's air under water** (the project's coordinator, 2026-12-22, T-0451; not the author's word, easy to change: `Noclip.HoldsAir`): a flight through a lake would drown him after about 25 s.
+
+## Answers 2026-12-21 (project chat, after the meeting with the speedrun.com admin)
+
+- **A new-game start gives the plane axe at control** (author with the
+  speedrun.com admin, 2026-12-21, T-1061): "we should give the player the
+  plane axe off of spawn rather than them having to pick it up manually
+  (replicate the functionality of the category saves in that regard),
+  since so many runs for years have been doing it this way". Runs have
+  always started from a category save, and the game's load gives a save
+  the plane axe (`PlayerInventory.OnDeserialized`, game-notes *The load's
+  item failsafes*; the "Normal Any%" save loads with it); the tool's
+  new-game start (*A standard run starts as the game's own new game*)
+  left the runner to take it in the plane. Now `NewGameStart` makes the
+  load's own call at control (`AddItem(_defaultWeaponItemId, 1, true,
+  false, null)`, only when not owned), in a run and in a practice spot's
+  new-game start alike. The axe in the plane stays, as after a save load.
+  **This is the one exception to "the run file never carries the
+  add-item calls"** (*Custom starts* above, router rule 12): one fixed
+  call with the game's own item id, nothing a runner or a category can
+  steer. The start's hash changes with it (`RunPreset.NewGameMechanism`
+  7): a start with the axe is not the start without it. The site still
+  accepts mechanism 6 (the coordinator's ask, 2026-12-21: an honest run
+  from a runner who has not updated is judged by the start it had), and
+  says so on the run's page; whether those runs stop counting one day is
+  the author's call. Replaces
+  save-editor.md question 8's "nothing to build".
+- **No line for what the screen already shows** (author, 2026-12-21, QA note 12, T-1068): text that appears only after a click or a confirm was "poorly formatted and honestly is sometimes completely redundant - sometimes clipping out of the UI frames ... ruining the minimalism of the UI because it's trying to explain itself all the time". A success whose result is on screen says nothing; a failure or refusal stays, short and wrapped in its frame; a confirm box's second line names only what else goes. The check: docs/ux.md 23c. Replaces the held-reports "one grey line says what went" (T-0782) and T-0321's reset line.
+
+## Replays: enemies, animals, the boss and breakables (project thread, 2026-12-22, T-1074 / T-1075)
+
+The author's question (2026-12-22): "curious as to how you will get replays
+working with cannibals (and other animals/instances other than the player)
+that are used in tech like glitchless to attack the player and break panels
+for them, or the endgame boss. reckon you can handle those too if you aren't
+already?" He was asleep when the plan was made: **every choice below is the
+thread's, with its reason, and his to overturn.** Nothing here adds a screen
+or a setting a runner sees.
+
+**What the code said against the first plan** (read 2026-12-22):
+- Nothing but the player is recorded today: `Data/RunRecorder` keeps the
+  path, look, state, items, events, buildings and the player's animator.
+  A kill or a hit taken is only an `e|` marker.
+- `Data/EnemyRecord` and `Game/EnemyKeeper` are no base for this: they hold
+  one pose per cannibal for a savestate and rebuild **live** families with
+  AI. A replay needs the opposite, a figure with no AI. What carries over
+  is the confirmed way in: `Scene.MutantControler.activeCannibals`,
+  `mutantTypeSetup.health` -> `EnemyHealth.Health`.
+- `Data/AnimTrack` is not tied to the player: layers, floats and a yaw by
+  dead reckoning. It is used as it is, one per recorded actor.
+- `Game/ArmsReplica`'s way of copying (instantiate under an inactive
+  holder, strip every script before anything wakes) is the model for an
+  enemy copy; its code is the player's and is not reused line for line.
+- `Game/PanelKeeper` already copies a panel before the game breaks it and
+  can put it back. The replay's break uses that; the recording needs only
+  the moment of `BreakWoodSimple.CutDown`.
+- **The look and the animator are recorded by the practice file**
+  (`PracticeRunModule.InitCamera` sets `LookSource` / `AnimSource`), so a
+  run made with the run file alone, which every official run is, has
+  neither. Glitchless runs are official runs, so this recorder is wired in
+  `RunTimerModule` (run file). Reading is not a practice tool (rule 12).
+  Moving the look and the player's animator the same way is the player
+  model thread's call (T-0979); it was told.
+- The site reads a run with the same `AttemptFormat.Parse` (a project
+  reference to `src/Data`): an else-if chain on the line's first field, no
+  error for an unknown one. So new line kinds cost old readers nothing,
+  and the site ignores them until its replay wants them.
+
+**What is recorded.**
+- **Who:** cannibals and mutants (`activeCannibals`), babies
+  (`activeBabies`) and the boss (`SceneTracker.EndgameBoss`): the first
+  build reads these three. Animals follow once their list is confirmed on
+  the PC.
+- **Within what distance:** in at 60 m from the player, out at 75 m (so one
+  standing at the edge is not started and stopped), the 16 nearest at
+  most; the boss within 150 m, out at 200 (first: always, whatever the
+  distance, but her object exists while the runner is on the surface -
+  T-1171; a dodge carries her 28-55 m, game-notes *Megan's boss AI*). Why 60: the tech is at arm's length, a
+  watcher wants the fight around the runner, and sight (up to 100 m) is
+  not what a replay shows. Who is in is decided 5 times a second.
+- **Per actor, as changes only** (the player's method; the thresholds
+  below were the arms' and are looser since T-1171, see *File size*):
+  - position with its velocity, keyed when the playback's own advance
+    would be more than 5 cm off (30 Hz reading);
+  - yaw with its rate, keyed at 0.5 degrees off;
+  - every animator layer, read every frame, keyed on a state or crossfade
+    change or 0.02 drift; the float parameters at 30 Hz, keyed at 0.003;
+  - health when it changes (read every frame, kept on the 30 Hz tick),
+    `dead` at 0, the animator's speed when it is not 1, `gone` when it
+    leaves the distance, is switched off or destroyed (its last health
+    goes over once more then, so a kill is a death).
+  An attack is not its own record: it is the animator state the cannibal
+  is in, and the hit on the player is already an `e|` marker.
+- **How it looks:** the prefab's name, its scale, which of its renderers
+  are shown, their materials and the blend shape weights, read once a
+  renderer is on (a skinny, a pale or a leader is the same prefab dressed
+  by messages); the boss's is read on and each change kept.
+- **Breaks:** one line at `BreakWoodSimple.CutDown` (once per panel: it
+  runs twice, game-notes *Cave wooden panels*): time, place, the panel's
+  index in `CoopWoodPlanks.Planks`, and who was within 4 m (the nearest
+  recorded actor, else the player, else unknown). "Doors": no breakable
+  door is confirmed; which other breakables a run uses is a PC read, and
+  each gets the same line with its own kind.
+
+**The lines** (`Data/ActorTrack`, written by `AttemptFormat`; ids count
+from 0 per run):
+
+    xs|<shape>|<layers>|<float name>|...   an animator's shape, once per kind of animator
+    x|<id>|<t>|<kind>|<shape>|<look>       an actor from t on
+    xp|<id>|<t>|<x>|<y>|<z>|<vx>|<vy>|<vz> position from t on
+    xk|<id>|<t>|<layer>|...                a layer, as ak
+    xf|<id>|<t>|<i>=<v>:<r>|...            floats, as af
+    xy|<id>|<t>|<yaw>|<rate>               yaw, as ay
+    xe|<id>|<t>|<what>[|<value>]           hp / speed (x 1000) / dead / gone
+    xl|<id>|<t>|<look>                     its look changed
+    xfull|<t>                              the track's cap was reached
+    w|<t>|<kind>|<x>|<y>|<z>|<index>|<by>  a breakable broke (kind: panel)
+
+**Old and new files.** A file without these lines reads as before (no
+actors). A file with them, read by any older plugin or by the site, loses
+nothing else: the test takes a written file, removes the new lines and
+gets the old writer's text byte for byte, and no new prefix is one the old
+parser knows.
+
+**The limits a live run sets.**
+- **Frame cost:** at most 0.05 ms a frame on average with 16 actors, no
+  frame above 0.3 ms from it, and no allocation on a frame where nobody
+  appears. The player's 6 layers and 35 floats cost 2.4 us a read
+  (game-notes *A copy of the player's body*), so 16 actors should be near
+  0.04 ms; that is an estimate. Membership is a distance pass over one
+  list 5 times a second.
+- **File size:** a run file is 300-380 KB a minute today and a bundle is
+  capped at 16 MB. Estimate per moving actor: about 40 KB a minute
+  (position 16, yaw 4, layers 4, floats 18 if a cannibal has about 10); a
+  sleeping or standing one writes next to nothing. Three attackers (the
+  game's `maxAttackers`) add about 120 KB for each minute the fight lasts.
+  Hard cap: 40,000 keys a run (about 1.5 MB), of which the boss fight at
+  the end is kept 10,000 that the forest cannot use up; then one `xfull`
+  line and no more.
+  **Measured and changed (T-1171, 2026-12-22, PR 119 at 765a07b4):** the
+  estimate was far off. Six fighting cannibals wrote 415 keys a second
+  (337 to 739 KB a minute, 1,129 with about ten) and the 30,000 keys were
+  gone after 72 s; later enemy movement was missing from the run. Read
+  from three recorded fights (tasks/notes/pc-2026-12-22-tester-1m/
+  recordings on claude/project-thread-xpoczq): 56 % of the keys were
+  floats, nearly all of them two angles in degrees (`TargetDir`,
+  `playerAngle`) keyed on every tick at the arms' tolerance of 0.003,
+  which is made for 0..1 blend weights. So an actor now has its own,
+  looser tolerances than the player's arms (which fill the screen): a
+  float 2 % of its own size (the largest value seen, at least 1), layers
+  0.05 (was 0.02), yaw 2 degrees (was 0.5), position 12 cm (was 5; the
+  playback now takes up a key's step evenly over the last quarter
+  second before it instead of jumping, and only a step bigger than
+  0.15 s of the faster key's speed, 36 cm at least and 3 m at most,
+  stays a jump: see the PC result below). The cap is 120,000 keys (15,000 the
+  boss's alone, 16,000 the animals' share). The three fights put through
+  the recorder's own code again at these: 29,769 keys to 12,136 (72 s,
+  six cannibals and a rabbit), 29,773 to 11,341, and 17,305 to 6,536
+  (31.6 s, about ten); bytes 1,011 KB to 447 KB, 978 to 432, 610 to
+  260. That is about 170 keys and 6 KB a second for six fighting
+  cannibals, so the cap lasts about 10 minutes of that fight without a
+  pause (8.5 with ten), and such a 10-minute run costs about 3.7 MB of
+  enemy lines on top of 2.9 to 4.1 MB for the rest: 7 to 8 MB of the
+  16 MB an upload may be, sent as it is (uploads are not compressed;
+  these files pack to about a quarter with gzip: idea I-0373). A full
+  cap is about 4.4 MB. Not measured in game yet: the new numbers on a
+  live fight, and how the looser copies look.
+  **A running copy hopped (PC at 1a02f6b7, 0.4 to 1.2 m, about once a
+  second and on slow frames; two causes, both fixed, T-1171).** (1) The
+  recorder reads the actors in Update, before the game moves anyone
+  that frame, so what it reads is what the frame before showed, but it
+  keyed it at this frame's time: on a 26 ms frame among 8 ms ones the
+  place was a frame's travel behind and the key said 8 m/s for a
+  cannibal running 13 (the tester's numbers fit exactly this and nothing
+  else: with place and time in step no uneven frame can change a
+  speed). Actors are now keyed at the frame before's time, and a key's
+  speed is taken over two readings. (2) A key's advance stops after 1 s
+  (`AnimTrack.MaxExtrapolate`), so a runner's copy stood still for a
+  tick and then jumped a tick's travel, 43 cm at 13 m/s, too big for the
+  36 cm easing: a moving actor now gets a new key just before the last
+  one runs out. This one is as old as T-1074. With both, the three
+  fights re-key to 12,370, 11,706 and 6,718 keys (2 to 3 % more than
+  the figures above). Not seen in game yet. "Before the game moves
+  anyone" is confirmed for awake cannibals only (game-notes.md): an
+  actor the game moves in Update or FixedUpdate (an animal, a thrown or
+  ragdolled body) would now be keyed a frame early instead, up to 36 cm
+  at 8 m/s in the checker's simulation, so the PC looks at a running
+  deer and a thrown cannibal on uneven frames before this is called
+  done.
+  **PC at 269c99c1 (tester-2):** cannibals PASS at a steady run, over
+  26 ms frames too (within 0.12 m for 99 % of the looks; the creepy 0.17
+  to 0.34 m). Three faults, fixed in the next head, not seen in game
+  yet: (a) deer and rabbits hopped 0.35 to 0.54 m at an even run, so
+  they are already in this frame's place when read: only a sample the
+  reader marks `MovesAfter` is keyed a frame earlier now, which is a
+  cannibal or the boss whose Animator is on (`ActorReader.
+  MovedAfterTheRead`). A body with its Animator off (a ragdoll, a
+  thrown one) is taken as moved by physics, before Update, and not
+  shifted; that case was not seen on the PC (the probe's explosion
+  threw nobody), it is the safe reading. (b) At a sudden change of
+  speed, or a frame of 45 ms or more, the copy ran on at the old speed
+  and made up 0.3 to 0.95 m in one frame, because a step over 36 cm
+  counted as a jump. A step is now eased when it is no bigger than
+  0.15 s of the faster of the two keys' speeds (capped at 20 m/s, so
+  3 m at most); only a bigger one, an actor placed somewhere else, stays
+  a jump. (c) The replay began 0.1 to 0.2 s in, ten of ten: making the
+  copies is a long frame and the next frame reports its length. The
+  replay's clock now stands still for those two frames.
+  **PC at c8de7b84 (tester-2):** the first frame PASSES (0.000 for two
+  frames), no cannibal jump in one fight (only a creepy and one female
+  moved), animals better but still 0.8 to 1.03 m off at a 48 ms frame
+  and 0.22 to 0.28 m with no slow frame: a deer's key held the place
+  of the frame before, so an animal is read early too, on some frames.
+  **So the guessing about who moves when ends (the coordinator's
+  proposal): every actor is read at the end of the frame**
+  (`RunRecorder.ActorsAtFrameEnd`, `ActorsNow` from a
+  `WaitForEndOfFrame` loop in `RunTimerModule.Actors`), when the game
+  has moved everyone, and keyed at that frame's own time.
+  `MovesAfter` and the frame-early key are gone. The recorder's cost
+  moves from Update to the frame's end, unchanged. The player's own
+  track is still read in Update (not this task). Not seen in game yet.
+  The read is now outside the module's timed Tick, so the module's
+  perf figure no longer holds the recorder's cost. The PC's probe
+  around the read itself gave a mean of 0.0093 ms with 8 enemies at
+  269c99c1 and 0.0047 ms with 2 to 5 at 1a02f6b7 (tester-1, notes
+  e6fabddfa on claude/project-thread-jf379b), against the 0.05 ms
+  budget; to be read once more at the frame's end. A moving actor's key now comes 0.15 s before the last
+  one's advance runs out, not 0.05: a slow frame near the second put
+  the key after the stop, and a steady runner's copy ran up to 0.4 m
+  ahead and stood (the checker's simulation with random 48 ms frames;
+  about 9 % more keys on a straight run).
+  The boss is followed only within 150 m (out at 200): her object
+  exists while the runner is on the surface, and a surface run followed
+  her ("Not shown - boss:girl_base").
+- **Both are measured on the PC before the recording is switched on.**
+  Until then it sits behind `[Runs] RecordActors`, off, with no row in
+  any menu (the author's "groundwork behind flags", 2026-12-16). On for
+  everyone only after the measurement meets the two limits; a row to turn
+  it off, if one is wanted, is a mock first.
+  **On by default (author, 2026-12-22, T-1176; the coordinator's call
+  overnight, confirmed by the author the same day).**
+  For: old runs can never get enemies, so every run recorded with it
+  off is one whose replay stays empty; the read costs 0.005 to 0.009 ms
+  a frame (budget 0.05). Against, accepted: in a fight the stored keys
+  are 11 to 16 KB a second of memory (measured through the recorder's
+  own code on the three fights; the PC saw 12 to 25 on top of the
+  timer's 19; I-0377), and 0.37 MB a minute of fight with six
+  cannibals in the file and the upload (0.5 with ten; the PC's long
+  fight with 5 to 14 gave 0.62), up to about 4.4 MB at the cap. The
+  upload limit is 16 MB, uncompressed (I-0373), and a run over it was
+  refused whole: about 60 minutes without enemies, as little as 43
+  with a full cap. So an upload over the limit now goes without its
+  enemies' lines (`ActorSet.StripActors`; the panel breaks stay, the
+  saved run keeps everything, the log says so) and is refused only
+  if it is still too big. The cap ends the enemy
+  lines after about 10 minutes of non-stop fighting; the run itself
+  goes on. An install whose config file already says `RecordActors =
+  false` stays off: BepInEx writes the default into the file when the
+  key is first bound, so a written `false` cannot be told from a
+  runner's choice, and it is honoured. No release has shipped the key
+  (PR 119 is its first), so only test installs have it; they set it by
+  hand. Off, the log says so at start ("Replay actors: recording is
+  off"). Still no menu row: one needs a mock.
+
+**Copies without AI, damage or sound** (T-1075; each step is proved on the
+PC before the build, rule 7):
+- The source is the pool's prefab (`PoolManager.Pools["enemies"]`,
+  `["creatures"]` for animals), so a copy needs no live cannibal nearby;
+  for the boss, the live `EndgameBoss` object of the watcher's own world.
+- `Instantiate` under an inactive holder, then destroy everything but
+  Transform, Animator, Renderer and MeshFilter: no PlayMaker FSM (no AI),
+  no collider or weapon trigger (no damage, no push), no audio source or
+  event script (no sound), no rigidbody. Only then is it switched on.
+  Unlike the arms copy, lights and particle systems go too.
+- Posed like the arms: `speed = 0`, per layer `Play(hash, layer, time)`,
+  a crossfade replayed as one, the floats set, root motion off, the place
+  and yaw from the track. The game's head-look and other bone tweaks done
+  by script are missing on a copy; accepted.
+- Dressed from the recorded look (renderers shown, scale).
+- A dead one: the death state plays and it stays down until its `gone`.
+  If the game swaps the body for a ragdoll object, the copy lies where
+  the animation left it; a ragdoll is not recorded.
+- **The watcher's own live enemies** would walk into the replay and at the
+  held player. The plan is to keep them out for the length of the replay.
+  As built they return with the next restart or quick load, not at the
+  replay's end (*The playback as built* below; the end reloads nothing);
+  how (the game's own no-enemies switch, or renderers and FSMs
+  off) is a PC read. A live run is never touched: all of this is inside
+  WATCH, a practice feature.
+
+**How a break is replayed.** At the recorded time the replay finds the
+panel by its place (`Data/PositionKey`, as `PanelKeeper`) and calls the
+game's own `CutDown` with `PanelKeeper` armed, so the pieces fly and the
+sound plays as they did for the runner, and the keeper holds a whole copy.
+A seek back over the break and the replay's end put the copy back. Chosen
+over hiding the panel (no pieces, no sound: it would not read as a break)
+and over faking the pieces (the game's own are already right). The pieces'
+push is random, so they do not land where the runner's did. A panel that
+is not loaded in the watcher's world (T-0975: the replay has to switch the
+caves on itself) is skipped with one log line.
+
+**The order.** 1. A glitchless panel broken by a cannibal (cannibals +
+panels). 2. Animals. 3. The boss, whose doubt is tested first on the PC:
+she is three objects over the fight (the seated girl, the transformation,
+the mutant) and her cutscene clips are swapped into the controller at run
+time, so a copy may not hold the clips a recorded state names. **Runs
+recorded before this have no enemies and cannot get them.** The site's
+replay shows none of this until its own task.
+
+**The PC's first answers (2026-12-22, steps 2, 4, 9; game-notes *A
+cannibal as a replay sees it*) and what they changed:**
+- The place is the root's, the yaw the animator object's: the recorder
+  reads them so.
+- A cannibal's animator runs at speed 1.2 and a crossfade on a copy is
+  wrong without it: the speed is recorded (`xe|..|speed|1200`, when it is
+  not 1 or changes), and the playback uses the proved fade, not the arms
+  copy's.
+- A kind is the material and the blend shapes, not a flag: the look
+  holds scale, renderers shown, their materials and the blend shape
+  weights, read once a renderer is on (far away none is). Its format
+  changed after step 3: *The look, second format* below.
+- Posing a copy costs about 0.34 ms a frame, so 16 would be about 5 ms:
+  the playback poses at most the 6 nearest the replay's camera each frame
+  (about 2 ms) and holds the others in their last pose. A choice of the
+  thread's; the number goes down or up with a measurement in a real
+  replay.
+- A copy from the pool's prefab works with nothing left on it, and
+  `CutDown` from outside breaks, sounds and is put back by `PanelKeeper`:
+  both parts of the plan stand. 36 panels the game leaves out of its list
+  are not put back by the keeper (T-1090, its own fix); their breaks are
+  recorded by place with index -1.
+
+**The boss on the PC (2026-12-22, step 7; the coordinator's relay, the
+tester's notes on its own branch): she works.** One object
+(`girlMutant(Clone)`) from the seat to her death, one plain controller, so
+the swapped-clips doubt did not show; a stripped copy of
+`setupGirlMutant.realPrefab` played the 65 s transformation and the fight
+to 0.0 cm outside crossfades and 0.0-0.8 cm in them with the corrected
+fade (6-7 ms to build). What it changed:
+- Her speed is 1 until the cutscene ends, then 1.2: the speed mark covers it.
+- Her look changes (scale 1.00 seated, 1.25 in the fight, the toy plane
+  hidden 24 s into the cutscene, a blend shape): the boss's look is read
+  again 5 times a second and each change kept (`xl|<id>|<t>|<look>`).
+- At her death the animator goes off and 0.04 s later she is replaced by
+  `girlMutant_RAGDOLL(Clone)`; no death state plays. The recording ends
+  her with `dead` and `gone`; the playback hides the copy there and shows
+  no falling body until a ragdoll is worth its own task.
+- Babies are in `MutantControler.activeBabies` (prefab `mutant_baby`,
+  speed 0.88 on the one read): the recorder reads that list too.
+- Not checked: one fade around `idle1` was 103 cm off for at least a
+  frame, when exactly the scale changes, the boss through a real run's
+  door and cutscene.
+
+**Keeping live enemies out of a replay (step 8, PC 2026-12-22, notes on
+`claude/project-thread-d7gqup`): works.** `Cheats.NoEnemies = true` plus
+`mutantController.removeAllEnemies()` removed 13 cannibals and 6 babies
+within 1 s, none came back in 21 s, and restoring the savestate brought
+the 13 back in their places. Not tried in a cave, at night or in a fight.
+The playback sets the switch only inside WATCH (never in a run) and
+puts it back. Nothing is marked by it (read in the code at the build):
+the run report reads five named `Cheats` fields (`RunIntegrity.CheatFields`:
+GodMode, InfiniteEnergy, NoSurvival, UnlimitedHairspray, DebugConsole),
+`NoEnemies` is not one, and the audit listens to the game's event bus,
+which a write to that static field does not use.
+
+**The playback as built (T-1075, project thread, 2026-12-22; nothing of
+it seen in game yet).** The thread's choices, the author asleep; each is
+his to overturn.
+- *Only inside WATCH, only for a run that recorded actors.* A live run's
+  ghost gets no enemies: copies cost 0.34 ms each to pose, and a live run
+  must not hitch. An old run replays exactly as before.
+- *Copies are shared.* A kind gets as many copies as it had on stage at
+  once (at most 17), all made when the replay starts (7-18 ms each, a
+  hitch there and none while it plays). An actor takes a free copy when it
+  comes on, dressed from its look, and gives it back at `gone`.
+- *Posing budget.* Every shown copy is moved each frame; the 5 nearest the
+  camera are posed each frame and one of the others in turn (about 2 ms a
+  frame at worst). Far ones therefore animate in steps.
+- *The look, second format (PC step 3, 2026-12-22: eight kinds spawned,
+  each copy compared with the live one renderer by renderer on 19888d21;
+  four faults, all fixed here).* A look is now
+  `2;<scale>;<renderer>=<material>[@rrggbb],..;<n>:<weights>`: every shown
+  renderer **by name** (`#k` for the k-th more of a name) with its own
+  material and, where its property block tints it, the `_Color`.
+  - Numbers did not line up: a live body has one renderer fewer than its
+    prefab (`mutantWorldPosition (1)/Sphere` is gone), so a female lost
+    her hair and showed her hit box, and the pale leader's mask got the
+    default material.
+  - A list of material names could not place a skinny female's skin
+    (another of her meshes wears it) or her hair (`FemaleHair` live,
+    `Female_Mutant_Hair` on the prefab): the material is per renderer now,
+    found among the loaded materials by name.
+  - The pale kinds are a tint in the block (`_Color` 0.61, 0.73, 0.81):
+    recorded and put on. `_Damage1..4` (burnt: 1 / 0.5 / 0.5 / 1) are not.
+  - Every copy lost its animator: `layerCount` reads 0 under the inactive
+    holder, so asking for 2 layers matched none. Picked by its controller
+    now; a copy with no animator is not shown.
+  - The look is read at every 5 Hz pass for every actor, not once: one
+    first seen far off was recorded with its far model
+    (`char_male_mutant_LOW`), and a burning one changes skin later. Each
+    change is an `xl` line, at most 32 an actor.
+  The first format (numbered renderers) was never released; it reads as
+  no look. Right on the PC before this: the main skin of seven kinds, the
+  leaders' and fireman's props and weapons, scale, blend shapes.
+- *Deaths (PC step 5, 2026-12-22).* A cannibal's body stays the same
+  object, plays its death state and leaves the list 0.5 s after health 0;
+  its limbs then go loose (physics) and 4 s later a
+  `mutant_*_Dummy(Clone)` corpse replaces it. The copy plays the recorded
+  death state and is hidden at `gone`: it falls like the live one but the
+  corpse that stays is not shown (the dummy is not recorded; an open
+  item). Armsy and cowman play a death state for 1.6-1.9 s and are
+  replaced by a ragdoll; virginia, a baby and a blown-up one are replaced
+  in the frame of the hit and were never read at health 0 or below, so
+  their tracks end with `gone` and no `dead`. A pooled despawn resets
+  health in the frame the body is switched off (the reader's last value
+  is then the reset one; `dead` was written earlier for those read at 0).
+  Instant-spawned cannibals are in `activeCannibals` too, so they are
+  recorded.
+- *No fade.* The ghost's opacity setting does not apply to enemies (the
+  game's own opaque materials).
+- *Live enemies.* **Hidden and frozen where they stand while a replay
+  shows a run's recorded enemies, and switched back on as they were at
+  its end (T-1152; always, no setting).** A run that recorded no enemy
+  leaves them alone. **A state restored during a replay ends the replay
+  (2026-12-22, I-0375 / I-0352):** a quick load, a checkpoint or a
+  savestate loaded under it ends it as the restore begins, the way a
+  restart does (`ReplayEnemies.Restoring`), and the runner stays where
+  the load puts them: no cave switch after it, no way back to the WATCH
+  place, the spot and the hands as the load left them. Before, only the
+  enemies and breaks stopped and the camera went on. A panel that came
+  with a cave loaded during the replay is added to the replay's list
+  before it is broken, so the end puts it back too (I-0376; whether
+  those panels stream with their cave is not confirmed). The panels the
+  replay broke are put back as the restore begins, before the state
+  sets its own. A state from the endgame loaded while the lab is not
+  ends the replay before the lab loads, not after. Known and left: if
+  the game then refuses the restore, the replay has ended anyway and
+  the runner stands where the replay left the world. **A RESTART within
+  a second of WATCH lost the live enemies (PC, 18 to 1; T-1175):** not
+  the replay's doing (lost with `ReplayActors` off too) but a race
+  between two setups of the game's a second apart, which a replay's
+  start makes easy to hit; the rebuild now waits for the last setup's
+  cannibals to be gone (game-notes.md *A setup in the frame the lock
+  ends*). How it got
+  here, oldest first:
+  *First* **left in by default** (fifth check, 2026-12-22): they
+  share the replay, as they did before this task. Taking them out was
+  built but behind `[Runs] ReplayClearsEnemies` (config file only, off),
+  because the code shows they would not always come back: a cave start
+  state keeps the live enemies instead of rebuilding them
+  (`SavestateModule`, "cave capture - the live ones kept"), and "Killed
+  enemies after a restore" on STAY DEAD rebuilds none. The glitchless
+  panel case is in a cave, so the PC has to show where removed enemies
+  return (a cave spot's restart, `alreadySpawned` after
+  `removeAllEnemies`) before the default can change.
+  **PC, 2026-12-22 (7d0d739f, flag on, by a probe):** on the surface it
+  works (5 instant-spawned ones gone within 1.5 s, all 5 back at their
+  places after a RESPAWN restart, twice). In a cave it does not: of the
+  L1 cave's own 11 (7 babies, 4 big ones) only 3 go, the same 8 stay in
+  all 4 replays (why is not known: `despawnGo` branches on distance over
+  70 m and on being off camera). A RESPAWN restart of the cave spot does
+  bring the 3 back (the comment above expected it would not); a STAY DEAD
+  restart does not, though without a replay it keeps all 11. And WATCH
+  from a TIMES row never takes them out at all (it plays the run as a
+  recording, which the set-up excludes; only the replay key does).
+  `Cheats.NoEnemies` was back to off after every replay. So removal
+  stays off, and the next try is **hiding and freezing the live ones for
+  the replay and putting them back at its end** (the coordinator's idea;
+  T-1152): nothing has to respawn, so it could be the default and the
+  parked question falls away. It waits for a PC probe of what switching
+  a live enemy off and on does to it (rule 7).
+  **Built that way (T-1152, 2026-12-22; `[Runs] ReplayClearsEnemies` and
+  the removal are gone).** The PC's probe (tester-2, L1 cave with its 11,
+  a surface family of 5) settled the recipe: switching the whole object
+  off restarts its Animator and FSMs (crouched cannibals stand up and
+  stay up), so each live enemy's *parts* go off instead:
+  `RestartOnEnable` false on every PlayMakerFSM (true on all 28 of the
+  game's enemy FSMs), every non-kinematic Rigidbody kinematic (without:
+  7 of 11 slid up to 3.4 m), then Renderers, Animators, FSMs, Colliders
+  and every other MonoBehaviour off (with only the movers off,
+  `mutantMeshSwitcher` shows the bodies again), and all back in reverse,
+  each flag to what it was. Animator and FSMs then carry on from the same
+  state and time; the player 1.2 m in front of a hidden creepy took no
+  damage in 8 s; restarts after it give what they give without a replay
+  (cave 11 under RESPAWN and STAY DEAD). Two leftovers are handled: each
+  root's place is held every frame and put back at the end (3 of 12
+  shifted up to 0.27 m), and the parts are held off every frame (the
+  game switches a far sleeper's FSM back on). The enemy lists are read
+  again twice a second, so one the game spawns during the replay is
+  hidden too. After the first check: while the spot's restore is still
+  placing enemies (`EnemyKeeper.Restoring`: captured places a moment
+  after the restore, sleepers 4.5 s later) an enemy only loses its
+  renderers (and its `mutantMeshSwitcher`, which would show it again)
+  and is frozen once the restore is through, so the runner gets them
+  where RESTART would have put them. For that wait (1.5 s at least,
+  about 5 s in a cave with captured sleepers, 6 to 12 s for a surface
+  state without captured families under RESPAWN, longer after a Full
+  load) the live enemies
+  are unseen but still live: they can move and attack, as all of them
+  could for the whole of a replay before this task. Freezing the awake
+  ones as soon as they are placed (only sleepers need the 4.5 s) would
+  shorten it; it is not built, the PC first shows whether it matters
+  (the task's contract says so). While waiting, their parts and the
+  enemy lists are read every frame, so a rebuilt family or a renderer
+  switched on is not seen. An enemy the game puts back in its pool
+  during the replay is let go at once, flags as they were; a part the
+  game switches on during the freeze goes off too and on again at the
+  end. Choices of this thread (the author asleep):
+  - *When:* every WATCH whose run recorded an enemy (a cannibal, a baby,
+    the boss), by the replay key and from a TIMES row alike, with or
+    without a saved start. No setting: nothing is lost by it.
+  - *A run that recorded no enemy* (an old run, one with `RecordActors`
+    off, one with only animals or panel breaks) leaves the live enemies
+    alone, as every replay did before: there is nothing to put in their
+    place, and an old replay should not start behaving differently.
+    Hiding them there too is a one-line change if the author wants it.
+  - *A restore during the replay* (a quick load, a restart) switches
+    them back on first, then the replay stops its own enemies and breaks
+    and leaves the restored world alone (if that restore fails, panels
+    the replay had broken stay broken until the next one that works).
+  - *Not covered:* the live endgame boss (not in the lists, not probed),
+    live animals, the enemies' FMOD sounds while hidden (not listened to
+    yet), a hit by the player on a hidden one (its colliders are off).
+  First game run (9fe335e2): unseen for the first 1.4 s, then every
+  freeze failed and all 11 came back - `Fsm.RestartOnEnable` is a public
+  *field* in the game's PlayMaker 1.6.0.0, and the code asked for a
+  property (written from the probe's notes without the member's kind:
+  rule 7 means the kind too). Fixed to take either; a freeze that fails
+  after the start is now logged.
+  Second game run (c1dbc961): the cave passes (0 of 2225 and 0 of 2557
+  frames with a live enemy, RESPAWN from a TIMES row and STAY DEAD by
+  the key; the freeze holds at 0.00 m, all 11 switched back on, still
+  males within 0.01 m of a plain RESTART). The surface failed: the
+  restore rebuilds its families as new objects, and those showed in 719
+  of 1799 frames, from 0.56 s to 5.14 s, until the freeze. The tester's
+  frames (listed and hidden in one frame, shown in the next) point to a
+  script switching them on after Update; both that and being listed
+  late are covered: the rebuilt families' members are
+  read straight from their spawners, and the waiting enemies are veiled
+  once more just before the cameras cull. Open from that run: the cave
+  creepy did not move for 14 s after the STAY DEAD replay (stuck, or its
+  normal rest: no plain STAY DEAD restart was watched to compare).
+  Third game run (765a07b4, read at the end of the frame): the surface
+  is down to one frame (1 of 421 and 1 of 1179), about 0.2 s into the
+  replay: the frame a family spawns, when its members are in no list
+  yet. While a restore runs, whatever the game's "enemies" pool has out
+  is now hidden too (the pool lists a member in the spawn call itself).
+  With main's v0.24.489 merged in: a replay holds the runner's god mode
+  (PR 127, `DeathModule.HoldGodMode` from the replay camera's tick), so
+  an enemy still live during the wait cannot hurt him; and an enemy
+  copy is posed by the player model's own routine (`ArmsReplica.Pose`,
+  one posing for every copy).
+  The question parked for the author on T-1075 (remove by default?)
+  falls away with this.
+  A copy the strip could not clean fully is not shown.
+- *Panel breaks.* The game's own `CutDown` on the live panel within 0.75 m
+  of the recorded place, so pieces fly and the sound plays as in the run.
+  A seek back and the end put every panel back from a snapshot taken at
+  the start (`PanelKeeper.Restore`). Only while the savestates are armed
+  (a spot was gone to): a panel that could not be put back is never
+  broken, the log says so. A panel whose cave is not loaded is skipped
+  with a log line.
+- *Animals (T-1151, built 2026-12-22 from PC step 6; nothing of it seen
+  in game).* The nine animals whose prefab is named `<kind>Go`, from the
+  creatures pool (game-notes *Animals as a replay sees them*), in **8
+  slots of their own** (the nearest within 40 m, out at 50 m) so wildlife
+  never takes a cannibal's slot, with **their own share of the cap**
+  (16,000 of the 120,000 keys, 150 tracks; T-1171): when it is used up the animals
+  stop and the enemies go on. Place and yaw from the Animator's object
+  (the root lags and does not turn); the copy's animator object is put
+  there too. Kind `animal:deerGo`; other `...Go` prefabs (goose, worm) are
+  not taken. Health is not read (`animalHealth.Health` exists, but a kill
+  switches the animal off in that frame and it reads full again), so
+  an animal's track ends with `gone` in the frame of the kill; its ragdoll
+  is not shown. A panel break is never credited to an animal. The grass-bending quad is left out of every look. Fish
+  and sharks (same pool) and birds are not recorded: none was alive to
+  read. **Worms are not recorded**: a hive is 15 to 34 single worms
+  parented to moving joints, so they need a full rotation (the track
+  holds a yaw) and more slots than an actor budget of 16; rare in runs.
+  Filed as an idea, not built.
+- *Not built:* the dead body
+  after `gone` (step 5 is open), a burning or lit enemy's fire and light
+  (stripped), held weapons that are separate objects, the boss's ragdoll.
+- *No screen or setting row.* `[Runs] ReplayActors` in the config file
+  turns it off.
+- *When PR 117 is merged:* `ActorReplica.Pose` is the same method as its
+  corrected `ArmsReplica.PoseLayers`; one of them should call the other.
+
+**Still to see on the PC for the recording** (the fourth check's notes,
+from the code): a run that ends on the kill itself may stop before the
+dead enemy's last reading; whether a pooled despawn resets health before
+the body's last reading is taken; whether the boss's health is found
+from `girl_base` (the log line `Replay actors: the boss is followed`
+says).
+
+**What the PC has to read or try** (sent to the coordinator 2026-12-22;
+answers go to game-notes, then T-1075 is built):
+1. Flag on, a fight with 3 cannibals for 2 minutes: the recorder's ms a
+   frame (mean, worst), allocations, and the file's KB a minute with and
+   without.
+2. A cannibal: where its Animator sits, layers, float count; does the
+   root or the animator's object carry the position and yaw.
+3. Kinds: what differs between regular, skinny, pale, painted, leader
+   (renderers, materials, scale, blend shapes).
+4. A stripped copy from the pool's prefab with nobody alive: components
+   left, errors, ms; posed from a live cannibal 0.5 s late: does it match;
+   any AnimationEvent or Mecanim event error or sound.
+5. A death: does the body stay the same object or become a ragdoll or
+   another object; what leaves `activeCannibals` and when.
+6. The lists for babies, worms and instant-spawned cannibals; for
+   animals, the live list and the animator (`animalAI.animatorTr`).
+7. The boss: the objects at each phase, whether a stripped copy of each
+   plays the recorded states, whether the swapped cutscene clips are in a
+   copy made after the fight started.
+8. Keeping live enemies out of a replay and back after it: which way
+   leaves no trace after the spot's reload.
+9. `CutDown` called on a panel from outside, with `PanelKeeper` armed:
+   breaks, sound, put back; and which other breakables runs use.
+## The ghost's figure (T-0979, author's QA #30; build choices of the thread, 2026-12-22, author asleep)
+
+FIGURE is "the player's own model, one to one" (mock `T-0712-views`). What
+the mock does not say was chosen while building, all open to change:
+
+- **Solid at every opacity.** At 100 the game's own materials, untinted;
+  lower, tinted towards a cold blue, stronger the lower, never see-through:
+  the game draws its sky and water over anything see-through, so by day a
+  ghost lost its head and its hair (PC tester, 2026-12-22; two materials
+  tried). The same for a replay's finished buildings.
+  A new install's Replay opacity starts at 100 (it took the run lines' 90),
+  so the first look is the real one; a stored value stays.
+- **Dark where the runner is dark.** No glow or light of its own in a cave.
+  A light for the spectator is theirs to choose (*Replay world restore*) and
+  has no place in the mock: filed.
+- **First person in the Views preview** (T-0982, cloud thread 2026-12-22, the author's
+  QA #33 asked for hands and no stray shapes): the player's own arm with the lighter up,
+  whatever is in hand now, because a pose with empty hands shows nothing; the view stands
+  further back on the sample path and looks along it, 75 degrees wide. The hand
+  stands 11 degrees further right than in a replay, to fit the narrow picture, and is
+  solid at every opacity, as there. No hands at the title.
+- **Beside the runner in a live run** it goes away within 4.5 m and is back
+  from 6 m: every run starts inside its ghost, which is solid now. Its
+  torch lights the world in a replay only.
+- **Behind scenery** is the run lines' setting: a body is hidden by a wall.
+  MARKER still shows through with it.
+- **A run with no recorded animation** idles, walks and runs by its path; it
+  does not jump, crouch or swing, and its hands are empty (so
+  are those of a comparison swapped in the middle of a run, until it ends:
+  copying its held items then is a hitch). Any runner's ghost wears the viewer's face
+  and clothes: the run file has neither.
+- **The chase camera** stands 7 m behind, not 4.5: the body is 4.7 high and
+  only its upper half fitted.
+- **The copy is built** when the runner is placed at a spot or between runs,
+  never during one. If there is none, the old wire figure is drawn.
+
+## A replay's buildings (T-0980, author's QA #31; build choices of the thread, 2026-12-22, author asleep)
+
+The game's own models instead of wire boxes; all open to change:
+
+- **Watching a replay**, a finished building looks as the game's; a placed one
+  has the game's blueprint look, in the player's own GHOST BUILDING TINT.
+- **In the live world all of them have the blueprint look**: a solid cabin with
+  no walls to bump into would pass for a real one.
+- **Fires are unlit**, lamps too: a run does not record which were lit.
+- **Walls, floors, stairs, fences, docks, roofs and foundations** have no
+  model to copy. New runs record their logs one by one (T-0972) rather than
+  the points the game lays them out from: it turns each log at random, and
+  running its code again in a replay would add colliders and roofs to the
+  world. A run from before that keeps their boxes, and shows only the fixed
+  part of a crane, a zipline or a cabin on a foundation.
+- **Made all at once** when a replay starts or between runs, never in a run;
+  a comparison swapped in the middle of one keeps boxes until it ends.
+- **Views' preview** shows the game's log cabin and a shelter blueprint (plain
+  blue there: the game's blueprint look is black on the dark ground); at the
+  title screen, plain grey houses like the mock's.
+
+## Replay world restore (author, 2026-12-21, project thread decision cards)
+
+The PC tester's replay research (T-0974 / T-0975 / T-0979 / T-0980) left open
+questions; the author answered them on cards on 2026-12-21:
+
+- **WATCH in a game reloads the spot's start** first, like RESTART, always.
+- **When a replay ends** the runner is put back where they stood before it
+  started (not at the spot's start).
+- **Cave light:** the spectator chooses. The replay shows the run as the
+  runner saw it, and the spectator can add a light while watching. The
+  author asked for both; "as recorded" being the default is the
+  coordinator's reading, not the author's words.
+- **An online run whose spot is not on this PC:** WATCH fetches the spot's
+  start state from the site, then loads and plays.
+- **How the world follows the ghost:** the hidden player rides along with
+  the ghost, so the game streams caves and areas and plays the surrounding
+  sounds itself (QA notes 5 and 6, 2026-12-21). This was the coordinator's
+  call as a build choice, since it is the only way proven live. If the
+  triggers it passes cause visible side effects, tell the coordinator.
+- Defaults taken (no card): a replay never starts an official run; at the
+  title, a replay with no spot asks the runner to load a game first; a
+  new-game run's replay loads a fresh game under the cover. After a replay
+  loaded from the title there is no place to go back to, so the runner ends
+  at the spot's start, armed, as RESTART from the title leaves it (the
+  thread's default, T-0974, 2026-12-22).
+- Built (T-0975): the cave state follows the recorded cave events; riding
+  the hidden player through the doors does not switch caves (live,
+  2026-12-22).
+
+## Timed spot sounds (author, 2026-12-21, project thread decision card)
+
+QA note 4: one Settings row, off by default, plays a short sound on a
+checkpoint and on a finish, and a different one on a new best.
+
+Defaults, the author's to change once heard (T-1055, 2026-12-22, from the
+PC tester's measured picks, relayed by the coordinator): checkpoint and
+finish `ui_upgrade_success` (0.80 s), a new best `ui_complete` (3.33 s); at
+the game's own volume (its FMOD mix); the row "Sounds at checkpoints and
+the finish" sits in Edit HUD > Timer > LAYOUT beside the timer's settings,
+stored in `[Runs] SegmentSounds`, not in a HUD profile. A run's first
+finish counts as a new best.
+
+## Answers 2026-12-22 (project thread: the timer's backdrop, T-1073)
+
+- **Only the Backdrop slider darkens the timer** (author): the small
+  black box behind each delta is gone ("nasty black backdrop ... doesn't
+  respect the transparency of the backdrop ... definitely wasn't in the
+  mocks"). A build thread had added it on 2026-12-13 for red over sunlit
+  leaves; a contrast fix that draws something new is the author's call.
+  Every layout has the slider (author, same day: "backdrop should be
+  customisable for all modes"). As built: COMPACT keeps a value of its
+  own, 0% until moved, so nobody's changes by itself; its current
+  split's band is the yellow tint too, not dark.
+- **No TRANSPARENT timer** (author: "redundant if that functionality is
+  also achieved by just dragging the opacity slider to 0"): a saved one
+  becomes the panel at 0%. The one difference: the current split's band
+  is the panel's yellow, not dark. Replaces the first of the two
+  transparent layouts of 2026-12-13; COMPACT stays.
 
 ## Answers 2026-12-19 / 22 (project thread: the website's UI pass, T-0961)
 

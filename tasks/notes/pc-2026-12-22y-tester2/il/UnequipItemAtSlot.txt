@@ -1,0 +1,266 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : PlayerInventory::UnequipItemAtSlot
+
+=== TheForest.Items.Inventory.PlayerInventory::UnequipItemAtSlot ===
+    IL_0000: ldarg.0
+    IL_0001: ldarg.1
+    IL_0002: call System.Boolean TheForest.Items.Inventory.PlayerInventory::IsSlotEmpty(TheForest.Items.Item/EquipmentSlot)
+    IL_0007: brtrue IL_034c
+    IL_000c: ldarg.0
+    IL_000d: ldfld TheForest.Items.Inventory.InventoryItemView[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlots
+    IL_0012: ldarg.1
+    IL_0013: ldelem.ref
+    IL_0014: stloc.0
+    IL_0015: ldloc.0
+    IL_0016: callvirt TheForest.Items.Item TheForest.Items.Inventory.InventoryItemView::get_ItemCache()
+    IL_001b: stloc.1
+    IL_001c: ldarg.0
+    IL_001d: ldarg.1
+    IL_001e: call System.Void TheForest.Items.Inventory.PlayerInventory::UnlockEquipmentSlot(TheForest.Items.Item/EquipmentSlot)
+    IL_0023: ldarg.0
+    IL_0024: call System.Boolean TheForest.Items.Inventory.PlayerInventory::get_UseAltWorldPrefab()
+    IL_0029: stloc.2
+    IL_002a: ldloc.0
+    IL_002b: callvirt TheForest.Items.Item TheForest.Items.Inventory.InventoryItemView::get_ItemCache()
+    IL_0030: ldc.i4 128
+    IL_0035: callvirt System.Boolean TheForest.Items.Item::MatchType(TheForest.Items.Item/Types)
+    IL_003a: stloc.3
+    IL_003b: ldarg.2
+    IL_003c: brfalse IL_0074
+    IL_0041: ldloc.3
+    IL_0042: brfalse IL_0074
+    IL_0047: ldarg.0
+    IL_0048: call System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Special.SpecialItemControlerBase> TheForest.Items.Inventory.PlayerInventory::get_SpecialItemsControlers()
+    IL_004d: ldloc.0
+    IL_004e: ldfld System.Int32 TheForest.Items.Inventory.InventoryItemView::_itemId
+    IL_0053: callvirt !1 System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Special.SpecialItemControlerBase>::get_Item(!0)
+    IL_0058: ldc.i4.0
+    IL_0059: callvirt System.Boolean TheForest.Items.Special.SpecialItemControlerBase::ToggleSpecial(System.Boolean)
+    IL_005e: brfalse IL_006f
+    IL_0063: ldloc.0
+    IL_0064: ldfld UnityEngine.GameObject TheForest.Items.Inventory.InventoryItemView::_held
+    IL_0069: ldc.i4.0
+    IL_006a: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_006f: br IL_00ad
+    IL_0074: ldloc.0
+    IL_0075: ldfld UnityEngine.GameObject TheForest.Items.Inventory.InventoryItemView::_held
+    IL_007a: ldc.i4.0
+    IL_007b: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_0080: ldloc.0
+    IL_0081: callvirt TheForest.Items.Item TheForest.Items.Inventory.InventoryItemView::get_ItemCache()
+    IL_0086: ldc.i4 128
+    IL_008b: callvirt System.Boolean TheForest.Items.Item::MatchType(TheForest.Items.Item/Types)
+    IL_0090: brfalse IL_00ad
+    IL_0095: ldarg.0
+    IL_0096: call System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Special.SpecialItemControlerBase> TheForest.Items.Inventory.PlayerInventory::get_SpecialItemsControlers()
+    IL_009b: ldloc.0
+    IL_009c: ldfld System.Int32 TheForest.Items.Inventory.InventoryItemView::_itemId
+    IL_00a1: callvirt !1 System.Collections.Generic.Dictionary`2<System.Int32,TheForest.Items.Special.SpecialItemControlerBase>::get_Item(!0)
+    IL_00a6: ldc.i4.0
+    IL_00a7: callvirt System.Boolean TheForest.Items.Special.SpecialItemControlerBase::ToggleSpecial(System.Boolean)
+    IL_00ac: pop
+    IL_00ad: ldarg.0
+    IL_00ae: ldfld TheForest.Items.Core.ItemAnimatorHashHelper TheForest.Items.Inventory.PlayerInventory::_itemAnimHash
+    IL_00b3: ldloc.1
+    IL_00b4: ldc.i4.0
+    IL_00b5: callvirt System.Void TheForest.Items.Core.ItemAnimatorHashHelper::ApplyAnimVars(TheForest.Items.Item,System.Boolean)
+    IL_00ba: ldarg.0
+    IL_00bb: ldfld TheForest.Items.Inventory.InventoryItemView[] TheForest.Items.Inventory.PlayerInventory::_equipmentSlots
+    IL_00c0: ldarg.1
+    IL_00c1: ldloc.0
+    IL_00c2: ldfld System.Int32 TheForest.Items.Inventory.InventoryItemView::_itemId
+    IL_00c7: ldarg.0
+    IL_00c8: ldfld System.Int32 TheForest.Items.Inventory.PlayerInventory::_defaultWeaponItemId
+    IL_00cd: beq IL_00d8
+    IL_00d2: ldnull
+    IL_00d3: br IL_00de
+    IL_00d8: ldarg.0
+    IL_00d9: ldfld TheForest.Items.Inventory.InventoryItemView TheForest.Items.Inventory.PlayerInventory::_noEquipedItem
+    IL_00de: stelem.ref
+    IL_00df: ldloc.0
+    IL_00e0: ldc.i4.0
+    IL_00e1: callvirt System.Void TheForest.Items.Inventory.InventoryItemView::ApplyEquipmentEffect(System.Boolean)
+    IL_00e6: ldarg.2
+    IL_00e7: brfalse IL_00ff
+    IL_00ec: ldloc.1
+    IL_00ed: ldc.i4.s 16
+    IL_00ef: callvirt System.Boolean TheForest.Items.Item::MatchType(TheForest.Items.Item/Types)
+    IL_00f4: brfalse IL_00ff
+    IL_00f9: ldloc.2
+    IL_00fa: brfalse IL_0110
+    IL_00ff: ldarg.3
+    IL_0100: brfalse IL_02a5
+    IL_0105: ldloc.0
+    IL_0106: callvirt System.Boolean TheForest.Items.Inventory.InventoryItemView::get_IsHeldOnly()
+    IL_010b: brfalse IL_02a5
+    IL_0110: ldloc.0
+    IL_0111: ldfld UnityEngine.GameObject TheForest.Items.Inventory.InventoryItemView::_held
+    IL_0116: callvirt !!0 UnityEngine.GameObject::GetComponent<TheForest.Utils.FakeParent>()
+    IL_011b: stloc.s V_7
+    IL_011d: ldloc.s V_7
+    IL_011f: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0124: brfalse IL_015a
+    IL_0129: ldloc.0
+    IL_012a: ldfld UnityEngine.GameObject TheForest.Items.Inventory.InventoryItemView::_held
+    IL_012f: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_0134: callvirt UnityEngine.Transform UnityEngine.Transform::get_parent()
+    IL_0139: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_013e: brtrue IL_015a
+    IL_0143: ldloc.s V_7
+    IL_0145: callvirt UnityEngine.Vector3 TheForest.Utils.FakeParent::get_RealPosition()
+    IL_014a: stloc.s V_5
+    IL_014c: ldloc.s V_7
+    IL_014e: callvirt UnityEngine.Quaternion TheForest.Utils.FakeParent::get_RealRotation()
+    IL_0153: stloc.s V_6
+    IL_0155: br IL_017e
+    IL_015a: ldloc.0
+    IL_015b: ldfld UnityEngine.GameObject TheForest.Items.Inventory.InventoryItemView::_held
+    IL_0160: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_0165: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_016a: stloc.s V_5
+    IL_016c: ldloc.0
+    IL_016d: ldfld UnityEngine.GameObject TheForest.Items.Inventory.InventoryItemView::_held
+    IL_0172: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_0177: callvirt UnityEngine.Quaternion UnityEngine.Transform::get_rotation()
+    IL_017c: stloc.s V_6
+    IL_017e: call System.Boolean BoltNetwork::get_isRunning()
+    IL_0183: brfalse IL_0198
+    IL_0188: ldloc.1
+    IL_0189: ldfld UnityEngine.Transform TheForest.Items.Item::_pickupPrefabMP
+    IL_018e: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0193: brtrue IL_01ef
+    IL_0198: ldloc.2
+    IL_0199: brtrue IL_01ae
+    IL_019e: ldloc.0
+    IL_019f: ldfld UnityEngine.GameObject TheForest.Items.Inventory.InventoryItemView::_worldPrefab
+    IL_01a4: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_01a9: brtrue IL_01d9
+    IL_01ae: ldloc.1
+    IL_01af: ldfld UnityEngine.Transform TheForest.Items.Item::_pickupPrefab
+    IL_01b4: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_01b9: brfalse IL_01ce
+    IL_01be: ldloc.1
+    IL_01bf: ldfld UnityEngine.Transform TheForest.Items.Item::_pickupPrefab
+    IL_01c4: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_01c9: br IL_01d4
+    IL_01ce: ldloc.0
+    IL_01cf: ldfld UnityEngine.GameObject TheForest.Items.Inventory.InventoryItemView::_altWorldPrefab
+    IL_01d4: br IL_01df
+    IL_01d9: ldloc.0
+    IL_01da: ldfld UnityEngine.GameObject TheForest.Items.Inventory.InventoryItemView::_worldPrefab
+    IL_01df: ldloc.s V_5
+    IL_01e1: ldloc.s V_6
+    IL_01e3: call !!0 UnityEngine.Object::Instantiate<UnityEngine.GameObject>(!!0,UnityEngine.Vector3,UnityEngine.Quaternion)
+    IL_01e8: stloc.s V_4
+    IL_01ea: br IL_0298
+    IL_01ef: ldloc.2
+    IL_01f0: brtrue IL_021a
+    IL_01f5: ldloc.0
+    IL_01f6: ldfld UnityEngine.GameObject TheForest.Items.Inventory.InventoryItemView::_worldPrefab
+    IL_01fb: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0200: brfalse IL_021a
+    IL_0205: ldloc.0
+    IL_0206: ldfld UnityEngine.GameObject TheForest.Items.Inventory.InventoryItemView::_worldPrefab
+    IL_020b: callvirt !!0 UnityEngine.GameObject::GetComponent<BoltEntity>()
+    IL_0210: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0215: brtrue IL_022a
+    IL_021a: ldloc.1
+    IL_021b: ldfld UnityEngine.Transform TheForest.Items.Item::_pickupPrefabMP
+    IL_0220: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0225: br IL_0230
+    IL_022a: ldloc.0
+    IL_022b: ldfld UnityEngine.GameObject TheForest.Items.Inventory.InventoryItemView::_worldPrefab
+    IL_0230: ldloc.s V_5
+    IL_0232: ldloc.s V_6
+    IL_0234: call BoltEntity BoltNetwork::Instantiate(UnityEngine.GameObject,UnityEngine.Vector3,UnityEngine.Quaternion)
+    IL_0239: call UnityEngine.GameObject BoltEntity::op_Implicit(BoltEntity)
+    IL_023e: stloc.s V_4
+    IL_0240: ldloc.s V_4
+    IL_0242: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0247: brtrue IL_0298
+    IL_024c: ldloc.2
+    IL_024d: brtrue IL_0277
+    IL_0252: ldloc.0
+    IL_0253: ldfld UnityEngine.GameObject TheForest.Items.Inventory.InventoryItemView::_worldPrefab
+    IL_0258: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_025d: brfalse IL_0277
+    IL_0262: ldloc.0
+    IL_0263: ldfld UnityEngine.GameObject TheForest.Items.Inventory.InventoryItemView::_worldPrefab
+    IL_0268: callvirt !!0 UnityEngine.GameObject::GetComponent<BoltEntity>()
+    IL_026d: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0272: brtrue IL_0287
+    IL_0277: ldloc.1
+    IL_0278: ldfld UnityEngine.Transform TheForest.Items.Item::_pickupPrefabMP
+    IL_027d: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0282: br IL_028d
+    IL_0287: ldloc.0
+    IL_0288: ldfld UnityEngine.GameObject TheForest.Items.Inventory.InventoryItemView::_worldPrefab
+    IL_028d: ldloc.s V_5
+    IL_028f: ldloc.s V_6
+    IL_0291: call !!0 UnityEngine.Object::Instantiate<UnityEngine.GameObject>(!!0,UnityEngine.Vector3,UnityEngine.Quaternion)
+    IL_0296: stloc.s V_4
+    IL_0298: ldloc.0
+    IL_0299: ldloc.s V_4
+    IL_029b: callvirt System.Void TheForest.Items.Inventory.InventoryItemView::OnItemDropped(UnityEngine.GameObject)
+    IL_02a0: br IL_0312
+    IL_02a5: ldarg.3
+    IL_02a6: brfalse IL_02b7
+    IL_02ab: ldloc.1
+    IL_02ac: ldfld System.Int32 TheForest.Items.Item::_maxAmount
+    IL_02b1: ldc.i4.0
+    IL_02b2: bge IL_02d0
+    IL_02b7: ldarg.2
+    IL_02b8: brfalse IL_0312
+    IL_02bd: ldloc.1
+    IL_02be: ldc.i4.s 16
+    IL_02c0: callvirt System.Boolean TheForest.Items.Item::MatchType(TheForest.Items.Item/Types)
+    IL_02c5: brfalse IL_02d0
+    IL_02ca: ldloc.2
+    IL_02cb: brfalse IL_0312
+    IL_02d0: ldarg.0
+    IL_02d1: ldloc.0
+    IL_02d2: ldfld System.Int32 TheForest.Items.Inventory.InventoryItemView::_itemId
+    IL_02d7: ldc.i4.1
+    IL_02d8: ldc.i4.1
+    IL_02d9: ldc.i4.1
+    IL_02da: ldnull
+    IL_02db: call System.Boolean TheForest.Items.Inventory.PlayerInventory::AddItem(System.Int32,System.Int32,System.Boolean,System.Boolean,TheForest.Items.Inventory.ItemProperties)
+    IL_02e0: pop
+    IL_02e1: ldloc.0
+    IL_02e2: callvirt TheForest.Items.Item TheForest.Items.Inventory.InventoryItemView::get_ItemCache()
+    IL_02e7: ldfld TheForest.Items.Item/SFXCommands TheForest.Items.Item::_stashSFX
+    IL_02ec: brfalse IL_0312
+    IL_02f1: ldsfld PlayerSfx TheForest.Utils.LocalPlayer::Sfx
+    IL_02f6: ldloc.0
+    IL_02f7: callvirt TheForest.Items.Item TheForest.Items.Inventory.InventoryItemView::get_ItemCache()
+    IL_02fc: ldflda TheForest.Items.Item/SFXCommands TheForest.Items.Item::_stashSFX
+    IL_0301: constrained. TheForest.Items.Item/SFXCommands
+    IL_0307: callvirt System.String System.Object::ToString()
+    IL_030c: ldc.i4.1
+    IL_030d: callvirt System.Void UnityEngine.Component::SendMessage(System.String,UnityEngine.SendMessageOptions)
+    IL_0312: ldloc.0
+    IL_0313: callvirt TheForest.Items.Item TheForest.Items.Inventory.InventoryItemView::get_ItemCache()
+    IL_0318: ldfld System.Int32 TheForest.Items.Item::_maxAmount
+    IL_031d: ldc.i4.0
+    IL_031e: blt IL_0339
+    IL_0323: ldarg.0
+    IL_0324: ldloc.0
+    IL_0325: ldc.i4.0
+    IL_0326: call System.Void TheForest.Items.Inventory.PlayerInventory::ToggleAmmo(TheForest.Items.Inventory.InventoryItemView,System.Boolean)
+    IL_032b: ldarg.0
+    IL_032c: ldloc.0
+    IL_032d: ldfld System.Int32 TheForest.Items.Inventory.InventoryItemView::_itemId
+    IL_0332: ldc.i4.0
+    IL_0333: ldnull
+    IL_0334: call System.Void TheForest.Items.Inventory.PlayerInventory::ToggleInventoryItemView(System.Int32,System.Boolean,TheForest.Items.Inventory.ItemProperties)
+    IL_0339: ldarg.s equipPrevious
+    IL_033b: brfalse IL_034c
+    IL_0340: ldarg.1
+    IL_0341: brtrue IL_034c
+    IL_0346: ldarg.0
+    IL_0347: call System.Void TheForest.Items.Inventory.PlayerInventory::EquipPreviousWeaponDelayed()
+    IL_034c: ret
+
+
+# 1 match(es)

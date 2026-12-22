@@ -90,6 +90,7 @@ namespace ForestOverlay.Modules
             // Off until the runner answers (T-0549: a second question beside the send-runs one).
             _send = ctx.Config.Bind("Site", "SendProblems", false,
                 "Send a report (the logs and settings, no save files) to the developer when the tool hits a problem.");
+            DeclareSettings(ctx.Settings);
             _asked = ctx.Config.Bind("Site", "AskedToSendProblems", false,
                 "The one-time question in the F2 window (send problem reports?) has been answered.");
             _offered = ctx.Config.Bind("Site", "HeldProblemsOffered", false,
@@ -881,9 +882,7 @@ namespace ForestOverlay.Modules
 
         private void ShowAnswer(int n, bool sent)
         {
-            _deleteArm.Disarm();
-            _answerText.text = ProblemRules.HeldAnswerWords(n, sent);
-            _answerUntil = Time.unscaledTime + AnswerSeconds;
+            _deleteArm.Disarm();   // the row going is the answer (T-1068)
         }
 
         private void DeclineOffer()
@@ -1015,9 +1014,6 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent OfferDelete = new GUIContent("DELETE");
         private static readonly GUIContent OfferSure = new GUIContent("SURE?");
         private readonly SecondClick _deleteArm = new SecondClick();   // DELETE asks twice (ux check 15)
-        private readonly GUIContent _answerText = new GUIContent("");   // "2 reports sent" where the row was
-        private float _answerUntil;
-        private const float AnswerSeconds = 4f;
         private readonly GUIContent _stateText = new GUIContent("");
         private float _nextText;
 
@@ -1054,6 +1050,26 @@ namespace ForestOverlay.Modules
         /// The state line (RefreshText keeps it current), for Settings > General.
         public GUIContent StatusContent { get { return _stateText; } }
 
+        // Settings > GENERAL's Problem reports row, the held reports' offer under it, and the
+        // first-start box's question (T-0954).
+        private void DeclareSettings(SettingsRegistry settings)
+        {
+            settings.Claim("site.problems", _send);   // its search row (T-0958)
+            settings.Tick(this, SettingGroups.Sends, 30, "site.problems", "Problem reports", SendNow, SetSend)
+                    .NoteWhen(SendNote)   // off: the mock's bare tick (the held-reports line: T-0871, after 1.0)
+                    .Ask(AskBoxes.FirstStart, 20, "Problem reports", "LOGS, SETTINGS, NAME. NO SAVE FILES", "problem reports", StillAsks, Answer);
+            settings.Part(this, SettingGroups.Sends, 35, SettingRows.HeldProblems, DrawOffer);
+        }
+
+        private bool SendNow() { return SendOn; }
+        private bool StillAsks() { return NeedsAnswer; }
+        private string SendNote()
+        {
+            if (!SendOn) return null;
+            string st = StatusContent.text;
+            return string.Equals(st, "Problem reports: on") ? null : st;
+        }
+
         /// The Problem reports switch (Settings > General, T-0748): a switch
         /// used by hand answers the one-time question too.
         public void SetSend(bool on)
@@ -1073,22 +1089,18 @@ namespace ForestOverlay.Modules
         /// Settings > GENERAL, the count at the left, SEND and DELETE at the right; ignored, they
         /// expire as before (ProblemRules.HeldDays). Returns the new y.
         /// DELETE asks twice: the first click turns it into a yellow SURE? for SecondClick.Seconds.
-        /// After either answer, one grey line says what went, where the row was, for a few seconds.
-        public float DrawOffer(float y, float w)
+        /// After either answer the row goes, and that is the answer: no line says what went (T-1068).
+        public float DrawOffer(float x, float y, float w)
         {
-            if (!OfferOpen)
-            {
-                if (_answerText.text.Length == 0 || Time.unscaledTime > _answerUntil) return y;
-                return y + UiText.DrawDim(MenuRows.BandPad, y + 2f, w - MenuRows.BandPad * 2f, _answerText) + 6f;
-            }
+            if (!OfferOpen) return y;
             RowLook k = MenuRows.PageRow;
-            float x0 = MenuRows.BandPad, rw = w - x0 * 2f;   // `w` is the page column's band extent; the row sits inside it (T-0882)
+            float x0 = x + MenuRows.BandPad, rw = w - MenuRows.BandPad * 2f;   // `w` is the page column's band extent; the row sits inside it (T-0882)
             float now = Time.unscaledTime;
             bool armed = _deleteArm.Armed(now);
             float gap = Mathf.Round(k.Value * 1.2f);
             float dw = MenuRows.ActionWidth(OfferDelete, k.Value), sw = MenuRows.ActionWidth(OfferSend, k.Value);
             float right = x0 + rw;
-            LitRow.Mark(Ctx.Lit, SettingRows.HeldProblems, new Rect(0f, y, w, k.H));   // the notice's row (T-0784)
+            LitRow.Mark(Ctx.Lit, SettingRows.HeldProblems, new Rect(x, y, w, k.H));   // the notice's row (T-0784)
             MenuRows.RowLine(x0, y, rw);
             MenuRows.Text(new Rect(x0, y, Mathf.Max(0f, rw - dw - sw - gap - 16f), k.H), _offerText, k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
             Rect dr = new Rect(right - dw, y, dw, k.H);

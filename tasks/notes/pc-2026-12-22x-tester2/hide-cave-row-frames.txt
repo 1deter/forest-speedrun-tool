@@ -1,0 +1,17 @@
+
+### cave_RESPAWN_row at t 42.14
+0.040 f11513 hold False cam False restoring False enemies 11 shown 8 on screen 8 hp 100
+0.603 f11568 hold True cam True restoring True enemies 11 shown 0 on screen 0 hp 100
+2.002 f11829 hold True cam True restoring False enemies 11 shown 0 on screen 0 hp 100
+2.013 f11830 hold True cam True restoring False enemies 11 shown 8 on screen 8 male_creepy0010#-99090:char_male_creepy_geo d4 mutant_baby0010#-100346:char_KID_2 d12 mutant_baby002#-100620:char_KID_2 d14 hp 100
+3.304 f12094 hold True cam True restoring False enemies 11 shown 8 on screen 8 male_creepy0010#-99090:char_male_creepy_geo d3 mutant_baby0010#-100346:char_KID_2 d12 mutant_baby002#-100620:char_KID_2 d14 hp 100
+3.897 f12211 hold True cam True restoring False enemies 11 shown 8 on screen 8 male_creepy0010#-99090:char_male_creepy_geo d4 mutant_baby0010#-100346:char_KID_2 d12 mutant_baby002#-100620:char_KID_2 d14 hp 100
+4.406 f12308 hold True cam True restoring False enemies 11 shown 8 on screen 8 male_creepy0010#-99090:char_male_creepy_geo d5 mutant_baby0010#-100346:char_KID_2 d12 mutant_baby002#-100620:char_KID_2 d14 hp 100
+4.869 f12398 hold True cam True restoring False enemies 11 shown 8 on screen 8 male_creepy0010#-99090:char_male_creepy_geo d4 mutant_baby0010#-100346:char_KID_2 d12 mutant_baby002#-100620:char_KID_2 d14 hp 100
+5.172 f12458 hold True cam True restoring False enemies 11 shown 8 on screen 8 male_creepy0010#-99090:char_male_creepy_geo d5 mutant_baby0010#-100346:char_KID_2 d12 mutant_baby002#-100620:char_KID_2 d14 hp 100
+5.330 f12487 hold True cam True restoring False enemies 11 shown 8 on screen 8 male_creepy0010#-99090:char_male_creepy_geo d6 mutant_baby0010#-100346:char_KID_2 d12 mutant_baby002#-100620:char_KID_2 d14 hp 100
+5.587 f12535 hold True cam True restoring False enemies 11 shown 8 on screen 8 male_creepy0010#-99090:char_male_creepy_geo d7 mutant_baby0010#-100346:char_KID_2 d12 mutant_baby002#-100620:char_KID_2 d14 hp 100
+5.680 f12551 hold True cam True restoring False enemies 11 shown 8 on screen 8 male_creepy0010#-99090:char_male_creepy_geo d8 mutant_baby0010#-100346:char_KID_2 d12 mutant_baby002#-100620:char_KID_2 d14 hp 100
+5.780 f12568 hold True cam True restoring False enemies 11 shown 8 on screen 8 male_creepy0010#-99090:char_male_creepy_geo d9 mutant_baby0010#-100346:char_KID_2 d12 mutant_baby002#-100620:char_KID_2 d14 hp 100
+6.051 f12616 hold True cam True restoring False enemies 11 shown 8 on screen 8 male_creepy0010#-99090:char_male_creepy_geo d10 mutant_baby0010#-100346:char_KID_2 d12 mutant_baby002#-100620:char_KID_2 d14 hp 100
+8.713 f13131 hold False cam False restoring False enemies 11 shown 8 on screen 8 hp 100

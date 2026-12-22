@@ -13,7 +13,7 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
 
     /// The timer page's option groups a layout may not use.
-    public enum TimerOption { SplitsShown, Backdrop, Columns, Headings, UnderTheClock, Colours }
+    public enum TimerOption { SplitsShown, Columns, Headings, UnderTheClock, Colours }
 
     /// What one Esc does in Edit HUD (T-0773, T-0877).
     public enum EditEsc { None, LeaveLevel, Done }
@@ -36,14 +36,12 @@ namespace ForestOverlay.Data
 
         /// Whether layout `look` uses `option`: a layout hides what it does
         /// not draw and never rewrites it (the setting keeps its value). The
-        /// transparent and compact layouts have no backdrop; the clock alone
-        /// has no splits, columns or lines under it.
+        /// clock alone has no splits, columns or lines under it; the backdrop
+        /// is every layout's (T-1073).
         public static bool Uses(TimerLook look, TimerOption option)
         {
             switch (option)
             {
-                case TimerOption.Backdrop:
-                    return look == TimerLook.Panel || look == TimerLook.ClockOnly;
                 case TimerOption.SplitsShown:
                 case TimerOption.Columns:
                 case TimerOption.Headings:
@@ -177,6 +175,10 @@ namespace ForestOverlay.Data
         /// its x (40) and y (70), side padding (22), top (20), bottom (18), the foot's gap above (20) and height (20).
         public const float ListRowH = 28.44f, ValueRowH = 24.18f, TitleH = 30.6f, ListW = 284.4f, MarginX = 28.4f, TopY = 49.8f,
                            PadX = 15.6f, PadTop = 14.2f, PadBottom = 12.8f, FootGap = 14.2f, FootH = 14.2f;
+        /// The foot's ESC cap (T-0969): the mock's `.foot i`, 20 px tall (the foot's own height, so it is
+        /// drawn whole inside the list), 11 px text (8 units: 11 px at 1080p), 6 px of room each side.
+        public const float FootCapH = FootH, FootCapPad = 8.5f;
+        public const int FootCapSize = 8;
         /// The title's text box: the h1's line, 29 px (centre 104.5 px at 1080p; a taller box centres it lower).
         public const float TitleBoxH = 20.6f;
         /// Font sizes in window units: a list row 13 (18 px, the mock's 18), a Values / option row 12 (16 px, the mock's 16).
