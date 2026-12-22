@@ -8,3 +8,8 @@ if __name__=="__main__":
     click.alone_free(); h,_=click.window()
     for a in sys.argv[1:]: key(h,int(a,16))
     print("sent",sys.argv[1:])
+def text(h,s):
+    for ch in s: click.u.PostMessageW(h,0x102,ord(ch),1); time.sleep(.05)
+def hold(h,vk,secs):
+    sc=SC.get(vk) or click.u.MapVirtualKeyW(vk,0); l=1|((sc&0xff)<<16)|((sc>>8)<<24)
+    click.u.PostMessageW(h,0x100,vk,l); time.sleep(secs); click.u.PostMessageW(h,0x101,vk,l|0xC0000000)
