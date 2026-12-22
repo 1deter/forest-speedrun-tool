@@ -76,7 +76,7 @@ namespace ForestOverlay.Modules
         private readonly GUIContent _viewCap = new GUIContent("");
         private readonly string[] _showCapFrom = new string[3];
         private string _viewCapFrom;
-        private readonly float[] _showW = new float[3], _viewW = new float[ReplayBar.ViewWords.Length], _showCapW = new float[3];
+        private readonly float[] _showW = new float[ReplayBar.ShowWords.Length], _viewW = new float[ReplayBar.ViewWords.Length], _showCapW = new float[ReplayBar.ShowWords.Length];
         private float _viewCapW;
         private bool _capsDirty = true;
 
@@ -286,8 +286,7 @@ namespace ForestOverlay.Modules
             L.ActionW = !ActionsListed ? _actionW : 0f;   // the last action beside the clock unless the list shows it
             L.SpeedWordW = _speedWordW;
             L.SpeedW = _speedW;
-            for (int i = 0; i < 3; i++) { L.ShowW[i] = _showW[i]; L.ShowCapW[i] = _showCapW[i]; }
-            for (int i = 0; i < 4; i++) L.ViewW[i] = _viewW[i];
+            L.TakeWords(_showW, _showCapW, _viewW);
             L.ViewCapW = _viewCapW;
             L.Hints = hints;
             L.Place();
@@ -406,7 +405,7 @@ namespace ForestOverlay.Modules
             {
                 _barFor = Screen.height;
                 _speedWordW = ModeHud.Width(ModeHud.BarDetail, SpeedWord);
-                for (int i = 0; i < 3; i++) _showW[i] = ModeHud.Width(ModeHud.Bar, _showWords[i]);
+                for (int i = 0; i < _showW.Length; i++) _showW[i] = ModeHud.Width(ModeHud.Bar, _showWords[i]);
                 for (int i = 0; i < _viewW.Length; i++) _viewW[i] = ModeHud.Width(ModeHud.Bar, _viewWords[i]);
                 _capsDirty = true;
                 _clockFrom = _totalFrom = _actionFrom = null;
