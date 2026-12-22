@@ -32,7 +32,7 @@ namespace ForestOverlay.Practice
                     DeathTools.Install(host.Context.Log, OverlayPlugin.PluginGuid);
                     host.Register(ModuleKind.Practice, () => new InventoryToolsModule()); // Settings > GAME's gameplay mods: logs in the inventory, item caps, fast building (T-0474, T-0781)
                     host.Register(ModuleKind.Practice, () => new DebugViewModule());     // view-only, but holds the player
-                    host.Register(ModuleKind.Practice, () => new CaveBlockersModule());  // view-only: the cave black boxes not drawn (T-1068; no row yet)
+                    host.Register(ModuleKind.Practice, () => new CaveBlockersModule());  // view-only: the cave black boxes not drawn (T-1072; no row yet)
                     host.Register(ModuleKind.Practice, () => new PracticeModule());     // PRACTICE ONLY
                     host.Register(ModuleKind.Practice, () => new SavestateModule());    // PRACTICE ONLY, experimental (phase 0)
                     break;

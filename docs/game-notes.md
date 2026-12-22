@@ -3608,7 +3608,7 @@ mouth), and one out left the caves see-through. `LoadSave.Activation` and
 `WakeInCave` call `disableCaveBlack`. `PlayerTeleport.CaveBlack` does the
 walk's switch from `SyncCaveState` / `ForceCaveState`.
 
-**The black boxes around the caves (bridge + IL, 2026-12-22, T-1068;
+**The black boxes around the caves (bridge + IL, 2026-12-22, T-1072;
 `tasks/notes/pc-2026-12-22f`).** Not the cave-mouth walls above: large
 light-blocking meshes with no collider, `MeshFilter` + `MeshRenderer` under a
 bare `Transform`, in two groups. `Cave_Blockers/*` (root of scene
@@ -3630,7 +3630,7 @@ player's view did not change (one place, Ultra Low, daylight; other caves
 and higher shadow quality not checked). Not proved to be the exact boxes the
 author saw: they are the only large black meshes at both places.
 
-**Collision objects share one name (bridge, 2026-12-22, T-1068).** Within
+**Collision objects share one name (bridge, 2026-12-22, T-1072).** Within
 60 m of the Labskip spot 63 colliders are drawn, 21 over 20 m: the cave rock
 is 35 `MeshCollider`s on `Sections/EndgameCaves/Cave_Final_Collision/Collision`
 (layers 13 and 17, mesh `default`, not convex), the lab's invisible part 13

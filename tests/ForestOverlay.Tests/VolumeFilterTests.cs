@@ -111,7 +111,7 @@ namespace ForestOverlay.Tests
             Assert.False(VolumeFilter.IsHidden("Anything", null, null, new string[0]));
         }
 
-        // --- T-1068: one shape ---------------------------------------------
+        // --- T-1072: one shape ---------------------------------------------
 
         private const string Rock = "Sections/EndgameCaves/Cave_Final_Collision/Collision";
         private const string Lab = "Sections/HellCorridor/Collision/Collision";

@@ -6,7 +6,7 @@ using UnityEngine;
 namespace ForestOverlay.Modules
 {
     // ------------------------------------------------------------------
-    // Hide the game's black boxes around the caves (T-1068, under T-1066):
+    // Hide the game's black boxes around the caves (T-1072, under T-1066):
     // a view for freecam and noclip, off by default. No row on a page yet
     // (the Views > WORLD row waits for T-1066's mock): the switch is
     // [DebugViews] HideBlackBoxes, or SetHidden over the bridge.

@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 namespace ForestOverlay.Game
 {
     // ------------------------------------------------------------------
-    // The game's black boxes around the caves (T-1068; bridge + IL,
+    // The game's black boxes around the caves (T-1072; bridge + IL,
     // 2026-12-22, tasks/notes/pc-2026-12-22f): light-blocking meshes with
     // no collider, in two groups -
     //   Cave_Blockers/*             (scene CaveProps_Streaming) one per cave

@@ -103,7 +103,7 @@ namespace ForestOverlay.Data
             return f.Length > 0 && f[0] == '+' ? f.Substring(1).Trim() : f;
         }
 
-        // --- T-1068: one shape (author, 2026-12-22: "Collision" is the name of the
+        // --- T-1072: one shape (author, 2026-12-22: "Collision" is the name of the
         // cave rock's 35 colliders and of the lab's 13 boxes, so HIDE by name took
         // both) -----------------------------------------------------------
         //   =a/b/c@x y z  the collider on exactly that path (root first) whose

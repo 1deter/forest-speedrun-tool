@@ -220,7 +220,7 @@ namespace ForestOverlay.Game
             bool byName = Exclude != null && Exclude.Length > 0;
             bool byPath = byName && VolumeFilter.NeedsPath(Exclude);
             bool byLayer = byName && VolumeFilter.NeedsLayer(Exclude);
-            // One-shape fragments (T-1068), read again only when the field is another array.
+            // One-shape fragments (T-1072), read again only when the field is another array.
             if (!ReferenceEquals(Exclude, _keysFor)) { _keysFor = Exclude; _keys = ShapeKeys.Parse(Exclude); }
             ShapeKeys keys = Sample != null ? null : _keys;
 
