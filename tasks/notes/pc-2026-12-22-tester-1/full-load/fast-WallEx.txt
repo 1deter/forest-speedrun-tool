@@ -1,0 +1,143 @@
+[Info   :ForestOverlay] Practice: selected 's-0ada42b50fce' (0 unsaved).
+[Info   :ForestOverlay] Bridge #365: select s-0ada42b50fce -> ok, 0 line(s)
+[Info   :ForestOverlay] Bridge #366: wait .2 -> done in 0.20 s
+[Info   :ForestOverlay] Bridge #367: set BepInEx_Manager OverlayPlugin._host._modules[practice]._current.StartRestoreWithLoad true -> ok, 1 line(s)
+[Info   :ForestOverlay] Restart 's-0ada42b50fce': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'gp-WallEx' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Load timing: hitch 804 ms
+[Info   :ForestOverlay] Savestate restore start state of 'gp-WallEx': held at capture: SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+[Info   :ForestOverlay] Savestate restore start state of 'gp-WallEx' in place: done in 883 ms, identifiers 241 -> 239, deleted 2 not in the save (Ghost_LeafShelter(Clone), Ghost_LeafShelter(Clone)/Trigger), removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | put the blueprint (LeafShelter) away | view put back (yaw 50, pitch 20) | book: showing '16 012 Info_NotesPage exceeding', 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: the captured families next (the game's own setup held) | bodies: 0 removed | after the load: 105 ms (sliding doors 22, nature 42, guide + to-do list 20, greebles 20), 3 scene search(es), 4 kept | the load's steps, ms: before the restore 45, the save's ids read 14, streaming unload 183, LoadNow 798, the loader's frames 86, streaming back + hands 10
+[Info   :ForestOverlay] Loaded 0 attempt(s) for s-0ada42b50fce
+[Info   :ForestOverlay] Run 's-0ada42b50fce': armed after start-state restore (start: box (428, 78, -4)).
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Bridge #369: restart s-0ada42b50fce -> done in 1.31 s
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Savestate restore start state of 'gp-WallEx': blueprint WallEx pulled out, held before it: 1 of 1 slot(s) set back for its end.
+[Info   :ForestOverlay] Savestate restore start state of 'gp-WallEx': sun: 346.0 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Savestate: the held map drawn at once (322 cells).
+[Info   :ForestOverlay] Bridge #370: wait 1 -> done in 1.00 s
+[Info   :ForestOverlay] Restart 's-0ada42b50fce': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'gp-WallEx' in place: starting.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it.
+[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+[Info   :ForestOverlay] Load timing: hitch 485 ms
+[Info   :ForestOverlay] Savestate restore start state of 'gp-WallEx': held at capture: SnowShoes (kept), Warmsuit (kept), 0 ms after the load.
+[Info   :ForestOverlay] Savestate restore start state of 'gp-WallEx' in place: done in 556 ms, identifiers 239 -> 239, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | put the blueprint (WallEx) away | view put back (yaw 50, pitch 20) | book: showing '16 012 Info_NotesPage exceeding', 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn | enemies: the captured families next (the game's own setup held) | bodies: 0 removed | after the load: 26 ms (greebles 22), 0 scene search(es), 7 kept | the load's steps, ms: streaming unload 250, LoadNow 478, the loader's frames 79, streaming back + hands 9
+[Info   :ForestOverlay] Run 's-0ada42b50fce': armed after start-state restore (start: box (428, 78, -4)).
+[Info   :ForestOverlay] Savestate areas after the restore: caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles (loading), MainSceneWorldStorySpots (loading) | streamed: MainSceneWorldStorySpots unloaded || at capture: caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded
+[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place.
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Bridge #371: restart s-0ada42b50fce -> done in 0.93 s
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Bridge #372: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #373: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #374: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #375: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Warning:ForestOverlay] Site board 's-0ada42b50fce|5f65b385': Cannot connect to destination host.
+[Info   :ForestOverlay] Savestate restore start state of 'gp-WallEx': blueprint WallEx pulled out, held before it: 1 of 1 slot(s) set back for its end.
+[Info   :ForestOverlay] Bridge #376: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #377: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #378: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #379: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Savestate restore start state of 'gp-WallEx': sun: 349.2 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+[Info   :ForestOverlay] Bridge #380: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #381: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #382: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #383: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Savestate: the held map drawn at once (322 cells).
+[Info   :ForestOverlay] Bridge #384: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #385: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #386: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #387: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #388: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #389: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #390: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #391: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #392: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #393: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #394: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #395: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Savestate after restoring start state of 'gp-WallEx' in place: plane: 2 old wreck(s) removed with 2 nav cutter(s) | families: setup run, 3 rebuilt | positions: 8 of 8 placed (2 captured in the air, put on the ground: family 1 1.2 m, family 2 1.2 m), 1 sleep blocker(s) cleared, 0 sleeping families, members spawned in 0.04 s.
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (356, 66, 1055) keeps the same cut.
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (356, 66, 1055) keeps the same cut.
+[Info   :ForestOverlay] Bridge #396: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #397: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #398: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #399: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #400: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #401: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #402: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #403: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+[Info   :ForestOverlay] Bridge #404: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #405: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #406: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #407: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #408: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #409: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #410: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #411: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #412: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #413: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #414: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #415: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #416: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #417: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #418: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #419: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #420: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #421: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #422: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #423: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #424: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #425: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #426: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #427: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #428: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #429: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #430: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #431: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #432: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #433: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #434: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #435: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #436: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #437: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #438: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #439: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #440: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #441: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #442: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #443: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #444: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #445: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #446: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #447: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #448: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #449: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #450: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #451: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #452: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #453: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #454: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #455: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #456: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #457: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #458: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #459: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #460: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #461: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #462: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #463: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #464: wait 0.25 -> done in 0.25 s
+[Info   :ForestOverlay] Bridge #465: get static:UnityEngine.Time realtimeSinceStartup -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #466: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #467: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #468: wait 0.25 -> done in 0.25 s

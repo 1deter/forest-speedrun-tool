@@ -13,6 +13,61 @@ namespace ForestOverlay.Data
         public bool Down;
     }
 
+    /// A watched run's recorded inputs, looked up by the game's (action, sign) (T-0344, T-0971).
+    public sealed class ReplayKeyMap
+    {
+        private int[] _endOf = new int[0];      // (action * 2 + negative) -> the run's end, -1 none
+        private bool[] _pressed = new bool[0];  // per end: the run pressed it at some point
+
+        public void Build(InputActionTable table, KeyTrack keys)
+        {
+            int n = table.ActionCount * 2;
+            if (_endOf.Length != n) _endOf = new int[n];
+            for (int i = 0; i < n; i++) _endOf[i] = -1;
+            _pressed = new bool[keys.Names.Length];
+            for (int i = 0; i < keys.Changes.Count; i++)
+            {
+                KeyChange ch = keys.Changes[i];
+                if (ch.Down && ch.Index >= 0 && ch.Index < _pressed.Length) _pressed[ch.Index] = true;
+            }
+            for (int e = 0; e < keys.Names.Length; e++)
+            {
+                int sign;
+                int a = table.IndexOf(KeyTrack.ActionOf(keys.Names[e], out sign));
+                if (a >= 0) _endOf[a * 2 + (sign < 0 ? 1 : 0)] = e;
+            }
+        }
+
+        /// The run's end for (action, sign), -1 when the run did not record it.
+        public int EndOf(int action, int sign)
+        {
+            int k = action * 2 + (sign < 0 ? 1 : 0);
+            return k >= 0 && k < _endOf.Length ? _endOf[k] : -1;
+        }
+
+        public bool Pressed(int action, int sign)
+        {
+            int e = EndOf(action, sign);
+            return e >= 0 && e < _pressed.Length && _pressed[e];
+        }
+
+        /// One key of the input overlay in a replay: `down` when the run held one of its actions,
+        /// `used` when the run ever pressed one. No recorded inputs (`held` null): neither - the
+        /// keys being pressed now are never asked (T-0971). `pressed` null: every key is used.
+        public static void Light(Func<int, int, bool> held, Func<int, int, bool> pressed,
+                                 int[] actions, int[] signs, int n, out bool down, out bool used)
+        {
+            down = false;
+            used = false;
+            if (held == null) return;
+            for (int i = 0; i < n; i++)
+            {
+                if (held(actions[i], signs[i])) down = true;
+                if (pressed == null || pressed(actions[i], signs[i])) used = true;
+            }
+        }
+    }
+
     // ------------------------------------------------------------------
     // The inputs of a run (T-0344, build plan in tasks/notes/T-0344.md):
     // which of the game's actions were held, as changes, every frame (a
