@@ -85,11 +85,17 @@ namespace ForestOverlay.Modules
                 baseline.Add(new KeyValuePair<int, int>(_timer.Run.ReferencedItemIds[i], _timer.Run.Baseline.AmountOf(_timer.Run.ReferencedItemIds[i])));
             // what each item-change split counts from now, this checkpoint's own change counted (T-1285)
             List<KeyValuePair<int, int>> marks = null;
+            List<int> moved = null;
             if (HasItemChange(seg))
             {
                 marks = new List<KeyValuePair<int, int>>(_timer.Run.ReferencedItemIds.Count);
+                moved = new List<int>();
                 for (int i = 0; i < _timer.Run.ReferencedItemIds.Count; i++)
-                    marks.Add(new KeyValuePair<int, int>(_timer.Run.ReferencedItemIds[i], _timer.Run.Baseline.MarkOf(_timer.Run.ReferencedItemIds[i])));
+                {
+                    int id = _timer.Run.ReferencedItemIds[i];
+                    marks.Add(new KeyValuePair<int, int>(id, _timer.Run.Baseline.MarkOf(id)));
+                    if (_timer.Run.Baseline.Moved(id)) moved.Add(id);
+                }
             }
 
             _savestates.CaptureCheckpointState(seg, index, delegate(SavestateBridge.Result r)
@@ -105,6 +111,7 @@ namespace ForestOverlay.Modules
                 st.Splits = splits;
                 st.Baseline.AddRange(baseline);
                 if (marks != null) st.Marks.AddRange(marks);
+                if (moved != null) st.Moved.AddRange(moved);
                 return st.Write();
             }, delegate(string error)
             {
@@ -239,7 +246,7 @@ namespace ForestOverlay.Modules
 
             // The timer takes the captured clock, splits, baseline and sequence
             // (Data/RunTimer.Resume).
-            _timer.Run.Resume(st.Index, st.ResumeAt, st.Splits, st.Baseline, st.Marks.Count > 0 ? st.Marks : null, PlayerPosition(), _timer.Live);
+            _timer.Run.Resume(st.Index, st.ResumeAt, st.Splits, st.Baseline, st.Marks.Count > 0 ? st.Marks : null, st.Moved, PlayerPosition(), _timer.Live);
             ReplayRunStarted();
             _timer.ResetSplits();
             for (int i = 0; i < st.Splits.Length && i < _timer.Times.Length; i++) { _timer.Times[i] = st.Splits[i]; _timer.LoadsAt[i] = 0f; }

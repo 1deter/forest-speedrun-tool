@@ -97,7 +97,14 @@ namespace ForestOverlay.Game
             __state = false;
             try
             {
-                if ((int)_pc.GetValue(__instance) == 0) { __state = true; Running.Add(__instance); return true; }
+                if ((int)_pc.GetValue(__instance) == 0)
+                {
+                    __state = true;
+                    Running.Add(__instance);
+                    _pending = __instance;
+                    _pendingSince = UnityEngine.Time.realtimeSinceStartup;
+                    return true;
+                }
                 if (!Over.Remove(__instance)) return true;
                 Ended++;
                 __result = false;
@@ -106,8 +113,23 @@ namespace ForestOverlay.Game
             catch (Exception) { return true; }
         }
 
-        private static void Postfix(object __instance, bool __state)
+        // The newest load's step, from its start until it ends: the game equips the
+        // saved hands in it, 1.5 s (scaled) after the load. Bounded, since a step
+        // Unity drops with its player never ends.
+        private static object _pending;
+        private static float _pendingSince;
+        private const float PendingMax = 6f;
+
+        /// A load's inventory step has started and not ended: the saved hands are
+        /// not back yet (the timer's item-change splits wait for it, T-1285).
+        public static bool HandsPending
         {
+            get { return _pending != null && UnityEngine.Time.realtimeSinceStartup - _pendingSince < PendingMax; }
+        }
+
+        private static void Postfix(object __instance, bool __state, bool __result)
+        {
+            if (!__result && ReferenceEquals(__instance, _pending)) _pending = null;   // the step ended
             if (!__state || BagLoaded == null || _this == null) return;
             try { BagLoaded(_this.GetValue(__instance)); }
             catch (Exception ex) { _log.LogWarning("LoadStep: reading the loaded bag failed: " + ex.Message); }

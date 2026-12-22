@@ -581,7 +581,7 @@ namespace ForestOverlay.Tests
         {
             Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Zone(30f, 2f), Zone(60f, 2f));
             r.Arm();
-            r.Timer.Resume(0, 12.5f, new float[] { 12.5f }, null, null, Origin, r.Items);
+            r.Timer.Resume(0, 12.5f, new float[] { 12.5f }, null, null, null, Origin, r.Items);
 
             Assert.Equal(12.5f, r.Timer.Elapsed, 3);
             Assert.Equal(1, r.Timer.Splits.Count);

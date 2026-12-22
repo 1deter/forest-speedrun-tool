@@ -621,6 +621,7 @@ namespace ForestOverlay.Modules
             // The triggers, then the clock (Data/RunTimer.Frame); what a start,
             // a split or the end does comes back through the ITimerSink members
             // below. Load-removed time reads the game's load state this frame.
+            Run.ItemsSettling = HandsSettling != null && Run.ReferencedItemIds.Count > 0 && HandsSettling();
             Run.Frame(pos, Ctx.Player.HorizontalSpeed, Time.unscaledDeltaTime, GameLoading.Now, Live,
                       Ctx.Events, Time.frameCount, this);
 
@@ -645,6 +646,11 @@ namespace ForestOverlay.Modules
         private const float InventoryRefreshEvery = 0.25f;
         private int _invVersion = -1, _invGeneration = -1;
         private float _invAt = -10f;
+
+        /// Set by the practice file (PracticeRunModule): a restore is still putting
+        /// its captured items back in the hands. Null in the run file alone, where
+        /// nothing restores (T-1285).
+        public Func<bool> HandsSettling;
 
         private void RefreshTriggerInventory()
         {

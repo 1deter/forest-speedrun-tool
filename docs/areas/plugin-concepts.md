@@ -158,7 +158,12 @@ concept before changing its feature. Where the code lives:
   T-1285; decisions.md *Spot editing: first input, item change*): gained,
   lost, the first one. It counts from what was held when the clock started,
   then from each split that counted the item; an item taken before its
-  checkpoint came up splits as the checkpoint does. Counts are the game's
+  checkpoint came up splits as the checkpoint does, used up again or not
+  (a change is remembered until a split counts it). While a restore is
+  still putting its items back in the hands (`SavestateBridge.HandsSettling`,
+  `LoadStep.HandsPending`) no item change is judged and the held item coming
+  back is none (`ItemSnapshot.Track`); a pickup in that moment is not seen
+  either. Counts are the game's
   `AmountOf(id, false)` plus an item on its way to a hand, asked every frame
   (`Game/ItemCounts`): an equip is no change and a pickup counts at the E
   press. Older spots' amount rules (`>= 3`, relative `+3` = three more than

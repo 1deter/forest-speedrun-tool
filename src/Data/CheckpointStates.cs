@@ -58,6 +58,10 @@ namespace ForestOverlay.Data
         /// fired (T-1285; IItemMarks): item id -> count. Written only when the
         /// spot has such a trigger; a file without the line reads as none.
         public readonly List<KeyValuePair<int, int>> Marks = new List<KeyValuePair<int, int>>();
+        /// Items that had changed since their mark when this was captured (one
+        /// gained and used again before its checkpoint came up): the next split
+        /// on one fires at once, as in the run that captured it.
+        public readonly List<int> Moved = new List<int>();
 
         public string Write()
         {
@@ -81,6 +85,16 @@ namespace ForestOverlay.Data
             {
                 sb.Append("marks = ");
                 WritePairs(sb, Marks);
+                sb.Append('\n');
+            }
+            if (Moved.Count > 0)
+            {
+                sb.Append("moved = ");
+                for (int i = 0; i < Moved.Count; i++)
+                {
+                    if (i > 0) sb.Append(',');
+                    sb.Append(Moved[i].ToString(CultureInfo.InvariantCulture));
+                }
                 sb.Append('\n');
             }
             return sb.ToString();
@@ -147,6 +161,17 @@ namespace ForestOverlay.Data
                                 { error = "bad split time '" + parts[k] + "'"; return null; }
                         }
                         hasSplits = true;
+                        break;
+                    case "moved":
+                        if (value.Length == 0) break;
+                        string[] ids = value.Split(',');
+                        for (int k = 0; k < ids.Length; k++)
+                        {
+                            int moved;
+                            if (!int.TryParse(ids[k], NumberStyles.Integer, CultureInfo.InvariantCulture, out moved))
+                            { error = "bad moved item '" + ids[k] + "'"; return null; }
+                            s.Moved.Add(moved);
+                        }
                         break;
                     case "baseline":
                     case "marks":

@@ -419,7 +419,7 @@ namespace ForestOverlay.Game
             catch (Exception) { _amountOf = null; return -1; }
         }
 
-        private FieldInfo _nextSlots;
+        private Func<object, object> _nextSlots;   // bound once (FastField): asked every frame of a run with an item trigger
         private Func<object, int> _nextIdGet;
         private bool _nextTried;
         private readonly int[] _heldNow = new int[8];
@@ -433,15 +433,15 @@ namespace ForestOverlay.Game
             {
                 _nextTried = true;
                 BindingFlags f = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-                _nextSlots = _inventoryType.GetField("_equipmentSlotsNext", f);
-                Type el = _nextSlots != null && _nextSlots.FieldType.IsArray ? _nextSlots.FieldType.GetElementType() : null;
+                FieldInfo next = _inventoryType.GetField("_equipmentSlotsNext", f);
+                Type el = next != null && next.FieldType.IsArray ? next.FieldType.GetElementType() : null;
                 FieldInfo id = el != null && el != typeof(int) ? el.GetField("_itemId", f) : null;
                 if (id != null) _nextIdGet = FastField.Instance<int>(id);
-                if (el == null || (el != typeof(int) && id == null)) _nextSlots = null;
+                _nextSlots = el != null && (el == typeof(int) || id != null) ? FastField.Instance<object>(next) : null;
                 _log.LogInfo("Inventory: items on their way to a hand " + (_nextSlots != null ? "are counted (" + el.Name + "[])." : "cannot be read - an equip over a held item may read as one less for a moment."));
             }
             if (_nextSlots == null) return false;
-            Array a = _nextSlots.GetValue(_inventory) as Array;
+            Array a = _nextSlots(_inventory) as Array;
             if (a == null) return false;
             bool waiting = false;
             int[] ids = a as int[];   // no boxing per element

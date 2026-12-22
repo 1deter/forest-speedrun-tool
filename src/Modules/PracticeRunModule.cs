@@ -88,6 +88,8 @@ namespace ForestOverlay.Modules
         private int _ghostHint;
 
         // ------------------------------------------------------------------
+        private static bool HandsSettlingNow() { return SavestateBridge.HandsSettling || LoadStep.HandsPending; }
+
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
@@ -96,6 +98,8 @@ namespace ForestOverlay.Modules
             DeclareEditRows(ctx.Settings);   // the Practice EDIT frame's rows that are this module's (T-0957)
 
             _timer = Host.Find<RunTimerModule>();
+            // an item coming back to the hands after a restore is no item-change split (T-1285)
+            if (_timer != null) _timer.HandsSettling = HandsSettlingNow;
             if (_timer == null) throw new System.InvalidOperationException("no RunTimerModule (registered before this module)");
             _timer.SetListener(this);
             _results = Host.Find<RunResultsModule>();

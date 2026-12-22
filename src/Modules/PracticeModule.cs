@@ -1648,19 +1648,18 @@ namespace ForestOverlay.Modules
             if (s.AutoSplit.Count == 0 && !UsesAutoSplit(s)) return y;
             if (!ReferenceEquals(_autoFor, s)) { _autoFor = s; _autoText = SegmentFormat.AutoSplitText(s); }
 
-            WinPx.Label(new Rect(0, y, 74, 20), "Autosplit");
-            string edited = WinPx.TextField(new Rect(80, y - 2, cw - 90, 22), _autoText);
-            if (edited != _autoText)
+            // a kit row with a typed value, as the split names (was a skin label and box: a left-over)
+            string edited;
+            if (MenuRows.TextRow(0f, ref y, cw, EditSubLook, AutoSplitText, _autoText, 200, false, out edited) && edited != _autoText)
             {
-                _autoText = edited;
                 SegmentFormat.SetAutoSplit(s, edited);
+                _autoText = SegmentFormat.AutoSplitText(s);
                 Touch();
             }
-            y += 26f;
 
             string key = SegmentFormat.AutoSplitText(s);
             if (key != _autoDescFor) { _autoDescFor = key; _autoDesc.text = AutoSplitDescription(s); }
-            y += UiText.DrawDim(80, y, cw - 90, _autoDesc) + 6f;
+            y += UiText.DrawDim(10f, y + 2f, cw - 20f, _autoDesc) + 8f;
             return y;
         }
 
@@ -1874,19 +1873,23 @@ namespace ForestOverlay.Modules
                         break;
                     }
 
+                // said in the menu's own text (the old grey skin labels were left-overs, author 2026-12-22)
                 case TriggerKind.Manual:
-                    WinPx.Label(new Rect(x0, y, w - x0 - 6f, 20), "only fires on the hotkey", _dimStyle);
-                    y += 22f;
+                    y += UiText.DrawDim(x0, y, w - x0 - 6f, slot == -2 ? KeyStartNote : KeySplitNote) + 2f;
                     break;
 
                 default:
-                    WinPx.Label(new Rect(x0, y, w - x0 - 6f, 20), "not set - pick a kind above", _dimStyle);
-                    y += 22f;
+                    y += UiText.DrawDim(x0, y, w - x0 - 6f, NotSetNote) + 2f;
                     break;
             }
 
             return y + 6f;
         }
+
+        private static readonly GUIContent KeyStartNote = new GUIContent("Starts on the split key."),
+                                           KeySplitNote = new GUIContent("Fires on the split key."),
+                                           NotSetNote = new GUIContent("Not set: pick a kind."),
+                                           AutoSplitText = new GUIContent("Autosplit");
 
         // The event picker's groups. Built once; a group that reads the
         // game (clothing, structures, items, story) is rebuilt every few

@@ -131,10 +131,13 @@ namespace ForestOverlay.Data
     /// split counts a change of that item. So two checkpoints on the same item
     /// take two changes, and an item taken before its checkpoint came up splits
     /// the moment the checkpoint does (as an item already in the bag always did,
-    /// SplitSequence). The run's baseline snapshot carries them (ItemSnapshot).
+    /// SplitSequence) - also when it was used up again by then: a change seen
+    /// since the mark stays one until a split counts it. The run's baseline
+    /// snapshot carries them (ItemSnapshot).
     public interface IItemMarks
     {
-        int MarkOf(int itemId);
+        /// The item's count moved since its mark, or is not `have`'s.
+        bool ChangedSinceMark(int itemId, int have);
         void Mark(int itemId, int count);
     }
 
@@ -193,7 +196,7 @@ namespace ForestOverlay.Data
                         if (items == null) return false;
 
                         int have = items.AmountOf(t.ItemId);
-                        if (t.Compare == Comparison.Changed) return have != MarkOf(baseline, t.ItemId);
+                        if (t.Compare == Comparison.Changed) return t.ItemId > 0 && Changed(baseline, t.ItemId, have);   // no item picked yet: never
                         int target = t.Amount;
 
                         if (t.Relative)
@@ -215,13 +218,14 @@ namespace ForestOverlay.Data
             }
         }
 
-        /// The count an item-change trigger measures from: the item's mark, the
-        /// run's start count when the baseline keeps no marks, 0 with no baseline.
-        public static int MarkOf(IItemCounts baseline, int itemId)
+        /// An item-change trigger's answer: by the item's mark; with a baseline
+        /// that keeps no marks, another count than at the run's start; with no
+        /// baseline, any at all.
+        public static bool Changed(IItemCounts baseline, int itemId, int have)
         {
             IItemMarks marks = baseline as IItemMarks;
-            if (marks != null) return marks.MarkOf(itemId);
-            return baseline != null ? baseline.AmountOf(itemId) : 0;
+            if (marks != null) return marks.ChangedSinceMark(itemId, have);
+            return have != (baseline != null ? baseline.AmountOf(itemId) : 0);
         }
 
         /// A split (or the start, or the end) counted `t`: an item-change trigger's

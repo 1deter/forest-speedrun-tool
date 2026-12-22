@@ -268,6 +268,11 @@ namespace ForestOverlay.Data
 
         // --- the frame ----------------------------------------------------------
 
+        /// Set by the owner before each Frame: a restore is still putting the
+        /// captured items back in the hands, so an item count that moves now is
+        /// no change of the runner's (ItemSnapshot.Track; T-1285).
+        public bool ItemsSettling;
+
         /// One frame of an armed or running segment: the triggers, then the
         /// clock. Once with no event, or once per event that fired since the
         /// last frame - so two cutscenes starting in one frame both count.
@@ -278,6 +283,7 @@ namespace ForestOverlay.Data
         {
             int count = events.Count;
             if (_eventsSeen > count) _eventsSeen = count;
+            if (ReferencedItemIds.Count > 0) Baseline.Track(live, ReferencedItemIds, ItemsSettling);
 
             if (_eventsSeen == count) Evaluate(pos, null, live, sink);
             while (_eventsSeen < count)
@@ -411,10 +417,10 @@ namespace ForestOverlay.Data
         /// the first `index + 1` checkpoints done. Call after
         /// Arm. The first frame after adds no time (the restore holds it).
         public void Resume(int index, float resumeAt, float[] splits, IList<KeyValuePair<int, int>> baseline,
-                           IList<KeyValuePair<int, int>> marks, Vector3 pos, IItemCounts live)
+                           IList<KeyValuePair<int, int>> marks, IList<int> moved, Vector3 pos, IItemCounts live)
         {
             Baseline.Load(baseline);
-            Baseline.LoadMarks(marks);
+            Baseline.LoadMarks(marks, moved);
             Splits.Clear();
             if (splits != null) Splits.AddRange(splits);
             Auto.Begin(live);

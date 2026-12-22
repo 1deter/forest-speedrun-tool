@@ -222,14 +222,80 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void AnEquipIsNoChange()
+        public void AnItemGainedAndUsedBeforeItsCheckpointStillSplitsIt()
         {
-            // the live counts include the held item (Game/ItemCounts): the count stays
-            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Change(80));
-            r.Items.Set(80, 1);
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Zone(50f, 2f), Change(109));
             r.Start();
-            for (int i = 0; i < 5; i++) r.Step(Far);
+            r.Step(Far);
+            r.Items.Set(109, 1);                  // a soda taken
+            r.Step(Far);
+            r.Items.Set(109, 0);                  // and drunk: back at the start's count
+            r.Step(Far);
             Assert.Empty(r.Sink.Rows);
+
+            r.Step(new Vector3(50f, 0f, 0f));     // the zone checkpoint
+            r.Step(new Vector3(50f, 0f, 0f));     // the soda changed since: at once
+            Assert.Equal(new[] { 0, 1 }, r.Sink.Rows.ToArray());
+        }
+
+        [Fact]
+        public void AnItemThatWasNeverPickedNeverFires()
+        {
+            Trigger none = TriggerKinds.Picked(new Trigger(), false, TriggerKinds.SplitItem);   // ITEM, nothing picked
+            Assert.Equal(0, none.ItemId);
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), none);
+            r.Start();
+            r.Step(Far);
+            r.Items.Set(0, 5);
+            r.Step(Far);
+            r.Step(Far);
+            Assert.Empty(r.Sink.Rows);
+        }
+
+        [Fact]
+        public void TheHandsComingBackAfterARestoreAreNoChange()
+        {
+            // the axe is the start state's held item: the restore puts it back after the clock started
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Change(80));
+            r.Start();                            // hands still empty: 0
+            r.Timer.ItemsSettling = true;
+            r.Step(Far);
+            r.Items.Set(80, 1);                   // the restore's equip lands
+            r.Step(Far);
+            r.Timer.ItemsSettling = false;
+            r.Step(Far);
+            r.Step(Far);
+            Assert.Empty(r.Sink.Rows);
+
+            r.Items.Set(80, 0);                   // the runner drops it: a change
+            r.Step(Far);
+            Assert.Single(r.Sink.Rows);
+        }
+
+        [Fact]
+        public void AResumedRunKeepsAnEarlierChangeWhileTheHandsSettle()
+        {
+            // the keycard (210) was taken before the capture; the axe (80) comes back to the hands after the restore
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Zone(50f, 2f), Change(80), Change(210));
+            r.Items.Set(210, 1);
+            r.Timer.Arm(r.Seg, "route", Origin, r.Items, 0, r.Sink);
+            List<KeyValuePair<int, int>> marks = new List<KeyValuePair<int, int>>
+            {
+                new KeyValuePair<int, int>(80, 1), new KeyValuePair<int, int>(210, 0),
+            };
+            r.Timer.Resume(0, 5f, new[] { 5f }, null, marks, null, Origin, r.Items);
+            r.Timer.ItemsSettling = true;
+            r.Step(Far);                          // 80 reads 0 for now: the first look only notes it
+            r.Items.Set(80, 1);                   // back in the hands
+            r.Step(Far);
+            r.Timer.ItemsSettling = false;
+            r.Step(Far);
+            Assert.Empty(r.Sink.Rows);            // the axe coming back split nothing
+
+            r.Items.Set(80, 0);
+            r.Step(Far);                          // the axe dropped: checkpoint 2
+            r.Step(Far);                          // the keycard from before the capture: at once
+            Assert.Equal(new[] { 1, 2 }, r.Sink.Rows.ToArray());
         }
 
         [Fact]
@@ -347,6 +413,25 @@ namespace ForestOverlay.Tests
             Assert.Single(back.Marks);
             Assert.Equal(37, back.Marks[0].Key);
             Assert.Equal(2, back.Marks[0].Value);
+            Assert.Empty(back.Moved);
+
+            s.Moved.Add(109);
+            s.Moved.Add(37);
+            Assert.Contains("moved = 109,37\n", s.Write());
+            back = CheckpointState.Parse(s.Write(), out error);
+            Assert.Null(error);
+            Assert.Equal(new[] { 109, 37 }, back.Moved.ToArray());
+        }
+
+        [Fact]
+        public void AResumedRunSplitsOnAChangeThatCameBackToItsMark()
+        {
+            Rig r = new Rig(Zone(0f, 1f), Zone(100f, 2f), Zone(50f, 2f), Change(109));
+            r.Timer.Arm(r.Seg, "route", Origin, r.Items, 0, r.Sink);
+            List<KeyValuePair<int, int>> marks = new List<KeyValuePair<int, int>> { new KeyValuePair<int, int>(109, 0) };
+            r.Timer.Resume(0, 5f, new[] { 5f }, null, marks, new List<int> { 109 }, Origin, r.Items);
+            r.Step(Far);
+            Assert.Single(r.Sink.Rows);            // taken and drunk before the capture: at once, as then
         }
 
         [Fact]
@@ -364,7 +449,7 @@ namespace ForestOverlay.Tests
             {
                 new KeyValuePair<int, int>(37, 2), new KeyValuePair<int, int>(210, 0),
             };
-            r.Timer.Resume(0, 5f, new[] { 5f }, baseline, marks, Origin, r.Items);
+            r.Timer.Resume(0, 5f, new[] { 5f }, baseline, marks, null, Origin, r.Items);
 
             r.Step(Far);
             r.Step(Far);
@@ -389,6 +474,8 @@ namespace ForestOverlay.Tests
             Assert.Equal(4, s.AmountOf(7));        // the start count is a relative trigger's, untouched
             s.Capture(live, new List<int> { 7 });
             Assert.Equal(4, s.MarkOf(7));          // a new run: no marks
+            Assert.False(s.ChangedSinceMark(7, 4));
+            Assert.True(s.ChangedSinceMark(7, 5));
         }
 
         // --- the Kind lists ---------------------------------------------------------

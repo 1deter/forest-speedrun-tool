@@ -164,6 +164,20 @@ namespace ForestOverlay.Modules
             Ctx.Practice.Mark("zone editor");
             Host.CloseAllToGame();   // over the pause menu: that menu goes too (T-0809)
             Ctx.Log.LogInfo("Zone editor: on for '" + s.Name + "' (" + s.Id + ").");
+            // opened on a zone of its own (a zone row's EDIT IN THE WORLD): the view faces it, as a switch to it does
+            if (_target != -1)
+            {
+                bool has;
+                Trigger zone = TargetTrigger(out has);
+                if (has && ZoneSwitch.Faceable(zone))
+                {
+                    Transform t = _cam.Camera.transform;
+                    Vector3 pos;
+                    float pitch, yaw;
+                    ZoneSwitch.FacePose(zone, t.position, t.forward, out pos, out pitch, out yaw);
+                    _cam.Place(pos, pitch, yaw);
+                }
+            }
             return null;
         }
 
