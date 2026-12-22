@@ -69,6 +69,14 @@ namespace ForestOverlay.Data
 
         /// The scale to write when the world is let go, or -1 for none: under
         /// the pause menu the 0 is the menu's, and closing it writes 1.
+        /// The health a held runner keeps (T-1271): the highest seen since the restore gave him
+        /// his own back; nothing is kept (-1) while the restore still runs, whose health it is to set.
+        public static float KeptHealth(float kept, float now, bool restoring)
+        {
+            if (restoring) return -1f;
+            return now > kept ? now : kept;
+        }
+
         public static float ReleaseScale(bool pauseMenu, float scale)
         {
             return scale == 0f && !pauseMenu ? 1f : -1f;

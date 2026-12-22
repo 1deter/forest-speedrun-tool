@@ -79,8 +79,9 @@ namespace ForestOverlay.Modules
             // from before lets go first: this one holds where he is now.
             if (_bodyHeld) { _bodyHeld = false; Ctx.Bridge.ReleaseBody(); }
             HoldBodyStill();
-            if (HoldFreezesWorld) HoldUnharmed();
             _holdFrom = Time.frameCount;
+            _keptHealth = -1f; _keptTarget = -1f; _hitsBack = 0;
+            HoldHealth();
         }
 
         private bool HoldFreezesWorld
@@ -96,14 +97,33 @@ namespace ForestOverlay.Modules
 
         /// Each frame of the hold: the world stands once the restore is through
         /// (the decision: RestartHold.WorldStep, tested).
+        private float _keptHealth = -1f, _keptTarget = -1f;
+        private int _hitsBack;
+
+        /// Nobody held in place loses health or dies: the world stops only once the
+        /// restore is through, and captured attackers 3 to 5 m away hit in that time (PC
+        /// 2026-12-22: 100 health to 40-58 in 4 of 5 restarts). Each frame of the hold,
+        /// once the restore has given him his health: what a hit took is put back, and no
+        /// death counts (DeathHooks.HeldFrame). Not the game's god mode, which sets health
+        /// to 100. The hit's own reaction (stagger, sound, red blur) still plays. Not when
+        /// the world does not wait (the option off: as before), never in an official run.
+        private void HoldHealth()
+        {
+            if (!HoldFreezesWorld || Ctx.Run.Active) return;
+            DeathHooks.HeldFrame = Time.frameCount;
+            bool restoring = Time.frameCount - _holdFrom < 2 || (_savestates != null && _savestates.Busy);
+            float health, target;
+            if (!DeathHooks.ReadHealth(out health, out target)) return;
+            _keptHealth = RestartHold.KeptHealth(_keptHealth, health, restoring);
+            _keptTarget = RestartHold.KeptHealth(_keptTarget, target, restoring);
+            if (_keptHealth < 0f || !DeathHooks.RaiseHealth(_keptHealth, _keptTarget)) return;
+            if (_hitsBack++ == 0)
+                Ctx.Log.LogInfo("Run '" + _holdId + "': hit while held, health back to " + _keptHealth.ToString("0") + " (was " + health.ToString("0") + ").");
+        }
+
         private void HoldWorldStill()
         {
-            // Nobody held in place gets hurt: the world stops only once the restore is
-            // through, and captured attackers 3 to 5 m away hit in that time (PC
-            // 2026-12-22: 100 health to 40-58 in 4 of 5 restarts). The game's god mode,
-            // as noclip and a replay hold it, for as long as the hold lasts; health is
-            // not touched. Not when the world does not wait (the option off: as before).
-            if (HoldFreezesWorld) HoldUnharmed();
+            HoldHealth();
             // Not in the hold's first two frames: the restore starts its late jobs right after it began the hold.
             bool restoring = Time.frameCount - _holdFrom < 2 || (EnemyKeeper.Restoring && !EnemyKeeper.MembersPlaced) || EnemyKeeper.Clearing || (_savestates != null && (_savestates.Busy || _savestates.Settling));
             RestartHold.World step = RestartHold.WorldStep(HoldFreezesWorld, restoring, MenuClose.PauseMenuOpen(), _worldStill, Time.timeScale);
