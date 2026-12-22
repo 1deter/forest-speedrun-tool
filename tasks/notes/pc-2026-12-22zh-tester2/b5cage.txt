@@ -1,0 +1,41 @@
+==== empty t 371.5
+root = RabbitCageBuilt(Clone)/Trigger active True
+root comps = Transform MeshFilter SphereCollider RabbitCage StoreInformation
+PLACE . = pos (660.21, 94.22, -685.95) euler (0, 0, 0) local (-1.36, -0.36, 1.17) localEuler (0, 0, 0) scale (3.95, 3.95, 3.95)
+COL . SphereCollider = on trigger layer PickUp tag Untagged
+MB . RabbitCage = off
+F RabbitCage.RabbitRender = [7] rabbitIdle1#-496084 rabbitIdle2#-496102 rabbitIdle3#-496120 rabbitIdle4#-496138 rabbitIdle5#-496156 rabbitIdle6#-496174 rabbitIdle7#-496192
+F RabbitCage.TakeIcon = TakeIcon#-496054
+F RabbitCage.AddIcon = AddIcon#-496044
+F RabbitCage._rabbitAliveItemId = 77
+F RabbitCage.Rabbits = 0
+F RabbitCage._entity = null
+MB . StoreInformation = on
+F StoreInformation.StoreAllComponents = False
+F StoreInformation.Components = [1] RabbitCage
+F StoreInformation.IsDeserializing = False
+F StoreInformation._id = 8521aa66-ffcc-4c87-8ae2-2ac6a606898d
+F StoreInformation.classId = d6221257-f350-409a-8ec2-e47fb272273c
+MB AddIcon SheenBillboard = off
+F SheenBillboard._action = Take
+F SheenBillboard._sideIcon = UpArrow
+F SheenBillboard.PickUp = False
+F SheenBillboard.ActionTextOverride = USE
+F SheenBillboard.shouldBeEnabled = False
+F SheenBillboard.wsToken = -1
+F SheenBillboard.position = (0.00, 0.00, 0.00)
+F SheenBillboard.render = null
+F SheenBillboard._Distance = 10
+F SheenBillboard._vrIconCache = null
+F SheenBillboard.<UseFillSprite>k__BackingField = False
+F SheenBillboard.<FillSpriteAction>k__BackingField = null
+F SheenBillboard.<ShouldDoMainThreadRefresh>k__BackingField = False
+REND AddIcon = MeshRenderer hidden mesh - mat BillboardRabbitAdd seen False
+MB TakeIcon SheenBillboard = off
+REND TakeIcon = MeshRenderer hidden mesh - mat BillboardRabbitTake seen False
+MB SleepListener EventListener = on
+F EventListener._registry = Player
+F EventListener._event = Slept
+F EventListener._onEvent = UnityEvent
+---- two-rabbits t 372.6
+~ F RabbitCage.Rabbits: 0 -> 2

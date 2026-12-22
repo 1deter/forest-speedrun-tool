@@ -28,6 +28,12 @@ namespace ForestOverlay.Game
     // scripts that take part in drawing (OnRenderImage), and no other.
     //
     // THE CARDS with an item's name and numbers: Game/UiStage.
+    //
+    // THE GAME'S MARKS IN THE WORLD (the watcher's shelter) are old-style
+    // screen pictures the HUD's camera draws, over the copy too. With the real
+    // inventory open they are gone, so the layer that draws them is off
+    // while the copy shows. The marks themselves are the game's: it switches
+    // them on again in every frame (seen on the PC).
     // ------------------------------------------------------------------
     public sealed class BagStage
     {
@@ -53,6 +59,8 @@ namespace ForestOverlay.Game
         private Material[] _mats;
         private BagTrack _set;
         private MenuTrack _menus;
+        private Behaviour _marks;    // of the HUD's camera; held off by us
+        private bool _hidden;        // they were to be, whether there were any or not
 
         public void Set(BagTrack set, MenuTrack menus, UiTrack cards, ManualLogSource log)
         {
@@ -88,6 +96,9 @@ namespace ForestOverlay.Game
             catch (Exception e) { _cards.Clear(); log.LogWarning("Replay cards: not shown, " + e.GetType().Name + ": " + e.Message); }
             _set = set;
             _menus = menus;
+            // On and off once: what wakes with it does so now, before the replay's clock runs, not as the bag opens.
+            _root.SetActive(true);
+            _root.SetActive(false);
             log.LogInfo("Replay inventory: copy made in " + ((Time.realtimeSinceStartup - began) * 1000f).ToString("F0") + " ms, " + _parts.Count + " of " + set.Parts.Count +
                         " recorded part(s)" + (missing > 0 ? ", " + missing + " the game has no model for here" : "") + ", " + set.Count + " change(s).");
         }
@@ -261,9 +272,28 @@ namespace ForestOverlay.Game
             if (open)
                 for (int i = 0; i < _parts.Count; i++) Draw(_parts[i], t);
             if (_root.activeSelf != open) _root.SetActive(open);
+            HideMarks(open);
             _cursor.Show(_menus, t, open);
             try { _cards.Show(t, open); }
-            catch (Exception e) { _cards.Clear(); _log.LogWarning("Replay cards: off, a frame failed: " + e.GetType().Name + ": " + e.Message); }
+            catch (Exception e) { _cards.Clear(); e = e.InnerException ?? e; _log.LogWarning("Replay cards: off, a frame failed: " + e.GetType().Name + ": " + e.Message); }
+        }
+
+        private void HideMarks(bool hide)
+        {
+            if (hide == _hidden) return;
+            _hidden = hide;
+            if (!hide)
+            {
+                if (_marks != null) _marks.enabled = true;
+                _marks = null;
+                return;
+            }
+            Camera hud = UiWatch.HudCamera();
+            Behaviour marks = hud != null ? hud.GetComponent("GUILayer") as Behaviour : null;
+            if (marks == null) _log.LogWarning("Replay inventory: the watcher's shelter marks may show over it, the HUD's camera has no layer for them.");
+            if (marks == null || !marks.enabled) return;
+            marks.enabled = false;
+            _marks = marks;
         }
 
         private void Draw(Shown s, float t)
@@ -316,6 +346,7 @@ namespace ForestOverlay.Game
 
         public void Clear()
         {
+            HideMarks(false);
             if (_root != null) UnityEngine.Object.Destroy(_root);
             _root = _bag = null;
             _cursor.Clear();

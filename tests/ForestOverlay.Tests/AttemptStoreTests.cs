@@ -90,6 +90,28 @@ namespace ForestOverlay.Tests
             Assert.Single(store.LoadFile(path).Samples);
         }
 
+        /// T-1236: it runs in the frame of a finish, where unpacking an old run froze the game.
+        [Fact]
+        public void ARecordingIsDroppedWithoutReadingItsFile()
+        {
+            AttemptStore store = new AttemptStore(new Log(), _root);
+            Attempt a = Long(1, 900);
+            a.Splits = new float[] { 10.5f, 20.25f };
+            a.HasLoads = true; a.Loads = 1; a.LoadTime = 2.5f; a.SplitLoads = new float[] { 0f, 2.5f };
+            a.RunnerId = "r"; a.RunnerName = "n|n"; a.ModApi = true; a.Mods = "m";
+            a.HasPlane = true; a.Plane = new UnityEngine.Vector3(1f, 2f, 3f); a.PlaneYaw = 4f;
+            a.Channels = new[] { "Health" };
+            a.Marks.Add(new RunMark { TimerMs = 1500, N = 1, Name = "cave" });
+            Assert.True(store.Save(a));
+            PackAll(store);
+            string path = store.FileFor(a), wanted = RecordingDrop.Strip(AttemptFormat.Write(store.LoadFile(path)).Split('\n'));
+            Assert.Contains("\nmarks|", wanted);
+            File.WriteAllText(path + ".fpk", "nothing that unpacks");
+            Assert.True(store.DropRecording(a));
+            Assert.Equal(wanted, File.ReadAllText(path));
+            Assert.False(File.Exists(path + ".fpk"));
+        }
+
         [Fact]
         public void WhileSomeonePlaysNoFileIsTouched()
         {

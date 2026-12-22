@@ -5062,6 +5062,13 @@ v0.22.0). A load restore is the reference for what should.
   item, never following the cursor. Its amount label reads `AmountOf` each frame.
 - The cursor of any menu: `TheForest.Utils.Input.mousePosition`; in the bag and
   the book what is drawn is the sprite `HudGui.MouseSprite`.
+- Seen live on 2026-12-22 (T-1281): the mat's hints and backing are
+  `Camera_HUD/ToggleableHud/Inventory/CraftingMatIcons`, its grey cog
+  `.../Inventory/CraftingReceipeBacking` (child `Progress`), both drawn by
+  `Camera_HUD` (`HudGui.GuiCamC`); a key beside them is a pooled icon under
+  `.../Inventory/IconHolderInventory`. The house over a shelter
+  (`LeafHutBuilt(Clone)/LastBuiltLocation`, `OverlayIcon`) is a `GUITexture`,
+  drawn by that camera's `GUILayer` and switched on again every frame.
 - `Time.timeScale` is 0 in the bag except on Hard, Hard Survival and online; a
   run's clock is unscaled and goes on.
 

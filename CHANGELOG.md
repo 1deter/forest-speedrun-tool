@@ -9,6 +9,25 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.491 - 2026-12-22
+
+- New: Replays show thrown bombs and their explosions, the bodies of killed animals and cannibals, and play the run's sounds. Bombs shot from the multi-thrower do not show yet.
+- New: Replays follow the run's time of day, sun, clouds, rain and fog. Known: a replayed night is darker than the run was.
+- New: While a replay is paused or finished the whole world stands still, and it runs at the replay's speed.
+- New: Replays show the runner's lighter, flashlight and burning torches as they were in the run, and your own lights stay out.
+- New: While a practice spot waits for the first move, cannibals and animals wait too, and hits before the first move cost no health. Known: after a Full load a lit lighter shows late.
+- Changed: A replay has three views: FIRST PERSON, THIRD PERSON, which only you turn and zoom, and FREE. Known: a cave run watched from the surface can play without the cave's walls when its spot has no start state.
+- Changed: Run lines are drawn at the feet, out of the way of the camera.
+- Changed: Saved and uploaded runs are packed, a fight to about a fourteenth of its size. Known: after a run with several cannibals the game can hitch for 0.1 to 0.3 s at the finish.
+- Changed: A feature switched off under OVERLAY FEATURES no longer shows in the search, Edit HUD, Views or in the game.
+- Changed: Space at the end of a replay plays it again. The restart key does nothing in a replay.
+- Fixed: Noclip and replays leave your health as it was.
+- Fixed: Enemies in a replay no longer run on and snap back where the run had a freeze.
+- Fixed: Watching an older run shows that run's time and splits.
+- Fixed: The finish card no longer covers the game's Options page.
+- Fixed: The lines of key caps and frames no longer go missing at some HUD sizes, and the finish screen has its SPLIT heading.
+- Fixed: The last checkpoint and the finish no longer play both sounds on top of each other.
+
 ## v0.24.490 - 2026-12-22
 
 - New: Runs record the cannibals, animals and the endgame boss near you, and a replay shows them where they were. Runs from before this version have none.

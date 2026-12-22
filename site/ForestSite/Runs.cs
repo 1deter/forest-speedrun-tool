@@ -54,6 +54,9 @@ public sealed class Runs
         /// "wanted" (the route has a startstate line and the site has no
         /// data - the plugin sends it), null (none needed or already kept).
         public string StartState;
+
+        /// The spot itself was taken: a bundle from its owner with no attempts (T-1321).
+        public bool SpotSent;
     }
 
     /// Official: a community route or a run spot (PbNews.Announces), posted
@@ -66,7 +69,8 @@ public sealed class Runs
     /// A .foseg with the segment and one or more [attempt] sections, from
     /// the runner `runnerId` (their token). A [startstate] is kept for the
     /// route when the route has none yet and its data hash is the
-    /// segment's `startstate` line (T-0194).
+    /// segment's `startstate` line (T-0194). With no [attempt] at all it is
+    /// the owner's edit of a spot that is here already (T-1321, SendSpot).
     public UploadResult Upload(string runnerId, string text)
     {
         var res = new UploadResult();
@@ -113,7 +117,7 @@ public sealed class Runs
             return res;
         }
         if (!seg.IsTimed) { res.Error = "not a timed segment (no start or end)"; return res; }
-        if (b.Attempts.Count == 0) { res.Error = "no [attempt] sections"; return res; }
+        if (b.Attempts.Count == 0) { SendSpot(b, runnerId, res); return res; }
 
         string route = seg.RouteFingerprint();
         // Every attempt is checked before anything is written: an upload
@@ -138,7 +142,8 @@ public sealed class Runs
         string owner = runnerId;
         bool copy = false;
         var holder = _store.SpotHolder(seg.Id);
-        if (holder != null && (holder.Value.community || (holder.Value.owner.Length > 0 && holder.Value.owner != runnerId)))
+        if (Owns(holder, runnerId)) owner = holder.Value.owner;   // sent from another install of theirs
+        else if (holder != null && (holder.Value.community || holder.Value.owner.Length > 0))
         {
             owner = holder.Value.community ? "" : holder.Value.owner;
             copy = true;
@@ -146,8 +151,14 @@ public sealed class Runs
             seg.Category = holder.Value.category;
             seg.Notes = ParseBlock(holder.Value.block).Notes;
         }
-        _store.SeeRoute(seg.Id, route, Clip(seg.Name, SiteSpots.MaxName), Clip(seg.Category, SiteSpots.MaxCategory), BlockOf(seg), false, owner, copy);
-        KeepStartState(b, seg, route, runnerId, res);
+        // Once a spot's edits are sent by themselves (T-1321), a run of its owner on a route the site
+        // has brings no edit: from their other PC's older copy it would undo the newer ones.
+        if (copy || !_store.HasSentRoute(seg.Id, route))
+        {
+            _store.SeeRoute(seg.Id, route, Clip(seg.Name, SiteSpots.MaxName), Clip(seg.Category, SiteSpots.MaxCategory), BlockOf(seg), false, owner, copy);
+            if (!copy) _store.SentRoute(seg.Id, route, false);
+        }
+        KeepStartState(b, seg, route, owner, copy, res);
         string registered = _store.Scalar("SELECT name FROM runners WHERE id = $id", ("$id", runnerId)) as string ?? "";
         float previousBest = RunnerBest(seg.Id, route, runnerId);
         var fresh = new List<(float duration, bool flagged, long id, string name)>();
@@ -189,16 +200,44 @@ public sealed class Runs
         return res;
     }
 
+    /// The spot is this runner's: they first uploaded on it, on any of their linked installs (T-1059).
+    private bool Owns((string owner, bool community, string name, string category, string block)? holder, string runnerId)
+    {
+        if (holder == null || holder.Value.community || holder.Value.owner.Length == 0) return false;
+        if (holder.Value.owner == runnerId) return true;
+        var persons = _store.Persons();
+        return Store.PersonOf(persons, holder.Value.owner) == Store.PersonOf(persons, runnerId);
+    }
+
+    /// The owner's edits of their spot, sent by the game with no run
+    /// (T-1321; author, 2026-12-22): a renamed spot takes its labels, a moved
+    /// zone or a new start its new route, which is the current one at once.
+    /// The runs stay with the route they were run on ("only the same route
+    /// compares"). It never puts a spot here: that takes a run.
+    private void SendSpot(SegmentBundle b, string runnerId, UploadResult res)
+    {
+        Segment seg = b.Segment;
+        var holder = _store.SpotHolder(seg.Id);
+        if (holder == null) { res.Skipped.Add("the spot is not on the site"); return; }
+        if (!Owns(holder, runnerId)) { res.Skipped.Add("not your spot"); return; }
+        string route = seg.RouteFingerprint(), owner = holder.Value.owner;
+        _store.SeeRoute(seg.Id, route, Clip(seg.Name, SiteSpots.MaxName), Clip(seg.Category, SiteSpots.MaxCategory), BlockOf(seg), false, owner);
+        _store.SentRoute(seg.Id, route, true);
+        KeepStartState(b, seg, route, owner, false, res);
+        res.SpotSent = true;
+    }
+
     /// Only the route's owner gives it a state (author, 2026-10-08: the
     /// 32-bit hash alone could be forged by anyone; a copy of someone
     /// else's spot and a community route stay teleport-only). The first
     /// matching state is the one kept: the route's fingerprint folds in
     /// the state's hash, so a new state is a new route.
-    private void KeepStartState(SegmentBundle b, Segment seg, string route, string runnerId, UploadResult res)
+    private void KeepStartState(SegmentBundle b, Segment seg, string route, string owner, bool copy, UploadResult res)
     {
+        if (copy) return;
         if (seg.StartState.Length == 0 || _store.HasStartState(seg.Id, route)) return;
         if (_store.Scalar("SELECT owner FROM routes WHERE segment_id = $s AND route = $r AND community = 0",
-                          ("$s", seg.Id), ("$r", route)) as string != runnerId) return;
+                          ("$s", seg.Id), ("$r", route)) as string != owner) return;
         if (b.StartState != null)
         {
             SavestateFile f = SavestateFile.Parse(b.StartState, out string error);
@@ -335,15 +374,29 @@ public sealed class Runs
         var holder = _store.SpotHolder(segmentId);
         if (holder == null) return (404, "no such spot on the site", 0);
         if (holder.Value.community) return (403, "a community spot - only the author removes those", 0);
-        long others = Convert.ToInt64(_store.Scalar("SELECT COUNT(*) FROM routes WHERE segment_id = $s AND owner <> $r",
-                                                    ("$s", segmentId), ("$r", runnerId)));
-        if (others > 0) return (403, "not your spot - only the runner who first uploaded a run on it can delete it", 0);
-        long theirs = Convert.ToInt64(_store.Scalar("SELECT COUNT(*) FROM runs WHERE segment_id = $s AND runner_id <> $r",
-                                                    ("$s", segmentId), ("$r", runnerId)));
+        // Theirs from any of their linked installs (T-1059).
+        var persons = _store.Persons();
+        string me = Store.PersonOf(persons, runnerId);
+        if (Column("SELECT DISTINCT owner FROM routes WHERE segment_id = $s", segmentId).Any(o => Store.PersonOf(persons, o) != me))
+            return (403, "not your spot - only the runner who first uploaded a run on it can delete it", 0);
+        int theirs = Column("SELECT runner_id FROM runs WHERE segment_id = $s", segmentId).Count(r => Store.PersonOf(persons, r) != me);
         if (theirs > 0)
             return (409, theirs + (theirs == 1 ? " run" : " runs") + " by other runners are on it - ask an admin to remove it", 0);
         var (n, error) = _store.DeleteSpot(segmentId);
         return error != null ? (404, error, 0) : (200, "deleted with " + n + (n == 1 ? " run" : " runs"), n);
+    }
+
+    /// The first column of every row, for one spot.
+    private List<string> Column(string sql, string segmentId)
+    {
+        using var c = _store.Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = sql;
+        cmd.Parameters.AddWithValue("$s", segmentId);
+        var list = new List<string>();
+        using var r = cmd.ExecuteReader();
+        while (r.Read()) list.Add(r.IsDBNull(0) ? "" : r.GetString(0));
+        return list;
     }
 
     /// Why an attempt is refused; null when it is fine.
@@ -398,17 +451,22 @@ public sealed class Runs
     // --- reads --------------------------------------------------------------
 
     /// Every community spot, and every other spot with a run: its current
-    /// route's numbers.
+    /// route's numbers. A route the owner just sent has no runs yet (T-1321):
+    /// the spot stays, for the runs on its earlier ones.
     public JsonArray Spots()
     {
         var bySpot = new Dictionary<string, RouteRow>();
+        var ran = new HashSet<string>();
         foreach (RouteRow r in Routes(null))
+        {
+            if (r.Runs > 0) ran.Add(r.Segment);
             if (!bySpot.TryGetValue(r.Segment, out RouteRow cur) || Newer(r, cur)) bySpot[r.Segment] = r;
+        }
 
         var list = new JsonArray();
         foreach (RouteRow r in bySpot.Values.OrderByDescending(x => x.Community).ThenBy(x => x.Category).ThenBy(x => x.Name))
         {
-            if (!r.Community && r.Runs == 0) continue;
+            if (!r.Community && r.Runs == 0 && (r.Sent.Length == 0 || !ran.Contains(r.Segment))) continue;
             list.Add(new JsonObject
             {
                 ["id"] = r.Segment, ["name"] = r.Name, ["category"] = r.Category, ["community"] = r.Community,
@@ -474,16 +532,20 @@ public sealed class Runs
 
     /// The runners' spots for the plugin's "Website spots" list (Data/SiteSpots):
     /// not the community ones (every runner has those), timed ones only.
-    public string SpotsText()
+    /// `asker` (T-1321): the asking game's runner id; a spot of theirs from
+    /// another linked install carries it as its owner, as BoardText's rows do.
+    public string SpotsText(string asker = null)
     {
         var list = new List<SiteSpot>();
+        var persons = _store.Persons();
+        string me = Store.PersonOf(persons, asker);
         foreach (JsonObject s in Spots())
         {
             if (s["community"].GetValue<bool>() || !s["timed"].GetValue<bool>()) continue;
             list.Add(new SiteSpot
             {
                 Id = s["id"].GetValue<string>(), Name = s["name"].GetValue<string>(), By = s["by"]?.GetValue<string>() ?? "",
-                Owner = s["owner"]?.GetValue<string>() ?? "",
+                Owner = s["owner"]?.GetValue<string>() is { } o ? (me != null && Store.PersonOf(persons, o) == me ? asker : o) : "",
                 Runs = s["runs"].GetValue<int>(), Best = s["best"] is null ? float.NaN : (float)s["best"].GetValue<double>(),
             });
         }
@@ -685,7 +747,7 @@ public sealed class Runs
 
     private sealed class RouteRow
     {
-        public string Segment, Route, Name, Category, Block, FirstSeen, LastRun, By, Owner;
+        public string Segment, Route, Name, Category, Block, FirstSeen, LastRun, By, Owner, Sent = "";
         public bool Community;
         public int Runs, Runners;
         public float Best = float.NaN;
@@ -703,10 +765,13 @@ public sealed class Runs
         public Attempt AsAttempt() => new Attempt { Duration = Duration, Splits = Splits, Completed = true };
     }
 
-    /// The current route: a community one, else the one run most recently.
+    /// The current route: a community one, else the one the owner sent last
+    /// (T-1321: a run on an older copy must not bring the old zones back),
+    /// else the one run most recently.
     private static bool Newer(RouteRow a, RouteRow b)
     {
         if (a.Community != b.Community) return a.Community;
+        if (a.Sent != b.Sent) return string.CompareOrdinal(a.Sent, b.Sent) > 0;
         return string.CompareOrdinal(a.LastRun ?? a.FirstSeen, b.LastRun ?? b.FirstSeen) > 0;
     }
 
@@ -720,7 +785,7 @@ SELECT r.segment_id, r.route, r.name, r.category, r.block, r.community, r.first_
        COUNT(DISTINCT COALESCE((SELECT 'src:' || l.src_id FROM src_links l JOIN runners p ON p.id = l.runner_id
                                 WHERE l.runner_id = x.runner_id AND p.banned = 0), x.runner_id)), MIN(x.duration), MAX(x.uploaded),
        COALESCE((SELECT o.runner_name FROM runs o WHERE o.runner_id = r.owner AND o.held = 0 ORDER BY o.id DESC LIMIT 1),
-                (SELECT n.name FROM runners n WHERE n.id = r.owner), ''), r.owner
+                (SELECT n.name FROM runners n WHERE n.id = r.owner), ''), r.owner, r.sent
 FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.route AND x.hidden = 0 AND x.held = 0
 " + (segmentId != null ? "WHERE r.segment_id = $s " : "") + "GROUP BY r.segment_id, r.route";
         if (segmentId != null) cmd.Parameters.AddWithValue("$s", segmentId);
@@ -734,7 +799,7 @@ FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.ro
                 Runs = rd.GetInt32(7), Runners = rd.GetInt32(8),
                 Best = rd.IsDBNull(9) ? float.NaN : (float)rd.GetDouble(9),
                 LastRun = rd.IsDBNull(10) ? null : rd.GetString(10),
-                By = rd.GetString(11), Owner = rd.IsDBNull(12) ? "" : rd.GetString(12),
+                By = rd.GetString(11), Owner = rd.IsDBNull(12) ? "" : rd.GetString(12), Sent = rd.GetString(13),
             });
         return list;
     }

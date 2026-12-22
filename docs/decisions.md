@@ -344,7 +344,10 @@ first" - `next` takes harness tasks ahead of the tool (`FIRST_AREAS`).
   sends only what the runner explicitly sends, so a shared spot is never a
   half-edit. The editor has no Save or Reload button (author, 2026-10-10:
   the file always matches the editor); a write waits 1 s after the last
-  edit, at most 5 s while a value is dragged.
+  edit, at most 5 s while a value is dragged. *(The website half changed
+  2026-12-22: a spot already shared follows its maker's finished edits,
+  see "Online spots update by themselves"; one never shared still stays
+  here.)*
 - **Deleting a spot here never deletes it online** (author, 2026-10-09,
   T-0265): the local Delete and *Delete from the website* are separate;
   the owner can add their spot back from the site, edit it and upload
@@ -3113,10 +3116,11 @@ savings will be huge").
   size. The tracks that came with the replays of 2026-12-22 are written live
   too (`Data/ReplayLines`, T-1282; `Data/SceneLines`, T-1292), a thing's end
   once everything before it is. Dense made-up data with a line of every kind,
-  Mono 6.8: the finish takes 1.3 ms after 2 minutes, 1.6 after 30, 3.0 after
+  Mono 6.8: the finish takes 1.4 ms after 2 minutes, 1.3 after 30, 2.3 after
   two hours (written at the finish, on .NET 8: 32 ms, 530 ms, 2.4 s), 0.006
-  ms a frame at 60 a second. Their numbers keep the zeros at the end (always
-  three decimals): the text is longer, the packed file smaller (thrown
+  ms a frame at 60 a second. Their numbers keep the zeros at the end (each
+  field a fixed count of decimals, `RunText.Fixed`; only a weapon upgrade's
+  place and a prompt's bar size drop them): the text is longer, the packed file smaller (thrown
   things by half, bodies' poses and screen by a third or more). A new
   list must stay as it is too, or be held back so (`Data/AttemptLines`,
   which writes every run, live or at once).
@@ -3125,6 +3129,16 @@ savings will be huge").
   a frame at 250 a second, 8 ms at the finish against 750 for writing the
   text alone. Buildings add to the finish: 3 ms with 200 logs, 15 with 1,500,
   about 60 at the cap. A run under 20 s is saved as text first, as before.
+- **Dropping an old run's recording reads no file** (T-1236): after each
+  finish the runs outside the kept ones lose their recording (T-0915), in the
+  finish's frame. That read the old run's file; once files were packed it
+  unpacked it: 40 ms and 5.9 MB of garbage for a 31 s fight, 76 ms and
+  11 MB for 79 s (Mono 6.8), growing with the run. The file is now written
+  from the attempt in memory: under 1 ms, 25 KB. The PC saw a collection
+  at 6 of 9 finishes with the packed files (9b5b2790); that this was the
+  cause is not proved in game yet. At the finish the packed parts are written
+  to disk and into the upload queue one by one, not joined in one more block
+  (sending, later, still joins them).
 - **In parts** (`Data/RunParts`, "FORUNPK" 2): header, recording, performance
   summary, each packed by itself. So the upload changes the runner's id or
   leaves the summary out without unpacking the rest, and is queued as
@@ -3628,6 +3642,18 @@ finish counts as a new best.
   go on in the clock's first frame; a RESTART pressed during the wait
   still places everything; ESC during the wait.
 
+## The finish screen's keys (author, 2026-12-22, project chat, T-1295)
+
+- **A key watches the run just completed**, beside the restart and hide keys
+  (author): `run.resultsWatch`, F9 by default, the practice file's, the same
+  WATCH as an attempt's on the Practice tab. The build thread's calls: F9
+  (free in the game's maps and ours); no key after a run from a checkpoint,
+  which is never saved and has no WATCH anywhere; watching cancels an
+  auto-restart that is waiting.
+- **No buttons on the finish screen** (author: "ugly" legacy buttons on ESC):
+  the key caps stay with the pause menu open, where the keys work. Copy link
+  went with them; F4 opens the run's page.
+
 ## Run lines at the feet (author, 2026-12-22, project chat)
 
 "Run lines should be drawn at the feet rather than the middle of the
@@ -3664,3 +3690,104 @@ depth-writing pass as walls).
   (they were its since T-0786): they play whole with Views off, as WATCH is on
   TIMES and ONLINE. The build thread's reading of "I wanted to showcase
   replays, but I had views disabled", easy to turn round.
+
+## Answers 2026-12-22 (project thread: the Views filter, T-1066)
+
+- **The collider filter is worked in freecam, not on Views > WORLD**
+  (author, on mock `docs/mocks/T-1066.html` rev 2: "moving it all into the
+  free cam ... having like the largest drawn and hidden lists in the free
+  cam version of the menu. Sort of like we have the edit HUD overlay ...
+  a lot more centralized and easier to manage. And then we can just keep
+  the views tab for just toggling it on and off"). Views > WORLD keeps
+  the MOVE and SHOW switches; the filter rows and the two lists go to a
+  panel in freecam / noclip. He likes the aim design ("I do like the free
+  cam design. I think it's kind of neat"). Drawn in rev 3; the build waits
+  for his yes on it.
+- **The filter is its own mode, opened from Views, not hidden behind
+  freecam** (author, on rev 3, 2026-12-22 15:14 UTC: "it's going to be
+  confusing hiding the world filtering behind the FreeCam. So it still
+  needs to be available as like a separate option, similar to the zone
+  editor. When configuring timed spots"). Views > WORLD gets a `Filter`
+  row that opens the flying view with the panel open; TAB in freecam /
+  noclip stays as the short way in. Rev 4 draws it and is the mock the
+  build follows ("once that's all addressed, the stuff that I've mentioned,
+  you can go ahead and build the filter mock"): no further review.
+- **CLEAR ALL and scrolling lists** (same message: "how it looks like when
+  there's a lot of filtered options and maybe a button to clear all. And a
+  way to potentially scroll through"). HIDDEN carries its count and CLEAR
+  ALL; a long list scrolls inside the panel.
+- **Shading for colliders and triggers** (same message: "some sort of
+  shading on collisions and triggers, because sometimes the boxes are kind
+  of out of proportionately large. And it's hard to see exactly where they
+  line up with the actual game terrain"). A `Shading` strength in the
+  panel: a see-through fill in the shape's colour, cut off where scenery
+  is in front, so the line where a box meets the ground shows.
+- **Nested shapes: NEXT** (his question: a big cube with tiny cubes in it,
+  keep the big one and hide the small ones or the other way round). The
+  thread's answer, built: the crosshair takes the nearest shape; MOUSE 3
+  NEXT steps to the shape behind it along the crosshair and round again; a
+  shape the camera is inside is not in front of it; HIDE takes only the lit
+  one.
+- **The thread's calls in the build, not the author's word** (forest-ux
+  and the checker, 2026-12-22; his to change): opening the filter with
+  Colliders and Triggers both off switches Colliders on (they are off at
+  every launch, and the panel would open on nothing); Views' `Filter` row
+  shows `N HIDDEN` while a filter is left on (it hides shapes on foot
+  too); CLEAR ALL also removes names typed on the Developer tab; the lists
+  show 4 and 6 rows before they scroll, so a full panel ends above the key
+  row; the fill is always cut off by scenery, whatever Behind scenery says.
+- **No ONLY** (author: "kind of a useless extra feature when you can just
+  filter out one item anyways"). Cut from the mock, never built.
+- **WORLD's PREVIEW goes** (author: "the preview is kind of redundant
+  because you're always going to sort of suck at making a preview ...
+  they're just really bad in terms of showing how things are really going
+  to look in practice"). The live world in freecam is the preview. This
+  narrows *Views previews live* (2026-12-14) for WORLD. Open, his idea, not
+  decided: the other pages' previews as "a glass through to their real
+  game scene" (T-1003 is the task for the preview scene).
+
+## Answers 2026-12-19 / 22 (project thread: the website's UI pass, T-0961)
+
+Mock `docs/mocks/T-0961-site.html`; the build follows it once each page is accepted.
+
+- **The site's frame:** one header line (title, tabs RUNS / PRACTICE / COMPARE / INSTALL, account); RUNS is a list of categories and each board its own page; no subtext under a page title; a band always reaches the page's edge; no ALL difficulty; no "place when set" column (author, 2026-12-19).
+- **RUNS and PRACTICE stay two tabs with one search for both** (letters match in order, matched letters yellow, results under a band per kind), not one merged list (author, 2026-12-19).
+- **No file downloads on the site**: runs reach it by themselves, a runner handles no file (author, 2026-12-19).
+- **A spot's page:** one map for everyone, no background or layer options, no values panel; the replay bar is the tool's own minus what the site has not, its key row small under the bar; FULL SCREEN top right on the map, EXIT FULL SCREEN with its ESC cap in the same place; underground, the map follows the runner's layer and dims the rest (T-0965) (author, 2026-12-19).
+- **COMPARE stays for 1.0, as a retiming tool first** (replacing the moderators' retimers) and a comparison of videos second; frame rate, start, end and splits read automatically as far as that proves reliable - a server-side experiment the author judges afterwards (T-1279) (author, 2026-12-21 / 22).
+- **Directions on the site are paths and lists, not sentences:** where something is in the game reads as key, tab, row; features are bullets; no text that assumes the runner already knows (author, 2026-12-22: the sentence form "reads AI coded").
+- **INSTALL** has no ModAPI restart step: the installer is to place the patcher (T-1280). No big heading over a band of the same name, no link the footer already has (author, 2026-12-22).
+- **A runner's name** is the Steam name, or the speedrun.com name once linked; a changed name is fine as long as it stays tied to the same runner id (author, 2026-12-22).
+- **The site's tables, one standard** (author, 2026-12-22: "we should have a standardized ruling on tabulated data ... apply it everywhere"; the pass's reading of it, on top of *One spacing rule for table columns*): columns as that rule says (32 px gap, 16 on a phone); every column name in the band white at one size; every cell on the first line's baseline with the same space above and below; the name white, numbers (times, places, counts) white, words about the row (who, when) light grey, all data at one size; colour only with a meaning (yellow own, gold the best, green / red a delta, grey a rank number or a tag). In `tasks/notes/T-0961-tools/new.css` under *ONE TABLE STANDARD*.
+- **The site mock is accepted for the build** (author, 2026-12-22: "the frames are more or less fine ... we could go through a redesign again later"); not drawn: admin, COMPARE's detection (waits for T-1279).
+
+## Online spots update by themselves (author, 2026-12-22, project chat)
+
+"I thought we discussed automatic updating so that spots wouldn't need to
+be manually updated? ... the online spot is made by me, but I don't have an
+option here to delete it off of the website"; and "it mentioned it as a
+personal best although I already had a better time on this spot ... I can't
+find a way to view my last 5 attempts on this online spot." As built
+(T-1320, T-1321; the details are the build thread's):
+
+- **No UPDATE.** A downloaded copy follows the website (T-0983); the
+  runner's own spot sends its edits there once it is saved, left alone 10 s,
+  not open in EDIT or the zone editor and no clock runs. Only a spot already
+  on the website and theirs goes, only with sending on; an edit never puts a
+  spot there. This replaces the website half of 2026-10-10's "only gets what
+  is explicitly uploaded"; "never a half-edit" stands (the wait).
+- **A moved zone or start is a new version of the spot**: it is the one
+  listed and downloaded at once, with an empty board; the earlier times stay
+  under their own version (only the same route compares). A later run on an
+  older copy, the maker's other PC's too, does not bring the old zones or
+  name back. That PC's local spot stays the older one: deleted there,
+  DOWNLOAD brings the new one.
+- **DELETE ONLINE for its maker**, asked once. It takes the spot and its
+  runs off the website; the local spot stays. While other runners have runs
+  on it the website refuses (their times are not the maker's to delete; an
+  admin can), and a later run of its maker puts the spot back, both as before.
+- **The online best is the personal best** when it beats the runs saved on
+  this PC (a reinstall has none).
+- **ATTEMPTS beside TOP TIMES** for a spot that is here: LOCAL's TIMES page.
+- Answers to a click stand at the pane's foot and never move the tables;
+  what worked and shows is not said.

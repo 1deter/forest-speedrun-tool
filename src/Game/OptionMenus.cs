@@ -23,6 +23,10 @@ namespace ForestOverlay.Game
     // The arrows' colliders stay on (no collider member of theirs is
     // confirmed): a press where a switched-off arrow is, is taken and
     // does nothing (OnHiddenArrow).
+    // Its collider is about half as high as the bar and ends 5% short of it
+    // (189.66 x 20.62 under 200 x 40): WidenGrip makes it the bar's length
+    // (and 4% left of it) by the row's height, so a press anywhere there is the game's own
+    // click and drag (T-1294, author: hard to grab).
     // NOT YET PROVED LIVE (forest-tester): that a disabled NGUI widget
     // stops drawing and the game re-enables none of them.
     // SLIDERS (T-0996): the game's 11 UISlider rows keep the game's slider
@@ -99,6 +103,8 @@ namespace ForestOverlay.Game
             public GameSliders.Spec Spec;
             public float Default = float.NaN;    // the game's default tick across the bar, once read
             public bool DefaultRead;
+            public BoxCollider Grip;             // the slider's own collider (what NGUI's click hits)
+            public Vector3 GripCenter, GripSize; // as the game made it, put back on Uninstall
         }
 
         private static readonly List<SliderRow> Sliders = new List<SliderRow>();
@@ -147,7 +153,7 @@ namespace ForestOverlay.Game
             {
                 // the module stopped drawing: the game's own row titles show (and its ON / OFF choices); drawing again renames them
                 _titlesOn = alive;
-                if (!alive) { for (int i = 0; i < Rows.Count; i++) { RestoreTitle(Rows[i]); Rows[i].LastSeen = null; } UnboostSwatch(); FreeTintArt(); ShowGamePieces(); }
+                if (!alive) { for (int i = 0; i < Rows.Count; i++) { RestoreTitle(Rows[i]); Rows[i].LastSeen = null; } RestoreGrips(); UnboostSwatch(); FreeTintArt(); ShowGamePieces(); }
             }
             return alive;
         }
@@ -238,7 +244,7 @@ namespace ForestOverlay.Game
             FreeTintArt();
             ShowGamePieces();
             Rows.Clear();
-            Sliders.Clear();
+            ClearSliders();
             OpenShut();
         }
 
@@ -266,7 +272,7 @@ namespace ForestOverlay.Game
             ShowGamePieces();
             _menu = __instance as Component;
             Rows.Clear();
-            Sliders.Clear();
+            ClearSliders();
             _rowsTried = -100;
             _pending = -1;
         }
@@ -279,7 +285,7 @@ namespace ForestOverlay.Game
             FreeTintArt();
             ShowGamePieces();
             Rows.Clear();
-            Sliders.Clear();
+            ClearSliders();
             _pending = -1;
         }
 
@@ -349,7 +355,7 @@ namespace ForestOverlay.Game
         // The menu's UISlider rows (T-0996): one per known setting (GameSliders.Find), the game's pieces named once.
         private static void FindSliders()
         {
-            Sliders.Clear();
+            ClearSliders();
             if (_sliderType == null || _sliderValue == null || _spriteType == null) return;
             Component[] all = _menu.GetComponentsInChildren(_sliderType, true);
             string names = "";
@@ -381,6 +387,8 @@ namespace ForestOverlay.Game
                 Component[] v = ValueTexts(holder);
                 for (int k = 0; k < v.Length; k++) pieces.Add(v[k]);
                 s.Pieces = pieces.ToArray();
+                s.Grip = all[a].GetComponent<BoxCollider>();
+                if (s.Grip != null) { s.GripCenter = s.Grip.center; s.GripSize = s.Grip.size; }
                 Sliders.Add(s);
                 names += (names.Length > 0 ? ", " : "") + spec.Key;
             }
@@ -422,6 +430,71 @@ namespace ForestOverlay.Game
             if (!SliderShown(i) || Sliders[i].Box == null) return false;
             Camera cam = Cam();
             return cam != null && RectOf(cam, Sliders[i].Box, out box);
+        }
+
+        /// The area over row i's bar that takes a press, IMGUI pixels: the row lights there.
+        public static bool SliderGrip(int i, out Rect grip)
+        {
+            Rect bar, box;
+            grip = new Rect();
+            if (!SliderBar(i, out bar)) return false;
+            if (!SliderBox(i, out box)) box = bar;
+            float x0, x1, y0, y1;
+            GameSliders.Grip(bar.x, bar.xMax, bar.y, bar.yMax, box.y, box.yMax, out x0, out x1, out y0, out y1);
+            grip = new Rect(x0, y0, x1 - x0, y1 - y0);
+            return true;
+        }
+
+        /// The same area as the game's own collider of the slider (T-1294). Called while the row is drawn: a page's
+        /// places are only right once it shows; written when it differs.
+        public static void WidenGrip(int i)
+        {
+            if (!SliderShown(i)) return;
+            SliderRow s = Sliders[i];
+            if (s.Grip == null) return;
+            try
+            {
+                Vector3[] b = _getCorners(s.Bar);   // bottom left, top left, top right, bottom right
+                if (b == null || b.Length < 4) return;
+                Transform t = s.Grip.transform;
+                Vector3 b0 = t.InverseTransformPoint(b[0]), b2 = t.InverseTransformPoint(b[2]);
+                Vector3 r0 = b0, r2 = b2;
+                Vector3[] r = s.Box == null ? null : _getCorners(s.Box);
+                if (r != null && r.Length > 3) { r0 = t.InverseTransformPoint(r[0]); r2 = t.InverseTransformPoint(r[2]); }
+                float x0, x1, y0, y1;
+                GameSliders.Grip(b0.x, b2.x, b0.y, b2.y, r0.y, r2.y, out x0, out x1, out y0, out y1);
+                if (x1 - x0 < 1f || y1 - y0 < 1f) return;   // not laid out yet
+                Vector3 centre = new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, s.GripCenter.z);
+                Vector3 size = new Vector3(x1 - x0, y1 - y0, s.GripSize.z);
+                if ((s.Grip.center - centre).sqrMagnitude < 0.01f && (s.Grip.size - size).sqrMagnitude < 0.01f) return;
+                s.Grip.center = centre;
+                s.Grip.size = size;
+                if (_gripSaid) return;
+                _gripSaid = true;
+                _log.LogInfo("OptionMenus: a slider takes a press anywhere over its bar: " + s.Spec.Key + " " +
+                             s.GripSize.x.ToString("0") + " x " + s.GripSize.y.ToString("0") + " -> " + size.x.ToString("0") + " x " + size.y.ToString("0") + " (first of the menu's sliders).");
+            }
+            catch (Exception ex)
+            {
+                s.Grip = null;   // the game's own area stays for this row
+                _log.LogWarning("OptionMenus: could not widen " + s.Spec.Key + "'s slider: " + ex.Message);
+            }
+        }
+
+        private static bool _gripSaid;
+
+        private static void ClearSliders() { RestoreGrips(); Sliders.Clear(); }
+
+        // The sliders' colliders as the game made them (Uninstall, the menu closing, the module gone).
+        private static void RestoreGrips()
+        {
+            for (int i = 0; i < Sliders.Count; i++)
+            {
+                SliderRow s = Sliders[i];
+                if (s.Grip == null) continue;
+                s.Grip.center = s.GripCenter;
+                s.Grip.size = s.GripSize;
+            }
         }
 
         /// The game's default tick across the bar (0..1) read from its defaultTop sprite, else the table's; NaN for none.

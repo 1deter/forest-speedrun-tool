@@ -260,13 +260,11 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void OnlineActionFollowsWhatIsHere()
+        public void DownloadIsForASpotThatIsNotHere()
         {
-            Assert.Equal(OnlineAction.Download, OnlineSpots.ActionFor(false, false, false));
-            Assert.Equal(OnlineAction.Update, OnlineSpots.ActionFor(true, false, false));   // a read-only copy is here
-            Assert.Equal(OnlineAction.None, OnlineSpots.ActionFor(false, true, false));     // another runner's id in the own list
-            Assert.Equal(OnlineAction.Update, OnlineSpots.ActionFor(false, true, true));    // the runner's own spot
-            Assert.Equal(OnlineAction.Download, OnlineSpots.ActionFor(false, false, true)); // ... its local copy deleted
+            Assert.True(OnlineSpots.CanDownload(false, false));
+            Assert.False(OnlineSpots.CanDownload(true, false));   // a read-only copy is here
+            Assert.False(OnlineSpots.CanDownload(false, true));   // the runner's own spot
         }
 
         [Fact]
