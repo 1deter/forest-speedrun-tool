@@ -3377,6 +3377,24 @@ tasks/notes/pc-2026-12-22-il/health-dial.md.
 - The dial is off while `HudGui.GuiCamC` is (`CheckHudState`, only when called:
   pause menu, book, sleep, cutscenes, death) or `ToggleableHud` (SHOW HUD).
 
+## What a night's picture goes by (2026-12-22)
+
+IL; read live by tester-3 on a88d7165 at clock 153.456, replay (`TimeOfDay`
+held at 87.5, only the light override at the run's time) against live.
+
+- **The moon's direction** follows `TimeOfDay`, not the light override
+  (`TheForestAtmosphere.Update`): live (0.447, -0.895, 0), in the replay flat,
+  (0.999, 0.044, 0). Grass 38.9 against 16.2. That the moon does it is not
+  proved by a switch.
+- **Exposure:** `ImageEffectOptimizer.Update` eases `postExposure` (3 s) to
+  `PlayerPreferences.GammaCavesAndNight` when `Clock.Dark` or in a cave, else
+  to `GammaWorldAndDay`: 2.5 and 2.3 on that PC.
+- **The moon's strength:** every 10 s `ChangeMoonLight` rolls the private
+  `MoonBrightness` (0.65 to 1), and `MoonLightIntensity` goes there by 0.01 a
+  second. Small: 38.9 against 36.9.
+- `Clock.GoDark` / `GoLight` switch `NightTimeSfx` / `DayTimeSfx`; a cave
+  entered sets `Clock.Dark`, and the next `Clock.Update` goes by the time again.
+
 ## What moves, burns and breaks (IL, 2026-12-22, not proved live)
 
 Read for the replays (T-1211 to T-1215; used by `Game/PartTable`). The full

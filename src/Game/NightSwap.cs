@@ -12,8 +12,7 @@ namespace ForestOverlay.Game
     // Game/SkyStage). The clock must not leave the part of the day the replay
     // began in: spawns, sleep and a new day hang on it. But three things that
     // are only seen or heard go by it too, so a night watched by day came out
-    // a third too dark (IL: tasks/notes/pc-2026-12-22-il/world-3-clock-weather.md; seen by
-    // the tester, the cause not yet proved live):
+    // too dark (docs/game-notes.md *What a night's picture goes by*):
     //
     //   TheForestAtmosphere.Update   turns the moon by TimeOfDay
     //   ImageEffectOptimizer.Update  the brightness option of night or day,
@@ -36,7 +35,7 @@ namespace ForestOverlay.Game
         private readonly ManualLogSource _log;
         private GameObject _nightSound, _daySound;
         private bool _nightWas, _dayWas;
-        private int _sounds;                       // what plays: 0 = the game's own, 1 = day, 2 = night
+        private bool _sounds;                      // the run's play, not the game's own
 
         public NightSwap(ManualLogSource log) { _log = log; }
 
@@ -58,22 +57,23 @@ namespace ForestOverlay.Game
         {
             _want = want;
             _on = true;
-            int sounds = SkyClock.Dark(want) ? 2 : 1;
-            if (sounds == _sounds || _nightSound == null || _daySound == null) return;
-            _sounds = sounds;
-            _nightSound.SetActive(sounds == 2);
-            _daySound.SetActive(sounds == 1);
+            if (_nightSound == null || _daySound == null) return;
+            // Looked at each frame: a cave entered makes the game switch them by its own clock (IL, Clock.IsCave).
+            bool night = SkyClock.Dark(want);
+            _sounds = true;
+            if (_nightSound.activeSelf != night) _nightSound.SetActive(night);
+            if (_daySound.activeSelf == night) _daySound.SetActive(!night);
         }
 
         public void End()
         {
             _on = false;
-            if (_sounds != 0)
+            if (_sounds)
             {
                 if (_nightSound != null) _nightSound.SetActive(_nightWas);
                 if (_daySound != null) _daySound.SetActive(_dayWas);
             }
-            _sounds = 0;
+            _sounds = false;
             _nightSound = _daySound = null;
         }
 
