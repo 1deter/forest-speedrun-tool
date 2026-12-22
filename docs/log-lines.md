@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-301 prefixes from 1453 log calls.
+301 prefixes from 1464 log calls.
 
 ## `ActionRecorder`
 
@@ -1996,7 +1996,7 @@ Written by DeathReloadModule.cs; warning.
 ## `Recording`
 
 Meaning: The Runs tab's recordings (T-0344): Record (where it started), Done (why it stopped, length, positions, state samples, interactions, key and quick-slot changes, saved or not, what a frame of action reads cost in microseconds), Watch, Remove, how many are on file at launch, and the runner's pick of the replay bar's values.
-Written by PracticeRunModule.Recordings.cs; info.
+Written by PracticeRunModule.Recordings.cs, PracticeRunModule.ReplayWorld.cs; info.
 
 - info `Recording: <_recFiles.Count> recording(s) on file.`
 - info `Recording: done (<why>) - <..> s, <a.Samples.Count> position(s), <a.States.Count> state sample(s), <a.Events.Count> interaction(s), <keys> key change(s), <..> quick-slot change(s), <..>.`
@@ -2004,7 +2004,7 @@ Written by PracticeRunModule.Recordings.cs; info.
 - info `Recording: replay bar values <what> (<_valuesChosen.Count> shown).`
 - info `Recording: started at (<..>, <..>, <..>).`
 - info `Recording: stopped (<why>) - too short, nothing kept.`
-- info `Recording: watching <name>.`
+- info `Recording: watching <logName>.`
 
 ## `Releasing the body failed`
 
@@ -2054,11 +2054,13 @@ Written by BuildWatch.cs; info.
 ## `Replay camera`
 
 Meaning: The replay camera: on (which run, how many samples), off and why, or a view change.
-Written by PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs; info / warning.
+Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs; info / warning.
 
+- info `Replay camera: <menu>.`
 - info `Replay camera: off - <why>, at <..> s.`
 - info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
 - info `Replay camera: the overlay closed to the game.`
+- info `Replay camera: the runner's body hidden, <n> renderer(s).`
 - info `Replay camera: view <..>.`
 - warning `Replay camera: no copy of the player - <why>.`
 - info `Replay camera: split row seek to <..> s.`
@@ -2066,6 +2068,15 @@ Written by PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRun
 - info `Replay camera: actions not listed (<..>).`
 - info `Replay camera: bar seek to <..> s.`
 - info `Replay camera: cursor <..>.`
+- info `Replay camera: cave switch at <..> s to <..> - <..>.`
+- warning `Replay camera: did not start after the restore.`
+- info `Replay camera: endgame at <..> s - <..>.`
+- info `Replay camera: not put back - <..>.`
+- info `Replay camera: playing in the world as it is - <why>.`
+- info `Replay camera: put back <..>.`
+- info `Replay camera: restoring the start state of '<spot.Id>' before playing, from <..>.`
+- info `Replay camera: start restored, <..>.`
+- warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
 
 ## `Restart`
 

@@ -103,17 +103,10 @@ namespace ForestOverlay.Game
         public static string CaveLabel(string id)
         {
             int at = Array.IndexOf(CaveIds, id);
-            return at >= 0 ? CaveLabels[at] : null;
+            return at >= 0 ? EventNames.CaveLabels[at] : null;
         }
 
         private static readonly string[] CaveIds = EventNames.Caves;
-        private static readonly string[] CaveLabels =
-        {
-            "Cave 1 - Dead Cave", "Cave 2 - Hanging Cave", "Cave 3 - Wet Cave", "Cave 4 - Baby Cave",
-            "Cave 5 - Submerged Cave", "Cave 6 - Lawyer Cave", "Cave 7 - Chasm Cave", "Cave 8 - Sinkhole Cave",
-            "Cave 9 - Ledge Cave", "Cave 10 - Waterfall Cave", "Hell Cave", "Snow Cave",
-            "Underwater Cave 1 (blueprint cave)", "Underwater Cave 2 (blueprint cave)", "Underwater Cave 3 (blueprint cave)",
-        };
 
         private readonly ManualLogSource _log;
         private bool _resolved;
@@ -578,8 +571,8 @@ namespace ForestOverlay.Game
             if (e == CaveExit) return "Left any cave";
             for (int i = 0; i < CaveIds.Length; i++)
             {
-                if (e == CaveEnter + "-" + CaveIds[i]) return "Entered " + CaveLabels[i];
-                if (e == CaveExit + "-" + CaveIds[i]) return "Left " + CaveLabels[i];
+                if (e == CaveEnter + "-" + CaveIds[i]) return "Entered " + EventNames.CaveLabels[i];
+                if (e == CaveExit + "-" + CaveIds[i]) return "Left " + EventNames.CaveLabels[i];
             }
 
             if (e == Passenger) return "Found a passenger (any)";

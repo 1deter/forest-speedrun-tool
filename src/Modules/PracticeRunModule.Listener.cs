@@ -19,7 +19,7 @@ namespace ForestOverlay.Modules
         bool IRunTimerListener.NotRunnersRun { get { return TasRun; } }
         // The camera is ticked before the timer reads this, so the frame it
         // ends is the triggers' (the old order: camera, then the frame).
-        bool IRunTimerListener.SuspendTriggers { get { TickCameraOnce(); return _camOn; } }
+        bool IRunTimerListener.SuspendTriggers { get { TickCameraOnce(); return _camOn || Time.frameCount <= _quietUntil; } }
 
         private int _camTickFrame = -1;
 

@@ -69,6 +69,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/PathfindingWatch.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PickupKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerHold.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PlayerBodyHide.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerKeep.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BuildingPieceReader.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayBuildings.cs" />
@@ -122,6 +123,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/PaintSet.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayLabels.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayMarks.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ReplayWorld.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ResetPlan.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/StaggerPlan.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/RunLineRules.cs" />
