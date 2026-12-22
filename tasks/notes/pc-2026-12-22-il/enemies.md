@@ -348,15 +348,23 @@ data: `EventDescription.isOneshot` on each path settles it.
   `mutantTypeSetup.removeFromSpawnAndExplode()` (public, on the root). It
   leaves the spawner's `allMembers`, takes it out of `activeBabies`, lowers
   `amount_baby`, and despawns from pool `enemies` (destroys it if it is not
-  from the pool). Despite the name it makes no explosion or ragdoll. If it
-  was the last member it also calls `updateSpawnManagers` (not read).
+  from the pool). Despite the name it makes no explosion or ragdoll.
+- **Trap, for cannibals too: taking out the last member destroys the
+  spawner.** Both `removeFromSpawn` calls then run `updateSpawnManagers`:
+  `Destroy(spawner.gameObject)`, `mutantController.numActiveSpawns` one down,
+  after day 1 also that kind's `numActive...Spawns` and the spawn manager's
+  `desired...` / `offset...` (not for babies), and the next wave in horde
+  mode. A restore that needs the spawner must not empty it this way: put the
+  new ones in first, or use the plain `Despawn` below and set `allMembers`
+  and the amounts itself.
 - `removeFromSpawn()` does the same **without** despawning, and ignores a
   second call for 15 s. A plain `Despawn` clears the lists (`OnDespawned`)
   but leaves `amount_baby` and `allMembers` as they were.
 - **Death:** `EnemyHealth.Die()`: sound, `removeFromSpawn`, ragdoll thrown
   from the attacker, despawn. If it is on fire it stops after
-  `removeFromSpawn`; the rest then comes from its FSM or animation (not
-  traced).
+  `removeFromSpawn`; ragdoll and despawn are then in
+  `babyAnimEvents.enableRagDoll`, which nothing in code calls by name, so
+  expect an animation event at the end of the burning clip.
 - **Boss's babies:** `creepyAnimEvents.birthLeft` / `birthRight` do
   `Instantiate(babySpawnPrefab)` and list that object in
   `girlMutantAiManager.spawnedBabies`. A spawner with `bossBabySpawn` marks
@@ -367,8 +375,6 @@ data: `EventDescription.isOneshot` on each path settles it.
   `mutantScriptSetup.pmCombat.FsmStates` names on a live baby, and which of
   `pmBrain`, `pmSleep`, `pmEncounter`, `pmMotor` are null.
 
-## Not read (for a fresh thread)
+## Not read
 
-- `mutantBabyAnimatorControl` and `mutantTypeSetup.updateSpawnManagers`.
-- Who finishes a burning baby's death (callers of
-  `creepyAnimEvents.enableRagDoll`).
+- `mutantBabyAnimatorControl` (movement and idle choice of a baby).
