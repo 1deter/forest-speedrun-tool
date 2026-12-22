@@ -79,6 +79,22 @@ namespace ForestOverlay.Modules
 
         private int _labHold;   // raised when something else moves the runner: HoldForLab lets go
 
+        /// A WATCH with no start state to restore, whose run began in another cave state than the
+        /// runner's (tester-1, 2026-12-22: a cave run watched from the surface played under the
+        /// open sky): the held runner goes to the run's first place in its cave state, as a Go
+        /// moves them (cave, area, fall), so the cave's walls come in around the replay. Nothing
+        /// is armed; the replay puts the runner back after. Says what was done, for the log line.
+        public string PlaceForReplay(Vector3 at, float yaw, CaveState cave)
+        {
+            string did, fall;
+            if (!MovePlayer(at, yaw, Ctx.Bridge.GetLookPitch(), cave.Cave, true, out did, out fall, true)) return "no player ref";
+            // The move reads the cave state off the terrain's height; the run's own state wins.
+            if (!CaveNow().Same(cave)) did += (did.Length > 0 ? ", " : "") + SwitchCave(cave);
+            if (fall.Length > 0) did += (did.Length > 0 ? ", " : "") + fall;
+            return "at (" + at.x.ToString("0.0") + ", " + at.y.ToString("0.0") + ", " + at.z.ToString("0.0") + "), " +
+                   CaveNow().Describe() + (did.Length > 0 ? " - " + did : "");
+        }
+
         /// The held items, read before a replay closes a view or restores (I-0353).
         public List<int> HandsNow() { return _savestates == null ? null : _savestates.HandsNow(); }
 

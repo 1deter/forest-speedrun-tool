@@ -507,7 +507,12 @@ concept before changing its feature. Where the code lives:
   (`Game/GameHudLines`, T-1130), and there is no harm while watching, and
   no healing: damage is skipped, as in noclip (T-1100, T-1181). A recording with no
   spot, a spot with no start state and a run
-  spot (its start loads the game's save; T-1099) play in the world as it is.
+  spot (its start loads the game's save; T-1099) play in the world as it is,
+  but in the cave state the run began in: when that is not the runner's, the
+  held runner goes to the run's first place in it, the caves follow the run
+  and the runner is put back after (T-1302). In a cave the camera waits up to
+  10 s for the cave's walls around the held runner (`AreaReport.CavePiecesNear`,
+  the count steady for 0.5 s), after a restore too (T-1302).
   At the title screen there is no world (T-0974): WATCH of a spot with a start
   state loads the game through it, as a restart from the title does, and the
   camera comes on once in game; any of those three is refused there ("load a

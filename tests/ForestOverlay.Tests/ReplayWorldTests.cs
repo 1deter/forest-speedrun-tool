@@ -130,5 +130,25 @@ namespace ForestOverlay.Tests
         {
             Assert.True(CapturedAreas.HadEndgame(ReplayWorld.LabAreas));
         }
+
+        [Fact]
+        public void A_run_with_no_start_state_begins_in_the_cave_its_spot_or_track_says()
+        {
+            // The spot's cave first, whatever the track says.
+            CaveState s = ReplayWorld.StartOf("cave06", InAndOut, false);
+            Assert.True(s.InCave);
+            Assert.Equal("cave06", s.Cave);
+            // A track that enters a cave first began outside.
+            Assert.False(ReplayWorld.StartOf("", InAndOut, false).InCave);
+            // A track that leaves a cave first began in it.
+            var outFirst = new List<RunEvent> { E(2f, "rope-grab", ""), E(5f, "cave-exit", "Cave 5 - Submerged Cave") };
+            CaveState o = ReplayWorld.StartOf("", outFirst, false);
+            Assert.True(o.InCave);
+            Assert.Equal(EventNames.CaveIdOf("Cave 5 - Submerged Cave"), o.Cave);
+            // No cave events: under the ground is a cave with no number, else the surface.
+            Assert.True(ReplayWorld.StartOf("", new List<RunEvent>(), true).InCave);
+            Assert.Equal("", ReplayWorld.StartOf("", null, true).Cave);
+            Assert.False(ReplayWorld.StartOf(null, null, false).InCave);
+        }
     }
 }

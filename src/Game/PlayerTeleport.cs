@@ -318,6 +318,14 @@ namespace ForestOverlay.Game
 
         /// Call BEFORE moving the player to `destination`. Returns what was
         /// done, for the status line.
+        /// `p` lies under the terrain as a cave floor does: the test SyncCaveState makes for a
+        /// teleport from the surface (more than 6 m under the terrain's height).
+        public static bool UnderGround(Vector3 p)
+        {
+            Terrain terrain = Terrain.activeTerrain;
+            return terrain != null && terrain.SampleHeight(p) - p.y > 6f;
+        }
+
         public static string SyncCaveState(this GameBridge bridge, Vector3 destination)
         {
             ResolveCave(bridge.Log);
