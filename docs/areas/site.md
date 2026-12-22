@@ -33,6 +33,9 @@ packs).
   `pages.<name> = { tab, wide, old, open(parts) }` - `tab` = the header word
   lit, `wide` = the 1560 px page, `parts` = the path after the name.
   `notFound()` is the one page for missing and private.
+  Back, Forward and reload return to the place the reader left (kept as `y`
+  in the history entry, gone to once the rows are there); a page does nothing
+  for it.
 - `style.css` is the accepted mock's stylesheet with the mock's class names
   (tokens, bands, **one table standard**: decisions.md *The site's tables, one
   standard*). Draw a page with the mock's own markup; a new rule only when
