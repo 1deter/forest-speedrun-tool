@@ -50,6 +50,31 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void UnfinishedRunsOfTheRouteJoinTheAttemptsAsUnfinished()
+        {
+            var t = new DateTime(2026, 12, 22, 19, 0, 0, DateTimeKind.Utc);
+            var list = new List<UnfinishedAttempt>
+            {
+                new UnfinishedAttempt { StartedUtc = t, Route = "r1", Duration = 12.5f, Splits = new[] { 4f } },
+                new UnfinishedAttempt { StartedUtc = t.AddMinutes(1), Route = "", Duration = 3f },
+                new UnfinishedAttempt { StartedUtc = t.AddMinutes(2), Route = "old", Duration = 9f },
+                null,
+            };
+            var into = new List<Attempt> { new Attempt { Completed = true } };
+            OwnRuns.AddUnfinished(list, "r1", into);
+            Assert.Equal(3, into.Count);                  // the finished one, then the two on this route
+            Assert.False(into[1].Completed);
+            Assert.Equal(t, into[1].RecordedUtc);
+            Assert.Equal(12.5f, into[1].Duration);
+            Assert.Equal(new[] { 4f }, into[1].Splits);
+            Assert.NotSame(list[0].Splits, into[1].Splits);
+            Assert.Equal(0, into[1].Samples.Count);      // no recording: never kept, never watched
+            Assert.Equal(t.AddMinutes(1), into[2].RecordedUtc);
+            OwnRuns.AddUnfinished(null, "r1", into);
+            Assert.Equal(3, into.Count);
+        }
+
+        [Fact]
         public void FooterKeepsNewSpotForThePressThatEndedTheFind()
         {
             Assert.True(SpotFind.FooterMakesSpot(true, false, true));    // typing
