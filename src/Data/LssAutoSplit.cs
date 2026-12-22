@@ -378,7 +378,7 @@ namespace ForestOverlay.Data
             }
         }
 
-        /// A restore is still putting its items back in the hands (T-1285): what
+        /// A restore is still putting its items back in the hands (T-1340): what
         /// the watched items read now is taken as it is, nothing splits. A held
         /// item coming back is no first pickup and no change.
         public void Absorb(IItemCounts items)

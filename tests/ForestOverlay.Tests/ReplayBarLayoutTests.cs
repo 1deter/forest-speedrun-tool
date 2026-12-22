@@ -47,6 +47,7 @@ namespace ForestOverlay.Tests
         [InlineData(1920, 1080)]
         [InlineData(1366, 768)]
         [InlineData(1024, 768)]
+        [InlineData(800, 768)]
         public void Speed_never_meets_the_right_group(int w, int h)
         {
             foreach (bool hints in new[] { true, false })
@@ -65,9 +66,9 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void At_4_3_the_right_group_takes_its_own_row()
+        public void On_a_narrow_screen_the_right_group_takes_its_own_row()
         {
-            ReplayBarLayout b = Bar(1024, 768, true, "PLACED STICK \u00d73", "0.25\u00d7");
+            ReplayBarLayout b = Bar(800, 768, true, "PLACED STICK \u00d73", "0.25\u00d7");
             Assert.True(b.TwoRows);
             Assert.True(b.Caps);   // back on its own row, where they fit
         }
@@ -78,13 +79,13 @@ namespace ForestOverlay.Tests
             // A right group that fits only without its caps: one row, no caps.
             ReplayBarLayout b = new ReplayBarLayout { S = 1f, Left = 0f, Right = 1000f, ClockW = 100f, TotalW = 100f, SpeedWordW = 60f, SpeedW = 40f, ViewCapW = 30f };
             for (int i = 0; i < 3; i++) { b.ShowW[i] = 40f; b.ShowCapW[i] = 30f; }
-            for (int i = 0; i < b.ViewW.Length; i++) b.ViewW[i] = 47f;
-            // without caps: 3*40 + 2*22 + 26 + 3*47 + 2*22 = 375 -> starts 625; with: + 4 * 40 = 535 -> 465
+            for (int i = 0; i < b.ViewW.Length; i++) b.ViewW[i] = 81f;
+            // without caps: 3*40 + 2*22 + 26 + 2*81 + 22 = 374 -> starts 626; with: + 4 * 40 = 534 -> 466
             // SPEED centred: (1000 - 108) / 2 = 446 .. 554
             b.Place();
             Assert.False(b.TwoRows);
             Assert.False(b.Caps);
-            Assert.Equal(625f, b.RightX);
+            Assert.Equal(626f, b.RightX);
         }
 
         [Fact]
@@ -120,11 +121,11 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void The_views_are_first_person_third_person_and_the_free_cam()
+        public void The_views_are_the_player_and_the_free_cam()
         {
-            Assert.Equal(new[] { "FIRST PERSON", "THIRD PERSON", "FREE" }, ReplayBar.ViewWords);
-            for (int i = 0; i < ReplayBar.ViewWords.Length; i++)
-                Assert.Equal(ReplayBar.ViewWords[i].ToLowerInvariant(), ReplayCamera.Label((ReplayView)i));   // the log's word
+            Assert.Equal(new[] { "PLAYER", "FREE CAM" }, ReplayBar.ViewWords);
+            foreach (ReplayView v in System.Enum.GetValues(typeof(ReplayView)))
+                Assert.Equal(v == ReplayView.Free ? "FREE CAM" : "PLAYER", ReplayBar.ViewWords[ReplayBar.WordOf(v)]);
         }
     }
 }

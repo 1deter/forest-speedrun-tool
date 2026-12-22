@@ -75,7 +75,7 @@ namespace ForestOverlay.Data
         private static readonly string[] RowOrder =
         {
             "practice.goToSpot", "run.startNewGame", "run.abort", "run.manualSplit", "run.cycleComparison",
-            "run.resultsToggle", "run.resultsWebsite",
+            "run.resultsWatch", "run.resultsToggle", "run.resultsWebsite",
             "run.showTimer", "timer.free.startStop", "timer.free.reset", "timer.free.split", "timer.free.undoSplit",
             "panel.main", "ui.toggleAll", "ui.toggleInfo", "panel.search",
             // OVERLAY TABS in the tab row's order (Data/TabOrders, T-0888: they ran in reverse)
@@ -115,6 +115,7 @@ namespace ForestOverlay.Data
                 case KeyModes.Zone: return ZoneEditor;
                 case KeyModes.Replay: return Replay;
                 case KeyModes.Fly: return Fly;
+                case KeyModes.View: return Fly;   // read while flying freecam / noclip (T-1066)
             }
             if (id.StartsWith("paint.", StringComparison.Ordinal)) return practice ? Paint : Other;
             if (id.StartsWith("timer.", StringComparison.Ordinal) || id == "run.showTimer") return Timer;
@@ -151,6 +152,7 @@ namespace ForestOverlay.Data
             "replay.pause", "replay.back", "replay.forward", "replay.back5", "replay.forward5", "replay.frameBack", "replay.frameForward",
             "replay.slower", "replay.faster", "replay.view", "replay.splits", "replay.inputs", "replay.actions", "replay.cursor",
             "fly.forward", "fly.back", "fly.left", "fly.right", "fly.down", "fly.up", "fly.fast", "fly.slow",
+            "view.hide", "view.undo", "view.next", "view.panel",
             "live.stop", "live.click", "live.done", "live.reply",
         };
         private static readonly string[] LabelTexts =
@@ -165,6 +167,7 @@ namespace ForestOverlay.Data
             "Pause", "Back 1 s", "Forward 1 s", "Back 5 s", "Forward 5 s", "Back a frame", "Forward a frame",
             "Slower", "Faster", "Next view", "Splits", "Inputs", "Actions", "Cursor",
             "Forward", "Back", "Left", "Right", "Down", "Up", "Fast", "Slow",
+            "Hide shape", "Undo hide", "Next shape behind", "Filter panel",
             "Live: stop", "Live: click steps", "Live: answer", "Live: reply",   // the Dev build's live-session keys (T-0888): short as the rest
         };
 

@@ -5,20 +5,25 @@ alloc	src/Plugin.cs	Logger.LogError("OnGUI() threw, HUD disabled: " + ex);
 findall	src/Core/UiFont.cs	Object[] all = Resources.FindObjectsOfTypeAll(typeof(Font));
 findall	src/Game/ActorReplica.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(Material));
 findall	src/Game/ActorReplica.cs	UnityEngine.Object[] all = setup != null ? Resources.FindObjectsOfTypeAll(setup) : new UnityEngine.Object[0];
+findall	src/Game/BagStage.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(Mesh));
+findall	src/Game/BodyLookCopy.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(T));
 findall	src/Game/BodyStage.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(t);
 findall	src/Game/DrawingsReader.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(_type);
 findall	src/Game/InventoryReader.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(t);
 findall	src/Game/LoadingLook.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(Font));
 findall	src/Game/LoadingLook.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(Texture2D));
+findall	src/Game/LoosePrefabs.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(type);
 findall	src/Game/MemoryCensus.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(MonoBehaviour));
 findall	src/Game/MemoryCensus.cs	try { all = Resources.FindObjectsOfTypeAll(typeof(UnityEngine.Object)); }
 findall	src/Game/NatureGuideReader.cs	try { found = Resources.FindObjectsOfTypeAll(_hostType); }
 findall	src/Game/ObjectProbe.cs	? Resources.FindObjectsOfTypeAll(t)
 findall	src/Game/ObjectProbe.cs	? Resources.FindObjectsOfTypeAll(typeof(GameObject))
 findall	src/Game/ObjectProbe.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(GameObject));
+findall	src/Game/PartStage.cs	if (!_loaded.TryGetValue(t, out all)) _loaded[t] = all = Resources.FindObjectsOfTypeAll(t);
 findall	src/Game/PerfPatches.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(t);
 findall	src/Game/PerfPatches.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(t);
 findall	src/Game/PickupKeeper.cs	UnityEngine.Object[] all = pickUp != null ? Resources.FindObjectsOfTypeAll(pickUp) : new UnityEngine.Object[0];
+findall	src/Game/PromptStage.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(_icon);
 findall	src/Game/RenderProbe.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(Light));
 findall	src/Game/RenderProbe.cs	UnityEngine.Object[] mats = Resources.FindObjectsOfTypeAll(typeof(Material));
 findall	src/Game/RenderProbe.cs	UnityEngine.Object[] mats = Resources.FindObjectsOfTypeAll(typeof(Material));
@@ -50,6 +55,7 @@ registry	src/Modules/DebugViewModule.cs	if (MenuRows.TickRow(0f, ref y, cw, k, F
 registry	src/Modules/DebugViewModule.cs	if (MenuRows.TickRow(0f, ref y, cw, k, NoclipText, NoclipOn, !NoclipOn && (_practice == null || !_practice.CanGoTo), false)) ToggleNoclip();
 registry	src/Modules/DebugViewModule.cs	if (MenuRows.TickRow(0f, ref y, cw, k, WireText, _wireOn)) SetWireframe(!_wireOn);
 registry	src/Modules/DebugViewModule.cs	if (MenuRows.TickRow(0f, ref y, w, MenuRows.DenseRow, _perfLabels[i], _perf.IsOn(i))) _perf.Toggle(i);
+registry	src/Modules/DebugViewModule.cs	if (_blockers != null && MenuRows.TickRow(0f, ref y, cw, k, BlackBoxesText, _blockers.HiddenOn)) _blockers.SetHidden(!_blockers.HiddenOn);
 registry	src/Modules/DebugViewModule.cs	int behind = MenuRows.Choice(0f, ref y, cw, k, BehindText, BehindWords, _draw.Occlude ? 0 : 1, false);
 registry	src/Modules/PracticeModule.Edit.cs	if (MenuRows.TickRow(0f, ref y, cw, k, OnSiteText, on))
 registry	src/Modules/PracticeModule.Edit.cs	if (MenuRows.TickRow(Ind, ref y, cw - Ind, k, HiddenText, hidden))

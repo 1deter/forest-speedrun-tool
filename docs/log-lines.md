@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-316 prefixes from 1586 log calls.
+333 prefixes from 1705 log calls.
 
 ## `ActionRecorder`
 
@@ -122,6 +122,16 @@ Written by CaveBlockers.cs, CaveBlockersModule.cs; info / warning.
 - warning `Black boxes: could not hide them (<..>: <ex.Message>).`
 - info `Black boxes: hidden <took> (<CaveBlockers.Hidden> in all).`
 - info `Black boxes: shown again (<..>).`
+
+## `Body look`
+
+Meaning: A replay's clothes, armour, blood and wounds (T-1184): how much the run recorded, and what of it the copy or this game does not have; a warning says why the watcher's look stays.
+Written by BodyLook.cs, BodyLookCopy.cs; info / warning.
+
+- warning `Body look: not recorded until the next load (<..> <ex.Message>).`
+- info `Body look: <track.Parts.Count> parts, <track.Keys.Count> changes and <track.Skin.Count> skin changes in the run<..>.`
+- warning `Body look: the clothes' bones were not found; another top may sit wrong.`
+- warning `Body look: the copy keeps the watcher's (<..> <ex.Message>).`
 
 ## `Book after a reset`
 
@@ -452,6 +462,13 @@ Written by BepLog.cs, AttemptStore.cs; info / warning.
 - warning `<message>` *(declared)*
 - warning `Could not read unfinished attempts: <ex.Message>`
 
+## `Could not save`
+
+Meaning: a finished run could not be written packed (the reason follows): it is written as text in the same moment, so the time is kept (T-1234).
+Written by AttemptStore.cs; warning.
+
+- warning `Could not save <..> packed, writing its text: <ex.Message>`
+
 ## `Could not save attempt`
 
 Meaning: Writing a finished attempt to disk failed.
@@ -507,10 +524,11 @@ Written by AttemptStore.cs; warning.
 
 ## `Cursor`
 
-Meaning: The game's mouse-lock members found by reflection (startup).
+Meaning: The game's mouse-lock members found by reflection (startup); a mouse we locked for a flown view given back to the title or an open game menu (T-1293).
 Written by CursorController.cs; info.
 
 - info `Cursor: IsMouseLocked:<..> LockMouse:<..> UnLockMouse:<..>`
+- info `Cursor: the mouse is the game menu's again after a flown view.`
 
 ## `CursorShield`
 
@@ -581,7 +599,7 @@ Written by DeathModule.cs, DeathReloadModule.cs; info / warning.
 Meaning: Deleting a run or spot on the site (the runner's button - a delete in the Practice tab stays local, T-0265): sent, or the HTTP answer.
 Written by RunUploadModule.cs; info / warning.
 
-- info `Delete: '<segment.Id>' on <baseUrl> - <..>: <text>`
+- info `Delete: '<segmentId>' on <baseUrl> - <..>: <text>`
 - warning `Delete: could not clear the upload queue of '<segmentId>': <ex.Message>`
 - warning `Delete: could not remove the old uploads/deletes.txt: <ex.Message>`
 - info `Delete: removed the old retry queue uploads/deletes.txt - Practice's Delete no longer deletes from the website.`
@@ -605,6 +623,14 @@ Written by DisplayModeOption.cs, DisplayModeModule.cs; info / warning.
 - info `Display mode: borderless windowed picked in the game's Options (was <..>).`
 - info `Display mode: the game is fullscreen - made windowed for borderless.`
 - info `Display mode: the game went fullscreen (Alt+Enter or a resolution change) - borderless off.`
+
+## `DriftKeeper`
+
+Meaning: Where rafts and log sleds stood could not be read at a capture; a Quick load leaves them where they are.
+Written by DriftKeeper.cs; warning.
+
+- warning `DriftKeeper: RaftPush._rb or UniqueIdentifier.Id not found - rafts are not kept.`
+- warning `DriftKeeper: capture failed: <ex.Message>`
 
 ## `Dump failed`
 
@@ -944,6 +970,17 @@ Written by HeldFx.cs, HeldFxCopy.cs, HeldSound.cs; info / warning.
 - info `Held lights: <track.Parts.Count> parts and <track.Keys.Count> changes in the run, <..>`
 - warning `Held lights: no fire to show on <live.name>.`
 - warning `Held lights: the sound <path> did not start (<..>).`
+
+## `Held things`
+
+Meaning: What the things in the hands show in a replay (T-1218): how many of their own animations, map changes and films the run has, and what was not found on the copy; a warning at the start of a run names the members of the game that are missing.
+Written by HeldView.cs, HeldViewCopy.cs; info / warning.
+
+- warning `Held things: not found, so what they show may not be recorded:<missing>.`
+- warning `Held things: what they show is not recorded until the next load (<..> <ex.Message>).`
+- info `Held things: <_moving.Count> of <track.Clips.Count> animated, <track.Maps.Count> changes of the map, <track.Films.Count> of the film<..>.`
+- warning `Held things: the copy's show nothing of the run's (<..> <ex.Message>).`
+- warning `Held things: the film <path> was not found.`
 
 ## `Hide behind walls`
 
@@ -1617,11 +1654,13 @@ Written by OptionMenus.cs; info / warning.
 - info `OptionMenus: <n> settings of the game's option menu are dropdowns; their value text, hidden while drawn: <..>.`
 - info `OptionMenus: <r.Name> has no Bwd / Fwd arrow found, its look is left to the game.`
 - info `OptionMenus: <s.Spec.Key> default tick read at <..> across the bar (the table has <..>).`
+- info `OptionMenus: a slider takes a press anywhere over its bar: <s.Spec.Key> <..> x <..> -> <..> x <..> (first of the menu's sliders).`
 - warning `OptionMenus: could not open a row: <ex.Message>`
 - warning `OptionMenus: could not patch the game's option menu: <ex.Message>`
 - warning `OptionMenus: could not read the option menu's rows: <ex.Message>`
 - warning `OptionMenus: could not rename <r.Name>: <ex.Message>`
 - warning `OptionMenus: could not set <..>: <ex.Message>` (x2)
+- warning `OptionMenus: could not widen <s.Spec.Key>'s slider: <ex.Message>`
 - info `OptionMenus: ghost tint colours read (<rgb.Length>).`
 - info `OptionMenus: ghost tint swatch raised x<OptionRows.SwatchBoost> (<now> -> <..>).`
 - warning `OptionMenus: reading the ghost tint colours failed: <ex.Message>`
@@ -1885,7 +1924,7 @@ Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Time
 - info `Practice: checkpoint <s.Checkpoints.Count> added to '<s.Name>'.`
 - info `Practice: group picked - '<to>'<..> on '<s.Name>'.`
 - info `Practice: made '<s.Id>' here from the find line ('<name>').`
-- info `Practice: ONLINE - <..> '<e.Spot.Id>'.`
+- info `Practice: ONLINE - download '<e.Spot.Id>'.`
 - info `Practice: ONLINE - picked '<e.Spot.Id>'<..>.`
 - info `Practice: <..> the attempt of <..> on '<s.Id>'.`
 - info `Practice: cleared the times of '<s.Id>' (<n> attempt file(s) removed).`
@@ -1897,7 +1936,6 @@ Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Time
 - info `Practice: autosaved <names> to <..>.`
 - info `Practice: cave picked - <..> on '<s.Name>'.`
 - warning `Practice: clearing a deleted spot failed: <ex.Message>`
-- warning `Practice: clearing a replaced spot failed: <ex.Message>`
 - info `Practice: deleted '<gone.Id>' here<..>; any website copy stays.`
 - info `Practice: event picked - <t.EventName> (<..>)<..>.`
 - info `Practice: item <t.ItemId> fires on any change now (<..>)<..>.`
@@ -2071,6 +2109,7 @@ Meaning: The Runs tab's recordings (T-0344): Record (where it started), Done (wh
 Written by PracticeRunModule.Recordings.cs, PracticeRunModule.ReplayWorld.cs; info.
 
 - info `Recording: <_recFiles.Count> recording(s) on file.`
+- info `Recording: WATCH pressed on the finish screen.`
 - info `Recording: done (<why>) - <..> s, <a.Samples.Count> position(s), <a.States.Count> state sample(s), <a.Events.Count> interaction(s), <keys> key change(s), <..> quick-slot change(s), <..>.`
 - info `Recording: removed <..>`
 - info `Recording: replay bar values <what> (<_valuesChosen.Count> shown).`
@@ -2123,10 +2162,15 @@ Written by ActorCast.cs, ActorReader.cs, PracticeRunModule.Actors.cs, RunTimerMo
 
 - info `Replay actors: <_copies.Count> copy(ies) for <n> recorded actor(s) of <kinds.Count> kind(s), <..> ms<..>.`
 - warning `Replay actors: <Status>.`
+- info `Replay actors: <_gooseCtrls.Length> goose flock(s) found in this level.`
 - warning `Replay actors: a reading failed, nobody recorded this frame: <e.Message>`
 - warning `Replay actors: an actor could not be read and is left out: <e.Message>`
+- warning `Replay actors: birds and geese could not be bound: <e.Message>`
+- warning `Replay actors: birds could not be read, none is recorded: <e.Message>`
+- warning `Replay actors: geese could not be read, none is recorded: <e.Message>`
 - info `Replay actors: reading <Status>.`
 - info `Replay actors: reading animals:<..>.`
+- info `Replay actors: reading birds:<..> geese:<..>.`
 - warning `Replay actors: the animals' list could not be read, none is recorded: <e.Message>`
 - info `Replay actors: the boss is followed (<go.name>, health <..>).`
 - warning `Replay actors: a live enemy could not be frozen and is left in (the first: <notFrozen>).`
@@ -2146,10 +2190,23 @@ Written by BodyStage.cs, BodyWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 
 - info `Replay bodies: <set.Bodies.Count> recorded, <_copies.Count> copy(ies) of <_kinds.Count> kind(s), <..> ms<..>.`
 - warning `Replay bodies: '<b.Kind>' could not be read on: <..>: <e.Message>`
+- warning `Replay bodies: <MaxBodies> lay here before the run, <_missed> more are not in the replay.`
 - warning `Replay bodies: <MaxBodies> lie here already, a new one ('<..>') is not in the replay.`
 - info `Replay bodies: watching - <Status>.`
 - warning `Replay bodies: not shown, <what>: <..>: <e.Message>`
 - info `Replay bodies: the run recorded <done.Bodies.Bodies.Count> dead body(ies) in <done.Bodies.Keys> bone key(s).`
+
+## `Replay book`
+
+Meaning: The survival book in a replay (T-1193): its copy made, or why it is not shown.
+Written by BookStage.cs, PracticeRunModule.Props.cs; info / warning.
+
+- info `Replay book: copy made, <_parts.Length> renderer(s), <_words.Length> text(s), <..> change(s) recorded.`
+- warning `Replay book: not shown, <left> component(s) could not be removed.`
+- warning `Replay book: not shown, <why>.`
+- warning `Replay book: not shown, the run's book has other parts (<..>) than this one (<_on.Length>).`
+- warning `Replay book: the runner's cursor is not shown, <none>.`
+- warning `Replay book: not shown, <what>: <..>: <e.Message>`
 
 ## `Replay breaks`
 
@@ -2174,9 +2231,11 @@ Meaning: The replay camera: on (which run, how many samples), off and why, or a 
 Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Figure.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs, SavestateModule.cs; info / warning.
 
 - info `Replay camera: <menu>.`
+- info `Replay camera: <..>.`
 - info `Replay camera: off - <why>, at <..> s.`
-- info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
+- info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <..> screen change(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
 - info `Replay camera: the game's bottom-left lines off screen.`
+- info `Replay camera: the game's own key prompts hidden.`
 - info `Replay camera: the overlay closed to the game.`
 - info `Replay camera: the runner's body hidden, <n> renderer(s).`
 - info `Replay camera: view <..>.`
@@ -2188,17 +2247,19 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: cursor <..>.`
 - info `Replay camera: inputs not shown (none recorded).`
 - info `Replay camera: splits not shown (Timing is off).`
+- info `Replay camera: <..> after <..> s (<n> piece(s) near the runner).`
 - info `Replay camera: <book>.`
 - info `Replay camera: <menu>.`
 - info `Replay camera: at the start of '<s.Id>' - loaded from the title screen, no place to go back to.`
 - info `Replay camera: cancelled while the start loads - <why>.`
 - info `Replay camera: cave switch at <..> s to <..> - <..>.`
 - warning `Replay camera: did not start after the restore.`
+- warning `Replay camera: did not start.`
 - info `Replay camera: endgame at <..> s - <..>.`
 - warning `Replay camera: ending it for a restore failed: <..>: <e.Message>`
 - info `Replay camera: left where the start state puts you - no spawn point.`
 - info `Replay camera: not put back - <..>.`
-- info `Replay camera: not started - cancelled.`
+- info `Replay camera: not started - cancelled.` (x2)
 - warning `Replay camera: not started - still at the title screen (<..>).`
 - info `Replay camera: not started at the title screen - <why>; load a game first.`
 - info `Replay camera: playing in the world as it is - <why>.`
@@ -2208,38 +2269,128 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
 - info `Replay camera: stats as before - <..>.`
 - warning `Replay camera: stats not kept - <lost>.`
+- info `Replay camera: the run began <..>, the runner is <..> - held at its start <..>.`
+- info `Replay camera: the run of '<id>' <..>.`
+- info `Replay camera: the timer shows '<s.Id>' again (a Full load had let it go).`
+- info `Replay camera: waiting for the cave's walls (<n> piece(s) near the runner).`
 - info `Replay camera: hands put back - <note>.`
+
+## `Replay cards`
+
+Meaning: The game's cards over the inventory in a run and its replay (T-1281): which pieces the recorder found, how much was recorded, what the replay's copies have, or why they are not shown.
+Written by BagStage.cs, UiStage.cs, UiWatch.cs, RunTimerModule.Actors.cs; info / warning.
+
+- warning `Replay cards: not shown, <..>: <e.Message>`
+- warning `Replay cards: off, a frame failed: <..>: <e.Message>`
+- warning `Replay cards: not shown, not found in the game: its interface.`
+- warning `Replay cards: the picture '<s.Pic>' is not in the game here.`
+- info `Replay cards:<said> <_pictures.Count> item picture(s), <set.States.Count> state(s) in <set.Count> change(s).`
+- info `Replay cards: <..>.`
+- warning `Replay cards: off, a reading failed: <..>: <e.Message>`
+- info `Replay cards: the run recorded <done.Ui.States.Count> state(s) of <done.Ui.Widgets.Count> piece(s), <done.Ui.Count> change(s).`
+
+## `Replay dial`
+
+Meaning: The game's health dial in a replay (T-1219): how many of its pieces show the run's values, which this build has not, or why it is not recorded or not shown.
+Written by DialReader.cs, DialShow.cs, PracticeRunModule.Sky.cs; info / warning.
+
+- warning `Replay dial: not recorded, a reading failed: <..>: <e.Message>`
+- info `Replay dial: <_parts.Count> pieces show the run's values.`
+- warning `Replay dial: not found, left as they are:<missing>.`
+- warning `Replay dial: the watcher's own stays, <..>: <e.Message>`
+
+## `Replay inventory`
+
+Meaning: The inventory screen a run recorded and a replay shows (T-1291): how much was recorded, the copy a replay made of it (milliseconds, camera, parts and materials this game has not got), or why it is not shown.
+Written by BagStage.cs, BagWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+
+- warning `Replay inventory: <n> material(s) of the run are not loaded here (<missing>); those parts show in their own.`
+- info `Replay inventory: camera copied, field of view <..>, depth <..>, effects:<..>.`
+- info `Replay inventory: copy made in <..> ms, <_parts.Count> of <set.Parts.Count> recorded part(s)<..>, <set.Count> change(s).`
+- warning `Replay inventory: not shown, <why>.`
+- warning `Replay inventory: not shown, not found in the game: <..>.`
+- warning `Replay inventory: the runner's cursor is not shown, <none>.`
+- warning `Replay inventory: the watcher's shelter marks may show over it, the HUD's camera has no layer for them.`
+- warning `Replay inventory: off, a reading failed: <..>: <e.Message>`
+- warning `Replay inventory: off, a run held <BagTrack.MaxParts> parts.`
+- warning `Replay inventory: not shown, <what>: <..>: <e.Message>`
+- info `Replay inventory: the run recorded <done.Bag.Parts.Count> part(s) in <done.Bag.Names.Count> material(s), <done.Bag.Count> change(s).`
+
+## `Replay menus`
+
+Meaning: The book and the inventory of a run (T-1193, T-1194): what is watched, how many changes a run recorded, or why the reading stopped.
+Written by MenuWatch.cs, RunTimerModule.Actors.cs; info / warning.
+
+- info `Replay menus: <Status>.`
+- warning `Replay menus: off, a reading failed: <..>: <e.Message>`
+- info `Replay menus: the run recorded <done.Menus.Count> change(s): <..> of the view, <..> under the cursor, <..> on the mat, <..> in the book.`
+
+## `Replay parts`
+
+Meaning: Doors, lifts, what breaks, fires, traps, rides and cutscene props in a replay (T-1211 to T-1215): which kinds the recording watches, how many parts of a run are found here, or which one is not shown and why.
+Written by PartStage.cs, PartWatch.cs; info / warning.
+
+- warning `Replay parts: <what>.`
+- info `Replay parts: the run moved <_actors.Count> part(s) of the world, <here> found here now, <_standIns.Count> of its building(s) stand in<..>.`
+- info `Replay parts: <Status>.`
+- warning `Replay parts: something is missing from the recording, <..>: <e.Message>`
+
+## `Replay prompts`
+
+Meaning: The key prompts of a run (T-1192): what is watched, how many a run recorded, the icons WATCH can copy, or why none is shown.
+Written by PromptStage.cs, PromptWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+
+- info `Replay prompts: <set.Prompts.Count> recorded, <Models.Count> kind(s) of icon to copy<..>.`
+- warning `Replay prompts: <what>.`
+- warning `Replay prompts: not shown, not found in the game: <..><_missing>.`
+- warning `Replay prompts: not shown, the game has no icon to copy here.`
+- info `Replay prompts: <Status>.`
+- info `Replay prompts: <t.Name>.<name> is <..>, left out.`
+- warning `Replay prompts: one could not be read: <..>: <e.Message>`
+- warning `Replay prompts: not shown, <what>: <..>: <e.Message>`
+- info `Replay prompts: the run recorded <done.Prompts.Prompts.Count> key prompt(s) and <done.Prompts.HoldCount> hold(s).`
 
 ## `Replay props`
 
-Meaning: The bombs and explosions of a run (T-1190): what is watched, how many a run recorded, the copies a replay made of them, or why one is not shown.
+Meaning: What a run threw, shot, dropped or put down, and its explosions (T-1190, T-1195): what is watched, how many a run recorded, the copies a replay made of them, or why one is not shown.
 Written by PropStage.cs, PropWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
 
+- warning `Replay props: '<r.Kind>' had <o.Parts> part(s) in the run and its copy has <r.Parts>: shown as the prefab is, not as it changed.`
 - warning `Replay props: <..><kind>' is not shown, <why>.`
+- info `Replay props: <most> of '<kind>' are there at once, the newest <MaxCopies> are shown.`
 - info `Replay props: <set.Props.Count> thrown thing(s) and <set.Blasts.Count> explosion(s) recorded; made <things> and <blasts> copies.`
 - info `Replay props: copy made, <r.Report>.`
+- warning `Replay props: <MaxThings> things lie here already, a new one ('<root.name>') is not in the replay.`
 - info `Replay props: <Status>.`
-- warning `Replay props: reading failed, <Bombs.Count> bomb(s) dropped from the recording: <..>: <e.Message>`
+- warning `Replay props: reading failed, <Things.Count> thing(s) dropped from the recording: <..>: <e.Message>`
+- warning `Replay props: the run holds no more things or keys, the rest is not in the replay.`
 - warning `Replay props: not shown, <what>: <..>: <e.Message>`
 - info `Replay props: the run recorded <done.Props.Props.Count> thrown thing(s) in <done.Props.Keys> key(s) and <done.Props.Blasts.Count> explosion(s).`
 
 ## `Replay sky`
 
 Meaning: The time of day, weather and wind of a replay (T-1212): what is held as it starts, that all is the game's again at its end, or what was not found, failed or could not be put back; for a run, why its recording left something out.
-Written by SkyReader.cs, SkyStage.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
+Written by NightSwap.cs, SkyReader.cs, SkyStage.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
 
+- warning `Replay sky: a night may look too dark, not found:<missing>.`
+- warning `Replay sky: the watcher's own night or day sounds go on, not found:<..>.`
 - warning `Replay sky: not found, left out:<missing>.`
 - info `Replay sky: <..> (clock <..>, weather <..>, wind <..>, sway <..>).`
 - warning `Replay sky: not all put back:<failed>`
 - info `Replay sky: the clock, the weather and the wind are the game's again.`
+- warning `Replay sky: the moon keeps its own strength, TheForestAtmosphere.MoonBrightness not found.`
 - warning `Replay sky: stopped, a frame failed: <..>: <e.Message>`
 - warning `Replay sky: recording stopped, a reading failed: <..>: <e.Message>`
 
 ## `Replay sounds`
 
 Meaning: The sounds of a run (T-1196): whether the game's sounds are watched, how many a run recorded, how many its replay played.
-Written by SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+Written by HeldSounds.cs, SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
 
+- info `Replay sounds: of the held items' scripts not looked at: <none>.`
+- info `Replay sounds: the watcher's own <path> is paused.`
+- warning `Replay sounds: the watcher's own held items stay to be heard, the game's emitter is not as expected.`
+- warning `Replay sounds: the watcher's own held items stay to be heard: <..>: <..>`
 - info `Replay sounds: <set.Sounds.Count> recorded (<set.Names.Count> kinds, <_running.Count> that run on).`
 - info `Replay sounds: the replay ended - <_played> played<..>.`
 - info `Replay sounds: <Status>.`
@@ -2247,17 +2398,30 @@ Written by SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.cs, RunTimerMod
 - warning `Replay sounds: <SoundWatch.Failed> sound(s) of the run could not be read (the first: <SoundWatch.FirstFailure>).`
 - info `Replay sounds: the run recorded <done.Sounds.Sounds.Count> sound(s) of <done.Sounds.Names.Count> kinds.`
 
+## `Replay things`
+
+Meaning: Which of the game's ways to throw, shoot, drop or tear off a thing the run recorder hears of (once at the start; a name after "not found" is left out of replays), and the first one it failed to follow (T-1195).
+Written by ThrowWatch.cs; info / warning.
+
+- info `Replay things: <Status>.`
+- warning `Replay things: one could not be followed (the first): <..>: <e.Message>`
+
 ## `Replay world`
 
-Meaning: The game's own time under a replay (T-1216): it stands and runs with the replay from here, is let go at the end, or why the sounds or the time could not follow.
-Written by WorldPace.cs, RunTimerModule.World.cs; info / warning.
+Meaning: The world in a replay: the game's own time follows it and is let go at its end (T-1216); what the run took, cut and chopped, as recorded, found here and shown (T-1210), or why not.
+Written by WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
 
 - warning `Replay world: FMOD's setPaused not found - the sounds go on while a replay stands.`
 - info `Replay world: the game's time follows the replay (was x<..>).`
 - info `Replay world: the game's time is its own again (x<..>).`
 - warning `Replay world: the replay stopped answering - the game's time runs again.`
 - warning `Replay world: the sounds could not be <..>: <..>`
+- warning `Replay world: a chopped tree is shown as gone, <why>.`
+- info `Replay world: the run changed <pickups> pickup(s), <bushes> bush(es), <trees> tree(s); <found> found here now, <_trunks.Count> trunk(s) fall.<missing>`
+- info `Replay world: <Status>.`
+- warning `Replay world: the run's changes are not shown, <..>: <e.Message>`
 - info `Replay world: recording is off ([Runs] RecordWorld = false in the config file).`
+- info `Replay world: the run recorded <changes> change(s) and <parts> moving part(s) of the world.`
 
 ## `ReplayButtons`
 
@@ -2296,10 +2460,8 @@ Written by RunResultsModule.cs; info / warning.
 - info `Results panel: <_resRowsCfg.Value> splits shown.`
 - info `Results panel: <_result.Headline> - <_result.Verdict><..>`
 - info `Results panel: backdrop <..>%.`
-- info `Results panel: hidden (button).`
 - info `Results panel: no page to open - <why>`
 - info `Results panel: opened the run's page on the website.`
-- info `Results panel: the attempt's link copied.`
 - warning `Results panel: the run's page not opened - <ex.Message>`
 
 ## `Results panel moved to`
@@ -2354,6 +2516,7 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<done.AnchorLabel>': finished in <..> - <done.Splits.Length> split time(s) saved, runner '<done.RunnerName>' (<done.RunnerId>); load-removed <..> (<..>).`
 - info `Run '<done.AnchorLabel>': finished in <..> by a TAS replay (not saved).`
 - info `Run '<gone.Id>': <..> - the spot was deleted.`
+- warning `Run '<now.AnchorLabel>': packing it while it is played failed: <e.Message>`
 - info `Run '<s.Id>': clock started at control (frame <Time.frameCount>).`
 - info `Run '<s.Id>': timed by run mode (practice mode is off).`
 
@@ -2766,6 +2929,15 @@ Written by MemoryCensus.cs; info.
 - info `<..>` *(declared)* (x2)
 - info `<summary>` *(declared)*
 
+## `Screen effects`
+
+Meaning: The blood, frost, grey, water and shake on the runner's screen (T-1185): what a game update renamed, so a run no longer records or a replay shows it.
+Written by ScreenFx.cs; warning.
+
+- warning `Screen effects: <name> (<..> <ex.Message>).`
+- warning `Screen effects: not found after a game update, so neither recorded nor shown:<missing>`
+- warning `Screen effects: not recorded this session (<..> <ex.Message>).`
+
 ## `Segment load failed`
 
 Meaning: Loading the segments file failed.
@@ -2833,11 +3005,12 @@ Written by OverlayFeatures.cs, SettingsRegistry.cs, DeathModule.cs, InventoryToo
 
 ## `SetupHold`
 
-Meaning: Holding the game's cannibal family setup after a Full load: installed or why not.
+Meaning: Holding the game's cannibal family setup after a Full load: installed or why not. And each family setup that goes through outside the hold (the game's own or a restore's direct call): enemies placed before it are built anew (I-0382).
 Written by SetupHold.cs; info / warning.
 
 - warning `SetupHold: <Status>`
 - info `SetupHold: <Status>.`
+- info `SetupHold: a family setup went through (the game's, or a restore's own call)<..>.`
 
 ## `Shipped data`
 
@@ -2870,7 +3043,7 @@ Meaning: A spot's leaderboard from the site: runners to compare with, or why not
 Written by PracticeRunModule.Edit.cs, PracticeRunModule.Site.cs, PracticeRunModule.cs; info / warning.
 
 - info `Site board '<_boardKey>': Check now.`
-- info `Site board '<key>': <board.Count> runner(s), <_siteOthers.Count> to compare with.`
+- info `Site board '<key>': <board.Count> runner(s), <_siteOthers.Count> to compare with<..>.`
 - warning `Site board '<key>': <why>.`
 - info `Site board: runner picked - <..>.`
 
@@ -3091,6 +3264,13 @@ Written by TerrainDump.cs; info / warning.
 - info `Terrain dump: <summary>`
 - warning `Terrain dump: average of <tex.name> failed: <e.Message>`
 
+## `The packed copy of`
+
+Meaning: a run saved packed at its finish did not read back when it was checked afterwards: the run, still in memory, was written as text instead (T-1234).
+Written by AttemptStore.cs; warning.
+
+- warning `The packed copy of <..> does not read back (<p.Work.Error>): written as text.`
+
 ## `TheForest.Utils.Input not found`
 
 Meaning: The game's mouse-lock class was not found; direct Cursor writes are used.
@@ -3112,6 +3292,13 @@ Meaning: The nature guide's tick members found by reflection (startup).
 Written by NatureGuideReader.cs; info.
 
 - info `TickOffSystem bound. type:<..> animal:<..> item:<..> ticked:<..> tickGo:<..>`
+
+## `Timer`
+
+Meaning: The timer panel shows another spot for a WATCHed attempt (T-1284): the replay's spot, from your own attempts of it, while the timer keeps its own spot and run.
+Written by RunTimerModule.Splits.cs; info.
+
+- info `Timer: showing '<s.Id>' for the replay (<mine.Count> attempt(s) of yours<..>).`
 
 ## `TitleLine`
 
@@ -3337,7 +3524,9 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - warning `Upload: the runner could not be kept outside the game folder: <ex.Message>`
 - info `Upload: this PC's runner <k.RunnerId> is back - the config had none, the copy outside the game folder did.`
 - info `Upload: <..> is larger than <..> MB with its enemies, bodies, bombs and sounds (<..> KB) - sent without them (<..> KB); the saved run keeps them.`
+- warning `Upload: <name> - the website did not take the spot's changes: HTTP <code>, <..>.`
 - info `Upload: <name> -> <added> new, <existing> already on the site<..>.`
+- info `Upload: <name> -> the website has the spot's changes<..>.`
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`
 - info `Upload: <name> sent packed, <..> KB as <..> KB.`
@@ -3346,7 +3535,8 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - info `Upload: bridge <how> the one-time send question: <answer>.`
 - info `Upload: bridge <how> website uploads: <answer>.`
 - warning `Upload: cannot read <..>: <ex.Message>`
-- warning `Upload: could not queue a run of '<segment.Id>': <ex.Message>`
+- warning `Upload: could not queue a run of '<segment.Id>': <ex.Message>` (x2)
+- warning `Upload: could not queue the changes to '<segment.Id>': <ex.Message>`
 - warning `Upload: delete of this runner's runs not made: <..>.`
 - info `Upload: deleting this runner's runs and attempts from the website.`
 - info `Upload: no speedrun.com account linked - runs carry the typed name.`
@@ -3363,11 +3553,12 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - info `Upload: speedrun.com account linked - runs carry its name, <name>.`
 - info `Upload: speedrun.com account linked from the game's key - runs carry its name, <name>.`
 - warning `Upload: speedrun.com link not read: <..>.`
-- warning `Upload: start state not queued: <ex.Message>`
+- warning `Upload: start state not queued: <ex.Message>` (x2)
+- info `Upload: the changes to '<segment.Id>' queued for the website.`
 - info `Upload: the one-switch notice is on screen.`
 - warning `Upload: the random runner id <to> is taken on the website - made a new one.`
-- info `Upload: the site has no start state for '<b.Segment.Id>' - not sent: <why>.`
-- info `Upload: the site has no start state for '<b.Segment.Id>' - queued it.`
+- info `Upload: the site has no start state for '<segmentId>' - not sent: <why>.`
+- info `Upload: the site has no start state for '<segmentId>' - queued it.`
 - info `Upload: the website deleted <runs> runs and <attempts> attempts of this runner.`
 - info `Upload: the website moved this install's runs to its random runner id <to> (no longer Steam-based).`
 - info `Upload: this website takes no packed runs yet - sent as text until the game restarts.`
@@ -3375,6 +3566,32 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - warning `Upload: website sign-in not made: <..>.`
 - warning `Upload: website sign-in not opened - <ex.Message>`
 - info `Upload: website sign-in opened in the browser.`
+
+## `Views filter`
+
+Meaning: The shape filter of Views (T-1066): opened from Views > WORLD's Filter row or left, its panel opened or closed, which shape a click hid or brought back (its "owner / name" and its saved fragment) and how many are hidden so, CLEAR ALL, shading on / off.
+Written by DebugViewModule.cs; info / warning.
+
+- info `<..>` *(declared)*
+- warning `Views filter: <label> not hidden, its path cannot be a fragment.`
+- info `Views filter: <label> shown again, <_shapesHidden> shape(s) hidden.` (x2)
+- info `Views filter: Colliders switched on by <by> (nothing was drawn).`
+- info `Views filter: cleared, <n> hidden row(s) shown again.`
+- info `Views filter: hid <label> (<key>), <_shapesHidden> shape(s) hidden.`
+- info `Views filter: left (<why>)<..>`
+- info `Views filter: opened from Views<..>`
+- info `Views filter: panel closed (the UI is hidden).`
+- info `Views filter: shading <..>`
+
+## `Weapon upgrades`
+
+Meaning: The feathers, teeth and so on stuck on the weapon of a replay's copy (T-1189): how many the run put on it and what was not found; a warning says why the watcher's own stay.
+Written by HeldUpgrades.cs, HeldUpgradesCopy.cs; info / warning.
+
+- warning `Weapon upgrades: not found, so they may not be recorded:<missing>.`
+- warning `Weapon upgrades: not recorded until the next load (<..> <ex.Message>).`
+- info `Weapon upgrades: <made> pieces on <places.Count> weapon parts<..>.`
+- warning `Weapon upgrades: the copy keeps the watcher's (<..> <ex.Message>).`
 
 ## `WeatherKeeper`
 
@@ -3388,11 +3605,13 @@ Written by WeatherKeeper.cs; warning.
 ## `Website spots`
 
 Meaning: Spots from the website: added / updated, skipped with a reason, or the file not written.
-Written by CommunityModule.Detail.cs, CommunityModule.Website.cs; info / warning.
+Written by CommunityModule.Detail.cs, CommunityModule.OwnSend.cs, CommunityModule.Website.cs; info / warning.
 
 - info `Website spots: '<d.Id>' read - <board.Count> runner(s) on its board.`
 - warning `Website spots: board of '<d.Id>': <why>.`
 - warning `Website spots: detail '<d.Id>': <why>.`
+- warning `Website spots: changed-spots.txt not written: <ex.Message>`
+- warning `Website spots: changed-spots.txt unreadable: <ex.Message>`
 - warning `Website spots: '<entry.Spot.Id>': <why>.`
 - info `Website spots: <..> '<entry.Spot.Id>'<..>.`
 - warning `Website spots: <SiteSpots.SegmentFile> not written: <ex.Message>`
@@ -3400,9 +3619,7 @@ Written by CommunityModule.Detail.cs, CommunityModule.Website.cs; info / warning
 - info `Website spots: <list.Count> listed.`
 - warning `Website spots: asked for '<entry.Spot.Id>', got '<bundle.Segment.Id>'.`
 - warning `Website spots: list: <why>.`
-- info `Website spots: own '<entry.Spot.Id>' differs from the website's - Replace? asked.`
-- info `Website spots: own '<entry.Spot.Id>' is the same as the website's.`
-- info `Website spots: own '<incoming.Id>' <..>.`
+- info `Website spots: own '<incoming.Id>' added back<..>.`
 - info `Website spots: removed '<entry.Spot.Id>'.`
 
 ## `World dump`

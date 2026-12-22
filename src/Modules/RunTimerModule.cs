@@ -73,10 +73,9 @@ namespace ForestOverlay.Modules
         /// The replay camera plays the comparison (practice file; false without it).
         public bool ReplayCameraOn { get { return _l.ReplayCameraOn; } }
 
-        /// The results panel's Restart button: the practice file's F7, so only
+        /// The results panel's RESTART key: the practice file's F7, so only
         /// with it.
         public bool CanRestartSpot { get { return _l.CanRestartSpot; } }
-        public void RestartSpot() { _l.RestartSpot(); }
 
         /// The state machine: the clock, the start, the checkpoints, the end.
         public readonly RunTimer Run = new RunTimer();
@@ -211,6 +210,7 @@ namespace ForestOverlay.Modules
         {
             ItemCounter.Uninstall();
             ShutdownActors();
+            ShutdownWorld();
             Store.SwapReady();
         }
 
@@ -557,6 +557,27 @@ namespace ForestOverlay.Modules
             if (running) Ctx.Notice.Show(NoticeKind.Happened, "RUN ABORTED", (PlayerRef.AtTitleScreen ? "back at the title screen" : "the level unloaded") + ", kept as unfinished");
         }
 
+        private LiveRunPack _livePack;
+
+        /// The run being played is packed as it goes (T-1234); one that is not finished is dropped.
+        private void PackLive()
+        {
+            Attempt now = Run.Recorder.Current;
+            if (_livePack != null && !ReferenceEquals(_livePack.Run, now)) { _livePack.Drop(); _livePack = null; }
+            if (now == null || _l.NotRunnersRun || Run.ResumedFrom >= 0) return;
+            if (_livePack == null) _livePack = new LiveRunPack(now);
+            if (!_livePack.Waits) return;
+            double ms = PackPace.Take();
+            if (ms <= 0) return;
+            try { _livePack.Go(ms); }
+            catch (System.Exception e)
+            {
+                // Its text is written at the finish instead.
+                Ctx.Log.LogWarning("Run '" + now.AnchorLabel + "': packing it while it is played failed: " + e.Message);
+                _livePack.Fail();
+            }
+        }
+
         // ------------------------------------------------------------------
         public override void Tick()
         {
@@ -564,6 +585,8 @@ namespace ForestOverlay.Modules
             TickFree();
             TickActors();
             TickSounds();
+            TickWorld();
+            PackLive();
             if (Store.PackingWaits(PackPace.Free))   // the last saved runs, made small on disk (T-1231)
             {
                 double packMs = PackPace.Take();
@@ -649,7 +672,7 @@ namespace ForestOverlay.Modules
 
         /// Set by the practice file (PracticeRunModule): a restore is still putting
         /// its captured items back in the hands. Null in the run file alone, where
-        /// nothing restores (T-1285).
+        /// nothing restores (T-1340).
         public Func<bool> HandsSettling;
 
         private void RefreshTriggerInventory()
@@ -871,18 +894,23 @@ namespace ForestOverlay.Modules
             StampAttempt(done);
             AttachPerf(done);
             LogActors(done);
+            LogWorld(done);
             Attempts.Add(done);
             PlayedFinished += done.Duration;
-            string text;
-            Store.Save(done, out text);
-            if (_upload != null && Segment != null && text != null)
-                _upload.Enqueue(Segment, text, done.RunnerId, done.RunnerName);
+            string text = null;
+            RunParts parts = null;
+            LiveRunPack live = _livePack;
+            _livePack = null;
+            if (live == null || !ReferenceEquals(live.Run, done) || !live.Begun || !Store.Save(live, out parts)) Store.Save(done, out text);
+            if (_upload != null && Segment != null && (text != null || parts != null))
+                _upload.Enqueue(Segment, text, parts, done.RunnerId, done.RunnerName);
             FinishSplits(done);
             RunModeOutcome outcome = _finished != null ? _finished(Segment, done.Duration) : null;
             ShowResults(done, outcome);
 
             Attempt best = RunCompare.Best(Attempts);
-            bool isPb = ReferenceEquals(best, done);
+            // the stats are the ones from before this run, the runner's best on the website among them (T-1320)
+            bool isPb = ReferenceEquals(best, done) && (Stats == null || RunResults.BeatsPb(done.Duration, Stats.Pb));
 
             Status = "finished " + Format(done.Duration) + (isPb ? "   NEW BEST" : "");
             FinishSound(isPb ? UiSound.NewBest : UiSound.Finish);   // T-1055
@@ -906,6 +934,22 @@ namespace ForestOverlay.Modules
             }
             catch (System.Exception ex) { Ctx.Log.LogWarning("Upload: performance summary not made: " + ex.Message); }
             _perfSampler.End();
+        }
+
+        /// After a WATCH whose Full load start let the spot go (LeaveLevel), the runner is put back
+        /// where they stood: the spot is shown again as it was - its attempts, stats and last times
+        /// kept when they are the same spot's - and nothing is armed (T-1284). Only with no spot and no run.
+        public bool ShowSpotAgain(Segment s)
+        {
+            if (s == null || Segment != null || Run.Recorder.State != RunRecorder.RunState.Idle) return false;
+            if (!s.IsTimed || !Host.FeatureShown(ForestOverlay.Data.Feature.Timing)) return false;
+            Segment = s;
+            ArmedScene = SceneManager.GetActiveScene().buildIndex;   // this level is the spot's now: LeaveLevel leaves it
+            LoadAttemptsFor(s);
+            ArmedRoute = s.RouteFingerprint();
+            SelectReference();
+            ArmSplits();   // the same spot and route: the last times stay
+            return true;
         }
 
         public void LoadAttemptsFor(Segment s)
@@ -966,7 +1010,7 @@ namespace ForestOverlay.Modules
             {
                 case Reference.Best:
                 case Reference.BestSegments:   // no single attempt: race the PB's line
-                    ReferenceAttempt = RunCompare.Best(Attempts);
+                    ReferenceAttempt = OwnBest();
                     break;
                 case Reference.Last:
                     ReferenceAttempt = Attempts.Count > 0 ? Attempts[Attempts.Count - 1] : null;
@@ -980,9 +1024,17 @@ namespace ForestOverlay.Modules
                 case Reference.LiveSplit:   // times only: race your own PB's line
                 case Reference.Board:       // a board run: times only, likewise
 
-                    ReferenceAttempt = RunCompare.Best(Attempts);
+                    ReferenceAttempt = OwnBest();
                     break;
             }
+        }
+
+        /// The personal best's run: the best one saved on this PC, or the runner's own on the website
+        /// when that is faster (null until its file is here; the slower local line is not the PB's).
+        public Attempt OwnBest()
+        {
+            Attempt local = RunCompare.Best(Attempts), site;
+            return _l.SiteBestIsFaster(local, out site) ? site : local;
         }
 
         private Attempt NearestToAverage()

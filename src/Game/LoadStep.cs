@@ -124,7 +124,7 @@ namespace ForestOverlay.Game
 
         /// A load's inventory step has started, not ended, and will equip: the
         /// saved hands are not back yet (the timer's item-change splits wait for
-        /// it, T-1285). The step equips only while the inventory's
+        /// it, T-1340). The step equips only while the inventory's
         /// _equipmentSlotsIds is set (IL, docs/game-notes.md *Keeping the hands*);
         /// a restore that kept or put back the hands itself nulls it, and then a
         /// count that moves is the runner's.

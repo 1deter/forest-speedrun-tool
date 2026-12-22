@@ -6,7 +6,7 @@ using Xunit;
 
 namespace ForestOverlay.Tests
 {
-    // T-1285 (author, 2026-12-22): an item split is "any change of that
+    // T-1340 (author, 2026-12-22): an item split is "any change of that
     // item", a new spot's clock starts on the first input, and the Kind
     // lists have no ZONE and no KEY start. Old spots keep reading, writing
     // and firing as they did.

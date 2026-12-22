@@ -19,7 +19,7 @@ namespace ForestOverlay.Modules
     //   TIMED (tick)  Clock (FIRST INPUT / ITEM / EVENT), the checkpoints
     //   (ITEM / EVENT / KEY, a click opens one: its kind, its item or event,
     //   its split name, order, hide), End, + Checkpoint, Checkpoint states,
-    //   Zones (the world editor). T-1285 (author, 2026-12-22): a zone is
+    //   Zones (the world editor). T-1340 (author, 2026-12-22): a zone is
     //   drawn in the world editor and has no fields here, a new spot's clock
     //   starts on the first input, a start on the key is the free timer's,
     //   and an item split is the item alone (Data/TriggerKinds).

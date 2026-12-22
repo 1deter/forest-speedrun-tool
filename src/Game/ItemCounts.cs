@@ -9,7 +9,7 @@ namespace ForestOverlay.Game
     //
     // Live counts are the game's own count of an item, the held one
     // included (InventoryReader.OwnedCount: PlayerInventory.AmountOf(id,
-    // false)), asked once per item per frame. Before T-1285 they were summed
+    // false)), asked once per item per frame. Before T-1340 they were summed
     // from the inventory list, where an equipped item reads 0: taking an item
     // into the hands looked like losing one (author, 2026-12-22), and a
     // count only moved when the list was next re-read. The list is still the

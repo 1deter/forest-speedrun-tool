@@ -1,0 +1,160 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using UnityEngine;
+
+namespace ForestOverlay.Data
+{
+    /// What the runner's own screen showed at a moment. All zero = a clear
+    /// screen and a still camera.
+    public struct ScreenFxState
+    {
+        /// Blood on the screen and frost at its edges, 0..1 as the game counts them.
+        public float Blood, Frost;
+        /// The picture gone grey (low health); the eyes under a lake's water.
+        public bool Grey, InWater;
+        /// That water's surface (world height); 0 while not in it.
+        public float WaterLevel;
+        /// The camera's lean in degrees, and how far it was from its resting
+        /// place at the head, in its own frame (a hit, a blast).
+        public float Roll;
+        public Vector3 Shake;
+    }
+
+    public struct ScreenFxKey
+    {
+        public float T;
+        public ScreenFxState S;
+    }
+
+    // ------------------------------------------------------------------
+    // The effects on the runner's own screen in a run (T-1185, author
+    // 2026-12-22: "we want to preserve all of the relevant sound, visual and
+    // animation effects"): blood, frost, the grey of low health, the look
+    // under a lake's water, and the camera's shake. The shake's turn is in the
+    // look (`l|`); its lean and its shift from the head are here.
+    //
+    // Read with each position (30 Hz), written only when something moved; a
+    // reading lies on the straight line between two keys. Nothing yet = clear.
+    //
+    // Own lines in the .run, skipped by older readers and the site; what is
+    // zero at a line's end is left out:
+    //   sx|<t>|<flags: 1 grey, 2 in water>|<blood>|<frost>|<water level>|<roll>|<x>|<y>|<z>
+    // ------------------------------------------------------------------
+    public sealed class ScreenFxTrack
+    {
+        public const string Prefix = "sx";
+
+        /// Smaller moves are not written; the way back to nothing always is.
+        public const float LevelThreshold = 0.02f, WaterThreshold = 0.05f, RollThreshold = 0.25f, ShakeThreshold = 0.01f;
+
+        /// The camera's place from the head joint while nothing shakes it, in
+        /// its own frame (camFollowHead.offsetZ; measured live, T-0387).
+        public static readonly Vector3 Rest = new Vector3(0f, 0f, -0.05f);
+
+        public readonly List<ScreenFxKey> Keys = new List<ScreenFxKey>();
+
+        private ScreenFxState _last;      // as written
+        private float _lastRead = -1f;
+
+        // --- recording -------------------------------------------------------
+
+        /// True when a key was written.
+        public bool Add(float t, ScreenFxState s)
+        {
+            if (!s.InWater) s.WaterLevel = 0f;
+            s.Blood = Level(s.Blood, _last.Blood, LevelThreshold);
+            s.Frost = Level(s.Frost, _last.Frost, LevelThreshold);
+            s.WaterLevel = Level(s.WaterLevel, _last.WaterLevel, WaterThreshold);
+            s.Roll = Level(s.Roll, _last.Roll, RollThreshold);
+            // One place: all three when one moved.
+            float moved = (s.Shake - _last.Shake).sqrMagnitude;
+            if (float.IsNaN(moved) || float.IsInfinity(moved) || moved < ShakeThreshold * ShakeThreshold) s.Shake = _last.Shake;
+            if (s.Shake.sqrMagnitude < ShakeThreshold * ShakeThreshold) s.Shake = Vector3.zero;
+
+            float before = _lastRead;
+            _lastRead = t;
+            if (Same(s, _last)) return false;
+            // It stood still until the reading before: the change starts there, not at the last key.
+            if (before >= 0f && (Keys.Count == 0 || Keys[Keys.Count - 1].T < before)) Put(before, _last);
+            _last = s;
+            Put(t, s);
+            return true;
+        }
+
+        // `now`, or `last` while it has not moved enough. Next to nothing is nothing.
+        private static float Level(float now, float last, float threshold)
+        {
+            if (float.IsNaN(now) || float.IsInfinity(now)) return last;
+            if (Math.Abs(now) < threshold * 0.5f) return 0f;
+            return Math.Abs(now - last) < threshold ? last : now;
+        }
+
+        private static bool Same(ScreenFxState a, ScreenFxState b)
+        {
+            return a.Grey == b.Grey && a.InWater == b.InWater && a.Blood == b.Blood && a.Frost == b.Frost &&
+                   a.WaterLevel == b.WaterLevel && a.Roll == b.Roll &&
+                   a.Shake.x == b.Shake.x && a.Shake.y == b.Shake.y && a.Shake.z == b.Shake.z;
+        }
+
+        private void Put(float t, ScreenFxState s)
+        {
+            ScreenFxKey k;
+            k.T = t;
+            k.S = s;
+            Keys.Add(k);
+        }
+
+        // --- playback ----------------------------------------------------------
+
+        /// The screen at `t`; clear before the first key, the last one's after it.
+        public ScreenFxState At(float t)
+        {
+            int lo = 0, hi = Keys.Count;      // the first key after t
+            while (lo < hi)
+            {
+                int mid = (lo + hi) / 2;
+                if (Keys[mid].T <= t) lo = mid + 1; else hi = mid;
+            }
+            if (lo == 0) return default(ScreenFxState);
+            ScreenFxState a = Keys[lo - 1].S;
+            if (lo == Keys.Count) return a;
+            ScreenFxState b = Keys[lo].S;
+            float f = (t - Keys[lo - 1].T) / (Keys[lo].T - Keys[lo - 1].T);
+            a.Blood += (b.Blood - a.Blood) * f;
+            a.Frost += (b.Frost - a.Frost) * f;
+            a.Roll = ReplayCamera.Wrap180(ReplayCamera.LerpAngle(a.Roll, b.Roll, f));
+            a.Shake += (b.Shake - a.Shake) * f;
+            if (a.InWater && b.InWater) a.WaterLevel += (b.WaterLevel - a.WaterLevel) * f;
+            return a;
+        }
+
+        // --- the file ------------------------------------------------------------
+
+        /// A line of the file, split at '|'. A broken one, or one out of order, is left out.
+        public void Read(string[] p)
+        {
+            float t;
+            int flags;
+            if (p.Length < 3 || !Number(p[1], out t) || !int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out flags)) return;
+            if (Keys.Count > 0 && t <= Keys[Keys.Count - 1].T) return;
+            float[] v = new float[7];
+            for (int i = 0; i < v.Length && i + 3 < p.Length; i++) if (!Number(p[i + 3], out v[i])) return;
+            ScreenFxState s;
+            s.Grey = (flags & 1) != 0;
+            s.InWater = (flags & 2) != 0;
+            s.Blood = Math.Min(1f, Math.Max(0f, v[0]));
+            s.Frost = Math.Min(1f, Math.Max(0f, v[1]));
+            s.WaterLevel = v[2];
+            s.Roll = v[3];
+            s.Shake = new Vector3(v[4], v[5], v[6]);
+            Put(t, s);
+        }
+
+        private static bool Number(string s, out float v)
+        {
+            return float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v) && !float.IsNaN(v) && !float.IsInfinity(v);
+        }
+    }
+}

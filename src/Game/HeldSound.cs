@@ -30,7 +30,10 @@ namespace ForestOverlay.Game
             _create = _emitter.GetMethod("CreateStartOnAwakeEmitter", HeldFx.Any, null, new[] { typeof(Transform), typeof(string) }, null);
         }
 
-        /// The event the object's own emitter runs ; null without one.
+        /// False after a game update that lost it: burning things are then silent.
+        internal static bool CanStart { get { if (!_bound) Bind(); return _create != null && _path != null; } }
+
+        /// The event the object's own emitter runs; null without one.
         internal static string LoopOf(GameObject go)
         {
             if (!_bound) Bind();

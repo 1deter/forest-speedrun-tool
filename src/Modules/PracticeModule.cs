@@ -1393,6 +1393,12 @@ namespace ForestOverlay.Modules
             if (_page == SpotPage.Local && _stripReason && _stripText.text.Length > 0) _msgs[n++] = _stripText;
             if (_page == SpotPage.Local && _stripStatus.text.Length > 0) _msgs[n++] = _stripStatus;
             if (PracticeMock.ShowRunAnswer && _runs != null && _selected != null && ReferenceEquals(_runs.ArmedSegment, _selected) && _runs.RunAnswer.text.Length > 0) _msgs[n++] = _runs.RunAnswer;
+            if (_page == SpotPage.Online)
+            {
+                CommunityModule.WebEntry e = _community != null && _community.Online ? OnlineEntry(_onId) : null;
+                if (e != null && e.Message.text.Length > 0) _msgs[n++] = e.Message;
+                if (e != null && SiteSpots.IsOwner(e.Spot, _onOwnId) && _upload != null && !_upload.SendOn && _community.HasEdits(e.Spot.Id)) _msgs[n++] = EditsHeldNote;
+            }
             if (_page == SpotPage.Local && PracticeMock.ShowsStatus(_status) && (PracticeMock.StatusLive(Time.unscaledTime - _statusAt) || PracticeMock.StatusLasts(_status, _unsaved.Count)))
             {
                 if (!ReferenceEquals(_statusShownFor, _status)) { _statusShownFor = _status; _statusShown.text = _status; }
@@ -1806,7 +1812,7 @@ namespace ForestOverlay.Modules
             if (on)
             {
                 // The clock starts on the first input (author, 2026-12-14 and
-                // 2026-12-22, T-1285: "rather than a zone"); the end is a zone
+                // 2026-12-22, T-1340: "rather than a zone"); the end is a zone
                 // where you stand, so a fresh segment is immediately coherent
                 // rather than pointing at world origin.
                 if (!s.Start.IsSet) s.Start = TriggerKinds.FirstInput();
@@ -1827,7 +1833,7 @@ namespace ForestOverlay.Modules
 
         // ------------------------------------------------------------------
         /// What a trigger's kind says, under its editor row: the item's list, the event's list; a zone
-        /// has the way to the world editor, opened on it, and no fields (T-1285). Rows from x0; returns the new y.
+        /// has the way to the world editor, opened on it, and no fields (T-1340). Rows from x0; returns the new y.
         private float DrawTriggerBody(float y, float w, float x0, ref Trigger t, int slot, Segment s)
         {
             switch (t.Kind)
@@ -2085,11 +2091,11 @@ namespace ForestOverlay.Modules
             _itemChoices.Refresh(Ctx.Inventory);
             Dropdown dd = ItemDropdown(slot);
             int at = _itemChoices.IndexOf(t.ItemId);
-            // what the pick means, said once at the list (gained, lost, the first one: T-1285)
+            // what the pick means, said once at the list (gained, lost, the first one: T-1340)
             if (t.ItemId <= 0 || t.IsItemChange)
                 MenuRows.Text(new Rect(x0, y - 2f, (w - x0) * 0.4f, 24f), AnyChangeOf, EditSubLook.Label, TextAnchor.MiddleLeft, dd.LabelTint(MenuRows.White), false);
             int p = dd.Draw(new Rect(x0, y - 2f, w - x0, 24f), at, t.ItemId > 0 ? ItemLabel(slot, t.ItemId).text : "pick an item");
-            // A pick is the whole rule: any change of that item (T-1285). An older trigger's
+            // A pick is the whole rule: any change of that item (T-1340). An older trigger's
             // amount rule stays until another item is picked or its row's action is clicked.
             if (p >= 0 && p < _itemChoices.Ids.Length && (_itemChoices.Ids[p] != t.ItemId || !t.IsItemChange))
             {
@@ -2234,41 +2240,18 @@ namespace ForestOverlay.Modules
             return null;
         }
 
-        /// The runner's own spot from the website (T-0265 / T-0218): into
-        /// their own list under its id - editable; their uploads on it
-        /// change the site's copy - replacing their entry with that id when
-        /// there is one (in its file; its attempts stay, they go by the id).
-        /// Written at once and selected; an error text, or null.
+        /// The runner's own spot from the website (T-0265), not in their list
+        /// now: back into it under its id, editable; their edits change the
+        /// site's copy. Written at once and selected; an error text, or null.
         public string TakeOwnFromWebsite(Segment incoming)
         {
-            Segment mine = OwnById(incoming.Id);
-            string file = mine != null && !string.IsNullOrEmpty(mine.SourceFile) ? mine.SourceFile : SegmentLibrary.UserFileName;
-            if (mine != null)
-            {
-                if (ReferenceEquals(_current, mine)) _current = null;
-                if (ReferenceEquals(_selected, mine)) _selected = null;
-                _library.Remove(mine);
-                _unsaved.Remove(mine);
-                ForgetReplaced(mine);
-            }
+            string file = SegmentLibrary.UserFileName;
             incoming.SourceFile = file;
             _library.Add(incoming);
             bool saved = WriteFile(file);
             _selected = incoming;
             RebuildVisible();
             return saved ? null : "writing " + file + " failed - see the log";
-        }
-
-        /// An entry replaced by another object of the same id (website
-        /// take-back, Import's Replace?): what held the old object lets go -
-        /// the share and delete-from-site targets, and the armed run
-        /// (PracticeRunModule drops its segment, so a run finished next
-        /// does not upload the OLD route over the site's copy).
-        private void ForgetReplaced(Segment old)
-        {
-            if (ReferenceEquals(_shareFor, old)) _shareFor = null;
-            try { if (OnSpotDeleted != null) OnSpotDeleted(old); }
-            catch (Exception ex) { Ctx.Log.LogWarning("Practice: clearing a replaced spot failed: " + ex.Message); }
         }
 
         /// The website spots' file changed (an Add / a Check now): reload only
@@ -2486,9 +2469,20 @@ namespace ForestOverlay.Modules
             _autosaveFails = 0;
             _autosave.Edit(Time.realtimeSinceStartup);
 
+            if (_community != null) _community.SpotEdited(s.Id);   // the website's copy follows (T-1321)
+
             if (_unsaved.Contains(s)) return;
             _unsaved.Add(s);
             RebuildLabels();
+        }
+
+        /// `s` is not as the runner leaves it yet: not saved, or open in EDIT or the zone editor.
+        public bool IsBeingEdited(Segment s)
+        {
+            if (_unsaved.Contains(s)) return true;
+            if (TabShowing && _page == SpotPage.Local && _view == SpotView.Edit && ReferenceEquals(_selected, s)) return true;
+            if (_zoneEditor == null) _zoneEditor = Host.Find<ZoneEditorModule>();
+            return _zoneEditor != null && ReferenceEquals(_zoneEditor.EditedSegment, s);
         }
 
         /// Switching never loses an edit, so it is never refused - it only
@@ -2679,7 +2673,7 @@ namespace ForestOverlay.Modules
         // --- the selected spot on the website (T-0495) ----------------------
         private readonly GUIContent _siteStatus = new GUIContent("");
         private float _siteNext;
-        private int _siteSavedRuns, _siteUploadedSeen;
+        private int _siteSavedRuns;
         private float _siteCountNext;
 
         /// The status line under the Share buttons, rebuilt once a second
@@ -2693,11 +2687,6 @@ namespace ForestOverlay.Modules
             {
                 _siteCountNext = Time.unscaledTime + 5f;
                 _siteSavedRuns = _attempts.CountFiles(s.Id);   // a new attempt shows within 5 s
-            }
-            if (_upload.UploadedCount != _siteUploadedSeen)
-            {
-                _siteUploadedSeen = _upload.UploadedCount;
-                if (_community != null) _community.WebInvalidate();
             }
             string id, name;
             OwnRunner(out id, out name);
@@ -2742,10 +2731,10 @@ namespace ForestOverlay.Modules
             Ask("Take it off the website?", DeleteSitePrompt, "Delete", delegate
             {
                 _shareFor = ask; _shareForId = null;
-                _upload.DeleteFromSite(ask, delegate(string text)
+                _upload.DeleteFromSite(ask.Id, delegate(string text)
                 {
                     if (_shareFor == null || ReferenceEquals(_shareFor, ask)) { _shareFor = ask; _shareForId = null; _shareStatus.text = text; }
-                    if (_community != null) { _community.WebInvalidate(); _siteNext = 0f; }   // the tick follows the website's list at once (T-1068)
+                    _siteNext = 0f;
                 });
             });
         }

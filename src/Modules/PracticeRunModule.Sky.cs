@@ -4,39 +4,91 @@ using ForestOverlay.Game;
 namespace ForestOverlay.Modules
 {
     // ------------------------------------------------------------------
-    // WATCH's time of day, weather and wind (T-1212; Game/SkyStage, Data/
-    // SkyTrack): they follow the replay's clock, jumps on the bar included,
-    // and are the game's again at its end. Off with `[Runs] ReplayWorld`
-    // in the config file (no row: it would need a mock).
+    // WATCH's world: what the run took, cut and chopped (T-1210; Game/
+    // WorldStage, Data/WorldPlay), and its time of day, weather and wind
+    // (T-1212; Game/SkyStage, Data/SkyTrack), and the runner's health dial
+    // (T-1219; Game/DialShow). All of it follows the replay's clock, jumps on the bar included,
+    // and is the game's again at its end. Off with `[Runs] ReplayWorld`
+    // in the config file (no row: it would need a mock), the dial excepted.
     // ------------------------------------------------------------------
     public sealed partial class PracticeRunModule
     {
         private BepInEx.Configuration.ConfigEntry<bool> _replayWorldCfg;
         private SkyStage _skyStage;
         private Attempt _skyFor;
+        private WorldStage _worldStage;
+        private PartStage _partStage;
+        private Attempt _worldFor;
+        private DialShow _dialShow;
+        private Attempt _dialFor;
+        private bool _blackNow;
 
         private void InitReplaySky(Core.ModuleContext ctx)
         {
             _replayWorldCfg = ctx.Config.Bind("Runs", "ReplayWorld", true,
-                "Replays: WATCH shows the time of day, the weather and the wind of the run. They are put back when it ends.");
+                "Replays: WATCH shows the time of day, the weather and the wind of the run, and what it took, cut and chopped. All is put back when it ends.");
             _skyStage = new SkyStage(ctx.Log);
+            _worldStage = new WorldStage(ctx.Log);
+            _partStage = new PartStage(ctx.Log, _buildings);
+            _dialShow = new DialShow(ctx.Log);
             WorldPace.Released = EndReplaySky;
         }
 
         private void StartReplaySky(Attempt src)
         {
             EndReplaySky();
-            if (!_replayWorldCfg.Value || src == null || MenuClose.Multiplayer()) return;
+            if (src == null || MenuClose.Multiplayer()) return;
+            _dialFor = src;
+            _dialShow.Set(src);
+            if (!_replayWorldCfg.Value) return;
             _skyFor = src;
             try { _skyStage.Begin(src.Sky); }
             catch (System.Exception e) { SkyFailed(e); }
+            _worldFor = src;
+            try
+            {
+                _worldStage.Set(src.World, src.Props);
+                _partStage.Set(src);
+            }
+            catch (System.Exception e) { WorldFailed(e); }
         }
 
         private void TickReplaySky(Attempt src, float t)
         {
-            if (src == null || !ReferenceEquals(_skyFor, src) || GameLoading.Now) return;
-            try { _skyStage.Show(src.Sky, t); }
-            catch (System.Exception e) { SkyFailed(e); }
+            if (src == null || GameLoading.Now) return;
+            if (ReferenceEquals(_dialFor, src))
+            {
+                try { _dialShow.Show(t); }
+                catch (System.Exception e)
+                {
+                    Ctx.Log.LogWarning("Replay dial: the watcher's own stays, " + e.GetType().Name + ": " + e.Message);
+                    _dialFor = null;
+                    _dialShow.Clear();
+                }
+            }
+            if (ReferenceEquals(_skyFor, src))
+            {
+                try { _skyStage.Show(src.Sky, t); }
+                catch (System.Exception e) { SkyFailed(e); }
+            }
+            if (!ReferenceEquals(_worldFor, src)) return;
+            UnityEngine.Vector3 eye = _replayCam.Camera != null ? _replayCam.Camera.transform.position : PlayerPosition();
+            try
+            {
+                _worldStage.Show(t, eye);
+                _partStage.Show(t, eye);
+                _blackNow = _camOn && _camView == ReplayView.FirstPerson && _partStage.Black(t);
+            }
+            catch (System.Exception e) { WorldFailed(e); }
+        }
+
+        private void WorldFailed(System.Exception e)
+        {
+            Ctx.Log.LogWarning("Replay world: the run's changes are not shown, " + e.GetType().Name + ": " + e.Message);
+            _worldFor = null;
+            _blackNow = false;
+            _worldStage.Clear();
+            _partStage.Clear();
         }
 
         private void SkyFailed(System.Exception e)
@@ -44,13 +96,30 @@ namespace ForestOverlay.Modules
             // The replay goes on without it, everything put back.
             if (e.InnerException != null) e = e.InnerException;
             Ctx.Log.LogWarning("Replay sky: stopped, a frame failed: " + e.GetType().Name + ": " + e.Message);
-            EndReplaySky();
+            _skyFor = null;
+            _skyStage.Release();
+        }
+
+        /// The runner saw nothing at this moment (asleep, knocked out, dead), and the
+        /// watcher sees through their eyes. Under the replay's bar.
+        private void DrawBlackScreen()
+        {
+            if (!_blackNow || UnityEngine.Event.current.type != UnityEngine.EventType.Repaint) return;
+            UnityEngine.Color was = UnityEngine.GUI.color;
+            UnityEngine.GUI.color = UnityEngine.Color.black;
+            Core.WinPx.DrawTexture(new UnityEngine.Rect(0f, 0f, UnityEngine.Screen.width, UnityEngine.Screen.height), UnityEngine.Texture2D.whiteTexture);
+            UnityEngine.GUI.color = was;
         }
 
         private void EndReplaySky()
         {
-            _skyFor = null;
+            _skyFor = _worldFor = null;
+            _blackNow = false;
+            _dialFor = null;
+            if (_dialShow != null) _dialShow.Clear();
             if (_skyStage != null) _skyStage.Release();
+            if (_worldStage != null) _worldStage.Clear();
+            if (_partStage != null) _partStage.Clear();
         }
     }
 }

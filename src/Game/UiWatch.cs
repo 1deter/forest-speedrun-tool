@@ -1,0 +1,432 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using BepInEx.Logging;
+using ForestOverlay.Data;
+using UnityEngine;
+
+namespace ForestOverlay.Game
+{
+    // ------------------------------------------------------------------
+    // The game's cards over the inventory in a timed run, for its replay
+    // (T-1281; Data/UiTrack). Read-only.
+    //
+    // THE CARDS (IL, tasks/notes/pc-2026-12-22-il/real-inventory.md, 3):
+    // HudGui puts one beside the hovered item 0.2 s after the cursor came,
+    // once, and fills it from the watcher's own amounts and wear. So every
+    // piece of it that is drawn is read as it is: text, picture, bar, size,
+    // place and colour. The cursor's picture is a card too: the game
+    // switches between several under HudGui.MouseSprite.
+    //
+    // THE KEYS on a card (a mouse, a letter) are not in it: the game puts
+    // one of its pooled key icons over the card (Game/PromptWatch), so those
+    // that stand on a piece of a card are read as pieces of it.
+    //
+    // COST: nothing outside the menus. In them a card that is up is read as
+    // it comes or moves, and ten times a second.
+    // ------------------------------------------------------------------
+    public static class UiWatch
+    {
+        private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        private const float ReadEvery = 0.1f;
+
+        // A field of HudGui, and one inside it ("" = none); in UiTrack's order. With a "/" it is a place
+        // below the HUD's camera instead: the mat's hints and its grey cog, which no known field names.
+        private static readonly string[] Fields = { "_inventoryItemInfoView", "_clothingItemInfoView", "ClickToRemoveInfo", "ClickToEquipInfo", "MouseSprite",
+                                                    "ToggleableHud/Inventory/CraftingMatIcons", "ToggleableHud/Inventory/CraftingReceipeBacking" };
+        private static readonly string[] Inner = { "_root", "_root", "", "", "", "", "" };
+
+        private sealed class Piece
+        {
+            public Component C;
+            public Behaviour On;
+            public uint Path;
+            public bool Label, Sprite, Texture;
+            public int Track = -1;      // in this run
+            public bool Drawn;
+            public UiState Was;
+            public Color Tint;
+            public Texture Pic;
+        }
+
+        private sealed class Card
+        {
+            public GameObject Root;
+            public Camera Eye;
+            public Piece[] Pieces = new Piece[0];
+            public bool Up;
+            public Vector3 At;
+            public float Next;
+            public readonly List<Key> Keys = new List<Key>();
+        }
+
+        // One of the game's key icons on one place of a card. Both come back, so it is kept.
+        private sealed class Key
+        {
+            public Component Icon;
+            public Transform On;
+            public Piece[] Pieces;
+            public bool Up, Seen;
+        }
+
+        private static readonly List<Component> Icons = new List<Component>();
+        private static readonly List<Transform> IconsOn = new List<Transform>();
+        private const int MaxKeys = 64;   // of a card
+
+        private static ManualLogSource _log;
+        private static bool _bound, _off;
+        private static string _missing = "";
+        private static Type _widget, _label, _sprite, _texture;
+        private static Func<object, int> _width, _height;
+        private static Func<object, Color> _color;
+        private static Func<object, string> _text, _spriteName;
+        private static Func<object, float> _fill;
+        private static Func<object, Texture> _picture;
+        private static object _hud;
+        private static readonly Card[] All = new Card[UiTrack.Cards];
+        private static UiTrack _set;
+
+        public static void Install(ManualLogSource log) { _log = log; }
+
+        public static void Uninstall()
+        {
+            _hud = null;
+            _set = null;
+            for (int i = 0; i < All.Length; i++) All[i] = null;
+        }
+
+        // --- the game's parts, for the replay's copy too --------------------------------
+
+        public static Type WidgetType { get { Bind(); return _widget; } }
+
+        public static object Hud() { return GameBridge.ReadStaticField("TheForest.Utils.Scene", "HudGui"); }
+
+        /// The camera that draws the game's HUD; null when it is not there.
+        public static Camera HudCamera() { return Field(Hud(), "GuiCamC") as Camera; }
+
+        /// The card's object in the game's interface; null when it is not there.
+        public static GameObject RootOf(object hud, int card)
+        {
+            if (Fields[card].IndexOf('/') >= 0)
+            {
+                Camera gui = Field(hud, "GuiCamC") as Camera;
+                Transform t = gui != null ? gui.transform.Find(Fields[card]) : null;
+                return t != null ? t.gameObject : null;
+            }
+            object o = Field(hud, Fields[card]);
+            if (Inner[card].Length > 0) o = Field(o, Inner[card]);
+            Component c = o as Component;
+            return c != null ? c.gameObject : o as GameObject;
+        }
+
+        /// The one of the interface's cameras that draws it. Both draw the same layer, each what is
+        /// before it: the hovered item's card is placed for the key icons' camera (IL), the rest is the HUD's.
+        public static Camera EyeOf(object hud, int card)
+        {
+            return Field(hud, card == UiTrack.Item || card == UiTrack.Clothes ? "ActionIconCams" : "GuiCamC") as Camera;
+        }
+
+        private static object Field(object of, string name)
+        {
+            if (of == null || (of is UnityEngine.Object && (UnityEngine.Object)of == null)) return null;
+            FieldInfo f = of.GetType().GetField(name, Inst);
+            return f != null ? f.GetValue(of) : null;
+        }
+
+        /// The pieces below `root`, parents first, each with its number from
+        /// the names above it (BagTrack.PathHash). `root` itself is "".
+        public static void Walk(Transform root, List<Component> pieces, List<uint> paths)
+        {
+            Bind();
+            if (_widget != null) Below(root, "", pieces, paths);
+        }
+
+        /// The pieces of a key icon that stands on the place `on` (PathTo) of a card.
+        public static void WalkIcon(Component icon, string on, List<Component> pieces, List<uint> paths)
+        {
+            Bind();
+            if (_widget != null) Below(icon.transform, on + "!" + PropSet.KindOf(icon.name), pieces, paths);
+        }
+
+        /// `t` below `root` as Below names it.
+        public static string PathTo(Transform root, Transform t)
+        {
+            if (t == root) return "";
+            int n = 0;
+            string name = t.name;
+            for (int i = 0; i < t.parent.childCount; i++)
+            {
+                Transform c = t.parent.GetChild(i);
+                if (c == t) break;
+                if (c.name == name) n++;
+            }
+            return PathTo(root, t.parent) + "/" + name + "#" + n;
+        }
+
+        private static void Below(Transform t, string path, List<Component> pieces, List<uint> paths)
+        {
+            Component own = t.GetComponent(_widget);
+            if (own != null) { pieces.Add(own); paths.Add(BagTrack.PathHash(path)); }
+            Dictionary<string, int> seen = null;
+            for (int i = 0; i < t.childCount; i++)
+            {
+                Transform c = t.GetChild(i);
+                string name = c.name;
+                int n = 0;
+                if (seen == null) seen = new Dictionary<string, int>();
+                seen.TryGetValue(name, out n);
+                seen[name] = n + 1;
+                Below(c, path + "/" + name + "#" + n, pieces, paths);
+            }
+        }
+
+        private static void Bind()
+        {
+            if (_bound) return;
+            _bound = true;
+            _widget = GameBridge.FindGameType("UIWidget");
+            _label = GameBridge.FindGameType("UILabel");
+            _sprite = GameBridge.FindGameType("UISprite");
+            _texture = GameBridge.FindGameType("UITexture");
+            _width = Get<int>(_widget, "width");
+            _height = Get<int>(_widget, "height");
+            _color = Get<Color>(_widget, "color");
+            _text = Get<string>(_label, "text");
+            _spriteName = Get<string>(_sprite, "spriteName");
+            _fill = Get<float>(_sprite, "fillAmount");
+            _picture = Get<Texture>(_texture, "mainTexture");
+        }
+
+        private static Func<object, T> Get<T>(Type type, string property)
+        {
+            Func<object, T> get = type != null ? FastField.InstanceProperty<T>(type.GetProperty(property, Inst)) : null;
+            if (get == null) _missing += (_missing.Length > 0 ? ", " : "") + property;
+            return get;
+        }
+
+        // --- reading ---------------------------------------------------------------------
+
+        /// RunRecorder.PropSource, at the end of the frame, after MenuWatch.
+        public static void Read(RunRecorder run, float t, bool full)
+        {
+            if (_off) return;
+            if (!MenuWatch.AnyOpen)
+            {
+                if (_set != null && run.Current != null && ReferenceEquals(run.Current.Ui, _set)) for (int i = 0; i < All.Length; i++) if (All[i] != null && All[i].Up) Away(All[i], t);
+                return;
+            }
+            UiTrack set = run.Ui();
+            if (set == null) return;
+            try { ReadInto(set, t); }
+            catch (Exception e)
+            {
+                _off = true;   // not tried again each frame
+                if (_log != null) _log.LogWarning("Replay cards: off, a reading failed: " + e.GetType().Name + ": " + e.Message);
+            }
+        }
+
+        private static void ReadInto(UiTrack set, float t)
+        {
+            object hud = Hud();
+            if (hud as UnityEngine.Object == null) return;
+            if (!ReferenceEquals(hud, _hud)) { First(hud); if (_off) return; }
+            if (!ReferenceEquals(set, _set))
+            {
+                _set = set;
+                for (int i = 0; i < All.Length; i++)
+                {
+                    if (All[i] == null) continue;
+                    All[i].Up = false;
+                    All[i].Next = 0f;
+                    Forget(All[i].Pieces);
+                    for (int k = 0; k < All[i].Keys.Count; k++) { All[i].Keys[k].Up = false; Forget(All[i].Keys[k].Pieces); }
+                }
+            }
+            for (int i = 0; i < All.Length; i++)
+            {
+                Card c = All[i];
+                if (c == null) continue;
+                bool up = c.Root != null && c.Root.activeInHierarchy && (i == UiTrack.Cursor || MenuWatch.BagOpen);
+                if (!up) { if (c.Up) Away(c, t); continue; }
+                bool moved = !c.Up;
+                if (i != UiTrack.Cursor)   // where the cursor is, MenuWatch reads
+                {
+                    Vector3 at = c.Root.transform.position;
+                    if (!c.Up || (at - c.At).sqrMagnitude > 1e-10f)
+                    {
+                        moved = true;
+                        c.At = at;
+                        Vector3 v = c.Eye.WorldToViewportPoint(at);
+                        if (Screen.height > 0) set.Place(t, i, new Vector3((v.x - 0.5f) * Screen.width / Screen.height, v.y - 0.5f, v.z));
+                    }
+                }
+                c.Up = true;
+                bool due = moved || t >= c.Next;
+                if (i != UiTrack.Cursor) ReadKeys(set, c, i, t, due);
+                if (!due) continue;
+                c.Next = t + ReadEvery;
+                for (int k = 0; k < c.Pieces.Length; k++) ReadPiece(set, c, i, c.Pieces[k], t);
+            }
+        }
+
+        private static void Forget(Piece[] pieces)
+        {
+            for (int k = 0; k < pieces.Length; k++) { pieces[k].Track = -1; pieces[k].Drawn = false; }
+        }
+
+        private static void ReadKeys(UiTrack set, Card c, int card, float t, bool due)
+        {
+            Icons.Clear();
+            IconsOn.Clear();
+            PromptWatch.On(c.Root.transform, Icons, IconsOn);
+            for (int k = 0; k < c.Keys.Count; k++)
+            {
+                Key key = c.Keys[k];
+                key.Seen = false;
+                for (int n = 0; n < Icons.Count && !key.Seen; n++) key.Seen = ReferenceEquals(key.Icon, Icons[n]) && ReferenceEquals(key.On, IconsOn[n]);
+                // Before the new ones are read: another icon of its kind in its place has the same pieces in the run.
+                if (key.Up && !key.Seen) Gone(key, t);
+            }
+            for (int n = 0; n < Icons.Count; n++)
+            {
+                Key key = null;
+                for (int k = 0; k < c.Keys.Count && key == null; k++) if (ReferenceEquals(c.Keys[k].Icon, Icons[n]) && ReferenceEquals(c.Keys[k].On, IconsOn[n])) key = c.Keys[k];
+                if (key == null)
+                {
+                    if (c.Keys.Count >= MaxKeys) continue;
+                    key = new Key();
+                    key.Icon = Icons[n];
+                    key.On = IconsOn[n];
+                    List<Component> found = new List<Component>();
+                    List<uint> paths = new List<uint>();
+                    WalkIcon(key.Icon, PathTo(c.Root.transform, key.On), found, paths);
+                    key.Pieces = Pieces(found, paths);
+                    c.Keys.Add(key);
+                }
+                if (key.Up && !due) continue;
+                key.Up = true;
+                for (int k = 0; k < key.Pieces.Length; k++) ReadPiece(set, c, card, key.Pieces[k], t);
+            }
+        }
+
+        private static void Gone(Key key, float t)
+        {
+            key.Up = false;
+            Hide(key.Pieces, t);
+        }
+
+        private static void Hide(Piece[] pieces, float t)
+        {
+            for (int k = 0; k < pieces.Length; k++)
+            {
+                if (pieces[k].Drawn) _set.Hide(t, pieces[k].Track);
+                pieces[k].Drawn = false;
+            }
+        }
+
+        private static void Away(Card c, float t)
+        {
+            c.Up = false;
+            Hide(c.Pieces, t);
+            for (int k = 0; k < c.Keys.Count; k++) if (c.Keys[k].Up) Gone(c.Keys[k], t);
+        }
+
+        private static void First(object hud)
+        {
+            Bind();
+            _hud = hud;
+            string none = _missing;
+            int pieces = 0;
+            GameObject mat = RootOf(hud, UiTrack.Mat);
+            for (int i = 0; i < All.Length; i++)
+            {
+                All[i] = null;
+                GameObject root = RootOf(hud, i);
+                Camera eye = root != null ? EyeOf(hud, i) : null;
+                if ((i == UiTrack.Remove || i == UiTrack.Equip) && root != null && mat != null && root.transform.IsChildOf(mat.transform)) continue;   // read with the others beside the mat
+                if (root == null || (eye == null && i != UiTrack.Cursor)) { none += (none.Length > 0 ? ", " : "") + Fields[i] + (root != null ? "'s camera" : ""); continue; }
+                Card c = new Card();
+                c.Root = root;
+                c.Eye = eye;
+                List<Component> found = new List<Component>();
+                List<uint> paths = new List<uint>();
+                Walk(root.transform, found, paths);
+                c.Pieces = Pieces(found, paths);
+                pieces += found.Count;
+                All[i] = c;
+            }
+            _off = _missing.Length > 0;
+            if (_log != null) _log.LogInfo("Replay cards: " + (_off ? "off" : "watching " + pieces + " piece(s)") + (none.Length > 0 ? ", not found: " + none : "") + ".");
+        }
+
+        private static Piece[] Pieces(List<Component> found, List<uint> paths)
+        {
+            Piece[] all = new Piece[found.Count];
+            for (int k = 0; k < all.Length; k++)
+            {
+                Piece p = new Piece();
+                p.C = found[k];
+                p.On = found[k] as Behaviour;
+                p.Path = paths[k];
+                p.Label = _label != null && _label.IsInstanceOfType(p.C);
+                p.Sprite = _sprite != null && _sprite.IsInstanceOfType(p.C);
+                p.Texture = _texture != null && _texture.IsInstanceOfType(p.C);
+                all[k] = p;
+            }
+            return all;
+        }
+
+        private static void ReadPiece(UiTrack set, Card c, int card, Piece p, float t)
+        {
+            bool on = p.C != null && p.On.enabled && p.C.gameObject.activeInHierarchy;
+            if (!on)
+            {
+                if (p.Drawn) set.Hide(t, p.Track);
+                p.Drawn = false;
+                return;
+            }
+            bool cursor = card == UiTrack.Cursor;   // only which picture it is
+            UiState s = new UiState();
+            Color tint = p.Tint;
+            if (!cursor)
+            {
+                s.W = _width(p.C);
+                s.H = _height(p.C);
+                tint = _color(p.C);
+                if (p.Label) s.Text = _text(p.C);
+                if (p.Sprite) { s.Pic = _spriteName(p.C); s.Fill = _fill(p.C); }
+                if (p.Texture)
+                {
+                    Texture pic = _picture(p.C);
+                    s.Pic = ReferenceEquals(pic, p.Pic) ? p.Was.Pic : pic != null ? pic.name : "";   // a name makes garbage
+                    p.Pic = pic;
+                }
+                Transform root = c.Root.transform, at = p.C.transform;
+                s.P = root.InverseTransformPoint(at.position);
+                Vector3 whole = root.lossyScale, own = at.lossyScale;
+                s.Sx = Mathf.Abs(whole.x) > 1e-9f ? own.x / whole.x : 1f;
+                s.Sy = Mathf.Abs(whole.y) > 1e-9f ? own.y / whole.y : 1f;
+            }
+            if (p.Drawn && s.W == p.Was.W && s.H == p.Was.H && s.Text == p.Was.Text && s.Pic == p.Was.Pic && Mathf.Abs(s.Fill - p.Was.Fill) < 0.002f &&
+                (s.P - p.Was.P).sqrMagnitude < 0.01f && Mathf.Abs(s.Sx - p.Was.Sx) < 0.005f && Mathf.Abs(s.Sy - p.Was.Sy) < 0.005f && Same(tint, p.Tint)) return;
+            p.Tint = tint;
+            s.Color = Number(tint);
+            if (p.Track < 0) p.Track = set.Add(card, p.Path);
+            if (p.Track < 0) return;   // the run holds no more
+            p.Was = s;
+            p.Drawn = true;
+            set.Draw(t, p.Track, s);
+        }
+
+        private static bool Same(Color a, Color b)
+        {
+            return Mathf.Abs(a.r - b.r) < 0.01f && Mathf.Abs(a.g - b.g) < 0.01f && Mathf.Abs(a.b - b.b) < 0.01f && Mathf.Abs(a.a - b.a) < 0.02f;
+        }
+
+        private static uint Number(Color c)
+        {
+            Color32 b = c;
+            return ((uint)b.r << 24) | ((uint)b.g << 16) | ((uint)b.b << 8) | b.a;
+        }
+    }
+}

@@ -117,12 +117,13 @@ namespace ForestOverlay.Data
         public const string Dim = "dim";           // the overcast that dims the sun
         public const string Overcast = "overcast", Opacity = "opacity", Alpha = "alpha";   // the cloud material
         public const string Cover = "cover";       // the volumetric clouds
+        public const string Moon = "moon";         // how bright the moon is: the game rolls it
         public const string Wind = "wind";         // the wind's strength
         public const string SwayWind = "sway1", SwayBend = "sway2", SwayGrass = "sway3";   // the foliage's own counters
         public const string GameTime = "time", LevelTime = "level";   // what cloud and sea shaders run on
 
-        private static readonly string[] Names = { Clock, Fog, Dim, Overcast, Opacity, Alpha, Cover, Wind, SwayWind, SwayBend, SwayGrass, GameTime, LevelTime };
-        private static readonly float[] Tolerances = { 0.02f, 5f, 0.01f, 0.01f, 0.01f, 0.01f, 0.005f, 0.01f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f };
+        private static readonly string[] Names = { Clock, Fog, Dim, Overcast, Opacity, Alpha, Cover, Moon, Wind, SwayWind, SwayBend, SwayGrass, GameTime, LevelTime };
+        private static readonly float[] Tolerances = { 0.02f, 5f, 0.01f, 0.01f, 0.01f, 0.01f, 0.005f, 0.01f, 0.01f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f };
 
         /// Safety stops no run reaches (two hours: some hundred keys a value).
         public const int MaxKeys = 100000;
@@ -222,15 +223,6 @@ namespace ForestOverlay.Data
 
         public static bool IsLine(string first) { return first == "wc" || first == "ww"; }
 
-        public void Write(StringBuilder sb, char nl)
-        {
-            for (int i = 0; i < Lines.Count; i++)
-                for (int k = 0; k < Lines[i].Keys.Count; k++)
-                    sb.Append("wc|").Append(Lines[i].Name).Append('|').Append(F(Lines[i].Keys[k].T)).Append('|').Append(F(Lines[i].Keys[k].V)).Append(nl);
-            for (int i = 0; i < Changes.Count; i++)
-                sb.Append("ww|").Append(AttemptFormat.Clean(Changes[i].State)).Append('|').Append(AttemptFormat.Clean(Changes[i].Type)).Append('|').Append(F(Changes[i].T)).Append(nl);
-        }
-
         /// One line of a file; a broken one, one out of order or of an unknown name is skipped.
         public void Parse(string[] p)
         {
@@ -251,8 +243,6 @@ namespace ForestOverlay.Data
             if (l == null || (l.Keys.Count > 0 && k.T < l.Keys[l.Keys.Count - 1].T) || l.Keys.Count >= MaxKeys) return;
             l.Keys.Add(k);
         }
-
-        private static string F(float v) { return v.ToString("F3", CultureInfo.InvariantCulture); }
 
         private static bool N(string s, out float v)
         {
@@ -278,6 +268,13 @@ namespace ForestOverlay.Data
             float d = Face(deg);
             if (d >= Dusk && d <= NewDay) return 1;
             return d > NewDay && d <= Dawn ? 2 : 0;
+        }
+
+        /// What the game calls dark (Clock.Update, IL).
+        public static bool Dark(float deg)
+        {
+            float d = Face(deg);
+            return d > Dusk && d < Dawn;
         }
 
         /// 0 to 360.

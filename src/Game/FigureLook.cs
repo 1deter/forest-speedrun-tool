@@ -82,6 +82,37 @@ namespace ForestOverlay.Game
             _dirty = true;
         }
 
+        /// Lets go of what was destroyed since.
+        public void Prune()
+        {
+            for (int i = _parts.Count - 1; i >= 0; i--) if (_parts[i].R == null) _parts.RemoveAt(i);
+            for (int i = _lights.Count - 1; i >= 0; i--) if (_lights[i] == null) { _lights.RemoveAt(i); _lightOn.RemoveAt(i); }
+        }
+
+        /// The renderer got another material or wounds (T-1184): `block` is its own
+        /// property block now (null = none); the tint goes back over it.
+        public void Restyle(Renderer r, MaterialPropertyBlock block)
+        {
+            r.SetPropertyBlock(block);
+            for (int i = 0; i < _parts.Count; i++)
+            {
+                Part p = _parts[i];
+                if (!ReferenceEquals(p.R, r)) continue;
+                p.Block = block;
+                p.HasColour = (r is SkinnedMeshRenderer || r is MeshRenderer) && ColourOf(r, out p.Colour);
+                p.Tinted = false;
+                _dirty = true;
+                return;
+            }
+        }
+
+        /// The renderer's own property block, without the tint; null = none.
+        public MaterialPropertyBlock BlockOf(Renderer r)
+        {
+            for (int i = 0; i < _parts.Count; i++) if (ReferenceEquals(_parts[i].R, r)) return _parts[i].Block;
+            return null;
+        }
+
         /// One of its lights on or off by the run (T-1183); it shines while `lit` too.
         public void SetLight(Light light, bool on)
         {
@@ -146,6 +177,15 @@ namespace ForestOverlay.Game
             Vector4 v = _scratch.isEmpty ? Vector4.zero : _scratch.GetVector(ColourId);
             colour = v.x + v.y + v.z > 0f ? v : (Vector4)Linear(own.GetColor(ColourId));
             return true;
+        }
+
+        /// The colour of the renderer's first material as its shader reads it. False when it takes none.
+        public static bool MaterialColour(Renderer r, out Vector4 colour)
+        {
+            Material own = r.sharedMaterial;
+            bool has = own != null && own.HasProperty(ColourId);
+            colour = has ? (Vector4)Linear(own.GetColor(ColourId)) : Vector4.one;
+            return has;
         }
 
         /// `colour` tinted for `opacity` in the renderer's block, the rest of `own` (null = none) kept.

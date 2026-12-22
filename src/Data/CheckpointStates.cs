@@ -55,7 +55,7 @@ namespace ForestOverlay.Data
         /// (`+3`): item id -> count.
         public readonly List<KeyValuePair<int, int>> Baseline = new List<KeyValuePair<int, int>>();
         /// The count each item-change trigger measured from when this checkpoint
-        /// fired (T-1285; IItemMarks): item id -> count. Written only when the
+        /// fired (T-1340; IItemMarks): item id -> count. Written only when the
         /// spot has such a trigger; a file without the line reads as none.
         public readonly List<KeyValuePair<int, int>> Marks = new List<KeyValuePair<int, int>>();
         /// Items that had changed since their mark when this was captured (one

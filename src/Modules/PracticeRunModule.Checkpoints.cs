@@ -83,7 +83,7 @@ namespace ForestOverlay.Modules
             List<KeyValuePair<int, int>> baseline = new List<KeyValuePair<int, int>>(_timer.Run.ReferencedItemIds.Count);
             for (int i = 0; i < _timer.Run.ReferencedItemIds.Count; i++)
                 baseline.Add(new KeyValuePair<int, int>(_timer.Run.ReferencedItemIds[i], _timer.Run.Baseline.AmountOf(_timer.Run.ReferencedItemIds[i])));
-            // what each item-change split counts from now, this checkpoint's own change counted (T-1285)
+            // what each item-change split counts from now, this checkpoint's own change counted (T-1340)
             List<KeyValuePair<int, int>> marks = null;
             List<int> moved = null;
             if (HasItemChange(seg))

@@ -21,7 +21,7 @@ namespace ForestOverlay.Tests
         public void AFetchedRunFileBecomesTheAttemptTheReplayPlays()
         {
             string why;
-            Attempt a = OnlineRunFile.Parse(200, TwoSamples().Replace("\n", "\r\n"), null, "Ann", out why);
+            Attempt a = OnlineRunFile.Watchable(AttemptReader.Read(System.Text.Encoding.UTF8.GetBytes(TwoSamples().Replace("\n", "\r\n")), 100000), null, "Ann", out why);
             Assert.NotNull(a);
             Assert.Equal("", why);
             Assert.Equal(2, a.Samples.Count);
@@ -31,13 +31,9 @@ namespace ForestOverlay.Tests
         public void AFailedFetchSaysWhyInTheExistingWords()
         {
             string why;
-            Assert.Null(OnlineRunFile.Parse(0, null, "timeout", "Ann", out why));
+            Assert.Null(OnlineRunFile.Watchable(null, "timeout", "Ann", out why));
             Assert.Equal("Could not fetch Ann's run (timeout).", why);
-            Assert.Null(OnlineRunFile.Parse(0, null, null, "Ann", out why));
-            Assert.Equal("Could not fetch Ann's run (no answer).", why);
-            Assert.Null(OnlineRunFile.Parse(404, "x", null, "Ann", out why));
-            Assert.Equal("Could not fetch Ann's run (answer 404).", why);
-            Assert.Null(OnlineRunFile.Parse(200, "not a run", null, "Ann", out why));
+            Assert.Null(OnlineRunFile.Watchable(null, null, "Ann", out why));
             Assert.Equal("Could not fetch Ann's run (not a run file).", why);
         }
 
@@ -46,7 +42,7 @@ namespace ForestOverlay.Tests
         {
             string why;
             var a = new Attempt { AnchorLabel = "s-1", Duration = 1f };
-            Assert.Null(OnlineRunFile.Parse(200, AttemptFormat.Write(a), null, "Ann", out why));
+            Assert.Null(OnlineRunFile.Watchable(a, null, "Ann", out why));
             Assert.Contains("Ann", why);
         }
 

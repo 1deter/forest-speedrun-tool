@@ -446,7 +446,7 @@ namespace ForestOverlay.Data
                          Slower = 7, Faster = 8, View = 9, Splits = 10, Inputs = 11, Actions = 12, Cursor = 13;
         public const int KeyCount = 14;
 
-        /// The key row's items after ESC DONE (mock rp): pause, 5 s, 1 s, a frame, the speed, the cursor; FLY's three in the free view; the wheel's zoom in third person.
+        /// The key row's items after ESC DONE (mock rp): pause, 5 s, 1 s, a frame, the speed, the cursor; FLY's three in the free view; the wheel's zoom in the player view.
         public const int ItemPause = 0, ItemFive = 1, ItemOne = 2, ItemFrame = 3, ItemSpeed = 4, ItemCursor = 5,
                          ItemFly = 6, ItemUpDown = 7, ItemFast = 8, ItemZoom = 9, Items = 10;
         public static readonly string[] Words = { "PAUSE", "5 S", "1 S", "FRAME", "SPEED", "CURSOR", "FLY", "DOWN / UP", "FAST", "ZOOM" };
@@ -454,7 +454,10 @@ namespace ForestOverlay.Data
 
         /// The bar's words with their keys (mock rp): SPLITS / INPUTS / ACTIONS, then the views.
         public static readonly string[] ShowWords = { "SPLITS", "INPUTS", "ACTIONS" };
-        public static readonly string[] ViewWords = { "FIRST PERSON", "THIRD PERSON", "FREE" };   // ReplayView's order (author, 2026-12-22)
+        public static readonly string[] ViewWords = { "PLAYER", "FREE CAM" };   // author, 2026-12-22; the wheel moves PLAYER between first and third person (OrbitView)
+
+        /// The view's word on the bar and on Views > REPLAY.
+        public static int WordOf(ReplayView v) { return v == ReplayView.Free ? 1 : 0; }
 
         /// Why ACTIONS cannot list the watched run's actions now (forest-ux I-0216), or null: the list
         /// sits under the splits in the timer, so it needs SPLITS on and a run with splits (a
@@ -493,7 +496,7 @@ namespace ForestOverlay.Data
                    K(replay[View]) + " the next view, " + K(replay[Splits]) + " / " + K(replay[Inputs]) + " / " + K(replay[Actions]) +
                    " the splits, inputs and actions, " + K(replay[Cursor]) + " frees the cursor for the bar, Esc stops. " +
                    "At the end " + K(replay[Pause]) + " plays it from the start; the restart key does nothing in a replay. " +
-                   "Third person: the mouse turns the view around the runner, the wheel zooms. Free view: " + K(fly[0]) + " " + K(fly[1]) + " " + K(fly[2]) + " " + K(fly[3]) + " fly, " +
+                   "The player view opens in first person: scroll out for third person, where the mouse turns the view around the runner and the wheel zooms; scroll in for first person again. Free cam: " + K(fly[0]) + " " + K(fly[1]) + " " + K(fly[2]) + " " + K(fly[3]) + " fly, " +
                    K(fly[4]) + " / " + K(fly[5]) + " down / up, " + K(fly[6]) + " faster. " +
                    "First person shows where the runner looked, with their arms and held item, for runs recorded from this version on; older runs face where they moved.";
         }

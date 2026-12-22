@@ -1,0 +1,24 @@
+---
+UISprite HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/Inventory/IconHolderInventory/LabelAction(Clone)/bg = c_button
+UILabel HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/Inventory/IconHolderInventory/LabelAction(Clone)/Label = G
+UISprite HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/HealthBars/HealthBars (1)/Stamina = NewHUD_Round_stamina
+UIWidget HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/HealthBars/HealthBars (1) = 
+UISprite HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/HealthBars/HealthBars (1)/HydrationBacking = NewHUD_Round_water2
+UILabel HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/Inventory/CraftingMatIcons/Container/RemoveAllInfo/Label = REMOVE ALL
+UISprite HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/HealthBars/HealthBars (1)/Energy = NewHUD_Round_tired
+UITexture HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/HealthBars/HealthBars (1)/StomachOutline = 
+UISprite HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/HealthBars/HealthBars (1)/EnergyOutline = NewHUD_Round_tired_outline
+UISprite HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/HealthBars/HealthBars (1)/StomachBacking = NewHUD_Round_stomach
+UISprite HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/HealthBars/HealthBars (1)/StomachStarvation = NewHUD_Round_stomach
+UISprite HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/HealthBars/HealthBars (1)/Hydration = NewHUD_Round_water2
+UISprite HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/Inventory/CraftingMatIcons/Texture_Background = InventoryTooltip
+UISprite HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/HealthBars/HealthBars (1)/Hud_Backing_Back = NewHUD_Round
+UISprite HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/HealthBars/HealthBars (1)/Hud_Backing = NewHUD_Round
+UITexture HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/HealthBars/HealthBars (1)/StaminaOutline = 
+UISprite HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/HealthBars/HealthBars (1)/StomachOutline/StomachX = NewHUD_Round_stomach
+UIWidget HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/Inventory/CraftingMatIcons/Container/RemoveAllInfo/Inventory ActionIcon = 
+UITexture HudGui/HUD_Ngui/Panel - Cursor/SoftwareCursor/Cursor/Texture InventoryArrowOnly = 
+UIWidget HudGui/HUD_Ngui/Panel - Cursor/SoftwareCursor = 
+UIWidget HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/Weapons = 
+UISprite HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/HealthBars/HealthBars (1)/Stomach = NewHUD_Round_stomach
+UISprite HudGui/HUD_Ngui/Camera_HUD/ToggleableHud/HealthBars/HealthBars (1)/Health = NewHUD_Round_stamina

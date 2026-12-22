@@ -1,0 +1,34 @@
+v0.24.490 run 1 | finish 00:31.101 Results panel: 31.101 - 28.574 | walking ['11'] | finish window ['24', '11'] | 4 s after ['10'] | GC [['77'], ['77']]
+v0.24.490 run 2 | finish 00:31.068 Results panel: 31.068 - 28.541 | walking [] | finish window ['29'] | 4 s after ['11', '12', '10'] | GC [['78'], ['78']]
+mcp.py {"content":[{"type":"text","text":"game closed (3.7 s)"}],"isError":false}
+dll.py in place a88d7165
+mcp.py  0 s\npressed \u0027Play!\u0027 in \u0027TheForest Configuration\u0027 in the launcher\nbridge answering after 15 s, ForestOverlay v0.24.490"}],"isError":false}
+slot.py  / player (53.92, -386.82, 1319.05) / practice: test bridge: call TitleScreen.OnSlotSelection (x2) / savestates idle, current spot none / __done_21868_225085803
+ldr.py Types: List<Type> (20476) -> null
+> call BepInEx_Manager OverlayPlugin._host._modules[bridge]._probe._typeCache.Clear  | Clear(): done / __done_22884_1067234985
+a88d7165 run 1 | finish 00:31.152 Results panel: 31.152 - 28.625 | walking ['10'] | finish window ['123', '13'] | 4 s after ['11'] | GC [['78'], ['79']]
+LOG [Warning:ForestOverlay] Mods: other code is running beside the game - this session is flagged (rprobe613.dll).
+LOG [Warning:ForestOverlay] Site board 's-28a000000008|89350279': Cannot connect to destination host.
+a88d7165 run 2 | finish 00:31.066 Results panel: 31.066 - 28.539 | walking [] | finish window ['119', '11'] | 4 s after ['10', '31'] | GC [['80'], ['81']]
+a88d7165 run 3 | finish 00:31.065 Results panel: 31.065 - 28.538 | walking [] | finish window ['126', '10'] | 4 s after ['10', '10'] | GC [['81'], ['82']]
+mcp.py {"content":[{"type":"text","text":"game closed (3.7 s)"}],"isError":false}
+dll.py in place 50b68d4a
+mcp.py  0 s\npressed \u0027Play!\u0027 in \u0027TheForest Configuration\u0027 in the launcher\nbridge answering after 15 s, ForestOverlay v0.24.490"}],"isError":false}
+slot.py  / player (53.92, -386.82, 1319.05) / practice: test bridge: call TitleScreen.OnSlotSelection (x2) / savestates idle, current spot none / __done_24304_742792662
+ldr.py lTypes: List<Type> (20426) -> null
+> call BepInEx_Manager OverlayPlugin._host._modules[bridge]._probe._typeCache.Clear  | Clear(): done / __done_13092_272341062
+50b68d4a run 1 | finish 00:31.201 Results panel: 31.201 - 28.674 | walking ['10', '10'] | finish window ['36', '10'] | 4 s after ['11', '10'] | GC [['81'], ['81']]
+LOG [Warning:ForestOverlay] Mods: other code is running beside the game - this session is flagged (rprobe614.dll).
+LOG [Warning:ForestOverlay] Site board 's-28a000000008|89350279': Cannot connect to destination host.
+50b68d4a run 2 | finish 00:31.069 Results panel: 31.069 - 28.542 | walking [] | finish window ['13', '17'] | 4 s after ['11', '12', '12', '10', '10', '14'] | GC [['81'], ['81']]
+50b68d4a run 3 | finish 00:31.082 Results panel: 31.082 - 28.555 | walking ['12'] | finish window ['150', '12', '12'] | 4 s after ['11', '12', '13'] | GC [['82'], ['83']]
+mcp.py {"content":[{"type":"text","text":"game closed (4.1 s)"}],"isError":false}
+dll.py in place v0.24.490
+mcp.py  0 s\npressed \u0027Play!\u0027 in \u0027TheForest Configuration\u0027 in the launcher\nbridge answering after 16 s, ForestOverlay v0.24.490"}],"isError":false}
+slot.py  / player (53.92, -386.82, 1319.05) / practice: test bridge: call TitleScreen.OnSlotSelection (x2) / savestates idle, current spot none / __done_19272_281269888
+ldr.py lTypes: List<Type> (20403) -> null
+> call BepInEx_Manager OverlayPlugin._host._modules[bridge]._probe._typeCache.Clear  | Clear(): done / __done_23228_816768504
+v0.24.490 run 1 | finish 00:31.101 Results panel: 31.101 - 28.574 | walking [] | finish window ['33', '11'] | 4 s after ['11', '11', '12'] | GC [['81'], ['81']]
+LOG [Warning:ForestOverlay] Mods: other code is running beside the game - this session is flagged (rprobe615.dll).
+LOG [Warning:ForestOverlay] Site board 's-28a000000008|89350279': Cannot connect to destination host.
+v0.24.490 run 2 | finish 00:31.097 Results panel: 31.097 - 28.570 | walking ['15', '10'] | finish window ['28', '10', '13'] | 4 s after ['20', '11', '14', '15'] | GC [['82'], ['82']]

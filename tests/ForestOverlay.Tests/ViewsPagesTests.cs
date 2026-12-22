@@ -39,7 +39,7 @@ namespace ForestOverlay.Tests
             Assert.Equal("", ViewsPages.HiddenReason(true, true, 1));
             Assert.Equal("", ViewsPages.HiddenReason(false, false, 2));
             Assert.Equal("Colliders and triggers off: nothing to hide.", ViewsPages.HiddenReason(false, false, 0));
-            Assert.Equal("No names hidden.", ViewsPages.HiddenReason(true, false, 0));
+            Assert.Equal("Nothing hidden.", ViewsPages.HiddenReason(true, false, 0));
         }
     }
 }

@@ -182,8 +182,8 @@ namespace ForestOverlay.Modules
         private bool GhostNow() { return _ghostCfg.Value; }
         private void SetGhost(bool on) { _ghostCfg.Value = on; }
 
-        private int CameraNow() { return (int)_camView; }
-        private void SetCameraWord(int view) { SetView((ReplayView)view); }
+        private int CameraNow() { return ReplayBar.WordOf(_camView); }
+        private void SetCameraWord(int view) { SetView(view == 1 ? ReplayView.Free : PlayerView); }
         private int GhostLookNow() { return FigureLook ? 1 : 0; }
         private void SetGhostLook(int look) { _ghostLookCfg.Value = look == 1 ? GhostFigureLook : GhostMarker; }
         private float ReplayOpacityNow() { return Mathf.Round(ReplayOpacity * 100f); }

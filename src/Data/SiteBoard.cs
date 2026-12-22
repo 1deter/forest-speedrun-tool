@@ -102,7 +102,7 @@ namespace ForestOverlay.Data
         }
 
         /// The entries a runner compares against: the same number of rows,
-        /// never their own (their own runs are their PB, from disk).
+        /// never their own (theirs is their PB: ApplyOwn).
         public static List<BoardEntry> Others(List<BoardEntry> board, string ownRunnerId, int rows)
         {
             List<BoardEntry> list = new List<BoardEntry>();
@@ -115,6 +115,63 @@ namespace ForestOverlay.Data
                 list.Add(e);
             }
             return list;
+        }
+
+        /// The runner's own row (their best on the website, any install of theirs: the site answers with
+        /// the asking id), or null.
+        public static BoardEntry Own(List<BoardEntry> board, string ownRunnerId)
+        {
+            if (board == null || string.IsNullOrEmpty(ownRunnerId)) return null;
+            BoardEntry own = null;
+            for (int i = 0; i < board.Count; i++)
+                if (board[i].RunnerId == ownRunnerId && board[i].Duration > 0f && (own == null || board[i].Duration < own.Duration)) own = board[i];
+            return own;
+        }
+
+        /// The website's own best beats the best run saved on this PC (NaN = none saved), to the
+        /// millisecond the site keeps: the same run on both sides is not faster.
+        public static bool OwnIsFaster(BoardEntry own, float localBest)
+        {
+            return own != null && own.Duration > 0f &&
+                   (float.IsNaN(localBest) || Math.Round(own.Duration * 1000.0) < Math.Round(localBest * 1000.0));
+        }
+
+        /// The runner's own best on the website joins stats built from this PC's runs (T-1320: a
+        /// reinstall or a second PC has none of them, and every finish read PERSONAL BEST): the PB when
+        /// it is faster, and its segments as golds. Attempts, last and average stay this PC's. True
+        /// when anything changed.
+        public static bool ApplyOwn(SplitStats st, BoardEntry own)
+        {
+            if (st == null || st.Rows <= 0 || own == null || !(own.Duration > 0f)) return false;
+            float[] cum = SplitStats.Filled(st.Rows);
+            if (own.Splits != null && own.Splits.Length == st.Rows)
+                for (int i = 0; i < st.Rows - 1; i++)
+                    if (!float.IsInfinity(own.Splits[i])) cum[i] = own.Splits[i];
+            cum[st.Rows - 1] = own.Duration;
+
+            bool changed = false;
+            for (int i = 0; i < st.Rows; i++)
+            {
+                float seg = SplitStats.SegmentAt(cum, i);
+                if (float.IsNaN(seg) || seg <= 0f || (!float.IsNaN(st.BestSegments[i]) && seg >= st.BestSegments[i])) continue;
+                st.BestSegments[i] = seg;
+                st.BestSegmentSetUtc[i] = default(DateTime);   // the board has no date
+                changed = true;
+            }
+            if (changed)
+            {
+                st.BestSegmentSplits = SplitStats.Cumulative(st.BestSegments);
+                st.SumOfBest = st.BestSegmentSplits[st.Rows - 1];
+            }
+            if (OwnIsFaster(own, st.Pb))
+            {
+                st.Pb = own.Duration;
+                st.PbSplits = cum;
+                st.PbSetUtc = default(DateTime);
+                changed = true;
+            }
+            if (changed) st.Version++;
+            return changed;
         }
 
         private static string Num(float v)

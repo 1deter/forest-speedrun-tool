@@ -737,7 +737,7 @@ async function spotPage(id, routeId) {
           board))),
       el("section", null, splits)),
     spot.community ? null : el("p", { class: "note owner" },
-      "Your spot? Delete it from the game: Practice → select it → Share → Delete from the website. " +
+      "Your spot? Delete it from the game: Practice → ONLINE → pick it → DELETE ONLINE. " +
       "Only the runner who uploaded it first can, and only while nobody else has runs on it."));
 
   renderBoard();

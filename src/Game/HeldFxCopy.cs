@@ -167,7 +167,7 @@ namespace ForestOverlay.Game
                 f.Min = HeldFx.Number(found[i], min, min0);
                 f.Max = HeldFx.Number(found[i], max, max0);
                 f.Speed = HeldFx.Number(found[i], speed, speed0);
-                f.Seed = UnityEngine.Random.Range(0f, 65535f);
+                f.Seed = 17.3f + _flicker.Count * 101.7f;   // never random: every viewing of a run shows the same
                 _flicker.Add(f);
             }
         }
@@ -239,7 +239,8 @@ namespace ForestOverlay.Game
             p.WasLevel = p.Light != null ? p.Light.intensity : 0f;
             if (live != null)
             {
-                p.Loop = HeldSound.LoopOf(live.gameObject);
+                // The lighter's flame is a part of its own too, whichever thing holds it: one sound.
+                if (id < 0 || live.gameObject != HeldFx.Special(HeldFxTrack.LighterFlameId)) p.Loop = HeldSound.LoopOf(live.gameObject);
                 Flare(p, live, at, id < 0 ? null : liveOf(id), id < 0 ? null : copyOf(id));
                 if (burns) Ignite(p, live, id < 0 ? null : liveOf(id), id < 0 ? null : copyOf(id));
             }
@@ -344,11 +345,12 @@ namespace ForestOverlay.Game
         /// sounds go with it); not a paused one, nor a run's ghost.
         public void Show(float t, bool heard)
         {
+            // By the run's time, not the game's: still while it is paused, and the same each time.
             for (int i = 0; i < _flicker.Count; i++)
             {
                 Flickering f = _flicker[i];
                 if (f.Light != null && f.Light.isActiveAndEnabled)
-                    f.Light.intensity = Mathf.Lerp(f.Min, f.Max, Mathf.PerlinNoise(f.Seed, Time.time * f.Speed));
+                    f.Light.intensity = Mathf.Lerp(f.Min, f.Max, Mathf.PerlinNoise(f.Seed, t * f.Speed));
             }
             if (_cursor == null) return;
             bool on = heard && _t >= 0f && t > _t && t - _t < 0.5f;   // not over a jump on the bar

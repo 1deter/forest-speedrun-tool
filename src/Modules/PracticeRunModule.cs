@@ -98,7 +98,7 @@ namespace ForestOverlay.Modules
             DeclareEditRows(ctx.Settings);   // the Practice EDIT frame's rows that are this module's (T-0957)
 
             _timer = Host.Find<RunTimerModule>();
-            // an item coming back to the hands after a restore is no item-change split (T-1285)
+            // an item coming back to the hands after a restore is no item-change split (T-1340)
             if (_timer != null) _timer.HandsSettling = HandsSettlingNow;
             if (_timer == null) throw new System.InvalidOperationException("no RunTimerModule (registered before this module)");
             _timer.SetListener(this);
@@ -127,6 +127,7 @@ namespace ForestOverlay.Modules
 
             // Finished runs to the website (Modules/RunUploadModule).
             _upload = Host.Find<RunUploadModule>();
+            if (_upload != null) _upload.SpotGone += SiteSpotGone;
             _runsTab = Host.Find<RunsTabModule>();
             ctx.RunsTabOwner = this;   // marks the practice file loaded (no Runs tab there since T-0762: RunsTabModule has none either)
 #if DEV
@@ -205,6 +206,7 @@ namespace ForestOverlay.Modules
             // Views'; a replay's own keys and flying are there wherever WATCH is, Timing or Online (T-1251).
             map.Registering = ForestOverlay.Data.Feature.Timing;
             map.AddHeld("run.restartCheckpoint", KeyCode.None, "Restart from checkpoint (the last one used, else the latest)", RestartFromCheckpointKey, CheckpointKeyAttemptMs, false);
+            map.Add("run.resultsWatch", KeyCode.F9, "Finish screen: watch the run", WatchFinishedRun);
             map.Add("run.replayCamera", KeyCode.None, "Replay camera on / off (watch the comparison run)", ToggleReplayCamera);
             map.Registering = ForestOverlay.Data.Feature.Views;
             map.Add("rec.toggle", KeyCode.None, "Recordings: record / done (no spot needed)", ToggleRecording);
@@ -713,12 +715,6 @@ namespace ForestOverlay.Modules
                       ", " + _timer.Run.Sequence.Current.Describe() + " (the end waits for it)";
 
             return "idle - Restart to arm";
-        }
-
-        private void Restart()
-        {
-            if (_practice == null) { _timer.Status = "no practice module"; return; }
-            _practice.RestartTarget();   // as F7: the selected spot (T-0256)
         }
 
         private void ClearTimes()

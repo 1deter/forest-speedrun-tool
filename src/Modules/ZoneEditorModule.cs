@@ -143,7 +143,7 @@ namespace ForestOverlay.Modules
         public string Enter(Segment s) { return Enter(s, -1); }
 
         /// On for `s`, opened on `target` (-1 the start, a checkpoint's place, count + 1 the end):
-        /// a zone row of Practice > EDIT opens the editor on its own zone (T-1285).
+        /// a zone row of Practice > EDIT opens the editor on its own zone (T-1340).
         public string Enter(Segment s, int target)
         {
             if (_active) { Leave("Edit zones again"); return null; }
@@ -332,7 +332,7 @@ namespace ForestOverlay.Modules
         private void RemoveTarget()
         {
             int n = _segment.Checkpoints.Count;
-            // the start zone removed: the clock is back on the first input (T-1285)
+            // the start zone removed: the clock is back on the first input (T-1340)
             if (_target == -1 && TriggerKinds.RemoveStartZone(_segment))
             {
                 _practice.EditedByZoneEditor(_segment);
