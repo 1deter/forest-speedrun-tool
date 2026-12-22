@@ -424,6 +424,7 @@ namespace ForestOverlay.Game
             // once more, the pool handed the same objects to the families built below, and
             // the second despawn took those a second later (PC 2026-12-22: a RESTART 0.9 s
             // after a restore, 18 placed, 1 left). So until they are gone.
+            ForgetOldLeaving();   // once, before the wait: the wait itself must not age them out
             int leaving = StillLeaving(ctrl);
             int leavingAtFirst = leaving;
             while (leaving > 0 && Time.realtimeSinceStartup - lockFrom < LeavingWait)
@@ -449,6 +450,9 @@ namespace ForestOverlay.Game
                 // Full load the game's own call is held (SetupHold); this
                 // one passes.
                 SetupHold.RunOwn(delegate { _startSetup.Invoke(ctrl, null); });
+                // A setup that did nothing (its start delay, no enemies, the plane crash)
+                // sends nobody away: it sets no lock either.
+                if (!SetupLocked(ctrl)) _leaving.Clear();
                 setupNote = "setup run" + (locked > 0.05f ? " (after its " + locked.ToString("0.0", CultureInfo.InvariantCulture) + " s lock)" : "");
             }
             catch (Exception ex) { done("positions: the game's setup failed (" + (ex.InnerException ?? ex).Message + ")"); yield break; }
@@ -510,13 +514,19 @@ namespace ForestOverlay.Game
         private const float LeavingWait = 2.5f;   // from the rebuild's start: the lock's 1.5 s and a second
 
         private static float _leavingAt = -1000f;
-        // After this long they went long ago; one listed again is the pool's object in a new family.
-        private const float LeavingFor = 3f;
+        // Game time, as the despawn's own second is (a pause stops both). After this long
+        // they went long ago; one listed again is the pool's object in a new family.
+        private const float LeavingFor = 2f;
+
+        private static void ForgetOldLeaving()
+        {
+            if (Time.time - _leavingAt > LeavingFor || Time.time < _leavingAt) _leaving.Clear();
+        }
 
         private void NoteLeaving(MonoBehaviour ctrl)
         {
             _leaving.Clear();
-            _leavingAt = Time.realtimeSinceStartup;
+            _leavingAt = Time.time;
             try
             {
                 IList active = ctrl != null && _active != null ? _active.GetValue(ctrl) as IList : null;
@@ -534,7 +544,6 @@ namespace ForestOverlay.Game
         private int StillLeaving(MonoBehaviour ctrl)
         {
             if (_leaving.Count == 0) return 0;
-            if (Time.realtimeSinceStartup - _leavingAt > LeavingFor) { _leaving.Clear(); return 0; }
             try
             {
                 IList active = ctrl != null && _active != null ? _active.GetValue(ctrl) as IList : null;
