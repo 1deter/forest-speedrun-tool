@@ -167,7 +167,14 @@ namespace ForestOverlay.Data
         {
             if (string.IsNullOrEmpty(name)) return text ?? "";
             string[] current = ParseExclude(text);
-            if (IsExcluded(name, current)) return text;
+            if (IsShapeKey(name))
+            {
+                // One shape: only the same key covers it. A name fragment that happens
+                // to occur in its path ("Cave" in .../Cave_Final_Collision/...) does not.
+                for (int i = 0; i < current.Length; i++)
+                    if (string.Equals(current[i], name, StringComparison.Ordinal)) return text;
+            }
+            else if (IsExcluded(name, current)) return text;
             return current.Length == 0 ? name : string.Join(", ", current) + ", " + name;
         }
 

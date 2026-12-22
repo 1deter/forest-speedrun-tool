@@ -46,7 +46,8 @@ namespace ForestOverlay.Modules
 
         public override void Tick()
         {
-            if (Time.unscaledTime < _next) return;
+            // a run that locks freecam starts: back at once, not on the throttle
+            if (Time.unscaledTime < _next && !(_on && Ctx.Run.Locks("freecam"))) return;
             _next = Time.unscaledTime + Interval;
             Apply();
         }
@@ -57,9 +58,13 @@ namespace ForestOverlay.Modules
             bool want = _hideCfg.Value && !Ctx.Run.Locks("freecam");
             if (want)
             {
-                if (!_on) { _on = true; Ctx.Practice.Mark("black boxes hidden"); }
+                bool first = !_on;
+                // "freecam ...": the mark belongs to the freecam feature (RunCategory.FeatureOfMark),
+                // so a category that allows freecam records a use and one that locks it never gets here.
+                if (first) { _on = true; Ctx.Practice.Mark("freecam view: black boxes hidden"); }
                 int took = CaveBlockers.Hide(Ctx.Log);
-                if (took > 0) Ctx.Log.LogInfo("Black boxes: hidden " + took + " (" + CaveBlockers.Hidden + " in all).");
+                // one line for the switch (also with no cave loaded yet), one when a group streams in
+                if (first || took > 0) Ctx.Log.LogInfo("Black boxes: hidden " + took + " (" + CaveBlockers.Hidden + " in all).");
             }
             else if (_on)
             {

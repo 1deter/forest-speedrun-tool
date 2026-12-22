@@ -159,6 +159,26 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AShapeKeyIsAddedBesideANameThatOccursInItsPath()
+        {
+            string key = VolumeFilter.ShapeKey(Rock, 1f, 2f, 3f);
+            string field = VolumeFilter.AddToExclude("Cave, Sections", key);
+            Assert.Equal("Cave, Sections, " + key, field);
+            Assert.Equal(field, VolumeFilter.AddToExclude(field, key));                       // once
+            string other = VolumeFilter.ShapeKey(Rock, 9f, 2f, 3f);
+            Assert.Equal(field + ", " + other, VolumeFilter.AddToExclude(field, other));      // its sibling is another shape
+            Assert.Equal("Cave, Sections", VolumeFilter.AddToExclude("Cave, Sections", "Cave_Final")); // names as before
+        }
+
+        [Fact]
+        public void TheBlackBoxesMarkBelongsToFreecam()
+        {
+            RunCategory.Feature f = RunCategory.FeatureOfMark("freecam view: black boxes hidden");
+            Assert.NotNull(f);
+            Assert.Equal("freecam", f.Key);
+        }
+
+        [Fact]
         public void TwoShapesAtOnePlaceAreToldApartByPath()
         {
             ShapeKeys keys = ShapeKeys.Parse(new[] { VolumeFilter.ShapeKey(Rock, 1f, 2f, 3f), VolumeFilter.ShapeKey(Lab, 1f, 2f, 3f) });
