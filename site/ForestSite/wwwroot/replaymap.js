@@ -5,7 +5,7 @@
 //   const rm = new ReplayMap({ title, zones, onTime, onPick, onDot });
 //   show(..., rm.el);                         // the map and its bar, inside the page's .mapcol
 //   rm.setRuns(runs, true);                   // true: fit them in view
-//   rm.setFocus(id);                          // the run FOLLOW rides with
+//   rm.setFocus(id);                          // the run with the larger dot, the one FOLLOW rides with
 //   rm.setMarks({ run, events, buildings });  // or null
 //   rm.setNote("No runs");                    // words over the map, "" = none
 //   rm.bar.setLength(41.208, [14.63]);        // the page says how long the replay is
@@ -58,7 +58,7 @@ class ReplayMap {
     if (this.full) this.legend();
     this.time(this.bar.time);
   }
-  setFocus(id) { this.focus = id; if (this.view3d) this.view3d.setFocus(id); }
+  setFocus(id) { this.focus = id; this.map.setFocus(id); if (this.view3d) this.view3d.setFocus(id); }
   setMarks(marks) { this.marks = marks; this.map.setMarks(marks); if (this.view3d) this.view3d.setMarks(marks); }
   setNote(text) { this.said = text; this.say(text); }
 
@@ -179,7 +179,7 @@ class ReplayMap {
       const on = !!run.color && run.shown !== false, style = "--c:" + (run.color || "#777"), cls = "dot" + (on ? "" : " off");
       const speed = el("span", { class: "sp" });
       if (on) this.speeds.push([run, speed]);
-      return el("div", { class: "lrow" + (run.own ? " own" : "") },
+      return el("div", { class: "lrow" + (run.own ? " own" : "") + (on ? "" : " off") },
         el("span", { class: "dc" }, this.onDot
           ? el("button", { type: "button", class: cls, style, title: on ? "Hide from the map" : "Show on the map", "aria-label": run.name + " on the map", "aria-pressed": String(on), "data-run": run.id, onclick: e => this.dot(run.id, !e.detail) })
           : el("span", { class: cls, style })),

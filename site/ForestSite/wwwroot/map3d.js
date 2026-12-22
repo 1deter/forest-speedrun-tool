@@ -270,7 +270,6 @@ class Map3D {
     // The focused run's buildings and markers (setMarks): boxes, one Points.
     this.markGroup = new THREE.Group(); this.scene.add(this.markGroup);
     this.marks = null; this.boxes = []; this.points = null;
-    this.showBuildings = true; this.showMarkers = true;
     this.tipAt = null; this.tipPinned = false; this.tip = null;
     this.region = null;           // the detail patch, in samples: { i0, j0, i1, j1, step }
     this.islandGen = 0; this.detailGen = 0;   // texture generations: stale tile loads are dropped
@@ -386,13 +385,6 @@ class Map3D {
     this.dirty = true;
   }
 
-  /// The Buildings / Markers switches.
-  setMarkOptions(buildings, markers) {
-    this.showBuildings = buildings; this.showMarkers = markers;
-    if (this.tipAt && !(this.tipAt.kind === "building" ? buildings : markers)) this.setTip(null, false);
-    this.dirty = true;
-  }
-
   /// The label beside a marker / building (null hides it); pinned = tapped,
   /// kept until the next tap (hover does not move it).
   setTip(mark, pinned) {
@@ -440,13 +432,13 @@ class Map3D {
     this.camera.updateMatrixWorld();
     let best = null, bestD = maxPx;
     const v = new THREE.Vector3();
-    if (this.showMarkers) this.marks.events.forEach((e, i) => {
+    this.marks.events.forEach((e, i) => {
       const s = this.screenOf(v.set(e[3], e[4] + 0.4, -e[5]));
       if (!s) return;
       const d = Math.hypot(s[0] - px, s[1] - py);
       if (d < bestD) { bestD = d; best = { kind: "event", item: e, index: i, world: v.clone() }; }
     });
-    if (best || !this.showBuildings) return best;
+    if (best) return best;
     for (const box of this.boxes) {
       if (!box.visible) continue;
       const s = this.screenOf(box.userData.centre);
@@ -811,8 +803,8 @@ class Map3D {
       under.push({ run: g.userData.run, under: ground !== null && s[2] < ground - UNDER });
     }
     for (const l of this.lines) l.material.uniforms.uTime.value = this.time;
-    for (const box of this.boxes) box.visible = this.showBuildings && RunMap.buildingShown(box.userData.b, this.time);
-    if (this.points) { this.points.visible = this.showMarkers; this.points.material.uniforms.uTime.value = this.time; }
+    for (const box of this.boxes) box.visible = RunMap.buildingShown(box.userData.b, this.time);
+    if (this.points) this.points.material.uniforms.uTime.value = this.time;
     if (this.tipAt && this.tipAt.kind === "building" && !this.boxes.some(b => b.visible && b.userData.b === this.tipAt.item)) this.setTip(null, false);
 
     // Underground: every ghost (orbit) or the followed one (follow) below
@@ -921,8 +913,9 @@ class Map3D {
     }
     // Sprites of a fixed pixel size: scale = 2 px / (P11 * height).
     const k = 2 / (this.camera.projectionMatrix.elements[5] * h);
-    for (const g of this.ghosts) g.scale.set(14 * k, 14 * k, 1);
-    for (const l of this.labels) l.scale.set(l.userData.px[0] * k, l.userData.px[1] * k, 1);
+    const names = RunMap.namesFit(this.canvas);
+    for (const g of this.ghosts) { const px = g.userData.run.id === this.focus ? 18 : 14; g.scale.set(px * k, px * k, 1); }
+    for (const l of this.labels) l.visible = names, l.scale.set(l.userData.px[0] * k, l.userData.px[1] * k, 1);
     if (this.points) this.points.material.uniforms.uSize.value = 11 * r.getPixelRatio();
     r.render(this.scene, this.camera);
     this.placeTip();

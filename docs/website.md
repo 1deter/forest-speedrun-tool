@@ -12,10 +12,9 @@ go to decisions.md; feature detail goes here.
 - `site/ForestSite`: `Store` (SQLite + gzip run files), `Runs` (upload
   rules, the
   JSON), `Program` (endpoints, rate limits, admin). Pages in `wwwroot`:
-  spot list with search, a spot (map: zones, lines, ghost dots, play /
-  scrub / speed; runners board with map toggles; splits vs #1 or best
-  segments, LiveSplit colours; .run download; older route versions as
-  chips), about. Phone width checked.
+  spot list with search, a spot (map: zones, lines, ghost dots, the replay
+  bar, full screen; runners board with map toggles; splits against a chosen
+  run or the best segments; older route versions as links), about. Phone width checked.
 - `site/ForestSite.Tests`: 16 end-to-end tests (register, upload, board,
   golds, duplicates, refusals, moved zone = new route, flag, community,
   submissions + replace + refusals, page routes, admin tokens / log, spot
@@ -349,7 +348,7 @@ chunks within 700 m of the camera's target, one InstancedMesh per model.
   in 22 s; uploaded as 168 files, 60.4 MB): the live Labskip view measured
   **60 world requests (59 `b/` + world.json), 42.0 MB, 4 s** on a desktop
   (`SITE=https://forest.deter.cloud site-measure.py view live desktop`), the
-  same picture; Collision loads on its click. Versions 1 (one file per
+  same picture; Collision loaded on its click (the switch went with T-1289). Versions 1 (one file per
   mesh) and 2 (`p/` mesh packs + `q/` texture packs) are still read; a page older than
   version 3 shows no world for its json (no errors) - deploy the site
   before uploading one.
@@ -449,7 +448,8 @@ chunks within 700 m of the camera's target, one InstancedMesh per model.
   committed. Before (same day): 60
   phone-only copies within 2 cm (70.6M -> 67.9M; a quarter everywhere had
   holed the trees and sunk Cave 6's floor).
-- **Collision is fetched when switched on** (2026-10-02): every collider's
+- **Collision is fetched when shown** (2026-10-02; since T-1289 only
+  `world.show("collision", true)` from the console or a script asks for it): every collider's
   mesh was fetched and built, hidden; now a rebuild that finds a collision
   mesh missing fetches it ("loading...") and builds the model when it is here.
 - `python scripts/world_pack.py test` checks a synthetic world round-trips
