@@ -1,0 +1,2766 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : playerAnimatorControl::Update
+
+=== playerAnimatorControl::Update ===
+    IL_0000: call System.Boolean ForestVR::get_Enabled()
+    IL_0005: brtrue IL_00c2
+    IL_000a: ldarg.0
+    IL_000b: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::fullBodyState3
+    IL_0010: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0015: ldarg.0
+    IL_0016: ldfld System.Int32 playerAnimatorControl::idleHash
+    IL_001b: beq IL_0047
+    IL_0020: ldarg.0
+    IL_0021: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::nextFullBodyState3
+    IL_0026: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_002b: ldarg.0
+    IL_002c: ldfld System.Int32 playerAnimatorControl::idleHash
+    IL_0031: bne.un IL_0092
+    IL_0036: ldarg.0
+    IL_0037: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_003c: ldc.i4.3
+    IL_003d: callvirt System.Boolean UnityEngine.Animator::IsInTransition(System.Int32)
+    IL_0042: brfalse IL_0092
+    IL_0047: ldarg.0
+    IL_0048: ldfld System.Boolean playerAnimatorControl::skinningAnimal
+    IL_004d: brtrue IL_0092
+    IL_0052: ldarg.0
+    IL_0053: ldfld System.Boolean playerAnimatorControl::endGameCutScene
+    IL_0058: brtrue IL_0092
+    IL_005d: ldarg.0
+    IL_005e: ldfld playerScriptSetup playerAnimatorControl::setup
+    IL_0063: ldfld UnityEngine.Transform playerScriptSetup::leftHandHeld
+    IL_0068: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_006d: callvirt System.Boolean UnityEngine.GameObject::get_activeSelf()
+    IL_0072: brfalse IL_008d
+    IL_0077: ldarg.0
+    IL_0078: ldfld playerScriptSetup playerAnimatorControl::setup
+    IL_007d: ldfld UnityEngine.Transform playerScriptSetup::leftHandHeld
+    IL_0082: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0087: ldc.i4.0
+    IL_0088: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_008d: br IL_00c2
+    IL_0092: ldarg.0
+    IL_0093: ldfld playerScriptSetup playerAnimatorControl::setup
+    IL_0098: ldfld UnityEngine.Transform playerScriptSetup::leftHandHeld
+    IL_009d: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_00a2: callvirt System.Boolean UnityEngine.GameObject::get_activeSelf()
+    IL_00a7: brtrue IL_00c2
+    IL_00ac: ldarg.0
+    IL_00ad: ldfld playerScriptSetup playerAnimatorControl::setup
+    IL_00b2: ldfld UnityEngine.Transform playerScriptSetup::leftHandHeld
+    IL_00b7: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_00bc: ldc.i4.1
+    IL_00bd: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_00c2: call System.Boolean ForestVR::get_Enabled()
+    IL_00c7: brfalse IL_00f6
+    IL_00cc: ldarg.0
+    IL_00cd: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_00d2: ldstr "VRBlend"
+    IL_00d7: ldc.r4 1
+    IL_00dc: call System.Void BoltSetReflectedShim::SetFloatReflected(UnityEngine.Animator,System.String,System.Single)
+    IL_00e1: ldsfld playerScriptSetup TheForest.Utils.LocalPlayer::ScriptSetup
+    IL_00e6: ldfld targetStats playerScriptSetup::targetInfo
+    IL_00eb: ldc.i4.1
+    IL_00ec: stfld System.Boolean targetStats::VREnabled
+    IL_00f1: br IL_011b
+    IL_00f6: ldarg.0
+    IL_00f7: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_00fc: ldstr "VRBlend"
+    IL_0101: ldc.r4 0
+    IL_0106: call System.Void BoltSetReflectedShim::SetFloatReflected(UnityEngine.Animator,System.String,System.Single)
+    IL_010b: ldsfld playerScriptSetup TheForest.Utils.LocalPlayer::ScriptSetup
+    IL_0110: ldfld targetStats playerScriptSetup::targetInfo
+    IL_0115: ldc.i4.0
+    IL_0116: stfld System.Boolean targetStats::VREnabled
+    IL_011b: ldarg.0
+    IL_011c: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_0121: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_0126: ldarg.0
+    IL_0127: ldfld System.Int32 playerAnimatorControl::eatMeatHash
+    IL_012c: bne.un IL_0166
+    IL_0131: ldarg.0
+    IL_0132: ldfld playerScriptSetup playerAnimatorControl::setup
+    IL_0137: ldfld UnityEngine.Transform playerScriptSetup::weaponRight
+    IL_013c: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0141: callvirt System.Boolean UnityEngine.GameObject::get_activeSelf()
+    IL_0146: brfalse IL_0161
+    IL_014b: ldarg.0
+    IL_014c: ldfld playerScriptSetup playerAnimatorControl::setup
+    IL_0151: ldfld UnityEngine.Transform playerScriptSetup::weaponRight
+    IL_0156: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_015b: ldc.i4.0
+    IL_015c: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_0161: br IL_0196
+    IL_0166: ldarg.0
+    IL_0167: ldfld playerScriptSetup playerAnimatorControl::setup
+    IL_016c: ldfld UnityEngine.Transform playerScriptSetup::weaponRight
+    IL_0171: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0176: callvirt System.Boolean UnityEngine.GameObject::get_activeSelf()
+    IL_017b: brtrue IL_0196
+    IL_0180: ldarg.0
+    IL_0181: ldfld playerScriptSetup playerAnimatorControl::setup
+    IL_0186: ldfld UnityEngine.Transform playerScriptSetup::weaponRight
+    IL_018b: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0190: ldc.i4.1
+    IL_0191: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_0196: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_019b: ldfld System.Boolean FirstPersonCharacter::crouchHeightBlocked
+    IL_01a0: brtrue IL_01e0
+    IL_01a5: ldarg.0
+    IL_01a6: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_01ab: ldstr "normCamX"
+    IL_01b0: callvirt System.Single UnityEngine.Animator::GetFloat(System.String)
+    IL_01b5: ldarg.0
+    IL_01b6: ldfld playerScriptSetup playerAnimatorControl::setup
+    IL_01bb: ldfld treeHitTrigger playerScriptSetup::treeHit
+    IL_01c0: ldfld HutongGames.PlayMaker.FsmFloat treeHitTrigger::fsmAxeSmashAngle
+    IL_01c5: callvirt System.Single HutongGames.PlayMaker.FsmFloat::get_Value()
+    IL_01ca: ble.un IL_01e0
+    IL_01cf: ldarg.0
+    IL_01d0: ldfld HutongGames.PlayMaker.FsmBool playerAnimatorControl::fsmCanDoAxeSmash
+    IL_01d5: ldc.i4.1
+    IL_01d6: callvirt System.Void HutongGames.PlayMaker.FsmBool::set_Value(System.Boolean)
+    IL_01db: br IL_01ec
+    IL_01e0: ldarg.0
+    IL_01e1: ldfld HutongGames.PlayMaker.FsmBool playerAnimatorControl::fsmCanDoAxeSmash
+    IL_01e6: ldc.i4.0
+    IL_01e7: callvirt System.Void HutongGames.PlayMaker.FsmBool::set_Value(System.Boolean)
+    IL_01ec: ldsfld PlayerStats TheForest.Utils.LocalPlayer::Stats
+    IL_01f1: ldfld System.Single PlayerStats::Stamina
+    IL_01f6: ldc.r4 10
+    IL_01fb: bge.un IL_021a
+    IL_0200: ldarg.0
+    IL_0201: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0206: ldstr "climbSpeed"
+    IL_020b: ldc.r4 10
+    IL_0210: call System.Void BoltSetReflectedShim::SetFloatReflected(UnityEngine.Animator,System.String,System.Single)
+    IL_0215: br IL_023a
+    IL_021a: ldarg.0
+    IL_021b: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0220: ldstr "climbSpeed"
+    IL_0225: ldarg.0
+    IL_0226: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_022b: ldstr "vSpeed"
+    IL_0230: callvirt System.Single UnityEngine.Animator::GetFloat(System.String)
+    IL_0235: call System.Void BoltSetReflectedShim::SetFloatReflected(UnityEngine.Animator,System.String,System.Single)
+    IL_023a: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_023f: ldc.i4.0
+    IL_0240: ldarg.0
+    IL_0241: ldfld System.Int32 playerAnimatorControl::_bowId
+    IL_0246: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::HasInSlot(TheForest.Items.Item/EquipmentSlot,System.Int32)
+    IL_024b: brfalse IL_0284
+    IL_0250: ldarg.0
+    IL_0251: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0256: ldstr "bowSpeed"
+    IL_025b: callvirt System.Single UnityEngine.Animator::GetFloat(System.String)
+    IL_0260: ldc.r4 1.2
+    IL_0265: beq IL_027f
+    IL_026a: ldarg.0
+    IL_026b: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0270: ldstr "bowSpeed"
+    IL_0275: ldc.r4 1.2
+    IL_027a: call System.Void BoltSetReflectedShim::SetFloatReflected(UnityEngine.Animator,System.String,System.Single)
+    IL_027f: br IL_02c9
+    IL_0284: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0289: ldc.i4.0
+    IL_028a: ldarg.0
+    IL_028b: ldfld System.Int32 playerAnimatorControl::_bowRecurveId
+    IL_0290: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::HasInSlot(TheForest.Items.Item/EquipmentSlot,System.Int32)
+    IL_0295: brfalse IL_02c9
+    IL_029a: ldarg.0
+    IL_029b: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_02a0: ldstr "bowSpeed"
+    IL_02a5: callvirt System.Single UnityEngine.Animator::GetFloat(System.String)
+    IL_02aa: ldc.r4 0.65
+    IL_02af: beq IL_02c9
+    IL_02b4: ldarg.0
+    IL_02b5: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_02ba: ldstr "bowSpeed"
+    IL_02bf: ldc.r4 0.65
+    IL_02c4: call System.Void BoltSetReflectedShim::SetFloatReflected(UnityEngine.Animator,System.String,System.Single)
+    IL_02c9: ldarg.0
+    IL_02ca: ldfld playerScriptSetup playerAnimatorControl::setup
+    IL_02cf: ldfld UnityEngine.GameObject playerScriptSetup::heldLog1
+    IL_02d4: callvirt System.Boolean UnityEngine.GameObject::get_activeSelf()
+    IL_02d9: brtrue IL_02f3
+    IL_02de: ldarg.0
+    IL_02df: ldfld playerScriptSetup playerAnimatorControl::setup
+    IL_02e4: ldfld UnityEngine.GameObject playerScriptSetup::heldLog2
+    IL_02e9: callvirt System.Boolean UnityEngine.GameObject::get_activeSelf()
+    IL_02ee: brfalse IL_0309
+    IL_02f3: ldarg.0
+    IL_02f4: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_02f9: ldstr "logHeld"
+    IL_02fe: ldc.i4.1
+    IL_02ff: callvirt System.Void UnityEngine.Animator::SetBool(System.String,System.Boolean)
+    IL_0304: br IL_031a
+    IL_0309: ldarg.0
+    IL_030a: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_030f: ldstr "logHeld"
+    IL_0314: ldc.i4.0
+    IL_0315: callvirt System.Void UnityEngine.Animator::SetBool(System.String,System.Boolean)
+    IL_031a: ldarg.0
+    IL_031b: ldfld wallTriggerSetup playerAnimatorControl::wallSetup
+    IL_0320: ldfld System.Boolean wallTriggerSetup::atWallCheck
+    IL_0325: brfalse IL_033f
+    IL_032a: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_032f: ldfld UnityEngine.GameObject HudGui::DropButton
+    IL_0334: ldc.i4.0
+    IL_0335: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_033a: br IL_036a
+    IL_033f: ldarg.0
+    IL_0340: ldfld System.Boolean playerAnimatorControl::carry
+    IL_0345: brfalse IL_036a
+    IL_034a: ldarg.0
+    IL_034b: ldfld wallTriggerSetup playerAnimatorControl::wallSetup
+    IL_0350: ldfld System.Boolean wallTriggerSetup::atWallCheck
+    IL_0355: brtrue IL_036a
+    IL_035a: ldsfld HudGui TheForest.Utils.Scene::HudGui
+    IL_035f: ldfld UnityEngine.GameObject HudGui::DropButton
+    IL_0364: ldc.i4.1
+    IL_0365: callvirt System.Void UnityEngine.GameObject::SetActive(System.Boolean)
+    IL_036a: ldarg.0
+    IL_036b: ldfld System.Boolean playerAnimatorControl::blockCamX
+    IL_0370: brfalse IL_0385
+    IL_0375: ldarg.0
+    IL_0376: ldc.r4 0
+    IL_037b: stfld System.Single playerAnimatorControl::startPlaneBlend
+    IL_0380: br IL_03a0
+    IL_0385: ldarg.0
+    IL_0386: ldarg.0
+    IL_0387: ldfld System.Single playerAnimatorControl::startPlaneBlend
+    IL_038c: ldc.r4 1
+    IL_0391: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_0396: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_039b: stfld System.Single playerAnimatorControl::startPlaneBlend
+    IL_03a0: ldarg.0
+    IL_03a1: ldfld System.Boolean playerAnimatorControl::doShellRideMode
+    IL_03a6: brfalse IL_03b1
+    IL_03ab: ldarg.0
+    IL_03ac: call System.Void playerAnimatorControl::HandleShellRideControlUpdate()
+    IL_03b1: ldarg.0
+    IL_03b2: ldfld System.Boolean playerAnimatorControl::flyingGlider
+    IL_03b7: brfalse IL_03c2
+    IL_03bc: ldarg.0
+    IL_03bd: call System.Void playerAnimatorControl::HandleGliderControlUpdate()
+    IL_03c2: ldarg.0
+    IL_03c3: ldfld System.Boolean playerAnimatorControl::doSledPushMode
+    IL_03c8: brfalse IL_045d
+    IL_03cd: ldarg.0
+    IL_03ce: ldarg.0
+    IL_03cf: ldfld System.Single playerAnimatorControl::hVel
+    IL_03d4: ldstr "Horizontal"
+    IL_03d9: call System.Single TheForest.Utils.Input::GetAxis(System.String)
+    IL_03de: ldc.r4 50
+    IL_03e3: mul
+    IL_03e4: ldarg.0
+    IL_03e5: ldflda System.Single playerAnimatorControl::curVel
+    IL_03ea: ldc.r4 0.1
+    IL_03ef: call System.Single UnityEngine.Mathf::SmoothDamp(System.Single,System.Single,System.Single&,System.Single)
+    IL_03f4: stfld System.Single playerAnimatorControl::hVel
+    IL_03f9: ldarg.0
+    IL_03fa: ldfld System.Single playerAnimatorControl::hVel
+    IL_03ff: call System.Single UnityEngine.Mathf::Abs(System.Single)
+    IL_0404: ldc.r4 0.0001
+    IL_0409: ble.un IL_0446
+    IL_040e: ldarg.0
+    IL_040f: ldfld animEventsManager playerAnimatorControl::animEvents
+    IL_0414: ldc.i4.1
+    IL_0415: stfld System.Boolean animEventsManager::IsSledTurning
+    IL_041a: ldarg.0
+    IL_041b: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_0420: ldarg.0
+    IL_0421: ldfld UnityEngine.Transform playerAnimatorControl::sledPivot
+    IL_0426: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_042b: call UnityEngine.Vector3 UnityEngine.Vector3::get_up()
+    IL_0430: ldarg.0
+    IL_0431: ldfld System.Single playerAnimatorControl::hVel
+    IL_0436: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_043b: mul
+    IL_043c: callvirt System.Void UnityEngine.Transform::RotateAround(UnityEngine.Vector3,UnityEngine.Vector3,System.Single)
+    IL_0441: br IL_045d
+    IL_0446: ldarg.0
+    IL_0447: ldc.r4 0
+    IL_044c: stfld System.Single playerAnimatorControl::curVel
+    IL_0451: ldarg.0
+    IL_0452: ldfld animEventsManager playerAnimatorControl::animEvents
+    IL_0457: ldc.i4.0
+    IL_0458: stfld System.Boolean animEventsManager::IsSledTurning
+    IL_045d: ldarg.0
+    IL_045e: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0463: ldstr "normCamX"
+    IL_0468: callvirt System.Single UnityEngine.Animator::GetFloat(System.String)
+    IL_046d: stloc.0
+    IL_046e: ldarg.0
+    IL_046f: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0474: ldstr "pedIdleBlend"
+    IL_0479: callvirt System.Single UnityEngine.Animator::GetFloat(System.String)
+    IL_047e: stloc.1
+    IL_047f: ldarg.0
+    IL_0480: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0485: ldstr "normCamY"
+    IL_048a: callvirt System.Single UnityEngine.Animator::GetFloat(System.String)
+    IL_048f: stloc.2
+    IL_0490: ldarg.0
+    IL_0491: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0496: ldstr "vSpeed"
+    IL_049b: callvirt System.Single UnityEngine.Animator::GetFloat(System.String)
+    IL_04a0: stloc.3
+    IL_04a1: ldarg.0
+    IL_04a2: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_04a7: ldstr "hSpeed"
+    IL_04ac: callvirt System.Single UnityEngine.Animator::GetFloat(System.String)
+    IL_04b1: stloc.s V_4
+    IL_04b3: ldarg.0
+    IL_04b4: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_04b9: ldstr "overallSpeed"
+    IL_04be: callvirt System.Single UnityEngine.Animator::GetFloat(System.String)
+    IL_04c3: stloc.s V_5
+    IL_04c5: ldarg.0
+    IL_04c6: ldarg.0
+    IL_04c7: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_04cc: ldc.i4.0
+    IL_04cd: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_04d2: stfld UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState0
+    IL_04d7: ldarg.0
+    IL_04d8: ldarg.0
+    IL_04d9: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_04de: ldc.i4.1
+    IL_04df: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_04e4: stfld UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_04e9: ldarg.0
+    IL_04ea: ldarg.0
+    IL_04eb: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_04f0: ldc.i4.1
+    IL_04f1: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetNextAnimatorStateInfo(System.Int32)
+    IL_04f6: stfld UnityEngine.AnimatorStateInfo playerAnimatorControl::nextLayerState1
+    IL_04fb: ldarg.0
+    IL_04fc: ldarg.0
+    IL_04fd: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0502: ldc.i4.0
+    IL_0503: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetNextAnimatorStateInfo(System.Int32)
+    IL_0508: stfld UnityEngine.AnimatorStateInfo playerAnimatorControl::nextLayerState0
+    IL_050d: ldarg.0
+    IL_050e: ldarg.0
+    IL_050f: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0514: ldc.i4.2
+    IL_0515: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_051a: stfld UnityEngine.AnimatorStateInfo playerAnimatorControl::fullBodyState2
+    IL_051f: ldarg.0
+    IL_0520: ldarg.0
+    IL_0521: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0526: ldc.i4.3
+    IL_0527: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetCurrentAnimatorStateInfo(System.Int32)
+    IL_052c: stfld UnityEngine.AnimatorStateInfo playerAnimatorControl::fullBodyState3
+    IL_0531: ldarg.0
+    IL_0532: ldarg.0
+    IL_0533: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0538: ldc.i4.2
+    IL_0539: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetNextAnimatorStateInfo(System.Int32)
+    IL_053e: stfld UnityEngine.AnimatorStateInfo playerAnimatorControl::nextFullBodyState2
+    IL_0543: ldarg.0
+    IL_0544: ldarg.0
+    IL_0545: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_054a: ldc.i4.3
+    IL_054b: callvirt UnityEngine.AnimatorStateInfo UnityEngine.Animator::GetNextAnimatorStateInfo(System.Int32)
+    IL_0550: stfld UnityEngine.AnimatorStateInfo playerAnimatorControl::nextFullBodyState3
+    IL_0555: ldarg.0
+    IL_0556: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_055b: ldstr "movingBool"
+    IL_0560: ldc.i4.0
+    IL_0561: call System.Void BoltSetReflectedShim::SetBoolReflected(UnityEngine.Animator,System.String,System.Boolean)
+    IL_0566: ldarg.0
+    IL_0567: ldfld System.Single playerAnimatorControl::normCamX
+    IL_056c: ldc.r4 12
+    IL_0571: mul
+    IL_0572: ldc.r4 0
+    IL_0577: ldc.r4 10
+    IL_057c: call System.Single UnityEngine.Mathf::Clamp(System.Single,System.Single,System.Single)
+    IL_0581: stloc.s V_6
+    IL_0583: ldarg.0
+    IL_0584: ldarg.0
+    IL_0585: ldfld System.Single playerAnimatorControl::lookDownBlendVal
+    IL_058a: ldloc.s V_6
+    IL_058c: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_0591: ldc.r4 5
+    IL_0596: mul
+    IL_0597: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_059c: stfld System.Single playerAnimatorControl::lookDownBlendVal
+    IL_05a1: ldarg.0
+    IL_05a2: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_05a7: ldstr "lookDownBlend"
+    IL_05ac: ldarg.0
+    IL_05ad: ldfld System.Single playerAnimatorControl::lookDownBlendVal
+    IL_05b2: callvirt System.Void UnityEngine.Animator::SetFloat(System.String,System.Single)
+    IL_05b7: ldarg.0
+    IL_05b8: call System.Boolean playerAnimatorControl::IsLeftHandBusy()
+    IL_05bd: brfalse IL_0606
+    IL_05c2: ldarg.0
+    IL_05c3: ldfld System.Boolean playerAnimatorControl::tiredCheck
+    IL_05c8: brtrue IL_0601
+    IL_05cd: ldarg.0
+    IL_05ce: ldarg.0
+    IL_05cf: ldfld HutongGames.PlayMaker.FsmFloat playerAnimatorControl::fsmTiredFloat
+    IL_05d4: callvirt System.Single HutongGames.PlayMaker.FsmFloat::get_Value()
+    IL_05d9: stfld System.Single playerAnimatorControl::tempTired
+    IL_05de: ldarg.0
+    IL_05df: ldfld HutongGames.PlayMaker.FsmFloat playerAnimatorControl::fsmTiredFloat
+    IL_05e4: ldarg.0
+    IL_05e5: ldfld HutongGames.PlayMaker.FsmFloat playerAnimatorControl::fsmTiredFloat
+    IL_05ea: callvirt System.Single HutongGames.PlayMaker.FsmFloat::get_Value()
+    IL_05ef: ldc.r4 1
+    IL_05f4: div
+    IL_05f5: callvirt System.Void HutongGames.PlayMaker.FsmFloat::set_Value(System.Single)
+    IL_05fa: ldarg.0
+    IL_05fb: ldc.i4.1
+    IL_05fc: stfld System.Boolean playerAnimatorControl::tiredCheck
+    IL_0601: br IL_0629
+    IL_0606: ldarg.0
+    IL_0607: ldfld System.Boolean playerAnimatorControl::tiredCheck
+    IL_060c: brfalse IL_0629
+    IL_0611: ldarg.0
+    IL_0612: ldfld HutongGames.PlayMaker.FsmFloat playerAnimatorControl::fsmTiredFloat
+    IL_0617: ldarg.0
+    IL_0618: ldfld System.Single playerAnimatorControl::tempTired
+    IL_061d: callvirt System.Void HutongGames.PlayMaker.FsmFloat::set_Value(System.Single)
+    IL_0622: ldarg.0
+    IL_0623: ldc.i4.0
+    IL_0624: stfld System.Boolean playerAnimatorControl::tiredCheck
+    IL_0629: ldarg.0
+    IL_062a: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::nextLayerState1
+    IL_062f: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0634: ldarg.0
+    IL_0635: ldfld System.Int32 playerAnimatorControl::idleHash
+    IL_063a: bne.un IL_0662
+    IL_063f: ldarg.0
+    IL_0640: ldfld System.Boolean playerAnimatorControl::coldOffsetBool
+    IL_0645: brtrue IL_0662
+    IL_064a: ldarg.0
+    IL_064b: ldc.i4.1
+    IL_064c: stfld System.Boolean playerAnimatorControl::coldOffsetBool
+    IL_0651: ldarg.0
+    IL_0652: call System.Single UnityEngine.Time::get_time()
+    IL_0657: ldc.r4 1
+    IL_065c: add
+    IL_065d: stfld System.Single playerAnimatorControl::coldOffsetTimer
+    IL_0662: call System.Single UnityEngine.Time::get_time()
+    IL_0667: ldarg.0
+    IL_0668: ldfld System.Single playerAnimatorControl::coldOffsetTimer
+    IL_066d: ble.un IL_0679
+    IL_0672: ldarg.0
+    IL_0673: ldc.i4.0
+    IL_0674: stfld System.Boolean playerAnimatorControl::coldOffsetBool
+    IL_0679: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_067e: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::IsRightHandEmpty()
+    IL_0683: brfalse IL_06ee
+    IL_0688: ldarg.0
+    IL_0689: ldfld System.Boolean playerAnimatorControl::onRockThrower
+    IL_068e: brtrue IL_06ee
+    IL_0693: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_0698: ldstr "lookAtPhoto"
+    IL_069d: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_06a2: brtrue IL_06ee
+    IL_06a7: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_06ac: ldstr "zipLineAttach"
+    IL_06b1: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_06b6: brtrue IL_06ee
+    IL_06bb: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_06c0: ldstr "logHeld"
+    IL_06c5: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_06ca: brtrue IL_06ee
+    IL_06cf: ldarg.0
+    IL_06d0: ldfld System.Boolean playerAnimatorControl::coldOffsetBool
+    IL_06d5: brtrue IL_06ee
+    IL_06da: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_06df: ldstr "hangGliderHeld"
+    IL_06e4: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_06e9: brfalse IL_0704
+    IL_06ee: ldarg.0
+    IL_06ef: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_06f4: ldstr "blockColdBool"
+    IL_06f9: ldc.i4.1
+    IL_06fa: call System.Void BoltSetReflectedShim::SetBoolReflected(UnityEngine.Animator,System.String,System.Boolean)
+    IL_06ff: br IL_0715
+    IL_0704: ldarg.0
+    IL_0705: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_070a: ldstr "blockColdBool"
+    IL_070f: ldc.i4.0
+    IL_0710: call System.Void BoltSetReflectedShim::SetBoolReflected(UnityEngine.Animator,System.String,System.Boolean)
+    IL_0715: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_071a: callvirt TheForest.Items.Inventory.PlayerInventory/PlayerViews TheForest.Items.Inventory.PlayerInventory::get_CurrentView()
+    IL_071f: ldc.i4.5
+    IL_0720: bne.un IL_079f
+    IL_0725: ldarg.0
+    IL_0726: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_072b: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_0730: ldarg.0
+    IL_0731: ldfld System.Int32 playerAnimatorControl::bookIdleToIdleHash
+    IL_0736: beq IL_079f
+    IL_073b: ldsfld UnityEngine.Rigidbody TheForest.Utils.LocalPlayer::Rigidbody
+    IL_0740: ldc.r4 0
+    IL_0745: ldsfld UnityEngine.Rigidbody TheForest.Utils.LocalPlayer::Rigidbody
+    IL_074a: callvirt UnityEngine.Vector3 UnityEngine.Rigidbody::get_velocity()
+    IL_074f: stloc.s V_7
+    IL_0751: ldloca.s V_7
+    IL_0753: ldfld System.Single UnityEngine.Vector3::y
+    IL_0758: ldc.r4 0
+    IL_075d: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_0762: callvirt System.Void UnityEngine.Rigidbody::set_velocity(UnityEngine.Vector3)
+    IL_0767: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_076c: ldfld UnityEngine.PhysicMaterial FirstPersonCharacter::playerPhysicMaterial
+    IL_0771: ldc.r4 10
+    IL_0776: callvirt System.Void UnityEngine.PhysicMaterial::set_dynamicFriction(System.Single)
+    IL_077b: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_0780: ldfld UnityEngine.PhysicMaterial FirstPersonCharacter::playerPhysicMaterial
+    IL_0785: ldc.r4 10
+    IL_078a: callvirt System.Void UnityEngine.PhysicMaterial::set_staticFriction(System.Single)
+    IL_078f: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_0794: ldfld UnityEngine.PhysicMaterial FirstPersonCharacter::playerPhysicMaterial
+    IL_0799: ldc.i4.0
+    IL_079a: callvirt System.Void UnityEngine.PhysicMaterial::set_frictionCombine(UnityEngine.PhysicMaterialCombine)
+    IL_079f: ldarg.0
+    IL_07a0: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::fullBodyState2
+    IL_07a5: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_07aa: ldarg.0
+    IL_07ab: ldfld System.Int32 playerAnimatorControl::injuredLoopHash
+    IL_07b0: beq IL_07ca
+    IL_07b5: ldarg.0
+    IL_07b6: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_07bb: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_07c0: stfld UnityEngine.Vector3 playerAnimatorControl::getPlayerPos
+    IL_07c5: br IL_07da
+    IL_07ca: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_07cf: ldarg.0
+    IL_07d0: ldfld UnityEngine.Vector3 playerAnimatorControl::getPlayerPos
+    IL_07d5: callvirt System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)
+    IL_07da: ldarg.0
+    IL_07db: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::fullBodyState2
+    IL_07e0: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_07e5: ldarg.0
+    IL_07e6: ldfld System.Int32 playerAnimatorControl::timmyOnMachineHash
+    IL_07eb: bne.un IL_0820
+    IL_07f0: ldarg.0
+    IL_07f1: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::fullBodyState2
+    IL_07f6: call System.Single UnityEngine.AnimatorStateInfo::get_normalizedTime()
+    IL_07fb: ldc.r4 0.95
+    IL_0800: ble.un IL_0820
+    IL_0805: ldarg.0
+    IL_0806: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_080b: ldstr "fullBodyActions.idle"
+    IL_0810: ldc.r4 0
+    IL_0815: ldc.i4.2
+    IL_0816: ldc.r4 0
+    IL_081b: callvirt System.Void UnityEngine.Animator::CrossFade(System.String,System.Single,System.Int32,System.Single)
+    IL_0820: ldarg.0
+    IL_0821: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0826: ldstr "lightWeaponBool"
+    IL_082b: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_0830: brtrue IL_0861
+    IL_0835: ldarg.0
+    IL_0836: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::fullBodyState2
+    IL_083b: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0840: ldarg.0
+    IL_0841: ldfld System.Int32 playerAnimatorControl::explodeHash
+    IL_0846: beq IL_0861
+    IL_084b: ldarg.0
+    IL_084c: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState0
+    IL_0851: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_0856: ldarg.0
+    IL_0857: ldfld System.Int32 playerAnimatorControl::landHeavyHash
+    IL_085c: bne.un IL_0871
+    IL_0861: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0866: ldc.i4.1
+    IL_0867: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::set_blockRangedAttack(System.Boolean)
+    IL_086c: br IL_0a6e
+    IL_0871: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0876: ldc.i4.0
+    IL_0877: ldarg.0
+    IL_0878: ldfld System.Int32 playerAnimatorControl::_flintLockId
+    IL_087d: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::HasInSlot(TheForest.Items.Item/EquipmentSlot,System.Int32)
+    IL_0882: brfalse IL_08d9
+    IL_0887: ldarg.0
+    IL_0888: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_088d: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_0892: ldarg.0
+    IL_0893: ldfld System.Int32 playerAnimatorControl::flintLockIdleHash
+    IL_0898: beq IL_08d9
+    IL_089d: ldarg.0
+    IL_089e: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_08a3: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_08a8: ldarg.0
+    IL_08a9: ldfld System.Int32 playerAnimatorControl::flintLockToAimHash
+    IL_08ae: beq IL_08d9
+    IL_08b3: ldarg.0
+    IL_08b4: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_08b9: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_08be: ldarg.0
+    IL_08bf: ldfld System.Int32 playerAnimatorControl::flintLockAimIdleHash
+    IL_08c4: beq IL_08d9
+    IL_08c9: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_08ce: ldc.i4.1
+    IL_08cf: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::set_blockRangedAttack(System.Boolean)
+    IL_08d4: br IL_0a6e
+    IL_08d9: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_08de: ldc.i4.0
+    IL_08df: ldarg.0
+    IL_08e0: ldfld System.Int32 playerAnimatorControl::_flaregunId
+    IL_08e5: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::HasInSlot(TheForest.Items.Item/EquipmentSlot,System.Int32)
+    IL_08ea: brfalse IL_0941
+    IL_08ef: ldarg.0
+    IL_08f0: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_08f5: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_08fa: ldarg.0
+    IL_08fb: ldfld System.Int32 playerAnimatorControl::flareGunIdleHash
+    IL_0900: beq IL_0941
+    IL_0905: ldarg.0
+    IL_0906: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_090b: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_0910: ldarg.0
+    IL_0911: ldfld System.Int32 playerAnimatorControl::flareGunToAimHash
+    IL_0916: beq IL_0941
+    IL_091b: ldarg.0
+    IL_091c: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_0921: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_0926: ldarg.0
+    IL_0927: ldfld System.Int32 playerAnimatorControl::flareGunAimIdleHash
+    IL_092c: beq IL_0941
+    IL_0931: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0936: ldc.i4.1
+    IL_0937: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::set_blockRangedAttack(System.Boolean)
+    IL_093c: br IL_0a6e
+    IL_0941: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0946: ldc.i4.0
+    IL_0947: ldarg.0
+    IL_0948: ldfld System.Int32 playerAnimatorControl::_flareId
+    IL_094d: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::HasInSlot(TheForest.Items.Item/EquipmentSlot,System.Int32)
+    IL_0952: brfalse IL_097d
+    IL_0957: ldarg.0
+    IL_0958: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_095d: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_0962: ldarg.0
+    IL_0963: ldfld System.Int32 playerAnimatorControl::flareLightHash
+    IL_0968: bne.un IL_097d
+    IL_096d: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0972: ldc.i4.1
+    IL_0973: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::set_blockRangedAttack(System.Boolean)
+    IL_0978: br IL_0a6e
+    IL_097d: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0982: ldc.i4.0
+    IL_0983: ldarg.0
+    IL_0984: ldfld System.Int32 playerAnimatorControl::_bowId
+    IL_0989: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::HasInSlot(TheForest.Items.Item/EquipmentSlot,System.Int32)
+    IL_098e: brtrue IL_09a9
+    IL_0993: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0998: ldc.i4.0
+    IL_0999: ldarg.0
+    IL_099a: ldfld System.Int32 playerAnimatorControl::_bowRecurveId
+    IL_099f: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::HasInSlot(TheForest.Items.Item/EquipmentSlot,System.Int32)
+    IL_09a4: brfalse IL_0a11
+    IL_09a9: ldarg.0
+    IL_09aa: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_09af: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_09b4: ldarg.0
+    IL_09b5: ldfld System.Int32 playerAnimatorControl::drawBowIdleHash
+    IL_09ba: beq IL_0a11
+    IL_09bf: ldarg.0
+    IL_09c0: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_09c5: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_09ca: ldarg.0
+    IL_09cb: ldfld System.Int32 playerAnimatorControl::drawBowHash
+    IL_09d0: bne.un IL_09fa
+    IL_09d5: ldarg.0
+    IL_09d6: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_09db: call System.Single UnityEngine.AnimatorStateInfo::get_normalizedTime()
+    IL_09e0: ldc.r4 0.8
+    IL_09e5: ble.un IL_09fa
+    IL_09ea: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_09ef: ldc.i4.0
+    IL_09f0: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::set_blockRangedAttack(System.Boolean)
+    IL_09f5: br IL_0a0c
+    IL_09fa: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_09ff: call System.Boolean ForestVR::get_Enabled()
+    IL_0a04: ldc.i4.0
+    IL_0a05: ceq
+    IL_0a07: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::set_blockRangedAttack(System.Boolean)
+    IL_0a0c: br IL_0a6e
+    IL_0a11: ldarg.0
+    IL_0a12: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_0a17: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0a1c: ldarg.0
+    IL_0a1d: ldfld System.Int32 playerAnimatorControl::knockBackHash
+    IL_0a22: beq IL_0a53
+    IL_0a27: ldarg.0
+    IL_0a28: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::fullBodyState2
+    IL_0a2d: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0a32: ldarg.0
+    IL_0a33: ldfld System.Int32 playerAnimatorControl::knockBackHash
+    IL_0a38: beq IL_0a53
+    IL_0a3d: ldarg.0
+    IL_0a3e: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::fullBodyState2
+    IL_0a43: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0a48: ldarg.0
+    IL_0a49: ldfld System.Int32 playerAnimatorControl::deathHash
+    IL_0a4e: bne.un IL_0a63
+    IL_0a53: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0a58: ldc.i4.1
+    IL_0a59: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::set_blockRangedAttack(System.Boolean)
+    IL_0a5e: br IL_0a6e
+    IL_0a63: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0a68: ldc.i4.0
+    IL_0a69: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::set_blockRangedAttack(System.Boolean)
+    IL_0a6e: ldarg.0
+    IL_0a6f: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::nextLayerState1
+    IL_0a74: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0a79: ldarg.0
+    IL_0a7a: ldfld System.Int32 playerAnimatorControl::heldHash
+    IL_0a7f: bne.un IL_0ae1
+    IL_0a84: ldarg.0
+    IL_0a85: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_0a8a: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0a8f: ldarg.0
+    IL_0a90: ldfld System.Int32 playerAnimatorControl::attackHash
+    IL_0a95: bne.un IL_0ae1
+    IL_0a9a: ldarg.0
+    IL_0a9b: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0aa0: ldstr "bowHeld"
+    IL_0aa5: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_0aaa: brfalse IL_0ae1
+    IL_0aaf: ldarg.0
+    IL_0ab0: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0ab5: ldc.i4.1
+    IL_0ab6: callvirt System.Boolean UnityEngine.Animator::IsInTransition(System.Int32)
+    IL_0abb: brfalse IL_0ae1
+    IL_0ac0: ldarg.0
+    IL_0ac1: ldfld animEventsManager playerAnimatorControl::animEvents
+    IL_0ac6: ldstr "smoothEnableSpine"
+    IL_0acb: callvirt System.Void UnityEngine.MonoBehaviour::StopCoroutine(System.String)
+    IL_0ad0: ldarg.0
+    IL_0ad1: ldfld animEventsManager playerAnimatorControl::animEvents
+    IL_0ad6: ldstr "smoothEnableSpine"
+    IL_0adb: callvirt UnityEngine.Coroutine UnityEngine.MonoBehaviour::StartCoroutine(System.String)
+    IL_0ae0: pop
+    IL_0ae1: ldarg.0
+    IL_0ae2: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_0ae7: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_0aec: ldarg.0
+    IL_0aed: ldfld System.Int32 playerAnimatorControl::bowIdleHash
+    IL_0af2: bne.un IL_0b2f
+    IL_0af7: ldarg.0
+    IL_0af8: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0afd: ldc.i4.1
+    IL_0afe: callvirt System.Boolean UnityEngine.Animator::IsInTransition(System.Int32)
+    IL_0b03: brtrue IL_0b2f
+    IL_0b08: ldarg.0
+    IL_0b09: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState0
+    IL_0b0e: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0b13: ldarg.0
+    IL_0b14: ldfld System.Int32 playerAnimatorControl::explodeHash
+    IL_0b19: beq IL_0b2f
+    IL_0b1e: ldarg.0
+    IL_0b1f: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0b24: ldc.i4.4
+    IL_0b25: ldc.r4 1
+    IL_0b2a: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_0b2f: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0b34: ldc.i4.0
+    IL_0b35: ldarg.0
+    IL_0b36: ldfld System.Int32 playerAnimatorControl::_repairToolId
+    IL_0b3b: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::HasInSlot(TheForest.Items.Item/EquipmentSlot,System.Int32)
+    IL_0b40: brfalse IL_0ba4
+    IL_0b45: ldarg.0
+    IL_0b46: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_0b4b: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_0b50: ldarg.0
+    IL_0b51: ldfld System.Int32 playerAnimatorControl::repairHammerAttackHash
+    IL_0b56: bne.un IL_0ba4
+    IL_0b5b: ldarg.0
+    IL_0b5c: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::fullBodyState3
+    IL_0b61: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_0b66: ldarg.0
+    IL_0b67: ldfld System.Int32 playerAnimatorControl::repairHammerAttackHash
+    IL_0b6c: bne.un IL_0ba4
+    IL_0b71: ldarg.0
+    IL_0b72: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::nextLayerState1
+    IL_0b77: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0b7c: ldarg.0
+    IL_0b7d: ldfld System.Int32 playerAnimatorControl::heldHash
+    IL_0b82: beq IL_0ba4
+    IL_0b87: ldarg.0
+    IL_0b88: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0b8d: ldarg.0
+    IL_0b8e: ldfld System.Int32 playerAnimatorControl::repairHammerAttackHash
+    IL_0b93: ldc.i4.3
+    IL_0b94: ldarg.0
+    IL_0b95: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_0b9a: call System.Single UnityEngine.AnimatorStateInfo::get_normalizedTime()
+    IL_0b9f: callvirt System.Void UnityEngine.Animator::Play(System.Int32,System.Int32,System.Single)
+    IL_0ba4: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_0ba9: ldfld System.Boolean FirstPersonCharacter::jumpCoolDown
+    IL_0bae: brtrue IL_124c
+    IL_0bb3: ldarg.0
+    IL_0bb4: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_0bb9: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0bbe: ldarg.0
+    IL_0bbf: ldfld System.Int32 playerAnimatorControl::idleHash
+    IL_0bc4: bne.un IL_0bda
+    IL_0bc9: ldarg.0
+    IL_0bca: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0bcf: ldc.i4.1
+    IL_0bd0: callvirt System.Boolean UnityEngine.Animator::IsInTransition(System.Int32)
+    IL_0bd5: brfalse IL_0be5
+    IL_0bda: ldarg.0
+    IL_0bdb: ldfld System.Boolean playerAnimatorControl::useRootMotion
+    IL_0be0: brfalse IL_0c11
+    IL_0be5: ldarg.0
+    IL_0be6: ldfld System.Boolean playerAnimatorControl::upsideDown
+    IL_0beb: brtrue IL_0c0c
+    IL_0bf0: ldarg.0
+    IL_0bf1: ldfld System.Boolean playerAnimatorControl::introCutScene
+    IL_0bf6: brtrue IL_0c0c
+    IL_0bfb: ldarg.0
+    IL_0bfc: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0c01: ldc.i4.1
+    IL_0c02: ldc.r4 0
+    IL_0c07: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_0c0c: br IL_0d87
+    IL_0c11: ldarg.0
+    IL_0c12: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState0
+    IL_0c17: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0c1c: ldarg.0
+    IL_0c1d: ldfld System.Int32 playerAnimatorControl::shellRideHash
+    IL_0c22: bne.un IL_0c2c
+    IL_0c27: br IL_0d87
+    IL_0c2c: ldarg.0
+    IL_0c2d: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0c32: ldstr "zipLineAttach"
+    IL_0c37: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_0c3c: brtrue IL_0c56
+    IL_0c41: ldarg.0
+    IL_0c42: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0c47: ldstr "craneAttach"
+    IL_0c4c: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_0c51: brfalse IL_0c5b
+    IL_0c56: br IL_0d87
+    IL_0c5b: ldarg.0
+    IL_0c5c: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::nextLayerState1
+    IL_0c61: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0c66: ldarg.0
+    IL_0c67: ldfld System.Int32 playerAnimatorControl::heldHash
+    IL_0c6c: bne.un IL_0d09
+    IL_0c71: ldarg.0
+    IL_0c72: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_0c77: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0c7c: ldarg.0
+    IL_0c7d: ldfld System.Int32 playerAnimatorControl::attackHash
+    IL_0c82: beq IL_0d09
+    IL_0c87: ldarg.0
+    IL_0c88: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_0c8d: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0c92: ldarg.0
+    IL_0c93: ldfld System.Int32 playerAnimatorControl::heldHash
+    IL_0c98: beq IL_0d09
+    IL_0c9d: ldarg.0
+    IL_0c9e: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_0ca3: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0ca8: ldarg.0
+    IL_0ca9: ldfld System.Int32 playerAnimatorControl::smashHash
+    IL_0cae: beq IL_0d09
+    IL_0cb3: ldarg.0
+    IL_0cb4: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_0cb9: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0cbe: ldarg.0
+    IL_0cbf: ldfld System.Int32 playerAnimatorControl::blockHash
+    IL_0cc4: beq IL_0d09
+    IL_0cc9: ldarg.0
+    IL_0cca: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_0ccf: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0cd4: ldarg.0
+    IL_0cd5: ldfld System.Int32 playerAnimatorControl::knockBackHash
+    IL_0cda: beq IL_0d09
+    IL_0cdf: ldarg.0
+    IL_0ce0: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0ce5: ldc.i4.1
+    IL_0ce6: callvirt UnityEngine.AnimatorTransitionInfo UnityEngine.Animator::GetAnimatorTransitionInfo(System.Int32)
+    IL_0ceb: stloc.s V_9
+    IL_0ced: ldloca.s V_9
+    IL_0cef: call System.Single UnityEngine.AnimatorTransitionInfo::get_normalizedTime()
+    IL_0cf4: stloc.s V_8
+    IL_0cf6: ldarg.0
+    IL_0cf7: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0cfc: ldc.i4.1
+    IL_0cfd: ldloc.s V_8
+    IL_0cff: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_0d04: br IL_0d87
+    IL_0d09: ldarg.0
+    IL_0d0a: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::nextLayerState1
+    IL_0d0f: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0d14: ldarg.0
+    IL_0d15: ldfld System.Int32 playerAnimatorControl::idleHash
+    IL_0d1a: bne.un IL_0d4f
+    IL_0d1f: ldarg.0
+    IL_0d20: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0d25: ldc.i4.1
+    IL_0d26: callvirt UnityEngine.AnimatorTransitionInfo UnityEngine.Animator::GetAnimatorTransitionInfo(System.Int32)
+    IL_0d2b: stloc.s V_11
+    IL_0d2d: ldloca.s V_11
+    IL_0d2f: call System.Single UnityEngine.AnimatorTransitionInfo::get_normalizedTime()
+    IL_0d34: stloc.s V_10
+    IL_0d36: ldarg.0
+    IL_0d37: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0d3c: ldc.i4.1
+    IL_0d3d: ldc.r4 1
+    IL_0d42: ldloc.s V_10
+    IL_0d44: sub
+    IL_0d45: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_0d4a: br IL_0d87
+    IL_0d4f: ldarg.0
+    IL_0d50: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0d55: ldc.i4.1
+    IL_0d56: callvirt System.Boolean UnityEngine.Animator::IsInTransition(System.Int32)
+    IL_0d5b: brtrue IL_0d87
+    IL_0d60: ldarg.0
+    IL_0d61: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_0d66: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0d6b: ldarg.0
+    IL_0d6c: ldfld System.Int32 playerAnimatorControl::heldHash
+    IL_0d71: bne.un IL_0d87
+    IL_0d76: ldarg.0
+    IL_0d77: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0d7c: ldc.i4.1
+    IL_0d7d: ldc.r4 1
+    IL_0d82: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_0d87: ldarg.0
+    IL_0d88: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::fullBodyState2
+    IL_0d8d: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0d92: ldarg.0
+    IL_0d93: ldfld System.Int32 playerAnimatorControl::deathHash
+    IL_0d98: bne.un IL_0ee9
+    IL_0d9d: ldarg.0
+    IL_0d9e: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0da3: ldc.i4.2
+    IL_0da4: ldc.r4 1
+    IL_0da9: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_0dae: ldarg.0
+    IL_0daf: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0db4: ldc.i4.1
+    IL_0db5: ldc.r4 0
+    IL_0dba: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_0dbf: ldarg.0
+    IL_0dc0: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0dc5: ldc.i4.3
+    IL_0dc6: ldc.r4 0
+    IL_0dcb: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_0dd0: ldarg.0
+    IL_0dd1: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0dd6: ldc.i4.4
+    IL_0dd7: ldc.r4 0
+    IL_0ddc: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_0de1: ldsfld UnityEngine.Rigidbody TheForest.Utils.LocalPlayer::Rigidbody
+    IL_0de6: ldc.r4 0
+    IL_0deb: ldsfld UnityEngine.Rigidbody TheForest.Utils.LocalPlayer::Rigidbody
+    IL_0df0: callvirt UnityEngine.Vector3 UnityEngine.Rigidbody::get_velocity()
+    IL_0df5: stloc.s V_13
+    IL_0df7: ldloca.s V_13
+    IL_0df9: ldfld System.Single UnityEngine.Vector3::y
+    IL_0dfe: ldc.r4 0
+    IL_0e03: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_0e08: callvirt System.Void UnityEngine.Rigidbody::set_velocity(UnityEngine.Vector3)
+    IL_0e0d: ldarg.0
+    IL_0e0e: ldarg.0
+    IL_0e0f: ldfld UnityEngine.Transform playerAnimatorControl::tr
+    IL_0e14: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0e19: stloc.s V_14
+    IL_0e1b: ldloca.s V_14
+    IL_0e1d: ldfld System.Single UnityEngine.Vector3::x
+    IL_0e22: ldarg.0
+    IL_0e23: ldfld UnityEngine.Transform playerAnimatorControl::tr
+    IL_0e28: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0e2d: stloc.s V_15
+    IL_0e2f: ldloca.s V_15
+    IL_0e31: ldfld System.Single UnityEngine.Vector3::y
+    IL_0e36: ldc.r4 5
+    IL_0e3b: add
+    IL_0e3c: ldarg.0
+    IL_0e3d: ldfld UnityEngine.Transform playerAnimatorControl::tr
+    IL_0e42: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0e47: stloc.s V_16
+    IL_0e49: ldloca.s V_16
+    IL_0e4b: ldfld System.Single UnityEngine.Vector3::z
+    IL_0e50: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_0e55: stfld UnityEngine.Vector3 playerAnimatorControl::pos
+    IL_0e5a: ldarg.0
+    IL_0e5b: ldfld UnityEngine.Vector3 playerAnimatorControl::pos
+    IL_0e60: call UnityEngine.Vector3 UnityEngine.Vector3::get_down()
+    IL_0e65: ldloca.s V_12
+    IL_0e67: ldc.r4 30
+    IL_0e6c: ldarg.0
+    IL_0e6d: ldfld System.Int32 playerAnimatorControl::layerMask
+    IL_0e72: call System.Boolean UnityEngine.Physics::Raycast(UnityEngine.Vector3,UnityEngine.Vector3,UnityEngine.RaycastHit&,System.Single,System.Int32)
+    IL_0e77: brfalse IL_0ee4
+    IL_0e7c: ldarg.0
+    IL_0e7d: ldfld System.Boolean playerAnimatorControl::deathPositionCheck
+    IL_0e82: brtrue IL_0e9b
+    IL_0e87: ldarg.0
+    IL_0e88: ldloca.s V_12
+    IL_0e8a: call UnityEngine.Vector3 UnityEngine.RaycastHit::get_point()
+    IL_0e8f: stfld UnityEngine.Vector3 playerAnimatorControl::deathPos
+    IL_0e94: ldarg.0
+    IL_0e95: ldc.i4.1
+    IL_0e96: stfld System.Boolean playerAnimatorControl::deathPositionCheck
+    IL_0e9b: ldarg.0
+    IL_0e9c: ldfld UnityEngine.Transform playerAnimatorControl::tr
+    IL_0ea1: ldarg.0
+    IL_0ea2: ldfld UnityEngine.Transform playerAnimatorControl::tr
+    IL_0ea7: callvirt UnityEngine.Quaternion UnityEngine.Transform::get_rotation()
+    IL_0eac: ldarg.0
+    IL_0ead: ldfld UnityEngine.Transform playerAnimatorControl::tr
+    IL_0eb2: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_right()
+    IL_0eb7: ldloca.s V_12
+    IL_0eb9: call UnityEngine.Vector3 UnityEngine.RaycastHit::get_normal()
+    IL_0ebe: call UnityEngine.Vector3 UnityEngine.Vector3::Cross(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_0ec3: ldloca.s V_12
+    IL_0ec5: call UnityEngine.Vector3 UnityEngine.RaycastHit::get_normal()
+    IL_0eca: call UnityEngine.Quaternion UnityEngine.Quaternion::LookRotation(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_0ecf: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_0ed4: ldc.r4 6
+    IL_0ed9: mul
+    IL_0eda: call UnityEngine.Quaternion UnityEngine.Quaternion::Lerp(UnityEngine.Quaternion,UnityEngine.Quaternion,System.Single)
+    IL_0edf: callvirt System.Void UnityEngine.Transform::set_rotation(UnityEngine.Quaternion)
+    IL_0ee4: br IL_108f
+    IL_0ee9: ldarg.0
+    IL_0eea: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState0
+    IL_0eef: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0ef4: ldarg.0
+    IL_0ef5: ldfld System.Int32 playerAnimatorControl::shellRideHash
+    IL_0efa: beq IL_0f15
+    IL_0eff: ldarg.0
+    IL_0f00: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::fullBodyState2
+    IL_0f05: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_0f0a: ldarg.0
+    IL_0f0b: ldfld System.Int32 playerAnimatorControl::fillPotHash
+    IL_0f10: bne.un IL_0f1a
+    IL_0f15: br IL_108f
+    IL_0f1a: ldarg.0
+    IL_0f1b: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::fullBodyState2
+    IL_0f20: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0f25: ldarg.0
+    IL_0f26: ldfld System.Int32 playerAnimatorControl::swimHash
+    IL_0f2b: beq IL_0f5a
+    IL_0f30: ldarg.0
+    IL_0f31: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0f36: ldstr "zipLineAttach"
+    IL_0f3b: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_0f40: brtrue IL_0f5a
+    IL_0f45: ldarg.0
+    IL_0f46: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0f4b: ldstr "craneAttach"
+    IL_0f50: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_0f55: brfalse IL_0f5f
+    IL_0f5a: br IL_108f
+    IL_0f5f: ldarg.0
+    IL_0f60: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::fullBodyState2
+    IL_0f65: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0f6a: ldarg.0
+    IL_0f6b: ldfld System.Int32 playerAnimatorControl::explodeHash
+    IL_0f70: bne.un IL_0fb7
+    IL_0f75: ldarg.0
+    IL_0f76: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0f7b: ldc.i4.2
+    IL_0f7c: ldc.r4 1
+    IL_0f81: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_0f86: ldsfld UnityEngine.Rigidbody TheForest.Utils.LocalPlayer::Rigidbody
+    IL_0f8b: ldc.r4 0
+    IL_0f90: ldsfld UnityEngine.Rigidbody TheForest.Utils.LocalPlayer::Rigidbody
+    IL_0f95: callvirt UnityEngine.Vector3 UnityEngine.Rigidbody::get_velocity()
+    IL_0f9a: stloc.s V_17
+    IL_0f9c: ldloca.s V_17
+    IL_0f9e: ldfld System.Single UnityEngine.Vector3::y
+    IL_0fa3: ldc.r4 0
+    IL_0fa8: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_0fad: callvirt System.Void UnityEngine.Rigidbody::set_velocity(UnityEngine.Vector3)
+    IL_0fb2: br IL_108f
+    IL_0fb7: ldarg.0
+    IL_0fb8: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::nextFullBodyState2
+    IL_0fbd: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0fc2: ldarg.0
+    IL_0fc3: ldfld System.Int32 playerAnimatorControl::idleHash
+    IL_0fc8: bne.un IL_108f
+    IL_0fcd: ldarg.0
+    IL_0fce: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0fd3: ldc.i4.2
+    IL_0fd4: callvirt System.Boolean UnityEngine.Animator::IsInTransition(System.Int32)
+    IL_0fd9: brfalse IL_108f
+    IL_0fde: ldarg.0
+    IL_0fdf: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0fe4: ldarg.0
+    IL_0fe5: ldfld System.Int32 playerAnimatorControl::axeAttackHash
+    IL_0fea: callvirt System.Boolean UnityEngine.Animator::GetBool(System.Int32)
+    IL_0fef: brtrue IL_108f
+    IL_0ff4: ldarg.0
+    IL_0ff5: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::fullBodyState2
+    IL_0ffa: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_0fff: ldarg.0
+    IL_1000: ldfld System.Int32 playerAnimatorControl::heldHash
+    IL_1005: beq IL_108f
+    IL_100a: ldarg.0
+    IL_100b: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1010: ldarg.0
+    IL_1011: ldfld System.Int32 playerAnimatorControl::stickAttackHash
+    IL_1016: callvirt System.Boolean UnityEngine.Animator::GetBool(System.Int32)
+    IL_101b: brtrue IL_108f
+    IL_1020: ldarg.0
+    IL_1021: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::fullBodyState2
+    IL_1026: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_102b: ldarg.0
+    IL_102c: ldfld System.Int32 playerAnimatorControl::idleHash
+    IL_1031: beq IL_108f
+    IL_1036: ldarg.0
+    IL_1037: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_103c: ldstr "crouch"
+    IL_1041: callvirt System.Single UnityEngine.Animator::GetFloat(System.String)
+    IL_1046: ldc.r4 0.5
+    IL_104b: bge.un IL_108f
+    IL_1050: ldsfld UnityEngine.Animator TheForest.Utils.LocalPlayer::Animator
+    IL_1055: ldstr "potHeld"
+    IL_105a: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_105f: brtrue IL_108f
+    IL_1064: ldarg.0
+    IL_1065: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_106a: ldc.i4.2
+    IL_106b: callvirt UnityEngine.AnimatorTransitionInfo UnityEngine.Animator::GetAnimatorTransitionInfo(System.Int32)
+    IL_1070: stloc.s V_19
+    IL_1072: ldloca.s V_19
+    IL_1074: call System.Single UnityEngine.AnimatorTransitionInfo::get_normalizedTime()
+    IL_1079: stloc.s V_18
+    IL_107b: ldarg.0
+    IL_107c: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1081: ldc.i4.2
+    IL_1082: ldc.r4 0.95
+    IL_1087: ldloc.s V_18
+    IL_1089: sub
+    IL_108a: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_108f: ldarg.0
+    IL_1090: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::fullBodyState2
+    IL_1095: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_109a: ldarg.0
+    IL_109b: ldfld System.Int32 playerAnimatorControl::deathHash
+    IL_10a0: beq IL_10ac
+    IL_10a5: ldarg.0
+    IL_10a6: ldc.i4.0
+    IL_10a7: stfld System.Boolean playerAnimatorControl::deathPositionCheck
+    IL_10ac: ldarg.0
+    IL_10ad: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::currLayerState1
+    IL_10b2: call System.Int32 UnityEngine.AnimatorStateInfo::get_shortNameHash()
+    IL_10b7: ldarg.0
+    IL_10b8: ldfld System.Int32 playerAnimatorControl::toChainSawIdleHash
+    IL_10bd: beq IL_124c
+    IL_10c2: ldarg.0
+    IL_10c3: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::nextFullBodyState3
+    IL_10c8: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_10cd: ldarg.0
+    IL_10ce: ldfld System.Int32 playerAnimatorControl::checkArmsHash
+    IL_10d3: bne.un IL_1130
+    IL_10d8: ldarg.0
+    IL_10d9: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::fullBodyState3
+    IL_10de: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_10e3: ldarg.0
+    IL_10e4: ldfld System.Int32 playerAnimatorControl::idleHash
+    IL_10e9: bne.un IL_1130
+    IL_10ee: ldarg.0
+    IL_10ef: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_10f4: ldc.i4.3
+    IL_10f5: callvirt System.Boolean UnityEngine.Animator::IsInTransition(System.Int32)
+    IL_10fa: brfalse IL_1130
+    IL_10ff: ldarg.0
+    IL_1100: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1105: ldc.i4.3
+    IL_1106: callvirt UnityEngine.AnimatorTransitionInfo UnityEngine.Animator::GetAnimatorTransitionInfo(System.Int32)
+    IL_110b: stloc.s V_21
+    IL_110d: ldloca.s V_21
+    IL_110f: call System.Single UnityEngine.AnimatorTransitionInfo::get_normalizedTime()
+    IL_1114: stloc.s V_20
+    IL_1116: ldarg.0
+    IL_1117: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_111c: ldc.i4.3
+    IL_111d: ldloc.s V_20
+    IL_111f: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_1124: ldarg.0
+    IL_1125: ldc.i4.1
+    IL_1126: stfld System.Boolean playerAnimatorControl::leftArmActive
+    IL_112b: br IL_124c
+    IL_1130: ldarg.0
+    IL_1131: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1136: ldc.i4.3
+    IL_1137: callvirt System.Boolean UnityEngine.Animator::IsInTransition(System.Int32)
+    IL_113c: brtrue IL_1174
+    IL_1141: ldarg.0
+    IL_1142: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::fullBodyState3
+    IL_1147: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_114c: ldarg.0
+    IL_114d: ldfld System.Int32 playerAnimatorControl::checkArmsHash
+    IL_1152: bne.un IL_1174
+    IL_1157: ldarg.0
+    IL_1158: ldc.i4.1
+    IL_1159: stfld System.Boolean playerAnimatorControl::leftArmActive
+    IL_115e: ldarg.0
+    IL_115f: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1164: ldc.i4.3
+    IL_1165: ldc.r4 1
+    IL_116a: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_116f: br IL_124c
+    IL_1174: ldarg.0
+    IL_1175: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::nextFullBodyState3
+    IL_117a: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_117f: ldarg.0
+    IL_1180: ldfld System.Int32 playerAnimatorControl::checkArmsHash
+    IL_1185: bne.un IL_11c7
+    IL_118a: ldarg.0
+    IL_118b: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::fullBodyState3
+    IL_1190: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_1195: ldarg.0
+    IL_1196: ldfld System.Int32 playerAnimatorControl::checkArmsHash
+    IL_119b: bne.un IL_11c7
+    IL_11a0: ldarg.0
+    IL_11a1: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_11a6: ldc.i4.3
+    IL_11a7: callvirt System.Boolean UnityEngine.Animator::IsInTransition(System.Int32)
+    IL_11ac: brfalse IL_11c7
+    IL_11b1: ldarg.0
+    IL_11b2: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_11b7: ldc.i4.3
+    IL_11b8: ldc.r4 1
+    IL_11bd: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_11c2: br IL_124c
+    IL_11c7: ldarg.0
+    IL_11c8: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::nextFullBodyState3
+    IL_11cd: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_11d2: ldarg.0
+    IL_11d3: ldfld System.Int32 playerAnimatorControl::idleHash
+    IL_11d8: bne.un IL_1214
+    IL_11dd: ldarg.0
+    IL_11de: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_11e3: ldc.i4.3
+    IL_11e4: callvirt UnityEngine.AnimatorTransitionInfo UnityEngine.Animator::GetAnimatorTransitionInfo(System.Int32)
+    IL_11e9: stloc.s V_23
+    IL_11eb: ldloca.s V_23
+    IL_11ed: call System.Single UnityEngine.AnimatorTransitionInfo::get_normalizedTime()
+    IL_11f2: stloc.s V_22
+    IL_11f4: ldarg.0
+    IL_11f5: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_11fa: ldc.i4.3
+    IL_11fb: ldc.r4 1
+    IL_1200: ldloc.s V_22
+    IL_1202: sub
+    IL_1203: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_1208: ldarg.0
+    IL_1209: ldc.i4.0
+    IL_120a: stfld System.Boolean playerAnimatorControl::leftArmActive
+    IL_120f: br IL_124c
+    IL_1214: ldarg.0
+    IL_1215: ldflda UnityEngine.AnimatorStateInfo playerAnimatorControl::fullBodyState3
+    IL_121a: call System.Int32 UnityEngine.AnimatorStateInfo::get_tagHash()
+    IL_121f: ldarg.0
+    IL_1220: ldfld System.Int32 playerAnimatorControl::idleHash
+    IL_1225: bne.un IL_124c
+    IL_122a: ldarg.0
+    IL_122b: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1230: ldc.i4.3
+    IL_1231: callvirt System.Boolean UnityEngine.Animator::IsInTransition(System.Int32)
+    IL_1236: brtrue IL_124c
+    IL_123b: ldarg.0
+    IL_123c: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1241: ldc.i4.3
+    IL_1242: ldc.r4 0
+    IL_1247: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_124c: ldarg.0
+    IL_124d: ldfld UnityEngine.Transform playerAnimatorControl::tr
+    IL_1252: ldarg.0
+    IL_1253: ldfld UnityEngine.Rigidbody playerAnimatorControl::controller
+    IL_1258: callvirt UnityEngine.Vector3 UnityEngine.Rigidbody::get_velocity()
+    IL_125d: callvirt UnityEngine.Vector3 UnityEngine.Transform::InverseTransformDirection(UnityEngine.Vector3)
+    IL_1262: stloc.s V_24
+    IL_1264: ldarg.0
+    IL_1265: ldfld System.Boolean playerAnimatorControl::doSledPushMode
+    IL_126a: brfalse IL_1286
+    IL_126f: ldloca.s V_24
+    IL_1271: ldstr "Horizontal"
+    IL_1276: call System.Single TheForest.Utils.Input::GetAxis(System.String)
+    IL_127b: ldc.r4 -8
+    IL_1280: mul
+    IL_1281: stfld System.Single UnityEngine.Vector3::x
+    IL_1286: ldarg.0
+    IL_1287: ldfld System.Boolean playerAnimatorControl::onRope
+    IL_128c: brfalse IL_12d6
+    IL_1291: ldc.r4 50
+    IL_1296: stloc.s V_25
+    IL_1298: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_129d: ldfld System.Boolean FirstPersonCharacter::run
+    IL_12a2: brfalse IL_12ae
+    IL_12a7: ldc.r4 100
+    IL_12ac: stloc.s V_25
+    IL_12ae: ldloca.s V_24
+    IL_12b0: ldstr "Horizontal"
+    IL_12b5: call System.Single TheForest.Utils.Input::GetAxis(System.String)
+    IL_12ba: ldloc.s V_25
+    IL_12bc: mul
+    IL_12bd: stfld System.Single UnityEngine.Vector3::x
+    IL_12c2: ldloca.s V_24
+    IL_12c4: ldstr "Vertical"
+    IL_12c9: call System.Single TheForest.Utils.Input::GetAxis(System.String)
+    IL_12ce: ldloc.s V_25
+    IL_12d0: mul
+    IL_12d1: stfld System.Single UnityEngine.Vector3::z
+    IL_12d6: call System.Boolean ForestVR::get_Enabled()
+    IL_12db: brfalse IL_12f7
+    IL_12e0: ldsfld VRPlayerControl TheForest.Utils.LocalPlayer::vrPlayerControl
+    IL_12e5: ldfld System.Boolean VRPlayerControl::_startedMoving
+    IL_12ea: brtrue IL_12f7
+    IL_12ef: ldarg.0
+    IL_12f0: ldfld UnityEngine.Vector3 playerAnimatorControl::modLocalVel
+    IL_12f5: stloc.s V_24
+    IL_12f7: ldarg.0
+    IL_12f8: ldarg.0
+    IL_12f9: ldfld System.Single playerAnimatorControl::verticalSpeed
+    IL_12fe: ldloca.s V_24
+    IL_1300: ldfld System.Single UnityEngine.Vector3::z
+    IL_1305: ldarg.0
+    IL_1306: ldfld System.Single playerAnimatorControl::maxSpeed
+    IL_130b: div
+    IL_130c: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_1311: ldarg.0
+    IL_1312: ldfld System.Single playerAnimatorControl::walkBlendSpeed
+    IL_1317: mul
+    IL_1318: call System.Single UnityEngine.Mathf::SmoothStep(System.Single,System.Single,System.Single)
+    IL_131d: stfld System.Single playerAnimatorControl::verticalSpeed
+    IL_1322: ldarg.0
+    IL_1323: ldarg.0
+    IL_1324: ldfld System.Single playerAnimatorControl::horizontalSpeed
+    IL_1329: ldloca.s V_24
+    IL_132b: ldfld System.Single UnityEngine.Vector3::x
+    IL_1330: ldarg.0
+    IL_1331: ldfld System.Single playerAnimatorControl::maxSpeed
+    IL_1336: div
+    IL_1337: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_133c: ldarg.0
+    IL_133d: ldfld System.Single playerAnimatorControl::walkBlendSpeed
+    IL_1342: mul
+    IL_1343: call System.Single UnityEngine.Mathf::SmoothStep(System.Single,System.Single,System.Single)
+    IL_1348: stfld System.Single playerAnimatorControl::horizontalSpeed
+    IL_134d: ldarg.0
+    IL_134e: ldarg.0
+    IL_134f: ldfld UnityEngine.Rigidbody playerAnimatorControl::controller
+    IL_1354: callvirt UnityEngine.Vector3 UnityEngine.Rigidbody::get_velocity()
+    IL_1359: stfld UnityEngine.Vector3 playerAnimatorControl::tempVelocity
+    IL_135e: ldarg.0
+    IL_135f: ldfld System.Boolean playerAnimatorControl::doSledPushMode
+    IL_1364: brfalse IL_1371
+    IL_1369: ldarg.0
+    IL_136a: ldloc.s V_24
+    IL_136c: stfld UnityEngine.Vector3 playerAnimatorControl::tempVelocity
+    IL_1371: call System.Boolean ForestVR::get_Enabled()
+    IL_1376: brfalse IL_1396
+    IL_137b: ldsfld VRPlayerControl TheForest.Utils.LocalPlayer::vrPlayerControl
+    IL_1380: ldfld System.Boolean VRPlayerControl::_startedMoving
+    IL_1385: brtrue IL_1396
+    IL_138a: ldarg.0
+    IL_138b: ldarg.0
+    IL_138c: ldfld UnityEngine.Vector3 playerAnimatorControl::modLocalVel
+    IL_1391: stfld UnityEngine.Vector3 playerAnimatorControl::tempVelocity
+    IL_1396: ldarg.0
+    IL_1397: ldflda UnityEngine.Vector3 playerAnimatorControl::tempVelocity
+    IL_139c: ldc.r4 0
+    IL_13a1: stfld System.Single UnityEngine.Vector3::y
+    IL_13a6: ldarg.0
+    IL_13a7: ldarg.0
+    IL_13a8: ldflda UnityEngine.Vector3 playerAnimatorControl::tempVelocity
+    IL_13ad: call System.Single UnityEngine.Vector3::get_magnitude()
+    IL_13b2: ldarg.0
+    IL_13b3: ldfld System.Single playerAnimatorControl::maxSpeed
+    IL_13b8: div
+    IL_13b9: stfld System.Single playerAnimatorControl::overallSpeed
+    IL_13be: ldarg.0
+    IL_13bf: ldfld System.Boolean playerAnimatorControl::onRope
+    IL_13c4: brfalse IL_13d4
+    IL_13c9: ldarg.0
+    IL_13ca: ldc.r4 1
+    IL_13cf: stfld System.Single playerAnimatorControl::overallSpeed
+    IL_13d4: ldloc.s V_4
+    IL_13d6: ldarg.0
+    IL_13d7: ldfld System.Single playerAnimatorControl::horizontalSpeed
+    IL_13dc: sub
+    IL_13dd: call System.Single UnityEngine.Mathf::Abs(System.Single)
+    IL_13e2: ldc.r4 0.001
+    IL_13e7: ble.un IL_1402
+    IL_13ec: ldarg.0
+    IL_13ed: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_13f2: ldstr "hSpeed"
+    IL_13f7: ldarg.0
+    IL_13f8: ldfld System.Single playerAnimatorControl::horizontalSpeed
+    IL_13fd: callvirt System.Void UnityEngine.Animator::SetFloat(System.String,System.Single)
+    IL_1402: ldloc.3
+    IL_1403: ldarg.0
+    IL_1404: ldfld System.Single playerAnimatorControl::verticalSpeed
+    IL_1409: sub
+    IL_140a: call System.Single UnityEngine.Mathf::Abs(System.Single)
+    IL_140f: ldc.r4 0.001
+    IL_1414: ble.un IL_142f
+    IL_1419: ldarg.0
+    IL_141a: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_141f: ldstr "vSpeed"
+    IL_1424: ldarg.0
+    IL_1425: ldfld System.Single playerAnimatorControl::verticalSpeed
+    IL_142a: callvirt System.Void UnityEngine.Animator::SetFloat(System.String,System.Single)
+    IL_142f: ldloc.s V_5
+    IL_1431: ldarg.0
+    IL_1432: ldfld System.Single playerAnimatorControl::overallSpeed
+    IL_1437: sub
+    IL_1438: call System.Single UnityEngine.Mathf::Abs(System.Single)
+    IL_143d: ldc.r4 0.001
+    IL_1442: ble.un IL_145d
+    IL_1447: ldarg.0
+    IL_1448: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_144d: ldstr "overallSpeed"
+    IL_1452: ldarg.0
+    IL_1453: ldfld System.Single playerAnimatorControl::overallSpeed
+    IL_1458: callvirt System.Void UnityEngine.Animator::SetFloat(System.String,System.Single)
+    IL_145d: ldarg.0
+    IL_145e: ldfld System.Boolean playerAnimatorControl::oculusDemo
+    IL_1463: brfalse IL_1496
+    IL_1468: ldarg.0
+    IL_1469: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::MainCamTr
+    IL_146e: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_eulerAngles()
+    IL_1473: stloc.s V_26
+    IL_1475: ldloca.s V_26
+    IL_1477: ldfld System.Single UnityEngine.Vector3::x
+    IL_147c: stfld System.Single playerAnimatorControl::camX
+    IL_1481: ldarg.0
+    IL_1482: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::MainCamTr
+    IL_1487: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_forward()
+    IL_148c: stfld UnityEngine.Vector3 playerAnimatorControl::camForward
+    IL_1491: br IL_14bf
+    IL_1496: ldarg.0
+    IL_1497: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::MainCamTr
+    IL_149c: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_eulerAngles()
+    IL_14a1: stloc.s V_27
+    IL_14a3: ldloca.s V_27
+    IL_14a5: ldfld System.Single UnityEngine.Vector3::x
+    IL_14aa: stfld System.Single playerAnimatorControl::camX
+    IL_14af: ldarg.0
+    IL_14b0: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::MainCamTr
+    IL_14b5: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_forward()
+    IL_14ba: stfld UnityEngine.Vector3 playerAnimatorControl::camForward
+    IL_14bf: ldarg.0
+    IL_14c0: ldfld UnityEngine.Transform playerAnimatorControl::tr
+    IL_14c5: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_forward()
+    IL_14ca: stloc.s V_28
+    IL_14cc: ldloca.s V_28
+    IL_14ce: ldc.r4 0
+    IL_14d3: stfld System.Single UnityEngine.Vector3::y
+    IL_14d8: ldarg.0
+    IL_14d9: ldflda UnityEngine.Vector3 playerAnimatorControl::camForward
+    IL_14de: ldc.r4 0
+    IL_14e3: stfld System.Single UnityEngine.Vector3::y
+    IL_14e8: ldloc.s V_28
+    IL_14ea: ldarg.0
+    IL_14eb: ldfld UnityEngine.Vector3 playerAnimatorControl::camForward
+    IL_14f0: call UnityEngine.Vector3 UnityEngine.Vector3::Cross(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_14f5: stloc.s V_29
+    IL_14f7: ldloc.s V_29
+    IL_14f9: ldarg.0
+    IL_14fa: ldfld UnityEngine.Transform playerAnimatorControl::tr
+    IL_14ff: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_up()
+    IL_1504: call System.Single UnityEngine.Vector3::Dot(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_1509: stloc.s V_30
+    IL_150b: ldarg.0
+    IL_150c: ldfld System.Single playerAnimatorControl::camX
+    IL_1511: ldc.r4 180
+    IL_1516: ble.un IL_1544
+    IL_151b: ldarg.0
+    IL_151c: ldarg.0
+    IL_151d: ldfld System.Single playerAnimatorControl::camX
+    IL_1522: ldc.r4 360
+    IL_1527: sub
+    IL_1528: stfld System.Single playerAnimatorControl::normCamX
+    IL_152d: ldarg.0
+    IL_152e: ldarg.0
+    IL_152f: ldfld System.Single playerAnimatorControl::normCamX
+    IL_1534: ldc.r4 45
+    IL_1539: div
+    IL_153a: stfld System.Single playerAnimatorControl::absCamX
+    IL_153f: br IL_1562
+    IL_1544: ldarg.0
+    IL_1545: ldarg.0
+    IL_1546: ldfld System.Single playerAnimatorControl::camX
+    IL_154b: stfld System.Single playerAnimatorControl::normCamX
+    IL_1550: ldarg.0
+    IL_1551: ldarg.0
+    IL_1552: ldfld System.Single playerAnimatorControl::normCamX
+    IL_1557: ldc.r4 45
+    IL_155c: div
+    IL_155d: stfld System.Single playerAnimatorControl::absCamX
+    IL_1562: ldarg.0
+    IL_1563: ldfld System.Boolean playerAnimatorControl::swimming
+    IL_1568: brtrue IL_1644
+    IL_156d: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_1572: ldc.i4.0
+    IL_1573: ldarg.0
+    IL_1574: ldfld System.Int32 playerAnimatorControl::_flintLockId
+    IL_1579: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::HasInSlot(TheForest.Items.Item/EquipmentSlot,System.Int32)
+    IL_157e: brtrue IL_1644
+    IL_1583: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_1588: ldc.i4.0
+    IL_1589: ldarg.0
+    IL_158a: ldfld System.Int32 playerAnimatorControl::_flaregunId
+    IL_158f: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::HasInSlot(TheForest.Items.Item/EquipmentSlot,System.Int32)
+    IL_1594: brtrue IL_1644
+    IL_1599: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_159e: ldfld System.Boolean FirstPersonCharacter::crouch
+    IL_15a3: brfalse IL_15d2
+    IL_15a8: ldarg.0
+    IL_15a9: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_15ae: ldstr "spineBlendX"
+    IL_15b3: ldc.r4 6
+    IL_15b8: ldc.r4 0.5
+    IL_15bd: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_15c2: ldc.r4 5
+    IL_15c7: mul
+    IL_15c8: call System.Void BoltSetReflectedShim::SetFloatReflected(UnityEngine.Animator,System.String,System.Single,System.Single,System.Single)
+    IL_15cd: br IL_163f
+    IL_15d2: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_15d7: ldfld System.Boolean FirstPersonCharacter::crouching
+    IL_15dc: brfalse IL_161a
+    IL_15e1: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_15e6: ldfld System.Boolean FirstPersonCharacter::crouch
+    IL_15eb: brtrue IL_161a
+    IL_15f0: ldarg.0
+    IL_15f1: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_15f6: ldstr "spineBlendX"
+    IL_15fb: ldc.r4 5
+    IL_1600: ldc.r4 0.5
+    IL_1605: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_160a: ldc.r4 5
+    IL_160f: mul
+    IL_1610: call System.Void BoltSetReflectedShim::SetFloatReflected(UnityEngine.Animator,System.String,System.Single,System.Single,System.Single)
+    IL_1615: br IL_163f
+    IL_161a: ldarg.0
+    IL_161b: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1620: ldstr "spineBlendX"
+    IL_1625: ldc.r4 10
+    IL_162a: ldc.r4 0.5
+    IL_162f: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_1634: ldc.r4 2
+    IL_1639: mul
+    IL_163a: call System.Void BoltSetReflectedShim::SetFloatReflected(UnityEngine.Animator,System.String,System.Single,System.Single,System.Single)
+    IL_163f: br IL_1695
+    IL_1644: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_1649: ldc.i4.0
+    IL_164a: ldarg.0
+    IL_164b: ldfld System.Int32 playerAnimatorControl::_flintLockId
+    IL_1650: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::HasInSlot(TheForest.Items.Item/EquipmentSlot,System.Int32)
+    IL_1655: brtrue IL_1670
+    IL_165a: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_165f: ldc.i4.0
+    IL_1660: ldarg.0
+    IL_1661: ldfld System.Int32 playerAnimatorControl::_flaregunId
+    IL_1666: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::HasInSlot(TheForest.Items.Item/EquipmentSlot,System.Int32)
+    IL_166b: brfalse IL_1695
+    IL_1670: ldarg.0
+    IL_1671: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1676: ldstr "spineBlendX"
+    IL_167b: ldc.r4 10
+    IL_1680: ldc.r4 0.5
+    IL_1685: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_168a: ldc.r4 2
+    IL_168f: mul
+    IL_1690: call System.Void BoltSetReflectedShim::SetFloatReflected(UnityEngine.Animator,System.String,System.Single,System.Single,System.Single)
+    IL_1695: ldarg.0
+    IL_1696: ldfld System.Boolean playerAnimatorControl::swimming
+    IL_169b: brfalse IL_17af
+    IL_16a0: ldarg.0
+    IL_16a1: ldfld System.Boolean playerAnimatorControl::onRope
+    IL_16a6: brtrue IL_17af
+    IL_16ab: ldarg.0
+    IL_16ac: ldfld System.Boolean playerAnimatorControl::fullyAttachedToSled
+    IL_16b1: brfalse IL_16bc
+    IL_16b6: ldarg.0
+    IL_16b7: call System.Void playerAnimatorControl::resetPushSled()
+    IL_16bc: ldarg.0
+    IL_16bd: ldarg.0
+    IL_16be: ldfld System.Single playerAnimatorControl::normCamX
+    IL_16c3: ldc.r4 82
+    IL_16c8: div
+    IL_16c9: stfld System.Single playerAnimatorControl::normCamX
+    IL_16ce: ldarg.0
+    IL_16cf: ldarg.0
+    IL_16d0: ldfld System.Single playerAnimatorControl::normCamX
+    IL_16d5: ldc.r4 -1
+    IL_16da: ldc.r4 0.75
+    IL_16df: call System.Single UnityEngine.Mathf::Clamp(System.Single,System.Single,System.Single)
+    IL_16e4: ldc.r4 0.1
+    IL_16e9: sub
+    IL_16ea: stfld System.Single playerAnimatorControl::normCamX
+    IL_16ef: ldarg.0
+    IL_16f0: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_16f5: ldc.i4.2
+    IL_16f6: callvirt System.Single UnityEngine.Animator::GetLayerWeight(System.Int32)
+    IL_16fb: ldc.r4 1
+    IL_1700: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_1705: ldc.r4 2
+    IL_170a: mul
+    IL_170b: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_1710: stloc.s V_31
+    IL_1712: ldarg.0
+    IL_1713: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1718: ldc.i4.2
+    IL_1719: callvirt System.Single UnityEngine.Animator::GetLayerWeight(System.Int32)
+    IL_171e: ldc.r4 1
+    IL_1723: bge.un IL_173b
+    IL_1728: ldarg.0
+    IL_1729: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_172e: ldc.i4.2
+    IL_172f: ldloc.s V_31
+    IL_1731: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_1736: br IL_174c
+    IL_173b: ldarg.0
+    IL_173c: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1741: ldc.i4.2
+    IL_1742: ldc.r4 1
+    IL_1747: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_174c: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_1751: ldfld System.Boolean FirstPersonCharacter::Diving
+    IL_1756: brfalse IL_1785
+    IL_175b: ldarg.0
+    IL_175c: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1761: ldstr "spineBlendX"
+    IL_1766: ldc.r4 10
+    IL_176b: ldc.r4 0.5
+    IL_1770: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_1775: ldc.r4 2
+    IL_177a: mul
+    IL_177b: call System.Void BoltSetReflectedShim::SetFloatReflected(UnityEngine.Animator,System.String,System.Single,System.Single,System.Single)
+    IL_1780: br IL_17aa
+    IL_1785: ldarg.0
+    IL_1786: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_178b: ldstr "spineBlendX"
+    IL_1790: ldc.r4 0
+    IL_1795: ldc.r4 0.5
+    IL_179a: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_179f: ldc.r4 2
+    IL_17a4: mul
+    IL_17a5: call System.Void BoltSetReflectedShim::SetFloatReflected(UnityEngine.Animator,System.String,System.Single,System.Single,System.Single)
+    IL_17aa: br IL_189a
+    IL_17af: ldarg.0
+    IL_17b0: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_17b5: ldstr "bowHeld"
+    IL_17ba: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_17bf: brtrue IL_17ee
+    IL_17c4: ldarg.0
+    IL_17c5: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_17ca: ldstr "flintLockHeld"
+    IL_17cf: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_17d4: brtrue IL_17ee
+    IL_17d9: ldarg.0
+    IL_17da: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_17df: ldstr "chainSawHeld"
+    IL_17e4: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_17e9: brfalse IL_1820
+    IL_17ee: ldarg.0
+    IL_17ef: ldarg.0
+    IL_17f0: ldfld System.Single playerAnimatorControl::normCamX
+    IL_17f5: ldc.r4 85
+    IL_17fa: div
+    IL_17fb: stfld System.Single playerAnimatorControl::normCamX
+    IL_1800: ldarg.0
+    IL_1801: ldarg.0
+    IL_1802: ldfld System.Single playerAnimatorControl::normCamX
+    IL_1807: ldc.r4 -1
+    IL_180c: ldc.r4 1
+    IL_1811: call System.Single UnityEngine.Mathf::Clamp(System.Single,System.Single,System.Single)
+    IL_1816: stfld System.Single playerAnimatorControl::normCamX
+    IL_181b: br IL_189a
+    IL_1820: ldarg.0
+    IL_1821: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1826: ldstr "spearHeld"
+    IL_182b: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_1830: brfalse IL_1867
+    IL_1835: ldarg.0
+    IL_1836: ldarg.0
+    IL_1837: ldfld System.Single playerAnimatorControl::normCamX
+    IL_183c: ldc.r4 70
+    IL_1841: div
+    IL_1842: stfld System.Single playerAnimatorControl::normCamX
+    IL_1847: ldarg.0
+    IL_1848: ldarg.0
+    IL_1849: ldfld System.Single playerAnimatorControl::normCamX
+    IL_184e: ldc.r4 -1
+    IL_1853: ldc.r4 1
+    IL_1858: call System.Single UnityEngine.Mathf::Clamp(System.Single,System.Single,System.Single)
+    IL_185d: stfld System.Single playerAnimatorControl::normCamX
+    IL_1862: br IL_189a
+    IL_1867: ldarg.0
+    IL_1868: ldarg.0
+    IL_1869: ldfld System.Single playerAnimatorControl::normCamX
+    IL_186e: ldc.r4 82
+    IL_1873: div
+    IL_1874: stfld System.Single playerAnimatorControl::normCamX
+    IL_1879: ldarg.0
+    IL_187a: ldarg.0
+    IL_187b: ldfld System.Single playerAnimatorControl::normCamX
+    IL_1880: ldc.r4 -1
+    IL_1885: ldc.r4 0.75
+    IL_188a: call System.Single UnityEngine.Mathf::Clamp(System.Single,System.Single,System.Single)
+    IL_188f: ldc.r4 0.1
+    IL_1894: sub
+    IL_1895: stfld System.Single playerAnimatorControl::normCamX
+    IL_189a: ldarg.0
+    IL_189b: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::MainRotator
+    IL_18a0: ldflda UnityEngine.Vector3 SimpleMouseRotator::followAngles
+    IL_18a5: ldfld System.Single UnityEngine.Vector3::y
+    IL_18aa: stfld System.Single playerAnimatorControl::camY
+    IL_18af: ldarg.0
+    IL_18b0: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::CamRotator
+    IL_18b5: ldflda UnityEngine.Vector3 SimpleMouseRotator::followAngles
+    IL_18ba: ldfld System.Single UnityEngine.Vector3::y
+    IL_18bf: stfld System.Single playerAnimatorControl::headCamY
+    IL_18c4: ldarg.0
+    IL_18c5: ldfld System.Single playerAnimatorControl::camY
+    IL_18ca: ldc.r4 -100
+    IL_18cf: bge.un IL_18fb
+    IL_18d4: ldarg.0
+    IL_18d5: ldfld System.Single playerAnimatorControl::prevCamY
+    IL_18da: ldc.r4 100
+    IL_18df: ble.un IL_18fb
+    IL_18e4: ldarg.0
+    IL_18e5: dup
+    IL_18e6: ldfld System.Single playerAnimatorControl::camYOffset
+    IL_18eb: ldc.r4 360
+    IL_18f0: sub
+    IL_18f1: stfld System.Single playerAnimatorControl::camYOffset
+    IL_18f6: br IL_192d
+    IL_18fb: ldarg.0
+    IL_18fc: ldfld System.Single playerAnimatorControl::camY
+    IL_1901: ldc.r4 100
+    IL_1906: ble.un IL_192d
+    IL_190b: ldarg.0
+    IL_190c: ldfld System.Single playerAnimatorControl::prevCamY
+    IL_1911: ldc.r4 -100
+    IL_1916: bge.un IL_192d
+    IL_191b: ldarg.0
+    IL_191c: dup
+    IL_191d: ldfld System.Single playerAnimatorControl::camYOffset
+    IL_1922: ldc.r4 360
+    IL_1927: add
+    IL_1928: stfld System.Single playerAnimatorControl::camYOffset
+    IL_192d: ldarg.0
+    IL_192e: ldfld HutongGames.PlayMaker.FsmFloat playerAnimatorControl::fsmPlayerAngle
+    IL_1933: ldarg.0
+    IL_1934: ldfld System.Single playerAnimatorControl::camY
+    IL_1939: callvirt System.Void HutongGames.PlayMaker.FsmFloat::set_Value(System.Single)
+    IL_193e: ldarg.0
+    IL_193f: ldarg.0
+    IL_1940: ldfld System.Single playerAnimatorControl::camY
+    IL_1945: ldarg.0
+    IL_1946: ldfld System.Single playerAnimatorControl::camYOffset
+    IL_194b: sub
+    IL_194c: stfld System.Single playerAnimatorControl::camY
+    IL_1951: ldarg.0
+    IL_1952: ldarg.0
+    IL_1953: ldfld System.Single playerAnimatorControl::camY
+    IL_1958: ldc.r4 60
+    IL_195d: div
+    IL_195e: stfld System.Single playerAnimatorControl::normCamY
+    IL_1963: ldarg.0
+    IL_1964: ldarg.0
+    IL_1965: ldfld System.Single playerAnimatorControl::normCamY
+    IL_196a: ldc.r4 -1
+    IL_196f: ldc.r4 1
+    IL_1974: call System.Single UnityEngine.Mathf::Clamp(System.Single,System.Single,System.Single)
+    IL_1979: ldc.r4 10
+    IL_197e: mul
+    IL_197f: stfld System.Single playerAnimatorControl::normCamY
+    IL_1984: ldarg.0
+    IL_1985: ldarg.0
+    IL_1986: ldfld System.Single playerAnimatorControl::smoothCamX
+    IL_198b: ldarg.0
+    IL_198c: ldfld System.Single playerAnimatorControl::normCamX
+    IL_1991: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_1996: ldarg.0
+    IL_1997: ldfld System.Single playerAnimatorControl::torsoFollowSpeed
+    IL_199c: mul
+    IL_199d: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_19a2: stfld System.Single playerAnimatorControl::smoothCamX
+    IL_19a7: ldarg.0
+    IL_19a8: ldfld System.Single playerAnimatorControl::normCamY
+    IL_19ad: ldc.r4 10
+    IL_19b2: bne.un IL_19dd
+    IL_19b7: ldarg.0
+    IL_19b8: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_19bd: ldstr "turnLegInt"
+    IL_19c2: ldc.i4.1
+    IL_19c3: call System.Void BoltSetReflectedShim::SetIntegerReflected(UnityEngine.Animator,System.String,System.Int32)
+    IL_19c8: ldarg.0
+    IL_19c9: ldstr "resetLegInt"
+    IL_19ce: ldc.r4 0.35
+    IL_19d3: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_19d8: br IL_1a0e
+    IL_19dd: ldarg.0
+    IL_19de: ldfld System.Single playerAnimatorControl::normCamY
+    IL_19e3: ldc.r4 -10
+    IL_19e8: bne.un IL_1a0e
+    IL_19ed: ldarg.0
+    IL_19ee: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_19f3: ldstr "turnLegInt"
+    IL_19f8: ldc.i4.m1
+    IL_19f9: call System.Void BoltSetReflectedShim::SetIntegerReflected(UnityEngine.Animator,System.String,System.Int32)
+    IL_19fe: ldarg.0
+    IL_19ff: ldstr "resetLegInt"
+    IL_1a04: ldc.r4 0.35
+    IL_1a09: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_1a0e: ldarg.0
+    IL_1a0f: ldarg.0
+    IL_1a10: ldfld System.Single playerAnimatorControl::normCamY
+    IL_1a15: stfld System.Single playerAnimatorControl::smoothCamY
+    IL_1a1a: ldarg.0
+    IL_1a1b: ldsfld SimpleMouseRotator TheForest.Utils.LocalPlayer::MainRotator
+    IL_1a20: ldflda UnityEngine.Vector3 SimpleMouseRotator::followAngles
+    IL_1a25: ldfld System.Single UnityEngine.Vector3::y
+    IL_1a2a: stfld System.Single playerAnimatorControl::prevCamY
+    IL_1a2f: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_1a34: ldfld System.Boolean FirstPersonCharacter::SailingRaft
+    IL_1a39: brtrue IL_1a58
+    IL_1a3e: ldarg.0
+    IL_1a3f: ldfld System.Boolean playerAnimatorControl::onRockThrower
+    IL_1a44: brtrue IL_1a58
+    IL_1a49: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_1a4e: callvirt System.Boolean FirstPersonCharacter::get_Sitting()
+    IL_1a53: brfalse IL_1a73
+    IL_1a58: ldarg.0
+    IL_1a59: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1a5e: ldstr "normCamY"
+    IL_1a63: ldarg.0
+    IL_1a64: ldfld System.Single playerAnimatorControl::headCamY
+    IL_1a69: callvirt System.Void UnityEngine.Animator::SetFloat(System.String,System.Single)
+    IL_1a6e: br IL_1a89
+    IL_1a73: ldarg.0
+    IL_1a74: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1a79: ldstr "normCamY"
+    IL_1a7e: ldarg.0
+    IL_1a7f: ldfld System.Single playerAnimatorControl::smoothCamY
+    IL_1a84: callvirt System.Void UnityEngine.Animator::SetFloat(System.String,System.Single)
+    IL_1a89: ldloc.1
+    IL_1a8a: ldarg.0
+    IL_1a8b: ldfld System.Single playerAnimatorControl::smoothCamX
+    IL_1a90: sub
+    IL_1a91: call System.Single UnityEngine.Mathf::Abs(System.Single)
+    IL_1a96: ldc.r4 0.001
+    IL_1a9b: ble.un IL_1ab6
+    IL_1aa0: ldarg.0
+    IL_1aa1: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1aa6: ldstr "pedIdleBlend"
+    IL_1aab: ldarg.0
+    IL_1aac: ldfld System.Single playerAnimatorControl::smoothCamX
+    IL_1ab1: callvirt System.Void UnityEngine.Animator::SetFloat(System.String,System.Single)
+    IL_1ab6: ldloc.0
+    IL_1ab7: ldarg.0
+    IL_1ab8: ldfld System.Single playerAnimatorControl::normCamX
+    IL_1abd: sub
+    IL_1abe: call System.Single UnityEngine.Mathf::Abs(System.Single)
+    IL_1ac3: ldc.r4 0.001
+    IL_1ac8: ble.un IL_1b41
+    IL_1acd: ldarg.0
+    IL_1ace: ldfld System.Boolean playerAnimatorControl::upsideDown
+    IL_1ad3: brfalse IL_1af4
+    IL_1ad8: ldarg.0
+    IL_1ad9: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1ade: ldstr "normCamX"
+    IL_1ae3: ldarg.0
+    IL_1ae4: ldfld System.Single playerAnimatorControl::normCamX
+    IL_1ae9: neg
+    IL_1aea: callvirt System.Void UnityEngine.Animator::SetFloat(System.String,System.Single)
+    IL_1aef: br IL_1b41
+    IL_1af4: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_1af9: callvirt System.Boolean FirstPersonCharacter::get_Sitting()
+    IL_1afe: brfalse IL_1b24
+    IL_1b03: ldarg.0
+    IL_1b04: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1b09: ldstr "normCamX"
+    IL_1b0e: ldarg.0
+    IL_1b0f: ldfld System.Single playerAnimatorControl::normCamX
+    IL_1b14: ldc.r4 100
+    IL_1b19: mul
+    IL_1b1a: callvirt System.Void UnityEngine.Animator::SetFloat(System.String,System.Single)
+    IL_1b1f: br IL_1b41
+    IL_1b24: ldarg.0
+    IL_1b25: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1b2a: ldstr "normCamX"
+    IL_1b2f: ldarg.0
+    IL_1b30: ldfld System.Single playerAnimatorControl::normCamX
+    IL_1b35: ldarg.0
+    IL_1b36: ldfld System.Single playerAnimatorControl::startPlaneBlend
+    IL_1b3b: mul
+    IL_1b3c: callvirt System.Void UnityEngine.Animator::SetFloat(System.String,System.Single)
+    IL_1b41: ldarg.0
+    IL_1b42: ldfld Buoyancy playerAnimatorControl::buoyancy
+    IL_1b47: callvirt System.Boolean Buoyancy::get_InWater()
+    IL_1b4c: brfalse IL_1ec2
+    IL_1b51: ldarg.0
+    IL_1b52: ldfld System.Boolean playerAnimatorControl::onRopeWithGroundBelow
+    IL_1b57: brtrue IL_1ec2
+    IL_1b5c: ldarg.0
+    IL_1b5d: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_1b62: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_1b67: stloc.s V_32
+    IL_1b69: ldloca.s V_32
+    IL_1b6b: ldfld System.Single UnityEngine.Vector3::y
+    IL_1b70: ldc.r4 0.5
+    IL_1b75: add
+    IL_1b76: ldarg.0
+    IL_1b77: ldfld Buoyancy playerAnimatorControl::buoyancy
+    IL_1b7c: callvirt System.Single Buoyancy::get_WaterLevel()
+    IL_1b81: bge.un IL_1e37
+    IL_1b86: ldarg.0
+    IL_1b87: ldfld playerScriptSetup playerAnimatorControl::setup
+    IL_1b8c: ldfld targetStats playerScriptSetup::targetInfo
+    IL_1b91: ldc.i4.1
+    IL_1b92: stfld System.Boolean targetStats::inWater
+    IL_1b97: ldarg.0
+    IL_1b98: ldfld System.Boolean playerAnimatorControl::swimLayerChange
+    IL_1b9d: brtrue IL_1cac
+    IL_1ba2: ldarg.0
+    IL_1ba3: ldfld System.Boolean playerAnimatorControl::waterBlock
+    IL_1ba8: brtrue IL_1cac
+    IL_1bad: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::SpecialItems
+    IL_1bb2: ldstr "stopLightHeldFire"
+    IL_1bb7: ldc.i4.1
+    IL_1bb8: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String,UnityEngine.SendMessageOptions)
+    IL_1bbd: ldarg.0
+    IL_1bbe: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1bc3: ldstr "swimmingBool"
+    IL_1bc8: ldc.i4.1
+    IL_1bc9: call System.Void BoltSetReflectedShim::SetBoolReflected(UnityEngine.Animator,System.String,System.Boolean)
+    IL_1bce: ldarg.0
+    IL_1bcf: ldc.i4.1
+    IL_1bd0: stfld System.Boolean playerAnimatorControl::swimming
+    IL_1bd5: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_1bda: ldc.i4.1
+    IL_1bdb: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::MemorizeItem(TheForest.Items.Item/EquipmentSlot)
+    IL_1be0: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_1be5: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::IsRightHandEmpty()
+    IL_1bea: brtrue IL_1c1e
+    IL_1bef: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_1bf4: callvirt TheForest.Items.Inventory.InventoryItemView TheForest.Items.Inventory.PlayerInventory::get_RightHand()
+    IL_1bf9: callvirt System.Boolean TheForest.Items.Inventory.InventoryItemView::get_IsHeldOnly()
+    IL_1bfe: brtrue IL_1c0e
+    IL_1c03: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_1c08: ldc.i4.0
+    IL_1c09: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::MemorizeItem(TheForest.Items.Item/EquipmentSlot)
+    IL_1c0e: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_1c13: ldc.i4.0
+    IL_1c14: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::StashEquipedWeapon(System.Boolean)
+    IL_1c19: br IL_1c6e
+    IL_1c1e: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_1c23: callvirt TheForest.Items.Special.LogControler TheForest.Items.Inventory.PlayerInventory::get_Logs()
+    IL_1c28: callvirt System.Boolean TheForest.Items.Special.LogControler::get_HasLogs()
+    IL_1c2d: brfalse IL_1c6e
+    IL_1c32: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_1c37: callvirt TheForest.Items.Special.LogControler TheForest.Items.Inventory.PlayerInventory::get_Logs()
+    IL_1c3c: ldc.i4.0
+    IL_1c3d: ldc.i4.1
+    IL_1c3e: ldc.i4.0
+    IL_1c3f: ldnull
+    IL_1c40: callvirt System.Boolean TheForest.Items.Special.LogControler::PutDown(System.Boolean,System.Boolean,System.Boolean,UnityEngine.GameObject)
+    IL_1c45: pop
+    IL_1c46: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_1c4b: callvirt TheForest.Items.Special.LogControler TheForest.Items.Inventory.PlayerInventory::get_Logs()
+    IL_1c50: callvirt System.Boolean TheForest.Items.Special.LogControler::get_HasLogs()
+    IL_1c55: brfalse IL_1c6e
+    IL_1c5a: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_1c5f: callvirt TheForest.Items.Special.LogControler TheForest.Items.Inventory.PlayerInventory::get_Logs()
+    IL_1c64: ldc.i4.0
+    IL_1c65: ldc.i4.1
+    IL_1c66: ldc.i4.0
+    IL_1c67: ldnull
+    IL_1c68: callvirt System.Boolean TheForest.Items.Special.LogControler::PutDown(System.Boolean,System.Boolean,System.Boolean,UnityEngine.GameObject)
+    IL_1c6d: pop
+    IL_1c6e: ldarg.0
+    IL_1c6f: ldstr "disableSwimming"
+    IL_1c74: call System.Void UnityEngine.MonoBehaviour::CancelInvoke(System.String)
+    IL_1c79: ldarg.0
+    IL_1c7a: ldc.i4.1
+    IL_1c7b: stfld System.Boolean playerAnimatorControl::waterBlock
+    IL_1c80: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_1c85: ldc.r4 0
+    IL_1c8a: ldsfld UnityEngine.Transform TheForest.Utils.LocalPlayer::Transform
+    IL_1c8f: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_localEulerAngles()
+    IL_1c94: stloc.s V_33
+    IL_1c96: ldloca.s V_33
+    IL_1c98: ldfld System.Single UnityEngine.Vector3::y
+    IL_1c9d: ldc.r4 0
+    IL_1ca2: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_1ca7: callvirt System.Void UnityEngine.Transform::set_localEulerAngles(UnityEngine.Vector3)
+    IL_1cac: ldarg.0
+    IL_1cad: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_1cb2: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_1cb7: stloc.s V_34
+    IL_1cb9: ldloca.s V_34
+    IL_1cbb: ldfld System.Single UnityEngine.Vector3::y
+    IL_1cc0: ldc.r4 1
+    IL_1cc5: add
+    IL_1cc6: ldarg.0
+    IL_1cc7: ldfld Buoyancy playerAnimatorControl::buoyancy
+    IL_1ccc: callvirt System.Single Buoyancy::get_WaterLevel()
+    IL_1cd1: bge.un IL_1ce0
+    IL_1cd6: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_1cdb: callvirt System.Void TheForest.Items.Inventory.PlayerInventory::StashLeftHand()
+    IL_1ce0: ldarg.0
+    IL_1ce1: ldfld System.Single playerAnimatorControl::absCamX
+    IL_1ce6: ldc.r4 0.65
+    IL_1ceb: ble.un IL_1d04
+    IL_1cf0: ldstr "Vertical"
+    IL_1cf5: call System.Single TheForest.Utils.Input::GetAxis(System.String)
+    IL_1cfa: ldc.r4 0
+    IL_1cff: bgt IL_1d32
+    IL_1d04: ldsfld WaterViz TheForest.Utils.LocalPlayer::WaterViz
+    IL_1d09: ldfld UnityEngine.Transform WaterViz::WaterLevelSensor
+    IL_1d0e: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_1d13: stloc.s V_35
+    IL_1d15: ldloca.s V_35
+    IL_1d17: ldfld System.Single UnityEngine.Vector3::y
+    IL_1d1c: ldc.r4 0.25
+    IL_1d21: add
+    IL_1d22: ldarg.0
+    IL_1d23: ldfld Buoyancy playerAnimatorControl::buoyancy
+    IL_1d28: callvirt System.Single Buoyancy::get_WaterLevel()
+    IL_1d2d: bge.un IL_1dbd
+    IL_1d32: ldarg.0
+    IL_1d33: ldfld System.Boolean playerAnimatorControl::doShellRideMode
+    IL_1d38: brtrue IL_1d49
+    IL_1d3d: ldarg.0
+    IL_1d3e: ldfld UnityEngine.Rigidbody playerAnimatorControl::rb
+    IL_1d43: ldc.i4.0
+    IL_1d44: callvirt System.Void UnityEngine.Rigidbody::set_useGravity(System.Boolean)
+    IL_1d49: ldarg.0
+    IL_1d4a: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1d4f: ldstr "swimDiveBool"
+    IL_1d54: ldc.i4.1
+    IL_1d55: call System.Void BoltSetReflectedShim::SetBoolReflected(UnityEngine.Animator,System.String,System.Boolean)
+    IL_1d5a: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_1d5f: ldc.i4.1
+    IL_1d60: stfld System.Boolean FirstPersonCharacter::Diving
+    IL_1d65: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_1d6a: ldc.i4.0
+    IL_1d6b: stfld System.Boolean FirstPersonCharacter::CanJump
+    IL_1d70: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_1d75: ldarg.0
+    IL_1d76: ldfld System.Int32 playerAnimatorControl::_rebreatherId
+    IL_1d7b: ldc.i4.1
+    IL_1d7c: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::Owns(System.Int32,System.Boolean)
+    IL_1d81: brfalse IL_1db8
+    IL_1d86: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_1d8b: ldc.i4.2
+    IL_1d8c: ldarg.0
+    IL_1d8d: ldfld System.Int32 playerAnimatorControl::_rebreatherId
+    IL_1d92: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::HasInSlot(TheForest.Items.Item/EquipmentSlot,System.Int32)
+    IL_1d97: brtrue IL_1db8
+    IL_1d9c: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_1da1: brfalse IL_1db8
+    IL_1da6: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_1dab: ldarg.0
+    IL_1dac: ldfld System.Int32 playerAnimatorControl::_rebreatherId
+    IL_1db1: ldc.i4.0
+    IL_1db2: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::Equip(System.Int32,System.Boolean)
+    IL_1db7: pop
+    IL_1db8: br IL_1e32
+    IL_1dbd: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_1dc2: ldfld System.Boolean FirstPersonCharacter::Diving
+    IL_1dc7: brfalse IL_1e32
+    IL_1dcc: ldsfld WaterViz TheForest.Utils.LocalPlayer::WaterViz
+    IL_1dd1: ldfld UnityEngine.Transform WaterViz::WaterLevelSensor
+    IL_1dd6: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_1ddb: stloc.s V_36
+    IL_1ddd: ldloca.s V_36
+    IL_1ddf: ldfld System.Single UnityEngine.Vector3::y
+    IL_1de4: ldarg.0
+    IL_1de5: ldfld Buoyancy playerAnimatorControl::buoyancy
+    IL_1dea: callvirt System.Single Buoyancy::get_WaterLevel()
+    IL_1def: ble.un IL_1e32
+    IL_1df4: ldarg.0
+    IL_1df5: ldfld System.Boolean playerAnimatorControl::doShellRideMode
+    IL_1dfa: brtrue IL_1e0b
+    IL_1dff: ldarg.0
+    IL_1e00: ldfld UnityEngine.Rigidbody playerAnimatorControl::rb
+    IL_1e05: ldc.i4.1
+    IL_1e06: callvirt System.Void UnityEngine.Rigidbody::set_useGravity(System.Boolean)
+    IL_1e0b: ldarg.0
+    IL_1e0c: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1e11: ldstr "swimDiveBool"
+    IL_1e16: ldc.i4.0
+    IL_1e17: call System.Void BoltSetReflectedShim::SetBoolReflected(UnityEngine.Animator,System.String,System.Boolean)
+    IL_1e1c: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_1e21: ldc.i4.0
+    IL_1e22: stfld System.Boolean FirstPersonCharacter::Diving
+    IL_1e27: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_1e2c: ldc.i4.1
+    IL_1e2d: stfld System.Boolean FirstPersonCharacter::CanJump
+    IL_1e32: br IL_1ebd
+    IL_1e37: ldarg.0
+    IL_1e38: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_1e3d: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_1e42: stloc.s V_37
+    IL_1e44: ldloca.s V_37
+    IL_1e46: ldfld System.Single UnityEngine.Vector3::y
+    IL_1e4b: ldc.r4 0.25
+    IL_1e50: add
+    IL_1e51: ldarg.0
+    IL_1e52: ldfld Buoyancy playerAnimatorControl::buoyancy
+    IL_1e57: callvirt System.Single Buoyancy::get_WaterLevel()
+    IL_1e5c: ble.un IL_1ebd
+    IL_1e61: ldarg.0
+    IL_1e62: ldfld playerScriptSetup playerAnimatorControl::setup
+    IL_1e67: ldfld targetStats playerScriptSetup::targetInfo
+    IL_1e6c: ldc.i4.0
+    IL_1e6d: stfld System.Boolean targetStats::inWater
+    IL_1e72: ldarg.0
+    IL_1e73: ldfld System.Boolean playerAnimatorControl::waterBlock
+    IL_1e78: brfalse IL_1ebd
+    IL_1e7d: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_1e82: callvirt System.Boolean FirstPersonCharacter::get_Grounded()
+    IL_1e87: brtrue IL_1eb0
+    IL_1e8c: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_1e91: ldfld System.Boolean FirstPersonCharacter::jumping
+    IL_1e96: brtrue IL_1eb0
+    IL_1e9b: ldarg.0
+    IL_1e9c: ldstr "disableSwimming"
+    IL_1ea1: ldc.r4 1.2
+    IL_1ea6: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_1eab: br IL_1eb6
+    IL_1eb0: ldarg.0
+    IL_1eb1: call System.Void playerAnimatorControl::disableSwimming()
+    IL_1eb6: ldarg.0
+    IL_1eb7: ldc.i4.0
+    IL_1eb8: stfld System.Boolean playerAnimatorControl::waterBlock
+    IL_1ebd: br IL_1f1e
+    IL_1ec2: ldarg.0
+    IL_1ec3: ldfld playerScriptSetup playerAnimatorControl::setup
+    IL_1ec8: ldfld targetStats playerScriptSetup::targetInfo
+    IL_1ecd: ldc.i4.0
+    IL_1ece: stfld System.Boolean targetStats::inWater
+    IL_1ed3: ldarg.0
+    IL_1ed4: ldfld System.Boolean playerAnimatorControl::waterBlock
+    IL_1ed9: brfalse IL_1f1e
+    IL_1ede: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_1ee3: callvirt System.Boolean FirstPersonCharacter::get_Grounded()
+    IL_1ee8: brtrue IL_1f11
+    IL_1eed: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_1ef2: ldfld System.Boolean FirstPersonCharacter::jumping
+    IL_1ef7: brtrue IL_1f11
+    IL_1efc: ldarg.0
+    IL_1efd: ldstr "disableSwimming"
+    IL_1f02: ldc.r4 1.2
+    IL_1f07: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_1f0c: br IL_1f17
+    IL_1f11: ldarg.0
+    IL_1f12: call System.Void playerAnimatorControl::disableSwimming()
+    IL_1f17: ldarg.0
+    IL_1f18: ldc.i4.0
+    IL_1f19: stfld System.Boolean playerAnimatorControl::waterBlock
+    IL_1f1e: ldarg.0
+    IL_1f1f: ldfld System.Boolean playerAnimatorControl::carry
+    IL_1f24: brfalse IL_1f79
+    IL_1f29: call System.Boolean FirstPersonCharacter::GetDropInput()
+    IL_1f2e: brtrue IL_1f4c
+    IL_1f33: call System.Boolean ForestVR::get_Enabled()
+    IL_1f38: brfalse IL_1f67
+    IL_1f3d: ldstr "Fire1"
+    IL_1f42: call System.Boolean TheForest.Utils.Input::GetButtonDown(System.String)
+    IL_1f47: brfalse IL_1f67
+    IL_1f4c: ldarg.0
+    IL_1f4d: ldfld wallTriggerSetup playerAnimatorControl::wallSetup
+    IL_1f52: ldfld System.Boolean wallTriggerSetup::atWallCheck
+    IL_1f57: brtrue IL_1f67
+    IL_1f5c: ldarg.0
+    IL_1f5d: ldfld System.Boolean playerAnimatorControl::holdingGirl
+    IL_1f62: brfalse IL_1f72
+    IL_1f67: ldarg.0
+    IL_1f68: ldfld System.Boolean playerAnimatorControl::swimming
+    IL_1f6d: brfalse IL_1f79
+    IL_1f72: ldarg.0
+    IL_1f73: call UnityEngine.GameObject playerAnimatorControl::DropBody()
+    IL_1f78: pop
+    IL_1f79: ldarg.0
+    IL_1f7a: ldfld System.Boolean playerAnimatorControl::waterBlock
+    IL_1f7f: brfalse IL_1fae
+    IL_1f84: ldarg.0
+    IL_1f85: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1f8a: ldstr "inWaterBlend"
+    IL_1f8f: ldc.r4 10
+    IL_1f94: ldc.r4 1
+    IL_1f99: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_1f9e: ldc.r4 3
+    IL_1fa3: mul
+    IL_1fa4: call System.Void BoltSetReflectedShim::SetFloatReflected(UnityEngine.Animator,System.String,System.Single,System.Single,System.Single)
+    IL_1fa9: br IL_20a6
+    IL_1fae: ldarg.0
+    IL_1faf: ldfld System.Boolean playerAnimatorControl::doShellRideMode
+    IL_1fb4: brtrue IL_2009
+    IL_1fb9: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_1fbe: ldc.i4.0
+    IL_1fbf: ldarg.0
+    IL_1fc0: ldfld System.Int32 playerAnimatorControl::_shellId
+    IL_1fc5: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::HasInSlot(TheForest.Items.Item/EquipmentSlot,System.Int32)
+    IL_1fca: brtrue IL_2009
+    IL_1fcf: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_1fd4: ldfld System.Boolean FirstPersonCharacter::crouch
+    IL_1fd9: brtrue IL_2009
+    IL_1fde: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_1fe3: ldc.i4.0
+    IL_1fe4: ldarg.0
+    IL_1fe5: ldfld System.Int32 playerAnimatorControl::_mapId
+    IL_1fea: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::HasInSlot(TheForest.Items.Item/EquipmentSlot,System.Int32)
+    IL_1fef: brtrue IL_2009
+    IL_1ff4: ldarg.0
+    IL_1ff5: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_1ffa: ldstr "crossbowHeld"
+    IL_1fff: callvirt System.Boolean UnityEngine.Animator::GetBool(System.String)
+    IL_2004: brfalse IL_2033
+    IL_2009: ldarg.0
+    IL_200a: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_200f: ldstr "inWaterBlend"
+    IL_2014: ldc.r4 -10
+    IL_2019: ldc.r4 1
+    IL_201e: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_2023: ldc.r4 3
+    IL_2028: mul
+    IL_2029: call System.Void BoltSetReflectedShim::SetFloatReflected(UnityEngine.Animator,System.String,System.Single,System.Single,System.Single)
+    IL_202e: br IL_20a6
+    IL_2033: ldarg.0
+    IL_2034: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_2039: ldstr "inWaterBlend"
+    IL_203e: callvirt System.Single UnityEngine.Animator::GetFloat(System.String)
+    IL_2043: ldc.r4 0.04
+    IL_2048: bgt IL_2067
+    IL_204d: ldarg.0
+    IL_204e: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_2053: ldstr "inWaterBlend"
+    IL_2058: callvirt System.Single UnityEngine.Animator::GetFloat(System.String)
+    IL_205d: ldc.r4 -0.04
+    IL_2062: bge.un IL_2091
+    IL_2067: ldarg.0
+    IL_2068: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_206d: ldstr "inWaterBlend"
+    IL_2072: ldc.r4 0
+    IL_2077: ldc.r4 1
+    IL_207c: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_2081: ldc.r4 3
+    IL_2086: mul
+    IL_2087: call System.Void BoltSetReflectedShim::SetFloatReflected(UnityEngine.Animator,System.String,System.Single,System.Single,System.Single)
+    IL_208c: br IL_20a6
+    IL_2091: ldarg.0
+    IL_2092: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_2097: ldstr "inWaterBlend"
+    IL_209c: ldc.r4 0
+    IL_20a1: call System.Void BoltSetReflectedShim::SetFloatReflected(UnityEngine.Animator,System.String,System.Single)
+    IL_20a6: ldarg.0
+    IL_20a7: ldarg.0
+    IL_20a8: ldfld playerScriptSetup playerAnimatorControl::setup
+    IL_20ad: ldfld UnityEngine.Transform playerScriptSetup::leftArm
+    IL_20b2: callvirt UnityEngine.Quaternion UnityEngine.Transform::get_rotation()
+    IL_20b7: stfld UnityEngine.Quaternion playerAnimatorControl::armAngle
+    IL_20bc: ret
+
+=== playerAnimatorControl::updateCliffClimb ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Boolean playerAnimatorControl::cliffClimb
+    IL_0006: brfalse IL_076f
+    IL_000b: ldc.i4 8192
+    IL_0010: stloc.1
+    IL_0011: ldarg.0
+    IL_0012: ldfld UnityEngine.SphereCollider playerAnimatorControl::playerHeadCollider
+    IL_0017: ldc.i4.0
+    IL_0018: callvirt System.Void UnityEngine.Collider::set_enabled(System.Boolean)
+    IL_001d: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0022: ldfld UnityEngine.CapsuleCollider playerAnimatorControl::playerCollider
+    IL_0027: ldc.r4 3.5
+    IL_002c: callvirt System.Void UnityEngine.CapsuleCollider::set_height(System.Single)
+    IL_0031: ldsfld playerAnimatorControl TheForest.Utils.LocalPlayer::AnimControl
+    IL_0036: ldfld UnityEngine.CapsuleCollider playerAnimatorControl::playerCollider
+    IL_003b: ldc.r4 0
+    IL_0040: ldc.r4 0
+    IL_0045: ldc.r4 0
+    IL_004a: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_004f: callvirt System.Void UnityEngine.CapsuleCollider::set_center(UnityEngine.Vector3)
+    IL_0054: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_0059: ldfld UnityEngine.PhysicMaterial FirstPersonCharacter::playerPhysicMaterial
+    IL_005e: ldc.r4 0
+    IL_0063: callvirt System.Void UnityEngine.PhysicMaterial::set_dynamicFriction(System.Single)
+    IL_0068: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_006d: ldfld UnityEngine.PhysicMaterial FirstPersonCharacter::playerPhysicMaterial
+    IL_0072: ldc.r4 0
+    IL_0077: callvirt System.Void UnityEngine.PhysicMaterial::set_staticFriction(System.Single)
+    IL_007c: ldsfld FirstPersonCharacter TheForest.Utils.LocalPlayer::FpCharacter
+    IL_0081: ldfld UnityEngine.PhysicMaterial FirstPersonCharacter::playerPhysicMaterial
+    IL_0086: ldc.i4.2
+    IL_0087: callvirt System.Void UnityEngine.PhysicMaterial::set_frictionCombine(UnityEngine.PhysicMaterialCombine)
+    IL_008c: ldsfld UnityEngine.Rigidbody TheForest.Utils.LocalPlayer::Rigidbody
+    IL_0091: ldc.r4 25
+    IL_0096: callvirt System.Void UnityEngine.Rigidbody::set_drag(System.Single)
+    IL_009b: ldsfld UnityEngine.Rigidbody TheForest.Utils.LocalPlayer::Rigidbody
+    IL_00a0: ldc.r4 25
+    IL_00a5: callvirt System.Void UnityEngine.Rigidbody::set_angularDrag(System.Single)
+    IL_00aa: ldarg.0
+    IL_00ab: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_00b0: ldarg.0
+    IL_00b1: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_00b6: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_localEulerAngles()
+    IL_00bb: stloc.2
+    IL_00bc: ldloca.s V_2
+    IL_00be: ldfld System.Single UnityEngine.Vector3::x
+    IL_00c3: ldarg.0
+    IL_00c4: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_00c9: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_localEulerAngles()
+    IL_00ce: stloc.3
+    IL_00cf: ldloca.s V_3
+    IL_00d1: ldfld System.Single UnityEngine.Vector3::y
+    IL_00d6: ldc.r4 0
+    IL_00db: newobj System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)
+    IL_00e0: callvirt System.Void UnityEngine.Transform::set_localEulerAngles(UnityEngine.Vector3)
+    IL_00e5: ldsfld UnityEngine.GameObject TheForest.Utils.LocalPlayer::PlayerBase
+    IL_00ea: callvirt UnityEngine.Transform UnityEngine.GameObject::get_transform()
+    IL_00ef: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_00f4: callvirt System.Void UnityEngine.Transform::set_localEulerAngles(UnityEngine.Vector3)
+    IL_00f9: ldarg.0
+    IL_00fa: ldfld System.Boolean playerAnimatorControl::allowCliffReset
+    IL_00ff: brtrue IL_0114
+    IL_0104: ldarg.0
+    IL_0105: ldstr "enableCliffReset"
+    IL_010a: ldc.r4 2
+    IL_010f: call System.Void UnityEngine.MonoBehaviour::Invoke(System.String,System.Single)
+    IL_0114: ldarg.0
+    IL_0115: ldfld UnityEngine.Rigidbody playerAnimatorControl::rb
+    IL_011a: callvirt UnityEngine.Vector3 UnityEngine.Rigidbody::get_position()
+    IL_011f: ldarg.0
+    IL_0120: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_0125: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_forward()
+    IL_012a: call UnityEngine.Vector3 UnityEngine.Vector3::op_Subtraction(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_012f: ldarg.0
+    IL_0130: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_0135: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_forward()
+    IL_013a: ldloca.s V_0
+    IL_013c: ldc.r4 12
+    IL_0141: ldloc.1
+    IL_0142: call System.Boolean UnityEngine.Physics::Raycast(UnityEngine.Vector3,UnityEngine.Vector3,UnityEngine.RaycastHit&,System.Single,System.Int32)
+    IL_0147: brfalse IL_073d
+    IL_014c: ldloca.s V_0
+    IL_014e: call UnityEngine.Collider UnityEngine.RaycastHit::get_collider()
+    IL_0153: ldstr "climbWall"
+    IL_0158: callvirt System.Boolean UnityEngine.Component::CompareTag(System.String)
+    IL_015d: brtrue IL_0193
+    IL_0162: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_0167: brfalse IL_0193
+    IL_016c: ldarg.0
+    IL_016d: ldfld TheForest.Items.Inventory.PlayerInventory playerAnimatorControl::player
+    IL_0172: callvirt UnityEngine.GameObject TheForest.Items.Inventory.PlayerInventory::get_SpecialActions()
+    IL_0177: ldstr "exitClimbCliffGround"
+    IL_017c: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String)
+    IL_0181: ldarg.0
+    IL_0182: ldc.i4.0
+    IL_0183: stfld System.Boolean playerAnimatorControl::allowCliffReset
+    IL_0188: ldarg.0
+    IL_0189: ldstr "enableCliffReset"
+    IL_018e: call System.Void UnityEngine.MonoBehaviour::CancelInvoke(System.String)
+    IL_0193: ldsfld TheForest.Items.Inventory.PlayerInventory TheForest.Utils.LocalPlayer::Inventory
+    IL_0198: ldc.i4.0
+    IL_0199: ldarg.0
+    IL_019a: ldfld System.Int32 playerAnimatorControl::_climbingAxeId
+    IL_019f: callvirt System.Boolean TheForest.Items.Inventory.PlayerInventory::HasInSlot(TheForest.Items.Item/EquipmentSlot,System.Int32)
+    IL_01a4: brtrue IL_01d0
+    IL_01a9: ldarg.0
+    IL_01aa: ldfld TheForest.Items.Inventory.PlayerInventory playerAnimatorControl::player
+    IL_01af: callvirt UnityEngine.GameObject TheForest.Items.Inventory.PlayerInventory::get_SpecialActions()
+    IL_01b4: ldstr "exitClimbCliffGround"
+    IL_01b9: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String)
+    IL_01be: ldarg.0
+    IL_01bf: ldc.i4.0
+    IL_01c0: stfld System.Boolean playerAnimatorControl::allowCliffReset
+    IL_01c5: ldarg.0
+    IL_01c6: ldstr "enableCliffReset"
+    IL_01cb: call System.Void UnityEngine.MonoBehaviour::CancelInvoke(System.String)
+    IL_01d0: ldloca.s V_0
+    IL_01d2: call UnityEngine.Vector3 UnityEngine.RaycastHit::get_point()
+    IL_01d7: ldarg.0
+    IL_01d8: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_01dd: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_forward()
+    IL_01e2: ldc.r4 1.6
+    IL_01e7: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_01ec: call UnityEngine.Vector3 UnityEngine.Vector3::op_Subtraction(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_01f1: stloc.s V_4
+    IL_01f3: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_01f8: brfalse IL_0220
+    IL_01fd: ldloca.s V_0
+    IL_01ff: call UnityEngine.Vector3 UnityEngine.RaycastHit::get_point()
+    IL_0204: ldarg.0
+    IL_0205: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_020a: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_forward()
+    IL_020f: ldc.r4 1.36
+    IL_0214: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_0219: call UnityEngine.Vector3 UnityEngine.Vector3::op_Subtraction(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_021e: stloc.s V_4
+    IL_0220: ldarg.0
+    IL_0221: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_0226: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_022b: ldarg.0
+    IL_022c: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_0231: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_right()
+    IL_0236: ldc.r4 2
+    IL_023b: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_0240: call UnityEngine.Vector3 UnityEngine.Vector3::op_Addition(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_0245: ldarg.0
+    IL_0246: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_024b: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_up()
+    IL_0250: ldc.r4 2
+    IL_0255: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_025a: call UnityEngine.Vector3 UnityEngine.Vector3::op_Addition(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_025f: stloc.s V_5
+    IL_0261: ldloc.s V_5
+    IL_0263: ldarg.0
+    IL_0264: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_0269: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_forward()
+    IL_026e: ldarg.0
+    IL_026f: ldflda UnityEngine.RaycastHit playerAnimatorControl::nHit
+    IL_0274: ldc.r4 20
+    IL_0279: ldloc.1
+    IL_027a: call System.Boolean UnityEngine.Physics::Raycast(UnityEngine.Vector3,UnityEngine.Vector3,UnityEngine.RaycastHit&,System.Single,System.Int32)
+    IL_027f: brfalse IL_02de
+    IL_0284: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_0289: brfalse IL_02c3
+    IL_028e: ldarg.0
+    IL_028f: ldflda UnityEngine.RaycastHit playerAnimatorControl::nHit
+    IL_0294: call UnityEngine.Collider UnityEngine.RaycastHit::get_collider()
+    IL_0299: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_029e: ldstr "climbWall"
+    IL_02a3: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_02a8: brfalse IL_02c3
+    IL_02ad: ldarg.0
+    IL_02ae: ldarg.0
+    IL_02af: ldflda UnityEngine.RaycastHit playerAnimatorControl::nHit
+    IL_02b4: call UnityEngine.Vector3 UnityEngine.RaycastHit::get_normal()
+    IL_02b9: stfld UnityEngine.Vector3 playerAnimatorControl::normal1
+    IL_02be: br IL_02de
+    IL_02c3: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_02c8: brtrue IL_02de
+    IL_02cd: ldarg.0
+    IL_02ce: ldarg.0
+    IL_02cf: ldflda UnityEngine.RaycastHit playerAnimatorControl::nHit
+    IL_02d4: call UnityEngine.Vector3 UnityEngine.RaycastHit::get_normal()
+    IL_02d9: stfld UnityEngine.Vector3 playerAnimatorControl::normal1
+    IL_02de: ldarg.0
+    IL_02df: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_02e4: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_02e9: ldarg.0
+    IL_02ea: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_02ef: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_right()
+    IL_02f4: ldc.r4 -2
+    IL_02f9: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_02fe: call UnityEngine.Vector3 UnityEngine.Vector3::op_Addition(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_0303: ldarg.0
+    IL_0304: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_0309: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_up()
+    IL_030e: ldc.r4 2
+    IL_0313: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_0318: call UnityEngine.Vector3 UnityEngine.Vector3::op_Addition(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_031d: stloc.s V_5
+    IL_031f: ldloc.s V_5
+    IL_0321: ldarg.0
+    IL_0322: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_0327: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_forward()
+    IL_032c: ldarg.0
+    IL_032d: ldflda UnityEngine.RaycastHit playerAnimatorControl::nHit
+    IL_0332: ldc.r4 20
+    IL_0337: ldloc.1
+    IL_0338: call System.Boolean UnityEngine.Physics::Raycast(UnityEngine.Vector3,UnityEngine.Vector3,UnityEngine.RaycastHit&,System.Single,System.Int32)
+    IL_033d: brfalse IL_039c
+    IL_0342: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_0347: brfalse IL_0381
+    IL_034c: ldarg.0
+    IL_034d: ldflda UnityEngine.RaycastHit playerAnimatorControl::nHit
+    IL_0352: call UnityEngine.Collider UnityEngine.RaycastHit::get_collider()
+    IL_0357: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_035c: ldstr "climbWall"
+    IL_0361: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_0366: brfalse IL_0381
+    IL_036b: ldarg.0
+    IL_036c: ldarg.0
+    IL_036d: ldflda UnityEngine.RaycastHit playerAnimatorControl::nHit
+    IL_0372: call UnityEngine.Vector3 UnityEngine.RaycastHit::get_normal()
+    IL_0377: stfld UnityEngine.Vector3 playerAnimatorControl::normal2
+    IL_037c: br IL_039c
+    IL_0381: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_0386: brtrue IL_039c
+    IL_038b: ldarg.0
+    IL_038c: ldarg.0
+    IL_038d: ldflda UnityEngine.RaycastHit playerAnimatorControl::nHit
+    IL_0392: call UnityEngine.Vector3 UnityEngine.RaycastHit::get_normal()
+    IL_0397: stfld UnityEngine.Vector3 playerAnimatorControl::normal2
+    IL_039c: ldarg.0
+    IL_039d: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_03a2: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_03a7: ldarg.0
+    IL_03a8: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_03ad: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_right()
+    IL_03b2: ldc.r4 -2
+    IL_03b7: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_03bc: call UnityEngine.Vector3 UnityEngine.Vector3::op_Addition(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_03c1: ldarg.0
+    IL_03c2: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_03c7: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_up()
+    IL_03cc: ldc.r4 -2
+    IL_03d1: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_03d6: call UnityEngine.Vector3 UnityEngine.Vector3::op_Addition(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_03db: stloc.s V_5
+    IL_03dd: ldloc.s V_5
+    IL_03df: ldarg.0
+    IL_03e0: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_03e5: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_forward()
+    IL_03ea: ldarg.0
+    IL_03eb: ldflda UnityEngine.RaycastHit playerAnimatorControl::nHit
+    IL_03f0: ldc.r4 20
+    IL_03f5: ldloc.1
+    IL_03f6: call System.Boolean UnityEngine.Physics::Raycast(UnityEngine.Vector3,UnityEngine.Vector3,UnityEngine.RaycastHit&,System.Single,System.Int32)
+    IL_03fb: brfalse IL_045a
+    IL_0400: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_0405: brfalse IL_043f
+    IL_040a: ldarg.0
+    IL_040b: ldflda UnityEngine.RaycastHit playerAnimatorControl::nHit
+    IL_0410: call UnityEngine.Collider UnityEngine.RaycastHit::get_collider()
+    IL_0415: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_041a: ldstr "climbWall"
+    IL_041f: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_0424: brfalse IL_043f
+    IL_0429: ldarg.0
+    IL_042a: ldarg.0
+    IL_042b: ldflda UnityEngine.RaycastHit playerAnimatorControl::nHit
+    IL_0430: call UnityEngine.Vector3 UnityEngine.RaycastHit::get_normal()
+    IL_0435: stfld UnityEngine.Vector3 playerAnimatorControl::normal3
+    IL_043a: br IL_045a
+    IL_043f: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_0444: brtrue IL_045a
+    IL_0449: ldarg.0
+    IL_044a: ldarg.0
+    IL_044b: ldflda UnityEngine.RaycastHit playerAnimatorControl::nHit
+    IL_0450: call UnityEngine.Vector3 UnityEngine.RaycastHit::get_normal()
+    IL_0455: stfld UnityEngine.Vector3 playerAnimatorControl::normal3
+    IL_045a: ldarg.0
+    IL_045b: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_0460: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0465: ldarg.0
+    IL_0466: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_046b: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_right()
+    IL_0470: ldc.r4 2
+    IL_0475: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_047a: call UnityEngine.Vector3 UnityEngine.Vector3::op_Addition(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_047f: ldarg.0
+    IL_0480: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_0485: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_up()
+    IL_048a: ldc.r4 -2
+    IL_048f: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_0494: call UnityEngine.Vector3 UnityEngine.Vector3::op_Addition(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_0499: stloc.s V_5
+    IL_049b: ldloc.s V_5
+    IL_049d: ldarg.0
+    IL_049e: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_04a3: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_forward()
+    IL_04a8: ldarg.0
+    IL_04a9: ldflda UnityEngine.RaycastHit playerAnimatorControl::nHit
+    IL_04ae: ldc.r4 20
+    IL_04b3: ldloc.1
+    IL_04b4: call System.Boolean UnityEngine.Physics::Raycast(UnityEngine.Vector3,UnityEngine.Vector3,UnityEngine.RaycastHit&,System.Single,System.Int32)
+    IL_04b9: brfalse IL_0518
+    IL_04be: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_04c3: brfalse IL_04fd
+    IL_04c8: ldarg.0
+    IL_04c9: ldflda UnityEngine.RaycastHit playerAnimatorControl::nHit
+    IL_04ce: call UnityEngine.Collider UnityEngine.RaycastHit::get_collider()
+    IL_04d3: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_04d8: ldstr "climbWall"
+    IL_04dd: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_04e2: brfalse IL_04fd
+    IL_04e7: ldarg.0
+    IL_04e8: ldarg.0
+    IL_04e9: ldflda UnityEngine.RaycastHit playerAnimatorControl::nHit
+    IL_04ee: call UnityEngine.Vector3 UnityEngine.RaycastHit::get_normal()
+    IL_04f3: stfld UnityEngine.Vector3 playerAnimatorControl::normal4
+    IL_04f8: br IL_0518
+    IL_04fd: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_0502: brtrue IL_0518
+    IL_0507: ldarg.0
+    IL_0508: ldarg.0
+    IL_0509: ldflda UnityEngine.RaycastHit playerAnimatorControl::nHit
+    IL_050e: call UnityEngine.Vector3 UnityEngine.RaycastHit::get_normal()
+    IL_0513: stfld UnityEngine.Vector3 playerAnimatorControl::normal4
+    IL_0518: ldarg.0
+    IL_0519: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_051e: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_position()
+    IL_0523: stloc.s V_5
+    IL_0525: ldloc.s V_5
+    IL_0527: ldarg.0
+    IL_0528: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_052d: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_forward()
+    IL_0532: ldarg.0
+    IL_0533: ldflda UnityEngine.RaycastHit playerAnimatorControl::nHit
+    IL_0538: ldc.r4 20
+    IL_053d: ldloc.1
+    IL_053e: call System.Boolean UnityEngine.Physics::Raycast(UnityEngine.Vector3,UnityEngine.Vector3,UnityEngine.RaycastHit&,System.Single,System.Int32)
+    IL_0543: brfalse IL_05a2
+    IL_0548: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_054d: brfalse IL_0587
+    IL_0552: ldarg.0
+    IL_0553: ldflda UnityEngine.RaycastHit playerAnimatorControl::nHit
+    IL_0558: call UnityEngine.Collider UnityEngine.RaycastHit::get_collider()
+    IL_055d: callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+    IL_0562: ldstr "climbWall"
+    IL_0567: callvirt System.Boolean UnityEngine.GameObject::CompareTag(System.String)
+    IL_056c: brfalse IL_0587
+    IL_0571: ldarg.0
+    IL_0572: ldarg.0
+    IL_0573: ldflda UnityEngine.RaycastHit playerAnimatorControl::nHit
+    IL_0578: call UnityEngine.Vector3 UnityEngine.RaycastHit::get_normal()
+    IL_057d: stfld UnityEngine.Vector3 playerAnimatorControl::normal5
+    IL_0582: br IL_05a2
+    IL_0587: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_058c: brtrue IL_05a2
+    IL_0591: ldarg.0
+    IL_0592: ldarg.0
+    IL_0593: ldflda UnityEngine.RaycastHit playerAnimatorControl::nHit
+    IL_0598: call UnityEngine.Vector3 UnityEngine.RaycastHit::get_normal()
+    IL_059d: stfld UnityEngine.Vector3 playerAnimatorControl::normal5
+    IL_05a2: ldarg.0
+    IL_05a3: ldfld UnityEngine.Vector3 playerAnimatorControl::normal1
+    IL_05a8: ldarg.0
+    IL_05a9: ldfld UnityEngine.Vector3 playerAnimatorControl::normal2
+    IL_05ae: call UnityEngine.Vector3 UnityEngine.Vector3::op_Addition(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_05b3: ldarg.0
+    IL_05b4: ldfld UnityEngine.Vector3 playerAnimatorControl::normal3
+    IL_05b9: call UnityEngine.Vector3 UnityEngine.Vector3::op_Addition(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_05be: ldarg.0
+    IL_05bf: ldfld UnityEngine.Vector3 playerAnimatorControl::normal4
+    IL_05c4: call UnityEngine.Vector3 UnityEngine.Vector3::op_Addition(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_05c9: ldarg.0
+    IL_05ca: ldfld UnityEngine.Vector3 playerAnimatorControl::normal5
+    IL_05cf: call UnityEngine.Vector3 UnityEngine.Vector3::op_Addition(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_05d4: ldc.r4 5
+    IL_05d9: call UnityEngine.Vector3 UnityEngine.Vector3::op_Division(UnityEngine.Vector3,System.Single)
+    IL_05de: stloc.s V_6
+    IL_05e0: ldloc.s V_6
+    IL_05e2: ldarg.0
+    IL_05e3: ldfld UnityEngine.Vector3 playerAnimatorControl::prevNormal
+    IL_05e8: call UnityEngine.Vector3 UnityEngine.Vector3::op_Subtraction(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_05ed: stloc.s V_8
+    IL_05ef: ldloca.s V_8
+    IL_05f1: call System.Single UnityEngine.Vector3::get_magnitude()
+    IL_05f6: ldc.r4 10
+    IL_05fb: mul
+    IL_05fc: stloc.s V_7
+    IL_05fe: call System.Boolean TheForest.Utils.LocalPlayer::get_IsInCaves()
+    IL_0603: brtrue IL_064d
+    IL_0608: ldarg.0
+    IL_0609: ldfld UnityEngine.Rigidbody playerAnimatorControl::rb
+    IL_060e: callvirt UnityEngine.Vector3 UnityEngine.Rigidbody::get_velocity()
+    IL_0613: stloc.s V_9
+    IL_0615: ldloca.s V_9
+    IL_0617: call System.Single UnityEngine.Vector3::get_magnitude()
+    IL_061c: ldc.r4 0.08
+    IL_0621: bge.un IL_064d
+    IL_0626: ldloc.s V_7
+    IL_0628: ldc.r4 0.08
+    IL_062d: bge.un IL_064d
+    IL_0632: ldarg.0
+    IL_0633: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_0638: ldarg.0
+    IL_0639: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_063e: callvirt UnityEngine.Quaternion UnityEngine.Transform::get_rotation()
+    IL_0643: callvirt System.Void UnityEngine.Transform::set_rotation(UnityEngine.Quaternion)
+    IL_0648: br IL_068f
+    IL_064d: ldarg.0
+    IL_064e: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_0653: ldarg.0
+    IL_0654: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_0659: callvirt UnityEngine.Quaternion UnityEngine.Transform::get_rotation()
+    IL_065e: ldloc.s V_6
+    IL_0660: ldc.r4 -1
+    IL_0665: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_066a: ldarg.0
+    IL_066b: ldfld UnityEngine.Transform playerAnimatorControl::rootTr
+    IL_0670: callvirt UnityEngine.Vector3 UnityEngine.Transform::get_up()
+    IL_0675: call UnityEngine.Quaternion UnityEngine.Quaternion::LookRotation(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_067a: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_067f: ldc.r4 4
+    IL_0684: mul
+    IL_0685: call UnityEngine.Quaternion UnityEngine.Quaternion::Lerp(UnityEngine.Quaternion,UnityEngine.Quaternion,System.Single)
+    IL_068a: callvirt System.Void UnityEngine.Transform::set_rotation(UnityEngine.Quaternion)
+    IL_068f: ldarg.0
+    IL_0690: ldloc.s V_6
+    IL_0692: stfld UnityEngine.Vector3 playerAnimatorControl::prevNormal
+    IL_0697: call UnityEngine.Vector3 UnityEngine.Vector3::get_up()
+    IL_069c: ldloc.s V_6
+    IL_069e: call System.Single UnityEngine.Vector3::Angle(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_06a3: ldc.r4 30
+    IL_06a8: bge.un IL_06df
+    IL_06ad: ldarg.0
+    IL_06ae: ldfld System.Boolean playerAnimatorControl::allowCliffReset
+    IL_06b3: brfalse IL_06df
+    IL_06b8: ldarg.0
+    IL_06b9: ldfld TheForest.Items.Inventory.PlayerInventory playerAnimatorControl::player
+    IL_06be: callvirt UnityEngine.GameObject TheForest.Items.Inventory.PlayerInventory::get_SpecialActions()
+    IL_06c3: ldstr "exitClimbCliffGround"
+    IL_06c8: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String)
+    IL_06cd: ldarg.0
+    IL_06ce: ldc.i4.0
+    IL_06cf: stfld System.Boolean playerAnimatorControl::allowCliffReset
+    IL_06d4: ldarg.0
+    IL_06d5: ldstr "enableCliffReset"
+    IL_06da: call System.Void UnityEngine.MonoBehaviour::CancelInvoke(System.String)
+    IL_06df: ldarg.0
+    IL_06e0: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_06e5: callvirt UnityEngine.Vector3 UnityEngine.Animator::get_deltaPosition()
+    IL_06ea: stloc.s V_10
+    IL_06ec: ldarg.0
+    IL_06ed: ldfld UnityEngine.Rigidbody playerAnimatorControl::rb
+    IL_06f2: ldloc.s V_4
+    IL_06f4: ldloc.s V_10
+    IL_06f6: ldc.r4 1.6
+    IL_06fb: call UnityEngine.Vector3 UnityEngine.Vector3::op_Multiply(UnityEngine.Vector3,System.Single)
+    IL_0700: call UnityEngine.Vector3 UnityEngine.Vector3::op_Addition(UnityEngine.Vector3,UnityEngine.Vector3)
+    IL_0705: callvirt System.Void UnityEngine.Rigidbody::MovePosition(UnityEngine.Vector3)
+    IL_070a: ldarg.0
+    IL_070b: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0710: callvirt UnityEngine.Vector3 UnityEngine.Animator::get_deltaPosition()
+    IL_0715: stloc.s V_11
+    IL_0717: ldloca.s V_11
+    IL_0719: call System.Single UnityEngine.Vector3::get_magnitude()
+    IL_071e: ldc.r4 0.05
+    IL_0723: bge.un IL_0738
+    IL_0728: ldarg.0
+    IL_0729: ldfld UnityEngine.Rigidbody playerAnimatorControl::rb
+    IL_072e: call UnityEngine.Vector3 UnityEngine.Vector3::get_zero()
+    IL_0733: callvirt System.Void UnityEngine.Rigidbody::set_velocity(UnityEngine.Vector3)
+    IL_0738: br IL_076f
+    IL_073d: ldarg.0
+    IL_073e: ldfld System.Boolean playerAnimatorControl::allowCliffReset
+    IL_0743: brfalse IL_076f
+    IL_0748: ldarg.0
+    IL_0749: ldfld TheForest.Items.Inventory.PlayerInventory playerAnimatorControl::player
+    IL_074e: callvirt UnityEngine.GameObject TheForest.Items.Inventory.PlayerInventory::get_SpecialActions()
+    IL_0753: ldstr "exitClimbCliffGround"
+    IL_0758: callvirt System.Void UnityEngine.GameObject::SendMessage(System.String)
+    IL_075d: ldarg.0
+    IL_075e: ldc.i4.0
+    IL_075f: stfld System.Boolean playerAnimatorControl::allowCliffReset
+    IL_0764: ldarg.0
+    IL_0765: ldstr "enableCliffReset"
+    IL_076a: call System.Void UnityEngine.MonoBehaviour::CancelInvoke(System.String)
+    IL_076f: ret
+
+
+# 2 match(es)
