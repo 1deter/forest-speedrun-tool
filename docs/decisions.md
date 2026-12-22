@@ -2638,8 +2638,16 @@ parser knows.
   eased when the second key comes within 0.5 s and lies where the actor
   could have got to at the first key's speed (up to 30 m/s) in that
   time, whichever way it turned; eased over the last quarter second as
-  every other step, which is the whole gap for a freeze right after a
-  key. One that stood, or a runner placed 5 m aside, still jumps. (A
+  every other step, which is the whole gap (straight between the two
+  keys) when they are up to 0.25 s apart, as at both reported freezes.
+  With keys 0.25 to 0.5 s apart the copy keeps its recorded place until
+  a quarter second before the second key: where in the gap the freeze
+  was is not recorded, and a straight line over the whole gap put the
+  copy 1.3 to 3.3 m off before the freeze, for every such stop. The
+  price: it can still run on up to that quarter second and slide back
+  (no snap). Not covered: a steady runner whose last key is over 0.5 s
+  old when the freeze comes still snaps; closing that needs the
+  recorder to mark a long frame (a format change, not in this task). One that stood, or a runner placed 5 m aside, still jumps. (A
   first draft measured from the run-on place and eased over the whole
   gap: the check found a turn of over 60 degrees still snapped, gaps
   over 0.5 s were opened, and the copy left its recorded place long
@@ -3140,3 +3148,32 @@ checkpoint and on a finish, and a different one on a new best.
   becomes the panel at 0%. The one difference: the current split's band
   is the panel's yellow, not dark. Replaces the first of the two
   transparent layouts of 2026-12-13; COMPACT stays.
+
+## A spot that waits for the first move: the world waits too (project thread, 2026-12-22, T-1179)
+
+- **The author (2026-12-22 11:32 UTC):** "if a spot with cannibals/animals
+  captured is 'waiting on first move', it should also freeze the other
+  instances too - not just the player."
+- **How (the thread's choice of mechanism; his to overturn):**
+  the game's time scale is 0 for the hold, the pause menu's own way, and
+  not the replay's per-enemy switch-off (T-1152). Reasons: a switched-off
+  script's `Invoke`s and coroutines run on, so attack and despawn timers
+  would be skewed by the wait, which is what must not happen; animals,
+  fire, thrown things and the time of day wait as well with no code per
+  kind; everything starts in the frame the clock starts. Vanilla writes
+  only 0 and 1 during play (game-notes *timeScale*), and the hold is the
+  practice file's, never run mode.
+- It starts only when the restore is through (`EnemyKeeper.Restoring` off,
+  no savestate action running), because the restore's own waits are game
+  time; so on a surface quick load the enemies move for about a second
+  before they are placed and stand. A new restore during the wait lets
+  time run until it is through.
+- Sounds already playing play on, as under the pause menu. The pause menu
+  opened during the wait keeps its own 0 and 1; one frame of time can pass
+  when it closes.
+- `[Runs] HoldFreezesWorld`, config only, on. No row (a row needs a mock).
+- **Nothing of it was seen in game.** To prove on the PC: the first-input
+  reader works at time scale 0; enemies and animals stand in their pose and
+  go on in the clock's first frame; a RESTART pressed during the wait
+  still places everything; ESC during the wait.
+
