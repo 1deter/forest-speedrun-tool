@@ -8406,6 +8406,11 @@ Contrast, `defaultTop` / `defaultBot` (the ticks). `UISprite.enabled = false` /
 the title. **In the pause menu it does not once every sprite under `Slider` is off**
 (live, 2026-12-22, T-1341): `NGUITools.CalculateRaycastDepth(Slider)` is then
 2147483647 and `UICamera.hoveredObject` over it the root `HUD_Ngui` (nothing hit).
+IL: the depth is the least `raycastDepth` (`mDepth` + panel depth * 1000, whatever
+the alpha) of the enabled widgets under the collider, int.Max with none; `Raycast`
+leaves such a hit out of several in event type `UI_3D` (the pause menu's camera),
+and looks at no depth in `World_3D` (the title's). `isVisible` reads alpha only for
+a widget on the hit object itself.
 `UISlider.value` is 0..1; `set_value` returns when unchanged, else runs `onChange`
 (`MenuOptions.OnChange`, which stores and applies) only while the slider is active:
 a set on a page that is not shown does not store. Stored: Fov = 60 + 35 v, volumes
