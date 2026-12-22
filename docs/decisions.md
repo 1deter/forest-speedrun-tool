@@ -3791,3 +3791,46 @@ find a way to view my last 5 attempts on this online spot." As built
 - **ATTEMPTS beside TOP TIMES** for a spot that is here: LOCAL's TIMES page.
 - Answers to a click stand at the pane's foot and never move the tables;
   what worked and shows is not said.
+
+## Spot editing: first input, item change, no ZONE kind (author, 2026-12-22, project chat; T-1322)
+
+The author, on editing a spot: "we need to simplify the event system and make
+starting on first input the default start trigger rather than a zone", "get
+rid of the start on key trigger, and just keep that functionality for the
+manual timer", the item split "should keep it simple and just look for any
+change in relation to that item (gained, lost, acquired) - but not something
+that detects a change where for example an item is detected as changed by -1,
+but it was actually just equipped", "get rid of the zone kind entirely, as
+that's what the zone editor is for". Runners had said the LiveSplit
+autosplitter splits late: it sees an item only once it is in the bag.
+
+- **A timed spot's clock starts on the first input**: ticking TIMED sets it
+  (the end stays a zone where the runner stands). A start zone is drawn in
+  the world zone editor; its remove key on the start puts the first input
+  back.
+- **No key start.** The clock's Kind list is FIRST INPUT / ITEM / EVENT.
+  Starting by hand is the free timer's. The thread's reading: KEY stays for
+  a checkpoint and the end (he named the start only), and ITEM / EVENT stay
+  for the clock; his to cut.
+- **No ZONE in a Kind list**, and none of the typed zone fields
+  (coordinates, Here, radius, box size, polygon points): a zone row shows
+  ZONE and EDIT IN THE WORLD, which opens the editor on that zone.
+  + Checkpoint still makes a zone where the runner stands (the thread's
+  call: the quickest way to a checkpoint, and it needs no field).
+- **An item split is the item alone**: any change of its count, written
+  `item <id> change`. It counts from the clock's start, then from each split
+  that counted the item, so two checkpoints on one item take two changes and
+  an item taken early splits when its checkpoint comes up (as an item
+  already in the bag always did). The >= / <= / == button, the amount and
+  the relative tick are gone from the editor.
+- **Counts are the game's own, the held item included**, read every frame:
+  an equip is no change, and a pickup counts at the E press, not when it
+  reaches the bag (game-notes *Counting an item*). The in-tool autosplit
+  list reads the same counts.
+- **Old spots are untouched**: manual and zone starts, sphere / box /
+  polygon zones and `item id >= +n` rules load, write, fingerprint and fire
+  as before; an old item rule has a row under the item ("Fires at 3 or
+  more") whose USE ANY CHANGE makes it the new kind. A Kind word clicked on
+  a zone row asks first ("Replace this zone?"): the zone is gone with it. A build before this one does not read `item <id> change`
+  (it warns and drops that checkpoint), so a spot made here and fetched by
+  an older build loses its item splits until that build updates.

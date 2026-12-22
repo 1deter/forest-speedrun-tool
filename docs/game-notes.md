@@ -574,6 +574,23 @@ LiveSplit autosplitter filters them as `id < 29 || id > 311 || id == 302`
   before and after `Equip`). `ItemIdByName` answers the `_name` form
   (`Soda` 109, `EnergyMix` 100, `BombTimed` 29, `Meds` 49, `Booze` 37,
   `Coins` 91, `Log` 78); a display name ("Energy Mix") answers 0.
+- **What `AmountOf` adds up, and when a pickup counts (IL, 2026-12-22,
+  T-1322; not proved live).** `AmountOf` -> `AmountOfNF`: the log item
+  answers `Logs.Amount`; else `_possessedItemCache[id]._amount` (0 with no
+  entry) **plus 1 when the item is in any of equipment slots 0 to 4**
+  (`HasInSlot`), so an item in a slot counts with no `_possessedItems`
+  entry. An item waiting in `_equipmentSlotsNext` is not counted
+  (`HasInSlotOrNextSlot` sees it). `PickUp.Collect` -> `MainEffect` always
+  calls `AddItem(_itemId, _amount, _preventAutoEquip, false, _properties)`.
+  A bag item (`Item._maxAmount >= 0`): `_amount` goes up in that call; when
+  it auto-equips, `Equip(id, false)` takes 1 off again in the same call and
+  the slot is set, so a single item reads `_amount` 0 until it is put away
+  (a reader of `_amount` alone, as the LiveSplit autosplitter, sees it only
+  then). A held-only item (`_maxAmount < 0`): `Equip(id, true)`, `_amount`
+  never written, not when put away either. **`AmountOf` dips**: equipping
+  the last one over another held item takes 1 off `_amount` at once and
+  fills the slot only after the old item's `_unequipDelay`
+  (`InventoryReader.OwnedCount` adds the waiting one back).
 - **Every writer of `InventoryItem._amount`** (ilscan `writes`):
   `InventoryItem` `Add` / `Remove` / `RemoveOverflow`; `PlayerInventory`
   `AddItemNF` / `RemoveItemNF` / `FixMaxAmountBonuses` /

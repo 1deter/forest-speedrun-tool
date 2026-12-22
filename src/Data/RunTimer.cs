@@ -202,6 +202,7 @@ namespace ForestOverlay.Data
         public void Arm(Segment s, string route, Vector3 anchor, IItemCounts live, int eventCount, ITimerSink sink)
         {
             Segment = s;
+            _settleTail = 0;
             TriggerEvaluator.Reset(ref _startState);
             _resumedFrom = -1;   // a full run unless Resume says otherwise
             _skipDt = false;
@@ -268,6 +269,19 @@ namespace ForestOverlay.Data
 
         // --- the frame ----------------------------------------------------------
 
+        /// Set by the owner before each Frame: a restore is still putting the
+        /// captured items back in the hands, so an item count that moves now is
+        /// no change of the runner's (ItemSnapshot.Track; T-1322).
+        public bool ItemsSettling;
+
+        /// Frames the settling goes on after the owner last said so. The owner
+        /// reads it in Update, and the equips land in coroutines after Update: the
+        /// last one can end its restore in the same step, so the count it moved is
+        /// first seen a frame after the flag went off. Two frames cover it.
+        public const int SettleTail = 2;
+        private int _settleTail;
+        private bool Settling { get { return ItemsSettling || _settleTail > 0; } }
+
         /// One frame of an armed or running segment: the triggers, then the
         /// clock. Once with no event, or once per event that fired since the
         /// last frame - so two cutscenes starting in one frame both count.
@@ -278,6 +292,9 @@ namespace ForestOverlay.Data
         {
             int count = events.Count;
             if (_eventsSeen > count) _eventsSeen = count;
+            if (ItemsSettling) _settleTail = SettleTail + 1;
+            if (_settleTail > 0) _settleTail--;
+            if (ReferencedItemIds.Count > 0) Baseline.Track(live, ReferencedItemIds, Settling);
 
             if (_eventsSeen == count) Evaluate(pos, null, live, sink);
             while (_eventsSeen < count)
@@ -296,8 +313,11 @@ namespace ForestOverlay.Data
                     AutoSplit(pos, fired, live, frameCount, sink);
                 if (Recorder.State != stateBefore || Splits.Count != splitsBefore) _occurrence.Moved();
             }
-            if (Auto.ItemIds.Count > 0 && Recorder.State == RunRecorder.RunState.Running && Auto.OnItems(live))
-                AutoSplit(pos, "an item", live, frameCount, sink);
+            if (Auto.ItemIds.Count > 0 && Recorder.State == RunRecorder.RunState.Running)
+            {
+                if (Settling) Auto.Absorb(live);   // the restore's hands coming back split nothing
+                else if (Auto.OnItems(live)) AutoSplit(pos, "an item", live, frameCount, sink);
+            }
 
             // The first frame after a checkpoint resume holds the restore.
             // Nor does the frame control arrived in count (ArmedAtControl).
@@ -356,6 +376,7 @@ namespace ForestOverlay.Data
         /// is held now is the autosplitter's baseline.
         public void StartNow(Vector3 pos, IItemCounts live)
         {
+            Baseline.MarkAll(live, ReferencedItemIds);   // item-change splits count from here (T-1322)
             Auto.Begin(live);
             Recorder.ForceStart(pos);
             Sequence.Begin(Segment.Checkpoints, Segment.End);
@@ -406,12 +427,14 @@ namespace ForestOverlay.Data
 
         /// A run from a checkpoint state (Data/CheckpointStates): the clock
         /// at `resumeAt`, the splits and item baseline of the run that
-        /// captured it, the first `index + 1` checkpoints done. Call after
+        /// captured it (`marks`: its item-change marks at that checkpoint, T-1322),
+        /// the first `index + 1` checkpoints done. Call after
         /// Arm. The first frame after adds no time (the restore holds it).
         public void Resume(int index, float resumeAt, float[] splits, IList<KeyValuePair<int, int>> baseline,
-                           Vector3 pos, IItemCounts live)
+                           IList<KeyValuePair<int, int>> marks, IList<int> moved, Vector3 pos, IItemCounts live)
         {
             Baseline.Load(baseline);
+            Baseline.LoadMarks(marks, moved);
             Splits.Clear();
             if (splits != null) Splits.AddRange(splits);
             Auto.Begin(live);

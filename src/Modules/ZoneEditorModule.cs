@@ -83,7 +83,7 @@ namespace ForestOverlay.Modules
                 "Zone editor: place a corner, then the height", "Zone editor: take back a click",
                 "Zone editor: turn the grid left (the mouse wheel turns it too)", "Zone editor: turn the grid right (the mouse wheel turns it too)",
                 "Zone editor: next zone", "Zone editor: previous zone",
-                "Zone editor: grid size", "Zone editor: remove the picked checkpoint",
+                "Zone editor: grid size", "Zone editor: remove the picked checkpoint or the start zone",
                 "Zone editor: done (leave)",
             });
         private readonly ModeKeys _fly = FlyKeys.Make();
@@ -140,7 +140,11 @@ namespace ForestOverlay.Modules
 
         /// The Practice tab's "Edit zones" on a timed segment. Null, or why
         /// not (said where the click was).
-        public string Enter(Segment s)
+        public string Enter(Segment s) { return Enter(s, -1); }
+
+        /// On for `s`, opened on `target` (-1 the start, a checkpoint's place, count + 1 the end):
+        /// a zone row of Practice > EDIT opens the editor on its own zone (T-1322).
+        public string Enter(Segment s, int target)
         {
             if (_active) { Leave("Edit zones again"); return null; }
             if (s == null || !s.IsTimed) return "Pick a timed segment first.";
@@ -154,12 +158,26 @@ namespace ForestOverlay.Modules
             if (_practice == null) _practice = Host.Find<PracticeModule>();
             _segment = s;
             _active = true;
-            _target = -1;
+            _target = target < -1 || target > s.Checkpoints.Count + 1 ? -1 : target;
             _clicks = 0;
             _helpDirty = true;
             Ctx.Practice.Mark("zone editor");
             Host.CloseAllToGame();   // over the pause menu: that menu goes too (T-0809)
             Ctx.Log.LogInfo("Zone editor: on for '" + s.Name + "' (" + s.Id + ").");
+            // opened on a zone of its own (a zone row's EDIT IN THE WORLD): the view faces it, as a switch to it does
+            if (_target != -1)
+            {
+                bool has;
+                Trigger zone = TargetTrigger(out has);
+                if (has && ZoneSwitch.Faceable(zone))
+                {
+                    Transform t = _cam.Camera.transform;
+                    Vector3 pos;
+                    float pitch, yaw;
+                    ZoneSwitch.FacePose(zone, t.position, t.forward, out pos, out pitch, out yaw);
+                    _cam.Place(pos, pitch, yaw);
+                }
+            }
             return null;
         }
 
@@ -314,9 +332,19 @@ namespace ForestOverlay.Modules
         private void RemoveTarget()
         {
             int n = _segment.Checkpoints.Count;
+            // the start zone removed: the clock is back on the first input (T-1322)
+            if (_target == -1 && TriggerKinds.RemoveStartZone(_segment))
+            {
+                _practice.EditedByZoneEditor(_segment);
+                Ctx.Log.LogInfo("Zone editor: removed the start zone of '" + _segment.Name + "', the clock starts on the first input.");
+                Ctx.Notice.Show(NoticeKind.Happened, "START ZONE REMOVED", "the clock starts on the first input");
+                _clicks = 0;
+                _helpDirty = true;
+                return;
+            }
             if (_target < 0 || _target >= n)
             {
-                Refuse("NOT REMOVED", "only a checkpoint can be removed");
+                Refuse("NOT REMOVED", _target == -1 ? "the start has no zone" : "the end cannot be removed");
                 return;
             }
             _segment.RemoveCheckpoint(_target);

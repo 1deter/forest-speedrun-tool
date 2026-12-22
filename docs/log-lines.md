@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-334 prefixes from 1703 log calls.
+334 prefixes from 1707 log calls.
 
 ## `ActionRecorder`
 
@@ -1143,10 +1143,11 @@ Written by TypeExplorer.cs; info.
 ## `Inventory`
 
 Meaning: The live equipment slots could not be read (a game update renamed them): replays record no held items.
-Written by InventoryReader.cs; warning.
+Written by InventoryReader.cs; info / warning.
 
 - warning `Inventory: _quickSelectItemIds not found - runs record no quick slots.`
 - warning `Inventory: equipment slots not found - replays record no held items.`
+- info `Inventory: items on their way to a hand <..>`
 
 ## `Inventory camera`
 
@@ -1905,7 +1906,7 @@ Written by GameDumper.cs; warning.
 Meaning: The player inventory's members found by reflection (startup).
 Written by InventoryReader.cs; info.
 
-- info `PlayerInventory bound. items:<..> count:<..> db:<..>`
+- info `PlayerInventory bound. items:<..> count:<..> db:<..> amountOf:<..>`
 
 ## `PlayerStats bound`
 
@@ -1921,7 +1922,8 @@ Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Time
 
 - info `Practice: '<s.Id>' renamed to '<set>'.`
 - info `Practice: '<title>' answered BACK, nothing changed.`
-- info `Practice: <..> is <..> on '<s.Name>'.`
+- info `Practice: <row> is <..> on '<s.Name>'.`
+- info `Practice: <row> is <word> on '<ask.Name>', its zone replaced.`
 - info `Practice: asked '<title>' (<what>).`
 - info `Practice: asked '<title>' while '<_confirm.Title>' is open, ignored.`
 - info `Practice: checkpoint <..> moved to <..> on '<s.Name>'.`
@@ -1943,6 +1945,7 @@ Written by PracticeModule.Edit.cs, PracticeModule.Online.cs, PracticeModule.Time
 - warning `Practice: clearing a deleted spot failed: <ex.Message>`
 - info `Practice: deleted '<gone.Id>' here<..>; any website copy stays.`
 - info `Practice: event picked - <t.EventName> (<..>)<..>.`
+- info `Practice: item <t.ItemId> fires on any change now (<..>)<..>.`
 - info `Practice: item picked - <t.ItemId> (<..>)<..>.`
 - info `Practice: selected '<entry.Id>'<..> (<_unsaved.Count> unsaved).`
 - info `Practice: start state of '<ask.Id>' deleted.`
@@ -3705,3 +3708,4 @@ Written by ZoneEditorModule.cs; info.
 - info `Zone editor: picked <name> (not a drawn zone, the view stays).`
 - info `Zone editor: picked <name>, the view faces it from <..> m.`
 - info `Zone editor: removed checkpoint <..> of '<_segment.Name>'.`
+- info `Zone editor: removed the start zone of '<_segment.Name>', the clock starts on the first input.`

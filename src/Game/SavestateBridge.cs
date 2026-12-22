@@ -2146,6 +2146,14 @@ namespace ForestOverlay.Game
         private static int _equipping;
         private static float _equippingSince;
 
+        /// A restore is putting its captured items back in the hands now (bounded
+        /// as the replay's wait is): an item count that moves is the restore's
+        /// doing, not the runner's (the timer's item-change splits, T-1322).
+        public static bool HandsSettling
+        {
+            get { return HandPlan.EquipWait(_equipping, Time.realtimeSinceStartup - _equippingSince); }
+        }
+
         private static IEnumerator Equipping(IEnumerator steps)
         {
             if (_equipping++ == 0) _equippingSince = Time.realtimeSinceStartup;

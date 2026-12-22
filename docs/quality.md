@@ -120,7 +120,7 @@ LiveSplit, uploads.
 
 ### Practice
 
-Paths: `src/Modules/{PracticeModule,PracticeModule.Times,PracticeModule.Edit,PracticeModule.Online,DeathModule,DeathReloadModule,PaintModule,ZoneEditorModule}.cs` `src/Game/{PaintDraw,SurfaceProbe}.cs` `src/Data/{PaintSet,DepthMath}.cs` `src/Data/SpotEdits.cs` `src/Modules/CommunityModule*.cs` `src/Core/{PracticeState,ConfirmBox}.cs` `src/Data/{ConfirmAsk,SaveKeyRule,CheckpointOrder,OnlineSpots,OnlineRunFile}.cs` `src/Game/{AreaReport,DeathHooks,DeathTools,FastBuild,ItemCapPatch,LogStore,LogStoreTables,PlayerTeleport,SlotReload,ZonePreview}.cs` `src/Data/{DeathPlan,PracticeTimes,EditDebounce,HeldReport,ItemCaps,SafeFile,SegmentBundle,SegmentFormat,SegmentLibrary,Segments,SpotUploadStatus,StartStrip,TabOrders,ZoneBuilder,ZoneDisplay,ZoneEditorLegend,ZoneSwitch}.cs`
+Paths: `src/Modules/{PracticeModule,PracticeModule.Times,PracticeModule.Edit,PracticeModule.Online,DeathModule,DeathReloadModule,PaintModule,ZoneEditorModule}.cs` `src/Game/{PaintDraw,SurfaceProbe}.cs` `src/Data/{PaintSet,DepthMath}.cs` `src/Data/SpotEdits.cs` `src/Modules/CommunityModule*.cs` `src/Core/{PracticeState,ConfirmBox}.cs` `src/Data/{ConfirmAsk,SaveKeyRule,CheckpointOrder,OnlineSpots,OnlineRunFile}.cs` `src/Game/{AreaReport,DeathHooks,DeathTools,FastBuild,ItemCapPatch,LogStore,LogStoreTables,PlayerTeleport,SlotReload,ZonePreview}.cs` `src/Data/{DeathPlan,PracticeTimes,EditDebounce,HeldReport,ItemCaps,SafeFile,SegmentBundle,SegmentFormat,SegmentLibrary,Segments,SpotUploadStatus,StartStrip,TabOrders,ZoneBuilder,ZoneDisplay,ZoneEditorLegend,ZoneSwitch}.cs` `src/Data/TriggerKinds.cs`
 
 Spots and their editor, teleports, Go / Restart, death reload and revive,
 sharing and website spots, the gameplay mods ("ON NOW").

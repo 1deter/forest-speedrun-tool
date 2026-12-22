@@ -54,6 +54,14 @@ namespace ForestOverlay.Data
         /// Item counts at the run's start, for relative item triggers
         /// (`+3`): item id -> count.
         public readonly List<KeyValuePair<int, int>> Baseline = new List<KeyValuePair<int, int>>();
+        /// The count each item-change trigger measured from when this checkpoint
+        /// fired (T-1322; IItemMarks): item id -> count. Written only when the
+        /// spot has such a trigger; a file without the line reads as none.
+        public readonly List<KeyValuePair<int, int>> Marks = new List<KeyValuePair<int, int>>();
+        /// Items that had changed since their mark when this was captured (one
+        /// gained and used again before its checkpoint came up): the next split
+        /// on one fires at once, as in the run that captured it.
+        public readonly List<int> Moved = new List<int>();
 
         public string Write()
         {
@@ -71,14 +79,35 @@ namespace ForestOverlay.Data
             }
             sb.Append('\n');
             sb.Append("baseline = ");
-            for (int i = 0; i < Baseline.Count; i++)
+            WritePairs(sb, Baseline);
+            sb.Append('\n');
+            if (Marks.Count > 0)
+            {
+                sb.Append("marks = ");
+                WritePairs(sb, Marks);
+                sb.Append('\n');
+            }
+            if (Moved.Count > 0)
+            {
+                sb.Append("moved = ");
+                for (int i = 0; i < Moved.Count; i++)
+                {
+                    if (i > 0) sb.Append(',');
+                    sb.Append(Moved[i].ToString(CultureInfo.InvariantCulture));
+                }
+                sb.Append('\n');
+            }
+            return sb.ToString();
+        }
+
+        private static void WritePairs(StringBuilder sb, List<KeyValuePair<int, int>> pairs)
+        {
+            for (int i = 0; i < pairs.Count; i++)
             {
                 if (i > 0) sb.Append(',');
-                sb.Append(Baseline[i].Key.ToString(CultureInfo.InvariantCulture)).Append(':')
-                  .Append(Baseline[i].Value.ToString(CultureInfo.InvariantCulture));
+                sb.Append(pairs[i].Key.ToString(CultureInfo.InvariantCulture)).Append(':')
+                  .Append(pairs[i].Value.ToString(CultureInfo.InvariantCulture));
             }
-            sb.Append('\n');
-            return sb.ToString();
         }
 
         /// null and why for text that is not one.
@@ -133,7 +162,19 @@ namespace ForestOverlay.Data
                         }
                         hasSplits = true;
                         break;
+                    case "moved":
+                        if (value.Length == 0) break;
+                        string[] ids = value.Split(',');
+                        for (int k = 0; k < ids.Length; k++)
+                        {
+                            int moved;
+                            if (!int.TryParse(ids[k], NumberStyles.Integer, CultureInfo.InvariantCulture, out moved))
+                            { error = "bad moved item '" + ids[k] + "'"; return null; }
+                            s.Moved.Add(moved);
+                        }
+                        break;
                     case "baseline":
+                    case "marks":
                         if (value.Length == 0) break;
                         string[] pairs = value.Split(',');
                         for (int k = 0; k < pairs.Length; k++)
@@ -143,8 +184,8 @@ namespace ForestOverlay.Data
                             if (colon <= 0 ||
                                 !int.TryParse(pairs[k].Substring(0, colon), NumberStyles.Integer, CultureInfo.InvariantCulture, out id) ||
                                 !int.TryParse(pairs[k].Substring(colon + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out count))
-                            { error = "bad baseline item '" + pairs[k] + "'"; return null; }
-                            s.Baseline.Add(new KeyValuePair<int, int>(id, count));
+                            { error = "bad " + key + " item '" + pairs[k] + "'"; return null; }
+                            (key == "marks" ? s.Marks : s.Baseline).Add(new KeyValuePair<int, int>(id, count));
                         }
                         break;
                 }
