@@ -92,6 +92,7 @@ namespace ForestOverlay.Modules
         {
             if (Ctx.Run.Refuse("replaycam", "the replay camera")) { SetCamStatus(Ctx.Run.RefusedText("The replay camera")); return false; }
             if (_take.State == RunRecorder.RunState.Running) { SetCamStatus("Recording - press Done first."); return false; }
+            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { CamRefused("A run is going - finish or abort it first.", "a run is going, finish or abort it first"); return false; }
             if (take)
             {
                 if (_watchRun == null || _watchRun.Samples.Count < 2) { SetCamStatus("That recording has no path to play."); return false; }
@@ -103,7 +104,6 @@ namespace ForestOverlay.Modules
                 if (_timer.Segment == null) { CamRefused("No timed segment - Go to one in the Practice tab first.", "no timed spot, go to one first"); return false; }
                 if (_timer.ReferenceAttempt == null || _timer.ReferenceAttempt.Samples.Count < 2) { CamRefused("No comparison run to watch - finish a run of this segment first (or pick another Compare to).", "no comparison run yet"); return false; }
             }
-            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { CamRefused("A run is going - finish or abort it first.", "a run is going, finish or abort it first"); return false; }
             if (!Ctx.Player.Found || Camera.main == null) { SetCamStatus("No player yet."); return false; }
             if (DrawTarget.FreeCam != null) { SetCamStatus("Switch the freecam off first."); return false; }
             if (_practice.ReplayStartBusy) { SetCamStatus("A savestate action is still running."); return false; }

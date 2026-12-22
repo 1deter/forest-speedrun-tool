@@ -187,6 +187,7 @@ namespace ForestOverlay.Modules
         {
             _camAskedTake = take;   // where its messages show
             if (Ctx.Run.Refuse("replaycam", "the replay camera")) { SetCamStatus(Ctx.Run.RefusedText("The replay camera")); return; }
+            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { CamRefused("A run is going - finish or abort it first.", "a run is going, finish or abort it first"); return; }
             if (take)
             {
                 if (_take.State == RunRecorder.RunState.Running) { SetCamStatus("Recording - press Done first."); return; }
@@ -197,7 +198,6 @@ namespace ForestOverlay.Modules
                 if (_timer.Segment == null) { CamRefused("No timed segment - Go to one in the Practice tab first.", "no timed spot, go to one first"); return; }
                 if (_timer.ReferenceAttempt == null || _timer.ReferenceAttempt.Samples.Count < 2) { CamRefused("No comparison run to watch - finish a run of this segment first (or pick another Compare to).", "no comparison run yet"); return; }
             }
-            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { CamRefused("A run is going - finish or abort it first.", "a run is going, finish or abort it first"); return; }
             if (!Ctx.Player.Found) { SetCamStatus("No player yet."); return; }
             Camera cam = Camera.main;
             if (cam == null) { SetCamStatus("No main camera."); return; }
@@ -255,6 +255,8 @@ namespace ForestOverlay.Modules
             _replayCam.LookOff = false;
             _cursorFree = false;
             _replayCam.End();
+            PlayerBodyHide.Show();   // every way out, before a frame of play
+            _runnerHidLogged = false;
             if (Ctx.Replay != null) Ctx.Replay.On = false;
             DestroyArms();
             _camSource = null;
@@ -344,6 +346,7 @@ namespace ForestOverlay.Modules
             if (!_barScrub) _clock.Advance(dt);   // held still while the playhead is dragged
             if (src.Keys != null) _keysCache.Seek(src.Keys, _clock.T);   // every frame: the input overlay reads it
             FollowWorld(src);
+            HideRunner();
 
             GhostPose g;
             if (!ReplayCamera.PoseAt(src, _clock.T, _ghostYaw, out g)) return;
@@ -388,6 +391,17 @@ namespace ForestOverlay.Modules
             UpdateLines();
             UpdateReplay();
             RefreshCameraText();
+        }
+
+        private bool _runnerHidLogged;
+
+        /// The runner's own body stands where the restore left it: not drawn while the camera is on.
+        private void HideRunner()
+        {
+            int n = PlayerBodyHide.Hide(_replayCam.Camera != null ? _replayCam.Camera.transform : null);
+            if (n == 0 || _runnerHidLogged) return;
+            _runnerHidLogged = true;
+            Ctx.Log.LogInfo("Replay camera: the runner's body hidden, " + n + " renderer(s).");
         }
 
         // --- the arms (T-0387) -----------------------------------------------------------
