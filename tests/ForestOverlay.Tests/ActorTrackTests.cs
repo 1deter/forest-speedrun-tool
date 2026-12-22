@@ -826,8 +826,11 @@ namespace ForestOverlay.Tests
             // A straight run, a 0.3 s freeze, then another long frame right after it.
             ActorTrack a = new ActorTrack();
             float t = 0f;
-            for (int i = 0; i < 10; i++) { a.AddPosition(t, new Vector3(speed * t, 0f, 0f)); t += 1f / 30f; }
-            t += 0.3f; a.AddPosition(t, new Vector3(speed * t, 0f, 0f));
+            for (int i = 0; i < 19; i++) { a.AddPosition(t, new Vector3(speed * t, 0f, 0f)); t += 1f / 30f; }
+            t += 0.3f;
+            int keys = a.Pos.Count;
+            a.AddPosition(t, new Vector3(speed * t, 0f, 0f));
+            Assert.Equal(keys + 1, a.Pos.Count);   // the freeze's reading is keyed: the case that snapped
             t += second; a.AddPosition(t, new Vector3(speed * t, 0f, 0f));
             float from = t;
             for (int i = 0; i < 10; i++) { t += 1f / 30f; a.AddPosition(t, new Vector3(speed * t, 0f, 0f)); }

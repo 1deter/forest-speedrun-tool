@@ -214,7 +214,19 @@ namespace ForestOverlay.Data
             bool late = PrevT >= 0f && t - PrevT > LongGap;
             bool afterFreeze = late && !PrevLate;
             if (afterFreeze) v = Vector3.zero;
-            else if (late) v = (p - PrevP) * (1f / (t - PrevT));
+            else if (late)
+            {
+                v = (p - PrevP) * (1f / (t - PrevT));
+                // The freeze's own key, if that reading was keyed, stood still for a tick
+                // that turned out to be a second long frame: it gets this travel too, or
+                // the copy would stand through the gap and snap at its end.
+                if (Pos.Count > 0 && Pos[Pos.Count - 1].T == ActorSet.KeyTime(PrevT))
+                {
+                    ActorPosKey fk = Pos[Pos.Count - 1];
+                    fk.V = new Vector3(ActorSet.Q(v.x, 100f), ActorSet.Q(v.y, 100f), ActorSet.Q(v.z, 100f));
+                    Pos[Pos.Count - 1] = fk;
+                }
+            }
             PrevLate = late;
             Prev2P = PrevP;
             Prev2T = late ? -1f : PrevT;
