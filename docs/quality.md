@@ -273,7 +273,7 @@ Paths: `src/Modules/TasModule.cs` `src/Game/{TasInput,TrajectoryView}.cs` `src/D
 
 ### Dev tools
 
-Paths: `src/Modules/{DebugViewModule,ViewsPreview,DeveloperModule,DumpModule,ExplorerModule}.cs` `src/{GameDumper,TypeExplorer}.cs` `src/Game/{AerialCapture,AnimProbe,DebugDraw,DebugViews,FsmExport,PreviewScene,TerrainDump,WorldDump}.cs` `src/Core/PreviewRig.cs` `src/Data/{VolumeFilter,ViewsPages,ViewsLayout,ViewsPreviewMath,PreviewRigMath,DumpText}.cs` `tools/ILScan/` `tests/ILScan.Tests/`
+Paths: `src/Modules/{CaveBlockersModule,DebugViewModule,ViewsPreview,DeveloperModule,DumpModule,ExplorerModule}.cs` `src/{GameDumper,TypeExplorer}.cs` `src/Game/{AerialCapture,AnimProbe,CaveBlockers,DebugDraw,DebugViews,FsmExport,PreviewScene,TerrainDump,WorldDump}.cs` `src/Core/PreviewRig.cs` `src/Data/{VolumeFilter,ViewsPages,ViewsLayout,ViewsPreviewMath,PreviewRigMath,DumpText}.cs` `tools/ILScan/` `tests/ILScan.Tests/`
 
 Debug views and freecam, the explorer, dumps, the FSM / terrain / world
 exports, the offline IL scanner.

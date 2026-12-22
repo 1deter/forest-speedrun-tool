@@ -3634,6 +3634,40 @@ mouth), and one out left the caves see-through. `LoadSave.Activation` and
 `WakeInCave` call `disableCaveBlack`. `PlayerTeleport.CaveBlack` does the
 walk's switch from `SyncCaveState` / `ForceCaveState`.
 
+**The black boxes around the caves (bridge + IL, 2026-12-22, T-1072;
+`tasks/notes/pc-2026-12-22f`).** Not the cave-mouth walls above: large
+light-blocking meshes with no collider, `MeshFilter` + `MeshRenderer` under a
+bare `Transform`, in two groups. `Cave_Blockers/*` (root of scene
+`CaveProps_Streaming`, comes with `StreamCaveIn`): 12, one per cave
+(`Cave1..7_Blocking`, `Cave_HC_`, `CaveSnow_`, `CaveJunk_Blocking`,
+`CaveWest_`, `CaveEast_Blocker`), layer 17, material `black` (Legacy
+Shaders/Diffuse, colour 0,0,0), shadows `TwoSided`, always on, 67-1520 m. A
+second, inactive `Caves/Cave_Blockers` sits in `ForestMain_v08`.
+`Sections/EndGame_Blocking/*` (scene `endgame_streaming`): 6 around the lab
+(`EndGameCave Entrance / Artifact / BabyRoom / Office / Boss Cosy_01`,
+`EndGameCaveCrawlspaceCosy`), layer 17, not all black (Office:
+`CaveGroundAltWet`, shadows `On`). Only `Cave5_Blocking` carries a class:
+`CaveBlockingMask.Update` sets its renderer's `enabled` to
+`LocalPlayer.IsInCaves` every frame, so `enabled = false` does not hold
+there; `shadowCastingMode = ShadowsOnly` hides all of them and keeps the
+shadow (each mesh's own mode differs and is put back). From outside, at the
+lab and at Cave 6, the black slabs go; the light inside Cave 6 from the
+player's view did not change (one place, Ultra Low, daylight; other caves
+and higher shadow quality not checked). Not proved to be the exact boxes the
+author saw: they are the only large black meshes at both places.
+
+**Collision objects share one name (bridge, 2026-12-22, T-1072).** Within
+60 m of the Labskip spot 63 colliders are drawn, 21 over 20 m: the cave rock
+is 35 `MeshCollider`s on `Sections/EndgameCaves/Cave_Final_Collision/Collision`
+(layers 13 and 17, mesh `default`, not convex), the lab's invisible part 13
+`BoxCollider`s on `Sections/HellCorridor/Collision/Collision` (also
+`Collision (1)`, `(2)`; layer 25 Blocker), the ground
+`.../Cave_Final_Streaming/CaveFinal_Ground/CF_Ground` (481 m), all in
+`endgame_streaming`. `EndCollision` (main scene; 12 room children) has
+nothing within 60 m there. A filter by the name "Collision" takes rock and
+lab together (63 -> 13); the path fragment `Cave_Final_Collision/` the rock
+alone (63 -> 28).
+
 State: static `LocalPlayer.IsInCaves` (→ `ActiveAreaInfo.IsInCaves`).
 
 **The flag and the effects can disagree after a restore.**
