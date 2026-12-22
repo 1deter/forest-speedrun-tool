@@ -32,5 +32,5 @@ async function homePage() {
         cell("cn", el("a", { href: r.href }, r.name)),
         cell("rec", r.record || cell("norun", "No runs yet")), cell("by", r.by),
         cell("g", r.runners), cell("g lt", r.latest), out ? null : cell("pb", r.pb))));
-  show(el("h1", { class: "vh" }, "Runs"), list);
+  show(el("h1", { class: "vh" }, "Runs"), listSearch(list));
 }

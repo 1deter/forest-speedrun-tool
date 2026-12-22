@@ -30,7 +30,8 @@ go to decisions.md; feature detail goes here.
   `/api/spots.txt` (the plugin's Website spots, `Data/SiteSpots`: a
   `spot|...` line per runner spot, then `owner|<id>|<runner id>` - the
   runner who first uploaded on it, so the plugin adds a runner's own spot
-  back into their own list, T-0265; `/api/spots` has `owner` too);
+  back into their own list, T-0265; `/api/spots` has `owner` too, and
+  `bestBy`: who holds `best`, by the name the spot's board shows, T-1284);
   `POST /api/register` `{runner, name}` -> `{token}`, `POST /api/runs`
   (a `.foseg` with `[attempt]`s, Bearer token; answers `startstate:
   "wanted"` when the route has a `startstate` hash and the site no data -
@@ -739,17 +740,19 @@ plugin change (Practice's Share row).
 - **Categories** are the segment's own `category` (the Practice editor's
   Category field - a simple field, the runner's choice). The owner's next
   upload carries a change (a finished run, or Runs tab -> *Upload this
-  spot's saved runs*). The spot list groups each section by it; the
+  spot's saved runs*). PRACTICE groups the spots by it (upper / lower case
+  the same); the
   plugin's defaults (`My spots`, `Segments`, `Spots`, empty) group as
-  *Other*, last. One category in a section = no sub-headings. Admin-set
+  *Other*, last. Admin-set
   categories: not built (later, if asked).
-- **Folding groups** (`practice.js`; the folds in `oldparts.js`): *Runners' spots* first (the
-  timed ones with runs), *Community spots* after - folded by default while
-  none of them has a run (mostly teleports today; a community teleport
-  says "teleport", `/api/spots` has `timed`). Every section and category
-  folds; the viewer's choice is kept in localStorage `forest.folded`
-  (`{key: true|false}`, keys `runners`, `community`, `runners/<category>`;
-  read / written in try/catch). A search opens every group it finds.
+- **PRACTICE and the search** (`practice.js`, T-1284; mock
+  `docs/mocks/T-0961-site.html`): one table, a band per group, BEST / BY / PB
+  (`/api/me/best`, signed in only); a spot with no start / end has the tag
+  TELEPORT (`timed` false). `listSearch(own)` puts the one search box over a
+  list page's own table: results in a RUNS band (`runRows()` in `home.js`)
+  and a PRACTICE band, the text in the address (`?q=`). Letters together
+  first, then the tool's matching (`src/Data/FuzzyFind.cs`, copied in
+  `findLetters`: change both), then spots found by their group's name.
 - **A runner deleting their own spot**: the site has no browser login -
   a runner is their upload token (`/api/register`, kept by the plugin), so
   the delete goes through the game. `DELETE /api/spots/<id>` with
