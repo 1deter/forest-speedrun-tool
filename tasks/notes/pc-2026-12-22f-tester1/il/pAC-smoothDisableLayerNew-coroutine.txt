@@ -1,0 +1,112 @@
+# assembly : Assembly-CSharp.dll
+# mode     : body
+# needle   : playerAnimatorControl/<smoothDisableLayerNew>
+
+=== playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::.ctor ===
+    IL_0000: ldarg.0
+    IL_0001: call System.Void System.Object::.ctor()
+    IL_0006: ret
+
+=== playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::MoveNext ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Int32 playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::$PC
+    IL_0006: stloc.0
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::$PC
+    IL_000e: ldloc.0
+    IL_000f: switch IL_0021,IL_00de
+    IL_001c: br IL_00f5
+    IL_0021: ldarg.0
+    IL_0022: ldfld playerAnimatorControl playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::$this
+    IL_0027: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_002c: call System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)
+    IL_0031: brtrue IL_003b
+    IL_0036: br IL_00f5
+    IL_003b: ldarg.0
+    IL_003c: ldc.r4 0
+    IL_0041: stfld System.Single playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::<t>__0
+    IL_0046: ldarg.0
+    IL_0047: ldarg.0
+    IL_0048: ldfld playerAnimatorControl playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::$this
+    IL_004d: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_0052: ldarg.0
+    IL_0053: ldfld System.Int32 playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::l
+    IL_0058: callvirt System.Single UnityEngine.Animator::GetLayerWeight(System.Int32)
+    IL_005d: stfld System.Single playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::<startVal>__0
+    IL_0062: ldarg.0
+    IL_0063: ldarg.0
+    IL_0064: ldfld System.Single playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::<startVal>__0
+    IL_0069: stfld System.Single playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::<val>__0
+    IL_006e: br IL_00de
+    IL_0073: ldarg.0
+    IL_0074: ldarg.0
+    IL_0075: ldfld System.Single playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::<t>__0
+    IL_007a: call System.Single UnityEngine.Time::get_deltaTime()
+    IL_007f: ldc.r4 2
+    IL_0084: mul
+    IL_0085: add
+    IL_0086: stfld System.Single playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::<t>__0
+    IL_008b: ldarg.0
+    IL_008c: ldarg.0
+    IL_008d: ldfld System.Single playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::<startVal>__0
+    IL_0092: ldc.r4 0
+    IL_0097: ldarg.0
+    IL_0098: ldfld System.Single playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::<t>__0
+    IL_009d: call System.Single UnityEngine.Mathf::Lerp(System.Single,System.Single,System.Single)
+    IL_00a2: stfld System.Single playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::<val>__0
+    IL_00a7: ldarg.0
+    IL_00a8: ldfld playerAnimatorControl playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::$this
+    IL_00ad: ldfld UnityEngine.Animator playerAnimatorControl::animator
+    IL_00b2: ldarg.0
+    IL_00b3: ldfld System.Int32 playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::l
+    IL_00b8: ldarg.0
+    IL_00b9: ldfld System.Single playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::<val>__0
+    IL_00be: call System.Void BoltSetReflectedShim::SetLayerWeightReflected(UnityEngine.Animator,System.Int32,System.Single)
+    IL_00c3: ldarg.0
+    IL_00c4: ldnull
+    IL_00c5: stfld System.Object playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::$current
+    IL_00ca: ldarg.0
+    IL_00cb: ldfld System.Boolean playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::$disposing
+    IL_00d0: brtrue.s IL_00d9
+    IL_00d2: ldarg.0
+    IL_00d3: ldc.i4.1
+    IL_00d4: stfld System.Int32 playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::$PC
+    IL_00d9: br IL_00f7
+    IL_00de: ldarg.0
+    IL_00df: ldfld System.Single playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::<t>__0
+    IL_00e4: ldc.r4 1
+    IL_00e9: blt IL_0073
+    IL_00ee: ldarg.0
+    IL_00ef: ldc.i4.m1
+    IL_00f0: stfld System.Int32 playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::$PC
+    IL_00f5: ldc.i4.0
+    IL_00f6: ret
+    IL_00f7: ldc.i4.1
+    IL_00f8: ret
+
+=== playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::System.Collections.Generic.IEnumerator<object>.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::$current
+    IL_0006: ret
+
+=== playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::System.Collections.IEnumerator.get_Current ===
+    IL_0000: ldarg.0
+    IL_0001: ldfld System.Object playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::$current
+    IL_0006: ret
+
+=== playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::Dispose ===
+    IL_0000: ldarg.0
+    IL_0001: ldc.i4.1
+    IL_0002: stfld System.Boolean playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::$disposing
+    IL_0007: ldarg.0
+    IL_0008: ldc.i4.m1
+    IL_0009: stfld System.Int32 playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::$PC
+    IL_000e: ret
+
+=== playerAnimatorControl/<smoothDisableLayerNew>c__Iterator6::Reset ===
+    IL_0000: newobj System.Void System.NotSupportedException::.ctor()
+    IL_0005: throw
+
+
+# 6 match(es)

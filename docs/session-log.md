@@ -2,6 +2,16 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-22 (merge thread, batch 31)
+
+- **2026-12-22 (project mode: merge thread, batch 30; v0.24.487
+  pre-release, .442-.487 wait for the promote):** v0.24.487 smoke passed
+  (T-1062), the author's split runner ids are joined (T-1059). On main, not
+  released: PR 107 to 88a778ee (T-1046 quick load hitches, T-1047 held
+  items; passed in game), PRs 110 / 112 (T-1060, T-1065: two testers side by
+  side). The next release waits for PR 107's stagger fix (T-1063) and PRs
+  105 / 106 in game. Also open: PRs 101, 103, 108. Parked: docs/tasks.md.
+
 ## Moved out 2026-12-22 (merge thread, batch 30)
 
 - **2026-12-22 (project mode: merge thread, batch 29; v0.24.487
