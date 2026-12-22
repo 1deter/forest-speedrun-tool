@@ -1636,7 +1636,7 @@ namespace ForestOverlay.Modules
             }
             // 1.5 s since the start, of which what is left counts only while time runs (T-1179).
             float left = 1.5f - (Time.realtimeSinceStartup - start);
-            if (left > 0f) yield return Ctx.Runner.StartCoroutine(WaitRan(left));
+            if (left > 0f) yield return Ctx.Runner.StartCoroutine(Late(WaitRan(left)));   // Late: the old plane hull goes before time may stop
             if (stale()) yield break;
             string plane = _bridge.ClearOldPlaneHulls();
             _planeClears++;

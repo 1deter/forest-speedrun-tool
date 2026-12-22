@@ -2655,7 +2655,8 @@ parser knows.
   price: it can still run on up to that quarter second and slide back
   (no snap). Not covered: a steady runner whose last key is over 0.5 s
   old when the freeze comes still snaps; closing that needs the
-  recorder to mark a long frame (a format change, not in this task). One that stood, or a runner placed 5 m aside, still jumps. (A
+  recorder to mark a long frame (a format change, not in this task;
+  I-0384). One that stood, or a runner placed 5 m aside, still jumps. (A
   first draft measured from the run-on place and eased over the whole
   gap: the check found a turn of over 60 degrees still snapped, gaps
   over 0.5 s were opened, and the copy left its recorded place long
@@ -3218,14 +3219,18 @@ finish counts as a new best.
 - It starts only when the restore is through, because the restore's own
   work needs game time to pass: never in the hold's first two frames; not
   while a savestate action runs; not until the enemies are on their spots and the ones the
-  placement sent away are gone (`EnemyKeeper.PlacedAndCleared`: 1.2 s
-  after the placement, the game's despawn takes 1 s of game time); not while
+  placement sent away are gone (`EnemyKeeper.Clearing`: 1.2 s of game
+  time after any placement, whether its step still runs or not; the
+  game's despawn takes 1 s of game time); not while
   `SavestateModule.Settling` is on, which counts every late job of a
   restore while it runs (`Late`): held items put back (the lighter's
   put-away), the rope grab, a ride, a door, a cutscene's fast-forward,
   the blueprint pulled out. So the enemies move until they are placed:
-  about a second on a surface quick load, longer after a full load (the
-  game rolls its families first). A new restore during the wait lets
+  at least 1.5 s on a surface quick load (the old plane hull is
+  cleared then, and the hold waits for that too), longer after a full
+  load (the game rolls its families first). Not reached: on a cave quick
+  load with a captured sleeper that clear can still run up to 3.3 s into
+  the run. A new restore during the wait lets
   time run until it is through.
 - Windows that wait in real time for something the game does in game
   time count only while time runs (`Core/RanClock`): the story-spot,
