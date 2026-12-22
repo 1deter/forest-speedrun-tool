@@ -39,6 +39,7 @@ namespace ForestOverlay.Game
         internal GameObject Lamp;                  // null = not found
         internal Light Lamp1, Lamp2;
         internal float LampFull1, LampFull2;
+        internal bool LampOnBody;
 
         private Camera _camera;
 
@@ -134,7 +135,20 @@ namespace ForestOverlay.Game
             LampFull2 = Convert.ToSingle(full2.GetValue(water));
             if (Lamp1 == null || Lamp2 == null || LampFull1 <= 0f) return false;
             Lamp = go.GetValue(water) as GameObject;
-            return Lamp != null;
+            if (Lamp == null) return false;
+            // On the body: the copy has its own (ArmsReplica.ShowLamp), the watcher's is PlayerLightsHide's.
+            Animator body = AnimReader.PlayerAnimator();
+            LampOnBody = body != null && Lamp.transform.IsChildOf(body.transform) && (_camera == null || !Lamp.transform.IsChildOf(_camera.transform));
+            return true;
+        }
+
+        /// Just the lamp; null = not found. Not in a frame's way.
+        internal static ScreenFx OnlyLamp()
+        {
+            ScreenFx fx = new ScreenFx();
+            fx._camera = Camera.main;
+            try { return fx.BindLamp() ? fx : null; }
+            catch (Exception) { return null; }   // ScreenFx.Bind says what is missing
         }
 
         private Behaviour On(string name) { return _camera.GetComponent(name) as Behaviour; }
@@ -206,9 +220,9 @@ namespace ForestOverlay.Game
     // ImageEffectOptimizer.Update still switches blood and frost off each frame the
     // watcher has none of his own: they come back before the drawing, Frost with a new material.
     //
-    // The dive's lamp hangs on the camera, so the watcher's would light the replay (tester,
-    // 2026-12-22: cyan, for as long as its fade stood still). It is set in LateUpdate, after the
-    // game's fade wrote it, and back with the rest.
+    // The dive's lamp shines on after a dive, so the watcher's would light the replay (tester,
+    // 2026-12-22). It is set in LateUpdate, after the game's fade wrote it, and back with the
+    // rest. Where it hangs is prefab data; on the body it is not this class's (LampOnBody).
     //
     // Asked for each frame (Show); a frame nobody asked for is the player's own.
     // ------------------------------------------------------------------
@@ -278,13 +292,13 @@ namespace ForestOverlay.Game
         {
             try
             {
-                if (_failed || !_values || _asked != Time.frameCount || _fx.Lamp == null || _fx.Lamp1 == null || _fx.Lamp2 == null) return;
+                if (_failed || !_values || _asked != Time.frameCount || _fx.Lamp == null || _fx.LampOnBody || _fx.Lamp1 == null || _fx.Lamp2 == null) return;
                 LampBack();
                 _lamp = true;
                 _lampOn = _fx.Lamp.activeSelf;
                 _lamp1 = _fx.Lamp1.enabled; _lamp2 = _fx.Lamp2.enabled;
                 _lampLevel1 = _fx.Lamp1.intensity; _lampLevel2 = _fx.Lamp2.intensity;
-                // On the watcher's body it would shine from the wrong place: then only off.
+                // Elsewhere than on the camera it would shine from the watcher's place: then only off.
                 bool on = _want.Lamp > 0f && _fx.Lamp.transform.IsChildOf(_camera.transform);
                 _fx.Lamp1.enabled = on; _fx.Lamp2.enabled = on;
                 if (!on) return;

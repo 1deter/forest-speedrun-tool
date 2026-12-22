@@ -106,6 +106,7 @@ namespace ForestOverlay.Game
             r.FindLeftHand(src.transform, body.transform, log);
             r.Fx = new HeldFxCopy(r.Look, log);
             r.Fx.Rest(src, body);
+            r.FindLamp(src.transform, body.transform);
             r.Dress = new BodyLookCopy(r.Look, log);
             r.Upgrades = new HeldUpgradesCopy(r.Look, log);
             r.Look.Add(body);
@@ -354,6 +355,43 @@ namespace ForestOverlay.Game
         public void UseUpgrades(ForestOverlay.Data.HeldUpgradeTrack track)
         {
             if (Upgrades != null && Body != null) Upgrades.Use(track, _held);
+        }
+
+        private GameObject _lamp;
+        private Light _lamp1, _lamp2;
+        private float _lampFull1, _lampFull2, _lampNow = -1f;
+
+        // A dive's lamp, if it hangs on the body: copied as the watcher has it now, lit for
+        // seconds after a dive and with nothing to fade it. Off until the run lights it.
+        private void FindLamp(Transform src, Transform body)
+        {
+            ScreenFx live = ScreenFx.OnlyLamp();
+            string path = live != null ? BodyLook.Path(src, live.Lamp.transform) : null;
+            Transform twin = string.IsNullOrEmpty(path) ? null : BodyLook.Find(body, path);
+            if (twin == null) return;
+            twin.gameObject.SetActive(false);
+            if (!live.LampOnBody) return;   // on the camera: Game/ScreenFx shows it there
+            _lamp1 = TwinLight(src, body, live.Lamp1);
+            _lamp2 = TwinLight(src, body, live.Lamp2);
+            _lampFull1 = live.LampFull1; _lampFull2 = live.LampFull2;
+            _lamp = twin.gameObject;
+        }
+
+        private static Light TwinLight(Transform src, Transform body, Light of)
+        {
+            string path = BodyLook.Path(src, of.transform);
+            Transform twin = path != null ? BodyLook.Find(body, path) : null;
+            return twin != null ? twin.GetComponent<Light>() : null;
+        }
+
+        /// The runner's dive lamp, 0..1 of its full brightness.
+        public void ShowLamp(float level)
+        {
+            if (_lamp == null || level == _lampNow) return;
+            _lampNow = level;
+            if (_lamp1 != null) _lamp1.intensity = _lampFull1 * level;
+            if (_lamp2 != null) _lamp2.intensity = _lampFull2 * level;
+            if (_lamp.activeSelf != level > 0f) _lamp.SetActive(level > 0f);
         }
 
         public int HeldCount { get { return _held.Count; } }

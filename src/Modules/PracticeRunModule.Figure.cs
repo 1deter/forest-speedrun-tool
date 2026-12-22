@@ -198,6 +198,7 @@ namespace ForestOverlay.Modules
             }
             _arms.Dress.Show(t);
             _arms.Upgrades.Show(t);
+            _arms.ShowLamp(src.Screen != null ? src.Screen.At(t).Lamp : 0f);
             _arms.Fx.Show(t, _camOn && !_clock.Paused);
             return true;
         }
