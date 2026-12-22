@@ -17,10 +17,15 @@ namespace ForestOverlay.Game
     // Drawn with the plain materials of Game/FigureLook on the
     // preview's layer under the preview's own light (Game/PreviewScene): the
     // sample stands 4 km up, in whatever light the game has there.
+    //
+    // A second one is what the runner sees of themselves in first person
+    // (T-0982): the same copy with the lighter up, without the parts the game
+    // hides there, its eye at the root. At the title there is none.
     // ------------------------------------------------------------------
     public sealed class FigureModel
     {
         private readonly int _layer;
+        private readonly bool _firstPerson;
         private readonly List<Mesh> _meshes = new List<Mesh>();
         private readonly List<Material> _mats = new List<Material>();
         private readonly List<Color> _colours = new List<Color>();   // each one's, untinted
@@ -28,12 +33,12 @@ namespace ForestOverlay.Game
         private Animator _failedFor;   // the player a copy could not be made of
         private float _alpha = -1f;
 
-        /// Feet at its origin, facing +z, Data/GhostBody.Height tall.
+        /// Feet (first person: the eye) at its origin, facing +z, Data/GhostBody.Height tall.
         public GameObject Root;
         /// The player's model, not the stand-in.
         public bool Real { get { return Root != null && !ReferenceEquals(_madeFrom, null); } }
 
-        public FigureModel(int layer) { _layer = layer; }
+        public FigureModel(int layer, bool firstPerson) { _layer = layer; _firstPerson = firstPerson; }
 
         /// The still, made when there is none yet or the player is another
         /// one (a load). The last player's stays at the title screen.
@@ -46,7 +51,8 @@ namespace ForestOverlay.Game
                 if (Bake(live, parent)) return;
                 _failedFor = live;
             }
-            if (Root == null) StandIn(parent);
+            if (Root != null) return;
+            if (_firstPerson) NewRoot(parent); else StandIn(parent);
         }
 
         public void Opacity(float a)
@@ -65,21 +71,23 @@ namespace ForestOverlay.Game
             float t0 = Time.realtimeSinceStartup;
             string why;
             ArmsReplica r = ArmsReplica.Build(null, out why);
-            if (r == null) { Say("Preview: the ghost's figure is a stand-in (" + why + ")."); return false; }
+            if (r == null) { Say("Preview: " + (_firstPerson ? "no first-person hands (" : "the ghost's figure is a stand-in (") + why + ")."); return false; }
             int shown = 0;
             try
             {
                 NewRoot(parent);
-                r.Look.Set(true, 1f, false);
+                r.Look.Set(!_firstPerson, 1f, false);
                 r.Place(new Vector3(0f, PreviewBase - 50f, 0f), 0f);
-                r.Walk(0f, 0f, 0f, 0.1f);
-                Vector3 feet = r.Holder.transform.position - new Vector3(0f, GhostBody.FeetBelow, 0f);
+                if (_firstPerson) r.HoldLighter(); else r.Walk(0f, 0f, 0f, 0.1f);
+                Vector3 origin = _firstPerson ? r.EyeAt(Quaternion.Euler(PreviewRigMath.FirstPersonPitch, 0f, 0f))
+                                              : r.Holder.transform.position - new Vector3(0f, GhostBody.FeetBelow, 0f);
                 Renderer[] rs = r.Body.GetComponentsInChildren<Renderer>(false);
                 MaterialPropertyBlock block = new MaterialPropertyBlock();
                 for (int i = 0; i < rs.Length; i++)
                 {
                     Renderer s = rs[i];
                     if (!s.enabled || s.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly) continue;
+                    if (_firstPerson && FigureLook.HiddenInFirstPerson(s.gameObject.layer)) continue;
                     Mesh mesh = null;
                     Vector3 scale = Vector3.one;
                     SkinnedMeshRenderer skin = s as SkinnedMeshRenderer;
@@ -114,7 +122,7 @@ namespace ForestOverlay.Game
                     if (!ok) continue;
                     if (depth != null) mats[own.Length] = depth;
                     GameObject g = Piece(s.name, mesh, mats);
-                    g.transform.localPosition = s.transform.position - feet;
+                    g.transform.localPosition = s.transform.position - origin;
                     g.transform.localRotation = s.transform.rotation;
                     g.transform.localScale = scale;
                     shown++;
@@ -126,11 +134,11 @@ namespace ForestOverlay.Game
             if (shown == 0)
             {
                 Clear();
-                Say("Preview: the ghost's figure is a stand-in (" + (why ?? "nothing to bake") + ").");
+                Say("Preview: " + (_firstPerson ? "no first-person hands (" : "the ghost's figure is a stand-in (") + (why ?? "nothing to bake") + ").");
                 return false;
             }
             _madeFrom = live;
-            Say("Preview: the ghost's figure made from the player, " + shown + " parts, " +
+            Say("Preview: " + (_firstPerson ? "the first-person hands" : "the ghost's figure") + " made from the player, " + shown + " parts, " +
                 ((Time.realtimeSinceStartup - t0) * 1000f).ToString("0.0") + " ms.");
             return true;
         }

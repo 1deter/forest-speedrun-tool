@@ -2440,6 +2440,12 @@ the mock does not say was chosen while building, all open to change:
 - **Dark where the runner is dark.** No glow or light of its own in a cave.
   A light for the spectator is theirs to choose (*Replay world restore*) and
   has no place in the mock: filed.
+- **First person in the Views preview** (T-0982, cloud thread 2026-12-22, the author's
+  QA #33 asked for hands and no stray shapes): the player's own arm with the lighter up,
+  whatever is in hand now, because a pose with empty hands shows nothing; the view stands
+  further back on the sample path and looks along it, 75 degrees wide. The hand
+  stands 11 degrees further right than in a replay, to fit the narrow picture, and is
+  solid at every opacity, as there. No hands at the title.
 - **Beside the runner in a live run** it goes away within 4.5 m and is back
   from 6 m: every run starts inside its ghost, which is solid now. Its
   torch lights the world in a replay only.

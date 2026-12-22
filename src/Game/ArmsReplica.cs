@@ -240,6 +240,24 @@ namespace ForestOverlay.Game
             catch (Exception ex) { if (log != null) log.LogWarning("Arms replica: the left hand's holder could not be read (" + ex.GetType().Name + " " + ex.Message + ")."); }
         }
 
+        // The lighter: every runner has one from the start. Its state's name and
+        // id are read off run 527 (live 2026-12-22, 11634c05: hash -1622478641).
+        private const int LighterItem = 48;
+        private static readonly int LighterIdle = Animator.StringToHash("leftArm.lighterIdle");
+
+        /// Standing still with the lighter up in the left hand, a pose that
+        /// shows in first person (the Views preview, T-0982).
+        public void HoldLighter()
+        {
+            if (Anim == null || Anim.layerCount <= LeftArmLayer) return;
+            Walk(0f, 0f, 0f, 0.1f);
+            ForestOverlay.Data.AnimLayerState[] layers = new ForestOverlay.Data.AnimLayerState[LeftArmLayer + 1];
+            layers[LeftArmLayer].Hash = LighterIdle;
+            layers[LeftArmLayer].Weight = 1f;
+            SetHeld(new[] { LighterItem });
+            PoseLayers(layers, new int[0], new float[0]);
+        }
+
         private static readonly int OverallSpeedId = Animator.StringToHash("overallSpeed");
         private static readonly int ForwardSpeedId = Animator.StringToHash("vSpeed");
         private static readonly int SideSpeedId = Animator.StringToHash("hSpeed");

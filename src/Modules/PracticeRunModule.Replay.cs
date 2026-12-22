@@ -138,6 +138,7 @@ namespace ForestOverlay.Modules
             if (kind == null) return;
             if ((kind == WorldEvents.CaveEnter || kind == WorldEvents.CaveExit) && !string.IsNullOrEmpty(detail))
                 text = WorldEvents.CaveLabel(detail) ?? detail;
+            if (kind == RunAudit.Built) text = BuildWatch.FinishedName(text);   // a dock is Stairs to the game (T-1170)
             rec.RecordEvent(kind, text, pos);
         }
 

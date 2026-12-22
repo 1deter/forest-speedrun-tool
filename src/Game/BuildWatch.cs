@@ -64,6 +64,19 @@ namespace ForestOverlay.Game
 
         public static string Status = "not installed";
 
+        // The structure whose Build is running and the blueprint it was, when the game names it otherwise.
+        private static string _finishing, _finishingWas;
+        private static int _finishingFrame = -1;
+
+        /// The name of the structure the game says it just finished (`type`, from
+        /// BuiltStructure, sent inside Build): its blueprint's, when that is known.
+        /// Asked inside Build (the attempt log) and up to two frames later (the
+        /// run's events, which the replay bar and the markers show).
+        public static string FinishedName(string type)
+        {
+            return _finishingFrame >= 0 && Time.frameCount - _finishingFrame <= 2 && _finishing == type ? _finishingWas : type;
+        }
+
         private const int MaxPending = 100;
         private const int MaxMeshes = 400;
         private const float MaxSize = 200f;
@@ -130,6 +143,7 @@ namespace ForestOverlay.Game
                 if (build != null)
                 {
                     _harmony.Patch(build, prefix: Hook("BuiltPrefix"));
+                    AuditWatch.FinishedName = FinishedName;
                     watching.Add("structures finished");
                 }
                 else missing.Add("structures finished (Craft_Structure.Build)");
@@ -176,6 +190,7 @@ namespace ForestOverlay.Game
         public static void Uninstall()
         {
             Recording = false;
+            AuditWatch.FinishedName = null;
             try { if (_harmony != null) _harmony.UnpatchSelf(); }
             catch (Exception) { }
         }
@@ -260,6 +275,7 @@ namespace ForestOverlay.Game
                     object t = _blueprintType.GetValue(bp);
                     if (t != null && Convert.ToInt32(t) != 0) kind = t.ToString();
                 }
+                if (kind != null) PlacedKind[ghost.GetInstanceID()] = kind;
                 if (_wallsSplit && ghost.GetComponent(_wall) != null) { _wallFrame = Time.frameCount; return; }
                 if (Laid(ghost))
                 {
@@ -286,6 +302,12 @@ namespace ForestOverlay.Game
                 string kind = null;
                 object t = _craftType != null ? _craftType.GetValue(__instance) : null;
                 if (t != null && Convert.ToInt32(t) != 0) kind = t.ToString();
+                string was;
+                _finishingFrame = -1;
+                if (kind != null && PlacedKind.TryGetValue(ghost.GetInstanceID(), out was) && was != kind)
+                {
+                    _finishing = kind; _finishingWas = was; _finishingFrame = Time.frameCount;
+                }
                 Flush(int.MaxValue);   // built at once: its blueprint comes before it
                 Add(ghost, kind, RunBuilding.Built, false);
             }
@@ -381,8 +403,7 @@ namespace ForestOverlay.Game
             int key = ghost.GetInstanceID() * 2 + (state == RunBuilding.Built ? 1 : 0);
             if (!Seen.Add(key)) return;
             string placedAs;
-            if (state == RunBuilding.Placed) { if (!string.IsNullOrEmpty(kind)) PlacedKind[ghost.GetInstanceID()] = kind; }
-            else if (PlacedKind.TryGetValue(ghost.GetInstanceID(), out placedAs)) kind = placedAs;
+            if (state == RunBuilding.Built && PlacedKind.TryGetValue(ghost.GetInstanceID(), out placedAs)) kind = placedAs;
             if (string.IsNullOrEmpty(kind)) kind = NameOf(ghost);
 
             Transform t = ghost.transform;
