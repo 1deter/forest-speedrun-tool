@@ -262,12 +262,13 @@ namespace ForestOverlay.Game
     // EnemyKeeper.Restoring an enemy only loses its renderers; it is
     // frozen, and its place taken, once the restore is through - so the
     // runner gets the enemies where RESTART would have put them. Until
-    // then (1.5 to about 8 s after an in-place restore, longer after a
+    // then (1.5 to about 12 s after an in-place restore, longer after a
     // load) they are unseen but live and can move, as every enemy was
     // for the whole of a replay before this; their model switcher
-    // (mutantMeshSwitcher, which would show them again) is off too. (A rebuilt sleeper's own 5 s timer runs on in a
-    // switched-off script; what it finds when it fires during the freeze
-    // is not probed.)
+    // (mutantMeshSwitcher, which would show them again) is off too, and
+    // their renderers are read again every frame. (A rebuilt sleeper's
+    // own 5 s timer runs on in a switched-off script; what it finds when
+    // it fires during the freeze is not probed.)
     //
     // An enemy the game puts back in its pool during the replay (it goes
     // inactive: a cave left behind) is let go at once, every flag as it
@@ -289,7 +290,6 @@ namespace ForestOverlay.Game
         private sealed class Hidden
         {
             public GameObject Root;
-            public bool Veiled;                                                // its renderers and model switcher are off
             public bool Frozen;                                                // false: only its renderers are off yet
             public Vector3 P;
             public Quaternion R;
@@ -377,8 +377,11 @@ namespace ForestOverlay.Game
                 try { KeepOff(h); }
                 catch (Exception) { }
             }
-            bool settled = waiting && !EnemyKeeper.Restoring;   // the restore is through: freeze them now
-            if (!settled && Time.unscaledTime < _nextSweep) return;
+            // While a restore is placing enemies, and until the last waiting one is frozen, the
+            // lists and the waiting enemies' parts are read every frame: a family rebuilt now,
+            // or a renderer some script switches on, is not seen for a moment.
+            bool everyFrame = waiting || EnemyKeeper.Restoring;
+            if (!everyFrame && Time.unscaledTime < _nextSweep) return;
             _nextSweep = Time.unscaledTime + SweepEvery;
             Sweep();
         }
@@ -478,8 +481,6 @@ namespace ForestOverlay.Game
 
         private static void Veil(Hidden h)
         {
-            if (h.Veiled) return;
-            h.Veiled = true;
             // The script that swaps an enemy's near and far model goes off with the renderers:
             // left on, it shows the body again at once (the PC's probe), and a swap made while
             // waiting would leave both models on at the end.
@@ -514,6 +515,7 @@ namespace ForestOverlay.Game
             Transform t = h.Root.transform;
             h.P = t.position;
             h.R = t.rotation;
+            Veil(h);   // once more: what was switched on during the wait
             MonoBehaviour[] ms = h.Root.GetComponentsInChildren<MonoBehaviour>(true);
 
             // 1. the FSMs keep their state over the switch

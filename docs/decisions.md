@@ -2744,15 +2744,20 @@ his to overturn.
   after the restore, sleepers 4.5 s later) an enemy only loses its
   renderers (and its `mutantMeshSwitcher`, which would show it again)
   and is frozen once the restore is through, so the runner gets them
-  where RESTART would have put them. For that wait (1.5 s to about 8 s
-  after an in-place restore, longer after a Full load) the live enemies
+  where RESTART would have put them. For that wait (1.5 s at least,
+  about 5 s in a cave with captured sleepers, 6 to 12 s for a surface
+  state without captured families under RESPAWN, longer after a Full
+  load) the live enemies
   are unseen but still live: they can move and attack, as all of them
   could for the whole of a replay before this task. Freezing the awake
   ones as soon as they are placed (only sleepers need the 4.5 s) would
-  shorten it; not built, the PC first shows whether it matters; one the game puts back
-  in its pool during the replay is let go at once, flags as they were;
-  a part the game switches on during the freeze goes off too and on
-  again at the end. Choices of this thread (the author asleep):
+  shorten it; it is not built, the PC first shows whether it matters
+  (the task's contract says so). While waiting, their parts and the
+  enemy lists are read every frame, so a rebuilt family or a renderer
+  switched on is not seen. An enemy the game puts back in its pool
+  during the replay is let go at once, flags as they were; a part the
+  game switches on during the freeze goes off too and on again at the
+  end. Choices of this thread (the author asleep):
   - *When:* every WATCH whose run recorded an enemy (a cannibal, a baby,
     the boss), by the replay key and from a TIMES row alike, with or
     without a saved start. No setting: nothing is lost by it.
