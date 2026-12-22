@@ -221,3 +221,48 @@ without a HUD.
 **For a replay (inferred):** record the last entry of `_ids` when it changes, and
 set `sharedMaterial` on the copy's own renderer. Don't call `SetLast` or
 `RefreshMaterial`: they act on the watcher's bag.
+
+## Q6. The camcorder
+
+`world-6-cutscenes-sleep.md` Q3 (branch `claude/project-thread-biv2ut`) has the
+opening, closing and rewinding. New here:
+
+**Which renderer.** None is named in the code. `VideoStreaming` (public field
+`CamCorderControler._videoPlayer`) puts the film in the `_EmissionMap` of its
+public `Material _targetMaterial`. **Data:** the renderer is the one on the held
+model that uses that material; find it by comparing `sharedMaterial`.
+
+**Which members say what:**
+
+| | Member |
+|---|---|
+| The tape | `_loadedTapeIndex` (private int, -1 = none), into `_tapesInfo[i]` (public: `_itemId`, `_trackNum`, `_path`, `_sfxEvent`); the controller is the private static `_instance` |
+| Rewinding | `_rewinding` (private), static `IsRewinding()`; the clip shown is `_rewindClipName` |
+| Loading | `_videoPlayer.IsReading` (also true while playing) |
+| Playing | `_videoPlayer.IsPlaying` (from `MovieTexture.isPlaying`) |
+| How far | **nothing.** `MovieTexture` has `duration`, but no time |
+
+So how far = the time since `IsPlaying` became true. The recorder has to note
+that moment. Pausing the game may not pause the film: not settled by IL.
+
+**A film at a given second: there is no such call.** `MovieTexture` in this
+Unity has only `Play()`, `Pause()` and `Stop()`. Inferred: play it muted from the
+start and pause it when that second is reached. That takes as long as the film
+has run, so after a jump on the bar the picture comes late or stays a still.
+
+**Without the sound: yes.** The film and its sound are apart.
+`VideoStreaming.Play(path)` shows only the picture; the sound is
+`PlayerSfx.PlayCamcorderLoop(...)`, started by `CamCorderControler.OnReadTape`.
+Inferred, safest for a copy: load the `MovieTexture` from `Resources` at `_path`,
+put it on a material of the copy's own, call `Play()`. Three things to know:
+
+- A copied `VideoStreaming` brings its `UnityEvent`s. `OnStoppedTape` is called by
+  no code, so it is probably hooked to `_onStop` in the prefab (data): a copy that
+  stops could cut the watcher's sound. Leave the component out.
+- `Resources` gives everyone the same `MovieTexture` object: with the same tape in
+  the watcher's own camcorder, the two share one playback.
+- `RewindVideoStreaming` shows the rewind icon and reads the watcher's key. Leave it
+  out of a copy too.
+
+**"Counted as watched" does not exist** in `CamCorderControler`, `VideoStreaming`
+or `RewindVideoStreaming`. What is kept is which tape is loaded.
