@@ -308,6 +308,14 @@ namespace ForestOverlay.Game
             return found;
         }
 
+        /// The game's icons to copy, for the keys on the inventory's cards (Game/UiStage); empty when they are not as expected.
+        public static List<Component> IconModels()
+        {
+            Bind();
+            if (_missing.Length == 0) FindModels();
+            return Models;
+        }
+
         // The icons themselves before one the game uses now (that may stand half changed). Once: it walks every loaded object.
         private static void FindModels()
         {
