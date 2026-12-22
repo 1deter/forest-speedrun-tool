@@ -32,7 +32,7 @@ namespace ForestOverlay.Game
         private static MethodInfo _reload, _toggle;
         private static FieldInfo _mesh, _colors, _toColor, _gridSize;
         private static float _until = -1f;
-        private static bool _inReload;
+        private static int _reloadFrame = -1;   // Time.frameCount of the redraw under way
         private static int _cells;
 
         /// A restore starts: its map redraws are done at once.
@@ -72,19 +72,20 @@ namespace ForestOverlay.Game
             if (_toggle != null) harmony.Unpatch(_toggle, HarmonyPatchType.All, harmony.Id);
             _reload = _toggle = null;
             _until = -1f;
-            _inReload = false;
+            _reloadFrame = -1;
         }
 
         private static void ReloadPrefix()
         {
-            _inReload = Time.realtimeSinceStartup < _until;
+            _reloadFrame = Time.realtimeSinceStartup < _until ? Time.frameCount : -1;
             _cells = 0;
         }
 
         // ToggleMeshAt(x, y): the cell's vertex is x * (grid + 1) + y (IL).
         private static bool TogglePrefix(object __instance, int __0, int __1)
         {
-            if (!_inReload) return true;
+            // The frame: a Reload that threw must not leave this on.
+            if (_reloadFrame != Time.frameCount) return true;
             try
             {
                 Color[] colors = _colors.GetValue(__instance) as Color[];
@@ -99,8 +100,8 @@ namespace ForestOverlay.Game
 
         private static void ReloadPostfix(object __instance)
         {
-            if (!_inReload) return;
-            _inReload = false;
+            if (_reloadFrame != Time.frameCount) return;
+            _reloadFrame = -1;
             if (_cells == 0) return;
             try
             {

@@ -2285,7 +2285,7 @@ namespace ForestOverlay.Modules
         {
             if (f == null || f.Pickups == null || f.Pickups.Count == 0 || f.Areas.Length == 0) yield break;
             float from = Time.realtimeSinceStartup;
-            bool seen = false;
+            float seen = -1f;
             while (Time.realtimeSinceStartup - from < 10f)
             {
                 yield return new WaitForSeconds(0.5f);
@@ -2293,12 +2293,15 @@ namespace ForestOverlay.Modules
                 int n = 0;
                 try { n = _keeper.SeenLate(); }
                 catch (Exception ex) { Ctx.Log.LogWarning("Savestate: watching for late pickups failed: " + ex.Message); yield break; }
-                // One pass for all that come on together.
-                if (n > 0) { seen = true; continue; }
-                if (seen) RemoveTakenPickups(f, true);
-                seen = false;
+                // One pass for all that come on together, 1 s after the
+                // first at most: sticks and rocks keep coming on around a
+                // runner who moves.
+                if (n > 0 && seen < 0f) seen = Time.realtimeSinceStartup;
+                if (seen < 0f || (n > 0 && Time.realtimeSinceStartup - seen < 0.9f)) continue;
+                RemoveTakenPickups(f, true);
+                seen = -1f;
             }
-            if (seen) RemoveTakenPickups(f, true);
+            if (seen >= 0f) RemoveTakenPickups(f, true);
         }
 
         // Reads the restore's search when there is one (PickupKeeper.Search).
