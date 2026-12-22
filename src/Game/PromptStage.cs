@@ -48,7 +48,7 @@ namespace ForestOverlay.Game
         private static Action<object, float> _fillAmount;
         private static Camera _hidden;
 
-        // The game's icons to copy, one of each name; found once.
+        // The game's icons to copy, of each name one with text and one without; found once.
         private static readonly List<Component> Models = new List<Component>();
 
         private readonly List<Copy> _copies = new List<Copy>();
@@ -57,8 +57,6 @@ namespace ForestOverlay.Game
         private ManualLogSource _log;
         private GameObject _root;
         private Camera _cam;
-        private float _longest;     // the longest any prompt with an end stood
-        private int _firstOpen;     // the first one without an end
         private string _said = "";
 
         // --- the game's own ---------------------------------------------------------
@@ -100,12 +98,6 @@ namespace ForestOverlay.Game
             FindModels();
             if (Models.Count == 0) { log.LogWarning("Replay prompts: not shown, the game has no icon to copy here."); return; }
             _set = set;
-            _longest = 0f;
-            _firstOpen = int.MaxValue;
-            for (int i = 0; i < set.Prompts.Count; i++)
-                if (set.Prompts[i].Until < float.MaxValue) _longest = Math.Max(_longest, set.Prompts[i].Until - set.Prompts[i].From);
-                else _firstOpen = Math.Min(_firstOpen, i);
-
             _root = new GameObject("ForestOverlay_Prompts");
             UnityEngine.Object.DontDestroyOnLoad(_root);
             _root.transform.position = Place;
@@ -132,18 +124,7 @@ namespace ForestOverlay.Game
         public void Show(float t, bool shown, Camera view)
         {
             if (_set == null || _cam == null) return;
-            int n = 0;
-            if (shown && view != null)
-            {
-                // Those that came before t, back to where the longest could still stand and
-                // the first of those that stood to the run's end.
-                for (int i = _set.FirstAfter(t) - 1; i >= 0 && n < MaxShown; i--)
-                {
-                    PromptTrack q = _set.Prompts[i];
-                    if (q.ShownAt(t)) _on[n++] = i;
-                    else if (t - q.From > _longest && i < _firstOpen) break;
-                }
-            }
+            int n = shown && view != null ? _set.ShownAt(t, _on) : 0;
             for (int i = 0; i < _copies.Count; i++)
             {
                 Copy c = _copies[i];
@@ -339,7 +320,7 @@ namespace ForestOverlay.Game
                     Component c = all[i] as Component;
                     if (c == null || c.gameObject.scene.IsValid() != (pass == 1)) continue;
                     bool known = false;
-                    for (int k = 0; k < Models.Count && !known; k++) known = PropSet.KindOf(Models[k].name) == PropSet.KindOf(c.name);
+                    for (int k = 0; k < Models.Count && !known; k++) known = PropSet.KindOf(Models[k].name) == PropSet.KindOf(c.name) && Has(Models[k], "_label") == Has(c, "_label");
                     if (!known) Models.Add(c);
                 }
         }

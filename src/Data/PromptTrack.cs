@@ -177,6 +177,31 @@ namespace ForestOverlay.Data
             return lo;
         }
 
+        private float _longest;                  // the longest any prompt with an end stood
+        private int _firstOpen, _measured = -1;  // the first one without an end; how many were looked at
+
+        /// The prompts up at t, the newest first, into `into`; how many.
+        public int ShownAt(float t, int[] into)
+        {
+            if (_measured != Prompts.Count)
+            {
+                _measured = Prompts.Count;
+                _longest = 0f;
+                _firstOpen = int.MaxValue;
+                for (int i = 0; i < Prompts.Count; i++)
+                    if (Prompts[i].Until < float.MaxValue) _longest = Math.Max(_longest, Prompts[i].Until - Prompts[i].From);
+                    else _firstOpen = Math.Min(_firstOpen, i);
+            }
+            int n = 0;
+            // Back to where the longest could still stand and the first of those that stood to the run's end.
+            for (int i = FirstAfter(t) - 1; i >= 0 && n < into.Length; i--)
+            {
+                if (Prompts[i].ShownAt(t)) into[n++] = i;
+                else if (t - Prompts[i].From > _longest && i < _firstOpen) break;
+            }
+            return n;
+        }
+
         // --- the lines -----------------------------------------------------------------
 
         public static bool IsLine(string first)

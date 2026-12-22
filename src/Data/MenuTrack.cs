@@ -23,7 +23,10 @@ namespace ForestOverlay.Data
     //   b  the book as it is read: <parts>:<hex>, a bit for each of its
     //      renderers in hierarchy order, on when it is drawn
     //   o  the open book from the runner's eyes: x,y,z,qx,qy,qz,qw
-    //   x  a text in the book: <its number>=<text>
+    //   x  a text in the book: <its number>=<text>, its line breaks as \n
+    //
+    // s, h, c and r count only while the view is Inventory, b and o only
+    // while it is Book.
     // ------------------------------------------------------------------
     public sealed class MenuTrack
     {
@@ -98,6 +101,38 @@ namespace ForestOverlay.Data
             return at < 0 ? "" : Of(what)[at].Value;
         }
 
+        // The places read once, not each frame of a replay.
+        private struct Held
+        {
+            public bool Ok;
+            public Vector3 P;
+            public Turn R;
+        }
+        private readonly List<Held> _held = new List<Held>();
+
+        /// Where the open book was at t. Between two places close in time it
+        /// goes evenly; after a longer stay it was where it was last.
+        public bool PlaceAt(float t, out Vector3 p, out Turn r)
+        {
+            List<Change> c = Of(Place);
+            for (int i = _held.Count; i < c.Count; i++)
+            {
+                Held h = new Held();
+                h.Ok = ReadPlace(c[i].Value, out h.P, out h.R);
+                h.R = h.R.Unit();
+                _held.Add(h);
+            }
+            int at = At(Place, t);
+            p = at >= 0 ? _held[at].P : Vector3.zero;
+            r = at >= 0 ? _held[at].R : Turn.None;
+            if (at < 0 || !_held[at].Ok) return false;
+            if (at + 1 >= c.Count || !_held[at + 1].Ok || c[at + 1].T - c[at].T > 0.25f || c[at + 1].T <= c[at].T) return true;
+            float f = (t - c[at].T) / (c[at + 1].T - c[at].T);
+            p = p + (_held[at + 1].P - p) * f;
+            r = Turn.Between(r, _held[at + 1].R, f).Unit();
+            return true;
+        }
+
         // --- the values --------------------------------------------------------------
 
         /// "<parts>:<hex>", the first part in the first digit's lowest bit.
@@ -112,6 +147,29 @@ namespace ForestOverlay.Data
                 sb.Append("0123456789abcdef"[d]);
             }
             return sb.ToString();
+        }
+
+        /// A text of the book as a value: a line of the file holds no line break.
+        public static string WordsText(int number, string text)
+        {
+            return number.ToString(CultureInfo.InvariantCulture) + "=" + (text ?? "").Replace("\\", "\\\\").Replace("\r", "").Replace("\n", "\\n");
+        }
+
+        public static bool ReadWords(string value, out int number, out string text)
+        {
+            text = "";
+            number = 0;
+            int eq = value != null ? value.IndexOf('=') : -1;
+            if (eq <= 0 || !int.TryParse(value.Substring(0, eq), NumberStyles.None, CultureInfo.InvariantCulture, out number)) return false;
+            StringBuilder sb = new StringBuilder(value.Length);
+            for (int i = eq + 1; i < value.Length; i++)
+            {
+                if (value[i] != '\\' || i + 1 >= value.Length) { sb.Append(value[i]); continue; }
+                i++;
+                sb.Append(value[i] == 'n' ? '\n' : value[i]);
+            }
+            text = sb.ToString();
+            return true;
         }
 
         /// False when the value is broken or is of another number of parts.

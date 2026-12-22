@@ -58,6 +58,7 @@ namespace ForestOverlay.Game
         private static bool[] _drawn = new bool[0];
         private static TextMesh[] _words = new TextMesh[0];
         private static string[] _wordsWere = new string[0];
+        private static string _bitsWere;
         private static bool _placed;
         private static Vector3 _p;
         private static Quaternion _q;
@@ -187,7 +188,7 @@ namespace ForestOverlay.Game
             {
                 set.Set(t, MenuTrack.View, view == _world ? "" : Name(view));
                 bool bag = view == _bag;
-                if (bag) ReadHover(set, t); else set.Set(t, MenuTrack.Hover, "");
+                if (bag) ReadHover(set, t); else ClearBag(set, t);
                 _open = view != _world;
                 if (!_open) { ClearBook(set, t); return; }
                 if (t < _next) return;
@@ -197,7 +198,10 @@ namespace ForestOverlay.Game
             }
             catch (Exception e)
             {
-                _off = true;   // not tried again each frame
+                _off = true;   // not tried again each frame; what was open does not stay open in the replay
+                set.Set(t, MenuTrack.View, "");
+                ClearBag(set, t);
+                ClearBook(set, t);
                 if (_log != null) _log.LogWarning("Replay menus: off, a reading failed: " + e.GetType().Name + ": " + e.Message);
             }
         }
@@ -271,7 +275,10 @@ namespace ForestOverlay.Game
                 _wordsWere = new string[_words.Length];
             }
             for (int i = 0; i < _parts.Length; i++) _drawn[i] = _parts[i] != null && _parts[i].enabled && _parts[i].gameObject.activeInHierarchy;
-            set.Set(t, MenuTrack.Book, MenuTrack.Bits(_drawn, _drawn.Length));
+            string bits = MenuTrack.Bits(_drawn, _drawn.Length);
+            if (bits != _bitsWere) _nextWords = 0f;   // another page: its numbers with it
+            _bitsWere = bits;
+            set.Set(t, MenuTrack.Book, bits);
             Camera eyes = Camera.main;
             if (eyes != null)
             {
@@ -294,8 +301,16 @@ namespace ForestOverlay.Game
                 string text = _words[i].text ?? "";
                 if (text == _wordsWere[i]) continue;
                 _wordsWere[i] = text;
-                set.Set(t, MenuTrack.Words, i.ToString(CultureInfo.InvariantCulture) + "=" + text);
+                set.Set(t, MenuTrack.Words, MenuTrack.WordsText(i, text));
             }
+        }
+
+        private static void ClearBag(MenuTrack set, float t)
+        {
+            set.Set(t, MenuTrack.Hover, "");
+            set.Set(t, MenuTrack.Storage, "");
+            set.Set(t, MenuTrack.Mat, "");
+            set.Set(t, MenuTrack.Recipe, "");
         }
 
         private static void ClearBook(MenuTrack set, float t)

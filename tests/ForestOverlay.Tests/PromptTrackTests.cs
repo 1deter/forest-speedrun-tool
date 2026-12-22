@@ -101,6 +101,23 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void OneUpAtTheRunsEndIsFoundBehindLaterOnes()
+        {
+            PromptSet set = new PromptSet();
+            PromptTrack a = Take(set, 1f);
+            Take(set, 10f);                       // to the run's end
+            PromptTrack c = Take(set, 12f);
+            set.Gone(a, 2f);
+            set.Gone(c, 13f);
+            int[] on = new int[4];
+            Assert.Equal(1, set.ShownAt(1.5f, on));
+            Assert.Equal(2, set.ShownAt(12.5f, on));
+            Assert.Equal(1, set.ShownAt(50f, on));
+            Assert.Equal(1, on[0]);
+            Assert.Equal(0, set.ShownAt(5f, on));
+        }
+
+        [Fact]
         public void FirstAfterFindsThePlaceInTime()
         {
             PromptSet set = new PromptSet();

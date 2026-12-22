@@ -94,6 +94,43 @@ namespace ForestOverlay.Tests
             Assert.False(MenuTrack.ReadPlace("1,2,3,4,5,6,NaN", out p, out r));
         }
 
+        [Theory]
+        [InlineData("Trees cut\n7\n")]
+        [InlineData("a \\n is no break")]
+        [InlineData("x=y")]
+        [InlineData("")]
+        public void ATextKeepsItsLinesThroughTheFile(string text)
+        {
+            MenuTrack m = new MenuTrack();
+            m.Set(1f, MenuTrack.Words, MenuTrack.WordsText(12, text));
+            MenuTrack b = AttemptFormat.Parse(AttemptFormat.Write(Run(m)).Split('\n')).Menus;
+            int n;
+            string back;
+            Assert.True(MenuTrack.ReadWords(b.ValueAt(MenuTrack.Words, 2f), out n, out back));
+            Assert.Equal(12, n);
+            Assert.Equal(text, back);
+        }
+
+        [Fact]
+        public void TheBookMovesEvenlyBetweenCloseKeysAndStaysAfterALongRest()
+        {
+            MenuTrack m = new MenuTrack();
+            m.Set(1f, MenuTrack.Place, MenuTrack.PlaceText(new Vector3(0f, 0f, 0f), Turn.None));
+            m.Set(1.2f, MenuTrack.Place, MenuTrack.PlaceText(new Vector3(0.2f, 0f, 0f), Turn.None));
+            m.Set(5f, MenuTrack.Place, MenuTrack.PlaceText(new Vector3(0.6f, 0f, 0f), Turn.None));
+            m.Set(6f, MenuTrack.Place, "");
+            Vector3 p;
+            Turn r;
+            Assert.False(m.PlaceAt(0.5f, out p, out r));
+            Assert.True(m.PlaceAt(1.1f, out p, out r));
+            Assert.Equal(0.1f, p.x, 3);
+            Assert.True(m.PlaceAt(4.9f, out p, out r));
+            Assert.Equal(0.2f, p.x, 3);
+            Assert.True(m.PlaceAt(5.95f, out p, out r));
+            Assert.Equal(0.6f, p.x, 3);
+            Assert.False(m.PlaceAt(6f, out p, out r));
+        }
+
         [Fact]
         public void BrokenLinesAreSkipped()
         {

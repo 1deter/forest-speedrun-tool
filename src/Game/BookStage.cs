@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Reflection;
 using BepInEx.Logging;
 using ForestOverlay.Data;
@@ -17,8 +16,8 @@ namespace ForestOverlay.Game
     // not touched.
     //
     // Not in it: the book while it opens and closes (the animated one in the
-    // hands), the page's bars and the map's cells, which show as the
-    // watcher's book has them.
+    // hands); the page's bars, the map's cells, pin and compass, a lit tab's
+    // colour and the page's lights show as the watcher's book has them.
     // ------------------------------------------------------------------
     public sealed class BookStage
     {
@@ -44,6 +43,7 @@ namespace ForestOverlay.Game
             // Under a switched-off parent none of its scripts wakes before it is gone.
             _book = (GameObject)UnityEngine.Object.Instantiate(book, _root.transform);
             _book.name = "ForestOverlay_BookCopy";
+            _book.transform.localScale = book.transform.lossyScale;   // still under the player until it was first opened
             // Its parts as the recorder counts them, before anything goes.
             _parts = _book.GetComponentsInChildren<Renderer>(true);
             _words = _book.GetComponentsInChildren<TextMesh>(true);
@@ -91,7 +91,7 @@ namespace ForestOverlay.Game
             if (bits.Length == 0) { Off(); return; }
             Vector3 p;
             Turn r;
-            if (!PlaceAt(t, out p, out r)) { Off(); return; }
+            if (!_set.PlaceAt(t, out p, out r)) { Off(); return; }
             if (at != _bits)
             {
                 _bits = at;
@@ -114,24 +114,6 @@ namespace ForestOverlay.Game
             if (!_root.activeSelf) _root.SetActive(true);
         }
 
-        // Between two places close in time it goes evenly; after a longer stay it was where it was last.
-        private bool PlaceAt(float t, out Vector3 p, out Turn r)
-        {
-            List<MenuTrack.Change> c = _set.Of(MenuTrack.Place);
-            int at = _set.At(MenuTrack.Place, t);
-            p = Vector3.zero;
-            r = Turn.None;
-            if (at < 0 || !MenuTrack.ReadPlace(c[at].Value, out p, out r)) return false;
-            r = r.Unit();
-            Vector3 q;
-            Turn s;
-            if (at + 1 >= c.Count || c[at + 1].T - c[at].T > 0.25f || !MenuTrack.ReadPlace(c[at + 1].Value, out q, out s)) return true;
-            float f = Mathf.Clamp01((t - c[at].T) / Mathf.Max(0.001f, c[at + 1].T - c[at].T));
-            p = Vector3.Lerp(p, q, f);
-            r = Turn.Between(r, s.Unit(), f).Unit();
-            return true;
-        }
-
         // The texts as they were at t: on from what is shown, from the start again after a jump back.
         private void Say(float t)
         {
@@ -140,11 +122,9 @@ namespace ForestOverlay.Game
             List<MenuTrack.Change> c = _set.Of(MenuTrack.Words);
             for (int i = at > _said ? _said + 1 : 0; i <= at; i++)
             {
-                string v = c[i].Value;
-                int eq = v.IndexOf('=');
                 int n;
-                if (eq > 0 && int.TryParse(v.Substring(0, eq), NumberStyles.None, CultureInfo.InvariantCulture, out n) && n < _words.Length && _words[n] != null)
-                    _words[n].text = v.Substring(eq + 1);
+                string text;
+                if (MenuTrack.ReadWords(c[i].Value, out n, out text) && n < _words.Length && _words[n] != null) _words[n].text = text;
             }
             _said = at;
         }
