@@ -340,15 +340,30 @@ def check_compare(base, headed):
             # Stepped while playing: the frame said is the one on screen.
             page.keyboard.press("Space")
             until("the videos did not play on", lambda v: all(x["state"] == 1 for x in v))
-            page.wait_for_timeout(700)
-            for _ in range(3):
-                page.locator(".cfacts .steps button").nth(2).click()
-            page.wait_for_timeout(100)   # drawn on the next frame
-            said = frame()
-            page.wait_for_timeout(900)
-            shown = int(videos()[0]["time"] * 60)
-            if said != shown or frame() != shown:
-                problems.append("stepped while playing: said frame %d, then %d, on screen %d" % (said, frame(), shown))
+            # ... and stepped right after PLAY, before the player has answered it.
+            for wait in (700, 30, 130, 200):
+                page.wait_for_timeout(wait)
+                for _ in range(3):
+                    page.locator(".cfacts .steps button").nth(2).click()
+                page.wait_for_timeout(100)   # drawn on the next frame
+                said = frame()
+                page.wait_for_timeout(900)
+                shown = int(videos()[0]["time"] * 60)
+                if said != shown or frame() != shown:
+                    problems.append("stepped %d ms into playing: said frame %d, then %d, on screen %d" % (wait, said, frame(), shown))
+                page.keyboard.press("Space")
+            # Lined up at a split: the videos go there and the bar says so.
+            page.goto(base + "/compare?a=plays-fine0~60~10000~~14000&b=stalls-once~60~20000~~25000&n=Cave", timeout=WAIT_PAGE * 1000)
+            page.wait_for_selector(".vid iframe >> nth=1")
+            page.wait_for_timeout(500)
+            until("the videos of a split did not show", lambda v: all(x["state"] == 2 and x["time"] >= 10 for x in v))
+            for pick, label, at in ((1, "From Cave", (14, 25)), (0, "From start", (10, 20))):
+                page.locator("[aria-controls=from]").click()
+                page.locator("#from button").nth(pick).click()
+                page.wait_for_timeout(600)
+                places, says = [x["time"] for x in videos()], page.text_content("[aria-controls=from]")
+                if says != label or any(abs(p - want) > 0.05 for p, want in zip(places, at)):
+                    problems.append("%s: the bar says %r, the videos stand at %s" % (label, says, places))
             # No starts yet, 60 and 30 fps: stepped together they keep their offset.
             page.goto(base + "/compare?a=plays-fine0~60&b=stalls-once~30", timeout=WAIT_PAGE * 1000)
             page.wait_for_selector(".vid iframe >> nth=1")

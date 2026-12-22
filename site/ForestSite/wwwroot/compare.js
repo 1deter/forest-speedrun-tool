@@ -71,7 +71,9 @@ class YtPlayer {
     this.state = -1; this.time = 0; this.at = performance.now(); this.rate = 1; this.duration = 0;
     this.heard = false; this.up = false; this.error = null; this.silent = false; this.hold = 0;
     this.first = 0; this.cueing = false; this.cueUntil = 0;
-    this.placed = false;   // asked to stand still at `time`: the clock does not run on until it has paused
+    // When it was asked to stand still at `time`, 0 = not. Until the next play the clock does
+    // not run on, whatever answers to earlier commands still come in.
+    this.placed = 0;
   }
   /// Shows the video, paused at t (seconds) once the player is up.
   load(id, t) {
@@ -109,6 +111,8 @@ class YtPlayer {
       this.heard = true; this.silent = false;
       for (const ev of ["onReady", "onStateChange", "onPlaybackRateChange", "onError"]) this.cmd("addEventListener", ev);
     }
+    // Playing long after it was placed: the viewer pressed play in the video itself.
+    if (this.placed && this.state === 1 && performance.now() - this.placed > 1500) { this.placed = 0; this.at = performance.now(); }
     const info = m.info;
     if (m.event === "onReady" && !this.up) {
       this.up = true;
@@ -135,7 +139,6 @@ class YtPlayer {
     if (s === this.state) return;
     const before = this.state;
     this.time = this.now(); this.at = performance.now(); this.state = s;
-    if (s === 2 || s === 0) this.placed = false;
     if (!this.cueing) return;
     // Cueing: paused once it played, then back to the exact frame.
     // (Not when it was blocked and the viewer pressed play much later. A slow
@@ -155,10 +158,10 @@ class YtPlayer {
     this.time = t; this.at = performance.now(); this.hold = this.at + 600;
     this.cmd("seekTo", t, true);
   }
-  play() { this.uncue(); this.placed = false; this.cmd("playVideo"); }
+  play() { this.uncue(); this.placed = 0; this.cmd("playVideo"); }
   pause() { this.uncue(); this.cmd("pauseVideo"); }
   /// Paused at t. A video that never played starts when it is sought, hence the second pause.
-  place(t) { this.pause(); this.seek(t); this.placed = this.state !== 2; if (this.state !== 2) this.cmd("pauseVideo"); }
+  place(t) { this.pause(); this.seek(t); this.placed = performance.now(); if (this.state !== 2) this.cmd("pauseVideo"); }
   setRate(r) { this.cmd("setPlaybackRate", r); }
 }
 
@@ -534,12 +537,12 @@ function comparePage() {
     R = Math.min(R, ...on.map(i => S[i].player.duration > 0 ? S[i].player.duration - r[i] : Infinity));
     const list = on.map(i => {
       const to = middle(S[i], r[i] + R), p = S[i].player;
-      const there = play ? Math.abs(p.now() - to) < PairSync.HOLD : cmpFrame(S[i], p.now()) === cmpFrame(S[i], to);
-      return { player: p, ref: r[i], to: p.state === 2 && there ? null : to };
+      const there = play && p.state === 2 && Math.abs(p.now() - to) < PairSync.HOLD;
+      return { player: p, ref: r[i], to: there ? null : to };
     });
     if (play) { sync.rate = c.speed; sync.start(list, performance.now()); return; }
     pauseAll();
-    for (const x of list) if (x.to !== null) x.player.place(x.to);
+    for (const x of list) x.player.place(x.to);
     settling = 0;
     c.places = S.map(s => s.player.now());
   }
@@ -563,6 +566,7 @@ function comparePage() {
   function lineUp(k, play) {
     if (!ready()) return;
     c.from = k;
+    drawMarks();
     const r = lined(k) || S.map((s, i) => live().includes(i) ? base(s) : null), first = live()[0];
     put(k < 0 ? 0 : cmpTime(S[first], S[first].marks[k]) - r[first], r, play);
   }
