@@ -246,7 +246,7 @@ namespace ForestOverlay.Modules
             bool live = editing || !Cursor.visible;
             if (_capturing) CaptureKey();
             TrackEditorClicks(editing);
-            if (!editing && ReplayInputs()) return;
+            if (ReplayInputs()) return;   // Edit HUD over a replay too: never the live keys (T-0971)
             // a key remap (Settings > KEY REMAPS) lights the key of the action it performs (T-1008)
             if (_controls == null) _controls = Host.Find<GameControlsModule>();
             bool extras = live && !editing && _controls != null && _controls.HasBindings;
