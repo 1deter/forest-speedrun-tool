@@ -234,6 +234,8 @@ namespace ForestOverlay.Data
         // than the longest gap between two readings (a 33 ms tick and a slow frame of 100 ms),
         // or a slow frame put the key after the stop and the copy ran ahead, then stood.
         private const float EarlyKey = 0.15f;
+        private const float FreezeMost = 0.5f;      // seconds: a longer gap between keys is no freeze
+        private const float FreezeSpeedCap = 30f;   // m/s (the boss ran 21.9)
         private const float JumpWindow = 0.15f;     // seconds of its own speed a step may be and still be eased
         private const float JumpSpeedCap = 20f;     // m/s: a teleport's "speed" does not make it a slide
 
@@ -259,20 +261,31 @@ namespace ForestOverlay.Data
             if (at + 1 < Pos.Count && t > Pos[at].T)
             {
                 float span = Pos[at + 1].T - Pos[at].T;
-                float over = Math.Min(span, SmoothOver);
-                float into = t - (Pos[at + 1].T - over);
-                if (over > 0f && into > 0f)
+                Vector3 step = Pos[at + 1].P - At(Pos[at], Pos[at + 1].T);
+                float small = 3f * ActorSet.PosThreshold;
+                // A step no bigger than its own speed explains is a change of speed
+                // between two readings (a stop, a start, a turn back, a slow frame): taken
+                // up evenly too, or the copy ran on at the old speed and made the whole
+                // difference up in one frame (PC 2026-12-22: 0.3 to 0.95 m).
+                float fast = Math.Min(JumpSpeedCap, Math.Max(Pos[at].V.magnitude, Pos[at + 1].V.magnitude));
+                float most = Math.Max(small, fast * JumpWindow);
+                bool eased = step.sqrMagnitude <= most * most;
+                // And over a freeze of the game while recording (no reading for 160 ms or
+                // more) the copy ran straight on and snapped back, the boss 0.8 to 4.6 m
+                // (the same day). So also when the second key, up to FreezeMost later, is
+                // somewhere the actor could have got to at the first key's speed, whichever
+                // way it turned. Anything else is a real jump (placed somewhere else; one
+                // that stood and is metres away): it stays a jump.
+                if (!eased && span <= FreezeMost)
                 {
-                    Vector3 step = Pos[at + 1].P - At(Pos[at], Pos[at + 1].T);
-                    // A step no bigger than its own speed explains is a change of speed
-                    // between two readings (a stop, a start, a turn back, a slow frame): taken
-                    // up evenly too, or the copy ran on at the old speed and made the whole
-                    // difference up in one frame (PC 2026-12-22: 0.3 to 0.95 m). A bigger one
-                    // is a real jump (placed somewhere else): it stays a jump.
-                    float fast = Math.Min(JumpSpeedCap, Math.Max(Pos[at].V.magnitude, Pos[at + 1].V.magnitude));
-                    float most = Math.Max(3f * ActorSet.PosThreshold, fast * JumpWindow);
-                    if (step.sqrMagnitude <= most * most)
-                        p += step * (into / over);
+                    float reach = Math.Min(FreezeSpeedCap, Pos[at].V.magnitude) * span + small;
+                    eased = (Pos[at + 1].P - Pos[at].P).sqrMagnitude <= reach * reach;
+                }
+                if (eased)
+                {
+                    float over = Math.Min(span, SmoothOver);
+                    float into = t - (Pos[at + 1].T - over);
+                    if (over > 0f && into > 0f) p += step * (into / over);
                 }
             }
             return true;
@@ -663,9 +676,10 @@ namespace ForestOverlay.Data
             return false;
         }
 
-        /// A run's text without its actors' lines (the panel breaks stay: a few
-        /// short lines). For an upload over the size limit: the run goes without
-        /// its enemies rather than not at all. The same text when it has none.
+        /// A run's text without what only its replay shows: its actors' lines,
+        /// its bodies', props' and sounds' (the panel breaks stay: a few short
+        /// lines). For an upload over the size limit: the run goes without them
+        /// rather than not at all. The same text when it has none.
         public static string StripActors(string text)
         {
             if (string.IsNullOrEmpty(text)) return text;
@@ -678,8 +692,13 @@ namespace ForestOverlay.Data
                 int bar = text.IndexOf('|', at);
                 int stop = end < 0 ? text.Length : end;
                 int len = (bar >= 0 && bar < stop ? bar : stop) - at;
-                // "x" and "x?" / "xfull": every actor line begins with x; "w" is a break.
-                bool actor = len >= 1 && len <= 5 && text[at] == 'x' && IsLine(text.Substring(at, len).TrimEnd('\r'));
+                bool actor = false;
+                if (len >= 1 && len <= 6 && (text[at] == 'x' || text[at] == 'o' || text[at] == 'y' || text[at] == 'c'))
+                {
+                    // "w", a break, is an actor line too, and stays.
+                    string first = text.Substring(at, len).TrimEnd('\r');
+                    actor = IsLine(first) || PropSet.IsLine(first) || SoundSet.IsLine(first) || BodySet.IsLine(first);
+                }
                 if (actor)
                 {
                     if (sb == null) { sb = new StringBuilder(text.Length); sb.Append(text, 0, at); }
@@ -718,12 +737,13 @@ namespace ForestOverlay.Data
                     AttemptFormat.AppendLayerState(sb, lk.S);
                     sb.Append(nl);
                 }
+                float[] size = new float[a.Anim.Floats.Length];
                 for (int k = 0; k < a.Anim.FloatKeys.Count; )
                 {
                     float t = a.Anim.FloatKeys[k].T;
                     sb.Append("xf|").Append(id).Append('|').Append(F(t));
                     for (; k < a.Anim.FloatKeys.Count && a.Anim.FloatKeys[k].T == t; k++)
-                        AttemptFormat.AppendFloatKey(sb, a.Anim.FloatKeys[k]);
+                        AppendMix(sb, a.Anim.FloatKeys[k], size);
                     sb.Append(nl);
                 }
                 for (int k = 0; k < a.Anim.YawKeys.Count; k++)
@@ -839,15 +859,31 @@ namespace ForestOverlay.Data
             }
         }
 
+        /// One float of an actor's animator (how much of each movement is mixed in) as `|<index>=<value>:<rate>`:
+        /// two decimals, one once the float has been past CoarseFrom (an angle), where the player's own arms keep
+        /// three (AttemptFormat.AppendFloatKey). At most 0.7 % of a float's size off, a third of FloatTol, and a
+        /// packed fight is an eighth smaller. Nothing else of an actor is rounded (author, 2026-12-22, T-1230).
+        private static void AppendMix(StringBuilder sb, AnimFloatKey k, float[] size)
+        {
+            bool known = k.Index >= 0 && k.Index < size.Length;
+            if (known) size[k.Index] = Math.Max(size[k.Index], Math.Abs(k.Value));
+            bool coarse = known && size[k.Index] > CoarseFrom;
+            sb.Append('|').Append(k.Index.ToString(CultureInfo.InvariantCulture))
+              .Append('=').Append(Mix(k.Value, coarse)).Append(':').Append(Mix(k.Rate, coarse));
+        }
+
+        private const float CoarseFrom = 20f;
+
+        private static string Mix(float v, bool coarse)
+        {
+            float r = (float)(Math.Round(v * (coarse ? 10d : 100d)) / (coarse ? 10d : 100d)) + 0f;   // + 0: never "-0.00"
+            return r.ToString(coarse ? "F1" : "F2", CultureInfo.InvariantCulture);
+        }
+
         private static string F(float v) { return v.ToString("F3", CultureInfo.InvariantCulture); }
         private static string F2(float v) { return v.ToString("F2", CultureInfo.InvariantCulture); }
         private static string F1(float v) { return v.ToString("F1", CultureInfo.InvariantCulture); }
 
-        private static float P(string s)
-        {
-            float v;
-            float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v);
-            return v;
-        }
+        private static float P(string s) { return AttemptFormat.P(s); }
     }
 }

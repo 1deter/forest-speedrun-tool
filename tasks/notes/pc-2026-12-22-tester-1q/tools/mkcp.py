@@ -1,0 +1,2 @@
+from ax import *
+p=pos(); print(R(["call BepInEx_Manager OverlayPlugin._host._modules[practice].Reload","set BepInEx_Manager OverlayPlugin._host._modules[practicerun]._cpCapture.Value true","set static:Cheats GodMode true","select zzcp","restart zzcp","wait 5"])[-300:]); key("11",.3); time.sleep(4); R(["tp 120 88 -735","wait 4"]); S("mkcp",w=960); R(["tp 428 79 -4","wait 3"]); print("\n".join(x[:200] for x in log(p,"heckpoint|finished|actors|xception|not timed")))

@@ -1,0 +1,27 @@
+== stand frames 123 speed 0.00..0.00
+char_LeftFoot right -0.397..-0.391 up -2.114..-2.109 fwd -0.259..-0.252
+char_LeftToeBase right -0.430..-0.428 up -2.312..-2.311 fwd 0.098..0.103
+char_RightFoot right 0.406..0.411 up -2.115..-2.114 fwd -0.200..-0.191
+char_RightToeBase right 0.457..0.462 up -2.312..-2.309 fwd 0.154..0.166
+char_LeftHand right -0.912..-0.870 up 0.002..0.015 fwd -0.097..-0.040
+char_Head right -0.034..-0.030 up 1.807..1.812 fwd -0.141..-0.112
+char_RightHand right 0.851..0.881 up 0.046..0.062 fwd -0.070..-0.009
+capsule r 0.660 h 4.700 c (0.000, 0.000, 0.000) on True scale (1.0, 1.0, 1.0); 
+== crouch frames 75 speed 0.00..0.00
+char_LeftFoot right -0.399..-0.397 up -2.122..-2.121 fwd -0.302..-0.299
+char_LeftToeBase right -0.427..-0.422 up -2.312..-2.312 fwd 0.059..0.062
+char_RightFoot right 0.280..0.284 up -2.015..-2.011 fwd -0.540..-0.533
+char_RightToeBase right 0.451..0.456 up -2.311..-2.311 fwd -0.315..-0.312
+char_LeftHand right -0.958..-0.919 up -1.299..-1.286 fwd -0.254..-0.223
+char_Head right -0.020..0.001 up 0.367..0.376 fwd 0.105..0.126
+char_RightHand right 0.994..1.014 up -1.169..-1.158 fwd -0.482..-0.452
+capsule r 0.660 h 3.000 c (0.000, -0.850, 0.000) on True scale (1.0, 1.0, 1.0); 
+== sprint frames 123 speed 0.00..13.11
+char_LeftFoot right -0.398..-0.100 up -2.156..-1.164 fwd -2.180..0.123
+char_LeftToeBase right -0.430..-0.111 up -2.353..-1.484 fwd -2.251..0.512
+char_RightFoot right 0.168..0.406 up -2.149..-1.197 fwd -2.028..0.136
+char_RightToeBase right 0.188..0.457 up -2.409..-1.465 fwd -2.278..0.533
+char_LeftHand right -0.919..-0.419 up -0.070..0.315 fwd -0.894..0.134
+char_Head right -0.048..0.002 up 1.589..1.802 fwd -0.457..-0.087
+char_RightHand right 0.535..0.893 up -0.037..0.380 fwd -0.878..-0.074
+capsule r 0.660 h 4.700 c (0.000, 0.000, 0.000) on True scale (1.0, 1.0, 1.0); 

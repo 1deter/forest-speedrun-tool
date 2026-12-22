@@ -1,0 +1,8 @@
+[segment]
+id       = zzcab
+name     = zz cabin
+category = zz
+spawn    = -486.37 82.91 21.77 60.00 0.00
+start    = event first-input
+end      = zone -470.00 80.00 60.00 3.00
+split    = Finish

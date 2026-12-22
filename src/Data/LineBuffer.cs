@@ -48,6 +48,11 @@ namespace ForestOverlay.Data
         /// the new ones.
         public int SourceCount;
 
+        /// The terrain's height under a point (NaN: unknown), read once per
+        /// kept point: a point whose feet sank into it is raised so the line
+        /// stays over it (GhostBody.OverGround, T-1149). Null: as recorded.
+        public Func<Vector3, float> Ground;
+
         public LineBuffer() : this(DefaultSpacing) { }
 
         public LineBuffer(float minSpacing)
@@ -73,6 +78,7 @@ namespace ForestOverlay.Data
         public void Append(Vector3 p, float t, float speed)
         {
             if (Count > 0 && (p - Points[Count - 1]).sqrMagnitude < _minSpacingSqr) return;
+            if (Ground != null) p.y = GhostBody.OverGround(p.y, Ground(p));
 
             if (Count == Points.Length)
             {

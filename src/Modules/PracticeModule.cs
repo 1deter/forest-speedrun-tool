@@ -511,7 +511,8 @@ namespace ForestOverlay.Modules
             Segment edited = _zoneEditor != null ? _zoneEditor.EditedSegment : null;
             bool editing = edited != null;
             if (editing) { s = edited; running = false; }
-            if ((_zoneMode == ZoneMode.Off && !editing) || s == null || !s.IsTimed)
+            // Timing off: the spot is plain and has no zones to show (T-1252).
+            if ((_zoneMode == ZoneMode.Off && !editing) || s == null || !s.IsTimed || !Host.FeatureShown(ForestOverlay.Data.Feature.Timing))
             {
                 _preview.Show = false;
                 _preview.Count = 0;

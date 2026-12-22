@@ -65,7 +65,7 @@ namespace ForestOverlay.Tests
         {
             Assert.Equal("https://x.test/api/spots/s-1/ab%2Bc%3D/board.txt", SiteBoard.Url("https://x.test/", "s-1", "ab+c="));
             Assert.Equal("https://x.test/api/spots/s-1/ab/board.txt?runner=r-1", SiteBoard.Url("https://x.test/", "s-1", "ab", "r-1"));
-            Assert.Equal("https://x.test/api/runs/42/file", SiteBoard.RunFileUrl("https://x.test", 42));
+            Assert.Equal("https://x.test/api/runs/42/file?packed=1", SiteBoard.RunFileUrl("https://x.test", 42));
         }
     }
 }

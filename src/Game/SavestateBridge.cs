@@ -2562,6 +2562,17 @@ namespace ForestOverlay.Game
             }
             if (busyFor >= 0.05f) sb.Append(" - hands busy ").Append(busyFor.ToString("0.0")).Append(" s first");
             if (failure != null) sb.Append(" | failed: ").Append(failure);
+            // An accepted Equip is not yet an item in the hand: taking it out is animated in
+            // game time. Whoever waits for this job to stop time (the first-move wait,
+            // T-1179: PC 2026-12-22, lighter and axe not in the hands through the wait after
+            // a surface Full load, back 3 s into the run) gets it only once that has run:
+            // half a second in which time ran, then until the hands are free (3 s at most).
+            float landFrom = Core.RanClock.Now;
+            while (Core.RanClock.Now - landFrom < 0.5f || (HandsBusy() && Core.RanClock.Now - landFrom < 3f))
+            {
+                yield return null;
+                if (stale()) yield break;
+            }
             done(sb.ToString());
         }
 

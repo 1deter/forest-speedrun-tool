@@ -55,7 +55,7 @@ namespace ForestOverlay.Modules
         private void Apply()
         {
             // a freecam view: locked with it in a run (RunCategory "freecam")
-            bool want = _hideCfg.Value && !Ctx.Run.Locks("freecam");
+            bool want = _hideCfg.Value && Host.FeatureShown(Feature) && !Ctx.Run.Locks("freecam");
             if (want)
             {
                 bool first = !_on;
@@ -71,6 +71,11 @@ namespace ForestOverlay.Modules
                 _on = false;
                 Ctx.Log.LogInfo("Black boxes: shown again (" + CaveBlockers.Show() + ").");
             }
+        }
+
+        public override void FeatureTurnedOff(ForestOverlay.Data.Feature f)
+        {
+            if (f == Feature) Apply();   // at once, not on the throttle (T-1252)
         }
 
         public override void Shutdown()
