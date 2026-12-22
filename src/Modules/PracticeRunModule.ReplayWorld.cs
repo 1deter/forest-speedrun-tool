@@ -155,14 +155,18 @@ namespace ForestOverlay.Modules
 
         /// From the WATCH click until the camera is on, in a game (T-1143; PC tester: Esc in the first
         /// 0.08 s opened the pause menu, and the replay began when it closed): the mode counts as on
-        /// (ModeOn), so the game's Esc opens no pause menu (Game/PauseMenuEntry, ModeEsc.Hides).
-        private bool WatchOnItsWay { get { return WatchLoading && !_watchCancelled && !PlayerRef.AtTitleScreen; } }
+        /// (ModeOn), so the game's Esc opens no pause menu (Game/PauseMenuEntry, ModeEsc.Hides) - a
+        /// cancelled one too, until its restore lands. The HUD column hides as in the replay.
+        private bool WatchOnItsWay { get { return WatchLoading && !PlayerRef.AtTitleScreen; } }
 
         /// Esc then cancels the WATCH: the start's restore still lands, then the runner goes back
-        /// where they stood, with no replay.
+        /// where they stood, with no replay. The key read itself, not ModeEscDown: that one skips the
+        /// frame after a window was open, which is the WATCH click's (checker); read in Update,
+        /// before the window's own Esc, so an Esc that closes the overlay is not taken here.
         private void TickWatchPending()
         {
-            if (!WatchOnItsWay || Host == null || Host.AnyPanelOpen() || !Host.ModeEscDown()) return;
+            if (!WatchOnItsWay || _watchCancelled || Host == null || Host.AnyPanelOpen() || MenuClose.PauseMenuOpen()) return;
+            if (!Input.GetKeyDown(KeyCode.Escape)) return;
             _watchCancelled = true;
             SetCamStatus("Replay cancelled.");
             Ctx.Log.LogInfo("Replay camera: cancelled by Esc while the start loads.");

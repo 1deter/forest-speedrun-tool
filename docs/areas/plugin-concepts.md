@@ -473,7 +473,8 @@ concept before changing its feature. Where the code lives:
   world restore*): WATCH and the replay key are refused while a timed run is
   going. WATCH of a spot with a start state restores it first, as RESTART
   does, then the camera comes on; Esc before it is on cancels the WATCH (no
-  pause menu; the runner is put back once the restore lands, T-1143). While it plays, the world follows the ghost
+  pause menu; the runner is put back once the restore lands, T-1143; the
+  HUD column hides from the click, as in the replay). While it plays, the world follows the ghost
   by switching the cave state from the run's recorded `cave-enter` /
   `cave-exit` events (not by the hidden player riding along, which does not
   trigger the cave doors), and an endgame entry loads the lab; the timer
