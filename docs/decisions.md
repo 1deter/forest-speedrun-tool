@@ -2443,6 +2443,9 @@ questions; the author answered them on cards on 2026-12-21:
 - Defaults taken (no card): a replay never starts an official run; at the
   title, a replay with no spot asks the runner to load a game first; a
   new-game run's replay loads a fresh game under the cover.
+- Built (T-0975): the cave state follows the recorded cave events; riding
+  the hidden player through the doors does not switch caves (live,
+  2026-12-22).
 
 ## Timed spot sounds (author, 2026-12-21, project thread decision card)
 

@@ -279,14 +279,6 @@ namespace ForestOverlay.Game
             _rideWasDirty = false;
         }
 
-        /// The overlay is switching the cave state itself: the changes of the
-        /// next 2 frames are taken as the baseline and raise nothing, so no
-        /// run, recording or split sees them (T-0975). Call again for as long
-        /// as it goes on.
-        public void QuietCaves() { _quietCavesUntil = Time.frameCount + 2; }
-
-        private int _quietCavesUntil = -1;
-
         private void PollCave()
         {
             if (_areaInfo == null || _cave == null) return;
@@ -304,7 +296,6 @@ namespace ForestOverlay.Game
                 return;
             }
             if (now == _lastCave) return;
-            if (Time.frameCount <= _quietCavesUntil) { _lastCave = now; return; }
 
             string was = _lastCave;
             _lastCave = now;

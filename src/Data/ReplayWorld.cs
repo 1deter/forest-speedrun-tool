@@ -40,44 +40,57 @@ namespace ForestOverlay.Data
     // switch follows ~2.5 s later, on the entry animation. The replay
     // switches at the event's time, which is close enough.
     // ------------------------------------------------------------------
-    public static class ReplayWorld
+    public sealed class ReplayWorld
     {
         /// A captured-areas line that says the lab was loaded: what
         /// EndgameLoader.EnsureLoaded takes (Data/CapturedAreas reads it).
         public const string LabAreas = "| scenes: " + CapturedAreas.StreamingScene;
 
+        // Where the last call left off, so a frame reads only the events
+        // since: the scan starts over only for a seek back, another track
+        // or another start.
+        private IList<RunEvent> _events;
+        private int _next;
+        private float _at;
+        private CaveState _start, _cave;
+        private bool _lab;
+
+        /// The run has entered the endgame by the time last asked for: the
+        /// lab is needed.
+        public bool LabNeeded { get { return _lab; } }
+
+        /// Events read by the last call to At (the tests check the cursor).
+        public int Read { get; private set; }
+
         /// The cave state at time `t`: `start` (the world's at time 0) moved
         /// on by every cave-enter / cave-exit up to then. An entry into a
         /// cave the label does not name changes nothing.
-        public static CaveState CaveAt(IList<RunEvent> events, float t, CaveState start)
+        public CaveState At(IList<RunEvent> events, float t, CaveState start)
         {
-            CaveState state = start;
-            if (events == null) return state;
-            for (int i = 0; i < events.Count; i++)   // time order
+            if (!ReferenceEquals(events, _events) || t < _at || !start.Same(_start))
             {
-                RunEvent e = events[i];
+                _events = events;
+                _start = _cave = start;
+                _lab = false;
+                _next = 0;
+            }
+            _at = t;
+            Read = 0;
+            if (events == null) return _cave;
+            for (; _next < events.Count; _next++)   // time order
+            {
+                RunEvent e = events[_next];
                 if (e.T > t) break;
-                if (e.Kind == EventNames.CaveExit) state = CaveState.Surface;
+                Read++;
+                if (e.Kind == EventNames.CaveExit) _cave = CaveState.Surface;
                 else if (e.Kind == EventNames.CaveEnter)
                 {
                     string id = EventNames.CaveIdOf(e.Detail);
-                    if (id != null) state = new CaveState(true, id);
+                    if (id != null) _cave = new CaveState(true, id);
                 }
+                else if (e.Kind == RunAudit.Endgame && e.Detail == BusEvents.EndgameEnteredText) _lab = true;
             }
-            return state;
-        }
-
-        /// The run has entered the endgame by time `t`: the lab is needed.
-        public static bool LabNeededBy(IList<RunEvent> events, float t)
-        {
-            if (events == null) return false;
-            for (int i = 0; i < events.Count; i++)
-            {
-                RunEvent e = events[i];
-                if (e.T > t) break;
-                if (e.Kind == RunAudit.Endgame && e.Detail == BusEvents.EndgameEnteredText) return true;
-            }
-            return false;
+            return _cave;
         }
     }
 }

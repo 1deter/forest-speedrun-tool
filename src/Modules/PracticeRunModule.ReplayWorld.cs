@@ -9,10 +9,12 @@ namespace ForestOverlay.Modules
     // The world around a replay (T-0975; docs/decisions.md *Replay world
     // restore*). WATCH of a spot's run restores the spot's start first, as
     // RESTART does, and turns the camera on once that is done. While it
-    // plays, the cave state follows the run's cave events and an endgame
-    // entry loads the lab. When it ends the runner is put back where they
-    // stood. A run with no spot, or a spot with no start state, plays in the
-    // world as it is, as before.
+    // plays, the cave state is switched from the run's recorded cave events
+    // (not by the hidden player riding along: that does not trigger the
+    // cave doors) and an endgame entry loads the lab. When it ends the
+    // runner is put back where they stood, and armed again if they were. A
+    // run with no spot, or a spot with no start state, plays in the world as
+    // it is, as before. Refused while a timed run is going.
     // ------------------------------------------------------------------
     public sealed partial class PracticeRunModule
     {
@@ -36,6 +38,10 @@ namespace ForestOverlay.Modules
         private bool _worldFollows;       // the start was restored: the run's caves and lab follow
         private bool _labAsked;
         private CaveState _startCave, _appliedCave;
+        private readonly ReplayWorld _world = new ReplayWorld();
+        private Segment _armedBefore;     // the spot that was armed at WATCH, else null
+        private ArmSource _armSourceBefore;
+        private int _quietUntil = -1;     // SuspendTriggers until this frame (the put-back's cave switch)
 
         private bool WatchLoading { get { return _watchPending && Time.realtimeSinceStartup < _watchPendingUntil; } }
 
@@ -59,7 +65,13 @@ namespace ForestOverlay.Modules
             }
 
             if (!CanRestoreFor(take)) { PutRunnerBack(); return false; }
-            if (!_placeKept) { _before = _practice.HerePlace(); _placeKept = true; }
+            if (!_placeKept)
+            {
+                _before = _practice.HerePlace();
+                _armedBefore = _timer.Run.Recorder.State == RunRecorder.RunState.Armed ? _timer.Segment : null;
+                _armSourceBefore = _timer.ArmSource;
+                _placeKept = true;
+            }
             Attempt compared = take ? null : _timer.ReferenceAttempt;
             int seq = ++_watchSeq;
             _watchPending = true;
@@ -75,8 +87,7 @@ namespace ForestOverlay.Modules
             return _camOn || _watchPending;
         }
 
-        /// Everything that can refuse, asked before the world is touched. A timed run going does not:
-        /// the restore ends it, as RESTART does.
+        /// Everything that can refuse, asked before the world is touched.
         private bool CanRestoreFor(bool take)
         {
             if (Ctx.Run.Refuse("replaycam", "the replay camera")) { SetCamStatus(Ctx.Run.RefusedText("The replay camera")); return false; }
@@ -92,6 +103,7 @@ namespace ForestOverlay.Modules
                 if (_timer.Segment == null) { CamRefused("No timed segment - Go to one in the Practice tab first.", "no timed spot, go to one first"); return false; }
                 if (_timer.ReferenceAttempt == null || _timer.ReferenceAttempt.Samples.Count < 2) { CamRefused("No comparison run to watch - finish a run of this segment first (or pick another Compare to).", "no comparison run yet"); return false; }
             }
+            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { CamRefused("A run is going - finish or abort it first.", "a run is going, finish or abort it first"); return false; }
             if (!Ctx.Player.Found || Camera.main == null) { SetCamStatus("No player yet."); return false; }
             if (DrawTarget.FreeCam != null) { SetCamStatus("Switch the freecam off first."); return false; }
             if (_practice.ReplayStartBusy) { SetCamStatus("A savestate action is still running."); return false; }
@@ -134,18 +146,17 @@ namespace ForestOverlay.Modules
         /// Every frame of the replay: the caves and the lab as the run had them at this time.
         private void FollowWorld(Attempt src)
         {
-            if (Ctx.WorldEvents != null) Ctx.WorldEvents.QuietCaves();
             // Not while the playhead is dragged: each switch is a long frame, so one when it is let go.
             if (!_worldFollows || _barScrub) return;
 
-            CaveState want = ReplayWorld.CaveAt(src.Events, _clock.T, _startCave);
+            CaveState want = _world.At(src.Events, _clock.T, _startCave);
             if (!want.Same(_appliedCave))
             {
                 _appliedCave = want;
                 Ctx.Log.LogInfo("Replay camera: cave switch at " + _clock.T.ToString("0.00") + " s to " + want.Describe() + " - " +
                                 _practice.SwitchCave(want) + ".");
             }
-            if (!_labAsked && ReplayWorld.LabNeededBy(src.Events, _clock.T))
+            if (!_labAsked && _world.LabNeeded)
             {
                 _labAsked = true;
                 string note = EndgameLoader.EnsureLoaded(ReplayWorld.LabAreas);
@@ -163,8 +174,24 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("Replay camera: not put back - " + (Ctx.Run.Active ? "run mode" : "no player") + ".");
                 return;
             }
-            if (Ctx.WorldEvents != null) Ctx.WorldEvents.QuietCaves();
+            // The cave switch below is read next frame, with the camera already
+            // off: the timer drops events a little longer.
+            _quietUntil = Time.frameCount + 2;
             Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(_before) + ".");
+            ArmAgain();
+        }
+
+        /// Armed before WATCH: armed again as RESTART arms (PlaceAtSpot, and the
+        /// wait for the first input where the start is that), without its
+        /// teleport. Wherever they stood: an armed runner has not crossed the
+        /// start yet, and arming takes where they are now as the start
+        /// trigger's first look, so nothing fires from being put back.
+        private void ArmAgain()
+        {
+            Segment s = _armedBefore;
+            _armedBefore = null;
+            if (s == null) return;
+            if (_timer.PlaceAtSpot(s, _armSourceBefore, "replay ended")) BeginRestartHold("start", false);
         }
 
         /// A restart, a Go or a run start moves the runner itself: the replay ends where it is and a

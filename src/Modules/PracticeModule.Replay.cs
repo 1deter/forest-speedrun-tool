@@ -26,8 +26,9 @@ namespace ForestOverlay.Modules
 
         /// Why a replay of `s` plays in the world as it is, or null when the
         /// spot's start can be restored first. A run spot's start is the
-        /// game's own save and loading it starts a run, which a replay never
-        /// does.
+        /// game's own save, loaded by the game's own load: not built yet,
+        /// T-1080 (decisions.md *Replay world restore*: a fresh game under
+        /// the cover).
         public string NoReplayStart(Segment s)
         {
             if (s == null) return "no spot";
@@ -38,9 +39,9 @@ namespace ForestOverlay.Modules
 
         public bool ReplayStartBusy { get { return _savestates != null && _savestates.Busy; } }
 
-        /// Restores `s`'s start state as RESTART does (a run going is kept as
-        /// unfinished); no teleport, so nothing is armed. `done` as
-        /// SavestateModule.RestoreStartState's.
+        /// Restores `s`'s start state as RESTART does; no teleport, so nothing
+        /// is armed (the replay arms again at its end). Refused by the caller
+        /// while a run is going. `done` as SavestateModule.RestoreStartState's.
         public void RestoreForReplay(Segment s, Action<string> done)
         {
             if (Host != null && Host.AnyPanelOpen()) Host.CloseAllToGame();

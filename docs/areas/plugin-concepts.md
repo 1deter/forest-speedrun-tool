@@ -432,16 +432,19 @@ concept before changing its feature. Where the code lives:
   leaves it. Paint is no mode: the crosshair is a dot in the paint colour
   while its key is held; PAINT FULL is a notice whose key opens Settings.
   **A replay restores the world it ran in** (T-0975; decisions.md *Replay
-  world restore*): WATCH of a spot with a start state restores it first, as
-  RESTART does (a run going is kept as unfinished; nothing is armed), then
-  the camera comes on. While it plays, the cave state follows the run's
-  `cave-enter` / `cave-exit` events and an endgame entry loads the lab; no
-  cave events are raised meanwhile. A replay switches at the event's time
-  (the Take press; the game's own switch is ~2.5 s later). When it ends the
-  runner is put back where they stood at WATCH (not after a load, a restart,
-  a Go, practice off or run mode). A recording with no spot, a spot with no
-  start state and a run spot (its start loads the game's save) play in the
-  world as it is.
+  world restore*): WATCH and the replay key are refused while a timed run is
+  going. WATCH of a spot with a start state restores it first, as RESTART
+  does, then the camera comes on. While it plays, the world follows the ghost
+  by switching the cave state from the run's recorded `cave-enter` /
+  `cave-exit` events (not by the hidden player riding along, which does not
+  trigger the cave doors), and an endgame entry loads the lab; the timer
+  reads no events meanwhile. A replay switches at the event's time (the Take
+  press; the game's own switch is ~2.5 s later). When it ends the runner is
+  put back where they stood at WATCH, and a spot that was armed is armed
+  again (not after a load, a restart, a Go, practice off or run mode). Only
+  the place goes back: the inventory, stats and time of day of the restored
+  start stay. A recording with no spot, a spot with no start state and a run
+  spot (its start loads the game's save; T-1080) play in the world as it is.
   A replay (mock rp / ra / rc / rf / rn; `PracticeRunModule.ReplayBar`):
   keyboard first, no bar buttons - the timeline with the checkpoints and
   the actions as marks (repeats merged with a count, `Data/ReplayActions`),
