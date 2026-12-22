@@ -11,7 +11,8 @@ using UnityEngine;
 namespace ForestOverlay.Game
 {
     // ------------------------------------------------------------------
-    // Reads the cannibals near the player and the endgame boss for the run
+    // Reads the cannibals near the player, the endgame boss and the
+    // animals near the player (T-1151, the section *animals* below) for the run
     // recorder (T-1074; Data/ActorTrack, docs/decisions.md *Replays:
     // enemies, animals, the boss and breakables*). Read-only: nothing on a
     // cannibal is set, sent or called - a live run's enemies behave as
@@ -627,7 +628,8 @@ namespace ForestOverlay.Game
                 {
                     Renderer r = rs[i];
                     if (!Shown(r) || r is ParticleSystemRenderer || r is TrailRenderer) continue;
-                    // The quad that bends the grass under a body is no part of its look.
+                    // The quad that bends the grass under a body is no part of its look (a cannibal's
+                    // "AFS Grass Displacement", an animal's: PC 2026-12-22, never visible on a live one).
                     if (s.Keys[i].IndexOf("isplacement", StringComparison.Ordinal) >= 0) continue;
                     if (shown > 0) _sb.Append(',');
                     _sb.Append(s.Keys[i]).Append('=');

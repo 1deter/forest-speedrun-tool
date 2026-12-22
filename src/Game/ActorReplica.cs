@@ -26,7 +26,8 @@ namespace ForestOverlay.Game
     // particles and lights: a copy shows a body only).
     //
     // PLACED as the recording read it: the root carries the position, the
-    // animator's object the yaw. POSED like ArmsReplica.PoseLayers, with
+    // animator's object the yaw; an animal's animator object carries both
+    // (its live root lags and does not turn). POSED like ArmsReplica.PoseLayers, with
     // the fade in normalized time by the copy's own state length read at
     // speed 1 (an enemy's animator runs at 1.2, and a fade in recorded
     // seconds was up to 43 cm off).
