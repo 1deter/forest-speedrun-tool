@@ -4,10 +4,8 @@ One checkout drives one game. A second checkout (a worktree) aimed at a second c
 git-ignored file `.forest-root` in its top folder, written by scripts/game-copy.py:
 
     C:\\ForestCopies\\2
-    slot=4
 
-Line 1 is the game folder; `slot=N` is the save slot the e2e suite loads there (default 1), so two games
-never write the same one. The file beats FOREST_ROOT: that is a User variable, the same in every session.
+The file beats FOREST_ROOT: that is a User variable, the same in every session.
 With no file every tool works on the author's install, as before. tools/BridgeMcp (GameInstall.cs),
 bridge.sh and deploy.ps1 read the same file.
 """
@@ -17,7 +15,8 @@ import re
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 FILE = ".forest-root"
 DEFAULT = r"G:\SteamLibrary\steamapps\common\The Forest"
-COPY_MARKER = "forest-test-copy.txt"  # in a copy's game folder: holds its number
+COPY_MARKER = "forest-test-copy.txt"  # in a copy's game folder: its number, then `product=<its name>`
+PRODUCT = "TheForest"  # Unity's product name: names the save folder, the options' registry key, the window
 
 
 def user_env(name):
@@ -34,22 +33,35 @@ def user_env(name):
 
 
 def read_file(checkout=ROOT):
-    """(game folder, slot) of the checkout's .forest-root; (None, None) without one."""
+    """The game folder the checkout's .forest-root names, or None."""
     try:
         with open(os.path.join(checkout, FILE), encoding="utf-8-sig") as f:
-            lines = [l.strip() for l in f if l.strip()]
+            return next((l.strip() for l in f if l.strip()), None)
     except OSError:
-        return None, None
-    slot = next((int(m.group(1)) for m in (re.match(r"slot\s*=\s*(\d+)$", l) for l in lines) if m), None)
-    return (lines[0] if lines else None), slot
+        return None
 
 
 def game_root(checkout=ROOT):
-    return read_file(checkout)[0] or user_env("FOREST_ROOT") or DEFAULT
+    return read_file(checkout) or user_env("FOREST_ROOT") or DEFAULT
 
 
-def slot(checkout=ROOT):
-    return read_file(checkout)[1] or 1
+def own_product(root):
+    """The product name a copy was given (game-copy.py), or None: it still shares the author's saves."""
+    try:
+        with open(os.path.join(root, COPY_MARKER), encoding="utf-8-sig") as f:
+            m = re.search(r"^product=(\S+)$", f.read(), re.M)
+    except OSError:
+        return None
+    return m.group(1) if m else None
+
+
+def product(root):
+    return own_product(root) or PRODUCT
+
+
+def saves_dir(root):
+    """Where this install keeps its saves: LocalLow/SKS/<product name>."""
+    return os.path.join(os.path.expanduser("~"), "AppData", "LocalLow", "SKS", product(root))
 
 
 def copy_number(root):

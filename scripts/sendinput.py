@@ -22,9 +22,9 @@ import sys
 import time
 from ctypes import wintypes
 
-from game_root import game_pids, game_root
+from game_root import game_pids, game_root, product
 
-GAME_TITLE = "TheForest"
+GAME_TITLE = product(game_root())  # a test copy's window has its own name (T-1064)
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 
@@ -57,7 +57,7 @@ KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE = 0x0002, 0x0008
 
 
 def game_focused():
-    # This checkout's game: with two running, both windows have the same title (T-0641).
+    # This checkout's game, never another copy's (T-0641).
     hwnd = user32.GetForegroundWindow()
     buf = ctypes.create_unicode_buffer(256)
     user32.GetWindowTextW(hwnd, buf, 256)
