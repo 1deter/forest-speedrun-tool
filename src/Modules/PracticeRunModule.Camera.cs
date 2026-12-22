@@ -237,6 +237,7 @@ namespace ForestOverlay.Modules
             _replayCam.End();
             PlayerBodyHide.Show();   // every way out, before a frame of play
             _runnerHidLogged = false;
+            GameHudLines.Show();
             if (Ctx.Replay != null) Ctx.Replay.On = false;
             HideFigure();   // kept for the next run while it is wanted (WarmFigure)
             _camSource = null;
@@ -332,8 +333,10 @@ namespace ForestOverlay.Modules
                 if (GameActions.ReplayHeld == null) StartReplayKeys(src);   // the actions were not read yet
                 _keysCache.Seek(src.Keys, _clock.T);   // every frame: the input overlay reads it
             }
+            HoldUnharmed();
             FollowWorld(src);
             HideRunner();
+            if (GameHudLines.Hide()) Ctx.Log.LogInfo("Replay camera: the game's bottom-left lines off screen.");
 
             GhostPose g;
             if (!ReplayCamera.PoseAt(src, _clock.T, _ghostYaw, out g)) return;
@@ -377,6 +380,16 @@ namespace ForestOverlay.Modules
             UpdateLines();
             UpdateReplay();
             RefreshCameraText();
+        }
+
+        private DeathModule _deaths;
+
+        /// Nobody watching gets hurt (T-1100): noclip's hold, asked every frame the camera is on; the
+        /// runner's own god mode is back when the asking stops, however the replay ended.
+        private void HoldUnharmed()
+        {
+            if (_deaths == null && Host != null) _deaths = Host.Find<DeathModule>();
+            if (_deaths != null) _deaths.HoldGodMode();
         }
 
         private bool _runnerHidLogged;

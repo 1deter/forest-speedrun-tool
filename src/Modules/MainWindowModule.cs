@@ -66,6 +66,7 @@ namespace ForestOverlay.Modules
             _pauseEntry.Install(OverlayPlugin.PluginGuid);
             Game.MenuShield.Install(ctx.Log, OverlayPlugin.PluginGuid);
             Game.CursorShield.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            ctx.Notice.TabsTop = () => PanelOpen && _fullscreenNow && !BoxAloneNow ? MenuFrame.TabsTextTop(Screen.height) : 0f;   // T-1131
         }
 
         public override void Tick()

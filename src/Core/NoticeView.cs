@@ -20,7 +20,7 @@ namespace ForestOverlay.Core
     {
         private const int WindowId = 59_999;
         // The mock's sizes at 1080 px high.
-        private const float Top = 34f, RowH = 44f, Pad = 20f, Gap = 16f, Edge = 6f, Between = 6f, MaxW = 1150f, PadY = 11f;
+        private const float RowH = 44f, Pad = 20f, Gap = 16f, Edge = 6f, Between = 6f, MaxW = 1150f, PadY = 11f;
         private const int WhatPx = 20, WhyPx = 18, CapPx = 14, SentencePx = 18;
         private static readonly Color Strip = new Color(0f, 0f, 0f, 0.78f);
         private static readonly Color Red = new Color(235f / 255f, 80f / 255f, 60f / 255f, 1f);
@@ -74,7 +74,8 @@ namespace ForestOverlay.Core
             }
             if (_n == 0) return;
             if (_fn == null) _fn = DrawWindow;
-            float x = Mathf.Round((Screen.width - _winW) * 0.5f), y = Mathf.Round(Top * _s);
+            float x = Mathf.Round((Screen.width - _winW) * 0.5f);
+            float y = NoticePlace.Y(Screen.height, _winH, _notice.TabsTop != null ? _notice.TabsTop() : 0f);
             GUI.Window(WindowId, new Rect(x, y, _winW, _winH), _fn, GUIContent.none, GUIStyle.none);
             GUI.BringWindowToFront(WindowId);
         }
@@ -216,8 +217,8 @@ namespace ForestOverlay.Core
             if (_what != null && Screen.height == _forH && ReferenceEquals(font, _font)) return;
             _forH = Screen.height;
             _font = font;
-            // Never under 85 % of the mock: grey stays 15 px+ at 768 high (decisions.md, I-0164).
-            _s = Mathf.Max(0.85f, Screen.height / 1080f);
+            // Never under 85 % of the mock: grey stays 15 px+ at 768 high (NoticePlace.Scale).
+            _s = NoticePlace.Scale(Screen.height);
             if (_strip == null)
             {
                 _strip = Solid(Strip);

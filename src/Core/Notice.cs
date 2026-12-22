@@ -46,6 +46,10 @@ namespace ForestOverlay.Core
             _stack.Restart(Time.unscaledTime);
         }
 
+        /// Where the open menu's tab names begin, in screen pixels (0 = no menu up): set by
+        /// the window module; the notices stay clear of it (Data/NoticePlace).
+        public Func<float> TabsTop;
+
         /// A sentence, drawn as it is, for `seconds` (no short form).
         public void Show(string text, float seconds)
         {

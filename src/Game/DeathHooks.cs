@@ -90,7 +90,7 @@ namespace ForestOverlay.Game
         public static Action Forgotten;
 
         /// Noclip is flying the player (the practice file's DeathModule sets it each frame): the two ways to
-        /// die that never ask Cheats.GodMode, a fall trigger's Fell and a shark's bite, do nothing.
+        /// die that never ask Cheats.GodMode, a fall trigger's Fell and a shark's bite, do nothing (noclip, a replay).
         public static bool Unharmed;
 
         private static ManualLogSource _log;
