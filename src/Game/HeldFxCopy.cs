@@ -170,19 +170,20 @@ namespace ForestOverlay.Game
                 f.Min = HeldFx.Number(found[i], min, min0);
                 f.Max = HeldFx.Number(found[i], max, max0);
                 f.Speed = HeldFx.Number(found[i], speed, speed0);
-                f.Seed = SeedOf(live, found[i]);
+                f.Seed = SeedOf(found[i]);
                 _flicker.Add(f);
             }
         }
 
-        /// By the item and the light's place on it, not by the order the copies were made in:
-        /// every viewing of a run shows the same.
-        private static float SeedOf(Transform live, Component script)
+        /// By the names of the live light and what it hangs on: not by the order the copies were
+        /// made in, nor by whether the item was copied with the body (in the hand) or alone.
+        private static float SeedOf(Component script)
         {
-            return HeldFxTrack.Seed(live.name + "/" + HeldFx.Path(live, script.transform));
+            Transform t = script.transform;
+            return HeldFxTrack.Seed(t.parent == null ? t.name : t.parent.name + "/" + t.name);
         }
 
-        // FlickerRedLight (live on a held bomb's Point light, 2026-12-22; IL, 2026-12-23): range =
+        // FlickerRedLight (live on a held bomb's Point light, 2026-12-22; IL): range =
         // Random.Range(LightMinRange, LightMaxRange) every FlickerSpeed seconds. By its name: it is
         // in Assembly-UnityScript, where GameBridge does not look.
         private void Jumping(Transform live, Transform copy)
@@ -206,7 +207,7 @@ namespace ForestOverlay.Game
                 f.Speed = Convert.ToSingle(speed.GetValue(found[i]));
                 f.Whole = min.FieldType == typeof(int) && max.FieldType == typeof(int);
                 f.Jumps = true;
-                f.Seed = SeedOf(live, found[i]);
+                f.Seed = SeedOf(found[i]);
                 _flicker.Add(f);
             }
         }

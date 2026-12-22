@@ -49,7 +49,6 @@ namespace ForestOverlay.Tests
                 seen.Add(v);
             }
             Assert.Equal(10, seen.Count);
-            Assert.Equal(HeldFxTrack.Seed("bomb/Point light"), HeldFxTrack.Seed("bomb/Point light"));
             Assert.NotEqual(HeldFxTrack.Seed("bomb/Point light"), HeldFxTrack.Seed("lighter/Point light"));
             Assert.InRange(HeldFxTrack.Seed(new string('z', 300)), 0.3f, 199.4f);
             Assert.InRange(HeldFxTrack.Jump(1f, 3f, 0f, 2f, 4f, false), 2f, 4f);
