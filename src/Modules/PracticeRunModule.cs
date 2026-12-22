@@ -230,7 +230,7 @@ namespace ForestOverlay.Modules
         /// its spot) - and no replay flies the view.
         private void OnLeavingSpot()
         {
-            if (_camOn) EndReplayCamera("Go to");
+            LeaveReplayToTheRunner("Go to");   // stays where the tool takes them: no put back (T-0975)
             _timer.PlaceAtSpot(null, ArmSource.None, "Go to");
             _timer.Status = IdleStatus;
         }
