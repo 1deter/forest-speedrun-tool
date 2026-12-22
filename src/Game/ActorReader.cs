@@ -439,13 +439,17 @@ namespace ForestOverlay.Game
         private Func<object, object> _birdCtrl, _myBirds, _geese;
         private Type _gooseCtrlType;
         private UnityEngine.Object[] _gooseCtrls;
-        private int _gooseScenes = -1;   // _sceneEvents at the search: a scene loaded or unloaded since = search again
-        // Scenes loaded or unloaded this launch. The reader's own count (the practice file's
-        // SceneCache is not in the run file); static and never taken off: it only counts.
-        private static int _sceneEvents;
+        private int _gooseScenes = -1;   // _levelLoads at the search: a level loaded since = search again
+        // Levels loaded this launch: whole-scene loads only (LoadSceneMode.Single). The
+        // streamed scenes at a cave door load additively, 4 going in and 4 coming out, and
+        // must not search (15-25 ms each, in an official run too). Static and never taken
+        // off: it only counts.
+        private static int _levelLoads;
         private static bool _sceneHooked;
-        private static void OnSceneLoaded(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode m) { _sceneEvents++; }
-        private static void OnSceneUnloaded(UnityEngine.SceneManagement.Scene s) { _sceneEvents++; }
+        private static void OnSceneLoaded(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode m)
+        {
+            if (m == UnityEngine.SceneManagement.LoadSceneMode.Single) _levelLoads++;
+        }
         private bool _airBound;
 
         private void Air(Vector3 player)
@@ -505,16 +509,15 @@ namespace ForestOverlay.Game
                 {
                     // The flocks' controllers are scene objects with no list of their own. A
                     // search of the scene costs 15-25 ms in this game even when it finds
-                    // nothing (gotcha 11): once, and again only after a scene loaded or
-                    // unloaded (counted by the scene events, so also between runs, when this
-                    // reader is not asked), never on a timer. None found = no geese until then.
+                    // nothing (gotcha 11): once, and again only after a whole level loaded
+                    // (counted by the scene event, so also between runs, when this reader
+                    // is not asked), never on a timer. None found = no geese until then.
                     if (!_sceneHooked)
                     {
                         _sceneHooked = true;
                         UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
-                        UnityEngine.SceneManagement.SceneManager.sceneUnloaded += OnSceneUnloaded;
                     }
-                    int scenes = _sceneEvents;
+                    int scenes = _levelLoads;
                     if (_gooseCtrls == null || scenes != _gooseScenes)
                     {
                         _gooseScenes = scenes;
