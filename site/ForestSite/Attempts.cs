@@ -1078,6 +1078,19 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     public static string PlayedDifficulty(RunReport r) =>
         PlaneSites.Difficulty(r.NewGameDifficulty) ?? PlaneSites.Difficulty(r.Difficulty) ?? "";
 
+    /// The receipt's lines in today's words (T-1303: a log judged before says real
+    /// times), worked out again from what the site kept. The stored verdict stands:
+    /// where a judgement now would give another one, its own lines stay with it.
+    private string[] Receipt(string id, AttemptRow row, AttemptChain.Replay replay)
+    {
+        if (replay.Error == null && row.LogMs is long at)
+        {
+            var (verdict, why) = Judge(replay, row.Nonce, row.IssuedMs ?? 0, Checkpoints(id), at);
+            if (verdict == row.Verdict) return why.ToArray();
+        }
+        return Lines(row.Why);
+    }
+
     private Judged JudgedLog(string id, AttemptRow row)
     {
         lock (_judged)
@@ -1093,7 +1106,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         var parsed = RunReport.Parse(report);
         var allowed = Allowed();
         var cat = CategoryOf(parsed);
-        string[] why = Lines(row.Why);
+        string[] why = Receipt(id, row, replay);
         var moves = MoveNotes(replay.Moves, cat).Select(m => new
         {
             kind = m.Kind, label = m.Label, realMs = m.RealMs, timerMs = TimerAt(replay, m.RealMs), detail = m.Detail,

@@ -953,9 +953,10 @@ section**, apart from the runners' spots.
   `AttemptTests.Implausible_*`): the site's own checks of the log, a third
   part of the verdict beside the receipt and the report. Each finding is
   **amber** with the run's timer at that moment (`Attempts.At`, T-1303; the
-  receipt's findings too), in `why` (the upload's answer
+  receipt's findings too: its lines are worked out again at each read, the
+  stored verdict stands), in `why` (the upload's answer
   too) and in the view's `checks` (`[{realMs, text}]`; the attempt page's
-  *Checks on the log*, an ok line when empty; an amber with checks heads
+  THE LOG under MODERATOR DETAILS, ok lines when empty; an amber with checks heads
   the page *Needs a look* instead of *Partly checked*). `Overall` counts
   them even for a category without the anti-splice codes, so no client or
   category turns them off; computed from the stored log at every

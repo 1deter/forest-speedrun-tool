@@ -215,6 +215,7 @@ function moderatorBlock(a, id) {
     f.details && f.details.length ? el("div", { class: "quiet" }, f.details.map(d => el("div", null, d))) : null])];
   if (a.report) {
     const text = el("pre", { class: "report", tabindex: "0" }, a.report);
+    text.addEventListener("keydown", e => { if (e.key.startsWith("Arrow")) e.stopPropagation(); });   // they scroll it, not the replay
     ran.push(opener("The game's report", "act lite sm", text, "report"), text);
   }
   const mod = el("div", { class: "mod" }, [

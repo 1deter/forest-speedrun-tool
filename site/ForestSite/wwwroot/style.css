@@ -290,7 +290,6 @@ body.fs > :not(.fsview) { display: none; }
 .fsview:focus { outline: none; }
 .fsmap .mapnote { bottom: 130px; }   /* over the bar and its keys */
 .fsmap { position: absolute; inset: 0; background: #0b1114; }
-.fsmap .mapnote { bottom: 130px; }   /* over the bar */
 .fstop { position: absolute; left: 24px; right: 24px; top: 16px; display: flex; align-items: baseline; gap: 32px; }
 .fst { font-size: 22px; font-weight: 500; text-transform: uppercase; }
 .fstop .x { display: block; margin-left: auto; }

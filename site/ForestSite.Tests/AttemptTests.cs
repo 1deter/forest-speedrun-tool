@@ -1746,6 +1746,37 @@ public sealed class AttemptTests : IDisposable
     }
 
     [Fact]
+    public void View_AReceiptStoredWithRealTimes_IsWordedAgain_TheStoredVerdictStands()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            long now = Issued;
+            var store = new Store(dir);
+            var a = new Attempts(store, dir, () => now, new Categories(store, () => now));
+            string nonce = JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(a.Start(Runner, AId(1), "any", "").Body))!["nonce"]!.GetValue<string>();
+            // The timer starts 10 s in; no checkpoint reaches the site for the whole 5:10.
+            var c = new AttemptChain();
+            c.Header(AId(1), Runner, "Runner", "test", "any", "", "h", "seed", DateTime.UtcNow);
+            c.Nonce(300, nonce);
+            for (long ms = 1000; ms <= 310_000; ms += 1000) c.Step(ms, ms >= 10_000 ? ms - 10_000 : -1, true, 0, 0, 0);
+            c.End(310_000, "finished", 300_000);
+            now += 311_000;
+            Assert.Equal(200, a.Log(Runner, AId(1), c.Text).Status);
+
+            string[] Shown() => JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(
+                new Attempts(store, dir, () => now, new Categories(store, () => now)).View(AId(1))))!["recording"]!["why"]!.AsArray().Select(w => (string)w!).ToArray();
+            const string old = "No checkpoint reached the site during 0:00-5:10 - checked by the video's codes only.";
+            store.Update("UPDATE attempts SET why = $w WHERE id = $id", ("$w", old), ("$id", AId(1)));
+            Assert.Equal(old.Replace("5:10", "5:00"), Assert.Single(Shown()));
+            // A verdict that a judgement now would not give keeps the lines it was given with.
+            store.Update("UPDATE attempts SET verdict = 'red', why = 'An old rule.' WHERE id = $id", ("$id", AId(1)));
+            Assert.Equal("An old rule.", Assert.Single(Shown()));
+        }
+        finally { Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools(); try { Directory.Delete(dir, true); } catch (IOException) { } }
+    }
+
+    [Fact]
     public void SegmentsOf_ASplitOutOfOrder_HasNone_AndTheNextCountsFromTheLatest()
     {
         Assert.Equal(new long[] { 100, 200, -1, 400 }, Attempts.SegmentsOf(new long[] { 100, 300, 50, 700 }));
