@@ -1,0 +1,81 @@
+using ForestOverlay.Data;
+using UnityEngine;
+using Xunit;
+
+namespace ForestOverlay.Tests
+{
+    /// The game's cards over the inventory in a run (Data/UiTrack, T-1281).
+    public class UiTrackTests
+    {
+        private static UiState Text(string text, float x)
+        {
+            return new UiState { Text = text, Pic = "", W = 120, H = 24, P = new Vector3(x, -3.5f, 0f), Sx = 1f, Sy = 0.5f, Color = 0xffee0080 };
+        }
+
+        [Fact]
+        public void ACardComesBackAsItWasDrawn()
+        {
+            UiTrack u = new UiTrack();
+            Assert.True(u.Empty);
+            int title = u.Add(UiTrack.Item, 0xabcdef01u), bar = u.Add(UiTrack.Item, 7u), arrow = u.Add(UiTrack.Cursor, 9u);
+            string words = "Meat \\ 50% | 2 lines\nfresh";
+            u.Place(1f, UiTrack.Item, new Vector3(-0.25f, 0.125f, 2f));
+            u.Draw(1f, title, Text(words, 10f));
+            u.Draw(1f, bar, new UiState { Pic = "bar", Fill = 0.75f, Sx = 1f, Sy = 1f });
+            u.Draw(1.5f, title, Text(words, 10f));   // the same: nothing
+            u.Hide(2f, title);
+            u.Hide(2f, bar);
+            u.Hide(2.1f, title);
+            u.Draw(3f, title, Text("Stick", 10f));
+            u.Draw(4f, title, Text(words, 10f));     // seen before: no new state
+            u.Draw(1f, arrow, new UiState());
+            Assert.Equal(4, u.States.Count);
+
+            Attempt a = new Attempt { AnchorLabel = "x", Ui = u };
+            a.Samples.Add(new RunSample());
+            string file = AttemptFormat.Write(a);
+            UiTrack r = AttemptFormat.Parse(file.Split('\n')).Ui;
+            Assert.Equal(-1, r.StateAt(title, 0.9f));
+            UiState s = r.States[r.StateAt(title, 1.2f)];
+            Assert.Equal(words, s.Text);
+            Assert.Equal(new Vector3(10f, -3.5f, 0f).x, s.P.x);
+            Assert.Equal(0xffee0080u, s.Color);
+            Assert.Equal(24, s.H);
+            Assert.Equal(0.75f, r.States[r.StateAt(bar, 1.9f)].Fill);
+            Assert.Equal(-1, r.StateAt(title, 2.5f));
+            Assert.Equal("Stick", r.States[r.StateAt(title, 3.5f)].Text);
+            Assert.Equal(words, r.States[r.StateAt(title, 99f)].Text);
+            Vector3 p;
+            Assert.False(r.PlaceAt(UiTrack.Item, 0.5f, out p));
+            Assert.True(r.PlaceAt(UiTrack.Item, 5f, out p));
+            Assert.Equal(0.125f, p.y);
+            Assert.True(r.Has(UiTrack.Cursor));
+            Assert.False(r.Has(UiTrack.Clothes));
+            Attempt plain = new Attempt { AnchorLabel = "x" };
+            plain.Samples.Add(new RunSample());
+            Assert.Equal(file, AttemptFormat.Write(AttemptFormat.Parse(file.Split('\n'))));
+            Assert.Equal(AttemptFormat.Write(plain), ActorSet.StripActors(file));
+            foreach (string n in new[] { "u", "uw", "us", "up" })
+            {
+                Assert.True(UiTrack.IsLine(n));
+                Assert.False(ActorSet.IsLine(n) || PropSet.IsLine(n) || SoundSet.IsLine(n) || BodySet.IsLine(n) || PromptSet.IsLine(n) || MenuTrack.IsLine(n) || BagTrack.IsLine(n));
+            }
+        }
+
+        [Fact]
+        public void BrokenLinesAreSkipped()
+        {
+            UiTrack u = new UiTrack();
+            foreach (string l in new[]
+            {
+                "uw|1|0|a", "uw|0|0|zz", "uw|0|0|a", "us|0|t|p|1|1|1|0|0|0|1|1", "us|1|t|p|1|1|1|0|0|0|1|1|ff", "us|0|t|p|1|1|1|0|0|0|1|1|ff",
+                "u|1|3|0", "u|x|0|0", "u|2|0|0", "u|1|0|", "u|3|0|9", "up|1|9|0|0|0", "up|1|0|a|0|0", "up|1|0|1|2|3"
+            }) u.Parse(l.Split('|'));
+            Assert.Single(u.Widgets);
+            Assert.Single(u.States);
+            Assert.Equal(0, u.StateAt(0, 2f));
+            Assert.Equal(-1, u.StateAt(0, 3f));   // a state the file does not hold
+            Assert.Equal(3, u.Count);
+        }
+    }
+}

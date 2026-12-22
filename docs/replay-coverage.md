@@ -68,9 +68,9 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Interaction prompts and the hold bar | in first person, not seen in game yet | n/a | n/a | those inside the game's HUD (build, repair) are not recorded (**nobody**); *Bombs* (T-1192) |
 | The survival book: open, page | in first person with the runner's cursor, not seen in game yet; opening and closing it shows no book | closed, page kept | closed, page kept | *Bombs* (T-1193) |
 | Found entries, ticks and numbers in the book | in first person, not seen in game yet | yes | yes | the bars and the map's cells are the watcher's (**nobody**) |
-| Inventory: open, the mat, the item under the cursor | the game's own inventory with the runner's items, hovers, mat and cursor, in first person, not seen in game yet; the card at the hovered item is missing | closed | closed | *Bombs* (T-1194) |
+| Inventory: open, the mat, the item under the cursor | the game's own inventory with the runner's items, hovers, mat and cursor, and the card at the hovered item, in first person, not seen in game yet | closed | closed | *Bombs* (T-1277, T-1281) |
 | Notes, pictures, tapes looked at | no | ? | ? | *World*; a 100% run is full of them |
-| Pause menu | a marker | closed | closed | |
+| Pause menu | a marker; the cursor and clicks are recorded, not shown | closed | closed | |
 | The game's messages (item taken, "can't carry any more", GATHER ...) | hidden | partly | yes | **nobody** |
 
 ## Living things

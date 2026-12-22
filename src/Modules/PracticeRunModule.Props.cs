@@ -88,13 +88,13 @@ namespace ForestOverlay.Modules
             if (_replayBookCfg.Value && src.Menus != null && !src.Menus.Empty)
             {
                 _bookFor = src;
-                try { _book.Set(src.Menus, Ctx.Log); }
+                try { _book.Set(src.Menus, src.Ui, Ctx.Log); }
                 catch (System.Exception e) { StopReplayBook("setting it up failed", e); }
             }
             if (_replayBagCfg.Value && src.Bag != null && !src.Bag.Empty)
             {
                 _bagFor = src;
-                try { _bag.Set(src.Bag, src.Menus, Ctx.Log); }
+                try { _bag.Set(src.Bag, src.Menus, src.Ui, Ctx.Log); }
                 catch (System.Exception e) { StopReplayBag("setting it up failed", e); }
             }
             if (_replaySoundsCfg.Value && src.Sounds != null && !src.Sounds.Empty)

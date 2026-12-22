@@ -102,7 +102,7 @@ namespace ForestOverlay.Game
             }
             bool opened = !_open;
             _open = true;
-            if (!ReferenceEquals(bag, _bag)) First(bag);
+            if (!ReferenceEquals(bag, _bag)) First(bag, t);
             if (opened || t >= _nextScan) Scan(t);
             if (opened)
             {
@@ -137,8 +137,9 @@ namespace ForestOverlay.Game
         }
 
         // The first time this inventory is seen: every part with its number.
-        private static void First(GameObject bag)
+        private static void First(GameObject bag, float t)
         {
+            for (int i = 0; i < Parts.Count; i++) if (Parts[i].Track != null) _set.Look(t, Parts[i].Track, "");   // a level load: those are gone
             _bag = bag;
             Parts.Clear();
             Known.Clear();
@@ -203,7 +204,12 @@ namespace ForestOverlay.Game
             if (first)
             {
                 p.Track = _set.Add(p.Path, BagTree.MeshName(BagTree.MeshOf(p.R)));
-                if (p.Track == null) { _off = true; return; }   // the run holds no more
+                if (p.Track == null)   // the run holds no more
+                {
+                    _off = true;
+                    if (_log != null) _log.LogWarning("Replay inventory: off, a run held " + BagTrack.MaxParts + " parts.");
+                    return;
+                }
             }
             Material m = p.R.sharedMaterial;
             if (!ReferenceEquals(m, p.Mat) || string.IsNullOrEmpty(p.Mats))

@@ -218,6 +218,9 @@ namespace ForestOverlay.Data
         /// runs from before, and for one that never opened it.
         public BagTrack Bag;
 
+        /// The game's cards over the inventory (T-1281; see UiTrack). Null as Bag.
+        public UiTrack Ui;
+
         /// The game's actions held, as changes (T-0344; see KeyTrack). Null
         /// for runs recorded before it (or when the actions were not readable).
         public KeyTrack Keys;
@@ -521,6 +524,14 @@ namespace ForestOverlay.Data
             if (State != RunState.Running || Current == null) return null;
             if (Current.Bag == null) Current.Bag = new BagTrack();
             return Current.Bag;
+        }
+
+        /// What the running run's cards showed, made at the first use; null when no run is going.
+        public UiTrack Ui()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Ui == null) Current.Ui = new UiTrack();
+            return Current.Ui;
         }
 
         /// The running run's menus, made at the first use; null when no run is going.

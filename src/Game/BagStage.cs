@@ -27,7 +27,7 @@ namespace ForestOverlay.Game
     // THE CAMERA is a copy of the inventory's with its picture effects, the
     // scripts that take part in drawing (OnRenderImage), and no other.
     //
-    // Not in it: the card with an item's name and numbers.
+    // THE CARDS with an item's name and numbers: Game/UiStage.
     // ------------------------------------------------------------------
     public sealed class BagStage
     {
@@ -45,6 +45,7 @@ namespace ForestOverlay.Game
         }
 
         private readonly CursorStage _cursor = new CursorStage();
+        private readonly UiStage _cards = new UiStage();
         private readonly List<Shown> _parts = new List<Shown>();
         private readonly Dictionary<string, Material[]> _dress = new Dictionary<string, Material[]>();
         private ManualLogSource _log;
@@ -53,7 +54,7 @@ namespace ForestOverlay.Game
         private BagTrack _set;
         private MenuTrack _menus;
 
-        public void Set(BagTrack set, MenuTrack menus, ManualLogSource log)
+        public void Set(BagTrack set, MenuTrack menus, UiTrack cards, ManualLogSource log)
         {
             Clear();
             if (set == null || set.Empty || menus == null) return;
@@ -80,9 +81,11 @@ namespace ForestOverlay.Game
             int missing = Parts(set);
             string none = null;
             if (menus.Of(MenuTrack.Cursor).Count > 0)
-                try { none = _cursor.Set("GuiCamC", 1f); }
+                try { none = _cursor.Set("GuiCamC", 1f, cards); }
                 catch (Exception e) { _cursor.Clear(); none = e.GetType().Name + ": " + e.Message; }
             if (none != null) log.LogWarning("Replay inventory: the runner's cursor is not shown, " + none + ".");
+            try { _cards.Set(cards, log); }
+            catch (Exception e) { _cards.Clear(); log.LogWarning("Replay cards: not shown, " + e.GetType().Name + ": " + e.Message); }
             _set = set;
             _menus = menus;
             log.LogInfo("Replay inventory: copy made in " + ((Time.realtimeSinceStartup - began) * 1000f).ToString("F0") + " ms, " + _parts.Count + " of " + set.Parts.Count +
@@ -259,6 +262,7 @@ namespace ForestOverlay.Game
                 for (int i = 0; i < _parts.Count; i++) Draw(_parts[i], t);
             if (_root.activeSelf != open) _root.SetActive(open);
             _cursor.Show(_menus, t, open);
+            _cards.Show(t, open);
         }
 
         private void Draw(Shown s, float t)
@@ -314,6 +318,7 @@ namespace ForestOverlay.Game
             if (_root != null) UnityEngine.Object.Destroy(_root);
             _root = _bag = null;
             _cursor.Clear();
+            _cards.Clear();
             _parts.Clear();
             _dress.Clear();
             _own = null;

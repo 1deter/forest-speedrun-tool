@@ -3161,7 +3161,10 @@ only near the runner. **Build choices of the thread, open to change:**
   models before a camera of its own (T-1277, `Data/BagTrack`, `Game/BagStage`):
   the run keeps what was drawn, in which materials and where, not why, so
   upgrades, rot and shine need no rule of their own; the watcher's own
-  inventory, view and time are never used.
+  inventory, view and time are never used. The cards over it (T-1281,
+  `Data/UiTrack`) are kept the same way, piece by piece with their finished
+  texts, in the runner's language: the game makes them from its own amounts
+  and wear, which in a replay are the watcher's.
 - **One recorder for every sound** (T-1196, `Data/SoundTrack`): the game's
   own start of a sound, by its event name and place, whoever makes it. Not
   kept: music, wind, water and birds (the watcher's world makes them), menu

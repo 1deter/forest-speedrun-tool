@@ -52,6 +52,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/BookStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/CursorStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BagStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/UiStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SoundStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ArmsReplica.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FigureLook.cs" />

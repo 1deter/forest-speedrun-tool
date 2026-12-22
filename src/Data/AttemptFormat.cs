@@ -477,6 +477,11 @@ namespace ForestOverlay.Data
                 if (a.Bag == null) a.Bag = new BagTrack();
                 a.Bag.Parse(p);
             }
+            else if (UiTrack.IsLine(p[0]))
+            {
+                if (a.Ui == null) a.Ui = new UiTrack();
+                a.Ui.Parse(p);
+            }
             else if (p[0] == "s" && p.Length >= 6)
             {
                 RunSample s;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using ForestOverlay.Data;
 using UnityEngine;
@@ -20,12 +21,15 @@ namespace ForestOverlay.Game
         private Transform _sprite;
         private Camera _cam;
         private float _depth;
+        private UiTrack _set;
+        private readonly List<Behaviour> _pictures = new List<Behaviour>();
+        private readonly List<int> _numbers = new List<int>();   // of each in _set; -1 = the run never drew it
 
         /// `camera` is the field of the game's camera that draws it, `depth` how
         /// far before that VirtualCursor.LateUpdate puts it (IL: BookCam 3 in the
         /// book, GuiCamC 1 in the bag): as far here, so it is as large.
         /// Null when it stands ready, else why there is none.
-        public string Set(string camera, float depth)
+        public string Set(string camera, float depth, UiTrack pictures)
         {
             Clear();
             _depth = depth;
@@ -52,6 +56,22 @@ namespace ForestOverlay.Game
             _sprite.localRotation = Quaternion.identity;
             _sprite.localScale = model.lossyScale;
             go.SetActive(true);
+            // Which of its pictures it is (arrow, hand) the run says, where it holds that.
+            _set = pictures != null && pictures.Has(UiTrack.Cursor) ? pictures : null;
+            if (_set != null)
+            {
+                List<Component> found = new List<Component>();
+                List<uint> paths = new List<uint>();
+                UiWatch.Walk(_sprite, found, paths);
+                for (int i = 0; i < found.Count; i++)
+                {
+                    for (Transform t = found[i].transform; t != _sprite; t = t.parent) t.gameObject.SetActive(true);
+                    int at = -1;
+                    for (int k = 0; k < _set.Widgets.Count; k++) if (_set.Widgets[k].Card == UiTrack.Cursor && _set.Widgets[k].Path == paths[i]) at = k;
+                    _pictures.Add((Behaviour)found[i]);
+                    _numbers.Add(at);
+                }
+            }
 
             GameObject eye = new GameObject("ForestOverlay_CursorCamera");
             eye.transform.SetParent(_root.transform, false);
@@ -63,12 +83,17 @@ namespace ForestOverlay.Game
             return null;
         }
 
-        public void Show(MenuTrack set, float t, bool shown)
+        public void Show(MenuTrack menus, float t, bool shown)
         {
             if (_root == null) return;
             float x = 0f, y = 0f;
-            bool on = shown && set.CursorAt(t, out x, out y);
+            bool on = shown && menus.CursorAt(t, out x, out y);
             if (_root.activeSelf != on) _root.SetActive(on);
+            for (int i = 0; on && i < _pictures.Count; i++)
+            {
+                bool drawn = _numbers[i] >= 0 && _set.StateAt(_numbers[i], t) >= 0;
+                if (_pictures[i].enabled != drawn) _pictures[i].enabled = drawn;
+            }
             // From the middle in screen heights: the same spot of the page at any width.
             if (on) _sprite.position = _cam.ViewportToWorldPoint(new Vector3(0.5f + x * Screen.height / Screen.width, 0.5f + y, _depth));
         }
@@ -78,6 +103,9 @@ namespace ForestOverlay.Game
             if (_root != null) UnityEngine.Object.Destroy(_root);
             _root = null;
             _sprite = null;
+            _set = null;
+            _pictures.Clear();
+            _numbers.Clear();
             _cam = null;
         }
 

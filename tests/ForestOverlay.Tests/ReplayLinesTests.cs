@@ -22,6 +22,8 @@ namespace ForestOverlay.Tests
             PromptSet prompts = a.Prompts = new PromptSet();
             MenuTrack menus = a.Menus = new MenuTrack();
             BagTrack bag = a.Bag = new BagTrack();
+            UiTrack ui = a.Ui = new UiTrack();
+            int title = -1;
             BodyTrack body = null;
             PromptTrack prompt = null;
             BagPart stick = null;
@@ -59,6 +61,9 @@ namespace ForestOverlay.Tests
                 if (f == 110) { stick = bag.Add(key % 2 == 0 ? 0u : 0xdeadbeefu, "stick:" + key); bag.Look(t, stick, bag.Name("stick" + key).ToString()); }
                 if (f > 110 && f < 130) bag.Place(t, t - 0.03f, stick, new Vector3(n(1), 0, 0), Turn.None, new Vector3(1, 1, 1));
                 if (f == 199) bag.Look(t, stick, "");
+                if (f == 113) { if (title < 0 || key % 2 == 0) title = ui.Add(UiTrack.Item, (uint)key); ui.Place(t, UiTrack.Item, new Vector3(n(1), n(1), 2)); }
+                if (f >= 113 && f < 160 && f % 9 == 0) ui.Draw(t, title, new UiState { Text = "Stick | " + frame / 9 % 4 + "\nof", Pic = "a", W = f, H = 20, Sx = 1, Sy = 1, Color = 0xff00ff80 });
+                if (f == 160) ui.Hide(t, title);
                 each(a);
             }
             props.End();
@@ -80,7 +85,7 @@ namespace ForestOverlay.Tests
             string once = AttemptFormat.Write(a);
             Assert.Equal(once, AttemptFormat.Write(AttemptReader.Read(packed, int.MaxValue)));
             Assert.Equal(Sorted(once), Sorted(Encoding.UTF8.GetString(RunPack.Unpack(packed, int.MaxValue))));
-            foreach (string kind in "o op os oe ob y yn yp ye c cn cb cl cd ce q qp qf qe m g gn gm gp".Split(' ')) Assert.Contains("\n" + kind + "|", once);
+            foreach (string kind in "o op os oe ob y yn yp ye c cn cb cl cd ce q qp qf qe m g gn gm gp u uw us up".Split(' ')) Assert.Contains("\n" + kind + "|", once);
         }
 
         /// Cut anywhere, the lines of a pass can be read: nothing stands before what it needs.

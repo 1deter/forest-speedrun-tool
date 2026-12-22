@@ -1,0 +1,279 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Reflection;
+using BepInEx.Logging;
+using ForestOverlay.Data;
+using UnityEngine;
+
+namespace ForestOverlay.Game
+{
+    // ------------------------------------------------------------------
+    // The cards the runner saw over the inventory, in FIRST PERSON of their
+    // replay (T-1281; Data/UiTrack, Game/UiWatch): copies of the game's own
+    // with nothing on them but texts and pictures, each before a camera of
+    // its own far below the world, filled piece by piece as the run says.
+    // The game's cards, which hold the watcher's numbers, are not touched.
+    // ------------------------------------------------------------------
+    public sealed class UiStage
+    {
+        private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        private const BindingFlags Any = Inst | BindingFlags.Static;
+        private const float Below = -2400f, Apart = 200f;   // the prompts' copies are at -2000, the cursor at -2200
+
+        private sealed class Piece
+        {
+            public int Widget;           // in the run's track
+            public Component C;
+            public Behaviour On;
+            public int State = -1;
+        }
+
+        private sealed class Card
+        {
+            public int Of;
+            public GameObject Root;      // off = the card is not up
+            public Transform Body;
+            public Camera Cam;
+            public readonly List<Piece> Pieces = new List<Piece>();   // parents first
+        }
+
+        private static bool _bound;
+        private static Type _label, _sprite, _texture, _panel;
+        private static PropertyInfo _width, _height, _color, _text, _spriteName, _fill, _picture;
+        private static MethodInfo _anchor;
+
+        private readonly List<Card> _cards = new List<Card>();
+        private readonly Dictionary<string, Texture> _pictures = new Dictionary<string, Texture>();
+        private readonly object[] _one = new object[1];
+        private UiTrack _set;
+        private ManualLogSource _log;
+        private bool _saidPicture;
+
+        /// Nothing said when the run holds no card.
+        public void Set(UiTrack set, ManualLogSource log)
+        {
+            Clear();
+            if (set == null || set.Empty) return;
+            _log = log;
+            Bind();
+            object hud = UiWatch.Hud();
+            if (hud as UnityEngine.Object == null || UiWatch.WidgetType == null || _panel == null)
+            {
+                log.LogWarning("Replay cards: not shown, not found in the game: its interface.");
+                return;
+            }
+            string said = "";
+            for (int i = 0; i < UiTrack.Cards; i++)
+            {
+                if (i == UiTrack.Cursor || !set.Has(i)) continue;
+                GameObject root = UiWatch.RootOf(hud, i);
+                Camera eye = root != null ? UiWatch.EyeOf(hud, root) : null;
+                if (eye == null) { said += " card " + i + " is not in the game;"; continue; }
+                int missing;
+                Card c = Make(set, i, root, eye, out missing);
+                _cards.Add(c);
+                said += " card " + i + " with " + c.Pieces.Count + " piece(s)" + (missing > 0 ? ", " + missing + " not in the game" : "") + ", by " + eye.name + ";";
+            }
+            Pictures(hud);
+            _set = set;
+            log.LogInfo("Replay cards:" + said + " " + _pictures.Count + " item picture(s), " + set.States.Count + " state(s) in " + set.Count + " change(s).");
+        }
+
+        private Card Make(UiTrack set, int of, GameObject model, Camera eye, out int missing)
+        {
+            Card c = new Card();
+            c.Of = of;
+            c.Root = new GameObject("ForestOverlay_Card" + of);
+            c.Root.SetActive(false);
+            c.Root.layer = model.layer;
+            c.Root.transform.position = new Vector3(0f, Below - Apart * of, 0f);
+            // Under the switched-off root nothing of it runs before it is bare.
+            GameObject go = (GameObject)UnityEngine.Object.Instantiate(model, c.Root.transform);
+            go.name = "ForestOverlay_CardCopy";
+            Type widget = UiWatch.WidgetType;
+            MonoBehaviour[] scripts = go.GetComponentsInChildren<MonoBehaviour>(true);
+            for (int pass = 0; pass < 3; pass++)
+                for (int i = 0; i < scripts.Length; i++)
+                    if (scripts[i] != null && !widget.IsInstanceOfType(scripts[i])) UnityEngine.Object.DestroyImmediate(scripts[i]);
+            for (int i = 0; i < scripts.Length; i++)
+                if (scripts[i] != null && !widget.IsInstanceOfType(scripts[i])) throw new InvalidOperationException("the copy keeps the script " + scripts[i].GetType().Name);
+            Collider[] solid = go.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < solid.Length; i++) UnityEngine.Object.DestroyImmediate(solid[i]);
+            c.Root.AddComponent(_panel);
+            c.Body = go.transform;
+            c.Body.localRotation = Quaternion.identity;
+            c.Body.localScale = model.transform.lossyScale;
+
+            List<Component> found = new List<Component>();
+            List<uint> paths = new List<uint>();
+            UiWatch.Walk(c.Body, found, paths);
+            Dictionary<uint, int> widgets = new Dictionary<uint, int>();
+            for (int i = 0; i < set.Widgets.Count; i++) if (set.Widgets[i].Card == of) widgets[set.Widgets[i].Path] = i;
+            missing = widgets.Count;
+            for (int i = 0; i < found.Count; i++)
+            {
+                Behaviour on = (Behaviour)found[i];
+                // Every object on and every piece off, so that the run alone says what shows; and
+                // none tied to another, which would move it back.
+                for (Transform t = found[i].transform; t != null && t != c.Root.transform; t = t.parent) if (!t.gameObject.activeSelf) t.gameObject.SetActive(true);
+                if (_anchor != null) _anchor.Invoke(found[i], new object[] { null });
+                on.enabled = false;
+                int n;
+                if (!widgets.TryGetValue(paths[i], out n)) continue;
+                Piece p = new Piece();
+                p.Widget = n;
+                p.C = found[i];
+                p.On = on;
+                c.Pieces.Add(p);
+                missing--;
+            }
+
+            GameObject look = new GameObject("ForestOverlay_CardCamera");
+            look.transform.SetParent(c.Root.transform, false);
+            c.Cam = look.AddComponent<Camera>();
+            c.Cam.CopyFrom(eye);
+            c.Cam.transform.localPosition = Vector3.zero;
+            c.Cam.transform.localRotation = Quaternion.identity;
+            c.Cam.enabled = true;   // with its object
+            return c;
+        }
+
+        /// The cards at t; `shown` false = none.
+        public void Show(float t, bool shown)
+        {
+            if (_set == null) return;
+            for (int i = 0; i < _cards.Count; i++) Show(_cards[i], t, shown);
+        }
+
+        private void Show(Card c, float t, bool shown)
+        {
+            if (c.Root == null) return;
+            bool any = false, changed = false;
+            for (int i = 0; shown && i < c.Pieces.Count; i++)
+            {
+                Piece p = c.Pieces[i];
+                int state = _set.StateAt(p.Widget, t);
+                any |= state >= 0;
+                if (state == p.State) continue;
+                p.State = state;
+                changed = true;
+                if (p.On.enabled != state >= 0) p.On.enabled = state >= 0;
+                if (state >= 0) Fill(p, _set.States[state]);
+            }
+            Vector3 v = Vector3.zero;
+            any = any && _set.PlaceAt(c.Of, t, out v);
+            if (any)
+            {
+                c.Body.position = c.Cam.ViewportToWorldPoint(new Vector3(0.5f + v.x * Screen.height / Screen.width, 0.5f + v.y, v.z));
+                // All of them again: one that moves takes those below it along.
+                if (changed) for (int i = 0; i < c.Pieces.Count; i++) if (c.Pieces[i].State >= 0) Put(c, c.Pieces[i], _set.States[c.Pieces[i].State]);
+            }
+            if (c.Root.activeSelf != any) c.Root.SetActive(any);
+        }
+
+        private void Fill(Piece p, UiState s)
+        {
+            Set(_color, p.C, (Color)new Color32((byte)(s.Color >> 24), (byte)(s.Color >> 16), (byte)(s.Color >> 8), (byte)s.Color));
+            if (_label.IsInstanceOfType(p.C)) Set(_text, p.C, s.Text);
+            else if (_sprite.IsInstanceOfType(p.C))
+            {
+                if (s.Pic.Length > 0) Set(_spriteName, p.C, s.Pic);
+                Set(_fill, p.C, s.Fill);
+            }
+            else if (_texture.IsInstanceOfType(p.C))
+            {
+                Texture pic;
+                if (_pictures.TryGetValue(s.Pic, out pic) && pic != null) Set(_picture, p.C, pic);
+                else
+                {
+                    p.On.enabled = false;   // rather none than another item's
+                    if (!_saidPicture) _log.LogWarning("Replay cards: the picture '" + s.Pic + "' is not in the game here.");
+                    _saidPicture = true;
+                }
+            }
+            // After the text, which may give a label a size of its own.
+            Set(_width, p.C, s.W);
+            Set(_height, p.C, s.H);
+        }
+
+        private void Set(PropertyInfo what, Component on, object value)
+        {
+            if (what == null) return;
+            _one[0] = value;
+            what.GetSetMethod(true).Invoke(on, _one);
+        }
+
+        private static void Put(Card c, Piece p, UiState s)
+        {
+            Transform t = p.C.transform;
+            if (t == c.Body) return;   // it is the card
+            Vector3 whole = c.Body.lossyScale, up = t.parent.lossyScale;
+            t.position = c.Body.TransformPoint(s.P);
+            t.localScale = new Vector3(Over(s.Sx * whole.x, up.x), Over(s.Sy * whole.y, up.y), 1f);
+        }
+
+        private static float Over(float whole, float parent) { return Mathf.Abs(parent) > 1e-9f ? whole / parent : 1f; }
+
+        // The items' pictures by name, from the game's own list of what a card says of an item.
+        private void Pictures(object hud)
+        {
+            object cache = null;
+            PropertyInfo p = hud.GetType().GetProperty("InventoryItemsInfoCache", Any);
+            if (p != null) cache = p.GetValue(hud, null);
+            else
+            {
+                FieldInfo f = hud.GetType().GetField("InventoryItemsInfoCache", Any);
+                if (f != null) cache = f.GetValue(hud);
+            }
+            IDictionary all = cache as IDictionary;
+            FieldInfo icon = null;
+            if (all != null)
+                foreach (object info in all.Values)
+                {
+                    if (info == null) continue;
+                    if (icon == null) icon = info.GetType().GetField("_icon", Inst);
+                    Take(icon != null ? icon.GetValue(info) as Texture : null);
+                }
+            for (int i = 0; i < _cards.Count; i++)
+                for (int k = 0; k < _cards[i].Pieces.Count; k++)
+                    if (_picture != null && _texture.IsInstanceOfType(_cards[i].Pieces[k].C)) Take(_picture.GetValue(_cards[i].Pieces[k].C, null) as Texture);
+        }
+
+        private void Take(Texture t) { if (t != null && !_pictures.ContainsKey(t.name)) _pictures[t.name] = t; }
+
+        private static void Bind()
+        {
+            if (_bound) return;
+            _bound = true;
+            Type widget = UiWatch.WidgetType;
+            _label = GameBridge.FindGameType("UILabel");
+            _sprite = GameBridge.FindGameType("UISprite");
+            _texture = GameBridge.FindGameType("UITexture");
+            _panel = _label != null && _sprite != null && _texture != null ? GameBridge.FindGameType("UIPanel") : null;
+            _width = Settable(widget, "width");
+            _height = Settable(widget, "height");
+            _color = Settable(widget, "color");
+            _text = Settable(_label, "text");
+            _spriteName = Settable(_sprite, "spriteName");
+            _fill = Settable(_sprite, "fillAmount");
+            _picture = Settable(_texture, "mainTexture");
+            _anchor = widget != null ? widget.GetMethod("SetAnchor", Inst, null, new[] { typeof(Transform) }, null) : null;
+        }
+
+        private static PropertyInfo Settable(Type type, string name)
+        {
+            PropertyInfo p = type != null ? type.GetProperty(name, Inst) : null;
+            return p != null && p.GetSetMethod(true) != null ? p : null;
+        }
+
+        public void Clear()
+        {
+            for (int i = 0; i < _cards.Count; i++) if (_cards[i].Root != null) UnityEngine.Object.Destroy(_cards[i].Root);
+            _cards.Clear();
+            _pictures.Clear();
+            _set = null;
+            _saidPicture = false;
+        }
+    }
+}
