@@ -13,6 +13,11 @@ namespace ForestOverlay.Modules
     // once and becomes the reference - table, delta, ghost and lines race
     // it as they race your own PB.
     //
+    // The runner's own row on that board is their PB when it beats the runs
+    // saved on this PC (T-1286: after a reinstall there are none, and a 41 s
+    // finish read PERSONAL BEST over a 7.93 online): it joins the timer's
+    // stats, and its run is what Compare to Best races.
+    //
     // Kept apart (author, 2026-09-27): their runs never join _timer.Attempts, so
     // your PB, golds and sum of best stay your own. Only the same route
     // compares - the board is asked for by route fingerprint.
@@ -27,6 +32,7 @@ namespace ForestOverlay.Modules
         // offline, RunId negative, their run already here.
         private List<BoardEntry> _localOthers = new List<BoardEntry>();
         private readonly List<Attempt> _localRuns = new List<Attempt>();
+        private BoardEntry _siteOwn;               // the runner's own best there, null for none / not read
         private string _boardKey = "";            // segment|route the list is for
         private string _boardFetching;            // key of the request in flight
         private float _boardFetchedAt = -999f;
@@ -108,7 +114,10 @@ namespace ForestOverlay.Modules
             _boardFailed = false;
             _siteOthers.Clear();
             _siteOthers.AddRange(SiteBoard.Others(board, _timer.SiteRunnerIdNow(), rows));
-            Ctx.Log.LogInfo("Site board '" + key + "': " + board.Count + " runner(s), " + _siteOthers.Count + " to compare with.");
+            _siteOwn = SiteBoard.Own(board, _timer.SiteRunnerIdNow());
+            Ctx.Log.LogInfo("Site board '" + key + "': " + board.Count + " runner(s), " + _siteOthers.Count + " to compare with" +
+                            (_siteOwn != null ? ", own best there " + Format(_siteOwn.Duration) : "") + ".");
+            JoinSiteOwn();
             // with runners the Compare to list names them (T-1068)
             _boardState = "";   // none yet: the list has only the local picks, which says it
             MergeOthers();
@@ -146,8 +155,36 @@ namespace ForestOverlay.Modules
             _xDirty = true;
         }
 
+        /// The runner's own best on the board of the armed spot and route, else null: a new spot's
+        /// stats can be built before its board is asked for, with the last spot's still here.
+        private BoardEntry SiteOwnNow()
+        {
+            return _siteOwn != null && _timer.Segment != null && _boardKey == _timer.Segment.Id + "|" + _timer.ArmedRoute ? _siteOwn : null;
+        }
+
+        /// The board landed with the stats already built: they take the own best now, unless a
+        /// finished run is on screen (it was judged; the next start builds them again).
+        private void JoinSiteOwn()
+        {
+            float[] times = _timer.Times;
+            if (_timer.Stats == null || times.Length != _timer.Stats.Rows || !float.IsNaN(times[times.Length - 1])) return;
+            if (!SiteBoard.ApplyOwn(_timer.Stats, SiteOwnNow())) return;
+            _timer.MarkPbChanceDirty();
+            _timer.MarkSplitsDirty();
+        }
+
+        private bool SiteBestIsFaster(Attempt localBest, out Attempt run)
+        {
+            run = null;
+            BoardEntry own = SiteOwnNow();
+            if (!SiteBoard.OwnIsFaster(own, localBest != null ? localBest.Duration : float.NaN)) return false;
+            if (!_runnerRuns.TryGetValue(own.RunId, out run)) FetchRunnerRun(own);
+            return true;
+        }
+
         private void ClearBoard(string key)
         {
+            _siteOwn = null;
             _boardKey = key;
             _boardFailed = false;
             _siteOthers.Clear();
@@ -168,12 +205,15 @@ namespace ForestOverlay.Modules
             if (e == null) return null;
             Attempt a;
             if (_runnerRuns.TryGetValue(e.RunId, out a)) return a;
-            if (e.RunId > 0 && _runnerRunFetching != e.RunId && !string.IsNullOrEmpty(SiteUrl))
-            {
-                _runnerRunFetching = e.RunId;
-                Ctx.Runner.StartCoroutine(FetchRunRoutine(_boardKey, e));
-            }
+            FetchRunnerRun(e);
             return null;
+        }
+
+        private void FetchRunnerRun(BoardEntry e)
+        {
+            if (e.RunId <= 0 || _runnerRunFetching == e.RunId || string.IsNullOrEmpty(SiteUrl)) return;
+            _runnerRunFetching = e.RunId;
+            Ctx.Runner.StartCoroutine(FetchRunRoutine(_boardKey, e));
         }
 
         private IEnumerator FetchRunRoutine(string key, BoardEntry e)
@@ -197,7 +237,7 @@ namespace ForestOverlay.Modules
             _runnerRuns[e.RunId] = a;
             Ctx.Log.LogInfo("Site run " + e.RunId + " (" + e.Name + ", " + Format(a.Duration) + "): " + a.Samples.Count +
                             " samples - the reference for '" + key + "'.");
-            if (ReferenceEquals(PickedRunner, e) && _timer.ReferenceKind == Reference.Runner) _timer.SelectReference();
+            if (ReferenceEquals(_siteOwn, e) || (ReferenceEquals(PickedRunner, e) && _timer.ReferenceKind == Reference.Runner)) _timer.SelectReference();
         }
 
         // --- watching an online top time (T-0878): the website's run file, then the local WatchAttempt ---

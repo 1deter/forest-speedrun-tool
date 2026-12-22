@@ -122,7 +122,7 @@ namespace ForestOverlay.Modules
             _xDirty = false;
             if (!string.Equals(_xBoardKey, _boardKey)) { _xBoardKey = _boardKey; _xFailed.Clear(); _xFetching.Clear(); }
 
-            Attempt pb = _xPicks.Count > 0 ? RunCompare.Best(_timer.Attempts) : null;
+            Attempt pb = _xPicks.Count > 0 ? _timer.OwnBest() : null;
             int sig = 0;
             for (int i = 0; i < XN; i++)
             {
