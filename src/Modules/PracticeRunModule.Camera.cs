@@ -81,6 +81,8 @@ namespace ForestOverlay.Modules
             });
         private readonly ModeKeys _replayFly = FlyKeys.Make();
         private FreeCamBehaviour _replayCam;
+        private ScreenFxReader _screenReader;
+        private ScreenFxShow _screenFx;
         private bool _camOn;
         private ReplayView _camView = ReplayView.FirstPerson;
         private readonly OrbitView _orbit = new OrbitView();   // third person: its zoom stays from replay to replay
@@ -124,6 +126,10 @@ namespace ForestOverlay.Modules
             _replayCam.InputEnabled = false;
             InitReplayBar(ctx);
             _timer.Run.Recorder.LookSource = ReadLook;
+            _screenReader = new ScreenFxReader(ctx.Log);
+            _timer.Run.Recorder.ScreenSource = ReadScreen;
+            _screenFx = _lineHost.AddComponent<ScreenFxShow>();
+            _screenFx.Log = ctx.Log;
             _animReader = new AnimReader(ctx.Inventory, ctx.Log);
             _timer.Run.Recorder.AnimSource = ReadAnim;
         }
@@ -152,6 +158,13 @@ namespace ForestOverlay.Modules
             pitch = ReplayCamera.Wrap180(e.x);
             eye = t.position.y - Ctx.Player.Transform.position.y;
             return true;
+        }
+
+        /// What the player's screen shows (the run's `sx|` track); none while the view is flown away.
+        private bool ReadScreen(out ScreenFxState s)
+        {
+            s = default(ScreenFxState);
+            return DrawTarget.FreeCam == null && Ctx.Player.Found && _screenReader.Read(DrawTarget.View(), out s);
         }
 
         // --- on / off ----------------------------------------------------------------
@@ -215,7 +228,7 @@ namespace ForestOverlay.Modules
             StartReplayActors(src);
             SetCamStatus("");
             Ctx.Log.LogInfo("Replay camera: on - " + (take ? "the recording" : "'" + _timer.Segment.Id + "' comparison run") + " of " + _clock.Duration.ToString("0.00") + " s, " +
-                            src.Looks.Count + " look sample(s), " + src.Samples.Count + " position(s), view " +
+                            src.Looks.Count + " look sample(s), " + (src.Screen != null ? src.Screen.Keys.Count : 0) + " screen change(s), " + src.Samples.Count + " position(s), view " +
                             ReplayCamera.Label(_camView) + ". " + _replayCam.LastReport + ".");
             _cursorFree = false;   // locked: the key row names RIGHT CLICK CURSOR (T-0783)
             // WATCH takes the screen as the zone editor does: the window and the pause menu under it close,
@@ -278,6 +291,7 @@ namespace ForestOverlay.Modules
             if (v == _camView) return;
             _camView = v;
             _camSnap = true;
+            _replayCam.Upright();   // the free view starts level, whatever shook the runner
             Ctx.Log.LogInfo("Replay camera: view " + ReplayCamera.Label(v) + ".");
         }
 
@@ -353,12 +367,14 @@ namespace ForestOverlay.Modules
 
             CamPose target;
             float rate;
+            // The runner's own screen in the first person; the others are nobody's eyes: clear, the watcher's own effects too.
+            ScreenFxState screen = _camView == ReplayView.FirstPerson && src.Screen != null ? src.Screen.At(_clock.T) : default(ScreenFxState);
             switch (_camView)
             {
                 case ReplayView.FirstPerson:
                     target = ReplayCamera.FirstPerson(g);
                     rate = g.HasLook ? 0f : 8f;   // a recorded look as it was; a heading turns smoothly
-                    if (TickArms(g, ref target)) rate = 0f;
+                    if (TickArms(g, screen, ref target)) rate = 0f;
                     break;
                 case ReplayView.ThirdPerson:
                     target = _orbit.Around(g);
@@ -373,9 +389,10 @@ namespace ForestOverlay.Modules
             if (!free)
             {
                 _camPose = _camSnap ? target : ReplayCamera.Smooth(_camPose, target, rate, dt);
-                _replayCam.Place(_camPose.Position, _camPose.Pitch, _camPose.Yaw);
+                _replayCam.Place(_camPose.Position, _camPose.Pitch, _camPose.Yaw, screen.Roll);
             }
             _camSnap = false;
+            _screenFx.Show(_replayCam.Camera, screen);
 
             TickReplayActors(src, _clock.T);
             UpdateLines();

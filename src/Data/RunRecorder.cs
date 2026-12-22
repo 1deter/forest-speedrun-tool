@@ -28,6 +28,9 @@ namespace ForestOverlay.Data
     /// view is flown away by freecam / the replay camera).
     public delegate bool LookReader(out float yaw, out float pitch, out float eye);
 
+    /// Reads what the runner's screen shows now; false = none this sample (as the look).
+    public delegate bool ScreenReader(out ScreenFxState state);
+
     /// One snapshot of the player's full numeric state.
     ///
     /// Kept on a SEPARATE track from the position samples, at a lower
@@ -181,6 +184,10 @@ namespace ForestOverlay.Data
         /// Where the runner looked, in time order (see LookSample). Empty
         /// for runs recorded before the look track.
         public readonly List<LookSample> Looks = new List<LookSample>();
+
+        /// The effects on the runner's screen (T-1185; see ScreenFxTrack). Null or empty when the
+        /// screen stayed clear, or for runs recorded before it.
+        public ScreenFxTrack Screen;
 
         /// The arms as animator state (T-0387; see AnimTrack). Null for runs
         /// recorded before it.
@@ -435,6 +442,9 @@ namespace ForestOverlay.Data
         /// Asked with each position sample (see LookSample); null = no look track.
         public LookReader LookSource;
 
+        /// Asked with each position sample; null = no screen effects.
+        public ScreenReader ScreenSource;
+
         /// Asked every frame of a running run: fill the snapshot's layers
         /// (buffers reused) - and, when the bool is true (the 30 Hz position
         /// tick), its floats, yaw and held items - and return true; false =
@@ -528,6 +538,7 @@ namespace ForestOverlay.Data
             Current.Samples.Add(s);
 
             SampleLook();
+            SampleScreen();
             SampleState(state);
         }
 
@@ -626,6 +637,14 @@ namespace ForestOverlay.Data
             if (!LookSource(out l.Yaw, out l.Pitch, out l.Eye)) return;
             l.T = Elapsed;
             Current.Looks.Add(l);
+        }
+
+        private void SampleScreen()
+        {
+            ScreenFxState s;
+            if (ScreenSource == null || !ScreenSource(out s)) return;
+            if (Current.Screen == null) Current.Screen = new ScreenFxTrack();
+            Current.Screen.Add(Elapsed, s);
         }
 
         private void SampleState(float[] state)

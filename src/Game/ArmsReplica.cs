@@ -50,7 +50,13 @@ namespace ForestOverlay.Game
         /// PoseLayers so the head is this frame's.
         public Vector3 EyeAt(Quaternion look)
         {
-            return Head != null ? Head.position + look * CamOffset : (Holder != null ? Holder.transform.position : Vector3.zero);
+            return EyeAt(look, CamOffset);
+        }
+
+        /// The same with the camera `offset` from the head, in its own frame.
+        public Vector3 EyeAt(Quaternion look, Vector3 offset)
+        {
+            return Head != null ? Head.position + look * offset : (Holder != null ? Holder.transform.position : Vector3.zero);
         }
 
         /// Off = the whole copy inactive: it costs nothing, and its animator
@@ -461,7 +467,8 @@ namespace ForestOverlay.Game
 
         // ------------------------------------------------------------------
 
-        private static Transform HeadJoint()
+        /// The live player's; null when it is not found.
+        internal static Transform HeadJoint()
         {
             try
             {

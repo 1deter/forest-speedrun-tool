@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-310 prefixes from 1545 log calls.
+311 prefixes from 1548 log calls.
 
 ## `ActionRecorder`
 
@@ -2155,7 +2155,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 
 - info `Replay camera: <menu>.`
 - info `Replay camera: off - <why>, at <..> s.`
-- info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
+- info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <..> screen change(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
 - info `Replay camera: the game's bottom-left lines off screen.`
 - info `Replay camera: the overlay closed to the game.`
 - info `Replay camera: the runner's body hidden, <n> renderer(s).`
@@ -2692,6 +2692,15 @@ Written by MemoryCensus.cs; info.
 
 - info `<..>` *(declared)* (x2)
 - info `<summary>` *(declared)*
+
+## `Screen effects`
+
+Meaning: The blood, frost, grey, water and shake on the runner's screen (T-1185): what a game update renamed, so a run no longer records or a replay shows it.
+Written by ScreenFx.cs; warning.
+
+- warning `Screen effects: <name> (<..> <ex.Message>).`
+- warning `Screen effects: not found after a game update, so neither recorded nor shown:<missing>`
+- warning `Screen effects: not recorded this session (<..> <ex.Message>).`
 
 ## `Segment load failed`
 

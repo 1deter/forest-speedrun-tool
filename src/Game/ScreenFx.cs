@@ -1,0 +1,267 @@
+using System;
+using System.Reflection;
+using BepInEx.Logging;
+using ForestOverlay.Core;
+using ForestOverlay.Data;
+using UnityEngine;
+
+namespace ForestOverlay.Game
+{
+    // ------------------------------------------------------------------
+    // The effects on the player's own screen (T-1185; Data/ScreenFxTrack is
+    // the recording). From IL (2026-12-22, docs/game-notes.md *What is on the
+    // runner's screen*), nothing proved live:
+    //   BleedBehavior.BloodAmount             blood, public static float
+    //   PlayerStats.FrostScript.coverage      frost
+    //   PlayerStats.DyingVision               grey at low health: its `enabled`
+    //   LocalPlayer.WaterViz.InWater / WaterLevel, WaterBlurEffect   under a lake
+    //   the view camera against the head joint: every shake
+    // ------------------------------------------------------------------
+    internal sealed class ScreenFx
+    {
+        private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+
+        internal Func<float> Blood;
+        internal Action<float> SetBlood;
+        internal object Frost;
+        internal Func<object, float> Coverage;
+        internal Action<object, float> SetCoverage;
+        internal Behaviour Grey, FrostEffect, BloodEffect, WaterEffect;
+        internal object Water;
+        internal Func<object, bool> InWater;
+        internal Action<object, bool> SetInWater;
+        internal Func<object, float> WaterLevel, WaterCover;
+        internal Action<object, float> SetWaterLevel, SetWaterCover;
+        internal Transform Head;
+
+        private Camera _camera;
+
+        /// Finds everything for this view camera; again only when it is another one (a load).
+        /// Each part stands alone: what a game update renamed is left out, and said once.
+        internal void Bind(Camera camera, ManualLogSource log)
+        {
+            if (camera == null || ReferenceEquals(_camera, camera)) return;
+            _camera = camera;
+            Blood = null; SetBlood = null; Frost = null; Coverage = null; SetCoverage = null; Water = null; Head = null;
+            Grey = FrostEffect = BloodEffect = WaterEffect = null;
+            string missing = "";
+            Part(ref missing, "blood", BindBlood, log);
+            Part(ref missing, "frost and grey", BindStats, log);
+            Part(ref missing, "water", BindWater, log);
+            Head = ArmsReplica.HeadJoint();
+            if (Head == null) missing += " the head joint;";
+            if (missing.Length > 0 && log != null) log.LogWarning("Screen effects: not found after a game update, so neither recorded nor shown:" + missing);
+        }
+
+        private delegate bool Binder();
+
+        private static void Part(ref string missing, string name, Binder bind, ManualLogSource log)
+        {
+            bool ok = false;
+            try { ok = bind(); }
+            catch (Exception ex) { if (log != null) log.LogWarning("Screen effects: " + name + " (" + ex.GetType().Name + " " + ex.Message + ")."); }
+            if (!ok) missing += " " + name + ";";
+        }
+
+        private bool BindBlood()
+        {
+            Type t = GameBridge.FindGameType("BleedBehavior");
+            FieldInfo f = t != null ? t.GetField("BloodAmount", Any) : null;
+            Blood = FastField.Static<float>(f);
+            SetBlood = FastField.StaticSetter<float>(f);
+            BloodEffect = On("BleedBehavior");
+            return Blood != null && SetBlood != null && BloodEffect != null;
+        }
+
+        private bool BindStats()
+        {
+            object stats = Local("Stats");
+            if (stats == null) return false;
+            PropertyInfo p = stats.GetType().GetProperty("FrostScript", Any);
+            object frost = p != null ? p.GetValue(stats, null) : null;
+            FrostEffect = frost as Behaviour;
+            FieldInfo c = frost != null ? frost.GetType().GetField("coverage", Any) : null;
+            Coverage = FastField.Instance<float>(c);
+            SetCoverage = FastField.InstanceSetter<float>(c);
+            if (Coverage != null && SetCoverage != null) Frost = frost;
+            FieldInfo g = stats.GetType().GetField("DyingVision", Any);
+            Grey = g != null ? g.GetValue(stats) as Behaviour : null;
+            return Frost != null && Grey != null;
+        }
+
+        private bool BindWater()
+        {
+            object water = Local("WaterViz");
+            if (water == null) return false;
+            Type t = water.GetType();
+            InWater = FastField.Instance<bool>(t.GetField("InWater", Any));
+            SetInWater = FastField.InstanceSetter<bool>(t.GetField("InWater", Any));
+            WaterLevel = FastField.Instance<float>(t.GetField("WaterLevel", Any));
+            SetWaterLevel = FastField.InstanceSetter<float>(t.GetField("WaterLevel", Any));
+            WaterCover = FastField.InstanceProperty<float>(t.GetProperty("ScreenCoverage", Any));
+            SetWaterCover = FastField.InstancePropertySetter<float>(t.GetProperty("ScreenCoverage", Any));
+            WaterEffect = On("WaterBlurEffect");
+            // The effect draws nothing at all, not even the picture, without a Buoyancy (IL).
+            FieldInfo b = t.GetField("Buoyancy", Any);
+            UnityEngine.Object buoyancy = b != null ? b.GetValue(water) as UnityEngine.Object : null;
+            if (buoyancy == null || WaterEffect == null || InWater == null || SetInWater == null || WaterLevel == null || SetWaterLevel == null ||
+                WaterCover == null || SetWaterCover == null) return false;
+            Water = water;
+            return true;
+        }
+
+        private Behaviour On(string name) { return _camera.GetComponent(name) as Behaviour; }
+
+        private static object Local(string name)
+        {
+            Type local = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
+            FieldInfo f = local != null ? local.GetField(name, Any) : null;
+            object o = f != null ? f.GetValue(null) : null;
+            UnityEngine.Object u = o as UnityEngine.Object;
+            return u != null ? u : null;
+        }
+    }
+
+    /// Reads the player's screen with the recorder's position sample.
+    internal sealed class ScreenFxReader
+    {
+        private readonly ScreenFx _fx = new ScreenFx();
+        private readonly ManualLogSource _log;
+        private bool _failed;
+
+        public ScreenFxReader(ManualLogSource log) { _log = log; }
+
+        public bool Read(Camera camera, out ScreenFxState s)
+        {
+            s = default(ScreenFxState);
+            if (camera == null || _failed) return false;
+            try
+            {
+                _fx.Bind(camera, _log);
+                if (_fx.Blood != null) s.Blood = _fx.Blood();
+                if (_fx.Frost != null) s.Frost = _fx.Coverage(_fx.Frost);
+                s.Grey = _fx.Grey != null && _fx.Grey.enabled;
+                if (_fx.Water != null && _fx.InWater(_fx.Water))
+                {
+                    s.InWater = true;
+                    s.WaterLevel = _fx.WaterLevel(_fx.Water);
+                }
+                Transform t = camera.transform;
+                s.Roll = ReplayCamera.Wrap180(t.eulerAngles.z);
+                if (_fx.Head != null)
+                    s.Shake = Quaternion.Inverse(t.rotation) * (t.position - _fx.Head.position) - ScreenFxTrack.Rest;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _failed = true;
+                _log.LogWarning("Screen effects: not recorded this session (" + ex.GetType().Name + " " + ex.Message + ").");
+                return false;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Shows a run's screen effects on the watcher's screen. The game keeps
+    // them in the player's own state (InWater slows the swimmer, frost and
+    // the water over the camera are read by PlayerStats), so they are the
+    // run's only while a frame is drawn: written in LateUpdate, the player's
+    // own back once it is on screen. Asked for each frame (Show); a frame
+    // nobody asked for shows the player's own.
+    // ------------------------------------------------------------------
+    internal sealed class ScreenFxShow : MonoBehaviour
+    {
+        internal ManualLogSource Log;
+
+        private readonly ScreenFx _fx = new ScreenFx();
+        private readonly WaitForEndOfFrame _drawn = new WaitForEndOfFrame();
+        private ScreenFxState _want;
+        private Camera _camera;
+        private int _asked = -1;
+        private bool _on, _failed;
+
+        // The player's own.
+        private float _blood, _frost, _level, _cover;
+        private bool _inWater, _bloodOn, _frostOn, _greyOn, _waterOn;
+
+        /// This frame shows `s`. From Update.
+        internal void Show(Camera camera, ScreenFxState s)
+        {
+            _camera = camera;
+            _want = s;
+            _asked = Time.frameCount;
+        }
+
+        private void OnEnable() { try { StartCoroutine(AfterDrawing()); } catch (Exception ex) { Lifecycle.Fail("ScreenFxShow.OnEnable", ex); } }
+
+        private void OnDisable() { try { PutBack(); } catch (Exception ex) { Lifecycle.Fail("ScreenFxShow.OnDisable", ex); } }
+
+        private System.Collections.IEnumerator AfterDrawing()
+        {
+            while (true)
+            {
+                yield return _drawn;
+                PutBack();
+            }
+        }
+
+        private void LateUpdate()
+        {
+            try
+            {
+                PutBack();
+                if (_failed || _asked != Time.frameCount || _camera == null) return;
+                _fx.Bind(_camera, Log);
+                Keep();
+                _on = true;
+                if (_fx.SetBlood != null) _fx.SetBlood(_want.Blood);
+                if (_fx.BloodEffect != null) _fx.BloodEffect.enabled = _want.Blood > 0f;
+                if (_fx.Frost != null) _fx.SetCoverage(_fx.Frost, _want.Frost);
+                if (_fx.FrostEffect != null) _fx.FrostEffect.enabled = _want.Frost > 0f;
+                if (_fx.Grey != null) _fx.Grey.enabled = _want.Grey;
+                if (_fx.Water != null)
+                {
+                    _fx.SetInWater(_fx.Water, _want.InWater);
+                    if (_want.InWater) _fx.SetWaterLevel(_fx.Water, _want.WaterLevel);
+                    _fx.WaterEffect.enabled = _want.InWater;
+                }
+            }
+            catch (Exception ex)
+            {
+                _failed = true;
+                Lifecycle.Fail("ScreenFxShow.LateUpdate", ex);
+                PutBack();
+            }
+        }
+
+        private void Keep()
+        {
+            if (_fx.Blood != null) _blood = _fx.Blood();
+            if (_fx.BloodEffect != null) _bloodOn = _fx.BloodEffect.enabled;
+            if (_fx.Frost != null) _frost = _fx.Coverage(_fx.Frost);
+            if (_fx.FrostEffect != null) _frostOn = _fx.FrostEffect.enabled;
+            if (_fx.Grey != null) _greyOn = _fx.Grey.enabled;
+            if (_fx.Water == null) return;
+            _inWater = _fx.InWater(_fx.Water);
+            _level = _fx.WaterLevel(_fx.Water);
+            _cover = _fx.WaterCover(_fx.Water);
+            _waterOn = _fx.WaterEffect != null && _fx.WaterEffect.enabled;
+        }
+
+        private void PutBack()
+        {
+            if (!_on) return;
+            _on = false;
+            if (_fx.SetBlood != null) _fx.SetBlood(_blood);
+            if (_fx.BloodEffect != null) _fx.BloodEffect.enabled = _bloodOn;
+            if (_fx.Frost != null) _fx.SetCoverage(_fx.Frost, _frost);
+            if (_fx.FrostEffect != null) _fx.FrostEffect.enabled = _frostOn;
+            if (_fx.Grey != null) _fx.Grey.enabled = _greyOn;
+            if (_fx.Water == null) return;
+            _fx.SetInWater(_fx.Water, _inWater);
+            _fx.SetWaterLevel(_fx.Water, _level);
+            _fx.SetWaterCover(_fx.Water, _cover);
+            if (_fx.WaterEffect != null) _fx.WaterEffect.enabled = _waterOn;
+        }
+    }
+}

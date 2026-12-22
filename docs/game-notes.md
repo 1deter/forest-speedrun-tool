@@ -1777,7 +1777,7 @@ mask (-134218017: layers 5, 8 and 27 off) leaves out; `char_HairStyle1` and
 `char_Beard` are `ShadowsOnly`, as are `char_head1_geoShadowOnly` (a second
 head, for the shadow) and `Plane_Axe`. A copy with its masked renderers on
 layer 18 and hair / beard cast mode `On` is the whole person; it wears what
-the live player wears (a run file holds no clothes or face).
+the live player wears, unless the run holds the runner's own look (T-1184).
 
 - **Speed floats:** `overallSpeed` = horizontal speed / 5.71 (6.4 m/s =
   1.12, 12.8 = 2.24), `vSpeed` / `hSpeed` = forward / sideways, smoothed,
@@ -1903,6 +1903,23 @@ the live player wears (a run file holds no clothes or face).
   - Upgrades on a weapon are every child of `CoopWeaponUpgrades._mirror` on the
     held model (`UpgradeViewReceiver._mirrorHeld`), from
     `LocalPlayer.Inventory._craftingCog._upgradeCog.SupportedItemsCache[id]._prefab`.
+- **What is on the runner's screen** (IL 2026-12-22, nothing proved live; T-1185):
+  - Blood: public static float `BleedBehavior.BloodAmount`, fades by itself; a hit has
+    no other flash. Frost: public field `Frost.coverage` (`PlayerStats.FrostScript`).
+    `ImageEffectOptimizer.Update` enables each effect while its value is above 0.
+  - Low health: private `PlayerStats.DyingVision` (`Grayscale`), its `enabled` alone.
+  - Under water: `LocalPlayer.WaterViz.InWater` and `WaterLevel` (public fields).
+    `ImageEffectOptimizer.LateUpdate` copies `InWater` to `WaterBlurEffect.enabled`; that
+    effect works from its own camera, writes `WaterViz.ScreenCoverage`, and draws **no
+    picture at all** while enabled with `InWater` false or no `Buoyancy`.
+  - The ocean's effect (Ceto) goes by its own camera, but the ocean is switched off
+    while the live player is in a closed cave area.
+  - Shake: animation clips on the camera's parent, so the camera's own place
+    and turn hold all of it.
+  - These are gameplay too: `InWater` slows the swimmer, `ScreenCoverage` is what
+    drowning reads, `coverage` goes on from its value. Between LateUpdate and the end
+    of the frame only drawing reads them, plus `WaterEngine.OnRenderImage`, which
+    moves the fog's start towards its value by `InWater` (it finds its way back).
 - **See-through copies fail** (live 2026-12-22): against the day sky and
   water nothing of them is drawn, and `Transparent/Diffuse` multiplies a
   cutout's alpha (hair: `Lux/Human/Hair Deferred`, `_Cutoff` 0.239, mean

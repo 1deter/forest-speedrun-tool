@@ -3119,6 +3119,14 @@ wounds, and its ghost shows them, online runs too. Seen up to 0.3 s late: an
 eighth of the body is read each time, to keep a run's frame cost down. An older run
 keeps the watcher's look.
 
+**The runner's own screen** (T-1185, the same words of the author's): a new run
+records blood and frost on the screen, the grey of low health, the look under
+a lake's water and the camera's shake and lean, when they change.
+- **FIRST PERSON** shows them as they were. **THIRD PERSON and FREE CAM** show a clear
+  screen (builder's choice: they are nobody's eyes).
+- The watcher's own blood, frost and grey are never in a replay, and are back as it ends.
+- An older run shows a clear screen and a camera that does not lean.
+
 ## Replay world restore (author, 2026-12-21, project thread decision cards)
 
 The PC tester's replay research (T-0974 / T-0975 / T-0979 / T-0980) left open

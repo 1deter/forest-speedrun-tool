@@ -102,6 +102,7 @@ namespace ForestOverlay.Modules
         {
             _take.StateSource = ReadState;
             _take.LookSource = ReadLook;
+            _take.ScreenSource = ReadScreen;
             _take.AnimSource = ReadAnim;
             _takeItems = new ItemCounter(ctx.Log, ctx.Inventory);   // its own: Fill keeps what it last saw
             _take.ItemSource = _takeItems.Fill;

@@ -45,6 +45,9 @@ namespace ForestOverlay.Data
     //   l|<t>|<yaw>|<pitch>|<eye>          where the runner looked, 30 Hz
     //                                       (the replay camera; eye = the
     //                                       camera's height above s's point)
+    //   sx|<t>|<flags>|<blood>|<frost>|<water>|<roll>|<x>|<y>|<z>   the runner's screen: blood,
+    //                                       frost, grey, under water, the camera's shake (T-1185,
+    //                                       Data/ScreenFxTrack), when something changes
     //   anim|<layers>|<float name>|...      the arms (T-0387; Data/AnimTrack): header
     //   ak|<t>|<layer>|<hash>|<time>|<rate>|<weight>|<wrate>[|<next>|<ntime>|<nrate>|<p>|<prate>]
     //                                       a layer's state from t on (changes only:
@@ -228,6 +231,8 @@ namespace ForestOverlay.Data
                 sb.Append("l|").Append(F(l.T)).Append('|').Append(F2(l.Yaw)).Append('|')
                   .Append(F2(l.Pitch)).Append('|').Append(F2(l.Eye)).Append(NL);
             }
+
+            if (attempt.Screen != null) attempt.Screen.Write(sb, NL.ToString());
 
             AnimTrack an = attempt.Anim;
             if (an != null && an.HasPose)
@@ -483,6 +488,11 @@ namespace ForestOverlay.Data
                     l.Eye = P(p[4]);
                     a.Looks.Add(l);
                 }
+                else if (p[0] == ScreenFxTrack.Prefix)
+                {
+                    if (a.Screen == null) a.Screen = new ScreenFxTrack();
+                    a.Screen.Read(p);
+                }
                 else if (p[0] == "anim" && p.Length >= 2)
                 {
                     int layers;
@@ -589,7 +599,7 @@ namespace ForestOverlay.Data
                 if (insert < 0 && (StartsAt(runText, s, "channels") || StartsAt(runText, s, "s|") ||
                                    StartsAt(runText, s, "v|") || StartsAt(runText, s, "i|") ||
                                    StartsAt(runText, s, "e|") || StartsAt(runText, s, "b|") || StartsAt(runText, s, BuildingPieces.LineStart) ||
-                                   StartsAt(runText, s, "l|") || StartsAt(runText, s, "anim") ||
+                                   StartsAt(runText, s, "l|") || StartsAt(runText, s, "sx|") || StartsAt(runText, s, "anim") ||
                                    StartsAt(runText, s, "ak|") || StartsAt(runText, s, "af|") ||
                                    StartsAt(runText, s, "ay|") || StartsAt(runText, s, "ah|") ||
                                    StartsAt(runText, s, "hp|") || StartsAt(runText, s, "hs|") ||
