@@ -2480,10 +2480,9 @@ or a setting a runner sees.
     list or the distance.
   An attack is not its own record: it is the animator state the cannibal
   is in, and the hit on the player is already an `e|` marker.
-- **How it looks:** the prefab's name, its scale and which of its
-  renderers are shown, once when it appears (a skinny, a pale or a leader
-  is the same prefab dressed by messages). Whether materials differ too is
-  a PC read.
+- **How it looks:** the prefab's name, its scale, which of its renderers
+  are shown, their materials and the blend shape weights, once (a skinny,
+  a pale or a leader is the same prefab dressed by messages).
 - **Breaks:** one line at `BreakWoodSimple.CutDown` (once per panel: it
   runs twice, game-notes *Cave wooden panels*): time, place, the panel's
   index in `CoopWoodPlanks.Planks`, and who was within 4 m (the nearest
@@ -2500,7 +2499,7 @@ from 0 per run):
     xk|<id>|<t>|<layer>|...                a layer, as ak
     xf|<id>|<t>|<i>=<v>:<r>|...            floats, as af
     xy|<id>|<t>|<yaw>|<rate>               yaw, as ay
-    xe|<id>|<t>|<what>[|<value>]           hp / dead / gone
+    xe|<id>|<t>|<what>[|<value>]           hp / speed (x 1000) / dead / gone
     xfull|<t>                              the track's cap was reached
     w|<t>|<kind>|<x>|<y>|<z>|<index>|<by>  a breakable broke (kind: panel)
 
@@ -2574,6 +2573,28 @@ the mutant) and her cutscene clips are swapped into the controller at run
 time, so a copy may not hold the clips a recorded state names. **Runs
 recorded before this have no enemies and cannot get them.** The site's
 replay shows none of this until its own task.
+
+**The PC's first answers (2026-12-22, steps 2, 4, 9; game-notes *A
+cannibal as a replay sees it*) and what they changed:**
+- The place is the root's, the yaw the animator object's: the recorder
+  reads them so.
+- A cannibal's animator runs at speed 1.2 and a crossfade on a copy is
+  wrong without it: the speed is recorded (`xe|..|speed|1200`, when it is
+  not 1 or changes), and the playback uses the proved fade, not the arms
+  copy's.
+- A kind is the material and the blend shapes, not a flag: the look now
+  holds scale, renderers shown, their materials and the blend shape
+  weights, read once a renderer is on (far away none is).
+- Posing a copy costs about 0.34 ms a frame, so 16 would be about 5 ms:
+  the playback poses at most the 6 nearest the replay's camera each frame
+  (about 2 ms) and holds the others in their last pose. A choice of the
+  thread's; the number goes down or up with a measurement in a real
+  replay.
+- A copy from the pool's prefab works with nothing left on it, and
+  `CutDown` from outside breaks, sounds and is put back by `PanelKeeper`:
+  both parts of the plan stand. 36 panels the game leaves out of its list
+  are not put back by the keeper (T-1080, its own fix); their breaks are
+  recorded by place with index -1.
 
 **What the PC has to read or try** (sent to the coordinator 2026-12-22;
 answers go to game-notes, then T-1075 is built):

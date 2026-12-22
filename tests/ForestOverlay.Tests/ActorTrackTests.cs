@@ -185,6 +185,29 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheAnimatorsSpeedAndALateLookAreKept()
+        {
+            ActorSet set = new ActorSet();
+            ActorSample c = Sample(1, "mutant_male", Vector3.zero, 0f, 111, 0f, 100);
+            c.Look = "";
+            set.Add(0f, new[] { c }, 1, true);                 // speed 1: nothing written
+            Assert.Equal(1f, set.Actors[0].SpeedAt(0f));
+            c.Speed = 1.2f;
+            c.Look = "1.03;f;EnemySkin_MaleSkinny;0,40";       // a renderer came on
+            set.Add(0.1f, new[] { c }, 1, true);
+            set.Add(0.2f, new[] { c }, 1, true);
+            Assert.Equal(1f, set.Actors[0].SpeedAt(0.05f));
+            Assert.Equal(1.2f, set.Actors[0].SpeedAt(0.15f), 3);
+            Assert.Equal("1.03;f;EnemySkin_MaleSkinny;0,40", set.Actors[0].Look);
+
+            Attempt a = RunWithActors();
+            a.Actors = set;
+            Attempt b = AttemptFormat.Parse(AttemptFormat.Write(a).Split('\n'));
+            Assert.Equal(1.2f, b.Actors.Actors[0].SpeedAt(1f), 3);
+            Assert.Equal("1.03;f;EnemySkin_MaleSkinny;0,40", b.Actors.Actors[0].Look);
+        }
+
+        [Fact]
         public void TheActorCapStillLetsTheBossIn()
         {
             ActorSet set = new ActorSet();

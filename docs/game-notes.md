@@ -1867,6 +1867,57 @@ Explained for runners in `knowledge/cards/cannibal-ai.md`; the facts:
   overlapping after a rope); the 5.5 m/s `doClampVelocity` has no caller in
   code (`ilscan strings` finds none).
 
+## A cannibal as a replay sees it (probe DLL + bridge, 2026-12-22, T-1074 / T-1075)
+
+The PC's reads for the replay plan (decisions.md *Replays: enemies,
+animals, the boss and breakables*); the full notes with the numbers are
+`tasks/notes/pc-2026-12-22k-tester2/run.md`. Seen on skinny and regular
+cannibals only; pale, painted, leader and a moving female are not checked.
+
+- **Where things sit.** The Animator is on the child `mutant_male_BASE` /
+  `mutant_female_BASE` (local (0, 0, 0), never off the root). The **root
+  carries the position, the animator's object the yaw** (the root's yaw
+  stayed 0, up to 131 degrees apart).
+- **The animator.** One controller for all 14 seen, male and female
+  (`maleMutantController`): 2 layers (Base Layer, ClientPredictionLayer),
+  19 floats, 68 bools, 16 ints, 8 triggers, 445 clips with **no
+  AnimationEvent**: events come from the `MecanimEventEmitter` script.
+  **`Animator.speed` was 1.2** on the male read. Reading layers and floats
+  costs about 0.002 ms a cannibal a frame (rough).
+- **A copy with no AI.** `mutant_male` / `mutant_female` from the pool,
+  under an inactive holder, stripped in `ArmsReplica.Strip`'s order: 186 of
+  481 (male) and 144 of 305 components removed, 0 left, 7-18 ms. No error,
+  no sound heard for. Outside a crossfade hips and legs match the live one
+  to 0.0-0.2 cm; spine, head and arms differ by about 5 cm in idle and
+  scream states (likely the scripted head-look).
+- **A crossfade on a copy needs the animator's speed.** With
+  `ArmsReplica.PoseLayers`' method the copy was up to 43 cm off: the
+  recorded clip length has the live speed (1.2) in it and the copy runs at
+  1. Proved in the same frame as the live one: `speed = 1` before the
+  `Update(0)`, read the copy's own state `length`, then `CrossFade(next,
+  Step / p / length, layer, NextTime - Step * NextRate)`: 0.0-0.5 cm mean,
+  1 cm worst over 15 states. With speed 0 the length reads as infinite and
+  the fade snaps. The player's copy has the same code and so the same
+  fault whenever the player's animator speed is not 1 (read, not seen).
+  Posing costs 0.32-0.36 ms a copy a frame (rough).
+- **What tells kinds apart.** Skinny and regular are the same prefab and
+  mesh: the material differs (`EnemySkin_MaleSkinny`,
+  `EnemySkin_FemaleSkinny`), a property block, 28 blend shapes (values per
+  cannibal), a held weapon, hair on females; scale 1.03 male, 1.05 female.
+  **`mutantTypeSetup.storeSkinnyBool` was True on all 14, the regular ones
+  too**: it does not tell the kind. A far cannibal has no renderer on at
+  all (off at 421 m, on at 8 m).
+- **A hit while asleep.** `EnemyHealth.Hit(1)` on three sleeping cannibals
+  left them at -57 / -57 / -62 health and out of `activeCannibals`.
+- **A panel broken from outside.** `BreakWoodSimple.CutDown` by reflection
+  with `PanelKeeper` holding a snapshot: three pieces fly,
+  `event:/physics/wood/wood_small_break` plays, and the keeper's restore
+  puts the panel back (5 of 5). **36 panels are not in
+  `CoopWoodPlanks.Planks`** (`CIE_Props/CIE_LowerRoom/Plank2 ...`, around
+  (-1297, -181, 1225)): the keeper only walks that list, so one of those
+  stayed broken (T-1080). Other breakables loaded at that spot:
+  `BreakCrate` (171), `BreakStoneSimple` (81, broken by `Explosion`).
+
 ## Megan's boss AI (FSM export + code + bridge, 2026-10-03, 2026-10-08)
 
 The runner-facing version is `knowledge/cards/megan-boss.md`; FSMs in

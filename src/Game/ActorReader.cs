@@ -23,12 +23,12 @@ namespace ForestOverlay.Game
     //   Scene.SceneTracker.EndgameBoss - the boss, set a few seconds after
     //   the endgame loads.
     // Everything else is Unity's own API on what those give: the first
-    // Animator under the root (its layers, its float parameters), that
-    // animator's transform for the place and the yaw (an animal's facing
-    // is on its animator object - game-notes; the root when there is
-    // none), the renderers for the look. Where a cannibal's animator sits
-    // and what dresses a kind are PC reads still owed (the plan's steps
-    // 2 and 3): the recording does not depend on the answers.
+    // Animator under the root (its layers, its float parameters, its
+    // speed), the root for the place and the animator's object for the
+    // yaw (PC 2026-12-22, game-notes *A cannibal as a replay sees it*: the
+    // root's yaw stays 0; an animal's facing is on its animator object
+    // too), the renderers for the look. A far cannibal has no renderer on,
+    // so the look is read again until one is.
     //
     // WHEN: who is followed is decided 5 times a second - in at InRange
     // from the player, out at OutRange, the MaxLive nearest, the boss at
@@ -53,7 +53,10 @@ namespace ForestOverlay.Game
             public bool Boss;
             public GameObject Go;
             public Animator An;
-            public Transform At;        // the animator's transform, else the root
+            public Transform Root;      // carries the place
+            public Transform At;        // the animator's transform (carries the yaw), else the root
+            public Renderer[] Renderers;
+            public bool Looked;         // its look was read with a renderer on
             public int[] Floats;        // the float parameters' hashes
             public object Health;       // the EnemyHealth, or null
             public bool Last;           // switched off: its last reading was handed over
@@ -166,7 +169,7 @@ namespace ForestOverlay.Game
                     if (!s.Used) continue;
                     try
                     {
-                        if (s.Go == null || s.At == null) { Release(s); continue; }
+                        if (s.Go == null || s.At == null || s.Root == null) { Release(s); continue; }
                         if (!s.Go.activeInHierarchy)
                         {
                             // Switched off (a kill despawns it, perhaps between
@@ -187,7 +190,8 @@ namespace ForestOverlay.Game
                             if (s.An != null && s.Floats != null)
                                 for (int f = 0; f < s.Floats.Length; f++) s.S.Anim.Floats[f] = s.An.GetFloat(s.Floats[f]);
                             s.S.Anim.Yaw = s.At.eulerAngles.y;
-                            s.S.P = s.At.position;
+                            s.S.P = s.Root.position;
+                            if (s.An != null) s.S.Speed = s.An.speed;
                             ReadHealth(s);
                         }
                         _out[n++] = s.S;
@@ -245,10 +249,12 @@ namespace ForestOverlay.Game
             {
                 Slot s = _slots[i];
                 if (!s.Used) continue;
-                if (s.Go == null || s.At == null) { Release(s); continue; }
+                if (s.Go == null || s.At == null || s.Root == null) { Release(s); continue; }
                 if (!s.Go.activeInHierarchy) continue;   // Read hands over its last reading, then lets it go
-                if ((s.At.position - player).sqrMagnitude > outSq) Release(s);
+                if ((s.Root.position - player).sqrMagnitude > outSq) { Release(s); continue; }
+                if (!s.Looked) Look(s);
             }
+            if (_slots[MaxLive].Used && !_slots[MaxLive].Looked) Look(_slots[MaxLive]);
 
             Slot bossSlot = _slots[MaxLive];
             GameObject boss = Boss();
@@ -317,7 +323,10 @@ namespace ForestOverlay.Game
             s.Boss = boss;
             s.Go = go;
             s.An = go.GetComponentInChildren<Animator>();
+            s.Root = go.transform;
             s.At = s.An != null ? s.An.transform : go.transform;
+            s.Renderers = go.GetComponentsInChildren<Renderer>(true);
+            s.Looked = false;
             s.Health = null;
             if (_typeSetup != null && _health != null)
             {
@@ -332,9 +341,11 @@ namespace ForestOverlay.Game
             for (int i = 0; i < s.S.Anim.Layers; i++) { s.S.Anim.Hash[i] = 0; s.S.Anim.Next[i] = 0; s.S.Anim.Rate[i] = 0f; s.S.Anim.Weight[i] = 0f; }
             s.S.Key = go.GetInstanceID();
             s.S.Kind = (boss ? ActorTrack.BossPrefix : "") + PrefabName(go.name);
-            s.S.Look = LookOf(go);
+            s.S.Look = "";
+            Look(s);
             s.S.Health = ActorSample.NoHealth;
-            s.S.P = s.At.position;
+            s.S.Speed = s.An != null ? s.An.speed : 1f;
+            s.S.P = s.Root.position;
             s.S.Anim.Yaw = s.At.eulerAngles.y;
             ReadHealth(s);
         }
@@ -347,6 +358,8 @@ namespace ForestOverlay.Game
             s.Last = false;
             s.Go = null;
             s.An = null;
+            s.Root = null;
+            s.Renderers = null;
             s.At = null;
             s.Health = null;
             s.Floats = null;
@@ -391,31 +404,72 @@ namespace ForestOverlay.Game
             return (clone > 0 ? name.Substring(0, clone) : name).Trim();
         }
 
-        // "<scale>;<hex>": the root's scale, then one bit per renderer under
-        // it, in Unity's own order (the same for every copy of a prefab):
-        // set = shown. What a kind's dressing left on, without knowing the
-        // dressing.
-        private string LookOf(GameObject go)
+        // "<scale>;<hex>;<material>,..;<weight>,..": the root's scale; one
+        // bit per renderer under it in Unity's own order (the same for
+        // every copy of a prefab), set = shown; the shown renderers'
+        // materials, each name once; the blend shape weights of the first
+        // shown skinned mesh that has any. What a kind's dressing left on,
+        // without knowing the dressing (PC 2026-12-22: a skinny differs
+        // from a regular by material and blend shapes, same prefab and
+        // mesh). Kept only once a renderer is shown: far away none is.
+        private void Look(Slot s)
         {
             try
             {
-                Renderer[] rs = go.GetComponentsInChildren<Renderer>(true);
+                Renderer[] rs = s.Renderers;
+                if (rs == null) { s.Looked = true; return; }
                 int n = Math.Min(rs.Length, MaxRenderers);
+                bool any = false;
                 _sb.Length = 0;
-                _sb.Append(go.transform.lossyScale.y.ToString("F2", CultureInfo.InvariantCulture)).Append(';');
+                _sb.Append(s.Root.lossyScale.y.ToString("F2", CultureInfo.InvariantCulture)).Append(';');
                 for (int i = 0; i < n; i += 4)
                 {
                     int nibble = 0;
                     for (int b = 0; b < 4 && i + b < n; b++)
-                    {
-                        Renderer r = rs[i + b];
-                        if (r != null && r.enabled && r.gameObject.activeInHierarchy) nibble |= 1 << b;
-                    }
+                        if (Shown(rs[i + b])) { nibble |= 1 << b; any = true; }
                     _sb.Append("0123456789abcdef"[nibble]);
                 }
-                return _sb.ToString();
+                if (!any) return;   // asked again at the next pass
+
+                _sb.Append(';');
+                _mats.Clear();
+                SkinnedMeshRenderer shaped = null;
+                for (int i = 0; i < n; i++)
+                {
+                    if (!Shown(rs[i])) continue;
+                    Material m = rs[i].sharedMaterial;
+                    if (m != null && _mats.Count < MaxMaterials && !_mats.Contains(m.name)) _mats.Add(m.name);
+                    SkinnedMeshRenderer sk = rs[i] as SkinnedMeshRenderer;
+                    if (shaped == null && sk != null && sk.sharedMesh != null && sk.sharedMesh.blendShapeCount > 0) shaped = sk;
+                }
+                for (int i = 0; i < _mats.Count; i++)
+                {
+                    if (i > 0) _sb.Append(',');
+                    _sb.Append(_mats[i].Replace(',', ' ').Replace(';', ' ').Replace('|', ' '));
+                }
+                _sb.Append(';');
+                if (shaped != null)
+                {
+                    int shapes = Math.Min(shaped.sharedMesh.blendShapeCount, MaxBlendShapes);
+                    for (int i = 0; i < shapes; i++)
+                    {
+                        if (i > 0) _sb.Append(',');
+                        _sb.Append(((int)Math.Round(shaped.GetBlendShapeWeight(i))).ToString(CultureInfo.InvariantCulture));
+                    }
+                }
+                s.S.Look = _sb.ToString();
+                s.Looked = true;
             }
-            catch (Exception) { return ""; }
+            catch (Exception) { s.Looked = true; }
         }
+
+        private static bool Shown(Renderer r)
+        {
+            return r != null && r.enabled && r.gameObject.activeInHierarchy;
+        }
+
+        private const int MaxMaterials = 12;
+        private const int MaxBlendShapes = 64;
+        private readonly List<string> _mats = new List<string>();
     }
 }

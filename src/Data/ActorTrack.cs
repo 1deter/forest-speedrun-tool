@@ -14,10 +14,12 @@ namespace ForestOverlay.Data
         public Vector3 P, V;
     }
 
-    /// Something about an actor at T: its health (Value), dead, gone.
+    /// Something about an actor at T: its health (Value), its animator's
+    /// speed (Value = speed x 1000), dead, gone.
     public struct ActorMark
     {
         public const string Health = "hp";
+        public const string Speed = "speed";
         public const string Dead = "dead";
         public const string Gone = "gone";
 
@@ -57,6 +59,9 @@ namespace ForestOverlay.Data
         public string Look = "";
         public Vector3 P;
         public int Health = NoHealth;
+        /// Animator.speed (a cannibal's was 1.2, PC 2026-12-22): the
+        /// playback needs it to replay a crossfade at the right length.
+        public float Speed = 1f;
         public readonly AnimSnapshot Anim = new AnimSnapshot();
     }
 
@@ -90,6 +95,7 @@ namespace ForestOverlay.Data
         internal Vector3 PrevP;
         internal float PrevT = -1f;
         internal int LastHealth = ActorSample.NoHealth;
+        internal int LastSpeed = 1000;
         internal bool Dead;
         internal int Seen;
         internal int Counted;
@@ -128,6 +134,15 @@ namespace ForestOverlay.Data
         public bool ShownAt(float t)
         {
             return t >= From && t < GoneAt;
+        }
+
+        /// Its animator's speed at t (1 until a reading said otherwise).
+        public float SpeedAt(float t)
+        {
+            float speed = 1f;
+            for (int i = 0; i < Marks.Count && Marks[i].T <= t; i++)
+                if (Marks[i].What == ActorMark.Speed) speed = Marks[i].Value / 1000f;
+            return speed;
         }
 
         /// Its health at t (the last reading at or before); false = none read.
@@ -222,7 +237,7 @@ namespace ForestOverlay.Data
     //   xk|<id>|<t>|<layer>|...                a layer from t on (as ak)
     //   xf|<id>|<t>|<i>=<v>:<r>|...            floats from t on (as af)
     //   xy|<id>|<t>|<yaw>|<rate>               its yaw from t on (as ay)
-    //   xe|<id>|<t>|<what>[|<value>]           hp (value) / dead / gone
+    //   xe|<id>|<t>|<what>[|<value>]           hp (value) / speed (x 1000) / dead / gone
     //   xfull|<t>                              the cap was reached at t
     //   w|<t>|<kind>|<x>|<y>|<z>|<index>|<by>  a breakable broke
     //
@@ -294,6 +309,10 @@ namespace ForestOverlay.Data
                     if (a.Anim.Floats.Length == s.Anim.Floats.Length) a.Anim.AddFloats(t, s.Anim);
                     else a.Anim.AddYaw(t, s.Anim.Yaw);
                     a.AddPosition(t, s.P);
+                    // The look can come late (a far cannibal has no renderer on).
+                    if (!ReferenceEquals(s.Look, a.Look) && !string.IsNullOrEmpty(s.Look)) a.Look = s.Look;
+                    int speed = (int)Math.Round(s.Speed * 1000f);
+                    if (speed != a.LastSpeed) { a.LastSpeed = speed; Mark(a, t, ActorMark.Speed, speed); }
                     if (s.Health != ActorSample.NoHealth && s.Health != a.LastHealth)
                     {
                         a.LastHealth = s.Health;
@@ -512,7 +531,7 @@ namespace ForestOverlay.Data
                 for (int k = 0; k < a.Marks.Count; k++)
                 {
                     sb.Append("xe|").Append(id).Append('|').Append(F(a.Marks[k].T)).Append('|').Append(a.Marks[k].What);
-                    if (a.Marks[k].What == ActorMark.Health) sb.Append('|').Append(a.Marks[k].Value.ToString(inv));
+                    if (a.Marks[k].What == ActorMark.Health || a.Marks[k].What == ActorMark.Speed) sb.Append('|').Append(a.Marks[k].Value.ToString(inv));
                     sb.Append(nl);
                 }
             }
