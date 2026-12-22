@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-330 prefixes from 1664 log calls.
+331 prefixes from 1666 log calls.
 
 ## `ActionRecorder`
 
@@ -746,6 +746,13 @@ Meaning: The type explorer's filtered dump failed (dev).
 Written by TypeExplorer.cs; error.
 
 - error `Filtered dump failed: <ex>`
+
+## `Finish memory`
+
+Meaning: Dev build only (T-1237). What a saved finish asked of the memory: the heap before and after (used of its size, MB), each step's time, and `GC xN` at the step in which a garbage collection ran; the second line covers the two seconds after. With the allocation tracker counting also each step's KB and, in brackets, every block of 32 KB or more by type and KB. `the rest` is the practice file's part.
+Written by FinishMemory.cs; info.
+
+- info `<..>` *(declared)* (x2)
 
 ## `FireKeeper`
 

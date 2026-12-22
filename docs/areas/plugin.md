@@ -43,7 +43,7 @@ no longer exists): the bridge (`BridgeModule`, `ObjectProbe`, `AnimProbe`,
 `LiveLink`, `LiveSteps`, `LiveGuard`), the dumpers and explorer
 (`GameDumper`, `TypeExplorer`, `DumpModule`, `ExplorerModule`, `WorldDump`,
 `TerrainDump`, `AerialCapture`, `FsmExport`, `DumpText`), the dev profilers
-and census (`AllocationTracker`, `GameProfiler`, `ProfileTable`,
+and census (`AllocationTracker`, `FinishMemory`, `GameProfiler`, `ProfileTable`,
 `LoadTiming`, `MemoryCensus`), QA (`QaModule`, `QaList`, `ZipWriter`, the
 embedded `qa/` lists) and the Developer tab (`DeveloperModule`) with TAS
 (`TasModule`) - the trajectory preview and TAS live there, Dev build only,

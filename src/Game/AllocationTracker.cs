@@ -100,6 +100,14 @@ namespace ForestOverlay.Game
         /// (Game/RestoreGarbage).
         public static long MainBytesEver;
 
+        // The main thread's large blocks, the last MostLarge of them (T-1237): Mono looks for one free
+        // place as long as the whole, and collects where a small object would still have fitted.
+        private const int LargeFrom = 32 * 1024, MostLarge = 64;
+        private static readonly IntPtr[] LargeKlass = new IntPtr[MostLarge];
+        private static readonly long[] LargeSize = new long[MostLarge];
+        /// How many so far.
+        public static int LargeSeen { get; private set; }
+
         public static bool Installed { get; private set; }
         /// Installed at startup: plain objects are counted too.
         public static bool Early { get; private set; }
@@ -296,6 +304,12 @@ namespace ForestOverlay.Game
                 MainBytes += size;
                 MainBytesEver += size;
                 _mainCount++;
+                if (size >= LargeFrom)
+                {
+                    LargeKlass[LargeSeen % MostLarge] = klass;
+                    LargeSize[LargeSeen % MostLarge] = size;
+                    LargeSeen++;
+                }
             }
         }
 
@@ -368,6 +382,17 @@ namespace ForestOverlay.Game
             }
             lines.Add(sb.ToString());
             return lines;
+        }
+
+        /// "System.Byte[] 760, System.String 1518": the large blocks since LargeSeen was `from`, in KB (main thread).
+        public static string LargeSince(int from)
+        {
+            StringBuilder sb = new StringBuilder();
+            int to = LargeSeen, first = Math.Max(from, to - MostLarge);
+            if (first > from) sb.Append(first - from).Append(" more, ");
+            for (int i = first; i < to; i++)
+                sb.Append(i > first ? ", " : "").Append(NameOf(LargeKlass[i % MostLarge])).Append(' ').Append(LargeSize[i % MostLarge] / 1024);
+            return sb.ToString();
         }
 
         private static string NameOf(IntPtr klass)

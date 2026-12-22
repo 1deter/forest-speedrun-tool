@@ -641,6 +641,11 @@ with `call static:System.GC CollectionCount 0` before and after.
 fingerprints the navmesh in a box (equal hash = the same paths for
 enemies); `call ..._modules[savestates]._bridge.CheckKeptLevelData` says whether
 the level data kept between restores still equals a fresh decompress.
+**A finish by step** (T-1237, Dev build): every saved finish logs
+`Finish memory: heap N of M MB, ...; <step> N ms [GC xN] ...` and, two seconds
+later, `Finish memory, the 2 s after: ...`: in which step a collection ran.
+With the tracker counting also each step's KB and every block of 32 KB or
+more by type. `the rest` is the practice file's part (old recordings dropped).
 **Garbage by scenario** (T-0033): `ToggleAllocations` is a toggle that
 logs a report when it goes off and every 30 s while on - read
 `get static:ForestOverlay.Game.AllocationTracker Counting` first (two
