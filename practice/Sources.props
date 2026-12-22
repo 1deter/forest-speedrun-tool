@@ -82,6 +82,8 @@
     <PracticeSources Include="$(RepoRoot)src/Game/WreckClearing.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/CaveBlockers.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/DebugViews.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/Fullbright.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/Noclip.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PreviewScene.cs" />
     <PracticeSources Include="$(RepoRoot)src/Core/PreviewRig.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/DeathTools.cs" />

@@ -326,7 +326,7 @@ namespace ForestOverlay.Modules
             bool free = _camView == ReplayView.Free;
             if (!panel)
             {
-                if (Input.GetKeyDown(KeyCode.Escape)) { EndReplayCamera("Esc"); return; }
+                if (Host.ModeEscDown()) { EndReplayCamera("Esc"); return; }
                 // The replay owns its keys while it plays, and flying's in the free view (Data/KeyModes).
                 if (Host != null)
                 {

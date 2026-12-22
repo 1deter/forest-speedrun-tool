@@ -50,6 +50,14 @@ namespace ForestOverlay.Data
             AllSelected = Text.Length > 0;
         }
 
+        /// The whole text at once (a paste, worked out by the caller).
+        public void Put(string text)
+        {
+            if (!Active) return;
+            Text = text ?? "";
+            AllSelected = false;
+        }
+
         /// Ends typing; returns the typed text as it stands ("" when nothing
         /// was typed into a value that is replaced: the caller's parse fails
         /// and the value stays as it was).

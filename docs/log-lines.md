@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-301 prefixes from 1461 log calls.
+303 prefixes from 1473 log calls.
 
 ## `ActionRecorder`
 
@@ -528,6 +528,7 @@ Written by DeathHooks.cs, DeathTools.cs; info / warning.
 - warning `DeathHooks: PlayerStats.<method> not found.`
 - warning `DeathHooks: could not hook <method>: <ex.Message>`
 - warning `DeathHooks: FirstPersonCharacter.HandleLanded not found.`
+- warning `DeathHooks: PlayerStats.HitShark not found - a shark can still kill a player in noclip.`
 - warning `DeathHooks: could not hook HandleLanded: <ex.Message>`
 - info `DeathHooks: landing hook installed (hitReactions:<..> animator:<..> clamp:<..> look:<..> jump:<..> unfreeze:<..>).`
 - warning `DeathHooks: landing hook unavailable: <ex.Message>`
@@ -539,7 +540,7 @@ Meaning: Death practice toggles: god mode on / off and the practice toggles in f
 Written by DeathModule.cs, DeathReloadModule.cs; info / warning.
 
 - info `Deaths: god mode off.`
-- info `Deaths: god mode on (Cheats.GodMode).`
+- info `Deaths: god mode on (Cheats.GodMode<..>).`
 - info `Deaths: practice toggles on -<..>.`
 - info `Deaths: OnDeath '<before>' read as <_choiceCfg.Value>`
 - info `Deaths: boss fight <..> (Settings).`
@@ -754,6 +755,8 @@ Written by DebugViewModule.cs; info.
 
 - info `<_freeCam.LastReport>` *(declared)*
 - info `Freecam: off (Esc).`
+- info `Freecam: off (Go to).`
+- info `Freecam: off (noclip).`
 
 ## `Fresh slate`
 
@@ -765,6 +768,13 @@ Written by HudWidgets.Profiles.cs, ModuleHost.cs; info / warning / error.
 - error `Fresh slate: not done - <ex>`
 - info `Fresh slate: the HUD, timer and finish screen back to the default look, <keys> key setting(s) back to default<..>.`
 - warning `Fresh slate: the default HUD profile could not be written - nothing reset; tried again next launch.`
+
+## `Fullbright`
+
+Meaning: Fullbright on Views > WORLD ticked on or off (T-0451).
+Written by DebugViewModule.cs; info.
+
+- info `<..>` *(declared)*
 
 ## `FullCapacityWatch`
 
@@ -1524,6 +1534,19 @@ Meaning: The No stagger practice toggle cancelled a hard landing.
 Written by DeathTools.cs; info.
 
 - info `<logLine>` *(declared)*
+
+## `Noclip`
+
+Meaning: Noclip on Views > WORLD (T-0451): on, off with why it ended and, for a landing, what was done to put the player down (cave state, lifted to the ground, overlaps, moved, the free place's try), the cave state changing in flight, and why it did not start.
+Written by Noclip.cs, DebugViewModule.cs; info / warning.
+
+- info `Noclip: <cave>.`
+- warning `Noclip: not found in this game version:<missing>.`
+- warning `Noclip: reading the player failed: <ex.Message>`
+- info `Noclip: not started, <why>.`
+- info `Noclip: off (<why>).`
+- info `Noclip: off (<why>): <found><..>.`
+- info `Noclip: on.`
 
 ## `OnDestroy`
 
@@ -2872,6 +2895,7 @@ Meaning: A teleport to a spot or location: where, cave state, fall handling.
 Written by PracticeModule.cs; info.
 
 - info `Teleport to '<s.Name>': <cave><..><fall>.`
+- info `Teleport to <..> (Go to): <cave><..><fall>.`
 
 ## `Terrain dump`
 

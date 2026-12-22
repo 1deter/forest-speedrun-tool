@@ -25,7 +25,7 @@ namespace ForestOverlay.Core
             Replay = config.Bind(Section, "KeyHintsReplay", true,
                 "A replay shows its keys: the key row and the caps on the replay bar. Off = no keys drawn there (T-0783).");
             Freecam = config.Bind(Section, "KeyHintsFreecam", true,
-                "Freecam shows its keys at the bottom of the screen. Off = no keys drawn there (T-0783).");
+                "Freecam and noclip show their keys at the bottom of the screen. Off = no keys drawn there (T-0783).");
         }
 
         /// Settings > GENERAL's KEY HINTS (T-0954): only the modes of a feature that is on - the
@@ -35,7 +35,7 @@ namespace ForestOverlay.Core
             _features = features;
             settings.Tick(null, Data.SettingGroups.KeyHints, 10, "hints.zone", "Zone editor", ZoneEditor).Log("key hints in the zone editor").Shown(TimingOn);
             settings.Tick(null, Data.SettingGroups.KeyHints, 20, "hints.replay", "Replay", Replay).Log("key hints in the replay").Shown(ViewsOn);
-            settings.Tick(null, Data.SettingGroups.KeyHints, 30, "hints.freecam", "Freecam", Freecam).Log("key hints in the freecam").Shown(ViewsOn);
+            settings.Tick(null, Data.SettingGroups.KeyHints, 30, "hints.freecam", "Freecam", Freecam).Log("key hints in freecam and noclip").Shown(ViewsOn);
         }
 
         private OverlayFeatures _features;
