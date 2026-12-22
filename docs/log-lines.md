@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-309 prefixes from 1540 log calls.
+309 prefixes from 1542 log calls.
 
 ## `ActionRecorder`
 
@@ -3283,10 +3283,12 @@ Written by DebugViewModule.cs; info / warning.
 - info `<..>` *(declared)*
 - warning `Views filter: <label> not hidden, its path cannot be a fragment.`
 - info `Views filter: <label> shown again, <_shapesHidden> shape(s) hidden.` (x2)
+- info `Views filter: Colliders switched on by <by> (nothing was drawn).`
 - info `Views filter: cleared, <n> hidden row(s) shown again.`
 - info `Views filter: hid <label> (<key>), <_shapesHidden> shape(s) hidden.`
 - info `Views filter: left (<why>)<..>`
 - info `Views filter: opened from Views<..>`
+- info `Views filter: panel closed (the UI is hidden).`
 - info `Views filter: shading <..>`
 
 ## `WeatherKeeper`

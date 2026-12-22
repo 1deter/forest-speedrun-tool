@@ -256,6 +256,28 @@ namespace ForestOverlay.Tests
             Assert.Equal(0, ShapePick.Keep(id, 3, 99, 2));    // the crosshair left it: the nearest again
         }
 
+        // Presses as the module makes them: each pick is told what is lit and whether NEXT was pressed since.
+        [Fact]
+        public void EachPressOfNextGoesOneShapeDeeper()
+        {
+            int[] id = { 10, 20, 30 };
+            int step = 0, lit = 0;
+            step = ShapePick.Step(id, 3, lit, step, false); lit = id[step];
+            Assert.Equal(10, lit);
+            step = ShapePick.Step(id, 3, lit, step, true); lit = id[step];
+            Assert.Equal(20, lit);
+            step = ShapePick.Step(id, 3, lit, step, false); lit = id[step];
+            Assert.Equal(20, lit);                                   // the picks between presses hold it
+            step = ShapePick.Step(id, 3, lit, step, true); lit = id[step];
+            Assert.Equal(30, lit);
+            step = ShapePick.Step(id, 3, lit, step, true); lit = id[step];
+            Assert.Equal(10, lit);                                   // round to the nearest
+            // the big one in front is hidden while a small one is lit: the small one stays lit
+            int[] rest = { 20, 30 };
+            Assert.Equal(1, ShapePick.Step(rest, 2, 30, 2, false));
+            Assert.Equal(0, ShapePick.Step(rest, 0, 30, 2, true));
+        }
+
         [Fact]
         public void LargestShapesKeepsARowPerShape()
         {

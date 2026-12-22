@@ -280,12 +280,6 @@ namespace ForestOverlay.Data
         }
     }
 
-    // ------------------------------------------------------------------
-    // The N biggest volumes still drawn, largest first - the likely
-    // candidates for the exclude list. Fixed arrays, no allocation per add.
-    // A name already listed keeps only its biggest size, so one repeated
-    // prefab cannot fill the whole list.
-    // ------------------------------------------------------------------
     /// The shapes a crosshair ray meets, nearest first, and the one NEXT has stepped to
     /// (T-1066: small shapes inside a big one). Pure; the caller's arrays are sorted in place.
     public static class ShapePick
@@ -318,6 +312,16 @@ namespace ForestOverlay.Data
             for (int i = 0; i < count; i++) if (id[i] == steppedId) return i;
             return 0;
         }
+
+        /// The step for this pick: where the lit shape is on the line now (Keep), and with a
+        /// press of NEXT since the last pick, the one behind it (round to the first).
+        public static int Step(int[] id, int count, int litId, int step, bool next)
+        {
+            if (count <= 0) return 0;
+            // a press on the nearest (step 0) starts from it, whatever is lit
+            int at = step == 0 ? 0 : Keep(id, count, litId, step);
+            return next ? At(count, at + 1) : at;
+        }
     }
 
     /// The largest drawn shapes, one row each (T-1066: LargestList keeps one row per name, and the
@@ -345,6 +349,12 @@ namespace ForestOverlay.Data
         }
     }
 
+    // ------------------------------------------------------------------
+    // The N biggest volumes still drawn, largest first - the likely
+    // candidates for the exclude list. Fixed arrays, no allocation per add.
+    // A name already listed keeps only its biggest size, so one repeated
+    // prefab cannot fill the whole list.
+    // ------------------------------------------------------------------
     public sealed class LargestList
     {
         public readonly string[] Names;

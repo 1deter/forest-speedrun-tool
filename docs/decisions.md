@@ -3167,6 +3167,14 @@ finish counts as a new best.
   NEXT steps to the shape behind it along the crosshair and round again; a
   shape the camera is inside is not in front of it; HIDE takes only the lit
   one.
+- **The thread's calls in the build, not the author's word** (forest-ux
+  and the checker, 2026-12-22; his to change): opening the filter with
+  Colliders and Triggers both off switches Colliders on (they are off at
+  every launch, and the panel would open on nothing); Views' `Filter` row
+  shows `N HIDDEN` while a filter is left on (it hides shapes on foot
+  too); CLEAR ALL also removes names typed on the Developer tab; the lists
+  show 4 and 6 rows before they scroll, so a full panel ends above the key
+  row; the fill is always cut off by scenery, whatever Behind scenery says.
 - **No ONLY** (author: "kind of a useless extra feature when you can just
   filter out one item anyways"). Cut from the mock, never built.
 - **WORLD's PREVIEW goes** (author: "the preview is kind of redundant

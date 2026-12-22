@@ -77,11 +77,11 @@ namespace ForestOverlay.Game
         private readonly int[] _pickId = new int[MaxPick];
 
         /// The drawn shape a ray meets within `max` metres, or null: the nearest, or the one
-        /// `step` presses of NEXT behind it (round to the first; the step falls to 0 when the
-        /// shape stepped to, `steppedId`, is no longer on the ray). Triggers count (they are
+        /// one NEXT has stepped to behind it (`next`: pressed since the last pick, one deeper,
+        /// round to the first; the step falls to 0 when the lit shape, `steppedId`, left the ray). Triggers count (they are
         /// drawn); a shape the filter hides is passed through; a shape the ray starts inside
         /// is not met. Allocates the hit list: call it on a throttle, not per frame.
-        public Collider Pick(Vector3 origin, Vector3 direction, float max, int steppedId, ref int step)
+        public Collider Pick(Vector3 origin, Vector3 direction, float max, int steppedId, bool next, ref int step)
         {
             if (_found.Count == 0) return null;
             RaycastHit[] hits;
@@ -99,7 +99,7 @@ namespace ForestOverlay.Game
             }
             if (n == 0) { step = 0; return null; }
             ShapePick.Sort(_pickAt, _pickId, n);
-            step = ShapePick.Keep(_pickId, n, steppedId, step);
+            step = ShapePick.Step(_pickId, n, steppedId, step, next);
             int want = _pickId[ShapePick.At(n, step)];
             for (int i = 0; i < hits.Length; i++)
                 if (hits[i].collider != null && hits[i].collider.GetInstanceID() == want) return hits[i].collider;
