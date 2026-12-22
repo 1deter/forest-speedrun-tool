@@ -8393,7 +8393,10 @@ rows, a row `Option - <name>` holding `Slider` (collider, `UISlider`, input),
 the fill and the bar's rectangle), `Slider/Thumb` (not seen), `BG`, `Label (n)`
 (`NumericOptionValueLabel`, the game's number) and, on the two brightness rows and
 Contrast, `defaultTop` / `defaultBot` (the ticks). `UISprite.enabled = false` /
-`UILabel.enabled = false` stops each drawing and the slider's mouse still works.
+`UILabel.enabled = false` stops each drawing and the slider's mouse still works at
+the title. **In the pause menu it does not once every sprite under `Slider` is off**
+(live, 2026-12-22, T-1341): `NGUITools.CalculateRaycastDepth(Slider)` is then
+2147483647 and `UICamera.hoveredObject` over it the root `HUD_Ngui` (nothing hit).
 `UISlider.value` is 0..1; `set_value` returns when unchanged, else runs `onChange`
 (`MenuOptions.OnChange`, which stores and applies) only while the slider is active:
 a set on a page that is not shown does not store. Stored: Fov = 60 + 35 v, volumes

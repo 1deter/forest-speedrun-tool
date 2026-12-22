@@ -1423,3 +1423,12 @@ The full story behind each lesson; the one-line index is split by area (`docs/ar
     back what it locked, however the view ended, by where the runner is at
     that moment (`Data/CursorHandback`), not by a memory of before: a load
     or a quit in between makes that memory wrong.
+
+139. **A game control we draw over needs one of its own widgets left on.**
+    (2026-12-22, T-1341.) The game's sliders stayed the input under our
+    drawing, with every sprite of theirs switched off. NGUI takes a
+    collider's depth from the enabled widgets under it; with none it is
+    int.Max, and in the pause menu the pointer then hit nothing (the title
+    still took it, and only the title had been tried with a real mouse).
+    Make one sprite clear (alpha 0) instead of switching it off, and try a
+    replaced control with a real mouse in both menus.
