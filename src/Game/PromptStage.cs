@@ -31,6 +31,7 @@ namespace ForestOverlay.Game
             public Component Sprite, Label, Fill;
             public GameObject SideArrow, MiddleArrow;
             public int Prompt = -1;
+            public float Filled = -1f;
             public string Action;
         }
 
@@ -43,12 +44,11 @@ namespace ForestOverlay.Game
         private static string _missing = "";
         private static Type _icon, _actions, _widget, _panel;
         private static MethodInfo _usesText, _mappingFor, _backingFor;
-        private static PropertyInfo _spriteName, _text, _fillAmount;
-        private static FieldInfo _cams;
-        private static MethodInfo _check;
+        private static PropertyInfo _spriteName, _text;
+        private static Action<object, float> _fillAmount;
         private static Camera _hidden;
 
-        // The game's icons to copy, a text one and a picture one of each name; found once.
+        // The game's icons to copy, one of each name; found once.
         private static readonly List<Component> Models = new List<Component>();
 
         private readonly List<Copy> _copies = new List<Copy>();
@@ -57,7 +57,8 @@ namespace ForestOverlay.Game
         private ManualLogSource _log;
         private GameObject _root;
         private Camera _cam;
-        private float _longest;     // the longest any prompt but the last ones stood
+        private float _longest;     // the longest any prompt with an end stood
+        private int _firstOpen;     // the first one without an end
         private string _said = "";
 
         // --- the game's own ---------------------------------------------------------
@@ -65,7 +66,7 @@ namespace ForestOverlay.Game
         /// Every frame of a replay. True the first time.
         public static bool HideGame()
         {
-            Camera c = GameCamera();
+            Camera c = GameHud.PromptCamera();
             if (c == null) return false;
             bool first = _hidden == null;
             _hidden = c;
@@ -79,22 +80,7 @@ namespace ForestOverlay.Game
             if (_hidden == null) return;
             Camera c = _hidden;
             _hidden = null;
-            try
-            {
-                object hud = GameBridge.ReadStaticField("TheForest.Utils.Scene", "HudGui");
-                if (hud as UnityEngine.Object != null && _check == null) _check = hud.GetType().GetMethod("CheckHudState", Inst, null, Type.EmptyTypes, null);
-                if (hud as UnityEngine.Object != null && _check != null) { _check.Invoke(hud, null); return; }
-            }
-            catch (Exception) { }
-            c.enabled = true;
-        }
-
-        private static Camera GameCamera()
-        {
-            object hud = GameBridge.ReadStaticField("TheForest.Utils.Scene", "HudGui");
-            if (hud as UnityEngine.Object == null) return null;
-            if (_cams == null) _cams = hud.GetType().GetField("ActionIconCams", Inst);
-            return _cams != null ? _cams.GetValue(hud) as Camera : null;
+            if (!GameHud.Check()) c.enabled = true;
         }
 
         // --- a replay's ---------------------------------------------------------------
@@ -105,7 +91,7 @@ namespace ForestOverlay.Game
             if (set == null || set.Empty) return;
             _log = log;
             Bind();
-            Camera game = GameCamera();
+            Camera game = GameHud.PromptCamera();
             if (_missing.Length > 0 || game == null)
             {
                 log.LogWarning("Replay prompts: not shown, not found in the game: " + (game == null ? "the prompts' camera " : "") + _missing + ".");
@@ -115,8 +101,10 @@ namespace ForestOverlay.Game
             if (Models.Count == 0) { log.LogWarning("Replay prompts: not shown, the game has no icon to copy here."); return; }
             _set = set;
             _longest = 0f;
+            _firstOpen = int.MaxValue;
             for (int i = 0; i < set.Prompts.Count; i++)
                 if (set.Prompts[i].Until < float.MaxValue) _longest = Math.Max(_longest, set.Prompts[i].Until - set.Prompts[i].From);
+                else _firstOpen = Math.Min(_firstOpen, i);
 
             _root = new GameObject("ForestOverlay_Prompts");
             UnityEngine.Object.DontDestroyOnLoad(_root);
@@ -147,13 +135,13 @@ namespace ForestOverlay.Game
             int n = 0;
             if (shown && view != null)
             {
-                // Those that came before t, back to where the longest could still stand; the ones
-                // without an end are the run's last few.
+                // Those that came before t, back to where the longest could still stand and
+                // the first of those that stood to the run's end.
                 for (int i = _set.FirstAfter(t) - 1; i >= 0 && n < MaxShown; i--)
                 {
                     PromptTrack q = _set.Prompts[i];
                     if (q.ShownAt(t)) _on[n++] = i;
-                    else if (t - q.From > _longest && q.Until < float.MaxValue) break;
+                    else if (t - q.From > _longest && i < _firstOpen) break;
                 }
             }
             for (int i = 0; i < _copies.Count; i++)
@@ -183,11 +171,12 @@ namespace ForestOverlay.Game
             // As the game's UiFollowTarget does it: the place on the view's screen, no nearer and no farther than its limits.
             Vector3 p = view.WorldToViewportPoint(q.At(t) - view.transform.up * q.Drop);
             bool ahead = p.z > 0f;
+            p += q.Screen;
             if (c.Go.activeSelf != ahead) c.Go.SetActive(ahead);
             if (!ahead) return;
             p.z = Mathf.Clamp(p.z, q.Near, Mathf.Max(q.Near, q.Far));
             c.Go.transform.position = _cam.ViewportToWorldPoint(p);
-            if (c.Fill != null && c.Fill.gameObject.activeSelf) _fillAmount.SetValue(c.Fill, q.FillAt(t), null);
+            if (c.Fill != null && c.Fill.gameObject.activeSelf) SetFill(c, q.FillAt(t));
         }
 
         private Copy Free(PromptTrack q)
@@ -272,11 +261,18 @@ namespace ForestOverlay.Game
             if (c.Fill != null)
             {
                 c.Fill.gameObject.SetActive((q.Flags & PromptSet.FillShown) != 0);
-                _fillAmount.SetValue(c.Fill, 0f, null);
+                SetFill(c, 0f);
             }
             if (c.SideArrow != null) c.SideArrow.SetActive((q.Flags & PromptSet.SideArrow) != 0);
             if (c.MiddleArrow != null) c.MiddleArrow.SetActive((q.Flags & PromptSet.MiddleArrow) != 0);
             c.Go.SetActive(true);
+        }
+
+        private static void SetFill(Copy c, float v)
+        {
+            if (c.Filled == v) return;
+            c.Filled = v;
+            _fillAmount(c.Fill, v);
         }
 
         public void Clear()
@@ -315,7 +311,7 @@ namespace ForestOverlay.Game
             if (sprite != null)
             {
                 _spriteName = Need(sprite.GetProperty("spriteName", Inst), "spriteName");
-                _fillAmount = Need(sprite.GetProperty("fillAmount", Inst), "fillAmount");
+                _fillAmount = Need(FastField.InstancePropertySetter<float>(sprite.GetProperty("fillAmount", Inst)), "fillAmount");
             }
             if (label != null) _text = Need(label.GetProperty("text", Inst), "text");
             if (maps == null || _actions == null) return;

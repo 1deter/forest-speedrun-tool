@@ -4757,11 +4757,29 @@ v0.22.0). A load restore is the reference for what should.
   `_worldOffset` - camera up x `_verticalOffsetRatio`, through
   `LocalPlayer.MainCam`'s viewport, depth held between `_minDepth` (1.45) and
   `_maxDepth`, into `HudGui.ActionIconCams`' world (a perspective camera).
+  Before the clamp `_viewportOffsetWorld` is added; `_target2`, when set, is
+  a second place it changes to when that is nearer or the first off screen.
 - One hold at a time: `TheForest.Utils.Input.DelayedActionAlpha` (0 to 1, back
   to 0 in the frame it completes); `ActionIcon._fillSprite.fillAmount` shows it.
 - `InputMappingIcons.UsesText(action)`: a key is text (`GetMappingFor`) over
   `GetBackingFor`; mouse and pad buttons are a sprite named `GetMappingFor`.
 - `HudGui.CheckHudState()` sets `ActionIconCams.enabled` for the view shown.
+
+### The book and the inventory as a replay sees them (IL from a listing, 2026-12-22, T-1193 / T-1194; not proved live)
+
+- `survivalBookController.survivalBookReal` (the open book) is a root of the
+  scene, held at `localBookPosTr`; `survivalBookAnimated` shows while it opens
+  and closes. Real on = the frame layer 1 is in `upperBody.bookIdle`
+  (`realBookOpen`).
+- Ticks are objects switched on, stats are `TextMesh`es and one tiled bar per
+  value, the map a mesh coloured per cell; all by scripts.
+- There is no "item under the cursor": `InventoryItemView.OnMouseEnterCollider`
+  sets `enabled`, `OnMouseExitCollider` clears it (`_hovered` stays on).
+- The mat is `PlayerInventory._craftingCog.Ingredients` (a set of
+  `ReceipeIngredient` `_itemID`, `_amount`); a made item becomes one of them.
+  A stash or tray opens as view `Inventory` too: `CurrentStorage` tells.
+- `Time.timeScale` is 0 in the bag except on Hard, Hard Survival and online; a
+  run's clock is unscaled and goes on.
 
 ### Bombs as a replay sees them (IL, 2026-12-22, T-1190; nothing here proved live yet)
 

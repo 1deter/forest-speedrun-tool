@@ -24,7 +24,7 @@ namespace ForestOverlay.Tests
 
         private static PromptTrack Take(PromptSet set, float t)
         {
-            return set.Add(t, "Take", "TextIcon", PromptSet.FillShown, new Vector3(1f, 2f, 3f), 0.1f, 1.45f, float.PositiveInfinity, 0.0012345f);
+            return set.Add(t, "Take", "TextIcon", PromptSet.FillShown, new Vector3(1f, 2f, 3f), 0.1f, 1.45f, float.PositiveInfinity, new Vector3(0f, 0.05f, 0f), 0.0012345f);
         }
 
         [Fact]
@@ -51,6 +51,7 @@ namespace ForestOverlay.Tests
             Assert.Equal(1.45f, r.Near, 3);
             Assert.Equal(1000f, r.Far, 3);
             Assert.Equal(0.001235f, r.Size, 6);
+            Assert.Equal(0.05f, r.Screen.y, 3);
             Assert.True(r.ShownAt(3.9f));
             Assert.False(r.ShownAt(4f));
             Assert.Equal(1f, r.At(1.4f).x, 3);
@@ -66,7 +67,9 @@ namespace ForestOverlay.Tests
             PromptSet set = new PromptSet();
             PromptTrack q = Take(set, 0f);
             set.Hold(q, 1f, 1.4f, 0.8f);
-            set.Hold(q, 2f, 2.5f, 1f);
+            set.Hold(q, 2f, 2.25f, 0.5f);
+            set.Hold(q, 2f, 2.5f, 1f);   // the same hold goes on
+            Assert.Equal(2, q.Holds.Count);
             Assert.Equal(0f, q.FillAt(0.9f));
             Assert.Equal(0.4f, q.FillAt(1.2f), 3);
             Assert.Equal(0f, q.FillAt(1.5f));   // let go
@@ -89,7 +92,7 @@ namespace ForestOverlay.Tests
         public void BrokenLinesAreSkipped()
         {
             PromptSet set = new PromptSet();
-            foreach (string l in new[] { "q|0|x", "q|1|1|Take|I|0|1|2|3|0|1|2|1", "qe|0|3", "q|0|1|Take|I|0|1|2|3|0|1|2|1", "qf|0|2|1|1", "qf|0|2|3", "qp|0|2|1|2", "qe|5|3", "qe|0|0.5" })
+            foreach (string l in new[] { "q|0|x", "q|1|1|Take|I|0|1|2|3|0|1|2|1|0|0|0", "qe|0|3", "q|0|1|Take|I|0|1|2|3|0|1|2|1|0|0|0", "qf|0|2|1|1", "qf|0|2|3", "qp|0|2|1|2", "qe|5|3", "qe|0|0.5" })
                 set.Parse(l.Split('|'));
             Assert.Single(set.Prompts);
             Assert.Empty(set.Prompts[0].Holds);

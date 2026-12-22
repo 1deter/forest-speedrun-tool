@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-312 prefixes from 1559 log calls.
+314 prefixes from 1568 log calls.
 
 ## `ActionRecorder`
 
@@ -2119,6 +2119,17 @@ Written by BodyStage.cs, BodyWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 - warning `Replay bodies: not shown, <what>: <..>: <e.Message>`
 - info `Replay bodies: the run recorded <done.Bodies.Bodies.Count> dead body(ies) in <done.Bodies.Keys> bone key(s).`
 
+## `Replay book`
+
+Meaning: The survival book in a replay (T-1193): its copy made, or why it is not shown.
+Written by BookStage.cs, PracticeRunModule.Props.cs; info / warning.
+
+- info `Replay book: copy made, <_parts.Length> renderer(s), <_words.Length> text(s), <..> change(s) recorded.`
+- warning `Replay book: not shown, <left> component(s) could not be removed.`
+- warning `Replay book: not shown, <why>.`
+- warning `Replay book: not shown, the run's book has other parts (<..>) than this one (<_on.Length>).`
+- warning `Replay book: not shown, <what>: <..>: <e.Message>`
+
 ## `Replay breaks`
 
 Meaning: Cave panels breaking during a timed run, recorded for replays (T-1074, only with [Runs] RecordActors on): what the watcher hooked, then one line per panel with its place, its index in the game's list and the run time. In WATCH (T-1075): the panels a replay broke at their recorded time (and the ones it could not find), and that they were put back after a seek back or at the end.
@@ -2176,6 +2187,15 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
 - info `Replay camera: hands put back - <note>.`
 
+## `Replay menus`
+
+Meaning: The book and the inventory of a run (T-1193, T-1194): what is watched, how many changes a run recorded, or why the reading stopped.
+Written by MenuWatch.cs, RunTimerModule.Actors.cs; info / warning.
+
+- info `Replay menus: <Status>.`
+- warning `Replay menus: off, a reading failed: <..>: <e.Message>`
+- info `Replay menus: the run recorded <done.Menus.Count> change(s): <..> of the view, <..> under the cursor, <..> on the mat, <..> in the book.`
+
 ## `Replay prompts`
 
 Meaning: The key prompts of a run (T-1192): what is watched, how many a run recorded, the icons WATCH can copy, or why none is shown.
@@ -2186,6 +2206,7 @@ Written by PromptStage.cs, PromptWatch.cs, PracticeRunModule.Props.cs, RunTimerM
 - warning `Replay prompts: not shown, not found in the game: <..><_missing>.`
 - warning `Replay prompts: not shown, the game has no icon to copy here.`
 - info `Replay prompts: <Status>.`
+- info `Replay prompts: <t.Name>.<name> is <..>, left out.`
 - warning `Replay prompts: one could not be read: <..>: <e.Message>`
 - warning `Replay prompts: not shown, <what>: <..>: <e.Message>`
 - info `Replay prompts: the run recorded <done.Prompts.Prompts.Count> key prompt(s) and <done.Prompts.HoldCount> hold(s).`

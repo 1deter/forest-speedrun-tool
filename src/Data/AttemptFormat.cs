@@ -271,6 +271,7 @@ namespace ForestOverlay.Data
             if (attempt.Sounds != null && !attempt.Sounds.Empty) attempt.Sounds.Write(sb, NL);
             if (attempt.Bodies != null && !attempt.Bodies.Empty) attempt.Bodies.Write(sb, NL);
             if (attempt.Prompts != null && !attempt.Prompts.Empty) attempt.Prompts.Write(sb, NL);
+            if (attempt.Menus != null && !attempt.Menus.Empty) attempt.Menus.Write(sb, NL);
             if (attempt.Perf != null) sb.Append(attempt.Perf.Write().Replace("\n", NL.ToString()));
 
             return sb.ToString();
@@ -561,6 +562,11 @@ namespace ForestOverlay.Data
                 {
                     if (a.Prompts == null) a.Prompts = new PromptSet();
                     a.Prompts.Parse(p);
+                }
+                else if (MenuTrack.IsLine(p[0]))
+                {
+                    if (a.Menus == null) a.Menus = new MenuTrack();
+                    a.Menus.Parse(p);
                 }
                 else if (p[0] == "s" && p.Length >= 6)
                 {

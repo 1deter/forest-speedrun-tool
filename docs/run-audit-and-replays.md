@@ -275,6 +275,9 @@ shown by `Game/BodyStage`.
 **Key prompts** (T-1192, built 2026-12-22, not yet seen in game): action,
 place, time and hold bar, in `q*` lines (`Data/PromptTrack`,
 `Game/PromptWatch`), shown in FIRST PERSON by `Game/PromptStage`.
+**Book and inventory** (T-1193, T-1194, built 2026-12-22, not yet seen in
+game): `m` lines (`Data/MenuTrack`, `Game/MenuWatch`); the open book is shown
+by `Game/BookStage`, the inventory by nothing yet.
 What replays still miss: `replay-coverage.md`.
 
 **Decided (author, 2026-10-03):**

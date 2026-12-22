@@ -24,6 +24,8 @@ namespace ForestOverlay.Data
         /// How the game puts it on the screen: this far down along the
         /// camera's up, and no nearer / farther from the camera than this.
         public float Drop, Near = 1.45f, Far = 1000f;
+        /// Moved this much on the screen after that (in screens; z = depth).
+        public Vector3 Screen;
         public float Size;         // of the icon in the prompt camera's world
         internal float LastRead;
         public readonly List<HoldKey> Holds = new List<HoldKey>();
@@ -73,7 +75,7 @@ namespace ForestOverlay.Data
     // *Replays: bombs, bodies, prompts and menus*). Own lines in the .run,
     // which older readers and the site skip:
     //
-    //   q|<n>|<t>|<action>|<icon>|<flags>|<x>|<y>|<z>|<drop>|<near>|<far>|<size>
+    //   q|<n>|<t>|<action>|<icon>|<flags>|<x>|<y>|<z>|<drop>|<near>|<far>|<size>|<sx>|<sy>|<sz>
     //   qp|<n>|<t>|<x>|<y>|<z>      it is there at t
     //   qf|<n>|<t0>|<t1>|<v>        its bar filled from 0 to v
     //   qe|<n>|<t>                  it went
@@ -98,7 +100,7 @@ namespace ForestOverlay.Data
         // --- recording -----------------------------------------------------------
 
         /// A prompt came at t; null when the run holds no more.
-        public PromptTrack Add(float t, string action, string icon, int flags, Vector3 p, float drop, float near, float far, float size)
+        public PromptTrack Add(float t, string action, string icon, int flags, Vector3 p, float drop, float near, float far, Vector3 screen, float size)
         {
             if (Prompts.Count >= MaxPrompts) return null;
             PromptTrack q = new PromptTrack();
@@ -110,6 +112,7 @@ namespace ForestOverlay.Data
             q.Drop = ActorSet.Q(drop, 1000f);
             q.Near = ActorSet.Q(Math.Min(near, 1000f), 100f);
             q.Far = ActorSet.Q(Math.Min(far, 1000f), 100f);
+            q.Screen = screen;
             q.Size = size;
             Prompts.Add(q);
             return q;
@@ -137,14 +140,18 @@ namespace ForestOverlay.Data
             _way++;
         }
 
-        /// Its bar filled from nothing at `from` to v at `to`.
+        /// Its bar filled from nothing at `from` to v at `to`; said again with
+        /// the same `from`, the hold goes on.
         public void Hold(PromptTrack q, float from, float to, float v)
         {
-            if (_holds >= MaxHolds || to <= from || v <= 0f) return;
             PromptTrack.HoldKey h;
             h.From = ActorSet.KeyTime(from);
             h.To = ActorSet.KeyTime(to);
             h.V = ActorSet.Q(Math.Min(1f, v), 100f);
+            if (h.To <= h.From || h.V <= 0f) return;
+            int last = q.Holds.Count - 1;
+            if (last >= 0 && q.Holds[last].From == h.From) { q.Holds[last] = h; return; }
+            if (_holds >= MaxHolds) return;
             q.Holds.Add(h);
             _holds++;
         }
@@ -187,7 +194,9 @@ namespace ForestOverlay.Data
                   .Append(AttemptFormat.Clean(q.Icon)).Append('|').Append(F(q.Flags));
                 V(sb, q.P);
                 sb.Append('|').Append(F(q.Drop)).Append('|').Append(F(q.Near)).Append('|').Append(F(q.Far)).Append('|')
-                  .Append(q.Size.ToString("0.######", CultureInfo.InvariantCulture)).Append(nl);
+                  .Append(q.Size.ToString("0.######", CultureInfo.InvariantCulture));
+                V(sb, q.Screen);
+                sb.Append(nl);
                 for (int k = 0; q.Way != null && k < q.Way.Count; k++)
                 {
                     sb.Append("qp|").Append(n).Append('|').Append(F(q.Way[k].T));
@@ -211,8 +220,9 @@ namespace ForestOverlay.Data
             if (p[0] == "q")
             {
                 float drop, size;
-                if (n != Prompts.Count || p.Length < 13 || n >= MaxPrompts || !I(p[5], out flags) || !V(p, 6, out v) || !N(p[9], out drop) ||
-                    !N(p[10], out a) || !N(p[11], out b) || !N(p[12], out size) || (n > 0 && t < Prompts[n - 1].From)) return;
+                Vector3 screen;
+                if (n != Prompts.Count || p.Length < 16 || n >= MaxPrompts || !I(p[5], out flags) || !V(p, 6, out v) || !N(p[9], out drop) ||
+                    !N(p[10], out a) || !N(p[11], out b) || !N(p[12], out size) || !V(p, 13, out screen) || (n > 0 && t < Prompts[n - 1].From)) return;
                 PromptTrack q = new PromptTrack();
                 q.From = t;
                 q.Action = p[3];
@@ -222,6 +232,7 @@ namespace ForestOverlay.Data
                 q.Drop = drop;
                 q.Near = a;
                 q.Far = b;
+                q.Screen = screen;
                 q.Size = size;
                 Prompts.Add(q);
                 return;

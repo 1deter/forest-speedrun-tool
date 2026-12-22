@@ -465,7 +465,7 @@ namespace ForestOverlay.Game
         }
 
         // Everything but the transforms, the animator, renderers (with
-        // their mesh filters), particle systems and lights. Scripts first,
+        // their mesh filters), particle systems, lights and 3D texts. Scripts first,
         // and never one another component on its object still needs
         // (Needed): DestroyImmediate refuses those with a Unity error per
         // try ("Can't remove Camera because GUILayer depends on it" - the
@@ -545,7 +545,7 @@ namespace ForestOverlay.Game
         private static bool Keep(Component c)
         {
             return c is Transform || c is Animator || c is Renderer || c is MeshFilter ||
-                   c is ParticleSystem || c is Light;
+                   c is ParticleSystem || c is Light || c is TextMesh;
         }
     }
 }
