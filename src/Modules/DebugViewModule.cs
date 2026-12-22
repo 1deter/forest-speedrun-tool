@@ -83,7 +83,7 @@ namespace ForestOverlay.Modules
         private bool _wireOn;
         private float _radius = 30f;
         private string _status = "";
-        private const int OnFreecam = 0, OnNoclip = 1, OnBright = 2;
+        private const int OnFreecam = 0, OnNoclip = 1, OnBright = 2, OnFilter = 3;
         private int _statusOn;   // the row `_status` is about: its hover note there (I-0343)
 
         // Filters, persisted. Written on a short delay rather than on every
@@ -157,10 +157,22 @@ namespace ForestOverlay.Modules
 
         // T-1066 stage 1: aim at a drawn shape in freecam / noclip, hide it, bring the last one back.
         // "view." binds (Data/KeyModes.View): read here while flying, never dispatched, never on foot.
-        private const int ViewHide = 0, ViewUndo = 1;
+        // Stage 2 (mock rev 4): NEXT steps to the shape behind the lit one, PANEL opens the filter's
+        // panel over the view (the mouse is free while it is open, the view stands still).
+        private const int ViewHide = 0, ViewUndo = 1, ViewNext = 2, ViewPanel = 3;
         private readonly ModeKeys _view = new ModeKeys(
-            new[] { "view.hide", "view.undo" }, new KeyCode[2], new[] { KeyCode.Mouse0, KeyCode.Mouse1 },
-            new[] { "Hide the shape aimed at", "Bring back the last hidden shape" });
+            new[] { "view.hide", "view.undo", "view.next", "view.panel" }, new KeyCode[4],
+            new[] { KeyCode.Mouse0, KeyCode.Mouse1, KeyCode.Mouse2, KeyCode.Tab },
+            new[] { "Hide the shape aimed at", "Bring back the last hidden shape", "Aim at the shape behind", "Open or close the filter panel" });
+        private int _aimStep;                 // NEXT presses on this crosshair line
+        private bool _filterMode;             // the title reads FILTER: entered from Views' Filter row or by PANEL
+        private bool _panel, _panelShown;     // the panel is open; and drawn this frame (no window or pause menu over it)
+        private bool _filterStartedCam;       // the Filter row began the freecam: ESC in the panel ends it too
+        private ConfigEntry<float> _shadeCfg;
+        private ConfigEntry<bool> _shadeOnCfg;
+        private float _shade = 30f;
+        private bool _shadeOn;
+        public override bool WantsMouse { get { return _panelShown; } }
         private const float AimInterval = 0.1f;
         private bool _aimOn;
         private float _nextAim;
@@ -241,6 +253,12 @@ namespace ForestOverlay.Modules
                 "Fullbright's slider, 0 to 100 (Views > WORLD). Fullbright itself is off at every launch.");
             _brightLevel = Mathf.Clamp(_brightCfg.Value, BrightLevel.Min, BrightLevel.Max);
 
+            _shadeCfg = Ctx.Config.Bind("DebugViews", "Shading", 30f,
+                "How strongly colliders and triggers are filled in their colour (5 to 100) when ShadingOn is on; the fill ends where scenery is in front.");
+            _shadeOnCfg = Ctx.Config.Bind("DebugViews", "ShadingOn", false,
+                "Fill the drawn colliders and triggers, see-through, so the line where a shape meets the ground shows.");
+            _shade = Mathf.Clamp(_shadeCfg.Value, 5f, 100f);
+            _shadeOn = _shadeOnCfg.Value;
             _limitSize = _limitSizeCfg.Value;
             _maxSize = Mathf.Clamp(_maxSizeCfg.Value, MinSizeLimit, MaxSizeLimit);
             _excludeText = _excludeCfg.Value ?? "";
@@ -345,7 +363,7 @@ namespace ForestOverlay.Modules
 #if DEV
             aerial = _aerial.Running;
 #endif
-            _freeCam.InputEnabled = (Host == null || !Host.AnyPanelOpen()) && !aerial;
+            _freeCam.InputEnabled = (Host == null || !Host.AnyPanelOpen()) && !aerial && !_panel;
             // Flying owns its keys meanwhile (Data/KeyModes).
             if (_freeCamOn && _freeCam.InputEnabled && Host != null) Host.Hotkeys.HoldMode(KeyModes.Fly);
             // Esc leaves it, as every mode (T-0783, mock fc: ESC DONE); its own key still does.
@@ -517,7 +535,7 @@ namespace ForestOverlay.Modules
             if (Ctx.Run.Locks("noclip")) { EndNoclip("a run began"); return; }
             if (FlownByAnother()) { EndNoclip("the view is flown by " + FreeCamBehaviour.InUse.Owner); return; }
 
-            bool fly = !Host.AnyPanelOpen() && !MenuClose.PauseMenuOpen();
+            bool fly = !Host.AnyPanelOpen() && !MenuClose.PauseMenuOpen() && !_panel;
             if (!fly)
             {
                 if (_noclipFlew) _noclip.SettleLook();
@@ -645,24 +663,86 @@ namespace ForestOverlay.Modules
         // --- aim, hide, undo (T-1066 stage 1; mock docs/mocks/T-1066.html, FREECAM screens) ---
         private void TickAim(bool aerial)
         {
-            bool flying = (_freeCamOn && _freeCam.InputEnabled && !aerial) || (NoclipOn && _noclipFlew);
-            bool on = flying && _draw != null && (_draw.ShowColliders || _draw.ShowTriggers) && Host != null;
-            if (!on)
+            bool cam = (_freeCamOn && !aerial) || NoclipOn;
+            if (!cam) { _filterMode = false; _panel = false; _filterStartedCam = false; }
+            bool free = cam && _draw != null && Host != null && !Host.AnyPanelOpen() && !MenuClose.PauseMenuOpen();
+            _panelShown = free && _panel;
+            if (_draw != null) _draw.Shade = _shadeOn ? _shade / 100f : 0f;
+            if (!free)
+            {
+                if (_aimOn) { _aimOn = false; SetAimed(null); }
+                if (_draw != null) _draw.Lit = null;
+                return;
+            }
+            Host.Hotkeys.HoldMode(KeyModes.View);
+            if (_shapesHidden < 0) CountHiddenShapes();
+            if (_view.Pressed(ViewPanel))
+            {
+                _panel = !_panel;
+                _panelShown = _panel;
+                _filterMode = true;
+                _nextLabelBuild = 0f;
+                Ctx.Log.LogInfo(_panel ? "Views filter: panel opened." : "Views filter: panel closed.");   // log: Views filter
+            }
+            if (_panel)
+            {
+                // the mouse is on the panel: nothing is aimed at, the row under it lights its shape (DrawFilterPanel)
+                if (_aimOn) { _aimOn = false; SetAimed(null); }
+                if (Host.ModeEscDown()) LeaveFilterMode("Esc");
+                return;
+            }
+            _draw.Lit = null;
+            if (!_draw.ShowColliders && !_draw.ShowTriggers)
             {
                 if (_aimOn) { _aimOn = false; SetAimed(null); }
                 return;
             }
             _aimOn = true;
-            Host.Hotkeys.HoldMode(KeyModes.View);
+            if (_view.Pressed(ViewNext)) { _aimStep++; _nextAim = 0f; }
             if (Time.unscaledTime >= _nextAim)
             {
                 _nextAim = Time.unscaledTime + AimInterval;
-                Camera cam = DrawTarget.View();
-                SetAimed(cam == null ? null : _draw.Pick(cam.transform.position, cam.transform.forward, _radius));
+                Camera view = DrawTarget.View();
+                SetAimed(view == null ? null : _draw.Pick(view.transform.position, view.transform.forward, _radius, _aimedId, ref _aimStep));
             }
-            if (_shapesHidden < 0) CountHiddenShapes();
             if (_view.Pressed(ViewHide)) HideAimed();
             else if (_view.Pressed(ViewUndo)) UndoHide();
+        }
+
+        /// Views > WORLD's Filter row (the bridge calls this): the filter as its own mode, the way a
+        /// timed spot's zones open the zone editor. Begins the freecam when nothing is flown,
+        /// closes the window, opens the panel. "" when it opened, else why not.
+        public string OpenFilter()
+        {
+            bool started = false;
+            if (!_freeCamOn && !NoclipOn)
+            {
+                ToggleFreeCam();
+                _statusOn = OnFilter;
+                if (!_freeCamOn) return _status;
+                _status = "";
+                started = true;
+            }
+            _filterMode = true;
+            _panel = true;
+            _filterStartedCam = started;
+            _nextLabelBuild = 0f;
+            Host.CloseAllToGame();
+            Ctx.Log.LogInfo("Views filter: opened from Views" + (started ? ", freecam with it." : "."));
+            return "";
+        }
+
+        // ESC DONE in the panel: the filter is left; a freecam its row began ends with it.
+        private void LeaveFilterMode(string why)
+        {
+            _panel = false;
+            _panelShown = false;
+            _filterMode = false;
+            _draw.Lit = null;
+            bool end = _filterStartedCam && _freeCamOn;
+            _filterStartedCam = false;
+            if (end) ToggleFreeCam();
+            Ctx.Log.LogInfo("Views filter: left (" + why + ")" + (end ? ", freecam off." : "."));
         }
 
         // The label is built when the aimed shape changes, not per frame.
@@ -689,7 +769,12 @@ namespace ForestOverlay.Modules
         {
             Collider c = _draw == null ? null : _draw.Aimed;
             if (c == null) return "nothing aimed at";
-            string label = _aimLabel.text;
+            return HideShape(c, _aimLabel.text);
+        }
+
+        // One shape hidden by its own fragment: the crosshair's, or a LARGEST DRAWN row's.
+        private string HideShape(Collider c, string label)
+        {
             string key = DebugDrawBehaviour.ShapeKeyOf(c);
             if (key == null)
             {
@@ -700,6 +785,7 @@ namespace ForestOverlay.Modules
             }
             _excludeText = VolumeFilter.AddToExclude(_excludeText, key);
             SetAimed(null);
+            _aimStep = 0;
             _nextAim = 0f;
             FiltersChanged();
             CountHiddenShapes();
@@ -719,6 +805,19 @@ namespace ForestOverlay.Modules
             CountHiddenShapes();
             Ctx.Log.LogInfo("Views filter: " + label + " shown again, " + _shapesHidden + " shape(s) hidden.");
             return "shown again " + label;
+        }
+
+        /// CLEAR ALL: every hidden shape and name is drawn again (the bridge calls this).
+        public string ClearHidden()
+        {
+            int n = VolumeFilter.ParseExclude(_excludeText).Length;
+            if (n == 0) return "nothing hidden";
+            _excludeText = "";
+            _hidWin.First = 0;
+            FiltersChanged();
+            CountHiddenShapes();
+            Ctx.Log.LogInfo("Views filter: cleared, " + n + " hidden row(s) shown again.");
+            return "cleared " + n;
         }
 
         // ------------------------------------------------------------------
@@ -741,6 +840,8 @@ namespace ForestOverlay.Modules
         {
             _saveAt = -1f;
             _limitSizeCfg.Value = _limitSize;
+            _shadeCfg.Value = _shade;
+            _shadeOnCfg.Value = _shadeOn;
             _maxSizeCfg.Value = _maxSize;
             _excludeCfg.Value = _excludeText;
         }
@@ -754,7 +855,10 @@ namespace ForestOverlay.Modules
                 _hiddenFor = _excludeText;
                 string[] f = VolumeFilter.ParseExclude(_excludeText);
                 _hiddenRows = new GUIContent[f.Length];
-                for (int i = 0; i < f.Length; i++) _hiddenRows[i] = new GUIContent(f[i]);
+                _hiddenFrags = f;
+                _hiddenCols = new Collider[f.Length];
+                for (int i = 0; i < f.Length; i++) _hiddenRows[i] = new GUIContent(VolumeFilter.Label(f[i]));
+                _hiddenCountText.text = f.Length > 0 ? f.Length.ToString() : "";
                 _nextLabelBuild = 0f;   // the reason line follows the list at once
             }
 
@@ -769,6 +873,7 @@ namespace ForestOverlay.Modules
                 _hiddenLabel = "";
                 _meshBoxLabel = "";
                 _largestCount = 0;
+                _shapeCount = 0;
                 SetReasons();
                 return;
             }
@@ -794,6 +899,64 @@ namespace ForestOverlay.Modules
                 _largestSizes[i] = l.Sizes[i].ToString("F0") + " m";
             }
             SetReasons();
+            if (_panelShown) BuildPanelRows();
+        }
+
+        // The panel's rows (T-1066): LARGEST DRAWN a row per shape as "owner / name" (two shapes at
+        // one place under one path, the lab's doubled box, fold into one row: one fragment hides
+        // both), and which collider each HIDDEN row stands for. Built on the label throttle,
+        // while the panel shows: a path read allocates.
+        private const int ShapeRows = 12;
+        private readonly GUIContent[] _shapeOwner = NewContents(ShapeRows), _shapeName = NewContents(ShapeRows);
+        private readonly string[] _shapeSize = new string[ShapeRows], _shapeKey = new string[ShapeRows];
+        private readonly Collider[] _shapeCol = new Collider[ShapeRows];
+        private int _shapeCount;
+        private string[] _hiddenFrags = new string[0];
+        private Collider[] _hiddenCols = new Collider[0];
+        private readonly GUIContent _hiddenCountText = new GUIContent("");
+        private readonly ListWindow _largeWin = new ListWindow(), _hidWin = new ListWindow();
+
+        private static GUIContent[] NewContents(int n)
+        {
+            GUIContent[] c = new GUIContent[n];
+            for (int i = 0; i < n; i++) c[i] = new GUIContent("");
+            return c;
+        }
+
+        private void BuildPanelRows()
+        {
+            int n = 0;
+            LargestShapes ls = _draw.Shapes;
+            for (int i = 0; i < ls.Count && n < ShapeRows; i++)
+            {
+                Collider c = _draw.ShapeAt(i);
+                if (c == null) continue;
+                string path = DebugDrawBehaviour.FullPathOf(c.transform);
+                string key = DebugDrawBehaviour.ShapeKeyOf(c) ?? path;
+                bool twin = false;
+                for (int j = 0; j < n && !twin; j++) twin = _shapeKey[j] == key;
+                if (twin) continue;
+                string label = VolumeFilter.ShapeLabel(path);
+                int cut = label.LastIndexOf(" / ", System.StringComparison.Ordinal);
+                _shapeOwner[n].text = cut < 0 ? "" : label.Substring(0, cut + 3);
+                _shapeName[n].text = cut < 0 ? label : label.Substring(cut + 3);
+                _shapeSize[n] = ls.Sizes[i].ToString("F0") + " m";
+                _shapeKey[n] = key;
+                _shapeCol[n++] = c;
+            }
+            for (int i = n; i < ShapeRows; i++) { _shapeCol[i] = null; _shapeKey[i] = null; }
+            _shapeCount = n;
+
+            for (int i = 0; i < _hiddenCols.Length; i++) _hiddenCols[i] = null;
+            List<Collider> hid = _draw.HiddenShapes;
+            for (int h = 0; h < hid.Count; h++)
+            {
+                if (hid[h] == null) continue;
+                string key = DebugDrawBehaviour.ShapeKeyOf(hid[h]);
+                if (key == null) continue;
+                for (int i = 0; i < _hiddenFrags.Length; i++)
+                    if (_hiddenCols[i] == null && string.Equals(_hiddenFrags[i], key, System.StringComparison.OrdinalIgnoreCase)) { _hiddenCols[i] = hid[h]; break; }
+            }
         }
 
         // What an empty band says (Data/ViewsPages), set with the labels, not drawn per frame.
@@ -855,32 +1018,49 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent FreecamTitle = new GUIContent("FREECAM");
         private static readonly GUIContent NoclipTitle = new GUIContent("NOCLIP");
         private float _fcTitleW, _ncTitleW, _fcTitleFor = -1f;
-        private readonly KeyRow _fcRow = new KeyRow(8);
+        private readonly KeyRow _fcRow = new KeyRow(10);
         private string _fcF, _fcL, _fcB, _fcR;
+
+        private static readonly GUIContent FilterTitle = new GUIContent("FILTER");
+        private float _flTitleW;
+        private readonly KeyRow _panelRow = new KeyRow(2);
 
         public override void DrawScreenAlways()
         {
             bool noclip = NoclipOn;
-            if ((!_freeCamOn && !noclip) || (noclip && !_noclipFlew) || Host == null || !Host.UiVisible || Host.AnyPanelOpen()) return;
+            if ((!_freeCamOn && !noclip) || Host == null || !Host.UiVisible || Host.AnyPanelOpen()) return;
+            if (noclip && !_noclipFlew && !_panelShown) return;
             Event e = Event.current;
-            if (e == null || e.type != EventType.Repaint) return;
+            if (e == null) return;
+            if (_panelShown) DrawFilterPanel();   // every event: its rows take clicks and the wheel
+            if (e.type != EventType.Repaint) return;
             ModeHud.Sync();
             if (_fcTitleFor != Screen.height)
             {
                 _fcTitleFor = Screen.height;
                 _fcTitleW = ModeHud.Width(ModeHud.Title, FreecamTitle);
                 _ncTitleW = ModeHud.Width(ModeHud.Title, NoclipTitle);
+                _flTitleW = ModeHud.Width(ModeHud.Title, FilterTitle);
             }
             // the count of shapes hidden one by one, beside the mode's name (T-1066)
             bool count = _shapesHidden > 0 && _draw != null && (_draw.ShowColliders || _draw.ShowTriggers);
             if (count && _shapesHiddenW < 0f) _shapesHiddenW = ModeHud.Width(ModeHud.TitleDetail, _shapesHiddenText);
-            ModeHud.DrawTitle(noclip ? NoclipTitle : FreecamTitle, noclip ? _ncTitleW : _fcTitleW, count ? _shapesHiddenText : null, count ? _shapesHiddenW : 0f);
+            ModeHud.DrawTitle(_filterMode ? FilterTitle : noclip ? NoclipTitle : FreecamTitle, _filterMode ? _flTitleW : noclip ? _ncTitleW : _fcTitleW,
+                              count ? _shapesHiddenText : null, count ? _shapesHiddenW : 0f);
             if (_aimOn)
             {
                 ModeHud.Dot(Color.white, 8f);
                 if (_aimLabel.text.Length > 0) ModeHud.CrossLabel(_aimLabel);
             }
             if (!KeyHints.Fly(Ctx.KeyHints)) return;
+            if (_panelShown)
+            {
+                _panelRow.Fixed(0, ModeKeyText.EscCap, ModeKeyText.DoneWord);
+                _panelRow.Bind(1, _view.Name(ViewPanel));
+                _panelRow.Word(1, "FLY AND AIM");
+                _panelRow.Draw(KeyRow.BottomPx);
+                return;
+            }
             _fcRow.Fixed(0, ModeKeyText.EscCap, ModeKeyText.DoneWord);
             string f = _fly.Name(FlyKeys.Forward), l = _fly.Name(FlyKeys.Left), b = _fly.Name(FlyKeys.Back), r = _fly.Name(FlyKeys.Right);
             if (!ReferenceEquals(f, _fcF) || !ReferenceEquals(l, _fcL) || !ReferenceEquals(b, _fcB) || !ReferenceEquals(r, _fcR))
@@ -901,10 +1081,159 @@ namespace ForestOverlay.Modules
             _fcRow.Word(6, "HIDE");
             _fcRow.Bind(7, _view.Name(ViewUndo));
             _fcRow.Word(7, "UNDO");
+            _fcRow.Bind(8, _view.Name(ViewNext));
+            _fcRow.Word(8, "NEXT");
+            _fcRow.Bind(9, _view.Name(ViewPanel));
+            _fcRow.Word(9, "PANEL");
             _fcRow.Show(6, _aimOn);
             _fcRow.Show(7, _aimOn);
+            _fcRow.Show(8, _aimOn);
             _fcRow.Dim(7, _shapesHidden <= 0);
             _fcRow.Draw(KeyRow.BottomPx);
+        }
+
+        // --- the filter's panel (T-1066, mock docs/mocks/T-1066.html FILTER: OPENED) ---------------
+        // Over the flown view, in the menu's units and rows: the filter's settings, LARGEST DRAWN
+        // (a row per shape, HIDE), HIDDEN (newest first, its x, CLEAR ALL on the band). A list
+        // past eight rows scrolls in place. The row under the pointer lights its shape.
+        private const float PanelX = 26f, PanelTop = 118f, PanelW = 326f, PanelPad = 12f;
+        private const int LargeBarId = 0x5e83, HiddenBarId = 0x5e84;
+        private static readonly Color PanelFill = new Color(0f, 0f, 0f, 0.82f);
+        private static readonly GUIContent FilterHead = new GUIContent("FILTER"), ShadeText = new GUIContent("Shading");
+        private static readonly GUIContent ClearWord = new GUIContent("CLEAR ALL");
+        private float _panelH = 300f;
+
+        private void DrawFilterPanel()
+        {
+            float f = MenuFrame.Scale(Screen.height);
+            WinPx.K = f;
+            try { DrawFilterRows(); }
+            finally { WinPx.K = 1f; }
+        }
+
+        private void DrawFilterRows()
+        {
+            Event e = Event.current;
+            bool paint = e.type == EventType.Repaint;
+            Collider lit = null;
+            float cw = PanelW - PanelPad * 2f;
+            RowLook k = MenuRows.PageRow.WithSlider(96f);
+            float pad = k.Pad, rw = cw - pad * 2f;
+            if (paint) MenuRows.Fill(new Rect(PanelX, PanelTop, PanelW, _panelH), PanelFill);
+            WinPx.BeginGroup(new Rect(PanelX + PanelPad, PanelTop + PanelPad, cw + FlatBar.Width, 4000f));
+            MenuRows.NewPage();
+            float y = MenuRows.Band(0f, 0f, cw, FilterHead, 0f);
+            int behind = MenuRows.Choice(0f, ref y, cw, k, BehindText, BehindWords, _draw.Occlude ? 0 : 1, false);
+            if (behind >= 0 && (behind == 0) != _draw.Occlude)
+            {
+                bool occ = behind == 0;
+                _draw.Occlude = occ;
+                _occludeCfg.Value = occ;
+                Ctx.Log.LogInfo(occ ? "Hide behind walls: on." : "Hide behind walls: off.");   // log: Hide behind walls
+            }
+            float set;
+            bool ticked;
+            if (SliderTick(ref y, cw, k, ShadeText, _shade, 5f, 100f, null, _shadeOn, out set, out ticked))
+            {
+                _shade = set;
+                _saveAt = Time.unscaledTime + SaveDelay;
+            }
+            if (ticked)
+            {
+                _shadeOn = !_shadeOn;
+                _saveAt = Time.unscaledTime + SaveDelay;
+                Ctx.Log.LogInfo("Views filter: shading " + (_shadeOn ? "on." : "off."));
+            }
+            if (MenuRows.SliderRow(0f, ref y, cw, k, DistanceText, _radius, 5f, 120f, 120f, 1f, 0, MetersUnit, false, out set)) _radius = set;
+            if (SliderTick(ref y, cw, k, SkipText, _maxSize, MinSizeLimit, MaxSizeLimit, MetersUnit, _limitSize, out set, out ticked))
+            {
+                _maxSize = set;
+                FiltersChanged();
+            }
+            if (ticked) { _limitSize = !_limitSize; FiltersChanged(); }
+
+            // --- LARGEST DRAWN: a row per shape ---------------------------------------------
+            y = MenuRows.Band(0f, y, cw, LargestHead, MenuRows.BandGap);
+            if (_shapeCount == 0) y += UiText.DrawDim(pad, y + 6f, rw, _largestReason) + 10f;
+            else
+            {
+                int shown = ListWindow.Shown(_shapeCount);
+                _largeWin.Clamp(_shapeCount);
+                float top = y, aw = MenuRows.ActionWidth(HideWord, k.Value);
+                for (int slot = 0; slot < shown; slot++)
+                {
+                    int i = _largeWin.First + slot;
+                    Collider c = _shapeCol[i];
+                    Rect row = new Rect(0f, y, cw, k.H);
+                    if (c != null && MenuRows.Hot(row)) lit = c;
+                    MenuRows.RowLine(pad, y, rw);
+                    if (c != null) MenuRows.Fill(new Rect(pad, y + (k.H - MenuRows.SwatchSq) * 0.5f, MenuRows.SwatchSq, MenuRows.SwatchSq), c.isTrigger ? TriggerSwatch : SolidSwatch);
+                    float x = pad + MenuRows.SwatchSq + MenuRows.SwatchGap, room = rw - (x - pad) - aw - 58f;
+                    float ow = Mathf.Min(MenuRows.Width(_shapeOwner[i], k.Label, false), room * 0.6f);
+                    MenuRows.Text(new Rect(x, y, ow, k.H), _shapeOwner[i], k.Label, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+                    float nw = Mathf.Min(MenuRows.Width(_shapeName[i], k.Label, false), room - ow);
+                    MenuRows.Text(new Rect(x + ow, y, nw, k.H), _shapeName[i], k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+                    MenuRows.Text(new Rect(x + ow + nw + 8f, y, 50f, k.H), _shapeSize[i], k.Value, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+                    if (MenuRows.Action(new Rect(pad + rw - aw, y, aw, k.H), HideWord, k.Value, c != null, TextAnchor.MiddleRight) && c != null)
+                    {
+                        HideShape(c, _shapeOwner[i].text + _shapeName[i].text);
+                        _shapeCol[i] = null;   // gone with the next gather; no second click on it meanwhile
+                    }
+                    y += k.H;
+                }
+                if (ListWindow.Scrolls(_shapeCount))
+                    _largeWin.First = FlatBar.Draw(LargeBarId, new Rect(cw, top, FlatBar.Width, y - top), new Rect(0f, top, cw + FlatBar.Width, y - top), _shapeCount, shown, _largeWin.First);
+            }
+
+            // --- HIDDEN: newest first, CLEAR ALL on the band ---------------------------------
+            y += MenuRows.BandGap;
+            Rect band = new Rect(0f, y, cw, MenuRows.BandH);
+            y = MenuRows.Band(0f, y, cw, HiddenHead, 0f);
+            int hn = _hiddenRows.Length;
+            if (hn > 0)
+            {
+                float hw = MenuRows.Width(HiddenHead, MenuRows.BandSize, true);
+                MenuRows.Text(new Rect(MenuRows.BandPad + hw + 10f, band.y, 60f, band.height), _hiddenCountText, MenuRows.BandSize, TextAnchor.MiddleLeft, MenuRows.Grey, false);
+                float aw = MenuRows.ActionWidth(ClearWord, MenuRows.BandSize);
+                if (MenuRows.Action(new Rect(cw - MenuRows.BandPad - aw, band.y, aw, band.height), ClearWord, MenuRows.BandSize, true, TextAnchor.MiddleRight)) { ClearHidden(); hn = 0; }
+            }
+            if (hn == 0) y += UiText.DrawDim(pad, y + 6f, rw, _hiddenReason) + 10f;
+            else
+            {
+                int shown = ListWindow.Shown(hn);
+                _hidWin.Clamp(hn);
+                float top = y;
+                for (int slot = 0; slot < shown; slot++)
+                {
+                    int i = hn - 1 - (_hidWin.First + slot);   // the newest on top
+                    Collider c = i < _hiddenCols.Length ? _hiddenCols[i] : null;
+                    Rect row = new Rect(0f, y, cw, k.H);
+                    if (c != null && MenuRows.Hot(row)) lit = c;
+                    MenuRows.RowLine(pad, y, rw);
+                    if (c != null) MenuRows.Fill(new Rect(pad, y + (k.H - MenuRows.SwatchSq) * 0.5f, MenuRows.SwatchSq, MenuRows.SwatchSq), c.isTrigger ? TriggerSwatch : SolidSwatch);
+                    float x = pad + MenuRows.SwatchSq + MenuRows.SwatchGap;
+                    MenuRows.Text(new Rect(x, y, rw - (x - pad) - 26f, k.H), _hiddenRows[i], k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
+                    if (MenuRows.Action(new Rect(pad + rw - 20f, y, 20f, k.H), RemoveMark, k.Label, true, TextAnchor.MiddleRight))
+                    {
+                        string label = _hiddenRows[i].text;
+                        _excludeText = VolumeFilter.RemoveAt(_excludeText, i);
+                        FiltersChanged();
+                        CountHiddenShapes();
+                        Ctx.Log.LogInfo("Views filter: " + label + " shown again, " + _shapesHidden + " shape(s) hidden.");
+                        y += k.H;
+                        break;   // the list changed under the loop
+                    }
+                    y += k.H;
+                }
+                if (ListWindow.Scrolls(hn))
+                    _hidWin.First = FlatBar.Draw(HiddenBarId, new Rect(cw, top, FlatBar.Width, y - top), new Rect(0f, top, cw + FlatBar.Width, y - top), hn, shown, _hidWin.First);
+            }
+            WinPx.EndGroup();
+            if (paint)
+            {
+                _panelH = y + PanelPad * 2f;
+                _draw.Lit = lit;
+            }
         }
 
         // The freecam's key list names FLY's bound keys (T-0776, Data/ZoneEditorLegend.FlyList): rebuilt
@@ -944,6 +1273,9 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent DistanceText = new GUIContent("Draw distance");
         private static readonly GUIContent SkipText = new GUIContent("Skip bigger than");
         private const string MetersUnit = " m";   // the value carries the unit, not the label (T-0930)
+        private static readonly GUIContent BlackBoxesText = new GUIContent("Hide black boxes");
+        private static readonly GUIContent ShapesHead = new GUIContent("SHAPES"), FilterText = new GUIContent("Filter"), EditWord = new GUIContent("EDIT");
+        private CaveBlockersModule _blockers;
         private static readonly GUIContent LargestHead = new GUIContent("LARGEST DRAWN");
         private static readonly GUIContent HiddenHead = new GUIContent("HIDDEN");
         private static readonly GUIContent HideWord = new GUIContent("HIDE");
@@ -1165,24 +1497,8 @@ namespace ForestOverlay.Modules
             UiText.Note(pad, y, rw, ShapesNote);
             if (SwatchTick(ref y, cw, k, TriggerSwatch, TriggersText, _draw.ShowTriggers)) { _draw.ShowTriggers = !_draw.ShowTriggers; _draw.RefreshSoon(); }
             if (MenuRows.TickRow(0f, ref y, cw, k, WireText, _wireOn)) SetWireframe(!_wireOn);
-            int behind = MenuRows.Choice(0f, ref y, cw, k, BehindText, BehindWords, _draw.Occlude ? 0 : 1, false);
-            if (behind >= 0 && (behind == 0) != _draw.Occlude)
-            {
-                bool occ = behind == 0;
-                _draw.Occlude = occ;
-                _occludeCfg.Value = occ;
-                Ctx.Log.LogInfo(occ ? "Hide behind walls: on." : "Hide behind walls: off.");   // log: Hide behind walls
-            }
             float set;
-            if (MenuRows.SliderRow(0f, ref y, cw, k, DistanceText, _radius, 5f, 120f, 120f, 1f, 0, MetersUnit, false, out set)) _radius = set;
-
             bool ticked;
-            if (SliderTick(ref y, cw, k, SkipText, _maxSize, MinSizeLimit, MaxSizeLimit, MetersUnit, _limitSize, out set, out ticked))
-            {
-                _maxSize = set;
-                FiltersChanged();
-            }
-            if (ticked) { _limitSize = !_limitSize; FiltersChanged(); }
             if (_meshBoxLabel.Length > 0) UiText.Note(pad, y, rw, _meshBoxLabel);
             if (SliderTick(ref y, cw, k, BrightText, _brightLevel, BrightLevel.Min, BrightLevel.Max, null, _brightOn, out set, out ticked))
             {
@@ -1191,6 +1507,9 @@ namespace ForestOverlay.Modules
             }
             if (ticked) ToggleFullbright();
             StatusNote(OnBright, y, pad, rw);
+            // the cave's black boxes (Modules/CaveBlockersModule, T-1072): its row is here, with the views
+            if (_blockers == null) _blockers = Host.Find<CaveBlockersModule>();
+            if (_blockers != null && MenuRows.TickRow(0f, ref y, cw, k, BlackBoxesText, _blockers.HiddenOn)) _blockers.SetHidden(!_blockers.HiddenOn);
             // which practice zones are drawn (T-0782: moved here from the Practice tab), apart from
             // the collider rows and their mesh line, its own note under it
             // The mock has no Zones row: off under "match the mock for now" (ViewsMock.ShowZonesRow, held T-0916)
@@ -1201,53 +1520,13 @@ namespace ForestOverlay.Modules
                 y += UiText.Note(pad, y + 4f, rw, ZonesNote);
             }
 
-            // --- what is drawn, what is hidden --------------------------------
-            float bx = two ? cw + ViewsLayout.Gap : 0f, rx = bx + pad;   // the band's left, the rows'
-            float ry2 = two ? 0f : y;
-            ry2 = MenuRows.Band(bx, ry2, cw, LargestHead, two ? 0f : MenuRows.BandGap);
-            if (_largestCount == 0)
-                ry2 += UiText.DrawDim(rx, ry2 + 6f, rw, _largestReason) + 10f;
-            for (int i = 0; i < _largestCount; i++)
-            {
-                MenuRows.RowLine(rx, ry2, rw);
-                float aw = MenuRows.ActionWidth(HideWord, k.Value);
-                float nw = Mathf.Min(MenuRows.Width(_largestLabels[i], k.Label, false), rw - aw - 90f);
-                MenuRows.Text(new Rect(rx, ry2, nw, k.H), _largestLabels[i], k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
-                MenuRows.Text(new Rect(rx + nw + 12f, ry2, 70f, k.H), _largestSizes[i], k.Value, TextAnchor.MiddleLeft, MenuRows.Grey, false);
-                if (MenuRows.Action(new Rect(rx + rw - aw, ry2, aw, k.H), HideWord, k.Value, true, TextAnchor.MiddleRight))
-                {
-                    _excludeText = VolumeFilter.AddToExclude(_excludeText, _largestNames[i]);
-                    FiltersChanged();
-                }
-                ry2 += k.H;
-            }
-
-            ry2 = MenuRows.Band(bx, ry2, cw, HiddenHead, MenuRows.BandGap);
-            for (int i = 0; i < _hiddenRows.Length; i++)
-            {
-                MenuRows.RowLine(rx, ry2, rw);
-                MenuRows.Text(new Rect(rx, ry2, rw - 40f, k.H), _hiddenRows[i], k.Label, TextAnchor.MiddleLeft, MenuRows.White, false);
-                if (MenuRows.Action(new Rect(rx + rw - 20f, ry2, 20f, k.H), RemoveMark, k.Label, true, TextAnchor.MiddleRight))
-                {
-                    _excludeText = VolumeFilter.RemoveAt(_excludeText, i);
-                    FiltersChanged();
-                    ry2 += k.H;
-                    break;   // the list changed under the loop
-                }
-                ry2 += k.H;
-            }
-            if (_hiddenRows.Length == 0) ry2 += UiText.DrawDim(rx, ry2 + 6f, rw, _hiddenReason) + 10f;
-            // The typed filter (+ a name, a path part, layer:Name, +name to show only what matches) is
-            // the Developer tab's in the Dev build (author, 2026-12-16, T-0782 keep or cut: it needs the
-            // game's internal names). Rules typed before stay in HIDDEN, each with its x.
-            if (_hiddenLabel.Length > 0) ry2 += UiText.Note(rx, ry2 + 6f, rw, _hiddenLabel) + 8f;
-
-            // the thin rule between the columns (mock: one between each)
-            float end = Mathf.Max(y, ry2);
-            if (two) MenuRows.Fill(new Rect(cw + ViewsLayout.Gap * 0.5f, 0f, MenuRows.Px, end), MenuRows.Line);
-            Rect fr;
-            if (PreviewFrame(plan, out fr, ref end))
-                ViewsPreview.World(fr, _draw.ShowColliders, _draw.ShowTriggers, _wireOn, _draw.Occlude, _radius, _limitSize, _maxSize, _draw.Exclude);
+            // --- the filter (T-1066, mock rev 4): its own mode over the flown view, opened here the
+            // way a timed spot's zones open the zone editor. The distances, the two lists and the
+            // PREVIEW left this page with it (author, 2026-12-22).
+            y = MenuRows.Band(0f, y, cw, ShapesHead, MenuRows.BandGap);
+            if (MenuRows.ActionRow(0f, ref y, cw, k, FilterText, EditWord, true)) OpenFilter();
+            StatusNote(OnFilter, y, pad, rw);
+            float end = y;
             _frame.End(end + 4f);
         }
 

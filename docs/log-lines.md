@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-309 prefixes from 1534 log calls.
+309 prefixes from 1540 log calls.
 
 ## `ActionRecorder`
 
@@ -3277,12 +3277,17 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 
 ## `Views filter`
 
-Meaning: Shapes hidden one at a time in freecam / noclip (T-1066): which shape a click hid or brought back (its "owner / name" and its saved fragment) and how many are hidden so.
+Meaning: The shape filter of Views (T-1066): opened from Views > WORLD's Filter row or left, its panel opened or closed, which shape a click hid or brought back (its "owner / name" and its saved fragment) and how many are hidden so, CLEAR ALL, shading on / off.
 Written by DebugViewModule.cs; info / warning.
 
+- info `<..>` *(declared)*
 - warning `Views filter: <label> not hidden, its path cannot be a fragment.`
-- info `Views filter: <label> shown again, <_shapesHidden> shape(s) hidden.`
+- info `Views filter: <label> shown again, <_shapesHidden> shape(s) hidden.` (x2)
+- info `Views filter: cleared, <n> hidden row(s) shown again.`
 - info `Views filter: hid <label> (<key>), <_shapesHidden> shape(s) hidden.`
+- info `Views filter: left (<why>)<..>`
+- info `Views filter: opened from Views<..>`
+- info `Views filter: shading <..>`
 
 ## `WeatherKeeper`
 

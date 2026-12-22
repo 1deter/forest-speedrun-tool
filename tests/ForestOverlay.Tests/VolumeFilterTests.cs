@@ -231,5 +231,41 @@ namespace ForestOverlay.Tests
             Assert.Equal("HellCorridor / Collision", VolumeFilter.Label(VolumeFilter.ShapeKey(Lab, 1f, 2f, 3f)));
             Assert.Equal("Cave_Final_Collision/", VolumeFilter.Label("Cave_Final_Collision/"));
         }
+            // T-1066 stage 2: NEXT steps along the crosshair's line, nearest first, round to the first.
+        [Fact]
+        public void NextStepsBehindAndRound()
+        {
+            float[] d = { 9f, 2f, 5f };
+            int[] id = { 30, 10, 20 };
+            ShapePick.Sort(d, id, 3);
+            Assert.Equal(new[] { 10, 20, 30 }, id);
+            Assert.Equal(new[] { 2f, 5f, 9f }, d);
+            Assert.Equal(0, ShapePick.At(3, 0));
+            Assert.Equal(2, ShapePick.At(3, 2));
+            Assert.Equal(0, ShapePick.At(3, 3));
+            Assert.Equal(-1, ShapePick.At(0, 1));
+        }
+
+        [Fact]
+        public void TheStepFollowsItsShapeOrFallsBack()
+        {
+            int[] id = { 10, 20, 30 };
+            Assert.Equal(0, ShapePick.Keep(id, 3, 20, 0));    // no NEXT pressed: the nearest
+            Assert.Equal(1, ShapePick.Keep(id, 3, 20, 1));    // still on the line
+            Assert.Equal(2, ShapePick.Keep(id, 3, 30, 1));    // one in front of it went (hidden): it stays lit
+            Assert.Equal(0, ShapePick.Keep(id, 3, 99, 2));    // the crosshair left it: the nearest again
+        }
+
+        [Fact]
+        public void LargestShapesKeepsARowPerShape()
+        {
+            LargestShapes l = new LargestShapes(3);
+            l.Add(0, 5f); l.Add(1, 50f); l.Add(2, 5f); l.Add(3, 20f); l.Add(4, 1f);
+            Assert.Equal(3, l.Count);
+            Assert.Equal(new[] { 1, 3, 0 }, l.Slots);
+            Assert.Equal(new[] { 50f, 20f, 5f }, l.Sizes);
+            l.Clear();
+            Assert.Equal(0, l.Count);
+        }
     }
 }

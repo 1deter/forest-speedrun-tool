@@ -152,7 +152,7 @@ namespace ForestOverlay.Data
             "replay.pause", "replay.back", "replay.forward", "replay.back5", "replay.forward5", "replay.frameBack", "replay.frameForward",
             "replay.slower", "replay.faster", "replay.view", "replay.splits", "replay.inputs", "replay.actions", "replay.cursor", "replay.restart",
             "fly.forward", "fly.back", "fly.left", "fly.right", "fly.down", "fly.up", "fly.fast", "fly.slow",
-            "view.hide", "view.undo",
+            "view.hide", "view.undo", "view.next", "view.panel",
             "live.stop", "live.click", "live.done", "live.reply",
         };
         private static readonly string[] LabelTexts =
@@ -167,7 +167,7 @@ namespace ForestOverlay.Data
             "Pause", "Back 1 s", "Forward 1 s", "Back 5 s", "Forward 5 s", "Back a frame", "Forward a frame",
             "Slower", "Faster", "Next view", "Splits", "Inputs", "Actions", "Cursor", "From the start",
             "Forward", "Back", "Left", "Right", "Down", "Up", "Fast", "Slow",
-            "Hide shape", "Undo hide",
+            "Hide shape", "Undo hide", "Next shape behind", "Filter panel",
             "Live: stop", "Live: click steps", "Live: answer", "Live: reply",   // the Dev build's live-session keys (T-0888): short as the rest
         };
 
