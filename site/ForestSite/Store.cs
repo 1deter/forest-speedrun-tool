@@ -8,8 +8,8 @@ namespace ForestSite;
 
 // ------------------------------------------------------------------
 // Everything the site keeps: a SQLite file for the index (runners, the
-// routes seen, runs, spot submissions) and the uploaded texts as gzip
-// files beside it. The .run text is kept verbatim - the site's parsed
+// routes seen, runs, spot submissions) and the uploaded texts, gzipped or
+// packed, beside it. The .run text is kept verbatim - the site's parsed
 // view is rebuilt from it, so a format change never needs a migration.
 //
 //   <data>/forest.db

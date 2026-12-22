@@ -3050,8 +3050,11 @@ savings will be huge").
 - **A run is packed while it is played** (`Data/LiveRunPack`, T-1234), from
   20 s on: writing and packing two hours at the finish froze the game for
   seconds. At the finish only the last six seconds or so and the header are left. This
-  works because a recorder only ever adds to a run's lists (a new list must
-  keep to that, or go into the header; `Data/AttemptLines` writes both ways).
+  works because what a recorder has put in a run's lists stays as it is. Two
+  things do not and are written at the finish: buildings (their logs come and
+  go later; at most 500 with 6,000 logs) and an actor's last look at the cap
+  of looks. A new list must stay too, or be held back so (`Data/AttemptLines`,
+  which writes every run, live or at once).
   Under Mono 6.8, a made-up two hours with twelve fights: 64 MB of text is
   2.63 MB (2.55 in one go: lines of one kind stand in shorter rows), 0.003 ms
   a frame at 250 a second, 8 ms at the finish against 750 for writing the
@@ -3065,7 +3068,7 @@ savings will be huge").
   512 MB of memory by an estimate made while reading, as a hostile text can take
   twenty times its length. The two hours: 3.4 s to take, 2.5 s to open a
   page, 250 MB at the most, of 1 GB. Runs over 4 MB of text take turns.
-- **A page gets at most 36,000 samples** (20 minutes of them): of two hours
+- **A page gets about 36,000 samples at the most** (20 minutes of them): of two hours
   every sixth, five a second. The game's download is the whole run.
 - **A changed model is a new version byte with the old one kept**: a packed
   file must read for good (`RunPackTests` holds a sample).

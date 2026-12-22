@@ -413,7 +413,8 @@ api.MapPost("/register", async (HttpRequest req) =>
 
 // A .foseg (segment + attempts) in the body, as text or packed
 // (src/Data/RunPack, told by its first bytes; T-1230); Authorization:
-// Bearer <token>. What is kept is the text, gzipped, either way.
+// Bearer <token>. What is kept is the text, gzipped, or a run in parts
+// (src/Data/RunParts, T-1235) as it came.
 api.MapPost("/runs", async (HttpRequest req) =>
 {
     string runner = store.RunnerOf(Bearer(req));

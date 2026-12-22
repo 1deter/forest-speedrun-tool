@@ -578,7 +578,7 @@ public sealed class Runs
         finally { if (big) Big.Release(); }
     }
 
-    /// The most position samples a page gets: 20 minutes of them. Of a longer run it gets every second,
+    /// The most position samples a page gets (and the last one): 20 minutes of them. Of a longer run it gets every second,
     /// third, ..., and its state as thin; the file has them all.
     public const int MostSamples = 36000;
 

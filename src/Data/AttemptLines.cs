@@ -10,11 +10,14 @@ namespace ForestOverlay.Data
     // (T-1234): a cursor per list says how far it is written, and a pass
     // goes over the lists once, writing what each has that is new.
     //
-    // This works because a recorder only ever ADDS to an attempt's lists: a
-    // key that is in one never changes and never goes. A new list or field
-    // of a run must keep to that, or be written in Header or Tail, which are
-    // made when the run is over. (An actor's first look may come late: it
-    // then follows as a change of look at the actor's first moment.)
+    // This works because what is in an attempt's list stays as it is. What
+    // does not is held back for the last pass: a building's logs (they come
+    // some frames after it, and a blueprint's go once it is finished;
+    // Game/BuildWatch) and the look an actor at its cap of looks keeps
+    // replacing (ActorSet). A new list or field of a run must stay too, or be
+    // held back, or be written in Header or Tail, which are made when the
+    // run is over. (An actor's first look may come late: it then follows as
+    // a change of look at the actor's first moment.)
     //
     // The order of the lines of different kinds means nothing to a reader,
     // but for a header line (anim, keys, xs, x) that stands before its own.
@@ -48,22 +51,23 @@ namespace ForestOverlay.Data
         public int NewSamples { get { return _a.Samples.Count - _samples; } }
 
         /// Goes on with a pass for about `bytes`; true when the pass is through (the next call begins another).
-        public bool Some(RunText to, int bytes)
+        /// `last`: the run is over, nothing is held back.
+        public bool Some(RunText to, int bytes, bool last)
         {
             int idle = 0;
             int until = to.Length + Math.Max(1, bytes);
             for (; _section < Sections; _section++)
-                while (More(to, ref idle))
+                while (More(to, last, ref idle))
                     if (to.Length + idle * IdleCost >= until) return false;
             _section = 0;
             return true;
         }
 
         /// Everything there is, in one pass.
-        public void All(RunText to) { Some(to, int.MaxValue / 2); }
+        public void All(RunText to) { Some(to, int.MaxValue / 2, true); }
 
         /// One line (or one actor's turn) of the section; false when it has nothing new.
-        private bool More(RunText to, ref int idle)
+        private bool More(RunText to, bool last, ref int idle)
         {
             AnimTrack an = _a.Anim != null && _a.Anim.HasPose ? _a.Anim : null;
             switch (_section)
@@ -72,13 +76,13 @@ namespace ForestOverlay.Data
                 case 1: return State(to);
                 case 2: return Items(to);
                 case 3: return Event(to);
-                case 4: return Building(to);
+                case 4: return last && Building(to);
                 case 5: return Look(to);
                 case 6: return an != null && PlayerLayer(to, an);
                 case 7: return an != null && PlayerFloats(to, an);
                 case 8: return an != null && PlayerRest(to, an);
                 case 9: return Input(to);
-                case 10: return _a.Actors != null && Actor(to, _a.Actors, ref idle);
+                case 10: return _a.Actors != null && Actor(to, _a.Actors, last, ref idle);
                 default: return _a.Actors != null && World(to, _a.Actors);
             }
         }
@@ -224,7 +228,7 @@ namespace ForestOverlay.Data
 
         // --- everyone else (Data/ActorTrack) --------------------------------------
 
-        private bool Actor(RunText to, ActorSet set, ref int idle)
+        private bool Actor(RunText to, ActorSet set, bool last, ref int idle)
         {
             if (_shapes < set.Shapes.Count)
             {
@@ -286,7 +290,7 @@ namespace ForestOverlay.Data
                 if (m.What == ActorMark.Health || m.What == ActorMark.Speed) to.Append('|').Whole(m.Value);
                 to.End();
             }
-            else if (w.Looks < a.Looks.Count)
+            else if (w.Looks < (last ? a.Looks.Count : Math.Min(a.Looks.Count, set.LookLimit - 1)))
             {
                 ActorLook l = a.Looks[w.Looks++];
                 Of(to, "xl|", a, l.T).Append('|').Append(AttemptFormat.Clean(l.Look)).End();

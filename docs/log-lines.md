@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-312 prefixes from 1540 log calls.
+312 prefixes from 1541 log calls.
 
 ## `ActionRecorder`
 
@@ -3293,11 +3293,11 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - info `Upload: speedrun.com account linked - runs carry its name, <name>.`
 - info `Upload: speedrun.com account linked from the game's key - runs carry its name, <name>.`
 - warning `Upload: speedrun.com link not read: <..>.`
-- warning `Upload: start state not queued: <ex.Message>`
+- warning `Upload: start state not queued: <ex.Message>` (x2)
 - info `Upload: the one-switch notice is on screen.`
 - warning `Upload: the random runner id <to> is taken on the website - made a new one.`
-- info `Upload: the site has no start state for '<b.Segment.Id>' - not sent: <why>.`
-- info `Upload: the site has no start state for '<b.Segment.Id>' - queued it.`
+- info `Upload: the site has no start state for '<segmentId>' - not sent: <why>.`
+- info `Upload: the site has no start state for '<segmentId>' - queued it.`
 - info `Upload: the website deleted <runs> runs and <attempts> attempts of this runner.`
 - info `Upload: the website moved this install's runs to its random runner id <to> (no longer Steam-based).`
 - info `Upload: this website takes no packed runs yet - sent as text until the game restarts.`

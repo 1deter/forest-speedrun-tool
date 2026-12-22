@@ -15,34 +15,41 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public sealed class RunParts
     {
-        public string Head = "";
+        private string _head = "";
+        public string Head { get { return _head; } set { if (value != _head) PackedHead = null; _head = value; } }
+        public byte[] PackedHead;       // null = not done, or Head changed since
         public byte[] Recording;
         public string Tail = "";
 
         /// Of the whole run, in bytes.
         public long TextLength { get { return Encoding.UTF8.GetByteCount(Head) + RunPack.TextLength(Recording) + Encoding.UTF8.GetByteCount(Tail); } }
 
-        /// Unpacks the two small ones; null when it is not a run in parts.
+        /// A run in parts, its two small ones unpacked; null when it is not one.
         public static RunParts Read(byte[] packed)
+        {
+            RunParts r = Open(packed);
+            if (r != null) r.HeadIs(RunPack.Unpack(r.PackedHead, RunPack.MaxText));
+            return r;
+        }
+
+        /// The same with the header still packed (Head is "" until HeadIs): with a start state in it, it is long.
+        public static RunParts Open(byte[] packed)
         {
             List<byte[]> parts = RunPack.Parts(packed);
             if (parts == null || parts.Count < 2 || parts.Count > 3) return null;
             RunParts r = new RunParts();
+            r.PackedHead = parts[0];
             r.Recording = parts[1];
-            for (int i = 0; i < parts.Count; i++)
-            {
-                if (i == 1) continue;
-                string text = Encoding.UTF8.GetString(RunPack.Unpack(parts[i], RunPack.MaxText));
-                if (i == 0) r.Head = text; else r.Tail += text;
-            }
+            if (parts.Count > 2) r.Tail = Encoding.UTF8.GetString(RunPack.Unpack(parts[2], RunPack.MaxText));
             return r;
         }
 
-        public byte[] Packed() { return Packed(RunPack.Packed(Encoding.UTF8.GetBytes(Head))); }
+        /// PackedHead's text, unpacked by the caller.
+        public void HeadIs(byte[] text) { _head = Encoding.UTF8.GetString(text); }
 
-        /// `head`: Head, packed by the caller (one with a start state in it is long).
-        public byte[] Packed(byte[] head)
+        public byte[] Packed()
         {
+            byte[] head = PackedHead ?? RunPack.Packed(Encoding.UTF8.GetBytes(Head));
             if (Tail.Length == 0) return RunPack.Joined(head, Recording);
             return RunPack.Joined(head, Recording, RunPack.Packed(Encoding.UTF8.GetBytes(Tail)));
         }

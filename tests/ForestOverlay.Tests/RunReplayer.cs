@@ -33,6 +33,17 @@ namespace ForestOverlay.Tests
             Add(Run.Items, _from.Items, t, s => s.T);
             Add(Run.Events, _from.Events, t, s => s.T);
             Add(Run.Buildings, _from.Buildings, t, s => s.T);
+            // A building's logs come a second after it; a blueprint has some of its own for three seconds.
+            for (int i = 0; i < Run.Buildings.Count; i++)
+            {
+                RunBuilding b = Run.Buildings[i];
+                BuildingPieces made = _from.Buildings[i].Pieces;
+                if (made == null) continue;
+                if (b.Pieces == made) { b.Pieces = new BuildingPieces(); Run.Buildings[i] = b; }
+                if (b.State == RunBuilding.Built) { if (t >= b.T + 1 && b.Pieces.Items.Count == 0) b.Pieces.Take(made); }
+                else if (t < b.T + 3) { if (b.Pieces.Items.Count == 0) { b.Pieces.Meshes.Add("ghost"); b.Pieces.Items.Add(new BuildingPiece { Scale = new UnityEngine.Vector3(1, 1, 1) }); } }
+                else b.Pieces.Clear();
+            }
             Add(Run.Looks, _from.Looks, t, s => s.T);
             if (_from.Anim != null)
             {

@@ -60,7 +60,7 @@ namespace ForestOverlay.Data
                 if (_pack.Hungry)
                 {
                     if (!_inPass && _lines.NewSamples < PerPass) return;
-                    _inPass = !Write(Piece);
+                    _inPass = !Write(Piece, false);
                 }
                 double left = (until - System.Diagnostics.Stopwatch.GetTimestamp()) * 1000d / System.Diagnostics.Stopwatch.Frequency;
                 if (left <= 0) return;
@@ -69,10 +69,10 @@ namespace ForestOverlay.Data
             while (System.Diagnostics.Stopwatch.GetTimestamp() < until);
         }
 
-        private bool Write(int bytes)
+        private bool Write(int bytes, bool last)
         {
             _text.Clear();
-            bool through = _lines.Some(_text, bytes);
+            bool through = _lines.Some(_text, bytes, last);
             _pack.Feed(_text.Bytes, _text.Length);
             return through;
         }
@@ -81,8 +81,8 @@ namespace ForestOverlay.Data
         public RunParts Finish()
         {
             // The pass that was under way, then one for what came in the sections it had passed.
-            if (_inPass) while (!Write(1 << 15)) _pack.Go(0);
-            while (!Write(1 << 15)) _pack.Go(0);
+            if (_inPass) while (!Write(1 << 15, true)) _pack.Go(0);
+            while (!Write(1 << 15, true)) _pack.Go(0);
             _pack.NoMore();
             _pack.Go(0);
             if (_pack.Error != null) throw new FormatException(_pack.Error);

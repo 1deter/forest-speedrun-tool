@@ -37,7 +37,8 @@ namespace ForestOverlay.Tests
                 if (frame % 40 == 0) a.Items.Add(new ItemChange { T = t, Name = "Stick", Count = frame / 40 });
                 if (frame % 40 == 0) a.Items.Add(new ItemChange { T = t, Name = "Rock", Count = frame });
                 if (frame % 90 == 0) a.Events.Add(new RunEvent { T = t, Kind = "tree", P = p, Detail = "fell | \u00e9" });
-                if (frame % 200 == 0) a.Buildings.Add(new RunBuilding { T = t, State = RunBuilding.Built, Kind = "fire", P = p, Size = new Vector3(1, 1, 1) });
+                if (frame % 200 == 0) a.Buildings.Add(new RunBuilding { T = t, State = RunBuilding.Placed, Kind = "wall", P = p, Size = new Vector3(1, 1, 1), Pieces = new BuildingPieces() });
+                if (frame % 200 == 150) a.Buildings.Add(new RunBuilding { T = t, State = RunBuilding.Built, Kind = "wall", P = p, Size = new Vector3(1, 1, 1), Pieces = Logs(frame) });
                 if (frame % 15 == 0) a.Anim.LayerKeys.Add(new AnimLayerKey { T = t, Layer = frame % 2, S = new AnimLayerState { Hash = 77 + frame % 3, Rate = 1.0125f, Weight = 1, Next = frame % 45 == 0 ? 5 : 0, NextRate = 0.5f } });
                 if (frame % 3 == 0) { a.Anim.FloatKeys.Add(new AnimFloatKey { T = t, Index = 0, Value = n(2), Rate = n(1) }); a.Anim.FloatKeys.Add(new AnimFloatKey { T = t, Index = 1, Value = n(90), Rate = n(1) }); }
                 if (frame % 7 == 0) a.Anim.YawKeys.Add(new AnimYawKey { T = t, Yaw = n(360), Rate = n(20) });
@@ -62,6 +63,14 @@ namespace ForestOverlay.Tests
             }
             a.Actors.Breaks.Add(new WorldBreak { T = 3, Kind = WorldBreak.Panel, P = p, Index = 4, By = 1 });
             return a;
+        }
+
+        private static BuildingPieces Logs(int n)
+        {
+            BuildingPieces b = new BuildingPieces();
+            b.Meshes.Add("log");
+            b.Items.Add(new BuildingPiece { P = new Vector3(n, 1, 2), Scale = new Vector3(1, 1, 1) });
+            return b;
         }
 
         private static string Text(byte[] packed) { return Encoding.UTF8.GetString(RunPack.Unpack(packed, int.MaxValue)); }
@@ -90,6 +99,25 @@ namespace ForestOverlay.Tests
             // and the same lines, none twice
             Assert.Equal(AttemptFormat.Write(a).Split('\n').Where(l => !l.StartsWith("x|") && !l.StartsWith("i|")).OrderBy(l => l, StringComparer.Ordinal),
                          Text(packed).Split('\n').Where(l => !l.StartsWith("x|") && !l.StartsWith("i|") && !l.EndsWith("|2;1;body")).OrderBy(l => l, StringComparer.Ordinal));
+        }
+
+        /// At its cap of looks an actor's last one is replaced again and again: the file ends on the last.
+        [Fact]
+        public void TheLookThatIsReplacedIsWrittenLast()
+        {
+            Attempt a = new Attempt { Actors = new ActorSet { LookLimit = 2 } };
+            ActorTrack x = new ActorTrack { Kind = "mutant_male", Look = "a" };
+            a.Actors.Actors.Add(x);
+            x.Looks.Add(new ActorLook { T = 1, Look = "b" });
+            x.Looks.Add(new ActorLook { T = 2, Look = "stale" });
+            AttemptLines lines = new AttemptLines(a);
+            RunText text = new RunText(64);
+            Assert.True(lines.Some(text, 10000, false));
+            Assert.Contains("|b\n", text.ToString());
+            x.Looks[1] = new ActorLook { T = 3, Look = "last" };
+            Assert.True(lines.Some(text, 10000, true));
+            Assert.DoesNotContain("stale", text.ToString());
+            Assert.EndsWith("xl|0|3.000|last\n", text.ToString());
         }
 
         [Fact]
