@@ -2475,6 +2475,27 @@ and ends when `allWorldSpawns` reaches the wanted count: it is no permanent
 loop, so destroyed families still listed prove nothing about it. Cost (profiler,
 18 cannibals): the spawns 16-19 ms in one frame.
 
+**A setup in the frame the lock ends can take the next family with it
+(PC probe, 2026-12-22, tester-1o; T-1175).** `setupBreak` ends and the
+cannibals of that setup despawn in the same second-old moment, in no
+fixed order. A second setup run right as the lock clears still found
+the old cannibals in `activeCannibals` and started a second `despawnGo`
+for each; the first one put them in the pool a moment later, the new
+families took those same pool objects, and a second after the second
+setup the pending despawns took them: active 36 to 1, the pool's spawned
+44 to 9, in the frame `setupBreak` went false (a good case: 36 to 18,
+52 to 34). Seen with a RESTART 0.8 to 0.95 s after a restore, 3 of 3 on
+66e82cc4 and never on main in 6: the order is the launch's luck, not
+the replay's doing (lost with `ReplayActors` off too). `EnemyKeeper.
+Rebuild` now waits, after the lock, until the cannibals its last setup
+sent away are out of the list (`StillLeaving`), and logs when it had
+to. The same race in part (tester-2, c8de7b84, before the fix): a quick
+load 0.07 to 0.36 s after a restore kept 13 of 18 and 7 of 8, with and
+without a replay (a restart, then a quick load 0.3 s on: 17 of 18, 7 of
+8); only the new members the pool made from the old cannibals' objects
+go. Two restarts 0.1 s apart kept 18: the first rebuild had not run its
+setup yet. The fix is not seen in game yet.
+
 **The game's setup after a load (IL + bridge, v0.24.45).**
 `mutantController.Start` -> `Invoke("doStart", 2)`; `doStart` fills the
 spawn lists and calls `startSetupFamilies` (day > 0, or day 0 with

@@ -2548,8 +2548,9 @@ parser knows.
   float 2 % of its own size (the largest value seen, at least 1), layers
   0.05 (was 0.02), yaw 2 degrees (was 0.5), position 12 cm (was 5; the
   playback now takes up a key's step evenly over the last quarter
-  second before it instead of jumping, and a step over 36 cm stays a
-  jump). The cap is 120,000 keys (15,000 the
+  second before it instead of jumping, and only a step bigger than
+  0.15 s of the faster key's speed, 36 cm at least and 3 m at most,
+  stays a jump: see the PC result below). The cap is 120,000 keys (15,000 the
   boss's alone, 16,000 the animals' share). The three fights put through
   the recorder's own code again at these: 29,769 keys to 12,136 (72 s,
   six cannibals and a rabbit), 29,773 to 11,341, and 17,305 to 6,536
@@ -2584,6 +2585,48 @@ parser knows.
   at 8 m/s in the checker's simulation, so the PC looks at a running
   deer and a thrown cannibal on uneven frames before this is called
   done.
+  **PC at 269c99c1 (tester-2):** cannibals PASS at a steady run, over
+  26 ms frames too (within 0.12 m for 99 % of the looks; the creepy 0.17
+  to 0.34 m). Three faults, fixed in the next head, not seen in game
+  yet: (a) deer and rabbits hopped 0.35 to 0.54 m at an even run, so
+  they are already in this frame's place when read: only a sample the
+  reader marks `MovesAfter` is keyed a frame earlier now, which is a
+  cannibal or the boss whose Animator is on (`ActorReader.
+  MovedAfterTheRead`). A body with its Animator off (a ragdoll, a
+  thrown one) is taken as moved by physics, before Update, and not
+  shifted; that case was not seen on the PC (the probe's explosion
+  threw nobody), it is the safe reading. (b) At a sudden change of
+  speed, or a frame of 45 ms or more, the copy ran on at the old speed
+  and made up 0.3 to 0.95 m in one frame, because a step over 36 cm
+  counted as a jump. A step is now eased when it is no bigger than
+  0.15 s of the faster of the two keys' speeds (capped at 20 m/s, so
+  3 m at most); only a bigger one, an actor placed somewhere else, stays
+  a jump. (c) The replay began 0.1 to 0.2 s in, ten of ten: making the
+  copies is a long frame and the next frame reports its length. The
+  replay's clock now stands still for those two frames.
+  **PC at c8de7b84 (tester-2):** the first frame PASSES (0.000 for two
+  frames), no cannibal jump in one fight (only a creepy and one female
+  moved), animals better but still 0.8 to 1.03 m off at a 48 ms frame
+  and 0.22 to 0.28 m with no slow frame: a deer's key held the place
+  of the frame before, so an animal is read early too, on some frames.
+  **So the guessing about who moves when ends (the coordinator's
+  proposal): every actor is read at the end of the frame**
+  (`RunRecorder.ActorsAtFrameEnd`, `ActorsNow` from a
+  `WaitForEndOfFrame` loop in `RunTimerModule.Actors`), when the game
+  has moved everyone, and keyed at that frame's own time.
+  `MovesAfter` and the frame-early key are gone. The recorder's cost
+  moves from Update to the frame's end, unchanged. The player's own
+  track is still read in Update (not this task). Not seen in game yet.
+  The read is now outside the module's timed Tick, so the module's
+  perf figure no longer holds the recorder's cost. The PC's probe
+  around the read itself gave a mean of 0.0093 ms with 8 enemies at
+  269c99c1 and 0.0047 ms with 2 to 5 at 1a02f6b7 (tester-1, notes
+  e6fabddfa on claude/project-thread-jf379b), against the 0.05 ms
+  budget; to be read once more at the frame's end. A moving actor's key now comes 0.15 s before the last
+  one's advance runs out, not 0.05: a slow frame near the second put
+  the key after the stop, and a steady runner's copy ran up to 0.4 m
+  ahead and stood (the checker's simulation with random 48 ms frames;
+  about 9 % more keys on a straight run).
   The boss is followed only within 150 m (out at 200): her object
   exists while the runner is on the surface, and a surface run followed
   her ("Not shown - boss:girl_base").
@@ -2592,6 +2635,30 @@ parser knows.
   any menu (the author's "groundwork behind flags", 2026-12-16). On for
   everyone only after the measurement meets the two limits; a row to turn
   it off, if one is wanted, is a mock first.
+  **On by default (the coordinator's call, 2026-12-22, for the author to
+  overturn; he asked for replays that show enemies and was asleep).**
+  For: old runs can never get enemies, so every run recorded with it
+  off is one whose replay stays empty; the read costs 0.005 to 0.009 ms
+  a frame (budget 0.05). Against, accepted: in a fight the stored keys
+  are 11 to 16 KB a second of memory (measured through the recorder's
+  own code on the three fights; the PC saw 12 to 25 on top of the
+  timer's 19; I-0377), and 0.37 MB a minute of fight with six
+  cannibals in the file and the upload (0.5 with ten; the PC's long
+  fight with 5 to 14 gave 0.62), up to about 4.4 MB at the cap. The
+  upload limit is 16 MB, uncompressed (I-0373), and a run over it was
+  refused whole: about 60 minutes without enemies, as little as 43
+  with a full cap. So an upload over the limit now goes without its
+  enemies' lines (`ActorSet.StripActors`; the panel breaks stay, the
+  saved run keeps everything, the log says so) and is refused only
+  if it is still too big. The cap ends the enemy
+  lines after about 10 minutes of non-stop fighting; the run itself
+  goes on. An install whose config file already says `RecordActors =
+  false` stays off: BepInEx writes the default into the file when the
+  key is first bound, so a written `false` cannot be told from a
+  runner's choice, and it is honoured. No release has shipped the key
+  (PR 119 is its first), so only test installs have it; they set it by
+  hand. Off, the log says so at start ("Replay actors: recording is
+  off"). Still no menu row: one needs a mock.
 
 **Copies without AI, damage or sound** (T-1075; each step is proved on the
 PC before the build, rule 7):
@@ -2749,8 +2816,33 @@ his to overturn.
   recorded.
 - *No fade.* The ghost's opacity setting does not apply to enemies (the
   game's own opaque materials).
-- *Live enemies.* **Left in by default** (fifth check, 2026-12-22): they
-  share the replay, as they did before this task. Taking them out is
+- *Live enemies.* **Hidden and frozen where they stand while a replay
+  shows a run's recorded enemies, and switched back on as they were at
+  its end (T-1152; always, no setting).** A run that recorded no enemy
+  leaves them alone. **A state restored during a replay ends the replay
+  (2026-12-22, I-0375 / I-0352):** a quick load, a checkpoint or a
+  savestate loaded under it ends it as the restore begins, the way a
+  restart does (`ReplayEnemies.Restoring`), and the runner stays where
+  the load puts them: no cave switch after it, no way back to the WATCH
+  place, the spot and the hands as the load left them. Before, only the
+  enemies and breaks stopped and the camera went on. A panel that came
+  with a cave loaded during the replay is added to the replay's list
+  before it is broken, so the end puts it back too (I-0376; whether
+  those panels stream with their cave is not confirmed). The panels the
+  replay broke are put back as the restore begins, before the state
+  sets its own. A state from the endgame loaded while the lab is not
+  ends the replay before the lab loads, not after. Known and left: if
+  the game then refuses the restore, the replay has ended anyway and
+  the runner stands where the replay left the world. **A RESTART within
+  a second of WATCH lost the live enemies (PC, 18 to 1; T-1175):** not
+  the replay's doing (lost with `ReplayActors` off too) but a race
+  between two setups of the game's a second apart, which a replay's
+  start makes easy to hit; the rebuild now waits for the last setup's
+  cannibals to be gone (game-notes.md *A setup in the frame the lock
+  ends*). How it got
+  here, oldest first:
+  *First* **left in by default** (fifth check, 2026-12-22): they
+  share the replay, as they did before this task. Taking them out was
   built but behind `[Runs] ReplayClearsEnemies` (config file only, off),
   because the code shows they would not always come back: a cave start
   state keeps the live enemies instead of rebuilding them
