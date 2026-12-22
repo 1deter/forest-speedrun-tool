@@ -137,6 +137,10 @@ namespace ForestOverlay.Game
             return d;
         }
 
+        /// The items `from` still has to put back, instead of the ones taken here (a replay begun
+        /// before the one before it had given the watcher's bag back).
+        public void ItemsOf(PlayerKeep from) { _items = from._items; }
+
         /// The taken items alone, to be put back later (RestoreItems), while this one keeps the stats;
         /// null when no items were taken.
         public PlayerKeep ItemsOnly()

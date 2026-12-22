@@ -608,7 +608,12 @@ namespace ForestOverlay.Modules
 
             // The replay camera plays the comparison back: no triggers are
             // read meanwhile (the player is held; no run arms or starts).
-            if (_l.SuspendTriggers) { Run.SyncEvents(Ctx.Events.Count); return; }
+            if (_l.SuspendTriggers)
+            {
+                Run.SyncEvents(Ctx.Events.Count);
+                if (BagReturning != null && BagReturning()) Run.BagReturningUnseen();
+                return;
+            }
 
             // Events that arrive while nothing is armed are not ours to
             // act on later.

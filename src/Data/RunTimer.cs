@@ -289,6 +289,13 @@ namespace ForestOverlay.Data
         public bool BagReturning;
         private int _bagTail;
 
+        /// The bag is coming back in a frame that is not timed (another replay is on): the start
+        /// count is still owed when the frames go on.
+        public void BagReturningUnseen()
+        {
+            _bagTail = _settleTail = SettleTail + 1;
+        }
+
         /// One frame of an armed or running segment: the triggers, then the
         /// clock. Once with no event, or once per event that fired since the
         /// last frame - so two cutscenes starting in one frame both count.

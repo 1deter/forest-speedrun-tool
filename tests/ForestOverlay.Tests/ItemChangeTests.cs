@@ -689,6 +689,35 @@ namespace ForestOverlay.Tests
             Assert.Empty(r.Sink.Rows);
         }
 
+        // Another replay played on while the bag came back: no frame of the timer saw it.
+        [Theory]
+        [InlineData("item 90 change", 6)]
+        [InlineData("item 90 >= +2", 7)]
+        public void ABagBackUnderAnotherReplayIsTheStartCount(string text, int own)
+        {
+            Trigger t;
+            Assert.True(TriggerParser.Parse(text, out t));
+
+            Rig start = new Rig(t, Zone(100f, 2f));
+            start.Timer.Arm(start.Seg, "route", Origin, start.Items, 0, start.Sink);
+            start.Timer.BagReturningUnseen();
+            start.Items.Set(90, 5);
+            for (int i = 0; i < 5; i++) start.Step(Far);
+            Assert.Equal(RunRecorder.RunState.Armed, start.Timer.Recorder.State);
+            start.Items.Set(90, own);
+            start.Step(Far);
+            Assert.Equal(RunRecorder.RunState.Running, start.Timer.Recorder.State);
+
+            Rig split = new Rig(Zone(0f, 1f), Zone(100f, 2f), t);
+            split.Timer.Arm(split.Seg, "route", Origin, split.Items, 0, split.Sink);
+            split.Timer.BagReturningUnseen();
+            split.Items.Set(90, 5);
+            split.Step(Far);
+            split.Timer.StartNow(Far, split.Items);
+            for (int i = 0; i < 5; i++) split.Step(Far);
+            Assert.Empty(split.Sink.Rows);
+        }
+
         [Fact]
         public void TheSettlingEndsAfterItsTail()
         {
