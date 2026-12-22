@@ -515,6 +515,11 @@ namespace ForestOverlay.Modules
 
         /// The columns' places for the tables at width `w`: each content's widest text (heading or cell), the
         /// mock's gaps (34 px, the last column's content ends 10 px inside the edge).
+        private readonly GUIContent _cutScratch = new GUIContent("");
+        private int _cutSize;
+        private Func<string, float> _cutWidth;
+        private float CutWidth(string s) { _cutScratch.text = s; return MenuRows.Width(_cutScratch, _cutSize, false); }
+
         private void MeasureColumns(float w)
         {
             _colsStale = false;
@@ -542,14 +547,9 @@ namespace ForestOverlay.Modules
                 string name = l.Name.text ?? "";
                 l.NameShown.text = name;
                 l.NameSize = MenuRows.FitSize(l.NameShown, TdSize, nameW);
-                // the number a default name ends in stays, so "Checkpoint 1" and "Checkpoint 2" still differ
-                string tail = TextCut.NumberTail(name);
-                int len = name.Length - tail.Length;
-                while (len > 1 && MenuRows.Width(l.NameShown, l.NameSize, false) > nameW)
-                {
-                    len--;
-                    l.NameShown.text = name.Substring(0, len).TrimEnd() + "..." + tail;
-                }
+                _cutSize = l.NameSize;
+                if (_cutWidth == null) _cutWidth = CutWidth;
+                l.NameShown.text = TextCut.NumberedEllipsis(name, nameW, _cutWidth);
             }
 
             // ATTEMPTS: attempt, TIME, DELTA, the ring / dot

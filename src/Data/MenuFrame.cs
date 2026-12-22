@@ -246,6 +246,24 @@ namespace ForestOverlay.Data
             return text.Substring(i - 1);
         }
 
+        /// A name cut to `room`: the number it ends in stays after the dots ("Check... 12") while that
+        /// fits, else the plain cut, else nothing; what comes back is never wider than the room.
+        public static string NumberedEllipsis(string text, float room, Func<string, float> width)
+        {
+            if (string.IsNullOrEmpty(text) || width(text) <= room) return text ?? "";
+            string tail = NumberTail(text);
+            if (tail.Length > 0)
+            {
+                string head = text.Substring(0, text.Length - tail.Length);
+                for (int len = head.Length - 1; len >= 1; len--)
+                {
+                    string cut = head.Substring(0, len).TrimEnd() + "..." + tail;
+                    if (width(cut) <= room) return cut;
+                }
+            }
+            return EllipsisOr(text, room, width, "");
+        }
+
         public static string Ellipsis(string text, float room, Func<string, float> width)
         {
             if (string.IsNullOrEmpty(text) || width(text) <= room) return text;
