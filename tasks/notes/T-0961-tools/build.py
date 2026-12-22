@@ -340,7 +340,7 @@ def signin(state):
           +'</div>')
     else:
         body=('<div class="headrow"><h1>Birchwood</h1><div class="acts"><a class="act" href="#">Sign out</a></div></div><div class="narrow">'
-          +band("ACCOUNT",[("speedrun.com","Linked")])
+          +band("ACCOUNT",[("speedrun.com",'<span class="inrow sp"><span>Linked</span><a class="act lite" href="#">Unlink</a></span>')])
           +'<div class="cats lst pb3"><div class="bhead"><span>BEST RUNS</span><span class="rec">TIME</span><span class="pl">PLACE</span></div>'
           +"".join(f'<div class="crow"><span class="cn{c}"><a href="#" data-go="p={g}">{n}</a></span><span class="rec">{t}</span><span class="pl">{pl}</span></div>' for n,t,pl,g,c in [("Any%","12:07.551","3","run",""),("100%","1:20:02.440","2","run",""),("Rope skip","0:44.015","3","spot"," sn"),("Exit climb","0:31.402","4","spot"," sn"),("Keycard run","2:11.530","2","spot"," sn")])+'</div></div>')
     return shell(body,state=="out","")
