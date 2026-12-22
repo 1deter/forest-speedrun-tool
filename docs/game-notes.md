@@ -3564,6 +3564,10 @@ held at 87.5, only the light override at the run's time) against live.
 Read for the replays (T-1211 to T-1215; used by `Game/PartTable`). The full
 notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
 
+- **Items that share one held model** (live 2026-12-22, pc-2026-12-22zu-tester2):
+  `CaveMapHeld` 169 and 196 (under `rightHandHeld`), `GenericMeatHeld` 123 and
+  181, `CodHeld` 7 ids; `CamTape_held` and `AmmoPos` too, without a
+  `FakeParent`. Going by the item, one switches off what the other needs.
 - **What a held thing shows** (T-1218; used by `Game/HeldView`):
   - Timmy's drawings are one model; the picture is its own renderer's
     `sharedMaterial`, `Prefabs.Instance.TimmyDrawingsMats[last of

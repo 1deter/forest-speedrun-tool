@@ -318,10 +318,10 @@ namespace ForestOverlay.Game
         /// hidden (-1 = an empty hand). One id per equipment slot, as
         /// PlayerInventory._equipmentSlotsIds. A model not in the copy yet
         /// is copied on first use (a few ms; Prepare does it up front).
-        /// Several items can name one model, or one inside another's, and what
-        /// the watcher holds is in the copy under all of their ids: a model stays
-        /// on while any of its items is held (T-1225: the runner's map was gone
-        /// when the watcher held their own).
+        /// Several items can name one model (CaveMapHeld: 169 and 196; the meats,
+        /// the fish; live 2026-12-22), and what the watcher holds is in the copy
+        /// under all of their ids: a model stays on while any of its items is
+        /// held (T-1225: the runner's map was gone when the watcher held their own).
         public void SetHeld(int[] itemIds)
         {
             for (int i = 0; i < itemIds.Length; i++)
@@ -333,7 +333,6 @@ namespace ForestOverlay.Game
                 GameObject shown;
                 for (int i = 0; i < itemIds.Length && !on; i++)
                     on = itemIds[i] >= 0 && _held.TryGetValue(itemIds[i], out shown) && shown != null && shown.transform.IsChildOf(kv.Value.transform);
-                if (!on && _inside.Contains(kv.Key)) continue;   // goes with the model it is a part of
                 if (kv.Value.activeSelf != on) kv.Value.SetActive(on);
             }
             Look.Changed();
@@ -374,14 +373,13 @@ namespace ForestOverlay.Game
             if (View != null && Body != null) View.Use(track, _held);
         }
 
-        /// Items whose models are one, or one inside the other, for the log.
+        /// Items in the copied body whose model is one object, for the log.
         public readonly List<string> Shared = new List<string>();
 
         public int HeldCount { get { return _held.Count; } }
 
         private readonly Dictionary<int, GameObject> _held = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> _liveHeld = new Dictionary<int, GameObject>();
-        private readonly HashSet<int> _inside = new HashSet<int>();   // whose model is a part of another item's
         private Transform _srcRoot;
 
         // Item id -> the live held model (InventoryItemView._itemId /
@@ -426,9 +424,7 @@ namespace ForestOverlay.Game
                 foreach (KeyValuePair<int, GameObject> a in _held)
                     foreach (KeyValuePair<int, GameObject> b in _held)
                     {
-                        if (a.Key == b.Key || !a.Value.transform.IsChildOf(b.Value.transform)) continue;
-                        if (ReferenceEquals(a.Value, b.Value)) { if (a.Key < b.Key) Shared.Add(a.Key + " = " + b.Key); }
-                        else if (_inside.Add(a.Key)) Shared.Add(a.Key + " in " + b.Key);
+                        if (a.Key < b.Key && a.Value == b.Value) Shared.Add(a.Key + " = " + b.Key);
                     }
             }
             catch (Exception) { }
