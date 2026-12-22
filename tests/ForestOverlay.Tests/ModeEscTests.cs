@@ -6,6 +6,16 @@ namespace ForestOverlay.Tests
     public class ModeEscTests
     {
         [Fact]
+        public void TheEscThatClosedTheOverlayDoesNotEndTheMode()
+        {
+            Assert.True(ModeEsc.EndsMode(true, -10, 50));    // in flight
+            Assert.False(ModeEsc.EndsMode(true, 50, 50));    // the overlay closed in this frame
+            Assert.False(ModeEsc.EndsMode(true, 49, 50));    // or as the last one ended
+            Assert.True(ModeEsc.EndsMode(true, 48, 50));     // the next press
+            Assert.False(ModeEsc.EndsMode(false, -10, 50));
+        }
+
+        [Fact]
         public void TheWindowTakesAnEscTheGameNeverRead()
         {
             // a replay on, a real press, no game read near: the window takes it (the F2 menu in a replay, T-0903; the window's look does not matter here)
@@ -35,21 +45,29 @@ namespace ForestOverlay.Tests
         [Fact]
         public void EscIsTheModesWhileOnAndJustAfterItEnds()
         {
-            Assert.True(ModeEsc.Hides(false, true, -100, 50));
+            Assert.True(ModeEsc.Hides(false, false, true, -100, 50));
             // the mode's own Update ended it earlier in this frame, or the frame before
-            Assert.True(ModeEsc.Hides(false, false, 50, 50));
-            Assert.True(ModeEsc.Hides(false, false, 49, 51));
+            Assert.True(ModeEsc.Hides(false, false, false, 50, 50));
+            Assert.True(ModeEsc.Hides(false, false, false, 49, 51));
             // long after: the game's Esc opens the pause menu as always
-            Assert.False(ModeEsc.Hides(false, false, 40, 50));
-            Assert.False(ModeEsc.Hides(false, false, -100, 50));
+            Assert.False(ModeEsc.Hides(false, false, false, 40, 50));
+            Assert.False(ModeEsc.Hides(false, false, false, -100, 50));
+        }
+
+        [Fact]
+        public void AtTheGamesPauseListEscIsTheGames()
+        {
+            // the overlay closed back to the pause list with noclip on: Esc closes the list, the mode stays
+            Assert.False(ModeEsc.Hides(false, true, true, 50, 50));
+            Assert.False(ModeEsc.EndsMode(true, 50, 50));
         }
 
         [Fact]
         public void WithTheOverlayUpItsOwnEscLadderTakesThePress()
         {
             // a panel or the window over a mode: Esc closes the overlay one level, as before
-            Assert.False(ModeEsc.Hides(true, true, 50, 50));
-            Assert.False(ModeEsc.Hides(true, false, 50, 50));
+            Assert.False(ModeEsc.Hides(true, false, true, 50, 50));
+            Assert.False(ModeEsc.Hides(true, false, false, 50, 50));
         }
     }
 }

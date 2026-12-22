@@ -1,0 +1,100 @@
+== case out, started over the bridge (restart), spot WallEx
+before: Create = #-22834 'player' (Create)  (Create) Create.CreateMode = True  (Boolean) Create._currentBlueprint = {BuildingBlueprint}  (BuildingBlueprint) Create._currentGhost = #-136264 'Ghost_Ex_Wall(Clone)'  (GameObject) HeldIds() returned List<Int32> (2)   [0] 199   [1] 299
+0.5 s after: Create = #-161872 'player' (Create)  (Create) Create.CreateMode = False  (Boolean) Create._currentBlueprint = null Create._currentGhost = null HeldIds() returned List<Int32> (2)   [0] 199   [1] 299 Create.ShownPlace = False  (Boolean) Create.LockPlace = False  (Boolean) Create.CreateMode = False  (Boolean) | Create=#-161872 CreateMode=False _currentBlueprint=null _currentGhost=null ShownPlace=False LockPlace=False CreateMode=False PlaceIcon=False RotateIcon=False
+--- log
+[Info   :ForestOverlay] Practice: selected 's-0ada42b50fce' (0 unsaved).
+[Info   :ForestOverlay] Bridge #16: select s-0ada42b50fce -> ok, 0 line(s)
+[Info   :ForestOverlay] Bridge #17: wait .2 -> done in 0.20 s
+[Info   :ForestOverlay] Savestate after restoring start state of 'gp-WallEx' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 3 rebuilt | positions: 8 of 8 placed (2 captured in the air, put on the ground: family 1 1.2 m, family 2 1.2 m), 0 sleep blocker(s) cleared, 0 sleeping families, members spawned in 0.08 s.
+[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (356, 66, 1055) keeps the same cut.
+[Info   :ForestOverlay] Bridge #19: set BepInEx_Manager OverlayPlugin._host._modules[practice]._current.StartRestoreWithLoad true -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #21: get static:TheForest.Utils.LocalPlayer Create -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #22: get static:TheForest.Utils.LocalPlayer Create.CreateMode -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #23: get static:TheForest.Utils.LocalPlayer Create._currentBlueprint -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #24: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #25: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+[Warning:ForestOverlay] Site board 's-0ada42b50fce|5f65b385': Cannot connect to destination host.
+[Info   :ForestOverlay] Restart 's-0ada42b50fce': restoring its start state with a load.
+[Info   :ForestOverlay] Savestate start state of 'gp-WallEx' with load: scene load started.
+[Info   :ForestOverlay] Load timing: hitch 326 ms
+[Info   :ForestOverlay] Pathfinding: AstarPath #755438 destroyed in 53 ms.
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (1 this session).
+[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded
+[Info   :ForestOverlay] Load timing: game timer 'LoadSave Awake': 0 ms
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (2 this session).
+[Info   :ForestOverlay] Pathfinding: AstarPath #1278696 awake.
+[Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' loaded
+[Info   :ForestOverlay] Load timing: hitch 1401 ms
+[Info   :ForestOverlay] Performance: terrain grass camera off (_TerrainEtc_/AFSGrassDisplacementCamera drew into a texture nothing reads; the grass reads the one of 'AFSGrassDisplacementCameraTest').
+[Info   :ForestOverlay] Performance: skipped the endgame-animation asset clean-up at load (2 this session).
+[Info   :ForestOverlay] Player acquired via tag:Player
+[Info   :ForestOverlay] FirstPersonCharacter bound. LockView:True(1 arg) UnLockView:True Locked:True MovementLocked:True fall:True
+[Info   :ForestOverlay] SimpleMouseRotator x2 resetOriginalRotation:True camera:True angles:True fixCameraRotation:True
+[Info   :ForestOverlay] PlayerInventory bound. items:True count:True db:True
+[Info   :ForestOverlay] Load timing: hitch 851 ms
+[Info   :ForestOverlay] Performance: particle camera off, the main camera draws its layers (mask bits 2); mask -134218019 -> -134218017; sun shadows Sun=Soft, Moon=Soft -> Sun=Soft, Moon=Soft.
+[Info   :ForestOverlay] Load timing: hitch 360 ms
+[Info   :ForestOverlay] Load timing: hitch 232 ms
+[Info   :ForestOverlay] Load timing: hitch 662 ms
+[Info   :ForestOverlay] GreebleKeeper: tree zone at (426.9, 86.7, -11.4) spawned with its captured sticks (seed 11514).
+[Info   :ForestOverlay] GreebleKeeper: tree zone at (423.6, 86.3, -7.7) spawned with its captured sticks (seed 11515).
+[Info   :ForestOverlay] GreebleKeeper: tree zone at (426.0, 81.1, -1.5) spawned with its captured sticks (seed 11518).
+[Info   :ForestOverlay] GreebleKeeper: tree zone at (418.2, 81.7, 1.0) spawned with its captured sticks (seed 11512).
+[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+[Info   :ForestOverlay] Nature guide: 1 entry(ies) with no page left out of the guide.
+[Info   :ForestOverlay] Nature guide: 43 entries on 5 page(s), 43 named as printed in the book.
+[Info   :ForestOverlay] Load timing: hitch 215 ms
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (-12.5, 59.8, 1243.4) size (10, 8.1, 10.5), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (868.4, 130.7, -845.6) size (8.9, 0.8, 9.3), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (1405.6, 139.1, -1372.8) size (9.5, 3.3, 7.4), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (-1237.5, 112.9, 278.2) size (10, 7, 10.3), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (-483.6, 85.4, 22.6) size (10.2, 3.7, 9.2), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (564.5, 45.4, -244.6) size (2.7, 2.7, 2.7), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (672.1, 62.4, 282.6) size (2.7, 2.7, 2.7), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (791.5, 44.2, 1074.5) size (4.1, 5.3, 2.7), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (354.1, 72.3, 1042.5) size (50.9, 55.2, 69.5), physics, from sceneTracker.<doGlobalStructureBoundsNavRemove>c__Iterator3.MoveNext <- SetupCoroutine.InvokeMoveNext.
+[Info   :ForestOverlay] Load timing: game timer 'Activation': 7.00 s
+[Info   :ForestOverlay] Load timing: activation steps: step 0 212 ms/1f, Astar on 290 ms/1f, lists 561 ms/2f, step 3 196 ms/1f, step 3 frame 19 ms/1f, 0.5 s wait 5.03 s/1f, 0.6 s wait 693 ms/1f
+[Info   :ForestOverlay] Savestate start state of 'gp-WallEx' with load: in game after 10.3 s.
+[Info   :ForestOverlay] Savestate after the load: view put back (yaw 50, pitch 20).
+[Info   :ForestOverlay] Savestate after the load: book: showing '16 012 Info_NotesPage exceeding', 'Index' (of 50) (1 page object(s) switched).
+[Info   :ForestOverlay] Events: removed 8 event-registry subscription(s) and 2 tree-cut listener(s) left by destroyed objects (10 this session).
+[Info   :ForestOverlay] Load 2 finished: Mono heap 429 MB (garbage included).
+[Info   :ForestOverlay] Bridge #27: restart s-0ada42b50fce -> done in 10.32 s
+[Info   :ForestOverlay] Bridge #28: wait 0.5 -> done in 0.62 s
+[Info   :ForestOverlay] Bridge #29: get static:TheForest.Utils.LocalPlayer Create -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #30: get static:TheForest.Utils.LocalPlayer Create.CreateMode -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #31: get static:TheForest.Utils.LocalPlayer Create._currentBlueprint -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #32: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #33: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #34: get static:TheForest.Utils.LocalPlayer Create.ShownPlace -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #35: get static:TheForest.Utils.LocalPlayer Create.LockPlace -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #36: get static:TheForest.Utils.LocalPlayer Create.CreateMode -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #37: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #38: get static:Scene HudGui.RotateIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Savestate after the load: enemies - the game's setup held (asked 0.7 s after in game); the captured ones placed 0.8 s after in game | families: setup run, 3 rebuilt | positions: 8 of 8 placed (2 captured in the air, put on the ground: family 1 1.2 m, family 2 1.2 m), 0 sleep blocker(s) cleared, 0 sleeping families, members spawned in 0.06 s.
+[Info   :ForestOverlay] Pathfinding: graph updates done 1.0 s after the first of 9 queued.
+[Info   :ForestOverlay] Savestate after the load: held the player at the captured spot for 1.0 s until the captured scenes were loaded.
+[Info   :ForestOverlay] Savestate after the load: pickups - none back that were taken before the capture. Not at capture but kept: 57 with an identifier, 0 clone(s), 0 in scenes not loaded at capture.
+[Info   :ForestOverlay] Savestate after the load: greebles: 0 tree zone(s) re-drawn as captured, 4 already matched, 0 waiting to spawn (4 set as they spawned in the load).
+[Info   :ForestOverlay] Savestate after the load: weather: Idle, overcast 0, fog 1294 m (as it was).
+[Info   :ForestOverlay] Run 's-0ada42b50fce': armed after start-state restore (start: box (428, 78, -4)).
+[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+[Info   :ForestOverlay] Savestate after the load: player 3 s after in game - locked no, movement locked no, grounded yes, kinematic no, speed 0.0, view World, Menu input no, timeScale 1, action 'waitForInput'.
+[Info   :ForestOverlay] Savestate after the load: held at capture, equipped again for the animator: SnowShoes (Equip refused 21x), Warmsuit (Equip refused 21x).
+[Info   :ForestOverlay] Savestate after the load: blueprint WallEx pulled out, held before it: 1 of 1 slot(s) set back for its end.
+[Info   :ForestOverlay] Bridge #39: wait 5.5 -> done in 5.50 s
+[Info   :ForestOverlay] Bridge #40: get static:TheForest.Utils.LocalPlayer Create -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #41: get static:TheForest.Utils.LocalPlayer Create.CreateMode -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #42: get static:TheForest.Utils.LocalPlayer Create._currentBlueprint -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #43: get static:TheForest.Utils.LocalPlayer Create._currentGhost -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #44: call BepInEx_Manager OverlayPlugin._host._modules[savestates]._bridge.HeldIds -> ok, 3 line(s)
+[Info   :ForestOverlay] Bridge #45: get static:TheForest.Utils.LocalPlayer Create.ShownPlace -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #46: get static:TheForest.Utils.LocalPlayer Create.LockPlace -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #47: get static:TheForest.Utils.LocalPlayer Create.CreateMode -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #48: get static:Scene HudGui.PlaceIcon.activeSelf -> ok, 1 line(s)
+[Info   :ForestOverlay] Bridge #49: get static:Scene HudGui.RotateIcon.activeSelf -> ok, 1 line(s)

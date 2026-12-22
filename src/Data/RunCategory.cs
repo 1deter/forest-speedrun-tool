@@ -114,6 +114,8 @@ namespace ForestOverlay.Data
             new Feature("logs", "Logs in the inventory", true, Locked, "logs in the inventory"),
             new Feature("fastbuild", "Fast building", true, Locked, "fast building"),
             new Feature("freecam", "Freecam", false, Locked, "freecam"),
+            new Feature("noclip", "Noclip", false, Locked, "noclip"),
+            new Feature("fullbright", "Fullbright", false, Locked, "fullbright"),
             new Feature("aerial", "Aerial capture", false, Locked, "aerial capture"),
             new Feature("trajectory", "Trajectory preview", false, Locked, "trajectory preview"),
             new Feature("replaycam", "Replay camera", false, Locked, "replay camera"),

@@ -43,7 +43,7 @@ namespace ForestOverlay.Modules
         // The other runners as one dropdown (T-0512): "#rank NAME", the time (and FILE for an imported one) in grey.
         private DropdownItem[] _runnerItems = new DropdownItem[0];
 
-        private const string BoardNotAsked = "Other runners: not asked (automatic refresh is off in Settings > Network).";
+        private const string BoardNotAsked = "Other runners: not checked yet.";
         private string SiteUrl { get { return _upload != null ? _upload.SiteUrl : null; } }
 
         /// The Runs tab came into view (T-0254: no Refresh button): the board
@@ -79,10 +79,10 @@ namespace ForestOverlay.Modules
         private void FetchBoard()
         {
             if (_timer.Segment == null || _boardFetching == _boardKey) return;
-            if (string.IsNullOrEmpty(SiteUrl)) { _boardState = "Other runners: no website address set."; return; }
+            if (string.IsNullOrEmpty(SiteUrl)) { _boardState = "No website address."; return; }
             _boardFetching = _boardKey;
             _boardFetchedAt = Time.unscaledTime;
-            if (_others.Count == 0) _boardState = "Other runners: asking the website...";
+            if (_others.Count == 0) _boardState = "";   // the Compare to list fills when it lands; only a failure or none is said (T-1068)
             Ctx.Runner.StartCoroutine(FetchBoardRoutine(_boardKey, SiteBoard.Url(SiteUrl, _timer.Segment.Id, _timer.ArmedRoute, _timer.SiteRunnerIdNow()), _timer.SplitRows));
         }
 
@@ -99,8 +99,7 @@ namespace ForestOverlay.Modules
             if (board == null)
             {
                 string why = code == 0 ? (error ?? "no answer") : "answer " + code;
-                _boardState = "Other runners: could not read the website (" + why + ")" +
-                              (_others.Count > 0 ? " - showing the last list." : ".");
+                _boardState = "Other runners not loaded (" + why + ").";
                 _boardFailed = true;   // the next Runs tab asks again (no Refresh, T-0254); an arm waits BoardMaxAge
                 Ctx.Log.LogWarning("Site board '" + key + "': " + why + ".");
                 yield break;
@@ -110,10 +109,8 @@ namespace ForestOverlay.Modules
             _siteOthers.Clear();
             _siteOthers.AddRange(SiteBoard.Others(board, _timer.SiteRunnerIdNow(), rows));
             Ctx.Log.LogInfo("Site board '" + key + "': " + board.Count + " runner(s), " + _siteOthers.Count + " to compare with.");
-            _boardState = _siteOthers.Count == 0
-                ? (board.Count == 0 ? "Other runners: no runs of this version of the spot on the website yet."
-                                    : "Other runners: only the runs sent from here for this version so far.")
-                : "Other runners: " + _siteOthers.Count + " on this version of the spot.";
+            // with runners the Compare to list names them (T-1068)
+            _boardState = "";   // none yet: the list has only the local picks, which says it
             MergeOthers();
         }
 
@@ -192,7 +189,7 @@ namespace ForestOverlay.Modules
             if (a == null || a.Samples.Count == 0)
             {
                 string why = code == 0 ? (error ?? "no answer") : code == 200 ? "not a run file" : "answer " + code;
-                _boardState = "Could not fetch " + e.Name + "'s run (" + why + ") - the splits compare, the ghost does not.";
+                _boardState = e.Name + "'s run not downloaded (" + why + "): splits only, no ghost.";
                 Ctx.Log.LogWarning("Site run " + e.RunId + " (" + e.Name + "): " + why + ".");
                 yield break;
             }
@@ -224,18 +221,18 @@ namespace ForestOverlay.Modules
         /// WATCH / STOP on an online top time: the run's file is fetched once, then played by the replay
         /// camera like a saved attempt. `say` takes the words to show ("" clears them); `stillPicked` says whether the
         /// run is still the one picked when the fetch lands (else it is only cached).
-        public void WatchOnlineRun(long id, string runner, Say say, System.Func<bool> stillPicked)
+        public void WatchOnlineRun(long id, string runner, Segment spot, Say say, System.Func<bool> stillPicked)
         {
             Attempt a;
-            if (_onlineRuns.TryGetValue(id, out a)) { say(WatchAttempt(a, SiteName(id, runner))); return; }
+            if (_onlineRuns.TryGetValue(id, out a)) { say(WatchAttempt(a, SiteName(id, runner), spot)); return; }
             if (_onlineFetching != 0) return;
-            if (string.IsNullOrEmpty(SiteUrl)) { say("No website address set (Settings)."); return; }
+            if (string.IsNullOrEmpty(SiteUrl)) { say("No website address."); return; }
             _onlineFetching = id;
-            say("Fetching " + runner + "'s run...");
-            Ctx.Runner.StartCoroutine(WatchOnlineRoutine(id, runner, say, stillPicked));
+            say("Fetching the run...");
+            Ctx.Runner.StartCoroutine(WatchOnlineRoutine(id, runner, spot, say, stillPicked));
         }
 
-        private IEnumerator WatchOnlineRoutine(long id, string runner, Say say, System.Func<bool> stillPicked)
+        private IEnumerator WatchOnlineRoutine(long id, string runner, Segment spot, Say say, System.Func<bool> stillPicked)
         {
             long code = 0;
             string body = null, error = null;
@@ -253,7 +250,7 @@ namespace ForestOverlay.Modules
             OnlineRunFile.Remember(_onlineRuns, _onlineOrder, id, a);
             Ctx.Log.LogInfo("Site run " + id + " (" + runner + ", " + Format(a.Duration) + "): " + a.Samples.Count + " samples - to watch.");
             if (stillPicked != null && !stillPicked()) { say(""); yield break; }   // let go or another picked meanwhile: cached only
-            say(WatchAttempt(a, SiteName(id, runner)));
+            say(WatchAttempt(a, SiteName(id, runner), spot));
         }
 
         private static string SiteName(long id, string runner) { return "site run " + id + " (" + runner + ")"; }

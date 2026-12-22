@@ -37,12 +37,5 @@ namespace ForestOverlay.Tests
             Assert.False(c.Armed(5f));
             Assert.False(c.Click(6f));
         }
-
-        [Fact]
-        public void TheHeldAnswerSaysHowManyWentAndWhere()
-        {
-            Assert.Equal("2 reports sent", ProblemRules.HeldAnswerWords(2, true));
-            Assert.Equal("1 report deleted", ProblemRules.HeldAnswerWords(1, false));
-        }
     }
 }

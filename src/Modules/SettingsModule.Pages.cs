@@ -762,7 +762,7 @@ namespace ForestOverlay.Modules
         // --- Delete my runs: a box, the phrase typed before DELETE works ---
 
         private static readonly GUIContent DeleteTitle = new GUIContent("Delete the runs from the website?");
-        private static readonly GUIContent DeleteBody = new GUIContent("Every run and attempt sent from this name is removed from forest.deter.cloud. This cannot be undone.");
+        private static readonly GUIContent DeleteBody = new GUIContent("All runs and attempts sent from here. No undo.");
         private static readonly GUIContent DeleteType = new GUIContent("Type: " + DeletePhrase.Text);
         private static readonly GUIContent EnterText = new GUIContent("ENTER");
         private static readonly GUIContent BackText = new GUIContent("BACK");
