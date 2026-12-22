@@ -2867,7 +2867,7 @@ Meaning: A spot's leaderboard from the site: runners to compare with, or why not
 Written by PracticeRunModule.Edit.cs, PracticeRunModule.Site.cs, PracticeRunModule.cs; info / warning.
 
 - info `Site board '<_boardKey>': Check now.`
-- info `Site board '<key>': <board.Count> runner(s), <_siteOthers.Count> to compare with.`
+- info `Site board '<key>': <board.Count> runner(s), <_siteOthers.Count> to compare with<..>.`
 - warning `Site board '<key>': <why>.`
 - info `Site board: runner picked - <..>.`
 
