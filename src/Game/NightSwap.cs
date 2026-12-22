@@ -1,0 +1,156 @@
+using System;
+using System.Reflection;
+using BepInEx.Logging;
+using ForestOverlay.Data;
+using HarmonyLib;
+using UnityEngine;
+
+namespace ForestOverlay.Game
+{
+    // ------------------------------------------------------------------
+    // A replay's night, where the watcher's game keeps its day (T-1212;
+    // Game/SkyStage). The clock must not leave the part of the day the replay
+    // began in: spawns, sleep and a new day hang on it. But three things that
+    // are only seen or heard go by it too, so a night watched by day came out
+    // a third too dark (IL: tasks/notes/pc-2026-12-22-il/world-3-clock-weather.md; seen by
+    // the tester, the cause not yet proved live):
+    //
+    //   TheForestAtmosphere.Update   turns the moon by TimeOfDay
+    //   ImageEffectOptimizer.Update  the brightness option of night or day,
+    //                                by Clock.Dark (or a cave)
+    //   NightTimeSfx / DayTimeSfx    objects of the Clock, one of them on
+    //
+    // The first two are given the run's time for as long as they work and no
+    // longer; a finalizer takes it back also when they throw. The third is
+    // switched and put back. While no replay runs the patches do nothing.
+    // ------------------------------------------------------------------
+    internal sealed class NightSwap
+    {
+        private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+
+        private static bool _on;
+        private static float _want;
+        private static FieldInfo _time, _dark;
+        private static Harmony _harmony;
+
+        private readonly ManualLogSource _log;
+        private GameObject _nightSound, _daySound;
+        private bool _nightWas, _dayWas;
+        private int _sounds;                       // what plays: 0 = the game's own, 1 = day, 2 = night
+
+        public NightSwap(ManualLogSource log) { _log = log; }
+
+        public void Begin(FieldInfo timeOfDay)
+        {
+            _time = timeOfDay;
+            Install();
+            object clock = GameBridge.ReadStaticField("TheForest.Utils.Scene", "Clock");
+            if (clock == null) return;
+            _nightSound = Sound(clock, "NightTimeSfx");
+            _daySound = Sound(clock, "DayTimeSfx");
+            if (_nightSound == null || _daySound == null) { _nightSound = _daySound = null; return; }
+            _nightWas = _nightSound.activeSelf;
+            _dayWas = _daySound.activeSelf;
+        }
+
+        /// The run's time of day this frame, 0 to 360.
+        public void Show(float want)
+        {
+            _want = want;
+            _on = true;
+            int sounds = SkyClock.Dark(want) ? 2 : 1;
+            if (sounds == _sounds || _nightSound == null || _daySound == null) return;
+            _sounds = sounds;
+            _nightSound.SetActive(sounds == 2);
+            _daySound.SetActive(sounds == 1);
+        }
+
+        public void End()
+        {
+            _on = false;
+            if (_sounds != 0)
+            {
+                if (_nightSound != null) _nightSound.SetActive(_nightWas);
+                if (_daySound != null) _daySound.SetActive(_dayWas);
+            }
+            _sounds = 0;
+            _nightSound = _daySound = null;
+        }
+
+        private static GameObject Sound(object clock, string name)
+        {
+            FieldInfo f = clock.GetType().GetField(name, Any);
+            object o = f != null ? f.GetValue(clock) : null;
+            Component c = o as Component;
+            return c != null ? c.gameObject : o as GameObject;
+        }
+
+        // Once, at the first replay.
+        private void Install()
+        {
+            if (_harmony != null) return;
+            _harmony = new Harmony("forestoverlay.nightswap");
+            string missing = "";
+            Type clock = GameBridge.FindGameType("Clock");
+            _dark = clock != null ? clock.GetField("Dark", Any) : null;
+            if (_dark != null && (!_dark.IsStatic || _dark.FieldType != typeof(bool))) _dark = null;
+            if (_dark == null) missing += " Clock.Dark";
+            if (!Patch("TheForestAtmosphere", "Moon")) missing += " TheForestAtmosphere.Update";
+            if (_dark != null && !Patch("ImageEffectOptimizer", "Dark")) missing += " ImageEffectOptimizer.Update";
+            if (missing.Length > 0) _log.LogWarning("Replay sky: a night may look too dark, not found:" + missing + ".");
+        }
+
+        private static bool Patch(string type, string mine)
+        {
+            Type t = GameBridge.FindGameType(type);
+            MethodInfo m = t != null ? t.GetMethod("Update", Any, null, Type.EmptyTypes, null) : null;
+            if (m == null) return false;
+            _harmony.Patch(m,
+                prefix: new HarmonyMethod(typeof(NightSwap).GetMethod(mine + "Prefix", BindingFlags.Static | BindingFlags.NonPublic)),
+                finalizer: new HarmonyMethod(typeof(NightSwap).GetMethod(mine + "Finalizer", BindingFlags.Static | BindingFlags.NonPublic)));
+            return true;
+        }
+
+        private static void MoonPrefix(object __instance, out float __state)
+        {
+            __state = float.NaN;
+            if (!_on || _time == null) return;
+            try
+            {
+                float own = (float)_time.GetValue(__instance);
+                _time.SetValue(__instance, _want);
+                __state = own;
+            }
+            catch (Exception) { }
+        }
+
+        private static void MoonFinalizer(object __instance, float __state)
+        {
+            if (float.IsNaN(__state)) return;
+            try { _time.SetValue(__instance, __state); }
+            catch (Exception) { }
+        }
+
+        // __state: 0 = nothing to put back, 1 = it was light, 2 = dark.
+        private static void DarkPrefix(out int __state)
+        {
+            __state = 0;
+            if (!_on) return;
+            try
+            {
+                bool own = (bool)_dark.GetValue(null), want = SkyClock.Dark(_want);
+                if (own == want) return;
+                _dark.SetValue(null, want);
+                __state = own ? 2 : 1;
+            }
+            catch (Exception) { }
+        }
+
+        private static void DarkFinalizer(int __state)
+        {
+            if (__state == 0) return;
+            try { _dark.SetValue(null, __state == 2); }
+            catch (Exception) { }
+        }
+    }
+}

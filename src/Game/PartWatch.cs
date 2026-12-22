@@ -134,6 +134,7 @@ namespace ForestOverlay.Game
                 _harmony = new Harmony(harmonyId + ".partwatch");
                 List<PartKind> kinds = PartTable.All();
                 HarmonyMethod began = new HarmonyMethod(typeof(PartWatch).GetMethod("BeganPrefix", BindingFlags.Static | BindingFlags.NonPublic));
+                HashSet<MethodInfo> hooked = new HashSet<MethodInfo>();
                 NearKinds.Clear();
                 NearOf.Clear();
                 for (int i = 0; i < kinds.Count; i++)
@@ -142,14 +143,19 @@ namespace ForestOverlay.Game
                     for (int m = 0; m < kinds[i].Methods.Length; m++)
                     {
                         int n = 0;
-                        MethodInfo[] all = kinds[i].Type.GetMethods(PartTable.Any | BindingFlags.DeclaredOnly);
-                        for (int k = 0; k < all.Length; k++)
+                        // One it only inherits is found where it is declared; KindOf tells whose call it was.
+                        for (Type t = kinds[i].Type; t != null && n == 0; t = t.BaseType)
                         {
-                            if (all[k].Name != kinds[i].Methods[m] || all[k].IsStatic || all[k].IsAbstract) continue;
-                            _harmony.Patch(all[k], began);
-                            n++;
+                            MethodInfo[] all = t.GetMethods(PartTable.Any | BindingFlags.DeclaredOnly);
+                            for (int k = 0; k < all.Length; k++)
+                            {
+                                if (all[k].Name != kinds[i].Methods[m] || all[k].IsStatic || all[k].IsAbstract) continue;
+                                n++;
+                                if (!hooked.Add(all[k])) continue;
+                                _harmony.Patch(all[k], began);
+                                hooks++;
+                            }
                         }
-                        hooks += n;
                         if (n == 0) missing += " " + kinds[i].Owner + "." + kinds[i].Methods[m];
                     }
                 }

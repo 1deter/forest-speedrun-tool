@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-316 prefixes from 1579 log calls.
+316 prefixes from 1580 log calls.
 
 ## `ActionRecorder`
 
@@ -2220,8 +2220,9 @@ Written by PropStage.cs, PropWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 ## `Replay sky`
 
 Meaning: The time of day, weather and wind of a replay (T-1212): what is held as it starts, that all is the game's again at its end, or what was not found, failed or could not be put back; for a run, why its recording left something out.
-Written by SkyReader.cs, SkyStage.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
+Written by NightSwap.cs, SkyReader.cs, SkyStage.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
 
+- warning `Replay sky: a night may look too dark, not found:<missing>.`
 - warning `Replay sky: not found, left out:<missing>.`
 - info `Replay sky: <..> (clock <..>, weather <..>, wind <..>, sway <..>).`
 - warning `Replay sky: not all put back:<failed>`
@@ -2252,7 +2253,7 @@ Written by WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs,
 - warning `Replay world: the replay stopped answering - the game's time runs again.`
 - warning `Replay world: the sounds could not be <..>: <..>`
 - warning `Replay world: a chopped tree is shown as gone, <why>.`
-- info `Replay world: the run changed <pickups> pickup(s), <bushes> bush(es), <trees> tree(s); <found> found here now, <_trunks.Count> trunk(s) fall.`
+- info `Replay world: the run changed <pickups> pickup(s), <bushes> bush(es), <trees> tree(s); <found> found here now, <_trunks.Count> trunk(s) fall.<missing>`
 - info `Replay world: <Status>.`
 - warning `Replay world: the run's changes are not shown, <..>: <e.Message>`
 - info `Replay world: recording is off ([Runs] RecordWorld = false in the config file).`

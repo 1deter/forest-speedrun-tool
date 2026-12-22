@@ -19,6 +19,23 @@ namespace ForestOverlay.Tests
             return r;
         }
 
+        [Theory]
+        [InlineData(87f, false)]
+        [InlineData(89f, true)]
+        [InlineData(268f, true)]
+        [InlineData(271f, false)]
+        [InlineData(480f, true)]
+        public void Night_is_from_dusk_to_dawn(float deg, bool dark) { Assert.Equal(dark, SkyClock.Dark(deg)); }
+
+        [Fact]
+        public void The_moon_is_kept_as_it_was()
+        {
+            SkyTrack s = new SkyTrack();
+            for (int i = 0; i < 100; i++) s.Read(i * 0.5f, SkyTrack.Moon, 0.65f + i * 0.003f);
+            s.End();
+            Assert.InRange(Reread(s).At(SkyTrack.Moon, 25f), 0.785f, 0.815f);
+        }
+
         [Fact]
         public void An_even_clock_takes_a_key_a_minute()
         {

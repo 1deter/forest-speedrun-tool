@@ -3231,7 +3231,11 @@ finish counts as a new best.
 - **The replay never makes the game's day turn.** The game acts on the time
   it finds (a new day, night's spawns, cannibals sent to sleep), so its clock
   stays in the part of the day the replay began in and only the light goes
-  on. Hunger, thirst and days survived stand still meanwhile.
+  on. Hunger, thirst and days survived stand still meanwhile. The moon and the
+  night's brightness go by that clock too, so those two scripts alone are
+  shown the run's time while they work (`Game/NightSwap`, T-1221), and the
+  night's or day's background sounds are switched. How bright the moon is, is
+  a roll of the game, recorded since T-1221.
 - **Rain is the game's own**, by `TurnOn` / `AllOff`, for its caves, snow and
   sounds; the rolls for new weather are stopped until the end, when the next
   one is 60 s away. The lightning is its lights alone, by the replay's clock;

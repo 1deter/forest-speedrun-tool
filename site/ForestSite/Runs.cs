@@ -598,6 +598,7 @@ public sealed class Runs
         var index = new List<int>();
         foreach (string name in all ? a.Channels : ShownChannels)
         {
+            if (all && StatDial.IsOwn(name)) continue;
             int i = a.ChannelIndex(name);
             if (i < 0) continue;
             names.Add(name);

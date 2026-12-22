@@ -100,7 +100,8 @@ namespace ForestOverlay.Game
 
         private void ShowMark(Part p)
         {
-            int kind = StatDial.Mark(_play.Kinds, _play.Vis, _marks, p.Mark);
+            // A run from before does not say which armour: no mark, rather than the watcher's.
+            int kind = !_play.HasMarks ? 0 : StatDial.Mark(_play.Kinds, _play.Vis, _marks, p.Mark);
             Switch(p, kind != 0);
             Color c;
             if (kind != 0 && p.SetColour != null && _colours.TryGetValue(kind, out c)) p.SetColour(c);
@@ -108,7 +109,9 @@ namespace ForestOverlay.Game
 
         private static void Switch(Part p, bool on)
         {
-            if (p.Copy.activeSelf != on) p.Copy.SetActive(on);
+            // As the game does it: these two kinds go by their sprite alone, and what hangs in them stays.
+            bool sprite = p.Draws != null && (p.Mark >= 0 || p.Piece == StatDial.HealthTo);
+            if (p.Copy.activeSelf != (on || sprite)) p.Copy.SetActive(on || sprite);
             if (p.Draws != null && p.Draws.enabled != on) p.Draws.enabled = on;
         }
 
@@ -142,9 +145,9 @@ namespace ForestOverlay.Game
                 _parts.Add(p);
                 own.Add(piece);
             }
-            Array marks = _play.HasMarks ? DialParts.Field(_hud, DialParts.Marks) as Array : null;
+            Array marks = DialParts.Field(_hud, DialParts.Marks) as Array;
             _marks = marks != null ? marks.Length : 0;
-            if (_play.HasMarks && _marks == 0) missing += " " + DialParts.Marks;
+            if (_marks == 0) missing += " " + DialParts.Marks;
             for (int i = 0; i < _marks; i++)
             {
                 Component c = marks.GetValue(i) as Component;

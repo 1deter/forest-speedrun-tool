@@ -33,6 +33,9 @@ namespace ForestOverlay.Data
         public static readonly int[] FillPieces = { Thirsting, Air, EyeFill1, EyeFill2, Fuel };
         public static readonly string[] ArmourChannels = { "DialArmorA", "DialArmorB", "DialArmorC", "DialArmorD" };
 
+        /// A channel that only the dial understands: no value to offer a runner.
+        public static bool IsOwn(string channel) { return channel.StartsWith("Dial", StringComparison.Ordinal); }
+
         /// Every channel of the dial's own, in the order they are recorded.
         public static string[] Channels()
         {

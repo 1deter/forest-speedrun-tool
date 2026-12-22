@@ -111,6 +111,14 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void The_dials_own_channels_are_not_offered_as_values()
+        {
+            System.Collections.Generic.List<string> all = ReplayValues.Choices(Run(true).Channels);
+            Assert.Contains("ArmorVis", all);
+            Assert.DoesNotContain(all, StatDial.IsOwn);
+        }
+
+        [Fact]
         public void A_mark_stands_for_a_slot_counted_back_from_the_newest()
         {
             int[] worn = { 1, 2, 4, 0, 0, 0, 0, 0, 0, 0 };

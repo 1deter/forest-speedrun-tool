@@ -108,7 +108,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Garden, drying rack, water collector, storage shelves | partly | ? | yes | log, stick, rock and food holders (T-1213, not yet seen in game); rabbit cage too; water, sap, plants growing (T-1220, the same); weapon, armour and food racks and beds planted in the run missing (I-0428) |
 | Log sled, raft, houseboat, glider, zipline | mostly | partly | partly | they go with the runner, crane too (T-1214, not yet seen in game); the zipline's handle, the crane's ropes, the rock thrower (T-1220, the same); its flying rocks, logs on a zipline or on a sled that has moved missing (I-0429); a quick load puts raft and sled back (T-1214, not yet seen in game), a full load has the save's place |
 | Ropes | ? | yes | yes | *World* |
-| Time of day, sun and moon | yes | yes | yes | as recorded, jumps on the bar too (T-1212, not yet seen in game); past nightfall the moon and the night's sounds stay behind |
+| Time of day, sun and moon | yes | yes | yes | as recorded, jumps on the bar too (T-1212, seen in game); past nightfall the moon, the night's brightness and sounds too (T-1221, not yet seen in game) |
 | Rain, snow, clouds, fog, thunder | mostly | yes | yes | as recorded (T-1212, not yet seen in game); no rainbow |
 | Sleeping: the black screen, the hours gone | yes | n/a | n/a | black in first person as recorded, knock-outs and deaths too (T-1215, not yet seen in game), the clock as recorded (T-1212) |
 | Cutscenes: opening, waking, keycard walk, endings | mostly | replayed | replayed | the body plays it, props and black screens as recorded (T-1215, not yet seen in game); the opening in the plane missing (I-0424) |
