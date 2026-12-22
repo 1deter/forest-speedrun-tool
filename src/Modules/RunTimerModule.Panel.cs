@@ -259,7 +259,7 @@ namespace ForestOverlay.Modules
 
         public bool PanelShowing
         {
-            get { return _splitsPanel != null && _splitsPanel.Value && Timing && Segment != null && _shownRows > 0 && !_sample; }
+            get { return _splitsPanel != null && _splitsPanel.Value && Timing && (Segment != null || ViewSpot != null) && _shownRows > 0 && !_sample; }
         }
 
         // The panel's name as an Edit HUD piece (snapping, T-0020).

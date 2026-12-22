@@ -103,8 +103,8 @@ namespace ForestOverlay.Modules
             {
                 if (!_camOn) return null;
                 if (!_watchTake) return _timer.ReferenceAttempt;
-                Segment s = _timer.Segment;
-                return _watchRun != null && _watchSpot != null && s != null && s.Id == _watchSpot.Id ? _watchRun : null;
+                // Any spot: the timer shows a spot it does not have from that spot's attempts (T-1284).
+                return _watchRun != null && _watchSpot != null ? _watchRun : null;
             }
         }
 

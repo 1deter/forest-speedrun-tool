@@ -602,18 +602,79 @@ namespace ForestOverlay.Modules
             get { return _liveDeltaCfg != null && _liveDeltaCfg.Value && LiveDelta.Fits(ReferenceKind); }
         }
 
-        public float[] ComparisonSplits()
+        public float[] ComparisonSplits() { return CompareOf(Stats, false); }
+
+        // `view`: another spot's stats shown for a WATCHed attempt (T-1284): the board run, another
+        // runner and LiveSplit belong to the timer's own spot, so a view compares to its personal best.
+        private float[] CompareOf(SplitStats st, bool view)
         {
-            if (Stats == null) return null;
+            if (st == null) return null;
+            if (view)
+            {
+                switch (ReferenceKind)
+                {
+                    case Reference.Last: return st.LastSplits;
+                    case Reference.Average: return st.AverageSplits;
+                    case Reference.BestSegments: return st.BestSegmentSplits;
+                    default: return st.PbSplits;
+                }
+            }
             switch (ReferenceKind)
             {
-                case Reference.Last: return Stats.LastSplits;
-                case Reference.Average: return Stats.AverageSplits;
-                case Reference.BestSegments: return Stats.BestSegmentSplits;
-                case Reference.Board: return _boardCmp != null ? _boardCmp.Splits(Stats.Rows) : Stats.PbSplits;
+                case Reference.Last: return st.LastSplits;
+                case Reference.Average: return st.AverageSplits;
+                case Reference.BestSegments: return st.BestSegmentSplits;
+                case Reference.Board: return _boardCmp != null ? _boardCmp.Splits(st.Rows) : st.PbSplits;
                 case Reference.Runner:
-                case Reference.LiveSplit: return _l.ExternalSplits(ReferenceKind) ?? Stats.PbSplits;
-                default: return Stats.PbSplits;
+                case Reference.LiveSplit: return _l.ExternalSplits(ReferenceKind) ?? st.PbSplits;
+                default: return st.PbSplits;
+            }
+        }
+
+        // --- a WATCHed attempt of another spot (T-1284) ---------------------------------
+        // The author watched an online run of a spot the timer did not have (2026-12-22): no timer.
+        // The panel shows that spot from its own attempts while the replay plays; the timer's own
+        // spot, attempts, finished run and lines are left as they are.
+        private SplitStats _viewStats;
+        private int _viewAttempts;
+        private string _viewFor;
+
+        /// The spot whose splits the panel shows for a WATCHed attempt, when the timer has another or none.
+        private Segment ViewSpot
+        {
+            get
+            {
+                Segment ws = _l.WatchedRun != null ? _l.WatchedSpot : null;
+                return ws != null && ws.IsTimed && (Segment == null || Segment.Id != ws.Id) ? ws : null;
+            }
+        }
+
+        /// `s`'s stats from the runner's own attempts of its route, read once per spot.
+        private SplitStats ViewStats(Segment s)
+        {
+            string route = s.RouteFingerprint();
+            string key = s.Id + "|" + route + "|" + s.Checkpoints.Count;
+            if (key == _viewFor) return _viewStats;
+            _viewFor = key;
+            List<Attempt> all = Store.LoadAll(s.Id, true);
+            string own = RunnerIdNow(), previous = PreviousRunnerIdNow();
+            List<Attempt> mine = new List<Attempt>();
+            for (int i = 0; i < all.Count; i++)
+                if ((all[i].Route.Length == 0 || all[i].Route == route) && AttemptOwners.IsOwn(all[i].RunnerId, own, previous)) mine.Add(all[i]);
+            _viewStats = SplitStats.Build(mine, s.Checkpoints.Count);
+            _viewAttempts = mine.Count;
+            Ctx.Log.LogInfo("Timer: showing '" + s.Id + "' for the replay (" + mine.Count + " attempt(s) of yours" + (Segment != null ? "; the timer keeps '" + Segment.Id + "'" : "") + ").");
+            return _viewStats;
+        }
+
+        private string ViewComparisonName()
+        {
+            switch (ReferenceKind)
+            {
+                case Reference.Last: return "Last run";
+                case Reference.Average: return "Average";
+                case Reference.BestSegments: return "Best segments";
+                default: return "Personal best";
             }
         }
 
@@ -791,9 +852,12 @@ namespace ForestOverlay.Modules
             _splitsDirty = false;
             _nextSplitText = Time.unscaledTime + 0.1f;
 
-            int rows = SplitRows;
-            float[] compare = ComparisonSplits();
-            if (Segment == null || Stats == null || compare == null || rows != Times.Length || rows != Stats.Rows)
+            Segment view = watching ? ViewSpot : null;
+            Segment seg = view ?? Segment;
+            SplitStats stats = view != null ? ViewStats(view) : Stats;
+            int rows = view != null ? view.Checkpoints.Count + 1 : SplitRows;
+            float[] compare = view != null ? CompareOf(stats, true) : ComparisonSplits();
+            if (seg == null || stats == null || compare == null || (view == null && rows != Times.Length) || rows != stats.Rows)
             {
                 _shownRows = 0;
                 _sample = false;
@@ -813,10 +877,12 @@ namespace ForestOverlay.Modules
                 elapsed = _l.WatchClock;
             }
             bool live = running || watching;
-            _summary = SplitTable.Fill(Stats, compare, shownTimes, live, elapsed, _rowsData);
+            if (_rowsData.Length != rows) _rowsData = new SplitRow[rows];
+            _summary = SplitTable.Fill(stats, compare, shownTimes, live, elapsed, _rowsData);
             // The live delta in the current split's cell (T-0745), one decimal.
             int liveRow = running && !watching && LiveDeltaInSplits ? SplitTable.WithLiveDelta(_rowsData, LiveDeltaNow) : -1;
-            string compareName = ComparisonName();
+            string compareName = view != null ? ViewComparisonName() : ComparisonName();
+            bool pbSince = view == null && _pbSinceStats;
             // A run resumed from a checkpoint says so here (it was appended
             // to the HUD's clock before T-0336).
             int from = running && Run.ResumedFrom >= 0 ? Run.ResumedFrom : -1;
@@ -824,15 +890,15 @@ namespace ForestOverlay.Modules
             // Nothing to compare against (a first run): no VS words (tester run 30).
             bool hasCompare = false;
             for (int i = 0; i < compare.Length; i++) if (!float.IsNaN(compare[i])) { hasCompare = true; break; }
-            if (!ReferenceEquals(Segment.Name, _titleFor) || !string.Equals(compareName, _titleVs) || from != _titleFrom || hasCompare != _titleHasCompare || _pbSinceStats != _titlePbSince)
+            if (!ReferenceEquals(seg.Name, _titleFor) || !string.Equals(compareName, _titleVs) || from != _titleFrom || hasCompare != _titleHasCompare || pbSince != _titlePbSince)
             {
-                _titleFor = Segment.Name;
+                _titleFor = seg.Name;
                 _titleVs = compareName;
                 _titleFrom = from;
                 _titleHasCompare = hasCompare;
-                _titlePbSince = _pbSinceStats;
-                _catTitle.text = Segment.Name;
-                string vs = hasCompare ? TimerLayout.VsLine(compareName, _pbSinceStats) : "";
+                _titlePbSince = pbSince;
+                _catTitle.text = seg.Name;
+                string vs = hasCompare ? TimerLayout.VsLine(compareName, pbSince) : "";
                 string fromText = from >= 0 ? "FROM CHECKPOINT " + (from + 1) : "";
                 _vsText.text = vs.Length > 0 && fromText.Length > 0 ? vs + ", " + fromText : vs + fromText;
             }
@@ -852,7 +918,7 @@ namespace ForestOverlay.Modules
             {
                 SplitRow d = _rowsData[r];
                 // Names in capitals, as the replay viewer's (made only when the name changes).
-                string rowName = Segment.SplitName(r);
+                string rowName = seg.SplitName(r);
                 if (!string.Equals(_rowNameFrom[r], rowName))
                 {
                     _rowNameFrom[r] = rowName;
@@ -909,14 +975,15 @@ namespace ForestOverlay.Modules
             _lineValues[(int)Line.Pb].text = _lineText.Time(5, _summary.Pb, tdl);
             // Started runs, as LiveSplit counts them (failed ones too); the
             // finished ones in brackets when they differ.
-            int started = Mathf.Max(Started, Attempts.Count);
-            if (started != _attemptsLineStarted || Attempts.Count != _attemptsLineCount)
+            int finishedCount = view != null ? _viewAttempts : Attempts.Count;
+            int started = view != null ? finishedCount : Mathf.Max(Started, Attempts.Count);
+            if (started != _attemptsLineStarted || finishedCount != _attemptsLineCount)
             {
                 _attemptsLineStarted = started;
-                _attemptsLineCount = Attempts.Count;
-                _lineValues[(int)Line.Attempts].text = TimerLayout.AttemptsText(started, Attempts.Count);
+                _attemptsLineCount = finishedCount;
+                _lineValues[(int)Line.Attempts].text = TimerLayout.AttemptsText(started, finishedCount);
             }
-            RefreshHistoryLines(rows, running);
+            if (view == null) RefreshHistoryLines(rows, running);
         }
     }
 }

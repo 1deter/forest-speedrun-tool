@@ -170,7 +170,7 @@ namespace ForestOverlay.Modules
         {
             _camAskedTake = take;   // where its messages show
             if (Ctx.Run.Refuse("replaycam", "the replay camera")) { SetCamStatus(Ctx.Run.RefusedText("The replay camera")); return; }
-            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { CamRefused("A run is going - finish or abort it first.", "a run is going, finish or abort it first"); return; }
+            if (!EndRunForWatch()) { CamRefused("A run is going - finish or abort it first.", "a run is going, finish or abort it first"); return; }
             if (take)
             {
                 if (_take.State == RunRecorder.RunState.Running) { SetCamStatus("Recording - press Done first."); return; }
@@ -266,7 +266,6 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Replay camera: off - " + why + ", at " + _clock.T.ToString("0.00") + " s.");
             if (end == ReplayEnd.PutBack) PutRunnerBack();
             else if (end == ReplayEnd.Stay) _placeKept = false;
-            if (end != ReplayEnd.Switch) LetTimerGo(end == ReplayEnd.PutBack);
         }
 
         /// A refused start of the comparison replay: its status line, and a notice too - the replay key
