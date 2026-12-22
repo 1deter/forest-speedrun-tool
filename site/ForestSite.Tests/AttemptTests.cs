@@ -1708,6 +1708,8 @@ public sealed class AttemptTests : IDisposable
     [InlineData("built-log-cabin|1", "Built log cabin")]
     [InlineData("item-plane-axe|1", "Plane axe")]
     [InlineData("", "")]
+    [InlineData("|1", "")]
+    [InlineData("item-|1", "")]
     public void SplitName_InARunnersWords(string key, string name) => Assert.Equal(name, Attempts.SplitName(key));
 
     [Fact]
@@ -1814,11 +1816,16 @@ public sealed class AttemptTests : IDisposable
         // A name no game thing has would be written once per split: it names none.
         var named = new AttemptChain();
         named.Header(AId(1), Runner, "Runner", "test", "any", "", "h", "seed", DateTime.UtcNow);
-        named.Split(1_000, 0, 900); named.Mark(1_000, 900, new string('x', 100_000), 1);
-        named.Split(2_000, 1, 1_900); named.Mark(2_000, 1_900, new string('x', Attempts.MaxMarkName), 1);
+        named.Split(1_000, 0, 900); named.Mark(1_000, 900, "item-" + new string('x', 100_000), 1);
+        named.Split(2_000, 1, 1_900); named.Mark(2_000, 1_900, "item-" + new string('x', Attempts.MaxMarkName - 5), 1);
+        named.Split(2_500, 2, 2_400); named.Mark(2_500, 2_400, "item-", 1);   // no mark's name (it once broke the page)
         named.End(3_000, "finished", 2_900);
-        Assert.Equal(new[] { 0, Attempts.MaxMarkName + 2 }, Attempts.SplitRows(AttemptChain.Read(named.Text)).Select(s => s.Key.Length));
+        Assert.Equal(new[] { 0, Attempts.MaxMarkName + 2, 0 }, Attempts.SplitRows(AttemptChain.Read(named.Text)).Select(s => s.Key.Length));
     }
+
+    [Fact]
+    public void AttemptSummary_AMadeUpTimerPastAnyTime_StillAnswers() =>
+        Assert.Contains("Checked", Pages.AttemptSummary(new JsonObject { ["verdict"] = "green", ["finalTimerMs"] = long.MaxValue }).description);
 
     [Fact]
     public void SegmentsOf_ASplitOutOfOrder_HasNone_AndTheNextCountsFromTheLatest()
