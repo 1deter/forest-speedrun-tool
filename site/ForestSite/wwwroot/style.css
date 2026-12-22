@@ -273,6 +273,7 @@ canvas[hidden] + .maptip { display: none; }
 
 body.fs { display: block; height: 100vh; height: 100dvh; overflow: hidden; position: relative; }
 body.fs > :not(.fsview) { display: none; }
+.fsview:focus { outline: none; }
 .fsmap { position: absolute; inset: 0; background: #0b1114; }
 .fstop { position: absolute; left: 24px; right: 24px; top: 16px; display: flex; align-items: baseline; gap: 32px; }
 .fst { font-size: 22px; font-weight: 500; text-transform: uppercase; }

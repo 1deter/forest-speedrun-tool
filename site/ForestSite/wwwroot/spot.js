@@ -58,16 +58,19 @@ async function spotPage(id, routeId) {
   });
   cleanup = () => map.dispose();
 
-  /// Hands the map the runs shown, best first; their lines appear as they arrive.
-  async function drawRuns(refit) {
-    const ids = board.filter(b => shown.has(b.id)).map(b => b.id);
-    await Promise.all(ids.map(load));
-    const list = board.filter(b => shown.has(b.id) && runs.has(b.id));
-    map.setRuns(board.filter(b => (shown.has(b.id) || kept.has(b.id)) && runs.has(b.id)).map(b => {
-      const j = runs.get(b.id);
+  /// Hands the map the runs shown, best first: at once, and again when the
+  /// lines not fetched yet have arrived.
+  function drawRuns(refit) {
+    handRuns(refit);
+    const missing = [...shown.keys()].filter(x => !runs.has(x));
+    if (missing.length) Promise.all(missing.map(load)).then(() => handRuns(refit));
+  }
+  function handRuns(refit) {
+    map.setRuns(board.filter(b => shown.has(b.id) || kept.has(b.id)).map(b => {
+      const j = runs.get(b.id) || {};
       return { id: b.id, color: shown.get(b.id) || null, path: j.path || [], plane: j.plane, name: nameOf(b), time: b.duration, own: b === own };
     }), refit);
-    const lost = list.filter(b => !(runs.get(b.id).path || []).length), failed = lost.filter(b => runs.get(b.id).failed);
+    const lost = board.filter(b => shown.has(b.id) && runs.has(b.id) && !(runs.get(b.id).path || []).length), failed = lost.filter(b => runs.get(b.id).failed);
     map.setNote(!board.length ? "" : !shown.size ? "No run on the map" : failed.length ? "Could not load " + failed.map(nameOf).join(", ")
       : lost.length ? "No line recorded: " + lost.map(nameOf).join(", ") : "");
     marksAndLength();
@@ -77,22 +80,20 @@ async function spotPage(id, routeId) {
     const on = picked && shown.has(picked.id), j = on && runs.get(picked.id);
     map.setMarks(j && ((j.events || []).length || (j.buildings || []).length)
       ? { run: { id: picked.id }, events: j.events || [], buildings: j.buildings || [] } : null);
-    const drawn = board.filter(b => shown.has(b.id) && runs.has(b.id));
-    map.bar.setLength(Math.max(0, ...drawn.map(b => b.duration)), on ? picked.splits.slice(0, -1).map(num).filter(isFinite) : []);
+    map.bar.setLength(Math.max(0, ...board.filter(b => shown.has(b.id)).map(b => b.duration)), on ? picked.splits.slice(0, -1).map(num).filter(isFinite) : []);
   }
 
   // --- the runners ---
   const rows = new Map();   // run id -> { row, dot }
   board.forEach((b, i) => {
-    const dot = el("button", { type: "button", onclick: e => { e.stopPropagation(); kept.delete(b.id); toggle(b.id); } });
+    const dot = el("button", { type: "button", onclick: () => { kept.delete(b.id); toggle(b.id); } });
     const notes = [b.flagged && ["Under review", "Much faster than the best so far: a moderator looks at it before it counts"],
       b.modApi && ["ModAPI", "Played with ModAPI mods loaded"], b.mods && ["Mods", "Played with other mods loaded: " + b.mods]].filter(Boolean);
-    const row = el("div", { class: "brow rrow", tabindex: "0", onclick: () => pick(b) },
+    const row = el("div", { class: "brow rrow", tabindex: "0", onclick: e => { if (!e.target.closest("button")) pick(b); } },
       el("span", { class: "rk" }, i + 1), el("span", { class: "dc" }, dot),
       el("span", { class: "nm" }, el("span", { class: "l1" }, el("span", { class: "n", title: nameOf(b) }, nameOf(b))),
         notes.length ? el("span", { class: "under", title: notes.map(n => n[1]).join("\n") }, notes.map(n => n[0]).join(" · ")) : null),
       el("span", { class: "tm" }, runTime(b.duration)), el("span", { class: "dt" }, date(b.recorded)));
-    row.addEventListener("click", e => { if (e.detail) row.blur(); });   // the mouse leaves no focus mark behind
     row.addEventListener("keydown", e => { if (e.key === "Enter" && e.target === row) pick(b); });
     rows.set(b.id, { row, dot });
   });
@@ -136,7 +137,7 @@ async function spotPage(id, routeId) {
     if (!picked) return;
     const list = versusList(), against = list.find(x => x.key === versus) || list[1] || list[0], j = runs.get(picked.id) || {};
     const choices = el("div", { class: "inl", hidden: true }, list.filter(x => x !== against).map(x =>
-      el("button", { type: "button", onclick: () => { versus = x.key; drawSplits(true); } }, "VS " + x.name.toUpperCase())));
+      el("button", { type: "button", onclick: e => { versus = x.key; drawSplits(!e.detail); } }, "VS " + x.name.toUpperCase())));
     // One run on the route: nothing to compare it to, its best segments are its own.
     const only = list.length < 2, alone = route.runs < 2;
     const name = against.key === "best" ? ["BEST", el("span", { class: "seg" }, " SEGMENTS")] : el("span", { class: "who", title: against.name }, against.name.toUpperCase());
@@ -159,7 +160,7 @@ async function spotPage(id, routeId) {
         return line("", name, alone ? "" : delta(d), !isFinite(d) ? "" : gold ? " gold" : d < -0.0005 ? " g" : d > 0.0005 ? " r" : "", runTime(seg), runTime(t));
       }),
       ...sums.map(([name, seg, t], i) => line(i ? " sum2" : " sum", name, "", "", seg, runTime(t))));
-    if (focusVs && !only) vs.focus({ preventScroll: true, focusVisible: false });
+    if (focusVs && !only) vs.focus({ preventScroll: true });
   }
 
   // --- the page ---
@@ -178,6 +179,9 @@ async function spotPage(id, routeId) {
         board.length ? null : el("div", { class: "empty" }, timed ? "No runs yet. A run finished in the game shows here." : "No timer: a place to teleport to."),
         splits,
         others.map(x => el("div", { class: "older" }, routeLink(x))))));
+
+  // A click with the mouse leaves no focus behind: SPACE stays play / pause.
+  view.querySelector(".datacol").addEventListener("click", e => { if (e.detail && document.activeElement !== document.body) document.activeElement.blur(); });
 
   if (picked) map.setFocus(picked.id); else map.bar.el.classList.add("still");
   markRows();

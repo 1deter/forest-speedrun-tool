@@ -147,7 +147,11 @@ window.RunMap = (function () {
     this.layer = "canopy"; // an aerial layer, or "relief"; see setLayer
     terrain.maps.add(this);
     this.bind();
-    new ResizeObserver(() => this.draw()).observe(canvas);
+    // What fit() keeps free at the edges (px): a zone's name under it, and what
+    // the page lays over the map.
+    this.pad = { top: 48, bottom: 48, side: 48 };
+    this.fitted = false;   // the view is fit()'s own: it follows the box's size
+    new ResizeObserver(() => { if (this.fitted) this.fit(); this.draw(); }).observe(canvas);
   }
 
   RunMap.prototype.setZones = function (zones) { this.zones = zones; };
@@ -184,11 +188,13 @@ window.RunMap = (function () {
       add(zn.at[0], zn.at[2], zn.radius || Math.hypot(zn.size[0], zn.size[2]));
     }
     for (const run of this.runs) for (const s of run.path) add(s[1], s[3], 0);
+    this.fitted = true;
     if (!isFinite(x0)) { this.view = { cx: 0, cz: 0, scale: 0.2 }; return; }
-    const w = this.canvas.clientWidth || 800, h = this.canvas.clientHeight || 500;
+    const w = this.canvas.clientWidth || 800, h = this.canvas.clientHeight || 500, { top, bottom, side } = this.pad;
     if (this.zones.length === 1 && !this.runs.some(r => r.path.length)) { x0 -= 60; x1 += 60; z0 -= 60; z1 += 60; }   // one place: its surroundings too
-    const span = Math.max((x1 - x0) / (w - 60), (z1 - z0) / (h - 60), 0.02);
-    this.view = { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, scale: 1 / span };
+    const span = Math.max((x1 - x0) / Math.max(60, w - 2 * side), (z1 - z0) / Math.max(60, h - top - bottom), 0.02);
+    // The middle of what is left free, not of the whole box.
+    this.view = { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 - UP * (bottom - top) / 2 * span, scale: 1 / span };
   };
 
   RunMap.prototype.toScreen = function (x, z) {
@@ -605,6 +611,7 @@ window.RunMap = (function () {
 
   /// Zoom by k, the world point under (px, py) staying there.
   RunMap.prototype.zoomAt = function (px, py, k) {
+    this.fitted = false;
     const v = this.view, w = this.canvas.clientWidth, h = this.canvas.clientHeight;
     const [wx, wz] = this.fromScreen(px, py);
     const most = terrain.meta ? Math.min(w, h) / (1.5 * Math.max(terrain.meta.sizeX, terrain.meta.sizeZ)) : 0.01;
@@ -671,6 +678,7 @@ window.RunMap = (function () {
         return;
       }
       // The ground follows the pointer, either way up.
+      this.fitted = false;
       this.view.cx -= (e.clientX - prev[0]) / (UP * this.view.scale);
       this.view.cz += (e.clientY - prev[1]) / (UP * this.view.scale);
       this.draw();
