@@ -2635,8 +2635,10 @@ parser knows.
   any menu (the author's "groundwork behind flags", 2026-12-16). On for
   everyone only after the measurement meets the two limits; a row to turn
   it off, if one is wanted, is a mock first.
-  **On by default (the coordinator's call, 2026-12-22, for the author to
-  overturn; he asked for replays that show enemies and was asleep).**
+  **On by default: the author's decision (2026-12-22 11:18 UTC, as the
+  coordinator relayed it: "yes, i don't see why you'd want it to be off
+  anyways?"), so no menu row to turn it off is planned.** It was first
+  the coordinator's call the same morning, while the author slept.
   For: old runs can never get enemies, so every run recorded with it
   off is one whose replay stays empty; the read costs 0.005 to 0.009 ms
   a frame (budget 0.05). Against, accepted: in a fight the stored keys
