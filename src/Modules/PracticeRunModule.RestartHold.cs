@@ -88,16 +88,14 @@ namespace ForestOverlay.Modules
             }
         }
 
-        /// Each frame of the hold: the world stands once the restore is through.
+        /// Each frame of the hold: the world stands once the restore is through
+        /// (the decision: RestartHold.WorldStep, tested).
         private void HoldWorldStill()
         {
-            if (!HoldFreezesWorld) return;
-            // Still placing, or a new restore began during the wait: its waits are game time.
-            if (EnemyKeeper.Restoring || (_savestates != null && _savestates.Busy)) { ReleaseWorld(); return; }
-            if (MenuClose.PauseMenuOpen()) return;                                           // the menu's own 0, and its 1 on closing
-            float scale = Time.timeScale;
-            if (_worldStill) { if (scale != 0f) Time.timeScale = 0f; return; }
-            if (scale != 1f) return;   // someone else drives it (a cutscene's fast-forward): not ours to stop
+            bool restoring = EnemyKeeper.Restoring || (_savestates != null && _savestates.Busy);
+            RestartHold.World step = RestartHold.WorldStep(HoldFreezesWorld, restoring, MenuClose.PauseMenuOpen(), _worldStill, Time.timeScale);
+            if (step == RestartHold.World.Release) { ReleaseWorld(); return; }
+            if (step != RestartHold.World.Stop) return;
             Time.timeScale = 0f;
             _worldStill = true;
             if (!_worldLogged) Ctx.Log.LogInfo("Run '" + _holdId + "': the world waits with you (time scale 0) until your first input.");
@@ -108,8 +106,8 @@ namespace ForestOverlay.Modules
         {
             if (!_worldStill) return;
             _worldStill = false;
-            // Under the pause menu the 0 is the menu's now: closing it writes 1.
-            if (Time.timeScale == 0f && !MenuClose.PauseMenuOpen()) Time.timeScale = 1f;
+            float to = RestartHold.ReleaseScale(MenuClose.PauseMenuOpen(), Time.timeScale);
+            if (to >= 0f) Time.timeScale = to;
         }
 
         /// Still, not only locked: the game's lock lets a body in the air
