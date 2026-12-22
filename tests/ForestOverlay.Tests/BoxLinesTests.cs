@@ -138,6 +138,36 @@ namespace ForestOverlay.Tests
                     }
         }
 
+        // A one-unit rule under the HUD's matrix (T-1271): always at least one pixel, the pixels a
+        // fill lights when it lights any, and the pixel its middle is in when it lights none.
+        [Theory]
+        [InlineData(10.2f, 10.95f, 10f, 1f)]    // 0.75 px between two centres: lit none, its middle's pixel
+        [InlineData(10.6f, 11.35f, 10f, 1f)]    // past 10.5, short of 11.5: its middle 10.975
+        [InlineData(10.4f, 11.15f, 10f, 1f)]    // covers the centre 10.5
+        [InlineData(10f, 11.2f, 10f, 1f)]
+        [InlineData(10.5f, 12.5f, 10f, 2f)]
+        [InlineData(3.3f, 20.7f, 3f, 18f)]
+        public void ASpanOnTheScreenLightsItsPixelsAndNeverNone(float a, float b, float first, float count)
+        {
+            float n;
+            float s0 = BoxLines.SpanPx(a, b, out n);
+            Assert.Equal(first, s0);
+            Assert.Equal(count, n);
+        }
+
+        [Fact]
+        public void EveryOneUnitRuleUnderAHudScaleLightsOnePixelRow()
+        {
+            foreach (float f in new[] { 0.6f, 0.675f, 0.75f, 0.8f, 0.9f, 0.99f, 1.2f, 1.459f })
+                for (int i = 0; i < 400; i++)
+                {
+                    float y = 3f + i * 0.173f, off = (i % 7) * 0.13f;
+                    float n;
+                    BoxLines.SpanPx(y * f + off, (y + 1f) * f + off, out n);
+                    Assert.True(n >= 1f && n <= System.Math.Ceiling(f), "f " + f + " i " + i + ": " + n);
+                }
+        }
+
         // The HUD draws the lines as screen pixels with no matrix (a rect under one unit lost a side in
         // game between scales 1 and 1.5): every value whole, the same pixels FrameScaled maps to.
         [Theory]

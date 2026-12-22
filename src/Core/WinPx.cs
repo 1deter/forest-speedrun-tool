@@ -305,7 +305,35 @@ namespace ForestOverlay.Core
             finally { PopTo(d); }
         }
 
-        public static void DrawTexture(Rect r, Texture t) { GUI.DrawTexture(Px(r), t); }
+        public static void DrawTexture(Rect r, Texture t)
+        {
+            if (K == 1f && HairlineDrawn(r, t)) return;
+            GUI.DrawTexture(Px(r), t);
+        }
+
+        // Outside the window (K 1) the HUD draws through a scaling matrix: a rect under two screen
+        // pixels on a side (a rule, a separator, an outline) is put on the whole pixels it lights,
+        // at least one, and drawn as pixels with no matrix - one unit under a scale below 1 lit no
+        // pixel row at some places (the finish screen's rules, T-1271; frames: Frame, T-1254).
+        // Thicker rects light whole pixels anyway and are left as they are.
+        private static bool HairlineDrawn(Rect r, Texture t)
+        {
+            Matrix4x4 m = GUI.matrix;
+            if (m.m01 != 0f || m.m10 != 0f || (m.m00 == 1f && m.m11 == 1f && m.m03 == 0f && m.m13 == 0f)) return false;
+            if (m.m00 <= 0.01f || m.m11 <= 0.01f) return false;
+            float pw = r.width * m.m00, ph = r.height * m.m11;
+            if (pw <= 0f || ph <= 0f || (pw >= 2f && ph >= 2f)) return false;
+            // GUI.DrawTexture draws on Repaint only: other events skip the matrix sets. The HUD draws in
+            // no group or window, so the pixels found here are the screen's.
+            if (Event.current != null && Event.current.type != EventType.Repaint) return true;
+            float w, h;
+            float x = BoxLines.SpanPx(r.x * m.m00 + m.m03, r.xMax * m.m00 + m.m03, out w);
+            float y = BoxLines.SpanPx(r.y * m.m11 + m.m13, r.yMax * m.m11 + m.m13, out h);
+            GUI.matrix = Matrix4x4.identity;
+            try { GUI.DrawTexture(new Rect(x, y, w, h), t); }
+            finally { GUI.matrix = m; }
+            return true;
+        }
 
         /// A texture at a rect already in screen pixels (whole numbers: one texel is one screen pixel, T-0593).
         public static void DrawTexturePx(Rect px, Texture t) { GUI.DrawTexture(px, t); }
