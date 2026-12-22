@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-335 prefixes from 1716 log calls.
+335 prefixes from 1718 log calls.
 
 ## `ActionRecorder`
 
@@ -2267,7 +2267,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: splits not shown (Timing is off).`
 - info `Replay camera: <..> after <..> s (<n> piece(s) near the runner).`
 - info `Replay camera: <book>.`
-- info `Replay camera: <menu>.`
+- info `Replay camera: <menu>.` (x2)
 - info `Replay camera: at the start of '<s.Id>' - loaded from the title screen, no place to go back to.`
 - info `Replay camera: cancelled while the start loads - <why>.`
 - info `Replay camera: cave switch at <..> s to <..> - <..>.`
@@ -2288,6 +2288,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
 - info `Replay camera: stats as before - <..>.` (x2)
 - warning `Replay camera: stats not kept - <lost>.` (x2)
+- info `Replay camera: the overlay closed to the game.`
 - info `Replay camera: the run began <..>, the runner is <..> - held at its start <..>.`
 - info `Replay camera: the run of '<id>' <..>.`
 - info `Replay camera: the timer shows '<s.Id>' again (a Full load had let it go).`

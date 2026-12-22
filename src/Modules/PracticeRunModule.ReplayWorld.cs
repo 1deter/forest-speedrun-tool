@@ -74,6 +74,7 @@ namespace ForestOverlay.Modules
         private const float WallsRadius = 50f;      // the cave LODs' nearest range (game-notes *Cave collision*)
         private const float WallsSteady = 0.5f;     // the count unchanged this long: they are in
         private const float WallsWaitMax = 10f;     // then it plays all the same
+        private const string WallsLine = "Loading the cave";
         private bool _wallsWait;
         private bool _wallsTake, _wallsRestored;
         private string _wallsLog;
@@ -179,6 +180,10 @@ namespace ForestOverlay.Modules
                 _labAsked = false;
                 _startCave = _appliedCave = want;
             }
+            // Every refusal before the wait closes the window, or its reason lands in a closed window
+            // after up to 10 s of nothing (checker).
+            // Only then: a WATCH on the surface plays at once, its refusals as before.
+            else if (WallsWaitWanted() && !CanRestoreFor(take)) return false;
             ++_watchSeq;
             PlayWhenWallsIn(take, logName, false);
             return _camOn || _watchPending;
@@ -189,11 +194,21 @@ namespace ForestOverlay.Modules
         private void PlayWhenWallsIn(bool take, string logName, bool restored)
         {
             int n = WallsNear();
-            if (n < 0 || !Ctx.Bridge.IsInCaves() || AreaReport.InEndgame())
+            if (!WallsWaitWanted())
             {
                 PlayNow(take, logName, restored);
                 return;
             }
+            // A click in the overlay is made over the paused game: time stands there and no wall comes
+            // in (PC tester, 2026-12-22: 0 pieces after 10 s; with time running, 83 in 6.1 s). The
+            // window and the pause menu close now, as the camera closes them when it goes on.
+            if (Host != null && Host.AnyPanelOpen())
+            {
+                Host.CloseAllToGame();
+                Ctx.Log.LogInfo("Replay camera: the overlay closed to the game.");
+            }
+            string menu = MenuClose.IfOpen();
+            if (menu.Length > 0) Ctx.Log.LogInfo("Replay camera: " + menu + ".");
             _wallsWait = true;
             _wallsRestored = restored;
             _wallsTake = take;
@@ -205,8 +220,12 @@ namespace ForestOverlay.Modules
             _watchCancelled = false;
             _watchPendingUntil = Time.realtimeSinceStartup + WallsWaitMax + 5f;
             SetCamStatus("Loading the cave...");
+            Ctx.Notice.Pin(WallsLine);   // the window is closed: said on screen
             Ctx.Log.LogInfo("Replay camera: waiting for the cave's walls (" + n + " piece(s) near the runner).");
         }
+
+        /// In a cave with its pieces' pool found, not in the endgame: the camera waits for the walls.
+        private bool WallsWaitWanted() { return WallsNear() >= 0 && Ctx.Bridge.IsInCaves() && !AreaReport.InEndgame(); }
 
         private int WallsNear() { return Ctx.Player.Found ? AreaReport.CavePiecesNear(Ctx.Player.Transform.position, WallsRadius) : -1; }
 
@@ -214,7 +233,7 @@ namespace ForestOverlay.Modules
         private void TickWallsWait()
         {
             if (!_wallsWait) return;
-            if (!_watchPending) { _wallsWait = false; return; }   // a restart, a Go or a new WATCH took over
+            if (!_watchPending) { _wallsWait = false; Ctx.Notice.Clear(WallsLine); return; }   // a restart, a Go or a new WATCH took over
             HoldUnharmed();   // held (HoldsPlayer) and unharmed as under the camera
             float now = Time.realtimeSinceStartup;
             int n = WallsNear();
@@ -224,6 +243,7 @@ namespace ForestOverlay.Modules
             bool late = now - _wallsFrom >= WallsWaitMax;
             if (!cancelled && !steady && !late && n >= 0) return;
             _wallsWait = false;
+            Ctx.Notice.Clear(WallsLine);
             _watchPending = false;
             _watchCancelled = false;
             if (cancelled)
@@ -516,6 +536,8 @@ namespace ForestOverlay.Modules
             {
                 _wallsWait = false;   // no camera when the cave comes in
                 _worldFollows = false;
+                Ctx.Notice.Clear(WallsLine);
+                SetCamStatus("");
                 Ctx.Log.LogInfo("Replay camera: not started - " + why + " while the cave came in.");
             }
             EndReplayCamera(why, ReplayEnd.Stay);
