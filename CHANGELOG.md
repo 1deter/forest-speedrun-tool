@@ -9,6 +9,22 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.490 - 2026-12-22
+
+- New: Runs record the cannibals, animals and the endgame boss near you, and a replay shows them where they were. Runs from before this version have none.
+- New: A replay breaks the cave panels the run broke, and hides the live enemies while you watch.
+- New: Timed spot sounds, off by default (Edit HUD > Timer): a sound at a checkpoint, at the finish and for a new best.
+- Changed: Watching a run closes the inventory and the book first, and Esc cancels it while the start still loads.
+- Changed: Loading a state during a replay ends the replay.
+- Changed: After a new best the timer says VS PREVIOUS PB.
+- Changed: Building events carry the building's name, such as Dock.
+- Fixed: After a replay you hold and wear what you had before it.
+- Fixed: A Quick load puts back every broken cave panel, and leaves the rebreather as it was at the capture.
+- Fixed: A restart right after another keeps the enemies and adds no extra babies.
+- Fixed: A restart under the game's loading screen no longer leaves that screen up.
+- Fixed: In KEY REMAPS, the Enter that picks an action is no longer taken as its new key.
+- Fixed: Edit HUD's profile buttons act on the first click, and long names end in dots.
+
 ## v0.24.489 - 2026-12-22
 
 - New: The ghost and a replay show the player's own model, moving and holding items as the runner did.
