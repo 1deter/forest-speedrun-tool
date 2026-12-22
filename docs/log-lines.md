@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-316 prefixes from 1582 log calls.
+316 prefixes from 1583 log calls.
 
 ## `ActionRecorder`
 
@@ -507,10 +507,11 @@ Written by AttemptStore.cs; warning.
 
 ## `Cursor`
 
-Meaning: The game's mouse-lock members found by reflection (startup).
+Meaning: The game's mouse-lock members found by reflection (startup); a mouse we locked for a flown view given back to the title or an open game menu (T-1285).
 Written by CursorController.cs; info.
 
 - info `Cursor: IsMouseLocked:<..> LockMouse:<..> UnLockMouse:<..>`
+- info `Cursor: the mouse is the game menu's again after a flown view.`
 
 ## `CursorShield`
 

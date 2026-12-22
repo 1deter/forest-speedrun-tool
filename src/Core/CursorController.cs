@@ -1,6 +1,7 @@
 using System;
 using System.Reflection;
 using BepInEx.Logging;
+using ForestOverlay.Data;
 using ForestOverlay.Game;
 using UnityEngine;
 
@@ -55,6 +56,7 @@ namespace ForestOverlay.Core
         private bool _active;
         private bool _hadLockedCursor = true;
         private bool _hadPauseMenu;
+        private bool _lockedByUs;   // EnsureLocked took the pointer and it was not handed back yet (T-1285)
 
         public CursorController(ManualLogSource log)
         {
@@ -140,7 +142,24 @@ namespace ForestOverlay.Core
         {
             Resolve();
             if (_isMouseLockedProp == null) return;
-            if (!ReadGameLocked()) WriteGameLocked(true);
+            if (ReadGameLocked()) return;
+            WriteGameLocked(true);
+            _lockedByUs = true;
+        }
+
+        /// Every frame, after Acquire / Release: once no view is flown any more, a pointer
+        /// EnsureLocked took goes back to the game's menu that needs it (Data/CursorHandback),
+        /// however the view ended. `inPlay`: the game's player is there.
+        public void HandBack(bool flying, bool inPlay)
+        {
+            if (!_lockedByUs) return;   // the usual frame
+            MouseHandback next = CursorHandback.Next(flying, PlayerRef.AtTitleScreen,
+                MenuClose.PauseMenuOpen() || MenuClose.InventoryOrBookOpen(), inPlay);
+            if (next == MouseHandback.Wait) return;
+            _lockedByUs = false;
+            if (next != MouseHandback.Free || !ReadGameLocked()) return;
+            WriteGameLocked(false);
+            _log.LogInfo("Cursor: the mouse is the game menu's again after a flown view.");
         }
 
         public void Release()

@@ -605,6 +605,9 @@ namespace ForestOverlay.Core
                 // (T-0569, the restart hold; bridge 2026-12-09). The menu's
                 // close locks it again and the lock above is re-asserted.
                 if (hold && !MenuClose.PauseMenuOpen()) _cursor.EnsureLocked();
+                // Not held any more (off, a load, a quit, a module that threw): at the title there
+                // is no player whose unlock would settle the mouse, so it stayed locked (T-1285).
+                _cursor.HandBack(hold, _ctx.Bridge != null && _ctx.Bridge.Fpc != null);
             }
 
             // Clicks and keys go to the overlay, not the game - otherwise a
@@ -929,6 +932,7 @@ namespace ForestOverlay.Core
             _input.Release();
             _cursor.Release();
             ReleasePlayerLock();
+            _cursor.HandBack(false, true);
 
             for (int i = 0; i < _modules.Count; i++)
             {
