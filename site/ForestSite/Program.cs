@@ -781,6 +781,9 @@ api.MapGet("/categories.txt", (HttpContext c) =>
     if (Categories.Unchanged(c.Request.Headers.IfNoneMatch.ToString(), etag)) return Results.StatusCode(304);
     return Results.Text(text, "text/plain; charset=utf-8");
 }).RequireRateLimiting("read");
+// The RUNS page (T-1300): a line per published category, with the signed-in runner's best.
+api.MapGet("/categories", (HttpRequest req) =>
+    Results.Json(attempts.CategoryList(store.SessionRunner(req.Cookies[SessionCookie]), speedrunRuns))).RequireRateLimiting("read");
 // A published category's board (T-0545; src/Data/CategoryBoard): the run
 // file's Runs tab and the /category page. Unchanged = 304, no body. A
 // draft, hidden or unknown category, or a difficulty it does not have: 404.
@@ -796,6 +799,7 @@ api.MapGet("/categories/{id}/board.txt", (HttpContext c, string id, string diffi
     return Results.Text(text, "text/plain; charset=utf-8");
 }).RequireRateLimiting("read");
 // ?speedrun=1 (opt-in, T-0639): speedrun.com's verified runs ranked in; without it the board is as it was.
+// ?difficulty=default: the board the category opens on (Attempts.SiteBoard).
 api.MapGet("/categories/{id}/board", (string id, string difficulty, string view, string runner, string speedrun) =>
     attempts.CategoryBoardView(id, difficulty, view, runner, speedrun == "1" ? speedrunRuns : null) is { } b ? Results.Json(b) : Problem(404, "no such board")).RequireRateLimiting("read");
 api.MapGet("/categories/{id}/{version:int}", (string id, int version) =>

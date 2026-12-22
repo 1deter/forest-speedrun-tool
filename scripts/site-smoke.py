@@ -46,6 +46,7 @@ BOARD = "smoke-board"      # a category published after the API checks (its boar
 PAGES = [
     ("/", "Smoke board"),
     ("/practice", "Test dash"),
+    ("/practice?q=tdash", "Test dash"),   # the search: letters in order
     ("/install", "Open PowerShell and paste"),
     ("/about", "Open PowerShell and paste"),   # INSTALL's old name: redirected
     ("/signin", "Paste the key"),
@@ -292,7 +293,7 @@ def compare_problems(before, after, marked):
 
 def check_compare(base, headed):
     """Two stand-in videos on /compare, B stalling once: played together they
-    end up together and neither is sought on the way (T-1284; the old page's
+    end up together and neither is sought on the way (T-1320; the old page's
     seeks made the two chase each other)."""
     from playwright.sync_api import sync_playwright
     problems, console, errors = [], [], []

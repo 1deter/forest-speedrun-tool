@@ -326,7 +326,7 @@ function comparePage() {
 
   function keep() {
     clearTimeout(urlTimer);
-    urlTimer = setTimeout(() => history.replaceState(null, "", cmpWrite(c)), 300);
+    urlTimer = setTimeout(() => history.replaceState(history.state, "", cmpWrite(c)), 300);
   }
   function changed() {
     keep(); drawFacts(); drawTable(); drawMarks();
@@ -675,7 +675,7 @@ function comparePage() {
   }
 
   const copy = act("act", "Copy link", async () => {
-    history.replaceState(null, "", cmpWrite(c));
+    history.replaceState(history.state, "", cmpWrite(c));
     let said = "Copied";
     try { await navigator.clipboard.writeText(location.href); } catch (e) { said = "Copy the address bar"; }
     copy.textContent = said; copy.classList.add("on");

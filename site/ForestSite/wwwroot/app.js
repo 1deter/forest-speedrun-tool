@@ -77,9 +77,10 @@ function runTime(t) {
 
 function num(x) { return x === null || x === undefined ? NaN : x; }
 function segAt(cum, i) { return num(cum[i]) - (i === 0 ? 0 : num(cum[i - 1])); }
-/// "27 Sep" this year, "27 Sep 2025" before.
+/// "27 Sep" this year, "27 Sep 2025" before. A day with no time
+/// (speedrun.com's) is that day wherever the reader is.
 function date(iso) {
-  const d = new Date(iso);
+  const d = new Date(/^\d{4}-\d\d-\d\d$/.test(iso) ? iso + "T00:00" : iso);
   if (isNaN(d)) return "";
   const opts = { month: "short", day: "numeric" };
   if (d.getFullYear() !== new Date().getFullYear()) opts.year = "numeric";
@@ -114,8 +115,10 @@ let cleanup = null;
 /// warning (Discord's unsaved-changes bar); closing or reloading the tab asks the browser.
 let unsaved = null;
 let shownPath = location.pathname;
-function route() {
+/// y: how far down the page was when the reader left it (Back, Forward, reload).
+function route(y) {
   visit++;
+  clearTimeout(keepAt); backTo = y || 0;
   if (cleanup) { cleanup(); cleanup = null; }
   unsaved = null;
   if (location.hash.startsWith("#/")) history.replaceState(null, "", location.hash.slice(1));
@@ -147,12 +150,29 @@ function leaveRefused() {
 }
 window.addEventListener("beforeunload", e => { if (unsaved && unsaved.dirty()) { e.preventDefault(); e.returnValue = ""; } });
 
+// Back returns to the place in a list the reader left. The browser cannot do it by
+// itself: the rows arrive after the page is opened, so the place is kept with the
+// address and gone to as soon as the page is long enough.
+history.scrollRestoration = "manual";
+let backTo = 0, keepAt = 0;
+function keepPlace() { history.replaceState({ ...history.state, y: Math.round(scrollY) }, ""); }
+window.addEventListener("scroll", () => {
+  if (backTo) return;
+  clearTimeout(keepAt);
+  keepAt = setTimeout(keepPlace, 150);
+}, { passive: true });
+new ResizeObserver(() => {
+  if (!backTo || document.documentElement.scrollHeight - innerHeight < backTo - 1) return;
+  window.scrollTo(0, backTo);
+  backTo = 0;
+}).observe(view);
+for (const own of ["wheel", "touchstart", "keydown", "pointerdown"]) window.addEventListener(own, () => { backTo = 0; }, { passive: true });
+
 function onHistory() {
   if (leaveRefused()) { history.pushState(null, "", shownPath); return; }
-  route();
+  route(history.state && history.state.y);
 }
-window.addEventListener("popstate", onHistory);
-window.addEventListener("hashchange", onHistory);
+window.addEventListener("popstate", onHistory);   // a typed #... fires it too: with hashchange beside it the page would open twice
 
 // Same-site page links stay in the page: no reload, the address changes.
 document.addEventListener("click", e => {
@@ -161,7 +181,7 @@ document.addEventListener("click", e => {
   if (!a || a.hasAttribute("download") || a.target || a.getAttribute("href").startsWith("/api/")) return;
   e.preventDefault();
   if (leaveRefused()) return;
-  if (a.getAttribute("href") !== location.pathname) history.pushState(null, "", a.getAttribute("href"));
+  if (a.getAttribute("href") !== location.pathname + location.search) { if (!backTo) keepPlace(); history.pushState(null, "", a.getAttribute("href")); }
   route();
 });
 
@@ -205,4 +225,4 @@ function showMe() {
 }
 
 // Every page's script has run by now, whatever its place in index.html.
-document.addEventListener("DOMContentLoaded", () => { route(); if (!meAsked) loadMe(); });
+document.addEventListener("DOMContentLoaded", () => { route(history.state && history.state.y); if (!meAsked) loadMe(); });

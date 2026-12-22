@@ -1,27 +1,7 @@
-// Parts only the pages not redesigned yet use (T-0961 stage 2): the lists'
-// folded groups (home.js, practice.js) and the map's controls (spot.js,
-// attempt.js). A redesigned page uses none of it, so this file goes with the
-// last of them.
+// Parts only the pages not redesigned yet use (T-0961 stage 2): the map's
+// controls (spot.js, attempt.js). A redesigned page uses none of it, so this
+// file goes with the last of them.
 "use strict";
-
-// --- folded groups -------------------------------------------------------------------
-
-/// The spot list's folded groups, kept in this browser only.
-const FOLDED_KEY = "forest.folded";
-function readFolded() {
-  try {
-    const v = JSON.parse(localStorage.getItem(FOLDED_KEY) || "{}");
-    return v && typeof v === "object" && !Array.isArray(v) ? v : {};
-  } catch (e) { return {}; }
-}
-function writeFolded(v) { try { localStorage.setItem(FOLDED_KEY, JSON.stringify(v)); } catch (e) { /* not kept: fine */ } }
-
-function foldHeading(tag, title, count, open, foldable, toggle) {
-  return el(tag, { class: "fold" }, el("button", {
-    type: "button", "aria-expanded": String(open), disabled: !foldable,
-    title: foldable ? (open ? "Hide" : "Show") + " " + title : null, onclick: toggle,
-  }, el("span", { class: "caret", "aria-hidden": "true" }, open ? "▾" : "▸"), title, el("span", { class: "count" }, String(count))));
-}
 
 // --- the map's controls ----------------------------------------------------------------
 

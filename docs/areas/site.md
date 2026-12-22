@@ -33,6 +33,9 @@ packs).
   `pages.<name> = { tab, wide, old, open(parts) }` - `tab` = the header word
   lit, `wide` = the 1560 px page, `parts` = the path after the name.
   `notFound()` is the one page for missing and private.
+  Back, Forward and reload return to the place the reader left (kept as `y`
+  in the history entry, gone to once the rows are there); a page does nothing
+  for it.
 - `style.css` is the accepted mock's stylesheet with the mock's class names
   (tokens, bands, **one table standard**: decisions.md *The site's tables, one
   standard*). Draw a page with the mock's own markup; a new rule only when
@@ -40,9 +43,15 @@ packs).
 - `old: true` puts a page in `#view.old`, where `old.css` (the look before the
   redesign) applies and `style.css` does not. A redesigned page drops the
   flag. When the last page has (admin: T-0607), `old.css` and `oldparts.js` go.
+- `practice.js`: also the one search of RUNS and PRACTICE: a list page draws
+  itself as `show(listSearch(<its own table>))` (docs/website.md *Spot
+  categories*).
 - `replay.js`: `ReplayBar`, the one replay bar of a spot's and a run's page
   (its use is in the file's head). It has the clock, keys, speed and view
   words; the page draws the map from `onTime` / `onView`.
+- RUNS and a board (T-1300): `home.js` (`runRows()` = the list's rows as
+  text, for the search too) and `category.js` (`rulesBand()` = a category's
+  rules as the band a run's page also shows); docs/website.md *A category's board*.
 - `GET /api/me/best`: the signed-in runner's best run per board and spot,
   with its place (the account page). `DELETE /api/src/link` works from the
   site's sign-in too (UNLINK).

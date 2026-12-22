@@ -477,7 +477,7 @@ public sealed class ApiTests : IDisposable
         Segment seg = TestSegment();
         string ta = await Register(A), tb = await Register(B);
 
-        var up = await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 4f, 1), RunText(seg, A, 9f, 4.5f, 2)));
+        var up = await Upload(ta, Bundle(seg, RunText(seg, A, 10f, 4f, 1), RunText(seg, A, 9f, 4.5f, 2).Replace("Runner 0000", "Alice")));
         Assert.Equal(HttpStatusCode.OK, up.StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await Upload(tb, Bundle(seg, RunText(seg, B, 9.5f, 3.5f)))).StatusCode);
 
@@ -486,6 +486,7 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(3, spot["runs"].GetValue<int>());
         Assert.Equal(2, spot["runners"].GetValue<int>());
         Assert.Equal(9.0, spot["best"].GetValue<double>());
+        Assert.Equal("Alice", spot["bestBy"].GetValue<string>());   // T-1284: who holds it
 
         var detail = await _http.GetFromJsonAsync<JsonObject>("/api/spots/" + seg.Id);
         JsonNode route = detail["routes"][0];
@@ -1262,7 +1263,7 @@ public sealed class ApiTests : IDisposable
         string board = $"/api/spots/{seg.Id}/{seg.RouteFingerprint()}/board.txt";
         await Upload(old, Bundle(seg, RunText(seg, A, 10f, 5f)));
         await Upload(other, Bundle(seg, RunText(seg, C, 10.2f, 5f, 1)));
-        await Upload(again, Bundle(seg, RunText(seg, B, 10.5f, 5f, 2)));
+        await Upload(again, Bundle(seg, RunText(seg, B, 10.5f, 5f, 2).Replace("Runner 0000", "Newest name")));
 
         // Not linked: nothing says they are one person.
         Assert.Equal(3, SiteBoard.Parse(await _http.GetStringAsync(board)).Count);
@@ -1277,6 +1278,8 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(2, route["board"][0]["attempts"].GetValue<int>());
         var spot = Assert.Single((await _http.GetFromJsonAsync<JsonArray>("/api/spots")), s => s["id"].GetValue<string>() == seg.Id);
         Assert.Equal(2, spot["runners"].GetValue<int>());
+        // T-1284: the best run's holder, by the name the spot's board shows (their newest run's).
+        Assert.Equal(("Newest name", "Newest name"), (spot["bestBy"].GetValue<string>(), route["board"][0]["name"].GetValue<string>()));
         foreach (string id in new[] { A, B })
         {
             var rows = SiteBoard.Parse(await _http.GetStringAsync(board + "?runner=" + id));
