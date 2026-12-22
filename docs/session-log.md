@@ -2,6 +2,17 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2026-12-22 (merge thread, batch 32)
+
+- **2026-12-22 (project mode: merge thread, batch 31; v0.24.487
+  pre-release, .442-.487 wait for the promote):** on main, not released:
+  PR 107 (T-1046 / T-1047 quick load, T-1063 stagger, T-1067 blueprint
+  prompts), PR 114 (T-1072 cave black boxes, one-shape filter; no screen
+  yet), PR 101 (T-1038 Esc while typing, T-1045 finish caps), PRs 110 / 112
+  (two testers); all passed in game. Still owed in game: T-1038 with a real
+  Esc key and at the title, T-1042 at night, e2e runmode. The next release
+  waits for PRs 105, 106, 115. Also open: 103, 108. Parked: docs/tasks.md.
+
 ## Moved out 2026-12-22 (merge thread, batch 31)
 
 - **2026-12-22 (project mode: merge thread, batch 30; v0.24.487
