@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-307 prefixes from 1523 log calls.
+307 prefixes from 1524 log calls.
 
 ## `ActionRecorder`
 
@@ -3224,6 +3224,7 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - warning `Upload: the kept runner could not be read: <ex.Message>`
 - warning `Upload: the runner could not be kept outside the game folder: <ex.Message>`
 - info `Upload: this PC's runner <k.RunnerId> is back - the config had none, the copy outside the game folder did.`
+- info `Upload: <..> is larger than <..> MB with its enemies' lines (<..> KB) - sent without them (<..> KB); the file here keeps them.`
 - info `Upload: <name> -> <added> new, <existing> already on the site<..>.`
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`

@@ -663,6 +663,33 @@ namespace ForestOverlay.Data
             return false;
         }
 
+        /// A run's text without its actors' lines (the panel breaks stay: a few
+        /// short lines). For an upload over the size limit: the run goes without
+        /// its enemies rather than not at all. The same text when it has none.
+        public static string StripActors(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            StringBuilder sb = null;
+            int at = 0;
+            while (at < text.Length)
+            {
+                int end = text.IndexOf('\n', at);
+                int next = end < 0 ? text.Length : end + 1;
+                int bar = text.IndexOf('|', at);
+                int stop = end < 0 ? text.Length : end;
+                int len = (bar >= 0 && bar < stop ? bar : stop) - at;
+                // "x" and "x?" / "xfull": every actor line begins with x; "w" is a break.
+                bool actor = len >= 1 && len <= 5 && text[at] == 'x' && IsLine(text.Substring(at, len).TrimEnd('\r'));
+                if (actor)
+                {
+                    if (sb == null) { sb = new StringBuilder(text.Length); sb.Append(text, 0, at); }
+                }
+                else if (sb != null) sb.Append(text, at, next - at);
+                at = next;
+            }
+            return sb != null ? sb.ToString() : text;
+        }
+
         public void Write(StringBuilder sb, char nl)
         {
             CultureInfo inv = CultureInfo.InvariantCulture;

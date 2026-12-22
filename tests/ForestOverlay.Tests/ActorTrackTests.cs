@@ -629,6 +629,16 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void StrippingARunsActorsKeepsEverythingElse()
+        {
+            string text = "v|3\nxs|1|2|speed\nx|1|mutant_male|0\ns|0.5|1|2|3\nxp|1|0.5|1|2|3\nxfull|71.9\nw|1.5|panel|1|2|3\nxk|1|0.5|9\nend|1\n";
+            string bare = ActorSet.StripActors(text);
+            Assert.Equal("v|3\ns|0.5|1|2|3\nw|1.5|panel|1|2|3\nend|1\n", bare);
+            Assert.Same(bare, ActorSet.StripActors(bare));                 // nothing to strip: the same text
+            Assert.Equal("xray|1\r\nv|3", ActorSet.StripActors("xray|1\r\nx|1|a\r\nv|3"));   // not every x word, and CRLF
+        }
+
+        [Fact]
         public void AtTheFramesEndNothingIsReadInTick()
         {
             // A deer at 18 m/s: read once a frame, at its end, at that frame's time.

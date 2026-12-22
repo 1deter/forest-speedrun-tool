@@ -2642,8 +2642,15 @@ parser knows.
   a frame (budget 0.05). Against, accepted: in a fight the stored keys
   are 11 to 16 KB a second of memory (measured through the recorder's
   own code on the three fights; the PC saw 12 to 25 on top of the
-  timer's 19; I-0377), and 0.6 MB a minute of fight in the file and the
-  upload (16 MB limit, uncompressed: I-0373). The cap ends the enemy
+  timer's 19; I-0377), and 0.37 MB a minute of fight with six
+  cannibals in the file and the upload (0.5 with ten; the PC's long
+  fight with 5 to 14 gave 0.62), up to about 4.4 MB at the cap. The
+  upload limit is 16 MB, uncompressed (I-0373), and a run over it was
+  refused whole: about 60 minutes without enemies, as little as 43
+  with a full cap. So an upload over the limit now goes without its
+  enemies' lines (`ActorSet.StripActors`; the panel breaks stay, the
+  file on disk keeps everything, the log says so) and is refused only
+  if it is still too big. The cap ends the enemy
   lines after about 10 minutes of non-stop fighting; the run itself
   goes on. An install whose config file already says `RecordActors =
   false` stays off: BepInEx writes the default into the file when the
