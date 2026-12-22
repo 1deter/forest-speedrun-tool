@@ -7,8 +7,7 @@ temp data folder (no Discord webhook, no speedrun.com sync), seeds it over
 the API - a runner, the run in site/ForestSite.Tests/smoke-run.foseg (its
 test keeps it uploadable), a started attempt (private, so its API and page are opened with the admin
 token) - then opens each page in
-headless Chromium (Python Playwright): /, /about, /compare, the spot page
-and the attempt page. A page passes when it renders its content (no
+headless Chromium (Python Playwright): every page in PAGES below. A page passes when it renders its content (no
 "Loading", no .error) with no console error, no page exception (CSP
 violations are console errors) and no failed same-origin request. The API
 is checked too. Exit 0 = all passed; the report names each failure.
@@ -43,8 +42,13 @@ BOARD = "smoke-board"      # a category published after the API checks (its boar
 
 # (path, text the rendered page must show); {spot} / {attempt} filled in.
 PAGES = [
-    ("/", "Test dash"),
-    ("/about", None),
+    ("/", "Smoke board"),
+    ("/practice", "Test dash"),
+    ("/install", "Open PowerShell and paste"),
+    ("/about", "Open PowerShell and paste"),   # INSTALL's old name: redirected
+    ("/signin", "Paste the key"),
+    ("/no-such-page", "Nothing at this address."),
+    ("/admin", "Submissions"),
     ("/compare", None),
     ("/spot/{spot}", "Test dash"),
     ("/attempt/{attempt}", "Run attempt"),
@@ -244,11 +248,15 @@ def check_pages(base, attempt, headed):
                     "() => { const v = document.getElementById('view');"
                     " return v && v.children.length > 0 && !v.querySelector('.loading'); }",
                     timeout=WAIT_PAGE * 1000)
-                err = page.query_selector("#view .error")
-                if err:
-                    problems.append("shows an error: " + err.inner_text()[:200])
+                errors = [e.inner_text().strip() for e in page.query_selector_all("#view .error")]
+                errors = [e for e in errors if e]   # a form keeps its empty message line
+                if errors:
+                    problems.append("shows an error: " + errors[0][:200])
                 # text_content: inner_text follows CSS text-transform (the h1s are upper case)
-                if want and want not in (page.text_content("#view") or ""):
+                # the frame: the header with who is signed in, on every page
+                if not page.locator(".top .acct").inner_text():
+                    problems.append("the header does not say who is signed in")
+                if want and want not in (page.text_content("#view") or "") + (page.evaluate("[...document.querySelectorAll('#view input')].map(i => i.placeholder).join(' ')")):
                     problems.append("no %r on the page" % want)
             except Exception as e:  # a timeout names the page, the run goes on
                 problems.append("did not render: " + str(e).splitlines()[0])

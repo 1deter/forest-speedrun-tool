@@ -957,7 +957,7 @@ public sealed class AttemptTests : IDisposable
         string page = await _http.GetStringAsync("/attempt/" + Id);
         Assert.DoesNotContain("Any% attempt by Runner", page);
         Assert.Contains("/attempt.js?v=", page);
-        Assert.Contains("<title>Forest Practice Runs</title>", await _http.GetStringAsync("/attempt/a-00000000000000fe"));
+        Assert.Contains("<title>Forest Overlay</title>", await _http.GetStringAsync("/attempt/a-00000000000000fe"));
     }
 
     private async Task<JsonObject> ViewAs(string token, string id)
@@ -1084,6 +1084,15 @@ public sealed class AttemptTests : IDisposable
         string theirs = await SignIn(stranger);
         Assert.Equal(HttpStatusCode.OK, (await SendWithCookie(HttpMethod.Post, "/api/src/link", theirs, new { key = "goodkey2" })).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await GetWithCookie("/api/attempts/" + Id, theirs)).StatusCode);
+
+        // Unlinking without a game (T-1283): a key sign-in drops its own account's link, nobody else's; signed out, nothing.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Bare().DeleteAsync("/api/src/link")).StatusCode);
+        string otherBrowser = (await Bare().PostAsJsonAsync("/api/src/signin", new { key = "goodkey2" })).Headers.GetValues("Set-Cookie").Single().Split(';')[0];
+        Assert.Equal(HttpStatusCode.OK, (await SendWithCookie(HttpMethod.Delete, "/api/src/link", otherBrowser, null)).StatusCode);
+        Assert.False((await GameSrc(stranger))["linked"].GetValue<bool>());
+        Assert.True((await GameSrc(token))["linked"].GetValue<bool>());
+        Assert.Null((await (await GetWithCookie("/api/me", otherBrowser)).Content.ReadFromJsonAsync<JsonObject>())["runner"]);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await SendWithCookie(HttpMethod.Delete, "/api/src/link", otherBrowser, null)).StatusCode);
 
         // The key is nowhere in the database or the admin log.
         foreach (string f in Directory.GetFiles(_data, "forest.db*"))
@@ -1412,6 +1421,37 @@ public sealed class AttemptTests : IDisposable
 
     private const string Runner2 = "r-00000000000000bb";
     private const string Mod = "Other 1.0 (other.dll)";
+
+    [Fact]
+    public async Task MeBest_TheSignedInRunnersPlaces_AsTheBoardsGiveThem()   // T-1283
+    {
+        Assert.Equal(HttpStatusCode.Unauthorized, (await _http.GetAsync("/api/me/best")).StatusCode);
+        string token = await Register(Runner), token2 = await Register(Runner2);
+        string mine = await SignIn(token), theirs = await SignIn(token2);
+        async Task<List<string>> Best(string cookie)
+        {
+            var r = await GetWithCookie("/api/me/best", cookie);
+            Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+            return (await r.Content.ReadFromJsonAsync<JsonArray>())!.Select(b =>
+                (string)b!["kind"] + "|" + (string)b["href"] + "|" + (string)b["name"] + "|" + (string)b["difficulty"] + "|" + (long)b["ms"] + "|" + (int)b["place"]).ToList();
+        }
+        Assert.Empty(await Best(mine));
+
+        async Task Up(string t, int n, string category, long timerMs, string runner, string reason = "finished", string report = null) =>
+            Assert.Equal(HttpStatusCode.OK, (await Post(t, "/api/attempts/" + AId(n) + "/log",
+                new StringContent(FinishedLog(AId(n), category, timerMs, reason, runner, report, await StartOnline(t, AId(n), category)), Encoding.UTF8, "text/plain"))).StatusCode);
+        await Up(token, 1, "any-normal", 2_900, Runner);
+        await Up(token, 2, "any-normal", 2_600, Runner);
+        await Up(token, 3, "any-normal", 1_000, Runner, "reset");
+        await Up(token, 4, "secret-draft", 1_500, Runner);
+        await Up(token2, 5, "any-normal", 2_000, Runner2);
+        await PutCategory("secret-draft", "Secret Draft", "draft");
+        await PutCategory("any-normal", "Any% - Normal", "published");
+
+        // The best finished run and its place; a reset and a draft category are nowhere.
+        Assert.Equal(new[] { "run|/attempt/" + AId(2) + "|Any% - Normal||2600|2" }, await Best(mine));
+        Assert.Equal(new[] { "run|/attempt/" + AId(5) + "|Any% - Normal||2000|1" }, await Best(theirs));
+    }
 
     [Fact]
     public async Task Official_OnlyPublished_EachRunnersBest_RecentAndAverage_RedRunsOnlyOnceAllowed_DraftsNeverNamed()
@@ -1761,6 +1801,11 @@ public sealed class AttemptTests : IDisposable
             var viaCreative = Board("Creative");
             Assert.Equal("", viaCreative.Difficulty);
             Assert.Equal(all.Runs.Select(r => r.AttemptId), viaCreative.Runs.Select(r => r.AttemptId));
+
+            // The account page's lines (T-1283): one per difficulty they are on, placed as that board places them.
+            Assert.Equal(new[] { ("Normal", "/attempt/" + AId(2), 2_500L, 1), ("Hard", "/attempt/" + AId(7), 2_200L, 2) },
+                a.BestOf(Runner).Select(x => (x.Difficulty, x.Href, x.Ms, x.Place)).OrderByDescending(x => x.Item1));
+            Assert.Empty(a.BestOf(Runner3));   // a red run only
 
             // Recent: the runners' bests, newest first.
             Assert.Equal(new[] { AId(3), AId(2) }, Board("Normal", "recent").Runs.Select(r => r.AttemptId));

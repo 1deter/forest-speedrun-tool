@@ -270,6 +270,16 @@ ON CONFLICT(id) DO UPDATE SET token_hash = $hash, name = $name WHERE runners.tok
         return had;
     }
 
+    /// Drops every link to a speedrun.com account (its owner, signed in with
+    /// the key); returns how many. Sessions opened by it then name no runner.
+    public int UnlinkAccount(string srcId)
+    {
+        if (string.IsNullOrEmpty(srcId)) return 0;
+        int had = Update("DELETE FROM src_links WHERE src_id = $s", ("$s", srcId));
+        Update("UPDATE runner_sessions SET src_id = '' WHERE src_id = $s", ("$s", srcId));
+        return had;
+    }
+
     /// The speedrun.com account a runner id is linked to; null when none.
     public (string id, string name)? SrcOf(string runner)
     {

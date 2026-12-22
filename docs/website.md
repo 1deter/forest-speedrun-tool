@@ -176,7 +176,8 @@ go to decisions.md; feature detail goes here.
   changes are unsaved (they reload the list).
   The bot side (poller, live reload, cache): docs/knowledge-bot.md.
 - **Clean paths** (author, 2026-09-27: the `#/` "doesn't look clean"):
-  `/spot/<id>[/<route>]`, `/about`, `/admin[/<tab>]` - the server answers
+  `/spot/<id>[/<route>]`, `/practice`, `/install` (`/about` redirects
+  there), `/signin`, `/admin[/<tab>]` - the server answers
   each with the page (mapped by name: the fallback skips paths with a
   dot, and old ids have dots); links move by `history.pushState`; an old
   `#/...` link is rewritten on load (plugins before v0.24.158 open those).
@@ -742,7 +743,7 @@ plugin change (Practice's Share row).
   plugin's defaults (`My spots`, `Segments`, `Spots`, empty) group as
   *Other*, last. One category in a section = no sub-headings. Admin-set
   categories: not built (later, if asked).
-- **Folding groups** (app.js `homePage`): *Runners' spots* first (the
+- **Folding groups** (`home.js`, `practice.js`; the folds in `oldparts.js`): *Runners' spots* first (the
   timed ones with runs), *Community spots* after - folded by default while
   none of them has a run (mostly teleports today; a community teleport
   says "teleport", `/api/spots` has `timed`). Every section and category
@@ -1001,7 +1002,7 @@ section**, apart from the runners' spots.
   offline): 404. The parser refuses a line it does not know, so this site
   deploys before the plugin version that writes `mark` lines. Tested:
   `AttemptTests.MarksTxt_...`.
-- **The home page** (`app.js` `renderOfficial`): *Official runs* above the
+- **The home page** (`home.js`): *Official runs* above the
   spots' search (author: placement stays above the spots), one fold per
   category, each row the runner, the date and the best timer, linking to
   the attempt; the button **Show recent runs** (per viewer, kept with the
@@ -1197,7 +1198,7 @@ older readers' indices hold (`ApiTests` *Upload_ThenBoardShowsEachRunnersBest*).
   tested - as the ghosts), hover / tap as in 2D (the label placed by
   projecting the marker each render).
 - **Buildings / Markers** switches beside the map's other buttons
-  (`markSwitches` in app.js), shown only when the focused run has some,
+  (`markSwitches` in oldparts.js), shown only when the focused run has some,
   kept per browser (`forest.mapBuildings` / `forest.mapMarkers`).
 - Checked on a local copy with a test run (`b|` / `e|` lines): desktop and
   375 px, 2D and 3D, hover, tap, switches, hiding the run's line; no

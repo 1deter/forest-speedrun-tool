@@ -15,6 +15,8 @@
 // Uses el / time / delta / show from app.js.
 "use strict";
 
+pages.compare = { tab: "compare", old: true, open: () => comparePage() };
+
 const YT_ORIGIN = "https://www.youtube-nocookie.com";
 const YT_ID = /^[A-Za-z0-9_-]{11}$/;
 const CMP_STEPS = [-10000, -1000, -100, -10, -1, 1, 10, 100, 1000, 10000];
@@ -203,7 +205,7 @@ function cmpSnap(s, t) { return t === null || t === undefined ? null : cmpFrame(
 // --- the page ----------------------------------------------------------------------------
 
 function comparePage() {
-  document.title = "Compare runs · Forest Practice Runs";
+  pageTitle("Compare");
   const c = cmpRead(new URLSearchParams(location.search));
   // The two run up together from refs (video times that line up); waiting
   // = the side being waited for while the other is held for it.

@@ -519,6 +519,38 @@ public sealed class Runs
         return SiteBoard.Write(entries);
     }
 
+    /// A runner's best on every spot's current route (all their linked
+    /// installs) with its place on the spot's board, for the account page.
+    public IEnumerable<BestRun> BestOf(string runnerId)
+    {
+        var persons = _store.Persons();
+        string who = Store.PersonOf(persons, runnerId);
+        var theirs = new HashSet<(string, string)>();
+        using (var c = _store.Open())
+            foreach (string id in persons.Where(p => p.Value == who).Select(p => p.Key).Append(who).Distinct())
+            {
+                using var cmd = c.CreateCommand();
+                cmd.CommandText = "SELECT DISTINCT segment_id, route FROM runs WHERE runner_id = $r AND hidden = 0 AND held = 0";
+                cmd.Parameters.AddWithValue("$r", id);
+                using var rd = cmd.ExecuteReader();
+                while (rd.Read()) theirs.Add((rd.GetString(0), rd.GetString(1)));
+            }
+        if (theirs.Count == 0) yield break;
+
+        var current = new Dictionary<string, RouteRow>();
+        foreach (RouteRow r in Routes(null))
+            if (!current.TryGetValue(r.Segment, out RouteRow cur) || Newer(r, cur)) current[r.Segment] = r;
+        foreach (RouteRow r in current.Values.Where(x => theirs.Contains((x.Segment, x.Route))).OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.Segment, StringComparer.Ordinal))
+        {
+            // The board's own order (Spot): each person's best, fastest first.
+            var board = RunsOn(r.Segment, r.Route).GroupBy(x => Store.PersonOf(persons, x.Runner))
+                .Select(g => (Who: g.Key, Best: g.OrderBy(x => x.Duration).First())).OrderBy(x => x.Best.Duration).ToList();
+            int i = board.FindIndex(x => x.Who == who);
+            if (i < 0) continue;
+            yield return new BestRun("spot", "/spot/" + Uri.EscapeDataString(r.Segment), r.Name, "", (long)Math.Round(board[i].Best.Duration * 1000.0), i + 1, board[i].Best.Flagged);
+        }
+    }
+
     /// One runner's runs on one route (all their linked installs), fastest first.
     public JsonArray RunnerRuns(string segmentId, string route, string runnerId)
     {
@@ -811,6 +843,10 @@ FROM routes r LEFT JOIN runs x ON x.segment_id = r.segment_id AND x.route = r.ro
         return s.Length > n ? s.Substring(0, n) : s;
     }
 }
+
+/// One line of the account page's BEST RUNS: Kind "run" (a category's board)
+/// or "spot"; Href the page it opens.
+public sealed record BestRun(string Kind, string Href, string Name, string Difficulty, long Ms, int Place, bool Flagged);
 
 public static class Json
 {

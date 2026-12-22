@@ -546,14 +546,14 @@ public sealed class ApiTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, (await Upload(ta, Bundle(seg, RunText(seg, A, 75.5f, 4f)))).StatusCode);
 
         string html = await _http.GetStringAsync("/spot/" + seg.Id);
-        Assert.Contains("<title>Dash &lt;to&gt; the rock - Forest Practice Runs</title>", html);
-        Assert.Contains("<meta property=\"og:title\" content=\"Dash &lt;to&gt; the rock - Forest Practice Runs\">", html);
+        Assert.Contains("<title>Dash &lt;to&gt; the rock - Forest Overlay</title>", html);
+        Assert.Contains("<meta property=\"og:title\" content=\"Dash &lt;to&gt; the rock - Forest Overlay\">", html);
         Assert.Contains("1 run by 1 runner, best 1:15.500 by Runner 0000", html);
         Assert.Contains("og:url\" content=\"https://forest.deter.cloud/spot/" + seg.Id, html);
 
         string plain = await _http.GetStringAsync("/spot/s-nothere");
         Assert.DoesNotContain("og:title", plain);
-        Assert.Contains("<title>Forest Practice Runs</title>", plain);
+        Assert.Contains("<title>Forest Overlay</title>", plain);
     }
 
     [Fact]
@@ -649,7 +649,9 @@ public sealed class ApiTests : IDisposable
         // Old ids have dots: the fallback alone would take them for files.
         Assert.Equal(html, await _http.GetStringAsync("/spot/spot.my.new-spot-3/abc123"));
         Assert.Equal(html, await _http.GetStringAsync("/admin/runners"));
-        Assert.Equal(html, await _http.GetStringAsync("/about"));
+        foreach (string path in new[] { "/practice", "/install", "/signin" }) Assert.Equal(html, await _http.GetStringAsync(path));
+        Assert.Equal(html, await _http.GetStringAsync("/about"));   // INSTALL's old name: redirected
+        Assert.Matches(@"href=""/old\.css\?v=[0-9a-f]{10}""", html);
         var missing = await _http.GetAsync("/api/nope");
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
         Assert.Contains("no such endpoint", await missing.Content.ReadAsStringAsync());
@@ -1281,6 +1283,14 @@ public sealed class ApiTests : IDisposable
             Assert.Equal((id, 10f), (rows[0].RunnerId, rows[0].Duration));   // the game asking knows its row
             Assert.Equal((C, 10.2f), (rows[1].RunnerId, rows[1].Duration));
             Assert.Equal(2, (await _http.GetFromJsonAsync<JsonArray>($"/api/spots/{seg.Id}/{seg.RouteFingerprint()}/runner/{id}")).Count);
+        }
+
+        // The account page's line (T-1283): the person's best and place, from either install.
+        var runsOf = _factory.Services.GetRequiredService<Runs>();
+        foreach (var (id, ms, place) in new[] { (A, 10_000L, 1), (B, 10_000L, 1), (C, 10_200L, 2) })
+        {
+            var line = Assert.Single(runsOf.BestOf(id));
+            Assert.Equal(("spot", "/spot/" + seg.Id, seg.Name, ms, place), (line.Kind, line.Href, line.Name, line.Ms, line.Place));
         }
 
         // Slower than the other install's best: no PB; faster: one, first of two runners.
@@ -2053,7 +2063,7 @@ public sealed class ApiTests : IDisposable
         string html = await _http.GetStringAsync("/spot/" + seg.Id);
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "<script src=\"/app\\.js"));
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "<title>"));
-        Assert.Contains("<title>$_ $` $&#39; $$ $0 - Forest Practice Runs</title>", html);
+        Assert.Contains("<title>$_ $` $&#39; $$ $0 - Forest Overlay</title>", html);
     }
 
     [Fact]

@@ -487,7 +487,7 @@ api.MapPost("/signin", async (HttpContext ctx) =>
     try { body = await ctx.Request.ReadFromJsonAsync<SignInRequest>(); }
     catch { return Problem(400, "expected JSON { code }"); }
     if (store.UseSignInCode(body?.code) is not { } s)
-        return Problem(400, "This sign-in link is used or too old. Make a new one in the game: Settings > Network > Sign in on the website.");
+        return Problem(400, "This sign-in link is used or too old. Make a new one in the game: Settings > General > Runs on the website.");
     ctx.Response.Cookies.Append(SessionCookie, s.token, SessionCookieOptions(ctx.Request, Store.SessionLife));
     return Results.Json(new { runner = s.runner, name = store.RunnerName(s.runner) });
 }).RequireRateLimiting("signin");
@@ -506,6 +506,13 @@ api.MapGet("/me", (HttpRequest req) =>
         keyPage = SpeedrunProfile.KeyPage,
     });
 }).RequireRateLimiting("read");
+// The account page's BEST RUNS (T-1283): the signed-in runner's best on every
+// published category's board, then on every spot, with its place there. The
+// places are the boards' own (CategoryBoardView, Runs.Spot).
+api.MapGet("/me/best", (HttpRequest req) =>
+    store.SessionRunner(req.Cookies[SessionCookie]) is { } runner
+        ? Results.Json(attempts.BestOf(runner, speedrunRuns).Concat(runs.BestOf(runner)))
+        : Problem(401, "Sign in first.")).RequireRateLimiting("read");
 
 // Sign in with speedrun.com (T-0653): the runner pastes their speedrun.com
 // API key (speedrun.com has no OAuth); the site asks speedrun.com whose it
@@ -529,7 +536,7 @@ api.MapPost("/src/link", async (HttpContext ctx) =>
     string token = ctx.Request.Cookies[SessionCookie];
     string runner = store.Session(token)?.runner;
     if (string.IsNullOrEmpty(runner) || store.SessionRunner(token) == null)
-        return Problem(401, "Sign in from the game first: Settings > Network > Sign in on the website.");
+        return Problem(401, "Sign in from the game first: Settings > General > Runs on the website.");
     var (error, who) = await SrcWho(ctx.Request);
     if (error != null) return error;
     store.LinkSrc(token, runner, who.id, who.name);
@@ -540,8 +547,13 @@ api.MapDelete("/src/link", (HttpContext ctx) =>
 {
     string token = ctx.Request.Cookies[SessionCookie];
     string runner = store.Session(token)?.runner;
-    if (string.IsNullOrEmpty(runner)) return Problem(401, "Sign in from the game first: Settings > Network > Sign in on the website.");
-    bool had = store.UnlinkSrc(runner);
+    bool had;
+    if (!string.IsNullOrEmpty(runner)) had = store.UnlinkSrc(runner);
+    // Signed in with the key (no game here): the account's owner drops every
+    // link to it, and with them this sign-in (author, 2026-12-22: unlinking is
+    // possible on the site too).
+    else if (store.Session(token)?.src is { Length: > 0 } src) { runner = "speedrun.com " + src; had = store.UnlinkAccount(src) > 0; }
+    else return Problem(401, "Sign in first.");
     store.LogAdmin("runner " + runner, "DELETE /api/src/link", had ? 200 : 404);
     return Results.Json(new { unlinked = had });
 }).RequireRateLimiting("signin");
@@ -551,7 +563,7 @@ api.MapPost("/src/signin", async (HttpContext ctx) =>
     if (error != null) return error;
     if (!store.SrcLinked(who.id))
         return Problem(404, "No game is linked to the speedrun.com account " + who.name + " yet. Link it once from the game: " +
-                            "Settings > Network > Sign in on the website, then Link speedrun.com.");
+                            "Settings > General, SPEEDRUN.COM.");
     string token = store.NewSession("", who.id);
     ctx.Response.Cookies.Append(SessionCookie, token, SessionCookieOptions(ctx.Request, Store.SessionLife));
     string runner = store.SessionRunner(token);
@@ -1042,7 +1054,7 @@ admin.MapPost("/runners/{id}/merge/{to}", (string id, string to) =>
 admin.MapPost("/runners/{id}/ban", (string id) => store.Ban(id, true) ? Results.Ok() : Problem(404, "no such runner"));
 admin.MapPost("/runners/{id}/unban", (string id) => store.Ban(id, false) ? Results.Ok() : Problem(404, "no such runner"));
 
-// Pages are paths the script routes (/spot/<id>, /about, /admin); any
+// Pages are paths the script routes (/spot/<id>, /practice, /admin); any
 // other path is the app too, except under /api, which answers 404 as JSON.
 // The page routes are mapped by name as well: the fallback skips paths that
 // look like files, and old segment ids have dots (spot.my.new-spot-3).
@@ -1080,14 +1092,17 @@ app.MapGet("/", Page);
 app.MapGet("/spot/{**rest}", SpotPage).RequireRateLimiting("read");
 app.MapGet("/admin/{**rest}", Page);
 app.MapGet("/attempt/{id}", AttemptPage).RequireRateLimiting("read");
-app.MapGet("/about", Page);
+app.MapGet("/practice", Page);
+app.MapGet("/install", Page);
+app.MapGet("/signin", Page);
+app.MapGet("/about", () => Results.Redirect("/install", permanent: true));   // INSTALL's old name (T-1283)
 // A published category's full board (category.js; the Runs tab's website link).
 app.MapGet("/category/{id}", (HttpContext c, string id) =>
 {
     c.Response.Headers.CacheControl = "no-cache";
     var cat = categories.Published().FirstOrDefault(x => x.Id == id);
     if (cat == null) return Results.Content(indexHtml, "text/html; charset=utf-8");
-    return Results.Content(Pages.WithMeta(indexHtml, cat.Name + " · Forest Practice Runs",
+    return Results.Content(Pages.WithMeta(indexHtml, cat.Name + " · Forest Overlay",
         "The " + cat.Name + " board: every verified run, fastest first.", siteUrl + "/category/" + id), "text/html; charset=utf-8");
 }).RequireRateLimiting("read");
 // Two YouTube runs side by side (compare.js): the whole comparison is in
@@ -1096,7 +1111,7 @@ app.MapGet("/compare", (HttpContext c) =>
 {
     c.Response.Headers.CacheControl = "no-cache";
     string url = siteUrl + "/compare";
-    return Results.Content(Pages.WithMeta(indexHtml, "Compare runs · Forest Practice Runs",
+    return Results.Content(Pages.WithMeta(indexHtml, "Compare runs · Forest Overlay",
         "Two YouTube runs side by side, frame-timed: each run's start, end and splits, played together.", url), "text/html; charset=utf-8");
 });
 // --- live sessions (LiveSessions, T-0488; docs/bridge.md *Live sessions*) -------
@@ -1222,7 +1237,7 @@ public static class Pages
         }
         else sb.Append("No runs yet. ");
         sb.Append("Lines, ghosts and splits from ForestOverlay.");
-        return (name + " - Forest Practice Runs", sb.ToString());
+        return (name + " - Forest Overlay", sb.ToString());
     }
 
     /// An attempt's title and verdict for link previews.
@@ -1240,7 +1255,7 @@ public static class Pages
             _ => "Still running, or its log has not reached the site yet.",
         };
         if (a["finalTimerMs"] is JsonValue tv && tv.TryGetValue(out long timer) && timer > 0) said = Time(timer / 1000.0) + ". " + said;
-        return (title + " - Forest Practice Runs", said + " ForestOverlay run mode.");
+        return (title + " - Forest Overlay", said + " ForestOverlay run mode.");
     }
 
     private static string Time(double seconds)
@@ -1262,7 +1277,7 @@ public static class Pages
         html = System.Text.RegularExpressions.Regex.Replace(html, "<meta name=\"description\" content=\"[^\"]*\">", _ =>
             "<meta name=\"description\" content=\"" + d + "\">\n  " +
             "<meta property=\"og:type\" content=\"website\">\n  " +
-            "<meta property=\"og:site_name\" content=\"Forest Practice Runs\">\n  " +
+            "<meta property=\"og:site_name\" content=\"Forest Overlay\">\n  " +
             "<meta property=\"og:title\" content=\"" + t + "\">\n  " +
             "<meta property=\"og:description\" content=\"" + d + "\">\n  " +
             "<meta property=\"og:url\" content=\"" + u + "\">\n  " +

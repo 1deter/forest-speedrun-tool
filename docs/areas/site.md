@@ -26,6 +26,27 @@ map (recaptured 2026-10-03 on v0.24.222) and the 3D world of the game's
 own models (surface, caves, the endgame lab; per kind switches, texture
 packs).
 
+## The pages' files (the redesign, T-0961 / T-1283)
+
+- `app.js` is the frame only: `el`, `api`, `send`, `runTime` ("0:41.208"),
+  the header, and the router. One file per page registers itself:
+  `pages.<name> = { tab, wide, old, open(parts) }` - `tab` = the header word
+  lit, `wide` = the 1560 px page, `parts` = the path after the name.
+  `notFound()` is the one page for missing and private.
+- `style.css` is the accepted mock's stylesheet with the mock's class names
+  (tokens, bands, **one table standard**: decisions.md *The site's tables, one
+  standard*). Draw a page with the mock's own markup; a new rule only when
+  the mock has something the file does not.
+- `old: true` puts a page in `#view.old`, where `old.css` (the look before the
+  redesign) applies and `style.css` does not. A redesigned page drops the
+  flag. When the last page has (admin: T-0607), `old.css` and `oldparts.js` go.
+- `replay.js`: `ReplayBar`, the one replay bar of a spot's and a run's page
+  (its use is in the file's head). It has the clock, keys, speed and view
+  words; the page draws the map from `onTime` / `onView`.
+- `GET /api/me/best`: the signed-in runner's best run per board and spot,
+  with its place (the account page). `DELETE /api/src/link` works from the
+  site's sign-in too (UNLINK).
+
 ## Commands
 
 ```bash

@@ -680,6 +680,31 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         };
     }
 
+    /// A runner's best on every published category's board with its place there,
+    /// for the account page: one line per board they are on, so one per
+    /// difficulty where a category has several.
+    public IEnumerable<BestRun> BestOf(string runner, SpeedrunRuns speedrun = null)
+    {
+        foreach (var cat in _categories?.Published() ?? new List<RunCategory>())
+        {
+            string[] offered = CategoryBoardOf(cat.Id, null, null, runner, 0)?.Offered ?? Array.Empty<string>();
+            foreach (string difficulty in offered.Length > 0 ? offered : new[] { "" })
+            {
+                var b = CategoryBoardOf(cat.Id, difficulty, null, runner, OfficialRead);
+                if (b?.Person == null) continue;
+                string board = "/category/" + Uri.EscapeDataString(cat.Id) + (difficulty.Length > 0 ? "?difficulty=" + difficulty : "");
+                if (speedrun != null && Merges(b))
+                {
+                    var r = speedrun.MergedBoard(cat.Id, ToolRuns(b.Board)).FirstOrDefault(x => x.RunnerId == b.Person);
+                    // A speedrun.com time has no page here: its board.
+                    if (r != null) yield return new BestRun("run", r.Source == "tool" ? "/attempt/" + r.AttemptId : board, cat.Name, difficulty, r.TimerMs, r.Rank, false);
+                }
+                else if (b.Board.You is { } you)
+                    yield return new BestRun("run", "/attempt/" + you.AttemptId, cat.Name, difficulty, you.TimerMs, you.Rank, false);
+            }
+        }
+    }
+
     /// The board a played difficulty ranks on: Hard Survival's is Hard's.
     private static string OnBoard(string played) => played == "HardSurvival" ? "Hard" : played;
 

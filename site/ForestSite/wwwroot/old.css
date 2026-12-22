@@ -1,0 +1,380 @@
+/* The look of the pages not redesigned yet, and of the admin page (T-0607), as
+   it was before the site pass (T-0961): everything here is inside
+   <main id="view" class="old"> and reaches nothing else. The first rules drop
+   what style.css gives these pages (the two share class names), then the old
+   rules follow unchanged. A page that moves to the new look loses `old: true`
+   in its pages.* entry; its rules here go with it. */
+
+#view.old {
+  --bg: #000;
+  --panel: #0d0d0d;
+  --line: #222;
+  --yellow: #e5c501;
+  --text: #e5c501;
+  --dim: #8a7a1c;
+  --muted: #6b6b6b;
+  --white: #eaeaea;
+  --ahead-gain: #29d17a;
+  --ahead-lose: #7ee0a8;
+  --behind-gain: #e37f7f;
+  --behind-lose: #e0413b;
+  --gold: #ffd84d;
+  --radius: 2px;
+  max-width: 1100px; margin: 0 auto; padding: 8px 16px 64px; flex: 1; width: 100%;
+  color: var(--text); font: 500 15px/1.5 Montserrat, system-ui, sans-serif; letter-spacing: .01em;
+  *, *::before, *::after { all: revert; }
+  [hidden] { display: none; }
+  * { box-sizing: border-box; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: var(--white); }
+  button, input, select { font: inherit; color: inherit; }
+  ::selection { background: var(--yellow); color: #000; }
+
+  h1 {
+    font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 40px; line-height: 1.1;
+    letter-spacing: .03em; text-transform: uppercase; margin: 18px 0 6px; color: var(--yellow); overflow-wrap: anywhere;
+  }
+  h2 {
+    font-weight: 600; font-size: 12px; letter-spacing: .28em; text-transform: uppercase; overflow-wrap: anywhere;
+    color: var(--muted); margin: 36px 0 10px;
+  }
+  p { margin: 0 0 12px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .note { color: var(--dim); max-width: 70ch; }
+  .loading { color: var(--muted); letter-spacing: .3em; text-transform: uppercase; font-size: 12px; margin-top: 40px; }
+  .error { color: var(--behind-lose); }
+
+  /* --- the spot list --------------------------------------------------- */
+  .search {
+    width: 100%; max-width: 420px; background: transparent; border: 0; border-bottom: 1px solid var(--line);
+    padding: 8px 0; outline: none; color: var(--white);
+  }
+  .search::placeholder { color: var(--muted); }
+  .search:focus { border-color: var(--yellow); }
+  /* The official runs (T-0223) sit above the spots' search. */
+  .official { margin-bottom: 28px; }
+
+  .spots { list-style: none; margin: 0; padding: 0; }
+  .spots a {
+    display: grid; grid-template-columns: 1fr auto auto; gap: 16px; align-items: baseline;
+    padding: 12px 0; border-bottom: 1px solid var(--line);
+  }
+  .spots a:hover .name { color: var(--white); }
+  .spots .name { overflow-wrap: anywhere; }
+  .spots .meta { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .spots .best { font-variant-numeric: tabular-nums; min-width: 6ch; text-align: right; }
+  .empty { color: var(--muted); padding: 12px 0; }
+
+  /* Foldable groups: the heading is the button. */
+  .fold button {
+    all: unset; display: inline-flex; align-items: baseline; gap: 8px; cursor: pointer; max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .fold button:disabled { cursor: default; }
+  .fold button:focus-visible { outline: 1px solid var(--yellow); outline-offset: 3px; }
+  .fold button:not(:disabled):hover { color: var(--white); }
+  .fold .caret { width: 1ch; color: var(--dim); }
+  .fold .count { color: var(--dim); letter-spacing: .1em; }
+  h3.fold {
+    font-weight: 600; font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--dim); margin: 18px 0 2px;
+  }
+  .group.folded h2 { margin-bottom: 0; }
+  .subgroup.folded h3 { margin-bottom: 0; }
+  .note.owner { color: var(--muted); font-size: 12px; margin-top: 28px; }
+
+  /* --- a spot ---------------------------------------------------------- */
+  .routes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .chip {
+    border: 1px solid var(--line); background: transparent; padding: 4px 10px; border-radius: var(--radius);
+    font-size: 12px; color: var(--muted); cursor: pointer;
+  }
+  .chip.on, .chip:hover { border-color: var(--yellow); color: var(--yellow); }
+
+  .mapwrap { position: relative; margin-top: 20px; border: 1px solid var(--line); background: #050505; }
+  .mapwrap canvas { display: block; width: 100%; height: min(58vh, 520px); touch-action: none; cursor: grab; }
+  .mapwrap canvas.drag { cursor: grabbing; }
+  .mapwrap canvas[hidden] { display: none; }
+  /* Over the map's top edge: 2D / 3D (+ Follow), the background, the hint on
+     the right - one row that wraps, so nothing overlaps on a phone. */
+  .maptools { position: absolute; left: 8px; right: 8px; top: 8px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; pointer-events: none; }
+  .maptools > * { pointer-events: auto; }
+  .maphint { margin-left: auto; max-width: 46ch; text-align: right; font-size: 11px; color: var(--muted); pointer-events: none !important; }
+  @media (max-width: 560px) { .maphint { display: none; } }
+  .maplayers { display: flex; border: 1px solid var(--line); border-radius: var(--radius); background: rgba(0,0,0,.72); }
+  .map3dnote { position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%); padding: 2px 8px; background: rgba(0,0,0,.72); color: #bbb; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; pointer-events: none; }
+  .map3dnote[hidden] { display: none; }
+  /* The 3D view's world switches (world3d.js), bottom left over the view. */
+  .map3dworld { position: absolute; left: 8px; bottom: 58px; align-items: center; }
+  .map3dworld.off { display: none; }
+  .map3dworldnote { padding: 0 8px; font-size: 11px; color: var(--muted); }
+  .map3dworldnote:empty { display: none; }
+  .maplayers[hidden], .maplayers button[hidden] { display: none; }
+  .maplayers button {
+    background: transparent; border: 0; padding: 4px 10px; cursor: pointer;
+    font-family: Montserrat, system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  }
+  .maplayers button:not([hidden]) ~ button { border-left: 1px solid var(--line); }
+  .maplayers button:hover { color: var(--white); }
+  .maplayers button.on { color: #000; background: var(--yellow); }
+  /* A marker's / building's label beside it (map.js, map3d.js); placed by
+     script through the CSSOM. */
+  .maptip { position: absolute; z-index: 1; max-width: min(320px, calc(100% - 8px)); padding: 3px 8px; background: rgba(0,0,0,.84); border: 1px solid var(--line); border-radius: var(--radius); color: var(--white); font-size: 12px; line-height: 1.35; pointer-events: none; }
+  .maptip[hidden], canvas[hidden] + .maptip { display: none; }
+  .mapempty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; pointer-events: none; }
+
+  .scrub { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-top: 1px solid var(--line); }
+  .scrub button {
+    background: transparent; border: 1px solid var(--line); width: 34px; height: 30px; cursor: pointer; border-radius: var(--radius);
+  }
+  .scrub button:hover { border-color: var(--yellow); }
+  .scrub input[type=range] { flex: 1; accent-color: var(--yellow); min-width: 60px; }
+  .scrub .clock { font-variant-numeric: tabular-nums; min-width: 7ch; text-align: right; color: var(--white); }
+  .scrub select { background: #000; border: 1px solid var(--line); padding: 3px 4px; }
+
+  /* The focused run's state at the scrub time: a grid of name / value, a thin
+     bar under the 0-100 ones. */
+  .statepanel { margin-top: 4px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .stats.all { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .stat { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 8px 10px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; min-width: 0; }
+  .stat .k { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; min-width: 0; }
+  .stat .v { color: var(--white); font-variant-numeric: tabular-nums; }
+  .stat .bar { flex-basis: 100%; height: 3px; background: #1a1a1a; margin-top: 4px; }
+  .stat .bar span { display: block; height: 100%; background: var(--yellow); }
+  .bagtitle { font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+  .stats.bag { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  .stat.zero .v { color: var(--muted); }
+  .linkbtn { background: none; border: 0; padding: 0; color: var(--dim); cursor: pointer; font: inherit; font-size: 13px; }
+  .linkbtn:hover { color: var(--yellow); }
+
+  /* Runners, then splits, each as wide as the map (author, 2026-09-27: the
+     board side by side with the splits was trimmed). */
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+
+  /* Tables fit their column at any width: names wrap, the date shortens and
+     goes when there is no room (container queries on the column). */
+  .cols section { container-type: inline-size; min-width: 0; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th {
+    text-align: left; font-weight: 600; font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap;
+  }
+  td { padding: 8px 6px; border-bottom: 1px solid #141414; white-space: nowrap; }
+  th { padding-left: 6px; padding-right: 6px; }
+  td.name { white-space: normal; overflow-wrap: anywhere; width: 100%; }
+  @container (max-width: 380px) { .col-date { display: none; } }
+  @container (max-width: 300px) { td, th { padding-left: 4px; padding-right: 4px; } }
+  th.r, td.r { text-align: right; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover td { background: #0b0b0b; }
+  tr.focus td { background: #151300; }
+  .rank { color: var(--muted); }
+  .swatch {
+    display: inline-block; width: 12px; height: 12px; border: 1px solid var(--muted); vertical-align: -1px; border-radius: 50%;
+  }
+  .swatch.on { border-color: transparent; }
+  .flag { color: var(--behind-lose); font-size: 11px; margin-left: 6px; }
+  .date { color: var(--muted); font-size: 13px; }
+
+  .splitsbar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; justify-content: space-between; }
+  .splitsbar h2 { min-width: 0; }
+  /* Never wider than the page (a phone's 375 px): what still does not fit
+     scrolls inside the table's own box. */
+  .tablewrap { max-width: 100%; overflow-x: auto; }
+  .splitsbar select { background: #000; border: 1px solid var(--line); padding: 3px 6px; }
+  .c-ahead-gain { color: var(--ahead-gain); }
+  .c-ahead-lose { color: var(--ahead-lose); }
+  .c-behind-gain { color: var(--behind-gain); }
+  .c-behind-lose { color: var(--behind-lose); }
+  .c-gold { color: var(--gold); }
+  /* A category's board (category.js): the podium's ranks in medal colours. */
+  table.board tr.p1 td:first-child { color: var(--gold); }
+  table.board tr.p2 td:first-child { color: #c0c0c0; }
+  table.board tr.p3 td:first-child { color: #cd7f32; }
+  /* A name breaks only where a word cannot fit; a phone drops the date and the rank when set. */
+  table.board td.name { overflow-wrap: break-word; }
+  @media (max-width: 560px) { table.board .wide { display: none; } }
+  .summary td { color: var(--muted); border-bottom: 0; }
+  .summary td.r { color: var(--white); }
+  @container (max-width: 560px) { .summary td.r { white-space: normal; overflow-wrap: anywhere; } }   /* a long runner name on a phone */
+
+  .btn {
+    display: inline-block; border: 1px solid var(--line); padding: 4px 10px; font-size: 12px; color: var(--muted);
+    border-radius: var(--radius); margin-top: 12px;
+  }
+  .btn:hover { border-color: var(--yellow); color: var(--yellow); }
+
+  /* --- admin ------------------------------------------------------------- */
+  .adminbar { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .signin { display: flex; gap: 10px; align-items: center; margin: 8px 0 12px; }
+  .signin .search { max-width: 320px; }
+  .actions { margin-top: 6px; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rowmsg { color: var(--muted); font-size: 12px; min-height: 0; }
+  .rowmsg:not(:empty) { margin-top: 4px; }
+  .chip.danger { border-color: var(--behind-lose); color: var(--behind-lose); }
+  .tag {
+    display: inline-block; margin-left: 8px; font-size: 11px; color: var(--muted);
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 0 6px;
+  }
+  .tag.mono { font-family: ui-monospace, Consolas, monospace; }
+  .tag.bad { color: var(--behind-lose); border-color: var(--behind-lose); }
+  .status-open { color: var(--white); }
+  .status-approved { color: var(--ahead-gain); }
+  .status-rejected { color: var(--muted); }
+
+  /* --- a run attempt (attempt.js) ---------------------------------------- */
+  .verdict { border: 1px solid var(--line); border-left: 4px solid var(--muted); background: var(--panel); padding: 14px 16px; margin: 18px 0; max-width: 70ch; }
+  .verdict p { margin: 4px 0 0; color: var(--white); }
+  .vhead { font-family: Anton, Impact, sans-serif; font-size: 28px; letter-spacing: .03em; text-transform: uppercase; line-height: 1.1; }
+  .vhead .mark { margin-right: .4em; }
+  .v-green { border-left-color: var(--ahead-gain); } .v-green .vhead { color: var(--ahead-gain); }
+  .v-amber { border-left-color: var(--yellow); } .v-amber .vhead { color: var(--yellow); }
+  .v-red { border-left-color: var(--behind-lose); } .v-red .vhead { color: var(--behind-lose); }
+  .v-running .vhead { color: var(--muted); }
+  table.facts th { text-align: left; font-weight: 500; color: var(--muted); padding-right: 16px; white-space: nowrap; vertical-align: top; }
+  /* A long value (the Game row's start-state hash) wraps inside the cell: the
+     global td is nowrap, which gave the table its own scrollbar (T-0751). */
+  table.facts td { color: var(--white); white-space: normal; overflow-wrap: anywhere; width: 100%; }
+  .findings { list-style: none; padding: 0; margin: 0; max-width: 80ch; }
+  .findings li { display: flex; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); color: var(--white); overflow-wrap: anywhere; }
+  .findings .mark { flex: none; width: 1.2em; text-align: center; font-weight: 600; }
+  .f-ok .mark, .f-green .mark, .f-allowed .mark, p.f-ok { color: var(--ahead-gain); }
+  .f-bad .mark, .f-red .mark, p.f-bad { color: var(--behind-lose); }
+  .f-pending .mark, .f-warn .mark, .f-amber .mark { color: var(--yellow); }
+  .partlist { margin: 6px 0 0; padding-left: 18px; color: var(--dim); font-size: 13px; }
+  .partlist li { padding: 2px 0; border: 0; display: list-item; }
+  .f-note .mark { color: var(--muted); }
+  .f-allowed > div, .f-note > div { color: var(--dim); }
+  .search.code { max-width: 170px; text-transform: uppercase; letter-spacing: .3em; font-family: ui-monospace, Consolas, monospace; font-size: 18px; }
+  .coderesult { margin-top: 10px; max-width: 70ch; overflow-wrap: anywhere; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  table.timeline tbody tr { cursor: default; }
+  table.timeline td { padding: 5px 6px; vertical-align: top; }
+  table.timeline tr[hidden] { display: none; }
+  details.raw { margin-top: 14px; }
+  details.raw summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  details.raw pre { background: var(--panel); border: 1px solid var(--line); padding: 10px; overflow-x: auto; font-size: 12px; color: var(--white); white-space: pre-wrap; overflow-wrap: anywhere; }
+  tr.detail td { background: #080808; white-space: normal; cursor: default; }
+  tr.detail:hover td { background: #080808; }
+  table.admin tbody tr { cursor: default; }
+  .foseg {
+    background: #000; border: 1px solid var(--line); padding: 10px; margin: 8px 0; color: var(--white);
+    font: 12px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 360px; overflow: auto;
+  }
+  td.mono { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  .made { border: 1px solid var(--yellow); padding: 10px 12px; margin: 4px 0 16px; color: var(--white); }
+  .made p { margin-bottom: 8px; }
+  .token { font: 13px ui-monospace, Consolas, monospace; color: var(--yellow); overflow-wrap: anywhere; user-select: all; }
+  .steps { padding-left: 20px; color: var(--white); font-size: 13px; }
+  .steps code, .subdetail code { color: var(--yellow); }
+
+  .about { max-width: 68ch; }
+  .about ol { padding-left: 20px; }
+  .about li { margin-bottom: 8px; }
+  .about code { color: var(--white); font-size: 13px; }
+
+  /* Admin: a run category's editor (run mode phase 4). */
+  .catform { display: grid; gap: 10px; max-width: 720px; padding: 6px 0; }
+  .catform h3 { margin: 10px 0 0; font-size: 14px; }
+  .catform .field { display: grid; gap: 4px; }
+  .catform .field > span:first-child { color: var(--muted); font-size: 12px; }
+  .catform select, .catform textarea { background: #000; border: 1px solid var(--line); padding: 4px 6px; color: inherit; font: inherit; width: 100%; max-width: 100%; box-sizing: border-box; }
+  .catform textarea { font-size: 13px; resize: vertical; }
+  .catform .check { display: flex; gap: 8px; align-items: flex-start; }
+  .catform td select { width: auto; }
+  /* The Bot tab's channels: server > category > channel, like Discord's sidebar (T-0231). */
+  .chgroups { display: grid; gap: 6px; }
+  .chserver > summary { cursor: pointer; color: var(--white); font-weight: 600; }
+  .chcat { margin: 2px 0 2px 14px; display: grid; gap: 2px; }
+  .chcat > summary { cursor: pointer; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .chcat > .check { margin-left: 14px; }
+  div.chcat > .check { margin-left: 0; }
+  /* Discord's unsaved-changes bar (Bot tab, Categories): pinned to the bottom while a form differs
+     from what was saved; it shakes and turns red when leaving is refused. */
+  .hasbar { padding-bottom: 96px; }   /* room under the last field for the bar */
+  .unsaved {
+    position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 10;
+    width: min(720px, calc(100% - 32px)); display: flex; flex-wrap: wrap; gap: 8px 16px;
+    align-items: center; justify-content: space-between;
+    background: var(--panel); border: 1px solid var(--yellow); border-radius: var(--radius);
+    padding: 10px 14px; color: var(--white); box-shadow: 0 4px 18px rgba(0, 0, 0, .6);
+  }
+  .unsaved[hidden] { display: none; }
+  .unsaved.warn { border-color: var(--behind-lose); background: #2a0d0c; animation: unsaved-shake .4s; }
+  @media (prefers-reduced-motion: reduce) { .unsaved.warn { animation: none; } }
+  .cappicker { display: grid; gap: 6px; }
+  .caprows { display: grid; gap: 4px; }
+  .caprow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .caprow .name { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
+  .caprow .tag { margin-left: 6px; }
+  .search.capnum { width: 90px; flex: 0 0 auto; }
+  .capsearch { position: relative; max-width: 360px; }
+  .capsearch .search { width: 100%; box-sizing: border-box; }
+  .caphints { display: grid; }
+  .caphint { text-align: left; background: #000; color: inherit; font: inherit; border: 1px solid var(--line); border-top: none; padding: 5px 8px; cursor: pointer; }
+  .caphint.on, .caphint:hover { border-color: var(--yellow); color: var(--yellow); }
+  .srcdiff { border: 1px solid var(--behind-lose); padding: 8px 10px; }
+  .srcdiff .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .srcdiff pre { white-space: pre-wrap; font-size: 12px; margin: 4px 0 0; }
+
+  /* --- /compare: two YouTube runs side by side (compare.js) ------------- */
+  .cmpbar { background: var(--bg); padding: 10px 0; border-bottom: 1px solid var(--line); margin-top: 12px; }
+  /* Kept in view while scrolling, where it is one line (on a phone it would cover the video). */
+  @media (min-width: 760px) { .cmpbar { position: sticky; top: 0; z-index: 2; } }
+  .cmpbar .btnrow { align-items: center; }
+  .cmpskip { margin-top: 6px; }
+  .cmpscrub { flex: 1 1 200px; min-width: 120px; accent-color: var(--white); }
+  .cmpscrubtext { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cmpbar select { background: #000; border: 1px solid var(--line); padding: 3px 4px; max-width: 14em; }
+  .k { color: var(--muted); font-size: 12px; }
+  .cmpgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 12px; }
+  @media (min-width: 760px) { .cmpgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .cmpside { display: grid; gap: 8px; align-content: start; min-width: 0; }
+  .cmphead { margin: 8px 0 0; }
+  .cmpurl { display: flex; gap: 8px; align-items: center; }
+  .cmpurl .search { max-width: none; flex: 1; min-width: 0; }
+  .search.cmplabel { max-width: 240px; }
+  .cmpvideo { position: relative; aspect-ratio: 16 / 9; background: #050505; border: 1px solid var(--line); }
+  .cmpvideo iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .cmpempty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; text-align: center; padding: 8px; }
+  .cmprow { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+  .search.cmpnum { width: 80px; display: inline-block; }
+  .cmpsteps { display: flex; flex-wrap: wrap; gap: 4px; }
+  .cmpsteps .chip { min-width: 3.4em; font-variant-numeric: tabular-nums; }
+  .cmpclock { color: var(--white); font-variant-numeric: tabular-nums; font-size: 13px; white-space: pre-wrap; min-height: 1.5em; }
+  .cmprun { font-family: Anton, Impact, sans-serif; font-size: 22px; letter-spacing: .03em; font-variant-numeric: tabular-nums; min-height: 1.4em; }
+  .cmppoint { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+  .cmppoint .k { min-width: 3.2em; }
+  .cmpval { color: var(--white); font-variant-numeric: tabular-nums; min-width: 6.5em; }
+  .chip.small { padding: 1px 6px; font-size: 11px; }
+  .muted { color: var(--muted); }
+  table.cmptable tbody tr { cursor: default; }
+  table.cmptable tbody tr:hover td { background: transparent; }
+  table.cmptable td { vertical-align: top; }
+  table.cmptable td.name { min-width: 9em; }
+  .cmpname { display: flex; gap: 6px; align-items: center; }
+  .cmpname .search { max-width: none; flex: 1; min-width: 5em; padding: 2px 0; }
+  .cmpcell { display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
+  .cmptime { color: var(--white); font-size: 15px; font-variant-numeric: tabular-nums; }
+  .cmptime.c-behind-lose { color: var(--behind-lose); }
+  .cmpcum { color: var(--muted); font-size: 12px; }
+  @media (max-width: 560px) {
+    .cmpcell { flex-wrap: wrap; gap: 4px; }
+    .cmpcell .cmptime { flex-basis: 100%; text-align: right; }
+    table.cmptable td.name { min-width: 6em; }
+    table.cmptable td, table.cmptable th { padding-left: 4px; padding-right: 4px; }
+  }
+  .note.small { font-size: 12px; margin-top: 16px; }
+  .official .recent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 0 8px 12px; }
+  .official > section > .chip { margin: 4px 0 8px; }
+
+  /* admin Performance tab (T-0953): the first column keeps its words; the table scrolls inside its wrap */
+  table.admin.perf td:first-child { white-space: nowrap; }
+}
+@keyframes unsaved-shake {
+  0%, 100% { transform: translateX(-50%); }
+  20%, 60% { transform: translateX(calc(-50% - 8px)); }
+  40%, 80% { transform: translateX(calc(-50% + 8px)); }
+}

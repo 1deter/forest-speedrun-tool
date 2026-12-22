@@ -7,6 +7,8 @@
 // Uses el / time / date / show / loading from app.js.
 "use strict";
 
+pages.admin = { old: true, open: parts => adminPage(parts[1]) };
+
 const ADMIN_KEY = "forest-admin-token";
 function adminToken() { try { return localStorage.getItem(ADMIN_KEY) || ""; } catch { return ""; } }
 function setAdminToken(t) { try { if (t) localStorage.setItem(ADMIN_KEY, t); else localStorage.removeItem(ADMIN_KEY); } catch { } }
@@ -42,7 +44,7 @@ function confirmButton(label, armedLabel, action) {
 }
 
 async function adminPage(tab) {
-  document.title = "Admin · Forest Practice Runs";
+  pageTitle("Admin");
   if (!adminToken()) return adminSignIn("");
   loading();
   let me;

@@ -9,13 +9,14 @@
 // Uses el / time / date / api / show / loading from app.js.
 "use strict";
 
+pages.category = { tab: "runs", old: true, open: parts => parts[1] ? categoryPage(parts[1]) : notFound() };
+
 const BOARD_VIEWS = [["top", "Top times"], ["recent", "Recent"]];
 /// The game's difficulty names (Data/PlaneSites.Difficulties) as runners say them.
 const DIFFICULTY_NAMES = { Peaceful: "Peaceful", Normal: "Normal", Hard: "Hard" };
 const VERDICT_NAMES = { green: "", approved: "approved by a moderator", amber: "not verified", red: "not valid" };
 
 async function categoryPage(id) {
-  document.title = "Run category · Forest Practice Runs";
   loading();
   const q = new URLSearchParams(location.search);
   const want = { difficulty: q.get("difficulty") || "", view: q.get("view") || "top", runner: q.get("runner") || "" };
@@ -25,11 +26,8 @@ async function categoryPage(id) {
     for (const k in want) if (want[k]) qs.set(k, want[k]);
     qs.set("speedrun", "1");   // speedrun.com's rows (only the top view of the whole category has them)
     b = await api("/categories/" + encodeURIComponent(id) + "/board?" + qs);
-  } catch (e) {
-    show(el("h1", null, "Run category"), el("p", { class: "empty" }, "No such board: the category is not published, or the link is wrong."));
-    return;
-  }
-  document.title = b.name + " · Forest Practice Runs";
+  } catch (e) { return e.status === 404 ? notFound() : failed(e); }   // also a category not published
+  pageTitle(b.name);
 
   /// The page's own address for another pick (the board reloads with it).
   const link = change => {
