@@ -1916,8 +1916,10 @@ cannibals only; pale, painted, leader and a moving female are not checked.
   `event:/physics/wood/wood_small_break` plays, and the keeper's restore
   puts the panel back (5 of 5). **36 panels are not in
   `CoopWoodPlanks.Planks`** (`CIE_Props/CIE_LowerRoom/Plank2 ...`, around
-  (-1297, -181, 1225)): the keeper only walks that list, so one of those
-  stayed broken (T-1080). Other breakables loaded at that spot:
+  (-1297, -181, 1225)): the keeper only walked that list, so one of those
+  stayed broken. Since T-1090 the keeper finds them by one scan of the
+  loaded scene (at each capture, and once per scene for a restore from a
+  file) and keeps them like the others; not yet seen in game. Other breakables loaded at that spot:
   `BreakCrate` (171), `BreakStoneSimple` (81, broken by `Explosion`).
 
 - **The boss and her babies (step 7, relayed by the coordinator
@@ -3051,7 +3053,8 @@ syncs broken ones through `CoopWeatherProxy.BreakableWallsChanged`, a
 maks: axe clips wore a panel down over restores until it broke), and a
 destroyed scene object cannot come back through the serializer.
 `Game/PanelKeeper`: the capture writes every live panel's health by
-position (`panels` header); while armed a prefix on `CutDown` copies the
+position (`panels` header; the 36 panels the list leaves out too, T-1090,
+*A cannibal as a replay sees it*); while armed a prefix on `CutDown` copies the
 intact panel under an inactive holder (so the copy does not wake) before
 the game breaks it; an in-place restore sets the health back and moves a
 kept copy into place (and into `Planks`), deleting the flying pieces. A

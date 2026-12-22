@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-302 prefixes from 1454 log calls.
+302 prefixes from 1456 log calls.
 
 ## `ActionRecorder`
 
@@ -1578,7 +1578,9 @@ Written by PanelKeeper.cs; info / warning.
 
 - warning `PanelKeeper: <Status>` (x2)
 - info `PanelKeeper: <Status>.`
+- info `PanelKeeper: <UnlistedPanels.Count> panel(s) outside the game's own list are kept too.`
 - warning `PanelKeeper: keeping a panel failed: <ex.Message>`
+- warning `PanelKeeper: looking for unlisted panels failed: <ex.Message>`
 - info `PanelKeeper: panel <k.Key> broke; kept for a restore (<KeptList.Count> kept).`
 
 ## `PassengerManifest bound`

@@ -2598,7 +2598,7 @@ cannibal as a replay sees it*) and what they changed:**
 - A copy from the pool's prefab works with nothing left on it, and
   `CutDown` from outside breaks, sounds and is put back by `PanelKeeper`:
   both parts of the plan stand. 36 panels the game leaves out of its list
-  are not put back by the keeper (T-1080, its own fix); their breaks are
+  are not put back by the keeper (T-1090, its own fix); their breaks are
   recorded by place with index -1.
 
 **The boss on the PC (2026-12-22, step 7; the coordinator's relay, the
