@@ -1,0 +1,8 @@
+[segment]
+id       = zzt153
+name     = zz title watch
+category = zz
+spawn    = 428.00 78.48 -4.00 90.00 0.00
+start    = event first-input
+end      = zone 446.00 79.00 -4.00 5.00
+split    = Finish
