@@ -56,7 +56,7 @@ looked through), which never reaches FMOD.
 |---|---|---|
 | Emitters (fires, fuse, water, anything on a prefab) | `FMOD_StudioEventEmitter`: starts on enable (`startEventOnAwake`), stops in `OnDisable`; follows its transform | `time`, `wind` each frame; `SetVolume` |
 | Burning weapon | emitter on `_weaponFire` (see `lights.md`) | `SetVolume` = the flame's scale |
-| Burning cannibal / animal | `EnemyHealth` / `animalHealth` `StartOnFireEvent`, `StopOnFireEvent` | cannibal: `HealthPercentage` |
+| Burning cannibal / animal | `EnemyHealth` / `animalHealth` `StartOnFireEvent`, `StopOnFireEvent` | `HealthPercentage`; enemies: only a doused creepy starts it (`enemies.md` A12) |
 | Dying (low health) | `PlayerStats.DyingEventInstance`, started once at set-up and left running | `Health` |
 | Rebreather, drowning | `PlayerStats` instances | depth |
 | Under water | `WaterViz.UnderwaterInstance` | depth; `stop` = 1 ends it |
