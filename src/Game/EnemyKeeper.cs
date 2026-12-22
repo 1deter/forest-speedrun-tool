@@ -626,9 +626,16 @@ namespace ForestOverlay.Game
         private static readonly List<float> _placingSince = new List<float>();
         private static int _placingSeq;
 
+        /// The step still running has its members on their spots already (a
+        /// Rebuild past its placement: what is left is a sleeper's fix-up
+        /// and the setup hold's window). Who stops time for the first move
+        /// (T-1179) need not wait for the rest.
+        public static bool MembersPlaced;
+
         /// Returns the step's token for PlacingEnd.
         public static int PlacingBegin()
         {
+            MembersPlaced = false;
             _placingIds.Add(++_placingSeq);
             _placingSince.Add(Time.realtimeSinceStartup);
             return _placingSeq;
@@ -892,6 +899,7 @@ namespace ForestOverlay.Game
             }
 
             PlacedAt = Time.realtimeSinceStartup;
+            MembersPlaced = true;
 
             // After the game's own initWakeUp (5 s after enable): a sleeper
             // may have walked off before it fell asleep; one asleep stays
@@ -900,7 +908,9 @@ namespace ForestOverlay.Game
             int slept = 0, ordered = 0;
             if (sleepers.Count > 0)
             {
-                yield return new WaitForSecondsRealtime(4.5f);
+                // 4.5 s in which time ran: the wake-up is the game's, in game time (T-1179).
+                float sleepFrom = Core.RanClock.Now;
+                while (Core.RanClock.Now - sleepFrom < 4.5f) yield return null;
                 for (int i = 0; i < sleepers.Count; i++)
                 {
                     GameObject go = sleepers[i].Go;

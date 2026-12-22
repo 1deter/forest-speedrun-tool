@@ -96,7 +96,7 @@ namespace ForestOverlay.Modules
         private void HoldWorldStill()
         {
             // Not in the hold's first two frames: the restore starts its late jobs right after it began the hold.
-            bool restoring = Time.frameCount - _holdFrom < 2 || EnemyKeeper.Restoring || (_savestates != null && (_savestates.Busy || _savestates.Settling));
+            bool restoring = Time.frameCount - _holdFrom < 2 || (EnemyKeeper.Restoring && !EnemyKeeper.MembersPlaced) || (_savestates != null && (_savestates.Busy || _savestates.Settling));
             RestartHold.World step = RestartHold.WorldStep(HoldFreezesWorld, restoring, MenuClose.PauseMenuOpen(), _worldStill, Time.timeScale);
             if (step == RestartHold.World.Release) { ReleaseWorld(); return; }
             if (step != RestartHold.World.Stop) return;
