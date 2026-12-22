@@ -313,20 +313,25 @@ namespace ForestOverlay.Game
         // inactive holder and are not found), at each capture and at the
         // first restore after any scene loaded or unloaded (a cave's props
         // stream in and out with the cave: the panels found before are
-        // gone, new ones stand there); a quick load with no scene change
-        // since walks the cached ones.
+        // gone, new ones stand there); a quick load with no such change
+        // since walks the cached ones. The two surface scenes a quick load
+        // itself reloads (greebles, story spots: StreamedScenes.KeepsLookups)
+        // do not count - else every surface quick load would scan again
+        // (a walk of the main scene is 20-25 ms, game-notes). That neither
+        // holds a panel is taken from what they are (the 36 are a cave's
+        // props, CIE_Props), not read in game.
         private static readonly List<Component> UnlistedPanels = new List<Component>();
         private static bool _unlistedScanned;
         private static bool _sceneHooks;
 
         private static void OnSceneLoaded(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode m)
         {
-            _unlistedScanned = false;
+            if (!StreamedScenes.KeepsLookups(s.name)) _unlistedScanned = false;
         }
 
         private static void OnSceneUnloaded(UnityEngine.SceneManagement.Scene s)
         {
-            _unlistedScanned = false;
+            if (!StreamedScenes.KeepsLookups(s.name)) _unlistedScanned = false;
         }
 
         private static List<Component> Unlisted(Array planks)
