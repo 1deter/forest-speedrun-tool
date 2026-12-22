@@ -16,4 +16,9 @@ Nothing here was proved live.
 | | missing kinds, A10 to A12 (cannibal actions, sounds, effects) | not started |
 | `world-3-clock-weather.md` | T-1210 block 3: clock, weather, sway, clouds, birds' time | done (IL) |
 | `world-1-trees-pickups.md` | T-1210 block 1: trees, bushes, pickups | done (IL) |
-| | T-1210 blocks 2, 5, 4, 6 | not started |
+| `world-2-doors-devices.md` | T-1210 block 2: doors, elevators, crates, endgame | part done, its *Still open* list is next |
+| | T-1210 blocks 5, 4, 6 | not started |
+
+Reading tip: the old UnityScript classes (`TurnOffLeaves`, `SuitCase`, `Berry`,
+`BreakWood` and more) are in `Assembly-UnityScript.dll`; a search of
+`Assembly-CSharp` alone misses them.
