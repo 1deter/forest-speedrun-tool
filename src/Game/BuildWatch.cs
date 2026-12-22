@@ -34,7 +34,20 @@ namespace ForestOverlay.Game
     // The box: every active MeshFilter under the blueprint, its mesh
     // bounds' corners turned into the blueprint's own frame (unscaled),
     // capped at 400 meshes; none (or something absurd) = a default box per
-    // kind (Data/ReplayMarks.DefaultSize). Once per placement - not a
+    // kind (Data/ReplayMarks.DefaultSize).
+    //
+    // The logs of a wall, floor, fence or stairs (T-0972; IL 2026-12-22,
+    // Game/BuildingPieceReader): none of them is under the blueprint yet when
+    // it is placed, nor on the finished building when it is made.
+    //   Placed: a floor and the like is recorded PlacedDelay frames later. A
+    //     wall's blueprint (WallArchitect) is not recorded at all: the frame
+    //     after, the game splits it into pieces, each with its own
+    //     Craft_Structure; each is recorded as it makes its logs
+    //     (CreateStructure, two frames after placing).
+    //   Built: the same CreateStructure, one frame after Build, on a building
+    //     standing where Build just recorded one. That test also leaves out a
+    //     loaded save's and a repaired one.
+    // Once per placement - not a
     // per-frame cost. One `Replay:` log line per structure.
     // ------------------------------------------------------------------
     public static class BuildWatch
@@ -52,6 +65,26 @@ namespace ForestOverlay.Game
         private const int MaxPending = 100;
         private const int MaxMeshes = 400;
         private const float MaxSize = 200f;
+
+        // Frames after placing until a floor's logs are under it (two, IL; one more to be sure).
+        private const int PlacedDelay = 3;
+        // Frames in which a wall's pieces, and a finished building's logs, are waited for.
+        private const int WaitFrames = 10;
+        // All of a run's logs: about 200 KB of its file. The rest keep boxes.
+        private const int MaxRunPieces = 6000;
+
+        private sealed class Waiting
+        {
+            public GameObject Ghost;       // placed: the blueprint
+            public Vector3 P, Euler;       // built: where it was recorded
+            public string Kind;
+            public BuildingPieces Pieces;
+            public int Frame;
+        }
+        private static readonly List<Waiting> _placed = new List<Waiting>(), _built = new List<Waiting>(), _drawn = new List<Waiting>();
+        private static readonly List<Type> _single = new List<Type>(), _pieces = new List<Type>();
+        private static Type _wall;
+        private static int _wallFrame = -1000, _runPieces;
 
         private static Harmony _harmony;
         private static ManualLogSource _log;
@@ -93,6 +126,11 @@ namespace ForestOverlay.Game
                     watching.Add("structures finished");
                 }
                 else missing.Add("structures finished (Craft_Structure.Build)");
+
+                _wall = GameBridge.FindGameType(BuildingPieceReader.Namespace + "WallArchitect");
+                int logs = PatchPieces(BuildingPieceReader.WallPieces, _pieces) + PatchPieces(BuildingPieceReader.Single, _single);
+                if (logs > 0) watching.Add("the logs of " + logs + " kinds");
+                else missing.Add("the logs of walls and floors (CreateStructure)");
             }
             catch (Exception e)
             {
@@ -101,6 +139,24 @@ namespace ForestOverlay.Game
             Status = (watching.Count > 0 ? "watching " + string.Join(", ", watching.ToArray()) : "watching nothing") +
                      (missing.Count > 0 ? "; not found: " + string.Join(", ", missing.ToArray()) : "");
             log.LogInfo("Replay buildings: " + Status + ".");
+        }
+
+        // CreateStructure(bool) on each class that declares its own.
+        private static int PatchPieces(string[] names, List<Type> found)
+        {
+            int n = 0;
+            for (int i = 0; i < names.Length; i++)
+            {
+                Type t = GameBridge.FindGameType(BuildingPieceReader.Namespace + names[i]);
+                if (t == null) continue;
+                found.Add(t);
+                MethodInfo m = t.GetMethod("CreateStructure", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly,
+                                           null, new[] { typeof(bool) }, null);
+                if (m == null || m.IsAbstract) continue;
+                try { _harmony.Patch(m, postfix: Hook("PiecesPostfix")); n++; }
+                catch (Exception) { }
+            }
+            return n;
         }
 
         private static HarmonyMethod Hook(string name)
@@ -118,8 +174,40 @@ namespace ForestOverlay.Game
         /// A new run: nothing carries over.
         public static void Reset()
         {
-            Pending.Clear();
+            Forget();
             Seen.Clear();
+            _drawn.Clear();
+            _runPieces = 0;
+        }
+
+        /// Nothing records any more: what was still waited for is dropped.
+        public static void Forget()
+        {
+            Pending.Clear();
+            _placed.Clear();
+            _built.Clear();
+            _wallFrame = -1000;
+        }
+
+        /// Every frame while something records: the blueprints whose logs are
+        /// under them by now.
+        public static void Tick()
+        {
+            if (_placed.Count == 0 && _built.Count == 0) return;
+            try { Flush(Time.frameCount - PlacedDelay); }
+            catch (Exception) { _placed.Clear(); }
+            for (int i = _built.Count - 1; i >= 0; i--)
+                if (Time.frameCount - _built[i].Frame > WaitFrames) _built.RemoveAt(i);
+        }
+
+        private static void Flush(int upToFrame)
+        {
+            while (_placed.Count > 0 && _placed[0].Frame <= upToFrame)
+            {
+                Waiting w = _placed[0];
+                _placed.RemoveAt(0);
+                if (w.Ghost != null) Add(w.Ghost, w.Kind, RunBuilding.Placed, true);
+            }
         }
 
         // --- prefixes: read-only, never throw into the game ---------------------
@@ -140,7 +228,15 @@ namespace ForestOverlay.Game
                     object t = _blueprintType.GetValue(bp);
                     if (t != null && Convert.ToInt32(t) != 0) kind = t.ToString();
                 }
-                Add(ghost, kind, RunBuilding.Placed);
+                if (_wall != null && ghost.GetComponent(_wall) != null) { _wallFrame = Time.frameCount; return; }
+                if (Laid(ghost))
+                {
+                    Waiting w = new Waiting();
+                    w.Ghost = ghost; w.Kind = kind; w.Frame = Time.frameCount;
+                    _placed.Add(w);
+                    return;
+                }
+                Add(ghost, kind, RunBuilding.Placed, false);
             }
             catch (Exception) { }
         }
@@ -158,12 +254,78 @@ namespace ForestOverlay.Game
                 string kind = null;
                 object t = _craftType != null ? _craftType.GetValue(__instance) : null;
                 if (t != null && Convert.ToInt32(t) != 0) kind = t.ToString();
-                Add(ghost, kind, RunBuilding.Built);
+                Flush(int.MaxValue);   // built at once: its blueprint comes before it
+                Add(ghost, kind, RunBuilding.Built, false);
             }
             catch (Exception) { }
         }
 
-        private static void Add(GameObject ghost, string kind, string state)
+        /// Its logs are laid out from points (a floor, stairs, a piece of a wall).
+        private static bool Laid(GameObject ghost)
+        {
+            return Has(ghost, _single) || Has(ghost, _pieces);
+        }
+
+        private static bool Has(GameObject ghost, List<Type> types)
+        {
+            for (int i = 0; i < types.Count; i++) if (ghost.GetComponentInChildren(types[i]) != null) return true;
+            return false;
+        }
+
+        // After CreateStructure(bool isRepair): the logs are there.
+        private static void PiecesPostfix(object __instance, bool __0)
+        {
+            if (!Recording || __0) return;
+            try
+            {
+                Component c = __instance as Component;
+                if (c == null) return;
+                Transform t = c.transform;
+                // The finished building Build recorded here a frame ago.
+                for (int i = 0; i < _built.Count; i++)
+                {
+                    Waiting w = _built[i];
+                    if (Time.frameCount == w.Frame || (t.position - w.P).sqrMagnitude > 0.0025f) continue;
+                    if (!IsBuilt(c)) break;
+                    _built.RemoveAt(i);
+                    if (!ReadPieces(t, w)) return;
+                    // One model shows both, and the finished one is right for it.
+                    for (int k = _drawn.Count - 1; k >= 0; k--)
+                        if (_drawn[k].Kind == w.Kind && (_drawn[k].P - w.P).sqrMagnitude <= ReplayMarks.SamePlace * ReplayMarks.SamePlace)
+                        {
+                            _runPieces -= _drawn[k].Pieces.Items.Count;
+                            _drawn[k].Pieces.Clear();
+                            _drawn.RemoveAt(k);
+                            break;
+                        }
+                    return;
+                }
+                // A piece of the wall placed just now.
+                if (Time.frameCount - _wallFrame <= WaitFrames && _pieces.Contains(c.GetType()) && !IsBuilt(c) && Pending.Count < MaxPending) Add(c.gameObject, null, RunBuilding.Placed, true);
+            }
+            catch (Exception) { }
+        }
+
+        private static bool ReadPieces(Transform root, Waiting w)
+        {
+            if (!BuildingPieceReader.Read(root, w.P, Quaternion.Euler(w.Euler), w.Pieces)) return false;
+            if (_runPieces + w.Pieces.Items.Count > MaxRunPieces) { w.Pieces.Clear(); return false; }
+            _runPieces += w.Pieces.Items.Count;
+            return true;
+        }
+
+        // WasBuilt (ICoopStructure's, or the class's own property), else the field.
+        private static bool IsBuilt(Component c)
+        {
+            const BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            PropertyInfo p = c.GetType().GetProperty("WasBuilt", inst);
+            if (p != null) return (bool)p.GetValue(c, null);
+            FieldInfo f = c.GetType().GetField("_wasBuilt", inst);
+            return f != null && (bool)f.GetValue(c);
+        }
+
+        // `logs`: a blueprint's are under it now. A finished one's come later (PiecesPostfix).
+        private static void Add(GameObject ghost, string kind, string state, bool logs)
         {
             int key = ghost.GetInstanceID() * 2 + (state == RunBuilding.Built ? 1 : 0);
             if (!Seen.Add(key)) return;
@@ -182,10 +344,19 @@ namespace ForestOverlay.Game
                 b.Size = ReplayMarks.DefaultSize(kind);
                 b.Center = new Vector3(0f, b.Size.y * 0.5f, 0f);
             }
+            Waiting w = null;
+            if (logs || (state == RunBuilding.Built && Laid(ghost)))
+            {
+                w = new Waiting();
+                w.P = b.P; w.Euler = b.Euler; w.Kind = kind; w.Frame = Time.frameCount;
+                b.Pieces = w.Pieces = new BuildingPieces();
+                if (!logs) _built.Add(w);
+                else if (ReadPieces(ghost.transform, w)) _drawn.Add(w);
+            }
             Pending.Add(b);
             if (_log != null)
                 _log.LogInfo("Replay: " + kind + " " + state + " at " + b.P.ToString("F1") + ", yaw " + b.Euler.y.ToString("F0") +
-                             ", box " + b.Size.ToString("F1") + (measured ? " from " + meshes + " mesh(es)" : " (default size)") + ".");
+                             ", box " + b.Size.ToString("F1") + (measured ? " from " + meshes + " mesh(es)" : " (default size)") + (logs ? ", " + b.Pieces.Items.Count + " logs" : "") + ".");
         }
 
         // "Ghost_LogCabin(Clone)" -> "LogCabin".

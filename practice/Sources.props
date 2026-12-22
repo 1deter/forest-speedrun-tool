@@ -70,6 +70,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/PickupKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerHold.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PlayerKeep.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/BuildingPieceReader.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayBuildings.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayDraw.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SampleHouses.cs" />

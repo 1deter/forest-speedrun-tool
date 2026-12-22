@@ -141,7 +141,7 @@ namespace ForestOverlay.Data
         }
 
         /// "Ex_WallChunk", "Ex_StickFenceChunk": one piece of a wall, as the game names it.
-        public static bool IsWallPiece(string kind)
+        private static bool IsWallPiece(string kind)
         {
             return kind != null && kind.StartsWith("Ex_", StringComparison.Ordinal) && kind.EndsWith("Chunk", StringComparison.Ordinal);
         }

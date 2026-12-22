@@ -2456,10 +2456,12 @@ The game's own models instead of wire boxes; all open to change:
 - **In the live world all of them have the blueprint look**: a solid cabin with
   no walls to bump into would pass for a real one.
 - **Fires are unlit**, lamps too: a run does not record which were lit.
-- **23 kinds keep the box** (walls, floors, stairs, fences, docks, roofs,
-  foundations): the game draws them from points a run does not record. So do
-  the extra parts the player drew on a crane, a zipline or a cabin's
-  foundation: only the fixed part shows.
+- **Walls, floors, stairs, fences, docks, roofs and foundations** have no
+  model to copy. New runs record their logs one by one (T-0972) rather than
+  the points the game lays them out from: it turns each log at random, and
+  running its code again in a replay would add colliders and roofs to the
+  world. A run from before that keeps their boxes, and shows only the fixed
+  part of a crane, a zipline or a cabin on a foundation.
 - **Made all at once** when a replay starts or between runs, never in a run;
   a comparison swapped in the middle of one keeps boxes until it ends.
 - **Views' preview** shows the game's log cabin and a shelter blueprint (plain

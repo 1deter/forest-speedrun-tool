@@ -1059,8 +1059,33 @@ prefix on `ClearReferences` that sees `_currentGhost` with an active
 sets `_type` = None, then instantiates `Built` at `_ghost`'s position /
 rotation (`_ghost` null = the `Craft_Structure`'s parent) and destroys the
 ghost in `DelayedDestroy` - a prefix reads `_type` / `_ghost` first.
-Unchecked: the walls' chain placement (`WallArchitect`, `MultiPlaceAction`)
-and the multiplayer branches (`PlaceFoundationEx` / `PlaceConstruction`).
+In multiplayer a blueprint other than a wall is placed without its
+`Trigger` switched on (`PlaceGhostRoutine` 0481 -> 0571), so it is not seen.
+
+**Walls, floors and the like (IL, 2026-12-22, T-0972; not yet seen live).**
+`TheForest.Buildings.Creation.*Architect` lay logs out in
+`CreateStructure(bool isRepair)`, one `Instantiate` per log from the class's
+own `_logPrefab` / `_logPrefabs` / `_stiltPrefab` or a `Prefabs.Instance`
+field, with random log rotations, stretched (mostly along z) and some nested;
+meshes are never replaced, only blueprints change materials.
+- **Finished**: `Build` in frame N, `CreateStructure(false)` in N+1; the logs
+  are then under the building's transform. It also runs for a loaded save
+  and, with true, for a repair.
+- **A placed wall / fence / path** (`WallArchitect` and its subclasses):
+  `OnPlaced` makes one `*ChunkArchitect` object per segment a frame later,
+  each with its own `Craft_Structure` (`_type` None); each runs
+  `CreateStructure(false)` a frame after that, the logs under itself. The
+  first blueprint goes 4 frames later. A door or window put in respawns the
+  logs without `CreateStructure`.
+- **Other placed ones**: at `ClearReferences` the logs are in a separate
+  root (`_floorRoot`, `_roofRoot`, `_stairsRoot` ...), moved under the
+  blueprint one frame later (floor, roof, stairs, dock, coaster, zipline) or
+  two (garden, crane, foundation).
+- The finished prefab is `Craft_Structure.Built`; a wall's is behind
+  `WallArchitect._chunkArchitectPrefab`. `WasBuilt` is a property (no field
+  on the zipline). `Craft_Structure.Build` is the only way to finish, except
+  a repair (`BuildingHealth.RespawnBuilding`).
+- Far away, plain walls switch to `WallChunkLods` meshes.
 
 ### Nature guide — `TheForest.Player.TickOffSystem`
 

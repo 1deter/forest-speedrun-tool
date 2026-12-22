@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-301 prefixes from 1450 log calls.
+301 prefixes from 1453 log calls.
 
 ## `ActionRecorder`
 
@@ -2034,11 +2034,14 @@ Written by RenderProbe.cs; info.
 ## `Replay`
 
 Meaning: A building placed or finished during a timed run, for the replay's schematics.
-Written by BuildWatch.cs, ReplayBuildings.cs, PracticeRunModule.Replay.cs; info.
+Written by BuildWatch.cs, ReplayBuildings.cs, PracticeRunModule.Replay.cs; info / warning.
 
 - info `Replay: <kind> <state> at <..>, yaw <..>, box <..>.`
+- info `Replay: <index.Count> building meshes looked up in <..> ms.`
 - info `Replay: <kind> keeps its box (<why>).`
-- info `Replay: <want> building(s), <_models.Count> as models (<copied> copied now, <parts> parts), <boxes> as boxes, blueprints in <..>, <..> ms.`
+- warning `Replay: <missing.Count> mesh(es) of a building's pieces are not in the game, the first <..>.`
+- info `Replay: <want> building(s), <_models.Count> as models (<copied> copied now, <assembled> from their logs, <parts> parts), <boxes> as boxes, blueprints in <..>, <..> ms.`
+- warning `Replay: the building meshes could not be read (<..> <ex.Message>); walls keep their boxes.`
 - info `Replay: buildings stay boxes for now (<why>).`
 
 ## `Replay buildings`

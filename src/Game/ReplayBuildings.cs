@@ -16,9 +16,10 @@ namespace ForestOverlay.Game
     // .Constructions._blueprints holds one BuildingBlueprint per kind: _type
     // (the name a run records) and _builtPrefab, what the game puts at the
     // blueprint's place and rotation when it is finished. 106 of 129 kinds
-    // have a model there. The other 23 (walls, floors, stairs, fences, docks:
-    // the game draws them from the points the player set, which a run does
-    // not record) keep their box (Game/ReplayDraw).
+    // have a model there. The other 23 (walls, floors, stairs, fences, docks)
+    // are laid out log by log: a run records the logs (Data/BuildingPieces,
+    // T-0972), and they are put together again here from the game's meshes. A
+    // run from before that keeps their box (Game/ReplayDraw).
     //
     // A copy is made as the figure's is (Game/ArmsReplica): under an inactive
     // holder, so no script of it ever wakes, then stripped to what draws. Its
@@ -41,10 +42,8 @@ namespace ForestOverlay.Game
             why = null;
             try
             {
-                object prefabs = Instance();
-                if (prefabs == null) { why = "no game loaded"; return null; }
-                object constructions = Member(prefabs.GetType(), prefabs, "Constructions");
-                IList list = constructions == null ? null : Member(constructions.GetType(), constructions, "_blueprints") as IList;
+                if (Instance() == null) { why = "no game loaded"; return null; }
+                IList list = Blueprints();
                 if (list == null) { why = "Constructions._blueprints not found"; return null; }
                 Dictionary<string, GameObject> found = new Dictionary<string, GameObject>();
                 for (int i = 0; i < list.Count; i++)
@@ -61,6 +60,47 @@ namespace ForestOverlay.Game
             catch (Exception ex) { why = ex.GetType().Name + " " + ex.Message; return null; }
         }
 
+        private static IList Blueprints()
+        {
+            object prefabs = Instance();
+            object constructions = prefabs == null ? null : Member(prefabs.GetType(), prefabs, "Constructions");
+            return constructions == null ? null : Member(constructions.GetType(), constructions, "_blueprints") as IList;
+        }
+
+        /// Every finished building's prefab and every blueprint's. A wall, a
+        /// roof and a foundation have their finished one only in the
+        /// blueprint's Craft_Structure (IL 2026-12-22).
+        public static void All(List<GameObject> built, List<GameObject> ghosts)
+        {
+            IList list = Blueprints();
+            if (list == null) return;
+            Type craft = GameBridge.FindGameType("TheForest.Buildings.Creation.Craft_Structure");
+            Type wall = GameBridge.FindGameType("TheForest.Buildings.Creation.WallArchitect");
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i] == null) continue;
+                GameObject b = Member(list[i].GetType(), list[i], "_builtPrefab") as GameObject;
+                GameObject g = Member(list[i].GetType(), list[i], "_ghostPrefab") as GameObject;
+                if (b != null) built.Add(b);
+                if (g == null) continue;
+                ghosts.Add(g);
+                Finished(g, craft, built);
+                Component w = wall == null ? null : g.GetComponent(wall);
+                Component piece = w == null ? null : Member(w.GetType(), w, "_chunkArchitectPrefab") as Component;
+                if (piece != null) Finished(piece.gameObject, craft, built);
+            }
+        }
+
+        private static void Finished(GameObject ghost, Type craft, List<GameObject> built)
+        {
+            Component[] cs = craft == null ? new Component[0] : ghost.GetComponentsInChildren(craft, true);
+            for (int i = 0; i < cs.Length; i++)
+            {
+                GameObject b = cs[i] == null ? null : Member(craft, cs[i], "Built") as GameObject;
+                if (b != null) built.Add(b);
+            }
+        }
+
         /// The material the game draws a placed blueprint with, in the
         /// player's tint (docs/game-notes.md, GHOST BUILDING TINT); null when
         /// it is not there. The game's own: copy it, never change it.
@@ -74,7 +114,8 @@ namespace ForestOverlay.Game
             catch (Exception) { return null; }
         }
 
-        private static object Instance()
+        /// Prefabs.Instance; null at the title screen.
+        public static object Instance()
         {
             Type t = GameBridge.FindGameType("TheForest.Utils.Prefabs");
             object i = t == null ? null : Member(t, null, "Instance");
@@ -220,7 +261,7 @@ namespace ForestOverlay.Game
             public bool Receives;
         }
 
-        public string Kind;
+        public string Kind;            // null = put together from pieces
         public GameObject Holder;      // the recorded place and rotation
         private Part[] _parts;
         private BuildingLook _look;
@@ -270,13 +311,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < rs.Length; i++)
             {
                 if (!rs[i].enabled || FigureLook.SubMeshes(rs[i]) == 0) continue;
-                Part p = new Part();
-                p.R = rs[i];
-                p.Own = rs[i].sharedMaterials;
-                p.Solid = p.Own.Length == 1 && p.Own[0] != null && p.Own[0].renderQueue < (int)RenderQueue.AlphaTest && FigureLook.SubMeshes(rs[i]) == 1;
-                p.Shadows = rs[i].shadowCastingMode;
-                p.Receives = rs[i].receiveShadows;
-                parts.Add(p);
+                parts.Add(PartOf(rs[i]));
             }
             holder.SetActive(false);
             if (parts.Count == 0)
@@ -287,6 +322,52 @@ namespace ForestOverlay.Game
             }
             BuildingModel m = new BuildingModel();
             m.Kind = kind;
+            m.Holder = holder;
+            m._parts = parts.ToArray();
+            return m;
+        }
+
+        private static Part PartOf(Renderer r)
+        {
+            Part p = new Part();
+            p.R = r;
+            p.Own = r.sharedMaterials;
+            p.Solid = p.Own.Length == 1 && p.Own[0] != null && p.Own[0].renderQueue < (int)RenderQueue.AlphaTest && FigureLook.SubMeshes(r) == 1;
+            p.Shadows = r.shadowCastingMode;
+            p.Receives = r.receiveShadows;
+            return p;
+        }
+
+        /// A wall, floor, fence ... from its recorded logs; null when none of
+        /// their meshes is in the game (`missing`: the names that are not).
+        public static BuildingModel Assemble(string kind, BuildingPieces pieces, Dictionary<string, PieceMeshes.Entry> meshes, Transform parent, HashSet<string> missing)
+        {
+            GameObject holder = null;
+            List<Part> parts = new List<Part>();
+            for (int i = 0; i < pieces.Items.Count; i++)
+            {
+                BuildingPiece piece = pieces.Items[i];
+                PieceMeshes.Entry e;
+                string name = pieces.Meshes[piece.Mesh];
+                if (!meshes.TryGetValue(name, out e) || e.Mesh == null) { missing.Add(name); continue; }
+                if (holder == null)
+                {
+                    holder = new GameObject("ForestOverlay_Building_" + kind);
+                    holder.SetActive(false);
+                    holder.transform.SetParent(parent, false);
+                }
+                GameObject g = new GameObject(name);
+                g.transform.SetParent(holder.transform, false);
+                g.transform.localPosition = piece.P;
+                g.transform.localRotation = Quaternion.Euler(piece.Euler);
+                g.transform.localScale = piece.Scale;
+                g.AddComponent<MeshFilter>().sharedMesh = e.Mesh;
+                MeshRenderer r = g.AddComponent<MeshRenderer>();
+                r.sharedMaterials = e.Materials;
+                parts.Add(PartOf(r));
+            }
+            if (holder == null) return null;
+            BuildingModel m = new BuildingModel();
             m.Holder = holder;
             m._parts = parts.ToArray();
             return m;
@@ -412,13 +493,31 @@ namespace ForestOverlay.Game
             HashSet<string> without = new HashSet<string>();
             int[] made = new int[want];
             for (int i = 0; i < want; i++) made[i] = -1;
-            int parts = 0, copied = 0, boxes = 0;
+            // The logs of each: the finished one's, else its blueprint's.
+            BuildingPieces[] pieces = new BuildingPieces[want];
+            bool logs = false;
+            for (int i = 0; i < n; i++)
+            {
+                RunBuilding b = a.Buildings[i];
+                if (b.Pieces == null || b.Pieces.Items.Count == 0) continue;
+                if (pieces[_modelOf[i]] == null || b.State == RunBuilding.Built) pieces[_modelOf[i]] = b.Pieces;
+                logs = true;
+            }
+            Dictionary<string, PieceMeshes.Entry> meshes = logs ? PieceIndex(log) : null;
+            HashSet<string> missing = new HashSet<string>();
+            int parts = 0, copied = 0, assembled = 0, boxes = 0;
             for (int i = 0; i < n; i++)
             {
                 int slot = _modelOf[i];
                 if (made[slot] == -1)
                 {
-                    BuildingModel m = parts < MaxParts ? Take(old, a.Buildings[i].Kind) : null;
+                    BuildingModel m = null;
+                    if (parts < MaxParts && pieces[slot] != null && meshes != null)
+                    {
+                        m = BuildingModel.Assemble(a.Buildings[i].Kind, pieces[slot], meshes, _root.transform, missing);
+                        if (m != null) assembled++;
+                    }
+                    if (m == null && parts < MaxParts) m = Take(old, a.Buildings[i].Kind);
                     if (m == null && parts < MaxParts)
                     {
                         m = Make(a.Buildings[i].Kind, prefabs, without, log);
@@ -434,11 +533,36 @@ namespace ForestOverlay.Game
             _now = new int[_models.Count];
             _at = new int[_models.Count];
             for (int i = 0; i < _at.Length; i++) { _at[i] = -1; _models[i].Show(BuildingLook.None, _mats); }
+            if (missing.Count > 0 && log != null)
+                log.LogWarning("Replay: " + missing.Count + " mesh(es) of a building's pieces are not in the game, the first " + First(missing) + ".");
             if (log != null)
-                log.LogInfo("Replay: " + want + " building(s), " + _models.Count + " as models (" + copied + " copied now, " + parts +
+                log.LogInfo("Replay: " + want + " building(s), " + _models.Count + " as models (" + copied + " copied now, " + assembled + " from their logs, " + parts +
                             " parts), " + boxes + " as boxes, blueprints in " + (_mats.GameBlueprint ? "the game's material" : "plain blue") + ", " +
                             ((Time.realtimeSinceStartup - t0) * 1000f).ToString("0.0") + " ms.");
             return true;
+        }
+
+        private static string First(HashSet<string> names)
+        {
+            foreach (string s in names) return s;
+            return "";
+        }
+
+        private static Dictionary<string, PieceMeshes.Entry> PieceIndex(ManualLogSource log)
+        {
+            float t0 = Time.realtimeSinceStartup;
+            try
+            {
+                Dictionary<string, PieceMeshes.Entry> index = PieceMeshes.Index();
+                float ms = (Time.realtimeSinceStartup - t0) * 1000f;
+                if (ms > 1f && index != null && log != null) log.LogInfo("Replay: " + index.Count + " building meshes looked up in " + ms.ToString("0.0") + " ms.");
+                return index;
+            }
+            catch (Exception ex)
+            {
+                if (log != null) log.LogWarning("Replay: the building meshes could not be read (" + ex.GetType().Name + " " + ex.Message + "); walls keep their boxes.");
+                return null;
+            }
         }
 
         private static BuildingModel Take(List<BuildingModel> from, string kind)

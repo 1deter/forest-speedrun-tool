@@ -147,6 +147,13 @@ unknown lines, old runs parse with empty tracks; tested in
   blueprint placed / a structure finished*), else a default box per kind
   (`ReplayMarks.DefaultSize`). At most 500 a run. One `Replay:` log line
   per structure.
+- `bp|mesh|x,y,z,rx,ry,rz[,s | ,sx,sy,sz]|...` after a `b|` line - the logs
+  of a wall, floor, roof, fence, stairs, dock or foundation, in the
+  building's own frame, by the name of the game's mesh (`Data/BuildingPieces`,
+  `Game/BuildingPieceReader`, T-0972): about 30 bytes a log, at most 300 a
+  building and 6,000 a run. A placed wall is one `b|` line per piece the
+  game splits it into (before T-0972: one default box at the cursor, which
+  a replay now drops when a piece near it is finished).
 
 Playback: the comparison run's (the ghost's) buildings from their time on
 as the game's own models (`Game/ReplayBuildings`, T-0980; decisions.md *A

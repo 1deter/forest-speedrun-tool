@@ -150,13 +150,14 @@ namespace ForestOverlay.Modules
             BuildWatch.Recording = running || taking;
             if (!running && !taking)
             {
-                BuildWatch.Pending.Clear();
+                BuildWatch.Forget();
                 _runWatch.Sync();
                 _takeWatch.Sync();
                 return;
             }
 
             Vector3 pos = PlayerPosition();
+            BuildWatch.Tick();
             for (int i = 0; i < BuildWatch.Pending.Count; i++)
             {
                 if (running) _timer.Run.Recorder.RecordBuilding(BuildWatch.Pending[i]);
