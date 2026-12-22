@@ -319,7 +319,14 @@ namespace ForestOverlay.Core
         /// (T-0962). The one place a frame's four lines are drawn. Repaint only is the caller's check.
         public static void Frame(Rect r, float line, Texture t)
         {
-            int n = BoxLines.Frame(r.x, r.y, r.width, r.height, line, K, FrameRects);
+            int n;
+            Matrix4x4 m = GUI.matrix;
+            // Outside the window (K 1) the HUD draws through a scaling matrix: the lines are put on
+            // whole screen pixels through it (a cap's top edge lit no pixel row, 2026-12-22).
+            if (K == 1f && m.m01 == 0f && m.m10 == 0f)
+                n = BoxLines.FrameScaled(r.x, r.y, r.width, r.height, line, m.m00, m.m03, m.m11, m.m13, FrameRects);
+            else
+                n = BoxLines.Frame(r.x, r.y, r.width, r.height, line, K, FrameRects);
             for (int i = 0; i < n; i++)
             {
                 int o = i * 4;

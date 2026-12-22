@@ -74,6 +74,48 @@ namespace ForestOverlay.Data
             return n;
         }
 
+        /// The same frame for a rect drawn under a scaling matrix (the HUD: GUI.matrix scales its
+        /// virtual units by sx / sy and moves them by ox / oy pixels; the window's own k is 1
+        /// there). Unsnapped, a 1-unit line under a scale below 1, or at an unlucky sub-pixel
+        /// place, lit no pixel row at all: the finish screen's key caps lost their top edge
+        /// (author's picture, 2026-12-22). Here every line is found in screen pixels - the
+        /// box's corners on the pixels its fill lights, each line at least one pixel - and
+        /// handed back in the rect's own units, so the matrix puts it on exactly those pixels.
+        public static int FrameScaled(float x, float y, float w, float h, float line, float sx, float ox, float sy, float oy, float[] into)
+        {
+            if (sx <= 0.01f || sy <= 0.01f) return 0;
+            // the pixels a fill lights: those whose centre is in [start, end)
+            float x0 = FirstLit(x * sx + ox), x1 = FirstLit((x + w) * sx + ox);
+            float y0 = FirstLit(y * sy + oy), y1 = FirstLit((y + h) * sy + oy);
+            float bw = x1 - x0, bh = y1 - y0;
+            float pw = Whole(line * sx), ph = Whole(line * sy);   // a side's width, a top / bottom line's height
+            if (bw < pw || bh < ph) return 0;
+            int n = 0;
+            n = PutScaled(into, n, x0, y0, bw, ph, sx, ox, sy, oy);
+            if (bh >= ph * 2f) n = PutScaled(into, n, x0, y1 - ph, bw, ph, sx, ox, sy, oy);
+            float top, sides;
+            if (!Sides(y0, bh, ph, out top, out sides)) return n;
+            n = PutScaled(into, n, x0, top, pw, sides, sx, ox, sy, oy);
+            if (bw >= pw * 2f) n = PutScaled(into, n, x1 - pw, top, pw, sides, sx, ox, sy, oy);
+            return n;
+        }
+
+        // The first pixel whose centre is at or after `at` (screen pixels).
+        private static float FirstLit(float at) { return (float)System.Math.Ceiling(at - 0.5f); }
+
+        // A line's thickness in whole pixels, never under one.
+        private static float Whole(float px)
+        {
+            float n = (float)System.Math.Floor(px + 0.5f);
+            return n < 1f ? 1f : n;
+        }
+
+        // A rect in screen pixels back in the matrix's units.
+        private static int PutScaled(float[] into, int n, float px, float py, float pw, float ph, float sx, float ox, float sy, float oy)
+        {
+            return Put(into, n, (px - ox) / sx, (py - oy) / sy, pw / sx, ph / sy);
+        }
+
         private static int Put(float[] into, int n, float x, float y, float w, float h)
         {
             int i = n * 4;
