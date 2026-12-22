@@ -103,6 +103,33 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AStraightWalkDoesNotStopAndJumpEachSecond()
+        {
+            // Its extrapolation runs out after AnimTrack.MaxExtrapolate: keys more than a second apart.
+            foreach (float speed in new[] { 1.5f, 3f, 6f })
+            {
+                ActorSet set = new ActorSet();
+                for (int i = 0; i <= 180; i++)
+                {
+                    float t = i / 30f;
+                    set.Add(t, new[] { Sample(1, "mutant_male", new Vector3(speed * t, 0f, 0f), 90f, 111, t, 100) }, 1, true);
+                }
+                ActorTrack a = set.Actors[0];
+                Vector3 last;
+                Assert.True(a.PositionAt(0.5f, out last));
+                for (int i = 1; i <= 1500; i++)
+                {
+                    Vector3 p;
+                    float t = 0.5f + i / 300f;
+                    Assert.True(a.PositionAt(t, out p));
+                    Assert.True((p - last).magnitude <= speed / 300f + 0.02f, "at " + speed + " m/s a step of " + (p - last).magnitude + " at " + t);
+                    Assert.True(Math.Abs(p.x - speed * t) <= 2f * ActorSet.PosThreshold + 0.02f, "at " + speed + " m/s off by " + Math.Abs(p.x - speed * t) + " at " + t);
+                    last = p;
+                }
+            }
+        }
+
+        [Fact]
         public void AThrowStaysAJump()
         {
             ActorSet set = new ActorSet();

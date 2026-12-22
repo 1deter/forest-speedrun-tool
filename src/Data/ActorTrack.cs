@@ -215,6 +215,8 @@ namespace ForestOverlay.Data
 
         /// Where it was at t (before its first key: that key). False when
         /// no position was recorded.
+        private const float SmoothOver = 0.25f;
+
         public bool PositionAt(float t, out Vector3 p)
         {
             p = Vector3.zero;
@@ -227,18 +229,22 @@ namespace ForestOverlay.Data
             }
             int at = lo > 0 ? lo - 1 : 0;
             p = At(Pos[at], t);
-            // Towards the next key the step it would make is taken up evenly, so the figure
-            // does not jump by up to the tolerance at every key (the recorder only promises
-            // the extrapolation stays within it; the correction keeps it within twice that).
+            // Towards the next key the step it would make is taken up evenly over the last
+            // SmoothOver seconds (the whole way when the keys are closer), so the figure does
+            // not jump by the tolerance or more at every key. The recorder only promises the
+            // extrapolation stays within the tolerance; a walker's runs out after
+            // AnimTrack.MaxExtrapolate, where it would stop and then jump 15 to 19 cm.
             if (at + 1 < Pos.Count && t > Pos[at].T)
             {
                 float span = Pos[at + 1].T - Pos[at].T;
-                if (span > 0f && span <= AnimTrack.MaxExtrapolate)
+                float over = Math.Min(span, SmoothOver);
+                float into = t - (Pos[at + 1].T - over);
+                if (over > 0f && into > 0f)
                 {
                     Vector3 step = Pos[at + 1].P - At(Pos[at], Pos[at + 1].T);
                     // A bigger step is a real jump (thrown, teleported): it stays a jump.
                     if (step.sqrMagnitude <= 9f * ActorSet.PosThreshold * ActorSet.PosThreshold)
-                        p += step * ((t - Pos[at].T) / span);
+                        p += step * (into / over);
                 }
             }
             return true;
@@ -290,7 +296,7 @@ namespace ForestOverlay.Data
     {
         // Tolerances and caps, set from three recorded fights (PC 2026-12-22, T-1171): at the
         // arms' tolerances six fighting cannibals made 415 keys a second and filled the old
-        // 30,000 in 72 s. Re-keyed at these the same fights make about 45 % of that.
+        // 30,000 in 72 s. Re-keyed at these the same fights make about 40 % of the keys (45 % of the bytes).
         public const float PosThreshold = 0.12f;
         /// An actor's animator: normalised time / weight / fade progress, a float as a share
         /// of its own size (AnimTrack.FloatTolScales), the yaw in degrees.

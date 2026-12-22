@@ -2471,11 +2471,13 @@ or a setting a runner sees.
   the PC.
 - **Within what distance:** in at 60 m from the player, out at 75 m (so one
   standing at the edge is not started and stopped), the 16 nearest at
-  most; the boss always, whatever the distance (a dodge carries her 28-55 m,
-  game-notes *Megan's boss AI*). Why 60: the tech is at arm's length, a
+  most; the boss within 150 m, out at 200 (first: always, whatever the
+  distance, but her object exists while the runner is on the surface -
+  T-1171; a dodge carries her 28-55 m, game-notes *Megan's boss AI*). Why 60: the tech is at arm's length, a
   watcher wants the fight around the runner, and sight (up to 100 m) is
   not what a replay shows. Who is in is decided 5 times a second.
-- **Per actor, as changes only** (the player's method, same thresholds):
+- **Per actor, as changes only** (the player's method; the thresholds
+  below were the arms' and are looser since T-1171, see *File size*):
   - position with its velocity, keyed when the playback's own advance
     would be more than 5 cm off (30 Hz reading);
   - yaw with its rate, keyed at 0.5 degrees off;
@@ -2545,8 +2547,9 @@ parser knows.
   looser tolerances than the player's arms (which fill the screen): a
   float 2 % of its own size (the largest value seen, at least 1), layers
   0.05 (was 0.02), yaw 2 degrees (was 0.5), position 12 cm (was 5; the
-  playback now takes up a key's step evenly instead of jumping, and a
-  step over 36 cm stays a jump). The cap is 120,000 keys (15,000 the
+  playback now takes up a key's step evenly over the last quarter
+  second before it instead of jumping, and a step over 36 cm stays a
+  jump). The cap is 120,000 keys (15,000 the
   boss's alone, 16,000 the animals' share). The three fights put through
   the recorder's own code again at these: 29,769 keys to 12,136 (72 s,
   six cannibals and a rabbit), 29,773 to 11,341, and 17,305 to 6,536
