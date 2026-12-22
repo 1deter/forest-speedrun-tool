@@ -1682,6 +1682,109 @@ public sealed class AttemptTests : IDisposable
         }
     }
 
+    // --- a run's page: splits, place, comparisons (T-1284) --------------------------
+
+    [Theory]
+    [InlineData("cave-exit-cave06|1", "Cave 6 exit")]
+    [InlineData("cave-enter-cave06|2", "Cave 6 entry (2)")]
+    [InlineData("cave-enter-underwatercave2|1", "Underwater Cave 2 entry")]
+    [InlineData("timmy-pickup|1", "Found Timmy")]
+    [InlineData("keycard-door-210|1", "Keycard door")]
+    [InlineData("end-button|1", "End button")]
+    [InlineData("built-log-cabin|1", "Built log cabin")]
+    [InlineData("item-plane-axe|1", "Plane axe")]
+    [InlineData("", "")]
+    public void SplitName_InARunnersWords(string key, string name) => Assert.Equal(name, Attempts.SplitName(key));
+
+    [Fact]
+    public void SplitRows_TakeTheNearestMark_AndLeaveOutTheEnd()
+    {
+        var c = new AttemptChain();
+        c.Header(AId(1), Runner, "Runner", "test", "any", "", "h", "seed", DateTime.UtcNow);
+        c.Mark(1000, 990, "timmy-pickup", 1); c.Mark(1000, 1000, "cave-exit-cave01", 1);
+        c.Split(1000, 0, 1005); c.Split(2000, 1, 2000); c.Split(3000, 2, 3000);
+        c.End(3000, "finished", 3000);
+        Assert.Equal(new[] { new Attempts.SplitRow(1005, "cave-exit-cave01|1"), new Attempts.SplitRow(2000, "") }, Attempts.SplitRows(AttemptChain.Read(c.Text)));
+    }
+
+    [Fact]
+    public void TimesAt_ByTheMark_ElseByNumberWhenBothHaveAsMany()
+    {
+        Attempts.SplitRow R(long ms, string key = "") => new(ms, key);
+        var mine = new[] { R(10, "a|1"), R(20, "b|1") };
+        Assert.Equal(new long[] { 11, 22, 30 }, Attempts.TimesAt(mine, new[] { R(5, "x|1"), R(11, "a|1"), R(22, "b|1") }, 30));
+        Assert.Equal(new long[] { 7, -1, 30 }, Attempts.TimesAt(mine, new[] { R(7), R(9, "c|1") }, 30));   // two different moments never compare
+        Assert.Equal(new long[] { -1, -1, 30 }, Attempts.TimesAt(mine, new[] { R(7) }, 30));
+        Assert.Equal(new long[] { 30 }, Attempts.TimesAt(Array.Empty<Attempts.SplitRow>(), mine, 30));
+    }
+
+    [Fact]
+    public void TimerAt_FromTheStepBefore_NeverPastTheNextStepOrTheEnd()
+    {
+        var c = new AttemptChain();
+        c.Header(AId(1), Runner, "Runner", "test", "any", "", "h", "seed", DateTime.UtcNow);
+        c.Step(1000, -1, true, 0, 0, 0); c.Step(2000, 500, true, 0, 0, 0); c.Step(3000, 900, true, 0, 0, 0);
+        c.End(5000, "finished", 1500);
+        var r = AttemptChain.Read(c.Text);
+        Assert.Equal(new long[] { -1, -1, 500, 700, 900, 900, 1500 }, new long[] { 500, 1500, 2000, 2200, 2900, 3000, 4900 }.Select(t => Attempts.TimerAt(r, t)));
+    }
+
+    [Fact]
+    public void View_PlaceOnItsBoard_AndTheRunsItsSplitsAreReadAgainst()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            long now = Issued;
+            var store = new Store(dir);
+            var categories = new Categories(store, () => now);
+            Assert.Null(categories.Save("any", new RunCategory { Id = "any", Name = "Any%", Status = "published", Difficulty = "normal" }.Format(), "admin").error);
+            Assert.Null(categories.Save("secret", new RunCategory { Id = "secret", Name = "Secret", Status = "draft" }.Format(), "admin").error);
+            var a = new Attempts(store, dir, () => now, categories);
+            void Up(int n, string runner, long timerMs, string category, string report, params long[] splits)
+            {
+                now += 60_000;
+                string nonce = System.Text.Json.JsonSerializer.SerializeToNode(a.Start(runner, AId(n), category, "").Body)!["nonce"]!.GetValue<string>();
+                Assert.Equal(200, a.Log(runner, AId(n), SplitLog(AId(n), runner, timerMs, nonce, report, splits)).Status);
+            }
+            string clean = Report(r => r.Difficulty = "Normal"), modded = Report(r => { r.Difficulty = "Normal"; r.OtherPlugins.Add(Mod); });
+            Up(1, Runner, 3_000, "any", clean, 1_000, 2_000);
+            Up(2, Runner2, 2_500, "any", clean, 1_100, 1_900);
+            Up(3, Runner3, 2_800, "any", clean, 900, 2_100);
+            Up(4, Runner, 3_050, "any", clean, 1_050, 2_050);
+            Up(5, Runner3, 2_000, "any", modded, 500, 1_000);   // red
+            Up(6, Runner, 2_000, "secret", clean);
+            foreach (var (id, name) in new[] { (Runner, "A"), (Runner2, "B"), (Runner3, "C") }) store.Register(id, name);
+
+            JsonNode Board(int n, string viewer = null) => JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(a.View(AId(n), viewer)))!["board"];
+            string[] Names(JsonNode b) => b["compare"]!.AsArray().Select(c => (string)c!["name"]!).ToArray();
+            long[] Times(JsonNode b, int i) => b["compare"]![i]!["timesMs"]!.AsArray().Select(t => (long)t!).ToArray();
+
+            // The third: against the record, the best segments of the others (0.9, 0.8, 0.6).
+            var third = Board(1);
+            Assert.Equal((3, true, "any"), ((int)third["place"]!, (bool)third["listed"]!, (string)third["id"]!));
+            Assert.Equal(new[] { "B", "" }, Names(third));
+            Assert.Equal(new long[] { 1_100, 1_900, 2_500 }, Times(third, 0));
+            Assert.Equal(new long[] { 900, 1_700, 2_300 }, Times(third, 1));
+            Assert.Equal(new[] { false, false, false }, third["gold"]!.AsArray().Select(g => (bool)g!));
+            // The record: against the next one, and the reader's own best.
+            var first = Board(2, Runner);
+            Assert.Equal(1, (int)first["place"]!);
+            Assert.Equal(new[] { "C", "A", "" }, Names(first));
+            Assert.Equal(new[] { false, true, true }, first["gold"]!.AsArray().Select(g => (bool)g!));
+            // A slower run of a runner on the board names their better one; a refused one is not listed and holds no gold.
+            var slower = Board(4);
+            Assert.Equal((0, true, AId(1), 3_000L), ((int)slower["place"]!, (bool)slower["listed"]!, (string)slower["best"]!["id"]!, (long)slower["best"]!["timerMs"]!));
+            var red = Board(5);
+            Assert.Equal((0, false), ((int)red["place"]!, (bool)red["listed"]!));
+            Assert.Null(red["best"]);
+            Assert.DoesNotContain(true, red["gold"]!.AsArray().Select(g => (bool)g!));
+            // A draft category is never named, so there is no board.
+            Assert.Null(Board(6));
+        }
+        finally { Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools(); try { Directory.Delete(dir, true); } catch (IOException) { } }
+    }
+
     // --- a category's board (T-0545) ------------------------------------------------
 
     private const string Runner3 = "r-00000000000000cc";
@@ -2022,13 +2125,13 @@ public sealed class AttemptTests : IDisposable
     {
         var c = new AttemptChain();
         c.Header(AId(1), Runner, "Runner", "test", "Any%", "", "h", "seed", new DateTime(2026, 10, 4, 12, 0, 0, DateTimeKind.Utc));
-        c.Step(1000, 1000, true, 1.5f, 10f, -3f);
-        c.Step(2000, 2000, false, 0, 0, 0);               // a load: no player
-        c.Step(3000, 3000, true, 4.5f, 10f, -3f);
+        c.Step(1000, 400, true, 1.5f, 10f, -3f);
+        c.Step(2000, 1400, false, 0, 0, 0);               // a load: no player
+        c.Step(3000, -1, true, 4.5f, 10f, -3f);
         var path = Attempts.PathOf(c.Text);
         Assert.Equal(2, path.Count);
-        Assert.Equal(new[] { 1.0, 1.5, 10.0, -3.0, 0.0 }, path[0]);
-        Assert.Equal(new[] { 3.0, 4.5, 10.0, -3.0, 1.5 }, path[1]);   // 3 m in 2 s
+        Assert.Equal(new[] { 1.0, 1.5, 10.0, -3.0, 0.0, 0.4 }, path[0]);     // the timer started 0.6 s in
+        Assert.Equal(new[] { 3.0, 4.5, 10.0, -3.0, 1.5, -1.0 }, path[1]);   // 3 m in 2 s; no timer
         Assert.Empty(Attempts.PathOf(""));
     }
 

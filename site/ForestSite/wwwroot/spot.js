@@ -21,6 +21,7 @@ async function spotPage(id, routeId) {
   // --- what is shown ---
   const shown = new Map();   // run id -> its colour: the runs on the map
   board.slice(0, 3).forEach((b, i) => shown.set(b.id, RUN_COLORS[i]));
+  const kept = new Set();    // runs off the map that full screen still lists
   let picked = board[0] || null;   // whose splits show
   let own = null;                  // the signed-in runner's row
   let versus = null;               // what the reader chose to compare to: "best", a run's id, or null = the usual one
@@ -50,9 +51,10 @@ async function spotPage(id, routeId) {
   if (!zones.length && route.spawn) zones.push({ role: "start", label: "Spawn", kind: "zone", at: route.spawn, radius: 2 });
 
   const map = new ReplayMap({
-    title: spot.name, zones, legend: true,
-    onPick: (run, t) => { map.bar.pause(); pick(board.find(b => b.id === run.id)); map.bar.setTime(t); },
-    onDot: toggle,
+    title: spot.name, zones,
+    onPick: run => pick(board.find(b => b.id === run.id)),
+    // Taken off in full screen: it stays in the list there, to be put back.
+    onDot: runId => { kept.add(runId); toggle(runId); },
   });
   cleanup = () => map.dispose();
 
@@ -61,9 +63,9 @@ async function spotPage(id, routeId) {
     const ids = board.filter(b => shown.has(b.id)).map(b => b.id);
     await Promise.all(ids.map(load));
     const list = board.filter(b => shown.has(b.id) && runs.has(b.id));
-    map.setRuns(list.map(b => {
+    map.setRuns(board.filter(b => (shown.has(b.id) || kept.has(b.id)) && runs.has(b.id)).map(b => {
       const j = runs.get(b.id);
-      return { id: b.id, color: shown.get(b.id), path: j.path || [], plane: j.plane, name: nameOf(b), time: b.duration, own: b === own };
+      return { id: b.id, color: shown.get(b.id) || null, path: j.path || [], plane: j.plane, name: nameOf(b), time: b.duration, own: b === own };
     }), refit);
     const lost = list.filter(b => !(runs.get(b.id).path || []).length), failed = lost.filter(b => runs.get(b.id).failed);
     map.setNote(!board.length ? "" : !shown.size ? "No run on the map" : failed.length ? "Could not load " + failed.map(nameOf).join(", ")
@@ -82,7 +84,7 @@ async function spotPage(id, routeId) {
   // --- the runners ---
   const rows = new Map();   // run id -> { row, dot }
   board.forEach((b, i) => {
-    const dot = el("button", { type: "button", onclick: e => { e.stopPropagation(); toggle(b.id); } });
+    const dot = el("button", { type: "button", onclick: e => { e.stopPropagation(); kept.delete(b.id); toggle(b.id); } });
     const notes = [b.flagged && ["Under review", "Much faster than the best so far: a moderator looks at it before it counts"],
       b.modApi && ["ModAPI", "Played with ModAPI mods loaded"], b.mods && ["Mods", "Played with other mods loaded: " + b.mods]].filter(Boolean);
     const row = el("div", { class: "brow rrow", tabindex: "0", onclick: () => pick(b) },

@@ -213,10 +213,9 @@ kbd { display: inline-block; font: 600 11px Montserrat, sans-serif; color: var(-
 .spotgrid { margin-top: 20px; }
 .datacol { margin-top: 26px; }
 .mapbox { position: relative; background: #0b1114; overflow: hidden; height: min(560px, 62vw); }
-.map { display: block; width: 100%; height: 100%; }
-/* the real map: a canvas (map.js, map3d.js), moved by hand and wheel */
-.mapbox canvas, .fsmap canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
-:is(.mapbox, .fsmap) canvas.drag { cursor: grabbing; }
+.map { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.map.drag { cursor: grabbing; }
+.stage { position: absolute; inset: 0; }   /* replaymap.js: the maps, here or in full screen */
 /* the name of the marker or structure under the pointer; a few words over the map when it shows no run */
 .maptip { position: absolute; z-index: 1; max-width: min(320px, calc(100% - 8px)); padding: 3px 8px; background: rgba(0,0,0,.84); color: var(--white); font-size: 13px; line-height: 1.35; pointer-events: none; }
 canvas[hidden] + .maptip { display: none; }
@@ -273,6 +272,7 @@ canvas[hidden] + .maptip { display: none; }
 /* --- full screen: the replay over the whole window (body.fs) ----------------- */
 
 body.fs { display: block; height: 100vh; height: 100dvh; overflow: hidden; position: relative; }
+body.fs > :not(.fsview) { display: none; }
 .fsmap { position: absolute; inset: 0; background: #0b1114; }
 .fstop { position: absolute; left: 24px; right: 24px; top: 16px; display: flex; align-items: baseline; gap: 32px; }
 .fst { font-size: 22px; font-weight: 500; text-transform: uppercase; }
@@ -317,6 +317,8 @@ body.fs { display: block; height: 100vh; height: 100dvh; overflow: hidden; posit
 .modb .quiet { margin: 8px 0 0 19px; }
 .modb.ev div { display: flex; gap: 16px; font-size: 14px; color: var(--dim); padding: 5px 0; font-variant-numeric: tabular-nums; }
 .modb.ev span { color: var(--grey); min-width: 9ch; }
+.modb.ev b { font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
+.modb .report { margin: 10px 0 0; padding: 10px; max-height: 340px; overflow: auto; background: #141414; font: 500 12px/1.5 ui-monospace, Consolas, monospace; color: var(--dim); white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* --- the small pages: INSTALL, sign in, account, not found -------------------- */
 
