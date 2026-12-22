@@ -103,17 +103,10 @@ namespace ForestOverlay.Game
         public static string CaveLabel(string id)
         {
             int at = Array.IndexOf(CaveIds, id);
-            return at >= 0 ? CaveLabels[at] : null;
+            return at >= 0 ? EventNames.CaveLabels[at] : null;
         }
 
         private static readonly string[] CaveIds = EventNames.Caves;
-        private static readonly string[] CaveLabels =
-        {
-            "Cave 1 - Dead Cave", "Cave 2 - Hanging Cave", "Cave 3 - Wet Cave", "Cave 4 - Baby Cave",
-            "Cave 5 - Submerged Cave", "Cave 6 - Lawyer Cave", "Cave 7 - Chasm Cave", "Cave 8 - Sinkhole Cave",
-            "Cave 9 - Ledge Cave", "Cave 10 - Waterfall Cave", "Hell Cave", "Snow Cave",
-            "Underwater Cave 1 (blueprint cave)", "Underwater Cave 2 (blueprint cave)", "Underwater Cave 3 (blueprint cave)",
-        };
 
         private readonly ManualLogSource _log;
         private bool _resolved;
@@ -286,6 +279,14 @@ namespace ForestOverlay.Game
             _rideWasDirty = false;
         }
 
+        /// The overlay is switching the cave state itself: the changes of the
+        /// next 2 frames are taken as the baseline and raise nothing, so no
+        /// run, recording or split sees them (T-0975). Call again for as long
+        /// as it goes on.
+        public void QuietCaves() { _quietCavesUntil = Time.frameCount + 2; }
+
+        private int _quietCavesUntil = -1;
+
         private void PollCave()
         {
             if (_areaInfo == null || _cave == null) return;
@@ -303,6 +304,7 @@ namespace ForestOverlay.Game
                 return;
             }
             if (now == _lastCave) return;
+            if (Time.frameCount <= _quietCavesUntil) { _lastCave = now; return; }
 
             string was = _lastCave;
             _lastCave = now;
@@ -578,8 +580,8 @@ namespace ForestOverlay.Game
             if (e == CaveExit) return "Left any cave";
             for (int i = 0; i < CaveIds.Length; i++)
             {
-                if (e == CaveEnter + "-" + CaveIds[i]) return "Entered " + CaveLabels[i];
-                if (e == CaveExit + "-" + CaveIds[i]) return "Left " + CaveLabels[i];
+                if (e == CaveEnter + "-" + CaveIds[i]) return "Entered " + EventNames.CaveLabels[i];
+                if (e == CaveExit + "-" + CaveIds[i]) return "Left " + EventNames.CaveLabels[i];
             }
 
             if (e == Passenger) return "Found a passenger (any)";

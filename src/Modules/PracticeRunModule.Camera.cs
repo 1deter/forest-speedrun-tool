@@ -40,6 +40,8 @@ namespace ForestOverlay.Modules
     // input map, gotcha 1). It ends on Esc, its key, the tab's button,
     // run mode, a new run starting, or the camera torn down by a load.
     // No timed run arms or starts while it is on (triggers are not read).
+    // WATCH of a spot's run restores the spot's start first and puts the
+    // runner back after (PracticeRunModule.ReplayWorld, T-0975).
     // ------------------------------------------------------------------
     public sealed partial class PracticeRunModule
     {
@@ -177,7 +179,7 @@ namespace ForestOverlay.Modules
         public void ToggleReplayCamera()
         {
             if (_camOn) { EndReplayCamera("turned off"); return; }
-            StartReplayCamera(false);
+            RequestReplay(false, _timer.Segment, null);
         }
 
         /// `take`: the recorder's last recording, else the comparison run.
@@ -238,10 +240,13 @@ namespace ForestOverlay.Modules
             TickReplayCamera();
         }
 
-        private void EndReplayCamera(string why)
+        private void EndReplayCamera(string why) { EndReplayCamera(why, ReplayEnd.PutBack); }
+
+        private void EndReplayCamera(string why, ReplayEnd end)
         {
             if (!_camOn) return;
             _camOn = false;
+            _worldFollows = false;
             _watchTake = false;
             GameActions.ReplayHeld = null;
             GameActions.ReplayPressed = null;
@@ -258,6 +263,8 @@ namespace ForestOverlay.Modules
             _timer.MarkSplitsDirty();   // the panel and the timer go back to the live run
             SetCamStatus("Replay camera off (" + why + ").");
             Ctx.Log.LogInfo("Replay camera: off - " + why + ", at " + _clock.T.ToString("0.00") + " s.");
+            if (end == ReplayEnd.PutBack) PutRunnerBack();
+            else if (end == ReplayEnd.Stay) _placeKept = false;
         }
 
         /// A refused start of the comparison replay: its status line, and a notice too - the replay key
@@ -297,11 +304,11 @@ namespace ForestOverlay.Modules
         private void TickReplayCamera()
         {
             if (!_camOn) return;
-            if (!_replayCam.Active) { EndReplayCamera("the camera changed (a load)"); return; }
-            if (!_watchTake && !Enabled) { EndReplayCamera("practice mode off"); return; }
-            if (Ctx.Run.Active && Ctx.Run.Locks("replaycam")) { EndReplayCamera("run mode"); return; }
-            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { EndReplayCamera("a run started"); return; }
-            if (!Ctx.Player.Found || (!_watchTake && _timer.Segment == null)) { EndReplayCamera("no player / segment"); return; }
+            if (!_replayCam.Active) { EndReplayCamera("the camera changed (a load)", ReplayEnd.Stay); return; }
+            if (!_watchTake && !Enabled) { EndReplayCamera("practice mode off", ReplayEnd.Stay); return; }
+            if (Ctx.Run.Active && Ctx.Run.Locks("replaycam")) { EndReplayCamera("run mode", ReplayEnd.Stay); return; }
+            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { EndReplayCamera("a run started", ReplayEnd.Stay); return; }
+            if (!Ctx.Player.Found || (!_watchTake && _timer.Segment == null)) { EndReplayCamera("no player / segment", ReplayEnd.Stay); return; }
             Attempt src = Watched;
             if (src == null || src.Samples.Count < 2) { EndReplayCamera(_watchTake ? "no recording" : "no comparison run"); return; }
             if (!ReferenceEquals(_camSource, src))
@@ -336,6 +343,7 @@ namespace ForestOverlay.Modules
             if (!BarShowing) _barScrub = false;   // hidden mid-drag: never leave the clock held
             if (!_barScrub) _clock.Advance(dt);   // held still while the playhead is dragged
             if (src.Keys != null) _keysCache.Seek(src.Keys, _clock.T);   // every frame: the input overlay reads it
+            FollowWorld(src);
 
             GhostPose g;
             if (!ReplayCamera.PoseAt(src, _clock.T, _ghostYaw, out g)) return;

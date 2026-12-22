@@ -670,7 +670,7 @@ namespace ForestOverlay.Modules
         private void WatchPicked()
         {
             if (!PickShown || _runs == null) return;
-            string why = _runs.WatchAttempt(_pick);
+            string why = _runs.WatchAttempt(_pick, _selected);
             if (why.Length > 0) Ctx.Notice.Show(why, 4f);
         }
 

@@ -105,6 +105,7 @@ namespace ForestOverlay.Modules
             {
                 _practice.OnPlacedAtSpot += OnPlacedAtSpot;
                 _practice.OnRestartStarting += _timer.Restarting;
+                _practice.OnRestartStarting += OnRestartDuringReplay;
                 _practice.OnSpotDeleted += _timer.SpotDeleted;
             }
             else ctx.Log.LogWarning("PracticeRunModule: no PracticeModule found.");
@@ -198,7 +199,7 @@ namespace ForestOverlay.Modules
 
         public override void Shutdown()
         {
-            if (_camOn) EndReplayCamera("shutdown");
+            if (_camOn) EndReplayCamera("shutdown", ReplayEnd.Stay);
             ShutdownRecorder();
             if (_lineHost != null) Object.Destroy(_lineHost);
             ShutdownReplay();
@@ -211,6 +212,7 @@ namespace ForestOverlay.Modules
         private void OnPlacedAtSpot()
         {
             if (_practice == null) return;
+            LeaveReplayToTheRunner("moved to a spot");   // a Go or a restart during a replay (T-0975)
             string cause = _practice.PlaceCause.Take();   // read once, whatever happens below
             // A run spot's run start is timed whatever practice mode says (run mode).
             ArmSource source = RunTiming.Source(Enabled, _practice.PlacingRunStart);

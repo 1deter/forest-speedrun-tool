@@ -114,6 +114,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/PaintSet.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayLabels.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayMarks.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ReplayWorld.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ResetPlan.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/RunLineRules.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/SlotSaveFlags.cs" />

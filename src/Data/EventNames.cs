@@ -45,6 +45,25 @@ namespace ForestOverlay.Data
             "hellcave", "snowcave", "underwatercave", "underwatercave2", "underwatercave3",
         };
 
+        /// The runner's words for each of Caves, in its order: what a run's
+        /// event track keeps for a cave entry or exit.
+        public static readonly string[] CaveLabels =
+        {
+            "Cave 1 - Dead Cave", "Cave 2 - Hanging Cave", "Cave 3 - Wet Cave", "Cave 4 - Baby Cave",
+            "Cave 5 - Submerged Cave", "Cave 6 - Lawyer Cave", "Cave 7 - Chasm Cave", "Cave 8 - Sinkhole Cave",
+            "Cave 9 - Ledge Cave", "Cave 10 - Waterfall Cave", "Hell Cave", "Snow Cave",
+            "Underwater Cave 1 (blueprint cave)", "Underwater Cave 2 (blueprint cave)", "Underwater Cave 3 (blueprint cave)",
+        };
+
+        /// "cave05" for its label or the id itself; null when neither.
+        public static string CaveIdOf(string labelOrId)
+        {
+            if (string.IsNullOrEmpty(labelOrId)) return null;
+            int at = Array.IndexOf(CaveLabels, labelOrId);
+            if (at < 0) at = Array.IndexOf(Caves, labelOrId);
+            return at >= 0 ? Caves[at] : null;
+        }
+
         /// passenger-1 .. passenger-<this>: the found count's highest value.
         public const int Passengers = 44;
 

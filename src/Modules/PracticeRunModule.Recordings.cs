@@ -203,42 +203,45 @@ namespace ForestOverlay.Modules
         {
             string file = _recFiles[i];
             if (_camOn && _watchTake && file == _recLoadedFile) { EndReplayCamera("turned off"); return; }
-            if (_camOn) EndReplayCamera("another run picked");
+            if (_camOn) EndReplayCamera("another run picked", ReplayEnd.Switch);
             if (file != _recLoadedFile)
             {
                 // Read now, on the click: one recording in memory at a time.
                 Attempt a = _timer.Store.LoadFile(file);
-                if (a == null) { SetTakeStatus("That recording could not be read (see the log)."); return; }
+                if (a == null) { SetTakeStatus("That recording could not be read (see the log)."); PutRunnerBack(); return; }
                 _recLoaded = a;
                 _recLoadedFile = file;
             }
-            PlayRecording(_recLoaded, System.IO.Path.GetFileName(file));
+            PlayRecording(_recLoaded, System.IO.Path.GetFileName(file), null);
         }
 
         /// The replay camera plays `a` (the one WATCH action: the recordings' list and the Practice tab's
-        /// attempts). True when it is on after; when it would not start the reason is returned in `why`.
-        private void PlayRecording(Attempt a, string name)
+        /// attempts), `spot`'s start restored first (null = no spot). True when it is on or on its way; when
+        /// it would not start the reason is in the camera's status.
+        private bool PlayRecording(Attempt a, string name, Segment spot)
         {
+            if (WatchLoading) { SetCamStatus("Still loading the spot's start."); return true; }   // the one on its way stays picked
             _watchRun = a;
-            StartReplayCamera(true);
-            if (_camOn) Ctx.Log.LogInfo("Recording: watching " + name + ".");
-            else _watchRun = null;
+            bool going = RequestReplay(true, spot, name);
+            if (!going) _watchRun = null;
+            return going;
         }
 
         /// WATCH on a saved attempt of the Practice tab (T-0897): its recording plays in the replay camera;
-        /// watching it again stops. Returns the refusal's words ("" when it plays or stopped).
-        public string WatchAttempt(Attempt a) { return WatchAttempt(a, null); }
+        /// watching it again stops. Returns the refusal's words ("" when it plays, loads or stopped).
+        public string WatchAttempt(Attempt a, Segment spot) { return WatchAttempt(a, null, spot); }
 
         /// `logName` names the run in the log when it has no file here (an online top time: its run id and runner).
         /// SameAttempt matches by recorded time and length, so the website's copy of the runner's own run counts
         /// as the local attempt: watching one stops the other (T-0897).
-        public string WatchAttempt(Attempt a, string logName)
+        public string WatchAttempt(Attempt a, string logName, Segment spot)
         {
             if (a == null || a.Samples.Count < 2) return "That attempt has no recording to watch.";
             if (_camOn && _watchTake && SameAttempt(_watchRun, a)) { EndReplayCamera("turned off"); return ""; }
-            if (_camOn) EndReplayCamera("another run picked");
-            PlayRecording(a, logName ?? FileNameOf(a));
-            return _camOn ? "" : (_takeStatus.text.Length > 0 ? _takeStatus.text : "The replay camera would not start.");
+            if (WatchLoading) return "Still loading the spot's start.";
+            if (_camOn) EndReplayCamera("another run picked", ReplayEnd.Switch);
+            if (PlayRecording(a, logName ?? FileNameOf(a), spot)) return "";
+            return _takeStatus.text.Length > 0 ? _takeStatus.text : "The replay camera would not start.";
         }
 
         /// The same saved attempt: a refresh loads the files again into new objects, so the key is its recorded time and length.
