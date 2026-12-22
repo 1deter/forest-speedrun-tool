@@ -60,7 +60,7 @@ namespace ForestOverlay.Modules
         private static readonly string[] ResColNames = { "Split time", "Delta", "Segment time", "Best segment", "Saved / lost" };
         // A heading wider than its column (every column on, a narrow panel)
         // takes the short word instead of running into the next (tester run 30).
-        private static readonly string[] ResColShort = { "SPLIT", "DELTA", "SEG", "BEST", "+/-" };
+        private static readonly string[] ResColShort = { "TIME", "DELTA", "SEG", "BEST", "+/-" };
         // The heading over the split names (author's round 4, 2026-12-16; mock T-0712-timer.html .hd).
         private static readonly GUIContent NamesHead = new GUIContent("SPLIT");
         private readonly GUIContent[] _resColShort = new GUIContent[ResCols];
