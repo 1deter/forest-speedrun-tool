@@ -70,6 +70,15 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ThePutBackWaitsForTheRestoresOwnEquipButNotForever()
+        {
+            Assert.True(HandPlan.EquipWait(1, 0.5f));    // a replay left at once: the start's equip still runs (T-1142)
+            Assert.True(HandPlan.EquipWait(2, 2.6f));    // a cutscene start's ReEquip
+            Assert.False(HandPlan.EquipWait(0, 0.5f));   // done
+            Assert.False(HandPlan.EquipWait(1, HandPlan.EquipWaitMax));   // dropped unfinished: no longer
+        }
+
+        [Fact]
         public void SameHandsNeedNothing()
         {
             Assert.Empty(HandPlan.Build(new[] { Axe, Lighter, -1 }, L(Axe, Lighter), L(Axe, Lighter)));

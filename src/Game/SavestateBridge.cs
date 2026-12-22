@@ -1777,6 +1777,8 @@ namespace ForestOverlay.Game
         public IEnumerator HandsBack(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
         {
             yield return new WaitForSecondsRealtime(0.3f);
+            // the restore's own equip first: it ends within a few seconds of the start (T-1142)
+            while (HandPlan.EquipWait(_equipping, Time.realtimeSinceStartup - _equippingSince)) { yield return null; if (stale()) yield break; }
             float start = Time.realtimeSinceStartup;
             while (HandsBusy() && Time.realtimeSinceStartup - start < 2f) yield return null;
             if (stale()) yield break;
@@ -1984,6 +1986,11 @@ namespace ForestOverlay.Game
         /// line for the log.
         public IEnumerator ReEquip(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
         {
+            return Equipping(ReEquipSteps(wanted, nameOf, stale, done));
+        }
+
+        private IEnumerator ReEquipSteps(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
+        {
             yield return new WaitForSecondsRealtime(0.3f);
 
             float start = Time.realtimeSinceStartup;
@@ -2126,6 +2133,28 @@ namespace ForestOverlay.Game
         /// note; never called once `stale` says a newer restore began.
         public IEnumerator EquipCaptured(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
         {
+            return Equipping(EquipCapturedSteps(wanted, nameOf, stale, done));
+        }
+
+        // A restore's own equip under way (EquipCaptured / ReEquip): the replay's put-back waits
+        // for it, or the start's item lands in the hands after it (T-1142). A count, with the
+        // time the first began: a coroutine Unity drops unfinished never runs its finally, so
+        // the wait is bounded (HandPlan.EquipWait).
+        private static int _equipping;
+        private static float _equippingSince;
+
+        private static IEnumerator Equipping(IEnumerator steps)
+        {
+            if (_equipping++ == 0) _equippingSince = Time.realtimeSinceStartup;
+            try
+            {
+                while (steps.MoveNext()) yield return steps.Current;
+            }
+            finally { if (_equipping > 0) _equipping--; }
+        }
+
+        private IEnumerator EquipCapturedSteps(List<int> wanted, Func<int, string> nameOf, Func<bool> stale, Action<string> done)
+        {
             object inv = Resolve() && _inventory != null ? _inventory.GetValue(null) : null;
             if (inv == null || _equipById == null) { done("held items: not bound"); yield break; }
             BindEquip(inv.GetType());
@@ -2133,7 +2162,7 @@ namespace ForestOverlay.Game
             if (!EquipReady)
             {
                 // The game's own step still comes: wait for it, as before.
-                IEnumerator later = ReEquip(wanted ?? new List<int>(), nameOf, stale, done);
+                IEnumerator later = ReEquipSteps(wanted ?? new List<int>(), nameOf, stale, done);
                 while (later.MoveNext()) yield return later.Current;
                 yield break;
             }
