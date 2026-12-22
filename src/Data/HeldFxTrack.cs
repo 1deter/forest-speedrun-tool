@@ -97,6 +97,16 @@ namespace ForestOverlay.Data
             return true;
         }
 
+        /// A value that jumps every `every` seconds, random to look at but the same at the same
+        /// time of a run. `whole`: whole numbers without `max`, as Unity's Random.Range gives them.
+        public static float Jump(float seed, float t, float every, float min, float max, bool whole)
+        {
+            double step = every > 0.001f ? Math.Floor(t / every + 1e-4) : Math.Floor(t * 60.0);
+            double x = Math.Sin(step * 12.9898 + seed * 78.233) * 43758.5453;
+            float v = min + (max - min) * (float)(x - Math.Floor(x));
+            return whole ? (float)Math.Max(min, Math.Min(max - 1f, Math.Floor(v))) : v;
+        }
+
         // --- recording -------------------------------------------------------
 
         /// The parts read at `t`. One not in the sample (its item is put away) keeps its last state.

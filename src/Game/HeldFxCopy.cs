@@ -28,6 +28,8 @@ namespace ForestOverlay.Game
         {
             public Light Light;
             public float Min, Max, Speed, Seed;
+            /// Its range jumps every Speed seconds (a timed bomb's red light), whole numbers if Whole.
+            public bool Jumps, Whole;
         }
 
         private sealed class Part
@@ -72,6 +74,7 @@ namespace ForestOverlay.Game
             Transform l = live.transform, c = copy.transform;
             Flickers(l, c, HeldFx.Flicker, "_minIntensity", "_maxIntensity", "_flickerSpeed", 0.2f, 0.3f, 8f);
             Flickers(l, c, HeldFx.FlickerPlain, "minIntensity", "maxIntensity", "timeMult", 0.45f, 1.25f, 1f);
+            Jumping(l, c);
             Component[] found = Of(live, HeldFx.Battery);
             for (int i = 0; i < found.Length; i++)
             {
@@ -168,6 +171,35 @@ namespace ForestOverlay.Game
                 f.Max = HeldFx.Number(found[i], max, max0);
                 f.Speed = HeldFx.Number(found[i], speed, speed0);
                 f.Seed = 17.3f + _flicker.Count * 101.7f;   // never random: every viewing of a run shows the same
+                _flicker.Add(f);
+            }
+        }
+
+        // FlickerRedLight (IL, and live on a held bomb's Point light, 2026-12-22): range =
+        // Random.Range(LightMinRange, LightMaxRange) every FlickerSpeed seconds. By its name: it is
+        // in Assembly-UnityScript, where GameBridge does not look.
+        private void Jumping(Transform live, Transform copy)
+        {
+            MonoBehaviour[] found = live.GetComponentsInChildren<MonoBehaviour>(true);
+            for (int i = 0; i < found.Length; i++)
+            {
+                if (found[i] == null || found[i].GetType().Name != "FlickerRedLight") continue;
+                Type t = found[i].GetType();
+                FieldInfo min = t.GetField("LightMinRange", HeldFx.Any), max = t.GetField("LightMaxRange", HeldFx.Any), speed = t.GetField("FlickerSpeed", HeldFx.Any);
+                Flickering f = new Flickering();
+                f.Light = On(live, copy, found[i].GetComponent<Light>());
+                if (f.Light == null) continue;
+                if (min == null || max == null || speed == null)
+                {
+                    if (_log != null) _log.LogWarning("Held lights: FlickerRedLight's fields not found, so " + found[i].name + " does not flicker.");
+                    continue;
+                }
+                f.Min = Convert.ToSingle(min.GetValue(found[i]));
+                f.Max = Convert.ToSingle(max.GetValue(found[i]));
+                f.Speed = Convert.ToSingle(speed.GetValue(found[i]));
+                f.Whole = min.FieldType == typeof(int) && max.FieldType == typeof(int);
+                f.Jumps = true;
+                f.Seed = 17.3f + _flicker.Count * 101.7f;
                 _flicker.Add(f);
             }
         }
@@ -340,8 +372,9 @@ namespace ForestOverlay.Game
             for (int i = 0; i < _flicker.Count; i++)
             {
                 Flickering f = _flicker[i];
-                if (f.Light != null && f.Light.isActiveAndEnabled)
-                    f.Light.intensity = Mathf.Lerp(f.Min, f.Max, Mathf.PerlinNoise(f.Seed, t * f.Speed));
+                if (f.Light == null || !f.Light.isActiveAndEnabled) continue;
+                if (f.Jumps) f.Light.range = HeldFxTrack.Jump(f.Seed, t, f.Speed, f.Min, f.Max, f.Whole);
+                else f.Light.intensity = Mathf.Lerp(f.Min, f.Max, Mathf.PerlinNoise(f.Seed, t * f.Speed));
             }
             if (_cursor == null) return;
             bool on = heard && _t >= 0f && t > _t && t - _t < 0.5f;   // not over a jump on the bar
