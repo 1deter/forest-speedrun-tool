@@ -345,6 +345,9 @@ body.fs { display: block; height: 100vh; height: 100dvh; overflow: hidden; posit
 .cin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0 24px; margin: 8px 0 12px; }
 .cin .find { max-width: none; }
 .vid { width: 100%; aspect-ratio: 16 / 9; min-height: 200px; max-height: calc(100vh - 372px); background: #0b0b0b; display: flex; align-items: center; justify-content: center; color: var(--grey); font-size: 14px; }
+.vid iframe { width: 100%; height: 100%; border: 0; }
+.vid span { max-width: 44ch; padding: 0 16px; text-align: center; }
+.vid .lnk { display: block; margin-top: 8px; color: var(--dim); }
 .cfacts { margin: 6px -12px 0; display: grid; grid-template-columns: max-content 1fr; font-size: 15px; font-variant-numeric: tabular-nums; }
 .cfacts dd { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
 .cfacts b { font-weight: 500; white-space: nowrap; }
@@ -355,6 +358,10 @@ body.fs { display: block; height: 100vh; height: 100dvh; overflow: hidden; posit
 .steps.both { display: none; }
 .cacts { display: flex; gap: 22px; }
 .cbar .play { display: block; }
+.cbar .inl { margin-top: 10px; }
+.cbar .inl button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cbar .vw .vt { display: inline-block; vertical-align: bottom; max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* a split's name */
+.csplits .bhead > .tm { max-width: 24ch; overflow: hidden; text-overflow: ellipsis; }   /* a runner's name */
 .cbar + .board, .cgrid.f + .board { margin-top: 30px; }
 .csplits .brow:hover { box-shadow: none; background: none; }
 .csplits small { display: block; font-size: 12px; color: var(--grey); line-height: 1.3; }
