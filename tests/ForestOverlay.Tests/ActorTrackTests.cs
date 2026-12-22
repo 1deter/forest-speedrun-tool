@@ -569,6 +569,7 @@ namespace ForestOverlay.Tests
             // 8 ms frames and a 26 ms one, over and over (PC 2026-12-22).
             RunRecorder rec = new RunRecorder();
             ActorSample cannibal = Sample(3, "mutant_male", Vector3.zero, 0f, 111, 0f, 100);
+            cannibal.MovesAfter = true;
             ActorSample[] buf = { cannibal };
             rec.ActorSource = delegate(bool f, out ActorSample[] samples) { samples = buf; return 1; };
             rec.Arm(Vector3.zero, "spot");
@@ -592,6 +593,81 @@ namespace ForestOverlay.Tests
                 Assert.True(a.PositionAt(t, out p));
                 Assert.True(Math.Abs(p.x - 13f * t) <= 0.05f, "off by " + (p.x - 13f * t) + " m at " + t);
             }
+        }
+
+        [Fact]
+        public void AnAnimalIsKeyedAtTheFrameItIsReadIn()
+        {
+            // A deer at 18 m/s is already in this frame's place when read (PC 2026-12-22):
+            // shifted like a cannibal it hopped 0.43 to 0.54 m at an even run.
+            RunRecorder rec = new RunRecorder();
+            ActorSample deer = Sample(4, "deer", Vector3.zero, 0f, 111, 0f, 100);
+            ActorSample[] buf = { deer };
+            rec.ActorSource = delegate(bool f, out ActorSample[] samples) { samples = buf; return 1; };
+            rec.Arm(Vector3.zero, "spot");
+            rec.ForceStart(Vector3.zero);
+            float now = 0f;
+            for (int i = 0; i < 400; i++)
+            {
+                float dt = i % 4 == 3 ? 0.026f : 0.008f;
+                now += dt;
+                deer.P = new Vector3(18f * now, 0f, 0f);
+                rec.Tick(Vector3.zero, 0f, dt);
+            }
+            ActorTrack a = rec.Finish().Actors.Actors[0];
+            for (float t = 0.2f; t < now - 0.1f; t += 0.004f)
+            {
+                Vector3 p;
+                Assert.True(a.PositionAt(t, out p));
+                Assert.True(Math.Abs(p.x - 18f * t) <= 0.05f, "off by " + (p.x - 18f * t) + " m at " + t);
+            }
+        }
+
+        [Fact]
+        public void ASuddenStopOrStartIsNotMadeUpInOneFrame()
+        {
+            // Runs 13 m/s, stops dead for half a second, runs again, with a 45 ms frame at the stop.
+            RunRecorder rec = new RunRecorder();
+            ActorSample c = Sample(3, "mutant_male", Vector3.zero, 0f, 111, 0f, 100);
+            c.MovesAfter = true;
+            ActorSample[] buf = { c };
+            rec.ActorSource = delegate(bool f, out ActorSample[] samples) { samples = buf; return 1; };
+            rec.Arm(Vector3.zero, "spot");
+            rec.ForceStart(Vector3.zero);
+            float now = 0f, x = 0f;
+            for (int i = 0; i < 300; i++)
+            {
+                float dt = i == 125 ? 0.045f : 0.008f;
+                c.P = new Vector3(x, 0f, 0f);
+                rec.Tick(Vector3.zero, 0f, dt);
+                if (now < 1f || now >= 1.5f) x += 13f * dt;
+                now += dt;
+            }
+            ActorTrack a = rec.Finish().Actors.Actors[0];
+            Vector3 was;
+            Assert.True(a.PositionAt(0.2f, out was));
+            float worst = 0f;
+            for (float t = 0.204f; t < now - 0.1f; t += 0.004f)
+            {
+                Vector3 p;
+                Assert.True(a.PositionAt(t, out p));
+                worst = Math.Max(worst, Math.Abs(p.x - was.x));
+                was = p;
+            }
+            // 4 ms at 13 m/s is 5 cm; nothing like the 0.3 to 0.95 m of one made-up frame.
+            Assert.True(worst <= 0.15f, "a step of " + worst + " m in 4 ms");
+        }
+
+        [Fact]
+        public void AnActorPlacedSomewhereElseStillJumps()
+        {
+            ActorTrack a = new ActorTrack();
+            ActorPosKey k;
+            k.T = 0f; k.P = Vector3.zero; k.V = Vector3.zero; a.Pos.Add(k);
+            k.T = 1f; k.P = new Vector3(30f, 0f, 0f); k.V = new Vector3(450f, 0f, 0f); a.Pos.Add(k);
+            Vector3 p;
+            Assert.True(a.PositionAt(0.99f, out p));
+            Assert.True(p.x < 0.01f, "slid to " + p.x);
         }
 
         [Fact]

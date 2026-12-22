@@ -200,6 +200,9 @@ namespace ForestOverlay.Modules
             _camRestores = ReplayEnemies.Restores;
             _camSource = src;
             _clock.Start(ReplayCamera.EndOf(src), 0f);
+            // Making the copies below is a long frame (213 ms for 22, PC 2026-12-22), and the frame
+            // after it reports that length: the clock waits both out, or the replay began 0.1 to 0.2 s in.
+            _clockRunsFrom = Time.frameCount + 2;
             _ghostYaw = ReplayCamera.HeadingAt(src, 0f, 0f);
             _camSnap = true;
             _nextCameraText = 0f;
@@ -334,7 +337,7 @@ namespace ForestOverlay.Modules
             _replayCam.LookOff = _cursorFree;   // the mouse looks only while the cursor is locked
             PublishReplayShow();
 
-            float dt = Time.unscaledDeltaTime;
+            float dt = Time.frameCount < _clockRunsFrom ? 0f : Time.unscaledDeltaTime;
             if (!BarShowing) _barScrub = false;   // hidden mid-drag: never leave the clock held
             if (!_barScrub) _clock.Advance(dt);   // held still while the playhead is dragged
             if (src.Keys != null)

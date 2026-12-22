@@ -2584,6 +2584,25 @@ parser knows.
   at 8 m/s in the checker's simulation, so the PC looks at a running
   deer and a thrown cannibal on uneven frames before this is called
   done.
+  **PC at 269c99c1 (tester-2):** cannibals PASS at a steady run, over
+  26 ms frames too (within 0.12 m for 99 % of the looks; the creepy 0.17
+  to 0.34 m). Three faults, fixed in the next head, not seen in game
+  yet: (a) deer and rabbits hopped 0.35 to 0.54 m at an even run, so
+  they are already in this frame's place when read: only a sample the
+  reader marks `MovesAfter` is keyed a frame earlier now, which is a
+  cannibal or the boss whose Animator is on (`ActorReader.
+  MovedAfterTheRead`). A body with its Animator off (a ragdoll, a
+  thrown one) is taken as moved by physics, before Update, and not
+  shifted; that case was not seen on the PC (the probe's explosion
+  threw nobody), it is the safe reading. (b) At a sudden change of
+  speed, or a frame of 45 ms or more, the copy ran on at the old speed
+  and made up 0.3 to 0.95 m in one frame, because a step over 36 cm
+  counted as a jump. A step is now eased when it is no bigger than
+  0.15 s of the faster of the two keys' speeds (capped at 20 m/s, so
+  3 m at most); only a bigger one, an actor placed somewhere else, stays
+  a jump. (c) The replay began 0.1 to 0.2 s in, ten of ten: making the
+  copies is a long frame and the next frame reports its length. The
+  replay's clock now stands still for those two frames.
   The boss is followed only within 150 m (out at 200): her object
   exists while the runner is on the surface, and a surface run followed
   her ("Not shown - boss:girl_base").

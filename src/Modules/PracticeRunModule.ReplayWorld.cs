@@ -41,6 +41,7 @@ namespace ForestOverlay.Modules
         private Segment _titleSpot;       // ... the spot whose start the runner ends at
         private CaveState _titleCave;     // ... and the cave state its restore left
         private bool _ownRestore;         // the restart starting now is this module's own
+        private int _clockRunsFrom;         // the first frame the replay's clock runs in
         private int _camRestores;         // ReplayEnemies.Restores when the camera went on
         private bool _watchPending;
         private float _watchPendingUntil;

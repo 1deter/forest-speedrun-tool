@@ -561,7 +561,7 @@ namespace ForestOverlay.Data
             // read here is what the last frame showed. Keyed at this frame's time, a slow
             // frame put a place a frame's travel behind its time and the copy hopped (PC
             // 2026-12-22: on a 26 ms frame among 8 ms ones the key said 8 m/s for 13).
-            Current.Actors.Add(Math.Max(0f, Elapsed - _frameDt), samples, n, full);
+            Current.Actors.Add(Elapsed, _frameDt, samples, n, full);   // only what the game moves after this read
         }
 
         private float _frameDt;
