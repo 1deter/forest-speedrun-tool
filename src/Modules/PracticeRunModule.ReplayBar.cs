@@ -142,7 +142,10 @@ namespace ForestOverlay.Modules
         }
 
         /// Why ACTIONS cannot list the actions now (SPLITS off, a recording), or null (forest-ux I-0216).
-        private string ActionsBlockedNow { get { return ReplayBar.ActionsBlocked(Shown(0), _watchTake, TimingOn); } }
+        // Only a free recording (of no spot) has no splits: a WATCHed attempt of a spot lists its actions
+        // under its own (T-1284; author 2026-12-22: refused as "a recording" on an online run).
+        private string ActionsBlockedNow { get { return ReplayBar.ActionsBlocked(Shown(0), FreeRecording, TimingOn); } }
+        private bool FreeRecording { get { return _watchTake && (_watchSpot == null || !_watchSpot.IsTimed); } }
 
         /// Why SPLITS cannot show (Timing off: no timer to list them), or null (T-1251).
         private string SplitsBlockedNow { get { return ReplayBar.SplitsBlocked(TimingOn); } }
@@ -164,7 +167,7 @@ namespace ForestOverlay.Modules
                 Ctx.Notice.Show(blocked, 4f);
                 if (which == 1) Ctx.Log.LogInfo("Replay camera: inputs not shown (none recorded).");
                 else if (which == 0) Ctx.Log.LogInfo("Replay camera: splits not shown (Timing is off).");
-                else Ctx.Log.LogInfo("Replay camera: actions not listed (" + (_watchTake ? "a recording" : !TimingOn ? "Timing is off" : "splits hidden") + ").");
+                else Ctx.Log.LogInfo("Replay camera: actions not listed (" + (FreeRecording ? "a recording" : !TimingOn ? "Timing is off" : "splits hidden") + ").");
                 return;
             }
             c.Value = !c.Value;
@@ -251,7 +254,7 @@ namespace ForestOverlay.Modules
                 _rTitleH = Screen.height;
                 string runner = src.RunnerName ?? "";
                 _rTitle.text = runner.Length > 0 ? runner.ToUpperInvariant() : "REPLAY";
-                _rSpotFull = _watchTake ? "Recording" : (_timer.Segment != null ? _timer.Segment.Name ?? "" : "");
+                _rSpotFull = FreeRecording ? "Recording" : _watchTake ? _watchSpot.Name ?? "" : (_timer.Segment != null ? _timer.Segment.Name ?? "" : "");
                 _rTitleW = ModeHud.Width(ModeHud.Title, _rTitle);
             }
             _rSpot.Fit(_rSpotFull, _rTitleW);
@@ -517,8 +520,8 @@ namespace ForestOverlay.Modules
             // the played stretch, white with a 1 px black edge so it reads over snow (I-0218)
             if (head > r.x) ModeHud.EdgedBar(new Rect(r.x, r.y, head - r.x, r.height), Color.white);
 
-            // Checkpoints the watched run reached: yellow ticks across the track; a recording has none.
-            float[] cps = _watchTake ? null : ReplayBar.TickTimes(src.Splits, _timer.SplitRows);
+            // Checkpoints the watched run reached: yellow ticks across the track; a free recording has none (T-1284).
+            float[] cps = FreeRecording ? null : ReplayBar.TickTimes(src.Splits, _watchTake ? _watchSpot.Checkpoints.Count + 1 : _timer.SplitRows);
             if (cps != null)
             {
                 float th = Mathf.Round(20f * s), tw = Mathf.Max(2f, Mathf.Round(2f * s));

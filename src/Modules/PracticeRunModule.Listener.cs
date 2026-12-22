@@ -30,6 +30,7 @@ namespace ForestOverlay.Modules
             TickReplayCamera();
         }
         Attempt IRunTimerListener.WatchedRun { get { return WatchedRun; } }
+        Segment IRunTimerListener.WatchedSpot { get { return _camOn && _watchTake ? _watchSpot : null; } }
         float IRunTimerListener.WatchClock { get { return _clock.T; } }
 
         void IRunTimerListener.SeekWatch(float t)

@@ -49,6 +49,10 @@ namespace ForestOverlay.Core
         /// the comparison, or another run of the timer's spot (null when
         /// none is watched); and its clock.
         Attempt WatchedRun { get; }
+        /// The spot of a WATCHed attempt (saved or online, or the comparison after a Full load start)
+        /// while it plays, whatever spot the timer has; null for the comparison of the timer's own spot
+        /// or a free recording (T-1284).
+        Segment WatchedSpot { get; }
         float WatchClock { get; }
         /// The replay camera plays a comparison (the results panel hides).
         bool ReplayCameraOn { get; }
@@ -140,6 +144,7 @@ namespace ForestOverlay.Core
         public bool NotRunnersRun { get { if (Off("NotRunnersRun")) return false; try { return _l.NotRunnersRun; } catch (Exception e) { Fail("NotRunnersRun", e); return false; } } }
         public bool SuspendTriggers { get { if (Off("SuspendTriggers")) return false; try { return _l.SuspendTriggers; } catch (Exception e) { Fail("SuspendTriggers", e); return false; } } }
         public Attempt WatchedRun { get { if (Off("WatchedRun")) return null; try { return _l.WatchedRun; } catch (Exception e) { Fail("WatchedRun", e); return null; } } }
+        public Segment WatchedSpot { get { if (Off("WatchedSpot")) return null; try { return _l.WatchedSpot; } catch (Exception e) { Fail("WatchedSpot", e); return null; } } }
         public float WatchClock { get { if (Off("WatchClock")) return 0f; try { return _l.WatchClock; } catch (Exception e) { Fail("WatchClock", e); return 0f; } } }
         public bool ReplayCameraOn { get { if (Off("ReplayCameraOn")) return false; try { return _l.ReplayCameraOn; } catch (Exception e) { Fail("ReplayCameraOn", e); return false; } } }
         public bool CanRestartSpot { get { if (Off("CanRestartSpot")) return false; try { return _l.CanRestartSpot; } catch (Exception e) { Fail("CanRestartSpot", e); return false; } } }

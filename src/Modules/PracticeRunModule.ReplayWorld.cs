@@ -16,7 +16,7 @@ namespace ForestOverlay.Modules
     // runner is put back where they stood, with the health and other stats
     // they had (Game/PlayerKeep), and armed again if they were. A
     // run with no spot, or a spot with no start state, plays in the world as
-    // it is, as before. Refused while a timed run is going.
+    // it is, as before. A timed run going is aborted first (T-1285).
     //
     // At the title screen there is no world (T-0974): a spot with a start
     // state loads the game through it, as a restart from the title does, and
@@ -55,6 +55,8 @@ namespace ForestOverlay.Modules
         private CaveState _startCave, _appliedCave;
         private readonly ReplayWorld _world = new ReplayWorld();
         private Segment _armedBefore;     // the spot that was armed at WATCH, else null
+        private Segment _spotBefore;      // the timer's spot at WATCH, armed or not (T-1284: shown again after a Full load)
+        private bool _keyWatch;           // the replay key asked (not a WATCH click): a run going is not ended
         private ArmSource _armSourceBefore;
         private int _quietUntil = -1;     // SuspendTriggers until this frame (the put-back's cave switch)
 
@@ -107,6 +109,7 @@ namespace ForestOverlay.Modules
                 }
                 else _statsBefore.Forget();
                 _armedBefore = !atTitle && _timer.Run.Recorder.State == RunRecorder.RunState.Armed ? _timer.Segment : null;
+                _spotBefore = atTitle ? null : _timer.Segment;
                 _armSourceBefore = _timer.ArmSource;
                 _placeKept = true;
             }
@@ -127,12 +130,26 @@ namespace ForestOverlay.Modules
             return _camOn || _watchPending;
         }
 
+        /// WATCH ends a run that is going instead of refusing (author, 2026-12-22: "clicking watch on a
+        /// replay should automatically abort the run"): aborted as the abort key does, kept as an
+        /// unfinished attempt, the spot armed again and re-armed after the replay. False only if it is
+        /// still going (an official run is never here: the practice file is loaded). T-1285.
+        private bool EndRunForWatch()
+        {
+            if (_timer.Run.Recorder.State != RunRecorder.RunState.Running) return true;
+            if (_keyWatch) return false;   // the replay key refuses as before
+            string id = _timer.Segment != null ? _timer.Segment.Id : "?";
+            _timer.AbortRun();
+            bool ended = _timer.Run.Recorder.State != RunRecorder.RunState.Running;
+            Ctx.Log.LogInfo("Replay camera: the run of '" + id + "' " + (ended ? "aborted for WATCH (kept as unfinished)" : "would not abort - WATCH refused") + ".");
+            return ended;
+        }
+
         /// Everything that can refuse, asked before the world is touched.
         private bool CanRestoreFor(bool take)
         {
             if (Ctx.Run.Refuse("replaycam", "the replay camera")) { SetCamStatus(Ctx.Run.RefusedText("The replay camera")); return false; }
             if (_take.State == RunRecorder.RunState.Running) { SetCamStatus("Recording - press Done first."); return false; }
-            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { CamRefused("A run is going - finish or abort it first.", "a run is going, finish or abort it first"); return false; }
             if (take)
             {
                 if (_watchRun == null || _watchRun.Samples.Count < 2) { SetCamStatus("That recording has no path to play."); return false; }
@@ -150,6 +167,8 @@ namespace ForestOverlay.Modules
             CloseGameViews();
             // At the title both are the menu's and say nothing; the load brings the real ones.
             if (!PlayerRef.AtTitleScreen && (!Ctx.Player.Found || Camera.main == null)) { SetCamStatus("No player yet."); return false; }
+            // Last, once nothing else refuses: a run going is ended rather than refused (T-1285).
+            if (!EndRunForWatch()) { CamRefused("A run is going - finish or abort it first.", "a run is going, finish or abort it first"); return false; }
             return true;
         }
 
@@ -233,7 +252,8 @@ namespace ForestOverlay.Modules
                 return;
             }
             // A Full load leaves the level, and the timer lets its spot go: the compared run plays on its own.
-            if (!take && _timer.Segment == null) { take = true; _watchRun = compared; _watchSpot = null; }
+            // The timer shows the spot for the replay all the same (T-1284).
+            if (!take && _timer.Segment == null) { take = true; _watchRun = compared; _watchSpot = spot; }
             StartReplayCamera(take);
             if (_camOn) LogWatching(logName);
             else
@@ -290,6 +310,19 @@ namespace ForestOverlay.Modules
             if (_statsBefore.Has) Ctx.Log.LogInfo("Replay camera: stats as before - " + _statsBefore.Restore() + ".");
             _statsBefore.Forget();
             ArmAgain();
+            ShowSpotAgain();
+        }
+
+        /// A Full load start left the level and the timer let its spot go (LeaveLevel): the runner
+        /// is back where they stood, so the timer shows that spot again as it was, nothing armed
+        /// (T-1284; the author wants WATCH to leave things as they stood). An armed spot came back
+        /// through ArmAgain already.
+        private void ShowSpotAgain()
+        {
+            Segment s = _spotBefore;
+            _spotBefore = null;
+            if (s == null || _timer.Segment != null) return;
+            if (_timer.ShowSpotAgain(s)) Ctx.Log.LogInfo("Replay camera: the timer shows '" + s.Id + "' again (a Full load had let it go).");
         }
 
         /// Loaded from the title for the replay: no place to go back to, so the

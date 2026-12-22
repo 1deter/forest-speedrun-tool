@@ -483,8 +483,13 @@ concept before changing its feature. Where the code lives:
   leaves it. Paint is no mode: the crosshair is a dot in the paint colour
   while its key is held; PAINT FULL is a notice whose key opens Settings.
   **A replay restores the world it ran in** (T-0975; decisions.md *Replay
-  world restore*): WATCH and the replay key are refused while a timed run is
-  going. WATCH of a spot with a start state restores it first, as RESTART
+  world restore*): the WATCH click ends a timed practice run that is going
+  (aborted as the abort key does, re-armed after; T-1285) once nothing else
+  refuses, and if the start then fails to restore or Esc cancels it, that run
+  stays aborted; the replay key still refuses while a run is going. While a
+  WATCHed attempt of another spot plays, the timer panel shows that spot from
+  your own attempts of it, your spot and run untouched (T-1284); after a Full
+  load start your spot is shown again when you are put back. WATCH of a spot with a start state restores it first, as RESTART
   does, then the camera comes on; Esc before it is on cancels the WATCH (no
   pause menu; the runner is put back once the restore lands, T-1143; the
   HUD column hides from the click, as in the replay). While it plays, the world follows the ghost

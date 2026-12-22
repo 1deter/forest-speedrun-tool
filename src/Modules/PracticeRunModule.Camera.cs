@@ -175,7 +175,10 @@ namespace ForestOverlay.Modules
         public void ToggleReplayCamera()
         {
             if (_camOn) { EndReplayCamera("turned off"); return; }
-            RequestReplay(false, _timer.Segment, null);
+            // The key never ends a run (T-1285: only the WATCH click does; a key hit by accident would cost one).
+            _keyWatch = true;
+            try { RequestReplay(false, _timer.Segment, null); }
+            finally { _keyWatch = false; }
         }
 
         /// `take`: the recorder's last recording, else the comparison run.
@@ -183,7 +186,6 @@ namespace ForestOverlay.Modules
         {
             _camAskedTake = take;   // where its messages show
             if (Ctx.Run.Refuse("replaycam", "the replay camera")) { SetCamStatus(Ctx.Run.RefusedText("The replay camera")); return; }
-            if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) { CamRefused("A run is going - finish or abort it first.", "a run is going, finish or abort it first"); return; }
             if (take)
             {
                 if (_take.State == RunRecorder.RunState.Running) { SetCamStatus("Recording - press Done first."); return; }
@@ -210,6 +212,15 @@ namespace ForestOverlay.Modules
                 _watchTake = false;
                 DestroyArms();
                 SetCamStatus("Replay camera: " + _replayCam.LastReport + " - switch it off first.");
+                return;
+            }
+            // Nothing else refused: a run going is ended now (T-1285), never before a refusal.
+            if (!EndRunForWatch())
+            {
+                _replayCam.End();
+                _watchTake = false;
+                DestroyArms();
+                CamRefused("A run is going - finish or abort it first.", "a run is going, finish or abort it first");
                 return;
             }
             _replayCam.InputEnabled = false;

@@ -153,6 +153,8 @@ namespace ForestOverlay.Modules
                 if (item >= 0)
                 {
                     if (!_lines2[item].Value) continue;
+                    // Another spot shown for a replay (T-1284): PB chance and playtime are your own spot's.
+                    if (_viewing && (item == (int)Line.PbChance || item == (int)Line.Playtime)) continue;
                     if (!any)
                     {
                         y += 6f;

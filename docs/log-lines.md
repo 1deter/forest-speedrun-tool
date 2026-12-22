@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-330 prefixes from 1664 log calls.
+331 prefixes from 1667 log calls.
 
 ## `ActionRecorder`
 
@@ -2249,6 +2249,8 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
 - info `Replay camera: stats as before - <..>.`
 - warning `Replay camera: stats not kept - <lost>.`
+- info `Replay camera: the run of '<id>' <..>.`
+- info `Replay camera: the timer shows '<s.Id>' again (a Full load had let it go).`
 - info `Replay camera: hands put back - <note>.`
 
 ## `Replay cards`
@@ -3263,6 +3265,13 @@ Meaning: The nature guide's tick members found by reflection (startup).
 Written by NatureGuideReader.cs; info.
 
 - info `TickOffSystem bound. type:<..> animal:<..> item:<..> ticked:<..> tickGo:<..>`
+
+## `Timer`
+
+Meaning: The timer panel shows another spot for a WATCHed attempt (T-1284): the replay's spot, from your own attempts of it, while the timer keeps its own spot and run.
+Written by RunTimerModule.Splits.cs; info.
+
+- info `Timer: showing '<s.Id>' for the replay (<mine.Count> attempt(s) of yours<..>).`
 
 ## `TitleLine`
 

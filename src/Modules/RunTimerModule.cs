@@ -930,6 +930,22 @@ namespace ForestOverlay.Modules
             _perfSampler.End();
         }
 
+        /// After a WATCH whose Full load start let the spot go (LeaveLevel), the runner is put back
+        /// where they stood: the spot is shown again as it was - its attempts, stats and last times
+        /// kept when they are the same spot's - and nothing is armed (T-1284). Only with no spot and no run.
+        public bool ShowSpotAgain(Segment s)
+        {
+            if (s == null || Segment != null || Run.Recorder.State != RunRecorder.RunState.Idle) return false;
+            if (!s.IsTimed || !Host.FeatureShown(ForestOverlay.Data.Feature.Timing)) return false;
+            Segment = s;
+            ArmedScene = SceneManager.GetActiveScene().buildIndex;   // this level is the spot's now: LeaveLevel leaves it
+            LoadAttemptsFor(s);
+            ArmedRoute = s.RouteFingerprint();
+            SelectReference();
+            ArmSplits();   // the same spot and route: the last times stay
+            return true;
+        }
+
         public void LoadAttemptsFor(Segment s)
         {
             string route = s.RouteFingerprint();
