@@ -239,8 +239,8 @@ public sealed class ApiTests : IDisposable
         cannibal.Anim.Held = new int[0];
         actors.Add(1f, new[] { cannibal }, 1, true);
         actors.AddBreak(2f, WorldBreak.Panel, new Vector3(1, 0, 9), 17, new Vector3(0, 0, 8));
-        var sb = new System.Text.StringBuilder(plain);
-        actors.Write(sb, '\n');
+        var sb = new RunText(256).Append(plain);
+        new AttemptLines(new Attempt { Actors = actors }).All(sb);
         string with = sb.ToString();
         Assert.Contains("\nx|0|", with);
         Assert.Contains("\nw|", with);

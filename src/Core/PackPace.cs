@@ -4,41 +4,44 @@ using UnityEngine;
 namespace ForestOverlay.Core
 {
     // ------------------------------------------------------------------
-    // How long the packing of saved and sent runs (Data/RunPack) may work
-    // in a frame (T-1230). At 250 frames a second a frame is 4 ms, so while
-    // someone plays it takes 0.05 ms of every third one; a pause menu or a
-    // load has time to spare. All packing shares it: the first to ask in a
-    // frame gets it.
+    // How long the packing of runs (Data/RunPack) may work in a frame
+    // (T-1230). While someone plays it is a small share of the frames'
+    // time, saved up until there is enough for a step: at 250 frames a
+    // second 0.05 ms of about every third one, at 60 a step of 0.075 ms in
+    // each (T-1234). A pause menu or a load has time to spare. All packing
+    // shares it: while someone plays, the first to ask in a frame gets it;
+    // otherwise two may, so that the uploads need not wait for the disk's.
     // ------------------------------------------------------------------
     public static class PackPace
     {
-        private const double PlayMs = 0.05, FreeMs = 3;
-        private const int EveryPlayFrame = 3;
+        private const double Share = 0.0045, LeastMs = 0.05, MostMs = 0.1, FreeMs = 1.5;
+        private const int FreeTurns = 2;
 
-        private static int _askedFrame = -1, _givenFrame = -1;
+        private static int _askedFrame = -1, _turns;
+        private static double _saved;
         private static bool _free;
 
         /// Nobody plays this frame: the game is paused or loading.
-        public static bool Free
+        public static bool Free { get { Look(); return _free; } }
+
+        private static void Look()
         {
-            get
-            {
-                if (_askedFrame != Time.frameCount)
-                {
-                    _askedFrame = Time.frameCount;
-                    _free = Time.timeScale == 0f || PerfReads.InLoad();
-                }
-                return _free;
-            }
+            if (_askedFrame == Time.frameCount) return;
+            _askedFrame = Time.frameCount;
+            _free = Time.timeScale == 0f || PerfReads.InLoad();
+            _turns = 0;
+            _saved = System.Math.Min(MostMs, _saved + Time.unscaledDeltaTime * 1000d * Share);
         }
 
         /// Milliseconds to work now; 0 = not in this frame.
         public static double Take()
         {
-            int frame = Time.frameCount;
-            if (_givenFrame == frame || (!Free && frame - _givenFrame < EveryPlayFrame)) return 0;
-            _givenFrame = frame;
-            return _free ? FreeMs : PlayMs;
+            Look();
+            if (_free) return _turns++ < FreeTurns ? FreeMs : 0;
+            if (_saved < LeastMs) return 0;
+            double ms = _saved;
+            _saved = 0;
+            return ms;
         }
     }
 }

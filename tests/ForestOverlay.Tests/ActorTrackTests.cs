@@ -63,8 +63,8 @@ namespace ForestOverlay.Tests
                 s.Anim.Floats[1] = turn[i];
                 set.Add(i, new[] { s }, 1, true);
             }
-            StringBuilder sb = new StringBuilder();
-            set.Write(sb, '\n');
+            RunText sb = new RunText(256);
+            new AttemptLines(new Attempt { Actors = set }).All(sb);
             string text = sb.ToString();
             Assert.Contains("|0=0.12:", text);
             Assert.Contains("|1=10.13:", text);

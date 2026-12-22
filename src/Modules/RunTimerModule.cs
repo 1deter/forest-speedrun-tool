@@ -556,12 +556,34 @@ namespace ForestOverlay.Modules
             if (running) Ctx.Notice.Show(NoticeKind.Happened, "RUN ABORTED", (PlayerRef.AtTitleScreen ? "back at the title screen" : "the level unloaded") + ", kept as unfinished");
         }
 
+        private LiveRunPack _livePack;
+
+        /// The run being played is packed as it goes (T-1234); one that is not finished is dropped.
+        private void PackLive()
+        {
+            Attempt now = Run.Recorder.Current;
+            if (_livePack != null && !ReferenceEquals(_livePack.Run, now)) { _livePack.Drop(); _livePack = null; }
+            if (now == null || _l.NotRunnersRun || Run.ResumedFrom >= 0) return;
+            if (_livePack == null) _livePack = new LiveRunPack(now);
+            if (!_livePack.Waits) return;
+            double ms = PackPace.Take();
+            if (ms <= 0) return;
+            try { _livePack.Go(ms); }
+            catch (System.Exception e)
+            {
+                // Its text is written at the finish instead.
+                Ctx.Log.LogWarning("Run '" + now.AnchorLabel + "': packing it while it is played failed: " + e.Message);
+                _livePack.Fail();
+            }
+        }
+
         // ------------------------------------------------------------------
         public override void Tick()
         {
             RefreshSplits();
             TickFree();
             TickActors();
+            PackLive();
             if (Store.PackingWaits(PackPace.Free))   // the last saved runs, made small on disk (T-1231)
             {
                 double packMs = PackPace.Take();
@@ -865,10 +887,13 @@ namespace ForestOverlay.Modules
             LogActors(done);
             Attempts.Add(done);
             PlayedFinished += done.Duration;
-            string text;
-            Store.Save(done, out text);
-            if (_upload != null && Segment != null && text != null)
-                _upload.Enqueue(Segment, text, done.RunnerId, done.RunnerName);
+            string text = null;
+            RunParts parts = null;
+            LiveRunPack live = _livePack;
+            _livePack = null;
+            if (live == null || !ReferenceEquals(live.Run, done) || !live.Begun || !Store.Save(live, out parts)) Store.Save(done, out text);
+            if (_upload != null && Segment != null && (text != null || parts != null))
+                _upload.Enqueue(Segment, text, parts, done.RunnerId, done.RunnerName);
             FinishSplits(done);
             RunModeOutcome outcome = _finished != null ? _finished(Segment, done.Duration) : null;
             ShowResults(done, outcome);
