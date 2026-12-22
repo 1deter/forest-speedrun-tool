@@ -26,14 +26,17 @@ namespace ForestOverlay.Game
     //   needs ~7 s after a load*), so her mutantTypeSetup is looked for on
     //   it, then up, then down. She is one object from the seat to her
     //   death, and her look changes on the way (scale 1 seated, 1.25 in
-    //   the fight, the toy hidden): hers is read again every pass.
+    //   the fight, the toy hidden).
     // Everything else is Unity's own API on what those give: the first
     // Animator under the root (its layers, its float parameters, its
     // speed), the root for the place and the animator's object for the
     // yaw (PC 2026-12-22, game-notes *A cannibal as a replay sees it*: the
     // root's yaw stays 0; an animal's facing is on its animator object
-    // too), the renderers for the look. A far cannibal has no renderer on,
-    // so the look is read again until one is.
+    // too), the renderers for the look. Every followed actor's look is
+    // read again at each 5 Hz pass (T-1104): a far cannibal has no
+    // renderer on, then its far model, then the full one, and a burning
+    // one changes skin. The time of that pass with a camp near is not
+    // measured yet (limit 0.3 ms a frame; if over, spread it over passes).
     //
     // WHEN: who is followed is decided 5 times a second - in at InRange
     // from the player, out at OutRange, the MaxLive nearest, the boss at
@@ -41,8 +44,9 @@ namespace ForestOverlay.Game
     // despawn) is let go after its last health went over once more. A
     // followed actor's layers and health are read every frame, the rest
     // on the recorder's 30 Hz tick.
-    // No allocation on a frame where nobody appears (a new actor costs its
-    // sample's buffers and its look, once).
+    // No allocation on a frame where nobody appears and no look changes (a
+    // new actor costs its sample's buffers; a look its string, a material
+    // its name, once each).
     // ------------------------------------------------------------------
     public sealed class ActorReader
     {
