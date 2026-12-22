@@ -24,7 +24,7 @@ namespace ForestOverlay.Game
     // AnimatorOverrideController instance) and avatar, so a recorded
     // state hash plays the same clip. Posing (PoseLayers): per layer
     // SetLayerWeight + Play(hash, layer, normalizedTime) + the blend-tree
-    // floats, and a crossfade replayed as one (CrossFadeInFixedTime), with
+    // floats, and a crossfade replayed as one (CrossFade), with
     // speed 0 between poses so the animator never runs on by itself.
     // ------------------------------------------------------------------
     public sealed class ArmsReplica
@@ -141,8 +141,12 @@ namespace ForestOverlay.Game
 
         /// The recorded pose (AnimTrack.PoseAt) shown now. Each layer is
         /// played from Step before its recorded time; a layer in a crossfade
-        /// plays its source state and gets CrossFadeInFixedTime to the next
-        /// one with a duration that makes Step land on the recorded progress;
+        /// plays its source state and gets CrossFade to the next one with a
+        /// duration that makes Step land on the recorded progress. Everything
+        /// in normalized time by the copy's own state length, read at speed 1:
+        /// a recorded length has the live animator's speed in it, and a fade
+        /// in seconds made from it was up to 43 cm off at speed 1.2 (T-1080,
+        /// live on a cannibal; at speed 0 the length reads as infinite);
         /// then one Update(Step) at speed 1. WHY not Play + Update(0) alone:
         /// a crossfade is two clips blended and Play shows one, so the arms
         /// snapped halfway through it (measured against the live arms:
@@ -163,6 +167,7 @@ namespace ForestOverlay.Game
             }
             int nf = Math.Min(floatHashes.Length, floats.Length);
             for (int k = 0; k < nf; k++) Anim.SetFloat(floatHashes[k], floats[k]);
+            Anim.speed = 1f;
             Anim.Update(0f);
             if (fade)
                 for (int l = 0; l < n; l++)
@@ -170,10 +175,9 @@ namespace ForestOverlay.Game
                     ForestOverlay.Data.AnimLayerState s = layers[l];
                     if (s.Hash == 0 || s.Next == 0) continue;
                     float p = Mathf.Clamp(s.P, 0.01f, 0.999f);
-                    float len = s.NextRate > 0f ? 1f / s.NextRate : 1f;
-                    Anim.CrossFadeInFixedTime(s.Next, Step / p, l, s.NextTime * len - Step);
+                    float len = Mathf.Max(0.01f, Anim.GetCurrentAnimatorStateInfo(l).length);
+                    Anim.CrossFade(s.Next, Step / p / len, l, s.NextTime - Step * s.NextRate);
                 }
-            Anim.speed = 1f;
             Anim.Update(Step);
             Anim.speed = 0f;
         }
@@ -382,7 +386,7 @@ namespace ForestOverlay.Game
         // (Needed): DestroyImmediate refuses those with a Unity error per
         // try ("Can't remove Camera because GUILayer depends on it" - the
         // first build logged six). Sweeps repeat until nothing goes.
-        private static int Strip(GameObject body)
+        internal static int Strip(GameObject body)
         {
             int n = 0;
             for (int pass = 0; pass < 8; pass++)
@@ -402,7 +406,7 @@ namespace ForestOverlay.Game
 
         /// Components a strip could not take (0 expected): they would wake
         /// with the copy.
-        private static int Remaining(GameObject body)
+        internal static int Remaining(GameObject body)
         {
             int n = 0;
             Component[] all = body.GetComponentsInChildren<Component>(true);

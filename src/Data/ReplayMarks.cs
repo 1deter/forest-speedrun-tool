@@ -121,18 +121,43 @@ namespace ForestOverlay.Data
             float[] until = new float[b == null ? 0 : b.Count];
             for (int i = 0; i < until.Length; i++)
             {
-                until[i] = float.PositiveInfinity;
-                if (b[i].State != RunBuilding.Placed) continue;
-                for (int j = i + 1; j < b.Count; j++)
-                {
-                    if (b[j].State != RunBuilding.Built || b[j].T < b[i].T) continue;
-                    if (b[j].Kind != b[i].Kind) continue;
-                    if ((b[j].P - b[i].P).sqrMagnitude > SamePlace * SamePlace) continue;
-                    until[i] = b[j].T;
-                    break;
-                }
+                int j = FinishedBy(b, i);
+                until[i] = j < 0 ? float.PositiveInfinity : b[j].T;
             }
             return until;
+        }
+
+        // The finished building blueprint i became, or -1.
+        private static int FinishedBy(IList<RunBuilding> b, int i)
+        {
+            if (b[i].State != RunBuilding.Placed) return -1;
+            for (int j = i + 1; j < b.Count; j++)
+            {
+                if (b[j].State != RunBuilding.Built || b[j].T < b[i].T) continue;
+                if (b[j].Kind != b[i].Kind) continue;
+                if ((b[j].P - b[i].P).sqrMagnitude > SamePlace * SamePlace) continue;
+                return j;
+            }
+            return -1;
+        }
+
+        /// Which model each building is drawn with (T-0980), into `modelOf`:
+        /// a blueprint and the building it became share one; of two blueprints
+        /// at one place (cancelled, placed again) the first gets it. Returns
+        /// how many models that takes.
+        public static int Models(IList<RunBuilding> b, int[] modelOf)
+        {
+            int models = 0;
+            int n = b == null ? 0 : b.Count;
+            for (int i = 0; i < n; i++) modelOf[i] = -1;
+            for (int i = 0; i < n; i++)
+            {
+                if (modelOf[i] >= 0) continue;
+                modelOf[i] = models++;
+                int j = FinishedBy(b, i);
+                if (j >= 0 && modelOf[j] < 0) modelOf[j] = modelOf[i];
+            }
+            return models;
         }
 
         /// Building i shows at t.

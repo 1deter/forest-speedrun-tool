@@ -15,8 +15,8 @@ namespace ForestOverlay.Game
     // stands in: the mock's.
     //
     // Drawn with the see-through materials of Game/FigureLook on the
-    // preview's layer under its own light: the sample stands 4 km up, in
-    // whatever light the game has there.
+    // preview's layer under the preview's own light (Game/PreviewScene): the
+    // sample stands 4 km up, in whatever light the game has there.
     // ------------------------------------------------------------------
     public sealed class FigureModel
     {
@@ -150,17 +150,6 @@ namespace ForestOverlay.Game
             Root.hideFlags = HideFlags.HideAndDontSave;
             Root.layer = _layer;
             Root.transform.SetParent(parent, false);
-            // over the viewer's shoulder, soft enough that the texture reads
-            GameObject g = new GameObject("GhostFigureLight");
-            g.hideFlags = HideFlags.HideAndDontSave;
-            g.transform.SetParent(Root.transform, false);
-            g.transform.localRotation = Quaternion.Euler(35f, 30f, 0f);
-            Light l = g.AddComponent<Light>();
-            l.type = LightType.Directional;
-            l.intensity = 1f;
-            l.color = Color.white;
-            l.shadows = LightShadows.None;
-            l.cullingMask = 1 << _layer;
             _alpha = -1f;
         }
 

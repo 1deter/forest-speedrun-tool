@@ -1745,15 +1745,23 @@ the live player wears (a run file holds no clothes or face).
   sprints, looks, jumps and item switches at 60 and 186 fps, replayed on
   the copy; tasks/notes/T-0387.md has the table):
   - `AnimatorStateInfo.length` already holds the state's speed: the
-    normalized time advances `animator.speed / length` a second
-    (measured mean error 0.0004; `speed / length` was off by 0.02-0.05).
+    normalized time advances `1 / length` a second (measured mean error
+    0.0004 with the animator at speed 1; the state's `speed / length` was
+    off by 0.02-0.05). It holds **the animator's speed too** (live
+    2026-12-22 on a cannibal: at 1.2 it is 1.2 times shorter, at speed 0
+    it reads infinite), so `animator.speed` is not multiplied in again.
   - **Crossfades**: a swing, its end, an equip go through 0.1-0.3 s
     transitions (1/5 of the frames with swings); `Play` shows one state, so
     the copy snapped halfway (hands 4-5 cm off on those frames, worst bone
     mean). Replayed as one - each layer `Play`ed `Step` (1 ms) before its
-    time, `Update(0)`, `CrossFadeInFixedTime(next, Step / progress, layer,
-    nextTime * length - Step)`, then `speed = 1; Update(Step); speed = 0` -
-    the copy matched the live bones to 0.1-0.7 mm mean (60 fps).
+    time, `Update(0)`, a crossfade to the next, `Update(Step)`, `speed = 0` -
+    the copy matched the live bones to 0.1-0.7 mm mean (60 fps). The
+    fade must be in normalized time by the copy's own length (T-1080):
+    `speed = 1; Update(0)`, read its `length`, `CrossFade(next, Step /
+    progress / length, layer, nextTime - Step * nextRate)`. The first
+    version made seconds from the recorded length
+    (`CrossFadeInFixedTime`): right at speed 1, up to 43 cm off on a
+    cannibal at speed 1.2 (the new one 0.0-0.5 cm mean over 15 states).
     Unity 5.6 has no transition duration to read (no
     `AnimatorTransitionInfo.duration`): the progress rate is measured
     between frames. No AnimationEvent errors from the 1 ms updates.
@@ -1771,6 +1779,14 @@ the live player wears (a run file holds no clothes or face).
   (`PlayerStats.MyBody`, `_Damage1-4`) a copy does not take: the copy's
   arms came out bloody until each renderer's block was copied over (same
   order in both hierarchies).
+- **Finished buildings as copies** (live, forest-tester 2026-12-22, T-0980;
+  the list per kind: tasks/notes/pc-2026-12-22i-tester2/blueprints.txt):
+  `Prefabs.Instance.Constructions._blueprints` has 129 `BuildingBlueprint`s
+  (`_type`, `_builtPrefab`; `Prefabs.Instance` is null at the title). Copied
+  under an inactive holder and stripped, 106 have meshes: 0.2-3.4 ms each,
+  nothing left on them, no LODGroup. Of the other 23, 10 have no
+  `_builtPrefab` and 13 an empty one (`WallChunkArchitect`, `FloorArchitect`
+  and the like build the mesh from points). The origin is the blueprint's.
 - **Held models.** The item per slot (0 right hand, 1 left, ...) is the
   live `PlayerInventory._equipmentSlots[i]._itemId` (an
   `InventoryItemView`; `_noEquipedItem` = empty) - **not**

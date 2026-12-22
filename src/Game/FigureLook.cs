@@ -203,7 +203,8 @@ namespace ForestOverlay.Game
             return _depth;
         }
 
-        private static int SubMeshes(Renderer r)
+        /// How many pieces its mesh has; 0 without one (particles, a line).
+        internal static int SubMeshes(Renderer r)
         {
             SkinnedMeshRenderer s = r as SkinnedMeshRenderer;
             if (s != null) return s.sharedMesh != null ? s.sharedMesh.subMeshCount : 0;

@@ -148,10 +148,12 @@ unknown lines, old runs parse with empty tracks; tested in
   (`ReplayMarks.DefaultSize`). At most 500 a run. One `Replay:` log line
   per structure.
 
-Playback (`Game/ReplayDraw`, GL lines, main view only): the comparison
-run's (the ghost's) buildings as wireframe boxes from their time on -
-blueprints pale blue until finished at the same place (1.5 m, same kind),
-finished ones orange; a marker (a post with a diamond, coloured by the
+Playback: the comparison run's (the ghost's) buildings from their time on
+as the game's own models (`Game/ReplayBuildings`, T-0980; decisions.md *A
+replay's buildings*), one for a blueprint and what it became at the same
+place (1.5 m, same kind). A kind without a model is a wireframe box, pale
+blue as a blueprint, orange when finished (`Game/ReplayDraw`, GL lines,
+main view only); a marker (a post with a diamond, coloured by the
 audit group) at each interaction along its line - behind the ghost in full
 colour, ahead of it faded; labels ("Crafted: Bomb") over the 6 markers
 nearest the camera within 25 m (picked 5 times a second, cached text,

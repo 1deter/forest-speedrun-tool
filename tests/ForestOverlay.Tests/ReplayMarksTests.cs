@@ -212,6 +212,31 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ABlueprintAndWhatItBecameShareAModel()
+        {
+            var b = new List<RunBuilding>
+            {
+                Building(1f, RunBuilding.Placed, "Fire", new Vector3(0f, 0f, 0f)),
+                Building(2f, RunBuilding.Placed, "Fire", new Vector3(0.2f, 0f, 0f)),   // placed again there: its own
+                Building(3f, RunBuilding.Built, "Fire", new Vector3(0f, 0f, 0f)),
+                Building(4f, RunBuilding.Placed, "Bed", new Vector3(9f, 0f, 0f)),      // never finished
+                Building(5f, RunBuilding.Built, "Bed", new Vector3(30f, 0f, 0f)),      // its blueprint was before the run
+            };
+            int[] of = new int[b.Count];
+            Assert.Equal(4, ReplayMarks.Models(b, of));
+            Assert.Equal(new[] { 0, 1, 0, 2, 3 }, of);
+
+            // One model never stands for two buildings at a time.
+            float[] until = ReplayMarks.Until(b);
+            for (float t = 0f; t < 6f; t += 0.5f)
+                for (int i = 0; i < b.Count; i++)
+                    for (int j = i + 1; j < b.Count; j++)
+                        if (of[i] == of[j]) Assert.False(ReplayMarks.Shows(b[i], until[i], t) && ReplayMarks.Shows(b[j], until[j], t));
+
+            Assert.Equal(0, ReplayMarks.Models(null, new int[0]));
+        }
+
+        [Fact]
         public void NearestPicksTheClosestWithinTheRadius()
         {
             var ev = new List<RunEvent>();

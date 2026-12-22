@@ -24,7 +24,8 @@ namespace ForestOverlay.Game
     // the session after one log line (Failed) and the page draws its flat 2D sample instead.
     //
     // The ghost's figure is the player's own model (Game/FigureModel, T-0979), scaled to the sample
-    // (PreviewRigMath.FigureScale); with no player, a plain body stands in.
+    // (PreviewRigMath.FigureScale); with no player, a plain body stands in. The house and the
+    // blueprint beside it are the game's own models too (Game/SampleHouses, T-0980).
     // ------------------------------------------------------------------
     public static class PreviewScene
     {
@@ -56,6 +57,7 @@ namespace ForestOverlay.Game
         private static DebugDrawBehaviour _draw;
         private static RunLineBehaviour _lines;
         private static readonly FigureModel _figure = new FigureModel(PreviewRig.Layer);
+        private static readonly SampleHouses _houses = new SampleHouses(PreviewRig.Layer);
         private static ReplayBehaviour _replay;
         private static Collider[] _sample;
         private static Vector3[] _refLine, _ownLine, _failLine;
@@ -125,6 +127,7 @@ namespace ForestOverlay.Game
         public static void Shutdown()
         {
             _figure.Clear();
+            _houses.Clear();
             Rig.Destroy();
             _driver = null;
             if (_groundMat != null) UnityEngine.Object.Destroy(_groundMat);
@@ -287,6 +290,19 @@ namespace ForestOverlay.Game
             _lines.FailedLine = _failLine;
             for (int e = 0; e < _extra.Length; e++) { _lines.ExtraLine[e] = _extra[e]; _lines.ExtraCount[e] = ViewsPreviewMath.PathPoints; }
 
+            // over the viewer's shoulder, for the figure and the houses (all else here is unlit),
+            // soft enough that a texture reads
+            GameObject sun = new GameObject("SampleLight");
+            sun.hideFlags = HideFlags.HideAndDontSave;
+            sun.transform.SetParent(_scene.transform, false);
+            sun.transform.localRotation = Quaternion.Euler(35f, 30f + PreviewRigMath.GhostYaw(), 0f);
+            Light light = sun.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.intensity = 1f;
+            light.color = Color.white;
+            light.shadows = LightShadows.None;
+            light.cullingMask = 1 << PreviewRig.Layer;
+
             // the replay's sample: a built house and a blueprint beside the path, three event markers
             _replay = _scene.AddComponent<ReplayBehaviour>();
             _replay.Target = Rig.Camera;
@@ -310,6 +326,7 @@ namespace ForestOverlay.Game
                 a.Events.Add(ev);
             }
             _replay.SetSource(a);
+            _replay.Modelled = new bool[2];
 
             _built = true;
             return true;
@@ -349,6 +366,7 @@ namespace ForestOverlay.Game
             _lines.enabled = run || rep;
             if (_figure.Root != null) _figure.Root.SetActive(false);   // PutGhost shows it
             _replay.enabled = rep;
+            _houses.Hide();                          // ApplyReplay shows them
 
             // the ground stays out of a wireframe render (it would be a mesh of triangles)
             _ground.SetActive(!(world && _wire));
@@ -423,6 +441,7 @@ namespace ForestOverlay.Game
             r.CurrentCount = 0; r.FailedCount = 0; r.ExtraN = 0; r.PathCount = 0;
             PutGhost(r, l.View != 1, l.Figure);     // first person: the camera is the ghost
             ReplayBehaviour b = _replay;
+            if (l.Buildings) _houses.Show(_scene.transform, op, b.Modelled);
             b.ShowBuildings = l.Buildings; b.ShowMarkers = l.Events; b.Opacity = op;
         }
 

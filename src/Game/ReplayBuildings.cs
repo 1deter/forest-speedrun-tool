@@ -1,0 +1,521 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Reflection;
+using BepInEx.Logging;
+using ForestOverlay.Data;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace ForestOverlay.Game
+{
+    // ------------------------------------------------------------------
+    // The buildings of a replay as the game's own models (T-0980).
+    //
+    // WHERE THEY COME FROM (live, forest-tester 2026-12-22): Prefabs.Instance
+    // .Constructions._blueprints holds one BuildingBlueprint per kind: _type
+    // (the name a run records) and _builtPrefab, what the game puts at the
+    // blueprint's place and rotation when it is finished. 106 of 129 kinds
+    // have a model there. The other 23 (walls, floors, stairs, fences, docks:
+    // the game draws them from the points the player set, which a run does
+    // not record) keep their box (Game/ReplayDraw).
+    //
+    // A copy is made as the figure's is (Game/ArmsReplica): under an inactive
+    // holder, so no script of it ever wakes, then stripped to what draws. Its
+    // particles and lights go too: a run does not record a fire being lit.
+    // 0.2 to 3.4 ms each, so all of a run's are made at once, never during a
+    // live run (Modules/PracticeRunModule.Replay decides when).
+    //
+    // HOW THEY LOOK: a watched replay shows a finished one in its own
+    // materials and a placed one in the game's blueprint material. In the
+    // live world all of them are blueprints, so none passes for a real one.
+    // ------------------------------------------------------------------
+    public static class BuildingPrefabs
+    {
+        private const BindingFlags Any = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
+        /// Kind -> the finished building's prefab, for the kinds that have
+        /// one. Null while the game has none loaded (the title screen).
+        public static Dictionary<string, GameObject> Read(out string why)
+        {
+            why = null;
+            try
+            {
+                object prefabs = Instance();
+                if (prefabs == null) { why = "no game loaded"; return null; }
+                object constructions = Member(prefabs.GetType(), prefabs, "Constructions");
+                IList list = constructions == null ? null : Member(constructions.GetType(), constructions, "_blueprints") as IList;
+                if (list == null) { why = "Constructions._blueprints not found"; return null; }
+                Dictionary<string, GameObject> found = new Dictionary<string, GameObject>();
+                for (int i = 0; i < list.Count; i++)
+                {
+                    object bp = list[i];
+                    if (bp == null) continue;
+                    object type = Member(bp.GetType(), bp, "_type");
+                    GameObject built = Member(bp.GetType(), bp, "_builtPrefab") as GameObject;
+                    if (type != null && built != null) found[type.ToString()] = built;
+                }
+                if (found.Count == 0) { why = "no _builtPrefab in " + list.Count + " blueprints"; return null; }
+                return found;
+            }
+            catch (Exception ex) { why = ex.GetType().Name + " " + ex.Message; return null; }
+        }
+
+        /// The material the game draws a placed blueprint with, in the
+        /// player's tint (docs/game-notes.md, GHOST BUILDING TINT); null when
+        /// it is not there. The game's own: copy it, never change it.
+        public static Material Blueprint()
+        {
+            try
+            {
+                object prefabs = Instance();
+                return prefabs == null ? null : Member(prefabs.GetType(), prefabs, "GhostClear") as Material;
+            }
+            catch (Exception) { return null; }
+        }
+
+        private static object Instance()
+        {
+            Type t = GameBridge.FindGameType("TheForest.Utils.Prefabs");
+            object i = t == null ? null : Member(t, null, "Instance");
+            UnityEngine.Object u = i as UnityEngine.Object;
+            return u != null ? i : null;   // Unity's null: a destroyed one is none
+        }
+
+        private static object Member(Type t, object obj, string name)
+        {
+            FieldInfo f = t.GetField(name, Any);
+            if (f != null) return f.GetValue(obj);
+            PropertyInfo p = t.GetProperty(name, Any);
+            return p != null && p.GetIndexParameters().Length == 0 ? p.GetValue(obj, null) : null;
+        }
+    }
+
+    public enum BuildingLook { None, Own, Faded, Blueprint }
+
+    /// The materials shared by a set of building copies: the see-through one of
+    /// each of the game's materials, and the blueprint's.
+    public sealed class BuildingMaterials
+    {
+        private static readonly int TintId = Shader.PropertyToID("_TintColor");
+
+        private readonly Dictionary<Material, Material> _faded = new Dictionary<Material, Material>();
+        private Material _blueprint;
+        private Material[][] _blueprints = new Material[0][];   // [n]: n of them, for a renderer with n materials
+        private bool _gameBlueprint;
+        private float _blueprintAlpha;
+        private float _opacity = 1f;
+
+        /// The blueprint look is the game's own material.
+        public bool GameBlueprint { get { return _gameBlueprint; } }
+
+        /// `game`: the game's blueprint material when it is there; else (and
+        /// for the Views preview, where it is near black on black) a plain
+        /// see-through blue.
+        public void SetBlueprint(bool game)
+        {
+            if (_blueprint != null) UnityEngine.Object.Destroy(_blueprint);
+            _blueprint = null;
+            _blueprints = new Material[0][];
+            Material own = game ? BuildingPrefabs.Blueprint() : null;
+            _gameBlueprint = own != null && own.HasProperty(TintId);
+            if (_gameBlueprint)
+            {
+                _blueprint = new Material(own);
+                _blueprint.hideFlags = HideFlags.HideAndDontSave;
+                _blueprintAlpha = own.GetColor(TintId).a;
+            }
+            else
+            {
+                Shader s = Shader.Find("Transparent/Diffuse");
+                if (s == null) return;
+                _blueprint = new Material(s);
+                _blueprint.hideFlags = HideFlags.HideAndDontSave;
+                _blueprint.renderQueue = 3900;   // as FigureLook.Faded
+                _blueprint.color = ReplayBehaviour.PlacedColour;
+                _blueprintAlpha = ReplayBehaviour.PlacedColour.a;
+            }
+            TintBlueprint();
+        }
+
+        public void Opacity(float a)
+        {
+            if (a == _opacity) return;
+            _opacity = a;
+            foreach (KeyValuePair<Material, Material> kv in _faded) Alpha(kv.Value);
+            TintBlueprint();
+        }
+
+        private void TintBlueprint()
+        {
+            if (_blueprint == null) return;
+            Color c = _gameBlueprint ? _blueprint.GetColor(TintId) : _blueprint.color;
+            c.a = _blueprintAlpha * _opacity;
+            if (_gameBlueprint) _blueprint.SetColor(TintId, c); else _blueprint.color = c;
+        }
+
+        private void Alpha(Material m)
+        {
+            if (m == null) return;
+            Color c = m.color;
+            c.a = _opacity;
+            m.color = c;
+        }
+
+        /// `n` times the blueprint material; null without one.
+        public Material[] Blueprints(int n)
+        {
+            if (_blueprint == null) return null;
+            if (_blueprints.Length <= n) Array.Resize(ref _blueprints, n + 1);
+            if (_blueprints[n] == null)
+            {
+                Material[] m = new Material[n];
+                for (int i = 0; i < n; i++) m[i] = _blueprint;
+                _blueprints[n] = m;
+            }
+            return _blueprints[n];
+        }
+
+        /// See-through versions of `own`; `solid`: one piece with no holes in
+        /// its texture, so a depth pass before it hides its own far side.
+        public Material[] Faded(Material[] own, bool solid)
+        {
+            Material depth = solid ? FigureLook.DepthOnly() : null;
+            Material[] f = new Material[own.Length + (depth != null ? 1 : 0)];
+            for (int i = 0; i < own.Length; i++)
+            {
+                if (own[i] == null) continue;
+                Material m;
+                if (!_faded.TryGetValue(own[i], out m))
+                {
+                    m = FigureLook.Faded(own[i], null);
+                    Alpha(m);
+                    _faded[own[i]] = m;
+                }
+                f[i] = m != null ? m : own[i];
+            }
+            if (depth != null) f[own.Length] = depth;
+            return f;
+        }
+
+        public void Destroy()
+        {
+            foreach (KeyValuePair<Material, Material> kv in _faded) if (kv.Value != null) UnityEngine.Object.Destroy(kv.Value);
+            _faded.Clear();
+            if (_blueprint != null) UnityEngine.Object.Destroy(_blueprint);
+            _blueprint = null;
+            _blueprints = new Material[0][];
+        }
+    }
+
+    /// One copy of a finished building, only what draws.
+    public sealed class BuildingModel
+    {
+        private sealed class Part
+        {
+            public Renderer R;
+            public Material[] Own, Faded;
+            public bool Solid;
+            public ShadowCastingMode Shadows;
+            public bool Receives;
+        }
+
+        public string Kind;
+        public GameObject Holder;      // the recorded place and rotation
+        private Part[] _parts;
+        private BuildingLook _look;
+
+        public int Parts { get { return _parts.Length; } }
+
+        /// Null when the prefab has nothing to draw or a script would stay on
+        /// the copy (`why`). Hidden until Show.
+        public static BuildingModel Copy(string kind, GameObject prefab, Transform parent, out string why)
+        {
+            why = null;
+            GameObject holder = new GameObject("ForestOverlay_Building_" + kind);
+            holder.SetActive(false);
+            holder.transform.SetParent(parent, false);
+            GameObject copy = UnityEngine.Object.Instantiate(prefab, holder.transform) as GameObject;
+            copy.transform.localPosition = Vector3.zero;
+            copy.transform.localRotation = Quaternion.identity;
+
+            // The full-detail level only: its LODGroup goes with the strip.
+            LODGroup[] groups = copy.GetComponentsInChildren<LODGroup>(true);
+            for (int g = 0; g < groups.Length; g++)
+            {
+                LOD[] lods = groups[g].GetLODs();
+                for (int l = 1; l < lods.Length; l++)
+                    for (int r = 0; r < lods[l].renderers.Length; r++)
+                    {
+                        Renderer far = lods[l].renderers[r];
+                        if (far != null && Array.IndexOf(lods[0].renderers, far) < 0) far.enabled = false;
+                    }
+            }
+            ArmsReplica.Strip(copy);
+            ParticleSystem[] ps = copy.GetComponentsInChildren<ParticleSystem>(true);
+            for (int i = 0; i < ps.Length; i++) UnityEngine.Object.DestroyImmediate(ps[i]);
+            Light[] ls = copy.GetComponentsInChildren<Light>(true);
+            for (int i = 0; i < ls.Length; i++) UnityEngine.Object.DestroyImmediate(ls[i]);
+            int left = ArmsReplica.Remaining(copy);
+            if (left > 0)
+            {
+                UnityEngine.Object.Destroy(holder);
+                why = left + " components could not be removed";
+                return null;
+            }
+
+            holder.SetActive(true);   // for what is on inside it
+            List<Part> parts = new List<Part>();
+            Renderer[] rs = copy.GetComponentsInChildren<Renderer>(false);
+            for (int i = 0; i < rs.Length; i++)
+            {
+                if (!rs[i].enabled || FigureLook.SubMeshes(rs[i]) == 0) continue;
+                Part p = new Part();
+                p.R = rs[i];
+                p.Own = rs[i].sharedMaterials;
+                p.Solid = p.Own.Length == 1 && p.Own[0] != null && p.Own[0].renderQueue < (int)RenderQueue.AlphaTest && FigureLook.SubMeshes(rs[i]) == 1;
+                p.Shadows = rs[i].shadowCastingMode;
+                p.Receives = rs[i].receiveShadows;
+                parts.Add(p);
+            }
+            holder.SetActive(false);
+            if (parts.Count == 0)
+            {
+                UnityEngine.Object.Destroy(holder);
+                why = "nothing to draw";
+                return null;
+            }
+            BuildingModel m = new BuildingModel();
+            m.Kind = kind;
+            m.Holder = holder;
+            m._parts = parts.ToArray();
+            return m;
+        }
+
+        public void Place(Vector3 p, Quaternion rotation)
+        {
+            Holder.transform.position = p;
+            Holder.transform.rotation = rotation;
+        }
+
+        public void Show(BuildingLook look, BuildingMaterials mats)
+        {
+            if (Holder == null) return;
+            bool on = look != BuildingLook.None;
+            if (on && look != _look)
+            {
+                _look = look;
+                for (int i = 0; i < _parts.Length; i++)
+                {
+                    Part p = _parts[i];
+                    if (p.R == null) continue;
+                    Material[] m = p.Own;
+                    if (look == BuildingLook.Faded) m = p.Faded ?? (p.Faded = mats.Faded(p.Own, p.Solid));
+                    else if (look == BuildingLook.Blueprint) m = mats.Blueprints(p.Own.Length) ?? p.Own;
+                    p.R.sharedMaterials = m;
+                    p.R.shadowCastingMode = look == BuildingLook.Own ? p.Shadows : ShadowCastingMode.Off;
+                    p.R.receiveShadows = look == BuildingLook.Own && p.Receives;
+                }
+            }
+            if (Holder.activeSelf != on) Holder.SetActive(on);
+        }
+
+        /// The materials it was given are gone (another set): put on again at the next Show.
+        public void Renew()
+        {
+            _look = BuildingLook.None;
+            for (int i = 0; i < _parts.Length; i++) _parts[i].Faded = null;
+        }
+
+        public void SetLayer(int layer)
+        {
+            for (int i = 0; i < _parts.Length; i++) _parts[i].R.gameObject.layer = layer;
+        }
+
+        /// The box around it in the world, where it stands now.
+        public Bounds Bounds()
+        {
+            Bounds b = _parts[0].R.bounds;
+            for (int i = 1; i < _parts.Length; i++) b.Encapsulate(_parts[i].R.bounds);
+            return b;
+        }
+
+        public void Destroy()
+        {
+            if (Holder != null) UnityEngine.Object.Destroy(Holder);
+            Holder = null;
+        }
+    }
+
+    /// A run's buildings. One model for a blueprint and the building it became.
+    public sealed class ReplayBuildings
+    {
+        /// Past this many renderers the rest of the run's buildings keep their
+        /// boxes (a run of 175 buildings has about 3,500).
+        public const int MaxParts = 8000;
+
+        private Attempt _source;
+        private GameObject _root;
+        private readonly List<BuildingModel> _models = new List<BuildingModel>();
+        private readonly BuildingMaterials _mats = new BuildingMaterials();
+        // Per building of the run.
+        private int[] _modelOf = new int[0];
+        private bool[] _modelled = new bool[0];
+        private float[] _until = new float[0];
+        // Per model: the building it stands for now (-1 none), and where it stands.
+        private int[] _now = new int[0], _at = new int[0];
+        private bool _shown;
+
+        /// Per building of the run: drawn here, so it needs no box.
+        public bool[] Modelled { get { return _modelled; } }
+
+        /// The models of this run are there (a scene load takes them).
+        public bool IsFor(Attempt a)
+        {
+            return a != null && ReferenceEquals(_source, a) && (_models.Count == 0 || _root != null);
+        }
+
+        /// Makes the models of `a`: 0.2 to 3.4 ms for each kind not already
+        /// there from the last run. False when the game has no blueprints
+        /// loaded (`why`).
+        public bool Set(Attempt a, ManualLogSource log, out string why)
+        {
+            why = null;
+            int n = a.Buildings.Count;
+            Dictionary<string, GameObject> prefabs = null;
+            if (n > 0)
+            {
+                prefabs = BuildingPrefabs.Read(out why);
+                if (prefabs == null) return false;
+            }
+            float t0 = Time.realtimeSinceStartup;
+            // The last run's, to use again: a new best has mostly the same buildings.
+            List<BuildingModel> old = new List<BuildingModel>();
+            for (int i = 0; i < _models.Count; i++) if (_models[i].Holder != null) old.Add(_models[i]);
+            _models.Clear();
+            _source = a;
+            _modelOf = new int[n];
+            _modelled = new bool[n];
+            _until = ReplayMarks.Until(a.Buildings);
+            int want = ReplayMarks.Models(a.Buildings, _modelOf);
+            _now = new int[0];
+            if (n == 0) { DestroyAll(old); return true; }
+
+            if (_root == null) _root = new GameObject("ForestOverlay_ReplayBuildings");
+            _root.SetActive(true);   // a copy reads what is on inside it
+            _shown = true;
+            _mats.Destroy();
+            _mats.SetBlueprint(true);
+            for (int i = 0; i < old.Count; i++) old[i].Renew();
+
+            // A kind without a model is tried once.
+            HashSet<string> without = new HashSet<string>();
+            int[] made = new int[want];
+            for (int i = 0; i < want; i++) made[i] = -1;
+            int parts = 0, copied = 0, boxes = 0;
+            for (int i = 0; i < n; i++)
+            {
+                int slot = _modelOf[i];
+                if (made[slot] == -1)
+                {
+                    BuildingModel m = parts < MaxParts ? Take(old, a.Buildings[i].Kind) : null;
+                    if (m == null && parts < MaxParts)
+                    {
+                        m = Make(a.Buildings[i].Kind, prefabs, without, log);
+                        if (m != null) copied++;
+                    }
+                    if (m == null) { made[slot] = -2; boxes++; }
+                    else { made[slot] = _models.Count; _models.Add(m); parts += m.Parts; }
+                }
+                _modelOf[i] = made[slot];
+                _modelled[i] = made[slot] >= 0;
+            }
+            DestroyAll(old);
+            _now = new int[_models.Count];
+            _at = new int[_models.Count];
+            for (int i = 0; i < _at.Length; i++) { _at[i] = -1; _models[i].Show(BuildingLook.None, _mats); }
+            if (log != null)
+                log.LogInfo("Replay: " + want + " building(s), " + _models.Count + " as models (" + copied + " copied now, " + parts +
+                            " parts), " + boxes + " as boxes, blueprints in " + (_mats.GameBlueprint ? "the game's material" : "plain blue") + ", " +
+                            ((Time.realtimeSinceStartup - t0) * 1000f).ToString("0.0") + " ms.");
+            return true;
+        }
+
+        private static BuildingModel Take(List<BuildingModel> from, string kind)
+        {
+            for (int i = 0; i < from.Count; i++)
+                if (from[i].Kind == kind)
+                {
+                    BuildingModel m = from[i];
+                    from.RemoveAt(i);
+                    return m;
+                }
+            return null;
+        }
+
+        private BuildingModel Make(string kind, Dictionary<string, GameObject> prefabs, HashSet<string> without, ManualLogSource log)
+        {
+            GameObject prefab;
+            if (string.IsNullOrEmpty(kind) || without.Contains(kind) || !prefabs.TryGetValue(kind, out prefab)) return null;
+            string why;
+            BuildingModel m = null;
+            try { m = BuildingModel.Copy(kind, prefab, _root.transform, out why); }
+            catch (Exception ex) { why = ex.GetType().Name + " " + ex.Message; }
+            if (m == null)
+            {
+                without.Add(kind);
+                if (log != null) log.LogInfo("Replay: " + kind + " keeps its box (" + why + ").");
+            }
+            return m;
+        }
+
+        private static void DestroyAll(List<BuildingModel> models)
+        {
+            for (int i = 0; i < models.Count; i++) models[i].Destroy();
+            models.Clear();
+        }
+
+        /// The run's buildings as they stood at `t` (+inf = the end state).
+        /// `watched`: a replay, finished ones look as the game's; else all are
+        /// blueprints. No allocation once each look was shown.
+        public void Show(float t, float opacity, bool watched)
+        {
+            if (_root == null || _source == null) return;
+            if (!_shown) { _shown = true; _root.SetActive(true); }
+            _mats.Opacity(opacity);
+            for (int m = 0; m < _now.Length; m++) _now[m] = -1;
+            for (int i = 0; i < _modelOf.Length; i++)
+                if (_modelOf[i] >= 0 && ReplayMarks.Shows(_source.Buildings[i], _until[i], t)) _now[_modelOf[i]] = i;
+            BuildingLook own = opacity >= GhostBody.SolidFrom ? BuildingLook.Own : BuildingLook.Faded;
+            for (int m = 0; m < _now.Length; m++)
+            {
+                int i = _now[m];
+                if (i < 0 || opacity < GhostBody.GoneBelow) { _models[m].Show(BuildingLook.None, _mats); continue; }
+                RunBuilding b = _source.Buildings[i];
+                if (_at[m] != i) { _at[m] = i; if (_models[m].Holder != null) _models[m].Place(b.P, Quaternion.Euler(b.Euler)); }
+                _models[m].Show(watched && b.State == RunBuilding.Built ? own : BuildingLook.Blueprint, _mats);
+            }
+        }
+
+        public void Hide()
+        {
+            if (!_shown) return;
+            _shown = false;
+            if (_root != null) _root.SetActive(false);
+        }
+
+        public void Clear()
+        {
+            if (_source == null && _root == null) return;
+            _source = null;
+            _models.Clear();
+            _modelOf = new int[0];
+            _modelled = new bool[0];
+            _now = new int[0];
+            _shown = false;
+            if (_root != null) UnityEngine.Object.Destroy(_root);
+            _root = null;
+            _mats.Destroy();
+        }
+    }
+}

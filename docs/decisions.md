@@ -2421,7 +2421,6 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   the author's call. Replaces
   save-editor.md question 8's "nothing to build".
 
-<<<<<<< HEAD
 ## The ghost's figure (T-0979, author's QA #30; build choices of the thread, 2026-12-22, author asleep)
 
 FIGURE is "the player's own model, one to one" (mock `T-0712-views`). What
@@ -2447,7 +2446,26 @@ the mock does not say was chosen while building, all open to change:
   only its upper half fitted.
 - **The copy is built** when the runner is placed at a spot or between runs,
   never during one. If there is none, the old wire figure is drawn.
-=======
+
+## A replay's buildings (T-0980, author's QA #31; build choices of the thread, 2026-12-22, author asleep)
+
+The game's own models instead of wire boxes; all open to change:
+
+- **Watching a replay**, a finished building looks as the game's; a placed one
+  has the game's blueprint look, in the player's own GHOST BUILDING TINT.
+- **In the live world all of them have the blueprint look**: a solid cabin with
+  no walls to bump into would pass for a real one.
+- **Fires are unlit**, lamps too: a run does not record which were lit.
+- **23 kinds keep the box** (walls, floors, stairs, fences, docks, roofs,
+  foundations): the game draws them from points a run does not record. So do
+  the extra parts the player drew on a crane, a zipline or a cabin's
+  foundation: only the fixed part shows.
+- **Made all at once** when a replay starts or between runs, never in a run;
+  a comparison swapped in the middle of one keeps boxes until it ends.
+- **Views' preview** shows the game's log cabin and a shelter blueprint (plain
+  blue there: the game's blueprint look is black on the dark ground); at the
+  title screen, plain grey houses like the mock's.
+
 ## Replay world restore (author, 2026-12-21, project thread decision cards)
 
 The PC tester's replay research (T-0974 / T-0975 / T-0979 / T-0980) left open
@@ -2475,4 +2493,3 @@ questions; the author answered them on cards on 2026-12-21:
 
 QA note 4: one Settings row, off by default, plays a short sound on a
 checkpoint and on a finish, and a different one on a new best.
->>>>>>> origin/main
