@@ -811,6 +811,9 @@ namespace ForestOverlay.Modules
         /// Go to may act now: in play, with no load or restore under way.
         public bool CanGoTo { get { return InPlay && !(_savestates != null && _savestates.Busy) && !(Ctx.RunStart != null && Ctx.RunStart.Busy); } }
 
+        /// A capture or a game save is reading the player where he is.
+        public bool Capturing { get { return InPlay && _savestates != null && _savestates.Capturing; } }
+
         /// Go to (Views > WORLD, T-0451): the overlay closes with the player at `to`, facing as
         /// before. The current spot stays, so the restart key goes back to it.
         public void GoTo(Vector3 to)

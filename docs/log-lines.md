@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-301 prefixes from 1443 log calls.
+301 prefixes from 1444 log calls.
 
 ## `ActionRecorder`
 
@@ -1522,6 +1522,7 @@ Written by Noclip.cs, DebugViewModule.cs; info / warning.
 
 - info `Noclip: <cave>.`
 - warning `Noclip: not found in this game version:<missing>.`
+- warning `Noclip: reading the player failed: <ex.Message>`
 - info `Noclip: not started, <why>.`
 - info `Noclip: off (<why>).`
 - info `Noclip: off (<why>): <found><..>.`

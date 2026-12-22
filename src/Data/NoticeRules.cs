@@ -80,6 +80,8 @@ namespace ForestOverlay.Data
         /// F7 with no spot picked (T-0822).
         public const string NotRestarted = "NOT RESTARTED";
         public const string NoclipNotStarted = "NOCLIP NOT STARTED";   // with what has the player: "on a rope" (T-0451)
+        public const string LoadGameFirst = "load a game first";
+        public const string LoadRunning = "a load or a restore is running";
         public const string PickSpotFirst = "pick a spot first";   // the notice's grey line
         public const string PickSpotStatus = "Pick a spot first.";   // the status line: the same sentence (T-0829)
         /// F7 with no spot: the notice shows unless the Practice tab itself is on screen (its status line says it there).

@@ -426,7 +426,7 @@ namespace ForestOverlay.Modules
 
         // --- noclip (T-0451, mock docs/mocks/T-0451.html NOCLIP) ------------------------------
         private bool NoclipOn { get { return _noclip != null && _noclip.On; } }
-        private bool _noclipFlew;            // the mouse turned the view last frame
+        private bool _noclipFlew;            // in flight last tick: no window or pause menu over it
 
         /// Noclip on / off (Views > WORLD, its hotkey; the bridge calls this).
         public void ToggleNoclip()
@@ -435,7 +435,7 @@ namespace ForestOverlay.Modules
             if (_noclip.On) { EndNoclip("off"); return; }
             if (Ctx.Run.Refuse("noclip", "noclip")) { _status = Ctx.Run.RefusedText("Noclip"); return; }
             if (_practice == null) _practice = Host.Find<PracticeModule>();
-            if (_practice == null || !_practice.CanGoTo) { _status = "noclip: no player"; return; }
+            if (_practice == null || !_practice.CanGoTo) { NoNoclip(PlayerRef.AtTitleScreen || !Ctx.Player.Found ? NoticeRules.LoadGameFirst : NoticeRules.LoadRunning); return; }
             if (_freeCamOn) { ToggleFreeCam(); Ctx.Log.LogInfo("Freecam: off (noclip)."); }
             if (FlownByAnother()) { NoNoclip("the view is flown by " + FreeCamBehaviour.InUse.Owner); return; }
             string why = DeathSequence.InProgress() ? "dead" : _noclip.Begin(Ctx.Player.Transform, Ctx.Player.Rigidbody);
@@ -465,6 +465,8 @@ namespace ForestOverlay.Modules
         private void TickNoclip()
         {
             if (!_noclip.On) return;
+            // Save spot here in flight, a game save: he hangs still where it reads him.
+            if (_practice.Capturing) { _noclip.Fly(0f, 0f, Vector3.zero); return; }
             string lost = _practice.CanGoTo ? _noclip.Lost() : "a load or a restore began";
             if (lost.Length > 0) { LetGo(lost); return; }
             if (Ctx.Run.Locks("noclip")) { EndNoclip("a run began"); return; }
@@ -731,7 +733,7 @@ namespace ForestOverlay.Modules
         public override void DrawScreenAlways()
         {
             bool noclip = NoclipOn;
-            if ((!_freeCamOn && !noclip) || Host == null || !Host.UiVisible || Host.AnyPanelOpen()) return;
+            if ((!_freeCamOn && !noclip) || (noclip && !_noclipFlew) || Host == null || !Host.UiVisible || Host.AnyPanelOpen()) return;
             Event e = Event.current;
             if (e == null || e.type != EventType.Repaint) return;
             ModeHud.Sync();
@@ -1000,7 +1002,7 @@ namespace ForestOverlay.Modules
             if (_settings != null) _settings.DrawKeyCap(cw - pad - MenuRows.TickSide - 14f, y + k.H * 0.5f, "debug.freecam");
             if (MenuRows.TickRow(0f, ref y, cw, k, FreecamText, _freeCamOn)) ToggleFreeCam();
             if (_settings != null) _settings.DrawKeyCap(cw - pad - MenuRows.TickSide - 14f, y + k.H * 0.5f, "debug.noclip");
-            if (MenuRows.TickRow(0f, ref y, cw, k, NoclipText, NoclipOn)) ToggleNoclip();
+            if (MenuRows.TickRow(0f, ref y, cw, k, NoclipText, NoclipOn, !NoclipOn && (_practice == null || !_practice.CanGoTo), false)) ToggleNoclip();
             if (_practice != null) DrawGoToRow(ref y, cw, k);
 
             // --- the views ---------------------------------------------------

@@ -83,7 +83,9 @@ namespace ForestOverlay.Game
             return "";
         }
 
-        /// Is the player still ours? "" yes, else why the flight is over (nothing is written then).
+        /// Is the player still ours? "" yes, else why the flight is over: he is
+        /// let go where he is, with no landing. Release still lets the body free (the host's unlock
+        /// does it too) and clears the flight's air time, or the next landing would kill him.
         public string Lost()
         {
             if (_root == null || _body == null) return "the player is gone";
@@ -168,7 +170,7 @@ namespace ForestOverlay.Game
         {
             "onRope", "on a rope", "cliffClimb", "on a cliff", "enteringACave", "entering a cave",
             "doShellRideMode", "on the shell", "flyingGlider", "on the glider", "introCutScene", "a cutscene",
-            "endGameCutScene", "a cutscene", "lockGravity", "an action", "useRootMotion", "an action",
+            "endGameCutScene", "a cutscene", "lockGravity", "an animation is playing", "useRootMotion", "an animation is playing",
         };
         private static readonly string[] BodyNames =
         {
@@ -253,7 +255,11 @@ namespace ForestOverlay.Game
                 }
                 return "";
             }
-            catch (Exception ex) { return "the player could not be read: " + ex.Message; }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Noclip: reading the player failed: " + ex.Message);
+                return "the player can not be read";
+            }
         }
 
         private static string First(Flag[] flags, object of)

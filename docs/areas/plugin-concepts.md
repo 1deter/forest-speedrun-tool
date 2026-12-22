@@ -45,7 +45,8 @@ concept before changing its feature. Where the code lives:
   does; the restart key goes back to the spot. It is refused, with a notice
   that says why, on a rope, a cliff, the raft, the sled or the glider, in the
   plane, a cutscene or a death; when one of those, a teleport or a load takes
-  the player in flight, noclip lets go where he is. Esc, the key, the tick,
+  the player in flight, noclip lets go where he is; saving a spot or the
+  game in flight only holds him still. Esc, the key, the tick,
   freecam or a replay end it with a **landing** (`Noclip.Land`): up to the
   ground when under it, out of what he overlaps, out of a rock's hollow
   inside (most of six directions show a surface from behind,

@@ -77,6 +77,7 @@ namespace ForestOverlay.Modules
         public Action<bool> OnRestoreSettled;
 
         private bool _busy;
+        private bool _capturing;   // the action is a capture: the player stays where he is
         // EndgameFirst ran for the next RestoreInPlace: never twice.
         private bool _endgameTried;
         private ConfigEntry<bool> _respawnEnemies;
@@ -246,6 +247,7 @@ namespace ForestOverlay.Modules
             if (_busy && Time.realtimeSinceStartup - _busySince > LoadTimingTimeout)
             {
                 _busy = false;
+                _capturing = false;
                 SetStatus("the last action never finished - see LogOutput.log");
                 Ctx.Log.LogWarning("Savestate: an action never finished; buttons re-enabled.");
             }
@@ -390,6 +392,7 @@ namespace ForestOverlay.Modules
             if (menu.Length > 0) Ctx.Log.LogInfo("Savestate capture: " + menu + " first, as the game's save does.");
 
             _busy = true;
+            _capturing = true;
             _busySince = Time.realtimeSinceStartup;
             Ctx.Practice.Mark("savestate capture");
             PickupKeeper.Armed = true;
@@ -646,6 +649,7 @@ namespace ForestOverlay.Modules
             int logs = p.Logs;
             CaptureOptions opts = p.Opts;
             _busy = false;
+            _capturing = false;
             if (!r.Ok)
             {
                 Ctx.Log.LogWarning("Savestate capture failed: " + r.Message);
@@ -2215,6 +2219,9 @@ namespace ForestOverlay.Modules
         // Segment start states - called by the Practice module.
 
         public bool Busy { get { return _busy || _timingLoad || (_gameSave != null && _gameSave.Busy); } }
+
+        /// Busy only reading the player (a capture, a game save), not moving him: noclip waits in place.
+        public bool Capturing { get { return !_timingLoad && ((_busy && _capturing) || (!_busy && _gameSave != null && _gameSave.Busy)); } }
 
         private GameSave _gameSave;
         private readonly Dictionary<string, bool> _gameSaveKnown = new Dictionary<string, bool>();

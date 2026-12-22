@@ -35,7 +35,7 @@ namespace ForestOverlay.Core
             _features = features;
             settings.Tick(null, Data.SettingGroups.KeyHints, 10, "hints.zone", "Zone editor", ZoneEditor).Log("key hints in the zone editor").Shown(TimingOn);
             settings.Tick(null, Data.SettingGroups.KeyHints, 20, "hints.replay", "Replay", Replay).Log("key hints in the replay").Shown(ViewsOn);
-            settings.Tick(null, Data.SettingGroups.KeyHints, 30, "hints.freecam", "Freecam", Freecam).Log("key hints in the freecam").Shown(ViewsOn);
+            settings.Tick(null, Data.SettingGroups.KeyHints, 30, "hints.freecam", "Freecam", Freecam).Log("key hints in freecam and noclip").Shown(ViewsOn);
         }
 
         private OverlayFeatures _features;
