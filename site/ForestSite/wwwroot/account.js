@@ -63,14 +63,16 @@ async function accountPage() {
     const b = el("button", { class: cls, type: "button", onclick: async () => {
       if (!armed) { armed = true; b.textContent = sure; setTimeout(() => { armed = false; b.textContent = label; }, 4000); return; }
       b.disabled = true;
+      const asked = visit;
       try { await send(method, to); } catch (e) { said.textContent = e.message; said.hidden = false; b.disabled = false; return; }
-      signinPage();
+      if (asked === visit) signinPage(); else loadMe();   // the reader may have gone on to another page
     } }, label);
     return b;
   };
 
   const account = me.src
-    ? band("ACCOUNT", [["speedrun.com", el("span", { class: "inrow sp" }, el("span", null, "Linked"), act("act lite", "Unlink", "DELETE", "/src/link", "Unlink?"))]])
+    ? band("ACCOUNT", [["speedrun.com", el("span", { class: "inrow sp" }, el("span", null, "Linked"), act("act lite", "Unlink", "DELETE", "/src/link",
+      me.canLink ? "Unlink and lose sign-in here?" : "Unlink all games and sign out?"))]])
     : me.canLink ? keySteps("LINK SPEEDRUN.COM", "Link", "/src/link") : null;
 
   const cell = (cls, ...kids) => el("span", { class: cls }, ...kids);
