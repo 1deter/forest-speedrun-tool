@@ -456,7 +456,8 @@ vX` after a release on the Dev build of the released commit (deployed
 with `scripts/deploy.ps1`; the release skill), `--evidence` records
 passed journeys' `TASKS` `--by e2e`. `--update` (install the release,
 then drive it) is refused: a release has no bridge.
-**Hygiene is code** (10b, 10c): Slot 1 copied to `Slot1.e2e-backup` and
+**Hygiene is code** (10b, 10c): Slot 1 (in every
+account's folder) copied to `Slot1.e2e-backup` and
 compared after, uploads off and back, god mode / infinite energy / the
 window as found, the config's values and `git status` compared (of a changed
 token or key only empty, set or changed is said, T-1239), its own

@@ -264,10 +264,26 @@ class SaveRead(unittest.TestCase):
         with self.assertRaises(E.Fail):
             self.check(d)
 
-    def test_another_slot_folder_than_the_one_backed_up(self):
+    def test_the_slot_of_every_account_is_kept(self):
+        self.slot("7656")
+        d = self.slot("0")
+        h = E.Hygiene(mock.Mock())
+        h.back_up_slots()
+        (d / "__RESUME__").write_text("played")
+        (d / "info").write_text("new")
+        h.put_slots_back()
+        self.assertEqual([p.read_text() for p in sorted(self.saves.rglob("*")) if p.is_file()], ["x", "x"])
+        self.assertEqual(len(h.problems), 1)
+        self.assertIn("slot 0/Slot1 changed", h.problems[0])
+        self.assertIn("slot 7656/Slot1 unchanged", h.lines[-1])
+
+    def test_a_backup_left_from_before_stops_it(self):
         self.slot("0")
-        with self.assertRaisesRegex(E.Fail, "looks after"):
-            self.check(self.slot("7656"))
+        d = self.slot("7656")
+        d.with_name("Slot1.e2e-backup").mkdir()
+        with self.assertRaises(E.Abort):
+            E.Hygiene(mock.Mock()).back_up_slots()
+        self.assertFalse((self.saves / "0" / "SinglePlayer" / "Slot1.e2e-backup").exists())
 
     def test_no_answer(self):
         with self.assertRaisesRegex(E.Fail, "did not say"):

@@ -313,9 +313,6 @@ def check_save_read(lines, slot):
         raise Fail("no save in slot %d where the game reads it (%s): it starts a new game instead. "
                    "Without Steam running the game reads the saves in the folder 0, not your account's: start Steam, "
                    "then the game again" % (slot, folder))
-    known = slot_dir(slot)
-    if known and folder.resolve() != known.resolve():
-        raise Fail("the game reads slot %d from %s, but the suite looks after %s: is Steam running?" % (slot, folder, known))
 
 
 def load_slot(t, slot=SLOT, timeout=150):
@@ -467,12 +464,13 @@ def changed_files(before, after):
     return sorted(k for k in set(a) | set(b) if k not in a or k not in b or a[k].read_bytes() != b[k].read_bytes())
 
 
-def slot_dir(slot=SLOT):
-    for profile in sorted(SAVES.glob("*")):
-        d = profile / "SinglePlayer" / ("Slot%d" % slot)
-        if d.is_dir():
-            return d
-    return None
+def slot_dirs():
+    """The slot in every account's folder: which one the game reads depends on whether Steam runs (T-1239)."""
+    return [d for d in sorted(p / "SinglePlayer" / ("Slot%d" % SLOT) for p in SAVES.glob("*")) if d.is_dir()]
+
+
+def slot_name(slot):
+    return "%s/%s" % (slot.parent.parent.name, slot.name)
 
 
 # The task file other agents write while a suite runs (the pipelined loop, author 2026-10-21; T-0448).
@@ -556,7 +554,7 @@ def config_changes(before, after):
 class Hygiene:
     def __init__(self, game):
         self.g, self.problems, self.lines = game, [], []
-        self.slot = self.backup = None
+        self.slots = []  # (folder, its copy, its digest)
 
     def before(self):
         self.git = git_status()
@@ -565,15 +563,7 @@ class Hygiene:
         remove(own_files())  # left by a run that was killed
         for old in BRIDGE.glob(PREFIX + "*.png"):
             remove([old])
-        self.slot = slot_dir()
-        if self.slot:
-            self.backup = self.slot.with_name(self.slot.name + ".e2e-backup")
-            if self.backup.exists():
-                raise Abort("%s exists - an earlier e2e run did not finish: compare it with %s, put it back "
-                            "if the slot changed, delete it, then run again" % (self.backup, self.slot.name))
-            shutil.copytree(self.slot, self.backup)
-            self.slot_digest = tree_digest(self.slot)
-            self.lines.append("slot %s backed up (%d bytes)" % (self.slot.name, self.slot_digest[1]))
+        self.back_up_slots()
         up = self.g.mod("upload")
         self.uploads = self.g.get(PLUGIN, up + "._enabled.Value")
         self.g.run("set %s %s._enabled.Value false" % (PLUGIN, up))
@@ -585,6 +575,35 @@ class Hygiene:
         self.panel = self.g.get(PLUGIN, self.g.mod("mainwindow") + ".PanelOpen")
         self.lines.append("uploads were %s - off for the suite; god mode %s, infinite energy %s, window open %s"
                           % (self.uploads, self.god, self.energy, self.panel))
+
+    def back_up_slots(self):
+        found = [(slot, slot.with_name(slot.name + ".e2e-backup")) for slot in slot_dirs()]
+        for slot, backup in found:   # before the first copy: a refusal leaves none behind
+            if backup.exists():
+                raise Abort("%s exists - an earlier e2e run did not finish: compare it with %s, put it back "
+                            "if the slot changed, delete it, then run again" % (backup, slot.name))
+        for slot, backup in found:
+            shutil.copytree(slot, backup)
+            digest = tree_digest(slot)
+            self.slots.append((slot, backup, digest))
+            self.lines.append("slot %s backed up (%d bytes)" % (slot_name(slot), digest[1]))
+
+    def put_slots_back(self):
+        for slot, backup, digest in self.slots:
+            now = tree_digest(slot)
+            if now == digest:
+                remove([backup])
+                self.lines.append("slot %s unchanged (%d bytes); backup removed" % (slot_name(slot), now[1]))
+                continue
+            changed = changed_files(backup, slot)
+            remove([slot])
+            shutil.copytree(backup, slot)
+            ok = tree_digest(slot) == digest
+            if ok:
+                remove([backup])
+            self.problems.append("slot %s changed during the suite (%d -> %d bytes; %s) - %s" % (
+                slot_name(slot), digest[1], now[1], ", ".join(changed) or "no file differs",
+                "put back from the backup" if ok else "put back, but it still differs: the backup is kept"))
 
     def after(self, attempts):
         g = self.g
@@ -612,21 +631,7 @@ class Hygiene:
             else:
                 self.problems.append("could not put the game settings back: %s" % e)
 
-        if self.slot:
-            now = tree_digest(self.slot)
-            if now == self.slot_digest:
-                remove([self.backup])
-                self.lines.append("slot %s unchanged (%d bytes); backup removed" % (self.slot.name, now[1]))
-            else:
-                changed = changed_files(self.backup, self.slot)
-                remove([self.slot])
-                shutil.copytree(self.backup, self.slot)
-                ok = tree_digest(self.slot) == self.slot_digest
-                if ok:
-                    remove([self.backup])
-                self.problems.append("slot %s changed during the suite (%d -> %d bytes; %s) - %s" % (
-                    self.slot.name, self.slot_digest[1], now[1], ", ".join(changed) or "no file differs",
-                    "put back from the backup" if ok else "put back, but it still differs: the backup is kept"))
+        self.put_slots_back()
 
         cfg = CFG.read_text(encoding="utf-8-sig") if CFG.exists() else ""
         # The values, not the text: BepInEx rewrites the file (order, comments) when it saves.
