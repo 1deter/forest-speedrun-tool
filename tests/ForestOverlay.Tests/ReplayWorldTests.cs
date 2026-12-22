@@ -115,6 +115,16 @@ namespace ForestOverlay.Tests
             Assert.False(w.LabNeeded);
         }
 
+        [Theory]
+        [InlineData(true, false, WatchStart.Restore)]
+        [InlineData(true, true, WatchStart.Restore)]          // the title: the restore loads the game
+        [InlineData(false, false, WatchStart.AsItIs)]
+        [InlineData(false, true, WatchStart.LoadAGameFirst)]  // never a camera over the title's scene
+        public void What_watch_does_first(bool canRestore, bool atTitle, WatchStart expected)
+        {
+            Assert.Equal(expected, ReplayWorld.StartFor(canRestore, atTitle));
+        }
+
         [Fact]
         public void The_lab_areas_line_asks_the_loader_for_the_lab()
         {
