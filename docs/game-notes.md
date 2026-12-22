@@ -2524,7 +2524,10 @@ restarts added none. The next rebuild now despawns the live members of
 the rebuild before it that are not in `activeCannibals`, before its own
 setup. The T-1175 wait itself PASSED on the PC at 6124d84a (18 of 18 in
 every early restart and quick load, waits of 15 to 91 ms, no wait on a
-plain restart). The babies' fix is not seen in game yet.
+plain restart). Both faults are older than the replay work: main
+7c61619f, fresh launch, 3 RESTARTs about 0.9 s into a replay gave
+babies 4, 8, 8 and cannibals 1, 18, 1 (at about 4 s: 18 and 0). The
+babies' fix is not seen in game yet.
 
 **The game's setup after a load (IL + bridge, v0.24.45).**
 `mutantController.Start` -> `Invoke("doStart", 2)`; `doStart` fills the

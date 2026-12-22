@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-309 prefixes from 1536 log calls.
+309 prefixes from 1538 log calls.
 
 ## `ActionRecorder`
 
@@ -1424,9 +1424,10 @@ Written by ExternalModWatch.cs; warning.
 ## `Module`
 
 Meaning: A module threw and was disabled for the session; where and why.
-Written by ModuleHost.cs; error.
+Written by ModuleHost.cs; warning / error.
 
 - error `Module '<m.Id>' disabled after throwing in <where>: <ex>`
+- warning `Module '<m.Id>': letting go after the failure threw: <ex2.Message>`
 
 ## `Modules`
 
@@ -2245,6 +2246,7 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<_holdId>': held after the restart (<why>) until your first input.`
 - info `Run '<_holdId>': held still in the air until your first input (the game's lock lets a body in the air fall).`
 - info `Run '<_holdId>': hold ended (<_restartHold.LastEnd>).`
+- info `Run '<_holdId>': the world waits with you (time scale 0) until your first input.`
 - info `Run '<_timer.Segment.Id>': not held after the restart (<why>) - the first-input reader is not available.`
 - info `Run '<_timer.Segment.Id>': auto-restart<..>.`
 - info `Run '<cur.AnchorLabel>': unfinished after <..> (<why>, <u.Splits.Length> split(s) reached) - kept for PB chance and playtime.`

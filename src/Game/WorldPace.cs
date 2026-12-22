@@ -51,7 +51,8 @@ namespace ForestOverlay.Game
         /// its own time for it, also in a replay that stands.
         public static void Settle() { _settleUntil = Time.realtimeSinceStartup + SettleFor; }
 
-        /// Every frame of a replay. `busy`: a savestate action is still at work.
+        /// Every frame of a replay. `busy`: a savestate action or one of its late
+        /// jobs is still at work.
         public static void Hold(bool standing, float speed, bool busy, ManualLogSource log)
         {
             if (!_on)

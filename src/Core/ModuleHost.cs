@@ -360,6 +360,8 @@ namespace ForestOverlay.Core
             _ctx.Settings.OwnerFailed(m);   // its Settings rows go with it (T-0954)
             if (ReferenceEquals(_ctx.RunsTabOwner, m)) _ctx.RunsTabOwner = null;   // the run file's Runs tab takes over
             _ctx.Log.LogError("Module '" + m.Id + "' disabled after throwing in " + where + ": " + ex);
+            try { m.Failed(); }
+            catch (Exception ex2) { _ctx.Log.LogWarning("Module '" + m.Id + "': letting go after the failure threw: " + ex2.Message); }
         }
 
         // A garbage collection runs inside whatever allocates when the heap

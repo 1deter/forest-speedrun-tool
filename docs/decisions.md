@@ -2627,6 +2627,39 @@ parser knows.
   the key after the stop, and a steady runner's copy ran up to 0.4 m
   ahead and stood (the checker's simulation with random 48 ms frames;
   about 9 % more keys on a straight run).
+  **PC at 6124d84a: movement PASSES** (deer and rabbits no jump over
+  0.2 m at 26 and 48 ms frames, 0.14 m at most, was 1.03; males' sudden
+  stops 0.19 m at most; a thrown male matches; the boss moves right).
+  Left for the release after (T-1178, playback only, old recordings
+  profit): over a freeze of 160 ms or more while recording, the copy
+  ran straight on for the whole gap and snapped back (the boss 0.8 to
+  4.6 m, a female 0.81 m at 199 ms), because the step was bigger than
+  0.15 s of its speed and so counted as a jump. Now a step is also
+  eased when the second key comes within 0.5 s and lies where the actor
+  could have got to at the first key's speed (up to 30 m/s) in that
+  time, whichever way it turned; eased over the last quarter second as
+  every other step, which is the whole gap (straight between the two
+  keys) when they are up to 0.25 s apart, as at the one freeze whose key
+  times were sent (the boss, 1.794 and 1.962 s; the female's key times
+  are not known). With keys 0.25 to 0.5 s apart the copy keeps its
+  recorded place until a quarter second before the second key (the
+  thread's choice, 2026-12-22, narrower than the task first said; the
+  coordinator was told): where in the gap the freeze was is not
+  recorded, and in the checker's simulation a straight line over the
+  whole gap put the copy up to 1.3 to 3.3 m off (13 to 21.9 m/s) at the
+  last reading before the freeze. So when the key before a 168 ms
+  freeze is 0.05 to 0.3 s old the copy is still about 0.5 to 1.2 m off
+  for a moment when the actor stopped (simulated; 1.7 m at a 90 degree
+  turn, 2.35 m at a turn right back, the copy behind then), without a
+  jump in one frame. The coordinator confirmed the narrowing (11:49 UTC). The
+  price: it can still run on up to that quarter second and slide back
+  (no snap). Not covered: a steady runner whose last key is over 0.5 s
+  old when the freeze comes still snaps; closing that needs the
+  recorder to mark a long frame (a format change, not in this task). One that stood, or a runner placed 5 m aside, still jumps. (A
+  first draft measured from the run-on place and eased over the whole
+  gap: the check found a turn of over 60 degrees still snapped, gaps
+  over 0.5 s were opened, and the copy left its recorded place long
+  before the freeze.)
   The boss is followed only within 150 m (out at 200): her object
   exists while the runner is on the surface, and a surface run followed
   her ("Not shown - boss:girl_base").
@@ -2635,8 +2668,10 @@ parser knows.
   any menu (the author's "groundwork behind flags", 2026-12-16). On for
   everyone only after the measurement meets the two limits; a row to turn
   it off, if one is wanted, is a mock first.
-  **On by default (author, 2026-12-22, T-1176; the coordinator's call
-  overnight, confirmed by the author the same day).**
+  **On by default: the author's decision (2026-12-22 11:18 UTC, as the
+  coordinator relayed it: "yes, i don't see why you'd want it to be off
+  anyways?"), so no menu row to turn it off is planned.** It was first
+  the coordinator's call the same morning, while the author slept.
   For: old runs can never get enemies, so every run recorded with it
   off is one whose replay stays empty; the read costs 0.005 to 0.009 ms
   a frame (budget 0.05). Against, accepted: in a fight the stored keys
@@ -3147,3 +3182,45 @@ finish counts as a new best.
   and 1.
 - **Never left behind:** `Game/WorldPace` lets go by itself when the replay
   has not answered for five frames.
+
+## A spot that waits for the first move: the world waits too (project thread, 2026-12-22, T-1179)
+
+- **The author (2026-12-22 11:32 UTC):** "if a spot with cannibals/animals
+  captured is 'waiting on first move', it should also freeze the other
+  instances too - not just the player."
+- **How (the thread's choice of mechanism; his to overturn):**
+  the game's time scale is 0 for the hold, the pause menu's own way, and
+  not the replay's per-enemy switch-off (T-1152). Reasons: a switched-off
+  script's `Invoke`s and coroutines run on, so attack and despawn timers
+  would be skewed by the wait, which is what must not happen; animals,
+  fire, thrown things and the time of day wait as well with no code per
+  kind; everything starts in the frame the clock starts. Vanilla writes
+  only 0 and 1 during play (game-notes *timeScale*), and the hold is the
+  practice file's, never run mode.
+- It starts only when the restore is through (`EnemyKeeper.Restoring` off,
+  no savestate action running, `SavestateModule.Settling` off, and never
+  in the hold's first two frames), because the restore's own work needs
+  game time to pass. `Settling` counts every late job of a restore while
+  it runs (`Late`): held items put back (the lighter's put-away), the
+  rope grab, a ride, a door, a cutscene's fast-forward, the blueprint
+  pulled out. The pickup watchers' windows (story spots, sticks, late
+  cave pickups) count real time only while time runs, so they do not run
+  out during the wait (nor under the pause menu, where they did before); so on a surface quick load the enemies move for about a second
+  before they are placed and stand. A new restore during the wait lets
+  time run until it is through.
+- Sounds already playing play on, as under the pause menu. The pause menu
+  opened during the wait keeps its own 0 and 1; one frame of time can pass
+  when it closes.
+- `[Runs] HoldFreezesWorld`, config only, on. No row (a row needs a mock).
+- The coordinator (2026-12-22 11:49 UTC) agreed to time scale 0 if the PC
+  shows: looking around and whatever the hold allows today still work,
+  the lighter and held item look as before, the first press is never
+  lost or late (first second of movement against the option off, at 60
+  and 240 fps), the timer starts on that frame, the menu or a load during
+  the wait leaves the scale right, an official run never sees it. If
+  looking around does not work at scale 0: back to the per-enemy way.
+- **Nothing of it was seen in game.** To prove on the PC: the first-input
+  reader works at time scale 0; enemies and animals stand in their pose and
+  go on in the clock's first frame; a RESTART pressed during the wait
+  still places everything; ESC during the wait.
+

@@ -344,7 +344,7 @@ namespace ForestOverlay.Modules
             if (!BarShowing) _barScrub = false;   // hidden mid-drag: never leave the clock held
             if (!_barScrub) _clock.Advance(dt);   // held still while the playhead is dragged
             // The world stands with the replay and runs at its speed (T-1216).
-            WorldPace.Hold(_clock.Paused || _barScrub, _clock.Speed, _savestates != null && _savestates.Busy, Ctx.Log);
+            WorldPace.Hold(_clock.Paused || _barScrub, _clock.Speed, _savestates != null && (_savestates.Busy || _savestates.Settling), Ctx.Log);
             if (src.Keys != null)
             {
                 if (GameActions.ReplayHeld == null) StartReplayKeys(src);   // the actions were not read yet
