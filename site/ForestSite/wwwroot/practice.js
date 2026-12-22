@@ -1,81 +1,161 @@
-// forest.deter.cloud: /practice, the spots runners made.
-// Not redesigned yet (T-0961 stage 2 B, with the one search over runs and
-// spots): drawn with old.css, the spot list as the home page had it.
-// Uses el / api / time / show from app.js.
+// forest.deter.cloud: /practice, the spots runners made, and the one search
+// box of the RUNS and PRACTICE lists (author, 2026-12-19: two tabs, one search
+// for both). listSearch(own) gives a list page its box; while letters are
+// typed, the results stand in the list's place, a band per kind. The text is
+// kept in the address (?q=), so Back from a result returns to the results.
+// Uses el / api / runTime / show / frame / loadMe from app.js, runRows from home.js.
 "use strict";
 
-pages.practice = { tab: "practice", old: true, open: () => practicePage() };
+pages.practice = { tab: "practice", open: () => practicePage() };
 
-/// A spot's category as the list groups it: the plugin's defaults ("My
-/// spots", "Segments", "Spots") say nothing and group as "Other".
+/// The plugin's own default categories say nothing: those spots group as "Other", last.
 const PLAIN_CATEGORIES = new Set(["", "my spots", "spots", "segments"]);
-function categoryOf(s) {
+function spotGroup(s) {
   const c = (s.category || "").trim();
   return PLAIN_CATEGORIES.has(c.toLowerCase()) ? "" : c;
+}
+
+/// Every spot as a row, in the list's order (by group, then name):
+/// { name, href, group, record, by, pb, tag }, the values as they read.
+async function spotRows() {
+  const [spots, pbs] = await Promise.all([api("/spots"), spotPbs()]);
+  const byText = (a, b) => a.localeCompare(b, undefined, { sensitivity: "base", numeric: true });
+  return spots.map(s => {
+    const href = "/spot/" + encodeURIComponent(s.id), teleport = s.timed === false;
+    return { name: s.name, href, group: spotGroup(s) || "Other", record: runTime(s.best), by: s.bestBy, pb: pbs.get(href) || "",
+             tag: teleport ? "Teleport" : "", empty: !s.runs && !teleport, last: !spotGroup(s) };
+  }).sort((a, b) => a.last - b.last || byText(a.group, b.group) || byText(a.name, b.name));
+}
+/// The signed-in runner's PB per spot, "0:44.015 · #3"; none signed out.
+async function spotPbs() {
+  if (!(me || await loadMe()).runner) return new Map();
+  const best = await api("/me/best");
+  return new Map(best.filter(b => b.kind === "spot").map(b => [b.href, runTime(b.ms / 1000) + " · #" + b.place]));
 }
 
 async function practicePage() {
   pageTitle("Practice");
   loading();
-  let spots;
-  try { spots = await api("/spots"); } catch (e) { return failed(e); }
-  const list = el("div");
-  const search = el("input", { class: "search", type: "search", placeholder: "Search spots", "aria-label": "Search spots" });
-  // Folded groups, per viewer (this browser): { key: true / false }; a key
-  // missing = the group's default. Searching opens everything it finds.
-  const folded = readFolded();
-  const isOpen = (key, def) => key in folded ? !folded[key] : def;
-  function render() {
-    const q = search.value.trim().toLowerCase();
-    const shown = spots.filter(s => !q || (s.name + " " + s.category + " " + (s.by || "")).toLowerCase().includes(q));
-    // Runners' spots are the timed ones with runs - the site's point - and
-    // come first; community spots are mostly teleports (author, 2026-09-27),
-    // folded by default while none of them has a run.
-    const runners = shown.filter(s => !s.community), community = shown.filter(s => s.community);
-    const sections = [
-      { key: "runners", title: "Runners' spots", spots: runners, open: true,
-        empty: "No runs uploaded yet. Runs appear here once runners upload them from the game." },
-      { key: "community", title: "Community spots", spots: community, open: spots.some(s => s.community && s.runs > 0),
-        empty: "None published yet." },
-    ];
-    list.replaceChildren(...sections.filter(x => x.spots.length || !q).map(x => {
-      const open = q ? true : isOpen(x.key, x.open);
-      const body = !open ? null : x.spots.length ? spotGroups(x.key, x.spots, q) : el("p", { class: "empty" }, x.empty);
-      return el("section", { class: "group" + (open ? "" : " folded") },
-        foldHeading("h2", x.title, x.spots.length, open, !q, () => { folded[x.key] = open; writeFolded(folded); render(); }), body);
-    }));
-    if (q && !shown.length) list.append(el("p", { class: "empty" }, "Nothing matches “" + search.value + "”."));
+  const asked = visit;
+  let rows;
+  try { rows = await spotRows(); } catch (e) { return asked === visit ? failed(e) : undefined; }
+  if (asked !== visit) return;
+  if (!rows.length) return show(listSearch(el("div", { class: "empty" }, "No spots yet.")));
+  // The column names stand once, on the first band.
+  const groups = new Map();
+  for (const r of rows) {
+    const key = r.group.toLowerCase();
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(r);
   }
-  /// A section's spots by category (the runner's own, set in the game's
-  /// editor); one list when they all share one.
-  function spotGroups(section, list, q) {
-    const byCat = new Map();
-    for (const s of list) {
-      const c = categoryOf(s);
-      if (!byCat.has(c)) byCat.set(c, []);
-      byCat.get(c).push(s);
+  show(listSearch(spotTable([...groups.values()].map((g, i) =>
+    [spotBand(g[0].group.toUpperCase(), ...(i ? [] : ["BEST", "BY", "PB"])),
+     g.map(r => spotRow(r, r.name, r.tag ? el("span", { class: "tag", title: "No timer: a place to teleport to" }, r.tag) : null))]))));
+}
+
+// The table of both, PRACTICE and the results: name, best, by, PB (signed in).
+function spotTable(kids) { return el("div", { class: "cats spots" + (me.runner ? "" : " out") }, kids.flat(2)); }
+function spotCells(rec, by, pb) {
+  return [el("span", { class: "rec" }, rec), el("span", { class: "by" }, by), me.runner ? el("span", { class: "pb" }, pb) : null];
+}
+function spotBand(name, rec = "", by = "", pb = "") { return el("div", { class: "bhead" }, el("span", null, name), spotCells(rec, by, pb)); }
+function spotRow(r, name, tag) {
+  return el("div", { class: "crow" }, el("span", { class: "cn sn" }, el("a", { class: "e", href: r.href }, name), tag),
+    spotCells(r.empty ? el("span", { class: "norun" }, "No runs yet") : r.record, r.by, r.pb));
+}
+
+// --- the search ------------------------------------------------------------------------
+
+/// A list page's search box, over `own` (the page's own list).
+function listSearch(own) {
+  const lit = document.querySelector(".tabs a.sel"), tab = lit ? lit.dataset.tab : "";
+  const input = el("input", { type: "search", placeholder: "Search", "aria-label": "Search categories and spots", autocomplete: "off", spellcheck: "false" });
+  input.value = new URLSearchParams(location.search).get("q") || "";
+  const box = el("div");
+  const asked = visit;
+  let rows = null;   // both kinds' rows, asked for with the first letter typed
+  async function draw() {
+    const q = input.value.trim();
+    frame({ tab: q ? "" : tab });   // the results are neither tab's
+    if (!q) return box.replaceChildren(own);
+    if (!box.firstChild) box.replaceChildren(el("div", { class: "loading" }, "Loading"));
+    let found;
+    try { found = await (rows = rows || Promise.all([runRows(), spotRows()])); }
+    catch (e) {
+      rows = null;   // the next letter asks again
+      if (asked === visit && input.value.trim() === q) box.replaceChildren(el("p", { class: "error" }, "Could not load: " + e.message));
+      return;
     }
-    if (byCat.size < 2) return spotList(list, true);
-    const cats = [...byCat.keys()].sort((a, b) => (a === "") - (b === "") || a.localeCompare(b, undefined, { sensitivity: "base" }));
-    return cats.map(c => {
-      const key = section + "/" + c, open = q ? true : isOpen(key, true);
-      return el("div", { class: "subgroup" + (open ? "" : " folded") },
-        foldHeading("h3", c || "Other", byCat.get(c).length, open, !q, () => { folded[key] = open; writeFolded(folded); render(); }), open ? spotList(byCat.get(c), false) : null);
-    });
+    if (asked === visit && input.value.trim() === q) box.replaceChildren(searchResults(q, ...found));
   }
-  function spotList(list, withCategory) {
-    return el("ul", { class: "spots" }, list.map(s => el("li", null,
-      el("a", { href: "/spot/" + encodeURIComponent(s.id) },
-        el("span", { class: "name" }, s.name, el("span", { class: "sub" },
-          "  " + [withCategory ? s.category : "", s.by ? "by " + s.by : ""].filter(Boolean).join(" · "))),
-        el("span", { class: "meta" }, s.runners ? s.runners + (s.runners === 1 ? " runner" : " runners") : s.timed === false ? "teleport" : "no runs yet"),
-        el("span", { class: "best" }, time(s.best))))));
+  input.addEventListener("input", () => {
+    const q = input.value.trim();
+    history.replaceState(null, "", location.pathname + (q ? "?" + new URLSearchParams({ q }) : ""));
+    draw();
+  });
+  draw();
+  return [el("div", { class: "headrow" }, el("label", { class: "find" }, input)), box];
+}
+
+/// The results: the categories, then the spots. A spot can be found by its
+/// group's name too; those come last.
+function searchResults(q, runs, spots) {
+  const ranked = hits => hits.filter(Boolean).sort((a, b) => a.rank - b.rank || a.score - b.score);   // equal ones keep the list's order
+  const cats = ranked(runs.map(r => {
+    const m = findLetters(q, r.name);
+    return m && { rank: m.rank, score: m.score, row: el("div", { class: "crow" },
+      el("span", { class: "cn" }, el("a", { href: r.href }, marked(r.name, m.at))), spotCells(r.record || el("span", { class: "norun" }, "No runs yet"), r.by, r.pb)) };
+  }));
+  const found = ranked(spots.map(s => {
+    const m = findLetters(q, s.name), g = m ? null : findLetters(q, s.group);
+    return (m || g) && { rank: m ? m.rank : 2, score: (m || g).score,
+      row: spotRow(s, m ? marked(s.name, m.at) : s.name, el("span", { class: "tag" }, g ? marked(s.group, g.at) : s.group)) };
+  }));
+  if (!cats.length && !found.length) return el("div", { class: "empty" }, "Nothing found.");
+  return spotTable([
+    cats.length ? [spotBand("RUNS", "RECORD", "BY", "PB"), cats.map(h => h.row)] : [],
+    found.length ? [cats.length ? spotBand("PRACTICE", "BEST") : spotBand("PRACTICE", "BEST", "BY", "PB"), found.map(h => h.row)] : [],
+  ]);
+}
+
+/// Where the typed letters are in `text`: { at: [index], rank, score } or null.
+/// Letters together (rank 0) come before letters in order with some skipped
+/// (rank 1), which is the tool's own search: src/Data/FuzzyFind.cs, the same
+/// rules and score (lower = better), so both find the same things.
+const MAX_GAP = 3;   // letters skipped inside a word, at most
+function findLetters(q, text) {
+  const low = Array.from({ length: text.length }, (_, i) => { const c = text[i].toLowerCase(); return c.length === 1 ? c : text[i]; });
+  const typed = q.toLowerCase(), wordStart = i => i === 0 || !/[\p{L}\p{N}]/u.test(text[i - 1]);
+  const line = low.join("");
+  let best = null;
+  for (let i = line.indexOf(typed); i >= 0; i = line.indexOf(typed, i + 1)) {
+    const score = i === 0 ? 0 : wordStart(i) ? 1 : 4;
+    if (!best || score < best.score) best = { rank: 0, score, at: Array.from({ length: typed.length }, (_, k) => i + k) };
   }
-  search.addEventListener("input", render);
-  render();
-  show(
-    el("h1", null, "Spots"),
-    el("p", { class: "note" }, "Practice segments and everyone's runs of them: lines, ghosts and splits, recorded by ForestOverlay in game."),
-    search, list);
-  search.focus({ preventScroll: true });
+  if (best) return best;
+  const letters = typed.replace(/ /g, "");
+  for (let start = 0; start < low.length; start++) {
+    if (low[start] !== letters[0]) continue;
+    const at = [start];
+    let score = start === 0 ? 0 : wordStart(start) ? 1 : 4;
+    for (let k = 1; k < letters.length; k++) {
+      const last = at[at.length - 1], i = low.indexOf(letters[k], last + 1);
+      if (i < 0 || (!wordStart(i) && i - last - 1 > MAX_GAP)) { score = -1; break; }
+      if (i !== last + 1) score += wordStart(i) ? 2 : 5;
+      at.push(i);
+    }
+    if (score >= 0 && (!best || score < best.score)) best = { rank: 1, score, at };
+  }
+  return best;
+}
+/// `text` with the letters at `at` marked; letters side by side are one mark.
+function marked(text, at) {
+  const hit = new Set(at), out = [];
+  for (let i = 0; i < text.length;) {
+    let j = i;
+    while (j < text.length && hit.has(j) === hit.has(i)) j++;
+    out.push(hit.has(i) ? el("mark", null, text.slice(i, j)) : text.slice(i, j));
+    i = j;
+  }
+  return out;
 }

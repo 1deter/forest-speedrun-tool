@@ -40,6 +40,9 @@ packs).
 - `old: true` puts a page in `#view.old`, where `old.css` (the look before the
   redesign) applies and `style.css` does not. A redesigned page drops the
   flag. When the last page has (admin: T-0607), `old.css` and `oldparts.js` go.
+- `practice.js`: also the one search of RUNS and PRACTICE: a list page draws
+  itself as `show(listSearch(<its own table>))` (docs/website.md *Spot
+  categories*).
 - `replay.js`: `ReplayBar`, the one replay bar of a spot's and a run's page
   (its use is in the file's head). It has the clock, keys, speed and view
   words; the page draws the map from `onTime` / `onView`.

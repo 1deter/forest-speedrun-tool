@@ -1,5 +1,5 @@
 // Parts only the pages not redesigned yet use (T-0961 stage 2): the lists'
-// folded groups (home.js, practice.js) and the map's controls (spot.js,
+// folded groups (home.js) and the map's controls (spot.js,
 // attempt.js). A redesigned page uses none of it, so this file goes with the
 // last of them.
 "use strict";

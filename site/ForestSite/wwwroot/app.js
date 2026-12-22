@@ -161,7 +161,7 @@ document.addEventListener("click", e => {
   if (!a || a.hasAttribute("download") || a.target || a.getAttribute("href").startsWith("/api/")) return;
   e.preventDefault();
   if (leaveRefused()) return;
-  if (a.getAttribute("href") !== location.pathname) history.pushState(null, "", a.getAttribute("href"));
+  if (a.getAttribute("href") !== location.pathname + location.search) history.pushState(null, "", a.getAttribute("href"));
   route();
 });
 
