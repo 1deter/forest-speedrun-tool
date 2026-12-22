@@ -2,8 +2,9 @@
 
   <!--
     Preloader patcher that installs staged plugin updates. It is embedded
-    in ForestOverlay.dll and written to BepInEx/patchers by the plugin, so
-    it is never shipped or installed on its own.
+    in ForestOverlay.dll and written to BepInEx/patchers by the plugin (or
+    by the site's install.ps1, out of the same DLL), so it is never shipped
+    on its own.
 
     net35 for the same reason as the plugin: the game's Mono is CLR 2.0.
     BepInEx.Core brings BepInEx.dll and Mono.Cecil; both are already in
