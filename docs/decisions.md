@@ -3133,8 +3133,9 @@ savings will be huge").
   11 MB for 79 s (Mono 6.8), growing with the run. The file is now written
   from the attempt in memory: under 1 ms, 25 KB. The PC saw a collection
   at 6 of 9 finishes with the packed files (9b5b2790); that this was the
-  cause is not proved in game yet. The packed parts are written to disk and
-  into the upload queue one by one, never joined in one more block.
+  cause is not proved in game yet. At the finish the packed parts are written
+  to disk and into the upload queue one by one, not joined in one more block
+  (sending, later, still joins them).
 - **In parts** (`Data/RunParts`, "FORUNPK" 2): header, recording, performance
   summary, each packed by itself. So the upload changes the runner's id or
   leaves the summary out without unpacking the rest, and is queued as
