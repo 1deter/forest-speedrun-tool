@@ -43,6 +43,8 @@ namespace ForestOverlay.Data
         public const string Story = "story";                  // + story-<element>
         public const string EndgameEnter = "endgame-area-enter";
         public const string EndgameLeave = "endgame-area-leave";
+        /// The entry's words on a run's event track (Game/AuditWatch writes them, a replay reads them).
+        public const string EndgameEnteredText = "entered the endgame area";
         public const string RideStart = "ride-start";         // + <ride>-start
         public const string RideEnd = "ride-end";             // + <ride>-end
 

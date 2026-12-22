@@ -137,6 +137,7 @@ namespace ForestOverlay.Modules
                 // a placement has armed the run by the time Placed runs.
                 _practice.OnPlacedAtSpot += Placed;
                 _practice.OnRestartStarting += RestartStarting;
+                _practice.OnLeavingSpot += StopNow;   // Go to: the inputs no longer fit the place
             }
             else ctx.Log.LogWarning("TAS: no PracticeModule - record / replay unavailable.");
 

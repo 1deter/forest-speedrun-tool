@@ -33,7 +33,7 @@ namespace ForestOverlay.Game
     // yaw (PC 2026-12-22, game-notes *A cannibal as a replay sees it*: the
     // root's yaw stays 0; an animal's facing is on its animator object
     // too), the renderers for the look. Every followed actor's look is
-    // read again at each 5 Hz pass (T-1104): a far cannibal has no
+    // read again at each 5 Hz pass (T-1150): a far cannibal has no
     // renderer on, then its far model, then the full one, and a burning
     // one changes skin. The time of that pass with a camp near is not
     // measured yet (limit 0.3 ms a frame; if over, spread it over passes).

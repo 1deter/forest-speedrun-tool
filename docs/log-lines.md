@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-303 prefixes from 1468 log calls.
+305 prefixes from 1495 log calls.
 
 ## `ActionRecorder`
 
@@ -528,6 +528,7 @@ Written by DeathHooks.cs, DeathTools.cs; info / warning.
 - warning `DeathHooks: PlayerStats.<method> not found.`
 - warning `DeathHooks: could not hook <method>: <ex.Message>`
 - warning `DeathHooks: FirstPersonCharacter.HandleLanded not found.`
+- warning `DeathHooks: PlayerStats.HitShark not found - a shark can still kill a player in noclip.`
 - warning `DeathHooks: could not hook HandleLanded: <ex.Message>`
 - info `DeathHooks: landing hook installed (hitReactions:<..> animator:<..> clamp:<..> look:<..> jump:<..> unfreeze:<..>).`
 - warning `DeathHooks: landing hook unavailable: <ex.Message>`
@@ -539,7 +540,7 @@ Meaning: Death practice toggles: god mode on / off and the practice toggles in f
 Written by DeathModule.cs, DeathReloadModule.cs; info / warning.
 
 - info `Deaths: god mode off.`
-- info `Deaths: god mode on (Cheats.GodMode).`
+- info `Deaths: god mode on (Cheats.GodMode<..>).`
 - info `Deaths: practice toggles on -<..>.`
 - info `Deaths: OnDeath '<before>' read as <_choiceCfg.Value>`
 - info `Deaths: boss fight <..> (Settings).`
@@ -754,6 +755,8 @@ Written by DebugViewModule.cs; info.
 
 - info `<_freeCam.LastReport>` *(declared)*
 - info `Freecam: off (Esc).`
+- info `Freecam: off (Go to).`
+- info `Freecam: off (noclip).`
 
 ## `Fresh slate`
 
@@ -765,6 +768,13 @@ Written by HudWidgets.Profiles.cs, ModuleHost.cs; info / warning / error.
 - error `Fresh slate: not done - <ex>`
 - info `Fresh slate: the HUD, timer and finish screen back to the default look, <keys> key setting(s) back to default<..>.`
 - warning `Fresh slate: the default HUD profile could not be written - nothing reset; tried again next launch.`
+
+## `Fullbright`
+
+Meaning: Fullbright on Views > WORLD ticked on or off (T-0451).
+Written by DebugViewModule.cs; info.
+
+- info `<..>` *(declared)*
 
 ## `FullCapacityWatch`
 
@@ -942,6 +952,7 @@ Written by HudWidgets.Profiles.cs, ModuleHost.cs; info / warning / error.
 - info `HUD profile: <from> duplicated as <name>.`
 - info `HUD profile: <from> renamed to <to>.`
 - info `HUD profile: <name> (<_names.Count> in <_dir>).`
+- info `HUD profile: <name> - the Transparent timer is now the panel with its backdrop at 0%.`
 - info `HUD profile: <name> deleted - now <..>.`
 - info `HUD profile: <name> was made at <fw>x<fh> - positions and sizes converted to <tw>x<th><..>`
 - info `HUD profile: Default made from the current HUD settings and layout.`
@@ -1524,6 +1535,19 @@ Written by DeathTools.cs; info.
 
 - info `<logLine>` *(declared)*
 
+## `Noclip`
+
+Meaning: Noclip on Views > WORLD (T-0451): on, off with why it ended and, for a landing, what was done to put the player down (cave state, lifted to the ground, overlaps, moved, the free place's try), the cave state changing in flight, and why it did not start.
+Written by Noclip.cs, DebugViewModule.cs; info / warning.
+
+- info `Noclip: <cave>.`
+- warning `Noclip: not found in this game version:<missing>.`
+- warning `Noclip: reading the player failed: <ex.Message>`
+- info `Noclip: not started, <why>.`
+- info `Noclip: off (<why>).`
+- info `Noclip: off (<why>): <found><..>.`
+- info `Noclip: on.`
+
 ## `OnDestroy`
 
 Meaning: Shutting the plugin down threw.
@@ -1999,7 +2023,7 @@ Written by DeathReloadModule.cs; warning.
 ## `Recording`
 
 Meaning: The Runs tab's recordings (T-0344): Record (where it started), Done (why it stopped, length, positions, state samples, interactions, key and quick-slot changes, saved or not, what a frame of action reads cost in microseconds), Watch, Remove, how many are on file at launch, and the runner's pick of the replay bar's values.
-Written by PracticeRunModule.Recordings.cs; info.
+Written by PracticeRunModule.Recordings.cs, PracticeRunModule.ReplayWorld.cs; info.
 
 - info `Recording: <_recFiles.Count> recording(s) on file.`
 - info `Recording: done (<why>) - <..> s, <a.Samples.Count> position(s), <a.States.Count> state sample(s), <a.Events.Count> interaction(s), <keys> key change(s), <..> quick-slot change(s), <..>.`
@@ -2007,7 +2031,7 @@ Written by PracticeRunModule.Recordings.cs; info.
 - info `Recording: replay bar values <what> (<_valuesChosen.Count> shown).`
 - info `Recording: started at (<..>, <..>, <..>).`
 - info `Recording: stopped (<why>) - too short, nothing kept.`
-- info `Recording: watching <name>.`
+- info `Recording: watching <logName>.`
 
 ## `Releasing the body failed`
 
@@ -2051,6 +2075,7 @@ Written by ActorCast.cs, ActorReader.cs, PracticeRunModule.Actors.cs, RunTimerMo
 - warning `Replay actors: a reading failed, nobody recorded this frame: <e.Message>`
 - warning `Replay actors: an actor could not be read and is left out: <e.Message>`
 - info `Replay actors: reading <Status>.`
+- info `Replay actors: reading animals:<..>.`
 - info `Replay actors: the boss is followed (<go.name>, health <..>).`
 - info `Replay actors: a state was restored during the replay - its enemies and breaks stop, the restored world is left as it is.`
 - info `Replay actors: live enemies <enemies>; panel breaks <panels>.`
@@ -2080,19 +2105,31 @@ Written by BuildWatch.cs; info.
 ## `Replay camera`
 
 Meaning: The replay camera: on (which run, how many samples), off and why, or a view change.
-Written by PracticeRunModule.Camera.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs; info / warning.
+Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunModule.Listener.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.ReplayWorld.cs; info / warning.
 
+- info `Replay camera: <menu>.`
 - warning `Replay camera: arms not shown - <why>.`
 - info `Replay camera: arms replica ready (<src.Anim.LayerKeys.Count> layer keys, <src.Anim.HeldChanges.Count> held changes).`
 - info `Replay camera: off - <why>, at <..> s.`
 - info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
 - info `Replay camera: the overlay closed to the game.`
+- info `Replay camera: the runner's body hidden, <n> renderer(s).`
 - info `Replay camera: view <..>.`
 - info `Replay camera: split row seek to <..> s.`
 - info `Replay camera: <..> <..>.`
 - info `Replay camera: actions not listed (<..>).`
 - info `Replay camera: bar seek to <..> s.`
 - info `Replay camera: cursor <..>.`
+- info `Replay camera: inputs not shown (none recorded).`
+- info `Replay camera: cave switch at <..> s to <..> - <..>.`
+- warning `Replay camera: did not start after the restore.`
+- info `Replay camera: endgame at <..> s - <..>.`
+- info `Replay camera: not put back - <..>.`
+- info `Replay camera: playing in the world as it is - <why>.`
+- info `Replay camera: put back <..>.`
+- info `Replay camera: restoring the start state of '<spot.Id>' before playing, from <..>.`
+- info `Replay camera: start restored, <..>.`
+- warning `Replay camera: start state not restored - <error>; playing in the world as it is.`
 
 ## `Restart`
 
@@ -2744,9 +2781,10 @@ Written by FrameTimer.cs; info.
 
 ## `Splits`
 
-Meaning: The splits panel's saved backdrop was still the old default 62% and moved once to the new default 86% (T-0893); a value the runner set is never moved.
+Meaning: The splits panel's saved backdrop was still the old default 62% and moved once to the new default 86% (T-0893); a value the runner set is never moved. Or a saved Transparent look became the panel with its backdrop at 0 (T-1073).
 Written by RunTimerModule.Splits.cs; info.
 
+- info `Splits: the Transparent timer is now the panel with its backdrop at 0%.`
 - info `Splits: the panel backdrop moved from the old default 62% to <..>%.`
 
 ## `Splits panel`
@@ -2891,6 +2929,7 @@ Meaning: A teleport to a spot or location: where, cave state, fall handling.
 Written by PracticeModule.cs; info.
 
 - info `Teleport to '<s.Name>': <cave><..><fall>.`
+- info `Teleport to <..> (Go to): <cave><..><fall>.`
 
 ## `Terrain dump`
 

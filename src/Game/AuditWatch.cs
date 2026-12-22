@@ -140,7 +140,7 @@ namespace ForestOverlay.Game
             new Entry("UsedBomb", RunAudit.Bomb, Param.None, null, BusEvents.Bomb, Seg.Plain),
             new Entry("Slept", RunAudit.Sleep, Param.None, null, BusEvents.Slept, Seg.Plain),
             new Entry("StoryProgress", RunAudit.Story, Param.Enum, null, BusEvents.Story, Seg.Enum),
-            new Entry("EnterEndgame", RunAudit.Endgame, Param.Fixed, "entered the endgame area", BusEvents.EndgameEnter, Seg.Plain),
+            new Entry("EnterEndgame", RunAudit.Endgame, Param.Fixed, BusEvents.EndgameEnteredText, BusEvents.EndgameEnter, Seg.Plain),
             new Entry("ExitEndgame", RunAudit.Endgame, Param.Fixed, "left the endgame area", BusEvents.EndgameLeave, Seg.Plain),
             new Entry("CheatAllowedSet", RunAudit.Setting, Param.Enum, "cheats allowed"),
             new Entry("DifficultySet", RunAudit.Setting, Param.Enum, "difficulty"),

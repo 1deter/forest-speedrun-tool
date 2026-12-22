@@ -89,6 +89,10 @@ namespace ForestOverlay.Game
         public static Action ChainStarted;
         public static Action Forgotten;
 
+        /// Noclip is flying the player (the practice file's DeathModule sets it each frame): the two ways to
+        /// die that never ask Cheats.GodMode, a fall trigger's Fell and a shark's bite, do nothing.
+        public static bool Unharmed;
+
         private static ManualLogSource _log;
 
         // The PlayerStats of the last handled death, for GameOverNow().
@@ -224,6 +228,7 @@ namespace ForestOverlay.Game
 
         private static bool FellPrefix(object __instance)
         {
+            if (Unharmed) return false;
             try
             {
                 float health = (float)_health.GetValue(__instance);

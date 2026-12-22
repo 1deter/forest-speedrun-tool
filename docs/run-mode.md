@@ -1120,7 +1120,7 @@ target is `Hook<...>` in a dynamic method; every patch owned by a
      `GameSetup.IsNewGame`; draws its section at the top of the Runs tab.
    - `Game/RunIntegrity` + `Data/RunReport` (tested): the report, written to
      `config/ForestOverlay/run-reports/attempt-<time>.txt`.
-   - Locked: Go, F7 / Restart, savestate capture and restore, freecam,
+   - Locked: Go, F7 / Restart, savestate capture and restore, freecam, noclip, fullbright,
      aerial capture, death revive, god mode, no blood / stagger, item caps,
      logs in the inventory, fast building. The test bridge stays usable but flags the attempt.
    - The report covers: the Assembly-CSharp hash against the Steam build,
