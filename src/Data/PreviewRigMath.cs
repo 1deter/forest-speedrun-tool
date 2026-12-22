@@ -199,7 +199,7 @@ namespace ForestOverlay.Data
             }
             else
             {
-                // The real third person as it opens, around the body's middle, at the sample's scale.
+                // Third person zoomed out so that the whole ghost shows (it opens closer), around the body's middle, at the sample's scale.
                 g.P.y = GhostBody.FeetBelow * FigureScale;
                 c = OrbitView.At(g.P, OrbitView.DefaultPitch, g.Yaw, OrbitView.DefaultDistance);
                 c.Position = g.P + (c.Position - g.P) * FigureScale;
