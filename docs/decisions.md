@@ -2668,8 +2668,10 @@ his to overturn.
   (T-1075's question in docs/tasks.md). A restore made during the replay
   (a quick load, a restart) lets go of the switch first, so it brings its
   enemies back, and the replay then stops its own enemies and breaks and
-  leaves the restored world alone. A game with enemies already off can
-  still hold live cave enemies: they are removed, the switch untouched.
+  leaves the restored world alone (if that restore fails, panels the
+  replay had broken stay broken until the next one that works). A game
+  with enemies already off is not touched: the few live cave enemies it
+  can still hold stay in the replay, since nothing would bring them back.
   A copy the strip could not clean fully is not shown.
 - *Panel breaks.* The game's own `CutDown` on the live panel within 0.75 m
   of the recorded place, so pieces fly and the sound plays as in the run.

@@ -236,8 +236,10 @@ namespace ForestOverlay.Game
     // leaves the restored world alone.
     //
     // A game that already has the switch on (Peaceful, Creative with
-    // enemies off) can still hold live cave enemies (game-notes): they are
-    // removed with the same call, the switch is not touched.
+    // enemies off) is not touched: the few live cave enemies it can still
+    // hold (game-notes) stay in the replay, because nothing would bring
+    // them back after it (an in-place restore rebuilds no enemy while the
+    // game has them off).
     // ------------------------------------------------------------------
     public static class ReplayEnemies
     {
@@ -263,7 +265,7 @@ namespace ForestOverlay.Game
                 Type cheats = GameBridge.FindGameType("Cheats");
                 PropertyInfo no = cheats != null ? cheats.GetProperty("NoEnemies", stat) : null;
                 if (no == null || !no.CanRead || !no.CanWrite) return "left in (Cheats.NoEnemies not found)";
-                bool already = (bool)no.GetValue(null, null);
+                if ((bool)no.GetValue(null, null)) return "left as they are (this game has enemies off)";
 
                 Type scene = GameBridge.FindGameType("TheForest.Utils.Scene");
                 FieldInfo ctrlField = scene != null ? scene.GetField("MutantControler", stat) : null;
@@ -271,14 +273,11 @@ namespace ForestOverlay.Game
                 MethodInfo remove = ctrl != null ? ctrl.GetType().GetMethod("removeAllEnemies", inst, null, Type.EmptyTypes, null) : null;
                 if (remove == null) return "left in (removeAllEnemies not found)";
 
-                if (!already)
-                {
-                    no.SetValue(null, true, null);
-                    _held = true;
-                }
+                no.SetValue(null, true, null);
+                _held = true;
                 System.Collections.IEnumerator run = remove.Invoke(ctrl, null) as System.Collections.IEnumerator;
                 if (run != null) ctrl.StartCoroutine(run);
-                return already ? "removed (this game has enemies off already: the switch is not touched)" : "taken out for the replay";
+                return "taken out for the replay";
             }
             catch (Exception e) { return "left in (" + e.GetType().Name + ": " + e.Message + ")"; }
         }

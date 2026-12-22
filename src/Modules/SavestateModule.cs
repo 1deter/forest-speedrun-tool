@@ -2711,6 +2711,7 @@ namespace ForestOverlay.Modules
             if (MustLoad(f, what))
             {
                 Ctx.Practice.Mark("savestate restore (load)");
+                ReplayEnemies.StateRestored();   // as FullLoad: before the load spawns anything
                 PickupKeeper.Armed = true;
                 CloseMenuBeforeLoad();
                 _greebles.Restore(f.Greebles, false);
@@ -2838,6 +2839,7 @@ namespace ForestOverlay.Modules
             if (s.StartRestoreWithLoad || MustLoad(f, what))
             {
                 Ctx.Practice.Mark("savestate restore (load)");
+                ReplayEnemies.StateRestored();   // as FullLoad: before the load spawns anything
                 PickupKeeper.Armed = true;
                 CloseMenuBeforeLoad();
                 _greebles.Restore(f.Greebles, false);

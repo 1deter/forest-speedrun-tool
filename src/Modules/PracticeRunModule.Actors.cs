@@ -63,6 +63,9 @@ namespace ForestOverlay.Modules
 
         private void SetUpReplayActors(Attempt src)
         {
+            _breaksDone = 0;
+            _breaksMade = false;
+            _panelsBefore = null;
             _cast.Set(src, Ctx.Log);
             string enemies = src.Actors.Actors.Count > 0 ? ReplayEnemies.Out() : "not touched (the run recorded none)";
             _restoresAtStart = ReplayEnemies.Restores;
@@ -86,11 +89,23 @@ namespace ForestOverlay.Modules
         private void TickReplayActors(Attempt src, float t)
         {
             if (!ReferenceEquals(_actorsFor, src) || src == null) return;
+            try { ShowReplayActors(src, t); }
+            catch (System.Exception e)
+            {
+                // The replay goes on without them; the switch and the panels go back.
+                Ctx.Log.LogWarning("Replay actors: stopped, a frame failed: " + e.GetType().Name + ": " + e.Message);
+                EndReplayActors();
+            }
+        }
+
+        private void ShowReplayActors(Attempt src, float t)
+        {
             if (ReplayEnemies.Restores != _restoresAtStart)
             {
                 // A state was restored under the replay (a quick load, a restart): that world is the
                 // runner's, with its own enemies and panels. Nothing of the replay's is put over it.
                 _breaksMade = false;
+                _breaksDone = 0;
                 _panelsBefore = null;
                 _actorsFor = null;
                 _cast.Clear();
