@@ -337,6 +337,9 @@ namespace ForestOverlay.Game
 
         private bool Ours(string path) { return Recorded == null || !Recorded.Has(path); }
 
+        /// A loop is ours until the run's own first start of it: one that burned already as the run began has none.
+        private bool LoopOurs(string path) { return Recorded == null || !Recorded.HasBy(path, _t + 0.25f); }
+
         /// The states at `t`. `heard`: a replay is playing at its time (its
         /// sounds go with it); not a paused one, nor a run's ghost.
         public void Show(float t, bool heard)
@@ -422,7 +425,7 @@ namespace ForestOverlay.Game
             {
                 Part p = _parts[i];
                 if (p == null || p.Loop == null || p.Go == null) continue;
-                bool on = heard && (p.Fire != null ? p.Fire.activeInHierarchy : p.Go.activeInHierarchy) && Ours(p.Loop);
+                bool on = heard && (p.Fire != null ? p.Fire.activeInHierarchy : p.Go.activeInHierarchy) && LoopOurs(p.Loop);
                 if (on == (p.Sound != null)) continue;
                 if (on) { p.Sound = HeldSound.Start(p.Loop, p.Go.transform, _log); if (p.Sound == null) p.Loop = null; }
                 else { UnityEngine.Object.Destroy(p.Sound); p.Sound = null; }

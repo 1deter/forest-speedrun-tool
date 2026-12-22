@@ -145,7 +145,11 @@ namespace ForestOverlay.Tests
             Assert.False(s.Has(null));
             SoundSet read = new SoundSet();
             read.Parse(new[] { "yn", Step, "0" });
+            Assert.False(read.HasBy(Step, 100f));   // a name with no start plays nothing
+            read.Parse(new[] { "y", "5", "0", "1", "2", "3" });
             Assert.True(read.Has(Step));
+            Assert.False(read.HasBy(Step, 4.9f));   // it sounded before only if it ran already
+            Assert.True(read.HasBy(Step, 5f));
         }
 
         [Fact]

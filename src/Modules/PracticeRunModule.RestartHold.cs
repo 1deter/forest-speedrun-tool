@@ -183,16 +183,18 @@ namespace ForestOverlay.Modules
                         UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex != _timer.ArmedScene;
             bool died = DeathHooks.Deaths != _holdDeaths;
             bool ready = InputReaderReady;
-            bool input = !left && !died && ready && Ctx.WorldEvents.AnyInputNow();
+            // While a replay shows, the keys and the cursor are the replay's: neither is the first move.
+            bool input = !left && !died && ready && !_camOn && Ctx.WorldEvents.AnyInputNow();
             // A cursor with no window and no pause menu to explain it: the
             // reader is blind (failsafe, ends the hold after BlindLimit).
-            bool blind = ready && Cursor.visible && !Host.AnyPanelOpen() && !MenuClose.PauseMenuOpen();
+            bool blind = ready && !_camOn && Cursor.visible && !Host.AnyPanelOpen() && !MenuClose.PauseMenuOpen();
             bool ended = _restartHold.Update(input, died, left, ready, blind, Time.unscaledDeltaTime);
             if (!ended)
             {
                 HoldBodyStill();
                 HoldWorldStill();
-                if (!Ctx.Notice.Showing(HoldLine)) Ctx.Notice.Pin(HoldLine);
+                if (_camOn) { if (Ctx.Notice.Showing(HoldLine)) Ctx.Notice.Clear(HoldLine); }
+                else if (!Ctx.Notice.Showing(HoldLine)) Ctx.Notice.Pin(HoldLine);
                 return;
             }
             // The ending frame: what a hit took since the last tick goes back, then deaths count again at once.

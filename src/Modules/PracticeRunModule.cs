@@ -217,6 +217,7 @@ namespace ForestOverlay.Modules
             ReleaseWorld();
             WorldPace.Release();
             EndReplayProps();   // a sound that runs on would play for good
+            if (_arms != null && _arms.Fx != null) _arms.Fx.Quiet();
         }
 
         public override void Shutdown()

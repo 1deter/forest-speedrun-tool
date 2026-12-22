@@ -98,7 +98,23 @@ namespace ForestOverlay.Data
 
         /// Whether the run has this event at all: its replay then plays each time it
         /// started, and nothing else shown may play it as well.
-        public bool Has(string path) { return !string.IsNullOrEmpty(path) && _index.ContainsKey(path); }
+        public bool Has(string path) { return HasBy(path, float.MaxValue); }
+
+        /// The same, by `t`: one already sounding when the run began is not among the
+        /// recorded starts until it starts again.
+        public bool HasBy(string path, float t)
+        {
+            int name;
+            return !string.IsNullOrEmpty(path) && _index.TryGetValue(path, out name) && _first[name] <= t;
+        }
+
+        private readonly List<float> _first = new List<float>();   // per name, its first start
+
+        private void Keep(RunSound s)
+        {
+            Sounds.Add(s);
+            if (s.T < _first[s.Name]) _first[s.Name] = s.T;
+        }
 
         // --- recording -----------------------------------------------------------
 
@@ -123,7 +139,7 @@ namespace ForestOverlay.Data
             s.Name = name;
             s.P = Tenth(p);
             s.Runs = runs;
-            Sounds.Add(s);
+            Keep(s);
             if (mutant) _mutant++;
             return Sounds.Count - 1;
         }
@@ -132,6 +148,7 @@ namespace ForestOverlay.Data
         {
             Names.Add(path);
             _runs.Add(runs);
+            _first.Add(float.PositiveInfinity);
             _index[path] = Names.Count - 1;
             return Names.Count - 1;
         }
@@ -236,7 +253,7 @@ namespace ForestOverlay.Data
                 s.Name = n;
                 s.P = v;
                 s.Runs = _runs[n];
-                Sounds.Add(s);
+                Keep(s);
                 return;
             }
             if (p.Length < 3 || _mis > 0 || !I(p[1], out n) || n < 0 || n >= Sounds.Count || !N(p[2], out t) || t < Sounds[n].T) return;
