@@ -272,7 +272,8 @@ concept before changing its feature. Where the code lives:
   <difficulty> <plane spawn>`, no start state) starts as the game's own
   New Game instead - the spawn pinned, the opening fast-forwarded under a
   cover showing the game's loading screen (docs/run-mode.md *What starts a run*); it keeps a spawn
-  like any spot (its wreck: Go, the map).
+  like any spot (its wreck: Go, the map). At control the runner already
+  has the plane axe, as after a category save's load (T-1061).
   **Keep loaded** (*Start state* row toggle, `keep = loaded`, not part of
   the route; T-0212, author 2026-10-10 - lab skip needs the endgame loaded
   once, not every restart): the first restart restores; 2 s on, when the

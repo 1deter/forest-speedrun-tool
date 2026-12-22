@@ -93,8 +93,10 @@ http://localhost:5080`, and back to `https://forest.deter.cloud` after.
 The author's config holds a **live token** now: leave it in place (the
 local site answers 401 - enough to test a request path; a session may
 not copy the token aside) or, to test a full registration locally, clear
-it and have the author **Reset token** for their runner on the live
-`/admin` afterwards, so the plugin registers again live. A local test
+it, and after setting the Url back clear it once more and restart: the
+live runner comes back from `%APPDATA%\ForestOverlay\runner.txt`
+(T-1059; check it has a line for the live site first, never print it -
+without one, the author's **Reset token** on the live `/admin`). A local test
 that sets `_tokenBad` (401) needs `set ..._modules[upload]._tokenBad false`.
 (The plugin's Submit button and `SubmitSelected` are gone, T-0495.)
 

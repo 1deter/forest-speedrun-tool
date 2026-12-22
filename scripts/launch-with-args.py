@@ -8,7 +8,7 @@ launcher's Play button - what the bridge MCP server's `game launch` does
 then runs on the main thread, so the Frame line (Game/FrameTimer) times the
 render thread's work inside each camera (T-0199, docs/game-notes.md *The
 main camera's draw calls*). Close the game first (`game close`); after it,
-the bridge answers as usual. The game root: FOREST_ROOT (User variable).
+the bridge answers as usual. The game root: scripts/game_root.py.
 """
 import ctypes
 import ctypes.wintypes as wt
@@ -17,7 +17,9 @@ import subprocess
 import sys
 import time
 
-ROOT = os.environ.get("FOREST_ROOT") or r"G:\SteamLibrary\steamapps\common\The Forest"
+from game_root import game_root
+
+ROOT = game_root()
 ENUM = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
 WM_COMMAND = 0x0111
 

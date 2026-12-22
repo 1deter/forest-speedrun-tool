@@ -31,7 +31,8 @@ namespace ForestOverlay.Data
     // Its start is (difficulty, spawn marker, NewGameMechanism); the hash
     // is SHA-256 of that line, so two runs from the same start report the
     // same hash and a change to how the start is made (the skip, the
-    // fast-forward) gets a new one by raising NewGameMechanism.
+    // fast-forward, what the runner holds at control) gets a new one by
+    // raising NewGameMechanism.
     // ------------------------------------------------------------------
     public sealed class RunPreset
     {
@@ -49,7 +50,8 @@ namespace ForestOverlay.Data
         }
 
         /// How a new-game start is made (Game/NewGameStart); part of its
-        /// hash. Raise it when the skip or the fast-forward changes.
+        /// hash. Raise it when the skip, the fast-forward or what the start
+        /// gives changes.
         /// 2 (T-0623): the fast-forward caps the frame step, so the game
         /// clock and the time of day at control are within half a second
         /// of a vanilla start's (1 reached control 7.5-11 s of game time
@@ -66,7 +68,19 @@ namespace ForestOverlay.Data
         /// 6 (T-0838): x1 also 0.5 s of game time after the plane is down -
         /// site 5's 21 far greeble zones spawn then (498 slots at 0, 1198 =
         /// vanilla's at 0.5).
-        public const int NewGameMechanism = 6;
+        /// 7 (T-1061): the plane axe is given at control, as a category
+        /// save's load gives it - a mechanism-6 start had none, so it is a
+        /// different start.
+        public const int NewGameMechanism = 7;
+
+        /// The mechanisms whose starts a report may still name (T-1061): the
+        /// current one first, then the earlier ones that made the same world.
+        /// 6 differs from 7 only in the axe - the runner took it in the plane,
+        /// as in the unmodded game - so a run from a tool version before the
+        /// axe is judged by the start it had, not flagged. 1-5 made another
+        /// world (the notes above) and stay out. Drop 6 when no run from
+        /// v0.24.486 or older should count any more (the author's call).
+        public static readonly int[] AcceptedMechanisms = { NewGameMechanism, 6 };
 
         /// A new-game start at Creative (T-0695): the game type, named as a
         /// difficulty in the log, the report and the hash (the save-name form
@@ -99,7 +113,13 @@ namespace ForestOverlay.Data
         /// What the hash of a new-game start covers.
         public static string NewGameIdentity(string difficulty, string spawn)
         {
-            return "newgame " + difficulty + " " + spawn + " mechanism " + NewGameMechanism;
+            return NewGameIdentity(difficulty, spawn, NewGameMechanism);
+        }
+
+        /// The same under mechanism `mechanism` (an earlier tool version's start).
+        public static string NewGameIdentity(string difficulty, string spawn, int mechanism)
+        {
+            return "newgame " + difficulty + " " + spawn + " mechanism " + mechanism;
         }
 
         /// A new-game start (T-0595): `name` the spot's, for the log.

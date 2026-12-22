@@ -114,7 +114,7 @@ namespace ForestOverlay.Modules
             d.Seg = bundle.Segment;
 
             code = 0; body = null; error = null;
-            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("GET", SiteBoard.Url(site, d.Id, bundle.Segment.RouteFingerprint()), null, null, null, 20f,
+            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("GET", SiteBoard.Url(site, d.Id, bundle.Segment.RouteFingerprint(), RunnerId()), null, null, null, 20f,
                 delegate(long c, string b, string e) { code = c; body = b; error = e; }));
             _detailBusy = false;
 
