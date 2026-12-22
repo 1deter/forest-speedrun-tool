@@ -364,7 +364,7 @@ def notfound(state):
     # the site answers the same for a missing and a private run, so one page says both; signed out, the one next step is to sign in
     out = state=="out"
     body=('<div class="headrow"><h1>Not found</h1></div><p class="lead">Nothing at this address.</p>'
-          +('<p class="lead l2">A private run opens for its runner.</p><div class="acts big"><a class="act" href="#" data-go="p=signin">Sign in</a></div>' if out else ""))
+          +('<p class="lead l2">To view a private run, sign in.</p><div class="acts big"><a class="act" href="#" data-go="p=signin">Sign in</a></div>' if out else ""))
     return shell(body,out,"")
 def compare(state):
     empty = state=="empty"
