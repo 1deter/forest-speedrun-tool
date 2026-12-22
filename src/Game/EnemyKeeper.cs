@@ -442,6 +442,14 @@ namespace ForestOverlay.Game
                     _log.LogWarning("EnemyKeeper: " + leaving + " cannibal(s) of the setup before are still there after " + waited +
                                     " ms - this setup runs anyway, and its new cannibals may be despawned with them a second later.");
             }
+            // What the rebuild before this one spawned and the setup below will not send away:
+            // its families' babies. A rebuild that ran to its end despawned them itself (the
+            // capture lists cannibals only, so they are "members the capture did not have");
+            // one cut short by this restore left them, 4 more live babies each time (PC
+            // 2026-12-22: a RESTART 0.6 s into a replay, activeBabies 20 after five).
+            int leftOver = DespawnLastRebuildsOthers(ctrl);
+            if (leftOver > 0)
+                _log.LogInfo("EnemyKeeper: " + leftOver + " member(s) of the rebuild before this one that the game's setup leaves (babies) despawned.");
             // Still locked after the wait (game time slowed or paused): this setup will do
             // nothing, and the list of the one before stays as it is.
             bool noted = !SetupLocked(ctrl);
@@ -562,6 +570,33 @@ namespace ForestOverlay.Game
 
         private static readonly List<MonoBehaviour> _rebuilt = new List<MonoBehaviour>();   // the last Rebuild's spawners
         private static FieldInfo _rebuiltMembers;                                           // spawnMutants.allMembers
+
+        private static readonly List<GameObject> _others = new List<GameObject>();
+
+        /// Despawns the last Rebuild's live members that are not in activeCannibals (the
+        /// setup despawns those itself). Returns how many.
+        private int DespawnLastRebuildsOthers(MonoBehaviour ctrl)
+        {
+            int n = 0;
+            try
+            {
+                _others.Clear();
+                RebuiltMembers(_others);
+                if (_others.Count == 0 || _despawnGo == null) return 0;
+                IList active = ctrl != null && _active != null ? _active.GetValue(ctrl) as IList : null;
+                for (int i = 0; i < _others.Count; i++)
+                {
+                    GameObject go = _others[i];
+                    if (go == null || !go.activeInHierarchy) continue;
+                    if (active != null && active.Contains(go)) continue;
+                    ctrl.StartCoroutine((IEnumerator)_despawnGo.Invoke(ctrl, new object[] { go }));
+                    n++;
+                }
+            }
+            catch (Exception ex) { _log.LogWarning("EnemyKeeper: the last rebuild's babies were not despawned: " + (ex.InnerException ?? ex).Message); }
+            _others.Clear();
+            return n;
+        }
 
         /// The live members of the families the last Rebuild made (spawnMutants.allMembers),
         /// added to `into`. They exist from the spawn routine's first frame.

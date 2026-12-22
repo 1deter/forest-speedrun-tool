@@ -2496,6 +2496,20 @@ without a replay (a restart, then a quick load 0.3 s on: 17 of 18, 7 of
 go. Two restarts 0.1 s apart kept 18: the first rebuild had not run its
 setup yet. The fix is not seen in game yet.
 
+**A rebuilt family's babies (PC, 2026-12-22, tester-1p; T-1177).** A
+family built by `EnemyKeeper.Rebuild` spawns its babies too
+(`activeBabies`, in the spawner's `allMembers`). A capture lists
+`activeCannibals` only, so the placing step despawns them as members the
+capture did not have, and the game's setup never despawns babies. A
+rebuild cut short by the next restore (a RESTART 0.6 s into a replay)
+therefore left its 4 babies alive at their family's place, 1.5 km from
+the spot: `activeBabies` 20 after five such restarts, while plain
+restarts added none. The next rebuild now despawns the live members of
+the rebuild before it that are not in `activeCannibals`, before its own
+setup. The T-1175 wait itself PASSED on the PC at 6124d84a (18 of 18 in
+every early restart and quick load, waits of 15 to 91 ms, no wait on a
+plain restart). The babies' fix is not seen in game yet.
+
 **The game's setup after a load (IL + bridge, v0.24.45).**
 `mutantController.Start` -> `Invoke("doStart", 2)`; `doStart` fills the
 spawn lists and calls `startSetupFamilies` (day > 0, or day 0 with
