@@ -2448,3 +2448,20 @@ questions; the author answered them on cards on 2026-12-21:
 
 QA note 4: one Settings row, off by default, plays a short sound on a
 checkpoint and on a finish, and a different one on a new best.
+
+## Answers 2026-12-22 (project thread: the timer's backdrop, T-1073)
+
+- **Only the Backdrop slider darkens the timer** (author): the small
+  black box behind each delta is gone ("nasty black backdrop ... doesn't
+  respect the transparency of the backdrop ... definitely wasn't in the
+  mocks"). A build thread had added it on 2026-12-13 for red over sunlit
+  leaves; a contrast fix that draws something new is the author's call.
+  Every layout has the slider (author, same day: "backdrop should be
+  customisable for all modes"). As built: COMPACT keeps a value of its
+  own, 0% until moved, so nobody's changes by itself; its current
+  split's band is the yellow tint too, not dark.
+- **No TRANSPARENT timer** (author: "redundant if that functionality is
+  also achieved by just dragging the opacity slider to 0"): a saved one
+  becomes the panel at 0%. The one difference: the current split's band
+  is the panel's yellow, not dark. Replaces the first of the two
+  transparent layouts of 2026-12-13; COMPACT stays.
