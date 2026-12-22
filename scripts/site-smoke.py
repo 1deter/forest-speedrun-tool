@@ -44,6 +44,7 @@ BOARD = "smoke-board"      # a category published after the API checks (its boar
 PAGES = [
     ("/", "Smoke board"),
     ("/practice", "Test dash"),
+    ("/practice?q=tdash", "Test dash"),   # the search: letters in order
     ("/install", "Open PowerShell and paste"),
     ("/about", "Open PowerShell and paste"),   # INSTALL's old name: redirected
     ("/signin", "Paste the key"),
