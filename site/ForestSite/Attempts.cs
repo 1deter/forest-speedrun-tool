@@ -278,7 +278,9 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     // --- reads ------------------------------------------------------------
 
     /// The public view of an attempt (reports are public - docs/run-mode.md).
-    public object View(string id)
+    /// `viewer`: the runner reading it (null: signed out), for their own best among the
+    /// comparisons; `speedrun`: speedrun.com's runs, so the place is the board page's.
+    public object View(string id, string viewer = null, SpeedrunRuns speedrun = null)
     {
         var row = Row(id);
         if (row == null) return null;
@@ -294,7 +296,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             steps = row.Steps, flags = j?.Flags ?? 0, verdict = j?.Verdict ?? "running", why = j?.Why ?? Lines(row.Why),
             recording = j?.Recording, findings = j?.Findings,
             // The category's own rules the attempt broke (spot, start state, start / end; T-0872): red, under the verdict.
-            offRule = j?.OffRule ?? new string[0], checks = j?.Checks, rules = j?.Category, moves = j?.Moves, rundown = j?.Rundown,
+            offRule = j?.OffRule ?? new string[0], checks = j?.Checks, rules = j?.Category, rulesEnd = j?.End, moves = j?.Moves, rundown = j?.Rundown,
             events = j?.Events, eventGroups = j?.EventGroups, report = j?.Report, loads = j?.Loads, path = j?.Path,
             modApi = j?.ModApi ?? false, mods = j?.Mods ?? "",
             approved = row.ApprovedBy != null,
@@ -302,8 +304,143 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             held = row.Held, heldUntil = Iso(row.ReleasedMs),
             // Six characters; four in a log from before T-0479 (the page's code box).
             codeLength = CodeLengthOf(j),
+            // The run's own splits and what they are read against (T-1284; PlaceOf).
+            splits = j?.Splits.Select(s => new { name = SplitName(s.Key), timerMs = s.Ms }).ToList(),
+            board = j == null ? null : PlaceOf(id, row, j, viewer, speedrun),
             officialRefusal = row.LogMs != null ? OfficialRefusal(row.Nonce, row.EndMs, row.FinalTimerMs) : null,
         };
+    }
+
+    // --- a run's page: its splits, its place, its comparisons (T-1284) --------------
+
+    /// A split of a run: the timer there and the run mark of that moment
+    /// ("cave-exit-cave01|1", RunMarks; "" when no mark fits). A log's `split`
+    /// line has no name, and each runner sets their own split points.
+    public sealed record SplitRow(long Ms, string Key);
+
+    /// How far a mark's timer may be from the split's: both are read in the
+    /// frame of the event, so a frame or two.
+    public const long SplitMarkMs = 50;
+
+    /// The log's splits before its end, in order, each with the nearest mark.
+    public static SplitRow[] SplitRows(AttemptChain.Replay r) =>
+        r.SplitLines.Where(s => s.TimerMs > 0 && (r.FinalTimerMs < 0 || s.TimerMs < r.FinalTimerMs)).Select(s =>
+        {
+            string key = "";
+            long near = SplitMarkMs + 1;
+            foreach (var m in r.Marks)
+                if (Math.Abs(m.TimerMs - s.TimerMs) is var d && d < near) { near = d; key = m.Name + "|" + m.N; }
+            return new SplitRow(s.TimerMs, key);
+        }).ToArray();
+
+    /// A mark in a runner's words: "Cave 6 exit", "Found Timmy", "Built log
+    /// cabin"; the second time "Cave 6 exit (2)". "" for a split with no mark.
+    public static string SplitName(string key)
+    {
+        int bar = (key ?? "").IndexOf('|');
+        if (bar < 0) return "";
+        string name = key.Substring(0, bar), n = key.Substring(bar + 1);
+        string text = null;
+        foreach (var (general, word) in new[] { (EventNames.CaveEnter, " entry"), (EventNames.CaveExit, " exit") })
+            if (name.StartsWith(general + "-", StringComparison.Ordinal))
+            {
+                int at = Array.IndexOf(EventNames.Caves, name.Substring(general.Length + 1));
+                if (at >= 0) text = EventNames.CaveLabels[at].Split(" - ")[0].Split(" (")[0] + word;
+            }
+        if (text == null && name.StartsWith("keycard-door-", StringComparison.Ordinal)) text = "Keycard door";
+        if (text == null && name.StartsWith("end-button", StringComparison.Ordinal)) text = "End button";
+        if (text == null && name.StartsWith("item-", StringComparison.Ordinal)) name = name.Substring(5);
+        if (text == null && RunAudit.Label(name) is var label && label != name) text = label;
+        text ??= char.ToUpperInvariant(name[0]) + name.Substring(1).Replace('-', ' ');
+        return n == "1" ? text : text + " (" + n + ")";
+    }
+
+    /// Another run's times at this run's splits, the end last; -1 unknown. By
+    /// the mark where both name one; a split without a name by its number,
+    /// when both runs have as many (as RunsBoard.Cumulative reads a board).
+    public static long[] TimesAt(SplitRow[] rows, SplitRow[] other, long otherTimer)
+    {
+        var t = new long[rows.Length + 1];
+        for (int i = 0; i < rows.Length; i++)
+        {
+            int at = rows[i].Key.Length > 0 ? Array.FindIndex(other, o => o.Key == rows[i].Key) : -1;
+            if (at < 0 && other.Length == rows.Length && (rows[i].Key.Length == 0 || other[i].Key.Length == 0)) at = i;
+            t[i] = at >= 0 ? other[at].Ms : -1;
+        }
+        t[rows.Length] = otherTimer;
+        return t;
+    }
+
+    /// Each segment of cumulative times; -1 where either end is unknown.
+    private static long[] SegmentsOf(long[] t) =>
+        t.Select((x, i) => x < 0 || (i > 0 && t[i - 1] < 0) ? -1 : x - (i > 0 ? t[i - 1] : 0)).ToArray();
+
+    /// Where a finished run stands on its category's board, and the runs its
+    /// splits are read against: the record (the next runner's when it is the
+    /// record itself), the viewer's own best, the best segments. Null when the
+    /// category is not published (drafts are never named) or the run did not finish.
+    /// place 0: not on the board; `best` then is the runner's run that is.
+    private object PlaceOf(string id, AttemptRow row, Judged j, string viewer, SpeedrunRuns speedrun)
+    {
+        if (_categories == null || row.EndReason != "finished" || row.FinalTimerMs is not > 0) return null;
+        var cat = _categories.Published().FirstOrDefault(c => c.Id == row.Category || string.Equals(c.Name, row.Category, StringComparison.OrdinalIgnoreCase));
+        if (cat == null) return null;
+        string[] offered = CategoryBoardOf(cat.Id, null, null, null, 0).Offered;
+        string difficulty = OnBoard(BriefOf(id, row).Difficulty);
+        if (Array.IndexOf(offered, difficulty) < 0) difficulty = "";
+        var b = CategoryBoardOf(cat.Id, difficulty, null, viewer, OfficialRead);
+
+        var runs = BoardRuns(cat, OfficialStamp(_categories.Published())).Where(r => r.Accepted && (difficulty.Length == 0 || OnBoard(r.Difficulty) == difficulty))
+            .ToDictionary(r => r.Id);
+        bool accepted = runs.ContainsKey(id);
+        int place = 0;
+        object best = null;
+        if (accepted)
+        {
+            string person = Store.PersonOf(_store.Persons(), row.Runner);
+            if (speedrun != null && Merges(b))
+            {
+                var at = speedrun.MergedBoard(cat.Id, ToolRuns(b.Board)).FirstOrDefault(r => r.AttemptId == id || r.RunnerId == person);
+                if (at != null && at.AttemptId == id) place = at.Rank;
+                else if (at != null) best = new { id = at.Source == "tool" ? at.AttemptId : "", srcUrl = at.Source == "tool" ? "" : at.SrcUrl, timerMs = at.TimerMs };
+            }
+            else if (b.Board.Runs.FirstOrDefault(r => r.AttemptId == id) is { } here) place = here.Rank;
+            else if (b.Board.Runs.FirstOrDefault(r => r.RunnerId == person) is { } theirs) best = new { id = theirs.AttemptId, srcUrl = "", timerMs = theirs.TimerMs };
+        }
+
+        var compare = new List<object>();
+        void Against(CategoryRun r)
+        {
+            if (r != null && runs.TryGetValue(r.AttemptId, out var x))
+                compare.Add(new { id = x.Id, name = x.Name.Length > 0 ? x.Name : x.Runner, timesMs = TimesAt(j.Splits, x.Splits, x.Timer) });
+        }
+        var record = b.Board.Runs.FirstOrDefault(r => r.AttemptId != id);
+        Against(record);
+        if (b.Board.You is { } you && you.AttemptId != id && you.AttemptId != record?.AttemptId) Against(you);
+
+        // The best segments of the board's other runs; gold = this run has the best one.
+        var own = SegmentsOf(j.Splits.Select(s => s.Ms).Append(row.FinalTimerMs.Value).ToArray());
+        var others = Enumerable.Repeat(-1L, own.Length).ToArray();
+        foreach (var x in runs.Values.Where(x => x.Id != id))
+        {
+            var seg = SegmentsOf(TimesAt(j.Splits, x.Splits, x.Timer));
+            for (int i = 0; i < seg.Length; i++)
+                if (seg[i] >= 0 && (others[i] < 0 || seg[i] < others[i])) others[i] = seg[i];
+        }
+        var gold = own.Select((s, i) => accepted && others[i] >= 0 && s <= others[i]).ToArray();
+        if (others.Any(s => s >= 0))
+        {
+            // Added up; from a segment no counted run has a time for, unknown.
+            var sum = new long[own.Length];
+            long t = 0;
+            for (int i = 0; i < own.Length; i++)
+            {
+                long seg = others[i] < 0 || gold[i] ? (accepted ? own[i] : -1) : others[i];
+                sum[i] = t = t < 0 || seg < 0 ? -1 : t + seg;
+            }
+            compare.Add(new { id = "", name = "", timesMs = sum });
+        }
+        return new { id = cat.Id, difficulty, listed = accepted, place, best, compare, gold };
     }
 
     /// The most ids one exists question may name (the plugin asks about 5).
@@ -522,7 +659,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
 
     /// One finished attempt of a category, judged.
     private sealed record BoardRun(string Id, string Runner, string Name, long Timer, long At, string Verdict, bool Accepted,
-                                   string Difficulty, long[] SplitsMs);
+                                   string Difficulty, long[] SplitsMs, SplitRow[] Splits);
 
     private readonly Dictionary<string, (string Stamp, long At, List<BoardRun> Runs)> _boardRuns = new();
 
@@ -556,7 +693,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             bool ok = OfficialRefusal(row.Nonce, row.EndMs, row.FinalTimerMs) == null &&
                       b.Verdict switch { "green" => true, "amber" => row.ApprovedBy != null, _ => false };
             string verdict = ok ? (b.Verdict == "amber" ? "approved" : "green") : b.Verdict == "green" ? "amber" : b.Verdict;
-            list.Add(new BoardRun(x.Id, x.Runner, x.Name, x.Timer, x.At, verdict, ok, b.Difficulty, b.SplitsMs));
+            list.Add(new BoardRun(x.Id, x.Runner, x.Name, x.Timer, x.At, verdict, ok, b.Difficulty, b.SplitsMs, b.Splits));
         }
         lock (_judged) _boardRuns[cat.Id] = (stamp, _now(), list);
         return list;
@@ -804,7 +941,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
                                  string Plugin, string Started, string StartedAt, string Mode, int Flags, object Category, object Moves,
                                  List<string> Rundown, object Events, object EventGroups, string Verdict, string[] Why, object Findings,
                                  object Recording, string Report, object Loads, List<double[]> Path, bool ModApi, string Mods,
-                                 ILookup<string, (int N, long RealMs, long TimerMs)> Codes, object Checks, object Start, string[] OffRule);
+                                 ILookup<string, (int N, long RealMs, long TimerMs)> Codes, object Checks, object Start, string[] OffRule, SplitRow[] Splits, string End);
 
     /// The logs' size the cache may hold (characters of log text); past it,
     /// it starts again. Settable for the tests.
@@ -823,7 +960,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// "" when the report has none) and the timer at each `split` line
     /// (the category board, T-0545).
     private sealed record Brief(long LogMs, int AllowedVersion, string CategoryId, int CategoryVersion, bool CategoryFound, string Verdict,
-                                string Difficulty, long[] SplitsMs);
+                                string Difficulty, long[] SplitsMs, SplitRow[] Splits);
     private long _judgedWeight;
     private int _allowedVersion;
 
@@ -851,7 +988,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         var j = JudgedLog(id, row);
         lock (_judged)
             if (_verdicts.TryGetValue(id, out var v)) return v;
-        return new Brief(j.LogMs, j.AllowedVersion, j.CategoryId, j.CategoryVersion, j.CategoryFound, j.Verdict, "", Array.Empty<long>());
+        return new Brief(j.LogMs, j.AllowedVersion, j.CategoryId, j.CategoryVersion, j.CategoryFound, j.Verdict, "", Array.Empty<long>(), j.Splits);
     }
 
     /// The difficulty a report says the game was played at, as PlaneSites
@@ -878,7 +1015,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         string[] why = Lines(row.Why);
         var moves = MoveNotes(replay.Moves, cat).Select(m => new
         {
-            kind = m.Kind, label = m.Label, realMs = m.RealMs, detail = m.Detail,
+            kind = m.Kind, label = m.Label, realMs = m.RealMs, timerMs = TimerAt(replay, m.RealMs), detail = m.Detail,
             pos = m.HasPos ? new[] { m.X, m.Y, m.Z } : null, maybeBanned = m.MaybeBanned,
         }).ToList();
         // The audit log (run mode attempts since the audit log; none in
@@ -903,11 +1040,12 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             ModApiSession(replay, parsed), ModsSession(replay, parsed),
             replay.Steps.ToLookup(st => st.Code ?? "", st => (st.N, st.RealMs, st.TimerMs)),
             implausible.Select(x => new { realMs = x.RealMs, text = x.Text }).ToList(),
-            Categories.StartView(parsed), offRule.ToArray());
+            Categories.StartView(parsed), offRule.ToArray(), SplitRows(replay),
+            cat == null ? null : SplitName(cat.EndEvent + "|1"));
         lock (_judged)
         {
             _verdicts[id] = new Brief(j.LogMs, j.AllowedVersion, j.CategoryId, j.CategoryVersion, j.CategoryFound, j.Verdict,
-                                      PlayedDifficulty(parsed), replay.SplitLines.Select(s => s.TimerMs).ToArray());
+                                      PlayedDifficulty(parsed), replay.SplitLines.Select(s => s.TimerMs).ToArray(), j.Splits);
             if (_judged.Remove(id, out var old)) _judgedWeight -= old.Weight;
             if (j.Weight <= MaxCachedLog)
             {
@@ -919,8 +1057,20 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         return j;
     }
 
-    /// The attempt's 1 Hz positions for the page's map replay: [seconds, x, y, z, speed]
-    /// (metres; speed from the step before) from the log's `step|n|realMs|timer|x|y|z`
+    /// The run's timer at a moment of the log's real time, from the step before
+    /// it (one a second); -1 while the timer did not run. Never past the final time.
+    public static long TimerAt(AttemptChain.Replay r, long realMs)
+    {
+        int lo = 0, hi = r.Steps.Count;   // the first step after realMs
+        while (lo < hi) { int mid = (lo + hi) / 2; if (r.Steps[mid].RealMs <= realMs) lo = mid + 1; else hi = mid; }
+        if (lo == 0 || r.Steps[lo - 1].TimerMs < 0) return -1;
+        long t = r.Steps[lo - 1].TimerMs + realMs - r.Steps[lo - 1].RealMs;
+        if (lo < r.Steps.Count && r.Steps[lo].TimerMs >= 0) t = Math.Min(t, r.Steps[lo].TimerMs);
+        return r.FinalTimerMs >= 0 ? Math.Min(t, r.FinalTimerMs) : t;
+    }
+
+    /// The attempt's 1 Hz positions for the page's map replay: [seconds, x, y, z, speed,
+    /// timer seconds] (the timer -1 while it does not run; metres; speed from the step before) from the log's `step|n|realMs|timer|x|y|z`
     /// lines (centimetres; "-" = a load, no player: skipped). Read from the text
     /// because AttemptChain.Replay keeps no positions.
     public static List<double[]> PathOf(string text)
@@ -942,7 +1092,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
                 double dt = t - q[0], dx = x / 100.0 - q[1], dz = z / 100.0 - q[3];
                 if (dt > 0) speed = Math.Sqrt(dx * dx + dz * dz) / dt;
             }
-            path.Add(new[] { t, x / 100.0, y / 100.0, z / 100.0, Math.Round(speed, 1) });
+            double timer = long.TryParse(p[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out long tm) && tm >= 0 ? tm / 1000.0 : -1;
+            path.Add(new[] { t, x / 100.0, y / 100.0, z / 100.0, Math.Round(speed, 1), timer });
         }
         return path;
     }
@@ -1016,7 +1167,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         return new
         {
             count = r.Loads.Count, realMs = real, timedMs = r.LoadTimedMs, lrtMs = r.LrtMs,
-            list = r.Loads.Select(l => new { realMs = l.RealMs, lengthMs = l.LengthMs, timedMs = l.TimedMs }).ToList(),
+            list = r.Loads.Select(l => new { realMs = l.RealMs, timerMs = TimerAt(r, l.RealMs), lengthMs = l.LengthMs, timedMs = l.TimedMs }).ToList(),
         };
     }
 
