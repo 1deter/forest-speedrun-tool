@@ -484,18 +484,25 @@ namespace ForestOverlay.Modules
             _watchSeq++;
             _watchPending = false;
             _watchCancelled = false;
+            if (_wallsWait)
+            {
+                _wallsWait = false;   // no camera when the cave comes in
+                _worldFollows = false;
+                Ctx.Log.LogInfo("Replay camera: not started - " + why + " while the cave came in.");
+            }
             EndReplayCamera(why, ReplayEnd.Stay);
             _placeKept = false;
         }
 
         private void OnRestartDuringReplay() { LeaveReplayToTheRunner("a restart"); }
 
-        /// A quick load, a checkpoint or a savestate loaded under a replay that is on (its own start
-        /// is restored before the camera is): the replay ends before the restore touches the world,
+        /// A quick load, a checkpoint or a savestate loaded under a replay that is on, or one waiting for
+        /// its cave's walls (its own start is restored before the camera is): the replay ends before the restore touches the world,
         /// and the runner stays where the load puts them (I-0375, I-0352).
         private void OnRestoreDuringReplay()
         {
-            if (!_camOn) return;
+            // Also while WATCH waits for its cave's walls: its end would put back the place and stats from before the load (I-0494).
+            if (!_camOn && !_wallsWait) return;
             try { LeaveReplayToTheRunner("a state is restored"); }
             catch (System.Exception e)
             {
