@@ -88,6 +88,9 @@ namespace ForestOverlay.Game
             catch (Exception e) { _cards.Clear(); log.LogWarning("Replay cards: not shown, " + e.GetType().Name + ": " + e.Message); }
             _set = set;
             _menus = menus;
+            // On and off once: what wakes with it does so now, before the replay's clock runs, not as the bag opens.
+            _root.SetActive(true);
+            _root.SetActive(false);
             log.LogInfo("Replay inventory: copy made in " + ((Time.realtimeSinceStartup - began) * 1000f).ToString("F0") + " ms, " + _parts.Count + " of " + set.Parts.Count +
                         " recorded part(s)" + (missing > 0 ? ", " + missing + " the game has no model for here" : "") + ", " + set.Count + " change(s).");
         }
