@@ -456,6 +456,7 @@ namespace ForestOverlay.Modules
             int rows = SplitRows;
             Stats = rows > 0 ? SplitStats.Build(Attempts, rows - 1) : null;
             _pbSinceStats = false;   // built from every attempt, the last best included
+            _cpSoundPending = false;   // a restart just after a split: its checkpoint sound is not played (T-1148 checker)
             _l.StatsBuilt(Stats);   // golds from checkpoint practice
             if (Times.Length != rows) Times = new float[rows];
             for (int i = 0; i < rows; i++) Times[i] = float.NaN;

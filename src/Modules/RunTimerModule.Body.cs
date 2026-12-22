@@ -267,7 +267,7 @@ namespace ForestOverlay.Modules
             _l.SeekWatch(t);
         }
 
-        /// The timer as a replay shows it (T-0783): watching the comparison, not laying the HUD out.
+        /// The timer as a replay shows it (T-0783): watching a run of the spot (the comparison or one WATCHed, T-1147), not laying the HUD out.
         private bool ReplayForm
         {
             get { return Ctx.Replay != null && Ctx.Replay.On && _l.WatchedRun != null && !HudEditing; }

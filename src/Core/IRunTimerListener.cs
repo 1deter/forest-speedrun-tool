@@ -43,7 +43,7 @@ namespace ForestOverlay.Core
         bool PracticeOn { get; }
         /// The run being played is a TAS replay's: shown, never the runner's.
         bool NotRunnersRun { get; }
-        /// The replay camera plays the comparison: no triggers are read.
+        /// The replay camera plays a run: no triggers are read.
         bool SuspendTriggers { get; }
         /// The run the replay camera plays when the panel shows its splits:
         /// the comparison, or another run of the timer's spot (null when

@@ -4,7 +4,8 @@ namespace ForestOverlay.Data
     /// moment after the split: the last checkpoint and the finish can land
     /// one frame apart, and then only the finish's sound plays. The wait
     /// is two frames and 50 ms, whichever is longer: triggers are read in
-    /// physics steps (20 ms), so at a high frame rate two frames alone are
+    /// physics steps (1/60 s, 1/30 s with the game's low-quality physics;
+    /// docs/game-notes.md), so at a high frame rate two frames alone are
     /// shorter than one step.
     public static class SpotSounds
     {
